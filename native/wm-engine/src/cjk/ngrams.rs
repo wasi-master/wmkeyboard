@@ -101,6 +101,10 @@ fn read_u64(bytes: &[u8], at: usize) -> u64 {
 }
 
 impl CjkNgrams {
+    pub(super) fn same_table(&self, other: &Self) -> bool {
+        Arc::ptr_eq(&self.bytes, &other.bytes)
+    }
+
     pub fn is_empty(&self) -> bool {
         self.unis == 0 && self.pairs == 0
     }

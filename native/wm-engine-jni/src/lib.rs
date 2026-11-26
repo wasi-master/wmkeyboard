@@ -51,6 +51,7 @@ mod handles;
 mod kernels;
 mod lexicon;
 mod lm;
+mod pinyin_reranker;
 mod punct;
 mod rerank;
 mod sources;

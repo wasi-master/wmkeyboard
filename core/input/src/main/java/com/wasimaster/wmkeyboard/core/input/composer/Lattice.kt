@@ -40,6 +40,8 @@ import kotlin.math.ln
  * search it replaced is the reference `NativeCjkParityTest` compares against.
  */
 object Lattice {
+    // Use pronunciation evidence without overwhelming a good word pair such as 还钱.
+    internal const val PINYIN_PRONUNCIATION_WEIGHT = 0.6
 
     /**
      * A buffer prepared for decoding: where the unit boundaries fall in the input,
@@ -301,6 +303,8 @@ object Lattice {
          * that one is the list of characters to pick one at a time from.
          */
         val stretchCap: Int = 4,
+        /** Use corpus evidence for the different readings of a free-standing Hanzi. */
+        val pronunciationWeight: Double = 0.0,
     )
 
     /** A decoded candidate: what to commit, how much of the buffer it eats. */
@@ -464,6 +468,7 @@ object Lattice {
                 opts.correctionMargin,
                 opts.pathMargin,
                 CjkNgrams.bigramWeight,
+                opts.pronunciationWeight,
             ),
             context,
             consumed,

@@ -86,6 +86,7 @@ class CjkUserHistory(private val storageFile: File?) {
 
     /** namespace → the [revision] its decoder snapshot was made at, and the snapshot. */
     private val snapshots = HashMap<String, Pair<Long, Lattice.UserData?>>()
+    private var pinyinReadingSnapshot = -1L to emptyList<String>()
 
     /** Whether anything has changed since the last [save]. */
     @Volatile
@@ -206,6 +207,20 @@ class CjkUserHistory(private val storageFile: File?) {
     fun countFor(namespace: String, reading: String, word: String): Int =
         maxOf(picks[namespace]?.get(reading)?.get(word) ?: 0,
             if(namespace=="pinyin") personalPinyin[reading]?.get(word) ?: 0 else 0)
+
+    @Synchronized
+    internal fun pickedWords(namespace: String, reading: String, limit: Int): List<String> =
+        picks[namespace]?.get(reading)?.entries.orEmpty()
+            .sortedWith(compareByDescending<Map.Entry<String, Int>> { it.value }.thenBy { it.key })
+            .take(limit).map { it.key }
+
+    @Synchronized
+    internal fun pickedPinyinReadings(): List<String> {
+        if (pinyinReadingSnapshot.first != revision) {
+            pinyinReadingSnapshot = revision to picks["pinyin"]?.keys.orEmpty().sorted()
+        }
+        return pinyinReadingSnapshot.second
+    }
 
     /** What the candidate menu has said about words in [namespace], or null when nothing. */
     fun adjustFor(namespace: String): WordAdjust? = adjustments[namespace]

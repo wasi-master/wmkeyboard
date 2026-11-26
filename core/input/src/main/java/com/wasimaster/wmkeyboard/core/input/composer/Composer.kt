@@ -621,12 +621,13 @@ fun composerFor(script: ScriptDef, type: ComposerType, langId: String? = null): 
 fun LayoutSpec.resolvedComposer(): Composer {
     inputMethod?.let(ImportedInputMethods::composer)?.let { return it }
     val type = composerType()
-    // Ambiguous Pinyin needs the sets of letters, which native full-Pinyin
-    // engines do not accept. Keep their ordinary layouts on the existing path.
+    // Keep the physical key groups available to the conversion adapter.
     val ambiguous = layers[LayoutLayer.LETTERS.key]?.rows?.flatten()
         ?.mapNotNull { it.letters?.lowercase()?.takeIf { letters -> letters.length > 1 } }.orEmpty()
     if (type == ComposerType.PINYIN && ambiguous.isNotEmpty() && ambiguous.all { it in CompactPinyin.supportedGroups }) {
-        return CompactPinyinComposer
+        return if (DoublePinyin.tableFor(CjkConfig.doublePinyin) != null) {
+            ConversionEngines.resolve(CompactPinyinComposer, type, langId)
+        } else CompactPinyinComposer
     }
     return ConversionEngines.resolve(composerFor(script(), type, langId), type, langId)
 }

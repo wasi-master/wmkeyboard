@@ -69,6 +69,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
 
+internal const val MODEL_DOWNLOADS_CATEGORY = "ai_models"
+internal const val CONTEXT_MODELS_STORAGE_ROUTE = "storage/" + MODEL_DOWNLOADS_CATEGORY
+
 /**
  * The Dictionaries group on a language's screen: one row each for what the
  * language can read (its word list, its emoji keywords, its word pairs), and a
@@ -229,16 +232,18 @@ internal fun DictionariesGroup(
                 )
             }
         }
-        // The neural context model: one file, one switch (Typing › Context
-        // model) shared by every language that has one, or an imported one.
         if (modelEntries.isNotEmpty() || modelImported) {
             item {
-                ContextModelRow(langId = langId, entries = modelEntries, status = modelStatus)
+                NavRow(
+                    R.string.languages_context_model_title,
+                    stringResource(R.string.languages_context_models_manage_subtitle),
+                    onClick = { onNavigate(CONTEXT_MODELS_STORAGE_ROUTE) },
+                )
             }
         }
         // For a phone that cannot download: the same files, as one language
         // pack fetched elsewhere and imported here.
-        if (wordlists.isNotEmpty() || emojiEntry != null || pairsEntry != null) {
+        if (wordlists.isNotEmpty() || emojiEntry != null || pairsEntry != null || langId == "zh") {
             item {
                 val links = remember(langId) { LanguagePacks.links(context, langId) }
                 OfflineImportRow(
@@ -678,19 +683,46 @@ private fun EmojiKeywordsRow(
 }
 
 @Composable
-private fun variantLabel(variant: ContextModelVariant): String = stringResource(
+private fun variantLabel(variant: ContextModelVariant, pinyin: Boolean = false): String = if (pinyin) {
+    if (variant == ContextModelVariant.LARGE) "Pinyin Reranker 25M" else "Pinyin Reranker 4M"
+} else stringResource(
     when (variant) {
         ContextModelVariant.STANDARD -> R.string.languages_context_model_variant_standard
         ContextModelVariant.LARGE -> R.string.languages_context_model_variant_large
     },
 )
 
-/**
- * The language's context model: one download, or a choice of sizes when
- * the catalog lists more than one. The Download button opens the choice;
- * once a model is on disk, the overflow menu switches to the other size
- * (the file is replaced) or deletes it.
- */
+@Composable
+internal fun ContextModelDownloadsGroup() {
+    val filesDir = LocalContext.current.filesDir
+    val states by ContextModelDownloadManager.states.collectAsState()
+    LaunchedEffect(filesDir) { ContextModelDownloadManager.refresh(filesDir) }
+    val pinyinId = ContextModelCatalog.PINYIN_RERANKER
+    val languages = (ContextModelCatalog.entries.map { it.languageId } + states.keys).distinct()
+    SettingsGroup(
+        stringResource(R.string.languages_context_models_title),
+        highlightKey = R.string.languages_context_models_title,
+    ) {
+        for (id in listOf(pinyinId) + languages.filter { it != pinyinId }) {
+            item(key = id) {
+                ContextModelRow(
+                    langId = id,
+                    entries = ContextModelCatalog.variantsFor(id),
+                    status = states[id] ?: ContextModelDownloadManager.DownloadStatus.NotDownloaded,
+                )
+            }
+        }
+        item {
+            OfflineImportRow(
+                title = stringResource(R.string.offline_import_storage_title),
+                subtitle = stringResource(R.string.offline_import_storage_subtitle),
+                links = ContextModelCatalog.entries.map { OfflineLink(it.fileName, it.url()) },
+            )
+        }
+    }
+}
+
+/** One model slot. Choosing another size replaces the installed file. */
 @Composable
 private fun ContextModelRow(
     langId: String,
@@ -699,13 +731,12 @@ private fun ContextModelRow(
 ) {
     val filesDir = LocalContext.current.filesDir
     val standard = entries.firstOrNull()
+    val pinyin = langId == ContextModelCatalog.PINYIN_RERANKER
     val imported = (status as? ContextModelDownloadManager.DownloadStatus.Downloaded)?.imported == true
     // An imported model offers every catalogued size to switch back to.
     val several = entries.size > 1 || (imported && entries.isNotEmpty())
     var menu by remember { mutableStateOf(false) }
-    // The build with no internet can't download one; the Language pack row's
-    // Get the files lists it and Import takes it, so the row says that rather
-    // than offering a download that can only fail.
+    // Offline builds use the import row's download links.
     val offline = offlineBuild
     val supporting = when (status) {
         is ContextModelDownloadManager.DownloadStatus.Downloaded ->
@@ -714,7 +745,7 @@ private fun ContextModelRow(
             } else if (several) {
                 stringResource(
                     R.string.languages_context_model_downloaded_variant,
-                    variantLabel(status.variant), formatBytes(status.sizeBytes),
+                    variantLabel(status.variant, pinyin), formatBytes(status.sizeBytes),
                 )
             } else {
                 stringResource(R.string.languages_context_model_downloaded, formatBytes(status.sizeBytes))
@@ -733,7 +764,8 @@ private fun ContextModelRow(
         }
     }
     DictionaryItemRow(
-        title = stringResource(R.string.languages_context_model_title),
+        title = if (pinyin) stringResource(R.string.languages_pinyin_reranker_title)
+            else LanguageRegistry.byId(langId).displayName,
         supporting = supporting,
         checked = null,
         onChecked = {},
@@ -756,13 +788,13 @@ private fun ContextModelRow(
                     }
                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                         for (entry in entries) {
-                            if (entry.variant == status.variant && !status.imported) continue
+                            if (offline || (entry.variant == status.variant && !status.imported)) continue
                             DropdownMenuItem(
                                 text = {
                                     Text(
                                         stringResource(
                                             R.string.languages_context_model_switch,
-                                            variantLabel(entry.variant), formatBytes(entry.approxBytes),
+                                            variantLabel(entry.variant, pinyin), formatBytes(entry.approxBytes),
                                         ),
                                     )
                                 },
@@ -813,7 +845,7 @@ private fun ContextModelRow(
                                 Text(
                                     stringResource(
                                         R.string.languages_context_model_variant_size,
-                                        variantLabel(entry.variant), formatBytes(entry.approxBytes),
+                                        variantLabel(entry.variant, pinyin), formatBytes(entry.approxBytes),
                                     ),
                                 )
                             },

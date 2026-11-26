@@ -1,0 +1,15 @@
+<resources>
+    <string name="languages_pinyin_reranker_title">拼音候選詞重排</string>
+    <string name="about_pinyin_reranker_used">為內建拼音和 Rime 在裝置上重排候選詞</string>
+    <string name="languages_pinyin_rerank_enable_title">拼音上下文重排</string>
+    <string name="languages_pinyin_rerank_enable_subtitle">用已下載的模型依前文調整中文候選順序</string>
+    <string name="languages_pinyin_rerank_limit_title">參與重排的候選數</string>
+    <string name="languages_pinyin_rerank_limit_subtitle">送給模型的候選上限。候選越多，重排可能越慢。</string>
+    <string name="languages_pinyin_rerank_alternate_title">允許比較其他讀音</string>
+    <string name="languages_pinyin_rerank_alternate_subtitle">在 13／14 鍵配置上，納入同一串按鍵能精確拼出的其他讀音。</string>
+    <string name="languages_context_models_title">上下文模型</string>
+    <string name="languages_context_models_manage_subtitle">在儲存空間頁面下載、切換或刪除模型。</string>
+    <string name="languages_pinyin_rerank_manage_title">管理拼音模型</string>
+    <string name="typing_lm_strength_title">單字建議模型強度</string>
+    <string name="typing_neural_context_title">單字建議上下文模型</string>
+</resources>

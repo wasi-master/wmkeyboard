@@ -32,7 +32,9 @@ object RimeEngine : ConversionEngine {
     var schemaChoices: Map<String, String> = emptyMap()
         private set
 
-    private val composers = HashMap<Triple<ComposerType, String, String>, RimeComposer>()
+    private data class ComposerKey(val base: Composer, val method: RimeMethod, val language: String, val schema: String)
+
+    private val composers = HashMap<ComposerKey, RimeComposer>()
 
     init {
         ConversionEngines.register(this)
@@ -55,7 +57,7 @@ object RimeEngine : ConversionEngine {
         val method = methodOf(type) ?: return null
         val schema = schemaFor(method) ?: return null
         return synchronized(composers) {
-            composers.getOrPut(Triple(type, langId, schema)) {
+            composers.getOrPut(ComposerKey(base, method, langId, schema)) {
                 RimeComposer(base, schema, method, { optionsFor(langId) }, predictorFor(langId))
             }
         }

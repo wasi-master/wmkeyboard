@@ -196,17 +196,21 @@ class PinyinGlideServiceTest {
         assertEquals("ma",editor.text.toString())
     }
 
-    @Test fun `global and language autocorrect switches retain direct readings and manual syllable choices`() {
+    @Test fun `Pinyin glide corrections and manual syllable choices ignore word autocorrect settings`() {
         PinyinSyllables.valid = setOf("na", "ma")
         CjkDictionaries.pinyin = ConversionDictionary.parse(sequenceOf("na\t\u90a3\t100", "ma\t\u5988\t100", "mama\t\u5988\u5988\t10"))
         val spec = BuiltInLayouts.COMPACT_PINYIN
-        val settings = listOf(AutocorrectSettings(enabled = false), AutocorrectSettings(offLanguages = setOf(spec.language().id)))
+        val settings = listOf(
+            AutocorrectSettings(enabled = false),
+            AutocorrectSettings(offLanguages = setOf(spec.language().id)),
+            AutocorrectSettings(confidence = 10f, adaptive = false),
+        )
         for (correction in settings) {
             val (service, editor) = keyboard(spec, DoublePinyinScheme.XIAOHE, correction)
             swipe(service, "na", "\u90a3")
             assertEquals("na", editor.text.toString())
-            assertTrue(service.uiState.value.conversionReadingHints.values.none { it.neighbour })
-            assertTrue("\u5988" !in service.uiState.value.suggestions)
+            settle { service.uiState.value.conversionReadingHints["ma"]?.neighbour == true }
+            assertTrue(service.uiState.value.conversionReadingHints.getValue("ma").neighbour)
 
             service.onCandidatesExpand()
             settle { service.uiState.value.pinyinReadingCorrections.isNotEmpty() }
@@ -728,7 +732,7 @@ class PinyinGlideServiceTest {
             "li\t李\t100", "cang\t仓\t100", "licang\t李沧\t300", "nihao\t你好\t9000",
         ))
         val spec = BuiltInLayouts.QWERTY.copy(langId = "zh", composer = com.wasimaster.wmkeyboard.core.script.ComposerType.PINYIN)
-        val (service, editor) = keyboard(spec, DoublePinyinScheme.XIAOHE)
+        val (service, editor) = keyboard(spec, DoublePinyinScheme.XIAOHE, AutocorrectSettings(enabled = false))
         "lich".forEach { service.onKey(com.wasimaster.wmkeyboard.core.layout.Key(label = it.toString())) }
         settle { "你好" in service.uiState.value.suggestions }
         val candidates = service.uiState.value.suggestions

@@ -12,9 +12,8 @@ import com.wasimaster.wmkeyboard.core.endpoints.ServiceRepo
 enum class ContextModelVariant { STANDARD, LARGE }
 
 /**
- * One downloadable context model: a `.wmlm` for a language (or a pair of
- * languages that are typed together), hosted in the data repo beside the
- * language's word lists as `data/<repoCode>/<stem>.wmlm`.
+ * One downloadable model. The next-word models are .wmlm files in the data repo.
+ * The Pinyin reranker uses separately published SafeTensors weights.
  */
 class ContextModelEntry(
     /** The language id the model serves; a model for two languages is listed once per language. */
@@ -28,6 +27,7 @@ class ContextModelEntry(
     /** SHA-256 of the file, checked after download. */
     val sha256: String,
     val variant: ContextModelVariant = ContextModelVariant.STANDARD,
+    private val downloadUrl: String? = null,
 ) {
     init {
         require(bytes > 0) { "$stem: bytes must be positive" }
@@ -39,17 +39,18 @@ class ContextModelEntry(
     /** The file's size, for the prompt and the storage screen. */
     val approxBytes: Long get() = bytes
 
-    val fileName: String get() = "$stem.wmlm"
+    val fileName: String get() = if (downloadUrl == null) "$stem.wmlm" else "$stem.safetensors"
 
-    fun url(): String = ServiceEndpoints.repo(ServiceRepo.DATA).rawUrl("data/$repoCode/$stem.wmlm")
+    fun url(): String = downloadUrl ?: ServiceEndpoints.repo(ServiceRepo.DATA).rawUrl("data/$repoCode/$fileName")
 }
 
 /**
- * Every language with a published context model. Models are trained by
- * `tools/wmlm` (see its README) and published to the data repo; a language
- * that is not here has none to offer and keeps its n-gram stores alone.
+ * Published context models and the optional Pinyin candidate reranker.
+ * The Pinyin identifier keeps these weights in a separate download slot.
  */
 object ContextModelCatalog {
+    const val PINYIN_RERANKER = "zh-pinyin-reranker"
+    const val PINYIN_UPSTREAM_FILENAME = "sentence-model.safetensors"
 
     val entries: List<ContextModelEntry> = listOf(
         // d256, six layers, subword pieces, 10.3M parameters.
@@ -86,6 +87,23 @@ object ContextModelCatalog {
             stem = "de_context",
             bytes = 10_856_360,
             sha256 = "4fe6d6b44af85eafcda1458f6e30f991033cd96177d9f77ddf5695d294845beb",
+        ),
+        ContextModelEntry(
+            languageId = PINYIN_RERANKER,
+            repoCode = "zh",
+            stem = "pinyin-ime-reranker-4M",
+            bytes = 4_486_280,
+            sha256 = "86ac529510cb3b4968a5e6ade83ec8080f5b34a0a681e75c362accbbd387d1c1",
+            downloadUrl = "https://huggingface.co/msime/pinyin-ime-reranker-4M/resolve/9b1234ccf92e1033ce4b77af0b96e04cfbbd53e7/$PINYIN_UPSTREAM_FILENAME",
+        ),
+        ContextModelEntry(
+            languageId = PINYIN_RERANKER,
+            repoCode = "zh",
+            stem = "pinyin-ime-reranker-25M",
+            bytes = 25_480_184,
+            sha256 = "0a6ecba69bf1d39c7eb49549c716477dd6c03fdf05757773e1f50435262fb469",
+            variant = ContextModelVariant.LARGE,
+            downloadUrl = "https://huggingface.co/msime/pinyin-ime-reranker-25M/resolve/6f0fcec3563ddf0441d5d000bbc2d5bca5111f36/$PINYIN_UPSTREAM_FILENAME",
         ),
     )
 

@@ -84,6 +84,7 @@ import com.wasimaster.wmkeyboard.core.input.composer.CjkDictStore
 import com.wasimaster.wmkeyboard.core.input.composer.DoublePinyin
 import com.wasimaster.wmkeyboard.core.input.composer.DoublePinyinProfile
 import com.wasimaster.wmkeyboard.core.input.composer.DoublePinyinScheme
+import com.wasimaster.wmkeyboard.core.input.composer.PinyinReranker
 import com.wasimaster.wmkeyboard.core.input.composer.PinyinFuzzy
 import com.wasimaster.wmkeyboard.core.input.composer.HanVariant
 import com.wasimaster.wmkeyboard.core.input.rime.RimeSchemaCatalog
@@ -2236,6 +2237,7 @@ private fun CjkDictPackManager(
     }
     // Chinese-only: fuzzy pinyin + Double Pinyin scheme, in a card of their own.
     if (langId == "zh") {
+        val rerankEnabled = settings.watch { it.cjk.pinyinRerankEnabled }
         SettingsGroup(
             stringResource(R.string.languages_cjk_pinyin_group_title),
             info = stringResource(R.string.languages_cjk_double_pinyin_info),
@@ -2279,6 +2281,38 @@ private fun CjkDictPackManager(
                     info = stringResource(R.string.languages_cjk_prediction_info),
                     default = SettingsDefaults.cjk.pinyinPrediction,
                 ) { on -> scope.launch { repository.setPinyinPrediction(on) } }
+            }
+            item {
+                ToggleSetting(
+                    R.string.languages_pinyin_rerank_enable_title,
+                    stringResource(R.string.languages_pinyin_rerank_enable_subtitle),
+                    rerankEnabled,
+                    default = SettingsDefaults.cjk.pinyinRerankEnabled,
+                ) { on -> scope.launch { repository.setPinyinRerankEnabled(on) } }
+            }
+            item(visible = rerankEnabled) {
+                ChoiceSetting(
+                    R.string.languages_pinyin_rerank_limit_title,
+                    subtitle = stringResource(R.string.languages_pinyin_rerank_limit_subtitle),
+                    options = PinyinReranker.Options.candidateLimits.map { it to it.toString() },
+                    selected = settings.watch { it.cjk.pinyinRerankOptions.candidateLimit },
+                    default = SettingsDefaults.cjk.pinyinRerankOptions.candidateLimit,
+                ) { count -> scope.launch { repository.setPinyinRerankLimit(count) } }
+            }
+            item(visible = rerankEnabled) {
+                ToggleSetting(
+                    R.string.languages_pinyin_rerank_alternate_title,
+                    stringResource(R.string.languages_pinyin_rerank_alternate_subtitle),
+                    settings.watch { it.cjk.pinyinRerankOptions.includeAlternateReadings },
+                    default = SettingsDefaults.cjk.pinyinRerankOptions.includeAlternateReadings,
+                ) { on -> scope.launch { repository.setPinyinRerankAlternates(on) } }
+            }
+            item {
+                NavRow(
+                    R.string.languages_pinyin_rerank_manage_title,
+                    stringResource(R.string.languages_context_models_manage_subtitle),
+                    onClick = { onNavigate(CONTEXT_MODELS_STORAGE_ROUTE) },
+                )
             }
             // rq / sj / xq for the date, time and weekday, v + a number for
             // Chinese numerals, the way Sogou and fcitx take them.

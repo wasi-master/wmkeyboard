@@ -434,6 +434,13 @@ const SCOPE_PICKS: i32 = 1;
 const SCOPE_WORDS: i32 = 2;
 
 // `arc_start` has a slot per node and one past the last. `ints` and `reals` are
+entry!(Java_com_wasimaster_wmkeyboard_core_input_composer_CjkNative_preparePinyinPronunciations(dict: jlong, ngrams: jlong) -> (), (), |env| {
+    let dict = object!(env, DICTS, dict);
+    let ngrams = object!(env, NGRAMS, ngrams);
+    dict.prepare_pronunciations(&ngrams);
+    Some(())
+});
+
 // Lattice.Opts in the order of `CjkNative.decode`'s comment. Each candidate's
 // text and reading go in the joined result; its consumed length, doubled and
 // with the low bit set if repaired, goes in `consumed_out` and its score in
@@ -487,6 +494,7 @@ entry!(Java_com_wasimaster_wmkeyboard_core_input_composer_CjkNative_decode(dict:
         correction_margin: reals[2],
         path_margin: reals[3],
         bigram_weight: reals[4],
+        pronunciation_weight: reals.get(5).copied().unwrap_or(0.0),
         word_penalty: penalty.as_ref().map(|p| p as &dyn Fn(&str) -> f64),
     };
     let data = user.as_deref();

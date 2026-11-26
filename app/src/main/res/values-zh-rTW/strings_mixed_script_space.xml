@@ -1,0 +1,4 @@
+<resources>
+    <string name="typing_mixed_script_auto_space_title">混排自動空格</string>
+    <string name="typing_mixed_script_auto_space_subtitle">在中日韓文字後輸入拉丁字母時自動加一個空格，例如「使用 WMKeyboard」</string>
+</resources>

@@ -89,6 +89,13 @@ object CjkDictionaries {
     var pinyinNgrams: CjkNgrams = CjkNgrams.EMPTY
         set(value) { field = value; invalidate() }
 
+    /** Call on the pack-loading thread before publishing a new Mandarin model. */
+    fun preparePinyinPronunciations(dict: ConversionDictionary, ngrams: CjkNgrams) {
+        if (!dict.isEmpty && !ngrams.isEmpty) {
+            CjkNative.preparePinyinPronunciations(dict.handle, ngrams.handle)
+        }
+    }
+
     // What each composer answers [Composer.missingPack] with: the
     // [CjkDictCatalog] id of the pack behind its table while that table is
     // still empty, else null. Here rather than in the composers so a pack id

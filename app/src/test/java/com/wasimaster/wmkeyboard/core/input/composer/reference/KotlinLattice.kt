@@ -602,7 +602,6 @@ object KotlinLattice {
                 ?.asSequence()
                 ?.map(::pathOf)
                 ?.filter { path -> path.none { it.fallback } }
-                ?.take(opts.pathsPerStretch)
                 ?.map { path ->
                     Cand(
                         path.joinToString("") { it.text },
@@ -612,6 +611,8 @@ object KotlinLattice {
                         path.any { it.correction },
                     )
                 }
+                ?.distinctBy { it.text }
+                ?.take(opts.pathsPerStretch)
                 ?.toList()
                 .orEmpty()
             // A path has to beat every single word for the stretch: where the
@@ -908,6 +909,7 @@ object KotlinLattice {
         live[0] = mutableListOf(Path(context, 0.0, null, null))
         for (p in 0..n) {
             val here = live[p] ?: continue
+            if (p == n && opts.coverageOrder) break
             // One path per distinct previous word — anything worse with the same
             // word can never win, since only the word conditions what follows.
             val bestByWord = LinkedHashMap<String?, Path>()

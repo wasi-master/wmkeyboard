@@ -289,6 +289,7 @@ import com.wasimaster.wmkeyboard.core.prediction.CorrectionWatch
 import com.wasimaster.wmkeyboard.core.prediction.DeclinedSpots
 import com.wasimaster.wmkeyboard.core.prediction.EditOps
 import com.wasimaster.wmkeyboard.core.prediction.GlideOutcomes
+import com.wasimaster.wmkeyboard.core.dictionaries.ContextModelCatalog
 import com.wasimaster.wmkeyboard.core.dictionaries.ContextModelDownloadManager
 import com.wasimaster.wmkeyboard.core.dictionaries.PunctuationModelDownloadManager
 import com.wasimaster.wmkeyboard.core.dictionaries.NgramPackDownloadManager
@@ -859,6 +860,7 @@ import com.wasimaster.wmkeyboard.core.input.composer.HomophoneIndex
 import com.wasimaster.wmkeyboard.core.input.composer.Homophones
 import com.wasimaster.wmkeyboard.core.input.composer.CjkNgrams
 import com.wasimaster.wmkeyboard.core.input.composer.DoublePinyinScheme
+import com.wasimaster.wmkeyboard.core.input.composer.PinyinReranker
 import com.wasimaster.wmkeyboard.core.input.composer.PinyinComposer
 import com.wasimaster.wmkeyboard.core.input.composer.PinyinCorrection
 import com.wasimaster.wmkeyboard.core.input.composer.DoublePinyin
@@ -5553,6 +5555,16 @@ open class WMKeyboardService : InputMethodService() {
                 if (userUnlocked && _uiState.value.language.id == langId) refreshContextModel()
             }
         }
+        serviceScope.launch {
+            ContextModelDownloadManager.states.collect { states ->
+                if (states[ContextModelCatalog.PINYIN_RERANKER] == ContextModelDownloadManager.DownloadStatus.NotDownloaded) {
+                    withContext(pinyinModelLane) {
+                        val file = ContextModelDownloadManager.modelFile(filesDir, ContextModelCatalog.PINYIN_RERANKER)
+                        if (!file.isFile) pinyinReranker.unload()
+                    }
+                }
+            }
+        }
         // And the smart punctuation key's model.
         serviceScope.launch {
             PunctuationModelDownloadManager.completions.collect { if (userUnlocked) refreshPunctuationModel() }
@@ -5751,7 +5763,11 @@ open class WMKeyboardService : InputMethodService() {
                 // running against the new grid.
                 syncKeymanSession(activeSpec)
                 val shift = shiftAcrossScriptChange(activeSpec.script(), activeSpec.language())
-                val beforeSettingsUpdate = _uiState.value
+                CjkConfig.customDoublePinyin = settings.cjk.pinyinDoublePinyinCustom
+                CjkConfig.doublePinyin = settings.cjk.pinyinDoublePinyin
+                val previousCjk = _uiState.value.settings.cjk
+                val pinyinRerankChanged = previousCjk.pinyinRerankEnabled != modeSettings.cjk.pinyinRerankEnabled ||
+                    previousCjk.pinyinRerankOptions != modeSettings.cjk.pinyinRerankOptions
                 _uiState.update {
                     it.copy(
                         settings = modeSettings,
@@ -5789,6 +5805,14 @@ open class WMKeyboardService : InputMethodService() {
                         activeModeId = mode?.id,
                         noModePicked = manualModeId == NoKeyboardModeId,
                     )
+                }
+                if (pinyinRerankChanged) {
+                    PinyinReranker.clear()
+                    lastPinyinRerank = null
+                    val current = _uiState.value
+                    if (composing.isNotEmpty() && PinyinReranker.supports(current.composer)) {
+                        refreshConversionCandidates(current)
+                    }
                 }
                 if (!modeSettings.voiceBar.enabled) putVoiceAway()
                 // The stored settings are in the state from here on; the
@@ -5868,14 +5892,11 @@ open class WMKeyboardService : InputMethodService() {
                 CjkConfig.fuzzyPinyinPairs = settings.cjk.pinyinFuzzyPairs
                 CjkConfig.pinyinShortcuts = settings.cjk.pinyinShortcuts
                 CjkConfig.pinyinPrediction = settings.cjk.pinyinPrediction
-                CjkConfig.customDoublePinyin = settings.cjk.pinyinDoublePinyinCustom
                 CjkConfig.doublePinyinLiteralFinals = settings.cjk.pinyinDoublePinyinLiteralFinals
                 CjkConfig.doublePinyinRawLetters = settings.cjk.pinyinDoublePinyinRawLetters
-                CjkConfig.doublePinyin = settings.cjk.pinyinDoublePinyin
                 CjkConfig.doublePinyinSyllableDelete = settings.cjk.pinyinDoublePinyinSyllableDelete
                 CjkConfig.traditionalOutput = settings.cjk.traditionalOutput
                 if (settings.cjk.traditionalOutput) loadHanVariantTables()
-                refreshPinyinCorrectionSettings(beforeSettingsUpdate)
                 // Chinese and Japanese handwriting reads through ML Kit or
                 // zinnia, and Chinese through zinnia picks its model by the
                 // Traditional switch above, so either change can move the
@@ -9429,6 +9450,8 @@ open class WMKeyboardService : InputMethodService() {
     }
 
     override fun onStartInput(attribute: EditorInfo?, restarting: Boolean) {
+        PinyinReranker.clear()
+        lastPinyinRerank = null
         clearPinyinGlidePreview()
         readingGlideChoices = null
         if (!restarting) pinyinReadingSelections.clear()
@@ -11576,6 +11599,8 @@ open class WMKeyboardService : InputMethodService() {
     }
 
     override fun onDestroy() {
+        PinyinReranker.clear()
+        pinyinReranker.close()
         DebugLog.i("ime", "service destroyed")
         com.wasimaster.wmkeyboard.ime.files.FilePicks.panel = null
         com.wasimaster.wmkeyboard.ime.files.FilePicks.panelReady = { false }
@@ -15198,6 +15223,7 @@ open class WMKeyboardService : InputMethodService() {
         if (typesKeyCaps(state)) {
             if (composing.isNotEmpty()) commitComposing(ic, autocorrect = false)
             invalidateExpectedSelection()
+            if (mixedScriptSpacingEnabled(state) && !hasSelection(ic)) insertMixedScriptSpace(ic, state, text)
             commitTypedCharacter(ic, text)
             consumeShift()
             _uiState.update {
@@ -15319,6 +15345,16 @@ open class WMKeyboardService : InputMethodService() {
                 maybeAutoCapitalize()
             }
             return
+        }
+
+        // The Latin layout can resume the CJK text behind the caret as a word.
+        // Finish that region so the first Latin key starts its own word.
+        if (mixedScriptSpacingEnabled(state) && !state.composer.isTransliterating &&
+            !state.layouts.ambiguousKeys && startsWithLatinLetter(text) &&
+            resumedWord?.let { composing.toString() == it && endsWithCjkLetter(it) } == true
+        ) {
+            dropComposingForSelectionEdit(ic)
+            resumedWord = null
         }
 
         // A cluster-shaping layout composes only what a resume put in the buffer
@@ -15516,6 +15552,11 @@ open class WMKeyboardService : InputMethodService() {
                 ic.getTextBeforeCursor(1, 0)?.lastOrNull()?.let(WordContext::isWordChar) == true ||
                 ic.getTextAfterCursor(1, 0)?.firstOrNull()?.let(::continuesWordAhead) == true
         }
+        if (isWordChar && composingMode && !elisionBreak && composing.isEmpty() &&
+            !state.composer.isTransliterating && !state.layouts.ambiguousKeys
+        ) {
+            insertMixedScriptSpace(ic, state, text)
+        }
         if (isWordChar && composingMode && !elisionBreak && duetTap(text)) {
             consumeShift()
         } else if (isWordChar && composingMode && !elisionBreak) {
@@ -15619,6 +15660,7 @@ open class WMKeyboardService : InputMethodService() {
             // say. Returns what stood there before — usually nothing, sometimes
             // the plain space the user or the keyboard typed.
             val spacedOver = if (spacedRun == null) null else insertSpaceBeforeMark(ic, text, state)
+            if (spacedOver == null) insertMixedScriptSpace(ic, state, text)
             commitTypedCharacter(ic, text)
             if (text.length == 1 && text[0] in '0'..'9' && !committedWord) {
                 looseDigit = LooseDigit(text[0], SystemClock.uptimeMillis())
@@ -18151,7 +18193,7 @@ open class WMKeyboardService : InputMethodService() {
     private var pendingPinyinTap: PendingPinyinTap? = null
 
     private fun updateAfterTypingKey(ic: InputConnection, state: KeyboardUiState) {
-        if (state.composer === CompactPinyinComposer && !emailFieldForceActive(state)) {
+        if (pinyinBase(state.composer) === CompactPinyinComposer && !emailFieldForceActive(state)) {
             val typed = composing.toString()
             if (CompactPinyinComposer.hasAmbiguousTaps(typed)) {
                 // Paint the resolved letters once, with their candidates.
@@ -18311,34 +18353,6 @@ open class WMKeyboardService : InputMethodService() {
             }
         }
 
-    private fun pinyinCorrectionTuning(state: KeyboardUiState): PinyinCorrection.Tuning? {
-        val correction = state.settings.correction
-        if (!correction.enabledFor(state.language.id)) return null
-        val multiplier = if (correction.adaptive) correctionStats.confidenceMultiplier() else 1.0
-        return PinyinCorrection.Tuning(correction.confidence.toDouble(), multiplier)
-    }
-
-    private fun refreshPinyinCorrectionSettings(before: KeyboardUiState) {
-        val state = _uiState.value
-        if (!state.composer.glidesPinyinReadings || state.composer !== before.composer ||
-            state.layoutId != before.layoutId || before.settings.correction == state.settings.correction
-        ) return
-        val tuning = pinyinCorrectionTuning(state)
-        if (tuning == pinyinCorrectionTuning(before)) return
-        if (state.pinyinGlidePreview != null) clearPinyinGlidePreview()
-        if (tuning == null) {
-            readingGlideChoices = readingGlideChoices?.let { old ->
-                val hints = old.hints.filterValues { !it.neighbour }
-                ReadingGlideChoices(
-                    old.composer, old.connection, old.options.filterKeys { it in hints },
-                    old.rawOptions.filterKeys { it in hints }, old.buffer, hints, old.scheme,
-                    old.selected?.takeIf { it in hints },
-                )
-            }
-        }
-        if (composing.isNotEmpty()) refreshConversionCandidates(state)
-    }
-
     private fun interactivePinyinGlide(points: List<GesturePoint>,keys: List<KeyCenter>,width: Float,verdict: GlideVerdict.Pinyin) {
         val state=_uiState.value
         if (!state.composer.glidesPinyinReadings || width <= 0f || state.captureTarget() != null ||
@@ -18346,7 +18360,6 @@ open class WMKeyboardService : InputMethodService() {
         ) return
         val scheme = DoublePinyin.tableFor(CjkConfig.doublePinyin)
         val mode = state.settings.cjk.pinyinGlideMode.takeIf { scheme != null } ?: 0
-        val correction = if (scheme != null && mode != 2) pinyinCorrectionTuning(state) else null
         val connection=currentInputConnection ?: return
         if (pinyinGlideHandoff != null) clearPinyinGlidePreview()
         val prefix=verdict.prefix.joinToString("") { it.buffer }
@@ -18475,7 +18488,6 @@ open class WMKeyboardService : InputMethodService() {
                 _uiState.value.layoutId == state.layoutId && composing.toString() == before &&
                 scheme == DoublePinyin.tableFor(CjkConfig.doublePinyin) &&
                 _uiState.value.settings.cjk.pinyinGlideMode == state.settings.cjk.pinyinGlideMode &&
-                (scheme == null || mode == 2 || correction == pinyinCorrectionTuning(_uiState.value)) &&
                 readingCaret == caret
         suspend fun decodeFrame() {
             val options = withContext(if (mode == 2) Dispatchers.Main.immediate else Dispatchers.Default) {
@@ -18508,7 +18520,6 @@ open class WMKeyboardService : InputMethodService() {
                         CjkLearning.userData("pinyin"), contextWord,
                         pauseWeight = suggestionEngine?.glideTuningInForce?.unclaimedDwell?.toDouble() ?: 2.0,
                         live = true,
-                        correction = correction,
                     )
                     // Two-key mode has one syllable: no whole-path alignment or code inventory walk.
                     val alignment = if (mode == 2 || results.isEmpty()) null
@@ -18602,7 +18613,6 @@ open class WMKeyboardService : InputMethodService() {
         val connection = currentInputConnection ?: return
         val composer = state.composer
         val scheme = if (composer.glidesPinyinReadings) DoublePinyin.tableFor(CjkConfig.doublePinyin) else null
-        val correction = if (scheme != null) pinyinCorrectionTuning(state) else null
         val dictionary = CjkDictionaries.pinyin
         val ngrams = CjkDictionaries.pinyinNgrams
         val inventory = PinyinSyllables.valid
@@ -18643,7 +18653,6 @@ open class WMKeyboardService : InputMethodService() {
                         dictionary, ngrams, learning?.userData("pinyin"), context, reading.words,
                         pauseWeight = suggestionEngine?.glideTuningInForce?.unclaimedDwell?.toDouble() ?: 2.0,
                         referenceKeys = visibleKeys,
-                        correction = correction,
                     )
                     alternatives.firstOrNull()?.code ?: reading.words.firstOrNull()
                 }
@@ -18656,8 +18665,7 @@ open class WMKeyboardService : InputMethodService() {
             if (spelled.isNullOrEmpty()) return@launch
             val ic = currentInputConnection ?: return@launch
             if (ic !== connection || _uiState.value.composer !== composer || _uiState.value.layoutId != state.layoutId ||
-                (scheme != null && (DoublePinyin.tableFor(CjkConfig.doublePinyin) != scheme ||
-                    correction != pinyinCorrectionTuning(_uiState.value))) ||
+                (scheme != null && DoublePinyin.tableFor(CjkConfig.doublePinyin) != scheme) ||
                 gestureGeneration.get() != generation || composing.toString() != before) return@launch
             val map=GlideKeyMap.of(keys,keyWidthPx)
             val groups=map.keyX.indices.map { k -> ('a'..'z').filter { map.keyIndex(it)==k }.joinToString("") }
@@ -20477,6 +20485,13 @@ open class WMKeyboardService : InputMethodService() {
                 return
             }
             val buf = composing.toString()
+            val offered = conversionExtras?.takeIf { it.typed == buf }
+            val repair = if (offered != null) offered.automaticRepair else pendingPinyinTapRepair(state, buf)
+            if (repair != null) {
+                commitConversionPrefix(ic, repair.text, repairBuffer = repair.buffer)
+                lastSpaceTime = now
+                return
+            }
             val top = state.composer.candidates(buf).firstOrNull()
             if (top != null) {
                 commitConversionPrefix(ic, top, index = 0)
@@ -24941,6 +24956,15 @@ open class WMKeyboardService : InputMethodService() {
         var unconverted: String? = null
         while (composing.isNotEmpty() && guard++ < 64) {
             val buf = composing.toString()
+            val repair = conversionExtras?.takeIf { it.typed == buf }?.automaticRepair
+            if (repair != null) {
+                ic.commitText(repair.text, 1)
+                composing.clear()
+                CjkContext.committed(repair.text)
+                rememberConversion(repair.text, repair.buffer)
+                converted = true
+                break
+            }
             val top = composer.candidates(buf).firstOrNull()
             val chosen = top?.let { composer.committedText(buf, 0, it) } ?: composer.composeBuffer(buf)
             val consumed = if (top != null) {
@@ -24965,10 +24989,35 @@ open class WMKeyboardService : InputMethodService() {
         unconverted?.let { learnTypedReading(_uiState.value, it) }
     }
 
+    private fun mixedScriptSpacingEnabled(state: KeyboardUiState): Boolean =
+        state.settings.autoText.mixedScriptAutoSpace && state.allowsTypingIntelligence &&
+            !state.settings.autoText.commitAsTyped && !unspacedKey && !state.noSpaceArmed && !glueNextWord
+
+    private fun insertMixedScriptSpace(ic: InputConnection, state: KeyboardUiState, text: String): Boolean {
+        if (!mixedScriptSpacingEnabled(state) || !startsWithLatinLetter(text)) return false
+        val before = ic.getTextBeforeCursor(2, 0) ?: return false
+        if (!endsWithCjkLetter(before) || !ic.commitText(" ", 1)) return false
+        invalidateExpectedSelection()
+        return true
+    }
+
+    /** Look past any reading that the editor will replace with this commit. */
+    private fun needsSpaceBeforeConversion(ic: InputConnection, state: KeyboardUiState, text: String): Boolean {
+        if (!mixedScriptSpacingEnabled(state) || !startsWithLatinLetter(text)) return false
+        val preview = if (state.readingInKeyboard()) "" else
+            pinyinComposingField?.takeIf { it.connection === ic }?.text ?: state.composingPreview
+        val previewBeforeCaret = if (readingCaret in composing.indices) {
+            preview.take(state.composer.previewOffset(composing.toString(), readingCaret).coerceIn(0, preview.length))
+        } else preview
+        val before = ic.getTextBeforeCursor(previewBeforeCaret.length + 2, 0)?.toString() ?: return false
+        return before.endsWith(previewBeforeCaret) && endsWithCjkLetter(before.dropLast(previewBeforeCaret.length))
+    }
+
     /** Enter's side of a conversion reading: commits [Composer.typedReading] whole. */
     private fun commitConversionAsTyped(ic: InputConnection) {
-        val typed = _uiState.value.composer.typedReading(composing.toString())
-        ic.commitText(typed, 1)
+        val state = _uiState.value
+        val typed = state.composer.typedReading(composing.toString())
+        ic.commitText(if (needsSpaceBeforeConversion(ic, state, typed)) " " + typed else typed, 1)
         consumeShift()
         CjkContext.before = ""
         afterConversionFlushed()
@@ -25198,6 +25247,8 @@ open class WMKeyboardService : InputMethodService() {
      * any, the word engine's otherwise.
      */
     private fun afterConversionFlushed(predict: Boolean = false) {
+        PinyinReranker.clear()
+        lastPinyinRerank = null
         composing = StringBuilder()
         pinyinReadingSelections.clear()
         val (nextWords, nextEmojis) = nextWordStrip()
@@ -25225,28 +25276,37 @@ open class WMKeyboardService : InputMethodService() {
      * `nihao` commits 你 and leaves `hao` composing. Never learns (Hanzi/Kanji
      * are not lexicon words) and never adds a trailing space.
      */
-    private fun commitConversionPrefix(ic: InputConnection, chosen: String, index: Int = -1, piece: String? = null) {
+    private fun commitConversionPrefix(
+        ic: InputConnection, chosen: String, index: Int = -1, piece: String? = null, repairBuffer: String? = null,
+    ) {
         if (composing.isEmpty()) {
             if (!commitConversionRepick(ic, chosen)) commitConversionPrediction(ic, chosen)
             return
         }
+        val state = _uiState.value
+        val composer = state.composer
+        val addSpace = needsSpaceBeforeConversion(ic, state, piece ?: chosen)
         // A pick converts from the reading's start; whatever is left is edited at its end.
         readingCaret = -1
-        val composer = _uiState.value.composer
         val offered = conversionExtras
-        val corrected = offered?.repairs?.get(chosen)
-        if (corrected != null && (offered?.typed != composing.toString() ||
-                !_uiState.value.settings.correction.enabledFor(_uiState.value.language.id))
-        ) return
+        val corrected = repairBuffer ?: offered?.repairs?.get(chosen)
+        if (corrected != null && repairBuffer == null && offered?.typed != composing.toString()) return
         val buf = corrected ?: composing.toString()
+        val repairedSpan = if (corrected != null && pinyinBase(composer) === CompactPinyinComposer) {
+            CompactPinyinComposer.correctedChoiceSpan(corrected, chosen)
+        } else null
         val pickIndex = if (corrected == null) index else {
             composing = StringBuilder(corrected)
-            composer.candidates(corrected, CANDIDATE_GRID_LIMIT).indexOf(chosen)
+            composer.candidates(corrected, CANDIDATE_GRID_LIMIT).indexOf(chosen).takeIf {
+                it >= 0 && (repairedSpan == null || composer.consumedForIndex(corrected, it) == repairedSpan)
+            } ?: -1
         }
         // By strip position when the caller knows it, which is exact even where a
         // candidate's text is reachable at two different spans; by text otherwise,
         // which is what the raw-reading fallback needs since it is in no list.
-        val consumed = if (corrected != null) buf.length else if (pickIndex >= 0) {
+        val consumed = if (corrected != null) {
+            if (pickIndex >= 0) composer.consumedForIndex(buf, pickIndex) else repairedSpan ?: buf.length
+        } else if (pickIndex >= 0) {
             composer.consumedForIndex(buf, pickIndex)
         } else {
             composer.consumedFor(buf, chosen)
@@ -25262,10 +25322,14 @@ open class WMKeyboardService : InputMethodService() {
         // candidate's whole reading but teaches nothing about the word.
         // With a later segment focused (Mozc), the segments before it go in too.
         val written = piece ?: if (pickIndex >= 0) composer.committedText(buf, pickIndex, chosen) else chosen
-        if (pickIndex >= 0 && piece == null && learningAllowed) composer.learnChoice(buf, pickIndex)
+        if (piece == null && learningAllowed) {
+            if (pickIndex >= 0) composer.learnChoice(buf, pickIndex)
+            else if (repairedSpan != null) CompactPinyinComposer.correctedChoiceSpan(buf, chosen, learn = true)
+            if ((pickIndex >= 0 || repairedSpan != null) && CjkLearning.store?.dirty == true) saveLearningStoresSoon()
+        }
         pendingPinyinTap = null
         pinyinComposingField = null
-        ic.commitText(written, 1)
+        ic.commitText(if (addSpace && startsWithLatinLetter(written)) " " + written else written, 1)
         pinyinReadingSelections.clear()
         // The rest of a reading kept on the strip now sits after the pick: read
         // again by the [updateComposingText] below (#973).
@@ -25277,7 +25341,7 @@ open class WMKeyboardService : InputMethodService() {
         if (corrected != null || pickIndex >= 0 || piece != null) CjkContext.committed(written) else CjkContext.before = ""
         // A single character of a word (以词定字) does not spell the reading
         // it consumed, so backspace has nothing to re-pick it from.
-        if (pickIndex >= 0 && piece == null) rememberConversion(written, buf.substring(0, consumed))
+        if ((pickIndex >= 0 || repairedSpan != null) && piece == null) rememberConversion(written, buf.substring(0, consumed))
         consumeShift()
         if (composing.isEmpty()) {
             val (nextWords, nextEmojis) = nextWordStrip()
@@ -25705,19 +25769,26 @@ open class WMKeyboardService : InputMethodService() {
                     loadedCjkTables.remove(packId)
                 }
             }
-            if (stale("pinyin", "zh")) {
-                CjkDictionaries.pinyin = conversionTable("pinyin", "zh")
-                retryIfEmpty("pinyin", CjkDictionaries.pinyin.isEmpty)
-                // A new table is new swipe spellings (#580); the gate rebuilds them.
-                glideSourcesEpoch.update { it + 1 }
-            }
-            // Which Mandarin words follow which (#580). Optional: without it
-            // the decoder ranks each word by its own frequency alone.
-            if (stale("pinyin_ngrams", null)) {
-                CjkDictionaries.pinyinNgrams = CjkDictStore.downloadedFileFor(filesDir, "pinyin_ngrams")
-                    ?.let { file -> runCatching { CjkNgrams.open(file) }.getOrNull() }
-                    ?: CjkNgrams.EMPTY
-                retryIfEmpty("pinyin_ngrams", CjkDictionaries.pinyinNgrams.isEmpty)
+            val pinyinChanged = stale("pinyin", "zh")
+            val ngramsChanged = stale("pinyin_ngrams", null)
+            if (pinyinChanged || ngramsChanged) {
+                val pinyin = if (pinyinChanged) conversionTable("pinyin", "zh") else CjkDictionaries.pinyin
+                val ngrams = if (ngramsChanged) {
+                    CjkDictStore.downloadedFileFor(filesDir, "pinyin_ngrams")
+                        ?.let { file -> runCatching { CjkNgrams.open(file) }.getOrNull() }
+                        ?: CjkNgrams.EMPTY
+                } else CjkDictionaries.pinyinNgrams
+                CjkDictionaries.preparePinyinPronunciations(pinyin, ngrams)
+                if (pinyinChanged) {
+                    CjkDictionaries.pinyin = pinyin
+                    retryIfEmpty("pinyin", pinyin.isEmpty)
+                    // A new table is new swipe spellings (#580); the gate rebuilds them.
+                    glideSourcesEpoch.update { it + 1 }
+                }
+                if (ngramsChanged) {
+                    CjkDictionaries.pinyinNgrams = ngrams
+                    retryIfEmpty("pinyin_ngrams", ngrams.isEmpty)
+                }
             }
             if (stale("ja_kana", "ja")) {
                 CjkDictionaries.japanese = conversionTable("ja_kana", "ja")
@@ -30627,11 +30698,105 @@ open class WMKeyboardService : InputMethodService() {
      * method's strip gates rather than inside them — see the comment at the
      * call for why a conversion IME cannot be silenced the way the strip is.
      */
-    private fun refreshConversionCandidates(state: KeyboardUiState) {
+    private fun pinyinKeyCosts(state: KeyboardUiState, compact: Boolean, taps: List<TouchPoint?>?): (Int, String, Char) -> Double {
+        data class KeyPosition(val x: Double, val y: Double, val width: Double)
+        val positions = mutableMapOf<Char, KeyPosition>()
+        val touchCenters = if (taps != null) rawTouchKeys.associateBy { it.codePoint } else emptyMap()
+        state.layouts.letters.rows.forEachIndexed { row, keys ->
+            var x = 0.0
+            for (key in keys) {
+                val letters = key.letters ?: key.output ?: key.label
+                if (letters.length <= 2) for (c in letters.lowercase().filter { it in 'a'..'z' }) {
+                    positions[c] = KeyPosition(x + key.width / 2, row.toDouble(), key.width.toDouble())
+                }
+                x += key.width
+            }
+        }
+        return { index, group, c ->
+            val tap = taps?.getOrNull(index)
+            val center = touchCenters[c.code]
+            val pos = positions[c]
+            when {
+                c in group -> 0.0
+                tap != null && center != null -> {
+                    val width = if (compact) pos?.width?.coerceAtLeast(1.0) ?: 1.0 else 1.0
+                    val d = kotlin.math.hypot((tap.x - center.x) / width, (tap.y - center.y).toDouble())
+                    1.0 + 2.0 * d * d
+                }
+                else -> {
+                    val d = group.mapNotNull { positions[it] }.minOfOrNull {
+                        if (pos == null) 4.0 else {
+                            val width = if (compact) ((it.width + pos.width) / 2).coerceAtLeast(1.0) else 1.0
+                            kotlin.math.hypot((it.x - pos.x) / width, it.y - pos.y)
+                        }
+                    } ?: 4.0
+                    1.5 + d * d * 2.0
+                }
+            }
+        }
+    }
+
+    private fun pinyinBase(composer: Composer): Composer =
+        (composer as? com.wasimaster.wmkeyboard.core.input.rime.RimeComposer)?.base ?: composer
+
+    private fun automaticPinyinRepair(
+        composer: Composer, buffer: String, leader: String?, repair: PinyinCorrection.TapRepair?,
+    ): PinyinCorrection.TapRepair? {
+        if (repair == null || repair.text == leader) return null
+        if (composer !== pinyinBase(composer) && !leader.isNullOrEmpty() &&
+            leader.codePoints().allMatch { Character.UnicodeScript.of(it) == Character.UnicodeScript.HAN } &&
+            composer.consumedForIndex(buffer, 0) == buffer.length
+        ) {
+            val ngrams = CjkDictionaries.pinyinNgrams
+            val knownLeader = !ngrams.isEmpty && ngrams.unigram(leader) > 0
+            if (knownLeader) return null
+        }
+        return repair
+    }
+
+    private fun pendingPinyinTapRepair(state: KeyboardUiState, buffer: String): PinyinCorrection.TapRepair? {
+        val composer = state.composer
+        val base = pinyinBase(composer)
+        val compact = base === CompactPinyinComposer
+        if ((!compact && base !== PinyinComposer) || pinyinReadingSelections.isNotEmpty() ||
+            liveReadingGlideChoices(buffer, composer) != null
+        ) return null
+        val repair = PinyinCorrection.tapRepairs(
+            buffer, DoublePinyin.tableFor(CjkConfig.doublePinyin), compact,
+            CjkDictionaries.pinyin, CjkDictionaries.pinyinNgrams, PinyinComposer.contextWord(),
+            pinyinKeyCosts(state, compact, composingTouchFrame()),
+        )?.automatic ?: return null
+        return automaticPinyinRepair(composer, buffer, composer.candidates(buffer, 1).firstOrNull(), repair)
+    }
+
+    private val pinyinReranker = PinyinReranker()
+    private val pinyinModelLane = Dispatchers.Default.limitedParallelism(1)
+    private var lastPinyinRerank: Pair<PinyinReranker.ModelFile, PinyinReranker.Request>? = null
+
+    private fun pinyinModelFor(state: KeyboardUiState): PinyinReranker.ModelFile? {
+        if (!userUnlocked || state.secureField || state.incognitoOn || state.fieldNoSuggestions ||
+            !state.allowsTypingIntelligence || !state.settings.cjk.pinyinRerankEnabled ||
+            !PinyinReranker.supports(state.composer)
+        ) return null
+        val file = ContextModelDownloadManager.modelFile(filesDir, ContextModelCatalog.PINYIN_RERANKER)
+        val model = PinyinReranker.ModelFile(file)
+        return model.takeIf {
+            ContextModelCatalog.variantsFor(ContextModelCatalog.PINYIN_RERANKER).any { entry -> entry.bytes == model.bytes }
+        }
+    }
+
+    private fun refreshConversionCandidates(state: KeyboardUiState, considerModel: Boolean = true) {
         suggestionJob?.cancel()
         commitResolution = null
         val typed = composing.toString()
         val composer = state.composer
+        val model = pinyinModelFor(state)
+        val modelOptions = state.settings.cjk.pinyinRerankOptions
+        val inputStart = inputStarts
+        if (model == null || (lastPinyinRerank != null && lastPinyinRerank?.first != model)) {
+            PinyinReranker.clear()
+            lastPinyinRerank = null
+        }
         val tap = pendingPinyinTap?.takeIf { it.buffer == typed }
         // A new reading: what is written before it is the context its first
         // word is scored after (#580 follow-up). Read once per reading, from
@@ -30652,21 +30817,20 @@ open class WMKeyboardService : InputMethodService() {
         if(glideChoices==null && state.conversionReadingHints.isNotEmpty()) _uiState.update { it.copy(conversionReadingHints=emptyMap()) }
         val glideReadings = glideChoices?.options?.keys.orEmpty().toList()
         val glideHints = glideChoices?.hints.orEmpty().mapValues { (reading,hint) -> hint.copy(selected=reading==glideChoices?.selected) }
-        val base = (composer as? com.wasimaster.wmkeyboard.core.input.rime.RimeComposer)?.base ?: composer
+        val base = pinyinBase(composer)
         val compact = base === CompactPinyinComposer
         val table = DoublePinyin.tableFor(CjkConfig.doublePinyin)
         val gridOpen = state.panel == PanelMode.CANDIDATES
-        val supportsPinyinCorrection = base === PinyinComposer || compact
+        val buildPinyinSlots = base === PinyinComposer || compact
         val compactTap = compact && glideChoices == null
-        val correction = if (supportsPinyinCorrection) pinyinCorrectionTuning(state) else null
-        val buildPinyinSlots = supportsPinyinCorrection && (gridOpen || correction != null)
         val taps = if (buildPinyinSlots) composingTouchFrame() else null
-        val touchModel = suggestionEngine?.touchModel
-        val correctionContext = previousWord
+        val keyCosts = if (buildPinyinSlots && typed.length <= 256) pinyinKeyCosts(state, compact, taps) else null
+        val correctionContext = PinyinComposer.contextWord()
         while (pinyinReadingSelections.isNotEmpty() && !typed.startsWith(pinyinReadingSelections.last().after)) {
             pinyinReadingSelections.removeLast()
         }
         val correctionStep = pinyinReadingSelections.lastOrNull()
+        val checkTapRepair = buildPinyinSlots && glideChoices == null && correctionStep == null
         val canUndoReading = correctionStep != null || (compact && CompactPinyinComposer.canUndoReading(typed))
         refreshConversionPackOffer(state)
         // A new reading is a new list, so whatever the arrow keys had
@@ -30702,61 +30866,39 @@ open class WMKeyboardService : InputMethodService() {
             var readingEvidence = emptyList<Map<String, Double>>()
             var readingCorrections = emptyMap<String, PinyinReadingCorrection>()
             var repairs = emptyMap<String, String>()
+            var automaticRepair: PinyinCorrection.TapRepair? = null
+            var rankedTapRepairs = false
             var movedRepairs = emptyList<Int>()
             var repairAt = 0
             var settledPinyin: String? = null
+            var neuralRequest: PinyinReranker.Request? = null
             val (cands, expanded, found) = onTypingLane {
                 val cands = composer.candidates(typed)
+                if (considerModel && model != null && readingCaret < 0 && state.candidateCursor < 0) {
+                    neuralRequest = PinyinReranker.prepare(composer, typed, modelOptions)
+                }
                 if (composer.glidesPinyinReadings) {
                     // Secondary correction lookups below can replace the
                     // composer's one retained ranking for this buffer.
                     settledPinyin = composer.candidatePreview(typed, 0)
                         ?: if (tap != null) composer.composeBuffer(typed) else null
                 }
-                if (buildPinyinSlots && typed.length <= 256) {
-                    data class KeyPosition(val x: Double, val y: Double, val width: Double)
-                    val positions = mutableMapOf<Char, KeyPosition>()
-                    state.layouts.letters.rows.forEachIndexed { row, keys ->
-                        var x = 0.0
-                        for (key in keys) {
-                            val letters = key.letters ?: key.output ?: key.label
-                            if (letters.length <= 2) for (c in letters.lowercase().filter { it in 'a'..'z' }) {
-                                positions[c] = KeyPosition(x + key.width / 2, row.toDouble(), key.width.toDouble())
-                            }
-                            x += key.width
-                        }
-                    }
+                if (keyCosts != null) {
+                    val tapRepairs = if (checkTapRepair) PinyinCorrection.tapRepairs(
+                        typed, table, compact, CjkDictionaries.pinyin, CjkDictionaries.pinyinNgrams,
+                        correctionContext, keyCosts,
+                    ) else null
+                    automaticRepair = automaticPinyinRepair(composer, typed, cands.firstOrNull(), tapRepairs?.automatic)
                     val slots = PinyinCorrection.slots(
-                        typed, table, compact, allOptions = gridOpen,
-                        maxCost = correction?.wordCostLimit ?: 0.0,
-                    ) { index, group, c ->
-                        val tap = taps?.getOrNull(index)
-                        val center = touchModel?.center(c)
-                        val pos = positions[c]
-                        when {
-                            c in group -> 0.0
-                            tap != null && center != null -> {
-                                val width = if (compact) pos?.width?.coerceAtLeast(1.0) ?: 1.0 else 1.0
-                                val d = kotlin.math.hypot((tap.x - center.x) / width, (tap.y - center.y).toDouble())
-                                1.0 + 2.0 * d * d
-                            }
-                            else -> {
-                                val d = group.mapNotNull { positions[it] }.minOfOrNull {
-                                    if (pos == null) 4.0 else {
-                                        val width = if (compact) ((it.width + pos.width) / 2).coerceAtLeast(1.0) else 1.0
-                                        kotlin.math.hypot((it.x - pos.x) / width, it.y - pos.y)
-                                    }
-                                } ?: 4.0
-                                1.5 + d * d * 2.0
-                            }
-                        }
-                    }.mapIndexed { index, slot ->
+                        typed, table, compact, allOptions = gridOpen, keyCost = keyCosts,
+                        compactSyllables = (composer as? com.wasimaster.wmkeyboard.core.input.rime.RimeComposer)
+                            ?.compactSyllables(typed),
+                    ).mapIndexed { index, slot ->
                         if (correctionStep != null && index <= correctionStep.slot) slot.copy(locked = true) else slot
                     }
-                    val suggestions = if (correction == null) emptyList() else {
-                        PinyinCorrection.words(typed, slots, CjkDictionaries.pinyin, correctionContext,
-                            correction.wordCostLimit, doublePinyin = table != null)
-                    }
+                    val suggestions = PinyinCorrection.words(
+                        typed, slots, CjkDictionaries.pinyin, correctionContext, doublePinyin = table != null,
+                    )
                     if (gridOpen && slots.isNotEmpty()) {
                         sequentialPinyin = true
                         val index = correctionStep?.let { it.slot + 1 } ?: 0
@@ -30795,34 +30937,47 @@ open class WMKeyboardService : InputMethodService() {
                             }
                         }
                     }
-                    if (suggestions.isNotEmpty()) {
+                    if (tapRepairs != null) {
+                        val choices = automaticRepair?.let { listOf(it) } ?: tapRepairs.choices
+                        repairs = choices.filter { it.text != cands.firstOrNull() }.associate { it.text to it.buffer }
+                        rankedTapRepairs = repairs.isNotEmpty()
+                    }
+                    if (automaticRepair == null && repairs.size < 3 && suggestions.isNotEmpty()) {
                         val existing = if (table != null && !compactTap) cands.take(2).toHashSet()
                             else composer.candidates(typed, CANDIDATE_GRID_LIMIT).toHashSet()
-                        repairs = suggestions.asSequence().filter { it.text !in existing }.take(3).associate { word ->
+                        repairs = repairs + suggestions.asSequence().filter { it.text !in existing && it.text !in repairs }
+                            .take(3 - repairs.size).associate { word ->
                             word.text to word.replaceIn(typed, slots)
                         }
-                    } else if (correction != null && composer !== base && CjkDictionaries.pinyin.isEmpty &&
-                        slots.size in 1..16 && PinyinCorrection.coversBuffer(typed, slots)) {
+                    } else if (!rankedTapRepairs && composer !== base && CjkDictionaries.pinyin.isEmpty) {
                         // A Rime-only installation can look up nearby spellings in its active schema.
-                        val alternates = slots.flatMap { slot ->
-                            if (slot.locked) emptyList() else slot.options.filter {
-                                it.reading != slot.reading && it.cost <= correction.wordCostLimit
-                            }.take(3).map { slot to it }
-                        }.sortedBy { it.second.cost }.take(4)
+                        val tapAlternates = if (checkTapRepair) PinyinCorrection.tapSpellings(typed, table, compact, keyCosts)
+                            else emptyList()
+                        val slotAlternates = if (slots.size in 1..16 && PinyinCorrection.coversBuffer(typed, slots)) {
+                            slots.flatMap { slot ->
+                                if (slot.locked) emptyList() else slot.options.filter {
+                                    it.reading != slot.reading && it.cost in 0.0..PinyinCorrection.MAX_WORD_COST
+                                }.take(3).map { option ->
+                                    PinyinCorrection.TapSpelling(slot.replaceIn(typed, option), slots.size, option.cost)
+                                }
+                            }
+                        } else emptyList()
+                        val alternates = (tapAlternates + slotAlternates).sortedBy { it.cost }
+                            .distinctBy { it.buffer }.take(4)
                         val existing = composer.candidates(typed, CANDIDATE_GRID_LIMIT).toHashSet()
                         repairs = buildMap {
-                            for ((slot, option) in alternates) {
-                                val corrected = slot.replaceIn(typed, option)
+                            for ((corrected, syllables) in alternates) {
                                 val words = composer.candidates(corrected, 3)
                                 for ((index, word) in words.withIndex()) {
-                                    if (word !in existing && word.codePointCount(0, word.length) == slots.size &&
-                                        CjkContext.hanTail(word) == word &&
+                                    if (word !in existing && word.codePointCount(0, word.length) == syllables &&
+                                        word.codePoints().allMatch { Character.UnicodeScript.of(it) == Character.UnicodeScript.HAN } &&
                                         composer.consumedForIndex(corrected, index) == corrected.length) putIfAbsent(word, corrected)
                                     if (size == 3) break
                                 }
                                 if (size == 3) break
                             }
                         }
+                        rankedTapRepairs = repairs.isNotEmpty() && tapAlternates.any { it.buffer in repairs.values }
                         composer.candidates(typed)
                     }
                 }
@@ -30830,9 +30985,9 @@ open class WMKeyboardService : InputMethodService() {
                     val leader = glideChoices.options.entries.firstOrNull { it.value == typed }
                     val raw = glideChoices.rawOptions[leader?.key]
                     val syllables = DoublePinyinGlide.syllableBuffers(typed, table, PinyinSyllables.valid, compact)
-                    if (leader != null && raw != null && syllables.size >= 4) {
+                    if (leader != null && raw != null && syllables.size >= 2) {
                         // Different readings of the same keys belong in the word strip
-                        // too, so a valid long reading does not require a manual syllable edit.
+                        // too, so a valid reading does not require a manual syllable edit.
                         val existing = (cands + repairs.keys).toHashSet()
                         val alternatives = glideChoices.options.asSequence().filter { (reading, buffer) ->
                             buffer != typed && glideChoices.rawOptions[reading] == raw
@@ -30853,10 +31008,13 @@ open class WMKeyboardService : InputMethodService() {
                     }
                 }
                 if (repairs.isNotEmpty()) {
-                    repairAt = minOf(if (table != null) 2 else 3, cands.size)
-                    if (compactTap) {
-                        val complete = cands.indices.takeWhile { composer.consumedForIndex(typed, it) == typed.length }.size
-                        repairAt = maxOf(repairAt, complete)
+                    repairAt = minOf(when {
+                        rankedTapRepairs -> 1
+                        table != null -> 2
+                        else -> 3
+                    }, cands.size)
+                    if (compactTap && !rankedTapRepairs) {
+                        repairAt = minOf(2, cands.size)
                     }
                     movedRepairs = composer.candidates(typed, CANDIDATE_GRID_LIMIT).mapIndexedNotNull { index, word ->
                         index.takeIf { word in repairs }
@@ -30900,7 +31058,8 @@ open class WMKeyboardService : InputMethodService() {
                 at = found.at,
                 englishEmoji = emoji.filter { it.second }.mapTo(HashSet()) { it.first },
                 shortcuts = conversionShortcuts(state, typed),
-                repairs = repairs, repairAt = repairAt, movedRepairs = movedRepairs,
+                repairs = repairs, repairAt = repairAt, movedRepairs = movedRepairs, automaticRepair = automaticRepair,
+                rankedTapRepairs = rankedTapRepairs,
             )
             conversionExtras = extras
             pinyinCorrectionEvidence = readingEvidence
@@ -30938,6 +31097,23 @@ open class WMKeyboardService : InputMethodService() {
             if (!composer.glidesPinyinReadings && rankedReading != null) {
                 currentInputConnection?.let(::updateComposingText)
             }
+            val request = neuralRequest ?: return@launch
+            val selectedModel = model ?: return@launch
+            val attempt = selectedModel to request
+            if (attempt == lastPinyinRerank) return@launch
+            val editor = currentInputConnection
+            if (selectedModel.bytes > 10_000_000) delay(180)
+            val preferred = withContext(pinyinModelLane) { pinyinReranker.best(selectedModel, request) }
+            val now = _uiState.value
+            if (composing.toString() != typed || now.composer !== composer || currentInputConnection !== editor ||
+                inputStarts != inputStart || now.candidateCursor >= 0 || readingCaret >= 0 || pinyinModelFor(now) != selectedModel ||
+                now.settings.cjk.pinyinRerankOptions != modelOptions || !request.isCurrent()
+            ) return@launch
+            lastPinyinRerank = attempt
+            if (preferred != null) {
+                PinyinReranker.accept(request, preferred)
+                refreshConversionCandidates(now, considerModel = false)
+            }
         }
     }
 
@@ -30974,6 +31150,8 @@ open class WMKeyboardService : InputMethodService() {
         val repairs: Map<String, String> = emptyMap(),
         val repairAt: Int = 0,
         private val movedRepairs: List<Int> = emptyList(),
+        val automaticRepair: PinyinCorrection.TapRepair? = null,
+        private val rankedTapRepairs: Boolean = false,
     ) {
         /** [candidates] with the English words in their place and the shortcuts behind them all. */
         fun into(candidates: List<String>): List<String> {
@@ -30987,7 +31165,9 @@ open class WMKeyboardService : InputMethodService() {
 
         /** The composer's own index for strip position [index]; -1 for an English chip. */
         private val englishPosition get() = at - movedRepairs.count { it < at }
-        private val repairPosition get() = repairAt - movedRepairs.count { it < repairAt } + if (at <= repairAt) english.size else 0
+        private val repairPosition get() = if (automaticRepair != null) 0
+            else if (rankedTapRepairs) minOf(1, repairAt)
+            else repairAt - movedRepairs.count { it < repairAt } + if (at <= repairAt) english.size else 0
 
         fun composerIndex(index: Int): Int {
             if (index in repairPosition until repairPosition + repairs.size) return -1
@@ -35641,7 +35821,7 @@ open class WMKeyboardService : InputMethodService() {
                 // The space in front of a glided word goes in front of this one
                 // too, so it is not glued to the text before it ("Hi,there")
                 // (#735). A word that starts with taps keeps typing rules.
-                currentInputConnection?.let { commitGestureLeadingSpace(it, state) }
+                currentInputConnection?.let { commitGestureLeadingSpace(it, state, firstGlideLetter(keys)) }
                 duetWord.clear()
                 duetShift = shift
                 consumeShift()
@@ -36375,7 +36555,7 @@ open class WMKeyboardService : InputMethodService() {
                 duetWord.clear()
                 if (last == null || tokens.size < 2 || composing.isEmpty()) return@launch
                 commitComposing(ic, autocorrect = false)
-                commitGestureLeadingSpace(ic, _uiState.value)
+                commitGestureLeadingSpace(ic, _uiState.value, firstGlideLetter(keys))
                 duetShift = _uiState.value.shiftState
                 duetWord.addSwipe(last.points, keys, keyWidthPx)
                 redecodeDuet(commit)
@@ -36764,7 +36944,7 @@ open class WMKeyboardService : InputMethodService() {
             }
             val word = glideCased(picked, shiftAtGesture, verdict.caseAt(0), points, keys, keyWidthPx)
             gestureWordShifted = shiftAtGesture != ShiftState.OFF || verdict.caseAt(0) != GlideCase.None
-            commitGestureLeadingSpace(ic, state)
+            commitGestureLeadingSpace(ic, state, word)
             // A stroke that read a text-expansion trigger types what the
             // trigger stands for, as a space after the typed trigger would.
             glidedExpansion(ic, state, word)?.let { expanded ->
@@ -37216,7 +37396,7 @@ open class WMKeyboardService : InputMethodService() {
      * only under a keyboard mode whose auto-space override says every space in
      * the field is the user's (#184).
      */
-    private fun commitGestureLeadingSpace(ic: InputConnection, state: KeyboardUiState) {
+    private fun commitGestureLeadingSpace(ic: InputConnection, state: KeyboardUiState, word: String) {
         // A space owed to the next letter after a closing mark (#974) is owed
         // no longer: this word brings its own, or joins on as asked.
         deferredWordSpace = false
@@ -37240,10 +37420,14 @@ open class WMKeyboardService : InputMethodService() {
             setNoSpaceArmed(false)
             return
         }
+        if (insertMixedScriptSpace(ic, _uiState.value, word)) return
         if (!state.settings.gesture.autoSpaceBeforeGlide || !_uiState.value.settings.gesture.autoSpaceBeforeGlide) return
         val before = ic.getTextBeforeCursor(QUOTE_CONTEXT_CHARS, 0)?.toString().orEmpty()
         if (spacesBeforeGlidedWord(before, state.fieldKind)) ic.commitText(" ", 1)
     }
+
+    private fun firstGlideLetter(keys: List<KeyCenter>): String =
+        keys.firstOrNull { Character.isLetter(it.codePoint) }?.let { String(Character.toChars(it.codePoint)) }.orEmpty()
 
     /**
      * How many characters the last glided [word] occupies right behind the
@@ -37344,7 +37528,7 @@ open class WMKeyboardService : InputMethodService() {
                 val wordShift = if (index == 0) shiftAtGesture else shiftForGlide(ShiftState.OFF, case)
                 val word = glideCased(leader, wordShift, case, segment, keys, keyWidthPx)
                 gestureWordShifted = wordShift != ShiftState.OFF || case != GlideCase.None
-                commitGestureLeadingSpace(ic, state)
+                commitGestureLeadingSpace(ic, state, word)
                 spentNoSpace = spentNoSpace || glideSpentNoSpace
                 val expanded = glidedExpansion(ic, state, word)
                 if (expanded != null) {
@@ -43454,7 +43638,6 @@ open class WMKeyboardService : InputMethodService() {
                 commitDuet(ic)
             }
         }
-        val beforeSettingsUpdate = _uiState.value
         _uiState.update {
             it.copy(
                 settings = settings,
@@ -43464,7 +43647,6 @@ open class WMKeyboardService : InputMethodService() {
                 activeSymbolSetId = null,
             )
         }
-        refreshPinyinCorrectionSettings(beforeSettingsUpdate)
         // A space held back for the next letter (#679) is not owed under a
         // mode whose every space is the user's (#1234).
         if (!settings.gesture.autoSpaceAfterGlide && !settings.suggestionStrip.autoSpaceAfterSuggestion) {

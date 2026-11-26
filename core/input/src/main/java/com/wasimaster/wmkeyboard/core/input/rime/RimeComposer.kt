@@ -3,9 +3,13 @@ package com.wasimaster.wmkeyboard.core.input.rime
 import com.wasimaster.wmkeyboard.core.input.composer.CjkConfig
 import com.wasimaster.wmkeyboard.core.input.composer.CjkContext
 import com.wasimaster.wmkeyboard.core.input.composer.CjkDictionaries
+import com.wasimaster.wmkeyboard.core.input.composer.CjkLearning
+import com.wasimaster.wmkeyboard.core.input.composer.CompactPinyinComposer
+import com.wasimaster.wmkeyboard.core.input.composer.CompactReadingBuffer
 import com.wasimaster.wmkeyboard.core.input.composer.Composer
 import com.wasimaster.wmkeyboard.core.input.composer.DoublePinyin
 import com.wasimaster.wmkeyboard.core.input.composer.HanVariant
+import com.wasimaster.wmkeyboard.core.input.composer.PinyinReranker
 import com.wasimaster.wmkeyboard.core.input.composer.PinyinSpellings
 import com.wasimaster.wmkeyboard.core.input.composer.PinyinSyllables
 import com.wasimaster.wmkeyboard.core.input.composer.T9Pinyin
@@ -60,6 +64,8 @@ class RimeComposer internal constructor(
     private val options: () -> RimeOptions,
     /** What follows a commit (联想); null where nothing predicts (Cantonese). */
     private val predictor: Composer? = null,
+    private val compactMenus: (String, RimeOptions, List<String>, Int) -> List<Pair<String, RimeRuntime.Menu>> =
+        RimeRuntime::completionMenus,
 ) : Composer {
 
     private class Ranked(
@@ -74,7 +80,36 @@ class RimeComposer internal constructor(
         val menuIndex: IntArray? = null,
         /** An extended spelling submitted to RIME for a still-unfinished reading. */
         val completedInputs: Map<Int, String> = emptyMap(),
-    )
+        val compactInputs: Map<Int, RimeKeys.CompactInput> = emptyMap(),
+        val compactBuffer: String? = null,
+        val compactSources: List<String> = emptyList(),
+    ) {
+        val modelSnapshot: List<*> by lazy {
+            listOf(key, generation, texts, consumed?.toList(), comments, menuIndex?.toList(), completedInputs,
+                compactInputs.mapValues { it.value.keys.input })
+        }
+
+        fun withFirst(first: Int): Ranked {
+            val order = texts.indices.toMutableList()
+            order.add(0, order.removeAt(first))
+            return Ranked(
+                key,
+                generation,
+                order.map { texts[it] },
+                consumed?.let { spans -> IntArray(order.size) { spans[order[it]] } },
+                comments?.let { hints -> order.map { hints[it] } },
+                menuIndex?.let { positions -> IntArray(order.size) { positions[order[it]] } },
+                order.mapIndexedNotNull { index, original ->
+                    completedInputs[original]?.let { index to it }
+                }.toMap(),
+                order.mapIndexedNotNull { index, original ->
+                    compactInputs[original]?.let { index to it }
+                }.toMap(),
+                compactBuffer,
+                if (compactSources.isEmpty()) emptyList() else order.map { compactSources[it] },
+            )
+        }
+    }
 
     @Volatile private var last: Ranked? = null
 
@@ -89,6 +124,7 @@ class RimeComposer internal constructor(
     override val bufferDigits: Boolean get() = base.bufferDigits
     override val digitsStartBuffer: Boolean get() = base.digitsStartBuffer
     override val spaceEndsMultitap: Boolean get() = base.spaceEndsMultitap
+    override fun bufferKey(text: String, letters: String?): String = base.bufferKey(text, letters)
     override fun buffersChar(c: Char): Boolean = base.buffersChar(c)
     override fun buffersChar(c: Char, composing: CharSequence): Boolean = base.buffersChar(c, composing)
     override val glideKeys: Set<Int> get() = base.glideKeys
@@ -99,18 +135,56 @@ class RimeComposer internal constructor(
 
     /** Not on the 9-key pad, which shows RIME's spelling rather than the keys. */
     override val editsReadingInPlace: Boolean get() = method != RimeMethod.T9_PINYIN && base.editsReadingInPlace
-    override fun previewOffset(buffer: String, index: Int): Int =
-        if (editsReadingInPlace) base.previewOffset(buffer, index) else super.previewOffset(buffer, index)
-    override fun bufferIndex(buffer: String, offset: Int): Int =
-        if (editsReadingInPlace) base.bufferIndex(buffer, offset) else super.bufferIndex(buffer, offset)
+    override fun previewOffset(buffer: String, index: Int): Int {
+        val path = compactPreviewPath(buffer, 0)
+        val offsets = if (CjkConfig.doublePinyinRawLetters) path?.rawPreviewOffsets else path?.previewOffsets
+        return offsets?.get(index.coerceIn(0, buffer.length))
+            ?: if (editsReadingInPlace) base.previewOffset(buffer, index) else super.previewOffset(buffer, index)
+    }
+
+    override fun bufferIndex(buffer: String, offset: Int): Int {
+        if (compactPreviewPath(buffer, 0) == null) {
+            return if (editsReadingInPlace) base.bufferIndex(buffer, offset) else super.bufferIndex(buffer, offset)
+        }
+        val stops = CompactPinyinComposer.readingStops(buffer)
+        val index = stops.indexOfLast { previewOffset(buffer, it) <= offset }.coerceAtLeast(0)
+        val stop = stops[index]
+        val next = stops.getOrNull(index + 1) ?: return stop
+        return if (CjkConfig.doublePinyinSyllableDelete && next > stop + 1 && offset > previewOffset(buffer, stop)) next else stop
+    }
     override fun moveReadingIndex(buffer: String, index: Int, delta: Int): Int =
         base.moveReadingIndex(buffer, index, delta)
     override val readsLatinLetters: Boolean get() = base.readsLatinLetters
     override fun pickReading(buffer: String, reading: String): String? = base.pickReading(buffer, reading)
+    override fun remainderAfterCommit(rest: String): String = base.remainderAfterCommit(rest)
+
+    private fun compactPreviewPath(buffer: String, index: Int): RimeKeys.CompactInput? {
+        val raw = last?.takeIf { it.compactBuffer == buffer && it.generation == RimeRuntime.generation }
+            ?: return null
+        val first = PinyinReranker.promotedIndex(this, buffer) { raw.modelSnapshot }
+        val original = when {
+            first == null -> index
+            index == 0 -> first
+            index <= first -> index - 1
+            else -> index
+        }
+        return raw.compactInputs[original]
+    }
+
+    override fun candidatePreview(buffer: String, index: Int): String? =
+        compactPreviewPath(buffer, index)?.let { if (CjkConfig.doublePinyinRawLetters) it.rawPreview else it.preview }
+            ?: base.candidatePreview(buffer, index)
+
+    /** The complete syllables of the selected Compact path, for the manual picker. */
+    fun compactSyllables(buffer: String): Map<Int, String>? = compactPreviewPath(buffer, 0)?.syllables
 
     /** On the 9-key pad, RIME's spelling of what its first candidate covers (`xi'an`); else [base]'s. */
     override fun composeBuffer(buffer: String): String =
-        if (method == RimeMethod.T9_PINYIN) spelled(buffer) ?: base.composeBuffer(buffer) else base.composeBuffer(buffer)
+        when {
+            method == RimeMethod.T9_PINYIN -> spelled(buffer) ?: base.composeBuffer(buffer)
+            base === CompactPinyinComposer -> candidatePreview(buffer, 0) ?: base.composeBuffer(buffer)
+            else -> base.composeBuffer(buffer)
+        }
 
     override fun finishBuffer(buffer: String): String =
         if (method == RimeMethod.T9_PINYIN) composeBuffer(buffer) else base.finishBuffer(buffer)
@@ -125,8 +199,16 @@ class RimeComposer internal constructor(
      */
     override fun readings(buffer: String): List<String> {
         val found = base.readings(buffer)
-        if (method != RimeMethod.T9_PINYIN || found.isEmpty()) return found
-        val next = spelledNext(buffer) ?: return found
+        if (found.isEmpty()) return found
+        val next = when {
+            method == RimeMethod.T9_PINYIN -> spelledNext(buffer)
+            base === CompactPinyinComposer -> {
+                val nextPart = CompactReadingBuffer.parts(buffer)
+                    .firstOrNull { it.reading == null && it.raw.any { c -> c != '\'' } }
+                nextPart?.let { compactSyllables(buffer)?.get(it.start + it.raw.indexOfFirst { c -> c != '\'' }) }
+            }
+            else -> null
+        } ?: return found
         return if (next in found) listOf(next) + (found - next) else found
     }
 
@@ -171,25 +253,91 @@ class RimeComposer internal constructor(
         }
         val consumed = ranked.consumed.getOrNull(index) ?: return
         val menuIndex = ranked.menuIndex?.getOrNull(index) ?: return
+        val alternate = ranked.compactInputs[index]
+        if (alternate != null) {
+            val shown = ranked.texts[index]
+            val reading = alternate.readingThrough(consumed)
+            if (reading.isNotEmpty() && isHan(shown)) {
+                CompactPinyinComposer.learnReadingChoice(buffer, consumed, reading, ranked.compactSources[index], shown)
+            }
+            val inputEnd = alternate.keys.syllableEnd(consumed)
+            if (menuIndex >= 0 && inputEnd > 0) {
+                RimeRuntime.pick(schema, options(), alternate.keys.input, menuIndex, inputEnd, probeText = shown)
+            }
+            last = null
+            return
+        }
         if (menuIndex < 0) {
             base.learnChoice(buffer, -menuIndex - 1)
             last = null
             return
         }
-        ranked.completedInputs[index]?.let { completed ->
+        val completed = ranked.completedInputs[index]
+        if (completed != null) {
             RimeRuntime.pick(schema, options(), completed, menuIndex, completed.length)
-            last = null
-            return
+        } else {
+            val input = RimeKeys.translate(method, buffer)
+            RimeRuntime.pick(schema, options(), input.input, menuIndex, inputCharsFor(input, consumed))
         }
-        val input = RimeKeys.translate(method, buffer)
-        RimeRuntime.pick(schema, options(), input.input, menuIndex, inputCharsFor(input, consumed))
+        ranked.texts.getOrNull(index)?.takeIf(::isHan)?.let { learnPrediction(CjkContext.before, it) }
         last = null
     }
 
+    internal val supportsPinyinModel: Boolean
+        get() = method == RimeMethod.PINYIN || method == RimeMethod.T9_PINYIN
+
+    internal val modelGeneration: Int get() = RimeRuntime.generation
+
+    internal fun neuralCandidates(buffer: String, options: PinyinReranker.Options): PinyinReranker.Request? {
+        if (!supportsPinyinModel || buffer.isEmpty()) return null
+        val ranked = nativeRanked(buffer)
+        val consumed = ranked.consumed ?: return null
+        val positions = ranked.menuIndex ?: return null
+        val leaderPath = ranked.compactInputs[0]
+        if (hasLearnedFullChoice(ranked, buffer.length)) return null
+        val leaderComment = ranked.comments?.firstOrNull()?.takeIf { comment ->
+            comment.isNotBlank() && comment.all { it in 'a'..'z' || it == ' ' || it == '\'' }
+        }
+        if (leaderPath?.exact != true && leaderComment == null) return null
+        return PinyinReranker.request(
+            this, buffer, ranked.modelSnapshot, ranked.texts.size, ranked.generation, options,
+            alternateReading = leaderPath?.let { leader -> { i -> ranked.compactInputs[i] !== leader } },
+        ) { i ->
+            if (consumed[i] != buffer.length || positions[i] < 0 || i in ranked.completedInputs) return@request null
+            val path = ranked.compactInputs[i]
+            val text = ranked.texts[i]
+            val eligibleReading = if (leaderPath != null) {
+                leaderPath.exact && path != null && path.exact && if (path === leaderPath) {
+                    ranked.comments?.get(i) == ranked.comments?.first()
+                } else {
+                    options.includeAlternateReadings &&
+                        path.syllables.size == text.codePointCount(0, text.length) &&
+                        PinyinReranker.personalPriority(
+                            PINYIN_HISTORY, path.readingThrough(buffer.length), text, ranked.compactSources[i],
+                        ) >= 0
+                }
+            } else ranked.comments?.get(i) == leaderComment
+            text.takeIf { eligibleReading && isHan(it) }
+        }
+    }
+
     private fun ranked(buffer: String): Ranked {
+        val raw = nativeRanked(buffer)
+        val first = PinyinReranker.promotedIndex(this, buffer) { raw.modelSnapshot } ?: return raw
+        return if (hasLearnedFullChoice(raw, buffer.length)) raw else raw.withFirst(first)
+    }
+
+    private fun hasLearnedFullChoice(ranked: Ranked, length: Int): Boolean =
+        ranked.compactInputs.any { (i, path) ->
+            ranked.consumed?.get(i) == length && PinyinReranker.personalPriority(
+                PINYIN_HISTORY, path.readingThrough(length), ranked.texts[i], ranked.compactSources[i],
+            ) > 0
+        }
+
+    private fun nativeRanked(buffer: String): Ranked {
         val table = if (method == RimeMethod.PINYIN) DoublePinyin.tableFor(CjkConfig.doublePinyin) else null
         // RIME schemas do not share the app's selected fuzzy groups or literal-final aliases.
-        if (table != null && !CjkDictionaries.pinyin.isEmpty &&
+        if (base !== CompactPinyinComposer && table != null && !CjkDictionaries.pinyin.isEmpty &&
             (CjkConfig.fuzzyPinyin || CjkConfig.doublePinyinLiteralFinals)
         ) {
             return Ranked("",-1,base.candidates(buffer,DEPTH),null,null)
@@ -200,6 +348,14 @@ class RimeComposer internal constructor(
         val key = "$schema|$opts|${HanVariant.region}|${HanVariant.s2t.isEmpty()}|${CjkDictionaries.generation}|$context|$buffer"
         val generation = RimeRuntime.generation
         last?.takeIf { it.key == key && it.generation == generation }?.let { return it }
+        if (base === CompactPinyinComposer) {
+            val compact = if (table != null) rankCompact(buffer, key, generation, opts) else null
+            if (compact != null) {
+                last = compact
+                return compact
+            }
+            return Ranked("", -1, base.candidates(buffer, DEPTH), null, null)
+        }
         val input = RimeKeys.translate(method, buffer)
         val menu = if (input.input.isEmpty()) null else RimeRuntime.menu(schema, opts, input.input, DEPTH)
         if (menu != null && method == RimeMethod.PINYIN) {
@@ -242,6 +398,196 @@ class RimeComposer internal constructor(
         last = ranked
         return ranked
     }
+
+    private fun rankCompact(buffer: String, key: String, generation: Int, opts: RimeOptions): Ranked? {
+        val builtIn = CompactPinyinComposer.fullCandidatesForRime(buffer)
+        val rankedReadings = builtIn.map { it.reading }.distinct()
+        val inputs = RimeKeys.compactDoublePinyin(buffer, schema, rankedReadings)
+        if (inputs.isEmpty()) return null
+        val byInput = inputs.associateBy { it.keys.input }
+        val headLimit = when {
+            inputs.size <= 4 -> 16
+            inputs.size <= 8 -> 12
+            else -> 6
+        }
+        val singleSyllables = inputs.filter { it.syllableCount == 1 && !it.abbreviated }
+        val singleSpellings = singleSyllables.map { it.keys.input }.toSet()
+        val initialMenus = probeCompact(opts, singleSpellings, DEPTH) +
+            probeCompact(opts, byInput.keys.filterNot { it in singleSpellings }, headLimit)
+        val menus = if (initialMenus.isNotEmpty() && inputs.size > 4 && singleSyllables.isEmpty() && initialMenus.none { (spelling, menu) ->
+                val path = byInput.getValue(spelling)
+                menu.texts.indices.any { i ->
+                    isHan(menu.texts[i]) && path.keys.bufferChars(menu.consumed[i]) == buffer.length
+                }
+            }) {
+            val deeper = compactMenus(schema, opts, inputs.take(3).map { it.keys.input }, 16).toMap()
+            initialMenus.map { (spelling, menu) -> spelling to (deeper[spelling] ?: menu) }
+        } else initialMenus
+        val nativeChoices = menus.flatMap { (spelling, menu) ->
+            val path = byInput.getValue(spelling)
+            menu.texts.mapIndexedNotNull { index, text ->
+                val span = menu.consumed[index]
+                val consumed = path.keys.bufferChars(span)
+                if (!isHan(text) || span <= 0 || consumed == 0 ||
+                    (span < spelling.length && spelling[span] != '\'' && spelling[span - 1] != '\'')
+                ) null else CompactChoice(text, menu.comments[index], index, consumed, path)
+            }
+        }
+        // A phrase menu can fill its entire head with whole words. Probe the
+        // first syllable separately, keeping its span in the original buffer.
+        val prefixes = inputs.mapNotNull { path ->
+            val end = path.firstSyllableEnd()?.takeIf { it < buffer.length } ?: return@mapNotNull null
+            val spelling = path.keys.input.take(path.keys.syllableEnd(end))
+            spelling to (path to end)
+        }.distinctBy { it.first }.take(COMPACT_PREFIX_READINGS).toMap()
+        val prefixChoices = probeCompact(opts, prefixes.keys, COMPACT_PREFIX_DEPTH)
+            .flatMap { (spelling, menu) ->
+                val (path, end) = prefixes.getValue(spelling)
+                menu.texts.mapIndexedNotNull { i, text ->
+                    if (menu.consumed[i] == spelling.length && text.codePointCount(0, text.length) == 1 && isHan(text)) {
+                        CompactChoice(text, menu.comments[i], i, end, path)
+                    } else null
+                }
+            }
+
+        if (menus.isEmpty() && prefixChoices.isEmpty()) return null
+
+        val dict = CjkDictionaries.pinyin
+        val dictionaryChoices = (singleSyllables.map { it to buffer.length } + prefixes.values)
+            .distinctBy { (path, end) -> path.readingThrough(end) to end }
+            .flatMap { (path, end) ->
+                dict.exact(path.readingThrough(end)).asSequence()
+                    .filter { it.codePointCount(0, it.length) == 1 && isHan(it) }
+                    .take(if (end == buffer.length) DEPTH else COMPACT_PREFIX_DEPTH)
+                    .map { CompactChoice(it, "", -1, end, path, dictionaryFallback = true) }
+                    .toList()
+            }
+        val history = CjkLearning.store
+        val recalled = if (history == null) emptyList() else inputs.filter { !it.abbreviated }.flatMap { path ->
+            history.pickedWords(PINYIN_HISTORY, path.readingThrough(buffer.length), 4).filter(::isHan).map { word ->
+                CompactChoice(word, "", -1, buffer.length, path)
+            }
+        }
+        val builtInRanks = builtIn.withIndex().associate { (rank, word) -> (word.reading to word.text) to rank }
+        val readingRanks = rankedReadings.withIndex().associate { (rank, reading) -> reading to rank }
+        val ngrams = CjkDictionaries.pinyinNgrams
+        val contextWord = if (ngrams.isEmpty) null else com.wasimaster.wmkeyboard.core.input.composer.PinyinComposer.contextWord()
+        val lmCache = HashMap<String, Double>()
+        val dictionaryFrequencies = HashMap<String, Map<String, Int>>()
+        fun dictFrequency(reading: String, word: String): Int =
+            if (dict.isEmpty) 0 else dictionaryFrequencies.getOrPut(reading) {
+                buildMap {
+                    for (row in dict.rowsFor(reading)) {
+                        val text = dict.word(row)
+                        put(text, maxOf(get(text) ?: 0, dict.frequency(row)))
+                    }
+                }
+            }[word] ?: 0
+        fun scoreOf(choice: CompactChoice): Double {
+            val complete = choice.consumed == buffer.length
+            val readingPrior = when {
+                choice.path.abbreviated -> -2.5
+                choice.path.fuzzyCount > 0 -> choice.path.fuzzyCount * kotlin.math.ln(0.15)
+                else -> 0.0
+            }
+            val lmScore = if (complete && !ngrams.isEmpty) {
+                lmCache.getOrPut(choice.shown) { scoreHanPhrase(choice.shown, ngrams, contextWord) }
+            } else 0.0
+            val dictFreq = if (complete) dictFrequency(choice.reading, choice.shown) else 0
+            val wholeWordBonus = if (dictFreq > 0) 2.5 + 0.2 * kotlin.math.ln(1.0 + dictFreq) else 0.0
+            val builtInBonus = if (complete) builtInRanks[choice.reading to choice.shown]?.let { 2.0 / (1.0 + it) } ?: 0.0 else 0.0
+            val readingRankScore = if (complete) readingRanks[choice.reading]?.let { -0.15 * kotlin.math.ln(1.0 + it) } ?: -0.6 else 0.0
+            val menuScore = when {
+                choice.index == 0 -> 0.65
+                choice.index >= 0 -> -0.5 * kotlin.math.ln(1.0 + choice.index)
+                else -> 0.0
+            }
+            return readingPrior + lmScore + wholeWordBonus + builtInBonus + readingRankScore + menuScore
+        }
+        val rankedChoices = CjkLearning.rank(
+            PINYIN_HISTORY, (nativeChoices + prefixChoices + recalled + dictionaryChoices).sortedWith(
+                compareByDescending<CompactChoice> { it.consumed == buffer.length }
+                    .thenBy { it.dictionaryFallback }
+                    .thenByDescending(::scoreOf)
+                    .thenBy { if (it.index < 0) Int.MAX_VALUE else it.index },
+            ), { it.text }, { it.reading }, { it.shown },
+            { it.consumed * 2 + if (it.path.exact) 1 else 0 },
+        ).distinctBy { it.shown }
+        val prefixSlots = rankedChoices.filter {
+            it.consumed < buffer.length && it.consumed == it.path.firstSyllableEnd() &&
+                it.shown.codePointCount(0, it.shown.length) == 1
+        }.take(COMPACT_PREFIX_DEPTH)
+        // Give each ambiguous single-syllable reading some space in the grid,
+        // even when a different reading accounts for most of the high scores.
+        val singleReadings = rankedChoices.filter {
+            it.path.exact && it.path.syllableCount == 1 && it.consumed == buffer.length
+        }.groupBy { it.reading }.values.take(COMPACT_PREFIX_READINGS)
+        val slotsPerReading = minOf(30, (DEPTH - STRIP - prefixSlots.size) / singleReadings.size.coerceAtLeast(1))
+        val singleSlots = singleReadings.flatMap { words ->
+            val fallback = words.filter { it.dictionaryFallback }.take(2)
+            words.filter { it.index >= 0 }.sortedBy { it.index }.take(slotsPerReading - fallback.size) + fallback
+        }
+        val reserved = (prefixSlots + singleSlots).toSet()
+        val choices = if (rankedChoices.size <= DEPTH || reserved.isEmpty()) rankedChoices.take(DEPTH) else {
+            val remaining = rankedChoices.filterNot { it in reserved }.take(DEPTH - reserved.size).toSet()
+            rankedChoices.filter { it in reserved || it in remaining }.take(DEPTH)
+        }
+        if (choices.isEmpty()) return null
+        return Ranked(
+            key, generation, choices.map { it.shown },
+            choices.map { it.consumed }.toIntArray(), choices.map { it.comment }, choices.map { it.index }.toIntArray(),
+            compactInputs = choices.mapIndexed { index, choice -> index to choice.path }.toMap(),
+            compactBuffer = buffer,
+            compactSources = choices.map { it.text },
+        )
+    }
+
+    private fun scoreHanPhrase(
+        text: String,
+        ngrams: com.wasimaster.wmkeyboard.core.input.composer.CjkNgrams,
+        contextWord: String?,
+    ): Double {
+        val count = text.codePointCount(0, text.length)
+        if (count == 0 || count > 16) return 0.0
+        val offsets = IntArray(count + 1)
+        for (i in 0 until count) offsets[i + 1] = text.offsetByCodePoints(offsets[i], 1)
+        val best = DoubleArray(count + 1) { Double.NEGATIVE_INFINITY }
+        val lastWord = arrayOfNulls<String>(count + 1)
+        best[0] = 0.0
+        lastWord[0] = contextWord
+        for (i in 0 until count) {
+            val base = best[i]
+            if (base == Double.NEGATIVE_INFINITY) continue
+            val prev = lastWord[i]
+            for (len in 1..minOf(4, count - i)) {
+                val word = text.substring(offsets[i], offsets[i + len])
+                if (len > 1 && ngrams.unigram(word) <= 0) continue
+                val splitPenalty = if (i > 0) -2.5 else 0.0
+                val score = base + splitPenalty + ngrams.logProbability(prev, word, 1, 1_000_000L)
+                if (score > best[i + len]) {
+                    best[i + len] = score
+                    lastWord[i + len] = word
+                }
+            }
+        }
+        return if (best[count] == Double.NEGATIVE_INFINITY) 0.0 else best[count]
+    }
+
+    private data class CompactChoice(
+        val text: String,
+        val comment: String,
+        val index: Int,
+        val consumed: Int,
+        val path: RimeKeys.CompactInput,
+        val dictionaryFallback: Boolean = false,
+    ) {
+        val reading: String = path.readingThrough(consumed)
+        val shown: String = if (index < 0) HanVariant.traditionalForms(text).first() else HanVariant.localize(text)
+    }
+
+    /** Skip empty probes so that the native runtime need not create a session. */
+    private fun probeCompact(opts: RimeOptions, spellings: Collection<String>, limit: Int) =
+        if (spellings.isEmpty()) emptyList() else compactMenus(schema, opts, spellings.toList(), limit)
 
     private fun completeSpellings(input: String, table: DoublePinyin.Table?): List<String> {
         val typed = input.trimEnd('\'')
@@ -384,9 +730,12 @@ class RimeComposer internal constructor(
 
         /** What the strip shows, as the built-in composers do. */
         const val STRIP = 12
+        const val PINYIN_HISTORY = "pinyin"
 
         /** How deep a reading is ranked; the expanded grid pages through this. */
         const val DEPTH = 100
         const val COMPLETION_DEPTH = 4
+        const val COMPACT_PREFIX_DEPTH = 25
+        const val COMPACT_PREFIX_READINGS = 4
     }
 }

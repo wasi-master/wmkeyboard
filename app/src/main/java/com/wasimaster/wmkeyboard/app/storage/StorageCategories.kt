@@ -6,6 +6,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.wasimaster.wmkeyboard.R
+import com.wasimaster.wmkeyboard.app.MODEL_DOWNLOADS_CATEGORY
 import com.wasimaster.wmkeyboard.app.STICKER_GENERATOR_ROUTE
 import com.wasimaster.wmkeyboard.app.deleteNeuralPhonetic
 import com.wasimaster.wmkeyboard.app.modules.PlayModules
@@ -661,7 +662,7 @@ internal object StorageCategories {
             clearOf = { env -> FutoSwipe.delete(env.roots.files) },
         ),
         StorageCategory(
-            id = "ai_models",
+            id = MODEL_DOWNLOADS_CATEGORY,
             title = R.string.storage_ai_models_title,
             subtitle = R.string.storage_ai_models_subtitle,
             icon = Icons.Outlined.AutoAwesome,

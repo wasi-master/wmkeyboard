@@ -13,6 +13,7 @@ crate-type = ["cdylib"]
 [dependencies]
 wm-engine = { path = "../wm-engine" }
 jni = "0.21"
+chinese-ime-lm = "=0.2.1"
 # The dictionaries and n-gram packs are read in place: mapped here, behind a
 # handle, never copied onto the Java heap.
 memmap2 = "0.9"

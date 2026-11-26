@@ -23,21 +23,14 @@ object PinyinCorrection {
         }
     }
 
-    /** Maps the existing confidence slider to the geometry scales used by each decoder. */
-    data class Tuning(val confidence: Double = 4.0, val adaptiveMultiplier: Double = 1.0) {
-        private val effectiveConfidence = (confidence * adaptiveMultiplier).coerceIn(1.0, 10.0)
-
-        val wordCostLimit: Double = 6.0 - (effectiveConfidence - 4.0) * 0.6
-        val glideReach: Double = 2.2 - (effectiveConfidence - 4.0) * 0.1
-        val glidePenalty: Double = 2.0 + ln(effectiveConfidence / 4.0)
-    }
+    const val MAX_WORD_COST = 6.0
 
     private val runs = Regex("[^']+")
 
     private data class Scheme(val table: DoublePinyin.Table, val valid: Set<String>, val codes: Map<String, List<String>>)
     @Volatile private var cachedScheme: Scheme? = null
 
-    private fun spellings(table: DoublePinyin.Table, valid: Set<String>): Map<String, List<String>> {
+    internal fun spellings(table: DoublePinyin.Table, valid: Set<String>): Map<String, List<String>> {
         cachedScheme?.let { if (it.table === table && it.valid === valid) return it.codes }
         val firstKeys = table.initials.keys + table.zeroLeads + table.codes.keys.map { it.first() }
         val codes = firstKeys.flatMap { DoublePinyin.firstKeyCodes(it, table, valid).entries }
@@ -51,7 +44,8 @@ object PinyinCorrection {
         table: DoublePinyin.Table?,
         compact: Boolean,
         allOptions: Boolean = true,
-        maxCost: Double = Tuning().wordCostLimit,
+        maxCost: Double = MAX_WORD_COST,
+        compactSyllables: Map<Int, String>? = null,
         keyCost: (Int, String, Char) -> Double,
     ): List<Slot> {
         if (!compact && buffer.any { c ->
@@ -61,7 +55,7 @@ object PinyinCorrection {
         val valid = PinyinSyllables.valid
         if (valid.isEmpty() || buffer.isEmpty() || '`' in buffer) return emptyList()
         val spellings = table?.let { spellings(it, valid) }
-        val ranked = if (compact) CompactPinyinComposer.rankedSyllables(buffer) else emptyMap()
+        val ranked = if (compact) compactSyllables ?: CompactPinyinComposer.rankedSyllables(buffer) else emptyMap()
         val result = mutableListOf<Slot>()
         fun add(start: Int, end: Int, raw: String, reading: String, locked: Boolean, complete: Boolean = true) {
             val groups = raw.map { if (compact) CompactPinyin.letters(it) else it.lowercaseChar().toString() }
@@ -164,6 +158,180 @@ object PinyinCorrection {
         return slots.isNotEmpty() && buffer.substring(end).all { it == '\'' }
     }
 
+    data class TapRepair(val text: String, val buffer: String)
+
+    data class TapRepairs(val choices: List<TapRepair>, val automatic: TapRepair?)
+
+    private data class TapArc(val to: Int, val reading: String, val code: String, val cost: Double)
+
+    data class TapSpelling(val buffer: String, val syllables: Int, val cost: Double)
+
+    /** Bounded complete spellings for a scheme whose dictionary can only be queried by input. */
+    fun tapSpellings(
+        buffer: String, table: DoublePinyin.Table?, compact: Boolean, keyCost: (Int, String, Char) -> Double,
+    ): List<TapSpelling> {
+        val arcs = tapGraph(buffer, table, compact, keyCost) ?: return emptyList()
+        val paths = Array(arcs.size) { mutableListOf<TapSpelling>() }
+        paths[0] += TapSpelling("", 0, 0.0)
+        for (node in 0 until arcs.lastIndex) {
+            for (path in paths[node].sortedBy { it.cost }.take(6)) {
+                for (arc in arcs[node]) {
+                    val code = if (compact) CompactReadingBuffer.selected(arc.code, arc.reading) else arc.code
+                    val separator = if (compact || path.buffer.isEmpty()) "" else "'"
+                    paths[arc.to] += TapSpelling(path.buffer + separator + code, path.syllables + 1, path.cost + arc.cost)
+                }
+            }
+        }
+        return paths.last().asSequence().filter { it.cost > 0.0 && it.syllables >= 2 }
+            .sortedBy { it.cost }.distinctBy { it.buffer }.take(4).toList()
+    }
+
+    /** Decode complete readings with at most one substitution or adjacent transposition. */
+    fun tapRepairs(
+        buffer: String,
+        table: DoublePinyin.Table?,
+        compact: Boolean,
+        dictionary: ConversionDictionary,
+        ngrams: CjkNgrams,
+        context: String?,
+        keyCost: (Int, String, Char) -> Double,
+    ): TapRepairs? {
+        if (dictionary.isEmpty) return null
+        val oddTail = table != null && buffer.length >= 5 && runs.findAll(buffer).lastOrNull()?.value?.length?.rem(2) == 1
+        val targetBuffer = if (oddTail) buffer.dropLast(1) else buffer
+        val tailSuffix = if (oddTail) buffer.takeLast(1) else ""
+        val arcs = tapGraph(targetBuffer, table, compact, keyCost) ?: return null
+        val end = targetBuffer.length
+        val finish = arcs.lastIndex
+        val graph = Lattice.Graph(IntArray(arcs.size) { it / 2 }, Array(arcs.size) { node ->
+            arcs[node].map { arc ->
+                Lattice.Arc(arc.to, arc.reading, -arc.cost * 0.75, correction = arc.cost > 0.0)
+            }
+        })
+        val ranked = Lattice.decode(
+            graph, dictionary, ngrams,
+            Lattice.Opts(maxWordUnits = 16, limit = 12, beam = 12, coverageOrder = true, hanLevels = true,
+                pathsPerStretch = 6, correctionMargin = ln(15.0),
+                pronunciationWeight = if (compact) Lattice.PINYIN_PRONUNCIATION_WEIGHT else 0.0),
+            CjkLearning.userData("pinyin"), Lattice.UserScope.ALL, context,
+        ).takeWhile { it.consumed == end }
+        val clean = ranked.firstOrNull { !it.corrected }
+        val cleanScore = clean?.score ?: Double.NEGATIVE_INFINITY
+        val choices = mutableListOf<TapRepair>()
+        var automatic: TapRepair? = null
+        for (candidate in ranked) {
+            if (!candidate.corrected || choices.size == 3) continue
+            val length = candidate.text.codePointCount(0, candidate.text.length)
+            if (length < 2) continue
+            if (length == 2 && candidate.text !in dictionary.exact(candidate.reading)) continue
+            val path = repairPath(arcs, finish, candidate.reading, length) ?: continue
+            val repaired = path.first { it.cost > 0.0 }
+            val replacement = (if (compact) path.joinToString("") { CompactReadingBuffer.selected(it.code, it.reading) }
+                else path.joinToString("'") { it.code }) + tailSuffix
+            val text = HanVariant.localize(candidate.text)
+            if (choices.any { it.text == text }) continue
+            val choice = TapRepair(text, replacement)
+            if (!oddTail && length >= 3 && choices.isEmpty() && repaired.to != finish && candidate.score >= cleanScore + 2.8 &&
+                (!ngrams.isEmpty || clean == null && candidate.text in dictionary.exact(candidate.reading)) &&
+                (clean == null || clean.text.codePointCount(0, clean.text.length) == length && clean.text !in dictionary.exact(clean.reading))
+            ) {
+                automatic = choice
+            }
+            choices += choice
+        }
+        return if (choices.isEmpty()) null else TapRepairs(choices, automatic)
+    }
+
+    private fun tapGraph(
+        buffer: String,
+        table: DoublePinyin.Table?,
+        compact: Boolean,
+        keyCost: (Int, String, Char) -> Double,
+    ): Array<List<TapArc>>? {
+        if (buffer.length !in 3..48 || CompactReadingBuffer.parts(buffer).any { it.reading != null }) return null
+        if (table != null && runs.findAll(buffer).any { it.value.length % 2 != 0 }) return null
+        val valid = PinyinSyllables.valid
+        if (valid.isEmpty()) return null
+        val codes = if (table == null) valid.associateWith { listOf(it) } else spellings(table, valid)
+        val alphabet = codes.values.flatten().flatMap { it.toList() }.toSet()
+        val keys = buffer.map { if (compact) CompactPinyin.letters(it) else it.lowercaseChar().toString() }
+        val costAt = keys.mapIndexed { index, group ->
+            alphabet.associateWith { letter ->
+                if (letter in group) 0.0 else keyCost(index, group, letter).takeIf { it > 0.0 && it <= MAX_WORD_COST }
+                    ?: Double.POSITIVE_INFINITY
+            }
+        }
+        val end = buffer.length
+        val lastKey = buffer.indexOfLast { it != '\'' } + 1
+        val finish = end * 2 + 1
+        val arcs = Array(finish + 1) { emptyList<TapArc>() }
+        val reachable = BooleanArray(arcs.size).apply { this[0] = true }
+        for (position in 0 until end) {
+            if (!reachable[position * 2] && !reachable[position * 2 + 1]) continue
+            var start = position
+            while (start < lastKey && buffer[start] == '\'') start++
+            if (start >= lastKey) continue
+            val options = mutableMapOf<Triple<Int, String, Boolean>, TapArc>()
+            for ((reading, spellings) in codes) for (code in spellings) {
+                val to = start + code.length
+                if (code.isEmpty() || to > lastKey || (start until to).any { buffer[it] == '\'' }) continue
+                var cost = 0.0
+                var offset = 0
+                while (offset < code.length) {
+                    val next = costAt[start + offset].getValue(code[offset])
+                    if (cost == 0.0 && next > 0.0 && offset + 1 < code.length &&
+                        code[offset] in keys[start + offset + 1] && code[offset + 1] in keys[start + offset] &&
+                        code[offset + 1] !in keys[start + offset + 1]
+                    ) {
+                        cost = 2.5
+                        offset += 2
+                        continue
+                    }
+                    if (!next.isFinite() || (next > 0.0 && cost > 0.0)) {
+                        cost = Double.POSITIVE_INFINITY
+                        break
+                    }
+                    cost += next
+                    offset++
+                }
+                if (!cost.isFinite()) continue
+                val target = if (to == lastKey) end else to
+                val key = Triple(target, reading, cost > 0.0)
+                if (options[key]?.cost?.let { it <= cost } != true) options[key] = TapArc(target, reading, code, cost)
+            }
+            for (used in 0..1) {
+                val node = position * 2 + used
+                if (!reachable[node]) continue
+                arcs[node] = options.values.mapNotNull { arc ->
+                    val changed = arc.cost > 0.0
+                    if (used == 1 && changed) return@mapNotNull null
+                    val target = if (arc.to == end) finish else arc.to * 2 + if (changed) 1 else used
+                    reachable[target] = true
+                    arc.copy(to = target)
+                }
+            }
+        }
+        if (!reachable[finish] || arcs.none { row -> row.any { it.cost > 0.0 } }) return null
+        return arcs
+    }
+
+    private fun repairPath(arcs: Array<List<TapArc>>, finish: Int, reading: String, length: Int): List<TapArc>? {
+        val path = ArrayList<TapArc>(length)
+        val visited = HashSet<Triple<Int, Int, Int>>()
+        fun walk(node: Int, offset: Int): Boolean {
+            if (node == finish) return offset == reading.length && path.size == length && path.any { it.cost > 0.0 }
+            if (path.size >= length || !visited.add(Triple(node, offset, path.size))) return false
+            for (arc in arcs[node]) {
+                if (!reading.startsWith(arc.reading, offset)) continue
+                path += arc
+                if (walk(arc.to, offset + arc.reading.length)) return true
+                path.removeAt(path.lastIndex)
+            }
+            return false
+        }
+        return path.takeIf { walk(0, 0) }
+    }
+
     data class ReadingChoice(val slot: Int, val option: Option)
 
     /** Suggest plausible substitutes, using phrase and syllable frequencies as bounded evidence. */
@@ -205,7 +373,7 @@ object PinyinCorrection {
         slots: List<Slot>,
         dictionary: ConversionDictionary,
         context: String? = null,
-        maxCost: Double = Tuning().wordCostLimit,
+        maxCost: Double = MAX_WORD_COST,
         doublePinyin: Boolean = false,
     ): List<Word> {
         if (slots.size !in 1..16 || dictionary.isEmpty) return emptyList()

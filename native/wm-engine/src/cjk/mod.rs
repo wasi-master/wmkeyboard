@@ -12,4 +12,5 @@ pub mod kana;
 pub mod lattice;
 pub mod ngrams;
 pub mod pinyin;
+mod pronunciation;
 pub mod segment;

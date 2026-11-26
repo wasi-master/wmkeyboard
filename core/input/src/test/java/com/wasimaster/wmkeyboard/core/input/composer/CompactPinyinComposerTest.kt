@@ -56,6 +56,88 @@ class CompactPinyinComposerTest {
 
     private fun taps(reading: String): String = CompactPinyin.encode(reading)
 
+    @Test fun contextModelIncludesExactAlternateReadingsOnlyWhenEnabled() {
+        CjkConfig.doublePinyin = DoublePinyinScheme.XIAOHE
+        PinyinSyllables.valid = setOf("er", "re", "zhe")
+        CjkDictionaries.pinyin = ConversionDictionary.parse(sequenceOf(
+            "erzhe\t\u4e8c\u8005\t90000",
+            "erzhe\t\u5c14\u8005\t400",
+            "rezhe\t\u70ed\u8005\t900",
+        ))
+        val buffer = taps("erve")
+        val request = checkNotNull(composer.neuralCandidates(
+            buffer, PinyinReranker.Options(includeAlternateReadings = false),
+        ))
+        assertEquals(listOf("\u4e8c\u8005", "\u5c14\u8005"), request.texts)
+        val withAlternates = checkNotNull(composer.neuralCandidates(buffer, PinyinReranker.Options()))
+        assertTrue("\u70ed\u8005" in withAlternates.texts)
+        assertTrue("\u70ed\u8005" in composer.candidates(buffer))
+        val readings = composer.readings(buffer)
+        try {
+            PinyinReranker.accept(request, request.indices.last())
+            assertEquals("\u5c14\u8005", composer.candidates(buffer).first())
+            assertEquals("erzhe", composer.candidatePreview(buffer, 0))
+            assertEquals(readings, composer.readings(buffer))
+            PinyinReranker.accept(withAlternates, withAlternates.indices[withAlternates.texts.indexOf("\u70ed\u8005")])
+            assertEquals("\u70ed\u8005", composer.candidates(buffer).first())
+            assertEquals("rezhe", composer.candidatePreview(buffer, 0))
+        } finally {
+            PinyinReranker.clear()
+        }
+    }
+
+    @Test fun `a rare reading does not borrow a common reading's whole phrase frequency`() {
+        CjkConfig.doublePinyin = DoublePinyinScheme.XIAOHE
+        PinyinSyllables.valid = setOf("man", "hua", "wo", "kan", "kuai", "de", "hui", "ji")
+        CjkDictionaries.pinyin = ConversionDictionary.parse(sequenceOf(
+            "man\t漫\t800", "hua\t画\t800", "manhua\t漫画\t800", "wo\t我\t900", "de\t的\t900",
+            "kan\t看\t800", "kuai\t会\t500", "hui\t会\t800", "ji\t计\t800", "ji\t机\t800",
+            "jihui\t机会\t800", "kuaiji\t会计\t800",
+        ))
+        CjkDictionaries.pinyinNgrams = CjkNgrams.parse(sequenceOf(
+            "漫画\t1000", "我\t100000", "会\t10000", "看\t10000", "的\t100000", "机会\t30000", "会计\t300",
+            "漫画\t我\t30", "我\t会\t600", "我\t看\t100", "会\t的\t900", "看\t的\t900",
+        ))
+        val buffer = taps("mjhxwokjde")
+        assertEquals("漫画我看的", composer.candidates(buffer).first())
+        assertEquals(buffer.length, composer.consumedForIndex(buffer, 0))
+        assertEquals("会计", composer.candidates(taps("kkji")).first())
+        assertTrue("会" in composer.candidates("kk", 128))
+    }
+
+    @Test fun `a repeated er key keeps its literal word ahead of a fuzzy splice`() {
+        val fuzzy = CjkConfig.fuzzyPinyin
+        val pairs = CjkConfig.fuzzyPinyinPairs
+        val context = CjkContext.before
+        try {
+            CjkConfig.doublePinyin = DoublePinyinScheme.XIAOHE
+            CjkConfig.doublePinyinRawLetters = true
+            CjkConfig.fuzzyPinyin = true
+            CjkConfig.fuzzyPinyinPairs = setOf("r-l")
+            CjkContext.before = "分析"
+            PinyinSyllables.valid = setOf("er", "re", "le", "zhe")
+            CjkDictionaries.pinyin = ConversionDictionary.parse(sequenceOf(
+                "er\t而\t800", "le\t了\t900", "zhe\t这\t800", "erzhe\t二者\t386",
+            ))
+            CjkDictionaries.pinyinNgrams = CjkNgrams.parse(sequenceOf(
+                "分析\t1000", "了\t200000", "而\t14000", "这\t70000", "二者\t72",
+                "分析\t了\t80", "了\t这\t760", "而\t这\t171",
+            ))
+            CjkLearning.store = CjkUserHistory(null).also { history -> repeat(28) { history.learn("pinyin", "le", "了") } }
+            val buffer = taps("erve")
+            val candidates = composer.candidates(buffer, 128)
+            assertEquals("二者", candidates.first())
+            assertEquals("erve", composer.candidatePreview(buffer, 0))
+            assertTrue("了这" in candidates)
+            CjkConfig.doublePinyinRawLetters = false
+            assertEquals("erzhe", composer.candidatePreview(buffer, 0))
+        } finally {
+            CjkConfig.fuzzyPinyin = fuzzy
+            CjkConfig.fuzzyPinyinPairs = pairs
+            CjkContext.before = context
+        }
+    }
+
     @Test fun `an opening word can survive ambiguous taps until its common continuation`() {
         CjkConfig.doublePinyin = DoublePinyinScheme.XIAOHE
         PinyinSyllables.valid = setOf("wu", "qi", "yi")

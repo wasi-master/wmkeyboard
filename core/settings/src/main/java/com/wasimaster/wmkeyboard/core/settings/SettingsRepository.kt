@@ -58,6 +58,7 @@ import com.wasimaster.wmkeyboard.core.tools.rememberLayoutSwitch
 import com.wasimaster.wmkeyboard.core.input.composer.DoublePinyinScheme
 import com.wasimaster.wmkeyboard.core.input.composer.HanVariant
 import com.wasimaster.wmkeyboard.core.input.composer.PinyinFuzzy
+import com.wasimaster.wmkeyboard.core.input.composer.PinyinReranker
 import com.wasimaster.wmkeyboard.core.gesture.GlideBeam
 import com.wasimaster.wmkeyboard.core.gesture.GlideShapeStore
 import com.wasimaster.wmkeyboard.core.gesture.GlideTolerances
@@ -3292,6 +3293,7 @@ data class AutoTextSettings(
      * right after one is inserted does not double it up.
      */
     val spaceAfterPunctuation: Boolean = false,
+    val mixedScriptAutoSpace: Boolean = false,
     /**
      * The marks [spaceAfterPunctuation] types a space after, one character
      * each with no separators. Defaults to the sentence enders and clause
@@ -6646,6 +6648,8 @@ data class CjkSettings(
      * Chinese keyboard.
      */
     val pinyinPrediction: Boolean = true,
+    val pinyinRerankEnabled: Boolean = true,
+    val pinyinRerankOptions: PinyinReranker.Options = PinyinReranker.Options(),
     /**
      * Which of [PinyinFuzzy.PAIRS] [pinyinFuzzy] applies, by pair id. All of
      * them by default, which is what the switch meant on its own.
@@ -12482,6 +12486,7 @@ class SettingsRepository(private val context: Context) {
         private val AUTO_CAPITALIZE_WORDS = booleanPreferencesKey("auto_capitalize_words")
         private val DOUBLE_SPACE_PERIOD = booleanPreferencesKey("double_space_period")
         private val DOUBLE_SPACE_TAB = booleanPreferencesKey("double_space_tab")
+        private val MIXED_SCRIPT_AUTO_SPACE = booleanPreferencesKey("mixed_script_auto_space")
         private val AUTO_SPACE_AFTER_PUNCTUATION =
             booleanPreferencesKey("auto_space_after_punctuation")
         private val AUTO_SPACE_PUNCTUATION_MARKS = stringPreferencesKey("auto_space_punctuation_marks")
@@ -12989,6 +12994,9 @@ class SettingsRepository(private val context: Context) {
         private val PINYIN_FUZZY = booleanPreferencesKey("pinyin_fuzzy")
         private val PINYIN_SHORTCUTS = booleanPreferencesKey("pinyin_shortcuts")
         private val PINYIN_PREDICTION = booleanPreferencesKey("pinyin_prediction")
+        private val PINYIN_RERANK_ENABLED = booleanPreferencesKey("pinyin_rerank_enabled")
+        private val PINYIN_RERANK_LIMIT = intPreferencesKey("pinyin_rerank_limit")
+        private val PINYIN_RERANK_ALTERNATES = booleanPreferencesKey("pinyin_rerank_alternates")
         private val PINYIN_FUZZY_PAIRS = stringSetPreferencesKey("pinyin_fuzzy_pairs")
         private val PINYIN_ENTER_DOUBLE_TAP = booleanPreferencesKey("pinyin_enter_double_tap")
         private val PINYIN_DOUBLE_PINYIN_LITERAL_FINALS = booleanPreferencesKey("pinyin_double_pinyin_literal_finals")
@@ -14899,6 +14907,7 @@ class SettingsRepository(private val context: Context) {
             capitalizeWords = p[AUTO_CAPITALIZE_WORDS] ?: defaults.autoText.capitalizeWords,
             doubleSpacePeriod = p[DOUBLE_SPACE_PERIOD] ?: defaults.autoText.doubleSpacePeriod,
             doubleSpaceTab = p[DOUBLE_SPACE_TAB] ?: defaults.autoText.doubleSpaceTab,
+            mixedScriptAutoSpace = p[MIXED_SCRIPT_AUTO_SPACE] ?: defaults.autoText.mixedScriptAutoSpace,
             spaceAfterPunctuation = p[AUTO_SPACE_AFTER_PUNCTUATION]
                 ?: defaults.autoText.spaceAfterPunctuation,
             spaceAfterPunctuationMarks = p[AUTO_SPACE_PUNCTUATION_MARKS]?.takeIf { it.isNotBlank() }
@@ -15233,6 +15242,13 @@ class SettingsRepository(private val context: Context) {
             pinyinFuzzy = p[PINYIN_FUZZY] ?: defaults.cjk.pinyinFuzzy,
             pinyinShortcuts = p[PINYIN_SHORTCUTS] ?: defaults.cjk.pinyinShortcuts,
             pinyinPrediction = p[PINYIN_PREDICTION] ?: defaults.cjk.pinyinPrediction,
+            pinyinRerankEnabled = p[PINYIN_RERANK_ENABLED] ?: p[NEURAL_CONTEXT] ?: defaults.cjk.pinyinRerankEnabled,
+            pinyinRerankOptions = PinyinReranker.Options(
+                candidateLimit = p[PINYIN_RERANK_LIMIT]?.takeIf { it in PinyinReranker.Options.candidateLimits }
+                    ?: defaults.cjk.pinyinRerankOptions.candidateLimit,
+                includeAlternateReadings = p[PINYIN_RERANK_ALTERNATES]
+                    ?: defaults.cjk.pinyinRerankOptions.includeAlternateReadings,
+            ),
             // Unknown ids are dropped rather than kept: a pair removed in
             // a later build must not sit in the set forever, and the
             // composer would ignore it anyway.
@@ -22660,6 +22676,9 @@ class SettingsRepository(private val context: Context) {
     suspend fun setDoubleSpaceTab(value: Boolean) =
         editPrefs { it[DOUBLE_SPACE_TAB] = value }
 
+    suspend fun setMixedScriptAutoSpace(value: Boolean) =
+        editPrefs { it[MIXED_SCRIPT_AUTO_SPACE] = value }
+
     suspend fun setAutoSpaceAfterPunctuation(value: Boolean) =
         editPrefs { it[AUTO_SPACE_AFTER_PUNCTUATION] = value }
 
@@ -22733,7 +22752,13 @@ class SettingsRepository(private val context: Context) {
         editPrefs { it[CONTEXT_RERANK] = value }
 
     suspend fun setNeuralContext(value: Boolean) =
-        editPrefs { it[NEURAL_CONTEXT] = value }
+        editPrefs {
+            // Preserve the old shared switch's Chinese value when it is first split.
+            if (it[PINYIN_RERANK_ENABLED] == null) {
+                it[PINYIN_RERANK_ENABLED] = it[NEURAL_CONTEXT] ?: SettingsDefaults.cjk.pinyinRerankEnabled
+            }
+            it[NEURAL_CONTEXT] = value
+        }
 
     suspend fun setLmStrength(value: Int) =
         editPrefs { it[LM_STRENGTH] = value.coerceIn(0, LM_STRENGTH_MAX) }
@@ -24775,6 +24800,17 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setPinyinPrediction(value: Boolean) =
         editPrefs { it[PINYIN_PREDICTION] = value }
+
+    suspend fun setPinyinRerankEnabled(value: Boolean) =
+        editPrefs { it[PINYIN_RERANK_ENABLED] = value }
+
+    suspend fun setPinyinRerankLimit(value: Int) =
+        editPrefs {
+            if (value in PinyinReranker.Options.candidateLimits) it[PINYIN_RERANK_LIMIT] = value
+        }
+
+    suspend fun setPinyinRerankAlternates(value: Boolean) =
+        editPrefs { it[PINYIN_RERANK_ALTERNATES] = value }
 
     suspend fun setCjkReadingInField(value: Boolean) =
         editPrefs { it[CJK_READING_IN_FIELD] = value }

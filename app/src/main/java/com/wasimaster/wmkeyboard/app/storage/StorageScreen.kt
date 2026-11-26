@@ -51,6 +51,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.wasimaster.wmkeyboard.R
+import com.wasimaster.wmkeyboard.app.MODEL_DOWNLOADS_CATEGORY
 import com.wasimaster.wmkeyboard.BuildConfig
 import com.wasimaster.wmkeyboard.app.FeatureLibrariesNavRow
 import com.wasimaster.wmkeyboard.app.FeatureLibraryList
@@ -224,7 +225,9 @@ private fun StorageBody(
     var anyHidden = false
     for (group in StorageGroup.entries) {
         val inGroup = ordered.filter { it.group == group }
-        val visible = inGroup.filter { showEmpty || report.bytesOf(it.id) > 0L || it.id in cleared }
+        val visible = inGroup.filter {
+            showEmpty || report.bytesOf(it.id) > 0L || it.id in cleared || it.id == MODEL_DOWNLOADS_CATEGORY
+        }
         if (visible.size < inGroup.size) anyHidden = true
         if (visible.isEmpty()) continue
         GroupHeading(group, inGroup.sumOf { report.bytesOf(it.id) })

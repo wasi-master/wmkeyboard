@@ -316,10 +316,20 @@ object RimeRuntime {
      * input characters, so RIME learns it. Keeps the session on the rest of
      * the input when the pick did not finish it.
      */
-    internal fun pick(schema: String, options: RimeOptions, input: String, index: Int, consumed: Int) {
+    internal fun pick(schema: String, options: RimeOptions, input: String, index: Int, consumed: Int, probeText: String? = null) {
         withSession { session ->
-            val offset = syncLocked(session, schema, options, input) ?: return@withSession
-            val committed = RimeNative.nativeSelect(session, index) ?: return@withSession
+            // Probe menus start from the complete input, with no prior segment selected.
+            val lookup = if (probeText == null) input else input.take(consumed).trimEnd('\'')
+            if (probeText != null) mirrorInput = ""
+            val offset = syncLocked(session, schema, options, lookup) ?: return@withSession
+            val position = if (probeText == null) index else {
+                val menu = readMenu(session, lookup, 0, 100) ?: return@withSession
+                fun matches(i: Int): Boolean = menu.consumed[i] == lookup.length &&
+                    com.wasimaster.wmkeyboard.core.input.composer.HanVariant.localize(menu.texts[i]) == probeText
+                index.takeIf { it in menu.texts.indices && matches(it) }
+                    ?: menu.texts.indices.firstOrNull(::matches) ?: return@withSession
+            }
+            val committed = RimeNative.nativeSelect(session, position) ?: return@withSession
             if (committed.isNotEmpty() || offset + consumed >= mirrorInput.length) {
                 mirrorInput = ""
                 mirrorChosen = 0

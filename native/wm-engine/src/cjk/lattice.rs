@@ -11,6 +11,7 @@
 
 use super::dict::ConversionDictionary;
 use super::ngrams::CjkNgrams;
+use super::pronunciation::Pronunciations;
 use crate::strict_math;
 use std::collections::{HashMap, HashSet};
 
@@ -138,6 +139,7 @@ pub struct Opts<'a> {
     pub stretch_cap: usize,
     /// The pair's share when interpolating the word pairs, 0 for stupid backoff.
     pub bigram_weight: f64,
+    pub pronunciation_weight: f64,
 }
 
 impl Default for Opts<'_> {
@@ -159,6 +161,7 @@ impl Default for Opts<'_> {
             path_margin: 5.0,
             stretch_cap: 4,
             bigram_weight: 0.0,
+            pronunciation_weight: 0.0,
         }
     }
 }
@@ -331,7 +334,18 @@ pub fn decode(
         paths: Vec::new(),
         edges: Vec::new(),
     };
-    let by_node = build_edges(graph, dict, opts, learned, adjust, user, &mut arena.edges);
+    let pronunciations = (opts.pronunciation_weight > 0.0 && !ngrams.is_empty())
+        .then(|| dict.pronunciations(ngrams));
+    let by_node = build_edges(
+        graph,
+        dict,
+        opts,
+        learned,
+        adjust,
+        user,
+        &mut arena.edges,
+        pronunciations.as_deref(),
+    );
     let sc = Scorer {
         dict,
         ngrams,
@@ -346,6 +360,7 @@ pub fn decode(
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn build_edges(
     graph: &Graph,
     dict: &ConversionDictionary,
@@ -354,6 +369,7 @@ fn build_edges(
     adjust: Option<&WordAdjust>,
     user: &UserWords,
     edges: &mut Vec<Edge>,
+    pronunciations: Option<&Pronunciations>,
 ) -> Vec<Vec<usize>> {
     let n = graph.end();
     let mut out: Vec<Vec<usize>> = vec![Vec::new(); n + 1];
@@ -376,6 +392,7 @@ fn build_edges(
             let mut walk = Walk {
                 graph,
                 dict,
+                pronunciations,
                 opts,
                 learned,
                 adjust,
@@ -403,6 +420,7 @@ fn build_edges(
 struct Walk<'a, 'b, 'c, 'd> {
     graph: &'a Graph,
     dict: &'a ConversionDictionary,
+    pronunciations: Option<&'a Pronunciations>,
     opts: &'a Opts<'b>,
     learned: &'a Learned<'c>,
     adjust: Option<&'a WordAdjust>,
@@ -503,13 +521,17 @@ impl Walk<'_, '_, '_, '_> {
         let mut seen = HashSet::new();
         for row in usable {
             let freq = self.dict.frequency(row).max(1);
-            let mut emission =
-                BETA * (strict_math::log(freq as f64) - strict_math::log(max_freq as f64)) + penalty;
+            let mut emission = BETA
+                * (strict_math::log(freq as f64) - strict_math::log(max_freq as f64))
+                + penalty;
             if self.opts.char_per_unit {
                 emission += self.opts.over_length_penalty
                     * (self.dict.word_length(row) as f64 - syllables as f64);
             }
             let word = self.dict.word(row).to_string();
+            if let Some(weights) = self.pronunciations {
+                emission += self.opts.pronunciation_weight * weights.penalty(&word, reading);
+            }
             let add = self.adjustments(&word, picks);
             seen.insert(word.clone());
             self.edges.push(Edge {
@@ -571,6 +593,11 @@ fn viterbi(
     for p in 0..=n {
         if live[p].is_empty() {
             continue;
+        }
+        // Nothing follows a whole-buffer candidate. Keep different sentences
+        // ending in the same word available for the candidate list.
+        if p == n && opts.coverage_order {
+            break;
         }
         // One path per distinct last word: only it conditions what follows.
         // A buffer ending in a bare initial reaches a node by thousands of paths,
@@ -887,17 +914,22 @@ impl Coverage<'_, '_> {
             .filter(|&p| arena.paths[p].words >= 2)
             .collect();
         multi.sort_by(|&a, &b| arena.paths[b].score.total_cmp(&arena.paths[a].score));
-        let paths: Vec<Cand> = multi
-            .into_iter()
-            .map(|p| arena.path_of(p))
-            .filter(|path| path.iter().all(|e| !e.fallback))
-            .take(opts.paths_per_stretch)
-            .map(|path| {
-                let score =
-                    path.iter().map(|e| e.emission).sum::<f64>() + path_lm(&path, sc, self.context);
-                path_cand(&path, consumed, score)
-            })
-            .collect();
+        let mut paths: Vec<Cand> = Vec::new();
+        for p in multi {
+            if paths.len() == opts.paths_per_stretch {
+                break;
+            }
+            let path = arena.path_of(p);
+            if path.iter().any(|e| e.fallback) {
+                continue;
+            }
+            let score =
+                path.iter().map(|e| e.emission).sum::<f64>() + path_lm(&path, sc, self.context);
+            let candidate = path_cand(&path, consumed, score);
+            if !paths.iter().any(|other| other.text == candidate.text) {
+                paths.push(candidate);
+            }
+        }
         // A path has to beat every single word for the stretch.
         let best = found
             .iter()
@@ -998,6 +1030,35 @@ mod tests {
 
     fn none(_: &str) -> Option<&'static HashMap<String, i32>> {
         None
+    }
+
+    #[test]
+    fn offers_whole_buffer_phrases_with_the_same_last_word() {
+        let dict = ConversionDictionary::parse("mai\t买\t900\nmai\t卖\t450\nma\t马\t800\n");
+        let no = |_: &str| false;
+        let input = Input::options(vec![vec!["mai".into()], vec!["ma".into()]], &[3, 2]);
+        let out = decode_input(
+            &input,
+            &dict,
+            &CjkNgrams::default(),
+            &Opts {
+                coverage_order: true,
+                ..Opts::default()
+            },
+            &none,
+            None,
+            None,
+            &UserWords {
+                has_prefix: &no,
+                pairs: None,
+            },
+        );
+        let whole: Vec<_> = out
+            .iter()
+            .filter(|c| c.consumed == 5)
+            .map(|c| c.text.as_str())
+            .collect();
+        assert_eq!(whole, ["买马", "卖马"]);
     }
 
     #[test]

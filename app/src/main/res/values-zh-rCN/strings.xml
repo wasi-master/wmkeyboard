@@ -13648,7 +13648,7 @@
     <string name="typing_letter_swipe_type_words_label">输入单词</string>
     <string name="typing_lm_strength_info">当您键入单词时，上下文模型会读取之前的句子并提升符合该语境的候选词，因此在“want to”之后，“by”会变成“buy”。此设置用于决定模型提升或降低单词权重的幅度。以数千个键入的句子为基准，100% 为默认值。数值较低时，系统会更信任按键和字典；0% 时，模型不参与排序，但仍会预测下一个单词。数值较高时，模型更常覆盖按键所拼写的单词，这有助于纠正随意的拼写错误，但也可能会选错您本意并非如此的单词。</string>
     <string name="typing_lm_strength_subtitle">上下文模型在您输入的内容中移动推荐词的程度</string>
-    <string name="typing_lm_strength_title">语言模型强度</string>
+    <string name="typing_lm_strength_title">单词建议模型强度</string>
     <string name="typing_magnifier_follows_subtitle">将放大镜保持在光标上方。关闭时，它将固定在键盘上方</string>
     <string name="typing_magnifier_follows_title">跟随文本</string>
     <string name="typing_mistype_tolerance_info">系统会根据点击位置而非仅根据击中的按键来读取输入，因此点击按键边缘时仍可能被识别为相邻按键。此设置用于调整该读取的宽容度。超过 100% 时，即使点击在相邻按键内部较深处，仍可能被视为误触，适合快速或忙乱的打字以及手指较大的用户。低于 100% 时，系统更信任您击中的按键，适合细致的打字。这会改变候选词栏提供的词汇以及自动更正的选择。默认值为 100%。</string>
@@ -13659,7 +13659,7 @@
     <string name="typing_modifier_drag_title">从 Shift 和 Ctrl 拖动</string>
     <string name="typing_neural_context_info">一个为您下载的小型语言模型，用于读取您已输入的句子并预测下一个可能的单词。它会填充后续单词建议、协助排序纠错，并支持已学习的自动更正门控。它在本地设备上运行，下载后无需联网。对于它不认识的单词（如人名或您教给键盘的词），将按原样留给您的词典处理。关闭此功能将不会读取任何模型文件。</string>
     <string name="typing_neural_context_subtitle">读取整个句子以预测和排列单词</string>
-    <string name="typing_neural_context_title">上下文模型</string>
+    <string name="typing_neural_context_title">单词建议上下文模型</string>
     <string name="typing_new_word_sightings_info">仅计算字典中不存在的单词。字典中已有的单词在您输入的那一刻就会被学习。只有在您继续输入并离开该单词后，使用次数才会增加，因此您返回并修复的拼写错误永远不会被计算在内。如果您的名字和俚语需要太长时间才能被记住，请调低此值。将其设置为 1 可立即保存每个新单词，旧版本就是这样做的。此设置默认为 3。</string>
     <string name="typing_new_word_sightings_once">立即</string>
     <string name="typing_new_word_sightings_subtitle">在保存之前，您需要输入多少次识别系统无法识别的单词</string>
@@ -14771,4 +14771,6 @@
     <string name="plugins_icons_picker_use_svg_action">使用我自己的 SVG…</string>
     <string name="plugins_icons_slot_custom_message">该应用为 %1$s 设置了自定义图标。</string>
     <string name="plugins_icons_slot_svg_error">应用无法将该文件用作图标。文件必须是小于 %1$d KB 的 SVG 文件。</string>
+    <string name="typing_mixed_script_auto_space_title">混排自动空格</string>
+    <string name="typing_mixed_script_auto_space_subtitle">在中日韩文字后输入拉丁字母时自动加一个空格，例如「使用 WMKeyboard」</string>
 </resources>

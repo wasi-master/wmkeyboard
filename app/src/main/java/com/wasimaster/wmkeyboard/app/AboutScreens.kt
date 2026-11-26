@@ -606,6 +606,15 @@ private val bundledAttributions: List<Attribution> = buildList {
             ),
         )
     }
+    add(
+        Attribution(
+            "chinese-ime-lm",
+            R.string.about_pinyin_reranker_used,
+            "Copyright 2026 chinese-ime-lm contributors",
+            "Apache-2.0", "apache-2.0.txt",
+            "https://github.com/metasequoiaime/chinese-ime-lm",
+        ),
+    )
     if (RimeRuntime.libraryShipped) {
         // The optional RIME engine for Chinese: librime and the libraries it
         // is built with, in one library of its own. The schema packs it

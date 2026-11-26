@@ -17,7 +17,9 @@ use std::cmp::Ordering;
 use std::collections::{HashMap, HashSet};
 use std::io::{self, Write};
 use std::ops::Range;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
+
+use super::{ngrams::CjkNgrams, pronunciation::Pronunciations};
 
 const MAGIC: [u8; 4] = *b"WMCD";
 const VERSION: u32 = 1;
@@ -44,6 +46,7 @@ pub struct ConversionDictionary {
     words: usize,
     /// Every row's frequency summed: the denominator for log P(word).
     pub total_freq: i64,
+    pronunciations: Arc<Mutex<Option<(CjkNgrams, Arc<Pronunciations>)>>>,
 }
 
 impl std::fmt::Debug for ConversionDictionary {
@@ -72,6 +75,25 @@ fn read_u32(bytes: &[u8], at: usize) -> u32 {
 }
 
 impl ConversionDictionary {
+    /// Prepare the Mandarin reading scores before the dictionary enters service.
+    pub fn prepare_pronunciations(&self, ngrams: &CjkNgrams) {
+        if !self.is_empty() && !ngrams.is_empty() {
+            self.pronunciations(ngrams);
+        }
+    }
+
+    pub(super) fn pronunciations(&self, ngrams: &CjkNgrams) -> Arc<Pronunciations> {
+        let mut cached = self.pronunciations.lock().unwrap_or_else(|e| e.into_inner());
+        if let Some((model, weights)) = cached.as_ref() {
+            if model.same_table(ngrams) {
+                return weights.clone();
+            }
+        }
+        let weights = Arc::new(Pronunciations::build(self, ngrams));
+        *cached = Some((ngrams.clone(), weights.clone()));
+        weights
+    }
+
     pub fn len(&self) -> usize {
         self.rows
     }
@@ -183,6 +205,7 @@ impl ConversionDictionary {
             words,
             total_freq,
             bytes,
+            pronunciations: Default::default(),
         })
     }
 

@@ -1,0 +1,13 @@
+<resources>
+    <string name="languages_pinyin_reranker_title">Pinyin candidate reranking</string>
+    <string name="about_pinyin_reranker_used">Local candidate ranking for Pinyin and Rime</string>
+    <string name="languages_pinyin_rerank_enable_title">Pinyin context reranking</string>
+    <string name="languages_pinyin_rerank_enable_subtitle">Use the downloaded model to rank Chinese candidates</string>
+    <string name="languages_pinyin_rerank_limit_title">Candidates to compare</string>
+    <string name="languages_pinyin_rerank_limit_subtitle">Maximum number sent to the model. Larger lists may take longer.</string>
+    <string name="languages_pinyin_rerank_alternate_title">Include other readings</string>
+    <string name="languages_pinyin_rerank_alternate_subtitle">On 13- and 14-key layouts, compare other readings that exactly match the keys.</string>
+    <string name="languages_context_models_title">Context models</string>
+    <string name="languages_context_models_manage_subtitle">Download, switch, or remove models in Storage.</string>
+    <string name="languages_pinyin_rerank_manage_title">Manage Pinyin models</string>
+</resources>

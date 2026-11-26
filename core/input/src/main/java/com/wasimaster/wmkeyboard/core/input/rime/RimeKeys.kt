@@ -1,5 +1,15 @@
 package com.wasimaster.wmkeyboard.core.input.rime
 
+import com.wasimaster.wmkeyboard.core.input.composer.CjkConfig
+import com.wasimaster.wmkeyboard.core.input.composer.CjkLearning
+import com.wasimaster.wmkeyboard.core.input.composer.CompactPinyin
+import com.wasimaster.wmkeyboard.core.input.composer.CompactPinyinComposer
+import com.wasimaster.wmkeyboard.core.input.composer.CompactReadingBuffer
+import com.wasimaster.wmkeyboard.core.input.composer.DoublePinyin
+import com.wasimaster.wmkeyboard.core.input.composer.DoublePinyinScheme
+import com.wasimaster.wmkeyboard.core.input.composer.PinyinCorrection
+import com.wasimaster.wmkeyboard.core.input.composer.PinyinSyllables
+
 /**
  * A composing buffer spelled in the keys a RIME schema reads, with the way
  * back: [bufferEnd]`[k]` is how many buffer characters the first `k` input
@@ -11,6 +21,8 @@ class RimeInput(val input: String, private val bufferEnd: IntArray) {
 
     /** Buffer characters covered by the first [inputChars] characters of [input]. */
     fun bufferChars(inputChars: Int): Int = bufferEnd[inputChars.coerceIn(0, bufferEnd.size - 1)]
+
+    internal fun syllableEnd(bufferChars: Int): Int = bufferEnd.indexOfFirst { it == bufferChars }
 }
 
 /**
@@ -28,6 +40,172 @@ class RimeInput(val input: String, private val bufferEnd: IntArray) {
  * them a syllable of their own: `xi'26` is 西安.
  */
 object RimeKeys {
+    private const val COMPACT_EXACT_LIMIT = 12
+    private const val COMPACT_FUZZY_LIMIT = 4
+
+    internal data class CompactInput(
+        val keys: RimeInput,
+        val preview: String,
+        val rawPreview: String,
+        val previewOffsets: IntArray,
+        val rawPreviewOffsets: IntArray,
+        val syllables: Map<Int, String>,
+        private val completeReading: String,
+        private val readingEnds: Map<Int, Int>,
+        val exact: Boolean,
+        val fuzzyCount: Int = 0,
+        val abbreviated: Boolean = false,
+    ) {
+        val syllableCount: Int get() = readingEnds.size
+
+        fun firstSyllableEnd(): Int? = readingEnds.keys.firstOrNull()?.takeIf { end ->
+            readingThrough(end) == syllables.values.firstOrNull()
+        }
+
+        fun readingThrough(consumed: Int): String = completeReading.take(readingEnds[consumed] ?: 0)
+    }
+
+    private data class CompactStep(val start: Int, val edge: CompactPinyin.Edge)
+
+    private data class CompactPath(
+        val steps: List<CompactStep>,
+        val reading: String,
+        val cost: Double,
+        val fuzzyCount: Int,
+        val abbreviated: Boolean,
+    ) {
+        val exact: Boolean get() = fuzzyCount == 0 && !abbreviated
+    }
+
+    /** Like T9, keep locked syllables and map each schema key back to the original buffer. */
+    internal fun compactDoublePinyin(
+        buffer: String, schema: String, rankedReadings: List<String> = emptyList(),
+    ): List<CompactInput> {
+        val scheme = when (schema) {
+            "double_pinyin" -> DoublePinyinScheme.ZIRANMA
+            "double_pinyin_flypy" -> DoublePinyinScheme.XIAOHE
+            "double_pinyin_mspy" -> DoublePinyinScheme.MICROSOFT
+            "double_pinyin_sogou" -> DoublePinyinScheme.SOGOU
+            else -> DoublePinyinScheme.OFF
+        }
+        if (scheme == DoublePinyinScheme.OFF && schema.startsWith("double_pinyin")) return emptyList()
+        val table = DoublePinyin.tableFor(scheme)
+        val sourceTable = DoublePinyin.tableFor(CjkConfig.doublePinyin) ?: return emptyList()
+        val inventory = PinyinSyllables.valid
+        if (buffer.isEmpty() || buffer.length > 384 || inventory.isEmpty()) return emptyList()
+        val codes = table?.let { PinyinCorrection.spellings(it, inventory) }
+        val graph = CompactPinyinComposer.graph(buffer)
+        val parts = CompactReadingBuffer.parts(buffer)
+        val tapCount = parts.sumOf { part -> part.raw.count { it != '\'' } }
+        val exactLimit = if (tapCount in 4..6) 24 else COMPACT_EXACT_LIMIT
+        val locked = parts.filter { it.reading != null }.associateBy { it.start }
+        val learnedReadings = CjkLearning.store?.pickedPinyinReadings().orEmpty()
+        val readingRanks = rankedReadings.withIndex().associate { (rank, reading) -> reading to rank }
+        val prefixRanks = HashMap<String, Int>()
+        for ((rank, reading) in rankedReadings.withIndex()) {
+            for (end in 1 until reading.length) prefixRanks.putIfAbsent(reading.substring(0, end), rank)
+        }
+        fun learned(path: CompactPath, complete: Boolean): Boolean {
+            if (!path.exact || path.reading.isEmpty() || learnedReadings.isEmpty()) return false
+            val index = learnedReadings.binarySearch(path.reading)
+            return index >= 0 || !complete && learnedReadings.getOrNull(-index - 1)?.startsWith(path.reading) == true
+        }
+        fun preferred(at: Int): Comparator<CompactPath> {
+            val complete = at == buffer.length
+            return compareByDescending<CompactPath> { learned(it, complete) }
+                .thenByDescending { it.exact }
+                .thenBy {
+                    // Rank before pruning, including the prefixes of words that take several pairs.
+                    minOf(readingRanks[it.reading] ?: Int.MAX_VALUE,
+                        if (complete) Int.MAX_VALUE else prefixRanks[it.reading] ?: Int.MAX_VALUE)
+                }
+                .thenBy { it.cost }
+        }
+
+        fun selectPaths(candidates: List<CompactPath>, at: Int): List<CompactPath> {
+            val comp = preferred(at)
+            val exactPaths = candidates.asSequence().filter { it.exact }.sortedWith(comp)
+                .distinctBy { it.reading }.take(exactLimit).toList()
+            val fuzzyPaths = if (CjkConfig.fuzzyPinyin) {
+                candidates.asSequence().filter { !it.exact && !it.abbreviated }
+                    .sortedWith(compareBy<CompactPath> { it.fuzzyCount }.then(comp))
+                    .distinctBy { it.reading }.take(COMPACT_FUZZY_LIMIT).toList()
+            } else emptyList()
+            val abbrevCap = if (exactPaths.isEmpty() && fuzzyPaths.isEmpty()) 4 else 2
+            val abbrevPaths = candidates.asSequence().filter { it.abbreviated }.sortedWith(comp)
+                .distinctBy { it.reading }.take(abbrevCap).toList()
+            return exactPaths + fuzzyPaths + abbrevPaths
+        }
+
+        val paths = Array(graph.size) { mutableListOf<CompactPath>() }
+        paths[0] += CompactPath(emptyList(), "", 0.0, 0, false)
+        for (node in buffer.indices) {
+            if (paths[node].isEmpty()) continue
+            val start = (node until buffer.length).firstOrNull { buffer[it] != '\'' } ?: continue
+            val group = CompactPinyin.letters(buffer[start])
+            val repeated = buffer.getOrNull(start + 1) == buffer[start]
+            for (path in selectPaths(paths[node], node)) {
+                for (edge in graph[node]) {
+                    if (codes != null && edge.reading !in codes) continue
+                    val penalty = if (edge.abbreviated) 2.0 else 0.0
+                    val literal = if (repeated && edge.reading == group && group.first() in "aeo") 0.25 else 0.0
+                    val isFuzzy = !edge.abbreviated && edge.cost < 0.0
+                    paths[edge.to] += CompactPath(
+                        path.steps + CompactStep(start, edge), path.reading + edge.reading,
+                        path.cost - edge.cost + penalty - literal,
+                        path.fuzzyCount + if (isFuzzy) 1 else 0,
+                        path.abbreviated || edge.abbreviated,
+                    )
+                }
+            }
+        }
+        return selectPaths(paths.last(), buffer.length).asSequence().map { path ->
+            val spelling = StringBuilder()
+            val preview = StringBuilder()
+            val rawPreview = StringBuilder()
+            val previewOffsets = IntArray(buffer.length + 1)
+            val rawPreviewOffsets = IntArray(buffer.length + 1)
+            val syllables = mutableMapOf<Int, String>()
+            val readingEnds = mutableMapOf<Int, Int>()
+            val reading = StringBuilder()
+            val ends = mutableListOf(0)
+            var previousEnd = 0
+            for ((start, edge) in path.steps) {
+                if (spelling.isNotEmpty()) {
+                    spelling.append('\'')
+                    ends += previousEnd
+                }
+                val raw = locked[start]?.raw ?: buffer.substring(start, edge.to).trimEnd('\'')
+                val physicalCode = if (raw.length == 2) {
+                    CompactPinyin.doubleCode(raw[0], raw[1], edge.reading, sourceTable, inventory)
+                } else null
+                val options = codes?.getValue(edge.reading)
+                val code = options?.firstOrNull { option ->
+                    option == physicalCode || (edge.abbreviated && option.first() in CompactPinyin.letters(raw[0]))
+                } ?: options?.first() ?: edge.reading
+                spelling.append(code)
+                repeat(code.length - 1) { ends += previousEnd }
+                ends += edge.to
+                for (position in previousEnd until edge.to) {
+                    val inside = if (start in locked) 0 else (position - start).coerceIn(0, maxOf(0, raw.length - 1))
+                    previewOffsets[position] = preview.length + inside
+                    rawPreviewOffsets[position] = rawPreview.length + inside
+                }
+                val literal = CompactPinyin.literal(raw)
+                preview.append(if (edge.abbreviated) literal else edge.reading)
+                rawPreview.append(physicalCode ?: literal)
+                previewOffsets[edge.to] = preview.length
+                rawPreviewOffsets[edge.to] = rawPreview.length
+                if (!edge.abbreviated) syllables[start] = edge.reading
+                reading.append(edge.reading)
+                readingEnds[edge.to] = reading.length
+                previousEnd = edge.to
+            }
+            CompactInput(RimeInput(spelling.toString(), ends.toIntArray()), preview.toString(), rawPreview.toString(),
+                previewOffsets, rawPreviewOffsets, syllables, reading.toString(), readingEnds,
+                path.exact, path.fuzzyCount, path.abbreviated)
+        }.distinctBy { it.keys.input }.take(exactLimit + COMPACT_FUZZY_LIMIT + 2).toList()
+    }
 
     /** The standard Dachen (大千) map, as RIME's bopomofo schema spells it. */
     private val DACHEN: Map<Char, Char> = mapOf(

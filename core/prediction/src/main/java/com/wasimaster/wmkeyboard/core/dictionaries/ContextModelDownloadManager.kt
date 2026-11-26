@@ -7,7 +7,11 @@ import java.io.File
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.job
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
@@ -95,7 +99,10 @@ object ContextModelDownloadManager {
         }
     }
 
-    fun modelFile(filesDir: File, langId: String): File = File(langDir(filesDir, langId), ContextModel.FILE_NAME)
+    fun modelFile(filesDir: File, langId: String): File = File(
+        langDir(filesDir, langId),
+        if (langId == ContextModelCatalog.PINYIN_RERANKER) ContextModelCatalog.PINYIN_UPSTREAM_FILENAME else ContextModel.FILE_NAME,
+    )
 
     private fun langDir(filesDir: File, langId: String) = File(File(filesDir, "dict"), langId)
 
@@ -140,20 +147,38 @@ object ContextModelDownloadManager {
         val wanted = langIds.distinct()
         scope.launch {
             for (langId in wanted) {
-                val entry = ContextModelCatalog.entry(langId, variantOf(filesDir, langId))
-                    ?: ContextModelCatalog.forLanguage(langId)
-                    ?: continue
                 synchronized(jobs) {
+                    val entry = ContextModelCatalog.entry(langId, variantOf(filesDir, langId))
+                        ?: ContextModelCatalog.forLanguage(langId)
+                        ?: return@synchronized
                     if (langId in givenUp || jobs[langId]?.isActive == true) return@synchronized
-                    if (isDownloaded(filesDir, langId)) return@synchronized
+                    if (isDownloaded(filesDir, langId)) {
+                        set(langId, DownloadStatus.Downloaded(
+                            modelFile(filesDir, langId).length(), variantOf(filesDir, langId),
+                            imported = isImported(filesDir, langId),
+                        ))
+                        return@synchronized
+                    }
                     if (File(langDir(filesDir, langId), DECLINED_NAME).exists()) return@synchronized
                     set(langId, DownloadStatus.Downloading(0f))
                     jobs[langId] = scope.launch {
+                        val job = currentCoroutineContext().job
                         try {
-                            gate.withLock { download(filesDir, entry) }
+                            gate.withLock { download(filesDir, entry, job) }
                         } finally {
-                            if (_states.value[langId] is DownloadStatus.Downloading) {
-                                set(langId, DownloadStatus.NotDownloaded)
+                            synchronized(jobs) {
+                                if (jobs[langId] === job) {
+                                    jobs.remove(langId)
+                                    if (_states.value[langId] is DownloadStatus.Downloading) {
+                                        val installed = if (langId == ContextModelCatalog.PINYIN_RERANKER) {
+                                            val bytes = modelFile(filesDir, langId).length()
+                                            ContextModelCatalog.variantsFor(langId).firstOrNull { it.bytes == bytes }
+                                        } else null
+                                        if (installed != null) rememberVariant(filesDir, langId, installed.variant)
+                                        set(langId, installed?.let { DownloadStatus.Downloaded(it.bytes, it.variant) }
+                                            ?: DownloadStatus.NotDownloaded)
+                                    }
+                                }
                             }
                         }
                     }
@@ -168,15 +193,17 @@ object ContextModelDownloadManager {
      * another size already on disk is replaced.
      */
     fun start(filesDir: File, langId: String, variant: ContextModelVariant? = null) {
-        if (variant != null && (variant != variantOf(filesDir, langId) || isImported(filesDir, langId))) {
-            cancel(langId)
-            modelFile(filesDir, langId).delete()
-            File(langDir(filesDir, langId), IMPORTED_NAME).delete()
-            set(langId, DownloadStatus.NotDownloaded)
+        synchronized(jobs) {
+            if (variant != null && (variant != variantOf(filesDir, langId) || isImported(filesDir, langId))) {
+                jobs.remove(langId)?.cancel()
+                if (langId != ContextModelCatalog.PINYIN_RERANKER) modelFile(filesDir, langId).delete()
+                File(langDir(filesDir, langId), IMPORTED_NAME).delete()
+                set(langId, DownloadStatus.NotDownloaded)
+            }
+            if (variant != null) rememberVariant(filesDir, langId, variant)
+            givenUp.remove(langId)
+            File(langDir(filesDir, langId), DECLINED_NAME).delete()
         }
-        if (variant != null) rememberVariant(filesDir, langId, variant)
-        synchronized(jobs) { givenUp.remove(langId) }
-        File(langDir(filesDir, langId), DECLINED_NAME).delete()
         ensure(filesDir, listOf(langId))
     }
 
@@ -186,17 +213,16 @@ object ContextModelDownloadManager {
 
     /** Removes [langId]'s model and remembers the user did not want it. */
     fun delete(filesDir: File, langId: String) {
-        cancel(langId)
-        set(langId, DownloadStatus.NotDownloaded)
-        scope.launch {
+        synchronized(jobs) {
+            jobs.remove(langId)?.cancel()
             val dir = langDir(filesDir, langId)
             modelFile(filesDir, langId).delete()
-            File(dir, "${ContextModel.FILE_NAME}.part").delete()
             File(dir, IMPORTED_NAME).delete()
             runCatching {
                 dir.mkdirs()
                 File(dir, DECLINED_NAME).createNewFile()
             }
+            set(langId, DownloadStatus.NotDownloaded)
         }
     }
 
@@ -208,23 +234,27 @@ object ContextModelDownloadManager {
      * the automatic pass leaves it in place (see [IMPORTED_NAME]).
      */
     fun install(filesDir: File, langId: String, source: File, imported: Boolean = false) {
-        synchronized(jobs) { jobs[langId]?.cancel() }
+        synchronized(jobs) { jobs.remove(langId)?.cancel() }
         val target = modelFile(filesDir, langId)
         target.parentFile?.mkdirs()
-        val part = File(target.parentFile, target.name + ".part")
-        source.inputStream().use { input -> part.outputStream().use { input.copyTo(it) } }
-        val probe = ContextModel.open(part) ?: run {
+        val part = File.createTempFile("context-import-", ".part", target.parentFile)
+        try {
+            source.inputStream().use { input -> part.outputStream().use { input.copyTo(it) } }
+            val pinyin = validateFormat(langId, part)
+            synchronized(jobs) {
+                jobs.remove(langId)?.cancel()
+                if (!part.renameTo(target)) throw IOException("rename failed for $target")
+                if (pinyin != null) rememberVariant(filesDir, langId, pinyin.variant)
+                File(langDir(filesDir, langId), DECLINED_NAME).delete()
+                val marker = File(langDir(filesDir, langId), IMPORTED_NAME)
+                if (imported) marker.createNewFile() else marker.delete()
+                givenUp.remove(langId)
+                set(langId, DownloadStatus.Downloaded(target.length(), variantOf(filesDir, langId), imported))
+                _completions.tryEmit(langId)
+            }
+        } finally {
             part.delete()
-            throw IOException("not a context model this keyboard reads: ${source.name}")
         }
-        probe.close()
-        if (!part.renameTo(target)) throw IOException("rename failed for $target")
-        File(langDir(filesDir, langId), DECLINED_NAME).delete()
-        val marker = File(langDir(filesDir, langId), IMPORTED_NAME)
-        if (imported) marker.createNewFile() else marker.delete()
-        synchronized(jobs) { givenUp.remove(langId) }
-        set(langId, DownloadStatus.Downloaded(target.length(), variantOf(filesDir, langId), imported))
-        _completions.tryEmit(langId)
     }
 
     /**
@@ -236,28 +266,37 @@ object ContextModelDownloadManager {
         if (!ContextModelIntegrity.matches(source, entry)) {
             throw IOException("size or SHA-256 mismatch for ${source.name}")
         }
-        rememberVariant(filesDir, entry.languageId, entry.variant)
+        if (entry.languageId != ContextModelCatalog.PINYIN_RERANKER) {
+            rememberVariant(filesDir, entry.languageId, entry.variant)
+        }
         install(filesDir, entry.languageId, source)
     }
 
-    private fun download(filesDir: File, entry: ContextModelEntry) {
+    private fun download(filesDir: File, entry: ContextModelEntry, job: Job) {
         val langId = entry.languageId
-        if (isDownloaded(filesDir, langId)) {
-            set(langId, DownloadStatus.Downloaded(modelFile(filesDir, langId).length(), variantOf(filesDir, langId)))
-            return
-        }
-        val ok = runCatching { fetch(filesDir, entry) }.isSuccess
-        if (ok) {
-            rememberVariant(filesDir, langId, entry.variant)
-            set(langId, DownloadStatus.Downloaded(modelFile(filesDir, langId).length(), entry.variant))
-            _completions.tryEmit(langId)
-        } else {
-            set(langId, DownloadStatus.Failed)
-            synchronized(jobs) { givenUp.add(langId) }
+        try {
+            fetch(filesDir, entry, job)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            synchronized(jobs) {
+                job.ensureActive()
+                set(langId, DownloadStatus.Failed)
+                givenUp.add(langId)
+            }
         }
     }
 
-    private fun fetch(filesDir: File, entry: ContextModelEntry) {
+    private fun validateFormat(langId: String, file: File): ContextModelEntry? {
+        if (langId == ContextModelCatalog.PINYIN_RERANKER) {
+            return ContextModelCatalog.variantsFor(langId).firstOrNull { ContextModelIntegrity.matches(file, it) }
+                ?: throw IOException("unrecognized Pinyin reranker weights")
+        }
+        (ContextModel.open(file) ?: throw IOException("not a context model: ${file.name}")).close()
+        return null
+    }
+
+    private fun fetch(filesDir: File, entry: ContextModelEntry, job: Job) {
         val target = modelFile(filesDir, entry.languageId)
         target.parentFile?.mkdirs()
         val part = File(target.parentFile, target.name + ".part")
@@ -276,11 +315,15 @@ object ContextModelDownloadManager {
                 part.outputStream().use { out ->
                     val buffer = ByteArray(64 * 1024)
                     while (true) {
+                        job.ensureActive()
                         val n = input.read(buffer)
                         if (n < 0) break
                         out.write(buffer, 0, n)
                         read += n
-                        set(entry.languageId, DownloadStatus.Downloading((read.toFloat() / total).coerceIn(0f, 1f)))
+                        synchronized(jobs) {
+                            job.ensureActive()
+                            set(entry.languageId, DownloadStatus.Downloading((read.toFloat() / total).coerceIn(0f, 1f)))
+                        }
                     }
                 }
             }
@@ -290,10 +333,15 @@ object ContextModelDownloadManager {
             if (!ContextModelIntegrity.matches(part, entry)) {
                 throw IOException("SHA-256 mismatch for $url")
             }
-            val probe = ContextModel.open(part) ?: throw IOException("not a model this keyboard reads: $url")
-            probe.close()
-            if (!part.renameTo(target)) throw IOException("rename failed for $target")
-            File(langDir(filesDir, entry.languageId), IMPORTED_NAME).delete()
+            if (entry.languageId != ContextModelCatalog.PINYIN_RERANKER) validateFormat(entry.languageId, part)
+            synchronized(jobs) {
+                job.ensureActive()
+                if (!part.renameTo(target)) throw IOException("rename failed for $target")
+                File(langDir(filesDir, entry.languageId), IMPORTED_NAME).delete()
+                rememberVariant(filesDir, entry.languageId, entry.variant)
+                set(entry.languageId, DownloadStatus.Downloaded(entry.bytes, entry.variant))
+                _completions.tryEmit(entry.languageId)
+            }
         } catch (t: Throwable) {
             part.delete()
             netCall.fail(t)

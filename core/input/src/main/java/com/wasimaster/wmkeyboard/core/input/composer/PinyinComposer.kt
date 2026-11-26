@@ -160,7 +160,6 @@ object PinyinComposer : Composer {
     private const val WORD_FOLLOWER_POOL = 48
     private const val SINGLE_CHAR_FOLLOWER_POOL = 16
     private const val PHRASE_FOLLOWERS = 8
-    private const val MAX_PREDICTED_PHRASES = 2
 
     /**
      * What finishing a word costs against a word that follows one (无 → 聊
@@ -430,7 +429,38 @@ object PinyinComposer : Composer {
      * Cached on the buffer, because the service ranks the same one twice per
      * commit — once to fill the strip and once to ask how much to delete.
      */
-    private fun ranked(buffer: String): List<Cand> {
+    private fun ranked(buffer: String): List<Cand> =
+        PinyinReranker.promote(this, buffer, rankWithoutModel(buffer))
+
+    internal fun neuralCandidates(buffer: String, options: PinyinReranker.Options): PinyinReranker.Request? {
+        if (buffer.length !in 1..96 || rowSlipsRead(buffer) != buffer || STROKE_MARK in buffer) return null
+        val candidates = rankWithoutModel(buffer)
+        if (candidates.size < 2) return null
+        val leader = candidates.first()
+        if (!leader.decodedWithoutRepair || leader.consumed != buffer.length ||
+            PinyinReranker.personalPriority(NAMESPACE, leader.reading, leader.text, leader.source) > 0 ||
+            leader.source in CjkDictionaries.pinyin.exact(leader.reading)
+        ) return null
+        val table = doublePinyinTable()
+        val graph = if (table != null) {
+            DoublePinyin.fuzzyGraph(buffer, table, PinyinSyllables.valid)
+        } else {
+            PinyinGraph.build(buffer, PinyinSyllables.valid, jianpin(), ::arcsFor)?.graph ?: return null
+        }
+        val syllables = leader.text.codePointCount(0, leader.text.length)
+        if (graph.consumed.last() != buffer.length || !PinyinReranker.hasUniqueReading(graph, leader.reading, syllables)) return null
+        return PinyinReranker.request(this, buffer, candidates, options = options) { index ->
+            val candidate = candidates[index]
+            candidate.source.takeIf {
+                !candidate.special && candidate.consumed == buffer.length &&
+                    candidate.decodedWithoutRepair && candidate.reading == leader.reading &&
+                    candidate.text.codePointCount(0, candidate.text.length) == syllables &&
+                    PinyinReranker.personalPriority(NAMESPACE, candidate.reading, candidate.text, candidate.source) >= 0
+            }
+        }
+    }
+
+    private fun rankWithoutModel(buffer: String): List<Cand> {
         if (buffer.isEmpty()) return emptyList()
         if (CjkConfig.pinyinShortcuts && PinyinShortcuts.isNumber(buffer)) {
             return PinyinShortcuts.numbers(buffer).map { Cand(it, buffer.length, buffer, it, special = true) }
@@ -438,7 +468,7 @@ object PinyinComposer : Composer {
         val cut = buffer.indexOf(STROKE_MARK)
         if (cut >= 0) return filtered(buffer, cut)
         val slips = rowSlipsRead(buffer)
-        if (slips != buffer) return ranked(slips)
+        if (slips != buffer) return rankWithoutModel(slips)
         val context = contextWord()
         val base = cache.get(if (context == null) buffer else buffer + '\u0000' + context) { rank(buffer, context) }
         val extra = if (CjkConfig.pinyinShortcuts) PinyinShortcuts.expand(buffer) else emptyList()
@@ -502,7 +532,7 @@ object PinyinComposer : Composer {
      * longest stretch of [CjkContext.before] the word pairs or the user's own
      * pairs know. Null at the start of a sentence, and with neither loaded.
      */
-    private fun contextWord(): String? {
+    fun contextWord(): String? {
         val before = CjkContext.before
         if (before.isEmpty()) return null
         val ngrams = CjkDictionaries.pinyinNgrams
@@ -551,7 +581,7 @@ object PinyinComposer : Composer {
             Lattice.UserScope.ALL,
             context,
         )
-            .flatMap { c -> HanVariant.traditionalForms(c.text).map { Cand(it, c.consumed, c.reading, c.text) } }
+            .flatMap { c -> HanVariant.traditionalForms(c.text).map { Cand(it, c.consumed, c.reading, c.text, decodedWithoutRepair = !c.corrected) } }
             // Converting to Traditional can merge two Simplified words onto one
             // form, so de-duplicate after the conversion rather than before it.
             .distinctBy { it.text }
@@ -579,13 +609,10 @@ object PinyinComposer : Composer {
         val history = CjkLearning.store
         val blocked = CjkLearning.adjustFor(NAMESPACE)?.blocked.orEmpty()
         val scores = HashMap<String, Double>()
-        val phraseScores = HashMap<String, Double>()
-        var bestCorpusScore = Double.NEGATIVE_INFINITY
         var wordContextLength = 0
         fun offer(word: String, score: Double) {
             if (word.isEmpty() || word in blocked) return
             if (score > (scores[word] ?: Double.NEGATIVE_INFINITY)) scores[word] = score
-            if (score <= 0.0) bestCorpusScore = maxOf(score, bestCorpusScore)
         }
         val points = tail.codePointCount(0, tail.length)
         for (len in minOf(PREDICT_CONTEXT, points) downTo 1) {
@@ -601,8 +628,7 @@ object PinyinComposer : Composer {
                 val (word, count) = follower
                 val frequency = ngrams.unigram(word)
                 val probability = count.toDouble() / maxOf(count, prior)
-                val commonness = predictionCommonness(frequency)
-                offer(word, ln(probability) + backoff - commonness)
+                offer(word, ln(probability) + backoff + predictionCommonness(frequency))
                 // Only expand well-supported paths from the longest recognised context.
                 if (len != maxOf(wordContextLength, 1) || index >= PHRASE_FOLLOWERS ||
                     frequency <= 0 || count < 4 || probability < 0.005 || word in blocked
@@ -615,27 +641,19 @@ object PinyinComposer : Composer {
                         CjkContext.hanTail(phrase) != phrase
                     ) continue
                     val shortTailPenalty = if (next.codePointCount(0, next.length) == 1) 1.35 else 0.0
-                    val score = ln(probability) + 0.6 * ln(nextProbability) - shortTailPenalty -
-                        0.35 * (commonness + predictionCommonness(ngrams.unigram(next)))
-                    if (score > (phraseScores[phrase] ?: Double.NEGATIVE_INFINITY)) phraseScores[phrase] = score
+                    val score = ln(probability) + ln(nextProbability) + backoff - shortTailPenalty - 0.7
+                    offer(phrase, score)
                 }
             }
             // The last character inside a recognised word is a poor basis for word completion.
-            if (len > 1 || wordContextLength == 0) {
-                val cost = if (wordContextLength == 0) COMPLETION_COST else ln(0.2)
+            if (wordContextLength == 0) {
                 for ((word, n) in ngrams.completions(ending, limit)) {
-                    offer(word.substring(ending.length), ln(n.toDouble() / maxOf(prior, n)) + cost + backoff)
+                    offer(word.substring(ending.length), ln(n.toDouble() / maxOf(prior, n)) + COMPLETION_COST + backoff)
                 }
             }
         }
         val byScore = compareByDescending<Map.Entry<String, Double>> { it.value }.thenBy { it.key }
-        val words = scores.entries.sortedWith(byScore).map { it.key }
-        val phrases = phraseScores.entries.sortedWith(byScore).asSequence()
-            .filter { (phrase, score) -> phrase !in scores && score >= bestCorpusScore - 4.0 }
-            .map { it.key }
-            .take(MAX_PREDICTED_PHRASES)
-        val leadingWords = minOf(2, words.size)
-        return (words.take(leadingWords).asSequence() + phrases + words.drop(leadingWords).asSequence())
+        return scores.entries.sortedWith(byScore).asSequence().map { it.key }
             .map { HanVariant.traditionalForms(it).first() }
             .filterNot { it in blocked }
             .distinct()
@@ -643,7 +661,7 @@ object PinyinComposer : Composer {
             .toList()
     }
 
-    private fun predictionCommonness(frequency: Int): Double = 0.55 * ln1p(frequency / 10_000.0)
+    private fun predictionCommonness(frequency: Int): Double = (0.18 * ln1p(frequency / 10_000.0)).coerceAtMost(0.5)
 
     override fun learnPrediction(context: String, picked: String) {
         val tail = CjkContext.hanTail(context)
@@ -669,6 +687,7 @@ object PinyinComposer : Composer {
         val source: String,
         /** A [PinyinShortcuts] answer rather than a conversion: never learned or adjusted. */
         val special: Boolean = false,
+        val decodedWithoutRepair: Boolean = false,
     )
 
     private val cache = RankCache<List<Cand>>()

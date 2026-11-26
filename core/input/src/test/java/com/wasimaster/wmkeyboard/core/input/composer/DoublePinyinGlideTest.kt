@@ -190,14 +190,6 @@ class DoublePinyinGlideTest {
         assertTrue(corrected.score<result.first().score)
         assertTrue(corrected.deviation>result.first().deviation)
         assertTrue(result.size<=80)
-
-        for (correction in listOf(null, PinyinCorrection.Tuning(confidence = 10.0))) {
-            val strict = DoublePinyinGlide.decode(
-                path, keys, scheme, setOf("ni", "bi"), false, dictionary, CjkNgrams.EMPTY, correction = correction,
-            )
-            assertEquals("ni", strict.first().reading)
-            assertTrue(strict.none { it.neighbour })
-        }
     }
     @Test fun `an explicit full reading constrains all ambiguous syllables`() {
         val active=inventory+"bi"

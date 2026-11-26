@@ -164,6 +164,7 @@ object OfflineImport {
                 EmojiDictCatalog.byFileName(leaf) != null ||
                 CjkDictCatalog.byFileName(leaf) != null ||
                 ContextModelCatalog.byFileName(leaf) != null ||
+                leaf == ContextModelCatalog.PINYIN_UPSTREAM_FILENAME ||
                 leaf == AvroDictionaryDownloads.PUBLISHED_NAME ||
                 KhiproGlideDownloads.byPublishedName(leaf) != null ||
                 KhiproSpecs.isSetFile(leaf) ||
@@ -632,10 +633,14 @@ object OfflineImport {
             }
         }
         // A language's context model (#1000), by the name it is published under.
-        ContextModelCatalog.byFileName(name)?.let { entry ->
+        val contextEntry = ContextModelCatalog.byFileName(name) ?: if (name == ContextModelCatalog.PINYIN_UPSTREAM_FILENAME) {
+            ContextModelCatalog.variantsFor(ContextModelCatalog.PINYIN_RERANKER).firstOrNull { it.bytes == file.length() }
+        } else null
+        contextEntry?.let { entry ->
             return attempt(name) {
                 ContextModelDownloadManager.install(filesDir, entry, file)
-                Outcome(name, true, R.string.offline_import_context_model_done, listOf(languageName(entry.languageId)))
+                val language = if (entry.languageId == ContextModelCatalog.PINYIN_RERANKER) "zh" else entry.languageId
+                Outcome(name, true, R.string.offline_import_context_model_done, listOf(languageName(language)))
             }
         }
         // The transliteration models (#998): romanized dictation's, and the

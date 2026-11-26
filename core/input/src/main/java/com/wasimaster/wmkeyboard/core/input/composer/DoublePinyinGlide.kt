@@ -16,6 +16,8 @@ object DoublePinyinGlide {
     data class Deviation(val rms: Double, val maximum: Double)
     private const val SAMPLES = 48
     private const val BEAM = 64
+    private const val NEIGHBOUR_REACH = 2.2
+    private const val NEIGHBOUR_PENALTY = 2.0
     private const val MAX_KEYS = 24
     private const val POOL = 64
     private const val GAP = 3.0
@@ -614,7 +616,6 @@ object DoublePinyinGlide {
         compact: Boolean, dict: ConversionDictionary, ngrams: CjkNgrams,
         user: Lattice.UserData? = null, context: String? = null, additionalCodes: List<String> = emptyList(), pauseWeight: Double = 2.0, referenceKeys: List<Key>? = null,
         live: Boolean = false,
-        correction: PinyinCorrection.Tuning? = PinyinCorrection.Tuning(),
     ): List<Result> {
         if (dict.isEmpty || inventory.isEmpty()) return emptyList()
         val codes = DoublePinyin.codesOf(table, inventory)
@@ -649,7 +650,7 @@ object DoublePinyinGlide {
             val units=path.code.length/2
             return rankedReadings(graph, path.code.length, dict, ngrams, user, context).map { word ->
                 val languageScore=(word.score+ln(dict.totalFreq.coerceAtLeast(1).toDouble()))/units
-                val penalty = if (path.neighbour) correction?.glidePenalty ?: 0.0 else 0.0
+                val penalty = if (path.neighbour) NEIGHBOUR_PENALTY else 0.0
                 Result(path.code,word.reading,languageScore-path.cost*shapeWeight-units*0.5-penalty,path.cost,path.neighbour,raw=if(compact) CompactPinyin.encode(path.code,keys.map { it.letters }) else path.code)
             }
         }
@@ -660,11 +661,9 @@ object DoublePinyinGlide {
         fun followsPair(result: Result)=endpointPath!=null && result.code==endpointPath.code && endpointReadings.any { it.reading==result.reading }
         val direct=(endpointReadings+paths.flatMap { path -> graphFor(path)?.let { rankWords(path,it) }.orEmpty() })
             .sortedWith(compareByDescending<Result> { followsPair(it) }.thenByDescending { it.score })
-        val repaired = if (correction == null) emptyList() else {
-            val seeds = direct.distinctBy { it.code }.take(3).mapNotNull { result -> paths.find { it.code == result.code } }
-            search.neighbours(seeds, correction.glideReach).flatMap { path ->
-                graphFor(path)?.let { rankWords(path, it) }.orEmpty()
-            }
+        val seeds = direct.distinctBy { it.code }.take(3).mapNotNull { result -> paths.find { it.code == result.code } }
+        val repaired = search.neighbours(seeds, NEIGHBOUR_REACH).flatMap { path ->
+            graphFor(path)?.let { rankWords(path, it) }.orEmpty()
         }
         val ranked=(direct+repaired).sortedWith(compareByDescending<Result> { followsPair(it) }.thenByDescending { it.score })
         val variants=mutableListOf<Result>()
@@ -720,6 +719,7 @@ object DoublePinyinGlide {
     ) = Lattice.decode(graph, dict, ngrams,
         Lattice.Opts(
             limit = 16, maxAmbiguousSpan = Int.MAX_VALUE, coverageOrder = true, hanLevels = true,
+            pronunciationWeight = Lattice.PINYIN_PRONUNCIATION_WEIGHT,
             beam = if (length >= 10) 16 else 8, pathsPerStretch = if (length >= 10) 12 else 4,
         ),
         user, Lattice.UserScope.ALL, context,

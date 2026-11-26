@@ -38,6 +38,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.wasimaster.wmkeyboard.R
+import com.wasimaster.wmkeyboard.app.ContextModelDownloadsGroup
+import com.wasimaster.wmkeyboard.app.MODEL_DOWNLOADS_CATEGORY
 import com.wasimaster.wmkeyboard.app.CaptionText
 import com.wasimaster.wmkeyboard.app.ChartIntroScope
 import com.wasimaster.wmkeyboard.app.CountingText
@@ -142,6 +144,7 @@ private fun StorageCategoryBody(
 
     CaptionText(stringResource(category.subtitle))
     if (category.note != 0) CaptionText(stringResource(category.note))
+    if (categoryId == MODEL_DOWNLOADS_CATEGORY) ContextModelDownloadsGroup()
 
     // The empty note and the list hand over to each other — the last item
     // deleted, or the first read landing — rather than swapping in a frame.

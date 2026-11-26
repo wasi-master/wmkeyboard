@@ -57,7 +57,8 @@ internal object LanguagePacks {
             packUrl(folder)?.let { OfflineLink(context.getString(R.string.offline_import_language_pack_label, name), it) }
         }.distinctBy { it.url }
         // The context model is its own file beside the pack (#1000), every size of it.
-        val models = ContextModelCatalog.variantsFor(langId).map { OfflineLink(it.fileName, it.url()) }
+        val pinyin = if (langId == "zh") ContextModelCatalog.variantsFor(ContextModelCatalog.PINYIN_RERANKER) else emptyList()
+        val models = (ContextModelCatalog.variantsFor(langId) + pinyin).map { OfflineLink(it.fileName, it.url()) }
         if (packs.isNotEmpty()) return packs + models
         return models + buildList {
             DictionaryCatalog.forLanguage(langId).forEach { add(OfflineLink(it.fileName, it.url)) }

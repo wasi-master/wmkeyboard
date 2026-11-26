@@ -333,8 +333,7 @@ internal fun TypingCorrectionsSettings(
                 R.string.typing_autocorrect_title,
                 stringResource(R.string.typing_autocorrect_subtitle),
                 autocorrectOn,
-                info = stringResource(R.string.typing_autocorrect_info) + "\n\n" +
-                    stringResource(R.string.typing_autocorrect_pinyin_info),
+                info = stringResource(R.string.typing_autocorrect_info),
                 default = SettingsDefaults.correction.enabled,
             ) { scope.launch { repository.setAutocorrect(it) } }
         }
@@ -855,6 +854,14 @@ internal fun TypingWritingSettings(
                 hint = stringResource(R.string.typing_auto_space_punctuation_marks_hint),
                 default = SettingsDefaults.autoText.spaceAfterPunctuationMarks,
             ) { repository.setAutoSpacePunctuationMarks(it) }
+        }
+        item(level = SettingLevel.STANDARD) {
+            ToggleSetting(
+                R.string.typing_mixed_script_auto_space_title,
+                stringResource(R.string.typing_mixed_script_auto_space_subtitle),
+                settings.watch { it.autoText.mixedScriptAutoSpace },
+                default = SettingsDefaults.autoText.mixedScriptAutoSpace,
+            ) { scope.launch { repository.setMixedScriptAutoSpace(it) } }
         }
         item(level = SettingLevel.ADVANCED) {
             ToggleSetting(

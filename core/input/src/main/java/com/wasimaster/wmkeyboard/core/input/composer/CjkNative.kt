@@ -19,6 +19,10 @@ internal object CjkNative {
     }
 
     /** A handle on the pack at [path], through `<path>.wmcd`; throws `IOException` when unreadable. */
+    external fun pinyinModelOpen(path: String): Long
+    external fun pinyinModelClose(handle: Long)
+    external fun pinyinModelBest(handle: Long, context: String, candidates: String): Int
+
     external fun dictOpen(path: String): Long
     external fun dictParse(text: String): Long
     external fun dictClose(handle: Long)
@@ -78,13 +82,15 @@ internal object CjkNative {
 
     external fun userClose(handle: Long)
 
+    external fun preparePinyinPronunciations(dict: Long, ngrams: Long)
+
     /**
      * One decode. [dict], [ngrams], [levels] and [user] may each be 0.
      *
      * [opts] is maxWordUnits, maxAmbiguousSpan, spanCandCap, beam, limit,
      * charPerUnit, stitch, coverageOrder, pathsPerStretch, stretchCap; [reals]
-     * is overLengthPenalty, stitchBonus, correctionMargin, pathMargin, and the
-     * word pairs' interpolation weight.
+     * is overLengthPenalty, stitchBonus, correctionMargin, pathMargin,
+     * the word pairs' interpolation weight and pronunciationWeight.
      *
      * Returns each candidate's text and reading, joined. Its consumed length,
      * doubled with the low bit set if repaired, lands in [consumedOut], and its

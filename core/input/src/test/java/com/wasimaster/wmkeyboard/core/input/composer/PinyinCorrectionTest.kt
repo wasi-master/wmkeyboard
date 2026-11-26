@@ -6,6 +6,75 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class PinyinCorrectionTest {
+    @Test fun shortFullPinyinOffersAnEarlyMistakeAndAnInteriorTransposition() {
+        val previous = PinyinSyllables.valid
+        try {
+            PinyinSyllables.valid = setOf("wo", "men", "zhong", "wen")
+            val dictionary = ConversionDictionary.parse(sequenceOf(
+                "women\t\u6211\u4eec\t1000", "zhongwen\t\u4e2d\u6587\t1000",
+            ))
+            val substitution = checkNotNull(PinyinCorrection.tapRepairs("qomen", null, false, dictionary, CjkNgrams.EMPTY, null) { index, _, letter ->
+                if (index == 0 && letter == 'w') 3.5 else 20.0
+            })
+            assertEquals(PinyinCorrection.TapRepair("\u6211\u4eec", "wo'men"), substitution.choices.first())
+            assertNull(substitution.automatic)
+            val transposition = checkNotNull(PinyinCorrection.tapRepairs("zhognwen", null, false, dictionary, CjkNgrams.EMPTY, null) { _, _, _ -> 20.0 })
+            assertEquals(PinyinCorrection.TapRepair("\u4e2d\u6587", "zhong'wen"), transposition.choices.first())
+            assertNull(transposition.automatic)
+            assertEquals("zhong'wen", PinyinCorrection.tapSpellings("zhognwen", null, false) { _, _, _ -> 20.0 }.first().buffer)
+        } finally {
+            PinyinSyllables.valid = previous
+        }
+    }
+
+    @Test fun aMiddleKeyCanRepairAComposedPhraseOnCompactDoublePinyin() {
+        val previous = PinyinSyllables.valid
+        try {
+            PinyinSyllables.valid = setOf("guan", "li", "xi", "ci", "tong", "yong")
+            val table = checkNotNull(DoublePinyin.tableFor(DoublePinyinScheme.XIAOHE))
+            val dict = ConversionDictionary.parse(sequenceOf(
+                "guanli\t管理\t900", "xitong\t系统\t900", "ci\t词\t100", "tong\t同\t100",
+            ))
+            val model = CjkNgrams.parse(sequenceOf("管理\t1000", "系统\t2000", "词\t100", "同\t100", "管理\t系统\t200"))
+            val typed = CompactPinyin.encode("grlicits")
+            val repairs = PinyinCorrection.tapRepairs(typed, table, true, dict, model, null) { index, _, letter ->
+                if (index == 4 && letter == 'x') 3.5 else 20.0
+            }
+            val repair = checkNotNull(repairs?.automatic)
+            assertEquals("管理系统", repair.text)
+            assertEquals(listOf("guan", "li", "xi", "tong"), CompactReadingBuffer.parts(repair.buffer).map { it.reading })
+            assertTrue(dict.exact("guanlixitong").isEmpty())
+            val withCleanWord = dict.plus(listOf(ConversionDictionary.Row("guanlicitong", "管理词同", 900)))
+            val alternatives = PinyinCorrection.tapRepairs(typed, table, true, withCleanWord, model, null) { index, _, letter ->
+                if (index == 4 && letter == 'x') 3.5 else 20.0
+            }
+            assertNull(alternatives?.automatic)
+            assertTrue(alternatives?.choices?.any { it.text == "管理系统" } == true)
+            val clean = CompactPinyin.encode("grlixits")
+            assertNull(PinyinCorrection.tapRepairs(clean, table, true, dict, model, null) { _, _, _ -> 20.0 })
+        } finally {
+            PinyinSyllables.valid = previous
+        }
+    }
+
+    @Test fun fullPinyinRepairsAnInteriorSyllableWithoutUsingTheOriginalSplit() {
+        val previous = PinyinSyllables.valid
+        try {
+            PinyinSyllables.valid = setOf("guan", "li", "xi", "tong", "yong")
+            val dict = ConversionDictionary.parse(sequenceOf("guanli\t管理\t900", "xitong\t系统\t900"))
+            val model = CjkNgrams.parse(sequenceOf("管理\t1000", "系统\t2000", "管理\t系统\t80"))
+            val damaged = "guamlixitong"
+            val cost: (Int, String, Char) -> Double = { index, _, letter -> if (index == 3 && letter == 'n') 3.5 else 20.0 }
+            val repair = PinyinCorrection.tapRepairs(damaged, null, false, dict, model, null, cost)?.automatic
+            assertEquals(PinyinCorrection.TapRepair("管理系统", "guan'li'xi'tong"), repair)
+            assertNull(PinyinCorrection.tapRepairs("guamlixiyong", null, false, dict, model, null) { index, _, letter ->
+                if (index == 8 && letter == 't') 3.5 else cost(index, "", letter)
+            })
+        } finally {
+            PinyinSyllables.valid = previous
+        }
+    }
+
     @Test fun sharedKeysAreAlternateReadingsAndDoNotBecomeRepairs() {
         val slots = listOf(PinyinCorrection.Slot(0, 2, "wu", listOf(
             PinyinCorrection.Option("qi", "qi", 0.0),
@@ -91,7 +160,7 @@ class PinyinCorrectionTest {
         assertEquals("\u7c73\u53f7", PinyinCorrection.words("nihc", slots, dict).first().text)
     }
 
-    @Test fun stricterConfidenceFiltersWordRepairsWhileKeepingManualOptions() = withInventory {
+    @Test fun wordRepairBudgetKeepsManualOptions() = withInventory {
         val buffer = "nihc"
         val dict = ConversionDictionary.parse(sequenceOf("mihao\t\u7c73\u53f7\t120"))
         val slots = PinyinCorrection.slots(buffer, scheme, false) { index, group, letter ->
@@ -101,10 +170,8 @@ class PinyinCorrectionTest {
                 else -> 12.0
             }
         }
-        val default = PinyinCorrection.Tuning()
-        val adaptive = PinyinCorrection.Tuning(adaptiveMultiplier = 1.5)
-        assertEquals(1, PinyinCorrection.words(buffer, slots, dict, maxCost = default.wordCostLimit).size)
-        assertTrue(PinyinCorrection.words(buffer, slots, dict, maxCost = adaptive.wordCostLimit).isEmpty())
+        assertEquals(1, PinyinCorrection.words(buffer, slots, dict).size)
+        assertTrue(PinyinCorrection.words(buffer, slots, dict, maxCost = 4.8).isEmpty())
         assertTrue(slots.first().options.any { it.reading == "mi" })
     }
 
@@ -169,6 +236,27 @@ class PinyinCorrectionTest {
             assertEquals(first + "'hc'", composer.undoReading(buffer))
         } finally {
             CjkDictionaries.pinyin = oldDictionary
+        }
+    }
+
+    @Test fun doublePinyinSupportsSameSyllableTranspositionAndOddTailPrefixRepair() {
+        val previous = PinyinSyllables.valid
+        try {
+            PinyinSyllables.valid = setOf("ni", "hao", "mi")
+            val table = checkNotNull(DoublePinyin.tableFor(DoublePinyinScheme.XIAOHE))
+            val dict = ConversionDictionary.parse(sequenceOf("nihao\t你好\t1000", "ni\t你\t500", "hao\t好\t500"))
+            // Transposed first syllable 'in' instead of 'ni'
+            val transposed = PinyinCorrection.tapRepairs("inhc", table, false, dict, CjkNgrams.EMPTY, null) { _, _, _ -> 20.0 }
+            assertEquals("你好", transposed?.choices?.firstOrNull()?.text)
+            assertEquals("ni'hc", transposed?.choices?.firstOrNull()?.buffer)
+
+            // Odd tail: 5 keys ('inhc' + 'm'), still repairs the completed 4-key prefix without automatic commit
+            val oddTail = PinyinCorrection.tapRepairs("inhcm", table, false, dict, CjkNgrams.EMPTY, null) { _, _, _ -> 20.0 }
+            assertEquals("你好", oddTail?.choices?.firstOrNull()?.text)
+            assertEquals("ni'hcm", oddTail?.choices?.firstOrNull()?.buffer)
+            assertNull(oddTail?.automatic)
+        } finally {
+            PinyinSyllables.valid = previous
         }
     }
 }
