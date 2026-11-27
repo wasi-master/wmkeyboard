@@ -47,6 +47,7 @@ pub struct ConversionDictionary {
     /// Every row's frequency summed: the denominator for log P(word).
     pub total_freq: i64,
     pronunciations: Arc<Mutex<Option<(CjkNgrams, Arc<Pronunciations>)>>>,
+    context_readings: Arc<std::sync::OnceLock<std::collections::HashMap<char, Vec<String>>>>,
 }
 
 impl std::fmt::Debug for ConversionDictionary {
@@ -77,6 +78,7 @@ fn read_u32(bytes: &[u8], at: usize) -> u32 {
 impl ConversionDictionary {
     /// Prepare the Mandarin reading scores before the dictionary enters service.
     pub fn prepare_pronunciations(&self, ngrams: &CjkNgrams) {
+        self.context_readings();
         if !self.is_empty() && !ngrams.is_empty() {
             self.pronunciations(ngrams);
         }
@@ -92,6 +94,29 @@ impl ConversionDictionary {
         let weights = Arc::new(Pronunciations::build(self, ngrams));
         *cached = Some((ngrams.clone(), weights.clone()));
         weights
+    }
+
+    pub(super) fn context_readings(&self) -> &std::collections::HashMap<char, Vec<String>> {
+        self.context_readings.get_or_init(|| {
+            let mut syllables = std::collections::HashMap::<char, Vec<String>>::new();
+            for row in 0..self.len() {
+                if self.word_length(row) != 1 {
+                    continue;
+                }
+                let Some(ch) = self.word(row).chars().next() else { continue };
+                let reading = self.reading(row);
+                if !super::han::is_han(ch) || reading.is_empty() ||
+                    !reading.bytes().all(|byte| byte.is_ascii_lowercase())
+                {
+                    continue;
+                }
+                let options = syllables.entry(ch).or_default();
+                if !options.iter().any(|option| option == reading) {
+                    options.push(reading.to_owned());
+                }
+            }
+            syllables
+        })
     }
 
     pub fn len(&self) -> usize {
@@ -206,6 +231,7 @@ impl ConversionDictionary {
             total_freq,
             bytes,
             pronunciations: Default::default(),
+            context_readings: Default::default(),
         })
     }
 

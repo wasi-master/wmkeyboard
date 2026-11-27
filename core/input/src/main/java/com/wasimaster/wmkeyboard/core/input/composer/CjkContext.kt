@@ -14,6 +14,21 @@ object CjkContext {
 
     /** Longest stretch kept: the longest word a context lookup tries, and some. */
     const val KEEP = 8
+    const val LONG_KEEP = 1500
+
+    private data class Snapshot(val dict: ConversionDictionary, val ngrams: CjkNgrams, val handle: Long)
+
+    private var snapshot: Snapshot? = null
+    private var remembering = false
+
+    @Volatile
+    internal var longContext: String = ""
+        private set
+
+    /** Changes when evidence for the same short suffix can differ. */
+    @Volatile
+    var revision: Long = 0
+        private set
 
     /** Longest suffix of [before] tried as the previous word. */
     private const val MAX_WORD = 4
@@ -23,7 +38,7 @@ object CjkContext {
 
     @Volatile
     var before: String = ""
-        set(value) {
+        @Synchronized set(value) {
             // Extending what was there extends [text] too; anything else
             // replaces both.
             val old = field
@@ -46,17 +61,92 @@ object CjkContext {
         private set
 
     /** Both contexts from the field's own text before the caret. */
-    fun fromField(textBeforeCaret: CharSequence) {
+    @Synchronized
+    fun fromField(textBeforeCaret: CharSequence, remember: Boolean = false) {
+        remembering = remember
+        updateLong(if (remember) bounded(textBeforeCaret.toString()) else "")
         before = hanTail(textBeforeCaret)
         text = textBeforeCaret.toString().takeLast(TEXT_KEEP)
     }
 
     /** [before] followed by [committed], as the context for what is typed next. */
+    @Synchronized
     fun committed(committed: String) {
+        if (remembering) updateLong(bounded(longContext + committed))
         // [text] keeps the kana [before]'s Han tail drops (今日は, then 天気).
         val all = (text + committed).takeLast(TEXT_KEEP)
         before += committed
         text = all
+    }
+
+    @Synchronized
+    fun clear() = fromField("")
+
+    @Synchronized
+    fun clearLong() {
+        remembering = false
+        updateLong("")
+    }
+
+    private fun bounded(value: String): String {
+        var start = (value.length - LONG_KEEP).coerceAtLeast(0)
+        if (start < value.length && Character.isLowSurrogate(value[start])) start++
+        return value.substring(start)
+    }
+
+    private fun updateLong(value: String) {
+        if (longContext == value) return
+        longContext = value
+        revision++
+        snapshot?.let { CjkNative.contextClose(it.handle) }
+        snapshot = null
+    }
+
+    internal fun rankKey(buffer: String, tail: String = before): String = "$buffer\u0000$tail\u0000$revision"
+
+    internal fun biasHandle(): Long {
+        val dict = CjkDictionaries.pinyin
+        val ngrams = CjkDictionaries.pinyinNgrams
+        val (source, version) = synchronized(this) {
+            if (longContext.isEmpty()) return 0
+            snapshot?.takeIf { it.dict === dict && it.ngrams === ngrams }?.let { return it.handle }
+            longContext to revision
+        }
+        val handle = CjkNative.contextOpen(dict.handle, ngrams.handle, source)
+        return synchronized(this) {
+            if (version != revision || dict !== CjkDictionaries.pinyin || ngrams !== CjkDictionaries.pinyinNgrams) {
+                CjkNative.contextClose(handle)
+                return@synchronized 0L
+            }
+            snapshot?.takeIf { it.dict === dict && it.ngrams === ngrams }?.let {
+                CjkNative.contextClose(handle)
+                return@synchronized it.handle
+            }
+            snapshot?.let { CjkNative.contextClose(it.handle) }
+            snapshot = Snapshot(dict, ngrams, handle)
+            handle
+        }
+    }
+
+    internal fun predictions(tail: String, fallback: Boolean, limit: Int): List<Pair<String, Double>> {
+        val handle = biasHandle()
+        if (handle == 0L) return emptyList()
+        val entries = CjkNative.contextPredictions(handle, tail, if (fallback) 1 else 0, limit)
+        if (entries.isEmpty()) return emptyList()
+        return entries.split('\u0001').chunked(2).map { (word, score) -> word to score.toDouble() }
+    }
+
+    internal data class Evidence(val bonus: Double, val phrase: Boolean)
+
+    internal fun evidence(words: Collection<String>): Map<String, Evidence> {
+        if (words.isEmpty()) return emptyMap()
+        val handle = biasHandle()
+        if (handle == 0L) return emptyMap()
+        val values = DoubleArray(words.size * 2)
+        CjkNative.contextScores(handle, before, words.joinToString("\u0001"), values)
+        return words.withIndex().associate { (index, word) ->
+            word to Evidence(values[index * 2], values[index * 2 + 1] > 0)
+        }
     }
 
     /**

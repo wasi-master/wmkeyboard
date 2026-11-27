@@ -21,6 +21,7 @@ use jni::sys::{jdouble, jint, jlong, jstring};
 use jni::JNIEnv;
 use memmap2::Mmap;
 
+use wm_engine::cjk::context::ContextBias;
 use wm_engine::cjk::dict::{Bytes, ConversionDictionary, Row, Stamp};
 use wm_engine::cjk::han::HanLevels;
 use wm_engine::cjk::lattice::{self, Arc as Reading, Graph, Opts, UserWords, WordAdjust};
@@ -31,6 +32,7 @@ use crate::handles::Registry;
 
 const SEP: char = '\u{1}';
 
+static CONTEXTS: LazyLock<Registry<ContextBias>> = LazyLock::new(Registry::new);
 static DICTS: LazyLock<Registry<ConversionDictionary>> = LazyLock::new(Registry::new);
 static NGRAMS: LazyLock<Registry<CjkNgrams>> = LazyLock::new(Registry::new);
 static LEVELS: LazyLock<Registry<HanLevels>> = LazyLock::new(Registry::new);
@@ -436,8 +438,46 @@ const SCOPE_WORDS: i32 = 2;
 // `arc_start` has a slot per node and one past the last. `ints` and `reals` are
 entry!(Java_com_wasimaster_wmkeyboard_core_input_composer_CjkNative_preparePinyinPronunciations(dict: jlong, ngrams: jlong) -> (), (), |env| {
     let dict = object!(env, DICTS, dict);
-    let ngrams = object!(env, NGRAMS, ngrams);
+    let ngrams = if ngrams == 0 { NO_NGRAMS.clone() } else { object!(env, NGRAMS, ngrams) };
     dict.prepare_pronunciations(&ngrams);
+    Some(())
+});
+
+entry!(Java_com_wasimaster_wmkeyboard_core_input_composer_CjkNative_contextOpen(dict: jlong, ngrams: jlong, text: JString<'l>) -> jlong, 0, |env| {
+    let dict = if dict == 0 { NO_DICT.clone() } else { object!(env, DICTS, dict) };
+    let ngrams = if ngrams == 0 { NO_NGRAMS.clone() } else { object!(env, NGRAMS, ngrams) };
+    let text = read(env, &text)?;
+    Some(CONTEXTS.insert(ContextBias::build(&text, &dict, &ngrams)))
+});
+
+entry!(Java_com_wasimaster_wmkeyboard_core_input_composer_CjkNative_contextClose(handle: jlong) -> (), (), |_env| {
+    CONTEXTS.remove(handle);
+    Some(())
+});
+
+entry!(Java_com_wasimaster_wmkeyboard_core_input_composer_CjkNative_contextPredictions(handle: jlong, tail: JString<'l>, fallback: jint, limit: jint) -> jstring, null_mut(), |env| {
+    let tail = read(env, &tail)?;
+    let mut result = Vec::new();
+    if let Some(bias) = CONTEXTS.get(handle) {
+        for (word, score) in bias.predictions(&tail, fallback != 0, limit.max(0) as usize) {
+            result.push(word);
+            result.push(score.to_string());
+        }
+    }
+    give(env, result.join("\u{1}"))
+});
+
+entry!(Java_com_wasimaster_wmkeyboard_core_input_composer_CjkNative_contextScores(handle: jlong, tail: JString<'l>, texts: JString<'l>, scores: JDoubleArray<'l>) -> (), (), |env| {
+    let tail = read(env, &tail)?;
+    let texts = read(env, &texts)?;
+    if let Some(bias) = CONTEXTS.get(handle) {
+        let previous = bias.previous_word(&tail);
+        let values: Vec<_> = tokens(&texts).into_iter().flat_map(|word| {
+            let pair = previous.map_or(0.0, |prev| bias.pair_bonus(prev, word));
+            [bias.word_bonus(word) + pair, if bias.is_phrase(word) { 1.0 } else { 0.0 }]
+        }).collect();
+        env.set_double_array_region(&scores, 0, &values).ok()?;
+    }
     Some(())
 });
 
@@ -445,7 +485,7 @@ entry!(Java_com_wasimaster_wmkeyboard_core_input_composer_CjkNative_preparePinyi
 // text and reading go in the joined result; its consumed length, doubled and
 // with the low bit set if repaired, goes in `consumed_out` and its score in
 // `score_out`.
-entry!(Java_com_wasimaster_wmkeyboard_core_input_composer_CjkNative_decode(dict: jlong, ngrams: jlong, levels: jlong, user: jlong, scope: jint, consumed: JIntArray<'l>, arc_start: JIntArray<'l>, arc_to: JIntArray<'l>, arc_flags: JIntArray<'l>, arc_penalty: JDoubleArray<'l>, arc_reading: JString<'l>, ints_in: JIntArray<'l>, reals_in: JDoubleArray<'l>, context: JString<'l>, consumed_out: JIntArray<'l>, score_out: JDoubleArray<'l>) -> jstring, null_mut(), |env| {
+entry!(Java_com_wasimaster_wmkeyboard_core_input_composer_CjkNative_decode(dict: jlong, ngrams: jlong, levels: jlong, user: jlong, scope: jint, consumed: JIntArray<'l>, arc_start: JIntArray<'l>, arc_to: JIntArray<'l>, arc_flags: JIntArray<'l>, arc_penalty: JDoubleArray<'l>, arc_reading: JString<'l>, ints_in: JIntArray<'l>, reals_in: JDoubleArray<'l>, context: JString<'l>, context_handle: jlong, context_tail: JString<'l>, consumed_out: JIntArray<'l>, score_out: JDoubleArray<'l>) -> jstring, null_mut(), |env| {
     let dict = if dict == 0 { NO_DICT.clone() } else { object!(env, DICTS, dict) };
     let ngrams = if ngrams == 0 { NO_NGRAMS.clone() } else { object!(env, NGRAMS, ngrams) };
     let levels = if levels == 0 { None } else { Some(object!(env, LEVELS, levels)) };
@@ -460,6 +500,8 @@ entry!(Java_com_wasimaster_wmkeyboard_core_input_composer_CjkNative_decode(dict:
     let reals = doubles(env, &reals_in)?;
     let context = if context.is_null() { None } else { Some(read(env, &context)?) };
 
+    let bias = CONTEXTS.get(context_handle);
+    let context_tail = if bias.is_some() { read(env, &context_tail)? } else { String::new() };
     let readings = tokens(&arc_reading);
     let mut arcs = Vec::with_capacity(arc_start.len().saturating_sub(1));
     for node in arc_start.windows(2) {
@@ -479,6 +521,7 @@ entry!(Java_com_wasimaster_wmkeyboard_core_input_composer_CjkNative_decode(dict:
 
     let penalty = levels.as_ref().map(|l| move |word: &str| l.penalty(word));
     let opts = Opts {
+        context_bias: bias.as_deref(),
         max_word_units: opts_ints[0].max(0) as usize,
         max_ambiguous_span: opts_ints[1].max(0) as usize,
         span_cand_cap: opts_ints[2].max(0) as usize,
@@ -510,7 +553,7 @@ entry!(Java_com_wasimaster_wmkeyboard_core_input_composer_CjkNative_decode(dict:
         &opts,
         &learned,
         data.map(|u| &u.adjust),
-        context.as_deref(),
+        context.as_deref().or_else(|| bias.as_ref()?.previous_word(&context_tail)),
         &user_words,
     );
 

@@ -10,4 +10,6 @@
     <string name="languages_context_models_title">上下文模型</string>
     <string name="languages_context_models_manage_subtitle">在存储页面下载、切换或删除模型。</string>
     <string name="languages_pinyin_rerank_manage_title">管理拼音模型</string>
+    <string name="languages_pinyin_context_memory_title">拼音上文记忆</string>
+    <string name="languages_pinyin_context_memory_subtitle">使用光标前最多 1500 个 UTF-16 字符改善中文候选与联想，仅在内存中保留。</string>
 </resources>

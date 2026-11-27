@@ -6648,6 +6648,7 @@ data class CjkSettings(
      * Chinese keyboard.
      */
     val pinyinPrediction: Boolean = true,
+    val pinyinContextMemory: Boolean = true,
     val pinyinRerankEnabled: Boolean = true,
     val pinyinRerankOptions: PinyinReranker.Options = PinyinReranker.Options(),
     /**
@@ -12993,6 +12994,7 @@ class SettingsRepository(private val context: Context) {
         private val PINYIN_JIANPIN = booleanPreferencesKey("pinyin_jianpin")
         private val PINYIN_FUZZY = booleanPreferencesKey("pinyin_fuzzy")
         private val PINYIN_SHORTCUTS = booleanPreferencesKey("pinyin_shortcuts")
+        private val PINYIN_CONTEXT_MEMORY = booleanPreferencesKey("pinyin_context_memory")
         private val PINYIN_PREDICTION = booleanPreferencesKey("pinyin_prediction")
         private val PINYIN_RERANK_ENABLED = booleanPreferencesKey("pinyin_rerank_enabled")
         private val PINYIN_RERANK_LIMIT = intPreferencesKey("pinyin_rerank_limit")
@@ -15242,6 +15244,7 @@ class SettingsRepository(private val context: Context) {
             pinyinFuzzy = p[PINYIN_FUZZY] ?: defaults.cjk.pinyinFuzzy,
             pinyinShortcuts = p[PINYIN_SHORTCUTS] ?: defaults.cjk.pinyinShortcuts,
             pinyinPrediction = p[PINYIN_PREDICTION] ?: defaults.cjk.pinyinPrediction,
+            pinyinContextMemory = p[PINYIN_CONTEXT_MEMORY] ?: defaults.cjk.pinyinContextMemory,
             pinyinRerankEnabled = p[PINYIN_RERANK_ENABLED] ?: p[NEURAL_CONTEXT] ?: defaults.cjk.pinyinRerankEnabled,
             pinyinRerankOptions = PinyinReranker.Options(
                 candidateLimit = p[PINYIN_RERANK_LIMIT]?.takeIf { it in PinyinReranker.Options.candidateLimits }
@@ -24797,6 +24800,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setPinyinShortcuts(value: Boolean) =
         editPrefs { it[PINYIN_SHORTCUTS] = value }
+
+    suspend fun setPinyinContextMemory(value: Boolean) =
+        editPrefs { it[PINYIN_CONTEXT_MEMORY] = value }
 
     suspend fun setPinyinPrediction(value: Boolean) =
         editPrefs { it[PINYIN_PREDICTION] = value }

@@ -91,7 +91,7 @@ object CjkDictionaries {
 
     /** Call on the pack-loading thread before publishing a new Mandarin model. */
     fun preparePinyinPronunciations(dict: ConversionDictionary, ngrams: CjkNgrams) {
-        if (!dict.isEmpty && !ngrams.isEmpty) {
+        if (!dict.isEmpty) {
             CjkNative.preparePinyinPronunciations(dict.handle, ngrams.handle)
         }
     }

@@ -1454,6 +1454,7 @@ private fun SearchStrings.languageRows(): List<SettingsSearchEntry> {
         row(R.string.languages_pinyin_rerank_enable_title, R.string.languages_pinyin_rerank_enable_subtitle),
         row(R.string.languages_pinyin_rerank_limit_title, R.string.languages_pinyin_rerank_limit_subtitle),
         row(R.string.languages_pinyin_rerank_alternate_title, R.string.languages_pinyin_rerank_alternate_subtitle),
+        row(R.string.languages_pinyin_context_memory_title, R.string.languages_pinyin_context_memory_subtitle),
         row(R.string.languages_pinyin_rerank_manage_title, R.string.languages_context_models_manage_subtitle),
         row(R.string.languages_cjk_shortcuts_title, R.string.languages_cjk_shortcuts_subtitle),
         row(R.string.languages_cjk_fuzzy_title, R.string.languages_cjk_fuzzy_subtitle),

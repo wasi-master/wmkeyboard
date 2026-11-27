@@ -1,11 +1,33 @@
 package com.wasimaster.wmkeyboard.core.input.composer
 
 import org.junit.Assert.assertEquals
+import org.junit.After
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PinyinRerankerTest {
+    @After
+    fun resetContext() {
+        CjkContext.clear()
+        PinyinReranker.clear()
+    }
+
+    @Test
+    fun modelRequiresWrittenTextBeforeTheReading() {
+        val candidates = listOf("期", "其")
+        for (left in listOf("", " ", "！…")) {
+            CjkContext.fromField(left)
+            assertNull(PinyinReranker.request(PinyinComposer, "qi", candidates, modelText = candidates::get))
+        }
+        CjkContext.fromField("上文。")
+        val request = requireNotNull(
+            PinyinReranker.request(PinyinComposer, "qi", candidates, modelText = candidates::get),
+        )
+        assertEquals("上文。", request.context)
+    }
+
     @Test
     fun concatenatedReadingsDoNotHideDifferentSyllableSplits() {
         val graph = Lattice.Graph(
@@ -37,7 +59,8 @@ class PinyinRerankerTest {
     }
 
     @Test
-    fun promotionKeepsTheOriginalIndexWhenAPrefixWasSkipped() {
+    fun fusionLeavesUnscoredSlotsInPlace() {
+        CjkContext.fromField("上文")
         val composer = PinyinComposer
         val buffer = "xian"
         val candidates = listOf("西安", "西", "先安")
@@ -46,16 +69,43 @@ class PinyinRerankerTest {
         })
         assertEquals(listOf(0, 2), request.indices)
         try {
-            PinyinReranker.accept(request, request.indices[1])
-            assertEquals(listOf("先安", "西安", "西"), PinyinReranker.promote(composer, buffer, candidates))
-            assertEquals(candidates, PinyinReranker.promote(composer, "xi", candidates))
+            assertTrue(PinyinReranker.accept(request, floatArrayOf(-4f, -1f)))
+            assertEquals(listOf("先安", "西", "西安"), PinyinReranker.reorder(composer, buffer, candidates))
+            assertEquals(candidates, PinyinReranker.reorder(composer, "xi", candidates))
+            CjkContext.fromField("后来")
+            assertEquals(candidates, PinyinReranker.reorder(composer, buffer, candidates))
         } finally {
             PinyinReranker.clear()
         }
     }
 
     @Test
+    fun fusionCanMoveSeveralCandidatesWhileKeepingTheProtectedLeader() {
+        CjkContext.fromField("前文")
+        val candidates = listOf("甲", "乙", "丙", "丁", "戊")
+        val request = requireNotNull(PinyinReranker.request(
+            PinyinComposer, "a", candidates, keepLeader = true,
+        ) { candidates[it] })
+        assertTrue(PinyinReranker.accept(request, floatArrayOf(-10f, -5f, -2f, -1.6f, Float.NaN)))
+        assertEquals(listOf("甲", "丙", "丁", "乙", "戊"), PinyinReranker.reorder(PinyinComposer, "a", candidates))
+    }
+
+    @Test
+    fun aSmallModelAdvantageCannotOverrideAConfidentDecoder() {
+        CjkContext.fromField("前文")
+        val candidates = listOf("甲", "乙")
+        val scores = floatArrayOf(-2.8f, -2f)
+        val confident = requireNotNull(PinyinReranker.request(
+            PinyinComposer, "a", candidates, decoderScore = { if (it == 0) 3.0 else 0.0 },
+        ) { candidates[it] })
+        assertFalse(PinyinReranker.accept(confident, scores))
+        val close = requireNotNull(PinyinReranker.request(PinyinComposer, "a", candidates) { candidates[it] })
+        assertTrue(PinyinReranker.accept(close, scores))
+    }
+
+    @Test
     fun comparisonLimitCanReserveOneSlotForAnAlternateReading() {
+        CjkContext.fromField("上文")
         val texts = (0..20).map { "词" + ('甲'.code + it).toChar() }
         val options = PinyinReranker.Options(candidateLimit = 12)
         val expanded = requireNotNull(PinyinReranker.request(

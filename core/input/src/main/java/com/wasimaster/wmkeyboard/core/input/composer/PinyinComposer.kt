@@ -430,17 +430,16 @@ object PinyinComposer : Composer {
      * commit — once to fill the strip and once to ask how much to delete.
      */
     private fun ranked(buffer: String): List<Cand> =
-        PinyinReranker.promote(this, buffer, rankWithoutModel(buffer))
+        PinyinReranker.reorder(this, buffer, rankWithoutModel(buffer))
 
     internal fun neuralCandidates(buffer: String, options: PinyinReranker.Options): PinyinReranker.Request? {
         if (buffer.length !in 1..96 || rowSlipsRead(buffer) != buffer || STROKE_MARK in buffer) return null
         val candidates = rankWithoutModel(buffer)
         if (candidates.size < 2) return null
         val leader = candidates.first()
-        if (!leader.decodedWithoutRepair || leader.consumed != buffer.length ||
-            PinyinReranker.personalPriority(NAMESPACE, leader.reading, leader.text, leader.source) > 0 ||
+        if (!leader.decodedWithoutRepair || leader.consumed != buffer.length) return null
+        val keepLeader = PinyinReranker.personalPriority(NAMESPACE, leader.reading, leader.text, leader.source) > 0 ||
             leader.source in CjkDictionaries.pinyin.exact(leader.reading)
-        ) return null
         val table = doublePinyinTable()
         val graph = if (table != null) {
             DoublePinyin.fuzzyGraph(buffer, table, PinyinSyllables.valid)
@@ -449,13 +448,16 @@ object PinyinComposer : Composer {
         }
         val syllables = leader.text.codePointCount(0, leader.text.length)
         if (graph.consumed.last() != buffer.length || !PinyinReranker.hasUniqueReading(graph, leader.reading, syllables)) return null
-        return PinyinReranker.request(this, buffer, candidates, options = options) { index ->
+        return PinyinReranker.request(
+            this, buffer, candidates, options = options,
+            decoderScore = { candidates[it].decoderScore }, keepLeader = keepLeader,
+        ) { index ->
             val candidate = candidates[index]
             candidate.source.takeIf {
                 !candidate.special && candidate.consumed == buffer.length &&
                     candidate.decodedWithoutRepair && candidate.reading == leader.reading &&
                     candidate.text.codePointCount(0, candidate.text.length) == syllables &&
-                    PinyinReranker.personalPriority(NAMESPACE, candidate.reading, candidate.text, candidate.source) >= 0
+                    (index == 0 || PinyinReranker.personalPriority(NAMESPACE, candidate.reading, candidate.text, candidate.source) == 0)
             }
         }
     }
@@ -470,7 +472,7 @@ object PinyinComposer : Composer {
         val slips = rowSlipsRead(buffer)
         if (slips != buffer) return rankWithoutModel(slips)
         val context = contextWord()
-        val base = cache.get(if (context == null) buffer else buffer + '\u0000' + context) { rank(buffer, context) }
+        val base = cache.get(CjkContext.rankKey(buffer, context.orEmpty())) { rank(buffer, context) }
         val extra = if (CjkConfig.pinyinShortcuts) PinyinShortcuts.expand(buffer) else emptyList()
         if (extra.isEmpty()) return base
         // Behind the reading's own best candidate: `sj` is also 时间 and 世界.
@@ -580,8 +582,13 @@ object PinyinComposer : Composer {
             CjkLearning.userData(NAMESPACE),
             Lattice.UserScope.ALL,
             context,
+            usePinyinContext = true,
         )
-            .flatMap { c -> HanVariant.traditionalForms(c.text).map { Cand(it, c.consumed, c.reading, c.text, decodedWithoutRepair = !c.corrected) } }
+            .flatMap { c ->
+                HanVariant.traditionalForms(c.text).map {
+                    Cand(it, c.consumed, c.reading, c.text, decodedWithoutRepair = !c.corrected, decoderScore = c.score)
+                }
+            }
             // Converting to Traditional can merge two Simplified words onto one
             // form, so de-duplicate after the conversion rather than before it.
             .distinctBy { it.text }
@@ -600,16 +607,19 @@ object PinyinComposer : Composer {
         CjkLearning.adjust(NAMESPACE, cand.reading, cand.text, cand.source, adjustment)
     }
 
+    override val predictsFromAnyText: Boolean get() = CjkContext.longContext.isNotEmpty()
+
     /** Follow-on words, well-supported short phrases, and word completions after a commit. */
     override fun predictions(context: String, limit: Int): List<String> {
         if (!CjkConfig.pinyinPrediction || limit <= 0) return emptyList()
         val tail = CjkContext.hanTail(context)
-        if (tail.isEmpty()) return emptyList()
+        if (tail.isEmpty() && !predictsFromAnyText) return emptyList()
         val ngrams = CjkDictionaries.pinyinNgrams
         val history = CjkLearning.store
         val blocked = CjkLearning.adjustFor(NAMESPACE)?.blocked.orEmpty()
         val scores = HashMap<String, Double>()
         var wordContextLength = 0
+        var hasCorpusFollowers = false
         fun offer(word: String, score: Double) {
             if (word.isEmpty() || word in blocked) return
             if (score > (scores[word] ?: Double.NEGATIVE_INFINITY)) scores[word] = score
@@ -622,6 +632,7 @@ object PinyinComposer : Composer {
             val prior = ngrams.unigram(ending)
             if (prior <= 0) continue
             val followers = ngrams.successors(ending, if (len > 1) WORD_FOLLOWER_POOL else SINGLE_CHAR_FOLLOWER_POOL)
+            hasCorpusFollowers = hasCorpusFollowers || followers.isNotEmpty()
             if (len > 1 && wordContextLength == 0 && followers.isNotEmpty()) wordContextLength = len
             val backoff = (wordContextLength - len).coerceAtLeast(0) * ln(0.24)
             for ((index, follower) in followers.withIndex()) {
@@ -651,6 +662,10 @@ object PinyinComposer : Composer {
                     offer(word.substring(ending.length), ln(n.toDouble() / maxOf(prior, n)) + COMPLETION_COST + backoff)
                 }
             }
+        }
+        if (tail == CjkContext.before) {
+            CjkContext.predictions(tail, fallback = !hasCorpusFollowers, limit = limit * 4)
+                .forEach { (word, score) -> offer(word, score) }
         }
         val byScore = compareByDescending<Map.Entry<String, Double>> { it.value }.thenBy { it.key }
         return scores.entries.sortedWith(byScore).asSequence().map { it.key }
@@ -688,6 +703,7 @@ object PinyinComposer : Composer {
         /** A [PinyinShortcuts] answer rather than a conversion: never learned or adjusted. */
         val special: Boolean = false,
         val decodedWithoutRepair: Boolean = false,
+        val decoderScore: Double? = null,
     )
 
     private val cache = RankCache<List<Cand>>()

@@ -21,7 +21,7 @@ internal object CjkNative {
     /** A handle on the pack at [path], through `<path>.wmcd`; throws `IOException` when unreadable. */
     external fun pinyinModelOpen(path: String): Long
     external fun pinyinModelClose(handle: Long)
-    external fun pinyinModelBest(handle: Long, context: String, candidates: String): Int
+    external fun pinyinModelScores(handle: Long, context: String, candidates: String): FloatArray?
 
     external fun dictOpen(path: String): Long
     external fun dictParse(text: String): Long
@@ -82,6 +82,11 @@ internal object CjkNative {
 
     external fun userClose(handle: Long)
 
+    external fun contextOpen(dict: Long, ngrams: Long, text: String): Long
+    external fun contextClose(handle: Long)
+    external fun contextPredictions(handle: Long, tail: String, fallback: Int, limit: Int): String
+    external fun contextScores(handle: Long, tail: String, texts: String, scores: DoubleArray)
+
     external fun preparePinyinPronunciations(dict: Long, ngrams: Long)
 
     /**
@@ -112,6 +117,8 @@ internal object CjkNative {
         opts: IntArray,
         reals: DoubleArray,
         context: String?,
+        contextHandle: Long,
+        contextTail: String,
         consumedOut: IntArray,
         scoreOut: DoubleArray,
     ): String

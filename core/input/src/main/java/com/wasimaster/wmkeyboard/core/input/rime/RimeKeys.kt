@@ -62,6 +62,10 @@ object RimeKeys {
             readingThrough(end) == syllables.values.firstOrNull()
         }
 
+        fun prefixEnd(syllableCount: Int): Int? = readingEnds.keys.elementAtOrNull(syllableCount - 1)?.takeIf { end ->
+            syllables.size >= syllableCount && readingThrough(end) == syllables.values.take(syllableCount).joinToString("")
+        }
+
         fun readingThrough(consumed: Int): String = completeReading.take(readingEnds[consumed] ?: 0)
     }
 

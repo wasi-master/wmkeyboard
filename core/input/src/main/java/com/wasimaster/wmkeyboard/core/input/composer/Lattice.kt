@@ -396,8 +396,9 @@ object Lattice {
         user: UserData? = null,
         scope: UserScope = UserScope.MENU,
         context: String? = null,
+        usePinyinContext: Boolean = false,
     ): List<Cand> =
-        if (input.units == 0) emptyList() else decode(graph(input), dict, ngrams, opts, user, scope, context)
+        if (input.units == 0) emptyList() else decode(graph(input), dict, ngrams, opts, user, scope, context, usePinyinContext)
 
     /**
      * [decode] over a [Graph], for a buffer whose boundaries are themselves ambiguous.
@@ -415,6 +416,7 @@ object Lattice {
         user: UserData? = null,
         scope: UserScope = UserScope.MENU,
         context: String? = null,
+        usePinyinContext: Boolean = false,
     ): List<Cand> {
         if (graph.end <= 0) return emptyList()
         val total = graph.arcs.sumOf { it.size }
@@ -471,6 +473,8 @@ object Lattice {
                 opts.pronunciationWeight,
             ),
             context,
+            if (usePinyinContext) CjkContext.biasHandle() else 0L,
+            if (usePinyinContext) CjkContext.before else "",
             consumed,
             scores,
         )

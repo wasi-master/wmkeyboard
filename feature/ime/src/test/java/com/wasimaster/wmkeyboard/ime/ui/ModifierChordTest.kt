@@ -3,10 +3,13 @@ package com.wasimaster.wmkeyboard.ime.ui
 import android.view.KeyEvent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import com.wasimaster.wmkeyboard.core.layout.ClipboardKeyAction
 import com.wasimaster.wmkeyboard.core.layout.Key
 import com.wasimaster.wmkeyboard.core.layout.KeyAction
 import com.wasimaster.wmkeyboard.core.layout.ModifierKey
+import com.wasimaster.wmkeyboard.core.settings.LongPressLetterActions
 import com.wasimaster.wmkeyboard.core.settings.ToolbarTool
+import com.wasimaster.wmkeyboard.ime.globeDragAction
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -27,6 +30,44 @@ class ModifierChordTest {
     private fun ctrlMeta(key: Key): Int = (key.action as KeyAction.SendKey).meta
 
     private fun code(key: Key): Int = (key.action as KeyAction.SendKey).keyCode
+
+    @Test
+    fun `either half of a paired key sends its own letter`() {
+        val pair = Key("QW", output = "q", shiftLabel = "QW", letters = "qw")
+        val left = pair.resolveSplitLetter(0)
+        val right = pair.resolveSplitLetter(1)
+        assertEquals("Q", shiftChordKey(left)?.output)
+        assertEquals("W", shiftChordKey(right)?.output)
+        assertNull(right.letters)
+        assertEquals("w", chordKey(right, ModifierKey.CTRL)?.output)
+        assertEquals("w", chordKey(right, ModifierKey.ALT)?.output)
+        assertEquals("w", chordKey(right, ModifierKey.META)?.output)
+        assertSame(pair, pair.resolveSplitLetter(-1))
+        val single = Key("L", output = "l")
+        assertSame(single, single.resolveSplitLetter(1))
+    }
+
+    @Test
+    fun `globe resolves shortcuts independently on each half`() {
+        val letters = LongPressLetterActions()
+        val cv = Key("CV", output = "c", letters = "cv")
+        val ty = Key("TY", output = "t", letters = "ty")
+        assertEquals(ClipboardKeyAction.COPY, globeDragAction(cv.resolveSplitLetter(0), letters))
+        assertEquals(ClipboardKeyAction.PASTE, globeDragAction(cv.resolveSplitLetter(1), letters))
+        assertNull(globeDragAction(ty.resolveSplitLetter(0), letters))
+        assertEquals(ClipboardKeyAction.REDO, globeDragAction(ty.resolveSplitLetter(1), letters))
+    }
+
+    @Test
+    fun `centre band holds the previous half until the finger crosses it`() {
+        val cell = Rect(20f, 0f, 60f, 40f)
+        assertEquals(0, splitChordIndex(cell, 39f, -1, 4f))
+        assertEquals(1, splitChordIndex(cell, 40f, -1, 4f))
+        assertEquals(0, splitChordIndex(cell, 43f, 0, 4f))
+        assertEquals(1, splitChordIndex(cell, 44f, 0, 4f))
+        assertEquals(1, splitChordIndex(cell, 37f, 1, 4f))
+        assertEquals(0, splitChordIndex(cell, 36f, 1, 4f))
+    }
 
     // ---- chordKey -----------------------------------------------------------
 

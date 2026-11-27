@@ -2284,6 +2284,14 @@ private fun CjkDictPackManager(
             }
             item {
                 ToggleSetting(
+                    R.string.languages_pinyin_context_memory_title,
+                    stringResource(R.string.languages_pinyin_context_memory_subtitle),
+                    settings.watch { it.cjk.pinyinContextMemory },
+                    default = SettingsDefaults.cjk.pinyinContextMemory,
+                ) { on -> scope.launch { repository.setPinyinContextMemory(on) } }
+            }
+            item {
+                ToggleSetting(
                     R.string.languages_pinyin_rerank_enable_title,
                     stringResource(R.string.languages_pinyin_rerank_enable_subtitle),
                     rerankEnabled,

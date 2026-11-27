@@ -114,6 +114,13 @@ object CjkConfig {
     @Volatile
     var pinyinPrediction: Boolean = true
 
+    @Volatile
+    var pinyinContextMemory: Boolean = true
+        set(value) {
+            field = value
+            if (!value) CjkContext.clearLong()
+        }
+
     /**
      * Cantonese lazy pronunciation (懶音): match the sound mergers most Hong Kong
      * speakers have, so a syllable typed the way it is said still finds its

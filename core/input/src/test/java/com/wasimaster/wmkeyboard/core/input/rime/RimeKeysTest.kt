@@ -11,6 +11,7 @@ import com.wasimaster.wmkeyboard.core.input.composer.CompactPinyinComposer
 import com.wasimaster.wmkeyboard.core.input.composer.CompactReadingBuffer
 import com.wasimaster.wmkeyboard.core.input.composer.ConversionDictionary
 import com.wasimaster.wmkeyboard.core.input.composer.DoublePinyinScheme
+import com.wasimaster.wmkeyboard.core.input.composer.PinyinReranker
 import com.wasimaster.wmkeyboard.core.input.composer.PinyinSyllables
 import com.wasimaster.wmkeyboard.core.layout.BuiltInLayouts
 import org.junit.Assert.assertEquals
@@ -18,6 +19,61 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class RimeKeysTest {
+    @Test
+    fun lockedOpeningProbesDeepRimeMenusAndKeepsPhrasePrefixesInTheStrip() {
+        val oldScheme = CjkConfig.doublePinyin
+        val oldFuzzy = CjkConfig.fuzzyPinyin
+        val oldTraditional = CjkConfig.traditionalOutput
+        val oldInventory = PinyinSyllables.valid
+        val oldHistory = CjkLearning.store
+        val oldDictionary = CjkDictionaries.pinyin
+        val oldNgrams = CjkDictionaries.pinyinNgrams
+        val oldContext = CjkContext.before
+        try {
+            CjkConfig.doublePinyin = DoublePinyinScheme.XIAOHE
+            CjkConfig.fuzzyPinyin = false
+            CjkConfig.traditionalOutput = false
+            PinyinSyllables.valid = setOf("bu", "bi", "nu", "ni", "gao", "gui", "hao", "hui")
+            CjkLearning.store = null
+            CjkContext.before = ""
+            CjkDictionaries.pinyinNgrams = CjkNgrams.EMPTY
+            val phrase = "\u4f60\u597d"
+            CjkDictionaries.pinyin = ConversionDictionary.parse(sequenceOf("nihao\t$phrase\t1000"))
+            val opening = CompactReadingBuffer.selected(CompactPinyin.encode("ni"), "ni")
+            val buffer = opening + CompactPinyin.encode("hcnihc")
+            val composer = RimeComposer(CompactPinyinComposer, "rime_ice", RimeMethod.PINYIN, { RimeOptions(emptyMap()) },
+                compactMenus = { _, _, spellings, limit ->
+                    if (spellings.first().count { it == '\'' } == 3) {
+                        assertTrue(spellings.size > 8)
+                        assertEquals(12, limit)
+                    }
+                    spellings.mapIndexedNotNull { path, spelling ->
+                        val texts = when {
+                            spelling.count { it == '\'' } == 3 -> List(limit) { "\u4f60\u597d\u4f60" + (0x4E00 + path * limit + it).toChar() }
+                            spelling == "ni'hao" -> listOf("\u62df\u597d", phrase)
+                            else -> return@mapIndexedNotNull null
+                        }
+                        spelling to RimeRuntime.Menu(texts, IntArray(texts.size) { spelling.length }, List(texts.size) { "" })
+                    }
+                })
+            val candidates = composer.candidates(buffer)
+            assertEquals(32, candidates.size)
+            assertEquals(candidates, composer.candidates(buffer, 100).take(candidates.size))
+            assertEquals(buffer.length, composer.consumedForIndex(buffer, 0))
+            assertTrue(candidates.indexOf(phrase) in 1 until candidates.indexOf("\u62df\u597d"))
+            assertEquals(opening.length + 2, composer.consumedForIndex(buffer, candidates.indexOf(phrase)))
+        } finally {
+            CjkContext.before = oldContext
+            CjkDictionaries.pinyinNgrams = oldNgrams
+            CjkDictionaries.pinyin = oldDictionary
+            CjkLearning.store = oldHistory
+            PinyinSyllables.valid = oldInventory
+            CjkConfig.traditionalOutput = oldTraditional
+            CjkConfig.fuzzyPinyin = oldFuzzy
+            CjkConfig.doublePinyin = oldScheme
+        }
+    }
+
     @Test
     fun compactRimeUsesTheBuiltInLexiconBeforePruningAndAcrossNativeMenus() {
         val oldScheme = CjkConfig.doublePinyin
@@ -73,6 +129,60 @@ class RimeKeysTest {
             CjkConfig.traditionalOutput = oldTraditional
             CjkConfig.fuzzyPinyin = oldFuzzy
             CjkConfig.doublePinyin = oldScheme
+        }
+    }
+
+    @Test
+    fun fusedRimeOrderKeepsEachCandidatesReadingAndCommitSpan() {
+        val scheme = CjkConfig.doublePinyin
+        val inventory = PinyinSyllables.valid
+        val dictionary = CjkDictionaries.pinyin
+        val history = CjkLearning.store
+        val context = CjkContext.text
+        try {
+            CjkConfig.doublePinyin = DoublePinyinScheme.XIAOHE
+            PinyinSyllables.valid = setOf("er", "re", "zhe")
+            CjkDictionaries.pinyin = ConversionDictionary.EMPTY
+            CjkLearning.store = null
+            CjkContext.fromField("上下文")
+            val buffer = CompactPinyin.encode("erve")
+            val composer = RimeComposer(
+                CompactPinyinComposer, "rime_ice", RimeMethod.PINYIN, { RimeOptions(emptyMap()) },
+                compactMenus = { _, _, spellings, _ ->
+                    spellings.mapNotNull { spelling ->
+                        val words = when (spelling) {
+                            "er'zhe" -> listOf("二者", "尔者", "耳者")
+                            "re'zhe" -> listOf("热者", "热这", "热着")
+                            else -> return@mapNotNull null
+                        }
+                        spelling to RimeRuntime.Menu(words, IntArray(words.size) { spelling.length }, List(words.size) { "" })
+                    }
+                },
+            )
+            val before = composer.candidates(buffer)
+            val previews = before.indices.map { composer.candidatePreview(buffer, it) }
+            val request = checkNotNull(composer.neuralCandidates(buffer, PinyinReranker.Options()))
+            assertEquals(listOf(0, 1, 2), request.indices.take(3))
+            val scores = FloatArray(request.texts.size) { index ->
+                when (index) {
+                    0 -> -12f
+                    1 -> -1f
+                    2 -> -1.6f
+                    else -> -3f
+                }
+            }
+            assertTrue(PinyinReranker.accept(request, scores))
+            val expected = listOf(1, 2, 0)
+            assertEquals(expected.map(before::get), composer.candidates(buffer).take(3))
+            assertEquals(expected.map(previews::get), expected.indices.map { composer.candidatePreview(buffer, it) })
+            assertTrue(expected.indices.all { composer.consumedForIndex(buffer, it) == buffer.length })
+        } finally {
+            PinyinReranker.clear()
+            CjkContext.fromField(context)
+            CjkLearning.store = history
+            CjkDictionaries.pinyin = dictionary
+            PinyinSyllables.valid = inventory
+            CjkConfig.doublePinyin = scheme
         }
     }
 

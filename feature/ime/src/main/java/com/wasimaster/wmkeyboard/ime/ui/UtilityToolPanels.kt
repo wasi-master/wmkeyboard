@@ -467,6 +467,7 @@ private fun SymbolCell(
             label,
             color = kb.keyText,
             fontSize = if (label.length > 2) 11.sp else 20.sp,
+            fontWeight = FontWeight.Normal,
         )
     }
 }
@@ -511,6 +512,7 @@ private fun BoxScope.SymbolHoldRow(hold: SymbolHold) {
                     label,
                     color = if (picked) kb.popupSelectedText else kb.popupText,
                     fontSize = if (label.length > 2) 11.sp else 20.sp,
+                    fontWeight = FontWeight.Normal,
                 )
             }
         }

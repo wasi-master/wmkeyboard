@@ -12,4 +12,6 @@
     <string name="languages_pinyin_rerank_manage_title">管理拼音模型</string>
     <string name="typing_lm_strength_title">單字建議模型強度</string>
     <string name="typing_neural_context_title">單字建議上下文模型</string>
+    <string name="languages_pinyin_context_memory_title">拼音上文記憶</string>
+    <string name="languages_pinyin_context_memory_subtitle">使用游標前最多 1500 個 UTF-16 字元改善中文候選與聯想，僅在記憶體中保留。</string>
 </resources>

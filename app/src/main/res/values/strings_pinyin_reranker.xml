@@ -10,4 +10,6 @@
     <string name="languages_context_models_title">Context models</string>
     <string name="languages_context_models_manage_subtitle">Download, switch, or remove models in Storage.</string>
     <string name="languages_pinyin_rerank_manage_title">Manage Pinyin models</string>
+    <string name="languages_pinyin_context_memory_title">Remember Pinyin context</string>
+    <string name="languages_pinyin_context_memory_subtitle">Use up to 1,500 characters before the cursor for Chinese candidates and predictions. Kept in memory only.</string>
 </resources>

@@ -129,7 +129,7 @@ object CompactPinyinComposer : Composer {
 
     /** Recover the exact syllable boundaries of the displayed candidate, including ambiguous compact keys. */
     internal fun rankedSyllables(buffer: String): Map<Int, String> {
-        val candidate = cache.peek(rankKey(buffer))?.firstOrNull() ?: return emptyMap()
+        val candidate = cachedRanking(buffer)?.firstOrNull() ?: return emptyMap()
         return candidateSyllables(buffer, candidate)
     }
 
@@ -231,7 +231,7 @@ object CompactPinyinComposer : Composer {
     }
 
     override fun typedReading(buffer: String): String = composeBuffer(buffer).replace("'", "")
-    override fun candidates(buffer: String): List<String> = candidates(buffer, 12)
+    override fun candidates(buffer: String): List<String> = candidates(buffer, candidateStripLimit)
     override fun candidates(buffer: String, limit: Int): List<String> = ranked(buffer).take(limit).map { it.text }
     override fun consumedFor(buffer: String, chosen: String): Int =
         ranked(buffer).firstOrNull { it.text == chosen }?.consumed ?: buffer.length
@@ -297,29 +297,33 @@ object CompactPinyinComposer : Composer {
         CjkLearning.adjust(NAMESPACE, candidate.reading, candidate.text, candidate.source, adjustment)
     }
 
+    override val predictsFromAnyText: Boolean get() = PinyinComposer.predictsFromAnyText
     override fun predictions(context: String, limit: Int): List<String> = PinyinComposer.predictions(context, limit)
     override fun learnPrediction(context: String, picked: String) = PinyinComposer.learnPrediction(context, picked)
 
-    internal data class Candidate(val text: String, val consumed: Int, val reading: String, val source: String)
+    internal data class Candidate(
+        val text: String, val consumed: Int, val reading: String, val source: String, val decoderScore: Double,
+    )
 
     /** Evidence for comparing Rime menus queried with different readings of the same keys. */
     internal fun fullCandidatesForRime(buffer: String): List<Candidate> =
-        if (CjkDictionaries.pinyin.isEmpty || !hasAmbiguousTaps(buffer)) emptyList()
+        if (CjkDictionaries.pinyin.isEmpty ||
+            !canUndoReading(buffer) && !hasAmbiguousTaps(buffer) && CjkContext.longContext.isEmpty()
+        ) emptyList()
         else rankWithoutModel(buffer).filter { it.consumed == buffer.length }
 
     private fun cachedRanking(buffer: String): List<Candidate>? =
-        cache.peek(rankKey(buffer))?.let { PinyinReranker.promote(this, buffer, it) }
+        cache.peek(rankKey(buffer))?.let { PinyinReranker.reorder(this, buffer, it) }
 
     private fun ranked(buffer: String): List<Candidate> =
-        PinyinReranker.promote(this, buffer, rankWithoutModel(buffer))
+        PinyinReranker.reorder(this, buffer, rankWithoutModel(buffer))
 
     internal fun neuralCandidates(buffer: String, options: PinyinReranker.Options): PinyinReranker.Request? {
         val candidates = rankWithoutModel(buffer)
         if (candidates.size < 2) return null
         val leader = candidates.first()
-        if (PinyinReranker.personalPriority(NAMESPACE, leader.reading, leader.text, leader.source) > 0 ||
+        val keepLeader = PinyinReranker.personalPriority(NAMESPACE, leader.reading, leader.text, leader.source) > 0 ||
             (!hasAmbiguousTaps(buffer) && leader.source in CjkDictionaries.pinyin.exact(leader.reading))
-        ) return null
         val edges = graph(buffer)
         val exact = Lattice.Graph(
             IntArray(edges.size) { it },
@@ -333,6 +337,8 @@ object CompactPinyinComposer : Composer {
         return PinyinReranker.request(
             this, buffer, candidates, options = options,
             alternateReading = { candidates[it].reading != leader.reading },
+            decoderScore = { candidates[it].decoderScore },
+            keepLeader = keepLeader,
         ) { index ->
             val candidate = candidates[index]
             candidate.source.takeIf {
@@ -342,14 +348,22 @@ object CompactPinyinComposer : Composer {
                         exactReadings.getOrPut(candidate.reading) {
                             PinyinReranker.hasUniqueReading(exact, candidate.reading, syllables)
                         }) &&
-                    PinyinReranker.personalPriority(NAMESPACE, candidate.reading, candidate.text, candidate.source) >= 0
+                    (index == 0 || PinyinReranker.personalPriority(NAMESPACE, candidate.reading, candidate.text, candidate.source) == 0)
             }
         }
     }
 
     private fun rankWithoutModel(buffer: String): List<Candidate> {
-        if (buffer.isEmpty() || buffer.length > MAX_KEYS * 10 || CompactReadingBuffer.parts(buffer).sumOf { it.raw.length } > MAX_KEYS) return emptyList()
+        if (buffer.isEmpty() || buffer.length > MAX_KEYS * 10) return emptyList()
+        val parts = CompactReadingBuffer.parts(buffer)
+        if (parts.sumOf { it.raw.length } > MAX_KEYS) return emptyList()
         return cache.get(rankKey(buffer)) {
+            val doublePinyin = CjkConfig.doublePinyin != DoublePinyinScheme.OFF
+            val stretchLimit = when {
+                !doublePinyin -> 4
+                parts.any { it.reading != null } -> 16
+                else -> 12
+            }
             val edges = graph(buffer)
             val graph = Lattice.Graph(
                 IntArray(buffer.length + 1) { it },
@@ -370,14 +384,17 @@ object CompactPinyinComposer : Composer {
                     pronunciationWeight = Lattice.PINYIN_PRONUNCIATION_WEIGHT,
                     // Competing readings share every physical pair. Keep lower-frequency
                     // opening words until later syllables can supply their word-pair evidence.
-                    beam = if (CjkConfig.doublePinyin != DoublePinyinScheme.OFF && hasAmbiguousTaps(buffer)) 16 else 8,
+                    beam = if (doublePinyin) 16 else 8,
+                    pathsPerStretch = stretchLimit,
+                    stretchCap = stretchLimit,
                 ),
                 CjkLearning.userData(NAMESPACE),
                 Lattice.UserScope.ALL,
                 contextWord(),
+                usePinyinContext = true,
             )
             preferLiteralOpeningWord(buffer, edges, decoded)
-                .flatMap { c -> HanVariant.traditionalForms(c.text).map { Candidate(it, c.consumed, c.reading, c.text) } }
+                .flatMap { c -> HanVariant.traditionalForms(c.text).map { Candidate(it, c.consumed, c.reading, c.text, c.score) } }
                 .distinctBy { it.text }
                 .let { CjkLearning.rank(NAMESPACE, it, { c -> c.source }, { c -> c.reading }, { c -> c.text }, { c -> c.consumed }) }
         }
@@ -410,7 +427,7 @@ object CompactPinyinComposer : Composer {
         return listOf(decoded[index]) + decoded.subList(0, index) + decoded.subList(index + 1, decoded.size)
     }
 
-    private fun rankKey(buffer: String): String = buffer + "\u0000" + CjkContext.before
+    private fun rankKey(buffer: String): String = CjkContext.rankKey(buffer)
 
     private fun contextWord(): String? {
         val pairs = CjkLearning.store?.pairsFor(NAMESPACE).orEmpty()
@@ -427,6 +444,8 @@ object CompactPinyinComposer : Composer {
     }
 
     private val graphCache = RankCache<Array<List<CompactPinyin.Edge>>>()
+    internal val candidateStripLimit: Int
+        get() = if (CjkConfig.doublePinyin == DoublePinyinScheme.OFF) 12 else 32
     private const val NAMESPACE = "pinyin"
     private const val LOOKUP_LIMIT = 128
     private const val MAX_KEYS = 128

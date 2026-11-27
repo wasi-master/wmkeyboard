@@ -28,6 +28,9 @@ object T9PinyinComposer : Composer {
 
     override val isTransliterating: Boolean get() = true
     override val isConversion: Boolean get() = true
+    override val predictsFromAnyText: Boolean get() = PinyinComposer.predictsFromAnyText
+    override fun predictions(context: String, limit: Int): List<String> = PinyinComposer.predictions(context, limit)
+    override fun learnPrediction(context: String, picked: String) = PinyinComposer.learnPrediction(context, picked)
     override val missingPack: String? get() = CjkDictionaries.missingPinyin
     override val improvingPack: String? get() = CjkDictionaries.missingPinyinNgrams
 
@@ -251,7 +254,7 @@ object T9PinyinComposer : Composer {
      */
     private fun ranked(buffer: String): List<Cand> {
         if (buffer.isEmpty()) return emptyList()
-        return cache.get(buffer) { rank(buffer) }
+        return cache.get(CjkContext.rankKey(buffer)) { rank(buffer) }
     }
 
     private fun rank(buffer: String): List<Cand> {
@@ -272,8 +275,9 @@ object T9PinyinComposer : Composer {
             // Every digit is ambiguous, so the ambiguity cap has to come off or
             // later syllables get pinned to whichever one sorted first — the
             // alphabetical bias this whole change removes.
-            Lattice.Opts(limit = LOOKUP_LIMIT, maxAmbiguousSpan = Int.MAX_VALUE, hanLevels = true),
+            Lattice.Opts(maxWordUnits = if (CjkContext.longContext.isEmpty()) 6 else 8, limit = LOOKUP_LIMIT, maxAmbiguousSpan = Int.MAX_VALUE, hanLevels = true),
             user = CjkLearning.userData(NAMESPACE),
+            usePinyinContext = true,
         )
             .flatMap { c -> HanVariant.traditionalForms(c.text).map { Cand(it, c.consumed, c.reading) } }
             .distinctBy { it.text }

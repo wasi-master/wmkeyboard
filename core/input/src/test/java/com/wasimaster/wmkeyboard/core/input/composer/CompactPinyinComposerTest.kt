@@ -42,6 +42,7 @@ class CompactPinyinComposerTest {
     }
 
     @After fun reset() {
+        CjkContext.clear()
         CjkLearning.store = null
         CjkLearning.enabled = true
         CjkDictionaries.pinyin = ConversionDictionary.EMPTY
@@ -56,7 +57,52 @@ class CompactPinyinComposerTest {
 
     private fun taps(reading: String): String = CompactPinyin.encode(reading)
 
+    @Test fun lockedDoublePinyinKeepsSentenceAndTwoSyllableCandidatesInTheStrip() {
+        CjkConfig.doublePinyin = DoublePinyinScheme.XIAOHE
+        val opening = (0x4E00..0x4E0B).map { it.toChar().toString() }
+        val middle = (0x4E10..0x4E17).map { it.toChar().toString() }
+        val ending = (0x4E20..0x4E27).map { it.toChar().toString() }
+        CjkDictionaries.pinyin = ConversionDictionary.parse(
+            opening.asSequence().map { "ni\t$it\t1000" } +
+                middle.asSequence().map { "hao\t$it\t1000" } +
+                ending.asSequence().map { "shi\t$it\t1000" },
+        )
+        for (layout in listOf(BuiltInLayouts.PINYIN_13, BuiltInLayouts.COMPACT_PINYIN)) {
+            val groups = layout.layers.getValue("letters").rows.flatten().mapNotNull { it.letters }
+            val raw = CompactPinyin.encode("nihcui", groups)
+            val buffer = checkNotNull(composer.pickReading(raw, "ni"))
+            val prefixEnd = buffer.length - 2
+            val strip = composer.candidates(buffer)
+            val spans = strip.indices.map { composer.consumedForIndex(buffer, it) }
+            val sentences = spans.count { it == buffer.length }
+            val phrases = spans.count { it == prefixEnd }
+            assertTrue(strip.size > 12)
+            assertEquals(strip, composer.candidates(buffer, 100).take(32))
+            assertEquals(buffer.length, spans.first())
+            assertTrue("${layout.id}: $sentences full sentences", sentences > 4)
+            assertTrue("${layout.id}: $phrases two-syllable prefixes", phrases > 4)
+            val fullyLocked = checkNotNull(composer.pickReading(checkNotNull(composer.pickReading(buffer, "hao")), "shi"))
+            assertTrue(composer.fullCandidatesForRime(fullyLocked).size > 4)
+        }
+    }
+
+    @Test fun rememberedPhraseIsAvailableThroughCompactDoublePinyinAndPredictions() {
+        CjkConfig.doublePinyin = DoublePinyinScheme.XIAOHE
+        PinyinSyllables.valid = setOf("lan", "zhou", "zi")
+        CjkDictionaries.pinyin = ConversionDictionary.parse(sequenceOf(
+            "lan\t岚\t900", "zhou\t舟\t900", "zi\t子\t900",
+            "lanzhouzi\t兰州字\t900",
+        ))
+        val buffer = taps("ljvzzi")
+        CjkContext.fromField("岚舟子。岚", remember = true)
+        assertTrue("岚舟子" in composer.candidates(buffer, 64))
+        assertTrue("舟子" in composer.predictions("岚", 6))
+        CjkContext.clear()
+        assertFalse("舟子" in composer.predictions("岚", 6))
+    }
+
     @Test fun contextModelIncludesExactAlternateReadingsOnlyWhenEnabled() {
+        CjkContext.fromField("上文")
         CjkConfig.doublePinyin = DoublePinyinScheme.XIAOHE
         PinyinSyllables.valid = setOf("er", "re", "zhe")
         CjkDictionaries.pinyin = ConversionDictionary.parse(sequenceOf(
@@ -74,13 +120,16 @@ class CompactPinyinComposerTest {
         assertTrue("\u70ed\u8005" in composer.candidates(buffer))
         val readings = composer.readings(buffer)
         try {
-            PinyinReranker.accept(request, request.indices.last())
+            PinyinReranker.accept(request, floatArrayOf(-8f, -1f))
             assertEquals("\u5c14\u8005", composer.candidates(buffer).first())
             assertEquals("erzhe", composer.candidatePreview(buffer, 0))
             assertEquals(readings, composer.readings(buffer))
-            PinyinReranker.accept(withAlternates, withAlternates.indices[withAlternates.texts.indexOf("\u70ed\u8005")])
-            assertEquals("\u70ed\u8005", composer.candidates(buffer).first())
-            assertEquals("rezhe", composer.candidatePreview(buffer, 0))
+            PinyinReranker.clear()
+            val scores = withAlternates.texts.map { if (it == "\u70ed\u8005") -1f else -8f }.toFloatArray()
+            PinyinReranker.accept(withAlternates, scores)
+            val alternateIndex = composer.candidates(buffer).indexOf("\u70ed\u8005")
+            assertTrue(alternateIndex >= 0)
+            assertEquals("rezhe", composer.candidatePreview(buffer, alternateIndex))
         } finally {
             PinyinReranker.clear()
         }

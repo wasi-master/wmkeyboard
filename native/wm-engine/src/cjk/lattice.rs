@@ -119,6 +119,7 @@ impl Input {
 
 /// Decoder bounds and weights; the defaults suit Chinese.
 pub struct Opts<'a> {
+    pub context_bias: Option<&'a super::context::ContextBias>,
     pub max_word_units: usize,
     pub max_ambiguous_span: usize,
     pub span_cand_cap: usize,
@@ -145,6 +146,7 @@ pub struct Opts<'a> {
 impl Default for Opts<'_> {
     fn default() -> Self {
         Opts {
+            context_bias: None,
             max_word_units: 6,
             max_ambiguous_span: 2,
             span_cand_cap: 16,
@@ -225,6 +227,7 @@ struct Scorer<'a> {
     ngrams: &'a CjkNgrams,
     pairs: Option<&'a HashMap<String, HashMap<String, i32>>>,
     bigram_weight: f64,
+    context_bias: Option<&'a super::context::ContextBias>,
 }
 
 impl Scorer<'_> {
@@ -248,6 +251,9 @@ impl Scorer<'_> {
             if n > 0 {
                 score += USER_PAIR_WEIGHT * strict_math::log(1.0 + n as f64);
             }
+        }
+        if let (Some(bias), Some(previous)) = (self.context_bias, previous) {
+            score += bias.pair_bonus(previous, &e.text);
         }
         score
     }
@@ -351,13 +357,18 @@ pub fn decode(
         ngrams,
         pairs: user.pairs,
         bigram_weight: opts.bigram_weight,
+        context_bias: opts.context_bias,
     };
     let live = viterbi(&by_node, &mut arena, &sc, opts, n, context);
-    if opts.coverage_order {
+    let mut candidates = if opts.coverage_order {
         by_coverage(graph, &by_node, &live, &mut arena, &sc, opts, context)
     } else {
         by_first_word(graph, &by_node, &live, &mut arena, &sc, opts, context)
+    };
+    if let (Some(_), Some(adjust)) = (opts.context_bias, adjust) {
+        candidates.retain(|candidate| !adjust.blocked.contains(&candidate.text));
     }
+    candidates
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -388,7 +399,7 @@ fn build_edges(
             out[i].push(edges.len() - 1);
             continue;
         };
-        if !dict.is_empty() || (user.has_prefix)("") {
+        if !dict.is_empty() || (user.has_prefix)("") || opts.context_bias.is_some() {
             let mut walk = Walk {
                 graph,
                 dict,
@@ -400,7 +411,7 @@ fn build_edges(
                 edges: &mut *edges,
                 out: &mut out,
             };
-            walk.extend(i, i, 0, "", 0..dict.len(), 0.0, 0, false);
+            walk.extend(i, i, 0, "", 0..dict.len(), 0.0, 0, false, opts.context_bias.map(|_| 0));
         }
         edges.push(Edge {
             to: first.to,
@@ -441,6 +452,7 @@ impl Walk<'_, '_, '_, '_> {
         penalty: f64,
         syllables: usize,
         corrected: bool,
+        context_node: Option<usize>,
     ) {
         if node >= self.graph.end() || syllables >= self.opts.max_word_units {
             return;
@@ -453,12 +465,13 @@ impl Walk<'_, '_, '_, '_> {
             }
             let reading = format!("{prefix}{}", arc.reading);
             let sub = self.dict.prefix_range(&reading, range.clone());
-            if sub.is_empty() && !(self.user.has_prefix)(&reading) {
+            let context_next = context_node.and_then(|node| self.opts.context_bias?.advance(node, &arc.reading));
+            if sub.is_empty() && context_next.is_none() && !(self.user.has_prefix)(&reading) {
                 continue;
             }
             let cost = penalty + arc.penalty;
             let fixed = corrected || arc.correction;
-            self.emit_span(start, arc.to, &reading, cost, syllables + 1, fixed);
+            self.emit_span(start, arc.to, &reading, cost, syllables + 1, fixed, context_next);
             self.extend(
                 start,
                 arc.to,
@@ -468,6 +481,7 @@ impl Walk<'_, '_, '_, '_> {
                 cost,
                 syllables + 1,
                 fixed,
+                context_next,
             );
         }
     }
@@ -486,12 +500,16 @@ impl Walk<'_, '_, '_, '_> {
         if bias != 0 {
             add += BIAS_WEIGHT * bias as f64;
         }
+        if let Some(bias) = self.opts.context_bias {
+            add += bias.word_bonus(word);
+        }
         if let Some(p) = self.opts.word_penalty {
             add += p(word);
         }
         add
     }
 
+    #[allow(clippy::too_many_arguments)]
     fn emit_span(
         &mut self,
         start: usize,
@@ -500,10 +518,12 @@ impl Walk<'_, '_, '_, '_> {
         penalty: f64,
         syllables: usize,
         corrected: bool,
+        context_node: Option<usize>,
     ) {
         let rows = self.dict.rows_for(reading);
         let picks = (self.learned)(reading);
-        if rows.is_empty() && picks.is_none_or(|p| p.is_empty()) {
+        let contextual = context_node.zip(self.opts.context_bias).map_or(&[][..], |(node, bias)| bias.words_at(node));
+        if rows.is_empty() && picks.is_none_or(|p| p.is_empty()) && contextual.is_empty() {
             return;
         }
         let blocked = self.adjust.map(|a| &a.blocked);
@@ -512,11 +532,18 @@ impl Walk<'_, '_, '_, '_> {
             .filter(|&r| blocked.is_none_or(|b| !b.contains(self.dict.word(r))))
             .collect();
         let cap = self.opts.span_cand_cap.max(self.opts.limit);
-        usable.sort_by_key(|&r| std::cmp::Reverse(self.dict.frequency(r)));
+        if let Some(bias) = self.opts.context_bias {
+            let score = |row| BETA * strict_math::log(self.dict.frequency(row).max(1) as f64)
+                + bias.word_bonus(self.dict.word(row));
+            usable.sort_by_cached_key(|&row| -(score(row) * 1e6) as i64);
+        } else {
+            usable.sort_by_key(|&r| std::cmp::Reverse(self.dict.frequency(r)));
+        }
         usable.truncate(cap);
         let max_freq = usable
-            .first()
+            .iter()
             .map(|&r| self.dict.frequency(r).max(1))
+            .max()
             .unwrap_or(USER_WORD_FREQ);
         let mut seen = HashSet::new();
         for row in usable {
@@ -543,6 +570,25 @@ impl Walk<'_, '_, '_, '_> {
                 fallback: false,
                 correction: corrected,
                 user: false,
+            });
+            self.out[start].push(self.edges.len() - 1);
+        }
+        for word in contextual {
+            if word.chars().count() != syllables || seen.contains(word)
+                || blocked.is_some_and(|b| b.contains(word))
+                || picks.is_some_and(|p| p.get(word).is_some_and(|&count| count > 0))
+            {
+                continue;
+            }
+            self.edges.push(Edge {
+                to: end,
+                text: word.clone(),
+                reading: reading.to_owned(),
+                emission: penalty + self.adjustments(word, picks) - 0.7,
+                freq: USER_WORD_FREQ,
+                fallback: false,
+                correction: corrected,
+                user: true,
             });
             self.out[start].push(self.edges.len() - 1);
         }

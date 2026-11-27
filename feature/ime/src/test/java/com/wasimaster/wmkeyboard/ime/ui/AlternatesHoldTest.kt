@@ -3,6 +3,11 @@ package com.wasimaster.wmkeyboard.ime.ui
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.unit.IntOffset
+import com.wasimaster.wmkeyboard.core.layout.AlternateEntry
+import com.wasimaster.wmkeyboard.core.layout.BuiltInLayouts
+import com.wasimaster.wmkeyboard.core.layout.ClipboardKeyAction
+import com.wasimaster.wmkeyboard.core.layout.alternateEntries
+import com.wasimaster.wmkeyboard.core.layout.clipboardAlternate
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -18,6 +23,28 @@ import org.junit.Test
  * 40-wide entries sitting directly above it.
  */
 class AlternatesHoldTest {
+
+    @Test
+    fun `paired pinyin keeps symbols together and respects the action block position`() {
+        val cut = clipboardAlternate(ClipboardKeyAction.CUT).copy(sourceLetter = "x")
+        val undo = clipboardAlternate(ClipboardKeyAction.UNDO).copy(sourceLetter = "z")
+        val actions = listOf(undo, cut).map { AlternateEntry.Action(it) }
+        for (layout in listOf(BuiltInLayouts.PINYIN_13, BuiltInLayouts.COMPACT_PINYIN)) {
+            val zx = layout.layers.getValue("letters").rows.flatten().first { it.letters == "zx" }
+            val key = zx.copy(actionAlternates = listOf(undo, cut))
+            val symbols = zx.longPress.drop(2).map { AlternateEntry.Character(it) }
+            val entries = key.alternateEntries()
+            val visible = pairedAlternateMenuIndices(entries, listOf(0, 1))
+            assertEquals(symbols + actions, visible.map(entries::get))
+            val hold = AlternatesHold()
+            hold.symbolMenu(AlternatesHold(), visible, listOf(0, 1))
+            hold.open()
+            assertEquals(symbols.first(), entries[hold.selected.intValue])
+
+            val actionsFirst = key.copy(actionAlternatesAt = 0).alternateEntries()
+            assertEquals(actions + symbols, pairedAlternateMenuIndices(actionsFirst, listOf(2, 3)).map(actionsFirst::get))
+        }
+    }
 
     private val reach = 24f
 

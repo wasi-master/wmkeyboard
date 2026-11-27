@@ -5250,6 +5250,15 @@ open class WMKeyboardService : InputMethodService() {
         serviceScope.launch {
             _uiState.map { it.incognitoOn }.distinctUntilChanged().collect { NetLog.incognito = it }
         }
+        serviceScope.launch {
+            _uiState.map { it.composer.isConversion && conversionContextAllowed(it) }.distinctUntilChanged().collect { allowed ->
+                if (!allowed) {
+                    val hadContext = CjkContext.text.isNotEmpty() || conversionPredictions != null
+                    clearConversionContext()
+                    if (hadContext && _uiState.value.composer.isConversion) refreshConversionCandidates(_uiState.value)
+                }
+            }
+        }
         // The spacebar's speed (#752, #796) starts again the moment the field
         // turns private or stops being private, before any key is typed in
         // it: the words behind it belong to the other side of the change.
@@ -5892,6 +5901,7 @@ open class WMKeyboardService : InputMethodService() {
                 CjkConfig.fuzzyPinyinPairs = settings.cjk.pinyinFuzzyPairs
                 CjkConfig.pinyinShortcuts = settings.cjk.pinyinShortcuts
                 CjkConfig.pinyinPrediction = settings.cjk.pinyinPrediction
+                CjkConfig.pinyinContextMemory = settings.cjk.pinyinContextMemory
                 CjkConfig.doublePinyinLiteralFinals = settings.cjk.pinyinDoublePinyinLiteralFinals
                 CjkConfig.doublePinyinRawLetters = settings.cjk.pinyinDoublePinyinRawLetters
                 CjkConfig.doublePinyinSyllableDelete = settings.cjk.pinyinDoublePinyinSyllableDelete
@@ -9450,8 +9460,7 @@ open class WMKeyboardService : InputMethodService() {
     }
 
     override fun onStartInput(attribute: EditorInfo?, restarting: Boolean) {
-        PinyinReranker.clear()
-        lastPinyinRerank = null
+        clearConversionContext()
         clearPinyinGlidePreview()
         readingGlideChoices = null
         if (!restarting) pinyinReadingSelections.clear()
@@ -9626,6 +9635,10 @@ open class WMKeyboardService : InputMethodService() {
                     it.copy(secureField = secure, fieldKind = kind, nullField = nullField, fieldNoSuggestions = noSuggestions)
                 }
             }
+        }
+        val contextState = _uiState.value
+        if (contextState.composer.isConversion && composing.isEmpty() && attribute != null) {
+            syncConversionContext(contextState)
         }
         // A forced show that outlived its summon does not get to follow the
         // user onto a screen with no field.
@@ -11598,8 +11611,13 @@ open class WMKeyboardService : InputMethodService() {
         reshowPinned()
     }
 
+    override fun onFinishInput() {
+        super.onFinishInput()
+        clearConversionContext()
+    }
+
     override fun onDestroy() {
-        PinyinReranker.clear()
+        clearConversionContext()
         pinyinReranker.close()
         DebugLog.i("ime", "service destroyed")
         com.wasimaster.wmkeyboard.ime.files.FilePicks.panel = null
@@ -18193,6 +18211,9 @@ open class WMKeyboardService : InputMethodService() {
     private var pendingPinyinTap: PendingPinyinTap? = null
 
     private fun updateAfterTypingKey(ic: InputConnection, state: KeyboardUiState) {
+        if (state.composer.isConversion && composing.isNotEmpty() && !conversionContextReading) {
+            beginConversionContext(state)
+        }
         if (pinyinBase(state.composer) === CompactPinyinComposer && !emailFieldForceActive(state)) {
             val typed = composing.toString()
             if (CompactPinyinComposer.hasAmbiguousTaps(typed)) {
@@ -18361,6 +18382,9 @@ open class WMKeyboardService : InputMethodService() {
         val scheme = DoublePinyin.tableFor(CjkConfig.doublePinyin)
         val mode = state.settings.cjk.pinyinGlideMode.takeIf { scheme != null } ?: 0
         val connection=currentInputConnection ?: return
+        if (composing.isEmpty() && pinyinGlideFieldPreview == null && !conversionContextReading) {
+            beginConversionContext(state)
+        }
         if (pinyinGlideHandoff != null) clearPinyinGlidePreview()
         val prefix=verdict.prefix.joinToString("") { it.buffer }
         val context = listOf(connection, state.composer, state.layoutId, scheme, state.settings.cjk.pinyinGlideMode)
@@ -18612,6 +18636,9 @@ open class WMKeyboardService : InputMethodService() {
         val state = _uiState.value
         val connection = currentInputConnection ?: return
         val composer = state.composer
+        if (composer.glidesPinyinReadings && composing.isEmpty() && !conversionContextReading) {
+            beginConversionContext(state)
+        }
         val scheme = if (composer.glidesPinyinReadings) DoublePinyin.tableFor(CjkConfig.doublePinyin) else null
         val dictionary = CjkDictionaries.pinyin
         val ngrams = CjkDictionaries.pinyinNgrams
@@ -24960,7 +24987,7 @@ open class WMKeyboardService : InputMethodService() {
             if (repair != null) {
                 ic.commitText(repair.text, 1)
                 composing.clear()
-                CjkContext.committed(repair.text)
+                noteConversionCommit(repair.text)
                 rememberConversion(repair.text, repair.buffer)
                 converted = true
                 break
@@ -24976,12 +25003,11 @@ open class WMKeyboardService : InputMethodService() {
             composing.delete(0, consumed)
             val rest = composer.remainderAfterCommit(composing.toString())
             if (rest.length != composing.length) composing = StringBuilder(rest)
+            noteConversionCommit(chosen)
             if (top != null) {
-                CjkContext.committed(chosen)
                 rememberConversion(chosen, buf.substring(0, consumed))
-            } else {
-                CjkContext.before = ""
-                if (guard == 1) unconverted = chosen
+            } else if (guard == 1) {
+                unconverted = chosen
             }
             converted = top != null
         }
@@ -25017,9 +25043,10 @@ open class WMKeyboardService : InputMethodService() {
     private fun commitConversionAsTyped(ic: InputConnection) {
         val state = _uiState.value
         val typed = state.composer.typedReading(composing.toString())
-        ic.commitText(if (needsSpaceBeforeConversion(ic, state, typed)) " " + typed else typed, 1)
+        val written = if (needsSpaceBeforeConversion(ic, state, typed)) " " + typed else typed
+        ic.commitText(written, 1)
         consumeShift()
-        CjkContext.before = ""
+        noteConversionCommit(written)
         afterConversionFlushed()
         learnTypedReading(_uiState.value, typed)
     }
@@ -25059,7 +25086,7 @@ open class WMKeyboardService : InputMethodService() {
             return clearConversionPredictions()
         }
         val words = state.composer.predictions(context, state.settings.suggestionStrip.slotCount.coerceAtLeast(CONVERSION_PREDICTIONS))
-        conversionPredictions = context to words
+        conversionPredictions = ConversionPredictionOffer(context, words, CjkContext.revision)
         return words
     }
 
@@ -25069,7 +25096,8 @@ open class WMKeyboardService : InputMethodService() {
     }
 
     /** The context the strip's predictions answer, and the predictions. */
-    private var conversionPredictions: Pair<String, List<String>>? = null
+    private data class ConversionPredictionOffer(val context: String, val words: List<String>, val contextRevision: Long)
+    private var conversionPredictions: ConversionPredictionOffer? = null
 
     /**
      * Conversions committed into this field lately, oldest first: what went
@@ -25135,10 +25163,14 @@ open class WMKeyboardService : InputMethodService() {
      * conversions of a word backspace has just taken out, or what comes next.
      */
     private fun refreshConversionStripAtCaret(state: KeyboardUiState) {
-        // An editor that will not say keeps whatever the last commit put up.
-        val before = currentInputConnection?.getTextBeforeCursor(CjkContext.KEEP, 0) ?: return
-        val left = CjkContext.hanTail(before)
-        CjkContext.fromField(before)
+        conversionContextReading = false
+        if (!syncConversionContext(state)) {
+            if (!conversionContextAllowed(state)) {
+                _uiState.update { it.copy(suggestions = emptyList(), octopus = emptyMap(), candidateCursor = -1) }
+            }
+            return
+        }
+        val left = CjkContext.before
         val reading = repickReading(left)
         if (reading == null) {
             conversionRepick = null
@@ -25148,6 +25180,8 @@ open class WMKeyboardService : InputMethodService() {
         // The echo of the backspace that put it up.
         if (conversionRepick?.let { it.reading == reading && it.left == left } == true) return
         val composer = state.composer
+        val inputStart = inputStarts
+        val contextRevision = CjkContext.revision
         suggestionJob = serviceScope.launch {
             // Only the conversions that spell the whole reading: one that
             // covers its first syllable would leave the rest unwritten.
@@ -25155,7 +25189,10 @@ open class WMKeyboardService : InputMethodService() {
                 val all = composer.candidates(reading)
                 all.filterIndexed { i, _ -> composer.consumedForIndex(reading, i) == reading.length }
             }
-            if (composing.isNotEmpty() || _uiState.value.composer !== composer) return@launch
+            val current = _uiState.value
+            if (inputStarts != inputStart || composing.isNotEmpty() || current.composer !== composer ||
+                !conversionContextAllowed(current) || contextRevision != CjkContext.revision
+            ) return@launch
             if (words.isEmpty()) {
                 showConversionPredictions(left)
                 return@launch
@@ -25179,7 +25216,7 @@ open class WMKeyboardService : InputMethodService() {
     private fun showConversionPredictions(left: String) {
         // The echo of a commit asks about the context that commit has already
         // answered, and the strip it put up stays as it is.
-        if (left.isNotEmpty() && conversionPredictions?.first == left) return
+        if (conversionPredictions?.let { it.context == left && it.contextRevision == CjkContext.revision } == true) return
         val predicted = conversionPredictions(left)
         val (nextWords, nextEmojis) = if (predicted.isEmpty()) nextWordStrip() else emptyList<String>() to emptyList()
         val board = predictionOctopus(_uiState.value, predicted)
@@ -25202,13 +25239,14 @@ open class WMKeyboardService : InputMethodService() {
      * when [chosen] is not one of them.
      */
     private fun commitConversionRepick(ic: InputConnection, chosen: String): Boolean {
+        if (!conversionContextAllowed(_uiState.value)) return false
         val offer = conversionRepick ?: return false
         if (chosen !in offer.words) return false
         val composer = _uiState.value.composer
         ic.commitText(chosen, 1)
         val index = composer.candidates(offer.reading, CANDIDATE_GRID_LIMIT).indexOf(chosen)
         if (index >= 0 && learningAllowed) composer.learnChoice(offer.reading, index)
-        CjkContext.before = offer.left + chosen
+        noteConversionCommit(chosen)
         rememberConversion(chosen, offer.reading)
         val next = conversionPredictions(CjkContext.before)
         val board = predictionOctopus(_uiState.value, next)
@@ -25225,13 +25263,15 @@ open class WMKeyboardService : InputMethodService() {
      * when [chosen] is not one of the strip's predictions.
      */
     private fun commitConversionPrediction(ic: InputConnection, chosen: String): Boolean {
-        val (context, words) = conversionPredictions ?: return false
+        if (!conversionContextAllowed(_uiState.value)) return false
+        val (context, words, revision) = conversionPredictions ?: return false
+        if (revision != CjkContext.revision) return false
         if (chosen !in words) return false
         val composer = _uiState.value.composer
         ic.commitText(chosen, 1)
         conversionDeleted = ""
         if (learningAllowed) composer.learnPrediction(context, chosen)
-        CjkContext.before = context + chosen
+        noteConversionCommit(chosen)
         val next = conversionPredictions(CjkContext.before)
         val board = predictionOctopus(_uiState.value, next)
         _uiState.update {
@@ -25247,6 +25287,7 @@ open class WMKeyboardService : InputMethodService() {
      * any, the word engine's otherwise.
      */
     private fun afterConversionFlushed(predict: Boolean = false) {
+        conversionContextReading = false
         PinyinReranker.clear()
         lastPinyinRerank = null
         composing = StringBuilder()
@@ -25329,7 +25370,8 @@ open class WMKeyboardService : InputMethodService() {
         }
         pendingPinyinTap = null
         pinyinComposingField = null
-        ic.commitText(if (addSpace && startsWithLatinLetter(written)) " " + written else written, 1)
+        val committedText = if (addSpace && startsWithLatinLetter(written)) " " + written else written
+        ic.commitText(committedText, 1)
         pinyinReadingSelections.clear()
         // The rest of a reading kept on the strip now sits after the pick: read
         // again by the [updateComposingText] below (#973).
@@ -25338,12 +25380,13 @@ open class WMKeyboardService : InputMethodService() {
         val rest = composer.remainderAfterCommit(composing.toString())
         if (rest.length != composing.length) composing = StringBuilder(rest)
         // The raw reading is no Chinese for the next buffer to follow on from.
-        if (corrected != null || pickIndex >= 0 || piece != null) CjkContext.committed(written) else CjkContext.before = ""
+        noteConversionCommit(committedText)
         // A single character of a word (以词定字) does not spell the reading
         // it consumed, so backspace has nothing to re-pick it from.
         if ((pickIndex >= 0 || repairedSpan != null) && piece == null) rememberConversion(written, buf.substring(0, consumed))
         consumeShift()
         if (composing.isEmpty()) {
+            conversionContextReading = false
             val (nextWords, nextEmojis) = nextWordStrip()
             val predicted = if (corrected != null || pickIndex >= 0 || piece != null) conversionPredictions(CjkContext.before) else emptyList()
             val board = predictionOctopus(_uiState.value, predicted)
@@ -29391,7 +29434,7 @@ open class WMKeyboardService : InputMethodService() {
         val reading = composing.toString()
         if (learningAllowed) _uiState.value.composer.learnConversion(reading, written)
         ic.commitText(written, 1)
-        CjkContext.committed(written)
+        noteConversionCommit(written)
         rememberConversion(written, reading)
         consumeShift()
         afterConversionFlushed(predict = true)
@@ -30769,6 +30812,51 @@ open class WMKeyboardService : InputMethodService() {
         return automaticPinyinRepair(composer, buffer, composer.candidates(buffer, 1).firstOrNull(), repair)
     }
 
+    private var conversionContextReading = false
+
+    private fun clearConversionContext() {
+        conversionContextReading = false
+        conversionPredictions = null
+        conversionRepick = null
+        lastPinyinRerank = null
+        PinyinReranker.clear()
+        CjkContext.clear()
+    }
+
+    private fun conversionContextAllowed(state: KeyboardUiState): Boolean =
+        !state.secureField && !state.fieldNoSuggestions && !state.incognitoOn &&
+            state.allowsTypingIntelligence && state.captureTarget() == null &&
+            !currentInputEditorInfo.isSecureField() && !currentInputEditorInfo.requestsNoPersonalizedLearning()
+
+    private fun syncConversionContext(state: KeyboardUiState, shown: String = "", clearOnFailure: Boolean = false): Boolean {
+        if (!conversionContextAllowed(state)) {
+            clearConversionContext()
+            return false
+        }
+        val base = pinyinBase(state.composer)
+        val remember = state.settings.cjk.pinyinContextMemory && CjkConfig.pinyinContextMemory &&
+            (base === PinyinComposer || base === CompactPinyinComposer ||
+                base === com.wasimaster.wmkeyboard.core.input.composer.T9PinyinComposer)
+        val limit = if (remember) CjkContext.LONG_KEEP else CjkContext.KEEP * 2
+        val text = currentInputConnection?.getTextBeforeCursor(limit + shown.length, 0)?.toString()
+        if (text == null || !text.endsWith(shown)) {
+            if (clearOnFailure) CjkContext.clear()
+            return false
+        }
+        CjkContext.fromField(text.dropLast(shown.length), remember)
+        return true
+    }
+
+    private fun beginConversionContext(state: KeyboardUiState, shown: String = "") {
+        syncConversionContext(state, shown, clearOnFailure = true)
+        conversionContextReading = conversionContextAllowed(state)
+    }
+
+    private fun noteConversionCommit(written: String) {
+        if (conversionContextAllowed(_uiState.value)) CjkContext.committed(written)
+        else clearConversionContext()
+    }
+
     private val pinyinReranker = PinyinReranker()
     private val pinyinModelLane = Dispatchers.Default.limitedParallelism(1)
     private var lastPinyinRerank: Pair<PinyinReranker.ModelFile, PinyinReranker.Request>? = null
@@ -30790,28 +30878,31 @@ open class WMKeyboardService : InputMethodService() {
         commitResolution = null
         val typed = composing.toString()
         val composer = state.composer
-        val model = pinyinModelFor(state)
         val modelOptions = state.settings.cjk.pinyinRerankOptions
         val inputStart = inputStarts
-        if (model == null || (lastPinyinRerank != null && lastPinyinRerank?.first != model)) {
-            PinyinReranker.clear()
-            lastPinyinRerank = null
-        }
+        val contextAllowed = conversionContextAllowed(state)
         val tap = pendingPinyinTap?.takeIf { it.buffer == typed }
         // A new reading: what is written before it is the context its first
         // word is scored after (#580 follow-up). Read once per reading, from
         // the field, since the caret may have moved since the last commit.
-        if (typed.length == 1) {
+        if (!contextAllowed) {
+            clearConversionContext()
+        } else if (typed.isNotEmpty() && !conversionContextReading) {
             // The reading itself is already in the field as the composing
             // text, right before the caret, so it is read and taken back off;
             // unless it is kept on the strip (#973), when the field has none.
             val shown = when {
                 state.readingInKeyboard() -> ""
+                pinyinComposingField?.connection === currentInputConnection -> pinyinComposingField?.text.orEmpty()
                 tap != null -> state.composingPreview
                 else -> composer.composeBuffer(typed)
             }
-            val before = currentInputConnection?.getTextBeforeCursor(CjkContext.KEEP + shown.length, 0)?.toString().orEmpty()
-            CjkContext.before = before.removeSuffix(shown)
+            beginConversionContext(state, shown)
+        }
+        val model = if (PinyinReranker.hasWrittenContext(CjkContext.text)) pinyinModelFor(state) else null
+        if (model == null || (lastPinyinRerank != null && lastPinyinRerank?.first != model)) {
+            PinyinReranker.clear()
+            lastPinyinRerank = null
         }
         val glideChoices = liveReadingGlideChoices(typed, composer)
         if(glideChoices==null && state.conversionReadingHints.isNotEmpty()) _uiState.update { it.copy(conversionReadingHints=emptyMap()) }
@@ -31045,7 +31136,10 @@ open class WMKeyboardService : InputMethodService() {
             }
             // Committed or replaced while this ran: the list is for text that
             // is no longer being composed.
-            if (composing.toString() != typed || _uiState.value.composer !== composer) return@launch
+            val current = _uiState.value
+            if (inputStarts != inputStart || composing.toString() != typed || current.composer !== composer ||
+                conversionContextAllowed(current) != contextAllowed
+            ) return@launch
             // Drop what the font cannot draw, then apply the default skin
             // tone, the same tail the Latin strip's emoji take.
             val hidden = _uiState.value.hiddenEmoji
@@ -31103,15 +31197,14 @@ open class WMKeyboardService : InputMethodService() {
             if (attempt == lastPinyinRerank) return@launch
             val editor = currentInputConnection
             if (selectedModel.bytes > 10_000_000) delay(180)
-            val preferred = withContext(pinyinModelLane) { pinyinReranker.best(selectedModel, request) }
+            val scores = withContext(pinyinModelLane) { pinyinReranker.scores(selectedModel, request) }
             val now = _uiState.value
             if (composing.toString() != typed || now.composer !== composer || currentInputConnection !== editor ||
                 inputStarts != inputStart || now.candidateCursor >= 0 || readingCaret >= 0 || pinyinModelFor(now) != selectedModel ||
                 now.settings.cjk.pinyinRerankOptions != modelOptions || !request.isCurrent()
             ) return@launch
             lastPinyinRerank = attempt
-            if (preferred != null) {
-                PinyinReranker.accept(request, preferred)
+            if (scores != null && PinyinReranker.accept(request, scores)) {
                 refreshConversionCandidates(now, considerModel = false)
             }
         }

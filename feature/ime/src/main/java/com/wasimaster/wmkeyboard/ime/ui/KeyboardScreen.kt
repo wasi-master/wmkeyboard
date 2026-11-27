@@ -84,6 +84,7 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -268,6 +269,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.RectangleShape
@@ -486,6 +488,7 @@ import com.wasimaster.wmkeyboard.core.prediction.OctopusWord
 import com.wasimaster.wmkeyboard.core.prediction.PhoneticCandidateList
 import com.wasimaster.wmkeyboard.core.settings.ArrowKey
 import com.wasimaster.wmkeyboard.core.settings.HintCorner
+import com.wasimaster.wmkeyboard.core.ui.LongWordFit
 import com.wasimaster.wmkeyboard.core.settings.KeyboardSettings
 import com.wasimaster.wmkeyboard.core.settings.OctopusPlacement
 import com.wasimaster.wmkeyboard.core.settings.MeteredDecision
@@ -4972,6 +4975,9 @@ private fun CachedTextLine(
     // The cache to lay out through, for a caller outside the strip; the
     // strip's own by default.
     cache: TextMeasurer? = null,
+    // Lowest horizontal scale allowed when tightening a narrowed line that still
+    // overflows by a pixel or two after linear scaling.
+    minScaleX: Float = 1f,
 ) {
     val measurer = cache ?: LocalStripTextMeasurer.current ?: rememberTextMeasurer()
     // The composition's density, not the layout scope's: the cache compares
@@ -4986,13 +4992,13 @@ private fun CachedTextLine(
         modifier
             .semantics { this.text = text }
             .layout { measurable, constraints ->
-                val result = measurer.measure(
+                val result = measureTextLineWithScaleX(
+                    measurer = measurer,
                     text = text,
                     style = style,
                     overflow = overflow,
-                    softWrap = false,
-                    maxLines = 1,
-                    constraints = Constraints(maxWidth = constraints.maxWidth),
+                    maxWidth = constraints.maxWidth,
+                    minScaleX = minScaleX,
                     layoutDirection = layoutDirection,
                     density = density,
                 )
@@ -5007,6 +5013,74 @@ private fun CachedTextLine(
             }
             .drawBehind { laidOut.value?.let { drawText(it, color = color) } },
     )
+}
+
+/**
+ * Measures [text] within [maxWidth] and, if [minScaleX] < 1f and the line still
+ * overflows (e.g. from Dp-to-Px rounding or non-linear glyph scaling), tightens
+ * `scaleX` down toward [minScaleX] so a word that fits is not ellipsized by
+ * a single character.
+ */
+internal fun measureTextLineWithScaleX(
+    measurer: TextMeasurer,
+    text: AnnotatedString,
+    style: TextStyle,
+    overflow: TextOverflow,
+    maxWidth: Int,
+    minScaleX: Float,
+    layoutDirection: LayoutDirection,
+    density: Density,
+): TextLayoutResult {
+    var result = measurer.measure(
+        text = text,
+        style = style,
+        overflow = overflow,
+        softWrap = false,
+        maxLines = 1,
+        constraints = Constraints(maxWidth = maxWidth),
+        layoutDirection = layoutDirection,
+        density = density,
+    )
+    if (!result.hasVisualOverflow || minScaleX >= 1f || maxWidth <= 0 || maxWidth == Constraints.Infinity) {
+        return result
+    }
+    val currentScaleX = style.textGeometricTransform?.scaleX ?: 1f
+    if (currentScaleX <= minScaleX) return result
+    val natural = measurer.measure(
+        text = text,
+        style = style,
+        softWrap = false,
+        maxLines = 1,
+        constraints = Constraints(),
+        layoutDirection = layoutDirection,
+        density = density,
+    ).size.width
+    if (natural <= maxWidth) return result
+    var nextScaleX = (currentScaleX * (maxWidth.toFloat() / natural.toFloat()))
+        .coerceIn(minScaleX, currentScaleX)
+    repeat(2) {
+        val adjusted = style.copy(
+            letterSpacing = if (nextScaleX < 1f) 0.sp else style.letterSpacing,
+            textGeometricTransform = TextGeometricTransform(
+                scaleX = nextScaleX,
+                skewX = style.textGeometricTransform?.skewX ?: 0f,
+            ),
+        )
+        val candidate = measurer.measure(
+            text = text,
+            style = adjusted,
+            overflow = overflow,
+            softWrap = false,
+            maxLines = 1,
+            constraints = Constraints(maxWidth = maxWidth),
+            layoutDirection = layoutDirection,
+            density = density,
+        )
+        result = candidate
+        if (!candidate.hasVisualOverflow || nextScaleX <= minScaleX) return result
+        nextScaleX = (nextScaleX * 0.97f).coerceAtLeast(minScaleX)
+    }
+    return result
 }
 
 // The candidate surface's body, in three functions rather than written
@@ -6898,6 +6972,15 @@ internal fun RowScope.LatinSuggestionChips(
                         SuggestionOverflow.MIDDLE -> TextOverflow.MiddleEllipsis
                         SuggestionOverflow.END -> TextOverflow.Ellipsis
                     },
+                    minScaleX = if (
+                        !scrollable &&
+                        fitting.mode != LongWordFit.CUT_OFF &&
+                        fitting.mode != LongWordFit.SHRINK_ONLY
+                    ) {
+                        fitting.minScaleX
+                    } else {
+                        1f
+                    },
                 )
             }
         }
@@ -7242,7 +7325,7 @@ private fun RowScope.CandidateStrip(
         val chipMinWidth = CandidateChipMinWidth.coerceAtMost(maxWidth)
         val singleChipWidth = (CandidateChipMinWidth * 2).coerceAtMost(maxWidth)
         val chipMaxWidth = (maxWidth * 0.6f).coerceAtLeast(singleChipWidth)
-        val textPadding = (chipMaxWidth / 5).coerceAtMost(10.dp)
+        val textPadding = (chipMaxWidth / 5).coerceAtMost(if (maxWidth < 240.dp) 7.dp else 10.dp)
         val measurer = LocalStripTextMeasurer.current ?: rememberTextMeasurer()
         val density = LocalDensity.current
         val baseStyle = LocalTextStyle.current
@@ -7311,6 +7394,7 @@ private fun RowScope.CandidateStrip(
                         color = MaterialTheme.colorScheme.onSurface,
                         overflow = TextOverflow.MiddleEllipsis,
                         cache = measurer,
+                        minScaleX = 0.6f,
                     )
                     CandidatePopupMenu(
                         candidate = suggestion,
@@ -7369,6 +7453,7 @@ private fun CandidateGridPanel(
         else rawReadings.filterNot { it == com.wasimaster.wmkeyboard.ime.UndoReadingSelection }
     val hints = live.conversionReadingHints
     val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val oneHanded = state.settings.oneHandedModeFor(landscape) != OneHandedMode.OFF
     val right = readingColumnOnRight(state.settings, landscape)
     val readingListState = rememberLazyListState()
     fun readingKey(action: String): String = corrections[action]?.let { "${it.slot}:${it.reading}" } ?: action
@@ -7382,7 +7467,7 @@ private fun CandidateGridPanel(
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Row(Modifier.fillMaxWidth().height(keyRowsHeight(state))) {
             @Composable fun ReadingColumn() {
-                Column(Modifier.width(80.dp).fillMaxHeight()) {
+                Column(Modifier.width(if (oneHanded) 64.dp else 80.dp).fillMaxHeight()) {
                     LazyColumn(state = readingListState, modifier = Modifier.weight(1f).fillMaxWidth()) {
                         itemsIndexed(readings, key = { _, reading -> readingKey(reading) }) { index, reading ->
                             val correction = corrections[reading]
@@ -7399,7 +7484,7 @@ private fun CandidateGridPanel(
                                 ) {
                                     readingFeedback(KeySoundTarget.DEFAULT)
                                     onKey(Key(label = label, output = reading, action = KeyAction.ReadingColumn))
-                                }.padding(horizontal = 8.dp, vertical = 12.dp),
+                                }.padding(horizontal = if (oneHanded) 6.dp else 8.dp, vertical = 12.dp),
                             )
                         }
                     }
@@ -7426,7 +7511,7 @@ private fun CandidateGridPanel(
             if(!right && hasColumn) { ReadingColumn();VerticalDivider() }
             Box(Modifier.weight(1f)) {
                 CompositionLocalProvider(LocalLayoutDirection provides textDirection) {
-                    CandidateGridBody(state, onCandidate, onAdjust)
+                    CandidateGridBody(state, onCandidate, onAdjust, oneHanded = oneHanded)
                 }
             }
             if(right && hasColumn) { VerticalDivider();ReadingColumn() }
@@ -7439,17 +7524,20 @@ private fun CandidateGridBody(
     state: KeyboardUiState,
     onCandidate: (String, Int) -> Unit,
     onAdjust: (String, Int, CandidateAdjustment) -> Unit = { _, _, _ -> },
+    oneHanded: Boolean = false,
 ) {
     val textScale = state.settings.suggestionStrip.textScale
     val menuFeedback = LocalKeyPressFeedback.current
     var menuFor by remember(state.expandedCandidates) { mutableIntStateOf(-1) }
     val adjustable = state.composer.isConversion && state.composer.adjustsChoices
+    val chipTextHorizontalPadding = if (oneHanded) 6.dp else 10.dp
+    val chipMinWidth = if (oneHanded) 40.dp else CandidateChipMinWidth
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .height(keyRowsHeight(state))
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 8.dp, vertical = 4.dp),
+            .padding(horizontal = if (oneHanded) 4.dp else 8.dp, vertical = 4.dp),
     ) {
         // Pages of word suggestions (#385) have no chevron on the strip to
         // close them by, so they carry their own way back to the keys.
@@ -7480,7 +7568,7 @@ private fun CandidateGridBody(
             Box(
                 modifier = cell
                     .padding(2.dp)
-                    .widthIn(min = CandidateChipMinWidth)
+                    .widthIn(min = chipMinWidth)
                     // Conversion sentences need as many lines as their text takes.
                     // The panel itself scrolls, so no suffix needs to be hidden.
                     .then(
@@ -7502,7 +7590,7 @@ private fun CandidateGridBody(
             ) {
                 Text(
                     text = candidate,
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                    modifier = Modifier.padding(horizontal = chipTextHorizontalPadding, vertical = 6.dp),
                     color = MaterialTheme.colorScheme.onSurface,
                     fontSize = CandidateFontSize * textScale,
                     fontWeight = if (index == 0) FontWeight.SemiBold else FontWeight.Normal,
@@ -7534,7 +7622,8 @@ private fun CandidateGridBody(
                 val density = LocalDensity.current
                 val baseStyle = LocalTextStyle.current
                 val cellPx = (constraints.maxWidth / columns).coerceAtLeast(1)
-                val chipPaddingPx = with(density) { (CandidateGridChipPadding * 2).roundToPx() }
+                val chipPad = if (oneHanded) 8.dp else CandidateGridChipPadding
+                val chipPaddingPx = with(density) { (chipPad * 2).roundToPx() }
                 val candidates = state.expandedCandidates
                 val rows = remember(candidates, cellPx, textScale, baseStyle) {
                     val style = baseStyle.merge(
@@ -18017,6 +18106,19 @@ internal fun shiftChordKey(target: Key): Key? = when (target.action) {
     else -> chordKey(target, KeyEvent.META_SHIFT_ON or KeyEvent.META_SHIFT_LEFT_ON)
 }
 
+internal fun Key.resolveSplitLetter(index: Int): Key {
+    val letter = letters?.takeIf { it.length == 2 }?.getOrNull(index)?.toString() ?: return this
+    return copy(label = letter, output = letter, shiftLabel = null, letters = null)
+}
+
+/** Keep the last side in the centre band only while the finger stays on this key. */
+internal fun splitChordIndex(cell: Rect, x: Float, previous: Int, deadzone: Float): Int {
+    val distance = x - cell.center.x
+    val band = deadzone.coerceAtMost(cell.width / 4f)
+    if (previous in 0..1 && kotlin.math.abs(distance) < band) return previous
+    return if (distance < 0f) 0 else 1
+}
+
 /** Identity of the one bubble a chord drag raises; see [shiftChordPreview]. */
 private val ChordPreviewToken = Any()
 
@@ -18750,6 +18852,84 @@ internal class ChordDrag {
 
     /** The cell a lift would fire on, in the grid's space; read in a draw lambda. */
     val pressRect = mutableStateOf<Rect?>(null)
+    val splitTarget = mutableStateOf<SplitChordTarget?>(null)
+}
+
+internal data class SplitChordOption(
+    val label: String,
+    val shortcut: ClipboardKeyAction? = null,
+    val enabled: Boolean = true,
+)
+
+internal data class SplitChordTarget(
+    val cell: Rect,
+    val options: List<SplitChordOption>,
+    val index: Int,
+)
+
+@Composable
+private fun SplitChordPreview(splitTarget: State<SplitChordTarget?>) {
+    val target = splitTarget.value ?: return
+    val kb = LocalKbTheme.current
+    val density = LocalDensity.current
+    val cell = target.cell
+    Box(
+        Modifier
+            .absoluteOffset { IntOffset(cell.left.roundToInt(), cell.top.roundToInt()) }
+            .size(with(density) { cell.width.toDp() }, with(density) { cell.height.toDp() }),
+    ) {
+        Popup(popupPositionProvider = rememberAboveAnchorPopup(), properties = PreviewPopupProperties) {
+            val shape = kb.popupShape()
+            Surface(
+                modifier = Modifier.frostGlass(kb, shape, FrostSurface.POPUPS).popupDressingOnly(kb, shape),
+                shape = shape,
+                color = kb.popupSurfaceColor(),
+                border = kb.popupSurfaceBorder(),
+                shadowElevation = elevationFor(kb.popupShapeKind, 8.dp),
+            ) {
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(1.dp)) {
+                        target.options.forEachIndexed { index, option ->
+                            val selected = target.index == index && option.enabled
+                            val tool = when (option.shortcut) {
+                                ClipboardKeyAction.SELECT_ALL -> ToolbarTool.SELECT_ALL
+                                ClipboardKeyAction.COPY -> ToolbarTool.COPY
+                                ClipboardKeyAction.PASTE -> ToolbarTool.PASTE
+                                ClipboardKeyAction.CUT -> ToolbarTool.CUT
+                                ClipboardKeyAction.UNDO -> ToolbarTool.UNDO
+                                ClipboardKeyAction.REDO -> ToolbarTool.REDO
+                                null -> null
+                            }
+                            Box(
+                                Modifier
+                                    .widthIn(min = 40.dp)
+                                    .height(40.dp)
+                                    .background(if (selected) kb.popupSelected else Color.Transparent)
+                                    .padding(horizontal = 8.dp),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text(
+                                    text = if (tool == null) option.label else toolLabel(tool),
+                                    modifier = Modifier.graphicsLayer {
+                                        scaleX = if (selected) 1.08f else 1f
+                                        scaleY = scaleX
+                                    },
+                                    color = when {
+                                        selected -> kb.popupSelectedText
+                                        option.enabled -> kb.popupText
+                                        else -> kb.popupText.copy(alpha = 0.4f)
+                                    },
+                                    fontSize = if (tool == null) 20.sp else 14.sp,
+                                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                                    maxLines = 1,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
 
 /**
@@ -18836,6 +19016,7 @@ internal fun BoxScope.GridPressHighlight(
     /** Where to ask a honeycomb key's own outline ([KeyRects.shapeNear]); [origin] is this box's place in root. */
     rects: KeyRects? = null,
     origin: Offset = Offset.Zero,
+    splitTarget: State<SplitChordTarget?>? = null,
 ) {
     val kbTheme = LocalKbTheme.current
     val gapH = keyGapH(settings)
@@ -18846,7 +19027,8 @@ internal fun BoxScope.GridPressHighlight(
     }
     val fill = if (blend == BlendMode.SrcOver) kbTheme.pressedKey.copy(alpha = kbTheme.pressedKey.alpha * 0.5f) else kbTheme.pressedKey
     Canvas(modifier = Modifier.matchParentSize()) {
-        val cell = pressRect.value ?: return@Canvas
+        val split = splitTarget?.value
+        val cell = split?.cell ?: pressRect.value ?: return@Canvas
         // The drawn face rather than the touch cell: the gap is padding
         // inside the cell, so lighting the whole of it would spill into
         // the keys either side.
@@ -18858,7 +19040,23 @@ internal fun BoxScope.GridPressHighlight(
         val shape = rects?.shapeNear(cell.center + origin) ?: faceShape
         val outline = shape.createOutline(face, layoutDirection, this)
         translate(cell.left + gapH.toPx(), cell.top + gapV.toPx()) {
-            drawOutline(outline, fill, blendMode = blend)
+            if (split == null) {
+                drawOutline(outline, fill, blendMode = blend)
+            } else {
+                val centre = face.width / 2f
+                val left = split.index == 0
+                if (split.options[split.index].enabled) {
+                    clipRect(left = if (left) 0f else centre, right = if (left) centre else face.width) {
+                        drawOutline(outline, fill, blendMode = blend)
+                    }
+                }
+                drawLine(
+                    kbTheme.keyText.copy(alpha = 0.25f),
+                    Offset(centre, 2.dp.toPx()),
+                    Offset(centre, face.height - 2.dp.toPx()),
+                    strokeWidth = 1.dp.toPx(),
+                )
+            }
         }
     }
 }
@@ -21291,6 +21489,8 @@ private fun KeyRows(
                     // it lifts on is the one it is actually over, and not the
                     // last one a hit test happened to land in.
                     var over: Key? = null
+                    var overIndex = -1
+                    var splitOptions: List<SplitChordOption>? = null
                     val mod = source.modifierKey()
                     // What a lift on [target] fires, or null for nothing. Asked
                     // per key crossed as well as at the lift, so the key lit
@@ -21301,6 +21501,55 @@ private fun KeyRows(
                         slideSource -> target.typesSlideSelected()
                         mod != null -> chordKey(target, mod) != null
                         else -> shiftChordKey(target) != null
+                    }
+                    val splitDeadzone = 4.dp.toPx()
+                    fun trackTarget(position: Offset) {
+                        val rects = liveRects.value
+                        val point = position + boxOrigin
+                        val now = rects.keyAt(point)
+                        val changedKey = now !== over
+                        if (changedKey) {
+                            over = now
+                            overIndex = -1
+                            splitOptions = if (!slideSource && now != null && now !== source &&
+                                now.action == KeyAction.Text && now.letters?.length == 2
+                            ) {
+                                (0..1).map { index ->
+                                    val letter = now.resolveSplitLetter(index)
+                                    val shortcut = if (globe) globeDragAction(letter, letterActionsLive.value) else null
+                                    SplitChordOption(
+                                        label = keyUppercase(letter.label),
+                                        shortcut = shortcut,
+                                        enabled = !globe || shortcut != null,
+                                    )
+                                }
+                            } else {
+                                null
+                            }
+                        }
+                        val options = splitOptions
+                        if (!changedKey && options == null) return
+                        val cell = rects.cellAt(point)
+                        if (options != null && cell != null) {
+                            overIndex = splitChordIndex(cell, point.x, overIndex, splitDeadzone)
+                            chordDrag.splitTarget.value = if (options.any { it.enabled }) {
+                                SplitChordTarget(cell.translate(-boxOrigin), options, overIndex)
+                            } else {
+                                null
+                            }
+                            chordDrag.pressRect.value = null
+                            if (changedKey) keyPreview.cancel(ChordPreviewToken)
+                        } else {
+                            chordDrag.splitTarget.value = null
+                            val targetCell = cell?.takeIf { now != null && fires(now) }
+                            chordDrag.pressRect.value = targetCell?.translate(-boxOrigin)
+                            val bubble = if (now == null || targetCell == null) null else if (slideSource) {
+                                slideSelectPreview(now, targetCell, state.settings.popup.enabled, liveShift.value)
+                            } else {
+                                shiftChordPreview(source, now, targetCell, state.settings.popup.enabled)
+                            }
+                            if (bubble != null) keyPreview.press(bubble) else keyPreview.cancel(ChordPreviewToken)
+                        }
                     }
                     // Everything the drag puts on screen is undone here, and
                     // only here, the way the layer peek's is: a loop cancelled
@@ -21320,6 +21569,7 @@ private fun KeyRows(
                                 // Consumed after typing under it too: the shift
                                 // key drops its press, so the lift does not also
                                 // arm shift for the letter after.
+                                if (dragging) trackTarget(change.position)
                                 if (dragging || (!slideSource && shiftHold.typed)) change.consume()
                                 break
                             }
@@ -21359,26 +21609,7 @@ private fun KeyRows(
                                         trailMs,
                                     )
                                 }
-                                val rects = liveRects.value
-                                val now = rects.keyAt(change.position + boxOrigin)
-                                if (now !== over) {
-                                    over = now
-                                    val cell = now
-                                        ?.takeIf(::fires)
-                                        ?.let { rects.cellAt(change.position + boxOrigin) }
-                                    chordDrag.pressRect.value = cell?.translate(-boxOrigin)
-                                    // The bubble a tap on this key would raise, over
-                                    // the key the lift will type (#436). One token,
-                                    // so moving on replaces it rather than stacking.
-                                    val bubble = cell?.let {
-                                        if (slideSource) {
-                                            slideSelectPreview(now, it, state.settings.popup.enabled, liveShift.value)
-                                        } else {
-                                            shiftChordPreview(source, now, it, state.settings.popup.enabled)
-                                        }
-                                    }
-                                    if (bubble != null) keyPreview.press(bubble) else keyPreview.cancel(ChordPreviewToken)
-                                }
+                                trackTarget(change.position)
                             }
                         }
                         // A multi-finger swipe took the touch (#647): nothing fires.
@@ -21404,7 +21635,7 @@ private fun KeyRows(
                             return@awaitEachGesture
                         }
                         if (band) trail.release()
-                        val target = over
+                        val target = over?.resolveSplitLetter(overIndex)
                         when {
                             // Lifted off the grid: the slide-away cancel every other
                             // key already has, and nothing fires.
@@ -21430,6 +21661,7 @@ private fun KeyRows(
                         chordDrag.active = false
                         chordDrag.shifted = false
                         chordDrag.pressRect.value = null
+                        chordDrag.splitTarget.value = null
                         // Released, not cancelled: the bubble gets the same short
                         // minimum a tapped key's does, so the capital typed is
                         // readable for a beat after the lift.
@@ -23023,32 +23255,36 @@ private fun KeyRows(
             // the shift latch, so a tap for one capital (or the board's own
             // sentence-start capital) leaves the digits where they are.
             val extraRow = if (numberRow) rememberExtraRow(state, fillRow, chordDrag.shifted) else null
-            KeyGridRows(
-                state = state,
-                gridState = gridState,
-                layout = layout,
-                bodyRows = bodyRows,
-                extraRow = extraRow,
-                palette = palette,
-                gridWeight = gridWeight,
-                settings = settings,
-                split = split,
-                numericField = numericField,
-                mode = mode,
-                keyPreview = keyPreview,
-                onKey = keyTapOnKey,
-                onText = stampedOnText,
-                onCursorMove = onCursorMove,
-                onLayoutSelect = onLayoutSelect,
-                onKeyPositioned = onKeyPositioned,
-                onSpacePositioned = onSpacePositioned,
-                smartResolve = smartResolve,
-                onBurst = onBurst,
-                onHandwritingStroke = onKeyboardHandwritingStroke,
-                onHandwritingUndo = onHandwritingUndo,
-                onHandwritingDownload = onHandwritingDownload,
-                keyRects = keyRects,
-            )
+            CompositionLocalProvider(
+                LocalSymbolKeyLabels provides (mode == LayoutMode.SYMBOLS || mode == LayoutMode.SYMBOLS_SHIFTED),
+            ) {
+                KeyGridRows(
+                    state = state,
+                    gridState = gridState,
+                    layout = layout,
+                    bodyRows = bodyRows,
+                    extraRow = extraRow,
+                    palette = palette,
+                    gridWeight = gridWeight,
+                    settings = settings,
+                    split = split,
+                    numericField = numericField,
+                    mode = mode,
+                    keyPreview = keyPreview,
+                    onKey = keyTapOnKey,
+                    onText = stampedOnText,
+                    onCursorMove = onCursorMove,
+                    onLayoutSelect = onLayoutSelect,
+                    onKeyPositioned = onKeyPositioned,
+                    onSpacePositioned = onSpacePositioned,
+                    smartResolve = smartResolve,
+                    onBurst = onBurst,
+                    onHandwritingStroke = onKeyboardHandwritingStroke,
+                    onHandwritingUndo = onHandwritingUndo,
+                    onHandwritingDownload = onHandwritingDownload,
+                    keyRects = keyRects,
+                )
+            }
         }
 
         // The theme's stickers, laid over the keys and under the transient
@@ -23086,7 +23322,12 @@ private fun KeyRows(
         // so the finger crossing keys repaints and never recomposes.
         LayerPeekHighlight(layerPeek, state.settings, keyRects, boxOrigin)
         // The key a chord drag would fire on, lit for the same reason (#345).
-        if (chordDrag.active) GridPressHighlight(chordDrag.pressRect, state.settings, keyRects, boxOrigin)
+        if (chordDrag.active) {
+            GridPressHighlight(chordDrag.pressRect, state.settings, keyRects, boxOrigin, chordDrag.splitTarget)
+            if (state.settings.popup.enabled) {
+                SplitChordPreview(chordDrag.splitTarget)
+            }
+        }
 
         // Autopilot's drawn letters and the octopus words over the keys.
         KeyGridWordOverlays(
@@ -29009,31 +29250,10 @@ private fun AlternatesPopup(
             entries.indexOfFirst { it is AlternateEntry.Character && it.text.equals(letter.toString(),ignoreCase=true) }
         }?.takeIf { it.all { index -> index>=0 } }.orEmpty()
     }
-    val paired=pairedIndices.size==2
-    val pairedGroups=remember(key,entries,pairedIndices) {
-        if(!paired) emptyList() else {
-            val letters=key.letters.orEmpty().lowercase()
-            val chineseSymbols=letters.map { com.wasimaster.wmkeyboard.core.layout.pinyinLetterAlternates(it) }
-            val englishSymbols=letters.map { letter ->
-                BuiltInLayouts.QWERTY.layers[LayoutLayer.LETTERS.key]?.rows.orEmpty().flatten()
-                    .firstOrNull { (it.output ?: it.label).equals(letter.toString(),ignoreCase=true) }?.longPress.orEmpty()
-            }
-            val isChinese=entries.any { it is AlternateEntry.Character && it.text in listOf("（","）","“","”","：","；","！","？","¥") } ||
-                entries.filterIsInstance<AlternateEntry.Character>().all { entry -> entry.text in letters.map { it.toString() } || chineseSymbols.any { entry.text in it } }
-            val symbols=if(isChinese) chineseSymbols else englishSymbols
-            val groups=List(2) { mutableListOf<Int>() }
-            entries.forEachIndexed { index,entry -> if(index !in pairedIndices) {
-                val owner=when(entry) {
-                    is AlternateEntry.Action -> letters.indexOf(entry.alternate.sourceLetter?.firstOrNull() ?: '\u0000')
-                    is AlternateEntry.Character -> symbols.indexOfFirst { entry.text in it }
-                }
-                groups[if(owner in 0..1) owner else if(groups[0].size<=groups[1].size) 0 else 1].add(index)
-            } }
-            groups
-        }
-    }
-    if(paired) {
-        PairedKeyAlternatesPopup(key,entries,pairedIndices,pairedGroups,visible,growMs,popupPosition,popup,hold,shifted,onDismiss,onText,onAction)
+    if (pairedIndices.size == 2) {
+        PairedKeyAlternatesPopup(
+            key, entries, pairedIndices, visible, growMs, popupPosition, popup, hold, shifted, onDismiss, onText, onAction,
+        )
         return
     }
     val mirrorBrackets = LocalMirrorBrackets.current
@@ -29323,14 +29543,18 @@ private fun AlternatesPopup(
     }
 }
 
+/** Removing the two letter bubbles preserves the configured symbol and action order. */
+internal fun pairedAlternateMenuIndices(entries: List<AlternateEntry>, letters: List<Int>): List<Int> =
+    entries.indices.filterNot { it in letters }
+
 @Composable
 private fun PairedKeyAlternatesPopup(
-    key: Key,entries: List<AlternateEntry>,letters: List<Int>,groups: List<List<Int>>,
+    key: Key,entries: List<AlternateEntry>,letters: List<Int>,
     visible: Boolean,growMs: Int,popupPosition: PopupPositionProvider,popup: KeyPopupSettings,
     hold: AlternatesHold?,shifted: Boolean,onDismiss: () -> Unit,onText: (String) -> Unit,onAction: (Key) -> Unit,
 ) {
     val kb=LocalKbTheme.current
-    val symbols=groups.flatten().ifEmpty { entries.indices.filterNot { it in letters } }
+    val symbols = remember(entries, letters) { pairedAlternateMenuIndices(entries, letters) }
     val menuHold=remember(hold,key) { if(hold==null) null else AlternatesHold() }
     if(menuHold!=null && hold!=null) hold.symbolMenu(menuHold,symbols,letters)
     DisposableEffect(hold,menuHold) { onDispose { menuHold?.cancel() } }
@@ -30717,6 +30941,16 @@ private fun NamedKeyIcon(icon: ResolvedIcon, contentDescription: String?, tint: 
 /** The side an action key's icon is drawn at when nothing sizes it: Material's own 24 dp. */
 private const val ActionKeyIconDp = 24f
 
+private val LocalSymbolKeyLabels = staticCompositionLocalOf { false }
+
+@Composable
+private fun keyLabelWeight(visual: KeyVisual, settings: KeyboardSettings, text: String): FontWeight = when {
+    visual.bold ?: settings.accessibility.boldLabels -> FontWeight.Bold
+    LocalSymbolKeyLabels.current -> FontWeight.Normal
+    LocalThinLatinKeyLabels.current && text.any { it.isLetter() } && text.all { it.code < 256 } -> FontWeight.Normal
+    else -> FontWeight.Medium
+}
+
 /**
  * The words a shift or caps-lock key wears in place of its arrow (issue #559),
  * sized the way the fallback branch of [KeyContent] sizes any other worded key
@@ -30735,7 +30969,7 @@ private fun ShiftKeyLabel(visual: KeyVisual, settings: KeyboardSettings, fontSca
         Text(
             text = visual.label,
             fontSize = (baseSize * fontScale * fit.scale).sp,
-            fontWeight = if (visual.bold ?: settings.accessibility.boldLabels) FontWeight.Bold else FontWeight.Medium,
+            fontWeight = keyLabelWeight(visual, settings, visual.label),
             color = tint,
             maxLines = 1,
             softWrap = false,
@@ -31148,13 +31382,7 @@ private fun KeyContent(visual: KeyVisual, settings: KeyboardSettings, contentCol
                             vertical = if (endArms) FlickArmInsetDp else 0.dp,
                         ),
                     fontSize = (baseSize * fontScale * (if (strip) 1f else fit.scale)).sp,
-                    fontWeight = if (visual.bold ?: settings.accessibility.boldLabels) {
-                        FontWeight.Bold
-                    } else if(LocalThinLatinKeyLabels.current && text.any { it.isLetter() } && text.all { it.code<256 }) {
-                        FontWeight.Normal
-                    } else {
-                        FontWeight.Medium
-                    },
+                    fontWeight = keyLabelWeight(visual, settings, text),
                     color = contentColor,
                     maxLines = 1,
                     softWrap = false,

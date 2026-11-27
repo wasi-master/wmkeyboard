@@ -1619,7 +1619,7 @@ private val compactPinyinRows = compactRows.mapIndexed { rowIndex,row ->
 
 private fun chinesePinyinBottomRow(scale: Float=1f) = bottomRow(scale=scale).map { key -> when(key.role) {
     KeyRole.Comma -> key.copy(label="，",output=null,longPress=listOf("！","？","、","“","”","「","」","《","》",","))
-    KeyRole.Period -> key.copy(label="。",output=null,longPress=listOf("…","：","；","."))
+    KeyRole.Period -> key.copy(label="。",output=null,longPress=listOf("……","：","；","."))
     else -> key
 } }
 
@@ -1641,8 +1641,3 @@ private val pinyin13Rows = listOf(
 )
 
 private fun pinyin13Key(group: String,width: Float): Key = chinesePinyinLetterKey(ambiguousKey(group)).copy(width=width)
-
-
-
-/** Single-letter ownership used by the paired Chinese hold popup. */
-fun pinyinLetterAlternates(letter: Char): List<String> = chinesePinyinAlternates[letter.lowercaseChar()].orEmpty()
