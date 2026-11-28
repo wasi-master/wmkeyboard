@@ -7,7 +7,7 @@ import org.junit.Test
 class PinyinGlideEnhancementTest {
     @Test fun `thirteen key pairing preserves all letters and the original tools`() {
         val rows=BuiltInLayouts.PINYIN_13.layers.getValue("letters").rows
-        assertEquals(listOf("qw","er","tu","yi","op","as","df","gh","jk","lm","zx","cv","bn"),
+        assertEquals(listOf("qw","er","ty","ui","op","as","df","gh","jk","lm","zx","cv","bn"),
             rows.flatten().mapNotNull { it.letters })
         assertEquals(('a'..'z').toSet(),rows.flatten().flatMap { it.letterSet().toList() }.toSet())
         assertEquals(BuiltInLayouts.COMPACT_PINYIN.layers.getValue("letters").rows.last(),rows.last())

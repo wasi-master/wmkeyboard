@@ -135,7 +135,8 @@ internal object CompactPinyin {
             for (a in letters(buffer[start])) for (b in letters(buffer[start + 1])) {
                 val reading = DoublePinyin.translate("$a$b", table, inventory)
                 if(reading in inventory) for((variant,cost) in PinyinFuzzy.costed(reading,inventory)) {
-                    edges.add(Edge(if(start+2>=lastKey) buffer.length else start+2,variant,false,cost))
+                    val prior = if (cost < 0.0) DOUBLE_PINYIN_FUZZY_PRIOR else cost
+                    edges.add(Edge(if(start+2>=lastKey) buffer.length else start+2,variant,false,prior))
                 }
             }
             out[from] = edges.sortedByDescending { it.cost }.distinctBy { it.to to it.reading }
@@ -144,5 +145,6 @@ internal object CompactPinyin {
         return out
     }
 
+    internal const val DOUBLE_PINYIN_FUZZY_PRIOR = -3.0
     private val DIGRAPHS = setOf("zh", "ch", "sh")
 }

@@ -211,15 +211,28 @@ object CompactPinyinComposer : Composer {
         return DoublePinyin.removeSyllable(buffer, syllable)
     }
 
-    override fun readings(buffer: String): List<String> {
-        val next = CompactReadingBuffer.parts(buffer).firstOrNull { it.reading == null && it.raw.any { c -> c != '\'' } }
+    override fun readings(buffer: String): List<String> = readings(buffer, null)
+
+    internal fun readings(buffer: String, preferred: Map<Int, String>?): List<String> {
+        val parts = CompactReadingBuffer.parts(buffer)
+        val next = parts.firstOrNull { it.reading == null && it.raw.any { c -> c != '\'' } }
             ?: return emptyList()
         val start = next.start + next.raw.indexOfFirst { it != '\'' }
-        val choices = graph(buffer)[start].map { it.reading }.distinct()
-        val prefix = CompactReadingBuffer.parts(buffer).takeWhile { it.start < start }.sumOf { it.reading?.length ?: 0 }
-        val best = rankWithoutModel(buffer).firstOrNull()?.reading?.drop(prefix)
-        val leading = choices.filter { best?.startsWith(it) == true }.maxByOrNull { it.length }
-        return if (leading == null) choices else listOf(leading) + (choices - leading)
+        val edges = graph(buffer)[start]
+        val choices = if (CjkConfig.doublePinyin == DoublePinyinScheme.OFF) {
+            edges.map { it.reading }.distinct()
+        } else {
+            val dictionary = CjkDictionaries.pinyin
+            val weights = edges.associate { it.reading to dictionary.bestFrequency(it.reading, 1) }
+            edges.sortedWith(compareBy<CompactPinyin.Edge> { it.abbreviated }
+                .thenByDescending { it.cost }
+                .thenByDescending { weights.getValue(it.reading) })
+                .map { it.reading }.distinct()
+        }
+        val leading = preferred?.get(start) ?: rankWithoutModel(buffer).firstOrNull()?.let {
+            candidateSyllables(buffer, it)[start]
+        }
+        return if (leading == null || leading !in choices) choices else listOf(leading) + (choices - leading)
     }
 
     override fun pickReading(buffer: String, reading: String): String? {
@@ -270,8 +283,11 @@ object CompactPinyinComposer : Composer {
     internal fun learnReadingChoice(buffer: String, consumed: Int, selectedReading: String, source: String, shown: String) {
         if (!CjkLearning.enabled || selectedReading.isEmpty() || source.isEmpty()) return
         val previous = learningRun?.takeIf {
-            it.store === CjkLearning.store && it.context.isNotEmpty() && it.context == CjkContext.before &&
-                (it.rest.isEmpty() || rawTaps(buffer).startsWith(it.rest))
+            it.store === CjkLearning.store && if (it.rest.isNotEmpty()) {
+                rawTaps(buffer).startsWith(it.rest)
+            } else {
+                it.context.isNotEmpty() && it.context == CjkContext.before
+            }
         }
         CjkLearning.learn(NAMESPACE, selectedReading, source)
         (previous?.parts?.lastOrNull() ?: contextWord())?.let { CjkLearning.learnPair(NAMESPACE, it, source) }
@@ -359,6 +375,7 @@ object CompactPinyinComposer : Composer {
         if (parts.sumOf { it.raw.length } > MAX_KEYS) return emptyList()
         return cache.get(rankKey(buffer)) {
             val doublePinyin = CjkConfig.doublePinyin != DoublePinyinScheme.OFF
+            val fullyLocked = parts.all { it.reading != null || it.raw.all { c -> c == '\'' } }
             val stretchLimit = when {
                 !doublePinyin -> 4
                 parts.any { it.reading != null } -> 16
@@ -384,7 +401,11 @@ object CompactPinyinComposer : Composer {
                     pronunciationWeight = Lattice.PINYIN_PRONUNCIATION_WEIGHT,
                     // Competing readings share every physical pair. Keep lower-frequency
                     // opening words until later syllables can supply their word-pair evidence.
-                    beam = if (doublePinyin) 16 else 8,
+                    beam = when {
+                        !doublePinyin -> 8
+                        fullyLocked -> 24
+                        else -> 16
+                    },
                     pathsPerStretch = stretchLimit,
                     stretchCap = stretchLimit,
                 ),

@@ -31018,6 +31018,7 @@ open class WMKeyboardService : InputMethodService() {
                             val rankedSlots = slots.toMutableList().apply { set(index, weightedSlot) }
                             val alternatives = PinyinCorrection.readingChoices(
                                 rankedSlots, CjkDictionaries.pinyin, suggestions, slot.start,
+                                preferExact = compact && table != null,
                             ).map { it.option }
                             val original = slot.options.firstOrNull { it.reading == slot.reading && slot.complete }
                             readingCorrections = (listOfNotNull(original) + alternatives).associate { option ->

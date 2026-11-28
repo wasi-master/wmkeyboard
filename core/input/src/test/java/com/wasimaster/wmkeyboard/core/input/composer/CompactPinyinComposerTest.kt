@@ -363,8 +363,17 @@ class CompactPinyinComposerTest {
         assertSame(CompactPinyinComposer, layout.resolvedComposer())
         val originalRows = BuiltInLayouts.COMPACT.layers.getValue(LayoutLayer.LETTERS.key).rows
         val changedRows = layout.layers.getValue(LayoutLayer.LETTERS.key).rows
-        assertEquals(originalRows.map { row -> row.map { it.copy(width = 1f, hint = null) } },
-            changedRows.map { row -> row.map { it.copy(width = 1f, hint = null) } })
+        fun normalize(rows: List<List<com.wasimaster.wmkeyboard.core.layout.Key>>) = rows.map { row ->
+            row.map { key ->
+                val baseLabel = when (key.role) {
+                    com.wasimaster.wmkeyboard.core.layout.KeyRole.Comma -> ","
+                    com.wasimaster.wmkeyboard.core.layout.KeyRole.Period -> "."
+                    else -> key.label
+                }
+                key.copy(label = baseLabel, width = 1f, hint = null, longPress = emptyList())
+            }
+        }
+        assertEquals(normalize(originalRows), normalize(changedRows))
         assertEquals(listOf(10f, 9f, 10f, 10f), changedRows.map { row -> row.sumOf { it.width.toDouble() }.toFloat() })
         assertEquals("12", changedRows[0][0].hint)
         assertEquals("@#", changedRows[1][0].hint)

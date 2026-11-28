@@ -1,6 +1,7 @@
 package com.wasimaster.wmkeyboard.core.input.rime
 
 import com.wasimaster.wmkeyboard.core.input.composer.CjkConfig
+import com.wasimaster.wmkeyboard.core.input.composer.CjkDictionaries
 import com.wasimaster.wmkeyboard.core.input.composer.CjkLearning
 import com.wasimaster.wmkeyboard.core.input.composer.CompactPinyin
 import com.wasimaster.wmkeyboard.core.input.composer.CompactPinyinComposer
@@ -77,6 +78,7 @@ object RimeKeys {
         val cost: Double,
         val fuzzyCount: Int,
         val abbreviated: Boolean,
+        val syllableWeight: Double,
     ) {
         val exact: Boolean get() = fuzzyCount == 0 && !abbreviated
     }
@@ -101,29 +103,36 @@ object RimeKeys {
         val graph = CompactPinyinComposer.graph(buffer)
         val parts = CompactReadingBuffer.parts(buffer)
         val tapCount = parts.sumOf { part -> part.raw.count { it != '\'' } }
-        val exactLimit = if (tapCount in 4..6) 24 else COMPACT_EXACT_LIMIT
+        val exactLimit = when {
+            tapCount in 4..8 -> 24
+            tapCount >= 9 -> 16
+            else -> COMPACT_EXACT_LIMIT
+        }
         val locked = parts.filter { it.reading != null }.associateBy { it.start }
         val learnedReadings = CjkLearning.store?.pickedPinyinReadings().orEmpty()
+        val dictionary = CjkDictionaries.pinyin
+        val syllableWeights = HashMap<String, Double>()
         val readingRanks = rankedReadings.withIndex().associate { (rank, reading) -> reading to rank }
         val prefixRanks = HashMap<String, Int>()
         for ((rank, reading) in rankedReadings.withIndex()) {
             for (end in 1 until reading.length) prefixRanks.putIfAbsent(reading.substring(0, end), rank)
         }
         fun learned(path: CompactPath, complete: Boolean): Boolean {
-            if (!path.exact || path.reading.isEmpty() || learnedReadings.isEmpty()) return false
+            if (path.abbreviated || path.reading.isEmpty() || learnedReadings.isEmpty()) return false
             val index = learnedReadings.binarySearch(path.reading)
             return index >= 0 || !complete && learnedReadings.getOrNull(-index - 1)?.startsWith(path.reading) == true
         }
         fun preferred(at: Int): Comparator<CompactPath> {
             val complete = at == buffer.length
-            return compareByDescending<CompactPath> { learned(it, complete) }
-                .thenByDescending { it.exact }
+            return compareByDescending<CompactPath> { it.exact }
+                .thenByDescending { learned(it, complete) }
                 .thenBy {
                     // Rank before pruning, including the prefixes of words that take several pairs.
                     minOf(readingRanks[it.reading] ?: Int.MAX_VALUE,
                         if (complete) Int.MAX_VALUE else prefixRanks[it.reading] ?: Int.MAX_VALUE)
                 }
                 .thenBy { it.cost }
+                .thenByDescending { it.syllableWeight }
         }
 
         fun selectPaths(candidates: List<CompactPath>, at: Int): List<CompactPath> {
@@ -131,8 +140,10 @@ object RimeKeys {
             val exactPaths = candidates.asSequence().filter { it.exact }.sortedWith(comp)
                 .distinctBy { it.reading }.take(exactLimit).toList()
             val fuzzyPaths = if (CjkConfig.fuzzyPinyin) {
-                candidates.asSequence().filter { !it.exact && !it.abbreviated }
-                    .sortedWith(compareBy<CompactPath> { it.fuzzyCount }.then(comp))
+                val exactReadings = candidates.asSequence().filter { it.exact }.map { it.reading }.toHashSet()
+                candidates.asSequence().filter { !it.exact && !it.abbreviated && it.reading !in exactReadings }
+                    .sortedWith(compareByDescending<CompactPath> { learned(it, at == buffer.length) }
+                        .thenBy { it.fuzzyCount }.then(comp))
                     .distinctBy { it.reading }.take(COMPACT_FUZZY_LIMIT).toList()
             } else emptyList()
             val abbrevCap = if (exactPaths.isEmpty() && fuzzyPaths.isEmpty()) 4 else 2
@@ -142,7 +153,7 @@ object RimeKeys {
         }
 
         val paths = Array(graph.size) { mutableListOf<CompactPath>() }
-        paths[0] += CompactPath(emptyList(), "", 0.0, 0, false)
+        paths[0] += CompactPath(emptyList(), "", 0.0, 0, false, 0.0)
         for (node in buffer.indices) {
             if (paths[node].isEmpty()) continue
             val start = (node until buffer.length).firstOrNull { buffer[it] != '\'' } ?: continue
@@ -154,11 +165,15 @@ object RimeKeys {
                     val penalty = if (edge.abbreviated) 2.0 else 0.0
                     val literal = if (repeated && edge.reading == group && group.first() in "aeo") 0.25 else 0.0
                     val isFuzzy = !edge.abbreviated && edge.cost < 0.0
+                    val weight = syllableWeights.getOrPut(edge.reading) {
+                        kotlin.math.ln(1.0 + dictionary.bestFrequency(edge.reading, 1))
+                    }
                     paths[edge.to] += CompactPath(
                         path.steps + CompactStep(start, edge), path.reading + edge.reading,
                         path.cost - edge.cost + penalty - literal,
                         path.fuzzyCount + if (isFuzzy) 1 else 0,
                         path.abbreviated || edge.abbreviated,
+                        path.syllableWeight + weight,
                     )
                 }
             }

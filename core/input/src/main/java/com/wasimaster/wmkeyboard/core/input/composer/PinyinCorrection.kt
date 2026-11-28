@@ -60,6 +60,10 @@ object PinyinCorrection {
         fun add(start: Int, end: Int, raw: String, reading: String, locked: Boolean, complete: Boolean = true) {
             val groups = raw.map { if (compact) CompactPinyin.letters(it) else it.lowercaseChar().toString() }
             val fuzzy = PinyinFuzzy.costed(reading, valid).toMap()
+            val compactFuzzy = if (compact && table != null && complete && !locked && CjkConfig.fuzzyPinyin) {
+                CompactPinyin.doubleGraph(raw, table, valid)[0]
+                    .filter { it.cost < 0.0 }.associate { it.reading to -it.cost }
+            } else emptyMap()
             val soundAlikes = if (table != null && complete && !locked) {
                 PinyinFuzzy.expand(reading, valid, CjkConfig.fuzzyPinyinPairs)
             } else emptySet()
@@ -81,6 +85,7 @@ object PinyinCorrection {
                     spellings?.get(syllable)?.minByOrNull(::distance) ?: return@mapNotNull null
                 val geometry = distance(code)
                 val soundCost = when {
+                    syllable in compactFuzzy -> compactFuzzy.getValue(syllable)
                     syllable in fuzzy -> -fuzzy.getValue(syllable)
                     syllable in soundAlikes -> 4.0
                     else -> Double.POSITIVE_INFINITY
@@ -340,6 +345,7 @@ object PinyinCorrection {
         dictionary: ConversionDictionary,
         words: List<Word>,
         caret: Int,
+        preferExact: Boolean = false,
     ): List<ReadingChoice> {
         val wordEvidence = buildMap {
             for (word in words) {
@@ -364,7 +370,8 @@ object PinyinCorrection {
                 }
                 .filter { (_, score) -> score >= -5.0 }
                 .toList()
-        }.sortedByDescending { it.second }.map { it.first }
+        }.sortedWith(compareByDescending<Pair<ReadingChoice, Double>> { preferExact && it.first.option.cost == 0.0 }
+            .thenByDescending { it.second }).map { it.first }
     }
 
     /** Whole dictionary words only. Compare nearby substitutions across positions before taking the limit. */

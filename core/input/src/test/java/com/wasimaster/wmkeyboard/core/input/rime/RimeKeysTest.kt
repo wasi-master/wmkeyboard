@@ -45,7 +45,7 @@ class RimeKeysTest {
                 compactMenus = { _, _, spellings, limit ->
                     if (spellings.first().count { it == '\'' } == 3) {
                         assertTrue(spellings.size > 8)
-                        assertEquals(12, limit)
+                        assertEquals(14, limit)
                     }
                     spellings.mapIndexedNotNull { path, spelling ->
                         val texts = when {
@@ -267,7 +267,9 @@ class RimeKeysTest {
             val reading = "re".repeat(5)
             val buffer = CompactPinyin.encode(reading)
             val spelling = List(5) { "re" }.joinToString("'")
-            assertTrue(RimeKeys.compactDoublePinyin(buffer, "rime_ice").none { it.keys.input == spelling })
+            val paths = RimeKeys.compactDoublePinyin(buffer, "rime_ice")
+            assertEquals(16, paths.count { it.exact })
+            assertTrue(paths.none { it.keys.input == spelling })
             history.learn("pinyin", reading, "\u70ed\u70ed\u70ed\u70ed\u70ed")
             assertEquals(spelling, RimeKeys.compactDoublePinyin(buffer, "rime_ice").first().keys.input)
         } finally {
@@ -276,6 +278,36 @@ class RimeKeysTest {
             CjkConfig.doublePinyin = oldScheme
         }
     }
+
+    @Test
+    fun learnedFuzzyReadingFollowsExactReadings() {
+        val oldScheme = CjkConfig.doublePinyin
+        val oldFuzzy = CjkConfig.fuzzyPinyin
+        val oldPairs = CjkConfig.fuzzyPinyinPairs
+        val oldInventory = PinyinSyllables.valid
+        val oldHistory = CjkLearning.store
+        try {
+            CjkConfig.doublePinyin = DoublePinyinScheme.XIAOHE
+            CjkConfig.fuzzyPinyin = true
+            CjkConfig.fuzzyPinyinPairs = setOf("in-ing")
+            PinyinSyllables.valid = setOf("ping", "pin", "pu")
+            val history = CjkUserHistory(null)
+            CjkLearning.store = history
+            history.learn("pinyin", "pinpu", "\u9891\u8c31")
+
+            val paths = RimeKeys.compactDoublePinyin(CompactPinyin.encode("pkpu"), "rime_ice")
+                .filterNot { it.abbreviated }
+            assertEquals(listOf("ping'pu", "pin'pu"), paths.map { it.keys.input })
+            assertEquals(listOf(true, false), paths.map { it.exact })
+        } finally {
+            CjkLearning.store = oldHistory
+            PinyinSyllables.valid = oldInventory
+            CjkConfig.fuzzyPinyinPairs = oldPairs
+            CjkConfig.fuzzyPinyin = oldFuzzy
+            CjkConfig.doublePinyin = oldScheme
+        }
+    }
+
     @Test
     fun compactRimeRanksExplicitPicksAndKeepsThemWhenTheNativeMenuOmitsThem() {
         val oldScheme = CjkConfig.doublePinyin

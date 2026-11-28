@@ -7530,7 +7530,7 @@ private fun CandidateGridBody(
     val menuFeedback = LocalKeyPressFeedback.current
     var menuFor by remember(state.expandedCandidates) { mutableIntStateOf(-1) }
     val adjustable = state.composer.isConversion && state.composer.adjustsChoices
-    val chipTextHorizontalPadding = if (oneHanded) 6.dp else 10.dp
+    val chipTextHorizontalPadding = if (state.composer.isConversion) 4.dp else if (oneHanded) 6.dp else 10.dp
     val chipMinWidth = if (oneHanded) 40.dp else CandidateChipMinWidth
     Column(
         modifier = Modifier
@@ -7608,40 +7608,38 @@ private fun CandidateGridBody(
                 )
             }
         }
-        // Word pages may be a grid of the strip's own columns instead (the
-        // expanded-grid setting); conversion candidates run from one glyph to
-        // four, which fixed columns would leave ragged, so they always wrap.
-        val columns = state.settings.suggestionStrip.slotCount.coerceAtLeast(1)
-        if (!state.composer.isConversion && state.settings.suggestionStrip.expandedGrid) {
-            // A word wider than one cell takes as many cells as it needs, in
-            // its place in the order, so a long Bengali word reads whole
-            // instead of ending in "…" (Telegram 8723). Rows still line up
-            // on the strip's columns.
+        // Conversion candidates and opt-in word pages share the same adaptive
+        // column-span grid: each candidate takes as many cells as its measured
+        // width requires, keeping rows aligned instead of ragged.
+        val useAdaptiveGrid = state.composer.isConversion || state.settings.suggestionStrip.expandedGrid
+        if (useAdaptiveGrid) {
             BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
                 val measurer = rememberTextMeasurer()
                 val density = LocalDensity.current
                 val baseStyle = LocalTextStyle.current
+                val columns = if (state.composer.isConversion) {
+                    val targetCellDp = CandidateGridTargetCellDp * textScale.coerceIn(0.85f, 1.35f)
+                    (maxWidth.value / targetCellDp).toInt().coerceIn(3, 6)
+                } else {
+                    state.settings.suggestionStrip.slotCount.coerceAtLeast(1)
+                }
                 val cellPx = (constraints.maxWidth / columns).coerceAtLeast(1)
-                val chipPad = if (oneHanded) 8.dp else CandidateGridChipPadding
+                val chipPad = if (state.composer.isConversion) 6.dp else if (oneHanded) 8.dp else CandidateGridChipPadding
                 val chipPaddingPx = with(density) { (chipPad * 2).roundToPx() }
                 val candidates = state.expandedCandidates
-                val rows = remember(candidates, cellPx, textScale, baseStyle) {
+                val rows = remember(candidates, cellPx, columns, textScale, baseStyle, state.composer.isConversion) {
                     val style = baseStyle.merge(
                         TextStyle(fontSize = CandidateFontSize * textScale, fontWeight = FontWeight.SemiBold),
                     )
-                    val out = mutableListOf<MutableList<Pair<Int, Int>>>()
-                    var used = columns
-                    candidates.forEachIndexed { index, word ->
-                        val width = measurer.measure(word, style, maxLines = 1).size.width + chipPaddingPx
-                        val span = ((width + cellPx - 1) / cellPx).coerceIn(1, columns)
-                        if (used + span > columns) {
-                            out += mutableListOf<Pair<Int, Int>>()
-                            used = 0
-                        }
-                        out.last() += index to span
-                        used += span
+                    val widths = candidates.map { word ->
+                        measurer.measure(word, style, maxLines = 1).size.width + chipPaddingPx
                     }
-                    out
+                    packAdaptiveGridRows(
+                        widthsPx = widths,
+                        cellPx = cellPx,
+                        columns = columns,
+                        fillWrappedRows = state.composer.isConversion,
+                    )
                 }
                 Column(modifier = Modifier.fillMaxWidth()) {
                     rows.forEach { cells ->
@@ -7742,6 +7740,46 @@ private val CandidateGridRowHeight = 44.dp
 
 /** A grid chip's outer padding plus its text's, each side: 2dp + 10dp. */
 private val CandidateGridChipPadding = 12.dp
+
+/** Target width of one grid cell in dp when choosing adaptive column count for conversion candidates. */
+private const val CandidateGridTargetCellDp = 52f
+
+/**
+ * Packs candidate indices into rows of [columns] cells based on each candidate's
+ * measured width in [widthsPx] relative to [cellPx]. When [fillWrappedRows] is
+ * true, non-final rows that wrap early distribute their leftover cells across
+ * their items so every full row stays flush with the right edge.
+ */
+internal fun packAdaptiveGridRows(
+    widthsPx: List<Int>,
+    cellPx: Int,
+    columns: Int,
+    fillWrappedRows: Boolean = false,
+): List<List<Pair<Int, Int>>> {
+    if (widthsPx.isEmpty() || columns <= 0 || cellPx <= 0) return emptyList()
+    val out = mutableListOf<MutableList<Pair<Int, Int>>>()
+    var used = columns
+    widthsPx.forEachIndexed { index, width ->
+        val span = ((width + cellPx - 1) / cellPx).coerceIn(1, columns)
+        if (used + span > columns) {
+            out += mutableListOf<Pair<Int, Int>>()
+            used = 0
+        }
+        out.last() += index to span
+        used += span
+    }
+    if (fillWrappedRows && out.size > 1) {
+        for (rowIndex in 0 until out.lastIndex) {
+            val row = out[rowIndex]
+            val left = columns - row.sumOf { it.second }
+            for (k in 0 until left) {
+                val pos = k % row.size
+                row[pos] = row[pos].first to (row[pos].second + 1)
+            }
+        }
+    }
+    return out
+}
 
 /** Tap-target floor for a candidate chip; single Hanzi would be narrower. */
 private val CandidateChipMinWidth = 44.dp

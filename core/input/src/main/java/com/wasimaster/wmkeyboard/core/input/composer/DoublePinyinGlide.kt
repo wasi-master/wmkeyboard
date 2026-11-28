@@ -376,7 +376,12 @@ object DoublePinyinGlide {
     data class Loop(val start: Int, val end: Int, val key: Int)
 
     private fun boundedPoints(points: List<Point>): List<Point> {
-        val valid = points.filter { it.x.isFinite() && it.y.isFinite() }
+        val valid = mutableListOf<Point>()
+        for (point in points) {
+            if (point.x.isFinite() && point.y.isFinite() && valid.lastOrNull() != point) {
+                valid.add(point)
+            }
+        }
         return if (valid.size <= 512) valid else List(512) { valid[it * (valid.size - 1) / 511] }
     }
 
