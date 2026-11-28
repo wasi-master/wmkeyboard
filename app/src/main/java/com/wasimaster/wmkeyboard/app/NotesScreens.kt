@@ -1289,6 +1289,8 @@ internal fun NotesToolSettings(
             ) { onNavigate(NOTES_TRASH_ROUTE) }
         }
     }
+    // The live bridge to WM Notes: how much of the notes it may read and change.
+    WmNotesLinkGroup()
     SettingsGroup(stringResource(R.string.tooldetail_options_group), level = SettingLevel.STANDARD) {
         // Rich text or Markdown (#1586); the stored note is the same Markdown either way.
         item {

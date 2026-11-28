@@ -33,4 +33,6 @@
     <exclude domain="sharedpref" path="wm_translate_link.xml" />
     <!-- Whether WM Calendar may read the AI setup, keys included, and which calendar the tool uses: this phone's choice. -->
     <exclude domain="sharedpref" path="wm_calendar_link.xml" />
+    <!-- Whether WM Notes may read and change the notes: this phone's choice. -->
+    <exclude domain="sharedpref" path="wm_notes_link.xml" />
 </full-backup-content>

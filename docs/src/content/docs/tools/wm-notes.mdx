@@ -1,0 +1,42 @@
+---
+title: "WM Notes"
+description: "WM Notes, the notes app from the same author, linked to the keyboard: it can read and change the keyboard's notes directly when you share them, use the AI providers and text reader set up here, and open a note from the keyboard's note editor."
+sidebar:
+  order: 17.98
+---
+
+import SettingsPath from '@components/SettingsPath.astro';
+
+WM Notes is a notes app from the same author. The keyboard works without it. With it installed, <SettingsPath path="Tools / Notes" /> has a **WM Notes** group with one setting, **Share with WM Notes**. Every call between the two apps checks the other app's signing certificate, so an app that only borrows the name is refused. Without WM Notes, the group says it is not installed and the [Notes tool](/tools/notes/) works as usual.
+
+## Two ways to share notes
+
+WM Notes can reach the keyboard's notes in two ways:
+
+- **Through the sync files.** WM Notes joins the keyboard's [sync between phones](/privacy/backup/) as one more device that syncs only the notes. Point the keyboard's sync and WM Notes at the same place, a folder on the phone both apps can reach is enough, and each sync on either side carries the other's changes. This works with any keyboard release that syncs, and needs nothing from the setting below.
+- **Live, through the keyboard.** With **Share with WM Notes** on, WM Notes asks the keyboard for its notes directly and sends its changes straight back, without a sync file in between. Set to **Keep in step**, WM Notes stops reading the sync files on this phone and uses the live link instead.
+
+## Share with WM Notes
+
+- **Off** (the start): WM Notes gets nothing from the keyboard except whether sharing is on. It can still sync through the sync files.
+- **Once**: WM Notes may take one copy of the notes and send its changes back once, within ten minutes of taking the copy. Then sharing turns off again.
+- **Keep in step**: WM Notes reads the notes and sends its changes each time it asks, so an edit made in either app shows in the other.
+
+What crosses when sharing is on:
+
+- Every note the keyboard holds, archived and trashed ones included, with its tags, pins and dates. Locked notes go along too: the lock hides a note on the keyboard's screen and behind the fingerprint in the settings app, but it is not a lock on the text, and WM Notes needs every note to tell an edit from a delete. The pictures and drawings in the notes are passed one at a time as WM Notes asks for them.
+- The [AI provider list](/tools/ai/), the same way [WM Calendar](/tools/wm-calendar/#sharing-the-ai-setup) gets it: the providers that are on and set up, the one in use first, each with its key, address and model. The model that runs on the phone stays here.
+- The keyboard's [text reader](/tools/scanner/) for pictures WM Notes lends from its own files, read on the phone as for WM Calendar. An online reader is never asked, and nothing is downloaded for it.
+- The settings app's accent colour, light or dark choice, and the nine tag colours, so WM Notes can look the same.
+
+What WM Notes sends back lands in the notes as if you had saved it here. A change is refused whole when the notes changed on the keyboard in the meantime (WM Notes then reads them again and retries), or when a note is longer than the keyboard keeps: 100,000 characters of text, a 200-character title on one line, and 16 tags of up to 40 characters. WM Notes deletes a note on the keyboard only on purpose, and a tag missing from what it sends is kept. WM Notes' own private notes never cross.
+
+The choice is kept on this phone only and is not part of [backups](/privacy/backup/), so restoring a backup elsewhere never starts handing your notes to another app.
+
+## Open in WM Notes
+
+With WM Notes installed, the note editor's menu in the settings app has **Open in WM Notes**. It saves the note and opens the same note in WM Notes, which keeps the keyboard's note ids. If WM Notes does not have that note yet, it opens on its home screen.
+
+## A place for WM Notes' backups
+
+WM Notes' **Use a place from WM Keyboard** on its backup screen opens the keyboard's list of places for copies. Tap one and WM Notes gets its own copy of it, with its login. An account you sign in to (Google Drive, Dropbox, OneDrive and the like) goes without the sign-in, and a folder on this phone goes without the folder: WM Notes asks for those again. Nothing goes across until you tap a place, and the list sits behind the app lock's Backup & restore screen.

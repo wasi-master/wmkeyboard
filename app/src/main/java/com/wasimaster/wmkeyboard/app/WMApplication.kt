@@ -224,6 +224,8 @@ open class WMApplication : Application() {
         com.wasimaster.wmkeyboard.ime.wmtranslate.WmTranslateBridge.start(this, repository)
         // The AI setup WM Calendar may read, when the person shares it.
         com.wasimaster.wmkeyboard.ime.wmcalendar.WmCalendarLink.start(repository)
+        // The notes WM Notes may read and change, when the person shares them.
+        com.wasimaster.wmkeyboard.ime.wmnotes.WmNotesLink.start(repository)
         // A Keyman layout that is on, however it got on, brings its grids down.
         KeymanLayoutPackWatcher.start(this, repository)
         // The Files tool's preview tells a theme, a backup or another

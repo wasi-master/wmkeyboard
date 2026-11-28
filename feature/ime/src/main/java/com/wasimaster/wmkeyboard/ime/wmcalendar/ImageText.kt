@@ -37,9 +37,10 @@ internal object ImageText {
     /** A file past this is refused before it is decoded; WM Calendar sends at most 12 MB. */
     private const val MAX_BYTES = 16L * 1024 * 1024
 
-    suspend fun read(context: Context, uri: Uri, settings: KeyboardSettings): Result {
-        // Only WM Calendar's own files: never a URI the keyboard could open but WM Calendar could not.
-        if (uri.scheme != "content" || uri.authority != FILES_AUTHORITY) return Result.Failed
+    /** [authority] is the asking app's own FileProvider: WM Calendar's, or WM Notes' for its bridge. */
+    suspend fun read(context: Context, uri: Uri, settings: KeyboardSettings, authority: String = FILES_AUTHORITY): Result {
+        // Only the asking app's own files: never a URI the keyboard could open but that app could not.
+        if (uri.scheme != "content" || uri.authority != authority) return Result.Failed
         val size = runCatching { context.contentResolver.openAssetFileDescriptor(uri, "r")?.use { it.length } }.getOrNull() ?: return Result.Failed
         if (size > MAX_BYTES) return Result.Failed
         val bitmap = MediaPrep.decode(context, uri, MAX_SIDE) ?: return Result.Failed

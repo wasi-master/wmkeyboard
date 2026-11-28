@@ -74,6 +74,7 @@ import com.wasimaster.wmkeyboard.core.notes.NoteTag
 import com.wasimaster.wmkeyboard.core.notes.SuggestedNoteTag
 import com.wasimaster.wmkeyboard.ime.ui.ChatMarkdown
 import com.wasimaster.wmkeyboard.ime.ui.ChatMarkdownColors
+import com.wasimaster.wmkeyboard.ime.wmnotes.WmNotesLink
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -187,6 +188,8 @@ private fun NoteEditorForm(
     var tagDraft by rememberSaveable { mutableStateOf("") }
     var mode by rememberSaveable { mutableStateOf(NoteEditorMode.EDIT) }
     var menu by remember { mutableStateOf(false) }
+    // WM Notes keeps the keyboard's note ids, so a note here opens there by its id.
+    val wmNotes = remember { WmNotesLink.installed(context) }
     var lockInfo by remember { mutableStateOf(false) }
     var savedAt by remember { mutableLongStateOf(0L) }
     var message by remember { mutableStateOf<String?>(null) }
@@ -316,6 +319,18 @@ private fun NoteEditorForm(
                         text = { Text(stringResource(R.string.notes_share_txt_action)) },
                         onClick = { menu = false; scope.launch { save(); shareNote(context, title, body, tags, NoteFiles.Format.TEXT)?.let { message = it } } },
                     )
+                    if (wmNotes) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.notes_open_in_wmnotes_action)) },
+                            onClick = {
+                                menu = false
+                                scope.launch {
+                                    save()
+                                    if (id != 0L) WmNotesLink.openNote(context, id)?.let { runCatching { context.startActivity(it) } }
+                                }
+                            },
+                        )
+                    }
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.notes_trash_action)) },
                         onClick = {

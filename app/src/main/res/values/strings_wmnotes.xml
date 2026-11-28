@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tooldetail_wmnotes_group" translatable="false">WM Notes</string>
+    <string name="tooldetail_wmnotes_share_title">Share with WM Notes</string>
+    <string name="tooldetail_wmnotes_share_subtitle">Lets WM Notes read and change these notes directly, and use the AI and text reader set up here.</string>
+    <string name="tooldetail_wmnotes_share_info">Off, WM Notes gets nothing from the keyboard except whether sharing is on. Once, WM Notes may take one copy of the notes, send its changes back once, and then sharing turns off again. Keep in step, WM Notes reads and changes the notes each time it asks, so an edit on either side shows on the other. Locked notes go along too, since the lock only hides a note on the screen. Only the real WM Notes is answered: its signing certificate is checked on every call. The choice stays on this phone; it is not in backups. Without it, WM Notes can still sync through the keyboard\'s sync files.</string>
+    <string name="tooldetail_wmnotes_share_off">Off</string>
+    <string name="tooldetail_wmnotes_share_once">Once</string>
+    <string name="tooldetail_wmnotes_share_follow">Keep in step</string>
+    <string name="tooldetail_wmnotes_missing">WM Notes is not installed. With it, these notes can be read and changed in WM Notes too.</string>
+    <string name="notes_open_in_wmnotes_action">Open in WM Notes</string>
+    <string name="wmnotes_place_share_title">Give WM Notes a place</string>
+    <string name="wmnotes_place_share_body">WM Notes gets its own copy of the place you tap, with its login. An account you sign in to (Google Drive, Dropbox, OneDrive, Box, pCloud, MEGA, iCloud, Proton Drive) goes without the sign-in, and a folder on this phone goes without the folder: WM Notes asks for those again.</string>
+</resources>

@@ -257,6 +257,25 @@ class NoteStore(private val storageFile: File?) {
     @Synchronized
     fun deleteForever(id: Long): Boolean = notes.removeAll { it.id == id }
 
+    /**
+     * Puts in [note] as another app holds it (WM Notes' live bridge), every
+     * field kept, its stamps and trash included: it replaces the note with the
+     * same id and creation time, the key a sync merges by, or is added under
+     * its own id. Normalised the way [add] and [update] store a note.
+     */
+    @Synchronized
+    fun put(note: Note): Note {
+        val stored = normalize(note, id = note.id, createdAt = note.createdAt, updatedAt = note.updatedAt, deletedAt = note.deletedAt)
+        val index = notes.indexOfFirst { it.id == note.id && it.createdAt == note.createdAt }
+        if (index >= 0) notes[index] = stored else notes.add(stored)
+        if (stored.id >= nextId) nextId = stored.id + 1
+        return stored
+    }
+
+    /** Deletes for good the note keyed `id@createdAt`, as a sync names it. */
+    @Synchronized
+    fun deleteForever(id: Long, createdAt: Long): Boolean = notes.removeAll { it.id == id && it.createdAt == createdAt }
+
     /** Deletes every trashed note for good; returns how many went. */
     @Synchronized
     fun emptyTrash(): Int {

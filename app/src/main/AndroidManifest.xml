@@ -311,6 +311,8 @@
         <!-- WM Chroma, the colour picker the WM Chroma tool and the colour chip ask. Its certificate is checked. -->
         <package android:name="com.wasimaster.wmchroma" />
         <provider android:authorities="com.wasimaster.wmchroma.keyboard" />
+        <!-- WM Notes, which the live notes bridge answers and the note editor opens. Its certificate is checked. -->
+        <package android:name="com.wasimaster.wmnotes" />
         <!-- AnkiDroid, its provider and its note editor, for the Look up card's
              Add to Anki (#765). -->
         <package android:name="com.ichi2.anki" />
@@ -2104,9 +2106,9 @@
              each time, so closing it lands back in the app it was opened over.
         -->
         <!--
-             WM Pass's "Use a place from WM Keyboard". Exported for WM Pass to
-             start for a result; the activity itself answers only WM Pass,
-             checked by its signing certificate.
+             WM Pass's and WM Notes' "Use a place from WM Keyboard". Exported
+             for them to start for a result; the activity itself answers only
+             those two, checked by their signing certificates.
         -->
         <activity
             android:name="com.wasimaster.wmkeyboard.app.PlaceShareActivity"
@@ -2513,6 +2515,14 @@
         <provider
             android:name="com.wasimaster.wmkeyboard.ime.wmtranslate.TranslateBridgeProvider"
             android:authorities="${applicationId}.translate"
+            android:exported="true" />
+
+        <!-- WM Notes' live way into the notes: call() only, from the real WM Notes (its
+             certificate is checked on every call), and the notes only once the person shares
+             them in the Notes tool's settings. -->
+        <provider
+            android:name="com.wasimaster.wmkeyboard.ime.wmnotes.NotesBridgeProvider"
+            android:authorities="${applicationId}.notes"
             android:exported="true" />
 
         <provider
