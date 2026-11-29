@@ -1095,6 +1095,9 @@
     <string name="ime_clip_send_as_sticker">Send as sticker</string>
     <string name="ime_clip_edit">Edit</string>
     <string name="ime_clip_edit_title">Edit clip</string>
+    <!-- Names for the button that saves one of the clip's two editors and opens the other. -->
+    <string name="ime_clip_edit_save_and_tags_desc">Save and edit the tags</string>
+    <string name="ime_clip_edit_save_and_edit_desc">Save and edit the clip</string>
     <string name="ime_clip_edit_save">Save</string>
     <string name="ime_clip_edit_placeholder">Type the clip’s text</string>
     <!-- A clip's own labels (#612): the hold popup's action, and the editor opened on them. -->
@@ -1186,6 +1189,9 @@
     <string name="ime_clip_filter_all">All</string>
     <string name="ime_clip_filter_images">Images</string>
     <string name="ime_clip_filter_files">Files</string>
+    <!-- The clipboard filter chip that lists the user's notes as clips. -->
+    <string name="ime_clip_filter_notes">Notes</string>
+    <string name="ime_clip_filter_notes_empty">No notes match these filters.</string>
     <!-- Filter showing clips with the same text but for case and spacing (#612). -->
     <string name="ime_clip_filter_duplicates">Duplicates</string>
     <!-- A tag filter chip pressed a second time: only the clips that do not carry tag %1$s. -->

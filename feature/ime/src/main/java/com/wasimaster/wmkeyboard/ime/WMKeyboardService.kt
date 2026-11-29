@@ -57482,6 +57482,18 @@ open class WMKeyboardService : InputMethodService() {
     }
 
     /**
+     * Edit on a note the clipboard lists under its Notes chip (#612): the
+     * Notes panel, with the note in its editor. One too long for that opens
+     * to read, as a tap on it there would.
+     */
+    private fun onClipNoteEdit(id: Long) {
+        val note = noteStore.item(id) ?: return
+        if (_uiState.value.panel != PanelMode.NOTES) onPanelChange(PanelMode.NOTES)
+        if (_uiState.value.panel != PanelMode.NOTES) return
+        if (note.locked || note.body.length > NoteEdit.EDITOR_MAX_LENGTH) onNoteOpen(id) else onNoteEditStart(id, line = null)
+    }
+
+    /**
      * A passage held (#1099): its note in the editor with the caret on the
      * match, rather than the note's reading view to find it again in. A note
      * past the editor's size opens to read, as a tap on it would.
@@ -63578,6 +63590,12 @@ open class WMKeyboardService : InputMethodService() {
 
     fun onClipboardItemTapped(item: com.wasimaster.wmkeyboard.core.clipboard.ClipItem) {
         if (!isClipboardAccessible()) return
+        // A note under the Notes chip (#612): its whole text, as the Notes tool types it.
+        if (item.isNote) {
+            onNoteInsert(item.noteId)
+            closePanelAfterInsertIfEnabled()
+            return
+        }
         vibrate()
         when (item.kind) {
             ClipKind.IMAGE -> commitImageClip(item)
@@ -64805,6 +64823,7 @@ open class WMKeyboardService : InputMethodService() {
         onNotePassageOpen = ::onClipNotePassageOpen,
         onEditSave = ::onClipEditSave,
         onEditCancel = ::onClipEditCancel,
+        onEditSwitch = ::onClipEditSwitch,
         onViewToggle = ::onClipboardViewToggle,
         onUndoDelete = ::onClipboardUndoDelete,
         onUndoDismiss = ::onClipboardUndoDismiss,
@@ -65384,7 +65403,7 @@ open class WMKeyboardService : InputMethodService() {
 
     fun onClipboardQr(item: com.wasimaster.wmkeyboard.core.clipboard.ClipItem) {
         if (!isClipboardAccessible() || !item.kind.isTextual || item.sensitive) return
-        val current = clipboardStore.items().firstOrNull { it.id == item.id } ?: return
+        val current = if (item.isNote) item else clipboardStore.items().firstOrNull { it.id == item.id } ?: return
         val text = current.text.trim().takeIf { it.isNotEmpty() } ?: return
         onPanelChange(PanelMode.QR_GEN)
         if (_uiState.value.panel != PanelMode.QR_GEN) return
@@ -65397,7 +65416,7 @@ open class WMKeyboardService : InputMethodService() {
      */
     fun onClipboardSearch(item: com.wasimaster.wmkeyboard.core.clipboard.ClipItem, wikipedia: Boolean) {
         if (!isClipboardAccessible() || !item.kind.isTextual || item.sensitive) return
-        val current = clipboardStore.items().firstOrNull { it.id == item.id } ?: return
+        val current = if (item.isNote) item else clipboardStore.items().firstOrNull { it.id == item.id } ?: return
         val text = current.text.trim().replace(Regex("\\s+"), " ").take(CLIP_SEARCH_MAX).takeIf { it.isNotEmpty() } ?: return
         val panel = if (wikipedia) PanelMode.WIKIPEDIA else PanelMode.WEB_SEARCH
         // The Wikipedia panel runs a staged term as it opens; web search is run below.
@@ -65431,6 +65450,10 @@ open class WMKeyboardService : InputMethodService() {
      * card is a frame old and a clip can expire under the finger.
      */
     fun onClipEditStart(item: com.wasimaster.wmkeyboard.core.clipboard.ClipItem) {
+        if (item.isNote) {
+            onClipNoteEdit(item.noteId)
+            return
+        }
         if (!isClipboardAccessible() || !item.clipEditable) return
         val current = clipboardStore.items().firstOrNull { it.id == item.id } ?: return
         if (!current.clipEditable) return
@@ -65510,20 +65533,41 @@ open class WMKeyboardService : InputMethodService() {
      * them to a timer they could not see would be the worse surprise.
      */
     fun onClipEditSave() {
+        if (saveClipEdit() != null) vibrate()
+    }
+
+    /**
+     * The button at the end of the editor's box (#612): saves, as Save does,
+     * and opens the clip's other editor, its tags from its text or the other
+     * way round. A search the first was opened from is still where the second
+     * goes back to: saving reopens it, and the second takes it from there.
+     */
+    fun onClipEditSwitch() {
+        if (!isClipboardAccessible()) return
         val edit = _uiState.value.clipEdit ?: return
+        val id = saveClipEdit() ?: return
+        val clip = clipboardStore.items().firstOrNull { it.id == id } ?: return
+        if (edit.tags) onClipEditStart(clip) else onClipTagsStart(clip)
+    }
+
+    /**
+     * [onClipEditSave]'s work: the id of the clip that now holds the draft,
+     * which is a new one when the clip had expired. Null when there was
+     * nothing to save, and the editor is still open.
+     */
+    private fun saveClipEdit(): Long? {
+        val edit = _uiState.value.clipEdit ?: return null
         if (edit.tags) {
-            vibrate()
             if (clipboardStore.setTags(edit.id, com.wasimaster.wmkeyboard.core.clipboard.parseClipTags(edit.draft))) {
                 saveClipboardSoon()
             }
             _uiState.update { backToClipSearch(it.copy(clipEdit = null, clipboardItems = clipboardStore.items()), edit.returnQuery) }
-            return
+            return edit.id
         }
-        if (edit.draft.isBlank()) return
-        vibrate()
+        if (edit.draft.isBlank()) return null
         if (!edit.canSave) {
             _uiState.update { backToClipSearch(it.copy(clipEdit = null), edit.returnQuery) }
-            return
+            return edit.id
         }
         val saved = clipboardStore.editText(edit.id, edit.draft)
             ?: clipboardStore.add(edit.draft)
@@ -65553,6 +65597,7 @@ open class WMKeyboardService : InputMethodService() {
                 edit.returnQuery,
             )
         }
+        return saved?.id ?: edit.id
     }
 
     /**

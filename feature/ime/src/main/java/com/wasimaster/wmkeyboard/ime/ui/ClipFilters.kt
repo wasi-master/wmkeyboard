@@ -30,6 +30,9 @@ internal enum class ClipChipState {
  *   them set it is either: Text and Links is every text clip and every link.
  * - [notKinds]: none of these, so Pinned and Not links is the pinned clips
  *   that are not links.
+ * - [ClipFilter.NOTES] in [kinds] lists the user's notes too, which are not
+ *   clips (#612); alone, only them. In [notKinds] it leaves their passages
+ *   out of a search.
  * - [ClipFilter.DUPLICATES] in [kinds] keeps the clips that share their text
  *   with another of the ones left; in [notKinds], the ones that don't.
  * - [tags]: any of them (#bug and #critical is the clips tagged either).
@@ -140,6 +143,11 @@ internal data class ClipFilters(
     fun withOnlyTag(tag: String?): ClipFilters =
         copy(tags = listOfNotNull(tag), notTags = emptyList())
 
+    /** Without the Notes chip, for a history that has no notes to list: there is no chip to undo it. */
+    fun withoutNotes(): ClipFilters =
+        if (ClipFilter.NOTES !in kinds && ClipFilter.NOTES !in notKinds) this
+        else copy(kinds = kinds - ClipFilter.NOTES, notKinds = notKinds - ClipFilter.NOTES)
+
     /** The kind row as it is, without any tag: what the panel keeps for next time (#1084). */
     fun withoutTags(): ClipFilters = copy(tags = emptyList(), notTags = emptyList())
 
@@ -161,10 +169,21 @@ internal data class ClipFilters(
         val wanted = kinds.filter { it.isKind }
         if (wanted.isNotEmpty() && wanted.none { it.matches(item) }) return false
         if (notKinds.any { it.isKind && it.matches(item) }) return false
-        if (tags.isNotEmpty() && tags.none { item.carries(it) }) return false
-        if (notTags.any { item.carries(it) }) return false
-        return true
+        return admitsTags(item)
     }
+
+    private fun admitsTags(item: ClipItem): Boolean =
+        (tags.isEmpty() || tags.any { item.carries(it) }) && notTags.none { item.carries(it) }
+
+    /**
+     * Whole notes join the history (#612): only with the Notes chip on, and
+     * never among duplicates, which are clips. The chip alone shows the notes
+     * and no clip; with another kind beside it, both.
+     */
+    val listsNotes: Boolean get() = ClipFilter.NOTES in kinds && ClipFilter.DUPLICATES !in kinds
+
+    /** Whether the row lets a note drawn as a clip through, while [listsNotes]: a note has pins and tags of its own. */
+    fun admitsNoteClip(item: ClipItem): Boolean = scope.matches(item) && admitsTags(item)
 
     /** The clips of [items] the row lets through, in their order; duplicates in their groups. */
     fun apply(items: List<ClipItem>): List<ClipItem> {
@@ -183,20 +202,22 @@ internal data class ClipFilters(
     /**
      * The search lists the notes' passages too (#1104): a note is text, never a
      * pin, a link or a picture, and never a copy of a clip. So no scope, no
-     * duplicates, and among the kinds only Text, and Text not left out.
+     * duplicates, and among the kinds only Notes, or Text with neither left
+     * out.
      */
     val admitsNotes: Boolean
-        get() = scope == ClipFilter.ALL &&
-            ClipFilter.DUPLICATES !in kinds &&
-            (kinds.isEmpty() || ClipFilter.TEXT in kinds) &&
-            ClipFilter.TEXT !in notKinds
+        get() = when {
+            scope != ClipFilter.ALL || ClipFilter.DUPLICATES in kinds || ClipFilter.NOTES in notKinds -> false
+            ClipFilter.NOTES in kinds -> true
+            else -> (kinds.isEmpty() || ClipFilter.TEXT in kinds) && ClipFilter.TEXT !in notKinds
+        }
 }
 
 /** All, Pinned and Unpinned, which only one of is set at a time (#1187). */
 internal val ClipFilter.isScope: Boolean
     get() = this == ClipFilter.ALL || this == ClipFilter.PINNED || this == ClipFilter.UNPINNED
 
-/** Text, Links, Images and Files: what a clip is, one of them each. */
+/** Text, Links, Images and Files: what a clip is, one of them each. And Notes, which no clip is. */
 internal val ClipFilter.isKind: Boolean
     get() = !isScope && this != ClipFilter.DUPLICATES
 

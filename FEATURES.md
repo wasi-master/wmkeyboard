@@ -2440,6 +2440,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
   - Search inside the panel `uncommon`
     - Search pill captures keystrokes instead of typing into the field — Panel shrinks to 132dp while searching; same trick as emoji search
     - Searchable text beyond the clip's own — File name, link-preview title/description/site, source app and MIME subtype
+    - Notes filter chip (#612) — whole notes drawn as clips (NoteClips, negative ids) while searchNotes is on; tap types the note, hold offers Edit (notes editor) and the text actions only; combines with kinds, Pinned and tags
     - Clips with no text findable by what they are — Kind words "image picture screenshot", "folder directory", "video movie" indexed
     - One matchesQuery predicate shared by the panel filter and store.search
     - Other forms of the query's words after the literal hits — "meetings" finds "meeting at 5" (clipStemMatcher, keyboard language else script); off for a regex search

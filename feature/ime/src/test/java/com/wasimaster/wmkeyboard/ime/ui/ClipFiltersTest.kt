@@ -2,6 +2,10 @@ package com.wasimaster.wmkeyboard.ime.ui
 
 import com.wasimaster.wmkeyboard.core.clipboard.ClipItem
 import com.wasimaster.wmkeyboard.core.clipboard.ClipKind
+import com.wasimaster.wmkeyboard.core.notes.Note
+import com.wasimaster.wmkeyboard.ime.NoteClips
+import com.wasimaster.wmkeyboard.ime.isNote
+import com.wasimaster.wmkeyboard.ime.noteId
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
@@ -155,6 +159,39 @@ class ClipFiltersTest {
         val opened = ClipFilters(kinds = setOf(ClipFilter.TEXT), notTags = listOf("x")).withOnlyTag("survey")
         assertEquals(ClipFilters(kinds = setOf(ClipFilter.TEXT), tags = listOf("survey")), opened)
         assertEquals(ClipFilters(kinds = setOf(ClipFilter.TEXT)), opened.withOnlyTag(null))
+    }
+
+    @Test fun `the Notes chip lists notes, alone or beside clips (#612)`() {
+        val notes = NoteClips.of(
+            listOf(
+                Note(id = 1, body = "plain body", tags = listOf("Bug"), updatedAt = 10),
+                Note(id = 2, title = "List", body = "- one", pinned = true, updatedAt = 5),
+                Note(id = 3, body = "secret", locked = true),
+                Note(id = 4, body = "  "),
+            ),
+        )
+        assertEquals(listOf(1L, 2L), notes.map { it.noteId })
+        assertTrue(notes.all { it.isNote } && history.none { it.isNote })
+        assertEquals(listOf("plain body", "List\n- one"), notes.map { it.text })
+
+        val alone = ClipFilters().tapped(ClipFilter.NOTES)
+        assertTrue(alone.listsNotes)
+        assertTrue(alone.admitsNotes)
+        assertEquals(emptyList<Long>(), alone.ids())
+        assertEquals(listOf(1L, 2L), notes.filter(alone::admitsNoteClip).map { it.noteId })
+        // With a kind of clip beside it, both; with Pinned or a tag, the notes that have it.
+        assertEquals(listOf(2L, 5L), alone.held(ClipFilter.LINKS).ids())
+        assertEquals(listOf(2L), notes.filter(alone.held(ClipFilter.PINNED)::admitsNoteClip).map { it.noteId })
+        assertEquals(listOf(1L), notes.filter(alone.tappedTag("bug")::admitsNoteClip).map { it.noteId })
+        // Not Notes takes the passages out of a search, and no clip with them.
+        val without = alone.tapped(ClipFilter.NOTES)
+        assertFalse(without.listsNotes || without.admitsNotes)
+        assertEquals(history.map { it.id }, without.ids())
+        assertFalse(alone.held(ClipFilter.DUPLICATES).listsNotes)
+        assertTrue(alone.withoutNotes().isEmpty)
+
+        assertEquals(listOf(2L, 1L), NoteClips.sorted(notes, pinsInPlace = false, oldestFirst = false).map { it.noteId })
+        assertEquals(listOf(1L, 2L), NoteClips.sorted(notes, pinsInPlace = true, oldestFirst = false).map { it.noteId })
     }
 
     @Test fun `notes join a search only under filters a note can meet`() {
