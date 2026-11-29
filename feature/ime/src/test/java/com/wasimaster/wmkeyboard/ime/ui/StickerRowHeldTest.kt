@@ -12,8 +12,11 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 
-/** When the sticker row keeps its height while empty, and who recomposes for an offer (#1626). */
+/** When the sticker row keeps its height while empty, and who recomposes for an offer (#1626). Robolectric for ClipDescription. */
+@RunWith(RobolectricTestRunner::class)
 class StickerRowHeldTest {
 
     private val noDynamic = DynamicStickerSettings(enabled = false)

@@ -40,11 +40,13 @@ import org.robolectric.Shadows.shadowOf
  * refusal:
  *  - the recording [InputConnection], which is the one that would catch a
  *    committed word;
- *  - a live glide preview planted in the state before the stroke. Every path
+ *  - a word on the keys planted in the state before the stroke. Every path
  *    past the gate — commit, cancel, possessive — goes through
  *    `clearGlidePreview`, so the sentinel surviving is proof that nothing
  *    downstream of the gate ran at all. That is what catches the two guards
- *    whose fall-through commits nothing even when deleted.
+ *    whose fall-through commits nothing even when deleted. It is not the
+ *    stroke's own preview, which a refusal takes down itself; the last test
+ *    here covers that.
  *
  * Deliberately not covered: the typing-test branch of `glideAllowed`, where the
  * test's own switch overrules the field and the word never reaches it (there is
@@ -67,23 +69,31 @@ class GlideGatingTest {
      *
      * The two arguments that are load-bearing rather than tidy live on
      * [glideReadyState], with the reason each one is there. What this adds is
-     * the sentinel: a stroke that got past the gate clears all three preview
-     * fields on its way through, whatever it goes on to type, so their survival
+     * the sentinel: a stroke that got past the gate clears the words on the
+     * keys on its way through, whatever it goes on to type, so their survival
      * is the tripwire for the guards whose fall-through commits nothing even
-     * when deleted.
+     * when deleted. [preview] plants the stroke's own preview as well, as one
+     * drawn before the gate shut leaves it.
      */
     private fun readyToGlide(
         glideReady: Boolean = true,
         settings: KeyboardSettings = KeyboardSettings(learnFromTyping = false),
         secureField: Boolean = false,
         fieldKind: FieldKind = FieldKind.TEXT,
+        preview: Boolean = false,
     ) = glideReadyState(
         glideReady = glideReady,
         settings = settings,
         secureField = secureField,
         fieldKind = fieldKind,
         octopusGlide = octopusSentinel(SENTINEL, kind = OctopusKind.COMPLETION),
-    ).copy(glideStroke = GlideStrokeUi(glideWord = SENTINEL, glideChoices = listOf(SENTINEL)))
+    ).copy(
+        glideStroke = if (preview) {
+            GlideStrokeUi(glideWord = SENTINEL, glideChoices = listOf(SENTINEL))
+        } else {
+            GlideStrokeUi()
+        },
+    )
 
     /** Both tripwires, field first. [reason] names the gate under test. */
     private fun assertRefused(
@@ -224,7 +234,7 @@ class GlideGatingTest {
      */
     @Test
     fun `a cancelled pick takes the stroke's preview down`() {
-        val (service, editor, _) = glideKeyboard(readyToGlide())
+        val (service, editor, _) = glideKeyboard(readyToGlide(preview = true))
 
         service.onGesture(straightStroke(), glideKeyGrid(), GLIDE_KEY_WIDTH, GlideVerdict.Cancel)
         settle { editor.typed.isNotEmpty() }
@@ -270,8 +280,37 @@ class GlideGatingTest {
         assertRefused("no keys", editor, service, seeded)
     }
 
+    /**
+     * Reddens if `retireUnglidedStroke` goes from either entry point.
+     *
+     * The field can stop taking glides while the finger is down, and only the
+     * lift retires what the stroke has put on screen. Refused without it, the
+     * word stayed on the strip in the next field.
+     */
+    @Test
+    fun `a refused stroke takes its own preview down and types nothing`() {
+        for (chained in listOf(false, true)) {
+            val name = if (chained) "chained" else "one word"
+            val (service, editor, _) = glideKeyboard(readyToGlide(glideReady = false, preview = true))
+
+            if (chained) {
+                service.onGestureWords(
+                    listOf(straightStroke()), glideKeyGrid(), GLIDE_KEY_WIDTH, GlideVerdict.Word(word),
+                )
+            } else {
+                service.onGesture(straightStroke(), glideKeyGrid(), GLIDE_KEY_WIDTH, GlideVerdict.Word(word))
+            }
+            settle { editor.typed.isNotEmpty() }
+
+            assertEquals("$name: the refused stroke reached the field", "", editor.typed)
+            val state = service.uiState.value
+            assertNull("$name: the word outlived the refused stroke", state.glideWord)
+            assertEquals(name, emptyList<String>(), state.glideChoices)
+        }
+    }
+
     private companion object {
-        /** Planted in the preview fields, and looked for afterwards. */
+        /** Planted in the state before a stroke, and looked for afterwards. */
         const val SENTINEL = "STALE"
     }
 }

@@ -4,6 +4,7 @@ import android.content.ComponentName
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -20,6 +21,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.wasimaster.wmkeyboard.core.settings.KeyboardSettings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -56,8 +58,14 @@ class RetypeBarButtonTest {
 
     private fun show(direction: LayoutDirection): () -> Int {
         var presses = 0
+        val theme = defaultKbTheme(
+            scheme = lightColorScheme(),
+            dark = false,
+            amoled = false,
+            settings = KeyboardSettings(),
+        )
         compose.setContent {
-            CompositionLocalProvider(LocalLayoutDirection provides direction) {
+            CompositionLocalProvider(LocalKbTheme provides theme, LocalLayoutDirection provides direction) {
                 Box(Modifier.height(48.dp)) {
                     RetypeBarButton(SuggestionHoldCallbacks(onRetype = { presses++ }))
                 }

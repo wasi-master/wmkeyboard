@@ -58,7 +58,8 @@ class EmojiPhraseLearningTest {
         before.split(' ').forEach { word(service, it) }
         call(service, "learnEmoji", HEART)
         word(service, "see")
-        call(service, "flushLearningBuffer", true)
+        // Verified, and not saved: the stores here have no files.
+        call(service, "flushLearningBuffer", true, false)
     }
 
     @Test
