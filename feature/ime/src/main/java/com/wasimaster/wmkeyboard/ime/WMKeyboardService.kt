@@ -24490,6 +24490,24 @@ open class WMKeyboardService : InputMethodService() {
     }
 
     /**
+     * The text a snippet's trigger is looked for in while [typed] composes:
+     * the word as the field shows it, or null where no trigger can be meant.
+     *
+     * The buffer itself on an ordinary board. On one that builds its letters
+     * out of the keys (Hangul, Telex, Avro, an imported input method) or
+     * guesses them from shared keys (T9, Compact QWERTY), the buffer is how
+     * the word was keyed and the trigger is the word (#1615). Null on a
+     * conversion board, whose reading is not yet the text it will become;
+     * those offer a chip instead ([conversionShortcuts]).
+     */
+    private fun triggerText(state: KeyboardUiState, typed: String): String? = when {
+        typed.isEmpty() || state.composer.isConversion -> null
+        state.composer.isTransliterating || state.layouts.ambiguousKeys ->
+            composedPreview(state, typed).takeIf { it.isNotEmpty() }
+        else -> typed
+    }
+
+    /**
      * Commits the composing region. In Avro mode the top phonetic
      * suggestion wins (dictionary sibling over literal); in English mode
      * autocorrect may replace the typed word. Returns true if anything
@@ -24609,24 +24627,27 @@ open class WMKeyboardService : InputMethodService() {
         // plain "db" would shadow "gr db"; a literal trigger then beats a
         // pattern, so a careless `^(.+)$` cannot shadow the whole list.
         //
-        // All three are skipped for transliterating/conversion composers
-        // (Pinyin, Vietnamese, …) — their buffer holds an input spelling, not
-        // the trigger the user meant to type. All three also come before
-        // apostrophes and autocorrect, so a trigger is matched as it was
-        // actually typed.
-        if (!state.composer.isTransliterating && !state.composer.isConversion) {
-            if (tryPrefixExpansion(ic, typed)) return true
+        // All three are matched against the word in the field, which is not
+        // the buffer on a board that builds its letters out of the keys: ㅎㅅ
+        // is the trigger on a Korean one and tối on a Telex one, whatever keys
+        // spelled them (#1615, see [triggerText]). A conversion board is left
+        // out, its reading being on the way to another word. All three also
+        // come before apostrophes and autocorrect, so a trigger is matched as
+        // it was actually typed.
+        val trigger = triggerText(state, typed)
+        if (trigger != null) {
+            if (tryPrefixExpansion(ic, trigger)) return true
             // A trigger that asks first has already put its chip on the strip
             // (see [refreshSnippetOffer]); the word it matched commits as
             // ordinary text, and the offer goes with it.
-            val snippet = snippetStore.matchTrigger(typed)?.takeIf { !snippetStore.offers(it) }
+            val snippet = snippetStore.matchTrigger(trigger)?.takeIf { !snippetStore.offers(it) }
             if (snippet != null) {
                 val expanded = SnippetStore.expandWithCursor(
                     snippet.text,
                     context = snippetContext(ic),
-                    casing = SnippetStore.casingFor(snippet, typed),
+                    casing = SnippetStore.casingFor(snippet, trigger),
                 )
-                if (takeOverSnippet(ic, snippet.image, expanded, typed)) return true
+                if (takeOverSnippet(ic, snippet.image, expanded, trigger)) return true
                 commitSplitAtCaret(ic, expanded.text, expanded.cursorOffset)
                 afterSnippetExpansion(
                     inserted = expanded.text,
@@ -24635,14 +24656,14 @@ open class WMKeyboardService : InputMethodService() {
                 )
                 publishSwapSet(
                     snippet = snippet,
-                    typed = typed,
+                    typed = trigger,
                     inserted = expanded.text,
                     insertedCaret = expanded.cursorOffset,
                     original = null,
                 )
                 return true
             }
-            if (expandPatterns && tryPatternExpansion(ic, typed, state)) return true
+            if (expandPatterns && tryPatternExpansion(ic, trigger, state)) return true
         }
         // Conversion IME (Pinyin, Japanese): flush the whole reading as a
         // sequence of best candidates, each consuming its own syllables, so the
@@ -25352,8 +25373,9 @@ open class WMKeyboardService : InputMethodService() {
         endedBySpace: Boolean = false,
     ): Boolean {
         if (composing.isNotEmpty() || secureFieldRefusesSnippets(state) || state.nullField) return false
-        if (state.composer.isTransliterating || state.composer.isConversion) return false
-        val digitLedOnly = state.composesWords
+        if (state.composer.isConversion) return false
+        // A composer builds its words in the buffer whatever the field asked for.
+        val digitLedOnly = state.composesWords || state.composer.isTransliterating
         val prefixes = snippetStore.hasPrefixTriggers()
         if (digitLedOnly && !snippetStore.hasDigitLedTriggers() && !prefixes) return false
         if (snippetStore.expandingTriggers().isEmpty() && !prefixes) return false
@@ -25483,35 +25505,39 @@ open class WMKeyboardService : InputMethodService() {
      * way the trigger then stands, since an immediate trigger is never looked
      * up again when the word ends.
      *
-     * Same refusals as the other trigger paths: none while a composer is
-     * spelling something else (transliteration, conversion, a phonetic or an
-     * ambiguous board), and none in a password field unless the user allowed
-     * snippets there.
+     * A board that builds its letters by fixed rules (Hangul, Telex) is read
+     * by the letters it built (#1615). One that guesses the word as it goes is
+     * refused, since a guess on the way to another word would fire the trigger:
+     * conversion, a phonetic board and one with several letters to a key. And
+     * none in a password field unless the user allowed snippets there.
      */
     private fun tryImmediateExpansion(ic: InputConnection, typed: String, state: KeyboardUiState): Boolean {
         if (typed.isEmpty() || !snippetStore.hasImmediateTriggers()) return false
         if (secureFieldRefusesSnippets(state) || state.nullField) return false
-        if (state.composer.isTransliterating || state.composer.isConversion ||
-            state.composer.phoneticLanguage != null || state.layouts.ambiguousKeys
+        if (state.composer.isConversion || state.composer.phoneticLanguage != null ||
+            state.composer.completionLanguage != null || state.layouts.ambiguousKeys
         ) {
             return false
         }
-        if (!snippetStore.couldFinishImmediate(typed.last(), composing)) return false
+        // What the field shows of the buffer, which is what is matched and what
+        // is deleted; a key that went straight in is its own last letter.
+        val shown = triggerText(state, composing.toString()).orEmpty()
+        if (!snippetStore.couldFinishImmediate(shown.lastOrNull() ?: typed.last(), shown)) return false
         // One character past the longest trigger: what stands in front of it
         // decides both the word boundary and the escape.
         val want = minOf(snippetStore.immediateReach(), IMMEDIATE_TRIGGER_LOOKBACK) + 1
         val read = ic.getTextBeforeCursor(want, 0)?.toString() ?: return false
         // A buffer the field does not show yet would be deleted from the wrong
         // place, so the field has to agree with it before anything is matched.
-        if (composing.isNotEmpty() && !read.endsWith(composing)) return false
+        if (!read.endsWith(shown)) return false
         val hit = snippetStore.matchImmediate(read) ?: return false
         val consumed = read.takeLast(hit.typed.length)
         val escape = state.settings.suggestionStrip.snippetEscape.firstOrNull()
         val ahead = read.getOrNull(read.length - consumed.length - 1)
         // A buffer reaching back past the trigger would reach past the escape
         // too, and that is a word the escape is inside, not one it stands before.
-        if (escape != null && ahead == escape && composing.length <= consumed.length) {
-            dropImmediateEscape(ic, consumed)
+        if (escape != null && ahead == escape && shown.length <= consumed.length) {
+            dropImmediateEscape(ic, consumed, shown)
             return true
         }
         val expanded = SnippetStore.expandWithCursor(
@@ -25555,12 +25581,11 @@ open class WMKeyboardService : InputMethodService() {
 
     /**
      * Takes the escape character in front of [consumed] out of the field and
-     * leaves the trigger exactly as typed. A word still composing stays
-     * composing, so the strip and the next letter carry on as if the escape
-     * had never been there.
+     * leaves the trigger exactly as typed. A word still composing, [buffered]
+     * as the field shows it, stays composing, so the strip and the next letter
+     * carry on as if the escape had never been there.
      */
-    private fun dropImmediateEscape(ic: InputConnection, consumed: String) {
-        val buffered = composing.toString()
+    private fun dropImmediateEscape(ic: InputConnection, consumed: String, buffered: String) {
         ic.beginBatchEdit()
         ic.finishComposingText()
         revision = null
@@ -26008,18 +26033,18 @@ open class WMKeyboardService : InputMethodService() {
         }
         // The chip needs a strip to sit on, so a field that asked for a quiet
         // one gets neither the offer nor the expansion behind it. Same fields
-        // [tryPatternExpansion] stays out of, for the same reason. A composing
-        // buffer holding an input spelling (Avro, Pinyin) is not a trigger and
-        // not a word a pattern can read.
+        // [tryPatternExpansion] stays out of, for the same reason. A conversion
+        // reading (Pinyin) is not a trigger and not a word a pattern can read.
         // The number pad over a text field still has the strip (#815).
         val allowed = snippetChipField(state) && !snippetChipsBarred(state) &&
             !state.fieldNoSuggestions && (state.panel == PanelMode.NONE || state.panel == PanelMode.NUMPAD) &&
-            !state.composer.isTransliterating && !state.composer.isConversion
+            !state.composer.isConversion
         if (!allowed) {
             publishSnippetOffer(null)
             return
         }
-        val typed = composing.toString()
+        // The word in the field, as the commit matches it.
+        val typed = triggerText(state, composing.toString()).orEmpty()
         val trigger = typed
             .takeIf { it.isNotEmpty() && snippetStore.hasConfirmTriggers() }
             ?.let { snippetStore.matchTrigger(it) }
@@ -26613,7 +26638,7 @@ open class WMKeyboardService : InputMethodService() {
             // The buffer is the span. Nothing follows it — a terminator would
             // have committed it — so the only question is whether it is still
             // the word the chip was offering for.
-            if (composing.toString() != offer.consumed) {
+            if (triggerText(_uiState.value, composing.toString()) != offer.consumed) {
                 clearSnippetOffer()
                 return
             }
