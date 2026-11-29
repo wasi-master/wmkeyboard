@@ -9,9 +9,9 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.fillMaxSize
@@ -37,6 +37,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -843,9 +844,11 @@ private fun FloatingButtonPreview(button: SummonButtonSettings) {
                 .clip(RoundedCornerShape(24.dp))
                 .background(colors.surfaceContainerHighest)
                 .alpha(if (button.enabled) 1f else 0.55f),
+            // The button rests on the same side of the screen in every language.
+            contentAlignment = AbsoluteAlignment.TopLeft,
         ) {
-            // Lines standing in for an app's content.
-            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            // Lines standing in for an app's content, which do follow the language.
+            Column(Modifier.align(Alignment.TopStart).padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 listOf(0.7f, 0.9f, 0.5f, 0.8f, 0.6f, 0.85f).forEach { width ->
                     Box(
                         Modifier
@@ -894,7 +897,7 @@ private fun FloatingButtonPreview(button: SummonButtonSettings) {
                     hovered = i == 0,
                     sizeDp = item,
                     roundness = button.cornerRoundness,
-                    modifier = Modifier.offset {
+                    modifier = Modifier.absoluteOffset {
                         IntOffset((center.x - labelHalf).roundToInt(), (center.y - itemHalf).roundToInt())
                     },
                 )
@@ -909,7 +912,7 @@ private fun FloatingButtonPreview(button: SummonButtonSettings) {
                     lengthDp = button.pillLengthDp,
                     onLeft = onLeft,
                     modifier = Modifier
-                        .offset {
+                        .absoluteOffset {
                             IntOffset(
                                 (if (onLeft) 0f else widthPx - thick).roundToInt(),
                                 (anchor.y - length / 2).roundToInt(),
@@ -926,7 +929,7 @@ private fun FloatingButtonPreview(button: SummonButtonSettings) {
                     sizeDp = disc,
                     roundness = button.cornerRoundness,
                     modifier = Modifier
-                        .offset { IntOffset((anchor.x - half).roundToInt(), (anchor.y - half).roundToInt()) }
+                        .absoluteOffset { IntOffset((anchor.x - half).roundToInt(), (anchor.y - half).roundToInt()) }
                         .alpha(button.opacity),
                 )
             }

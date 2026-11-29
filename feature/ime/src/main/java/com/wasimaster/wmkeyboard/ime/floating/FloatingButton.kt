@@ -26,6 +26,7 @@ import android.widget.FrameLayout
 import android.widget.Toast
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -1406,7 +1407,7 @@ internal class FloatingButton(
                             // Flat against its edge; the rest of the window is touch area (#1137).
                             Box(
                                 Modifier.fillMaxSize(),
-                                contentAlignment = if (face.pillOnLeft) Alignment.CenterStart else Alignment.CenterEnd,
+                                contentAlignment = if (face.pillOnLeft) AbsoluteAlignment.CenterLeft else AbsoluteAlignment.CenterRight,
                             ) {
                                 FloatingEdgePill(
                                     style = face.style,

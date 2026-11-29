@@ -16,6 +16,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
@@ -35,6 +36,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
@@ -526,7 +528,11 @@ fun floatingSlotWidthDp(sizeDp: Int): Int = maxOf(FLOATING_MENU_LABEL_DP, sizeDp
  * out of the button as [FloatingMenuState.animation] has them (#923), and in
  * the button's place a close disc, or inside a category a back one.
  * [anchor] and the slots' [FloatingMenuState.centers] are in the window's own
- * pixels.
+ * pixels, counted from its left edge in every language: that is how the
+ * button is placed and how a sliding finger finds a slot. So everything here
+ * starts from the top left and moves by an absolute offset. Placed from the
+ * start edge instead, an Arabic or Hebrew phone drew the ring mirrored, away
+ * from the button, while a slide still picked the slots where they belonged.
  */
 @Composable
 internal fun FloatingMenuContent(
@@ -564,6 +570,7 @@ internal fun FloatingMenuContent(
             .graphicsLayer { alpha = scrim.value }
             .background(Color.Black.copy(alpha = 0.28f))
             .clickable(interactionSource = noRipple, indication = null, onClick = onClose),
+        contentAlignment = AbsoluteAlignment.TopLeft,
     ) {
         val origin = state.windowOrigin
         val anchor = state.anchor - origin
@@ -608,7 +615,7 @@ internal fun FloatingMenuContent(
                 active = item.active,
                 floating = floating,
                 modifier = Modifier
-                    .offset {
+                    .absoluteOffset {
                         val at = floatingSlotPosition(animation, anchor, target, travel.value)
                         IntOffset((at.x - labelHalf).roundToInt(), (at.y - itemHalf).roundToInt())
                     }
@@ -677,7 +684,7 @@ internal fun FloatingMenuContent(
             roundness = state.roundness,
             contentDescription = stringResource(if (back) R.string.ime_floating_back_menu else R.string.ime_floating_close_menu),
             modifier = Modifier
-                .offset {
+                .absoluteOffset {
                     val half = with(density) { (state.buttonSizeDp.dp / 2).toPx() }
                     IntOffset((anchor.x - half).roundToInt(), (anchor.y - half).roundToInt())
                 }
@@ -914,13 +921,14 @@ internal fun FloatingPickHint(label: String) {
  * finger: above the ring, or below it for a swipe upward. Up from the moment
  * the finger leaves the button until it lets go, in a window that takes no
  * touches. [FloatingFlickGuideState.anchor] and the slots' centres are in
- * screen pixels, drawn less the window's own corner.
+ * screen pixels, drawn less the window's own corner, from the left in every
+ * language as in [FloatingMenuContent].
  */
 @Composable
 internal fun FloatingFlickGuide(state: FloatingFlickGuideState) {
     val density = LocalDensity.current
     val shown by animateFloatAsState(if (state.shown) 1f else 0f, tween(140), label = "flick-guide")
-    Box(Modifier.fillMaxSize()) {
+    Box(Modifier.fillMaxSize(), contentAlignment = AbsoluteAlignment.TopLeft) {
         val origin = state.windowOrigin
         val labelHalf = with(density) { (floatingSlotWidthDp(state.itemSizeDp).dp / 2).toPx() }
         val itemHalf = with(density) { (state.itemSizeDp.dp / 2).toPx() }
@@ -942,7 +950,7 @@ internal fun FloatingFlickGuide(state: FloatingFlickGuideState) {
                     roundness = state.roundness,
                     active = slot.active,
                     modifier = Modifier
-                        .offset { IntOffset((at.x - labelHalf).roundToInt(), (at.y - itemHalf).roundToInt()) }
+                        .absoluteOffset { IntOffset((at.x - labelHalf).roundToInt(), (at.y - itemHalf).roundToInt()) }
                         .graphicsLayer {
                             alpha = shown * dim
                             val grow = 0.7f + 0.3f * shown
