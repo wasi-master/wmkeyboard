@@ -8,6 +8,12 @@ name: Mozc dictionaries
 # MozcData.kt is done by hand. See native/mozc-jni/README.md.
 on:
   workflow_dispatch:
+    inputs:
+      jobs:
+        description: Which jobs to run
+        type: choice
+        options: [all, dictionaries, zenz]
+        default: all
 
 permissions:
   contents: read
@@ -26,6 +32,7 @@ env:
 jobs:
   dictionaries:
     name: Build and check the dictionaries
+    if: inputs.jobs != 'zenz'
     runs-on: ubuntu-24.04
     timeout-minutes: 330
     env:
@@ -119,6 +126,7 @@ jobs:
 
   zenz:
     name: Check zenz on libwmllama
+    if: inputs.jobs != 'dictionaries'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     env:

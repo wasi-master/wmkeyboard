@@ -34,7 +34,10 @@ cp "$(ls "$NDK"/toolchains/llvm/prebuilt/*/sysroot/usr/include/jni.h | head -1)"
 # the speed measured here is that library's kernels, not the ARMv8.0 ones.
 ARCH_FLAGS=()
 case "$(uname -m)" in arm64|aarch64) ARCH_FLAGS=(-DGGML_CPU_ARM_ARCH=armv8.2-a+dotprod+fp16) ;; esac
+# Position-independent: on Linux the static parts cannot be linked into the
+# shared library otherwise. The NDK and macOS compile that way already.
 cmake -S "$HERE" -B "$OUT/build" -G Ninja -DCMAKE_BUILD_TYPE=Release "${ARCH_FLAGS[@]}" \
+    -DCMAKE_POSITION_INDEPENDENT_CODE=ON \
     -DLLAMA_SRC="$SRC" -DWM_LLAMA_BUILD="$LLAMA_BUILD" -DWM_LLAMA_COMMIT="$LLAMA_SHORT" -DWM_GPU="${WM_GPU:-}" \
     -DCMAKE_CXX_FLAGS="-I$OUT/jni" \
     > "$OUT/configure.log" 2>&1 || { tail -30 "$OUT/configure.log"; exit 1; }
