@@ -170,7 +170,8 @@ internal fun ContinuousEmojiGrid(
         },
     )
     ScrollFocusIntoView(focused) { grid.revealItem(it) }
-    val clearRecents = state.settings.emojiClearRecentsButton && session.historyMode == EmojiTabMode.RECENTS
+    // With Both as well, whose history here is the recents; the paged tab has it in both too.
+    val clearRecents = state.settings.emojiClearRecentsButton && session.historyMode != EmojiTabMode.MOST_USED
     LazyVerticalGrid(
         state = grid,
         columns = session.columns,
