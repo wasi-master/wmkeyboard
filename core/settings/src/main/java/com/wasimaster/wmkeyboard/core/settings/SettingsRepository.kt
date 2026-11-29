@@ -4232,6 +4232,95 @@ data class WebSearchSettings(
     val wikiSource: WikiSource = WikiSource.ONLINE_THEN_FILES,
 )
 
+/** Where the floating keyboard sits and how large it is. */
+data class FloatingPlacementSettings(
+    val floatingWidthDp: Int = 320,
+    /** Multiplier on key height while floating, set by the resize grip. */
+    val floatingHeightScale: Float = 1f,
+    val floatingXFraction: Float = 0.5f,
+    val floatingYFraction: Float = 1.0f,
+)
+
+/** How the tool icons are coloured. */
+data class ToolColorSettings(
+    /** Tint each tool icon its own accent colour in Settings and the toolbox. */
+    val coloredToolIcons: Boolean = true,
+    /**
+     * Per-tool accent-colour overrides (ARGB longs), applied when
+     * [coloredToolIcons] is on. A tool absent from the map keeps its built-in
+     * default (see [com.wasimaster.wmkeyboard.core.ui.toolAccentColor]).
+     */
+    val toolColorOverrides: Map<ToolbarTool, Long> = emptyMap(),
+    /**
+     * Paint the tool icons with a two-colour gradient, top left to bottom
+     * right, instead of one flat colour. Only meaningful while
+     * [coloredToolIcons] is on, which is what paints them at all.
+     */
+    val toolIconGradients: Boolean = false,
+    /**
+     * The far end of each tool's gradient (ARGB longs), applied when
+     * [toolIconGradients] is on. A tool absent from the map takes an end colour
+     * derived from its near one (see
+     * [com.wasimaster.wmkeyboard.core.ui.toolAccentEndColor]).
+     */
+    val toolColorEndOverrides: Map<ToolbarTool, Long> = emptyMap(),
+)
+
+/** How the handwriting canvas reads, commits and draws its ink. */
+data class HandwritingBehaviorSettings(
+    /** Handwriting canvas ignores finger touches; only a stylus draws. */
+    val handwritingStylusOnly: Boolean = false,
+    /** Pause after the last stroke before recognizing and committing. */
+    val handwritingCommitDelayMs: Int = 700,
+    /** Insert a space between consecutively handwritten words. */
+    val handwritingAutoSpace: Boolean = true,
+    /** How full-screen handwriting separates ink from app touches (see [HandwritingFullScreenMode]). */
+    val handwritingFullScreenMode: HandwritingFullScreenMode = HandwritingFullScreenMode.MANUAL,
+    /** The pen, its ink's way out and the panel's height, grouped (see [HandwritingInkSettings]). */
+    val handwritingInk: HandwritingInkSettings = HandwritingInkSettings(),
+    /**
+     * Chinese and Japanese handwriting reads through zinnia, the offline
+     * recogniser, even in a build that has ML Kit's. Without ML Kit zinnia is
+     * used regardless.
+     */
+    val handwritingZinnia: Boolean = false,
+)
+
+/** Answers worked out from what is typed, and the words for each tool. */
+data class SmartAnswerSettings(
+    /** Offer the result when an arithmetic expression is typed. */
+    val smartCalc: Boolean = true,
+    /** Offer the converted amount when "150 usd" style text is typed. */
+    val smartCurrency: Boolean = true,
+    /** Offer the converted value when "1 ft" style text is typed. */
+    val smartUnits: Boolean = true,
+    /** Offer to open a tool when one of its keywords is typed. */
+    val smartToolKeywords: Boolean = true,
+    /**
+     * Per-tool keyword overrides, "TOOL=a,b;TOOL=c". Tools missing from the
+     * string use [com.wasimaster.wmkeyboard.core.tools.SmartSuggest.defaultKeywordsFor]
+     * for [toolKeywordScripts]: the shipped words in the scripts the enabled
+     * languages type.
+     */
+    val toolKeywords: String = "",
+    /**
+     * The tools whose keywords have to match the typed capitals exactly, as a
+     * comma-separated list of [ToolbarTool] names. Everything not listed is
+     * matched case-insensitively, which is the default.
+     */
+    val toolKeywordCase: String = "",
+)
+
+/** The calculator tool. */
+data class CalculatorSettings(
+    /** Trig in degrees (off = radians) for the calculator tool. */
+    val calcDegrees: Boolean = true,
+    /** Calculator keypad with 1 2 3 on the top row, like a dialer (issue #294). */
+    val calcPhoneLayout: Boolean = false,
+    /** Decimal places in calculator/converter results. */
+    val calcPrecision: Int = 8,
+)
+
 data class KeyboardSettings(
     /**
      * The layout being typed on: a [BuiltInLayouts] id, or a custom one. This is
@@ -4311,8 +4400,9 @@ data class KeyboardSettings(
      * Grouped rather than flat because of the ceiling: with N fields (none
      * `Long` or `Double`) the generated `copy$default` takes
      * `1 + N + ceil(N/32) + 1` of the JVM's 255 argument slots, capping N at
-     * 245. As of 2026-09-10 the class has **190** fields, back off the ceiling
-     * it had been sitting on: twelve families came out in one pass
+     * 245. As of 2026-11-29 the class has **219** fields, of which ART also wants
+     * few: every `copy` passes them all, and past about 225 a method holding
+     * one outgrows its fast interpreter. Twelve families came out in one pass
      * ([HapticSettings], [KeySoundSettings], [AccessibilitySettings],
      * [AutocorrectSettings], [AutoTextSettings], [SuggestionSourceSettings],
      * [SensorToolSettings], [WeatherSettings], [CalendarToolSettings],
@@ -4352,11 +4442,8 @@ data class KeyboardSettings(
     val floatingKeyboardLandscape: Boolean? = null,
     /** Which edge of the floating panel carries the drag bar and resize grip. */
     val floatingHandle: FloatingHandlePosition = FloatingHandlePosition.BOTTOM,
-    val floatingWidthDp: Int = 320,
-    /** Multiplier on key height while floating, set by the resize grip. */
-    val floatingHeightScale: Float = 1f,
-    val floatingXFraction: Float = 0.5f,
-    val floatingYFraction: Float = 1.0f,
+    /** Where the floating keyboard sits and how large it is. See [FloatingPlacementSettings]; read through the getters below. */
+    val floatingPlacement: FloatingPlacementSettings = FloatingPlacementSettings(),
     /**
      * Once shown, the keyboard stays up after the field that opened it is
      * gone, and over windows that have no field at all, until the user hides
@@ -4673,8 +4760,8 @@ data class KeyboardSettings(
     /** Long-press shortcuts on the A/C/V/X/Z/Y keys (see [LongPressLetterActions]). */
     val longPressLetterActions: LongPressLetterActions = LongPressLetterActions(),
     val emojiToolbar: Boolean = true,
-    /** Tint each tool icon its own accent colour in Settings and the toolbox. */
-    val coloredToolIcons: Boolean = true,
+    /** How the tool icons are coloured. See [ToolColorSettings]; read through the getters below. */
+    val toolColors: ToolColorSettings = ToolColorSettings(),
     /**
      * A tool that wants a file opens the keyboard's own file manager rather
      * than Android's picker. Only where the build has one; see ChannelFeatures.
@@ -4682,25 +4769,6 @@ data class KeyboardSettings(
     val builtInFileManager: Boolean = true,
     /** The Files tool's own settings (#1267): two lists, grid, tap, thumbnails, hidden files, folders first. */
     val filesTool: FilesToolSettings = FilesToolSettings(),
-    /**
-     * Per-tool accent-colour overrides (ARGB longs), applied when
-     * [coloredToolIcons] is on. A tool absent from the map keeps its built-in
-     * default (see [com.wasimaster.wmkeyboard.core.ui.toolAccentColor]).
-     */
-    val toolColorOverrides: Map<ToolbarTool, Long> = emptyMap(),
-    /**
-     * Paint the tool icons with a two-colour gradient, top left to bottom
-     * right, instead of one flat colour. Only meaningful while
-     * [coloredToolIcons] is on, which is what paints them at all.
-     */
-    val toolIconGradients: Boolean = false,
-    /**
-     * The far end of each tool's gradient (ARGB longs), applied when
-     * [toolIconGradients] is on. A tool absent from the map takes an end colour
-     * derived from its near one (see
-     * [com.wasimaster.wmkeyboard.core.ui.toolAccentEndColor]).
-     */
-    val toolColorEndOverrides: Map<ToolbarTool, Long> = emptyMap(),
     /** Which glyph each customisable icon draws (see [IconSettings]). */
     val icons: IconSettings = IconSettings(),
     val incognito: Boolean = false,
@@ -4798,22 +4866,8 @@ data class KeyboardSettings(
     val settingsHistory: Boolean = true,
     /** Alternate calendars and the weekend, for the calendar tool (see [CalendarToolSettings]). */
     val calendarTool: CalendarToolSettings = CalendarToolSettings(),
-    /** Handwriting canvas ignores finger touches; only a stylus draws. */
-    val handwritingStylusOnly: Boolean = false,
-    /** Pause after the last stroke before recognizing and committing. */
-    val handwritingCommitDelayMs: Int = 700,
-    /** Insert a space between consecutively handwritten words. */
-    val handwritingAutoSpace: Boolean = true,
-    /** How full-screen handwriting separates ink from app touches (see [HandwritingFullScreenMode]). */
-    val handwritingFullScreenMode: HandwritingFullScreenMode = HandwritingFullScreenMode.MANUAL,
-    /** The pen, its ink's way out and the panel's height, grouped (see [HandwritingInkSettings]). */
-    val handwritingInk: HandwritingInkSettings = HandwritingInkSettings(),
-    /**
-     * Chinese and Japanese handwriting reads through zinnia, the offline
-     * recogniser, even in a build that has ML Kit's. Without ML Kit zinnia is
-     * used regardless.
-     */
-    val handwritingZinnia: Boolean = false,
+    /** How the handwriting canvas reads, commits and draws its ink. See [HandwritingBehaviorSettings]; read through the getters below. */
+    val handwritingBehavior: HandwritingBehaviorSettings = HandwritingBehaviorSettings(),
     /** Voice tool surface and collapsed-bar state, grouped (see [VoiceBarSettings]). */
     val voiceBar: VoiceBarSettings = VoiceBarSettings(),
     /** Keep listening after each dictated sentence. */
@@ -5031,37 +5085,14 @@ data class KeyboardSettings(
      * The four flags below refine it; this one turns the lot off.
      */
     val smartSuggestions: Boolean = true,
-    /** Offer the result when an arithmetic expression is typed. */
-    val smartCalc: Boolean = true,
-    /** Offer the converted amount when "150 usd" style text is typed. */
-    val smartCurrency: Boolean = true,
-    /** Offer the converted value when "1 ft" style text is typed. */
-    val smartUnits: Boolean = true,
-    /** Offer to open a tool when one of its keywords is typed. */
-    val smartToolKeywords: Boolean = true,
+    /** Answers worked out from what is typed, and the words for each tool. See [SmartAnswerSettings]; read through the getters below. */
+    val smartAnswers: SmartAnswerSettings = SmartAnswerSettings(),
     /** The contextual chip families (dates, weather, lookups, intents, GIFs). */
     val smartChips: SmartChipSettings = SmartChipSettings(),
     /** One-tap actions for the current selection. Off until it is asked for. */
     val selectionMacros: SelectionMacroSettings = SelectionMacroSettings(),
-    /**
-     * Per-tool keyword overrides, "TOOL=a,b;TOOL=c". Tools missing from the
-     * string use [com.wasimaster.wmkeyboard.core.tools.SmartSuggest.defaultKeywordsFor]
-     * for [toolKeywordScripts]: the shipped words in the scripts the enabled
-     * languages type.
-     */
-    val toolKeywords: String = "",
-    /**
-     * The tools whose keywords have to match the typed capitals exactly, as a
-     * comma-separated list of [ToolbarTool] names. Everything not listed is
-     * matched case-insensitively, which is the default.
-     */
-    val toolKeywordCase: String = "",
-    /** Trig in degrees (off = radians) for the calculator tool. */
-    val calcDegrees: Boolean = true,
-    /** Calculator keypad with 1 2 3 on the top row, like a dialer (issue #294). */
-    val calcPhoneLayout: Boolean = false,
-    /** Decimal places in calculator/converter results. */
-    val calcPrecision: Int = 8,
+    /** The calculator tool. See [CalculatorSettings]; read through the getters below. */
+    val calculator: CalculatorSettings = CalculatorSettings(),
     /** Currency codes the converter starts on. */
     val currencyFrom: String = "USD",
     val currencyTo: String = "BDT",
@@ -5093,6 +5124,30 @@ data class KeyboardSettings(
     /** The backup that writes itself to a folder — see [AutoBackupSettings]. */
     val autoBackup: AutoBackupSettings = AutoBackupSettings(),
 ) {
+    val floatingWidthDp: Int get() = floatingPlacement.floatingWidthDp
+    val floatingHeightScale: Float get() = floatingPlacement.floatingHeightScale
+    val floatingXFraction: Float get() = floatingPlacement.floatingXFraction
+    val floatingYFraction: Float get() = floatingPlacement.floatingYFraction
+    val coloredToolIcons: Boolean get() = toolColors.coloredToolIcons
+    val toolColorOverrides: Map<ToolbarTool, Long> get() = toolColors.toolColorOverrides
+    val toolIconGradients: Boolean get() = toolColors.toolIconGradients
+    val toolColorEndOverrides: Map<ToolbarTool, Long> get() = toolColors.toolColorEndOverrides
+    val handwritingStylusOnly: Boolean get() = handwritingBehavior.handwritingStylusOnly
+    val handwritingCommitDelayMs: Int get() = handwritingBehavior.handwritingCommitDelayMs
+    val handwritingAutoSpace: Boolean get() = handwritingBehavior.handwritingAutoSpace
+    val handwritingFullScreenMode: HandwritingFullScreenMode get() = handwritingBehavior.handwritingFullScreenMode
+    val handwritingInk: HandwritingInkSettings get() = handwritingBehavior.handwritingInk
+    val handwritingZinnia: Boolean get() = handwritingBehavior.handwritingZinnia
+    val smartCalc: Boolean get() = smartAnswers.smartCalc
+    val smartCurrency: Boolean get() = smartAnswers.smartCurrency
+    val smartUnits: Boolean get() = smartAnswers.smartUnits
+    val smartToolKeywords: Boolean get() = smartAnswers.smartToolKeywords
+    val toolKeywords: String get() = smartAnswers.toolKeywords
+    val toolKeywordCase: String get() = smartAnswers.toolKeywordCase
+    val calcDegrees: Boolean get() = calculator.calcDegrees
+    val calcPhoneLayout: Boolean get() = calculator.calcPhoneLayout
+    val calcPrecision: Int get() = calculator.calcPrecision
+
     /**
      * The faint incognito mark behind the keys (#1177); kept in
      * [LayoutBehaviorSettings], since every field here costs each full `copy`
@@ -15743,10 +15798,12 @@ class SettingsRepository(private val context: Context) {
             floatingHandle = p[FLOATING_HANDLE]
                 ?.let { runCatching { FloatingHandlePosition.valueOf(it) }.getOrNull() }
                 ?: defaults.floatingHandle,
-            floatingWidthDp = p[FLOATING_WIDTH] ?: defaults.floatingWidthDp,
-            floatingHeightScale = p[FLOATING_HEIGHT_SCALE] ?: defaults.floatingHeightScale,
-            floatingXFraction = p[FLOATING_X] ?: defaults.floatingXFraction,
-            floatingYFraction = p[FLOATING_Y] ?: defaults.floatingYFraction,
+            floatingPlacement = FloatingPlacementSettings(
+                floatingWidthDp = p[FLOATING_WIDTH] ?: defaults.floatingWidthDp,
+                floatingHeightScale = p[FLOATING_HEIGHT_SCALE] ?: defaults.floatingHeightScale,
+                floatingXFraction = p[FLOATING_X] ?: defaults.floatingXFraction,
+                floatingYFraction = p[FLOATING_Y] ?: defaults.floatingYFraction,
+            ),
             persistentKeyboard = p[PERSISTENT_KEYBOARD] ?: defaults.persistentKeyboard,
             summonButton = summonButtonFrom(p, defaults.summonButton),
             keyboardWidthPercent = p[KEYBOARD_WIDTH_PERCENT] ?: defaults.keyboardWidthPercent,
@@ -15844,7 +15901,12 @@ class SettingsRepository(private val context: Context) {
             rawClipboardShortcuts = p[RAW_CLIPBOARD_SHORTCUTS] ?: defaults.rawClipboardShortcuts,
             longPressLetterActions = readLongPressLetterActions(p, defaults),
             emojiToolbar = p[EMOJI_TOOLBAR] ?: defaults.emojiToolbar,
-            coloredToolIcons = p[COLORED_TOOL_ICONS] ?: defaults.coloredToolIcons,
+            toolColors = ToolColorSettings(
+                coloredToolIcons = p[COLORED_TOOL_ICONS] ?: defaults.coloredToolIcons,
+                toolColorOverrides = decodeToolColors(p[TOOL_COLOR_OVERRIDES]),
+                toolIconGradients = p[TOOL_ICON_GRADIENTS] ?: defaults.toolIconGradients,
+                toolColorEndOverrides = decodeToolColors(p[TOOL_COLOR_END_OVERRIDES]),
+            ),
             builtInFileManager = p[BUILT_IN_FILE_MANAGER] ?: defaults.builtInFileManager,
             filesTool = FilesToolSettings(
                 twoPanes = p[FILES_TWO_PANES] ?: defaults.filesTool.twoPanes,
@@ -15854,9 +15916,6 @@ class SettingsRepository(private val context: Context) {
                 showHidden = p[FILES_SHOW_HIDDEN] ?: defaults.filesTool.showHidden,
                 foldersFirst = p[FILES_FOLDERS_FIRST] ?: defaults.filesTool.foldersFirst,
             ),
-            toolColorOverrides = decodeToolColors(p[TOOL_COLOR_OVERRIDES]),
-            toolIconGradients = p[TOOL_ICON_GRADIENTS] ?: defaults.toolIconGradients,
-            toolColorEndOverrides = decodeToolColors(p[TOOL_COLOR_END_OVERRIDES]),
             icons = readIcons(p, defaults),
             incognito = p[INCOGNITO] ?: defaults.incognito,
             // Empty stored string is a valid state (everything in the toolbox),
@@ -15936,23 +15995,25 @@ class SettingsRepository(private val context: Context) {
             location = readLocation(p, defaults),
             music = readMusic(p, defaults),
             calendarTool = readCalendarTool(p, defaults),
-            handwritingStylusOnly = p[HANDWRITING_STYLUS_ONLY] ?: defaults.handwritingStylusOnly,
-            handwritingInk = HandwritingInkSettings(
-                penWidthDp = p[HANDWRITING_PEN_WIDTH]?.coerceIn(HandwritingPenWidthRange)
-                    ?: defaults.handwritingInk.penWidthDp,
-                penColor = p[HANDWRITING_PEN_COLOR],
-                fade = p[HANDWRITING_INK_FADE]?.let { runCatching { InkFade.valueOf(it) }.getOrNull() }
-                    ?: defaults.handwritingInk.fade,
-                panelExtraHeightDp = p[HANDWRITING_PANEL_EXTRA_HEIGHT]?.coerceIn(MediaPanelExtraHeightRange)
-                    ?: defaults.handwritingInk.panelExtraHeightDp,
+            handwritingBehavior = HandwritingBehaviorSettings(
+                handwritingStylusOnly = p[HANDWRITING_STYLUS_ONLY] ?: defaults.handwritingStylusOnly,
+                handwritingInk = HandwritingInkSettings(
+                    penWidthDp = p[HANDWRITING_PEN_WIDTH]?.coerceIn(HandwritingPenWidthRange)
+                        ?: defaults.handwritingInk.penWidthDp,
+                    penColor = p[HANDWRITING_PEN_COLOR],
+                    fade = p[HANDWRITING_INK_FADE]?.let { runCatching { InkFade.valueOf(it) }.getOrNull() }
+                        ?: defaults.handwritingInk.fade,
+                    panelExtraHeightDp = p[HANDWRITING_PANEL_EXTRA_HEIGHT]?.coerceIn(MediaPanelExtraHeightRange)
+                        ?: defaults.handwritingInk.panelExtraHeightDp,
+                ),
+                handwritingCommitDelayMs = p[HANDWRITING_COMMIT_DELAY]
+                    ?: defaults.handwritingCommitDelayMs,
+                handwritingAutoSpace = p[HANDWRITING_AUTO_SPACE] ?: defaults.handwritingAutoSpace,
+                handwritingZinnia = p[HANDWRITING_ZINNIA] ?: defaults.handwritingZinnia,
+                handwritingFullScreenMode = p[HANDWRITING_FULL_SCREEN_MODE]
+                    ?.let { runCatching { HandwritingFullScreenMode.valueOf(it) }.getOrNull() }
+                    ?: defaults.handwritingFullScreenMode,
             ),
-            handwritingCommitDelayMs = p[HANDWRITING_COMMIT_DELAY]
-                ?: defaults.handwritingCommitDelayMs,
-            handwritingAutoSpace = p[HANDWRITING_AUTO_SPACE] ?: defaults.handwritingAutoSpace,
-            handwritingZinnia = p[HANDWRITING_ZINNIA] ?: defaults.handwritingZinnia,
-            handwritingFullScreenMode = p[HANDWRITING_FULL_SCREEN_MODE]
-                ?.let { runCatching { HandwritingFullScreenMode.valueOf(it) }.getOrNull() }
-                ?: defaults.handwritingFullScreenMode,
             voiceBar = readVoiceBar(p, defaults),
             voiceContinuous = p[VOICE_CONTINUOUS] ?: defaults.voiceContinuous,
             voiceSpokenPunctuation = p[VOICE_SPOKEN_PUNCTUATION]
@@ -16045,17 +16106,21 @@ class SettingsRepository(private val context: Context) {
             keyboardModes = p.decoded(KEYBOARD_MODES) { KeyboardModeCodec.decodeList(it) }
                 ?: defaults.keyboardModes,
             smartSuggestions = p[SMART_SUGGESTIONS] ?: defaults.smartSuggestions,
-            smartCalc = p[SMART_CALC] ?: defaults.smartCalc,
-            smartCurrency = p[SMART_CURRENCY] ?: defaults.smartCurrency,
-            smartUnits = p[SMART_UNITS] ?: defaults.smartUnits,
-            smartToolKeywords = p[SMART_TOOL_KEYWORDS] ?: defaults.smartToolKeywords,
+            smartAnswers = SmartAnswerSettings(
+                smartCalc = p[SMART_CALC] ?: defaults.smartCalc,
+                smartCurrency = p[SMART_CURRENCY] ?: defaults.smartCurrency,
+                smartUnits = p[SMART_UNITS] ?: defaults.smartUnits,
+                smartToolKeywords = p[SMART_TOOL_KEYWORDS] ?: defaults.smartToolKeywords,
+                toolKeywords = p[TOOL_KEYWORDS] ?: defaults.toolKeywords,
+                toolKeywordCase = p[TOOL_KEYWORD_CASE] ?: defaults.toolKeywordCase,
+            ),
             smartChips = readSmartChips(p, defaults),
             selectionMacros = readSelectionMacros(p, defaults),
-            toolKeywords = p[TOOL_KEYWORDS] ?: defaults.toolKeywords,
-            toolKeywordCase = p[TOOL_KEYWORD_CASE] ?: defaults.toolKeywordCase,
-            calcDegrees = p[CALC_DEGREES] ?: defaults.calcDegrees,
-            calcPhoneLayout = p[CALC_PHONE_LAYOUT] ?: defaults.calcPhoneLayout,
-            calcPrecision = p[CALC_PRECISION] ?: defaults.calcPrecision,
+            calculator = CalculatorSettings(
+                calcDegrees = p[CALC_DEGREES] ?: defaults.calcDegrees,
+                calcPhoneLayout = p[CALC_PHONE_LAYOUT] ?: defaults.calcPhoneLayout,
+                calcPrecision = p[CALC_PRECISION] ?: defaults.calcPrecision,
+            ),
             currencyFrom = p[CURRENCY_FROM] ?: defaults.currencyFrom,
             currencyTo = p[CURRENCY_TO] ?: defaults.currencyTo,
             // The keys stay flat across the grouping, so a user's stored
