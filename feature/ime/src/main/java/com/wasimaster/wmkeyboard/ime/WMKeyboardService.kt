@@ -439,6 +439,7 @@ import com.wasimaster.wmkeyboard.core.settings.PowerSavingSettings
 import com.wasimaster.wmkeyboard.core.settings.SystemMotion
 import com.wasimaster.wmkeyboard.core.settings.underPowerSaving
 import com.wasimaster.wmkeyboard.core.settings.idleReleaseMs
+import com.wasimaster.wmkeyboard.core.settings.modelKeepMs
 import com.wasimaster.wmkeyboard.ime.resources.ResidentModels
 import com.wasimaster.wmkeyboard.core.debug.FieldDebugInfo
 import com.wasimaster.wmkeyboard.core.debug.KeyboardDebugSnapshot
@@ -12839,43 +12840,15 @@ open class WMKeyboardService : InputMethodService() {
      * Everything here reloads on demand and every `release` is non-blocking —
      * the engines skip the free outright while a generation or a lint is
      * running — so being wrong costs one reload, not a failure.
+     *
+     * [keepVoice] leaves voice typing's models alone, for the idle release
+     * when the user asked for those to stay longer (#1610).
      */
-    private fun releaseHeavyEngines(onScreen: Boolean) {
+    private fun releaseHeavyEngines(onScreen: Boolean, keepVoice: Boolean = false) {
         val panel = if (onScreen) _uiState.value.panel else null
         // A cached local model pins hundreds of MB to a few GB (issue #476).
         LocalLlmEngine.release()
-        WhisperEngine.release()
-        WhisperCpp.release()
-        // Only between dictations: the program is the running stream's.
-        // Parakeet's and Moonshine's NPU builds (QnnSpeech) share the thread and the check.
-        val qnn = com.wasimaster.wmkeyboard.core.voice.sherpa.QnnSpeech
-        if (asr4allJob?.isActive != true && (EtNative.isOpen || qnn.isOpen)) {
-            serviceScope.launch(EtNative.dispatcher) {
-                if (asr4allJob?.isActive != true) {
-                    EtNative.release()
-                    qnn.release()
-                }
-            }
-        }
-        if (asr4allJob?.isActive != true &&
-            (SherpaEngine.isOpen || OmnilingualEngine.isOpen || Qwen3AsrEngine.isOpen || DictationPunctuation.isOpen)
-        ) {
-            serviceScope.launch(SherpaNative.dispatcher) {
-                if (asr4allJob?.isActive != true) {
-                    SherpaEngine.release()
-                    OmnilingualEngine.release()
-                    Qwen3AsrEngine.release()
-                    DictationPunctuation.release()
-                }
-            }
-        }
-        if (asr4allJob?.isActive != true && VoskEngine.isOpen) {
-            serviceScope.launch(VoskNative.dispatcher) { if (asr4allJob?.isActive != true) VoskEngine.release() }
-        }
-        // Strong noise reduction's idle model; a clip recording now keeps its own.
-        StrongDenoise.release()
-        // Smart Turn's model; the next pause opens it again.
-        SmartTurn.release()
+        if (!keepVoice) releaseVoiceModels()
         // Reloads on the next translation; the panel's state is untouched.
         // Whoever translated, not only the panel ([translateEngineLoaded]):
         // the AI's translate tool, WM Translate in other apps' selection
@@ -12945,7 +12918,6 @@ open class WMKeyboardService : InputMethodService() {
         // dictation, and until now kept until the service went. The next
         // word opens it again on its own thread.
         indicXlit?.release()
-        if (latinXlitDelegate.isInitialized() && !voiceActive()) latinXlit.release()
         // The search boxes' vectors by meaning, 3 KB an item: the emoji alone
         // are 5.3 MB. Read back from their files by the next search.
         if ((panel == null || panel == PanelMode.NONE) && meaningSearchDelegate.isInitialized()) {
@@ -12993,6 +12965,54 @@ open class WMKeyboardService : InputMethodService() {
         // none is started; the keyboard's own writes load the history too.
         StartedActivities.releaseIfNoneStarted()
     }
+
+    /**
+     * Frees what voice typing holds loaded: the transcribers, and the small
+     * models beside them for punctuation, noise, the end of a phrase and
+     * writing a dictation in Latin letters. None of it while a dictation uses
+     * it. Whistle is not here, since its library cannot unload a model.
+     */
+    private fun releaseVoiceModels() {
+        WhisperEngine.release()
+        WhisperCpp.release()
+        // Only between dictations: the program is the running stream's.
+        // Parakeet's and Moonshine's NPU builds (QnnSpeech) share the thread and the check.
+        val qnn = com.wasimaster.wmkeyboard.core.voice.sherpa.QnnSpeech
+        if (asr4allJob?.isActive != true && (EtNative.isOpen || qnn.isOpen)) {
+            serviceScope.launch(EtNative.dispatcher) {
+                if (asr4allJob?.isActive != true) {
+                    EtNative.release()
+                    qnn.release()
+                }
+            }
+        }
+        if (asr4allJob?.isActive != true &&
+            (SherpaEngine.isOpen || OmnilingualEngine.isOpen || Qwen3AsrEngine.isOpen || DictationPunctuation.isOpen)
+        ) {
+            serviceScope.launch(SherpaNative.dispatcher) {
+                if (asr4allJob?.isActive != true) {
+                    SherpaEngine.release()
+                    OmnilingualEngine.release()
+                    Qwen3AsrEngine.release()
+                    DictationPunctuation.release()
+                }
+            }
+        }
+        if (asr4allJob?.isActive != true && VoskEngine.isOpen) {
+            serviceScope.launch(VoskNative.dispatcher) { if (asr4allJob?.isActive != true) VoskEngine.release() }
+        }
+        // Strong noise reduction's idle model; a clip recording now keeps its own.
+        StrongDenoise.release()
+        // Smart Turn's model; the next pause opens it again.
+        SmartTurn.release()
+        if (latinXlitDelegate.isInitialized() && !voiceActive()) latinXlit.release()
+    }
+
+    /** Whether a transcriber [releaseVoiceModels] frees is loaded. Only reads flags the engines keep. */
+    private fun voiceModelLoaded(): Boolean =
+        WhisperEngine.loadedModel() != null || WhisperCpp.loadedModel() != null || EtNative.isOpen ||
+            com.wasimaster.wmkeyboard.core.voice.sherpa.QnnSpeech.isOpen || SherpaEngine.isOpen ||
+            OmnilingualEngine.isOpen || Qwen3AsrEngine.isOpen || VoskEngine.isOpen
 
     /** Pending [schedulePanelTrim]'s trim. */
     private var panelTrimJob: Job? = null
@@ -13065,20 +13085,69 @@ open class WMKeyboardService : InputMethodService() {
      */
     private fun scheduleIdleRelease() {
         idleReleaseJob?.cancel()
-        // Power saving's "Loaded models" drop shortens the wait (#1163).
+        val waitMs = idleWaitMs()
+        idleReleaseJob = serviceScope.launch {
+            delay(waitMs)
+            // Voice typing's models can be asked to stay longer (#1610).
+            val keepVoice = voiceModelKeepMs() > waitMs && voiceModelLoaded()
+            releaseHeavyEngines(onScreen = false, keepVoice = keepVoice)
+            DebugLog.i("ime", "idle: released the heavy engines" + if (keepVoice) ", kept voice typing's" else "")
+            // A GPU engine released just now may have kept its memory too.
+            recycleIfGpuStranded()
+            if (keepVoice) holdVoiceModels(waitMs)
+        }
+    }
+
+    /** How long after the keyboard hides its models are let go of, as things stand now. */
+    private fun idleWaitMs(): Long {
         val state = _uiState.value
-        val waitMs = minOf(
+        return minOf(
+            // Power saving's "Loaded models" drop shortens the wait (#1163).
             state.settings.powerSaving.idleReleaseMs(state.powerSavingOn, IDLE_RELEASE_MS),
             // Sooner on a phone or television short of memory (DeviceLoad.idleReleaseMs).
             deviceLoad.idleReleaseMs(IDLE_RELEASE_MS),
         )
-        idleReleaseJob = serviceScope.launch {
-            delay(waitMs)
-            releaseHeavyEngines(onScreen = false)
-            DebugLog.i("ime", "idle: released the heavy engines")
-            // A GPU engine released just now may have kept its memory too.
-            recycleIfGpuStranded()
+    }
+
+    /** The same for voice typing's models, which can be asked to stay longer (#1610). */
+    private fun voiceModelKeepMs(): Long {
+        val state = _uiState.value
+        return state.settings.voiceBar.modelKeepMs(
+            idleMs = idleWaitMs(),
+            savingModels = state.powerSavingOn && state.settings.powerSaving.dropWarmModels,
+        )
+    }
+
+    /**
+     * Holds voice typing's models past the idle release (#1610), from
+     * [hiddenMs] after the keyboard hid until their own wait is up, then lets
+     * go of them. Looks again every [VOICE_HOLD_CHECK_MS]: power saving may
+     * have come on since, the setting may have changed, and the phone may have
+     * run low on memory. The last is asked for here because [onTrimMemory]
+     * cannot be counted on: since Android 14 an app is no longer told of the
+     * levels that mean the phone is short. The wait is the ordinary kind, so
+     * it never wakes a sleeping phone.
+     */
+    private suspend fun holdVoiceModels(hiddenMs: Long) {
+        var hidden = hiddenMs
+        while (voiceModelLoaded()) {
+            val left = voiceModelKeepMs() - hidden
+            if (left <= 0 || withContext(Dispatchers.Default) { phoneLowOnMemory() }) {
+                releaseVoiceModels()
+                DebugLog.i("ime", "idle: released voice typing's models after ${hidden / 1000} s hidden")
+                return
+            }
+            val step = minOf(left, VOICE_HOLD_CHECK_MS)
+            delay(step)
+            hidden += step
         }
+    }
+
+    /** Whether the system counts itself short of memory right now, the point where it ends apps to get some. */
+    private fun phoneLowOnMemory(): Boolean {
+        val info = android.app.ActivityManager.MemoryInfo()
+        val manager = getSystemService(Context.ACTIVITY_SERVICE) as? android.app.ActivityManager
+        return runCatching { manager?.getMemoryInfo(info); info.lowMemory }.getOrDefault(false)
     }
 
     /** Pending [stopAiWhileHidden]; see [scheduleAiHiddenStop]. */
@@ -69522,6 +69591,9 @@ fun compositionCannotPrecedeCaret(
  * down is not holding a language model.
  */
 private const val IDLE_RELEASE_MS = 120_000L
+
+/** How often [WMKeyboardService] checks whether voice typing's held models should still be (#1610). */
+private const val VOICE_HOLD_CHECK_MS = 60_000L
 
 /**
  * How long after a panel closes its pictures and parsed stickers are let go

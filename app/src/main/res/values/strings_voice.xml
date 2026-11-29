@@ -74,6 +74,15 @@
     <string name="voice_keep_screen_on_title">Keep the screen on</string>
     <string name="voice_keep_screen_on_subtitle">While you dictate, so a screen timeout does not end it and lose what you were saying</string>
     <string name="voice_keep_screen_on_info">Keeps the screen on while you dictate. A screen that turns off would end the dictation and lose the words you were saying. This setting is on by default.</string>
+    <!-- #1610: how long the voice models stay in memory once the keyboard hides. -->
+    <string name="voice_model_keep_title">Keep voice models loaded</string>
+    <string name="voice_model_keep_subtitle">How long after the keyboard hides the model stays in memory</string>
+    <string name="voice_model_keep_info">The first dictation after a while waits for its model to load, which takes longest with the biggest models. Pick a longer time and the model stays in memory, ready, after the keyboard hides. It holds as much memory as the model\'s size, or a bit more, for that long.\n\n2 minutes is the default, and the wait every other model gets. A phone with little memory unloads sooner at that choice. Until memory is needed has no time limit: the model stays until Android runs short of memory or ends the keyboard, as it can do at any time. Running short of memory ends the longer waits early too, checked about once a minute while the keyboard is hidden.\n\nWhile power saving is on with its Loaded models switch on, models still unload after 15 seconds. The Resources screen in About shows what is loaded and unloads it by hand. Phone\'s recognizer, transcription servers and Gemini load nothing here, and the Whistle model always stays loaded.</string>
+    <string name="voice_model_keep_until_needed">Until memory is needed</string>
+    <plurals name="voice_model_keep_minutes">
+        <item quantity="one">%d minute</item>
+        <item quantity="other">%d minutes</item>
+    </plurals>
     <string name="voice_silence_stop_title">Stop after a pause</string>
     <string name="voice_silence_stop_subtitle">End a Whisper or server clip by itself when you stop talking</string>
     <string name="voice_silence_stop_info">Offline Whisper and the transcription server record a whole clip, so the microphone stays open until you press it or the clip fills: 30 seconds, or two minutes for a whisper.cpp model. Set a pause here and the clip ends by itself once you have said something and then gone quiet for that long. Asr4All, Sherpa, Omnilingual, Vosk and Parakeet hear the pause with the Phrase end detector. With Keep listening off, that also ends dictation, so you never have to reach for the microphone. The system recognizer stops after a pause of its own and ignores this. Off by default.</string>

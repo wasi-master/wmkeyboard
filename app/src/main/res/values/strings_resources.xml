@@ -64,7 +64,7 @@
     <string name="resources_cpu_other">Other threads</string>
 
     <string name="resources_models_group">Loaded models</string>
-    <string name="resources_models_info">What is in memory right now. The size is the size of the model file, which is a fair estimate of what it holds, and a model can hold more while it works. Unloading frees the memory at once. The model loads again the next time you use it, which takes a moment and uses some battery. The keyboard also unloads everything by itself 2 minutes after it hides.</string>
+    <string name="resources_models_info">What is in memory right now. The size is the size of the model file, which is a fair estimate of what it holds, and a model can hold more while it works. Unloading frees the memory at once. The model loads again the next time you use it, which takes a moment and uses some battery. The keyboard also unloads everything by itself 2 minutes after it hides, except voice models you asked to keep longer under Voice typing.</string>
     <string name="resources_models_none">No models are loaded right now.</string>
     <string name="resources_unload_action">Unload</string>
     <string name="resources_unload_all_action">Unload everything</string>

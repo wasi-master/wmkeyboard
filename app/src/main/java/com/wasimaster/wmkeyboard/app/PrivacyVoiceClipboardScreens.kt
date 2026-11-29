@@ -710,6 +710,24 @@ internal fun VoiceSettings(repository: SettingsRepository, settings: LiveSetting
                 default = SettingsDefaults.voiceBar.micSwitch,
             ) { scope.launch { repository.setVoiceMicSwitch(it) } }
         }
+        // Only the keyboard's own engines load a model here (#1610); Whistle's
+        // cannot be unloaded at all.
+        if (whisperListed || etListed.isNotEmpty()) item(level = SettingLevel.ADVANCED) {
+            ChoiceSetting(
+                R.string.voice_model_keep_title,
+                subtitle = stringResource(R.string.voice_model_keep_subtitle),
+                info = stringResource(R.string.voice_model_keep_info),
+                options = com.wasimaster.wmkeyboard.core.settings.VoiceBarSettings.MODEL_KEEP_CHOICES.map { minutes ->
+                    minutes to if (minutes == com.wasimaster.wmkeyboard.core.settings.VoiceBarSettings.MODEL_KEEP_UNTIL_NEEDED) {
+                        stringResource(R.string.voice_model_keep_until_needed)
+                    } else {
+                        pluralStringResource(R.plurals.voice_model_keep_minutes, minutes, minutes)
+                    }
+                },
+                selected = settings.watch { it.voiceBar.modelKeepMinutes },
+                default = SettingsDefaults.voiceBar.modelKeepMinutes,
+            ) { scope.launch { repository.setVoiceModelKeepMinutes(it) } }
+        }
         // The pick behind the switch; read where the rest of the screen's
         // shape is decided, since this builder is not composable.
         if (micSwitchOn) item {

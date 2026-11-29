@@ -263,6 +263,23 @@ class PowerSavingSettingsTest {
     }
 
     @Test
+    fun `voice models can be kept longer, but not while power saving unloads models`() {
+        val idle = 120_000L
+        val default = VoiceBarSettings()
+        assertEquals("the default is every other model's wait", idle, default.modelKeepMs(idle, savingModels = false))
+        assertEquals("a shortened wait too", 45_000L, default.modelKeepMs(45_000L, savingModels = false))
+
+        val ten = VoiceBarSettings(modelKeepMinutes = 10)
+        assertEquals(600_000L, ten.modelKeepMs(idle, savingModels = false))
+        assertEquals("picked, so kept on a small phone", 600_000L, ten.modelKeepMs(45_000L, savingModels = false))
+        assertEquals("power saving first", 15_000L, ten.modelKeepMs(SAVING_IDLE_RELEASE_MS, savingModels = true))
+
+        val open = VoiceBarSettings(modelKeepMinutes = VoiceBarSettings.MODEL_KEEP_UNTIL_NEEDED)
+        assertEquals(Long.MAX_VALUE, open.modelKeepMs(idle, savingModels = false))
+        assertEquals(15_000L, open.modelKeepMs(SAVING_IDLE_RELEASE_MS, savingModels = true))
+    }
+
+    @Test
     fun `the transform never touches the stored configuration`() {
         val settings = KeyboardSettings()
         val saving = settings.underPowerSaving()

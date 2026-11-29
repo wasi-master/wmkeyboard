@@ -7381,6 +7381,14 @@ data class VoiceBarSettings(
      */
     val keepScreenOn: Boolean = true,
     /**
+     * How long voice typing's models stay loaded once the keyboard hides
+     * (#1610), in minutes: one of [MODEL_KEEP_CHOICES]. The default lets go
+     * of them with every other model; anything longer holds only these, and
+     * [MODEL_KEEP_UNTIL_NEEDED] for as long as the phone has the memory.
+     * Power saving's "Loaded models" goes before it. See [modelKeepMs].
+     */
+    val modelKeepMinutes: Int = MODEL_KEEP_DEFAULT,
+    /**
      * A press and hold on the Voice tool while it is pinned to the toolbar
      * opens a menu of the three [typingMode]s, and picking one starts
      * dictation in it at once (#173). On by default; off gives the hold back
@@ -7524,6 +7532,15 @@ data class VoiceBarSettings(
         const val MIC_BLUETOOTH = "bluetooth"
         val MICS = listOf(MIC_AUTO, MIC_PHONE, MIC_WIRED, MIC_USB, MIC_BLUETOOTH)
 
+        /** [modelKeepMinutes]: the same wait as every other model, two minutes on most phones. */
+        const val MODEL_KEEP_DEFAULT = 2
+
+        /** [modelKeepMinutes]: no time limit, only the phone running low on memory. */
+        const val MODEL_KEEP_UNTIL_NEEDED = 0
+
+        /** What [modelKeepMinutes] can be, in the order the settings list them. */
+        val MODEL_KEEP_CHOICES = listOf(MODEL_KEEP_DEFAULT, 10, 30, MODEL_KEEP_UNTIL_NEEDED)
+
         /**
          * One block of speech at a time, the way voice typing has always
          * worked here: the words being recognised sit in the field as
@@ -7582,6 +7599,20 @@ fun WhisperSettings.serverFor(languageId: String): VoiceServerTarget {
 /** The microphone survives typing: [VoiceBarSettings.TYPING_INTERACTIVE] or [VoiceBarSettings.TYPING_PLAIN]. */
 fun VoiceBarSettings.interactiveTyping(): Boolean =
     typingMode == VoiceBarSettings.TYPING_INTERACTIVE || typingMode == VoiceBarSettings.TYPING_PLAIN
+
+/**
+ * How long after the keyboard hides voice typing's models are let go of
+ * (#1610), in milliseconds; [Long.MAX_VALUE] for no limit. [idleMs] is the
+ * wait every other model gets, shortened already by power saving or by a phone
+ * short of memory. The default is that wait. A longer one the user picked is
+ * kept on any phone, but not while power saving unloads models early
+ * ([savingModels]), and it never ends before [idleMs].
+ */
+fun VoiceBarSettings.modelKeepMs(idleMs: Long, savingModels: Boolean): Long = when {
+    savingModels || modelKeepMinutes == VoiceBarSettings.MODEL_KEEP_DEFAULT -> idleMs
+    modelKeepMinutes == VoiceBarSettings.MODEL_KEEP_UNTIL_NEEDED -> Long.MAX_VALUE
+    else -> maxOf(idleMs, modelKeepMinutes * 60_000L)
+}
 
 /** Dictated text lands exactly as it was recognised ([VoiceBarSettings.TYPING_PLAIN]). */
 fun VoiceBarSettings.plainTyping(): Boolean = typingMode == VoiceBarSettings.TYPING_PLAIN
@@ -14502,6 +14533,7 @@ class SettingsRepository(private val context: Context) {
         private val VOICE_BAR_DOCK_BIAS = floatPreferencesKey("voice_bar_dock_bias")
         private val VOICE_SILENCE_STOP_MS = intPreferencesKey("voice_silence_stop_ms")
         private val VOICE_KEEP_SCREEN_ON = booleanPreferencesKey("voice_keep_screen_on")
+        private val VOICE_MODEL_KEEP_MINUTES = intPreferencesKey("voice_model_keep_minutes")
         private val VOICE_HOLD_TO_TALK_MS = intPreferencesKey("voice_hold_to_talk_ms")
         private val VOICE_HOLD_PICKS_MODE = booleanPreferencesKey("voice_hold_picks_mode")
         private val VOICE_SYSTEM_INPUT = booleanPreferencesKey("voice_system_input")
@@ -17451,6 +17483,8 @@ class SettingsRepository(private val context: Context) {
             holdToTalkMs = p[VOICE_HOLD_TO_TALK_MS] ?: defaults.voiceBar.holdToTalkMs,
             silenceStopMs = p[VOICE_SILENCE_STOP_MS] ?: defaults.voiceBar.silenceStopMs,
             keepScreenOn = p[VOICE_KEEP_SCREEN_ON] ?: defaults.voiceBar.keepScreenOn,
+            modelKeepMinutes = p[VOICE_MODEL_KEEP_MINUTES]?.takeIf { it in VoiceBarSettings.MODEL_KEEP_CHOICES }
+                ?: defaults.voiceBar.modelKeepMinutes,
             holdPicksTypingMode = p[VOICE_HOLD_PICKS_MODE] ?: defaults.voiceBar.holdPicksTypingMode,
             systemInput = p[VOICE_SYSTEM_INPUT] ?: defaults.voiceBar.systemInput,
             resumeOnShow = p[VOICE_RESUME_ON_SHOW] ?: defaults.voiceBar.resumeOnShow,
@@ -25292,6 +25326,12 @@ class SettingsRepository(private val context: Context) {
     }
 
     suspend fun setVoiceKeepScreenOn(value: Boolean) = editPrefs { it[VOICE_KEEP_SCREEN_ON] = value }
+
+    /** [VoiceBarSettings.modelKeepMinutes]; a value not on offer is not stored. */
+    suspend fun setVoiceModelKeepMinutes(value: Int) {
+        if (value !in VoiceBarSettings.MODEL_KEEP_CHOICES) return
+        editPrefs { it[VOICE_MODEL_KEEP_MINUTES] = value }
+    }
 
     /** 0 turns the pause off; anything else is held to [VoiceSilenceStopRange]. */
     suspend fun setVoiceSilenceStopMs(value: Int) = editPrefs {

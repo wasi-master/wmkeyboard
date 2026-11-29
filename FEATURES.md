@@ -1898,6 +1898,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Spacing worked out from surrounding characters — No double or missing space when dictating mid-sentence
     - Dictated words feed the learned dictionary — Same path as typed words
     - No mic in password fields — Inline message in the panel, toast on the bar
+    - Keep voice models loaded — `VoiceBarSettings.modelKeepMinutes`: 2 minutes (default), 10, 30 or until the phone is low on memory (polled each minute while hidden, since Android 14 sends no such trim level); power saving's Loaded models and Resources › Unload still win
   - Camera `uncommon` — In-keyboard CameraX viewfinder
     - Window-clamped crop — Capture sliced to exactly the region visible in the panel at shutter time
     - Send-the-whole-photo option — Keeps the full 4:3 frame instead
