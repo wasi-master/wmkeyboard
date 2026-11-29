@@ -303,6 +303,7 @@ private fun QrScanContent(
     Box(modifier = Modifier.fillMaxSize()) {
         val code = result
         if (code != null) {
+            HideCameraRail()
             // A scanned code that is a bare URL gets an Open button and,
             // when link previews are on, its page title/description below.
             val url = remember(code) { ClipLinks.asUrl(code.value) }

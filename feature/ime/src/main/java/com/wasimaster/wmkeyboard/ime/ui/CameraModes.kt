@@ -2,20 +2,34 @@ package com.wasimaster.wmkeyboard.ime.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.coerceAtLeast
+import androidx.compose.ui.unit.coerceAtMost
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.wasimaster.wmkeyboard.core.settings.ToolbarTool
 import com.wasimaster.wmkeyboard.core.settings.isSupportedTool
 import com.wasimaster.wmkeyboard.ime.KeyboardUiState
@@ -61,10 +75,49 @@ internal fun cameraModeRailShown(state: KeyboardUiState, modes: List<CameraMode>
         state.ocrImage == null && modes.size > 1
 
 /**
- * [content], the panel of the [current] mode, with the mode rail over its
- * right edge. A tap on a panel mode opens that panel in place of this one;
- * a tap on Document starts the document scanner through [onTool], the same
- * way its own tool does.
+ * What the panel under the rail needs of it. Each is a count, so one screen
+ * taking over from another never leaves the rail as the first one wanted it.
+ */
+@Stable
+internal class CameraRailNeeds {
+    /** Screens with no camera on them, such as a photo just taken. */
+    var hidden by mutableIntStateOf(0)
+
+    /** The line over the shutter row that says what the location stamp will. */
+    var stamp by mutableIntStateOf(0)
+}
+
+private val LocalCameraRail = staticCompositionLocalOf<CameraRailNeeds?> { null }
+
+/**
+ * Takes the rail away while this is on screen. A photo just taken and what a
+ * scanner read have their own buttons down the right edge, under the rail.
+ */
+@Composable
+internal fun HideCameraRail() {
+    val rail = LocalCameraRail.current ?: return
+    DisposableEffect(rail) {
+        rail.hidden++
+        onDispose { rail.hidden-- }
+    }
+}
+
+/** Keeps the rail above the location stamp's line while this is on screen. */
+@Composable
+internal fun KeepCameraRailAboveStamp() {
+    val rail = LocalCameraRail.current ?: return
+    DisposableEffect(rail) {
+        rail.stamp++
+        onDispose { rail.stamp-- }
+    }
+}
+
+/**
+ * [content], the panel of the [current] mode, with the mode rail over it
+ * while its camera is on screen ([HideCameraRail]): down its right edge, or
+ * across its bottom where it's too short ([cameraRailPlace]). A tap on a panel
+ * mode opens that panel in place of this one; a tap on Document starts the
+ * document scanner through [onTool], the same way its own tool does.
  */
 @Composable
 internal fun CameraModeHost(
@@ -107,39 +160,73 @@ internal fun CameraModeHost(
     val rail = Modifier
         .clip(RoundedCornerShape(20.dp))
         .background(Color.Black.copy(alpha = 0.35f))
-        .padding(3.dp)
-    BoxWithConstraints {
-        content()
-        // Kept clear of the controls along the top and the shutter row along
-        // the bottom (#1457): centred on the whole panel, a short one put the
-        // rail over the lens button. Where the band between them is too short
-        // for the rail standing up, it lies down above the shutter row.
-        val band = maxHeight - RailTopClearance - RailBottomClearance
-        val tall = (ModeButton + 3.dp) * modes.size + 3.dp
-        if (band >= tall) {
-            Column(
-                modifier = Modifier
-                    .align(Alignment.CenterEnd)
-                    .padding(end = 8.dp, top = RailTopClearance, bottom = RailBottomClearance)
-                    .then(rail),
-                verticalArrangement = Arrangement.spacedBy(3.dp),
-            ) { buttons() }
-        } else {
-            Row(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(bottom = RailBottomClearance)
-                    .then(rail),
-                horizontalArrangement = Arrangement.spacedBy(3.dp),
-            ) { buttons() }
+        .padding(RailGap)
+    val needs = remember { CameraRailNeeds() }
+    Box {
+        CompositionLocalProvider(LocalCameraRail provides needs) { content() }
+        if (needs.hidden == 0) {
+            // As big as the panel and no bigger. The constraints of the box
+            // around both are all the room there is, not the panel's height:
+            // by them the rail always fitted standing up, and with the space
+            // kept around it, it made a short panel taller and stood over the
+            // lens button (#1457).
+            BoxWithConstraints(Modifier.matchParentSize()) {
+                val stampLine = with(LocalDensity.current) { STAMP_LINE_SP.sp.toDp() } + StampPadding
+                val clear = if (needs.stamp > 0) StampBottom + stampLine + RailGap else RailBottomClearance
+                val place = cameraRailPlace(maxHeight, modes.size, clear)
+                if (place.upright) {
+                    Column(
+                        modifier = Modifier
+                            .align(Alignment.CenterEnd)
+                            .padding(end = 8.dp, top = RailTopClearance, bottom = place.bottom)
+                            .then(rail),
+                        verticalArrangement = Arrangement.spacedBy(RailGap),
+                    ) { buttons() }
+                } else {
+                    Row(
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .padding(bottom = place.bottom)
+                            .then(rail),
+                        horizontalArrangement = Arrangement.spacedBy(RailGap),
+                    ) { buttons() }
+                }
+            }
         }
     }
 }
 
+/** How the rail goes over a panel: [upright] or lying down, [bottom] clear under it. */
+internal data class CameraRailPlace(val upright: Boolean, val bottom: Dp)
+
+/**
+ * Where a rail of [count] modes goes on a panel [height] tall. It stays clear
+ * of the buttons along the top and of [clear] along the bottom, the shutter
+ * row and anything above that. Where the band between them is too short for
+ * it standing up, it lies down on the bottom of the band, and on a panel too
+ * short for even that it stays on the panel.
+ */
+internal fun cameraRailPlace(height: Dp, count: Int, clear: Dp): CameraRailPlace {
+    val tall = (ModeButton + RailGap) * count + RailGap
+    val upright = height - RailTopClearance - clear >= tall
+    val lying = ModeButton + RailGap * 2
+    return CameraRailPlace(upright, if (upright) clear else clear.coerceAtMost(height - lying).coerceAtLeast(0.dp))
+}
+
 private val ModeButton = 34.dp
+
+/** Between two modes, round them, and over the stamp's line. */
+private val RailGap = 3.dp
 
 /** The camera's own buttons along the top edge of the viewfinder. */
 private val RailTopClearance = 52.dp
 
 /** The shutter row along the bottom edge. */
 private val RailBottomClearance = 68.dp
+
+/** How far up the panel the stamp's line starts; it clears the shutter row. */
+internal val StampBottom = 74.dp
+
+/** Above and below the stamp's line together, and the height of its line. */
+private val StampPadding = 8.dp
+private const val STAMP_LINE_SP = 24

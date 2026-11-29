@@ -1,5 +1,6 @@
 package com.wasimaster.wmkeyboard.ime.ui
 
+import androidx.compose.ui.unit.dp
 import com.wasimaster.wmkeyboard.core.settings.ToolbarTool
 import com.wasimaster.wmkeyboard.ime.PanelMode
 import org.junit.Assert.assertEquals
@@ -45,5 +46,24 @@ class CameraModesTest {
         assertEquals(PanelMode.QR_SCAN, CameraMode.QR.panel)
         assertEquals(PanelMode.OCR, CameraMode.TEXT.panel)
         assertNull(CameraMode.DOCUMENT.panel)
+    }
+
+    @Test
+    fun `the rail stands up only where it clears the shutter row`() {
+        // #1457's phone: its camera is about 219 dp tall, and four modes
+        // standing up with the space kept around them need 271.
+        assertEquals(CameraRailPlace(upright = false, bottom = 68.dp), cameraRailPlace(219.dp, 4, 68.dp))
+        assertEquals(CameraRailPlace(upright = false, bottom = 68.dp), cameraRailPlace(270.dp, 4, 68.dp))
+        assertEquals(CameraRailPlace(upright = true, bottom = 68.dp), cameraRailPlace(271.dp, 4, 68.dp))
+        // Two are short enough to stand there.
+        assertEquals(CameraRailPlace(upright = true, bottom = 68.dp), cameraRailPlace(219.dp, 2, 68.dp))
+    }
+
+    @Test
+    fun `the rail clears the stamp's line and stays on a very short panel`() {
+        assertEquals(CameraRailPlace(upright = false, bottom = 109.dp), cameraRailPlace(300.dp, 4, 109.dp))
+        // Lying down it is 40 dp tall.
+        assertEquals(CameraRailPlace(upright = false, bottom = 80.dp), cameraRailPlace(120.dp, 4, 109.dp))
+        assertEquals(CameraRailPlace(upright = false, bottom = 0.dp), cameraRailPlace(30.dp, 4, 68.dp))
     }
 }

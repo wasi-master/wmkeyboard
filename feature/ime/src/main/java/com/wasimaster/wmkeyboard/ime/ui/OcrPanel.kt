@@ -918,6 +918,7 @@ private fun OcrResultView(
     onRescan: () -> Unit,
     onClose: () -> Unit,
 ) {
+    HideCameraRail()
     val kb = LocalKbTheme.current
     val context = LocalContext.current
     val feedback = LocalKeyPressFeedback.current

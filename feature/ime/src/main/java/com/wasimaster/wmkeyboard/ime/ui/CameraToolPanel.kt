@@ -671,6 +671,7 @@ private fun CameraContent(
     ) {
         val captured = pending
         if (captured != null) {
+            HideCameraRail()
             // The still and its actions fade in under the fading flash, so
             // viewfinder to confirm step is one soft change, not a cut.
             val stillAlpha = remember(captured) { Animatable(if (motion) 0f else 1f) }
@@ -1023,11 +1024,12 @@ private fun CameraContent(
         // What the stamp will say, over the viewfinder, so nobody is
         // surprised by the band on the photo.
         if (stamp) {
+            KeepCameraRailAboveStamp()
             val preview = place.currentShare(state.settings.location, "")?.let { LocationStamp.lines(it).first }
             Box(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .padding(start = 16.dp, end = 16.dp, bottom = 74.dp)
+                    .padding(start = 16.dp, end = 16.dp, bottom = StampBottom)
                     .clip(RoundedCornerShape(12.dp))
                     .background(Color.Black.copy(alpha = 0.45f))
                     .padding(horizontal = 10.dp, vertical = 4.dp),
