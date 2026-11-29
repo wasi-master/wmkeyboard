@@ -8,14 +8,16 @@ import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock
 
 /**
- * SmolLM2-135M ([NextWordModelDownloads]) naming the words that may come next,
- * on llama.cpp's whole-word search (native/llamacpp-jni/word_search.h): the
- * experimental "SmolLM2 next words". English only.
+ * A small base model ([NextWordModelDownloads]) naming the words that may come
+ * next, on llama.cpp's whole-word search (native/llamacpp-jni/word_search.h):
+ * the experimental "Larger next-word model". English only.
  *
  * Like [ZenzConverter] it keeps a model of its own, apart from [LlamaCpp]'s
  * runtime, so typing never unloads the user's chat model or waits on its lock.
- * It runs on two CPU cores. A word took a median of 68 ms on a Helio G99, and
- * the loaded model about 170 MB, so it never runs on the typing path:
+ * It runs on two CPU cores, whatever Compute says. On a Helio G99 a word took
+ * SmolLM2-135M a median of 68 ms; with battery saver on and words back to
+ * back, GPT-2 took 84 ms, SmolLM2-135M 104 and SmolLM2-360M 252. They hold
+ * about 196, 171 and 406 MB in that order. So it never runs on the typing path:
  * the keyboard asks on a lane of its own and shows its own words meanwhile.
  */
 object NextWordModel {
@@ -23,8 +25,9 @@ object NextWordModel {
     /**
      * Whether the setting is offered at all. False until the committed
      * libwmllama builds carry the search: without it the switch would
-     * download 101 MB and do nothing. Turn it on with the rebuilt libraries,
-     * with the search row, the docs and the credit the setting needs.
+     * download a model and do nothing. Turn it on with the rebuilt libraries,
+     * with the search rows, the docs and the models' credits. Time
+     * SmolLM2-360M at typing pace first: it has only run back to back.
      */
     val offered: Boolean = false
 

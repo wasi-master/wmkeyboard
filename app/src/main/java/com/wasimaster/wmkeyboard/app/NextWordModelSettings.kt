@@ -30,11 +30,12 @@ import com.wasimaster.wmkeyboard.core.modules.FeatureModules
 import com.wasimaster.wmkeyboard.core.modules.ModuleState
 import com.wasimaster.wmkeyboard.core.netlog.InternetPermission
 import com.wasimaster.wmkeyboard.core.settings.MeteredDecision
+import com.wasimaster.wmkeyboard.core.settings.NextWordModelChoice
 import com.wasimaster.wmkeyboard.core.settings.SettingsDefaults
 import com.wasimaster.wmkeyboard.core.settings.SettingsRepository
 import kotlinx.coroutines.launch
 
-/** "SmolLM2 next words". Turning it on fetches what it needs: the model and llama.cpp. */
+/** "Larger next-word model". Turning it on fetches what it needs: the chosen model and llama.cpp. */
 @Composable
 internal fun LargeNextWordsToggle(repository: SettingsRepository, settings: LiveSettings) {
     val context = LocalContext.current
@@ -48,10 +49,11 @@ internal fun LargeNextWordsToggle(repository: SettingsRepository, settings: Live
         default = SettingsDefaults.suggestionStrip.largeNextWords,
     ) { on ->
         scope.launch { repository.setLargeNextWords(on) }
-        val missing = !NextWordModelDownloads.modelFile(context.filesDir).isFile || !FeatureModules.llama.installed
+        val model = settings.value.suggestionStrip.nextWordModel
+        val missing = !NextWordModelDownloads.modelFile(context.filesDir, model).isFile || !FeatureModules.llama.installed
         if (on && missing && InternetPermission.granted) {
             ask.run(context, settings) {
-                NextWordModelDownloads.start(context.filesDir)
+                NextWordModelDownloads.start(context.filesDir, model)
                 if (!FeatureModules.llama.installed) FeatureModules.llama.requestInstall()
             }
         }
@@ -59,7 +61,7 @@ internal fun LargeNextWordsToggle(repository: SettingsRepository, settings: Live
     DownloadAskDialogs(ask)
 }
 
-/** llama.cpp's own download, while "SmolLM2 next words" is on and the library is not here. */
+/** llama.cpp's own download, while "Larger next-word model" is on and the library is not here. */
 @Composable
 internal fun LargeNextWordsLibraryRow(module: ModuleState, settings: LiveSettings) {
     val context = LocalContext.current
@@ -84,23 +86,48 @@ internal fun LargeNextWordsLibraryRow(module: ModuleState, settings: LiveSetting
     DownloadAskDialogs(ask)
 }
 
-/** The model itself: its size or how its download is going, and a button to fetch, stop or delete it. */
+/** Which model to ask. Picking one downloads nothing: the row below has the button. */
+@Composable
+internal fun LargeNextWordsChoice(repository: SettingsRepository, settings: LiveSettings) {
+    val scope = rememberCoroutineScope()
+    ChoiceSetting(
+        R.string.typing_large_next_words_choice_title,
+        options = NextWordModelChoice.entries.map { it to it.label },
+        selected = settings.watch { it.suggestionStrip.nextWordModel },
+        default = SettingsDefaults.suggestionStrip.nextWordModel,
+        detail = { model ->
+            ChoiceDetail(
+                stringResource(
+                    when (model) {
+                        NextWordModelChoice.SMOLLM2_135M -> R.string.typing_large_next_words_smollm2_135m_desc
+                        NextWordModelChoice.GPT2 -> R.string.typing_large_next_words_gpt2_desc
+                        NextWordModelChoice.SMOLLM2_360M -> R.string.typing_large_next_words_smollm2_360m_desc
+                    },
+                ),
+            )
+        },
+    ) { scope.launch { repository.setNextWordModel(it) } }
+}
+
+/** The chosen model: its size or how its download is going, and a button to fetch, stop or delete it. */
 @Composable
 internal fun LargeNextWordsModelRow(settings: LiveSettings) {
     val context = LocalContext.current
     val filesDir = context.filesDir
     val ask = remember { DownloadAsk() }
-    val status by NextWordModelDownloads.state.collectAsState()
-    val deleteLabel = stringResource(R.string.typing_large_next_words_delete_desc)
+    val model = settings.watch { it.suggestionStrip.nextWordModel }
+    val states by NextWordModelDownloads.state.collectAsState()
+    val status = states[model] ?: NextWordModelDownloads.Status.NotDownloaded
+    val deleteLabel = stringResource(R.string.typing_large_next_words_delete_desc, model.label)
     LaunchedEffect(Unit) { NextWordModelDownloads.refresh(filesDir) }
-    val size = Formatter.formatShortFileSize(context, NextWordModelDownloads.SIZE_BYTES)
+    val size = Formatter.formatShortFileSize(context, NextWordModelDownloads.sizeBytes(model))
     WmRow(
-        title = stringResource(R.string.typing_large_next_words_model_title),
-        icon = SettingsRowIcons[R.string.typing_large_next_words_model_title],
-        subtitle = when (val s = status) {
+        title = model.label,
+        icon = SettingsRowIcons[R.string.typing_large_next_words_choice_title],
+        subtitle = when (status) {
             is NextWordModelDownloads.Status.Downloading -> stringResource(
                 R.string.typing_large_next_words_model_downloading,
-                Formatter.formatShortFileSize(context, s.bytes),
+                Formatter.formatShortFileSize(context, status.bytes),
                 size,
             )
             NextWordModelDownloads.Status.Downloaded -> stringResource(R.string.typing_large_next_words_model_ready, size)
@@ -109,16 +136,16 @@ internal fun LargeNextWordsModelRow(settings: LiveSettings) {
         },
         trailing = {
             when (status) {
-                is NextWordModelDownloads.Status.Downloading -> TextButton(onClick = { NextWordModelDownloads.cancel() }) {
+                is NextWordModelDownloads.Status.Downloading -> TextButton(onClick = { NextWordModelDownloads.cancel(model) }) {
                     CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
                     Text(" " + stringResource(CommonR.string.common_cancel))
                 }
-                NextWordModelDownloads.Status.Downloaded -> IconButton(onClick = { NextWordModelDownloads.delete(filesDir) }) {
+                NextWordModelDownloads.Status.Downloaded -> IconButton(onClick = { NextWordModelDownloads.delete(filesDir, model) }) {
                     Icon(Icons.Outlined.Delete, contentDescription = deleteLabel, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 NextWordModelDownloads.Status.Failed, NextWordModelDownloads.Status.NotDownloaded -> TextButton(
                     enabled = InternetPermission.granted,
-                    onClick = { ask.run(context, settings) { NextWordModelDownloads.start(filesDir) } },
+                    onClick = { ask.run(context, settings) { NextWordModelDownloads.start(filesDir, model) } },
                 ) {
                     Text(
                         stringResource(

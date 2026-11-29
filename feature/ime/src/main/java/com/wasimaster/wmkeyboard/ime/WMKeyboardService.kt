@@ -2081,7 +2081,7 @@ open class WMKeyboardService : InputMethodService() {
         if (words.isNotEmpty() && written.isNotEmpty()) askNextWordModel(engine, words, written.joinToString(" "))
     }
 
-    /** The next-word model's file while "SmolLM2 next words" is on and the model is here, else null. */
+    /** The chosen next-word model's file while "Larger next-word model" is on and the file is here, else null. */
     private var nextWordModelFile: File? = null
 
     /** The question to the next-word model under way; a change to the sentence cancels it. */
@@ -2095,19 +2095,29 @@ open class WMKeyboardService : InputMethodService() {
     private var nextWordModelResting = false
 
     /**
-     * Follows the "SmolLM2 next words" setting and its download: what
-     * [askNextWordModel] asks, or nothing, with the model freed.
+     * How many questions in a row took the next-word model over
+     * [LARGE_WORDS_LATE_MS]. At [LARGE_WORDS_LATE_LIMIT] it rests until the
+     * next field: a model too big for this phone would keep two cores busy for
+     * answers that are all dropped. Counted on [largeWordsLane], since the
+     * next word can cancel a question that the model still finishes.
+     */
+    @Volatile
+    private var largeWordsLate = 0
+
+    /**
+     * Follows the "Larger next-word model" settings and the downloads: what
+     * [askNextWordModel] asks, or nothing. The model it asked before is freed.
      */
     private fun configureNextWordModel(settings: KeyboardSettings) {
         // Off for nearly everyone, so the disk is only looked at when it is on.
         val file = if (NextWordModel.offered && settings.suggestionStrip.largeNextWords && userUnlocked) {
-            NextWordModelDownloads.modelFile(filesDir).takeIf { it.isFile }
+            NextWordModelDownloads.modelFile(filesDir, settings.suggestionStrip.nextWordModel).takeIf { it.isFile }
         } else {
             null
         }
         if (file == nextWordModelFile) return
         nextWordModelFile = file
-        if (file == null) releaseNextWordModel()
+        releaseNextWordModel()
     }
 
     /** Drops the next-word model's answer and frees it; the next question opens it again. */
@@ -2122,7 +2132,7 @@ open class WMKeyboardService : InputMethodService() {
     }
 
     /**
-     * Asks SmolLM2 what follows [text], the sentence [words] were read from,
+     * Asks the next-word model what follows [text], the sentence [words] were read from,
      * and puts its words on the strip if they come in time. The strip shows
      * its other words meanwhile. An answer that takes over
      * [LARGE_WORDS_LATE_MS], or finds the next word begun, is dropped:
@@ -2137,11 +2147,21 @@ open class WMKeyboardService : InputMethodService() {
         ) {
             return
         }
+        if (largeWordsLate >= LARGE_WORDS_LATE_LIMIT) {
+            nextWordModelResting = true
+            releaseNextWordModel()
+            return
+        }
         val backend = state.settings.ai.localBackend
         val app = applicationContext
         val asked = SystemClock.uptimeMillis()
         largeWordsJob = serviceScope.launch {
-            val found = withContext(largeWordsLane.dispatcher) { NextWordModel.predict(app, file, backend, text) }
+            val found = withContext(largeWordsLane.dispatcher) {
+                val began = SystemClock.uptimeMillis()
+                NextWordModel.predict(app, file, backend, text).also {
+                    largeWordsLate = if (SystemClock.uptimeMillis() - began > LARGE_WORDS_LATE_MS) largeWordsLate + 1 else 0
+                }
+            }
             if (found.isEmpty() || composing.isNotEmpty() || SystemClock.uptimeMillis() - asked > LARGE_WORDS_LATE_MS) return@launch
             engine.largeNextWords = LargeNextWords(words, found)
             refreshSuggestions()
@@ -11168,8 +11188,9 @@ open class WMKeyboardService : InputMethodService() {
         if (MozcEngine.enabled && !MozcRuntime.ready) MozcRuntime.prepare(this)
         // The same for "Neural conversion"'s model and llama.cpp.
         configureZenz(_uiState.value.settings)
-        // And the next-word model, which may have been let go of for memory.
+        // And the next-word model, which may have been let go of for memory or for being slow.
         nextWordModelResting = false
+        largeWordsLate = 0
         configureNextWordModel(_uiState.value.settings)
         if (ChewingEngine.enabled && !ChewingRuntime.ready) ChewingRuntime.prepare(this)
         // Likewise an input method imported in Settings, or a layout bound to
@@ -13304,7 +13325,7 @@ open class WMKeyboardService : InputMethodService() {
         val panel = if (onScreen) _uiState.value.panel else null
         // A cached local model pins hundreds of MB to a few GB (issue #476).
         LocalLlmEngine.release()
-        // The next-word model, about 170 MB.
+        // The next-word model: about 170 MB for the smallest one.
         if (onScreen) nextWordModelResting = true
         releaseNextWordModel()
         if (!keepVoice) releaseVoiceModels()
@@ -70478,6 +70499,9 @@ open class WMKeyboardService : InputMethodService() {
 
         /** How long after the word before the next-word model's answer may still change the strip. */
         private const val LARGE_WORDS_LATE_MS = 250L
+
+        /** Late questions in a row before the next-word model rests. The first one in a field may have had to open it. */
+        private const val LARGE_WORDS_LATE_LIMIT = 5
 
         /**
          * How near the apostrophe key a glide has to pass, in key widths, for the

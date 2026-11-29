@@ -835,11 +835,13 @@ object OfflineImport {
                 }
             }
         }
-        // The next-word model is a GGUF too, but not one to chat with.
-        if (NextWordModel.offered && name == NextWordModelDownloads.FILE_NAME) {
+        // The next-word models are GGUFs too, but not ones to chat with. Other
+        // people's files share their names, so the size has to match as well.
+        val nextWordModel = if (NextWordModel.offered) NextWordModelDownloads.named(name, file.length()) else null
+        if (nextWordModel != null) {
             return attempt(name) {
-                if (NextWordModelDownloads.install(filesDir, file)) {
-                    Outcome(name, true, R.string.offline_import_llm_done, listOf("SmolLM2-135M"))
+                if (NextWordModelDownloads.install(filesDir, nextWordModel, file)) {
+                    Outcome(name, true, R.string.offline_import_llm_done, listOf(nextWordModel.label))
                 } else {
                     Outcome(name, false, R.string.offline_import_mismatch)
                 }

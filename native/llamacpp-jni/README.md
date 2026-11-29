@@ -189,6 +189,22 @@ probabilities as the test program on all 304 test words. With a word every
 within 87 ms. Back to back, with battery saver on, both took a median of
 about 100 ms. The process held 171 MB (PSS) at the end.
 
+2026-11-30, the same phone and test setup, battery saver on (18 to 19%
+charge), through `word_search.h`, 304 words back to back, all Q4_K_M. Memory
+is the test program's PSS at the end of a separate 60-word run:
+
+| Model | Median | 95% of words within | Over 250 ms | PSS |
+|---|---|---|---|---|
+| GPT-2 | 84 ms | 104 ms | 1 word | 196 MB |
+| SmolLM2-135M | 104 ms | 135 ms | none | 171 MB |
+| SmolLM2-360M | 252 ms | 374 ms | 202 words | 406 MB |
+
+The phone fell asleep during the run with a word every 1.5 seconds. GPT-2's
+first 174 seconds (96 timed words, the phone awake at every check) gave a
+median of 88 ms, 95% within 103 ms, through the first test program. There
+is no such run for the other two, and none of SmolLM2-360M without battery
+saver or on a faster phone.
+
 ## Checking it on a desktop
 
 `host-test.sh` builds the same bridge for macOS or Linux (CPU only, like the

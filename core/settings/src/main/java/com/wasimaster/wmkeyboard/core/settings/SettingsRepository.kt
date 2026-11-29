@@ -908,6 +908,17 @@ enum class LocalLlmBackend(@StringRes val labelRes: Int) {
     NPU(R.string.core_settings_ai_backend_npu_label),
 }
 
+/**
+ * The models "Larger next-word model" can ask, stored by name; their files
+ * are `NextWordModelDownloads`' in :core:intelligence. [label] is a model's
+ * own name, so never translated.
+ */
+enum class NextWordModelChoice(val label: String) {
+    SMOLLM2_135M("SmolLM2 135M"),
+    GPT2("GPT-2"),
+    SMOLLM2_360M("SmolLM2 360M"),
+}
+
 // The AI tool's actions used to be an enum here. They are a list the user owns
 // now: see AiActionSpec and BuiltInAiActions in :core:tools, stored as JSON in
 // AiSettings.customActions.
@@ -12592,12 +12603,14 @@ data class SuggestionStripSettings(
      */
     val phraseCompletion: Boolean = false,
     /**
-     * Whether SmolLM2-135M, a downloaded model many times the context
+     * Whether [nextWordModel], a downloaded model many times the context
      * model's size, adds its next words in English (`NextWordModel`).
-     * Experimental and off: it is a 101 MB download, about 170 MB of memory
-     * while typing, and work on two cores after every word.
+     * Experimental and off: the smallest is a 101 MB download, about 170 MB
+     * of memory while typing, and work on two cores after every word.
      */
     val largeNextWords: Boolean = false,
+    /** Which model [largeNextWords] asks. */
+    val nextWordModel: NextWordModelChoice = NextWordModelChoice.SMOLLM2_135M,
     /**
      * Type a space after a suggestion picked from the strip, so the next word
      * starts cleanly without reaching for the spacebar. On by default. Off
@@ -13794,6 +13807,7 @@ class SettingsRepository(private val context: Context) {
         private val STRIP_CHIPS_AT_END = booleanPreferencesKey("strip_chips_at_end")
         private val PHRASE_COMPLETION = booleanPreferencesKey("phrase_completion")
         private val LARGE_NEXT_WORDS = booleanPreferencesKey("large_next_words")
+        private val NEXT_WORD_MODEL = stringPreferencesKey("next_word_model")
         private val LANGUAGE_DETECTION = booleanPreferencesKey("language_detection")
         private val LANGUAGE_DETECTION_BY_APP = booleanPreferencesKey("language_detection_by_app")
         /** Read only: the one switch for every language that [PHONETIC_ENGLISH_LANGS] replaced. */
@@ -17102,6 +17116,9 @@ class SettingsRepository(private val context: Context) {
             chipsAtEnd = p[STRIP_CHIPS_AT_END] ?: defaults.suggestionStrip.chipsAtEnd,
             phraseCompletion = p[PHRASE_COMPLETION] ?: defaults.suggestionStrip.phraseCompletion,
             largeNextWords = p[LARGE_NEXT_WORDS] ?: defaults.suggestionStrip.largeNextWords,
+            nextWordModel = p[NEXT_WORD_MODEL]
+                ?.let { runCatching { NextWordModelChoice.valueOf(it) }.getOrNull() }
+                ?: defaults.suggestionStrip.nextWordModel,
             autoSpaceAfterSuggestion = p[AUTO_SPACE_AFTER_SUGGESTION]
                 ?: defaults.suggestionStrip.autoSpaceAfterSuggestion,
             spaceAfterSuggestionOffLangs = p[SPACE_AFTER_SUGGESTION_OFF_LANGS]
@@ -25336,6 +25353,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setLargeNextWords(value: Boolean) =
         editPrefs { it[LARGE_NEXT_WORDS] = value }
+
+    suspend fun setNextWordModel(value: NextWordModelChoice) =
+        editPrefs { it[NEXT_WORD_MODEL] = value.name }
 
     suspend fun setLanguageDetection(value: Boolean) =
         editPrefs { it[LANGUAGE_DETECTION] = value }

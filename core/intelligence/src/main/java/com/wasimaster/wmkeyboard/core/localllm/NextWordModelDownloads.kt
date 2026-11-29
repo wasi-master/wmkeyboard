@@ -2,8 +2,10 @@ package com.wasimaster.wmkeyboard.core.localllm
 
 import com.wasimaster.wmkeyboard.core.download.FileDownloader
 import com.wasimaster.wmkeyboard.core.netlog.NetSource
+import com.wasimaster.wmkeyboard.core.settings.NextWordModelChoice
 import java.io.File
 import java.io.IOException
+import java.util.EnumMap
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -16,14 +18,17 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * [NextWordModel]'s file: Hugging Face's SmolLM2-135M (Apache 2.0), the base
- * model and not the chat one, as ggml-org quantized it to Q4_K_M, pinned to a
- * commit, its size and its SHA-256.
+ * [NextWordModel]'s files: base models, not the chat ones, quantized to
+ * Q4_K_M, each pinned to a commit, its size and its SHA-256. SmolLM2 is
+ * Hugging Face's (Apache 2.0) and GPT-2 OpenAI's (MIT). The word search reads
+ * only vocabularies like theirs (word_search.h), so a new model here has to be
+ * opened with it first.
  *
- * Its directory is its own, not one under `models/`: everything there is a
+ * Their directory is their own, not one under `models/`: everything there is a
  * chat model to pick, or a leftover the models screen offers to delete.
  *
  * Nothing here starts by itself. An unfinished download leaves its `.part`,
@@ -38,106 +43,159 @@ object NextWordModelDownloads {
         data object Failed : Status
     }
 
-    const val FILE_NAME = "SmolLM2-135M-Q4_K_M.gguf"
-    const val SIZE_BYTES = 101_016_128L
+    private class Pin(val repo: String, val revision: String, val fileName: String, val bytes: Long, val sha256: String) {
+        val url get() = "https://huggingface.co/$repo/resolve/$revision/$fileName"
+    }
+
+    private fun pin(model: NextWordModelChoice): Pin = when (model) {
+        NextWordModelChoice.SMOLLM2_135M -> SMOLLM2_135M
+        NextWordModelChoice.GPT2 -> GPT2
+        NextWordModelChoice.SMOLLM2_360M -> SMOLLM2_360M
+    }
 
     private const val DIR = "next_word"
-    private const val SHA256 = "e3131339bf4e8065265593d4fd8f7bb7ff2d3abff1edb5618aa1197b89cad9f5"
-    private const val URL =
-        "https://huggingface.co/ggml-org/SmolLM2-135M-GGUF/resolve/1076b85d135017971845b19b8d07df1479155988/$FILE_NAME"
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    private var job: Job? = null
+    private val jobs = EnumMap<NextWordModelChoice, Job>(NextWordModelChoice::class.java)
 
-    private val _state = MutableStateFlow<Status>(Status.NotDownloaded)
-    val state: StateFlow<Status> = _state.asStateFlow()
+    private val _state = MutableStateFlow<Map<NextWordModelChoice, Status>>(emptyMap())
+
+    /** How each model stands; one that is missing has not been looked for yet ([refresh]). */
+    val state: StateFlow<Map<NextWordModelChoice, Status>> = _state.asStateFlow()
 
     private val _changes = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
-    /** Emits when the model landed or was deleted. */
+    /** Emits when a model landed or was deleted. */
     val changes: SharedFlow<Unit> = _changes.asSharedFlow()
 
     fun dir(filesDir: File): File = File(filesDir, DIR)
 
-    /** Where the model goes. A file here is whole and checked: it is renamed into place last. */
-    fun modelFile(filesDir: File): File = File(dir(filesDir), FILE_NAME)
+    fun sizeBytes(model: NextWordModelChoice): Long = pin(model).bytes
 
-    /** Reads the disk into [state], except over a download under way or one that just failed. */
-    fun refresh(filesDir: File) {
-        val now = _state.value
-        _state.value = when {
-            now is Status.Downloading -> now
-            modelFile(filesDir).isFile -> Status.Downloaded
-            now == Status.Failed -> now
-            else -> Status.NotDownloaded
-        }
+    /** Where [model] goes. A file here is whole and checked: it is renamed into place last. */
+    fun modelFile(filesDir: File, model: NextWordModelChoice): File = File(dir(filesDir), pin(model).fileName)
+
+    /** Every file [model] can have on disk: itself, and what a download or an import has of it. */
+    fun filesOf(filesDir: File, model: NextWordModelChoice): List<File> {
+        val target = modelFile(filesDir, model)
+        val part = partOf(target)
+        return listOf(target, part, FileDownloader.rangesOf(part), importOf(target))
     }
 
-    /** Downloads the model unless it is here or on its way. */
-    @Synchronized
-    fun start(filesDir: File) {
-        if (job?.isActive == true) return
-        val target = modelFile(filesDir)
-        if (target.isFile) {
-            _state.value = Status.Downloaded
-            return
-        }
-        _state.value = Status.Downloading(0L)
-        job = scope.launch {
-            _state.value = try {
-                target.parentFile?.mkdirs()
-                FileDownloader.fetchVerified(URL, target, SIZE_BYTES, SHA256, NetSource.DOWNLOAD_LLM) { bytes ->
-                    _state.value = Status.Downloading(bytes)
-                }
-                _changes.tryEmit(Unit)
-                Status.Downloaded
-            } catch (e: CancellationException) {
-                // An import may have put the model here meanwhile.
-                _state.value = if (target.isFile) Status.Downloaded else Status.NotDownloaded
-                throw e
-            } catch (_: IOException) {
-                Status.Failed
+    /** The model whose file is called [name] and is [bytes] long, or null. */
+    fun named(name: String, bytes: Long): NextWordModelChoice? =
+        NextWordModelChoice.entries.firstOrNull { pin(it).fileName == name && pin(it).bytes == bytes }
+
+    /** Reads the disk into [state], except over a download under way or one that just failed. */
+    fun refresh(filesDir: File) = _state.update { states ->
+        NextWordModelChoice.entries.associateWith { model ->
+            val now = states[model]
+            when {
+                now is Status.Downloading -> now
+                modelFile(filesDir, model).isFile -> Status.Downloaded
+                now == Status.Failed -> now
+                else -> Status.NotDownloaded
             }
         }
     }
 
-    /** Stops a download; what it fetched is kept for the next [start]. */
+    /** Downloads [model] unless it is here or on its way. */
     @Synchronized
-    fun cancel() {
-        job?.cancel()
+    fun start(filesDir: File, model: NextWordModelChoice) {
+        if (jobs[model]?.isActive == true) return
+        val target = modelFile(filesDir, model)
+        if (target.isFile) {
+            set(model, Status.Downloaded)
+            return
+        }
+        val pin = pin(model)
+        set(model, Status.Downloading(0L))
+        jobs[model] = scope.launch {
+            val ended = try {
+                target.parentFile?.mkdirs()
+                FileDownloader.fetchVerified(
+                    pin.url, target, pin.bytes, pin.sha256, NetSource.DOWNLOAD_LLM, part = partOf(target),
+                ) { bytes -> set(model, Status.Downloading(bytes)) }
+                _changes.tryEmit(Unit)
+                Status.Downloaded
+            } catch (e: CancellationException) {
+                // An import may have put the model here meanwhile.
+                set(model, if (target.isFile) Status.Downloaded else Status.NotDownloaded)
+                throw e
+            } catch (_: IOException) {
+                Status.Failed
+            }
+            set(model, ended)
+        }
+    }
+
+    /** Stops [model]'s download; what it fetched is kept for the next [start]. */
+    @Synchronized
+    fun cancel(model: NextWordModelChoice) {
+        jobs[model]?.cancel()
     }
 
     /**
-     * Installs a copy the user fetched some other way. False when [source]
-     * is not the pinned file. Reads and copies it: never on the main thread.
+     * Installs a copy of [model] the user fetched some other way. False when
+     * [source] is not the pinned file. Reads and copies it: never on the main
+     * thread.
      */
-    fun install(filesDir: File, source: File): Boolean {
-        if (source.length() != SIZE_BYTES || !FileDownloader.sha256(source).equals(SHA256, ignoreCase = true)) return false
-        cancel()
-        val target = modelFile(filesDir)
-        val copy = File(dir(filesDir), "$FILE_NAME.import")
+    fun install(filesDir: File, model: NextWordModelChoice, source: File): Boolean {
+        val pin = pin(model)
+        if (source.length() != pin.bytes || !FileDownloader.sha256(source).equals(pin.sha256, ignoreCase = true)) return false
+        cancel(model)
+        val target = modelFile(filesDir, model)
+        val copy = importOf(target)
         try {
             copy.parentFile?.mkdirs()
             source.copyTo(copy, overwrite = true)
             target.delete()
-            if (!copy.renameTo(target)) throw IOException("could not move $FILE_NAME into place")
+            if (!copy.renameTo(target)) throw IOException("could not move ${pin.fileName} into place")
         } finally {
             copy.delete()
         }
-        _state.value = Status.Downloaded
+        set(model, Status.Downloaded)
         _changes.tryEmit(Unit)
         return true
     }
 
-    /** Deletes the model, or what a download has fetched of it. */
+    /** Deletes [model], or what a download has fetched of it. */
     @Synchronized
-    fun delete(filesDir: File) {
-        val running = job
-        job = scope.launch {
+    fun delete(filesDir: File, model: NextWordModelChoice) {
+        val running = jobs[model]
+        jobs[model] = scope.launch {
             running?.cancelAndJoin()
-            dir(filesDir).deleteRecursively()
-            _state.value = Status.NotDownloaded
+            filesOf(filesDir, model).forEach { it.delete() }
+            set(model, Status.NotDownloaded)
             _changes.tryEmit(Unit)
         }
     }
+
+    private fun set(model: NextWordModelChoice, status: Status) = _state.update { it + (model to status) }
+
+    private fun partOf(target: File) = File(target.parentFile, "${target.name}.part")
+
+    private fun importOf(target: File) = File(target.parentFile, "${target.name}.import")
+
+    private val SMOLLM2_135M = Pin(
+        repo = "ggml-org/SmolLM2-135M-GGUF",
+        revision = "1076b85d135017971845b19b8d07df1479155988",
+        fileName = "SmolLM2-135M-Q4_K_M.gguf",
+        bytes = 101_016_128L,
+        sha256 = "e3131339bf4e8065265593d4fd8f7bb7ff2d3abff1edb5618aa1197b89cad9f5",
+    )
+    private val GPT2 = Pin(
+        repo = "mradermacher/gpt2-GGUF",
+        revision = "0cda0c2b1459ccd32256c6ddde9d230934112c1c",
+        fileName = "gpt2.Q4_K_M.gguf",
+        bytes = 112_859_296L,
+        sha256 = "371425b33a2f6ec683ba1746cc288703da48584641d521176f35866059f13946",
+    )
+    private val SMOLLM2_360M = Pin(
+        repo = "mradermacher/SmolLM2-360M-GGUF",
+        revision = "630c4866d716e28f45a516ed00e2882149726c13",
+        fileName = "SmolLM2-360M.Q4_K_M.gguf",
+        bytes = 270_590_464L,
+        sha256 = "4ac7aa712c43fe7d07ed910298b5eaab932292692954abd8e0703307724e4e04",
+    )
 }

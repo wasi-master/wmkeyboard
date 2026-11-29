@@ -2927,7 +2927,7 @@ internal object SettingsRowIcons {
     private fun MutableMap<Int, () -> ImageVector>.putMoreRows() {
         // ---- Larger next-word model ----
         put(R.string.typing_large_next_words_title) { Icons.Outlined.Psychology }
-        put(R.string.typing_large_next_words_model_title) { Icons.Outlined.AutoAwesome }
+        put(R.string.typing_large_next_words_choice_title) { Icons.Outlined.AutoAwesome }
 
         // ---- Shortcuts to tools ----
         put(R.string.app_shortcuts_home_add_title) { Icons.Outlined.Home }

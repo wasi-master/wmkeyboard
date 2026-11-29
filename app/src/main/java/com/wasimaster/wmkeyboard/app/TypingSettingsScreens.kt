@@ -703,6 +703,9 @@ internal fun TypingCorrectionsSettings(
             LargeNextWordsLibraryRow(llamaModule, settings)
         }
         item(visible = NextWordModel.offered && largeNextWordsOn, level = SettingLevel.ADVANCED) {
+            LargeNextWordsChoice(repository, settings)
+        }
+        item(visible = NextWordModel.offered && largeNextWordsOn, level = SettingLevel.ADVANCED) {
             LargeNextWordsModelRow(settings)
         }
         item(level = SettingLevel.STANDARD) {
