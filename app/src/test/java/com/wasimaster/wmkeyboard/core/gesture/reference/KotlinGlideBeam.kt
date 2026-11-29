@@ -88,6 +88,7 @@ class KotlinGlideBeam(private val tuning: Tuning = Tuning()) {
             compareByDescending<Candidate> { it.score }.thenBy { it.word }
         )
         var read = rescoreShape(ranked, keys, ws, shapes).take(limit)
+        var seeded = false
 
         // Inject or promote learned words whose saved shape matches the drawn stroke,
         // even if trie pruning or anchor mismatch filtered or demoted them in results.
@@ -96,6 +97,7 @@ class KotlinGlideBeam(private val tuning: Tuning = Tuning()) {
             quantise(ws.drawnShapeX, ws.drawnShapeY, ws.drawnShape8)
             val nearWords = shapes.wordsNear(ws.drawnShape8, radius = 0.35f, limit = limit)
             if (nearWords.isNotEmpty()) {
+                seeded = true
                 val maxRescoredScore = read.maxOfOrNull { it.score } ?: 0.0
                 val updatedRead = read.map { candidate ->
                     if (candidate.word in nearWords) {
@@ -116,7 +118,7 @@ class KotlinGlideBeam(private val tuning: Tuning = Tuning()) {
                 ).take(limit)
             }
         }
-        if (ahead.isNullOrEmpty()) return read
+        if (ahead.isNullOrEmpty()) return if (seeded) strokeWinsTies(read, ranked) else read
         // A word the stroke spelled out is never also offered as a guess at
         // where it was going: one source can read it while another's prefix
         // completes to it, and the merged list would carry it twice.
@@ -135,8 +137,25 @@ class KotlinGlideBeam(private val tuning: Tuning = Tuning()) {
         // spelled out could be beaten by any longer word it started.
         val completions = rescoreShape(guesses, keys, ws, shapes)
             .take(lookAhead)
-        return (read + completions).sortedWith(
+        val merged = (read + completions).sortedWith(
             compareByDescending<Candidate> { it.score }.thenBy { it.word }
+        )
+        return if (seeded) strokeWinsTies(merged, ranked) else merged
+    }
+
+    /**
+     * `NativeGlide.strokeWinsTies` (#1250), which the app runs on a seeded
+     * decode after the Rust finish: a seed is given exactly the leader's
+     * score, and a tie goes to the word the walk ranked higher ([ranked],
+     * before the shape channel), one the walk did not read last. The lists
+     * are cut to the limit before this, by the alphabet, as the Rust
+     * decoder cuts them.
+     */
+    private fun strokeWinsTies(finished: List<Candidate>, ranked: List<Candidate>): List<Candidate> {
+        val read = HashMap<String, Int>(ranked.size * 2)
+        ranked.forEachIndexed { i, candidate -> read.putIfAbsent(candidate.word, i) }
+        return finished.sortedWith(
+            compareByDescending<Candidate> { it.score }.thenBy { read[it.word] ?: Int.MAX_VALUE }
         )
     }
 
