@@ -86,10 +86,52 @@ object ShellFeatures {
  */
 object ShellGrants {
 
+    /**
+     * What Android answered to the last grant it refused, in its own words
+     * and one line long, or null when it said nothing or the grant worked.
+     * The row shows it: "Android refused" alone told nobody why (#1628).
+     */
+    @Volatile
+    var lastRefusal: String? = null
+        private set
+
+    /** Runs one grant and keeps what Android said when it failed. */
+    private suspend fun grant(context: Context, command: String): Boolean? {
+        val result = ShellAccess.exec(context, command)
+        lastRefusal = result?.takeUnless { it.ok }?.let { refusalIn(it.output) }
+        return result?.ok
+    }
+
+    /**
+     * The line of a failed command's [output] that says why. A failed `pm`
+     * or `cmd` prints the exception with its whole trace after it, under a
+     * first line that only names the command.
+     */
+    fun refusalIn(output: String): String? {
+        val lines = output.lines().map { it.trim() }.filter { it.isNotEmpty() }
+        val why = lines.firstOrNull { "Exception: " in it }?.substringAfter("Exception: ")
+        return (why ?: lines.firstOrNull())?.take(MAX_REFUSAL)?.takeIf { it.isNotEmpty() }
+    }
+
+    private const val MAX_REFUSAL = 200
+
+    /**
+     * `pm grant` for this app, in the user it runs in. Without `--user` the
+     * grant goes to the phone's main user, so a copy in a work profile or a
+     * second user stayed without it while the command reported success.
+     */
+    private fun pmGrant(context: Context, permission: String): String =
+        "pm grant --user ${currentUser()} ${context.packageName} $permission"
+
+    /** The Android user this app runs in. */
+    private fun currentUser(): Int = android.os.Process.myUid() / PER_USER_RANGE
+
+    private const val PER_USER_RANGE = 100_000
+
     /** Enables the keyboard in the system list and makes it the current one. */
     suspend fun makeDefaultKeyboard(context: Context, imeService: String): Boolean? {
         val id = ComponentName(context.packageName, imeService).flattenToShortString()
-        return ShellAccess.exec(context, "ime enable $id && ime set $id")?.ok
+        return grant(context, "ime enable $id && ime set $id")
     }
 
     /**
@@ -129,7 +171,7 @@ object ShellGrants {
         if (!ShellAccess.available) return null
         var granted = 0
         for (permission in missing) {
-            if (ShellAccess.exec(context, "pm grant ${context.packageName} $permission")?.ok == true) granted++
+            if (grant(context, pmGrant(context, permission)) == true) granted++
         }
         return GrantOutcome(granted, missing.size)
     }
@@ -138,17 +180,31 @@ object ShellGrants {
         ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_SECURE_SETTINGS) ==
             PackageManager.PERMISSION_GRANTED
 
-    /** WRITE_SECURE_SETTINGS, which the launcher's freeform row and others use without a shell after. */
+    /**
+     * WRITE_SECURE_SETTINGS, which the launcher's freeform row and others use
+     * without a shell after. Read back, because `pm grant` also succeeds
+     * where Android then leaves the permission as it was.
+     */
     suspend fun grantWriteSecureSettings(context: Context): Boolean? =
-        ShellAccess.exec(context, "pm grant ${context.packageName} ${Manifest.permission.WRITE_SECURE_SETTINGS}")?.ok
+        grant(context, pmGrant(context, Manifest.permission.WRITE_SECURE_SETTINGS))
+            ?.let { it && canWriteSecureSettings(context) }
 
     /** Notification access for [listenerService]: one-time codes and media controls. */
     suspend fun allowNotificationListener(context: Context, listenerService: String): Boolean? {
         val component = ComponentName(context.packageName, listenerService).flattenToString()
-        return ShellAccess.exec(context, "cmd notification allow_listener $component")?.ok
+        return grant(context, "cmd notification allow_listener $component")
     }
 
     private const val SENSITIVE_PERMISSION = "android.permission.RECEIVE_SENSITIVE_NOTIFICATIONS"
+
+    /**
+     * The app op of the same name, which is what [allowSensitiveNotifications]
+     * allows and what Android reads when the permission is not held. Named
+     * outright: Android ties no permission to this op, so asking for it with
+     * `permissionToOp` finds nothing, and the row said "Not granted" for ever,
+     * however often it had worked (#1628).
+     */
+    private const val SENSITIVE_OP = "android:receive_sensitive_notifications"
 
     /**
      * Whether Android 15+ lets the notification listener read one-time codes.
@@ -163,8 +219,7 @@ object ShellGrants {
         }
         return runCatching {
             val appOps = context.getSystemService(android.app.AppOpsManager::class.java)
-            val op = android.app.AppOpsManager.permissionToOp(SENSITIVE_PERMISSION) ?: return false
-            appOps.unsafeCheckOpNoThrow(op, android.os.Process.myUid(), context.packageName) ==
+            appOps.unsafeCheckOpNoThrow(SENSITIVE_OP, android.os.Process.myUid(), context.packageName) ==
                 android.app.AppOpsManager.MODE_ALLOWED
         }.getOrDefault(false)
     }
@@ -173,17 +228,17 @@ object ShellGrants {
      * Allows the app op behind RECEIVE_SENSITIVE_NOTIFICATIONS, then rebinds
      * [listenerService] so the listener is trusted from its next notification
      * on. The rebind's allow_listener always runs, so a failed disallow never
-     * leaves notification access off.
+     * leaves notification access off. Read back as well, so the answer is
+     * what Android now says rather than that the commands ran.
      */
     suspend fun allowSensitiveNotifications(context: Context, listenerService: String): Boolean? {
         if (Build.VERSION.SDK_INT < 35) return true
-        val user = android.os.Process.myUid() / 100_000
         val component = ComponentName(context.packageName, listenerService).flattenToString()
-        return ShellAccess.exec(
+        return grant(
             context,
-            "cmd appops set --user $user ${context.packageName} RECEIVE_SENSITIVE_NOTIFICATIONS allow && " +
+            "cmd appops set --user ${currentUser()} ${context.packageName} RECEIVE_SENSITIVE_NOTIFICATIONS allow && " +
                 "{ cmd notification disallow_listener $component; cmd notification allow_listener $component; }",
-        )?.ok
+        )?.let { it && readsSensitiveNotifications(context) }
     }
 
     /**
@@ -200,21 +255,21 @@ object ShellGrants {
             return true
         }
         val updated = (entries + component).joinToString(":")
-        return ShellAccess.exec(
+        return grant(
             context,
             "settings put secure enabled_accessibility_services '$updated' && settings put secure accessibility_enabled 1",
-        )?.ok
+        )
     }
 
     /** Makes [spellService] the system spell checker, for every app's text fields. */
     suspend fun useSpellChecker(context: Context, spellService: String): Boolean? {
         val component = ComponentName(context.packageName, spellService).flattenToString()
-        return ShellAccess.exec(
+        return grant(
             context,
             "settings put secure selected_spell_checker $component && " +
                 "settings put secure selected_spell_checker_subtype 0 && " +
                 "settings put secure spell_checker_enabled 1",
-        )?.ok
+        )
     }
 
     /** Whether [spellService] is the system spell checker now. Needs no shell: the setting is readable. */

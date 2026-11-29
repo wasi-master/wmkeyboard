@@ -29,5 +29,8 @@
     <string name="shell_access_capture_info">Gives OCR, Translate and AI reply a button that reads the screen above the keyboard. Without Shizuku or root, Android shows a screen recording prompt each time. With them, no prompt shows.</string>
     <string name="shell_access_result_partial">Granted %1$d of %2$d. Android refused the rest, such as a permission an app installed after the keyboard defines.</string>
     <string name="shell_access_result_failed">Android refused. Check Shizuku or your root manager.</string>
+    <!-- %1$s is Android's own error text, in English. -->
+    <string name="shell_access_result_refused">Android refused: %1$s</string>
+    <string name="shell_access_result_not_started">Shizuku or Sui allows the keyboard, but did not run the command. Restart the phone, or turn on Use root.</string>
     <string name="shell_access_result_no_access">Start Shizuku and allow the keyboard, or turn on root, first</string>
 </resources>
