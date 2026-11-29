@@ -226,10 +226,17 @@ val SummonButtonSettings.activeFlicks: Map<FlickDirection, FloatingAction>
 fun SummonButtonSettings.usesAskAi(): Boolean =
     FloatingAction.AskAi in gestureActions() || FloatingAction.AskAi in opensMenuItems()
 
-/** Whether any of the button's gestures, or its quick menu, reads the screen: Ask AI, or Look up (#765). */
+/** Whether any of the button's gestures, or its quick menu, translates the screen (#1592). */
+fun SummonButtonSettings.translatesScreen(): Boolean =
+    FloatingAction.TranslateScreen in gestureActions() || FloatingAction.TranslateScreen in opensMenuItems()
+
+/**
+ * Whether any of the button's gestures, or its quick menu, reads the screen:
+ * Ask AI, Look up (#765), or Translate the screen (#1592).
+ */
 fun SummonButtonSettings.readsScreen(): Boolean {
     val bound = gestureActions() + opensMenuItems()
-    return FloatingAction.AskAi in bound || FloatingAction.LookUp in bound
+    return FloatingAction.AskAi in bound || FloatingAction.LookUp in bound || FloatingAction.TranslateScreen in bound
 }
 
 /**

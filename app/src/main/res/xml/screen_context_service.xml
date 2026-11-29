@@ -2,9 +2,11 @@
 <!--
      The floating button's screen reader (#697, #765). It may retrieve window
      content, which is the one thing it exists for, and only reads it when the
-     floating button's Ask AI is pressed (ScreenContextService.read) or its
-     Look up is used and a word tapped (ScreenContextService.textAt, which also
-     asks the tapped text for its characters' boxes). At rest it subscribes to
+     floating button's Ask AI is pressed (ScreenContextService.read), its Look
+     up is used and a word tapped (ScreenContextService.textAt, which also asks
+     the tapped text for its characters' boxes), or its Translate the screen is
+     pressed (ScreenContextService.readPieces, #1592, which asks long texts for
+     theirs). At rest it subscribes to
      no events and asks for no window list (#1462): Chromium browsers size
      their own accessibility work to what the enabled services listen to, and
      a service listening to window changes all day kept Brave's engine running

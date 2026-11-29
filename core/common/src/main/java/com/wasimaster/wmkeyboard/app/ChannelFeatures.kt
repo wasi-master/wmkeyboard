@@ -29,7 +29,8 @@ object ChannelFeatures {
     /**
      * The floating AI button's screen reading (#697), behind
      * ScreenContextService. Same Play rule as the pass-through service. The
-     * button itself stays: its chat opens without the screen's text.
+     * button itself stays: its chat opens without the screen's text. Look up
+     * (#765) and Translate the screen (#1592) are nothing without it, and go.
      */
     val SCREEN_CONTEXT: Boolean = !BuildConfig.ENABLE_PLAY_STORE
 

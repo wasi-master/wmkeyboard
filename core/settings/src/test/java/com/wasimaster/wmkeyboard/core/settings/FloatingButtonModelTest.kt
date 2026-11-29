@@ -257,6 +257,29 @@ class FloatingButtonModelTest {
     }
 
     @Test
+    fun translatingTheScreenIsAnActionThatReadsItAndIsNeverThereUnasked() {
+        val translate = FloatingAction.TranslateScreen
+        assertEquals(translate, FloatingAction.parse(translate.token))
+        assertEquals(listOf(voice, translate), FloatingAction.parseMenu(FloatingAction.menuToken(listOf(voice, translate))))
+        assertTrue(translate.fitsMenu())
+        assertTrue(translate.fitsCategory())
+
+        val untouched = SummonButtonSettings()
+        assertFalse(translate in untouched.gestureActions())
+        assertFalse(translate in untouched.menu)
+        assertFalse(untouched.translatesScreen())
+
+        val onTap = SummonButtonSettings(tap = translate, menu = emptyList())
+        assertTrue(onTap.translatesScreen())
+        assertTrue(onTap.readsScreen())
+        val inMenu = SummonButtonSettings(menu = listOf(translate))
+        assertTrue(inMenu.translatesScreen())
+        // A slot no gesture reaches is not in use.
+        assertFalse(inMenu.copy(hold = FloatingAction.None).translatesScreen())
+        assertFalse(inMenu.copy(hold = FloatingAction.None).readsScreen())
+    }
+
+    @Test
     fun theDefaultsKeepTheButtonAsItWas() {
         val button = SummonButtonSettings()
         assertEquals(FloatingButtonShape.CIRCLE, button.shape)

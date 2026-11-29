@@ -742,6 +742,14 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Never takes the focus — A FLAG_NOT_FOCUSABLE overlay, so the show request lands on the window the user was looking at instead of losing to the focus shuffle the notification shade causes
     - Summon semantics — A one-off pin with SHOW_FORCED: survives the "hide not always" Android sends fieldless windows, stays up on that app's screens until the user hides it, ends when the user moves to another app
     - The open tool comes back with it — A summoned or kept-on-screen keyboard over a screen with no field that Android takes down for a moment (the notification shade, HyperOS's control center) is put back with the tool that was open in it, whatever "Keep a tool open when you switch apps" says (#1603). An action picked in the floating button's menu waits for the app to have the focus back, so the keyboard it brings up stays up (#1616)
+    - Translate the screen `RARE` — One press reads the visible text once through the screen reading service and draws each translation over its text (issue #1592); off until picked, not in the Play build
+      - The Translate tool's own list — Same order, engine switch, pick and offline stand-in; on-device engines send nothing
+      - Few requests — DeepL, Cloud Translation and LibreTranslate get real lists; the rest get one line-per-text request, and an answer with the wrong number of lines is split and asked again within a fixed budget, never guessed at
+      - Text already in the target language stays — Told on the phone; text that comes back unchanged gets no box
+      - Text found where it is — Repeats on a row and its label merged, a web paragraph's overlapping parts joined, only the visible paragraphs of a long text, split screen's other half read too
+      - Left out — Password fields, what you typed in any field, the keyboard's own windows
+      - Fitted boxes — Original size where it fits, then the empty space round it, then smaller down to 10 sp; cut text opens whole on a tap; each translation's direction is its own language's
+      - Cancel means cancel — Closing the bar or overlay stops the read and disconnects a request still out; nothing is kept or logged
     - Drag to move, hold to hide — Settles against the nearer side and remembers it; a long press hides it until the keyboard next opens
     - Needs "Display over other apps" — Asked for only when the button is turned on, after a disclosure; listed on the Permissions screen
     - Fieldless windows get key events — Letters commit through the framework's fallback connection as key events; backspace sends KEYCODE_DEL on TYPE_NULL, Enter and modifier chords already did
@@ -2418,6 +2426,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
 | AI self-hosted providers (Ollama, LM Studio, Other service) | needs a reachable server address; plain-HTTP traffic on the local network |
 | Web search and Image search | needs a Brave API key (user's or the build's); with none the tools vanish from bar, toolbox, chips and hardware shortcuts |
 | Translate | network; optional Google Cloud Translation key, otherwise the free public endpoint |
+| Translate the screen (floating button) | 'Display over other apps', and the 'WM Keyboard AI screen reading' accessibility service; a provider on the Translate list, network unless it is an on-device one; not in the Google Play build |
 | Currency converter (fiat and crypto) | network, or rates pasted from a browser; five keyless fiat sources and three keyless coin sources |
 | Weather and its place search | network (Open-Meteo, keyless); location typed, searched, or read once with Use my location (location permission) |
 | Compass qibla marker | needs a location saved in the Weather tool's settings |

@@ -67,6 +67,27 @@ object DeepLClient {
     }
 
     /**
+     * [translate] for several texts at once, DeepL's own list of them: one
+     * request, each text's language detected on its own, the translations in
+     * the same order. Throws as [translate] does, and also when the answer is
+     * short of one, as a proxy that reads only the first text's is.
+     */
+    fun translateAll(
+        texts: List<String>,
+        target: String,
+        apiKey: String,
+        endpoint: String = "",
+        source: String = TranslateClient.AUTO,
+    ): List<String> {
+        val payload = buildJsonObject {
+            putJsonArray("text") { texts.forEach { add(it) } }
+            put("target_lang", targetCode(target))
+            sourceCode(source)?.let { put("source_lang", it) }
+        }
+        return parseTranslations(post(apiKey, endpoint, "/v2/translate", payload.toString(), NetSource.TRANSLATE), texts.size)
+    }
+
+    /**
      * DeepL Write: the same text in the same language, corrected and smoothed.
      * [writingStyle] and [tone] are DeepL's own values (`prefer_business`,
      * `prefer_friendly`); at most one is sent, since DeepL refuses both at once.
@@ -193,6 +214,14 @@ object DeepLClient {
             detectedSource = first["detected_source_language"]?.jsonPrimitive?.content.orEmpty().lowercase(),
             viaDeepL = true,
         )
+    }
+
+    /** [parseTranslation]'s list, for the [count] texts it answers. */
+    internal fun parseTranslations(body: String, count: Int): List<String> {
+        val list = Json.parseToJsonElement(body).jsonObject["translations"]?.jsonArray
+            ?.map { it.jsonObject["text"]?.jsonPrimitive?.content.orEmpty() }.orEmpty()
+        if (list.size != count) throw TextCountException(count, list.size)
+        return list
     }
 
     /** `{"improvements":[{"text":"…","detected_source_language":"en","target_language":"en-US"}]}` */

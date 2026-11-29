@@ -1450,6 +1450,8 @@ private fun SearchStrings.floatingButtonRows(): List<SettingsSearchEntry> {
     return listOfNotNull(
         row(R.string.floating_button_enable_title, R.string.floating_button_enable_subtitle),
         row(R.string.floating_button_screen_title, R.string.floating_button_screen_subtitle),
+        row(R.string.floating_button_translate_title, R.string.floating_button_translate_subtitle)
+            .takeIf { ChannelFeatures.SCREEN_CONTEXT },
         row(R.string.floating_button_system_buttons_title, R.string.floating_button_system_buttons_subtitle)
             .takeIf { ChannelFeatures.SYSTEM_BUTTONS },
         row(R.string.floating_button_do_not_disturb_title, R.string.floating_button_do_not_disturb_subtitle),

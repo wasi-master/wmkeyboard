@@ -35,6 +35,15 @@ sealed interface FloatingAction {
     }
 
     /**
+     * Reads the text on screen once and draws its translation over it, by the
+     * Translate tool's own list (#1592). Needs screen reading, and what it
+     * reads goes to the services on that list, so it is never on until picked.
+     */
+    data object TranslateScreen : FloatingAction {
+        override val token = "translate_screen"
+    }
+
+    /**
      * Brings the keyboard up typing into a new clip rather than into any
      * field (#1339): for text on screen that cannot be selected, a video's
      * caption or a tooltip that vanishes at a touch. The clip shows on the
@@ -156,6 +165,7 @@ sealed interface FloatingAction {
             Keyboard.token -> Keyboard
             AskAi.token -> AskAi
             LookUp.token -> LookUp
+            TranslateScreen.token -> TranslateScreen
             WriteClip.token -> WriteClip
             Menu.token -> Menu
             Hide.token -> Hide

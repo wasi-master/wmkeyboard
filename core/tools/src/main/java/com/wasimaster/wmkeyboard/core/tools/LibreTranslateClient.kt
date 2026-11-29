@@ -6,10 +6,12 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonArray
 
 /**
  * Translation against a LibreTranslate server the user names.
@@ -69,6 +71,35 @@ object LibreTranslateClient {
     }
 
     /**
+     * [translate] for several texts in one request, LibreTranslate's own list
+     * of them, in the same order. Throws when the answer is not a list of as
+     * many; an instance can also refuse lists, or long ones, which is a 400.
+     */
+    fun translateAll(
+        texts: List<String>,
+        target: String,
+        endpoint: String,
+        apiKey: String = "",
+        source: String = TranslateClient.AUTO,
+    ): List<String> {
+        val payload = buildJsonObject {
+            putJsonArray("q") { texts.forEach { add(it) } }
+            put("source", source.ifBlank { TranslateClient.AUTO })
+            put("target", target)
+            put("format", "text")
+            if (apiKey.isNotBlank()) put("api_key", apiKey)
+        }
+        val body = ToolHttp.postJson(
+            url = translateUrl(endpoint),
+            body = payload.toString(),
+            headers = mapOf("Accept" to "application/json"),
+            source = NetSource.TRANSLATE,
+            route = NetLog.pathOf(translateUrl(endpoint)),
+        )
+        return parseAll(body, texts.size)
+    }
+
+    /**
      * The URL to POST to, from whatever the user pasted.
      *
      * People paste a bare host, a host with a scheme, a trailing slash, or the
@@ -119,5 +150,13 @@ object LibreTranslateClient {
             else -> null
         }?.get("language")?.jsonPrimitive?.content.orEmpty()
         return Translation(text = text, detectedSource = detected)
+    }
+
+    /** `{"translatedText":["…","…"]}`, for the [count] texts it answers. */
+    internal fun parseAll(body: String, count: Int): List<String> {
+        val list = (Json.parseToJsonElement(body).jsonObject["translatedText"] as? JsonArray)
+            ?.map { it.jsonPrimitive.content }.orEmpty()
+        if (list.size != count) throw TextCountException(count, list.size)
+        return list
     }
 }

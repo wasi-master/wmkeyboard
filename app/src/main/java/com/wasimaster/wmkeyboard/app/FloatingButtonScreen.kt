@@ -103,6 +103,7 @@ import com.wasimaster.wmkeyboard.core.settings.gestureActions
 import com.wasimaster.wmkeyboard.core.settings.isSupportedTool
 import com.wasimaster.wmkeyboard.core.settings.pillTouchWidthDp
 import com.wasimaster.wmkeyboard.core.settings.readsScreen
+import com.wasimaster.wmkeyboard.core.settings.translatesScreen
 import com.wasimaster.wmkeyboard.core.settings.pressesSystemButtons
 import com.wasimaster.wmkeyboard.core.settings.cyclesRinger
 import com.wasimaster.wmkeyboard.ime.floating.DeviceControls
@@ -157,6 +158,7 @@ internal fun FloatingButtonSettingsScreen(
     settings: LiveSettings,
 ) {
     val scope = rememberCoroutineScope()
+    val navigate = LocalSettingsNavigate.current
     val button = settings.watch { it.summonButton }
     // The app launcher's split pairs, which an action can open (#1140).
     val combos = settings.watch { it.launcher.combos }
@@ -236,6 +238,13 @@ internal fun FloatingButtonSettingsScreen(
                 R.string.floating_button_screen_title,
                 subtitle = stringResource(R.string.floating_button_screen_subtitle),
             ) { askScreenReading() }
+        }
+        // Translate the screen bound (#1592): where the text goes, and the list that decides it.
+        item(visible = button.translatesScreen() && ChannelFeatures.SCREEN_CONTEXT, waitsOnSetting = false) {
+            NavRow(
+                R.string.floating_button_translate_title,
+                subtitle = stringResource(R.string.floating_button_translate_subtitle),
+            ) { navigate("tool/${ToolbarTool.TRANSLATE.name}") }
         }
         // Screenshot bound to a gesture or the menu (#1148), its service off.
         item(
@@ -678,6 +687,8 @@ internal fun FloatingButtonSettingsScreen(
 
     /** What a pick answers: the gesture's binding, or a slot added to the menu. */
     fun answer(pick: FloatingPick, action: FloatingAction?) {
+        // What it reads and where that goes, said as it is picked, then Android's own switch.
+        if (action == FloatingAction.TranslateScreen && !screenReading) askScreenReading()
         scope.launch {
             // Only the keyboard-up gestures offer "Same as", the one null.
             when {
@@ -1350,13 +1361,16 @@ private fun FloatingActionPicker(
         FloatingAction.Keyboard to R.string.floating_button_pick_keyboard_subtitle,
         FloatingAction.AskAi to R.string.floating_button_pick_ai_subtitle,
         FloatingAction.LookUp to R.string.floating_button_pick_lookup_subtitle,
+        FloatingAction.TranslateScreen to R.string.floating_button_pick_translate_subtitle,
         FloatingAction.WriteClip to R.string.floating_button_pick_write_clip_subtitle,
         FloatingAction.Menu to R.string.floating_button_pick_menu_subtitle,
         FloatingAction.Hide to R.string.floating_button_pick_hide_subtitle,
         FloatingAction.None to R.string.floating_button_pick_none_subtitle,
     ).filter { (action, _) -> offered(action) }
-        // Look up reads the screen, which the Play build cannot (#765).
-        .filter { (action, _) -> action != FloatingAction.LookUp || ChannelFeatures.SCREEN_CONTEXT }
+        // These two are nothing without reading the screen, which the Play build cannot (#765, #1592).
+        .filter { (action, _) ->
+            ChannelFeatures.SCREEN_CONTEXT || (action != FloatingAction.LookUp && action != FloatingAction.TranslateScreen)
+        }
     val sameRow = sameAs?.let { gesture ->
         PickerRow(
             key = "same",

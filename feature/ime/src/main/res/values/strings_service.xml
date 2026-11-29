@@ -295,6 +295,23 @@
     <string name="ime_ai_button_label">Ask AI about this screen</string>
     <string name="ime_floating_menu_label">Quick menu</string>
     <string name="ime_floating_lookup_label">Look up a word</string>
+    <string name="ime_floating_translate_screen_label">Translate the screen</string>
+    <!-- Translate the screen (#1592): the bar over the app, and the translations over its text. -->
+    <string name="ime_screen_translate_reading">Reading the screen…</string>
+    <string name="ime_screen_translate_working">Translating…</string>
+    <string name="ime_screen_translate_nothing">There is no text here that the keyboard can read. Games, pictures, video and apps that hide their text cannot be translated.</string>
+    <!-- %1$s is the language the Translate tool translates into. -->
+    <string name="ime_screen_translate_same">There is nothing here to translate into %1$s</string>
+    <string name="ime_screen_translate_partly">Some of the text was not translated</string>
+    <string name="ime_screen_translate_models">The translator on this phone needs a download for this text. Open the Translate settings to get it.</string>
+    <string name="ime_screen_translate_settings">Open the Translate settings</string>
+    <string name="ime_screen_translate_original">Show the original</string>
+    <string name="ime_screen_translate_show">Show the translation</string>
+    <string name="ime_screen_translate_copy">Copy the translation</string>
+    <!-- What a tap, and a press and hold, on one translation do, for a screen reader. -->
+    <string name="ime_screen_translate_whole">Show all of it</string>
+    <string name="ime_screen_translate_with_original">Show it with the original</string>
+    <string name="ime_screen_translate_unavailable">This version of WM Keyboard cannot read the screen</string>
     <string name="ime_floating_write_clip_label">Write a clip</string>
     <string name="ime_floating_pick_hint">Tap a word to look it up</string>
     <string name="ime_floating_pick_nothing">There is no text there to look up</string>

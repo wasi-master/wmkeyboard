@@ -90,6 +90,7 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.NotificationsActive
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.SignalCellularAlt
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.SkipNext
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.SkipPrevious
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Subtitles
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.ToggleOn
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.VerticalSplit
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.ViewCarousel
@@ -181,6 +182,8 @@ fun floatingActionIcon(
     FloatingAction.Keyboard -> if (keyboardUp) Icons.Outlined.KeyboardHide else Icons.Outlined.Keyboard
     FloatingAction.AskAi -> Icons.Outlined.AutoAwesome
     FloatingAction.LookUp -> com.wasimaster.wmkeyboard.core.icons.SymbolIcons.Dictionary
+    // Text over the screen, and not the Translate tool's own glyph, which can be in the same menu.
+    FloatingAction.TranslateScreen -> Icons.Outlined.Subtitles
     FloatingAction.WriteClip -> Icons.Outlined.EditNote
     FloatingAction.Menu -> Icons.Outlined.Apps
     FloatingAction.Hide -> Icons.Outlined.VisibilityOff
@@ -289,6 +292,7 @@ internal fun floatingActionLabelRes(action: FloatingAction, keyboardUp: Boolean)
     FloatingAction.Keyboard -> if (keyboardUp) R.string.ime_summon_button_hide_label else R.string.ime_summon_button_label
     FloatingAction.AskAi -> R.string.ime_ai_button_label
     FloatingAction.LookUp -> R.string.ime_floating_lookup_label
+    FloatingAction.TranslateScreen -> R.string.ime_floating_translate_screen_label
     FloatingAction.WriteClip -> R.string.ime_floating_write_clip_label
     FloatingAction.Menu -> R.string.ime_floating_menu_label
     FloatingAction.Hide -> R.string.ime_floating_hide_label

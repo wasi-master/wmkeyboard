@@ -13,7 +13,10 @@
     <string name="floating_button_system_buttons_subtitle">Screenshot, Back, Recent apps and the other system buttons need the system buttons service on in Android\'s accessibility settings</string>
     <string name="floating_button_do_not_disturb_title">Let the button silence the phone</string>
     <string name="floating_button_do_not_disturb_subtitle">Ringer mode needs Do Not Disturb access for silent. Until then it switches between ring and vibrate</string>
-    <string name="floating_button_screen_subtitle">Ask AI can bring the text on screen with it, and Look up can find the word you tap, once the screen reading service is on</string>
+    <string name="floating_button_screen_subtitle">Ask AI can bring the text on screen with it, Look up can find the word you tap, and Translate the screen can read what to translate, once the screen reading service is on</string>
+    <!-- Shown while a gesture or the quick menu has Translate the screen (#1592). It opens the Translate tool's settings. -->
+    <string name="floating_button_translate_title">Services for Translate the screen</string>
+    <string name="floating_button_translate_subtitle">Each press sends the text on screen to the services that are on here. The ones on your phone send nothing.</string>
 
     <string name="floating_button_preview_caption">Tap: %1$s · Hold: %2$s</string>
     <string name="floating_button_preview_off">Off. Turn the button on to see it over your apps.</string>
@@ -209,6 +212,7 @@
     <string name="floating_button_pick_keyboard_subtitle">Opens the keyboard, even with no text field; closes it while it is open</string>
     <string name="floating_button_pick_ai_subtitle">Opens an AI chat about what is on screen</string>
     <string name="floating_button_pick_lookup_subtitle">Tap a word on the screen to see its meaning, reading and pronunciation</string>
+    <string name="floating_button_pick_translate_subtitle">Shows translations over the text on screen. Each press sends that text to your Translate services; the ones on your phone send nothing.</string>
     <string name="floating_button_pick_write_clip_subtitle">Opens the keyboard to type a new clip, for text on screen you can\'t copy</string>
     <string name="floating_button_pick_menu_subtitle">Fans more actions out round the button</string>
     <string name="floating_button_pick_hide_subtitle">Puts the button away until the keyboard next opens or closes</string>

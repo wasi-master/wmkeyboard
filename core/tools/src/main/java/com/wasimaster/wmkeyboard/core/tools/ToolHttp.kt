@@ -607,9 +607,12 @@ object ToolHttp {
         val resolved = source ?: NetLog.inferSource(url)
         return NetLog.call(resolved, method, url, route, background ?: resolved.background).track { call ->
             val connection = URL(url).openConnection() as HttpURLConnection
+            val stop = HttpStop.current.get()
+            stop?.hold(connection)
             try {
                 block(connection, call)
             } finally {
+                stop?.release(connection)
                 connection.disconnect()
             }
         }

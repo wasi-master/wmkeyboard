@@ -16,7 +16,7 @@ import android.view.accessibility.AccessibilityEvent
  *
  * It runs the same parts the separate services run, and nothing more:
  * [GesturePassthrough] for TalkBack, [ScreenReader] for the floating button's
- * Ask AI and Look up, [SplitScreenHelper] for the app launcher,
+ * Ask AI, Look up and Translate the screen, [SplitScreenHelper] for the app launcher,
  * [SystemButtons] for the Screenshot tool and the floating button's system
  * buttons, [TouchMouse] for the Trackpad's mouse mode. Each still acts only
  * when its own feature asks, so the difference is the grant, not what runs:

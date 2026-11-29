@@ -4,9 +4,13 @@ import com.wasimaster.wmkeyboard.core.endpoints.ServiceEndpoint
 import com.wasimaster.wmkeyboard.core.endpoints.ServiceEndpoints
 import com.wasimaster.wmkeyboard.core.netlog.NetSource
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.add
+import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonArray
 
 /** A finished translation plus the language the source was detected as. */
 data class Translation(
@@ -18,6 +22,9 @@ data class Translation(
     /** The user's own translation server answered (issue #435). */
     val viaServer: Boolean = false,
 )
+
+/** A service given [sent] texts in a list answered with [got], so nothing says which is whose. */
+class TextCountException(sent: Int, got: Int) : IllegalStateException("$got translations for $sent texts")
 
 /**
  * Translation client with two providers behind one call:
@@ -274,6 +281,28 @@ object TranslateClient {
     }
 
     /**
+     * Several texts in one Cloud Translation request, the translations in the
+     * same order. Only with the user's own key: the free endpoint takes one
+     * text. Blocking; throws when the answer is not as many.
+     */
+    fun translateAll(texts: List<String>, targetLang: String, apiKey: String, sourceLang: String = AUTO): List<String> {
+        val payload = buildJsonObject {
+            putJsonArray("q") { texts.forEach { add(it) } }
+            put("target", targetLang)
+            put("format", "text")
+            if (sourceLang.isNotBlank() && sourceLang != AUTO) put("source", sourceLang)
+        }
+        val body = ToolHttp.postJson(
+            ServiceEndpoints.base(ServiceEndpoint.TRANSLATE_CLOUD) + "/language/translate/v2?key=${ToolHttp.encode(apiKey)}",
+            payload.toString(),
+            timeoutMs = 20_000,
+            source = NetSource.TRANSLATE,
+            route = "/language/translate/v2",
+        )
+        return parseOfficialAll(body, texts.size)
+    }
+
+    /**
      * A service told the source reports no *detected* source, because it
      * detected nothing. The panel still wants a name to show.
      */
@@ -292,6 +321,16 @@ object TranslateClient {
         }
         val detected = root.getOrNull(2)?.jsonPrimitive?.content.orEmpty()
         return Translation(translated, detected)
+    }
+
+    /** [parseOfficial]'s list, for the [count] texts it answers. */
+    internal fun parseOfficialAll(body: String, count: Int): List<String> {
+        val list = Json.parseToJsonElement(body).jsonObject
+            .getValue("data").jsonObject
+            .getValue("translations").jsonArray
+            .map { it.jsonObject.getValue("translatedText").jsonPrimitive.content }
+        if (list.size != count) throw TextCountException(count, list.size)
+        return list
     }
 
     fun parseOfficial(body: String): Translation {

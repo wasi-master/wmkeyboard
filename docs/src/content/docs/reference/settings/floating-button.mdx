@@ -7,7 +7,7 @@ sidebar:
 
 import SettingsPath from '@components/SettingsPath.astro';
 
-The floating button is a small button that floats over every app, with the keyboard open or closed. Each of its gestures runs an action you pick: open the keyboard on a screen with no text field, start voice typing, ask the AI about what's on screen, look up a word you tap, open an app, or open any tool from the toolbar. Press and hold it and a quick menu of more actions fans out around it, and an action in that menu can be a category that opens a ring of its own.
+The floating button is a small button that floats over every app, with the keyboard open or closed. Each of its gestures runs an action you pick: open the keyboard on a screen with no text field, start voice typing, ask the AI about what's on screen, look up a word you tap, translate the screen, open an app, or open any tool from the toolbar. Press and hold it and a quick menu of more actions fans out around it, and an action in that menu can be a category that opens a ring of its own.
 
 It used to be two buttons, the floating keyboard button and the floating AI button, each with its own switch under **Layout & size**. They are one button now, and it has a screen of its own under **Advanced**. If you had only the AI button on, the button comes back with its tap set to **Ask AI about this screen**, in the place the AI button was. If you had the keyboard button on, nothing changes until you change it, and **Ask AI about this screen** is in its quick menu.
 
@@ -25,7 +25,8 @@ A preview heads the screen: a sketch of a phone with the button on the side it r
 |---|---|---|
 | Show the floating button | Toggle | Off |
 | Allow display over other apps *(shown only while Android hasn't allowed it)* | Link | |
-| Let the button read the screen *(shown only when an action asks the AI or looks up a word and the screen reading service is off; not in the Play Store build)* | Link | |
+| Let the button read the screen *(shown only when an action asks the AI, looks up a word or translates the screen and the screen reading service is off; not in the Play Store build)* | Link | |
+| Services for Translate the screen *(shown only when an action is Translate the screen; not in the Play Store build)* | Link to the Translate tool's settings | |
 | Let the button press system buttons *(shown only when an action is Screenshot or a system button and the system buttons service is off; not in the Play Store build)* | Link | |
 | Let the button silence the phone *(shown only when an action is Ringer mode and Android hasn't given the keyboard Do Not Disturb access)* | Link | |
 | Tap | Action | **Show keyboard** |
@@ -71,6 +72,7 @@ A preview heads the screen: a sketch of a phone with the button on the side it r
 - **Show keyboard** opens the keyboard over the app in front, even on a screen with no text field, and keeps it there until you close it. While the keyboard is open, the same action closes it, and the button's icon turns into a keyboard with a down arrow to say so. See [Opening the keyboard without a text field](/typing/size-position/#opening-the-keyboard-without-a-text-field).
 - **Ask AI about this screen** opens an AI chat about what's on screen. See [Asking the AI about the screen](#asking-the-ai-about-the-screen).
 - **Look up a word** waits for you to tap a word anywhere on screen, then opens the [Look up](/tools/look-up/) card for it. Not in the Play Store build. See [Looking up a word](#looking-up-a-word).
+- **Translate the screen** shows translations over the text on screen. It sends that text to your Translate services, unless the translator is on the phone. Not in the Play Store build. See [Translating the screen](#translating-the-screen).
 - **Write a clip** opens the keyboard to type a new clip instead of into any field, for text on screen you can't copy. See [Writing down text you can't copy](#writing-down-text-you-cant-copy).
 - **Quick menu** fans the quick menu out around the button.
 - **Hide the button** puts the button away until the keyboard next opens or closes.
@@ -229,7 +231,7 @@ With TalkBack, the button's actions menu has its tap, its press and hold, its do
 
 With screen reading on, the chat comes with the text that was on screen when you pressed: the article, the conversation, the error message. A line above the message box says so. **View** shows exactly that text, and **Delete** drops it. Nothing is sent until you ask something, and the **Explain simply**, **Summarise** and **Hard words** chips put a ready question in the box for you to send or change. Without screen reading the action still opens a chat, just with nothing attached, and a line under the model chips offers to turn it on.
 
-Screen reading is an accessibility service, **WM Keyboard AI screen reading**, which you turn on in Android's accessibility settings. The row **Let the button read the screen** appears under the switch until you do, whenever one of the button's gestures or its quick menu asks the AI or looks up a word, and explains what it reads first. It reads the text of the app in front once per press and at no other time, skips password fields, and keeps nothing. It's separate from the [gestures service](/reference/settings/accessibility/), which reads nothing. The Play Store build doesn't contain it, so there the action always opens a plain chat. Screen reading picks up text, not pictures, so a photo on screen reaches the AI only through its caption or description.
+Screen reading is an accessibility service, **WM Keyboard AI screen reading**, which you turn on in Android's accessibility settings. The row **Let the button read the screen** appears under the switch until you do, whenever one of the button's gestures or its quick menu asks the AI, looks up a word or translates the screen, and explains what it reads first. It reads the text of the app in front once per press and at no other time, skips password fields, and keeps nothing. It's separate from the [gestures service](/reference/settings/accessibility/), which reads nothing. The Play Store build doesn't contain it, so there the action always opens a plain chat. Screen reading picks up text, not pictures, so a photo on screen reaches the AI only through its caption or description.
 
 In Chrome, Brave and other browsers built on Chromium, the first read of a page can start the browser's own accessibility engine, and the browser keeps it running in every tab for as long as any accessibility service is on. On a slower phone that can show as lag in pages, and in the keyboard typing into them. Closing the browser from Recents stops it until the next read; see [Accessibility services and browsers](/privacy/permissions/#accessibility-services-and-browsers).
 
@@ -242,6 +244,33 @@ The chat uses the model picked in the [AI tool](/tools/ai/), and the conversatio
 **Look up a word** puts a light wash over the screen and a hint at the top, "Tap a word to look it up". Tap a word and the [Look up](/tools/look-up/) card opens for it, with its meaning, reading and pronunciation, and a button to make an Anki card of it. A swipe, or 10 seconds with no tap, cancels it.
 
 It finds the word through the same screen reading service as **Ask AI about this screen**, reading only the text under your finger, once, when you tap. With the service off, the action opens a card that offers to turn it on. The Play Store build doesn't contain the service or this action; there, select the word and pick **Look up** from the selection menu instead.
+
+## Translating the screen
+
+**Translate the screen** reads the text on screen when you press it and shows each translation over its original. In split screen it reads both apps. Like every other action, it does nothing until you add it to a gesture or the quick menu.
+
+It uses the [Translate](/tools/translate/) tool's target language, engine and [providers](/tools/translate/#providers), in the same order. If your list is set to let you pick a provider, it uses the one the Translate panel is on.
+
+:::caution[Where the text goes]
+Each press sends the text it read straight to the online services you use in Translate, without showing it to you first. That can include names, messages and anything else visible on screen. It skips password fields and anything you've typed into a text field. An on-device translator sends nothing. To keep the text on your phone, set the Translate tool's engine to **On device**, or if your list lets you pick a provider, pick one that runs on the phone. While this action is in use, **Services for Translate the screen** at the top of this screen opens those settings.
+:::
+
+A bar near the bottom says "Reading the screen…", then "Translating…". Tap its cross at any point to cancel. Cancelling closes the connection of a request that's still waiting, though a service may already have the text. Longer pages go out in a few batches, and their translations appear as they arrive. Text the phone can tell is already in your target language isn't sent, and text that comes back unchanged is left alone. Each read is limited to 160 pieces of text and 12,000 characters. If any of it is left out or can't be translated, the bar says "Some of the text was not translated".
+
+A dim layer covers the screen while it's translating and while the translations are showing, so your taps don't reach the app:
+
+- **Tap anywhere**, or press Back, to close everything.
+- If a translation doesn't fit even at the smallest size, it's cut short and given a coloured outline. **Tap it** to read all of it.
+- **Press and hold** any translation to see it with its original and a **Copy** button.
+- The eye on the bar hides the translations so you can see the screen underneath, and shows them again. The copy button copies all of them.
+
+Each translation starts at about the original's size. If it's longer, it first spreads into the empty space around it, then shrinks. Right-to-left languages read from the right, whatever your phone's own language is. With TalkBack, you can move through the translations one by one, and each has actions to show the full text or the original.
+
+The overlay also closes when the screen rotates, the keyboard opens or closes, or the floating button goes away. With the keyboard closed, opening the notification shade, going home or switching apps closes it too. With the keyboard open, so does moving to a text field in another app. It can't follow changes inside the app: you can't scroll while it's up, but if a page moves by itself, such as when a new message arrives, the translations stay where they were. Close it and press the button again for a new reading. The keyboard doesn't watch the app for changes, because that would mean keeping the screen reading service [listening all the time](/privacy/permissions/#accessibility-services-and-browsers).
+
+It uses the same screen reading service as **Ask AI about this screen**. If the service is off when you choose the action, or when you press it, the keyboard explains what it reads and where the text goes, and then opens Android's accessibility settings. The Play Store build doesn't contain the service or this action.
+
+It can only translate text that an app makes available to accessibility services. Text inside games, pictures, video and some PDF viewers can't be read, and some banking and other protected apps hide theirs. If there's nothing it can read, a message says so. It doesn't take screenshots. For text in a picture, use the [camera tool's Translate](/tools/camera/) or the [scanner](/tools/scanner/).
 
 ## Writing down text you can't copy
 

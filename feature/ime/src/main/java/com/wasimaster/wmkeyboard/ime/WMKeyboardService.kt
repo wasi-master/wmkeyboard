@@ -8709,8 +8709,11 @@ open class WMKeyboardService : InputMethodService() {
      */
     private val summonHolding = MutableStateFlow(false)
 
-    /** The floating button's quick menu is open, and Back closes it first (#938). */
+    /** The floating button's quick menu is open (#938), or its screen translation is up, and Back closes it first. */
     private val floatingMenuOpen = MutableStateFlow(false)
+
+    /** The quick menu's half of [floatingMenuOpen]. */
+    private var quickMenuOpen = false
 
     /** The app a held summon belongs to; switching to another one ends it. */
     private var summonPackage: String? = null
@@ -8847,7 +8850,8 @@ open class WMKeyboardService : InputMethodService() {
                 }
 
                 override fun floatingMenuChanged(open: Boolean) {
-                    floatingMenuOpen.value = open
+                    quickMenuOpen = open
+                    floatingMenuOpen.value = open || screenTranslationShown()
                 }
 
                 // Over the keys (#926), the button's windows are panels of this one.
@@ -8900,6 +8904,8 @@ open class WMKeyboardService : InputMethodService() {
             floatingButton.show(setting.xFraction, setting.yFraction)
         } else if (floatingButtonDelegate.isInitialized()) {
             floatingButton.hide()
+            // The translation over the screen is the button's, and goes with it (#1592).
+            if (!hidingForScreenshot) closeScreenTranslation()
         }
     }
 
@@ -8915,6 +8921,7 @@ open class WMKeyboardService : InputMethodService() {
             FloatingAction.Keyboard -> onSummonButtonTap()
             FloatingAction.AskAi -> askAiAboutScreen()
             FloatingAction.LookUp -> lookUpOnScreen()
+            FloatingAction.TranslateScreen -> translateOnScreen()
             FloatingAction.WriteClip -> writeClipFromFloatingButton()
             is FloatingAction.Tool -> runToolFromFloatingButton(action.tool)
             is FloatingAction.App -> openAppFromFloatingButton(action)
@@ -10123,6 +10130,107 @@ open class WMKeyboardService : InputMethodService() {
         }
     }
 
+    /**
+     * The floating button's Translate the screen (#1592): reads the text on
+     * screen once, through the screen reading service, and draws what the
+     * Translate tool's list makes of it over the text. Pressed again while it
+     * is up, it goes. With the service off, what it reads and where that goes
+     * is explained, and then Android's accessibility settings open.
+     */
+    private fun translateOnScreen() {
+        if (!com.wasimaster.wmkeyboard.app.ChannelFeatures.SCREEN_CONTEXT) {
+            toast(R.string.ime_screen_translate_unavailable)
+            return
+        }
+        val reader = ScreenContextService.current
+        if (reader == null && !screenTranslationShown()) {
+            runCatching {
+                startActivity(
+                    SpecialAccessActivity.intent(this, SpecialAccess.SCREEN_CONTENT).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                )
+            }
+            return
+        }
+        if (reader == null) return closeScreenTranslation()
+        if (!InternetPermission.granted && !OfflineTranslation.available) {
+            toast(R.string.ime_translate_offline_build_error)
+            return
+        }
+        // With the keyboard down there is no field to tell the app by; the overlay has the focus to lose then.
+        val app = if (windowOnScreen) currentInputEditorInfo?.packageName else null
+        screenTranslation.start(reader)
+        screenTranslationApp = app.takeIf { screenTranslation.showing }
+    }
+
+    /** The app the screen translation is over, while the keyboard is up in it. */
+    private var screenTranslationApp: String? = null
+
+    private val screenTranslationDelegate = lazy {
+        com.wasimaster.wmkeyboard.ime.floating.ScreenTranslation(
+            context = this,
+            scope = serviceScope,
+            host = object : com.wasimaster.wmkeyboard.ime.floating.ScreenTranslation.Host {
+                override val settings: KeyboardSettings get() = _uiState.value.settings
+                override val engine: TranslateEngine get() = translateEngine(settings)
+                override val typedLanguages: List<String>
+                    get() = listOf(_uiState.value.language.id) + settings.enabledLanguages.map { it.id }
+                override val connected: Boolean get() = networkWatcher.state.value.online
+                override val keyboardUp: Boolean get() = windowOnScreen
+
+                override fun keyboardTop(): Int? = boardTopOnScreen()
+
+                override fun failure(outcome: com.wasimaster.wmkeyboard.ime.floating.ScreenTranslator.Outcome) =
+                    screenTranslationFailure(outcome)
+
+                override fun changed(showing: Boolean) {
+                    floatingMenuOpen.value = showing || quickMenuOpen
+                    if (!showing) screenTranslationApp = null
+                }
+
+                override fun stoodIn(byDevice: Boolean) = noteOfflineFallback(OFFLINE_FALLBACK_TRANSLATE, byDevice)
+
+                override fun copy(text: String) {
+                    KeyboardClipboard.copy(this@WMKeyboardService, text)
+                    toast(R.string.ime_service_copied_toast)
+                }
+
+                override fun openTranslateSettings() = openToolSettings(ToolbarTool.TRANSLATE)
+            },
+        )
+    }
+    private val screenTranslation by screenTranslationDelegate
+
+    private fun screenTranslationShown(): Boolean =
+        screenTranslationDelegate.isInitialized() && screenTranslation.showing
+
+    private fun closeScreenTranslation() {
+        if (screenTranslationDelegate.isInitialized()) screenTranslation.close()
+    }
+
+    /**
+     * Why the screen could not be translated, in the panel's words, and
+     * whether the Translate tool's settings can put it right. As there, a
+     * model or an engine to download outranks a failed request.
+     */
+    private fun screenTranslationFailure(
+        outcome: com.wasimaster.wmkeyboard.ime.floating.ScreenTranslator.Outcome,
+    ): Pair<String, Boolean> {
+        val offline = outcome.offline
+        val online = outcome.online
+        return when {
+            offline is OfflineTranslateResult.NeedsModels || offline is OfflineTranslateResult.ModuleMissing ->
+                getString(R.string.ime_screen_translate_models) to true
+            online is OnlineTranslate.NoProviderException ->
+                getString(com.wasimaster.wmkeyboard.tools.R.string.core_tools_provider_none_on) to true
+            online != null && ToolHttp.isUnreachable(online) -> ToolHttp.friendlyMessage(this, online) to false
+            online != null -> requestErrorText(online, R.string.ime_service_translate_error) to false
+            else -> {
+                val said = offline?.let { offlineTranslateUi("", it)(TranslateUi()).error }
+                (said ?: getString(R.string.ime_service_translate_error)) to false
+            }
+        }
+    }
+
     /** Starts the Look up card afresh, [extras] filling in what it is about. */
     private fun openLookupCard(extras: (Intent) -> Unit) {
         val intent = Intent()
@@ -10311,6 +10419,8 @@ open class WMKeyboardService : InputMethodService() {
         // may be the landscape it stays out of.
         if (floatingButtonDelegate.isInitialized()) floatingButton.relayout()
         if (floatingAppletDelegate.isInitialized()) floatingApplet.relayout()
+        // What was read is laid out anew, so its translations are no longer over it (#1592).
+        closeScreenTranslation()
         syncSummonButton()
     }
 
@@ -10405,6 +10515,8 @@ open class WMKeyboardService : InputMethodService() {
     override fun onStartInput(attribute: EditorInfo?, restarting: Boolean) {
         super.onStartInput(attribute, restarting)
         inputStarts++
+        // Another app came up under a translation of the last one's screen (#1592).
+        screenTranslationApp?.let { if (it != attribute?.packageName) closeScreenTranslation() }
         // A held app hide (Messenger's edit box replacing its composer): the
         // new field's show is on its way.
         hideGrace.fieldStarted(attribute?.packageName)
@@ -12337,6 +12449,8 @@ open class WMKeyboardService : InputMethodService() {
         // new field while the keyboard stays up.
         val arriving = !windowOnScreen
         if (arriving) floatingButtonDismissed = false
+        // The keys now cover part of what was read (#1592).
+        if (arriving) closeScreenTranslation()
         windowOnScreen = true
         KeyboardPassthrough.setKeyboardShown(true)
         syncSummonButton()
@@ -12465,6 +12579,8 @@ open class WMKeyboardService : InputMethodService() {
         // panel: the app's own chat types with this keyboard too, and hiding
         // it there is not an answer to anything.
         if (_uiState.value.aiChatShown) AiChatController.declineRenameAsk()
+        // The app moves under the translations over it as the keys go (#1592).
+        closeScreenTranslation()
         syncSummonButton()
         KeyboardControls.setUpOverOwnApp(false)
         // The keyboard going away is not the user leaving the app (#1406,
@@ -12721,6 +12837,7 @@ open class WMKeyboardService : InputMethodService() {
         // in charge now.
         if (floatingButtonDelegate.isInitialized()) floatingButton.hide()
         if (floatingAppletDelegate.isInitialized()) floatingApplet.close()
+        closeScreenTranslation()
         summonJob?.cancel()
         if (musicToolDelegate.isInitialized()) musicTool.release()
         // Hunspell's dictionaries are native memory the process keeps otherwise.
@@ -66550,6 +66667,7 @@ open class WMKeyboardService : InputMethodService() {
     private fun dismissTopLayer(fromBack: Boolean = false): Boolean {
         // The floating button's menu floats over everything, the keyboard
         // included, so it is the first thing Back closes (#938).
+        if (fromBack && screenTranslationShown() && screenTranslation.back()) return true
         if (fromBack && floatingMenuOpen.value && floatingButton.closeMenuFromBack()) return true
         // Above everything else, and for the same reason the layer peek's popup
         // closes before the layer it is on: it is the newest thing the user

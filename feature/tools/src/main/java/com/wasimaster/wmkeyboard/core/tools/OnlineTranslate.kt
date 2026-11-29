@@ -14,6 +14,7 @@ import com.wasimaster.wmkeyboard.core.settings.TranslateEngine
 import com.wasimaster.wmkeyboard.core.settings.providerMode
 import com.wasimaster.wmkeyboard.core.settings.resolveProviders
 import java.util.Collections
+import kotlin.coroutines.cancellation.CancellationException
 
 /**
  * The translate list as the engine switch cuts it. On device takes only the
@@ -89,6 +90,92 @@ object OnlineTranslate {
             is ProviderRunner.Outcome.Failed -> throw outcome.error ?: NoProviderException()
         }
     }
+
+    /**
+     * [texts] in one request where the provider takes a list or keeps line
+     * breaks, so a screen of short texts is not a request each (#1592). They
+     * have to fit in one ([TranslateBatches.batches]). The translations come
+     * back in the same order, null for one that could not be matched to its
+     * text; [spare] is how many extra requests may be spent on matching.
+     *
+     * The providers are asked as [translate] asks them, and once [isActive]
+     * says no, none of the others is: it throws a [CancellationException], and
+     * no provider is set aside for a request that was cut off on purpose.
+     */
+    fun translateAll(
+        rows: List<ResolvedProvider>,
+        texts: List<String>,
+        target: String,
+        source: String = TranslateClient.AUTO,
+        spare: TranslateBatches.Spare = TranslateBatches.Spare(),
+        isActive: () -> Boolean = { true },
+    ): List<String?> {
+        val from = source.ifBlank { TranslateClient.AUTO }
+        val online = rows.filter { it.type?.onDevice != true }
+        if (online.isEmpty()) throw NoProviderException()
+        val outcome = ProviderRunner.fallback<ResolvedProvider, List<String?>>(
+            online,
+            key = { it.key },
+            isEmpty = { answer -> answer.all { it == null } },
+        ) { row ->
+            if (!isActive()) throw CancellationException("Stopped")
+            try {
+                askAll(row, texts, target, from, spare, isActive)
+            } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+                if (!isActive()) throw CancellationException("Stopped")
+                throw e
+            }
+        }
+        return when (outcome) {
+            is ProviderRunner.Outcome.Found -> outcome.value
+            ProviderRunner.Outcome.NotFound -> texts.map { null }
+            is ProviderRunner.Outcome.Failed -> throw outcome.error ?: NoProviderException()
+        }
+    }
+
+    /** As the provider's own list where it has one, else as lines of one text. */
+    private fun askAll(
+        row: ResolvedProvider,
+        texts: List<String>,
+        target: String,
+        from: String,
+        spare: TranslateBatches.Spare,
+        isActive: () -> Boolean,
+    ): List<String?> {
+        if (texts.size > 1) {
+            try {
+                val list = askList(row, texts, target, from)
+                if (list != null) return list.map { it.ifBlank { null } }
+            } catch (_: TextCountException) {
+                // A proxy that reads only the first text of a list.
+            } catch (failure: ToolHttpException) {
+                // An instance that takes no lists, or not this long a one,
+                // answers 400. So does DeepL for a language it does not have,
+                // which the single request then finds out and remembers.
+                if (failure.status != HTTP_BAD_REQUEST) throw failure
+            }
+        }
+        return TranslateBatches.matched(texts, spare) { text ->
+            if (!isActive()) throw CancellationException("Stopped")
+            ask(row, text, target, from, isActive).text
+        }
+    }
+
+    /** [texts] through [row]'s own list request, or null for a provider without one. */
+    private fun askList(row: ResolvedProvider, texts: List<String>, target: String, from: String): List<String>? =
+        when (row.typeId) {
+            ProviderTypes.DEEPL.id ->
+                if ("${row.key}>$from>$target" in deeplRefusedPairs) {
+                    null
+                } else {
+                    DeepLClient.translateAll(texts, target, apiKey = row.apiKey, endpoint = row.url, source = from)
+                }
+            ProviderTypes.LIBRETRANSLATE.id ->
+                LibreTranslateClient.translateAll(texts, target, endpoint = row.url, apiKey = row.apiKey, source = from)
+            ProviderTypes.GOOGLE_TRANSLATE.id ->
+                if (row.apiKey.isBlank()) null else TranslateClient.translateAll(texts, target, row.apiKey, from)
+            else -> null
+        }
 
     private fun ask(row: ResolvedProvider, text: String, target: String, from: String, isActive: () -> Boolean): Translation =
         when (row.typeId) {

@@ -95,6 +95,27 @@ object OfflineTranslation {
     }
 
     /**
+     * The languages [text] may be in, likeliest first, from whichever
+     * identifier is already on the phone: ML Kit's, else fastText and CLD3,
+     * else the guess from its script and common words. Unlike [translate]'s
+     * own, it never asks for one to be downloaded, so it can be asked about
+     * texts that may not need translating at all. Nothing leaves the phone.
+     */
+    suspend fun identify(context: Context, text: String): List<OfflineTranslatePlan.Candidate> {
+        translationStarted()
+        try {
+            val identified = when {
+                OnDeviceTranslator.AVAILABLE -> OnDeviceTranslator.identify(context, text)
+                LanguageId.moduleReady -> withContext(Dispatchers.Default) { LanguageId.identify(text) }
+                else -> emptyList()
+            }
+            return identified.ifEmpty { ScriptLanguageGuess.candidates(text) }
+        } finally {
+            translationEnded()
+        }
+    }
+
+    /**
      * How long the loaded models outlive the last translation, whoever asked
      * for it. The keyboard lets them go two minutes after it hides, but only
      * for a translation its own panel made: the AI's translate tool, "WM

@@ -58,9 +58,11 @@ enum class SpecialAccess {
     ACCESSIBILITY,
 
     /**
-     * The screen-reading accessibility service, for the floating AI button
-     * (#697). Unlike [ACCESSIBILITY] this one does read window content, once
-     * per press of that button, so the disclosure says exactly that.
+     * The screen-reading accessibility service, for the floating button's
+     * Ask AI (#697), Look up (#765) and Translate the screen (#1592). Unlike
+     * [ACCESSIBILITY] this one does read window content, once per press, so
+     * the disclosure says exactly that, and for the last that the text goes
+     * to the Translate services without being shown first.
      */
     SCREEN_CONTENT,
 

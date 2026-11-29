@@ -38,6 +38,7 @@ it.
 | Tool | Endpoint | Sends | Fires when |
 |---|---|---|---|
 | Translate | `translate.googleapis.com` (no key) or `translation.googleapis.com` (with a key) | the text you typed into the panel, up to 2,500 characters, plus the target language | as you type, about 400ms after you stop, only while the panel is open |
+| [Translate the screen](/reference/settings/floating-button/#translating-the-screen), on the floating button. Not in the Play Store build | the same services as Translate, in your list's order; none with an on-device translator | the text on screen, without password fields, anything you've typed or text the phone can tell is already in the target language: up to 12,000 characters, about 2,000 to a request, plus the target language. It is sent without being shown first | only when you press it, after you add it to the floating button and turn on screen reading. Closing it disconnects a request still waiting. The text isn't kept or written to the activity log |
 | Translate and DeepL Write, with your DeepL key | `api-free.deepl.com` (Free keys), `api.deepl.com` (other keys), or the DeepL server you entered | Translate: the same as above. DeepL Write: the text in the field or the selection, up to 2,500 characters. Both send your key in a header | only after you add a DeepL key under Tools / Translate. Translate as you type in its panel; DeepL Write only when you tap it |
 | Grammar check, with [LanguageTool](/smart/grammar/#checkers-harper-and-languagetool) on | `api.languagetool.org` (the public server), `api.languagetoolplus.com` with a Premium account, or the LanguageTool server you entered | the text in the field, cut into pieces of at most 18 KB on the public server, the language code, and your username and key if you set them. Never a password field or text typed in incognito | only after you switch LanguageTool on under Tools / Grammar check / Checkers (it starts off), and then while the Grammar panel is open, after each pause in typing (at least 1.2 seconds), for each check it is the one to answer: with Harper above it, that is every language but English. Fix all and the Fix grammar selection action send their text too. The public server is sent at most 20 requests and 75 KB a minute |
 | Translate, with your own translation server | the server address you entered | the same as Translate above, inside a chat request with an instruction to translate, plus your key in a header if you set one | only after you enter a server address under Tools / Translate. Then as you type in the panel, in place of every other translation service |
@@ -510,7 +511,9 @@ place.
   looks at the field behind it, unless you turn on **Translate the word at
   the cursor**, which puts that one word in its box as it opens. Dictionary
   is the other exception, reading the selected or cursor word when
-  auto-lookup is on.
+  auto-lookup is on. The floating button's **Translate the screen** isn't
+  part of the panel. It reads the app on screen when you press it, as the
+  table above says.
 - **Addon repository manifests aren't fetched proactively.** Seeding the two
   pre-added references doesn't contact them. A manifest only downloads when
   you actually open or refresh the Addons screen, which is also the visit
