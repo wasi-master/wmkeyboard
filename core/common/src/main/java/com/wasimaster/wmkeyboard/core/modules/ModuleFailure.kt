@@ -61,7 +61,14 @@ object ModuleFailure {
     private const val PLAY_INSUFFICIENT_STORAGE = -10
     private const val PLAY_STORE_NOT_FOUND = -14
 
-    /** Play does not count this install as owned: sideloaded, or a sandboxed Play such as GrapheneOS's (#1455). */
+    /**
+     * Play does not count this install as owned (#1455). Sideloaded, says
+     * Google's description of the code, but it is also what Play answered
+     * copies it installed itself: on GrapheneOS and on a stock Galaxy S26
+     * Ultra, both on Android 17. Why is not known. Google's guide says only
+     * deferred installs get it; these were all startInstall, the one call
+     * this app makes, on the newest library there is (2.1.0).
+     */
     private const val PLAY_APP_NOT_OWNED = -15
 
     /** SplitInstallErrorCode.INTERNAL_ERROR, and what a refusal with no code of its own is filed as. */
