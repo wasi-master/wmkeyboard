@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -47,6 +46,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -61,6 +61,8 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -650,13 +652,16 @@ internal fun FloatingMenuContent(
                 color = palette.content,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold,
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
                 modifier = Modifier
-                    .offset {
-                        val gap = with(density) { (state.buttonSizeDp.dp / 2 + 22.dp).toPx() }
-                        IntOffset((anchor.x - 60 * density.density).roundToInt(), (anchor.y - gap - 24 * density.density).roundToInt())
+                    .labelAt(anchor.x) { height ->
+                        val gap = (state.buttonSizeDp.dp / 2 + 22.dp).toPx()
+                        val above = anchor.y - gap - height
+                        // Too near the top of the screen for it: below the button.
+                        if (above >= LABEL_TOP_DP.dp.toPx()) above else anchor.y + gap
                     }
-                    .width(120.dp)
-                    .wrapContentSize()
                     .background(palette.container, RoundedCornerShape(12.dp))
                     .padding(horizontal = 10.dp, vertical = 5.dp),
             )
@@ -681,6 +686,33 @@ internal fun FloatingMenuContent(
         )
     }
 }
+
+/**
+ * Draws a label beside the button, centred on [centerX] and slid in from
+ * whichever edge of the window it would cross (#1614): the button rests
+ * against an edge, so a long name centred over it ran off the screen. [top]
+ * is asked for the label's top, given its height.
+ */
+private fun Modifier.labelAt(centerX: Float, top: Density.(height: Int) -> Float): Modifier = layout { measurable, constraints ->
+    val margin = LABEL_MARGIN_DP.dp.roundToPx()
+    val roomX = constraints.maxWidth
+    val roomY = constraints.maxHeight
+    val widest = minOf(LABEL_MAX_WIDTH_DP.dp.roundToPx(), roomX - 2 * margin).coerceAtLeast(0)
+    val label = measurable.measure(Constraints(maxWidth = widest))
+    val x = floatingLabelStart(centerX, label.width, roomX, margin)
+    val y = top(label.height).roundToInt().coerceIn(0, (roomY - label.height).coerceAtLeast(0))
+    // As large as the window, so where it sits in it is never the parent's say.
+    layout(roomX, roomY) { label.place(x, y) }
+}
+
+/** Kept clear of the screen's sides round the name of the action under the finger. */
+private const val LABEL_MARGIN_DP = 8
+
+/** As wide as that name runs before it takes a second line. */
+private const val LABEL_MAX_WIDTH_DP = 200
+
+/** How near the top of the screen that name may come: clear of the status bar. */
+private const val LABEL_TOP_DP = 28
 
 /** What a touch on an open menu's slot came to before it moved, let go, or held. */
 private enum class SlotTouch { TAP, MOVED, CANCEL }
@@ -927,7 +959,6 @@ internal fun FloatingFlickGuide(state: FloatingFlickGuideState) {
             // Clear of the finger: a swipe upward has it above the button.
             val upward = kotlin.math.sin(Math.toRadians(named.direction.degrees.toDouble())) < -0.3
             val gap = with(density) { (state.itemSizeDp.dp + 30.dp).toPx() } + state.radius
-            val pillHalfW = with(density) { 90.dp.toPx() }
             val pillH = with(density) { 30.dp.toPx() }
             Text(
                 named.label,
@@ -938,12 +969,7 @@ internal fun FloatingFlickGuide(state: FloatingFlickGuideState) {
                 overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.Center,
                 modifier = Modifier
-                    .offset {
-                        val y = if (upward) anchor.y + gap - pillH / 2 else anchor.y - gap - pillH / 2
-                        IntOffset((anchor.x - pillHalfW).roundToInt(), y.roundToInt())
-                    }
-                    .width(180.dp)
-                    .wrapContentSize()
+                    .labelAt(anchor.x) { if (upward) anchor.y + gap - pillH / 2 else anchor.y - gap - pillH / 2 }
                     .graphicsLayer { alpha = shown }
                     .shadow(4.dp, RoundedCornerShape(50))
                     .background(palette.container, RoundedCornerShape(50))

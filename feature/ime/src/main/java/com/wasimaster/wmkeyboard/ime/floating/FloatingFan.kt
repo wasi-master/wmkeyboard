@@ -6,6 +6,7 @@ import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /**
@@ -156,3 +157,11 @@ fun floatingSlotAt(point: Offset, centers: List<Offset>, reach: Float): Int? {
     }
     return best
 }
+
+/**
+ * Where a label [size] long starts along one side of a window [room] long, so
+ * it is centred on [center] but stays [margin] inside both ends (#1614). One
+ * too long for the window starts at the margin.
+ */
+internal fun floatingLabelStart(center: Float, size: Int, room: Int, margin: Int): Int =
+    (center - size / 2f).roundToInt().coerceIn(margin, (room - margin - size).coerceAtLeast(margin))
