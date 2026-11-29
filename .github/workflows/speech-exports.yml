@@ -117,8 +117,12 @@ jobs:
             pip install -q huggingface_hub sherpa-onnx transformers uroman
           else
             # fairseq2 0.6 is built against torch 2.8 and pins huggingface_hub
-            # to 0.3x, which also holds transformers below 5.
+            # to 0.3x, which also holds transformers below 5. PyPI's native
+            # half of it (fairseq2n) refuses a CPU-only torch, so that comes
+            # from Meta's own index, as in sherpa-onnx's export workflow.
             pip install -q torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+            pip install -q "fairseq2==0.6" "fairseq2n==0.6+cpu" \
+              --extra-index-url https://fair.pkg.atmeta.com/fairseq2/whl/pt2.8.0/cpu
             pip install -q "omnilingual-asr==0.2.0" onnx onnxruntime "huggingface_hub~=0.32" "transformers<5" sherpa-onnx uroman
           fi
           pip freeze | grep -iE '^(torch|nemo|omnilingual|fairseq2|onnx|onnxruntime|sherpa)' | tee versions.txt
