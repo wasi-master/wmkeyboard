@@ -91,12 +91,6 @@ data class CaretText(
     /** The whole buffer selected. */
     fun selectedAll(): CaretText = CaretText(text, text.length, 0)
 
-    /** The word under [index] selected, or just the caret there when it is on no word. */
-    fun selectedWordAt(index: Int): CaretText {
-        val span = wordSpanAt(text, clamp(index)) ?: return caretAt(index)
-        return CaretText(text, span.last + 1, span.first)
-    }
-
     /** [text] typed at the caret, in place of the selection if there is one. */
     fun typed(insert: String): CaretText {
         if (hasSelection) return withoutSelection().typed(insert)

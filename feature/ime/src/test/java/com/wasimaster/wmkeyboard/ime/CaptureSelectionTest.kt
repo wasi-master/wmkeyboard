@@ -73,17 +73,14 @@ class CaptureSelectionTest {
 
     @Test
     fun `a long press selects the word under it`() {
-        val picked = CaretText("hello world", caret = 0).selectedWordAt(8)
-        assertEquals("world", picked.selectedText)
+        assertEquals(6 until 11, CaretText.wordSpanAt("hello world", 8))
         // Just past the last letter still means that word.
-        assertEquals("hello", CaretText("hello world", 0).selectedWordAt(5).selectedText)
+        assertEquals(0 until 5, CaretText.wordSpanAt("hello world", 5))
     }
 
     @Test
-    fun `a long press on no word only moves the caret`() {
-        val spaced = CaretText("a  b", caret = 0).selectedWordAt(2)
-        assertFalse(spaced.hasSelection)
-        assertEquals(2, spaced.at)
+    fun `a long press between two spaces is on no word`() {
+        assertEquals(null, CaretText.wordSpanAt("a  b", 2))
     }
 
     @Test

@@ -7,6 +7,8 @@ package com.wasimaster.wmkeyboard.core.text
  * address comes apart the way it is built, the parts touching the selection
  * before anything past a space:
  *
+ * 0. with a stop at capitals or numbers set, the next part of the same word
+ *    on each side, until the word is whole (#1296): "OS", "GrapheneOS";
  * 1. across `-` and `_`: "wasi-master", "snake_case";
  * 2. across `.`: "github.com";
  * 3. across a single `/`, never a doubled one: "github.com/wasi-master/wmkeyboard";
@@ -23,10 +25,25 @@ object SelectWordGrowth {
 
     /**
      * The next selection out from [start] until [end] in [text], or null when
-     * there is nothing left to take.
+     * there is nothing left to take. [breaks] is what ends a word for Select
+     * word, whose stops inside a word the first ring keeps to.
      */
-    fun next(text: CharSequence, start: Int, end: Int): IntRange? {
+    fun next(text: CharSequence, start: Int, end: Int, breaks: WordBreaks? = null): IntRange? {
         if (start < 0 || end > text.length || start >= end) return null
+        if (breaks != null && (breaks.capitals || breaks.digits)) {
+            val part = breaks.copy(punctuation = true, addresses = false)
+            val from = if (start > 0 && spellsWords(text[start - 1])) {
+                start - WordDelete.lengthBefore(text.subSequence(0, start), part)
+            } else {
+                start
+            }
+            val to = if (end < text.length && spellsWords(text[end])) {
+                end + WordDelete.lengthAfter(text.subSequence(end, text.length), part)
+            } else {
+                end
+            }
+            if (from < start || to > end) return from until to
+        }
         for (joiners in RINGS) {
             val ring = expand(text, start, end, joiners)
             if (ring.first < start || ring.last + 1 > end) return ring
@@ -92,11 +109,14 @@ object SelectWordGrowth {
         return from until to
     }
 
-    private fun isWordChar(c: Char): Boolean = c.isLetterOrDigit() || when (Character.getType(c)) {
+    private fun isWordChar(c: Char): Boolean = spellsWords(c) || c == '\''
+
+    /** A letter, a digit, or a mark that spells words in many scripts, such as a vowel sign. */
+    internal fun spellsWords(c: Char): Boolean = c.isLetterOrDigit() || when (Character.getType(c)) {
         Character.NON_SPACING_MARK.toInt(),
         Character.COMBINING_SPACING_MARK.toInt(),
         Character.ENCLOSING_MARK.toInt(),
         -> true
         else -> false
-    } || c == '\''
+    }
 }

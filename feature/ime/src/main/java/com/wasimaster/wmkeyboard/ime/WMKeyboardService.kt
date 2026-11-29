@@ -543,7 +543,7 @@ import com.wasimaster.wmkeyboard.core.perf.WorkLane
 import com.wasimaster.wmkeyboard.core.text.AddressToken
 import com.wasimaster.wmkeyboard.core.text.EmojiGraphemes
 import com.wasimaster.wmkeyboard.core.text.Graphemes
-import com.wasimaster.wmkeyboard.core.text.SelectWordGrowth
+import com.wasimaster.wmkeyboard.core.text.SelectWordPresses
 import com.wasimaster.wmkeyboard.core.text.WordBreaks
 import com.wasimaster.wmkeyboard.core.text.WordDelete
 import com.wasimaster.wmkeyboard.core.settings.SuggestionHotkeyMode
@@ -60872,7 +60872,7 @@ open class WMKeyboardService : InputMethodService() {
             // all, Copy and Cut did nothing in the clip editor or Combine's
             // boxes, or reached the app behind the panel, where nothing showed.
             TextEditAction.SELECT_ALL -> captureSelect { it.selectedAll() }
-            TextEditAction.SELECT_WORD -> captureSelect { it.selectedWordAt(it.at) }
+            TextEditAction.SELECT_WORD -> captureSelect(::captureSelectWord)
             TextEditAction.SELECT_LINE -> captureSelect { caret ->
                 val start = caret.text.lastIndexOf('\n', (caret.at - 1).coerceAtLeast(0)).let { if (it < 0 || caret.at == 0) 0 else it + 1 }
                 val end = caret.text.indexOf('\n', caret.at).let { if (it < 0) caret.text.length else it }
@@ -60970,10 +60970,14 @@ open class WMKeyboardService : InputMethodService() {
         if (target == CaptureTarget.WORD_SPELL) return onCaptureCaretToEdge(end = !back, extend = extend)
         val before = state.captureCaretText() ?: return false
         val at = before.at
+        // Word left and Word right have stops of their own here too, not the
+        // delete keys' (#1296). "As the app decides" has no app to ask: an
+        // address is then one word, as most apps make it.
+        val breaks = cursorWordBreaks() ?: WordBreaks.DELETE_DEFAULT.copy(addresses = true)
         val to = if (back) {
-            at - WordDelete.lengthBefore(before.text.substring(0, at), deleteWordBreaks())
+            at - WordDelete.lengthBefore(before.text.substring(0, at), breaks)
         } else {
-            at + WordDelete.lengthAfter(before.text.substring(at), deleteWordBreaks())
+            at + WordDelete.lengthAfter(before.text.substring(at), breaks)
         }
         captureCaretTo(before.caretAt(to, extend))
         return true
@@ -61184,54 +61188,39 @@ open class WMKeyboardService : InputMethodService() {
         // Pressed again over a selection it made: the selection grows by the
         // word on each side, and with shift down it gives the last growth back
         // (#662). Any other selection is a fresh start.
-        val grown = selectWordSteps.lastOrNull()
-        if (selStart != selEnd && grown != null &&
-            grown.first == origin + minOf(selStart, selEnd) && grown.last + 1 == origin + maxOf(selStart, selEnd)
-        ) {
+        if (selectWordPresses.made(origin + minOf(selStart, selEnd), origin + maxOf(selStart, selEnd))) {
             val shrinking = _uiState.value.shiftSelectsText
-            val next = if (shrinking) {
-                // The word the first press took is as small as it goes.
-                if (selectWordSteps.size < 2) return
-                selectWordSteps.removeAt(selectWordSteps.lastIndex)
-                selectWordSteps.last()
-            } else {
-                // Out a ring at a time, the parts touching the selection
-                // before anything past a space (#679): see [SelectWordGrowth].
-                val ring = SelectWordGrowth.next(text, minOf(selStart, selEnd), maxOf(selStart, selEnd)) ?: return
-                (origin + ring.first until origin + ring.last + 1).also { selectWordSteps += it }
-            }
+            val next = (if (shrinking) selectWordPresses.back() else selectWordPresses.grow(text, breaks, origin)) ?: return
             if (shrinking) consumeShift()
             setWordSelection(ic, next.first, next.last + 1)
             return
         }
-        selectWordSteps.clear()
         // Anchor at the caret (selection end); clamp defensively.
         val caret = et.selectionEnd.let { if (it in 0..n) it else et.selectionStart }
-        if (caret !in 0..n) return
-        val word = if (breaks == null) {
-            fun isWord(c: Char) = c.isLetterOrDigit() || c == '\'' || c == '_'
-            var start = caret
-            var end = caret
-            while (start > 0 && isWord(text[start - 1])) start--
-            while (end < n && isWord(text[end])) end++
-            if (start == end) null else start until end
-        } else {
-            WordDelete.wordAround(text, caret, breaks)
-        }
-        // No word at the caret, only marks: what sits between the spaces
-        // around it, so "example@⌶" selects "example@" (#679).
-        val range = word ?: SelectWordGrowth.tokenAt(text, caret) ?: return
-        val picked = origin + range.first until origin + range.last + 1
-        selectWordSteps += picked
+        val picked = selectWordPresses.first(text, caret, breaks, origin) ?: return
         setWordSelection(ic, picked.first, picked.last + 1)
     }
 
+    /** The Select word presses in the app's field, and those in the keyboard's own boxes. */
+    private val selectWordPresses = SelectWordPresses()
+    private val captureWordPresses = SelectWordPresses()
+
     /**
-     * The selections successive Select word presses made, smallest first, so
-     * the next press grows the last one and a shifted press steps back to the
-     * one before (#662). Cleared by a press over anything else.
+     * Select word in the keyboard's own box: the word at the caret by the same
+     * stops as in an app, grown by each press after it and given back by one
+     * with shift down (#1296).
      */
-    private val selectWordSteps = ArrayList<IntRange>()
+    private fun captureSelectWord(field: CaretText): CaretText {
+        val breaks = cursorWordBreaks()
+        if (captureWordPresses.made(field.selectionStart, field.selectionEnd)) {
+            val shrinking = _uiState.value.shiftSelectsText
+            val next = (if (shrinking) captureWordPresses.back() else captureWordPresses.grow(field.text, breaks)) ?: return field
+            if (shrinking) consumeShift()
+            return field.selected(next.first, next.last + 1)
+        }
+        val word = captureWordPresses.first(field.text, field.at, breaks) ?: return field.collapsed()
+        return field.selected(word.first, word.last + 1)
+    }
 
     private fun setWordSelection(ic: InputConnection, start: Int, end: Int) {
         ic.setSelection(start, end)

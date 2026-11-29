@@ -340,7 +340,7 @@
     <string name="tooldetail_word_steps_group">Where a word ends</string>
     <string name="tooldetail_word_steps_title">Word steps</string>
     <string name="tooldetail_word_steps_subtitle">Where Word left and Word right stop, and what Select word takes</string>
-    <string name="tooldetail_word_steps_info">The same setting applies to Word left, Word right and Select word.\n\nPress Select word again to also select the word on each side. Press shift and then Select word to go back one step. If \"Shift changes the case of the selection\" is on, shift changes the case instead.</string>
+    <string name="tooldetail_word_steps_info">The same setting applies to Word left, Word right and Select word, in apps and in the keyboard\'s own boxes. Those boxes have no app to ask, so with \"As the app decides\" Word left and Word right stop at marks, and an address is one word. The delete keys have their own settings under Key press.\n\nPress Select word again to also select the word on each side. Press shift and then Select word to go back one step. If \"Shift changes the case of the selection\" is on, shift changes the case instead.</string>
     <string name="tooldetail_word_steps_app">As the app decides</string>
     <string name="tooldetail_word_steps_app_desc">The app moves the cursor as it does for Ctrl and an arrow key. Most apps treat \"wmkeyboard.pages.dev\" as one word.</string>
     <string name="tooldetail_word_steps_spaces">At spaces</string>
