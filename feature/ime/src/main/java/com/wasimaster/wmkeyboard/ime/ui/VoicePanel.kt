@@ -61,19 +61,23 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
@@ -773,15 +777,23 @@ private fun MicContent(
                 voice.errorMessage ?: stringResource(R.string.ime_voice_status_error)
             else -> stringResource(R.string.ime_voice_status_idle)
         }
-        Text(
-            statusText,
-            color = if ((listening || transcribing) && voice.partial.isNotEmpty()) kb.toolbarIcon else kb.secondaryText,
-            fontSize = 13.sp,
-            textAlign = TextAlign.Center,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(horizontal = 24.dp),
-        )
+        if ((listening || transcribing) && voice.partial.isNotEmpty() && statusText == voice.partial) {
+            VoiceHeardText(voice.partial)
+        } else {
+            Text(
+                statusText,
+                color = if ((listening || transcribing) && voice.partial.isNotEmpty()) {
+                    kb.toolbarIcon
+                } else {
+                    kb.secondaryText
+                },
+                fontSize = 13.sp,
+                textAlign = TextAlign.Center,
+                maxLines = VoiceHeardLines,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(horizontal = 24.dp),
+            )
+        }
         // The recognizer would not start: another keyboard's voice typing or
         // the phone's voice window may still work.
         val lastResort = voice.lastResort
@@ -889,6 +901,60 @@ private fun MicContent(
             else -> {}
         }
     }
+}
+
+/** How many lines the panel gives its status and the words heard. */
+private const val VoiceHeardLines = 2
+
+/**
+ * The words heard so far, under the panel's microphone: their last two lines,
+ * so the line follows what is being said (#1611). An engine that decodes while
+ * it listens hands over the whole dictation each time, and with no pause set
+ * to end a phrase that is every sentence since the microphone opened. Cut off
+ * at two lines the usual way, the line stopped at the first of them.
+ *
+ * Laid out in full and moved up by the lines above, rather than cut to a
+ * count of characters as the bars' one line is ([voiceLineTail]): two centred
+ * lines cut at the front would wrap differently with every word.
+ */
+@Composable
+private fun VoiceHeardText(text: String) {
+    // Filled while the text is measured, so it is never read stale below.
+    val measured = remember { arrayOfNulls<TextLayoutResult>(1) }
+    Text(
+        voiceRecentWords(text),
+        color = LocalKbTheme.current.toolbarIcon,
+        fontSize = 13.sp,
+        textAlign = TextAlign.Center,
+        onTextLayout = { measured[0] = it },
+        modifier = Modifier
+            .padding(horizontal = 24.dp)
+            .clipToBounds()
+            .layout { measurable, constraints ->
+                val words = measurable.measure(constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity))
+                val lines = measured[0]
+                val above = if (lines != null && lines.lineCount > VoiceHeardLines) {
+                    lines.getLineTop(lines.lineCount - VoiceHeardLines).toInt().coerceIn(0, words.height)
+                } else {
+                    0
+                }
+                layout(words.width, words.height - above) { words.place(0, -above) }
+            },
+    )
+}
+
+/**
+ * [text] without its beginning once it is long, so laying out a dictation of
+ * many minutes costs no more than a paragraph. About [step] characters or more
+ * are kept, and the start only moves once every [step] of them, so the lines on
+ * show do not wrap again with each new word.
+ */
+internal fun voiceRecentWords(text: String, step: Int = 400): String {
+    val from = (text.length / step - 1) * step
+    if (from <= 0) return text
+    // Start on a word where one starts close by, rather than mid-word.
+    val space = text.indexOf(' ', from)
+    return text.substring(if (space in from until from + step / 4) space + 1 else from)
 }
 
 /**
