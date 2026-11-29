@@ -612,18 +612,12 @@
               ]
             },
             {
-              "label": "<",
-              "output": ">",
-              "longPress": [
-                "≥"
-              ]
+              "label": "{",
+              "output": "}"
             },
             {
-              "label": ">",
-              "output": "<",
-              "longPress": [
-                "≤"
-              ]
+              "label": "}",
+              "output": "{"
             },
             {
               "label": "\\"
@@ -657,16 +651,10 @@
               "label": "✓"
             },
             {
-              "label": "[",
-              "longPress": [
-                "}"
-              ]
+              "label": "["
             },
             {
-              "label": "]",
-              "longPress": [
-                "{"
-              ]
+              "label": "]"
             },
             {
               "label": "⌫",
@@ -685,10 +673,12 @@
               "width": 1.5
             },
             {
-              "label": ",",
+              "label": "<",
+              "output": ">",
               "longPress": [
-                "!",
-                "?"
+                "≥",
+                "»",
+                "›"
               ],
               "role": "Comma"
             },
@@ -706,14 +696,12 @@
               "width": 4
             },
             {
-              "label": ".",
+              "label": ">",
+              "output": "<",
               "longPress": [
-                "…",
-                ",",
-                "?",
-                "!",
-                ":",
-                ";"
+                "≤",
+                "«",
+                "‹"
               ],
               "role": "Period"
             },

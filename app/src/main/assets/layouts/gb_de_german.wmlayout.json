@@ -3,7 +3,7 @@
   "version": 1,
   "layout": {
     "id": "asset_gb_de_german",
-    "name": "German (Gboard)",
+    "name": "German AZERTY (Gboard)",
     "langId": "de",
     "version": 1,
     "layers": {
@@ -577,16 +577,14 @@
               ]
             },
             {
-              "label": "<",
+              "label": "{",
               "longPress": [
-                "≤",
                 "("
               ]
             },
             {
-              "label": ">",
+              "label": "}",
               "longPress": [
-                "≥",
                 ")"
               ]
             },
@@ -622,16 +620,10 @@
               "label": "✓"
             },
             {
-              "label": "[",
-              "longPress": [
-                "{"
-              ]
+              "label": "["
             },
             {
-              "label": "]",
-              "longPress": [
-                "}"
-              ]
+              "label": "]"
             },
             {
               "label": "⌫",
@@ -650,10 +642,11 @@
               "width": 1.5
             },
             {
-              "label": ",",
+              "label": "<",
               "longPress": [
-                "!",
-                "?"
+                "≤",
+                "«",
+                "‹"
               ],
               "role": "Comma"
             },
@@ -671,14 +664,11 @@
               "width": 4
             },
             {
-              "label": ".",
+              "label": ">",
               "longPress": [
-                "…",
-                ",",
-                "?",
-                "!",
-                ":",
-                ";"
+                "≥",
+                "»",
+                "›"
               ],
               "role": "Period"
             },

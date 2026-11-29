@@ -135,6 +135,9 @@ class LayerDragTest {
         assertFalse(Key("s").startsPossessiveSwipe(','))
         assertFalse(Key(",", action = KeyAction.Shift).startsPossessiveSwipe(','))
         assertFalse(null.startsPossessiveSwipe(','))
+        // Gboard's second symbols page keeps < and > in those seats (#1598).
+        assertFalse(Key("<", role = KeyRole.Comma).startsPossessiveSwipe(','))
+        assertFalse(Key(">", role = KeyRole.Period).startsPossessiveSwipe('.'))
     }
 
     /**

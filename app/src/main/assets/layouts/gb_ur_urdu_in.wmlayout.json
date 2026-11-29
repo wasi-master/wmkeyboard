@@ -3,7 +3,7 @@
   "version": 1,
   "layout": {
     "id": "asset_gb_ur_urdu_in",
-    "name": "Urdu (Gboard)",
+    "name": "Urdu India (Gboard)",
     "langId": "ur",
     "ruleSets": [
       "arabic_hamza"
@@ -625,18 +625,14 @@
               ]
             },
             {
-              "label": "<",
+              "label": "{",
               "longPress": [
-                "≤",
-                "{",
                 "("
               ]
             },
             {
-              "label": ">",
+              "label": "}",
               "longPress": [
-                "≥",
-                "}",
                 ")"
               ]
             },
@@ -711,10 +707,11 @@
               "width": 1.5
             },
             {
-              "label": ",",
+              "label": "<",
               "longPress": [
-                "!",
-                "?"
+                "≤",
+                "«",
+                "‹"
               ],
               "role": "Comma"
             },
@@ -732,14 +729,11 @@
               "width": 4
             },
             {
-              "label": ".",
+              "label": ">",
               "longPress": [
-                "…",
-                ",",
-                "?",
-                "!",
-                ":",
-                ";"
+                "≥",
+                "»",
+                "›"
               ],
               "role": "Period"
             },

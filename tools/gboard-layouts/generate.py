@@ -41,6 +41,44 @@ SUBTAG = {
     "TAI_THAM": "Lana", "TAI_VIET": "Tavt", "TAI_LE": "Tale", "NEW_TAI_LUE": "Talu", "SAURASHTRA": "Saur", "BAMUM": "Bamu",
     "COPTIC": "Copt", "LISU": "Lisu", "HANIFI_ROHINGYA": "Rohg", "ADLAM": "Adlm", "WARANG_CITI": "Wara",
 }
+# Names for the boards Gboard calls the same as another of the language's, or
+# by the language alone when the board is not its usual one: "English (Gboard)"
+# was Gboard's PC board, "French (Gboard)" its BÉPO (#1598).
+BOARD_NAMES = {
+    "gb_bcq_bench_2": "Bench Ethiopia Ethiopic",
+    "gb_bg_bulgarian_phonetic": "Bulgarian Phonetic",
+    "gb_bgq_bagri_arabic": "Bagri (Arabic)",
+    "gb_bhb_bhili_2": "Bhili (Gujarati)",
+    "gb_ccp_chakma_compact": "Chakma Compact",
+    "gb_chr_cherokee_2": "Cherokee with Shift",
+    "gb_de_german": "German AZERTY",
+    "gb_dyu_jula_2": "Jula (N’Ko)",
+    "gb_en_pcqwerty": "English PC",
+    "gb_fr_bepo": "French BÉPO",
+    "gb_gju_gujari_2": "Gujari (Devanagari)",
+    "gb_gno_gondi_telugu": "Gondi (Telugu)",
+    "gb_grt_garo_2": "Garo (Bengali)",
+    "gb_gsw_alsatian": "Swiss German Alsatian",
+    "gb_he_hebrew_qwerty": "Hebrew QWERTY",
+    "gb_hlb_halbi_2": "Halbi (Odia)",
+    "gb_kk_kazakh_pc": "Kazakh PC",
+    "gb_kmz_khorasani_turkic_latin": "Khorasani Turkic (Latin)",
+    "gb_ku_arab_kurdish_2": "Kurdish (Arabic) 2",
+    "gb_kxv_kuvi_devanagari": "Kuvi (Devanagari)",
+    "gb_kxv_kuvi_latin": "Kuvi (Latin)",
+    "gb_kxv_kuvi_telugu": "Kuvi (Telugu)",
+    "gb_lmn_lambadi_kannada": "Lambadi (Kannada)",
+    "gb_lmn_lambadi_telugu": "Lambadi (Telugu)",
+    "gb_rkt_rangpuri_2": "Rangpuri (Devanagari)",
+    "gb_skr_saraiki_2": "Saraiki 2",
+    "gb_unr_mundari": "Mundari (Devanagari)",
+    "gb_unr_mundari_2": "Mundari (Latin)",
+    "gb_unr_mundari_3": "Mundari (Odia)",
+    "gb_ur_urdu_in": "Urdu India",
+    "gb_ur_urdu_pakistan": "Urdu Pakistan",
+    "gb_vas_vasavi_2": "Vasavi (Gujarati)",
+    "gb_yi_yiddish_2": "Yiddish 2",
+}
 PUNCT_COMMA = {",", "،", "、", "，", "፣", "၊", "་"}
 PUNCT_PERIOD = {".", "۔", "।", "。", "።", "။", "።", "༎", "᱾"}
 
@@ -503,6 +541,7 @@ class Decider:
         label = entry.get("label") or ""
         own_name = label.lower() == pretty_language(entry["ime"]).lower() or label.lower() in lang_name.lower()
         title = lang_name if not label or own_name else f"{lang_name} {label}"
+        title = BOARD_NAMES.get(file_id, title)
         layers = build_layers(entry)
         # Where several of Gboard's own keyboards share these keys, the key
         # offers what any of them does.

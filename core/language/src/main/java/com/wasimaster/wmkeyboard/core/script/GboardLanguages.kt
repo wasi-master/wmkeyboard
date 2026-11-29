@@ -2648,7 +2648,7 @@ object GboardLanguages {
         "dzg\tasset_gb_dzg_qwerty\n" +
         "ee\tasset_gb_ee_ewe\n" +
         "el\tasset_gb_el_greek\n" +
-        "en\tasset_gb_en_english_philippines\tasset_gb_en_pcqwerty\n" +
+        "en\tasset_gb_en_qwerty\tasset_gb_en_english_philippines\tasset_gb_en_pcqwerty\n" +
         "et\tasset_gb_et_estonian\n" +
         "eu\tasset_gb_eu_spanish\n" +
         "ext\tasset_gb_ext_spanish\n" +

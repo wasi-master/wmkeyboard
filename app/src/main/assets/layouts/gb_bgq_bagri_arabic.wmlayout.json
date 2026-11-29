@@ -3,7 +3,7 @@
   "version": 1,
   "layout": {
     "id": "asset_gb_bgq_bagri_arabic",
-    "name": "Bagri (Gboard)",
+    "name": "Bagri (Arabic) (Gboard)",
     "langId": "bgq",
     "ruleSets": [
       "arabic_hamza"
@@ -593,18 +593,12 @@
               ]
             },
             {
-              "label": "<",
-              "output": ">",
-              "longPress": [
-                "≥"
-              ]
+              "label": "{",
+              "output": "}"
             },
             {
-              "label": ">",
-              "output": "<",
-              "longPress": [
-                "≤"
-              ]
+              "label": "}",
+              "output": "{"
             },
             {
               "label": "\\"
@@ -640,17 +634,11 @@
             },
             {
               "label": "[",
-              "output": "]",
-              "longPress": [
-                "}"
-              ]
+              "output": "]"
             },
             {
               "label": "]",
-              "output": "[",
-              "longPress": [
-                "{"
-              ]
+              "output": "["
             },
             {
               "label": "⌫",
@@ -669,10 +657,12 @@
               "width": 1.5
             },
             {
-              "label": ",",
+              "label": "<",
+              "output": ">",
               "longPress": [
-                "!",
-                "?"
+                "≥",
+                "»",
+                "›"
               ],
               "role": "Comma"
             },
@@ -690,14 +680,12 @@
               "width": 4
             },
             {
-              "label": ".",
+              "label": ">",
+              "output": "<",
               "longPress": [
-                "…",
-                ",",
-                "?",
-                "!",
-                ":",
-                ";"
+                "≤",
+                "«",
+                "‹"
               ],
               "role": "Period"
             },

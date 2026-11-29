@@ -3,7 +3,7 @@
   "version": 1,
   "layout": {
     "id": "asset_gb_skr_saraiki_2",
-    "name": "Saraiki (Gboard)",
+    "name": "Saraiki 2 (Gboard)",
     "langId": "skr",
     "ruleSets": [
       "arabic_hamza"
@@ -599,18 +599,12 @@
               ]
             },
             {
-              "label": "<",
-              "output": ">",
-              "longPress": [
-                "≥"
-              ]
+              "label": "{",
+              "output": "}"
             },
             {
-              "label": ">",
-              "output": "<",
-              "longPress": [
-                "≤"
-              ]
+              "label": "}",
+              "output": "{"
             },
             {
               "label": "\\"
@@ -646,17 +640,11 @@
             },
             {
               "label": "[",
-              "output": "]",
-              "longPress": [
-                "}"
-              ]
+              "output": "]"
             },
             {
               "label": "]",
-              "output": "[",
-              "longPress": [
-                "{"
-              ]
+              "output": "["
             },
             {
               "label": "⌫",
@@ -675,10 +663,12 @@
               "width": 1.5
             },
             {
-              "label": ",",
+              "label": "<",
+              "output": ">",
               "longPress": [
-                "!",
-                "?"
+                "≥",
+                "»",
+                "›"
               ],
               "role": "Comma"
             },
@@ -696,14 +686,12 @@
               "width": 4
             },
             {
-              "label": ".",
+              "label": ">",
+              "output": "<",
               "longPress": [
-                "…",
-                ",",
-                "?",
-                "!",
-                ":",
-                ";"
+                "≤",
+                "«",
+                "‹"
               ],
               "role": "Period"
             },

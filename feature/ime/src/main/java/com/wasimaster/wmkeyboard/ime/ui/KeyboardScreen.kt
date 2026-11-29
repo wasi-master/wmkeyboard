@@ -19549,7 +19549,8 @@ internal fun Key?.startsPossessiveSwipe(possessiveChar: Char?): Boolean =
  * the character typed lost the key each time, so "Swipe to add 's" set to the
  * full stop stopped working whenever the smart key guessed a question. The
  * slot's [Key.role] does not change with the face, so it answers instead.
- * An email box's `@` sits in the comma slot and is not a comma.
+ * An email box's `@` sits in the comma slot and is not a comma, and neither are
+ * the `<` and `>` Gboard's second symbols page has there (#1598).
  */
 internal fun Key.slotPunctuation(): Char? {
     val text = (output ?: label).singleOrNull()
@@ -19558,7 +19559,7 @@ internal fun Key.slotPunctuation(): Char? {
         KeyRole.Comma -> ','
         else -> null
     }
-    return if (slot != null && text != '@') slot else text
+    return if (slot != null && text != '@' && text != '<' && text != '>') slot else text
 }
 
 /**
@@ -27571,7 +27572,15 @@ internal fun currentLayout(state: KeyboardUiState): KeyboardLayout {
                         val leadIsSymbol = mapped.longPress.firstOrNull()
                             ?.let { it.length == 1 && !it[0].isLetter() } == true
                         val rest = if (leadIsSymbol) mapped.longPress.drop(1) else mapped.longPress
-                        mapped.copy(longPress = symbols + rest.filter { it !in symbols })
+                        // A shipped key that draws no corner hint ("English
+                        // (Gboard)" hides its accents') still shows the
+                        // symbol the user gave it. Not one drawing flicks in
+                        // its corners, nor one the user hid by hand.
+                        val keepsHidden = rowKey in state.layouts.authoredHolds || mapped.hasFlicks()
+                        mapped.copy(
+                            longPress = symbols + rest.filter { it !in symbols },
+                            hideHint = mapped.hideHint && keepsHidden,
+                        )
                     }
                 }
             }

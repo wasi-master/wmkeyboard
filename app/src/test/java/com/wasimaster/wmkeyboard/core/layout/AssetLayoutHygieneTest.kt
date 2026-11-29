@@ -203,6 +203,62 @@ class AssetLayoutHygieneTest {
         setOf("th_kedmanee", "tts"),
     )
 
+    /**
+     * "English (Gboard)" was Gboard's PC board, and 25 languages had two or
+     * more boards under one name (#1598).
+     */
+    @Test
+    fun `no two Gboard boards of a language share a name`() {
+        val offenders = layouts
+            .filter { (name, _) -> name.startsWith("gb_") }
+            .groupBy { (_, layout) -> layout.langId to layout.name }
+            .values
+            .filter { it.size > 1 }
+            .map { group -> group.joinToString("/") { it.first } }
+        assertEquals("name these apart in tools/gboard-layouts/generate.py", emptyList<String>(), offenders)
+    }
+
+    /** Where Gboard keeps < and >: its second page's comma and full stop seats (#1598). */
+    @Test
+    fun `the Gboard second pages have the angle brackets beside the spacebar`() {
+        val offenders = layouts
+            // Its second page is all Tibetan.
+            .filter { (name, _) -> name.startsWith("gb_") && name != "gb_bo_tibetan_alphabetical" }
+            .filterNot { (_, layout) ->
+                val rows = layout.layer(LayoutLayer.SYMBOLS_SHIFTED)?.rows.orEmpty()
+                val bottom = rows.lastOrNull().orEmpty()
+                bottom.singleOrNull { it.role == KeyRole.Comma }?.label == "<" &&
+                    bottom.singleOrNull { it.role == KeyRole.Period }?.label == ">" &&
+                    rows.dropLast(1).flatten().map { it.label }.containsAll(listOf("{", "}"))
+            }
+            .map { it.first }
+        assertEquals(emptyList<String>(), offenders)
+    }
+
+    /** The phone board itself, against the reporter's screenshots of Gboard (#1598). */
+    @Test
+    fun `English (Gboard) is Gboard's phone board`() {
+        val layout = layouts.first { (name, _) -> name == "gb_en_qwerty" }.second
+        fun rows(layer: LayoutLayer) = layout.layer(layer)!!.rows.map { row -> row.map { it.label } }
+
+        assertEquals("English (Gboard)", layout.name)
+        assertEquals(
+            listOf(
+                "q w e r t y u i o p".split(" "),
+                "a s d f g h j k l".split(" "),
+                "⇧ z x c v b n m ⌫".split(" "),
+                listOf("?123", ",", "🌐", " ", ".", "⏎"),
+            ),
+            rows(LayoutLayer.LETTERS),
+        )
+        assertEquals(listOf("ABC", ",", "1234", " ", ".", "⏎"), rows(LayoutLayer.SYMBOLS).last())
+        assertEquals("£ ¢ € ¥ ^ ° = { } \\".split(" "), rows(LayoutLayer.SYMBOLS_SHIFTED)[1])
+        assertEquals(listOf("ABC", "<", "1234", " ", ">", "⏎"), rows(LayoutLayer.SYMBOLS_SHIFTED).last())
+        for (layer in listOf(LayoutLayer.LETTERS, LayoutLayer.SYMBOLS, LayoutLayer.SYMBOLS_SHIFTED)) {
+            assertEquals("$layer keeps its bottom row", true, layout.layer(layer)!!.bottomRowAsLaidOut)
+        }
+    }
+
     @Test
     fun `no two non-Latin layouts share a grid`() {
         val offenders = handAuthored
