@@ -582,7 +582,8 @@ class PluginWorkspace(private var baseDir: File?) {
             File(dir, MANIFEST_FILE),
             PluginManifestCodec.encode(
                 manifest.copy(
-                    apiVersion = PluginManifestCodec.API_VERSION,
+                    // [luaAsComments] draws with the `ui` global, which API 5 does not have.
+                    apiVersion = PluginManifestCodec.PYTHON_ONLY_API,
                     language = PluginManifestCodec.LANGUAGE_PYTHON,
                     entry = entry,
                 ),

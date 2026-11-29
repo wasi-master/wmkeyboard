@@ -45,7 +45,7 @@ class DemoPluginsTest {
         permissions: List<String> = emptyList(),
         storage: File? = File(temp.newFolder(), PluginStore.STORAGE_FILE),
         reminders: File? = null,
-    ): DemoSession = DemoSession.demo(name, permissions, storage, reminders, apiVersion = apiOf(name)).also { open += it }
+    ): DemoSession = DemoSession.demo(name, permissions, storage, reminders, apiVersion = DemoSession.apiOf(name)).also { open += it }
 
     private fun remindersFile(): File = File(temp.newFolder(), PluginStore.REMINDERS_FILE)
 
@@ -335,10 +335,5 @@ class DemoPluginsTest {
     private companion object {
         /** What the todo demo's manifest declares. */
         val TODO_PERMISSIONS = listOf("storage", "reminders")
-
-        /** The demos written against the wm package; the others use the API 4 globals. */
-        val PACKAGE_DEMOS = setOf("todo-list", "text-tools", "ui-kitchen-sink", "text-actions", "text-generator")
-
-        fun apiOf(name: String) = if (name in PACKAGE_DEMOS) PluginManifestCodec.PACKAGE_API else 1
     }
 }

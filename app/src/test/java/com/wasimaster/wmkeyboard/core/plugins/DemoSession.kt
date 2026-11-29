@@ -54,6 +54,11 @@ internal class DemoSession(
     }
 
     companion object {
+        /** The demos written against the wm package; the others use the API 4 globals. */
+        private val PACKAGE_DEMOS = setOf("todo-list", "text-tools", "ui-kitchen-sink", "text-actions", "text-generator")
+
+        fun apiOf(name: String) = if (name in PACKAGE_DEMOS) PluginManifestCodec.PACKAGE_API else 1
+
         fun resource(name: String): String =
             requireNotNull(DemoSession::class.java.classLoader?.getResourceAsStream(name)) { "missing test resource $name" }
                 .bufferedReader()

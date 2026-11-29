@@ -3,6 +3,7 @@ package com.wasimaster.wmkeyboard.app
 import android.content.Context
 import androidx.annotation.StringRes
 import com.wasimaster.wmkeyboard.R
+import com.wasimaster.wmkeyboard.core.plugins.InstalledPlugin
 import com.wasimaster.wmkeyboard.core.plugins.PluginActionSpec
 import com.wasimaster.wmkeyboard.core.plugins.PluginDraft
 import com.wasimaster.wmkeyboard.core.plugins.PluginFile
@@ -109,6 +110,16 @@ internal enum class PluginTemplate(
     /** The script a new draft starts with. Reads an asset, so it runs off the main thread. */
     fun script(context: Context): String =
         asset?.let { file -> context.assets.open("$ASSET_DIR/$file").bufferedReader().use { it.readText() } } ?: BLANK_PLUGIN_SCRIPT
+
+    /** What the picture on its card runs as, called [title]: the API level and settings its script is written for. */
+    fun plugin(title: String): InstalledPlugin = InstalledPlugin(
+        id = "template.${name.lowercase()}",
+        name = title,
+        version = "0.1.0",
+        apiVersion = apiVersion,
+        permissions = permissions.map { it.wire },
+        settings = settings,
+    )
 
     companion object {
         const val ASSET_DIR = "plugin-templates"

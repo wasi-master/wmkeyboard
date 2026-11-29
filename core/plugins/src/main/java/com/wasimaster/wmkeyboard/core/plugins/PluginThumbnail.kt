@@ -9,6 +9,11 @@ package com.wasimaster.wmkeyboard.core.plugins
  * afterwards. Nothing is logged and nothing is kept. Null as well while the
  * library has not been downloaded.
  *
+ * A plugin that makes a host call as it opens, as Weather does, is answered
+ * as if it had just been installed: a risky permission is refused until it is
+ * granted. Nothing a picture calls reaches a service ([PluginServices.NONE]),
+ * so drawing one never sends a request.
+ *
  * Blocks the caller until the script is done (at most its two budgets), but
  * runs it on a thread of its own with the stack the interpreter asks for
  * ([PluginRuntime.PLUGIN_STACK_BYTES]), which a pool thread may not have.
@@ -29,9 +34,13 @@ object PluginThumbnail {
         val python = PythonSession.create(
             PythonSession.Config(plugin, PythonSession.Config.PANEL, storagePath = null, remindersPath = null),
         ) ?: return null
+        if (plugin.isPackage) {
+            PluginHost.bind(python.id, PluginHost.Binding(plugin, store = null, PluginServices.NONE, PythonSession.Config.PANEL) {})
+        }
         return try {
             python.load(script).takeIf { it.ok }?.ui
         } finally {
+            PluginHost.unbind(python.id)
             python.close()
         }
     }

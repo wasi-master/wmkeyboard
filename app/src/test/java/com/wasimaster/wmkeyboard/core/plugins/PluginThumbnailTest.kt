@@ -8,10 +8,11 @@ import org.junit.Test
 
 class PluginThumbnailTest {
 
-    private fun plugin(permissions: List<String> = emptyList()) = InstalledPlugin(
+    private fun plugin(permissions: List<String> = emptyList(), apiVersion: Int = 1) = InstalledPlugin(
         id = "com.example.thumbnail",
         name = "Thumbnail",
         version = "1",
+        apiVersion = apiVersion,
         permissions = permissions,
     )
 
@@ -26,7 +27,7 @@ class PluginThumbnailTest {
             "text-actions" to listOf("storage", "selection"),
         )
         for ((name, permissions) in demos) {
-            val drawn = PluginThumbnail.render(plugin(permissions), DemoSession.resource("plugins/$name.py"))
+            val drawn = PluginThumbnail.render(plugin(permissions, DemoSession.apiOf(name)), DemoSession.resource("plugins/$name.py"))
             assertNotNull(name, drawn)
             val ui = drawn!!
             assertTrue(name, ui.root.isNotEmpty())
@@ -47,6 +48,31 @@ class PluginThumbnailTest {
             val label = PluginThumbnail.render(plugin(listOf("storage")), script)!!.root.single() as PluginWidget.Label
             assertEquals("1", label.text)
         }
+    }
+
+    /** What Weather does as it opens: refused as on a fresh install, and never sent even when granted. */
+    @Test
+    fun `a request made while the picture is drawn is refused`() {
+        val script = """
+            from wm import plugin, ui, http
+
+            state = plugin.state(error="")
+
+            @plugin.on_open
+            def opened():
+                try:
+                    http.get("https://example.com/")
+                except Exception as e:
+                    state.error = type(e).__name__
+
+            def render():
+                ui.label(state.error)
+        """.trimIndent()
+        val asked = plugin(listOf("network"), PluginManifestCodec.PACKAGE_API).copy(hosts = listOf("example.com"))
+        fun shown(plugin: InstalledPlugin) =
+            PluginThumbnail.render(plugin, script)!!.widgets().filterIsInstance<PluginWidget.Label>().single().text
+        assertEquals("PermissionError", shown(asked))
+        assertEquals("NotImplementedError", shown(asked.copy(granted = listOf("network"))))
     }
 
     @Test

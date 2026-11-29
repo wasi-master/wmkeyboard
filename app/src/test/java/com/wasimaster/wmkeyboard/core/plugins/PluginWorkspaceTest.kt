@@ -200,13 +200,16 @@ class PluginWorkspaceTest {
         assertFalse(File(dir, "$draftId/main.lua").exists())
 
         val manifest = workspace.manifest(draftId)!!
-        assertEquals(PluginManifestCodec.API_VERSION, manifest.apiVersion)
+        assertEquals(PluginManifestCodec.PYTHON_ONLY_API, manifest.apiVersion)
         assertEquals(PluginManifestCodec.LANGUAGE_PYTHON, manifest.language)
         assertEquals(PluginManifestCodec.DEFAULT_ENTRY, manifest.entry)
         // What the author wrote about their plugin stays.
         assertEquals("com.example.old", manifest.id)
         assertEquals(listOf("storage"), manifest.permissions)
         assertTrue(PluginManifestCodec.problems(manifest).isEmpty())
+        // And it runs: the level matches the globals the new script draws with.
+        val drawn = PluginThumbnail.render(PluginPreviewSession.draftPlugin(draftId, manifest), script)!!
+        assertEquals("Not ported yet", (drawn.root.single() as PluginWidget.Label).text)
     }
 
     @Test

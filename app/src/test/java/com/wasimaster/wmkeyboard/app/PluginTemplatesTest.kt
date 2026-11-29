@@ -3,11 +3,13 @@ package com.wasimaster.wmkeyboard.app
 import com.wasimaster.wmkeyboard.core.plugins.PluginManifest
 import com.wasimaster.wmkeyboard.core.plugins.PluginManifestCodec
 import com.wasimaster.wmkeyboard.core.plugins.PluginPermission
+import com.wasimaster.wmkeyboard.core.plugins.PluginThumbnail
 import com.wasimaster.wmkeyboard.core.plugins.PyHostShape
 import com.wasimaster.wmkeyboard.core.plugins.PySeverity
 import com.wasimaster.wmkeyboard.core.plugins.PythonTooling
 import java.io.File
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -82,6 +84,17 @@ class PluginTemplatesTest {
     fun `every template runs as far as the interpreter's parser goes`() {
         for (template in PluginTemplate.entries) {
             assertTrue(template.name, PythonCode.parses(script(template)))
+        }
+    }
+
+    /** A template run at the wrong API level fails on its first import, and its card goes without a picture. */
+    @Test
+    fun `every template's card draws its picture`() {
+        for (template in PluginTemplate.entries) {
+            val ui = PluginThumbnail.render(template.plugin("Template"), script(template))
+            assertNotNull("${template.name} drew nothing", ui)
+            assertTrue(template.name, ui!!.root.isNotEmpty())
+            assertTrue("${template.name}: ${ui.repairs}", ui.repairs.isEmpty())
         }
     }
 
