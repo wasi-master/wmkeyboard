@@ -63,6 +63,7 @@ import com.wasimaster.wmkeyboard.ime.HandwritingUi
 import com.wasimaster.wmkeyboard.ime.KeyboardUiState
 import com.wasimaster.wmkeyboard.ime.R
 import com.wasimaster.wmkeyboard.core.layout.PanelFieldKind
+import com.wasimaster.wmkeyboard.core.layout.enabledLayoutFor
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -128,8 +129,11 @@ internal fun HandwritingCanvasField(
                             (distinctTags.indexOf(hw.languageTag) + 1).mod(distinctTags.size),
                         ]
                         val targetLang = languages.first { HandwritingModels.tagFor(it) == next }
-                        val layoutId = targetLang.layoutIds.firstOrNull { it in state.settings.enabledLayoutIds }
-                            ?: targetLang.layoutIds.firstOrNull()
+                        val layoutId = enabledLayoutFor(
+                            targetLang.id,
+                            state.settings.enabledLayoutIds,
+                            state.settings.customLayouts,
+                        ) ?: targetLang.layoutIds.firstOrNull()
                         if (layoutId != null) onLayoutSelect(layoutId)
                     }
                     .padding(horizontal = 12.dp, vertical = 6.dp),

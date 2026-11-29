@@ -3937,7 +3937,18 @@ object LanguageRegistry {
     }
 
     fun byId(id: String): LanguageDef =
-        index[id] ?: keymanIndex[id] ?: KeymanLanguages.mergedInto[id]?.let(index::get) ?: GENERIC
+        index[id]
+            ?: keymanIndex[id]
+            ?: KeymanLanguages.mergedInto[id]?.let(index::get)
+            ?: replacedBy[id]?.let { keymanIndex[it] }
+            ?: GENERIC
+
+    /**
+     * Languages an update took away, and the one their layouts went to, for an
+     * edited copy of one of those layouts, which still names the old language.
+     * As [KeymanLanguages.mergedInto], but for languages of the generated half.
+     */
+    private val replacedBy = mapOf("osa-Latn" to "osa")
 
     /**
      * The language whose primary subtag matches a BCP-47 tag ("fr-FR" → French,

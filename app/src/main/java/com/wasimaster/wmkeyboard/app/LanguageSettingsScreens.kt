@@ -95,7 +95,6 @@ import com.wasimaster.wmkeyboard.core.layout.InputMethodKind
 import com.wasimaster.wmkeyboard.core.layout.KeymanBinding
 import com.wasimaster.wmkeyboard.core.layout.composerType
 import com.wasimaster.wmkeyboard.core.layout.language
-import com.wasimaster.wmkeyboard.core.layout.isShippedLayoutId
 import com.wasimaster.wmkeyboard.core.layout.resolveLayout
 import com.wasimaster.wmkeyboard.core.netlog.InternetPermission
 import com.wasimaster.wmkeyboard.core.prediction.PhoneticSchemes
@@ -875,14 +874,18 @@ internal fun overflowLayoutIds(lang: LanguageDef, settings: KeyboardSettings): L
  * The user's own layouts for this language sit on the same shelf as the
  * shipped ones: a grid made in the editor or imported as a file used to be
  * reachable only from Layout & size, and "turn it on under Languages" sent
- * people to a screen that did not list it. Edited copies of shipped layouts
- * keep the shipped id and are already on the shelf; secondary layouts have no
- * on/off at all.
+ * people to a screen that did not list it. An edited copy of a shipped layout
+ * keeps the shipped id, so it is usually on the shelf already. It is not when
+ * it is in another language than the shipped layout: its language was changed
+ * in the editor, or an update moved the shipped layout after the edit. On, such
+ * a copy put its language under Your languages, on a page that did not list it.
+ * Secondary layouts have no on/off at all.
  */
 internal fun shelfLayoutIds(lang: LanguageDef, settings: KeyboardSettings, overflow: List<String>): List<String> {
     val own = settings.customLayouts
-        .filter { it.langId == lang.id && !it.secondary && !isShippedLayoutId(it.id) }
+        .filter { it.language().id == lang.id && !it.secondary && it.id !in lang.layoutIds }
         .map { it.id }
+        .distinct()
     return (lang.layoutIds - overflow.toSet()) + own
 }
 

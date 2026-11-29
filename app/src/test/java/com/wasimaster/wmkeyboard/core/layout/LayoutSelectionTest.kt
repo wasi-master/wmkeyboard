@@ -1,5 +1,6 @@
 package com.wasimaster.wmkeyboard.core.layout
 
+import com.wasimaster.wmkeyboard.core.script.LanguageRegistry
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -182,6 +183,41 @@ class LayoutSelectionTest {
     }
 
     // ---- the fancy collapse: 22 per-style layouts became one -------------
+
+    private fun sindhiColumns(langId: String) = LayoutSpec(
+        id = "asset_sam_sd_columns",
+        name = "Sindhi columns",
+        langId = langId,
+        layers = mapOf(LayoutLayer.LETTERS.key to LayerSpec(listOf(listOf(Key("क"))))),
+    )
+
+    /**
+     * An update moved some layouts to another language (#1598). What is stored
+     * is the layout's id, so it stays on and in use, and its new language is on
+     * in place of the one it left.
+     */
+    @Test
+    fun `a layout moved to another language stays on and takes its language with it`() {
+        val s = select(
+            layoutId = "asset_sam_sd_columns",
+            enabledIds = "asset_sam_sd_columns,${BuiltInLayouts.QWERTY_ID}",
+            custom = listOf(sindhiColumns("sd-Deva")),
+        )
+        assertEquals("asset_sam_sd_columns", s.active.id)
+        assertEquals(listOf("asset_sam_sd_columns", BuiltInLayouts.QWERTY_ID), s.enabledLayoutIds)
+        assertEquals(listOf("sd-Deva", "en"), s.enabledLanguages.map { it.id })
+    }
+
+    /** The edit keeps the language it was made in, whose list no longer has the layout. */
+    @Test
+    fun `an edit made before its layout moved is still its language's layout`() {
+        val custom = listOf(sindhiColumns("sd"))
+        val enabled = listOf(BuiltInLayouts.QWERTY_ID, "asset_sam_sd_columns")
+        assertTrue("asset_sam_sd_columns" !in LanguageRegistry.byId("sd").layoutIds)
+        assertEquals(listOf("en", "sd"), select(enabledIds = enabled.joinToString(","), custom = custom).enabledLanguages.map { it.id })
+        assertEquals("asset_sam_sd_columns", enabledLayoutFor("sd", enabled, custom))
+        assertEquals(null, enabledLayoutFor("sd-Deva", enabled, custom))
+    }
 
     @Test
     fun `stored per-style fancy ids collapse to the one fancy layout`() {

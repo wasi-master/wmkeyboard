@@ -100,6 +100,15 @@ fun resolveLayoutSelection(
 }
 
 /**
+ * The first of [enabledIds] that types [langId], or null when none does. Asks
+ * each layout for its language rather than the language for its layouts: a
+ * layout of the user's own is not on that list, and nor is an edited copy in
+ * another language than the shipped layout it replaces.
+ */
+fun enabledLayoutFor(langId: String, enabledIds: List<String>, customLayouts: List<LayoutSpec>): String? =
+    enabledIds.firstOrNull { resolveLayoutLanguage(customLayouts, it).id == langId }
+
+/**
  * Folds a retired stored layout id onto the layout that replaced it — today
  * that is the 22 per-style `asset_fancy_*` layouts, which became the one
  * [AssetLayouts.FANCY_ID] with the style applied at runtime. Same read-time,

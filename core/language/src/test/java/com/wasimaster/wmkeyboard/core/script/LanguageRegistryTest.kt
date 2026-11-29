@@ -116,6 +116,13 @@ class LanguageRegistryTest {
         assertSame(LanguageRegistry.GENERIC, LanguageRegistry.byId(""))
     }
 
+    /** An edited copy of Gboard's Osage board still names the language it was misfiled under. */
+    @Test
+    fun `a language an update took away resolves to the one that has its layout`() {
+        assertEquals("osa", LanguageRegistry.byId("osa-Latn").id)
+        assertTrue("asset_gb_osa_latn_osage" in LanguageRegistry.byId("osa-Latn").layoutIds)
+    }
+
     @Test
     fun `byLocale matches on the primary subtag`() {
         assertEquals("fr", LanguageRegistry.byLocale("fr-FR")?.id)

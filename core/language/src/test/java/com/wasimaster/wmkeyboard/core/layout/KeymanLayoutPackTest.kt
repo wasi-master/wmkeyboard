@@ -73,6 +73,23 @@ class KeymanLayoutPackTest {
         assertNull(KeymanLayoutPack.read("fr_azerty", suffix))
     }
 
+    /** Until this version's pack arrives, the last one's grid draws, and it has the layout's old language. */
+    @Test
+    fun `a grid from an older pack goes by this version's name and language`() {
+        val grid = LayoutSpec(
+            id = "asset_kmn_shan",
+            name = "shan",
+            langId = "my",
+            layers = mapOf(LayoutLayer.LETTERS.key to LayerSpec(listOf(listOf(Key("a"))))),
+        )
+        with(AssetLayouts) {
+            val moved = grid.asIndexed(AssetLayouts.Entry("asset_kmn_shan", "Shan", "shn"))
+            assertEquals(grid.copy(name = "Shan", langId = "shn"), moved)
+            // The index was missing and names nothing: the grid's own answer stands.
+            assertEquals(grid, grid.asIndexed(AssetLayouts.Entry("asset_kmn_shan", "", "")))
+        }
+    }
+
     @Test
     fun `the digest ignores the order the zip holds its entries in`() {
         val pin = pinFor(grids)
