@@ -15349,6 +15349,9 @@ open class WMKeyboardService : InputMethodService() {
         return true
     }
 
+    /** Whose Enter it is while the clipboard's search has the keys (#1178). */
+    private val clipSearchEnter = ClipSearchEnter()
+
     /**
      * Enter while a keyboard-owned field has the keys — mostly the field's own
      * action rather than a newline. True whenever one has them, so the press
@@ -15362,6 +15365,9 @@ open class WMKeyboardService : InputMethodService() {
      */
     private fun captureEnter(): Boolean {
         val state = _uiState.value
+        // Unless a result of the clipboard's search was just put into the app
+        // (#1178): that press is for what was put there.
+        if (clipSearchEnter.goesToApp(state)) return false
         when (state.captureTarget() ?: return false) {
             // Enter is not part of a run, and letting it through would put a
             // newline in the field behind the panel.
@@ -22752,6 +22758,8 @@ open class WMKeyboardService : InputMethodService() {
             return
         }
         val s = parked.state ?: return
+        // A search left open starts over: its Enter is its own again (#1178).
+        clipSearchEnter.opened()
         _uiState.update {
             when (parked.panel) {
                 PanelMode.CLIPBOARD -> it.copy(
@@ -51893,6 +51901,7 @@ open class WMKeyboardService : InputMethodService() {
         if (!state.settings.clipboard.search) serviceScope.launch { settingsRepository.setClipboardSearch(true) }
         if (state.panel != PanelMode.CLIPBOARD) onPanelChange(PanelMode.CLIPBOARD)
         if (_uiState.value.panel != PanelMode.CLIPBOARD) return
+        clipSearchEnter.opened()
         _uiState.update {
             it.copy(
                 clipboardSearchActive = true,
@@ -51905,6 +51914,7 @@ open class WMKeyboardService : InputMethodService() {
 
     fun onClipboardSearchToggle() {
         vibrate()
+        clipSearchEnter.opened()
         _uiState.update {
             val active = !it.clipboardSearchActive
             // Closing search clears the filter so the full history is back.
@@ -57471,6 +57481,7 @@ open class WMKeyboardService : InputMethodService() {
         val ic = currentInputConnection ?: return
         commitComposing(ic, autocorrect = false)
         ic.commitText(hit.text, 1)
+        clipSearchEnter.inserted(_uiState.value)
     }
 
     /** A note passage held in the clipboard's search (#1104): the Notes panel, editing its note at the match. */
@@ -63537,6 +63548,11 @@ open class WMKeyboardService : InputMethodService() {
                     emojiSearchActive = false,
                     emojiQuery = "",
                     emojiResults = emptyList(),
+                    // The clipboard's search goes with its panel (#1178): left
+                    // on, it kept the keys, Enter included, with nothing on
+                    // screen to show it.
+                    clipboardSearchActive = if (it.panel == PanelMode.CLIPBOARD) false else it.clipboardSearchActive,
+                    clipboardQuery = if (it.panel == PanelMode.CLIPBOARD) "" else it.clipboardQuery,
                     panelFocus = null,
                 )
             }
@@ -63593,6 +63609,7 @@ open class WMKeyboardService : InputMethodService() {
         // A note under the Notes chip (#612): its whole text, as the Notes tool types it.
         if (item.isNote) {
             onNoteInsert(item.noteId)
+            clipSearchEnter.inserted(_uiState.value)
             closePanelAfterInsertIfEnabled()
             return
         }
@@ -63631,6 +63648,7 @@ open class WMKeyboardService : InputMethodService() {
                 else -> commitPastedToField(item.text)
             }
         }
+        clipSearchEnter.inserted(_uiState.value)
         // Zawgyi pasted into a Unicode field reads as garbage; the strip
         // offers to convert it where it landed.
         if (item.kind.isTextual && !item.sensitive) offerZawgyiForPaste(item.text)
@@ -63702,6 +63720,7 @@ open class WMKeyboardService : InputMethodService() {
         } else {
             commitPastedToField(entity.value)
         }
+        clipSearchEnter.inserted(_uiState.value)
         clearClipboardSuggestion()
         clipboardStore.items().firstOrNull { it.id == entity.sourceId }
             ?.let(::purgeAfterPasswordPaste)
