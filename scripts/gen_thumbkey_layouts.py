@@ -53,7 +53,8 @@ LAYOUTS = REPO / "app" / "src" / "main" / "assets" / "layouts"
 #
 # Thumb-Key file stem -> (output file stem, existing asset stem that langId and
 # composer are copied from). The main ThumbKey and MessagEase keyboard of every
-# language, newest version only, plus the multi-language ThumbKey files.
+# language, newest version only (Slovak aside, see below), plus the
+# multi-language ThumbKey files.
 # ENMessagEase regenerates en_flick in place (same id, same name).
 #
 # A layout has one language, and it picks the dictionary. A grid for two goes
@@ -65,6 +66,9 @@ LAYOUTS = REPO / "app" / "src" / "main" / "assets" / "layouts"
 # types: ENEE is titled Ewe and has Estonian's letters. EuropeThumbKey is for
 # no language in particular, so English keeps it. The output file stems stay
 # as they shipped.
+#
+# SKThumbKeyV3 is passed over for V2: it has no h and no accented letters, and
+# has v twice.
 # ---------------------------------------------------------------------------
 KEYBOARDS: dict[str, tuple[str, str]] = {
     "ARThumbKeyLevant": ("ar_levant_thumbkey", "ar_letters"),
@@ -140,7 +144,7 @@ KEYBOARDS: dict[str, tuple[str, str]] = {
     "PTThumbKey": ("pt_thumbkey", "pt_qwerty"),
     "RUMessagEase": ("ru_messagease", "ru_one_row"),
     "RUThumbKey": ("ru_thumbkey", "ru_one_row"),
-    "SKThumbKeyV3": ("sk_thumbkey", "sk_qwertz"),
+    "SKThumbKeyV2": ("sk_thumbkey", "sk_qwertz"),
     "SRLatnEnDeThumbKey": ("sr_latn_en_de_thumbkey", "sr_latin"),
     "SRLatnThumbKey": ("sr_latn_thumbkey", "sr_latin"),
     "SRThumbKey": ("sr_thumbkey", "sr_jcuken"),

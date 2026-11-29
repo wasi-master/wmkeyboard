@@ -13,18 +13,26 @@
             {
               "label": "t",
               "flick": {
-                "down_right": "w"
+                "up_left": "q",
+                "up": "ť",
+                "up_right": "č",
+                "down_right": "c"
               }
             },
             {
               "label": "v",
               "flick": {
-                "down": "g"
+                "up": "w",
+                "down_right": "ž",
+                "down": "z"
               }
             },
             {
               "label": "e",
               "flick": {
+                "up_left": "ú",
+                "up": "é",
+                "up_right": "x",
                 "down_left": "u"
               }
             },
@@ -69,26 +77,31 @@
             {
               "label": "n",
               "flick": {
+                "left": "(",
+                "up": "ň",
                 "right": "m"
               }
             },
             {
               "label": "r",
               "flick": {
-                "left": "k",
-                "up_left": "j",
-                "up": "q",
-                "up_right": "b",
-                "right": "p",
+                "left": "f",
+                "up_left": "b",
+                "up": "ŕ",
+                "up_right": "j",
+                "right": "h",
                 "down_right": "y",
-                "down": "x",
-                "down_left": "v"
+                "down": "ý",
+                "down_left": "g"
               }
             },
             {
               "label": "o",
               "flick": {
-                "left": "l"
+                "left": "k",
+                "up_right": "ó",
+                "right": ")",
+                "down_right": "ô"
               },
               "flickActions": {
                 "up": {
@@ -180,24 +193,33 @@
             {
               "label": "s",
               "flick": {
-                "up_right": "c"
+                "up": "š",
+                "up_right": "d",
+                "right": "%",
+                "down_right": "ď",
+                "down": "-",
+                "down_left": "/"
               }
             },
             {
               "label": "i",
               "flick": {
-                "up": "f",
-                "up_right": "'",
-                "right": "z",
-                "down_right": "-",
+                "up": "p",
+                "up_right": "í",
+                "down_right": "?",
                 "down": ".",
-                "down_left": "*"
+                "down_left": "!"
               }
             },
             {
               "label": "a",
               "flick": {
-                "up_left": "d"
+                "left": "ľ",
+                "up_left": "l",
+                "up_right": "á",
+                "down_right": "ä",
+                "down": "@",
+                "down_left": "ĺ"
               }
             },
             {

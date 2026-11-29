@@ -281,6 +281,47 @@ class AssetLayoutHygieneTest {
     }
 
     /**
+     * Thumb-Key's newest Slovak grid has no h and no accented letters, and has
+     * v twice. It shipped in a pre-release, and nothing here looked: the checks
+     * below leave Latin boards alone. Ours is the version before it.
+     */
+    @Test
+    fun `a Latin Thumb-Key or MessagEase board types every letter once`() {
+        // Latvian and Latgalian don't write these.
+        val notInTheAlphabet = mapOf("lv_ltg_thumbkey" to "qwx")
+        // Each key types a word.
+        val words = setOf("tok_thumbkey")
+        // m is also on the arms either side of its own, as Thumb-Key has it, so it is easier to hit.
+        val repeats = mapOf("vi_thumbkey" to "m")
+        val offenders = layouts
+            .filter { (file, layout) ->
+                (file.endsWith("_thumbkey") || file.endsWith("_messagease")) && file !in words &&
+                    layout.composer == null && layout.script().id == ScriptId.LATIN
+            }
+            .mapNotNull { (file, layout) ->
+                val typed = thumbKeyLetters(layout)
+                val missing = ('a'..'z').filter { it.toString() !in typed && it !in notInTheAlphabet[file].orEmpty() }
+                val twice = typed.groupingBy { it }.eachCount()
+                    .filter { (letter, count) -> count > 1 && letter !in repeats[file].orEmpty() }
+                    .keys
+                "$file: missing $missing, twice $twice".takeIf { missing.isNotEmpty() || twice.isNotEmpty() }
+            }
+        assertEquals("check the grid against Thumb-Key's other versions of it", emptyList<String>(), offenders)
+    }
+
+    @Test
+    fun `the Slovak Thumb-Key board types every Slovak letter`() {
+        val layout = layouts.first { (file, _) -> file == "sk_thumbkey" }.second
+        assertEquals(emptyList<Char>(), "áäčďéíĺľňóôŕšťúýž".filter { it.toString() !in thumbKeyLetters(layout) }.toList())
+    }
+
+    /** The single letters a grid's taps and swipes type, each as often as it is there. */
+    private fun thumbKeyLetters(layout: LayoutSpec): List<String> =
+        layout.layer(LayoutLayer.LETTERS)!!.rows.flatten()
+            .flatMap { listOf(it.output ?: it.label) + it.flick.values }
+            .filter { it.length == 1 && it[0].isLetter() }
+
+    /**
      * A layout's script picks its font, direction and capitals, and is its
      * language's unless it names its own. 46 were in another script: Samsung's
      * Devanagari boards for Sindhi read right to left as Arabic, and its Malay
