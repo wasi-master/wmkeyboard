@@ -153,6 +153,28 @@ class SyncStatisticsTest {
     }
 
     @Test
+    fun `a device's name travels with its counts and never into its own file`() {
+        assertEquals(
+            JsonObject(counts(5) + ("deviceName" to JsonPrimitive("Phone"))),
+            SyncStatistics.byDevice(counts(5), null, a, "Phone")[a],
+        )
+        val section = SyncStatistics.backup(counts(100), null, a, "Phone")!!
+        assertEquals(counts(100), SyncStatistics.restore(section, a, others = null).own)
+        val elsewhere = SyncStatistics.restore(section, b, others = null)
+        assertEquals("Phone", (elsewhere.others.getValue(a) as JsonObject)["deviceName"].toString().trim('"'))
+        // Back on the first phone, from the second's backup.
+        val round = SyncStatistics.backup(counts(1), elsewhere.others, b, "Tablet")!!
+        assertEquals(counts(100), SyncStatistics.restore(round, a, others = null).own)
+    }
+
+    @Test
+    fun `restoring the same backup again adds nothing`() {
+        val section = SyncStatistics.backup(counts(100), JsonObject(mapOf(b to counts(40))), a)!!
+        val once = SyncStatistics.restore(section, "cccccccc", others = null)
+        assertEquals(once, SyncStatistics.restore(section, "cccccccc", others = once.others))
+    }
+
+    @Test
     fun `a backup from before per-device statistics restores as this phone's`() {
         val restored = SyncStatistics.restore(counts(70), a, others = JsonObject(mapOf(b to counts(5))))
         assertEquals(counts(70), restored.own)

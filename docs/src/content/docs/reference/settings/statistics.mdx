@@ -115,6 +115,16 @@ The calendar is the last 26 weeks, one square per day, a column per week with Mo
 
 The map itself is hidden from screen readers, and the "Most tapped" line is its version in words.
 
+## One device or all of them
+
+Statistics can come from more than one device. [Sync](/privacy/backup/#sync-between-devices) brings in your other devices' counts, and so does restoring a backup made on another device. The figures on this screen are then every device's added together.
+
+Since 0.6.8, a **Devices** list appears at the top once another device's counts are here. Each device has a row with its words and the last day you typed on it. Press one and the whole screen shows that device alone: its level, achievements, charts and heatmap. **All devices** goes back to the combined figures. The slips come from this device's learned corrections, so they are hidden while you look at another device.
+
+Each device's counts are kept apart. Syncing again, or restoring the same backup twice, replaces a device's counts and never adds them a second time. Counts only travel in a sync or backup that includes **Typing statistics**. Since 0.6.8 they include the device's name, so the list can show it. A device that hasn't synced or made a backup since the update shows up as **Device** and the first four characters of its id. **Older shared total** is what your devices had added up before each one's counts were kept apart.
+
+Resetting a phone or reinstalling the app makes it a new device with counts of its own. Restore your backup and its earlier counts appear as another device in the list, under the same name if the backup has one. They still count towards **All devices**. The same goes for counts that Android copies to a new phone while setting it up or from its own backup (since 0.6.8). They keep the old phone's name, so its typing isn't counted twice if the old phone also syncs.
+
 ## Reading the screen
 
 After the level, the achievements, the streaks and the heatmap, the screen shows its counts. **All time** is five tiles, three to a row: Characters, Words, Average speed, Time typing, and Backspaces. Average speed shows a dash until there's at least 30 seconds of recorded typing time behind it. Below that, a words-per-minute number is noise rather than a measurement.
@@ -197,7 +207,7 @@ A pause is a real pause, not a gap that gets filled in afterwards. When counting
 
 ## Deleting what's been counted
 
-**Delete all statistics** sits at the bottom, and it asks first: "This deletes every count and average. You cannot get them back." It takes the achievement counts and the heatmaps with it, so your level goes back to 1. It's greyed out while there's nothing counted yet. Switching the counting off doesn't hide what's already there, so the tiles, the charts and a working delete button all stay put.
+**Delete all statistics** sits at the bottom, and it asks first: "This deletes every count and average, including those from your other devices. If you sync statistics, they are deleted on your other devices too. You cannot get them back." It deletes every device's counts, whichever one you are looking at. It takes the achievement counts and the heatmaps with it, so your level goes back to 1. It's greyed out while there's nothing counted yet. Switching the counting off doesn't hide what's already there, so the tiles, the charts and a working delete button all stay put.
 
 The same data can also go from <SettingsPath path="About / Storage / Typing statistics" />. It's an ordinary section in [Backup & restore](/reference/settings/backup/) too, listed there as **Typing statistics**, so you can include or leave out your counts when you export.
 
@@ -209,7 +219,7 @@ The same data can also go from <SettingsPath path="About / Storage / Typing stat
 |---|---|---|
 | Count typing statistics | Toggle | On |
 
-The row carries an info button repeating the privacy terms. The counts stay on your device, nothing you type is saved, nothing leaves the device, and counting pauses while incognito pauses learning. Turn it off and the screen keeps whatever it already has, with "Statistics are off. Turn them on to start counting." underneath. It's a normal settings row, so it has the restore control described in [Putting one setting back](/reference/settings/#putting-one-setting-back).
+The row carries an info button repeating the privacy terms. The counts stay on your device unless a backup or sync you set up includes them, nothing you type is saved, and counting pauses while incognito pauses learning. Turn it off and the screen keeps whatever it already has, with "Statistics are off. Turn them on to start counting." underneath. It's a normal settings row, so it has the restore control described in [Putting one setting back](/reference/settings/#putting-one-setting-back).
 
 ## Details & edge cases
 

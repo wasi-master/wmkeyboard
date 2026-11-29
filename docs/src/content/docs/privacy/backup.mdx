@@ -104,7 +104,7 @@ more than the in-app dialog's one-line summary suggests:
 | Sticker packs, icon packs, custom word lists | **Replaces.** The whole local collection is cleared and rebuilt from the file. |
 | Addon repositories | **Merges.** Incoming addresses are added to your existing list rather than replacing it (duplicates are skipped). |
 | Emoji history | **Replaces.** The counts in the file overwrite the ones on the device. |
-| Typing statistics | **Replaces this device's counts** when the file was made on this device. A file from another device adds that device's counts next to the ones here, so nothing you typed on either one is lost. |
+| Typing statistics | **Replaces this device's counts** when the file was made on this device. A file from another device adds that device's counts next to the ones here, so nothing you typed on either one is lost. The [Statistics](/reference/settings/statistics/#one-device-or-all-of-them) screen shows them together or one device at a time. |
 | Vocabulary | **Replaces.** Your own word lists and progress are rebuilt from the file; packs downloaded from the catalogue are untouched, since the bundle never carried them. |
 | Swipe style | **Replaces.** All three files come from the bundle, and a keyboard already running picks them up rather than saving its own copies back over them. |
 | Notes | **Replaces,** keeping the locked notes already on the phone when the file was made without them. A keyboard already running reloads the file rather than saving its own list over it. |
@@ -341,6 +341,7 @@ Typing statistics are different, because they're counts. Each device syncs
 its own counts, and <SettingsPath path="About / Statistics" /> adds up every device's. If you
 type on your phone and your tablet before they sync, both counts stay.
 Syncing again replaces a device's counts; it never adds them a second time.
+Since 0.6.8 you can also [look at one device alone](/reference/settings/statistics/#one-device-or-all-of-them).
 **Delete all statistics** on one device clears the counts on all of them.
 
 - **When:** **Soon after a change** (about a minute after you stop changing

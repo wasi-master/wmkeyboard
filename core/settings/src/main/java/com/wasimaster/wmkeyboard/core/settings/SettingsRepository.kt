@@ -23288,8 +23288,15 @@ class SettingsRepository(private val context: Context) {
         }
 
     /** The typing statistics as sync carries them, one entry per device; see [SyncStatistics]. */
-    fun statisticsByDevice(me: String): JsonObject =
-        SyncStatistics.byDevice(ownStatistics(), otherStatistics(), me)
+    suspend fun statisticsByDevice(me: String): JsonObject {
+        settleStatistics()
+        return SyncStatistics.byDevice(ownStatistics(), otherStatistics(), me, BackupInstall.deviceLabel(context))
+    }
+
+    /** Moves counts that Android copied here from another phone in with the other devices'; see [TypingStatsOwner]. */
+    suspend fun settleStatistics() {
+        if (TypingStatsOwner.settle(context)) bumpStatsVersion()
+    }
 
     /**
      * Writes the other devices' counts a sync pass agreed on. This device's
@@ -24200,7 +24207,10 @@ class SettingsRepository(private val context: Context) {
             readStore("learning/emoji_usage.json")?.let { out[ConfigBackup.Section.EMOJI] = it }
         }
         if (ConfigBackup.Section.STATISTICS in sections) {
-            SyncStatistics.backup(ownStatistics(), otherStatistics(), BackupInstall.id(context))
+            settleStatistics()
+            SyncStatistics.backup(
+                ownStatistics(), otherStatistics(), BackupInstall.id(context), BackupInstall.deviceLabel(context),
+            )
                 ?.let { out[ConfigBackup.Section.STATISTICS] = it }
         }
         if (ConfigBackup.Section.VOCAB in sections) {
@@ -24505,6 +24515,7 @@ class SettingsRepository(private val context: Context) {
             }
         }
         (parsed.sections[ConfigBackup.Section.STATISTICS] as? JsonObject)?.let { obj ->
+            settleStatistics()
             val counts = SyncStatistics.restore(obj, BackupInstall.id(context), otherStatistics())
             val ownWritten = counts.own?.let { writeStore(TypingStats.FILE_PATH, it) }
             if (ownWritten != false && writeOtherStatistics(counts.others)) {

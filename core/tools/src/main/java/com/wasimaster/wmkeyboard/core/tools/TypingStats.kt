@@ -240,6 +240,8 @@ class TypingStats(
         val wordsDeletedWhole: Long = 0,
         val emojiSent: Long = 0,
         val wordsByLanguage: Map<String, Long> = emptyMap(),
+        /** Another device's counts say what it is called (#1625); this one's never do. */
+        val deviceName: String? = null,
     )
 
     private class HeatAcc(
@@ -898,14 +900,14 @@ class TypingStats(
      * this store's own, for a view of the whole: what the Statistics screen
      * shows once sync is on. A store that saves must never be given them, or
      * the next save would write every device's counts in as this one's.
+     *
+     * With [only], just that device's counts are added (#1625): given to a
+     * store with no file, they are that device's statistics alone.
      */
     @Synchronized
-    fun absorbDevices(text: String?) {
-        if (text.isNullOrBlank()) return
-        runCatching { json.decodeFromString<Map<String, Snapshot>>(text) }
-            .getOrNull()
-            ?.values
-            ?.forEach(::add)
+    fun absorbDevices(text: String?, only: String? = null) {
+        val devices = devicesIn(text)
+        if (only == null) devices.values.forEach(::add) else devices[only]?.let(::add)
     }
 
     /** Adds [snapshot] to what is held: every count summed, day by day and cell by cell. */
@@ -969,7 +971,37 @@ class TypingStats(
         }
     }
 
+    /**
+     * One of the other devices in [DEVICES_FILE_PATH]: its installation [id],
+     * what it is called where it said, the words typed on it and the last
+     * day with any.
+     */
+    data class Device(val id: String, val name: String?, val words: Long, val lastDay: Int?)
+
     companion object {
+        private val devicesJson = Json { ignoreUnknownKeys = true }
+
+        /** What [DEVICES_FILE_PATH] holds, by installation id; a broken file holds nothing. */
+        private fun devicesIn(text: String?): Map<String, Snapshot> =
+            if (text.isNullOrBlank()) {
+                emptyMap()
+            } else {
+                runCatching { devicesJson.decodeFromString<Map<String, Snapshot>>(text) }.getOrDefault(emptyMap())
+            }
+
+        /** The other devices in [text], the file's content, the one typed on last first (#1625). */
+        fun devices(text: String?): List<Device> =
+            devicesIn(text)
+                .map { (id, counts) ->
+                    Device(
+                        id = id,
+                        name = counts.deviceName?.trim()?.takeIf { it.isNotEmpty() },
+                        words = counts.totalWords,
+                        lastDay = counts.days.keys.maxOrNull(),
+                    )
+                }
+                .sortedWith(compareByDescending<Device> { it.lastDay ?: Int.MIN_VALUE }.thenBy { it.id })
+
         /** Where the file lives under filesDir — shared by the keyboard and
          * the Statistics screen so the two can never drift apart. */
         const val FILE_PATH = "stats/typing_stats.json"

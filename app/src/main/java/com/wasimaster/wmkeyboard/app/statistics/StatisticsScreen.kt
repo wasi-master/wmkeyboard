@@ -123,21 +123,22 @@ private fun StatisticsBody(
     var entries by remember { mutableStateOf<List<TypingStats.DayEntry>>(emptyList()) }
     var totals by remember { mutableStateOf<TypingStats.Totals?>(null) }
     var heatmaps by remember { mutableStateOf<List<TypingStats.Heatmap>>(emptyList()) }
+    // Whose figures these are: every device's added up (#447) unless one is
+    // pressed in the list (#1625).
+    var view by rememberSaveable { mutableStateOf(StatsView.ALL) }
+    var devices by remember { mutableStateOf<List<StatsView.Choice>>(emptyList()) }
     // statsVersion is the reload signal both here and in the keyboard: the
     // delete below bumps it, and this effect re-reads the emptied file.
-    LaunchedEffect(settings.watch { it.statsVersion }) {
+    LaunchedEffect(settings.watch { it.statsVersion }, view) {
         val read = withContext(Dispatchers.IO) {
-            val stats = TypingStats(File(context.filesDir, TypingStats.FILE_PATH))
-            // With sync on, every other device's counts are added in (#447).
-            // Only read here, never saved: this instance is a reader.
-            stats.absorbDevices(
-                runCatching { File(context.filesDir, TypingStats.DEVICES_FILE_PATH).readText() }.getOrNull(),
-            )
-            Triple(stats.dayEntries(), stats.lifetime(), stats.heatmaps())
+            repository.settleStatistics()
+            StatsView.read(context, view)
         }
-        entries = read.first
-        totals = read.second
-        heatmaps = read.third
+        entries = read.entries
+        totals = read.totals
+        heatmaps = read.heatmaps
+        devices = read.choices
+        view = read.view
     }
     // The slips and fix pairs live in the learned corrections store, which
     // has a reload signal of its own; read, never saved, like the counts.
@@ -163,13 +164,37 @@ private fun StatisticsBody(
         (lifetime.chars == 0L && !TypingProgress.hasProgress(lifetime) && heatmaps.isEmpty())
     if (!statsOn) {
         CaptionText(stringResource(R.string.statistics_off_body))
-    } else if (lifetime != null && empty) {
+    }
+    // Above the figures, and there when the one picked has none yet.
+    if (devices.isNotEmpty()) {
+        StatsDeviceRows(devices, view) { view = it }
+    }
+    if (statsOn && lifetime != null && empty) {
         CaptionText(stringResource(R.string.statistics_empty_body))
+    }
+    if (confirmDelete) {
+        ConfirmDeleteDialog(
+            title = stringResource(R.string.statistics_delete_confirm_title),
+            body = stringResource(R.string.statistics_delete_confirm_body),
+            onDismiss = { confirmDelete = false },
+            onConfirm = {
+                confirmDelete = false
+                scope.launch(Dispatchers.IO) {
+                    TypingStats(File(context.filesDir, TypingStats.FILE_PATH)).clear()
+                    // The other devices' counts too: the screen shows the
+                    // total, and sync carries the deletion to them.
+                    File(context.filesDir, TypingStats.DEVICES_FILE_PATH).delete()
+                    // The keyboard's cue not to save the old numbers back —
+                    // and this screen's own cue to re-read, via the effect.
+                    repository.bumpStatsVersion()
+                }
+            },
+        )
     }
     if (lifetime == null || empty) {
         // The game keeps its own figures, so it has a section with or without typing ones.
         KeycapCatcherStats(onOpenEggGame)
-        DeleteStatistics(enabled = false) { }
+        DeleteStatistics(enabled = devices.isNotEmpty()) { confirmDelete = true }
         return
     }
 
@@ -201,7 +226,9 @@ private fun StatisticsBody(
         TyposTiles(lifetime)
         TypoRows(lifetime)
     }
-    if (slips.habits.isNotEmpty() || slips.pairs.isNotEmpty()) {
+    // The learned corrections are this device's, so not under another's name.
+    val slipsShown = view == StatsView.ALL || view == StatsView.THIS_DEVICE
+    if (slipsShown && (slips.habits.isNotEmpty() || slips.pairs.isNotEmpty())) {
         SectionHeader(
             stringResource(R.string.statistics_slips_section),
             info = stringResource(R.string.statistics_slips_info),
@@ -292,26 +319,6 @@ private fun StatisticsBody(
     KeycapCatcherStats(onOpenEggGame)
 
     DeleteStatistics(enabled = true) { confirmDelete = true }
-
-    if (confirmDelete) {
-        ConfirmDeleteDialog(
-            title = stringResource(R.string.statistics_delete_confirm_title),
-            body = stringResource(R.string.statistics_delete_confirm_body),
-            onDismiss = { confirmDelete = false },
-            onConfirm = {
-                confirmDelete = false
-                scope.launch(Dispatchers.IO) {
-                    TypingStats(File(context.filesDir, TypingStats.FILE_PATH)).clear()
-                    // The other devices' counts too: the screen shows the
-                    // total, and sync carries the deletion to them.
-                    File(context.filesDir, TypingStats.DEVICES_FILE_PATH).delete()
-                    // The keyboard's cue not to save the old numbers back —
-                    // and this screen's own cue to re-read, via the effect.
-                    repository.bumpStatsVersion()
-                }
-            },
-        )
-    }
 }
 
 /**

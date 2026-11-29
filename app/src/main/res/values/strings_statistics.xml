@@ -7,7 +7,7 @@
 
     <string name="statistics_toggle_title">Count typing statistics</string>
     <string name="statistics_toggle_subtitle">The keyboard counts characters, words and speed. It never saves what you type.</string>
-    <string name="statistics_toggle_info">The counts stay on your device. Nothing you type is saved, and nothing leaves your device. The keyboard pauses the count while incognito pauses learning.</string>
+    <string name="statistics_toggle_info">The counts stay on your device, unless a backup or sync you set up includes them. Nothing you type is saved. The keyboard pauses the count while incognito pauses learning.</string>
 
     <!-- the all-time tiles -->
 
@@ -316,6 +316,21 @@
     <!-- %1$s is a day of the week, for example "Tuesday". -->
     <string name="statistics_busiest_day_label">Busiest day: %1$s</string>
 
+    <!-- the list of devices, when another device's counts are here too (#1625) -->
+
+    <string name="statistics_devices_section">Devices</string>
+    <string name="statistics_devices_info">Counts from your other devices come here through sync, or from a backup made on one of them. Each device\'s counts are kept apart, so nothing is counted twice. Press a device to see its statistics alone, or All devices to see them added together.\n\nA phone you reset, or an app you reinstalled, counts as a new device. Its earlier counts stay in the list after you restore them.</string>
+    <string name="statistics_devices_all">All devices</string>
+    <!-- %1$s is the device's name, for example "Pixel 8". -->
+    <string name="statistics_device_this">%1$s (this device)</string>
+    <string name="statistics_device_this_unnamed">This device</string>
+    <!-- %1$s is the first four characters of the device's id, for example "3fa9". -->
+    <string name="statistics_device_unnamed">Device %1$s</string>
+    <!-- Counts from when sync kept one total for every device. -->
+    <string name="statistics_device_legacy">Older shared total</string>
+    <!-- %1$s is a word count, for example "1,204 words"; %2$s is a date. -->
+    <string name="statistics_device_subtitle">%1$s, last typed on %2$s</string>
+
     <string name="statistics_empty_body">Nothing counted yet. Type somewhere, then come back.</string>
     <string name="statistics_off_body">Statistics are off. Turn them on to start counting.</string>
 
@@ -323,5 +338,5 @@
 
     <string name="statistics_delete_action">Delete all statistics</string>
     <string name="statistics_delete_confirm_title">Delete all statistics?</string>
-    <string name="statistics_delete_confirm_body">This deletes every count and average. You cannot get them back.</string>
+    <string name="statistics_delete_confirm_body">This deletes every count and average, including those from your other devices. If you sync statistics, they are deleted on your other devices too. You cannot get them back.</string>
 </resources>

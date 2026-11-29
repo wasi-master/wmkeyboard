@@ -4,6 +4,7 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.longOrNull
 
 /**
  * Typing statistics as sync and backups carry them: each device's own counts
@@ -46,11 +47,24 @@ object SyncStatistics {
     /** In a backup, beside the counts: the other devices' counts, by id. */
     private const val DEVICES = "devices"
 
+    /**
+     * In a device's counts wherever they travel: what the device is called,
+     * so the Statistics screen can name it (#1625). `TypingStats` reads it in
+     * another device's counts. This device's own file never holds it.
+     */
+    private const val NAME = "deviceName"
+
+    /** What `TypingStats` calls its lifetime character count. */
+    private const val TOTAL_CHARS = "totalChars"
+
     private val EMPTY = JsonObject(emptyMap())
 
-    /** What this device syncs: its own counts under [me], the others' under theirs. */
-    fun byDevice(own: JsonObject?, others: JsonObject?, me: String): JsonObject =
-        JsonObject(others.orEmpty() - me + listOfNotNull(own?.let { me to it }))
+    /** What this device, called [name], syncs: its own counts under [me], the others' under theirs. */
+    fun byDevice(own: JsonObject?, others: JsonObject?, me: String, name: String? = null): JsonObject =
+        JsonObject(others.orEmpty() - me + listOfNotNull(own?.let { me to named(it, name) }))
+
+    private fun named(counts: JsonObject, name: String?): JsonObject =
+        if (name.isNullOrBlank()) counts else JsonObject(counts + (NAME to JsonPrimitive(name)))
 
     /**
      * What to write after a pass. [others] replaces the other devices' file.
@@ -73,11 +87,12 @@ object SyncStatistics {
      * older build restores them unchanged, plus whose they are and the other
      * devices' counts. Null when there is nothing to back up.
      */
-    fun backup(own: JsonObject?, others: JsonObject?, me: String): JsonObject? {
+    fun backup(own: JsonObject?, others: JsonObject?, me: String, name: String? = null): JsonObject? {
         val rest = others?.takeIf { it.isNotEmpty() }
         if (own == null && rest == null) return null
         return JsonObject(
-            own.orEmpty() + (DEVICE to JsonPrimitive(me)) + listOfNotNull(rest?.let { DEVICES to it }),
+            own?.let { named(it, name) }.orEmpty() + (DEVICE to JsonPrimitive(me)) +
+                listOfNotNull(rest?.let { DEVICES to it }),
         )
     }
 
@@ -100,12 +115,30 @@ object SyncStatistics {
         val own = if (from == null || from == me) {
             counts
         } else {
-            merged[from] = counts
+            // A backup of only other devices' counts has none from its own.
+            if ((counts - NAME).isNotEmpty()) merged[from] = counts
             theirs[me] as? JsonObject
         }
         merged.remove(me)
-        return Restored(own, JsonObject(merged))
+        return Restored(own?.let { JsonObject(it - NAME) }, JsonObject(merged))
     }
+
+    /**
+     * The other devices' counts with [own] moved in under [owner], the
+     * installation that made them, called [name]: what
+     * [com.wasimaster.wmkeyboard.core.settings.TypingStatsOwner] writes when
+     * Android copied the file here from another phone. That phone's counts
+     * can already be there, from sync or a backup. The two are then the same
+     * typing at different times and the larger one is kept, so it is never
+     * counted twice.
+     */
+    fun adopt(own: JsonObject, others: JsonObject?, owner: String, name: String?): JsonObject {
+        val known = others?.get(owner) as? JsonObject
+        if (known != null && chars(known) >= chars(own)) return others
+        return JsonObject(others.orEmpty() + (owner to named(own, name)))
+    }
+
+    private fun chars(counts: JsonObject): Long = (counts[TOTAL_CHARS] as? JsonPrimitive)?.longOrNull ?: 0L
 
     /**
      * The other devices' counts with this device's shared-era total moved in

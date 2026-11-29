@@ -533,6 +533,7 @@ import com.wasimaster.wmkeyboard.core.prediction.GlideSandboxPolicy
 import com.wasimaster.wmkeyboard.core.settings.APP_LANGUAGE_MIX_FILE
 import com.wasimaster.wmkeyboard.core.settings.TYPED_EMAILS_FILE
 import com.wasimaster.wmkeyboard.core.settings.TYPED_NUMBERS_FILE
+import com.wasimaster.wmkeyboard.core.settings.TypingStatsOwner
 import com.wasimaster.wmkeyboard.core.settings.HAND_MODEL_FILE
 import com.wasimaster.wmkeyboard.core.settings.LEARNED_CORRECTIONS_FILE
 import com.wasimaster.wmkeyboard.core.settings.PHONETIC_SCRIPT_CHOICES_FILE
@@ -6578,8 +6579,11 @@ open class WMKeyboardService : InputMethodService() {
         toolUsage = ToolUsage(store(ToolUsage.FILE_PATH))
         // Under stats/, not learning/: "Delete learned words" must not take
         // the typing statistics with it. The enabled gate re-arms on the next
-        // settings emission.
-        typingStats = TypingStats(store(TypingStats.FILE_PATH), speed = liveSpeed).also {
+        // settings emission. Before the file is read, counts that Android
+        // copied here from another phone move out of it (#1625).
+        val statsFile = store(TypingStats.FILE_PATH)
+        if (statsFile != null) runCatching { TypingStatsOwner.settle(this) }
+        typingStats = TypingStats(statsFile, speed = liveSpeed).also {
             it.enabled = typingStats.enabled
         }
         store(VocabProgress.FILE_PATH)?.let { vocabProgress.attach(it) }

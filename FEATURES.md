@@ -3396,6 +3396,8 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Busiest hour named in words — Lifetime hour histogram with the peak hour formatted in the device time format.
     - WPM suppressed below 30 s active — Under that the figure is noise and a placeholder is shown.
     - Reader-only screen — The settings screen never calls save, so it cannot race the keyboard into losing counts.
+    - One device or all of them (#1625) — A Devices list once another device's counts are here (sync or a restored backup): each with its words and last day, and the whole screen for the one pressed or for all added up; a device's counts carry its name wherever they travel (`deviceName`)
+    - Counts keep their owner (#1625) — `stats/typing_stats_owner.json` names the installation that made them, so counts Android copies to a new phone join the other devices' under the old phone's id and are never counted twice
   - Retention and deletion `uncommon` — 370 day buckets kept, pruned relative to the newest recorded day; lifetime totals survive pruning.
     - Delete with confirmation, then version bump — statsVersion tells the running IME to re-read instead of writing old numbers back.
     - Stored in stats/, not learning/ — "Delete learned words" must not take the statistics with it.
