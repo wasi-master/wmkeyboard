@@ -161,11 +161,11 @@
     <string name="tooldetail_calendar_holiday_country_title">Country</string>
     <string name="tooldetail_calendar_holiday_country_subtitle">Whose holidays to show</string>
     <!-- %1$s is a country. -->
-    <string name="tooldetail_calendar_holiday_country_phone">%1$s, from your phone's region</string>
+    <string name="tooldetail_calendar_holiday_country_phone">%1$s, from your phone\'s region</string>
     <!-- %1$s is a country the app has no holidays for. -->
     <string name="tooldetail_calendar_holiday_country_none">No holidays for %1$s. Pick another country</string>
     <string name="tooldetail_calendar_holiday_country_unset">Pick a country</string>
-    <string name="tooldetail_calendar_holiday_country_region">Your phone's region</string>
+    <string name="tooldetail_calendar_holiday_country_region">Your phone\'s region</string>
     <string name="tooldetail_calendar_holiday_country_search">Search countries</string>
     <!-- %1$s is a country, %2$d a year: the last one with holidays. -->
     <string name="tooldetail_calendar_holiday_country_until">%1$s, up to %2$d</string>
