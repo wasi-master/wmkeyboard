@@ -341,7 +341,6 @@ internal fun TypingCorrectionsSettings(
     val autocorrectOn = settings.watch { it.correction.enabled }
     val undoChipOn = settings.watch { it.suggestionStrip.undoCorrectionChip }
     val detectionOn = settings.watch { it.suggestionStrip.languageDetection }
-    val numberRowOn = settings.watch { it.numberRow }
     val neuralOn = settings.watch { it.suggestionStrip.neuralContext }
     SettingsGroup(stringResource(R.string.typing_group_corrections_title)) {
         item {
@@ -727,7 +726,9 @@ internal fun TypingCorrectionsSettings(
                 default = SettingsDefaults.suggestionStrip.languageDetectionByApp,
             ) { scope.launch { repository.setLanguageDetectionByApp(it) } }
         }
-        item(visible = numberRowOn, level = SettingLevel.ADVANCED) {
+        // Whatever the number row's own setting says: the digits may be in a
+        // row of the user's own (#970).
+        item(level = SettingLevel.ADVANCED) {
             ToggleSetting(
                 R.string.typing_number_row_corrections_title,
                 stringResource(R.string.typing_number_row_corrections_subtitle),

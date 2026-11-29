@@ -830,13 +830,31 @@ fun Key.multitapKey(step: Int): Key {
  */
 val KeyLabelScaleRange = 0.3f..2f
 
-/** Whether this layout's letters page starts with a row of digits it drew itself. */
-fun LayoutSpec.hasDigitRowOfItsOwn(): Boolean =
-    (
-        layer(LayoutLayer.LETTERS)?.rows?.firstOrNull()?.count { key ->
-            key.action == KeyAction.Text && (key.output ?: key.label).singleOrNull()?.isDigit() == true
-        } ?: 0
-        ) >= 5
+/** Whether these keys make a number row: five of them or more type one digit. */
+fun List<Key>.isRowOfDigits(): Boolean = count { key ->
+    key.action == KeyAction.Text && (key.output ?: key.label).singleOrNull()?.isDigit() == true
+} >= DIGIT_ROW_MIN
+
+/** Whether these keys are a row of letters, the kind a digit row can be hit instead of. */
+private fun List<Key>.isRowOfLetters(): Boolean = count { key ->
+    key.action == KeyAction.Text && (key.output ?: key.label).any { it.isLetter() }
+} >= LETTER_ROW_MIN
+
+/**
+ * Whether this layout's letters page has a row of digits of its own with
+ * letters right above or below it, wherever on the page it is (#970): first,
+ * under a row of other keys, or under the letters.
+ */
+fun LayoutSpec.hasDigitRowOfItsOwn(): Boolean {
+    val rows = layer(LayoutLayer.LETTERS)?.rows ?: return false
+    return rows.indices.any { i ->
+        rows[i].isRowOfDigits() &&
+            (rows.getOrNull(i - 1)?.isRowOfLetters() == true || rows.getOrNull(i + 1)?.isRowOfLetters() == true)
+    }
+}
+
+private const val DIGIT_ROW_MIN = 5
+private const val LETTER_ROW_MIN = 3
 
 /** What a [Key.hintScale] is honoured at. */
 val KeyHintScaleRange = 0.5f..3f

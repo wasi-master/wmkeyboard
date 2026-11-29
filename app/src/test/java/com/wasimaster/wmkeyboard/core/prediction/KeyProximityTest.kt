@@ -234,4 +234,23 @@ class KeyProximityTest {
         )
         assertFalse(KeyProximity.forLayout(bare) == KeyProximity.forLayout(spec))
     }
+
+    @Test
+    fun `digits beside the letters are neighbours wherever they are drawn`() {
+        fun row(keys: String) = keys.map { Key(it.toString()) }
+        // #970: the user's own digit row, under another row of their own.
+        val own = LayoutSpec(
+            id = "x",
+            name = "x",
+            layers = mapOf(
+                LayoutLayer.LETTERS.key to LayerSpec(listOf(row(",.-!?"), row("1234567890"), row("qwertyuiop"))),
+            ),
+        )
+        assertTrue(KeyProximity.forLayout(own).areAdjacent('8', 'i'))
+        // And one put in the arrow row over the letters, with no number row.
+        val plain = KeyProximity.forLayout(BuiltInLayouts.QWERTY)
+        assertFalse(plain.areAdjacent('8', 'i'))
+        val over = KeyProximity.forLayout(BuiltInLayouts.QWERTY, topRow = row("1234567890"))
+        assertTrue(over.areAdjacent('8', 'i'))
+    }
 }

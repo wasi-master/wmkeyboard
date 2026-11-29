@@ -19,6 +19,24 @@ class NumberRowTest {
     }
 
     @Test
+    fun `a digit row of a layout's own counts wherever it touches letters`() {
+        val digits = "1234567890".map { Key(it.toString()) }
+        val arabicDigits = "\u0661\u0662\u0663\u0664\u0665".map { Key(it.toString()) }
+        val letters = "qwertyuiop".map { Key(it.toString()) }
+        val marks = ",.-!?".map { Key(it.toString()) }
+        fun owns(vararg rows: List<Key>) = LayoutSpec(
+            id = "x", name = "x", layers = mapOf(LayoutLayer.LETTERS.key to LayerSpec(rows.toList())),
+        ).hasDigitRowOfItsOwn()
+        assertTrue(owns(digits, letters))
+        // #970: under another row, or under the letters.
+        assertTrue(owns(marks, digits, letters))
+        assertTrue(owns(letters, arabicDigits))
+        assertFalse(owns(digits, marks, letters))
+        assertFalse(owns(letters, marks))
+        assertFalse(owns(digits.take(4), letters))
+    }
+
+    @Test
     fun `the built-in symbols layer leads with the digits it gives up`() {
         assertTrue(leadsWithDigitRow(BuiltInLayouts.default.compile(LayoutLayer.SYMBOLS).rows))
         assertFalse(leadsWithDigitRow(listOf(BuiltInLayouts.SYMBOLS_FILL_ROW)))

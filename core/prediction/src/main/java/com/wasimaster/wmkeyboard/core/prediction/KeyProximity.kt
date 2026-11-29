@@ -189,7 +189,13 @@ class KeyProximity private constructor(
          * grid cannot express: a staggered or split arrangement whose rows do not
          * share a column origin.
          */
-        fun forLayout(spec: LayoutSpec, numberRow: Boolean = false, customRow: List<Key>? = null): KeyProximity {
+        fun forLayout(
+            spec: LayoutSpec,
+            numberRow: Boolean = false,
+            customRow: List<Key>? = null,
+            /** A digit row drawn over the letters that is not the number row (#970). */
+            topRow: List<Key>? = null,
+        ): KeyProximity {
             val rows = spec.proximityRows ?: letterRows(spec)
             // The number row is injected at render time (it is a setting, not
             // part of any LayoutSpec), so it is stitched on here the same way:
@@ -201,10 +207,13 @@ class KeyProximity private constructor(
             // Else the keyboard-wide custom row from the settings, which every
             // layout without its own draws there: its keys, not the built-in
             // digits, are what a typed slip landed beside.
-            val authored = if (numberRow) spec.numberRowFor(LayoutLayer.LETTERS) ?: customRow else null
+            val authored = when {
+                numberRow -> spec.numberRowFor(LayoutLayer.LETTERS) ?: customRow
+                else -> topRow
+            }
             val top = authored?.let(::rowString)?.takeIf { it.length > 1 } ?: NUMBER_ROW
             val keys = spec.layer(LayoutLayer.LETTERS)?.rows.orEmpty().flatten() + authored.orEmpty()
-            return KeyProximity(if (numberRow) listOf(top) + rows else rows, carriedLetters(keys))
+            return KeyProximity(if (numberRow || topRow != null) listOf(top) + rows else rows, carriedLetters(keys))
         }
 
         private const val NUMBER_ROW = "1234567890"

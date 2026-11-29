@@ -874,7 +874,9 @@ import com.wasimaster.wmkeyboard.core.layout.keyUppercase
 import com.wasimaster.wmkeyboard.core.layout.KeyAction
 import com.wasimaster.wmkeyboard.core.layout.KeymanTarget
 import com.wasimaster.wmkeyboard.core.layout.SymbolsPage
+import com.wasimaster.wmkeyboard.core.layout.arrowRowFor
 import com.wasimaster.wmkeyboard.core.layout.hasDigitRowOfItsOwn
+import com.wasimaster.wmkeyboard.core.layout.isRowOfDigits
 import com.wasimaster.wmkeyboard.core.layout.letterSet
 import com.wasimaster.wmkeyboard.core.layout.multitapKey
 import com.wasimaster.wmkeyboard.core.layout.shiftTyped
@@ -6844,6 +6846,7 @@ open class WMKeyboardService : InputMethodService() {
                     numberRow = _uiState.value.settings.numberRow &&
                         _uiState.value.settings.suggestionStrip.numberRowCorrections,
                     customRow = _uiState.value.settings.layoutBehavior.customNumberRow,
+                    topRow = digitArrowRow(_uiState.value.settings, activeLayoutSpec(_uiState.value.settings)),
                 )
                 spaceAdjacentKeys = KeyProximity.spaceAdjacentKeys(activeLayoutSpec(_uiState.value.settings))
                     .ifEmpty { SuggestionEngine.SPACE_ADJACENT_DEFAULT }
@@ -23313,6 +23316,8 @@ open class WMKeyboardService : InputMethodService() {
             settings.numberRow && settings.suggestionStrip.numberRowCorrections,
             // The custom number row is part of the grid the slips are read on (#970).
             settings.layoutBehavior.customNumberRow,
+            digitArrowRow(settings, spec),
+            settings.suggestionStrip.numberRowCorrections,
             settings.secondaryLanguages[lang.id],
             customDictionaries,
             correctionMemory.version,
@@ -23332,6 +23337,7 @@ open class WMKeyboardService : InputMethodService() {
             spec,
             numberRow = settings.numberRow && settings.suggestionStrip.numberRowCorrections,
             customRow = settings.layoutBehavior.customNumberRow,
+            topRow = digitArrowRow(settings, spec),
         )
         // The letters a space-bar miss lands on follow the layout too —
         // this was a QWERTY constant for every layout before.
@@ -28435,12 +28441,28 @@ open class WMKeyboardService : InputMethodService() {
 
     /**
      * Whether a digit typed mid-word can be a number-row slip: the number row
-     * setting's row, or digits a layout keeps in its own top row (#970), where
-     * the setting has nothing to say and "ma8n" still meant "main".
+     * setting's row, digits a layout keeps in a row of its own beside its
+     * letters, or digits put in the arrow row over them (#970). In the last
+     * two the setting has nothing to say and "ma8n" still meant "main".
      */
-    private fun digitSlipsOn(settings: KeyboardSettings): Boolean =
-        settings.suggestionStrip.numberRowCorrections &&
-            (settings.numberRow || activeLayoutSpec(settings).hasDigitRowOfItsOwn())
+    private fun digitSlipsOn(settings: KeyboardSettings): Boolean {
+        if (!settings.suggestionStrip.numberRowCorrections) return false
+        if (settings.numberRow) return true
+        val spec = activeLayoutSpec(settings)
+        return spec.hasDigitRowOfItsOwn() || digitArrowRow(settings, spec) != null
+    }
+
+    /**
+     * The arrow row as [spec] draws it when it stands right over the letters
+     * and holds digits, for someone who made it their number row (#970); null
+     * otherwise, or with Fix number row slips off.
+     */
+    private fun digitArrowRow(settings: KeyboardSettings, spec: LayoutSpec): List<Key>? {
+        val rows = settings.layoutBehavior
+        if (!settings.suggestionStrip.numberRowCorrections || settings.numberRow) return null
+        if (!rows.arrowRow || !rows.arrowRowOnTop) return null
+        return (spec.arrowRowFor(LayoutLayer.LETTERS) ?: rows.customArrowRow)?.takeIf { it.isRowOfDigits() }
+    }
 
     /**
      * The user's own words on a strip with nothing typed (#970). At a sentence
