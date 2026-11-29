@@ -196,6 +196,7 @@ import androidx.compose.material3.VerticalDivider
 import com.wasimaster.wmkeyboard.core.plugins.displayName
 import com.wasimaster.wmkeyboard.core.tools.PhotoBackgroundManager
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.NonSkippableComposable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
@@ -17025,19 +17026,19 @@ private fun KeyboardBody(
     onGesture: (List<GesturePoint>, List<KeyCenter>, Float, GlideVerdict) -> Unit,
     onGesturePreview: (List<GesturePoint>, List<KeyCenter>, Float, GlideCase) -> Unit,
     onGestureWords: (List<List<GesturePoint>>, List<KeyCenter>, Float, GlideVerdict) -> Unit,
-    onKeyTouch: (Float, Float, Long) -> Unit = { _, _, _ -> },
-    onTouchKeys: (List<KeyCenter>) -> Unit = {},
+    onKeyTouch: (Float, Float, Long) -> Unit,
+    onTouchKeys: (List<KeyCenter>) -> Unit,
     onCursorMove: (Int) -> Unit,
     onLayoutSelect: (String) -> Unit,
     onSuggestion: (String) -> Unit,
     /** A word on the strip was held: see [KeyboardScreen]'s own. */
-    suggestionHold: SuggestionHoldCallbacks = SuggestionHoldCallbacks(),
-    onJoinSuggestion: () -> Unit = {},
-    onRevisionSuggestion: () -> Unit = {},
+    suggestionHold: SuggestionHoldCallbacks,
+    onJoinSuggestion: () -> Unit,
+    onRevisionSuggestion: () -> Unit,
     /** A conversion candidate tapped, with its position — see Composer.consumedForIndex. */
-    onCandidate: (String, Int) -> Unit = { text, _ -> onSuggestion(text) },
+    onCandidate: (String, Int) -> Unit,
     /** Open the expanded candidate grid. */
-    onCandidatesExpand: () -> Unit = {},
+    onCandidatesExpand: () -> Unit,
     onEmoji: (String) -> Unit,
     onEmojiVariant: (String, String) -> Unit,
     onEmojiFavourite: (String) -> Unit,
@@ -17153,14 +17154,14 @@ private fun KeyboardBody(
     onAiSetShowDiff: (Boolean) -> Unit,
     onAiReport: () -> Unit,
     onOpenToolSettings: (ToolbarTool) -> Unit,
-    onOpenRoute: (String) -> Unit = {},
-    onPluginOpen: (String) -> Unit = {},
-    onPluginBack: () -> Unit = {},
-    onPluginEvent: (PluginEvent) -> Unit = {},
-    onPluginInputFocus: (String?) -> Unit = {},
-    onPluginPaste: (String) -> Unit = {},
-    onPluginCopy: (String) -> Unit = {},
-    launcher: LauncherPanelCallbacks = LauncherPanelCallbacks(),
+    onOpenRoute: (String) -> Unit,
+    onPluginOpen: (String) -> Unit,
+    onPluginBack: () -> Unit,
+    onPluginEvent: (PluginEvent) -> Unit,
+    onPluginInputFocus: (String?) -> Unit,
+    onPluginPaste: (String) -> Unit,
+    onPluginCopy: (String) -> Unit,
+    launcher: LauncherPanelCallbacks,
 ) {
     val drag = remember { ToolDragController() }
     // Storage order in, storage order out. An RTL bar is drawn right-to-left
@@ -18614,96 +18615,7 @@ private fun KeyboardBody(
         }
         // A tool flying out to its floating box or back into its button (#1378).
         drag.flight?.let { ToolFlightGlyph(it, bodyOrigin, drag.flightMs, drag) }
-        drag.dragging?.takeIf { it !is ToolKey.Folder }?.let { tool ->
-            val kb = LocalKbTheme.current
-            val ghost = drag.position - bodyOrigin
-            // The thing under the finger is the thing that will land, in the
-            // shape it will land in. Over a pill toolbox that is a full-width
-            // pill; over the toolbar it is the bar's circle, because the bar
-            // draws circles whatever the toolbox does. Between the two it
-            // MORPHS — width, corner and name together — rather than swapping
-            // shapes on the frame the finger crosses the bar's edge, which
-            // read as the tool blinking into something else halfway through
-            // one gesture.
-            val pillToolbox = state.panel == PanelMode.TOOLBOX &&
-                state.settings.toolbox.layout == ToolboxLayout.PILLS
-            val asPill = pillToolbox && drag.barSlot == null && drag.secondSlot == null
-            // As wide as the cell it is heading for, so the preview is the real
-            // footprint; the cell size is whatever the grid last measured, and
-            // a fallback covers the frame before it has.
-            val cellWidth = drag.toolboxCellSize.width
-            val pillWidth = with(LocalDensity.current) {
-                if (cellWidth > 0f) cellWidth.toDp() else 160.dp
-            }
-            val reduced = state.settings.reduceMotion
-            val morphDp: AnimationSpec<Dp> = if (reduced) snap() else ghostMorphSpring()
-            val morphFloat: AnimationSpec<Float> = if (reduced) snap() else ghostMorphSpring()
-            // One box, two looks. The height never changes (the circle and the
-            // pill are both [GhostSize] tall), so the whole morph is the width,
-            // the corner radius and the name fading out as the room for it goes.
-            val width by animateDpAsState(
-                if (asPill) pillWidth else GhostSize,
-                animationSpec = morphDp,
-                label = "ghostWidth",
-            )
-            val corner by animateDpAsState(
-                if (asPill) pillRadius() else GhostSize / 2,
-                animationSpec = morphDp,
-                label = "ghostCorner",
-            )
-            // The name goes first and comes back last, so it is never caught
-            // half-clipped by a box that is still narrowing around it.
-            val labelAlpha by animateFloatAsState(
-                if (asPill) 1f else 0f,
-                animationSpec = morphFloat,
-                label = "ghostLabel",
-            )
-            Box(
-                modifier = Modifier
-                    .offset {
-                        IntOffset(
-                            (ghost.x - width.toPx() / 2f).roundToInt(),
-                            (ghost.y - GhostSize.toPx() / 2f).roundToInt(),
-                        )
-                    }
-                    .size(width = width, height = GhostSize)
-                    .ghostMergeShrink(drag)
-                    .clip(RoundedCornerShape(corner))
-                    .background(kb.toolCircleActive, RoundedCornerShape(corner)),
-                contentAlignment = Alignment.CenterStart,
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        // The icon sits (GhostSize - icon) / 2 from the
-                        // start, which is dead centre once the box is a circle —
-                        // so the icon holds still and the pill grows out from
-                        // behind it rather than sliding under the finger.
-                        .padding(start = (GhostSize - kb.toolIconSizeDp.dp) / 2),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    SlotIcon(
-                        toolKeySlot(tool),
-                        contentDescription = null,
-                        modifier = Modifier.size(kb.toolIconSizeDp.dp),
-                        tint = kb.toolCircleActiveIcon,
-                    )
-                    if (labelAlpha > 0.01f) {
-                        Text(
-                            toolLabel(tool, state),
-                            fontSize = toolboxLabelSize(state),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            color = kb.toolCircleActiveIcon,
-                            modifier = Modifier
-                                .weight(1f)
-                                .padding(start = 8.dp, end = 10.dp)
-                                .graphicsLayer { alpha = labelAlpha },
-                        )
-                    }
-                }
-            }
-        }
+        drag.dragging?.takeIf { it !is ToolKey.Folder }?.let { ToolDragGhost(it, drag, bodyOrigin, state) }
         // Names the scope a tool drag lands in — a mode's own arrangement or
         // the one shared by every app. It never clashes with the picker overlay
         // below: a picker cannot be armed mid-drag.
@@ -22163,24 +22075,22 @@ private fun KeyRows(
     state: KeyboardUiState,
     onKey: (Key) -> Unit,
     onText: (String) -> Unit,
-    onGesture: (List<GesturePoint>, List<KeyCenter>, Float, GlideVerdict) -> Unit =
-        { _, _, _, _ -> },
-    onGesturePreview: (List<GesturePoint>, List<KeyCenter>, Float, GlideCase) -> Unit = { _, _, _, _ -> },
-    onCursorMove: (Int) -> Unit = {},
-    onLayoutSelect: (String) -> Unit = {},
-    onGestureWords: (List<List<GesturePoint>>, List<KeyCenter>, Float, GlideVerdict) -> Unit =
-        { _, _, _, _ -> },
-    onKeyboardHandwritingStroke: (HwStroke, IntSize) -> Unit = { _, _ -> },
+    onGesture: (List<GesturePoint>, List<KeyCenter>, Float, GlideVerdict) -> Unit,
+    onGesturePreview: (List<GesturePoint>, List<KeyCenter>, Float, GlideCase) -> Unit,
+    onCursorMove: (Int) -> Unit,
+    onLayoutSelect: (String) -> Unit,
+    onGestureWords: (List<List<GesturePoint>>, List<KeyCenter>, Float, GlideVerdict) -> Unit,
+    onKeyboardHandwritingStroke: (HwStroke, IntSize) -> Unit,
     /** A handwriting layout's canvas (#557): undo the last stroke. */
-    onHandwritingUndo: () -> Unit = {},
+    onHandwritingUndo: () -> Unit,
     /** A handwriting layout's canvas: fetch, or cancel fetching, the model. */
-    onHandwritingDownload: () -> Unit = {},
+    onHandwritingDownload: () -> Unit,
     /** Down position of the tap that committed a letter, in key-width units
      * (keyboard space). Fired just before the matching onKey. */
-    onKeyTouch: (Float, Float, Long) -> Unit = { _, _, _ -> },
+    onKeyTouch: (Float, Float, Long) -> Unit,
     /** Letter-key centres of the live layout in key-width units, for the
      * engine's touch-likelihood model. */
-    onTouchKeys: (List<KeyCenter>) -> Unit = {},
+    onTouchKeys: (List<KeyCenter>) -> Unit,
 ) {
     // Issue #108: a drag off `?123` or `ABC` looks through to that layer for as
     // long as the finger is down. The layer drawn is the only thing it changes —
@@ -22552,95 +22462,17 @@ private fun KeyRows(
     val hoistedPreview = LocalKeyPreviewState.current
     val ownPreview = remember { KeyPreviewState() }
     val keyPreview = hoistedPreview ?: ownPreview
-    // The eight colours the keys themselves are painted with. Remembered so the
-    // resolved rows below compare it by identity rather than by value.
-    val palette = remember(kbTheme) { kbTheme.keyPalette() }
-    // Where the keys whose glow falls on their neighbours are (#1473), for
-    // those neighbours to light themselves from. None on a theme without such
-    // a key, so the keys of every other theme read nothing for it.
-    val glowSpill = remember(layout, kbTheme.keyOverrides) {
-        if (kbTheme.keyOverrides.values.any { (it.glowSpill ?: 0f) > 0f }) KeyGlowSpill() else null
-    }
-    // The key-press particle burst. The field and its glyphs exist only while
-    // the theme carries an effect (reduce motion and power saving both zero
-    // the count); the spawn lambda is what the keys see, and it reads the box
-    // origin live so a burst lands under the finger wherever the grid sits.
-    val particleField = remember { ParticleField() }
-    val particleGlyphs = rememberEffectGlyphs(kbTheme)
-    val particleBurst = burstCount(kbTheme)
-    val particlePhysics = rememberEffectPhysics(kbTheme)
-    // Key lighting, and the board's answer to typing: both read the presses
-    // through [ThemePulse], so the press path feeds it only while the theme
-    // has something that listens. Reduce motion stills both, unless the theme's
-    // effects were let through it (#1129).
-    val themeEffects = kbTheme.motion.themeEffects
-    val keyLighting = kbTheme.keyLighting?.takeIf { themeEffects }
-    // The touch bloom: light from the finger and the keys near it dipping. Fed
-    // from the grid's own pointer pass below, so it follows a glide too; its
-    // clock sleeps whenever nothing is moving.
-    val touchBloom = kbTheme.liveTouchBloom
-    touchBloom?.let { TouchBloomClock(it) }
-    // The theme's font motion: the labels' axes moving, and their size. The
-    // axes only with a variable font under the labels; a motion that grows
-    // the labels moves a static face too.
-    val boardFonts = LocalBoardFonts.current
-    val fontMotion = kbTheme.liveFontMotion?.takeIf { boardFonts.variations != null || it.scales }
-    // The moving board's press kinds (paint, ink, light and the rest) splash
-    // over the keys rather than move behind them. They have no still picture,
-    // so reduce motion (unless the theme's effects were let through it) and
-    // power saving's moving-theme drop leave them out.
-    val pressEffect = kbTheme.boardEffect?.takeIf {
-        it.kind.onPress && themeEffects && !kbTheme.boardEffectStill
-    }
-    val pulseOn = themeEffects && (
-        keyLighting?.pattern?.reactive == true ||
-            fontMotion?.readsPresses == true ||
-            pressEffect != null ||
-            kbTheme.boardEffect?.let { it.reactive > 0f || it.kind in PRESS_DRAWN_EFFECTS } == true
-        )
-    val particlesOn = particleBurst > 0 && !particleGlyphs.isEmpty
-    val onBurst: ((Rect, String?) -> Unit)? =
-        if (particlesOn || pulseOn) {
-            remember(particleField, particleBurst, particleGlyphs, particlePhysics, particlesOn, pulseOn) {
-                { bounds, overrideId ->
-                    if (pulseOn) ThemePulse.press(bounds.center)
-                    if (particlesOn) {
-                        // The key's own particles when the theme gave it some, and
-                        // the board's otherwise; an empty slice throws nothing.
-                        val slice = particleGlyphs.sliceFor(overrideId)
-                        particleField.spawn(
-                            bounds.center.x - boxOrigin.x,
-                            bounds.center.y - boxOrigin.y,
-                            particleBurst,
-                            slice.first,
-                            slice.count(),
-                            SystemClock.uptimeMillis(),
-                            particlePhysics,
-                        )
-                    }
-                }
-            }
-        } else {
-            null
-        }
-    // The trail's theme looks (colours, glow, sparkles, rings), their moving
-    // parts already gone under reduce motion and power saving; and whether a
-    // glide lights the keys it crosses, which feeds the same pulse a press
-    // does and so means something only while something listens to it.
-    // A trail power saving has faded out (its Glide trail drop) sheds nothing
-    // either: sparkles flying off a line nobody can see.
-    val trailLook = kbTheme.liveTrail.let {
-        if (state.settings.gesture.trailOpacity > 0f) it else it.copy(sparkles = null, liftBurst = false)
-    }
-    val trailSparks = remember { TrailSparkField() }
-    val glideLightsKeys = pulseOn && trailLook.lightsKeys
-    // Which touches ring; the finger pass below records them, and only this
-    // grid's, since only this grid draws them.
+    // Where the grid sits, read live by what outlives a composition of it.
+    val gridOrigin = remember { { boxOrigin } }
+    val looks = rememberKeyGridLooks(kbTheme, layout, state.settings.gesture.trailOpacity > 0f, gridOrigin)
+    val palette = looks.palette
+    val touchBloom = looks.touchBloom
+    val fontMotion = looks.fontMotion
+    val trailLook = looks.trail
     val ringMode = trailLook.ring
     // Customisable glide-trail + start-sensitivity knobs (Settings → Gestures).
     val gesture = state.settings.gesture
     val trailMs = gesture.trailDurationMs.toLong()
-    val trailOpacity = gesture.trailOpacity
     val trailHeadWidth = gesture.trailWidthDp
     val startSlop = gesture.startThresholdSlop
     val cooldownMs = gesture.postTypeCooldownMs
@@ -22740,41 +22572,11 @@ private fun KeyRows(
             onText(t)
         }
     }
-    // Issue #754: hold ?123 still and tap a key to run its chord. The keys meet
-    // in the gate; the grid says which chords are in force (none during a typing
-    // test, whose taps are the score) and runs one the way a multi-finger swipe
-    // runs its binding.
-    val chordGate = LocalChordGate.current
-    val chordsInForce = remember(gesture.symbolChords, gesture.chords, state.typingTestActive) {
-        if (gesture.symbolChords && !state.typingTestActive) gesture.chords.effectiveChords() else emptyMap()
-    }
-    SideEffect {
-        chordGate.chords = chordsInForce
-        chordGate.run = { binding ->
-            if (hapticOn.value) pickerHaptic()
-            if (binding.action == KeyAction.Text) {
-                if (binding.label.isNotEmpty()) stampedOnText(binding.label)
-            } else {
-                stampedOnKey(Key(label = binding.label, action = binding.action))
-            }
-        }
-    }
+    KeyGridChords(gesture, state.typingTestActive, hapticOn, pickerHaptic, stampedOnKey, stampedOnText)
+    val popText = rememberKeyGridPopText(state.settings, liveSpace, gridOrigin)
     // What the drawn keys commit through: a letter tapped under a held shift
     // comes out a capital (issue #367). The grid's own gestures keep calling
     // [stampedOnKey] directly; a chord drag has already decided its key.
-    // Pop text (gap list item 45): the service's field, or the grid's own
-    // where no service hosts it. The settings reach it here, not through the
-    // keys, so a pop never touches a key's parameters.
-    val popText = LocalPopText.current ?: remember { PopTextField() }
-    val popAnchor = remember(popText) {
-        { liveSpace.value.value?.center?.let { it + boxOrigin } }
-    }
-    val popOrigin = remember { { boxOrigin } }
-    SideEffect {
-        popText.mode = state.settings.popup.popText
-        popText.still = state.settings.reduceMotion
-        popText.wordAnchor = popAnchor
-    }
     val keyTapOnKey = remember(stampedOnKey, popText) {
         { k: Key ->
             shiftHold.route(k)?.let { routed ->
@@ -22798,19 +22600,7 @@ private fun KeyRows(
     // it is already keeping and the lambda that types a key. Published in a
     // SideEffect because the controller holds plain vars read from outside
     // Compose — the same reason [PanelFocusTarget] does.
-    val keyGridFocus = LocalPanelFocus.current.keyGrid
-    val dpadRing = state.settings.hardwareKeyboard.dpadKeyNavigation
-    // The centre button spends the same click a finger would, in the key's own
-    // role, so the spacebar and backspace still sound like themselves. It is
-    // the only feedback a ring press gets: a television has speakers and no
-    // vibrator, and `applyTelevision` has already switched the haptics off.
-    val ringFeedback = LocalKeyRoleFeedback.current
-    if (dpadRing) {
-        val typeKey: (Key) -> Unit = remember(stampedOnKey, ringFeedback) {
-            { key -> ringFeedback(key.keySoundTarget()); stampedOnKey(key) }
-        }
-        SideEffect { keyGridFocus.publish(keyRects, typeKey) }
-    }
+    if (state.settings.hardwareKeyboard.dpadKeyNavigation) KeyGridDpadRing(keyRects, stampedOnKey)
     val dotCooldownMs = gesture.handwriteDotCooldownMs
     // Uptime of the last *drawn* handwriting stroke. For [dotCooldownMs] after
     // it, a tap over the letters is grabbed as an ink dot (the mark on an i/j/t)
@@ -22829,39 +22619,19 @@ private fun KeyRows(
 
     KeyGridPassthrough(state, boxOrigin, boxSize)
 
-    // Drives the age fade. Keyed on `visible`, which flips twice a stroke, so
-    // this restarts when a glide begins and ends — not when the finger moves.
-    // After finger-up the trail is left in place to fade out on its own; tick
-    // reports false once every point has expired.
-    LaunchedEffect(trail.visible) {
-        while (trail.visible) {
-            withFrameMillis { now -> trail.tick(now, trailMs) }
-        }
-    }
-    LaunchedEffect(trail2.visible) {
-        while (trail2.visible) {
-            withFrameMillis { now -> trail2.tick(now, trailMs) }
-        }
-    }
-    for (fingerTrail in fingerTrails) {
-        LaunchedEffect(fingerTrail.visible) {
-            while (fingerTrail.visible) {
-                withFrameMillis { now -> fingerTrail.tick(now, trailMs) }
-            }
-        }
-    }
     // Every stroke the grid can draw, in drawing order, for the loops that
     // walk all of them.
     val allTrails = remember { arrayOf(trail, trail2, *fingerTrails) }
+    GlideTrailClocks(allTrails, trailMs)
     // What a glide does beyond its line: the keys it crosses light up, and the
     // trail sheds its sparkles and bursts where it lifts.
     GlideTrailFx(
         strokes = allTrails,
         trail = trailLook,
-        lightKeys = glideLightsKeys,
-        sparks = trailSparks,
+        lightKeys = looks.glideLightsKeys,
+        sparks = looks.trailSparks,
         keyRects = keyRects,
-        origin = { boxOrigin },
+        origin = gridOrigin,
         solid = trailColor,
         headWidthDp = trailHeadWidth,
     )
@@ -24642,29 +24412,9 @@ private fun KeyRows(
                 }
             },
     ) {
-        // The theme's key lighting, the halo half: under the keys, so it shows
-        // in the gaps the way a backlit keyboard's light leaks round its caps.
-        keyLighting?.let {
-            KeyLightingLayer(
-                it, keyRects::cellRects, { keyRects.revision }, kbTheme.keyRadiusDp.toFloat(),
-                behind = true, modifier = Modifier.matchParentSize(),
-                gapHDp = keyGapH(state.settings).value, gapVDp = keyGapV(state.settings).value,
-                shapeAt = keyRects::shapeAt,
-            )
-        }
-        // The touch bloom's light, the full half: across the board under the keys.
-        touchBloom?.let { TouchBloomLayer(it, behind = true, modifier = Modifier.matchParentSize()) }
-        // The font motion's clock; it draws nothing itself, the labels do.
-        fontMotion?.let {
-            FontMotionLayer(
-                it,
-                boardFonts,
-                shifted = state.shiftState != ShiftState.OFF,
-                modifier = Modifier.matchParentSize(),
-            )
-        }
+        KeyGridUnderlays(looks, kbTheme, state.settings, keyRects, shifted = state.shiftState != ShiftState.OFF)
         // The glowing keys' light on their neighbours, for every key of the grid.
-        CompositionLocalProvider(LocalKeyGlowSpill provides glowSpill) {
+        CompositionLocalProvider(LocalKeyGlowSpill provides looks.glowSpill) {
             // No spacing between cells: each key's touch target fills its whole
             // grid cell (gaps included) so a press landing between two keys
             // still hits the nearest one. The visual gap comes from per-key
@@ -24831,7 +24581,7 @@ private fun KeyRows(
                     onKeyPositioned = onKeyPositioned,
                     onSpacePositioned = onSpacePositioned,
                     smartResolve = smartResolve,
-                    onBurst = onBurst,
+                    onBurst = looks.onBurst,
                     onHandwritingStroke = onKeyboardHandwritingStroke,
                     onHandwritingUndo = onHandwritingUndo,
                     onHandwritingDownload = onHandwritingDownload,
@@ -24841,32 +24591,7 @@ private fun KeyRows(
             }
         }
 
-        // The theme's stickers, laid over the keys and under the transient
-        // layers (trail, ink, popups). A plain Canvas takes no touches, so
-        // typing goes straight through a decal; it draws only when the board
-        // draws, with no clock of its own.
-        BoardDecalsOverlay(kbTheme)
-
-        // The press splashes, over the keys so a solid key still shows them,
-        // asleep whenever nobody is typing.
-        pressEffect?.let {
-            PressEffectOverlay(
-                it, Modifier.matchParentSize(), keyRects::cellRects, kbTheme.keyRadiusDp.toFloat(),
-                keyGapH(state.settings).value, keyGapV(state.settings).value,
-            )
-        }
-
-        // The key lighting's face and outline half, over the keys.
-        keyLighting?.let {
-            KeyLightingLayer(
-                it, keyRects::cellRects, { keyRects.revision }, kbTheme.keyRadiusDp.toFloat(),
-                behind = false, modifier = Modifier.matchParentSize(),
-                gapHDp = keyGapH(state.settings).value, gapVDp = keyGapV(state.settings).value,
-                shapeAt = keyRects::shapeAt,
-            )
-        }
-        // And its faint wash over the keys, for a theme whose keys hide the board.
-        touchBloom?.let { TouchBloomLayer(it, behind = false, modifier = Modifier.matchParentSize()) }
+        KeyGridOverlays(looks, kbTheme, state.settings, keyRects)
 
         // The key a layer peek is over, lit the way a press lights a key
         // (issue #108). The grid owns that finger, so the key itself never runs
@@ -24899,13 +24624,13 @@ private fun KeyRows(
 
         // The press bursts, over the decals and under the trail. Composed only
         // while particles live; the frame loop dies with them.
-        KeyPressEffectsOverlay(particleField, particleGlyphs)
+        KeyPressEffectsOverlay(looks.particleField, looks.particleGlyphs)
 
         // Pop text (gap list item 45), over the bursts. Composed only while a
         // pop is alive; see [PopTextField].
         PopTextOverlay(
             popText,
-            popOrigin,
+            gridOrigin,
             keyColor = kbTheme.suggestionText,
             wordColor = kbTheme.suggestionText,
             correctionColor = kbTheme.accent,
@@ -24921,59 +24646,11 @@ private fun KeyRows(
             )
         }
 
-        // `visible` flips twice a stroke, so this composes and decomposes once
-        // per glide. Everything that changes per sample is read inside the draw
-        // lambda below, where it invalidates the draw alone.
-        // Two of them under two-thumb typing (#638), one per thumb, and one per
-        // finger of a multi-finger swipe (#647).
-        for (stroke in allTrails) {
-            if (!stroke.visible) continue
-            Canvas(modifier = Modifier.matchParentSize()) {
-                // Comet-style trail: each segment fades and thins with age,
-                // so the tail dissolves behind the finger instead of leaving
-                // the whole path on screen. Head width, life span and peak
-                // opacity all come from the gesture settings; the colours and
-                // the glow from the theme.
-                val count = stroke.sampleCount(stroke.revision)
-                val headWidth = trailHeadWidth.dp.toPx()
-                // A modifier chord drag is a rubber band, not a comet: one
-                // even line from the key it started on to the fingertip, so
-                // what it draws is the pair of keys it will fire (issue #67).
-                // Two gestures draw one even line rather than a comet, for the
-                // same reason: the path the finger wandered says something
-                // neither of them means. A chord runs to the fingertip, because
-                // its far end *is* the second key. A flick runs straight up
-                // from where the finger landed however far off vertical the
-                // finger actually is, because the gesture is judged inside a
-                // cone and a line that leaned with the finger would promise a
-                // precision the test never asks for (discussion #102).
-                if (stroke.straight || stroke.flick) {
-                    drawTrailBand(stroke, kbTheme.trailHead, trailOpacity, headWidth, trailMs)
-                    return@Canvas
-                }
-                // The theme's colours run tail to head, and flow toward the
-                // finger on the clock the trail already keeps for its fade.
-                val phase = trailLook.flowPhase(stroke.nowMs)
-                val colors = trailLook.colors
-                if (trailLook.glow > 0f) {
-                    // The glow: the same ribbon twice more under the line, wider
-                    // and fainter, which reads as a soft halo without a blur.
-                    drawCometPass(
-                        stroke, count, trailMs, headWidth * GLOW_OUTER_WIDTH, trailQuad,
-                        trailOpacity * trailLook.glow * GLOW_OUTER_ALPHA, trailColor, colors, phase,
-                    )
-                    drawCometPass(
-                        stroke, count, trailMs, headWidth * GLOW_INNER_WIDTH, trailQuad,
-                        trailOpacity * trailLook.glow * GLOW_INNER_ALPHA, trailColor, colors, phase,
-                    )
-                }
-                drawCometPass(stroke, count, trailMs, headWidth, trailQuad, trailOpacity, trailColor, colors, phase)
-            }
-        }
+        GlideTrailLines(allTrails, trailLook, kbTheme, gesture, trailQuad)
 
         // The sparkles the trail sheds, over its line, and the rings round a
         // touch. Each is composed only while something of it is alive.
-        TrailSparksOverlay(trailSparks)
+        TrailSparksOverlay(looks.trailSparks)
         if (ringMode != null) TouchRingsOverlay(kbTheme.trailHead, trailLook.ringSizeDp) { boxOrigin }
 
         // Handwriting ink drawn over the keys: the finished strokes still
@@ -24999,6 +24676,445 @@ private fun KeyRows(
         )
 
         SpaceTouchpadShield(spaceTouchpad)
+    }
+}
+
+/** The tool being dragged, under the finger. A composable of its own, so a drag's moves recompose only this. */
+@Composable
+private fun ToolDragGhost(tool: ToolKey, drag: ToolDragController, bodyOrigin: Offset, state: KeyboardUiState) {
+    val kb = LocalKbTheme.current
+    val ghost = drag.position - bodyOrigin
+    // The thing under the finger is the thing that will land, in the
+    // shape it will land in. Over a pill toolbox that is a full-width
+    // pill; over the toolbar it is the bar's circle, because the bar
+    // draws circles whatever the toolbox does. Between the two it
+    // MORPHS — width, corner and name together — rather than swapping
+    // shapes on the frame the finger crosses the bar's edge, which
+    // read as the tool blinking into something else halfway through
+    // one gesture.
+    val pillToolbox = state.panel == PanelMode.TOOLBOX &&
+        state.settings.toolbox.layout == ToolboxLayout.PILLS
+    val asPill = pillToolbox && drag.barSlot == null && drag.secondSlot == null
+    // As wide as the cell it is heading for, so the preview is the real
+    // footprint; the cell size is whatever the grid last measured, and
+    // a fallback covers the frame before it has.
+    val cellWidth = drag.toolboxCellSize.width
+    val pillWidth = with(LocalDensity.current) {
+        if (cellWidth > 0f) cellWidth.toDp() else 160.dp
+    }
+    val reduced = state.settings.reduceMotion
+    val morphDp: AnimationSpec<Dp> = if (reduced) snap() else ghostMorphSpring()
+    val morphFloat: AnimationSpec<Float> = if (reduced) snap() else ghostMorphSpring()
+    // One box, two looks. The height never changes (the circle and the
+    // pill are both [GhostSize] tall), so the whole morph is the width,
+    // the corner radius and the name fading out as the room for it goes.
+    val width by animateDpAsState(
+        if (asPill) pillWidth else GhostSize,
+        animationSpec = morphDp,
+        label = "ghostWidth",
+    )
+    val corner by animateDpAsState(
+        if (asPill) pillRadius() else GhostSize / 2,
+        animationSpec = morphDp,
+        label = "ghostCorner",
+    )
+    // The name goes first and comes back last, so it is never caught
+    // half-clipped by a box that is still narrowing around it.
+    val labelAlpha by animateFloatAsState(
+        if (asPill) 1f else 0f,
+        animationSpec = morphFloat,
+        label = "ghostLabel",
+    )
+    Box(
+        modifier = Modifier
+            .offset {
+                IntOffset(
+                    (ghost.x - width.toPx() / 2f).roundToInt(),
+                    (ghost.y - GhostSize.toPx() / 2f).roundToInt(),
+                )
+            }
+            .size(width = width, height = GhostSize)
+            .ghostMergeShrink(drag)
+            .clip(RoundedCornerShape(corner))
+            .background(kb.toolCircleActive, RoundedCornerShape(corner)),
+        contentAlignment = Alignment.CenterStart,
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxSize()
+                // The icon sits (GhostSize - icon) / 2 from the
+                // start, which is dead centre once the box is a circle —
+                // so the icon holds still and the pill grows out from
+                // behind it rather than sliding under the finger.
+                .padding(start = (GhostSize - kb.toolIconSizeDp.dp) / 2),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            SlotIcon(
+                toolKeySlot(tool),
+                contentDescription = null,
+                modifier = Modifier.size(kb.toolIconSizeDp.dp),
+                tint = kb.toolCircleActiveIcon,
+            )
+            if (labelAlpha > 0.01f) {
+                Text(
+                    toolLabel(tool, state),
+                    fontSize = toolboxLabelSize(state),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    color = kb.toolCircleActiveIcon,
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(start = 8.dp, end = 10.dp)
+                        .graphicsLayer { alpha = labelAlpha },
+                )
+            }
+        }
+    }
+}
+
+/** What the theme puts on the key grid besides the keys; see [rememberKeyGridLooks]. */
+private class KeyGridLooks(
+    val palette: KeyPalette,
+    val glowSpill: KeyGlowSpill?,
+    val particleField: ParticleField,
+    val particleGlyphs: EffectGlyphs,
+    val onBurst: ((Rect, String?) -> Unit)?,
+    val keyLighting: KbLighting?,
+    val touchBloom: KbTouchBloom?,
+    val boardFonts: BoardFonts,
+    val fontMotion: KbFontMotion?,
+    val pressEffect: KbBoardEffect?,
+    /** Its [KbTrail.ring] says which touches ring; the grid's finger pass records them. */
+    val trail: KbTrail,
+    val trailSparks: TrailSparkField,
+    val glideLightsKeys: Boolean,
+)
+
+/**
+ * [KeyRows]' reading of the theme, out of that method so it stays under ART's
+ * size limit. [origin] is the grid's place in root, read when a burst starts.
+ */
+@Composable
+private fun rememberKeyGridLooks(
+    kbTheme: KbTheme,
+    layout: KeyboardLayout,
+    trailShown: Boolean,
+    origin: () -> Offset,
+): KeyGridLooks {
+    // The eight colours the keys themselves are painted with. Remembered so the
+    // resolved rows below compare it by identity rather than by value.
+    val palette = remember(kbTheme) { kbTheme.keyPalette() }
+    // Where the keys whose glow falls on their neighbours are (#1473), for
+    // those neighbours to light themselves from. None on a theme without such
+    // a key, so the keys of every other theme read nothing for it.
+    val glowSpill = remember(layout, kbTheme.keyOverrides) {
+        if (kbTheme.keyOverrides.values.any { (it.glowSpill ?: 0f) > 0f }) KeyGlowSpill() else null
+    }
+    // The key-press particle burst. The field and its glyphs exist only while
+    // the theme carries an effect (reduce motion and power saving both zero
+    // the count); the spawn lambda is what the keys see, and it reads the box
+    // origin live so a burst lands under the finger wherever the grid sits.
+    val particleField = remember { ParticleField() }
+    val particleGlyphs = rememberEffectGlyphs(kbTheme)
+    val particleBurst = burstCount(kbTheme)
+    val particlePhysics = rememberEffectPhysics(kbTheme)
+    // Key lighting, and the board's answer to typing: both read the presses
+    // through [ThemePulse], so the press path feeds it only while the theme
+    // has something that listens. Reduce motion stills both, unless the theme's
+    // effects were let through it (#1129).
+    val themeEffects = kbTheme.motion.themeEffects
+    val keyLighting = kbTheme.keyLighting?.takeIf { themeEffects }
+    // The touch bloom: light from the finger and the keys near it dipping. Fed
+    // from the grid's own pointer pass below, so it follows a glide too; its
+    // clock sleeps whenever nothing is moving.
+    val touchBloom = kbTheme.liveTouchBloom
+    touchBloom?.let { TouchBloomClock(it) }
+    // The theme's font motion: the labels' axes moving, and their size. The
+    // axes only with a variable font under the labels; a motion that grows
+    // the labels moves a static face too.
+    val boardFonts = LocalBoardFonts.current
+    val fontMotion = kbTheme.liveFontMotion?.takeIf { boardFonts.variations != null || it.scales }
+    // The moving board's press kinds (paint, ink, light and the rest) splash
+    // over the keys rather than move behind them. They have no still picture,
+    // so reduce motion (unless the theme's effects were let through it) and
+    // power saving's moving-theme drop leave them out.
+    val pressEffect = kbTheme.boardEffect?.takeIf {
+        it.kind.onPress && themeEffects && !kbTheme.boardEffectStill
+    }
+    val pulseOn = themeEffects && (
+        keyLighting?.pattern?.reactive == true ||
+            fontMotion?.readsPresses == true ||
+            pressEffect != null ||
+            kbTheme.boardEffect?.let { it.reactive > 0f || it.kind in PRESS_DRAWN_EFFECTS } == true
+        )
+    val particlesOn = particleBurst > 0 && !particleGlyphs.isEmpty
+    val onBurst: ((Rect, String?) -> Unit)? =
+        if (particlesOn || pulseOn) {
+            remember(particleField, particleBurst, particleGlyphs, particlePhysics, particlesOn, pulseOn) {
+                { bounds, overrideId ->
+                    if (pulseOn) ThemePulse.press(bounds.center)
+                    if (particlesOn) {
+                        // The key's own particles when the theme gave it some, and
+                        // the board's otherwise; an empty slice throws nothing.
+                        val slice = particleGlyphs.sliceFor(overrideId)
+                        particleField.spawn(
+                            bounds.center.x - origin().x,
+                            bounds.center.y - origin().y,
+                            particleBurst,
+                            slice.first,
+                            slice.count(),
+                            SystemClock.uptimeMillis(),
+                            particlePhysics,
+                        )
+                    }
+                }
+            }
+        } else {
+            null
+        }
+    // The trail's theme looks (colours, glow, sparkles, rings), their moving
+    // parts already gone under reduce motion and power saving; and whether a
+    // glide lights the keys it crosses, which feeds the same pulse a press
+    // does and so means something only while something listens to it.
+    // A trail power saving has faded out (its Glide trail drop) sheds nothing
+    // either: sparkles flying off a line nobody can see.
+    val trailLook = kbTheme.liveTrail.let {
+        if (trailShown) it else it.copy(sparkles = null, liftBurst = false)
+    }
+    val trailSparks = remember { TrailSparkField() }
+    val glideLightsKeys = pulseOn && trailLook.lightsKeys
+    return KeyGridLooks(
+        palette = palette,
+        glowSpill = glowSpill,
+        particleField = particleField,
+        particleGlyphs = particleGlyphs,
+        onBurst = onBurst,
+        keyLighting = keyLighting,
+        touchBloom = touchBloom,
+        boardFonts = boardFonts,
+        fontMotion = fontMotion,
+        pressEffect = pressEffect,
+        trail = trailLook,
+        trailSparks = trailSparks,
+        glideLightsKeys = glideLightsKeys,
+    )
+}
+
+/** The ?123 chords [KeyRows] has in force. Not skippable: its effect has to run whenever the grid's own would. */
+@NonSkippableComposable
+@Composable
+private fun KeyGridChords(
+    gesture: GestureSettings,
+    inTypingTest: Boolean,
+    hapticOn: State<Boolean>,
+    haptic: () -> Unit,
+    onKey: (Key) -> Unit,
+    onText: (String) -> Unit,
+) {
+    // Issue #754: hold ?123 still and tap a key to run its chord. The keys meet
+    // in the gate; the grid says which chords are in force (none during a typing
+    // test, whose taps are the score) and runs one the way a multi-finger swipe
+    // runs its binding.
+    val chordGate = LocalChordGate.current
+    val chordsInForce = remember(gesture.symbolChords, gesture.chords, inTypingTest) {
+        if (gesture.symbolChords && !inTypingTest) gesture.chords.effectiveChords() else emptyMap()
+    }
+    SideEffect {
+        chordGate.chords = chordsInForce
+        chordGate.run = { binding ->
+            if (hapticOn.value) haptic()
+            if (binding.action == KeyAction.Text) {
+                if (binding.label.isNotEmpty()) onText(binding.label)
+            } else {
+                onKey(Key(label = binding.label, action = binding.action))
+            }
+        }
+    }
+}
+
+/** The pop text [KeyRows] writes into, with the settings and the spacebar's place on it. */
+@Composable
+private fun rememberKeyGridPopText(
+    settings: KeyboardSettings,
+    spaceRect: State<State<Rect?>>,
+    origin: () -> Offset,
+): PopTextField {
+    // Pop text (gap list item 45): the service's field, or the grid's own
+    // where no service hosts it. The settings reach it here, not through the
+    // keys, so a pop never touches a key's parameters.
+    val popText = LocalPopText.current ?: remember { PopTextField() }
+    val popAnchor = remember(popText) {
+        { spaceRect.value.value?.center?.let { it + origin() } }
+    }
+    SideEffect {
+        popText.mode = settings.popup.popText
+        popText.still = settings.reduceMotion
+        popText.wordAnchor = popAnchor
+    }
+    return popText
+}
+
+/** Hands the D-pad ring [KeyRows]' cells. Not skippable: its effect has to run whenever the grid's own would. */
+@NonSkippableComposable
+@Composable
+private fun KeyGridDpadRing(keyRects: KeyRects, onKey: (Key) -> Unit) {
+    val keyGridFocus = LocalPanelFocus.current.keyGrid
+    // The centre button spends the same click a finger would, in the key's own
+    // role, so the spacebar and backspace still sound like themselves. It is
+    // the only feedback a ring press gets: a television has speakers and no
+    // vibrator, and `applyTelevision` has already switched the haptics off.
+    val ringFeedback = LocalKeyRoleFeedback.current
+    val typeKey: (Key) -> Unit = remember(onKey, ringFeedback) {
+        { key -> ringFeedback(key.keySoundTarget()); onKey(key) }
+    }
+    SideEffect { keyGridFocus.publish(keyRects, typeKey) }
+}
+
+/** Ages every stroke [KeyRows] can draw. */
+@Composable
+private fun GlideTrailClocks(strokes: Array<GlideTrail>, trailMs: Long) {
+    // Drives the age fade. Keyed on `visible`, which flips twice a stroke, so
+    // this restarts when a glide begins and ends — not when the finger moves.
+    // After finger-up the trail is left in place to fade out on its own; tick
+    // reports false once every point has expired.
+    for (stroke in strokes) {
+        LaunchedEffect(stroke.visible) {
+            while (stroke.visible) {
+                withFrameMillis { now -> stroke.tick(now, trailMs) }
+            }
+        }
+    }
+}
+
+/** What the theme draws under the keys of [KeyRows]. */
+@Composable
+private fun BoxScope.KeyGridUnderlays(
+    looks: KeyGridLooks,
+    kbTheme: KbTheme,
+    settings: KeyboardSettings,
+    keyRects: KeyRects,
+    shifted: Boolean,
+) {
+    // The theme's key lighting, the halo half: under the keys, so it shows
+    // in the gaps the way a backlit keyboard's light leaks round its caps.
+    looks.keyLighting?.let {
+        KeyLightingLayer(
+            it, keyRects::cellRects, { keyRects.revision }, kbTheme.keyRadiusDp.toFloat(),
+            behind = true, modifier = Modifier.matchParentSize(),
+            gapHDp = keyGapH(settings).value, gapVDp = keyGapV(settings).value,
+            shapeAt = keyRects::shapeAt,
+        )
+    }
+    // The touch bloom's light, the full half: across the board under the keys.
+    looks.touchBloom?.let { TouchBloomLayer(it, behind = true, modifier = Modifier.matchParentSize()) }
+    // The font motion's clock; it draws nothing itself, the labels do.
+    looks.fontMotion?.let {
+        FontMotionLayer(
+            it,
+            looks.boardFonts,
+            shifted = shifted,
+            modifier = Modifier.matchParentSize(),
+        )
+    }
+}
+
+/** What the theme draws over the keys of [KeyRows], under the press bursts, the trail and the popups. */
+@Composable
+private fun BoxScope.KeyGridOverlays(
+    looks: KeyGridLooks,
+    kbTheme: KbTheme,
+    settings: KeyboardSettings,
+    keyRects: KeyRects,
+) {
+    // The theme's stickers, laid over the keys and under the transient
+    // layers (trail, ink, popups). A plain Canvas takes no touches, so
+    // typing goes straight through a decal; it draws only when the board
+    // draws, with no clock of its own.
+    BoardDecalsOverlay(kbTheme)
+
+    // The press splashes, over the keys so a solid key still shows them,
+    // asleep whenever nobody is typing.
+    looks.pressEffect?.let {
+        PressEffectOverlay(
+            it, Modifier.matchParentSize(), keyRects::cellRects, kbTheme.keyRadiusDp.toFloat(),
+            keyGapH(settings).value, keyGapV(settings).value,
+        )
+    }
+
+    // The key lighting's face and outline half, over the keys.
+    looks.keyLighting?.let {
+        KeyLightingLayer(
+            it, keyRects::cellRects, { keyRects.revision }, kbTheme.keyRadiusDp.toFloat(),
+            behind = false, modifier = Modifier.matchParentSize(),
+            gapHDp = keyGapH(settings).value, gapVDp = keyGapV(settings).value,
+            shapeAt = keyRects::shapeAt,
+        )
+    }
+    // And its faint wash over the keys, for a theme whose keys hide the board.
+    looks.touchBloom?.let { TouchBloomLayer(it, behind = false, modifier = Modifier.matchParentSize()) }
+}
+
+/** The lines of [KeyRows]' strokes, one canvas for each being drawn or fading out. */
+@Composable
+private fun BoxScope.GlideTrailLines(
+    strokes: Array<GlideTrail>,
+    trailLook: KbTrail,
+    kbTheme: KbTheme,
+    gesture: GestureSettings,
+    trailQuad: Path,
+) {
+    val trailColor = kbTheme.gestureTrail
+    val trailMs = gesture.trailDurationMs.toLong()
+    val trailOpacity = gesture.trailOpacity
+    val trailHeadWidth = gesture.trailWidthDp
+    // `visible` flips twice a stroke, so this composes and decomposes once
+    // per glide. Everything that changes per sample is read inside the draw
+    // lambda below, where it invalidates the draw alone.
+    // Two of them under two-thumb typing (#638), one per thumb, and one per
+    // finger of a multi-finger swipe (#647).
+    for (stroke in strokes) {
+        if (!stroke.visible) continue
+        Canvas(modifier = Modifier.matchParentSize()) {
+            // Comet-style trail: each segment fades and thins with age,
+            // so the tail dissolves behind the finger instead of leaving
+            // the whole path on screen. Head width, life span and peak
+            // opacity all come from the gesture settings; the colours and
+            // the glow from the theme.
+            val count = stroke.sampleCount(stroke.revision)
+            val headWidth = trailHeadWidth.dp.toPx()
+            // A modifier chord drag is a rubber band, not a comet: one
+            // even line from the key it started on to the fingertip, so
+            // what it draws is the pair of keys it will fire (issue #67).
+            // Two gestures draw one even line rather than a comet, for the
+            // same reason: the path the finger wandered says something
+            // neither of them means. A chord runs to the fingertip, because
+            // its far end *is* the second key. A flick runs straight up
+            // from where the finger landed however far off vertical the
+            // finger actually is, because the gesture is judged inside a
+            // cone and a line that leaned with the finger would promise a
+            // precision the test never asks for (discussion #102).
+            if (stroke.straight || stroke.flick) {
+                drawTrailBand(stroke, kbTheme.trailHead, trailOpacity, headWidth, trailMs)
+                return@Canvas
+            }
+            // The theme's colours run tail to head, and flow toward the
+            // finger on the clock the trail already keeps for its fade.
+            val phase = trailLook.flowPhase(stroke.nowMs)
+            val colors = trailLook.colors
+            if (trailLook.glow > 0f) {
+                // The glow: the same ribbon twice more under the line, wider
+                // and fainter, which reads as a soft halo without a blur.
+                drawCometPass(
+                    stroke, count, trailMs, headWidth * GLOW_OUTER_WIDTH, trailQuad,
+                    trailOpacity * trailLook.glow * GLOW_OUTER_ALPHA, trailColor, colors, phase,
+                )
+                drawCometPass(
+                    stroke, count, trailMs, headWidth * GLOW_INNER_WIDTH, trailQuad,
+                    trailOpacity * trailLook.glow * GLOW_INNER_ALPHA, trailColor, colors, phase,
+                )
+            }
+            drawCometPass(stroke, count, trailMs, headWidth, trailQuad, trailOpacity, trailColor, colors, phase)
+        }
     }
 }
 
