@@ -11,7 +11,7 @@ class VoiceSwearingTest {
     @Test
     fun masksListedWordsKeepingTheFirstLetter() {
         assertEquals("what the f*** is this", mask("what the fuck is this"))
-        assertEquals("F******* great", mask("Fucking great"))
+        assertEquals("F****** great", mask("Fucking great"))
     }
 
     @Test
