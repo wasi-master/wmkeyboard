@@ -68,7 +68,7 @@ class SettingsHistoryTest {
     }
 
     @Test
-    fun `quick changes to one setting coalesce, and cancel out when back where they started`() = runBlocking {
+    fun `quick changes to one setting coalesce, and cancel out when back where they started`() = runBlocking<Unit> {
         var now = 1_000L
         val dir = Files.createTempDirectory("history").toFile()
         val history = SettingsHistory(dir) { now }
@@ -91,7 +91,7 @@ class SettingsHistoryTest {
     }
 
     @Test
-    fun `an undo marks what it undid, and the file reads back`() = runBlocking {
+    fun `an undo marks what it undid, and the file reads back`() = runBlocking<Unit> {
         var now = 1_000L
         val dir = Files.createTempDirectory("history").toFile()
         val history = SettingsHistory(dir) { now }
@@ -115,7 +115,7 @@ class SettingsHistoryTest {
     }
 
     @Test
-    fun `redo takes back the newest plain undo, and a new change ends it`() = runBlocking {
+    fun `redo takes back the newest plain undo, and a new change ends it`() = runBlocking<Unit> {
         var now = 1_000L
         val dir = Files.createTempDirectory("history").toFile()
         val history = SettingsHistory(dir) { now }
@@ -153,7 +153,7 @@ class SettingsHistoryTest {
     }
 
     @Test
-    fun `a restore point holds settings and not secrets`() = runBlocking {
+    fun `a restore point holds settings and not secrets`() = runBlocking<Unit> {
         val dir = Files.createTempDirectory("history").toFile()
         val history = SettingsHistory(dir)
         val prefs = mutablePreferencesOf(height to 52, secret to "k", signal to 4)

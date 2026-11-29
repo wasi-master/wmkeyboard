@@ -12,8 +12,10 @@ package com.wasimaster.wmkeyboard.core.prediction
  * letter, so `bân` never led to bận. Here a mark that was typed stays, and
  * whatever was not typed may still come: a letter without a hat or a horn can
  * take one, and a word without a tone can take that.
+ *
+ * Public so its tests in `:app` can reach it.
  */
-internal object VietnameseForms {
+object VietnameseForms {
 
     /** The language whose words take these marks. */
     const val LANGUAGE = "vi"

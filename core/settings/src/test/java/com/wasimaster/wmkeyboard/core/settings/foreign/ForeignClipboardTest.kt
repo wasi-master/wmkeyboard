@@ -15,13 +15,13 @@ class ForeignClipboardTest {
     @Test
     fun `FUTO's clipboard file keeps text, time and pin and drops pictures`() {
         val clips = ForeignClipboard.fromJson(
-            """[{"timestamp":2000,"pinned":true,"text":"pinned one","uri":null,"mimeTypes":["text/plain"]},
-               {"timestamp":1000,"pinned":false,"text":null,"uri":"content://x","mimeTypes":["image/png"]},
-               {"timestamp":3000,"pinned":false,"text":"newest","uri":null,"mimeTypes":["text/plain"]}]""",
+            """[{"timestamp":1700000002000,"pinned":true,"text":"pinned one","uri":null,"mimeTypes":["text/plain"]},
+               {"timestamp":1700000001000,"pinned":false,"text":null,"uri":"content://x","mimeTypes":["image/png"]},
+               {"timestamp":1700000003000,"pinned":false,"text":"newest","uri":null,"mimeTypes":["text/plain"]}]""",
         )!!
         assertEquals(listOf("newest", "pinned one"), clips.map { it.text })
         assertTrue(clips.last().pinned)
-        assertEquals(3000L, clips.first().timestamp)
+        assertEquals(1_700_000_003_000L, clips.first().timestamp)
     }
 
     @Test

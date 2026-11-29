@@ -8,8 +8,10 @@ package com.wasimaster.wmkeyboard.core.prediction
  * a letter or two more is as often a different word (`car`, `card`).
  * Elsewhere, where the keyboard has no table of endings, up to two letters
  * behind the whole word are taken for one.
+ *
+ * Public so its tests in `:app` can reach it.
  */
-internal object WordForms {
+object WordForms {
 
     private val ENDINGS = setOf("s", "es", "ed", "er", "ers", "ing", "ings", "ly")
 
