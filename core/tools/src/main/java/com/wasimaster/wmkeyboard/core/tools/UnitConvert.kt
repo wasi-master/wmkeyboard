@@ -34,6 +34,9 @@ object UnitConvert {
         val units: List<ConvUnit>,
     )
 
+    /** The [Category.id] of the one category whose amounts go below zero. */
+    const val TEMPERATURE = "Temperature"
+
     fun convert(value: Double, from: ConvUnit, to: ConvUnit): Double {
         val base = if (from.reciprocal) {
             if (value == 0.0) return Double.NaN else from.factor / value
@@ -80,7 +83,7 @@ object UnitConvert {
             ),
         ),
         Category(
-            "Temperature", R.string.core_tools_unit_category_temperature_label,
+            TEMPERATURE, R.string.core_tools_unit_category_temperature_label,
             listOf(
                 ConvUnit(R.string.core_tools_unit_celsius_label, "°C", 1.0, 273.15),
                 ConvUnit(

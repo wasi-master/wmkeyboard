@@ -716,6 +716,7 @@ import com.wasimaster.wmkeyboard.core.tools.PastedRatesStore
 import com.wasimaster.wmkeyboard.core.tools.RatesImport
 import com.wasimaster.wmkeyboard.core.tools.RatesText
 import com.wasimaster.wmkeyboard.core.tools.SmartSuggest
+import com.wasimaster.wmkeyboard.core.tools.UnitConvert
 import com.wasimaster.wmkeyboard.core.tools.TextRepeat
 import com.wasimaster.wmkeyboard.core.tools.QrCodeGen
 import com.wasimaster.wmkeyboard.core.tools.CalcEngine
@@ -16252,14 +16253,25 @@ open class WMKeyboardService : InputMethodService() {
     /**
      * What the converters will take of [text] at the caret: digits up to the
      * field's cap, and a decimal point only while the amount has none. The
-     * same rule the append-only path had, asked of an insert instead.
+     * same rule the append-only path had, asked of an insert instead. A
+     * temperature also takes one minus, in front of everything (Telegram 14712).
      */
     private fun converterInsert(before: CaretText, text: String): String {
         val room = (CONVERTER_VALUE_MAX - before.text.length).coerceAtLeast(0)
         var hasDot = '.' in before.text
+        val atStart = before.selectionStart == 0
+        val keepsSign = before.text.startsWith('-') && !(atStart && before.hasSelection)
+        // Nothing goes in front of the sign.
+        if (atStart && keepsSign) return ""
+        val signed = atStart && _uiState.value.let { state ->
+            (state.panel == PanelMode.UNIT_CONVERT || state.appletPanel == PanelMode.UNIT_CONVERT) &&
+                // The category on screen leads the remembered ones.
+                state.settings.unitConvertLast.substringBefore('|') == UnitConvert.TEMPERATURE
+        }
         val out = StringBuilder()
         for (c in text) {
             when {
+                (c == '-' || c == '−') && signed && out.isEmpty() -> out.append('-')
                 c.isDigit() && out.length < room -> out.append(c)
                 c == '.' && !hasDot -> { out.append(c); hasDot = true }
             }
@@ -31688,12 +31700,26 @@ open class WMKeyboardService : InputMethodService() {
         }
         val insert = hit.insert ?: return
         if (hit.kind == SmartSuggest.Kind.VOCAB) retireVocabNudge(hit.query)
+        typeSmartAnswer(hit, insert, hit.replaceSpan)
+    }
+
+    /** The part of a sum's chip with its other answer: the same tap, with that text and span. */
+    fun onSmartOtherTapped() {
+        // A keypad sum is not in the field, and its chip has no other answer.
+        if (keypadSum != null) return
+        val hit = _uiState.value.smart ?: return
+        val other = hit.other ?: return
+        typeSmartAnswer(hit, other.insert, other.replaceSpan)
+    }
+
+    /** Types a chip's [insert] over the [span] characters before the caret. */
+    private fun typeSmartAnswer(hit: SmartSuggest.SmartHit, insert: String, span: Int) {
         stopVoiceForManualInput()
         vibrate()
         val ic = currentInputConnection ?: return
         ic.beginBatchEdit()
         commitComposing(ic, autocorrect = false)
-        if (hit.replaceSpan > 0) ic.deleteSurroundingText(hit.replaceSpan, 0)
+        if (span > 0) ic.deleteSurroundingText(span, 0)
         ic.commitText(insert, 1)
         ic.endBatchEdit()
         // A line from a note asks straight away for the line after it (#1099),
@@ -55660,6 +55686,7 @@ open class WMKeyboardService : InputMethodService() {
                 onPickModelName = ::onAiPickModelName,
                 onPickTranslateTo = ::onAiPickTranslateTo,
                 onSmartHold = ::onSmartChipHeld,
+                onSmartOther = ::onSmartOtherTapped,
             ),
             toolbox = toolboxCallbacks(),
             apps = toolbarAppCallbacks,

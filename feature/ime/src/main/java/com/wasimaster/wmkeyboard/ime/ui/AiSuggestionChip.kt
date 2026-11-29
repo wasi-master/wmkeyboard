@@ -49,6 +49,8 @@ data class AiSuggestCallbacks(
      * bundle of its own so the keyboard's root provides nothing new.
      */
     val onSmartHold: () -> Unit = {},
+    /** The part of a sum's chip that types its other answer (`SmartHit.other`). */
+    val onSmartOther: () -> Unit = {},
 )
 
 /**

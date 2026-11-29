@@ -453,6 +453,39 @@ class SmartSuggestTest {
     }
 
     @Test
+    fun aTemperatureReadsItsMinus() {
+        // Telegram 14712: "-12C" was answered as 12 °C.
+        for (typed in listOf("-12C", "−12C", "-12 °C")) {
+            val h = hit("it's $typed")
+            assertEquals(typed, "10.4 °F", h?.result)
+            assertEquals(typed, typed.length, h?.replaceSpan)
+            assertEquals(typed, "-12", (h?.prefill as? ToolPrefill.Units)?.value)
+        }
+        assertEquals("10.4 °F", hit("-12c to f")?.result)
+        assertEquals("-12c to f".length, hit("-12c to f")?.replaceSpan)
+        assertEquals("-40 °F", hit("(-40C")?.result)
+        assertEquals("-12C", hit("-12C")!!.tiers.first().query)
+        // A hyphen between two numbers is a range, and a length has no sign.
+        assertEquals("53.6 °F", hit("10-12C")?.result)
+        assertEquals("12C".length, hit("10-12C")?.replaceSpan)
+        assertEquals(hit("5 km")?.result, hit("-5 km")?.result)
+    }
+
+    @Test
+    fun aSumOffersItsOtherAnswerToo() {
+        // Telegram 14800: the answer alone, or the sum with its answer.
+        val plain = hit("so 2+4")!!
+        assertEquals("6", plain.insert)
+        assertEquals(SmartSuggest.OtherAnswer("=6", "2+4=6", "2+4".length), plain.other)
+        assertEquals("2 + 4 = 6", hit("2 + 4")!!.other?.insert)
+        // After a typed "=" the face adds the answer, and the other is it alone.
+        val asked = hit("so 2+4=")!!
+        assertEquals(0, asked.replaceSpan)
+        assertEquals(SmartSuggest.OtherAnswer("6", "6", "2+4=".length), asked.other)
+        assertNull(hit("30c")!!.other)
+    }
+
+    @Test
     fun unitsReadSpelledOutMagnitudesLikeCurrencyDoes() {
         val h = hit("1 thousand miles")
         assertEquals(SmartSuggest.Kind.UNIT, h?.kind)

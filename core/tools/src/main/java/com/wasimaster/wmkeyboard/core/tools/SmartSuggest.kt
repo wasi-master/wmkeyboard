@@ -224,9 +224,28 @@ object SmartSuggest {
         val tiers: List<ChipTier> = emptyList(),
         /** A date chip with more than one of the user's formats: a hold shows the next (#1089). */
         val moreFormats: Boolean = false,
+        /** A sum's other answer, on a part of the chip of its own; null for every other chip. */
+        val other: OtherAnswer? = null,
         /** A colour chip's colour, as ARGB, drawn where the tool's icon would be. */
         val swatch: Int? = null,
     )
+
+    /**
+     * The other way to type a sum's answer (Telegram 14800). Where the chip's
+     * face leaves the answer alone this keeps the sum in front of it, and
+     * after a typed "=", where the face adds the answer to the sum, this
+     * leaves the answer alone. [replaceSpan] counts as [SmartHit.replaceSpan].
+     */
+    data class OtherAnswer(val label: String, val insert: String, val replaceSpan: Int)
+
+    /** The [OtherAnswer] to [result], for a sum typed as [raw] with or without its "=" ([explicit]). */
+    private fun otherAnswer(raw: String, result: String, explicit: Boolean): OtherAnswer {
+        val typed = raw.trimStart()
+        if (explicit) return OtherAnswer(result, result, typed.length + 1)
+        // Spaced the way the sum is: "2+4=6", "2 + 4 = 6".
+        val equals = if (' ' in typed.trimEnd()) " = " else "="
+        return OtherAnswer("=$result", typed.trimEnd() + equals + result, typed.length)
+    }
 
     /** Everything [detect] needs from settings and live tool state. */
     data class Context(
@@ -973,10 +992,24 @@ object SmartSuggest {
 
     private fun detectUnit(tail: String, ctx: Context): SmartHit? {
         UNIT_TO_TAIL.find(tail)?.let { asked ->
-            unitHit(asked, ctx, asked.groupValues[4])?.let { return it }
+            unitHit(tail, asked, ctx, asked.groupValues[4])?.let { return it }
         }
         val match = UNIT_TAIL.find(tail) ?: return null
-        return unitHit(match, ctx, target = null)
+        return unitHit(tail, match, ctx, target = null)
+    }
+
+    /** What may stand in front of a minus that is a sign: "(-5C", "it's -5C", but never "10-5C". */
+    private const val SIGN_OPENERS = "([{\"'“‘~≈"
+
+    /**
+     * The minus that makes the amount starting at [start] of [text] a negative
+     * one, or null. A hyphen between two numbers is a range or a sum, so the
+     * sign has to start a word of its own.
+     */
+    private fun signBefore(text: String, start: Int): Char? {
+        val sign = text.getOrNull(start - 1)?.takeIf { it == '-' || it == '−' } ?: return null
+        val before = text.getOrNull(start - 2) ?: return sign
+        return sign.takeIf { before.isWhitespace() || before in SIGN_OPENERS }
     }
 
     /**
@@ -984,12 +1017,20 @@ object SmartSuggest {
      * when the text named one and it measures the same thing, else in the
      * unit [targetUnit] picks.
      */
-    private fun unitHit(match: MatchResult, ctx: Context, target: String?): SmartHit? {
-        val amount = parseAmount(match.groupValues[1]) ?: return null
+    private fun unitHit(tail: String, match: MatchResult, ctx: Context, target: String?): SmartHit? {
+        val unsigned = parseAmount(match.groupValues[1]) ?: return null
         val spaced = match.groupValues[2].isNotEmpty()
         val token = match.groupValues[3]
         val from = resolveUnit(token, spaced) ?: return null
         val category = UnitConvert.categories.first { cat -> cat.units.any { it.symbol == from.symbol } }
+        // Only a temperature goes below zero (Telegram 14712). The amount may
+        // start part of the way into the match, past other words' numbers.
+        val sign = if (category.id == UnitConvert.TEMPERATURE) {
+            signBefore(tail, match.range.first + unsigned.start)
+        } else {
+            null
+        }
+        val amount = if (sign == null) unsigned else unsigned.copy(value = -unsigned.value, text = sign + unsigned.text)
         val to = if (target != null) {
             resolveUnit(target, spaced = false)
                 ?.takeIf { asked -> asked.symbol != from.symbol && category.units.any { it.symbol == asked.symbol } }
@@ -1018,7 +1059,7 @@ object SmartSuggest {
             insert = result,
             // Like currency, prose to the left of the amount that happened to
             // end in a number ("in 2020 500 miles") stays outside the span.
-            replaceSpan = match.value.length - amount.start,
+            replaceSpan = match.value.length - amount.start + (if (sign == null) 0 else 1),
             tool = ToolbarTool.UNIT_CONVERT,
             prefill = ToolPrefill.Units(
                 category = category.id,
@@ -1425,6 +1466,7 @@ object SmartSuggest {
             tool = ToolbarTool.CALCULATOR,
             prefill = ToolPrefill.Calc(expression),
             tiers = tiers,
+            other = otherAnswer(raw, result, explicit),
         )
     }
 
@@ -1475,6 +1517,7 @@ object SmartSuggest {
                 replaceSpan = if (explicit) 0 else raw.trimStart().length,
                 tool = ToolbarTool.CALCULATOR,
                 prefill = ToolPrefill.Calc(expression),
+                other = otherAnswer(raw, result, explicit),
                 tiers = buildList {
                     add(ChipTier(expression, result))
                     if (short != result) add(ChipTier(expression, "~$short"))

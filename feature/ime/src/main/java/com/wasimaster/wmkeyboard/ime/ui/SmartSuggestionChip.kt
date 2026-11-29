@@ -261,6 +261,37 @@ internal fun SmartSuggestionChip(
                     }
                 }
             }
+            // The sum's other answer: "=6" keeps the sum in front of it.
+            hit.other?.let { other ->
+                val onOther = LocalAiSuggest.current.onSmartOther
+                Box(
+                    modifier = Modifier
+                        .width(1.dp)
+                        .fillMaxHeight()
+                        .padding(vertical = 7.dp)
+                        .background(tint.copy(alpha = 0.28f)),
+                )
+                Box(
+                    modifier = Modifier
+                        .fillMaxHeight()
+                        .clickable {
+                            feedback()
+                            onOther()
+                        }
+                        .padding(horizontal = 10.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = other.label,
+                        color = tint,
+                        fontSize = sized(14f),
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.widthIn(max = 96.dp),
+                    )
+                }
+            }
             if ((!keyword || contact) && canOpen) {
                 Box(
                     modifier = Modifier

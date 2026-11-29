@@ -1054,12 +1054,14 @@ private const val CalcFunctionsWeight = 0.8f
 private fun ConverterKeypad(
     modifier: Modifier = Modifier,
     callbacks: ConverterCallbacks,
+    /** Turns the amount's sign round, on a ± key; null where no amount goes below zero. */
+    onSign: (() -> Unit)? = null,
 ) {
     val rows = listOf(
         listOf("7", "8", "9"),
         listOf("4", "5", "6"),
         listOf("1", "2", "3"),
-        listOf(".", "0", "⌫"),
+        if (onSign == null) listOf(".", "0", "⌫") else listOf("±", "0", ".", "⌫"),
     )
     Column(modifier) {
         for (row in rows) {
@@ -1075,6 +1077,7 @@ private fun ConverterKeypad(
                         // rules: one point, and no more than the field holds.
                         when (label) {
                             "⌫" -> callbacks.onConverterBackspace()
+                            "±" -> onSign?.invoke()
                             else -> callbacks.onConverterType(label)
                         }
                     }
@@ -1307,11 +1310,18 @@ internal fun UnitConverterPanel(
                 }
             }
         }
+        // Still there for a minus carried over to another category, to take it off.
+        val signed = category.id == UnitConvert.TEMPERATURE || value.startsWith('-')
         ConverterKeypad(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth(),
             callbacks = callbacks,
+            onSign = if (signed) {
+                { callbacks.onConverterEdit(if (value.startsWith('-')) value.drop(1) else "-$value") }
+            } else {
+                null
+            },
         )
     }
     }
