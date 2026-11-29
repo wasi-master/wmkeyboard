@@ -21,7 +21,7 @@
 com.wasimaster.wmkeyboard.core.layout.BuiltInLayoutsKt.<clinit>  35800  1344  # class init: the built-in layouts table, once per process
 com.wasimaster.wmkeyboard.app.SettingsRowIcons.<clinit>  33200  256  # class init: icon builders (lambdas), settings app only
 com.wasimaster.wmkeyboard.core.script.LanguageRegistry.<clinit>  19500  832  # class init: language table, once per process
-com.wasimaster.wmkeyboard.core.script.FancyStyles.<clinit>  9800  896  # class init: Fancy Text alphabets, once per process
+com.wasimaster.wmkeyboard.core.script.FancyStyles.<clinit>  9900  896  # class init: Fancy Text alphabets, once per process
 com.wasimaster.wmkeyboard.core.settings.SettingsRepository.<clinit>  15000  320  # class init: the DataStore keys, once per process
 com.wasimaster.wmkeyboard.core.translate.BergamotCatalog.<clinit>  10600  384  # class init: the Bergamot model catalogue, once per process, and only when translation is opened
 com.wasimaster.wmkeyboard.core.dictionaries.DictionaryCatalog.<clinit>  14200  448  # class init: the downloadable dictionaries table, once per process
