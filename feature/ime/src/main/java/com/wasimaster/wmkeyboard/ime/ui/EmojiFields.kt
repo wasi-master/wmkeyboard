@@ -66,6 +66,9 @@ import com.wasimaster.wmkeyboard.ime.FocusRegion
 import com.wasimaster.wmkeyboard.ime.KeyboardUiState
 import com.wasimaster.wmkeyboard.ime.PanelMode
 import com.wasimaster.wmkeyboard.ime.R
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelHeaderRow
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelMetrics
+import com.wasimaster.wmkeyboard.ime.ui.kit.panelHeaderField
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
@@ -734,13 +737,7 @@ internal fun EmojiSearchPanel(
         if (fullBleed) {
             // Full-bleed header, standing in for the toolbar it replaced: back
             // to the keys, then the search pill.
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(40.dp)
-                    .padding(horizontal = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
+            PanelHeaderRow {
                 ToolCircle(
                     slot = IconSlots.CHROME_PANEL_BACK,
                     description = stringResource(R.string.ime_panel_back_desc),
@@ -752,9 +749,7 @@ internal fun EmojiSearchPanel(
                     onEmojiQueryTap = callbacks.onQueryTap,
                     onSearchFieldDelete = callbacks.onSearchFieldDelete,
                     onClear = callbacks.onSearchClear,
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(start = 6.dp, end = 2.dp),
+                    modifier = panelHeaderField(),
                 )
             }
         }
@@ -770,7 +765,7 @@ internal fun EmojiSearchPanel(
                 onClear = callbacks.onSearchClear,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 8.dp, vertical = 4.dp),
+                    .padding(horizontal = PanelMetrics.RowInset, vertical = PanelMetrics.RowGap),
             )
         }
     }

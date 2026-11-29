@@ -60,6 +60,7 @@ import com.wasimaster.wmkeyboard.core.theme.brush
 import com.wasimaster.wmkeyboard.core.theme.KeyShapeKind
 import com.wasimaster.wmkeyboard.core.theme.WallpaperBackdrop
 import com.wasimaster.wmkeyboard.core.theme.WallpaperBand
+import com.wasimaster.wmkeyboard.core.theme.chipOutlineKind
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.graphics.toArgb
 import kotlin.math.max
@@ -830,7 +831,7 @@ fun Modifier.frostGlass(
     val (kind, radiusDp) = when (surface) {
         FrostSurface.KEYS, FrostSurface.MODIFIER_KEYS, FrostSurface.ENTER_KEY, FrostSurface.SPACE_BAR ->
             kb.keyShapeKind to kb.keyRadiusDp
-        FrostSurface.CHIPS -> kb.chipShapeKind to kb.chipRadiusDp
+        FrostSurface.CHIPS -> chipOutlineKind(kb.chipShapeKind) to kb.chipRadiusDp
         FrostSurface.CARDS -> kb.cardShapeKind to kb.chipRadiusDp
         FrostSurface.TOOLS -> kb.toolShapeKind to kb.toolRadiusDp
         FrostSurface.POPUPS -> kb.popupShapeKind to kb.popupRadiusDp

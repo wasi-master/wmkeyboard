@@ -72,6 +72,12 @@ import com.wasimaster.wmkeyboard.common.R as CommonR
 import com.wasimaster.wmkeyboard.ime.CaptureTarget
 import com.wasimaster.wmkeyboard.ime.KeyboardUiState
 import com.wasimaster.wmkeyboard.ime.R
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelField
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelFieldButton
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelHeaderChips
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelMetrics
+import com.wasimaster.wmkeyboard.ime.ui.kit.panelHeaderField
+import com.wasimaster.wmkeyboard.ime.ui.kit.panelTabHeight
 
 /**
  * The calculator tool's pages (#1574). The plain calculator is the first and
@@ -274,16 +280,10 @@ private fun MathPageContent(
 private fun RowScope.MathPageTabs(page: MathPage, onSelect: (MathPage) -> Unit) {
     val kb = LocalKbTheme.current
     val shape = kb.chipShape()
-    Row(
-        modifier = Modifier
-            .weight(1f)
-            .padding(start = 4.dp)
-            .horizontalScroll(rememberScrollState()),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
+    PanelHeaderChips {
         Row(
             modifier = Modifier
-                .height(32.dp)
+                .height(panelTabHeight())
                 .clip(shape)
                 .frostGlass(kb, shape, FrostSurface.CHIPS)
                 .background(kb.chip)
@@ -321,35 +321,23 @@ private fun RowScope.MathPageTabs(page: MathPage, onSelect: (MathPage) -> Unit) 
 @Composable
 private fun RowScope.MathSearchBar(state: KeyboardUiState, onClose: () -> Unit) {
     val kb = LocalKbTheme.current
-    Row(
-        modifier = Modifier
-            .weight(1f)
-            .padding(horizontal = 6.dp)
-            .height(32.dp)
-            .clip(kb.cardShape())
-            .background(kb.modifierKey)
-            .padding(start = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    PanelField(
+        query = state.unicodeQuery.orEmpty(),
+        placeholder = stringResource(R.string.ime_math_constants_search_hint),
+        active = true,
+        textColor = kb.modifierKeyText,
+        placeholderColor = kb.toolbarIcon,
+        modifier = panelHeaderField(),
+        icon = Icons.Outlined.Search,
+        fill = kb.modifierKey,
+        endInset = PanelMetrics.FieldButtonInset,
     ) {
-        Icon(Icons.Outlined.Search, contentDescription = null, modifier = Modifier.size(16.dp), tint = kb.toolbarIcon)
-        Spacer(Modifier.width(8.dp))
-        SearchQueryText(
-            query = state.unicodeQuery.orEmpty(),
-            placeholder = stringResource(R.string.ime_math_constants_search_hint),
-            active = true,
-            textColor = kb.modifierKeyText,
-            placeholderColor = kb.toolbarIcon,
-            fontSize = 13.sp,
-            modifier = Modifier.weight(1f),
+        PanelFieldButton(
+            Icons.Outlined.Close,
+            stringResource(R.string.ime_math_constants_search_close),
+            tint = kb.toolbarIcon,
+            onClick = onClose,
         )
-        IconButton(onClick = onClose, modifier = Modifier.size(30.dp)) {
-            Icon(
-                Icons.Outlined.Close,
-                contentDescription = stringResource(R.string.ime_math_constants_search_close),
-                modifier = Modifier.size(16.dp),
-                tint = kb.toolbarIcon,
-            )
-        }
     }
 }
 

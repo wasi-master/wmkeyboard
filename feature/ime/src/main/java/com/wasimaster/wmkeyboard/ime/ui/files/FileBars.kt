@@ -90,8 +90,11 @@ import com.wasimaster.wmkeyboard.ime.ui.ToolPanelChip
 import com.wasimaster.wmkeyboard.ime.ui.cardShape
 import com.wasimaster.wmkeyboard.ime.ui.chipBorder
 import com.wasimaster.wmkeyboard.ime.ui.clock.PillButton
-import com.wasimaster.wmkeyboard.ime.ui.clock.RoundButton
 import com.wasimaster.wmkeyboard.ime.ui.frostGlass
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelHeaderButton
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelHeaderGap
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelHeaderLead
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelMetrics
 import com.wasimaster.wmkeyboard.ime.ui.maxContrastOn
 
 /**
@@ -102,8 +105,9 @@ import com.wasimaster.wmkeyboard.ime.ui.maxContrastOn
 internal fun RowScope.SelectionHeader(ui: FileManagerUi, act: (FileAction) -> Unit, onMore: () -> Unit) {
     val kb = LocalKbTheme.current
     val context = LocalContext.current
-    RoundButton(icon = Icons.Outlined.Close, description = stringResource(R.string.ime_files_clear_desc), size = 34.dp) { act(FileAction.ClearSelection) }
-    Column(Modifier.weight(1f).padding(start = 8.dp)) {
+    PanelHeaderLead()
+    PanelHeaderButton(Icons.Outlined.Close, stringResource(R.string.ime_files_clear_desc), crowded = true) { act(FileAction.ClearSelection) }
+    Column(Modifier.weight(1f).padding(start = PanelMetrics.TitleInset)) {
         Text(
             pluralStringResource(R.plurals.ime_files_selected, ui.selection.size, ui.selection.size),
             color = kb.suggestionText,
@@ -113,12 +117,11 @@ internal fun RowScope.SelectionHeader(ui: FileManagerUi, act: (FileAction) -> Un
         )
         if (ui.selectionBytes > 0) Text(bytes(context, ui.selectionBytes), color = kb.secondaryText, fontSize = 11.sp, maxLines = 1)
     }
-    RoundButton(icon = Icons.Outlined.SelectAll, description = stringResource(R.string.ime_files_select_all), size = 34.dp) { act(FileAction.SelectAll) }
-    Spacer(Modifier.width(4.dp))
-    RoundButton(icon = Icons.Outlined.Deselect, description = stringResource(R.string.ime_files_invert), size = 34.dp) { act(FileAction.InvertSelection) }
-    Spacer(Modifier.width(4.dp))
-    RoundButton(icon = Icons.Outlined.MoreVert, description = stringResource(R.string.ime_files_more_desc), size = 34.dp) { onMore() }
-    Spacer(Modifier.width(4.dp))
+    PanelHeaderButton(Icons.Outlined.SelectAll, stringResource(R.string.ime_files_select_all), crowded = true) { act(FileAction.SelectAll) }
+    PanelHeaderGap()
+    PanelHeaderButton(Icons.Outlined.Deselect, stringResource(R.string.ime_files_invert), crowded = true) { act(FileAction.InvertSelection) }
+    PanelHeaderGap()
+    PanelHeaderButton(Icons.Outlined.MoreVert, stringResource(R.string.ime_files_more_desc), crowded = true) { onMore() }
 }
 
 /** One slot of the action bar: an icon in a pill, its name under it. */

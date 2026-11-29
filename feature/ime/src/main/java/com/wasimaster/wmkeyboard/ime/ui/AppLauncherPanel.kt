@@ -104,6 +104,10 @@ import com.wasimaster.wmkeyboard.ime.LauncherActivity
 import com.wasimaster.wmkeyboard.ime.LauncherApp
 import com.wasimaster.wmkeyboard.ime.PanelMode
 import com.wasimaster.wmkeyboard.ime.R
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelField
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelFieldButton
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelMetrics
+import com.wasimaster.wmkeyboard.ime.ui.kit.panelHeaderField
 import kotlinx.coroutines.delay
 
 /**
@@ -905,35 +909,23 @@ private fun FolderHeaderButton(icon: ImageVector, description: String, onClick: 
 @Composable
 internal fun RowScope.LauncherFolderNameBar(draft: String, onDone: () -> Unit) {
     val kb = LocalKbTheme.current
-    val shape = kb.cardShape()
-    val doneDesc = stringResource(R.string.ime_launcher_folder_rename_done_desc)
-    Row(
-        modifier = Modifier
-            .weight(1f)
-            .padding(start = 6.dp, end = 4.dp)
-            .clip(shape)
-            .frostGlass(kb, shape, FrostSurface.CHIPS)
-            .background(kb.chip)
-            .chipBorder(kb, shape)
-            .padding(start = 12.dp, end = 2.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    PanelField(
+        query = draft,
+        placeholder = stringResource(R.string.ime_launcher_folder_name_hint),
+        active = true,
+        textColor = kb.suggestionText,
+        placeholderColor = kb.secondaryText,
+        modifier = panelHeaderField(),
+        icon = Icons.Outlined.Edit,
+        iconTint = kb.toolbarIcon,
+        endInset = PanelMetrics.FieldButtonInset,
     ) {
-        Icon(Icons.Outlined.Edit, contentDescription = null, modifier = Modifier.size(16.dp), tint = kb.toolbarIcon)
-        Spacer(Modifier.width(8.dp))
-        SearchQueryText(
-            query = draft,
-            placeholder = stringResource(R.string.ime_launcher_folder_name_hint),
-            active = true,
-            textColor = kb.suggestionText,
-            placeholderColor = kb.secondaryText,
-            fontSize = 13.sp,
-            modifier = Modifier.weight(1f),
+        PanelFieldButton(
+            Icons.Outlined.Check,
+            stringResource(R.string.ime_launcher_folder_rename_done_desc),
+            tint = kb.toolbarIcon,
+            onClick = onDone,
         )
-        IconHint(doneDesc) {
-            IconButton(onClick = onDone, modifier = Modifier.size(32.dp)) {
-                Icon(Icons.Outlined.Check, contentDescription = doneDesc, modifier = Modifier.size(16.dp), tint = kb.toolbarIcon)
-            }
-        }
     }
 }
 

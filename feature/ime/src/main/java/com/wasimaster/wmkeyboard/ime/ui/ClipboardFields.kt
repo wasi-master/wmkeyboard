@@ -28,7 +28,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -212,6 +211,9 @@ import com.wasimaster.wmkeyboard.ime.PanelMode
 import com.wasimaster.wmkeyboard.core.theme.FrostSurface
 import com.wasimaster.wmkeyboard.ime.R
 import com.wasimaster.wmkeyboard.ime.ui.kit.KitIconButton
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelHeaderRow
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelMetrics
+import com.wasimaster.wmkeyboard.ime.ui.kit.panelHeaderField
 import com.wasimaster.wmkeyboard.ime.clipOcrAvailable
 import com.wasimaster.wmkeyboard.core.tools.PhotoTranslate
 import com.wasimaster.wmkeyboard.core.ui.DisabledReason
@@ -3241,13 +3243,7 @@ internal fun ClipboardSearchPanel(
     )
     Column(modifier = modifier) {
         val focused = state.focusedIndex(FocusRegion.SEARCH)
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(IntrinsicSize.Min)
-                .padding(start = 4.dp, end = 8.dp, top = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+        PanelHeaderRow {
             // The back button stays where the header had it (#612), and
             // closes the search, instead of the panel's back going and a ✕
             // turning up inside the far end of the pill.
@@ -3256,7 +3252,6 @@ internal fun ClipboardSearchPanel(
                 description = stringResource(R.string.ime_clipboard_search_clear_desc),
                 active = false,
                 onClick = callbacks.onSearchToggle,
-                modifier = Modifier.padding(end = 4.dp),
             )
             ClipboardSearchField(
                 state = state,
@@ -3264,15 +3259,13 @@ internal fun ClipboardSearchPanel(
                 filterOn = session.filtersOpen.value || session.filtered,
                 onFilter = { session.filtersOpen.value = !session.filtersOpen.value },
                 showClose = false,
-                modifier = Modifier
-                    .weight(1f)
-                    .focusRing(focused == 0, RoundedCornerShape(18.dp)),
+                modifier = panelHeaderField()
+                    .focusRing(focused == 0, LocalKbTheme.current.cardShape()),
             )
             ClipRegexButton(
                 on = session.regex,
                 focused = focused == 1,
                 onClick = callbacks.actions.onRegexToggle,
-                modifier = Modifier.padding(start = 6.dp),
             )
             ClipPatternsButton(
                 state = state,
@@ -3283,7 +3276,10 @@ internal fun ClipboardSearchPanel(
                 modifier = Modifier.padding(start = 2.dp),
             )
             // How many clips the search and the filter leave (#612), and note passages (#1104).
-            ClipCountText(session.shownItems.size + session.notePassages.size, Modifier.padding(start = 8.dp))
+            ClipCountText(
+                session.shownItems.size + session.notePassages.size,
+                Modifier.padding(start = PanelMetrics.RowInset, end = PanelMetrics.HeaderInset),
+            )
         }
         Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
             ClipboardListField(state, session, callbacks, searchPage = true)

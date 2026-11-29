@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -78,6 +79,9 @@ import com.wasimaster.wmkeyboard.ime.VocabCardUi
 import com.wasimaster.wmkeyboard.ime.VocabTab
 import com.wasimaster.wmkeyboard.ime.AiChatAction
 import com.wasimaster.wmkeyboard.ime.aichat.AskAiContext
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelHeaderGap
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelMetrics
+import com.wasimaster.wmkeyboard.ime.ui.kit.panelTabHeight
 
 /**
  * The vocabulary panel's service callbacks, bundled into one value for the
@@ -154,11 +158,11 @@ private fun RowScope.VocabHeader(
         Spacer(Modifier.weight(1f))
     }
     if (!state.mediaSearchActive) {
-        for (tab in VocabTab.entries) {
-            Spacer(Modifier.width(4.dp))
+        VocabTab.entries.forEachIndexed { index, tab ->
+            if (index > 0) Spacer(Modifier.width(PanelMetrics.ChipGap))
             ToolPanelChip(stringResource(tab.labelRes()), selected = vocab.tab == tab) { callbacks.onTab(tab) }
         }
-        Spacer(Modifier.width(6.dp))
+        PanelHeaderGap()
     }
 }
 
@@ -670,7 +674,9 @@ private fun VocabChip(
                 onClick = onClick,
                 onLongClick = onLongClick?.let { { feedback(); it() } },
             )
-            .padding(horizontal = 10.dp, vertical = 5.dp),
+            .heightIn(min = panelTabHeight())
+            .padding(horizontal = 10.dp),
+        contentAlignment = Alignment.Center,
     ) {
         Text(
             label,

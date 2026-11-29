@@ -5,6 +5,7 @@ import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.runtime.Composable
@@ -17,6 +18,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import com.wasimaster.wmkeyboard.ime.KeyboardUiState
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelMetrics
 
 /**
  * The GIF and sticker panels' search box and chip rows, slid out of the way
@@ -74,7 +76,7 @@ internal const val MediaChromeSlopDp = 24f
 
 /**
  * [content] in a column that folds away while [collapsed], at once under
- * reduce motion.
+ * reduce motion. Its rows are [PanelMetrics.RowGap] apart.
  */
 @Composable
 internal fun ColumnScope.MediaHeaderReveal(
@@ -87,6 +89,6 @@ internal fun ColumnScope.MediaHeaderReveal(
         enter = if (still) EnterTransition.None else expandVertically(),
         exit = if (still) ExitTransition.None else shrinkVertically(),
     ) {
-        Column(content = content)
+        Column(verticalArrangement = Arrangement.spacedBy(PanelMetrics.RowGap), content = content)
     }
 }

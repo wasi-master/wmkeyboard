@@ -57,6 +57,7 @@ import com.wasimaster.wmkeyboard.core.tools.zim.ZimLibrary
 import com.wasimaster.wmkeyboard.ime.WikiTarget
 import com.wasimaster.wmkeyboard.ime.WikiUi
 import com.wasimaster.wmkeyboard.ime.aichat.AskAiContext
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelHeaderRow
 
 /** Tabs on an open Wikipedia article. */
 private enum class WikiTab(@StringRes val labelRes: Int) {
@@ -139,13 +140,7 @@ internal fun WikipediaBoxPanel(
     onInsert: (String) -> Unit,
 ) {
     Column(modifier = Modifier.fillMaxSize()) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(FullBleedHeaderHeight)
-                .padding(horizontal = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+        PanelHeaderRow {
             MediaHeaderSearchBar(
                 state = state,
                 placeholder = stringResource(R.string.ime_wiki_search_hint),

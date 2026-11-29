@@ -171,6 +171,7 @@ import com.wasimaster.wmkeyboard.core.theme.resolveMaterial
 import com.wasimaster.wmkeyboard.core.theme.withRuleSheet
 import com.wasimaster.wmkeyboard.core.theme.brush
 import com.wasimaster.wmkeyboard.core.theme.castsElevationShadow
+import com.wasimaster.wmkeyboard.core.theme.chipOutlineKind
 import com.wasimaster.wmkeyboard.core.theme.hueShift
 import com.wasimaster.wmkeyboard.core.theme.keyShapeFor
 import com.wasimaster.wmkeyboard.core.theme.keyShapeKindOrNull
@@ -763,9 +764,10 @@ fun KbTheme.toolShape() = keyShapeFor(toolShapeKind, toolRadiusDp)
 /**
  * The resolved outline behind a chip — the tool-panel buttons, the style
  * strips, the plugin buttons. Defaults to the 12dp soft rectangle every chip
- * drew before a theme could say otherwise.
+ * drew before a theme could say otherwise. A circle is a pill here; see
+ * [chipOutlineKind].
  */
-fun KbTheme.chipShape() = keyShapeFor(chipShapeKind, chipRadiusDp)
+fun KbTheme.chipShape() = keyShapeFor(chipOutlineKind(chipShapeKind), chipRadiusDp)
 
 /**
  * The emoji search bar's fill (gap list item 28): the theme's own, else

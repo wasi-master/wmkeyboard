@@ -106,6 +106,10 @@ import com.wasimaster.wmkeyboard.core.ui.DisabledReason
 import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.OpenInNew
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.BookmarkAdd
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Bookmark
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelMetrics
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelTabs
+import com.wasimaster.wmkeyboard.ime.ui.kit.panelHeaderField
+import com.wasimaster.wmkeyboard.ime.ui.kit.panelTabHeight
 import com.wasimaster.wmkeyboard.ime.wmtranslate.WmTranslateBridge
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -144,7 +148,7 @@ data class TranslateCallbacks(
 
 /**
  * How tall the panel stands while its text is typed into, keys underneath:
- * 260dp at the default font size.
+ * 264dp at the default font size.
  *
  * Issue #378. The budget was a flat 260dp, but the rows it pays for — the text
  * box, the language chips, the translation and Replace/Insert — are set in sp
@@ -173,7 +177,7 @@ private val TranslateCompactLines =
     List(TranslateQueryLines) { 19.sp } + listOf(16.sp, 19.sp, 19.sp, 18.sp)
 
 /** Everything else in the typed-in panel: header, paddings, the suggestion strip's row. */
-private val TranslateCompactChrome = 169.dp
+private val TranslateCompactChrome = 173.dp
 
 /** How many lines of the text box show while it has the keys, before it scrolls. */
 private const val TranslateQueryLines = 3
@@ -212,8 +216,8 @@ private const val TranslateSmallQueryLines = 2
 /** The margins and paddings above and below the text box's lines. */
 private val TranslateBoxPadding = 28.dp
 
-/** A button's own padding, and the space under its row. */
-private val TranslateActionPadding = 18.dp
+/** What a button's height adds to its line, and the space under its row. */
+private val TranslateActionPadding = 20.dp
 
 /** The most the text box grows before it scrolls. */
 private val TranslateQueryMaxHeight = 96.dp
@@ -311,9 +315,7 @@ internal fun TranslateTool(
                     onQueryTap = onQueryTap,
                     onPaste = callbacks.onPaste,
                     onClear = callbacks.onClear,
-                    modifier = Modifier
-                        .weight(1f)
-                        .heightIn(max = FullBleedHeaderHeight),
+                    modifier = panelHeaderField().heightIn(max = FullBleedHeaderHeight),
                     singleLine = true,
                 )
                 TranslateResult(
@@ -321,25 +323,25 @@ internal fun TranslateTool(
                     Modifier
                         .weight(1f)
                         .heightIn(max = FullBleedHeaderHeight)
-                        .padding(start = 8.dp),
+                        .padding(start = PanelMetrics.RowGap),
                     callbacks,
                 )
                 TranslateActionRow(
                     state,
                     callbacks,
-                    Modifier.padding(start = 8.dp),
+                    Modifier.padding(start = PanelMetrics.RowInset, end = PanelMetrics.HeaderInset),
                     actionModifier = Modifier.widthIn(min = TranslateHeaderActionMinWidth),
                 )
             }
         } else if (small) {
-            { TranslateLanguageRow(state, callbacks, menus, Modifier.weight(1f), narrow = true) }
+            { TranslateLanguageRow(state, callbacks, menus, panelHeaderField(), narrow = true) }
         } else if (sideBySide) {
             {
-                TranslateLanguageRow(state, callbacks, menus, Modifier.weight(1f))
+                TranslateLanguageRow(state, callbacks, menus, panelHeaderField())
                 TranslateActionRow(
                     state,
                     callbacks,
-                    Modifier.padding(start = 8.dp),
+                    Modifier.padding(start = PanelMetrics.RowGap, end = PanelMetrics.HeaderInset),
                     actionModifier = Modifier.widthIn(min = TranslateHeaderActionMinWidth),
                 )
             }
@@ -348,7 +350,7 @@ internal fun TranslateTool(
         },
     ) {
         if (typingSideways) {
-            TranslateLanguageRow(state, callbacks, menus, Modifier.fillMaxWidth().padding(horizontal = 8.dp))
+            TranslateLanguageRow(state, callbacks, menus, Modifier.fillMaxWidth().padding(horizontal = PanelMetrics.RowInset))
         } else {
             TranslatePanel(state, callbacks, onQueryTap, menus, sideBySide, small)
         }
@@ -824,7 +826,6 @@ private fun WmTranslateButtons(state: KeyboardUiState, modifier: Modifier) {
 /** The suggestions over the result while the box is typed into (#1085); nothing when there are none. */
 @Composable
 private fun TranslateSuggestions(onPick: (String) -> Unit) {
-    val kb = LocalKbTheme.current
     val phrases by SearchCompletions.translate.collectAsState()
     if (phrases.isEmpty()) return
     Row(
@@ -832,23 +833,9 @@ private fun TranslateSuggestions(onPick: (String) -> Unit) {
             .fillMaxWidth()
             .horizontalScroll(rememberScrollState())
             .padding(top = 2.dp, bottom = 2.dp),
-        horizontalArrangement = Arrangement.spacedBy(5.dp),
+        horizontalArrangement = Arrangement.spacedBy(PanelMetrics.ChipGap),
     ) {
-        for (phrase in phrases) {
-            Text(
-                phrase,
-                color = kb.chipText,
-                fontSize = 12.sp,
-                maxLines = 1,
-                modifier = Modifier
-                    .clip(kb.chipShape())
-                    .frostGlass(kb, kb.chipShape(), FrostSurface.CHIPS)
-                    .background(kb.chip)
-                    .chipBorder(kb, kb.chipShape())
-                    .clickable { onPick(phrase) }
-                    .padding(horizontal = 10.dp, vertical = 4.dp),
-            )
-        }
+        PanelTabs { for (phrase in phrases) ToolPanelChip(phrase) { onPick(phrase) } }
     }
 }
 
@@ -1316,7 +1303,8 @@ private fun TranslateChip(
             .chipBorder(kb, kb.chipShape())
             .focusRing(focused, kb.chipShape())
             .clickable { onClick() }
-            .padding(start = 10.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+            .heightIn(min = panelTabHeight())
+            .padding(start = 10.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) {
@@ -1546,7 +1534,8 @@ private fun TranslateAction(
                 .background(if (enabled) kb.chipActive else kb.chip)
                 .chipBorder(kb, shape)
                 .clickable(enabled = enabled) { onClick() }
-                .padding(vertical = 7.dp),
+                .heightIn(min = PanelMetrics.Action)
+                .padding(vertical = 4.dp),
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
         ) {

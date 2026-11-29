@@ -92,6 +92,8 @@ import com.wasimaster.wmkeyboard.ime.KeyboardUiState
 import com.wasimaster.wmkeyboard.ime.PanelMode
 import com.wasimaster.wmkeyboard.ime.PluginPanelUi
 import com.wasimaster.wmkeyboard.ime.R
+import com.wasimaster.wmkeyboard.ime.ui.kit.LocalPanelHeader
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelMetrics
 import com.wasimaster.wmkeyboard.ime.ui.send.QrImage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -731,7 +733,11 @@ internal fun PluginPanelUi.Running.showsAccessMark(): Boolean =
 @Composable
 internal fun PluginHeaderActions(panel: PluginPanelUi.Running, onEvent: (PluginEvent) -> Unit) {
     val kb = LocalKbTheme.current
-    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(
+        modifier = Modifier.padding(end = LocalPanelHeader.current.gap),
+        horizontalArrangement = Arrangement.spacedBy(PanelMetrics.ChipGap),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         // Draws itself only while one of the plugin's boxes has the keys.
         FieldFocusSwitch(LocalCaptureCaret.current)
         if (panel.showsAccessMark()) {

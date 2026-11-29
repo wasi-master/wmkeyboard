@@ -134,7 +134,6 @@ import com.wasimaster.wmkeyboard.ime.ui.LocalKeyPressFeedback
 import com.wasimaster.wmkeyboard.ime.ui.MotionCrossfade
 import com.wasimaster.wmkeyboard.ime.ui.PanelFocusTarget
 import com.wasimaster.wmkeyboard.ime.ui.PanelUndoBar
-import com.wasimaster.wmkeyboard.ime.ui.SearchQueryText
 import com.wasimaster.wmkeyboard.ime.ui.ToolCircle
 import com.wasimaster.wmkeyboard.ime.ui.ToolPanelChip
 import com.wasimaster.wmkeyboard.ime.ui.blockTouches
@@ -150,9 +149,16 @@ import com.wasimaster.wmkeyboard.ime.ui.focusRing
 import com.wasimaster.wmkeyboard.ime.ui.frostGlass
 import com.wasimaster.wmkeyboard.ime.ui.kit.ActionBar
 import com.wasimaster.wmkeyboard.ime.ui.kit.KitAction
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelField
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelHeaderButton
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelHeaderGap
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelHeaderLead
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelMetrics
 import com.wasimaster.wmkeyboard.ime.ui.kit.SegmentedPill
 import com.wasimaster.wmkeyboard.ime.ui.kit.kitSpringBouncy
 import com.wasimaster.wmkeyboard.ime.ui.kit.kitSpringGentle
+import com.wasimaster.wmkeyboard.ime.ui.kit.panelHeaderField
+import com.wasimaster.wmkeyboard.ime.ui.kit.panelTabHeight
 import com.wasimaster.wmkeyboard.ime.ui.kit.popIn
 import com.wasimaster.wmkeyboard.ime.ui.kit.pressScale
 import com.wasimaster.wmkeyboard.ime.ui.maxContrastOn
@@ -396,24 +402,28 @@ private fun RowScope.MonthHeader(state: KeyboardUiState, ui: CalendarUi, local: 
     val onToday = ui.selected == ui.today && ui.shownYear == ui.today.year && ui.shownMonth == ui.today.month
     // A glyph, not a word: the header has five things in it and the month's
     // name was the one being cut short.
-    RoundButton(Icons.Outlined.Today, stringResource(R.string.ime_calendar_today_label), size = 30.dp, primary = onToday, focused = focusedAction == 1) {
-        act(CalendarAction.Today)
-    }
-    Spacer(Modifier.width(6.dp))
+    PanelHeaderButton(
+        Icons.Outlined.Today,
+        stringResource(R.string.ime_calendar_today_label),
+        primary = onToday,
+        crowded = true,
+        focused = focusedAction == 1,
+    ) { act(CalendarAction.Today) }
+    PanelHeaderGap()
     if (tool.swipeChangesView) {
         // The view is a swipe away (#1445), so the pill's room goes to arrows
         // that step the date: a month, or a day on the day's timeline.
         val day = local.face == Face.DAY
-        RoundButton(
+        PanelHeaderButton(
             Icons.AutoMirrored.Outlined.KeyboardArrowLeft,
             stringResource(if (day) R.string.ime_calendar_previous_day_desc else R.string.ime_calendar_previous_month_desc),
-            size = 30.dp,
+            crowded = true,
         ) { stepDate(-1) }
-        Spacer(Modifier.width(4.dp))
-        RoundButton(
+        PanelHeaderGap()
+        PanelHeaderButton(
             Icons.AutoMirrored.Outlined.KeyboardArrowRight,
             stringResource(if (day) R.string.ime_calendar_next_day_desc else R.string.ime_calendar_next_month_desc),
-            size = 30.dp,
+            crowded = true,
         ) { stepDate(1) }
     } else {
         SegmentedPill(
@@ -429,14 +439,14 @@ private fun RowScope.MonthHeader(state: KeyboardUiState, ui: CalendarUi, local: 
             selected = order.indexOf(local.face).coerceAtLeast(0),
             onSelect = { local.face = order[it] },
             segmentWidth = VIEW_SEGMENT,
-            height = 28.dp,
+            height = panelTabHeight(),
         )
     }
-    Spacer(Modifier.width(6.dp))
-    RoundButton(Icons.Outlined.Add, stringResource(R.string.ime_calendar_new_event), size = 30.dp, primary = true) {
+    PanelHeaderGap()
+    PanelHeaderButton(Icons.Outlined.Add, stringResource(R.string.ime_calendar_new_event), primary = true, crowded = true) {
         act(CalendarAction.NewEvent())
     }
-    Spacer(Modifier.width(4.dp))
+    PanelHeaderGap()
     ToolCircle(
         slot = IconSlots.forTool(ToolbarTool.SETTINGS),
         description = stringResource(R.string.ime_calendar_settings_desc),
@@ -448,7 +458,8 @@ private fun RowScope.MonthHeader(state: KeyboardUiState, ui: CalendarUi, local: 
 @Composable
 private fun RowScope.DetailHeader(ui: CalendarUi, act: (CalendarAction) -> Unit) {
     val kb = LocalKbTheme.current
-    RoundButton(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.ime_calendar_back_desc), size = 30.dp) {
+    PanelHeaderLead()
+    PanelHeaderButton(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.ime_calendar_back_desc)) {
         act(CalendarAction.CloseDetail)
     }
     val event = ui.detail
@@ -479,17 +490,16 @@ private fun RowScope.ComposeHeader(ui: CalendarUi, act: (CalendarAction) -> Unit
         maxLines = 1,
         modifier = Modifier
             .weight(1f)
-            .padding(start = 6.dp),
+            .padding(start = PanelMetrics.TitleInset),
     )
-    PillButton(stringResource(R.string.ime_calendar_cancel), height = 30.dp) { act(CalendarAction.CancelCompose) }
-    Spacer(Modifier.width(4.dp))
+    PillButton(stringResource(R.string.ime_calendar_cancel), height = panelTabHeight()) { act(CalendarAction.CancelCompose) }
+    PanelHeaderGap()
 }
 
 /** While the keys type into the composer, the header is the text box and a Done. */
 @Composable
 private fun RowScope.TypingHeader(entry: CalendarTextEntry, act: (CalendarAction) -> Unit) {
     val kb = LocalKbTheme.current
-    val shape = kb.chipShape()
     val placeholder = stringResource(
         when (entry.field) {
             CalendarTextField.TITLE -> R.string.ime_calendar_title_hint
@@ -498,32 +508,17 @@ private fun RowScope.TypingHeader(entry: CalendarTextEntry, act: (CalendarAction
             CalendarTextField.GUEST -> R.string.ime_calendar_guest_hint
         },
     )
-    Row(
-        modifier = Modifier
-            .weight(1f)
-            .padding(start = 6.dp, end = 6.dp)
-            .height(32.dp)
-            .clip(shape)
-            .frostGlass(kb, shape, FrostSurface.CHIPS)
-            .background(kb.chip)
-            .chipBorder(kb, shape)
-            .padding(horizontal = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(fieldIcon(entry.field), contentDescription = null, tint = kb.secondaryText, modifier = Modifier.size(15.dp))
-        Spacer(Modifier.width(8.dp))
-        SearchQueryText(
-            query = entry.text,
-            placeholder = placeholder,
-            active = true,
-            textColor = kb.suggestionText,
-            placeholderColor = kb.secondaryText,
-            fontSize = 13.sp,
-            modifier = Modifier.weight(1f),
-        )
-    }
-    PillButton(stringResource(R.string.ime_calendar_done), primary = true, height = 30.dp) { act(CalendarAction.TextDone) }
-    Spacer(Modifier.width(4.dp))
+    PanelField(
+        query = entry.text,
+        placeholder = placeholder,
+        active = true,
+        textColor = kb.suggestionText,
+        placeholderColor = kb.secondaryText,
+        modifier = panelHeaderField(),
+        icon = fieldIcon(entry.field),
+    )
+    PillButton(stringResource(R.string.ime_calendar_done), primary = true, height = panelTabHeight()) { act(CalendarAction.TextDone) }
+    PanelHeaderGap()
 }
 
 private fun fieldIcon(field: CalendarTextField): ImageVector = when (field) {

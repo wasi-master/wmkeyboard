@@ -11,12 +11,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -56,6 +54,7 @@ import com.wasimaster.wmkeyboard.ime.ui.ToolPanelChip
 import com.wasimaster.wmkeyboard.ime.ui.clock.EmptyState
 import com.wasimaster.wmkeyboard.ime.ui.clock.PillButton
 import com.wasimaster.wmkeyboard.ime.ui.clock.SectionLabel
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelHeaderChips
 import com.wasimaster.wmkeyboard.ime.wmchroma.ChromaAction
 import com.wasimaster.wmkeyboard.ime.wmchroma.ChromaCallbacks
 import com.wasimaster.wmkeyboard.ime.wmchroma.ChromaColour
@@ -119,12 +118,7 @@ internal fun ChromaPanel(
 
 @Composable
 private fun RowScope.Header(ready: Boolean, act: (ChromaAction) -> Unit) {
-    Row(
-        modifier = Modifier.weight(1f).horizontalScroll(rememberScrollState()),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        Spacer(Modifier.width(2.dp))
+    PanelHeaderChips {
         ToolPanelChip(stringResource(R.string.ime_wmchroma_pick), enabled = ready) { act(ChromaAction.Pick) }
         ToolPanelChip(stringResource(R.string.ime_wmchroma_open), enabled = ready) { act(ChromaAction.OpenApp) }
     }

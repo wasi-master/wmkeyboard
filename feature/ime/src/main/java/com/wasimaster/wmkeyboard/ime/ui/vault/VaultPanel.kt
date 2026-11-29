@@ -58,7 +58,6 @@ import com.wasimaster.wmkeyboard.ime.ui.FullBleedTool
 import com.wasimaster.wmkeyboard.ime.ui.LocalKbTheme
 import com.wasimaster.wmkeyboard.ime.ui.LocalKeyPressFeedback
 import com.wasimaster.wmkeyboard.ime.ui.PanelFocusTarget
-import com.wasimaster.wmkeyboard.ime.ui.SearchQueryText
 import com.wasimaster.wmkeyboard.ime.ui.ToolPanelChip
 import com.wasimaster.wmkeyboard.ime.ui.UndoBarClearance
 import com.wasimaster.wmkeyboard.ime.ui.cardShape
@@ -68,6 +67,11 @@ import com.wasimaster.wmkeyboard.ime.ui.clock.EmptyState
 import com.wasimaster.wmkeyboard.ime.ui.clock.PillButton
 import com.wasimaster.wmkeyboard.ime.ui.focusRing
 import com.wasimaster.wmkeyboard.ime.ui.frostGlass
+import com.wasimaster.wmkeyboard.ime.ui.kit.LocalPanelHeader
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelField
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelHeaderGap
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelMetrics
+import com.wasimaster.wmkeyboard.ime.ui.kit.panelHeaderField
 import com.wasimaster.wmkeyboard.ime.vault.VaultAction
 import com.wasimaster.wmkeyboard.ime.vault.VaultCallbacks
 import com.wasimaster.wmkeyboard.ime.vault.VaultEntry
@@ -157,7 +161,11 @@ internal fun VaultPanel(
 private fun RowScope.FolderHeader(ui: VaultUi, act: (VaultAction) -> Unit) {
     val kb = LocalKbTheme.current
     Row(
-        modifier = Modifier.weight(1f).horizontalScroll(rememberScrollState()).padding(start = 4.dp),
+        modifier = Modifier
+            .weight(1f)
+            .padding(end = LocalPanelHeader.current.gap)
+            .horizontalScroll(rememberScrollState())
+            .padding(start = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         ui.trail.forEachIndexed { index, dir ->
@@ -178,9 +186,9 @@ private fun RowScope.FolderHeader(ui: VaultUi, act: (VaultAction) -> Unit) {
     }
     if (ui.writable) {
         ToolPanelChip(stringResource(R.string.ime_vault_capture_action), enabled = ui.capture != null) { act(VaultAction.StartCapture) }
-        Spacer(Modifier.width(4.dp))
+        Spacer(Modifier.width(PanelMetrics.ChipGap))
         ToolPanelChip(stringResource(R.string.ime_vault_new_action), selected = true) { act(VaultAction.NewNote) }
-        Spacer(Modifier.width(4.dp))
+        PanelHeaderGap()
     }
 }
 
@@ -198,10 +206,10 @@ private fun RowScope.NoteHeader(note: VaultNote, ui: VaultUi, act: (VaultAction)
         modifier = Modifier.weight(1f).padding(start = 8.dp, end = 6.dp),
     )
     ToolPanelChip(stringResource(R.string.ime_vault_insert_action)) { act(VaultAction.Insert) }
-    Spacer(Modifier.width(4.dp))
+    PanelHeaderGap()
     if (ui.writable && !note.tooLong) {
         ToolPanelChip(stringResource(R.string.ime_vault_edit_action), selected = true) { act(VaultAction.Edit) }
-        Spacer(Modifier.width(4.dp))
+        PanelHeaderGap()
     }
 }
 
@@ -210,28 +218,14 @@ private fun RowScope.NoteHeader(note: VaultNote, ui: VaultUi, act: (VaultAction)
 private fun RowScope.TypingHeader(entry: VaultTextEntry, ui: VaultUi, act: (VaultAction) -> Unit) {
     val kb = LocalKbTheme.current
     if (entry.field == VaultTextField.NAME) {
-        val shape = kb.chipShape()
-        Row(
-            modifier = Modifier
-                .weight(1f)
-                .padding(start = 6.dp, end = 4.dp)
-                .clip(shape)
-                .frostGlass(kb, shape, FrostSurface.CHIPS)
-                .background(kb.chip)
-                .chipBorder(kb, shape)
-                .padding(horizontal = 12.dp, vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            SearchQueryText(
-                query = entry.text,
-                placeholder = stringResource(R.string.ime_vault_name_hint),
-                active = true,
-                textColor = kb.suggestionText,
-                placeholderColor = kb.secondaryText,
-                fontSize = 13.sp,
-                modifier = Modifier.weight(1f),
-            )
-        }
+        PanelField(
+            query = entry.text,
+            placeholder = stringResource(R.string.ime_vault_name_hint),
+            active = true,
+            textColor = kb.suggestionText,
+            placeholderColor = kb.secondaryText,
+            modifier = panelHeaderField(),
+        )
     } else {
         Text(
             when (entry.field) {
@@ -256,7 +250,7 @@ private fun RowScope.TypingHeader(entry: VaultTextEntry, ui: VaultUi, act: (Vaul
         ),
         selected = true,
     ) { act(VaultAction.TextDone) }
-    Spacer(Modifier.width(4.dp))
+    PanelHeaderGap()
 }
 
 // ---- bodies ----

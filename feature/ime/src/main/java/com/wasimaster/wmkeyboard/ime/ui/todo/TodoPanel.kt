@@ -108,7 +108,6 @@ import com.wasimaster.wmkeyboard.ime.ui.LocalKeyPressFeedback
 import com.wasimaster.wmkeyboard.ime.ui.PanelFocusTarget
 import com.wasimaster.wmkeyboard.ime.ui.PanelUndoBar
 import com.wasimaster.wmkeyboard.ime.ui.ScrollFocusIntoView
-import com.wasimaster.wmkeyboard.ime.ui.SearchQueryText
 import com.wasimaster.wmkeyboard.ime.ui.ToolCircle
 import com.wasimaster.wmkeyboard.ime.ui.ToolPanelChip
 import com.wasimaster.wmkeyboard.ime.ui.UndoBarClearance
@@ -119,9 +118,15 @@ import com.wasimaster.wmkeyboard.ime.ui.clock.EmptyState
 import com.wasimaster.wmkeyboard.ime.ui.clock.PillButton
 import com.wasimaster.wmkeyboard.ime.ui.focusRing
 import com.wasimaster.wmkeyboard.ime.ui.frostGlass
+import com.wasimaster.wmkeyboard.ime.ui.kit.LocalPanelHeader
 import com.wasimaster.wmkeyboard.ime.ui.kit.MiniRing
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelField
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelHeaderChips
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelHeaderGap
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelMetrics
 import com.wasimaster.wmkeyboard.ime.ui.kit.kitSpringBouncy
 import com.wasimaster.wmkeyboard.ime.ui.kit.kitSpringGentle
+import com.wasimaster.wmkeyboard.ime.ui.kit.panelHeaderField
 import com.wasimaster.wmkeyboard.ime.ui.kit.popIn
 import com.wasimaster.wmkeyboard.ime.ui.kit.pressScale
 import com.wasimaster.wmkeyboard.ime.ui.maxContrastOn
@@ -260,14 +265,7 @@ private fun TodoTask.dueKind(now: Long, zone: ZoneId): DueKind {
 @Composable
 private fun RowScope.ListHeader(ui: TodoUi, act: (TodoAction) -> Unit) {
     val kb = LocalKbTheme.current
-    Row(
-        modifier = Modifier
-            .weight(1f)
-            .horizontalScroll(rememberScrollState()),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        Spacer(Modifier.width(2.dp))
+    PanelHeaderChips {
         Text(
             if (ui.openCount == 0 && ui.doneCount > 0) {
                 stringResource(R.string.ime_todo_all_done)
@@ -278,8 +276,8 @@ private fun RowScope.ListHeader(ui: TodoUi, act: (TodoAction) -> Unit) {
             fontSize = 12.sp,
             fontWeight = FontWeight.SemiBold,
             maxLines = 1,
+            modifier = Modifier.padding(start = PanelMetrics.TitleInset - LocalPanelHeader.current.lead, end = 2.dp),
         )
-        Spacer(Modifier.width(2.dp))
         // The toggle stays while it is on, so there is always a way to turn it off.
         if (ui.doneCount > 0 || ui.hideDone) {
             ToolPanelChip(stringResource(R.string.ime_todo_hide_done_label), selected = ui.hideDone) { act(TodoAction.ToggleHideDone) }
@@ -287,10 +285,10 @@ private fun RowScope.ListHeader(ui: TodoUi, act: (TodoAction) -> Unit) {
         if (ui.doneCount > 0) {
             ToolPanelChip(stringResource(R.string.ime_todo_clear_done_action)) { act(TodoAction.ClearDone) }
         }
-        Spacer(Modifier.width(2.dp))
     }
     if (ui.sync.enabled) {
         SyncButton(ui, act)
+        PanelHeaderGap()
     }
     ToolCircle(
         slot = IconSlots.forTool(ToolbarTool.SETTINGS),
@@ -311,8 +309,7 @@ private fun SyncButton(ui: TodoUi, act: (TodoAction) -> Unit) {
     IconHint(description) {
         Box(
             modifier = Modifier
-                .padding(horizontal = 1.dp)
-                .size(38.dp)
+                .size(PanelMetrics.HeaderControl)
                 .pressScale(source, kb.motion.any)
                 .clip(CircleShape)
                 .background(if (ui.sync.failed) kb.accent.copy(alpha = if (kb.dark) 0.22f else 0.14f) else Color.Transparent)
@@ -341,7 +338,6 @@ private fun SyncButton(ui: TodoUi, act: (TodoAction) -> Unit) {
 @Composable
 private fun RowScope.TypingHeader(entry: TodoTextEntry, act: (TodoAction) -> Unit) {
     val kb = LocalKbTheme.current
-    val shape = kb.chipShape()
     val placeholder = stringResource(
         when (entry.field) {
             TodoTextField.NEW -> R.string.ime_todo_new_hint
@@ -350,32 +346,19 @@ private fun RowScope.TypingHeader(entry: TodoTextEntry, act: (TodoAction) -> Uni
             TodoTextField.ASK_AI -> R.string.ime_todo_ai_hint
         },
     )
-    Row(
-        modifier = Modifier
-            .weight(1f)
-            .padding(start = 6.dp, end = 4.dp)
-            .clip(shape)
-            .frostGlass(kb, shape, FrostSurface.CHIPS)
-            .background(kb.chip)
-            .chipBorder(kb, shape)
-            .padding(horizontal = 12.dp, vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        SearchQueryText(
-            query = entry.text,
-            placeholder = placeholder,
-            active = true,
-            textColor = kb.suggestionText,
-            placeholderColor = kb.secondaryText,
-            fontSize = 13.sp,
-            modifier = Modifier.weight(1f),
-        )
-    }
+    PanelField(
+        query = entry.text,
+        placeholder = placeholder,
+        active = true,
+        textColor = kb.suggestionText,
+        placeholderColor = kb.secondaryText,
+        modifier = panelHeaderField(),
+    )
     ToolPanelChip(
         stringResource(if (entry.field == TodoTextField.ASK_AI) R.string.ime_todo_ai_send else R.string.ime_todo_done_action),
         selected = true,
     ) { act(TodoAction.TextDone) }
-    Spacer(Modifier.width(4.dp))
+    PanelHeaderGap()
 }
 
 /**

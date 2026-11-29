@@ -57,6 +57,8 @@ import com.wasimaster.wmkeyboard.ime.KeyboardUiState
 import com.wasimaster.wmkeyboard.ime.PanelMode
 import com.wasimaster.wmkeyboard.ime.R
 import com.wasimaster.wmkeyboard.ime.layoutKind
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelHeaderGap
+import com.wasimaster.wmkeyboard.ime.ui.kit.panelTabHeight
 import kotlin.math.abs
 
 /**
@@ -259,7 +261,10 @@ internal fun MediaPanelHost(
                     headerHidden = chrome.collapsed(state),
                     headerActions = {
                         headerSearch()
-                        pill?.invoke()
+                        if (pill != null) {
+                            pill()
+                            PanelHeaderGap()
+                        }
                     },
                 ) {
                     if (searching) {
@@ -300,12 +305,11 @@ internal fun MediaTabsPill(state: KeyboardUiState, onPanelChange: (PanelMode) ->
         state, onPanelChange,
         Modifier
             .width(MediaPillSegmentWidth * count)
-            .height(MediaPillHeight),
+            .height(panelTabHeight()),
     )
 }
 
 private val MediaPillSegmentWidth = 36.dp
-private val MediaPillHeight = 32.dp
 
 /**
  * The switch itself, filling what it is given. A segment for the open panel

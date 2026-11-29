@@ -99,9 +99,12 @@ import com.wasimaster.wmkeyboard.ime.ui.kit.ActionBar
 import com.wasimaster.wmkeyboard.ime.ui.kit.HeroRing
 import com.wasimaster.wmkeyboard.ime.ui.kit.KitAction
 import com.wasimaster.wmkeyboard.ime.ui.kit.PagerDots
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelHeaderGap
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelHeaderLead
 import com.wasimaster.wmkeyboard.ime.ui.kit.ProgressRail
 import com.wasimaster.wmkeyboard.ime.ui.kit.RailStep
 import com.wasimaster.wmkeyboard.ime.ui.kit.animateGlide
+import com.wasimaster.wmkeyboard.ime.ui.kit.panelTabHeight
 import com.wasimaster.wmkeyboard.ime.ui.kit.pressScale
 
 /**
@@ -204,7 +207,7 @@ private fun RowScope.IdleHeader(state: KeyboardUiState) {
         modifier = Modifier.padding(start = 8.dp).weight(1f),
     )
     ProviderChooser(ProviderTool.SPEED_TEST, state.settings)
-    Spacer(Modifier.width(4.dp))
+    PanelHeaderGap()
 }
 
 /** The phases as a rail: Ping, Download, Upload (when the run measures it), and Cancel. */
@@ -229,11 +232,11 @@ private fun RowScope.RunningHeader(state: KeyboardUiState, onAction: (SpeedTestA
             add(RailStep(stringResource(R.string.ime_speed_phase_upload), fractionFor(SpeedTestPhase.UPLOAD), phase == SpeedTestPhase.UPLOAD))
         }
     }
-    Spacer(Modifier.width(6.dp))
+    PanelHeaderLead()
     ProgressRail(steps, animate = kb.motion.any)
     Spacer(Modifier.width(8.dp))
-    PillButton(stringResource(CommonR.string.common_cancel), height = 30.dp, focused = ringed) { onAction(SpeedTestAction.Cancel) }
-    Spacer(Modifier.width(4.dp))
+    PillButton(stringResource(CommonR.string.common_cancel), height = panelTabHeight(), focused = ringed) { onAction(SpeedTestAction.Cancel) }
+    PanelHeaderGap()
 }
 
 /** Where and when the result came from, and Run again. */
@@ -256,8 +259,8 @@ private fun RowScope.DoneHeader(ui: SpeedTestUi, onAction: (SpeedTestAction) -> 
         overflow = TextOverflow.Ellipsis,
         modifier = Modifier.padding(start = 8.dp).weight(1f),
     )
-    PillButton(stringResource(R.string.ime_speed_again), icon = Icons.Outlined.Replay, height = 30.dp, focused = ringed) { onAction(SpeedTestAction.Again) }
-    Spacer(Modifier.width(4.dp))
+    PillButton(stringResource(R.string.ime_speed_again), icon = Icons.Outlined.Replay, height = panelTabHeight(), focused = ringed) { onAction(SpeedTestAction.Again) }
+    PanelHeaderGap()
 }
 
 // ---- idle: the dial is the button ----

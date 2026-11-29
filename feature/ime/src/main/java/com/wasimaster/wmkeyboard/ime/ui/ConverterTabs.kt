@@ -26,6 +26,8 @@ import com.wasimaster.wmkeyboard.core.settings.isUsableTool
 import com.wasimaster.wmkeyboard.core.theme.FrostSurface
 import com.wasimaster.wmkeyboard.ime.PanelMode
 import com.wasimaster.wmkeyboard.ime.R
+import com.wasimaster.wmkeyboard.ime.ui.kit.LocalPanelHeader
+import com.wasimaster.wmkeyboard.ime.ui.kit.panelTabHeight
 
 /**
  * The unit and currency converters as two tabs of one panel (#1268), when
@@ -48,7 +50,8 @@ internal fun ConverterTabs(open: PanelMode, onPanelChange: (PanelMode) -> Unit) 
     val shape = kb.chipShape()
     Row(
         modifier = Modifier
-            .height(32.dp)
+            .padding(start = LocalPanelHeader.current.lead)
+            .height(panelTabHeight())
             .clip(shape)
             .frostGlass(kb, shape, FrostSurface.CHIPS)
             .background(kb.chip)

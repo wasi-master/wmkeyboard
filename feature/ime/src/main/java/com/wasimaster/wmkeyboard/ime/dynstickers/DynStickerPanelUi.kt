@@ -44,13 +44,14 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.AutoAwesome
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Close
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Star
 import com.wasimaster.wmkeyboard.core.stickers.dynamic.SlotRole
-import com.wasimaster.wmkeyboard.core.theme.FrostSurface
 import com.wasimaster.wmkeyboard.ime.R
 import com.wasimaster.wmkeyboard.ime.ui.LocalKbTheme
 import com.wasimaster.wmkeyboard.ime.ui.PermissionRecheck
+import com.wasimaster.wmkeyboard.ime.ui.ToolPanelChip
 import com.wasimaster.wmkeyboard.ime.ui.chipBorder
 import com.wasimaster.wmkeyboard.ime.ui.chipShape
-import com.wasimaster.wmkeyboard.ime.ui.frostGlass
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelMetrics
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelTabs
 import com.wasimaster.wmkeyboard.ime.ui.rememberCentredRow
 
 /**
@@ -70,53 +71,30 @@ internal fun DynFilterRow(ui: DynPanelUi, onAction: (DynAction) -> Unit) {
         }
         if (ui.packs.size > 1) ui.packs.forEach { add(DynStickerController.FILTER_PACK + it.id to it.name) }
     }
-    val kb = LocalKbTheme.current
     val centred = rememberCentredRow()
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .then(centred.viewport)
             .horizontalScroll(centred.scroll)
-            .padding(horizontal = 8.dp, vertical = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+            .padding(horizontal = PanelMetrics.RowInset),
+        horizontalArrangement = Arrangement.spacedBy(PanelMetrics.ChipGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        val shape = kb.chipShape()
-        // The builder first, so a long row of packs cannot scroll it away.
-        Box(
-            modifier = Modifier
-                .clip(shape)
-                .frostGlass(kb, shape, FrostSurface.CHIPS)
-                .background(kb.chip)
-                .chipBorder(kb, shape)
-                .clickable { onAction(DynAction.Create) }
-                .padding(horizontal = 8.dp, vertical = 2.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                Icons.Outlined.AutoAwesome,
-                contentDescription = stringResource(R.string.ime_dynsticker_create_desc),
-                tint = kb.chipText,
-                modifier = Modifier.size(16.dp),
-            )
-        }
-        for ((id, label) in entries) {
-            val active = id == ui.filter
-            Text(
-                label,
-                color = if (active) kb.chipActiveText else kb.chipText,
-                fontSize = 11.sp,
-                fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
-                maxLines = 1,
-                modifier = Modifier
-                    .then(if (active) centred.selected else Modifier)
-                    .clip(shape)
-                    .frostGlass(kb, shape, FrostSurface.CHIPS)
-                    .background(if (active) kb.chipActive else kb.chip)
-                    .chipBorder(kb, shape)
-                    .clickable { onAction(DynAction.Filter(id)) }
-                    .padding(horizontal = 10.dp, vertical = 3.dp),
-            )
+        PanelTabs {
+            // The builder first, so a long row of packs cannot scroll it away.
+            ToolPanelChip(
+                stringResource(R.string.ime_dynsticker_create_desc),
+                icon = Icons.Outlined.AutoAwesome,
+            ) { onAction(DynAction.Create) }
+            for ((id, label) in entries) {
+                val active = id == ui.filter
+                ToolPanelChip(
+                    label,
+                    selected = active,
+                    modifier = if (active) centred.selected else Modifier,
+                ) { onAction(DynAction.Filter(id)) }
+            }
         }
     }
 }

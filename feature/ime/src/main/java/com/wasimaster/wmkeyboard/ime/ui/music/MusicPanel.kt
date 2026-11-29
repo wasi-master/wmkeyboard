@@ -90,6 +90,7 @@ import com.wasimaster.wmkeyboard.ime.ui.clock.EmptyState
 import com.wasimaster.wmkeyboard.ime.ui.clock.PillButton
 import com.wasimaster.wmkeyboard.ime.ui.clock.RoundButton
 import com.wasimaster.wmkeyboard.ime.ui.clock.SectionLabel
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelHeaderChips
 import com.wasimaster.wmkeyboard.ime.ui.swipeTabs
 import java.text.DateFormat
 import java.util.Date
@@ -140,14 +141,7 @@ internal fun MusicPanel(
 @Composable
 private fun RowScope.Header(state: KeyboardUiState, ui: MusicUi, act: (MusicAction) -> Unit) {
     val focused = state.focusedIndex(FocusRegion.CHIPS)
-    Row(
-        modifier = Modifier
-            .weight(1f)
-            .horizontalScroll(rememberScrollState()),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        Spacer(Modifier.width(2.dp))
+    PanelHeaderChips {
         ToolPanelChip(
             stringResource(R.string.ime_music_tab_listen),
             selected = ui.tab == MusicTab.LISTEN || focused == 0,
@@ -160,7 +154,6 @@ private fun RowScope.Header(state: KeyboardUiState, ui: MusicUi, act: (MusicActi
             },
             selected = ui.tab == MusicTab.HISTORY || focused == 1,
         ) { act(MusicAction.Tab(MusicTab.HISTORY)) }
-        Spacer(Modifier.width(2.dp))
     }
     ToolCircle(
         slot = IconSlots.forTool(ToolbarTool.SETTINGS),

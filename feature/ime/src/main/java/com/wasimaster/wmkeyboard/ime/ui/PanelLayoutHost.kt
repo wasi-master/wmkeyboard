@@ -41,6 +41,7 @@ import com.wasimaster.wmkeyboard.ime.KeyboardUiState
 import com.wasimaster.wmkeyboard.ime.PanelMode
 import com.wasimaster.wmkeyboard.ime.layoutKind
 import com.wasimaster.wmkeyboard.ime.R
+import com.wasimaster.wmkeyboard.ime.ui.kit.LocalPanelHeader
 
 /**
  * The panels that are layouts now (issue #63), each hosted here: the grid the
@@ -230,6 +231,22 @@ private fun PanelLayoutSpec.withoutLeadingRow(): PanelLayoutSpec = copy(
 private val EmojiHeaderFields =
     setOf(PanelFieldKind.EMOJI_TABS, PanelFieldKind.EMOJI_SEARCH, PanelFieldKind.MEDIA_TABS)
 
+/**
+ * The sides of a component in the emoji panel's header. The search box starts
+ * and ends where every header's does, so it stays put on the way to the GIFs
+ * and stickers, whose header is the same box (#1634). The tabs keep the two dp
+ * they have between them: they draw no edge for a header's gap to line up.
+ */
+@Composable
+private fun Modifier.emojiHeaderCell(kind: PanelFieldKind, first: Boolean, last: Boolean): Modifier {
+    val header = LocalPanelHeader.current
+    val box = kind == PanelFieldKind.EMOJI_SEARCH
+    return padding(
+        start = if (box && first) header.lead else 2.dp,
+        end = if (box && last) header.gap else 2.dp,
+    )
+}
+
 /** The clipboard components a full-bleed header can carry. */
 private val ClipboardHeaderFields = setOf(PanelFieldKind.CLIPBOARD_SEARCH, PanelFieldKind.CLIPBOARD_VIEW)
 
@@ -326,13 +343,14 @@ private fun EmojiPanelPage(
                         extraHeight = extra,
                         topHandle = handle,
                         headerActions = {
-                            for (key in strip) {
+                            strip.forEachIndexed { index, key ->
+                                val kind = (key.action as KeyAction.Field).kind
                                 Box(
                                     modifier = Modifier
                                         .weight(key.width)
                                         .fillMaxHeight()
-                                        .padding(horizontal = 2.dp),
-                                ) { fields((key.action as KeyAction.Field).kind) }
+                                        .emojiHeaderCell(kind, first = index == 0, last = index == strip.lastIndex),
+                                ) { fields(kind) }
                             }
                         },
                     ) {

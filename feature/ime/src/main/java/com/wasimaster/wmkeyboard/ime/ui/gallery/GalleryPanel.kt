@@ -10,7 +10,6 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,6 +22,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -30,7 +30,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.CircularProgressIndicator
@@ -85,15 +84,19 @@ import com.wasimaster.wmkeyboard.ime.gallery.immich.ImmichLibrary
 import com.wasimaster.wmkeyboard.ime.ui.FullBleedTool
 import com.wasimaster.wmkeyboard.ime.ui.LocalKbTheme
 import com.wasimaster.wmkeyboard.ime.ui.PanelFocusTarget
-import com.wasimaster.wmkeyboard.ime.ui.SearchQueryText
 import com.wasimaster.wmkeyboard.ime.ui.ToolPanelChip
 import com.wasimaster.wmkeyboard.ime.ui.cardShape
 import com.wasimaster.wmkeyboard.ime.ui.chipBorder
 import com.wasimaster.wmkeyboard.ime.ui.clock.Banner
 import com.wasimaster.wmkeyboard.ime.ui.clock.EmptyState
 import com.wasimaster.wmkeyboard.ime.ui.clock.PillButton
-import com.wasimaster.wmkeyboard.ime.ui.clock.RoundButton
 import com.wasimaster.wmkeyboard.ime.ui.clock.clockChip
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelField
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelHeaderButton
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelHeaderChips
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelHeaderGap
+import com.wasimaster.wmkeyboard.ime.ui.kit.panelHeaderField
+import com.wasimaster.wmkeyboard.ime.ui.kit.panelTabHeight
 
 /**
  * The gallery tool (#708): the phone's photos and videos in a sheet that
@@ -236,14 +239,7 @@ private fun motion(state: KeyboardUiState, ms: Int): Int = if (state.settings.re
 /** The header: the album picker, the kind filter, and the sheet's own buttons. */
 @Composable
 private fun RowScope.Header(ui: GalleryUi, act: (GalleryAction) -> Unit, onMore: () -> Unit) {
-    Row(
-        Modifier
-            .weight(1f)
-            .horizontalScroll(rememberScrollState()),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        Spacer(Modifier.width(2.dp))
+    PanelHeaderChips {
         val search = ui.search
         if (search != null) {
             // The query stays up top while its results are the grid: a tap
@@ -256,24 +252,19 @@ private fun RowScope.Header(ui: GalleryUi, act: (GalleryAction) -> Unit, onMore:
                 ToolPanelChip(stringResource(filterLabel(f)), selected = ui.filter == f) { act(GalleryAction.SetFilter(f)) }
             }
         }
-        Spacer(Modifier.width(2.dp))
     }
     if (ui.searchAvailable && ui.search == null) {
-        RoundButton(icon = Icons.Outlined.Search, description = stringResource(R.string.ime_gallery_search_desc), size = 34.dp) {
+        PanelHeaderButton(Icons.Outlined.Search, stringResource(R.string.ime_gallery_search_desc)) {
             act(GalleryAction.SearchFocus)
         }
-        Spacer(Modifier.width(4.dp))
+        PanelHeaderGap()
     }
-    RoundButton(
-        icon = if (ui.expanded) Icons.Outlined.UnfoldLess else Icons.Outlined.UnfoldMore,
-        description = stringResource(if (ui.expanded) R.string.ime_gallery_collapse_desc else R.string.ime_gallery_expand_desc),
-        size = 34.dp,
+    PanelHeaderButton(
+        if (ui.expanded) Icons.Outlined.UnfoldLess else Icons.Outlined.UnfoldMore,
+        stringResource(if (ui.expanded) R.string.ime_gallery_collapse_desc else R.string.ime_gallery_expand_desc),
     ) { act(GalleryAction.ToggleExpanded) }
-    Spacer(Modifier.width(4.dp))
-    RoundButton(icon = Icons.Outlined.MoreVert, description = stringResource(R.string.ime_gallery_more_desc), size = 34.dp) {
-        onMore()
-    }
-    Spacer(Modifier.width(4.dp))
+    PanelHeaderGap()
+    PanelHeaderButton(Icons.Outlined.MoreVert, stringResource(R.string.ime_gallery_more_desc)) { onMore() }
 }
 
 @Composable
@@ -315,34 +306,24 @@ private fun OverflowRow(icon: androidx.compose.ui.graphics.vector.ImageVector, l
 @Composable
 private fun RowScope.TypingHeader(text: String, placeholder: String, act: (GalleryAction) -> Unit, pending: Boolean = false) {
     val kb = LocalKbTheme.current
-    val shape = kb.cardShape()
-    Row(
-        Modifier
-            .weight(1f)
-            .padding(start = 6.dp, end = 4.dp)
-            .clip(shape)
-            .frostGlass(kb, shape, FrostSurface.CARDS)
-            .background(kb.chip)
-            .chipBorder(kb, shape)
-            .padding(horizontal = 12.dp, vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    PanelField(
+        query = text,
+        placeholder = placeholder,
+        active = true,
+        textColor = kb.suggestionText,
+        placeholderColor = kb.secondaryText,
+        modifier = panelHeaderField(),
     ) {
-        SearchQueryText(
-            query = text,
-            placeholder = placeholder,
-            active = true,
-            textColor = kb.suggestionText,
-            placeholderColor = kb.secondaryText,
-            fontSize = 13.sp,
-            modifier = Modifier.weight(1f),
-        )
         if (pending) {
-            Spacer(Modifier.width(6.dp))
-            CircularProgressIndicator(Modifier.size(14.dp), color = kb.secondaryText, strokeWidth = 1.5.dp)
+            CircularProgressIndicator(
+                Modifier.padding(start = 6.dp).size(14.dp),
+                color = kb.secondaryText,
+                strokeWidth = 1.5.dp,
+            )
         }
     }
     ToolPanelChip(stringResource(R.string.ime_gallery_done), selected = true) { act(GalleryAction.TextDone) }
-    Spacer(Modifier.width(4.dp))
+    PanelHeaderGap()
 }
 
 /** A search's query, in place of the album and the filters, with a cross to end it. */
@@ -353,7 +334,8 @@ private fun SearchChip(query: String, onClick: () -> Unit, onClear: () -> Unit) 
         Modifier
             .clockChip(selected = true)
             .clickable(onClick = onClick)
-            .padding(start = 8.dp, end = 4.dp, top = 3.dp, bottom = 3.dp),
+            .heightIn(min = panelTabHeight())
+            .padding(start = 8.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(Icons.Outlined.Search, contentDescription = null, tint = kb.chipActiveText, modifier = Modifier.size(16.dp))
@@ -387,7 +369,8 @@ private fun AlbumChip(album: GalleryAlbum, open: Boolean, onClick: () -> Unit) {
         Modifier
             .clockChip(selected = open)
             .clickable(onClick = onClick)
-            .padding(start = 4.dp, end = 8.dp, top = 3.dp, bottom = 3.dp),
+            .heightIn(min = panelTabHeight())
+            .padding(start = 6.dp, end = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val cover = album.cover

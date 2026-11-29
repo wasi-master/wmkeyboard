@@ -780,6 +780,14 @@ import kotlin.random.Random
 import java.io.File
 import com.wasimaster.wmkeyboard.core.ui.ScrollRail
 import com.wasimaster.wmkeyboard.core.ui.rememberScrollRailState
+import com.wasimaster.wmkeyboard.ime.ui.kit.KitIconButton
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelField
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelFieldButton
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelHeaderGap
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelHeaderRow
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelMetrics
+import com.wasimaster.wmkeyboard.ime.ui.kit.panelFieldHeight
+import com.wasimaster.wmkeyboard.ime.ui.kit.panelHeaderField
 
 /**
  * Fired at pointer-down on any key so feedback (haptics) lands on press,
@@ -14930,7 +14938,7 @@ private fun ToolboxPanel(
                 },
         ) {
             when {
-                searching -> ToolboxHeaderRow(Modifier.height(FullBleedHeaderHeight)) {
+                searching -> PanelHeaderRow {
                     ToolCircle(
                         slot = IconSlots.CHROME_PANEL_BACK,
                         description = stringResource(R.string.ime_panel_back_desc),
@@ -15887,45 +15895,16 @@ private fun RowScope.HeaderSearchPill(
     closeIcon: ImageVector = Icons.Outlined.Close,
 ) {
     val kb = LocalKbTheme.current
-    // Every panel's search bar has the theme's search-bar outline (#1501).
-    val shape = kb.cardShape()
-    Row(
-        modifier = Modifier
-            .weight(1f)
-            .padding(start = 6.dp, end = 4.dp)
-            .clip(shape)
-            .frostGlass(kb, shape, FrostSurface.CHIPS)
-            .background(kb.chip)
-            .padding(start = 12.dp, end = 4.dp, top = 2.dp, bottom = 2.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(
-            leadingIcon,
-            contentDescription = null,
-            modifier = Modifier.size(16.dp),
-            tint = kb.toolbarIcon,
-        )
-        Spacer(Modifier.width(8.dp))
-        SearchQueryText(
-            query = query,
-            placeholder = placeholder,
-            active = true,
-            textColor = kb.modifierKeyText,
-            placeholderColor = kb.toolbarIcon,
-            fontSize = 13.sp,
-            modifier = Modifier.weight(1f),
-        )
-        IconHint(clearDescription) {
-            IconButton(onClick = onClose, modifier = Modifier.size(30.dp)) {
-                Icon(
-                    closeIcon,
-                    contentDescription = clearDescription,
-                    modifier = Modifier.size(16.dp),
-                    tint = kb.toolbarIcon,
-                )
-            }
-        }
-    }
+    PanelField(
+        query = query,
+        placeholder = placeholder,
+        active = true,
+        textColor = kb.modifierKeyText,
+        placeholderColor = kb.toolbarIcon,
+        modifier = panelHeaderField(),
+        icon = leadingIcon,
+        endInset = PanelMetrics.FieldButtonInset,
+    ) { PanelFieldButton(closeIcon, clearDescription, tint = kb.toolbarIcon, onClick = onClose) }
 }
 
 /**
@@ -16681,13 +16660,7 @@ internal fun FullBleedTool(
     ) {
         handle?.invoke()
         MediaHeaderReveal(collapsed = headerHidden) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(FullBleedHeaderHeight)
-                    .padding(horizontal = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
+            PanelHeaderRow {
                 if (showBack) {
                     ToolCircle(
                         slot = IconSlots.CHROME_PANEL_BACK,
@@ -16705,7 +16678,7 @@ internal fun FullBleedTool(
                         // Opened from the tool's name, the name travels here
                         // from where it was tapped (see [rememberPanelTitleMorph]).
                         modifier = Modifier
-                            .padding(start = 8.dp)
+                            .padding(start = PanelMetrics.TitleInset)
                             .then(rememberPanelTitleMorph()),
                     )
                 }
@@ -16719,14 +16692,14 @@ internal fun FullBleedTool(
                 floatingToolFor(state.panel)?.takeIf { !LocalInFloatingBox.current }?.let { tool ->
                     val float = LocalToolFloat.current
                     if (headerActions == null) Spacer(Modifier.weight(1f))
-                    IconButton(onClick = { float(tool) }, modifier = Modifier.size(40.dp)) {
-                        Icon(
-                            Icons.Outlined.PictureInPictureAlt,
-                            contentDescription = stringResource(R.string.ime_applet_pop_out),
-                            tint = kb.secondaryText,
-                            modifier = Modifier.size(20.dp),
-                        )
-                    }
+                    KitIconButton(
+                        Icons.Outlined.PictureInPictureAlt,
+                        stringResource(R.string.ime_applet_pop_out),
+                        onClick = { float(tool) },
+                        size = PanelMetrics.HeaderControl,
+                        iconSize = 20.dp,
+                        tint = kb.secondaryText,
+                    )
                 }
             }
         }
@@ -16763,13 +16736,8 @@ internal fun floatingToolFor(panel: PanelMode): ToolbarTool? = when (panel) {
     else -> null
 }
 
-/**
- * The slim header every full-bleed tool draws, and the floor its height has.
- * Four dp clear of the 38 dp tool circles above and below: at 40 the back
- * button sat on the keyboard's top edge with one dp to spare, which read as
- * no gap at all (#414).
- */
-internal val FullBleedHeaderHeight = 46.dp
+/** The slim header every full-bleed tool draws ([PanelHeaderRow]), and the floor its height has. */
+internal val FullBleedHeaderHeight = PanelMetrics.HeaderHeight
 
 /**
  * The height a panel over the keyboard gets, fitted to the screen by
@@ -18469,6 +18437,7 @@ private fun KeyboardBody(
                         ) {
                             onTypingTestAction(TypingTestAction.Restart)
                         }
+                        PanelHeaderGap()
                     },
                 ) { TypingTestPanel(state, onTypingTestAction) }
                 PanelMode.AI -> FullBleedTool(
@@ -18539,18 +18508,18 @@ private fun KeyboardBody(
                                 selected = true,
                                 modifier = Modifier.focusRing(focusedAction == base),
                             ) { onAiReplace() }
-                            Spacer(Modifier.width(5.dp))
+                            Spacer(Modifier.width(PanelMetrics.ChipGap))
                             ToolPanelChip(
                                 stringResource(R.string.ime_ai_insert),
                                 modifier = Modifier.focusRing(focusedAction == base + 1),
                             ) { onAiInsert() }
-                            Spacer(Modifier.width(5.dp))
+                            Spacer(Modifier.width(PanelMetrics.ChipGap))
                             ToolPanelChip(
                                 stringResource(CommonR.string.common_retry),
                                 modifier = Modifier.focusRing(focusedAction == base + 2),
                                 icon = Icons.Outlined.Refresh,
                             ) { onAiRetry() }
-                            Spacer(Modifier.width(5.dp))
+                            PanelHeaderGap()
                         }
                         ToolCircle(
                             slot = IconSlots.forTool(ToolbarTool.SETTINGS),
@@ -36702,18 +36671,22 @@ internal fun EmojiSearchField(
     val kb = LocalKbTheme.current
     val ink = kb.emojiSearchInk(MaterialTheme.colorScheme.onSurface)
     val quietInk = kb.emojiSearchText?.copy(alpha = 0.7f) ?: MaterialTheme.colorScheme.onSurfaceVariant
+    val clear = onClear?.takeIf { state.emojiQuery.isNotEmpty() }
+    val endsInButton = clear != null || state.emojiSearchActive
     Row(
         modifier = modifier
             // The theme's search-bar outline, as every panel's search bar (#1501).
+            // Its fill and ink are its own; its size is a [PanelField]'s.
             .background(kb.emojiSearchFill(MaterialTheme.colorScheme.surfaceContainer), kb.cardShape())
             .clickable { onEmojiQueryTap() }
-            .padding(horizontal = 12.dp, vertical = 8.dp),
+            .heightIn(min = panelFieldHeight())
+            .padding(start = PanelMetrics.FieldInset, end = if (endsInButton) PanelMetrics.FieldButtonInset else PanelMetrics.FieldInset),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
             Icons.Outlined.Search,
             contentDescription = null,
-            modifier = Modifier.size(18.dp),
+            modifier = Modifier.size(PanelMetrics.FieldIcon),
             tint = quietInk,
         )
         Box(modifier = Modifier.width(8.dp))
@@ -36723,20 +36696,17 @@ internal fun EmojiSearchField(
             active = state.emojiSearchActive,
             textColor = ink,
             placeholderColor = quietInk,
-            fontSize = 14.sp,
+            fontSize = PanelMetrics.FieldText,
             modifier = Modifier.weight(1f),
         )
         // Empties the query in one tap (#907). The backspace beside it edits
         // the app's field, not the query, so it is no way back to the grid.
-        if (onClear != null && state.emojiQuery.isNotEmpty()) {
-            Icon(
+        if (clear != null) {
+            PanelFieldButton(
                 Icons.Outlined.Close,
-                contentDescription = stringResource(R.string.ime_clipboard_search_clear_desc),
-                modifier = Modifier
-                    .padding(start = 8.dp)
-                    .size(18.dp)
-                    .clickable { onClear() },
+                stringResource(R.string.ime_clipboard_search_clear_desc),
                 tint = quietInk,
+                onClick = clear,
             )
         }
         // While searching, the keys type into the query — so an emoji just
@@ -36748,8 +36718,7 @@ internal fun EmojiSearchField(
                 Icons.AutoMirrored.Outlined.Backspace,
                 contentDescription = stringResource(R.string.ime_emoji_search_delete_desc),
                 modifier = Modifier
-                    .padding(start = 8.dp)
-                    .size(18.dp)
+                    .size(PanelMetrics.FieldButton)
                     .pointerInput(
                         state.settings.longPressDelayMs,
                         state.settings.keyRepeat.deleteMs,
@@ -36771,7 +36740,8 @@ internal fun EmojiSearchField(
                                 repeat.cancel()
                             },
                         )
-                    },
+                    }
+                    .padding((PanelMetrics.FieldButton - PanelMetrics.FieldIcon) / 2),
                 tint = quietInk,
             )
         }
@@ -38310,64 +38280,39 @@ internal fun ClipboardSearchField(
     showClose: Boolean = true,
 ) {
     val active = state.clipboardSearchActive
-    val kb = LocalKbTheme.current
-    val fieldShape = kb.cardShape()
-    Row(
-        modifier = modifier
-            .clip(fieldShape)
-            .frostGlass(kb, fieldShape, FrostSurface.CHIPS)
-            .background(kb.chip)
-            .chipBorder(kb, fieldShape)
-            .clickable { onToggle() }
-            .padding(horizontal = 12.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    val accent = LocalKbTheme.current.accent
+    val quiet = MaterialTheme.colorScheme.onSurfaceVariant
+    val showsClose = active && showClose
+    PanelField(
+        query = state.clipboardQuery,
+        placeholder = stringResource(R.string.ime_clipboard_search_hint),
+        active = active,
+        textColor = MaterialTheme.colorScheme.onSurface,
+        placeholderColor = quiet,
+        modifier = modifier,
+        icon = Icons.Outlined.Search,
+        onClick = onToggle,
+        endInset = if (onFilter != null || showsClose) PanelMetrics.FieldButtonInset else PanelMetrics.FieldInset,
     ) {
-        Icon(
-            Icons.Outlined.Search,
-            contentDescription = null,
-            modifier = Modifier.size(18.dp),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Spacer(Modifier.width(8.dp))
-        SearchQueryText(
-            query = state.clipboardQuery,
-            placeholder = stringResource(R.string.ime_clipboard_search_hint),
-            active = active,
-            textColor = MaterialTheme.colorScheme.onSurface,
-            placeholderColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            fontSize = 14.sp,
-            modifier = Modifier.weight(1f),
-        )
         // Which clips, and which way round (#612): its own press, which opens
         // the filter row without starting a search.
         if (onFilter != null) {
-            val filter = stringResource(R.string.ime_clipboard_filter_desc)
-            IconHint(filter, Modifier.padding(start = 8.dp)) {
-                Icon(
-                    Icons.Outlined.FilterList,
-                    contentDescription = filter,
-                    modifier = Modifier
-                        .size(18.dp)
-                        .clip(CircleShape)
-                        .clickable { onFilter() },
-                    tint = if (filterOn) kb.accent else MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+            PanelFieldButton(
+                Icons.Outlined.FilterList,
+                stringResource(R.string.ime_clipboard_filter_desc),
+                tint = if (filterOn) accent else quiet,
+                onClick = onFilter,
+            )
         }
         // Only up while searching (typing is the only way to fill the query,
         // and closing clears it). Clears the filter and hands the keys back.
-        if (active && showClose) {
-            val clear = stringResource(R.string.ime_clipboard_search_clear_desc)
-            IconHint(clear, Modifier.padding(start = 8.dp)) {
-                Icon(
-                    Icons.Outlined.Close,
-                    contentDescription = clear,
-                    modifier = Modifier
-                        .size(18.dp)
-                        .clickable { onToggle() },
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+        if (showsClose) {
+            PanelFieldButton(
+                Icons.Outlined.Close,
+                stringResource(R.string.ime_clipboard_search_clear_desc),
+                tint = quiet,
+                onClick = onToggle,
+            )
         }
     }
 }

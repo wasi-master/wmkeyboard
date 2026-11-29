@@ -74,6 +74,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -124,7 +125,6 @@ import com.wasimaster.wmkeyboard.ime.ui.KbTheme
 import com.wasimaster.wmkeyboard.ime.ui.LocalKbTheme
 import com.wasimaster.wmkeyboard.ime.ui.LocalKeyPressFeedback
 import com.wasimaster.wmkeyboard.ime.ui.PanelFocusTarget
-import com.wasimaster.wmkeyboard.ime.ui.SearchQueryText
 import com.wasimaster.wmkeyboard.ime.ui.ToolPanelChip
 import com.wasimaster.wmkeyboard.ime.ui.cardShape
 import com.wasimaster.wmkeyboard.ime.ui.chipBorder
@@ -133,7 +133,14 @@ import com.wasimaster.wmkeyboard.ime.ui.focusRing
 import com.wasimaster.wmkeyboard.ime.ui.frostGlass
 import com.wasimaster.wmkeyboard.ime.ui.kit.ActionBar
 import com.wasimaster.wmkeyboard.ime.ui.kit.KitAction
+import com.wasimaster.wmkeyboard.ime.ui.kit.LocalPanelHeader
 import com.wasimaster.wmkeyboard.ime.ui.kit.MiniRing
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelField
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelFieldButton
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelHeaderGap
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelHeaderLead
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelMetrics
+import com.wasimaster.wmkeyboard.ime.ui.kit.panelHeaderField
 import com.wasimaster.wmkeyboard.ime.ui.kit.popIn
 import com.wasimaster.wmkeyboard.ime.ui.kit.pressScale
 import com.wasimaster.wmkeyboard.ime.ui.maxContrastOn
@@ -280,40 +287,40 @@ private fun Pages(
 @Composable
 private fun RowScope.ListHeader(ui: WmPassUi, act: (WmPassAction) -> Unit) {
     val kb = LocalKbTheme.current
-    BoxPill(Modifier.weight(1f), onClick = { act(WmPassAction.StartSearch) }) {
-        Icon(Icons.Outlined.Search, contentDescription = null, tint = kb.secondaryText, modifier = Modifier.size(16.dp))
-        Spacer(Modifier.width(8.dp))
-        SearchQueryText(
-            query = ui.query,
-            placeholder = stringResource(R.string.ime_wmpass_search_hint),
-            active = false,
-            textColor = kb.chipText,
-            placeholderColor = kb.secondaryText,
-            fontSize = 13.sp,
-            modifier = Modifier.weight(1f),
-        )
-        if (ui.query.isNotEmpty()) {
-            Icon(
+    val clearable = ui.query.isNotEmpty()
+    PanelField(
+        query = ui.query,
+        placeholder = stringResource(R.string.ime_wmpass_search_hint),
+        active = false,
+        textColor = kb.chipText,
+        placeholderColor = kb.secondaryText,
+        modifier = panelHeaderField(),
+        icon = Icons.Outlined.Search,
+        onClick = { act(WmPassAction.StartSearch) },
+        endInset = if (clearable) PanelMetrics.FieldButtonInset else PanelMetrics.FieldInset,
+    ) {
+        if (clearable) {
+            PanelFieldButton(
                 Icons.Outlined.Close,
-                contentDescription = stringResource(R.string.ime_wmpass_clear_search_desc),
+                stringResource(R.string.ime_wmpass_clear_search_desc),
                 tint = kb.secondaryText,
-                modifier = Modifier.size(16.dp).clickable { act(WmPassAction.ClearSearch) },
-            )
+            ) { act(WmPassAction.ClearSearch) }
         }
     }
-    Spacer(Modifier.width(4.dp))
-    RoundButton(Icons.Outlined.Password, stringResource(R.string.ime_wmpass_generate)) { act(WmPassAction.StartGenerate) }
-    RoundButton(Icons.Outlined.Add, stringResource(R.string.ime_wmpass_add)) { act(WmPassAction.StartAdd) }
-    RoundButton(Icons.Outlined.Lock, stringResource(R.string.ime_wmpass_lock)) { act(WmPassAction.Lock) }
-    Spacer(Modifier.width(2.dp))
+    HeaderButton(Icons.Outlined.Password, stringResource(R.string.ime_wmpass_generate)) { act(WmPassAction.StartGenerate) }
+    PanelHeaderGap()
+    HeaderButton(Icons.Outlined.Add, stringResource(R.string.ime_wmpass_add)) { act(WmPassAction.StartAdd) }
+    PanelHeaderGap()
+    HeaderButton(Icons.Outlined.Lock, stringResource(R.string.ime_wmpass_lock)) { act(WmPassAction.Lock) }
 }
 
 /** Back to the list (or the item), what is open, and the one thing to do with it. */
 @Composable
 private fun RowScope.PageHeader(ui: WmPassUi, act: (WmPassAction) -> Unit) {
     val kb = LocalKbTheme.current
-    RoundButton(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.ime_wmpass_back)) { act(WmPassAction.Back) }
-    Spacer(Modifier.width(6.dp))
+    PanelHeaderLead()
+    HeaderButton(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.ime_wmpass_back)) { act(WmPassAction.Back) }
+    Spacer(Modifier.width(PanelMetrics.TitleInset))
     Text(
         when (ui.page) {
             WmPassPage.ADD -> stringResource(R.string.ime_wmpass_new_login)
@@ -330,12 +337,14 @@ private fun RowScope.PageHeader(ui: WmPassUi, act: (WmPassAction) -> Unit) {
     )
     when (ui.page) {
         WmPassPage.ITEM -> if (!ui.inPass) {
-            RoundButton(Icons.Outlined.OpenInNew, stringResource(R.string.ime_wmpass_open_item)) { act(WmPassAction.OpenInPass) }
+            HeaderButton(Icons.Outlined.OpenInNew, stringResource(R.string.ime_wmpass_open_item)) { act(WmPassAction.OpenInPass) }
         }
-        WmPassPage.GENERATE -> RoundButton(Icons.Outlined.Autorenew, stringResource(R.string.ime_wmpass_another)) { act(WmPassAction.Generate) }
-        else -> ToolPanelChip(stringResource(R.string.ime_wmpass_save), selected = true, enabled = canSave(ui)) { act(WmPassAction.Save) }
+        WmPassPage.GENERATE -> HeaderButton(Icons.Outlined.Autorenew, stringResource(R.string.ime_wmpass_another)) { act(WmPassAction.Generate) }
+        else -> {
+            ToolPanelChip(stringResource(R.string.ime_wmpass_save), selected = true, enabled = canSave(ui)) { act(WmPassAction.Save) }
+            PanelHeaderGap()
+        }
     }
-    Spacer(Modifier.width(4.dp))
 }
 
 /** While the keys type into the panel, the header is the box, then Next, Done or Unlock. */
@@ -343,32 +352,22 @@ private fun RowScope.PageHeader(ui: WmPassUi, act: (WmPassAction) -> Unit) {
 private fun RowScope.TypingHeader(entry: WmPassTextEntry, ui: WmPassUi, act: (WmPassAction) -> Unit) {
     val kb = LocalKbTheme.current
     val masked = entry.field.secret && (entry.field == WmPassTextField.MASTER || !ui.showPassword)
-    BoxPill(Modifier.weight(1f).padding(start = 2.dp)) {
-        Icon(
-            when (entry.field) {
-                WmPassTextField.SEARCH -> Icons.Outlined.Search
-                WmPassTextField.MASTER -> Icons.Outlined.Lock
-                WmPassTextField.PASSWORD, WmPassTextField.NEW_PASSWORD -> Icons.Outlined.Password
-                WmPassTextField.USERNAME -> Icons.Outlined.Person
-                WmPassTextField.WEBSITE -> Icons.Outlined.Link
-                WmPassTextField.NAME -> Icons.Outlined.Tag
-            },
-            contentDescription = null,
-            tint = kb.secondaryText,
-            modifier = Modifier.size(16.dp),
-        )
-        Spacer(Modifier.width(8.dp))
-        SearchQueryText(
-            query = if (masked) "•".repeat(entry.text.length) else entry.text,
-            placeholder = hintFor(entry.field),
-            active = true,
-            textColor = kb.chipText,
-            placeholderColor = kb.secondaryText,
-            fontSize = 13.sp,
-            modifier = Modifier.weight(1f),
-        )
-    }
-    Spacer(Modifier.width(6.dp))
+    PanelField(
+        query = if (masked) "•".repeat(entry.text.length) else entry.text,
+        placeholder = hintFor(entry.field),
+        active = true,
+        textColor = kb.chipText,
+        placeholderColor = kb.secondaryText,
+        modifier = panelHeaderField(),
+        icon = when (entry.field) {
+            WmPassTextField.SEARCH -> Icons.Outlined.Search
+            WmPassTextField.MASTER -> Icons.Outlined.Lock
+            WmPassTextField.PASSWORD, WmPassTextField.NEW_PASSWORD -> Icons.Outlined.Password
+            WmPassTextField.USERNAME -> Icons.Outlined.Person
+            WmPassTextField.WEBSITE -> Icons.Outlined.Link
+            WmPassTextField.NAME -> Icons.Outlined.Tag
+        },
+    )
     when (entry.field) {
         WmPassTextField.MASTER -> ToolPanelChip(
             stringResource(R.string.ime_wmpass_unlock),
@@ -388,7 +387,7 @@ private fun RowScope.TypingHeader(entry: WmPassTextEntry, ui: WmPassUi, act: (Wm
         }
         else -> ToolPanelChip(stringResource(R.string.ime_wmpass_done), selected = true) { act(WmPassAction.TextDone) }
     }
-    Spacer(Modifier.width(4.dp))
+    PanelHeaderGap()
 }
 
 // ---- locked ----
@@ -1397,40 +1396,28 @@ private fun hintFor(field: WmPassTextField): String = when (field) {
 
 // ---- parts ----
 
-/** A rounded box in the chips' look, holding a search or the box being typed in. */
+/** A [RoundButton] at a header's size, with none of the gap the rows' buttons bring. */
 @Composable
-private fun BoxPill(modifier: Modifier, onClick: (() -> Unit)? = null, content: @Composable RowScope.() -> Unit) {
+private fun HeaderButton(icon: ImageVector, label: String, onClick: () -> Unit) =
+    RoundButton(icon, label, size = LocalPanelHeader.current.control.value.toInt(), gap = 0.dp, onClick = onClick)
+
+/** An icon button in the chips' look and shape, naming itself on a hold. */
+@Composable
+private fun RoundButton(icon: ImageVector, label: String, size: Int, gap: Dp = 1.dp, onClick: () -> Unit) {
     val kb = LocalKbTheme.current
     val shape = kb.chipShape()
-    Row(
-        modifier = modifier
-            .clip(shape)
-            .frostGlass(kb, shape, FrostSurface.CHIPS)
-            .background(kb.chip)
-            .chipBorder(kb, shape)
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-            .padding(horizontal = 12.dp, vertical = 7.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        content = content,
-    )
-}
-
-/** A round icon button in the chips' look, naming itself on a hold. */
-@Composable
-private fun RoundButton(icon: ImageVector, label: String, size: Int = 34, onClick: () -> Unit) {
-    val kb = LocalKbTheme.current
     val feedback = LocalKeyPressFeedback.current
     val source = remember { MutableInteractionSource() }
     IconHint(label) {
         Box(
             Modifier
-                .padding(horizontal = 1.dp)
+                .padding(horizontal = gap)
                 .size(size.dp)
                 .pressScale(source, kb.motion.any)
-                .clip(CircleShape)
-                .frostGlass(kb, CircleShape, FrostSurface.CHIPS)
+                .clip(shape)
+                .frostGlass(kb, shape, FrostSurface.CHIPS)
                 .background(kb.chip)
-                .chipBorder(kb, CircleShape)
+                .chipBorder(kb, shape)
                 .clickable(interactionSource = source, indication = null) {
                     feedback()
                     onClick()

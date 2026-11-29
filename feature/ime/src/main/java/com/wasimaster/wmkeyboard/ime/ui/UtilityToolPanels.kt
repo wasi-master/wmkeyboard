@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.annotation.StringRes
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -43,12 +44,10 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Search
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.SwapHoriz
 import androidx.compose.material3.Icon
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.derivedStateOf
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
@@ -113,6 +112,14 @@ import com.wasimaster.wmkeyboard.ime.PanelMode
 import com.wasimaster.wmkeyboard.core.theme.FrostSurface
 import com.wasimaster.wmkeyboard.ime.R
 import com.wasimaster.wmkeyboard.ime.ui.kit.KitIconButton
+import com.wasimaster.wmkeyboard.ime.ui.kit.LocalPanelChipSize
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelChipSize
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelField
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelFieldButton
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelHeaderChips
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelMetrics
+import com.wasimaster.wmkeyboard.ime.ui.kit.panelChipHeight
+import com.wasimaster.wmkeyboard.ime.ui.kit.panelHeaderField
 import com.wasimaster.wmkeyboard.core.ui.DisabledReason
 
 // Shared building blocks for the utility tool panels (symbols, calculator,
@@ -141,14 +148,17 @@ internal fun ToolPanelChip(
     val shape = kb.chipShape()
     // A fixed height with a set line height, as the clipboard's filter chips
     // have (#1536): sized by the text alone, a theme font with tall ascents
-    // made these the larger of the two. Smaller while the panel is short.
-    val compact = LocalCompactToolChips.current
+    // made these the larger of the two. Smaller while the panel is short, and
+    // a header's size in a header or a row of tabs.
+    val chipSize = LocalPanelChipSize.current
+    val compact = chipSize == PanelChipSize.COMPACT
     val fontSize = if (compact) 11.sp else 12.sp
     val lineHeight = if (compact) 13.sp else 14.sp
     IconHint(null, modifier, disabledReason = disabledReason.takeUnless { enabled }) {
         Box(
             modifier = Modifier
-                .height(if (compact) ToolChipCompactHeight else ToolChipHeight)
+                .height(panelChipHeight(chipSize))
+                .widthIn(min = if (chipSize == PanelChipSize.TAB && icon == null) PanelMetrics.TabMinWidth else 0.dp)
                 .clip(shape)
                 .frostGlass(kb, shape, FrostSurface.CHIPS)
                 .background((if (selected) kb.chipActive else kb.chip).dim())
@@ -169,6 +179,8 @@ internal fun ToolPanelChip(
                         lineHeight = lineHeight,
                         fontWeight = FontWeight.Medium,
                         maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
                     )
                     Icon(
                         mark,
@@ -185,6 +197,7 @@ internal fun ToolPanelChip(
                     lineHeight = lineHeight,
                     fontWeight = FontWeight.Medium,
                     maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
         }
@@ -193,15 +206,6 @@ internal fun ToolPanelChip(
 
 /** How far [ToolPanelChip] fades a chip that cannot be tapped. */
 private const val DISABLED_ALPHA = 0.4f
-
-/** A [ToolPanelChip]'s height: the clipboard's filter chips' (#1536). */
-private val ToolChipHeight = 28.dp
-
-/** A [ToolPanelChip]'s height in a panel short of room; see [ChipsShareTheSqueeze]. */
-private val ToolChipCompactHeight = 22.dp
-
-/** Whether [ToolPanelChip]s draw small, set by [ChipsShareTheSqueeze]. */
-internal val LocalCompactToolChips = compositionLocalOf { false }
 
 /**
  * Lays out a panel whose chip rows sit over a keypad (#1536). The keypad
@@ -216,7 +220,10 @@ internal val LocalCompactToolChips = compositionLocalOf { false }
 private fun ChipsShareTheSqueeze(chrome: Dp, keypadRows: Int, content: @Composable () -> Unit) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val compact = maxHeight - chrome < KeypadRowMin * keypadRows
-        CompositionLocalProvider(LocalCompactToolChips provides compact) { content() }
+        CompositionLocalProvider(
+            LocalPanelChipSize provides if (compact) PanelChipSize.COMPACT else PanelChipSize.CHIP,
+            content = content,
+        )
     }
 }
 
@@ -225,7 +232,7 @@ private val KeypadRowMin = 36.dp
 
 /** The gap above a chip row and around the amount row, smaller while the chips are compact. */
 @Composable
-private fun chipRowGap(): Dp = if (LocalCompactToolChips.current) 1.dp else 3.dp
+private fun chipRowGap(): Dp = if (LocalPanelChipSize.current == PanelChipSize.COMPACT) 1.dp else 3.dp
 
 @Composable
 private fun KeypadButton(
@@ -329,18 +336,13 @@ internal fun RowScope.SymbolCategoryChips(
 ) {
     val categoryIds = symbolCategoryIds(state.settings.symbolRecents.isNotEmpty())
     val focusedChip = state.focusedIndex(FocusRegion.CHIPS)
-    Row(
-        modifier = Modifier
-            .weight(1f)
-            .horizontalScroll(rememberScrollState())
-            .padding(horizontal = 6.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
+    val shape = LocalKbTheme.current.chipShape()
+    PanelHeaderChips {
         categoryIds.forEachIndexed { index, id ->
             ToolPanelChip(
                 symbolCategoryName(id),
                 selected = id == selected,
-                modifier = Modifier.focusRing(index == focusedChip, RoundedCornerShape(12.dp)),
+                modifier = Modifier.focusRing(index == focusedChip, shape),
             ) { onSelect(id) }
         }
     }
@@ -681,36 +683,23 @@ private const val UNICODE_SEARCH_DELAY_MS = 150L
 @Composable
 internal fun RowScope.UnicodeSearchBar(state: KeyboardUiState, onClose: () -> Unit) {
     val kb = LocalKbTheme.current
-    Row(
-        modifier = Modifier
-            .weight(1f)
-            .padding(horizontal = 6.dp)
-            .height(32.dp)
-            // The theme's search-bar outline, as every panel's search bar (#1501).
-            .clip(kb.cardShape())
-            .background(kb.modifierKey)
-            .padding(start = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    PanelField(
+        query = state.unicodeQuery.orEmpty(),
+        placeholder = stringResource(R.string.ime_symbols_unicode_search_hint),
+        active = true,
+        textColor = kb.modifierKeyText,
+        placeholderColor = kb.toolbarIcon,
+        modifier = panelHeaderField(),
+        icon = Icons.Outlined.Search,
+        fill = kb.modifierKey,
+        endInset = PanelMetrics.FieldButtonInset,
     ) {
-        Icon(Icons.Outlined.Search, contentDescription = null, modifier = Modifier.size(16.dp), tint = kb.toolbarIcon)
-        Spacer(Modifier.width(8.dp))
-        SearchQueryText(
-            query = state.unicodeQuery.orEmpty(),
-            placeholder = stringResource(R.string.ime_symbols_unicode_search_hint),
-            active = true,
-            textColor = kb.modifierKeyText,
-            placeholderColor = kb.toolbarIcon,
-            fontSize = 13.sp,
-            modifier = Modifier.weight(1f),
+        PanelFieldButton(
+            Icons.Outlined.Close,
+            stringResource(R.string.ime_symbols_unicode_search_close),
+            tint = kb.toolbarIcon,
+            onClick = onClose,
         )
-        IconButton(onClick = onClose, modifier = Modifier.size(30.dp)) {
-            Icon(
-                Icons.Outlined.Close,
-                contentDescription = stringResource(R.string.ime_symbols_unicode_search_close),
-                modifier = Modifier.size(16.dp),
-                tint = kb.toolbarIcon,
-            )
-        }
     }
 }
 
@@ -1563,8 +1552,7 @@ internal fun CurrencyPanel(
                         if (offline) Icons.Outlined.ContentPaste else Icons.Outlined.Refresh,
                         newRatesLabel,
                         onClick = onNewRates,
-                        size = 28.dp,
-                        iconSize = 16.dp,
+                        size = 30.dp,
                         focused = focusedAction == 2,
                     )
                 }

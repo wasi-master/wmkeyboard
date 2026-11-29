@@ -143,6 +143,17 @@ fun safeContainerKind(kind: KeyShapeKind): KeyShapeKind = when (kind) {
 }
 
 /**
+ * The shape a chip draws for the [kind] its theme asks for. A circle becomes a
+ * pill: on a key it is drawn inside the box, so it covers only the middle of
+ * any box up to 1.6 times as wide as it is tall. A chip with a short word is
+ * such a box, so "Chat" was a small circle its letters ran to the edge of,
+ * with gaps either side, beside chips that were pills (#1634). A pill covers
+ * the whole chip and is still a circle on a square one.
+ */
+fun chipOutlineKind(kind: KeyShapeKind): KeyShapeKind =
+    if (kind == KeyShapeKind.CIRCLE) KeyShapeKind.PILL else kind
+
+/**
  * Whether a surface wearing [kind] may also cast a hardware elevation shadow.
  *
  * A shadow is tessellated from the outline, and Skia has two routines for it:

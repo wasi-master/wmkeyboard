@@ -57,6 +57,7 @@ import com.wasimaster.wmkeyboard.ime.R
 import com.wasimaster.wmkeyboard.ime.TextRepeatAction
 import com.wasimaster.wmkeyboard.ime.TextRepeatField
 import com.wasimaster.wmkeyboard.ime.textRepeatSpec
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelMetrics
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -83,7 +84,7 @@ internal fun RowScope.TextRepeatHeaderTabs(state: KeyboardUiState, onAction: (Te
     val focusedTab = state.focusedIndex(FocusRegion.CHIPS)
     Spacer(Modifier.width(4.dp))
     modes.forEachIndexed { index, candidate ->
-        if (index > 0) Spacer(Modifier.width(6.dp))
+        if (index > 0) Spacer(Modifier.width(PanelMetrics.ChipGap))
         ToolPanelChip(
             stringResource(modeLabel(candidate)),
             selected = mode == candidate,

@@ -68,9 +68,11 @@ import com.wasimaster.wmkeyboard.ime.ui.cardShape
 import com.wasimaster.wmkeyboard.ime.ui.chipBorder
 import com.wasimaster.wmkeyboard.ime.ui.clock.EmptyState
 import com.wasimaster.wmkeyboard.ime.ui.clock.PillButton
-import com.wasimaster.wmkeyboard.ime.ui.clock.RoundButton
 import com.wasimaster.wmkeyboard.ime.ui.focusRing
 import com.wasimaster.wmkeyboard.ime.ui.frostGlass
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelHeaderButton
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelHeaderGap
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelHeaderLead
 
 /**
  * What opens the selected day's "On this day" (#1589), or null while it is
@@ -97,7 +99,8 @@ internal fun OnThisDayPill(onClick: () -> Unit, modifier: Modifier = Modifier) {
 @Composable
 internal fun RowScope.OnThisDayHeader(shown: OnThisDayUi?, act: (CalendarAction) -> Unit) {
     val kb = LocalKbTheme.current
-    RoundButton(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.ime_calendar_back_desc), size = 30.dp) {
+    PanelHeaderLead()
+    PanelHeaderButton(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.ime_calendar_back_desc)) {
         act(CalendarAction.OnThisDayBack)
     }
     Spacer(Modifier.width(8.dp))
@@ -112,18 +115,15 @@ internal fun RowScope.OnThisDayHeader(shown: OnThisDayUi?, act: (CalendarAction)
         overflow = TextOverflow.Ellipsis,
         modifier = Modifier.weight(1f),
     )
-    RoundButton(
+    PanelHeaderButton(
         Icons.AutoMirrored.Outlined.KeyboardArrowLeft,
         stringResource(R.string.ime_calendar_previous_day_desc),
-        size = 30.dp,
     ) { act(CalendarAction.OnThisDayStep(-1)) }
-    Spacer(Modifier.width(4.dp))
-    RoundButton(
+    PanelHeaderGap()
+    PanelHeaderButton(
         Icons.AutoMirrored.Outlined.KeyboardArrowRight,
         stringResource(R.string.ime_calendar_next_day_desc),
-        size = 30.dp,
     ) { act(CalendarAction.OnThisDayStep(1)) }
-    Spacer(Modifier.width(4.dp))
 }
 
 /**

@@ -63,11 +63,12 @@ import com.wasimaster.wmkeyboard.ime.ui.chipBorder
 import com.wasimaster.wmkeyboard.ime.ui.clock.Banner
 import com.wasimaster.wmkeyboard.ime.ui.clock.EmptyState
 import com.wasimaster.wmkeyboard.ime.ui.clock.PillButton
-import com.wasimaster.wmkeyboard.ime.ui.clock.RoundButton
 import com.wasimaster.wmkeyboard.ime.ui.clock.clockChip
 import com.wasimaster.wmkeyboard.ime.ui.frostGlass
 import com.wasimaster.wmkeyboard.ime.ui.kit.ActionBar
 import com.wasimaster.wmkeyboard.ime.ui.kit.KitAction
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelHeaderButton
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelHeaderLead
 import com.wasimaster.wmkeyboard.ime.ui.kit.SegmentedPill
 import com.wasimaster.wmkeyboard.ime.ui.kit.popIn
 import com.wasimaster.wmkeyboard.ime.ui.kit.pressScale
@@ -102,7 +103,8 @@ internal fun InviteFace(invite: InviteUi, ui: CalendarUi, animate: Boolean, act:
 @Composable
 internal fun RowScope.InviteHeader(act: (CalendarAction) -> Unit) {
     val kb = LocalKbTheme.current
-    RoundButton(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.ime_calendar_back_desc), size = 30.dp) {
+    PanelHeaderLead()
+    PanelHeaderButton(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.ime_calendar_back_desc)) {
         act(CalendarAction.InviteBack)
     }
     Spacer(Modifier.width(8.dp))

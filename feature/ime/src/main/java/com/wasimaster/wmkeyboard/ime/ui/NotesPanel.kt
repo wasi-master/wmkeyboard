@@ -135,8 +135,14 @@ import com.wasimaster.wmkeyboard.ime.R
 import com.wasimaster.wmkeyboard.ime.aichat.AskAiContext
 import com.wasimaster.wmkeyboard.ime.ui.kit.ActionBar
 import com.wasimaster.wmkeyboard.ime.ui.kit.KitAction
+import com.wasimaster.wmkeyboard.ime.ui.kit.LocalPanelHeader
 import com.wasimaster.wmkeyboard.ime.ui.kit.MiniRing
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelField
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelMetrics
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelTabs
 import com.wasimaster.wmkeyboard.ime.ui.kit.kitSpringGentle
+import com.wasimaster.wmkeyboard.ime.ui.kit.panelHeaderField
+import com.wasimaster.wmkeyboard.ime.ui.kit.panelTabHeight
 import com.wasimaster.wmkeyboard.ime.ui.kit.popIn
 import com.wasimaster.wmkeyboard.ime.ui.kit.pressScale
 import java.util.Calendar
@@ -387,7 +393,7 @@ private fun RowScope.NotesListHeader(
         return
     }
     if (notes.available) {
-        NotesChipRow(state, callbacks, onOpenRoute, Modifier.weight(1f).padding(start = 4.dp, end = 2.dp))
+        NotesChipRow(state, callbacks, onOpenRoute, Modifier.weight(1f).padding(start = LocalPanelHeader.current.lead))
     } else {
         Spacer(Modifier.weight(1f))
     }
@@ -446,28 +452,15 @@ private fun RowScope.NotesEditHeader(state: KeyboardUiState, title: String, titl
     NotesHeaderButton(Icons.Outlined.Check, stringResource(R.string.ime_notes_done_desc), active = true, ringed = ringed == 0) {
         callbacks.onEditDone()
     }
-    Row(
-        modifier = Modifier
-            .weight(1f)
-            .padding(horizontal = 4.dp)
-            .clip(shape)
-            .frostGlass(kb, shape, FrostSurface.CHIPS)
-            .background(kb.chip)
-            .chipBorder(kb, shape)
-            .clickable { callbacks.onEditFocus(NoteEditField.TITLE, null) }
-            .padding(horizontal = 12.dp, vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        SearchQueryText(
-            query = title,
-            placeholder = stringResource(R.string.ime_notes_title_hint),
-            active = titleFocused,
-            textColor = kb.suggestionText,
-            placeholderColor = kb.secondaryText,
-            fontSize = 13.sp,
-            modifier = Modifier.weight(1f),
-        )
-    }
+    PanelField(
+        query = title,
+        placeholder = stringResource(R.string.ime_notes_title_hint),
+        active = titleFocused,
+        textColor = kb.suggestionText,
+        placeholderColor = kb.secondaryText,
+        modifier = panelHeaderField(),
+        onClick = { callbacks.onEditFocus(NoteEditField.TITLE, null) },
+    )
     Text(
         stringResource(CommonR.string.common_cancel),
         color = kb.accent,
@@ -481,7 +474,7 @@ private fun RowScope.NotesEditHeader(state: KeyboardUiState, title: String, titl
     )
 }
 
-/** A round icon button in the header, the size of the tool circles beside it. */
+/** A round icon button in the header, the size of the tool circles beside it, with the gap before it. */
 @Composable
 internal fun NotesHeaderButton(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
@@ -496,8 +489,8 @@ internal fun NotesHeaderButton(
     IconHint(description) {
         Box(
             modifier = Modifier
-                .padding(horizontal = 1.dp)
-                .size(38.dp)
+                .padding(start = LocalPanelHeader.current.gap)
+                .size(PanelMetrics.HeaderControl)
                 .pressScale(source, kb.motion.any)
                 .focusRing(ringed, CircleShape)
                 .clip(CircleShape)
@@ -543,7 +536,7 @@ private fun NotesChipRow(state: KeyboardUiState, callbacks: NotesCallbacks, onOp
     val focusedChip = state.focusedIndex(FocusRegion.CHIPS)
     Row(
         modifier = modifier.horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(5.dp),
+        horizontalArrangement = Arrangement.spacedBy(PanelMetrics.ChipGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         chips.forEachIndexed { index, chip ->
@@ -556,11 +549,13 @@ private fun NotesChipRow(state: KeyboardUiState, callbacks: NotesCallbacks, onOp
                 onLongClick = if (chip.filter is NotesFilter.Tag) ({ onOpenRoute(NOTES_TAGS_ROUTE) }) else null,
             )
         }
-        ToolPanelChip(
-            stringResource(R.string.ime_notes_manage_tags_desc),
-            icon = Icons.Outlined.Label,
-            modifier = Modifier.focusRing(focusedChip == chips.size, kb.chipShape()),
-        ) { onOpenRoute(NOTES_TAGS_ROUTE) }
+        PanelTabs {
+            ToolPanelChip(
+                stringResource(R.string.ime_notes_manage_tags_desc),
+                icon = Icons.Outlined.Label,
+                modifier = Modifier.focusRing(focusedChip == chips.size, kb.chipShape()),
+            ) { onOpenRoute(NOTES_TAGS_ROUTE) }
+        }
     }
 }
 
@@ -2157,7 +2152,8 @@ internal fun NoteTagChip(
                 onClick = onClick,
                 onLongClick = onLongClick?.let { { feedback(); it() } },
             )
-            .padding(horizontal = 10.dp, vertical = 5.dp),
+            .heightIn(min = panelTabHeight())
+            .padding(horizontal = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (colour != null) {

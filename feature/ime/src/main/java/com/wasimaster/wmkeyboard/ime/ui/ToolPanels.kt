@@ -155,6 +155,8 @@ import com.wasimaster.wmkeyboard.ime.calendar.CalendarCallbacks
 import com.wasimaster.wmkeyboard.core.layout.Key
 import com.wasimaster.wmkeyboard.core.layout.KeyAction
 import com.wasimaster.wmkeyboard.core.layout.secondaryLayouts
+import com.wasimaster.wmkeyboard.ime.ui.kit.LocalPanelHeader
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelMetrics
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -1549,37 +1551,25 @@ private fun ThemesTabChips(
     focused: Int? = null,
     modifier: Modifier = Modifier.fillMaxWidth(),
 ) {
-    val kb = LocalKbTheme.current
+    val header = LocalPanelHeader.current
+    val shape = LocalKbTheme.current.chipShape()
     Row(
-        modifier = modifier.padding(horizontal = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        modifier = modifier.padding(start = header.lead, end = header.gap),
+        horizontalArrangement = Arrangement.spacedBy(PanelMetrics.ChipGap),
     ) {
-        val shape = kb.chipShape()
         listOf(
             R.string.ime_themes_tab_themes,
             R.string.ime_themes_tab_icons,
             R.string.ime_themes_tab_emoji,
             R.string.ime_themes_tab_fonts,
         ).forEachIndexed { index, labelRes ->
-            val active = ThemesPanelTab.entries[index] == tab
-            Text(
+            ToolPanelChip(
                 stringResource(labelRes),
-                color = if (active) kb.chipActiveText else kb.chipText,
-                fontSize = 12.sp,
-                fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
-                textAlign = TextAlign.Center,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                selected = ThemesPanelTab.entries[index] == tab,
                 modifier = Modifier
                     .weight(1f)
-                    .clip(shape)
-                    .frostGlass(kb, shape, FrostSurface.CHIPS)
-                    .background(if (active) kb.chipActive else kb.chip)
-                    .chipBorder(kb, shape)
-                    .focusRing(index == focused, shape)
-                    .clickable { onSelect(ThemesPanelTab.entries[index]) }
-                    .padding(horizontal = 12.dp, vertical = 4.dp),
-            )
+                    .focusRing(index == focused, shape),
+            ) { onSelect(ThemesPanelTab.entries[index]) }
         }
     }
 }

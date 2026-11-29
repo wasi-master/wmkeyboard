@@ -119,6 +119,11 @@ import com.wasimaster.wmkeyboard.ime.aichat.AiChatImages
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import com.wasimaster.wmkeyboard.common.R as CommonR
+import com.wasimaster.wmkeyboard.ime.ui.kit.LocalPanelHeader
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelHeaderButton
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelHeaderGap
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelMetrics
+import com.wasimaster.wmkeyboard.ime.ui.kit.panelTabHeight
 
 /*
  * The AI panel's chat mode (#280): a conversation with the model, on the
@@ -149,18 +154,19 @@ internal val AiChatExtraHeight = 200.dp
 /** The header's mode switch. [base] indices 0 and 1 of the ACTIONS region are these two. */
 @Composable
 internal fun AiModeSwitch(state: KeyboardUiState, focusedAction: Int?, onChat: (AiChatAction) -> Unit) {
+    Spacer(Modifier.width(LocalPanelHeader.current.lead))
     ToolPanelChip(
         stringResource(R.string.ime_ai_mode_actions),
         selected = !state.aiChat.open,
         modifier = Modifier.focusRing(focusedAction == 0),
     ) { onChat(AiChatAction.SetMode(chat = false)) }
-    Spacer(Modifier.width(4.dp))
+    Spacer(Modifier.width(PanelMetrics.ChipGap))
     ToolPanelChip(
         stringResource(R.string.ime_ai_mode_chat),
         selected = state.aiChat.open,
         modifier = Modifier.focusRing(focusedAction == 1),
     ) { onChat(AiChatAction.SetMode(chat = true)) }
-    Spacer(Modifier.width(6.dp))
+    Spacer(Modifier.width(PanelMetrics.ChipGap))
 }
 
 /** How many ACTIONS slots [AiChatHeaderActions] draws, after the mode switch. */
@@ -188,13 +194,14 @@ internal fun RowScope.AiChatHeaderActions(
     Row(
         modifier = Modifier
             .weight(1f)
-            .padding(end = 4.dp)
+            .padding(end = LocalPanelHeader.current.gap)
             .clip(shape)
-            .focusRing(focusedAction == base)
             .background(if (state.aiChat.showSessions) kb.chipActive else kb.chip)
             .chipBorder(kb, shape)
+            .focusRing(focusedAction == base, shape)
             .clickable { onChat(AiChatAction.ToggleSessions) }
-            .padding(start = 10.dp, end = 4.dp, top = 5.dp, bottom = 5.dp),
+            .heightIn(min = panelTabHeight())
+            .padding(start = 10.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val ink = if (state.aiChat.showSessions) kb.chipActiveText else kb.chipText
@@ -215,18 +222,18 @@ internal fun RowScope.AiChatHeaderActions(
             modifier = Modifier.size(16.dp),
         )
     }
-    ChatIconButton(
+    PanelHeaderButton(
         Icons.Outlined.Add,
         stringResource(R.string.ime_ai_chat_new),
-        modifier = Modifier.focusRing(focusedAction == base + 1, CircleShape),
+        focused = focusedAction == base + 1,
     ) { onChat(AiChatAction.NewChat) }
-    Spacer(Modifier.width(4.dp))
-    ChatIconButton(
+    PanelHeaderGap()
+    PanelHeaderButton(
         Icons.AutoMirrored.Outlined.OpenInNew,
         stringResource(R.string.ime_ai_chat_open_in_app_desc),
-        modifier = Modifier.focusRing(focusedAction == base + 2, CircleShape),
+        focused = focusedAction == base + 2,
     ) { onChat(AiChatAction.OpenInApp()) }
-    Spacer(Modifier.width(4.dp))
+    PanelHeaderGap()
 }
 
 /** Enter on slot [index] (0-based within the chat's own three) of the header. */

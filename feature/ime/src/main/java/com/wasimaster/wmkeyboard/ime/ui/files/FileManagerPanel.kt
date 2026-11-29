@@ -1,6 +1,5 @@
 package com.wasimaster.wmkeyboard.ime.ui.files
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -47,7 +46,6 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.UnfoldLess
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.UnfoldMore
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.VerticalSplit
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.ViewAgenda
-import com.wasimaster.wmkeyboard.core.theme.FrostSurface
 import com.wasimaster.wmkeyboard.ime.FocusRegion
 import com.wasimaster.wmkeyboard.ime.KeyboardUiState
 import com.wasimaster.wmkeyboard.ime.PanelMode
@@ -61,15 +59,15 @@ import com.wasimaster.wmkeyboard.ime.files.FilesTextField
 import com.wasimaster.wmkeyboard.ime.ui.FullBleedTool
 import com.wasimaster.wmkeyboard.ime.ui.LocalKbTheme
 import com.wasimaster.wmkeyboard.ime.ui.PanelFocusTarget
-import com.wasimaster.wmkeyboard.ime.ui.SearchQueryText
 import com.wasimaster.wmkeyboard.ime.ui.ToolPanelChip
-import com.wasimaster.wmkeyboard.ime.ui.cardShape
-import com.wasimaster.wmkeyboard.ime.ui.chipBorder
 import com.wasimaster.wmkeyboard.ime.ui.clock.EmptyState
 import com.wasimaster.wmkeyboard.ime.ui.clock.PillButton
-import com.wasimaster.wmkeyboard.ime.ui.clock.RoundButton
-import com.wasimaster.wmkeyboard.ime.ui.frostGlass
 import com.wasimaster.wmkeyboard.ime.ui.gallery.trimGalleryImageMemory
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelField
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelHeaderButton
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelHeaderGap
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelMetrics
+import com.wasimaster.wmkeyboard.ime.ui.kit.panelHeaderField
 
 /**
  * The keyboard's file manager: the Files tool of its own (#1267), and what a
@@ -237,7 +235,7 @@ private fun RowScope.Header(ui: FileManagerUi, browsable: Boolean, act: (FileAct
         fontWeight = FontWeight.SemiBold,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
-        modifier = Modifier.weight(1f).padding(start = 6.dp),
+        modifier = Modifier.weight(1f).padding(start = PanelMetrics.TitleInset),
     )
     if (browsable) {
         HeaderButton(Icons.Outlined.Search, stringResource(R.string.ime_files_search_desc)) { act(FileAction.SearchFocus) }
@@ -263,42 +261,32 @@ private fun RowScope.Header(ui: FileManagerUi, browsable: Boolean, act: (FileAct
 
 @Composable
 private fun HeaderButton(icon: androidx.compose.ui.graphics.vector.ImageVector, description: String, onClick: () -> Unit) {
-    RoundButton(icon = icon, description = description, size = 34.dp, onClick = onClick)
-    Spacer(Modifier.width(4.dp))
+    PanelHeaderGap()
+    PanelHeaderButton(icon, description, crowded = true, onClick = onClick)
 }
 
 /** While a box has the keys, the header is the box and a Done. */
 @Composable
 private fun RowScope.TypingHeader(text: String, placeholder: String, pending: Boolean, act: (FileAction) -> Unit) {
     val kb = LocalKbTheme.current
-    val shape = kb.cardShape()
-    Row(
-        Modifier
-            .weight(1f)
-            .padding(start = 6.dp, end = 4.dp)
-            .clip(shape)
-            .frostGlass(kb, shape, FrostSurface.CARDS)
-            .background(kb.chip)
-            .chipBorder(kb, shape)
-            .padding(horizontal = 12.dp, vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    PanelField(
+        query = text,
+        placeholder = placeholder,
+        active = true,
+        textColor = kb.suggestionText,
+        placeholderColor = kb.secondaryText,
+        modifier = panelHeaderField(),
     ) {
-        SearchQueryText(
-            query = text,
-            placeholder = placeholder,
-            active = true,
-            textColor = kb.suggestionText,
-            placeholderColor = kb.secondaryText,
-            fontSize = 13.sp,
-            modifier = Modifier.weight(1f),
-        )
         if (pending) {
-            Spacer(Modifier.width(6.dp))
-            CircularProgressIndicator(Modifier.size(14.dp), color = kb.secondaryText, strokeWidth = 1.5.dp)
+            CircularProgressIndicator(
+                Modifier.padding(start = 6.dp).size(14.dp),
+                color = kb.secondaryText,
+                strokeWidth = 1.5.dp,
+            )
         }
     }
     ToolPanelChip(stringResource(R.string.ime_files_done), selected = true) { act(FileAction.TextDone) }
-    Spacer(Modifier.width(4.dp))
+    PanelHeaderGap()
 }
 
 /**

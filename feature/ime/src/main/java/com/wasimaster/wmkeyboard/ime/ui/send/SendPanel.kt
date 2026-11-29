@@ -51,7 +51,10 @@ import com.wasimaster.wmkeyboard.ime.ui.LocalKbTheme
 import com.wasimaster.wmkeyboard.ime.ui.MotionCrossfade
 import com.wasimaster.wmkeyboard.ime.ui.blockTouches
 import com.wasimaster.wmkeyboard.ime.ui.clock.PillButton
-import com.wasimaster.wmkeyboard.ime.ui.clock.RoundButton
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelHeaderButton
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelHeaderGap
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelMetrics
+import com.wasimaster.wmkeyboard.ime.ui.kit.panelTabHeight
 
 /**
  * The Send files tool's panel (#729). One face at a time, cross-faded: the
@@ -235,13 +238,13 @@ private fun RowScope.SendHeader(face: Face, ui: SendUi, hub: KdeState, local: Se
     when (face) {
         Face.Tray -> {
             HeaderTitle(stringResource(R.string.ime_send_title))
-            RoundButton(Icons.Outlined.History, stringResource(R.string.ime_send_history), size = 30.dp, primary = ui.sheet == SendSheet.HISTORY) {
+            PanelHeaderButton(Icons.Outlined.History, stringResource(R.string.ime_send_history), primary = ui.sheet == SendSheet.HISTORY) {
                 act(SendAction.OpenSheet(if (ui.sheet == SendSheet.HISTORY) null else SendSheet.HISTORY))
             }
-            Spacer(Modifier.width(6.dp))
-            PillButton(stringResource(R.string.ime_send_receive_chip), height = 30.dp) { act(SendAction.LinkFocus) }
-            Spacer(Modifier.width(6.dp))
-            RoundButton(Icons.Outlined.Settings, stringResource(R.string.ime_send_settings_desc), size = 30.dp) { act(SendAction.OpenSettings) }
+            PanelHeaderGap()
+            PillButton(stringResource(R.string.ime_send_receive_chip), height = panelTabHeight()) { act(SendAction.LinkFocus) }
+            PanelHeaderGap()
+            PanelHeaderButton(Icons.Outlined.Settings, stringResource(R.string.ime_send_settings_desc)) { act(SendAction.OpenSettings) }
         }
         Face.Radar -> {
             val count = hub.devices.count { it.reachable }
@@ -250,30 +253,30 @@ private fun RowScope.SendHeader(face: Face, ui: SendUi, hub: KdeState, local: Se
                     if (count == 0) stringResource(R.string.ime_send_devices_count_zero) else pluralStringResource(R.plurals.ime_send_devices_count, count, count),
             )
             if (ui.canScan) {
-                RoundButton(Icons.Outlined.QrCodeScanner, stringResource(R.string.ime_send_direct_scan), size = 30.dp) { act(SendAction.ScanDirect) }
-                Spacer(Modifier.width(6.dp))
+                PanelHeaderButton(Icons.Outlined.QrCodeScanner, stringResource(R.string.ime_send_direct_scan)) { act(SendAction.ScanDirect) }
+                PanelHeaderGap()
             }
             if (ui.nearby.direct == DirectUi.Off) {
-                RoundButton(Icons.Outlined.WifiTethering, stringResource(R.string.ime_send_direct_host), size = 30.dp) { act(SendAction.HostDirect) }
-                Spacer(Modifier.width(6.dp))
+                PanelHeaderButton(Icons.Outlined.WifiTethering, stringResource(R.string.ime_send_direct_host)) { act(SendAction.HostDirect) }
+                PanelHeaderGap()
             }
-            RoundButton(Icons.Outlined.History, stringResource(R.string.ime_send_history), size = 30.dp, primary = ui.sheet == SendSheet.HISTORY) {
+            PanelHeaderButton(Icons.Outlined.History, stringResource(R.string.ime_send_history), primary = ui.sheet == SendSheet.HISTORY) {
                 act(SendAction.OpenSheet(if (ui.sheet == SendSheet.HISTORY) null else SendSheet.HISTORY))
             }
         }
         is Face.SendingLink -> {
             HeaderTitle(stringResource(R.string.ime_send_sending_to, hostText(ui.instance)))
-            PillButton(stringResource(R.string.ime_send_cancel), height = 30.dp) { act(SendAction.Cancel) }
+            PillButton(stringResource(R.string.ime_send_cancel), height = panelTabHeight()) { act(SendAction.Cancel) }
         }
         is Face.SendingNearby -> {
             HeaderTitle(stringResource(R.string.ime_send_sending_to, hub.device(face.deviceId)?.name.orEmpty()))
-            PillButton(stringResource(R.string.ime_send_cancel), height = 30.dp) {
+            PillButton(stringResource(R.string.ime_send_cancel), height = panelTabHeight()) {
                 hub.device(face.deviceId)?.transfers
                     ?.filter { it.outgoing && (it.state == KdeTransferState.WAITING || it.state == KdeTransferState.RUNNING) }
                     ?.forEach { act(SendAction.CancelTransfer(it.id)) }
             }
-            Spacer(Modifier.width(6.dp))
-            PillButton(stringResource(R.string.ime_send_hide), height = 30.dp) { local.hiddenSendKey = face.key.removePrefix("sending-nearby-") }
+            PanelHeaderGap()
+            PillButton(stringResource(R.string.ime_send_hide), height = panelTabHeight()) { local.hiddenSendKey = face.key.removePrefix("sending-nearby-") }
         }
         is Face.Receipt -> {
             Row(Modifier.padding(start = 8.dp).weight(1f), verticalAlignment = Alignment.CenterVertically) {
@@ -289,18 +292,18 @@ private fun RowScope.SendHeader(face: Face, ui: SendUi, hub: KdeState, local: Se
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            PillButton(stringResource(R.string.ime_send_new), height = 30.dp) { act(SendAction.Reset) }
+            PillButton(stringResource(R.string.ime_send_new), height = panelTabHeight()) { act(SendAction.Reset) }
         }
         is Face.Receive -> {
             HeaderTitle(stringResource(R.string.ime_send_receive_from, hostText(face.receive.link.base)))
-            PillButton(stringResource(if (face.receive.done) R.string.ime_send_done else R.string.ime_send_back), height = 30.dp) { act(SendAction.Reset) }
+            PillButton(stringResource(if (face.receive.done) R.string.ime_send_done else R.string.ime_send_back), height = panelTabHeight()) { act(SendAction.Reset) }
         }
         is Face.Failed -> {
             HeaderTitle(stringResource(R.string.ime_send_failed_title))
-            PillButton(stringResource(R.string.ime_send_back), height = 30.dp) { act(SendAction.Reset) }
+            PillButton(stringResource(R.string.ime_send_back), height = panelTabHeight()) { act(SendAction.Reset) }
         }
     }
-    Spacer(Modifier.width(4.dp))
+    if (face != Face.Tray && face != Face.Radar) PanelHeaderGap()
 }
 
 @Composable
@@ -313,7 +316,7 @@ private fun RowScope.HeaderTitle(text: String) {
         fontWeight = FontWeight.SemiBold,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
-        modifier = Modifier.padding(start = 8.dp).weight(1f),
+        modifier = Modifier.padding(start = PanelMetrics.TitleInset).weight(1f),
     )
 }
 

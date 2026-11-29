@@ -88,7 +88,6 @@ import com.wasimaster.wmkeyboard.ime.ui.ClipboardBoxHistory
 import com.wasimaster.wmkeyboard.ime.ui.ClipboardFieldCallbacks
 import com.wasimaster.wmkeyboard.ime.ui.DictionaryHeaderSearchBar
 import com.wasimaster.wmkeyboard.ime.ui.DictionaryPanel
-import com.wasimaster.wmkeyboard.ime.ui.FullBleedHeaderHeight
 import com.wasimaster.wmkeyboard.ime.ui.LocalSearchActions
 import com.wasimaster.wmkeyboard.ime.ui.MediaControlPanel
 import com.wasimaster.wmkeyboard.ime.ui.MediaHeaderSearchBar
@@ -104,6 +103,7 @@ import com.wasimaster.wmkeyboard.ime.WikiTarget
 import com.wasimaster.wmkeyboard.core.settings.ToolbarTool
 import com.wasimaster.wmkeyboard.core.tools.ImageResult
 import com.wasimaster.wmkeyboard.core.tools.WebResult
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelHeaderRow
 
 /**
  * What the floating box (#1155) needs of the keyboard to run a tool's panel
@@ -633,7 +633,7 @@ internal fun AppletPanel(panel: PanelMode, state: KeyboardUiState, callbacks: Ap
             onResume = callbacks.box.onMediaResume,
         )
         PanelMode.DICTIONARY -> Column(Modifier.fillMaxSize()) {
-            BoxSearchHeader {
+            PanelHeaderRow {
                 DictionaryHeaderSearchBar(
                     state = state,
                     onSearchToggle = callbacks.box.onDictionarySearchToggle,
@@ -669,7 +669,7 @@ internal fun AppletPanel(panel: PanelMode, state: KeyboardUiState, callbacks: Ap
             val own = state.panel == PanelMode.NONE
             val shown = if (own) state else state.copy(mediaQuery = "", mediaSearchActive = false)
             Column(Modifier.fillMaxSize()) {
-                BoxSearchHeader {
+                PanelHeaderRow {
                     MediaHeaderSearchBar(
                         state = shown,
                         placeholder = stringResource(
@@ -736,19 +736,6 @@ internal fun AppletPanel(panel: PanelMode, state: KeyboardUiState, callbacks: Ap
         }
         else -> Unit
     }
-}
-
-/** A search tool's header row in the box (#1265): its search bar, at the panel header's height. */
-@Composable
-private fun BoxSearchHeader(content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .height(FullBleedHeaderHeight)
-            .padding(horizontal = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        content = content,
-    )
 }
 
 private val IdleTranslate = TranslateCallbacks()

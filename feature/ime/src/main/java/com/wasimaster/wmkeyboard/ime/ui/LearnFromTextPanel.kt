@@ -51,6 +51,10 @@ import com.wasimaster.wmkeyboard.ime.LearnFromTextUi
 import com.wasimaster.wmkeyboard.ime.LearnRow
 import com.wasimaster.wmkeyboard.ime.PanelMode
 import com.wasimaster.wmkeyboard.ime.R
+import com.wasimaster.wmkeyboard.ime.ui.kit.LocalPanelHeader
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelHeaderChips
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelHeaderGap
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelMetrics
 
 /** What the Learn from text panel hands back (#174); one bundle, see [ToolHoldCallbacks]. */
 data class LearnFromTextCallbacks(
@@ -155,14 +159,7 @@ private fun RowScope.ListHeader(
     callbacks: LearnFromTextCallbacks,
 ) {
     val kb = LocalKbTheme.current
-    Row(
-        modifier = Modifier
-            .weight(1f)
-            .horizontalScroll(rememberScrollState()),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        Spacer(Modifier.width(2.dp))
+    PanelHeaderChips {
         Text(
             if (ui.scanning) {
                 stringResource(R.string.ime_tool_learn_from_text)
@@ -172,6 +169,7 @@ private fun RowScope.ListHeader(
             color = kb.secondaryText,
             fontSize = 12.sp,
             maxLines = 1,
+            modifier = Modifier.padding(start = PanelMetrics.TitleInset - LocalPanelHeader.current.lead),
         )
         if (!ui.scanning && !ui.blocked) {
             if (ui.rows.isNotEmpty()) {
@@ -208,7 +206,6 @@ private fun RowScope.ListHeader(
                 modifier = Modifier.focusRing(if (ui.rows.isNotEmpty()) focusedChip == 3 else focusedChip == 1, kb.chipShape()),
             ) { callbacks.onAdd() }
         }
-        Spacer(Modifier.width(4.dp))
     }
 }
 
@@ -216,13 +213,13 @@ private fun RowScope.ListHeader(
 private fun RowScope.EditHeader(ui: LearnFromTextUi, callbacks: LearnFromTextCallbacks) {
     Spacer(Modifier.weight(1f))
     ToolPanelChip(stringResource(com.wasimaster.wmkeyboard.common.R.string.common_cancel)) { callbacks.onEditCancel() }
-    Spacer(Modifier.width(6.dp))
+    Spacer(Modifier.width(PanelMetrics.ChipGap))
     ToolPanelChip(
         stringResource(R.string.ime_learn_edit_done_action),
         selected = true,
         enabled = ui.editValid,
     ) { callbacks.onEditDone() }
-    Spacer(Modifier.width(4.dp))
+    PanelHeaderGap()
 }
 
 @Composable

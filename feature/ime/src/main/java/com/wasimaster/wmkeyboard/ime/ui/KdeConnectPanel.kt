@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -38,6 +39,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import com.wasimaster.wmkeyboard.core.icons.IconSlots
 import com.wasimaster.wmkeyboard.core.ui.DisabledReason
 import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.KeyboardArrowLeft
 import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.KeyboardArrowRight
@@ -53,7 +55,6 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Laptop
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Phonelink
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Repeat
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.RepeatOne
-import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Settings
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Shuffle
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Smartphone
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Tablet
@@ -110,6 +111,7 @@ import com.wasimaster.wmkeyboard.core.kdeconnect.KdeTransferState
 import com.wasimaster.wmkeyboard.core.media.MediaSnapshot
 import com.wasimaster.wmkeyboard.core.netlog.InternetPermission
 import com.wasimaster.wmkeyboard.core.netlog.OfflineBuild
+import com.wasimaster.wmkeyboard.core.settings.ToolbarTool
 import com.wasimaster.wmkeyboard.core.theme.FrostSurface
 import com.wasimaster.wmkeyboard.ime.FocusRegion
 import com.wasimaster.wmkeyboard.ime.KdeAction
@@ -119,6 +121,9 @@ import com.wasimaster.wmkeyboard.ime.KeyboardUiState
 import com.wasimaster.wmkeyboard.ime.PanelMode
 import com.wasimaster.wmkeyboard.ime.R
 import com.wasimaster.wmkeyboard.ime.kdeconnect.KdeConnectHub
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelHeaderGap
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelMetrics
+import com.wasimaster.wmkeyboard.ime.ui.kit.panelTabHeight
 import kotlinx.coroutines.delay
 
 /** How tall the panel stays while the key rows are up under it, typing on the computer. */
@@ -252,21 +257,19 @@ internal fun RowScope.KdeHeaderActions(state: KeyboardUiState, onKde: (KdeAction
         fontSize = 13.sp,
         fontWeight = FontWeight.Medium,
         maxLines = 1,
-        modifier = Modifier.padding(start = 8.dp, end = 8.dp),
+        modifier = Modifier.padding(horizontal = PanelMetrics.TitleInset),
     )
     Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
         if (enabled && (device != null || hub.devices.isNotEmpty())) {
             DeviceChip(kb, state, device, onKde)
         }
     }
-    Spacer(Modifier.width(6.dp))
-    Box(
-        modifier = Modifier.size(30.dp).clip(CircleShape).background(kb.toolCircle)
-            .clickable { onKde(KdeAction.OpenSettings) },
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(Icons.Outlined.Settings, stringResource(R.string.ime_kde_settings), tint = kb.toolbarIcon, modifier = Modifier.size(16.dp))
-    }
+    PanelHeaderGap()
+    ToolCircle(
+        slot = IconSlots.forTool(ToolbarTool.SETTINGS),
+        description = stringResource(R.string.ime_kde_settings),
+        active = false,
+    ) { onKde(KdeAction.OpenSettings) }
 }
 
 @Composable
@@ -278,7 +281,8 @@ private fun DeviceChip(kb: KbTheme, state: KeyboardUiState, device: KdeDevice?, 
             .background(if (state.kde.showDevices) kb.chipActive else kb.chip)
             .chipBorder(kb, kb.chipShape())
             .clickable { onKde(KdeAction.ShowDevices(!state.kde.showDevices)) }
-            .padding(horizontal = 10.dp, vertical = 6.dp),
+            .heightIn(min = panelTabHeight())
+            .padding(horizontal = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val tint = if (state.kde.showDevices) kb.chipActiveText else kb.chipText

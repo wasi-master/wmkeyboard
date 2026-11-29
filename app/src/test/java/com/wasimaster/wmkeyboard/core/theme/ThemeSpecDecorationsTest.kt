@@ -151,6 +151,16 @@ class ThemeSpecDecorationsTest {
     }
 
     @Test
+    fun `a circle chip is a pill and every other chip shape is its own`() {
+        // A short word's chip is under 1.6 times as wide as it is tall, so a
+        // circle covered only its middle, beside longer chips that were pills.
+        assertEquals(KeyShapeKind.PILL, chipOutlineKind(KeyShapeKind.CIRCLE))
+        for (kind in KeyShapeKind.entries - KeyShapeKind.CIRCLE) {
+            assertEquals(kind, chipOutlineKind(kind))
+        }
+    }
+
+    @Test
     fun `the circle shape only inscribes a circle in a roughly square box`() {
         // A key is square enough to take the circle it is named for …
         assertFalse(circleBecomesStadium(width = 40f, height = 48f))

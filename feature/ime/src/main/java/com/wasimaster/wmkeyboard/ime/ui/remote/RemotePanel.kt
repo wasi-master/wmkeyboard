@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -77,6 +76,7 @@ import com.wasimaster.wmkeyboard.ime.ui.ToolCircle
 import com.wasimaster.wmkeyboard.ime.ui.ToolPanelChip
 import com.wasimaster.wmkeyboard.ime.ui.clock.EmptyState
 import com.wasimaster.wmkeyboard.ime.ui.clock.PillButton
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelHeaderChips
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -118,12 +118,7 @@ internal fun RemotePanel(
 
 @Composable
 private fun RowScope.Header(ui: RemoteUi, act: (RemoteAction) -> Unit) {
-    Row(
-        modifier = Modifier.weight(1f).horizontalScroll(rememberScrollState()),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        Spacer(Modifier.width(2.dp))
+    PanelHeaderChips {
         ui.devices.forEach { device ->
             ToolPanelChip(device.name, selected = device.id == ui.current?.id) { act(RemoteAction.Select(device.id)) }
         }

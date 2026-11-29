@@ -152,6 +152,11 @@ import com.wasimaster.wmkeyboard.ime.MediaUi
 import com.wasimaster.wmkeyboard.ime.R
 import com.wasimaster.wmkeyboard.ime.SearchTab
 import com.wasimaster.wmkeyboard.ime.WebSearchUi
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelField
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelFieldButton
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelMetrics
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelTabs
+import com.wasimaster.wmkeyboard.ime.ui.kit.panelHeaderField
 import okhttp3.OkHttpClient
 
 // ---- shared bits ----
@@ -613,36 +618,20 @@ internal fun RowScope.MediaHeaderSearchBar(
     val kb = LocalKbTheme.current
     val activeHint = activePlaceholder ?: stringResource(R.string.ime_media_search_active_hint)
     val onCredits = LocalSearchActions.current.onCredits
-    val shape = kb.cardShape()
-    Row(
-        modifier = Modifier
-            .weight(1f)
-            .padding(start = 6.dp, end = 4.dp)
-            .clip(shape)
-            .frostGlass(kb, shape, FrostSurface.CHIPS)
-            .background(kb.chip)
-            .chipBorder(kb, shape)
-            .focusRing(focused, shape)
-            .clickable { onQueryTap() }
-            .padding(horizontal = 12.dp, vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    val clear = onClear?.takeIf { query.isNotEmpty() }
+    PanelField(
+        query = query,
+        placeholder = if (active) activeHint else placeholder,
+        active = active,
+        textColor = kb.suggestionText,
+        placeholderColor = kb.secondaryText,
+        modifier = panelHeaderField(),
+        icon = Icons.Outlined.Search,
+        iconTint = kb.toolbarIcon,
+        focused = focused,
+        onClick = onQueryTap,
+        endInset = if (clear != null) PanelMetrics.FieldButtonInset else PanelMetrics.FieldInset,
     ) {
-        Icon(
-            Icons.Outlined.Search,
-            contentDescription = null,
-            modifier = Modifier.size(16.dp),
-            tint = kb.toolbarIcon,
-        )
-        Spacer(Modifier.width(8.dp))
-        SearchQueryText(
-            query = query,
-            placeholder = if (active) activeHint else placeholder,
-            active = active,
-            textColor = kb.suggestionText,
-            placeholderColor = kb.secondaryText,
-            fontSize = 13.sp,
-            modifier = Modifier.weight(1f),
-        )
         if (attribution != null) {
             Text(
                 attribution,
@@ -660,20 +649,19 @@ internal fun RowScope.MediaHeaderSearchBar(
             )
         }
         if (logo != null) ProviderLogo(logo, height = 8.dp, modifier = Modifier.padding(start = 6.dp))
-        if (onClear != null && query.isNotEmpty()) {
-            IconHint(stringResource(R.string.ime_clipboard_search_clear_desc)) {
-                Icon(
-                    Icons.Outlined.Close,
-                    contentDescription = stringResource(R.string.ime_clipboard_search_clear_desc),
-                    modifier = Modifier
-                        .padding(start = 6.dp)
-                        .size(16.dp)
-                        .clickable { onClear() },
-                    tint = kb.toolbarIcon,
-                )
-            }
-        }
+        if (clear != null) FieldClearButton(clear)
     }
+}
+
+/** The ✕ at the end of a search box, which empties it. */
+@Composable
+internal fun FieldClearButton(onClear: () -> Unit) {
+    PanelFieldButton(
+        Icons.Outlined.Close,
+        stringResource(R.string.ime_clipboard_search_clear_desc),
+        tint = LocalKbTheme.current.toolbarIcon,
+        onClick = onClear,
+    )
 }
 
 /**
@@ -700,56 +688,29 @@ private fun MediaSearchBar(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 8.dp, vertical = 4.dp),
+            // Nothing under it: the rows and the grid below set their own gap.
+            .padding(start = PanelMetrics.RowInset, top = PanelMetrics.RowGap, end = PanelMetrics.RowInset),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        val shape = kb.cardShape()
-        Row(
-            modifier = Modifier
-                .weight(1f)
-                .clip(shape)
-                .frostGlass(kb, shape, FrostSurface.CHIPS)
-                .background(kb.chip)
-                .chipBorder(kb, shape)
-                .focusRing(focused, shape)
-                .clickable { onQueryTap() }
-                .padding(horizontal = 12.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(
-                Icons.Outlined.Search,
-                contentDescription = null,
-                modifier = Modifier.size(18.dp),
-                tint = kb.toolbarIcon,
-            )
-            Spacer(Modifier.width(8.dp))
-            SearchQueryText(
-                query = state.mediaQuery,
-                placeholder = if (state.mediaSearchActive) {
-                    stringResource(R.string.ime_media_search_active_hint)
-                } else {
-                    placeholder
-                },
-                active = state.mediaSearchActive,
-                textColor = kb.suggestionText,
-                placeholderColor = kb.secondaryText,
-                fontSize = 14.sp,
-                modifier = Modifier.weight(1f),
-            )
-            if (onClear != null && state.mediaQuery.isNotEmpty()) {
-                IconHint(stringResource(R.string.ime_clipboard_search_clear_desc)) {
-                    Icon(
-                        Icons.Outlined.Close,
-                        contentDescription = stringResource(R.string.ime_clipboard_search_clear_desc),
-                        modifier = Modifier
-                            .padding(start = 6.dp)
-                            .size(18.dp)
-                            .clickable { onClear() },
-                        tint = kb.toolbarIcon,
-                    )
-                }
-            }
-        }
+        val clear = onClear?.takeIf { state.mediaQuery.isNotEmpty() }
+        PanelField(
+            query = state.mediaQuery,
+            placeholder = if (state.mediaSearchActive) {
+                stringResource(R.string.ime_media_search_active_hint)
+            } else {
+                placeholder
+            },
+            active = state.mediaSearchActive,
+            textColor = kb.suggestionText,
+            placeholderColor = kb.secondaryText,
+            modifier = Modifier.weight(1f),
+            icon = Icons.Outlined.Search,
+            iconTint = kb.toolbarIcon,
+            focused = focused,
+            onClick = onQueryTap,
+            endInset = if (clear != null) PanelMetrics.FieldButtonInset else PanelMetrics.FieldInset,
+            end = clear?.let { { FieldClearButton(it) } },
+        )
         if (attribution != null) {
             Text(
                 attribution,
@@ -846,12 +807,14 @@ private fun MeteredNotice(canAllow: Boolean, onAllow: () -> Unit) {
  * for as long as that field is focused.
  */
 @Composable
-private fun MediaUnsupportedNotice(stickers: Boolean) {
+private fun MediaUnsupportedNotice(stickers: Boolean, underRow: Boolean) {
     val kb = LocalKbTheme.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 8.dp, vertical = 4.dp)
+            // Under a header there is nothing to add: its own four dp are the gap.
+            .padding(horizontal = PanelMetrics.RowInset)
+            .padding(top = if (underRow) PanelMetrics.RowGap else 0.dp)
             .clip(kb.cardShape())
             .frostGlass(kb, kb.cardShape(), FrostSurface.CARDS)
             .background(kb.chip)
@@ -1262,7 +1225,9 @@ internal fun GifPanel(
             val unsupported = !state.acceptsRichMedia
             // Not while the search box is up — the panel is squeezed to a couple
             // of rows there, and the notice is waiting when the results land.
-            if (unsupported && !state.mediaSearchActive) MediaUnsupportedNotice(stickers)
+            if (unsupported && !state.mediaSearchActive) {
+                MediaUnsupportedNotice(stickers, underRow = !fullBleed || chips.isNotEmpty() || canAdd)
+            }
             // Weighted, so the results, the notices and the spinner fill
             // whatever the rows above leave.
             Box(
@@ -1398,7 +1363,7 @@ private fun FavouritesStar(on: Boolean, onClick: () -> Unit) {
     val shape = kb.chipShape()
     Box(
         modifier = Modifier
-            .size(36.dp)
+            .size(PanelMetrics.HeaderControl)
             .clip(shape)
             .frostGlass(kb, shape, FrostSurface.CHIPS)
             .background(if (on) kb.chipActive else kb.chip)
@@ -1501,37 +1466,26 @@ private fun GifSourceChips(
     /** Opens the sticker generator: a second chip beside [onAdd]'s. */
     onCreate: (() -> Unit)? = null,
 ) {
-    val kb = LocalKbTheme.current
+    val shape = LocalKbTheme.current.chipShape()
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+            .padding(horizontal = PanelMetrics.RowInset),
+        horizontalArrangement = Arrangement.spacedBy(PanelMetrics.ChipGap),
     ) {
-        val shape = kb.chipShape()
-        chips.forEachIndexed { index, chip ->
-            val active = index == selectedIndex
-            Text(
-                chip.name.ifBlank { stringResource(chip.labelRes) },
-                color = if (active) kb.chipActiveText else kb.chipText,
-                fontSize = 12.sp,
-                fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
-                textAlign = TextAlign.Center,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier
-                    .weight(1f)
-                    .clip(shape)
-                    .frostGlass(kb, shape, FrostSurface.CHIPS)
-                    .background(if (active) kb.chipActive else kb.chip)
-                    .chipBorder(kb, shape)
-                    .focusRing(index == focused, shape)
-                    .clickable { onSelect(chip.key) }
-                    .padding(horizontal = 12.dp, vertical = 4.dp),
-            )
+        PanelTabs {
+            chips.forEachIndexed { index, chip ->
+                ToolPanelChip(
+                    chip.name.ifBlank { stringResource(chip.labelRes) },
+                    selected = index == selectedIndex,
+                    modifier = Modifier
+                        .weight(1f)
+                        .focusRing(index == focused, shape),
+                ) { onSelect(chip.key) }
+            }
+            if (onAdd != null) StickerAddChip(onAdd)
+            if (onCreate != null) StickerAddChip(onCreate, create = true)
         }
-        if (onAdd != null) StickerAddChip(onAdd, verticalPadding = 4.dp)
-        if (onCreate != null) StickerAddChip(onCreate, verticalPadding = 4.dp, create = true)
     }
 }
 
@@ -1541,26 +1495,12 @@ private fun GifSourceChips(
  * generator instead.
  */
 @Composable
-private fun StickerAddChip(onAdd: () -> Unit, verticalPadding: Dp, create: Boolean = false) {
-    val kb = LocalKbTheme.current
-    val shape = kb.chipShape()
-    Box(
-        modifier = Modifier
-            .clip(shape)
-            .frostGlass(kb, shape, FrostSurface.CHIPS)
-            .background(kb.chip)
-            .chipBorder(kb, shape)
-            .clickable { onAdd() }
-            .padding(horizontal = 10.dp, vertical = verticalPadding),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(
-            if (create) Icons.Outlined.AutoAwesome else Icons.Outlined.Add,
-            contentDescription = stringResource(if (create) R.string.ime_sticker_create_desc else R.string.ime_sticker_add_desc),
-            modifier = Modifier.size(16.dp),
-            tint = kb.chipText,
-        )
-    }
+private fun StickerAddChip(onAdd: () -> Unit, create: Boolean = false) {
+    ToolPanelChip(
+        stringResource(if (create) R.string.ime_sticker_create_desc else R.string.ime_sticker_add_desc),
+        icon = if (create) Icons.Outlined.AutoAwesome else Icons.Outlined.Add,
+        onClick = onAdd,
+    )
 }
 
 /**
@@ -1577,35 +1517,25 @@ private fun GifCategoryChips(
     onSelect: (String) -> Unit,
     focused: Int? = null,
 ) {
-    val kb = LocalKbTheme.current
+    val shape = LocalKbTheme.current.chipShape()
     val listState = rememberLazyListState()
     ScrollFocusIntoView(focused) { listState.animateScrollToItem(it) }
-    LazyRow(
-        state = listState,
-        modifier = Modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        itemsIndexed(categories, key = { _, category -> category.term }) { index, category ->
-            // Trending carries the blank term, so it is the active chip
-            // exactly when no category is.
-            val active = category.term == selected.orEmpty()
-            val shape = kb.chipShape()
-            Text(
-                categoryLabel(category),
-                color = if (active) kb.chipActiveText else kb.chipText,
-                fontSize = 11.sp,
-                fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
-                maxLines = 1,
-                modifier = Modifier
-                    .clip(shape)
-                    .frostGlass(kb, shape, FrostSurface.CHIPS)
-                    .background(if (active) kb.chipActive else kb.chip)
-                    .chipBorder(kb, shape)
-                    .focusRing(index == focused, shape)
-                    .clickable { onSelect(category.term) }
-                    .padding(horizontal = 10.dp, vertical = 3.dp),
-            )
+    PanelTabs {
+        LazyRow(
+            state = listState,
+            modifier = Modifier.fillMaxWidth(),
+            contentPadding = PaddingValues(horizontal = PanelMetrics.RowInset),
+            horizontalArrangement = Arrangement.spacedBy(PanelMetrics.ChipGap),
+        ) {
+            itemsIndexed(categories, key = { _, category -> category.term }) { index, category ->
+                ToolPanelChip(
+                    categoryLabel(category),
+                    // Trending carries the blank term, so it is the active chip
+                    // exactly when no category is.
+                    selected = category.term == selected.orEmpty(),
+                    modifier = Modifier.focusRing(index == focused, shape),
+                ) { onSelect(category.term) }
+            }
         }
     }
 }
@@ -1631,37 +1561,23 @@ private fun StickerPackChips(
     onAdd: (() -> Unit)?,
     onCreate: (() -> Unit)? = null,
 ) {
-    val kb = LocalKbTheme.current
+    val allLabel = stringResource(R.string.ime_sticker_pack_all_label)
+    // A single pack has nothing to filter.
+    val entries = if (packs.size < 2) emptyList() else listOf<Pair<String?, String>>(null to allLabel) + packs.map { it.id to it.name }
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .horizontalScroll(rememberScrollState())
-            .padding(horizontal = 8.dp, vertical = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+            .padding(horizontal = PanelMetrics.RowInset),
+        horizontalArrangement = Arrangement.spacedBy(PanelMetrics.ChipGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        val shape = kb.chipShape()
-        if (onAdd != null) StickerAddChip(onAdd, verticalPadding = 2.dp)
-        if (onCreate != null) StickerAddChip(onCreate, verticalPadding = 2.dp, create = true)
-        if (packs.size < 2) return@Row
-        val allLabel = stringResource(R.string.ime_sticker_pack_all_label)
-        val entries = listOf<Pair<String?, String>>(null to allLabel) + packs.map { it.id to it.name }
-        for ((id, label) in entries) {
-            val active = id == selected
-            Text(
-                label,
-                color = if (active) kb.chipActiveText else kb.chipText,
-                fontSize = 11.sp,
-                fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
-                maxLines = 1,
-                modifier = Modifier
-                    .clip(shape)
-                    .frostGlass(kb, shape, FrostSurface.CHIPS)
-                    .background(if (active) kb.chipActive else kb.chip)
-                    .chipBorder(kb, shape)
-                    .clickable { onSelect(id) }
-                    .padding(horizontal = 10.dp, vertical = 3.dp),
-            )
+        PanelTabs {
+            if (onAdd != null) StickerAddChip(onAdd)
+            if (onCreate != null) StickerAddChip(onCreate, create = true)
+            for ((id, label) in entries) {
+                ToolPanelChip(label, selected = id == selected) { onSelect(id) }
+            }
         }
     }
 }
@@ -2276,41 +2192,23 @@ private fun SearchTabChips(state: KeyboardUiState, actions: SearchActions, modif
     Row(
         modifier = modifier
             .horizontalScroll(rememberScrollState())
-            .padding(horizontal = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+            .padding(horizontal = PanelMetrics.RowInset),
+        horizontalArrangement = Arrangement.spacedBy(PanelMetrics.ChipGap),
     ) {
-        SearchChip(stringResource(R.string.ime_search_tab_all), tab == SearchTab.ALL && category == null) {
-            actions.onCategory(null)
-        }
-        for (name in categories) {
-            SearchChip(SearxClient.categoryLabel(name), tab == SearchTab.ALL && category == name) {
-                actions.onCategory(name)
+        PanelTabs {
+            ToolPanelChip(stringResource(R.string.ime_search_tab_all), tab == SearchTab.ALL && category == null) {
+                actions.onCategory(null)
+            }
+            for (name in categories) {
+                ToolPanelChip(SearxClient.categoryLabel(name), tab == SearchTab.ALL && category == name) {
+                    actions.onCategory(name)
+                }
+            }
+            ToolPanelChip(stringResource(R.string.ime_search_tab_images), tab == SearchTab.IMAGES) {
+                actions.onTab(SearchTab.IMAGES)
             }
         }
-        SearchChip(stringResource(R.string.ime_search_tab_images), tab == SearchTab.IMAGES) {
-            actions.onTab(SearchTab.IMAGES)
-        }
     }
-}
-
-@Composable
-private fun SearchChip(label: String, active: Boolean, onClick: () -> Unit) {
-    val kb = LocalKbTheme.current
-    val shape = kb.chipShape()
-    Text(
-        label,
-        color = if (active) kb.chipActiveText else kb.chipText,
-        fontSize = 12.sp,
-        fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
-        maxLines = 1,
-        modifier = Modifier
-            .clip(shape)
-            .frostGlass(kb, shape, FrostSurface.CHIPS)
-            .background(if (active) kb.chipActive else kb.chip)
-            .chipBorder(kb, shape)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 4.dp),
-    )
 }
 
 /** The All tab: the engine's answer, then the web results. */
