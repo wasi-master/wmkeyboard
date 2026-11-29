@@ -19,7 +19,7 @@ class GlideTuningBudgetTest {
     @Test
     fun `the tuning array carries the budgets in the JNI order`() {
         val values = NativeGlide.tuningArray(GlideBeam.Tuning.DEFAULT)
-        assertEquals(32, values.size)
+        assertEquals(33, values.size)
         assertArrayEquals(
             doubleArrayOf(
                 GlideBeam.MAX_POPS.toDouble(),
@@ -28,5 +28,7 @@ class GlideTuningBudgetTest {
             values.copyOfRange(30, 32),
             0.0,
         )
+        // After the 32 fields the older envelope holds: only a newer library reads it.
+        assertEquals(GlideBeam.Tuning.DEFAULT.joinLinkCost, values[32], 0.0)
     }
 }

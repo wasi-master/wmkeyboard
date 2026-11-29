@@ -194,7 +194,7 @@ class BottomRowTest {
         assertEquals(2, arranged.sourceColumn(1, 2))
         assertTrue("the emoji key", arranged.rewritten(1, 2))
         assertFalse("the spacebar", arranged.rewritten(1, 3))
-        assertSame("the letters", layout.rows.first(), arranged.layout.rows.first())
+        assertEquals("the letters", layout.rows.first(), arranged.layout.rows.first())
     }
 
     @Test

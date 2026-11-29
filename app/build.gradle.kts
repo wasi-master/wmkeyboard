@@ -63,6 +63,9 @@ licensee {
     allowDependency("org.bouncycastle", "bcprov-jdk18on", libs.versions.bouncycastle.get()) {
         because("the Bouncy Castle licence is the MIT licence, word for word")
     }
+    allowDependency("org.reactivestreams", "reactive-streams", "1.0.3") {
+        because("CC0-1.0: its authors waive their copyright, so it asks for nothing")
+    }
     allowUrl("https://opensource.org/license/bsd-3-clause/") {
         because("the BSD-3-Clause text, on a page SPDX's list spells differently")
     }
