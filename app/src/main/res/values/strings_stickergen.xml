@@ -30,6 +30,14 @@
     <string name="stickergen_model_unreadable">This model\'s files could not be read. Delete it and import or download it again.</string>
     <string name="stickergen_model_unreadable_reason">What went wrong: %1$s</string>
 
+    <string name="stickergen_filter_title">Get the picture filter</string>
+    <string name="stickergen_filter_subtitle">Safety filter checks every picture with it · %1$s download</string>
+    <string name="stickergen_filter_subtitle_offline">Safety filter checks every picture with it. Opens the download of %1$s (%2$s) in your browser; then pick the file with Import a model.</string>
+    <string name="stickergen_filter_fetching">Downloading the picture filter…</string>
+    <string name="stickergen_filter_ok">The picture filter is ready.</string>
+    <string name="stickergen_filter_failed">Could not download the picture filter.</string>
+    <string name="stickergen_need_filter">Safety filter is on, but its picture filter is not on this phone. Get it under Model, or turn off Safety filter under Advanced.</string>
+
     <string name="stickergen_import_title">Import a model</string>
     <string name="stickergen_import_subtitle">A converted model: a zip, or its five files picked together</string>
     <string name="stickergen_importing">Checking the model…</string>

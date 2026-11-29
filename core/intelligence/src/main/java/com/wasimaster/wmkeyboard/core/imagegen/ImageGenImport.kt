@@ -27,6 +27,9 @@ import org.json.JSONObject
  * and left to the NPU to refuse a build compiled for another one. This is
  * the offline build's way to the NPU model, whose catalog download needs
  * the network it does not have.
+ *
+ * The picture filter every model's pictures go through comes this way too,
+ * on its own or among a model's files (#903): only the pinned file itself.
  */
 object ImageGenImport {
 
@@ -41,13 +44,16 @@ object ImageGenImport {
         ImageGenModels.NPU_METADATA,
     )
 
-    /** Every name an import keeps: an MNN bundle's or a Qualcomm build's. */
-    private val ACCEPTED = REQUIRED + NPU
+    /** Every name an import keeps: an MNN bundle's, a Qualcomm build's, or the picture filter's. */
+    private val ACCEPTED = REQUIRED + NPU + ImageGenModels.SAFETY.fileName
 
     data class Imported(val id: String, val name: String, val bytes: Long)
 
     sealed interface Result {
         data class Ok(val model: Imported) : Result
+
+        /** Only the picture filter was picked, and it is in place. */
+        data object Filter : Result
 
         /** Some of [REQUIRED] were not among the files. */
         data class Missing(val files: List<String>) : Result
@@ -93,6 +99,14 @@ object ImageGenImport {
                     if (ACCEPTED.none { name.endsWith(it) }) continue
                     resolver.openInputStream(uri)?.use { input -> File(staging, name).outputStream().use { input.copyTo(it) } }
                 }
+            }
+            MnnBackend.find(staging, ImageGenModels.SAFETY.fileName)?.let { filter ->
+                if (!ImageGenModels.isSafety(filter)) {
+                    return Result.Invalid("${filter.name} is damaged, or is not the picture filter this version uses")
+                }
+                val target = ImageGenModels.safetyFile(context.noBackupFilesDir)
+                if (!filter.renameTo(target)) return Result.Failed("could not move the picture filter into place")
+                if (staging.listFiles().orEmpty().isEmpty()) return Result.Filter
             }
             // A Qualcomm build carries no wmimage.json, so it is told apart
             // from an MNN bundle by its UNet — the one file no MNN bundle has.
@@ -159,21 +173,8 @@ object ImageGenImport {
                 .filter { it.isDirectory && !it.name.endsWith(".part") }
                 .mapNotNull { dir -> dir.listFiles().orEmpty().firstOrNull { it.name.endsWith("merges.txt") } }
         return candidates.firstOrNull { file ->
-            file.isFile && file.length() == part.bytes && sha256(file).equals(part.sha256, ignoreCase = true)
+            ImageGenModels.isSafety(file, part)
         }
-    }
-
-    private fun sha256(file: File): String {
-        val digest = MessageDigest.getInstance("SHA-256")
-        file.inputStream().use { input ->
-            val buffer = ByteArray(1 shl 16)
-            while (true) {
-                val read = input.read(buffer)
-                if (read < 0) break
-                digest.update(buffer, 0, read)
-            }
-        }
-        return digest.digest().joinToString("") { "%02x".format(it) }
     }
 
     /**
@@ -190,8 +191,8 @@ object ImageGenImport {
 
     /**
      * The picture filter is fetched over the network. A build with no internet
-     * (the offline build) or a download that fails still has a working model
-     * without it, so this is never what turns an import away.
+     * (the offline build) imports it instead, and the screen says so while it
+     * is missing, so a failure here is never what turns a model away.
      */
     private suspend fun ensureSafety(context: Context) {
         runCatching { ImageGenDownloads.ensureSafety(context) }

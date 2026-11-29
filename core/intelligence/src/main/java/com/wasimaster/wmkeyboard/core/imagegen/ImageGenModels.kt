@@ -6,6 +6,7 @@ import com.wasimaster.wmkeyboard.core.endpoints.ServiceRepo
 import com.wasimaster.wmkeyboard.core.localllm.NpuSupport
 import com.wasimaster.wmkeyboard.core.modules.NativeConsent
 import java.io.File
+import java.security.MessageDigest
 import org.json.JSONObject
 
 /** Which runtime a model runs on. */
@@ -258,6 +259,23 @@ object ImageGenModels {
 
     fun safetyDownloaded(noBackupFilesDir: File): Boolean =
         safetyFile(noBackupFilesDir).let { it.isFile && it.length() == SAFETY.bytes }
+
+    /** Whether [file] is [SAFETY] itself, by its size and then its SHA-256: no other classifier may stand in for it. */
+    internal fun isSafety(file: File, part: Part = SAFETY): Boolean =
+        file.isFile && file.length() == part.bytes && sha256(file).equals(part.sha256, ignoreCase = true)
+
+    internal fun sha256(file: File): String {
+        val digest = MessageDigest.getInstance("SHA-256")
+        file.inputStream().use { input ->
+            val buffer = ByteArray(1 shl 16)
+            while (true) {
+                val read = input.read(buffer)
+                if (read < 0) break
+                digest.update(buffer, 0, read)
+            }
+        }
+        return digest.digest().joinToString("") { "%02x".format(it) }
+    }
 
     /** Marks an NPU build's directory as completely unpacked. */
     const val STAMP = ".complete"
