@@ -1129,7 +1129,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - 44dp per step, 2.5x wrap resistance — The boundary layout parks before a deliberate extra pull cycles round
     - Two layouts toggle instead of cycling — Extra drag in the same direction will not toggle twice
     - Live preview chips — Every enabled layout as a chip, windowed to five centred on the selection past that count
-    - Spacebar label modes — Language / Layout / Both, auto-falling back to both when two enabled layouts share a language
+    - Spacebar label modes — Language / Layout / Both, auto-falling back to both when two enabled layouts share a language; a layout with the language in its own name shows it once (English (Gboard), Italiano (T9))
   - Hold-drag picker `RARE` — Hold the spacebar and walk a scrollable list without lifting
     - Threshold at four layouts — Inline preview at four or fewer, scrollable list above that
     - Threshold can be switched off — Picker for more than four layouts (default on); off keeps the windowed, scrolling inline preview at every ring length. The quick-swipe rule and the 🌐 long press still open the picker

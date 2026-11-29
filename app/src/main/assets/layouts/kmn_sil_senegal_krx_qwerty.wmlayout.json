@@ -3,7 +3,7 @@
   "version": 1,
   "layout": {
     "id": "asset_kmn_sil_senegal_krx_qwerty",
-    "name": "sil_senegal_krx_qwerty",
+    "name": "Karon QWERTY (SIL Senegal)",
     "langId": "krx",
     "layers": {
       "letters": {

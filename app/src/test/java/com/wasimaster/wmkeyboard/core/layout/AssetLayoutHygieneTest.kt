@@ -2,6 +2,7 @@ package com.wasimaster.wmkeyboard.core.layout
 
 import com.wasimaster.wmkeyboard.core.script.ScriptId
 import java.io.File
+import java.text.Normalizer
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -209,15 +210,65 @@ class AssetLayoutHygieneTest {
      * Danish: Samsung's Unicode and Zawgyi boards, its Ol Chiki and Devanagari
      * ones, and two thumb-key grids. The `gb_` and thumb-key names come from
      * their generators; the `sam_` ones are only in the assets.
+     *
+     * Capitals don't tell two names apart: "Newa romanized" and "Newa
+     * Romanized" were two layouts of one language, as were "Diné Bizaad"
+     * spelled with a composed é and with a combining accent.
      */
     @Test
     fun `no two layouts of a language share a name`() {
         val offenders = layouts
-            .groupBy { (_, layout) -> layout.langId to layout.name }
+            .groupBy { (_, layout) -> layout.langId to Normalizer.normalize(layout.name, Normalizer.Form.NFC).lowercase() }
             .values
             .filter { it.size > 1 }
             .map { group -> group.joinToString("/") { it.first } }
         assertEquals("name these apart, in their generator where they have one", emptyList<String>(), offenders)
+    }
+
+    /** Written without capitals in the language itself. */
+    private val lowercaseNames = setOf("kmn_fv_henqeminem")
+
+    /**
+     * A name is what a person reads on a layout's card, not the id or file name
+     * it had where it came from: `sil_senegal_wo_azerty`, "english deutsch
+     * thumb-key v2", "Français (Samsung azerty accent)", "Arabic Arabic (2)"
+     * and "GFF Awngi &amp; Xamtanga" all shipped.
+     */
+    @Test
+    fun `no layout is named by an internal name`() {
+        val version = Regex("\\bv\\d+$")
+        val entity = Regex("&\\w+;")
+        val repeated = Regex("(^| )(\\S{2,}) \\2( |$)")
+        val offenders = layouts
+            .filter { (file, layout) ->
+                val name = layout.name
+                val lowercase = name.any { it.isLowerCase() } && name.none { it.isUpperCase() }
+                '_' in name || version.containsMatchIn(name) || entity.containsMatchIn(name) ||
+                    "(Samsung " in name || (lowercase && file !in lowercaseNames) ||
+                    // The language's own name is the word twice.
+                    (repeated.containsMatchIn(name) && "Maay Maay" !in name)
+            }
+            .map { (file, layout) -> "$file: ${layout.name}" }
+        assertEquals("name these for a person, in their generator where they have one", emptyList<String>(), offenders)
+    }
+
+    /**
+     * "QWERTY", "AZERTY" and "QWERTZ" in a name say where the Latin letters
+     * are. Samsung calls its usual board "qwerty" in every script, so
+     * "Беларуская QWERTY (Samsung)" was ЙЦУКЕН.
+     */
+    @Test
+    fun `a Samsung board named by a Latin arrangement has it`() {
+        // Uzbek's QWERTY has no w, and Slovenian's QWERTZ no q or w.
+        val topRows = mapOf("QWERTY" to "erty", "AZERTY" to "azert", "QWERTZ" to "ert")
+        val offenders = layouts
+            .filter { (file, _) -> file.startsWith("sam_") }
+            .mapNotNull { (file, layout) ->
+                val start = topRows.entries.firstOrNull { it.key in layout.name }?.value ?: return@mapNotNull null
+                val rows = layout.layer(LayoutLayer.LETTERS)!!.rows.map { row -> row.joinToString("") { it.label } }
+                "$file: ${layout.name}".takeIf { rows.none { start in it.lowercase() } }
+            }
+        assertEquals("these names say where the letters are and they are somewhere else", emptyList<String>(), offenders)
     }
 
     /** Where Gboard keeps < and >: its second page's comma and full stop seats (#1598). */

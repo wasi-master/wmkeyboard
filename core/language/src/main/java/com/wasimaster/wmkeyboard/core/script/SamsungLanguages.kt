@@ -763,7 +763,7 @@ internal object SamsungLanguages {
         ),
         LanguageDef(
             id = "dik",
-            displayName = "Rek &amp; Twic · Southwestern Dinka",
+            displayName = "Rek & Twic · Southwestern Dinka",
             englishName = "Southwestern Dinka",
             script = ScriptId.LATIN,
             localeTag = "dik",

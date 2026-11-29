@@ -32864,9 +32864,23 @@ fun layoutSwitchLabel(
             } ->
             layout
         // A layout named after its language ("Banglish (Banglish)") collapses.
-        (mode == SpacebarDisplay.BOTH || sameLangCount > 1) && layout != lang -> "$lang ($layout)"
+        (mode == SpacebarDisplay.BOTH || sameLangCount > 1) && layout != lang -> languageAndLayout(lang, layout)
         else -> lang
     }
+}
+
+/**
+ * "Language (Layout)" without the language in it twice. Most shipped layouts
+ * have it in their own name, as "English (Gboard)" and "Italiano + English
+ * (Thumb-Key)" do, and those are left as they are rather than becoming
+ * "English (English (Gboard))". One with it in brackets at the end keeps the
+ * rest: "T9 (Italiano)" is "Italiano (T9)".
+ */
+internal fun languageAndLayout(lang: String, layout: String): String {
+    // "Ga" does not start "Gana": the name has to end there.
+    if (layout.startsWith(lang) && layout.getOrNull(lang.length)?.isLetterOrDigit() != true) return layout
+    val rest = layout.removeSuffix("($lang)").trimEnd()
+    return "$lang (${rest.ifEmpty { layout }})"
 }
 
 /**

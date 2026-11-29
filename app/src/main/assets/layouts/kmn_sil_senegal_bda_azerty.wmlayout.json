@@ -3,7 +3,7 @@
   "version": 1,
   "layout": {
     "id": "asset_kmn_sil_senegal_bda_azerty",
-    "name": "sil_senegal_bda_azerty",
+    "name": "Bayot AZERTY (SIL Senegal)",
     "langId": "bda",
     "layers": {
       "letters": {

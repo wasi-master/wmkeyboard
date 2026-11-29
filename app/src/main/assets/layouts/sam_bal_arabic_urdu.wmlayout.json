@@ -3,7 +3,7 @@
   "version": 1,
   "layout": {
     "id": "asset_sam_bal_arabic_urdu",
-    "name": "Baluchi (Samsung arabic urdu)",
+    "name": "Baluchi (Samsung)",
     "langId": "bal",
     "ruleSets": [
       "arabic_hamza"

@@ -3,7 +3,7 @@
   "version": 1,
   "layout": {
     "id": "asset_bn_avro_thumbkey",
-    "name": "bangla thumb-key avro",
+    "name": "Avro (Thumb-Key)",
     "langId": "bn",
     "composer": "TRANSLITERATE",
     "version": 2,

@@ -6,8 +6,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 /**
- * The name the spacebar and the switcher give a layout once the user has
- * named it themselves: theirs, in every mode, and the automatic one again the
+ * The name the spacebar and the switcher give a layout: the user's own, once
+ * they have given it one, in every mode, and the automatic one again the
  * moment it is blank.
  */
 class LayoutSwitchLabelTest {
@@ -30,6 +30,18 @@ class LayoutSwitchLabelTest {
                 layoutSwitchLabel(qwerty, enabled, emptyList(), mode, mapOf(qwerty to "  ")),
             )
         }
+    }
+
+    @Test
+    fun theLanguageIsNotSaidTwice() {
+        assertEquals("English (QWERTY)", languageAndLayout("English", "QWERTY"))
+        assertEquals("English (Gboard)", languageAndLayout("English", "English (Gboard)"))
+        assertEquals("Italiano + English (Thumb-Key)", languageAndLayout("Italiano", "Italiano + English (Thumb-Key)"))
+        assertEquals("Italiano (T9)", languageAndLayout("Italiano", "T9 (Italiano)"))
+        assertEquals("Ga (Gana)", languageAndLayout("Ga", "Gana"))
+        // Another language's name in brackets says something, so it stays.
+        assertEquals("Italiano (T9 (Deutsch))", languageAndLayout("Italiano", "T9 (Deutsch)"))
+        assertEquals("Italiano ((Italiano))", languageAndLayout("Italiano", "(Italiano)"))
     }
 
     @Test

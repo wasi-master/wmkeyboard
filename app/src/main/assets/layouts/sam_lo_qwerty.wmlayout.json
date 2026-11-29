@@ -3,7 +3,7 @@
   "version": 1,
   "layout": {
     "id": "asset_sam_lo_qwerty",
-    "name": "ລາວ QWERTY (Samsung)",
+    "name": "ລາວ (Samsung)",
     "langId": "lo",
     "ruleSets": [
       "lao"

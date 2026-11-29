@@ -3,7 +3,7 @@
   "version": 1,
   "layout": {
     "id": "asset_kmn_cantonese_telex",
-    "name": "cantonese telex",
+    "name": "Cantonese Telex",
     "langId": "yue-Latn-001",
     "layers": {
       "letters": {

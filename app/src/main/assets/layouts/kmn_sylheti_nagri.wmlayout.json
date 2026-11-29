@@ -3,7 +3,7 @@
   "version": 1,
   "layout": {
     "id": "asset_kmn_sylheti_nagri",
-    "name": "SYL",
+    "name": "Syloti Nagri (SYL)",
     "langId": "syl-Sylo",
     "layers": {
       "letters": {

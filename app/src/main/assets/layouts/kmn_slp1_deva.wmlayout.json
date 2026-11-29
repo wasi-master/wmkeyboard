@@ -3,7 +3,7 @@
   "version": 1,
   "layout": {
     "id": "asset_kmn_slp1_deva",
-    "name": "slp1_deva",
+    "name": "SLP1 Devanagari",
     "langId": "sa",
     "layers": {
       "letters": {

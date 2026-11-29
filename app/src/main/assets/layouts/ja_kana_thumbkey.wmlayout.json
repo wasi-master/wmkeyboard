@@ -3,7 +3,7 @@
   "version": 1,
   "layout": {
     "id": "asset_ja_kana_thumbkey",
-    "name": "japanese kana thumb-key",
+    "name": "日本語 Kana (Thumb-Key)",
     "langId": "ja",
     "composer": "ROMAJI",
     "version": 2,

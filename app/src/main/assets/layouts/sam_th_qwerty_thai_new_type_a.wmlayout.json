@@ -3,7 +3,7 @@
   "version": 1,
   "layout": {
     "id": "asset_sam_th_qwerty_thai_new_type_a",
-    "name": "ไทย (Samsung qwerty thai new type a)",
+    "name": "ไทย new type A (Samsung)",
     "langId": "th",
     "ruleSets": [
       "thai"

@@ -3,7 +3,7 @@
   "version": 1,
   "layout": {
     "id": "asset_sam_is_icelandic_qwerty",
-    "name": "Íslenska (Samsung icelandic qwerty)",
+    "name": "Íslenska QWERTY (Samsung)",
     "langId": "is",
     "version": 2,
     "layers": {

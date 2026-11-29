@@ -3,7 +3,7 @@
   "version": 1,
   "layout": {
     "id": "asset_sam_ks_arabic_urdu",
-    "name": "کٲشُر (Samsung arabic urdu)",
+    "name": "کٲشُر (Samsung)",
     "langId": "ks",
     "ruleSets": [
       "arabic_hamza"

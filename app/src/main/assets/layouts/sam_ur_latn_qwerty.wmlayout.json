@@ -3,7 +3,7 @@
   "version": 1,
   "layout": {
     "id": "asset_sam_ur_latn_qwerty",
-    "name": "Urdu(English) QWERTY",
+    "name": "Urdu (Latin) QWERTY",
     "langId": "ur_rom",
     "version": 2,
     "layers": {

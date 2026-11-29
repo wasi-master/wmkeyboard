@@ -145,11 +145,97 @@ KEYBOARDS: dict[str, tuple[str, str]] = {
     "VNThumbKey": ("vi_thumbkey", "vi_vietnamese"),
 }
 
-# Names of our own, by output file stem, where Thumb-Key's title would be the
-# same as another grid's of the language. Its German counterpart is already
-# titled "deutsch multilingual thumb-key".
+# What each grid is called, by output file stem. Thumb-Key's own titles are all
+# lower case and some carry a version ("english deutsch thumb-key v2"). Ours
+# start with the language's name as LanguageRegistry writes it, which is what
+# the spacebar looks for so that it does not say the language twice
+# (`languageAndLayout`). The languages a grid has besides that one follow it.
 NAMES: dict[str, str] = {
-    "da_multilingual_thumbkey": "dansk multilingual thumb-key",
+    "ar_levant_thumbkey": "العربية الشامية (Thumb-Key)",
+    "be_thumbkey": "Беларуская (Thumb-Key)",
+    "bn_avro_thumbkey": "Avro (Thumb-Key)",
+    "bn_thumbkey": "বাংলা (Thumb-Key)",
+    "br_fr_thumbkey": "Brezhoneg + Français (Thumb-Key)",
+    "cu_glagolitic_thumbkey": "Glagolitic (Thumb-Key)",
+    "da_multilingual_thumbkey": "Dansk multilingual (Thumb-Key)",
+    "da_thumbkey": "Dansk (Thumb-Key)",
+    "de_en_thumbkey": "Deutsch + English æ ø å (Thumb-Key)",
+    "de_messagease": "Deutsch (MessagEase)",
+    "de_multilingual_thumbkey": "Deutsch multilingual (Thumb-Key)",
+    "de_thumbkey": "Deutsch (Thumb-Key)",
+    "el_thumbkey": "Ελληνικά (Thumb-Key)",
+    "en_cs_thumbkey": "Čeština + English (Thumb-Key)",
+    "en_de_nl_thumbkey": "Deutsch + Nederlands + English (Thumb-Key)",
+    "en_de_thumbkey": "Deutsch + English (Thumb-Key)",
+    "en_ee_thumbkey": "Eesti + English (Thumb-Key)",
+    "en_eo_thumbkey": "Esperanto + English (Thumb-Key)",
+    "en_es_ca_thumbkey": "Català + Español + English (Thumb-Key)",
+    "en_europe_thumbkey": "English + European letters (Thumb-Key)",
+    "en_hr_messagease": "Hrvatski + English (MessagEase)",
+    "en_it_thumbkey": "Italiano + English (Thumb-Key)",
+    "en_la_thumbkey": "Latina + English (Thumb-Key)",
+    "en_lv_thumbkey": "Latviešu + English (Thumb-Key)",
+    "en_mi_thumbkey": "Māori + English (Thumb-Key)",
+    "en_nb_thumbkey": "Norsk + English (Thumb-Key)",
+    "en_pl_thumbkey": "Polski + English (Thumb-Key)",
+    "en_ro_thumbkey": "Română + English (Thumb-Key)",
+    "en_sk_thumbkey": "Slovenčina + English (Thumb-Key)",
+    "en_thumbkey": "English (Thumb-Key)",
+    "en_tl_messagease": "Filipino + English (MessagEase)",
+    "eo_cyrillic_thumbkey": "Esperanto Cyrillic (Thumb-Key)",
+    "eo_en_de_thumbkey": "Esperanto + English + Deutsch (Thumb-Key)",
+    "es_ca_messagease": "Català + Español (MessagEase)",
+    "es_ca_thumbkey": "Català + Español (Thumb-Key)",
+    "es_eo_thumbkey": "Esperanto + Español (Thumb-Key)",
+    "es_messagease": "Español (MessagEase)",
+    "es_thumbkey": "Español (Thumb-Key)",
+    "eu_es_thumbkey": "Euskara + Español (Thumb-Key)",
+    "eu_thumbkey": "Euskara (Thumb-Key)",
+    "fa_thumbkey": "فارسی (Thumb-Key)",
+    "fi_et_messagease": "Eesti + Suomi (MessagEase)",
+    "fi_messagease": "Suomi (MessagEase)",
+    "fi_thumbkey": "Suomi (Thumb-Key)",
+    "fr_messagease": "Français (MessagEase)",
+    "fr_thumbkey": "Français (Thumb-Key)",
+    "he_messagease": "עברית (MessagEase)",
+    "he_thumbkey": "עברית (Thumb-Key)",
+    "hi_thumbkey": "हिन्दी (Thumb-Key)",
+    "hr_thumbkey": "Hrvatski (Thumb-Key)",
+    "hu_thumbkey": "Magyar (Thumb-Key)",
+    "it_messagease": "Italiano (MessagEase)",
+    "it_thumbkey": "Italiano (Thumb-Key)",
+    "iu_thumbkey": "Canadian Aboriginal syllabics (Thumb-Key)",
+    "ja_hiragana_thumbkey": "日本語 Hiragana (Thumb-Key)",
+    "ja_kana_thumbkey": "日本語 Kana (Thumb-Key)",
+    "ja_katakana_thumbkey": "日本語 Katakana (Thumb-Key)",
+    "ka_thumbkey": "ქართული (Thumb-Key)",
+    "kk_thumbkey": "Қазақша (Thumb-Key)",
+    "kn_thumbkey": "ಕನ್ನಡ (Thumb-Key)",
+    "ko_thumbkey": "한국어 (Thumb-Key)",
+    "lt_thumbkey": "Lietuvių (Thumb-Key)",
+    "lv_ltg_thumbkey": "Latviešu + Latgaļu (Thumb-Key)",
+    "my_thumbkey": "မြန်မာ (Thumb-Key)",
+    "nb_thumbkey": "Norsk (Thumb-Key)",
+    "nl_thumbkey": "Nederlands (Thumb-Key)",
+    "pl_messagease": "Polski (MessagEase)",
+    "pl_thumbkey": "Polski (Thumb-Key)",
+    "pt_en_thumbkey": "Português + English (Thumb-Key)",
+    "pt_thumbkey": "Português (Thumb-Key)",
+    "ru_messagease": "Русский (MessagEase)",
+    "ru_thumbkey": "Русский (Thumb-Key)",
+    "sk_thumbkey": "Slovenčina (Thumb-Key)",
+    "sr_latn_en_de_thumbkey": "Srpski (latinica) + English + Deutsch (Thumb-Key)",
+    "sr_latn_thumbkey": "Srpski (latinica) (Thumb-Key)",
+    "sr_thumbkey": "Српски (Thumb-Key)",
+    "sv_messagease": "Svenska (MessagEase)",
+    "sv_scandinavian_messagease": "Scandinavian (MessagEase)",
+    "sv_thumbkey": "Svenska (Thumb-Key)",
+    "th_thumbkey": "ไทย (Thumb-Key)",
+    "tok_thumbkey": "toki pona (Thumb-Key)",
+    "tr_thumbkey": "Türkçe (Thumb-Key)",
+    "uk_be_ru_thumbkey": "Українська + Беларуская + Русский (Thumb-Key)",
+    "uk_thumbkey": "Українська (Thumb-Key)",
+    "vi_thumbkey": "Tiếng Việt (Thumb-Key)",
 }
 
 # Words in a file name that mark a variant rather than a language's main grid.
@@ -957,7 +1043,7 @@ def build(defn, out_stem, main_asset, notes):
         layout["name"] = main_spec["name"]
     else:
         layout["id"] = f"asset_{out_stem}"
-        layout["name"] = NAMES.get(out_stem, defn["title"].strip())
+        layout["name"] = NAMES[out_stem]
     layout["langId"] = main_spec["langId"]
     if main_spec.get("composer"):
         layout["composer"] = main_spec["composer"]
@@ -1083,6 +1169,8 @@ def main():
         names = defs.get(stem, [])
         if len(names) != 1:
             sys.exit(f"{stem}: expected one KeyboardDefinition, found {names}")
+        if out_stem != "en_flick" and out_stem not in NAMES:
+            sys.exit(f"{stem}: {out_stem} has no name in NAMES")
         if not (LAYOUTS / f"{main_asset}.wmlayout.json").exists():
             sys.exit(f"{stem}: main asset {main_asset} not found")
         try:

@@ -3,7 +3,7 @@
   "version": 1,
   "layout": {
     "id": "asset_kmn_sil_senegal_ndv_azerty",
-    "name": "sil_senegal_ndv_azerty",
+    "name": "Ndut AZERTY (SIL Senegal)",
     "langId": "ndv",
     "layers": {
       "letters": {

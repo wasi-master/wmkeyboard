@@ -3,7 +3,7 @@
   "version": 1,
   "layout": {
     "id": "asset_ja_hiragana_thumbkey",
-    "name": "japanese hiragana thumb-key",
+    "name": "日本語 Hiragana (Thumb-Key)",
     "langId": "ja",
     "composer": "ROMAJI",
     "version": 2,

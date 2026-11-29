@@ -3,7 +3,7 @@
   "version": 1,
   "layout": {
     "id": "asset_sam_lv_latvian_qwerty",
-    "name": "Latviešu (Samsung latvian qwerty)",
+    "name": "Latviešu QWERTY (Samsung)",
     "langId": "lv",
     "version": 2,
     "layers": {

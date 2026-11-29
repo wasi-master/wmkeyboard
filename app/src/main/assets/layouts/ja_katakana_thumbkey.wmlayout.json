@@ -3,7 +3,7 @@
   "version": 1,
   "layout": {
     "id": "asset_ja_katakana_thumbkey",
-    "name": "japanese katakana thumb-key",
+    "name": "日本語 Katakana (Thumb-Key)",
     "langId": "ja",
     "composer": "ROMAJI",
     "version": 2,

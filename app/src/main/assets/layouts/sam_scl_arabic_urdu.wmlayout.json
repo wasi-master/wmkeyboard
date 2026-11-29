@@ -3,7 +3,7 @@
   "version": 1,
   "layout": {
     "id": "asset_sam_scl_arabic_urdu",
-    "name": "Shina (Samsung arabic urdu)",
+    "name": "Shina (Samsung)",
     "langId": "scl",
     "ruleSets": [
       "arabic_hamza"

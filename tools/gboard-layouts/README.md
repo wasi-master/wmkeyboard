@@ -31,6 +31,7 @@ Resource names are obfuscated, so everything is reached through its id. An `ime`
 - Same keys as one of our own layouts: append its long-press letters and marks to ours, after what the key already has. Digits and symbols are left alone, because our keys order those on purpose.
 - Nearly the same keys (90% of the letters): the same, and Gboard's board is added too, since moving our keys would change a layout people have learned.
 - Different keys: add Gboard's as `gb_*`.
+- A board's name is its language's and then Gboard's own label for the board. `BOARD_NAMES` in `generate.py` has the boards where that says something wrong: two of a language's boards with one name, the language's name on a board that isn't its usual one, the language in the name twice, or a script that isn't the keys'.
 - A language we do not have: add it to `GboardLanguages.kt` with its layout.
 - `qwertz`, `azerty`, `dvorak`, `colemak` and `pcqwerty` are the same keys in every language, so they are not copied per language. The desktop-shaped board ships once, under English.
 

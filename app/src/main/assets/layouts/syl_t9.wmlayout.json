@@ -3,7 +3,7 @@
   "version": 1,
   "layout": {
     "id": "asset_syl_t9",
-    "name": "T9 (সিলেটি)",
+    "name": "T9 (Syloti Nagri)",
     "langId": "syl",
     "layers": {
       "letters": {
