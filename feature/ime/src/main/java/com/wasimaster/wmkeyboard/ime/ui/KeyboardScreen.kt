@@ -34072,6 +34072,9 @@ private fun Modifier.pointerInputKey(
                     // still travelling up from that swipe, and the caret should
                     // not take it as a line up. Cleared by a pause or a turn.
                     var padSettling = false
+                    // Where that swipe up came to rest, which is where the pad
+                    // starts; the press itself when no swipe up opened it.
+                    var padFromY = down.position.y
                     // Set once the finger has gone up past the slop while more
                     // up than sideways (#1413): from then on the swipe up
                     // tolerates the sideways drift of a thumb's arc.
@@ -34622,23 +34625,28 @@ private fun Modifier.pointerInputKey(
                                     change.uptimeMillis - change.previousUptimeMillis >= SpaceTouchpadSettleMs)
                             ) {
                                 padSettling = false
+                                padFromY = change.position.y
                             }
                             // A sideways drag drifts up and down a little all
                             // the way along, and that drift added up into line
                             // jumps nobody asked for (#505). Vertical travel
                             // counts only while the finger is actually moving
                             // up or down more than sideways; while it moves
-                            // sideways, what had built up drains away.
+                            // sideways, what had built up drains away. Nor does
+                            // that drift, or the swipe up that opened the pad,
+                            // speed the lines up: the travel behind their
+                            // acceleration is only the travel that counts, or
+                            // a long sweep shortened the line step (#1573).
                             val dxNow = change.position.x - lastX
                             if (padSettling) {
                                 accumulatedY = 0f
                             } else if (abs(dy) >= abs(dxNow) * SpaceCursorVerticalShare) {
                                 accumulatedY += dy
+                                cursorRampY.add(dy)
                             } else {
                                 accumulatedY *= 0.5f
                             }
                             lastY = change.position.y
-                            cursorRampY.add(dy)
                             val stepYPx = spaceCursorStepPx(
                                 lineStepPx, cursorRampY.travel, cursorRampStartPx, cursorRampEndPx, cursorTopSpeed,
                             )
@@ -34659,7 +34667,10 @@ private fun Modifier.pointerInputKey(
                             // a spacebar just above it sat a few pixels from
                             // the edge, and the thumb settling on it sent line
                             // after line down (#1573). It has to have gone a
-                            // line's travel that way first.
+                            // line's travel that way first. After a swipe up
+                            // that is counted from where the swipe came to rest
+                            // as well: one that ended in the top band ran line
+                            // after line up.
                             val grid = spaceTouchpad?.gridBounds
                             val dirY = if (!padSettling && textEditing.spaceCursorEdgeRepeat && grid != null &&
                                 grid.height > 0f
@@ -34668,11 +34679,11 @@ private fun Modifier.pointerInputKey(
                                 val topEdge = grid.top - origin + touchpadEdgePx
                                 val bottomEdge = grid.bottom - origin - touchpadEdgePx
                                 val y = change.position.y
+                                val upFrom = minOf(down.position.y, padFromY)
+                                val downFrom = maxOf(down.position.y, padFromY)
                                 when {
-                                    y < topEdge && down.position.y >= topEdge &&
-                                        down.position.y - y >= lineStepPx -> -1
-                                    y > bottomEdge && down.position.y <= bottomEdge &&
-                                        y - down.position.y >= lineStepPx -> 1
+                                    y < topEdge && upFrom >= topEdge && upFrom - y >= lineStepPx -> -1
+                                    y > bottomEdge && downFrom <= bottomEdge && y - downFrom >= lineStepPx -> 1
                                     else -> 0
                                 }
                             } else {
