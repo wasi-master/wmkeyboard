@@ -145,6 +145,9 @@ internal fun KeyBindingPicker(
                     picked is KeyAction.SwitchInputMethod || picked is KeyAction.Broadcast
                 if (needsMore) followUp = picked else onBind(KeyAlternate(picked))
             },
+            // "Hide keyboard" is a tool, so searching for it found nothing
+            // until the search reached past "Open a tool", as it does for keys.
+            onPickTool = { tool -> onBind(KeyAlternate(KeyAction.Tool(tool))) },
             onDismiss = onDismiss,
         )
         is KeyAction.Tool -> ToolPickerDialog(
