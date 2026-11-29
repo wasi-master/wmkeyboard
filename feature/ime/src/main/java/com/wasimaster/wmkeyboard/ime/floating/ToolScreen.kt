@@ -39,6 +39,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.ArrowBack
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.PictureInPictureAlt
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Remove
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Settings
 import com.wasimaster.wmkeyboard.core.settings.AppletTools
 import com.wasimaster.wmkeyboard.core.settings.ToolbarTool
@@ -123,8 +124,12 @@ object ToolScreens {
         /** The screen showing [tool] went out of sight: the tool leaves, as leaving its panel does. */
         fun closeScreen(tool: ToolbarTool)
 
-        /** The screen's pop-out button: [tool] moves into the floating box over the app behind. */
-        fun floatScreen(tool: ToolbarTool): Boolean
+        /**
+         * The screen's pop-out button: [tool] moves into the floating box
+         * over the app behind, or with [tucked] to its tab on the side of
+         * the screen (#1571).
+         */
+        fun floatScreen(tool: ToolbarTool, tucked: Boolean): Boolean
     }
 
     private val _ready = MutableStateFlow(false)
@@ -158,8 +163,13 @@ class ToolScreenSession internal constructor(val tool: ToolbarTool) {
         ToolScreens.host?.closeScreen(tool)
     }
 
-    /** Moves the tool into the floating box over whatever is behind; false when it cannot float. */
-    fun float(): Boolean = tool.floats && ToolScreens.host?.floatScreen(tool) == true
+    /**
+     * Moves the tool into the floating box over whatever is behind, or with
+     * [tucked] to the box's tab on the side of the screen; false when it
+     * cannot float, or floating is not allowed yet, which Android's page for
+     * that then asks.
+     */
+    fun float(tucked: Boolean = false): Boolean = tool.floats && ToolScreens.host?.floatScreen(tool, tucked) == true
 
     /** Whether the tool can move into the floating box. */
     val canFloat: Boolean get() = tool.floats
@@ -179,17 +189,18 @@ internal class ScreenToolCallbacks(
 )
 
 /**
- * The tool on screen: a bar with the way back, the tool's name, its pop-out
- * and its settings, over the tool's own panel. In the keyboard's theme, as
- * the box is, so a tool looks the same wherever it opens. [onLightBars]
- * hears whether the bars' icons should be dark, for the window to set.
+ * The tool on screen: a bar with the way back, the tool's name, its way to
+ * the side of the screen, its pop-out and its settings, over the tool's own
+ * panel. In the keyboard's theme, as the box is, so a tool looks the same
+ * wherever it opens. [onLightBars] hears whether the bars' icons should be
+ * dark, for the window to set.
  */
 @Composable
 fun ToolScreenContent(
     session: ToolScreenSession,
     onClose: () -> Unit,
     onSettings: () -> Unit,
-    onFloat: () -> Unit,
+    onFloat: (tucked: Boolean) -> Unit,
     onLightBars: (Boolean) -> Unit,
 ) {
     val host = ToolScreens.host ?: return
@@ -238,7 +249,15 @@ fun ToolScreenContent(
                     modifier = Modifier.weight(1f),
                 )
                 if (session.canFloat) {
-                    IconButton(onClick = onFloat) {
+                    // The box's own button for it, the same here.
+                    IconButton(onClick = { onFloat(true) }) {
+                        Icon(
+                            Icons.Outlined.Remove,
+                            contentDescription = stringResource(R.string.ime_applet_tuck),
+                            tint = colors.onSurfaceVariant,
+                        )
+                    }
+                    IconButton(onClick = { onFloat(false) }) {
                         Icon(
                             Icons.Outlined.PictureInPictureAlt,
                             contentDescription = stringResource(R.string.ime_applet_pop_out),

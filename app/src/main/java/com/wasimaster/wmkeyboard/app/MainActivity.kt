@@ -2191,12 +2191,22 @@ private fun SettingsNavGraph(
             // A timer's or the stopwatch's notification opens its own section.
             val tab = (LocalContext.current as? android.app.Activity)?.intent
                 ?.getStringExtra(com.wasimaster.wmkeyboard.core.clock.ClockNotifications.EXTRA_TAB)
-            SettingsScreen(stringResource(R.string.clock_title), { navController.popBackStack() }, route = "clock") {
+            SettingsScreen(
+                stringResource(R.string.clock_title),
+                { navController.popBackStack() },
+                route = "clock",
+                actions = { ToolTuckButton(ToolbarTool.CLOCK, "clock") },
+            ) {
                 ClockScreen(tab) { route -> navController.navigate(route) }
             }
         }
         composable("notes") {
-            SettingsScreen(stringResource(R.string.notes_title), { navController.popBackStack() }, route = "notes") {
+            SettingsScreen(
+                stringResource(R.string.notes_title),
+                { navController.popBackStack() },
+                route = "notes",
+                actions = { ToolTuckButton(ToolbarTool.NOTES, "notes") },
+            ) {
                 NotesListScreen(repository, settings) { route -> navController.navigate(route) }
             }
         }
@@ -2245,7 +2255,12 @@ private fun SettingsNavGraph(
             }
         }
         composable(TODO_ROUTE) {
-            SettingsScreen(stringResource(R.string.todo_title), { navController.popBackStack() }, route = TODO_ROUTE) {
+            SettingsScreen(
+                stringResource(R.string.todo_title),
+                { navController.popBackStack() },
+                route = TODO_ROUTE,
+                actions = { ToolTuckButton(ToolbarTool.TODO, TODO_ROUTE) },
+            ) {
                 TodoListScreen(repository, settings)
             }
         }
@@ -4054,6 +4069,7 @@ private fun AnimatedVisibilityScope.SettingsScreen(
     subtitle: String? = null,
     subtitleInBar: Boolean = false,
     subtitleMaxLines: Int = 1,
+    actions: @Composable RowScope.() -> Unit = {},
     /** Held under the bar while the body scrolls; see [WmScreen]'s own. */
     pinned: (@Composable () -> Unit)? = null,
     content: @Composable () -> Unit,
@@ -4079,6 +4095,7 @@ private fun AnimatedVisibilityScope.SettingsScreen(
         subtitleInBar = subtitleInBar,
         subtitleMaxLines = subtitleMaxLines,
         anim = this,
+        actions = actions,
         pinned = pinned,
     ) {
         // The one place every settings destination passes through, and it

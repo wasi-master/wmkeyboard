@@ -496,6 +496,11 @@ internal class FloatingApplet(
         host.appletTucked(true)
     }
 
+    /** Into the nearer edge, from outside the box: the app's tool screen, sending its tool to the side (#1571). */
+    fun tuckAway() {
+        if (view != null) tuck(nearLeft())
+    }
+
     /** Out of the edge, at its size and place, as a tap on its tab asks. */
     private fun untuck() {
         val layout = params ?: return

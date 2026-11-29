@@ -3644,6 +3644,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
   - 4 static launcher shortcuts `uncommon` — Tools, Languages, AI chat, Themes — published at install time with no ShortcutManager code.
     - Order is reversed on purpose — Launchers draw bottom-up, so the most-wanted screen is last in the XML.
     - Explicit intents, so no browsable filter is needed — Nothing off-device can send one.
+  - Full-screen tools go to the side of the screen `RARE` — On a full-screen tool that can float, and on the app's Clock, Notes and To-do list screens, one button moves the tool into its floating box, already tucked into the nearer edge (#1571); the same overlay grant and explanation as the box; hidden behind the app lock and while the keyboard isn't running
   - wmkeyboard://settings/<route> `uncommon` — 7-route allowlist parsed back to a NavHost destination; unknown routes navigate nowhere.
     - Both the authority and opaque URI forms accepted
     - A test reads the NavHost and fails if a shortcut names a screen that does not exist

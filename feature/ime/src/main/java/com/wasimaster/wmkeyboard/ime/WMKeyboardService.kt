@@ -9630,7 +9630,7 @@ open class WMKeyboardService : InputMethodService() {
             get() = screenToolCallbacks
         override fun openScreen(tool: ToolbarTool): Boolean = openToolScreen(tool)
         override fun closeScreen(tool: ToolbarTool) = closeToolScreen(tool)
-        override fun floatScreen(tool: ToolbarTool): Boolean = floatToolScreen(tool)
+        override fun floatScreen(tool: ToolbarTool, tucked: Boolean): Boolean = floatToolScreen(tool, tucked)
     }
 
     /** The callbacks of the tools that open on the tool screen and never in the box. */
@@ -9676,13 +9676,19 @@ open class WMKeyboardService : InputMethodService() {
         if (now.appletPanel == panel && now.applet.onScreen) appletLeft(panel)
     }
 
-    /** The tool screen's pop-out: [tool] moves into the floating box, its state with it. */
-    private fun floatToolScreen(tool: ToolbarTool): Boolean {
+    /**
+     * The tool screen's pop-out: [tool] moves into the floating box, its
+     * state with it. With [tucked] the box goes straight to its tab on the
+     * side of the screen (#1571).
+     */
+    private fun floatToolScreen(tool: ToolbarTool, tucked: Boolean): Boolean {
         val panel = com.wasimaster.wmkeyboard.ime.floating.ToolScreens.panelOf(tool) ?: return false
         if (!tool.floats) return false
         openFloatingApplet(tool)
         val now = _uiState.value
-        return now.appletPanel == panel && !now.applet.onScreen
+        val floating = now.appletPanel == panel && !now.applet.onScreen
+        if (floating && tucked) floatingApplet.tuckAway()
+        return floating
     }
 
     /**

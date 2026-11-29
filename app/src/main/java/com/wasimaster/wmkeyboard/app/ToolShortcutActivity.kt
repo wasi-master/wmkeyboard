@@ -181,7 +181,7 @@ class ToolShortcutActivity : FragmentActivity() {
                 onSettings = {
                     startActivity(MainActivityContract.intent(this, toolRoute(screen.tool)))
                 },
-                onFloat = { if (screen.float()) finish() },
+                onFloat = { tucked -> if (screen.float(tucked)) finish() },
                 onLightBars = { light ->
                     WindowCompat.getInsetsController(window, window.decorView).apply {
                         isAppearanceLightStatusBars = light
