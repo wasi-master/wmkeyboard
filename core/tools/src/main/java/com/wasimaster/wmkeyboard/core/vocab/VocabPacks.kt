@@ -145,103 +145,182 @@ object VocabPacks {
         data object Empty : ImportResult
     }
 
+    /** What [read] made of a file, before [save] gives it a language. */
+    sealed interface ReadResult {
+        /**
+         * [pack] came out of the file called [displayName]: a pack of ours
+         * with [packFile], or cards turned into one. [stated] is what the
+         * file says about its language, as locale tags or language names.
+         */
+        data class Read(
+            val pack: VocabPack,
+            val displayName: String,
+            val packFile: Boolean,
+            val stated: Set<String> = emptySet(),
+        ) : ReadResult {
+            /** The catalogue pack this is a download of, whose language is the catalogue's. */
+            val catalogEntry: VocabCatalogEntry?
+                get() = if (packFile) VocabCatalog.byId(baseName(displayName)) else null
+        }
+
+        data class Failed(val why: ImportResult) : ReadResult
+    }
+
+    /** [read] and [save] in one, for a caller that knows the language: a repository's entry names it. */
+    fun import(filesDir: File, langId: String, displayName: String, stream: InputStream): ImportResult =
+        when (val read = read(filesDir, displayName, stream)) {
+            is ReadResult.Read -> save(filesDir, langId, read)
+            is ReadResult.Failed -> read.why
+        }
+
     /**
-     * Copies [stream] in as a pack named after [displayName].
+     * Reads the pack or the cards in [stream], saving nothing yet.
      *
      * Takes a `.wmvocab.json` (plain or gzipped), an Anki deck or collection
      * (`.apkg`, `.colpkg`, told apart by the zip header rather than the
      * name) or term/definition text — Quizlet's export, Anki's plain-text
      * notes, a CSV or TSV — read by [FlashcardImport].
      *
-     * The size cap is enforced during the copy: a document provider may
+     * The size cap is enforced as the bytes come: a document provider may
      * report an unknown size and a URL may lie about one, but neither can
-     * push more bytes through this. A file that parses to nothing is deleted
-     * again, so a wrong pick fails visibly instead of sitting in the list.
-     * The pack's own id is not trusted for the file name — two imports of
-     * the same pack would otherwise overwrite each other.
+     * push more through this.
      */
-    fun import(filesDir: File, langId: String, displayName: String, stream: InputStream): ImportResult {
-        val dir = languageDir(filesDir, langId).apply { mkdirs() }
+    fun read(filesDir: File, displayName: String, stream: InputStream): ReadResult {
         val input = java.io.BufferedInputStream(stream)
         input.mark(4)
         val head = ByteArray(4)
         val headLength = input.read(head)
         input.reset()
-        if (headLength == 4 && AnkiPackage.isZip(head)) return importAnki(dir, langId, displayName, input)
-
-        val target = uniqueFile(dir, displayName)
-        val part = File(dir, target.name + PART_SUFFIX)
-        var copied = 0L
-        var overflowed = false
-        part.outputStream().use { out ->
-            val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
-            while (true) {
-                val read = input.read(buffer)
-                if (read < 0) break
-                copied += read
-                if (copied > VocabPackFile.MAX_BYTES) {
-                    overflowed = true
-                    break
-                }
-                out.write(buffer, 0, read)
-            }
+        val read = if (headLength == 4 && AnkiPackage.isZip(head)) {
+            readAnki(filesDir, displayName, input)
+        } else {
+            readBytes(displayName, input)
         }
-        if (overflowed) {
-            part.delete()
-            return ImportResult.TooLarge
-        }
-        val pack = runCatching { part.inputStream().use { VocabPackFile.decode(it) } }.getOrNull()
-            ?: runCatching {
-                val cards = FlashcardImport.cardsFromText(part.readText(), displayName)
-                if (cards.isEmpty()) null else FlashcardImport.toPack(cards, packName(displayName, null), langId)
-            }.getOrNull()
-        return finishImport(part, target, pack)
+        return if (read is ReadResult.Read && read.pack.words.isEmpty()) ReadResult.Failed(ImportResult.Empty) else read
     }
 
-    private fun importAnki(dir: File, langId: String, displayName: String, input: InputStream): ImportResult {
-        val target = uniqueFile(dir, displayName)
-        val part = File(dir, target.name + PART_SUFFIX)
-        val scratch = File(dir, target.name + ".anki$PART_SUFFIX")
+    private fun readBytes(displayName: String, input: InputStream): ReadResult {
+        val out = java.io.ByteArrayOutputStream()
+        val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+        while (true) {
+            val count = input.read(buffer)
+            if (count < 0) break
+            if (out.size() + count > VocabPackFile.MAX_BYTES) return ReadResult.Failed(ImportResult.TooLarge)
+            out.write(buffer, 0, count)
+        }
+        val bytes = out.toByteArray()
+        runCatching { VocabPackFile.decode(bytes.inputStream()) }.getOrNull()?.let {
+            return ReadResult.Read(it, displayName, packFile = true, stated = setOf(it.meta.langId))
+        }
+        val cards = runCatching { FlashcardImport.readText(bytes.toString(Charsets.UTF_8), displayName) }.getOrNull()
+            ?.takeIf { it.cards.isNotEmpty() }
+            ?: return ReadResult.Failed(ImportResult.NotAPack)
+        val pack = FlashcardImport.toPack(cards.cards, packName(displayName, null))
+        return ReadResult.Read(pack, displayName, packFile = false, stated = setOfNotNull(cards.termColumn))
+    }
+
+    private fun readAnki(filesDir: File, displayName: String, input: InputStream): ReadResult {
+        val scratch = File(root(filesDir).apply { mkdirs() }, "import-${System.nanoTime()}.anki$PART_SUFFIX")
         val deck = try {
             AnkiPackage.read(input, scratch)
         } catch (_: AnkiPackage.TooLargeException) {
-            return ImportResult.TooLarge
+            return ReadResult.Failed(ImportResult.TooLarge)
         } catch (_: Exception) {
             null
-        }
-        val pack = deck?.let {
-            FlashcardImport.toPack(
-                FlashcardImport.cardsFromAnki(it.notes, it.fieldNames),
-                packName(displayName, it.name),
-                langId,
-            )
-        }
-        return finishImport(part, target, pack)
+        } ?: return ReadResult.Failed(ImportResult.NotAPack)
+        val cards = FlashcardImport.cardsFromAnki(deck.notes, deck.fieldNames)
+        return ReadResult.Read(
+            FlashcardImport.toPack(cards, packName(displayName, deck.name)),
+            displayName,
+            packFile = false,
+            stated = FlashcardImport.statedLanguages(deck.notes, deck.fieldNames, deck.templates),
+        )
     }
 
     /** The file's own name unless it is a generic export name, then the deck's, then a default. */
     private fun packName(displayName: String, deckName: String?): String =
         FlashcardImport.nameFromFile(displayName) ?: deckName ?: "Flashcards"
 
-    private fun finishImport(part: File, target: File, pack: VocabPack?): ImportResult {
-        if (pack == null) {
-            part.delete()
-            return ImportResult.NotAPack
-        }
-        if (pack.words.isEmpty()) {
-            part.delete()
-            return ImportResult.Empty
-        }
-        // Re-encode inflated and with the file's id set to its name, so every
+    /**
+     * Saves what [read] read as a pack in [langId], named after its file.
+     *
+     * The pack says [langId] inside as well, whatever its file said, so the
+     * folder it is in, the voice that reads it and an export of it agree. Its
+     * own id is not trusted for the file name — two imports of the same pack
+     * would otherwise overwrite each other.
+     */
+    fun save(filesDir: File, langId: String, read: ReadResult.Read): ImportResult {
+        if (!isLanguageId(langId)) return ImportResult.NotAPack
+        val dir = languageDir(filesDir, langId).apply { mkdirs() }
+        val target = uniqueFile(filesDir, dir, read.displayName)
+        val part = File(dir, target.name + PART_SUFFIX)
+        // Encoded inflated and with the file's id set to its name, so every
         // later reader does one parse and the id on disk matches the id inside.
-        val normalized = pack.copy(meta = pack.meta.copy(id = packIdOf(target)))
-        part.writeText(VocabPackFile.encode(normalized, appVersion = 0, appVersionName = ""))
-        target.delete()
+        val pack = read.pack.copy(meta = read.pack.meta.copy(id = packIdOf(target), langId = langId))
+        part.writeText(VocabPackFile.encode(pack, appVersion = 0, appVersionName = ""))
         if (!part.renameTo(target)) {
             part.delete()
             return ImportResult.NotAPack
         }
         return ImportResult.Imported(target, pack.words.size)
+    }
+
+    /**
+     * Whether [langId] can name a language's folder. It can come out of a
+     * file someone was sent, so it must not be a path.
+     */
+    private fun isLanguageId(langId: String): Boolean = LANGUAGE_ID.matches(langId)
+
+    private val LANGUAGE_ID = Regex("[A-Za-z0-9]+([_-][A-Za-z0-9]+)*")
+
+    enum class LanguageChange {
+        DONE,
+
+        /** The language already has a pack with this one's id. */
+        TAKEN,
+        FAILED,
+    }
+
+    /**
+     * Makes the imported pack at [file] one in [langId]: what it says inside,
+     * and the folder it is in. Its id, its name, whether it is on and its
+     * sidecars stay, and the learning record is kept by word, so nothing
+     * learnt is lost. Not for a catalogue pack, whose language is the
+     * catalogue's, nor one an add-on installed: the add-on's record is the
+     * file's path, and its next update brings back the repository's language.
+     *
+     * The new file is whole before the old one goes.
+     */
+    fun setLanguage(filesDir: File, file: File, langId: String, appVersion: Int, appVersionName: String): LanguageChange {
+        if (!isLanguageId(langId) || isCatalogPack(file)) return LanguageChange.FAILED
+        val from = file.parentFile ?: return LanguageChange.FAILED
+        // Not loadFile, which would write the sidecars' translations into it.
+        val pack = runCatching { file.inputStream().use { VocabPackFile.decode(it) } }.getOrNull()
+            ?: return LanguageChange.FAILED
+        val packId = packIdOf(file)
+        val dir = languageDir(filesDir, langId)
+        val moves = dir.absoluteFile != from.absoluteFile
+        if (moves && files(filesDir, langId).any { packIdOf(it) == packId }) return LanguageChange.TAKEN
+        dir.mkdirs()
+        val target = File(dir, file.name)
+        val part = File(dir, file.name + PART_SUFFIX)
+        val written = runCatching {
+            part.writeText(VocabPackFile.encode(pack.copy(meta = pack.meta.copy(langId = langId)), appVersion, appVersionName))
+            part.renameTo(target)
+        }.getOrDefault(false)
+        if (!written) {
+            part.delete()
+            return LanguageChange.FAILED
+        }
+        if (moves) {
+            if (!file.delete()) {
+                target.delete()
+                return LanguageChange.FAILED
+            }
+            from.listFiles { f -> f.isFile && f.name.startsWith("$packId.tr.") }
+                ?.forEach { it.renameTo(File(dir, it.name)) }
+        }
+        return LanguageChange.DONE
     }
 
     /**
@@ -307,17 +386,23 @@ object VocabPacks {
             userCreated = true,
         )
 
-    /** The "My words" list, made on first use. */
+    /**
+     * The "My words" list, made on first use: the one in [langId], else the
+     * one there is. Every one has the same id, which is how its screen finds
+     * it, so a word in another language joins the list rather than starting a
+     * second one that can't be opened.
+     */
     fun myWords(filesDir: File, langId: String, name: String): VocabPack {
-        val enabledFile = packFile(filesDir, langId, MY_WORDS_ID)
-        val disabledFile = File(enabledFile.parentFile, enabledFile.name + DISABLED_SUFFIX)
-        val file = listOf(enabledFile, disabledFile).firstOrNull { it.isFile }
-        return file?.let { loadFile(it) }
+        return myWordsFile(filesDir, langId)?.let { loadFile(it) }
             ?: VocabPack(
                 meta = VocabPackMeta(id = MY_WORDS_ID, name = name, langId = langId, userCreated = true),
                 words = emptyList(),
             )
     }
+
+    private fun myWordsFile(filesDir: File, langId: String): File? =
+        (listOf(langId) + languages(filesDir))
+            .firstNotNullOfOrNull { lang -> files(filesDir, lang).firstOrNull { packIdOf(it) == MY_WORDS_ID } }
 
     /**
      * Adds [word] to the "My words" list, creating the list if needed.
@@ -339,10 +424,7 @@ object VocabPacks {
 
     /** Whether "My words" already holds [lemma]. */
     fun isInMyWords(filesDir: File, langId: String, lemma: String): Boolean {
-        val file = listOf(
-            packFile(filesDir, langId, MY_WORDS_ID),
-            File(languageDir(filesDir, langId), "$MY_WORDS_ID.${VocabPackFile.FILE_EXTENSION}$DISABLED_SUFFIX"),
-        ).firstOrNull { it.isFile } ?: return false
+        val file = myWordsFile(filesDir, langId) ?: return false
         return loadFile(file)?.words?.any { it.word == lemma } == true
     }
 
@@ -351,10 +433,10 @@ object VocabPacks {
     /**
      * Picked names arrive straight from the document provider or a URL's last
      * path segment, so strip anything that could climb out of the language
-     * folder and settle collisions with a numeric suffix.
+     * folder.
      */
-    private fun uniqueFile(dir: File, displayName: String): File {
-        val base = displayName
+    private fun baseName(displayName: String): String =
+        displayName
             .substringAfterLast('/')
             .replace(Regex("""\.(apkg|colpkg|csv|tsv|txt)$""", RegexOption.IGNORE_CASE), "")
             .removeSuffix(".gz")
@@ -364,13 +446,18 @@ object VocabPacks {
             .trim()
             .take(48)
             .ifEmpty { "vocabulary" }
-        val extension = ".${VocabPackFile.FILE_EXTENSION}"
-        var candidate = File(dir, "$base$extension")
+
+    /**
+     * A file in [dir] for [displayName], a numeric suffix settling a clash. A
+     * name in use in any language counts, as screens look a pack up by its id
+     * alone and its language can change ([setLanguage]).
+     */
+    private fun uniqueFile(filesDir: File, dir: File, displayName: String): File {
+        val base = baseName(displayName)
+        val taken = languages(filesDir).flatMapTo(HashSet()) { lang -> files(filesDir, lang).map { packIdOf(it) } }
+        var id = base
         var n = 2
-        while (candidate.exists() || File(dir, candidate.name + DISABLED_SUFFIX).exists()) {
-            candidate = File(dir, "$base ($n)$extension")
-            n++
-        }
-        return candidate
+        while (id in taken) id = "$base (${n++})"
+        return File(dir, "$id.${VocabPackFile.FILE_EXTENSION}")
     }
 }

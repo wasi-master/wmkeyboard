@@ -51859,7 +51859,11 @@ open class WMKeyboardService : InputMethodService() {
         val speaker = vocabSpeaker ?: VocabSpeaker(this).also { vocabSpeaker = it }
         // The speaker is shared: this word ends Read back's reading.
         if (_uiState.value.readingBack) _uiState.update { it.copy(readingBack = false) }
-        speaker.speak(word.word, url, settings.ttsRate, settings.ttsPitch, settings.accent.locale)
+        // In its pack's language: a Spanish deck is not read by an English voice (#1594).
+        val locale = VocabLanguages.speechLocale(vocabIndex?.packOf(word.word)?.langId, settings.accent.locale) { id ->
+            LanguageRegistry.all.firstOrNull { it.id == id }?.localeTag
+        }
+        speaker.speak(word.word, url, settings.ttsRate, settings.ttsPitch, locale)
     }
 
     /** The strip's word-of-the-day chip: stage the card; the strip then taps the tool. */

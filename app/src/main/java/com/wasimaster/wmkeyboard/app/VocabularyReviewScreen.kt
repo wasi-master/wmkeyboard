@@ -165,7 +165,7 @@ internal fun VocabReviewScreen(
                     current.ipaFor(settings.watch { it.vocabulary.accent })?.let {
                         Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    IconButton(onClick = { speakVocabWord(context, settings.value, speaker, current) }) {
+                    IconButton(onClick = { speakVocabWord(context, settings.value, speaker, current, index.packOf(current.word)?.langId) }) {
                         Icon(Icons.AutoMirrored.Outlined.VolumeUp, contentDescription = stringResource(R.string.vocab_word_speak_desc))
                     }
                     Text(

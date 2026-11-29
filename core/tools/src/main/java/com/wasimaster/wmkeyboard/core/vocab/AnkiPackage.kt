@@ -40,7 +40,13 @@ object AnkiPackage {
 
     class TooLargeException : IOException("Anki collection too large")
 
-    data class Deck(val name: String?, val notes: List<FlashcardImport.AnkiNote>, val fieldNames: Map<Long, List<String>>)
+    /** [templates] is each note type's card templates run together, for what they say ([FlashcardImport.statedLanguages]). */
+    data class Deck(
+        val name: String?,
+        val notes: List<FlashcardImport.AnkiNote>,
+        val fieldNames: Map<Long, List<String>>,
+        val templates: Map<Long, String> = emptyMap(),
+    )
 
     /** Whether [head] is a zip's local-file header, as every Anki export starts. */
     fun isZip(head: ByteArray): Boolean =
@@ -124,7 +130,11 @@ object AnkiPackage {
                 return null
             }
             val fieldNames = if ("fields" in tables) fieldsTable(it) else legacyModels(it)
-            Deck(deckName(it, tables), notes, fieldNames)
+            // Only a hint is read from them, so a deck without it still comes in.
+            val templates = runCatching {
+                if ("templates" in tables) templatesTable(it) else legacyTemplates(it)
+            }.getOrDefault(emptyMap())
+            Deck(deckName(it, tables), notes, fieldNames, templates)
         }
     }
 
@@ -136,6 +146,36 @@ object AnkiPackage {
             }
         }
         return byType.mapValues { (_, fields) -> fields.sortedBy { it.first }.map { it.second } }
+    }
+
+    /**
+     * The templates on schema 18. Each is a protobuf message holding its two
+     * sides as plain UTF-8, so the text in it can be searched as it is.
+     */
+    private fun templatesTable(db: SQLiteDatabase): Map<Long, String> {
+        val byType = HashMap<Long, StringBuilder>()
+        db.rawQuery("SELECT ntid, config FROM templates NOT INDEXED", null).use { c ->
+            while (c.moveToNext()) {
+                val config = c.getBlob(1) ?: continue
+                byType.getOrPut(c.getLong(0)) { StringBuilder() }.append(config.toString(Charsets.UTF_8)).append('\n')
+            }
+        }
+        return byType.mapValues { it.value.toString() }
+    }
+
+    private fun legacyTemplates(db: SQLiteDatabase): Map<Long, String> {
+        val text = db.rawQuery("SELECT models FROM col LIMIT 1", null).use { c ->
+            if (c.moveToFirst()) c.getString(0) else null
+        } ?: return emptyMap()
+        val out = HashMap<Long, String>()
+        for ((id, model) in json.parseToJsonElement(text).jsonObject) {
+            val sides = (model as? JsonObject)?.get("tmpls")?.jsonArray.orEmpty().flatMap { t ->
+                val template = t as? JsonObject
+                listOfNotNull(template?.get("qfmt"), template?.get("afmt")).mapNotNull { it.jsonPrimitive.contentOrNull }
+            }
+            id.toLongOrNull()?.let { out[it] = sides.joinToString("\n") }
+        }
+        return out
     }
 
     private fun legacyModels(db: SQLiteDatabase): Map<Long, List<String>> {

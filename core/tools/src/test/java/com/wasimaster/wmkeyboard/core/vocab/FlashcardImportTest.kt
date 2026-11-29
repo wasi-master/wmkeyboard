@@ -127,4 +127,33 @@ class FlashcardImportTest {
         assertEquals("list", FlashcardImport.nameFromFile("list.csv"))
         assertNull(FlashcardImport.nameFromFile("collection-2026-10-12@01-45-00.colpkg"))
     }
+
+    private val note = listOf(FlashcardImport.AnkiNote(1, listOf("hablar", "to speak")))
+
+    private fun stated(fields: List<String>, template: String = "") =
+        FlashcardImport.statedLanguages(note, mapOf(1L to fields), mapOf(1L to template, 2L to "{{tts fr_FR:Front}}"))
+
+    @Test
+    fun `the voice an anki template reads the word in states its language`() {
+        val names = listOf("Front", "Back")
+        assertEquals(setOf("es_ES"), stated(names, "{{Front}}<br>{{tts es_ES voices=Apple_Monica speed=0.8:Front}}"))
+        assertEquals(setOf("es-MX"), stated(names, "{{ tts es-MX:text:Front }}"))
+        // The back's voice says nothing of the word's, and a list of voices is no voice.
+        assertEquals(emptySet<String>(), stated(names, "{{tts en_US:Back}} {{tts-voices:}} {{Front}}"))
+        assertEquals(setOf("es_ES"), stated(names, "{{tts en_US:Back}}{{tts es_ES:Front}}"))
+    }
+
+    @Test
+    fun `an anki field's own name is handed on, a part of the card is not`() {
+        assertEquals(setOf("Spanish"), stated(listOf("Spanish", "English")))
+        assertEquals(emptySet<String>(), stated(listOf("Word", "Meaning")))
+        assertEquals(emptySet<String>(), stated(emptyList()))
+    }
+
+    @Test
+    fun `a text names its word column only in a header`() {
+        assertEquals("Spanish", FlashcardImport.readText("#separator:tab\n#columns:Spanish\tEnglish\nhablar\tto speak\n").termColumn)
+        assertNull(FlashcardImport.readText("Front,Back\nhablar,to speak\n", "a.csv").termColumn)
+        assertNull(FlashcardImport.readText("hablar\tto speak\ncomer\tto eat\n").termColumn)
+    }
 }

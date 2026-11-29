@@ -1,5 +1,6 @@
 package com.wasimaster.wmkeyboard.app
 
+import com.wasimaster.wmkeyboard.core.vocab.VocabImportLanguage
 import com.wasimaster.wmkeyboard.core.vocab.VocabPacks
 import com.wasimaster.wmkeyboard.core.vocab.VocabPackFile
 import com.wasimaster.wmkeyboard.core.vocab.VocabPack
@@ -543,8 +544,11 @@ object WMFileTypes {
         /** An emoji keyword pack, in its TSV shape or the data repository's JSON. */
         data object EmojiKeywords : Opened
 
-        /** An Anki deck or collection (`.apkg`, `.colpkg`), for the vocabulary tool. */
-        data object AnkiDeck : Opened
+        /**
+         * An Anki deck or collection (`.apkg`, `.colpkg`), for the vocabulary
+         * tool. Already read, for the language it may state.
+         */
+        data class AnkiDeck(val read: VocabPacks.ReadResult?) : Opened
 
         /**
          * A word language model (`.wmlm`) that is not one of the catalogue's
@@ -1046,7 +1050,15 @@ object WMFileTypes {
         // a language pack is enough, since the import reports on every file.
         OfflineImport.kindOfArchive(names)?.let { return Opened.OfflineFiles(it) }
         // An Anki deck, by the collection every export carries.
-        if (names.any { it.substringAfterLast('/').startsWith("collection.anki2") }) return Opened.AnkiDeck
+        if (names.any { it.substringAfterLast('/').startsWith("collection.anki2") }) {
+            return Opened.AnkiDeck(
+                runCatching {
+                    context.contentResolver.requireInputStream(uri).use {
+                        VocabPacks.read(context.filesDir, displayName(context, uri), it)
+                    }
+                }.getOrNull(),
+            )
+        }
         // Dictionaries for suggestions: AOSP's compiled ones, or a Hunspell pair
         // as LibreOffice and Firefox package them.
         val lower = names.map { it.lowercase() }
@@ -2038,6 +2050,31 @@ private fun guessFileLanguage(locale: String?): String {
 }
 
 /**
+ * [offer] with what saves [read] as a vocabulary pack, after the language
+ * step when its language is a question, as on the packs screen (#1594).
+ */
+private fun vocabProposal(
+    context: android.content.Context,
+    read: VocabPacks.ReadResult.Read,
+    offer: ImportProposal,
+): ImportProposal {
+    val plan = VocabImportLanguage.plan(listOf(vocabImportItem(read)))
+    val save: suspend (String) -> String = { chosen ->
+        val result = withContext(Dispatchers.IO) {
+            runCatching { VocabPacks.save(context.filesDir, plan.languageOf(0, chosen), read) }.getOrNull()
+        }
+        when (result) {
+            is VocabPacks.ImportResult.Imported -> context.resources.getQuantityString(
+                R.plurals.import_vocab_done, result.wordCount, result.wordCount,
+            )
+            else -> context.getString(R.string.import_vocab_error)
+        }
+    }
+    val start = plan.start ?: return offer.copy(apply = { save(VocabImportLanguage.DEFAULT) })
+    return offer.copy(language = start, applyWithLanguage = save)
+}
+
+/**
  * Turns a read file into what the dialog should say and do. Every branch mirrors
  * the equivalent in-app import so an opened file and a picked file behave the
  * same — including reading first and asking before anything is written.
@@ -2352,25 +2389,20 @@ private fun proposalFor(
             },
         )
 
-        WMFileTypes.Opened.AnkiDeck -> ImportProposal(
-            titleRes = R.string.import_anki_title,
-            body = context.getString(R.string.import_anki_body),
-            apply = {
-                val result = withContext(Dispatchers.IO) {
-                    runCatching {
-                        context.contentResolver.requireInputStream(uri).use {
-                            VocabPacks.import(context.filesDir, "en", WMFileTypes.displayName(context, uri), it)
-                        }
-                    }.getOrNull()
-                }
-                when (result) {
-                    is VocabPacks.ImportResult.Imported -> context.resources.getQuantityString(
-                        R.plurals.import_vocab_done, result.wordCount, result.wordCount,
-                    )
-                    else -> context.getString(R.string.import_vocab_error)
-                }
-            },
-        )
+        is WMFileTypes.Opened.AnkiDeck -> when (val read = state.read) {
+            is VocabPacks.ReadResult.Read -> vocabProposal(
+                context,
+                read,
+                ImportProposal(
+                    titleRes = R.string.import_anki_title,
+                    body = context.getString(R.string.import_anki_body),
+                ),
+            )
+            else -> ImportProposal(
+                titleRes = R.string.import_anki_title,
+                body = context.getString(R.string.import_vocab_error),
+            )
+        }
 
         is WMFileTypes.Opened.LanguageModel -> ImportProposal(
             titleRes = R.string.import_name_title,
@@ -2554,31 +2586,17 @@ private fun proposalFor(
             },
         )
 
-        is WMFileTypes.Opened.Vocabulary -> ImportProposal(
-            titlePluralRes = R.plurals.import_vocab_title,
-            titleQuantity = state.pack.words.size,
-            body = context.getString(R.string.import_vocab_body, state.pack.meta.name.ifBlank { WMFileTypes.displayName(context, uri) }),
-            apply = {
-                // The stream is re-opened rather than the parsed pack re-encoded,
-                // so the file lands byte for byte as it was shared.
-                val result = withContext(Dispatchers.IO) {
-                    context.contentResolver.openInputStream(uri)?.use { stream ->
-                        VocabPacks.import(
-                            context.filesDir,
-                            state.pack.meta.langId.ifBlank { "en" },
-                            WMFileTypes.displayName(context, uri),
-                            stream,
-                        )
-                    }
-                }
-                when (result) {
-                    is VocabPacks.ImportResult.Imported -> context.resources.getQuantityString(
-                        R.plurals.import_vocab_done, result.wordCount, result.wordCount,
-                    )
-                    else -> context.getString(R.string.import_vocab_error)
-                }
-            },
-        )
+        is WMFileTypes.Opened.Vocabulary -> WMFileTypes.displayName(context, uri).let { name ->
+            vocabProposal(
+                context,
+                VocabPacks.ReadResult.Read(state.pack, name, packFile = true, stated = setOf(state.pack.meta.langId)),
+                ImportProposal(
+                    titlePluralRes = R.plurals.import_vocab_title,
+                    titleQuantity = state.pack.words.size,
+                    body = context.getString(R.string.import_vocab_body, state.pack.meta.name.ifBlank { name }),
+                ),
+            )
+        }
 
         // Drawn by [StickerFileImport] before a proposal is asked for (see
         // [ImportFileDialog]); a sticker pack is a page to pick from, not one

@@ -61,6 +61,17 @@ object VocabLanguages {
         return PREFERRED[base] ?: listOf(base)
     }
 
+    /**
+     * The voice for a word out of a pack in [packLang]: the chosen English
+     * [accent] for English or a word in no pack, else the pack's own
+     * language. [tagOf] gives the registry's locale tag for an id.
+     */
+    fun speechLocale(packLang: String?, accent: Locale, tagOf: (String) -> String?): Locale {
+        if (packLang.isNullOrBlank() || codesFor(packLang).first() == "en") return accent
+        val locale = Locale.forLanguageTag(tagOf(packLang) ?: packLang.replace('_', '-'))
+        return if (locale.language.isEmpty()) accent else locale
+    }
+
     /** Whether [languageId] is a romanised layout, whose readers want the romanisation up front. */
     fun isRomanized(languageId: String): Boolean = languageId.endsWith("_rom")
 

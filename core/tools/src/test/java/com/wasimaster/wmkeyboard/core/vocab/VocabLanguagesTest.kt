@@ -104,4 +104,15 @@ class VocabLanguagesTest {
         val many = VocabWord(word = "x", translations = mapOf("de" to VocabTranslation(w = listOf("a", "b", "c", "d"))))
         assertEquals("a, b", VocabLanguages.primaryMeaning(many, listOf("de"), emptyList(), max = 2)?.text)
     }
+
+    @Test
+    fun `a word is read in its pack's language, and English in the chosen accent`() {
+        val tags = mapOf("es" to "es-ES", "sr_x" to "sr-Cyrl")
+        fun voice(packLang: String?) = VocabLanguages.speechLocale(packLang, java.util.Locale.UK, tags::get)
+        assertEquals(java.util.Locale.UK, voice("en"))
+        assertEquals(java.util.Locale.UK, voice(null))
+        assertEquals(java.util.Locale.UK, voice(""))
+        assertEquals("es-ES", voice("es").toLanguageTag())
+        assertEquals("de", voice("de").toLanguageTag())
+    }
 }
