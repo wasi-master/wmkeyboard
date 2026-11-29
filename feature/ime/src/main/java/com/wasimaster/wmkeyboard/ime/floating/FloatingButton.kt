@@ -24,6 +24,9 @@ import android.view.animation.DecelerateInterpolator
 import android.view.animation.OvershootInterpolator
 import android.widget.FrameLayout
 import android.widget.Toast
+import android.window.OnBackInvokedCallback
+import android.window.OnBackInvokedDispatcher
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.AbsoluteAlignment
@@ -786,7 +789,41 @@ internal class FloatingButton(
         // service asks [closeMenuFromBack]; with it down, the menu's window
         // takes focus to see the key, never as an input-method target, so the
         // field behind keeps its keyboard state.
+        //
+        // The app has predictive back on, so from Android 13 Back goes to the
+        // focused window's callback. With none, 13 drops the gesture, 14 and 15
+        // never pass the key to a view, and 16 passes only a cancelled one. The
+        // key is for Android 12 and older. The cancelled check also stops 16
+        // closing two rings at once: its cancelled key still follows the callback.
         val content = object : FrameLayout(viewContext) {
+            private var backCallback: Any? = null
+
+            override fun onAttachedToWindow() {
+                super.onAttachedToWindow()
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) listenForBack()
+            }
+
+            override fun onDetachedFromWindow() {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) stopListeningForBack()
+                super.onDetachedFromWindow()
+            }
+
+            @RequiresApi(Build.VERSION_CODES.TIRAMISU)
+            private fun listenForBack() {
+                val callback = OnBackInvokedCallback { closeMenuFromBack() }
+                findOnBackInvokedDispatcher()
+                    ?.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, callback)
+                backCallback = callback
+            }
+
+            @RequiresApi(Build.VERSION_CODES.TIRAMISU)
+            private fun stopListeningForBack() {
+                (backCallback as? OnBackInvokedCallback)?.let {
+                    findOnBackInvokedDispatcher()?.unregisterOnBackInvokedCallback(it)
+                }
+                backCallback = null
+            }
+
             override fun dispatchKeyEvent(event: KeyEvent): Boolean {
                 if (event.keyCode != KeyEvent.KEYCODE_BACK) return super.dispatchKeyEvent(event)
                 if (event.action == KeyEvent.ACTION_UP && !event.isCanceled) closeMenuFromBack()
