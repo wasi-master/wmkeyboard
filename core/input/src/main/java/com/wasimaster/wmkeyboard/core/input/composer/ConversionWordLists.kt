@@ -19,7 +19,12 @@ import kotlin.math.roundToInt
  * - Rime's `.dict.yaml`: `word<TAB>reading<TAB>weight`, the reading spaced
  *   into syllables, the weight a count or a percentage, below a YAML header;
  * - this app's own pack format, `reading<TAB>word<TAB>freq`;
- * - Mozc and Google Japanese Input's user dictionaries: `よみ<TAB>単語<TAB>品詞`.
+ * - Mozc and Google Japanese Input's user dictionaries: `よみ<TAB>単語<TAB>品詞`;
+ * - SKK dictionaries (`SKK-JISYO.L` and the rest): `よみ /単語/単語;注釈/`;
+ * - Canna text dictionaries (alt-cannadic's `.ctd`): `よみ #T35*500 単語 単語 #JN 単語`.
+ *
+ * The last two are GPL-licensed word lists the app never ships; a user who
+ * wants them downloads the file and imports it like any other list.
  *
  * So rather than a parser per format, each line is read by what its fields
  * look like: the word is the field written in the language's own script, the
@@ -70,9 +75,10 @@ object ConversionWordLists {
         val parsed = ArrayList<Parsed>()
         var maxCount = 0L
         for (raw in lines) {
-            val line = parse(raw, reading) ?: continue
-            parsed.add(line)
-            line.count?.let { maxCount = maxOf(maxCount, it) }
+            for (line in parse(raw, reading)) {
+                parsed.add(line)
+                line.count?.let { maxCount = maxOf(maxCount, it) }
+            }
         }
         val spread = ln(1.0 + maxCount)
         return parsed.map { line ->
@@ -97,13 +103,22 @@ object ConversionWordLists {
     }
 
     /** How many rows [lines] hold, for the settings screen's count. */
-    fun count(lines: Sequence<String>, reading: Reading): Int = lines.count { parse(it, reading) != null }
+    fun count(lines: Sequence<String>, reading: Reading): Int = lines.sumOf { parse(it, reading).size }
 
-    /** One line, or null when it carries no word with a reading. */
-    private fun parse(raw: String, reading: Reading): Parsed? {
+    /** The words of one line with their reading; empty when it carries none. */
+    private fun parse(raw: String, reading: Reading): List<Parsed> {
         val line = raw.trim()
-        if (line.isEmpty() || line.startsWith("#")) return null
-        cedict(line, reading)?.let { return it }
+        // `;` opens a comment in SKK dictionaries, `#` everywhere else.
+        if (line.isEmpty() || line.startsWith("#") || line.startsWith(";")) return emptyList()
+        if (reading == Reading.KANA) {
+            skk(line)?.let { return it }
+            canna(line)?.let { return it }
+        }
+        return listOfNotNull(cedict(line, reading) ?: plain(line, reading))
+    }
+
+    /** One line in the shape of the formats the class comment lists, or null when it carries no word with a reading. */
+    private fun plain(line: String, reading: Reading): Parsed? {
         // Tabs when the line has them, since a Rime reading is spaced into
         // syllables; whitespace otherwise.
         val fields = if ('\t' in line) line.split('\t') else line.split(WHITESPACE)
@@ -136,6 +151,53 @@ object ConversionWordLists {
         val w = word ?: return null
         if (spelled.isEmpty()) return null
         return Parsed(spelled.toString(), w, count, percent)
+    }
+
+    /**
+     * An SKK dictionary line, `よみ /単語/単語;注釈/`: every candidate under its
+     * reading, its annotation dropped. Only the okuri-nasi half has whole
+     * words; an okuri-ari reading ends in a Latin letter (`あきらk /明/`) and
+     * its candidates are stems, so those lines read as no reading and are
+     * skipped. A candidate SKK computes with a Lisp form (`(concat ...)`)
+     * has no fixed text and is skipped too. Null when the line is not SKK.
+     */
+    private fun skk(line: String): List<Parsed>? {
+        val match = SKK.matchEntire(line) ?: return null
+        val spelled = kanaReading(match.groupValues[1].replace("う゛", "ゔ")) ?: return emptyList()
+        return match.groupValues[2].split('/').mapNotNull { candidate ->
+            val word = candidate.substringBefore(';').trim()
+            word.takeIf { it.isNotEmpty() && !it.startsWith("(") && isWord(it) }?.let { Parsed(spelled, it, null, null) }
+        }
+    }
+
+    /**
+     * A Canna text dictionary line (alt-cannadic's `gcanna.ctd`): the reading,
+     * then parts of speech each followed by its words, `#T35*500 愛 藍 #JN 相`,
+     * a part of speech's `*number` being its words' frequency. Only the parts
+     * of speech in [CANNA_WHOLE_WORDS] are read: under a verb or an adjective
+     * Canna lists the stem, which is no word by itself. A personal name in
+     * `g_fname.t` carries its reading lengths (`#_4小野坂_3昌也`), which are
+     * dropped. Null when the line is not Canna.
+     */
+    private fun canna(line: String): List<Parsed>? {
+        val fields = line.split(WHITESPACE)
+        if (fields.size < 2 || !fields[1].startsWith("#")) return null
+        val spelled = kanaReading(fields[0].replace("う゛", "ゔ")) ?: return emptyList()
+        val out = ArrayList<Parsed>()
+        var count: Long? = null
+        var whole = false
+        for (field in fields.drop(1)) {
+            if (field.startsWith("#_")) {
+                val name = field.drop(1).replace(CANNA_NAME_LENGTHS, "")
+                if (isWord(name)) out += Parsed(spelled, name, null, null)
+            } else if (field.startsWith("#")) {
+                whole = CANNA_WHOLE_WORDS.matches(field.substringBefore('*'))
+                count = field.substringAfter('*', "").toLongOrNull()?.coerceAtLeast(0)
+            } else if (whole && isWord(field)) {
+                out += Parsed(spelled, field, count, null)
+            }
+        }
+        return out
     }
 
     /**
@@ -208,6 +270,16 @@ object ConversionWordLists {
     private fun isWord(field: String): Boolean =
         field.length <= MAX_WORD_LENGTH && field.any { it.code > ASCII_END } && field.none { it.isWhitespace() }
 
+    /**
+     * Canna's parts of speech whose entries are whole words, going by what
+     * alt-cannadic files under each: `T00` to `T37` nouns and the words made
+     * from them (愛, 藍色, 上がり, 甘やか), people (`JN`), companies (`KK`) and
+     * places (`CN`), single kanji (`KJ`), adverbs (`F04`, `F14`), and words
+     * like 大いなる (`RT`) and 南無 (`CJ`). `T5` is none of these: it is a verb.
+     */
+    private val CANNA_WHOLE_WORDS = Regex("#(?:T[0-3][0-9]|F[0-9][0-9]|JN|KK|CN|KJ|RT|CJ)")
+    private val CANNA_NAME_LENGTHS = Regex("[_0-9]")
+    private val SKK = Regex("""^(\S+) /(.*)/$""")
     private val CEDICT = Regex("""^(\S+)\s+(\S+)\s+\[([^\]]*)\]\s*(?:\{([^}]*)\})?""")
     private val WHITESPACE = Regex("\\s+")
     private val HIRAGANA = 'ぁ'..'ゖ'

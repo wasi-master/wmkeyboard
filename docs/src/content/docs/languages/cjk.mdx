@@ -484,10 +484,14 @@ A list you import for Chinese, Cantonese or Japanese goes into the candidates, n
 - **CC-CEDICT** and **CC-Canto** (`關係 关系 [guan1 xi4] /relation/`). Chinese takes the Simplified form, the one the Pinyin pack lists, and **Traditional characters** turns it into the other; Cantonese takes the Traditional form and the Jyutping in braces.
 - **Rime** dictionaries (`.dict.yaml`), such as Luna Pinyin: `word`, the spaced reading, then a count or a percentage. The YAML header is skipped.
 - **Mozc and Google Japanese Input** user dictionaries: `reading`, `word`, part of speech. A katakana reading is read as hiragana.
+- **SKK dictionaries** such as `SKK-JISYO.L` from the [SKK dictionary project](https://github.com/skk-dev/dict): `reading /word/word;note/`. Every candidate of an okuri-nasi line becomes a word under its reading, without its note. Okuri-ari lines (`あきらk /明/`) only hold word stems, so they are skipped, and so are candidates SKK computes with a Lisp form. The files are usually EUC-JP, which is read as it is.
+- **Canna dictionaries** such as alt-cannadic's `gcanna.ctd` from [alt-cannadic](https://ftp.iij.ad.jp/pub/sourceforge.jp/alt-cannadic/50881/): `reading #T35*500 word word #JN word`. Nouns, names, places, adverbs and single kanji are read, with the `*` frequency of their part of speech if it has one. Verbs and adjectives are skipped, because Canna lists only their stems. EUC-JP is read as it is here too.
 - **Microsoft IME** and **ATOK** user dictionaries, exported as text from their dictionary tools: the same three columns. Microsoft IME writes UTF-16 and ATOK often Shift-JIS, and both are read as they are, with no converting first. The `!Microsoft IME Dictionary Tool` header line is skipped.
 - **Gboard's personal dictionary**, when you import it from the [personal dictionary](/reference/importing-other-keyboards/#gboards-personal-dictionary): its Japanese words filed under a kana reading land in a list called `Gboard.txt`.
 - The packs' own format, `reading`, `word`, `frequency`, one tab between each.
 - **Sogou's `.scel` cell dictionaries** (细胞词库), as Sogou publishes them: each word with its pinyin and Sogou's count.
+
+SKK-JISYO and alt-cannadic are licensed under the GPL, so WM Keyboard doesn't ship or download them. You fetch the file yourself and import it, and it stays on your phone as your own list.
 
 Tone numbers and tone marks are dropped and ü is spelt `v`, the same as in the packs. A line with no reading, such as a plain column of characters, is skipped, and the count on the Custom dictionaries screen is the number of lines that do have one.
 

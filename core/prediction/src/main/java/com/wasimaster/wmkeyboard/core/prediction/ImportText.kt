@@ -19,7 +19,11 @@ import java.nio.charset.CodingErrorAction
  * without one shows itself by the NUL half of its tabs and line breaks; text
  * that is valid UTF-8 stays as it is; and only text that is not UTF-8 but
  * reads cleanly as Shift-JIS (Windows-31J), with kana in it, is taken for
- * Shift-JIS. Anything else is returned untouched for the usual checks to judge.
+ * Shift-JIS. Failing that, EUC-JP under the same rule: the encoding SKK
+ * dictionaries and alt-cannadic are published in. EUC-JP text never reads as
+ * Shift-JIS with kana in it (its bytes never form Shift-JIS's kana codes), so
+ * trying Shift-JIS first costs it nothing. Anything else is returned
+ * untouched for the usual checks to judge.
  */
 object ImportText {
 
@@ -32,7 +36,7 @@ object ImportText {
             else -> when (bareUtf16(bytes)) {
                 Charsets.UTF_16LE -> decode(bytes, 0, Charsets.UTF_16LE)
                 Charsets.UTF_16BE -> decode(bytes, 0, Charsets.UTF_16BE)
-                else -> if (strictly(bytes, Charsets.UTF_8) != null) return bytes else shiftJis(bytes)
+                else -> if (strictly(bytes, Charsets.UTF_8) != null) return bytes else legacy(bytes, "windows-31j") ?: legacy(bytes, "EUC-JP")
             }
         } ?: return bytes
         return decoded.toByteArray(Charsets.UTF_8)
@@ -58,9 +62,9 @@ object ImportText {
         }
     }
 
-    /** Shift-JIS text, only when it decodes without a single bad byte and holds kana. */
-    private fun shiftJis(bytes: ByteArray): String? {
-        val charset = runCatching { Charset.forName("windows-31j") }.getOrNull() ?: return null
+    /** Text in a legacy Japanese encoding, only when it decodes without a single bad byte and holds kana. */
+    private fun legacy(bytes: ByteArray, name: String): String? {
+        val charset = runCatching { Charset.forName(name) }.getOrNull() ?: return null
         val text = strictly(bytes, charset) ?: return null
         return text.takeIf { s -> s.any { it in 'ぁ'..'ヿ' } }
     }

@@ -137,6 +137,59 @@ class ConversionWordListsTest {
     }
 
     @Test
+    fun `an SKK dictionary gives every okuri-nasi candidate without its annotation`() {
+        val read = rows(
+            """
+            ;; -*- mode: fundamental; coding: euc-jp -*-
+            ;; okuri-ari entries.
+            あきらk /明/諦/
+            ;; okuri-nasi entries.
+            あい /愛/哀;かなしい/相/
+            がっこう /学校/
+            きょう /今日/(concat "\\057")/
+            """.trimIndent(),
+            ConversionWordLists.Reading.KANA,
+        )
+        assertEquals(
+            listOf("あい" to "愛", "あい" to "哀", "あい" to "相", "がっこう" to "学校", "きょう" to "今日"),
+            read.map { it.pair() },
+        )
+    }
+
+    @Test
+    fun `a Canna dictionary gives each part of speech's words with its frequency`() {
+        val read = rows(
+            "あい #T35*500 愛 藍 #JN*20 相\nがっこう #T35 学校",
+            ConversionWordLists.Reading.KANA,
+        )
+        assertEquals(
+            listOf("あい" to "愛", "あい" to "藍", "あい" to "相", "がっこう" to "学校"),
+            read.map { it.pair() },
+        )
+        // The commoner part of speech's words rank above the rarer one's.
+        assertTrue(read[0].frequency > read[2].frequency)
+        assertEquals(4, ConversionWordLists.count("あい #T35*500 愛 藍 #JN*20 相\nがっこう #T35 学校".lineSequence(), ConversionWordLists.Reading.KANA))
+    }
+
+    @Test
+    fun `a Canna noun, adverb or single kanji is a word whatever its code`() {
+        val read = rows(
+            "あいいろ #T15*250 藍色\nあがり #T10*300 上がり #T5*300 上\nあらかじめ #F14*400 予め\nあ #KJ*100 亜",
+            ConversionWordLists.Reading.KANA,
+        )
+        assertEquals(listOf("あいいろ" to "藍色", "あがり" to "上がり", "あらかじめ" to "予め", "あ" to "亜"), read.map { it.pair() })
+    }
+
+    @Test
+    fun `a Canna verb's stem is not a word, and a name loses its reading lengths`() {
+        val read = rows(
+            "あるk #K5*300 歩 #T35*10 或る句\nおのさかまさや #_4小野坂_3昌也\nあるく #K5*300 歩 #T35*10 或る句",
+            ConversionWordLists.Reading.KANA,
+        )
+        assertEquals(listOf("おのさかまさや" to "小野坂昌也", "あるく" to "或る句"), read.map { it.pair() })
+    }
+
+    @Test
     fun `a list's rows land on the pack's scale`() {
         val pack = ConversionDictionary.parse((1..9).map { "a\tw$it\t${it * 1000}" }.asSequence())
         val scale = ConversionWordLists.Scale.of(pack)
