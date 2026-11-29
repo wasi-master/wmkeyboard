@@ -225,9 +225,14 @@ object GifSources {
      * [targetRowRatio] worth of width, so a pair of wide GIFs makes a row of
      * two rather than squeezing a cropped third in.
      *
-     * A row never takes an item that would push it past [MAX_ROW_STRETCH]
-     * times its target: heights are `width / ratio-sum`, and an unbounded sum
-     * is a row of thumbnails too short to read.
+     * An item that would push a row past [MAX_ROW_STRETCH] times its target
+     * starts the next one, unless the row is further under the target
+     * without it: every row but the last fills the width ([MediaRows]), so
+     * heights are `width / ratio-sum`. Too large a sum is a row of thumbnails
+     * too short to read, and too small a one is a cell or two blown up.
+     *
+     * Each break looks only at its own row and the item after it, so more
+     * results added at the end leave every row but the last as it was.
      */
     fun rows(items: List<GifItem>, perRow: Int = DEFAULT_PER_ROW): List<List<GifItem>> {
         val most = perRow.coerceAtLeast(1)
@@ -237,7 +242,9 @@ object GifSources {
         var sum = 0f
         for (item in items) {
             val ratio = cellRatio(item)
-            if (row.isNotEmpty() && (row.size == most || sum + ratio > target * MAX_ROW_STRETCH)) {
+            // Which is further from the target, as a share of it: the row with the item, or without?
+            val overfull = sum + ratio > target * MAX_ROW_STRETCH && sum * (sum + ratio) > target * target
+            if (row.isNotEmpty() && (row.size == most || overfull)) {
                 rows += row.toList()
                 row.clear()
                 sum = 0f
@@ -255,10 +262,8 @@ object GifSources {
     }
 
     /**
-     * How much ratio-width a row of at most [perRow] items wants; also the
-     * floor rows are padded to, so a short last row keeps its neighbours'
-     * height. A little over one square per item, so [perRow] squares close a
-     * row and fewer leave room.
+     * How much ratio-width a row of at most [perRow] items wants. A little
+     * over one square per item, so fewer than [perRow] squares leave room.
      */
     fun targetRowRatio(perRow: Int): Float = perRow.coerceAtLeast(1) + 0.2f
 
@@ -268,9 +273,9 @@ object GifSources {
     /** Items to a row unless the setting says otherwise. */
     const val DEFAULT_PER_ROW = 3
 
-    /** How far past its target a row may run before an item starts the next one: 4.6 at three to a row. */
+    /** How far past its target a row may run before an item can start the next one: 4.6 at three to a row. */
     private const val MAX_ROW_STRETCH = 1.4375f
-    private const val MIN_CELL_RATIO = 0.5f
+    internal const val MIN_CELL_RATIO = 0.5f
     private const val MAX_CELL_RATIO = 2.6f
 
     /**

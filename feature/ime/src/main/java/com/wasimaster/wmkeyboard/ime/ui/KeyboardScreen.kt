@@ -36893,11 +36893,13 @@ internal fun EmojiCell(
     val rowHeight = state.settings.emoji.gridRowHeight
     // A fixed grid (usually another keyboard's, see EmojiOrderPreset) gives a
     // cell wider or taller than the glyph needs; the glyph sits in its middle,
-    // as it does on that keyboard.
+    // as it does on that keyboard. Fitted cells are wider than it too, sharing
+    // out the width left over: it is in the middle across them, or all that
+    // room is on its right and the grid sits off to the left (#1632).
     val fixedGrid = rowHeight > 0 || state.settings.emoji.gridColumns > 0
     Box(
         modifier = if (rowHeight > 0) Modifier.height(rowHeight.dp) else Modifier,
-        contentAlignment = if (fixedGrid) Alignment.Center else Alignment.TopStart,
+        contentAlignment = if (fixedGrid) Alignment.Center else Alignment.TopCenter,
     ) {
         Text(
             text = LocalEmojiShaper.current.shape(display),

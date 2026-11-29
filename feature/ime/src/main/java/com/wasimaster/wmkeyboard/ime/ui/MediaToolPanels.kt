@@ -78,6 +78,7 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -88,6 +89,7 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.TextUnit
@@ -127,6 +129,7 @@ import com.wasimaster.wmkeyboard.ime.dynstickers.DynStickerController
 import com.wasimaster.wmkeyboard.ime.dynstickers.DynThumbFetcher
 import com.wasimaster.wmkeyboard.core.tools.MediaCategories
 import com.wasimaster.wmkeyboard.core.tools.MediaCategory
+import com.wasimaster.wmkeyboard.core.tools.MediaRows
 import com.wasimaster.wmkeyboard.core.tools.SearchBackend
 import com.wasimaster.wmkeyboard.core.tools.MediaProviders
 import com.wasimaster.wmkeyboard.core.tools.MediaTarget
@@ -1967,7 +1970,7 @@ private fun GifGrid(
     // every preview keeps its own aspect ratio, so nothing is cropped. Wide
     // GIFs pair up into rows of two; squarish ones sit [perRow] across.
     val rows = remember(items, perRow) { GifSources.rows(items, perRow) }
-    val target = GifSources.targetRowRatio(perRow)
+    val ratios = remember(rows) { rows.map { row -> row.map(GifSources::cellRatio) } }
     // First flat index of each row, for mapping the focus ring to a row.
     val rowStarts = remember(rows) {
         var start = 0
@@ -1990,12 +1993,14 @@ private fun GifGrid(
         verticalArrangement = Arrangement.spacedBy(spacing),
     ) {
         itemsIndexed(rows, key = { _, row -> row.first().id }) { rowIndex, row ->
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(spacing),
+            MediaGridRow(
+                ratios = ratios[rowIndex],
+                above = ratios.getOrNull(rowIndex - 1),
+                last = rowIndex == ratios.lastIndex,
+                perRow = perRow,
+                spacing = spacing,
             ) {
                 row.forEachIndexed { indexInRow, item ->
-                    val ratio = GifSources.cellRatio(item)
                     GifCell(
                         item = item,
                         loader = loader,
@@ -2005,20 +2010,36 @@ private fun GifGrid(
                         focused = rowStarts[rowIndex] + indexInRow == focused,
                         onSelect = onSelect,
                         onLongPress = onLongPress,
-                        modifier = Modifier
-                            .weight(ratio)
-                            .aspectRatio(ratio),
                     )
                 }
-                // Weights hand a sparse row the full width, which would blow
-                // its height up; pad thin rows out to the target instead. A
-                // full row fills the width: three squares fall just short of
-                // the target and would leave a gap down the right-hand side.
-                val sum = row.fold(0f) { acc, item -> acc + GifSources.cellRatio(item) }
-                if (sum < target && row.size < perRow) {
-                    Spacer(Modifier.weight(target - sum))
-                }
             }
+        }
+    }
+}
+
+/**
+ * One row of [GifGrid], its cells sized and placed by [MediaRows]: it fills
+ * the width, so the row's left and right edges match (#1632). [content] is one
+ * cell for each of [ratios].
+ */
+@Composable
+private fun MediaGridRow(
+    ratios: List<Float>,
+    /** The row before it, whose height a short last row takes; null for the first. */
+    above: List<Float>?,
+    last: Boolean,
+    perRow: Int,
+    spacing: Dp,
+    content: @Composable () -> Unit,
+) {
+    Layout(content = content, modifier = Modifier.fillMaxWidth()) { measurables, constraints ->
+        val shape = MediaRows.shape(ratios, above, last, perRow, constraints.maxWidth, spacing.roundToPx())
+        val cells = measurables.mapIndexed { i, cell ->
+            cell.measure(Constraints.fixed(shape.widths[i], shape.height))
+        }
+        layout(constraints.maxWidth, shape.height) {
+            // Relative, so a right-to-left row starts at the right.
+            cells.forEachIndexed { i, cell -> cell.placeRelative(shape.lefts[i], 0) }
         }
     }
 }
@@ -2034,7 +2055,7 @@ private fun GifCell(
     focused: Boolean,
     onSelect: (GifItem) -> Unit,
     onLongPress: ((GifItem) -> Unit)?,
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
 ) {
     Box(
         modifier = modifier

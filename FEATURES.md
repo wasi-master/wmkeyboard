@@ -1653,7 +1653,8 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
   - Category chips `uncommon` — Provider categories when published, else 16 bundled GIF terms; capped at 24 chips.
     - Term and label are separate — Bundled chips translate with the app while the term sent to the provider stays English
     - Hidden on short keyboards — Below a 190dp panel the row would cost the last grid row, so it steps aside
-  - Justified result rows `RARE` — Rows of up to 3 sharing one height, widths by aspect ratio, nothing cropped.
+  - Justified result rows `RARE` — Rows of up to three, or one to six by a setting, sharing one height, widths by aspect ratio, nothing cropped.
+    - Even edges — `MediaRows` fills the width with every row but a short last one, which keeps the height of the row above and lines up under it; a cell too tall to fill a row of its own is centred (#1632)
     - Ratio clamping — Cells clamped to 0.5–2.6 so one banner cannot flatten its row
   - Long-press menu `RARE` — Copy to clipboard, or Report — which opens a mail draft naming provider, query, id and URL.
     - Nothing sent from the keyboard — The report lands in the mail app as an editable draft
