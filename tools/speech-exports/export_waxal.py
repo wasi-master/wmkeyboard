@@ -36,6 +36,14 @@ from onnxruntime.quantization import QuantType, quantize_dynamic
 OPEN = {"cc-by-4.0", "cc-by-sa-4.0", "apache-2.0", "mit"}
 
 
+LICENCE_URLS = {
+    "cc-by-4.0": "https://creativecommons.org/licenses/by/4.0/",
+    "cc-by-sa-4.0": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "apache-2.0": "https://www.apache.org/licenses/LICENSE-2.0",
+    "mit": "https://opensource.org/license/mit",
+}
+
+
 class Wrapper(torch.nn.Module):
     def __init__(self, model):
         super().__init__()
@@ -119,9 +127,11 @@ def main():
     fp32.unlink()
 
     (out / "LICENSE.md").write_text(
-        f"These files are converted from {repo} at {info.sha} under {licence.upper()}.\n"
-        "Source: Meta's Omnilingual ASR CTC 300M (Apache-2.0), fine-tuned by waxal-benchmarking\n"
-        "on Google's WAXAL corpus.\n"
+        f"These files are converted from https://huggingface.co/{repo} at {info.sha},\n"
+        f"under {licence.upper()} ({LICENCE_URLS[licence]}).\n"
+        "Credit: The WAXAL ASR Benchmark, Olufemi et al. 2026 (arXiv:2606.02375), which fine-tuned\n"
+        "Meta's Omnilingual ASR CTC 300M (Apache-2.0) on Google's WAXAL corpus.\n"
+        "Changed from the original: exported to ONNX and quantised to int8.\n"
     )
     (out / "README.md").write_text(
         f"---\nlicense: {licence}\nbase_model: {repo}\nlibrary_name: sherpa-onnx\n"
@@ -129,7 +139,8 @@ def main():
         f"# {repo.split('/')[-1]} for sherpa-onnx\n\n"
         f"[{repo}](https://huggingface.co/{repo}) at `{info.sha}`, exported the way sherpa-onnx exports "
         "Omnilingual ASR (raw waveform in, CTC logits out) and quantised to int8 for WM Keyboard's "
-        "Offline Omnilingual. All training by waxal-benchmarking.\n"
+        "Offline Omnilingual. All training by waxal-benchmarking "
+        "([paper](https://arxiv.org/abs/2606.02375)); its card says what the model is and is not meant for.\n"
     )
     manifest = {
         "source": repo,

@@ -72,6 +72,8 @@ jobs:
       # runtime reads.
       SHERPA_COMMIT: af2d8d81dbfa61c4cea4c568da78f3982edca005
       HF_HUB_DISABLE_PROGRESS_BARS: '1'
+      # An extension that fails to load stops the job there.
+      FAIRSEQ2_EXTENSION_TRACE: '1'
     steps:
       - uses: actions/checkout@v7
 
@@ -114,16 +116,20 @@ jobs:
             pip install -q Cython packaging
             pip install -q "nemo_toolkit[asr] @ git+https://github.com/NVIDIA/NeMo.git@main"
             pip install -q onnx onnxruntime ipython sentencepiece kaldi-native-fbank soundfile librosa
-            pip install -q huggingface_hub sherpa-onnx transformers uroman
+            pip install -q huggingface_hub sherpa-onnx==2.0.1 transformers uroman
           else
             # fairseq2 0.6 is built against torch 2.8 and pins huggingface_hub
             # to 0.3x, which also holds transformers below 5. PyPI's native
             # half of it (fairseq2n) refuses a CPU-only torch, so that comes
             # from Meta's own index, as in sherpa-onnx's export workflow.
+            # omnilingual-asr holds numpy at 1.26, which pyarrow 22 and up
+            # refuses; its fairseq2 extension then fails to load, with only
+            # a warning, and takes the 300m architecture with it.
             pip install -q torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cpu
             pip install -q "fairseq2==0.6" "fairseq2n==0.6+cpu" \
               --extra-index-url https://fair.pkg.atmeta.com/fairseq2/whl/pt2.8.0/cpu
-            pip install -q "omnilingual-asr==0.2.0" onnx onnxruntime "huggingface_hub~=0.32" "transformers<5" sherpa-onnx uroman
+            pip install -q "omnilingual-asr==0.2.0" onnx onnxruntime "huggingface_hub~=0.32" "transformers<5" \
+              "pyarrow<22" sherpa-onnx==2.0.1 uroman
           fi
           pip freeze | grep -iE '^(torch|nemo|omnilingual|fairseq2|onnx|onnxruntime|sherpa)' | tee versions.txt
 

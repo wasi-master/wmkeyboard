@@ -11,7 +11,8 @@ Tigrinya) becomes the encoder's `auto_prompt_id`, so sherpa-onnx uses it for
 every stream and the app has nothing to tell the model.
 
 Writes into --out: encoder.int8.onnx, decoder.int8.onnx, joiner.int8.onnx,
-tokens.txt, LICENSE.md, README.md and manifest.json (each file's size and
+tokens.txt, LICENSE (the OpenMDW agreement whole, which it says every copy
+keeps), NOTICE.md, README.md and manifest.json (each file's size and
 SHA-256, the source revision, the prompt).
 """
 
@@ -25,6 +26,9 @@ import sys
 from pathlib import Path
 
 from huggingface_hub import HfApi, hf_hub_download
+
+
+OPENMDW = Path(__file__).resolve().parents[2] / "app/src/main/assets/licenses/openmdw-1.1.txt"
 
 
 def sha256(path: Path) -> str:
@@ -83,13 +87,15 @@ def main():
     os.chdir("..")
     shutil.rmtree(work)
 
-    (out / "LICENSE.md").write_text(
+    shutil.copyfile(OPENMDW, out / "LICENSE")
+    (out / "NOTICE.md").write_text(
         f"These files are converted from {args.repo} at {info.sha}, Addis AI's model,\n"
-        "under the OpenMDW License Agreement, version 1.1: https://openmdw.ai/license/1-1/\n"
-        "It is a fine-tune of nvidia/nemotron-3.5-asr-streaming-0.6b, also under OpenMDW-1.1.\n"
+        "under the OpenMDW License Agreement, version 1.1 (LICENSE).\n"
+        "It is a fine-tune of NVIDIA's nvidia/nemotron-3.5-asr-streaming-0.6b, also under OpenMDW-1.1.\n"
+        "Changed from the original: exported to ONNX and quantised to int8.\n"
     )
     (out / "README.md").write_text(
-        "---\nlicense: other\nlicense_name: openmdw-1.1\nlicense_link: https://openmdw.ai/license/1-1/\n"
+        "---\nlicense: other\nlicense_name: openmdw-1.1\nlicense_link: LICENSE\n"
         f"base_model: {args.repo}\nlibrary_name: sherpa-onnx\npipeline_tag: automatic-speech-recognition\n---\n\n"
         f"# {args.repo.split('/')[-1]} for sherpa-onnx\n\n"
         f"[{args.repo}](https://huggingface.co/{args.repo}) at `{info.sha}`, exported with sherpa-onnx's "
