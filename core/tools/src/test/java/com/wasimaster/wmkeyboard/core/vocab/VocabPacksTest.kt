@@ -162,4 +162,105 @@ class VocabPacksTest {
         assertEquals(listOf("en"), VocabPacks.languages(filesDir))
         assertTrue(VocabPacks.isInMyWords(filesDir, "es", "hablar"))
     }
+
+    private val unsafe = listOf(
+        "", " ", ".", "..", "../x", "../../shared_prefs", "a/../../b", "/data/local/tmp/x", "a/b", "a\\b",
+        "..\\x", "C:\\x", ".hidden", "a\u0000b", "a\nb", "x".repeat(5_000), "ক".repeat(100),
+    )
+
+    private val vocabRoot: File get() = VocabPacks.root(filesDir)
+
+    @Test
+    fun `no path leaves its folder whatever it is made from`() {
+        for (name in unsafe) {
+            assertFalse(name, VocabPacks.isSafeName(name))
+            assertEquals(File(vocabRoot, "en"), VocabPacks.languageDir(filesDir, name))
+            val english = File(vocabRoot, "en").canonicalFile
+            for (file in listOf(
+                VocabPacks.packFile(filesDir, name, name),
+                VocabPacks.partFile(filesDir, name, name),
+                VocabPacks.translationFile(filesDir, name, name, name),
+                VocabPacks.translationPartFile(filesDir, name, name, name),
+            )) {
+                assertEquals(name, english, file.canonicalFile.parentFile)
+                assertTrue(file.name.toByteArray().size <= 255)
+            }
+        }
+        // Each has a name of its own, and none a name another pack could have by its bad parts going.
+        assertEquals(unsafe.size, unsafe.map { VocabPacks.packFile(filesDir, "en", it).name }.toSet().size)
+        assertNotEquals(VocabPacks.packFile(filesDir, "en", "a_b"), VocabPacks.packFile(filesDir, "en", "a/b"))
+    }
+
+    @Test
+    fun `the longest name there can be is written with every ending`() {
+        val id = "x".repeat(200)
+        assertTrue(VocabPacks.isSafeName(id))
+        val pack = VocabPack(VocabPackMeta(id = id, name = "Long", userCreated = true), listOf(VocabWord("hablar")))
+        val off = VocabPacks.setEnabled(VocabPacks.write(filesDir, pack, 1, "1"), false)
+        assertTrue(off.isFile)
+        assertEquals(VocabPacks.LanguageChange.DONE, setLanguage(off, "es"))
+        assertEquals(id, VocabPacks.packIdOf(VocabPacks.files(filesDir, "es").single()))
+    }
+
+    @Test
+    fun `a restore takes a pack's file name and nothing else`() {
+        for (name in listOf("a.wmvocab.json", "a (2).wmvocab.json.off", "user_1.wmvocab.json", "Español.wmvocab.json")) {
+            assertTrue(name, VocabPacks.isSafePackFileName(name))
+        }
+        val bad = unsafe.map { "$it.wmvocab.json" } + unsafe.map { "$it.wmvocab.json.off" } +
+            listOf("a.json", "progress.json", "a.wmvocab.json.part", ".wmvocab.json", "a.tr.bn.json")
+        for (name in bad) assertFalse(name, VocabPacks.isSafePackFileName(name))
+    }
+
+    @Test
+    fun `a word is kept when its dictionary's language isn't one`() {
+        for ((i, langId) in unsafe.withIndex()) {
+            assertTrue(langId, VocabPacks.addToMyWords(filesDir, langId, VocabWord("word$i"), "My words", 1, "1"))
+        }
+        assertTrue(VocabPacks.addToMyWords(filesDir, "en,fr", VocabWord("last"), "My words", 1, "1"))
+        assertEquals(listOf("en"), VocabPacks.languages(filesDir))
+        val list = VocabPacks.loadFile(VocabPacks.files(filesDir, "en").single())!!
+        assertEquals("en", list.langId)
+        assertEquals(unsafe.indices.map { "word$it" } + "last", list.words.map { it.word })
+        assertEquals(listOf(VocabPacks.DIR_NAME), filesDir.list()!!.toList())
+    }
+
+    @Test
+    fun `a My words list an older version put in an odd folder is still found`() {
+        val odd = VocabPacks.packFile(filesDir, "en,fr", VocabPacks.MY_WORDS_ID).apply { parentFile?.mkdirs() }
+        val meta = VocabPackMeta(id = VocabPacks.MY_WORDS_ID, name = "My words", langId = "en,fr", userCreated = true)
+        odd.writeText(VocabPackFile.encode(VocabPack(meta, listOf(VocabWord("old"))), 1, "1"))
+        assertTrue(VocabPacks.addToMyWords(filesDir, "en,fr", VocabWord("new"), "My words", 1, "1"))
+        assertEquals(listOf("en,fr"), VocabPacks.languages(filesDir))
+        assertEquals(listOf("old", "new"), VocabPacks.loadFile(odd)!!.words.map { it.word })
+    }
+
+    @Test
+    fun `a list that says it is a path is saved where it is`() {
+        // What a made-up backup can hold: a good file name, and paths inside.
+        for (name in unsafe) {
+            val file = VocabPacks.packFile(filesDir, "es", "mine").apply { parentFile?.mkdirs() }
+            val meta = VocabPackMeta(id = name, name = "Mine", langId = name, userCreated = true)
+            file.writeText(VocabPackFile.encode(VocabPack(meta, listOf(VocabWord("uno"))), 1, "1"))
+            val pack = VocabPacks.loadFile(file)!!
+            assertEquals("mine" to "es", pack.id to pack.langId)
+            val written = VocabPacks.write(filesDir, pack.copy(words = pack.words + VocabWord("dos")), 1, "1")
+            assertEquals(file, written)
+            assertEquals(listOf("uno", "dos"), VocabPacks.loadFile(written)!!.words.map { it.word })
+        }
+        assertEquals(listOf(VocabPacks.DIR_NAME), filesDir.list()!!.toList())
+    }
+
+    @Test
+    fun `new lists with no usable id don't replace each other`() {
+        val written = unsafe.map { name ->
+            VocabPacks.write(filesDir, VocabPack(VocabPackMeta(id = name, name = "Mine", langId = name), listOf(VocabWord("uno"))), 1, "1")
+        }
+        assertEquals(unsafe.size, written.toSet().size)
+        assertEquals(unsafe.size, VocabPacks.files(filesDir, "en").size)
+        for (file in written) {
+            val pack = VocabPacks.loadFile(file)!!
+            assertEquals(VocabPacks.packIdOf(file) to "en", pack.id to pack.langId)
+        }
+    }
 }

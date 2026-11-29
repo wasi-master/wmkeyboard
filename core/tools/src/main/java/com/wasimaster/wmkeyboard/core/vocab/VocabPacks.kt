@@ -3,6 +3,7 @@ package com.wasimaster.wmkeyboard.core.vocab
 import java.io.File
 import java.io.InputStream
 import java.io.OutputStream
+import java.security.MessageDigest
 import kotlinx.serialization.json.Json
 
 /**
@@ -34,19 +35,58 @@ object VocabPacks {
 
     fun root(filesDir: File): File = File(filesDir, DIR_NAME)
 
-    fun languageDir(filesDir: File, langId: String): File = File(root(filesDir), langId)
+    // Every path here is made by the five functions below. A language, a pack
+    // id and a code can each come out of a file someone was sent (a pack, a
+    // backup, a Yomichan dictionary), so each goes in as one name and never
+    // as a path: one that isn't a name is replaced, so none of these leaves
+    // the folder it is for, whoever calls it.
+
+    /** The folder of [langId]'s packs; English's for what can't be a folder's name. */
+    fun languageDir(filesDir: File, langId: String): File =
+        File(root(filesDir), langId.takeIf(::isSafeName) ?: VocabImportLanguage.DEFAULT)
 
     fun packFile(filesDir: File, langId: String, packId: String): File =
-        File(languageDir(filesDir, langId), "$packId.${VocabPackFile.FILE_EXTENSION}")
+        File(languageDir(filesDir, langId), "${safeName(packId)}.${VocabPackFile.FILE_EXTENSION}")
 
     fun partFile(filesDir: File, langId: String, packId: String): File =
-        File(languageDir(filesDir, langId), "$packId.${VocabPackFile.FILE_EXTENSION}$PART_SUFFIX")
+        File(languageDir(filesDir, langId), "${safeName(packId)}.${VocabPackFile.FILE_EXTENSION}$PART_SUFFIX")
 
     fun translationFile(filesDir: File, langId: String, packId: String, code: String): File =
-        File(languageDir(filesDir, langId), "$packId.tr.$code.json")
+        File(languageDir(filesDir, langId), "${safeName(packId)}.tr.${safeName(code)}.json")
 
     fun translationPartFile(filesDir: File, langId: String, packId: String, code: String): File =
-        File(languageDir(filesDir, langId), "$packId.tr.$code.json$PART_SUFFIX")
+        File(languageDir(filesDir, langId), "${safeName(packId)}.tr.${safeName(code)}.json$PART_SUFFIX")
+
+    /**
+     * Whether [name] can only name something in its own folder: no separator
+     * of any system's, no climb (`..`) or hidden name, nothing unprintable,
+     * and short enough for a file name once the endings are on it. Wider than
+     * a language the app has, as a folder from an older version must still
+     * be found.
+     */
+    fun isSafeName(name: String): Boolean =
+        name.isNotBlank() && !name.startsWith('.') && name.none { it == '/' || it == '\\' || it.isISOControl() } &&
+            name.toByteArray(Charsets.UTF_8).size <= MAX_NAME_BYTES
+
+    /** Whether [fileName] is a pack's, on or off, with an id that is a safe name: what a restore may write. */
+    fun isSafePackFileName(fileName: String): Boolean {
+        val plain = fileName.removeSuffix(DISABLED_SUFFIX)
+        val ending = ".${VocabPackFile.FILE_EXTENSION}"
+        return plain.endsWith(ending) && isSafeName(plain.removeSuffix(ending))
+    }
+
+    /**
+     * [name], or a name of its own for one that isn't safe. Not [name] with
+     * the bad parts taken out, which could be another pack's.
+     */
+    private fun safeName(name: String): String {
+        if (isSafeName(name)) return name
+        val digest = MessageDigest.getInstance("SHA-256").digest(name.toByteArray(Charsets.UTF_8))
+        return "unsafe_" + digest.take(16).joinToString("") { "%02x".format(it) }
+    }
+
+    /** A file name holds 255 bytes, and the longest ending takes some of them. */
+    private const val MAX_NAME_BYTES = 200
 
     /** Whether [file] is a pack (enabled or not), by name. */
     fun isPackFile(file: File): Boolean =
@@ -65,7 +105,7 @@ object VocabPacks {
     /** Every language with at least one pack on disk. */
     fun languages(filesDir: File): List<String> =
         root(filesDir)
-            .listFiles { f -> f.isDirectory }
+            .listFiles { f -> f.isDirectory && isSafeName(f.name) }
             ?.filter { files(filesDir, it.name).isNotEmpty() }
             ?.map { it.name }
             ?.sorted()
@@ -115,8 +155,14 @@ object VocabPacks {
             ?: return null
         val enabled = isEnabled(file)
         val packId = packIdOf(file)
-        val meta = if (pack.meta.id.isEmpty()) pack.meta.copy(id = packId) else pack.meta
-        val dir = file.parentFile ?: return pack.copy(meta = meta, file = file, enabled = enabled)
+        val dir = file.parentFile
+        // What it says inside can be anything, a path included. Where it is
+        // can't, so that stands in for what isn't a name.
+        val meta = pack.meta.copy(
+            id = pack.meta.id.takeIf(::isSafeName) ?: packId,
+            langId = pack.meta.langId.takeIf(::isSafeName) ?: dir?.name ?: VocabImportLanguage.DEFAULT,
+        )
+        if (dir == null) return pack.copy(meta = meta, file = file, enabled = enabled)
         val sidecars = dir.listFiles { f -> f.isFile && f.name.startsWith("$packId.tr.") && f.name.endsWith(".json") }
             .orEmpty()
         if (sidecars.isEmpty()) return pack.copy(meta = meta, file = file, enabled = enabled)
@@ -269,9 +315,13 @@ object VocabPacks {
      * Whether [langId] can name a language's folder. It can come out of a
      * file someone was sent, so it must not be a path.
      */
-    private fun isLanguageId(langId: String): Boolean = LANGUAGE_ID.matches(langId)
+    private fun isLanguageId(langId: String): Boolean =
+        langId.length <= MAX_LANGUAGE_ID && LANGUAGE_ID.matches(langId)
 
     private val LANGUAGE_ID = Regex("[A-Za-z0-9]+([_-][A-Za-z0-9]+)*")
+
+    /** Well over the longest id a language in the app has. */
+    private const val MAX_LANGUAGE_ID = 40
 
     enum class LanguageChange {
         DONE,
@@ -327,15 +377,24 @@ object VocabPacks {
      * Writes [pack] under its own id, replacing what was there: the way a
      * user-made list is created and every later edit is saved. Goes through
      * a `.part` file and a rename so a crash mid-write leaves the old pack.
+     *
+     * A language or id that can't be a name is replaced rather than refused,
+     * so what the user made is kept: by English, and by the id of the pack's
+     * file or else a free one, as any other could be a different pack's.
      */
     fun write(filesDir: File, pack: VocabPack, appVersion: Int, appVersionName: String): File {
-        val dir = languageDir(filesDir, pack.langId).apply { mkdirs() }
+        val langId = pack.langId.takeIf(::isSafeName) ?: VocabImportLanguage.DEFAULT
+        val dir = languageDir(filesDir, langId).apply { mkdirs() }
         val existing = pack.file?.takeIf { it.parentFile == dir }
         val enabled = existing?.let { isEnabled(it) } ?: pack.enabled
-        val base = packFile(filesDir, pack.langId, pack.id)
+        val id = pack.id.takeIf(::isSafeName)
+            ?: existing?.let(::packIdOf)?.takeIf(::isSafeName)
+            ?: packIdOf(uniqueFile(filesDir, dir, pack.name))
+        val base = packFile(filesDir, langId, id)
         val target = if (enabled) base else File(dir, base.name + DISABLED_SUFFIX)
         val part = File(dir, base.name + PART_SUFFIX)
-        part.writeText(VocabPackFile.encode(pack, appVersion, appVersionName))
+        val named = pack.copy(meta = pack.meta.copy(id = id, langId = langId))
+        part.writeText(VocabPackFile.encode(named, appVersion, appVersionName))
         if (existing != null && existing != target) existing.delete()
         target.delete()
         if (!part.renameTo(target)) {
@@ -406,7 +465,9 @@ object VocabPacks {
 
     /**
      * Adds [word] to the "My words" list, creating the list if needed.
-     * Returns false when the word was already there.
+     * Returns false when the word was already there. A [langId] that isn't
+     * one, which an imported dictionary can have, is taken as English, so
+     * the word is still kept.
      */
     fun addToMyWords(
         filesDir: File,
@@ -416,7 +477,8 @@ object VocabPacks {
         appVersion: Int,
         appVersionName: String,
     ): Boolean {
-        val pack = myWords(filesDir, langId, listName)
+        val language = langId.takeIf(::isLanguageId) ?: VocabImportLanguage.DEFAULT
+        val pack = myWords(filesDir, language, listName)
         if (pack.words.any { it.word == word.word }) return false
         write(filesDir, pack.copy(words = pack.words + word.copy(triggers = word.triggers)), appVersion, appVersionName)
         return true

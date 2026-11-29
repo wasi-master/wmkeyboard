@@ -264,7 +264,6 @@ import com.wasimaster.wmkeyboard.core.vocab.VocabScheduler
 import com.wasimaster.wmkeyboard.core.vocab.VocabWordInterval
 import com.wasimaster.wmkeyboard.core.vocab.VocabProgress
 import com.wasimaster.wmkeyboard.core.vocab.VocabPacks
-import com.wasimaster.wmkeyboard.core.vocab.VocabPackFile
 
 /** Visual theme for the keyboard and settings app. */
 enum class ThemeMode { SYSTEM, LIGHT, DARK, AMOLED }
@@ -23876,21 +23875,19 @@ class SettingsRepository(private val context: Context) {
      * download them again, and the learning record.
      */
     private fun vocabSection(): JsonElement? {
-        val root = VocabPacks.root(context.filesDir)
+        val languages = VocabPacks.languages(context.filesDir)
         val packs = buildJsonObject {
-            for (langDir in root.listFiles().orEmpty()) {
-                if (!langDir.isDirectory) continue
-                for (file in VocabPacks.files(context.filesDir, langDir.name)) {
+            for (langId in languages) {
+                for (file in VocabPacks.files(context.filesDir, langId)) {
                     if (VocabPacks.isCatalogPack(file)) continue
                     val bytes = runCatching { file.readBytes() }.getOrNull() ?: continue
-                    put("${langDir.name}/${file.name}", JsonPrimitive(Base64.encodeToString(bytes, Base64.NO_WRAP)))
+                    put("$langId/${file.name}", JsonPrimitive(Base64.encodeToString(bytes, Base64.NO_WRAP)))
                 }
             }
         }
         val catalogIds = buildJsonArray {
-            for (langDir in root.listFiles().orEmpty()) {
-                if (!langDir.isDirectory) continue
-                for (file in VocabPacks.files(context.filesDir, langDir.name)) {
+            for (langId in languages) {
+                for (file in VocabPacks.files(context.filesDir, langId)) {
                     if (VocabPacks.isCatalogPack(file)) add(JsonPrimitive(VocabPacks.packIdOf(file)))
                 }
             }
@@ -23913,9 +23910,8 @@ class SettingsRepository(private val context: Context) {
         val root = VocabPacks.root(context.filesDir)
         root.mkdirs()
         val rootPath = root.canonicalPath
-        for (langDir in root.listFiles().orEmpty()) {
-            if (!langDir.isDirectory) continue
-            for (file in VocabPacks.files(context.filesDir, langDir.name)) {
+        for (langId in VocabPacks.languages(context.filesDir)) {
+            for (file in VocabPacks.files(context.filesDir, langId)) {
                 if (!VocabPacks.isCatalogPack(file)) VocabPacks.remove(file)
             }
         }
@@ -23924,8 +23920,10 @@ class SettingsRepository(private val context: Context) {
             val parts = path.split('/')
             if (parts.size != 2) continue
             val (langId, name) = parts
-            val plain = name.removeSuffix(VocabPacks.DISABLED_SUFFIX)
-            if (!isSafeSegment(langId) || !isSafeSegment(name) || !plain.endsWith(".${VocabPackFile.FILE_EXTENSION}")) continue
+            // The store's own rule first. It also turns down a name too long
+            // to write, which would stop the restore with the old packs gone.
+            if (!VocabPacks.isSafeName(langId) || !VocabPacks.isSafePackFileName(name)) continue
+            if (!isSafeSegment(langId) || !isSafeSegment(name)) continue
             val langDir = File(root, langId)
             val target = File(langDir, name)
             if (langDir.canonicalPath != "$rootPath${File.separator}$langId") continue
