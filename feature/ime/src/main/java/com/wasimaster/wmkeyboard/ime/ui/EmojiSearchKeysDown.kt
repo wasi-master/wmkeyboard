@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -25,13 +26,13 @@ import com.wasimaster.wmkeyboard.ime.R
 import kotlin.math.roundToInt
 
 /*
- * The emoji panel's searches with their keys put down (#961, #1637). A GIF or
- * sticker search goes back to its panel then, which draws its results around
- * the query. The emoji panel can't: its layout may show no more of a search
- * than an icon, and the query would be out of sight with its results still
- * up. So the search stays, with its text and its caret, and gets back the two
- * things the keys stood in for: the switch to the GIFs and stickers, and the
- * bar that drags the panel's height.
+ * The emoji panel's searches (#1637). Over their keys they have the bar of
+ * every panel there. When the keys are put down (#961), a GIF or sticker
+ * search goes back to its panel, which draws its results around the query.
+ * The emoji panel can't: its layout may show no more of a search than an
+ * icon, and the query would be out of sight with its results still up. So the
+ * search stays, with its text and its caret. It gets back the switch to the
+ * GIFs and stickers, and its bar becomes the one those panels share.
  */
 
 /** Where a search with its keys down draws the switch, if anywhere. */
@@ -84,39 +85,69 @@ internal fun SearchSwitchRow(
 }
 
 /**
- * The size of one of the emoji panel's searches: [typing] with the keys up,
- * fitted to the screen with them underneath (#333). With them down it has
- * their room as well, and the bar of the three media panels, which sets the
- * height they share. Never shorter than without the bar, so putting the keys
- * down doesn't make the keyboard shorter. [hidden] is the height of the rows
- * the search stands in for, the toolbar's among them.
+ * The size of one of the emoji panel's searches. With the keys up it is
+ * [typing] and the height every panel over the keys shares, fitted to the
+ * screen (#333, #615). [hidden] is the height of the rows the search stands
+ * in for, the toolbar's among them.
+ *
+ * Each state has a bar and a setting of its own, so each is composed afresh:
+ * a drag the keys cut short goes with its bar, and the other bar never picks
+ * it up or saves it.
  */
 @Composable
 internal fun emojiSearchSize(state: KeyboardUiState, typing: Dp, hidden: Dp, onHeight: (Int) -> Unit): PanelOverKeysSize {
-    val kept = toolPanelHeight(state, typing, floor = FullBleedHeaderHeight)
-    if (!state.captureKeysLowered) return PanelOverKeysSize(kept, null, Modifier)
+    val lowered = state.captureKeysLowered
+    return key(lowered) {
+        val overKeys = searchOverKeysSize(state, typing, floor = FullBleedHeaderHeight)
+        if (lowered) searchKeysDownSize(state, kept = overKeys.height, hidden, onHeight) else overKeys
+    }
+}
+
+/**
+ * The size of a search with its keys down: their room as well, and the bar of
+ * the three media panels, which sets the height they share. Never shorter
+ * than [kept], so putting the keys down doesn't make the keyboard shorter:
+ * the height over the keys is read for that, and never written here.
+ */
+@Composable
+private fun searchKeysDownSize(state: KeyboardUiState, kept: Dp, hidden: Dp, onHeight: (Int) -> Unit): PanelOverKeysSize {
     val setting = panelExtraHeight(state, PanelHeightKind.MEDIA, state.settings.emoji.panelExtraHeightDp)
     val resize = rememberClipPanelResize(setting)
     // [toolPanelHeight] adds the rows that are down to both of these, as to [kept].
     val base = toolPanelHeight(state, wanted = hidden, floor = hidden)
     val maxPanel = toolPanelHeight(state, wanted = hidden + MediaPanelExtraHeightRange.last.dp, floor = hidden)
-    val maxExtra = (maxPanel - base).coerceAtLeast(0.dp)
-    val least = (kept - base).coerceIn(0.dp, maxExtra)
-    val extra = resize.shownDp(setting).dp.coerceIn(least, maxExtra)
-    val height = maxOf(kept, base + extra)
+    val fit = searchKeysDownFit(kept, base, maxPanel)
+    val extra = fit.extra(resize.shownDp(setting).dp)
     val probe = remember(resize) { Modifier.clipPanelHeightProbe(resize) }
-    if (maxExtra - least < 1.dp) return PanelOverKeysSize(height, null, probe)
+    if (!fit.draggable) return PanelOverKeysSize(fit.height(extra), null, probe)
     val maxPanelPx = with(LocalDensity.current) { maxPanel.roundToPx() }
     SideEffect { resize.maxPanelPx = maxPanelPx }
     val description = stringResource(R.string.ime_media_height_desc)
     val onCommit: (Int) -> Unit = { landed ->
-        searchHeightToKeep(landed, setting, least.value.roundToInt())?.let(onHeight)
+        searchHeightToKeep(landed, setting, fit.least.value.roundToInt())?.let(onHeight)
     }
     return PanelOverKeysSize(
-        height = height,
-        bar = { ClipPanelHeightBar(resize, extra, maxExtra, onCommit, description, minExtra = least) },
+        height = fit.height(extra),
+        bar = { ClipPanelHeightBar(resize, extra, fit.most, onCommit, description, minExtra = fit.least) },
         probe = probe,
     )
+}
+
+/**
+ * How far a search with its keys down can be dragged: between [least] and
+ * [most] over [base], the keyboard's own height, and never under [kept].
+ */
+internal data class SearchKeysDownFit(val kept: Dp, val base: Dp, val least: Dp, val most: Dp) {
+    val draggable: Boolean get() = most - least >= 1.dp
+
+    fun extra(wanted: Dp): Dp = wanted.coerceIn(least, most)
+
+    fun height(extra: Dp): Dp = maxOf(kept, base + extra)
+}
+
+internal fun searchKeysDownFit(kept: Dp, base: Dp, maxPanel: Dp): SearchKeysDownFit {
+    val most = (maxPanel - base).coerceAtLeast(0.dp)
+    return SearchKeysDownFit(kept, base, least = (kept - base).coerceIn(0.dp, most), most = most)
 }
 
 /**

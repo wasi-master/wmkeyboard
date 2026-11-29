@@ -161,9 +161,6 @@ import okhttp3.OkHttpClient
 
 // ---- shared bits ----
 
-/** Panel height while its search box is active and the key rows are shown below. */
-private val MediaSearchHeight = 132.dp
-
 /**
  * Shortest panel that still gets a category row: the search bar, the source
  * chips, the row itself and one whole row of results. Below this the row would
@@ -1052,8 +1049,9 @@ internal fun RowScope.GifHeaderSearchBar(
  * @param switcher the switch to the emoji and the other media panel, drawn at
  *   the end of the search bar (issue #366). Unused in [fullBleed], whose
  *   header is the host's to fill.
- * @param inGrid the panel is the browser cell of its layout (#538), which
- *   owns the height, so the body fills the cell it is given.
+ * @param inGrid the panel is the browser cell of its layout (#538), or a
+ *   search under the toolbar. Whichever it is owns the height, as the
+ *   full-bleed chrome does, so the body fills what it is given.
  * @param onQueryClear the ✕ in the search box was tapped (#907).
  */
 @Composable
@@ -1090,14 +1088,6 @@ internal fun GifPanel(
     val dynUi by dynamic.state.collectAsState()
     val localGrid = !textGrid &&
         GifSources.targets(sources, state.mediaProvider, mode).map { it.source } == listOf(GifSource.LOCAL)
-    val sizing = if (fullBleed || inGrid) {
-        Modifier.fillMaxSize()
-    } else {
-        val height = if (state.mediaSearchActive) MediaSearchHeight else keyRowsHeight(state)
-        Modifier
-            .fillMaxWidth()
-            .height(height)
-    }
     // "Add to which pack?", up when the add chip is pressed under All with
     // more than one pack to choose from. Panel-local: nothing else reads it.
     var choosingAddPack by remember { mutableStateOf(false) }
@@ -1120,7 +1110,7 @@ internal fun GifPanel(
     // The search box and the chip rows fold away while the results scroll
     // down, when the setting asks (see [MediaChrome]).
     val chrome = LocalMediaChrome.current
-    BoxWithConstraints(modifier = sizing) {
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         // In a layout cell the keys around it have taken some of the key area.
         val available = if (inGrid) maxHeight else null
         val categoryRow = showMediaCategories(state, localGrid || textGrid, fullBleed, state.acceptsRichMedia, available)

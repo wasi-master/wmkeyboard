@@ -34,6 +34,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -100,6 +101,7 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.SwapHoriz
 import com.wasimaster.wmkeyboard.ime.KeyboardUiState
 import com.wasimaster.wmkeyboard.ime.R
 import com.wasimaster.wmkeyboard.ime.emojimix.EmojiMixCell
+import com.wasimaster.wmkeyboard.ime.emojimix.EmojiMixUi
 import kotlinx.coroutines.launch
 import kotlin.math.PI
 import kotlin.math.cos
@@ -137,6 +139,20 @@ private val ResultSize = 64.dp
 private val PickerCell = 40.dp
 private val FavouriteCell = 44.dp
 private val ClearBadge = 18.dp
+private val PickerRowsPad = 4.dp
+
+/** The slots and their mix, along the top. */
+private val MixRowHeight = ResultSize + 12.dp
+private val MixDivider = 1.dp
+
+/** The picker, its two rows tall. */
+private val PickerHeight = PickerCell * 2 + PickerRowsPad * 2
+
+/** Everything a search draws: the slots, the search box, the line and the picker's two rows (#1637). */
+internal val EmojiMixSearchHeight = MixRowHeight + PickerCell + MixDivider + PickerHeight
+
+/** How many rows of what a search found fit in [height], never fewer than the picker's two. */
+internal fun mixSearchRows(height: Dp): Int = ((height - PickerRowsPad * 2) / PickerCell).toInt().coerceAtLeast(2)
 
 /** The two emoji coming together: a bouncy spring, under-damped so the mix lands with a little overshoot. */
 private val FuseSpring = spring<Float>(dampingRatio = 0.42f, stiffness = Spring.StiffnessMediumLow)
@@ -190,7 +206,7 @@ internal fun EmojiMixPanel(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(ResultSize + 12.dp)
+                .height(MixRowHeight)
                 .padding(horizontal = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -311,22 +327,44 @@ internal fun EmojiMixPanel(
                 }
             }
         }
-        Box(Modifier.fillMaxWidth().height(1.dp).background(kb.divider))
+        Box(Modifier.fillMaxWidth().height(MixDivider).background(kb.divider))
         if (tabsInside && !searching) EmojiMixTabs(state, callbacks.onTab, Modifier.fillMaxWidth().height(EmojiTabHeight))
         val found = state.mediaQuery.isNotBlank() && searching
         val picker = if (found) ui.searched else ui.byTab[ui.tab] ?: ui.emoji
         // A fresh scroll for each tab: a new category starts at its first emoji.
         val pickerScroll = remember(ui.tab, found) { LazyGridState() }
-        LazyHorizontalGrid(
-            rows = GridCells.Fixed(2),
-            state = pickerScroll,
-            modifier = Modifier.fillMaxWidth().height(PickerCell * 2 + 8.dp),
-            contentPadding = PaddingValues(4.dp),
-        ) {
-            items(picker.size, key = { picker[it] }) { i ->
-                val emoji = picker[i]
-                PickerEmoji(emoji, chosen = emoji == ui.left || emoji == ui.right, motion) { callbacks.onPickEmoji(emoji) }
+        if (searching && tabsInside) {
+            // Under the toolbar the search has the bar of a panel over the
+            // keys, and the height it adds goes to rows of what was found.
+            BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
+                MixPicker(picker, pickerScroll, mixSearchRows(maxHeight), ui, motion, callbacks.onPickEmoji, Modifier.fillMaxSize())
             }
+        } else {
+            MixPicker(picker, pickerScroll, 2, ui, motion, callbacks.onPickEmoji, Modifier.fillMaxWidth().height(PickerHeight))
+        }
+    }
+}
+
+/** The emoji to pick from, in [rows] rows that scroll sideways. */
+@Composable
+private fun MixPicker(
+    picker: List<String>,
+    scroll: LazyGridState,
+    rows: Int,
+    ui: EmojiMixUi,
+    motion: Boolean,
+    onPick: (String) -> Unit,
+    modifier: Modifier,
+) {
+    LazyHorizontalGrid(
+        rows = GridCells.Fixed(rows),
+        state = scroll,
+        modifier = modifier,
+        contentPadding = PaddingValues(PickerRowsPad),
+    ) {
+        items(picker.size, key = { picker[it] }) { i ->
+            val emoji = picker[i]
+            PickerEmoji(emoji, chosen = emoji == ui.left || emoji == ui.right, motion) { onPick(emoji) }
         }
     }
 }
