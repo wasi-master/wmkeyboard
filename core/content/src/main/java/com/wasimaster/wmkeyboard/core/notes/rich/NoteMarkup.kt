@@ -140,9 +140,31 @@ object NoteMarkup {
     // ---- reading ----
 
     fun read(source: String): Read {
-        val lines = ArrayList<Line>()
+        val lines = lines(source)
         val hidden = ArrayList<Hidden>()
         val marks = ArrayList<Range>()
+        for (line in lines) {
+            when (line.kind) {
+                LineKind.DIVIDER -> hidden += Hidden(line.start, line.end, Role.WHOLE)
+                LineKind.IMAGES, LineKind.TABLE, LineKind.CODE -> Unit
+                else -> {
+                    if (line.kind != LineKind.NUMBERED && line.contentStart > line.start) hidden += Hidden(line.start, line.contentStart, Role.PREFIX)
+                    InlineReader(source, hidden, marks).run(line.contentStart, line.end)
+                }
+            }
+        }
+        hidden.sortBy { it.start }
+        marks.sortBy { it.start }
+        return Read(source, lines, hidden, marks)
+    }
+
+    /**
+     * [source]'s lines and what each one is, without the marks inside them:
+     * all a reader of the note's shape needs ([NoteOutline]), at a fraction
+     * of what [read] costs on a long note.
+     */
+    fun lines(source: String): List<Line> {
+        val lines = ArrayList<Line>()
         val starts = ArrayList<Int>()
         val ends = ArrayList<Int>()
         var at = 0
@@ -196,21 +218,9 @@ object NoteMarkup {
                 lines += Line(start, end, runKind)
                 continue
             }
-            val text = source.substring(start, end)
-            val line = classify(text, start, end)
-            lines += line
-            when (line.kind) {
-                LineKind.DIVIDER -> hidden += Hidden(start, end, Role.WHOLE)
-                LineKind.IMAGES, LineKind.TABLE, LineKind.CODE -> Unit
-                else -> {
-                    if (line.kind != LineKind.NUMBERED && line.contentStart > start) hidden += Hidden(start, line.contentStart, Role.PREFIX)
-                    InlineReader(source, hidden, marks).run(line.contentStart, end)
-                }
-            }
+            lines += classify(source.substring(start, end), start, end)
         }
-        hidden.sortBy { it.start }
-        marks.sortBy { it.start }
-        return Read(source, lines, hidden, marks)
+        return lines
     }
 
     /** One line that is not part of a fence or a table. */

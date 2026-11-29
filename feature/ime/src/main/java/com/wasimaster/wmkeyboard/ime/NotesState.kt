@@ -2,6 +2,7 @@ package com.wasimaster.wmkeyboard.ime
 
 import com.wasimaster.wmkeyboard.core.notes.Note
 import com.wasimaster.wmkeyboard.core.notes.NoteFilter
+import com.wasimaster.wmkeyboard.core.notes.NoteLinks
 import com.wasimaster.wmkeyboard.core.notes.NotePassage
 import com.wasimaster.wmkeyboard.core.notes.NotePassages
 import com.wasimaster.wmkeyboard.core.notes.NoteShelf
@@ -116,7 +117,9 @@ sealed interface NotesConfirm {
 /**
  * A passage of a note that the search matched (#1099), ready to insert:
  * [text] is the passage as the note has it, and [matchStart] and [matchEnd]
- * are where the match sits inside [text].
+ * are where the match sits inside [text]. [around] is what its link button
+ * reads when that is more than the passage (#1588): the whole list the match
+ * is in, or everything under the heading it is in.
  */
 data class NotePassageHit(
     val noteId: Long,
@@ -124,6 +127,7 @@ data class NotePassageHit(
     val text: String,
     val matchStart: Int,
     val matchEnd: Int,
+    val around: String? = null,
 )
 
 /** How many notes the Pinned, Archived and Trash chips can say they hold. */
@@ -304,7 +308,11 @@ object NotesLogic {
             if (out.size >= limit) break
             if (note.locked) continue
             val body = com.wasimaster.wmkeyboard.core.notes.rich.NoteMarkup.strip(note.body)
-            for (passage in find(body, minOf(NotePassages.PER_NOTE_MAX, limit - out.size))) {
+            val found = find(body, minOf(NotePassages.PER_NOTE_MAX, limit - out.size))
+            // The note's lines, read once for its passages and only when it has some.
+            val lines = if (found.isEmpty()) emptyList() else com.wasimaster.wmkeyboard.core.notes.rich.NoteMarkup.lines(body)
+            for (passage in found) {
+                val (from, to) = NoteLinks.scope(body, lines, passage)
                 out.add(
                     NotePassageHit(
                         noteId = note.id,
@@ -312,6 +320,7 @@ object NotesLogic {
                         text = body.substring(passage.start, passage.end),
                         matchStart = passage.matchStart - passage.start,
                         matchEnd = passage.matchEnd - passage.start,
+                        around = if (from < passage.start || to > passage.end) body.substring(from, to) else null,
                     ),
                 )
             }

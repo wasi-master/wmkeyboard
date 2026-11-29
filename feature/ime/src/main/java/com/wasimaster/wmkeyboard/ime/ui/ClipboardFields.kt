@@ -150,8 +150,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Popup
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.compose.ui.layout.onSizeChanged
 import kotlin.math.roundToInt
 import com.wasimaster.wmkeyboard.common.R as CommonR
@@ -190,6 +192,7 @@ import com.wasimaster.wmkeyboard.core.settings.ClipHoldAction
 import com.wasimaster.wmkeyboard.core.settings.ClipGridColumnsRange
 import com.wasimaster.wmkeyboard.core.settings.ClipSwipePin
 import com.wasimaster.wmkeyboard.core.settings.ClipTimeLabel
+import com.wasimaster.wmkeyboard.core.notes.NoteLinks
 import com.wasimaster.wmkeyboard.core.settings.ClipboardSettings
 import com.wasimaster.wmkeyboard.core.settings.ClipboardView
 import com.wasimaster.wmkeyboard.core.settings.SensitiveClipHandling
@@ -2706,22 +2709,30 @@ private fun ClipboardHistory(
     // The notes' passages a search found (#1104) come first in the ring, one a row.
     val passages = session.notePassages
     // Each passage gets the buttons a clip's card has for the links and the
-    // user's detects in it (#612): from the passage the search shows, never
-    // the rest of its note. No codes: a note is not where codes arrive.
-    val passageParts = if (clipboard.detectEntities && passages.isNotEmpty()) {
-        remember(passages, clipboard.phoneFormats, clipboard.detects) {
-            val masks = PhoneFormats.parseAll(clipboard.phoneFormats)
-            val detects = ClipDetects.compileAll(clipboard.detects)
-            passages.map { hit ->
-                val text = hit.text.take(PASSAGE_SCAN_CHARS)
-                ClipEntities.extract(text, 0L, masks, detects)
-                    .filter { it.kind != ClipEntityKind.OTP && it.value != text.trim() }
-                    .distinctBy { it.key }
-                    .sortedWith(compareBy({ it.kind.ordinal }, { it.start }))
+    // user's detects in it (#612): from the passage the search shows, and from
+    // the rest of the list or the heading's section it is in (#1588), never
+    // from the whole note. Read off the main thread, as a section can be long;
+    // keyed by the passage, so a new search never draws the last one's buttons.
+    val partsWanted = if (clipboard.detectEntities) passages else emptyList()
+    val passageParts by produceState(
+        emptyMap<NotePassageHit, List<ClipEntity>>(), partsWanted, clipboard.phoneFormats, clipboard.detects,
+    ) {
+        value = if (partsWanted.isEmpty()) {
+            emptyMap()
+        } else {
+            withContext(Dispatchers.Default) {
+                val masks = PhoneFormats.parseAll(clipboard.phoneFormats)
+                val detects = ClipDetects.compileAll(clipboard.detects)
+                // Several passages of one list share its parts.
+                val read = HashMap<String, List<ClipEntity>>()
+                partsWanted.associateWith { hit ->
+                    val text = hit.around ?: hit.text
+                    val parts = read.getOrPut(text) { NoteLinks.parts(text, masks, detects) }
+                    // A passage that is one link and no more: a press on the card types it already.
+                    if (hit.around == null) parts.filter { it.value != text.trim() } else parts
+                }
             }
         }
-    } else {
-        emptyList()
     }
     PanelFocusTarget(
         panel = PanelMode.CLIPBOARD,
@@ -2893,7 +2904,7 @@ private fun ClipboardHistory(
                 span = { _, _ -> StaggeredGridItemSpan.FullLine },
             ) { index, hit ->
                 Box(Modifier.padding(bottom = ClipItemGap)) {
-                    val parts = passageParts.getOrNull(index).orEmpty()
+                    val parts = passageParts[hit].orEmpty()
                     val partButtons: (@Composable RowScope.() -> Unit)? = if (parts.isEmpty()) {
                         null
                     } else {
@@ -4233,9 +4244,6 @@ private fun ClipSourceIcon(icon: ImageBitmap, label: String?) {
 
 private const val ClipSourceIconDp = 14
 
-/** How much of a note's passage is read for its links (#612), as a clip's first 4,000 characters are. */
-private const val PASSAGE_SCAN_CHARS = 4000
-
 /**
  * What was found in one clip, as an icon per kind with a count once there is
  * more than one (#472): the strip's chips folded onto the card they came from.
@@ -4338,7 +4346,8 @@ private fun ClipExtractPopup(entities: List<ClipEntity>, onPick: (ClipEntity) ->
                             modifier = Modifier.padding(start = 14.dp, end = 14.dp, top = 6.dp, bottom = 2.dp),
                         )
                     }
-                    items(ofKind, key = { it.key }) { entity ->
+                    // Where it is written too: a note lists an address each time it has it (#1588).
+                    items(ofKind, key = { "${it.key}@${it.start}" }) { entity ->
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()

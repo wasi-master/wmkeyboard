@@ -1,6 +1,8 @@
 package com.wasimaster.wmkeyboard.ime
 
+import com.wasimaster.wmkeyboard.core.clipboard.ClipEntityKind
 import com.wasimaster.wmkeyboard.core.notes.Note
+import com.wasimaster.wmkeyboard.core.notes.NoteLinks
 import com.wasimaster.wmkeyboard.core.notes.NoteSort
 import com.wasimaster.wmkeyboard.core.notes.NoteStore
 import org.junit.Assert.assertEquals
@@ -164,6 +166,49 @@ class NotesLogicTest {
             listOf(plain.id),
             NotesLogic.clipboardPassages(notes, "\\d{6}", regex = true, tag = "Quotes", tagExcluded = true).map { it.noteId },
         )
+    }
+
+    /** What the link button of each passage of one note's search counts (#1588). */
+    private fun linkCounts(body: String, query: String): List<Int> {
+        val store = NoteStore(null)
+        val note = store.item(store.add(body, now = 1).id)!!
+        return NotesLogic.clipboardPassages(listOf(note), query, regex = false)
+            .map { hit -> NoteLinks.parts(hit.around ?: hit.text).count { it.kind == ClipEntityKind.URL } }
+    }
+
+    @Test
+    fun `a search inside a list counts the links of the whole list`() {
+        assertEquals(listOf(2), linkCounts("- website.com\n- non-link item\n- website.com", "website.com"))
+        assertEquals(
+            listOf(3),
+            linkCounts(
+                "- [formatted-link list item 1](website.com)\n" +
+                    "- [formatted-link list item 2](website.com)\n" +
+                    "- [formatted-link list item 3](website.com)",
+                "website.com",
+            ),
+        )
+        // Found by an item with no link of its own, and across the blank lines of a loose list.
+        assertEquals(listOf(2), linkCounts("- website.com\n\n- non-link item\n\n- website.com\n\nother.com", "non-link"))
+    }
+
+    @Test
+    fun `a searched heading counts the links under it`() {
+        val list = "- [ ] [formatted-link list item 1](website.com)\n" +
+            "- [ ] non-link item\n" +
+            "- [ ] [formatted-link list item 2](website.com)\n" +
+            "- [ ] [formatted-link list item 3](website.com)\n" +
+            "- [ ] [formatted-link list item 4](website.com)"
+        assertEquals(listOf(4), linkCounts("### Privacy apps\n$list", "privacy apps"))
+        // A blank line under the heading, a subheading's list, and what the next heading holds left out.
+        assertEquals(listOf(5), linkCounts("### Privacy apps\n\n$list\n#### More\nmore.com\n### Next\nnext.com", "privacy apps"))
+        assertEquals(listOf(1), linkCounts("### Privacy apps\n\n$list\n\n#### More\nmore.com\n\n### Next\nnext.com", "more.com"))
+    }
+
+    @Test
+    fun `a list too long to show in one passage still counts whole`() {
+        val list = (1..40).joinToString("\n") { "- [an item with some words of its own, number $it](site$it.com)" }
+        assertEquals(listOf(40), linkCounts("Intro.\n\n$list\n\nafter.com", "number 17]"))
     }
 
     @Test
