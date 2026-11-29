@@ -1,5 +1,8 @@
 package com.wasimaster.wmkeyboard.app
 
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -8,6 +11,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import com.wasimaster.wmkeyboard.R
+import com.wasimaster.wmkeyboard.common.R as CommonR
 import com.wasimaster.wmkeyboard.core.layout.SwipeDirection
 import com.wasimaster.wmkeyboard.core.layout.oneFingerActionOf
 import com.wasimaster.wmkeyboard.core.layout.secondaryLayouts
@@ -19,7 +23,8 @@ import kotlinx.coroutines.launch
  * The one-finger swipe group of the gestures page (gap list item 44): the
  * switch, then one row per direction, opening the same action picker the
  * multi-finger swipes use. The swipes only work while glide typing is off,
- * so the switch says so instead of pretending.
+ * so turning them on with it on asks to turn it off first (#1613), and the
+ * switch says so when both are on some other way.
  */
 @Composable
 internal fun OneFingerSwipeSettings(
@@ -33,6 +38,7 @@ internal fun OneFingerSwipeSettings(
     val layouts = secondaryLayouts(settings.watch { it.customLayouts })
     val modes = settings.watch { it.keyboardModes }
     var picking by remember { mutableStateOf<SwipeDirection?>(null) }
+    var askingGlideOff by remember { mutableStateOf(false) }
     SettingsGroup(stringResource(R.string.typing_group_one_finger_title)) {
         item {
             ToggleSetting(
@@ -43,7 +49,7 @@ internal fun OneFingerSwipeSettings(
                 on,
                 info = stringResource(R.string.typing_one_finger_swipes_info),
                 default = SettingsDefaults.gesture.oneFingerSwipes,
-            ) { scope.launch { repository.setOneFingerSwipes(it) } }
+            ) { if (it && glideOn) askingGlideOff = true else scope.launch { repository.setOneFingerSwipes(it) } }
         }
         for (direction in SwipeDirection.entries) {
             item(visible = on, key = "one-finger-${direction.token}") {
@@ -73,6 +79,28 @@ internal fun OneFingerSwipeSettings(
         }
     }
 
+    if (askingGlideOff) {
+        AlertDialog(
+            onDismissRequest = { askingGlideOff = false },
+            title = { Text(stringResource(R.string.typing_one_finger_glide_off_title)) },
+            text = { Text(stringResource(R.string.typing_one_finger_glide_off_body)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    askingGlideOff = false
+                    scope.launch {
+                        repository.setGestureTyping(false)
+                        repository.setOneFingerSwipes(true)
+                    }
+                }) { Text(stringResource(R.string.typing_one_finger_glide_off_action)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { askingGlideOff = false }) {
+                    Text(stringResource(CommonR.string.common_cancel))
+                }
+            },
+        )
+    }
+
     picking?.let { direction ->
         KeyBindingPicker(
             current = bound.oneFingerActionOf(direction),
@@ -84,4 +112,38 @@ internal fun OneFingerSwipeSettings(
             scope.launch { repository.setOneFingerSwipe(direction, binding) }
         }
     }
+}
+
+/**
+ * What a glide typing switch calls. Turning it on while the one-finger swipes
+ * are on asks first (#1613), since the swipes stop for as long as it is on.
+ * They keep their switch and their actions, and work again once it is off.
+ */
+@Composable
+internal fun rememberGlideTypingSwitch(
+    repository: SettingsRepository,
+    settings: LiveSettings,
+): (Boolean) -> Unit {
+    val scope = rememberCoroutineScope()
+    val swipesOn = settings.watch { it.gesture.oneFingerSwipes }
+    var asking by remember { mutableStateOf(false) }
+    if (asking) {
+        AlertDialog(
+            onDismissRequest = { asking = false },
+            title = { Text(stringResource(R.string.typing_glide_over_swipes_title)) },
+            text = { Text(stringResource(R.string.typing_glide_over_swipes_body)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    asking = false
+                    scope.launch { repository.setGestureTyping(true) }
+                }) { Text(stringResource(R.string.typing_glide_over_swipes_action)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { asking = false }) {
+                    Text(stringResource(CommonR.string.common_cancel))
+                }
+            },
+        )
+    }
+    return { on -> if (on && swipesOn) asking = true else scope.launch { repository.setGestureTyping(on) } }
 }

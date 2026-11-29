@@ -2637,8 +2637,8 @@ internal fun TypingGesturesSettings(
     settings: LiveSettings,
     onNavigate: (String) -> Unit,
 ) {
-    val scope = rememberCoroutineScope()
     val glideOn = settings.watch { it.gestureTyping }
+    val setGlide = rememberGlideTypingSwitch(repository, settings)
     // A hub of three pages (SETTINGS_REDESIGN.md §4). Glide typing's master
     // switch stays on its row here, so the one thing most people come to this
     // screen for is a press away, and the page behind it holds the rest.
@@ -2651,7 +2651,7 @@ internal fun TypingGesturesSettings(
                 route = "typing/gestures/glide",
                 info = stringResource(R.string.typing_glide_typing_info),
                 default = SettingsDefaults.gestureTyping,
-                onChange = { scope.launch { repository.setGestureTyping(it) } },
+                onChange = setGlide,
                 onOpen = { onNavigate("typing/gestures/glide") },
             )
         }
@@ -2686,6 +2686,7 @@ internal fun TypingGlideSettings(
     val scope = rememberCoroutineScope()
     // What decides which rows the groups hold; each row reads its own value.
     val glideOn = settings.watch { it.gestureTyping }
+    val setGlide = rememberGlideTypingSwitch(repository, settings)
     val swipeAction = settings.watch { it.letterSwipeAction }
     val shiftCapitals = settings.watch { it.gesture.shiftGlideCapitals }
     val twoThumb = settings.watch { it.gesture.twoThumbGlide }
@@ -2714,7 +2715,8 @@ internal fun TypingGlideSettings(
                 glideOn,
                 info = stringResource(R.string.typing_glide_typing_info),
                 default = SettingsDefaults.gestureTyping,
-            ) { scope.launch { repository.setGestureTyping(it) } }
+                onChange = setGlide,
+            )
         }
         // What a letter swipe does — glide a word, handwrite it (not on
         // F-Droid: it needs the ML Kit handwriting model), or slide to one key and

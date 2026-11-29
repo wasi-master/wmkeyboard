@@ -1632,6 +1632,12 @@
     <string name="typing_one_finger_down_title">Swipe down</string>
     <string name="typing_one_finger_left_title">Swipe left</string>
     <string name="typing_one_finger_right_title">Swipe right</string>
+    <string name="typing_one_finger_glide_off_title">Turn off glide typing?</string>
+    <string name="typing_one_finger_glide_off_body">One-finger swipes work only while glide typing is off. With it on, a finger moving across the letters writes a word. Turn glide typing off and one-finger swipes on?</string>
+    <string name="typing_one_finger_glide_off_action">Turn off glide typing</string>
+    <string name="typing_glide_over_swipes_title">Turn on glide typing?</string>
+    <string name="typing_glide_over_swipes_body">One-finger swipes are on, and they stop while glide typing is on: a finger moving across the letters then writes a word. They keep their actions and work again when you turn glide typing off.</string>
+    <string name="typing_glide_over_swipes_action">Turn on glide typing</string>
     <string name="typing_one_finger_reset_title">Reset one-finger swipes</string>
     <string name="typing_one_finger_reset_subtitle">Put every one-finger swipe back to its default</string>
     <string name="typing_group_symbol_chords_title">Chords with ?123</string>
