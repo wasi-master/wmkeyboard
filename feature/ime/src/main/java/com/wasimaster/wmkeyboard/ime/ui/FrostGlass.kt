@@ -837,14 +837,19 @@ fun Modifier.frostGlass(
         FrostSurface.MENUS -> kb.menuShapeKind to kb.popupRadiusDp
         FrostSurface.BARS -> KeyShapeKind.SHARP to 0
     }
-    // A bar runs the full width with nothing beside it, so a rim drew a frame
-    // around the whole strip and a lens bent a wedge into its ends: bars keep
-    // the glass and the grain, frosted, without either.
-    val dressed = if (surface == FrostSurface.BARS) frost.copy(rim = 0f, liquid = false) else frost
-    // With the picture on the keys only, a popup over them is a plain pane:
-    // another piece of the picture would sit under its letters.
-    val sample = sampleBackdrop && !(frost.cutout && (surface == FrostSurface.POPUPS || surface == FrostSurface.MENUS))
-    return frostGlass(dressed, LocalFrostBackdrop.current, shape, sample, kind, radiusDp, kb.boardFill)
+    // With the picture on the keys only, a popup over them is not another
+    // piece of it, which would sit under its letters: it is a pane of the
+    // theme's own glass, rim and grain included, as it was before the picture.
+    val overCut = frost.cutout && (surface == FrostSurface.POPUPS || surface == FrostSurface.MENUS)
+    val dressed = when {
+        // A bar runs the full width with nothing beside it, so a rim drew a
+        // frame around the whole strip and a lens bent a wedge into its ends:
+        // bars keep the glass and the grain, frosted, without either.
+        surface == FrostSurface.BARS -> frost.copy(rim = 0f, liquid = false)
+        overCut -> frost.popupGlass ?: frost
+        else -> frost
+    }
+    return frostGlass(dressed, LocalFrostBackdrop.current, shape, sampleBackdrop && !overCut, kind, radiusDp, kb.boardFill)
 }
 
 private data class FrostGlassElement(

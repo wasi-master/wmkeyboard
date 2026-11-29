@@ -103,11 +103,11 @@ Three rows under **Rotating background** decide what a photo does to the rest of
 
 **Take colours from each photo** is off by default. Turn it on and every new picture rebuilds the theme's colours, which is the same thing **Match the colors to the photo** does by hand on the photo page.
 
-**Dim a photo that hides the keys** is on by default, and it's the scrim. When a photo is downloaded, the app measures how bright the strip behind the keys is. It then works out how opaque the board colour would have to be for key labels to clear a 4.5:1 contrast ratio over it. If that's more opaque than the board already is, the extra opacity applies while the photo shows, up to a ceiling of 65%. Past that you've stopped seeing the photo you asked for. A photo that already reads fine gets nothing, so a rotation that looks dimmer than the same photo set by hand is this and not your imagination.
+**Dim a photo that hides the keys** is on by default, and it's the scrim. When a photo is downloaded, the app measures how bright the strip behind the keys is. It then works out how opaque the board colour would have to be for key labels to clear a 4.5:1 contrast ratio over it. If that's more opaque than the board already is, the extra opacity applies while the photo shows, up to a ceiling of 65%. Past that you've stopped seeing the photo you asked for. From 0.6.8 it's skipped with [Picture on the keys](/themes/backgrounds/#picture-on-the-keys) on, where the board color fills the gaps between the keys, so they don't become see-through. A photo that already reads fine gets nothing, so a rotation that looks dimmer than the same photo set by hand is this and not your imagination.
 
 The measurement is taken once, when the photo lands, against a standard dark board rather than against your theme's own colours. That keeps a rotation from re-measuring on every draw, and it does mean a very light theme can get a scrim it didn't strictly need.
 
-**How solid the keys stay** is the opacity that applying a photo gives fully opaque keys, 62% by default and adjustable from 20% to 100%. It's read at the moment a photo is applied, so it covers a picture from your gallery and one from a service alike.
+**How solid the keys stay** is the opacity that applying a photo gives fully opaque keys, 62% by default and adjustable from 20% to 100%. It's read at the moment a photo is applied, so it covers a picture from your gallery and one from a service alike. From 0.6.8, removing the photo [makes those keys solid again](/themes/backgrounds/#setting-an-image).
 
 Your colours are safe from the first two rows. A rotation lays them over the theme as it's drawn, so nothing it does is written back into the theme you built.
 

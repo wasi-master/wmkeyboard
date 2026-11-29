@@ -231,6 +231,47 @@ class FrostSpecTest {
     }
 
     @Test
+    fun `popups keep their own rim and grain while the picture is on the keys`() {
+        val glass = FrostSpec(rim = 0.8f, grain = 0.1f, style = "LIQUID")
+        val theme = ThemeSpec(id = "t", name = "T", frost = glass)
+        assertNull(theme.frost!!.popupGlass)
+
+        val on = theme.withPictureOnKeys(true)
+        assertEquals(0f, on.frost!!.rim)
+        assertEquals(glass, ThemeCodec.decode(ThemeCodec.encode(on))!!.frost!!.popupGlass)
+        // A rim or grain the user gives the keys is the popups' too.
+        assertNull(on.frost!!.copy(rim = 0.3f).popupGlass)
+        assertNull(on.frost!!.copy(grain = 0.05f).popupGlass)
+
+        // Nothing to wear: no glass, glass switched off, or a build that kept none.
+        assertNull(ThemeSpec(id = "t", name = "T").withPictureOnKeys(true).frost!!.popupGlass)
+        assertNull(theme.copy(frost = glass.copy(enabled = false)).withPictureOnKeys(true).frost!!.popupGlass)
+        assertNull(FrostSpec(cutout = true, rim = 0f, grain = 0f).popupGlass)
+    }
+
+    @Test
+    fun `glass switched on again after the picture was on the keys reaches the popups`() {
+        // No glass of its own, so nothing to give back, and 0.6.7 and the
+        // first 0.6.8 beta kept none for any theme.
+        val plain = ThemeSpec(id = "t", name = "T").withPictureOnKeys(true)
+        val older = ThemeSpec(
+            id = "t", name = "T",
+            frost = plain.frost!!.copy(
+                beforeCutout = CutoutColors(board = 0xFF17181CL, key = 0xFF303338L, modifierKey = 0xFF222428L),
+                rimColor = 0xFF00FF00L,
+            ),
+        )
+        for (theme in listOf(plain, older)) {
+            val off = theme.withPictureOnKeys(false).frost!!
+            assertFalse(off.enabled)
+            val lit = off.copy(enabled = true)
+            assertTrue(lit.has(FrostSurface.POPUPS))
+            assertTrue(lit.has(FrostSurface.MENUS))
+            assertEquals(FrostSpec().copy(rimColor = theme.frost!!.rimColor), lit)
+        }
+    }
+
+    @Test
     fun `a theme cut by an older build gets a see-through board back`() {
         val old = ThemeSpec(
             id = "t", name = "T", backgroundImage = "/x.img",
@@ -258,5 +299,20 @@ class FrostSpecTest {
     fun `a glass preset drops the picture-on-keys cut`() {
         val on = ThemeSpec(id = "t", name = "T").withPictureOnKeys(true)
         assertFalse(on.dressedForGlass(FrostPreset.FROSTED).pictureOnKeys)
+    }
+
+    @Test
+    fun `a glass preset dresses the theme from before the picture was on the keys`() {
+        val theme = ThemeSpec(
+            id = "t", name = "T", backgroundImage = "/x.img",
+            boardBackground = 0x0017181CL,
+            frost = FrostSpec(beforeImage = BeforeImage(boardAlpha = 0xFF)),
+        )
+        val dressed = theme.withPictureOnKeys(true).dressedForGlass(FrostPreset.SMOKED)
+        // The board no longer covers the picture, and popups are glass.
+        assertEquals(theme.dressedForGlass(FrostPreset.SMOKED), dressed)
+        assertEquals(0x0017181CL, dressed.boardBackground)
+        assertTrue(dressed.frost!!.has(FrostSurface.POPUPS))
+        assertEquals(BeforeImage(boardAlpha = 0xFF), dressed.frost!!.beforeImage)
     }
 }

@@ -228,7 +228,7 @@ internal object ThemePreviewCache {
         }
         // A glass theme may sample the wallpaper, or its colours where the
         // pixels cannot be read.
-        if (theme.frost != null) parts += WallpaperBackdrop.stamp(context).toString()
+        if (theme.frost?.enabled == true) parts += WallpaperBackdrop.stamp(context).toString()
         return sha256(parts.joinToString("\u0000"))
     }
 

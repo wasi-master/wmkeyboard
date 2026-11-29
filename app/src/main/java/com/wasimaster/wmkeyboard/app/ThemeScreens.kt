@@ -253,7 +253,8 @@ import com.wasimaster.wmkeyboard.core.settings.SidePadScaleRange
 import com.wasimaster.wmkeyboard.core.settings.ThemeGalleryStyle
 import com.wasimaster.wmkeyboard.core.settings.ThemeMode
 import com.wasimaster.wmkeyboard.core.settings.PoolEntry
-import com.wasimaster.wmkeyboard.core.settings.softenedForPhoto
+import com.wasimaster.wmkeyboard.core.settings.withBackgroundImage
+import com.wasimaster.wmkeyboard.core.settings.withoutBackgroundImage
 import com.wasimaster.wmkeyboard.core.settings.themeGalleryGrouped
 import com.wasimaster.wmkeyboard.core.tools.PhotoBackgroundManager
 import com.wasimaster.wmkeyboard.core.theme.BuiltInThemes
@@ -512,9 +513,13 @@ internal fun themeImagesDir(context: android.content.Context): File =
 private fun ThemeSpec.effectivePressed(): Long =
     pressedKeyBackground ?: lerp(colorOf(keyBackground), colorOf(accent), 0.40f).argb()
 
-private fun ThemeSpec.effectivePopup(): Long =
-    popupBackground ?: colorOf(keyText).copy(alpha = if (dark) 0.20f else 0.06f)
-        .compositeOver(colorOf(boardBackground)).argb()
+/** As the keyboard works it out: over a picture, from the board at full strength. */
+private fun ThemeSpec.effectivePopup(): Long {
+    popupBackground?.let { return it }
+    val pictured = backgroundImage != null || backgroundImageLandscape != null
+    val board = colorOf(boardBackground).let { if (pictured && frost?.enabled != true) it.copy(alpha = 1f) else it }
+    return colorOf(keyText).copy(alpha = if (dark) 0.20f else 0.06f).compositeOver(board).argb()
+}
 
 private fun ThemeSpec.effectiveToolCircle(): Long =
     toolCircleBackground ?: colorOf(keyText).copy(alpha = 0.14f)
@@ -3719,20 +3724,13 @@ private fun ThemeEditorContent(
                     // blur goes, since the two exclude each other. Picked as a
                     // still picture, it stays still and keeps the blur (#1403).
                     val animated = wantsAnimation && isAnimatedImageFile(file)
-                    // Same treatment an online photo gets: the board goes
-                    // see-through so the image shows, and the keys stop
-                    // covering all of it. The user raises either back.
+                    // Same treatment an online photo gets.
                     repository.upsertCustomTheme(
                         family.replacingMember(theme.id) {
-                            theme.copy(
-                                backgroundImage = file.absolutePath,
-                                backgroundPhoto = null,
+                            theme.withBackgroundImage(file.absolutePath, credit = null, keyOpacity).copy(
                                 backgroundAnimated = animated,
                                 backgroundImageBlur =
                                     if (animated) 0f else theme.backgroundImageBlur,
-                                boardBackground = theme.boardBackground and 0x00FFFFFFL,
-                                keyBackground = theme.keyBackground.softenedForPhoto(keyOpacity),
-                                modifierKeyBackground = theme.modifierKeyBackground.softenedForPhoto(keyOpacity),
                             )
                         },
                     )
@@ -3868,9 +3866,7 @@ private fun ThemeEditorContent(
             onRemove = {
                 sourceDialogSlot = null
                 scope.launch {
-                    // The repository restores the board's opacity if applying a
-                    // photo had zeroed it, so removal never leaves a
-                    // see-through board.
+                    // The same removal as the row's own Delete.
                     repository.clearThemePhoto(look.id, landscape)?.let { File(it).delete() }
                 }
             },
@@ -4788,20 +4784,7 @@ private fun ThemeEditorContent(
                     if (existingImage != null) {
                         TextButton(onClick = {
                             File(existingImage).delete()
-                            update { t ->
-                                // Give the board its alpha back if picking the
-                                // image zeroed it, so removal does not leave a
-                                // see-through board.
-                                val board = if ((t.boardBackground ushr 24) == 0L) {
-                                    t.boardBackground or 0xFF000000L
-                                } else {
-                                    t.boardBackground
-                                }
-                                // Picture on the keys left see-through keys
-                                // with nothing to show through them.
-                                val uncut = if (t.pictureOnKeys) t.withPictureOnKeys(false) else t
-                                uncut.copy(backgroundImage = null, boardBackground = board)
-                            }
+                            update { t -> t.withoutBackgroundImage(landscape = false) }
                         }) { Text(stringResource(CommonR.string.common_delete)) }
                     }
                 },
@@ -4888,7 +4871,7 @@ private fun ThemeEditorContent(
                     if (existingLandscapeImage != null) {
                         TextButton(onClick = {
                             File(existingLandscapeImage).delete()
-                            update { t -> t.copy(backgroundImageLandscape = null) }
+                            update { t -> t.withoutBackgroundImage(landscape = true) }
                         }) { Text(stringResource(CommonR.string.common_delete)) }
                     }
                 },
@@ -8762,7 +8745,7 @@ private fun KeyOverrideDialog(
                 label = stringResource(R.string.theme_key_override_bold_label),
             ) { bold -> onChange(override.copy(bold = bold)) }
             // Only on a glass theme: elsewhere there is no glass to opt into.
-            if (theme.frost != null) {
+            if (theme.frost?.enabled == true) {
                 ChoiceControl(
                     options = listOf(
                         null to stringResource(CommonR.string.common_auto),

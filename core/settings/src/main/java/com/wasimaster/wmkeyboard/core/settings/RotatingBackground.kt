@@ -2,6 +2,7 @@ package com.wasimaster.wmkeyboard.core.settings
 
 import com.wasimaster.wmkeyboard.core.theme.PhotoAttribution
 import com.wasimaster.wmkeyboard.core.theme.ThemeSpec
+import com.wasimaster.wmkeyboard.core.theme.pictureOnKeys
 import com.wasimaster.wmkeyboard.core.theme.reseeded
 import com.wasimaster.wmkeyboard.core.theme.alphaFraction
 import com.wasimaster.wmkeyboard.core.theme.withAlphaFraction
@@ -153,7 +154,9 @@ fun ThemeSpec.withRotation(state: RotationState?, settings: PhotoBackgroundSetti
         // and would otherwise throw the scrim away.
         next = next.reseeded(state.seedColor, next.dark)
     }
-    if (settings.readabilityGuard && state.scrimAlpha >= 0f) {
+    // With the picture on the keys there is none under the board to tint: its
+    // colour is the gaps', and lowering it showed the app between the keys.
+    if (settings.readabilityGuard && state.scrimAlpha >= 0f && !pictureOnKeys) {
         next = next.copy(boardBackground = next.boardBackground.withAlphaFraction(state.scrimAlpha))
     }
     return next

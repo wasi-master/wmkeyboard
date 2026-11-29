@@ -40,6 +40,10 @@ Picking an image changes two things about the theme so the photo is actually vis
 
 See [Editing a theme](/themes/editor/) for both color controls.
 
+From 0.6.8, removing the image puts both back, whether you remove it with **Delete** on its row or **Remove** in the dialog. The board gets the opacity it had before the first image, and keys still at the opacity the image gave them become solid again. An opacity you changed yourself stays as it is, and so do any colors you changed while the image was there. Before 0.6.8 the keys stayed see-through, and a board that was see-through before the image came back opaque. An image picked in an older version still works that way, since nothing was kept.
+
+Popups with no color of their own are shaded from the board color. From 0.6.8 they use it at full opacity while the theme has an image, so they stay solid. Before that, they became almost see-through with the board. [Glass](/themes/glass/) popups aren't changed by this.
+
 The photo also joins your [photo collection](/themes/online-photos/#the-photo-collection), so you can put it on another theme, or into the rotation, without finding it in your gallery again.
 
 ### Cropping to fit
@@ -78,7 +82,7 @@ Turning on **High contrast keys** in accessibility settings strips background im
 
 Turning it on changes a few ordinary theme settings, which you can adjust afterwards:
 
-- [Glass](/themes/glass/) goes on for the letter keys, the modifier keys, the Enter key and the space bar, with no color change, no rim and no grain, so each key shows its piece of the photo as it is. The pieces take the image's own blur, and moving **Image blur** afterwards blurs them too. From 0.6.8, popups and menus that were already glass stay glass: they blur the keyboard behind them and don't show a piece of the picture.
+- [Glass](/themes/glass/) goes on for the letter keys, the modifier keys, the Enter key and the space bar, with no color change, no rim and no grain, so each key shows its piece of the photo as it is. The pieces take the image's own blur, and moving **Image blur** afterwards blurs them too. From 0.6.8, popups and menus that were already glass stay glass: they blur the keyboard behind them, keep their own rim and grain, and don't show a piece of the picture. If you turn up **Rim** or **Grain** afterwards, the popups use those values too.
 - From 0.6.8, the key gradient comes off, since it's painted over the picture. It made the letter keys darker than Shift and Backspace. You can set one again afterwards.
 - The letter and modifier key colors become fully see-through. Raise their opacity again to tint the picture on every key.
 - The board's **Background** color becomes opaque, since it's now the color of the gaps between keys. Pick any color there.
@@ -86,7 +90,13 @@ Turning it on changes a few ordinary theme settings, which you can adjust afterw
 
 The **Crop image** frame decides which part of the photo lands on the keys. Key labels sit straight on the photo, so a busy picture may need a darker key tint or a different label color. Glass's **Backdrop saturation** and **Backdrop brightness** sliders still work on the pieces if you want them richer or dimmer. An animated image keeps playing on the keys, each key showing its own moving piece, on Android 9 and later; older phones show its first frame cut across the keys. Before 0.6.8 a playing image stayed on the board under the now-opaque gap color, so neither the keys nor the board showed it.
 
-Turning the switch off, or deleting the image, puts back the board and key colors the theme had before you turned it on, so the image shows behind the keys again as it did. From 0.6.8 it also puts back the key gradient and the theme's own glass, or turns glass off if the theme had none. Earlier versions always turned glass off, which also took the blur from behind the key popups. In 0.6.7 the board stayed opaque, which hid the image until it was picked again. A theme that had the switch on in 0.6.7 gets a see-through board and solid keys back.
+Turning the switch off puts back the board and key colors the theme had before you turned it on, so the image shows behind the keys again as it did. From 0.6.8 it also puts back the key gradient and the theme's own glass, or turns glass off if the theme had none. Earlier versions always turned glass off, which also took the blur from behind the key popups. In 0.6.7 the board stayed opaque, which hid the image until it was picked again. A theme that had the switch on in 0.6.7 gets a see-through board and solid keys back.
+
+From 0.6.8, picking a glass preset turns the switch off in the same way. So does removing the image. In older versions only **Delete** on the image's row turned it off. **Remove** in the dialog left the keys see-through with no picture on them. Picking a different image while the switch is on changes only the picture. Before 0.6.8 it also made the gaps see-through, so the app behind the keyboard showed between the keys.
+
+:::note[Themes changed by an older version]
+A theme that had the switch on in 0.6.7 or the first 0.6.8 beta doesn't have its old glass saved, so the keyboard can't put it back. If the switch is still on, turn it off first; turn it on again afterwards if you want the picture on the keys. With the switch off, turn on **Glass**. If key popups still don't blur the keyboard behind them, check that **Popups** and **Menus** are selected under **Glass surfaces**, and turn **Rim** up if the popups have no edge.
+:::
 
 ## Separate landscape image
 

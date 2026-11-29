@@ -21701,18 +21701,7 @@ class SettingsRepository(private val context: Context) {
             val next = if (landscape) {
                 theme.copy(backgroundImageLandscape = path, backgroundPhotoLandscape = credit)
             } else {
-                theme.copy(
-                    backgroundImage = path,
-                    backgroundPhoto = credit,
-                    boardBackground = theme.boardBackground and 0x00FFFFFFL,
-                    // Opaque keys cover most of a keyboard, so a photo behind
-                    // them is barely visible and choosing one feels like it did
-                    // nothing. Only keys that are still fully opaque are
-                    // changed, so a theme the user already tuned is left alone.
-                    keyBackground = theme.keyBackground.softenedForPhoto(photoAlpha),
-                    modifierKeyBackground =
-                        theme.modifierKeyBackground.softenedForPhoto(photoAlpha),
-                )
+                theme.withBackgroundImage(path, credit, photoAlpha)
             }
             val nextFamily = family.replacingMember(themeId) { next }
             prefs[CUSTOM_THEMES] =
@@ -21722,8 +21711,8 @@ class SettingsRepository(private val context: Context) {
     }
 
     /**
-     * Takes a photo off a theme, restoring the board's opacity if applying one
-     * had zeroed it — otherwise removing the image leaves a see-through board.
+     * Takes a photo off a theme and puts back what applying it changed; see
+     * [withoutBackgroundImage].
      */
     suspend fun clearThemePhoto(themeId: String, landscape: Boolean): String? {
         var removed: String? = null
@@ -21732,20 +21721,7 @@ class SettingsRepository(private val context: Context) {
             val family = current.findThemeFamily(themeId) ?: return@editPrefs
             val theme = family.selfAndVariants().find { it.id == themeId } ?: return@editPrefs
             removed = if (landscape) theme.backgroundImageLandscape else theme.backgroundImage
-            val next = if (landscape) {
-                theme.copy(backgroundImageLandscape = null, backgroundPhotoLandscape = null)
-            } else {
-                theme.copy(
-                    backgroundImage = null,
-                    backgroundPhoto = null,
-                    boardBackground = if ((theme.boardBackground ushr 24) == 0L) {
-                        theme.boardBackground or 0xFF000000L
-                    } else {
-                        theme.boardBackground
-                    },
-                )
-            }
-            val nextFamily = family.replacingMember(themeId) { next }
+            val nextFamily = family.replacingMember(themeId) { theme.withoutBackgroundImage(landscape) }
             prefs[CUSTOM_THEMES] =
                 ThemeCodec.encodeList(current.filter { it.id != family.id } + nextFamily)
         }

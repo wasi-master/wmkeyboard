@@ -1,0 +1,92 @@
+package com.wasimaster.wmkeyboard.core.settings
+
+import com.wasimaster.wmkeyboard.core.theme.BeforeImage
+import com.wasimaster.wmkeyboard.core.theme.FrostSpec
+import com.wasimaster.wmkeyboard.core.theme.PhotoAttribution
+import com.wasimaster.wmkeyboard.core.theme.ThemeSpec
+import com.wasimaster.wmkeyboard.core.theme.pictureOnKeys
+import com.wasimaster.wmkeyboard.core.theme.withPictureOnKeys
+
+/*
+ * Putting a background image on a theme and taking it off again. One place
+ * for each, because the theme editor and the photo screens both do both, and
+ * they had drifted: removing the image from the dialog left the picture on
+ * the keys switched on, over keys with nothing to show (#1631).
+ */
+
+private const val OPAQUE = 0xFF
+
+private fun Long.alpha(): Int = ((this ushr 24) and 0xFFL).toInt()
+
+private fun Long.withAlpha(alpha: Int): Long =
+    (this and 0x00FFFFFFL) or (alpha.coerceIn(0, OPAQUE).toLong() shl 24)
+
+/**
+ * The theme with the picture at [path] behind its keys, and [credit] for it.
+ *
+ * The board goes see-through, so the picture shows at full strength, and keys
+ * that are opaque are lowered to [keyOpacity]: they cover most of a keyboard,
+ * so a photo behind them is barely seen and choosing one feels like it did
+ * nothing. What they were is kept in [FrostSpec.beforeImage] for
+ * [withoutBackgroundImage]; picking a second image over the first keeps what
+ * was there before the first.
+ *
+ * With the picture on the keys, only the picture changes. The board is the
+ * colour of the gaps there, with no picture under it, so see-through gaps
+ * showed the app behind the keyboard.
+ */
+fun ThemeSpec.withBackgroundImage(path: String, credit: PhotoAttribution?, keyOpacity: Float): ThemeSpec {
+    val pictured = copy(backgroundImage = path, backgroundPhoto = credit)
+    if (pictureOnKeys) return pictured
+    val replaces = backgroundImage != null
+    val kept = frost?.beforeImage?.takeIf { replaces }
+    val key = keyBackground.softenedForPhoto(keyOpacity)
+    val modifierKey = modifierKeyBackground.softenedForPhoto(keyOpacity)
+    val before = BeforeImage(
+        // An image put there by a build that kept nothing has already cleared
+        // the board; opaque is what removing it has always given back.
+        boardAlpha = kept?.boardAlpha ?: if (replaces) OPAQUE else boardBackground.alpha(),
+        keyAlpha = key.alpha().takeIf { key != keyBackground } ?: kept?.keyAlpha,
+        modifierKeyAlpha = modifierKey.alpha().takeIf { modifierKey != modifierKeyBackground } ?: kept?.modifierKeyAlpha,
+    )
+    return pictured.copy(
+        boardBackground = boardBackground.withAlpha(0),
+        keyBackground = key,
+        modifierKeyBackground = modifierKey,
+        frost = (frost ?: FrostSpec(enabled = false)).copy(beforeImage = before),
+    )
+}
+
+/**
+ * The theme without its background image, or without its [landscape] one, and
+ * without the credit for it.
+ *
+ * Losing the portrait image also takes the picture off the keys, which would
+ * stay see-through with nothing to show through them, and puts the opacities
+ * that picking it changed back where they still are as it left them. A
+ * see-through board with nothing kept for it goes opaque, so a theme never
+ * ends up with no board.
+ */
+fun ThemeSpec.withoutBackgroundImage(landscape: Boolean): ThemeSpec {
+    val removed = if (landscape) {
+        copy(backgroundImageLandscape = null, backgroundPhotoLandscape = null)
+    } else {
+        copy(backgroundImage = null, backgroundPhoto = null)
+    }
+    val cut = removed.frost?.cutout == true
+    // The landscape image changed nothing when it was picked.
+    if (removed.backgroundImage != null || (landscape && !cut)) return removed
+    val uncut = if (cut) removed.withPictureOnKeys(false) else removed
+    val before = uncut.frost?.beforeImage
+    fun Long.hardened(softenedTo: Int?): Long =
+        if (softenedTo != null && alpha() == softenedTo) withAlpha(OPAQUE) else this
+    return uncut.copy(
+        boardBackground = with(uncut.boardBackground) {
+            if (alpha() == 0) withAlpha(before?.boardAlpha ?: OPAQUE) else this
+        },
+        keyBackground = uncut.keyBackground.hardened(before?.keyAlpha),
+        modifierKeyBackground = uncut.modifierKeyBackground.hardened(before?.modifierKeyAlpha),
+        // Back to no glass at all where it was only there to keep the opacities.
+        frost = uncut.frost?.copy(beforeImage = null)?.takeUnless { it == FrostSpec(enabled = false) },
+    )
+}

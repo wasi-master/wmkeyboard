@@ -176,6 +176,7 @@ import com.wasimaster.wmkeyboard.core.theme.keyShapeFor
 import com.wasimaster.wmkeyboard.core.theme.keyShapeKindOrNull
 import com.wasimaster.wmkeyboard.core.theme.toolShapeKindOrNull
 import com.wasimaster.wmkeyboard.core.theme.keyTextureScaleOrDefault
+import com.wasimaster.wmkeyboard.core.theme.popupGlass
 import com.wasimaster.wmkeyboard.core.theme.popupOnKeyOrNull
 import com.wasimaster.wmkeyboard.core.theme.safeContainerKind
 import androidx.compose.ui.layout.ContentScale
@@ -636,6 +637,8 @@ data class KbFrost(
     val dispersion: Float,
     /** The picture shows only on the panes, the board hiding it; see `FrostSpec.cutout`. */
     val cutout: Boolean = false,
+    /** What popups and menus wear over that picture instead of this; see `FrostSpec.popupGlass`. */
+    val popupGlass: KbFrost? = null,
 ) {
     fun has(surface: FrostSurface): Boolean = surface in surfaces
 
@@ -1230,6 +1233,28 @@ internal fun defaultKbTheme(
 /** What the rounded and cut chip shapes use when a theme sets no chip radius. */
 private const val DEFAULT_CHIP_RADIUS_DP = 12
 
+/**
+ * The popups' colour: the theme's own, or the board lifted toward the key
+ * label.
+ *
+ * A light theme's keyText is dark, so a heavy blend produced a dark popup,
+ * and popupText also falls back to keyText (dark), giving an unreadable
+ * dark-on-dark key preview. A light theme needs a subtle lift (like the dark
+ * branch) so the dark popupText stays legible.
+ *
+ * Over a background image it is the board at full strength, which is also
+ * what lies under the picture. Picking an image makes the board colour
+ * see-through, so the lift was all that was left of the popup: a faint sheet
+ * with the keys' own letters showing through its own (#1631). A glass theme's
+ * popups are see-through on purpose, over keys that blur behind them.
+ */
+private fun popupColor(spec: ThemeSpec, board: Color, keyText: Color): Color {
+    spec.popupBackground?.let { return colorOf(it) }
+    val pictured = spec.backgroundImage != null || spec.backgroundImageLandscape != null
+    val base = if (pictured && spec.frost?.enabled != true) board.copy(alpha = 1f) else board
+    return blendOver(keyText, base, if (spec.dark) 0.20f else 0.06f)
+}
+
 /** Resolves a stored [ThemeSpec] into a [KbTheme], deriving nullable fields. */
 private fun specKbTheme(spec: ThemeSpec, settings: KeyboardSettings): KbTheme {
     val board = colorOf(spec.boardBackground)
@@ -1335,12 +1360,7 @@ private fun specKbTheme(spec: ThemeSpec, settings: KeyboardSettings): KbTheme {
         labelOutline = spec.keyTextOutline?.let(::colorOf),
         accent = accent,
         gestureTrail = spec.gestureTrailColor?.let(::colorOf) ?: accent,
-        // A light theme's keyText is dark, so a heavy blend produced a dark
-        // popup — and popupText also falls back to keyText (dark), giving an
-        // unreadable dark-on-dark key preview. A light theme needs a subtle
-        // lift (like the dark branch) so the dark popupText stays legible.
-        popup = spec.popupBackground?.let(::colorOf)
-            ?: blendOver(keyText, board, if (spec.dark) 0.20f else 0.06f),
+        popup = popupColor(spec, board, keyText),
         popupText = spec.popupText?.let(::colorOf) ?: keyText,
         popupOnKey = popupOnKey,
         popupBorder = spec.popupBorderColor?.let(::colorOf),
@@ -1460,6 +1480,8 @@ internal fun resolveFrost(spec: FrostSpec, dark: Boolean): KbFrost? {
         refraction = spec.refraction.coerceIn(FROST_REFRACTION_RANGE),
         dispersion = spec.dispersion.coerceIn(FROST_DISPERSION_RANGE),
         cutout = spec.cutout,
+        // Not cut itself, so this resolves one level deep whatever a file says.
+        popupGlass = spec.popupGlass?.let { resolveFrost(it.copy(cutout = false), dark) },
     )
 }
 
@@ -1540,6 +1562,10 @@ private fun KeyOverride.mapColors(f: (Color) -> Color): KeyOverride {
     )
 }
 
+/** The glass's rim colours put through [f], and its popups' own. */
+private fun KbFrost.mapColors(f: (Color) -> Color): KbFrost =
+    copy(rimLight = f(rimLight), rimShadow = f(rimShadow), popupGlass = popupGlass?.mapColors(f))
+
 /** Every colour in the theme put through [f]; non-colour fields untouched. */
 private fun KbTheme.mapColors(f: (Color) -> Color): KbTheme = copy(
     board = f(board),
@@ -1589,7 +1615,7 @@ private fun KbTheme.mapColors(f: (Color) -> Color): KbTheme = copy(
     } else {
         keyOverrides.mapValues { (_, override) -> override.mapColors(f) }
     },
-    frost = frost?.copy(rimLight = f(frost.rimLight), rimShadow = f(frost.rimShadow)),
+    frost = frost?.mapColors(f),
     material = material?.copy(
         edgeColor = material.edgeColor?.let { f(Color(it.toInt())).argbLong() },
         labelColor = material.labelColor?.let { f(Color(it.toInt())).argbLong() },

@@ -4,6 +4,7 @@ import com.wasimaster.wmkeyboard.core.theme.PhotoAttribution
 import com.wasimaster.wmkeyboard.core.theme.ThemeSpec
 import com.wasimaster.wmkeyboard.core.theme.alphaFraction
 import com.wasimaster.wmkeyboard.core.theme.themeFromSeed
+import com.wasimaster.wmkeyboard.core.theme.withPictureOnKeys
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -234,6 +235,16 @@ class RotatingBackgroundTest {
         val shown = theme.withRotation(
             rotating().copy(scrimAlpha = -1f),
             PhotoBackgroundSettings(rotateEnabled = true),
+        )
+        assertEquals(0xFF17181C, shown.boardBackground)
+    }
+
+    @Test
+    fun `the scrim leaves the gaps alone when the picture is on the keys`() {
+        val theme = ThemeSpec(id = "a", name = "A", boardBackground = 0xFF17181C).withPictureOnKeys(true)
+        val shown = theme.withRotation(
+            rotating(),
+            PhotoBackgroundSettings(rotateEnabled = true, readabilityGuard = true),
         )
         assertEquals(0xFF17181C, shown.boardBackground)
     }
