@@ -36,8 +36,7 @@ private fun Long.withAlpha(alpha: Int): Long =
  * showed the app behind the keyboard.
  */
 fun ThemeSpec.withBackgroundImage(path: String, credit: PhotoAttribution?, keyOpacity: Float): ThemeSpec {
-    val pictured = copy(backgroundImage = path, backgroundPhoto = credit)
-    if (pictureOnKeys) return pictured
+    if (pictureOnKeys) return withOnlyImage(path, credit)
     val replaces = backgroundImage != null
     val kept = frost?.beforeImage?.takeIf { replaces }
     val key = keyBackground.softenedForPhoto(keyOpacity)
@@ -49,13 +48,24 @@ fun ThemeSpec.withBackgroundImage(path: String, credit: PhotoAttribution?, keyOp
         keyAlpha = key.alpha().takeIf { key != keyBackground } ?: kept?.keyAlpha,
         modifierKeyAlpha = modifierKey.alpha().takeIf { modifierKey != modifierKeyBackground } ?: kept?.modifierKeyAlpha,
     )
-    return pictured.copy(
+    return copy(
+        backgroundImage = path,
+        backgroundPhoto = credit,
         boardBackground = boardBackground.withAlpha(0),
         keyBackground = key,
         modifierKeyBackground = modifierKey,
         frost = (frost ?: FrostSpec(enabled = false)).copy(beforeImage = before),
     )
 }
+
+/**
+ * The picture and its credit, and nothing else. It is not in
+ * [withBackgroundImage] because a copy passes every field of [ThemeSpec], and
+ * with two of them that method needed 332 registers, more than ART's fast
+ * interpreter has room for.
+ */
+private fun ThemeSpec.withOnlyImage(path: String, credit: PhotoAttribution?): ThemeSpec =
+    copy(backgroundImage = path, backgroundPhoto = credit)
 
 /**
  * The theme without its background image, or without its [landscape] one, and
