@@ -3870,6 +3870,8 @@ data class WeatherSettings(
      * like [RateSourceSettings.autoFetch].
      */
     val autoFetch: Boolean = !BuildConfig.ENABLE_FDROID,
+    /** A line under the panel's numbers with the phase of the moon, as the Moon phase tool works it out (#1589). */
+    val showMoon: Boolean = true,
 )
 
 /**
@@ -14653,6 +14655,7 @@ class SettingsRepository(private val context: Context) {
         private val WEATHER_LON = floatPreferencesKey("weather_lon")
         private val WEATHER_PLACE = stringPreferencesKey("weather_place")
         private val WEATHER_AUTO_FETCH = booleanPreferencesKey("weather_auto_fetch")
+        private val WEATHER_SHOW_MOON = booleanPreferencesKey("weather_show_moon")
         private val LOCATION_FORMAT = stringPreferencesKey("location_format")
         private val LOCATION_MAP_LINK = stringPreferencesKey("location_map_link")
         private val LOCATION_PRECISION = stringPreferencesKey("location_precision")
@@ -17651,6 +17654,7 @@ class SettingsRepository(private val context: Context) {
             longitude = p[WEATHER_LON],
             placeName = p[WEATHER_PLACE] ?: defaults.weather.placeName,
             autoFetch = p[WEATHER_AUTO_FETCH] ?: defaults.weather.autoFetch,
+            showMoon = p[WEATHER_SHOW_MOON] ?: defaults.weather.showMoon,
         )
 
     private fun readCalendarTool(p: Preferences, defaults: KeyboardSettings) =
@@ -19570,6 +19574,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setWeatherAutoFetch(value: Boolean) =
         editPrefs { it[WEATHER_AUTO_FETCH] = value }
+
+    suspend fun setWeatherShowMoon(value: Boolean) =
+        editPrefs { it[WEATHER_SHOW_MOON] = value }
 
     /** Passing nulls clears the stored location. */
     suspend fun setWeatherLocation(latitude: Float?, longitude: Float?, place: String) =

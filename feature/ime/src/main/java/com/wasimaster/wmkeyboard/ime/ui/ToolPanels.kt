@@ -97,6 +97,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wasimaster.wmkeyboard.core.addons.AddonType
@@ -767,39 +768,14 @@ internal fun MoonPhasePanel(state: KeyboardUiState) {
             .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Canvas(
+        MoonDisc(
+            info = info,
+            southern = state.settings.sensorTools.moonSouthern,
+            inset = 4.dp,
             modifier = Modifier
                 .fillMaxHeight()
                 .weight(0.8f),
-        ) {
-            val radius = min(size.width, size.height) / 2f - 4.dp.toPx()
-            val center = Offset(size.width / 2f, size.height / 2f)
-            val dark = kb.modifierKey
-            val lit = Color(0xFFE8E2D0)
-            drawCircle(dark, radius, center)
-            // Waxing lights the right limb (northern view); waning and the
-            // southern-hemisphere setting each mirror the drawing.
-            val waning = info.cycleFraction > 0.5
-            val f = if (waning) 1.0 - info.cycleFraction else info.cycleFraction
-            val mirrored = waning != state.settings.sensorTools.moonSouthern
-            val term = cos(2.0 * Math.PI * f).toFloat() // 1 new → -1 full
-            val discRect = Rect(center - Offset(radius, radius), Size(radius * 2, radius * 2))
-            val ellipseHalf = radius * abs(term)
-            val ellipseRect = Rect(
-                center - Offset(ellipseHalf, radius),
-                Size(ellipseHalf * 2, radius * 2),
-            )
-            val path = Path().apply {
-                arcTo(discRect, -90f, 180f, forceMoveTo = true)
-                if (ellipseHalf > 0.5f) {
-                    arcTo(ellipseRect, 90f, if (term > 0) -180f else 180f, forceMoveTo = false)
-                }
-                close()
-            }
-            scale(scaleX = if (mirrored) -1f else 1f, scaleY = 1f, pivot = center) {
-                drawPath(path, lit)
-            }
-        }
+        )
         Spacer(Modifier.width(16.dp))
         Column(modifier = Modifier.weight(1.4f)) {
             Text(
@@ -839,7 +815,74 @@ internal fun MoonPhasePanel(state: KeyboardUiState) {
     }
 }
 
+/**
+ * The moon as it looks at [info]'s moment, centred and [inset] from the
+ * nearest edges: the Moon phase panel's disc, and the Weather panel's small
+ * one (#1589). [southern] is the Moon phase tool's setting, so the two agree.
+ */
+@Composable
+private fun MoonDisc(info: MoonPhase.Info, southern: Boolean, modifier: Modifier = Modifier, inset: Dp = 0.dp) {
+    val dark = LocalKbTheme.current.modifierKey
+    Canvas(modifier) {
+        val radius = min(size.width, size.height) / 2f - inset.toPx()
+        val center = Offset(size.width / 2f, size.height / 2f)
+        val lit = Color(0xFFE8E2D0)
+        drawCircle(dark, radius, center)
+        // Waxing lights the right limb (northern view); waning and the
+        // southern-hemisphere setting each mirror the drawing.
+        val waning = info.cycleFraction > 0.5
+        val f = if (waning) 1.0 - info.cycleFraction else info.cycleFraction
+        val mirrored = waning != southern
+        val term = cos(2.0 * Math.PI * f).toFloat() // 1 new → -1 full
+        val discRect = Rect(center - Offset(radius, radius), Size(radius * 2, radius * 2))
+        val ellipseHalf = radius * abs(term)
+        val ellipseRect = Rect(
+            center - Offset(ellipseHalf, radius),
+            Size(ellipseHalf * 2, radius * 2),
+        )
+        val path = Path().apply {
+            arcTo(discRect, -90f, 180f, forceMoveTo = true)
+            if (ellipseHalf > 0.5f) {
+                arcTo(ellipseRect, 90f, if (term > 0) -180f else 180f, forceMoveTo = false)
+            }
+            close()
+        }
+        scale(scaleX = if (mirrored) -1f else 1f, scaleY = 1f, pivot = center) {
+            drawPath(path, lit)
+        }
+    }
+}
+
 // ---- weather ----
+
+/**
+ * Tonight's moon on one line under the weather's numbers (#1589). It is the
+ * Moon phase tool's own moon, worked out on the phone, with that tool's
+ * settings for the disc's side and the Arabic names.
+ */
+@Composable
+private fun WeatherMoonLine(state: KeyboardUiState, info: MoonPhase.Info) {
+    val kb = LocalKbTheme.current
+    val moon = state.settings.sensorTools
+    val name = stringResource(MoonPhase.phaseNameRes(info.phaseIndex)) +
+        if (moon.moonArabicNames) " · " + MoonPhase.arabicName(info.phaseIndex) else ""
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 2.dp, bottom = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        MoonDisc(info, moon.moonSouthern, Modifier.size(14.dp))
+        Spacer(Modifier.width(8.dp))
+        Text(
+            stringResource(R.string.ime_weather_moon_info, name, (info.illumination * 100).roundToInt()),
+            color = kb.toolbarIcon,
+            fontSize = 12.sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
 
 /** One statistic in the weather detail grid: small icon, value, caption. */
 @Composable
@@ -1121,6 +1164,10 @@ internal fun WeatherPanel(
                             }
                             repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
                         }
+                    }
+                    if (state.settings.weather.showMoon) {
+                        // Worked out again with each forecast, which a panel left open gets too.
+                        WeatherMoonLine(state, remember(info) { MoonPhase.at(System.currentTimeMillis()) })
                     }
                     // The next 24 hours and the week (#1369).
                     WeatherOutlook(info, fahrenheit)

@@ -233,6 +233,7 @@
     <string name="search_kw_tooldetail_calendar_holidays">festival national day bank holiday religious eid christmas diwali easter</string>
     <string name="search_kw_tooldetail_rates_paste">offline currency exchange import clipboard browser manual</string>
     <string name="search_kw_tooldetail_currency_auto_fetch">offline automatic download exchange</string>
+    <string name="search_kw_tooldetail_weather_moon">lunar full moon new moon crescent night sky</string>
     <string name="search_kw_tooldetail_weather_auto_fetch">offline automatic download</string>
     <string name="search_kw_tooldetail_camera_search_button">reverse image lens visual identify plant insect tineye yandex bing</string>
     <string name="search_kw_typing_auto_capitalize">autocaps autocapitalize autocapitalisation</string>

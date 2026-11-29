@@ -1355,6 +1355,15 @@ internal fun ToolDetailSettings(
                         default = SettingsDefaults.weather.autoFetch,
                     ) { scope.launch { repository.setWeatherAutoFetch(it) } }
                 }
+                item(level = SettingLevel.STANDARD) {
+                    ToggleSetting(
+                        R.string.tooldetail_weather_moon_title,
+                        stringResource(R.string.tooldetail_weather_moon_subtitle),
+                        settings.watch { it.weather.showMoon },
+                        info = stringResource(R.string.tooldetail_weather_moon_info),
+                        default = SettingsDefaults.weather.showMoon,
+                    ) { scope.launch { repository.setWeatherShowMoon(it) } }
+                }
                 item(level = SettingLevel.ADVANCED) {
                     val weatherMinutesFormat = stringResource(R.string.values_minutes)
                     SliderSetting(

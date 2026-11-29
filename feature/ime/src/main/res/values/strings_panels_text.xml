@@ -318,6 +318,8 @@
     <string name="ime_weather_outlook_aqi">AQI %1$d</string>
     <string name="ime_weather_sunrise_label">sunrise</string>
     <string name="ime_weather_sunset_label">sunset</string>
+    <!-- %1$s is the phase of the moon, such as "Full moon"; %2$d is how much of it is lit. -->
+    <string name="ime_weather_moon_info">%1$s · %2$d%% illuminated</string>
     <string name="ime_weather_progress">Loading the weather…</string>
     <string name="ime_weather_refresh_desc">Update the weather</string>
     <string name="ime_weather_open_settings_action">Open settings</string>

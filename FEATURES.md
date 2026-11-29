@@ -2302,6 +2302,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - 15-minute cache with manual refresh — Reopening the panel is usually instant
     - Conditional stat grid — Feels-like, humidity, wind always; rain chance, cloud, pressure, UV, sunrise, sunset when present
     - 8-point wind direction — Plus emoji and short description for current conditions
+    - Moon line — Disc, phase name and percent illuminated under the stats, from the Moon phase tool's own arithmetic and settings; on by default, Show the moon turns it off (#1589)
     - Shares its location with the compass — Qibla reads the same saved coordinates
   - Smart home `RARE` — The user's homes from the keyboard: Home Assistant, Google Home, SmartThings, a Hue bridge, openHAB, Smart Life (Tuya), SwitchBot as rooms of live tiles, a card of controls per entity, a typed Assist bar for Home Assistant
     - A provider list of homes — `ProviderTool.SMART_HOME`, always mixed: every row is connected, in list order; each home is a `ProviderCredential` with an `extra` map for its tokens, remote address, bridge id or granted structure; several homes at once, rooms prefixed with the home's name

@@ -128,6 +128,9 @@
     <string name="tooldetail_weather_auto_fetch_title">Fetch the forecast as you type</string>
     <string name="tooldetail_weather_auto_fetch_subtitle">Off, a weather chip waits for your tap before it goes online</string>
     <string name="tooldetail_weather_auto_fetch_info">This setting controls only the chip on the suggestion strip. The panel fetches the forecast when you open it. The F-Droid edition starts with this setting off.</string>
+    <string name="tooldetail_weather_moon_title">Show the moon</string>
+    <string name="tooldetail_weather_moon_subtitle">A line in the panel with the phase of the moon</string>
+    <string name="tooldetail_weather_moon_info">The keyboard works the phase out on your phone, the same way as the Moon phase tool. It follows that tool\'s Southern hemisphere and Arabic names settings, even with the tool off.</string>
     <string name="tooldetail_weather_info">The weather and the place search both use Open-Meteo, only when you use them. The keyboard makes no other network requests.</string>
 
     <!-- Calendar tool. -->
