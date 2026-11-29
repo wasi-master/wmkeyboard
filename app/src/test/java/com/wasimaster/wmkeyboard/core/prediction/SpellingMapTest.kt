@@ -92,7 +92,7 @@ class SpellingMapTest {
             }
         }
         assertEquals(
-            setOf("bn", "hi", "ur", "mr", "gu", "pa", "or", "ta", "te", "kn", "ml", "as", "fa", "ar"),
+            setOf("bn", "hi", "ur", "mr", "gu", "pa", "or", "ta", "te", "kn", "ml", "ne", "as", "fa", "ar"),
             SpellingMap.LANGUAGES,
         )
     }
