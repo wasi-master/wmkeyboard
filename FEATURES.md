@@ -1866,6 +1866,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Search tools appear only with a Brave key — hasSearchKey: user key or the build's baked-in key
   - Panel back-out paths — Back arrow replaces the toolbox button; system Back; Esc on hardware
   - Panel key capture `uncommon` — Input-taking panels reroute keystrokes into their own field
+    - One caret in every box — `core.ui.FieldCaret`: 1.5 dp, text colour, 500 ms blink read only while drawing, sized by the font around it and placed on its baseline; search boxes, notes, clips, AI prompt and chat, formulas, the word bar and plugin boxes (#1633)
     - Backspace routed into the panel — Stops word-delete editing text you can't see behind the panel
     - Focus-ring navigation inside panels — PanelFocusTarget regions: SEARCH, CHIPS, CATEGORIES, RESULTS, ACTIONS
 - **Panel tools** `uncommon` — 12 tools in the Panels group

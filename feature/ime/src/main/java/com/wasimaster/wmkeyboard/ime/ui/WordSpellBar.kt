@@ -41,7 +41,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Paint
@@ -62,6 +61,9 @@ import com.wasimaster.wmkeyboard.ime.KeyboardUiState
 import com.wasimaster.wmkeyboard.ime.R
 import com.wasimaster.wmkeyboard.ime.WordCardAction
 import com.wasimaster.wmkeyboard.core.ui.DisabledReason
+import com.wasimaster.wmkeyboard.core.ui.EmptyFieldCaret
+import com.wasimaster.wmkeyboard.core.ui.drawFieldCaret
+import com.wasimaster.wmkeyboard.core.ui.rememberCaretBlink
 import com.wasimaster.wmkeyboard.core.prediction.CorrectionMemory
 
 /**
@@ -133,16 +135,22 @@ internal fun WordSpellBar(
                 if (empty) {
                     // An empty draft cannot be applied, so the bar says what the
                     // keys are for rather than showing a blank box.
-                    Text(
-                        text = stringResource(
-                            if (spell.correcting) R.string.ime_word_correct_hint else R.string.ime_word_spell_hint,
-                            spell.word,
-                        ),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = kb.suggestionText.copy(alpha = 0.6f),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        EmptyFieldCaret(kb.suggestionText, MaterialTheme.typography.titleMedium.fontSize, kb.reduceMotion)
+                        Text(
+                            text = stringResource(
+                                if (spell.correcting) R.string.ime_word_correct_hint else R.string.ime_word_spell_hint,
+                                spell.word,
+                            ),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = kb.suggestionText.copy(alpha = 0.6f),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                 } else {
                     // On its way out (the draft just emptied) it answers no
                     // touch: a drag would select in a draft that is not there.
@@ -236,6 +244,11 @@ private fun SpellDraft(
     LaunchedEffect(pop.generation) {
         pop.progress?.animateTo(1f, spring(dampingRatio = POP_DAMPING, stiffness = Spring.StiffnessMedium))
     }
+    val lit = rememberCaretBlink(
+        restartKey = draft to cursor,
+        reduceMotion = LocalKbTheme.current.reduceMotion,
+        shown = selectionStart == selectionEnd,
+    )
     val select by rememberUpdatedState(onSelect)
     val length by rememberUpdatedState(draft.length)
     val shade = accent.copy(alpha = 0.32f)
@@ -304,15 +317,8 @@ private fun SpellDraft(
                     }
                     drawIntoCanvas { it.restore() }
                 }
-                if (selectionStart != selectionEnd) return@drawWithContent
-                val laid = layout.value ?: return@drawWithContent
-                val at = cursor.coerceIn(0, laid.layoutInput.text.length)
-                val rect = laid.getCursorRect(at)
-                drawRect(
-                    color = accent,
-                    topLeft = Offset(rect.left, rect.top),
-                    size = Size(CARET_WIDTH.toPx(), rect.height),
-                )
+                if (selectionStart != selectionEnd || !lit.value) return@drawWithContent
+                layout.value?.let { drawFieldCaret(it, cursor, textColor) }
             },
     )
 }
@@ -412,8 +418,6 @@ private fun SpellBarButton(
  * has to be readable wherever the card can be opened from.
  */
 private val SPELL_BAR_MIN_HEIGHT = 40.dp
-
-private val CARET_WIDTH = 2.dp
 
 /** A new letter grows from [POP_FROM] of its size with a touch of overshoot, opaque by half way. */
 private const val POP_FROM = 0.4f

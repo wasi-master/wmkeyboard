@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.absolutePadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -45,6 +46,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -56,10 +58,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -77,8 +81,13 @@ import com.wasimaster.wmkeyboard.core.plugins.PluginDates
 import com.wasimaster.wmkeyboard.core.plugins.PluginEvent
 import com.wasimaster.wmkeyboard.core.plugins.PluginLabelStyle
 import com.wasimaster.wmkeyboard.core.plugins.PluginWidget
+import com.wasimaster.wmkeyboard.core.ui.EmptyFieldCaret
+import com.wasimaster.wmkeyboard.core.ui.FieldCaretWidth
 import com.wasimaster.wmkeyboard.core.ui.FitText
 import com.wasimaster.wmkeyboard.core.ui.TextFitting
+import com.wasimaster.wmkeyboard.core.ui.fieldCaret
+import com.wasimaster.wmkeyboard.core.ui.rememberCaretBlink
+import com.wasimaster.wmkeyboard.core.ui.scrollToShowCaret
 import com.wasimaster.wmkeyboard.core.util.runCancellable
 import com.wasimaster.wmkeyboard.plugins.R
 import kotlinx.coroutines.delay
@@ -153,6 +162,8 @@ class PluginPanelStyle(
     val highlight: (String, String) -> androidx.compose.ui.text.AnnotatedString = { code, _ -> androidx.compose.ui.text.AnnotatedString(code) },
     /** In a file preview of a font, that font; elsewhere null, and `ui.font_sample` draws in the panel's own. */
     val previewFont: FontFamily? = null,
+    /** Holds the caret in the keyboard's boxes lit instead of blinking. */
+    val reduceMotion: Boolean = false,
 )
 
 /** The style [PluginWidgetList] draws with. A host must provide one. */
@@ -185,6 +196,9 @@ interface PluginInputHost {
     fun value(id: String): String
 
     fun isFocused(id: String): Boolean
+
+    /** Where the caret is in the focused box's text, where the keyboard draws it; null for the end. */
+    fun caret(id: String): Int? = null
 
     fun onFocus(id: String)
 
@@ -643,59 +657,81 @@ internal fun InputWidget(widget: PluginWidget.Input, host: PluginInputHost, onEv
                     style.icon(ICON_SEARCH, style.secondaryText, 20.dp)
                     Spacer(Modifier.width(10.dp))
                 }
-                // One line scrolls sideways to keep the end in view, as a
-                // field does, instead of cutting the text with "…".
-                val sideways = rememberScrollState()
-                if (!widget.multiline) {
-                    // The hint reads from its start; only typed text keeps its end in view.
-                    LaunchedEffect(value, focused) { sideways.scrollTo(if (value.isEmpty()) 0 else sideways.maxValue) }
-                }
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier
-                        .weight(1f)
-                        .then(if (widget.multiline) Modifier else Modifier.horizontalScroll(sideways, enabled = false))
-                        .padding(vertical = 12.dp),
-                ) {
-                    val caret = @Composable {
-                        // The caret, so the box that is taking the keys says so
-                        // even before the first one lands.
-                        Box(
-                            Modifier
-                                .padding(start = if (value.isEmpty()) 0.dp else 1.dp)
-                                .width(2.dp)
-                                .height(20.dp)
-                                .background(style.accent),
-                        )
-                    }
-                    if (value.isEmpty()) {
-                        // The caret goes where typing starts, before the hint,
-                        // and the hint is faint so it never reads as text.
-                        if (focused) caret()
-                        Text(
-                            widget.placeholder,
-                            color = style.secondaryText.copy(alpha = style.secondaryText.alpha * HINT_ALPHA),
-                            fontSize = 15.sp,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.padding(start = if (focused) 2.dp else 0.dp),
-                        )
-                    } else {
-                        Text(
-                            // A password box in the keyboard shows dots, like any other.
-                            if (widget.kind == "password") "•".repeat(value.length) else value,
-                            color = style.onSurface,
-                            fontSize = 15.sp,
-                            maxLines = if (widget.multiline) MULTILINE_LINES else 1,
-                            softWrap = widget.multiline,
-                            overflow = if (widget.multiline) TextOverflow.Ellipsis else TextOverflow.Clip,
-                            modifier = if (widget.multiline) Modifier.weight(1f, fill = false) else Modifier,
-                        )
-                        if (focused) caret()
-                    }
-                }
+                KeyboardInputText(
+                    widget = widget,
+                    value = value,
+                    caret = if (focused) (host.caret(widget.id) ?: value.length).coerceIn(0, value.length) else -1,
+                    modifier = Modifier.weight(1f),
+                )
                 PluginIconButton(ICON_PASTE, pasteLabel) { host.onPaste(widget.id) }
             }
+        }
+    }
+}
+
+/**
+ * The inside of a box in the keyboard: [value], or the hint, with the same
+ * caret as the keyboard's own fields at [caret] (#1633), which is negative
+ * while the box isn't taking the keys.
+ */
+@Composable
+private fun KeyboardInputText(widget: PluginWidget.Input, value: String, caret: Int, modifier: Modifier) {
+    val style = LocalPluginPanelStyle.current
+    // A password box in the keyboard shows dots, like any other.
+    val text = if (widget.kind == "password") "•".repeat(value.length) else value
+    var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
+    val lit = rememberCaretBlink(caret to text, style.reduceMotion, shown = caret >= 0 && text.isNotEmpty())
+    // One line scrolls sideways, as a field does, instead of cutting the text
+    // with "…": to the caret, or to the end in a box without one. The hint
+    // reads from its start.
+    val sideways = rememberScrollState()
+    if (!widget.multiline) {
+        val margin = with(LocalDensity.current) { CARET_MARGIN.toPx() }
+        LaunchedEffect(text, caret, layout, sideways.maxValue, sideways.viewportSize) {
+            val result = layout?.takeIf { it.layoutInput.text.text == text }
+            val to = when {
+                text.isEmpty() -> 0
+                caret < 0 || result == null -> sideways.maxValue
+                else -> scrollToShowCaret(
+                    result.getCursorRect(caret).left, margin, sideways.value, sideways.viewportSize, sideways.maxValue,
+                )
+            }
+            sideways.scrollTo(to)
+        }
+    }
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier
+            .then(if (widget.multiline) Modifier else Modifier.horizontalScroll(sideways, enabled = false))
+            .padding(vertical = 12.dp),
+    ) {
+        if (text.isEmpty()) {
+            // The caret goes where typing starts, before the hint, so the box
+            // taking the keys says so even before the first one lands. The
+            // hint is faint so it never reads as text.
+            if (caret >= 0) EmptyFieldCaret(style.onSurface, 15.sp, style.reduceMotion)
+            Text(
+                widget.placeholder,
+                color = style.secondaryText.copy(alpha = style.secondaryText.alpha * HINT_ALPHA),
+                fontSize = 15.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(start = if (caret >= 0) 4.dp else 0.dp),
+            )
+        } else {
+            Text(
+                text,
+                color = style.onSurface,
+                fontSize = 15.sp,
+                maxLines = if (widget.multiline) MULTILINE_LINES else 1,
+                softWrap = widget.multiline,
+                overflow = if (widget.multiline) TextOverflow.Ellipsis else TextOverflow.Clip,
+                onTextLayout = { layout = it },
+                modifier = (if (widget.multiline) Modifier.weight(1f, fill = false) else Modifier)
+                    .fieldCaret(caret, text, style.onSurface, lit) { layout }
+                    // Room for a caret at the end of the text.
+                    .absolutePadding(right = FieldCaretWidth),
+            )
         }
     }
 }
@@ -955,6 +991,9 @@ internal val ROW_HEIGHT = 48.dp
 private const val DISABLED_ALPHA = 0.38f
 private const val DIVIDER_ALPHA = 0.2f
 private const val MULTILINE_LINES = 4
+
+/** How much text a one-line box keeps in view on each side of the caret. */
+private val CARET_MARGIN = 12.dp
 
 /** How faint a box's hint is, against the panel's secondary text. */
 private const val HINT_ALPHA = 0.6f

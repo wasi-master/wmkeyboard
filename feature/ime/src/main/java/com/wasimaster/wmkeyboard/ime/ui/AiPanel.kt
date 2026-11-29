@@ -28,8 +28,10 @@ import android.os.SystemClock
 import androidx.compose.material.icons.Icons
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Check
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -274,22 +276,25 @@ internal fun AiPanel(
                         .frostGlass(kb, inputShape, FrostSurface.CHIPS)
                         .background(kb.chip)
                         .chipBorder(kb, inputShape)
-                        .padding(horizontal = 10.dp, vertical = 8.dp)
-                        .verticalScroll(rememberScrollState()),
+                        .padding(horizontal = 10.dp, vertical = 8.dp),
                 ) {
-                    Text(
-                        when {
-                            !blank -> ai.instruction
+                    // The shared field, whose caret shows where the keys type
+                    // (#1633). It draws the focus switch (#665) as well. Its
+                    // lines are closer together here: the box is a short one.
+                    CompositionLocalProvider(LocalTextStyle provides LocalTextStyle.current.copy(lineHeight = 18.sp)) {
+                        ClipEditText(
+                            text = ai.instruction,
                             // The example has to match what the instruction
                             // will actually do: with an empty field there is
                             // no "this" to make a haiku out of.
-                            state.aiHasText -> stringResource(R.string.ime_ai_custom_hint_text)
-                            else -> stringResource(R.string.ime_ai_custom_hint_empty)
-                        },
-                        color = if (blank) kb.secondaryText else kb.chipText,
-                        fontSize = 13.sp,
-                        lineHeight = 18.sp,
-                    )
+                            placeholder = stringResource(
+                                if (state.aiHasText) R.string.ime_ai_custom_hint_text else R.string.ime_ai_custom_hint_empty,
+                            ),
+                            textColor = kb.chipText,
+                            placeholderColor = kb.secondaryText,
+                            placeholderLines = 2,
+                        )
+                    }
                 }
                 Row(
                     modifier = Modifier
@@ -306,9 +311,6 @@ internal fun AiPanel(
                         modifier = Modifier.focusRing(focusedResult == 0),
                     ) { onRunCustom() }
                     Spacer(Modifier.width(8.dp))
-                    // The focus switch (#665): the key rows below type into
-                    // the app's field instead while it is on.
-                    FieldFocusSwitch(LocalCaptureCaret.current, Modifier.padding(end = 8.dp))
                     val provider = stringResource(state.settings.ai.provider.labelRes)
                     Text(
                         if (state.aiHasText) {

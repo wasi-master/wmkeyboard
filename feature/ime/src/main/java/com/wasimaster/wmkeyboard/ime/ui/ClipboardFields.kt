@@ -214,6 +214,8 @@ import com.wasimaster.wmkeyboard.ime.R
 import com.wasimaster.wmkeyboard.ime.clipOcrAvailable
 import com.wasimaster.wmkeyboard.core.tools.PhotoTranslate
 import com.wasimaster.wmkeyboard.core.ui.DisabledReason
+import com.wasimaster.wmkeyboard.core.ui.fieldCaret
+import com.wasimaster.wmkeyboard.core.ui.rememberCaretBlink
 
 /**
  * The clipboard panel's components, each in the cell its panel layout gives it
@@ -4969,6 +4971,7 @@ internal fun ClipEditText(
     textColor: Color,
     placeholderColor: Color,
     modifier: Modifier = Modifier.fillMaxSize(),
+    placeholderLines: Int = 1,
 ) {
     val handle = LocalCaptureCaret.current
     val caret = handle.at.coerceIn(0, text.length)
@@ -4996,6 +4999,9 @@ internal fun ClipEditText(
     // caret, and a tap on it (the service's caret tap) takes them back.
     val toApp = handle.toApp
     val switchShown = handle.onFocusSwitch != null
+    // No caret while a span is selected: the highlight marks where typing lands.
+    val caretShown = !selecting && !toApp
+    val lit = rememberCaretBlink(caret to text, LocalKbTheme.current.reduceMotion, caretShown)
     BoxWithConstraints(modifier = modifier) {
         val fieldHeight = minHeight
         Box(
@@ -5039,7 +5045,8 @@ internal fun ClipEditText(
                             if (selecting) handle.selectionStart else 0,
                             if (selecting) handle.selectionEnd else 0,
                             LocalKbTheme.current.accent.copy(alpha = HighlightAlpha),
-                        ) { layout },
+                        ) { layout }
+                        .fieldCaret(if (caretShown) caret else -1, text, textColor, lit) { layout },
                 )
                 PublishFieldSelection(
                     owner = owner,
@@ -5056,24 +5063,14 @@ internal fun ClipEditText(
                         text = if (toApp) stringResource(R.string.ime_capture_focus_app_hint) else placeholder,
                         color = placeholderColor,
                         fontSize = fontSize,
-                        maxLines = 1,
+                        maxLines = placeholderLines,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.padding(start = 4.dp),
                     )
                 }
                 val result = layout?.takeIf { it.layoutInput.text.text == text }
-                // No caret while a span is selected: the highlight marks where typing lands.
-                if (result != null && !selecting && !toApp) {
+                if (caretShown && result != null) {
                     val rect = result.getCursorRect(caret.coerceIn(0, result.layoutInput.text.length))
-                    Box(
-                        Modifier.offset { IntOffset(rect.left.roundToInt(), rect.top.roundToInt()) },
-                    ) {
-                        EditCaret(
-                            color = textColor,
-                            height = with(density) { rect.height.toDp() },
-                            restartKey = caret to text,
-                        )
-                    }
                     // Keep the caret's line in view: typing at the end of a long
                     // clip, or a newline, would otherwise run off the bottom.
                     LaunchedEffect(rect.top, rect.bottom, scroll.viewportSize, scroll.maxValue) {
@@ -5097,27 +5094,6 @@ internal fun ClipEditText(
 
 /** Past the focus switch's own size (#1153), the room [ClipEditText] keeps clear down its end for it. */
 private val FieldSwitchGap = 4.dp
-
-/** The editor's blinking bar; held solid under reduce motion, like the search caret. */
-@Composable
-private fun EditCaret(color: Color, height: androidx.compose.ui.unit.Dp, restartKey: Any?) {
-    val reduceMotion = LocalKbTheme.current.reduceMotion
-    var visible by remember { mutableStateOf(true) }
-    LaunchedEffect(restartKey, reduceMotion) {
-        visible = true
-        if (reduceMotion) return@LaunchedEffect
-        while (true) {
-            delay(500)
-            visible = !visible
-        }
-    }
-    Box(
-        modifier = Modifier
-            .width(1.5.dp)
-            .height(height)
-            .background(if (visible) color else Color.Transparent),
-    )
-}
 
 /** The bar over the Reorder view (#612): what to do, and Done. */
 @Composable

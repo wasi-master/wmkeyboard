@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.absolutePadding
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
@@ -84,14 +85,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -100,8 +99,11 @@ import com.wasimaster.wmkeyboard.core.net.InternetGate
 import com.wasimaster.wmkeyboard.core.net.NetLogInterceptor
 import com.wasimaster.wmkeyboard.core.netlog.NetSource
 import com.wasimaster.wmkeyboard.core.theme.FrostSurface
-import kotlin.math.roundToInt
-import kotlinx.coroutines.delay
+import com.wasimaster.wmkeyboard.core.ui.EmptyFieldCaret
+import com.wasimaster.wmkeyboard.core.ui.FieldCaretWidth
+import com.wasimaster.wmkeyboard.core.ui.fieldCaret
+import com.wasimaster.wmkeyboard.core.ui.rememberCaretBlink
+import com.wasimaster.wmkeyboard.core.ui.scrollToShowCaret
 import coil3.ImageLoader
 import coil3.compose.AsyncImage
 import coil3.disk.DiskCache
@@ -325,7 +327,7 @@ private fun RowScope.SearchQueryLine(
         // Empty field: the caret sits in front of the placeholder, where the
         // first character will land. Nothing to scroll and nowhere to tap.
         if (emptyActive) {
-            SearchCaret(textColor, fontSize, query)
+            EmptyFieldCaret(textColor, fontSize, LocalKbTheme.current.reduceMotion)
             Spacer(Modifier.width(4.dp))
         }
         if (query.isEmpty()) {
@@ -386,6 +388,9 @@ private fun CaretQueryText(
     val setCaretBar by androidx.compose.runtime.rememberUpdatedState<(Boolean) -> Unit>({ caretBar = it })
     val latestQuery by androidx.compose.runtime.rememberUpdatedState(query)
     val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
+    // No caret while a span is selected: the highlight marks where typing lands.
+    val caretShown = active && !selecting && !selectedAll
+    val lit = rememberCaretBlink(caret to query, LocalKbTheme.current.reduceMotion, caretShown)
     Box(
         modifier = modifier
             .horizontalScroll(scroll)
@@ -431,7 +436,10 @@ private fun CaretQueryText(
                         else -> 0
                     },
                     LocalKbTheme.current.accent.copy(alpha = HighlightAlpha),
-                ) { layout },
+                ) { layout }
+                .fieldCaret(if (caretShown) caret else -1, query, textColor, lit) { layout }
+                // Room for a caret at the end: the scroll above clips to the text's own width.
+                .absolutePadding(right = FieldCaretWidth),
         )
         PublishFieldSelection(
             owner = owner,
@@ -448,34 +456,22 @@ private fun CaretQueryText(
         // composition that changed the text, so the first composition to see a
         // new query still holds the layout of the old one — and asking that one
         // for an offset past its end threw `offset(2) is out of bounds [0, 1]`
-        // on the second keystroke in every one of these boxes (#252). The
-        // caret waits the one frame instead: writing `layout` in `onTextLayout`
-        // schedules the recomposition that draws it.
+        // on the second keystroke in every one of these boxes (#252). Scrolling
+        // to it waits the one frame instead: writing `layout` in `onTextLayout`
+        // schedules the recomposition that runs this.
         val result = layout?.takeIf { it.layoutInput.text.text == query }
-        // No caret while a span is selected: the highlight marks where typing lands.
-        if (caret >= 0 && result != null && !selecting && !selectedAll) {
+        if (caretShown && result != null) {
             // Clamped against the layout's own text and not against [query]:
             // they are the same string here, and it is the layout that defines
             // the legal range.
             val offset = caret.coerceIn(0, result.layoutInput.text.length)
             val x = result.getHorizontalPosition(offset, usePrimaryDirection = true)
-            Box(Modifier.offset { IntOffset(x.roundToInt(), 0) }) {
-                SearchCaret(textColor, fontSize, caret to query)
-            }
             // Keep the caret on screen: typing at the end of a long query used
             // to run off the edge behind an ellipsis.
-            val caretX = with(density) { x.toDp() }
             LaunchedEffect(caret, query, scroll.maxValue, scroll.viewportSize) {
-                val viewport = scroll.viewportSize
-                if (viewport <= 0) return@LaunchedEffect
-                val target = with(density) { caretX.toPx() }.roundToInt()
-                val margin = with(density) { CaretScrollMarginDp.dp.toPx() }.roundToInt()
-                val want = when {
-                    target - margin < scroll.value -> target - margin
-                    target + margin > scroll.value + viewport -> target + margin - viewport
-                    else -> return@LaunchedEffect
-                }
-                scroll.scrollTo(want.coerceIn(0, scroll.maxValue))
+                val margin = with(density) { CaretScrollMarginDp.dp.toPx() }
+                val to = scrollToShowCaret(x, margin, scroll.value, scroll.viewportSize, scroll.maxValue)
+                if (to != scroll.value) scroll.scrollTo(to)
             }
         }
     }
@@ -483,34 +479,6 @@ private fun CaretQueryText(
 
 /** How much text is kept visible either side of the caret when it scrolls. */
 private const val CaretScrollMarginDp = 12
-
-/** The blinking bar itself. [restartKey] resets the phase on each keystroke — and on
- *  each caret move, so a tap into the middle of the text shows the caret solid. */
-@Composable
-private fun SearchCaret(color: Color, fontSize: TextUnit, restartKey: Any?) {
-    // Reduce motion holds it solid. The caret still has to be drawn — it is
-    // the only thing marking where typing lands — so this is a branch on the
-    // loop rather than on an animation spec: with the blink gone there is no
-    // spec left to slow down, and a caret that snapped between visible and
-    // hidden would be the same flicker at a harder edge.
-    val reduceMotion = LocalKbTheme.current.reduceMotion
-    var visible by remember { mutableStateOf(true) }
-    LaunchedEffect(restartKey, reduceMotion) {
-        visible = true
-        if (reduceMotion) return@LaunchedEffect
-        while (true) {
-            delay(500)
-            visible = !visible
-        }
-    }
-    val height = with(LocalDensity.current) { fontSize.toDp() * 1.25f }
-    Box(
-        modifier = Modifier
-            .width(1.5.dp)
-            .height(height)
-            .background(if (visible) color else Color.Transparent),
-    )
-}
 
 @Volatile
 private var sharedMediaLoader: ImageLoader? = null

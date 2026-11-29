@@ -11,11 +11,8 @@ import androidx.compose.foundation.layout.absolutePadding
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.InlineTextContent
@@ -47,7 +44,6 @@ import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -57,8 +53,9 @@ import com.wasimaster.wmkeyboard.core.notes.rich.NoteMarkup
 import com.wasimaster.wmkeyboard.core.notes.rich.NoteOutline
 import com.wasimaster.wmkeyboard.core.settings.NoteStickyHeadings
 import com.wasimaster.wmkeyboard.core.settings.NotesSettings
+import com.wasimaster.wmkeyboard.core.ui.fieldCaret
+import com.wasimaster.wmkeyboard.core.ui.rememberCaretBlink
 import com.wasimaster.wmkeyboard.ime.R
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
@@ -128,6 +125,8 @@ internal fun NoteRichField(
     val setCaretBar by rememberUpdatedState<(Boolean) -> Unit>({ caretBar = it })
     val toApp = handle.toApp
     val switchShown = handle.onFocusSwitch != null
+    val caretShown = !selecting && !toApp
+    val lit = rememberCaretBlink(caret to text, LocalKbTheme.current.reduceMotion, caretShown)
     BoxWithConstraints(modifier = modifier) {
         val fieldHeight = minHeight
         val switchRoom = if (switchShown) LocalKbTheme.current.fieldButtonDp.dp + 4.dp else 0.dp
@@ -206,6 +205,7 @@ internal fun NoteRichField(
                             with(NoteRichStyle) { drawDecorations(styled, l, textColor, dimColor, accent) }
                             with(view) { drawArrows(styled, l, dimColor, accent) }
                         }
+                        .fieldCaret(if (caretShown) caret else -1, text, textColor, lit) { layout }
                         // A task's box or a heading's arrow: drawn here, so the tap on
                         // it is taken here, before the field's own gestures see it.
                         .pointerInput(styled, view) {
@@ -249,11 +249,8 @@ internal fun NoteRichField(
                     )
                 }
                 val result = layout?.takeIf { it.layoutInput.text.text == text }
-                if (result != null && !selecting && !toApp) {
+                if (caretShown && result != null) {
                     val rect = result.getCursorRect(caret.coerceIn(0, result.layoutInput.text.length))
-                    Box(Modifier.offset { IntOffset(rect.left.roundToInt(), rect.top.roundToInt()) }) {
-                        RichCaret(color = accent, height = with(density) { rect.height.toDp() }, restartKey = caret to text)
-                    }
                     val covered = if (look.stickies.isEmpty()) 0.dp else NOTE_STICKY_HEIGHT
                     LaunchedEffect(rect.top, rect.bottom, scroll.viewportSize, scroll.maxValue) {
                         val viewport = scroll.viewportSize
@@ -379,31 +376,9 @@ private fun FoldFollowsCaret(source: String, handle: CaptureCaretHandle, look: N
     }
 }
 
-/** The blinking bar; solid under reduce motion. */
-@Composable
-private fun RichCaret(color: Color, height: androidx.compose.ui.unit.Dp, restartKey: Any?) {
-    val reduceMotion = LocalKbTheme.current.reduceMotion
-    var visible by remember { mutableStateOf(true) }
-    LaunchedEffect(restartKey, reduceMotion) {
-        visible = true
-        if (reduceMotion) return@LaunchedEffect
-        while (true) {
-            delay(CARET_BLINK_MS)
-            visible = !visible
-        }
-    }
-    Box(
-        Modifier
-            .width(1.5.dp)
-            .height(height)
-            .drawBehind { if (visible) drawRect(color) },
-    )
-}
-
 private const val IMAGE_ID = "note-picture-"
 private const val ROW_HEIGHT_SP = 96
 private const val SINGLE_HEIGHT_SP = 132
-private const val CARET_BLINK_MS = 500L
 
 /**
  * The body drawn the same way while the title or a tag has the keys: no

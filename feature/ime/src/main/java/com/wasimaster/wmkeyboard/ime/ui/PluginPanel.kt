@@ -533,7 +533,10 @@ private fun RunningPlugin(
     // as unfocused, and pressing it takes them back.
     val caretHandle = LocalCaptureCaret.current
     val reclaim = caretHandle.onFocusSwitch?.takeIf { caretHandle.toApp }
-    val host = remember(state, onInputFocus, onPaste, reclaim) { KeyboardInputHost(state, onInputFocus, onPaste, reclaim) }
+    val caretAt = caretHandle.at
+    val host = remember(state, caretAt, onInputFocus, onPaste, reclaim) {
+        KeyboardInputHost(state, caretAt, onInputFocus, onPaste, reclaim)
+    }
     // The focus switch for the box taking the keys sits in the header
     // ([PluginHeaderActions]), not on a row of its own above the plugin.
     Box(Modifier.fillMaxSize()) {
@@ -780,6 +783,7 @@ internal fun keyboardPluginStyle(
         qr = { value, size -> QrImage(value, Modifier.size(size)) },
         highlight = { code, language -> highlightWith(code, language, kb.dark, grammars?.invoke(language)) },
         previewFont = previewFont,
+        reduceMotion = kb.reduceMotion,
     )
 
 /**
@@ -812,6 +816,7 @@ private fun PluginAssetImage(src: String, alt: String, modifier: Modifier, plugi
  */
 private class KeyboardInputHost(
     private val state: KeyboardUiState,
+    private val caretAt: Int,
     private val focus: (String?) -> Unit,
     private val paste: (String) -> Unit,
     /** The focus switch, while it has the focused box's keys with the app's field (#665). */
@@ -820,6 +825,9 @@ private class KeyboardInputHost(
     override fun value(id: String): String = state.pluginInputs[id].orEmpty()
 
     override fun isFocused(id: String): Boolean = state.pluginFocusedInput == id && !state.captureHandedToApp
+
+    // The caret is the focused box's, the only one drawn with it.
+    override fun caret(id: String): Int = caretAt
 
     override fun onFocus(id: String) {
         if (reclaim != null && state.pluginFocusedInput == id) reclaim.invoke() else focus(id)

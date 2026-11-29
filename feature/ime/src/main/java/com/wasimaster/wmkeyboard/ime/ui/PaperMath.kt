@@ -12,7 +12,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -38,17 +37,19 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
-import androidx.compose.ui.unit.dp
 import com.wasimaster.wmkeyboard.common.R as CommonR
 import com.wasimaster.wmkeyboard.core.tools.MathNotation
 import com.wasimaster.wmkeyboard.core.tools.MathPaper
+import com.wasimaster.wmkeyboard.core.ui.FieldCaretDown
+import com.wasimaster.wmkeyboard.core.ui.FieldCaretUp
+import com.wasimaster.wmkeyboard.core.ui.FieldCaretWidth
+import com.wasimaster.wmkeyboard.core.ui.rememberCaretBlink
+import com.wasimaster.wmkeyboard.core.ui.scrollToShowCaret
 import com.wasimaster.wmkeyboard.ime.CaptureSelectionAction
 import com.wasimaster.wmkeyboard.ime.CaretText
 import com.wasimaster.wmkeyboard.ime.R
 import kotlin.math.abs
 import kotlin.math.min
-import kotlin.math.roundToInt
-import kotlinx.coroutines.delay
 
 /** One place the caret can stand in a formula, [em] the size of the text there. [y] is its baseline. */
 internal class PaperStop(val x: Float, val y: Float, val em: Float)
@@ -92,8 +93,8 @@ internal class PaperLayout(val box: MathBox, length: Int) {
         for (i in stops.indices) {
             if (!own[i]) continue
             val stop = stops[i]
-            val above = stop.y - stop.em * CARET_UP - y
-            val below = y - (stop.y + stop.em * CARET_DOWN)
+            val above = stop.y - stop.em * FieldCaretUp - y
+            val below = y - (stop.y + stop.em * FieldCaretDown)
             // A finger over the top of a fraction means the top, even when the
             // bottom has a place closer to it sideways.
             val cost = abs(stop.x - x) + maxOf(0f, above, below) * 3f
@@ -105,10 +106,6 @@ internal class PaperLayout(val box: MathBox, length: Int) {
         return best
     }
 }
-
-/** How far the caret reaches over and under the baseline, in ems. */
-private const val CARET_UP = 0.85f
-private const val CARET_DOWN = 0.25f
 
 /** A formula taller than its space shrinks this far before it scrolls instead. */
 private const val SMALLEST = 0.6f
@@ -231,21 +228,21 @@ private fun PaperCanvas(
     val latest by rememberUpdatedState(handle)
     // Room for the caret at either end, and for a line's height when empty.
     val pad = em * 0.25f
-    val up = maxOf(paper.box.ascent, em * CARET_UP) + pad / 2
-    val down = maxOf(paper.box.descent, em * CARET_DOWN) + pad / 2
+    val up = maxOf(paper.box.ascent, em * FieldCaretUp) + pad / 2
+    val down = maxOf(paper.box.descent, em * FieldCaretDown) + pad / 2
     val fit = min(1f, with(density) { height.toPx() } / (up + down)).coerceAtLeast(SMALLEST)
     val width = (paper.box.width + pad * 2) * fit
     val tall = (up + down) * fit
     val sideways = rememberScrollState()
     val downwards = rememberScrollState()
-    val lit = rememberCaretBlink(text to caret)
+    val lit = rememberCaretBlink(text to caret, LocalKbTheme.current.reduceMotion, shown = caret >= 0)
     val stop = if (caret >= 0) paper.stops[caret] else null
     if (stop != null) {
         val x = (pad + stop.x) * fit
         val y = (up + stop.y) * fit
         LaunchedEffect(x, y, sideways.maxValue, downwards.maxValue, sideways.viewportSize, downwards.viewportSize) {
-            sideways.scrollTo(shownAt(x, em, sideways.value, sideways.viewportSize, sideways.maxValue))
-            downwards.scrollTo(shownAt(y, em * fit, downwards.value, downwards.viewportSize, downwards.maxValue))
+            sideways.scrollTo(scrollToShowCaret(x, em, sideways.value, sideways.viewportSize, sideways.maxValue))
+            downwards.scrollTo(scrollToShowCaret(y, em * fit, downwards.value, downwards.viewportSize, downwards.maxValue))
         }
     }
     Box(Modifier.horizontalScroll(sideways).verticalScroll(downwards)) {
@@ -289,50 +286,27 @@ private fun PaperCanvas(
                         if (from.y != to.y || to.x <= from.x) continue
                         drawRect(
                             accent,
-                            Offset(pad + from.x, up + to.y - to.em * CARET_UP),
-                            Size(to.x - from.x, to.em * (CARET_UP + CARET_DOWN)),
+                            Offset(pad + from.x, up + to.y - to.em * FieldCaretUp),
+                            Size(to.x - from.x, to.em * (FieldCaretUp + FieldCaretDown)),
                         )
                     }
                 }
                 paper.box.draw(this, pad, up, color)
                 if (stop != null && !handle.hasSelection && lit.value) {
                     val size = if (stop.em > 0f) stop.em else em
+                    // As wide as in any field, however far the formula has
+                    // shrunk. Unlike a line of text it stands across its
+                    // place and not after it: there may be a box either side.
+                    val bar = FieldCaretWidth.toPx() / fit
                     drawRect(
                         color,
-                        Offset(pad + stop.x - 0.75.dp.toPx(), up + stop.y - size * CARET_UP),
-                        Size(1.5.dp.toPx(), size * (CARET_UP + CARET_DOWN)),
+                        Offset(pad + stop.x - bar / 2f, up + stop.y - size * FieldCaretUp),
+                        Size(bar, size * (FieldCaretUp + FieldCaretDown)),
                     )
                 }
             }
         }
     }
-}
-
-/** Where to scroll to have [at] on screen with [margin] either side, moving as little as it takes. */
-private fun shownAt(at: Float, margin: Float, now: Int, viewport: Int, max: Int): Int {
-    if (viewport <= 0) return now
-    val want = when {
-        at - margin < now -> at - margin
-        at + margin > now + viewport -> at + margin - viewport
-        else -> return now
-    }
-    return want.roundToInt().coerceIn(0, max)
-}
-
-/** The caret's blink, solid again after every change of [restartKey] and under reduce motion. */
-@Composable
-private fun rememberCaretBlink(restartKey: Any?): State<Boolean> {
-    val reduceMotion = LocalKbTheme.current.reduceMotion
-    val lit = remember { mutableStateOf(true) }
-    LaunchedEffect(restartKey, reduceMotion) {
-        lit.value = true
-        if (reduceMotion) return@LaunchedEffect
-        while (true) {
-            delay(500)
-            lit.value = !lit.value
-        }
-    }
-    return lit
 }
 
 /**
