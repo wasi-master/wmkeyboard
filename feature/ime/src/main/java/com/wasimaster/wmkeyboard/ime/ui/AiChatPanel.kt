@@ -36,6 +36,8 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.ArrowUpward
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.AttachFile
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Psychology
 import androidx.compose.foundation.border
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -119,6 +121,7 @@ import com.wasimaster.wmkeyboard.ime.aichat.AiChatImages
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import com.wasimaster.wmkeyboard.common.R as CommonR
+import com.wasimaster.wmkeyboard.core.icons.IconSlots
 import com.wasimaster.wmkeyboard.ime.ui.kit.LocalPanelHeader
 import com.wasimaster.wmkeyboard.ime.ui.kit.PanelHeaderButton
 import com.wasimaster.wmkeyboard.ime.ui.kit.PanelHeaderGap
@@ -194,7 +197,7 @@ internal fun RowScope.AiChatHeaderActions(
     Row(
         modifier = Modifier
             .weight(1f)
-            .padding(end = LocalPanelHeader.current.gap)
+            .padding(end = LocalPanelHeader.current.crowdedGap)
             .clip(shape)
             .background(if (state.aiChat.showSessions) kb.chipActive else kb.chip)
             .chipBorder(kb, shape)
@@ -225,15 +228,81 @@ internal fun RowScope.AiChatHeaderActions(
     PanelHeaderButton(
         Icons.Outlined.Add,
         stringResource(R.string.ime_ai_chat_new),
+        crowded = true,
         focused = focusedAction == base + 1,
     ) { onChat(AiChatAction.NewChat) }
-    PanelHeaderGap()
+    PanelHeaderGap(crowded = true)
     PanelHeaderButton(
         Icons.AutoMirrored.Outlined.OpenInNew,
         stringResource(R.string.ime_ai_chat_open_in_app_desc),
+        crowded = true,
         focused = focusedAction == base + 2,
     ) { onChat(AiChatAction.OpenInApp()) }
-    PanelHeaderGap()
+    PanelHeaderGap(crowded = true)
+}
+
+/**
+ * The end of the AI header: what to do with a result once there is one, then
+ * settings. A row of its own, where only the result's buttons are weighted:
+ * settings takes its room first, and on a small phone they scroll sideways in
+ * what is left. [focused] is the hardware ring's slot from the first of them,
+ * and [settingsSlot] is settings' own.
+ */
+@Composable
+internal fun AiHeaderEnd(
+    ready: Boolean,
+    focused: Int?,
+    settingsSlot: Int,
+    onReplace: () -> Unit,
+    onInsert: () -> Unit,
+    onRetry: () -> Unit,
+    onSettings: () -> Unit,
+) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        if (ready) {
+            AiResultChips(focused, onReplace, onInsert, onRetry)
+            PanelHeaderGap()
+        }
+        ToolCircle(
+            slot = IconSlots.forTool(ToolbarTool.SETTINGS),
+            description = stringResource(R.string.ime_ai_settings_desc),
+            active = false,
+            modifier = Modifier.focusRing(focused == settingsSlot, CircleShape),
+            onClick = onSettings,
+        )
+    }
+}
+
+/** Replace, Insert and Retry, which scroll to the one the hardware ring is on. */
+@Composable
+private fun RowScope.AiResultChips(focused: Int?, onReplace: () -> Unit, onInsert: () -> Unit, onRetry: () -> Unit) {
+    val scroll = rememberScrollState()
+    LaunchedEffect(focused, scroll.maxValue) {
+        // Int.MAX_VALUE until the row is measured.
+        val max = scroll.maxValue
+        if (focused != null && focused in 0..2 && max != Int.MAX_VALUE) scroll.scrollTo(max * focused / 2)
+    }
+    Row(
+        modifier = Modifier
+            .weight(1f, fill = false)
+            .horizontalScroll(scroll),
+        horizontalArrangement = Arrangement.spacedBy(PanelMetrics.ChipGap),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        ToolPanelChip(
+            stringResource(R.string.ime_ai_replace),
+            selected = true,
+            modifier = Modifier.focusRing(focused == 0),
+            onClick = onReplace,
+        )
+        ToolPanelChip(stringResource(R.string.ime_ai_insert), modifier = Modifier.focusRing(focused == 1), onClick = onInsert)
+        ToolPanelChip(
+            stringResource(CommonR.string.common_retry),
+            modifier = Modifier.focusRing(focused == 2),
+            icon = Icons.Outlined.Refresh,
+            onClick = onRetry,
+        )
+    }
 }
 
 /** Enter on slot [index] (0-based within the chat's own three) of the header. */

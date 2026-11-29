@@ -118,9 +118,9 @@ internal fun RowScope.SelectionHeader(ui: FileManagerUi, act: (FileAction) -> Un
         if (ui.selectionBytes > 0) Text(bytes(context, ui.selectionBytes), color = kb.secondaryText, fontSize = 11.sp, maxLines = 1)
     }
     PanelHeaderButton(Icons.Outlined.SelectAll, stringResource(R.string.ime_files_select_all), crowded = true) { act(FileAction.SelectAll) }
-    PanelHeaderGap()
+    PanelHeaderGap(crowded = true)
     PanelHeaderButton(Icons.Outlined.Deselect, stringResource(R.string.ime_files_invert), crowded = true) { act(FileAction.InvertSelection) }
-    PanelHeaderGap()
+    PanelHeaderGap(crowded = true)
     PanelHeaderButton(Icons.Outlined.MoreVert, stringResource(R.string.ime_files_more_desc), crowded = true) { onMore() }
 }
 

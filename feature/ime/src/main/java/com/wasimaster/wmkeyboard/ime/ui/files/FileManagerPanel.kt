@@ -261,7 +261,7 @@ private fun RowScope.Header(ui: FileManagerUi, browsable: Boolean, act: (FileAct
 
 @Composable
 private fun HeaderButton(icon: androidx.compose.ui.graphics.vector.ImageVector, description: String, onClick: () -> Unit) {
-    PanelHeaderGap()
+    PanelHeaderGap(crowded = true)
     PanelHeaderButton(icon, description, crowded = true, onClick = onClick)
 }
 

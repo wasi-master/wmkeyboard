@@ -119,7 +119,6 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.Articl
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.PictureInPictureAlt
 import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.ArrowLeft
 import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.ArrowRight
-import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Refresh
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.RestartAlt
 import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.ArrowBack
 import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.ArrowForward
@@ -14950,6 +14949,7 @@ private fun ToolboxPanel(
                         placeholder = stringResource(R.string.ime_toolbox_search_hint),
                         clearDescription = stringResource(R.string.ime_toolbox_search_clear_desc),
                         onClose = callbacks.onSearchToggle,
+                        focusSwitch = false,
                     )
                 }
                 openFolder != null -> ToolboxFolderHeader(state, openFolder, drag)
@@ -15827,6 +15827,7 @@ private fun ToolboxFolderHeader(state: KeyboardUiState, folder: ToolboxFolder, d
                 onClose = callbacks.onRenameDone,
                 leadingIcon = Icons.Outlined.Edit,
                 closeIcon = Icons.Outlined.Check,
+                focusSwitch = false,
             )
             return@ToolboxHeaderRow
         }
@@ -15893,6 +15894,8 @@ private fun RowScope.HeaderSearchPill(
     onClose: () -> Unit,
     leadingIcon: ImageVector = Icons.Outlined.Search,
     closeIcon: ImageVector = Icons.Outlined.Close,
+    /** False for the toolbox's boxes, which keep the keys; see [PanelField]. */
+    focusSwitch: Boolean = true,
 ) {
     val kb = LocalKbTheme.current
     PanelField(
@@ -15904,6 +15907,7 @@ private fun RowScope.HeaderSearchPill(
         modifier = panelHeaderField(),
         icon = leadingIcon,
         endInset = PanelMetrics.FieldButtonInset,
+        focusSwitch = focusSwitch,
     ) { PanelFieldButton(closeIcon, clearDescription, tint = kb.toolbarIcon, onClick = onClose) }
 }
 
@@ -18502,31 +18506,15 @@ private fun KeyboardBody(
                             // own controls are sent to the right by hand.
                             Spacer(Modifier.weight(1f))
                         }
-                        if (ready) {
-                            ToolPanelChip(
-                                stringResource(R.string.ime_ai_replace),
-                                selected = true,
-                                modifier = Modifier.focusRing(focusedAction == base),
-                            ) { onAiReplace() }
-                            Spacer(Modifier.width(PanelMetrics.ChipGap))
-                            ToolPanelChip(
-                                stringResource(R.string.ime_ai_insert),
-                                modifier = Modifier.focusRing(focusedAction == base + 1),
-                            ) { onAiInsert() }
-                            Spacer(Modifier.width(PanelMetrics.ChipGap))
-                            ToolPanelChip(
-                                stringResource(CommonR.string.common_retry),
-                                modifier = Modifier.focusRing(focusedAction == base + 2),
-                                icon = Icons.Outlined.Refresh,
-                            ) { onAiRetry() }
-                            PanelHeaderGap()
-                        }
-                        ToolCircle(
-                            slot = IconSlots.forTool(ToolbarTool.SETTINGS),
-                            description = stringResource(R.string.ime_ai_settings_desc),
-                            active = false,
-                            modifier = Modifier.focusRing(focusedAction == base + own, CircleShape),
-                        ) { onOpenToolSettings(ToolbarTool.AI) }
+                        AiHeaderEnd(
+                            ready = ready,
+                            focused = focusedAction?.minus(base),
+                            settingsSlot = own,
+                            onReplace = onAiReplace,
+                            onInsert = onAiInsert,
+                            onRetry = onAiRetry,
+                            onSettings = { onOpenToolSettings(ToolbarTool.AI) },
+                        )
                     },
                 ) {
                     if (state.aiChatShown) {
@@ -36679,7 +36667,7 @@ internal fun EmojiSearchField(
             // Its fill and ink are its own; its size is a [PanelField]'s.
             .background(kb.emojiSearchFill(MaterialTheme.colorScheme.surfaceContainer), kb.cardShape())
             .clickable { onEmojiQueryTap() }
-            .heightIn(min = panelFieldHeight())
+            .height(panelFieldHeight())
             .padding(start = PanelMetrics.FieldInset, end = if (endsInButton) PanelMetrics.FieldButtonInset else PanelMetrics.FieldInset),
         verticalAlignment = Alignment.CenterVertically,
     ) {

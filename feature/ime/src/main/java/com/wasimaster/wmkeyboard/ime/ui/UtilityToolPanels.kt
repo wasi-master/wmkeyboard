@@ -178,9 +178,9 @@ internal fun ToolPanelChip(
                         fontSize = fontSize,
                         lineHeight = lineHeight,
                         fontWeight = FontWeight.Medium,
+                        // No weight: in a row that scrolls sideways there is no
+                        // width to share, and it would get none.
                         maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false),
                     )
                     Icon(
                         mark,

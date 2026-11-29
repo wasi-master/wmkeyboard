@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -23,6 +22,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.coerceIn
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wasimaster.wmkeyboard.core.theme.FrostSurface
+import com.wasimaster.wmkeyboard.ime.ui.LocalInFloatingBox
 import com.wasimaster.wmkeyboard.ime.ui.LocalKbTheme
 import com.wasimaster.wmkeyboard.ime.ui.SearchQueryText
 import com.wasimaster.wmkeyboard.ime.ui.cardShape
@@ -75,13 +76,16 @@ internal object PanelMetrics {
 
     /**
      * The chip-coloured buttons of a header with more than it has room for at
-     * [HeaderControl] (the calendar's, the file manager's), and of every header
+     * [HeaderControl] (the calendar's, the file manager's, the AI chat's), and of every header
      * on a narrow keyboard. As tall as [Tab], so they match the pills beside them.
      */
     val HeaderControlSmall = 34.dp
 
     /** Below this a header is narrow: one-handed, a small floating keyboard, half a split one. */
     val NarrowHeader = 340.dp
+
+    /** Below this, as on a 360 dp phone, a crowded header's controls sit closer. */
+    val RoomyHeader = 400.dp
 
     /** The start of a title in the header, after the back button. */
     val TitleInset = 8.dp
@@ -140,17 +144,30 @@ private val PanelLine = 24.sp
  */
 internal fun panelTabHeight(line: Dp): Dp = (line + 10.dp).coerceIn(PanelMetrics.Tab, PanelMetrics.HeaderHeight)
 
-/** How tall a header's text box is when its line of text is [line] tall; as [panelTabHeight]. */
-internal fun panelFieldHeight(line: Dp): Dp =
-    (line + 12.dp).coerceIn(PanelMetrics.HeaderControl, PanelMetrics.HeaderHeight)
+/**
+ * How tall a header's text box is when its line of text is [line] tall; as
+ * [panelTabHeight]. [button] is the focus switch it makes room for, 0 where
+ * there is none.
+ */
+internal fun panelFieldHeight(line: Dp, button: Dp): Dp =
+    maxOf(line + 12.dp, button).coerceIn(PanelMetrics.HeaderControl, PanelMetrics.HeaderHeight)
 
 /** [panelTabHeight] at the font size in use. */
 @Composable
 internal fun panelTabHeight(): Dp = panelTabHeight(PanelLine.inDp())
 
-/** [panelFieldHeight] at the font size in use. */
+/**
+ * [panelFieldHeight] at the font and field button sizes in use. Room for the
+ * focus switch is kept before it shows, so the box doesn't grow when it does.
+ * [focusSwitch] is false for a box whose keys can't go to the app's field (see
+ * [com.wasimaster.wmkeyboard.ime.CaptureTarget.handsKeysToApp]); outside the
+ * keyboard no box has the switch.
+ */
 @Composable
-internal fun panelFieldHeight(): Dp = panelFieldHeight(PanelLine.inDp())
+internal fun panelFieldHeight(focusSwitch: Boolean = true): Dp {
+    val button = if (focusSwitch && !LocalInFloatingBox.current) LocalKbTheme.current.fieldButtonDp.dp else 0.dp
+    return panelFieldHeight(PanelLine.inDp(), button)
+}
 
 @Composable
 private fun TextUnit.inDp(): Dp = with(LocalDensity.current) { toDp() }
@@ -168,13 +185,20 @@ internal data class PanelHeaderSizes(
     val lead: Dp,
     /** Between two controls. */
     val gap: Dp,
+    /** Between two controls in a crowded header, where the title gives way to the buttons. */
+    val crowdedGap: Dp,
 ) {
     companion object {
-        val Full = PanelHeaderSizes(control = PanelMetrics.HeaderControl, lead = 6.dp, gap = 4.dp)
-        val Narrow = PanelHeaderSizes(control = PanelMetrics.HeaderControlSmall, lead = 2.dp, gap = 2.dp)
+        val Full = PanelHeaderSizes(control = PanelMetrics.HeaderControl, lead = 6.dp, gap = 4.dp, crowdedGap = 4.dp)
+        val Snug = Full.copy(crowdedGap = 2.dp)
+        val Narrow = PanelHeaderSizes(control = PanelMetrics.HeaderControlSmall, lead = 2.dp, gap = 2.dp, crowdedGap = 2.dp)
 
         /** The sizes for a header [width] wide. */
-        fun forWidth(width: Dp): PanelHeaderSizes = if (width < PanelMetrics.NarrowHeader) Narrow else Full
+        fun forWidth(width: Dp): PanelHeaderSizes = when {
+            width < PanelMetrics.NarrowHeader -> Narrow
+            width < PanelMetrics.RoomyHeader -> Snug
+            else -> Full
+        }
     }
 }
 
@@ -184,11 +208,20 @@ internal val LocalPanelHeader = compositionLocalOf { PanelHeaderSizes.Full }
 /**
  * The last header's sizes, so the next one starts at them rather than being
  * drawn once at full size on a narrow keyboard. Plain: read once, when a header
- * is first composed.
+ * is first composed. The keyboard, the floating box and a full-screen tool can
+ * be open together at three widths, so each has its own.
  */
-private object PanelHeaderMemory {
+internal class PanelHeaderMemory {
     var sizes = PanelHeaderSizes.Full
+
+    companion object {
+        val Box = PanelHeaderMemory()
+        val Screen = PanelHeaderMemory()
+    }
 }
+
+/** The [PanelHeaderMemory] of the place a header is in: the keyboard's, unless the box or the screen says. */
+internal val LocalPanelHeaderMemory = staticCompositionLocalOf { PanelHeaderMemory() }
 
 /** How a tool chip is drawn; see [LocalPanelChipSize]. */
 internal enum class PanelChipSize {
@@ -226,7 +259,8 @@ internal fun PanelTabs(content: @Composable () -> Unit) {
 @Composable
 internal fun PanelHeaderRow(modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
     val density = LocalDensity.current
-    var sizes by remember { mutableStateOf(PanelHeaderMemory.sizes) }
+    val memory = LocalPanelHeaderMemory.current
+    var sizes by remember(memory) { mutableStateOf(memory.sizes) }
     CompositionLocalProvider(
         LocalPanelHeader provides sizes,
         LocalPanelChipSize provides PanelChipSize.TAB,
@@ -237,7 +271,7 @@ internal fun PanelHeaderRow(modifier: Modifier = Modifier, content: @Composable 
                 .height(PanelMetrics.HeaderHeight)
                 .onSizeChanged {
                     val now = PanelHeaderSizes.forWidth(with(density) { it.width.toDp() })
-                    PanelHeaderMemory.sizes = now
+                    memory.sizes = now
                     sizes = now
                 }
                 .padding(horizontal = PanelMetrics.HeaderInset),
@@ -253,10 +287,11 @@ internal fun PanelHeaderLead() {
     Spacer(Modifier.width(LocalPanelHeader.current.lead))
 }
 
-/** The gap between two controls in a header. */
+/** The gap between two controls in a header; [crowded] as for [PanelHeaderButton]. */
 @Composable
-internal fun PanelHeaderGap() {
-    Spacer(Modifier.width(LocalPanelHeader.current.gap))
+internal fun PanelHeaderGap(crowded: Boolean = false) {
+    val header = LocalPanelHeader.current
+    Spacer(Modifier.width(if (crowded) header.crowdedGap else header.gap))
 }
 
 /**
@@ -280,8 +315,8 @@ internal fun RowScope.PanelHeaderChips(content: @Composable RowScope.() -> Unit)
 }
 
 /**
- * A [RoundButton] at a header's size. [crowded] is for a header of six controls or more; see
- * [PanelMetrics.HeaderControlSmall].
+ * A [RoundButton] at a header's size. [crowded] is for a header with more than
+ * it has room for; see [PanelMetrics.HeaderControlSmall].
  */
 @Composable
 internal fun PanelHeaderButton(
@@ -311,9 +346,9 @@ internal fun PanelHeaderButton(
  * that ends in a [PanelFieldButton], [endInset] is
  * [PanelMetrics.FieldButtonInset].
  *
- * Its height is set rather than padded out round the text, so a search looks
- * the same before and after it gets the keys, when the focus switch joins the
- * text.
+ * Its height is set ([panelFieldHeight]) rather than padded out round the
+ * text, so it is the same before and after it gets the keys, when the focus
+ * switch joins the text.
  */
 @Composable
 internal fun PanelField(
@@ -330,13 +365,15 @@ internal fun PanelField(
     focused: Boolean = false,
     onClick: (() -> Unit)? = null,
     endInset: Dp = PanelMetrics.FieldInset,
+    /** False where the focus switch never shows; see [panelFieldHeight]. */
+    focusSwitch: Boolean = true,
     end: (@Composable RowScope.() -> Unit)? = null,
 ) {
     val kb = LocalKbTheme.current
     val shape = kb.cardShape()
     Row(
         modifier = modifier
-            .heightIn(min = panelFieldHeight())
+            .height(panelFieldHeight(focusSwitch))
             .clip(shape)
             .frostGlass(kb, shape, FrostSurface.CHIPS)
             .background(fill)

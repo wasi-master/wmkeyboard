@@ -688,7 +688,7 @@ private fun MediaSearchBar(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            // Nothing under it: the rows and the grid below set their own gap.
+            // Nothing under it: [MediaHeaderReveal] spaces what follows.
             .padding(start = PanelMetrics.RowInset, top = PanelMetrics.RowGap, end = PanelMetrics.RowInset),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -807,14 +807,13 @@ private fun MeteredNotice(canAllow: Boolean, onAllow: () -> Unit) {
  * for as long as that field is focused.
  */
 @Composable
-private fun MediaUnsupportedNotice(stickers: Boolean, underRow: Boolean) {
+private fun MediaUnsupportedNotice(stickers: Boolean) {
     val kb = LocalKbTheme.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            // Under a header there is nothing to add: its own four dp are the gap.
-            .padding(horizontal = PanelMetrics.RowInset)
-            .padding(top = if (underRow) PanelMetrics.RowGap else 0.dp)
+            // The rows over it leave their own gap; this one's stays while they are folded.
+            .padding(start = PanelMetrics.RowInset, end = PanelMetrics.RowInset, bottom = PanelMetrics.RowGap)
             .clip(kb.cardShape())
             .frostGlass(kb, kb.cardShape(), FrostSurface.CARDS)
             .background(kb.chip)
@@ -1145,7 +1144,25 @@ internal fun GifPanel(
                 columns = 1,
                 onActivate = { onQueryTap() },
             )
-            MediaHeaderReveal(collapsed = chrome?.collapsed(state) == true) {
+            // The field publishes the MIME types it accepts; when none of them
+            // is an image, nothing this panel can send will ever arrive. Say so
+            // once, up front, instead of letting every tap end in a download
+            // and a "copied, paste it instead" toast.
+            val unsupported = !state.acceptsRichMedia
+            // Not while the search box is up — the panel is squeezed to a couple
+            // of rows there, and the notice is waiting when the results land.
+            val notice = unsupported && !state.mediaSearchActive
+            val rows = mediaRowsShown(
+                fullBleed = fullBleed,
+                searching = state.mediaSearchActive,
+                chips = chips.isNotEmpty() || textGrid || canAdd,
+                categories = categoryRow,
+            )
+            // Outside the list, so scrolled results stop short of what is over them.
+            MediaHeaderReveal(
+                collapsed = chrome?.collapsed(state) == true,
+                gapBelow = if (rows) PanelMetrics.RowGap else 0.dp,
+            ) {
                 if (!fullBleed) {
                     MediaSearchBar(
                         state = state,
@@ -1218,16 +1235,7 @@ internal fun GifPanel(
                     )
                 }
             }
-            // The field publishes the MIME types it accepts; when none of them
-            // is an image, nothing this panel can send will ever arrive. Say so
-            // once, up front, instead of letting every tap end in a download
-            // and a "copied, paste it instead" toast.
-            val unsupported = !state.acceptsRichMedia
-            // Not while the search box is up — the panel is squeezed to a couple
-            // of rows there, and the notice is waiting when the results land.
-            if (unsupported && !state.mediaSearchActive) {
-                MediaUnsupportedNotice(stickers, underRow = !fullBleed || chips.isNotEmpty() || canAdd)
-            }
+            if (notice) MediaUnsupportedNotice(stickers)
             // Weighted, so the results, the notices and the spinner fill
             // whatever the rows above leave.
             Box(
@@ -1298,6 +1306,7 @@ internal fun GifPanel(
                                     focused = state.focusedIndex(),
                                     perRow = if (stickers) gif.stickerPerRow else gif.gifPerRow,
                                     spacing = gif.gridSpacing.dp,
+                                    gapAbove = if (rows || notice) PanelMetrics.RowGap else 0.dp,
                                     scroll = chrome?.connection,
                                 )
                             }
@@ -1845,6 +1854,8 @@ private fun GifGrid(
     perRow: Int = GifSources.DEFAULT_PER_ROW,
     /** The gap between cells, and around the grid's edge. */
     spacing: Dp = 4.dp,
+    /** The space over the grid that doesn't scroll; see [mediaGridTop]. */
+    gapAbove: Dp = 0.dp,
     /** Watches the scroll for the header that folds away ([MediaChrome]); null, nothing does. */
     scroll: NestedScrollConnection? = null,
 ) {
@@ -1873,7 +1884,12 @@ private fun GifGrid(
     LazyColumn(
         state = listState,
         modifier = if (scroll != null) Modifier.fillMaxSize().nestedScroll(scroll) else Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(spacing),
+        contentPadding = PaddingValues(
+            start = spacing,
+            top = mediaGridTop(spacing, gapAbove),
+            end = spacing,
+            bottom = spacing,
+        ),
         verticalArrangement = Arrangement.spacedBy(spacing),
     ) {
         itemsIndexed(rows, key = { _, row -> row.first().id }) { rowIndex, row ->

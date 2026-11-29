@@ -378,7 +378,9 @@ private fun RowScope.MonthHeader(state: KeyboardUiState, ui: CalendarUi, local: 
                 feedback()
                 local.monthPicker = !local.monthPicker
             }
-            .padding(start = 6.dp, end = 2.dp, top = 4.dp, bottom = 4.dp),
+            // Nothing at the end, where the arrow has room of its own: at 360 dp
+            // the widest month, "May 2026", needs all but two dp of what is left.
+            .padding(start = 6.dp, top = 4.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
@@ -409,7 +411,7 @@ private fun RowScope.MonthHeader(state: KeyboardUiState, ui: CalendarUi, local: 
         crowded = true,
         focused = focusedAction == 1,
     ) { act(CalendarAction.Today) }
-    PanelHeaderGap()
+    PanelHeaderGap(crowded = true)
     if (tool.swipeChangesView) {
         // The view is a swipe away (#1445), so the pill's room goes to arrows
         // that step the date: a month, or a day on the day's timeline.
@@ -419,7 +421,7 @@ private fun RowScope.MonthHeader(state: KeyboardUiState, ui: CalendarUi, local: 
             stringResource(if (day) R.string.ime_calendar_previous_day_desc else R.string.ime_calendar_previous_month_desc),
             crowded = true,
         ) { stepDate(-1) }
-        PanelHeaderGap()
+        PanelHeaderGap(crowded = true)
         PanelHeaderButton(
             Icons.AutoMirrored.Outlined.KeyboardArrowRight,
             stringResource(if (day) R.string.ime_calendar_next_day_desc else R.string.ime_calendar_next_month_desc),
@@ -442,11 +444,11 @@ private fun RowScope.MonthHeader(state: KeyboardUiState, ui: CalendarUi, local: 
             height = panelTabHeight(),
         )
     }
-    PanelHeaderGap()
+    PanelHeaderGap(crowded = true)
     PanelHeaderButton(Icons.Outlined.Add, stringResource(R.string.ime_calendar_new_event), primary = true, crowded = true) {
         act(CalendarAction.NewEvent())
     }
-    PanelHeaderGap()
+    PanelHeaderGap(crowded = true)
     ToolCircle(
         slot = IconSlots.forTool(ToolbarTool.SETTINGS),
         description = stringResource(R.string.ime_calendar_settings_desc),

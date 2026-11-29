@@ -8,15 +8,20 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.coerceAtLeast
+import androidx.compose.ui.unit.dp
 import com.wasimaster.wmkeyboard.ime.KeyboardUiState
 import com.wasimaster.wmkeyboard.ime.ui.kit.PanelMetrics
 
@@ -76,11 +81,13 @@ internal const val MediaChromeSlopDp = 24f
 
 /**
  * [content] in a column that folds away while [collapsed], at once under
- * reduce motion. Its rows are [PanelMetrics.RowGap] apart.
+ * reduce motion. Its rows are [PanelMetrics.RowGap] apart, and [gapBelow] them
+ * is the space over what follows, which folds away with them.
  */
 @Composable
 internal fun ColumnScope.MediaHeaderReveal(
     collapsed: Boolean,
+    gapBelow: Dp = 0.dp,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val still = LocalKbTheme.current.reduceMotion
@@ -89,6 +96,26 @@ internal fun ColumnScope.MediaHeaderReveal(
         enter = if (still) EnterTransition.None else expandVertically(),
         exit = if (still) ExitTransition.None else shrinkVertically(),
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(PanelMetrics.RowGap), content = content)
+        Column(
+            modifier = Modifier.padding(bottom = gapBelow),
+            verticalArrangement = Arrangement.spacedBy(PanelMetrics.RowGap),
+            content = content,
+        )
     }
 }
+
+/**
+ * Whether the GIF or sticker panel's body has a row over its results: its
+ * search box, which a full-bleed panel has in its header instead, a row of
+ * [chips] (sources, packs, the Text grid's), which a search hides, or the
+ * [categories].
+ */
+internal fun mediaRowsShown(fullBleed: Boolean, searching: Boolean, chips: Boolean, categories: Boolean): Boolean =
+    !fullBleed || categories || (chips && !searching)
+
+/**
+ * The results' own space at their top, which scrolls away with them: [spacing],
+ * less the [gapAbove] them that stays put. At rest they are [spacing] below
+ * what is over them, or [gapAbove] when that is more; scrolled, [gapAbove].
+ */
+internal fun mediaGridTop(spacing: Dp, gapAbove: Dp): Dp = (spacing - gapAbove).coerceAtLeast(0.dp)
