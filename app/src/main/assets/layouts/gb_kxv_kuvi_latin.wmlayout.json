@@ -5,6 +5,7 @@
     "id": "asset_gb_kxv_kuvi_latin",
     "name": "Kuvi (Latin) (Gboard)",
     "langId": "kxv",
+    "script": "LATIN",
     "version": 1,
     "layers": {
       "letters": {

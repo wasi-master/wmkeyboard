@@ -4,7 +4,7 @@
   "layout": {
     "id": "asset_en_cs_thumbkey",
     "name": "Čeština + English (Thumb-Key)",
-    "langId": "en",
+    "langId": "cs",
     "version": 2,
     "layers": {
       "letters": {

@@ -96,6 +96,24 @@ class AssetLayoutsTest {
         }
     }
 
+    /**
+     * The Languages screen shows the layouts on a language's list, so one on no
+     * list can't be turned on (Unexpected Keyboard's QWERTY shipped that way),
+     * and the layout's own language picks the dictionary, so the two have to
+     * agree.
+     */
+    @Test
+    fun `every asset layout is listed under its own language`() {
+        val listedUnder = LanguageRegistry.all
+            .flatMap { lang -> lang.layoutIds.map { id -> id to lang.id } }
+            .groupBy({ it.first }, { it.second })
+        val offenders = layoutFiles
+            .map { LayoutFile.decode(it.readText())!!.layout }
+            .filter { listedUnder[it.id] != listOf(it.langId) }
+            .map { "${it.id}: ${it.langId}, listed under ${listedUnder[it.id].orEmpty()}" }
+        assertEquals(emptyList<String>(), offenders)
+    }
+
     @Test
     fun `BEKL adds historical Bulgarian letters and symbol holds`() {
         val layout = LayoutFile.decode(

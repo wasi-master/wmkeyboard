@@ -5,6 +5,7 @@
     "id": "asset_gb_hdy_qwerty_with_apostrophe",
     "name": "Hadiyya (Latin) QWERTY (') (Gboard)",
     "langId": "hdy",
+    "script": "LATIN",
     "version": 1,
     "layers": {
       "letters": {

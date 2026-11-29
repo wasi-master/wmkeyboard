@@ -4,7 +4,7 @@
   "layout": {
     "id": "asset_es_eo_thumbkey",
     "name": "Esperanto + Español (Thumb-Key)",
-    "langId": "es",
+    "langId": "eo",
     "version": 2,
     "layers": {
       "letters": {

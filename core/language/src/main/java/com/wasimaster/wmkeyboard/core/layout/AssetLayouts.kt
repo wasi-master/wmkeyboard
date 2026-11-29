@@ -906,6 +906,7 @@ object AssetLayouts {
     const val EN_CLEARFLOW_ID = "asset_en_clearflow"
     const val EN_COLEMAK_DH_ANSI_ID = "asset_en_colemak_dh_ansi"
     const val EN_KASROZ_ID = "asset_en_kasroz"
+    const val EN_UNEXPECTED_QWERTY_ID = "asset_en_unexpected_qwerty"
     /** QWERTY's columns laid end to end on one row, read like Minuum's strip. */
     const val EN_ONE_ROW_ID = "asset_en_one_row"
     /** QWERTY on a honeycomb ([LayoutSpec.grid] `"hex"`), p moved down to the home row. */

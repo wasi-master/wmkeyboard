@@ -4,7 +4,7 @@
   "layout": {
     "id": "asset_sam_sat_alphabetical_2",
     "name": "Santali (Devanagari) alphabetical (Samsung)",
-    "langId": "sat",
+    "langId": "sat-Deva",
     "version": 2,
     "layers": {
       "letters": {

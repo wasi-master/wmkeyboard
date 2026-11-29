@@ -5,6 +5,7 @@
     "id": "asset_gb_unr_mundari_2",
     "name": "Mundari (Latin) (Gboard)",
     "langId": "unr",
+    "script": "LATIN",
     "version": 1,
     "layers": {
       "letters": {

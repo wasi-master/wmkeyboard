@@ -5,6 +5,7 @@
     "id": "asset_gb_ktb_qwerty_with_apostrophe",
     "name": "Kambaata (Latin) QWERTY (') (Gboard)",
     "langId": "ktb",
+    "script": "LATIN",
     "version": 1,
     "layers": {
       "letters": {

@@ -4,7 +4,7 @@
   "layout": {
     "id": "asset_sam_sd_columns",
     "name": "Sindhi (Devanagari) columns (Samsung)",
-    "langId": "sd",
+    "langId": "sd-Deva",
     "version": 2,
     "layers": {
       "letters": {

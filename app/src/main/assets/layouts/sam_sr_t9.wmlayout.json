@@ -4,7 +4,7 @@
   "layout": {
     "id": "asset_sam_sr_t9",
     "name": "T9 Samsung (Srpski)",
-    "langId": "sr",
+    "langId": "sr-Latn",
     "layers": {
       "letters": {
         "rows": [

@@ -8190,13 +8190,6 @@
   "keyman": false
  },
  {
-  "id": "osa-Latn",
-  "name": "Osage (Latin)",
-  "english": "Osage (Latin)",
-  "script": "Latin",
-  "keyman": false
- },
- {
   "id": "pa-Arab",
   "name": "Punjabi (Arabic)",
   "english": "Punjabi (Arabic)",

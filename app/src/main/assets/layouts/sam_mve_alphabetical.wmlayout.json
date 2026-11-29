@@ -5,6 +5,7 @@
     "id": "asset_sam_mve_alphabetical",
     "name": "Marwari (Pakistan) Devanagari alphabetical (Samsung)",
     "langId": "mve",
+    "script": "DEVANAGARI",
     "version": 2,
     "layers": {
       "letters": {

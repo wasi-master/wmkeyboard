@@ -4,7 +4,7 @@
   "layout": {
     "id": "asset_en_la_thumbkey",
     "name": "Latina + English (Thumb-Key)",
-    "langId": "en",
+    "langId": "la",
     "version": 2,
     "layers": {
       "letters": {

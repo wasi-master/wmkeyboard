@@ -4,7 +4,7 @@
   "layout": {
     "id": "asset_es_ca_messagease",
     "name": "Català + Español (MessagEase)",
-    "langId": "es",
+    "langId": "ca",
     "version": 2,
     "layers": {
       "letters": {

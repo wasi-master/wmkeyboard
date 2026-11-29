@@ -18,6 +18,8 @@ internal object PortedLayouts {
         "bho-Kthi" to listOf(AssetLayouts.BHO_KAITHI_PHONETIC_ID),
         "ks-Shrd" to listOf(AssetLayouts.KS_SHARADA_PHONETIC_ID),
         "saz" to listOf(AssetLayouts.SAZ_PHONETIC_ID),
-        "syl-Sylo" to listOf(AssetLayouts.SYL_SYLOTI_NAGRI_PHONETIC_ID),
+        // Sylheti's T9 pad has been in Syloti Nagri from the start; the Bengali
+        // script's entry listed it.
+        "syl-Sylo" to listOf(AssetLayouts.SYL_SYLOTI_NAGRI_PHONETIC_ID, AssetLayouts.SYL_T9_ID),
     )
 }

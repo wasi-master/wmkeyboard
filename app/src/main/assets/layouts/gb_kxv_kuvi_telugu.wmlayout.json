@@ -5,6 +5,7 @@
     "id": "asset_gb_kxv_kuvi_telugu",
     "name": "Kuvi (Telugu) (Gboard)",
     "langId": "kxv",
+    "script": "TELUGU",
     "version": 1,
     "layers": {
       "letters": {

@@ -4,7 +4,7 @@
   "layout": {
     "id": "asset_en_pl_thumbkey",
     "name": "Polski + English (Thumb-Key)",
-    "langId": "en",
+    "langId": "pl",
     "version": 2,
     "layers": {
       "letters": {

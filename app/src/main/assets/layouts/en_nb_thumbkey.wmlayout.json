@@ -4,7 +4,7 @@
   "layout": {
     "id": "asset_en_nb_thumbkey",
     "name": "Norsk + English (Thumb-Key)",
-    "langId": "en",
+    "langId": "nb",
     "version": 2,
     "layers": {
       "letters": {

@@ -219,10 +219,7 @@ object GboardLanguages {
             englishName = "Bagri",
             script = ScriptId.ARABIC,
             localeTag = "bgq",
-            layoutIds = listOf(
-                "asset_gb_bgq_bagri_arabic",
-                "asset_gb_bgq_bagri",
-            ),
+            layoutIds = listOf("asset_gb_bgq_bagri_arabic"),
         ),
         LanguageDef(
             id = "bgx",
@@ -249,10 +246,7 @@ object GboardLanguages {
             englishName = "Bhili (Devanagari)",
             script = ScriptId.DEVANAGARI,
             localeTag = "bhb",
-            layoutIds = listOf(
-                "asset_gb_bhb_bhili",
-                "asset_gb_bhb_bhili_2",
-            ),
+            layoutIds = listOf("asset_gb_bhb_bhili"),
         ),
         LanguageDef(
             id = "bjj",
@@ -690,10 +684,7 @@ object GboardLanguages {
             englishName = "Gujari (Arabic)",
             script = ScriptId.ARABIC,
             localeTag = "gju",
-            layoutIds = listOf(
-                "asset_gb_gju_gujari",
-                "asset_gb_gju_gujari_2",
-            ),
+            layoutIds = listOf("asset_gb_gju_gujari"),
         ),
         LanguageDef(
             id = "gmv",
@@ -709,10 +700,7 @@ object GboardLanguages {
             englishName = "Gondi (Devanagari)",
             script = ScriptId.DEVANAGARI,
             localeTag = "gno",
-            layoutIds = listOf(
-                "asset_gb_gno_gondi",
-                "asset_gb_gno_gondi_telugu",
-            ),
+            layoutIds = listOf("asset_gb_gno_gondi"),
         ),
         LanguageDef(
             id = "gog",
@@ -736,10 +724,7 @@ object GboardLanguages {
             englishName = "Garo",
             script = ScriptId.LATIN,
             localeTag = "grt",
-            layoutIds = listOf(
-                "asset_gb_grt_garo",
-                "asset_gb_grt_garo_2",
-            ),
+            layoutIds = listOf("asset_gb_grt_garo"),
         ),
         LanguageDef(
             id = "gux",
@@ -832,19 +817,13 @@ object GboardLanguages {
             localeTag = "hif-Deva",
             layoutIds = listOf("asset_gb_hif_deva_fiji_hindi_devanagari_dynamic"),
         ),
-    ) }
-
-    private val chunk1: List<LanguageDef> by lazy { listOf(
         LanguageDef(
             id = "hlb",
             displayName = "Halbi",
             englishName = "Halbi",
             script = ScriptId.DEVANAGARI,
             localeTag = "hlb",
-            layoutIds = listOf(
-                "asset_gb_hlb_halbi",
-                "asset_gb_hlb_halbi_2",
-            ),
+            layoutIds = listOf("asset_gb_hlb_halbi"),
         ),
         LanguageDef(
             id = "hmn",
@@ -854,6 +833,9 @@ object GboardLanguages {
             localeTag = "hmn",
             layoutIds = listOf("asset_gb_hmn_qwerty"),
         ),
+    ) }
+
+    private val chunk1: List<LanguageDef> by lazy { listOf(
         LanguageDef(
             id = "hne",
             displayName = "Chhattisgarhi",
@@ -1068,11 +1050,7 @@ object GboardLanguages {
             englishName = "Khorasani Turkic (Arabic)",
             script = ScriptId.ARABIC,
             localeTag = "kmz",
-            layoutIds = listOf(
-                "asset_gb_kmz_khorasani_turkic_arabic",
-                "asset_gb_kmz_turkish_q",
-                "asset_gb_kmz_khorasani_turkic_latin",
-            ),
+            layoutIds = listOf("asset_gb_kmz_khorasani_turkic_arabic"),
         ),
         LanguageDef(
             id = "kne",
@@ -1280,11 +1258,7 @@ object GboardLanguages {
             englishName = "Lambadi (Devanagari)",
             script = ScriptId.DEVANAGARI,
             localeTag = "lmn",
-            layoutIds = listOf(
-                "asset_gb_lmn_lambadi_devanagari",
-                "asset_gb_lmn_lambadi_kannada",
-                "asset_gb_lmn_lambadi_telugu",
-            ),
+            layoutIds = listOf("asset_gb_lmn_lambadi_devanagari"),
         ),
         LanguageDef(
             id = "lon",
@@ -1625,9 +1599,6 @@ object GboardLanguages {
             localeTag = "mui",
             layoutIds = listOf("asset_gb_mui_qwerty"),
         ),
-    ) }
-
-    private val chunk2: List<LanguageDef> by lazy { listOf(
         LanguageDef(
             id = "mup",
             displayName = "Malvi",
@@ -1676,6 +1647,9 @@ object GboardLanguages {
             localeTag = "ng",
             layoutIds = listOf("asset_gb_ng_qwerty"),
         ),
+    ) }
+
+    private val chunk2: List<LanguageDef> by lazy { listOf(
         LanguageDef(
             id = "nga",
             displayName = "Ngbaka Gbaya",
@@ -1790,14 +1764,6 @@ object GboardLanguages {
             script = ScriptId.LATIN,
             localeTag = "or-Latn",
             layoutIds = listOf("asset_gb_or_latn_qwerty"),
-        ),
-        LanguageDef(
-            id = "osa-Latn",
-            displayName = "Osage (Latin)",
-            englishName = "Osage (Latin)",
-            script = ScriptId.LATIN,
-            localeTag = "osa-Latn",
-            layoutIds = listOf("asset_gb_osa_latn_osage"),
         ),
         LanguageDef(
             id = "pa-Arab",
@@ -1957,10 +1923,7 @@ object GboardLanguages {
             englishName = "Rangpuri Bangladesh (Bengali)",
             script = ScriptId.BENGALI,
             localeTag = "rkt",
-            layoutIds = listOf(
-                "asset_gb_rkt_rangpuri",
-                "asset_gb_rkt_rangpuri_2",
-            ),
+            layoutIds = listOf("asset_gb_rkt_rangpuri"),
         ),
         LanguageDef(
             id = "rmn",
@@ -2419,9 +2382,6 @@ object GboardLanguages {
             localeTag = "wal",
             layoutIds = listOf("asset_gb_wal_qwerty_with_apostrophe"),
         ),
-    ) }
-
-    private val chunk3: List<LanguageDef> by lazy { listOf(
         LanguageDef(
             id = "wbr",
             displayName = "Wagdi",
@@ -2510,6 +2470,9 @@ object GboardLanguages {
             localeTag = "yao",
             layoutIds = listOf("asset_gb_yao_yao"),
         ),
+    ) }
+
+    private val chunk3: List<LanguageDef> by lazy { listOf(
         LanguageDef(
             id = "ymm",
             displayName = "Maay Maay",
@@ -2603,6 +2566,8 @@ object GboardLanguages {
         "bft\tasset_gb_bft_balti\n" +
         "bfz\tasset_gb_bfz_mahasu_pahari\n" +
         "bg\tasset_gb_bg_bulgarian\tasset_gb_bg_bulgarian_phonetic\n" +
+        "bgq-Deva\tasset_gb_bgq_bagri\n" +
+        "bhb-Gujr\tasset_gb_bhb_bhili_2\n" +
         "bho\tasset_gb_bho_bhojpuri\n" +
         "bin\tasset_gb_bin_qwerty\n" +
         "blk\tasset_gb_blk_pao_karen\n" +
@@ -2653,7 +2618,8 @@ object GboardLanguages {
         "eu\tasset_gb_eu_spanish\n" +
         "ext\tasset_gb_ext_spanish\n" +
         "fat\tasset_gb_fat_fantse\n" +
-        "ff\tasset_gb_ff_fula\tasset_gb_ff_fula_adlam\n" +
+        "ff\tasset_gb_ff_fula\n" +
+        "ff-Adlm\tasset_gb_ff_fula_adlam\n" +
         "fo\tasset_gb_fo_faroese\n" +
         "fon\tasset_gb_fon_fon\n" +
         "fr\tasset_gb_fr_bepo\n" +
@@ -2662,10 +2628,13 @@ object GboardLanguages {
         "fur\tasset_gb_fur_friulian\n" +
         "fuv\tasset_gb_fuv_fulfulde\n" +
         "gbm\tasset_gb_gbm_garhwali\n" +
+        "gju-Deva\tasset_gb_gju_gujari_2\n" +
         "gl\tasset_gb_gl_spanish\n" +
         "glk\tasset_gb_glk_gilaki\n" +
         "gn\tasset_gb_gn_spanish\n" +
+        "gno-Telu\tasset_gb_gno_gondi_telugu\n" +
         "gor\tasset_gb_gor_qwerty_with_apostrophe\n" +
+        "grt-Beng\tasset_gb_grt_garo_2\n" +
         "gsw\tasset_gb_gsw_alsatian\tasset_gb_gsw_swiss\n" +
         "gu\tasset_gb_gu_gujarati\n" +
         "guc\tasset_gb_guc_wayuu\n" +
@@ -2680,6 +2649,7 @@ object GboardLanguages {
         "hi\tasset_gb_hi_hindi_10key_a\n" +
         "hi_rom\tasset_gb_hi_rom_qwerty\n" +
         "hil\tasset_gb_hil_hiligaynon\n" +
+        "hlb-Orya\tasset_gb_hlb_halbi_2\n" +
         "hnd\tasset_gb_hnd_hindko\n" +
         "hnn-Hano\tasset_gb_hnn_hano_hanunuo\n" +
         "hrx\tasset_gb_hrx_portuguese\n" +
@@ -2712,6 +2682,7 @@ object GboardLanguages {
         "kk\tasset_gb_kk_kazakh\tasset_gb_kk_kazakh_pc\n" +
         "kk-CN\tasset_gb_kk_cn_kazakh_arabic\n" +
         "km\tasset_gb_km_khmer_cambodia_native\n" +
+        "kmz-Latn\tasset_gb_kmz_turkish_q\tasset_gb_kmz_khorasani_turkic_latin\n" +
         "kn\tasset_gb_kn_kannada_india\n" +
         "koi\tasset_gb_koi_komi_permyak\n" +
         "kok\tasset_gb_kok_konkani_devanagari\n" +
@@ -2739,6 +2710,8 @@ object GboardLanguages {
         "lij\tasset_gb_lij_ligurian\n" +
         "lis\tasset_gb_lis_lisu_lisu\n" +
         "lkt\tasset_gb_lkt_lakota\n" +
+        "lmn-Knda\tasset_gb_lmn_lambadi_kannada\n" +
+        "lmn-Telu\tasset_gb_lmn_lambadi_telugu\n" +
         "ln\tasset_gb_ln_lingala\n" +
         "lo\tasset_gb_lo_lao\n" +
         "lrc\tasset_gb_lrc_northern_luri\n" +
@@ -2779,6 +2752,7 @@ object GboardLanguages {
         "om\tasset_gb_om_qwerty_with_apostrophe\n" +
         "or\tasset_gb_or_odia\n" +
         "os\tasset_gb_os_ossetian\n" +
+        "osa\tasset_gb_osa_latn_osage\n" +
         "pa\tasset_gb_pa_punjabi_gurmukhi\n" +
         "pam\tasset_gb_pam_kapampangan\n" +
         "pap\tasset_gb_pap_qwerty_with_n_with_tilde\n" +
@@ -2793,6 +2767,7 @@ object GboardLanguages {
         "qxq\tasset_gb_qxq_qashqai\n" +
         "rej-Rjng\tasset_gb_rej_rjng_rejang\n" +
         "rki\tasset_gb_rki_arakanese\n" +
+        "rkt-Deva\tasset_gb_rkt_rangpuri_2\n" +
         "rmy\tasset_gb_rmy_romani\tasset_gb_rmy_romanian\n" +
         "rn\tasset_gb_rn_rundi\n" +
         "rue\tasset_gb_rue_rusyn\n" +

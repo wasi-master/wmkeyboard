@@ -4,7 +4,7 @@
   "layout": {
     "id": "asset_sam_sd_alphabetical",
     "name": "Sindhi (Devanagari) alphabetical (Samsung)",
-    "langId": "sd",
+    "langId": "sd-Deva",
     "version": 2,
     "layers": {
       "letters": {

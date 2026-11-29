@@ -4,7 +4,7 @@
   "layout": {
     "id": "asset_gb_bgq_bagri",
     "name": "Bagri (Devanagari) (Gboard)",
-    "langId": "bgq",
+    "langId": "bgq-Deva",
     "version": 1,
     "layers": {
       "letters": {

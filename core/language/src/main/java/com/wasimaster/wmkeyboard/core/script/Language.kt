@@ -121,6 +121,7 @@ object LanguageRegistry {
                 AssetLayouts.EN_CLEARFLOW_ID,
                 AssetLayouts.EN_KASROZ_ID,
                 AssetLayouts.EN_COLEMAK_DH_ANSI_ID,
+                AssetLayouts.EN_UNEXPECTED_QWERTY_ID,
             ),
             bundledDictionary = true,
         ),
@@ -2157,7 +2158,7 @@ object LanguageRegistry {
             englishName = "Sylheti",
             script = ScriptId.BENGALI,
             localeTag = "syl-BD",
-            layoutIds = listOf(AssetLayouts.SYL_BENGALI_ID, AssetLayouts.SYL_T9_ID),
+            layoutIds = listOf(AssetLayouts.SYL_BENGALI_ID),
             numeralSystem = NumeralSystem.BENGALI,
         ),
         // Romanized variants: type on a plain Latin QWERTY, suggestions drawn
@@ -3864,33 +3865,29 @@ object LanguageRegistry {
      * them instead would leave 290 layouts that no language names — which is to
      * say, that the user cannot reach.
      */
-    private val handWrittenAll: List<LanguageDef> = (handWritten + handWrittenMore + CorpusLanguages.all).map { lang ->
+    private val handWrittenAll: List<LanguageDef> =
+        (handWritten + handWrittenMore + CorpusLanguages.all).map(::withOtherTables)
+
+    /**
+     * The generated half: the Keyman languages, then the ones only Gboard has,
+     * the ones only Samsung has, and the phonetic layouts' own.
+     *
+     * Any of them can be given a layout by another table. Where a source has one
+     * language in several scripts, a board belongs to the entry for its script,
+     * and that entry is often another source's: Gboard's Telugu Gondi board
+     * joins the one the phonetic layouts brought.
+     */
+    private val generatedAll: List<LanguageDef> by lazy {
+        (KeymanLanguages.all + GboardLanguages.all + SamsungLanguages.all + RomanizedLanguages.all).map(::withOtherTables)
+    }
+
+    /** [lang] with the layouts the tables of layouts by language give it. */
+    private fun withOtherTables(lang: LanguageDef): LanguageDef {
         val extra = KeymanLanguages.extraLayoutIds[lang.id].orEmpty() + GboardLanguages.extraLayoutIds[lang.id].orEmpty() +
             SamsungExtraLayouts.byLanguage[lang.id].orEmpty() + RomanizedLanguages.extraLayoutIds[lang.id].orEmpty() +
             PortedLayouts.extraLayoutIds[lang.id].orEmpty() + GridLayouts.extraLayoutIds[lang.id].orEmpty() +
             HandwritingLanguages.layoutIds(lang.id)
-        if (extra.isEmpty()) lang else lang.copy(layoutIds = lang.layoutIds + extra)
-    }
-
-    /**
-     * The generated half: the Keyman languages with whatever Gboard's and
-     * Samsung's keyboards add to them, then the languages only Gboard has, then
-     * the languages only Samsung has.
-     */
-    private val generatedAll: List<LanguageDef> by lazy {
-        ((
-            KeymanLanguages.all.map { lang ->
-                val extra = GboardLanguages.extraLayoutIds[lang.id]
-                if (extra.isNullOrEmpty()) lang else lang.copy(layoutIds = lang.layoutIds + extra)
-            } + GboardLanguages.all
-        ).map { lang ->
-            val extra = SamsungExtraLayouts.byLanguage[lang.id].orEmpty() + RomanizedLanguages.extraLayoutIds[lang.id].orEmpty() +
-                PortedLayouts.extraLayoutIds[lang.id].orEmpty() + GridLayouts.extraLayoutIds[lang.id].orEmpty()
-            if (extra.isEmpty()) lang else lang.copy(layoutIds = lang.layoutIds + extra)
-        } + SamsungLanguages.all + RomanizedLanguages.all).map { lang ->
-            val pad = HandwritingLanguages.layoutIds(lang.id)
-            if (pad.isEmpty()) lang else lang.copy(layoutIds = lang.layoutIds + pad)
-        }
+        return if (extra.isEmpty()) lang else lang.copy(layoutIds = lang.layoutIds + extra)
     }
 
     val all: List<LanguageDef> by lazy { handWrittenAll + generatedAll }

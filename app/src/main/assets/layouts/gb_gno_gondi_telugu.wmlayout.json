@@ -4,7 +4,7 @@
   "layout": {
     "id": "asset_gb_gno_gondi_telugu",
     "name": "Gondi (Telugu) (Gboard)",
-    "langId": "gno",
+    "langId": "gno-Telu",
     "version": 1,
     "layers": {
       "letters": {

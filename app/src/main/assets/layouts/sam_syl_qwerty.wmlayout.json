@@ -4,7 +4,7 @@
   "layout": {
     "id": "asset_sam_syl_qwerty",
     "name": "Sylheti (Syloti Nagri) (Samsung)",
-    "langId": "syl",
+    "langId": "syl-Sylo",
     "version": 2,
     "layers": {
       "letters": {

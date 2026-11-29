@@ -5,6 +5,7 @@
     "id": "asset_sam_mak_lontara",
     "name": "Makassarese Lontara (Samsung)",
     "langId": "mak",
+    "script": "BUGINESE",
     "version": 2,
     "layers": {
       "letters": {

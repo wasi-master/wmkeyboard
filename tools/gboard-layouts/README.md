@@ -32,6 +32,7 @@ Resource names are obfuscated, so everything is reached through its id. An `ime`
 - Nearly the same keys (90% of the letters): the same, and Gboard's board is added too, since moving our keys would change a layout people have learned.
 - Different keys: add Gboard's as `gb_*`.
 - A board's name is its language's and then Gboard's own label for the board. `BOARD_NAMES` in `generate.py` has the boards where that says something wrong: two of a language's boards with one name, the language's name on a board that isn't its usual one, the language in the name twice, or a script that isn't the keys'.
+- A language's boards go to the entry for their script where the app has one, like `ff` and `ff-Adlm`. `BOARD_LANGUAGES` has the boards whose entry the script cannot see, because it comes from another table. Where there is no such entry, the board stays with its language and `BOARD_SCRIPTS` names its script, which the layout carries as `"script"`.
 - A language we do not have: add it to `GboardLanguages.kt` with its layout.
 - `qwertz`, `azerty`, `dvorak`, `colemak` and `pcqwerty` are the same keys in every language, so they are not copied per language. The desktop-shaped board ships once, under English.
 

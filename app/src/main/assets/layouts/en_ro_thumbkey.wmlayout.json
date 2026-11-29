@@ -4,7 +4,7 @@
   "layout": {
     "id": "asset_en_ro_thumbkey",
     "name": "Română + English (Thumb-Key)",
-    "langId": "en",
+    "langId": "ro",
     "version": 2,
     "layers": {
       "letters": {

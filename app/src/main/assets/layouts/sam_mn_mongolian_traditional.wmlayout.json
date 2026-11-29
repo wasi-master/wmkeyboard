@@ -5,6 +5,7 @@
     "id": "asset_sam_mn_mongolian_traditional",
     "name": "Монгол traditional script (Samsung)",
     "langId": "mn",
+    "script": "MONGOLIAN",
     "version": 2,
     "layers": {
       "letters": {

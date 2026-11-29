@@ -4,7 +4,7 @@
   "layout": {
     "id": "asset_en_hr_messagease",
     "name": "Hrvatski + English (MessagEase)",
-    "langId": "en",
+    "langId": "hr",
     "version": 2,
     "layers": {
       "letters": {

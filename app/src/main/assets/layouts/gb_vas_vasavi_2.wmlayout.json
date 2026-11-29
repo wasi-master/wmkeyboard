@@ -5,6 +5,7 @@
     "id": "asset_gb_vas_vasavi_2",
     "name": "Vasavi (Gujarati) (Gboard)",
     "langId": "vas",
+    "script": "GUJARATI",
     "version": 1,
     "layers": {
       "letters": {

@@ -5,6 +5,7 @@
     "id": "asset_gb_stv_qwerty_with_apostrophe",
     "name": "Silte (Latin) QWERTY (') (Gboard)",
     "langId": "stv",
+    "script": "LATIN",
     "version": 1,
     "layers": {
       "letters": {

@@ -935,6 +935,7 @@
     },
     "keyman": {
       "keyboardId": "meroitic_cursive"
-    }
+    },
+    "script": "MEROITIC_CURSIVE"
   }
 }

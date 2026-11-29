@@ -1176,6 +1176,7 @@ object KeymanLanguages {
             layoutIds = listOf(
                 "asset_kmn_esperanto_sava_eujao",
                 "asset_kmn_sxava",
+                "asset_kmn_sxava_eo",
             ),
         ),
         LanguageDef(
@@ -1227,10 +1228,7 @@ object KeymanLanguages {
             englishName = "Adamawa Fulfulde",
             script = ScriptId.ARABIC,
             localeTag = "fub",
-            layoutIds = listOf(
-                "asset_kmn_el_pan_sahelian",
-                "asset_kmn_fulfulde_ajami_qwerty",
-            ),
+            layoutIds = listOf("asset_kmn_fulfulde_ajami_qwerty"),
         ),
         LanguageDef(
             id = "fub-Latn",
@@ -1238,7 +1236,10 @@ object KeymanLanguages {
             englishName = "Adamawa Fulfulde (Latin)",
             script = ScriptId.LATIN,
             localeTag = "fub-Latn",
-            layoutIds = listOf("asset_kmn_fulfulde_latin_qwerty"),
+            layoutIds = listOf(
+                "asset_kmn_el_pan_sahelian",
+                "asset_kmn_fulfulde_latin_qwerty",
+            ),
         ),
         LanguageDef(
             id = "gaw",
@@ -2434,7 +2435,6 @@ object KeymanLanguages {
             script = ScriptId.CANADIAN_ABORIGINAL_SYLLABICS,
             localeTag = "oj",
             layoutIds = listOf(
-                "asset_kmn_fv_anishinaabemowin",
                 "asset_kmn_fv_ojibwa_ifinal",
                 "asset_kmn_fv_ojibwa_ifinal_rdot",
                 "asset_kmn_fv_ojibwa_rdot",
@@ -3927,7 +3927,6 @@ object KeymanLanguages {
         "eo" to listOf(
             "asset_kmn_eo_plus",
             "asset_kmn_esperuni",
-            "asset_kmn_sxava_eo",
         ),
         "es" to listOf(
             "asset_kmn_basic_kbdes",
@@ -4108,7 +4107,6 @@ object KeymanLanguages {
         ),
         "my" to listOf(
             "asset_kmn_basic_kbdmyan",
-            "asset_kmn_shan",
             "asset_kmn_sil_myanmar_my3",
             "asset_kmn_sil_myanmar_mywinext",
         ),
@@ -4135,6 +4133,7 @@ object KeymanLanguages {
             "asset_kmn_dine_bizaad",
             "asset_kmn_fv_dine_bizaad",
         ),
+        "oj-Latn" to listOf("asset_kmn_fv_anishinaabemowin"),
         "or" to listOf(
             "asset_kmn_basic_kbdinori",
             "asset_kmn_nlci_oriya_winscript",
@@ -4193,6 +4192,7 @@ object KeymanLanguages {
             "asset_kmn_basic_kbdsmsno",
         ),
         "shn" to listOf(
+            "asset_kmn_shan",
             "asset_kmn_shan_thailayout",
             "asset_kmn_sil_shan",
         ),

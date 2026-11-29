@@ -5,6 +5,7 @@
     "id": "asset_cu_glagolitic_thumbkey",
     "name": "Glagolitic (Thumb-Key)",
     "langId": "cu",
+    "script": "GLAGOLITIC",
     "version": 2,
     "layers": {
       "letters": {

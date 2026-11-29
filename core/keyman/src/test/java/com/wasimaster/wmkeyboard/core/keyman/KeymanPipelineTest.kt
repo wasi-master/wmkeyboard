@@ -82,13 +82,14 @@ class KeymanPipelineTest {
                 }
 
                 val declared = meta.languages.firstOrNull()?.let(::canonicalTag).orEmpty()
-                val langId = resolveLanguage(declared, distinctiveScript(converted.layout))
+                val langId = LANGUAGES[id] ?: resolveLanguage(declared, distinctiveScript(converted.layout))
                 if (langId.isEmpty()) {
                     skipped += "$id: no usable language (declared '$declared')"
                     continue
                 }
                 val spec = converted.layout.copy(
                     langId = langId,
+                    ownScript = OWN_SCRIPTS[id],
                     keyman = com.wasimaster.wmkeyboard.core.layout.KeymanBinding(
                         keyboardId = id,
                         version = meta.version,
@@ -524,6 +525,25 @@ class KeymanPipelineTest {
             "triqui_itunyoso" to "Triqui de Itunyoso",
             "urdu_dvorak" to "Urdu (Dvorak)",
             "vietnam" to "Vietnam",
+        )
+
+        /**
+         * Languages by keyboard id, where the first one the package declares is
+         * not the one its keys write: the keys are in another script, for which
+         * the app has an entry of its own (Shavian Esperanto, Latin Ojibwe), or
+         * its description names another language (Shan, declared Burmese first).
+         */
+        val LANGUAGES = mapOf(
+            "el_pan_sahelian" to "fub-Latn",
+            "fv_anishinaabemowin" to "oj-Latn",
+            "shan" to "shn",
+            "sxava_eo" to "eo-Shaw",
+        )
+
+        /** Scripts of the keys by keyboard id, where the language has no entry in that script. */
+        val OWN_SCRIPTS = mapOf(
+            "ladino" to ScriptId.HEBREW,
+            "meroitic_cursive" to ScriptId.MEROITIC_CURSIVE,
         )
 
         val LANGUAGE_ELEMENT = Regex("""<Language\s+ID="([^"]+)"\s*>(.*?)</Language>""")

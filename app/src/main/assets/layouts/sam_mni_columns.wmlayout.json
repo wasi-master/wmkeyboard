@@ -4,7 +4,7 @@
   "layout": {
     "id": "asset_sam_mni_columns",
     "name": "Manipuri (Bengali) columns (Samsung)",
-    "langId": "mni",
+    "langId": "mni-Beng",
     "version": 2,
     "layers": {
       "letters": {

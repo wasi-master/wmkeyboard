@@ -5,6 +5,7 @@
     "id": "asset_gb_kxv_kuvi_devanagari",
     "name": "Kuvi (Devanagari) (Gboard)",
     "langId": "kxv",
+    "script": "DEVANAGARI",
     "version": 1,
     "layers": {
       "letters": {

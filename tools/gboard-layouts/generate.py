@@ -110,6 +110,42 @@ BOARD_NAMES = {
     "gb_vas_vasavi_2": "Vasavi (Gujarati)",
     "gb_yi_yiddish_2": "Yiddish 2",
 }
+# Languages for the boards whose script the app has an entry for and
+# resolve_language could not see: the entry is in SamsungLanguages or
+# RomanizedLanguages, or the keys were still code point numbers when the script
+# was counted (read_points). Their files keep the names they shipped with.
+BOARD_LANGUAGES = {
+    "gb_bgq_bagri": "bgq-Deva",
+    "gb_bhb_bhili_2": "bhb-Gujr",
+    "gb_ff_fula_adlam": "ff-Adlm",
+    "gb_gju_gujari_2": "gju-Deva",
+    "gb_gno_gondi_telugu": "gno-Telu",
+    "gb_grt_garo_2": "grt-Beng",
+    "gb_hlb_halbi_2": "hlb-Orya",
+    "gb_kmz_khorasani_turkic_latin": "kmz-Latn",
+    "gb_kmz_turkish_q": "kmz-Latn",
+    "gb_lmn_lambadi_kannada": "lmn-Knda",
+    "gb_lmn_lambadi_telugu": "lmn-Telu",
+    "gb_osa_latn_osage": "osa",
+    "gb_rkt_rangpuri_2": "rkt-Deva",
+}
+# Scripts for the boards that are not in their language's, where it has no
+# entry in theirs. A language new to the app takes its first board's script.
+BOARD_SCRIPTS = {
+    "gb_bcq_bench_2": "ETHIOPIC",
+    "gb_dyu_jula_2": "NKO",
+    "gb_hdy_qwerty_with_apostrophe": "LATIN",
+    "gb_ktb_qwerty_with_apostrophe": "LATIN",
+    "gb_kxv_kuvi_devanagari": "DEVANAGARI",
+    "gb_kxv_kuvi_latin": "LATIN",
+    "gb_kxv_kuvi_telugu": "TELUGU",
+    "gb_mak_makassarese": "BUGINESE",
+    "gb_stv_qwerty_with_apostrophe": "LATIN",
+    "gb_unr_mundari": "DEVANAGARI",
+    "gb_unr_mundari_2": "LATIN",
+    "gb_unr_mundari_3": "ORIYA",
+    "gb_vas_vasavi_2": "GUJARATI",
+}
 PUNCT_COMMA = {",", "،", "、", "，", "፣", "၊", "་"}
 PUNCT_PERIOD = {".", "۔", "।", "。", "።", "။", "።", "༎", "᱾"}
 
@@ -587,8 +623,10 @@ class Decider:
                     if extra:
                         key["longPress"] = have + extra
         layers = read_points(layers)
+        lang_id = BOARD_LANGUAGES.get(file_id, lang_id)
+        own_script = {"script": BOARD_SCRIPTS[file_id]} if file_id in BOARD_SCRIPTS else {}
         self.new_layouts[file_id] = dict(
-            id=f"asset_{file_id}", name=f"{title} (Gboard)", langId=lang_id, version=1, layers=layers
+            id=f"asset_{file_id}", name=f"{title} (Gboard)", langId=lang_id, **own_script, version=1, layers=layers
         )
         sets = rule_sets(layers)
         if sets:

@@ -5,6 +5,7 @@
     "id": "asset_gb_bcq_bench_2",
     "name": "Bench (Ethiopic) (Gboard)",
     "langId": "bcq",
+    "script": "ETHIOPIC",
     "version": 1,
     "layers": {
       "letters": {

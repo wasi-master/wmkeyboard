@@ -5,6 +5,7 @@
     "id": "asset_gb_mak_makassarese",
     "name": "Makassarese Lontara (Gboard)",
     "langId": "mak",
+    "script": "BUGINESE",
     "version": 1,
     "layers": {
       "letters": {

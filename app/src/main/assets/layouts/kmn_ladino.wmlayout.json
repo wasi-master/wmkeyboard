@@ -860,6 +860,7 @@
     },
     "keyman": {
       "keyboardId": "ladino"
-    }
+    },
+    "script": "HEBREW"
   }
 }

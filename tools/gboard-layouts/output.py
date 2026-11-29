@@ -28,7 +28,8 @@ def kt(text):
 
 
 def write_languages(root, d):
-    langs = sorted(d.new_languages.values(), key=lambda l: l["id"])
+    # One whose boards all went to another entry (BOARD_LANGUAGES) has nothing to offer.
+    langs = sorted((l for l in d.new_languages.values() if d.extra.get(l["id"])), key=lambda l: l["id"])
     chunks = [langs[i:i + 100] for i in range(0, len(langs), 100)]
     out = [HEADER]
     for n, chunk in enumerate(chunks):

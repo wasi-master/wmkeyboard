@@ -4,7 +4,7 @@
   "layout": {
     "id": "asset_gb_osa_latn_osage",
     "name": "Osage (Gboard)",
-    "langId": "osa-Latn",
+    "langId": "osa",
     "version": 1,
     "layers": {
       "letters": {

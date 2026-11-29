@@ -4,7 +4,7 @@
   "layout": {
     "id": "asset_syl_t9",
     "name": "T9 (Syloti Nagri)",
-    "langId": "syl",
+    "langId": "syl-Sylo",
     "layers": {
       "letters": {
         "rows": [

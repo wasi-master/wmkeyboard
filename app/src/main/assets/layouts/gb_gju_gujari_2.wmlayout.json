@@ -4,7 +4,7 @@
   "layout": {
     "id": "asset_gb_gju_gujari_2",
     "name": "Gujari (Devanagari) (Gboard)",
-    "langId": "gju",
+    "langId": "gju-Deva",
     "version": 1,
     "layers": {
       "letters": {

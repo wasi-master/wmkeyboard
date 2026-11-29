@@ -5,6 +5,7 @@
     "id": "asset_gb_dyu_jula_2",
     "name": "Jula (N’Ko) (Gboard)",
     "langId": "dyu",
+    "script": "NKO",
     "version": 1,
     "layers": {
       "letters": {

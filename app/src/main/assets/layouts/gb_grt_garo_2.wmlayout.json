@@ -4,7 +4,7 @@
   "layout": {
     "id": "asset_gb_grt_garo_2",
     "name": "Garo (Bengali) (Gboard)",
-    "langId": "grt",
+    "langId": "grt-Beng",
     "version": 1,
     "layers": {
       "letters": {

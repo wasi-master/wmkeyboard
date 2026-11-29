@@ -4,7 +4,7 @@
   "layout": {
     "id": "asset_sam_kok_qwerty",
     "name": "Konkani (Kannada) (Samsung)",
-    "langId": "kok",
+    "langId": "kok-Knda",
     "version": 2,
     "layers": {
       "letters": {

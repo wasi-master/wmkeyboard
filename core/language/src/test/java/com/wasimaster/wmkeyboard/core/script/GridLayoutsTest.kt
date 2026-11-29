@@ -1,5 +1,6 @@
 package com.wasimaster.wmkeyboard.core.script
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -23,5 +24,20 @@ class GridLayoutsTest {
     @Test
     fun `portuguese has the thumb-key board the issue asked for`() {
         assertTrue("asset_pt_thumbkey" in LanguageRegistry.byId("pt").layoutIds)
+    }
+
+    /** They were all under English, or for Catalan and Estonian also under Spanish and Finnish. */
+    @Test
+    fun `a grid for two languages is under the one whose letters it adds`() {
+        val grids = mapOf(
+            "it" to "asset_en_it_thumbkey",
+            "ca" to "asset_es_ca_thumbkey",
+            "et" to "asset_fi_et_messagease",
+            "eo" to "asset_en_eo_thumbkey",
+        )
+        for ((langId, id) in grids) {
+            assertEquals(id, listOf(langId), LanguageRegistry.all.filter { id in it.layoutIds }.map { it.id })
+            assertEquals(id, langId, LanguageRegistry.languageOf(id).id)
+        }
     }
 }

@@ -5,6 +5,7 @@
     "id": "asset_sam_unr_alphabetical",
     "name": "Mundari (Devanagari) alphabetical (Samsung)",
     "langId": "unr",
+    "script": "DEVANAGARI",
     "version": 2,
     "layers": {
       "letters": {

@@ -5,6 +5,7 @@
     "id": "asset_eo_cyrillic_thumbkey",
     "name": "Esperanto Cyrillic (Thumb-Key)",
     "langId": "eo",
+    "script": "CYRILLIC",
     "version": 2,
     "layers": {
       "letters": {

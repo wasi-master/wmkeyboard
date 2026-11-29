@@ -5,6 +5,7 @@
     "id": "asset_gb_unr_mundari",
     "name": "Mundari (Devanagari) (Gboard)",
     "langId": "unr",
+    "script": "DEVANAGARI",
     "version": 1,
     "layers": {
       "letters": {

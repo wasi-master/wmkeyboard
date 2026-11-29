@@ -5,6 +5,7 @@
     "id": "asset_gb_unr_mundari_3",
     "name": "Mundari (Odia) (Gboard)",
     "langId": "unr",
+    "script": "ORIYA",
     "version": 1,
     "layers": {
       "letters": {

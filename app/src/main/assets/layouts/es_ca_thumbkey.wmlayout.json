@@ -4,7 +4,7 @@
   "layout": {
     "id": "asset_es_ca_thumbkey",
     "name": "Català + Español (Thumb-Key)",
-    "langId": "es",
+    "langId": "ca",
     "version": 2,
     "layers": {
       "letters": {

@@ -253,6 +253,68 @@ class AssetLayoutHygieneTest {
     }
 
     /**
+     * Thumb-Key's two-language boards were all listed under English, with
+     * English's dictionary, because its files put EN first. The letters a board
+     * adds are the other language's, so it belongs there.
+     */
+    @Test
+    fun `a Thumb-Key or MessagEase board under English types only English letters`() {
+        // Every European language's letters, so no one of them's.
+        val noOneLanguage = setOf("en_europe_thumbkey")
+        val offenders = layouts
+            .filter { (file, layout) ->
+                layout.langId == "en" && file !in noOneLanguage &&
+                    (file.endsWith("_thumbkey") || file.endsWith("_messagease"))
+            }
+            .mapNotNull { (file, layout) ->
+                val letters = layout.layers.values
+                    .flatMap { it.rows.flatten() }
+                    .flatMap { key ->
+                        listOfNotNull(key.label, key.shiftLabel, key.output) +
+                            key.longPress + key.flick.values + key.flickShift.values
+                    }
+                    .filter { it.length == 1 && it[0].isLetter() && it[0] !in 'a'..'z' && it[0] !in 'A'..'Z' }
+                    .distinct()
+                "$file: ${letters.joinToString("")}".takeIf { letters.isNotEmpty() }
+            }
+        assertEquals("give these boards the language whose letters they add", emptyList<String>(), offenders)
+    }
+
+    /**
+     * A layout's script picks its font, direction and capitals, and is its
+     * language's unless it names its own. 46 were in another script: Samsung's
+     * Devanagari boards for Sindhi read right to left as Arabic, and its Malay
+     * Jawi left to right as Latin. Give such a board the language's entry in
+     * its script where the app has one, and its own "script" where it has none.
+     *
+     * Not the Keyman grids, whose keys are often Latin letters its rules turn
+     * into the script, and not the boards a composer does that for.
+     */
+    @Test
+    fun `a Gboard, Samsung or Thumb-Key board is in the script it says`() {
+        val offenders = layouts
+            .filter { (file, layout) ->
+                val converted = file.startsWith("gb_") || file.startsWith("sam_") ||
+                    file.endsWith("_thumbkey") || file.endsWith("_messagease")
+                converted && layout.composer == null
+            }
+            .mapNotNull { (file, layout) ->
+                val most = layout.layer(LayoutLayer.LETTERS)!!.rows.flatten()
+                    .flatMap { listOf(it.label) + it.flick.values }
+                    .flatMap { text -> text.codePoints().toArray().toList() }
+                    .filter { Character.isLetter(it) }
+                    .groupingBy { Character.UnicodeScript.of(it) }
+                    .eachCount()
+                    .maxByOrNull { it.value }
+                    ?.key?.name
+                val said = layout.script().id
+                val name = if (said == ScriptId.CANADIAN_ABORIGINAL_SYLLABICS) "CANADIAN_ABORIGINAL" else said.name
+                "$file: $most, not $name".takeIf { most != name }
+            }
+        assertEquals("these boards are in another script than they say", emptyList<String>(), offenders)
+    }
+
+    /**
      * "QWERTY", "AZERTY" and "QWERTZ" in a name say where the Latin letters
      * are. Samsung calls its usual board "qwerty" in every script, so
      * "Беларуская QWERTY (Samsung)" was ЙЦУКЕН.

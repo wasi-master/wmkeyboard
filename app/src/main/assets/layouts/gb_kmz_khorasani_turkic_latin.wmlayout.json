@@ -4,7 +4,7 @@
   "layout": {
     "id": "asset_gb_kmz_khorasani_turkic_latin",
     "name": "Khorasani Turkic (Latin) (Gboard)",
-    "langId": "kmz",
+    "langId": "kmz-Latn",
     "version": 1,
     "layers": {
       "letters": {
