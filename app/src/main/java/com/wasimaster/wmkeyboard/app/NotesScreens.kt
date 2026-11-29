@@ -89,6 +89,7 @@ import com.wasimaster.wmkeyboard.core.notes.NoteStore
 import com.wasimaster.wmkeyboard.core.notes.NoteTag
 import com.wasimaster.wmkeyboard.core.notes.NoteTagPalette
 import com.wasimaster.wmkeyboard.core.settings.NoteEditorKind
+import com.wasimaster.wmkeyboard.core.settings.NoteStickyHeadings
 import com.wasimaster.wmkeyboard.core.settings.NotesPanelLayout
 import com.wasimaster.wmkeyboard.core.settings.NotesPanelStart
 import com.wasimaster.wmkeyboard.core.settings.NotesSettings
@@ -1306,6 +1307,30 @@ internal fun NotesToolSettings(
                 info = stringResource(R.string.tooldetail_notes_editor_info),
             ) { scope.launch { repository.setNotesEditor(it) } }
         }
+        // Folding a heading's section, and keeping the heading in view (#1588).
+        item {
+            ToggleSetting(
+                R.string.tooldetail_notes_fold_title,
+                stringResource(R.string.tooldetail_notes_fold_subtitle),
+                settings.watch { it.notes.foldHeadings },
+                info = stringResource(R.string.tooldetail_notes_fold_info),
+                default = d.foldHeadings,
+            ) { scope.launch { repository.setNotesFoldHeadings(it) } }
+        }
+        item {
+            ChoiceSetting(
+                R.string.tooldetail_notes_sticky_title,
+                subtitle = stringResource(R.string.tooldetail_notes_sticky_subtitle),
+                options = listOf(
+                    NoteStickyHeadings.OFF to stringResource(R.string.tooldetail_notes_sticky_off_label),
+                    NoteStickyHeadings.LISTS to stringResource(R.string.tooldetail_notes_sticky_lists_label),
+                    NoteStickyHeadings.ALL to stringResource(R.string.tooldetail_notes_sticky_all_label),
+                ),
+                selected = settings.watch { it.notes.stickyHeadings },
+                default = d.stickyHeadings,
+                info = stringResource(R.string.tooldetail_notes_sticky_info),
+            ) { scope.launch { repository.setNotesStickyHeadings(it) } }
+        }
         item {
             ChoiceSetting(
                 R.string.tooldetail_notes_sort_title,
@@ -1343,6 +1368,16 @@ internal fun NotesToolSettings(
                 info = stringResource(R.string.tooldetail_notes_tap_inserts_info),
                 default = d.tapInserts,
             ) { scope.launch { repository.setNotesTapInserts(it) } }
+        }
+        // The keyboard's panel without its reading view (#1588).
+        item {
+            ToggleSetting(
+                R.string.tooldetail_notes_open_editor_title,
+                stringResource(R.string.tooldetail_notes_open_editor_subtitle),
+                settings.watch { it.notes.openInEditor },
+                info = stringResource(R.string.tooldetail_notes_open_editor_info),
+                default = d.openInEditor,
+            ) { scope.launch { repository.setNotesOpenInEditor(it) } }
         }
         item {
             ChoiceSetting(

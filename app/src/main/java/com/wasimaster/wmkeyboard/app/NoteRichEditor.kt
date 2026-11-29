@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.absolutePadding
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -20,11 +21,14 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -38,8 +42,12 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextRange
@@ -57,11 +65,28 @@ import com.wasimaster.wmkeyboard.R
 import com.wasimaster.wmkeyboard.core.notes.NoteAttachments
 import com.wasimaster.wmkeyboard.core.notes.NoteChecklist
 import com.wasimaster.wmkeyboard.core.notes.rich.NoteDraft
+import com.wasimaster.wmkeyboard.core.notes.rich.NoteFold
 import com.wasimaster.wmkeyboard.core.notes.rich.NoteMark
 import com.wasimaster.wmkeyboard.core.notes.rich.NoteMarkup
+import com.wasimaster.wmkeyboard.core.notes.rich.NoteOutline
 import com.wasimaster.wmkeyboard.core.notes.rich.NoteRichEdits
 import com.wasimaster.wmkeyboard.core.notes.rich.NoteTable
+import com.wasimaster.wmkeyboard.core.settings.NoteStickyHeadings
+import com.wasimaster.wmkeyboard.ime.ui.FOLD_ARROW_ROOM
+import com.wasimaster.wmkeyboard.ime.ui.NoteFoldState
+import com.wasimaster.wmkeyboard.ime.ui.NoteFoldView
+import com.wasimaster.wmkeyboard.ime.ui.NoteFolding
+import com.wasimaster.wmkeyboard.ime.ui.NoteInPage
 import com.wasimaster.wmkeyboard.ime.ui.NoteRichStyle
+import com.wasimaster.wmkeyboard.ime.ui.NoteShape
+import com.wasimaster.wmkeyboard.ime.ui.NoteSpots
+import com.wasimaster.wmkeyboard.ime.ui.NoteStickyBar
+import com.wasimaster.wmkeyboard.ime.ui.NoteStickyHeading
+import com.wasimaster.wmkeyboard.ime.ui.NoteTextPlaces
+import com.wasimaster.wmkeyboard.ime.ui.noteStickies
+import com.wasimaster.wmkeyboard.ime.ui.rememberNoteSpot
+import com.wasimaster.wmkeyboard.ime.ui.scrollToNoteLine
+import kotlinx.coroutines.launch
 
 /**
  * The note as rich text in the app (#1586), the default editor: what is
@@ -75,6 +100,11 @@ import com.wasimaster.wmkeyboard.ime.ui.NoteRichStyle
  * pictures and a table are blocks of their own between those fields. Every
  * change is a change to the Markdown, so the note saves, syncs and searches
  * as it always has.
+ *
+ * A heading's section can be folded (#1588): its blocks are not drawn, and a
+ * field draws its text without the folded lines, with their offsets mapped
+ * ([com.wasimaster.wmkeyboard.core.notes.rich.NoteFold]). The field still
+ * holds all of it, and a caret that gets into folded text opens it.
  */
 
 /** One stretch of a note: text lines, a row of pictures, or a table, with where it sits in the body. */
@@ -135,6 +165,9 @@ internal class NoteRichController {
         private set
     var canRedo by mutableStateOf(false)
         private set
+
+    /** The segment a toolbar action last wrote to, until its caret has been shown. */
+    internal var wrote: Int? = null
 
     /** A focus request per segment, for moving the caret into a field from the toolbar. */
     val requesters = HashMap<Int, FocusRequester>()
@@ -217,6 +250,7 @@ internal class NoteRichController {
         val out = op(draft).clamped()
         if (out.text == draft.text && out.start == draft.start && out.end == draft.end) return null
         values[index] = TextFieldValue(out.text, TextRange(out.start, out.end))
+        wrote = index
         return body.substring(0, seg.start) + out.text + body.substring(seg.end)
     }
 
@@ -234,26 +268,124 @@ internal class NoteRichController {
     }
 }
 
-/** The styled text in a field: the source itself, so offsets need no mapping. */
-private class RichTransformation(private val styled: NoteRichStyle.Styled) : VisualTransformation {
-    override fun filter(text: AnnotatedString): TransformedText =
-        TransformedText(if (styled.text.text == text.text) styled.text else text, OffsetMapping.Identity)
+/** The styled text in a field: the source itself, so offsets need no mapping, or with folds the source without them. */
+private class RichTransformation(private val styled: NoteRichStyle.Styled, private val fold: NoteFold) : VisualTransformation, OffsetMapping {
+    override fun filter(text: AnnotatedString): TransformedText = when {
+        fold.source != text.text || styled.text.text != fold.text -> TransformedText(text, OffsetMapping.Identity)
+        fold.any -> TransformedText(styled.text, this)
+        else -> TransformedText(styled.text, OffsetMapping.Identity)
+    }
 
-    override fun equals(other: Any?): Boolean = other is RichTransformation && other.styled === styled
+    override fun originalToTransformed(offset: Int): Int = fold.shown(offset)
+
+    override fun transformedToOriginal(offset: Int): Int = fold.source(offset)
+
+    override fun equals(other: Any?): Boolean =
+        other is RichTransformation && other.styled === styled && (other.fold === fold || !fold.any && !other.fold.any)
 
     override fun hashCode(): Int = System.identityHashCode(styled)
 }
 
 /**
  * The note's body as rich text. [onBody] hears every change as the whole new
- * Markdown; [onSegmentFocus] says a text field took the caret.
+ * Markdown. [folds] are the note's, drawn with [foldOn], and [sticky] says
+ * which headings stay in view over what is under them.
  */
 @Composable
 internal fun NoteRichBody(
     body: String,
     controller: NoteRichController,
+    folds: NoteFoldState,
+    foldOn: Boolean,
+    sticky: NoteStickyHeadings,
     onBody: (String) -> Unit,
     modifier: Modifier = Modifier,
+) {
+    val scroll = LocalScreenScroll.current
+    val page = LocalScreenPagePlace.current
+    val scope = rememberCoroutineScope()
+    val inPage = remember { NoteInPage() }
+    val shape = remember(body, foldOn, sticky) { NoteShape.of(body, wanted = foldOn || sticky != NoteStickyHeadings.OFF) }
+    val folded = if (foldOn) folds.of(body) else emptySet()
+    val folding = remember(shape, folded, foldOn) { NoteFolding.of(shape, folded, foldOn) }
+    val stickies = remember(shape, sticky, scroll) { if (scroll == null) emptyList() else noteStickies(shape, sticky) }
+    val spots = remember { NoteSpots() }
+    val toggle: (Int) -> Unit = { heading ->
+        if (folding.headings[heading] == false) controller.leaveSection(shape, heading)
+        folds.toggle(body, heading)
+    }
+    // What a toolbar action put in the note is shown, wherever it went.
+    LaunchedEffect(body) {
+        val index = controller.wrote ?: return@LaunchedEffect
+        controller.wrote = null
+        val at = controller.values[index]?.selection?.end ?: return@LaunchedEffect
+        noteSegments(body).getOrNull(index)?.let { folds.show(body, noteLineAt(body, it.start + at)) }
+    }
+    Box(modifier.fillMaxWidth().onPlaced { inPage.note = it }) {
+        NoteRichSegments(body, controller, folding, folds, spots.takeIf { stickies.isNotEmpty() }, toggle, onBody)
+        NoteStickyHeading(
+            stickies,
+            { spots },
+            {
+                inPage.page = page?.at
+                (scroll?.value ?: 0) - inPage.top()
+            },
+        ) { heading ->
+            NoteStickyBar(
+                shape,
+                heading,
+                background = MaterialTheme.colorScheme.background,
+                ink = MaterialTheme.colorScheme.onSurface,
+                dim = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = 16.sp,
+                onTap = { scope.launch { scroll?.scrollToNoteLine(spots, heading, inPage.top()) } },
+                onFold = if (folding.headings[heading] == false) {
+                    {
+                        scope.launch { scroll?.scrollToNoteLine(spots, heading, inPage.top()) }
+                        toggle(heading)
+                    }
+                } else {
+                    null
+                },
+            )
+        }
+    }
+}
+
+/** The line of [body] that [offset] is on. */
+private fun noteLineAt(body: String, offset: Int): Int = body.take(offset).count { it == '\n' }
+
+/**
+ * Moves every caret in the section under [heading] out of it, before it is
+ * folded: to the heading's end, or away with its field when that one goes too.
+ */
+private fun NoteRichController.leaveSection(shape: NoteShape, heading: Int) {
+    val section = NoteOutline.sectionAt(shape.lines, heading) ?: return
+    val end = shape.lines[heading].end
+    val last = shape.lines[section.lastLine].end
+    val segments = noteSegments(shape.source)
+    for ((index, value) in values.toMap()) {
+        val seg = segments.getOrNull(index) ?: continue
+        if (seg.start + value.selection.max <= end || seg.start + value.selection.min > last) continue
+        if (end in seg.start..seg.end) {
+            values[index] = value.copy(selection = TextRange(end - seg.start))
+        } else {
+            values.remove(index)
+            if (focused == index) focused = null
+        }
+    }
+}
+
+/** The note's segments down the page, the folded ones left out; each says where it is to [spots]. */
+@Composable
+private fun NoteRichSegments(
+    body: String,
+    controller: NoteRichController,
+    folding: NoteFolding,
+    folds: NoteFoldState,
+    spots: NoteSpots?,
+    onToggleHeading: (Int) -> Unit,
+    onBody: (String) -> Unit,
 ) {
     val segments = remember(body) { noteSegments(body) }
     val latestBody by rememberUpdatedState(body)
@@ -265,15 +397,32 @@ internal fun NoteRichBody(
             onBody(current.substring(0, seg.start) + text + current.substring(seg.end))
         }
     }
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    // A caret that got into folded text opens it: [text] is segment [index]'s, as it now is.
+    val caretAt: (Int, String, Int) -> Unit = { index, text, at ->
+        val current = latestBody
+        val seg = noteSegments(current).getOrNull(index)
+        if (seg != null) {
+            val next = if (seg.text == text) current else current.substring(0, seg.start) + text + current.substring(seg.end)
+            folds.show(next, noteLineAt(next, seg.start + at))
+        }
+    }
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         if (segments.isEmpty()) {
-            RichTextSegment(0, NoteSegment(NoteSegment.Kind.TEXT, 0, 0, "", 0), controller, change)
+            val seg = NoteSegment(NoteSegment.Kind.TEXT, 0, 0, "", 0)
+            RichTextSegment(0, seg, folding.view(""), spots, controller, change, caretAt, onToggleHeading)
         }
         for ((index, seg) in segments.withIndex()) {
-            when (seg.kind) {
-                NoteSegment.Kind.TEXT -> RichTextSegment(index, seg, controller, change)
-                NoteSegment.Kind.IMAGES -> PicturesSegment(seg, body, controller, onBody)
-                NoteSegment.Kind.TABLE -> TableSegment(index, seg, change)
+            // Kept by its place in the note, so a field below a fold keeps its caret as it moves up.
+            key(index) {
+                val view = remember(seg, folding) { folding.view(seg.text, seg.firstLine) }
+                val spot = if (seg.kind == NoteSegment.Kind.TEXT) Modifier else rememberNoteSpot(spots.takeIf { !view.fold.all }, seg.firstLine)
+                if (!view.fold.all) {
+                    when (seg.kind) {
+                        NoteSegment.Kind.TEXT -> RichTextSegment(index, seg, view, spots, controller, change, caretAt, onToggleHeading)
+                        NoteSegment.Kind.IMAGES -> Box(spot) { PicturesSegment(seg, body, controller, onBody) }
+                        NoteSegment.Kind.TABLE -> Box(spot) { TableSegment(index, seg, change) }
+                    }
+                }
             }
         }
         // After a picture or a table there is always somewhere to write.
@@ -296,13 +445,21 @@ internal fun NoteRichBody(
     }
 }
 
-/** One run of text lines: a real text field, drawn rich. */
+/**
+ * One run of text lines: a real text field, drawn rich, with [view] saying
+ * what of it is folded. [onCaret] hears each move of the caret, with the
+ * text it is in; [onToggleHeading], a heading's arrow, by its line in the note.
+ */
 @Composable
 private fun RichTextSegment(
     index: Int,
     seg: NoteSegment,
+    view: NoteFoldView,
+    spots: NoteSpots?,
     controller: NoteRichController,
     onChange: (Int, String) -> Unit,
+    onCaret: (Int, String, Int) -> Unit,
+    onToggleHeading: (Int) -> Unit,
 ) {
     val ink = MaterialTheme.colorScheme.onSurface
     val dim = MaterialTheme.colorScheme.onSurfaceVariant
@@ -316,45 +473,74 @@ private fun RichTextSegment(
         TextFieldValue(seg.text, TextRange(at))
     }
     val fontSize = 17.sp
-    val styled = remember(value.text, ink, dim, accent) { NoteRichStyle.annotate(value.text, fontSize, ink, dim, accent, code) }
+    val text = view.fold.text
+    val styled = remember(text, ink, dim, accent) { NoteRichStyle.annotate(text, fontSize, ink, dim, accent, code) }
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
     val latestValue by rememberUpdatedState(value)
+    val latestToggleHeading by rememberUpdatedState(onToggleHeading)
+    val spot = rememberNoteSpot(spots, seg.firstLine) {
+        layout?.takeIf { it.layoutInput.text.text == text }?.let { NoteTextPlaces(view.fold, styled, it, seg.firstLine) }
+    }
+    val foldLabel = stringResource(R.string.notes_fold_action)
+    val unfoldLabel = stringResource(R.string.notes_unfold_action)
+    // The arrows are drawn, so a screen reader gets an action for each.
+    val foldActions = remember(view, styled, foldLabel, unfoldLabel) {
+        view.headings(styled).map { (line, folded, words) ->
+            CustomAccessibilityAction((if (folded) unfoldLabel else foldLabel).format(words)) {
+                latestToggleHeading(seg.firstLine + line)
+                true
+            }
+        }
+    }
     BasicTextField(
         value = value,
         onValueChange = { new ->
             val next = controller.settle(latestValue, new)
             controller.values[index] = next
+            if (next.selection.end != latestValue.selection.end || next.text != latestValue.text) {
+                onCaret(index, next.text, next.selection.end)
+            }
             if (next.text != latestValue.text) onChange(index, next.text)
         },
         textStyle = TextStyle(color = ink, fontSize = fontSize, lineHeight = 25.sp),
         cursorBrush = SolidColor(accent),
-        visualTransformation = RichTransformation(styled),
+        visualTransformation = RichTransformation(styled, view.fold),
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
         onTextLayout = { layout = it },
-        modifier = Modifier
+        modifier = spot
             .fillMaxWidth()
             .heightIn(min = 32.dp)
+            .semantics { if (foldActions.isNotEmpty()) customActions = foldActions }
             .focusRequester(controller.requester(index))
             .onFocusChanged { if (it.isFocused) controller.focused = index }
             .drawBehind {
                 val l = layout?.takeIf { it.layoutInput.text.text == styled.text.text } ?: return@drawBehind
                 with(NoteRichStyle) { drawDecorations(styled, l, ink, dim, accent) }
+                with(view) { drawArrows(styled, l, dim, accent) }
             }
-            // A task's box: taken before the field sees the tap, so it ticks
-            // rather than putting the caret there.
-            .pointerInput(styled) {
+            // A task's box or a heading's arrow: taken before the field sees
+            // the tap, so it ticks or folds rather than putting the caret there.
+            .pointerInput(styled, view) {
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
                     val l = layout?.takeIf { it.layoutInput.text.text == styled.text.text } ?: return@awaitEachGesture
-                    val line = NoteRichStyle.taskAt(styled, l, down.position) ?: return@awaitEachGesture
+                    val heading = with(view) { arrowAt(styled, l, down.position, size.width) }
+                    val line = if (heading == null) NoteRichStyle.taskAt(styled, l, down.position) else null
+                    if (heading == null && line == null) return@awaitEachGesture
                     down.consume()
                     val up = waitForUpOrCancellation(pass = PointerEventPass.Initial) ?: return@awaitEachGesture
                     up.consume()
-                    val ticked = NoteChecklist.toggleTask(latestValue.text, line) ?: return@awaitEachGesture
-                    controller.values[index] = latestValue.copy(text = ticked)
-                    onChange(index, ticked)
+                    if (heading != null) {
+                        latestToggleHeading(seg.firstLine + heading)
+                    } else if (line != null) {
+                        val ticked = NoteChecklist.toggleTask(latestValue.text, view.fold.lines.getOrElse(line) { line })
+                            ?: return@awaitEachGesture
+                        controller.values[index] = latestValue.copy(text = ticked)
+                        onChange(index, ticked)
+                    }
                 }
-            },
+            }
+            .absolutePadding(right = if (view.hasArrows) FOLD_ARROW_ROOM else 0.dp),
     )
 }
 

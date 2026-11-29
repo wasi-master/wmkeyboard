@@ -133,6 +133,7 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInParent
@@ -1152,6 +1153,14 @@ internal val LocalScreenReveal = compositionLocalOf<ScreenReveal?> { null }
  * user's own drag from the page moving under it; null anywhere else.
  */
 internal val LocalScreenScroll = compositionLocalOf<ScrollState?> { null }
+
+/** Where [WmScreen]'s page is, inside its scroll: what a place in the page is measured from. */
+internal class ScreenPagePlace {
+    var at: LayoutCoordinates? = null
+}
+
+/** [WmScreen]'s [ScreenPagePlace], beside [LocalScreenScroll]; null anywhere else. */
+internal val LocalScreenPagePlace = compositionLocalOf<ScreenPagePlace?> { null }
 
 /**
  * Whether a group of [rowCount] rows should compose yet. True everywhere
@@ -2978,14 +2987,20 @@ internal fun WmScreen(
                 reveal.wave++
             }
         }
-        CompositionLocalProvider(LocalScreenReveal provides reveal, LocalScreenScroll provides scrollState) {
+        val pagePlace = remember { ScreenPagePlace() }
+        CompositionLocalProvider(
+            LocalScreenReveal provides reveal,
+            LocalScreenScroll provides scrollState,
+            LocalScreenPagePlace provides pagePlace,
+        ) {
             Column(
                 modifier = Modifier
                     .padding(padding)
                     .fillMaxSize()
                     .nestedScroll(scrollLock)
                     .verticalScroll(scrollState)
-                    .holdScrolledPlace(scrollState, pageReached),
+                    .holdScrolledPlace(scrollState, pageReached)
+                    .onPlaced { pagePlace.at = it },
                 verticalArrangement = Arrangement.Top,
             ) {
                 // The same air under the bar whatever comes first. A group

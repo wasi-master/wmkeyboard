@@ -154,6 +154,11 @@ fun ChatMarkdown(
      * placeholder, as a chat answer's are.
      */
     localImage: ((String) -> Any?)? = null,
+    /**
+     * A note's folded sections, and where its blocks are for the heading kept
+     * in view (#1588). Null draws every block, as a chat answer is.
+     */
+    folds: NoteReadFolds? = null,
 ) {
     val canSelect = selectable && LocalSelectionOverlay.current != null
     val blocks = remember(text) { AiMarkdownBlocks.parse(text) }
@@ -168,6 +173,7 @@ fun ChatMarkdown(
         var skipUntil = -1
         for ((index, block) in blocks.withIndex()) {
             if (index <= skipUntil) continue
+            if (folds?.folding?.hides(block.line) == true) continue
             // Pictures on one line are a row, side by side (#1586).
             if (block is Block.Image) {
                 var last = index
@@ -175,7 +181,8 @@ fun ChatMarkdown(
                 if (last > index) {
                     skipUntil = last
                     val row = blocks.subList(index, last + 1).filterIsInstance<Block.Image>()
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    val spot = rememberNoteSpot(folds?.spots, block.line)
+                    Row(spot.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         for (image in row) {
                             Box(Modifier.weight(1f)) { ImageBlock(image, colors, fontSize, lineHeight, onLink, localImage, inRow = true) }
                         }
@@ -189,7 +196,8 @@ fun ChatMarkdown(
                 Modifier
             }
             val tap = onBlockTap?.let { { it(block) } }
-            Box(tappable) {
+            val folded = if (block is Block.Heading) folds?.folding?.headings?.get(block.line) else null
+            Box(rememberNoteSpot(folds?.spots, block.line).then(tappable)) {
             when (block) {
                 is Block.Paragraph -> BlockText(
                     md(block.inline),
@@ -201,18 +209,20 @@ fun ChatMarkdown(
                     onTap = tap,
                     math = math,
                 )
-                is Block.Heading -> BlockText(
-                    md(block.inline),
-                    // h6 is the one level below body text, so it steps back in colour.
-                    color = if (block.level >= 6) colors.dim else colors.text,
-                    fontSize = fontSize * HEADING_SCALE[(block.level - 1).coerceIn(0, HEADING_SCALE.lastIndex)],
-                    fontWeight = FontWeight.SemiBold,
-                    lineHeight = lineHeight * 1.12f,
-                    selectable = canSelect,
-                    ask = ask,
-                    onTap = tap,
-                    math = math,
-                )
+                is Block.Heading -> FoldableHeading(folded, colors, onToggle = { folds?.onToggle?.invoke(block.line) }) {
+                    BlockText(
+                        md(block.inline),
+                        // h6 is the one level below body text, so it steps back in colour.
+                        color = if (block.level >= 6) colors.dim else colors.text,
+                        fontSize = fontSize * HEADING_SCALE[(block.level - 1).coerceIn(0, HEADING_SCALE.lastIndex)],
+                        fontWeight = FontWeight.SemiBold,
+                        lineHeight = lineHeight * 1.12f,
+                        selectable = canSelect,
+                        ask = ask,
+                        onTap = tap,
+                        math = math,
+                    )
+                }
                 is Block.Bullet -> Row(Modifier.padding(start = (block.indent * 12).dp)) {
                     Text(block.marker, color = colors.dim, fontSize = fontSize, lineHeight = lineHeight)
                     Spacer(Modifier.width(6.dp))
@@ -269,6 +279,19 @@ fun ChatMarkdown(
             }
             }
         }
+    }
+}
+
+/** A heading, with the arrow that folds its section at its end; alone when [folded] is null. */
+@Composable
+private fun FoldableHeading(folded: Boolean?, colors: ChatMarkdownColors, onToggle: () -> Unit, heading: @Composable () -> Unit) {
+    if (folded == null) {
+        heading()
+        return
+    }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.weight(1f)) { heading() }
+        NoteFoldButton(folded, if (folded) colors.text else colors.dim, onToggle)
     }
 }
 

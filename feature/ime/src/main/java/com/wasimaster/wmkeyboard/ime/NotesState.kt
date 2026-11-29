@@ -497,7 +497,7 @@ object NotesLogic {
         return at + 1
     }
 
-    private const val LINES_BEFORE_PASSAGE = 2
+    const val LINES_BEFORE_PASSAGE = 2
 
     /** The UTF-16 offset where line [line] of [body] starts; the end for a line past the last. */
     fun lineStartOffset(body: String, line: Int): Int {

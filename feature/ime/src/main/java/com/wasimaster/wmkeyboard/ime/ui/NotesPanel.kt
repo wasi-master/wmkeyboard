@@ -68,6 +68,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
@@ -1883,6 +1884,8 @@ private fun NotesReadView(
     var showAll by rememberSaveable(note.id) { mutableStateOf(false) }
     val focusedChip = state.focusedIndex(FocusRegion.CHIPS)
     val cardShape = RoundedCornerShape(topStart = ReadCardCorner, topEnd = ReadCardCorner)
+    val scroll = rememberScrollState()
+    val inPage = remember { NoteInPage() }
     Column(Modifier.fillMaxSize()) {
         Column(
             Modifier
@@ -1894,7 +1897,8 @@ private fun NotesReadView(
                 .background(kb.chip.copy(alpha = kb.chip.alpha * 0.55f))
                 .noteTint(look.colour)
                 .chipBorder(kb, cardShape)
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scroll)
+                .onPlaced { inPage.page = it }
                 .padding(start = 16.dp, end = 14.dp, top = 10.dp, bottom = 10.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
@@ -1985,17 +1989,33 @@ private fun NotesReadView(
                     val askLabel = stringResource(R.string.ime_ask_ai_label_note, title.ifEmpty { stringResource(R.string.ime_notes_untitled) })
                     val ask = remember(title, askLabel) { AskAiSource(AskAiContext.noteSource(title), askLabel) }
                     if (state.settings.notes.renderMarkdown) {
-                        ChatMarkdown(
-                            body,
-                            ChatMarkdownColors(text = kb.modifierKeyText, dim = kb.secondaryText, codeBackground = kb.chip, link = kb.accent),
-                            fontSize = 13.sp,
-                            onTaskToggle = if (note.inTrash) null else ({ task -> callbacks.onTaskToggle(note.id, task.line + lineShift) }),
-                            onBlockTap = if (editable) ({ block -> callbacks.onEditStart(note.id, block.line + lineShift) }) else null,
-                            selectable = true,
-                            ask = ask,
-                            // The note's own pictures and drawings (#1586), from the phone.
-                            localImage = { url -> com.wasimaster.wmkeyboard.core.notes.NoteAttachments.file(noteFiles, url)?.takeIf { it.isFile } },
-                        )
+                        NoteReadSections(
+                            state = rememberNoteFolds(note.id),
+                            source = note.body,
+                            shown = body,
+                            lineShift = lineShift,
+                            foldOn = state.settings.notes.foldHeadings,
+                            sticky = state.settings.notes.stickyHeadings,
+                            scroll = scroll,
+                            scrolled = { scroll.value - inPage.top() },
+                            inPage = inPage,
+                            // Solid, whatever the theme's glass: the note scrolls under it.
+                            barBackground = kb.popup.copy(alpha = 1f),
+                            barInk = kb.popupText,
+                        ) { folds ->
+                            ChatMarkdown(
+                                body,
+                                ChatMarkdownColors(text = kb.modifierKeyText, dim = kb.secondaryText, codeBackground = kb.chip, link = kb.accent),
+                                fontSize = 13.sp,
+                                onTaskToggle = if (note.inTrash) null else ({ task -> callbacks.onTaskToggle(note.id, task.line + lineShift) }),
+                                onBlockTap = if (editable) ({ block -> callbacks.onEditStart(note.id, block.line + lineShift) }) else null,
+                                selectable = true,
+                                ask = ask,
+                                // The note's own pictures and drawings (#1586), from the phone.
+                                localImage = { url -> com.wasimaster.wmkeyboard.core.notes.NoteAttachments.file(noteFiles, url)?.takeIf { it.isFile } },
+                                folds = folds,
+                            )
+                        }
                     } else {
                         SelectableText(
                             body,

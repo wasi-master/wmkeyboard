@@ -38,6 +38,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -74,6 +75,10 @@ import com.wasimaster.wmkeyboard.core.notes.NoteTag
 import com.wasimaster.wmkeyboard.core.notes.SuggestedNoteTag
 import com.wasimaster.wmkeyboard.ime.ui.ChatMarkdown
 import com.wasimaster.wmkeyboard.ime.ui.ChatMarkdownColors
+import com.wasimaster.wmkeyboard.ime.ui.NoteInPage
+import com.wasimaster.wmkeyboard.ime.ui.NoteReadSections
+import com.wasimaster.wmkeyboard.ime.ui.NoteShape
+import com.wasimaster.wmkeyboard.ime.ui.rememberNoteFolds
 import com.wasimaster.wmkeyboard.ime.wmnotes.WmNotesLink
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
@@ -199,6 +204,11 @@ private fun NoteEditorForm(
     var flipped by rememberSaveable { mutableStateOf(startAdd != null && editorKind == NoteEditorKind.MARKDOWN) }
     val rich = (editorKind == NoteEditorKind.RICH) != flipped
     val richController = remember { NoteRichController() }
+    // Folded sections and the heading kept in view (#1588), for the rich editor and the Preview.
+    val folds = rememberNoteFolds(initial?.id ?: 0L)
+    val foldOn = settings.watch { it.notes.foldHeadings }
+    val sticky = settings.watch { it.notes.stickyHeadings }
+    SideEffect { folds.noteId = id }
     val stored = remember(state.active, state.archived, state.trash, id) {
         (state.active + state.archived + state.trash).firstOrNull { it.id == id }
     }
@@ -311,6 +321,22 @@ private fun NoteEditorForm(
                             onClick = { menu = false; richTools?.panel = RichPanel.REARRANGE },
                         )
                     }
+                    if (foldOn && (rich || mode == NoteEditorMode.PREVIEW) && NoteShape.of(body).sections.isNotEmpty()) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.notes_fold_all_action)) },
+                            onClick = {
+                                menu = false
+                                // Every caret goes with its section; the fields start over at the top.
+                                richController.values.clear()
+                                richController.focused = null
+                                folds.setAll(body, fold = true)
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.notes_unfold_all_action)) },
+                            onClick = { menu = false; folds.setAll(body, fold = false) },
+                        )
+                    }
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.notes_share_md_action)) },
                         onClick = { menu = false; scope.launch { save(); shareNote(context, title, body, tags, NoteFiles.Format.MARKDOWN)?.let { message = it } } },
@@ -376,7 +402,11 @@ private fun NoteEditorForm(
         )
         if (rich) {
             // The note as it reads, edited in place (#1586).
-            NoteRichBody(body, richController, onBody = { body = it.take(NoteStore.MAX_BODY_CHARS) }, modifier = Modifier.padding(vertical = 4.dp))
+            NoteRichBody(
+                body, richController, folds, foldOn, sticky,
+                onBody = { body = it.take(NoteStore.MAX_BODY_CHARS) },
+                modifier = Modifier.padding(vertical = 4.dp),
+            )
         } else if (mode == NoteEditorMode.PREVIEW && renderMarkdown) {
             Surface(tonalElevation = 1.dp, shape = MaterialTheme.shapes.medium, modifier = Modifier.fillMaxWidth()) {
                 Box(Modifier.padding(12.dp)) {
@@ -385,14 +415,35 @@ private fun NoteEditorForm(
                     } else {
                         val ink = MaterialTheme.colorScheme.onSurface
                         // The app has an activity, so the platform's own selection and Copy bar work here.
-                        SelectionContainer {
-                            ChatMarkdown(
-                                body,
-                                ChatMarkdownColors(text = ink, dim = ink.copy(alpha = 0.65f), codeBackground = ink.copy(alpha = 0.10f), link = MaterialTheme.colorScheme.primary),
-                                fontSize = MaterialTheme.typography.bodyLarge.fontSize,
-                                onTaskToggle = { task -> NoteChecklist.toggleTask(body, task.line)?.let { body = it } },
-                                localImage = { url -> NoteAttachments.file(context.filesDir, url)?.takeIf { it.isFile } },
-                            )
+                        val scroll = LocalScreenScroll.current
+                        val page = LocalScreenPagePlace.current
+                        val inPage = remember { NoteInPage() }
+                        NoteReadSections(
+                            state = folds,
+                            source = body,
+                            shown = body,
+                            lineShift = 0,
+                            foldOn = foldOn,
+                            sticky = sticky,
+                            scroll = scroll,
+                            scrolled = {
+                                inPage.page = page?.at
+                                (scroll?.value ?: 0) - inPage.top()
+                            },
+                            inPage = inPage,
+                            barBackground = MaterialTheme.colorScheme.background,
+                            barInk = ink,
+                        ) { readFolds ->
+                            SelectionContainer {
+                                ChatMarkdown(
+                                    body,
+                                    ChatMarkdownColors(text = ink, dim = ink.copy(alpha = 0.65f), codeBackground = ink.copy(alpha = 0.10f), link = MaterialTheme.colorScheme.primary),
+                                    fontSize = MaterialTheme.typography.bodyLarge.fontSize,
+                                    onTaskToggle = { task -> NoteChecklist.toggleTask(body, task.line)?.let { body = it } },
+                                    localImage = { url -> NoteAttachments.file(context.filesDir, url)?.takeIf { it.isFile } },
+                                    folds = readFolds,
+                                )
+                            }
                         }
                     }
                 }

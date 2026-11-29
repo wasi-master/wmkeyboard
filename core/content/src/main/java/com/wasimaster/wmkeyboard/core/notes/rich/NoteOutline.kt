@@ -64,11 +64,18 @@ object NoteOutline {
         return out
     }
 
+    /** The [folded] headings that hide [line], so the caret going there can open them; empty when it shows. */
+    fun hiding(lines: List<Line>, folded: Set<Int>, line: Int): Set<Int> {
+        if (folded.isEmpty() || !hidden(lines, folded).getOrElse(line) { false }) return emptySet()
+        return folded.filterTo(HashSet()) { at -> sectionAt(lines, at)?.let { line > it.line && line <= it.lastLine } == true }
+    }
+
     /**
      * [folded], headings by line in [before], carried over an edit to
-     * [after]: each heading is found again by its text, the lines before the
-     * edit by their number and those after it by how far the note grew. A
-     * heading the edit rewrote, or turned into something else, opens.
+     * [after]: those before it stay, those after it move by how far the note
+     * grew, and one in it stays while its line is still a heading, so its
+     * words can be edited folded. One with a new line right under it opens,
+     * as that line is where the writing goes on.
      */
     fun carry(before: String, after: String, folded: Set<Int>): Set<Int> {
         if (folded.isEmpty() || before == after) return folded
@@ -78,12 +85,87 @@ object NoteOutline {
         val max = minOf(a.size, b.size)
         var same = 0
         while (same < max && a[same] == b[same]) same++
+        var tail = 0
+        while (tail < max - same && a[a.size - 1 - tail] == b[b.size - 1 - tail]) tail++
         val lines = NoteMarkup.lines(after)
         return folded.mapNotNullTo(HashSet()) { line ->
-            val text = a.getOrNull(line) ?: return@mapNotNullTo null
-            val to = if (line < same) line else line + moved
-            to.takeIf { b.getOrNull(it) == text && lines.getOrNull(it)?.kind == LineKind.HEADING }
+            val to = when {
+                line < same -> line.takeUnless { moved > 0 && same == line + 1 }
+                line >= a.size - tail -> line + moved
+                moved == 0 || line == same -> line
+                else -> null
+            }
+            to?.takeIf { lines.getOrNull(it)?.kind == LineKind.HEADING }
         }
+    }
+
+    /**
+     * [folded] as keys that outlast an edit made elsewhere, for keeping the
+     * folds of a note between visits. A key is a number made from the
+     * heading's text, with its place among those with the same one: nothing
+     * the heading says can be read from it.
+     */
+    fun foldKeys(source: String, lines: List<Line>, folded: Set<Int>): Set<String> =
+        headingKeys(source, lines).filterKeys { it in folded }.values.toSet()
+
+    /** The headings of [source] that [keys] name; see [foldKeys]. */
+    fun foldedBy(source: String, lines: List<Line>, keys: Set<String>): Set<Int> =
+        if (keys.isEmpty()) emptySet() else headingKeys(source, lines).filterValues { it in keys }.keys.toSet()
+
+    private fun headingKeys(source: String, lines: List<Line>): Map<Int, String> {
+        val seen = HashMap<Int, Int>()
+        val out = HashMap<Int, String>()
+        for ((k, line) in lines.withIndex()) {
+            if (line.kind != LineKind.HEADING) continue
+            val hash = source.substring(line.start, line.end).trim().hashCode()
+            val nth = seen.getOrDefault(hash, 0)
+            seen[hash] = nth + 1
+            out[k] = "$hash.$nth"
+        }
+        return out
+    }
+
+    /** While a line in [from]..[to] is at the top of the screen, the heading on [heading] stays above it. */
+    data class Sticky(val heading: Int, val from: Int, val to: Int)
+
+    /**
+     * Where a heading stays in view while what is under it scrolls: the lines
+     * up to the next heading of any level, or with [listsOnly] each list
+     * among them. None overlap, and they are in the note's order.
+     */
+    fun stickies(source: String, lines: List<Line>, listsOnly: Boolean): List<Sticky> {
+        val out = ArrayList<Sticky>()
+        var k = 0
+        while (k < lines.size) {
+            if (lines[k].kind != LineKind.HEADING) {
+                k++
+                continue
+            }
+            var end = k
+            while (end + 1 < lines.size && lines[end + 1].kind != LineKind.HEADING) end++
+            if (!listsOnly) {
+                if (end > k) out += Sticky(k, k + 1, end)
+            } else {
+                for (list in lists(source, lines, k + 1, end)) out += Sticky(k, list.first, list.last)
+            }
+            k = end + 1
+        }
+        return out
+    }
+
+    private fun lists(source: String, lines: List<Line>, from: Int, to: Int): List<IntRange> {
+        val out = ArrayList<IntRange>()
+        var k = from
+        while (k <= to) {
+            val list = if (lines[k].isItem) listAround(source, lines.subList(0, to + 1), k) else null
+            if (list == null) {
+                k++
+            } else {
+                out += maxOf(list.first, from)..list.last
+                k = list.last + 1
+            }
+        }
+        return out
     }
 
     /**

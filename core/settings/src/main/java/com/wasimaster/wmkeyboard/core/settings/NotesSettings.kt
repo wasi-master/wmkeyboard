@@ -24,6 +24,9 @@ enum class NoteEditorKind {
     MARKDOWN,
 }
 
+/** When a note's heading stays at the top of the screen while what is under it scrolls (#1588). */
+enum class NoteStickyHeadings { OFF, LISTS, ALL }
+
 /** How the keyboard's Notes panel lays its list out. */
 enum class NotesPanelLayout {
     /** Pinned notes on a shelf of wide cards, the rest in a two-column grid. */
@@ -77,6 +80,24 @@ data class NotesSettings(
      * Markdown stays a setting away.
      */
     val editor: NoteEditorKind = NoteEditorKind.RICH,
+    /**
+     * A note opened in the keyboard's panel opens in its editor, at the top,
+     * and leaving the editor goes back to the list: no reading view between
+     * (#1588). Off by default. A locked, trashed or too long note still
+     * opens to read.
+     */
+    val openInEditor: Boolean = false,
+    /**
+     * A heading with anything under it has an arrow that folds it away
+     * (#1588). Folds are a way of looking at a note, kept on this phone; the
+     * note's text never changes.
+     */
+    val foldHeadings: Boolean = true,
+    /**
+     * A heading stays in view over a long section. Off by default, as it
+     * takes a line of the few the keyboard's editor has.
+     */
+    val stickyHeadings: NoteStickyHeadings = NoteStickyHeadings.OFF,
     /** The on-device assistant over notes and pinned clips (#1293); off until turned on. */
     val assist: NotesAssistSettings = NotesAssistSettings(),
     /**

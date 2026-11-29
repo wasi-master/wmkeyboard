@@ -30,6 +30,8 @@ The panel takes the whole keyboard, the toolbar's row included, so the notes get
 
 A note in the list opens when you tap it. If you mostly use notes to type saved text into other apps, turn on <SettingsPath path="Tools / Notes / Tap a note to insert it" />: a tap then types the note into the field, the same as its **Insert** button. To open a note with that on, hold it to show its buttons and tap it again.
 
+To write in your notes more than you read them, turn on <SettingsPath path="Tools / Notes / Open notes in the editor" />. A note then opens in the editor straight away, at its top, and **Done** and **Cancel** go back to the list. In rich text the editor already shows the note as it reads, so there is no reading view to pass through first. **Insert**, **Copy** and **Share** are on the note's buttons when you hold it in the list. A locked note, one in the trash and one too long for the keyboard's editor still open to read.
+
 ### Quick note
 
 The **Quick note** action opens the panel straight on a new note, with the keys already typing into its body, so a thought goes down in one press. Bind it to a flick, a key's long press, a toolbar button's hold or the floating button. It's an action rather than a tool, so it never shows on the toolbar or in the toolbox: you'll find it under **Other** in those pickers. Fire it again while the note is up to close the panel.
@@ -65,6 +67,16 @@ Notes open in the **rich text** editor: a note looks the way it reads while you 
 Type `/` at the start of an empty line and the row turns into the slash list: Title, Subtitle, Heading, Body, Quote, the lists, To-dos, Divider, Table, and the picture tools. Keep typing to narrow it, `/ta` for the table, and tap one: the `/` and what you typed after it go, and the style goes on the line.
 
 The rich text is still Markdown underneath. What Markdown has no sign for (underline, colours, highlight colours, fonts and sizes) is kept as a few HTML tags that Markdown allows inside a line, such as `<span style="color:#e53935">red</span>`, which Obsidian and other Markdown apps show the same way. Search, the notes assistant, the clipboard's note search, exports as plain text, Copy and Insert all use the words without those tags. A note you open and don't format is never rewritten. <SettingsPath path="Tools / Notes / Note editor" /> picks **Markdown** instead, and the editor's last chip (**Edit as Markdown**, or **Edit as rich text** in the Markdown editor) switches one note for that visit.
+
+Markdown you type by hand works the same way: the signs take effect as you type them, so `## Groceries` at the start of a line becomes a heading where it is. There is no separate preview to switch to.
+
+### Folding sections
+
+A heading with something under it has an arrow at its right edge, in the rich text editor and in the reading view. Press the arrow to fold the section, which hides everything up to the next heading of the same size or larger, and press it again to open it. It works for all six sizes of heading, so folding a `#` heading hides the `##` ones under it too. If the cursor gets into a folded section, for example when you open a search result in it, the section opens.
+
+Folding only changes how the note looks. The note's text stays the same, so copies, exports, sync and backups always have all of it. Each phone remembers what you folded on it. The note's menu in the settings app has **Fold all sections** and **Unfold all sections**. The Markdown editor shows the note as plain text and has no arrows. <SettingsPath path="Tools / Notes / Fold sections" /> turns folding off; it's on by default.
+
+<SettingsPath path="Tools / Notes / Keep the heading in view" /> keeps the heading you have scrolled past in a bar at the top, until the next heading comes up. **Over lists** shows the bar only while you scroll a list, which helps in a long list where the heading says what it's for. **Always** shows it everywhere. Press the bar to go back to the heading. It's off by default, because the bar takes one line of the keyboard's editor.
 
 ### The Markdown editor
 

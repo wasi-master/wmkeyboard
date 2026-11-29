@@ -228,6 +228,10 @@
     <string name="notes_rich_scan_text">Scan text</string>
     <string name="notes_rich_more">More</string>
     <string name="notes_rich_rearrange">Rearrange</string>
+    <string name="notes_fold_all_action">Fold all sections</string>
+    <string name="notes_unfold_all_action">Unfold all sections</string>
+    <string name="notes_fold_action">Fold %1$s</string>
+    <string name="notes_unfold_action">Unfold %1$s</string>
     <string name="notes_rich_rearrange_picture">Picture</string>
     <string name="notes_rich_rearrange_code">Code</string>
     <string name="notes_rich_rearrange_empty">Empty line</string>

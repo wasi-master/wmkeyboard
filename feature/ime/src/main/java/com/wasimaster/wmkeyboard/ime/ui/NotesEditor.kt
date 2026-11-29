@@ -115,10 +115,12 @@ internal fun NotesEditor(
                 .padding(horizontal = 10.dp, vertical = 6.dp),
         ) {
             val rich = NoteRichInput.rich(edit, state.settings.notes.editor == NoteEditorKind.RICH)
-            if (rich && edit.focused == NoteEditField.BODY) {
+            // Its folds and the heading kept in view (#1588).
+            val look = if (rich) rememberNoteFieldLook(edit.id, edit.bodyDraft, state.settings.notes) else null
+            if (look != null && edit.focused == NoteEditField.BODY) {
                 // The note as it will read (#1586): the keys still type into its Markdown.
                 NoteRichField(
-                    text = edit.bodyDraft,
+                    source = edit.bodyDraft,
                     placeholder = stringResource(R.string.ime_notes_body_hint),
                     textColor = MaterialTheme.colorScheme.onSurface,
                     placeholderColor = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -126,8 +128,9 @@ internal fun NotesEditor(
                     accent = kb.accent,
                     codeBackground = kb.chip,
                     onTaskToggle = { line -> callbacks.onTaskToggle(edit.id, line) },
+                    look = look,
                 )
-            } else if (rich) {
+            } else if (look != null) {
                 if (edit.bodyDraft.isEmpty()) {
                     Text(
                         stringResource(R.string.ime_notes_body_hint),
@@ -138,7 +141,7 @@ internal fun NotesEditor(
                     )
                 } else {
                     NoteRichStatic(
-                        text = edit.bodyDraft,
+                        look = look,
                         textColor = MaterialTheme.colorScheme.onSurface,
                         dimColor = kb.secondaryText,
                         accent = kb.accent,

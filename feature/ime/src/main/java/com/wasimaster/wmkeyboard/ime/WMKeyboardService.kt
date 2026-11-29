@@ -12559,7 +12559,10 @@ open class WMKeyboardService : InputMethodService() {
         parkTool()
         // The note editor gives the keys back with the window too (#560); its
         // draft is written first, so nothing typed is lost.
-        if (_uiState.value.notes.editing != null) notesFlushEdit(leaveEditor = true)
+        if (_uiState.value.notes.editing != null) {
+            notesFlushEdit(leaveEditor = true)
+            leaveNoteUnread()
+        }
         // A word still composing settles into the field as typed. Leaving the
         // editor's region active while our mirror is wiped on the next
         // onStartInputView meant the first keystroke after a hide→reshow
@@ -57303,11 +57306,31 @@ open class WMKeyboardService : InputMethodService() {
                 ?: if (_uiState.value.settings.notes.panelOpensOn == NotesPanelStart.LAST_NOTE) noteStore.lastEdited()?.id else null
             notes.copy(open = start, readExpanded = false)
         }
+        _uiState.value.notes.open?.takeIf(::noteOpensInEditor)?.let { onNoteEditStart(it, line = 0) }
+    }
+
+    /**
+     * Open notes in the editor (#1588): whether the note with [id], opened in
+     * the keyboard's panel, goes straight to its editor. Not one the editor
+     * can't take, and not in the floating box, which has no keys of its own.
+     */
+    private fun noteOpensInEditor(id: Long): Boolean {
+        val state = _uiState.value
+        if (!state.settings.notes.openInEditor || state.panel != PanelMode.NOTES) return false
+        val note = noteStore.item(id) ?: return false
+        return !note.locked && !note.inTrash && note.body.length <= NoteEdit.EDITOR_MAX_LENGTH
+    }
+
+    /** With that on, leaving a note's editor goes back to the list, never to the reading view. */
+    private fun leaveNoteUnread() {
+        val notes = _uiState.value.notes
+        if (notes.editing == null && notes.open?.let(::noteOpensInEditor) == true) publishNotes { it.copy(open = null) }
     }
 
     /** Leaving the panel: the draft is written, and the editor, search, confirmation and Undo bar go. */
     private fun notesLeavePanel() {
         notesFlushEdit(leaveEditor = true)
+        leaveNoteUnread()
         notesUndoJob?.cancel()
         notesUndoJob = null
         notesConfirmJob?.cancel()
@@ -57387,6 +57410,11 @@ open class WMKeyboardService : InputMethodService() {
     }
 
     fun onNoteOpen(id: Long) {
+        if (noteOpensInEditor(id)) {
+            // At the top, as a note is read from.
+            onNoteEditStart(id, line = 0)
+            return
+        }
         vibrate()
         if (noteStore.item(id) == null) return
         publishNotes { it.copy(open = id, readExpanded = false, readFrom = null, held = null, confirm = null) }
@@ -57575,6 +57603,7 @@ open class WMKeyboardService : InputMethodService() {
         if (_uiState.value.notes.editing?.focused == NoteEditField.TAG) onNoteTagCommit()
         val edit = _uiState.value.notes.editing
         notesFlushEdit(leaveEditor = true)
+        leaveNoteUnread()
         if (edit != null && edit.isNew && edit.blank) toast(R.string.ime_notes_empty_discarded)
         _uiState.update { it.copy(panelFocus = null) }
     }
@@ -57592,6 +57621,7 @@ open class WMKeyboardService : InputMethodService() {
         }
         saveNotesSoon()
         publishNotes { it.copy(editing = null, open = if (edit.isNew) null else it.open) }
+        leaveNoteUnread()
         _uiState.update { it.copy(panelFocus = null) }
     }
 

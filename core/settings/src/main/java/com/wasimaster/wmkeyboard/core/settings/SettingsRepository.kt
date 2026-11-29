@@ -14881,6 +14881,9 @@ class SettingsRepository(private val context: Context) {
         private val NOTES_KEEP_TOOLBAR = booleanPreferencesKey("notes_keep_toolbar")
         private val NOTES_TAP_INSERTS = booleanPreferencesKey("notes_tap_inserts")
         private val NOTES_EDITOR = stringPreferencesKey("notes_editor")
+        private val NOTES_OPEN_IN_EDITOR = booleanPreferencesKey("notes_open_in_editor")
+        private val NOTES_FOLD_HEADINGS = booleanPreferencesKey("notes_fold_headings")
+        private val NOTES_STICKY_HEADINGS = stringPreferencesKey("notes_sticky_headings")
         private val NOTES_ASSIST = booleanPreferencesKey("notes_assist")
         private val NOTES_ASSIST_HEADINGS = booleanPreferencesKey("notes_assist_headings")
         private val NOTES_ASSIST_SUMMARIES = booleanPreferencesKey("notes_assist_summaries")
@@ -18046,6 +18049,11 @@ class SettingsRepository(private val context: Context) {
             keepToolbar = p[NOTES_KEEP_TOOLBAR] ?: defaults.notes.keepToolbar,
             tapInserts = p[NOTES_TAP_INSERTS] ?: defaults.notes.tapInserts,
             editor = p[NOTES_EDITOR]?.let { runCatching { NoteEditorKind.valueOf(it) }.getOrNull() } ?: defaults.notes.editor,
+            openInEditor = p[NOTES_OPEN_IN_EDITOR] ?: defaults.notes.openInEditor,
+            foldHeadings = p[NOTES_FOLD_HEADINGS] ?: defaults.notes.foldHeadings,
+            stickyHeadings = p[NOTES_STICKY_HEADINGS]
+                ?.let { runCatching { NoteStickyHeadings.valueOf(it) }.getOrNull() }
+                ?: defaults.notes.stickyHeadings,
             assist = NotesAssistSettings(
                 enabled = p[NOTES_ASSIST] ?: defaults.notes.assist.enabled,
                 headings = p[NOTES_ASSIST_HEADINGS] ?: defaults.notes.assist.headings,
@@ -20320,6 +20328,9 @@ class SettingsRepository(private val context: Context) {
     suspend fun setNotesKeepToolbar(value: Boolean) = editPrefs { it[NOTES_KEEP_TOOLBAR] = value }
     suspend fun setNotesTapInserts(value: Boolean) = editPrefs { it[NOTES_TAP_INSERTS] = value }
     suspend fun setNotesEditor(value: NoteEditorKind) = editPrefs { it[NOTES_EDITOR] = value.name }
+    suspend fun setNotesOpenInEditor(value: Boolean) = editPrefs { it[NOTES_OPEN_IN_EDITOR] = value }
+    suspend fun setNotesFoldHeadings(value: Boolean) = editPrefs { it[NOTES_FOLD_HEADINGS] = value }
+    suspend fun setNotesStickyHeadings(value: NoteStickyHeadings) = editPrefs { it[NOTES_STICKY_HEADINGS] = value.name }
 
     /**
      * One change to the notes assistant's settings (#1293), applied to what

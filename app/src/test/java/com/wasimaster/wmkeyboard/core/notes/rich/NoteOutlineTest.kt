@@ -39,9 +39,40 @@ class NoteOutlineTest {
         assertEquals(setOf(1, 3), NoteOutline.carry(before, "new\n$before", setOf(0, 2)))
         assertEquals(setOf(0, 3), NoteOutline.carry(before, "# One\na\nmore\n# Two\nb", setOf(0, 2)))
         assertEquals(setOf(0, 2), NoteOutline.carry(before, "$before\nc", setOf(0, 2)))
-        // A heading written again, or made plain, opens.
-        assertEquals(setOf(2), NoteOutline.carry(before, "# Won\na\n# Two\nb", setOf(0, 2)))
+        // Its words can be edited folded; made plain, or with a new line under it, it opens.
+        assertEquals(setOf(0, 2), NoteOutline.carry(before, "# Won\na\n# Two\nb", setOf(0, 2)))
         assertEquals(setOf(0), NoteOutline.carry(before, "# One\na\nTwo\nb", setOf(0, 2)))
+        assertEquals(setOf(3), NoteOutline.carry(before, "# One\n\na\n# Two\nb", setOf(0, 2)))
+        assertEquals(setOf(1, 3), NoteOutline.carry(before, "\n$before", setOf(0, 2)))
+    }
+
+    @Test fun goingToAFoldedLineOpensWhatHidesIt() {
+        val lines = NoteMarkup.lines(note)
+        assertEquals(setOf(1, 4), NoteOutline.hiding(lines, setOf(1, 4, 7), 5))
+        assertEquals(setOf(1), NoteOutline.hiding(lines, setOf(1, 7), 2))
+        assertEquals(emptySet<Int>(), NoteOutline.hiding(lines, setOf(1, 7), 6))
+        assertEquals(emptySet<Int>(), NoteOutline.hiding(lines, setOf(4), 2))
+    }
+
+    @Test fun foldsAreKeptByHeadingAndSurviveAnEditElsewhere() {
+        val before = "# One\na\n# Same\nb\n# Same\nc"
+        val keys = NoteOutline.foldKeys(before, NoteMarkup.lines(before), setOf(0, 4))
+        val after = "first\n\n$before"
+        assertEquals(setOf(2, 6), NoteOutline.foldedBy(after, NoteMarkup.lines(after), keys))
+        assertEquals(emptySet<Int>(), NoteOutline.foldedBy("# Other", NoteMarkup.lines("# Other"), keys))
+    }
+
+    @Test fun aHeadingStaysOverItsLinesOrOnlyItsLists() {
+        val text = "# One\nintro\n\n- a\n- b\n\n# Two\ntext\n## Under\n1. x\n\nafter\n\n* y"
+        val lines = NoteMarkup.lines(text)
+        assertEquals(
+            listOf(NoteOutline.Sticky(0, 1, 5), NoteOutline.Sticky(6, 7, 7), NoteOutline.Sticky(8, 9, 13)),
+            NoteOutline.stickies(text, lines, listsOnly = false),
+        )
+        assertEquals(
+            listOf(NoteOutline.Sticky(0, 3, 4), NoteOutline.Sticky(8, 9, 9), NoteOutline.Sticky(8, 13, 13)),
+            NoteOutline.stickies(text, lines, listsOnly = true),
+        )
     }
 
     @Test fun aListIsItsItemsTheirTextAndTheBlankLinesBetween() {

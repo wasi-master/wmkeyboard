@@ -199,5 +199,7 @@
     <string name="ime_notes_rich_move_down">Move down</string>
     <string name="ime_notes_rich_edit_markdown">Edit as Markdown</string>
     <string name="ime_notes_rich_edit_rich">Edit as rich text</string>
+    <string name="ime_notes_fold_desc">Fold this section</string>
+    <string name="ime_notes_unfold_desc">Unfold this section</string>
 
 </resources>
