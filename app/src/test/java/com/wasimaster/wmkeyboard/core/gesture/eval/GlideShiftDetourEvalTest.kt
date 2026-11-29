@@ -57,16 +57,27 @@ class GlideShiftDetourEvalTest {
         const val SEED = 42L
 
         /**
-         * Enough strokes that [TOLERANCE] is about three standard errors at
-         * every level. At 300 the error was .015 to .026, so one draw of cases
-         * against another moved CLEAN between .89 and .94 on an unchanged
-         * decoder; the 2026-10-19 rescale of en.txt redrew the cases and read
-         * as a regression it was not.
+         * One draw of 1200 against another still moves a level by a standard
+         * deviation of up to .016, so cases come from [SwipeCorpus.steady]
+         * and a word list edit doesn't redraw them. Until 2026-11-29 they
+         * came from one random stream, and it did. The 2026-10-19 rescale of
+         * en.txt read as a regression at 300 strokes, and taking 228 subtitle
+         * fragments out of it (8bbdbf3c7, 0.3 % of the weight drawn from) did
+         * at 1200: TYPICAL mid-word .8017 -> .7533. The decoder had not
+         * changed. On the old draw it read all 4800 strokes as before, and
+         * the new list lost only the strokes of words it no longer has.
+         * The same edit now redraws 13 of the 4800, loses none of the rest,
+         * and moves no level by more than .0042.
          */
         const val CASES_PER_LEVEL = 1200
 
-        /** A floor is the measured number less this; a change that drops below it fails. */
-        const val TOLERANCE = 0.03
+        /**
+         * A score may fall this far below its measured floor. It was .03
+         * while a list edit redrew the cases. At .01, as in
+         * [GestureEvalBaseline], no level passes at a lower score than it
+         * needed before its floor was re-measured on the steady cases.
+         */
+        const val TOLERANCE = 0.01
 
         /**
          * Measured 2026-10-21, English/QWERTY, the shipped 17k list after its
@@ -97,14 +108,21 @@ class GlideShiftDetourEvalTest {
         val FLOORS = mapOf(
             // Re-measured 2026-11-03: the real-swipe tuning (d0020afce) gave up
             // about the same on these synthetic strokes as on GestureEvalBaseline's.
-            SwipeCorpus.Noise.CLEAN to Floors(cut = 0.8875, endCut = 0.8525),
-            SwipeCorpus.Noise.LIGHT to Floors(cut = 0.8508, endCut = 0.8283),
-            SwipeCorpus.Noise.TYPICAL to Floors(cut = 0.7917, endCut = 0.7567),
-            SwipeCorpus.Noise.SLOPPY to Floors(cut = 0.6408, endCut = 0.6317),
+            // Re-measured 2026-11-29 on the steady cases. The floors before were
+            // one draw of the old ones: .8875 / .8508 / .7917 / .6408 mid-word and
+            // .8525 / .8283 / .7567 / .6317 ending on the key. The tuning they
+            // were measured with (a pause at 0.9 and a loop at 1.1, before
+            // ee026709a) reads .9017 / .8383 / .7650 / .6575 and .8625 / .7933 /
+            // .7508 / .6450 on these cases, so only the last, SLOPPY ending on
+            // the key, reads lower now, by .0033.
+            SwipeCorpus.Noise.CLEAN to Floors(cut = 0.9050, endCut = 0.8667),
+            SwipeCorpus.Noise.LIGHT to Floors(cut = 0.8475, endCut = 0.8083),
+            SwipeCorpus.Noise.TYPICAL to Floors(cut = 0.7767, endCut = 0.7592),
+            SwipeCorpus.Noise.SLOPPY to Floors(cut = 0.6625, endCut = 0.6417),
         )
 
-        /** Per-letter capitals on the right letter, over every level, measured .9117. */
-        const val LETTER_FLOOR = 0.9117
+        /** Per-letter capitals on the right letter, over every level, measured .9238. */
+        const val LETTER_FLOOR = 0.9238
 
         /** `SwipeCorpus`'s tremor: correlation over ~10 samples, stationary σ as asked. */
         const val TREMOR_RHO = 0.9f
@@ -278,8 +296,7 @@ class GlideShiftDetourEvalTest {
         val sources = trie.walkers().map {
             FuzzyBeamSearch.WalkSource(it, 0.0, FuzzyBeamSearch.Tier.DICTIONARY)
         }
-        val corpus = SwipeCorpus(SEED, grid = grid)
-        val random = Random(SEED)
+        val sampled = EvalSampling.entries(english)
 
         println()
         println("Shift detour on en/qwerty, $CASES_PER_LEVEL strokes a level; top-1")
@@ -293,7 +310,11 @@ class GlideShiftDetourEvalTest {
         val byNoise = LinkedHashMap<SwipeCorpus.Noise, Counts>()
         for (noise in SwipeCorpus.Noise.entries) {
             val counts = Counts()
-            for (case in corpus.generate(EvalSampling.entries(english), noise, CASES_PER_LEVEL)) {
+            val cases = SwipeCorpus.steady(sampled, noise, CASES_PER_LEVEL, SEED, grid)
+            for ((n, case) in cases.withIndex()) {
+                // Each case its own stream too, or one changed word would move
+                // the detour of every case after it.
+                val random = Random(EvalSampling.mix(SwipeCorpus.steadySeed(SEED, noise, n)))
                 val visits = visitsOf(case.intended)
                 val k = random.nextInt(visits.size)
                 val jitter = noise.profile.jitter

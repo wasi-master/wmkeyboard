@@ -584,6 +584,45 @@ class SwipeCorpus(
     }
 
     companion object {
+        /**
+         * [count] cases at [noise] that a word list edit leaves alone, for an
+         * eval held to a floor. Case `n` is a word from
+         * [EvalSampling.SteadyDraw] and a stroke from a corpus of its own,
+         * both seeded by [steadySeed], so an edit changes only the cases whose
+         * word it changed. In [generate] one changed word moves the random
+         * stream under every case after it.
+         *
+         * A stroke that comes out too short to be one is drawn again for the
+         * same word, so case `n` is always draw `n`.
+         */
+        fun steady(
+            entries: List<Pair<String, Int>>,
+            noise: Noise,
+            count: Int,
+            seed: Long = 42L,
+            grid: GlideGrid = GlideGrid.of(BuiltInLayouts.QWERTY),
+        ): List<Case> {
+            val shared = SwipeCorpus(seed, grid = grid)
+            val words = EvalSampling.SteadyDraw(
+                entries.filter { shared.usable(it) && (shared.anchorsOf(it.first)?.size ?: 0) >= 2 },
+            )
+            return List(count) { n ->
+                val caseSeed = steadySeed(seed, noise, n)
+                val word = words.word(caseSeed)
+                val path = (1L..STEADY_TRIES).firstNotNullOfOrNull { attempt ->
+                    SwipeCorpus(EvalSampling.mix(caseSeed + attempt), grid = grid).swipe(word, noise.profile)
+                } ?: error("could not draw '$word'")
+                Case(word, path, previous = null, noise)
+            }
+        }
+
+        /** The seed of case [n] of [steady], for what an eval adds to that case. */
+        fun steadySeed(seed: Long, noise: Noise, n: Int): Long =
+            EvalSampling.mix(EvalSampling.mix(EvalSampling.mix(seed) + noise.ordinal) + n)
+
+        /** Strokes tried for one word in [steady] before its word is called undrawable. */
+        private const val STEADY_TRIES = 100L
+
         /** Pixels per key, matching the synthetic grid in `GestureDecoderTest`. */
         const val KEY_WIDTH = 60f
 
