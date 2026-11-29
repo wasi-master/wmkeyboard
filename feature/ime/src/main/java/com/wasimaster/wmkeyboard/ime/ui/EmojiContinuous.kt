@@ -1,28 +1,31 @@
 package com.wasimaster.wmkeyboard.ime.ui
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.DeleteSweep
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -275,7 +278,7 @@ private fun SectionHeader(title: String, onClear: (() -> Unit)?) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(SectionHeaderHeight)
+            .heightIn(min = SectionHeaderHeight)
             .padding(start = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -288,17 +291,43 @@ private fun SectionHeader(title: String, onClear: (() -> Unit)?) {
             overflow = TextOverflow.Ellipsis,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        if (onClear != null) {
-            TextButton(onClick = onClear) {
-                Icon(Icons.Outlined.DeleteSweep, contentDescription = null, modifier = Modifier.size(16.dp))
-                Box(modifier = Modifier.width(4.dp))
-                Text(stringResource(R.string.ime_emoji_clear_recents), fontSize = 12.sp)
-            }
-        }
+        if (onClear != null) SectionClearButton(onClear)
     }
 }
 
-/** A heading's height: a line of small text with room above it, short of a row of emoji. */
+/**
+ * Clears the history, from its heading. As tall as the heading and no taller
+ * than its words need: a Material button keeps 16 dp of its height as padding,
+ * which left 12 dp of the heading for a 20 sp line and cut the words off
+ * (#1636). A finger still has the 48 dp every Compose button gets.
+ */
+@Composable
+private fun SectionClearButton(onClear: () -> Unit) {
+    val colour = MaterialTheme.colorScheme.primary
+    Row(
+        modifier = Modifier
+            .heightIn(min = SectionHeaderHeight)
+            .clip(RoundedCornerShape(SectionHeaderHeight / 2))
+            .clickable(role = Role.Button, onClick = onClear)
+            .padding(horizontal = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Icons.Outlined.DeleteSweep, contentDescription = null, tint = colour, modifier = Modifier.size(16.dp))
+        Box(modifier = Modifier.width(4.dp))
+        Text(
+            stringResource(R.string.ime_emoji_clear_recents),
+            color = colour,
+            fontSize = 12.sp,
+            // The style a Material button gives its label, as on the Recent page.
+            style = MaterialTheme.typography.labelLarge,
+        )
+    }
+}
+
+/**
+ * A heading's height: a line of small text with room above it, short of a row
+ * of emoji. A large font makes it taller, so its words are never cut off.
+ */
 private val SectionHeaderHeight = 28.dp
 
 /** A tab's spoken name, which the continuous list also prints as the section's heading. */

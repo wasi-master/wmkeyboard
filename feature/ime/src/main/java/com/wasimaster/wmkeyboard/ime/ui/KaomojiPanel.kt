@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -295,7 +296,7 @@ internal fun KaomojiTagStrip(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(KaomojiStripHeight),
+            .heightIn(min = KaomojiStripHeight),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         for (item in leading) KaomojiIconButton(item)
@@ -323,7 +324,7 @@ private fun KaomojiChip(label: String, selected: Boolean, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     Box(
         modifier = Modifier
-            .height(28.dp)
+            .heightIn(min = 28.dp)
             .background(if (selected) colors.primary.copy(alpha = 0.16f) else Color.Transparent, RoundedCornerShape(14.dp))
             .border(
                 1.dp,
@@ -870,7 +871,7 @@ private fun KaomojiEditorBody(ui: KaomojiUi, edit: KaomojiEdit, act: (KaomojiAct
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(KaomojiStripHeight)
+                .heightIn(min = KaomojiStripHeight)
                 .horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -929,7 +930,7 @@ private fun KaomojiRenameBody(ui: KaomojiUi, act: (KaomojiAction) -> Unit, typed
 /** Width of the edit rail. */
 private val KaomojiRailWidth = 40.dp
 
-/** Height of the tag strip. */
+/** Height of the tag strip, which a large font makes taller (#1636). */
 internal val KaomojiStripHeight = 36.dp
 
 /** The grid's column; a kaomoji takes enough of them for [KaomojiWide], an emoticon for [EmoticonWide]. */
