@@ -211,11 +211,17 @@ class PluginFileTest {
     fun `an unknown permission is refused at import`() {
         val bytes = rawArchive(
             PluginFile.MANIFEST to
-                PluginManifestCodec.encode(manifest(permissions = listOf("clipboard.read")))
+                PluginManifestCodec.encode(manifest(permissions = listOf("keystrokes.read")))
                     .toByteArray(),
             "main.py" to "x = 1".toByteArray(),
         )
-        assertTrue(import(bytes, store()) is PluginImportResult.Rejected)
+        val store = store()
+        val result = import(bytes, store) as PluginImportResult.Rejected
+        assertEquals(
+            PluginText.Resource(R.string.core_plugins_reject_unknown_permission, "keystrokes.read", "Demo"),
+            result.reasonText,
+        )
+        assertTrue(store.plugins().isEmpty())
     }
 
     // ---- hostile archives ----------------------------------------------

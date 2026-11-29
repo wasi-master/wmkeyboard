@@ -228,7 +228,7 @@ class PluginStoreTest {
         assertEquals(listOf("Todo List"), store.retiredNames())
         // Everything else in the index is kept, and the index is rewritten in the new format.
         assertTrue(store.subsystemEnabled())
-        assertTrue(File(dir, "plugins.json").readText().contains("\"version\":2"))
+        assertTrue(File(dir, "plugins.json").readText().contains("\"version\":3"))
     }
 
     @Test

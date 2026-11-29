@@ -88,6 +88,8 @@ class PluginRuntimeTest {
                 id = id,
                 name = "Demo",
                 pluginVersion = "1.0.0",
+                // These scripts use the API 4 globals, `wm` and `ui`; left out, the level is this build's.
+                apiVersion = PluginManifestCodec.PYTHON_ONLY_API,
                 permissions = permissions,
             ),
             script,

@@ -100,8 +100,13 @@ object PluginLocales {
         return null
     }
 
-    /** The languages the user reads, in order: the app's own choice first, as Android reports it. */
+    /**
+     * The languages the user reads, in order: the app's own choice first, as
+     * Android reports it. JVM unit tests run real plugins too, and `LocaleList`
+     * is only a stub there, so they read the JVM's own language.
+     */
     fun preferred(): List<Locale> {
+        if (PythonNative.onJvm) return listOf(Locale.getDefault())
         val list = android.os.LocaleList.getAdjustedDefault()
         return (0 until list.size()).map { list[it] }
     }

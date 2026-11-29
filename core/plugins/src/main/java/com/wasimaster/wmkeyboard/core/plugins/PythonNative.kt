@@ -64,7 +64,7 @@ object PythonNative {
     }
 
     // ART reports itself as Dalvik; Robolectric and plain JUnit run on a desktop JVM.
-    private val onJvm: Boolean = System.getProperty("java.vm.name") != "Dalvik"
+    internal val onJvm: Boolean = System.getProperty("java.vm.name") != "Dalvik"
 
     private val jvmLoaded: Boolean by lazy { runCatching { load() }.isSuccess }
 
