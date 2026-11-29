@@ -37288,7 +37288,9 @@ open class WMKeyboardService : InputMethodService() {
             if (caretWord?.start != start) return@launch
             if (offered.isEmpty()) return@launch
             glideSearchOffer = GlideSearchOffer(rejected, start, stroke, offered)
-            _uiState.update { it.copy(suggestions = offered, glideSearchChip = null) }
+            _uiState.update {
+                it.copy(suggestions = offered, stripOffers = it.stripOffers.copy(glideSearchChip = null))
+            }
         }
     }
 
