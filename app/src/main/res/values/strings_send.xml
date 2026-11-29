@@ -2,6 +2,8 @@
 <!-- The Send files tool (#729): its settings pages, its two screens, and the share sheet entry. -->
 <resources>
     <string name="send_share_label">Send with WM Keyboard</string>
+    <!-- The same entry while About › Short app name is on. WMK is a name: do not translate it. -->
+    <string name="send_share_label_short">Send with WMK</string>
 
     <!-- Tool page -->
     <string name="send_server_group">Send server</string>

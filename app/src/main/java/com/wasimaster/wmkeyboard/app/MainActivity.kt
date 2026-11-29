@@ -3552,9 +3552,10 @@ private fun HomeScreen(
     // inside it, so it is centred rather than hung off the bar's left edge.
     // Once there is nothing to set up, the card saying so would be a whole
     // card spent on good news — it becomes a line under the heading instead.
+    val shortName = remember(context, LauncherName.changes) { LauncherName.isShort(context) }
     Box {
         WmScreen(
-            title = stringResource(R.string.app_name),
+            title = stringResource(if (shortName) R.string.app_name_short else R.string.app_name),
             route = "home",
             centerTitle = true,
             subtitle = if (setup.ready) stringResource(R.string.home_active_subtitle) else null,

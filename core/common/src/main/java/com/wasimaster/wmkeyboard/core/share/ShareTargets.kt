@@ -7,6 +7,7 @@ import android.content.pm.PackageManager
 import android.content.pm.ResolveInfo
 import android.net.Uri
 import android.os.Build
+import com.wasimaster.wmkeyboard.core.util.AppName
 
 /**
  * One activity that takes a share (#970): an app's "Send", "Save to Drive",
@@ -20,8 +21,11 @@ data class ShareTarget(
     /** The app's name; the same as [label] for most apps. */
     val appLabel: String = label,
 ) {
-    /** What the pinned and recent lists store. Activity names never contain a slash. */
-    val key: String get() = "$packageName/$activityName"
+    /**
+     * What the pinned and recent lists store. Activity names never contain a
+     * slash. The app's own entries keep one key under either of its names.
+     */
+    val key: String get() = "$packageName/${AppName.storedClass(activityName)}"
 }
 
 /** What the share sheet shows, in order: the pinned and recent row, then every target. */
@@ -61,6 +65,7 @@ object ShareTargets {
     /** Every activity that takes [send], deduplicated, in the package manager's order. */
     fun query(context: Context, send: Intent): List<ShareTarget> {
         val pm = context.packageManager
+        val shortName = AppName.isShort(context)
         // The probe is the share without anything pointing it at one app.
         val probe = Intent(send).setComponent(null).setPackage(null)
         val infos: List<ResolveInfo> = runCatching {
@@ -78,8 +83,12 @@ object ShareTargets {
             if (!activity.exported && activity.packageName != context.packageName) return@mapNotNull null
             val label = runCatching { info.loadLabel(pm).toString() }.getOrNull()?.takeIf { it.isNotBlank() }
                 ?: activity.packageName
-            val appLabel = runCatching { activity.applicationInfo.loadLabel(pm).toString() }.getOrNull()
-                ?.takeIf { it.isNotBlank() } ?: label
+            val appLabel = if (shortName && activity.packageName == context.packageName) {
+                AppName.SHORT
+            } else {
+                runCatching { activity.applicationInfo.loadLabel(pm).toString() }.getOrNull()
+                    ?.takeIf { it.isNotBlank() } ?: label
+            }
             ShareTarget(activity.packageName, activity.name, label, appLabel)
         }.distinctBy { it.key }
     }

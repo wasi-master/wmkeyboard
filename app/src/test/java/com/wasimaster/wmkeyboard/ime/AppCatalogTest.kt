@@ -162,6 +162,21 @@ class AppCatalogTest {
     }
 
     @Test
+    fun `the list is stale once an app's entry point is switched`() {
+        val listed = listOf(
+            LauncherApp("com.wm", "WM Keyboard", "com.wm.LauncherFullName"),
+            LauncherApp("com.wm", "WM Keyboard", "com.wm.Work", profile = 10),
+        )
+        assertEquals(true, AppCatalog.entryChanged(listed, "com.wm", listOf("com.wm.LauncherFullName")))
+        // The whole app turned off or on.
+        assertEquals(true, AppCatalog.entryChanged(listed, "com.wm", listOf("com.wm")))
+        // A receiver, a share target, or the entry of the copy in the work profile.
+        assertEquals(false, AppCatalog.entryChanged(listed, "com.wm", listOf("com.wm.Receiver", "com.wm.Work")))
+        // Not listed: only a look at the package can say.
+        assertEquals(null, AppCatalog.entryChanged(listed, "com.other", listOf("com.other.Main")))
+    }
+
+    @Test
     fun `category groups name by title and skip apps without one`() {
         val catalog = listOf(
             LauncherApp("g.one", "Chess", "g.one.Main", category = 0),

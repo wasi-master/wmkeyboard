@@ -8,6 +8,10 @@ import android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DEFAULT
 import android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED
 import android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED
 import android.content.pm.PackageManager.DONT_KILL_APP
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
+import com.wasimaster.wmkeyboard.core.util.AppName
 
 /**
  * Which name the launcher shows under the app icon: "WM Keyboard", or "WMK"
@@ -17,7 +21,8 @@ import android.content.pm.PackageManager.DONT_KILL_APP
  * is fixed at build time. So the launcher entry is not MainActivity but one of
  * two `<activity-alias>`es of it, one per name, and at most one of them is
  * enabled. The application label, which Android's app settings, the keyboard
- * list and the stores read, is never touched.
+ * list and the stores read, is never touched. The entries other apps list
+ * under the app's name follow it the same way; see [AppName].
  *
  * The component states *are* the setting. PackageManager keeps them across
  * updates and reboots, so there is no preference behind them that could
@@ -58,6 +63,10 @@ internal object LauncherName {
     /** The About rows' title resource names, so a restart lands on the row. */
     private const val NAME_ROW = "about_launcher_name_title"
     private const val SHOWN_ROW = "about_launcher_shown_title"
+
+    /** Bumped by every change, for a screen that shows the name and is still up. */
+    var changes by mutableIntStateOf(0)
+        private set
 
     fun isShort(context: Context): Boolean =
         state(context, SHORT_ALIAS) != COMPONENT_ENABLED_STATE_DEFAULT
@@ -110,8 +119,11 @@ internal object LauncherName {
         for ((alias, state) in closing) {
             packageManager.setComponentEnabledSetting(ComponentName(context, alias), state, DONT_KILL_APP)
         }
+        // The share sheet's and the selection menu's entries take the name too.
+        AppName.follow(context)
         // The icon's menu names the entry it hangs off, which just changed.
         AppIconMenu.publish(context)
+        changes++
     }
 
     private fun state(context: Context, alias: String): Int =

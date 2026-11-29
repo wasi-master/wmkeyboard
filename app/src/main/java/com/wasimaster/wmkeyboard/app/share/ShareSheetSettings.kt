@@ -21,6 +21,7 @@ import com.wasimaster.wmkeyboard.app.SettingsGroup
 import com.wasimaster.wmkeyboard.app.ToggleSetting
 import com.wasimaster.wmkeyboard.core.settings.SettingsDefaults
 import com.wasimaster.wmkeyboard.core.settings.SettingsRepository
+import com.wasimaster.wmkeyboard.core.util.AppName
 import kotlinx.coroutines.launch
 
 /** The route of Advanced › Share sheet (#970). */
@@ -71,7 +72,8 @@ internal fun ShareSheetSettingsScreen(
                 val pm = context.packageManager
                 share.pinned.associateWith { key ->
                     runCatching {
-                        pm.getActivityInfo(ComponentName.unflattenFromString(key)!!, 0).loadLabel(pm).toString()
+                        val component = AppName.current(context, ComponentName.unflattenFromString(key)!!)
+                        pm.getActivityInfo(component, 0).loadLabel(pm).toString()
                     }.getOrDefault(key.substringBefore('/'))
                 }
             }

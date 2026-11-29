@@ -7,6 +7,7 @@ import com.wasimaster.wmkeyboard.core.debug.DebugLog
 import com.wasimaster.wmkeyboard.core.directboot.DirectBoot
 import com.wasimaster.wmkeyboard.core.settings.SettingsRepository
 import com.wasimaster.wmkeyboard.core.settings.ToolbarTool
+import com.wasimaster.wmkeyboard.core.util.AppName
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -27,7 +28,6 @@ import kotlinx.coroutines.launch
  * which can happen on the Tools screen, in a restored backup or in a sync.
  */
 internal object TextActionsSelectionMenu {
-    const val ACTIONS_ALIAS = "com.wasimaster.wmkeyboard.app.TextActionsSelectionMenu"
     const val TRANSLATE_ALIAS = "com.wasimaster.wmkeyboard.app.TranslateSelectionMenu"
 
     private val scope = CoroutineScope(
@@ -43,6 +43,8 @@ internal object TextActionsSelectionMenu {
         started = true
         val app = context.applicationContext
         scope.launch {
+            // A short name picked before these entries could follow it.
+            AppName.follow(app)
             repository.settings
                 // Before the first unlock the store reads as the defaults,
                 // which would put back an entry the user took out.
@@ -53,7 +55,8 @@ internal object TextActionsSelectionMenu {
                 }
                 .distinctUntilChanged()
                 .collect { (actions, translate) ->
-                    apply(app, ACTIONS_ALIAS, actions)
+                    // Under whichever name the app goes by (#1602).
+                    runCatching { AppName.set(app, AppName.Entry.TEXT_ACTIONS, actions) }
                     apply(app, TRANSLATE_ALIAS, translate)
                 }
         }

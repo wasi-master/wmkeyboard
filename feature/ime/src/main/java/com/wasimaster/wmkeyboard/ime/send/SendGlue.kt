@@ -1,16 +1,15 @@
 package com.wasimaster.wmkeyboard.ime.send
 
 import android.content.BroadcastReceiver
-import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.net.Uri
 import android.webkit.MimeTypeMap
 import com.wasimaster.wmkeyboard.core.notify.NotificationIds
 import com.wasimaster.wmkeyboard.core.notify.WmNotifications
 import com.wasimaster.wmkeyboard.core.send.SendSink
 import com.wasimaster.wmkeyboard.core.send.SendSinkFile
+import com.wasimaster.wmkeyboard.core.util.AppName
 import com.wasimaster.wmkeyboard.ime.ClipboardWriteGate
 import com.wasimaster.wmkeyboard.ime.kdeconnect.KdeReceivedFiles
 import java.io.OutputStream
@@ -86,10 +85,6 @@ class SendActionReceiver : BroadcastReceiver() {
  * The same dance as the KDE Connect tool's "Send to computer".
  */
 object SendShareAlias {
-    /** The manifest's alias; never rename it, launchers and share targets remember component names. */
-    const val ALIAS = "com.wasimaster.wmkeyboard.app.SendShareAlias"
-
-
     /** The settings app's screens for the tool. */
     const val HISTORY_ROUTE = "send/history"
     const val INSTANCES_ROUTE = "send/instances"
@@ -97,18 +92,14 @@ object SendShareAlias {
     /** The documentation site, whose `/open/#` page hands a `wmkeyboard://` link to the app from a camera scan. */
     const val DOCS_BASE = "https://wmkeyboard.pages.dev"
 
-    private var lastState: Int? = null
+    private var lastWanted: Boolean? = null
 
+    /** Under whichever name the app goes by; a name change moves the entry itself ([AppName.follow]). */
     fun sync(context: Context, wanted: Boolean) {
-        val desired = if (wanted) PackageManager.COMPONENT_ENABLED_STATE_ENABLED else PackageManager.COMPONENT_ENABLED_STATE_DEFAULT
-        if (lastState == desired) return
-        val pm = context.packageManager
-        val component = ComponentName(context.packageName, ALIAS)
+        if (lastWanted == wanted) return
         runCatching {
-            if (pm.getComponentEnabledSetting(component) != desired) {
-                pm.setComponentEnabledSetting(component, desired, PackageManager.DONT_KILL_APP)
-            }
-            lastState = desired
+            AppName.set(context, AppName.Entry.SEND, wanted)
+            lastWanted = wanted
         }
     }
 }

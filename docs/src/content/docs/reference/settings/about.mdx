@@ -101,7 +101,7 @@ The **Settings app** group sits further down, under Feedback, because its rows a
 - **Top bar buttons** opens a page of switches, one for each quick button that can sit in the bar at the top of every settings page, left of search. See [Top bar buttons](#top-bar-buttons).
 - **Other paths under the path bar** (on by default) is the **Also under** line under a page's path, which names the other ways you have reached that page in this visit. Off gives its line back to the page. Pages opened by the New settings walk-through or a link never add to it.
 - **Help pictures** is how the pictures and clips in a setting's **?** reach the phone: **Ask** (the default) asks the next time you open an explanation that has one, **All at once** downloads the pack for the look you use, **One at a time** fetches each picture as you open it, and **Off** keeps explanations as words. Once any are on the phone, **Downloaded help pictures** under it shows their size and deletes them. See [Seeing what a setting does](/reference/settings/#seeing-what-a-setting-does).
-- **Short app name** is a switch, off by default. Turn it on and your app drawer and home screen call the app **WMK** instead of **WM Keyboard**, so a narrow launcher grid doesn't cut the name short. See [Changing the name under the icon](#changing-the-name-under-the-icon).
+- **Short app name** is a switch, off by default. Turn it on and the app goes by **WMK** instead of **WM Keyboard** under its icon, in the share sheet and in the other places Android lets an app change its name, so a narrow grid doesn't cut the name short. See [Changing the name under the icon](#changing-the-name-under-the-icon).
 - **Show in app drawer** is a switch, on by default. Turn it off and the icon leaves your app drawer and home screen, while the keyboard keeps working. See [Hiding the icon](#hiding-the-icon). Android TV doesn't show this row.
 
 ### Top bar buttons
@@ -127,7 +127,16 @@ On a narrow screen a long page title has less room in the collapsed bar with sev
 
 ### Changing the name under the icon
 
-**Short app name** changes one label: the name your launcher shows under the icon, in the app drawer and on the home screen. Everything else keeps the full name, WM Keyboard. That includes the Android app settings, the list of keyboards, notifications, and the Play Store and F-Droid listings.
+**Short app name** changes the app's name in these places:
+
+- under the icon, in the app drawer and on the home screen
+- in the keyboard's own [app launcher](/tools/app-launcher/)
+- at the top of this app's Home page
+- in the share sheet, where the entries become **Send with WMK** and **Add to WMK clipboard**
+- in the menu other apps show on selected text, where **WM Keyboard** becomes **WMK**
+- in the system's language switcher, if **Show app name first**, under [System language switcher](/languages/switching/), puts the app's name there
+
+Everything else keeps the full name, because Android reads it once when the app is installed. That includes the Android app settings, the list of keyboards, notifications, the accessibility and notification access lists, the line under a share target in Android's own share sheet, and the names offered when you open a file with the app. The Play Store and F-Droid listings don't change either. Switching the name never touches the part of the app that is your keyboard, so it stays your default keyboard.
 
 A few things happen when you flip it:
 
@@ -135,6 +144,7 @@ A few things happen when you flip it:
 - Your launcher can take a few seconds to show the new name.
 - Most launchers move a home-screen icon over to the new name. If yours removes it instead, add it again from the app drawer.
 - The long-press shortcuts on the icon (Themes, Languages and the rest) stay the same under either name.
+- An entry you pinned in the keyboard's own share sheet stays pinned. In Android's share sheet, pin the new one again.
 
 The choice is kept by Android rather than in the app's settings, so it survives updates but doesn't travel in a settings export or a backup. Resetting the row puts the full name back.
 

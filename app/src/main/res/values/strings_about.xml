@@ -47,8 +47,8 @@
     <string name="about_source_title">Source code</string>
     <!-- The switch that renames the launcher entry (#140). The names in quotes are app_name_short and app_name. -->
     <string name="about_launcher_name_title">Short app name</string>
-    <string name="about_launcher_name_subtitle">Show \"WMK\" under the app icon, not \"WM Keyboard\"</string>
-    <string name="about_launcher_name_info">This changes only the name under the icon, in your app drawer and on your home screen. Everywhere else, such as the Android app settings, the keyboard list and the app stores, the app keeps its full name. If you opened the app from its icon, this screen opens again when you change the name. Your launcher can take a few seconds to show the new name. If the icon goes from your home screen, add it again from the app drawer.</string>
+    <string name="about_launcher_name_subtitle">Go by \"WMK\", not \"WM Keyboard\", under the icon and where Android allows it</string>
+    <string name="about_launcher_name_info">This changes the name under the icon in your app drawer and on your home screen, in the keyboard\'s app launcher, at the top of this app\'s Home page, in the share sheet (Send with WMK, Add to WMK clipboard), in the menu on selected text, and in the keyboard switcher\'s language names if they show the app name. Android fixes the rest when the app is installed: the name in the Android app settings, the keyboard list, notifications and permission screens, and the line under a share target. If you opened the app from its icon, this screen opens again when you change the name. Your launcher can take a few seconds to show the new name. If the icon goes from your home screen, add it again from the app drawer.</string>
     <!-- The switch that hides the launcher icon. "App info" is the name of Android's own page for an app. -->
     <string name="about_launcher_shown_title">Show in app drawer</string>
     <string name="about_launcher_shown_subtitle">The app icon in your app drawer and on your home screen</string>

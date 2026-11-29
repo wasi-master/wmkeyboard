@@ -23743,8 +23743,21 @@ open class WMKeyboardService : InputMethodService() {
     }
 
     /** Resource id for the subtype label the switcher shows, per the label setting. */
-    private fun subtypeNameResId(settings: KeyboardSettings): Int =
-        if (settings.subtypeAppNameFirst) R.string.subtype_app_label else 0
+    private fun subtypeNameResId(settings: KeyboardSettings): Int = when {
+        !settings.subtypeAppNameFirst -> 0
+        appGoesByShortName() -> R.string.subtype_app_label_short
+        else -> R.string.subtype_app_label
+    }
+
+    /**
+     * [com.wasimaster.wmkeyboard.core.util.AppName.isShort], kept: it is a
+     * call to the package manager, and the settings ask on every change.
+     * [packageChangeReceiver] forgets it when the app's own entries change.
+     */
+    private var shortAppName: Boolean? = null
+
+    private fun appGoesByShortName(): Boolean =
+        shortAppName ?: com.wasimaster.wmkeyboard.core.util.AppName.isShort(this).also { shortAppName = it }
 
     /**
      * The IME's manifest label, the name the picker shows for it, or 0 when it
@@ -29813,11 +29826,33 @@ open class WMKeyboardService : InputMethodService() {
 
     private val packageChangeReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
+            if (intent.action == Intent.ACTION_PACKAGE_CHANGED && !appListChanged(intent)) return
             com.wasimaster.wmkeyboard.ime.floating.FloatingAppIcons.clear()
             // An icon pack installed, updated or removed reads afresh (#1275).
             com.wasimaster.wmkeyboard.core.icons.SystemIconPacks.clear()
             invalidateLauncherApps()
         }
+    }
+
+    /**
+     * Whether a component switched on or off changed what the app list shows:
+     * an app that swaps its icon or its name does it that way, this one's
+     * Short app name included. The kept list went on showing the old name,
+     * and opening it started an entry that was no longer there (#1602). Most
+     * of these broadcasts are about some receiver and change nothing here.
+     */
+    private fun appListChanged(intent: Intent): Boolean {
+        val pkg = intent.data?.schemeSpecificPart ?: return false
+        if (pkg == packageName) {
+            shortAppName = null
+            // Not before the stored settings had their turn: the defaults
+            // would go to the system in their place.
+            if (registeredSubtypeSig != null) registerSubtypes(_uiState.value.settings)
+        }
+        val listed = launcherAppsCache ?: return false
+        val changed = intent.getStringArrayExtra(Intent.EXTRA_CHANGED_COMPONENT_NAME_LIST).orEmpty().toList()
+        return AppCatalog.entryChanged(listed, pkg, changed)
+            ?: (packageManager.getLaunchIntentForPackage(pkg) != null)
     }
 
     /**
@@ -29860,6 +29895,7 @@ open class WMKeyboardService : InputMethodService() {
             addAction(Intent.ACTION_PACKAGE_ADDED)
             addAction(Intent.ACTION_PACKAGE_REMOVED)
             addAction(Intent.ACTION_PACKAGE_REPLACED)
+            addAction(Intent.ACTION_PACKAGE_CHANGED)
             addDataScheme("package")
         }
         registerReceiver(packageChangeReceiver, filter)

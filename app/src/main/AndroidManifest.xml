@@ -1046,9 +1046,10 @@
             </intent-filter>
         </activity-alias>
 
-        <!-- "Add to WM Keyboard clipboard" in other apps' share sheets (#1556):
-             shared text into the keyboard's clipboard history. Mostly for a
-             work profile or private space, whose tab in the personal share
+        <!-- "Add to WM Keyboard clipboard" in other apps' share sheets (#1556),
+             and the same under the short app name, one of the two at a time
+             (#1602, core/util/AppName.kt): shared text into the keyboard's
+             clipboard history. Mostly for a work profile or private space, whose tab in the personal share
              sheet starts that profile's copy of the app with the one clip
              chosen. Ships disabled; Settings › Clipboard › History switches
              it on. Never rename the alias, share targets are remembered by
@@ -1064,6 +1065,18 @@
             android:enabled="false"
             android:exported="true"
             android:label="@string/clip_share_label"
+            android:targetActivity="com.wasimaster.wmkeyboard.app.ClipShareActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.wasimaster.wmkeyboard.app.ClipShareAliasShort"
+            android:enabled="false"
+            android:exported="true"
+            android:label="@string/clip_share_label_short"
             android:targetActivity="com.wasimaster.wmkeyboard.app.ClipShareActivity">
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
@@ -1211,7 +1224,8 @@
              encrypted link through a Send instance, or a device nearby. The
              alias is switched on by the keyboard while the tool and its share
              sheet setting are on; never rename it, share targets remember
-             component names. -->
+             component names. The second is the same entry under the short app
+             name, and at most one of the two is on (core/util/AppName.kt). -->
         <activity
             android:name="com.wasimaster.wmkeyboard.app.send.SendShareActivity"
             android:excludeFromRecents="true"
@@ -1223,6 +1237,19 @@
             android:enabled="false"
             android:exported="true"
             android:label="@string/send_share_label"
+            android:targetActivity="com.wasimaster.wmkeyboard.app.send.SendShareActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="*/*" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.wasimaster.wmkeyboard.app.SendShareAliasShort"
+            android:enabled="false"
+            android:exported="true"
+            android:label="@string/send_share_label_short"
             android:targetActivity="com.wasimaster.wmkeyboard.app.send.SendShareActivity">
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
@@ -2269,6 +2296,20 @@
             android:label="@string/text_actions_menu_label"
             android:targetActivity="com.wasimaster.wmkeyboard.app.TextActionsActivity">
             <intent-filter android:label="@string/text_actions_menu_label">
+                <action android:name="android.intent.action.PROCESS_TEXT" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity-alias>
+        <!-- The same entry under the short app name; at most one of the two is
+             on (core/util/AppName.kt). -->
+        <activity-alias
+            android:name="com.wasimaster.wmkeyboard.app.TextActionsSelectionMenuShort"
+            android:enabled="false"
+            android:exported="true"
+            android:label="@string/app_name_short"
+            android:targetActivity="com.wasimaster.wmkeyboard.app.TextActionsActivity">
+            <intent-filter android:label="@string/app_name_short">
                 <action android:name="android.intent.action.PROCESS_TEXT" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="text/plain" />

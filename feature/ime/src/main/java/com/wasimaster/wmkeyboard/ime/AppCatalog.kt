@@ -271,6 +271,19 @@ object AppCatalog {
             )
     }
 
+    /**
+     * Whether switching the components [changed] of [packageName] on or off
+     * changed its entry in [apps]: the entry itself was among them, or the
+     * whole app was (Android then names the package itself). Null when [apps]
+     * has no entry for it, which is for the caller to look up: an icon may
+     * just have been turned on.
+     */
+    fun entryChanged(apps: List<LauncherApp>, packageName: String, changed: List<String>): Boolean? {
+        val entries = apps.filter { it.packageName == packageName && !it.otherProfile }
+        if (entries.isEmpty()) return null
+        return packageName in changed || entries.any { it.activityName in changed }
+    }
+
     /** Case-insensitive filter over label and package name. */
     fun filterApps(apps: List<LauncherApp>, query: String): List<LauncherApp> {
         val q = query.trim()

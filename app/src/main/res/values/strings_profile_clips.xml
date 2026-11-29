@@ -5,6 +5,8 @@
     <string name="backup_profile_clips_subtitle">Every text you copy here goes into the clipboard of WM Keyboard in the other profile right away, while the two are linked. Passwords and other hidden clips never go. Without it, clips go with the next sync, when Clipboard is ticked under What syncs.</string>
     <!-- "Add to WM Keyboard clipboard" in the share sheet (#1556). -->
     <string name="clip_share_label">Add to WM Keyboard clipboard</string>
+    <!-- The same entry while About › Short app name is on. WMK is a name: do not translate it. -->
+    <string name="clip_share_label_short">Add to WMK clipboard</string>
     <string name="clip_share_added">Added to the keyboard\'s clipboard</string>
     <string name="clipboard_share_target_title">Add to the clipboard from the share sheet</string>
     <string name="clipboard_share_target_subtitle">Shows Add to WM Keyboard clipboard when you share text, so a chosen text lands in the history</string>

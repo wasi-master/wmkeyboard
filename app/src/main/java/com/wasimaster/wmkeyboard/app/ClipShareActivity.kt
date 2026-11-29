@@ -1,14 +1,13 @@
 package com.wasimaster.wmkeyboard.app
 
 import android.app.Activity
-import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.os.Bundle
 import android.widget.Toast
 import com.wasimaster.wmkeyboard.R
 import com.wasimaster.wmkeyboard.core.settings.sink.ProfileLink
+import com.wasimaster.wmkeyboard.core.util.AppName
 
 /**
  * "Add to WM Keyboard clipboard" in the share sheet (#1556): shared text goes
@@ -21,8 +20,9 @@ import com.wasimaster.wmkeyboard.core.settings.sink.ProfileLink
  * profile sees it on the system clipboard. A clip's Send to other profile
  * opens the sheet on the keyboard's own targets for this.
  *
- * Reached only through the manifest's `ClipShareAlias`, off until Settings ›
- * Clipboard › History turns it on. No screen of its own: a toast says it
+ * Reached only through the manifest's `ClipShareAlias` and its twin for the
+ * short app name ([AppName]), off until Settings › Clipboard › History turns
+ * it on. No screen of its own: a toast says it
  * arrived. While the keyboard is not running the clip waits for it, see
  * [com.wasimaster.wmkeyboard.core.settings.sink.ProfileClipInbox].
  */
@@ -38,22 +38,12 @@ class ClipShareActivity : Activity() {
     }
 
     companion object {
-        /** The manifest's alias; never rename it, share targets are remembered by component name. */
-        private fun alias(context: Context) = ComponentName(context, "com.wasimaster.wmkeyboard.app.ClipShareAlias")
-
         /** Whether "Add to WM Keyboard clipboard" is in the share sheet. Off unless turned on. */
         fun inShareSheet(context: Context): Boolean =
-            context.packageManager.getComponentEnabledSetting(alias(context)) ==
-                PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+            AppName.isOn(context, AppName.Entry.CLIP)
 
         fun setInShareSheet(context: Context, on: Boolean) {
-            runCatching {
-                context.packageManager.setComponentEnabledSetting(
-                    alias(context),
-                    if (on) PackageManager.COMPONENT_ENABLED_STATE_ENABLED else PackageManager.COMPONENT_ENABLED_STATE_DEFAULT,
-                    PackageManager.DONT_KILL_APP,
-                )
-            }
+            runCatching { AppName.set(context, AppName.Entry.CLIP, on) }
         }
     }
 }
