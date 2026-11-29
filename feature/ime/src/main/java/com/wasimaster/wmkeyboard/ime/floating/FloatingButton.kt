@@ -7,7 +7,9 @@ import android.graphics.PixelFormat
 import android.hardware.display.DisplayManager
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
 import android.os.IBinder
+import android.os.Looper
 import android.provider.Settings
 import android.util.DisplayMetrics
 import android.view.Display
@@ -60,17 +62,19 @@ import kotlin.math.sin
  * run a [FloatingAction]; the quick menu fans more of them out round it, and a
  * hold that opens the menu can pick a slot by sliding onto it and letting go.
  *
- * Three windows, all overlays that never take the focus:
+ * Three windows, all overlays, and only the quick menu ever takes the focus:
  *
  * - the button, a disc with room round it for its shadow;
  * - the quick menu, the whole screen while it is open, so a tap anywhere
- *   else closes it;
+ *   else closes it. With the keyboard down it takes the key focus, for Back
+ *   (#938), and gives it back before the action picked in it runs
+ *   ([fireAfterMenu]);
  * - the drop target, shown at the bottom while the button is dragged, that
  *   puts the button away when it is let go there.
  *
- * Never focusable is the reason the button works at all: pressing it changes
- * nothing about who is focused, so the keyboard's show request lands on the
- * window the user was looking at. See [com.wasimaster.wmkeyboard.ime.KeyboardControls].
+ * A button that is never focusable is the reason it works at all: pressing it
+ * changes nothing about who is focused, so the keyboard's show request lands
+ * on the window the user was looking at. See [com.wasimaster.wmkeyboard.ime.KeyboardControls].
  *
  * Drawn with Compose under an owner of its own: the keyboard's lifecycle owner
  * is stopped whenever the keyboard is hidden, which is when this is most often
@@ -156,6 +160,10 @@ internal class FloatingButton(
     private var button: TouchHost? = null
     private var buttonParams: WindowManager.LayoutParams? = null
     private var menuView: android.view.View? = null
+    private var menuParams: WindowManager.LayoutParams? = null
+
+    /** The menu's window has the key focus, or has asked for it; see [focusMenu]. */
+    private var menuFocused = false
     private var targetView: ComposeView? = null
 
     /** The drop target's centre on screen, once its window has been laid out. */
@@ -754,6 +762,8 @@ internal class FloatingButton(
         haptic(HapticFeedbackConstants.LONG_PRESS)
         val existing = menuView
         if (existing != null) {
+            // Caught on its way closed, when it had given the focus back.
+            focusMenu(!keyboardUp)
             menu.open = true
             return
         }
@@ -781,6 +791,11 @@ internal class FloatingButton(
                 if (event.action == KeyEvent.ACTION_UP && !event.isCanceled) closeMenuFromBack()
                 return true
             }
+
+            override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
+                super.onWindowFocusChanged(hasWindowFocus)
+                if (!hasWindowFocus) menuFocusGone()
+            }
         }.apply {
             addView(compose, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
         }
@@ -792,13 +807,12 @@ internal class FloatingButton(
         ).apply {
             gravity = Gravity.TOP or Gravity.START
             title = "WM Keyboard floating menu"
-            if (!keyboardUp) {
-                flags = (flags and WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE.inv()) or
-                    WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM
-            }
+            takeKeys(!keyboardUp)
         }
         if (runCatching { windowManager.addView(content, layout) }.isFailure) return
         menuView = content
+        menuParams = layout
+        menuFocused = !keyboardUp
         host.floatingMenuChanged(true)
         // Where the window really starts (a status bar or a cutout can move
         // it), so screen points land where they are meant to; open once known.
@@ -809,6 +823,79 @@ internal class FloatingButton(
             menu.windowOrigin = Offset(origin[0].toFloat(), origin[1].toFloat())
             menu.open = true
         }
+    }
+
+    /**
+     * Makes a window one the Back key reaches, or one no key does. Never an
+     * input-method target either way, which takes two flags to say and one
+     * to unsay: both at once would mean the opposite.
+     */
+    private fun WindowManager.LayoutParams.takeKeys(focusable: Boolean) {
+        val notFocusable = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+        val notForIme = WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM
+        flags = if (focusable) {
+            (flags and notFocusable.inv()) or notForIme
+        } else {
+            (flags and notForIme.inv()) or notFocusable
+        }
+    }
+
+    /** Gives the open menu's window the key focus, or hands it back to the app under it. */
+    private fun focusMenu(focused: Boolean) {
+        val view = menuView ?: return
+        val layout = menuParams ?: return
+        if (focused == menuFocused) return
+        menuFocused = focused
+        layout.takeKeys(focused)
+        runCatching { windowManager.updateViewLayout(view, layout) }
+    }
+
+    private val handler = Handler(Looper.getMainLooper())
+
+    /** The action picked in the menu, waiting for the app to have the focus back; see [fireAfterMenu]. */
+    private var afterMenu: FloatingAction? = null
+
+    private val runAfterMenu = Runnable {
+        val action = afterMenu ?: return@Runnable
+        afterMenu = null
+        fire(action)
+    }
+
+    /**
+     * Closes the menu and runs [action], once the app under the menu has the
+     * focus again if the menu had taken it.
+     *
+     * An action that brings the keyboard up has to wait for that. Run at once
+     * it showed the keyboard while the menu still had the focus, and when the
+     * menu's window went, a moment later, the app's window took the focus
+     * back with no field in it, which is when Android puts the keyboard away.
+     * So the keyboard came up, the tool opened, both went down and came back
+     * up (#1616). It never happened from a menu opened with the keyboard up,
+     * which leaves the focus alone. An action that reads the screen or presses
+     * Back wants the app in front as well.
+     *
+     * The wait is for the menu's window to hear that it lost the focus and
+     * then [MENU_FOCUS_SETTLE_MS], for the app to hear that it has it. A
+     * window that never hears runs it after [MENU_FOCUS_TIMEOUT_MS] all the
+     * same.
+     */
+    private fun fireAfterMenu(action: FloatingAction) {
+        if (menuView == null || !menuFocused) {
+            closeMenu()
+            fire(action)
+            return
+        }
+        afterMenu = action
+        handler.removeCallbacks(runAfterMenu)
+        handler.postDelayed(runAfterMenu, MENU_FOCUS_TIMEOUT_MS)
+        closeMenu()
+    }
+
+    /** The menu's window lost the focus, or is gone: an action waiting for that runs in a moment. */
+    private fun menuFocusGone() {
+        if (afterMenu == null) return
+        handler.removeCallbacks(runAfterMenu)
+        handler.postDelayed(runAfterMenu, MENU_FOCUS_SETTLE_MS)
     }
 
     /**
@@ -912,8 +999,7 @@ internal class FloatingButton(
             return
         }
         haptic(confirmHaptic)
-        closeMenu()
-        fire(action)
+        fireAfterMenu(action)
     }
 
     /**
@@ -925,8 +1011,7 @@ internal class FloatingButton(
         val action = menu.items.getOrNull(index)?.action ?: return
         val floating = action.floatingVersion ?: return pick(index)
         haptic(confirmHaptic)
-        closeMenu()
-        fire(floating)
+        fireAfterMenu(floating)
     }
 
     private fun closeMenu() {
@@ -936,6 +1021,8 @@ internal class FloatingButton(
         menu.hovered = null
         menu.floatArmed = false
         armedByHold = false
+        // Before the fold, not after it: the app has the focus back while the slots go.
+        focusMenu(false)
         if (menu.open) menu.open = false else removeMenuWindow()
         scheduleIdle()
     }
@@ -953,12 +1040,15 @@ internal class FloatingButton(
     private fun removeMenuWindow() {
         val view = menuView ?: return
         menuView = null
+        menuParams = null
+        menuFocused = false
         ring = null
         ringFromMenu = false
         menu.canGoBack = false
         host.floatingMenuChanged(false)
         menu.open = false
         runCatching { windowManager.removeViewImmediate(view) }
+        menuFocusGone()
         scheduleIdle()
     }
 
@@ -1690,6 +1780,13 @@ internal class FloatingButton(
 
         /** How far outside a slot's disc a sliding finger still picks it. */
         const val HOVER_SLACK_DP = 18f
+
+        /**
+         * See [fireAfterMenu]: how long the app gets, once the menu has lost
+         * the focus, to be told it has it, and the longest an action waits.
+         */
+        const val MENU_FOCUS_SETTLE_MS = 80L
+        const val MENU_FOCUS_TIMEOUT_MS = 400L
 
         const val TARGET_WINDOW_DP = 96f
         const val TARGET_LIFT_DP = 72f

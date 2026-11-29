@@ -9858,6 +9858,9 @@ open class WMKeyboardService : InputMethodService() {
     /** When a summoned keyboard opened the floating button's tool, or 0. */
     private var floatingToolOpenedAt = 0L
 
+    /** The keyboard has arrived and the floating button's tool is about to open on it; see [onScreenAgain]. */
+    private var floatingToolArriving = false
+
     /**
      * The floating button's Write a clip (#1339) is waiting for the keyboard
      * it summoned, as [floatingPendingTool] waits; opened in [onScreenAgain].
@@ -10091,6 +10094,8 @@ open class WMKeyboardService : InputMethodService() {
                 DebugLog.i("ime", "holding $app's hide for the show it sends next")
                 return
             }
+            // Which hide it was, for a kept-up keyboard that blinks (#1603).
+            if (pinnedNow() && !ownHideRecent()) DebugLog.i("ime", "kept-up keyboard hidden by Android over $app, flags $flags")
             ownHideAt = 0L
             hideGrace.hiddenAnyway()
             super.hideSoftInput(flags, resultReceiver)
@@ -10138,6 +10143,7 @@ open class WMKeyboardService : InputMethodService() {
             if (!pinnedNow() || isInputViewShown || isDeviceLocked()) return@launch
             if (pinReshowsRunAway()) return@launch
             pinReshowStreak++
+            DebugLog.i("ime", "kept-up keyboard shown again")
             if (summonedNow()) {
                 forcedShowUp = true
                 showSelf(summonShowFlags())
@@ -10437,6 +10443,7 @@ open class WMKeyboardService : InputMethodService() {
             // in another app is the user leaving, and the keyboard goes back
             // to coming up for fields only.
             val pkg = attribute?.packageName
+            if (summonHeld) DebugLog.i("ime", "summoned keyboard over $summonPackage, input starts in $pkg")
             if (summonHeld && !summonPending()) {
                 if (pkg != null && summonPackage != null && pkg != summonPackage) clearSummon()
             } else if (summonedAt != 0L) {
@@ -12212,7 +12219,12 @@ open class WMKeyboardService : InputMethodService() {
             val then = floatingPendingThen?.takeIf { it.first == tool }?.second
             floatingPendingThen = null
             if (arriving && SystemClock.uptimeMillis() - floatingPendingAt < FLOATING_TOOL_WAIT_MS) {
+                // A panel the last press opened is not this one's to keep or
+                // bring back: opened again over itself, it would close (#1616).
+                floatingToolOpenedAt = 0L
+                floatingToolArriving = true
                 serviceScope.launch(Dispatchers.Main) {
+                    floatingToolArriving = false
                     floatingToolOpenedAt = SystemClock.uptimeMillis()
                     runToolFromKey(tool)
                     // An edit asked for from the box's clipboard (#1265), once its panel is up.
@@ -22510,6 +22522,14 @@ open class WMKeyboardService : InputMethodService() {
         val state: KeyboardUiState?,
         val at: Long,
         var left: Boolean = false,
+        /**
+         * Open over a screen with no field, on a keyboard kept up there
+         * ([pinnedNow]), when something other than the user hid it. There is
+         * no field for the tool to go with, and the keyboard is about to be
+         * put back ([reshowPinned]), so the tool comes back with it (#1603).
+         * Ends when another app takes the keys.
+         */
+        var held: Boolean = false,
     )
 
     /**
@@ -22537,8 +22557,10 @@ open class WMKeyboardService : InputMethodService() {
         val state = _uiState.value
         val userHid = userHidTool
         userHidTool = false
+        val across = state.settings.toolbarBehavior.keepToolsAcrossApps
+        val held = pinnedNow() && isNullField()
         val keep = !userHid &&
-            state.settings.toolbarBehavior.keepToolsAcrossApps &&
+            (across || held) &&
             state.panel != PanelMode.NONE &&
             state.panel !in UnparkedPanels &&
             state.panel != state.appletPanel &&
@@ -22556,9 +22578,9 @@ open class WMKeyboardService : InputMethodService() {
         val pluginId = (parked.plugins as? PluginPanelUi.Running)?.plugin?.id?.takeIf { parked.panel == PanelMode.PLUGINS }
         val now = System.currentTimeMillis()
         parkedTools.remove(pkg)
-        parkedTools[pkg] = ParkedTool(parked.panel, pluginId, parked, now)
+        parkedTools[pkg] = ParkedTool(parked.panel, pluginId, parked, now, held = held)
         while (parkedTools.size > PARKED_TOOLS_MAX) parkedTools.remove(parkedTools.keys.first())
-        persistentSurface.saveParkedTool(PersistentSurfacePrefs.ParkedTool(pkg, parked.panel.name, pluginId, now))
+        if (across) persistentSurface.saveParkedTool(PersistentSurfacePrefs.ParkedTool(pkg, parked.panel.name, pluginId, now))
     }
 
     /**
@@ -22576,7 +22598,11 @@ open class WMKeyboardService : InputMethodService() {
     /** The user went somewhere else: every parked tool but [stayingIn]'s may come back now. */
     private fun markParkedToolsLeft(stayingIn: String? = null) {
         if (parkedTools.isEmpty()) return
-        for ((pkg, parked) in parkedTools) if (pkg != stayingIn) parked.left = true
+        for ((pkg, parked) in parkedTools) {
+            if (pkg == stayingIn) continue
+            parked.left = true
+            parked.held = false
+        }
     }
 
     /**
@@ -22584,15 +22610,25 @@ open class WMKeyboardService : InputMethodService() {
      * left the app and returned within the time the setting allows, the field is no
      * password or incognito one ([blocked]), and nothing else already holds
      * the panel. Taken either way: a tool comes back once.
+     *
+     * One set aside by a hide a kept-up keyboard is undoing
+     * ([ParkedTool.held]) comes back to the same app's screen with no field
+     * whatever the setting says and however long the keyboard was away: to
+     * the user it never closed. None comes back ahead of the tool the
+     * floating button is opening ([floatingToolArriving]): opened first, the
+     * same tool's press would close it again (#1616).
      */
     private fun restoreParkedTool(info: EditorInfo?, blocked: Boolean) {
         val pkg = info?.packageName ?: return
         val parked = parkedTools[pkg] ?: return
         dropParkedTool(pkg)
         val state = _uiState.value
-        if (blocked || !parked.left || !state.settings.toolbarBehavior.keepToolsAcrossApps) return
-        val wait = state.settings.toolbarBehavior.keepToolsSeconds * 1_000L
-        if (System.currentTimeMillis() - parked.at !in 0..wait) return
+        if (blocked || floatingToolArriving) return
+        if (!(parked.held && pinnedNow() && info.isNullClass())) {
+            if (!parked.left || !state.settings.toolbarBehavior.keepToolsAcrossApps) return
+            val wait = state.settings.toolbarBehavior.keepToolsSeconds * 1_000L
+            if (System.currentTimeMillis() - parked.at !in 0..wait) return
+        }
         if (state.panel != PanelMode.NONE || parked.panel == state.appletPanel) return
         if (parked.panel == PanelMode.CLIPBOARD && !isClipboardAccessible()) return
         reopenParkedTool(parked)
