@@ -38,6 +38,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.Backspace
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Close
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.ContentPaste
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Refresh
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Search
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.SwapHoriz
@@ -80,6 +81,7 @@ import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -95,7 +97,9 @@ import com.wasimaster.wmkeyboard.tools.R as ToolsR
 import com.wasimaster.wmkeyboard.core.tools.Numbat
 import com.wasimaster.wmkeyboard.core.tools.CompoundUnits
 import com.wasimaster.wmkeyboard.core.tools.CryptoCatalog
+import com.wasimaster.wmkeyboard.core.netlog.OfflineBuild
 import com.wasimaster.wmkeyboard.core.tools.CurrencyClient
+import com.wasimaster.wmkeyboard.core.tools.RatesText
 import com.wasimaster.wmkeyboard.core.tools.SymbolCatalog
 import com.wasimaster.wmkeyboard.core.tools.UnicodeSearch
 import androidx.compose.ui.graphics.Color
@@ -737,6 +741,14 @@ data class ConverterCallbacks(
     val onUnitSelection: (String) -> Unit = {},
     val onCurrencyPairChange: (String, String) -> Unit = { _, _ -> },
     val onCurrencyRefresh: () -> Unit = {},
+    /**
+     * Reads the rates page on the clipboard (#1590). Called back with null
+     * once its rates are saved, or with what was wrong with it.
+     */
+    val onRatesPaste: ((String?) -> Unit) -> Unit = {},
+    /** Opens a rates page in the browser. */
+    val onRatesOpen: (String) -> Unit = {},
+    val onRatesCopyLink: (String) -> Unit = {},
 )
 
 /**
@@ -1308,8 +1320,8 @@ internal fun UnitConverterPanel(
 /** The unit converter's category, from and to rows and its amount row at full size. */
 private val UnitChrome = 134.dp
 
-/** The currency converter's from and to rows and its amount row at full size. */
-private val CurrencyChrome = 104.dp
+/** The currency converter's from and to rows, its amount row and the rates' age at full size. */
+private val CurrencyChrome = 117.dp
 
 @Composable
 private fun UnitChipRow(
@@ -1377,6 +1389,14 @@ internal fun CurrencyPanel(
     }
     val from = state.settings.currencyFrom
     val to = state.settings.currencyTo
+    // Where a fetch has nothing to offer, the rates come by paste (#1590).
+    var pasting by remember { mutableStateOf(false) }
+    if (pasting) {
+        RatesPasteFace(state, callbacks) { pasting = false }
+        return
+    }
+    val offline = OfflineBuild.isThisBuild
+    val context = LocalContext.current
 
     ChipsShareTheSqueeze(chrome = CurrencyChrome, keypadRows = 4) {
     Column(
@@ -1391,14 +1411,15 @@ internal fun CurrencyPanel(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
-                // The only control on the error screen is Retry.
+                // Retry, then the way round it; only the second on the
+                // offline build, where trying again can only fail.
+                val retries = if (offline) 0 else 1
                 PanelFocusTarget(
                     panel = PanelMode.CURRENCY,
                     region = FocusRegion.ACTIONS,
-                    count = 1,
-                    columns = 1,
-                    onActivate = { onRefresh() },
-                )
+                    count = retries + 1,
+                    columns = retries + 1,
+                ) { index -> if (index < retries) onRefresh() else pasting = true }
                 Text(
                     currency.message,
                     color = kb.secondaryText,
@@ -1407,12 +1428,19 @@ internal fun CurrencyPanel(
                     modifier = Modifier.padding(horizontal = 24.dp),
                 )
                 Spacer(Modifier.height(8.dp))
-                ToolPanelChip(
-                    stringResource(CommonR.string.common_retry),
-                    modifier = Modifier.focusRing(
-                        state.focusedIndex(FocusRegion.ACTIONS) == 0,
-                    ),
-                ) { onRefresh() }
+                val focused = state.focusedIndex(FocusRegion.ACTIONS)
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    if (!offline) {
+                        ToolPanelChip(
+                            stringResource(CommonR.string.common_retry),
+                            modifier = Modifier.focusRing(focused == 0),
+                        ) { onRefresh() }
+                    }
+                    ToolPanelChip(
+                        stringResource(R.string.ime_currency_paste_action),
+                        modifier = Modifier.focusRing(focused == retries),
+                    ) { pasting = true }
+                }
             }
             is CurrencyUi.Ready -> {
                 val sections = remember(currency.rates) { codeSections(currency.rates) }
@@ -1472,6 +1500,11 @@ internal fun CurrencyPanel(
                         else -> CalcEngine.format(it, COIN_DECIMALS)
                     }
                 }
+                // The third button: newer rates, the way this build gets them.
+                val onNewRates: () -> Unit = { if (offline) pasting = true else onRefresh() }
+                val newRatesLabel = stringResource(
+                    if (offline) R.string.ime_currency_paste_desc else R.string.ime_currency_refresh_desc,
+                )
                 // Fixed three slots — swap, Insert, refresh — so the ring's
                 // index cannot shift when the result's validity flips; the
                 // Insert slot just no-ops while there is nothing to insert.
@@ -1484,7 +1517,7 @@ internal fun CurrencyPanel(
                     when (index) {
                         0 -> onPairChange(toCode, fromCode)
                         1 -> resultText?.let(onInsert)
-                        2 -> onRefresh()
+                        2 -> onNewRates()
                     }
                 }
                 val focusedAction = state.focusedIndex(FocusRegion.ACTIONS)
@@ -1528,28 +1561,39 @@ internal fun CurrencyPanel(
                             onInsert(resultText)
                         }
                     }
-                    IconHint(
-                        stringResource(
-                            R.string.ime_currency_refresh_desc,
-                        ),
-                    ) {
+                    IconHint(newRatesLabel) {
                         IconButton(
-                            onClick = onRefresh,
+                            onClick = onNewRates,
                             modifier = Modifier
                                 .size(28.dp)
                                 .focusRing(focusedAction == 2, CircleShape),
                         ) {
                             Icon(
-                                Icons.Outlined.Refresh,
-                                contentDescription = stringResource(
-                                    R.string.ime_currency_refresh_desc,
-                                ),
+                                if (offline) Icons.Outlined.ContentPaste else Icons.Outlined.Refresh,
+                                contentDescription = newRatesLabel,
                                 tint = kb.toolbarIcon,
                                 modifier = Modifier.size(16.dp),
                             )
                         }
                     }
                 }
+                // How old the rates are, read again as the amount changes. On
+                // pasted rates it opens the way to newer ones.
+                val age = remember(currency, amountText) {
+                    currency.pasted?.let { RatesText.pasted(context, it) } ?: RatesText.fetched(context, currency.fetchedAtMs)
+                }
+                Text(
+                    age,
+                    color = kb.secondaryText,
+                    fontSize = 10.sp,
+                    lineHeight = 13.sp,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .then(if (currency.pasted != null) Modifier.clickable { pasting = true } else Modifier),
+                )
                 ConverterKeypad(
                     modifier = Modifier
                         .weight(1f)

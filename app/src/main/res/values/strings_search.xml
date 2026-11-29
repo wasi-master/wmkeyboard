@@ -228,6 +228,7 @@
     <string name="search_kw_theme_auto">automatic schedule sunset system</string>
     <string name="search_kw_theme_shuffle_interval">shuffle rotate cycle</string>
     <string name="search_kw_tooldetail_crypto_enable">bitcoin crypto ethereum</string>
+    <string name="search_kw_tooldetail_rates_paste">offline currency exchange import clipboard browser manual</string>
     <string name="search_kw_tooldetail_currency_auto_fetch">offline automatic download exchange</string>
     <string name="search_kw_tooldetail_weather_auto_fetch">offline automatic download</string>
     <string name="search_kw_tooldetail_camera_search_button">reverse image lens visual identify plant insect tineye yandex bing</string>

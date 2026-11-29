@@ -710,6 +710,11 @@ import com.wasimaster.wmkeyboard.core.tools.AiPhase
 import com.wasimaster.wmkeyboard.core.tools.AiThinking
 import com.wasimaster.wmkeyboard.core.tools.CryptoCatalog
 import com.wasimaster.wmkeyboard.core.tools.CurrencyClient
+import com.wasimaster.wmkeyboard.core.netlog.OfflineBuild
+import com.wasimaster.wmkeyboard.core.tools.PastedRates
+import com.wasimaster.wmkeyboard.core.tools.PastedRatesStore
+import com.wasimaster.wmkeyboard.core.tools.RatesImport
+import com.wasimaster.wmkeyboard.core.tools.RatesText
 import com.wasimaster.wmkeyboard.core.tools.SmartSuggest
 import com.wasimaster.wmkeyboard.core.tools.TextRepeat
 import com.wasimaster.wmkeyboard.core.tools.QrCodeGen
@@ -5912,6 +5917,9 @@ open class WMKeyboardService : InputMethodService() {
                 if (userUnlocked) refreshContextModel()
             }
         }
+        // Exchange rates the user pasted (#1590), here or on the settings page.
+        serviceScope.launch { PastedRatesStore.current.drop(1).collect { publishRates() } }
+        serviceScope.launch { PastedRatesStore.used.collect { forgetRatesClip(it) } }
         // And the smart punctuation key's model.
         serviceScope.launch {
             PunctuationModelDownloadManager.completions.collect { if (userUnlocked) refreshPunctuationModel() }
@@ -6600,6 +6608,12 @@ open class WMKeyboardService : InputMethodService() {
         stickerPackStore = com.wasimaster.wmkeyboard.core.stickers.StickerPackStore.get(this)
         gifCollections = com.wasimaster.wmkeyboard.core.tools.GifCollections.get(this)
         com.wasimaster.wmkeyboard.core.tools.offlinegif.OfflineGifPacks.attach(filesDir)
+        if (userUnlocked) {
+            serviceScope.launch {
+                withContext(Dispatchers.IO) { PastedRatesStore.load(filesDir) }
+                if (PastedRatesStore.current.value != null) publishRates()
+            }
+        }
     }
 
     /**
@@ -30855,6 +30869,7 @@ open class WMKeyboardService : InputMethodService() {
                 hit?.pending == true -> if (chipSettings.rateSources.autoFetch) {
                     refreshCurrencyRates(wantCrypto = hit.pendingCrypto)
                 }
+                hit?.kind == SmartSuggest.Kind.CURRENCY -> replacePastedRates()
             }
         }
     }
@@ -31212,7 +31227,8 @@ open class WMKeyboardService : InputMethodService() {
             cryptoTickers = state.settings.rateSources.cryptoTickers,
             cryptoDecimals = state.settings.rateSources.cryptoDecimals,
             sendLinkChips = state.settings.send.detectLinks && ToolbarTool.SEND_FILES in state.settings.enabledTools,
-            cryptoUnavailable = (state.currency as? CurrencyUi.Ready)?.cryptoFailed == true,
+            cryptoUnavailable = OfflineBuild.isThisBuild || (state.currency as? CurrencyUi.Ready)?.cryptoFailed == true,
+            ratesUnavailable = OfflineBuild.isThisBuild,
             // Fetching left to the tap: a chip missing its rates asks for one,
             // unless the fetch a tap started is still running.
             ratesOnTap = !state.settings.rateSources.autoFetch && currencyJob?.isActive != true,
@@ -46030,6 +46046,12 @@ open class WMKeyboardService : InputMethodService() {
     /** The fiat table on its own, so coins can be re-merged without refetching it. */
     private var fiatRates: CurrencyClient.Rates? = null
 
+    /** When [fiatRates] was fetched, 0 for never. A pasted table (#1590) has its own date. */
+    private var fiatFetchedAt = 0L
+
+    /** When a fiat fetch last failed, so [replacePastedRates] does not ask again on every word. */
+    private var fiatFailedAt = 0L
+
     /** The coin table as the provider sent it, before the user's picks are applied. */
     private var cryptoRaw: Map<String, Double> = emptyMap()
 
@@ -46040,13 +46062,21 @@ open class WMKeyboardService : InputMethodService() {
      * who never types a ticker never touches the coin provider.
      */
     private fun refreshCurrencyRates(force: Boolean = false, wantCrypto: Boolean = false) {
+        // Nothing can be fetched on the offline build, ever: it converts with
+        // pasted rates (#1590), and its panel says how to bring them in.
+        if (OfflineBuild.isThisBuild) {
+            if (_uiState.value.currency !is CurrencyUi.Ready) publishRates()
+            return
+        }
         val settings = _uiState.value.settings
         val ready = _uiState.value.currency as? CurrencyUi.Ready
         val now = System.currentTimeMillis()
         val fiatTtlMs = settings.currencyCacheHours * 60L * 60L * 1000L
         val sources = settings.rateSources
         val cryptoTtlMs = sources.cryptoCacheMinutes * 60L * 1000L
-        val needFiat = force || ready == null || now - ready.fetchedAtMs >= fiatTtlMs
+        // The clock is the fetched table's own, so rates that were pasted are
+        // only ever a stand-in until a fetch answers.
+        val needFiat = force || ready == null || now - fiatFetchedAt >= fiatTtlMs
         val needCrypto = sources.cryptoEnabled && (force || wantCrypto) &&
             (force || ready == null || now - ready.cryptoFetchedAtMs >= cryptoTtlMs)
         if (!needFiat && !needCrypto) return
@@ -46079,10 +46109,18 @@ open class WMKeyboardService : InputMethodService() {
             } else {
                 null
             }
-            fiat?.getOrNull()?.let { fiatRates = it }
+            val stamp = System.currentTimeMillis()
+            val wasPasted = (_uiState.value.currency as? CurrencyUi.Ready)?.pasted != null
+            // A failed fiat fetch keeps the old table and the old clock, so the
+            // next open tries again rather than dropping the panel back to an error.
+            fiat?.getOrNull()?.let {
+                fiatRates = it
+                fiatFetchedAt = stamp
+            }
+            if (fiat?.isFailure == true) fiatFailedAt = stamp
             coins?.getOrNull()?.let { cryptoRaw = it }
             val merged = mergedRates()
-            val stamp = System.currentTimeMillis()
+            val pasted = pastedInUse()
             _uiState.update { state ->
                 val previous = state.currency as? CurrencyUi.Ready
                 val next = if (merged == null) {
@@ -46090,31 +46128,154 @@ open class WMKeyboardService : InputMethodService() {
                 } else {
                     CurrencyUi.Ready(
                         rates = merged,
-                        // A failed fiat fetch keeps the old table and the old
-                        // clock, so the next open tries again rather than
-                        // dropping the panel back to an error.
-                        fetchedAtMs = if (fiat?.isSuccess == true) stamp else previous?.fetchedAtMs ?: stamp,
+                        fetchedAtMs = fiatFetchedAt,
                         // A failed coin fetch still stamps its clock: that is
                         // the backoff that stops a dead source being asked
                         // again on every keystroke.
                         cryptoFetchedAtMs = if (coins != null) stamp else previous?.cryptoFetchedAtMs ?: 0L,
                         cryptoFailed = coins?.isFailure == true,
+                        pasted = pasted,
                     )
                 }
                 state.copy(currency = next)
             }
             // A "150 usd" chip may be sitting on the strip waiting for these
-            // rates to arrive before it can show an amount.
-            if (_uiState.value.smart?.pending == true) refreshSmartSuggestion()
+            // rates to arrive before it can show an amount, or showing one
+            // worked out from pasted rates these have just replaced.
+            val chip = _uiState.value.smart
+            val outdated = wasPasted && pasted == null && chip?.kind == SmartSuggest.Kind.CURRENCY
+            if (chip?.pending == true || outdated) refreshSmartSuggestion()
         }
+    }
+
+    /**
+     * Fetches newer rates for a currency chip that answered from pasted ones
+     * (#1590). A fetched table always replaces a pasted one, but a chip with an
+     * answer never asks for rates, so without this it would go on converting
+     * at them until the converter was next opened. A fetch that failed waits
+     * [PASTED_RETRY_MS] before the next.
+     */
+    private fun replacePastedRates() {
+        val ready = _uiState.value.currency as? CurrencyUi.Ready ?: return
+        if (ready.pasted == null || currencyJob?.isActive == true) return
+        if (!_uiState.value.settings.rateSources.autoFetch) return
+        if (System.currentTimeMillis() - fiatFailedAt < PASTED_RETRY_MS) return
+        refreshCurrencyRates()
+    }
+
+    /** The pasted table (#1590) when it is the one to convert with, else null. */
+    private fun pastedInUse(): PastedRates? =
+        PastedRatesStore.current.value?.takeIf { RatesImport.serves(it, fiatFetchedAt) }
+
+    /**
+     * Puts the rates in hand on the panel and the chips, with no network: when
+     * a table is pasted or deleted, and on the offline build in place of a fetch.
+     */
+    private fun publishRates() {
+        val merged = mergedRates()
+        val pasted = pastedInUse()
+        _uiState.update { state ->
+            val previous = state.currency as? CurrencyUi.Ready
+            val next = when {
+                merged != null -> CurrencyUi.Ready(
+                    rates = merged,
+                    fetchedAtMs = fiatFetchedAt,
+                    cryptoFetchedAtMs = previous?.cryptoFetchedAtMs ?: 0L,
+                    cryptoFailed = previous?.cryptoFailed == true,
+                    pasted = pasted,
+                )
+                OfflineBuild.isThisBuild -> CurrencyUi.Error(getString(R.string.ime_currency_offline_empty))
+                // The pasted table was the only one there was: the next use fetches.
+                previous != null -> CurrencyUi.Loading
+                else -> state.currency
+            }
+            if (next == state.currency) state else state.copy(currency = next)
+        }
+        val chip = _uiState.value.smart
+        if (chip?.kind == SmartSuggest.Kind.CURRENCY) refreshSmartSuggestion()
+    }
+
+    /**
+     * Reads the copied rates page off the clipboard (#1590). Only ever the
+     * user's press of Paste rates: nothing else looks for rates there.
+     * [onDone] is told null once they are saved, or what was wrong with them.
+     */
+    private fun pasteCurrencyRates(onDone: (String?) -> Unit) {
+        if (!isClipboardAccessible()) return
+        vibrate()
+        val text = KeyboardClipboard.held ?: runCatching {
+            (getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).primaryClip
+                ?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.text?.toString()
+        }.getOrNull()
+        serviceScope.launch {
+            val result = withContext(Dispatchers.Default) { RatesImport.read(text, System.currentTimeMillis()) }
+            when (result) {
+                is RatesImport.Result.Refused -> onDone(RatesText.problem(this@WMKeyboardService, result))
+                is RatesImport.Result.Ok -> {
+                    val saved = withContext(Dispatchers.IO) {
+                        PastedRatesStore.save(filesDir, result.rates, text.orEmpty())
+                    }
+                    if (!saved) {
+                        onDone(getString(com.wasimaster.wmkeyboard.tools.R.string.core_tools_rates_problem_not_saved))
+                        return@launch
+                    }
+                    onDone(null)
+                    toast(
+                        if (RatesImport.serves(result.rates, fiatFetchedAt)) {
+                            com.wasimaster.wmkeyboard.tools.R.string.core_tools_rates_saved
+                        } else {
+                            com.wasimaster.wmkeyboard.tools.R.string.core_tools_rates_saved_not_used
+                        },
+                    )
+                }
+            }
+        }
+    }
+
+    /**
+     * Takes the rates page that was just read out of the clipboard history,
+     * pinned copies aside. It stays on the clipboard itself, which is the
+     * user's; a page of numbers among their clips is no use to anyone.
+     */
+    private fun forgetRatesClip(text: String) {
+        if (!userUnlocked) return
+        val max = _uiState.value.settings.clipboard.maxTextChars
+        val copied = SystemClip(text = text, uri = null)
+        val gone = clipboardStore.items().filter {
+            !it.pinned && it.kind.isTextual && holdsClip(copied, it, isNewest = false, maxTextChars = max)
+        }
+        if (gone.isEmpty()) return
+        gone.forEach { clipboardStore.remove(it.id) }
+        saveClipboardSoon()
+        if (gone.any { it.id == _uiState.value.clipboardSuggestion?.id }) clearClipboardSuggestion()
+        if (isClipboardAccessible()) _uiState.update { it.copy(clipboardItems = clipboardStore.items()) }
+    }
+
+    /** Opens a rates page in the browser, which is what fetches it (#1590). */
+    private fun openRatesPage(url: String) {
+        vibrate()
+        val view = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+            .addCategory(Intent.CATEGORY_BROWSABLE)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        if (runCatching { startActivity(view) }.isFailure) toast(R.string.ime_selection_macro_no_app_toast)
+    }
+
+    private fun copyRatesLink(url: String) {
+        vibrate()
+        KeyboardClipboard.copy(this, url)
+        toast(R.string.ime_currency_link_copied)
     }
 
     /** The fiat table with the coins the user has turned on folded into it. */
     private fun mergedRates(): CurrencyClient.Rates? {
-        val fiat = fiatRates ?: return null
+        val pasted = pastedInUse()
+        val fiat = pasted?.table() ?: fiatRates ?: return null
+        // A page that lists coins too brings their prices along, for a build
+        // or a phone that cannot fetch any.
+        val coins = cryptoRaw.ifEmpty { pasted?.coins.orEmpty() }
         val sources = _uiState.value.settings.rateSources
-        if (!sources.cryptoEnabled || cryptoRaw.isEmpty()) return fiat.copy(crypto = emptySet())
-        return CurrencyClient.withCrypto(fiat, cryptoRaw, sources.cryptoTickers)
+        if (!sources.cryptoEnabled || coins.isEmpty()) return fiat.copy(crypto = emptySet())
+        return CurrencyClient.withCrypto(fiat, coins, sources.cryptoTickers)
     }
 
     /** Re-applies the coin picks to the cached tables, with no network at all. */
@@ -46830,6 +46991,9 @@ open class WMKeyboardService : InputMethodService() {
             },
             onCurrencyPairChange = ::onCurrencyPairChange,
             onCurrencyRefresh = { refreshCurrencyRates(force = true) },
+            onRatesPaste = ::pasteCurrencyRates,
+            onRatesOpen = ::openRatesPage,
+            onRatesCopyLink = ::copyRatesLink,
         )
     }
 
@@ -68755,6 +68919,9 @@ open class WMKeyboardService : InputMethodService() {
 
         /** How long [onDestroy] holds the main thread for its last save. */
         private const val DESTROY_SAVE_WAIT_MS = 1_500L
+
+        /** How long after a failed fetch a currency chip on pasted rates (#1590) tries again. */
+        private const val PASTED_RETRY_MS = 30 * 60 * 1000L
 
         /** How much of a field either side of the caret [selectWholeField] reads. */
         private const val WHOLE_FIELD_LIMIT = 100_000

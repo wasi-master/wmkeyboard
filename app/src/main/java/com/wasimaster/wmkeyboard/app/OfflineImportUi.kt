@@ -325,16 +325,19 @@ internal fun OfflineLinksDialog(
     links: List<OfflineLink>,
     onImport: (() -> Unit)? = null,
     note: String? = null,
+    /** What the links are and what to do with them, where the answer is not "import the files". */
+    title: String = stringResource(R.string.offline_import_links_title),
+    body: String = stringResource(R.string.offline_import_links_body),
     onDismiss: () -> Unit,
 ) {
     val context = LocalContext.current
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.offline_import_links_title)) },
+        title = { Text(title) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 Text(
-                    stringResource(R.string.offline_import_links_body),
+                    body,
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.padding(bottom = 8.dp),
                 )

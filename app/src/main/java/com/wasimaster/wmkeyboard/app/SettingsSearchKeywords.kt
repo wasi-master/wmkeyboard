@@ -225,6 +225,7 @@ internal val SettingsSearchKeywords: Map<Int, Int> = buildMap {
     put(R.string.theme_auto_title, R.string.search_kw_theme_auto)
     put(R.string.theme_shuffle_interval_title, R.string.search_kw_theme_shuffle_interval)
     put(R.string.tooldetail_crypto_enable_title, R.string.search_kw_tooldetail_crypto_enable)
+    put(R.string.tooldetail_rates_paste_title, R.string.search_kw_tooldetail_rates_paste)
     put(R.string.tooldetail_currency_auto_fetch_title, R.string.search_kw_tooldetail_currency_auto_fetch)
     put(R.string.tooldetail_weather_auto_fetch_title, R.string.search_kw_tooldetail_weather_auto_fetch)
     put(R.string.tooldetail_camera_search_button_title, R.string.search_kw_tooldetail_camera_search_button)

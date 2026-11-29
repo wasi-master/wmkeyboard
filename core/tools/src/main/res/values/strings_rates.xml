@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- Pasted exchange rates (#1590): what a paste that cannot be used says. -->
+    <string name="core_tools_rates_problem_empty">There is no text on the clipboard. Open a rates page, select all of it and copy it first.</string>
+    <string name="core_tools_rates_problem_too_long">The copied text is too long to be a rates page.</string>
+    <string name="core_tools_rates_problem_web_page">This is a web page, not the rates. Open one of the links here: its page is plain text that starts with {.</string>
+    <string name="core_tools_rates_problem_link">This is the link itself. Open it in your browser, then select and copy everything on the page.</string>
+    <string name="core_tools_rates_problem_cut_off">Part of the page is missing. Use Select all in your browser, then copy again.</string>
+    <string name="core_tools_rates_problem_unknown">These are not rates the keyboard can read. Use one of the links here, and copy everything on the page.</string>
+    <string name="core_tools_rates_problem_source_error">The page answered with an error instead of rates. Try again later, or use another link.</string>
+    <!-- %1$s is a currency code, for example EUR. -->
+    <string name="core_tools_rates_problem_other_base">These rates are for 1 <xliff:g id="currency_code" example="EUR">%1$s</xliff:g>. The keyboard needs rates for 1 USD, which the links here give.</string>
+    <string name="core_tools_rates_problem_coins_only">This page has coin prices but no currencies. Use one of the links here.</string>
+    <string name="core_tools_rates_problem_too_few">This page has too few currencies to convert with. Use another link.</string>
+    <string name="core_tools_rates_problem_not_saved">The rates could not be saved. Check that the phone has free space.</string>
+
+    <!-- How old the rates in use are. %1$s is a date. -->
+    <string name="core_tools_rates_pasted_dated">Pasted rates from %1$s</string>
+    <!-- The page gave no date, so this is the day it was pasted. %1$s is a date. -->
+    <string name="core_tools_rates_pasted_undated">Rates pasted on %1$s, with no date of their own</string>
+    <!-- %1$s is one of the two lines above, %2$s an age, for example "3 days old". -->
+    <string name="core_tools_rates_with_age">%1$s (%2$s)</string>
+    <string name="core_tools_rates_age_today">today</string>
+    <plurals name="core_tools_rates_age_days">
+        <item quantity="one">%1$d day old</item>
+        <item quantity="other">%1$d days old</item>
+    </plurals>
+    <!-- %1$s says how long ago, for example "5 minutes ago". -->
+    <string name="core_tools_rates_fetched">Rates downloaded %1$s</string>
+    <!-- After a paste. -->
+    <string name="core_tools_rates_saved">Rates saved</string>
+    <string name="core_tools_rates_saved_not_used">Rates saved. The ones already downloaded are as new, so those stay in use for now.</string>
+</resources>

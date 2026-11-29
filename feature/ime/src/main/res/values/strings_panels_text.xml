@@ -258,6 +258,18 @@
     <string name="ime_currency_refresh_desc">Update the exchange rates</string>
     <!-- Inserts the converted amount at the cursor. -->
     <string name="ime_currency_insert_action">Insert</string>
+    <!-- Pasted exchange rates (#1590): pages opened in the browser, copied and pasted here. -->
+    <string name="ime_currency_offline_empty">This is the offline build, so it cannot download exchange rates. Your browser can: open a rates page in it, copy the page and paste it here.</string>
+    <string name="ime_currency_paste_steps">1. Open one of these pages in your browser. The browser downloads it, not the keyboard.
+2. Select all of the page and copy it.
+3. Come back and press Paste rates. The keyboard reads the clipboard only then.</string>
+    <string name="ime_currency_paste_action">Paste rates</string>
+    <string name="ime_currency_paste_desc">Paste newer exchange rates</string>
+    <!-- Opens a rates page in the browser. Keep it short. -->
+    <string name="ime_currency_open_action">Open</string>
+    <!-- Copies the address of a rates page. Keep it short. -->
+    <string name="ime_currency_copy_link_action">Copy link</string>
+    <string name="ime_currency_link_copied">Link copied</string>
     <!-- Headings in the currency picker: the pinned codes, the coins, everything else. -->
     <string name="ime_currency_section_popular">Common</string>
     <string name="ime_currency_section_crypto">Crypto</string>

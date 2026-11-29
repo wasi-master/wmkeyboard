@@ -2662,6 +2662,7 @@ private fun SearchStrings.toolPageRowsB(): List<SettingsSearchEntry> = listOfNot
     toolEntry(ToolbarTool.CURRENCY, R.string.tooldetail_currency_decimals_title, R.string.tooldetail_currency_decimals_subtitle),
     toolEntry(ToolbarTool.CURRENCY, R.string.tooldetail_currency_label_title, R.string.tooldetail_currency_label_subtitle),
     toolEntry(ToolbarTool.CURRENCY, R.string.tooldetail_currency_refresh_title, R.string.tooldetail_currency_refresh_subtitle),
+    toolEntry(ToolbarTool.CURRENCY, R.string.tooldetail_rates_paste_title, R.string.tooldetail_rates_paste_subtitle),
     toolEntry(ToolbarTool.CURRENCY, R.string.tooldetail_currency_source_title, R.string.tooldetail_currency_source_subtitle),
     toolEntry(ToolbarTool.CURRENCY, R.string.tooldetail_crypto_enable_title, R.string.tooldetail_crypto_enable_subtitle),
     toolEntry(ToolbarTool.CURRENCY, R.string.tooldetail_crypto_decimals_title, R.string.tooldetail_crypto_decimals_subtitle),
@@ -4122,7 +4123,9 @@ internal val OfflineHiddenRoutes: Set<String> = setOf(
  * screens: every row here is drawn behind [OfflineBuild.isThisBuild] too.
  */
 internal val OfflineHiddenRows: Set<Int> = setOf(
-    R.string.typing_smart_currency_title, R.string.typing_smart_weather_title,
+    R.string.typing_smart_weather_title,
+    R.string.tooldetail_currency_auto_fetch_title, R.string.tooldetail_currency_refresh_title,
+    R.string.tooldetail_crypto_refresh_title,
     R.string.clipboard_link_previews_title, R.string.location_tiles_label,
     R.string.tooldetail_calendar_weather_title, R.string.invite_mobilizon_url_title, R.string.invite_pretix_url_title,
     R.string.tooldetail_camera_search_engine_title,

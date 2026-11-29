@@ -2025,6 +2025,11 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
   - Currency converter `RARE` — Live fiat rates plus cryptocurrency
     - Five fiat sources with fallback chain — ExchangeRate-API (default), Frankfurter, AllRatesToday, Coinbase, jsDelivr currency-api (with its Cloudflare mirror); F-Droid starts from currency-api then Frankfurter, and coins from currency-api alone
     - Fetch rates as you type — Off on F-Droid, where a currency chip reads "Get the rate" and fetches nothing until it is tapped
+    - Pasted rates `RARE` — Rates pages open in the browser, so the keyboard goes online for none of it; Paste rates reads the copied JSON on that tap only (#1590)
+      - Told apart by shape — ExchangeRate-API, Frankfurter, AllRatesToday, Coinbase and currency-api, each read by its own parser; real currency codes and usable rates only; a web page, a bare link, half a page, an error page, another base currency or coins alone each say so
+      - Serves the panel, currency chips, Numbat's money and the AI chat tool — Kept until replaced or deleted; the page's own date, or the day it was pasted; a fetch of the same day or later wins
+      - Puts the converter in the offline build — Its only source of rates there; a fallback elsewhere. The copied page leaves the clipboard history
+    - Age of the rates — A line over the keypad says when they were fetched or how many days old a pasted table is
     - USD-pivot cross conversion — One fetch covers every pair
     - 15 pinned codes — USD, EUR, BDT, GBP, INR, JPY, CNY, AUD, CAD, SGD, AED, SAR, MYR, TRY, PKR
     - 39-coin crypto catalog — 20 on by default, plus add-a-ticker; three price sources
@@ -2373,7 +2378,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
 | AI self-hosted providers (Ollama, LM Studio, Other service) | needs a reachable server address; plain-HTTP traffic on the local network |
 | Web search and Image search | needs a Brave API key (user's or the build's); with none the tools vanish from bar, toolbox, chips and hardware shortcuts |
 | Translate | network; optional Google Cloud Translation key, otherwise the free public endpoint |
-| Currency converter (fiat and crypto) | network; four keyless fiat sources and three keyless coin sources |
+| Currency converter (fiat and crypto) | network, or rates pasted from a browser; five keyless fiat sources and three keyless coin sources |
 | Weather and its place search | network (Open-Meteo, keyless); location typed, searched, or read once with Use my location (location permission) |
 | Compass qibla marker | needs a location saved in the Weather tool's settings |
 | Location tool: Locate me and Use my location | location permission (precise or approximate), one reading per tap; location services on; absent in -Pwmkb.noLocation builds |

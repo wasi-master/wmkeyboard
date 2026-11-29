@@ -739,7 +739,14 @@ class AiToolRunner(
         val from = currencyCode(call.argument("from") ?: return missing(call, "from"))
         val to = currencyCode(call.argument("to") ?: return missing(call, "to"))
         val sources = settings.rateSources
-        val fiat = fiatRates(settings.fiatRateProviders().ifEmpty { throw NoRateProviderException() }, settings.currencyCacheHours)
+        PastedRatesStore.load(context.filesDir)
+        val pasted = PastedRatesStore.current.value
+        val fiat = runCatching {
+            fiatRates(settings.fiatRateProviders().ifEmpty { throw NoRateProviderException() }, settings.currencyCacheHours)
+        }.getOrElse { failure ->
+            // Nothing to fetch, or nothing answered: the table the user pasted (#1590).
+            pasted?.table() ?: throw failure
+        }
         val coins = setOf(from, to).filter { code ->
             code !in fiat.rates && CryptoCatalog.coins.any { it.code == code }
         }.toSet()
@@ -747,7 +754,11 @@ class AiToolRunner(
             fiat
         } else {
             // Units per US dollar, like the fiat table, so the two fold together.
-            val raw = CurrencyClient.fetchCryptoRates(settings.cryptoRateProviders().ifEmpty { throw NoRateProviderException() }, coins)
+            val raw = runCatching {
+                CurrencyClient.fetchCryptoRates(settings.cryptoRateProviders().ifEmpty { throw NoRateProviderException() }, coins)
+            }.getOrElse { failure ->
+                pasted?.coins?.filterKeys { it in coins }?.takeIf { it.isNotEmpty() } ?: throw failure
+            }
             fiat.copy(rates = fiat.rates + raw.filterKeys { it !in fiat.rates }, crypto = raw.keys)
         }
         for (code in listOf(from, to)) {

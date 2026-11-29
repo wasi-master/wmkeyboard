@@ -1034,6 +1034,17 @@
     <string name="tooldetail_crypto_add_info">Any ticker that your coin source quotes works. A ticker the source does not carry simply never converts.</string>
     <!-- %1$s is the ticker. -->
     <string name="tooldetail_crypto_remove_desc">Remove %1$s</string>
+    <!-- Rates copied in a browser and pasted (#1590). -->
+    <string name="tooldetail_rates_paste_group">Pasted rates</string>
+    <string name="tooldetail_rates_paste_info">Get the links lists pages that your browser can open, so the keyboard does not go online. Open one, select all of it, copy it, come back and press Paste. The keyboard reads the clipboard only when you press Paste, and takes the page out of its clipboard history again. Pasted rates stay until you paste newer ones or delete them. Rates that the keyboard downloads on the same day or later are used instead.</string>
+    <string name="tooldetail_rates_paste_title">Paste rates</string>
+    <string name="tooldetail_rates_paste_subtitle">Convert with rates that you copied from a page in your browser</string>
+    <string name="tooldetail_rates_links_action">Get the links</string>
+    <string name="tooldetail_rates_links_title">Rates pages</string>
+    <string name="tooldetail_rates_links_body">Open one of these in your browser, select all of the page and copy it. Then come back and press Paste. The first one lists the most currencies, and coins too.</string>
+    <string name="tooldetail_rates_paste_action">Paste</string>
+    <string name="tooldetail_rates_delete_title">Delete the pasted rates</string>
+    <string name="tooldetail_rates_delete_action">Delete</string>
     <string name="tooldetail_currency_source_title">Currency rates from</string>
     <string name="tooldetail_currency_source_subtitle">Where the fiat exchange rates are fetched</string>
     <string name="tooldetail_crypto_source_title">Coin prices from</string>

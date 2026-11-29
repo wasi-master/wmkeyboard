@@ -1942,6 +1942,8 @@ internal object SettingsRowIcons {
         put(R.string.tooldetail_currency_label_title) { Icons.Outlined.CurrencyExchange }
         put(R.string.tooldetail_currency_refresh_title) { Icons.Outlined.Refresh }
         put(R.string.tooldetail_currency_source_title) { Icons.Outlined.Cloud }
+        put(R.string.tooldetail_rates_paste_title) { Icons.Outlined.ContentPaste }
+        put(R.string.tooldetail_rates_delete_title) { Icons.Outlined.Delete }
         put(R.string.tooldetail_crypto_enable_title) { Icons.Outlined.CurrencyBitcoin }
         put(R.string.tooldetail_crypto_decimals_title) { Icons.Outlined.Numbers }
         put(R.string.tooldetail_crypto_refresh_title) { Icons.Outlined.Refresh }

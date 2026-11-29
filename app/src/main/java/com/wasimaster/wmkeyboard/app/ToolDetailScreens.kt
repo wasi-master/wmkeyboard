@@ -3814,7 +3814,7 @@ internal fun ToolDetailSettings(
                         onClick = { onNavigate("typing/chips") },
                     )
                 }
-                item(level = SettingLevel.STANDARD) {
+                item(visible = !OfflineBuild.isThisBuild, level = SettingLevel.STANDARD, waitsOnSetting = false) {
                     ToggleSetting(
                         R.string.tooldetail_currency_auto_fetch_title,
                         stringResource(R.string.tooldetail_currency_auto_fetch_subtitle),
@@ -3859,7 +3859,7 @@ internal fun ToolDetailSettings(
                         default = SettingsDefaults.currencyLabel,
                     ) { scope.launch { repository.setCurrencyLabel(it) } }
                 }
-                item(level = SettingLevel.ADVANCED) {
+                item(visible = !OfflineBuild.isThisBuild, level = SettingLevel.ADVANCED, waitsOnSetting = false) {
                     SliderSetting(
                         R.string.tooldetail_currency_refresh_title,
                         subtitle = stringResource(R.string.tooldetail_currency_refresh_subtitle),
@@ -3871,6 +3871,7 @@ internal fun ToolDetailSettings(
                     ) { scope.launch { repository.setCurrencyCacheHours(it.toInt()) } }
                 }
             }
+            RatesPasteGroup()
             // Where rates come from, best first; the next is asked when one fails.
             ProvidersGroup(
                 repository,
@@ -3910,7 +3911,7 @@ internal fun ToolDetailSettings(
                             info = stringResource(R.string.tooldetail_crypto_decimals_info),
                         ) { scope.launch { repository.setCryptoDecimals(it.toInt()) } }
                     }
-                    item(level = SettingLevel.ADVANCED) {
+                    item(visible = !OfflineBuild.isThisBuild, level = SettingLevel.ADVANCED, waitsOnSetting = false) {
                         SliderSetting(
                             R.string.tooldetail_crypto_refresh_title,
                             subtitle = stringResource(R.string.tooldetail_crypto_refresh_subtitle),

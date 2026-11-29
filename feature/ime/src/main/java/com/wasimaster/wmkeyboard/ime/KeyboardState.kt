@@ -1959,6 +1959,8 @@ sealed interface CurrencyUi {
         val cryptoFetchedAtMs: Long = 0L,
         /** The last coin fetch failed, so coin chips give up rather than spin. */
         val cryptoFailed: Boolean = false,
+        /** The table the rates are from when it is one the user pasted (#1590), else null. */
+        val pasted: com.wasimaster.wmkeyboard.core.tools.PastedRates? = null,
     ) : CurrencyUi
 }
 

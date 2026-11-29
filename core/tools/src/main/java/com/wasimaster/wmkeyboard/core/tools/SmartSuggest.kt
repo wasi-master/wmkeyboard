@@ -252,6 +252,11 @@ object SmartSuggest {
         /** Set while the coin table cannot be fetched, so a coin chip gives up rather than spins. */
         val cryptoUnavailable: Boolean = false,
         /**
+         * Set where no rates can ever be fetched: the offline build. With none
+         * pasted either there is nothing for a currency chip to wait for.
+         */
+        val ratesUnavailable: Boolean = false,
+        /**
          * Rates are fetched only when a chip is tapped, and no fetch is
          * running, so a chip missing its rates asks for the tap. See
          * [SmartHit.awaitingTap].
@@ -709,7 +714,7 @@ object SmartSuggest {
             pending = true, pendingCrypto = onCoins, awaitingTap = ctx.ratesOnTap,
         )
 
-        val rates = ctx.rates ?: return pendingHit(fromCrypto || toCrypto)
+        val rates = ctx.rates ?: return if (ctx.ratesUnavailable) null else pendingHit(fromCrypto || toCrypto)
         // A coin the table does not carry yet is worth waiting for — the
         // fiat rates arriving first must not make the chip disappear. A coin
         // source that is down gives up instead, so the chip never spins for
