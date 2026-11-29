@@ -2551,6 +2551,7 @@ private fun SearchStrings.galleryRows(): List<SettingsSearchEntry> {
         row(R.string.gallery_scrubber_title, R.string.gallery_scrubber_subtitle, gridOnly = true),
         row(R.string.gallery_start_expanded_title, R.string.gallery_start_expanded_subtitle, gridOnly = true),
         row(R.string.gallery_remember_album_title, R.string.gallery_remember_album_subtitle, gridOnly = true),
+        row(R.string.gallery_album_sort_title, R.string.gallery_album_sort_subtitle, gridOnly = true),
         row(R.string.gallery_haptics_title, R.string.gallery_haptics_subtitle, gridOnly = true),
         row(R.string.gallery_folders_title, R.string.gallery_folders_subtitle, gridOnly = true),
         row(R.string.gallery_quality_title, R.string.gallery_quality_subtitle),

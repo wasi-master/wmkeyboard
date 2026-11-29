@@ -2948,6 +2948,9 @@ internal object SettingsRowIcons {
         put(R.string.clipboard_named_import_title) { Icons.Outlined.FileOpen }
         put(R.string.clipboard_search_all_title) { Icons.Outlined.Search }
 
+        // ---- Gallery ----
+        put(R.string.gallery_album_sort_title) { Icons.AutoMirrored.Outlined.Sort }
+
         // ---- Convert script ----
         put(R.string.lipi_latin_input_title) { Icons.Outlined.Keyboard }
         put(R.string.lipi_output_title) { Icons.Outlined.Translate }

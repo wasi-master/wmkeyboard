@@ -464,6 +464,12 @@ enum class CaptureTarget(
      */
     GALLERY_TEXT(takesWords = true, prose = true),
 
+    /**
+     * The gallery's search boxes: photos, by what they show or by file name,
+     * and albums by name (#1638). Not prose: "IMG_1.jpg" has no space in it.
+     */
+    GALLERY_SEARCH(takesWords = true),
+
     /** The file manager's box: a search over file names, a new name, or a new folder's. One line, and no words to offer. */
     FILES_TEXT(takesWords = false),
 
@@ -577,7 +583,14 @@ enum class CaptureTarget(
             this == CLIPBOARD_SEARCH || this == FIND_QUERY || this == SNIPPET_SEARCH ||
             this == NOTE_SEARCH || this == NOTE_TAG || this == CLOCK_SEARCH || this == TOOLBOX_SEARCH ||
             this == HA_SEARCH || this == KAOMOJI_SEARCH || this == KAOMOJI_TAG || this == UNICODE_SEARCH ||
-            this == WMPASS_SEARCH
+            this == WMPASS_SEARCH || this == GALLERY_SEARCH
+
+    /**
+     * Whether a conversion picked here, the kanji a reading means, is
+     * remembered for the next time. Everywhere but the gallery's searches
+     * (#1638): what is typed there is the names of the user's own files.
+     */
+    val learnsConversions: Boolean get() = this != GALLERY_SEARCH
 }
 
 /**

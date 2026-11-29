@@ -10,6 +10,9 @@ import com.wasimaster.wmkeyboard.core.media.gallery.GalleryItem
 import com.wasimaster.wmkeyboard.core.media.gallery.GalleryKind
 import com.wasimaster.wmkeyboard.core.media.gallery.MediaPrep
 import com.wasimaster.wmkeyboard.core.settings.GallerySettings
+import com.wasimaster.wmkeyboard.ime.gallery.NamePage
+import com.wasimaster.wmkeyboard.ime.gallery.NameResults
+import com.wasimaster.wmkeyboard.ime.gallery.ServerNames
 import java.io.File
 import java.io.IOException
 import java.security.MessageDigest
@@ -103,7 +106,10 @@ internal object ImmichLibrary {
         val albums = runCatching { c.albums() }.getOrDefault(emptyList())
             .sortedBy { it.name.lowercase() }
             .map { a ->
-                GalleryAlbum(AlbumKind.IMMICH_ALBUM, a.id, a.name, a.count, a.coverId?.let(::uriOf))
+                GalleryAlbum(
+                    AlbumKind.IMMICH_ALBUM, a.id, a.name, a.count, a.coverId?.let(::uriOf),
+                    modifiedSec = a.changedMs / 1000,
+                )
             }
         return listOf(all) + albums
     }
@@ -136,15 +142,38 @@ internal object ImmichLibrary {
         return entry.loaded.subList(offset, minOf(entry.loaded.size, offset + limit)).toList()
     }
 
+    /**
+     * [album]'s files whose name holds [words] (#1638), newest first, asked of
+     * the server a page at a time as the grid wants them. Like [page], it has
+     * nothing under the GIFs filter.
+     */
+    fun named(s: GallerySettings, album: GalleryAlbum, filter: GalleryFilter, words: String): NameResults {
+        val c = client(s)
+        if (c == null || filter == GalleryFilter.GIFS) return NameResults { NamePage(emptyList(), end = true) }
+        val albumId = album.id.takeIf { album.kind == AlbumKind.IMMICH_ALBUM }
+        val image = when (filter) {
+            GalleryFilter.PHOTOS -> true
+            GalleryFilter.VIDEOS -> false
+            else -> null
+        }
+        return ServerNames { page ->
+            val found = c.searchNames(words, albumId, image, page)
+            val items = found.assets.filter { !it.trashed }
+                .map { item(it, album.name.orEmpty()) }
+                .filter { filter.accepts(it.kind) }
+            items to found.nextPage
+        }
+    }
+
     private fun item(a: ImmichClient.Asset, albumName: String): GalleryItem {
         return GalleryItem(
             id = rowId(a.id),
             mime = if (a.image) "image/jpeg" else "video/mp4",
             kind = if (a.image) GalleryKind.IMAGE else GalleryKind.VIDEO,
-            name = "",
-            // The timeline gives the shape only; the size comes with the original.
+            name = a.name,
+            // The timeline gives the shape only, and a search not even that; the size comes with the original.
             width = (a.ratio * RATIO_SCALE).toInt(),
-            height = RATIO_SCALE,
+            height = if (a.ratio > 0f) RATIO_SCALE else 0,
             orientation = 0,
             size = 0,
             durationMs = a.durationMs,

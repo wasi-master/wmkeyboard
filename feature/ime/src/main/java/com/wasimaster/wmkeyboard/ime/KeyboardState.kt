@@ -1150,7 +1150,10 @@ fun panelFocusRegions(panel: PanelMode): List<FocusRegion> = when (panel) {
     PanelMode.HOME_ASSISTANT -> listOf(FocusRegion.CHIPS, FocusRegion.RESULTS, FocusRegion.ACTIONS)
     // The album and filter chips, the grid, then the send bar.
     PanelMode.SEND_FILES -> listOf(FocusRegion.CHIPS, FocusRegion.RESULTS, FocusRegion.ACTIONS)
-    PanelMode.GALLERY -> listOf(FocusRegion.CHIPS, FocusRegion.RESULTS, FocusRegion.ACTIONS)
+    // The filter chips, the search, the album list's sort button or the menu
+    // it opens (#1638), then the albums. The photos are touch.
+    PanelMode.GALLERY ->
+        listOf(FocusRegion.CHIPS, FocusRegion.SEARCH, FocusRegion.ACTIONS, FocusRegion.RESULTS)
     // The rows; the bar under them is touch, and typing reaches the box.
     PanelMode.FILES -> listOf(FocusRegion.RESULTS)
     // The folder's rows; the header's chips are touch, and typing reaches the box.
@@ -5438,7 +5441,7 @@ data class KeyboardUiState(
                 CaptureTarget.CLOCK_LABEL
             }
         todoTypingActive -> CaptureTarget.TODO_TEXT
-        galleryTypingActive -> CaptureTarget.GALLERY_TEXT
+        galleryTypingActive -> galleryText?.field?.captureTarget ?: CaptureTarget.GALLERY_TEXT
         filesTypingActive -> CaptureTarget.FILES_TEXT
         vaultTypingActive -> CaptureTarget.VAULT_TEXT
         calendarTypingActive -> when (calendarText?.field) {
@@ -5567,7 +5570,7 @@ data class KeyboardUiState(
         CaptureTarget.HA_SEARCH, CaptureTarget.HA_ASSIST, CaptureTarget.HA_TEXT -> haText?.text.orEmpty()
         CaptureTarget.REPEAT_TEXT -> textRepeat.text
         CaptureTarget.REPEAT_SEPARATOR -> textRepeat.customSeparator
-        CaptureTarget.GALLERY_TEXT -> galleryText?.text.orEmpty()
+        CaptureTarget.GALLERY_TEXT, CaptureTarget.GALLERY_SEARCH -> galleryText?.text.orEmpty()
         CaptureTarget.FILES_TEXT -> filesText?.text.orEmpty()
         CaptureTarget.VAULT_TEXT -> vaultText?.text.orEmpty()
         CaptureTarget.CALENDAR_TITLE, CaptureTarget.CALENDAR_LOCATION,
@@ -5957,8 +5960,8 @@ data class ToolTextEntries(
      */
     val ha: com.wasimaster.wmkeyboard.ime.homeassistant.HaTextEntry? = null,
     /**
-     * The gallery panel's text box while it has the keys: the caption, or a
-     * text layer in the editor. The rest of the panel's state is the controller's.
+     * The gallery panel's text box while it has the keys: the caption, a text
+     * layer in the editor, or a search. The rest of the panel's state is the controller's.
      */
     val gallery: com.wasimaster.wmkeyboard.ime.gallery.GalleryTextEntry? = null,
     /** The file manager's box while it has the keys. The rest of the panel's state is the controller's. */

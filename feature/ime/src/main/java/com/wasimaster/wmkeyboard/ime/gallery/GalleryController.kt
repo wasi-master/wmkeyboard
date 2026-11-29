@@ -22,6 +22,7 @@ import com.wasimaster.wmkeyboard.core.media.gallery.GalleryQuality
 import com.wasimaster.wmkeyboard.core.media.gallery.GallerySentHistory
 import com.wasimaster.wmkeyboard.core.media.gallery.GalleryStore
 import com.wasimaster.wmkeyboard.core.media.gallery.MediaPrep
+import com.wasimaster.wmkeyboard.core.media.gallery.NameMatch
 import com.wasimaster.wmkeyboard.core.media.gallery.edit.EditHistory
 import com.wasimaster.wmkeyboard.core.media.gallery.edit.PhotoEdit
 import com.wasimaster.wmkeyboard.core.media.gallery.edit.PhotoEditRenderer
@@ -43,6 +44,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -144,6 +146,7 @@ internal class GalleryController(
     private var indexJob: Job? = null
     private var searchJob: Job? = null
     private var upscaleJob: Job? = null
+    private val names = NameSearch(scope)
     private var open = false
 
     /** The field the picks were made for; a different one drops them. */
@@ -178,6 +181,8 @@ internal class GalleryController(
                 sendMenuOpen = false,
                 searchAvailable = host.photoSearchReady(),
                 search = null,
+                searchNames = s.searchNames,
+                albumQuery = null,
                 immich = ImmichLibrary.configured(s),
                 immichDelete = ImmichLibrary.configured(s) && s.immichAllowDelete,
                 immichLean = refreshLean(),
@@ -214,6 +219,7 @@ internal class GalleryController(
         refreshJob?.cancel()
         indexJob?.cancel()
         searchJob?.cancel()
+        names.stop()
         val keep = keepPicksOnClose
         keepPicksOnClose = false
         _state.update {
@@ -227,6 +233,7 @@ internal class GalleryController(
                 notice = null,
                 forLink = keep && it.forLink,
                 search = null,
+                albumQuery = null,
                 selection = if (keep || it.sending != null) it.selection else emptyList(),
                 edits = if (keep || it.sending != null) it.edits else emptyMap(),
                 caption = if (keep) it.caption else "",
@@ -293,7 +300,7 @@ internal class GalleryController(
         if (reload || changed) indexPhotos(access)
     }
 
-    // ---- Search by meaning -------------------------------------------------
+    // ---- Search ------------------------------------------------------------
 
     /**
      * Hands the newest photos to the index, which embeds the ones it has not
@@ -318,14 +325,50 @@ internal class GalleryController(
         }
     }
 
+    /** The album list's search while that is open (#1638), else the photos'. */
     private fun searchFocus() {
-        if (!_state.value.searchAvailable) return
-        host.beginText(GalleryTextEntry(GalleryTextField.SEARCH, _state.value.search?.query.orEmpty()))
+        val s = _state.value
+        if (!s.canSearch) return
+        val field = if (s.albumsOpen) GalleryTextField.ALBUMS else GalleryTextField.SEARCH
+        host.beginText(GalleryTextEntry(field, s.headerQuery.orEmpty()))
     }
 
+    /** A search box gives the keys back; what it searched for stays. */
+    private fun endSearchTyping() {
+        if (host.currentText()?.field?.isSearch == true) host.endText()
+    }
+
+    /** Whether Back has a search to leave before the panel: [onSearchBack]. Not under the viewer or the editor. */
+    val searchUp: Boolean
+        get() {
+            val s = _state.value
+            return s.viewer == null && s.editor == null &&
+                (host.currentText()?.field?.isSearch == true || s.headerQuery != null)
+        }
+
+    /** Back in a search: the box gives the keys back first, then the search goes. */
+    fun onSearchBack() {
+        if (host.currentText()?.field?.isSearch == true) host.endText() else dispatch(GalleryAction.ClearSearch)
+    }
+
+    /** What the album list is searched for: it narrows as it is typed, with nothing to wait for. */
+    private fun setAlbumQuery(text: String) {
+        val query = text.replace('\n', ' ').take(SEARCH_MAX)
+        _state.update { it.copy(albumQuery = query.takeIf(String::isNotBlank)) }
+    }
+
+    private fun clearAlbumSearch() {
+        if (host.currentText()?.field == GalleryTextField.ALBUMS) host.endText()
+        _state.update { it.copy(albumQuery = null) }
+    }
+
+    /** Whether [query] says enough to look for. One letter means nothing, but is in plenty of names. */
+    private fun searchable(query: String, by: GallerySearchBy): Boolean =
+        by == GallerySearchBy.NAME || query.trim().length >= MIN_SEARCH
+
     /**
-     * A query typed: asked of the index once the typing pauses (the index
-     * does the waiting). Too short to mean anything, the album's grid stays.
+     * A query typed: answered once the typing pauses. Too short to mean
+     * anything, the album's grid stays.
      */
     private fun setQuery(text: String) {
         val query = text.replace('\n', ' ').take(SEARCH_MAX)
@@ -333,23 +376,160 @@ internal class GalleryController(
             clearSearch()
             return
         }
-        val searchable = query.trim().length >= MIN_SEARCH
-        _state.update { s -> s.copy(search = GallerySearch(query, pending = searchable, showing = s.search?.showing == true)) }
-        if (!searchable) return
-        host.searchPhotos(query) { ids -> showResults(query, ids) }
+        val by = _state.value.searchBy
+        // A space after the last word changes nothing.
+        if (by == GallerySearchBy.NAME && names.asked == nameQuery(query)) {
+            _state.update { it.copy(search = it.search?.copy(query = query)) }
+            return
+        }
+        val ask = searchable(query, by)
+        _state.update { s ->
+            val was = s.search
+            s.copy(
+                search = GallerySearch(
+                    query, pending = ask, showing = was?.showing == true, by = by, answered = was?.answered.orEmpty(),
+                    // Until the answer comes the grid is as it was, empty or not.
+                    failed = was?.failed == true,
+                ),
+            )
+        }
+        if (ask) ask(query, NAME_DEBOUNCE_MS)
+    }
+
+    /** Sends the search in [GalleryUi.search] to what answers it; the index does its own waiting. */
+    private fun ask(query: String, wait: Long) {
+        searchJob?.cancel()
+        when (_state.value.searchBy) {
+            GallerySearchBy.MEANING -> {
+                names.stop()
+                host.searchPhotos(query) { ids -> showResults(query, ids) }
+            }
+            GallerySearchBy.NAME -> askNames(query, wait, PAGE)
+        }
+    }
+
+    /**
+     * The same words looked for another way, or somewhere else. The grid is
+     * emptied first, since what is on it does not answer that.
+     */
+    private fun askAgain(query: String) {
+        names.stop()
+        searchJob?.cancel()
+        loadJob?.cancel()
+        val by = _state.value.searchBy
+        val ask = searchable(query, by)
+        _state.update {
+            it.copy(
+                items = emptyList(),
+                endReached = false,
+                loading = ask,
+                search = GallerySearch(query, pending = ask, showing = ask, by = by),
+            )
+        }
+        if (ask) ask(query, 0) else load(reset = true)
+    }
+
+    private fun searchBy(by: GallerySearchBy) {
+        if (by == _state.value.searchBy) return
+        val byName = by == GallerySearchBy.NAME
+        _state.update { it.copy(searchNames = byName) }
+        host.updateSettings { it.copy(searchNames = byName) }
+        _state.value.search?.let { askAgain(it.query) }
+    }
+
+    /** The search by name in the whole library, or the whole Immich timeline, instead of the open album. */
+    private fun searchEverywhere() {
+        val s = _state.value
+        val query = s.search?.query ?: return
+        val kind = if (ImmichLibrary.isRemote(s.album)) AlbumKind.IMMICH else AlbumKind.RECENTS
+        val whole = s.albums.firstOrNull { it.kind == kind } ?: return
+        _state.update { it.copy(album = whole) }
+        rememberAlbum(whole)
+        askAgain(query)
+    }
+
+    private fun nameQuery(query: String): NameQuery {
+        val s = _state.value
+        return NameQuery(query.trim(), s.album.key, s.filter)
+    }
+
+    /** Looks for [query] in the open album's file names (#1638), and shows the first [limit] files found. */
+    private fun askNames(query: String, wait: Long, limit: Int) {
+        val album = _state.value.album
+        val asked = nameQuery(query)
+        names.start(
+            query = asked,
+            wait = wait,
+            limit = limit,
+            find = { wanted -> findNames(asked, album, wanted) },
+            ready = { awaitGrid() },
+            onPage = { showNames(asked, it, first = true) },
+        )
+    }
+
+    /** Every file [asked] finds, off the main thread. */
+    private fun findNames(asked: NameQuery, album: GalleryAlbum, wanted: () -> Boolean): NameResults {
+        val s = host.settings
+        if (ImmichLibrary.isRemote(album)) return ImmichLibrary.named(s, album, asked.filter, asked.words)
+        val sent = if (album.kind == AlbumKind.SENT) sentIds() else emptyList()
+        val ids = GalleryStore.idsNamed(
+            app, NameMatch(asked.words), album, asked.filter, s.showVideos, sent, s.hiddenFolders, wanted,
+        )
+        return PhoneNames(ids) { GalleryStore.byIds(app, it) }
+    }
+
+    private fun showNames(asked: NameQuery, page: Result<NamePage>, first: Boolean) {
+        page.onSuccess { found -> _state.update { it.withNames(asked, found, first) } }
+            .onFailure { e ->
+                immichFailed(e)
+                _state.update { it.withoutNames(asked, first) }
+            }
+    }
+
+    /** The grid wants more of what a search by name found. */
+    private fun moreNames() {
+        val s = _state.value
+        val asked = names.asked ?: return
+        if (s.loading || s.endReached || s.search?.pending == true || !s.asks(asked)) return
+        val reading = names.more(PAGE) { showNames(asked, it, first = false) }
+        if (reading) _state.update { it.copy(loading = true) }
+    }
+
+    /**
+     * The phone's library changed under a search by name: looked through
+     * again, as far down as the grid has got, with the page it was fetching
+     * if it was. A server's answer stands.
+     */
+    private fun refreshNames() {
+        if (ImmichLibrary.isRemote(_state.value.album)) return
+        searchJob?.cancel()
+        searchJob = scope.launch {
+            awaitGrid()
+            val s = _state.value
+            val search = s.search ?: return@launch
+            if (search.by != GallerySearchBy.NAME) return@launch
+            askNames(search.query, 0, maxOf(PAGE, s.items.size + if (s.loading) PAGE else 0))
+        }
+    }
+
+    /** Waits for the viewer to close when it is paging through the grid's rows: they do not change under it. */
+    private suspend fun awaitGrid() {
+        _state.first { it.viewer == null || it.viewer.fromSelection }
     }
 
     private fun showResults(query: String, ids: List<Long>) {
-        if (_state.value.search?.query != query) return
+        val asked = _state.value.search
+        if (asked?.query != query || asked.by != GallerySearchBy.MEANING) return
         searchJob?.cancel()
         loadJob?.cancel()
         searchJob = scope.launch {
             // In the order the index ranked them; a photo deleted since it
             // was indexed is left out.
             val found = withContext(Dispatchers.IO) { GalleryStore.byIds(app, ids) }
+            awaitGrid()
             _state.update { s ->
                 val current = s.search
-                if (current == null || current.query != query) {
+                if (current == null || current.query != query || current.by != GallerySearchBy.MEANING) {
                     s
                 } else {
                     s.copy(
@@ -367,9 +547,11 @@ internal class GalleryController(
     private fun clearSearch() {
         val was = _state.value.search ?: return
         searchJob?.cancel()
+        names.stop()
         _state.update {
             it.copy(
                 search = null,
+                loading = it.loading && !was.showing,
                 items = if (was.showing) emptyList() else it.items,
                 endReached = if (was.showing) false else it.endReached,
             )
@@ -415,7 +597,8 @@ internal class GalleryController(
             val albums = local + remote
             val remembered = host.settings.lastAlbum
             _state.update { s ->
-                val current = if (restore && host.settings.rememberAlbum && remembered.isNotEmpty()) {
+                // A search already typed stays where it was typed.
+                val current = if (restore && s.search == null && host.settings.rememberAlbum && remembered.isNotEmpty()) {
                     albums.firstOrNull { it.key == remembered } ?: s.album
                 } else {
                     albums.firstOrNull { it.key == s.album.key } ?: s.album
@@ -428,7 +611,14 @@ internal class GalleryController(
                 }
                 s.copy(albums = albums, album = shown, sentIds = sent.toHashSet())
             }
-            if (restore && _state.value.items.isEmpty()) load(reset = true)
+            val now = _state.value
+            val asked = names.asked
+            if (asked != null && now.search != null && asked.album != now.album.key) {
+                // Access to the phone's photos went while they were searched: the server's are searched instead.
+                askAgain(now.search.query)
+            } else if (restore && now.items.isEmpty()) {
+                load(reset = true)
+            }
         }
     }
 
@@ -437,7 +627,14 @@ internal class GalleryController(
         val remote = ImmichLibrary.isRemote(s.album)
         if (s.access == GalleryStore.Access.NONE && !remote) return
         // Search results hold the grid; the album comes back when they go.
-        if (s.search?.showing == true) return
+        if (s.search?.showing == true) {
+            when {
+                s.search.by != GallerySearchBy.NAME -> Unit
+                reset -> refreshNames()
+                else -> moreNames()
+            }
+            return
+        }
         if (!reset && (s.loading || s.endReached)) return
         loadJob?.cancel()
         val offset = if (reset) 0 else s.items.size
@@ -499,16 +696,15 @@ internal class GalleryController(
                 _state.update {
                     it.copy(album = action.album, albumsOpen = false, items = emptyList(), endReached = false)
                 }
-                if (host.settings.rememberAlbum) host.updateSettings { it.copy(lastAlbum = action.album.key) }
+                rememberAlbum(action.album)
                 load(reset = true)
             }
-            GalleryAction.ToggleAlbums -> _state.update { it.copy(albumsOpen = !it.albumsOpen) }
-            is GalleryAction.SetFilter -> {
-                if (action.filter == _state.value.filter) return
-                dropSearch()
-                _state.update { it.copy(filter = action.filter, items = emptyList(), endReached = false) }
-                load(reset = true)
+            GalleryAction.ToggleAlbums -> {
+                clearAlbumSearch()
+                _state.update { it.copy(albumsOpen = !it.albumsOpen) }
             }
+            is GalleryAction.SortAlbums -> host.updateSettings { it.copy(albumSort = action.sort) }
+            is GalleryAction.SetFilter -> setFilter(action.filter)
             GalleryAction.LoadMore -> load(reset = false)
             is GalleryAction.SetColumns -> {
                 val c = action.columns.coerceIn(GallerySettings.MIN_COLUMNS, GallerySettings.MAX_COLUMNS)
@@ -520,8 +716,12 @@ internal class GalleryController(
             is GalleryAction.SetExpanded -> _state.update { it.copy(expanded = action.on) }
             is GalleryAction.Peek -> _state.update { it.copy(peek = action.item) }
             GalleryAction.SearchFocus -> searchFocus()
-            GalleryAction.ClearSearch -> {
-                if (host.currentText()?.field == GalleryTextField.SEARCH) host.endText()
+            is GalleryAction.SearchBy -> searchBy(action.by)
+            GalleryAction.SearchEverywhere -> searchEverywhere()
+            GalleryAction.ClearSearch -> if (_state.value.albumsOpen) {
+                clearAlbumSearch()
+            } else {
+                endSearchTyping()
                 clearSearch()
             }
 
@@ -540,8 +740,12 @@ internal class GalleryController(
                 _state.update { it.copy(selection = emptyList(), edits = emptyMap(), sendMenuOpen = false) }
             }
 
-            is GalleryAction.OpenViewer -> _state.update {
-                it.copy(viewer = ViewerUi(fromSelection = action.fromSelection, index = action.index), peek = null)
+            is GalleryAction.OpenViewer -> {
+                // The viewer takes the whole sheet, and a search typed under it would not be seen.
+                endSearchTyping()
+                _state.update {
+                    it.copy(viewer = ViewerUi(fromSelection = action.fromSelection, index = action.index), peek = null)
+                }
             }
             is GalleryAction.ViewerPage -> _state.update { it.copy(viewer = it.viewer?.copy(index = action.index)) }
             GalleryAction.ViewerChrome -> _state.update { s -> s.copy(viewer = s.viewer?.let { v -> v.copy(chrome = !v.chrome) }) }
@@ -616,12 +820,31 @@ internal class GalleryController(
         }
     }
 
-    /** An album or a filter picked mid-search: the search goes, and the pick loads as usual. */
+    /** An album picked mid-search, or a filter: the search goes, and the pick loads as usual. */
     private fun dropSearch() {
-        if (_state.value.search == null) return
+        endSearchTyping()
         searchJob?.cancel()
-        if (host.currentText()?.field == GalleryTextField.SEARCH) host.endText()
-        _state.update { it.copy(search = null) }
+        names.stop()
+        _state.update { it.copy(search = null, albumQuery = null) }
+    }
+
+    /** A search by file name keeps its words under another filter; any other search ends. */
+    private fun setFilter(filter: GalleryFilter) {
+        val s = _state.value
+        if (filter == s.filter) return
+        val byName = s.search?.takeIf { it.by == GallerySearchBy.NAME }
+        if (byName != null) {
+            _state.update { it.copy(filter = filter) }
+            askAgain(byName.query)
+            return
+        }
+        dropSearch()
+        _state.update { it.copy(filter = filter, items = emptyList(), endReached = false) }
+        load(reset = true)
+    }
+
+    private fun rememberAlbum(album: GalleryAlbum) {
+        if (host.settings.rememberAlbum) host.updateSettings { it.copy(lastAlbum = album.key) }
     }
 
     private fun startScreen(intent: Intent) {
@@ -723,6 +946,7 @@ internal class GalleryController(
         when (entry.field) {
             GalleryTextField.CAPTION -> _state.update { it.copy(caption = entry.text.take(CAPTION_MAX)) }
             GalleryTextField.SEARCH -> setQuery(entry.text)
+            GalleryTextField.ALBUMS -> setAlbumQuery(entry.text)
             GalleryTextField.LAYER -> {
                 val id = _state.value.editor?.itemId ?: return
                 val edit = _state.value.editOf(id)
@@ -773,6 +997,7 @@ internal class GalleryController(
             }
             return
         }
+        endSearchTyping()
         // A PNG is most often a screenshot or a drawing, which the network
         // for drawings and text enlarges better; anything else is a photo.
         val art = item.mime == "image/png" || item.mime == "image/gif"
@@ -1395,6 +1620,9 @@ internal class GalleryController(
         /** The longest search query kept. */
         const val SEARCH_MAX = 200
         private const val MIN_SEARCH = 2
+
+        /** How long typing has to pause before file names are looked through. */
+        private const val NAME_DEBOUNCE_MS = 250L
 
         /** The newest photos the index keeps: older ones are dropped from it. */
         private const val INDEX_LIMIT = 3000

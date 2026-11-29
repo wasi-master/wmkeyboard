@@ -1,5 +1,8 @@
 package com.wasimaster.wmkeyboard.ime.gallery
 
+import com.wasimaster.wmkeyboard.core.media.gallery.AlbumKind
+import com.wasimaster.wmkeyboard.core.media.gallery.AlbumOrder
+import com.wasimaster.wmkeyboard.core.media.gallery.AlbumSort
 import com.wasimaster.wmkeyboard.core.media.gallery.GalleryAlbum
 import com.wasimaster.wmkeyboard.core.media.gallery.GalleryFilter
 import com.wasimaster.wmkeyboard.core.media.gallery.GalleryItem
@@ -15,6 +18,8 @@ import com.wasimaster.wmkeyboard.core.media.gallery.edit.PhotoEdit
 import com.wasimaster.wmkeyboard.core.media.gallery.edit.PhotoUpscale
 import com.wasimaster.wmkeyboard.core.media.gallery.edit.TextAlign
 import com.wasimaster.wmkeyboard.core.media.gallery.edit.TextStyle
+import com.wasimaster.wmkeyboard.ime.CaptureTarget
+import com.wasimaster.wmkeyboard.ime.gallery.immich.ImmichLibrary
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -66,12 +71,16 @@ data class GalleryUi(
     /** Opened by the Send files tool to pick for a link (#729): Send hands the picks to it instead of the field. */
     val forLink: Boolean = false,
     /**
-     * Whether the header offers a search: search by meaning is on with its
-     * pictures model on the phone. Without it the panel is the plain grid.
+     * Whether photos can be searched by what they show: search by meaning is
+     * on with its pictures model on the phone. See [canSearchMeaning].
      */
     val searchAvailable: Boolean = false,
     /** A search typed into the header; null while the grid is the album's. */
     val search: GallerySearch? = null,
+    /** Of the two photo searches, the one by file name was picked last (#1638). See [searchBy]. */
+    val searchNames: Boolean = false,
+    /** What the album list is searched for (#1638); null when it shows every album. */
+    val albumQuery: String? = null,
     /** The upscaler's copies of edited photos, by [upscaleKey]: what the editor and the send read instead of the photo. */
     val upscaled: Map<String, java.io.File> = emptyMap(),
     /**
@@ -103,14 +112,107 @@ data class GalleryUi(
     /** The list the viewer pages through. */
     val viewerItems: List<GalleryItem>
         get() = if (viewer?.fromSelection == true) selection else items
+
+    /** The open album's files can be searched by name: it is on the Immich server, or the phone's photos can be read. */
+    val canSearchNames: Boolean
+        get() = access != GalleryStore.Access.NONE || ImmichLibrary.isRemote(album)
+
+    /** The phone's photos can be searched by what they show. */
+    val canSearchMeaning: Boolean
+        get() = searchAvailable && access != GalleryStore.Access.NONE
+
+    /** How the photo search looks now: by what photos show where it can, unless file names were picked. */
+    val searchBy: GallerySearchBy
+        get() = if (canSearchMeaning && !searchNames) GallerySearchBy.MEANING else GallerySearchBy.NAME
+
+    /** The header has a search to open, or one to go back to: the album list's while that is open, else the photos'. */
+    val canSearch: Boolean get() = if (albumsOpen) albums.isNotEmpty() else canSearchNames
+
+    /** The query in the header, of whichever search is up. */
+    val headerQuery: String? get() = if (albumsOpen) albumQuery else search?.query
+
+    /**
+     * The kind chips are in the header: not beside an album search, nor beside
+     * one by what photos show, which finds photos only. Beside a search by
+     * file name they narrow what it finds.
+     */
+    val showsFilters: Boolean
+        get() = headerQuery == null || (!albumsOpen && search?.by == GallerySearchBy.NAME)
+
+    /** The open album had no such name, and there is more to look through: the grid offers to. */
+    val canSearchEverywhere: Boolean
+        get() {
+            val found = search ?: return false
+            val whole = if (ImmichLibrary.isRemote(album)) AlbumKind.IMMICH else AlbumKind.RECENTS
+            return found.by == GallerySearchBy.NAME && found.showing && !found.pending && !found.failed &&
+                items.isEmpty() && album.kind != whole && albums.any { it.kind == whole }
+        }
+
+    /** The header has the album list's sort button. */
+    val canSortAlbums: Boolean get() = albumsOpen && AlbumOrder.sortable(albums)
+
+    /** Whether the search on screen is still the one [query] asked: an older one's answer has no place here. */
+    internal fun asks(query: NameQuery): Boolean =
+        search != null && search.by == GallerySearchBy.NAME && search.query.trim() == query.words &&
+            album.key == query.album && filter == query.filter
+
+    /**
+     * With [page] of [query]'s answer on the grid: in place of what it held
+     * when it is the [first], else after it. Unchanged when the search on
+     * screen is another one by now.
+     *
+     * A pick found again takes its fresh row, as it does from an album's page,
+     * except a server picture's: the pick may be its fetched original.
+     */
+    internal fun withNames(query: NameQuery, page: NamePage, first: Boolean): GalleryUi {
+        if (!asks(query)) return this
+        val fresh = page.items.filterNot { it.isRemote }.associateBy { it.id }
+        return copy(
+            items = if (first) page.items else (items + page.items).distinctBy { it.id },
+            loading = false,
+            endReached = page.end,
+            search = search?.copy(pending = false, showing = true, answered = query.words, failed = false),
+            selection = selection.map { fresh[it.id] ?: it },
+        )
+    }
+
+    /** [query] could not be answered: the grid says so when it was to be the [first] page, and ends there otherwise. */
+    internal fun withoutNames(query: NameQuery, first: Boolean): GalleryUi {
+        if (!asks(query)) return this
+        return copy(
+            items = if (first) emptyList() else items,
+            loading = false,
+            endReached = true,
+            search = search?.copy(pending = false, showing = true, failed = first),
+        )
+    }
+}
+
+/** What a photo search looks at. */
+enum class GallerySearchBy {
+    /** What the phone's photos show, in every album (search by meaning). */
+    MEANING,
+
+    /** The names of the open album's files, photos and videos (#1638). */
+    NAME,
 }
 
 /**
  * The photos search: [query] as typed, [pending] while the answer for it is
  * still being worked out, and [showing] once [GalleryUi.items] holds what it
- * found, best match first, instead of the album's rows.
+ * found instead of the album's rows: best match first when it looked [by]
+ * meaning, and in the album's order by name.
  */
-data class GallerySearch(val query: String, val pending: Boolean = false, val showing: Boolean = false)
+data class GallerySearch(
+    val query: String,
+    val pending: Boolean = false,
+    val showing: Boolean = false,
+    val by: GallerySearchBy = GallerySearchBy.MEANING,
+    /** The words the names on the grid were found for. */
+    val answered: String = "",
+    /** The server could not be asked. */
+    val failed: Boolean = false,
+)
 
 /** The viewer: which list it pages and where it is. */
 data class ViewerUi(
@@ -226,13 +328,38 @@ data class GalleryNotice(val kind: Kind, val count: Int = 0) {
 }
 
 /** What the panel's text box is for. */
-enum class GalleryTextField { CAPTION, LAYER, SEARCH }
+enum class GalleryTextField {
+    CAPTION,
+    LAYER,
+
+    /** The photo search. */
+    SEARCH,
+
+    /** The album list's search (#1638). */
+    ALBUMS,
+    ;
+
+    /** A search box: one line, and Enter hands the keys back. */
+    val isSearch: Boolean get() = this == SEARCH || this == ALBUMS
+
+    /** Which keyboard-owned buffer the box is. */
+    val captureTarget: CaptureTarget get() = if (isSearch) CaptureTarget.GALLERY_SEARCH else CaptureTarget.GALLERY_TEXT
+}
 
 /**
  * The panel's text box while the keys type into it. [ref] is the text layer's
  * id for [GalleryTextField.LAYER].
  */
-data class GalleryTextEntry(val field: GalleryTextField, val text: String = "", val ref: Long = 0)
+data class GalleryTextEntry(val field: GalleryTextField, val text: String = "", val ref: Long = 0) {
+    /** The box holding [next], cut to what it takes: one line of a search, any of a caption. */
+    fun typed(next: String): GalleryTextEntry = copy(
+        text = if (field.isSearch) {
+            next.replace('\n', ' ').take(GalleryController.SEARCH_MAX)
+        } else {
+            next.take(GalleryController.CAPTION_MAX)
+        },
+    )
+}
 
 /** The ways out of the send bar; [NORMAL] is a tap on Send, the rest are its hold menu. */
 enum class SendMode {
@@ -280,10 +407,19 @@ sealed interface GalleryAction {
     data class SetExpanded(val on: Boolean) : GalleryAction
     data class Peek(val item: GalleryItem?) : GalleryAction
 
-    /** The header's search box takes the keys. */
+    /** The album list's order (#1638). */
+    data class SortAlbums(val sort: AlbumSort) : GalleryAction
+
+    /** The header's search box takes the keys: the album list's while that is open, else the photos'. */
     data object SearchFocus : GalleryAction
 
-    /** Back to the album's own grid. */
+    /** What the photo search looks at (#1638). */
+    data class SearchBy(val by: GallerySearchBy) : GalleryAction
+
+    /** The same words in the whole library, or the whole Immich timeline, after the open album had none (#1638). */
+    data object SearchEverywhere : GalleryAction
+
+    /** Back to the album's own grid, or to every album. */
     data object ClearSearch : GalleryAction
 
     // Selection

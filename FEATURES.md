@@ -1992,6 +1992,13 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Pages inserted one at a time — JPEG, same path as a camera-tool photo
     - Gallery import allowed — Alongside the camera capture
     - Save to gallery — Off by default; writes to Pictures/WM Keyboard
+- **Gallery: album search, album sort and file-name search** `uncommon` — search and sort buttons in the panel header; without Immich, the Play build has only the system picker and none of these
+  - Album search — with the album list open, narrows it by name as you type, collections included
+  - Album sort — Default order (folders biggest first, Immich albums by name), Name (the app language's collation, case ignored) or Date modified (a folder's newest file date; an Immich album's date from the server); remembered, also an advanced setting in builds with the grid; collections stay on top, folders and Immich albums are sorted separately
+  - File-name search — photos and videos in the whole open album (Recents for everything), narrowed by the kind chips; every word in any order, case ignored in any script, accents count, `%` `_` `\` literal; off the main thread, and older answers are dropped; "Search all albums" when an album has none
+  - Immich — the server searches names itself (`POST /search/metadata`, one phrase, case and accents ignored), a page at a time
+  - Beside search by meaning — "What it shows" / "File name" chips where both work; What it shows until the other is picked
+  - Typed in the keyboard's own box — nothing learned, nothing sent to the app's field
 - **Gallery photo editor: Upscale** `RARE` — The editor's seventh tool redraws a photo ×2 or ×4 on the phone (waifu2x UpConv7, a photo network and a drawing-and-text network; a PNG starts on the drawing one).
   - Offered up to 4,096 px out — ×2 for photos up to 2,048 px on the long side, ×4 up to 1,024
   - An undoable edit step — PhotoEdit.upscale names the copy; the rest of the edit is in fractions, so crops, drawings and text land where they were
@@ -2774,7 +2781,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
   - Stands-out ranking, not a fixed cutoff — a hit must be near the best, over the median by a margin, and over a floor; thresholds read off the model's scores on mixed-language texts and COCO photos
   - Untagged stickers tagged from their picture — nearest emoji names become trigger keywords for stickers-as-you-type, kept apart from the user's own and never written to the pack
   - Falls back silently — no model, no LiteRT (F-Droid), a slow first load: the box shows its keyword matches as before
-  - Gallery photo search (Text and pictures) — a search button in the gallery header ranks the library's photos by a typed description; photos indexed from MediaStore thumbnails, 32 per pass, pass after pass while the panel stays open, newest 3,000 kept; follows the photos permission (no access drops the index); no button without the pictures model, and none on Play (no library access)
+  - Gallery photo search (Text and pictures) — "What it shows" in the gallery's search ranks the library's photos by a typed description; photos indexed from MediaStore thumbnails, 32 per pass, pass after pass while the panel stays open, newest 3,000 kept; follows the photos permission (no access drops the index); file-name search only without the pictures model, and not on Play (no library access)
   - `search_clipboard` AI tool — the model's query against the clipboard index, up to eight excerpts; every hit re-checked against the store (marked or password-shaped clips and deleted ones dropped); offered only with the feature on and the text model present; starts on Ask
   - `search_notes` meaning half — with the feature on, notes that mean the query follow the word matches under "Close in meaning", minus the ones the words found; locked and trashed notes never
   - `search_snippets` meaning half — the same for snippets, from the snippets index; each hit re-read from the store, so a snippet deleted since it was indexed is dropped

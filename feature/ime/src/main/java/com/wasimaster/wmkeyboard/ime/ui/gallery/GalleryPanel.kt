@@ -14,22 +14,16 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.CircularProgressIndicator
@@ -57,6 +51,7 @@ import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.wasimaster.wmkeyboard.ime.ui.frostGlass
 import com.wasimaster.wmkeyboard.core.theme.FrostSurface
+import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.Sort
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Close
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.ExpandMore
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.FileOpen
@@ -67,6 +62,7 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Settings
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.UnfoldLess
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.UnfoldMore
 import com.wasimaster.wmkeyboard.core.media.gallery.AlbumKind
+import com.wasimaster.wmkeyboard.core.media.gallery.AlbumSort
 import com.wasimaster.wmkeyboard.core.media.gallery.GalleryAlbum
 import com.wasimaster.wmkeyboard.core.media.gallery.GalleryFilter
 import com.wasimaster.wmkeyboard.core.media.gallery.GalleryStore
@@ -118,18 +114,25 @@ internal fun GalleryPanel(
     val tall = ui.expanded || ui.viewer != null || ui.editor != null
     val screen = LocalConfiguration.current.screenHeightDp.dp
 
-    // The header's ⋮ menu, drawn inside the sheet rather than as a popup
-    // window, which would sit over the app behind the keyboard.
+    // The header's ⋮ menu and the album list's sort menu, drawn inside the
+    // sheet rather than as popup windows, which would sit over the app behind
+    // the keyboard.
     var overflow by remember { mutableStateOf(false) }
+    var sorting by remember(ui.canSortAlbums) { mutableStateOf(false) }
+    val sortAlbums = { sort: AlbumSort ->
+        sorting = false
+        act(GalleryAction.SortAlbums(sort))
+    }
 
     DisposableEffect(Unit) { onDispose { trimGalleryImageMemory() } }
 
     PanelFocusTarget(
         panel = PanelMode.GALLERY,
         region = FocusRegion.CHIPS,
-        count = GalleryFilter.entries.size,
+        count = if (ui.showsFilters) GalleryFilter.entries.size else 0,
         columns = GalleryFilter.entries.size,
     ) { index -> GalleryFilter.entries.getOrNull(index)?.let { act(GalleryAction.SetFilter(it)) } }
+    HeaderFocus(ui, typing == null, sorting, openSort = { sorting = true }, sort = sortAlbums, act = act)
 
     FullBleedTool(
         state = state,
@@ -137,20 +140,17 @@ internal fun GalleryPanel(
         onClose = onClose,
         extraHeight = if (tall) screen else 0.dp,
         compact = typing != null,
-        compactHeight = when (typing?.field) {
-            GalleryTextField.LAYER -> 300.dp
-            // A row or two of what the search finds, over the keys.
-            GalleryTextField.SEARCH -> 240.dp
-            else -> 200.dp
-        },
+        compactHeight = typingHeight(ui, typing?.field),
         headerHidden = ui.viewer != null || ui.editor != null,
         headerActions = {
-            if (typing?.field == GalleryTextField.CAPTION) {
-                TypingHeader(typing.text, stringResource(R.string.ime_gallery_caption_hint), act)
-            } else if (typing?.field == GalleryTextField.SEARCH) {
-                TypingHeader(typing.text, stringResource(R.string.ime_gallery_search_hint), act, pending = ui.search?.pending == true)
-            } else {
-                Header(ui, act) { overflow = !overflow }
+            when (typing?.field) {
+                GalleryTextField.CAPTION -> TypingHeader(typing.text, stringResource(R.string.ime_gallery_caption_hint), act)
+                GalleryTextField.SEARCH ->
+                    TypingHeader(typing.text, stringResource(searchHint(ui)), act, pending = ui.search?.pending == true)
+                GalleryTextField.ALBUMS ->
+                    TypingHeader(typing.text, stringResource(R.string.ime_gallery_search_albums_hint), act)
+                GalleryTextField.LAYER, null ->
+                    Header(state, ui, act, onSort = { sorting = !sorting }) { overflow = !overflow }
             }
         },
     ) {
@@ -175,6 +175,7 @@ internal fun GalleryPanel(
                             ) { act(GalleryAction.AskPermission) }
                         }
                     }
+                    if (choosesSearch(ui, typing?.field)) SearchByRow(ui.searchBy, act)
                     GalleryGrid(
                         ui = ui,
                         settings = settings,
@@ -206,7 +207,16 @@ internal fun GalleryPanel(
                 )
             }
 
-            AlbumSheet(ui, act)
+            AlbumSheet(state, ui, act)
+
+            Scrimmed(sorting, onDismiss = { sorting = false }) {
+                AlbumSortMenu(
+                    sort = settings.albumSort,
+                    focused = state.focusedIndex(FocusRegion.ACTIONS),
+                    modifier = Modifier.align(Alignment.TopEnd).padding(end = 6.dp, top = 2.dp),
+                    pick = sortAlbums,
+                )
+            }
 
             Scrimmed(overflow, onDismiss = { overflow = false }) {
                 OverflowMenu(Modifier.align(Alignment.TopEnd).padding(end = 6.dp, top = 2.dp)) { action ->
@@ -236,27 +246,68 @@ internal fun GalleryPanel(
 
 private fun motion(state: KeyboardUiState, ms: Int): Int = if (state.settings.reduceMotion) 0 else ms
 
+/**
+ * What the hardware focus ring reaches in the header: the search, and the
+ * album list's sort button or, while it is open, its menu (#1638). Nothing
+ * while a text box has the keys.
+ */
+@Composable
+private fun HeaderFocus(
+    ui: GalleryUi,
+    keysFree: Boolean,
+    sorting: Boolean,
+    openSort: () -> Unit,
+    sort: (AlbumSort) -> Unit,
+    act: (GalleryAction) -> Unit,
+) {
+    PanelFocusTarget(PanelMode.GALLERY, count = if (keysFree && ui.canSearch) 1 else 0, columns = 1, region = FocusRegion.SEARCH) {
+        act(GalleryAction.SearchFocus)
+    }
+    val actions = when {
+        !keysFree || !ui.canSortAlbums -> 0
+        sorting -> AlbumSort.entries.size
+        else -> 1
+    }
+    PanelFocusTarget(PanelMode.GALLERY, count = actions, columns = 1, region = FocusRegion.ACTIONS) { index ->
+        if (sorting) AlbumSort.entries.getOrNull(index)?.let(sort) else openSort()
+    }
+}
+
 /** The header: the album picker, the kind filter, and the sheet's own buttons. */
 @Composable
-private fun RowScope.Header(ui: GalleryUi, act: (GalleryAction) -> Unit, onMore: () -> Unit) {
+private fun RowScope.Header(
+    state: KeyboardUiState,
+    ui: GalleryUi,
+    act: (GalleryAction) -> Unit,
+    onSort: () -> Unit,
+    onMore: () -> Unit,
+) {
     PanelHeaderChips {
-        val search = ui.search
-        if (search != null) {
-            // The query stays up top while its results are the grid: a tap
-            // types into it again, the cross gives the album back.
-            SearchChip(search.query, onClick = { act(GalleryAction.SearchFocus) }) { act(GalleryAction.ClearSearch) }
-        } else {
-            AlbumChip(ui.album, ui.albumsOpen) { act(GalleryAction.ToggleAlbums) }
-            GalleryFilter.entries.forEach { f ->
-                if (f == GalleryFilter.VIDEOS && !ui.albums.any { it.kind == AlbumKind.VIDEOS }) return@forEach
-                ToolPanelChip(stringResource(filterLabel(f)), selected = ui.filter == f) { act(GalleryAction.SetFilter(f)) }
-            }
+        val query = ui.headerQuery
+        // Beside the album list's own search it still closes the list.
+        if (query == null || ui.albumsOpen) AlbumChip(ui.album, ui.albumsOpen) { act(GalleryAction.ToggleAlbums) }
+        if (query != null) {
+            // The query stays up top while its results are shown: a tap
+            // types into it again, the cross gives back what was there.
+            SearchChip(query, onClick = { act(GalleryAction.SearchFocus) }) { act(GalleryAction.ClearSearch) }
         }
+        if (ui.showsFilters) FilterChips(ui, act)
     }
-    if (ui.searchAvailable && ui.search == null) {
-        PanelHeaderButton(Icons.Outlined.Search, stringResource(R.string.ime_gallery_search_desc)) {
-            act(GalleryAction.SearchFocus)
-        }
+    if (ui.canSearch && ui.headerQuery == null) {
+        PanelHeaderButton(
+            Icons.Outlined.Search,
+            stringResource(if (ui.albumsOpen) R.string.ime_gallery_search_albums_desc else R.string.ime_gallery_search_desc),
+            focused = state.focusedIndex(FocusRegion.SEARCH) != null,
+        ) { act(GalleryAction.SearchFocus) }
+        PanelHeaderGap()
+    }
+    if (ui.canSortAlbums) {
+        PanelHeaderButton(
+            Icons.AutoMirrored.Outlined.Sort,
+            stringResource(R.string.ime_gallery_sort_desc),
+            focused = state.focusedIndex(FocusRegion.ACTIONS) != null,
+            onClick = onSort,
+        )
         PanelHeaderGap()
     }
     PanelHeaderButton(
@@ -265,6 +316,14 @@ private fun RowScope.Header(ui: GalleryUi, act: (GalleryAction) -> Unit, onMore:
     ) { act(GalleryAction.ToggleExpanded) }
     PanelHeaderGap()
     PanelHeaderButton(Icons.Outlined.MoreVert, stringResource(R.string.ime_gallery_more_desc)) { onMore() }
+}
+
+@Composable
+private fun FilterChips(ui: GalleryUi, act: (GalleryAction) -> Unit) {
+    GalleryFilter.entries.forEach { f ->
+        if (f == GalleryFilter.VIDEOS && !ui.albums.any { it.kind == AlbumKind.VIDEOS }) return@forEach
+        ToolPanelChip(stringResource(filterLabel(f)), selected = ui.filter == f) { act(GalleryAction.SetFilter(f)) }
+    }
 }
 
 @Composable
@@ -411,68 +470,6 @@ private fun filterLabel(f: GalleryFilter): Int = when (f) {
     GalleryFilter.GIFS -> R.string.ime_gallery_filter_gifs
 }
 
-/** The album list, dropped over the grid from the album chip. */
-@Composable
-private fun AlbumSheet(ui: GalleryUi, act: (GalleryAction) -> Unit) {
-    val kb = LocalKbTheme.current
-    AnimatedVisibility(
-        visible = ui.albumsOpen,
-        enter = fadeIn(tween(if (kb.reduceMotion) 0 else 150)) + slideInVertically(tween(if (kb.reduceMotion) 0 else 200)) { -it / 8 },
-        exit = fadeOut(tween(if (kb.reduceMotion) 0 else 120)),
-    ) {
-        LazyVerticalGrid(
-            columns = GridCells.Adaptive(104.dp),
-            contentPadding = PaddingValues(10.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier.fillMaxSize().background(kb.board),
-        ) {
-            items(ui.albums, key = { it.kind.name + ":" + it.id }) { album ->
-                AlbumTile(album, selected = album.kind == ui.album.kind && album.id == ui.album.id) {
-                    act(GalleryAction.OpenAlbum(album))
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun AlbumTile(album: GalleryAlbum, selected: Boolean, onClick: () -> Unit) {
-    val kb = LocalKbTheme.current
-    Column(Modifier.clickable(onClick = onClick)) {
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .aspectRatio(1f)
-                .clip(RoundedCornerShape(14.dp))
-                .background(kb.chip),
-        ) {
-            album.cover?.let {
-                AsyncImage(
-                    model = MediaThumb(it, album.coverIsVideo, TILE_PX),
-                    contentDescription = null,
-                    imageLoader = rememberGalleryImageLoader(),
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize(),
-                )
-            }
-            if (selected) {
-                Box(Modifier.fillMaxSize().background(kb.accent.copy(alpha = 0.25f)))
-            }
-        }
-        Spacer(Modifier.height(4.dp))
-        Text(
-            albumName(album),
-            color = if (selected) kb.accent else kb.suggestionText,
-            fontSize = 12.sp,
-            fontWeight = FontWeight.SemiBold,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Text(album.count.toString(), color = kb.secondaryText, fontSize = 11.sp)
-    }
-}
-
 /** No grant yet: what the tool does, the grant, and the picker that needs none. */
 @Composable
 private fun NoAccess(act: (GalleryAction) -> Unit) {
@@ -576,5 +573,4 @@ private fun noticeText(n: GalleryNotice): String = when (n.kind) {
 }
 
 private const val COVER_PX = 96
-private const val TILE_PX = 320
 private const val PEEK_PX = 720

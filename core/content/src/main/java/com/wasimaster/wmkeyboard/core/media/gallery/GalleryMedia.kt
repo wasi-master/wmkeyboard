@@ -119,6 +119,13 @@ data class GalleryAlbum(
     val coverIsVideo: Boolean = false,
     /** The folder's path from the top of storage, for a bucket; empty otherwise. */
     val path: String = "",
+    /**
+     * When the album last changed, in epoch seconds, for [AlbumSort.DATE]; 0
+     * when unknown. A folder's is the newest change to any photo or video
+     * listed in it, by the date its file has. An Immich album's is the
+     * server's own.
+     */
+    val modifiedSec: Long = 0,
 ) {
     companion object {
         fun of(kind: AlbumKind, count: Int = 0, cover: Uri? = null, coverIsVideo: Boolean = false) =

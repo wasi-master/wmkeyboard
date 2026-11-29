@@ -15852,15 +15852,9 @@ open class WMKeyboardService : InputMethodService() {
             // Search opens the first tile, Assist sends the sentence, a code or value is kept.
             CaptureTarget.HA_SEARCH, CaptureTarget.HA_ASSIST, CaptureTarget.HA_TEXT -> state.haText?.let(haTool::onTextEnter)
             // A caption, or words on a photo, can run over lines; Done finishes
-            // them. A photo search is one line, and Enter hands the keys back.
-            CaptureTarget.GALLERY_TEXT -> {
-                val entry = state.galleryText
-                if (entry != null && entry.field == com.wasimaster.wmkeyboard.ime.gallery.GalleryTextField.SEARCH) {
-                    galleryTool.onTextEnter(entry)
-                } else {
-                    captureTyped("\n")
-                }
-            }
+            // them. A search is one line, and Enter hands the keys back.
+            CaptureTarget.GALLERY_TEXT -> captureTyped("\n")
+            CaptureTarget.GALLERY_SEARCH -> state.galleryText?.let(galleryTool::onTextEnter)
             // A search hands the keys back, a name is applied.
             CaptureTarget.FILES_TEXT -> state.filesText?.let(filesTool::onTextEnter)
             // A new note's name makes the note; a note's text and a capture are free text (#1211).
@@ -16511,9 +16505,8 @@ open class WMKeyboardService : InputMethodService() {
                 editToolText { it.copy(calendar = entry) }
                 entry?.let(calendarTool::onText)
             }
-            CaptureTarget.GALLERY_TEXT -> {
-                val limit = com.wasimaster.wmkeyboard.ime.gallery.GalleryController.CAPTION_MAX
-                val entry = _uiState.value.galleryText?.copy(text = text.take(limit))
+            CaptureTarget.GALLERY_TEXT, CaptureTarget.GALLERY_SEARCH -> {
+                val entry = _uiState.value.galleryText?.typed(text)
                 editToolText { it.copy(gallery = entry) }
                 entry?.let(galleryTool::onText)
             }
@@ -16739,7 +16732,7 @@ open class WMKeyboardService : InputMethodService() {
         val index = state.captureSuggestions.indexOf(chosen)
         if (index < 0) return false
         val consumed = composer.consumedForIndex(run.keys, index).coerceIn(1, run.keys.length)
-        if (learningAllowed) composer.learnChoice(run.keys, index)
+        if (learningAllowed && target.learnsConversions) composer.learnChoice(run.keys, index)
         val rest = composer.remainderAfterCommit(run.keys.substring(consumed))
         val shown = composer.composeBuffer(run.keys)
         val tail = composer.composeBuffer(rest)
@@ -57042,7 +57035,7 @@ open class WMKeyboardService : InputMethodService() {
                         it.copy(
                             toolText = it.toolText.copy(gallery = entry),
                             panelFocus = null,
-                            captureCaret = CaptureCaret(CaptureTarget.GALLERY_TEXT.name, entry.text.length, entry.text),
+                            captureCaret = CaptureCaret(entry.field.captureTarget.name, entry.text.length, entry.text),
                         )
                     }
                 }
@@ -67022,6 +67015,8 @@ open class WMKeyboardService : InputMethodService() {
             state.panel == PanelMode.NOTES_VAULT -> ({
                 if (!vaultTool.onBack()) onPanelChange(PanelMode.NOTES, haptic = false)
             })
+            // The gallery's search (#1638): its box, then what it found.
+            state.panel == PanelMode.GALLERY && galleryTool.searchUp -> galleryTool::onSearchBack
             // Inner layers close before their panel, like the media sheet: a
             // half-typed AI instruction backs out to the action list, and a
             // focused plugin box gives the keys back, both leaving the panel up.

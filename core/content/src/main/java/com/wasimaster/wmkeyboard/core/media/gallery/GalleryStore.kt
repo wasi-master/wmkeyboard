@@ -212,6 +212,43 @@ object GalleryStore {
         return items.sortedBy { rank[it.id] ?: Int.MAX_VALUE }
     }
 
+    /**
+     * The ids of every file in an album whose name [name] matches (#1638),
+     * in the order [page] lists the album in. The whole album is looked
+     * through, not the pages read so far; [byIds] reads the rows to show.
+     *
+     * [keepOn] is asked as the names are read: false ends it there, with
+     * whatever was found, for a search that has been replaced.
+     */
+    fun idsNamed(
+        context: Context,
+        name: NameMatch,
+        album: GalleryAlbum,
+        filter: GalleryFilter,
+        videos: Boolean,
+        sentIds: List<Long> = emptyList(),
+        hiddenFolders: Set<String> = emptySet(),
+        keepOn: () -> Boolean = { true },
+    ): List<Long> {
+        if (name.isEmpty) return emptyList()
+        val inAlbum = selection(album, filter, videos && canReadVideos(context), sentIds, hiddenFolders)
+        val (where, args) = name.narrowed(inAlbum, MediaStore.MediaColumns.DISPLAY_NAME)
+        val cols = arrayOf(MediaStore.Files.FileColumns._ID, MediaStore.MediaColumns.DISPLAY_NAME)
+        val found = ArrayList<Long>()
+        runCatching {
+            context.contentResolver.query(filesUri, cols, where, args, newestFirst)?.use { c ->
+                val id = c.getColumnIndexOrThrow(cols[0])
+                val shown = c.getColumnIndexOrThrow(cols[1])
+                while (keepOn() && c.moveToNext()) {
+                    if (name.matches(c.getStringOrEmpty(shown))) found += c.getLong(id)
+                }
+            }
+        }
+        if (album.kind != AlbumKind.SENT) return found
+        val rank = sentIds.withIndex().associate { (i, id) -> id to i }
+        return found.sortedBy { rank[it] ?: Int.MAX_VALUE }
+    }
+
     /** Rows by id, in the order given; ids that no longer exist are left out. */
     fun byIds(context: Context, ids: List<Long>): List<GalleryItem> {
         if (ids.isEmpty()) return emptyList()
@@ -239,6 +276,7 @@ object GalleryStore {
             add(MediaStore.Files.FileColumns.MEDIA_TYPE)
             add(MediaStore.MediaColumns.MIME_TYPE)
             add(MediaStore.MediaColumns.DISPLAY_NAME)
+            add(MediaStore.MediaColumns.DATE_MODIFIED)
             add(BUCKET_ID)
             add(BUCKET_NAME)
             add(if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) RELATIVE_PATH else DATA)
@@ -259,6 +297,7 @@ object GalleryStore {
             val bucketName = c.getColumnIndex(BUCKET_NAME)
             val path = c.getColumnIndex(if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) RELATIVE_PATH else DATA)
             val fav = c.getColumnIndex(MediaStore.MediaColumns.IS_FAVORITE)
+            val modified = c.getColumnIndex(MediaStore.MediaColumns.DATE_MODIFIED)
             while (c.moveToNext()) {
                 if (hiddenFolders.isNotEmpty() && c.getStringOrEmpty(bucket) in hiddenFolders) continue
                 val rowId = c.getLong(id)
@@ -273,6 +312,7 @@ object GalleryStore {
                         path = c.getStringOrEmpty(path) + "/" + c.getStringOrEmpty(name),
                         favorite = fav >= 0 && c.getIntOr(fav, 0) == 1,
                         sent = rowId in sent,
+                        modifiedSec = c.getLongOr(modified, 0L),
                     ),
                 )
             }
@@ -410,11 +450,14 @@ class AlbumTally(
         val path: String,
         val favorite: Boolean,
         val sent: Boolean,
+        /** When the file last changed, in epoch seconds; 0 when unknown. */
+        val modifiedSec: Long = 0,
     )
 
     private class Count(var count: Int = 0, var coverId: Long = -1, var coverVideo: Boolean = false, var name: String = "") {
         var cover: Uri? = null
         var path: String = ""
+        var modifiedSec: Long = 0
     }
 
     private val virtual = LinkedHashMap<AlbumKind, Count>()
@@ -449,6 +492,7 @@ class AlbumTally(
             }
         }
             if (c.name.isEmpty()) c.name = row.bucketName
+            if (row.modifiedSec > c.modifiedSec) c.modifiedSec = row.modifiedSec
             bump(c)
         }
     }
@@ -477,7 +521,7 @@ class AlbumTally(
         }
         val folders = buckets.entries
             .sortedWith(compareByDescending<Map.Entry<String, Count>> { it.value.count }.thenBy { it.value.name.lowercase() })
-            .map { (id, c) -> GalleryAlbum(AlbumKind.BUCKET, id, c.name, c.count, c.cover, c.coverVideo, c.path) }
+            .map { (id, c) -> GalleryAlbum(AlbumKind.BUCKET, id, c.name, c.count, c.cover, c.coverVideo, c.path, c.modifiedSec) }
         return own + folders
     }
 

@@ -43,6 +43,12 @@
     <string name="gallery_folders_search">Search folders</string>
     <string name="gallery_folders_none">No folders with photos the keyboard can see. Allow photo access first.</string>
     <string name="gallery_folders_row">%1$s (%2$d)</string>
+    <string name="gallery_album_sort_title">Sort albums by</string>
+    <string name="gallery_album_sort_subtitle">The sort button over the album list changes this too.</string>
+    <string name="gallery_album_sort_info">The order of the albums in the gallery. Default order puts the folder with the most photos and videos first, and lists the albums on your Immich server by name. Name goes from A to Z. Date modified starts with the album that has the latest change to a photo or video. In every order, Recents, Favorites and the gallery\'s other collections stay at the top. Default order is the default.</string>
+    <string name="gallery_album_sort_default">Default order</string>
+    <string name="gallery_album_sort_name">Name</string>
+    <string name="gallery_album_sort_date">Date modified</string>
     <string name="gallery_haptics_title">Vibrate on each pick</string>
     <string name="gallery_haptics_subtitle">A short tick under the finger when you pick or drop a photo.</string>
     <string name="gallery_haptics_info">The phone gives a short tick each time you pick a photo or remove one from your pick.</string>

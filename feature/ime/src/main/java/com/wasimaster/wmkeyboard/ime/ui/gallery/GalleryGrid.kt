@@ -85,6 +85,7 @@ import com.wasimaster.wmkeyboard.core.settings.GallerySettings
 import com.wasimaster.wmkeyboard.core.settings.GalleryTapAction
 import com.wasimaster.wmkeyboard.ime.R
 import com.wasimaster.wmkeyboard.ime.gallery.GalleryAction
+import com.wasimaster.wmkeyboard.ime.gallery.GallerySearchBy
 import com.wasimaster.wmkeyboard.ime.gallery.GalleryUi
 import com.wasimaster.wmkeyboard.ime.ui.LocalKbTheme
 import kotlinx.coroutines.Job
@@ -111,7 +112,6 @@ internal fun GalleryGrid(
     bottomPadding: androidx.compose.ui.unit.Dp,
     modifier: Modifier = Modifier,
 ) {
-    val kb = LocalKbTheme.current
     val state = rememberLazyGridState()
     val scope = rememberCoroutineScope()
     val haptic = LocalHapticFeedback.current
@@ -125,10 +125,13 @@ internal fun GalleryGrid(
     var heightPx by remember { mutableIntStateOf(1) }
     val cornerPx = with(density) { CORNER_HIT.toPx() }
 
-    // Back to the top when the album or the filter changes.
-    // And when a search's answer, or a new answer, takes the grid.
-    val bestMatch = if (ui.search?.showing == true) ui.items.firstOrNull()?.id else null
-    LaunchedEffect(ui.album, ui.filter, ui.search?.showing, bestMatch) { state.scrollToItem(0) }
+    // Back to the top when the album or the filter changes. Not when a file
+    // in the album is only changed, which the album's date alone shows.
+    // And when a search's answer, or a new answer, takes the grid: by
+    // meaning that is a new best match, by name the words it was found for.
+    val search = ui.search?.takeIf { it.showing }
+    val answer: Any? = if (search?.by == GallerySearchBy.NAME) search.answered else search?.let { ui.items.firstOrNull()?.id }
+    LaunchedEffect(ui.album.copy(modifiedSec = 0), ui.filter, search != null, answer) { state.scrollToItem(0) }
 
     // Pages in as the end comes near.
     LaunchedEffect(state) {
@@ -283,12 +286,7 @@ internal fun GalleryGrid(
             FastScroller(state, ui, lead, Modifier.align(Alignment.TopEnd).padding(bottom = bottomPadding))
         }
         if (ui.items.isEmpty() && !ui.loading) {
-            Text(
-                stringResource(if (ui.search?.showing == true) R.string.ime_gallery_search_none else R.string.ime_gallery_empty_album),
-                color = kb.secondaryText,
-                fontSize = 13.sp,
-                modifier = Modifier.align(Alignment.Center).padding(24.dp),
-            )
+            EmptyGrid(ui, act, Modifier.align(Alignment.Center))
         }
     }
 }

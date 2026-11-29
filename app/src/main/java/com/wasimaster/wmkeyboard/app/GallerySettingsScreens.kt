@@ -31,6 +31,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.wasimaster.wmkeyboard.R
 import com.wasimaster.wmkeyboard.core.media.gallery.AlbumKind
+import com.wasimaster.wmkeyboard.core.media.gallery.AlbumSort
 import com.wasimaster.wmkeyboard.core.media.gallery.GalleryAlbum
 import com.wasimaster.wmkeyboard.core.media.gallery.GallerySentHistory
 import com.wasimaster.wmkeyboard.core.media.gallery.GalleryQuality
@@ -150,6 +151,21 @@ internal fun GalleryToolSettings(repository: SettingsRepository, settings: LiveS
                     default = d.rememberAlbum,
                     info = stringResource(R.string.gallery_remember_album_info),
                 ) { v -> update { it.copy(rememberAlbum = v) } }
+            }
+            // #1638: the sort button over the panel's album list, here too.
+            item(level = SettingLevel.ADVANCED) {
+                ChoiceSetting(
+                    R.string.gallery_album_sort_title,
+                    subtitle = stringResource(R.string.gallery_album_sort_subtitle),
+                    options = listOf(
+                        AlbumSort.DEFAULT to stringResource(R.string.gallery_album_sort_default),
+                        AlbumSort.NAME to stringResource(R.string.gallery_album_sort_name),
+                        AlbumSort.DATE to stringResource(R.string.gallery_album_sort_date),
+                    ),
+                    selected = settings.watch { it.gallery.albumSort },
+                    default = d.albumSort,
+                    info = stringResource(R.string.gallery_album_sort_info),
+                ) { v -> update { it.copy(albumSort = v) } }
             }
             item(level = SettingLevel.ADVANCED) {
                 ToggleSetting(

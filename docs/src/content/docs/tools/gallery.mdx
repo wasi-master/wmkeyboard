@@ -29,7 +29,7 @@ The sheet opens at the keyboard's own height. Drag the bar on top of it, or pres
 
 The Play Store build cannot hold the photo library permission, so there the tool has no grid of its own. A tap on **Gallery** opens Android's photo picker straight away. Whatever you pick is prepared with the same size and privacy settings and sent the moment the keyboard is back in the text box. The rest of this page describes the grid in the GitHub and F-Droid builds.
 
-With an [Immich server](#your-immich-server) set up, the Play build opens the panel instead, on the server's photos; **Browse all photos** in its ⋮ menu still opens Android's picker for the phone's.
+With an [Immich server](#your-immich-server) set up, the Play build opens the panel instead, on the server's photos, with the file name search, the album search and the album sort for them; **Browse all photos** in its ⋮ menu still opens Android's picker for the phone's. **Sort albums by** isn't in this build's settings, so use the sort button.
 
 ## Albums and filters
 
@@ -39,17 +39,45 @@ The chip at the start of the header names the album you are in. Tap it for the l
 - **Sent from the keyboard**: what you sent through this tool before, the most recent send first.
 - **Favorites**: what your gallery app has starred, on Android 11 and later.
 - **Camera**, **Screenshots**, **Videos** and **GIFs**, when they have anything in them.
-- Then every folder on the phone, the biggest first.
+- Then every folder on the phone, the biggest first unless you [sort them another way](#finding-and-sorting-albums).
 
 Next to it, **All**, **Photos**, **Videos** and **GIFs** narrow whatever album is open. **Open the last album** brings you back to the album you left; with it off, the panel always opens on Recents.
 
+### Finding and sorting albums
+
+While the album list is open, the search and sort buttons in the header work on the albums.
+
+Tap the search button and type part of an album's name. The list narrows as you type. Names match the way [file names](#by-file-name) do. Tap an album to open it, or the cross beside the words to see every album again.
+
+The sort button appears when there are at least two folders, or two Immich albums, to put in order. It has three orders, and the gallery remembers your choice. **Sort albums by** under <SettingsPath path="Tools / Gallery" />, one of its advanced rows, changes the same thing.
+
+- **Default order**: the folder with the most photos and videos first. Immich albums go by name.
+- **Name**: A to Z by the rules of the app's language, ignoring upper and lower case.
+- **Date modified**: the latest first. A folder's date is the newest modified date of any photo or video the gallery lists in it, so editing a photo can move its folder up. Adding a file that keeps an older date, or deleting one, doesn't count as a change. An Immich album's date is when the server last changed one of its photos or videos, or the album itself if the server gives no such date. Albums with the same date go by name.
+
+Recents, Favorites and the other collections stay at the top in every order. Immich albums are sorted apart from the phone's folders and stay after the **Immich** timeline.
+
 ## Searching your photos
 
-With [Search by meaning](/smart/search-by-meaning/) on **Text and pictures** and its model downloaded, the header has a search button. Tap it and type what a photo shows, in any language: "beach at sunset", "receipt", "my dog in the snow". The keys come up under a short strip of the grid, and the photos that fit best fill it, best match first, a moment after you stop typing. Enter or **Done** gives the keys back and keeps the results. The query then stays in the header in place of the album chip; tap it to change the words, or its cross to go back to the album.
+The search button in the header looks for photos and videos by file name. With [search by meaning](#by-what-they-show) set up, it can look for photos by what they show instead. The keys come up under a short strip of the grid, and the results fill it a moment after you stop typing. Enter or **Done** gives the keys back and keeps the results. The query then stays in the header in place of the album chip; tap it to change the words, or its cross to go back to the album. Back gives the keys back first, then ends the search, then closes the panel.
 
-The results are photos only, from every album. Picking, the viewer and sending work on them as on any album. Choosing an album or a filter ends the search.
+Picking, the viewer and sending work on the results as on any album, and what you had already picked stays picked. What you type in a search is never put in the app's text box, and the keyboard doesn't learn words from it. To choose another album, end the search first.
 
-The search finds a photo once the keyboard has read it. That happens on the phone, in the background, while the gallery panel is open: a few dozen photos at a time, newest first, up to your 3,000 newest. Nothing is uploaded. The first time, a large library takes many openings to work through, and a photo not read yet is simply not found. Without the model, or with search by meaning on Text only, there is no search button and the panel is the grid it always was. The Play Store build has no grid and so no search.
+### By file name
+
+This search looks through the whole of the album you are in, not only the part you have scrolled to. **Recents** covers the whole library. It finds videos as well as photos, in the album's own order, and leaves out what the album would: files in folders you turned off under **Folders**, and videos while **Show videos** is off. Once the keys are down, **All**, **Photos**, **Videos** and **GIFs** are in the header next to the query, and choosing one searches again with the same words. When an album has no match, **Search all albums** looks in Recents instead.
+
+A name matches when it has every word you typed, in any order and anywhere in the name: `0412 img` finds *IMG_20260412.jpg*. Upper and lower case count as the same, in any alphabet that has them. Accents do count, so `cafe` doesn't find *Café*. Characters such as `%` and `_` only match themselves. The file's ending is part of its name, so `.png` finds PNG files.
+
+In an Immich album the [server does the search](#searching-immich), and its matching is a little different.
+
+### By what they show
+
+With [Search by meaning](/smart/search-by-meaning/) on **Text and pictures** and its model downloaded, two chips appear above the grid during a search: **What it shows** and **File name**. **What it shows** is used until you choose the other, and the gallery remembers your choice. Type what a photo shows, in any language: "beach at sunset", "receipt", "my dog in the snow". The photos that fit best come first.
+
+These results are photos on the phone only, from every album, even when the search starts in an Immich album. The filters are hidden while they show. This search needs access to the phone's photos.
+
+The search finds a photo once the keyboard has read it. That happens on the phone, in the background, while the gallery panel is open: a few dozen photos at a time, newest first, up to your 3,000 newest. Nothing is uploaded. The first time, a large library takes many openings to work through, and a photo not read yet is simply not found. Without the model, or with search by meaning on Text only, the search is by file name alone. The Play Store build has no access to the library, so it can't search the phone's photos either way.
 
 ## The grid
 
@@ -148,6 +176,17 @@ The album list then has **Immich**, your whole timeline newest first, and after 
 
 Without the phone's photo permission, the panel opens straight on the Immich timeline.
 
+### Searching Immich
+
+A [file name search](#by-file-name) in the **Immich** timeline or one of its albums is done by your server, newest first, a page at a time as you scroll. It uses the `asset.read` permission the key already has. If the server can't be reached, the grid says so, and changing the words tries again. **Search all albums** here means the whole Immich timeline.
+
+- The server takes everything you type as one phrase, so the words have to be in that order. It ignores upper and lower case and accents, and reads `%` and `_` as wildcards.
+- Servers older than 1.135 may ignore the album and search the whole timeline.
+- In an album shared with you, some server versions, 2.0 and 2.5 among them, look only at your own files and your partners'. Photos other people added may not be found.
+- Files in the server's trash are left out, and **GIFs** finds nothing, as in any Immich album.
+
+The [album search and sort](#finding-and-sorting-albums) use the album list the keyboard already has, so they send the server nothing.
+
 ### Uploading phone pictures
 
 Pick photos from the phone's own albums, hold **Send**, and choose **Upload to Immich**. Each one goes to the server as it is, at full size with its date and camera details, since it is going to your own library and not to someone else. The server checks each file's fingerprint first, so a photo it already has is not stored twice: the notice says how many were new and how many it had already. Pictures that came from the server are skipped. The selection stays, so you can still send it afterwards. If the keyboard or the gallery closes before an upload finishes and some pictures don't make it, a notification says how many, or that the server turned the API key down.
@@ -162,7 +201,7 @@ New in 0.6.8, **Save data off Wi-Fi** under <SettingsPath path="Tools / Gallery 
 - Videos wait for Wi-Fi, since the only way to play or send one is its full file; the viewer says so instead of downloading.
 - **Upload to Immich** waits for Wi-Fi too: the panel says so and nothing is sent.
 
-The album and timeline lists are small and still load, so you can browse what's already on the phone.
+The album and timeline lists are small and still load, so you can browse what's already on the phone. So are the answers to a file name search, which still runs.
 
 ### Deleting from the server
 
@@ -170,7 +209,7 @@ New in 0.6.8, and off until you turn it on: **Delete from Immich in the viewer**
 
 ### What is sent
 
-Everything goes only to the server you entered, never through anyone else. The API key travels in a header, never in an address. Each request is listed under **Immich** in [Network activity](/privacy/network-activity/), with the asset and album ids left out of the address shown. The key stays on the phone and is left out of every [backup](/privacy/backup/) and export. Data saver otherwise leaves Immich alone, as it does other servers you run yourself; see [Saving data off Wi-Fi](#saving-data-off-wi-fi) for what it does change.
+Everything goes only to the server you entered, never through anyone else. A file name search in an Immich album or the timeline sends the server what you typed, each time you pause, along with the album and the kind of file to look for. A search of the phone's albums sends nothing. The API key travels in a header, never in an address. Each request is listed under **Immich** in [Network activity](/privacy/network-activity/), with the asset and album ids left out of the address shown. The key stays on the phone and is left out of every [backup](/privacy/backup/) and export. Data saver otherwise leaves Immich alone, as it does other servers you run yourself; see [Saving data off Wi-Fi](#saving-data-off-wi-fi) for what it does change.
 
 ## Privacy
 
@@ -182,11 +221,11 @@ What the app you type in receives is a copy in the keyboard's own storage, offer
 - **Remember what you sent** (on) keeps a list of the library ids you sent, for the Sent album and the send mark. It holds no pictures and no names, it stays on the phone, an incognito text box adds nothing to it, and **Clear the sent list** empties it.
 - The copies are deleted from the keyboard's storage a day after they were made.
 
-The library is read only while the panel is open. Nothing is uploaded unless you choose **Upload to Immich**: without an Immich server the tool works the same with no internet at all. With [photo search](#searching-your-photos) on, the numbers the keyboard makes from your photos stay on the phone, out of backups, and are deleted when you turn search by meaning off or take the photos permission away.
+The library is read only while the panel is open. No photo is uploaded unless you choose **Upload to Immich**, and the words of a search leave the phone only for a file name search [in an Immich album or the timeline](#what-is-sent). Without an Immich server the tool works the same with no internet at all. With [search by what photos show](#by-what-they-show) on, the numbers the keyboard makes from your photos stay on the phone, out of backups, and are deleted when you turn search by meaning off or take the photos permission away.
 
 ## Settings
 
-Everything above is under <SettingsPath path="Tools / Gallery" />: access, **Tap on a photo**, **Columns**, **Camera tile**, **Show videos**, **Fast scroll by month**, **Open at full height**, **Open the last album**, **Vibrate on each pick**, **Folders**, **Picture size**, **Pick up to**, **Caption**, **When the app does not take pictures**, **Close after sending**, **Keep edited photos**, the privacy switches, and the [Immich](#your-immich-server) server and key, **Save data off Wi-Fi** and **Delete from Immich in the viewer**. The Play Store build shows only the ones that apply to the picker.
+Everything above is under <SettingsPath path="Tools / Gallery" />: access, **Tap on a photo**, **Columns**, **Camera tile**, **Show videos**, **Fast scroll by month**, **Open at full height**, **Open the last album**, **Sort albums by**, **Vibrate on each pick**, **Folders**, **Picture size**, **Pick up to**, **Caption**, **When the app does not take pictures**, **Close after sending**, **Keep edited photos**, the privacy switches, and the [Immich](#your-immich-server) server and key, **Save data off Wi-Fi** and **Delete from Immich in the viewer**. The Play Store build shows only the ones that apply to the picker.
 
 **Folders** lists the folders on the phone that hold photos or videos as a tree under DCIM, Pictures and the rest, with a search and a tick for each, so a whole branch can go at once. Untick one and its photos leave the gallery altogether: its own album goes from the list, and nothing from it shows in **Recents**, **Favorites** or any other collection, or in a search. A folder of saved receipts or a messaging app's downloads can stay out of the way. Tick it again to bring it back.
 
