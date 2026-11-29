@@ -1189,8 +1189,6 @@ internal object SettingsRowIcons {
         put(R.string.typing_chips_at_end_title) { Icons.Outlined.AlignHorizontalRight }
         put(R.string.typing_context_revision_title) { Icons.Outlined.History }
         put(R.string.typing_phrase_completion_title) { Icons.AutoMirrored.Outlined.ShortText }
-        put(R.string.typing_large_next_words_title) { Icons.Outlined.Psychology }
-        put(R.string.typing_large_next_words_model_title) { Icons.Outlined.AutoAwesome }
         put(R.string.typing_whole_phrases_title) { Icons.Outlined.Spellcheck }
         put(R.string.typing_two_letter_words_title) { Icons.Outlined.Spellcheck }
         put(R.string.typing_typo_percent_title) { Icons.Outlined.Tune }
@@ -2927,6 +2925,10 @@ internal object SettingsRowIcons {
 
     /** More of the same, outside the class initializer, which is near the size ART can run well. */
     private fun MutableMap<Int, () -> ImageVector>.putMoreRows() {
+        // ---- Larger next-word model ----
+        put(R.string.typing_large_next_words_title) { Icons.Outlined.Psychology }
+        put(R.string.typing_large_next_words_model_title) { Icons.Outlined.AutoAwesome }
+
         // ---- Shortcuts to tools ----
         put(R.string.app_shortcuts_home_add_title) { Icons.Outlined.Home }
         put(R.string.app_shortcuts_menu_add_title) { Icons.Outlined.Add }
