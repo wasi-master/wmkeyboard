@@ -116,5 +116,5 @@ com.wasimaster.wmkeyboard.ime.ui.KeyboardScreenKt.KeyboardScreen$lambda$160  500
 com.wasimaster.wmkeyboard.ime.ui.KeyboardScreenKt.KeyboardScreenFrame$lambda$12$0  800  3136  # a copy of the state or settings in it: a few registers past nterp's frame
 com.wasimaster.wmkeyboard.ime.ui.KeyboardScreenKt.applyLayoutSizing  800  3136  # a copy of the state or settings in it: a few registers past nterp's frame
 com.wasimaster.wmkeyboard.ime.ui.KeyboardScreenKt.withKeyHeights  500  3136  # a copy of the state or settings in it: a few registers past nterp's frame
-com.wasimaster.wmkeyboard.ime.ui.KeyboardScreenKt.withLayerFlickHints  700  3136  # a copy of the state or settings in it: a few registers past nterp's frame
+com.wasimaster.wmkeyboard.ime.ui.KeyboardScreenKt.withLayerHints  700  3136  # a copy of the state or settings in it: a few registers past nterp's frame
 com.wasimaster.wmkeyboard.ime.ui.KeyboardScreenKt.withResizePreview  700  3136  # a copy of the state or settings in it: a few registers past nterp's frame

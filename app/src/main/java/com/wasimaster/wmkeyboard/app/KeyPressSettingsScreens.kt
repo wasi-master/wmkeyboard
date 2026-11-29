@@ -77,6 +77,7 @@ import com.wasimaster.wmkeyboard.core.settings.KeySoundStyle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import com.wasimaster.wmkeyboard.core.settings.DEFAULT_LONG_PRESS_LETTERS
+import com.wasimaster.wmkeyboard.core.layout.ShiftHintMode
 import com.wasimaster.wmkeyboard.core.layout.resolveLayoutName
 import com.wasimaster.wmkeyboard.core.settings.KeySoundSettings
 import com.wasimaster.wmkeyboard.core.settings.LongPressLetterActions
@@ -1890,6 +1891,22 @@ internal fun KeyPressPopupSettings(
     }
 }
 
+/** What a [ShiftHintMode] is called, here and in the layout editor. */
+@StringRes
+internal fun shiftHintModeTitle(mode: ShiftHintMode): Int = when (mode) {
+    ShiftHintMode.HIDE -> R.string.keypress_shift_hints_hide
+    ShiftHintMode.NEXT_OR_HIDE -> R.string.keypress_shift_hints_next
+    ShiftHintMode.KEEP -> R.string.keypress_shift_hints_keep
+}
+
+/** What a [ShiftHintMode] does, under its name in the picker. */
+@StringRes
+internal fun shiftHintModeDesc(mode: ShiftHintMode): Int = when (mode) {
+    ShiftHintMode.HIDE -> R.string.keypress_shift_hints_hide_desc
+    ShiftHintMode.NEXT_OR_HIDE -> R.string.keypress_shift_hints_next_desc
+    ShiftHintMode.KEEP -> R.string.keypress_shift_hints_keep_desc
+}
+
 @Composable
 internal fun KeyPressShortcutsSettings(
     repository: SettingsRepository,
@@ -1907,6 +1924,19 @@ internal fun KeyPressShortcutsSettings(
                 info = stringResource(R.string.keypress_long_press_hints_info),
                 default = SettingsDefaults.longPressHints,
             ) { scope.launch { repository.setLongPressHints(it) } }
+        }
+        item(level = SettingLevel.ADVANCED) {
+            // Issue #1591: a key whose hold starts with its Shift character
+            // showed it twice while Shift was on.
+            ChoiceSetting(
+                R.string.keypress_shift_hints_title,
+                subtitle = stringResource(R.string.keypress_shift_hints_subtitle),
+                info = stringResource(R.string.keypress_shift_hints_info),
+                options = ShiftHintMode.entries.map { it to stringResource(shiftHintModeTitle(it)) },
+                selected = settings.watch { it.layoutBehavior.shiftHints },
+                default = SettingsDefaults.layoutBehavior.shiftHints,
+                detail = { mode -> ChoiceDetail(stringResource(shiftHintModeDesc(mode))) },
+            ) { scope.launch { repository.setShiftHints(it) } }
         }
         item(level = SettingLevel.STANDARD) {
             ToggleSetting(

@@ -260,7 +260,9 @@ import com.wasimaster.wmkeyboard.core.layout.roundGridUnit
 import com.wasimaster.wmkeyboard.core.layout.rowScaledKeyHeight
 import com.wasimaster.wmkeyboard.core.layout.fallbackLabel
 import com.wasimaster.wmkeyboard.core.layout.shiftLabelReplacesIcon
+import com.wasimaster.wmkeyboard.core.layout.ShiftHintMode
 import com.wasimaster.wmkeyboard.core.layout.blankCharacterName
+import com.wasimaster.wmkeyboard.core.layout.cornerText
 import com.wasimaster.wmkeyboard.core.layout.invisibleCharacterName
 import com.wasimaster.wmkeyboard.core.layout.labelOf
 import com.wasimaster.wmkeyboard.core.layout.shiftDrawn
@@ -4046,6 +4048,20 @@ internal fun KeyLayoutEditorScreen(
                 info = stringResource(R.string.layout_editor_tablet_expand_info),
             ) { on -> edit { it.copy(tabletExpand = on) } }
         }
+        // Issue #1591: travels with a shared layout, so it looks right for
+        // whoever imports it. One layer of its own is a JSON field.
+        item(level = SettingLevel.ADVANCED) {
+            ChoiceSetting(
+                title = R.string.layout_editor_shift_hints_title,
+                subtitle = stringResource(R.string.layout_editor_shift_hints_subtitle),
+                options = listOf<Pair<ShiftHintMode?, String>>(
+                    null to stringResource(R.string.layout_editor_shift_hints_inherit),
+                ) + ShiftHintMode.entries.map { it to stringResource(shiftHintModeTitle(it)) },
+                selected = edited.watch { it.shiftCornerHintMode },
+                info = stringResource(R.string.keypress_shift_hints_info),
+                detail = { mode -> mode?.let { ChoiceDetail(stringResource(shiftHintModeDesc(it))) } },
+            ) { chosen -> edit { it.copy(shiftCornerHintMode = chosen) } }
+        }
         item(level = SettingLevel.ADVANCED) {
             // The layout's own grid kind; a layer's own `grid` in the JSON still
             // beats it, which only the JSON can set.
@@ -4917,6 +4933,8 @@ internal fun EditorGrid(
                         // draws them under (issue #769): the preview drew none,
                         // so a grid full of them on the board looked bare here.
                         val hintsOn = settings.watch { it.longPressHints }
+                        val globalShiftHints = settings.watch { it.layoutBehavior.shiftHints }
+                        val face = KeyFace(enterSlot, spaceText, hintsOn, layout.shiftCornerHintMode ?: globalShiftHints)
                         val baseHeightDp = if (actualSize) {
                             keyHeightDp
                         } else {
@@ -4950,7 +4968,7 @@ internal fun EditorGrid(
                                 onSelect = onSelect,
                                 cellModifier = cellModifier,
                                 glideActive = glideActive,
-                                face = KeyFace(enterSlot, spaceText, hintsOn),
+                                face = face,
                             )
                         }
                         for (band in if (layout.hex) emptyList() else spanBands(layout.rows)) {
@@ -4968,7 +4986,7 @@ internal fun EditorGrid(
                                     onSelect = onSelect,
                                     cellModifier = cellModifier,
                                     glideActive = glideActive,
-                                    face = KeyFace(enterSlot, spaceText, hintsOn),
+                                    face = face,
                                 )
                                 continue
                             }
@@ -5007,7 +5025,7 @@ internal fun EditorGrid(
                                             selected = selection == KeyRef(r, c) || KeyRef(r, c) in multiSelection,
                                             showShift = showShift,
                                             fontScale = fontScale,
-                                            face = KeyFace(enterSlot, spaceText, hintsOn),
+                                            face = face,
                                             modifier = Modifier
                                                 .weight(cellKey.width)
                                                 .padding(horizontal = 1.5.dp)
@@ -5763,9 +5781,15 @@ internal fun EditorKeyCell(
         val hintText = if (!showHint || hintIcon != null) {
             null
         } else {
-            key.hint?.takeIf { it.isNotBlank() }
-                ?: key.longPress.firstOrNull()?.takeIf { key.opensAlternatesPopup() }
-                    ?.let { key.labelOf(it) ?: blankCharacterName(it) ?: if (showShift) it.uppercase() else it }
+            // The shift view shows what Shift does to a hint it repeats (#1591).
+            key.cornerText(if (showShift) face.shiftHints else ShiftHintMode.KEEP, cased = showShift)?.let { corner ->
+                val text = corner.text
+                when {
+                    corner.authored -> text
+                    !key.opensAlternatesPopup() -> null
+                    else -> key.labelOf(text) ?: blankCharacterName(text) ?: if (showShift) text.uppercase() else text
+                }
+            }
         }
         if (hintIcon != null) {
             Icon(
@@ -5840,14 +5864,16 @@ private const val EditorSpaceSp = 10f
 
 /**
  * What a preview cell draws beyond the key itself (issue #769): the enter key's
- * slot in the field the preview is drawn for, the spacebar's words, and whether
- * the corner hints are on. One value, so the grid hands every cell the same.
+ * slot in the field the preview is drawn for, the spacebar's words, whether
+ * the corner hints are on, and what one does that Shift repeats. One value, so
+ * the grid hands every cell the same.
  */
 @Immutable
 internal data class KeyFace(
     val enterSlot: String = IconSlots.KEY_ENTER,
     val spaceText: String? = null,
     val hintsOn: Boolean = false,
+    val shiftHints: ShiftHintMode = ShiftHintMode.HIDE,
 )
 
 /** A row with no keys in it, drawn so it can be seen and picked (issue #769). */

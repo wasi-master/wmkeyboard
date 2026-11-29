@@ -95,8 +95,8 @@ internal fun PanelLayoutGrid(
     layerPeek: Boolean = true,
 ) {
     // The panel's own flick arms, over the setting (#588): the Numpad is a panel.
-    val settings = remember(state.settings, spec.grid.flickHints) {
-        state.settings.withLayerFlickHints(spec.grid.flickHints)
+    val settings = remember(state.settings, spec.grid.flickHints, spec.grid.shiftCornerHintMode) {
+        state.settings.withLayerHints(spec.grid.flickHints, spec.grid.shiftCornerHintMode)
     }
     if (spec.grid.rows.isEmpty()) return
 

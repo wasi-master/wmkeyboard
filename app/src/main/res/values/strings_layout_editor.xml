@@ -666,6 +666,9 @@
 
     <!-- Keep a layer open across a close and reopen of the keyboard (issue #60). -->
     <string name="layout_editor_persist_title">Keep this layer open</string>
+    <string name="layout_editor_shift_hints_title">Repeated hint with Shift on, in this layout</string>
+    <string name="layout_editor_shift_hints_subtitle">For this layout only, over the keyboard-wide setting. It goes with the layout when you share it.</string>
+    <string name="layout_editor_shift_hints_inherit">From settings</string>
     <string name="layout_editor_flick_hints_title">Show flick arms here</string>
     <string name="layout_editor_flick_hints_subtitle">For this layer only, over the keyboard-wide Show flick arms on keys setting</string>
     <string name="layout_editor_flick_hints_info">Flick keys draw the characters they type in each direction on the key face. Turn this off for a pad whose flicks you already know, and keep them on another, such as the number pad. While it matches the keyboard-wide setting, this layer follows that setting.</string>

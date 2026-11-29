@@ -86,6 +86,9 @@ object LayoutJsonDocs {
         "LayoutSpec.sequenceRules" to
             "Typing rules, tried in order on every key: when the text before the cursor, with the key just typed, ends in a " +
             "rule's pattern, that ending becomes its replace. The first rule that matches wins, once per key.",
+        "LayoutSpec.shiftCornerHintMode" to
+            "What a corner hint does while Shift shows the same character on the key: \"hide\" it, \"next_or_hide\" for the next " +
+            "alternate, or \"keep\" it there twice. Leave it out to follow the keyboard's setting.",
         "LayoutSpec.ruleSets" to
             "Shared rule sets that ship with the app, by id, such as \"thai\" or \"arabic_hamza\". They run after this " +
             "layout's own rules.",
@@ -116,6 +119,7 @@ object LayoutJsonDocs {
         "LayerSpec.themeId" to "A theme for while this layer is on screen, over the layout's theme and the settings.",
         "LayerSpec.flickHints" to
             "Whether this layer's flick keys draw their arms on the key face. Leave it out to follow the keyboard's setting.",
+        "LayerSpec.shiftCornerHintMode" to "This layer's own shiftCornerHintMode, over the layout's.",
         "LayerSpec.afterConsonant" to
             "On the letters layer of an Indic layout, the page of vowel signs to show after a consonant. Its keys show the " +
             "consonant with each sign, and a tap replaces the vowel sign already there.",

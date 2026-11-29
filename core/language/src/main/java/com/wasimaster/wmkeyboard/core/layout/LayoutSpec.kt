@@ -222,6 +222,14 @@ data class LayerSpec(
      * Additive and defaulted, so no format-version bump.
      */
     val rowPages: List<RowPages>? = null,
+    /**
+     * What this layer's corner hints do while Shift shows the same character
+     * on the key (#1591), over the layout's [LayoutSpec.shiftCornerHintMode].
+     * Null follows the layout, then the setting.
+     *
+     * Additive and defaulted, so no format-version bump.
+     */
+    val shiftCornerHintMode: ShiftHintMode? = null,
 )
 
 /**
@@ -491,6 +499,16 @@ data class LayoutSpec(
      * repair pass.
      */
     val ruleSets: List<String>? = null,
+    /**
+     * What this layout's corner hints do while Shift shows the same character
+     * on the key (#1591), over the keyboard-wide setting, so a shared layout
+     * looks right without the person who imports it finding that setting. Null
+     * follows it; a layer may say otherwise with [LayerSpec.shiftCornerHintMode].
+     *
+     * Additive and defaulted, so no format-version bump, for the reason
+     * [tabletExpand] gives.
+     */
+    val shiftCornerHintMode: ShiftHintMode? = null,
     /** Format revision, bumped by [LayoutCodec] migrations. */
     val version: Int = CurrentLayoutSpecVersion,
 ) {

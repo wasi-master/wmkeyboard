@@ -253,8 +253,18 @@ class KeyVisualTest {
             true,
             keyVisual(accents, state().copy(shiftState = ShiftState.CAPS_LOCK), palette).alternatesShifted,
         )
+        // Any shift can repeat a hint, a lock included (#1591).
+        assertEquals(false, keyVisual(accents, state(), palette).cornerShifted)
+        assertEquals(
+            true,
+            keyVisual(accents, state().copy(shiftState = ShiftState.CAPS_LOCK), palette).cornerShifted,
+        )
         // A bare key must not change under shift, or a shift press recomposes it.
         val plain = Key(",")
+        assertEquals(
+            keyVisual(plain, state(), palette).cornerShifted,
+            keyVisual(plain, state().copy(shiftState = ShiftState.ON), palette).cornerShifted,
+        )
         assertEquals(
             keyVisual(plain, state(), palette).alternatesShifted,
             keyVisual(plain, state().copy(shiftState = ShiftState.ON), palette).alternatesShifted,

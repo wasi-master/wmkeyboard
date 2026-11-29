@@ -911,6 +911,8 @@ data class KeyboardLayout(
     val themeId: String? = null,
     /** [LayerSpec.flickHints], carried onto the grid on screen; null follows the setting. */
     val flickHints: Boolean? = null,
+    /** The layer's [LayerSpec.shiftCornerHintMode], else the layout's; null follows the setting. */
+    val shiftCornerHintMode: ShiftHintMode? = null,
     /** [LayerSpec.keymanFrames], carried onto the grid on screen. */
     val keymanFrames: Map<String, KeymanTarget> = emptyMap(),
     /** [LayerSpec.direct], carried onto the grid on screen: its keys skip the composer. */

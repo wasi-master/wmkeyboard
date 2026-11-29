@@ -103,6 +103,7 @@ import com.wasimaster.wmkeyboard.core.layout.SpaceSwipeBindingCodec
 import com.wasimaster.wmkeyboard.core.layout.BottomRowPreset
 import com.wasimaster.wmkeyboard.core.layout.HoldActionsCodec
 import com.wasimaster.wmkeyboard.core.layout.HoldActionsKey
+import com.wasimaster.wmkeyboard.core.layout.ShiftHintMode
 import com.wasimaster.wmkeyboard.core.layout.SpaceSwipeSlot
 import com.wasimaster.wmkeyboard.core.layout.SymbolChordCodec
 import com.wasimaster.wmkeyboard.core.layout.FlickDirection
@@ -11364,6 +11365,15 @@ data class LayoutBehaviorSettings(
      */
     val hintCorner: HintCorner = HintCorner.TOP_END,
     /**
+     * What a corner hint does while Shift shows the same character on the key
+     * (#1591). Hidden by default: the hint is what a plain press and hold
+     * types, and with Shift on that is what a tap types, so a second copy of
+     * the letter told nobody anything. Not the next alternate by default,
+     * because a plain hold does not type that one. A layout or a layer may
+     * say otherwise ([com.wasimaster.wmkeyboard.core.layout.LayoutSpec.shiftCornerHintMode]).
+     */
+    val shiftHints: ShiftHintMode = ShiftHintMode.HIDE,
+    /**
      * The main label moved sideways and down from the key's centre, in dp
      * (#970): out of the way of a large corner hint. Negative moves it left
      * (toward the start) and up.
@@ -13872,6 +13882,7 @@ class SettingsRepository(private val context: Context) {
         private val HINT_OFFSET = intPreferencesKey("hint_offset_dp")
         private val HINT_OFFSET_X = intPreferencesKey("hint_offset_x_dp")
         private val HINT_CORNER = stringPreferencesKey("hint_corner")
+        private val SHIFT_HINTS = stringPreferencesKey("shift_hints")
         private val LABEL_OFFSET_X = intPreferencesKey("label_offset_x_dp")
         private val LABEL_OFFSET_Y = intPreferencesKey("label_offset_y_dp")
         private val FLICK_HINTS = booleanPreferencesKey("flick_hints")
@@ -17150,6 +17161,8 @@ class SettingsRepository(private val context: Context) {
             hintFontScale = p[HINT_FONT_SCALE] ?: defaults.layoutBehavior.hintFontScale,
             hintOffsetDp = p[HINT_OFFSET]?.coerceIn(HintOffsetRange) ?: defaults.layoutBehavior.hintOffsetDp,
             hintOffsetXDp = p[HINT_OFFSET_X]?.coerceIn(HintOffsetRange) ?: defaults.layoutBehavior.hintOffsetXDp,
+            shiftHints = p[SHIFT_HINTS]?.let { name -> ShiftHintMode.entries.firstOrNull { it.name == name } }
+                ?: defaults.layoutBehavior.shiftHints,
             hintCorner = p[HINT_CORNER]?.let { name -> HintCorner.entries.firstOrNull { it.name == name } }
                 ?: defaults.layoutBehavior.hintCorner,
             labelOffsetXDp = p[LABEL_OFFSET_X]?.coerceIn(LabelOffsetRange) ?: defaults.layoutBehavior.labelOffsetXDp,
@@ -26573,6 +26586,10 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setHintOffsetXDp(value: Int) =
         editPrefs { it[HINT_OFFSET_X] = value.coerceIn(HintOffsetRange) }
+
+    /** See [LayoutBehaviorSettings.shiftHints]. */
+    suspend fun setShiftHints(value: ShiftHintMode) =
+        editPrefs { it[SHIFT_HINTS] = value.name }
 
     suspend fun setHintCorner(value: HintCorner) =
         editPrefs { it[HINT_CORNER] = value.name }

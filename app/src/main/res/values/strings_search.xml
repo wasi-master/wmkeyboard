@@ -144,6 +144,7 @@
     <string name="search_kw_keypress_long_press_system">system accessibility press timeout motor</string>
     <string name="search_kw_keypress_multitap_timeout">multitap cycle timeout cheonjiin t9 feature phone</string>
     <string name="search_kw_keypress_long_press_hints">secondary labels marks</string>
+    <string name="search_kw_keypress_shift_hints">duplicate double twice same letter corner label uppercase</string>
     <string name="search_kw_keypress_popup">preview flyout magnifier</string>
     <string name="search_kw_keypress_symbols_numpad">numpad keypad dialpad</string>
     <string name="search_kw_layout_symbols_page">swiftkey numpad keypad numbers digits layout</string>

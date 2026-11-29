@@ -736,6 +736,7 @@ internal object SettingsRowIcons {
         put(R.string.keypress_flicks_repeat_title) { Icons.Outlined.Repeat }
         put(R.string.keypress_caps_lock_title) { Icons.Outlined.KeyboardCapslock }
         put(R.string.keypress_long_press_hints_title) { Icons.Outlined.Lightbulb }
+        put(R.string.keypress_shift_hints_title) { Icons.Outlined.KeyboardCapslock }
         put(R.string.keypress_all_accents_title) { Icons.Outlined.Translate }
         put(R.string.keypress_native_letters_title) { Icons.Outlined.Abc }
         put(R.string.keypress_other_languages_letters_title) { Icons.Outlined.Translate }
@@ -1004,6 +1005,7 @@ internal object SettingsRowIcons {
         put(R.string.layout_editor_hex_grid_title) { Icons.Outlined.Category }
         put(R.string.layout_editor_persist_title) { Icons.Outlined.PushPin }
         put(R.string.layout_editor_flick_hints_title) { Icons.Outlined.OpenWith }
+        put(R.string.layout_editor_shift_hints_title) { Icons.Outlined.KeyboardCapslock }
         put(R.string.layout_editor_theme_title) { Icons.Outlined.Palette }
         put(R.string.layout_editor_json_title) { Icons.Outlined.DataObject }
         put(R.string.layout_editor_rules_title) { Icons.Outlined.SwapHoriz }

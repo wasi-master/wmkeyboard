@@ -266,6 +266,17 @@
     <string name="keypress_long_press_hints_info">A small label in the top right corner of each key shows its first press and hold character. This is the digit, symbol or accent at the start of the popup. Keys that run a clipboard shortcut below show no hint.\n\nThe Enter key\'s corner glyph follows this too. In a chat or search field it shows the line break or the app\'s action, whichever the key is not doing, so turning this off also clears that corner.</string>
 
 
+    <!-- What a key's corner hint does while Shift is on and the key itself shows the same character. -->
+    <string name="keypress_shift_hints_title">Repeated hint with Shift on</string>
+    <string name="keypress_shift_hints_subtitle">What the corner shows when Shift puts the same character on the key</string>
+    <string name="keypress_shift_hints_info">On many layouts a press and hold starts with the character a key types with Shift, so its corner shows it. With Shift on, the key itself shows that character too.\n\nHide it, the default, leaves the corner empty until Shift goes off. Show the next one puts the next press and hold character there, and the corner is empty when there is no other; a flick for the corner hint then types what the corner shows, but a plain press and hold still types the first one. Keep it leaves the hint where it is.\n\nHints that differ from the character on the key do not change. A layout can have its own choice, which wins over this one.</string>
+    <string name="keypress_shift_hints_hide">Hide it</string>
+    <string name="keypress_shift_hints_hide_desc">The corner is empty until Shift goes off</string>
+    <string name="keypress_shift_hints_next">Show the next one</string>
+    <string name="keypress_shift_hints_next_desc">The next press and hold character, or nothing when there is no other</string>
+    <string name="keypress_shift_hints_keep">Keep it</string>
+    <string name="keypress_shift_hints_keep_desc">The character shows twice on the key</string>
+
     <string name="keypress_all_accents_title">All accents on press and hold</string>
     <string name="keypress_all_accents_subtitle">Fill the popup of every letter with its full set of accents</string>
     <string name="keypress_no_accents_title">No accents on press and hold</string>
