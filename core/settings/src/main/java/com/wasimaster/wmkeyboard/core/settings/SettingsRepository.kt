@@ -2959,6 +2959,12 @@ data class ToolboxSettings(
      * tool still opens its own tab; the tabs switch between them.
      */
     val converterTabs: Boolean = false,
+    /**
+     * The calculator's Scientific page draws its expression and answer the way
+     * they are written on paper (#1574): fractions stacked, powers raised,
+     * roots under a bar. Off by default: one line of text, as typed.
+     */
+    val calcPaper: Boolean = false,
 ) {
     /** The caption size to draw at, resolving 0 against the toolbar's setting. */
     fun labelSizeOr(toolbarLabelSize: Int): Int =
@@ -14939,6 +14945,7 @@ class SettingsRepository(private val context: Context) {
         private val TOOLBOX_SEARCH_BUTTON = booleanPreferencesKey("toolbox_search_button")
         private val TOOLBOX_SEARCH_AT_END = booleanPreferencesKey("toolbox_search_at_end")
         private val TOOLBOX_CONVERTER_TABS = booleanPreferencesKey("toolbox_converter_tabs")
+        private val CALC_PAPER = booleanPreferencesKey("calc_paper")
         private val TOOLBOX_SORT = stringPreferencesKey("toolbox_sort")
         private val TOOLBOX_SEARCH_SORT = stringPreferencesKey("toolbox_search_sort")
         private val TOOLBOX_BACK_LOWERS_KEYS = booleanPreferencesKey("toolbox_back_lowers_keys")
@@ -17560,6 +17567,7 @@ class SettingsRepository(private val context: Context) {
             buttonHold = p[TOOLBOX_BUTTON_HOLD]?.let(ToolHoldActions::decodeAction),
             customButtons = decodeCustomButtons(p[CUSTOM_BUTTONS]),
             converterTabs = p[TOOLBOX_CONVERTER_TABS] ?: defaults.toolbox.converterTabs,
+            calcPaper = p[CALC_PAPER] ?: defaults.toolbox.calcPaper,
         )
 
     private fun readSensorTools(p: Preferences, defaults: KeyboardSettings) =
@@ -29504,6 +29512,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setCalcPhoneLayout(value: Boolean) =
         editPrefs { it[CALC_PHONE_LAYOUT] = value }
+
+    suspend fun setCalcPaper(value: Boolean) =
+        editPrefs { it[CALC_PAPER] = value }
 
     suspend fun setCalcPrecision(value: Int) =
         editPrefs { it[CALC_PRECISION] = value.coerceIn(0, 12) }

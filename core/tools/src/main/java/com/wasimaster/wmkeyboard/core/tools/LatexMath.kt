@@ -82,6 +82,15 @@ object LatexMath {
     /** Explicit space, in em. Negative for `\!`. */
     data class Space(val em: Float) : Node
 
+    /**
+     * [body] with the two places it came from in some other text: its left
+     * edge is index [start] there and its right edge index [end], or -1 where
+     * that edge is no place of its own. LaTeX never parses to one. The
+     * calculator's paper display builds them ([MathPaper]), so that a caret
+     * can stand in the drawing; everything else reads straight through it.
+     */
+    data class Marked(val body: Node, val start: Int, val end: Int) : Node
+
     // ------------------------------------------------------------------ finding
 
     /**
@@ -586,6 +595,7 @@ object LatexMath {
             is Frac -> node.copy(num = restyle(node.num, style), den = restyle(node.den, style))
             is Fenced -> node.copy(body = restyle(node.body, style))
             is Root -> node.copy(body = restyle(node.body, style))
+            is Marked -> node.copy(body = restyle(node.body, style))
             is Grid, is Space -> node
         }
     }
@@ -712,6 +722,7 @@ object LatexMath {
             node.sup?.let(::needsBox) == true || node.sub?.let(::needsBox) == true
         is Accent -> node.body !is Atom || node.body.text.codePointCount(0, node.body.text.length) != 1
         is Fenced -> (node.body is Frac && !node.body.rule) || needsBox(node.body)
+        is Marked -> needsBox(node.body)
         is Grid -> true
     }
 
@@ -758,7 +769,7 @@ object LatexMath {
             // carrying a power keeps the space before it (`2 sin² x`); a bracket
             // straight after a name does not (`sin(x)`).
             val gap = when (n) {
-                is Atom, is Space, is Row, is Fenced -> false
+                is Atom, is Space, is Row, is Fenced, is Marked -> false
                 is Scripts -> afterName || prev == Kind.OP || (n.base.isName() && (prev == Kind.ORD || prev == Kind.CLOSE))
                 else -> afterName || prev == Kind.OP
             }
@@ -766,6 +777,7 @@ object LatexMath {
             when (n) {
                 is Atom -> atom(n, top)
                 is Row -> n.items.forEach { node(it, top) }
+                is Marked -> node(n.body, top)
                 is Space -> {
                     // `\,` between `x` and `dx` is worth a space; `\!` takes nothing away.
                     if (n.em >= 0.15f && out.isNotEmpty() && !out.endsWith(" ")) out.append(' ')

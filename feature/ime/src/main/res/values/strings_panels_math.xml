@@ -18,6 +18,10 @@
     <!-- Scientific page: what the memory holds, beside its keys. %1$s is the number. -->
     <string name="ime_math_memory_value">M = <xliff:g id="value" example="42">%1$s</xliff:g></string>
 
+    <!-- Paper display: what TalkBack calls its two actions on the expression. -->
+    <string name="ime_math_caret_back_desc">Move the cursor back</string>
+    <string name="ime_math_caret_forward_desc">Move the cursor forward</string>
+
     <!-- Constants page. -->
     <string name="ime_math_constants_search">Search</string>
     <string name="ime_math_constants_search_hint">Search constants</string>

@@ -115,6 +115,32 @@ object CalcEngine {
         return if (rounded.contains('.')) rounded.trimEnd('0').trimEnd('.') else rounded
     }
 
+    /** Every function the engine has, as [evaluate] spells them. */
+    val FUNCTION_NAMES: Set<String> = setOf(
+        "sin", "cos", "tan", "asin", "acos", "atan", "sinh", "cosh", "tanh", "asinh", "acosh", "atanh",
+        "ln", "log", "lg", "sqrt", "cbrt", "abs", "exp", "floor", "ceil", "round",
+    )
+
+    /** Whether [name] is one of the engine's own functions or constants, in any capitals. */
+    fun isBuiltIn(name: String): Boolean {
+        val lower = name.lowercase()
+        return lower == "pi" || lower == "e" || lower == "π" || lower in FUNCTION_NAMES
+    }
+
+    /**
+     * Where the name that starts at [start] of [text] ends: its letters, or
+     * its letters with the digits and underscores after them (`x2`, `v_0`)
+     * where [known] has a name by that longer spelling. Nothing else reads a
+     * digit straight after a name as part of it: `sin30` is the sine of 30.
+     */
+    internal fun nameEnd(text: String, start: Int, known: (String) -> Boolean): Int {
+        var end = start
+        while (end < text.length && text[end].isLetter()) end++
+        var longer = end
+        while (longer < text.length && (text[longer].isLetterOrDigit() || text[longer] == '_')) longer++
+        return if (longer > end && known(text.substring(start, longer))) longer else end
+    }
+
     /** The letters that stand for nPr and nCr. */
     private const val CHOOSE_OPS = "pPcC"
 

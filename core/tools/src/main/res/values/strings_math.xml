@@ -7,6 +7,45 @@
 -->
 <resources>
 
+    <!--
+      The paper display read aloud by TalkBack, a piece at a time. Each piece
+      can hold others: %1$s and %2$s are whole parts of a formula in words.
+      The end is said where the piece could run on into the next one.
+    -->
+    <string name="core_tools_math_say_blank">blank</string>
+    <string name="core_tools_math_say_plus">plus</string>
+    <string name="core_tools_math_say_minus">minus</string>
+    <string name="core_tools_math_say_times">times</string>
+    <string name="core_tools_math_say_equals">equals</string>
+    <string name="core_tools_math_say_about">is about</string>
+    <string name="core_tools_math_say_negative">negative %1$s</string>
+    <!-- A short fraction, such as 3 over 4. -->
+    <string name="core_tools_math_say_over">%1$s over %2$s</string>
+    <!-- A fraction with more than one number or name above or below its bar. -->
+    <string name="core_tools_math_say_fraction">fraction, %1$s, over, %2$s, end of fraction</string>
+    <string name="core_tools_math_say_squared">%1$s squared</string>
+    <string name="core_tools_math_say_cubed">%1$s cubed</string>
+    <string name="core_tools_math_say_power">%1$s to the power of %2$s</string>
+    <!-- A power that is more than one number or name. -->
+    <string name="core_tools_math_say_long_power">%1$s to the power of %2$s, end of power</string>
+    <string name="core_tools_math_say_power_of_ten">%1$s times ten to the power of %2$s</string>
+    <string name="core_tools_math_say_root">square root of %1$s, end of root</string>
+    <string name="core_tools_math_say_cube_root">cube root of %1$s, end of root</string>
+    <string name="core_tools_math_say_absolute">absolute value of %1$s, end of absolute value</string>
+    <string name="core_tools_math_say_brackets">open bracket, %1$s, close bracket</string>
+    <!-- A bracket that is not closed yet. -->
+    <string name="core_tools_math_say_open_bracket">open bracket, %1$s</string>
+    <!-- A function: %1$s is its name, such as sin, and %2$s what it works on. -->
+    <string name="core_tools_math_say_function">%1$s of %2$s, end of %1$s</string>
+    <!-- The remainder of %1$s divided by %2$s. -->
+    <string name="core_tools_math_say_mod">%1$s mod %2$s</string>
+    <string name="core_tools_math_say_factorial">%1$s factorial</string>
+    <string name="core_tools_math_say_percent">%1$s percent</string>
+    <!-- nPr: the ways to arrange %2$s things out of %1$s. -->
+    <string name="core_tools_math_say_permutations">permutations of %2$s from %1$s</string>
+    <!-- nCr: the ways to pick %2$s things out of %1$s. -->
+    <string name="core_tools_math_say_combinations">combinations of %2$s from %1$s</string>
+
     <!-- Constant groups -->
     <string name="core_tools_math_group_maths">Maths</string>
     <string name="core_tools_math_group_universal">Universal</string>

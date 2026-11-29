@@ -3754,6 +3754,15 @@ internal fun ToolDetailSettings(
                     info = stringResource(R.string.tooldetail_calc_phone_layout_info),
                 ) { scope.launch { repository.setCalcPhoneLayout(it) } }
             }
+            item(level = SettingLevel.STANDARD) {
+                ToggleSetting(
+                    R.string.tooldetail_calc_paper_title,
+                    stringResource(R.string.tooldetail_calc_paper_subtitle),
+                    settings.watch { it.toolbox.calcPaper },
+                    default = SettingsDefaults.toolbox.calcPaper,
+                    info = stringResource(R.string.tooldetail_calc_paper_info),
+                ) { scope.launch { repository.setCalcPaper(it) } }
+            }
             item(level = SettingLevel.ADVANCED) {
                 SliderSetting(
                     R.string.tooldetail_calc_precision_title,

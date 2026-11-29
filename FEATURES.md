@@ -2076,6 +2076,11 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Insert chip — Types the formatted result at the cursor
     - Precision 0–12 decimals — Default 8, trailing zeros stripped, scientific fallback past 1e15/1e-9
     - Localised error messages — Errors carry a string res plus one detail argument, not English strings
+    - Paper display `RARE` — Off by default; the Scientific tab draws the sum as written on paper, still editable: stacked fractions, raised powers, roots under a bar, |x|, sin⁻¹, ⁿCᵣ
+      - Same grammar as the engine — `MathNotation` keeps each node's characters, so `1/2x` draws as the ½·x it works out to; unfinished sums still draw, with □ where a value is missing
+      - A caret inside the drawing — `LatexMath.Marked` gives the AI chat's typesetter caret places; tap, arrows, selection and backspace work in it, and hidden brackets show while the caret is in them
+      - Exact answers beside the decimals — Fractions, square roots and multiples of π to the last bit of a double; decimals in, decimals out
+      - Read aloud as maths — "fraction, 1 plus 2, over, 3, end of fraction", with caret actions for TalkBack
     - Sums with units `RARE` — Numbat 1.24 (MIT/Apache-2.0) behind its own on-demand gate (`numbat`, 1.9 MB arm64): `3 km/h * 20 min` is 1 km, `5 ft + 30 cm -> m` is 1.824 m, physical constants by name (`c * 2 s -> km`), dates (`now() + 3 weeks`), dimension errors worded as such
       - CalcEngine first, always — `CalcRouting` hands Numbat only what CalcEngine refuses and that has a letter in it, so plain sums stay instant and never wait on a download
       - Money as a unit, offline — Currency units rebuilt from the keyboard's own CurrencyClient table (ECB list plus every other code it holds, coins included); Numbat's own fetching compiled out

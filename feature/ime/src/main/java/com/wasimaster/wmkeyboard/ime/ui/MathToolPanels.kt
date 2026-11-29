@@ -65,6 +65,7 @@ import com.wasimaster.wmkeyboard.core.theme.FrostSurface
 import com.wasimaster.wmkeyboard.core.tools.CalcEngine
 import com.wasimaster.wmkeyboard.core.tools.MathConstants
 import com.wasimaster.wmkeyboard.core.tools.MathFormulas
+import com.wasimaster.wmkeyboard.core.tools.MathPaper
 import com.wasimaster.wmkeyboard.common.R as CommonR
 import com.wasimaster.wmkeyboard.ime.CaptureTarget
 import com.wasimaster.wmkeyboard.ime.KeyboardUiState
@@ -483,7 +484,10 @@ internal fun calcNumber(value: Double, precision: Int): String {
     return if (text.startsWith('-')) "(−${text.drop(1)})" else text
 }
 
-/** The expression, its caret and its live result, with Insert: the calculator's own display. */
+/**
+ * The expression, its caret and its live result, with Insert: the calculator's
+ * own display, or the paper one where it is turned on.
+ */
 @Composable
 private fun ExpressionDisplay(
     state: KeyboardUiState,
@@ -494,6 +498,10 @@ private fun ExpressionDisplay(
 ) {
     val kb = LocalKbTheme.current
     val displayShape = kb.cardShape()
+    val paper = state.settings.toolbox.calcPaper
+    val active = state.panelFieldTarget() == CaptureTarget.CALC
+    // Sideways, or over the key rows, the display gives its height to the keys.
+    val tight = shortLandscape() || state.captureHandedToApp
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -507,17 +515,29 @@ private fun ExpressionDisplay(
         val caretHandle = LocalCaptureCaret.current
         FieldFocusSwitch(caretHandle, Modifier.padding(end = 6.dp))
         Column(Modifier.weight(1f)) {
-            SearchQueryText(
-                query = expression,
-                placeholder = "0",
-                active = state.panelFieldTarget() == CaptureTarget.CALC,
-                textColor = kb.chipText,
-                placeholderColor = kb.chipText,
-                fontSize = 16.sp,
-                modifier = Modifier.fillMaxWidth(),
-                alignEnd = true,
-                focusSwitch = false,
-            )
+            if (paper) {
+                PaperExpression(
+                    text = expression,
+                    active = active,
+                    placeholder = "0",
+                    textColor = kb.chipText,
+                    fontSize = 20.sp,
+                    height = if (tight) 32.dp else 56.dp,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            } else {
+                SearchQueryText(
+                    query = expression,
+                    placeholder = "0",
+                    active = active,
+                    textColor = kb.chipText,
+                    placeholderColor = kb.chipText,
+                    fontSize = 16.sp,
+                    modifier = Modifier.fillMaxWidth(),
+                    alignEnd = true,
+                    focusSwitch = false,
+                )
+            }
             val failure = result?.exceptionOrNull() as? CalcEngine.CalcException
             val line = when {
                 resultText != null -> "= $resultText"
@@ -525,17 +545,31 @@ private fun ExpressionDisplay(
                 result != null -> "…"
                 else -> " "
             }
-            Text(
-                line,
-                color = if (resultText != null) kb.accent else kb.secondaryText,
-                fontSize = 12.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                textAlign = TextAlign.End,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .then(if (caretHandle.toApp) Modifier.alpha(FieldToAppAlpha) else Modifier),
-            )
+            val color = if (resultText != null) kb.accent else kb.secondaryText
+            val faded = if (caretHandle.toApp) Modifier.alpha(FieldToAppAlpha) else Modifier
+            val value = result?.getOrNull()
+            if (paper) {
+                PaperResult(
+                    text = if (value != null) MathPaper.answer(expression, value, state.settings.calcPrecision) else line,
+                    ok = value != null,
+                    color = color,
+                    fontSize = 14.sp,
+                    height = if (tight) 18.dp else 28.dp,
+                    modifier = faded,
+                )
+            } else {
+                Text(
+                    line,
+                    color = color,
+                    fontSize = 12.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    textAlign = TextAlign.End,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .then(faded),
+                )
+            }
         }
         if (resultText != null) {
             Spacer(Modifier.width(8.dp))

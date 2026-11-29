@@ -103,7 +103,25 @@ internal class MathTypesetter(
         is LatexMath.Accent -> accent(n, level)
         is LatexMath.Fenced -> fenced(n.left, node(n.body, level), n.right, level)
         is LatexMath.Grid -> grid(n, level)
+        is LatexMath.Marked -> marked(n, level)
     }
+
+    /** [n] as its body is drawn, remembering the places its edges stand for. */
+    private fun marked(n: LatexMath.Marked, level: Int): MathBox {
+        val body = node(n.body, level)
+        return MathBox(
+            body.width, body.ascent, body.descent, listOf(MathPart(body, 0f, 0f)),
+            italic = body.italic,
+            mark = MathMark(n.start, n.end, size(level)),
+        )
+    }
+
+    /**
+     * [node] laid out in display style. Not remembered, unlike [layout]: the
+     * calculator's paper display holds on to the one it shows. Null for a
+     * formula that cannot be laid out, which the caller shows as plain text.
+     */
+    fun layoutNode(node: Node): MathBox? = runCatching { node(node, DISPLAY) }.getOrNull()
 
     // ------------------------------------------------------------------ glyphs
 
@@ -166,6 +184,7 @@ internal class MathTypesetter(
         is LatexMath.Atom -> n.kind
         is LatexMath.Space -> null
         is LatexMath.Scripts -> (n.base as? LatexMath.Atom)?.kind?.takeIf { it == Kind.OP || it == Kind.REL } ?: Kind.ORD
+        is LatexMath.Marked -> kindOf(n.body)
         is LatexMath.Row -> if (n.items.isEmpty()) null else Kind.ORD
         else -> Kind.ORD
     }
@@ -636,6 +655,8 @@ internal class MathBox(
     val parts: List<MathPart> = emptyList(),
     /** Its last glyph slants, so a superscript after it moves right a little. */
     val italic: Boolean = false,
+    /** The places in the source its edges stand for; see [LatexMath.Marked]. */
+    val mark: MathMark? = null,
     val paint: (DrawScope.(x: Float, y: Float, color: Color) -> Unit)? = null,
 ) {
     /** Draws with the left edge at [x] and the baseline at [y]. */
@@ -644,6 +665,9 @@ internal class MathBox(
         for (p in parts) p.box.draw(scope, x + p.dx, y + p.dy, color)
     }
 }
+
+/** A [MathBox]'s [LatexMath.Marked] places, and the size of the text there in px. */
+internal class MathMark(val start: Int, val end: Int, val em: Float)
 
 /** [box] placed [dx] right of its parent's left edge and [dy] below its baseline. */
 internal class MathPart(val box: MathBox, val dx: Float, val dy: Float)

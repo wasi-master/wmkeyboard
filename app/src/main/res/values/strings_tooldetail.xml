@@ -1007,6 +1007,9 @@
     <string name="tooldetail_calc_phone_layout_title">Phone layout</string>
     <string name="tooldetail_calc_phone_layout_subtitle">1 2 3 on the top row, like a dialer and the numpad. Off puts 7 8 9 on top, like a desk calculator</string>
     <string name="tooldetail_calc_phone_layout_info">Puts 1 2 3 on the top row of the calculator, like a phone\'s dialer. With this off, 7 8 9 are on top, like a desk calculator. This setting is off by default.</string>
+    <string name="tooldetail_calc_paper_title">Write sums as on paper</string>
+    <string name="tooldetail_calc_paper_subtitle">The Scientific tab stacks fractions, raises powers and draws roots under a bar</string>
+    <string name="tooldetail_calc_paper_info">The Scientific tab shows a sum and its answer as you write them on paper: i² and not i^2, a fraction with its bar, a root with its line over it. You can still press anywhere in the sum to move the cursor there. An answer that is a simple fraction, root or multiple of π is also shown without decimals. This setting is off by default.</string>
     <string name="tooldetail_calc_precision_title">Result precision</string>
     <string name="tooldetail_calc_precision_subtitle">Maximum number of decimal places. The unit converter uses it too</string>
     <string name="tooldetail_calc_precision_info">The most decimal places a result shows. The unit converter uses the same number. The default is 8.</string>
