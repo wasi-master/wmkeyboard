@@ -161,7 +161,7 @@ the recursion limit, they raise `RecursionError`, which a plugin can catch.
 | | |
 |---|---|
 | Built in | `math`, `random`, `time`, `json`, `re`, `sys` |
-| Python's own | `abc`, `argparse`, `array`, `ast`, `asyncio` and its modules, `atexit`, `base64`, `binascii`, `bisect`, `builtins`, `calendar`, `cmath`, `codecs`, `collections`, `collections.abc`, `colorsys`, `cProfile`, `concurrent.futures`, `configparser`, `contextlib`, `contextvars`, `copy`, `copyreg`, `csv`, `dataclasses`, `datetime`, `decimal`, `difflib`, `dis` and `opcode`, `email` and its modules, `encodings` with `encodings.aliases` and the codec modules, `enum`, `errno`, `fcntl`, `fnmatch`, `fractions`, `functools`, `gc`, `getopt`, `getpass`, `gettext`, `glob`, `graphlib`, `gzip`, `hashlib`, `heapq`, `hmac`, `html` with `html.entities` and `html.parser`, `http` with `http.client`, `http.cookies`, `http.cookiejar` and `http.server`, `importlib` (with `.util`, `.machinery`, `.abc`, `.metadata`, `.resources`), `inspect`, `io`, `ipaddress`, `itertools`, `keyword`, `linecache`, `locale`, `marshal`, `logging` with `logging.config` and `logging.handlers`, `mimetypes`, `mmap`, `multiprocessing`, `netrc`, `ntpath`, `numbers`, `operator`, `optparse`, `os.path` (and `posixpath`), `pathlib`, `pickle`, `pkgutil`, `platform`, `pprint`, `profile`, `pstats`, `queue`, `reprlib`, `runpy`, `secrets`, `select`, `selectors`, `shlex`, `shutil`, `signal`, `site`, `socket`, `socketserver`, `ssl`, `stat`, `statistics`, `string`, `stringprep`, `struct`, `subprocess`, `sysconfig`, `tarfile`, `tempfile`, `textwrap`, `threading` and `_thread`, `timeit`, `token`, `tokenize`, `tomllib`, `traceback`, `types`, `typing`, `unicodedata`, `unittest` and `unittest.mock`, `urllib.parse`, `uuid`, `warnings`, `wave`, `weakref`, `webbrowser`, `wsgiref`, `xml.dom.minidom`, `xml.etree.ElementTree`, `xml.sax`, `xml.parsers.expat`, `zipfile`, `zipimport`, `zlib`, `zoneinfo` |
+| Python's own | `abc`, `argparse`, `array`, `ast`, `asyncio` and its modules, `atexit`, `base64`, `binascii`, `bisect`, `builtins`, `calendar`, `cmath`, `codecs`, `collections`, `collections.abc`, `colorsys`, `cProfile`, `concurrent.futures`, `configparser`, `contextlib`, `contextvars`, `copy`, `copyreg`, `csv`, `dataclasses`, `datetime`, `decimal`, `difflib`, `dis` and `opcode`, `email` and its modules, `encodings` with `encodings.aliases` and the codec modules, `enum`, `errno`, `fcntl`, `fnmatch`, `fractions`, `functools`, `gc`, `getopt`, `getpass`, `gettext`, `glob`, `graphlib`, `gzip`, `hashlib`, `heapq`, `hmac`, `html` with `html.entities` and `html.parser`, `http` with `http.client`, `http.cookies`, `http.cookiejar` and `http.server`, `importlib` (with `.util`, `.machinery`, `.abc`, `.metadata`, `.resources`), `inspect`, `io`, `ipaddress`, `itertools`, `keyword`, `linecache`, `locale`, `marshal`, `logging` with `logging.config` and `logging.handlers`, `mimetypes`, `mmap`, `multiprocessing` (with `.managers`, `.pool`), `netrc`, `ntpath`, `numbers`, `operator`, `optparse`, `os.path` (and `posixpath`), `pathlib`, `pickle`, `pkgutil`, `platform`, `pprint`, `profile`, `pstats`, `queue`, `reprlib`, `runpy`, `secrets`, `select`, `selectors`, `shlex`, `shutil`, `signal`, `site`, `socket`, `socketserver`, `ssl`, `sre_parse` and `sre_constants` (also as `re._parser` and `re._constants`), `stat`, `statistics`, `string`, `stringprep`, `struct`, `subprocess`, `sysconfig`, `tarfile`, `tempfile`, `textwrap`, `threading` and `_thread`, `timeit`, `token`, `tokenize`, `tomllib`, `traceback`, `types`, `typing`, `unicodedata`, `unittest` with `unittest.case` and `unittest.mock`, `urllib.parse`, `uuid`, `warnings`, `wave`, `weakref`, `webbrowser`, `wsgiref`, `xml.dom.minidom`, `xml.etree.ElementTree`, `xml.sax`, `xml.parsers.expat`, `zipfile`, `zipimport`, `zlib`, `zoneinfo` |
 | The keyboard's | `wm` and its modules on this page |
 | Yours | every other `.py` file in your plugin: `import helpers` |
 
@@ -176,8 +176,10 @@ has `version_info` (3.13),
 `platform` (`"android"`), `maxsize`, `argv`, `exit`, `getrecursionlimit`,
 `setrecursionlimit`, `float_info`, `int_info`, `hash_info`,
 `set_int_max_str_digits`, `getsizeof` (CPython's sizes), `flags` (none set),
-`implementation` (named `"cpython"`), empty `prefix` and `base_prefix`, and
-`modules` and `meta_path`, which imports read: a finder put in `meta_path`
+`implementation` (named `"cpython"`), empty `prefix`, `base_prefix` and
+`warnoptions`, `exception()`, `stdlib_module_names` (CPython 3.13's, some of
+which plugins go without), `excepthook`, which nothing calls when a plugin
+replaces it, and `modules` and `meta_path`, which imports read: a finder put in `meta_path`
 supplies modules nothing else has, as with CPython's importlib.
 `sys.stdout.write`, `print(..., file=sys.stderr)`,
 `logging` and `warnings` all write to the plugin's log, where `print` goes.
@@ -231,7 +233,8 @@ them still load:
 - `concurrent.futures` executors run each call when it is submitted and
   hand back a finished `Future`, so `map`, `as_completed` and `wait` work.
   `multiprocessing` has `cpu_count`, locks and queues, and a `Pool` that runs
-  tasks in the plugin; starting a `Process` raises `PermissionError`.
+  tasks in the plugin. Starting a `Process` or a manager raises
+  `PermissionError`; types can be registered with a manager class.
 - `tempfile.TemporaryFile` and `SpooledTemporaryFile` are held in memory.
   Anything that needs a name on disk raises `PermissionError`.
 - `zipfile` and `tarfile` read and write archives in memory, such as in a
@@ -248,6 +251,11 @@ them still load:
   `_interpreters` and `_interpqueues`, which anyio checks for, name only the
   plugin's own interpreter; creating another raises `InterpreterError`.
 - `wave` reads and writes WAV audio in memory, such as in a `BytesIO`.
+- `sre_parse` reads a pattern into CPython's parse tree, as lark does to
+  measure one. `re` does not use it.
+- `ast` has the node classes and `literal_eval()`. `parse()`, `unparse()` and
+  the rest raise `NotImplementedError`, since the interpreter keeps no such
+  tree.
 - `asyncio` has CPython's protocol, transport and stream classes to
   subclass, and the submodules packages import them from (`asyncio.events`,
   `asyncio.protocols`). Opening a connection or a server, or starting a
@@ -259,8 +267,11 @@ them still load:
   `pstats` prints empty statistics. `wmpy profile` shows where the time goes
   on a computer.
 
-`unicodedata` has normal
-forms, categories, digit values and character names. Everything in
+`hashlib` has MD5, SHA-1, SHA-2, SHA-3, SHAKE and BLAKE2. `unicodedata` has
+normal forms, categories, bidirectional classes, digit values and character
+names. `codecs.encode(name, "idna")` turns a domain name such as
+`বাংলা.com` into the `xn--` form, and `codecs.decode` turns it back; they
+take `"punycode"` too, but `str.encode` takes neither. Everything in
 `itertools` hands out one item at a time, as in Python: `count`, `cycle` and
 `repeat` go on without end, and `chain`, `groupby` and `tee` read their input
 only as far as you take from them. `collections.Counter`, `defaultdict` and `OrderedDict` are dict

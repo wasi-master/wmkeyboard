@@ -158,6 +158,35 @@ class SpooledTemporaryFile(_io.IOBase if hasattr(_io, "IOBase") else object):
         return self._file.getvalue()
 
 
+class _TemporaryFileWrapper:
+    """What NamedTemporaryFile() gives on a computer, for code that names its
+    type: an open file and the name it goes by, with nothing to delete."""
+
+    def __init__(self, file, name, delete=True, delete_on_close=True):
+        self.file = file
+        self.name = name
+        self.delete = delete
+
+    def __getattr__(self, name):
+        if name == "file":
+            raise AttributeError(name)
+        return getattr(self.file, name)
+
+    def __enter__(self):
+        self.file.__enter__()
+        return self
+
+    def __exit__(self, exc, value, tb):
+        return self.file.__exit__(exc, value, tb)
+
+    def close(self):
+        self.file.close()
+
+    def __iter__(self):
+        for line in self.file:
+            yield line
+
+
 def NamedTemporaryFile(mode="w+b", buffering=-1, encoding=None, newline=None, suffix=None, prefix=None, dir=None, delete=True, *, errors=None, delete_on_close=True):
     raise PermissionError(_NO_FILES)
 

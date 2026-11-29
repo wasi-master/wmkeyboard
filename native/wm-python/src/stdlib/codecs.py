@@ -4,8 +4,9 @@ and stream codecs.
 The text encodings are the ones str.encode() knows (UTF-8, UTF-16, UTF-32,
 ASCII, Latin-1, cp1252, unicode_escape); the bytes-to-bytes codecs hex,
 base64, zlib and quopri and the str-to-str rot13 work through encode() and
-decode(). An error handler given to register_error() is kept for
-lookup_error() but str.encode() only knows the built-in ones.
+decode(). So do idna and punycode, which str.encode() does not know. An
+error handler given to register_error() is kept for lookup_error() but
+str.encode() only knows the built-in ones.
 """
 
 import _native
@@ -118,6 +119,10 @@ def lookup(encoding):
     if pair is not None:
         enc, dec = pair
         return CodecInfo(lambda b, errors="strict": (enc(bytes(b)), len(b)), lambda b, errors="strict": (dec(bytes(b)), len(b)), name=key, _is_text_encoding=False)
+    if key in ("idna", "punycode"):
+        from importlib import import_module
+
+        return import_module("encodings." + key).getregentry()
     for search in _search:
         info = search(key)
         if info is not None:

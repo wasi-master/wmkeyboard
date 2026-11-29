@@ -163,6 +163,14 @@ def samefile(f1, f2):
     raise FileNotFoundError(2, "No such file or directory", f1)
 
 
+def sameopenfile(fp1, fp2):
+    raise OSError(9, "Bad file descriptor")
+
+
+def samestat(s1, s2):
+    return s1.st_ino == s2.st_ino and s1.st_dev == s2.st_dev
+
+
 def getsize(filename):
     import _plugin_data
 

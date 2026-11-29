@@ -82,6 +82,13 @@ def numeric(chr, default=_MISSING):
         return default
 
 
+def bidirectional(chr):
+    """The bidirectional class, "L" or "AL" say: the first code point's, as ord() reads it."""
+    from _bidi import bidirectional as lookup
+
+    return lookup(ord(chr))
+
+
 def decomposition(chr):
     d = normalize("NFD", chr)
     if d == chr:

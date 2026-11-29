@@ -219,6 +219,8 @@ def getnode():
     return _node
 
 
+# The system's own UUID makers, which CPython reads from C: there are none.
+_generate_time_safe = _UuidCreate = None
 _last_timestamp = None
 
 

@@ -184,6 +184,25 @@ class SimpleNamespace:
         return vars(self) == vars(other)
 
 
+class CellType:
+    """The type of a closure's cell. A function here gives none in
+    __closure__; one made by hand holds what it is given."""
+
+    def __init__(self, *contents):
+        if len(contents) > 1:
+            raise TypeError("cell expected at most 1 argument, got %d" % len(contents))
+        if contents:
+            self.cell_contents = contents[0]
+
+    def __getattr__(self, name):
+        if name == "cell_contents":
+            raise ValueError("Cell is empty")
+        raise AttributeError("'cell' object has no attribute %r" % name)
+
+
+CellType.__name__ = CellType.__qualname__ = "cell"
+CellType.__module__ = "builtins"
+
 # What a class's __dict__ is: a read-only view, from the interpreter's builtins.
 MappingProxyType = type(type.__dict__)
 
@@ -267,3 +286,66 @@ def get_original_bases(cls, /):
     except AttributeError:
         raise TypeError(f"Expected an instance of type, not {type(cls).__name__!r}") from None
 
+
+# From CPython 3.13's Lib/types.py (Python Software Foundation License Version 2).
+class DynamicClassAttribute:
+    """Route attribute access on a class to __getattr__.
+
+    This is a descriptor, used to define attributes that act differently when
+    accessed through an instance and through a class.  Instance access remains
+    normal, but access to an attribute through a class will be routed to the
+    class's __getattr__ method; this is done by raising AttributeError.
+
+    This allows one to have properties active on an instance, and have virtual
+    attributes on the class with the same name.  (Enum used this between Python
+    versions 3.4 - 3.9 .)
+
+    Subclass from this to use a different method of accessing virtual attributes
+    and still be treated properly by the inspect module. (Enum uses this since
+    Python 3.10 .)
+
+    """
+    def __init__(self, fget=None, fset=None, fdel=None, doc=None):
+        self.fget = fget
+        self.fset = fset
+        self.fdel = fdel
+        # next two lines make DynamicClassAttribute act the same as property
+        self.__doc__ = doc or fget.__doc__
+        self.overwrite_doc = doc is None
+        # support for abstract methods
+        self.__isabstractmethod__ = bool(getattr(fget, '__isabstractmethod__', False))
+
+    def __get__(self, instance, ownerclass=None):
+        if instance is None:
+            if self.__isabstractmethod__:
+                return self
+            raise AttributeError()
+        elif self.fget is None:
+            raise AttributeError("unreadable attribute")
+        return self.fget(instance)
+
+    def __set__(self, instance, value):
+        if self.fset is None:
+            raise AttributeError("can't set attribute")
+        self.fset(instance, value)
+
+    def __delete__(self, instance):
+        if self.fdel is None:
+            raise AttributeError("can't delete attribute")
+        self.fdel(instance)
+
+    def getter(self, fget):
+        fdoc = fget.__doc__ if self.overwrite_doc else None
+        result = type(self)(fget, self.fset, self.fdel, fdoc or self.__doc__)
+        result.overwrite_doc = self.overwrite_doc
+        return result
+
+    def setter(self, fset):
+        result = type(self)(self.fget, fset, self.fdel, self.__doc__)
+        result.overwrite_doc = self.overwrite_doc
+        return result
+
+    def deleter(self, fdel):
+        result = type(self)(self.fget, self.fset, fdel, self.__doc__)
+        result.overwrite_doc = self.overwrite_doc
+        return result

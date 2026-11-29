@@ -129,12 +129,11 @@ class Message:
                 return self._flatten(unixfrom, linesep)
             if self.preamble is not None:
                 out.append(self.preamble + linesep)
-            for part in self._payload:
-                out.append(f"--{boundary}{linesep}")
-                out.append(part._flatten(False, linesep))
-                if not out[-1].endswith(linesep):
-                    out.append(linesep)
-            out.append(f"--{boundary}--{linesep}")
+            # The line ending before a boundary belongs to the boundary, so a
+            # part that ends with one keeps its own.
+            out.append(f"--{boundary}{linesep}")
+            out.append(f"{linesep}--{boundary}{linesep}".join([part._flatten(False, linesep) for part in self._payload]))
+            out.append(f"{linesep}--{boundary}--{linesep}")
             if self.epilogue is not None:
                 out.append(self.epilogue)
         elif self._payload is not None:

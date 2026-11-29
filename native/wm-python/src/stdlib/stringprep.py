@@ -1,6 +1,5 @@
 # CPython 3.13's Lib/stringprep.py, reading the keyboard's unicodedata (and not
-# asserting it is Unicode 3.2: it follows a newer one, and has no
-# bidirectional(), so in_table_d1 and in_table_d2 raise AttributeError).
+# asserting it is Unicode 3.2: it follows a newer one).
 # Python Software Foundation License Version 2; the text ships as
 # app/src/main/assets/licenses/psf-2.0.txt.
 

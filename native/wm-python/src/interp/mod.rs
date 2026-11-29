@@ -31,6 +31,7 @@
 mod ast;
 mod bigint;
 mod cmath;
+mod digests;
 mod complex;
 mod hashing;
 mod builtins;

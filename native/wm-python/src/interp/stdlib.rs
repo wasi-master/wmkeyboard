@@ -49,6 +49,7 @@ pub(crate) const PYTHON_MODULES: &[(&str, &[u8], bool)] = &[
     ("copy", packed!("copy.py"), false),
     ("copyreg", packed!("copyreg.py"), false),
     ("_compat_pickle", packed!("_compat_pickle.py"), false),
+    ("_bidi", packed!("_bidi.py"), false),
     ("_random", packed!("_random.py"), false),
     ("csv", packed!("csv.py"), false),
     ("dataclasses", packed!("dataclasses.py"), false),
@@ -61,6 +62,7 @@ pub(crate) const PYTHON_MODULES: &[(&str, &[u8], bool)] = &[
     ("email._parseaddr", packed!("email/_parseaddr.py"), false),
     ("email.errors", packed!("email/errors.py"), false),
     ("email.feedparser", packed!("email/feedparser.py"), false),
+    ("email.generator", packed!("email/generator.py"), false),
     ("email.header", packed!("email/header.py"), false),
     ("email.message", packed!("email/message.py"), false),
     ("email.mime", packed!("email/mime/__init__.py"), true),
@@ -144,6 +146,7 @@ pub(crate) const PYTHON_MODULES: &[(&str, &[u8], bool)] = &[
     ("typing", packed!("typing.py"), false),
     ("unicodedata", packed!("unicodedata.py"), false),
     ("unittest", packed!("unittest/__init__.py"), true),
+    ("unittest.case", packed!("unittest/case.py"), false),
     ("unittest.mock", packed!("unittest/mock.py"), false),
     ("urllib", b"", true),
     ("urllib.parse", packed!("urllib_parse.py"), false),
@@ -186,6 +189,7 @@ pub(crate) const PYTHON_MODULES: &[(&str, &[u8], bool)] = &[
     ("mmap", packed!("mmap.py"), false),
     ("multiprocessing", packed!("multiprocessing/__init__.py"), true),
     ("multiprocessing.context", packed!("multiprocessing/context.py"), false),
+    ("multiprocessing.managers", packed!("multiprocessing/managers.py"), false),
     ("multiprocessing.pool", packed!("multiprocessing/pool.py"), false),
     ("multiprocessing.process", packed!("multiprocessing/process.py"), false),
     ("ntpath", packed!("ntpath.py"), false),
@@ -235,6 +239,10 @@ pub(crate) const PYTHON_MODULES: &[(&str, &[u8], bool)] = &[
     ("_interpqueues", packed!("_interpqueues.py"), false),
     ("wave", packed!("wave.py"), false),
     ("_plugin_data", packed!("_plugin_data.py"), false),
+    ("re._constants", packed!("re/_constants.py"), false),
+    ("re._parser", packed!("re/_parser.py"), false),
+    ("sre_constants", packed!("sre_constants.py"), false),
+    ("sre_parse", packed!("sre_parse.py"), false),
     ("asyncio.events", packed!("asyncio/events.py"), false),
     ("asyncio.futures", packed!("asyncio/futures.py"), false),
     ("asyncio.coroutines", packed!("asyncio/coroutines.py"), false),
@@ -256,7 +264,9 @@ pub(crate) const PYTHON_MODULES: &[(&str, &[u8], bool)] = &[
     ("asyncio.format_helpers", packed!("asyncio/format_helpers.py"), false),
     ("encodings.ascii", packed!("encodings/ascii.py"), false),
     ("encodings.cp1252", packed!("encodings/cp1252.py"), false),
+    ("encodings.idna", packed!("encodings/idna.py"), false),
     ("encodings.latin_1", packed!("encodings/latin_1.py"), false),
+    ("encodings.punycode", packed!("encodings/punycode.py"), false),
     ("encodings.raw_unicode_escape", packed!("encodings/raw_unicode_escape.py"), false),
     ("encodings.unicode_escape", packed!("encodings/unicode_escape.py"), false),
     ("encodings.utf_16", packed!("encodings/utf_16.py"), false),
@@ -290,7 +300,7 @@ impl ModuleSource {
 }
 
 pub(crate) const NATIVE_FUNCTIONS: &[&str] = &[
-    "digest", "b64encode", "b64decode", "mktime", "quote", "unquote", "normalize", "is_normalized", "category",
+    "digest", "shake", "blake2", "b64encode", "b64decode", "mktime", "quote", "unquote", "normalize", "is_normalized", "category",
     "combining", "decimal", "east_asian_width", "mirrored", "char_name", "char_lookup",
     "iscoroutinefunction", "struct_calcsize", "struct_pack", "struct_unpack", "crc32", "adler32", "deflate_raw", "inflate",
     "urandom", "literal_check", "encoding_name",
@@ -406,6 +416,9 @@ impl Interp {
                 for _ in 0..data.len() / 64 {
                     self.tick()?;
                 }
+                if let Some(out) = super::digests::sha3(alg, &data) {
+                    return Ok(Value::bytes(&out));
+                }
                 use sha2::Digest;
                 let out: Vec<u8> = match alg.as_ref() {
                     "sha256" => sha2::Sha256::digest(&data).to_vec(),
@@ -417,6 +430,37 @@ impl Interp {
                     other => return Err(self.error(format!("unsupported hash type {other}"), "ValueError")),
                 };
                 Ok(Value::bytes(&out))
+            }
+            // shake(name, data, length)
+            "shake" => {
+                let alg = args.first().and_then(Value::as_str).unwrap_or_default().to_string();
+                let data = self.bytes_arg(args, 1, "shake")?;
+                let length = args.get(2).and_then(Value::as_int).ok_or_else(|| self.error("shake() needs a length", "TypeError"))?;
+                let length = usize::try_from(length).map_err(|_| self.error("length must not be negative", "ValueError"))?;
+                if length > self.max_string {
+                    return Err(self.string_abort());
+                }
+                for _ in 0..(data.len() + length) / 64 {
+                    self.tick()?;
+                }
+                match super::digests::shake(&alg, &data, length) {
+                    Some(out) => Ok(Value::bytes(&out)),
+                    None => Err(self.error(format!("unsupported hash type {alg}"), "ValueError")),
+                }
+            }
+            // blake2(name, parameter block, key, data, last node)
+            "blake2" => {
+                let alg = args.first().and_then(Value::as_str).unwrap_or_default().to_string();
+                let param = self.bytes_arg(args, 1, "blake2")?;
+                let key = self.bytes_arg(args, 2, "blake2")?;
+                let data = self.bytes_arg(args, 3, "blake2")?;
+                for _ in 0..data.len() / 64 {
+                    self.tick()?;
+                }
+                match super::digests::blake2(&alg, &param, &key, &data, args.get(4).is_some_and(Value::truthy)) {
+                    Some(out) => Ok(Value::bytes(&out)),
+                    None => Err(self.error("blake2() parameters do not fit", "ValueError")),
+                }
             }
             "b64encode" => {
                 let data = self.bytes_arg(args, 0, "b64encode")?;

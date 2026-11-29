@@ -12,6 +12,7 @@ import _native
 PyCF_ONLY_AST = 1024
 PyCF_TYPE_COMMENTS = 4096
 PyCF_ALLOW_TOP_LEVEL_AWAIT = 8192
+PyCF_OPTIMIZED_AST = 33792
 
 
 class AST:
@@ -91,6 +92,24 @@ _node("keyword", ("arg", "value"))
 _node("alias", ("name", "asname"))
 _node("withitem", ("context_expr", "optional_vars"))
 _node("match_case", ("pattern", "guard", "body"))
+for _name, _fields in {
+    "MatchValue": ("value",), "MatchSingleton": ("value",), "MatchSequence": ("patterns",),
+    "MatchMapping": ("keys", "patterns", "rest"), "MatchClass": ("cls", "patterns", "kwd_attrs", "kwd_patterns"),
+    "MatchStar": ("name",), "MatchAs": ("pattern", "name"), "MatchOr": ("patterns",),
+}.items():
+    _node(_name, _fields, pattern)
+for _name, _fields in {
+    "TypeVar": ("name", "bound", "default_value"), "ParamSpec": ("name", "default_value"), "TypeVarTuple": ("name", "default_value"),
+}.items():
+    _node(_name, _fields, type_param)
+_node("TypeIgnore", ("lineno", "tag"), type_ignore)
+# Nodes old Pythons made, which CPython keeps the names of.
+_node("slice")
+for _name in ("Index", "ExtSlice"):
+    _node(_name, (), globals()["slice"])
+_node("Suite", (), mod)
+for _name in ("AugLoad", "AugStore", "Param"):
+    _node(_name, (), expr_context)
 
 
 def literal_eval(node_or_string):
@@ -118,6 +137,7 @@ unparse = _unavailable("unparse")
 fix_missing_locations = _unavailable("fix_missing_locations")
 copy_location = _unavailable("copy_location")
 increment_lineno = _unavailable("increment_lineno")
+get_source_segment = _unavailable("get_source_segment")
 
 
 def iter_fields(node):

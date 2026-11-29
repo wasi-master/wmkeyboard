@@ -375,5 +375,46 @@ def nonmember(value):
     return value
 
 
+def global_enum_repr(self):
+    """module.NAME rather than Class.NAME, with the module's last part."""
+    return "%s.%s" % (type(self).__module__.split(".")[-1], self._name_)
+
+
+def global_flag_repr(self):
+    """module.NAME for each flag, with the module's last part."""
+    module = type(self).__module__.split(".")[-1]
+    if self._name_ is None:
+        return "%s.%s(%r)" % (module, type(self).__name__, self._value_)
+    return "|".join(n if n[0].isdigit() else "%s.%s" % (module, n) for n in self._name_.split("|"))
+
+
+def global_str(self):
+    """NAME rather than Class.NAME."""
+    if self._name_ is None:
+        return "%s(%r)" % (type(self).__name__, self._value_)
+    return self._name_
+
+
+def global_enum(cls, update_str=False):
+    """Decorator: its members' repr names the module, not the class, and each
+    becomes a name of that module."""
+    import sys
+
+    cls.__repr__ = global_flag_repr if issubclass(cls, Flag) else global_enum_repr
+    if not issubclass(cls, ReprEnum) or update_str:
+        cls.__str__ = global_str
+    module = sys.modules.get(cls.__module__)
+    if module is not None:
+        for name, value in cls.__members__.items():
+            setattr(module, name, value)
+    return cls
+
+
+def show_flag_values(value):
+    """The single flags that make up a value, lowest first."""
+    value = int(value)
+    return [1 << i for i in range(value.bit_length()) if value & (1 << i)]
+
+
 EnumType = type
 EnumMeta = type

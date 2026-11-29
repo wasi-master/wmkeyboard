@@ -46,7 +46,11 @@ pub(crate) fn functions(module: &str) -> &'static [&'static str] {
             "intern",
             "getdefaultencoding",
             "getfilesystemencoding",
+            "getfilesystemencodeerrors",
             "exc_info",
+            "exception",
+            "excepthook",
+            "__excepthook__",
             "_getframemodulename",
             "getsizeof",
             "_is_gil_enabled",
@@ -70,7 +74,7 @@ pub(crate) fn constant_names(module: &str) -> &'static [&'static str] {
             "version", "version_info", "hexversion", "maxsize", "maxunicode", "byteorder", "platform", "argv", "path",
             "modules", "stdout", "stderr", "stdin", "executable", "hash_info", "int_info", "float_info", "meta_path",
             "path_hooks", "path_importer_cache", "prefix", "base_prefix", "exec_prefix", "base_exec_prefix", "flags",
-            "implementation",
+            "implementation", "warnoptions", "stdlib_module_names", "builtin_module_names",
         ],
         "json" => &["JSONEncoder", "JSONDecoder", "JSONDecodeError"],
         "sys.stdout" | "sys.stderr" | "sys.stdin" => &["encoding"],
@@ -113,6 +117,42 @@ fn constant(module: &str, name: &str) -> Option<Value> {
         _ => return None,
     })
 }
+
+/// `sys.stdlib_module_names`: CPython 3.13's list, as packages use it to tell
+/// the standard library from what they were given. Not all of it is here.
+const STDLIB_NAMES: &[&str] = &[
+    "__future__", "_abc", "_aix_support", "_android_support", "_apple_support", "_ast", "_asyncio", "_bisect",
+    "_blake2", "_bz2", "_codecs", "_codecs_cn", "_codecs_hk", "_codecs_iso2022", "_codecs_jp", "_codecs_kr",
+    "_codecs_tw", "_collections", "_collections_abc", "_colorize", "_compat_pickle", "_compression", "_contextvars",
+    "_csv", "_ctypes", "_curses", "_curses_panel", "_datetime", "_dbm", "_decimal", "_elementtree",
+    "_frozen_importlib", "_frozen_importlib_external", "_functools", "_gdbm", "_hashlib", "_heapq", "_imp",
+    "_interpchannels", "_interpqueues", "_interpreters", "_io", "_ios_support", "_json", "_locale", "_lsprof",
+    "_lzma", "_markupbase", "_md5", "_multibytecodec", "_multiprocessing", "_opcode", "_opcode_metadata", "_operator",
+    "_osx_support", "_overlapped", "_pickle", "_posixshmem", "_posixsubprocess", "_py_abc", "_pydatetime",
+    "_pydecimal", "_pyio", "_pylong", "_pyrepl", "_queue", "_random", "_scproxy", "_sha1", "_sha2", "_sha3",
+    "_signal", "_sitebuiltins", "_socket", "_sqlite3", "_sre", "_ssl", "_stat", "_statistics", "_string", "_strptime",
+    "_struct", "_suggestions", "_symtable", "_sysconfig", "_thread", "_threading_local", "_tkinter", "_tokenize",
+    "_tracemalloc", "_typing", "_uuid", "_warnings", "_weakref", "_weakrefset", "_winapi", "_wmi", "_zoneinfo", "abc",
+    "antigravity", "argparse", "array", "ast", "asyncio", "atexit", "base64", "bdb", "binascii", "bisect", "builtins",
+    "bz2", "cProfile", "calendar", "cmath", "cmd", "code", "codecs", "codeop", "collections", "colorsys",
+    "compileall", "concurrent", "configparser", "contextlib", "contextvars", "copy", "copyreg", "csv", "ctypes",
+    "curses", "dataclasses", "datetime", "dbm", "decimal", "difflib", "dis", "doctest", "email", "encodings",
+    "ensurepip", "enum", "errno", "faulthandler", "fcntl", "filecmp", "fileinput", "fnmatch", "fractions", "ftplib",
+    "functools", "gc", "genericpath", "getopt", "getpass", "gettext", "glob", "graphlib", "grp", "gzip", "hashlib",
+    "heapq", "hmac", "html", "http", "idlelib", "imaplib", "importlib", "inspect", "io", "ipaddress", "itertools",
+    "json", "keyword", "linecache", "locale", "logging", "lzma", "mailbox", "marshal", "math", "mimetypes", "mmap",
+    "modulefinder", "msvcrt", "multiprocessing", "netrc", "nt", "ntpath", "nturl2path", "numbers", "opcode",
+    "operator", "optparse", "os", "pathlib", "pdb", "pickle", "pickletools", "pkgutil", "platform", "plistlib",
+    "poplib", "posix", "posixpath", "pprint", "profile", "pstats", "pty", "pwd", "py_compile", "pyclbr", "pydoc",
+    "pydoc_data", "pyexpat", "queue", "quopri", "random", "re", "readline", "reprlib", "resource", "rlcompleter",
+    "runpy", "sched", "secrets", "select", "selectors", "shelve", "shlex", "shutil", "signal", "site", "smtplib",
+    "socket", "socketserver", "sqlite3", "sre_compile", "sre_constants", "sre_parse", "ssl", "stat", "statistics",
+    "string", "stringprep", "struct", "subprocess", "symtable", "sys", "sysconfig", "syslog", "tabnanny", "tarfile",
+    "tempfile", "termios", "textwrap", "this", "threading", "time", "timeit", "tkinter", "token", "tokenize",
+    "tomllib", "trace", "traceback", "tracemalloc", "tty", "turtle", "turtledemo", "types", "typing", "unicodedata",
+    "unittest", "urllib", "uuid", "venv", "warnings", "wave", "weakref", "webbrowser", "winreg", "winsound",
+    "wsgiref", "xml", "xmlrpc", "zipapp", "zipfile", "zipimport", "zlib", "zoneinfo",
+];
 
 fn name_of_json_member(name: &str) -> &'static str {
     match name {
@@ -266,13 +306,14 @@ impl Interp {
             "stdout" => self.stdout_target.clone().unwrap_or_else(|| Value::Module(Rc::from("sys.stdout"))),
             "stderr" => self.stderr_target.clone().unwrap_or_else(|| Value::Module(Rc::from("sys.stderr"))),
             // Containers a script changes in place: the same object each read.
-            "argv" | "path" | "meta_path" | "path_hooks" | "path_importer_cache" | "modules" => {
+            "argv" | "path" | "meta_path" | "path_hooks" | "path_importer_cache" | "modules" | "warnoptions" => {
                 let key: &'static str = match name {
                     "argv" => "argv",
                     "path" => "path",
                     "meta_path" => "meta_path",
                     "path_hooks" => "path_hooks",
                     "path_importer_cache" => "path_importer_cache",
+                    "warnoptions" => "warnoptions",
                     _ => "modules",
                 };
                 let mut values = self.sys_values.borrow_mut();
@@ -293,6 +334,8 @@ impl Interp {
                     })
                     .clone()
             }
+            "stdlib_module_names" => Value::new_set(STDLIB_NAMES.iter().map(|n| HKey::str(*n)).collect()),
+            "builtin_module_names" => Value::tuple(NAMES.iter().map(|n| Value::str(*n)).collect()),
             _ => return None,
         })
     }
@@ -340,6 +383,23 @@ impl Interp {
             }
             "intern" => args.first().cloned().ok_or_else(|| self.error("intern() needs a string", "TypeError")),
             "getdefaultencoding" | "getfilesystemencoding" => Ok(Value::str("utf-8")),
+            "getfilesystemencodeerrors" => Ok(Value::str("surrogateescape")),
+            // Nothing here calls it, or one put in its place: the keyboard
+            // reports an exception the plugin does not catch itself.
+            "excepthook" | "__excepthook__" => {
+                let [kind, value, _] = args else {
+                    return Err(self.error(format!("excepthook expected 3 arguments, got {}", args.len()), "TypeError"));
+                };
+                let name = self.attribute(kind, "__name__").map(|n| py_str(&n)).unwrap_or_default();
+                let text = py_str(value);
+                self.write_out(&if text.is_empty() { format!("{name}\n") } else { format!("{name}: {text}\n") })?;
+                Ok(Value::None)
+            }
+            "exception" => Ok(match (&self.active_instance, &self.active_exception) {
+                (Some(i), _) => i.clone(),
+                (None, Some(e)) => Value::Exception(e.clone()),
+                _ => Value::None,
+            }),
             "_is_gil_enabled" => Ok(Value::Bool(true)),
             "getsizeof" => {
                 let Some(v) = args.first() else {
