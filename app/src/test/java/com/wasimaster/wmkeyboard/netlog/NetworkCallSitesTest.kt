@@ -125,6 +125,11 @@ class NetworkCallSitesTest {
             // and the one in a private space or work profile on the same phone
             // (#1017). Nothing it sends leaves the device.
             "sink/ProfileLink.kt" to "loopback between profiles only",
+            // Takes the place of the translator's own two calls inside ML Kit,
+            // to refuse them: both go to Firebase hosts it blocks, so it opens
+            // nothing today. A call to any other host would be ML Kit's
+            // request, which the screen already says it cannot see.
+            "core/mlkit/MlKitTelemetry.kt" to "refuses ML Kit's own Firebase calls",
         ).mapKeys { (key, _) ->
             // Written short above; matched against the full source path.
             key.replace("core/kdeconnect/", "core/kdeconnect/src/main/java/com/wasimaster/wmkeyboard/core/kdeconnect/")
