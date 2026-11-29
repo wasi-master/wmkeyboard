@@ -390,6 +390,18 @@ class SnippetMatcherTest {
     }
 
     @Test
+    fun `an optional group may hold a repeat, and a repeated one still may not`() {
+        // The decimals of a number, as the sums in the docs write them (#1550).
+        assertNull(SnippetMatcher.validate("^ate (\\d+(?:\\.\\d+)?) g of peanuts$"))
+        assertNull(SnippetMatcher.validate("^tip (\\d+(?:\\.\\d+)?)$"))
+        assertNull(SnippetMatcher.validate("^(a+)?$"))
+        val refused = listOf("(a+)+", "(a+)*", "(a+){2,}", "((a+)?)+", "(?:(?:a+)?b?)*", "(a?)+", "(?:a+)+")
+        for (pattern in refused) {
+            assertEquals(pattern, SnippetMatcher.Fault.NESTED_QUANTIFIER, SnippetMatcher.validate("^$pattern$")?.fault)
+        }
+    }
+
+    @Test
     fun `a pattern that will not compile is left out of the index`() {
         assertNull(
             index(snip("^hello (.+$", "Hi \$1"))

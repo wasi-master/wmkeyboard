@@ -2648,7 +2648,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - ReDoS step budget — 40,000 char reads per matcher run, counted through a wrapping CharSequence
     - 40 matcher runs per commit across every snippet
     - A runaway pattern is stopped permanently by id
-    - Backreferences and nested quantifiers refused at validation — \1/\k and the (a+)+ shape are rejected before compiling
+    - Backreferences and nested quantifiers refused at validation — \1/\k and the (a+)+ shape are rejected before compiling; an optional group may hold a repeat, as in `\d+(?:\.\d+)?`
     - 200-character cap on pattern source
     - Literal-head prefilter bucketed by first character — A pattern starting with a plain word is skipped unless that word is behind the cursor
     - Editor warns when a pattern has no literal start

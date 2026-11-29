@@ -43,7 +43,7 @@ The dialog checks the pattern as you type and turns **Add** off, with the reason
 - it isn't valid syntax (the error from Java follows the reason, untranslated);
 - it is longer than 200 characters;
 - it uses a backreference such as `\1`;
-- it repeats a group that repeats inside itself, as in `(a+)+`;
+- it repeats a group that repeats inside itself, as in `(a+)+` (an optional group, as in `(a+)?`, is fine; up to 0.6.8rc1 it was refused too);
 - it takes too long to check a word, tried against a few long runs of letters;
 - it matches every one of a handful of everyday words (`/.*/`, `/\w+/`), which would leave the strip empty.
 

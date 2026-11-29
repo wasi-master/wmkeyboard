@@ -110,7 +110,7 @@ object SnippetText {
         snippets.forEachIndexed { index, snippet ->
             if (index > 0) out.append('\n')
             val trigger = snippet.trigger?.trim().orEmpty()
-            out.append("=== ").append(trigger).append(" ===\n")
+            out.append(if (trigger.isEmpty()) "=== ===" else "=== $trigger ===").append('\n')
             if (snippet.label != trigger) setting(out, "label", snippet.label)
             for (alias in snippet.aliases) setting(out, "alias", alias)
             snippet.triggerPattern?.let { setting(out, "pattern", it) }

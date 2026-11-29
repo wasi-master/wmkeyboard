@@ -10,7 +10,7 @@ import java.util.regex.PatternSyntaxException
  *
  * `java.util.regex` has no timeout, and these patterns run on the input
  * thread, so two defences stack. [check] refuses the shapes no honest pattern
- * needs (backreferences, a quantified group whose body is quantified), and
+ * needs (backreferences, a repeated group whose body is quantified), and
  * [matchesWithin] counts every character the matcher reads and gives up past a
  * budget, which is what really bounds the work.
  */
@@ -43,6 +43,13 @@ object GuardedRegex {
 
     /** Characters that quantify whatever came before them. */
     private const val QUANTIFIERS = "?*+{"
+
+    /**
+     * The quantifiers that can run a group more than once. `?` is not one: a
+     * group tried at most once, such as the decimals in `\d+(?:\.\d+)?`, cannot
+     * multiply the ways its body matches.
+     */
+    private const val REPEATS = "*+{"
 
     /** Checks [pattern] (trimmed) against every guard, compiling it to be sure. */
     fun check(pattern: String, maxLength: Int): Error? {
@@ -96,8 +103,10 @@ object GuardedRegex {
     }
 
     /**
-     * True when [source] quantifies a group whose own body is quantified, the
+     * True when [source] repeats a group whose own body is quantified, the
      * `(a+)+` shape that turns a hundred characters into an unbounded search.
+     * An optional group is fine on its own, but inside a repeated one its `?`
+     * still counts, so `((a+)?)+` is refused.
      *
      * This is a screen, not a proof: it looks only at the group that a
      * quantifier closes over. The step budget is what actually protects the
@@ -107,7 +116,7 @@ object GuardedRegex {
         for (close in source.indices) {
             if (source[close] != ')' || isEscaped(source, close)) continue
             val quantifier = source.getOrNull(close + 1) ?: continue
-            if (quantifier !in QUANTIFIERS) continue
+            if (quantifier !in REPEATS) continue
             val open = matchingOpen(source, close) ?: continue
             if (bodyIsQuantified(source, open + 1, close)) return true
         }

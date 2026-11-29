@@ -52,15 +52,28 @@ class EspansoRegexSourceTest {
             }
             for (file in files) {
                 if (file.extension != "kt") continue
-                // Only the triple-quoted form, which is how every pattern here
-                // is written; a quoted one would need its own unescaping.
-                for (m in Regex("""Regex\("""" + "\"\"" + """([\s\S]*?)"""" + "\"\"" + """\)""")
-                    .findAll(file.readText())) {
-                    out += file.name to m.groupValues[1]
-                }
+                patternsIn(file.readText()).mapTo(out) { file.name to it }
             }
         }
         return out
+    }
+
+    /**
+     * The pattern of each `Regex(...)` in [source]. Only the triple-quoted
+     * form, which is how every pattern here is written; a quoted one would
+     * need its own unescaping. Pieces joined with `+` are one pattern. Each
+     * ends at its own closing quotes: options may follow them, and reading on
+     * to the next `)` took the code in between for part of the pattern.
+     */
+    private fun patternsIn(source: String): List<String> {
+        val quotes = "\"".repeat(3)
+        // A raw string that ends in quotes closes at the last three of them.
+        val literal = quotes + "([\\s\\S]*?)" + quotes + "(?!\")"
+        val call = Regex("\\bRegex\\(\\s*($literal(?:\\s*\\+\\s*$literal)*)")
+        val piece = Regex(literal)
+        return call.findAll(source)
+            .map { found -> piece.findAll(found.groupValues[1]).joinToString("") { it.groupValues[1] } }
+            .toList()
     }
 
     /** True when [pattern] closes a brace or bracket that nothing opened. */
@@ -96,6 +109,22 @@ class EspansoRegexSourceTest {
             emptyList<String>(),
             bad,
         )
+    }
+
+    @Test
+    fun `a pattern is read to its own closing quotes`() {
+        val q = "\"".repeat(3)
+        val source = """
+            val URL by lazy { Regex(${q}www\.\S+$q, RegexOption.IGNORE_CASE) }
+            val WORD by lazy { Regex($q\p{L}+$q) }
+            val JOINED = Regex(
+                $q[a-z$q + $q]+}$q,
+            )
+            val QUOTED = Regex($q"[^"]*"$q)
+        """
+        assertEquals(listOf("""www\.\S+""", """\p{L}+""", """[a-z]+}""", "\"[^\"]*\""), patternsIn(source))
+        // Joined, the pieces are checked as the one pattern ICU compiles.
+        assertEquals(listOf("""[a-z]+}"""), patternsIn(source).filter(::hasUnescapedClose))
     }
 
     @Test
