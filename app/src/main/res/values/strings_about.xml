@@ -275,6 +275,8 @@
     <string name="about_bundled_wenetspeech_yue_used">Offline Sherpa\'s Cantonese model, downloaded on request</string>
     <string name="about_bundled_moonshine_languages_used">Offline Sherpa\'s Moonshine models for Arabic, Chinese, Japanese, Korean, Spanish, Ukrainian and Vietnamese, downloaded on request; free for personal use, not for every commercial use</string>
     <string name="about_bundled_omnilingual_used">Offline Omnilingual\'s speech recognition model for 1,600 languages, downloaded on request</string>
+    <!-- WAXAL is the name of a speech collection and is not translated. -->
+    <string name="about_bundled_waxal_used">Offline Omnilingual\'s models for 12 African languages, downloaded on request. Changed from the originals: converted to ONNX and compressed to 8 bits</string>
     <string name="about_bundled_opus_used">Compresses voice recordings before they are sent to a transcription server</string>
     <string name="about_bundled_rnnoise_used">Reduce background noise at Light, in front of the offline voice engines</string>
     <string name="about_bundled_dpdfnet_used">Reduce background noise at Strong, a DeepFilterNet model the phone downloads on request</string>

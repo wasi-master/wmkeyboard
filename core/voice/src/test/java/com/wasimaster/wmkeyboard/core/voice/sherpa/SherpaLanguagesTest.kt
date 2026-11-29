@@ -145,6 +145,29 @@ class SherpaLanguagesTest {
     }
 
     @Test
+    fun `a waxal model goes between the 300M and the 1B, for its language only`() {
+        val big = EtCatalog.byId("omnilingual-1b")!!
+        val small = EtCatalog.byId("omnilingual-300m")!!
+        val luganda = EtCatalog.byId("omnilingual-waxal-lg")!!
+        assertEquals(luganda, EtStore.pick(listOf(small, luganda), listOf("lg")))
+        assertEquals(luganda, EtStore.pick(listOf(luganda, small), listOf("lg")))
+        assertEquals(big, EtStore.pick(listOf(small, luganda, big), listOf("lg")))
+        assertEquals(small, EtStore.pick(listOf(small, luganda), listOf("sw")))
+        assertEquals(small, EtStore.pick(listOf(small, luganda), emptyList()))
+    }
+
+    @Test
+    fun `every waxal model is for a language omnilingual takes`() {
+        val waxal = EtCatalog.models.filter { it.id.startsWith("omnilingual-waxal-") }
+        assertEquals(12, waxal.size)
+        for (model in waxal) {
+            val code = model.languages!!.single()
+            assertTrue(code, EtEngine.OMNILINGUAL.supports(code))
+            assertFalse(model.id, model.writesPunctuation)
+        }
+    }
+
+    @Test
     fun `an offline phrase loses tags and stray spaces`() {
         assertEquals("你好世界", SherpaPhraseStream.clean("<|zh|><|NEUTRAL|><|Speech|><|withitn|>你好世界"))
         assertEquals("hello there", SherpaPhraseStream.clean("  hello   there <0.00> "))

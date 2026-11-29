@@ -1055,6 +1055,15 @@ private val bundledAttributions: List<Attribution> = buildList {
                 "https://github.com/facebookresearch/omnilingual-asr",
             ),
         )
+        add(
+            Attribution(
+                "Omnilingual WAXAL models",
+                R.string.about_bundled_waxal_used,
+                "Olufemi et al., The WAXAL ASR Benchmark (2026), on Meta's Omnilingual ASR; converted to ONNX for WM Keyboard",
+                "CC-BY-4.0", "cc-by-4.0-waxal.txt",
+                "https://huggingface.co/waxal-benchmarking",
+            ),
+        )
         // Offline Sherpa's models beyond k2-fsa's own Zipformers, each
         // downloaded on request under its own licence.
         add(

@@ -492,6 +492,37 @@ object EtCatalog {
         specialist = true,
     )
 
+    /**
+     * One of the WAXAL ASR Benchmark's fine-tunes of Omnilingual ASR CTC 300M
+     * (CC-BY-4.0), each on conversations in one African language, which
+     * tools/speech-exports converted into
+     * `wasi-master/omniasr-ctc-300m-waxal-<iso3>-sherpa-onnx`. The base
+     * model's tokens.txt, so the same script mask.
+     *
+     * It goes ahead of the 300M it came from and behind the 1B, which is why
+     * it is no [EtModel.specialist]. On 12 FLEURS clips of read speech each,
+     * words wrong for the 300M, the fine-tune and the 1B: Amharic 40, 36 and
+     * 26%, Oromo 76, 65 and 63%, Luganda 44, 45 and 35%.
+     */
+    private fun waxal(
+        iso3: String,
+        code: String,
+        name: String,
+        revision: String,
+        modelBytes: Long,
+        modelSha: String,
+    ) = EtModel(
+        "omnilingual-waxal-$code", EtEngine.OMNILINGUAL, "waxal-$code", "Omnilingual WAXAL $name", 300,
+        "wasi-master/omniasr-ctc-300m-waxal-$iso3-sherpa-onnx", revision,
+        listOf(
+            EtFile("tokens.txt", 86_423L, "a7a044c52cb29cbe8b0dc1953e92cefd4ca16b0ed968177b6beab21f9a7d0b31"),
+            SILERO_VAD,
+            EtFile("model.int8.onnx", modelBytes, modelSha),
+        ),
+        languages = setOf(code),
+        supersedes = "omnilingual-300m",
+    )
+
     /** The tokens.txt every Moonshine language model but the Spanish one shares. */
     private val MOONSHINE_TOKENS = EtFile("tokens.txt", 549_350L, "2870d843e14c1e187bf1913a521562a63b53933814bd7f2145120468f494a049")
 
@@ -1124,8 +1155,8 @@ object EtCatalog {
             ),
         ),
         // The 1B CTC model of Omnilingual ASR's v2 release (Apache-2.0), int8,
-        // exported by k2-fsa: average CER 8.6 on FLEURS's 81 languages to the
-        // 300M's 11.8, for about three times the memory (some 3 GB open).
+        // exported by k2-fsa. On a Mac it peaked at 2.0 GB to the 300M's 0.8
+        // and took 1.9 times its instructions on the same four clips.
         EtModel(
             "omnilingual-1b", EtEngine.OMNILINGUAL, "1b-ctc-v2", "Omnilingual ASR 1B v2", 1000,
             "csukuangfj2/sherpa-onnx-omnilingual-asr-1600-languages-1B-ctc-v2-int8-2026-02-05",
@@ -1136,6 +1167,30 @@ object EtCatalog {
                 EtFile("model.int8.onnx", 1_032_239_439L, "8af72da192fc2c8567c328d4f8059bdf47f182a0369077893c295ef39740c637"),
             ),
         ),
+        waxal("tir", "ti", "Tigrinya", "6e470e41489efea6329c9b541075bb6711c36621",
+            365_352_163L, "90d7efa468d4f30e3ff5489fc9090c29431e4a0f572b4f575007ed4bcc773f56"),
+        waxal("amh", "am", "Amharic", "884e7aa97a6bcd6a1f5f756d8760056892efa2ed",
+            365_352_164L, "94ec3d0fb976877ed49ddd18d7e0bd14d323fbfe88af7e36bcde4386f1aa1c58"),
+        waxal("orm", "om", "Afaan Oromo", "d44511e73f5b2bcd0b37a65b4953639b9ed3ec8a",
+            365_352_164L, "c5c8f1732902784a366814d9db865f55881aeb342c1902fc8e6b91e47d0f13b2"),
+        waxal("lug", "lg", "Luganda", "6d76b0b23dc064f5db06c4a07e251e587cbfc37a",
+            365_352_163L, "a61320f1b25489bf667a85bc5349eb563769585a9a6888207e07cdcb96ad479e"),
+        waxal("aka", "ak", "Akan", "171903866f9c347bf977e0445aac25484b4b7fc3",
+            365_352_164L, "5f800cc8784aaf78be788e0acc3ccede33b807a2e0595c6a0c106b0efd4db6b2"),
+        waxal("dag", "dag", "Dagbani", "42e4304ed1a43b2a8e81f10a02c80d1a72366a2c",
+            365_352_163L, "f86be25d43bd6f674adc2b236b7b35c529098c972c188862f86faf1e70af9465"),
+        waxal("dga", "dga", "Dagaare", "99f069849c02dea42973beba5c7803df9637e1d6",
+            365_352_164L, "79e033fa8c18de266cfb1d3564e1bc96479d637fb99db168b03045f6a2b98620"),
+        waxal("ewe", "ee", "Ewe", "42ade0ada1416f958bd3fdb7455ff3a2ce51e63b",
+            365_352_164L, "882d74a126e33b10f6ada00207a594e0c17a2feb072210ccaafeb91c9ad2af31"),
+        waxal("ful", "ff", "Fula", "e1bfdd3bfa0ce13ca6f046ac1d6899aafa0e8c23",
+            365_352_164L, "d3b79bc3cb6ae97eb85b3181622e61b7ad2f2f4dd859ad3b080bc6833f2587a1"),
+        waxal("lin", "ln", "Lingala", "13b058affee7ae088d723b5dfa7d0aa8b93da311",
+            365_352_164L, "0e16c6a2dc1e31341649503d947d50a706b746ba456bcd62735c333af5b8edd3"),
+        waxal("mlg", "mg", "Malagasy", "8606738e44d407c3901c5d38017f22cbae9cb5dc",
+            365_352_163L, "1c7210ff00d72f07bce7076978733fc19bf37112ea7a0835f6f253f3b07a8770"),
+        waxal("sna", "sn", "Shona", "16a3a53edce0ac651b3d7fe769ab01f939951b15",
+            365_352_164L, "9fe11b30781ab39dcce509d6797705b87b8d85223686d5ebc7197d3120173010"),
         // Alibaba's Qwen3-ASR 0.6B (Apache-2.0), int8 encoder and decoder,
         // exported for sherpa-onnx by Wasser1462 and published by k2-fsa
         // (#1437). The tokenizer's three files sit beside the graphs, which
@@ -1398,7 +1453,14 @@ object EtStore {
     fun pick(models: List<EtModel>, languageIds: List<String>): EtModel? {
         val fits = models.filter { model -> languageIds.all(model::supports) }
         val (specialists, general) = fits.partition { it.specialist }
-        val first = if (languageIds.isEmpty()) general.ifEmpty { specialists } else specialists.ifEmpty { general }
+        val first = if (languageIds.isEmpty()) {
+            // A one-language copy of a general model never stands in for it.
+            general.filterNot { it.supersedes != null && it.languages?.size == 1 }
+                .ifEmpty { general }
+                .ifEmpty { specialists }
+        } else {
+            specialists.ifEmpty { general }
+        }
         return first.maxWithOrNull(EtModel.ORDER)
     }
 
