@@ -57,8 +57,7 @@ BAZELISK_VERSION=1.30.0
 # suggestion_filter.txt), as the data repository publishes it.
 EXTRAS_VERSION=20261129
 EXTRAS_URL=https://raw.githubusercontent.com/wasi-master/wmkeyboard-data/HEAD/cjk/mozc/mozc-extras-$EXTRAS_VERSION.tar.xz
-# Empty until an archive is published; until then --data needs MOZC_EXTRAS.
-EXTRAS_SHA256=
+EXTRAS_SHA256=f62eadd54477fddea35d1d733a146397428f8584abbabba0c90d380346965014
 
 HERE=$(cd "$(dirname "$0")" && pwd)
 REPO=$(cd "$HERE/../.." && pwd)
@@ -263,7 +262,6 @@ if [ -n "$DATA_OUT" ]; then
     esac
     extras=${MOZC_EXTRAS:-$WORK/mozc-extras.tar.xz}
     if [ -z "${MOZC_EXTRAS:-}" ]; then
-        [ -n "$EXTRAS_SHA256" ] || { echo "no extras archive is published yet: make one with extras/build_extras.py and pass MOZC_EXTRAS" >&2; exit 1; }
         retry curl -fsSL -o "$extras" "$EXTRAS_URL"
         [ "$(sha256 "$extras")" = "$EXTRAS_SHA256" ] || { echo "mozc extras checksum mismatch" >&2; exit 1; }
     fi

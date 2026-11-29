@@ -8,10 +8,8 @@ import java.io.File
 /**
  * Mozc's system dictionary: the `mozc.data` file its own Android build
  * loads, built from Mozc's sources at the release libwmmozc is built from
- * (native/mozc-jni/build.sh --data) and published in the data repository.
- * Beside it are two packs whose files are not published yet, so nothing
- * offers them ([CjkDictPack.available]): the extended dictionary, and the
- * model "Neural conversion" uses.
+ * (native/mozc-jni/build.sh --data) and published in the data repository,
+ * in two sizes, beside the model "Neural conversion" uses.
  * Kept out of the library so the library stays small and the dictionary
  * downloads only for whoever picks Mozc.
  *
@@ -32,23 +30,24 @@ object MozcData {
     const val MOZC_VERSION = "3.35.6354"
 
     /**
-     * The build of WM Keyboard's additions (native/mozc-jni/extras) that the
-     * next dictionaries will carry; [pack] is still Mozc's own: collocations counted in a Leipzig corpus and
+     * Which build of WM Keyboard's additions the dictionaries carry
+     * (native/mozc-jni/extras): collocations counted in a Leipzig corpus and
      * a suggestion filter in place of Mozc's placeholders, and in the extended
      * one the UT dictionaries' words. A new build of them is a new name.
      */
     private const val EXTRAS = "wm1"
 
-    /** Mozc's own dictionary, as its release builds it. */
+    /** Mozc's own words, with the additions. A copy of the file before them still opens. */
     val pack: CjkDictPack = CjkDictPack(
         id = "mozc",
         langId = "ja",
         displayNameRes = R.string.core_input_mozc_pack_title,
         descriptionRes = R.string.core_input_mozc_pack_subtitle,
-        path = "cjk/mozc/mozc-$MOZC_VERSION.data",
-        sizeBytes = 19_001_738L,
-        sha256 = "7a47a2b3958baeb0796345aec2c3f380b1d783d6fa399c8a0c358a197bee6046",
-        fileName = "mozc-$MOZC_VERSION.data",
+        path = "cjk/mozc/mozc-$MOZC_VERSION-$EXTRAS.data",
+        sizeBytes = 19_913_255L,
+        sha256 = "d1ffda9ee4b838c21b46f6e50c4f51afee85e49e5e66c61175f3f3b7df39cb39",
+        fileName = "mozc-$MOZC_VERSION-$EXTRAS.data",
+        legacyFileNames = listOf("mozc-$MOZC_VERSION.data"),
     )
 
     /**
@@ -61,9 +60,9 @@ object MozcData {
         langId = "ja",
         displayNameRes = R.string.core_input_mozc_extended_pack_title,
         descriptionRes = R.string.core_input_mozc_extended_pack_subtitle,
-        path = "", // not published yet, so [CjkDictPack.available] is false
-        sizeBytes = 0L,
-        sha256 = "",
+        path = "cjk/mozc/mozc-$MOZC_VERSION-$EXTRAS-extended.data",
+        sizeBytes = 51_136_831L,
+        sha256 = "ea51a8a80186719abfbc59075e4e2f101ea2690238c6104bda4f2eadd2f1a1c4",
         fileName = "mozc-$MOZC_VERSION-$EXTRAS-extended.data",
     )
 
@@ -78,9 +77,9 @@ object MozcData {
         langId = "ja",
         displayNameRes = R.string.core_input_zenz_pack_title,
         descriptionRes = R.string.core_input_zenz_pack_subtitle,
-        path = "", // not published yet, so [CjkDictPack.available] is false
-        sizeBytes = 0L,
-        sha256 = "",
+        path = "cjk/mozc/zenz-v3.2-xsmall-Q5_K_M-wm1.gguf",
+        sizeBytes = 20_970_272L,
+        sha256 = "ab18e7ab8a22959435b0f83e4f1cad6f452b84ef38a98362ee0f41f107a8f713",
         fileName = "zenz-v3.2-xsmall-Q5_K_M-wm1.gguf",
     )
 

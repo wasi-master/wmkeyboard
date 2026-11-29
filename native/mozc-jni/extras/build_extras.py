@@ -56,7 +56,7 @@ USER_AGENT = "dictionary-build/1"
 # from, so nothing shows they are free of GPL data.
 UT_SOURCES = [
     # name, commit, licence
-    ("jawiki", "cd3c637e2e41042da3d66e6268891d619eb8951f", "CC BY-SA (Japanese Wikipedia)"),
+    ("jawiki", "cd3c637e2e41042da3d66e6268891d619eb8951f", "CC BY-SA 4.0 (Japanese Wikipedia)"),
     ("sudachidict", "13129ddebe1cb8eabb63feccbe157adec4e1de01", "Apache-2.0 (SudachiDict)"),
     ("place-names", "7e2b4422837846ea2e78d1a34856d95001d5941a", "Public domain (Japan Post)"),
     ("neologd", "d8307abf02b830b185c9320822cffa0d0787c54e", "Apache-2.0 (mecab-ipadic-NEologd)"),

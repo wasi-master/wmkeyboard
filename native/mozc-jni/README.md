@@ -62,9 +62,6 @@ CJK pack instead of carrying it, and it has to come from the same Mozc
 release as the library, since its format is the library's.
 `MOZC_DATA_ONLY=1` skips the libraries.
 
-Neither of these two files is published yet. `MozcData` still pins
-`mozc-3.35.6354.data`, Mozc's own dictionary without the additions.
-
 ### What the dictionaries add to Mozc's
 
 Open-source Mozc ships placeholders where Google Japanese Input has internal

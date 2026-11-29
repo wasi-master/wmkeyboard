@@ -186,7 +186,9 @@
     <string name="search_kw_languages_cjk_kyujitai">japanese kanji shinjitai new traditional</string>
     <string name="search_kw_languages_rime_engine">librime trime weasel squirrel 中州韻 deploy</string>
     <string name="search_kw_languages_chewing_engine">新酷音 酷音 注音 bopomofo traditional sentence libchewing</string>
+    <string name="search_kw_languages_mozc_dictionary">neologd sudachi proper nouns 辞書 固有名詞</string>
     <string name="search_kw_languages_mozc_numbers">zip numerals 郵便番号 数字 漢数字</string>
+    <string name="search_kw_languages_mozc_zenz">zenz zenzai azookey</string>
     <string name="search_kw_languages_mozc_engine">google input 日本語入力 変換 文節 bunsetsu segment kanji</string>
     <string name="search_kw_languages_conjunct_backspace">hindi devanagari indic akshara cluster</string>
     <string name="search_kw_languages_fancy_style_row">unicode aesthetic cursive strikethrough</string>
