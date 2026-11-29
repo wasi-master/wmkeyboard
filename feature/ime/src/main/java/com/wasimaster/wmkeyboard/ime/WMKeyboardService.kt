@@ -3720,6 +3720,24 @@ open class WMKeyboardService : InputMethodService() {
     private var stripReplacesGestureWord = false
 
     /**
+     * The forms of a glided word a lift finished early, shown in front of the
+     * next words (#1587). A tap on one replaces the word and a tap on the rest
+     * of that strip follows it, so [stripReplacesGestureWord], which speaks for
+     * the whole strip, cannot say which. Tied to the list it was put up with:
+     * any other strip since makes it inert.
+     */
+    private var glideFormsOffer: GlideFormsOffer? = null
+
+    /** Whether the strip has the forms of the word a glide just wrote. */
+    private fun glideFormsShown(): Boolean = glideFormsOffer?.let {
+        it.word == lastGestureWord && it.offered === _uiState.value.suggestions
+    } == true
+
+    /** Whether a tap on [pick] replaces [lastGestureWord] rather than following it. */
+    private fun pickReplacesGestureWord(pick: String): Boolean =
+        stripReplacesGestureWord || (glideFormsShown() && glideFormsOffer?.forms?.contains(pick) == true)
+
+    /**
      * How many words have been taken off the keys this session, by gesture
      * (#102). Read by nothing yet: it is the number that answers whether the
      * feature is used or merely admired, and — split this way — whether the
@@ -11685,7 +11703,7 @@ open class WMKeyboardService : InputMethodService() {
                 // Its alternates stop being a choice with it: picked now, with
                 // no word left to replace, one would be typed after the word.
                 // The refresh this update starts puts the next words up (#1082).
-                if (lastGestureWord != null && stripReplacesGestureWord && composing.isEmpty()) {
+                if (lastGestureWord != null && (stripReplacesGestureWord || glideFormsShown()) && composing.isEmpty()) {
                     _uiState.update { it.copy(suggestions = emptyList()) }
                 }
                 lastGestureWord = null
@@ -34812,7 +34830,7 @@ open class WMKeyboardService : InputMethodService() {
         // The word this pick is overwriting, if it is overwriting one. Kept for
         // the commit below, which inherits its capitals (#212).
         var replacedWord: String? = null
-        if (composing.isEmpty() && gestureWord != null && stripReplacesGestureWord) {
+        if (composing.isEmpty() && gestureWord != null && pickReplacesGestureWord(suggestion)) {
             val len = glideCommitLength(ic, gestureWord)
             if (len > 0) {
                 replacedWord = gestureWord
@@ -38996,7 +39014,7 @@ open class WMKeyboardService : InputMethodService() {
             // replacing it. Backspace still takes the word back, and a caret
             // put back on it still offers the readings remembered above.
             if (state.settings.gesture.nextWordsAfterGlide) {
-                val (next, _) = nextWordStrip()
+                val next = nextWordsAfterGlide(word, finishedEarly = drawn != null)
                 _uiState.update {
                     it.copy(suggestions = next, octopus = floating, emojiSuggestions = chips)
                 }
@@ -39034,6 +39052,33 @@ open class WMKeyboardService : InputMethodService() {
         }
         val seen = HashSet<String>(kin.map { it.lowercase() }).apply { add(word.lowercase()) }
         return listOf(word) + kin + candidates.filterNot { it.lowercase() in seen }
+    }
+
+    /**
+     * The next words for the strip a glide of [word] leaves, for "Next words
+     * after a glide".
+     *
+     * A word the lift [finishedEarly] keeps its plural, possessive and other
+     * close forms in front, as many as leave a slot for a next word (#1587).
+     * The keyboard finished that word, so its ending is the one part nothing
+     * was drawn for, and the next words alone left no way to it. Those chips
+     * replace the word ([pickReplacesGestureWord]) and the next words follow it.
+     */
+    private suspend fun nextWordsAfterGlide(word: String, finishedEarly: Boolean): List<String> {
+        glideFormsOffer = null
+        val engine = suggestionEngine
+        val room = _uiState.value.settings.suggestionStrip.slotCount - 1
+        val forms = if (finishedEarly && engine != null && room > 0) {
+            withContext(Dispatchers.Default) { engine.glideForms(word, room) }
+        } else {
+            emptyList()
+        }
+        val (next, _) = nextWordStrip()
+        if (forms.isEmpty() || next.isEmpty() || lastGestureWord != word) return next
+        val seen = forms.mapTo(HashSet()) { it.lowercase() }
+        val strip = forms + next.filterNot { it.lowercase() in seen }
+        glideFormsOffer = GlideFormsOffer(word, forms.toSet(), strip)
+        return strip
     }
 
     /**
@@ -39502,6 +39547,7 @@ open class WMKeyboardService : InputMethodService() {
             // the way a space would have finished it (see onGesture).
             commitComposing(ic, autocorrect = false, fixApostrophes = state.settings.autoText.apostrophe)
             var lastWords: List<String> = emptyList()
+            var lastFinishedEarly = false
             var committedAny = false
             // Whether the last thing typed was a snippet that left the caret
             // inside itself, where a trailing space does not belong.
@@ -39549,6 +39595,7 @@ open class WMKeyboardService : InputMethodService() {
                     // An expansion is not a reading: nothing to learn, and no
                     // alternates for the strip to offer in its place.
                     lastWords = emptyList()
+                    lastFinishedEarly = false
                     committedAny = true
                     phraseIntact = false
                     return@forEachIndexed
@@ -39614,6 +39661,7 @@ open class WMKeyboardService : InputMethodService() {
                 wordBefore = word to stroke
                 lastHandAdjustment = hand
                 lastWords = if (picked != null) glideStripOrder(candidates, picked) else candidates
+                lastFinishedEarly = leader in reading.guesses
                 // Only the last word of a chained stroke keeps its readings:
                 // it is the one whose alternates are on the strip, and the
                 // one a proofreading pass comes back to (#115).
@@ -39641,7 +39689,8 @@ open class WMKeyboardService : InputMethodService() {
                 // phrase either, since a tap on the strip now types after it.
                 if (state.settings.gesture.nextWordsAfterGlide) {
                     phraseChip = null
-                    val (next, _) = nextWordStrip()
+                    val last = typedWords.lastOrNull().orEmpty()
+                    val next = nextWordsAfterGlide(last, lastFinishedEarly && !caretParked)
                     _uiState.update {
                         it.copy(suggestions = next, octopus = floating, emojiSuggestions = chips)
                     }
@@ -62888,7 +62937,8 @@ open class WMKeyboardService : InputMethodService() {
         // replaces nothing and is left to the shift, like any pick.
         // A swipe's word lends only the shift's capitals, a word the caret is
         // in only the ones that are not its own spelling (#893).
-        val gestureWord = lastGestureWord?.takeIf { composing.isEmpty() && stripReplacesGestureWord && gestureWordShifted }
+        val gestureWord = lastGestureWord
+            ?.takeIf { composing.isEmpty() && pickReplacesGestureWord(word) && gestureWordShifted }
         val caret = caretWord
         val model = composing.toString().ifEmpty {
             caret?.let { c ->
@@ -70476,6 +70526,13 @@ private class GlideRetryOffer(
     val rejected: String,
     val offered: List<String>,
     val stroke: GlideStroke,
+)
+
+/** The [forms] of a glided [word] at the front of the strip [offered] with them (#1587). */
+private class GlideFormsOffer(
+    val word: String,
+    val forms: Set<String>,
+    val offered: List<String>,
 )
 
 /**

@@ -2759,6 +2759,33 @@ class SuggestionEngine(
     }
 
     /**
+     * [word]'s plural, possessive and other close forms ([WordForms]), likeliest
+     * first: what stays on the strip in front of the next words when a lift
+     * finished [word] early (#1587). Narrower than [glideKin], whose shorter
+     * and looser neighbours would take those words' places. Empty on a
+     * phonetic layout, where a guess is never made.
+     */
+    fun glideForms(word: String, limit: Int): List<String> {
+        if (word.isEmpty() || limit <= 0 || !glideRomanization.isEmpty) return emptyList()
+        val lower = word.lowered()
+        val english = englishSources
+        val best = HashMap<String, Double>()
+        val stem = WordForms.stem(lower)
+        for (src in walkSources()) {
+            for (s in TrieCompleter.complete(src.walker, stem, GLIDE_KIN_SCAN)) {
+                val form = s.word.lowered()
+                if (!WordForms.isFormOf(form, lower, english) || suppressed(s.word)) continue
+                best.merge(s.word, src.rankScore(s.frequency) + rankOffset(s.word), ::maxOf)
+            }
+        }
+        return best.entries
+            .sortedWith(compareByDescending<Map.Entry<String, Double>> { it.value }.thenBy { it.key })
+            .map { displayForm(it.key) }
+            .distinct()
+            .take(limit)
+    }
+
+    /**
      * Lays [word] over [path] the way the decoder would and says where along
      * the stroke each of its keys was visited — what the hand model learns
      * from (issue #52). Against [keys] as handed in, which the caller makes
