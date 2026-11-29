@@ -203,6 +203,7 @@ import kotlinx.coroutines.channels.trySendBlocking
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
@@ -15287,6 +15288,12 @@ class SettingsRepository(private val context: Context) {
         // The Keyman layout pack arriving changes what an enabled layout resolves
         // to with nothing written to the store, so it has to map again by itself.
         .combine(KeymanLayoutPack.revision) { preferences, _ -> preferences }
+        // Only the newest snapshot is worth mapping. A large store takes long
+        // enough to map (all its themes are decoded again when one changes)
+        // that a slider's drag left a queue of older ones, and each was mapped
+        // and shown in turn: the slider walked back through the drag for
+        // seconds after the finger had gone.
+        .conflate()
         .map {
             AssetLayouts.load(context.assets)
             mapPreferences(it)
@@ -21158,6 +21165,21 @@ class SettingsRepository(private val context: Context) {
             val current = prefs[CUSTOM_THEMES]?.let { ThemeCodec.decodeList(it) }.orEmpty()
             val next = current.filter { it.id != theme.id } + theme
             prefs[CUSTOM_THEMES] = ThemeCodec.encodeList(next)
+        }
+
+    /**
+     * Passes the stored theme family [familyId] through [transform], inside
+     * the store's own write. An edit starts from what is stored rather than
+     * from a copy the screen read earlier, so two edits close together both
+     * land. A family that is gone is left gone.
+     */
+    suspend fun editCustomTheme(familyId: String, transform: (ThemeSpec) -> ThemeSpec) =
+        editPrefs { prefs ->
+            val current = prefs[CUSTOM_THEMES]?.let { ThemeCodec.decodeList(it) }.orEmpty()
+            val family = current.find { it.id == familyId } ?: return@editPrefs
+            val next = transform(family)
+            if (next == family) return@editPrefs
+            prefs[CUSTOM_THEMES] = ThemeCodec.encodeList(current.filter { it.id != familyId } + next)
         }
 
     /** Deletes a custom theme; falls back to the default theme if it was selected. */

@@ -405,7 +405,9 @@ import com.wasimaster.wmkeyboard.core.theme.withExtractedImages
 import com.wasimaster.wmkeyboard.core.util.readTextCapped
 import com.wasimaster.wmkeyboard.core.util.requireInputStream
 import com.wasimaster.wmkeyboard.core.util.runCancellable
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -3546,6 +3548,46 @@ private class ThemeEditHistory {
     }
 }
 
+/**
+ * The theme editor's writes to the family [familyId], one at a time.
+ *
+ * A slider's drag makes dozens of edits, and each write saves every theme the
+ * user has. Started one per edit, they queued up and were still landing long
+ * after the drag. Here the edits made during a write wait together and go in
+ * as the next one. Each runs on what is stored by then, so none of them can
+ * put back what another had changed. Used from the main thread only.
+ */
+private class ThemeEdits(
+    private val repository: SettingsRepository,
+    private val scope: CoroutineScope,
+    private val familyId: String,
+) {
+    private val waiting = ArrayList<(ThemeSpec) -> ThemeSpec>()
+    private var writing = false
+
+    fun add(edit: (ThemeSpec) -> ThemeSpec) {
+        waiting += edit
+        if (writing) return
+        writing = true
+        scope.launch {
+            try {
+                // Leaving the editor must not lose the last of a drag.
+                withContext(NonCancellable) {
+                    while (waiting.isNotEmpty()) {
+                        val batch = waiting.toList()
+                        waiting.clear()
+                        repository.editCustomTheme(familyId) { family ->
+                            batch.fold(family) { theme, edit -> edit(theme) }
+                        }
+                    }
+                }
+            } finally {
+                writing = false
+            }
+        }
+    }
+}
+
 /** Theme edits closer together than this undo as one step; see [ThemeEditHistory]. */
 private const val THEME_UNDO_GROUP_MS = 800L
 
@@ -3642,17 +3684,16 @@ private fun ThemeEditorContent(
     val look = remember(settings, themeId, lookId) { OpenLook(settings, themeId, lookId) }
     // Every write goes through the family entry: editing a look must never
     // promote it to a top-level theme of its own.
-    fun update(transform: (ThemeSpec) -> ThemeSpec) {
-        val (family, _) = look.now() ?: return
-        scope.launch { repository.upsertCustomTheme(family.replacingMember(look.id, transform)) }
-    }
+    val edits = remember(repository, familyId) { ThemeEdits(repository, scope, familyId) }
+    fun update(transform: (ThemeSpec) -> ThemeSpec) =
+        edits.add { family -> family.replacingMember(look.id, transform) }
     // Undo and redo over every write to this theme (#665); see ThemeEditHistory.
     val history = remember(familyId) { ThemeEditHistory() }
     val storedFamily = settings.watch { it.customThemes.findThemeFamily(themeId) }
     LaunchedEffect(history, storedFamily) { history.observe(storedFamily) }
     fun restore(family: ThemeSpec?) {
         family ?: return
-        scope.launch { repository.upsertCustomTheme(family) }
+        edits.add { family }
     }
 
     // Which kind of picture the device picker was opened for (#1403): a still
