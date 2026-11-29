@@ -202,6 +202,35 @@ class FrostSpecTest {
     }
 
     @Test
+    fun `picture on keys keeps popup glass and gives the theme's own glass back`() {
+        val sheen = GradientSpec(listOf(0x14FFFFFF, 0x26000000), GradientType.LINEAR, 90f)
+        val glass = FrostSpec(rim = 0.8f, grain = 0.1f, surfaces = FrostSurface.DEFAULT_NAMES)
+        val theme = ThemeSpec(id = "t", name = "T", frost = glass, keyGradient = sheen)
+
+        val on = theme.withPictureOnKeys(true)
+        assertEquals(
+            (PICTURE_ON_KEYS_SURFACES + FrostSurface.POPUPS.name + FrostSurface.MENUS.name).toSet(),
+            on.frost!!.surfaces.toSet(),
+        )
+        assertEquals(null, on.keyGradient)
+
+        // Through storage, and a second "on" in between, which must not
+        // overwrite what was kept.
+        val stored = ThemeCodec.decode(ThemeCodec.encode(on.withPictureOnKeys(true)))!!
+        val off = stored.withPictureOnKeys(false)
+        assertEquals(glass, off.frost)
+        assertEquals(sheen, off.keyGradient)
+
+        // A gradient picked while it was on is the user's, and stays.
+        val other = GradientSpec(listOf(0x00000000, 0x40FFFFFF), GradientType.LINEAR, 0f)
+        assertEquals(other, stored.copy(keyGradient = other).withPictureOnKeys(false).keyGradient)
+
+        // Glass that was switched off brings no popup glass with it.
+        val unlit = theme.copy(frost = glass.copy(enabled = false)).withPictureOnKeys(true)
+        assertEquals(PICTURE_ON_KEYS_SURFACES, unlit.frost!!.surfaces)
+    }
+
+    @Test
     fun `a theme cut by an older build gets a see-through board back`() {
         val old = ThemeSpec(
             id = "t", name = "T", backgroundImage = "/x.img",
