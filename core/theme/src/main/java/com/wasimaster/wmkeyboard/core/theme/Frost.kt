@@ -338,6 +338,10 @@ private fun FrostSpec.withoutPictureDressing(): FrostSpec {
     )
 }
 
+/** The theme's own glass while the picture is on the keys, where it had any switched on. */
+private val FrostSpec.glassBeforeCutout: FrostSpec?
+    get() = beforeCutout?.glass?.takeIf { cutout && it.enabled }
+
 /**
  * The glass popups and menus wear while the picture is on the keys: the
  * theme's own, rather than the bare pane the keys need, which took the rim
@@ -345,7 +349,34 @@ private fun FrostSpec.withoutPictureDressing(): FrostSpec {
  * the user gives the keys a rim or grain, which the popups then wear too.
  */
 val FrostSpec.popupGlass: FrostSpec?
-    get() = beforeCutout?.glass?.takeIf { cutout && it.enabled && rim <= 0f && grain <= 0f }
+    get() = glassBeforeCutout?.takeIf { rim <= 0f && grain <= 0f }
+
+/**
+ * The colour popups and menus lay over the board while the picture is on the
+ * keys: the letter keys' own, which glass popups take wherever the glass has
+ * a picture or the wallpaper behind it. The keys' is fully see-through now,
+ * and the popup colour drawn instead was another look altogether, a flat grey
+ * sheet where the popup had been nearly the colour of the board (#1631).
+ *
+ * Solid if picking the image is what made the keys see-through. Null for a
+ * theme that had no glass, or nothing behind it: its popups were in the
+ * popup colour all along. See also [popupKeyUnlessBlurred].
+ */
+val FrostSpec.popupKey: Long?
+    get() {
+        val key = beforeCutout?.key ?: return null
+        if ((glassBeforeCutout ?: return null).backdropSource == FrostBackdropSource.NONE) return null
+        val softenedTo = beforeImage?.keyAlpha?.toLong()
+        return if (((key ushr 24) and 0xFFL) == softenedTo) key or 0xFF000000L else key
+    }
+
+/**
+ * Whether the glass that [popupKey] is from shows the live blur of the app
+ * where the phone can blur it. Its popups were in the popup colour there, as
+ * the blur is not a picture they can show.
+ */
+val FrostSpec.popupKeyUnlessBlurred: Boolean
+    get() = glassBeforeCutout?.let { it.windowBlur && it.backdropSource == FrostBackdropSource.AUTO } == true
 
 /**
  * The theme with its background image spread across the keys ([on]) or back
@@ -356,7 +387,7 @@ val FrostSpec.popupGlass: FrostSpec?
  * and the key gradient goes, which dimmed the letters' pieces and left
  * Shift's and Backspace's bright; and the board colour goes opaque, since it
  * is now the colour of the gaps. Popups and menus that were glass stay it,
- * with their own rim and grain ([popupGlass]).
+ * with their own rim, grain and colour ([popupGlass], [popupKey]).
  * What it changes is kept in [FrostSpec.beforeCutout].
  *
  * Off clears the flag and puts the colours and the theme's own glass back

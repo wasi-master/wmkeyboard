@@ -355,5 +355,5 @@ internal fun Modifier.popupDressingOnly(kb: KbTheme, shape: Shape, elevation: Dp
 internal fun KbTheme.popupSurfaceElevation(elevation: Dp): Dp = if (popupDressed) 0.dp else elevation
 
 @androidx.compose.runtime.Composable
-internal fun KbTheme.popupSurfaceColor(): Color =
-    if (popupDressed) Color.Transparent else popupFill(FrostSurface.POPUPS)
+internal fun KbTheme.popupSurfaceColor(onPane: Boolean = true): Color =
+    if (popupDressed) Color.Transparent else popupFill(FrostSurface.POPUPS, onPane)

@@ -404,7 +404,7 @@ private fun EditorAlternatesBoard(
                         scaleY = EditorAlternateLift
                     },
                 shape = kb.popupShape(),
-                color = kb.popupSurfaceColor(),
+                color = kb.popupSurfaceColor(onPane = false),
                 border = BorderStroke(1.dp, kb.accent),
                 shadowElevation = kb.popupSurfaceElevation(elevationFor(kb.popupShapeKind, 8.dp)),
             ) {

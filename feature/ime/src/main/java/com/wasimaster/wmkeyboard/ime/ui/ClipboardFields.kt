@@ -2606,7 +2606,7 @@ private fun ClipClearQuestion(
         val kb = LocalKbTheme.current
         Surface(
             shape = kb.menuShape(),
-            color = kb.popupFill(FrostSurface.MENUS),
+            color = kb.popupFill(FrostSurface.MENUS, onPane = false),
             border = kb.popupSurfaceBorder(),
             shadowElevation = elevationFor(kb.menuShapeKind, 6.dp),
             modifier = Modifier
@@ -2700,7 +2700,7 @@ internal fun PanelUndoBar(
             SwipeToDeleteCard(onDelete = onDismiss) {
                 Surface(
                     shape = kb.menuShape(),
-                    color = kb.popupFill(FrostSurface.MENUS),
+                    color = kb.popupFill(FrostSurface.MENUS, onPane = false),
                     border = kb.popupSurfaceBorder(),
                     shadowElevation = elevationFor(kb.menuShapeKind, 6.dp),
                     modifier = Modifier
@@ -3180,7 +3180,7 @@ private fun ClipFloatButton(icon: ImageVector, description: String, enabled: Boo
     IconHint(description) {
         Surface(
             shape = CircleShape,
-            color = kb.popupFill(FrostSurface.MENUS),
+            color = kb.popupFill(FrostSurface.MENUS, onPane = false),
             border = kb.popupSurfaceBorder(),
             shadowElevation = elevationFor(kb.menuShapeKind, 4.dp),
             modifier = Modifier
@@ -4821,7 +4821,7 @@ internal fun ClipEditDialog(
     Box(modifier = modifier.padding(horizontal = 6.dp, vertical = 4.dp)) {
         Surface(
             shape = kb.menuShape(),
-            color = kb.popupFill(FrostSurface.MENUS),
+            color = kb.popupFill(FrostSurface.MENUS, onPane = false),
             border = kb.popupSurfaceBorder(),
             shadowElevation = elevationFor(kb.menuShapeKind, 4.dp),
             modifier = Modifier.fillMaxSize(),
@@ -5397,7 +5397,7 @@ internal fun ClipCombineDialog(
     Box(modifier = modifier.padding(horizontal = 6.dp, vertical = 4.dp)) {
         Surface(
             shape = kb.menuShape(),
-            color = kb.popupFill(FrostSurface.MENUS),
+            color = kb.popupFill(FrostSurface.MENUS, onPane = false),
             border = kb.popupSurfaceBorder(),
             shadowElevation = elevationFor(kb.menuShapeKind, 4.dp),
             modifier = Modifier.fillMaxSize(),
