@@ -37,6 +37,16 @@ class KeyPreviewStateTest {
         assertEquals(listOf("a", "b"), labels())
     }
 
+    /** A floating panel can move under a bubble, which follows it from where the press found it. */
+    @Test
+    fun `a press notes where the floating panel was`() {
+        state.press(preview("docked", "a"))
+        state.carrier = Offset(5f, 6f)
+        state.press(preview("floating", "b"))
+        state.carrier = Offset(50f, 60f)
+        assertEquals(listOf(null, Offset(5f, 6f)), state.shown.map { it.carriedFrom })
+    }
+
     @Test
     fun `lifting one finger leaves the other's bubble alone`() {
         state.press(preview("a", "a"))

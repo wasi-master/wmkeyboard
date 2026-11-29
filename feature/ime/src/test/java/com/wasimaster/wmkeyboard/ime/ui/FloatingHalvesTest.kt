@@ -163,6 +163,33 @@ class FloatingHalvesTest {
         assertEquals(IntOffset(100, -50), halves.shiftAt(251f, 80f))
     }
 
+    @Test fun aKeyPreviewFollowsItsPanel() {
+        val from = Offset(100f, 100f)
+        val key = Offset(120f, 110f)
+        // A frame that stays put has nothing to follow.
+        assertEquals(Offset.Zero, previewCarry(null, Offset(300f, 50f), key, null))
+        assertEquals(Offset.Zero, previewCarry(from, from, key, null))
+        assertEquals(Offset(200f, -50f), previewCarry(from, Offset(300f, 50f), key, null))
+    }
+
+    @Test fun aKeyPreviewFollowsItsHalf() {
+        val halves = halves()
+        halves.hold()
+        halves.drag(FloatingPart.RIGHT, Offset(100f, -200f))
+        val from = Offset(100f, 100f)
+        val left = Offset(120f, 110f)
+        val right = Offset(380f, 110f)
+        assertEquals(Offset.Zero, previewCarry(from, from, left, halves))
+        assertEquals(Offset(100f, -200f), previewCarry(from, from, right, halves))
+        // The panel laid out somewhere else since the press: the same halves,
+        // and the window's own offset from the compose root makes no difference.
+        halves.cutout.boardOrigin = Offset(100f, 130f)
+        halves.cutout.put("top", Rect(250f, 130f, 350f, 210f))
+        halves.cutout.put("bottom", Rect(250f, 210f, 350f, 290f))
+        assertEquals(Offset(40f, 0f), previewCarry(from, Offset(140f, 100f), left, halves))
+        assertEquals(Offset(140f, -200f), previewCarry(from, Offset(140f, 100f), right, halves))
+    }
+
     @Test fun touchesGoBackToWhereTheyWereLaidOut() {
         val areas = listOf(
             FloatingHalfArea(IntRect(650, 100, 800, 300), -100, 200),

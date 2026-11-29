@@ -3447,6 +3447,10 @@ private fun FloatingKeyboardFrame(
     val gapCutout = remember(gapSeeThrough, gapBridgePx) {
         if (gapSeeThrough) SplitGapCutout(gapBridgePx) else null
     }
+    // Only while the panel is here: the docked frame's bubbles stay put.
+    DisposableEffect(keyPreview) {
+        onDispose { keyPreview.carrier = null }
+    }
     val view = LocalView.current
     val halves = remember(gapCutout, halvesApart, view) {
         if (halvesApart && gapCutout != null) FloatingHalves(gapCutout, host = view) else null
@@ -3641,6 +3645,7 @@ private fun FloatingKeyboardFrame(
                 .onGloballyPositioned { coords ->
                     panelSize.value = coords.size
                     halves?.panel = coords.size
+                    keyPreview.carrier = coords.positionInRoot()
                     val position = coords.positionInWindow()
                     gesture.bounds = IntRect(
                         offset = IntOffset(position.x.roundToInt(), position.y.roundToInt()),
@@ -3817,6 +3822,30 @@ private fun FloatingKeyboardFrame(
                 }
             }
         }
+        // The bubbles, over the panel and over the app around it: the frame
+        // is the whole screen but its bars, so a top-row bubble needs no band
+        // of its own, and stays on the screen wherever the panel is. Nothing
+        // here takes a touch, and the touchable region is the panel's alone,
+        // so a tap on a bubble goes to the key or the app under it.
+        val drawnAt: () -> Offset = {
+            val at = currentOffset()
+            frameOrigin + Offset(at.x.roundToInt().toFloat(), at.y.roundToInt().toFloat()) + dragShift.value
+        }
+        val panelDrawnAt by rememberUpdatedState(drawnAt)
+        FloatingKeyPreviews(
+            keyPreview,
+            state.settings,
+            origin = { frameOrigin },
+            size = { frameSize },
+            contentScale = { contentScale },
+            modifier = Modifier.matchParentSize(),
+            carry = remember(halves) {
+                { preview: KeyPreview ->
+                    val center = preview.position + Offset(preview.size.width / 2f, preview.size.height / 2f)
+                    previewCarry(preview.carriedFrom, panelDrawnAt(), center, halves)
+                }
+            },
+        )
         // The ring, over the panel wherever the panel has been dragged to. A
         // Canvas takes no pointers, so the touchable region the service carves
         // out for the floating board is unchanged — everything outside the
@@ -3834,6 +3863,31 @@ private fun FloatingKeyboardFrame(
                 )
             }
         }
+    }
+}
+
+/**
+ * The floating panel's bubbles, at the size its keys are drawn at: a panel
+ * squeezed below its full size shrinks what is in it (see `contentScale`), and
+ * a bubble at the board's own density would be too big for the key under it.
+ * [origin], [size] and [contentScale] are read here, so that a resize
+ * recomposes this and not the frame.
+ */
+@Composable
+private fun FloatingKeyPreviews(
+    keyPreview: KeyPreviewState,
+    settings: KeyboardSettings,
+    origin: () -> Offset,
+    size: () -> IntSize,
+    contentScale: () -> Float,
+    modifier: Modifier,
+    carry: (KeyPreview) -> Offset,
+) {
+    val density = LocalDensity.current
+    val shrink = contentScale()
+    val scaledDensity = remember(density, shrink) { Density(density.density * shrink, density.fontScale) }
+    CompositionLocalProvider(LocalDensity provides scaledDensity) {
+        KeyPreviewOverlay(keyPreview, settings, origin(), size(), modifier = modifier, carry = carry)
     }
 }
 
@@ -21563,6 +21617,8 @@ internal data class KeyPreview(
     /** A per-key style's own bubble colours; null follows the theme. */
     val popupBackground: Color? = null,
     val popupText: Color? = null,
+    /** [KeyPreviewState.carrier] when the key was pressed. */
+    val carriedFrom: Offset? = null,
 )
 
 /**
@@ -21585,6 +21641,14 @@ internal class KeyPreviewState(
     /** Bubbles on screen, in the order their keys were pressed. */
     val shown = mutableStateListOf<KeyPreview>()
 
+    /**
+     * Where the floating panel last reported itself in the compose root, from
+     * the same layout the keys report theirs from. Noted on every press, so a
+     * bubble can follow the panel when it moves under it. Null under a frame
+     * that stays put.
+     */
+    var carrier: Offset? = null
+
     /** Bumped by every press and release, to wake the overlay's timer. */
     var revision by mutableIntStateOf(0)
         private set
@@ -21594,7 +21658,7 @@ internal class KeyPreviewState(
 
     fun press(preview: KeyPreview) {
         drop(preview.token)
-        shown.add(preview)
+        shown.add(if (carrier == null) preview else preview.copy(carriedFrom = carrier))
         shownAt[preview.token] = now()
         revision++
     }
@@ -21725,6 +21789,11 @@ private fun Density.onKeyLabelLanePx(popup: KeyPopupSettings): Int =
  * composed on its own, as a test does) sets [virtualHeadroom]: the anchors
  * are lifted by the headroom and the bubbles dropped back, so the top row's
  * bubble lands above the grid rather than being pushed down into it.
+ *
+ * [carry] is how far a bubble's key is drawn from where the press read it (see
+ * [previewCarry]). It is read in placement, so a bubble follows a panel being
+ * dragged without a recomposition, and before the bubble is kept inside the
+ * overlay, so it never follows it off the screen.
  */
 @Composable
 internal fun KeyPreviewOverlay(
@@ -21734,6 +21803,7 @@ internal fun KeyPreviewOverlay(
     size: IntSize,
     modifier: Modifier = Modifier,
     virtualHeadroom: Boolean = false,
+    carry: (KeyPreview) -> Offset = { Offset.Zero },
 ) {
     val popup = settings.popup
     // The height and the placement come off the theme rather than the
@@ -21811,7 +21881,7 @@ internal fun KeyPreviewOverlay(
     // empty Layout costs a node and nothing else.
     //
     // And inside a box of its own, which [modifier] (`matchParentSize`, at
-    // both call sites) measures at one fixed size. Every press and release
+    // every call site) measures at one fixed size. Every press and release
     // still changes this Layout — its children, and its measure block, which
     // closes over the bubbles — and Compose walks such a change up to the
     // first parent whose size cannot depend on it. Straight under the frame
@@ -21871,10 +21941,11 @@ internal fun KeyPreviewOverlay(
             layout(laidOut.width, laidOut.height) {
                 placeables.forEach { (preview, placeable) ->
                     // The key in the overlay's space, pushed down by the band.
+                    val carried = carry(preview)
                     val keyBounds = IntRect(
                         IntOffset(
-                            (preview.position.x - origin.x).roundToInt(),
-                            (preview.position.y - origin.y).roundToInt() + headroomPx,
+                            (preview.position.x + carried.x - origin.x).roundToInt(),
+                            (preview.position.y + carried.y - origin.y).roundToInt() + headroomPx,
                         ),
                         preview.size,
                     )

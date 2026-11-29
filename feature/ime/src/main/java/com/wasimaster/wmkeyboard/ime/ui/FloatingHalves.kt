@@ -427,5 +427,26 @@ private class HalfPopupPosition(
     }
 }
 
+/**
+ * How far a key preview's key has gone, on a floating panel, from where the
+ * press read it: with the panel, which was at [carriedFrom] then and is drawn
+ * at [panelAt] now (both in the compose root), and to where its half is drawn
+ * while [halves] are apart. The half is told from [center], the key's centre
+ * as the press read it, in the panel's own space, so it is the same half
+ * however far the panel has gone since.
+ */
+internal fun previewCarry(
+    carriedFrom: Offset?,
+    panelAt: Offset,
+    center: Offset,
+    halves: FloatingHalves?,
+): Offset {
+    if (carriedFrom == null) return Offset.Zero
+    val moved = panelAt - carriedFrom
+    if (halves == null) return moved
+    val at = center - carriedFrom + halves.cutout.boardOrigin
+    return moved + halves.shiftAt(at.x, at.y).toOffset()
+}
+
 /** Far enough past the panel's edges that its shadow is inside. */
 private const val OpenPx = 100_000f

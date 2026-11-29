@@ -617,6 +617,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Currency by language and region — The letter holding $ and the symbols page's $ key lead with the language's currency; English, Spanish and Portuguese go by the phone's region (£ in Britain, R$ in Brazil)
     - No-alternates fallback — A long press on a key with no popup behaves like a tap rather than doing nothing
   - Key preview bubble `uncommon` — On-key or floating style, each with its own remembered height
+    - On the floating keyboard too — Sized with the panel's keys; follows the panel or a separate half, kept on the screen, and takes no touches
     - Minimum linger 140 ms — A fast tap still leaves a readable bubble instead of a one-frame flash
     - Stuck-bubble ceiling 750 ms — Hard cap from press, above the long-press timeout, so a dropped release cannot strand a bubble
     - Off in numeric fields by default — A floating character over a PIN pad is shoulder-surfable
