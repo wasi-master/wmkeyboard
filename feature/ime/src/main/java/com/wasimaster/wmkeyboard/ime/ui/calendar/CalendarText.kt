@@ -47,6 +47,10 @@ internal object CalendarText {
             .format(Date(EventTimes.millis(date, 0, UTC)))
     }
 
+    /** "1987", or "44 BC" for a [year] before the year 1. */
+    fun pastYear(context: Context, year: Int): String =
+        if (year < 0) context.getString(R.string.ime_calendar_otd_year_bc, -year) else year.toString()
+
     /** "October 2026". */
     fun month(year: Int, month: Int): String {
         val pattern = DateFormat.getBestDateTimePattern(Locale.getDefault(), "MMMMy")

@@ -1593,6 +1593,8 @@ internal object SettingsRowIcons {
         put(R.string.tooldetail_calendar_holidays_title) { Icons.Outlined.Celebration }
         put(R.string.tooldetail_calendar_holiday_country_title) { Icons.Outlined.Flag }
         put(R.string.tooldetail_calendar_other_holidays_title) { Icons.Outlined.CalendarMonth }
+        put(R.string.tooldetail_calendar_otd_title) { Icons.Outlined.History }
+        put(R.string.tooldetail_calendar_otd_language_title) { Icons.Outlined.Language }
         put(R.string.toolai_weekend_title) { Icons.Outlined.Weekend }
         // Gallery (#708).
         put(R.string.gallery_access_title) { Icons.Outlined.PhotoLibrary }

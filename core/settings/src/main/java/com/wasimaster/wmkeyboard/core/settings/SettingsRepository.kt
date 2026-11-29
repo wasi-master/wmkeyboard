@@ -3924,6 +3924,10 @@ data class CalendarToolSettings(
     val holidayCountry: String = "",
     /** Its religious and optional days as well as its public holidays. */
     val otherHolidays: Boolean = true,
+    /** A button on the selected day that fetches what happened on it in other years (#1589). Off by default. */
+    val onThisDay: Boolean = false,
+    /** The Wikipedia that is read from, as a language code; blank is the phone's language where it can be read. */
+    val onThisDayLanguage: String = "",
     /** The accounts an event can be published to as an online invitation (#1274). */
     val invites: InviteSettings = InviteSettings(),
 )
@@ -14681,6 +14685,8 @@ class SettingsRepository(private val context: Context) {
         private val CALENDAR_HOLIDAYS = booleanPreferencesKey("calendar_holidays")
         private val CALENDAR_HOLIDAY_COUNTRY = stringPreferencesKey("calendar_holiday_country")
         private val CALENDAR_OTHER_HOLIDAYS = booleanPreferencesKey("calendar_other_holidays")
+        private val CALENDAR_ON_THIS_DAY = booleanPreferencesKey("calendar_on_this_day")
+        private val CALENDAR_ON_THIS_DAY_LANGUAGE = stringPreferencesKey("calendar_on_this_day_lang")
         private val HANDWRITING_STYLUS_ONLY = booleanPreferencesKey("handwriting_stylus_only")
         private val HANDWRITING_COMMIT_DELAY = intPreferencesKey("handwriting_commit_delay")
         private val HANDWRITING_AUTO_SPACE = booleanPreferencesKey("handwriting_auto_space")
@@ -17666,6 +17672,8 @@ class SettingsRepository(private val context: Context) {
             holidays = p[CALENDAR_HOLIDAYS] ?: defaults.calendarTool.holidays,
             holidayCountry = p[CALENDAR_HOLIDAY_COUNTRY] ?: defaults.calendarTool.holidayCountry,
             otherHolidays = p[CALENDAR_OTHER_HOLIDAYS] ?: defaults.calendarTool.otherHolidays,
+            onThisDay = p[CALENDAR_ON_THIS_DAY] ?: defaults.calendarTool.onThisDay,
+            onThisDayLanguage = p[CALENDAR_ON_THIS_DAY_LANGUAGE] ?: defaults.calendarTool.onThisDayLanguage,
             invites = InvitePrefs.read(p, defaults.calendarTool.invites),
         )
 
@@ -19615,6 +19623,11 @@ class SettingsRepository(private val context: Context) {
         editPrefs { it[CALENDAR_HOLIDAY_COUNTRY] = code.trim().uppercase(java.util.Locale.ROOT) }
 
     suspend fun setCalendarOtherHolidays(value: Boolean) = editPrefs { it[CALENDAR_OTHER_HOLIDAYS] = value }
+
+    suspend fun setCalendarOnThisDay(value: Boolean) = editPrefs { it[CALENDAR_ON_THIS_DAY] = value }
+
+    /** A language code, or blank for the phone's own language. */
+    suspend fun setCalendarOnThisDayLanguage(code: String) = editPrefs { it[CALENDAR_ON_THIS_DAY_LANGUAGE] = code }
 
     /**
      * The device's region, for the settings whose sensible default depends on

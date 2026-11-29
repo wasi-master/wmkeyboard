@@ -1444,6 +1444,7 @@ internal fun ToolDetailSettings(
                 }
             }
             CalendarHolidaysGroup(repository, settings)
+            CalendarOnThisDayGroup(repository, settings)
             CalendarNewEventRows(repository, settings)
             WmCalendarLinkGroup()
             // The forecast is fetched, so the offline build leaves the group out.

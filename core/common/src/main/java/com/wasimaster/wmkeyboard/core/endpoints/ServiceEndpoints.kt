@@ -23,7 +23,8 @@ enum class ServiceGroup { DOWNLOADS, TRANSLATE, SEARCH, MEDIA, PHOTOS, WIKIPEDIA
  * or a compatible clone).
  *
  * [default] is a base address with no trailing slash: each client appends the
- * same path it always has. `{lang}` in [WIKIPEDIA] is replaced by the language.
+ * same path it always has. `{lang}` in [WIKIPEDIA] and [WIKIPEDIA_FEED] is
+ * replaced by the language.
  *
  * The three services that were already settable on that build (LibreTranslate,
  * SearXNG, a MediaWiki for photos and GIFs) keep their own fields, because a
@@ -73,6 +74,13 @@ enum class ServiceEndpoint(
     UNSPLASH("unsplash", "https://api.unsplash.com", ServiceGroup.PHOTOS),
     PEXELS("pexels", "https://api.pexels.com", ServiceGroup.PHOTOS),
     WIKIPEDIA("wikipedia", "https://{lang}.wikipedia.org", ServiceGroup.WIKIPEDIA),
+
+    /**
+     * Wikimedia's feed, for the calendar's "On this day" (#1589). On its own
+     * because a MediaWiki set for [WIKIPEDIA] has no such feed: Wikimedia runs
+     * it as a separate service in front of its wikis.
+     */
+    WIKIPEDIA_FEED("wikipedia_feed", "https://{lang}.wikipedia.org/api/rest_v1", ServiceGroup.WIKIPEDIA),
     DICTIONARY_API("dictionary_api", "https://api.dictionaryapi.dev", ServiceGroup.DICTIONARY),
     URBAN_DICTIONARY("urban_dictionary", "https://api.urbandictionary.com", ServiceGroup.DICTIONARY),
 

@@ -2285,6 +2285,11 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
       - Never drawn as an event — A diamond over the day number (hollow when it is not a public holiday), an outlined card in Month, an outlined chip in Day, a row of its own in Agenda; shown without calendar access
       - Computed dates say so — Easter, Islamic, Hebrew, Hindu, Buddhist and lunar dates carry "May be a day off"
       - In the country's language when that is the phone's, else English
+    - On this day `RARE` — Off by default: a button on the selected day lists what happened on it in other years, from Wikimedia's feed (#1589)
+      - Fetched only on a press — The month, day and language are all that is sent, with the app's own user agent; a day is kept in the cache for 30 days
+      - 14 languages — The phone's where the feed has it, else English, or the one picked; the editors' short list first, then the day article's events
+      - Data saving asks once a visit; incognito fetches and keeps nothing; a 429 or 503 is waited out for its Retry-After
+      - Credited — A link to the exact page each list is from and to CC BY-SA 4.0; Insert as text carries the page's link; each event's articles open in the browser
     - Save events: in the keyboard or the calendar app; default calendar, length and reminder
     - Weekend presets — Seven options including Fri&Sat, Thu&Fri, and none
     - Hijri day adjustment −2..+2 — Tabular calendar can miss local sighting by a day or two
@@ -2407,6 +2412,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
 | GIF and Sticker | network for the KLIPY/GIPHY providers; local packs work offline |
 | Camera tool | needs CAMERA permission, granted through a trampoline activity; shared with OCR and QR scan |
 | Calendar events | read needs calendar permission from the panel's Allow button; saving, editing and deleting ask for write on the first save |
+| Calendar: On this day | network (Wikimedia, keyless) for a day not kept yet; left out of the offline build |
 | Media controls | needs the notification-listener grant, awarded in system Settings |
 | Clipboard user screenshots | needs the photos/storage permission |
 | Clipboard source-app attribution | needs Usage Access; best-effort foreground-app guess |
@@ -3177,7 +3183,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - PIN fallback on by default — The only route back after a sensor lockout, and the only thing that works with no reader.
 - **Servers (F-Droid)** — Every address the app calls is a setting on the F-Droid build, so no service is tethered.
   - Advanced › Servers — One screen listing every API and download repository; the same rows sit on each tool's own page.
-    - 28 API base addresses — Wikipedia/any MediaWiki, dictionary, Wiktionary, kaikki, Open-Meteo, currency sources, Keyman, Noto animations, F-Droid repository, and the keyed ones (Brave, KLIPY, GIPHY, Unsplash, Pexels, Google Translate, cloud AI) for proxies or clones
+    - API base addresses — Wikipedia/any MediaWiki, Wikimedia's On this day feed, dictionary, Wiktionary, kaikki, Open-Meteo, currency sources, Keyman, Noto animations, F-Droid repository, and the keyed ones (Brave, KLIPY, GIPHY, Unsplash, Pexels, Google Translate, cloud AI) for proxies or clones
     - Blank means the default — Nothing moves until a field is edited; a half-typed address is ignored and the field says which server is used
   - Git mirrors on any forge — Language data, add-on and key-sound repositories and the Espanso Hub on GitHub, Forgejo/Gitea (Codeberg), GitLab, SourceHut, Bitbucket or a plain HTTPS folder
     - Paste a repository link — Any forge's page address fills in host, owner, repository and branch

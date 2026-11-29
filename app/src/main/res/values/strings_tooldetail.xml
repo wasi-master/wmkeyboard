@@ -171,6 +171,15 @@
     <string name="tooldetail_calendar_holiday_country_until">%1$s, up to %2$d</string>
     <string name="tooldetail_calendar_other_holidays_title">Religious and optional days</string>
     <string name="tooldetail_calendar_other_holidays_subtitle">Also days that are not a public holiday for everyone</string>
+
+    <!-- Events of the past in the calendar (#1589). -->
+    <string name="tooldetail_calendar_otd_title">On this day</string>
+    <string name="tooldetail_calendar_otd_subtitle">A button on the selected day that lists what happened on it in other years</string>
+    <string name="tooldetail_calendar_otd_info">The events come from Wikipedia, and nothing is fetched until you press the button. Only the date and the language are sent. A day that you opened is kept on the phone for 30 days. Nothing new is fetched in incognito, and data saver asks first. The text is under CC BY-SA 4.0, with links to the page it is from and to the licence.</string>
+    <string name="tooldetail_calendar_otd_language_title">Language of the events</string>
+    <string name="tooldetail_calendar_otd_language_subtitle">Which Wikipedia to read. Only these have a list for each day</string>
+    <!-- %1$s is the language used: the phone's, or English where the phone's has no list. -->
+    <string name="tooldetail_calendar_otd_language_phone">Phone language (%1$s)</string>
     <string name="tooldetail_calendar_weather_title">Weather on events</string>
     <string name="tooldetail_calendar_weather_subtitle">The forecast for the time and place of each event, up to 16 days ahead</string>
     <string name="tooldetail_calendar_weather_info">An event card shows a weather icon and the temperature for its start, at the place of the event. If the event has no place, or the keyboard cannot find it, the card uses the location of the weather tool. Tap the icon to see the forecast for each hour of that day, with the chance of rain.\n\nThe keyboard sends the place of each event to the place search of Open-Meteo, and gets the forecast from Open-Meteo. It does not send the title or any other part of the event. It refreshes the forecast when it is older than the refresh time of the weather tool. While data saving is on or you are offline, the cards show only a forecast that the keyboard already has. This setting needs the weather tool to be turned on.</string>

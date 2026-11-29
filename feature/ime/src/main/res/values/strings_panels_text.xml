@@ -529,6 +529,23 @@
     <string name="ime_calendar_holiday_other">Religious or optional day</string>
     <!-- The date was worked out from a religious or lunar calendar. Keep it short. -->
     <string name="ime_calendar_holiday_may_shift">May be a day off</string>
+    <!-- "On this day": what happened on the selected day in other years. Keep it short, it is a button too. -->
+    <string name="ime_calendar_otd_title">On this day</string>
+    <!-- A year before the year 1. %1$d is the year, such as 44. -->
+    <string name="ime_calendar_otd_year_bc">%1$d BC</string>
+    <!-- An event typed as text: %1$s is the day ("29 Nov"), %2$s the year, %3$s what happened, %4$s a web link. -->
+    <string name="ime_calendar_otd_insert">%1$s, %2$s: %3$s (Wikipedia, %4$s)</string>
+    <string name="ime_calendar_otd_source">From Wikipedia</string>
+    <string name="ime_calendar_otd_license" translatable="false">CC BY-SA 4.0</string>
+    <string name="ime_calendar_otd_empty_title">Nothing listed</string>
+    <string name="ime_calendar_otd_empty_body">Wikipedia lists no events for this day.</string>
+    <string name="ime_calendar_otd_offline_title">No connection</string>
+    <string name="ime_calendar_otd_offline_body">The events come from Wikipedia. Connect and try again. Days you opened before still show.</string>
+    <string name="ime_calendar_otd_data_title">Data saver is on</string>
+    <string name="ime_calendar_otd_data_body">Each new day usually downloads 30 KB or less from Wikipedia.</string>
+    <string name="ime_calendar_otd_incognito_title">Incognito is on</string>
+    <string name="ime_calendar_otd_incognito_body">New days are not fetched in incognito. Days you opened before still show.</string>
+    <string name="ime_calendar_otd_error_title">Could not get the events</string>
     <!-- The composer's main button: a new event, and one being changed. -->
     <string name="ime_calendar_add_to_calendar">Add to calendar</string>
     <string name="ime_calendar_save_changes">Save changes</string>

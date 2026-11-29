@@ -348,7 +348,7 @@
     <string name="about_service_pairdrop_used">Finding PairDrop pages on your network, once switched on in Send files</string>
     <string name="about_service_tavily_used">The web and image search results, when you add a Tavily key</string>
     <string name="about_service_gif_used">The GIFs and the stickers</string>
-    <string name="about_service_wikipedia_used">The article search and the summaries</string>
+    <string name="about_service_wikipedia_used">The article search, the summaries, and On this day in the calendar</string>
     <string name="about_service_translate_used">The translation tool</string>
     <string name="about_service_weather_used">The weather and the geocoding</string>
     <string name="about_service_currency_used">The currency conversion rates</string>

@@ -56188,6 +56188,13 @@ open class WMKeyboardService : InputMethodService() {
                 )
             },
             phoneRegion = { _uiState.value.settings.layoutBehavior.regionCodes.firstOrNull() },
+            onThisDayNet = {
+                com.wasimaster.wmkeyboard.ime.calendar.OnThisDayNet(
+                    online = networkWatcher.state.value.online,
+                    dataSaving = dataSaverStatus.active,
+                    incognito = _uiState.value.incognitoOn,
+                )
+            },
         )
     }
     private val calendarTool by calendarToolDelegate

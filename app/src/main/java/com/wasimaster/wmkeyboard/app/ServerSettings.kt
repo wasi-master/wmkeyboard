@@ -123,6 +123,7 @@ private fun EndpointField(endpoint: ServiceEndpoint, repository: SettingsReposit
     val hint = when {
         !usable -> stringResource(R.string.servers_endpoint_invalid, endpoint.default)
         endpoint == ServiceEndpoint.WIKIPEDIA -> stringResource(R.string.servers_wikipedia_hint, endpoint.default)
+        endpoint == ServiceEndpoint.WIKIPEDIA_FEED -> stringResource(R.string.servers_wikipedia_feed_hint, endpoint.default)
         else -> stringResource(R.string.servers_endpoint_hint, endpoint.default)
     }
     TextFieldSetting(
@@ -283,6 +284,7 @@ internal val ServiceEndpoint.labelRes: Int
         ServiceEndpoint.UNSPLASH -> R.string.servers_unsplash
         ServiceEndpoint.PEXELS -> R.string.servers_pexels
         ServiceEndpoint.WIKIPEDIA -> R.string.servers_wikipedia
+        ServiceEndpoint.WIKIPEDIA_FEED -> R.string.servers_wikipedia_feed
         ServiceEndpoint.DICTIONARY_API -> R.string.servers_dictionary_api
         ServiceEndpoint.URBAN_DICTIONARY -> R.string.servers_urban_dictionary
         ServiceEndpoint.DATAMUSE -> R.string.servers_datamuse

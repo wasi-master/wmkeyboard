@@ -9,6 +9,7 @@ import android.os.Looper
 import android.provider.CalendarContract
 import android.text.format.DateUtils
 import androidx.core.content.ContextCompat
+import com.wasimaster.wmkeyboard.common.R as CommonR
 import com.wasimaster.wmkeyboard.core.settings.CalendarSaveMode
 import com.wasimaster.wmkeyboard.core.settings.CalendarToolSettings
 import com.wasimaster.wmkeyboard.core.settings.InviteSettings
@@ -19,6 +20,7 @@ import com.wasimaster.wmkeyboard.core.tools.DeviceCalendarWrite
 import com.wasimaster.wmkeyboard.core.tools.CalendarWriteResult
 import com.wasimaster.wmkeyboard.core.tools.EventWeatherRules
 import com.wasimaster.wmkeyboard.core.tools.StoredEvent
+import com.wasimaster.wmkeyboard.core.tools.ToolHttp
 import com.wasimaster.wmkeyboard.core.tools.ToolPrefill
 import com.wasimaster.wmkeyboard.core.tools.calendar.Availability
 import com.wasimaster.wmkeyboard.core.tools.calendar.CalendarBackend
@@ -32,12 +34,16 @@ import com.wasimaster.wmkeyboard.core.tools.calendar.EventTimes
 import com.wasimaster.wmkeyboard.core.tools.calendar.EventWrites
 import com.wasimaster.wmkeyboard.core.tools.calendar.Guest
 import com.wasimaster.wmkeyboard.core.tools.calendar.Holidays
+import com.wasimaster.wmkeyboard.core.tools.calendar.OnThisDayCache
+import com.wasimaster.wmkeyboard.core.tools.calendar.OnThisDayClient
+import com.wasimaster.wmkeyboard.core.tools.calendar.OnThisDayEvent
 import com.wasimaster.wmkeyboard.core.tools.calendar.RRule
 import com.wasimaster.wmkeyboard.core.tools.calendar.Recurrence
 import com.wasimaster.wmkeyboard.core.tools.calendar.SeriesInfo
 import com.wasimaster.wmkeyboard.ime.R
 import com.wasimaster.wmkeyboard.ime.calendar.invite.InviteFlow
 import com.wasimaster.wmkeyboard.ime.calendar.invite.InviteNet
+import com.wasimaster.wmkeyboard.ime.ui.calendar.CalendarText
 import com.wasimaster.wmkeyboard.ime.wmcalendar.WmCalendarLink
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -48,8 +54,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.File
 import java.util.Calendar
 import java.util.Formatter
+import java.util.Locale
 import java.util.TimeZone
 
 /**
@@ -93,6 +101,8 @@ internal class CalendarController(
     private val inviteNet: () -> InviteNet = { InviteNet() },
     /** The phone's own region, the country holidays (#1589) are for until one is picked. */
     private val phoneRegion: () -> String? = { null },
+    /** Whether "On this day" (#1589) may reach the network now. */
+    private val onThisDayNet: () -> OnThisDayNet = { OnThisDayNet() },
 ) {
 
     private val app = context.applicationContext
@@ -114,6 +124,18 @@ internal class CalendarController(
         net = { inviteNet() },
         describe = { d -> line(d.title, d.begin, d.end, d.allDay, d.place, TimeZone.getTimeZone(d.zoneId)) },
         ticketName = { app.getString(R.string.ime_invite_ticket_name) },
+    )
+
+    /** The events of the past on a day (#1589). */
+    private val onThisDay = OnThisDayFlow(
+        state = _state,
+        scope = scope,
+        cache = { OnThisDayCache(File(app.cacheDir, OnThisDayCache.DIR)) },
+        language = { OnThisDayClient.languageFor(settings().onThisDayLanguage, Locale.getDefault().language) },
+        net = { onThisDayNet() },
+        describe = { e ->
+            if (e == null) app.getString(CommonR.string.common_error_generic) else ToolHttp.friendlyMessage(app, e)
+        },
     )
 
     private val weatherSource = EventWeatherSource()
@@ -157,6 +179,7 @@ internal class CalendarController(
                 scopePrompt = null,
                 undo = null,
                 invite = null,
+                onThisDay = null,
             )
         }
         refreshGrants()
@@ -180,6 +203,7 @@ internal class CalendarController(
         open = false
         endTextIfAny()
         unwatch()
+        onThisDay.end()
         _state.update { it.copy(sheet = null, scopePrompt = null, undo = null, guestSuggestions = emptyList()) }
     }
 
@@ -188,6 +212,8 @@ internal class CalendarController(
         if (!open) return
         refreshGrants()
         loadHolidays()
+        // Back from its settings, perhaps with it off or in another language.
+        if (settings().onThisDay) onThisDay.refresh() else onThisDay.close()
         reloadMonth()
         reloadDay()
         finishPending()
@@ -374,6 +400,17 @@ internal class CalendarController(
             is CalendarAction.OpenEvent -> openEvent(action.event)
             is CalendarAction.OpenWeather -> openForecast(action.event)
             CalendarAction.OpenDayWeather -> openDayForecast()
+            CalendarAction.OnThisDayOpen -> onThisDay.open(_state.value.selected)
+            CalendarAction.OnThisDayBack -> onThisDay.close()
+            is CalendarAction.OnThisDayStep -> {
+                val day = (_state.value.onThisDay?.date ?: return).plusDays(action.by.toLong())
+                showDay(day)
+                onThisDay.step(day)
+            }
+            CalendarAction.OnThisDayRetry -> onThisDay.retry()
+            CalendarAction.OnThisDayAllowData -> onThisDay.allowData()
+            is CalendarAction.OnThisDayInsert -> insertOnThisDay(action.event)
+            is CalendarAction.OnThisDayLink -> openLink(action.url)
             CalendarAction.ForecastRefresh -> fetchForecast(force = true)
             CalendarAction.ForecastBack -> {
                 val day = _forecast.value?.day
@@ -568,7 +605,7 @@ internal class CalendarController(
      */
     private fun loadHolidays() {
         val tool = settings()
-        val language = java.util.Locale.getDefault().language
+        val language = Locale.getDefault().language
         val key = HolidayKey(Holidays.countryFor(tool.holidayCountry, phoneRegion()), tool.otherHolidays, language)
             .takeIf { tool.holidays && it.country.isNotEmpty() }
         if (key == holidaysFor) return
@@ -1147,7 +1184,25 @@ internal class CalendarController(
         return ok
     }
 
-    /** A published invitation's page, or Pretix's page for what it still needs, in the browser. */
+    /**
+     * "29 Nov, 1987: what happened (Wikipedia, link)". The link is the page
+     * the words are from: they are CC BY-SA, so it goes wherever they go.
+     */
+    private fun insertOnThisDay(event: OnThisDayEvent) {
+        val shown = _state.value.onThisDay ?: return
+        val source = shown.found?.sourceUrl ?: return
+        insertText(
+            app.getString(
+                R.string.ime_calendar_otd_insert,
+                CalendarText.dayMonth(shown.date),
+                CalendarText.pastYear(app, event.year),
+                event.text,
+                source,
+            ),
+        )
+    }
+
+    /** A published invitation's page, or Pretix's page for what it still needs, or an "On this day" page, in the browser. */
     private fun openLink(url: String) {
         launch(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }

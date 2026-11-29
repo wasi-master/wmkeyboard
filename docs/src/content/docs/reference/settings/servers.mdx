@@ -98,6 +98,7 @@ uses until it is.
 | Photos | Unsplash | `https://api.unsplash.com` |
 | Photos | Pexels | `https://api.pexels.com` |
 | Wikipedia | Wikipedia or another MediaWiki | `https://{lang}.wikipedia.org` |
+| Wikipedia | On this day, in the calendar | `https://{lang}.wikipedia.org/api/rest_v1` |
 | Dictionary | Free Dictionary API | `https://api.dictionaryapi.dev` |
 | Dictionary | Urban Dictionary | `https://api.urbandictionary.com` |
 | Dictionary | Datamuse, for synonyms | `https://api.datamuse.com` |
@@ -126,6 +127,9 @@ A few of these, in more detail:
 
 - **Wikipedia** reads `{lang}` as the language you search in. An address without
   it, such as your own wiki, is used for every language.
+- **On this day, in the calendar** reads `{lang}` as the language of the
+  events. It's separate because a MediaWiki has no such feed. Wikimedia's own
+  servers answer it.
 - **F-Droid repository** can be any repository that serves F-Droid's package
   API. IzzyOnDroid does, at `https://apt.izzysoft.de/fdroid`.
 - The keyed services (Brave, Tavily, KLIPY, GIPHY, Unsplash, Pexels, Google's translation

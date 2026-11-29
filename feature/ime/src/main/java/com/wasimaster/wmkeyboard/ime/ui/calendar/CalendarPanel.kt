@@ -191,10 +191,11 @@ internal fun CalendarPanel(
         ui.view == CalendarView.COMPOSE -> Face.COMPOSE
         ui.view == CalendarView.DETAIL -> Face.DETAIL
         ui.view == CalendarView.INVITE -> Face.INVITE
+        ui.view == CalendarView.ON_THIS_DAY -> Face.ON_THIS_DAY
         else -> local.face
     }
-    // The month and agenda faces publish the ring's targets; anywhere else
-    // they are published empty, so a count left from the grid never steers it.
+    // The faces with rows of their own publish the ring's targets; anywhere
+    // else they are published empty, so a count left from the grid never steers it.
     if (typing != null || face == Face.COMPOSE || face == Face.DETAIL || face == Face.INVITE) {
         PanelFocusTarget(panel = PanelMode.CALENDAR, region = FocusRegion.ACTIONS, count = 0, columns = 3) {}
         PanelFocusTarget(panel = PanelMode.CALENDAR, region = FocusRegion.RESULTS, count = 0, columns = 7) {}
@@ -214,6 +215,7 @@ internal fun CalendarPanel(
                 face == Face.COMPOSE -> ComposeHeader(ui, act)
                 face == Face.DETAIL -> DetailHeader(ui, act)
                 face == Face.INVITE -> InviteHeader(act)
+                face == Face.ON_THIS_DAY -> OnThisDayHeader(ui.onThisDay, act)
                 else -> MonthHeader(state, ui, local, act)
             }
         },
@@ -250,6 +252,7 @@ internal fun CalendarPanel(
                                 Face.DETAIL -> ui.detail?.let { EventSheet(it, ui, animate, act) }
                                 Face.COMPOSE -> ui.draft?.let { CalendarComposer(it, ui, act) }
                                 Face.INVITE -> ui.invite?.let { InviteFace(it, ui, animate, act) }
+                                Face.ON_THIS_DAY -> ui.onThisDay?.let { OnThisDayFace(state, it, act) }
                             }
                         }
                     }
@@ -276,7 +279,7 @@ internal fun CalendarPanel(
 }
 
 /** What the panel shows: the controller's view, split where the panel adds a face of its own. */
-private enum class Face { MONTH, DAY, AGENDA, DETAIL, COMPOSE, INVITE }
+private enum class Face { MONTH, DAY, AGENDA, DETAIL, COMPOSE, INVITE, ON_THIS_DAY }
 
 /**
  * The faces the header's pill picks between, in its order: Month, Day,
@@ -668,7 +671,7 @@ private fun MonthFace(state: KeyboardUiState, ui: CalendarUi, animate: Boolean, 
                 .weight(1f)
                 .calendarSwipe { act(CalendarAction.Month(it)) },
         )
-        DaySummary(ui, altCalendars, hijriAdjust)
+        DaySummary(ui, altCalendars, hijriAdjust, onThisDayAction(state, act))
         DayCards(ui, animate, act, Modifier.fillMaxWidth())
     }
 }
@@ -922,9 +925,18 @@ private fun RowScope.DayCell(
     }
 }
 
-/** The selected day in words: its date and how far off on one line, the alternate calendars under. */
+/**
+ * The selected day in words: its date and how far off on one line, the
+ * alternate calendars under. [onThisDay] puts its button at the end (#1589),
+ * on every day alike, so the grid above keeps its height from one to the next.
+ */
 @Composable
-internal fun DaySummary(ui: CalendarUi, altCalendars: List<AltCalendar>, hijriAdjust: Int) {
+internal fun DaySummary(
+    ui: CalendarUi,
+    altCalendars: List<AltCalendar>,
+    hijriAdjust: Int,
+    onThisDay: (() -> Unit)? = null,
+) {
     val kb = LocalKbTheme.current
     val selected = ui.selected
     val dateText = remember(selected) { CalendarText.longDate(selected) }
@@ -935,22 +947,26 @@ internal fun DaySummary(ui: CalendarUi, altCalendars: List<AltCalendar>, hijriAd
             .filter { it.isNotEmpty() }
             .joinToString(" · ")
     }
-    Column(
+    Row(
         Modifier
             .fillMaxWidth()
             .padding(top = 2.dp, bottom = 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            "$dateText · $relativeText",
-            color = kb.modifierKeyText,
-            fontSize = 12.sp,
-            fontWeight = FontWeight.Medium,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        if (altText.isNotEmpty()) {
-            Text(altText, color = kb.secondaryText, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Column(Modifier.weight(1f)) {
+            Text(
+                "$dateText · $relativeText",
+                color = kb.modifierKeyText,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Medium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (altText.isNotEmpty()) {
+                Text(altText, color = kb.secondaryText, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
         }
+        if (onThisDay != null) OnThisDayPill(onThisDay, Modifier.padding(start = 6.dp))
     }
 }
 
@@ -1400,6 +1416,7 @@ private fun AgendaFace(state: KeyboardUiState, ui: CalendarUi, animate: Boolean,
         days.getOrNull(index)?.let { act(CalendarAction.SelectDay(it)) }
     }
     val focusedRow = state.focusedIndex(FocusRegion.RESULTS)
+    val onThisDay = onThisDayAction(state, act)
 
     Box(
         Modifier
@@ -1516,6 +1533,7 @@ private fun AgendaFace(state: KeyboardUiState, ui: CalendarUi, animate: Boolean,
                                     ) { act(CalendarAction.OpenEvent(e)) }
                                 }
                             }
+                            if (open && onThisDay != null) OnThisDayPill(onThisDay)
                         }
                     }
                 }

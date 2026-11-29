@@ -225,6 +225,13 @@ enum class NetSource(
     INVITES("invites", ToolbarTool.CALENDAR),
 
     /**
+     * The events of the past on a calendar day (#1589), from Wikimedia's "On
+     * this day" feed. The month, the day and the language are all it is sent,
+     * and only when the user opens a day.
+     */
+    ON_THIS_DAY("on_this_day", ToolbarTool.CALENDAR),
+
+    /**
      * A plugin's `wm.http` request (API 5): only to a host its manifest
      * lists, only after the user granted it the network. The route keeps the
      * plugin's id, so the log says which plugin asked.

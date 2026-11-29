@@ -23,6 +23,8 @@
     <string name="servers_endpoint_invalid">Not an address yet. Until it is, the keyboard uses %1$s</string>
     <!-- %1$s is https://{lang}.wikipedia.org. Keep {lang} as it is. -->
     <string name="servers_wikipedia_hint">Leave empty for %1$s. {lang} stands for the language that you search in</string>
+    <!-- %1$s is https://{lang}.wikipedia.org/api/rest_v1. Keep {lang} as it is. -->
+    <string name="servers_wikipedia_feed_hint">Leave empty for %1$s. {lang} stands for the language of the events</string>
 
     <!-- Section titles on the Servers screen. -->
     <string name="servers_section_downloads">Downloads</string>
@@ -58,6 +60,7 @@
     <string name="servers_unsplash">Unsplash</string>
     <string name="servers_pexels">Pexels</string>
     <string name="servers_wikipedia">Wikipedia or another MediaWiki</string>
+    <string name="servers_wikipedia_feed">On this day, in the calendar</string>
     <string name="servers_dictionary_api">Free Dictionary API</string>
     <string name="servers_urban_dictionary">Urban Dictionary</string>
     <string name="servers_datamuse">Datamuse (synonyms)</string>

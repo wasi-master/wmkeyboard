@@ -112,7 +112,7 @@ internal fun DayFace(state: KeyboardUiState, ui: CalendarUi, act: (CalendarActio
             .fillMaxSize()
             .padding(horizontal = 10.dp, vertical = 2.dp),
     ) {
-        DaySummary(ui, altCalendars, tool.hijriAdjustDays)
+        DaySummary(ui, altCalendars, tool.hijriAdjustDays, onThisDayAction(state, act))
         ui.error?.let { e ->
             Banner(errorText(e), stringResource(R.string.ime_calendar_done)) { act(CalendarAction.ErrorDismiss) }
         }

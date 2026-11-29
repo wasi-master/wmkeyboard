@@ -96,9 +96,10 @@ object RatesImport {
      *
      * Not every source [read] understands is here. CoinGecko prices coins
      * only, and its terms want a stored price refreshed within a day, which a
-     * pasted one never is. Coinbase's market data terms do not grant keeping
-     * its data this way. The four listed do: currency-api is CC0, Frankfurter
-     * is free software over the European Central Bank's open rates,
+     * pasted one never is. Coinbase is left out because its market data terms
+     * could not be read to check that they allow keeping the data. The four
+     * listed allow it: currency-api is CC0, Frankfurter is free software over
+     * the European Central Bank's open rates,
      * ExchangeRate-API's terms let its users store and reuse what they
      * retrieve, and AllRatesToday's open endpoint asks for nothing from an app
      * that does not publish the rates.
