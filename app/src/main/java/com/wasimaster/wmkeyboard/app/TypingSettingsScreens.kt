@@ -43,6 +43,7 @@ import com.wasimaster.wmkeyboard.core.tools.DefaultLeader
 import com.wasimaster.wmkeyboard.core.tools.DefaultToolLetters
 import com.wasimaster.wmkeyboard.core.tools.KeyChord
 import com.wasimaster.wmkeyboard.core.tools.LeaderTrigger
+import com.wasimaster.wmkeyboard.core.tools.NoteLineJoin
 import com.wasimaster.wmkeyboard.core.tools.ReservedChords
 import com.wasimaster.wmkeyboard.core.tools.ReservedLetters
 import com.wasimaster.wmkeyboard.core.tools.TapModifier
@@ -2107,6 +2108,7 @@ internal fun TypingSmartChipsSettings(
     val coloursOn = settings.watch { it.smartChips.colours }
     val repeatsOn = settings.watch { it.smartChips.repeats }
     val contactsOn = settings.watch { it.smartChips.contacts }
+    val noteLinesOn = settings.watch { it.smartChips.noteLines }
     // The keyboard gates on the usable set, so the banners ask the same one.
     val usable = settings.watch { usableTools(it) }
     SettingsGroup(stringResource(R.string.typing_group_smart_chips_title)) {
@@ -2327,10 +2329,33 @@ internal fun TypingSmartChipsSettings(
                 ToggleSetting(
                     R.string.typing_smart_note_lines_title,
                     stringResource(R.string.typing_smart_note_lines_subtitle),
-                    settings.watch { it.smartChips.noteLines },
+                    noteLinesOn,
                     info = stringResource(R.string.typing_smart_note_lines_info),
                     default = SettingsDefaults.smartChips.noteLines,
                 ) { scope.launch { repository.setSmartChipNoteLines(it) } }
+            }
+            item(visible = noteLinesOn, level = SettingLevel.STANDARD) {
+                ChoiceSetting(
+                    title = R.string.typing_smart_note_line_join_title,
+                    subtitle = stringResource(R.string.typing_smart_note_line_join_subtitle),
+                    options = listOf(
+                        NoteLineJoin.OWN_LINE to stringResource(R.string.typing_smart_note_line_join_own),
+                        NoteLineJoin.SAME_LINE to stringResource(R.string.typing_smart_note_line_join_same),
+                        NoteLineJoin.AS_IN_NOTE to stringResource(R.string.typing_smart_note_line_join_note),
+                    ),
+                    selected = settings.watch { it.smartChips.noteLineJoin },
+                    onChange = { scope.launch { repository.setSmartChipNoteLineJoin(it) } },
+                    default = SettingsDefaults.smartChips.noteLineJoin,
+                    info = stringResource(R.string.typing_smart_note_line_join_info),
+                )
+            }
+            item(visible = noteLinesOn, level = SettingLevel.STANDARD) {
+                TextFieldSetting(
+                    label = stringResource(R.string.typing_smart_note_line_marks_title),
+                    value = settings.watch { it.smartChips.noteLineMarks },
+                    hint = stringResource(R.string.typing_smart_note_line_marks_hint),
+                    default = SettingsDefaults.smartChips.noteLineMarks,
+                ) { repository.setSmartChipNoteLineMarks(it) }
             }
             // The same text typed a few times in a row → the Text repeat tool,
             // opened on it with the count already set.

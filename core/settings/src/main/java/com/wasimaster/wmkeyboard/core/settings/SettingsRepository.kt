@@ -51,6 +51,7 @@ import com.wasimaster.wmkeyboard.core.icons.LibraryAddResult
 import com.wasimaster.wmkeyboard.core.icons.IconPackStore
 import com.wasimaster.wmkeyboard.core.icons.RasterIcons
 import com.wasimaster.wmkeyboard.core.dictionaries.DictionaryCatalog
+import com.wasimaster.wmkeyboard.core.tools.NoteLineJoin
 import com.wasimaster.wmkeyboard.core.tools.QrCodeGen
 import com.wasimaster.wmkeyboard.core.tools.TextRepeat
 import com.wasimaster.wmkeyboard.core.tools.SearchTrigger
@@ -6840,6 +6841,13 @@ data class SmartChipSettings(
      * after it (#1099). Off by default: it reads every unlocked note.
      */
     val noteLines: Boolean = false,
+    /**
+     * Characters that end a line for [noteLines] besides a line break, such
+     * as ".;", when a space or the line's end follows; none by default.
+     */
+    val noteLineMarks: String = "",
+    /** Where [noteLines] puts the next line. */
+    val noteLineJoin: NoteLineJoin = NoteLineJoin.OWN_LINE,
 )
 
 /**
@@ -15089,6 +15097,8 @@ class SettingsRepository(private val context: Context) {
         private val SMART_CHIP_KEEP_TEXT = booleanPreferencesKey("smart_chip_keep_text")
         private val SMART_CHIP_REPEATS = booleanPreferencesKey("smart_chip_repeats")
         private val SMART_CHIP_NOTE_LINES = booleanPreferencesKey("smart_chip_note_lines")
+        private val SMART_CHIP_NOTE_LINE_MARKS = stringPreferencesKey("smart_chip_note_line_marks")
+        private val SMART_CHIP_NOTE_LINE_JOIN = stringPreferencesKey("smart_chip_note_line_join")
         private val SMART_CHIP_SEARCH_TRIGGERS = booleanPreferencesKey("smart_chip_search_triggers")
         private val SMART_CHIP_SEARCH_TRIGGER_LIST = stringPreferencesKey("smart_chip_search_trigger_list")
         private val SMART_CHIP_REPEAT_AFTER = intPreferencesKey("smart_chip_repeat_after")
@@ -18068,6 +18078,10 @@ class SettingsRepository(private val context: Context) {
             searchTriggerList = p[SMART_CHIP_SEARCH_TRIGGER_LIST]?.let(SearchTriggers::decode)
                 ?: defaults.smartChips.searchTriggerList,
             noteLines = p[SMART_CHIP_NOTE_LINES] ?: defaults.smartChips.noteLines,
+            noteLineMarks = p[SMART_CHIP_NOTE_LINE_MARKS] ?: defaults.smartChips.noteLineMarks,
+            noteLineJoin = p[SMART_CHIP_NOTE_LINE_JOIN]
+                ?.let { runCatching { NoteLineJoin.valueOf(it) }.getOrNull() }
+                ?: defaults.smartChips.noteLineJoin,
         )
 
     private fun readSelectionMacros(p: Preferences, defaults: KeyboardSettings) =
@@ -29214,6 +29228,12 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setSmartChipNoteLines(value: Boolean) =
         editPrefs { it[SMART_CHIP_NOTE_LINES] = value }
+
+    suspend fun setSmartChipNoteLineMarks(value: String) =
+        editPrefs { it[SMART_CHIP_NOTE_LINE_MARKS] = value }
+
+    suspend fun setSmartChipNoteLineJoin(value: NoteLineJoin) =
+        editPrefs { it[SMART_CHIP_NOTE_LINE_JOIN] = value.name }
 
     suspend fun setSearchTriggers(value: Boolean) =
         editPrefs { it[SMART_CHIP_SEARCH_TRIGGERS] = value }

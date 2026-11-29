@@ -568,6 +568,14 @@
     <string name="typing_smart_note_lines_title">Lines from your notes</string>
     <string name="typing_smart_note_lines_subtitle">Type the first words of a line in a note and the strip offers the line, then the line after it</string>
     <string name="typing_smart_note_lines_info">Type the first few words of a line from one of your notes and the strip offers the whole line. Tap it and the line goes in, and the strip offers the next line of the note, so a quote, a poem or a set of steps goes in one line at a time. Typing a whole line yourself, or pressing Enter after it, offers the next line too. It takes at least ten characters and two words, case and spacing aside, so a short word typed in a chat never pulls a line out of a note. Locked notes, archived notes and the trash are never read. Off by default.</string>
+    <string name="typing_smart_note_line_join_title">Next line goes in</string>
+    <string name="typing_smart_note_line_join_subtitle">Where a tap on the chip puts the line after the one in the field</string>
+    <string name="typing_smart_note_line_join_own">On its own line</string>
+    <string name="typing_smart_note_line_join_same">On the same line</string>
+    <string name="typing_smart_note_line_join_note">As in the note</string>
+    <string name="typing_smart_note_line_join_info">On its own line starts a new line first. On the same line puts a space between the two. As in the note puts a space between two parts of one line of the note, cut by your own marks, and starts a new line everywhere else. The mark that ended the first part goes in before the next one. On the same line, a line of a note counts even when other text comes before it in the field.</string>
+    <string name="typing_smart_note_line_marks_title">Also end a line at</string>
+    <string name="typing_smart_note_line_marks_hint">Type the marks, such as . or ;. A mark counts only before a space or the end of a line, so wmkeyboard.pages and tl;dr stay whole. Each list item is always a line.</string>
     <string name="typing_smart_apps_info">Type the full name of an app on your phone, such as WhatsApp or Google Maps, in any case. The strip then shows a chip that opens the app. The name that you typed stays in the text. Names shorter than three letters, and names that two apps share, never raise a chip. Each name is offered one time in each text field. Off by default, because many app names are everyday words.</string>
     <string name="typing_smart_contacts_title">Call or text a contact</string>
     <string name="typing_smart_contacts_subtitle">Type the name of a contact and the strip offers to call or text that person</string>

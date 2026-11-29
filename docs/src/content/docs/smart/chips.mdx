@@ -160,9 +160,16 @@ The switch is **off** by default, because plenty of app names are everyday words
 
 <SettingsPath path="Typing / Smart chips / Lines from your notes" />
 
-Type the first few words of a line from one of your [notes](/tools/notes/) and the strip offers the whole line, with the words you typed on the left and the line on the right. Tap it and the line takes the place of those words, written the way the note has it. The strip then offers the line after it in the note, which a tap puts on a line of its own, and so on down the note, so a poem, a speech or a set of steps goes into a chat one line at a time. Typing a whole line yourself works too, and so does pressing Enter after one: the chip then offers the next line without a line break before it. Blank lines in the note are skipped.
+Type the first few words of a line from one of your [notes](/tools/notes/) and the strip offers the whole line, with the words you typed on the left and the line on the right. Tap it and the line takes the place of those words, written the way the note has it. The strip then offers the line after it in the note, which a tap puts on a line of its own, and so on down the note, so a poem, a speech or a set of steps goes into a chat one line at a time. Typing a whole line yourself works too, and so does pressing Enter after one: the chip then offers the next line without a line break before it. Blank lines in the note are skipped, and so are lists' marks: each item of a list is a line of its own, and goes in without its `- `.
 
 The words are matched without regard to case or spacing, and a list, task, quote or heading mark at the start of a note's line (`- `, `1. `, `- [ ] `, `> `, `# `) is left out of both the match and the line that goes in. The start you type has to be on a line of its own in the field, ten characters long and two words at least, so a short word in a chat never pulls a line out of a note. When several notes have a line that starts the same way, the first note in your list wins, so a pinned note comes first. The gear on the chip opens Notes; the words you typed stay.
+
+Two settings show under the switch while it is on:
+
+- **Next line goes in** says where a tap puts the line after one already in the field: **On its own line** (the default), **On the same line**, with a space between the two, or **As in the note**. As in the note puts a space only between two parts of one line of the note, cut by your own marks, and starts a new line everywhere else. On the same line also offers the next line when other text comes before the last one in the field.
+- **Also end a line at** takes marks of your own, such as `.` and `;`, typed one after another with or without spaces. Each ends a line of the note as a line break does, but only with a space or the end of the line after it, so `wmkeyboard.pages` and `tl;dr` stay whole. The mark stays off the part it ends and goes in with the next part, so `The next line comes straight up` is followed by `; its gear opens Notes`. If you typed the mark already, it isn't typed twice. The last part of a note keeps its mark. These marks also say where the start you type begins, so it can come after a `;` and a space as well as at the start of a line. Empty by default, so only line breaks count.
+
+A short line, under ten characters or one word, never raises the chip by itself. When the lines before it in the note are in the field too, it does, so a short line in a poem doesn't stop the quote.
 
 Locked notes, archived notes and the trash are never read. The switch is **off** by default.
 
@@ -243,6 +250,8 @@ Each detector has guards against the shapes of text that look like a trigger but
 - **Call or text a contact**: default **off**. Needs the contacts permission. See [Calling or texting a contact](#calling-or-texting-a-contact).
 - **Open an app by name**: default **off**. See [Opening an app by name](#opening-an-app-by-name).
 - **Lines from your notes**: default **off**. See [Lines from your notes](#lines-from-your-notes).
+- **Next line goes in**: default **On its own line**. Only shown while Lines from your notes is on. On its own line, On the same line or As in the note.
+- **Also end a line at**: empty by default. Only shown while Lines from your notes is on.
 - **Message with**: default **Messages (SMS)**. Only shown while Call or text a contact is on. Messages (SMS), WhatsApp, Telegram, Signal or Ask every time.
 - **Repeated text**: default **on**. See [Repeated text](#repeated-text).
 - **Chip after this many repeats**: 2 to 6, default **3**. Shown while Repeated text is on; the same row lives on the Text repeat tool's page.

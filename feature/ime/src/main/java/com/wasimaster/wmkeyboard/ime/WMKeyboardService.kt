@@ -31277,31 +31277,42 @@ open class WMKeyboardService : InputMethodService() {
             noteLines = noteLinesFor(state),
         )
 
-    /** The notes' lines for the note-line chip (#1099), with the notes file's stamp they were read at. */
+    /** The notes' lines for the note-line chip (#1099), with the notes file's stamp and the settings they were read at. */
     @Volatile
-    private var noteLinesCache: Pair<Long, com.wasimaster.wmkeyboard.core.tools.NoteLines>? = null
+    private var noteLinesCache: Pair<NoteLinesKey, com.wasimaster.wmkeyboard.core.tools.NoteLines>? = null
+
+    /** What the note-line chip's lines depend on: the notes, the marks that end a line and where the next one goes. */
+    private data class NoteLinesKey(
+        val stamp: Long,
+        val marks: String,
+        val join: com.wasimaster.wmkeyboard.core.tools.NoteLineJoin,
+    )
+
     private var noteLinesJob: Job? = null
 
     /**
      * The lines of the unlocked notes for [SmartSuggest.Context.noteLines], or
      * null while that chip is off. Read again off the main thread whenever the
-     * notes file changes; the chip uses the lines it has until then, and the
+     * notes file or the chip's settings change; the chip uses the lines it has until then, and the
      * strip is read again once the new ones are in.
      */
     private fun noteLinesFor(state: KeyboardUiState): com.wasimaster.wmkeyboard.core.tools.NoteLines? {
         if (!state.settings.smartChips.noteLines || !userUnlocked || !state.settings.extensionOn(Extension.NOTES)) return null
-        val stamp = noteStore.lastModified()
+        val chips = state.settings.smartChips
+        val key = NoteLinesKey(noteStore.lastModified(), chips.noteLineMarks, chips.noteLineJoin)
         val cached = noteLinesCache
-        if (cached?.first != stamp && noteLinesJob?.isActive != true) {
+        if (cached?.first != key && noteLinesJob?.isActive != true) {
             noteLinesJob = serviceScope.launch {
                 val lines = withContext(Dispatchers.Default) {
                     com.wasimaster.wmkeyboard.core.tools.NoteLines.build(
                         noteStore.items(com.wasimaster.wmkeyboard.core.notes.NoteFilter(includeLocked = false))
                             .filterNot { it.locked }
                             .map { it.displayTitle() to com.wasimaster.wmkeyboard.core.notes.rich.NoteMarkup.strip(it.body) },
+                        marks = key.marks,
+                        join = key.join,
                     )
                 }
-                noteLinesCache = stamp to lines
+                noteLinesCache = key to lines
                 refreshSmartSuggestion()
             }
         }
