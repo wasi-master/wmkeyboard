@@ -1807,6 +1807,13 @@ data class TranslateUi(
      */
     val stale: Boolean = false,
     /**
+     * The translation is being typed into the field as it changes (#1624), so
+     * Insert and Replace have nothing to do. False for text the panel opened
+     * on, and once something else changed the field around what was typed:
+     * until the box is empty again.
+     */
+    val liveTyping: Boolean = false,
+    /**
      * The source language the user picked for this visit to the panel, as a
      * picker code, or "" to detect it. Session state on purpose: a wrong
      * detection is a fact about one piece of text, not a preference.
@@ -1864,7 +1871,13 @@ data class TranslateUi(
  * would quietly put the source chip back on detect.
  */
 fun TranslateUi.cleared(): TranslateUi =
-    TranslateUi(selection = selection, sourceOverride = sourceOverride, models = models, module = module)
+    TranslateUi(
+        selection = selection,
+        liveTyping = liveTyping,
+        sourceOverride = sourceOverride,
+        models = models,
+        module = module,
+    )
 
 /**
  * Grammar strip state. Like translate, the strip follows the focused field:

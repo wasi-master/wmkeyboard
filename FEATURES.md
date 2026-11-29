@@ -1986,6 +1986,8 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Line structure survives — Each line translated on its own, blank lines and indentation put back
     - Translators released with the panel — And on memory pressure; a loaded pair is tens of MB
     - Insert vs Replace text — Replace swaps the whole field's contents
+    - Type the translation into the text field — Off by default; typed at the cursor and rewritten word by word while it still sits in front of the cursor, taken out when the box is emptied, and the box empties when the app's field does
+    - Small panel while typing — Off by default; language chips in the header and a two-line box, plus the result and buttons only while they are needed
     - Debounced re-translate — ~400ms after typing stops; immediate on return or target change
     - 2500-character cap — Silently truncated before sending
     - Never reads the field — Only what you type into the panel is sent

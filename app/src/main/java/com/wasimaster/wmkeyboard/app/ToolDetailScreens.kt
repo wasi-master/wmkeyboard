@@ -2805,6 +2805,25 @@ internal fun ToolDetailSettings(
             WmTranslateLinkGroup()
             SettingsGroup(stringResource(R.string.tooldetail_options_group)) {
                 item { TranslateLanguageSetting(repository, settings) }
+                // Issue #1624: no Insert to press, and half the height while typing.
+                item {
+                    ToggleSetting(
+                        R.string.tooldetail_translate_type_into_field_title,
+                        stringResource(R.string.tooldetail_translate_type_into_field_subtitle),
+                        settings.watch { it.translate.typeIntoField },
+                        default = SettingsDefaults.translate.typeIntoField,
+                        info = stringResource(R.string.tooldetail_translate_type_into_field_info),
+                    ) { scope.launch { repository.setTranslateTypeIntoField(it) } }
+                }
+                item {
+                    ToggleSetting(
+                        R.string.tooldetail_translate_small_panel_title,
+                        stringResource(R.string.tooldetail_translate_small_panel_subtitle),
+                        settings.watch { it.translate.smallPanel },
+                        default = SettingsDefaults.translate.smallPanel,
+                        info = stringResource(R.string.tooldetail_translate_small_panel_info),
+                    ) { scope.launch { repository.setTranslateSmallPanel(it) } }
+                }
                 item {
                     ToggleSetting(
                         R.string.tooldetail_translate_clear_on_insert_title,

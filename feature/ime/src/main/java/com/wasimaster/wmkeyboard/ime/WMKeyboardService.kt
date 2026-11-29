@@ -9674,7 +9674,12 @@ open class WMKeyboardService : InputMethodService() {
             it.copy(
                 mediaQuery = if (bare) query else it.mediaQuery,
                 mediaSearchActive = if (bare) windowOnScreen && wantsBox else it.mediaSearchActive,
-                translate = if (panel == PanelMode.TRANSLATE) carried?.ui ?: TranslateUi() else it.translate,
+                // Only the keyboard's own panel types as it translates (#1624).
+                translate = if (panel == PanelMode.TRANSLATE) {
+                    (carried?.ui ?: TranslateUi()).copy(liveTyping = false)
+                } else {
+                    it.translate
+                },
             )
         }
         if (panel == PanelMode.TRANSLATE) watchTranslateModels()
@@ -10522,6 +10527,8 @@ open class WMKeyboardService : InputMethodService() {
 
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         trace(ImeTrace.START_INPUT_VIEW) { startInputView(info, restarting) }
+        // A chat app may restart its box as the message goes, with no caret to report.
+        if (restarting) followLiveTranslation(expectedSelStart, expectedSelEnd)
         // A field the trackpad's mouse was left up over gets it back (#1411).
         resumeTrackpadPointer()
         tellGlobeOpensEmoji()
@@ -11082,7 +11089,13 @@ open class WMKeyboardService : InputMethodService() {
                 // another one abandons it rather than resuming half-typed.
                 typingTest = TypingTestUi(),
                 // The floating box's Translate is not the field's (#1155): it keeps its translation.
-                translate = if (it.appletPanel == PanelMode.TRANSLATE) it.translate else TranslateUi(),
+                // So does the panel's over a restart, along with the box's text above: some apps
+                // restart the field for each text typed into it (#1624).
+                translate = if (it.appletPanel == PanelMode.TRANSLATE || (restarting && it.panel == PanelMode.TRANSLATE)) {
+                    it.translate
+                } else {
+                    TranslateUi()
+                },
                 grammar = GrammarUi(available = grammarAvailable || grammarProbePending()),
                 composingPreview = "",
                 suggestions = emptyList(),
@@ -11839,6 +11852,8 @@ open class WMKeyboardService : InputMethodService() {
         // text around a caret, so it follows every update and not only the
         // settled-caret branch above.
         refreshSelectionMacros(newSelStart, newSelEnd)
+        // Last, since it may empty the box over the field (#1624).
+        followLiveTranslation(newSelStart, newSelEnd)
     }
 
     /**
@@ -22670,7 +22685,12 @@ open class WMKeyboardService : InputMethodService() {
                 PanelMode.APP_LAUNCHER -> it.copy(launcherView = s.launcherView, launcherDetail = s.launcherDetail)
                 PanelMode.CALCULATOR -> it.copy(calcExpression = s.calcExpression)
                 PanelMode.UNIT_CONVERT, PanelMode.CURRENCY -> it.copy(converterValue = s.converterValue)
-                PanelMode.TRANSLATE -> it.copy(translate = s.translate, mediaQuery = s.mediaQuery, mediaSearchActive = s.mediaSearchActive)
+                PanelMode.TRANSLATE -> it.copy(
+                    // What it was typing into the field (#1624) is finished with.
+                    translate = s.translate.copy(liveTyping = false),
+                    mediaQuery = s.mediaQuery,
+                    mediaSearchActive = s.mediaSearchActive,
+                )
                 PanelMode.WEB_SEARCH, PanelMode.WIKIPEDIA, PanelMode.QR_GEN ->
                     it.copy(mediaQuery = s.mediaQuery, mediaSearchActive = s.mediaSearchActive)
                 else -> it
@@ -40215,6 +40235,7 @@ open class WMKeyboardService : InputMethodService() {
                     prefillTranslateFromSelection()
                     prefillTranslateFromCaret()
                 }
+                beginLiveTranslation()
             }
             PanelMode.PLUGINS -> if (!pluginReturnShown()) {
                 openPluginList()
@@ -53357,6 +53378,8 @@ open class WMKeyboardService : InputMethodService() {
         explicit: Boolean = false,
     ) {
         val asked = _uiState.value
+        // An emptied box takes what it typed out of the field at once (#1624).
+        if (asked.mediaQuery.isBlank()) typeLiveTranslation()
         val manual = asked.settings.translate.manual
         if (manual && !explicit) {
             markTranslateStale(force || targetOverride != null || engineOverride != null)
@@ -53427,7 +53450,112 @@ open class WMKeyboardService : InputMethodService() {
                 val moved = manual && it.mediaQuery.trim() != source
                 it.copy(translate = outcome(it.translate).copy(stale = moved))
             }
+            typeLiveTranslation()
         }
+    }
+
+    /**
+     * What Translate has typed into the field and is keeping in step with its
+     * box (#1624), and the field that has it; empty while it has typed nothing.
+     */
+    private var liveTranslation = ""
+    private var liveTranslationField = ""
+
+    /**
+     * Whether Translate may type into the field as it translates (#1624): the
+     * setting is on, the keyboard's own panel is up, not the floating box, and
+     * the field under it is an ordinary one.
+     */
+    private fun liveTranslationAllowed(): Boolean {
+        val state = _uiState.value
+        return state.settings.translate.typeIntoField && state.panel == PanelMode.TRANSLATE &&
+            currentInputConnection != null && !currentInputEditorInfo.isSecureField() && !isNullField()
+    }
+
+    private fun setLiveTyping(on: Boolean) {
+        if (_uiState.value.translate.liveTyping == on) return
+        _uiState.update { it.copy(translate = it.translate.copy(liveTyping = on)) }
+    }
+
+    /**
+     * Translate has just opened (#1624). Opened on an empty box, what is typed
+     * there goes into the field. Text it opened on, a selection or the word at
+     * the caret, is often there to be read, so it stays in the panel with
+     * Insert and Replace until the box is emptied.
+     */
+    private fun beginLiveTranslation() {
+        liveTranslation = ""
+        setLiveTyping(_uiState.value.mediaQuery.isBlank() && liveTranslationAllowed())
+    }
+
+    /**
+     * Brings the field up to date with the translation on screen (#1624), or
+     * takes out what was typed there once the box is empty. A translation on
+     * its way, out of date or failed leaves the field as it is.
+     */
+    private fun typeLiveTranslation() {
+        val state = _uiState.value
+        if (state.panel != PanelMode.TRANSLATE) return
+        val ui = state.translate
+        if (state.mediaQuery.isBlank()) {
+            if (ui.liveTyping) writeLiveTranslation("")
+            liveTranslation = ""
+            setLiveTyping(liveTranslationAllowed())
+            return
+        }
+        if (!ui.liveTyping || ui.translating || ui.stale || ui.error != null || ui.translated.isEmpty()) return
+        writeLiveTranslation(ui.translated)
+    }
+
+    /**
+     * Makes what Translate typed into the field read [wanted] (#1624). Only
+     * while it is still right in front of the caret in the same field, with
+     * nothing selected: text typed after it, a caret moved away or a field
+     * changed by its app leave everything as it stands, and the panel goes
+     * back to Insert and Replace until its box is emptied.
+     */
+    private fun writeLiveTranslation(wanted: String) {
+        val typed = liveTranslation
+        val edit = liveTranslationEdit(typed, wanted) ?: return
+        val ic = currentInputConnection
+        val field = geminiFieldKey()
+        val inPlace = ic != null && ic.getSelectedText(0).isNullOrEmpty() &&
+            (typed.isEmpty() || (field == liveTranslationField &&
+                ic.getTextBeforeCursor(typed.length, 0)?.toString() == typed))
+        if (ic == null || !inPlace) {
+            liveTranslation = ""
+            setLiveTyping(false)
+            return
+        }
+        // A word typed before the panel opened is committed as typed, once.
+        if (typed.isEmpty()) commitComposing(ic, autocorrect = false)
+        ic.finishComposingText()
+        revision = null
+        composing = StringBuilder()
+        ic.beginBatchEdit()
+        if (edit.delete > 0) ic.deleteSurroundingText(edit.delete, 0)
+        if (edit.insert.isNotEmpty()) ic.commitText(edit.insert, 1)
+        ic.endBatchEdit()
+        liveTranslation = wanted
+        liveTranslationField = field
+    }
+
+    /**
+     * The field moved while Translate had typed into it (#1624). A field that
+     * is now empty is a message that was sent, so the box is emptied for the
+     * next one; left alone, the next word typed would put the sent message
+     * into the field again. A read the app did not answer is not an empty field.
+     */
+    private fun followLiveTranslation(selStart: Int, selEnd: Int) {
+        if (liveTranslation.isEmpty() || selStart > 0 || selEnd > 0) return
+        val state = _uiState.value
+        if (state.panel != PanelMode.TRANSLATE || !state.translate.liveTyping) return
+        val ic = currentInputConnection ?: return
+        val before = ic.getTextBeforeCursor(1, 0) ?: return
+        val after = ic.getTextAfterCursor(1, 0) ?: return
+        if (before.isNotEmpty() || after.isNotEmpty()) return
+        liveTranslation = ""
+        clearTranslateBox()
     }
 
     /**
@@ -53920,6 +54048,8 @@ open class WMKeyboardService : InputMethodService() {
                 ),
             )
         }
+        // What it had typed into the field goes with the box's text (#1624).
+        typeLiveTranslation()
     }
 
     /**
@@ -59678,7 +59808,8 @@ open class WMKeyboardService : InputMethodService() {
         // Translate in the floating box (#1155) takes the selection there.
         val boxed = panel == PanelMode.TRANSLATE && _uiState.value.toolUp(PanelMode.TRANSLATE)
         if (_uiState.value.panel != panel && !boxed) return
-        _uiState.update { it.copy(mediaQuery = query) }
+        // Text a selection brought is shown, not typed (#1624).
+        _uiState.update { it.copy(mediaQuery = query, translate = it.translate.copy(liveTyping = false)) }
         runMediaSearch()
     }
 

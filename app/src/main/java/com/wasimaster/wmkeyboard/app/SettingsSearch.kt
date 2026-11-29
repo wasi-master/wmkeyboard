@@ -2821,6 +2821,16 @@ private fun SearchStrings.toolPageRowsB(): List<SettingsSearchEntry> = listOfNot
     toolEntry(ToolbarTool.TRANSLATE, R.string.toolai_translate_into_title, R.string.toolai_translate_into_subtitle),
     toolEntry(
         ToolbarTool.TRANSLATE,
+        R.string.tooldetail_translate_type_into_field_title,
+        R.string.tooldetail_translate_type_into_field_subtitle,
+    ),
+    toolEntry(
+        ToolbarTool.TRANSLATE,
+        R.string.tooldetail_translate_small_panel_title,
+        R.string.tooldetail_translate_small_panel_subtitle,
+    ),
+    toolEntry(
+        ToolbarTool.TRANSLATE,
         R.string.tooldetail_translate_clear_on_insert_title,
         R.string.tooldetail_translate_clear_on_insert_subtitle,
     ),

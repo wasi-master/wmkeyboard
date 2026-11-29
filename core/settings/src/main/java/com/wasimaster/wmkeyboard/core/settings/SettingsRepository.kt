@@ -969,6 +969,18 @@ data class TranslateSettings(
      * opens on its empty box, and nothing from the field is read.
      */
     val wordAtCaret: Boolean = false,
+    /**
+     * The translation is typed into the field as the box is typed in, and
+     * rewritten there as it changes (#1624), with no Insert to press. Off by
+     * default: the translation stays in the panel until it is inserted.
+     */
+    val typeIntoField: Boolean = false,
+    /**
+     * While its box is typed in, the panel is about half as tall (#1624): the
+     * language chips move into its header, and the translation and its
+     * buttons go while [typeIntoField] is typing. Off by default.
+     */
+    val smallPanel: Boolean = false,
     /** DeepL, the user's own opt-in service (see [DeepLSettings]). Issue #331. */
     val deepl: DeepLSettings = DeepLSettings(),
     /** A translation server the user runs (see [TranslateServerSettings]). Issue #435. */
@@ -14879,6 +14891,8 @@ class SettingsRepository(private val context: Context) {
         private val TRANSLATE_CLEAR_ON_INSERT = booleanPreferencesKey("translate_clear_on_insert")
         private val TRANSLATE_MANUAL = booleanPreferencesKey("translate_manual")
         private val TRANSLATE_WORD_AT_CARET = booleanPreferencesKey("translate_word_at_caret")
+        private val TRANSLATE_TYPE_INTO_FIELD = booleanPreferencesKey("translate_type_into_field")
+        private val TRANSLATE_SMALL_PANEL = booleanPreferencesKey("translate_small_panel")
         private val TRANSLATE_LIVE_DELAY_MS = intPreferencesKey("translate_live_delay_ms")
         private val TRANSLATE_HINT_REPLACES = booleanPreferencesKey("translate_hint_replaces")
         private val DEEPL_API_KEY = stringPreferencesKey("deepl_api_key")
@@ -17954,6 +17968,8 @@ class SettingsRepository(private val context: Context) {
                 .coerceIn(TRANSLATE_LIVE_DELAY_RANGE),
             hintReplaces = p[TRANSLATE_HINT_REPLACES] ?: defaults.translate.hintReplaces,
             wordAtCaret = p[TRANSLATE_WORD_AT_CARET] ?: defaults.translate.wordAtCaret,
+            typeIntoField = p[TRANSLATE_TYPE_INTO_FIELD] ?: defaults.translate.typeIntoField,
+            smallPanel = p[TRANSLATE_SMALL_PANEL] ?: defaults.translate.smallPanel,
             deepl = DeepLSettings(
                 apiKey = p[DEEPL_API_KEY] ?: defaults.translate.deepl.apiKey,
                 endpoint = p[DEEPL_ENDPOINT] ?: defaults.translate.deepl.endpoint,
@@ -28601,6 +28617,14 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setTranslateWordAtCaret(value: Boolean) =
         editPrefs { it[TRANSLATE_WORD_AT_CARET] = value }
+
+    /** [TranslateSettings.typeIntoField]. */
+    suspend fun setTranslateTypeIntoField(value: Boolean) =
+        editPrefs { it[TRANSLATE_TYPE_INTO_FIELD] = value }
+
+    /** [TranslateSettings.smallPanel]. */
+    suspend fun setTranslateSmallPanel(value: Boolean) =
+        editPrefs { it[TRANSLATE_SMALL_PANEL] = value }
 
     suspend fun setDeepLApiKey(value: String) =
         editPrefs { it[DEEPL_API_KEY] = value.trim() }
