@@ -1202,6 +1202,16 @@ private val bundledAttributions: List<Attribution> = buildList {
             "https://github.com/github/gemoji",
         ),
     )
+    // Dates and names built into assets/holidays/ by scripts/build_holidays.py.
+    add(
+        Attribution(
+            "holidays",
+            R.string.about_bundled_holidays_used,
+            "Copyright (c) Vacanza Team and individual contributors, dr-prodigy, 2017-2023, ryanss, 2014-2017",
+            "MIT", "mit-holidays.txt",
+            "https://github.com/vacanza/holidays",
+        ),
+    )
     add(
         Attribution(
             "BanglaTLit",

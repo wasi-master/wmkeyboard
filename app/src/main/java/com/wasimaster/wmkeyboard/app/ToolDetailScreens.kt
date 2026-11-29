@@ -1443,6 +1443,7 @@ internal fun ToolDetailSettings(
                     ) { scope.launch { repository.setHijriAdjustDays(it.roundToInt()) } }
                 }
             }
+            CalendarHolidaysGroup(repository, settings)
             CalendarNewEventRows(repository, settings)
             WmCalendarLinkGroup()
             // The forecast is fetched, so the offline build leaves the group out.

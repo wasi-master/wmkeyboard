@@ -3890,6 +3890,12 @@ data class CalendarToolSettings(
     val swipeChangesView: Boolean = false,
     /** The header's view pill reads Month, Agenda, Day rather than Month, Day, Agenda (#1445). */
     val agendaInMiddle: Boolean = false,
+    /** Holidays of [holidayCountry] in the month, day and agenda (#1589). Off by default. */
+    val holidays: Boolean = false,
+    /** The country they are for, as a two-letter code; blank is the phone's own region. */
+    val holidayCountry: String = "",
+    /** Its religious and optional days as well as its public holidays. */
+    val otherHolidays: Boolean = true,
     /** The accounts an event can be published to as an online invitation (#1274). */
     val invites: InviteSettings = InviteSettings(),
 )
@@ -14639,6 +14645,9 @@ class SettingsRepository(private val context: Context) {
         private val CALENDAR_EVENT_WEATHER = booleanPreferencesKey("calendar_event_weather")
         private val CALENDAR_SWIPE_VIEW = booleanPreferencesKey("calendar_swipe_view")
         private val CALENDAR_AGENDA_MIDDLE = booleanPreferencesKey("calendar_agenda_middle")
+        private val CALENDAR_HOLIDAYS = booleanPreferencesKey("calendar_holidays")
+        private val CALENDAR_HOLIDAY_COUNTRY = stringPreferencesKey("calendar_holiday_country")
+        private val CALENDAR_OTHER_HOLIDAYS = booleanPreferencesKey("calendar_other_holidays")
         private val HANDWRITING_STYLUS_ONLY = booleanPreferencesKey("handwriting_stylus_only")
         private val HANDWRITING_COMMIT_DELAY = intPreferencesKey("handwriting_commit_delay")
         private val HANDWRITING_AUTO_SPACE = booleanPreferencesKey("handwriting_auto_space")
@@ -17617,6 +17626,9 @@ class SettingsRepository(private val context: Context) {
             weatherOnEvents = p[CALENDAR_EVENT_WEATHER] ?: defaults.calendarTool.weatherOnEvents,
             swipeChangesView = p[CALENDAR_SWIPE_VIEW] ?: defaults.calendarTool.swipeChangesView,
             agendaInMiddle = p[CALENDAR_AGENDA_MIDDLE] ?: defaults.calendarTool.agendaInMiddle,
+            holidays = p[CALENDAR_HOLIDAYS] ?: defaults.calendarTool.holidays,
+            holidayCountry = p[CALENDAR_HOLIDAY_COUNTRY] ?: defaults.calendarTool.holidayCountry,
+            otherHolidays = p[CALENDAR_OTHER_HOLIDAYS] ?: defaults.calendarTool.otherHolidays,
             invites = InvitePrefs.read(p, defaults.calendarTool.invites),
         )
 
@@ -19558,6 +19570,14 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setCalendarAgendaInMiddle(value: Boolean) =
         editPrefs { it[CALENDAR_AGENDA_MIDDLE] = value }
+
+    suspend fun setCalendarHolidays(value: Boolean) = editPrefs { it[CALENDAR_HOLIDAYS] = value }
+
+    /** A two-letter country code, or blank for the phone's own region. */
+    suspend fun setCalendarHolidayCountry(code: String) =
+        editPrefs { it[CALENDAR_HOLIDAY_COUNTRY] = code.trim().uppercase(java.util.Locale.ROOT) }
+
+    suspend fun setCalendarOtherHolidays(value: Boolean) = editPrefs { it[CALENDAR_OTHER_HOLIDAYS] = value }
 
     /**
      * The device's region, for the settings whose sensible default depends on

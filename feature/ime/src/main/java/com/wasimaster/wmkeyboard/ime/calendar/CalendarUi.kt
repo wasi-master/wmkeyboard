@@ -62,9 +62,16 @@ data class CalendarUi(
     /** The weather for the event the detail sheet shows (#1368), and the occurrence it was opened from. */
     val detailWeather: EventWeatherChip? = null,
     val detailEvent: DeviceCalendarEvent? = null,
+    /** The picked country's holidays (#1589), every day of every year known; empty while off. */
+    val holidays: Map<EventDate, List<HolidayMark>> = emptyMap(),
 ) {
     val editing: Boolean get() = draft?.eventId != null
+
+    fun holidaysOn(day: EventDate): List<HolidayMark> = holidays[day].orEmpty()
 }
+
+/** A holiday as the panel draws it: [name] in the phone's language where it is the country's own. */
+data class HolidayMark(val name: String, val public: Boolean, val mayShift: Boolean)
 
 /** One occurrence of an event: the id repeats across a series, the start does not. */
 fun weatherKey(event: DeviceCalendarEvent): String = "${event.id}:${event.begin}"

@@ -55970,6 +55970,7 @@ open class WMKeyboardService : InputMethodService() {
                     dataSaving = dataSaverStatus.active,
                 )
             },
+            phoneRegion = { _uiState.value.settings.layoutBehavior.regionCodes.firstOrNull() },
         )
     }
     private val calendarTool by calendarToolDelegate

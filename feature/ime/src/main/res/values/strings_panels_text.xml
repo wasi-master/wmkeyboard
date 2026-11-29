@@ -524,6 +524,11 @@
     <string name="ime_calendar_agenda_empty_body">Add an event, or swipe to another month.</string>
     <!-- On a busy day the agenda has not loaded yet. -->
     <string name="ime_calendar_agenda_peek">Tap to see this day</string>
+    <!-- Holidays in the Calendar panel (#1589). -->
+    <string name="ime_calendar_holiday_public">Public holiday</string>
+    <string name="ime_calendar_holiday_other">Religious or optional day</string>
+    <!-- The date was worked out from a religious or lunar calendar. Keep it short. -->
+    <string name="ime_calendar_holiday_may_shift">May be a day off</string>
     <!-- The composer's main button: a new event, and one being changed. -->
     <string name="ime_calendar_add_to_calendar">Add to calendar</string>
     <string name="ime_calendar_save_changes">Save changes</string>

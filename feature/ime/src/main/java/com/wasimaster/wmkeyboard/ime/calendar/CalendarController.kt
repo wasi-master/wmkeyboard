@@ -24,12 +24,14 @@ import com.wasimaster.wmkeyboard.core.tools.calendar.Availability
 import com.wasimaster.wmkeyboard.core.tools.calendar.CalendarBackend
 import com.wasimaster.wmkeyboard.core.tools.calendar.DeviceCalendarBackend
 import com.wasimaster.wmkeyboard.core.tools.calendar.CalendarOp
+import com.wasimaster.wmkeyboard.core.tools.calendar.CountryHolidays
 import com.wasimaster.wmkeyboard.core.tools.calendar.EditScope
 import com.wasimaster.wmkeyboard.core.tools.calendar.EventDate
 import com.wasimaster.wmkeyboard.core.tools.calendar.EventDraft
 import com.wasimaster.wmkeyboard.core.tools.calendar.EventTimes
 import com.wasimaster.wmkeyboard.core.tools.calendar.EventWrites
 import com.wasimaster.wmkeyboard.core.tools.calendar.Guest
+import com.wasimaster.wmkeyboard.core.tools.calendar.Holidays
 import com.wasimaster.wmkeyboard.core.tools.calendar.RRule
 import com.wasimaster.wmkeyboard.core.tools.calendar.Recurrence
 import com.wasimaster.wmkeyboard.core.tools.calendar.SeriesInfo
@@ -89,6 +91,8 @@ internal class CalendarController(
     private val saveInvites: ((InviteSettings) -> InviteSettings) -> Unit = {},
     /** Whether an invitation may reach the network now: online, and data saving's state. */
     private val inviteNet: () -> InviteNet = { InviteNet() },
+    /** The phone's own region, the country holidays (#1589) are for until one is picked. */
+    private val phoneRegion: () -> String? = { null },
 ) {
 
     private val app = context.applicationContext
@@ -157,6 +161,7 @@ internal class CalendarController(
         }
         refreshGrants()
         watch()
+        loadHolidays()
         when (prefill) {
             is ToolPrefill.Calendar -> showDay(EventDate(prefill.year, prefill.month, prefill.day))
             is ToolPrefill.CalendarEvent -> {
@@ -182,6 +187,7 @@ internal class CalendarController(
     fun onKeyboardShown() {
         if (!open) return
         refreshGrants()
+        loadHolidays()
         reloadMonth()
         reloadDay()
         finishPending()
@@ -542,6 +548,51 @@ internal class CalendarController(
                 _state.update { it.copy(dayEvents = events) }
                 loadWeather(events)
                 loadDayForecast(day)
+            }
+        }
+    }
+
+    // ---- Holidays (#1589) ----------------------------------------------
+
+    private var holidayJob: Job? = null
+
+    /** What [CalendarUi.holidays] was read for; null while there are none. */
+    private var holidaysFor: HolidayKey? = null
+
+    private data class HolidayKey(val country: String, val others: Boolean, val language: String)
+
+    /**
+     * Reads the holidays out of the app's own file, when the setting, the
+     * country or the phone's language is not what they were read for. They
+     * need no calendar access, so a panel waiting for that shows them too.
+     */
+    private fun loadHolidays() {
+        val tool = settings()
+        val language = java.util.Locale.getDefault().language
+        val key = HolidayKey(Holidays.countryFor(tool.holidayCountry, phoneRegion()), tool.otherHolidays, language)
+            .takeIf { tool.holidays && it.country.isNotEmpty() }
+        if (key == holidaysFor) return
+        holidaysFor = key
+        holidayJob?.cancel()
+        if (key == null) {
+            _state.update { it.copy(holidays = emptyMap()) }
+            return
+        }
+        holidayJob = scope.launch {
+            val marks = withContext(Dispatchers.IO) {
+                runCatching { Holidays.load(app, key.country) }.getOrNull()?.let { marksOf(it, key) }.orEmpty()
+            }
+            _state.update { it.copy(holidays = marks) }
+        }
+    }
+
+    private fun marksOf(found: CountryHolidays, key: HolidayKey): Map<EventDate, List<HolidayMark>> {
+        val local = found.language.isNotEmpty() && found.language == key.language
+        return buildMap {
+            for ((day, list) in found.days) {
+                val shown = list.filter { key.others || it.public }
+                if (shown.isEmpty()) continue
+                put(day, shown.map { HolidayMark(it.localName.takeIf { own -> local && own.isNotEmpty() } ?: it.name, it.public, it.mayShift) })
             }
         }
     }

@@ -116,7 +116,8 @@ internal fun DayFace(state: KeyboardUiState, ui: CalendarUi, act: (CalendarActio
         ui.error?.let { e ->
             Banner(errorText(e), stringResource(R.string.ime_calendar_done)) { act(CalendarAction.ErrorDismiss) }
         }
-        if (allDay.isNotEmpty()) {
+        val holidays = ui.holidaysOn(day)
+        if (allDay.isNotEmpty() || holidays.isNotEmpty()) {
             LazyRow(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -124,6 +125,8 @@ internal fun DayFace(state: KeyboardUiState, ui: CalendarUi, act: (CalendarActio
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 contentPadding = PaddingValues(end = 4.dp),
             ) {
+                // The day's holidays (#1589) first, as outlines rather than in a calendar's colour.
+                itemsIndexed(holidays) { _, mark -> HolidayChip(mark) }
                 itemsIndexed(allDay) { _, event -> AllDayChip(event) { act(CalendarAction.OpenEvent(event)) } }
             }
         }

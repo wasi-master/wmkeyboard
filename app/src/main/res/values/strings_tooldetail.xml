@@ -153,6 +153,24 @@
     <string name="tooldetail_calendar_swipe_view_info">Out of the box, a swipe left or right across the calendar moves to the next or previous month, or the next or previous day on the Day view, and the pill at the top picks the view. With this on, a swipe across the calendar moves to the view beside it instead, in the pill\'s order. The pill gives way to two arrows that step the date: a month on Month and Agenda, a day on Day. A swipe along the month\'s name at the top steps the date too.</string>
     <string name="tooldetail_calendar_agenda_middle_title">Agenda in the middle</string>
     <string name="tooldetail_calendar_agenda_middle_subtitle">Order the views Month, Agenda, Day</string>
+    <!-- Holidays in the calendar (#1589). -->
+    <string name="tooldetail_calendar_holidays_group">Holidays</string>
+    <string name="tooldetail_calendar_holidays_title">Show holidays</string>
+    <string name="tooldetail_calendar_holidays_subtitle">Mark the holidays of your country in Month, Day and Agenda</string>
+    <string name="tooldetail_calendar_holidays_info">A holiday has a small diamond over its day number, and its name in an outlined card with a party icon, so it never looks like one of your own events. Nothing is written to your calendar. The dates come with the app and need no connection or calendar access. They are for the whole country, without the holidays of single states or regions. Easter and the dates of the Islamic, Hebrew, Hindu, Buddhist and Chinese calendars are worked out in advance. Where you live they can fall a day earlier or later, for example after a moon sighting, so those say "May be a day off".</string>
+    <string name="tooldetail_calendar_holiday_country_title">Country</string>
+    <string name="tooldetail_calendar_holiday_country_subtitle">Whose holidays to show</string>
+    <!-- %1$s is a country. -->
+    <string name="tooldetail_calendar_holiday_country_phone">%1$s, from your phone's region</string>
+    <!-- %1$s is a country the app has no holidays for. -->
+    <string name="tooldetail_calendar_holiday_country_none">No holidays for %1$s. Pick another country</string>
+    <string name="tooldetail_calendar_holiday_country_unset">Pick a country</string>
+    <string name="tooldetail_calendar_holiday_country_region">Your phone's region</string>
+    <string name="tooldetail_calendar_holiday_country_search">Search countries</string>
+    <!-- %1$s is a country, %2$d a year: the last one with holidays. -->
+    <string name="tooldetail_calendar_holiday_country_until">%1$s, up to %2$d</string>
+    <string name="tooldetail_calendar_other_holidays_title">Religious and optional days</string>
+    <string name="tooldetail_calendar_other_holidays_subtitle">Also days that are not a public holiday for everyone</string>
     <string name="tooldetail_calendar_weather_title">Weather on events</string>
     <string name="tooldetail_calendar_weather_subtitle">The forecast for the time and place of each event, up to 16 days ahead</string>
     <string name="tooldetail_calendar_weather_info">An event card shows a weather icon and the temperature for its start, at the place of the event. If the event has no place, or the keyboard cannot find it, the card uses the location of the weather tool. Tap the icon to see the forecast for each hour of that day, with the chance of rain.\n\nThe keyboard sends the place of each event to the place search of Open-Meteo, and gets the forecast from Open-Meteo. It does not send the title or any other part of the event. It refreshes the forecast when it is older than the refresh time of the weather tool. While data saving is on or you are offline, the cards show only a forecast that the keyboard already has. This setting needs the weather tool to be turned on.</string>

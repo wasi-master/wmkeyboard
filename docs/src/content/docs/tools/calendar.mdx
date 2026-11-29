@@ -37,6 +37,24 @@ Tap a card to open the event. The event's own face shows it as a larger card in 
   <Shot id="tools/calendar-day-events" alt="A day with events: tinted cards, each with its time, title and place." />
 </PhoneFrame>
 
+## Holidays
+
+Turn on **Show holidays** (see [Options](#options)) to mark a country's public holidays, and its religious and optional days, in the calendar. The country starts as your phone's region. You can pick any of 246 countries and territories instead.
+
+A holiday never looks like one of your own events. Events are filled cards in their calendar's color with a stripe down the side. A holiday is an outline with a party icon:
+
+- **Month** draws a small diamond at the top right of the day number, filled for a public holiday and hollow for a religious or optional day. Events stay as dots under the number. Select the day and an outlined card with the holiday's name comes first in the row of event cards. Several holidays on one day share the card.
+- **Day** shows each holiday as an outlined chip before the all-day events.
+- **Agenda** lists every holiday of the month on the rail, above that day's events. A day with a holiday and no events has a row of its own.
+
+Holidays don't need calendar access. Until you grant it, they show beside the **Allow** prompt. A holiday can't be opened or changed, and nothing is written to your calendar.
+
+The dates come with the app and nothing is downloaded. They cover 2025 to 2035 in this version, and newer versions add years and changes in the law. A country can stop earlier where the dates aren't known yet, as Sri Lanka's do after 2026, and the **Country** row says how far they go. Ukraine has none, because its public holidays are suspended under martial law. Holidays of a single state, province or region aren't included. Names are in English, or in the country's own language when that's your phone's language.
+
+**May be a day off** marks a date worked out from a religious or lunar calendar: Easter and the days that follow it, and Islamic, Hebrew, Hindu, Buddhist and Chinese dates. These are calculated in advance. Where you live, the day can fall earlier or later, for example after a local moon sighting. The **Hijri day adjustment** doesn't move them.
+
+The data is built from the open-source [holidays](https://github.com/vacanza/holidays) package, which is under the MIT license.
+
 ## Weather on events
 
 Turn on **Weather on events** (see [Options](#options)) and each card for an event that hasn't ended yet carries a small weather icon and a temperature on its time line, like "⛅ 21°". It's the forecast for the hour the event starts, or for now if it's already under way, and for midday of an all-day event. The temperature follows the [weather tool](/tools/instruments/#weather)'s Celsius or Fahrenheit switch.
@@ -177,6 +195,12 @@ Like every tool, Calendar opens with a **Turn on** switch and, while [colorful t
 - **Swipe to change the view**: off by default. On, a sideways swipe moves between Month, Day and Agenda, and arrows in the header step the date (see [Swiping between the views](#swiping-between-the-views)).
 - **Agenda in the middle**: off by default. On, the views are ordered Month, Agenda, Day.
 - **Hijri day adjustment**: a slider from −2 to +2 days, default 0. It only appears when First or Second calendar is set to Hijri. The tool computes Hijri dates with the tabular (arithmetic) calendar rather than real moon sighting, so real Islamic months can start a day or two off from the tables. Use this to match your local authority's sighting-based calendar.
+
+Under **Holidays** (see [Holidays](#holidays)):
+
+- **Show holidays**: off by default.
+- **Country**: shown while holidays are on. It starts as your phone's region, from the same signals as the other region defaults, and says up to which year there are dates. Press it to search for another country, or to go back to **Your phone's region**.
+- **Religious and optional days**: on by default, and shown while holidays are on. Off, only public holidays show.
 
 Under **New events**:
 

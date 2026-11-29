@@ -2273,6 +2273,10 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Guests with contact suggestions — Attendee rows diffed so nobody is re-invited; the account may email invitations on sync
     - Insert as text — One line in the user's date format, from the event sheet or the composer
     - Undo — Add, single delete, cancelled occurrence, cut series
+    - Holidays `RARE` — Off by default: public, religious and optional days of 246 countries and territories, 2025 to 2035, from a 70 KB file in the APK built from the MIT `holidays` package; the phone's region until another country is picked (#1589)
+      - Never drawn as an event — A diamond over the day number (hollow when it is not a public holiday), an outlined card in Month, an outlined chip in Day, a row of its own in Agenda; shown without calendar access
+      - Computed dates say so — Easter, Islamic, Hebrew, Hindu, Buddhist and lunar dates carry "May be a day off"
+      - In the country's language when that is the phone's, else English
     - Save events: in the keyboard or the calendar app; default calendar, length and reminder
     - Weekend presets — Seven options including Fri&Sat, Thu&Fri, and none
     - Hijri day adjustment −2..+2 — Tabular calendar can miss local sighting by a day or two
