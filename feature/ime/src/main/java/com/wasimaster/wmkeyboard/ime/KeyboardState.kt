@@ -1150,10 +1150,10 @@ fun panelFocusRegions(panel: PanelMode): List<FocusRegion> = when (panel) {
     PanelMode.HOME_ASSISTANT -> listOf(FocusRegion.CHIPS, FocusRegion.RESULTS, FocusRegion.ACTIONS)
     // The album and filter chips, the grid, then the send bar.
     PanelMode.SEND_FILES -> listOf(FocusRegion.CHIPS, FocusRegion.RESULTS, FocusRegion.ACTIONS)
-    // The filter chips, the search, the album list's sort button or the menu
+    // The search, the filter chips, the album list's sort button or the menu
     // it opens (#1638), then the albums. The photos are touch.
     PanelMode.GALLERY ->
-        listOf(FocusRegion.CHIPS, FocusRegion.SEARCH, FocusRegion.ACTIONS, FocusRegion.RESULTS)
+        listOf(FocusRegion.SEARCH, FocusRegion.CHIPS, FocusRegion.ACTIONS, FocusRegion.RESULTS)
     // The rows; the bar under them is touch, and typing reaches the box.
     PanelMode.FILES -> listOf(FocusRegion.RESULTS)
     // The folder's rows; the header's chips are touch, and typing reaches the box.
