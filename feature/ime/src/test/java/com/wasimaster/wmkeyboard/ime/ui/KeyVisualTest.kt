@@ -71,7 +71,7 @@ class KeyVisualTest {
             suggestions = listOf("hello", "help", "held"),
             composingPreview = "hel",
             nextLetterBias = mapOf('l' to 0.8f, 'p' to 0.3f),
-            glideWord = "hello",
+            glideStroke = before.glideStroke.copy(glideWord = "hello"),
             expandedCandidates = listOf("hello"),
             octopus = mapOf(
                 'l'.code to listOf(OctopusWord('l'.code, "hello", 3, OctopusKind.COMPLETION, 0)),

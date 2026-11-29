@@ -83,7 +83,7 @@ class GlideGatingTest {
         secureField = secureField,
         fieldKind = fieldKind,
         octopusGlide = octopusSentinel(SENTINEL, kind = OctopusKind.COMPLETION),
-    ).copy(glideWord = SENTINEL, glideChoices = listOf(SENTINEL))
+    ).copy(glideStroke = GlideStrokeUi(glideWord = SENTINEL, glideChoices = listOf(SENTINEL)))
 
     /** Both tripwires, field first. [reason] names the gate under test. */
     private fun assertRefused(

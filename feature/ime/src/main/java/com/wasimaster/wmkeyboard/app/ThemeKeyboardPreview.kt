@@ -88,6 +88,7 @@ import com.wasimaster.wmkeyboard.core.settings.OneHandedMode
 import com.wasimaster.wmkeyboard.core.settings.ToolbarTool
 import com.wasimaster.wmkeyboard.core.settings.keySound
 import com.wasimaster.wmkeyboard.core.theme.ThemeSpec
+import com.wasimaster.wmkeyboard.ime.EmojiLibraryUi
 import com.wasimaster.wmkeyboard.ime.KeyboardUiState
 import com.wasimaster.wmkeyboard.ime.LayoutMode
 import com.wasimaster.wmkeyboard.ime.LayoutSet
@@ -245,8 +246,7 @@ fun ThemeKeyboardPreview(
             shiftPressedByUser = current.shiftPressedByUser,
             panel = current.panel,
             suggestions = current.suggestions,
-            emojiCatalog = emojiCatalog,
-            emojiVariants = emojiVariants,
+            emojiLibrary = EmojiLibraryUi(emojiCatalog = emojiCatalog, emojiVariants = emojiVariants),
         )
     }
     // The screen wants a flow, as the service hands it one. Published after

@@ -3676,12 +3676,230 @@ data class KeyFaces(
     val smartPunctuation: String? = null,
 )
 
-/**
- * Immutable UI state rendered by the Compose keyboard. The service owns a
- * MutableStateFlow of this and mutates it via copy().
- */
-data class KeyboardUiState(
-    val settings: KeyboardSettings = KeyboardSettings(),
+/** The live stroke of a glide: the word it reads as, how that word is cased, and what the picker offers. */
+data class GlideStrokeUi(
+    /** Best gesture-typing candidate mid-swipe, shown floating above the finger. */
+    val glideWord: String? = null,
+    /**
+     * The words a stroke that crossed the spacebar has finished, as the phrase
+     * so far reads them, shown in front of [glideWord] in the floating preview.
+     * They can change as later words are drawn. Empty for a stroke on its first word.
+     */
+    val glidePhrase: List<String> = emptyList(),
+    /**
+     * What the stroke behind [glideWord] has asked of the shift key so far —
+     * the capitals the lift will commit under (#115) — so the pill and the
+     * strip can show the word cased the way it will land (#162).
+     * [GlideCase.None] between strokes; see [shiftForGlide].
+     */
+    val glideCase: GlideCase = GlideCase.None,
+    /**
+     * The stroke's candidates as the per-letter reading of its shift crossings
+     * cases them (#163), keyed by the raw word: `hello` to `HeLLo`. Only the
+     * draw sites read it — the candidates themselves stay raw, because a
+     * picked word is compared against the decoder's list on the way back in.
+     * Empty under the whole-word reading, whose casing is one [ShiftState]
+     * every surface can apply itself.
+     */
+    val glideCased: Map<String, String> = emptyMap(),
+    /**
+     * The stroke's candidates that are text-expansion triggers, keyed by the
+     * raw word, with what a lift would type in their place (#205). The pill,
+     * the strip and the picker's targets draw "fk = FUTO Keyboard" for these, since the trigger
+     * itself is not what lands. Empty between strokes.
+     */
+    val glideExpansions: Map<String, GlideExpansion> = emptyMap(),
+    /**
+     * The words a mid-swipe decode is choosing between, best first, capped at
+     * [GestureSettings.pickerChoices]. Populated for every preview while the
+     * picker is on (empty when it is off), because a stroke that is not a
+     * close call can still be asked about by holding longer; [glideCloseCall]
+     * says which kind this one is. Holding the finger still while this is
+     * populated puts them under the fingertip to pick from.
+     */
+    val glideChoices: List<String> = emptyList(),
+    /**
+     * Whether the latest preview's leader barely beats its runner-up under
+     * the user's [GestureSettings.pickerSensitivity]. Drives the short dwell;
+     * false with [glideChoices] populated is the long "hold to ask" case.
+     * Always true under [GlidePickerSensitivity.EVERY_PAUSE] once there are
+     * two readings.
+     */
+    val glideCloseCall: Boolean = false,
+)
+
+/** The emoji the panel and the long-press popup draw from: the catalogue, its names and variants, and the user's own lists. */
+data class EmojiLibraryUi(
+    /**
+     * The emoji panel's Suggested tab (#1554): emoji for the words before the
+     * caret, read once as the panel opens. Empty with the tab turned off.
+     */
+    val emojiSuggested: List<String> = emptyList(),
+    val emojiRecents: List<String> = emptyList(),
+    val emojiFrequents: List<String> = emptyList(),
+    val emojiFavourites: List<String> = emptyList(),
+    /** Palette-grid base emoji → the skin-tone/gender variant it renders as. */
+    val emojiVariantPrefs: Map<String, String> = emptyMap(),
+    /**
+     * Emoji display names from the installed keyword packs, keyed by the
+     * language that names them and then by emoji. The long-press popup reads
+     * the entry for the language being typed and falls back to the catalog's
+     * Unicode name — names must not stack the way keywords do, since only one
+     * can be shown and every enabled language has a pack downloaded for it.
+     */
+    val emojiNamesByLang: Map<String, Map<String, String>> = emptyMap(),
+    val emojiCatalog: List<EmojiEntry> = emptyList(),
+    /** RGI toned-sequence lookup; loaded once with the catalog. */
+    val emojiVariants: EmojiVariantIndex = EmojiVariantIndex.empty(),
+    /**
+     * Emoji the active font can't draw, hidden from the panel, search and
+     * suggestions while [KeyboardSettings.emoji] hideUnrenderable is on. Empty
+     * when the feature is off (nothing is filtered).
+     */
+    val hiddenEmoji: Set<String> = emptySet(),
+)
+
+/** What the strip offers to do once, a tap to take and a tap to turn down. */
+data class StripOffers(
+    /**
+     * A word nothing recognises, just committed, waiting for the user to say
+     * whether it belongs in their dictionary. Null unless "ask before
+     * learning" is on and such a word is on the strip right now.
+     */
+    val learnOffer: String? = null,
+    /**
+     * A sandbox rung the ladder has earned and is asking about, or null while
+     * nothing is being offered. Only ever set under
+     * [com.wasimaster.wmkeyboard.core.settings.GlideSandbox.AUTOMATIC]: a
+     * policy picked by hand is the user's answer already.
+     */
+    val sandboxOffer: GlideSandboxPolicy? = null,
+    /**
+     * The language glide typing has no word list for, while the strip is
+     * saying so (#219), or null. A swipe on such a language goes nowhere, and
+     * with nothing on screen to explain it the keyboard looked broken. Put up
+     * by the readiness watcher, once per language per process; taken down by
+     * the next keystroke or its own ✕. Tapping it opens the language's page,
+     * where the list downloads.
+     */
+    val glideWordListOffer: LanguageDef? = null,
+    /**
+     * Whether [glideWordListOffer] is up for a phonetic layout typing on its
+     * rules alone (#239) rather than for glide. Same chip, same tap, same
+     * dismissal — only the sentence on it differs.
+     */
+    val wordListOfferIsPhonetic: Boolean = false,
+    /**
+     * The [com.wasimaster.wmkeyboard.core.input.composer.CjkDictCatalog] pack a
+     * conversion IME needs and does not have, while the strip is saying so
+     * (#260), or null.
+     *
+     * The conversion tables are too big to bundle, so Chinese and Japanese
+     * convert nothing until their pack is downloaded: the reading keeps
+     * composing and no character is ever offered for it, which on screen is a
+     * keyboard that does not work. Put up by the strip refresh once a reading
+     * has actually been typed, once per pack per process; tapping it opens the
+     * language's page, where the pack downloads.
+     */
+    val conversionPackOffer: String? = null,
+    /**
+     * The strip's Zawgyi chip, or null: pasted text, or the field, found to
+     * be Zawgyi. Taken down by its ✕, by the next field, or by being answered.
+     */
+    val zawgyiOffer: ZawgyiOffer? = null,
+    /**
+     * The word the caret is sitting in that a swipe wrote, while the strip is
+     * offering to search that swipe's path against every word list (#135), or
+     * null. Only ever set with `GestureSettings.searchAllChip` on: without it
+     * the same search is reached from the held-word menu and nothing claims a
+     * strip slot. Taken down by the caret leaving the word, and by the search
+     * itself once it has answered.
+     */
+    val glideSearchChip: String? = null,
+)
+
+/** The chips that come to the strip from outside the typing: autofill, replies, codes, to-dos and links. */
+data class StripChips(
+    /**
+     * Chips from the system autofill service, already inflated by *its*
+     * process — the keyboard only hosts them. Views rather than data because
+     * that is the whole point: their contents are never exposed to the IME.
+     * These take the whole strip while they are up.
+     */
+    val autofillChips: List<android.view.View> = emptyList(),
+    /**
+     * Smart replies and other platform-sourced chips off the same inline
+     * suggestions API, inflated by Android System Intelligence rather than an
+     * autofill service. Unlike [autofillChips] these share the row with word
+     * candidates — a proposed reply is a suggestion, not an answer to the
+     * field — so they ride the tail of the strip.
+     */
+    val smartReplyChips: List<android.view.View> = emptyList(),
+    /**
+     * One-time code lifted from a just-arrived notification, offered as a chip
+     * on the suggestion strip. Null when there is none, it expired, it was
+     * used or dismissed, or the current field fails the feature's gates
+     * (number-fields-only, incognito). The code exists only here and on the
+     * in-process bus — it is never written anywhere.
+     */
+    val otpSuggestion: NotificationOtp? = null,
+    /** A task that has fallen due, waiting on the strip. See [TodoDueChip]. */
+    val todoDueChip: TodoDueChip? = null,
+    /**
+     * The buttons a field of WM Pass's own offers the strip, such as Scan the
+     * card, with the token of the WM Pass screen they press them on. Null in
+     * every other field. See [com.wasimaster.wmkeyboard.ime.wmpass.FieldWire].
+     */
+    val wmPassChips: com.wasimaster.wmkeyboard.ime.wmpass.FieldWire.Tag? = null,
+    /**
+     * A Send share link that just reached the clipboard (#729), offered on the
+     * strip until it is opened, dismissed or stale. Null when there is none.
+     */
+    val sendLinkOffer: com.wasimaster.wmkeyboard.ime.send.SendLinkOffer? = null,
+)
+
+/** The GIF or sticker on its way down, the ones waiting behind it, and the source they come from. */
+data class MediaDownloadUi(
+    /** Id of the GIF/sticker/image currently downloading for insert, for a cell spinner. */
+    val mediaDownloadingId: String? = null,
+    /**
+     * How far that download has got, 0f..1f, or null while it can't be known —
+     * before the first byte, and for any server that doesn't declare a size.
+     * Null is what keeps the cell on its indeterminate spinner instead of a
+     * ring stuck at nothing.
+     *
+     * Published in whole percents so a fast GIF costs a couple of dozen
+     * recompositions of one cell, not one per 8 KB buffer.
+     */
+    val mediaDownloadProgress: Float? = null,
+    /**
+     * Ids of GIFs/stickers tapped while another was still sending, in the
+     * order they will go out. A cell shows its place in this line.
+     */
+    val mediaQueue: List<String> = emptyList(),
+    /**
+     * Selected provider chip on the GIF/sticker panel: the provider row's key
+     * (`ProviderEntry.key`). Blank, or a row since removed, is the first chip.
+     */
+    val mediaProvider: String = "",
+)
+
+/** The toolbox's orders by use and by name. */
+data class ToolOrder(
+    /**
+     * Tools by use, for the toolbox's orders by use
+     * ([com.wasimaster.wmkeyboard.core.settings.ToolboxSort]): latest
+     * first, and most runs first. Published as the toolbox opens, so a tool
+     * tapped inside it never moves its neighbours under the finger.
+     */
+    val toolsRecent: List<com.wasimaster.wmkeyboard.core.settings.ToolKey> = emptyList(),
+    val toolsMostUsed: List<com.wasimaster.wmkeyboard.core.settings.ToolKey> = emptyList(),
+    /** Every tool by its name in the keyboard's language, for the toolbox's A to Z order. */
+    val toolsAlphabetical: List<com.wasimaster.wmkeyboard.core.settings.ToolKey> = emptyList(),
+)
+
+/** What an attached physical keyboard changes about the board. */
+data class HardwareKeysUi(
     /**
      * A physical keyboard is attached and not folded away. Drives the
      * toolbar-only view when [ToolbarBehavior.onlyWithHardwareKeyboard]
@@ -3699,6 +3917,36 @@ data class KeyboardUiState(
      * key and kept until they press it again, across fields, but never saved.
      */
     val hardwarePickMode: Boolean = false,
+)
+
+/** The keyboard mode in force and the symbol set picked under it. */
+data class ActiveModesUi(
+    /**
+     * Id of the keyboard mode currently applied to [settings] (per-app /
+     * per-field overrides), null when no mode matched. The Modes panel
+     * highlights it; the toolbar's mode tool lights up while set.
+     */
+    val activeModeId: String? = null,
+    /** The Modes tool's None row is picked: no mode, whatever the bindings say. */
+    val noModePicked: Boolean = false,
+    /**
+     * Symbol set picked from the row's chip this session, overriding the
+     * (possibly mode-supplied) persisted choice; cleared on field switch.
+     */
+    val activeSymbolSetId: String? = null,
+)
+
+/**
+ * Immutable UI state rendered by the Compose keyboard. The service owns a
+ * MutableStateFlow of this and mutates it via copy().
+ */
+data class KeyboardUiState(
+    val settings: KeyboardSettings = KeyboardSettings(),
+    /**
+     * What an attached physical keyboard changes about the board.
+     * See [HardwareKeysUi]; read through the getters below.
+     */
+    val hardwareKeys: HardwareKeysUi = HardwareKeysUi(),
     /**
      * The conversion candidate the arrow keys (or a stepping space bar) have
      * moved to, as an index into [suggestions]; -1 while nobody has moved, when
@@ -3930,12 +4178,10 @@ data class KeyboardUiState(
     /** True for a few seconds after the morse layout decodes S, O, S in a row. */
     val morseSosEgg: Boolean = false,
     /**
-     * Chips from the system autofill service, already inflated by *its*
-     * process — the keyboard only hosts them. Views rather than data because
-     * that is the whole point: their contents are never exposed to the IME.
-     * These take the whole strip while they are up.
+     * The chips that come to the strip from outside the typing: autofill, replies, codes, to-dos and links.
+     * See [StripChips]; read through the getters below.
      */
-    val autofillChips: List<android.view.View> = emptyList(),
+    val stripChips: StripChips = StripChips(),
     /**
      * The password manager's button on the strip (#1003): in a password field,
      * and in any field the Fill password tool was tapped in (#1627). For when
@@ -3943,61 +4189,10 @@ data class KeyboardUiState(
      */
     val passwordManager: PasswordManagerUi = PasswordManagerUi(),
     /**
-     * Smart replies and other platform-sourced chips off the same inline
-     * suggestions API, inflated by Android System Intelligence rather than an
-     * autofill service. Unlike [autofillChips] these share the row with word
-     * candidates — a proposed reply is a suggestion, not an answer to the
-     * field — so they ride the tail of the strip.
+     * The live stroke of a glide: the word it reads as, how that word is cased, and what the picker offers.
+     * See [GlideStrokeUi]; read through the getters below.
      */
-    val smartReplyChips: List<android.view.View> = emptyList(),
-    /** Best gesture-typing candidate mid-swipe, shown floating above the finger. */
-    val glideWord: String? = null,
-    /**
-     * The words a stroke that crossed the spacebar has finished, as the phrase
-     * so far reads them, shown in front of [glideWord] in the floating preview.
-     * They can change as later words are drawn. Empty for a stroke on its first word.
-     */
-    val glidePhrase: List<String> = emptyList(),
-    /**
-     * What the stroke behind [glideWord] has asked of the shift key so far —
-     * the capitals the lift will commit under (#115) — so the pill and the
-     * strip can show the word cased the way it will land (#162).
-     * [GlideCase.None] between strokes; see [shiftForGlide].
-     */
-    val glideCase: GlideCase = GlideCase.None,
-    /**
-     * The stroke's candidates as the per-letter reading of its shift crossings
-     * cases them (#163), keyed by the raw word: `hello` to `HeLLo`. Only the
-     * draw sites read it — the candidates themselves stay raw, because a
-     * picked word is compared against the decoder's list on the way back in.
-     * Empty under the whole-word reading, whose casing is one [ShiftState]
-     * every surface can apply itself.
-     */
-    val glideCased: Map<String, String> = emptyMap(),
-    /**
-     * The stroke's candidates that are text-expansion triggers, keyed by the
-     * raw word, with what a lift would type in their place (#205). The pill,
-     * the strip and the picker's targets draw "fk = FUTO Keyboard" for these, since the trigger
-     * itself is not what lands. Empty between strokes.
-     */
-    val glideExpansions: Map<String, GlideExpansion> = emptyMap(),
-    /**
-     * The words a mid-swipe decode is choosing between, best first, capped at
-     * [GestureSettings.pickerChoices]. Populated for every preview while the
-     * picker is on (empty when it is off), because a stroke that is not a
-     * close call can still be asked about by holding longer; [glideCloseCall]
-     * says which kind this one is. Holding the finger still while this is
-     * populated puts them under the fingertip to pick from.
-     */
-    val glideChoices: List<String> = emptyList(),
-    /**
-     * Whether the latest preview's leader barely beats its runner-up under
-     * the user's [GestureSettings.pickerSensitivity]. Drives the short dwell;
-     * false with [glideChoices] populated is the long "hold to ask" case.
-     * Always true under [GlidePickerSensitivity.EVERY_PAUSE] once there are
-     * two readings.
-     */
-    val glideCloseCall: Boolean = false,
+    val glideStroke: GlideStrokeUi = GlideStrokeUi(),
     /**
      * The two-thumb all-thumbs-up pause running now, for the band on the strip
      * that shrinks until the word is typed (#747); null while none is.
@@ -4131,33 +4326,15 @@ data class KeyboardUiState(
     val emojiSearchActive: Boolean = false,
     val emojiResults: List<EmojiEntry> = emptyList(),
     /**
-     * The emoji panel's Suggested tab (#1554): emoji for the words before the
-     * caret, read once as the panel opens. Empty with the tab turned off.
+     * The emoji the panel and the long-press popup draw from: the catalogue, its names and variants, and the user's own lists.
+     * See [EmojiLibraryUi]; read through the getters below.
      */
-    val emojiSuggested: List<String> = emptyList(),
-    val emojiRecents: List<String> = emptyList(),
-    val emojiFrequents: List<String> = emptyList(),
-    val emojiFavourites: List<String> = emptyList(),
+    val emojiLibrary: EmojiLibraryUi = EmojiLibraryUi(),
     /**
-     * Tools by use, for the toolbox's orders by use
-     * ([com.wasimaster.wmkeyboard.core.settings.ToolboxSort]): latest
-     * first, and most runs first. Published as the toolbox opens, so a tool
-     * tapped inside it never moves its neighbours under the finger.
+     * The toolbox's orders by use and by name.
+     * See [ToolOrder]; read through the getters below.
      */
-    val toolsRecent: List<com.wasimaster.wmkeyboard.core.settings.ToolKey> = emptyList(),
-    val toolsMostUsed: List<com.wasimaster.wmkeyboard.core.settings.ToolKey> = emptyList(),
-    /** Every tool by its name in the keyboard's language, for the toolbox's A to Z order. */
-    val toolsAlphabetical: List<com.wasimaster.wmkeyboard.core.settings.ToolKey> = emptyList(),
-    /** Palette-grid base emoji → the skin-tone/gender variant it renders as. */
-    val emojiVariantPrefs: Map<String, String> = emptyMap(),
-    /**
-     * Emoji display names from the installed keyword packs, keyed by the
-     * language that names them and then by emoji. The long-press popup reads
-     * the entry for the language being typed and falls back to the catalog's
-     * Unicode name — names must not stack the way keywords do, since only one
-     * can be shown and every enabled language has a pack downloaded for it.
-     */
-    val emojiNamesByLang: Map<String, Map<String, String>> = emptyMap(),
+    val toolOrder: ToolOrder = ToolOrder(),
     /**
      * Which emoji have a Noto animated version, and where to fetch it. Read by
      * the long-press popup to decide whether to offer one.
@@ -4230,15 +4407,6 @@ data class KeyboardUiState(
      * panels never show together. Digits and one dot only; reset on close.
      */
     val converterValue: String = "1",
-    val emojiCatalog: List<EmojiEntry> = emptyList(),
-    /** RGI toned-sequence lookup; loaded once with the catalog. */
-    val emojiVariants: EmojiVariantIndex = EmojiVariantIndex.empty(),
-    /**
-     * Emoji the active font can't draw, hidden from the panel, search and
-     * suggestions while [KeyboardSettings.emoji] hideUnrenderable is on. Empty
-     * when the feature is off (nothing is filtered).
-     */
-    val hiddenEmoji: Set<String> = emptySet(),
     val clipboardItems: List<ClipItem> = emptyList(),
     /** Whether the Retype button (#1189) has a word to take; it is drawn greyed while not. */
     val retypeReady: Boolean = true,
@@ -4300,29 +4468,8 @@ data class KeyboardUiState(
      * and the next copy does.
      */
     val clipFragmentsDoneId: Long? = null,
-    /**
-     * One-time code lifted from a just-arrived notification, offered as a chip
-     * on the suggestion strip. Null when there is none, it expired, it was
-     * used or dismissed, or the current field fails the feature's gates
-     * (number-fields-only, incognito). The code exists only here and on the
-     * in-process bus — it is never written anywhere.
-     */
-    val otpSuggestion: NotificationOtp? = null,
-    /** A task that has fallen due, waiting on the strip. See [TodoDueChip]. */
-    val todoDueChip: TodoDueChip? = null,
     /** The alarm or special-day chip on the idle strip, and the toolbar's status icons (#1453). */
     val status: StatusUi = StatusUi(),
-    /**
-     * The buttons a field of WM Pass's own offers the strip, such as Scan the
-     * card, with the token of the WM Pass screen they press them on. Null in
-     * every other field. See [com.wasimaster.wmkeyboard.ime.wmpass.FieldWire].
-     */
-    val wmPassChips: com.wasimaster.wmkeyboard.ime.wmpass.FieldWire.Tag? = null,
-    /**
-     * A Send share link that just reached the clipboard (#729), offered on the
-     * strip until it is opened, dismissed or stale. Null when there is none.
-     */
-    val sendLinkOffer: com.wasimaster.wmkeyboard.ime.send.SendLinkOffer? = null,
     /**
      * Whether the focused field reads as a box a verification code goes into
      * — by its input class or by the words the app gave it. Gates both code
@@ -4337,65 +4484,15 @@ data class KeyboardUiState(
      */
     val snippetOffers: SnippetOfferSet? = null,
     /**
-     * A word nothing recognises, just committed, waiting for the user to say
-     * whether it belongs in their dictionary. Null unless "ask before
-     * learning" is on and such a word is on the strip right now.
+     * What the strip offers to do once, a tap to take and a tap to turn down.
+     * See [StripOffers]; read through the getters below.
      */
-    val learnOffer: String? = null,
-    /**
-     * A sandbox rung the ladder has earned and is asking about, or null while
-     * nothing is being offered. Only ever set under
-     * [com.wasimaster.wmkeyboard.core.settings.GlideSandbox.AUTOMATIC]: a
-     * policy picked by hand is the user's answer already.
-     */
-    val sandboxOffer: GlideSandboxPolicy? = null,
-    /**
-     * The language glide typing has no word list for, while the strip is
-     * saying so (#219), or null. A swipe on such a language goes nowhere, and
-     * with nothing on screen to explain it the keyboard looked broken. Put up
-     * by the readiness watcher, once per language per process; taken down by
-     * the next keystroke or its own ✕. Tapping it opens the language's page,
-     * where the list downloads.
-     */
-    val glideWordListOffer: LanguageDef? = null,
-    /**
-     * Whether [glideWordListOffer] is up for a phonetic layout typing on its
-     * rules alone (#239) rather than for glide. Same chip, same tap, same
-     * dismissal — only the sentence on it differs.
-     */
-    val wordListOfferIsPhonetic: Boolean = false,
-    /**
-     * The [com.wasimaster.wmkeyboard.core.input.composer.CjkDictCatalog] pack a
-     * conversion IME needs and does not have, while the strip is saying so
-     * (#260), or null.
-     *
-     * The conversion tables are too big to bundle, so Chinese and Japanese
-     * convert nothing until their pack is downloaded: the reading keeps
-     * composing and no character is ever offered for it, which on screen is a
-     * keyboard that does not work. Put up by the strip refresh once a reading
-     * has actually been typed, once per pack per process; tapping it opens the
-     * language's page, where the pack downloads.
-     */
-    val conversionPackOffer: String? = null,
-    /**
-     * The strip's Zawgyi chip, or null: pasted text, or the field, found to
-     * be Zawgyi. Taken down by its ✕, by the next field, or by being answered.
-     */
-    val zawgyiOffer: ZawgyiOffer? = null,
+    val stripOffers: StripOffers = StripOffers(),
     /**
      * Whether the Burmese layout on screen writes Zawgyi now, from its setting
      * or from the strip's offer for this field; what lights the Zawgyi button.
      */
     val zawgyiOutput: Boolean = false,
-    /**
-     * The word the caret is sitting in that a swipe wrote, while the strip is
-     * offering to search that swipe's path against every word list (#135), or
-     * null. Only ever set with `GestureSettings.searchAllChip` on: without it
-     * the same search is reached from the held-word menu and nothing claims a
-     * strip slot. Taken down by the caret leaving the word, and by the search
-     * itself once it has answered.
-     */
-    val glideSearchChip: String? = null,
     /** The word card a held suggestion opened, or null while none is up (#99). */
     val wordCard: WordCard? = null,
     /** The card's spelling editor while it is up; see [WordSpell] (#138). */
@@ -4521,18 +4618,10 @@ data class KeyboardUiState(
      */
     val fieldIncognito: Boolean = false,
     /**
-     * Id of the keyboard mode currently applied to [settings] (per-app /
-     * per-field overrides), null when no mode matched. The Modes panel
-     * highlights it; the toolbar's mode tool lights up while set.
+     * The keyboard mode in force and the symbol set picked under it.
+     * See [ActiveModesUi]; read through the getters below.
      */
-    val activeModeId: String? = null,
-    /** The Modes tool's None row is picked: no mode, whatever the bindings say. */
-    val noModePicked: Boolean = false,
-    /**
-     * Symbol set picked from the row's chip this session, overriding the
-     * (possibly mode-supplied) persisted choice; cleared on field switch.
-     */
-    val activeSymbolSetId: String? = null,
+    val activeModes: ActiveModesUi = ActiveModesUi(),
     /**
      * Fancy Text style picked from the style strip this session, for instant
      * chip response while the persisted write lands; cleared on field switch
@@ -4614,28 +4703,11 @@ data class KeyboardUiState(
     val mediaQuery: String = "",
     /** While true, key presses type into [mediaQuery] and the key rows stay visible. */
     val mediaSearchActive: Boolean = false,
-    /** Id of the GIF/sticker/image currently downloading for insert, for a cell spinner. */
-    val mediaDownloadingId: String? = null,
     /**
-     * How far that download has got, 0f..1f, or null while it can't be known —
-     * before the first byte, and for any server that doesn't declare a size.
-     * Null is what keeps the cell on its indeterminate spinner instead of a
-     * ring stuck at nothing.
-     *
-     * Published in whole percents so a fast GIF costs a couple of dozen
-     * recompositions of one cell, not one per 8 KB buffer.
+     * The GIF or sticker on its way down, the ones waiting behind it, and the source they come from.
+     * See [MediaDownloadUi]; read through the getters below.
      */
-    val mediaDownloadProgress: Float? = null,
-    /**
-     * Ids of GIFs/stickers tapped while another was still sending, in the
-     * order they will go out. A cell shows its place in this line.
-     */
-    val mediaQueue: List<String> = emptyList(),
-    /**
-     * Selected provider chip on the GIF/sticker panel: the provider row's key
-     * (`ProviderEntry.key`). Blank, or a row since removed, is the first chip.
-     */
-    val mediaProvider: String = "",
+    val mediaDownload: MediaDownloadUi = MediaDownloadUi(),
     val gif: MediaUi = MediaUi.Loading,
     val sticker: MediaUi = MediaUi.Loading,
     /** The user's own sticker packs, mirrored for the sticker panel. */
@@ -4807,6 +4879,48 @@ data class KeyboardUiState(
     val capturingScreen: Boolean get() = pictures.capturingScreen
     val correctionUndo: String? get() = undoChips.correctionUndo
     val deletionUndo: DeletionChip? get() = undoChips.deletionUndo
+    val glideWord: String? get() = glideStroke.glideWord
+    val glidePhrase: List<String> get() = glideStroke.glidePhrase
+    val glideCase: GlideCase get() = glideStroke.glideCase
+    val glideCased: Map<String, String> get() = glideStroke.glideCased
+    val glideExpansions: Map<String, GlideExpansion> get() = glideStroke.glideExpansions
+    val glideChoices: List<String> get() = glideStroke.glideChoices
+    val glideCloseCall: Boolean get() = glideStroke.glideCloseCall
+    val emojiSuggested: List<String> get() = emojiLibrary.emojiSuggested
+    val emojiRecents: List<String> get() = emojiLibrary.emojiRecents
+    val emojiFrequents: List<String> get() = emojiLibrary.emojiFrequents
+    val emojiFavourites: List<String> get() = emojiLibrary.emojiFavourites
+    val emojiVariantPrefs: Map<String, String> get() = emojiLibrary.emojiVariantPrefs
+    val emojiNamesByLang: Map<String, Map<String, String>> get() = emojiLibrary.emojiNamesByLang
+    val emojiCatalog: List<EmojiEntry> get() = emojiLibrary.emojiCatalog
+    val emojiVariants: EmojiVariantIndex get() = emojiLibrary.emojiVariants
+    val hiddenEmoji: Set<String> get() = emojiLibrary.hiddenEmoji
+    val learnOffer: String? get() = stripOffers.learnOffer
+    val sandboxOffer: GlideSandboxPolicy? get() = stripOffers.sandboxOffer
+    val glideWordListOffer: LanguageDef? get() = stripOffers.glideWordListOffer
+    val wordListOfferIsPhonetic: Boolean get() = stripOffers.wordListOfferIsPhonetic
+    val conversionPackOffer: String? get() = stripOffers.conversionPackOffer
+    val zawgyiOffer: ZawgyiOffer? get() = stripOffers.zawgyiOffer
+    val glideSearchChip: String? get() = stripOffers.glideSearchChip
+    val autofillChips: List<android.view.View> get() = stripChips.autofillChips
+    val smartReplyChips: List<android.view.View> get() = stripChips.smartReplyChips
+    val otpSuggestion: NotificationOtp? get() = stripChips.otpSuggestion
+    val todoDueChip: TodoDueChip? get() = stripChips.todoDueChip
+    val wmPassChips: com.wasimaster.wmkeyboard.ime.wmpass.FieldWire.Tag? get() = stripChips.wmPassChips
+    val sendLinkOffer: com.wasimaster.wmkeyboard.ime.send.SendLinkOffer? get() = stripChips.sendLinkOffer
+    val mediaDownloadingId: String? get() = mediaDownload.mediaDownloadingId
+    val mediaDownloadProgress: Float? get() = mediaDownload.mediaDownloadProgress
+    val mediaQueue: List<String> get() = mediaDownload.mediaQueue
+    val mediaProvider: String get() = mediaDownload.mediaProvider
+    val toolsRecent: List<com.wasimaster.wmkeyboard.core.settings.ToolKey> get() = toolOrder.toolsRecent
+    val toolsMostUsed: List<com.wasimaster.wmkeyboard.core.settings.ToolKey> get() = toolOrder.toolsMostUsed
+    val toolsAlphabetical: List<com.wasimaster.wmkeyboard.core.settings.ToolKey> get() = toolOrder.toolsAlphabetical
+    val hardwareKeyboardPresent: Boolean get() = hardwareKeys.hardwareKeyboardPresent
+    val hardwareCandidateWindow: Boolean get() = hardwareKeys.hardwareCandidateWindow
+    val hardwarePickMode: Boolean get() = hardwareKeys.hardwarePickMode
+    val activeModeId: String? get() = activeModes.activeModeId
+    val noModePicked: Boolean get() = activeModes.noModePicked
+    val activeSymbolSetId: String? get() = activeModes.activeSymbolSetId
 
     /**
      * Whether incognito is in force right now, from either source: the

@@ -3957,7 +3957,7 @@ open class WMKeyboardService : InputMethodService() {
         // different question, and a stale offer would teach a stroke the
         // answer to one it never asked (#135).
         glideSearchOffer = null
-        if (_uiState.value.glideSearchChip != null) _uiState.update { it.copy(glideSearchChip = null) }
+        if (_uiState.value.glideSearchChip != null) _uiState.update { it.copy(stripOffers = it.stripOffers.copy(glideSearchChip = null)) }
         // A shift pressed on that word cycled its case, and no other's.
         if (composing.isEmpty() && _uiState.value.shiftMidWord) _uiState.update { it.copy(shiftMidWord = false) }
     }
@@ -6182,8 +6182,10 @@ open class WMKeyboardService : InputMethodService() {
                             modeSettings.layoutBehavior.symbolsPage,
                             modeSettings.customLayouts,
                         ),
-                        activeModeId = mode?.id,
-                        noModePicked = manualModeId == NoKeyboardModeId,
+                        activeModes = it.activeModes.copy(
+                            activeModeId = mode?.id,
+                            noModePicked = manualModeId == NoKeyboardModeId,
+                        ),
                     )
                 }
                 if (!modeSettings.voiceBar.enabled) putVoiceAway()
@@ -6977,13 +6979,15 @@ open class WMKeyboardService : InputMethodService() {
             emojiSuggester = EmojiSuggester(catalog, emojiTriggers, emojiShortcodes)
             _uiState.update {
                 it.copy(
-                    emojiRecents = emojiUsage.recents(),
-                    emojiFrequents = emojiUsage.frequents(),
-                    emojiFavourites = emojiUsage.favourites(),
-                    emojiVariantPrefs = emojiUsage.variantPrefs(),
-                    emojiCatalog = catalog,
-                    emojiNamesByLang = emojiPackNames,
-                    emojiVariants = variants,
+                    emojiLibrary = it.emojiLibrary.copy(
+                        emojiRecents = emojiUsage.recents(),
+                        emojiFrequents = emojiUsage.frequents(),
+                        emojiFavourites = emojiUsage.favourites(),
+                        emojiVariantPrefs = emojiUsage.variantPrefs(),
+                        emojiCatalog = catalog,
+                        emojiNamesByLang = emojiPackNames,
+                        emojiVariants = variants,
+                    ),
                     animatedEmoji = animatedEmoji,
                 )
             }
@@ -7120,7 +7124,7 @@ open class WMKeyboardService : InputMethodService() {
         emojiEntries = catalog
         emojiSearch = EmojiSearch(catalog, emojiShortcodes, ::emojiStems)
         emojiSuggester = EmojiSuggester(catalog, emojiTriggers, emojiShortcodes)
-        _uiState.update { it.copy(emojiCatalog = catalog, emojiNamesByLang = emojiPackNames) }
+        _uiState.update { it.copy(emojiLibrary = it.emojiLibrary.copy(emojiCatalog = catalog, emojiNamesByLang = emojiPackNames)) }
         recomputeHiddenEmoji(_uiState.value.settings)
     }
 
@@ -10313,7 +10317,7 @@ open class WMKeyboardService : InputMethodService() {
     private fun refreshHardwareKeyboardState() {
         val present = hasHardwareKeyboard()
         if (present != _uiState.value.hardwareKeyboardPresent) {
-            _uiState.update { it.copy(hardwareKeyboardPresent = present) }
+            _uiState.update { it.copy(hardwareKeys = it.hardwareKeys.copy(hardwareKeyboardPresent = present)) }
         }
     }
 
@@ -11091,9 +11095,10 @@ open class WMKeyboardService : InputMethodService() {
                     modeSettings.layoutBehavior.symbolsPage,
                     modeSettings.customLayouts,
                 ),
-                activeModeId = activeMode?.id,
-                noModePicked = manualModeId == NoKeyboardModeId,
-                activeSymbolSetId = null,
+                activeModes = ActiveModesUi(
+                    activeModeId = activeMode?.id,
+                    noModePicked = manualModeId == NoKeyboardModeId,
+                ),
                 // Harmless reset: the strip persists the pick on tap, so the
                 // persisted style takes over seamlessly on the next field.
                 activeFancyStyleId = null,
@@ -11173,9 +11178,11 @@ open class WMKeyboardService : InputMethodService() {
                 mediaSearchActive = it.mediaSearchActive &&
                     (restarting || (it.boxSearchPanel != null && it.panel == PanelMode.NONE)),
                 mediaQuery = if (restarting) it.mediaQuery else it.boxSearchQuery(panelLayoutPersists(it)) ?: "",
-                mediaDownloadingId = null,
-                mediaDownloadProgress = null,
-                mediaQueue = if (restarting) it.mediaQueue else emptyList(),
+                mediaDownload = it.mediaDownload.copy(
+                    mediaDownloadingId = null,
+                    mediaDownloadProgress = null,
+                    mediaQueue = if (restarting) it.mediaQueue else emptyList(),
+                ),
                 launcherDetail = null,
                 // An app folder's name box is per field like the toolbox's;
                 // the open folder itself stays, as the grid does.
@@ -12111,8 +12118,7 @@ open class WMKeyboardService : InputMethodService() {
             // and does not take the place of the manager's once that goes.
             _uiState.update {
                 it.copy(
-                    autofillChips = chips.autofill,
-                    smartReplyChips = chips.platform,
+                    stripChips = it.stripChips.copy(autofillChips = chips.autofill, smartReplyChips = chips.platform),
                     passwordManager = if (chips.autofill.isEmpty()) {
                         it.passwordManager
                     } else {
@@ -12270,7 +12276,7 @@ open class WMKeyboardService : InputMethodService() {
     fun onDismissInlineSuggestions() {
         vibrate()
         inlineResponseGeneration++
-        _uiState.update { it.copy(autofillChips = emptyList(), smartReplyChips = emptyList()) }
+        _uiState.update { it.copy(stripChips = it.stripChips.copy(autofillChips = emptyList(), smartReplyChips = emptyList())) }
     }
 
     /**
@@ -12612,7 +12618,7 @@ open class WMKeyboardService : InputMethodService() {
         if (_uiState.value.autofillChips.isNotEmpty() ||
             _uiState.value.smartReplyChips.isNotEmpty()
         ) {
-            _uiState.update { it.copy(autofillChips = emptyList(), smartReplyChips = emptyList()) }
+            _uiState.update { it.copy(stripChips = it.stripChips.copy(autofillChips = emptyList(), smartReplyChips = emptyList())) }
         }
         // Which voice view the keyboard is leaving on, for the next show to
         // open again (#699). Read before the cancel below settles the session.
@@ -16122,6 +16128,14 @@ open class WMKeyboardService : InputMethodService() {
         return true
     }
 
+    /**
+     * Writes the tool boxes' text. Not inline, so a caller that writes several
+     * holds one call for each rather than one copy of the whole state.
+     */
+    private fun editToolText(edit: (ToolTextEntries) -> ToolTextEntries) {
+        _uiState.update { it.copy(toolText = edit(it.toolText)) }
+    }
+
     /** [captureWrite]'s search, clipboard, note, clock, gallery and toolbox fields. */
     private fun captureWriteLists(target: CaptureTarget, text: String) {
         when (target) {
@@ -16144,23 +16158,23 @@ open class WMKeyboardService : InputMethodService() {
                 noteEditDraft { it.copy(titleDraft = text.replace("\n", " ").take(NoteStore.MAX_TITLE_LENGTH)) }
             CaptureTarget.NOTE_BODY -> noteEditDraft { it.copy(bodyDraft = text.take(NoteEdit.EDITOR_MAX_LENGTH)) }
             CaptureTarget.NOTE_TAG -> noteEditDraft { it.copy(tagDraft = text.trimStart().take(NoteStore.MAX_TAG_LENGTH)) }
-            CaptureTarget.TODO_TEXT -> _uiState.update { state ->
-                state.copy(
-                    toolText = state.toolText.copy(todo = state.todoText?.copy(
+            CaptureTarget.TODO_TEXT -> editToolText {
+                it.copy(
+                    todo = it.todo?.copy(
                         text = text.replace("\n", " ").take(com.wasimaster.wmkeyboard.core.todo.TodoStore.MAX_TEXT_LENGTH),
-                    )),
+                    ),
                 )
             }
             CaptureTarget.CLOCK_SEARCH, CaptureTarget.CLOCK_LABEL -> {
                 val limit = com.wasimaster.wmkeyboard.ime.clock.ClockController.LABEL_MAX
                 val entry = _uiState.value.clockText?.copy(text = text.replace("\n", " ").take(limit))
-                _uiState.update { it.copy(toolText = it.toolText.copy(clock = entry)) }
+                editToolText { it.copy(clock = entry) }
                 entry?.let(clockTool::onText)
             }
             CaptureTarget.HA_SEARCH, CaptureTarget.HA_ASSIST, CaptureTarget.HA_TEXT -> {
                 val limit = com.wasimaster.wmkeyboard.ime.homeassistant.HaController.TEXT_MAX
                 val entry = _uiState.value.haText?.copy(text = text.replace("\n", " ").take(limit))
-                _uiState.update { it.copy(toolText = it.toolText.copy(ha = entry)) }
+                editToolText { it.copy(ha = entry) }
                 entry?.let(haTool::onText)
             }
             CaptureTarget.CALENDAR_TITLE, CaptureTarget.CALENDAR_LOCATION,
@@ -16174,19 +16188,19 @@ open class WMKeyboardService : InputMethodService() {
                         text.replace("\n", " ").take(com.wasimaster.wmkeyboard.ime.calendar.CalendarController.TITLE_MAX)
                     },
                 )
-                _uiState.update { it.copy(toolText = it.toolText.copy(calendar = entry)) }
+                editToolText { it.copy(calendar = entry) }
                 entry?.let(calendarTool::onText)
             }
             CaptureTarget.GALLERY_TEXT -> {
                 val limit = com.wasimaster.wmkeyboard.ime.gallery.GalleryController.CAPTION_MAX
                 val entry = _uiState.value.galleryText?.copy(text = text.take(limit))
-                _uiState.update { it.copy(toolText = it.toolText.copy(gallery = entry)) }
+                editToolText { it.copy(gallery = entry) }
                 entry?.let(galleryTool::onText)
             }
             CaptureTarget.FILES_TEXT -> {
                 val limit = com.wasimaster.wmkeyboard.ime.files.FileManagerController.TEXT_MAX
                 val entry = _uiState.value.filesText?.copy(text = text.replace("\n", "").take(limit))
-                _uiState.update { it.copy(toolText = it.toolText.copy(files = entry)) }
+                editToolText { it.copy(files = entry) }
                 entry?.let(filesTool::onText)
             }
             CaptureTarget.VAULT_TEXT -> {
@@ -16195,7 +16209,7 @@ open class WMKeyboardService : InputMethodService() {
                 // A name is one line; a note's text and a capture keep theirs.
                 val clean = if (current?.field == com.wasimaster.wmkeyboard.ime.vault.VaultTextField.NAME) text.replace("\n", " ") else text
                 val entry = current?.copy(text = clean.take(limit))
-                _uiState.update { it.copy(toolText = it.toolText.copy(vault = entry)) }
+                editToolText { it.copy(vault = entry) }
             }
             CaptureTarget.SEND_PASSWORD, CaptureTarget.SEND_LINK, CaptureTarget.SEND_INSTANCE -> {
                 val limit = when (target) {
@@ -16204,7 +16218,7 @@ open class WMKeyboardService : InputMethodService() {
                     else -> com.wasimaster.wmkeyboard.ime.send.SendController.INSTANCE_MAX
                 }
                 val entry = _uiState.value.sendText?.copy(text = text.replace("\n", "").take(limit))
-                _uiState.update { it.copy(toolText = it.toolText.copy(send = entry)) }
+                editToolText { it.copy(send = entry) }
                 entry?.let(sendTool::onText)
             }
             CaptureTarget.WMPASS_SEARCH, CaptureTarget.WMPASS_TEXT -> captureWriteWmPass(text)
@@ -16228,7 +16242,7 @@ open class WMKeyboardService : InputMethodService() {
             CaptureTarget.KAOMOJI_SEARCH, CaptureTarget.KAOMOJI_FACE, CaptureTarget.KAOMOJI_TAG -> {
                 val limit = com.wasimaster.wmkeyboard.core.emoji.KaomojiStore.MAX_TEXT_LENGTH
                 val entry = _uiState.value.kaomojiText?.copy(text = text.replace("\n", " ").take(limit))
-                _uiState.update { it.copy(toolText = it.toolText.copy(kaomoji = entry)) }
+                editToolText { it.copy(kaomoji = entry) }
                 entry?.let(kaomojiTool::onText)
             }
             else -> Unit
@@ -26514,7 +26528,7 @@ open class WMKeyboardService : InputMethodService() {
         // Last of the chips: it is about a word already in the field, so
         // anything asking about what is being typed right now comes first.
         _uiState.value.glideSearchChip?.let { word ->
-            _uiState.update { it.copy(glideSearchChip = null) }
+            _uiState.update { it.copy(stripOffers = it.stripOffers.copy(glideSearchChip = null)) }
             when (action) {
                 // Down on the tap, not when the search lands: the deep decode
                 // takes long enough to look ignored.
@@ -26557,7 +26571,7 @@ open class WMKeyboardService : InputMethodService() {
         if (outputEncoding == OutputEncoding.ZawgyiOutput) return
         if (text.length > MAX_ZAWGYI_PASTE || !Zawgyi.hasMyanmar(text)) return
         if (!Zawgyi.isConfidentlyZawgyi(text)) return
-        _uiState.update { it.copy(zawgyiOffer = ZawgyiOffer.Pasted(text)) }
+        _uiState.update { it.copy(stripOffers = it.stripOffers.copy(zawgyiOffer = ZawgyiOffer.Pasted(text))) }
     }
 
     /**
@@ -26581,7 +26595,7 @@ open class WMKeyboardService : InputMethodService() {
         if (!Zawgyi.isConfidentlyZawgyi(text)) return before
         if (!zawgyiFieldOffered && !_uiState.value.secureField) {
             zawgyiFieldOffered = true
-            _uiState.update { it.copy(zawgyiOffer = ZawgyiOffer.Field) }
+            _uiState.update { it.copy(stripOffers = it.stripOffers.copy(zawgyiOffer = ZawgyiOffer.Field)) }
         }
         return Zawgyi.toUnicode(text)
     }
@@ -26619,7 +26633,7 @@ open class WMKeyboardService : InputMethodService() {
 
     /** Takes the Zawgyi chip down, answered or overtaken by typing. */
     private fun clearZawgyiOffer() {
-        if (_uiState.value.zawgyiOffer != null) _uiState.update { it.copy(zawgyiOffer = null) }
+        if (_uiState.value.zawgyiOffer != null) _uiState.update { it.copy(stripOffers = it.stripOffers.copy(zawgyiOffer = null)) }
     }
 
     /**
@@ -26636,14 +26650,14 @@ open class WMKeyboardService : InputMethodService() {
         // The two ask-first chips answer through the same callback, so only one
         // of them may be up at a time.
         clearSnippetOffer()
-        _uiState.update { it.copy(learnOffer = word) }
+        _uiState.update { it.copy(stripOffers = it.stripOffers.copy(learnOffer = word)) }
     }
 
     /** Takes the add-word chip down, whether or not it was answered. */
     private fun clearLearnOffer() {
         learnOfferWord = null
         learnOfferCaseTrusted = false
-        if (_uiState.value.learnOffer != null) _uiState.update { it.copy(learnOffer = null) }
+        if (_uiState.value.learnOffer != null) _uiState.update { it.copy(stripOffers = it.stripOffers.copy(learnOffer = null)) }
     }
 
     /** "Yes, that is a word": into the dictionary at full strength. */
@@ -33316,7 +33330,7 @@ open class WMKeyboardService : InputMethodService() {
         }
         if (loadedCjkPackToken == Int.MIN_VALUE || state.secureField) return
         if (state.conversionPackOffer != null || !conversionPackNoticed.add(pack)) return
-        _uiState.update { it.copy(conversionPackOffer = pack) }
+        _uiState.update { it.copy(stripOffers = it.stripOffers.copy(conversionPackOffer = pack)) }
     }
 
     /** The chip was tapped: the pack's own language page, where it downloads. */
@@ -33329,7 +33343,7 @@ open class WMKeyboardService : InputMethodService() {
     /** Takes the missing-pack chip down, answered or overtaken by typing. */
     private fun clearConversionPackOffer() {
         if (_uiState.value.conversionPackOffer != null) {
-            _uiState.update { it.copy(conversionPackOffer = null) }
+            _uiState.update { it.copy(stripOffers = it.stripOffers.copy(conversionPackOffer = null)) }
         }
     }
 
@@ -34335,7 +34349,7 @@ open class WMKeyboardService : InputMethodService() {
             }
             _uiState.update {
                 it.copy(
-                    glideSearchChip = searchChip,
+                    stripOffers = it.stripOffers.copy(glideSearchChip = searchChip),
                     suggestions = results,
                     newWords = newWords,
                     stripTyped = null,
@@ -36422,7 +36436,7 @@ open class WMKeyboardService : InputMethodService() {
         if (sandboxOfferPolicy != null) return
         val earned = glideSandbox.pending(userLexicon.wordCount()) ?: return
         sandboxOfferPolicy = earned
-        _uiState.update { it.copy(sandboxOffer = earned) }
+        _uiState.update { it.copy(stripOffers = it.stripOffers.copy(sandboxOffer = earned)) }
     }
 
     /**
@@ -36437,13 +36451,13 @@ open class WMKeyboardService : InputMethodService() {
         if (glideSandbox.accepted() != GlideSandboxPolicy.OFF) return
         val earned = glideSandbox.pending(userLexicon.wordCount()) ?: return
         sandboxOfferPolicy = earned
-        _uiState.update { it.copy(sandboxOffer = earned) }
+        _uiState.update { it.copy(stripOffers = it.stripOffers.copy(sandboxOffer = earned)) }
     }
 
     /** Takes the sandbox chip down, whether or not it was answered. */
     private fun clearSandboxOffer() {
         sandboxOfferPolicy = null
-        if (_uiState.value.sandboxOffer != null) _uiState.update { it.copy(sandboxOffer = null) }
+        if (_uiState.value.sandboxOffer != null) _uiState.update { it.copy(stripOffers = it.stripOffers.copy(sandboxOffer = null)) }
     }
 
     /**
@@ -36490,7 +36504,9 @@ open class WMKeyboardService : InputMethodService() {
 
     /** Takes the missing-word-list chip down, answered or overtaken by typing. */
     private fun clearGlideWordListOffer() {
-        if (_uiState.value.glideWordListOffer != null) _uiState.update { it.copy(glideWordListOffer = null) }
+        if (_uiState.value.glideWordListOffer != null) {
+            _uiState.update { it.copy(stripOffers = it.stripOffers.copy(glideWordListOffer = null)) }
+        }
     }
 
     /** "Yes": the ladder climbs, and the next stroke decodes under the new rung. */
@@ -37585,8 +37601,10 @@ open class WMKeyboardService : InputMethodService() {
                         } else {
                             it.copy(
                                 glideReady = ready,
-                                glideWordListOffer = offer,
-                                wordListOfferIsPhonetic = offer != null && phoneticBare,
+                                stripOffers = it.stripOffers.copy(
+                                    glideWordListOffer = offer,
+                                    wordListOfferIsPhonetic = offer != null && phoneticBare,
+                                ),
                             )
                         }
                     }
@@ -37731,11 +37749,13 @@ open class WMKeyboardService : InputMethodService() {
                     if (request.generation != gestureGeneration.get()) continue
                     _uiState.update {
                         it.copy(
-                            glideWord = prefix,
-                            glideCase = GlideCase.None,
-                            glideCased = emptyMap(),
-                            glideChoices = emptyList(),
-                            glideCloseCall = false,
+                            glideStroke = it.glideStroke.copy(
+                                glideWord = prefix,
+                                glideCase = GlideCase.None,
+                                glideCased = emptyMap(),
+                                glideChoices = emptyList(),
+                                glideCloseCall = false,
+                            ),
                         )
                     }
                     continue
@@ -37774,17 +37794,30 @@ open class WMKeyboardService : InputMethodService() {
                         // fresh equal map redrew every octopus label on each
                         // preview of a stroke that had settled.
                         octopusGlide = if (floating == it.octopusGlide) it.octopusGlide else floating,
-                        glideWord = steadied.words.first(),
-                        glidePhrase = phraseSoFar,
-                        // Published raw and cased at the draw sites, through
-                        // the same ladder the commit uses (#162). Casing the
-                        // words here would title-case a picked word twice on
-                        // the way back in, and would leave the pill's own
-                        // board-shift pass to shout a word the stroke only
-                        // asked a capital of.
-                        glideCase = request.case,
-                        glideCased = cased,
-                        glideExpansions = expansions,
+                        glideStroke = GlideStrokeUi(
+                            glideWord = steadied.words.first(),
+                            glidePhrase = phraseSoFar,
+                            // Published raw and cased at the draw sites, through
+                            // the same ladder the commit uses (#162). Casing the
+                            // words here would title-case a picked word twice on
+                            // the way back in, and would leave the pill's own
+                            // board-shift pass to shout a word the stroke only
+                            // asked a capital of.
+                            glideCase = request.case,
+                            glideCased = cased,
+                            glideExpansions = expansions,
+                            // Every preview carries choices while the picker is
+                            // on: a stroke that is not a close call can still be
+                            // asked about by holding longer, so the popup needs
+                            // the words either way. The flag is what picks the
+                            // short dwell over the long one.
+                            glideChoices = if (gesture.ambiguityPicker) {
+                                steadied.words.take(gesture.pickerChoices)
+                            } else {
+                                emptyList()
+                            },
+                            glideCloseCall = steadied.closeCall,
+                        ),
                         // The word a lift would type, published as the promise
                         // it is rather than left as one more bold suggestion
                         // (#121). [KeyboardUiState.autocorrectWord] is already
@@ -37793,17 +37826,6 @@ open class WMKeyboardService : InputMethodService() {
                         // colour, so the whole feature is this one line plus
                         // the two surfaces that opt into the same colour.
                         autocorrectWord = glideCommitPromise(steadied, gesture),
-                        // Every preview carries choices while the picker is
-                        // on: a stroke that is not a close call can still be
-                        // asked about by holding longer, so the popup needs
-                        // the words either way. The flag is what picks the
-                        // short dwell over the long one.
-                        glideChoices = if (gesture.ambiguityPicker) {
-                            steadied.words.take(gesture.pickerChoices)
-                        } else {
-                            emptyList()
-                        },
-                        glideCloseCall = steadied.closeCall,
                     )
                 }
                 // A preview that took long gets as long again before the next
@@ -37938,13 +37960,7 @@ open class WMKeyboardService : InputMethodService() {
         previewChain.clear()
         _uiState.update { state ->
             state.copy(
-                glideWord = null,
-                glidePhrase = emptyList(),
-                glideCase = GlideCase.None,
-                glideCased = emptyMap(),
-                glideExpansions = emptyMap(),
-                glideChoices = emptyList(),
-                glideCloseCall = false,
+                glideStroke = GlideStrokeUi(),
                 // Only the promise this stroke made. A flick short enough to
                 // publish no preview at all leaves whatever the composing word
                 // had claimed, which is still true of the field behind it.
@@ -40251,7 +40267,9 @@ open class WMKeyboardService : InputMethodService() {
      * the chip, so no chip should keep reading as the selected one. The memes
      * chip is the exception: it is a tab, and the query searches the memes.
      */
-    private inline fun updateQuery(crossinline block: (KeyboardUiState) -> KeyboardUiState) {
+    // Not inline: [block] is a full copy of the state and so is the one here, and
+    // both inlined into each caller took its frame to nearly 5,000 bytes.
+    private fun updateQuery(block: (KeyboardUiState) -> KeyboardUiState) {
         _uiState.update { state ->
             block(state).copy(
                 panelFocus = null,
@@ -40410,7 +40428,7 @@ open class WMKeyboardService : InputMethodService() {
         // opens, before it is drawn, so the tab is there on the first frame.
         if (panel == PanelMode.EMOJI && _uiState.value.panel != PanelMode.EMOJI) {
             val suggested = emojiSuggestedForPanel(_uiState.value)
-            _uiState.update { it.copy(emojiSuggested = suggested) }
+            _uiState.update { it.copy(emojiLibrary = it.emojiLibrary.copy(emojiSuggested = suggested)) }
         }
         _uiState.update {
             val closing = it.panel == panel
@@ -40500,8 +40518,7 @@ open class WMKeyboardService : InputMethodService() {
                 mediaSearchActive = next == PanelMode.TRANSLATE || next == PanelMode.QR_GEN ||
                     (next == PanelMode.WEB_SEARCH && keptSearchQuery(it) == null && it.toolPrefill !is ToolPrefill.Lookup) ||
                     (next == PanelMode.WIKIPEDIA && it.wiki !is WikiUi.Article && it.wiki !is WikiUi.SearchResults),
-                mediaDownloadingId = null,
-                mediaDownloadProgress = null,
+                mediaDownload = it.mediaDownload.copy(mediaDownloadingId = null, mediaDownloadProgress = null),
                 stickerPacks = stickerPackStore.packs(),
                 stickerPackId = null,
                 gifFavouriteIds = if (next == PanelMode.GIF) gifCollections.favouriteIds() else it.gifFavouriteIds,
@@ -46903,10 +46920,11 @@ open class WMKeyboardService : InputMethodService() {
         _uiState.update {
             it.copy(
                 settings = settings,
-                activeModeId = mode?.id,
-                noModePicked = manualModeId == NoKeyboardModeId,
-                // The mode brings its own default set; drop the session pick.
-                activeSymbolSetId = null,
+                // The mode brings its own default set; the session pick is dropped.
+                activeModes = ActiveModesUi(
+                    activeModeId = mode?.id,
+                    noModePicked = manualModeId == NoKeyboardModeId,
+                ),
             )
         }
         // A space held back for the next letter (#679) is not owed under a
@@ -46920,7 +46938,7 @@ open class WMKeyboardService : InputMethodService() {
     fun onSymbolSetSelect(id: String) {
         vibrate()
         val state = _uiState.value
-        _uiState.update { it.copy(activeSymbolSetId = id) }
+        _uiState.update { it.copy(activeModes = it.activeModes.copy(activeSymbolSetId = id)) }
         // While a mode prescribes its own set list the pick is session-only —
         // it shouldn't rewrite the global row's default set.
         val modeSets = baseSettings?.keyboardModes
@@ -52903,7 +52921,9 @@ open class WMKeyboardService : InputMethodService() {
         val targets = GifSources.targets(sources, state.mediaProvider, mode)
         if (mode == ChainMode.TABS) {
             val selected = targets.first().key
-            if (selected != state.mediaProvider) _uiState.update { it.copy(mediaProvider = selected) }
+            if (selected != state.mediaProvider) {
+                _uiState.update { it.copy(mediaDownload = it.mediaDownload.copy(mediaProvider = selected)) }
+            }
         }
         // Data saving. Only the online providers count: the user's own sticker
         // packs and imported GIF packs are files on disk, and a panel that
@@ -53091,7 +53111,11 @@ open class WMKeyboardService : InputMethodService() {
     fun onGifSourceSelect(key: String) {
         vibrate()
         if (_uiState.value.mediaProvider == key) return
-        _uiState.update { it.copy(mediaProvider = key, mediaAction = null, stickerPackId = null) }
+        _uiState.update { it.copy(
+                mediaDownload = it.mediaDownload.copy(mediaProvider = key),
+                mediaAction = null,
+                stickerPackId = null,
+            ) }
         refreshMedia(_uiState.value.mediaQuery.trim())
         // Categories belong to a provider, so the row follows the chip.
         refreshMediaCategories()
@@ -53565,7 +53589,7 @@ open class WMKeyboardService : InputMethodService() {
 
     private fun publishMediaQueue() {
         val ids = mediaSendQueue.map { it.item.id }
-        _uiState.update { if (it.mediaQueue == ids) it else it.copy(mediaQueue = ids) }
+        _uiState.update { if (it.mediaQueue == ids) it else it.copy(mediaDownload = it.mediaDownload.copy(mediaQueue = ids)) }
     }
 
     /** Drops every waiting send, for a field that is no longer the one they were tapped in. */
@@ -54012,7 +54036,7 @@ open class WMKeyboardService : InputMethodService() {
         val percent = (read * 100L / expected).coerceIn(0L, 100L).toInt()
         if (percent == mediaDownloadPercent) return
         mediaDownloadPercent = percent
-        _uiState.update { it.copy(mediaDownloadProgress = percent / 100f) }
+        _uiState.update { it.copy(mediaDownload = it.mediaDownload.copy(mediaDownloadProgress = percent / 100f)) }
     }
 
     /**
@@ -54021,13 +54045,13 @@ open class WMKeyboardService : InputMethodService() {
      */
     private fun startMediaDownload(id: String) {
         mediaDownloadPercent = -1
-        _uiState.update { it.copy(mediaDownloadingId = id, mediaDownloadProgress = null) }
+        _uiState.update { it.copy(mediaDownload = it.mediaDownload.copy(mediaDownloadingId = id, mediaDownloadProgress = null)) }
     }
 
     /** The download ended, one way or another: the cell stops spinning. */
     private fun endMediaDownload() {
         mediaDownloadPercent = -1
-        _uiState.update { it.copy(mediaDownloadingId = null, mediaDownloadProgress = null) }
+        _uiState.update { it.copy(mediaDownload = it.mediaDownload.copy(mediaDownloadingId = null, mediaDownloadProgress = null)) }
     }
 
     /** Keeps the media cache bounded (newest ~30 files). */
@@ -55947,7 +55971,7 @@ open class WMKeyboardService : InputMethodService() {
         val tagged = com.wasimaster.wmkeyboard.ime.wmpass.WmPassBridge.taggable(pkg) &&
             com.wasimaster.wmkeyboard.ime.wmpass.FieldWire.parse(options) != null
         if (!tagged) {
-            if (_uiState.value.wmPassChips != null) _uiState.update { it.copy(wmPassChips = null) }
+            if (_uiState.value.wmPassChips != null) _uiState.update { it.copy(stripChips = it.stripChips.copy(wmPassChips = null)) }
             return
         }
         com.wasimaster.wmkeyboard.ime.wmpass.WmPassChipActions.handler = ::onWmPassChip
@@ -55957,7 +55981,7 @@ open class WMKeyboardService : InputMethodService() {
             }
             if (field == wmPassChipField) {
                 wmPassChipOwner = pkg
-                _uiState.update { it.copy(wmPassChips = tag) }
+                _uiState.update { it.copy(stripChips = it.stripChips.copy(wmPassChips = tag)) }
             }
         }
     }
@@ -55981,7 +56005,7 @@ open class WMKeyboardService : InputMethodService() {
     private fun refreshTodoDueChip() {
         TodoChipActions.handler = ::onTodoChip
         if (!_uiState.value.settings.todo.dueChip || !userUnlocked) {
-            if (_uiState.value.todoDueChip != null) _uiState.update { it.copy(todoDueChip = null) }
+            if (_uiState.value.todoDueChip != null) _uiState.update { it.copy(stripChips = it.stripChips.copy(todoDueChip = null)) }
             refreshStatusIcons()
             return
         }
@@ -55992,7 +56016,7 @@ open class WMKeyboardService : InputMethodService() {
                 }
             }
             val chip = task?.let { TodoDueChip(it.id, it.text) }
-            if (_uiState.value.todoDueChip != chip) _uiState.update { it.copy(todoDueChip = chip) }
+            if (_uiState.value.todoDueChip != chip) _uiState.update { it.copy(stripChips = it.stripChips.copy(todoDueChip = chip)) }
             // The to-do icon stands in for a closed chip, so it follows the chip.
             refreshStatusIcons()
         }
@@ -57017,7 +57041,8 @@ open class WMKeyboardService : InputMethodService() {
         val link = com.wasimaster.wmkeyboard.core.send.SendLink.find(text) ?: return
         if (sendToolDelegate.isInitialized() && sendTool.ownsLink(link.url)) return
         sendLinkOfferJob?.cancel()
-        _uiState.update { it.copy(sendLinkOffer = com.wasimaster.wmkeyboard.ime.send.SendLinkOffer(link.url, System.currentTimeMillis())) }
+        val offer = com.wasimaster.wmkeyboard.ime.send.SendLinkOffer(link.url, System.currentTimeMillis())
+        _uiState.update { it.copy(stripChips = it.stripChips.copy(sendLinkOffer = offer)) }
         val seconds = state.settings.clipboard.pasteChipSeconds.takeIf { it > 0 } ?: SEND_LINK_OFFER_DEFAULT_SECONDS
         sendLinkOfferJob = serviceScope.launch {
             delay(seconds * 1000L)
@@ -57028,7 +57053,7 @@ open class WMKeyboardService : InputMethodService() {
     private fun clearSendLinkOffer() {
         sendLinkOfferJob?.cancel()
         sendLinkOfferJob = null
-        if (_uiState.value.sendLinkOffer != null) _uiState.update { it.copy(sendLinkOffer = null) }
+        if (_uiState.value.sendLinkOffer != null) _uiState.update { it.copy(stripChips = it.stripChips.copy(sendLinkOffer = null)) }
     }
 
     /** The chip was tapped: the panel opens on receiving the link. */
@@ -61834,7 +61859,7 @@ open class WMKeyboardService : InputMethodService() {
         )
         if (!settings.emoji.hideUnrenderable || catalog.isEmpty()) {
             if (_uiState.value.hiddenEmoji.isNotEmpty()) {
-                _uiState.update { it.copy(hiddenEmoji = emptySet()) }
+                _uiState.update { it.copy(emojiLibrary = it.emojiLibrary.copy(hiddenEmoji = emptySet())) }
             }
             serviceScope.launch {
                 withContext(Dispatchers.Default) { EmojiFontShaping.warm(fontFile) }
@@ -61850,7 +61875,7 @@ open class WMKeyboardService : InputMethodService() {
                 EmojiFontShaping.warm(fontFile)
                 EmojiRenderCheck.unrenderable(catalog.map { it.emoji }, fontFile) - added
             }
-            _uiState.update { it.copy(hiddenEmoji = hidden) }
+            _uiState.update { it.copy(emojiLibrary = it.emojiLibrary.copy(hiddenEmoji = hidden)) }
         }
     }
 
@@ -61871,9 +61896,11 @@ open class WMKeyboardService : InputMethodService() {
         emojiHistoryStale = false
         _uiState.update {
             it.copy(
-                emojiRecents = emojiUsage.recents(),
-                emojiFrequents = emojiUsage.frequents(),
-                emojiFavourites = emojiUsage.favourites(),
+                emojiLibrary = it.emojiLibrary.copy(
+                    emojiRecents = emojiUsage.recents(),
+                    emojiFrequents = emojiUsage.frequents(),
+                    emojiFavourites = emojiUsage.favourites(),
+                ),
             )
         }
     }
@@ -61897,7 +61924,7 @@ open class WMKeyboardService : InputMethodService() {
                 com.wasimaster.wmkeyboard.ime.ui.toolKeyName(this, tool, state)
             },
         )
-        _uiState.update { it.copy(toolsRecent = recent, toolsMostUsed = mostUsed, toolsAlphabetical = alphabetical) }
+        _uiState.update { it.copy(toolOrder = ToolOrder(recent, mostUsed, alphabetical)) }
     }
 
     fun onEmojiTapped(emoji: String) {
@@ -61960,7 +61987,7 @@ open class WMKeyboardService : InputMethodService() {
      */
     fun onEmojiVariantPicked(base: String, variant: String) {
         emojiUsage.setPreferredVariant(base, variant)
-        _uiState.update { it.copy(emojiVariantPrefs = emojiUsage.variantPrefs()) }
+        _uiState.update { it.copy(emojiLibrary = it.emojiLibrary.copy(emojiVariantPrefs = emojiUsage.variantPrefs())) }
         onEmojiTapped(variant)
     }
 
@@ -64380,7 +64407,7 @@ open class WMKeyboardService : InputMethodService() {
             clearOtpSuggestion()
         }
         if (state.otpSuggestion != otp) {
-            _uiState.update { it.copy(otpSuggestion = otp) }
+            _uiState.update { it.copy(stripChips = it.stripChips.copy(otpSuggestion = otp)) }
         }
     }
 
@@ -64389,7 +64416,7 @@ open class WMKeyboardService : InputMethodService() {
         otpSuggestionJob?.cancel()
         otpSuggestionJob = null
         if (_uiState.value.otpSuggestion != null) {
-            _uiState.update { it.copy(otpSuggestion = null) }
+            _uiState.update { it.copy(stripChips = it.stripChips.copy(otpSuggestion = null)) }
         }
     }
 
@@ -66922,7 +66949,7 @@ open class WMKeyboardService : InputMethodService() {
      */
     private fun togglePickMode() {
         val on = !_uiState.value.hardwarePickMode
-        _uiState.update { it.copy(hardwarePickMode = on) }
+        _uiState.update { it.copy(hardwareKeys = it.hardwareKeys.copy(hardwarePickMode = on)) }
         syncHardwareCandidateWindow()
         toast(if (on) R.string.ime_hw_pick_mode_on_toast else R.string.ime_hw_pick_mode_off_toast)
     }
@@ -68075,7 +68102,7 @@ open class WMKeyboardService : InputMethodService() {
         if (wanted == candidateInputView) return
         if (wanted && isInputViewShown) return
         candidateInputView = wanted
-        _uiState.update { it.copy(hardwareCandidateWindow = wanted) }
+        _uiState.update { it.copy(hardwareKeys = it.hardwareKeys.copy(hardwareCandidateWindow = wanted)) }
         updateInputViewShown()
     }
 
@@ -68083,7 +68110,7 @@ open class WMKeyboardService : InputMethodService() {
     private fun releaseHardwareCandidateWindow() {
         if (!candidateInputView) return
         candidateInputView = false
-        _uiState.update { it.copy(hardwareCandidateWindow = false) }
+        _uiState.update { it.copy(hardwareKeys = it.hardwareKeys.copy(hardwareCandidateWindow = false)) }
         updateInputViewShown()
     }
 
