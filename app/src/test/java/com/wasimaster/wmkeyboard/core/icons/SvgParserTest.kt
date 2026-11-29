@@ -21,6 +21,42 @@ class SvgParserTest {
         assertEquals(32f, doc.viewportHeight, 0f)
     }
 
+    /** Every icon Google Fonts' Material Symbols page saves starts at `0 -960`. */
+    @Test
+    fun `a viewBox that starts elsewhere is moved to the corner`() {
+        val doc = SvgParser.parse(
+            svg(
+                """<path d="M0-960h960V0H0Z"/><g transform="translate(5 7)"><path d="M1 1h2v2Z"/></g>""",
+                """viewBox="0 -960 960 960" width="24px" height="24px"""",
+            ),
+        )!!
+        assertEquals(960f, doc.viewportWidth, 0f)
+        assertEquals(listOf(1f, 0f, 0f, 1f, 0f, 960f), doc.paths[0].transform!!.toList())
+        assertEquals(listOf(1f, 0f, 0f, 1f, 5f, 967f), doc.paths[1].transform!!.toList())
+        // Nothing to move: no transform at all, as before.
+        assertNull(SvgParser.parse(svg("""<path d="M0 0h1v1Z"/>"""))!!.paths[0].transform)
+    }
+
+    @Test
+    fun `one grey is told from a colour and from artwork`() {
+        fun oneGrey(body: String) = SvgParser.parse(svg(body))!!.oneGrey
+        assertTrue(oneGrey("""<path d="M0 0h1v1Z"/>"""))
+        assertTrue(oneGrey("""<path d="M0 0h1v1Z" fill="#000"/><path d="M0 0h1v1Z"/>"""))
+        assertTrue(oneGrey("""<path d="M0 0h1v1Z" fill="#e8eaed"/>"""))
+        assertTrue(oneGrey("""<path d="M0 0h1v1Z" fill="none" stroke="#fff"/>"""))
+        assertFalse(oneGrey("""<path d="M0 0h1v1Z" fill="#ff0000"/>"""))
+        assertFalse(oneGrey("""<path d="M0 0h1v1Z" fill="#000"/><path d="M0 0h1v1Z" fill="#fff"/>"""))
+    }
+
+    @Test
+    fun `a moved drawing keeps its own transform`() {
+        val doc = SvgParser.parse(svg("""<path transform="scale(2)" d="M0 0h1v1Z"/><path d="M0 0h1v1Z"/>"""))!!
+        val moved = doc.movedInto(40f, 3f, 4f)
+        assertEquals(40f, moved.viewportHeight, 0f)
+        assertEquals(listOf(2f, 0f, 0f, 2f, 3f, 4f), moved.paths[0].transform!!.toList())
+        assertEquals(listOf(1f, 0f, 0f, 1f, 3f, 4f), moved.paths[1].transform!!.toList())
+    }
+
     @Test
     fun `width and height stand in for a missing viewBox`() {
         val doc = SvgParser.parse(svg("""<path d="M0 0h10v10H0Z"/>""", """width="16px" height="20""""))!!

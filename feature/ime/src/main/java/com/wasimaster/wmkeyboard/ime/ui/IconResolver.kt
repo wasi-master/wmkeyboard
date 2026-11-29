@@ -353,7 +353,12 @@ fun resolvePackIcon(store: IconPackStore, packId: String, key: String): Resolved
 fun resolveLibraryIcon(library: IconLibrary, id: String, slot: String = id): ResolvedIcon? {
     val entry = library.icon(id) ?: return null
     val art = library.art(id) ?: return null
-    val built = art.toResolvedIcon(slot) ?: return null
+    val drawn = if (entry.fit && art is IconArt.Vector) {
+        runCatching { IconArt.Vector(art.doc.fittedLikeMaterial(MATERIAL_GLYPH_SHARE)) }.getOrDefault(art)
+    } else {
+        art
+    }
+    val built = drawn.toResolvedIcon(slot, fitGlyph = entry.fit) ?: return null
     return built.copy(monochrome = IconLibrary.monochromeOf(entry, built.monochromeAs(art)))
 }
 

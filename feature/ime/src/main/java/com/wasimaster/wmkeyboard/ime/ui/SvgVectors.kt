@@ -1,6 +1,8 @@
 package com.wasimaster.wmkeyboard.ime.ui
 
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Matrix
 import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
@@ -76,6 +78,44 @@ fun SvgDoc.toImageVector(name: String): ImageVector {
         if (transform != null) builder.clearGroup()
     }
     return builder.build()
+}
+
+/**
+ * This drawing in a square viewport it fills to [share] along its longer side,
+ * centred: what `LibraryIcon.fit` does to a vector, as trimming the pixels
+ * does it to a picture. Unchanged when there is nothing to measure.
+ */
+internal fun SvgDoc.fittedLikeMaterial(share: Float): SvgDoc {
+    var drawn: Rect? = null
+    for (path in paths) {
+        val outline = runCatching { PathParser().parsePathString(path.pathData).toPath() }.getOrNull() ?: continue
+        path.transform?.let { t ->
+            outline.transform(
+                Matrix().apply {
+                    values[Matrix.ScaleX] = t[0]
+                    values[Matrix.SkewY] = t[1]
+                    values[Matrix.SkewX] = t[2]
+                    values[Matrix.ScaleY] = t[3]
+                    values[Matrix.TranslateX] = t[4]
+                    values[Matrix.TranslateY] = t[5]
+                },
+            )
+        }
+        val scale = path.transform?.let { hypot(it[0], it[1]) } ?: 1f
+        val bounds = outline.getBounds().inflate(if (path.stroked) path.strokeWidth * scale / 2f else 0f)
+        drawn = drawn?.let {
+            Rect(
+                minOf(it.left, bounds.left),
+                minOf(it.top, bounds.top),
+                maxOf(it.right, bounds.right),
+                maxOf(it.bottom, bounds.bottom),
+            )
+        } ?: bounds
+    }
+    val glyph = drawn ?: return this
+    val side = maxOf(glyph.width, glyph.height) / share
+    if (!side.isFinite() || side <= 0f) return this
+    return movedInto(side, side / 2f - glyph.center.x, side / 2f - glyph.center.y)
 }
 
 /** Every icon slot in this keyboard is a 24dp box; nothing may exceed it. */

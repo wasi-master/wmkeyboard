@@ -84,7 +84,42 @@ data class SvgDoc(
     val viewportHeight: Float,
     val paths: List<SvgPath>,
     val monochrome: Boolean,
-)
+) {
+    /**
+     * Whether everything is drawn in one shade of grey, black and white
+     * included: a glyph whose file happened to name its colour, as an icon
+     * site's download does (`fill="#1f1f1f"`), rather than artwork.
+     */
+    val oneGrey: Boolean
+        get() {
+            val colours = paths.flatMapTo(HashSet()) { path ->
+                listOfNotNull(
+                    (path.fillArgb ?: BLACK).takeIf { path.filled },
+                    (path.strokeArgb ?: BLACK).takeIf { path.stroked },
+                ).filter { (it ushr 24) and 0xFF != 0L }.map { it and 0xFFFFFF }
+            }
+            val rgb = colours.singleOrNull() ?: return false
+            val channels = listOf((rgb shr 16) and 0xFF, (rgb shr 8) and 0xFF, rgb and 0xFF)
+            return channels.max() - channels.min() <= GREY_SPREAD
+        }
+
+    /** The drawing moved by [dx], [dy] into a square viewport [side] across. */
+    fun movedInto(side: Float, dx: Float, dy: Float): SvgDoc = copy(
+        viewportWidth = side,
+        viewportHeight = side,
+        paths = paths.map { path ->
+            val t = path.transform ?: floatArrayOf(1f, 0f, 0f, 1f, 0f, 0f)
+            path.copy(transform = floatArrayOf(t[0], t[1], t[2], t[3], t[4] + dx, t[5] + dy))
+        },
+    )
+
+    private companion object {
+        const val BLACK = 0xFF000000L
+
+        /** How far apart a grey's channels may be: the usual "greys" lean a little blue. */
+        const val GREY_SPREAD = 16L
+    }
+}
 
 /**
  * A deliberately small SVG reader: enough to turn hand-drawn or exported icons
@@ -243,7 +278,10 @@ object SvgParser {
             when (name) {
                 "svg" -> {
                     sawSvg = true
-                    readViewport(attributes)
+                    val origin = readViewport(attributes)
+                    if (origin != null) {
+                        stack[stack.lastIndex] = paint.copy(transform = multiply(paint.transform, origin))
+                    }
                 }
                 "path" -> addPath(attributes.value("d"), paint)
                 "rect" -> addPath(rectPath(attributes), paint)
@@ -263,23 +301,33 @@ object SvgParser {
             stack.removeLastOrNull()
         }
 
-        private fun readViewport(attributes: Attributes) {
+        /**
+         * Reads the viewport's size, and returns the move that brings its
+         * corner to 0,0 when the `viewBox` starts anywhere else, or null. Every
+         * icon Google Fonts' Material Symbols page saves starts at `0 -960`,
+         * so without the move its whole drawing sits above the canvas.
+         */
+        private fun readViewport(attributes: Attributes): FloatArray? {
             val box = attributes.value("viewBox")?.trim()?.split(Regex("[,\\s]+"))
             if (box != null && box.size == 4) {
                 val w = usable(box[2].toFloatOrNull())
                 val h = usable(box[3].toFloatOrNull())
-                // A non-zero origin would need every path shifted; icons
-                // essentially never use one, so the width and height are taken
-                // and the origin ignored rather than silently mis-drawing.
                 if (w != null && h != null) {
                     viewportWidth = w
                     viewportHeight = h
-                    return
+                    val x = offset(box[0].toFloatOrNull())
+                    val y = offset(box[1].toFloatOrNull())
+                    return if (x == 0f && y == 0f) null else floatArrayOf(1f, 0f, 0f, 1f, -x, -y)
                 }
             }
             usable(attributes.value("width")?.let(::parseLength))?.let { viewportWidth = it }
             usable(attributes.value("height")?.let(::parseLength))?.let { viewportHeight = it }
+            return null
         }
+
+        /** [value] back when it is finite and not absurd, else 0. */
+        private fun offset(value: Float?): Float =
+            value?.takeIf { it.isFinite() && it >= -MAX_VIEWPORT && it <= MAX_VIEWPORT } ?: 0f
 
         /** [value] back when it is finite, positive and not absurd — see [MAX_VIEWPORT] — else null. */
         private fun usable(value: Float?): Float? =

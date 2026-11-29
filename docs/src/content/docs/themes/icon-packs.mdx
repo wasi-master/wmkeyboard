@@ -66,7 +66,7 @@ Shift is three separate slots (off, armed, locked) and Enter is one per wording,
 
 Every picture you add is kept in **Your icons**, apart from the slots that wear it. Pick a built-in icon for a slot and the picture is still there in the Your icons tab, one tap away. One picture can go on any number of slots, and adding the same file twice keeps one copy. **Use the default** only takes the picture off that slot; it never deletes it.
 
-Touch and hold a picture to rename it, choose how its colours are drawn, or delete it. **Automatic** follows the rule under [What you can replace](#what-you-can-replace): one colour follows the theme, more colours stay. **Keep its own colours** and **Follow the theme** overrule that guess for the one picture. Deleting a picture says which icons wear it and puts them back on their default.
+Touch and hold a picture to rename it, choose how its colours are drawn, or delete it. **Automatic** follows the rule under [What you can replace](#what-you-can-replace): one colour follows the theme, more colours stay. **Keep its own colours** and **Follow the theme** overrule that guess for the one picture. From 0.6.8, **Automatic** also has a black, white or grey SVG follow the theme, even if the file sets that color, as most icon downloads do (`fill="#1f1f1f"`). An SVG in any other color keeps it. Deleting a picture says which icons wear it and puts them back on their default.
 
 <SettingsPath path="Appearance / Icons / Your icons" /> shows the whole library at full size, for adding many pictures at once and tidying them. **Export as an icon pack** there saves every icon that wears one of your pictures as a `.wmicons` file. It holds up to 200 pictures.
 
@@ -74,6 +74,10 @@ The same tab is in two other places:
 
 - The layout editor's **Icon** row on a key, so a key you built can wear one of your pictures. Exporting the layout carries the pictures inside the file, and importing it on another phone adds them to that phone's Your icons. The small corner hint stays with the built-in set.
 - The theme editor's **Key icons** section; see [Key icons in a theme](/themes/editor/#key-icons).
+
+The same menu has **Size**, from 0.6.8. **Match the built-in icons** trims the empty space around the picture and adds the margin the built-in icons have, so a picture cropped tight to its edges and one with wide margins come out the same size. **As the file is** keeps the file's own margins. Pictures you add start on the first. Pictures you already had, and pictures from a layout file, start on the second and look as they did before.
+
+SVGs saved from Google Fonts' Material Symbols page start at `viewBox="0 -960 960 960"`. Versions before 0.6.8 ignored that starting point and drew these icons off the edge, so they looked empty.
 
 Before Your icons, a picture went into a pack called **My icons**, stored under the one slot it was picked for. The first time the keyboard or the Icons screen opens after the update, every picture in that pack moves into Your icons, including ones a slot had already moved away from, and the pack goes.
 

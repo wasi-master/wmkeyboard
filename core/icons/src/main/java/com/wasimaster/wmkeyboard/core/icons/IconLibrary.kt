@@ -15,6 +15,10 @@ import java.security.MessageDigest
  * [keepColours] overrules the guess [IconArt.monochrome] makes: null leaves the
  * picture to that guess (a one-colour glyph takes the theme's tint, artwork is
  * drawn as painted), true always draws it as painted, false always tints it.
+ *
+ * [fit] trims the picture to what it draws and gives it the margin a built-in
+ * icon has, so pictures with different margins come out the same size. Off for
+ * one added before it existed, which stays the size its owner settled on.
  */
 @Serializable
 data class LibraryIcon(
@@ -24,6 +28,7 @@ data class LibraryIcon(
     val addedAt: Long = 0L,
     val usedAt: Long = 0L,
     val keepColours: Boolean? = null,
+    val fit: Boolean = false,
 )
 
 /** What [IconLibrary.add] made of a file. */
@@ -140,12 +145,17 @@ class IconLibrary(private var baseDir: File?) {
             return if (runCatching { SvgParser.parse(text) }.getOrNull() != null) "svg" else null
         }
 
-        /** [art] with the entry's own colour choice applied over the guess. */
+        /**
+         * [art] with the entry's own colour choice applied over the guess. The
+         * guess here is wider than a pack's: an SVG that names one grey is
+         * somebody's plain icon and not a colour they chose, so it takes the
+         * theme's, as the same icon saved as a PNG always has.
+         */
         fun monochromeOf(icon: LibraryIcon, art: IconArt): Boolean =
             when (icon.keepColours) {
                 true -> false
                 false -> true
-                null -> art.monochrome
+                null -> art.monochrome || (art is IconArt.Vector && art.doc.oneGrey)
             }
 
         /** A display name out of whatever the file was called. */
@@ -203,10 +213,16 @@ class IconLibrary(private var baseDir: File?) {
 
     /**
      * Stores [bytes] as a picture named [name]. The same bytes added twice keep
-     * their first entry, which only has its use time refreshed.
+     * their first entry, which only has its use time refreshed. [fit] is how a
+     * new one starts; see [LibraryIcon].
      */
     @Synchronized
-    fun add(bytes: ByteArray, name: String, now: Long = System.currentTimeMillis()): LibraryAddResult {
+    fun add(
+        bytes: ByteArray,
+        name: String,
+        now: Long = System.currentTimeMillis(),
+        fit: Boolean = false,
+    ): LibraryAddResult {
         val id = idFor(bytes)
         icon(id)?.let { existing ->
             val touched = existing.copy(usedAt = now)
@@ -238,6 +254,7 @@ class IconLibrary(private var baseDir: File?) {
             extension = extension,
             addedAt = now,
             usedAt = now,
+            fit = fit,
         )
         icons.add(icon)
         artCache.remove(id)
@@ -267,6 +284,14 @@ class IconLibrary(private var baseDir: File?) {
         val icon = icon(id) ?: return
         if (icon.keepColours == keep) return
         replace(icon.copy(keepColours = keep))
+        save()
+    }
+
+    @Synchronized
+    fun setFit(id: String, fit: Boolean) {
+        val icon = icon(id) ?: return
+        if (icon.fit == fit) return
+        replace(icon.copy(fit = fit))
         save()
     }
 

@@ -350,9 +350,13 @@
     <string name="plugins_icons_library_name_label">Name</string>
     <string name="plugins_icons_library_colours_title">Colours</string>
     <string name="plugins_icons_library_colours_auto">Automatic</string>
-    <string name="plugins_icons_library_colours_auto_body">A picture in one colour follows the theme. A picture in more colours keeps them.</string>
+    <string name="plugins_icons_library_colours_auto_body">A picture in one colour follows the theme, unless it is an SVG in a colour other than black, white or grey. A picture in more colours keeps them.</string>
     <string name="plugins_icons_library_colours_keep">Keep its own colours</string>
     <string name="plugins_icons_library_colours_tint">Follow the theme</string>
+    <string name="plugins_icons_library_size_title">Size</string>
+    <string name="plugins_icons_library_size_fit">Match the built-in icons</string>
+    <string name="plugins_icons_library_size_fit_body">Trims the empty space around the picture, so every picture comes out the same size.</string>
+    <string name="plugins_icons_library_size_own">As the file is</string>
     <string name="plugins_icons_library_delete">Delete</string>
     <!-- %1$s is the picture name. -->
     <string name="plugins_icons_library_delete_title">Delete %1$s?</string>

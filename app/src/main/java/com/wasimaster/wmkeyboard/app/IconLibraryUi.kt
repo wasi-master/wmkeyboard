@@ -19,6 +19,8 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -111,7 +113,7 @@ internal fun rememberLibraryImport(onAdded: (List<LibraryIcon>) -> Unit): () -> 
                     val bytes = runCatching {
                         context.contentResolver.requireInputStream(uri).use { it.readBoundedBytes(ICON_FILE_CAP + 1) }
                     }.getOrNull()
-                    when (val result = bytes?.let { library.add(it, IconLibrary.nameFrom(fileName)) }) {
+                    when (val result = bytes?.let { library.add(it, IconLibrary.nameFrom(fileName), fit = true) }) {
                         is LibraryAddResult.Added -> added += result.icon
                         LibraryAddResult.Full -> full = true
                         else -> rejected += fileName.ifBlank { "?" }
@@ -240,7 +242,7 @@ internal fun LibraryIconPickerGrid(
 
 /**
  * What a long press on a picture offers: its name, how its colours are drawn,
- * and deleting it. Deleting puts every icon that wore it back on its default
+ * its size, and deleting it. Deleting puts every icon that wore it back on its default
  * and says which ones first.
  */
 @Composable
@@ -254,6 +256,7 @@ internal fun LibraryIconMenu(icon: LibraryIcon, onDismiss: () -> Unit) {
     val repository = remember(context) { SettingsRepository(context.applicationContext) }
     var name by remember(icon.id) { mutableStateOf(icon.name) }
     var keep by remember(icon.id) { mutableStateOf(icon.keepColours) }
+    var fit by remember(icon.id) { mutableStateOf(icon.fit) }
     var confirmDelete by remember { mutableStateOf(false) }
     val usedBy by remember(repository, icon.id) {
         repository.settings.map { s ->
@@ -263,6 +266,7 @@ internal fun LibraryIconMenu(icon: LibraryIcon, onDismiss: () -> Unit) {
     fun commit() {
         library.rename(icon.id, name)
         library.setKeepColours(icon.id, keep)
+        library.setFit(icon.id, fit)
     }
     if (confirmDelete) {
         val labels = usedBy.mapNotNull { IconSlots.byId(it) }.map { slotLabel(context, it) }
@@ -305,7 +309,10 @@ internal fun LibraryIconMenu(icon: LibraryIcon, onDismiss: () -> Unit) {
         icon = { ResolvedGlyph(rememberLibraryIcon(icon.id)) },
         title = { Text(icon.name) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it.take(IconLibrary.MAX_NAME_LENGTH) },
@@ -317,19 +324,32 @@ internal fun LibraryIconMenu(icon: LibraryIcon, onDismiss: () -> Unit) {
                     stringResource(R.string.plugins_icons_library_colours_title),
                     style = MaterialTheme.typography.titleSmall,
                 )
-                ColourChoice(
+                PictureChoice(
                     label = stringResource(R.string.plugins_icons_library_colours_auto),
                     body = stringResource(R.string.plugins_icons_library_colours_auto_body),
                     selected = keep == null,
                 ) { keep = null }
-                ColourChoice(
+                PictureChoice(
                     label = stringResource(R.string.plugins_icons_library_colours_keep),
                     selected = keep == true,
                 ) { keep = true }
-                ColourChoice(
+                PictureChoice(
                     label = stringResource(R.string.plugins_icons_library_colours_tint),
                     selected = keep == false,
                 ) { keep = false }
+                Text(
+                    stringResource(R.string.plugins_icons_library_size_title),
+                    style = MaterialTheme.typography.titleSmall,
+                )
+                PictureChoice(
+                    label = stringResource(R.string.plugins_icons_library_size_fit),
+                    body = stringResource(R.string.plugins_icons_library_size_fit_body),
+                    selected = fit,
+                ) { fit = true }
+                PictureChoice(
+                    label = stringResource(R.string.plugins_icons_library_size_own),
+                    selected = !fit,
+                ) { fit = false }
             }
         },
         confirmButton = {
@@ -347,7 +367,7 @@ internal fun LibraryIconMenu(icon: LibraryIcon, onDismiss: () -> Unit) {
 }
 
 @Composable
-private fun ColourChoice(label: String, selected: Boolean, body: String? = null, onClick: () -> Unit) {
+private fun PictureChoice(label: String, selected: Boolean, body: String? = null, onClick: () -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
