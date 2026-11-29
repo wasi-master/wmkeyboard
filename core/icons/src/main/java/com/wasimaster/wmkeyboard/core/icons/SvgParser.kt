@@ -317,7 +317,7 @@ object SvgParser {
                     viewportHeight = h
                     val x = offset(box[0].toFloatOrNull())
                     val y = offset(box[1].toFloatOrNull())
-                    return if (x == 0f && y == 0f) null else floatArrayOf(1f, 0f, 0f, 1f, -x, -y)
+                    return if (x == 0f && y == 0f) null else floatArrayOf(1f, 0f, 0f, 1f, 0f - x, 0f - y)
                 }
             }
             usable(attributes.value("width")?.let(::parseLength))?.let { viewportWidth = it }
