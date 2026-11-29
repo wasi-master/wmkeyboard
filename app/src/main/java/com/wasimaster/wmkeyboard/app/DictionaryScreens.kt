@@ -36,6 +36,7 @@ import com.wasimaster.wmkeyboard.core.clipboard.ClipDetect
 import com.wasimaster.wmkeyboard.core.clipboard.ClipDetects
 import com.wasimaster.wmkeyboard.core.clipboard.ClipEntities
 import com.wasimaster.wmkeyboard.core.clipboard.ClipEntityKind
+import com.wasimaster.wmkeyboard.core.clipboard.ClipPatternGuard
 import com.wasimaster.wmkeyboard.core.selection.LinkCleaning
 import com.wasimaster.wmkeyboard.core.selection.LinkRewrite
 import com.wasimaster.wmkeyboard.core.selection.SelectionMacros
@@ -2248,6 +2249,21 @@ internal fun ClipDetectSettings(repository: SettingsRepository, settings: LiveSe
     var editing by remember { mutableStateOf<Int?>(null) }
     var sample by remember { mutableStateOf("") }
     val save: (List<ClipDetect>) -> Unit = { next -> scope.launch { repository.setClipboardDetects(next) } }
+    // What the detects find in the sample, read off the main thread, since a
+    // slow pattern is waited for. Null while there is no sample.
+    val found by produceState<List<String>?>(null, sample, detects) {
+        value = if (sample.isBlank()) {
+            null
+        } else {
+            withContext(Dispatchers.Default) {
+                ClipEntities.extract(sample, detects = ClipDetects.compileAll(detects))
+                    .filter { it.kind == ClipEntityKind.CUSTOM }
+                    .map { "${it.label.orEmpty()}: ${it.value}" }
+            }
+        }
+    }
+    // The ones found too slow, here or in the clipboard, once the sample has been read.
+    val slow = remember(detects, found) { detects.map { it.pattern }.filterTo(HashSet(), ClipPatternGuard::isSlow) }
 
     RegisterAddFab(stringResource(R.string.clip_detects_add_action)) { editing = -1 }
     if (detects.isEmpty()) {
@@ -2259,7 +2275,11 @@ internal fun ClipDetectSettings(repository: SettingsRepository, settings: LiveSe
                 val broken = ClipDetects.compile(detect) == null
                 WmRow(
                     title = detect.name.ifBlank { detect.pattern },
-                    subtitle = if (broken) stringResource(R.string.copy_rules_bad_pattern) else detect.pattern,
+                    subtitle = when {
+                        broken -> stringResource(R.string.copy_rules_bad_pattern)
+                        detect.enabled && detect.pattern in slow -> stringResource(R.string.clip_detects_slow)
+                        else -> detect.pattern
+                    },
                     icon = Icons.Outlined.Tag,
                     onClick = { editing = index },
                     swipeActions = listOf(
@@ -2275,6 +2295,7 @@ internal fun ClipDetectSettings(repository: SettingsRepository, settings: LiveSe
                             Switch(
                                 checked = detect.enabled,
                                 onCheckedChange = { on ->
+                                    if (on) ClipPatternGuard.forget(detect.pattern)
                                     save(detects.mapIndexed { i, d -> if (i == index) d.copy(enabled = on) else d })
                                 },
                             )
@@ -2307,17 +2328,12 @@ internal fun ClipDetectSettings(repository: SettingsRepository, settings: LiveSe
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp),
     )
-    if (sample.isNotBlank()) {
-        val found = remember(sample, detects) {
-            ClipEntities.extract(sample, detects = ClipDetects.compileAll(detects))
-                .filter { it.kind == ClipEntityKind.CUSTOM }
-                .map { "${it.label.orEmpty()}: ${it.value}" }
-        }
+    found?.takeIf { sample.isNotBlank() }?.let { parts ->
         Text(
-            if (found.isEmpty()) {
+            if (parts.isEmpty()) {
                 stringResource(R.string.clip_detects_test_none)
             } else {
-                stringResource(R.string.clip_detects_test_result, found.joinToString("\n"))
+                stringResource(R.string.clip_detects_test_result, parts.joinToString("\n"))
             },
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

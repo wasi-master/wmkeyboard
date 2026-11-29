@@ -286,7 +286,7 @@ object ClipLinks {
      * The endings a web address written without `https://` or `www.` was
      * first recognised by (#612): `x.com`, `youtu.be`, `wmkeyboard.pages.dev`.
      * Always a link, whatever follows. Every other real ending ([ClipTlds])
-     * counts too, but see [FILE_ENDINGS].
+     * counts too, but see [FILE_ENDINGS] and [WORD_ENDINGS].
      */
     internal val BARE_TLDS: Set<String> = (
         "com|net|org|io|dev|app|co|me|tv|be|ly|gg|xyz|info|edu|gov|mil|int|biz|ai|cc|ws|" +
@@ -297,14 +297,31 @@ object ClipLinks {
         ).split('|').toHashSet()
 
     /**
-     * Real endings that are as often a file's or a word's (#612): `main.py`,
-     * `install.sh`, `notes.md`, `such.as`. A bare address ending in one is a
-     * link only with a path, a query or a fragment after it, `bun.sh/docs`.
+     * Real endings that are as often a file's (#612): `main.py`,
+     * `install.sh`, `notes.md`. A bare address ending in one is a link only
+     * with a path, a query or a fragment after it, `bun.sh/docs`, unless
+     * [fileEndingsAreLinks].
      */
     internal val FILE_ENDINGS: Set<String> = setOf(
-        "py", "md", "rs", "sh", "zip", "mov", "so", "ps", "gd", "pm", "name",
-        "ml", "ms", "is", "as", "am", "do", "by", "sb", "mk", "mo",
+        "py", "md", "rs", "sh", "zip", "mov", "ps", "gd", "pm", "ml", "mk", "mo",
     )
+
+    /**
+     * Real endings that are as often a word's, or a name's in code: `such.as`
+     * with its space missed, `item.name`. These always need something after
+     * them, whatever [fileEndingsAreLinks] says.
+     */
+    internal val WORD_ENDINGS: Set<String> = setOf(
+        "so", "name", "ms", "is", "as", "am", "do", "by", "sb",
+    )
+
+    /**
+     * Whether an address ending in one of [FILE_ENDINGS] is a link on its
+     * own, so `bun.sh` is one, and `notes.md` too (#612). The user's setting,
+     * given by whoever reads it, as the code words of [ClipEntities] are.
+     */
+    @Volatile
+    var fileEndingsAreLinks: Boolean = false
 
     /**
      * A host made of labels ending in two or more letters (or an `xn--`
@@ -316,13 +333,14 @@ object ClipLinks {
     /**
      * Whether [host], as [BARE_HOST] matched it, ends in a real top-level
      * domain (#612); [hasPath] says something follows it, which an ending in
-     * [FILE_ENDINGS] needs.
+     * [WORD_ENDINGS] needs, and one in [FILE_ENDINGS] unless
+     * [fileEndingsAreLinks].
      */
     fun isBareHost(host: String, hasPath: Boolean): Boolean {
         val tld = host.substringBefore(':').substringAfterLast('.').lowercase()
         if (tld in BARE_TLDS) return true
         if (tld !in ClipTlds.ALL) return false
-        return hasPath || tld !in FILE_ENDINGS
+        return hasPath || tld !in WORD_ENDINGS && (fileEndingsAreLinks || tld !in FILE_ENDINGS)
     }
 
     private val URL_REGEX = Regex(

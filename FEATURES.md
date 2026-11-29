@@ -2482,6 +2482,8 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Detection order URL → code → phone, overlapping spans lose — A URL's digits would otherwise read as a phone number
     - A fragment that is the whole clip is dropped — That clip's own card already pastes it
     - Clips masked as sensitive are never scanned
+    - File-like endings as links — clipboard.fileEndingLinks, default off: bun.sh or notes.md needs something after it unless on (ClipLinks.FILE_ENDINGS); word-like endings (.is, .name) always do
+    - The user's own detects run off the main thread, 1 s each a clip (ClipPatternGuard); one that runs over is left out until it is changed or switched back on
   - One-time-code extraction `RARE`
     - Keyword-anchored only — Token must sit within 40 chars of otp/passcode/verification/2fa/pin/code…
     - 17-word deny list on the word before the keyword — zip, postal, area, country, dial, hex, sort, swift, ifsc, iban, bar, qr, colour…

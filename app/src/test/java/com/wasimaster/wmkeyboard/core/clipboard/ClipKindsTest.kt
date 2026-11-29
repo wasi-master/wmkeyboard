@@ -40,6 +40,22 @@ class ClipKindsTest {
         assertEquals("https://m.youtube.com/watch?v=1", ClipLinks.asUrl("m.youtube.com/watch?v=1"))
     }
 
+    @Test fun fileEndingsAreLinksOnlyWhenAsked() {
+        // #612: .sh and .md are a website's or a file's, and the user says which.
+        assertNull(ClipLinks.asUrl("bun.sh"))
+        assertEquals("https://bun.sh/docs", ClipLinks.asUrl("bun.sh/docs"))
+        ClipLinks.fileEndingsAreLinks = true
+        try {
+            assertEquals("https://bun.sh", ClipLinks.asUrl("bun.sh"))
+            assertEquals("https://notes.md", ClipLinks.asUrl("notes.md"))
+            // An ending that is a word, and one that is no domain, stay what they were.
+            assertNull(ClipLinks.asUrl("such.as"))
+            assertNull(ClipLinks.asUrl("notes.txt"))
+        } finally {
+            ClipLinks.fileEndingsAreLinks = false
+        }
+    }
+
     @Test fun hostDropsWww() {
         assertEquals("example.com", ClipLinks.host("https://www.example.com/path"))
         assertEquals("", ClipLinks.host("not a url"))

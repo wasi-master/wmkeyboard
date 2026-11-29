@@ -12033,6 +12033,7 @@ open class WMKeyboardService : InputMethodService() {
         clipboardStore.maxItems = settings.clipboard.maxItems
         clipboardStore.maxTextChars = settings.clipboard.maxTextChars
         clipboardStore.keepRichText = settings.clipboard.keepRichText
+        ClipLinks.fileEndingsAreLinks = settings.clipboard.fileEndingLinks
         clipboardStore.pinnedLast = settings.clipboard.pinnedLast
         clipboardStore.pinnedInPlace = settings.clipboard.pinnedInPlace
         clipboardStore.sensitiveExpiryMillis =

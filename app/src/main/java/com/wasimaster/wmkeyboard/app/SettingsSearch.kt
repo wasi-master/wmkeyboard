@@ -1876,6 +1876,7 @@ private fun SearchStrings.clipboardRulesRows(): List<SettingsSearchEntry> {
         weight = weight,
     )
     return listOf(
+        row(R.string.clipboard_file_ending_links_title, R.string.clipboard_file_ending_links_subtitle),
         row(R.string.clipboard_private_copies_title, R.string.clipboard_private_copies_subtitle),
         row(R.string.clipboard_password_paste_title, R.string.clipboard_password_paste_subtitle),
         row(R.string.clipboard_strip_media_title, R.string.clipboard_strip_media_subtitle),

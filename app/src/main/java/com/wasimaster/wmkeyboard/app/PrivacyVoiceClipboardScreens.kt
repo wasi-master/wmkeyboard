@@ -1814,6 +1814,17 @@ internal fun ClipboardRulesSettings(
                 onClick = { onNavigate("clipdetects") },
             )
         }
+        // bun.sh and notes.md: a link or a file name (#612). It decides which
+        // clips are link clips too, so it is here with detection off as well.
+        item(level = SettingLevel.ADVANCED) {
+            ToggleSetting(
+                R.string.clipboard_file_ending_links_title,
+                stringResource(R.string.clipboard_file_ending_links_subtitle),
+                settings.watch { it.clipboard.fileEndingLinks },
+                info = stringResource(R.string.clipboard_file_ending_links_info),
+                default = SettingsDefaults.clipboard.fileEndingLinks,
+            ) { scope.launch { repository.setClipboardFileEndingLinks(it) } }
+        }
     }
     SettingsGroup(stringResource(R.string.clipboard_sensitive_group)) {
         item {

@@ -239,7 +239,11 @@ object ClipEntities {
         text: String,
         sourceId: Long = 0L,
         phoneFormats: List<PhoneMask> = emptyList(),
-        /** The user's own detects (#612), already compiled; see [ClipDetects.compileAll]. */
+        /**
+         * The user's own detects (#612), already compiled; see
+         * [ClipDetects.compileAll]. With any, this can wait on a slow one, so
+         * it is not for the main thread.
+         */
         detects: List<CompiledClipDetect> = emptyList(),
     ): List<ClipEntity> {
         // Half-open [start, end) spans already spoken for by an earlier, more
@@ -299,13 +303,18 @@ object ClipEntities {
         // The user's own detects (#612), after the links, which a `#…` or an
         // `@…` inside an address must not split, and before the guesses at
         // places, codes and numbers: what the user named outranks a guess.
-        for (detect in detects) {
-            for ((count, match) in detect.regex.findAll(text).withIndex()) {
-                if (count >= MAX_DETECT_MATCHES) break
-                val value = match.value.trim()
-                if (value.isEmpty()) continue
-                val start = match.range.first + match.value.indexOf(value)
-                claim(ClipEntityKind.CUSTOM, value, start, label = detect.name)
+        // Each runs under a time limit ([ClipPatternGuard]).
+        if (detects.isNotEmpty()) {
+            val scanned = text.take(MAX_SCANNED_CHARS)
+            for (detect in detects) {
+                val matches = ClipPatternGuard.run(detect.regex.pattern) {
+                    detect.regex.findAll(scanned).take(MAX_DETECT_MATCHES).map { it.range.first to it.value }.toList()
+                }.orEmpty()
+                for ((at, match) in matches) {
+                    val value = match.trim()
+                    if (value.isEmpty()) continue
+                    claim(ClipEntityKind.CUSTOM, value, at + match.indexOf(value), label = detect.name)
+                }
             }
         }
 

@@ -1054,10 +1054,12 @@ internal fun rememberClipboardPanelSession(state: KeyboardUiState): ClipboardPan
     // The user's own detects (#612), compiled once a change rather than per clip.
     val userDetects = state.settings.clipboard.detects
     val detects = remember(userDetects) { ClipDetects.compileAll(userDetects) }
+    // Which endings are links, too (#612): what is found changes with it.
+    val fileEndings = state.settings.clipboard.fileEndingLinks
     val detect = state.settings.clipboard.detectEntities
     val entityIcons = detect && state.settings.clipboard.entityIcons
     val allEntities = if (detect && !entityIcons) {
-        remember(clipItems, phoneMasks, detects) { ClipEntities.entitiesIn(clipItems, phoneMasks, detects) }
+        clipParts(detects, listOf(clipItems, phoneMasks, fileEndings)) { ClipEntities.entitiesIn(clipItems, phoneMasks, it) }
     } else {
         emptyList()
     }
@@ -1066,7 +1068,7 @@ internal fun rememberClipboardPanelSession(state: KeyboardUiState): ClipboardPan
     val stripHidden = state.settings.clipboard.entityStripHidden
     val hiddenFragments = if (stripHidden) allEntities.size else 0
     val perClip = if (detect) {
-        remember(clipItems, phoneMasks, detects) { ClipEntities.byClip(clipItems, phoneMasks, detects) }
+        clipParts(detects, listOf(clipItems, phoneMasks, fileEndings)) { ClipEntities.byClip(clipItems, phoneMasks, it) }
     } else {
         emptyMap()
     }
@@ -1186,6 +1188,26 @@ internal fun rememberClipboardPanelSession(state: KeyboardUiState): ClipboardPan
             shelfCollapsed = shelfCollapsed,
         )
     }
+}
+
+/**
+ * What [read] finds in the clips, with the user's own [detects] (#612) run off
+ * the main thread: each can take up to its time limit before it is given up
+ * on. Until they are done the parts are those found without them, or the last
+ * ones found. [keys] is what [read] reads besides the detects.
+ */
+@Composable
+private fun <T : Any> clipParts(
+    detects: List<com.wasimaster.wmkeyboard.core.clipboard.CompiledClipDetect>,
+    keys: List<Any>,
+    read: (List<com.wasimaster.wmkeyboard.core.clipboard.CompiledClipDetect>) -> T,
+): T {
+    val builtIn = remember(keys) { read(emptyList()) }
+    if (detects.isEmpty()) return builtIn
+    val withOwn by produceState<T?>(null, keys, detects) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { read(detects) }
+    }
+    return withOwn ?: builtIn
 }
 
 /** The clipboard component for [kind]; a kind of another panel draws nothing. */
