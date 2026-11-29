@@ -4,7 +4,7 @@
   "layout": {
     "id": "asset_iu_thumbkey",
     "name": "Canadian Aboriginal syllabics (Thumb-Key)",
-    "langId": "iu",
+    "langId": "cr-Cans",
     "version": 2,
     "layers": {
       "letters": {

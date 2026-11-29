@@ -315,6 +315,14 @@ class AssetLayoutHygieneTest {
         assertEquals(emptyList<Char>(), "áäčďéíĺľňóôŕšťúýž".filter { it.toString() !in thumbKeyLetters(layout) }.toList())
     }
 
+    /** Thumb-Key's grid types ^ and ´ as they are, so it had no ĉ or é. Ours has their dead keys. */
+    @Test
+    fun `the Esperanto and Spanish Thumb-Key board types both languages' accents`() {
+        val layout = layouts.first { (file, _) -> file == "es_eo_thumbkey" }.second
+        val swipes = layout.layer(LayoutLayer.LETTERS)!!.rows.flatten().flatMap { it.flick.values }
+        assertEquals(emptyList<String>(), listOf("ŭ", "ñ", "\u0302", "\u0301").filter { it !in swipes })
+    }
+
     /** The single letters a grid's taps and swipes type, each as often as it is there. */
     private fun thumbKeyLetters(layout: LayoutSpec): List<String> =
         layout.layer(LayoutLayer.LETTERS)!!.rows.flatten()

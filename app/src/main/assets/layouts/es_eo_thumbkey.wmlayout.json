@@ -14,7 +14,7 @@
               "label": "a",
               "flick": {
                 "down_right": "v",
-                "down": "^"
+                "down": "̂"
               }
             },
             {
@@ -27,7 +27,7 @@
             {
               "label": "i",
               "flick": {
-                "down": "´",
+                "down": "́",
                 "down_left": "x"
               }
             },

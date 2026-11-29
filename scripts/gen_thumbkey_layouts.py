@@ -65,7 +65,9 @@ LAYOUTS = REPO / "app" / "src" / "main" / "assets" / "layouts"
 # that one. Otherwise it is the first (German, in ENDENL). Read what a grid
 # types: ENEE is titled Ewe and has Estonian's letters. EuropeThumbKey is for
 # no language in particular, so English keeps it. The output file stems stay
-# as they shipped.
+# as they shipped. CAThumbKey says only that it is Canadian syllabics. Its
+# main finals are Western Cree's, and it has few of Inuktitut's finals and no
+# q or ng syllables.
 #
 # SKThumbKeyV3 is passed over for V2: it has no h and no accented letters, and
 # has v twice.
@@ -76,7 +78,7 @@ KEYBOARDS: dict[str, tuple[str, str]] = {
     "BNThumbKeyAvro": ("bn_avro_thumbkey", "bn_avro_flick"),
     "BRFRThumbKeyV3": ("br_fr_thumbkey", "br_breton"),
     "BYThumbKey": ("be_thumbkey", "be_jcuken"),
-    "CAThumbKey": ("iu_thumbkey", "iu_syllabics"),
+    "CAThumbKey": ("iu_thumbkey", "gb_cr_cans_cree_syllabics"),
     "DAThumbKeyV3": ("da_thumbkey", "da_qwerty"),
     "DAThumbKeyMultiLingual": ("da_multilingual_thumbkey", "da_qwerty"),
     "DEENAEThumbKey": ("de_en_thumbkey", "de_swiss"),
@@ -257,6 +259,13 @@ NAMES: dict[str, str] = {
 SCRIPTS: dict[str, str] = {
     "cu_glagolitic_thumbkey": "GLAGOLITIC",
     "eo_cyrillic_thumbkey": "CYRILLIC",
+}
+
+# Accents on a grid's letters page that Thumb-Key types as they are, and that
+# its languages need on a letter, by output file stem. They become the marks
+# ComposeLastKey does. ESEO's are its only way to type ĉ ĝ ĥ ĵ ŝ and á é í ó ú.
+DEAD_ACCENTS: dict[str, dict[str, str]] = {
+    "es_eo_thumbkey": {"^": "\u0302", "\u00b4": "\u0301"},
 }
 
 # Words in a file name that mark a variant rather than a language's main grid.
@@ -1055,6 +1064,15 @@ def convert_grid(grid, shifted, where, notes):
     return rows
 
 
+def combine_accents(rows, marks: dict[str, str]):
+    """Turns the swipes of [rows] that type an accent in [marks] into its mark."""
+    for key in (key for row in rows for key in row):
+        for swipes in (key.get("flick", {}), key.get("flickShift", {})):
+            for arm, text in swipes.items():
+                if isinstance(text, str):
+                    swipes[arm] = marks.get(text, text)
+
+
 def build(defn, out_stem, main_asset, notes):
     modes = defn["modes"]
     main_spec = json.loads((LAYOUTS / f"{main_asset}.wmlayout.json").read_text(encoding="utf-8"))["layout"]
@@ -1072,6 +1090,7 @@ def build(defn, out_stem, main_asset, notes):
         layout["composer"] = main_spec["composer"]
     layout["version"] = 2
     letters = convert_grid(modes["main"], modes["shifted"], "main", notes)
+    combine_accents(letters, DEAD_ACCENTS.get(out_stem, {}))
     # A grid of Thumb-Key's with no space bar (the kana pad types its space
     # from a separate mode): a full-width one under it, which the keyboard's
     # layout repair would otherwise add itself.

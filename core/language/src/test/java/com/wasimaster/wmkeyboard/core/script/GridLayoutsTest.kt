@@ -26,6 +26,13 @@ class GridLayoutsTest {
         assertTrue("asset_pt_thumbkey" in LanguageRegistry.byId("pt").layoutIds)
     }
 
+    /** It was under Inuktitut, but has few of its finals and no q or ng syllables. */
+    @Test
+    fun `the syllabics grid is under Cree`() {
+        assertEquals("cr-Cans", LanguageRegistry.languageOf("asset_iu_thumbkey").id)
+        assertTrue("asset_iu_thumbkey" !in LanguageRegistry.byId("iu").layoutIds)
+    }
+
     /** They were all under English, or for Catalan and Estonian also under Spanish and Finnish. */
     @Test
     fun `a grid for two languages is under the one whose letters it adds`() {
