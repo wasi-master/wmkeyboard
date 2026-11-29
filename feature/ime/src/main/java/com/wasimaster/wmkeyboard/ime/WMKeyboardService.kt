@@ -24032,8 +24032,9 @@ open class WMKeyboardService : InputMethodService() {
 
     /**
      * Whether an ambiguous board's reading may be more than the keys spell —
-     * a longer word they begin, or one letter from a neighbouring key's place
-     * — the way autocorrect may change a typed word on another board.
+     * one letter from a neighbouring key's place, or a longer word they begin
+     * when no word is as long as them — the way autocorrect may change a
+     * typed word on another board.
      */
     private fun ambiguousCorrects(state: KeyboardUiState): Boolean =
         state.settings.correction.enabledFor(state.language.id) && state.correctsWords

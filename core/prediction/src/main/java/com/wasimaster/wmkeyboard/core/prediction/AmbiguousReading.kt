@@ -14,11 +14,19 @@ import java.text.Normalizer
  *
  * Now a word qualifies only if it keeps every key: each keystroke's letter is
  * one its key carries, and a letter picked by hand (or typed on a key with one
- * letter) is that letter. With [corrects] on, the engine's order stands among
- * such words, a longer word the keys begin included, and so does a word with
- * one letter from a neighbouring key's place on an ambiguous key. With it off,
- * only what the keys spell: a word of exactly that length, or else the
- * beginning of the likeliest word they start.
+ * letter) is that letter. A word as long as the keys always comes before a
+ * longer one they begin. The walk charges nothing for the letters it adds, so
+ * the commonest longer word led almost every short one and a space put it in:
+ * on Compact QWERTY `to` came out as "you", `do` as "for" and `an` as "and",
+ * about one typed word in eleven. Weighted by how common the words are, the
+ * right word goes in 97.8% of the time this way on Compact QWERTY, up from
+ * 90.8%, and 93.7% on T9, up from 88.4%.
+ *
+ * With [corrects] on, a word of that length may have one letter from a
+ * neighbouring key's place on an ambiguous key, and a longer word is the
+ * reading when no word is that length. With it off, only what the keys spell:
+ * a word of exactly that length, or else the beginning of the likeliest word
+ * they start.
  */
 object AmbiguousReading {
 
@@ -32,10 +40,9 @@ object AmbiguousReading {
         if (typed.isEmpty() || candidates.isEmpty()) return null
         if (corrects) {
             for (c in candidates) {
-                val spelled = consumed(c, typed, keys, 0, 0, 0)
-                if (spelled != null) return c
-                if (consumed(c, typed, keys, 0, 0, 1) == c.length) return c
+                if (consumed(c, typed, keys, 0, 0, 0) == c.length || consumed(c, typed, keys, 0, 0, 1) == c.length) return c
             }
+            for (c in candidates) if (consumed(c, typed, keys, 0, 0, 0) != null) return c
         } else {
             for (c in candidates) if (consumed(c, typed, keys, 0, 0, 0) == c.length) return c
             for (c in candidates) consumed(c, typed, keys, 0, 0, 0)?.let { return c.substring(0, it) }

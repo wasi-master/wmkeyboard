@@ -4465,6 +4465,9 @@ class SuggestionEngine(
          */
         private const val OCTOPUS_CORRECTION_DEPTH = 5
 
+        /** How many readings of an ambiguous buffer dense mode fans out from. */
+        private const val OCTOPUS_AMBIGUOUS_HEADS = 3
+
         /** Dense-mode filler sits this far below the worst ranked candidate, so
          * the words the engine actually ranked keep their own keys and the fan
          * only fills what is left. */
@@ -5335,11 +5338,29 @@ class SuggestionEngine(
         // reranker — and the walk alone is only its raw first half. Ranking the
         // keys off that half was the bug: the board disagreed with the strip
         // beside it, and the strip was the one that was right.
+        // With several letters to a key the buffer is anchor letters, so the
+        // keys say how much of a word is typed. The readings as long as the
+        // keys come out first: they have no next key, there are many of them,
+        // and their places pushed the words that do have one under the floor
+        // ([OCTOPUS_SCORE_SPREAD]) (#1572).
+        val ambiguous = keys?.isAmbiguous == true
+        val offered = if (ambiguous) {
+            pool.filter { octopusDivergence(composing, it, keys) < it.length }
+        } else {
+            pool
+        }
         val candidates = ArrayList<OctopusCandidate>()
-        for ((place, word) in pool.withIndex()) {
+        for ((place, word) in offered.withIndex()) {
             // A word that carries on from the buffer is a completion; one that
-            // does not is the engine offering a fix.
-            val kind = if (word.lowercase().startsWith(lower)) {
+            // does not is the engine offering a fix. Compared with the anchor
+            // letters, every word on such a board read as a fix: only the first
+            // five could float, and none with corrections off.
+            val continues = if (ambiguous) {
+                octopusDivergence(composing, word, keys) >= composing.length
+            } else {
+                word.lowercase().startsWith(lower)
+            }
+            val kind = if (continues) {
                 OctopusKind.COMPLETION
             } else {
                 OctopusKind.CORRECTION
@@ -5370,7 +5391,16 @@ class SuggestionEngine(
         // the whole engine. Dense mode is the one exception, and it is asking
         // for the board to be filled in so many words.
         if (dense && OctopusKind.COMPLETION in kinds && lower.length >= OCTOPUS_MIN_PREFIX) {
-            candidates.addAll(octopusFan(lower, candidates))
+            if (ambiguous) {
+                // Fanned from what the keys most likely spell, since the anchor
+                // letters are seldom the start of any word.
+                candidates.filter { it.kind == OctopusKind.COMPLETION }
+                    .mapTo(LinkedHashSet()) { it.word.take(lower.length).lowercase() }
+                    .take(OCTOPUS_AMBIGUOUS_HEADS)
+                    .forEach { head -> candidates.addAll(octopusFan(head, candidates)) }
+            } else {
+                candidates.addAll(octopusFan(lower, candidates))
+            }
         }
         if (candidates.isEmpty()) return emptyList()
         return assignOctopus(composing, candidates, keys, keyOf, limit, spread, perKey)

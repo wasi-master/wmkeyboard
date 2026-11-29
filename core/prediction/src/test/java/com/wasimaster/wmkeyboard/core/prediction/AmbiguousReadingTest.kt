@@ -11,8 +11,16 @@ class AmbiguousReadingTest {
     private val thi = KeySets.of(listOf("ty", "gh", "ui"))!!
 
     @Test
-    fun `with autocorrect on the engine's order stands, a longer word included`() {
-        assertEquals("this", AmbiguousReading.pick(listOf("this", "thi"), "tgu", thi, corrects = true))
+    fun `with autocorrect on a word of the keys' length comes before a longer one`() {
+        assertEquals("thi", AmbiguousReading.pick(listOf("this", "thi"), "tgu", thi, corrects = true))
+        // Compact QWERTY's `t` and `o`: "you" is far commoner, and has three letters.
+        val to = KeySets.of(listOf("ty", "op"))!!
+        assertEquals("to", AmbiguousReading.pick(listOf("you", "to", "your"), "to", to, corrects = true))
+    }
+
+    @Test
+    fun `with autocorrect on a longer word stands in when none is the keys' length`() {
+        assertEquals("this", AmbiguousReading.pick(listOf("this", "think"), "tgu", thi, corrects = true))
     }
 
     @Test
