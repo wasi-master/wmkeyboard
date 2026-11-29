@@ -33,6 +33,8 @@
       %1$s = short commit hash (not translated), %2$s = the commit's date, YYYY-MM-DD.
     -->
     <string name="about_version_commit">Commit <xliff:g id="commit" example="ca9cd11053">%1$s</xliff:g> · <xliff:g id="date" example="2026-11-14">%2$s</xliff:g></string>
+    <!-- Shown after a tap on the version row copies it, on Android versions that do not confirm a copy themselves. -->
+    <string name="about_version_copied">Version details copied</string>
     <!-- The row that brings back the bar walking through the settings the latest update added (#970). -->
     <string name="about_new_settings_title">New settings</string>
     <plurals name="about_new_settings_subtitle">

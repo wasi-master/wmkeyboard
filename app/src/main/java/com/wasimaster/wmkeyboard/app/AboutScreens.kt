@@ -7,6 +7,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.os.Build
+import android.os.SystemClock
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -36,6 +37,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import android.widget.Toast
+import androidx.compose.material.icons.Icons
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.ContentCopy
 import androidx.annotation.StringRes
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Column
@@ -52,6 +55,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -1925,10 +1929,12 @@ internal fun AboutSettings(
         }
     }
 
-    // The version row's Android-style secret: seven taps open the keycap
-    // catcher. The counter never leaves this screen, and the row keeps
-    // looking like the inert fact it is the other 6 taps.
+    // A tap on the version row copies it (#1600). It is also Android's old
+    // secret: seven taps in a row open the keycap catcher, counted down from
+    // the fourth. Only taps that follow on each other count, so copying the
+    // version now and again never starts the countdown.
     var versionTaps by remember { mutableIntStateOf(0) }
+    var lastVersionTap by remember { mutableLongStateOf(0L) }
     var versionTapToast by remember { mutableStateOf<Toast?>(null) }
 
     // The launcher's name for the app lives in PackageManager, not in
@@ -1964,8 +1970,12 @@ internal fun AboutSettings(
                     },
                 ).joinToString("\n"),
                 value = BuildConfig.VERSION_NAME,
+                endIcon = Icons.Outlined.ContentCopy,
             ) {
-                versionTaps++
+                val now = SystemClock.uptimeMillis()
+                versionTaps = if (now - lastVersionTap > VERSION_TAP_GAP_MS) 1 else versionTaps + 1
+                lastVersionTap = now
+                if (versionTaps < 4) copyVersionDetails(context, flavor, channel)
                 when {
                     versionTaps >= 7 -> {
                         versionTaps = 0
@@ -2659,3 +2669,45 @@ private fun BrandTile(
     }
 }
 
+/** The longest wait between two taps on the version row that still count as one run of them. */
+private const val VERSION_TAP_GAP_MS = 2_000L
+
+/**
+ * What a bug report needs to name this build, as the version row shows it but
+ * in English whatever the app's language: the person reading the report is
+ * not the one who copied it.
+ */
+internal fun versionDetails(
+    version: String,
+    code: Int,
+    edition: String,
+    buildType: String,
+    channel: String,
+    commit: String,
+    commitDate: String,
+): String = listOfNotNull(
+    "WM Keyboard $version",
+    "$edition build ($buildType$channel), code $code",
+    if (commit.isEmpty()) null else listOf("Commit $commit", commitDate).filter { it.isNotEmpty() }.joinToString(" · "),
+).joinToString("\n")
+
+/** Puts [versionDetails] on the clipboard, and says so where the system does not. */
+private fun copyVersionDetails(context: Context, edition: String, channel: String) {
+    val text = versionDetails(
+        version = BuildConfig.VERSION_NAME,
+        code = BuildConfig.VERSION_CODE,
+        edition = edition,
+        buildType = BuildConfig.BUILD_TYPE,
+        channel = channel,
+        commit = BuildConfig.GIT_COMMIT,
+        commitDate = BuildConfig.GIT_COMMIT_DATE,
+    )
+    val copied = runCatching {
+        context.getSystemService(ClipboardManager::class.java)
+            ?.setPrimaryClip(ClipData.newPlainText(context.getString(R.string.about_version_title), text))
+    }.isSuccess
+    // Android 13 and later show their own confirmation for every copy.
+    if (copied && Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+        Toast.makeText(context, R.string.about_version_copied, Toast.LENGTH_SHORT).show()
+    }
+}

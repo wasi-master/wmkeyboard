@@ -4991,6 +4991,7 @@ internal fun NavRow(
     value: String? = null,
     route: String? = null,
     icon: ImageVector? = SettingsRowIcons[title],
+    endIcon: ImageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
     onClick: () -> Unit,
 ) = NavRow(
     title = stringResource(title),
@@ -4999,6 +5000,7 @@ internal fun NavRow(
     route = route,
     icon = icon,
     highlightKey = title,
+    endIcon = endIcon,
     onClick = onClick,
 )
 
@@ -5008,6 +5010,9 @@ internal fun NavRow(
  * [route] names the destination the row opens, which flies the row's name up
  * into that screen's heading. Only the name travels; the heading's icon fades
  * in with its screen rather than flying from the row's own tile.
+ *
+ * [endIcon] takes the chevron's place on the rare row whose tap opens nothing:
+ * About's version row, which copies itself.
  */
 @Composable
 internal fun NavRow(
@@ -5018,6 +5023,7 @@ internal fun NavRow(
     icon: ImageVector? = null,
     @StringRes highlightKey: Int = 0,
     swipeActions: List<SwipeAction> = emptyList(),
+    endIcon: ImageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
     onClick: () -> Unit,
 ) {
     // A value only sits beside the title while it fits there; a longer one
@@ -5050,7 +5056,7 @@ internal fun NavRow(
                         Spacer(Modifier.width(4.dp))
                     }
                     Icon(
-                        Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+                        endIcon,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
