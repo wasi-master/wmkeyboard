@@ -916,6 +916,7 @@ internal object SettingsRowIcons {
         put(R.string.layout_landscape_fullscreen_title) { Icons.Outlined.ScreenRotation }
         put(R.string.layout_portrait_fullscreen_title) { Icons.Outlined.StayCurrentPortrait }
         put(R.string.layout_floating_handle_title) { Icons.Outlined.DragHandle }
+        put(R.string.layout_floating_dock_title) { Icons.Outlined.Fullscreen }
         put(R.string.layout_floating_width_title) { Icons.Outlined.Straighten }
         put(R.string.layout_floating_height_title) { Icons.Outlined.Height }
         put(R.string.layout_floating_reset_title) { Icons.Outlined.Restore }

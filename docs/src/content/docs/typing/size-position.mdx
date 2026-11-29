@@ -201,7 +201,7 @@ With either one on, two sliders appear: **Floating keyboard width**, 240dp to 50
 
 **Handle bar position** puts the handle bar **Under the keys**, the default, where your thumb already is, or **Above the keys**. The handle bar carries three controls, left to right:
 
-- **Dock button**, a fullscreen icon that returns the keyboard to its normal, docked position.
+- **Dock button**, a fullscreen icon that returns the keyboard to its normal, docked position. One tap by default. If you keep hitting it by accident, set **Dock button** to **Tap twice**, where the first tap lights the button and shows "Tap again to dock", and a second tap within three seconds docks it. With **Press and hold**, a tap only shows "Hold to dock".
 - **Drag pill**. Dragging anywhere across the middle of the handle bar moves the panel, not just the small pill drawn there. Its position is saved as a fraction of the free space around it rather than as a pixel coordinate, so it survives rotation. By default that's centered horizontally and pinned to the bottom of the available space. The panel stays where you let go of it.
 - **Resize grip**, drawn as two short diagonal lines rather than a diagonal-arrows icon, deliberately, so it doesn't read as another fullscreen button. Dragging it resizes width and height together, and width tracks your finger directly. With the bar under the keys, drag down to make the panel taller and up to shrink it. With the bar above the keys it runs the other way: drag up to grow the panel and down to shrink it. The panel's top-left corner stays put while you resize, so the panel grows and shrinks from there instead of wandering across the screen.
 
@@ -287,6 +287,7 @@ Two Quick Settings tiles cover the same ground with no notification and no permi
 | Floating keyboard | Off |
 | Floating keyboard width | 320 dp |
 | Floating keyboard height | 100% |
+| Dock button | Tap |
 | Keep the keyboard on screen | Off |
 
 Related but not part of this settings screen: **Key label font size** lives under [Appearance settings](/reference/settings/appearance/). The **Number row** toggle itself, as opposed to its height slider above, lives in its own group at the top of this same Layout & size screen.

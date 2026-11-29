@@ -90,6 +90,10 @@
     <!-- Keyboard chrome: the floating window, one-handed mode, the top strip
          and the toolbar. All of these are content descriptions. -->
     <string name="ime_floating_dock_desc">Dock the keyboard</string>
+    <!-- Shown in place of the floating panel's drag pill for a moment, when
+         the dock button is set to need a second tap or a hold. Keep them short. -->
+    <string name="ime_floating_dock_again">Tap again to dock</string>
+    <string name="ime_floating_dock_hold">Hold to dock</string>
     <string name="ime_floating_resize_desc">Resize the keyboard</string>
     <string name="ime_one_handed_flip_desc">Move the keyboard to the other side</string>
     <string name="ime_one_handed_exit_desc">Leave one-handed mode</string>

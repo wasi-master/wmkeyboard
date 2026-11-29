@@ -511,6 +511,7 @@ import com.wasimaster.wmkeyboard.core.settings.byPickCount
 import com.wasimaster.wmkeyboard.core.settings.oneHandedModeFor
 import com.wasimaster.wmkeyboard.core.settings.pinnedBoardId
 import com.wasimaster.wmkeyboard.core.settings.floatingFor
+import com.wasimaster.wmkeyboard.core.settings.FloatingDockPress
 import com.wasimaster.wmkeyboard.core.settings.FloatingHandlePosition
 import com.wasimaster.wmkeyboard.core.settings.BoardCorner
 import com.wasimaster.wmkeyboard.core.settings.BoardCornerRadiusRange
@@ -3593,6 +3594,7 @@ private fun FloatingKeyboardFrame(
                 // One bar, placed above or below the keys; see the frame's KDoc.
                 val handleBar: @Composable () -> Unit = {
                     FloatingHandleBar(
+                        dockPress = state.settings.layoutBehavior.floatingDockPress,
                         onDock = onDock,
                         onDragStart = {
                             gesture.active = true
@@ -3781,6 +3783,7 @@ private const val FLOATING_HEIGHT_STEP = 0.02f
  */
 @Composable
 private fun FloatingHandleBar(
+    dockPress: FloatingDockPress,
     onDock: () -> Unit,
     onDragStart: () -> Unit,
     onDragBy: (Offset) -> Unit,
@@ -3798,6 +3801,21 @@ private fun FloatingHandleBar(
     val resizeStart by rememberUpdatedState(onResizeStart)
     val resizeBy by rememberUpdatedState(onResizeBy)
     val resizeEnd by rememberUpdatedState(onResizeEnd)
+    // The dock button's first tap, when it takes more than one: counted, so
+    // each tap starts the moment it stays asked over again.
+    var dockAsks by remember(dockPress) { mutableIntStateOf(0) }
+    var dockAsked by remember(dockPress) { mutableStateOf(false) }
+    LaunchedEffect(dockPress, dockAsks) {
+        if (dockAsks == 0) return@LaunchedEffect
+        dockAsked = true
+        delay(FLOATING_DOCK_ASK_MS)
+        dockAsked = false
+    }
+    val dockHoldLabel = if (dockPress == FloatingDockPress.HOLD) {
+        stringResource(R.string.ime_floating_dock_desc)
+    } else {
+        null
+    }
     val kb = LocalKbTheme.current
     val shape = kb.toolShape()
     val buttonFill = if (kb.toolRadiusDp > 0) kb.toolCircle else Color.Transparent
@@ -3817,20 +3835,33 @@ private fun FloatingHandleBar(
     ) {
         // Docking returns the full-width keyboard, so a fullscreen glyph reads
         // right; the old down-arrow looked like a download button.
+        //
+        // Set to need more than a tap (#1617), the first tap lights the button
+        // and puts what it needs where the pill is, for a moment.
         Box(
             modifier = Modifier
                 .size(FloatingHandleButton)
-                .background(buttonFill, shape)
+                .background(if (dockAsked) kb.toolCircleActive else buttonFill, shape)
                 .then(buttonOutline)
                 .clip(shape)
-                .clickable(onClick = onDock),
+                .combinedClickable(
+                    onLongClickLabel = dockHoldLabel,
+                    onLongClick = if (dockPress == FloatingDockPress.HOLD) onDock else null,
+                    onClick = {
+                        when {
+                            dockPress == FloatingDockPress.TAP -> onDock()
+                            dockPress == FloatingDockPress.TAP_TWICE && dockAsked -> onDock()
+                            else -> dockAsks++
+                        }
+                    },
+                ),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 Icons.Outlined.Fullscreen,
                 contentDescription = stringResource(R.string.ime_floating_dock_desc),
                 modifier = Modifier.size(FloatingHandleGlyph),
-                tint = kb.toolbarIcon,
+                tint = if (dockAsked) kb.toolCircleActiveIcon else kb.toolbarIcon,
             )
         }
         Box(
@@ -3850,12 +3881,29 @@ private fun FloatingHandleBar(
                 },
             contentAlignment = Alignment.Center,
         ) {
-            Box(
-                modifier = Modifier
-                    .width(48.dp)
-                    .height(5.dp)
-                    .background(kb.toolbarIcon.copy(alpha = 0.35f), RoundedCornerShape(2.5.dp)),
-            )
+            if (dockAsked) {
+                Text(
+                    stringResource(
+                        if (dockPress == FloatingDockPress.HOLD) {
+                            R.string.ime_floating_dock_hold
+                        } else {
+                            R.string.ime_floating_dock_again
+                        },
+                    ),
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                    color = kb.toolbarIcon,
+                    fontSize = 12.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            } else {
+                Box(
+                    modifier = Modifier
+                        .width(48.dp)
+                        .height(5.dp)
+                        .background(kb.toolbarIcon.copy(alpha = 0.35f), RoundedCornerShape(2.5.dp)),
+                )
+            }
         }
         Box(
             modifier = Modifier
@@ -3902,6 +3950,9 @@ private fun FloatingHandleBar(
         }
     }
 }
+
+/** How long the dock button waits for its second tap, and says so. */
+private const val FLOATING_DOCK_ASK_MS = 3_000L
 
 private val FloatingHandleBarHeight = 38.dp
 private val FloatingHandleButton = 32.dp

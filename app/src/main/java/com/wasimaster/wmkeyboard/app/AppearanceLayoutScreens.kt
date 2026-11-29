@@ -85,6 +85,7 @@ import com.wasimaster.wmkeyboard.ime.ui.gestureBarAtBottom
 import com.wasimaster.wmkeyboard.ime.ui.keyboardCanHideSystemKeyboardBar
 import com.wasimaster.wmkeyboard.core.settings.autoBottomPaddingDp
 import com.wasimaster.wmkeyboard.core.settings.KeyboardAlignment
+import com.wasimaster.wmkeyboard.core.settings.FloatingDockPress
 import com.wasimaster.wmkeyboard.core.settings.FloatingHandlePosition
 import com.wasimaster.wmkeyboard.core.settings.floatingFor
 import com.wasimaster.wmkeyboard.core.settings.oneHandedLayoutChoices
@@ -3179,6 +3180,20 @@ internal fun LayoutOneHandedSettings(
                 default = SettingsDefaults.floatingHandle,
                 info = stringResource(R.string.layout_floating_handle_info),
             ) { scope.launch { repository.setFloatingHandle(it) } }
+        }
+        item(visible = floating, level = SettingLevel.ADVANCED) {
+            ChoiceSetting(
+                title = R.string.layout_floating_dock_title,
+                subtitle = stringResource(R.string.layout_floating_dock_subtitle),
+                options = listOf(
+                    FloatingDockPress.TAP to stringResource(R.string.layout_floating_dock_tap_label),
+                    FloatingDockPress.TAP_TWICE to stringResource(R.string.layout_floating_dock_tap_twice_label),
+                    FloatingDockPress.HOLD to stringResource(R.string.layout_floating_dock_hold_label),
+                ),
+                selected = settings.watch { it.layoutBehavior.floatingDockPress },
+                default = SettingsDefaults.layoutBehavior.floatingDockPress,
+                info = stringResource(R.string.layout_floating_dock_info),
+            ) { scope.launch { repository.setFloatingDockPress(it) } }
         }
         item(visible = floating, level = SettingLevel.ADVANCED) {
             SliderSetting(

@@ -256,6 +256,12 @@
     <string name="layout_floating_handle_info">The handle bar holds the dock button, the drag pill and the resize grip. Under the keys is the default, where your thumb already is. With the bar under the keys, drag the grip down to make the panel taller. With the bar above the keys, drag it up.</string>
     <string name="layout_floating_handle_bottom_label">Under the keys</string>
     <string name="layout_floating_handle_top_label">Above the keys</string>
+    <string name="layout_floating_dock_title">Dock button</string>
+    <string name="layout_floating_dock_subtitle">How to press the floating panel\'s dock button</string>
+    <string name="layout_floating_dock_info">The dock button in the corner of the floating panel goes back to the normal keyboard, and it sits close to the keys. With \"Tap twice\" the first tap only asks, and a second tap within three seconds docks the keyboard. With \"Press and hold\" a tap does nothing but tell you to hold. This setting is \"Tap\" by default.</string>
+    <string name="layout_floating_dock_tap_label">Tap</string>
+    <string name="layout_floating_dock_tap_twice_label">Tap twice</string>
+    <string name="layout_floating_dock_hold_label">Press and hold</string>
     <string name="layout_floating_width_title">Floating keyboard width</string>
     <string name="layout_floating_width_subtitle">You can also drag the corner grip of the panel</string>
     <string name="layout_floating_width_info">This is the width of the floating panel. The key heights still follow the sliders above.</string>

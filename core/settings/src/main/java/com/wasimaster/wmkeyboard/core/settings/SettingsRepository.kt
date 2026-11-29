@@ -772,6 +772,14 @@ fun KeyboardSettings.floatingFor(landscape: Boolean): Boolean =
  */
 enum class FloatingHandlePosition { TOP, BOTTOM }
 
+/**
+ * What docks the floating keyboard from its handle bar's dock button (#1617):
+ * one tap, a second tap to confirm the first, or a press and hold. The button
+ * sits in the panel's corner, beside the keys, where a thumb can land on it by
+ * accident. Stored by name.
+ */
+enum class FloatingDockPress { TAP, TAP_TWICE, HOLD }
+
 /** Where a width-reduced keyboard sits horizontally. */
 enum class KeyboardAlignment { LEFT, CENTER, RIGHT }
 
@@ -11586,6 +11594,8 @@ data class LayoutBehaviorSettings(
      * panel keep the whole width. Docked only. Off by default.
      */
     val splitGapSeeThrough: Boolean = false,
+    /** What docks the floating keyboard from its dock button. See [FloatingDockPress]. */
+    val floatingDockPress: FloatingDockPress = FloatingDockPress.TAP,
     /**
      * How long, in ms, a second shift tap still counts as the double-tap that
      * turns on caps lock. Lower makes caps lock quicker but easier to trigger by
@@ -13866,6 +13876,7 @@ class SettingsRepository(private val context: Context) {
         private val SPLIT_ONLY_LARGE = booleanPreferencesKey("split_only_large_screens")
         private val SPLIT_SPACEBAR = booleanPreferencesKey("split_spacebar")
         private val SPLIT_GAP_SEE_THROUGH = booleanPreferencesKey("split_gap_see_through")
+        private val FLOATING_DOCK_PRESS = stringPreferencesKey("floating_dock_press")
         private val SHIFT_CAPS_LOCK_MS = intPreferencesKey("shift_caps_lock_ms")
         private val SHOW_ALL_POPUP_KEYS = booleanPreferencesKey("show_all_popup_keys")
         private val NO_LETTER_ACCENTS = booleanPreferencesKey("no_letter_accents")
@@ -17196,6 +17207,9 @@ class SettingsRepository(private val context: Context) {
                 ?: defaults.layoutBehavior.splitOnlyOnLargeScreens,
             splitSpacebar = p[SPLIT_SPACEBAR] ?: defaults.layoutBehavior.splitSpacebar,
             splitGapSeeThrough = p[SPLIT_GAP_SEE_THROUGH] ?: defaults.layoutBehavior.splitGapSeeThrough,
+            floatingDockPress = p[FLOATING_DOCK_PRESS]
+                ?.let { runCatching { FloatingDockPress.valueOf(it) }.getOrNull() }
+                ?: defaults.layoutBehavior.floatingDockPress,
             shiftCapsLockMs = p[SHIFT_CAPS_LOCK_MS] ?: defaults.layoutBehavior.shiftCapsLockMs,
             showAllPopupKeys = p[SHOW_ALL_POPUP_KEYS] ?: defaults.layoutBehavior.showAllPopupKeys,
             noLetterAccents = p[NO_LETTER_ACCENTS] ?: defaults.layoutBehavior.noLetterAccents,
@@ -25266,6 +25280,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setSplitGapSeeThrough(value: Boolean) =
         editPrefs { it[SPLIT_GAP_SEE_THROUGH] = value }
+
+    suspend fun setFloatingDockPress(value: FloatingDockPress) =
+        editPrefs { it[FLOATING_DOCK_PRESS] = value.name }
 
     /**
      * Puts the floating panel back where it starts: centred, 320 dp wide, at
