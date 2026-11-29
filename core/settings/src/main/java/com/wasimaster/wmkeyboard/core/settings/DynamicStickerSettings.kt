@@ -21,7 +21,8 @@ import kotlinx.serialization.json.Json
  * live with the packs themselves, not here.
  */
 data class DynamicStickerSettings(
-    val enabled: Boolean = true,
+    /** The whole feature, row and Text chip alike. Off until the user turns it on. */
+    val enabled: Boolean = false,
     /** Offer them in the sticker row while typing. Off leaves them in the panel only. */
     val inTray: Boolean = true,
     /** Templates whose phrase is the whole message ("thank you"). */

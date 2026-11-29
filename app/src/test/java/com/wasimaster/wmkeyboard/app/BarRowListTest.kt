@@ -62,9 +62,14 @@ class BarRowListTest {
         val on = KeyboardSettings()
         assertEquals(BarRow.STICKERS, barRowsListed(DefaultBarOrder, on).first())
         // Dynamic stickers in the row keep it listed on their own.
-        val dynamicOnly = KeyboardSettings(gif = GifSettings(stickerSuggest = false))
+        val dynamicOnly = KeyboardSettings(gif = GifSettings(stickerSuggest = false, dynamic = DynamicStickerSettings(enabled = true)))
         assertEquals(true, BarRow.STICKERS in barRowsListed(DefaultBarOrder, dynamicOnly))
-        val off = KeyboardSettings(gif = GifSettings(stickerSuggest = false, dynamic = DynamicStickerSettings(inTray = false)))
+        val panelOnly = KeyboardSettings(
+            gif = GifSettings(stickerSuggest = false, dynamic = DynamicStickerSettings(enabled = true, inTray = false)),
+        )
+        assertEquals(false, BarRow.STICKERS in barRowsListed(DefaultBarOrder, panelOnly))
+        // They are off by default, so turning the user's own stickers off is enough.
+        val off = KeyboardSettings(gif = GifSettings(stickerSuggest = false))
         val listed = barRowsListed(DefaultBarOrder, off)
         assertEquals(false, BarRow.STICKERS in listed)
         // Moved while hidden, it keeps the place it was stored at.
