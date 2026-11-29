@@ -1613,8 +1613,20 @@ open class WMKeyboardService : InputMethodService() {
     @Volatile
     private var glideCoverageDeferred = false
 
-    /** The language and alphabet glide coverage was last measured for: only that answer may stand in. */
-    private var glideCoverageMeasured: Pair<String, Set<Int>>? = null
+    /**
+     * The language, alphabet and [glideWordsVersion] glide coverage was last
+     * measured for: only that answer may stand in.
+     */
+    private var glideCoverageMeasured: Triple<String, Set<Int>, Int>? = null
+
+    /**
+     * Moves when the words glide coverage is measured over change, and not,
+     * as [glideSourcesEpoch] also does, when the keyboard opens. An answer
+     * from before the change may not stand in for one after it, however
+     * loaded the phone is: the language's own list can have just come back
+     * for lists that failed to load, whose answer was "no" (#1630).
+     */
+    private val glideWordsVersion = java.util.concurrent.atomic.AtomicInteger()
 
     /** Pending [scheduleWarmUps]. */
     private var warmUpJob: Job? = null
@@ -3492,15 +3504,22 @@ open class WMKeyboardService : InputMethodService() {
     }
 
     /**
-     * Languages reading the user's imported lists alone (issue #28), as far as
-     * they have words switched on to read ([CustomDictionaries.readsImportedOnly]).
+     * Of the languages [chosen] to read the user's imported lists alone
+     * (issue #28), the ones with words of their own to read: the last load's
+     * answer, or that they will load ([CustomDictionaries.readsImportedOnly]).
      * Compared against [loadedImportedOnly] on each settings pass, so a list
      * imported, deleted or switched under the option rebuilds the word sources
-     * the way flipping the option does.
+     * the way flipping the option does, and after each load of the lists, so
+     * one that could not be loaded brings the language's own list back (#1630).
      */
-    private fun importedOnly(): Set<String> {
-        val chosen = _uiState.value.settings.suggestionStrip.importedOnlyLangs
-        return chosen.filterTo(HashSet()) { userUnlocked && CustomDictionaries.readsImportedOnly(filesDir, it, chosen) }
+    private fun importedOnly(
+        chosen: Set<String> = _uiState.value.settings.suggestionStrip.importedOnlyLangs,
+    ): Set<String> =
+        chosen.filterTo(HashSet()) { userUnlocked && CustomDictionaries.readsImportedOnly(filesDir, it, chosen) }
+
+    /** Rebuilds the word sources when loading the imported lists changed [importedOnly]'s answer. */
+    private fun rebuildIfImportedOnlyMoved() {
+        if (suggestionEngine != null && importedOnly() != loadedImportedOnly) loadDictionariesAndEmoji()
     }
 
     /**
@@ -3618,6 +3637,7 @@ open class WMKeyboardService : InputMethodService() {
                     nativeFrequency = backend.index::frequencyOf,
                 )
             }
+        glideWordsVersion.incrementAndGet()
         glideSourcesEpoch.update { it + 1 }
     }
 
@@ -3633,18 +3653,28 @@ open class WMKeyboardService : InputMethodService() {
 
     /**
      * Every word of [langId]'s lists with its frequency: the download, unless
-     * the language is set to its imported lists alone (#28), and the imports.
-     * Both live in credential-encrypted storage, so a locked boot has neither.
+     * the language is set to its imported lists alone (#28), and [imported],
+     * what could be read of those. Both live in credential-encrypted storage,
+     * so a locked boot has neither.
      */
-    private fun phoneticEntries(langId: String): List<Pair<String, Int>> {
+    private fun phoneticEntries(langId: String, imported: List<Pair<String, Int>>): List<Pair<String, Int>> {
         if (!userUnlocked) return emptyList()
-        val downloaded = if (shippedDictionaryEnabled(langId)) {
+        val downloaded = if (foldsShippedList(langId, imported)) {
             MappedTrie.open(DictionaryStore.downloadedFile(filesDir, langId))?.entries().orEmpty()
         } else {
             emptyList()
         }
-        return downloaded + CustomDictionaries.entries(filesDir, langId)
+        return downloaded + imported
     }
+
+    /**
+     * Whether [langId]'s phonetic index is folded over its own list. Besides
+     * [shippedDictionaryEnabled], when nothing [imported] could be read: the
+     * fold needs the lists as pairs, which is more memory than the word
+     * source takes, so a list can be there for one and not the other (#1630).
+     */
+    private fun foldsShippedList(langId: String, imported: List<Pair<String, Int>>): Boolean =
+        imported.isEmpty() || shippedDictionaryEnabled(langId)
 
     /**
      * [scheme]'s index over the user's lists: the table the data repo built
@@ -3654,9 +3684,10 @@ open class WMKeyboardService : InputMethodService() {
      */
     private fun phoneticIndex(scheme: PhoneticScheme): PhoneticIndex {
         val langId = scheme.languageId
-        if (!PhoneticTables.supports(langId)) return scheme.buildIndex(phoneticEntries(langId))
-        val prebuilt = prebuiltPhoneticTable(langId) ?: return scheme.buildIndex(phoneticEntries(langId))
-        val imported = CustomDictionaries.entries(filesDir, langId)
+        val imported = if (userUnlocked) CustomDictionaries.entries(filesDir, langId) else emptyList()
+        if (!PhoneticTables.supports(langId)) return scheme.buildIndex(phoneticEntries(langId, imported))
+        val prebuilt = prebuiltPhoneticTable(langId, imported)
+            ?: return scheme.buildIndex(phoneticEntries(langId, imported))
         val own = if (imported.isEmpty()) PhoneticTable.EMPTY else PhoneticTables.build(langId, imported)
         return PhoneticTables.index(langId, PhoneticTable.combine(listOf(prebuilt, own)))
     }
@@ -3672,8 +3703,12 @@ open class WMKeyboardService : InputMethodService() {
      * of the list, or another catalog entry's) is not what it was built over,
      * and is folded on the phone instead.
      */
-    private fun prebuiltPhoneticTable(langId: String, alsoKeep: (String) -> Boolean = { false }): PhoneticTable? {
-        if (!userUnlocked || !shippedDictionaryEnabled(langId)) return null
+    private fun prebuiltPhoneticTable(
+        langId: String,
+        imported: List<Pair<String, Int>>,
+        alsoKeep: (String) -> Boolean = { false },
+    ): PhoneticTable? {
+        if (!userUnlocked || !foldsShippedList(langId, imported)) return null
         val list = MappedTrie.open(DictionaryStore.downloadedFile(filesDir, langId)) ?: return null
         val table = PhoneticIndexDownloads.open(filesDir, langId)
         val source = DictionaryStore.sourceEntryId(filesDir, langId) ?: langId
@@ -6382,7 +6417,9 @@ open class WMKeyboardService : InputMethodService() {
                             if (engine.englishAsSecondary) engine.secondaryEnglishNgramPack = loadNgramPack("en", withSecondaries = false)
                         }
                     }
+                    rebuildIfImportedOnlyMoved()
                 }
+                val listsChanged = customDictVersion != settings.customDictVersion
                 customDictVersion = settings.customDictVersion
                 // Same trick for imported emoji keyword packs: the settings app
                 // bumps a counter, and the merged catalog is rebuilt here.
@@ -6439,6 +6476,8 @@ open class WMKeyboardService : InputMethodService() {
                 syncPhoneticCandidateLists(settings)
                 syncLegacyOutput(settings, activeSpec)
                 if (settings.suggestionStrip.neuralPhoneticLangs.isEmpty()) indicXlit?.release()
+                // Now that the engine has them, from [bindEngineToLayout].
+                if (listsChanged) glideWordsVersion.incrementAndGet()
                 glideSourcesEpoch.update { it + 1 }
             }
         }
@@ -6722,8 +6761,9 @@ open class WMKeyboardService : InputMethodService() {
             storedSettingsApplied.await()
             val bengaliEnabled = bengaliEnabled()
             loadedBengali = bengaliEnabled
-            loadedImportedOnly = importedOnly()
-            val loaded = withContext(Dispatchers.Default) {
+            val chosenImportedOnly = _uiState.value.settings.suggestionStrip.importedOnlyLangs
+            loadedImportedOnly = importedOnly(chosenImportedOnly)
+            val dictToken = withContext(Dispatchers.Default) {
                 AssetLayouts.load(assets)
                 // The index is all [load] reads; the grids parse on first use.
                 // The ones switched on are about to be asked for on the main
@@ -6754,6 +6794,19 @@ open class WMKeyboardService : InputMethodService() {
                     WordlistDownloadManager.respellRomanian(filesDir)
                     WordlistDownloadManager.refoldTurkic(filesDir)
                 }
+                // Read before the lists it stands for, so a download that
+                // finishes while they load still reads as a change.
+                val token = if (userUnlocked) DictionaryStore.stateToken(filesDir) else Int.MIN_VALUE
+                // Before any language's own list is opened: whether one is
+                // left out for the user's lists depends on those having
+                // loaded (#1630). The new engine is not up until both are in.
+                customDictionaries = loadCustomDictionaries()
+                token
+            }
+            // Asked again now that they have, for the option as it stood when
+            // this load began: one flipped since is caught at the end.
+            loadedImportedOnly = importedOnly(chosenImportedOnly)
+            val loaded = withContext(Dispatchers.Default) {
                 // Bundled lists ship as compiled .wmdict binaries and are
                 // memory-mapped, not parsed: the trie stays out of the Java
                 // heap and "loading" is one mmap call. A downloaded list for
@@ -6813,8 +6866,9 @@ open class WMKeyboardService : InputMethodService() {
             // dictionaries reload and whenever the platform reports an edit.
             withContext(Dispatchers.Default) { readSystemDictionary() }
             bengaliDictionary = bengali
-            val customTries = withContext(Dispatchers.Default) { loadCustomDictionaries() }
-            customDictionaries = customTries
+            // As it is by now: a list edited or a download finished since the
+            // load above has already put its own into it.
+            val customTries = customDictionaries
             val offensiveLangs = enabledLanguageIds()
             val offensiveSet = withContext(Dispatchers.Default) {
                 readOffensiveWords(offensiveLangs)
@@ -6825,9 +6879,7 @@ open class WMKeyboardService : InputMethodService() {
             // typing the raw reading (pinyin letters, or kana) with no candidates.
             loadCjkConversionTables()
             reloadImportedInputMethods()
-            loadedDictToken = withContext(Dispatchers.Default) {
-                if (userUnlocked) DictionaryStore.stateToken(filesDir) else Int.MIN_VALUE
-            }
+            loadedDictToken = dictToken
             // Folding the Bengali list is hundreds of milliseconds on a slow
             // phone, and this coroutine runs on the main thread: built here it
             // was an "input dispatching timed out" ANR at keyboard start.
@@ -6971,6 +7023,7 @@ open class WMKeyboardService : InputMethodService() {
             suggestionEngine?.let { loadAvroDesktop(it, it.phoneticCandidateLists) }
             // A new engine means new word sources; re-ask whether this
             // language and layout can be glided.
+            glideWordsVersion.incrementAndGet()
             glideSourcesEpoch.update { it + 1 }
             // A switch flipped while this load was running — a language moved
             // to its imported lists alone, Bengali turned on — found the
@@ -27726,7 +27779,7 @@ open class WMKeyboardService : InputMethodService() {
      */
     private fun conversionListsToken(langId: String): Int {
         if (!userUnlocked) return 0
-        var h = if (shippedDictionaryEnabled(langId)) 1 else 2
+        var h = if (langId in _uiState.value.settings.suggestionStrip.importedOnlyLangs) 2 else 1
         for (list in CustomDictionaries.lists(filesDir, langId)) {
             h = h * 31 + list.name.hashCode()
             h = h * 31 + list.length().toInt()
@@ -27761,8 +27814,11 @@ open class WMKeyboardService : InputMethodService() {
                 .getOrDefault(emptyList())
         }
         if (rows.isEmpty()) return pack
-        val base = if (shippedDictionaryEnabled(langId)) pack else ConversionDictionary.EMPTY
-        return base.plus(rows)
+        // The option itself, and not [shippedDictionaryEnabled]: that asks
+        // after word tries, which these lists are not built into. The rows
+        // above are what loaded of them.
+        val onlyMine = langId in _uiState.value.settings.suggestionStrip.importedOnlyLangs
+        return (if (onlyMine) ConversionDictionary.EMPTY else pack).plus(rows)
     }
 
     /**
@@ -37700,6 +37756,9 @@ open class WMKeyboardService : InputMethodService() {
                     // phonetic layout coverage is a question about the
                     // romanization rather than about the Bengali word list.
                     val engine = suggestionEngine
+                    // With the engine, and before its words are measured, so
+                    // an answer never stands for words that came after it.
+                    val wordsVersion = glideWordsVersion.get()
                     if (gate.phonetic == KHIPRO_GLIDE || gate.phonetic == KHIPRO_DARK_GLIDE) {
                         ensureKhiproGlide(dark = gate.phonetic == KHIPRO_DARK_GLIDE)
                     }
@@ -37711,7 +37770,8 @@ open class WMKeyboardService : InputMethodService() {
                     // The keyboard opening on a struggling phone re-asks the same
                     // question for the same language and keys; the answer it
                     // had stands until the load eases ([applyDeviceLoad]).
-                    val measuredKey = gate.languageId to gate.alphabet
+                    // Unless the words changed under it ([glideWordsVersion]).
+                    val measuredKey = Triple(gate.languageId, gate.alphabet, wordsVersion)
                     val putOff = allowed && engine != null && deviceLoad.level == LoadLevel.HEAVY &&
                         glideCoverageMeasured == measuredKey
                     val ready = if (putOff) {
@@ -68496,13 +68556,12 @@ open class WMKeyboardService : InputMethodService() {
         val lists = if (ConversionWordLists.readingFor(langId) != null) {
             PackedTrie.EMPTY
         } else {
-            // An imported list too large for this device's heap is skipped
-            // rather than taking the keyboard down with it at every start.
-            try {
-                CustomDictionaries.trie(filesDir, langId)
-            } catch (_: OutOfMemoryError) {
-                DebugLog.w("ime", "imported lists for $langId do not fit in memory, skipped")
-                PackedTrie.EMPTY
+            // A list too large for this device's heap is left out rather
+            // than taking the keyboard down with it at every start, and the
+            // Custom dictionaries screen says so on its row.
+            CustomDictionaries.trie(filesDir, langId).also {
+                val left = CustomDictionaries.notLoaded(filesDir, langId)
+                if (left.isNotEmpty()) DebugLog.w("ime", "${left.size} imported list(s) for $langId not loaded: ${left.values.distinct()}")
             }
         }
         imported[langId] = lists
@@ -68560,7 +68619,10 @@ open class WMKeyboardService : InputMethodService() {
             val scheme = PhoneticSchemes.forLanguage(token.removeSuffix(WITH_SPELLING_MAP))
             scheme != null && (scheme.languageId in langIds || scheme.romanizedListId in langIds)
         }
+        glideWordsVersion.incrementAndGet()
         if (phoneticTouched) loadExtraPhonetic() else glideSourcesEpoch.update { it + 1 }
+        // The last word of the lists may be the one that was deleted.
+        rebuildIfImportedOnlyMoved()
     }
 
     /**
@@ -68599,6 +68661,11 @@ open class WMKeyboardService : InputMethodService() {
         // imported. Checked before either is opened rather than after, so the
         // mapping is not paid for a file nothing will read.
         if (!shippedDictionaryEnabled(langId)) return null
+        return openShippedList(langId)
+    }
+
+    /** [openLanguageDictionary] without asking whether the language reads it. */
+    private fun openShippedList(langId: String): MappedTrie? {
         // The bundled copy is inflated into device-protected storage, so the
         // same file serves a locked boot and a normal one. A *downloaded* list
         // is the user's own and stays credential-encrypted.
@@ -68706,10 +68773,12 @@ open class WMKeyboardService : InputMethodService() {
         val token = DictionaryStore.stateToken(filesDir)
         if (token == loadedDictToken || suggestionEngine == null) return@withContext
         loadedDictToken = token
+        // First, as in [loadDictionariesAndEmoji]: what they give decides
+        // whether the language's own list is opened.
+        customDictionaries = loadCustomDictionaries()
         val english = openLanguageDictionary("en")
         val bengali = if (loadedBengali) openLanguageDictionary("bn") else null
         bengaliDictionary = bengali
-        customDictionaries = loadCustomDictionaries()
         suggestionEngine?.let { engine ->
             engine.dictionary = english ?: PackedTrie.EMPTY
             engine.phraseList = openPhraseList()
@@ -68736,6 +68805,7 @@ open class WMKeyboardService : InputMethodService() {
             ))
             // A download can be the thing that makes a language glidable, and
             // neither the language nor the layout moved to say so.
+            glideWordsVersion.incrementAndGet()
             glideSourcesEpoch.update { it + 1 }
         }
         // A phonetic language with no bundled list is ranked against its
@@ -68920,12 +68990,15 @@ open class WMKeyboardService : InputMethodService() {
         val bundled = { DictionaryStore.ensureBundled(dictionaryContext, "bn")?.let { MappedTrie.open(it) } }
         val imported = if (userUnlocked) CustomDictionaries.entries(filesDir, "bn") else emptyList()
         val bundledTrie by lazy(bundled)
-        val prebuilt = prebuiltPhoneticTable("bn") { bundledTrie?.contains(it) == true }
+        val prebuilt = prebuiltPhoneticTable("bn", imported) { bundledTrie?.contains(it) == true }
         if (prebuilt != null) {
             val own = if (imported.isEmpty()) PhoneticTable.EMPTY else PhoneticTables.build("bn", imported)
             return BengaliPhoneticIndex(PhoneticTable.combine(listOf(prebuilt, own)))
         }
-        val primary = BengaliPhoneticIndex.withBundledRanking(bengaliDictionary?.entries().orEmpty()) {
+        // Left out for the user's own lists, which turned out not to fit the fold.
+        val listed = bengaliDictionary
+            ?: if (loadedBengali && foldsShippedList("bn", imported)) openShippedList("bn") else null
+        val primary = BengaliPhoneticIndex.withBundledRanking(listed?.entries().orEmpty()) {
             bundledTrie?.entries().orEmpty()
         }
         return BengaliPhoneticIndex(primary + imported)

@@ -139,9 +139,11 @@ internal fun DictionariesGroup(
     val hasHunspell = rememberHasHunspell(langId)
     // "Use only my word lists" with no imported words switched on (#28): the
     // keyboard reads this list anyway, and its row says why. Re-read when an
-    // import, a delete or a list's switch bumps the lists' version.
+    // import, a delete or a list's switch bumps the lists' version, and when
+    // the keyboard has loaded them and found one it could not (#1630).
     val listVersion = settings.watch { it.customDictVersion }
-    val noImportedLists = remember(langId, listVersion) { !CustomDictionaries.hasWords(filesDir, langId) }
+    val listLoads by CustomDictionaries.loadChanges.collectAsState()
+    val noImportedLists = remember(langId, listVersion, listLoads) { !CustomDictionaries.hasWords(filesDir, langId) }
 
     // Sizes the Download all on the heading, so it is read here.
     val size = settings.watch { it.appUi.defaultWordlistSize }

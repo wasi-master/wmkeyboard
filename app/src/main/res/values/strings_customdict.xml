@@ -21,10 +21,10 @@
          the user's own imported lists give suggestions. -->
     <string name="customdict_only_my_lists_title">Use only my word lists</string>
     <string name="customdict_only_my_lists_subtitle">Turn off the bundled and downloaded word lists for this language</string>
-    <string name="customdict_only_my_lists_info">Your imported lists usually add to the words the keyboard already has. Turn this on and the keyboard forgets those words for this language and reads your lists only. Use it when the bundled list or a downloaded list suggests words that you do not want. Suggestions, autocorrect and glide typing all follow this setting. Words that you teach the keyboard as you type are kept. If no list of yours with words in it is turned on, the keyboard keeps reading its own list for the language, so it never runs out of words. This setting is for one language. It changes nothing for your other languages.</string>
+    <string name="customdict_only_my_lists_info">Your imported lists usually add to the words the keyboard already has. Turn this on and the keyboard forgets those words for this language and reads your lists only. Use it when the bundled list or a downloaded list suggests words that you do not want. Suggestions, autocorrect and glide typing all follow this setting. Words that you teach the keyboard as you type are kept. If the keyboard cannot get any words from your lists, it keeps reading its own list for the language, so it never runs out of words. This setting is for one language. It changes nothing for your other languages.</string>
     <!-- Warning under that switch when the user left the language with no list
          that the keyboard can read. -->
-    <string name="customdict_only_my_lists_empty">No list here with words in it is on, so the keyboard reads its built-in or downloaded list instead. Turn on a list above or import one, and this setting applies again.</string>
+    <string name="customdict_only_my_lists_empty">The keyboard cannot get any words from the lists here, so it reads its built-in or downloaded list instead. Turn on a list with words in it, or import one that this phone can load, and this setting applies again.</string>
 
     <!-- Button that opens the file picker when a language has no word list yet. -->
     <string name="customdict_import_action">Import word list</string>
@@ -152,6 +152,8 @@
     <string name="customdict_url_scheme_error">The app accepts only http:// and https:// links.</string>
 
     <string name="customdict_list_off_subtitle">Switched off, still on the device</string>
+    <string name="customdict_list_too_big_subtitle">Not used: too big for this phone\'s memory</string>
+    <string name="customdict_list_unreadable_subtitle">Not used: the file could not be read</string>
     <!-- Group header for a language the user has switched off that still has word lists on the device. %1$s is the language name. -->
     <string name="customdict_language_off_header"><xliff:g example="Bengali" id="language">%1$s</xliff:g> (language switched off)</string>
     <string name="customdict_language_off_caption">You have switched this language off, so these lists are not being read. They are still on the device and still count towards storage. Switch the language back on to use them, or delete them here.</string>

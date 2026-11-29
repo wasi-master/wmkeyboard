@@ -4,7 +4,12 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.InputStream
 import java.io.OutputStream
+import java.util.concurrent.ConcurrentHashMap
 import java.util.zip.ZipInputStream
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 
 /**
  * User-supplied word lists, one folder per language.
@@ -99,14 +104,13 @@ object CustomDictionaries {
 
     /**
      * Whether [langId] reads its imported lists alone: it is in
-     * [importedOnlyLangs] ("Use only my word lists", #28) and has a list with
-     * words in it switched on here to read ([hasWords]). With none, the
-     * language reads its bundled or downloaded list as if the option were
-     * off, rather than going without words: a settings backup restored
-     * without its lists, a reinstall, or every list switched off left English
+     * [importedOnlyLangs] ("Use only my word lists", #28) and has words of
+     * its own to read ([hasWords]). With none, the language reads its bundled
+     * or downloaded list as if the option were off, rather than going without
+     * words: a settings backup restored without its lists, a reinstall, every
+     * list switched off, or lists too big for this phone to load left English
      * with nothing to suggest and glide typing silently off (#1630). The
-     * option itself is kept, and applies again once a list is imported or
-     * switched back on.
+     * option itself is kept, and applies again once there are words to read.
      *
      * A locked boot cannot read the lists, so it counts as having none.
      */
@@ -114,18 +118,85 @@ object CustomDictionaries {
         langId in importedOnlyLangs && hasWords(filesDir, langId)
 
     /**
-     * Whether any switched-on list for [langId] has a word in it. Not the
-     * same as having a list: one imported for its word pairs or shortcuts
-     * alone is a text file with no words ([write]), and an unreadable one
-     * gives none ([wordsOf]). Either standing in for the language's own list
-     * would leave it with no words at all.
+     * Whether the switched-on lists for [langId] have a word to give: what
+     * the last load of exactly these lists got out of them ([trie]), and,
+     * before there has been one, whether any of them has a word in it. Not
+     * the same as having a list: one imported for its word pairs or shortcuts
+     * alone is a text file with no words ([write]), and one too big for this
+     * phone's memory, or that cannot be read, gives none ([notLoaded]).
+     * Either standing in for the language's own list would leave it with no
+     * words at all.
      *
-     * Asked on every settings pass, so it stops at a list's first word.
+     * A list nobody has loaded yet counts as one that will load, so a start
+     * never puts the language's own list up while the user's is on its way.
+     *
+     * Asked on every settings pass, so it stats the lists, and reads no
+     * further than a list's first word.
      */
-    fun hasWords(filesDir: File, langId: String): Boolean = lists(filesDir, langId).any { list ->
-        val head = head(list)
-        head != null && readsAsList(head) &&
-            runCatching { list.inputStream().use { DictionaryLoader.hasEntry(it) } }.getOrDefault(false)
+    fun hasWords(filesDir: File, langId: String): Boolean {
+        val lists = lists(filesDir, langId)
+        if (lists.isEmpty()) return false
+        loadOf(filesDir, langId, lists)?.let { return it.hasWords }
+        return lists.any { list ->
+            val head = head(list)
+            head != null && readsAsList(head) &&
+                runCatching { list.inputStream().use { DictionaryLoader.hasEntry(it) } }.getOrDefault(false)
+        }
+    }
+
+    /** Why a switched-on list is not being read. */
+    enum class NotLoaded {
+        /** There was not the memory to build it, alone or beside the lists that did load. */
+        TOO_BIG,
+
+        /** The file could not be read, or is not text. */
+        UNREADABLE,
+    }
+
+    /**
+     * The switched-on lists for [langId] the last load left out, by file
+     * name, and why. Empty until something has loaded them, and once the
+     * lists change.
+     */
+    fun notLoaded(filesDir: File, langId: String): Map<String, NotLoaded> =
+        loadOf(filesDir, langId, lists(filesDir, langId))?.notLoaded.orEmpty()
+
+    private val _loadChanges = MutableStateFlow(0)
+
+    /**
+     * Moves each time a load ends differently from the one before it, for a
+     * screen showing [hasWords] or [notLoaded] to ask again.
+     */
+    val loadChanges: StateFlow<Int> = _loadChanges.asStateFlow()
+
+    /** How loading a language's lists went; [signature] says which lists, exactly. */
+    private data class Load(val signature: String, val notLoaded: Map<String, NotLoaded>, val hasWords: Boolean)
+
+    /**
+     * The last [Load] of each language, by its folder. Kept for the process
+     * and no longer: what did not fit may fit once the phone has the memory,
+     * so the next start tries every list again.
+     */
+    private val loads = ConcurrentHashMap<String, Load>()
+
+    /**
+     * Held while a language's lists load. Two builds side by side need twice
+     * the memory, and would leave a list out that fits on its own.
+     */
+    private val loading = Any()
+
+    private fun loadKey(filesDir: File, langId: String): String = languageDir(filesDir, langId).path
+
+    /** The last load of [langId], when it was of exactly [lists]. */
+    private fun loadOf(filesDir: File, langId: String, lists: List<File>): Load? =
+        loads[loadKey(filesDir, langId)]?.takeIf { it.signature == signatureOf(lists) }
+
+    private fun recordLoad(filesDir: File, langId: String, load: Load) {
+        if (loads.put(loadKey(filesDir, langId), load) != load) _loadChanges.update { it + 1 }
+    }
+
+    private fun forgetLoad(filesDir: File, langId: String) {
+        if (loads.remove(loadKey(filesDir, langId)) != null) _loadChanges.update { it + 1 }
     }
 
     /** Every imported list for one language, switched on or not. */
@@ -175,7 +246,9 @@ object CustomDictionaries {
     /** Every entry across every list for one language, in file order. */
     fun entries(filesDir: File, langId: String): List<Pair<String, Int>> {
         val all = ArrayList<Pair<String, Int>>()
-        for (file in lists(filesDir, langId)) all += wordsOf(file)
+        // Not a list [trie] had no memory for: as pairs it takes more still.
+        val tooBig = notLoaded(filesDir, langId).filterValues { it == NotLoaded.TOO_BIG }.keys
+        for (file in lists(filesDir, langId)) if (file.name !in tooBig) all += wordsOf(file)
         // A Romanian list found in the wild spells its comma-below letters
         // with a cedilla as often as the downloadable ones did, and the
         // spelling a list carries is the one autocorrect commits
@@ -206,6 +279,18 @@ object CustomDictionaries {
     }
 
     /**
+     * How many entries [wordsOf] would read from [list], counted as they go
+     * by, so a list too big to hold still has its number to show.
+     */
+    fun wordCount(list: File): Int {
+        val head = head(list) ?: return 0
+        if (!readsAsList(head)) return 0
+        var count = 0
+        runCatching { list.inputStream().use { input -> DictionaryLoader.forEachEntry(input) { _, _ -> count++ } } }
+        return count
+    }
+
+    /**
      * One language's switched-on lists as a single word source.
      *
      * Compiled once into a `.wmdict` and memory-mapped after that, the way a
@@ -215,23 +300,75 @@ object CustomDictionaries {
      * objects every time the keyboard came up, and on a 256 MB heap that ran
      * out of memory at every start (#693).
      *
-     * The compiled copy is rebuilt when the lists change, which is when any
-     * list's name, size or modification time does. It lives outside [root],
-     * so backups, the lists screen and the import never see it.
+     * Lists that do not fit in memory together are tried without the biggest,
+     * and again, until the rest fit, so one huge list does not take the
+     * others with it. What was left out is in [notLoaded], and whether any
+     * words came of it is what [hasWords] answers from here on (#1630). A
+     * list left out stays out until the lists change or the process ends:
+     * running out of memory again at each load would be felt by the whole
+     * keyboard.
+     *
+     * The compiled copy is rebuilt when the lists it holds change, which is
+     * when any list's name, size or modification time does. It lives outside
+     * [root], so backups, the lists screen and the import never see it.
      */
-    fun trie(filesDir: File, langId: String): WordSource {
-        val lists = lists(filesDir, langId)
+    fun trie(filesDir: File, langId: String): WordSource = trie(filesDir, langId, ::build)
+
+    /** [trie] with the building handed in, so a test can run it out of memory. */
+    internal fun trie(filesDir: File, langId: String, build: (List<File>, String) -> Built): WordSource =
+        synchronized(loading) {
+            val lists = lists(filesDir, langId)
+            if (lists.isEmpty()) {
+                dropPacked(filesDir, langId)
+                return PackedTrie.EMPTY
+            }
+            // Taken before the files are read, so a list that changes while
+            // it is read does not match what was read of it.
+            val signature = signatureOf(lists)
+            val tooBig = loadOf(filesDir, langId, lists)?.notLoaded.orEmpty()
+                .filterValues { it == NotLoaded.TOO_BIG }.keys.toMutableSet()
+            var source: WordSource = PackedTrie.EMPTY
+            var unread: Set<String> = emptySet()
+            while (true) {
+                val fitting = lists.filter { it.name !in tooBig }
+                if (fitting.isEmpty()) break
+                try {
+                    val opened = openOrBuild(filesDir, langId, fitting, build)
+                    source = opened.first
+                    unread = opened.second
+                    break
+                } catch (_: OutOfMemoryError) {
+                    tooBig += fitting.maxBy { it.length() }.name
+                }
+            }
+            // Looked for here and not by the build, which a compiled copy skips.
+            val notText = lists.filter { list -> head(list)?.let { !readsAsList(it) } == true }.map { it.name }
+            val notLoaded = (unread + notText).associateWith { NotLoaded.UNREADABLE } +
+                tooBig.associateWith { NotLoaded.TOO_BIG }
+            // Asked the way the engine asks it: a list whose every word has
+            // no frequency is one it finds nothing in.
+            val hasWords = source.walkers().any { it.maxSubtree(it.root) > 0 }
+            recordLoad(filesDir, langId, Load(signature, notLoaded, hasWords))
+            source
+        }
+
+    /** [lists] from their compiled copy, or built and compiled, and the names of those that could not be read. */
+    private fun openOrBuild(
+        filesDir: File,
+        langId: String,
+        lists: List<File>,
+        build: (List<File>, String) -> Built,
+    ): Pair<WordSource, Set<String>> {
         val packed = packedFile(filesDir, langId)
         val signatureFile = signatureFile(filesDir, langId)
-        if (lists.isEmpty()) {
-            dropPacked(filesDir, langId)
-            return PackedTrie.EMPTY
-        }
         val signature = signatureOf(lists)
         if (runCatching { signatureFile.readText() }.getOrNull() == signature) {
-            MappedTrie.open(packed)?.let { return it }
+            MappedTrie.open(packed)?.let { return it to emptySet() }
         }
-        val trie = build(lists, langId)
+        val built = build(lists, langId)
+        // Not compiled when a file failed part way: the copy would stand for
+        // the whole list, and the list would never be read again.
+        if (!built.complete) return built.trie to built.unread
         // A cache that cannot be written leaves the built trie to serve this
         // start; the next one tries again.
         runCatching {
@@ -242,7 +379,7 @@ object CustomDictionaries {
             // reader faults. Named per call, so two builds never share a part.
             val part = File(packed.parentFile, "${packed.name}.${System.nanoTime()}.part")
             try {
-                part.outputStream().buffered().use { PackedTrieCodec.write(trie, it) }
+                part.outputStream().buffered().use { PackedTrieCodec.write(built.trie, it) }
                 if (!part.renameTo(packed)) return@runCatching
             } finally {
                 part.delete()
@@ -250,7 +387,7 @@ object CustomDictionaries {
             signatureFile.writeText(signature)
         }
         // The mapped copy, when there is one, so the arrays just built can go.
-        return MappedTrie.open(packed)?.takeIf { signatureFile.isFile } ?: trie
+        return (MappedTrie.open(packed)?.takeIf { signatureFile.isFile } ?: built.trie) to emptySet()
     }
 
     /**
@@ -258,6 +395,7 @@ object CustomDictionaries {
      * the same size within the same second as before it.
      */
     fun dropPacked(filesDir: File, langId: String) {
+        forgetLoad(filesDir, langId)
         signatureFile(filesDir, langId).delete()
         packedFile(filesDir, langId).delete()
     }
@@ -272,15 +410,30 @@ object CustomDictionaries {
         lists.joinToString("\n", prefix = "$PACKED_VERSION\n") { "${it.name}\t${it.length()}\t${it.lastModified()}" }
 
     /**
+     * What [build] made of some lists: [unread] are the names of those that
+     * gave no words because they could not be read, and [complete] is false
+     * when any was not read to its end.
+     */
+    internal class Built(val trie: PackedTrie, val unread: Set<String> = emptySet(), val complete: Boolean = true)
+
+    /**
      * [lists] packed straight from their lines into two parallel arrays,
      * which is what [PackedTrie.of] takes for big lists. No pair per word.
      */
-    private fun build(lists: List<File>, langId: String): PackedTrie {
+    private fun build(lists: List<File>, langId: String): Built {
         val respell = RomanianSpelling.appliesTo(langId)
         val words = WordArrays()
+        val unread = HashSet<String>()
+        var complete = true
         for (list in lists) {
-            val head = head(list) ?: continue
+            val head = head(list)
+            if (head == null) {
+                unread += list.name
+                complete = false
+                continue
+            }
             if (!readsAsList(head)) continue
+            val before = words.count
             try {
                 list.inputStream().use { input ->
                     DictionaryLoader.forEachEntry(input) { word, frequency ->
@@ -288,11 +441,13 @@ object CustomDictionaries {
                     }
                 }
             } catch (_: java.io.IOException) {
-                // What was read of it stays. An out-of-memory error is not
-                // caught here: the keyboard skips the language over it.
+                // What was read of it stays, for this start. An out-of-memory
+                // error is not caught here: [trie] leaves a list out over it.
+                complete = false
+                if (words.count == before) unread += list.name
             }
         }
-        return PackedTrie.of(words.words, words.frequencies, words.count)
+        return Built(PackedTrie.of(words.words, words.frequencies, words.count), unread, complete)
     }
 
     /** Growable `word`, `frequency` arrays for [build]. */

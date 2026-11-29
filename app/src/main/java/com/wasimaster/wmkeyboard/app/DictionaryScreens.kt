@@ -111,6 +111,7 @@ import com.wasimaster.wmkeyboard.core.prediction.BlacklistPatterns
 import com.wasimaster.wmkeyboard.core.prediction.CorrectionMemory
 import com.wasimaster.wmkeyboard.core.prediction.CorrectionStats
 import com.wasimaster.wmkeyboard.core.prediction.UndoMemory
+import com.wasimaster.wmkeyboard.core.input.composer.ConversionWordLists
 import com.wasimaster.wmkeyboard.core.prediction.CustomDictionaries
 import com.wasimaster.wmkeyboard.core.prediction.MappedTrie
 import com.wasimaster.wmkeyboard.core.prediction.WordSource
@@ -952,6 +953,13 @@ private fun wordsTheListsHold(
     val sources = HashMap<String, List<WordSource>>()
     fun sourcesOf(langId: String): List<WordSource> = sources.getOrPut(langId) {
         buildList {
+            // Lists too big to build are left out, which only keeps more
+            // words (#693). Loaded first: what came of them is part of
+            // whether the language's own list is read (#1630). A converting
+            // language's are not word lists at all, here or in the keyboard.
+            if (ConversionWordLists.readingFor(langId) == null) {
+                runCatching { CustomDictionaries.trie(filesDir, langId) }.getOrNull()?.let(::add)
+            }
             if (shipped(langId)) {
                 val own = MappedTrie.open(DictionaryStore.downloadedFile(filesDir, langId))
                     ?: if (langId in bundled) {
@@ -961,9 +969,6 @@ private fun wordsTheListsHold(
                     }
                 own?.let(::add)
             }
-            // Catches an OutOfMemoryError too: lists too big to build are
-            // left out, which only keeps more words (#693).
-            runCatching { CustomDictionaries.trie(filesDir, langId) }.getOrNull()?.let(::add)
         }
     }
     val capitals = HashMap<String, List<WordSource>>()
