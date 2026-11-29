@@ -104,7 +104,7 @@ internal object DictionaryKeptCounts {
         "ccp_full.txt.gz" to Kept(4859, 26306L),
         "cdo_full.txt.gz" to Kept(8473, 196608L),
         "ce_full_v2.txt.gz" to Kept(180948, 888960L),
-        "ceb_full.txt.gz" to Kept(0, 196608L),
+        "ceb_full.txt.gz" to Kept(383153, 1344763L, flat = true),
         "ch_full_v2.txt.gz" to Kept(11774, 52944L),
         "chr_full_v2.txt.gz" to Kept(14789, 69497L),
         "chy_full.txt.gz" to Kept(2171, 20370L),

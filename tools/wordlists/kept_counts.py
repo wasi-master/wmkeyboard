@@ -106,14 +106,16 @@ def kept(repo, file, aosp, unseen):
             if not INT.match(raw) or not -(2**31) <= int(raw) < 2**31:
                 continue
             frequency = int(raw)
+            # Before anything is decided, as in the app: Cebuano's list opens
+            # with phrases counted twice, over words that all say 1.
+            if len(word.encode("utf-16-le")) // 2 > MAX_WORD_LENGTH or " " in word:
+                continue
             if ranked is None:
                 ranked = frequency >= MIN_FREQUENCY
             if ranked and frequency < MIN_FREQUENCY:
                 break
             if unseen is not None and ranked_words is None and frequency <= unseen:
                 ranked_words = count
-            if len(word.encode("utf-16-le")) // 2 > MAX_WORD_LENGTH or " " in word:
-                continue
             count += 1
         return count, counting.read_bytes, ranked is False and not aosp, ranked_words
 

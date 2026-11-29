@@ -102,6 +102,8 @@ class DictionaryCatalogTest {
         for (size in DictionaryCatalog.DictionarySize.entries) {
             assertEquals(DictionaryCatalog.keptWords(ta), DictionaryCatalog.wordCap(ta, size))
         }
+        // Cebuano's was measured at no words at all, so its download failed.
+        assertEquals(383_153, DictionaryCatalog.keptWords(DictionaryCatalog.byId("ceb")!!))
         // The quote for a size scales with the words it keeps, and never
         // passes the whole file.
         for (entry in DictionaryCatalog.entries) {

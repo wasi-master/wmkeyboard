@@ -799,6 +799,11 @@ object WordlistDownloadManager {
                 val word = if (respell) RomanianSpelling.canonical(read) else read
                 val raw = trimmed.substring(separator + 1).toIntOrNull() ?: continue
                 val frequency = if (aosp) AospScores.listCount(raw) else raw
+                // Before the first line decides anything. Cebuano's list opens
+                // with 18 phrases counted twice over 383,753 words that all say
+                // `1`: read as ranked, the cut left nothing and the download
+                // always failed as unreadable.
+                if (word.length > MAX_WORD_LENGTH || ' ' in word) continue
                 if (ranked == null) ranked = frequency >= MIN_FREQUENCY
                 // Sorted desc, so on a ranked list only noise follows.
                 if (ranked == true && frequency < MIN_FREQUENCY) break
@@ -807,7 +812,6 @@ object WordlistDownloadManager {
                 // kept অ to ক of them and none from খ on). A capped size takes
                 // none of them; Everything takes them all.
                 if (unseen != null && wordCap != Int.MAX_VALUE && frequency <= unseen) break
-                if (word.length > MAX_WORD_LENGTH || ' ' in word) continue
                 words[count] = word
                 frequencies[count] = frequency
                 count++

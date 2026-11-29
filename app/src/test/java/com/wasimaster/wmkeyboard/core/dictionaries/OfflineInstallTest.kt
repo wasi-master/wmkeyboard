@@ -86,6 +86,26 @@ class OfflineInstallTest {
     }
 
     @Test
+    fun `a line that is not one word does not decide how a list is read`() {
+        // Cebuano's list: a few phrases counted twice, then every word at 1.
+        // Read as ranked, nothing was left of it and no size could install.
+        val entry = DictionaryCatalog.byId("ceb")!!
+        val file = gz(entry.fileName, "Abril 29 Abril 2\nMayo 31 Mayo 2\nadlaw 1\nbalay 1\ntubig 1\n")
+        assertEquals(
+            3,
+            WordlistDownloadManager.install(filesDir, entry, DictionaryCatalog.DictionarySize.SMALL, file),
+        )
+        // A ranked list that opens the same way still drops its noise tail.
+        val ranked = plain("de_full.txt", "guten Tag 9\neins 8\nzwei 7\nzwie 1\n")
+        assertEquals(
+            2,
+            WordlistDownloadManager.install(
+                filesDir, DictionaryCatalog.byId("de")!!, DictionaryCatalog.DictionarySize.SMALL, ranked,
+            ),
+        )
+    }
+
+    @Test
     fun `an unreadable word list leaves nothing behind`() {
         val entry = DictionaryCatalog.byId("de")!!
         val failed = runCatching {
