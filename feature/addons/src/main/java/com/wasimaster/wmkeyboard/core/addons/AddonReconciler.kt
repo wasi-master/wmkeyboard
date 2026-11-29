@@ -49,8 +49,10 @@ object AddonReconciler {
             when (record.type) {
                 AddonType.Theme -> record.localRef in themeIds
                 AddonType.Layout -> record.localRef in layoutIds
+                // Switched off is not gone: that renames a word list's or a
+                // vocabulary pack's file, and the record keeps the old name.
                 AddonType.Dictionary, AddonType.EmojiKeywords, AddonType.Vocabulary ->
-                    File(record.localRef).exists()
+                    AddonFiles.find(record) != null
                 // A snippet pack installs several snippets at once and records
                 // their ids comma-joined. Deleting one of five by hand doesn't
                 // mean the pack is gone, so the pack survives while any of its

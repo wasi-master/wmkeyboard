@@ -3754,6 +3754,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Per-type reversal — Recorded localRef is the theme id, layout id, pack id, font/sound id, dictionary path or snippet id list
     - Selection cleanup — Uninstall also clears the icon-pack/font/sound settings pointing at it and purges the SoundPool copy
     - Sweep on screen entry — AddonReconciler drops records whose local object was deleted from its own settings screen
+    - Switched off is still installed — A word list or vocabulary pack is switched off by renaming its file; its record finds it under either name, so it keeps updating (staying off) and can be uninstalled
     - Installs survive repo removal — Removing a repository only stops update checks
   - Catalogue browsing
     - Two-column grid with screenshots — previews[] images, aspect clamped 0.62–2.2 so a phone screenshot doesn't eat the screen

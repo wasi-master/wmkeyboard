@@ -460,6 +460,8 @@ object AddonDownloadManager {
                 // fresh local id, so after the swap there is nothing left to
                 // compare the user's active theme (or sound, or layout) against.
                 val wasActive = previous != null && AddonApply.isActive(appContext, previous)
+                // Nor does an update switch on what the user switched off.
+                val wasOff = previous != null && previous.type == current.type && AddonFiles.isOff(previous)
                 if (previous != null && !inPlace) {
                     AddonInstaller.uninstall(appContext, previous)
                 }
@@ -470,6 +472,7 @@ object AddonDownloadManager {
                     part,
                     RemixCredit(key, current.name, current.author),
                     replacing = previous.takeIf { inPlace },
+                    off = wasOff,
                 )
 
                 when (outcome) {

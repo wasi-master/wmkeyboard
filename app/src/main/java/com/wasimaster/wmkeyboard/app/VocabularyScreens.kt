@@ -95,6 +95,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
 import com.wasimaster.wmkeyboard.BuildConfig
+import com.wasimaster.wmkeyboard.core.addons.AddonFiles
 import com.wasimaster.wmkeyboard.core.addons.AddonStore
 import com.wasimaster.wmkeyboard.core.addons.AddonType
 import com.wasimaster.wmkeyboard.core.endpoints.ServiceEndpoint
@@ -881,15 +882,15 @@ internal fun VocabPacksScreen(
     }
     // The pack whose language is being changed (#1594). Not one an add-on
     // installed: its record is the file's path, and its next update would put
-    // the repository's language back. A pack switched off has `.off` after the
-    // path the record knows.
+    // the repository's language back. Nor one that is switched off, whose file
+    // has another name than its record.
     var changingLanguage by remember { mutableStateOf<InstalledVocabPack?>(null) }
     val addonStore = remember { AddonStore.get(context) }
     val addonRevision by addonStore.revision.collectAsState()
     val addonPaths = remember(addonRevision) {
         addonStore.installed().values
             .filter { it.type == AddonType.Vocabulary }
-            .mapTo(HashSet()) { it.localRef.removeSuffix(VocabPacks.DISABLED_SUFFIX) }
+            .mapTo(HashSet()) { AddonFiles.onPath(it.localRef) }
     }
 
     // A pack that came in as a file or an add-on can go out as one: an Anki
@@ -960,7 +961,7 @@ internal fun VocabPacksScreen(
                                         VocabPackMenu(
                                             language = item.pack.langId,
                                             onLanguage = { changingLanguage = item }.takeIf {
-                                                item.file.absolutePath.removeSuffix(VocabPacks.DISABLED_SUFFIX) !in addonPaths
+                                                AddonFiles.onPath(item.file.absolutePath) !in addonPaths
                                             },
                                             onExport = {
                                                 pendingExport = item.pack

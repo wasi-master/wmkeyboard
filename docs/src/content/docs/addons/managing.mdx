@@ -51,7 +51,7 @@ Three different things can put an installed addon out of sync with what you last
 **You delete the installed thing from its own screen.** Deleting a theme from the theme gallery, a font from the font picker, or a pack from the Icons screen doesn't go anywhere near the Addons screen, so nothing there would otherwise notice. Every time an Addons screen, repository catalogue, or addon detail page opens, it first sweeps every installed record and asks the subsystem that actually owns it whether the thing still exists:
 
 - **Theme, Layout**: still in your custom themes or layouts
-- **Dictionary, Emoji keyword pack, Vocabulary pack**: the file is still on disk
+- **Dictionary, Emoji keyword pack, Vocabulary pack**: the file is still on disk. A dictionary or vocabulary pack you switched off still counts as installed: it keeps getting updates, stays off when it's updated, and can be uninstalled
 - **Sticker pack, Icon pack, Font, Emoji font, Key sound, Sound pack, Plugin**: still present in that content type's own store
 - **Snippets, Espanso**: survives as long as *any one* of the pack's snippets still exists, so deleting one of five by hand doesn't drop the record for the other four
 
@@ -65,7 +65,7 @@ Uninstalling is best-effort and different per type. The end state is always the 
 |---|---|---|
 | Theme | Removed from your custom themes, falling back to the default theme if it was active | Background images copied into app storage when the theme was installed stay on disk. A housekeeping pass clears the ones nothing points at any more, once they have gone a day unreferenced |
 | Layout | Removed from your custom layouts, turned off in your enabled layouts, and unset as the active layout if it was active | None |
-| Dictionary, Emoji keyword pack | The word list or keyword file is deleted directly | The running keyboard is told to reload, so it stops using it right away |
+| Dictionary, Emoji keyword pack | The word list, with any word pairs, shortcuts and Hunspell files stored with it, or the keyword file is deleted | The running keyboard is told to reload, so it stops using it right away |
 | Vocabulary pack | The pack file and its translation sidecar files are deleted | Your review progress for its words is kept |
 | Snippets, Espanso | Every snippet the pack installed is removed from your snippet list | If you'd already deleted one snippet from the pack by hand, only the remaining ones are removed now |
 | Sticker pack | Removed from your sticker packs | None |

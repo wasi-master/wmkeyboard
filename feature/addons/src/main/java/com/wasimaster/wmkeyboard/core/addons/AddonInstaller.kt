@@ -174,7 +174,8 @@ object AddonInstaller {
      * [replacing] is the install this one updates, for a type that
      * [updatesInPlace]; the caller has left it in place. Null for a fresh
      * install, and for every other type, whose old copy the caller removes
-     * first.
+     * first. [off] leaves it switched off, for an update of a word list or a
+     * vocabulary pack the user had switched off.
      */
     suspend fun install(
         context: Context,
@@ -182,8 +183,17 @@ object AddonInstaller {
         payload: File,
         credit: RemixCredit? = null,
         replacing: InstalledAddon? = null,
+        off: Boolean = false,
     ): Outcome {
         val outcome = installPayload(context, entry, payload, credit, replacing)
+        // The record keeps the name it has while on; see AddonFiles.
+        if (off && outcome is Outcome.Installed) {
+            when (entry.type) {
+                AddonType.Dictionary -> CustomDictionaries.setEnabled(File(outcome.localRef), false)
+                AddonType.Vocabulary -> VocabPacks.setEnabled(File(outcome.localRef), false)
+                else -> Unit
+            }
+        }
         if (outcome is Outcome.Installed) notifyContentChanged(context, entry.type)
         return outcome
     }
@@ -240,9 +250,12 @@ object AddonInstaller {
             // built-in when the deleted one was in use.
             AddonType.Theme -> SettingsRepository(context).deleteCustomTheme(record.localRef)
             AddonType.Layout -> SettingsRepository(context).deleteCustomLayout(record.localRef)
-            AddonType.Dictionary, AddonType.EmojiKeywords -> File(record.localRef).delete()
+            // Each wherever it is now, as switching one off renames it. The
+            // list goes with the pairs, shortcuts and Hunspell files beside it.
+            AddonType.Dictionary -> AddonFiles.find(record)?.let { CustomDictionaries.remove(it) }
+            AddonType.EmojiKeywords -> AddonFiles.find(record)?.delete()
             // The pack and its translation sidecars; the learning progress stays.
-            AddonType.Vocabulary -> VocabPacks.remove(File(record.localRef))
+            AddonType.Vocabulary -> AddonFiles.find(record)?.let { VocabPacks.remove(it) }
             AddonType.Snippets, AddonType.Espanso -> removeSnippets(context, record.localRef)
             AddonType.Stickers -> StickerPackStore.get(context).deletePack(record.localRef)
             // Takes the pack's favourites, recents and switched-off templates with it.
