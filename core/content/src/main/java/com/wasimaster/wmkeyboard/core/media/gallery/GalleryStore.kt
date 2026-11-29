@@ -219,6 +219,10 @@ object GalleryStore {
      *
      * [keepOn] is asked as the names are read: false ends it there, with
      * whatever was found, for a search that has been replaced.
+     *
+     * A provider that refuses the narrowed query is asked for the whole album
+     * instead. [name] checks every row either way, so it finds the same files,
+     * and a refusal does not look like a search with no match.
      */
     fun idsNamed(
         context: Context,
@@ -232,18 +236,19 @@ object GalleryStore {
     ): List<Long> {
         if (name.isEmpty) return emptyList()
         val inAlbum = selection(album, filter, videos && canReadVideos(context), sentIds, hiddenFolders)
-        val (where, args) = name.narrowed(inAlbum, MediaStore.MediaColumns.DISPLAY_NAME)
         val cols = arrayOf(MediaStore.Files.FileColumns._ID, MediaStore.MediaColumns.DISPLAY_NAME)
-        val found = ArrayList<Long>()
-        runCatching {
-            context.contentResolver.query(filesUri, cols, where, args, newestFirst)?.use { c ->
+        fun read(selection: Pair<String, Array<String>>): List<Long>? = runCatching {
+            context.contentResolver.query(filesUri, cols, selection.first, selection.second, newestFirst)?.use { c ->
                 val id = c.getColumnIndexOrThrow(cols[0])
                 val shown = c.getColumnIndexOrThrow(cols[1])
-                while (keepOn() && c.moveToNext()) {
-                    if (name.matches(c.getStringOrEmpty(shown))) found += c.getLong(id)
+                buildList {
+                    while (keepOn() && c.moveToNext()) {
+                        if (name.matches(c.getStringOrEmpty(shown))) add(c.getLong(id))
+                    }
                 }
             }
-        }
+        }.getOrNull()
+        val found = read(name.narrowed(inAlbum, MediaStore.MediaColumns.DISPLAY_NAME)) ?: read(inAlbum).orEmpty()
         if (album.kind != AlbumKind.SENT) return found
         val rank = sentIds.withIndex().associate { (i, id) -> id to i }
         return found.sortedBy { rank[it] ?: Int.MAX_VALUE }
