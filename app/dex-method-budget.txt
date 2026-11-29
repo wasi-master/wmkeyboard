@@ -9,25 +9,32 @@
 # (insns to 100, frame to 64 bytes): growing past it fails the check again, on
 # purpose. Lambda names ($lambda$148) shift when the file around them changes;
 # the check then names the new one and warns about the stale line.
+#
+# A method full of strings can change size when its code has not: between two
+# builds where their code was the same, DictionaryCatalog's initialiser went from 13,665
+# instructions to 13,264 and SettingsRepository's from 14,503 to 14,901, with
+# the same registers. Most likely that is dex's longer instruction for a string
+# past the first 65,536, so a string added anywhere moves them. Such a method's
+# ceiling is the largest size measured for its current source, not the latest.
 
 # ---- Run once, at class initialisation or on load ----
 com.wasimaster.wmkeyboard.core.layout.BuiltInLayoutsKt.<clinit>  35800  1344  # class init: the built-in layouts table, once per process
 com.wasimaster.wmkeyboard.app.SettingsRowIcons.<clinit>  33200  256  # class init: icon builders (lambdas), settings app only
 com.wasimaster.wmkeyboard.core.script.LanguageRegistry.<clinit>  19500  832  # class init: language table, once per process
 com.wasimaster.wmkeyboard.core.script.FancyStyles.<clinit>  9800  896  # class init: Fancy Text alphabets, once per process
-com.wasimaster.wmkeyboard.core.settings.SettingsRepository.<clinit>  14600  320  # class init: the DataStore keys, once per process
+com.wasimaster.wmkeyboard.core.settings.SettingsRepository.<clinit>  15000  320  # class init: the DataStore keys, once per process
 com.wasimaster.wmkeyboard.core.translate.BergamotCatalog.<clinit>  10600  384  # class init: the Bergamot model catalogue, once per process, and only when translation is opened
-com.wasimaster.wmkeyboard.core.dictionaries.DictionaryCatalog.<clinit>  13700  448  # class init: the downloadable dictionaries table, once per process
+com.wasimaster.wmkeyboard.core.dictionaries.DictionaryCatalog.<clinit>  14200  448  # class init: the downloadable dictionaries table, once per process
 com.wasimaster.wmkeyboard.core.theme.ThemeSpecKt.<clinit>  6500  4928  # class init: built-in themes, once per process
 com.wasimaster.wmkeyboard.app.ThemeCopyImportKt.readTheme  1500  3648  # decode once per imported theme; 296 registers past the nterp frame
 com.wasimaster.wmkeyboard.core.theme.ThemeSpec$$serializer.deserialize  17200  2496  # generated serializer: runs when a theme is loaded, not per key
-com.wasimaster.wmkeyboard.core.dictionaries.NgramPackCatalog.<clinit>  10100  384  # class init: the n-gram pack table, once per process
+com.wasimaster.wmkeyboard.core.dictionaries.NgramPackCatalog.<clinit>  10200  384  # class init: the n-gram pack table, once per process
 com.wasimaster.wmkeyboard.core.settings.KeyboardSettings.<init>  10700  4928  # the constructor with defaults, run for the shared defaults, the state's first value and a fallback; copy and the settings reader call the small one
 com.wasimaster.wmkeyboard.ime.KeyboardUiState.<init>  5000  4608  # the constructor with defaults, run for the state's first value and the settings app's previews; copy calls the small one
-com.wasimaster.wmkeyboard.core.dictionaries.DictionaryKeptCounts.<clinit>  11000  320  # class init: the kept word counts behind the dictionaries table, once per process
+com.wasimaster.wmkeyboard.core.dictionaries.DictionaryKeptCounts.<clinit>  11200  320  # class init: the kept word counts behind the dictionaries table, once per process
 com.wasimaster.wmkeyboard.core.tools.MathFormulaListKt.<clinit>  10400  512  # class init: the formula list, once per process
 com.wasimaster.wmkeyboard.core.theme.ExpressiveThemesKt.<clinit>  2300  3392  # class init: the Expressive themes, once per process
-com.wasimaster.wmkeyboard.core.icons.SymbolNames.byName  13500  256  # generated lookup by name, when a plugin icon is composed; its frame is 208 bytes
+com.wasimaster.wmkeyboard.core.icons.SymbolNames.byName  13600  256  # generated lookup by name, when a plugin icon is composed; its frame is 208 bytes
 com.wasimaster.wmkeyboard.core.theme.ThemeSpec.<init>  2300  3136  # a theme built or decoded, not per key
 com.wasimaster.wmkeyboard.core.theme.ThemeSpec.copy  500  3392  # a theme changed or imported: one register per field, not per key
 com.wasimaster.wmkeyboard.core.theme.ThemeSpecKt.groupAsFamily  900  3456  # once per imported theme family
