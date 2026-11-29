@@ -2113,6 +2113,9 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
       - Saved — Lines and named formulas kept on the device and in backups, not synced; Insert all types the page with its answers
       - Graph from a line — A function, or an equation's two sides, drawn with the page's values; each point has a work limit
       - Every calculator tab in the floating box and full screen — A tab row above the page, dropped on a short box
+    - Periodic table `RARE` — An Elements tab with all 118 in the standard layout, coloured by kind, scrolling sideways in the panel
+      - Details to insert — Symbol, name, standard atomic weight, electron configuration, Pauling electronegativity, melting and boiling points in K and °C, density, and our own description of each
+      - No filled gaps — Wikidata (CC0) weights and PubChem values, put together by `scripts/build_elements.py`, which leaves out melting points, boiling points and configurations that other sources disagree with; predicted configurations are marked
     - Sums with units `RARE` — Numbat 1.24 (MIT/Apache-2.0) behind its own on-demand gate (`numbat`, 1.9 MB arm64): `3 km/h * 20 min` is 1 km, `5 ft + 30 cm -> m` is 1.824 m, physical constants by name (`c * 2 s -> km`), dates (`now() + 3 weeks`), dimension errors worded as such
       - CalcEngine first, always — `CalcRouting` hands Numbat only what CalcEngine refuses and that has a letter in it, so plain sums stay instant and never wait on a download
       - Money as a unit, offline — Currency units rebuilt from the keyboard's own CurrencyClient table (ECB list plus every other code it holds, coins included); Numbat's own fetching compiled out

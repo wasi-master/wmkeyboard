@@ -15,6 +15,7 @@
     <string name="ime_math_tab_formulas">Formulas</string>
     <string name="ime_math_tab_graph">Graph</string>
     <string name="ime_math_tab_chart">Chart</string>
+    <string name="ime_math_tab_elements">Elements</string>
 
     <!-- Scientific page: what the memory holds, beside its keys. %1$s is the number. -->
     <string name="ime_math_memory_value">M = <xliff:g id="value" example="42">%1$s</xliff:g></string>
@@ -78,6 +79,30 @@
     <string name="ime_math_sheet_range_desc">Range bracket</string>
     <string name="ime_math_sheet_up_desc">Line above</string>
     <string name="ime_math_sheet_down_desc">Line below</string>
+
+    <!-- Elements page: the periodic table. -->
+    <!-- An element in the table, read by TalkBack: its name, atomic number and kind. -->
+    <string name="ime_math_element_desc"><xliff:g id="name" example="Iron">%1$s</xliff:g>, <xliff:g id="number" example="26">%2$d</xliff:g>, <xliff:g id="kind" example="Transition metal">%3$s</xliff:g></string>
+    <string name="ime_math_element_back_desc">Back to the periodic table</string>
+    <string name="ime_math_element_insert_symbol">Insert symbol</string>
+    <string name="ime_math_element_insert_name">Insert name</string>
+    <string name="ime_math_element_number">Atomic number</string>
+    <string name="ime_math_element_weight">Standard atomic weight</string>
+    <!-- For an element with no standard atomic weight. -->
+    <string name="ime_math_element_mass_number">Mass number of one isotope</string>
+    <string name="ime_math_element_configuration">Electron configuration</string>
+    <!-- Calculated, because nobody has measured it. -->
+    <string name="ime_math_element_configuration_predicted">Predicted electron configuration</string>
+    <string name="ime_math_element_electronegativity">Electronegativity (Pauling scale)</string>
+    <string name="ime_math_element_melting">Melting point</string>
+    <!-- For arsenic, which only melts under high pressure. -->
+    <string name="ime_math_element_melting_pressure">Melting point under pressure</string>
+    <string name="ime_math_element_boiling">Boiling point</string>
+    <!-- For arsenic, which turns from a solid straight into a gas. -->
+    <string name="ime_math_element_sublimation">Sublimation point</string>
+    <string name="ime_math_element_density">Density</string>
+    <!-- In place of an element's value. -->
+    <string name="ime_math_element_no_value">No agreed value</string>
 
     <!-- Constants page. -->
     <string name="ime_math_constants_search">Search</string>

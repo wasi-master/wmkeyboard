@@ -22,7 +22,7 @@ For Wikipedia, web/image search, and the AI writing tools (also reachable from t
 
 Open **Calculator** from the toolbar or toolbox. It isn't pinned by default. On a hardware keyboard, double-tap <KeyCap>Ctrl</KeyCap> for the [leader key](/reference/shortcuts/), then press <KeyCap>L</KeyCap>.
 
-The panel's header holds seven tabs: **Calculator**, **Scientific**, **Equations**, **Constants**, **Formulas**, **Graph** and **Chart**. It always opens on **Calculator**, the plain calculator described here; the other six are [math pages](#math-pages) a tap away. In a [floating box](/tools/overview/#tools-in-a-floating-box) or full screen the tabs are a row above the page. A box too short for them shows the plain calculator alone, and the tabs appear once you make it taller. Added in 0.6.8 (#1574).
+The panel's header holds eight tabs: **Calculator**, **Scientific**, **Equations**, **Constants**, **Formulas**, **Graph**, **Chart** and **Elements**. It always opens on **Calculator**, the plain calculator described here; the other seven are [math pages](#math-pages) a tap away. In a [floating box](/tools/overview/#tools-in-a-floating-box) or full screen the tabs are a row above the page. A box too short for them shows the plain calculator alone, and the tabs appear once you make it taller. Added in 0.6.8 (#1574).
 
 The panel evaluates your expression live as you type. It takes `+ - × ÷ * / mod % ^ ( )`, implicit multiplication (`2π`, `3(4+1)`), and the constants `π`/`pi` and `e`. A scrolling function row offers `C`, `sin`, `cos`, `tan`, `π`, `e`, `^`, `√`, `ln`, `log` (base 10), `abs` and `mod` as one-tap chips. Typed out by name, `asin`/`acos`/`atan`/`sinh`/`cosh`/`tanh`/`sqrt`/`cbrt`/`exp`/`floor`/`ceil`/`round` all work too. A trailing `%` reads the way it does on a pocket calculator: added or subtracted it is a share of what came before, so `100+20%` is `120` and `1500-20%` is `1200`, and a second one compounds on the new total. On its own, or multiplied and divided, it is a plain hundredth: `20%` is `0.2`, `100×20%` is `20`, `100÷20%` is `500`. Wrap it in brackets to force that reading where you don't want the share: `100+(20%)` is `100.2`. A `%` followed by a number is modulo, same as `mod`. Permutations and combinations use the keypad shorthand, `5p3` and `4c2`.
 
@@ -40,7 +40,7 @@ On a phone turned sideways there's no room for a row of chips over the keypad, s
 
 ### Math pages
 
-The six tabs after **Calculator** work entirely on the device. What you leave on them (the memory, a half-filled formula, the graph's functions, the chart's numbers) is still there when you come back, until the keyboard restarts. The lines on [**Equations**](#equations) are kept for good.
+The seven tabs after **Calculator** work entirely on the device. What you leave on them (the memory, a half-filled formula, the graph's functions, the chart's numbers, the open element) is still there when you come back, until the keyboard restarts. The lines on [**Equations**](#equations) are kept for good.
 
 **Scientific** shows the same expression and result as the calculator, caret included, over a bigger keypad: `sin`, `cos`, `tan`, `ln`, `log`, `x²`, `xʸ`, `√`, `x!`, `π`, `e`, `x⁻¹`, `|x|`, `nPr`, `nCr`, `mod`, `%`, `eˣ`, `10ˣ` and `×10ˣ`, beside the digits and operators. The chips above the keys are:
 
@@ -84,6 +84,14 @@ The chips above the lines act on the current line or the whole page:
 - **deg**/**rad** is the same switch as on the calculator, and **Clear** empties the page without touching the saved formulas.
 
 The lines and saved formulas stay on the device and are part of a [backup](/privacy/backup/), but [sync](/privacy/backup/#sync-between-devices) leaves them out. Before the first unlock after a restart the page starts empty and nothing on it is kept. A line that would take too much work, such as functions that call each other thousands of times, reads "Too complex to work out", and the keyboard carries on as normal. Added in 0.6.8 (#1574).
+
+### Periodic table
+
+**Elements** shows all 118 elements in the standard layout, with the lanthanides and actinides in two rows below the main table. It scrolls sideways, and up and down too when the panel is short. Each element is coloured by its kind, with a key in the gap at the top of the table. When the rows are tall enough, atomic numbers show as well.
+
+Tap an element for a short description, its atomic number, standard atomic weight, electron configuration, electronegativity on the Pauling scale, melting and boiling points in kelvin and degrees Celsius, and density (in g/L for gases). **Insert symbol** and **Insert name** type those into the app, and tapping a value types it. The calculator button beside the atomic weight and electronegativity puts the number into the calculator instead.
+
+Atomic weights come from [Wikidata](https://www.wikidata.org/), and everything else from the [PubChem periodic table](https://pubchem.ncbi.nlm.nih.gov/periodic-table/). Nothing is estimated to fill a gap. A value reads **No agreed value** when the source has none. Melting points, boiling points and electron configurations are also checked against other sources, and left out where those disagree, as with the boiling point of radium. Elements such as technetium have no standard atomic weight. Those show the mass number of one isotope where both sources give the same one. Electron configurations that nobody has measured, for elements 109 to 118, are marked as predicted. Added in 0.6.8 (#1574).
 
 ### Sums with units
 

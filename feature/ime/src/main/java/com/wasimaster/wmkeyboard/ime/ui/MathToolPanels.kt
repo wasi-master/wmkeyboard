@@ -85,6 +85,7 @@ internal enum class MathPage(@StringRes val labelRes: Int) {
     FORMULAS(R.string.ime_math_tab_formulas),
     GRAPH(R.string.ime_math_tab_graph),
     CHART(R.string.ime_math_tab_chart),
+    ELEMENTS(R.string.ime_math_tab_elements),
     ;
 
     /** The pages with a field that the keys type into, and its focus switch (#665). */
@@ -100,7 +101,7 @@ internal data class GraphViewport(val xMin: Double, val xMax: Double, val yMin: 
 /**
  * What the math pages hold between openings of the calculator, for as long as
  * the keyboard runs: the memory, the formula being filled in, the functions on
- * the graph and the chart's numbers. Shut and opened again, the tool comes
+ * the graph, the chart's numbers and the element that is open. Shut and opened again, the tool comes
  * back on the plain calculator with all of it still there a tab away.
  */
 @Stable
@@ -136,6 +137,9 @@ internal object MathToolMemory {
 
     /** How far out a fitted view goes, to take in an equation's solutions; null for the usual. */
     var graphReach by mutableStateOf<Double?>(null)
+
+    /** The element that is open, by number, or null while the periodic table shows. */
+    var element by mutableStateOf<Int?>(null)
 
     var chartText by mutableStateOf("")
     var chartKind by mutableStateOf(ChartKind.BAR)
@@ -248,22 +252,20 @@ private fun MathPageContent(
     query: String?,
     onSearch: (() -> Unit)?,
 ) {
+    // A value sent to the calculator, and the page it is on.
+    val use: (String) -> Unit = { text ->
+        select(MathPage.CALCULATOR)
+        converter.onCalcType(text)
+    }
     when (page) {
         MathPage.CALCULATOR -> CalculatorPanel(state, onInsert, converter)
         MathPage.SCIENTIFIC -> ScientificPage(state, onInsert, converter)
         MathPage.EQUATIONS -> EquationsPage(state, onInsert, converter, onGraph = { select(MathPage.GRAPH) })
-        MathPage.CONSTANTS -> ConstantsPage(
-            query,
-            onInsert,
-            onUse = { text ->
-                select(MathPage.CALCULATOR)
-                converter.onCalcType(text)
-            },
-            onSearch = onSearch,
-        )
+        MathPage.CONSTANTS -> ConstantsPage(query, onInsert, use, onSearch)
         MathPage.FORMULAS -> FormulasPage(state, onInsert)
         MathPage.GRAPH -> GraphPage(state, onInsert, converter)
         MathPage.CHART -> ChartPage(state, onInsert)
+        MathPage.ELEMENTS -> ElementsPage(onInsert, use)
     }
 }
 

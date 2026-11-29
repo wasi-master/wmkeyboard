@@ -552,6 +552,27 @@ private val bundledAttributions: List<Attribution> = buildList {
             "https://github.com/Lucaslhm/Flipper-IRDB",
         ),
     )
+    // The calculator's periodic table (#1574), put together by
+    // scripts/build_elements.py into ElementList.kt. Nothing comes from the
+    // IUPAC text on PubChem's element pages, which has terms of its own.
+    add(
+        Attribution(
+            "PubChem",
+            R.string.about_bundled_pubchem_used,
+            "National Library of Medicine (US), National Center for Biotechnology Information",
+            "NCBI website and data usage policies", null,
+            "https://www.ncbi.nlm.nih.gov/home/about/policies/",
+        ),
+    )
+    add(
+        Attribution(
+            "Wikidata",
+            R.string.about_bundled_wikidata_used,
+            "The Wikidata contributors, dedicated to the public domain",
+            "CC0-1.0", "cc0-1.0.txt",
+            "https://www.wikidata.org/wiki/Wikidata:Licensing",
+        ),
+    )
     // The Remote tool's LG webOS registration manifest, as aiowebostv carries it.
     add(
         Attribution(
