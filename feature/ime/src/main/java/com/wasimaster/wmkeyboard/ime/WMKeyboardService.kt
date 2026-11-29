@@ -871,6 +871,7 @@ import com.wasimaster.wmkeyboard.core.layout.SymbolsPage
 import com.wasimaster.wmkeyboard.core.layout.hasDigitRowOfItsOwn
 import com.wasimaster.wmkeyboard.core.layout.letterSet
 import com.wasimaster.wmkeyboard.core.layout.multitapKey
+import com.wasimaster.wmkeyboard.core.layout.shiftTyped
 import com.wasimaster.wmkeyboard.core.layout.KeyboardLayout
 import com.wasimaster.wmkeyboard.core.layout.LayoutLayer
 import com.wasimaster.wmkeyboard.core.layout.ModifierKey
@@ -13971,7 +13972,12 @@ open class WMKeyboardService : InputMethodService() {
         }
         // Later steps are their own text: the key's shift label belongs to the
         // key, not to every letter its cycle passes through.
-        val step = if (tap.replaces == null) key else key.copy(output = tap.text, shiftLabel = null, multitap = emptyList())
+        val step = if (tap.replaces == null) key else key.copy(
+            output = tap.text,
+            shiftLabel = null,
+            shiftText = null,
+            multitap = emptyList(),
+        )
         multitapWrote = keyOutput(step, _uiState.value)
         typingMultitapStep = true
         try {
@@ -17793,9 +17799,9 @@ open class WMKeyboardService : InputMethodService() {
         if (key.action is KeyAction.KeymanKey && state.layouts.keymanShift != null) {
             return applyNumerals(base, state)
         }
-        val shiftLabel = key.shiftLabel
+        val shifted = key.shiftTyped
         val out = when {
-            state.shiftState != ShiftState.OFF && shiftLabel != null -> shiftLabel
+            state.shiftState != ShiftState.OFF && shifted != null -> shifted
             else -> shiftCased(base, state.shiftCasesText())
         }
         return applyNumerals(out, state)
@@ -67168,7 +67174,7 @@ open class WMKeyboardService : InputMethodService() {
                 if (key != null) {
                     val shifted = event.isShiftPressed != event.isCapsLockOn
                     val text = key.output ?: key.label
-                    return if (shifted) key.shiftLabel ?: keyUppercase(text) else text
+                    return if (shifted) key.shiftTyped ?: keyUppercase(text) else text
                 }
             }
         }

@@ -6,7 +6,7 @@
  */
 import { useMemo, useState } from 'preact/hooks';
 import type { JSX } from 'preact';
-import { isModifierAction, keyFallbackLabel, LAYER_LABELS, type LayoutKey, type LayoutReadResult, type LayoutSpec, type ThemeReadResult, type ThemeSpec } from '../../lib/payloads';
+import { drawnText, isModifierAction, keyFallbackLabel, LAYER_LABELS, type LayoutKey, type LayoutReadResult, type LayoutSpec, type ThemeReadResult, type ThemeSpec } from '../../lib/payloads';
 import { gridWeightOf, hasRowSpans, spanBands, spanSlots } from '../../lib/row-span';
 import { Problems } from './Preview';
 
@@ -185,7 +185,8 @@ function keyLabel(k: LayoutKey, shifted: boolean): { text: string; icon: JSX.Ele
 	const iconKey = t === 'tool' && k.action?.tool ? '' : t;
 	if (KEY_ICONS[iconKey] && (!k.label || ICON_GLYPHS[iconKey]?.includes(k.label))) return { text: '', icon: KEY_ICONS[iconKey]! };
 	if (t === 'space') return { text: k.label || 'space', icon: null };
-	if (k.label) return { text: shifted && k.shiftLabel ? k.shiftLabel : shifted && t === 'text' && k.label.length === 1 ? k.label.toUpperCase() : k.label, icon: null };
+	const shiftDrawn = k.shiftLabel || k.shiftText;
+	if (k.label) return { text: shifted && shiftDrawn ? shiftDrawn : shifted && t === 'text' && k.label.length === 1 ? k.label.toUpperCase() : k.label, icon: null };
 	return { text: keyFallbackLabel(k.action), icon: KEY_ICONS[t] ?? null };
 }
 
@@ -308,7 +309,7 @@ function Key({ k, spec, shifted, pressed, selected, onDown, onUp, onClick, slot 
 	const { text, icon } = keyLabel(k, shifted);
 	// A repeat spends the press and hold, so the popup the hint promises never
 	// opens — the app drops the hint on those keys and so does this.
-	const hint = k.hideHint || k.repeatOnHold ? null : k.iconHint ? null : k.longPress?.[0] ?? (k.actionAlternates?.[0]?.label || null);
+	const hint = k.hideHint || k.repeatOnHold ? null : k.iconHint ? null : drawnText(k.longPress?.[0]) || (k.actionAlternates?.[0]?.label || null);
 	const t = k.action?.type ?? 'text';
 	const showPopup = pressed && t === 'text' && !!text;
 	const ls = typeof k.labelScale === 'number' && Number.isFinite(k.labelScale) ? Math.min(Math.max(k.labelScale, 0.3), 2) : null;

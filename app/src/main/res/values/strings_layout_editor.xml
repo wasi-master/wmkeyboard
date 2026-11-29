@@ -277,6 +277,11 @@
 
     <string name="layout_editor_key_shift_label_label">Shift label</string>
     <string name="layout_editor_key_shift_label_hint">Blank: shift types the capital letter of the label</string>
+    <!-- What a key types while Shift is on, as Output is for the key without Shift. -->
+    <string name="layout_editor_key_shift_text_label">Shift output</string>
+    <string name="layout_editor_key_shift_text_hint">What the key types while Shift is on</string>
+    <!-- %1$s is the Shift label, so the line reads "Blank: shift types Q". -->
+    <string name="layout_editor_key_shift_text_hint_typed">Blank: shift types <xliff:g id="label" example="Q">%1$s</xliff:g></string>
 
     <string name="layout_editor_action_row_title">Action</string>
     <string name="layout_editor_action_unknown">Unknown</string>

@@ -140,21 +140,31 @@ export function readTheme(text: string): ThemeReadResult {
 
 /* ---------- layout (.wmlayout.json) ---------- */
 
+/** A press and hold entry or a flick: a string, or what to draw and what to type. */
+export type LabelledText = string | { label?: string; text?: string };
+
+/** What a [LabelledText] types. */
+export const typedText = (t: LabelledText | undefined): string => (t == null ? '' : typeof t === 'string' ? t : t.text ?? t.label ?? '');
+
+/** What a [LabelledText] is drawn as. */
+export const drawnText = (t: LabelledText | undefined): string => (t == null ? '' : typeof t === 'string' ? t : t.label || t.text || '');
+
 export interface LayoutKey {
 	label: string;
 	output?: string | null;
 	shiftLabel?: string | null;
+	shiftText?: string | null;
 	action?: { type: string; [k: string]: unknown };
 	width?: number;
 	rowSpan?: number;
-	longPress?: string[];
+	longPress?: LabelledText[];
 	actionAlternates?: { action: { type: string; [k: string]: unknown }; label?: string; icon?: string | null }[];
 	icon?: string | null;
 	iconHint?: string | null;
 	hideHint?: boolean;
 	forceHint?: boolean;
 	repeatOnHold?: boolean;
-	flick?: Record<string, string>;
+	flick?: Record<string, LabelledText>;
 	labelScale?: number | null;
 	letters?: string | null;
 	role?: string | null;

@@ -57,6 +57,15 @@ class LayoutJsonCheckTest {
     }
 
     @Test
+    fun `an alternate and a flick may be an object with a label`() {
+        val good = "{\"label\": \"a\", \"shiftText\": \"B\", \"longPress\": [\"b\", {\"label\": \"LRI\", \"text\": \"\\u2066\"}], " +
+            "\"flick\": {\"up\": {\"label\": \"x\", \"text\": \"y\"}}}"
+        assertEquals(emptyList<JsonIssueCode>(), codes(withKey(good)))
+        assertTrue(JsonIssueCode.EXPECTED_TEXT in codes(withKey("{\"label\": \"a\", \"longPress\": [1]}")))
+        assertTrue(JsonIssueCode.PROPERTY_TYPO in codes(withKey("{\"label\": \"a\", \"longPress\": [{\"lable\": \"b\"}]}")))
+    }
+
+    @Test
     fun `an action tag close to a real one is named`() {
         val typo = check(withKey("{\"label\": \"a\", \"action\": {\"type\": \"shfit\"}}")).single { it.code == JsonIssueCode.ACTION_TYPO }
         assertEquals("shift", typo.arg2)

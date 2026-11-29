@@ -18,6 +18,7 @@ const ANCHORS: Record<string, string> = {
 	Key: 'json-key',
 	KeyAction: 'json-actions',
 	KeyAlternate: 'json-alternate',
+	LabelledText: 'json-labelled-text',
 	LayoutAppearance: 'json-appearance',
 	InputMethodBinding: 'json-appearance',
 	KeymanBinding: 'json-appearance',
@@ -77,6 +78,12 @@ const tables = [
 		title: 'A popup or flick entry',
 		note: 'Each entry of actionAlternates, each value of flickActions, and holdAction.',
 		props: s.objects.KeyAlternate,
+	},
+	{
+		id: 'json-labelled-text',
+		title: 'A text with a label',
+		note: 'What an entry of longPress, or a value of flick or flickShift, can be instead of a string.',
+		props: s.objects.LabelledText,
 	},
 	{
 		id: 'json-appearance',

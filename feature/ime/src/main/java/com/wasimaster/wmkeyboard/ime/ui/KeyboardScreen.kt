@@ -727,6 +727,12 @@ import com.wasimaster.wmkeyboard.core.layout.drawnFlickScale
 import com.wasimaster.wmkeyboard.core.layout.drawnLabelScale
 import com.wasimaster.wmkeyboard.core.layout.fallbackLabel
 import com.wasimaster.wmkeyboard.core.layout.shiftLabelReplacesIcon
+import com.wasimaster.wmkeyboard.core.layout.shiftDrawn
+import com.wasimaster.wmkeyboard.core.layout.shiftTyped
+import com.wasimaster.wmkeyboard.core.layout.labelOf
+import com.wasimaster.wmkeyboard.core.layout.blankCharacterName
+import com.wasimaster.wmkeyboard.core.layout.invisibleCharacterName
+import com.wasimaster.wmkeyboard.core.layout.withTextLabel
 import com.wasimaster.wmkeyboard.core.layout.holdRepeats
 import com.wasimaster.wmkeyboard.core.layout.opensAlternatesPopup
 import com.wasimaster.wmkeyboard.core.layout.expandNumberRowForTablet
@@ -19268,14 +19274,14 @@ internal fun chordKey(target: Key, meta: Int): Key? {
  * Passing it as [Key.output] rather than rewriting the label is what makes it
  * idempotent: a shift the user had already armed makes the service take the
  * shifted branch too, and uppercasing an uppercase letter (or reading the same
- * [Key.shiftLabel] twice) lands on the same character.
+ * [Key.shiftTyped] twice) lands on the same character.
  *
  * Everything else is a real chord and goes the way Ctrl does, which is what
  * Shift+Enter, Shift+Tab and Shift+arrow have to be.
  */
 internal fun shiftChordKey(target: Key): Key? = when (target.action) {
     KeyAction.Text -> target.copy(
-        output = target.shiftLabel ?: keyUppercase(target.output ?: target.label),
+        output = target.shiftTyped ?: keyUppercase(target.output ?: target.label),
     )
     else -> chordKey(target, KeyEvent.META_SHIFT_ON or KeyEvent.META_SHIFT_LEFT_ON)
 }
@@ -19411,7 +19417,7 @@ private fun slideSelectPreview(target: Key, cell: Rect, enabled: Boolean, shift:
     val label = if (shift == ShiftState.OFF) {
         target.label
     } else {
-        target.shiftLabel ?: keyUppercase(target.output ?: target.label)
+        target.shiftDrawn ?: keyUppercase(target.output ?: target.label)
     }
     return KeyPreview(
         token = ChordPreviewToken,
@@ -19640,7 +19646,7 @@ internal fun Key.capitalFlickText(): String? {
     if (action != KeyAction.Text || flick.isNotEmpty() || ownsDrag()) return null
     val base = output ?: label
     if (base.isEmpty()) return null
-    shiftLabel?.takeIf { it.isNotEmpty() && it != base }?.let { return it }
+    shiftTyped?.takeIf { it.isNotEmpty() && it != base }?.let { return it }
     return keyUppercase(base).takeIf { it != base }
 }
 
@@ -26005,7 +26011,7 @@ internal fun ReadingColumnKey(
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
-                        text = entry,
+                        text = if (picking) entry else key.labelOf(entry) ?: blankCharacterName(entry) ?: entry,
                         color = visual.contentColor,
                         fontSize = fontSize,
                         maxLines = 1,
@@ -26873,7 +26879,7 @@ internal fun rememberCurrentLayout(state: KeyboardUiState): KeyboardLayout = rem
  * The capital this key would type under shift, as a long-press alternate, or
  * null when it has none to add (issue #108).
  *
- * The layout's own [Key.shiftLabel] wins, which is what gets the scripts whose
+ * The layout's own [Key.shiftTyped] wins, which is what gets the scripts whose
  * shifted form is a different character altogether — and the Bengali keys that
  * write two code points, where uppercasing would be nonsense. Next is [twin],
  * the key in the same seat on a shift page the layout drew for itself (see
@@ -26886,7 +26892,7 @@ internal fun rememberCurrentLayout(state: KeyboardUiState): KeyboardLayout = rem
  */
 internal fun shiftedAlternate(key: Key, twin: Key? = null): String? {
     val base = key.output ?: key.label
-    val shifted = key.shiftLabel
+    val shifted = key.shiftTyped
         ?: twin?.takeIf { it.action == KeyAction.Text }?.let { it.output ?: it.label }
         ?: base.takeIf { it.length == 1 && it[0].isLetter() }?.let(::keyUppercase)
         ?: return null
@@ -27503,6 +27509,7 @@ internal fun currentLayout(state: KeyboardUiState): KeyboardLayout {
                     label = fieldKey.first,
                     output = null,
                     shiftLabel = null,
+                    shiftText = null,
                     longPress = if (fieldKey.first == ",") {
                         (fieldKey.second + key.longPress.filterNot { it == "," }).distinct()
                     } else {
@@ -27661,7 +27668,10 @@ internal fun currentLayout(state: KeyboardUiState): KeyboardLayout {
             // capital keeps the one it authored.
             if (shiftedKeys && mapped.action == KeyAction.Text) {
                 shiftedAlternate(mapped, shiftTwins[rowKey])?.let { extra ->
+                    // Drawn the way Shift draws it on the key.
+                    val drawn = mapped.shiftDrawn?.takeIf { extra == mapped.shiftTyped }
                     mapped = mapped.copy(longPress = mapped.longPress + extra)
+                        .let { if (drawn == null || it.labelOf(extra) != null) it else it.withTextLabel(extra, drawn) }
                 }
             } else if (shiftedKeys && mapped.action is KeyAction.KeymanKey) {
                 shiftTwins[rowKey]?.let { mapped = keymanShiftedAlternate(mapped, it) }
@@ -27851,9 +27861,11 @@ internal fun Key.withRememberedPick(picks: Map<String, String>): Key {
     val typed = output ?: label
     val pick = picks[typed]?.takeIf { it != typed && it in longPress } ?: return this
     return copy(
-        label = pick,
-        output = null,
+        // The face the popup drew the pick with, typing what the popup typed.
+        label = labelOf(pick) ?: pick,
+        output = pick.takeIf { labelOf(pick) != null },
         shiftLabel = null,
+        shiftText = null,
         longPress = listOf(typed) + longPress.filterNot { it == pick },
     )
 }
@@ -27878,6 +27890,7 @@ internal fun Key.withSmartPunctuation(mark: String): Key {
         label = mark,
         output = null,
         shiftLabel = null,
+        shiftText = null,
         longPress = listOf(typed) + longPress.filterNot { it == mark || it == typed },
     )
 }
@@ -30086,7 +30099,7 @@ private fun AlternatesAnnouncer(key: Key, hold: AlternatesHold?, view: View) {
     val spoken = remember(key) {
         key.alternateEntries().map { entry ->
             when (entry) {
-                is AlternateEntry.Character -> entry.text
+                is AlternateEntry.Character -> key.labelOf(entry.text) ?: blankCharacterName(entry.text) ?: entry.text
                 is AlternateEntry.Action -> entry.alternate.label
             }
         }
@@ -30732,7 +30745,8 @@ private fun AlternatesPopup(
                 key.alternateEntries().forEachIndexed { index, entry ->
                     when (entry) {
                         is AlternateEntry.Character -> AlternateCharacter(
-                            text = rtlMirrored(visibleAlternate(shiftCased(entry.text, shifted)), mirrorBrackets),
+                            text = key.labelOf(entry.text)
+                                ?: rtlMirrored(visibleAlternate(shiftCased(entry.text, shifted)), mirrorBrackets),
                             index = index,
                             hold = hold,
                             fontSize = (18 * fontScale).sp,
@@ -30772,9 +30786,7 @@ private fun AlternatesPopup(
  * or the Arabic harakat (issue #606) float over nothing and an Indic vowel
  * sign draws wherever the font puts a broken cluster.
  */
-internal fun visibleAlternate(text: String): String = when {
-    text == "\u200D" -> "ZWJ"
-    text == "\u200C" -> "ZWNJ"
+internal fun visibleAlternate(text: String): String = blankCharacterName(text) ?: when {
     text.isNotEmpty() && text.all { it.category in SPELLING_MARK_CATEGORIES } -> "\u25CC$text"
     else -> text
 }
@@ -31591,13 +31603,10 @@ private fun FlickCrossPopup(
     // A Keyman key's caps are already the page Shift is on; recasing them would
     // draw a letter the key does not type.
     val keyman = key.action is KeyAction.KeymanKey
-    fun shown(text: String, shifted: String?): String = when {
-        keyman -> text
-        shiftOn && shifted != null -> shifted
-        else -> shiftCased(text, shiftCases)
-    }
+    fun shown(text: String, shifted: String?): String =
+        if (keyman) text else key.drawnFlick(text, shifted.takeIf { shiftOn }, shiftCases)
     val centre = if (key.action == KeyAction.Text || keyman) {
-        FlickArm.Text(shown(key.output ?: key.label, key.shiftLabel))
+        FlickArm.Text(shown(key.output ?: key.label, key.shiftDrawn))
     } else {
         FlickArm.Action(KeyAlternate(action = key.action, label = key.label, icon = key.icon))
     }
@@ -31608,7 +31617,7 @@ private fun FlickCrossPopup(
             val arm = when (val raw = key.flickArm(direction)) {
                 is FlickArm.Text -> FlickArm.Text(
                     if (lit && bent != null) bent
-                    else if (lit && returned) key.flickShiftedText(direction) ?: raw.text
+                    else if (lit && returned) (key.flickShiftedText(direction) ?: raw.text).let { key.labelOf(it) ?: it }
                     else shown(raw.text, key.flickShift[direction]),
                 )
                 else -> raw
@@ -31621,6 +31630,17 @@ private fun FlickCrossPopup(
             FlickCell(arm, lit, flickCellAlignment(direction), fontScale)
         }
     }
+}
+
+/**
+ * What an arm of this key draws for [text], or for [shifted] when Shift is on
+ * and the arm has a form of its own: the layout's label for it, a name for a
+ * character that draws nothing, else the text, cased by [cased]. A label is
+ * drawn as written, whatever Shift does.
+ */
+private fun Key.drawnFlick(text: String, shifted: String?, cased: Boolean): String {
+    val typed = shifted ?: text
+    return labelOf(typed) ?: blankCharacterName(typed) ?: if (shifted != null) shifted else shiftCased(text, cased)
 }
 
 /** Where an arm's chip sits in the cross: the edge or corner it is flicked towards. */
@@ -32644,7 +32664,8 @@ private fun KeyContent(visual: KeyVisual, settings: KeyboardSettings, contentCol
                 null
             } else {
                 key.longPress.firstOrNull()?.let {
-                    rtlMirrored(shiftCased(it, visual.alternatesShifted), mirrorBrackets)
+                    key.labelOf(it) ?: blankCharacterName(it)
+                        ?: rtlMirrored(shiftCased(it, visual.alternatesShifted), mirrorBrackets)
                 }
             }
             // Issue #769: a hint the author wrote, in place of the first
@@ -32741,10 +32762,10 @@ private fun BoxScope.FlickFaceArms(visual: KeyVisual, settings: KeyboardSettings
         when (val arm = key.flickArm(direction)) {
             null -> null
             is FlickArm.Text -> {
+                val shifted = key.flickShift[direction].takeIf { visual.flickShiftOn }
                 val text = when {
                     keyman -> arm.text
-                    visual.flickShiftOn && key.flickShift[direction] != null -> key.flickShift.getValue(direction)
-                    else -> shiftCased(arm.text, visual.flickShiftCases)
+                    else -> key.drawnFlick(arm.text, shifted, visual.flickShiftCases)
                 }
                 direction to FlickFace.Glyph(text)
             }
@@ -33134,9 +33155,9 @@ private fun transliterationRoman(key: Key, state: KeyboardUiState): String? {
     // `T` is ট, so a hint read from the unshifted label would name the wrong
     // letter every time shift is down.
     val base = key.output ?: key.label
-    val shiftLabel = key.shiftLabel
+    val shifted = key.shiftTyped
     return when {
-        state.shiftState != ShiftState.OFF && shiftLabel != null -> shiftLabel
+        state.shiftState != ShiftState.OFF && shifted != null -> shifted
         state.shiftState != ShiftState.OFF -> keyUppercase(base)
         else -> base
     }
@@ -33228,9 +33249,9 @@ private fun displayLabel(key: Key, state: KeyboardUiState): String {
         state.settings.layoutBehavior.numeralSystemFor(state.language.id),
         state.language,
     )
-    val shiftLabel = key.shiftLabel
+    val shifted = key.shiftDrawn
     val raw = when {
-        state.shiftState != ShiftState.OFF && shiftLabel != null -> shiftLabel
+        state.shiftState != ShiftState.OFF && shifted != null -> shifted
         // Cased-script letter labels track the live shift state: lowercase
         // normally, uppercase while shift or caps lock is active (Latin,
         // Cyrillic, Greek — not Bengali/Arabic/Hangul, which have no case).
@@ -33248,7 +33269,11 @@ private fun displayLabel(key: Key, state: KeyboardUiState): String {
             key.label.singleOrNull()?.isLetter() == true ->
             keyUppercase(key.label)
         else -> key.label
-    }.let { label -> labelCased(label, key, state) }
+    }.let { label ->
+        // A key for a direction mark or a joiner would draw as an empty cap.
+        if (key.action == KeyAction.Text) invisibleCharacterName(label)?.let { return it }
+        labelCased(label, key, state)
+    }
     // Fixed Bengali layouts: vowel keys track the cursor context — the
     // independent letter (আ, ই …) at a word start, the kar (া, ি …) after a
     // consonant, the য়-glide (য়া) after a vowel — matching what the key
@@ -35339,9 +35364,11 @@ private fun Modifier.pointerInputKey(
                     // went on to does not type as well (#875).
                     chorded -> Unit
                     holdRan && chosen == null -> if (hapticOnLongPressRelease) onKeyPress()
-                    chosen != null && bent != null -> onKey(chosen.copy(output = bent, shiftLabel = null))
+                    chosen != null && bent != null ->
+                        onKey(chosen.copy(output = bent, shiftLabel = null, shiftText = null))
                     chosen != null && returnKey != null -> onKey(returnKey)
-                    chosen != null && capital != null -> onKey(chosen.copy(output = capital, shiftLabel = capital))
+                    chosen != null && capital != null ->
+                        onKey(chosen.copy(output = capital, shiftLabel = capital, shiftText = null))
                     chosen != null -> onKey(chosen)
                     // The long press already opened alternates; release commits
                     // what the popup has highlighted, and never the centre kana.

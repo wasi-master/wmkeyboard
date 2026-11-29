@@ -11,6 +11,7 @@ import com.wasimaster.wmkeyboard.core.layout.KeyAction
 import com.wasimaster.wmkeyboard.core.layout.KeyAlternate
 import com.wasimaster.wmkeyboard.core.layout.KeyHintScaleRange
 import com.wasimaster.wmkeyboard.core.layout.KeyLabelScaleRange
+import com.wasimaster.wmkeyboard.core.layout.KeyTexts
 import com.wasimaster.wmkeyboard.core.layout.InputMethodBinding
 import com.wasimaster.wmkeyboard.core.layout.KeymanBinding
 import com.wasimaster.wmkeyboard.core.layout.LayerSpec
@@ -106,6 +107,9 @@ class EnumShape(val typeName: String, val values: List<String>) : JsonShape
 
 data object TextShape : JsonShape
 
+/** A text that may be written as an object with a label of its own instead; see [KeyTexts]. [entry] is that object. */
+class LabelledTextShape(val entry: ObjectShape) : JsonShape
+
 class NumberShape(val whole: Boolean) : JsonShape
 
 data object BooleanShape : JsonShape
@@ -180,6 +184,21 @@ object LayoutJsonSchema {
         )
     }
 
+    /**
+     * The object form of a text that carries a label. No class has it: the
+     * key's serializer reads it into two places ([KeyTexts]), so it is spelled
+     * out here.
+     */
+    private val labelledText = LabelledTextShape(
+        ObjectShape(
+            "LabelledText",
+            listOf(
+                PropertyShape("LabelledText", KeyTexts.LABEL, TextShape, optional = true, nullable = false),
+                PropertyShape("LabelledText", KeyTexts.TEXT, TextShape, optional = true, nullable = false),
+            ),
+        ),
+    )
+
     /** The shape the whole of [document] should have, for the screen [root] names. */
     fun rootShape(document: JsonDocument, root: LayoutJsonRoot): JsonShape = when (root) {
         LayoutJsonRoot.PANEL -> panel
@@ -199,6 +218,7 @@ object LayoutJsonSchema {
                     walk(shape.key)
                     walk(shape.value)
                 }
+                is LabelledTextShape -> walk(shape.entry)
                 else -> Unit
             }
         }
@@ -232,12 +252,20 @@ object LayoutJsonSchema {
             PropertyShape(
                 owner = owner,
                 name = descriptor.getElementName(index),
-                shape = shapeOf(element),
+                shape = withLabels(owner, descriptor.getElementName(index), shapeOf(element)),
                 optional = descriptor.isElementOptional(index),
                 nullable = element.isNullable,
             )
         },
     )
+
+    /** [shape] with the texts that may carry a label marked, for the key properties that take them. */
+    private fun withLabels(owner: String, name: String, shape: JsonShape): JsonShape = when {
+        owner != "Key" -> shape
+        name == KeyTexts.LONG_PRESS && shape is ListShape -> ListShape(labelledText)
+        (name == KeyTexts.FLICK || name == KeyTexts.FLICK_SHIFT) && shape is MapShape -> MapShape(shape.key, labelledText)
+        else -> shape
+    }
 
     /**
      * A sealed class's descriptor holds the discriminator and a second element
@@ -460,6 +488,11 @@ fun resolveShape(root: JsonShape, path: List<JsonPathStep>, document: JsonDocume
                 if (step !is JsonPathStep.Key) return null
                 shape = here.value
             }
+            is LabelledTextShape -> {
+                val name = (step as? JsonPathStep.Key)?.name ?: return null
+                property = here.entry.property(name) ?: return null
+                shape = property.shape
+            }
             else -> return null
         }
     }
@@ -486,6 +519,7 @@ fun JsonShape.summary(): String = when (this) {
         typeName
     }
     TextShape -> "string"
+    is LabelledTextShape -> "string or {label, text}"
     is NumberShape -> if (whole) "integer" else "number"
     BooleanShape -> "boolean"
 }

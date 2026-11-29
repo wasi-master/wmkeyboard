@@ -260,6 +260,10 @@ import com.wasimaster.wmkeyboard.core.layout.roundGridUnit
 import com.wasimaster.wmkeyboard.core.layout.rowScaledKeyHeight
 import com.wasimaster.wmkeyboard.core.layout.fallbackLabel
 import com.wasimaster.wmkeyboard.core.layout.shiftLabelReplacesIcon
+import com.wasimaster.wmkeyboard.core.layout.blankCharacterName
+import com.wasimaster.wmkeyboard.core.layout.invisibleCharacterName
+import com.wasimaster.wmkeyboard.core.layout.labelOf
+import com.wasimaster.wmkeyboard.core.layout.shiftDrawn
 import com.wasimaster.wmkeyboard.core.layout.resolveLayout
 import com.wasimaster.wmkeyboard.core.layout.composerType
 import com.wasimaster.wmkeyboard.core.layout.findLayout
@@ -5621,7 +5625,8 @@ internal fun EditorKeyCell(
     ) {
         // Shown verbatim rather than uppercased the way the real keyboard does
         // under shift: the stored label is the thing being edited.
-        val primary = if (showShift) key.shiftLabel ?: keyUppercase(key.label) else key.label
+        val primary = (if (showShift) key.shiftDrawn ?: keyUppercase(key.label) else key.label)
+            .let { label -> invisibleCharacterName(label)?.takeIf { key.action == KeyAction.Text } ?: label }
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
@@ -5694,7 +5699,7 @@ internal fun EditorKeyCell(
             // fonts render a bare matra (া, ি) as an orphaned mark. Showing the
             // pair identifies the key even when the top glyph is ambiguous. The
             // real keyboard swaps on shift instead, so this is editor-only.
-            val shiftLabel = key.shiftLabel
+            val shiftLabel = key.shiftDrawn
             if (!showShift && shiftLabel != null) {
                 Text(
                     text = shiftLabel,
@@ -5718,7 +5723,10 @@ internal fun EditorKeyCell(
             when (val arm = key.flickArm(direction)) {
                 null -> Unit
                 is FlickArm.Text -> Text(
-                    text = if (showShift) key.flickShift[direction] ?: arm.text.uppercase() else arm.text,
+                    text = key.flickShift[direction]?.takeIf { showShift }?.let { key.labelOf(it) ?: it }
+                        ?: key.labelOf(arm.text)
+                        ?: blankCharacterName(arm.text)
+                        ?: if (showShift) arm.text.uppercase() else arm.text,
                     color = foreground.copy(alpha = 0.6f),
                     fontSize = (EditorFlickSp * fontScale).sp,
                     maxLines = 1,
@@ -5757,7 +5765,7 @@ internal fun EditorKeyCell(
         } else {
             key.hint?.takeIf { it.isNotBlank() }
                 ?: key.longPress.firstOrNull()?.takeIf { key.opensAlternatesPopup() }
-                    ?.let { if (showShift) it.uppercase() else it }
+                    ?.let { key.labelOf(it) ?: blankCharacterName(it) ?: if (showShift) it.uppercase() else it }
         }
         if (hintIcon != null) {
             Icon(
@@ -6399,6 +6407,18 @@ internal fun KeyEditSheet(
                 resetKey = ref,
             ) { text -> onChange { it.copy(shiftLabel = text.ifBlank { null }) } }
         }
+        // Issue #1609: what Output is to Label, for Shift. Only where there is
+        // a shift form to keep apart from what it types.
+        if (!isField && (key.shiftLabel != null || key.shiftText != null)) item(level = SettingLevel.ADVANCED) {
+            SheetField(
+                label = stringResource(R.string.layout_editor_key_shift_text_label),
+                value = key.shiftText.orEmpty(),
+                supporting = key.shiftLabel
+                    ?.let { stringResource(R.string.layout_editor_key_shift_text_hint_typed, it) }
+                    ?: stringResource(R.string.layout_editor_key_shift_text_hint),
+                resetKey = ref,
+            ) { text -> onChange { it.copy(shiftText = text.ifEmpty { null }) } }
+        }
         item {
             val option = catalog.firstOrNull { it.matches(key.action) }
             NavRow(
@@ -6626,6 +6646,7 @@ internal fun KeyEditSheet(
                     label = stringResource(R.string.layout_editor_key_hint_text_label),
                     value = key.hint.orEmpty(),
                     supporting = shown.longPress.firstOrNull()
+                        ?.let { shown.labelOf(it) ?: blankCharacterName(it) ?: it }
                         ?.let { stringResource(R.string.layout_editor_key_hint_text_hint_alternate, it) }
                         ?: stringResource(R.string.layout_editor_key_hint_text_hint),
                     resetKey = ref,
@@ -7129,7 +7150,11 @@ private fun KeyPopupPreview(
             contentAlignment = Alignment.Center,
         ) {
             when (entry) {
-                is AlternateEntry.Character -> Text(entry.text, maxLines = 1, fontSize = 16.sp)
+                is AlternateEntry.Character -> Text(
+                    shown.labelOf(entry.text) ?: blankCharacterName(entry.text) ?: entry.text,
+                    maxLines = 1,
+                    fontSize = 16.sp,
+                )
                 is AlternateEntry.Action -> {
                     val icon = flickArmIcon(entry.alternate).takeIf { entry.alternate.label.isBlank() }
                     if (icon != null) {
@@ -7283,7 +7308,7 @@ private fun FlickFields(
         val swipeOnly = key.isSwipeOnly()
         fun setSwipeOnly(on: Boolean) = onChange {
             if (on) {
-                it.copy(label = "", output = null, shiftLabel = null)
+                it.copy(label = "", output = null, shiftLabel = null, shiftText = null)
             } else {
                 it.copy(label = it.flick.values.firstOrNull { text -> text.isNotEmpty() } ?: it.label)
             }
@@ -7675,7 +7700,7 @@ private fun FlickPadCell(key: Key, direction: FlickDirection, takesActions: Bool
             modifier = Modifier.size(16.dp),
         )
         is FlickArm.Text -> Text(
-            text = arm.text,
+            text = key.labelOf(arm.text) ?: blankCharacterName(arm.text) ?: arm.text,
             color = tint,
             fontSize = 16.sp,
             maxLines = 1,
@@ -9527,6 +9552,7 @@ internal fun Key.withEditedAction(action: KeyAction, changed: Boolean): Key {
         role = role.takeIf { action == KeyAction.Text },
         label = if (relabel) "" else label,
         shiftLabel = if (relabel) null else shiftLabel,
+        shiftText = if (relabel) null else shiftText,
         icon = if (relabel) null else icon,
         flick = if (relabel) emptyMap() else flick,
         flickShift = if (relabel) emptyMap() else flickShift,

@@ -845,7 +845,8 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Generation counter guards cold-start caches — Anything derived from the shipped set is discarded when the 354 assets finish parsing
   - Layout model `uncommon` — 9 layers with inheritance; a layer left undefined falls back to the shipped grid
     - Nine layers — letters, symbols, symbols2, number, phone, date, time, datetime, fn
-    - Key fields — label, output, shiftLabel, action, width, rowSpan, longPress, actionAlternates, clipboardAction, role, icon, iconHint, hideHint, forceHint, flick map
+    - Labels apart from output everywhere (#1609) — shiftText types what shiftLabel only draws; a longPress entry or a flick / flickShift arm may be {"label","text"}. KeySerializer splits labels into Key.textLabels (text → label) while longPress and flick stay plain typed text, so glide, proximity and every alternate pass read the text and only draws call labelOf. Invisible format characters (bidi isolates, embeddings, joiners, variation selectors, spaces) draw their Unicode abbreviation
+    - Key fields — label, output, shiftLabel, shiftText, action, width, rowSpan, longPress, actionAlternates, clipboardAction, role, icon, iconHint, hideHint, forceHint, flick map
     - Per-key hint override — hideHint drops the corner hint on one key, icon hint and first alternate alike, while press and hold keeps working; forceHint draws it on one key while the global hints switch is off, and hideHint wins if a file sets both
     - 26 key actions — text, shift, caps lock, delete, forward delete, space, enter, symbols, letters, language switch, input method picker, emoji, numpad, mod, send_key, fn, kana_variant, add_stroke, double_consonant, tool, broadcast, braille_dot, morse_dot, morse_dash, none, unknown
     - Broadcast-intent key — Fires an Android broadcast so a key can drive Tasker or any receiver; user-authored only

@@ -3,6 +3,7 @@ package com.wasimaster.wmkeyboard.app
 import androidx.compose.runtime.Immutable
 import com.wasimaster.wmkeyboard.core.layout.Key
 import com.wasimaster.wmkeyboard.core.layout.KeyAction
+import com.wasimaster.wmkeyboard.core.layout.shiftTyped
 import com.wasimaster.wmkeyboard.core.settings.ToolbarTool
 import com.wasimaster.wmkeyboard.core.text.Graphemes
 import com.wasimaster.wmkeyboard.ime.LayoutMode
@@ -215,9 +216,9 @@ data class ThemePreviewSandbox(
      */
     private fun keyOutput(key: Key, context: SandboxContext): String {
         val base = key.output ?: key.label
-        val shiftLabel = key.shiftLabel
+        val shifted = key.shiftTyped
         return when {
-            shift != ShiftState.OFF && shiftLabel != null -> shiftLabel
+            shift != ShiftState.OFF && shifted != null -> shifted
             shift != ShiftState.OFF && context.cased && !context.clusterShaping -> base.uppercase()
             else -> base
         }

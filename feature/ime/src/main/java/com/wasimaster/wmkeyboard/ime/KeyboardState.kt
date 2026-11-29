@@ -27,6 +27,7 @@ import com.wasimaster.wmkeyboard.core.layout.isAmbiguous
 import com.wasimaster.wmkeyboard.core.layout.letterOwners
 import com.wasimaster.wmkeyboard.core.layout.letterSet
 import com.wasimaster.wmkeyboard.core.layout.lettersPlacedHere
+import com.wasimaster.wmkeyboard.core.layout.shiftTyped
 import com.wasimaster.wmkeyboard.core.media.MediaSnapshot
 import com.wasimaster.wmkeyboard.core.input.composer.Composer
 import com.wasimaster.wmkeyboard.core.input.composer.NoComposer
@@ -555,7 +556,7 @@ data class LayoutSet(
                 for (letter in key.letterSet()) add(Character.toLowerCase(letter.code))
                 digraphAnchors[key]?.let(::add)
                 take(key.output ?: key.label)
-                take(key.shiftLabel)
+                take(key.shiftTyped)
                 for (alternate in key.longPress) take(alternate)
             }
         }
@@ -616,7 +617,7 @@ data class LayoutSet(
                             claim(key.output ?: key.label, anchor)
                             digraphAnchors[key]?.let { out.putIfAbsent(it, anchor) }
                         }
-                        SHIFT_PASS -> claim(key.shiftLabel, anchor)
+                        SHIFT_PASS -> claim(key.shiftTyped, anchor)
                         else -> for (alternate in key.longPress) claim(alternate, anchor)
                     }
                 }
@@ -723,7 +724,7 @@ data class LayoutSet(
                             emit(key.output ?: key.label, x, y)
                             digraphAnchors[key]?.let { out.add(KeyCenter(it, x, y)) }
                         }
-                        SHIFT_PASS -> emit(key.shiftLabel, x, y)
+                        SHIFT_PASS -> emit(key.shiftTyped, x, y)
                         else -> for (alternate in key.longPress) emit(alternate, x, y)
                     }
                 }
@@ -5616,7 +5617,7 @@ fun Key.glideAnchor(): Int? {
 fun Key.carriedGlideSpellings(): List<String> {
     if (action != KeyAction.Text || glideAnchor() != null) return emptyList()
     val out = ArrayList<String>(0)
-    for (spelling in listOfNotNull(shiftLabel, hint) + longPress) {
+    for (spelling in listOfNotNull(shiftTyped, hint) + longPress) {
         if (keySpelling(spelling) != null && spelling !in out) out.add(spelling)
     }
     return out

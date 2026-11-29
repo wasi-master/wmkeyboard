@@ -49,6 +49,10 @@ class LayoutJsonSchemaDriftTest {
         assertTrue(key.property("width")!!.optional)
         assertTrue(key.property("role")!!.nullable)
         assertTrue(LayoutJsonSchema.layout.property("layers")!!.shape is MapShape)
+        assertTrue((key.property("longPress")!!.shape as ListShape).item is LabelledTextShape)
+        assertTrue((key.property("flick")!!.shape as MapShape).value is LabelledTextShape)
+        // Not a property of its own: it is the labels of the three above.
+        assertEquals(null, key.property("textLabels"))
         assertTrue("shift" in LayoutJsonSchema.action.variants)
         assertEquals(listOf("tool", "custom"), LayoutJsonSchema.action.variants.getValue("tool").properties.map { it.name })
         assertEquals(

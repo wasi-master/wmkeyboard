@@ -941,6 +941,7 @@ class CurrentLayoutTest {
         assertEquals("\u25CC\u064E", visibleAlternate("\u064E"))
         assertEquals("ب\u064E", visibleAlternate("ب\u064E"))
         assertEquals("ZWNJ", visibleAlternate("\u200C"))
+        assertEquals(listOf("LRI", "RLI", "FSI", "PDI"), listOf("\u2066", "\u2067", "\u2068", "\u2069").map(::visibleAlternate))
     }
 
     /** The same fix for every other language whose layout buried "?" there. */

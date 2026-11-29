@@ -116,6 +116,11 @@ private class Walker(
             is MapShape -> mapValue(node, shape, property, name)
             is EnumShape -> enumValue(node, shape, name, coercible && property?.optional == true)
             TextShape -> textValue(node, property, name)
+            is LabelledTextShape -> if (node is JsonObjectNode) {
+                members(node, shape.entry, allowed = null)
+            } else {
+                textValue(node, property, name)
+            }
             is NumberShape -> numberValue(node, shape, property, name)
             BooleanShape -> if (!(node is JsonScalarNode && (node.kind == JsonTokenKind.TRUE || node.kind == JsonTokenKind.FALSE))) {
                 wrong(node, JsonIssueCode.EXPECTED_BOOLEAN, name)

@@ -248,9 +248,10 @@ object FutoLayouts {
                 if (obj.keys.count { it != "type" && it != "attributes" } > CASE_KEPT_BRANCHES) {
                     report.selectors++
                 }
+                val shiftLabel = shifted?.label?.takeIf { it.isNotEmpty() && it != key.label.uppercase() }
                 key.copy(
-                    shiftLabel = shifted?.label
-                        ?.takeIf { it.isNotEmpty() && it != key.label.uppercase() },
+                    shiftLabel = shiftLabel,
+                    shiftText = shifted?.output?.takeIf { shiftLabel != null && it.isNotEmpty() && it != shiftLabel },
                 )
             }
             // "/" in a URL field, "@" in an email one: this app's own comma

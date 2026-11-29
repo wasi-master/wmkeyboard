@@ -19,6 +19,7 @@ class CapitalFlickKeysTest {
     @Test
     fun `a key's own shifted character wins`() {
         assertEquals("!", Key(label = "1", shiftLabel = "!").capitalFlickText())
+        assertEquals("!", Key(label = "1", shiftLabel = "shout", shiftText = "!").capitalFlickText())
     }
 
     @Test

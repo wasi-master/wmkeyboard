@@ -4,8 +4,11 @@ import com.wasimaster.wmkeyboard.core.settings.TextEditAction
 import com.wasimaster.wmkeyboard.core.settings.repeats
 import kotlin.math.floor
 import kotlin.math.roundToInt
+import kotlinx.serialization.ExperimentalSerializationApi
+import kotlinx.serialization.KeepGeneratedSerializer
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 
 /**
  * The eight flick directions a key reads off a swipe: the four edges a 12-key
@@ -80,10 +83,13 @@ enum class FlickDirection(
  * Because this is a Compose parameter, everything reachable from it has to stay
  * stable — see the `@Immutable` annotation on [KeyAction].
  */
-@Serializable
+@OptIn(ExperimentalSerializationApi::class)
+@KeepGeneratedSerializer
+@Serializable(with = KeySerializer::class)
 data class Key(
     val label: String,
     val output: String? = null,
+    /** What the key draws while Shift is on, and types unless [shiftText] says something else. */
     val shiftLabel: String? = null,
     val action: KeyAction = KeyAction.Text,
     val width: Float = 1f,
@@ -433,6 +439,23 @@ data class Key(
      * holds, so it does nothing on those; see [canHoldAction].
      */
     val holdAction: KeyAlternate? = null,
+    /**
+     * What the key types while Shift is on, when that is not the [shiftLabel]
+     * it draws: what [output] is to [label] (issue #1609). An Urdu key can draw
+     * its shifted letter in its joined form, with the joiner that takes, and
+     * type the letter alone. With no [shiftLabel] the key draws this too.
+     *
+     * Read through [shiftTyped] and [shiftDrawn].
+     */
+    val shiftText: String? = null,
+    /**
+     * What the key draws for a text of its [longPress], [flick] or
+     * [flickShift], by that text, where the layout wrote a label for it. Not a
+     * property of its own in a file: it is the `label` of a
+     * `{"label", "text"}` entry. See [KeyTexts], and read it with [labelOf].
+     */
+    @Transient
+    val textLabels: Map<String, String> = emptyMap(),
 )
 
 /** What a [Key.kanaVariantWhileComposing] key draws while it is the 小゛゜ key. */
@@ -448,6 +471,7 @@ fun Key.asKanaVariantKey(): Key = copy(
     label = KanaVariantKeyLabel,
     output = null,
     shiftLabel = null,
+    shiftText = null,
     action = KeyAction.KanaVariant,
     longPress = emptyList(),
     actionAlternates = emptyList(),
@@ -762,7 +786,12 @@ fun Key.flickKey(direction: FlickDirection): Key? {
                 // The cycle stays with the tap: a flicked kana is its own text,
                 // so two quick flicks to い type いい rather than stepping い's
                 // tap cycle (the flick pad's toggle input, gap list item 17).
-                ?: return copy(output = arm.text, shiftLabel = flickShift[direction], multitap = emptyList())
+                ?: return copy(
+                    output = arm.text,
+                    shiftLabel = flickShift[direction],
+                    shiftText = null,
+                    multitap = emptyList(),
+                )
             return Key(label = arm.text, output = target.text, action = target.toAction())
         }
     }
@@ -788,7 +817,7 @@ fun Key.flickReturnKey(direction: FlickDirection): Key? {
 fun Key.multitapKey(step: Int): Key {
     val text = multitap.getOrNull(step - 1) ?: return this
     val target = (action as? KeyAction.KeymanKey)?.multitap?.takeIf { it.size == multitap.size }?.get(step - 1)
-        ?: return copy(output = text, shiftLabel = null, multitap = emptyList())
+        ?: return copy(output = text, shiftLabel = null, shiftText = null, multitap = emptyList())
     return Key(label = text, output = target.text, action = target.toAction(), width = width)
 }
 

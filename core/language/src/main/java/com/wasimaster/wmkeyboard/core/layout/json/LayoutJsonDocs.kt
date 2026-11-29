@@ -147,13 +147,17 @@ object LayoutJsonDocs {
 
         "Key.label" to "What the key shows, and what it types unless output says something else.",
         "Key.output" to "What the key types, when that is not the label.",
-        "Key.shiftLabel" to "What the key shows and types while Shift is on. Leave it out and Shift makes the label a capital letter.",
+        "Key.shiftLabel" to
+            "What the key shows while Shift is on, and what it types unless shiftText says something else. Leave it out and Shift " +
+            "makes the label a capital letter.",
+        "Key.shiftText" to "What the key types while Shift is on, when that is not the shiftLabel.",
         "Key.action" to "What a tap does. Leave it out for a key that types its text.",
         "Key.width" to "How wide the key is, in standard keys. A space bar is often 4 and Shift 1.5.",
         "Key.rowSpan" to "How many rows the key covers, its own included. 2 makes a tall key, and the row below fits around it.",
         "Key.showOn" to "Which way up the screen has to be for this key to exist: ALWAYS, PORTRAIT or LANDSCAPE. A row left with no keys goes, with its height.",
         "Key.longPress" to
-            "The characters a press and hold offers, in order. The first one is also the small hint in the corner of the key.",
+            "The characters a press and hold offers, in order. The first one is also the small hint in the corner of the key. " +
+            "An entry can be {\"label\": \"ZWJ\", \"text\": \"\\u200D\"} to show one thing and type another.",
         "Key.actionAlternates" to
             "Press and hold entries that run an action instead of typing, such as Tab or a tool. They come after the longPress " +
             "characters.",
@@ -178,7 +182,8 @@ object LayoutJsonDocs {
         "Key.forceHint" to "Draws this key's corner hint even when hints are off in the settings. hideHint wins when both are on.",
         "Key.flick" to
             "What a short swipe in each of the eight directions (left, up, right, down, up_left, up_right, " +
-            "down_left, down_right) types instead of the tap, for a kana pad or a MessagEase-style board.",
+            "down_left, down_right) types instead of the tap, for a kana pad or a MessagEase-style board. A direction can " +
+            "be an object with a label and a text, like a longPress entry.",
         "Key.bendsVowels" to
             "A Moakey consonant: bending a flick partway turns its vowel into the next one, and the key's own letter starts the syllable.",
         "Key.flickShift" to
@@ -208,6 +213,11 @@ object LayoutJsonDocs {
         "Key.kanaVariantWhileComposing" to
             "While the kana you are typing has a small, ゛ or ゜ form, the key shows 小゛゜ and a tap changes that kana. " +
             "The rest of the time the key does its own action.",
+
+        "LabelledText.label" to
+            "What the key shows for this entry: in the popup, in the corner, or on the arm of a flick. It never changes with Shift. " +
+            "The same text has the same label everywhere on a key.",
+        "LabelledText.text" to "What choosing this entry types. Leave it out and it types the label.",
 
         "KeyAlternate.action" to "What choosing this entry does.",
         "KeyAlternate.label" to "What the popup draws for this entry. Blank draws the action's own glyph or icon.",

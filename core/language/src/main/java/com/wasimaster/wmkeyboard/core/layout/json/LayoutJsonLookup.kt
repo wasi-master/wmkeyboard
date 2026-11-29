@@ -42,6 +42,8 @@ object LayoutJsonLookup {
 
     private fun visit(node: JsonNode, shape: JsonShape, property: PropertyShape?, caret: Int): JsonDocEntry? = when (shape) {
         is ObjectShape -> (node as? JsonObjectNode)?.let { objectEntry(it, shape, caret, discriminator = null, variants = null) }
+        is LabelledTextShape ->
+            (node as? JsonObjectNode)?.let { objectEntry(it, shape.entry, caret, discriminator = null, variants = null) }
         is VariantShape -> (node as? JsonObjectNode)?.let { obj ->
             objectEntry(obj, shape.variantOf(obj), caret, discriminator = shape.discriminator, variants = shape)
         }

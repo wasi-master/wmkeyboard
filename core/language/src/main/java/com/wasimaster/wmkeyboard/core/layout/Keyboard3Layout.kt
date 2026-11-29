@@ -894,7 +894,13 @@ object Keyboard3Layouts {
                 .filter { it.isNotEmpty() && it != output }
                 .distinct()
                 .take(MAX_HOLD)
-            return withFlicks.copy(longPress = hold, hideHint = flickTexts.isNotEmpty())
+            // A display by output names the texts behind the holds and flicks too.
+            val drawn = (hold + flickTexts).mapNotNull { text ->
+                displayByOutput[nfc(text)]?.let(::normalizeForScript)
+                    ?.takeIf { it.isNotEmpty() && it != text }
+                    ?.let { text to it }
+            }.toMap()
+            return withFlicks.copy(longPress = hold, hideHint = flickTexts.isNotEmpty(), textLabels = drawn)
         }
 
         /** What the key [id] types, for a press-and-hold or multi-tap entry; null for anything else. */
@@ -1059,7 +1065,9 @@ object Keyboard3Layouts {
                     val up = other[s]
                     val typed = key.output ?: key.label
                     val upTyped = up.output ?: up.label
-                    if (upTyped != typed && upTyped != typed.uppercase()) copy[b] = key.copy(shiftLabel = upTyped)
+                    if (upTyped != typed && upTyped != typed.uppercase()) {
+                        copy[b] = key.copy(shiftLabel = up.label, shiftText = upTyped.takeIf { it != up.label })
+                    }
                     if (up.longPress.isNotEmpty() && up.longPress != key.longPress.map { it.uppercase() }) {
                         report.shiftedPopups++
                     }

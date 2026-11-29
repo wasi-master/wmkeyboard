@@ -7,6 +7,7 @@ import com.wasimaster.wmkeyboard.core.layout.KeyAction
 import com.wasimaster.wmkeyboard.core.layout.LayoutLayer
 import com.wasimaster.wmkeyboard.core.layout.LayoutSpec
 import com.wasimaster.wmkeyboard.core.layout.numberRowFor
+import com.wasimaster.wmkeyboard.core.layout.shiftTyped
 
 /**
  * Physical adjacency on a keyboard layout, used to weight typo corrections:
@@ -281,7 +282,7 @@ class KeyProximity private constructor(
                 if (key.action != KeyAction.Text) continue
                 val typed = (key.output ?: key.label).singleOrNull() ?: continue
                 val script = Character.UnicodeScript.of(typed.code)
-                for (other in listOfNotNull(key.shiftLabel, key.hint) + key.longPress) {
+                for (other in listOfNotNull(key.shiftTyped, key.hint) + key.longPress) {
                     val letter = other.singleOrNull() ?: continue
                     if (!Character.isLetter(letter) || letter.lowercaseChar() == typed.lowercaseChar()) continue
                     // A digit on the number row has no script of its own to keep to.

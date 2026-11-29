@@ -428,7 +428,7 @@ fun Key.asGlobeReplacement(tool: ToolbarTool?): Key =
     if (tool == null || tool == ToolbarTool.EMOJI) {
         asEmojiKey()
     } else {
-        copy(action = KeyAction.Tool(tool), label = "", shiftLabel = null)
+        copy(action = KeyAction.Tool(tool), label = "", shiftLabel = null, shiftText = null)
     }
 
 /**

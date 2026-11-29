@@ -4,7 +4,7 @@
  */
 import { useMemo, useState } from 'preact/hooks';
 import { LANGUAGES } from '../../lib/languages';
-import { KEY_ACTION_TYPES, LAYER_KEYS, LAYER_LABELS, LAYOUT_FORMAT, PANEL_LAYER_KEYS, readLayout, type LayerSpec, type LayoutKey, type LayoutSpec } from '../../lib/payloads';
+import { KEY_ACTION_TYPES, LAYER_KEYS, LAYER_LABELS, LAYOUT_FORMAT, PANEL_LAYER_KEYS, readLayout, typedText, type LayerSpec, type LayoutKey, type LayoutSpec } from '../../lib/payloads';
 import { exportStamp, slugify } from '../../lib/util';
 import { CopyButton, Notice } from '../common';
 import { IconDownload, IconPlus, IconTrash, IconWarn } from '../icons';
@@ -39,6 +39,7 @@ function cleanKey(k: LayoutKey): LayoutKey {
 	const o: LayoutKey = { label: k.label };
 	if (k.output != null && k.output !== '' && k.output !== k.label) o.output = k.output;
 	if (k.shiftLabel) o.shiftLabel = k.shiftLabel;
+	if (k.shiftText) o.shiftText = k.shiftText;
 	if (k.action && k.action.type !== 'text') o.action = k.action;
 	if (k.width != null && k.width !== 1) o.width = k.width;
 	if (k.rowSpan != null && k.rowSpan !== 1) o.rowSpan = k.rowSpan;
@@ -183,6 +184,7 @@ export function LayoutEditor() {
 							<Text label="Label" value={key.label} onInput={(v) => patchKey({ label: v })} help="What's drawn. Blank on an action key uses the icon." />
 							<Text label="Output" value={key.output ?? ''} onInput={(v) => patchKey({ output: v || null })} help="Text typed; blank = the label." />
 							<Text label="Shift label" value={key.shiftLabel ?? ''} onInput={(v) => patchKey({ shiftLabel: v || null })} />
+							<Text label="Shift output" value={key.shiftText ?? ''} onInput={(v) => patchKey({ shiftText: v || null })} help="Text typed with Shift on; blank = the shift label." />
 							<Select label="Action" value={action} onInput={(v) => patchKey({ action: v === 'text' ? undefined : { type: v } })} options={KEY_ACTION_TYPES} />
 							{params.map((pr) => pr.kind === 'select' ? (
 								<Select key={pr.key} label={pr.label} value={String(key.action?.[pr.key] ?? pr.options![0])} onInput={(v) => patchKey({ action: { ...key.action!, [pr.key]: v } })} options={pr.options!} />
@@ -196,7 +198,7 @@ export function LayoutEditor() {
 							<Num label="Label scale" value={key.labelScale} onInput={(v) => patchKey({ labelScale: v })} allowEmpty min={0.3} max={2} step={0.1} />
 							<Text label="Letters (T9-style key set)" value={key.letters ?? ''} onInput={(v) => patchKey({ letters: v || null })} placeholder="abc" help="Output must be its first letter." />
 						</div>
-						<Tags label="Long-press alternates" value={key.longPress ?? []} onInput={(v) => patchKey({ longPress: v })} placeholder="é, è, ê" help="The first one doubles as the corner hint." />
+						<Tags label="Long-press alternates" value={(key.longPress ?? []).map(typedText)} onInput={(v) => patchKey({ longPress: v.map((text) => (key.longPress ?? []).find((e) => typedText(e) === text) ?? text) })} placeholder="é, è, ê" help="The first one doubles as the corner hint." />
 						<div class="st-grid2">
 							<Text label="Icon (named)" value={key.icon ?? ''} onInput={(v) => patchKey({ icon: v || null })} help="A catalogue icon id replacing the label glyph." />
 							<Text label="Icon hint" value={key.iconHint ?? ''} onInput={(v) => patchKey({ iconHint: v || null })} />
@@ -204,7 +206,7 @@ export function LayoutEditor() {
 						</div>
 						<div class="st-grid2">
 							{(['left', 'up', 'right', 'down'] as const).map((dir) => (
-								<Text key={dir} label={`Flick ${dir}`} value={key.flick?.[dir] ?? ''} onInput={(v) => { const flick = { ...(key.flick ?? {}) }; if (v) flick[dir] = v; else delete flick[dir]; patchKey({ flick }); }} />
+								<Text key={dir} label={`Flick ${dir}`} value={typedText(key.flick?.[dir])} onInput={(v) => { const flick = { ...(key.flick ?? {}) }; if (v) flick[dir] = v; else delete flick[dir]; patchKey({ flick }); }} />
 							))}
 						</div>
 						<Toggle label="Repeat while held" value={!!key.repeatOnHold} onInput={(v) => patchKey({ repeatOnHold: v })} help="Holding the key keeps firing it, the way delete does. It takes the press and hold, so the alternates stop opening." />
