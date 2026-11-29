@@ -29,6 +29,7 @@
     <cloud-backup disableIfNoEncryptionCapabilities="true">
         <!-- On-device speech and LLM weights: hundreds of MB, re-downloadable. -->
         <exclude domain="file" path="models" />
+        <exclude domain="file" path="next_word" />
         <exclude domain="file" path="whisper" />
         <!-- The sticker editor's background remover: small, but the same kind of thing. -->
         <exclude domain="file" path="cutout" />
@@ -91,6 +92,7 @@
 
     <device-transfer>
         <exclude domain="file" path="models" />
+        <exclude domain="file" path="next_word" />
         <exclude domain="file" path="whisper" />
         <exclude domain="file" path="cutout" />
         <exclude domain="file" path="dict" />

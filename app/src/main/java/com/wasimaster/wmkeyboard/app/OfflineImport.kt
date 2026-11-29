@@ -38,6 +38,8 @@ import com.wasimaster.wmkeyboard.core.localllm.LocalLlmCatalog
 import com.wasimaster.wmkeyboard.core.localllm.LocalLlmDownloadManager
 import com.wasimaster.wmkeyboard.core.localllm.LocalLlmStore
 import com.wasimaster.wmkeyboard.core.localllm.ModelFormat
+import com.wasimaster.wmkeyboard.core.localllm.NextWordModel
+import com.wasimaster.wmkeyboard.core.localllm.NextWordModelDownloads
 import com.wasimaster.wmkeyboard.core.ocr.OcrLanguages
 import com.wasimaster.wmkeyboard.core.ocr.OcrPacks
 import com.wasimaster.wmkeyboard.core.ocr.PaddleOcrModel
@@ -830,6 +832,16 @@ object OfflineImport {
                     // download; a .so nothing names is someone else's file.
                     isNativeLibrary(name) -> Outcome(name, false, R.string.offline_import_mismatch)
                     else -> Outcome(name, false, R.string.offline_import_unknown)
+                }
+            }
+        }
+        // The next-word model is a GGUF too, but not one to chat with.
+        if (NextWordModel.offered && name == NextWordModelDownloads.FILE_NAME) {
+            return attempt(name) {
+                if (NextWordModelDownloads.install(filesDir, file)) {
+                    Outcome(name, true, R.string.offline_import_llm_done, listOf("SmolLM2-135M"))
+                } else {
+                    Outcome(name, false, R.string.offline_import_mismatch)
                 }
             }
         }

@@ -12592,6 +12592,13 @@ data class SuggestionStripSettings(
      */
     val phraseCompletion: Boolean = false,
     /**
+     * Whether SmolLM2-135M, a downloaded model many times the context
+     * model's size, adds its next words in English (`NextWordModel`).
+     * Experimental and off: it is a 101 MB download, about 170 MB of memory
+     * while typing, and work on two cores after every word.
+     */
+    val largeNextWords: Boolean = false,
+    /**
      * Type a space after a suggestion picked from the strip, so the next word
      * starts cleanly without reaching for the spacebar. On by default. Off
      * commits the word bare — for languages or fields where a trailing space is
@@ -13786,6 +13793,7 @@ class SettingsRepository(private val context: Context) {
         private val SHORTCUTS_WHILE_CONVERTING = booleanPreferencesKey("shortcuts_while_converting")
         private val STRIP_CHIPS_AT_END = booleanPreferencesKey("strip_chips_at_end")
         private val PHRASE_COMPLETION = booleanPreferencesKey("phrase_completion")
+        private val LARGE_NEXT_WORDS = booleanPreferencesKey("large_next_words")
         private val LANGUAGE_DETECTION = booleanPreferencesKey("language_detection")
         private val LANGUAGE_DETECTION_BY_APP = booleanPreferencesKey("language_detection_by_app")
         /** Read only: the one switch for every language that [PHONETIC_ENGLISH_LANGS] replaced. */
@@ -17093,6 +17101,7 @@ class SettingsRepository(private val context: Context) {
             shortcutsWhileConverting = p[SHORTCUTS_WHILE_CONVERTING] ?: defaults.suggestionStrip.shortcutsWhileConverting,
             chipsAtEnd = p[STRIP_CHIPS_AT_END] ?: defaults.suggestionStrip.chipsAtEnd,
             phraseCompletion = p[PHRASE_COMPLETION] ?: defaults.suggestionStrip.phraseCompletion,
+            largeNextWords = p[LARGE_NEXT_WORDS] ?: defaults.suggestionStrip.largeNextWords,
             autoSpaceAfterSuggestion = p[AUTO_SPACE_AFTER_SUGGESTION]
                 ?: defaults.suggestionStrip.autoSpaceAfterSuggestion,
             spaceAfterSuggestionOffLangs = p[SPACE_AFTER_SUGGESTION_OFF_LANGS]
@@ -25324,6 +25333,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setPhraseCompletion(value: Boolean) =
         editPrefs { it[PHRASE_COMPLETION] = value }
+
+    suspend fun setLargeNextWords(value: Boolean) =
+        editPrefs { it[LARGE_NEXT_WORDS] = value }
 
     suspend fun setLanguageDetection(value: Boolean) =
         editPrefs { it[LANGUAGE_DETECTION] = value }

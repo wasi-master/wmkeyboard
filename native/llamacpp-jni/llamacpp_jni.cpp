@@ -31,6 +31,7 @@
 #include "log.h"
 #include "mtmd-helper.h"
 #include "mtmd.h"
+#include "word_search.h"
 
 #ifdef __ANDROID__
 #include <android/log.h>
@@ -677,6 +678,36 @@ JNIEXPORT jfloatArray JNICALL JNI_FN(nativeScore)(JNIEnv * env, jobject, jlong h
     jfloatArray result = env->NewFloatArray(static_cast<jsize>(out.size()));
     if (result != nullptr) env->SetFloatArrayRegion(result, 0, static_cast<jsize>(out.size()), out.data());
     return result;
+}
+
+// The next-word search over `model` (word_search.h), or 0 when its vocabulary
+// is of another kind or there is no memory for a context. Close it first.
+JNIEXPORT jlong JNICALL JNI_FN(nativeWordsOpen)(JNIEnv *, jobject, jlong model_handle, jint threads) {
+    try {
+        return reinterpret_cast<jlong>(wm::WordSearch::open(as_model(model_handle)->model, threads));
+    } catch (...) {
+        return 0;
+    }
+}
+
+JNIEXPORT void JNICALL JNI_FN(nativeWordsClose)(JNIEnv *, jobject, jlong handle) {
+    delete reinterpret_cast<wm::WordSearch *>(handle);
+}
+
+// The `count` likeliest words after `text`, one per line, best first; null on
+// failure. Words are ASCII letters and apostrophes.
+JNIEXPORT jbyteArray JNICALL JNI_FN(nativeWordsNext)(JNIEnv * env, jobject, jlong handle, jbyteArray text, jint count) {
+    try {
+        auto * search = reinterpret_cast<wm::WordSearch *>(handle);
+        std::string out;
+        for (const auto & word : search->next(bytes_to_string(env, text), static_cast<size_t>(std::max<jint>(count, 0)))) {
+            out += word.first;
+            out += '\n';
+        }
+        return string_to_bytes(env, out);
+    } catch (...) {
+        return nullptr;
+    }
 }
 
 // The projector in mmproj_path for `model`, or 0 when it will not load or

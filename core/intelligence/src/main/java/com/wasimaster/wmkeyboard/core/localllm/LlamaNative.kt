@@ -211,6 +211,19 @@ internal object LlamaNative {
     external fun nativeScore(session: Long, tokens: IntArray): FloatArray?
 
     /**
+     * The next-word search over [model], or 0 when its vocabulary is of
+     * another kind. Close it before the model. Libraries built before it
+     * lack this and the next two, so calling them throws
+     * [UnsatisfiedLinkError] there; [NextWordModel] is their only caller.
+     */
+    external fun nativeWordsOpen(model: Long, threads: Int): Long
+
+    external fun nativeWordsClose(search: Long)
+
+    /** The [count] likeliest words after [text] (UTF-8), one per line, best first; null on failure. */
+    external fun nativeWordsNext(search: Long, text: ByteArray, count: Int): ByteArray?
+
+    /**
      * The vision projector in [path] (a GGUF `mmproj` file) for [model], or 0
      * when it does not load or reads no pictures. On the GPU when [useGpu]
      * and the build has one.

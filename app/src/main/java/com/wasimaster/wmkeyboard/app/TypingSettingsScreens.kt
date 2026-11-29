@@ -80,6 +80,9 @@ import com.wasimaster.wmkeyboard.core.otp.NotificationOtpCapture
 import com.wasimaster.wmkeyboard.common.R as CommonR
 import com.wasimaster.wmkeyboard.core.dictionaries.PunctuationModelCatalog
 import com.wasimaster.wmkeyboard.core.dictionaries.PunctuationModelDownloadManager
+import com.wasimaster.wmkeyboard.core.localllm.NextWordModel
+import com.wasimaster.wmkeyboard.core.modules.FeatureModules
+import com.wasimaster.wmkeyboard.core.modules.ModuleState
 import com.wasimaster.wmkeyboard.core.dictionaries.PunctuationModelVariant
 import com.wasimaster.wmkeyboard.core.settings.usableTools
 import com.wasimaster.wmkeyboard.core.tools.SmartSuggest
@@ -342,6 +345,8 @@ internal fun TypingCorrectionsSettings(
     val undoChipOn = settings.watch { it.suggestionStrip.undoCorrectionChip }
     val detectionOn = settings.watch { it.suggestionStrip.languageDetection }
     val neuralOn = settings.watch { it.suggestionStrip.neuralContext }
+    val largeNextWordsOn = settings.watch { it.suggestionStrip.largeNextWords }
+    val llamaModule by FeatureModules.llama.state.collectAsState()
     SettingsGroup(stringResource(R.string.typing_group_corrections_title)) {
         item {
             ToggleSetting(
@@ -688,6 +693,17 @@ internal fun TypingCorrectionsSettings(
                 info = stringResource(R.string.typing_phrase_completion_info),
                 default = SettingsDefaults.suggestionStrip.phraseCompletion,
             ) { scope.launch { repository.setPhraseCompletion(it) } }
+        }
+        // Experimental, and left out until the llama.cpp builds have the word
+        // search it runs on (NextWordModel.offered).
+        item(visible = NextWordModel.offered, level = SettingLevel.ADVANCED) {
+            LargeNextWordsToggle(repository, settings)
+        }
+        item(visible = NextWordModel.offered && largeNextWordsOn && llamaModule != ModuleState.Installed, level = SettingLevel.ADVANCED) {
+            LargeNextWordsLibraryRow(llamaModule, settings)
+        }
+        item(visible = NextWordModel.offered && largeNextWordsOn, level = SettingLevel.ADVANCED) {
+            LargeNextWordsModelRow(settings)
         }
         item(level = SettingLevel.STANDARD) {
             ToggleSetting(

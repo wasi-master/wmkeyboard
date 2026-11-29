@@ -422,6 +422,14 @@ class SuggestionEngine(
             retuneGlide()
         }
 
+    /**
+     * What a slower model expects after the sentence so far, set when its
+     * answer lands and read only while that sentence stands. Next words
+     * alone: ranking, corrections and phrases never read it.
+     */
+    @Volatile
+    var largeNextWords: LargeNextWords? = null
+
     /** The conditioning the model is read under; see [setSentenceContext]. */
     @Volatile
     private var contextField: ContextField = ContextField.OTHER
@@ -7016,8 +7024,9 @@ class SuggestionEngine(
      * unfiltered: what [nextWords] offers on an empty buffer, and what
      * [carryFollowers] keeps on the strip once letters are typed. Empty with
      * no word before. [personal] keeps the user's own pairs and triples,
-     * contacts and the context model, leaving out skip-grams, the corpus pack
-     * and the seed pairs.
+     * contacts, the context model and [largeNextWords], leaving out
+     * skip-grams, the corpus pack and the seed pairs. [large] false leaves
+     * [largeNextWords] out too.
      */
     private fun followerOrder(
         previousWord: String?,
@@ -7025,6 +7034,7 @@ class SuggestionEngine(
         previousWord3: String?,
         limit: Int,
         personal: Boolean = false,
+        large: Boolean = true,
     ): LinkedHashSet<String> {
         val prev = previousWord?.lowered() ?: return LinkedHashSet()
         val ordered = LinkedHashSet<String>()
@@ -7067,6 +7077,10 @@ class SuggestionEngine(
                 ordered.addAll(userLexicon.skip2Followers(prev3, limit))
             }
         }
+        // The larger model's, when it has answered for this sentence: behind
+        // the user's own habits like the context model's, which it beat on
+        // sentences neither had seen.
+        if (large) largeNextWords?.let { ordered.addAll(it.after(sentence, prev)) }
         // The context model's likeliest next words: after the user's own
         // habits, which know this user, and before the corpus pack, which it
         // reads the same text as and reads further back into the sentence.
@@ -7186,7 +7200,9 @@ class SuggestionEngine(
         }
         val carried = (
             shown.asSequence() + followerOrder(
-                previousWord, previousWord2, previousWord3, FOLLOWER_POOL, personal = reach.carryPersonalOnly,
+                previousWord, previousWord2, previousWord3, FOLLOWER_POOL,
+                // The larger model's words ride along only where they were shown.
+                personal = reach.carryPersonalOnly, large = false,
             ).asSequence()
             )
             .filter { val k = WordKey.of(it); k.length > key.length && k.startsWith(key) }

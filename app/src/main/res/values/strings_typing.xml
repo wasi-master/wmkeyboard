@@ -101,6 +101,19 @@
     <string name="typing_phrase_completion_subtitle">Offer the next few words as one chip</string>
     <string name="typing_phrase_completion_info">After a space, the strip can offer two or three words at once: words you have typed after the last ones at least three times, or, with the context model downloaded, words it is sure of. Tap the chip to type them all.</string>
 
+    <string name="typing_large_next_words_title">SmolLM2 next words</string>
+    <string name="typing_large_next_words_subtitle">Experimental: a much larger model predicts the next word in English. Needs a 101 MB model and llama.cpp.</string>
+    <string name="typing_large_next_words_info">SmolLM2-135M, a language model by Hugging Face, reads your sentence after each word and adds its guesses to the next-word suggestions. Your own habits still come first. It runs on this device with llama.cpp, so nothing you type leaves the phone. The usual suggestions show right away, and a late answer is left out, so chips do not change as you reach for them. It only predicts in English, and only the next word: it does not change corrections. A word it put on the strip stays there while you type its first letters, like any other suggestion. It uses about 170 MB of memory and more battery. It stops while power saving is on or the phone is under heavy load, and does not run on phones with little memory. This setting is off by default.</string>
+    <string name="typing_large_next_words_library_missing">SmolLM2 runs on llama.cpp, which is not on this phone yet.</string>
+    <string name="typing_large_next_words_library_installing">Downloading llama.cpp…</string>
+    <string name="typing_large_next_words_library_failed">llama.cpp did not download.</string>
+    <string name="typing_large_next_words_model_title">SmolLM2-135M model</string>
+    <string name="typing_large_next_words_model_missing">Not downloaded, <xliff:g id="size" example="101 MB">%1$s</xliff:g></string>
+    <string name="typing_large_next_words_model_downloading">Downloading: <xliff:g id="done" example="12 MB">%1$s</xliff:g> of <xliff:g id="total" example="101 MB">%2$s</xliff:g></string>
+    <string name="typing_large_next_words_model_ready">Downloaded, <xliff:g id="size" example="101 MB">%1$s</xliff:g></string>
+    <string name="typing_large_next_words_model_failed">The model did not download.</string>
+    <string name="typing_large_next_words_delete_desc">Delete the SmolLM2 model</string>
+
     <string name="typing_whole_phrases_title">Read whole phrases</string>
     <string name="typing_whole_phrases_subtitle">Fix a phrase typed with its spaces missed or on the wrong key</string>
     <string name="typing_whole_phrases_info">Autocorrect reads the taps of what you typed as a whole, not one word at a time: where each tap landed, a letter left out, doubled or swapped, a space bar tap that caught b or n instead, and how likely each word is after the ones before it. So yhebsamebperson becomes the same person, and a word with two or three keys a little wide is still found. It runs when you press space or a mark, and it leaves a word alone when nothing reads clearly better than what you typed. Once the next word lands, it reads the word before again with that word in sight, so live on London becomes live in London. The Autocorrect confidence slider moves its bar too. Off fixes one word at a time as before.</string>
