@@ -4153,6 +4153,32 @@ val MediaGridSpacingRange = 0..12
  */
 enum class SearchResultTap { MENU, INSERT, OPEN }
 
+/** The two places the Wikipedia tool can look: wikipedia.org, or the offline files the user added (#1589). */
+enum class WikiPlace { ONLINE, FILES }
+
+/**
+ * Where a Wikipedia search looks, and in which order (#1589). With two
+ * places the second is asked when the first fails or finds nothing.
+ */
+enum class WikiSource(private val order: List<WikiPlace>) {
+    ONLINE(listOf(WikiPlace.ONLINE)),
+    ONLINE_THEN_FILES(listOf(WikiPlace.ONLINE, WikiPlace.FILES)),
+    FILES_THEN_ONLINE(listOf(WikiPlace.FILES, WikiPlace.ONLINE)),
+    FILES(listOf(WikiPlace.FILES)),
+    ;
+
+    /**
+     * The places to ask, in order. [hasFiles] is whether a file is there to
+     * search: without one only Wikipedia is left, except that [FILES] never
+     * goes online. The offline build ([offlineBuild]) never can.
+     */
+    fun places(hasFiles: Boolean, offlineBuild: Boolean): List<WikiPlace> = when {
+        offlineBuild -> listOf(WikiPlace.FILES)
+        this == FILES || hasFiles -> order
+        else -> listOf(WikiPlace.ONLINE)
+    }
+}
+
 /**
  * Tavily's `search_depth` (#879). [apiValue] is the word its API takes.
  * Advanced costs two credits a search and the rest one; the two fast depths
@@ -4202,6 +4228,8 @@ data class WebSearchSettings(
     val wikiLanguage: String = "en",
     /** Insert Wikipedia links as `[Title](url)` instead of the bare URL. */
     val wikiLinksMarkdown: Boolean = false,
+    /** Where the encyclopedia tool looks (#1589). The same as [WikiSource.ONLINE] until a file is added. */
+    val wikiSource: WikiSource = WikiSource.ONLINE_THEN_FILES,
 )
 
 data class KeyboardSettings(
@@ -15100,6 +15128,7 @@ class SettingsRepository(private val context: Context) {
         private val SEARCH_SEARX_CATEGORIES = stringPreferencesKey("search_searx_categories")
         private val WIKI_LANGUAGE = stringPreferencesKey("wiki_language")
         private val WIKI_LINKS_MARKDOWN = booleanPreferencesKey("wiki_links_markdown")
+        private val WIKI_SOURCE = stringPreferencesKey("wiki_source")
         // Tab-separated (symbols are single graphemes; some are commas).
         private val SYMBOL_RECENTS = stringPreferencesKey("symbol_recents")
         private val SYMBOL_OVERRIDES = stringPreferencesKey("symbol_overrides")
@@ -18183,6 +18212,7 @@ class SettingsRepository(private val context: Context) {
             wikiLanguage = p[WIKI_LANGUAGE] ?: defaults.webSearch.wikiLanguage,
             wikiLinksMarkdown = p[WIKI_LINKS_MARKDOWN]
                 ?: defaults.webSearch.wikiLinksMarkdown,
+            wikiSource = WikiSource.entries.firstOrNull { it.name == p[WIKI_SOURCE] } ?: defaults.webSearch.wikiSource,
         )
 
     private fun readBarOrder(p: Preferences, defaults: KeyboardSettings) =
@@ -29061,6 +29091,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setWikiLinksMarkdown(value: Boolean) =
         editPrefs { it[WIKI_LINKS_MARKDOWN] = value }
+
+    suspend fun setWikiSource(value: WikiSource) =
+        editPrefs { it[WIKI_SOURCE] = value.name }
 
     /** Pushes one symbol to the front of the recents row (capped, deduped). */
     suspend fun addSymbolRecent(symbol: String) =

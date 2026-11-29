@@ -471,7 +471,7 @@ class ZimFile private constructor(
             when (kind and COMPRESSION) {
                 COMPRESSION_XZ -> Xz.decompressStream(input, sink, MAX_CLUSTER)
                 COMPRESSION_ZSTD -> Zstd.decompressFrame(input, sink, MAX_CLUSTER.toLong())
-                // Zlib and bzip2 were dropped from the format in 2009.
+                // Zlib and bzip2 were only in early versions of the format.
                 else -> throw ZimFormatException("Compression ${kind and COMPRESSION} is not supported")
             }
         } catch (_: BlobDone) {

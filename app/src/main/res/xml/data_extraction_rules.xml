@@ -83,6 +83,8 @@
         <exclude domain="sharedpref" path="wm_calendar_link.xml" />
         <!-- Whether WM Notes may read and change the notes: this phone's choice. -->
         <exclude domain="sharedpref" path="wm_notes_link.xml" />
+        <!-- The Wikipedia tool's offline files: where they are on this phone. -->
+        <exclude domain="sharedpref" path="zim_library.xml" />
     </cloud-backup>
 
     <device-transfer>
@@ -123,5 +125,7 @@
         <exclude domain="sharedpref" path="wm_calendar_link.xml" />
         <!-- Whether WM Notes may read and change the notes: this phone's choice. -->
         <exclude domain="sharedpref" path="wm_notes_link.xml" />
+        <!-- The Wikipedia tool's offline files: where they are on this phone. -->
+        <exclude domain="sharedpref" path="zim_library.xml" />
     </device-transfer>
 </data-extraction-rules>

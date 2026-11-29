@@ -996,7 +996,7 @@
     <string name="tooldetail_wiki_markdown_info">Links from the Wikipedia tool are typed in Markdown, as [Title](address), instead of the plain address. Use this in apps that format Markdown. This setting is off by default.</string>
     <!-- [Title](url) is Markdown syntax and must stay as it is. -->
     <string name="tooldetail_wiki_markdown_subtitle">Insert links as [Title](url) instead of the plain address</string>
-    <string name="tooldetail_wiki_info">The searches and the article text come from the free APIs of wikipedia.org, only while you use the tool.</string>
+    <string name="tooldetail_wiki_info">The searches and the article text come from the free APIs of wikipedia.org, only while you use the tool, or from your own offline files. A search in the offline files uses no connection.</string>
 
     <!-- Special symbols tool. -->
     <string name="tooldetail_symbols_recents_group">Recents</string>

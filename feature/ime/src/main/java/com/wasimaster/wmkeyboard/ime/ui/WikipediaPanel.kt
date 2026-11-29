@@ -24,6 +24,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -49,7 +50,11 @@ import com.wasimaster.wmkeyboard.common.R as CommonR
 import com.wasimaster.wmkeyboard.ime.KeyboardUiState
 import com.wasimaster.wmkeyboard.ime.PanelMode
 import com.wasimaster.wmkeyboard.ime.R
+import com.wasimaster.wmkeyboard.core.netlog.OfflineBuild
+import com.wasimaster.wmkeyboard.core.settings.WikiPlace
 import com.wasimaster.wmkeyboard.core.tools.WikipediaClient
+import com.wasimaster.wmkeyboard.core.tools.zim.ZimLibrary
+import com.wasimaster.wmkeyboard.ime.WikiTarget
 import com.wasimaster.wmkeyboard.ime.WikiUi
 import com.wasimaster.wmkeyboard.ime.aichat.AskAiContext
 
@@ -72,7 +77,8 @@ internal fun WikipediaPanelHost(
     onClose: () -> Unit,
     onQueryTap: () -> Unit,
     onRetry: () -> Unit,
-    onOpen: (String) -> Unit,
+    onSearchIn: (WikiPlace) -> Unit,
+    onOpen: (WikiTarget) -> Unit,
     onBack: () -> Unit,
     onLoadLinks: () -> Unit,
     onLoadFull: () -> Unit,
@@ -104,6 +110,7 @@ internal fun WikipediaPanelHost(
             expanded = expanded,
             onExpand = { expanded = !expanded },
             onRetry = onRetry,
+            onSearchIn = onSearchIn,
             onOpen = onOpen,
             onBack = onBack,
             onLoadLinks = onLoadLinks,
@@ -124,7 +131,8 @@ internal fun WikipediaBoxPanel(
     state: KeyboardUiState,
     onQueryTap: () -> Unit,
     onRetry: () -> Unit,
-    onOpen: (String) -> Unit,
+    onSearchIn: (WikiPlace) -> Unit,
+    onOpen: (WikiTarget) -> Unit,
     onBack: () -> Unit,
     onLoadLinks: () -> Unit,
     onLoadFull: () -> Unit,
@@ -151,6 +159,7 @@ internal fun WikipediaBoxPanel(
                 expanded = false,
                 onExpand = null,
                 onRetry = onRetry,
+                onSearchIn = onSearchIn,
                 onOpen = onOpen,
                 onBack = onBack,
                 onLoadLinks = onLoadLinks,
@@ -174,7 +183,8 @@ private fun WikipediaPanel(
     /** Grows or shrinks it; null where there is no growing (the floating box, #1265). */
     onExpand: (() -> Unit)?,
     onRetry: () -> Unit,
-    onOpen: (String) -> Unit,
+    onSearchIn: (WikiPlace) -> Unit,
+    onOpen: (WikiTarget) -> Unit,
     onBack: () -> Unit,
     onLoadLinks: () -> Unit,
     onLoadFull: () -> Unit,
@@ -186,9 +196,7 @@ private fun WikipediaPanel(
         if (state.mediaSearchActive) return@Column
 
         when (val wiki = state.wiki) {
-            WikiUi.Idle -> WikiMessage(
-                stringResource(R.string.ime_wiki_idle_info, state.settings.webSearch.wikiLanguage),
-            )
+            WikiUi.Idle -> WikiMessage(wikiIdleText(state))
             WikiUi.Loading -> WikiMessage(stringResource(CommonR.string.common_loading))
             is WikiUi.Error -> Column(
                 Modifier.fillMaxSize(),
@@ -203,12 +211,25 @@ private fun WikipediaPanel(
                     modifier = Modifier.padding(horizontal = 24.dp),
                 )
                 Spacer(Modifier.height(8.dp))
-                ToolPanelChip(stringResource(CommonR.string.common_retry)) { onRetry() }
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    ToolPanelChip(stringResource(CommonR.string.common_retry)) { onRetry() }
+                    wiki.other?.let { WikiPlaceChip(it, onSearchIn) }
+                }
             }
             is WikiUi.SearchResults -> {
                 if (wiki.results.isEmpty()) {
                     // An offline Wikipedia such as Kiwix may have it (#970).
-                    WikiMessage(stringResource(R.string.ime_wiki_no_results_empty, wiki.query), lookupWord = wiki.query)
+                    WikiMessage(
+                        stringResource(
+                            if (wiki.place == WikiPlace.FILES) {
+                                R.string.ime_wiki_no_results_files_empty
+                            } else {
+                                R.string.ime_wiki_no_results_empty
+                            },
+                            wiki.query,
+                        ),
+                        lookupWord = wiki.query,
+                    ) { wiki.other?.let { WikiPlaceChip(it, onSearchIn) } }
                 } else {
                     // Published from inside this branch, so the panel-local tab
                     // state never has to be hoisted to say what is on screen.
@@ -217,7 +238,7 @@ private fun WikipediaPanel(
                         count = wiki.results.size,
                         columns = 1,
                         onActivate = { index ->
-                            wiki.results.getOrNull(index)?.let { onOpen(it.title) }
+                            wiki.results.getOrNull(index)?.let(onOpen)
                         },
                     )
                     val focused = state.focusedIndex()
@@ -234,7 +255,7 @@ private fun WikipediaPanel(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clip(RoundedCornerShape(8.dp))
-                                    .clickable { onOpen(result.title) }
+                                    .clickable { onOpen(result) }
                                     .focusRing(index == focused, RoundedCornerShape(8.dp))
                                     .padding(horizontal = 6.dp, vertical = 6.dp),
                             ) {
@@ -257,6 +278,14 @@ private fun WikipediaPanel(
                                 }
                             }
                         }
+                        // Last, since the focus ring goes by the results' places in the list.
+                        wiki.other?.let { other ->
+                            item {
+                                Row(Modifier.padding(horizontal = 6.dp, vertical = 8.dp)) {
+                                    WikiPlaceChip(other, onSearchIn)
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -266,7 +295,6 @@ private fun WikipediaPanel(
                 onExpand = onExpand,
                 wiki = wiki,
                 markdownLinks = state.settings.webSearch.wikiLinksMarkdown,
-                lang = state.settings.webSearch.wikiLanguage,
                 onBack = onBack,
                 onOpen = onOpen,
                 onLoadLinks = onLoadLinks,
@@ -287,9 +315,8 @@ private fun WikiArticle(
     /** Grows or shrinks it; null where there is no growing (the floating box, #1265). */
     onExpand: (() -> Unit)?,
     markdownLinks: Boolean,
-    lang: String,
     onBack: () -> Unit,
-    onOpen: (String) -> Unit,
+    onOpen: (WikiTarget) -> Unit,
     onLoadLinks: () -> Unit,
     onLoadFull: () -> Unit,
     onInsert: (String) -> Unit,
@@ -309,14 +336,27 @@ private fun WikiArticle(
     // link when links are inserted as markdown, else with the bare address.
     val quoteMarkdown = stringResource(R.string.ime_wiki_quote_markdown)
     val quotePlain = stringResource(R.string.ime_wiki_quote_plain)
-    val quote = remember(wiki.summary, markdownLinks, quoteMarkdown, quotePlain) {
+    // An article of an offline file names its file, and has an address only
+    // when the file gives one (#1589).
+    val quoteSaved = stringResource(
+        when {
+            wiki.summary.url.isBlank() -> R.string.ime_wiki_quote_saved
+            markdownLinks -> R.string.ime_wiki_quote_saved_markdown
+            else -> R.string.ime_wiki_quote_saved_plain
+        },
+    )
+    val quote = remember(wiki.summary, wiki.source, markdownLinks, quoteMarkdown, quotePlain, quoteSaved) {
         { passage: String ->
-            String.format(
-                if (markdownLinks) quoteMarkdown else quotePlain,
-                passage.trim(),
-                wiki.summary.title,
-                wiki.summary.url,
-            )
+            if (wiki.source != null) {
+                String.format(quoteSaved, passage.trim(), wiki.summary.title, wiki.source, wiki.summary.url)
+            } else {
+                String.format(
+                    if (markdownLinks) quoteMarkdown else quotePlain,
+                    passage.trim(),
+                    wiki.summary.title,
+                    wiki.summary.url,
+                )
+            }
         }
     }
     val context = LocalContext.current
@@ -418,9 +458,10 @@ private fun WikiArticle(
             AskAiChip(askLabel) { AskAiContext.wikipedia(wiki.summary, wiki.fullText) }
             CopyTextChip {
                 // Formulas written out in Unicode: a text field cannot typeset TeX (#937).
-                WikipediaClient.plainMath(
+                val text = WikipediaClient.plainMath(
                     (wiki.fullText?.takeIf { it.isNotBlank() } ?: wiki.summary.extract).trim(),
-                ) + "\n\n" + wiki.summary.url
+                )
+                if (wiki.summary.url.isBlank()) text else text + "\n\n" + wiki.summary.url
             }
             // The article in an offline reader such as Kiwix or Aard 2 (#970).
             LookupAppChip { wiki.summary.title }
@@ -435,8 +476,10 @@ private fun WikiArticle(
                         ToolPanelChip(stringResource(R.string.ime_wiki_insert_summary_action)) {
                             if (wiki.summary.extract.isNotBlank()) onInsert(wiki.summary.extract)
                         }
-                        ToolPanelChip(stringResource(R.string.ime_wiki_insert_link_action)) {
-                            onInsert(linkText)
+                        if (wiki.summary.url.isNotBlank()) {
+                            ToolPanelChip(stringResource(R.string.ime_wiki_insert_link_action)) {
+                                onInsert(linkText)
+                            }
                         }
                         ToolPanelChip(stringResource(R.string.ime_wiki_insert_title_action)) {
                             onInsert(wiki.summary.title)
@@ -497,18 +540,18 @@ private fun WikiArticle(
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                 ) {
                     items(wiki.links.size) { index ->
-                        val title = wiki.links[index]
+                        val link = wiki.links[index]
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(8.dp))
-                                .clickable { onOpen(title) }
+                                .clickable { onOpen(link) }
                                 .focusRing(index == focused, RoundedCornerShape(8.dp))
                                 .padding(horizontal = 6.dp, vertical = 5.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(
-                                title,
+                                link.title,
                                 color = kb.modifierKeyText,
                                 fontSize = 13.sp,
                                 maxLines = 1,
@@ -516,9 +559,13 @@ private fun WikiArticle(
                                 modifier = Modifier.weight(1f),
                             )
                             ToolPanelChip(stringResource(R.string.ime_wiki_insert_action)) {
-                                val url = com.wasimaster.wmkeyboard.core.tools.WikipediaClient
-                                    .articleUrl(title, lang)
-                                onInsert(if (markdownLinks) "[$title]($url)" else url)
+                                onInsert(
+                                    when {
+                                        link.url.isBlank() -> link.title
+                                        markdownLinks -> "[${link.title}](${link.url})"
+                                        else -> link.url
+                                    },
+                                )
                             }
                         }
                     }
@@ -576,8 +623,36 @@ private fun WikiArticle(
     }
 }
 
+/** What the panel says before a search: where one will look (#1589). */
 @Composable
-private fun WikiMessage(text: String, lookupWord: String? = null) {
+private fun wikiIdleText(state: KeyboardUiState): String {
+    val context = LocalContext.current
+    val changes by ZimLibrary.changes.collectAsState()
+    val hasFiles = remember(changes) { ZimLibrary.hasEnabled(context) }
+    val search = state.settings.webSearch
+    return when {
+        search.wikiSource.places(hasFiles, OfflineBuild.isThisBuild).first() == WikiPlace.ONLINE ->
+            stringResource(R.string.ime_wiki_idle_info, search.wikiLanguage)
+        hasFiles -> stringResource(R.string.ime_wiki_idle_files_info)
+        else -> stringResource(R.string.ime_wiki_idle_no_files_info)
+    }
+}
+
+/** Runs the search again in [place]. */
+@Composable
+private fun WikiPlaceChip(place: WikiPlace, onSearchIn: (WikiPlace) -> Unit) {
+    ToolPanelChip(
+        stringResource(
+            when (place) {
+                WikiPlace.ONLINE -> R.string.ime_wiki_search_online_action
+                WikiPlace.FILES -> R.string.ime_wiki_search_files_action
+            },
+        ),
+    ) { onSearchIn(place) }
+}
+
+@Composable
+private fun WikiMessage(text: String, lookupWord: String? = null, action: @Composable () -> Unit = {}) {
     Column(
         Modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -590,6 +665,12 @@ private fun WikiMessage(text: String, lookupWord: String? = null) {
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(horizontal = 24.dp),
         )
-        if (lookupWord != null) LookupAppChip(Modifier.padding(top = 8.dp)) { lookupWord }
+        Row(
+            modifier = Modifier.padding(top = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            action()
+            if (lookupWord != null) LookupAppChip { lookupWord }
+        }
     }
 }

@@ -32,6 +32,7 @@ import com.wasimaster.wmkeyboard.app.media.MusicApps
 import com.wasimaster.wmkeyboard.app.launcher.LauncherAppIcons
 import com.wasimaster.wmkeyboard.app.launcher.LauncherCombos
 import com.wasimaster.wmkeyboard.core.settings.SearchResultTap
+import com.wasimaster.wmkeyboard.core.settings.WikiSource
 import com.wasimaster.wmkeyboard.core.settings.PrivacyShadeSettings
 import com.wasimaster.wmkeyboard.core.settings.PrivacyShadeStyle
 import com.wasimaster.wmkeyboard.core.settings.LauncherOpenMode
@@ -3676,7 +3677,22 @@ internal fun ToolDetailSettings(
                 stringResource(R.string.tooldetail_options_group),
                 info = stringResource(R.string.tooldetail_wiki_info),
             ) {
-                item {
+                item(visible = !OfflineBuild.isThisBuild, waitsOnSetting = false) {
+                    ChoiceSetting(
+                        R.string.tooldetail_wiki_source_title,
+                        subtitle = stringResource(R.string.tooldetail_wiki_source_subtitle),
+                        options = listOf(
+                            WikiSource.ONLINE to stringResource(R.string.tooldetail_wiki_source_online),
+                            WikiSource.ONLINE_THEN_FILES to stringResource(R.string.tooldetail_wiki_source_online_files),
+                            WikiSource.FILES_THEN_ONLINE to stringResource(R.string.tooldetail_wiki_source_files_online),
+                            WikiSource.FILES to stringResource(R.string.tooldetail_wiki_source_files),
+                        ),
+                        selected = settings.watch { it.webSearch.wikiSource },
+                        default = SettingsDefaults.webSearch.wikiSource,
+                        info = stringResource(R.string.tooldetail_wiki_source_info),
+                    ) { scope.launch { repository.setWikiSource(it) } }
+                }
+                item(visible = !OfflineBuild.isThisBuild, waitsOnSetting = false) {
                     TextFieldSetting(
                         label = stringResource(R.string.tooldetail_wiki_language_label),
                         value = settings.watch { it.webSearch.wikiLanguage },
@@ -3709,6 +3725,7 @@ internal fun ToolDetailSettings(
                     }
                 }
             }
+            ZimFilesGroup()
         }
         ToolbarTool.SYMBOLS -> {
             SettingsGroup(

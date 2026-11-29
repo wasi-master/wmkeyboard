@@ -384,12 +384,12 @@ fun toolOpensScreen(tool: ToolbarTool): Boolean = when (tool) {
  * network's too, so the servers on the user's own Wi-Fi (Home Assistant, KDE
  * Connect, a nearby phone) are as far off as the web.
  *
- * Tools with an offline half stay: translate and the dictionary read
- * imported files, the AI tools run a local model, GIFs read offline packs,
+ * Tools with an offline half stay: translate, the dictionary and Wikipedia
+ * read imported files, the AI tools run a local model, GIFs read offline packs,
  * and the currency converter takes rates copied in a browser (#1590).
  */
 val NetworkOnlyTools: Set<ToolbarTool> = setOf(
-    ToolbarTool.WEATHER, ToolbarTool.WEB_SEARCH, ToolbarTool.IMAGE_SEARCH, ToolbarTool.WIKIPEDIA,
+    ToolbarTool.WEATHER, ToolbarTool.WEB_SEARCH, ToolbarTool.IMAGE_SEARCH,
     ToolbarTool.HOME_ASSISTANT, ToolbarTool.KDE_CONNECT, ToolbarTool.SEND_FILES,
     ToolbarTool.MUSIC_ID, ToolbarTool.SPEED_TEST,
 )

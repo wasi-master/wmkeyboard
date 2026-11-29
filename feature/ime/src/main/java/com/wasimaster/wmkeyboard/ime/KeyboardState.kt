@@ -1937,24 +1937,47 @@ data class DeepLWriteUi(
     val error: String? = null,
 )
 
+/**
+ * An article the Wikipedia panel can open: on Wikipedia by its [title], or in
+ * one of the offline files when [saved] says where (#1589). [url] is its page
+ * on the web, or blank for one whose file does not say.
+ */
+data class WikiTarget(
+    val title: String,
+    val url: String,
+    val description: String = "",
+    val saved: com.wasimaster.wmkeyboard.core.tools.zim.ZimArticleRef? = null,
+)
+
 /** Wikipedia panel state, owned by the service (it does the fetching). */
 sealed interface WikiUi {
     /** Nothing searched yet — the panel opens into its search box. */
     data object Idle : WikiUi
     data object Loading : WikiUi
-    data class Error(val message: String) : WikiUi
+
+    /** [other] is the place the same search can be tried in instead, or null (#1589). */
+    data class Error(
+        val message: String,
+        val other: com.wasimaster.wmkeyboard.core.settings.WikiPlace? = null,
+    ) : WikiUi
+
+    /** [place] is where [results] are from, and [other] as in [Error]. */
     data class SearchResults(
-        val results: List<com.wasimaster.wmkeyboard.core.tools.WikipediaClient.SearchResult>,
+        val results: List<WikiTarget>,
         val query: String,
+        val place: com.wasimaster.wmkeyboard.core.settings.WikiPlace,
+        val other: com.wasimaster.wmkeyboard.core.settings.WikiPlace? = null,
     ) : WikiUi
     /**
      * One article: summary always present; [links] and [fullText] load
      * lazily when their tab is first opened. [canGoBack] returns to the
-     * search results this article came from.
+     * search results this article came from. An article of an offline file
+     * has all three from the start, and [source] names the file.
      */
     data class Article(
         val summary: com.wasimaster.wmkeyboard.core.tools.WikipediaClient.Summary,
-        val links: List<String>? = null,
+        val source: String? = null,
+        val links: List<WikiTarget>? = null,
         val fullText: String? = null,
         val loadingExtra: Boolean = false,
         val canGoBack: Boolean = false,

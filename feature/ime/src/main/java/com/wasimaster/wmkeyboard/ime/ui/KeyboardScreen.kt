@@ -634,6 +634,8 @@ import com.wasimaster.wmkeyboard.ime.StripOfferAction
 import com.wasimaster.wmkeyboard.ime.ZawgyiOffer
 import com.wasimaster.wmkeyboard.ime.WordMenuAction
 import com.wasimaster.wmkeyboard.ime.WordMenuFacts
+import com.wasimaster.wmkeyboard.core.settings.WikiPlace
+import com.wasimaster.wmkeyboard.ime.WikiTarget
 import com.wasimaster.wmkeyboard.core.settings.WordMenuItem
 import com.wasimaster.wmkeyboard.ime.PluginPanelUi
 import com.wasimaster.wmkeyboard.ime.ModifierState
@@ -1682,7 +1684,8 @@ fun KeyboardScreen(
     onImageResultLink: (ImageResult) -> Unit = {},
     translateCallbacks: TranslateCallbacks = TranslateCallbacks(),
     grammarCallbacks: GrammarCallbacks = GrammarCallbacks(),
-    onWikiOpen: (String) -> Unit = {},
+    onWikiOpen: (WikiTarget) -> Unit = {},
+    onWikiSearchIn: (WikiPlace) -> Unit = {},
     onWikiBack: () -> Unit = {},
     onWikiLoadLinks: () -> Unit = {},
     onWikiLoadFull: () -> Unit = {},
@@ -1916,6 +1919,7 @@ fun KeyboardScreen(
                 translateCallbacks = translateCallbacks,
                 grammarCallbacks = grammarCallbacks,
                 onWikiOpen = onWikiOpen,
+                onWikiSearchIn = onWikiSearchIn,
                 onWikiBack = onWikiBack,
                 onWikiLoadLinks = onWikiLoadLinks,
                 onWikiLoadFull = onWikiLoadFull,
@@ -17067,7 +17071,8 @@ private fun KeyboardBody(
     onImageResultLink: (ImageResult) -> Unit,
     translateCallbacks: TranslateCallbacks,
     grammarCallbacks: GrammarCallbacks,
-    onWikiOpen: (String) -> Unit,
+    onWikiOpen: (WikiTarget) -> Unit,
+    onWikiSearchIn: (WikiPlace) -> Unit,
     onWikiBack: () -> Unit,
     onWikiLoadLinks: () -> Unit,
     onWikiLoadFull: () -> Unit,
@@ -18129,6 +18134,7 @@ private fun KeyboardBody(
                     onQueryTap = onMediaQueryTap,
                     onRetry = onMediaRetry,
                     onOpen = onWikiOpen,
+                    onSearchIn = onWikiSearchIn,
                     onBack = onWikiBack,
                     onLoadLinks = onWikiLoadLinks,
                     onLoadFull = onWikiLoadFull,

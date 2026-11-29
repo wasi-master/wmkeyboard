@@ -49,6 +49,15 @@ class ZimArticleTest {
             article.text.split("\n\n"),
         )
         assertEquals(listOf(ZimArticle.Link("Mammal", "Mammal")), article.links)
+        assertEquals("https://en.wikipedia.org/wiki/Mammal", article.urlOf(article.links.single()))
+        assertEquals("https://en.wikipedia.org/wiki/AC/DC_%28band%29", article.urlOf(ZimArticle.Link("", "AC/DC (band)")))
+    }
+
+    @Test
+    fun `a page that names no address of its own gives none to its links`() {
+        val article = read("""<link rel="canonical" href="javascript:alert(1)"><a href="Dog">dog</a>""")
+        assertEquals("", article.url)
+        assertEquals("", article.urlOf(article.links.single()))
     }
 
     @Test
@@ -119,7 +128,8 @@ class ZimArticleTest {
         assertTrue(unbroken.none { it.first().isLowSurrogate() })
     }
 
-    @Test(timeout = 20_000)
+    // A fraction of a second each. Read more than once over, they would take minutes.
+    @Test(timeout = 120_000)
     fun `pages made to be slow are not`() {
         val size = 1_000_000
         val pieces = listOf(

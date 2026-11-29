@@ -10,6 +10,21 @@
     <string name="ime_wiki_search_active_hint">Search Wikipedia. Press enter to search</string>
     <!-- %1$s is the Wikipedia language code, for example "en". -->
     <string name="ime_wiki_idle_info">Search for a subject on <xliff:g id="language_code" example="en">%1$s</xliff:g>.wikipedia.org. Read the summary, open the links, and insert text or the address of the article.</string>
+    <!-- In place of ime_wiki_idle_info while the tool looks in the offline files first (ZIM files the user added). -->
+    <string name="ime_wiki_idle_files_info">Search your offline files. Type how the title of an article starts: the words inside the articles are not searched.</string>
+    <!-- The same, with no file to search. -->
+    <string name="ime_wiki_idle_no_files_info">There is no offline file to search. Add one in Settings › Tools › Wikipedia.</string>
+    <!-- Under the empty result of a search in the offline files. -->
+    <string name="ime_wiki_no_results_files_empty">No article in your offline files starts with “<xliff:g id="query" example="Bangla">%1$s</xliff:g>”. Only titles are searched, not the words inside the articles.</string>
+    <!-- Chips that run the same search in the other place. -->
+    <string name="ime_wiki_search_online_action">Search Wikipedia online</string>
+    <string name="ime_wiki_search_files_action">Search offline files</string>
+    <!-- Under a result of an offline file found by another name: %1$s is that name, %2$s the file. -->
+    <string name="ime_wiki_saved_redirect">Redirected from <xliff:g id="name" example="NYC">%1$s</xliff:g> · <xliff:g id="file" example="Wikipedia, 2026-10-15">%2$s</xliff:g></string>
+    <!-- Quoting an article of an offline file: passage, title, file. With its address, or with none. -->
+    <string name="ime_wiki_quote_saved_markdown">\"%1$s\" (from [%2$s](%4$s), %3$s)</string>
+    <string name="ime_wiki_quote_saved_plain">\"%1$s\" (%2$s, %3$s, %4$s)</string>
+    <string name="ime_wiki_quote_saved">\"%1$s\" (%2$s, %3$s)</string>
     <string name="ime_wiki_no_summary_empty">This article has no summary.</string>
     <string name="ime_wiki_links_empty">This article has no links to other articles.</string>
     <!-- %1$s is what the user searched for. -->

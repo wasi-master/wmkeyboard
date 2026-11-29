@@ -784,7 +784,10 @@ import com.wasimaster.wmkeyboard.core.tools.scoreTypingTest
 import com.wasimaster.wmkeyboard.core.tools.settledKeystrokes
 import com.wasimaster.wmkeyboard.core.tools.typingConfigKey
 import com.wasimaster.wmkeyboard.core.tools.typingConfigLabel
+import com.wasimaster.wmkeyboard.core.settings.WikiPlace
 import com.wasimaster.wmkeyboard.core.tools.WikipediaClient
+import com.wasimaster.wmkeyboard.core.tools.zim.ZimArticleRef
+import com.wasimaster.wmkeyboard.core.tools.zim.ZimLibrary
 import com.wasimaster.wmkeyboard.core.tools.CalendarSystems
 import com.wasimaster.wmkeyboard.core.tools.WeatherClient
 import com.wasimaster.wmkeyboard.core.tools.WeatherInfo
@@ -7791,6 +7794,7 @@ open class WMKeyboardService : InputMethodService() {
                 translateCallbacks = translateCallbacks,
                 grammarCallbacks = grammarCallbacks,
                 onWikiOpen = ::onWikiOpen,
+                onWikiSearchIn = ::onWikiSearchIn,
                 onWikiBack = ::onWikiBack,
                 onWikiLoadLinks = ::onWikiLoadLinks,
                 onWikiLoadFull = ::onWikiLoadFull,
@@ -9367,6 +9371,7 @@ open class WMKeyboardService : InputMethodService() {
                 onImageResult = { result -> boxField(open = result.contextUrl.ifEmpty { result.imageUrl }) { onImageResultSelect(result) } },
                 onOpenToolSettings = ::openToolSettings,
                 onWikiOpen = ::onWikiOpen,
+                onWikiSearchIn = ::onWikiSearchIn,
                 onWikiBack = ::onWikiBack,
                 onWikiLoadLinks = ::onWikiLoadLinks,
                 onWikiLoadFull = ::onWikiLoadFull,
@@ -31487,7 +31492,11 @@ open class WMKeyboardService : InputMethodService() {
             },
             unitLast = state.settings.unitConvertLast,
             compoundUnits = state.settings.compoundUnits,
-            enabledTools = usableTools(state.settings),
+            // With no connection and no offline file, Wikipedia has nothing to
+            // answer "who is …" with (#1589).
+            enabledTools = usableTools(state.settings).let { tools ->
+                if (OfflineBuild.isThisBuild && !ZimLibrary.hasEnabled(this)) tools - ToolbarTool.WIKIPEDIA else tools
+            },
             keywordOverrides = state.settings.toolKeywords,
             keywordScripts = state.settings.toolKeywordScripts,
             caseSensitiveKeywords = state.settings.toolKeywordCase,
@@ -46234,48 +46243,118 @@ open class WMKeyboardService : InputMethodService() {
             t.message?.takeIf { it.isNotBlank() } ?: getString(fallbackRes)
         }
 
-    private fun runWikiSearch(query: String) {
+    /** [requestErrorText], which also knows what can be wrong with an offline file (#1589). */
+    private fun wikiErrorText(t: Throwable, @StringRes fallbackRes: Int): String =
+        ZimLibrary.messageOf(t)?.let { getString(it) } ?: requestErrorText(t, fallbackRes)
+
+    /** The last Wikipedia search, to run again in the other place (#1589). */
+    private var wikiQuery = ""
+
+    /** Searches where the setting says, in its order, or in [place] alone. */
+    private fun runWikiSearch(query: String, place: WikiPlace? = null) {
         if (query.isBlank()) return
         wikiJob?.cancel()
+        wikiQuery = query
         _uiState.update { it.copy(wiki = WikiUi.Loading) }
         wikiJob = serviceScope.launch {
-            val lang = _uiState.value.settings.webSearch.wikiLanguage
-            val result = withContext(Dispatchers.IO) {
-                runCatching { WikipediaClient.search(query, lang) }
-            }
-            _uiState.update {
-                it.copy(
-                    wiki = result.fold(
-                        onSuccess = { r -> WikiUi.SearchResults(r, query) },
-                        onFailure = { e ->
-                            WikiUi.Error(requestErrorText(e, R.string.ime_service_search_error))
-                        },
-                    ),
+            val search = _uiState.value.settings.webSearch
+            val found = withContext(Dispatchers.IO) {
+                val places = search.wikiSource.places(
+                    hasFiles = ZimLibrary.hasEnabled(this@WMKeyboardService),
+                    offlineBuild = OfflineBuild.isThisBuild,
                 )
+                searchWiki(query, search.wikiLanguage, places, place) { isActive }
             }
+            _uiState.update { it.copy(wiki = found) }
         }
     }
 
+    /**
+     * The first of [places] that finds something, or [only] that one of them
+     * (#1589). One that fails or finds nothing hands over to the next; with
+     * none left the first failure is shown, else that nothing was found.
+     */
+    private fun searchWiki(
+        query: String,
+        lang: String,
+        places: List<WikiPlace>,
+        only: WikiPlace?,
+        alive: () -> Boolean,
+    ): WikiUi {
+        val asked = if (only == null) places else listOf(only)
+        val left = places.firstOrNull { it !in asked }
+        var failure: Throwable? = null
+        for (place in asked) {
+            val result = runCatching {
+                when (place) {
+                    WikiPlace.ONLINE -> WikipediaClient.search(query, lang).map {
+                        WikiTarget(it.title, WikipediaClient.articleUrl(it.title, lang), it.description)
+                    }
+                    WikiPlace.FILES -> ZimLibrary.search(this, query, alive).map { found ->
+                        val description = found.matched
+                            ?.let { getString(R.string.ime_wiki_saved_redirect, it, found.source) }
+                            ?: found.source
+                        WikiTarget(found.title, "", description, found.article)
+                    }
+                }
+            }
+            val targets = result.getOrDefault(emptyList())
+            if (targets.isNotEmpty()) {
+                return WikiUi.SearchResults(targets, query, place, other = places.firstOrNull { it != place })
+            }
+            failure = failure ?: result.exceptionOrNull()
+        }
+        return failure?.let { WikiUi.Error(wikiErrorText(it, R.string.ime_service_search_error), left) }
+            ?: WikiUi.SearchResults(emptyList(), query, asked.last(), left)
+    }
+
+    /** The same search in the other place (#1589). */
+    fun onWikiSearchIn(place: WikiPlace) {
+        vibrate()
+        runWikiSearch(wikiQuery, place)
+    }
+
+    /** An article of an offline file, read whole: its three tabs come from the one page. */
+    private fun savedWikiArticle(ref: ZimArticleRef, maxLinks: Int): WikiUi.Article {
+        val opened = ZimLibrary.open(this, ref, maxLinks)
+        val article = opened.article
+        return WikiUi.Article(
+            summary = WikipediaClient.Summary(
+                title = article.title,
+                description = opened.source,
+                // Formulas are typeset in the full article only (#937).
+                extract = WikipediaClient.plainMath(article.lead),
+                url = article.url,
+            ),
+            source = opened.source,
+            links = article.links.map {
+                WikiTarget(it.title, article.urlOf(it), saved = ZimArticleRef(opened.ref.file, it.path))
+            },
+            fullText = article.text,
+        )
+    }
+
     /** Search result or article link tapped: load that article's summary. */
-    fun onWikiOpen(title: String) {
+    fun onWikiOpen(target: WikiTarget) {
         vibrate()
         (_uiState.value.wiki as? WikiUi.SearchResults)?.let { wikiLastResults = it }
         wikiJob?.cancel()
         _uiState.update { it.copy(wiki = WikiUi.Loading) }
         wikiJob = serviceScope.launch {
-            val lang = _uiState.value.settings.webSearch.wikiLanguage
+            val settings = _uiState.value.settings
             val result = withContext(Dispatchers.IO) {
-                runCatching { WikipediaClient.summary(title, lang) }
+                runCatching {
+                    target.saved?.let { savedWikiArticle(it, settings.toolLimits.wikiLinkLimit) }
+                        ?: WikiUi.Article(WikipediaClient.summary(target.title, settings.webSearch.wikiLanguage))
+                }
             }
             _uiState.update {
                 it.copy(
                     wiki = result.fold(
-                        onSuccess = { s ->
-                            WikiUi.Article(s, canGoBack = wikiLastResults != null)
-                        },
+                        onSuccess = { article -> article.copy(canGoBack = wikiLastResults != null) },
                         onFailure = { e ->
                             WikiUi.Error(
-                                requestErrorText(e, R.string.ime_service_wiki_article_error),
+                                wikiErrorText(e, R.string.ime_service_wiki_article_error),
                             )
                         },
                     ),
@@ -46302,7 +46381,7 @@ open class WMKeyboardService : InputMethodService() {
                         article.summary.title,
                         lang,
                         _uiState.value.settings.toolLimits.wikiLinkLimit,
-                    )
+                    ).map { WikiTarget(it, WikipediaClient.articleUrl(it, lang)) }
                 }
             }
             _uiState.update { state ->

@@ -2027,6 +2027,15 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Per-language subdomain — Free-text code, default en; drives search, summary, links and article
     - Markdown link insertion — Off by default; [Title](url) instead of a bare URL
     - Back arrow returns to the results list — Not to a blank search
+    - Offline files `RARE` — Reads Kiwix's ZIM files where they were saved, through a lasting read grant; nothing copied, no library needed (#1589)
+      - Own reader in Kotlin — Formats 5 and 6 in all their title lists (header list, titleOrdered v0 and v1, or paths alone), zstd, xz and plain clusters, 64-bit offsets; no GPL code, so no libzim and no Xapian full-text search
+      - Search by the start of the title — Upper and lower case alike, by binary search; redirects shown as the article they lead to; an exact title first
+      - Where to search — Wikipedia only, Wikipedia then files (default), files then Wikipedia, or files only, which never goes online; a chip runs the search in the other place
+      - Read as text — Lead as the summary, headings, lists, tables as lines, typeset formulas, links to other articles of the file; scripts never run, pictures not shown
+      - Untrusted input — Offsets and counts checked against the file, 8 redirects, 32 MB a cluster, 8 MB an article; a bad file is an error in the panel
+      - Opened per search — Closed straight after, so an SD card can be taken out; a moved, deleted or unreadable file says so on its row
+      - Replace, reorder, switch off, remove — Replace is how a newer edition goes in; Remove never deletes the file
+      - In the offline build — Where it is the tool's only source, and "who is …" chips wait for a file
   - Currency converter `RARE` — Live fiat rates plus cryptocurrency
     - Five fiat sources with fallback chain — ExchangeRate-API (default), Frankfurter, AllRatesToday, Coinbase, jsDelivr currency-api (with its Cloudflare mirror); F-Droid starts from currency-api then Frankfurter, and coins from currency-api alone
     - Fetch rates as you type — Off on F-Droid, where a currency chip reads "Get the rate" and fetches nothing until it is tapped
@@ -2409,7 +2418,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
 | Clock: alarms to the minute | Alarms and reminders special access (Android 12+); without it alarms still ring, possibly some minutes late |
 | Clock: ring screen over the lock screen | full-screen intent access (Android 14+); without it the ring is a notification |
 | Clock: alarms after a reboot | re-armed when the keyboard next starts; no RECEIVE_BOOT_COMPLETED |
-| Wikipedia and Dictionary | network; keyless public APIs |
+| Wikipedia and Dictionary | network, keyless public APIs, or files on the phone: ZIM files for Wikipedia, offline dictionaries for Dictionary |
 | GIF and Sticker | network for the KLIPY/GIPHY providers; local packs work offline |
 | Camera tool | needs CAMERA permission, granted through a trampoline activity; shared with OCR and QR scan |
 | Calendar events | read needs calendar permission from the panel's Allow button; saving, editing and deleting ask for write on the first save |

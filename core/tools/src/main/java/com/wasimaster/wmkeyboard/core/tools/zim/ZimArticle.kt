@@ -1,6 +1,7 @@
 package com.wasimaster.wmkeyboard.core.tools.zim
 
 import java.io.ByteArrayOutputStream
+import java.net.URLEncoder
 import java.util.Locale
 
 /**
@@ -20,6 +21,13 @@ class ZimArticle(
 ) {
     /** Another article of the same file. */
     data class Link(val title: String, val path: String)
+
+    /** [link]'s page on the web, made the way a wiki makes its addresses; blank when this page's own is no wiki's. */
+    fun urlOf(link: Link): String {
+        val wiki = url.substringBefore("/wiki/", "")
+        if (wiki.isEmpty()) return ""
+        return "$wiki/wiki/" + URLEncoder.encode(link.path.replace(' ', '_'), "UTF-8").replace("%2F", "/")
+    }
 
     companion object {
         /**

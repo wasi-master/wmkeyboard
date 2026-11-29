@@ -1,6 +1,6 @@
 ---
 title: "Search, Wikipedia & dictionary"
-description: "Web and image search, a three-tab Wikipedia reader, and instant word definitions: four lookup tools built into the keyboard."
+description: "Web and image search, a three-tab Wikipedia reader that also works offline, and instant word definitions: four lookup tools built into the keyboard."
 sidebar:
   order: 9
 ---
@@ -126,6 +126,34 @@ When the phone has an app that looks words up, such as Kiwix with a Wikipedia fi
 
 Once you've opened an article from a results list, a back arrow appears and returns you to those results instead of a blank search. The idle screen puts it simply, with `en` swapped for whichever language you've set below: "Search for a subject on en.wikipedia.org. Read the summary, open the links, and insert text or the address of the article."
 
+### Reading Wikipedia offline
+
+The tool can also read Wikipedia with no connection, from a ZIM file. ZIM is the format the free [Kiwix](https://kiwix.org) project publishes Wikipedia in, along with Wiktionary, Wikivoyage and many other sites. You download a file once, in your browser, and the keyboard reads it. You don't need the Kiwix app.
+
+To add a file:
+
+1. Open <SettingsPath path="Tools / Wikipedia / Offline files" /> and press **Get files**. It lists the [Kiwix library](https://library.kiwix.org/) and Kiwix's [plain list of Wikipedia files](https://download.kiwix.org/zim/wikipedia/). Open one in your browser, or copy its address for another device.
+2. Pick a file and download it to the phone or its SD card. Check its size first: the whole of a large Wikipedia takes many gigabytes. Kiwix names the kinds of file. **maxi** files have whole articles with their pictures, **nopic** files leave out the pictures, and **mini** files have only the start of each article. The keyboard shows no pictures, so a nopic file gives it as much as a maxi one in less space. There are also smaller files on one subject.
+3. Press **Add** and pick the file.
+
+The file stays where you saved it. It isn't copied, so it takes no extra space, and the keyboard only ever reads it. Leave it where it is: Android lets the keyboard keep reading that one file in that one place. If you move it, delete it or take its SD card out, its row says that it can't be opened, and so does a search when there's no other file to look in. Adding the file again from its new place puts it back in its row. Some cloud drives only send a file from start to end, or don't let other apps keep access to it. The keyboard tells you when that happens, and the file works once it's saved on the phone.
+
+Each file's row shows its description, language, date, size and number of articles, and the creator and licence it names. The switch leaves a file out of searches without removing it. The row's menu has:
+
+- **Replace with another file**: puts another file in this one's place.
+- **Move up** and **Move down**: files are searched from top to bottom.
+- **Remove from the list**: stops using the file. The file itself isn't deleted. Swiping the row does the same.
+
+**Updating a file.** Kiwix makes a new edition of most files from time to time. How often depends on the file. The keyboard doesn't check for new ones, so compare the date on the row with the one in the Kiwix library. To update, download the new file, choose **Replace with another file** on the old one's row, pick the new file, then delete the old one in your file manager. If a newer file takes the place of the old one under the same name, the keyboard reads its details again the next time you open this page.
+
+**Searching goes by title, not by full text.** A search in the offline files finds the articles whose title *starts* with what you type. It doesn't look at the words inside the articles, so `einstein` finds *Einstein field equations*, and finds *Albert Einstein* only in a file that has *Einstein* as another name for him, as Wikipedia's usually do. An article found by another name shows the name under its title. Capital and small letters are the same, and accents count. An article named in full comes first, and a search shows up to about 40. The word index inside a ZIM file can only be read with GPL software, which the keyboard, being MIT-licensed, can't include.
+
+The article opens in the same three tabs, with the same **Copy**, **Insert**, **Quote** and **Ask AI**. The line under the title names the file and its date. **Summary** is what comes before the first heading, and **Links** lists the article's links to other articles of the file, in the order they appear. Formulas are typeset in **Full article**. Pictures, info boxes, references and navigation boxes are left out, and tables become lines of text. The page's scripts are never run. The browser button and the link chips appear only when the page gives its address on the web. Opening that address, or asking the AI about the article, can use the connection. Reading the article doesn't.
+
+**Where to search** decides where a search goes. With an offline file added and nothing changed, it goes to Wikipedia first, and to your files when Wikipedia can't be reached or finds nothing. A chip under the results searches the other place instead. The [offline build](/privacy/offline/#offline-wikipedia) searches only the files.
+
+Two kinds of file don't work: those split into parts (`.zimaa`, `.zimab`…), which have to be joined first, and very old ones, from before version 5 of the format. An article whose page is larger than 8 MB doesn't open. A file that's damaged or not fully downloaded is refused when you add it, or shows an error when you open the damaged article. It can't stop the keyboard.
+
 ### Asking the AI about an article
 
 With the [AI tool](/tools/ai/) on, an **Ask AI** chip sits next to the tabs, beside **Copy**. It opens the AI panel's [chat](/tools/ai-chat/) on a new conversation with the article attached: the full article when you've opened that tab, otherwise the summary, along with its title, description and address. The keys come up under the message box so you can type your question straight away, or pick **Explain simply**, **Summarise** or **Hard words** to start one for you. Nothing is sent until you send it.
@@ -138,11 +166,13 @@ To ask about one part, long-press a word in the summary or in a paragraph of the
 
 - **Turn on**: already on.
 - **Icon colour**: only shown if colorful tool icons are on globally.
-- **Wikipedia language**: a free-text subdomain code (`en`, `bn`, `de`, `fr`, `es`…), defaulting to **`en`**. It changes which language's Wikipedia every request in the tool reads from. Search, summaries, links, and the full article all follow it.
+- **Where to search**: **Wikipedia only**, **Wikipedia, then offline files** (the default), **Offline files, then Wikipedia** or **Offline files only**. With two places, the second is searched when the first can't be reached or finds nothing. Until you add an [offline file](#reading-wikipedia-offline), the first three all search Wikipedia. **Offline files only** never goes online, with or without a file. The offline build doesn't show this row or **Wikipedia language**.
+- **Wikipedia language**: a free-text subdomain code (`en`, `bn`, `de`, `fr`, `es`…), defaulting to **`en`**. It changes which language's Wikipedia every request in the tool reads from. Search, summaries, links, and the full article all follow it. An offline file is in the language of the file.
 - **Markdown links**: off by default. Turn it on to insert links as `[Title](url)` instead of a bare URL, in both the Summary tab's "Insert link" chip and every Links-tab chip.
 - **Links per article**: how many outgoing links the Links tab lists, from 50 to 500 and defaulting to **200**. A long article can have hundreds, and anything past your number is cut.
+- **Offline files**: your ZIM files, and where to add them. See [Reading Wikipedia offline](#reading-wikipedia-offline).
 
-The settings page's caption: "The searches and the article text come from the free APIs of wikipedia.org, only while you use the tool." No API key is needed anywhere in this tool. It calls Wikipedia's free public REST and MediaWiki APIs directly.
+The settings page's caption: "The searches and the article text come from the free APIs of wikipedia.org, only while you use the tool, or from your own offline files. A search in the offline files uses no connection." No API key is needed anywhere in this tool. It calls Wikipedia's free public REST and MediaWiki APIs directly.
 
 ## Looking up definitions
 

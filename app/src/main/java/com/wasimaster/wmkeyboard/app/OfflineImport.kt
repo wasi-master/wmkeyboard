@@ -300,6 +300,11 @@ object OfflineImport {
             uris.forEachIndexed { index, uri ->
                 val name = displayName(context, uri)
                 onFile(name)
+                // Gigabytes that are read where they are, never copied (#1589).
+                if (name.endsWith(".zim", ignoreCase = true)) {
+                    outcomes += Outcome(name, false, R.string.offline_import_zim)
+                    return@forEachIndexed
+                }
                 val dir = File(staging, index.toString()).apply { mkdirs() }
                 val staged = runCatching { stage(context, uri, File(dir, name)) }.getOrElse {
                     outcomes += failure(name, it)

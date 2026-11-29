@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The Wikipedia tool's offline files: ZIM files, as Kiwix publishes them, that
+  the user picks and the keyboard reads where they are. "ZIM" and "Kiwix" are
+  names and stay as they are.
+-->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="tooldetail_wiki_source_title">Where to search</string>
+    <string name="tooldetail_wiki_source_subtitle">On Wikipedia, in your offline files, or both</string>
+    <string name="tooldetail_wiki_source_info">With two places, the second is searched when the first cannot be reached or finds nothing. A chip under the results runs the same search in the other place. With Offline files only, this tool never goes online. Until you add an offline file, the other three choices all search Wikipedia.</string>
+    <string name="tooldetail_wiki_source_online">Wikipedia only</string>
+    <string name="tooldetail_wiki_source_online_files">Wikipedia, then offline files</string>
+    <string name="tooldetail_wiki_source_files_online">Offline files, then Wikipedia</string>
+    <string name="tooldetail_wiki_source_files">Offline files only</string>
+
+    <!-- Said by Import downloaded files, which would have copied the file. -->
+    <string name="offline_import_zim">This is an offline file for the Wikipedia tool. Add it in Settings › Tools › Wikipedia, which reads it where it is.</string>
+
+    <string name="tooldetail_wiki_files_group">Offline files</string>
+    <string name="tooldetail_wiki_files_info">Read Wikipedia and other sites with no connection, from the ZIM files that Kiwix publishes. A file stays where you saved it and is not copied, so it takes no extra space. Keep it there: if you move or delete it, the tool cannot read it any more.\n\nA search finds the articles whose title starts with what you type. It does not look at the words inside the articles. The text of an article is shown, without its pictures. Kiwix makes a new edition of most files now and then. To update one, download the new file, use Replace on the old one\'s menu, and delete the old file in your file manager.</string>
+    <string name="tooldetail_wiki_files_add_title">Add an offline file</string>
+    <string name="tooldetail_wiki_files_add_subtitle">Pick a ZIM file saved on the phone or its SD card</string>
+    <string name="tooldetail_wiki_files_adding">Reading the file…</string>
+    <string name="tooldetail_wiki_files_get_action">Get files</string>
+    <string name="tooldetail_wiki_files_links_title">Where to get offline files</string>
+    <string name="tooldetail_wiki_files_links_body">Kiwix publishes Wikipedia and many other sites as ZIM files, free of charge. Your browser opens the page and downloads the file. The whole of a large Wikipedia takes many gigabytes. A file with “nopic” in its name leaves out the pictures, which the keyboard does not show anyway, and one with “mini” has only the start of each article. When the download is done, come back here and add the file.</string>
+    <string name="tooldetail_wiki_files_links_library">Kiwix library</string>
+    <string name="tooldetail_wiki_files_links_list">Wikipedia files, as a plain list</string>
+    <!-- Title of the message when a picked file could not be added; the reason is under it. -->
+    <string name="tooldetail_wiki_files_failed_title">The file was not added</string>
+    <!-- %1$s is the number of articles, already written the way the language writes numbers. -->
+    <plurals name="tooldetail_wiki_files_articles">
+        <item quantity="one"><xliff:g id="count" example="1">%1$s</xliff:g> article</item>
+        <item quantity="other"><xliff:g id="count" example="6,900,000">%1$s</xliff:g> articles</item>
+    </plurals>
+    <string name="tooldetail_wiki_files_more_desc">More for <xliff:g id="file" example="Wikipedia">%1$s</xliff:g></string>
+    <string name="tooldetail_wiki_files_replace">Replace with another file</string>
+    <string name="tooldetail_wiki_files_up">Move up</string>
+    <string name="tooldetail_wiki_files_down">Move down</string>
+    <string name="tooldetail_wiki_files_remove">Remove from the list</string>
+    <string name="tooldetail_wiki_files_remove_desc">Remove <xliff:g id="file" example="Wikipedia">%1$s</xliff:g> from the list</string>
+</resources>

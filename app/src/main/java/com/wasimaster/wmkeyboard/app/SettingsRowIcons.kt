@@ -1938,6 +1938,8 @@ internal object SettingsRowIcons {
         put(R.string.tooldetail_grammar_clarity_title) { Icons.Outlined.Visibility }
         put(R.string.tooldetail_grammar_engagement_title) { Icons.Outlined.AutoAwesome }
         put(R.string.tooldetail_grammar_delivery_title) { Icons.Outlined.Campaign }
+        put(R.string.tooldetail_wiki_source_title) { Icons.Outlined.TravelExplore }
+        put(R.string.tooldetail_wiki_files_add_title) { Icons.Outlined.FolderOpen }
         put(R.string.tooldetail_wiki_markdown_title) { Icons.Outlined.Link }
         put(R.string.tooldetail_wiki_link_limit_title) { Icons.Outlined.Numbers }
         put(R.string.tooldetail_chips_nav_title) { Icons.Outlined.Calculate }

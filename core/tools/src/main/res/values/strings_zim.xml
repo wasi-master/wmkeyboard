@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Offline files for the Wikipedia tool (ZIM files, as Kiwix publishes them):
+  why one cannot be added, searched or read. Shown in the panel and in the
+  tool's settings.
+-->
+<resources>
+    <string name="core_tools_zim_none">There is no offline file to search. Add one in Settings › Tools › Wikipedia.</string>
+    <string name="core_tools_zim_no_lasting_access">The app this file is in does not let other apps keep access to it. Save the file on the phone or an SD card, then pick it there.</string>
+    <string name="core_tools_zim_not_seekable">This file can only be read from start to end, which is how some cloud drives work. Save it on the phone or an SD card, then pick it there.</string>
+    <string name="core_tools_zim_not_found">This article is not in the file.</string>
+    <string name="core_tools_zim_too_large">This article is too large to open here.</string>
+    <string name="core_tools_zim_damaged">The keyboard cannot read this file. It is not a ZIM file, or it is damaged or not fully downloaded.</string>
+    <string name="core_tools_zim_unavailable">The file cannot be opened. It may have been moved or deleted, or the SD card it is on is not in the phone. If it is somewhere else now, open Settings › Tools › Wikipedia and use Replace.</string>
+</resources>
