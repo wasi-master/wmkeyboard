@@ -15,6 +15,7 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -1097,6 +1098,11 @@ internal fun EventCard(
 /**
  * A day with nothing on, every few hours (#1368): "6 AM ☀️ 18°  9 AM ⛅ 21° …"
  * at the Weather tool's place. A tap opens the Weather panel on the day.
+ *
+ * A plain row that scrolls, not a LazyRow: the agenda asks each day for its
+ * intrinsic height, to run the rail down beside it, and a lazy list throws
+ * when it is asked. Opening the agenda on a free day took the keyboard down
+ * with it (#1599). There are only ever a few hours to draw.
  */
 @Composable
 internal fun DayForecastStrip(
@@ -1109,18 +1115,19 @@ internal fun DayForecastStrip(
     val feedback = LocalKeyPressFeedback.current
     val zone = remember { java.util.TimeZone.getDefault() }
     val description = stringResource(R.string.ime_calendar_day_forecast_desc, com.wasimaster.wmkeyboard.ime.ui.forecastPlaceLabel(forecast.place))
-    LazyRow(
+    Row(
         modifier = modifier
             .clip(kb.cardShape())
             .semantics { contentDescription = description }
             .clickable {
                 feedback()
                 onClick()
-            },
+            }
+            .horizontalScroll(rememberScrollState())
+            .padding(horizontal = 4.dp, vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
-        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 4.dp),
     ) {
-        itemsIndexed(forecast.hours) { _, hour ->
+        forecast.hours.forEach { hour ->
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
                     CalendarText.time(com.wasimaster.wmkeyboard.core.tools.calendar.EventTimes.minuteOfDay(hour.timeMillis, zone), hour24),
