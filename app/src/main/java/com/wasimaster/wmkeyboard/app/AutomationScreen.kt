@@ -88,7 +88,7 @@ private fun ExportGroup(repository: SettingsRepository, automation: AutomationSe
                     ?: stringResource(R.string.automation_export_folder_none),
             ) { pick.launch(null) }
         }
-        item(visible = shown && automation.exportLog.isEmpty()) {
+        item(visible = shown && automation.exportLog.isEmpty(), waitsOnSetting = automation.exportLog.isEmpty()) {
             WmRow(stringResource(R.string.automation_export_log_none))
         }
         for (record in automation.exportLog) {

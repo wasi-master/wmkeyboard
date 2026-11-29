@@ -529,7 +529,11 @@ internal fun peekHiddenRows(entries: List<SettingsGroupScope.Entry>): List<Setti
     val peeked = remember { mutableStateListOf<Int>() }
     val probing = SettingsHighlight.centre && SettingsHighlight.target != 0
     if (!probing && peeked.isEmpty()) return entries
-    val hidden = entries.indices.filter { entries[it].conditional && !entries[it].visible }
+    // Only rows a setting hides: one this build or phone cannot have is not
+    // safe to compose even to ask its name (#1608).
+    val hidden = entries.indices.filter { i ->
+        entries[i].let { it.conditional && !it.visible && it.waitsOnSetting }
+    }
     // Shown by its own setting now: an ordinary row again.
     SideEffect { peeked.removeAll { it !in hidden } }
     if (probing) {

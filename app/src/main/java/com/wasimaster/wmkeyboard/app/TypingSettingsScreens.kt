@@ -1024,7 +1024,7 @@ internal fun TypingWritingSettings(
                 if (it) PunctuationModelDownloadManager.start(filesDir)
             }
         }
-        item(visible = smartPunctuationOn && PunctuationModelCatalog.variants.size > 1, level = SettingLevel.STANDARD) {
+        item(visible = smartPunctuationOn && PunctuationModelCatalog.variants.size > 1, level = SettingLevel.STANDARD, waitsOnSetting = PunctuationModelCatalog.variants.size > 1) {
             // Which size to fetch; the choice is the marker the download
             // manager keeps, not a setting, the way the context model's is.
             val filesDir = context.filesDir
@@ -1604,7 +1604,7 @@ internal fun TypingSuggestionsSettings(
                 default = SettingsDefaults.suggestionSources.inlineEmojiSearch,
             ) { scope.launch { repository.setInlineEmojiSearch(it) } }
         }
-        item(visible = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R, level = SettingLevel.STANDARD) {
+        item(visible = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R, level = SettingLevel.STANDARD, waitsOnSetting = false) {
             ToggleSetting(
                 R.string.typing_inline_autofill_title,
                 stringResource(R.string.typing_inline_autofill_subtitle),
@@ -1613,7 +1613,7 @@ internal fun TypingSuggestionsSettings(
                 default = SettingsDefaults.suggestionSources.inlineAutofill,
             ) { scope.launch { repository.setInlineAutofill(it) } }
         }
-        item(visible = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P, level = SettingLevel.STANDARD) {
+        item(visible = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P, level = SettingLevel.STANDARD, waitsOnSetting = false) {
             ToggleSetting(
                 R.string.typing_password_manager_chip_title,
                 stringResource(R.string.typing_password_manager_chip_subtitle),
@@ -1622,7 +1622,7 @@ internal fun TypingSuggestionsSettings(
                 default = SettingsDefaults.suggestionSources.passwordManagerChip,
             ) { scope.launch { repository.setPasswordManagerChip(it) } }
         }
-        item(visible = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P, level = SettingLevel.ADVANCED) {
+        item(visible = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P, level = SettingLevel.ADVANCED, waitsOnSetting = false) {
             ToggleSetting(
                 R.string.typing_password_manager_chip_wm_pass_title,
                 stringResource(R.string.typing_password_manager_chip_wm_pass_subtitle),
@@ -1631,7 +1631,7 @@ internal fun TypingSuggestionsSettings(
                 default = SettingsDefaults.suggestionSources.passwordManagerChipWmPassTool,
             ) { scope.launch { repository.setPasswordManagerChipWmPassTool(it) } }
         }
-        item(visible = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R, level = SettingLevel.STANDARD) {
+        item(visible = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R, level = SettingLevel.STANDARD, waitsOnSetting = false) {
             ToggleSetting(
                 R.string.typing_smart_replies_title,
                 stringResource(R.string.typing_smart_replies_subtitle),

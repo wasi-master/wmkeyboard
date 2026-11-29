@@ -103,7 +103,7 @@ internal fun ClipboardShelvesGroup(
             }
         }
         // The order the switcher lists them in, after the main clipboard.
-        item(visible = shelves.size > 1) {
+        item(visible = shelves.size > 1, waitsOnSetting = false) {
             ReorderSetting(
                 title = stringResource(R.string.clipboard_named_order_title),
                 dialogTitle = stringResource(R.string.clipboard_named_order_title),

@@ -563,10 +563,10 @@ internal fun UpdateSettings(settings: LiveSettings) {
         // While the move to every language runs, the state is that move's, and
         // the App language row above draws it. Drawn here too it would say
         // "Download the update" about something that is not one.
-        item(visible = !switching) { UpdateRow(state, updater, settings) }
+        item(visible = !switching, waitsOnSetting = false) { UpdateRow(state, updater, settings) }
         // Opens under the row above when a release turns up, and folds away
         // when it has been installed or the move to every language takes over.
-        item(visible = releaseUrl != null) { shownUrl[0]?.let { ReleasePageRow(it) } }
+        item(visible = releaseUrl != null, waitsOnSetting = false) { shownUrl[0]?.let { ReleasePageRow(it) } }
         item {
             ToggleSetting(
                 R.string.update_row_auto_check_title,
@@ -593,7 +593,7 @@ internal fun UpdateSettings(settings: LiveSettings) {
                 info = stringResource(R.string.update_row_prompts_info),
             )
         }
-        item(visible = updater.supportsPrereleases) {
+        item(visible = updater.supportsPrereleases, waitsOnSetting = false) {
             ToggleSetting(
                 R.string.update_row_prereleases_title,
                 stringResource(R.string.update_row_prereleases_subtitle),

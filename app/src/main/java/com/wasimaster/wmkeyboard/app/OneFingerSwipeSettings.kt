@@ -63,7 +63,7 @@ internal fun OneFingerSwipeSettings(
                 ) { picking = direction }
             }
         }
-        item(visible = on && bound.isNotEmpty()) {
+        item(visible = on && bound.isNotEmpty(), waitsOnSetting = false) {
             NavRow(
                 R.string.typing_one_finger_reset_title,
                 stringResource(R.string.typing_one_finger_reset_subtitle),

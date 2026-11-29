@@ -94,7 +94,7 @@ internal fun FingerSwipeSettings(
                 ) { picking = swipe }
             }
         }
-        item(visible = on && bound.isNotEmpty()) {
+        item(visible = on && bound.isNotEmpty(), waitsOnSetting = false) {
             NavRow(
                 R.string.typing_finger_swipes_reset_title,
                 stringResource(R.string.typing_finger_swipes_reset_subtitle),

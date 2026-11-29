@@ -78,7 +78,7 @@ internal fun AiMemoryScreen(repository: SettingsRepository, settings: LiveSettin
                 default = SettingsDefaults.ai.memory.enabled,
             ) { scope.launch { repository.setAiMemoryEnabled(it) } }
         }
-        item(visible = on && !OfflineBuild.isThisBuild) {
+        item(visible = on && !OfflineBuild.isThisBuild, waitsOnSetting = !OfflineBuild.isThisBuild) {
             ToggleSetting(
                 R.string.toolai_memory_cloud_title,
                 stringResource(R.string.toolai_memory_cloud_subtitle),

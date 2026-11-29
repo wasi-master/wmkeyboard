@@ -220,7 +220,7 @@ internal fun FloatingButtonSettingsScreen(
                 if (on && !overlayGranted) askOverlay()
             }
         }
-        item(visible = button.enabled && !overlayGranted) {
+        item(visible = button.enabled && !overlayGranted, waitsOnSetting = false) {
             NavRow(
                 R.string.layout_summon_button_permission_title,
                 subtitle = stringResource(R.string.layout_summon_button_permission_subtitle),
@@ -229,6 +229,7 @@ internal fun FloatingButtonSettingsScreen(
         item(
             visible = button.enabled && overlayGranted && button.readsScreen() &&
                 !screenReading && ChannelFeatures.SCREEN_CONTEXT,
+            waitsOnSetting = false,
         ) {
             NavRow(
                 R.string.floating_button_screen_title,
@@ -239,6 +240,7 @@ internal fun FloatingButtonSettingsScreen(
         item(
             visible = button.enabled && overlayGranted && button.pressesSystemButtons() &&
                 !systemButtons && ChannelFeatures.SYSTEM_BUTTONS,
+            waitsOnSetting = false,
         ) {
             NavRow(
                 R.string.floating_button_system_buttons_title,
@@ -246,7 +248,7 @@ internal fun FloatingButtonSettingsScreen(
             ) { askSystemButtons() }
         }
         // Ringer mode bound (#1326), Do Not Disturb access missing: no silent.
-        item(visible = button.enabled && overlayGranted && button.cyclesRinger() && !doNotDisturb) {
+        item(visible = button.enabled && overlayGranted && button.cyclesRinger() && !doNotDisturb, waitsOnSetting = false) {
             NavRow(
                 R.string.floating_button_do_not_disturb_title,
                 subtitle = stringResource(R.string.floating_button_do_not_disturb_subtitle),
@@ -627,7 +629,7 @@ internal fun FloatingButtonSettingsScreen(
                 info = stringResource(R.string.floating_button_haptics_info),
             ) { scope.launch { repository.setFloatingButtonHaptics(it) } }
         }
-        item(visible = button.xFraction != defaults.xFraction || button.yFraction != defaults.yFraction) {
+        item(visible = button.xFraction != defaults.xFraction || button.yFraction != defaults.yFraction, waitsOnSetting = false) {
             NavRow(
                 R.string.floating_button_reset_position_title,
                 subtitle = stringResource(R.string.floating_button_reset_position_subtitle),
@@ -635,7 +637,7 @@ internal fun FloatingButtonSettingsScreen(
         }
         // Last on the page and behind a question (#1443): it sat under the
         // menu's sliders, where a tap meant for them wiped a whole menu.
-        item(visible = button.menu != DefaultFloatingMenu) {
+        item(visible = button.menu != DefaultFloatingMenu, waitsOnSetting = false) {
             NavRow(
                 R.string.floating_button_menu_reset_title,
                 subtitle = stringResource(R.string.floating_button_menu_reset_subtitle),

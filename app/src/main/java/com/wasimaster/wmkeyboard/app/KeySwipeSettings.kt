@@ -102,7 +102,7 @@ internal fun KeySwipeSettings(
                 stringResource(R.string.typing_key_swipe_preset_subtitle),
             ) { choosingPreset = true }
         }
-        item(visible = on && swipes.isNotEmpty()) {
+        item(visible = on && swipes.isNotEmpty(), waitsOnSetting = false) {
             NavRow(
                 R.string.typing_key_swipes_reset_title,
                 stringResource(R.string.typing_key_swipes_reset_subtitle),

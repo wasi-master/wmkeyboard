@@ -89,7 +89,7 @@ internal fun ShellFeaturesGroup(repository: SettingsRepository) {
             }
         }
         item(visible = enabled) { LauncherShizukuRow() }
-        item(visible = enabled && ShellAccess.suPresent) {
+        item(visible = enabled && ShellAccess.suPresent, waitsOnSetting = ShellAccess.suPresent) {
             ToggleSetting(
                 R.string.tooldetail_launcher_root_title,
                 stringResource(R.string.tooldetail_launcher_root_subtitle),
@@ -145,7 +145,7 @@ internal fun ShellFeaturesGroup(repository: SettingsRepository) {
                 if (!granted) run { ShellGrants.allowNotificationListener(context, LISTENER_SERVICE) }
             }
         }
-        item(visible = enabled && android.os.Build.VERSION.SDK_INT >= 35) {
+        item(visible = enabled && android.os.Build.VERSION.SDK_INT >= 35, waitsOnSetting = android.os.Build.VERSION.SDK_INT >= 35) {
             val granted = remember(version) { ShellGrants.readsSensitiveNotifications(context) }
             NavRow(
                 R.string.shell_access_sensitive_codes_title,

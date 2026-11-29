@@ -121,7 +121,7 @@ internal fun ChewingEngineGroup(
 
         // For a phone that cannot download (#1006): the same file, fetched
         // elsewhere and imported here. The library has its own row in its banner.
-        item(visible = chewingOn && dataStatus != CjkDictDownloadManager.DownloadStatus.Downloaded) {
+        item(visible = chewingOn && dataStatus != CjkDictDownloadManager.DownloadStatus.Downloaded, waitsOnSetting = false) {
             OfflineImportRow(
                 subtitle = stringResource(R.string.offline_import_chewing_subtitle),
                 links = remember { listOf(OfflineLink(ChewingData.pack.fileName, ChewingData.pack.url)) },

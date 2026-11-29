@@ -416,7 +416,7 @@ internal fun AppearanceKeysSettings(
         // Drawn only once something has actually moved. Theme, font and icons
         // are excluded: they lead to their own screens and are not what "reset
         // the sliders" means. The toolbar and toolbox pages reset themselves.
-        item(visible = appearanceMoved, level = SettingLevel.STANDARD) {
+        item(visible = appearanceMoved, level = SettingLevel.STANDARD, waitsOnSetting = false) {
             ActionRow(
                 title = R.string.appearance_reset_title,
                 subtitle = stringResource(R.string.appearance_reset_subtitle),
@@ -1081,7 +1081,7 @@ internal fun AppearanceToolbarSettings(
         }
         // Drawn only once something has actually moved, like the group reset on
         // Layout & size. Which tools are pinned is not a slider and stays.
-        item(visible = toolbarMoved, level = SettingLevel.STANDARD) {
+        item(visible = toolbarMoved, level = SettingLevel.STANDARD, waitsOnSetting = false) {
             ActionRow(
                 title = R.string.appearance_toolbar_reset_title,
                 subtitle = stringResource(R.string.appearance_toolbar_reset_subtitle),
@@ -1420,7 +1420,7 @@ internal fun AppearanceToolboxSettings(
         // The grid's own order. "Reset pinned tools" restored the bar and
         // nothing restored the grid, so a bad drag session there had no way
         // back. Drawn only once the order has actually been changed.
-        item(visible = orderMoved, level = SettingLevel.STANDARD) {
+        item(visible = orderMoved, level = SettingLevel.STANDARD, waitsOnSetting = false) {
             ActionRow(
                 title = R.string.appearance_reset_toolbox_order_title,
                 subtitle = stringResource(R.string.appearance_reset_toolbox_order_subtitle),
@@ -1579,7 +1579,7 @@ internal fun AppearanceToolboxSettings(
         item(level = SettingLevel.STANDARD) { ToolboxHoldRow(repository, settings) }
         // Drawn only once something has actually moved, like the group reset on
         // Layout & size. The order of the tools has its own reset above.
-        item(visible = toolboxMoved, level = SettingLevel.STANDARD) {
+        item(visible = toolboxMoved, level = SettingLevel.STANDARD, waitsOnSetting = false) {
             ActionRow(
                 title = R.string.appearance_toolbox_reset_title,
                 subtitle = stringResource(R.string.appearance_toolbox_reset_subtitle),
@@ -2675,7 +2675,7 @@ internal fun LayoutSizeSettings(
         // Drawn only once something in the group has actually moved, like the
         // per-row reset controls: on an untouched screen it would be a button
         // that does nothing.
-        item(visible = sizingMoved, level = SettingLevel.STANDARD) {
+        item(visible = sizingMoved, level = SettingLevel.STANDARD, waitsOnSetting = false) {
             ActionRow(
                 title = R.string.layout_reset_sizing_title,
                 subtitle = stringResource(R.string.layout_reset_sizing_subtitle),

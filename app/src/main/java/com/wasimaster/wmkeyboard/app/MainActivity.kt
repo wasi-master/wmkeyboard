@@ -3947,7 +3947,7 @@ internal fun AdvancedSettings(onNavigate: (String) -> Unit) {
             ) { onNavigate("datasaver") }
         }
         // Only the F-Droid build reads the server settings, so only it links them.
-        item(visible = BuildConfig.ENABLE_FDROID) {
+        item(visible = BuildConfig.ENABLE_FDROID, waitsOnSetting = false) {
             NavRow(R.string.servers_title, stringResource(R.string.servers_subtitle), route = "servers") {
                 onNavigate("servers")
             }
@@ -4171,6 +4171,13 @@ internal class SettingsGroupScope {
      * row whose permission is already granted (#1112). Show switched-off
      * settings leaves it hidden instead of greying it in, since there is no
      * setting that would ever bring it back.
+     *
+     * Always false, then, for a row [visible] hides because this build or
+     * this version of Android cannot have it, or because the list entry its
+     * body reads is not there: such a body is not safe to compose at all, and
+     * greying it in ended the app (#1608). Where a row hides for both
+     * reasons, pass the part that is not a setting:
+     * `item(visible = on && possible, waitsOnSetting = possible)`.
      */
     fun item(
         visible: Boolean,
@@ -4319,7 +4326,14 @@ internal fun SettingsGroup(
             scope.items.map { entry ->
                 if (!tucked(entry)) return@map entry
                 val revealedAt = maxOf(entry.level, level)
-                SettingsGroupScope.Entry(entry.visible, entry.conditional, entry.key, entry.level, entry.weight) {
+                SettingsGroupScope.Entry(
+                    entry.visible,
+                    entry.conditional,
+                    entry.key,
+                    entry.level,
+                    entry.weight,
+                    entry.waitsOnSetting,
+                ) {
                     CompositionLocalProvider(LocalRevealedLevel provides revealedAt, entry.content)
                 }
             }
@@ -4351,6 +4365,7 @@ internal fun SettingsGroup(
                             key = null,
                             level = entry.level,
                             weight = entry.weight,
+                            waitsOnSetting = entry.waitsOnSetting,
                             content = entry.content,
                         ),
                     )

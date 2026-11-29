@@ -169,7 +169,7 @@ private fun StorageCategoryBody(
                         // Keyed by the item, so a deleted one closes out of its
                         // place and the rows under it slide up into the gap,
                         // where a row matched by position would jump.
-                        item(visible = stored.id !in leaving, key = stored.id) {
+                        item(visible = stored.id !in leaving, key = stored.id, waitsOnSetting = false) {
                             StorageItemRow(
                                 item = stored,
                                 accent = category.accent,

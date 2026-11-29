@@ -660,7 +660,7 @@ internal fun ToolDetailSettings(
         // over a text box of its own otherwise, its own screen for the clock,
         // the notes and the to-do list.
         val launchable = ToolLaunch.launchable(tool)
-        item(visible = launchable) {
+        item(visible = launchable, waitsOnSetting = false) {
             val context = LocalContext.current
             ActionRow(
                 R.string.tool_open_title,
@@ -676,13 +676,13 @@ internal fun ToolDetailSettings(
         }
         // Any tool with a panel can go on the home screen (#970). The clock,
         // notes and to-do list pin their own screens instead, further down.
-        item(visible = launchable && tool !in ScreenShortcutTools, level = SettingLevel.STANDARD) {
+        item(visible = launchable && tool !in ScreenShortcutTools, level = SettingLevel.STANDARD, waitsOnSetting = false) {
             ToolHomeScreenShortcutRow(tool)
         }
         // An entry of its own in the app list, and a line in the menu a press
         // and hold on the app icon opens: Tools › Shortcuts to tools has them
         // for every tool at once.
-        item(visible = launchable, level = SettingLevel.STANDARD) {
+        item(visible = launchable, level = SettingLevel.STANDARD, waitsOnSetting = false) {
             val context = LocalContext.current
             var listed by remember(tool) { mutableStateOf(ToolAppList.isShown(context, tool)) }
             ToggleSetting(
@@ -694,7 +694,7 @@ internal fun ToolDetailSettings(
                 listed = on
             }
         }
-        item(visible = launchable, level = SettingLevel.STANDARD) {
+        item(visible = launchable, level = SettingLevel.STANDARD, waitsOnSetting = false) {
             val context = LocalContext.current
             var inMenu by remember(tool) { mutableStateOf(AppIconMenu.contains(context, tool)) }
             ToggleSetting(
@@ -858,6 +858,7 @@ internal fun ToolDetailSettings(
                 item(
                     visible = ChannelFeatures.SPLIT_SCREEN_HELPER && AppLaunchModes.splitHelperApplies,
                     level = SettingLevel.ADVANCED,
+                    waitsOnSetting = false,
                 ) {
                     NavRow(
                         R.string.tooldetail_launcher_split_helper_title,
@@ -906,7 +907,7 @@ internal fun ToolDetailSettings(
                 item(level = SettingLevel.ADVANCED) {
                     LauncherShizukuRow()
                 }
-                item(visible = ShellAccess.suPresent, level = SettingLevel.ADVANCED) {
+                item(visible = ShellAccess.suPresent, level = SettingLevel.ADVANCED, waitsOnSetting = false) {
                     ToggleSetting(
                         R.string.tooldetail_launcher_root_title,
                         stringResource(R.string.tooldetail_launcher_root_subtitle),
@@ -1625,7 +1626,7 @@ internal fun ToolDetailSettings(
                         },
                     ) { scope.launch { repository.setCameraSearchWith(it) } }
                 }
-                item(visible = onWeb && !OfflineBuild.isThisBuild) {
+                item(visible = onWeb && !OfflineBuild.isThisBuild, waitsOnSetting = !OfflineBuild.isThisBuild) {
                     ChoiceSetting(
                         R.string.tooldetail_camera_search_engine_title,
                         info = stringResource(R.string.tooldetail_camera_search_engine_info),
@@ -2609,7 +2610,7 @@ internal fun ToolDetailSettings(
                 }
                 // Only a choice where ML Kit is in the build: without it
                 // zinnia is all Chinese and Japanese have.
-                item(visible = HandwritingModels.mlKitInBuild, level = SettingLevel.ADVANCED) {
+                item(visible = HandwritingModels.mlKitInBuild, level = SettingLevel.ADVANCED, waitsOnSetting = false) {
                     ToggleSetting(
                         R.string.tooldetail_handwriting_zinnia_title,
                         stringResource(R.string.tooldetail_handwriting_zinnia_subtitle),
@@ -2700,7 +2701,7 @@ internal fun ToolDetailSettings(
                 // Issue #386. Automatic rides on Android's own stylus
                 // handwriting, which only exists from Android 14; below that
                 // the row would offer a choice of one.
-                item(visible = Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                item(visible = Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE, waitsOnSetting = false) {
                     ChoiceSetting(
                         title = R.string.tooldetail_handwriting_full_screen_title,
                         subtitle = stringResource(R.string.tooldetail_handwriting_full_screen_subtitle),
@@ -3618,7 +3619,7 @@ internal fun ToolDetailSettings(
                             onClick = { openSpellCheckerSettings(context) },
                         )
                     }
-                    item(visible = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S, level = SettingLevel.ADVANCED) {
+                    item(visible = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S, level = SettingLevel.ADVANCED, waitsOnSetting = false) {
                         ToggleSetting(
                             R.string.tooldetail_grammar_no_suggestions_title,
                             stringResource(
@@ -4348,7 +4349,7 @@ internal fun ToolDetailSettings(
         item { ToolSwipeRow(repository, settings, tool, up = true) }
         item { ToolSwipeRow(repository, settings, tool, up = false) }
         // A tap that opens the tool in its floating box (#1259), for a tool that has one.
-        item(visible = tool.floats) {
+        item(visible = tool.floats, waitsOnSetting = false) {
             ToggleSetting(
                 title = R.string.tooldetail_float_on_tap_title,
                 subtitle = stringResource(R.string.tooldetail_float_on_tap_subtitle),
@@ -4359,7 +4360,7 @@ internal fun ToolDetailSettings(
             )
         }
         // This tool's box on a tap outside it (#1262), set apart from every other box's.
-        item(visible = tool.floats) {
+        item(visible = tool.floats, waitsOnSetting = false) {
             ToggleSetting(
                 title = R.string.tooldetail_box_close_outside_title,
                 subtitle = stringResource(R.string.tooldetail_box_close_outside_subtitle),
@@ -4950,7 +4951,7 @@ private fun ToolKeywordSetting(
                 ),
             ) { scope.launch { repository.setToolKeywordCaseSensitive(tool, it) } }
         }
-        item(visible = saved != defaults) {
+        item(visible = saved != defaults, waitsOnSetting = false) {
             WmRow(
                 title = stringResource(CommonR.string.common_reset_defaults),
                 subtitle = defaults.joinToString(", "),
@@ -6189,7 +6190,7 @@ private fun TrackpadMouseSettings(repository: SettingsRepository, settings: Live
         }
         // Shizuku's door, for anyone who has it: the master switch and the
         // row that gets, starts or allows it, as on the permissions page.
-        item(visible = enabled && ShellFeatures.offered) {
+        item(visible = enabled && ShellFeatures.offered, waitsOnSetting = ShellFeatures.offered) {
             ToggleSetting(
                 R.string.tooldetail_trackpad_mouse_shizuku_title,
                 stringResource(R.string.tooldetail_trackpad_mouse_shizuku_subtitle),
@@ -6200,7 +6201,7 @@ private fun TrackpadMouseSettings(repository: SettingsRepository, settings: Live
                 ShellFeatures.setEnabled(context, it)
             }
         }
-        item(visible = enabled && ShellFeatures.offered && shellOn) { LauncherShizukuRow() }
+        item(visible = enabled && ShellFeatures.offered && shellOn, waitsOnSetting = ShellFeatures.offered) { LauncherShizukuRow() }
         item(visible = enabled) {
             SliderSetting(
                 R.string.tooldetail_trackpad_pointer_speed_title,

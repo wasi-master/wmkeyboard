@@ -3276,7 +3276,7 @@ internal fun KeyLayoutEditorScreen(
                     },
                 )
             }
-            item(visible = storedExtra(band) != null) {
+            item(visible = storedExtra(band) != null, waitsOnSetting = false) {
                 WmRow(
                     title = stringResource(R.string.layout_editor_extra_row_reset),
                     leading = { Icon(Icons.Outlined.Refresh, contentDescription = null) },
@@ -3621,7 +3621,7 @@ internal fun KeyLayoutEditorScreen(
             }
         }
         selection?.let { sel ->
-            item(visible = sel.row in drawnRows.indices && drawnRows[sel.row].size > 1) {
+            item(visible = sel.row in drawnRows.indices && drawnRows[sel.row].size > 1, waitsOnSetting = false) {
                 ReorderSetting(
                     title = stringResource(
                         R.string.layout_editor_reorder_keys_title,
@@ -3676,7 +3676,7 @@ internal fun KeyLayoutEditorScreen(
         // keyboard lands anyway. The subtitle carries the warning the issue
         // asked for, and the Problems list repeats it while the flag is on.
         // `edit`, not coalesced: one deliberate flip is one undo step.
-        item(visible = layer != LayoutLayer.LETTERS || secondary, level = SettingLevel.ADVANCED) {
+        item(visible = layer != LayoutLayer.LETTERS || secondary, level = SettingLevel.ADVANCED, waitsOnSetting = false) {
             ToggleSetting(
                 R.string.layout_editor_persist_title,
                 stringResource(R.string.layout_editor_persist_subtitle),
@@ -3686,7 +3686,7 @@ internal fun KeyLayoutEditorScreen(
         }
         // Issue #588: this layer's flick arms, over the keyboard-wide switch.
         // Only on a layer that has flick keys to draw them on.
-        item(visible = layerHasFlicks, level = SettingLevel.ADVANCED) {
+        item(visible = layerHasFlicks, level = SettingLevel.ADVANCED, waitsOnSetting = false) {
             val global = settings.watch { it.layoutBehavior.flickHints }
             ToggleSetting(
                 R.string.layout_editor_flick_hints_title,
@@ -3699,7 +3699,7 @@ internal fun KeyLayoutEditorScreen(
         // Not on a secondary layout, whose one grid is the layout. A theme of
         // the user's own opens in the theme editor from here (issue #769): the
         // row named a theme and gave no way to change it.
-        item(visible = !secondary, level = SettingLevel.ADVANCED) {
+        item(visible = !secondary, level = SettingLevel.ADVANCED, waitsOnSetting = false) {
             val layerThemeId = edited.watch { it.layer(layer)?.themeId }
             val editable = layerThemeId != null && settings.watch { s ->
                 s.customThemes.flattenedThemes().any { it.id == layerThemeId }
@@ -3893,7 +3893,7 @@ internal fun KeyLayoutEditorScreen(
         }
         // A secondary layout types with the language of the layout under it,
         // so neither of these means anything on one.
-        item(visible = !secondary) {
+        item(visible = !secondary, waitsOnSetting = false) {
             WmRow(
                 title = stringResource(R.string.layout_editor_language_title),
                 icon = SettingsRowIcons[R.string.layout_editor_language_title],
@@ -3903,7 +3903,7 @@ internal fun KeyLayoutEditorScreen(
                 onClick = { languagePickerOpen = true },
             )
         }
-        item(visible = !secondary, level = SettingLevel.ADVANCED) {
+        item(visible = !secondary, level = SettingLevel.ADVANCED, waitsOnSetting = false) {
             // Null is "whatever this script normally uses", which is the right
             // answer for almost every layout; the override exists because a
             // phonetic and a direct grid for the same language differ only here.

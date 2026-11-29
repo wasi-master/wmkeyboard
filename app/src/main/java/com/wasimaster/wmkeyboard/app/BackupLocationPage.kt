@@ -194,7 +194,7 @@ internal fun BackupLocationSettings(repository: SettingsRepository, settings: Li
             }
             // A folder is storage on this device: a network condition there
             // would only ever delay a backup that costs nothing.
-            item(visible = location.type.needsNetwork) {
+            item(visible = location.type.needsNetwork, waitsOnSetting = false) {
                 ToggleSetting(
                     R.string.backup_auto_unmetered_title,
                     stringResource(R.string.backup_auto_unmetered_subtitle),

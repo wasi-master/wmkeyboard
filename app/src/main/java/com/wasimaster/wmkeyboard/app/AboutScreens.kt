@@ -2110,7 +2110,7 @@ internal fun AboutSettings(
                 onClick = { onOpenRoute(TOOL_DASHBOARD_ROUTE) },
             )
         }
-        item(visible = FeatureLibraryList.offered, level = SettingLevel.STANDARD) { FeatureLibrariesNavRow() }
+        item(visible = FeatureLibraryList.offered, level = SettingLevel.STANDARD, waitsOnSetting = false) { FeatureLibrariesNavRow() }
         item {
             NavRow(
                 R.string.import_hub_title,
@@ -2221,7 +2221,7 @@ internal fun AboutSettings(
                     englishName = nativeLanguageName("en"),
                 )
             }
-            item(visible = canDropLanguageSwitch, level = SettingLevel.ADVANCED) { KeepEnglishOnlyRow() }
+            item(visible = canDropLanguageSwitch, level = SettingLevel.ADVANCED, waitsOnSetting = false) { KeepEnglishOnlyRow() }
         }
         item(level = SettingLevel.STANDARD) {
             // The quiz answers still decide how many tools are pinned, how the
@@ -2313,7 +2313,7 @@ internal fun AboutSettings(
                 },
             )
         }
-        item(visible = !television, level = SettingLevel.ADVANCED) {
+        item(visible = !television, level = SettingLevel.ADVANCED, waitsOnSetting = false) {
             ToggleSetting(
                 R.string.about_launcher_shown_title,
                 stringResource(R.string.about_launcher_shown_subtitle),
@@ -2365,7 +2365,7 @@ internal fun AboutSettings(
     }
 
     SettingsGroup(stringResource(CommonR.string.common_share)) {
-        item(visible = !BuildConfig.ENABLE_FDROID) {
+        item(visible = !BuildConfig.ENABLE_FDROID, waitsOnSetting = false) {
             NavRow(
                 R.string.about_share_play_link,
                 PLAY_STORE_URL.removePrefix("https://"),
@@ -2373,7 +2373,7 @@ internal fun AboutSettings(
                 shareLink(context, PLAY_STORE_URL)
             }
         }
-        item(visible = !BuildConfig.ENABLE_PLAY_STORE) {
+        item(visible = !BuildConfig.ENABLE_PLAY_STORE, waitsOnSetting = false) {
             NavRow(
                 R.string.about_share_fdroid_link,
                 FDROID_URL.removePrefix("https://"),
@@ -2381,7 +2381,7 @@ internal fun AboutSettings(
                 shareLink(context, FDROID_URL)
             }
         }
-        item(visible = !BuildConfig.ENABLE_PLAY_STORE, level = SettingLevel.ADVANCED) {
+        item(visible = !BuildConfig.ENABLE_PLAY_STORE, level = SettingLevel.ADVANCED, waitsOnSetting = false) {
             NavRow(
                 R.string.about_share_github_link,
                 SOURCE_URL.removePrefix("https://"),

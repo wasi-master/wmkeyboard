@@ -2933,7 +2933,7 @@ private fun AppColorsGroup(repository: SettingsRepository, settings: LiveSetting
                 info = stringResource(R.string.theme_app_colors_style_info),
             ) { value -> scope.launch { repository.setAppColorsStyle(value) } }
         }
-        item(visible = on && picks > 0) {
+        item(visible = on && picks > 0, waitsOnSetting = false) {
             ActionRow(
                 title = R.string.theme_app_colors_reset_title,
                 subtitle = pluralStringResource(R.plurals.theme_app_colors_reset_subtitle, picks, picks),
@@ -4925,7 +4925,7 @@ private fun ThemeEditorContent(
         }
         // Likewise: somebody who never opens the online picker has no key to
         // manage. The picker's own "add a key" action reaches this screen.
-        item(visible = showServices && !OfflineBuild.isThisBuild, level = SettingLevel.STANDARD) {
+        item(visible = showServices && !OfflineBuild.isThisBuild, level = SettingLevel.STANDARD, waitsOnSetting = !OfflineBuild.isThisBuild) {
             NavRow(
                 R.string.photo_services_title,
                 subtitle = stringResource(R.string.photo_services_subtitle),
@@ -5430,7 +5430,7 @@ private fun ThemeEditorContent(
             // switch), never blurs the app: the glass shows the wallpaper instead,
             // which does not change from app to app. Said here, where the switch
             // that cannot work is (Telegram group).
-            item(visible = frost.windowBlur && !blursWindows, level = SettingLevel.ADVANCED) {
+            item(visible = frost.windowBlur && !blursWindows, level = SettingLevel.ADVANCED, waitsOnSetting = false) {
                 Text(
                     stringResource(R.string.theme_glass_window_blur_unavailable),
                     style = MaterialTheme.typography.bodySmall,
@@ -5498,7 +5498,7 @@ private fun ThemeEditorContent(
                     label = stringResource(R.string.theme_glass_wallpaper_band_label),
                 ) { band -> updateFrost { f -> f.copy(wallpaperBand = band.name) } }
             }
-            item(visible = usesWallpaper && wallpaperPixelsPossible && !wallpaperReadable) {
+            item(visible = usesWallpaper && wallpaperPixelsPossible && !wallpaperReadable, waitsOnSetting = false) {
                 // Android 12 and below read the wallpaper's pixels with the
                 // storage permission; without it the glass paints the
                 // wallpaper's colours instead, which is also all Android 13 allows.
@@ -5507,7 +5507,7 @@ private fun ThemeEditorContent(
                     subtitle = stringResource(R.string.theme_glass_wallpaper_permission_subtitle),
                 ) { wallpaperPermission.launch(Manifest.permission.READ_EXTERNAL_STORAGE) }
             }
-            item(visible = usesWallpaper && !wallpaperPixelsPossible) {
+            item(visible = usesWallpaper && !wallpaperPixelsPossible, waitsOnSetting = false) {
                 Text(
                     stringResource(R.string.theme_glass_wallpaper_colours_body),
                     style = MaterialTheme.typography.bodySmall,
@@ -5533,7 +5533,7 @@ private fun ThemeEditorContent(
                     info = stringResource(R.string.theme_glass_blur_board_info),
                 ) { on -> updateFrost { it.copy(blurBoard = on) } }
             }
-            item(visible = !hasBackdrop) {
+            item(visible = !hasBackdrop, waitsOnSetting = false) {
                 Text(
                     stringResource(R.string.theme_glass_no_image_body),
                     style = MaterialTheme.typography.bodySmall,
@@ -5836,7 +5836,7 @@ private fun ThemeEditorContent(
                 )
             }
         }
-        item(visible = decals.size < MAX_DECALS) {
+        item(visible = decals.size < MAX_DECALS, waitsOnSetting = false) {
             OutlinedButton(
                 onClick = {
                     decalPicker.launch(
@@ -6553,7 +6553,7 @@ private fun ThemeEditorContent(
                         )
                     }
                 }
-                item(visible = effectImages.size < MAX_EFFECT_IMAGES) {
+                item(visible = effectImages.size < MAX_EFFECT_IMAGES, waitsOnSetting = false) {
                     OutlinedButton(
                         onClick = {
                             effectImagePicker.launch(
@@ -7277,7 +7277,7 @@ private fun ThemeEditorContent(
                 )
             }
         }
-        item(level = SettingLevel.STANDARD, visible = glideTrail.colors.size < MAX_TRAIL_COLORS) {
+        item(level = SettingLevel.STANDARD, visible = glideTrail.colors.size < MAX_TRAIL_COLORS, waitsOnSetting = false) {
             OutlinedButton(
                 onClick = {
                     updateTrail { spec ->
@@ -7410,7 +7410,7 @@ private fun ThemeEditorContent(
                 value = if (hasSkin) stringResource(R.string.theme_skin_loaded_label) else null,
             ) { skinLauncher.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }
         }
-        item(visible = hasSkin) {
+        item(visible = hasSkin, waitsOnSetting = false) {
             OutlinedButton(
                 onClick = { update { t -> t.copy(keySkin = null) } },
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),

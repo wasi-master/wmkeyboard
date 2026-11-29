@@ -68,7 +68,7 @@ internal fun PinchSettings(
                 ) { picking = gesture }
             }
         }
-        item(visible = on && bound.isNotEmpty()) {
+        item(visible = on && bound.isNotEmpty(), waitsOnSetting = false) {
             NavRow(
                 R.string.typing_pinch_reset_title,
                 stringResource(R.string.typing_pinch_reset_subtitle),

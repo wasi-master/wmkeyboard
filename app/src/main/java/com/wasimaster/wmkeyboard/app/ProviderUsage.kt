@@ -71,7 +71,7 @@ internal fun ProviderUsageGroup(row: ResolvedProvider, tool: ProviderTool, onNav
                 icon = Icons.Outlined.DataUsage,
             )
         }
-        item(visible = record.reported != null) {
+        item(visible = record.reported != null, waitsOnSetting = false) {
             record.reported?.let { reported ->
                 WmRow(
                     title = stringResource(R.string.providers_usage_reported_title),
@@ -86,7 +86,7 @@ internal fun ProviderUsageGroup(row: ResolvedProvider, tool: ProviderTool, onNav
                 )
             }
         }
-        item(visible = estimate != null) {
+        item(visible = estimate != null, waitsOnSetting = false) {
             estimate?.let {
                 WmRow(
                     title = stringResource(R.string.providers_usage_estimate_title),
@@ -119,7 +119,7 @@ internal fun ProviderUsageGroup(row: ResolvedProvider, tool: ProviderTool, onNav
                 )
             }
         }
-        item(visible = record.requests > 0 || record.reported != null) {
+        item(visible = record.requests > 0 || record.reported != null, waitsOnSetting = false) {
             WmRow(
                 title = stringResource(R.string.providers_usage_reset_title),
                 subtitle = stringResource(R.string.providers_usage_reset_subtitle),

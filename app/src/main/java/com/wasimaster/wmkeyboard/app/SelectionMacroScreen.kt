@@ -178,7 +178,7 @@ internal fun SelectionMacroSettingsScreen(
             }
             // Convert script's library and its one question, only while it is on
             // and the build can have the library at all.
-            item(visible = convertOn && Lipi.shipped, level = SettingLevel.STANDARD) { LipiLibraryRow() }
+            item(visible = convertOn && Lipi.shipped, level = SettingLevel.STANDARD, waitsOnSetting = Lipi.shipped) { LipiLibraryRow() }
             item(visible = convertOn, level = SettingLevel.ADVANCED) {
                 ChoiceSetting(
                     R.string.lipi_latin_input_title,

@@ -137,7 +137,7 @@ internal fun ClockToolSettings(onNavigate: (String) -> Unit) {
     // is where they are set.
     val service = ChannelFeatures.CLOCK_RING_SERVICE
     SettingsGroup(stringResource(R.string.clock_alarms_group), info = stringResource(R.string.clock_alarms_info)) {
-        item(visible = !service && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        item(visible = !service && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O, waitsOnSetting = false) {
             NavRow(R.string.clock_channel_sound_title, stringResource(R.string.clock_channel_sound_subtitle)) {
                 ClockNotifications.ensureRingChannels(context)
                 runCatching {
@@ -149,20 +149,20 @@ internal fun ClockToolSettings(onNavigate: (String) -> Unit) {
                 }
             }
         }
-        item(visible = service) {
+        item(visible = service, waitsOnSetting = false) {
             SoundRow(
                 title = R.string.clock_alarm_sound_title,
                 uri = config.alarmSound,
             ) { v -> set { it.copy(alarmSound = v) } }
         }
-        item(visible = service, level = SettingLevel.STANDARD) {
+        item(visible = service, level = SettingLevel.STANDARD, waitsOnSetting = false) {
             SoundRow(
                 title = R.string.clock_timer_sound_title,
                 uri = config.timerSound,
                 followsAlarm = true,
             ) { v -> set { it.copy(timerSound = v) } }
         }
-        item(visible = service, level = SettingLevel.STANDARD) {
+        item(visible = service, level = SettingLevel.STANDARD, waitsOnSetting = false) {
             ToggleSetting(
                 R.string.clock_vibrate_title,
                 stringResource(R.string.clock_vibrate_subtitle),
@@ -181,7 +181,7 @@ internal fun ClockToolSettings(onNavigate: (String) -> Unit) {
                 info = stringResource(R.string.clock_snooze_info),
             ) { v -> set { it.copy(snoozeMinutes = v.roundToInt()) } }
         }
-        item(visible = service, level = SettingLevel.ADVANCED) {
+        item(visible = service, level = SettingLevel.ADVANCED, waitsOnSetting = false) {
             SliderSetting(
                 R.string.clock_fade_title,
                 stringResource(R.string.clock_fade_subtitle),

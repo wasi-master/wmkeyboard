@@ -1962,7 +1962,7 @@ internal fun VocabBrowseScreen(
                 )
             }
         }
-        item(visible = rows.size > shown) {
+        item(visible = rows.size > shown, waitsOnSetting = false) {
             WmRow(
                 title = pluralStringResource(R.plurals.vocab_browse_show_more, rows.size - shown, rows.size - shown),
                 onClick = { shown += PAGE },
@@ -2063,7 +2063,7 @@ internal fun VocabWordScreen(
                 },
             )
         }
-        item(visible = state.seen) {
+        item(visible = state.seen, waitsOnSetting = false) {
             WmRow(title = stringResource(R.string.vocab_word_reset_action), icon = Icons.Outlined.Refresh, onClick = {
                 progress.reset(word.word)
                 progress.save()

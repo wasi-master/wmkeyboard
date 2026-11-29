@@ -2965,6 +2965,7 @@ internal fun WmScreen(
                 }
             }
         }
+        val pageReached = remember { BooleanArray(1) }
         val settled = rememberScreenSettled()
         LaunchedEffect(settled) {
             if (!settled) return@LaunchedEffect
@@ -2984,7 +2985,7 @@ internal fun WmScreen(
                     .fillMaxSize()
                     .nestedScroll(scrollLock)
                     .verticalScroll(scrollState)
-                    .holdScrolledPlace(scrollState),
+                    .holdScrolledPlace(scrollState, pageReached),
                 verticalArrangement = Arrangement.Top,
             ) {
                 // The same air under the bar whatever comes first. A group
@@ -3026,11 +3027,37 @@ internal fun WmScreen(
  * they are and the room the row left stays as empty space below, which goes
  * as soon as the reader scrolls up past it. Read in layout only, so a scroll
  * costs this node a relayout and recomposes nothing.
+ *
+ * [reached] is set once the content has come down to the place held; see
+ * [heldPageHeight]. A plain box: only this layout reads it.
  */
-private fun Modifier.holdScrolledPlace(scroll: ScrollState): Modifier = layout { measurable, constraints ->
-    val placeable = measurable.measure(constraints)
-    val floor = scroll.value + scroll.viewportSize
-    layout(placeable.width, maxOf(placeable.height, floor)) { placeable.place(0, 0) }
+private fun Modifier.holdScrolledPlace(scroll: ScrollState, reached: BooleanArray): Modifier =
+    layout { measurable, constraints ->
+        val placeable = measurable.measure(constraints)
+        val viewport = scroll.viewportSize
+        if (viewport > 0 && placeable.height >= scroll.value + viewport) reached[0] = true
+        layout(placeable.width, heldPageHeight(placeable.height, scroll.value, viewport, reached[0])) {
+            placeable.place(0, 0)
+        }
+    }
+
+/**
+ * How tall a page [content] pixels long is drawn while it is scrolled
+ * [scrolled] pixels down a window of [viewport]: long enough to stay where
+ * the reader is, with at most half a window of empty space under the rows.
+ *
+ * Without that limit a page that lost most of its rows at once (the ones the
+ * settings depth hides, when what had drawn them ended) kept its place far
+ * below its last row and stood there empty, which reads as a crash (#1608).
+ *
+ * The limit waits until the content has [reached] the place once. A page
+ * coming back off the back stack restores its offset before a list read from
+ * storage has filled in, and cutting the hold there would lose the place.
+ */
+internal fun heldPageHeight(content: Int, scrolled: Int, viewport: Int, reached: Boolean): Int {
+    val held = scrolled + viewport
+    val most = if (reached) content + viewport / 2 else Int.MAX_VALUE
+    return maxOf(content, minOf(held, most))
 }
 
 /** Height a scrolling body leaves free under a floating action button. */

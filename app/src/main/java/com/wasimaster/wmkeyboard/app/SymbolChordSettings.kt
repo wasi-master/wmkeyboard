@@ -71,7 +71,7 @@ internal fun SymbolChordSettings(
                 stringResource(R.string.typing_symbol_chord_add_subtitle),
             ) { naming = true }
         }
-        item(visible = on && bound.isNotEmpty()) {
+        item(visible = on && bound.isNotEmpty(), waitsOnSetting = false) {
             NavRow(
                 R.string.typing_symbol_chords_reset_title,
                 stringResource(R.string.typing_symbol_chords_reset_subtitle),

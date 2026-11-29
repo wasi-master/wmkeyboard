@@ -307,7 +307,7 @@ internal fun ProvidersGroup(
                 }
             }
         }
-        item(visible = sameKind != null) {
+        item(visible = sameKind != null, waitsOnSetting = false) {
             val shown = sameKind ?: SameKind.FALLBACK
             Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
                 ChoiceControl(
@@ -324,7 +324,7 @@ internal fun ProvidersGroup(
                 )
             }
         }
-        item(visible = stored) {
+        item(visible = stored, waitsOnSetting = false) {
             WmRow(
                 title = stringResource(R.string.providers_reset),
                 subtitle = stringResource(R.string.providers_reset_subtitle),

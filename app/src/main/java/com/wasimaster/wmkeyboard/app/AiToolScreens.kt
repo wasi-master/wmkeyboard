@@ -564,7 +564,7 @@ internal fun AiToolSettings(
         ),
         level = SettingLevel.STANDARD,
     ) {
-        item(visible = searchReady && !OfflineBuild.isThisBuild) {
+        item(visible = searchReady && !OfflineBuild.isThisBuild, waitsOnSetting = !OfflineBuild.isThisBuild) {
             ToggleSetting(
                 R.string.toolai_ai_tool_search_title,
                 stringResource(R.string.toolai_ai_tool_search_subtitle),
@@ -573,7 +573,7 @@ internal fun AiToolSettings(
                 info = stringResource(R.string.toolai_ai_tool_search_info),
             ) { scope.launch { repository.setAiToolWebSearch(it) } }
         }
-        item(visible = !searchReady) {
+        item(visible = !searchReady, waitsOnSetting = false) {
             NavRow(
                 title = R.string.toolai_ai_tool_search_needs_setup_title,
                 subtitle = stringResource(R.string.toolai_ai_tool_search_needs_setup_subtitle),
@@ -876,7 +876,7 @@ internal fun AiActionsSettings(
             }
         } else null,
     ) {
-        item(visible = reordering) {
+        item(visible = reordering, waitsOnSetting = false) {
             ReorderableColumn(
                 ordered,
                 label = { names[it.id].orEmpty() },

@@ -66,7 +66,7 @@ internal fun ShareSheetSettingsScreen(
 
     SettingsGroup(info = stringResource(R.string.share_sheet_pins_info)) {
         // The order they sit in on the sheet (#970).
-        item(visible = share.enabled && share.pinned.size > 1) {
+        item(visible = share.enabled && share.pinned.size > 1, waitsOnSetting = share.pinned.size > 1) {
             val labels = remember(share.pinned) {
                 val pm = context.packageManager
                 share.pinned.associateWith { key ->

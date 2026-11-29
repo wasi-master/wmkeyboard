@@ -207,7 +207,9 @@ internal fun AiBuiltInToolSettings(
                     AiTools.SEARCH_CLIPBOARD -> meaningReady
                     else -> true
                 }
-                item(visible = shown, key = tool.name) {
+                // A build without location has no setting that would bring it back.
+                val possible = tool.name != AiTools.CURRENT_LOCATION || locationBuilt
+                item(visible = shown, key = tool.name, waitsOnSetting = possible) {
                     val policy = settings.watch { AiTools.policyOf(tool, it.ai.toolPolicies) }
                     BuiltInToolRow(tool, policy) { picked ->
                         scope.launch { repository.setAiToolPolicy(tool.name, picked) }

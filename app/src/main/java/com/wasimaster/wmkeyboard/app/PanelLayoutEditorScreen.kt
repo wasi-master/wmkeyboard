@@ -687,7 +687,7 @@ internal fun PanelEditorBody(
             }
         }
         selection?.let { ref ->
-            item(visible = ref.row in rows.indices && rows[ref.row].size > 1) {
+            item(visible = ref.row in rows.indices && rows[ref.row].size > 1, waitsOnSetting = false) {
                 ReorderSetting(
                     title = stringResource(R.string.layout_editor_reorder_keys_title, ref.row + 1),
                     icon = SettingsRowIcons[R.string.layout_editor_reorder_keys_title],

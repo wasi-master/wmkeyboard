@@ -192,7 +192,7 @@ internal fun PrivacySettings(
     ) {
         item(visible = !OfflineBuild.isThisBuild, level = SettingLevel.STANDARD, weight = 2, waitsOnSetting = false) { DownloadMirrorRow(repository, settings) }
         item(visible = !OfflineBuild.isThisBuild, level = SettingLevel.ADVANCED, waitsOnSetting = false) { VerifyChecksumsRow(repository, settings) }
-        item(visible = FeatureLibraryList.offered) { FeatureLibrariesNavRow() }
+        item(visible = FeatureLibraryList.offered, waitsOnSetting = false) { FeatureLibrariesNavRow() }
         item { FeatureLibrariesRows() }
     }
     SettingsGroup(stringResource(R.string.privacy_data_group_title)) {

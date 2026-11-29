@@ -2102,7 +2102,7 @@ private fun InstalledAddonDetail(
                 stringResource(R.string.addon_status_installed),
             )
         }
-        item(visible = record.repoName.isNotBlank()) {
+        item(visible = record.repoName.isNotBlank(), waitsOnSetting = false) {
             DetailRow(
                 stringResource(R.string.addon_detail_repository_label),
                 record.repoName,
@@ -2774,7 +2774,7 @@ private fun AddonPreviewSection(manifestUrl: String, entry: AddonEntry) {
                     )
                 }
             }
-            item(visible = shown.total > shown.entries.size) {
+            item(visible = shown.total > shown.entries.size, waitsOnSetting = false) {
                 val more = shown.total - shown.entries.size
                 CaptionText(pluralStringResource(R.plurals.addon_preview_more_count, more, more))
             }
@@ -2980,7 +2980,7 @@ private fun AddonPreviewSection(manifestUrl: String, entry: AddonEntry) {
                     )
                 }
             }
-            item(visible = shown.total > shown.templates.size) {
+            item(visible = shown.total > shown.templates.size, waitsOnSetting = false) {
                 val more = shown.total - shown.templates.size
                 CaptionText(pluralStringResource(R.plurals.addon_preview_more_count, more, more))
             }

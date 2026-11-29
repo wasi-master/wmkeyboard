@@ -2141,7 +2141,7 @@ private fun CjkDictPackManager(
         // Cangjie, stroke and Wubi packs above do, so somebody arriving with one can
         // fill them without a download. Only offered for the language whose
         // packs those are.
-        item(visible = CjkDictCatalog.forLang(langId).any { it.id in FLEX_FILLABLE_PACKS }, level = SettingLevel.STANDARD) {
+        item(visible = CjkDictCatalog.forLang(langId).any { it.id in FLEX_FILLABLE_PACKS }, level = SettingLevel.STANDARD, waitsOnSetting = false) {
             WmRow(
                 title = stringResource(R.string.languages_cjk_flex_import_title),
                 icon = SettingsRowIcons[R.string.languages_cjk_flex_import_title],
@@ -2160,7 +2160,7 @@ private fun CjkDictPackManager(
         // candidates never pass through the conversion, and the value is shared
         // with Chinese, so the row stays off its screen (#607).
         val hanLang = langId == "zh" || langId == "yue"
-        item(visible = hanLang, level = SettingLevel.STANDARD) {
+        item(visible = hanLang, level = SettingLevel.STANDARD, waitsOnSetting = false) {
             ToggleSetting(
                 R.string.languages_cjk_traditional_title,
                 stringResource(R.string.languages_cjk_traditional_subtitle),
@@ -2172,7 +2172,7 @@ private fun CjkDictPackManager(
 
         // The switch above, one tap from the keys (#962): for someone who
         // writes in both scripts, not only in the other one.
-        item(visible = hanLang, level = SettingLevel.STANDARD) {
+        item(visible = hanLang, level = SettingLevel.STANDARD, waitsOnSetting = false) {
             ToggleSetting(
                 R.string.languages_cjk_traditional_button_title,
                 stringResource(R.string.languages_cjk_traditional_button_subtitle),
@@ -2185,7 +2185,7 @@ private fun CjkDictPackManager(
         // #973: the reading underlined in the app's field, as Gboard and
         // Sogou have it, or only on the strip, as fcitx5 has it. Shared by
         // Chinese and Cantonese, like the two rows above.
-        item(visible = hanLang, level = SettingLevel.STANDARD) {
+        item(visible = hanLang, level = SettingLevel.STANDARD, waitsOnSetting = false) {
             ToggleSetting(
                 R.string.languages_cjk_reading_in_field_title,
                 stringResource(R.string.languages_cjk_reading_in_field_subtitle),
@@ -2196,7 +2196,7 @@ private fun CjkDictPackManager(
         }
 
         // #973: what a language switch does with a reading not yet converted.
-        item(visible = hanLang, level = SettingLevel.ADVANCED) {
+        item(visible = hanLang, level = SettingLevel.ADVANCED, waitsOnSetting = false) {
             ChoiceSetting(
                 R.string.languages_cjk_reading_on_switch_title,
                 options = ReadingOnSwitch.entries.map { it to stringResource(readingOnSwitchLabelRes(it)) },
@@ -2211,7 +2211,7 @@ private fun CjkDictPackManager(
         // (為, 説). Taiwan wording also swaps vocabulary (出租車 → 計程車), so
         // it is a separate choice and never the plain Taiwan one (#641). Only
         // worth showing once the toggle above is on.
-        item(visible = hanLang && traditional, level = SettingLevel.ADVANCED) {
+        item(visible = hanLang && traditional, level = SettingLevel.ADVANCED, waitsOnSetting = hanLang) {
             ChoiceSetting(
                 R.string.languages_cjk_region_title,
                 info = stringResource(R.string.languages_cjk_region_info),
@@ -2225,7 +2225,7 @@ private fun CjkDictPackManager(
         // Cantonese-only: the sound mergers most Hong Kong speakers have, and
         // therefore spell — without this, someone who says 你 as lei5 types `lei`
         // and the dictionary (which files it under nei5) offers nothing at all.
-        item(visible = langId == "yue") {
+        item(visible = langId == "yue", waitsOnSetting = false) {
             ToggleSetting(
                 R.string.languages_cjk_lazy_title,
                 stringResource(R.string.languages_cjk_lazy_subtitle),
@@ -2236,7 +2236,7 @@ private fun CjkDictPackManager(
         }
 
         // Korean-only: the library behind Fix spacing, beside the model row above.
-        item(visible = langId == "ko" && KoreanSpacing.supported) {
+        item(visible = langId == "ko" && KoreanSpacing.supported, waitsOnSetting = false) {
             val module by FeatureModules.kiwi.state.collectAsState()
             WmRow(
                 title = stringResource(R.string.languages_kiwi_library_title),
@@ -2259,7 +2259,7 @@ private fun CjkDictPackManager(
 
         // Korean-only: Hanja is a second writing of the word, so it is asked for
         // rather than taking strip slots from everyone typing Hangul.
-        item(visible = langId == "ko") {
+        item(visible = langId == "ko", waitsOnSetting = false) {
             ToggleSetting(
                 R.string.languages_cjk_hanja_title,
                 stringResource(R.string.languages_cjk_hanja_subtitle),
@@ -2270,7 +2270,7 @@ private fun CjkDictPackManager(
         }
 
         // Turkish and Arabic: the library that reads their Hunspell pack, beside its row above.
-        item(visible = HunspellRulesPack.forLang(langId) != null && HunspellRuntime.shipped) {
+        item(visible = HunspellRulesPack.forLang(langId) != null && HunspellRuntime.shipped, waitsOnSetting = false) {
             val module by HunspellRuntime.moduleState.collectAsState()
             WmRow(
                 title = stringResource(R.string.languages_hunspell_tr_library_title),
@@ -2294,7 +2294,7 @@ private fun CjkDictPackManager(
         }
 
         // Hebrew and Arabic: the runtime behind adding their marks, beside the model row above.
-        item(visible = (langId == "he" && HebrewNikud.supported) || (langId == "ar" && ArabicTashkeel.supported)) {
+        item(visible = (langId == "he" && HebrewNikud.supported) || (langId == "ar" && ArabicTashkeel.supported), waitsOnSetting = false) {
             val module by FeatureModules.onnx.state.collectAsState()
             WmRow(
                 title = stringResource(R.string.languages_nikud_library_title),
@@ -2318,7 +2318,7 @@ private fun CjkDictPackManager(
         }
 
         // Braille-only: which contractions a word's cells are read with.
-        item(visible = langId == "braille") {
+        item(visible = langId == "braille", waitsOnSetting = false) {
             val uncontracted = stringResource(R.string.languages_braille_table_uncontracted)
             ChoiceSetting(
                 R.string.languages_braille_table_title,
@@ -2332,7 +2332,7 @@ private fun CjkDictPackManager(
 
         // Japanese-only: on the flick pad every ゛, ゜ and small kana is an extra
         // key, so かつこう is how がっこう gets typed. Romaji never sees this.
-        item(visible = langId == "ja", level = SettingLevel.STANDARD) {
+        item(visible = langId == "ja", level = SettingLevel.STANDARD, waitsOnSetting = false) {
             ToggleSetting(
                 R.string.languages_cjk_loose_marks_title,
                 stringResource(R.string.languages_cjk_loose_marks_subtitle),
@@ -2345,7 +2345,7 @@ private fun CjkDictPackManager(
         // Japanese-only: the old character forms (kyujitai), and the strip
         // button that flips them, the 繁 button's setting under its own name
         // here (#962).
-        item(visible = langId == "ja", level = SettingLevel.STANDARD) {
+        item(visible = langId == "ja", level = SettingLevel.STANDARD, waitsOnSetting = false) {
             ToggleSetting(
                 R.string.languages_cjk_kyujitai_title,
                 stringResource(R.string.languages_cjk_kyujitai_subtitle),
@@ -2354,7 +2354,7 @@ private fun CjkDictPackManager(
                 default = SettingsDefaults.cjk.kyujitaiOutput,
             ) { on -> scope.launch { repository.setCjkKyujitaiOutput(on) } }
         }
-        item(visible = langId == "ja", level = SettingLevel.STANDARD) {
+        item(visible = langId == "ja", level = SettingLevel.STANDARD, waitsOnSetting = false) {
             ToggleSetting(
                 R.string.languages_cjk_kyujitai_button_title,
                 stringResource(R.string.languages_cjk_kyujitai_button_subtitle),
@@ -2365,7 +2365,7 @@ private fun CjkDictPackManager(
         }
 
         // Japanese-only: Backspace on an unconverted romaji reading (#1338).
-        item(visible = langId == "ja", level = SettingLevel.STANDARD) {
+        item(visible = langId == "ja", level = SettingLevel.STANDARD, waitsOnSetting = false) {
             ToggleSetting(
                 R.string.languages_cjk_kana_backspace_title,
                 stringResource(R.string.languages_cjk_kana_backspace_subtitle),
@@ -2377,7 +2377,7 @@ private fun CjkDictPackManager(
 
         // Japanese-only: the flick pad takes repeated taps (あ → い → う) as
         // well as flicks, the keitai way; this keeps it to flicks.
-        item(visible = langId == "ja", level = SettingLevel.STANDARD) {
+        item(visible = langId == "ja", level = SettingLevel.STANDARD, waitsOnSetting = false) {
             ToggleSetting(
                 R.string.languages_cjk_flick_only_title,
                 stringResource(R.string.languages_cjk_flick_only_subtitle),
@@ -2390,7 +2390,7 @@ private fun CjkDictPackManager(
         // Issue #341: Japanese and Chinese are spaced with the ideographic
         // space, twice the width of an ASCII one. Per language, since the two
         // conventions differ, and off until asked for.
-        item(visible = langId !in NO_CONVERSION_LANGUAGES, level = SettingLevel.ADVANCED) {
+        item(visible = langId !in NO_CONVERSION_LANGUAGES, level = SettingLevel.ADVANCED, waitsOnSetting = false) {
             ToggleSetting(
                 R.string.languages_cjk_full_width_space_title,
                 stringResource(R.string.languages_cjk_full_width_space_subtitle),
@@ -2404,7 +2404,7 @@ private fun CjkDictPackManager(
         // bar and type the highlighted one with Enter. Per language, and off
         // until asked for, since space committing the top pick is the habit
         // everyone typing here already has.
-        item(visible = langId !in NO_CONVERSION_LANGUAGES, level = SettingLevel.ADVANCED) {
+        item(visible = langId !in NO_CONVERSION_LANGUAGES, level = SettingLevel.ADVANCED, waitsOnSetting = false) {
             ToggleSetting(
                 R.string.languages_cjk_space_steps_title,
                 stringResource(R.string.languages_cjk_space_steps_subtitle),
@@ -2496,7 +2496,7 @@ private fun CjkDictPackManager(
                         )
                     }
                 }
-                item(visible = fuzzyPairsChanged, level = SettingLevel.ADVANCED) {
+                item(visible = fuzzyPairsChanged, level = SettingLevel.ADVANCED, waitsOnSetting = false) {
                     ActionRow(
                         title = R.string.languages_cjk_fuzzy_pairs_reset_title,
                         subtitle = null,
@@ -2782,7 +2782,7 @@ private fun KhiproSpecsGroup() {
                 }
             }
         }
-        item(visible = state.downloaded, level = SettingLevel.ADVANCED) {
+        item(visible = state.downloaded, level = SettingLevel.ADVANCED, waitsOnSetting = false) {
             NavRow(
                 R.string.languages_khipro_specs_bundled_title,
                 subtitle = stringResource(R.string.languages_khipro_specs_bundled_subtitle),

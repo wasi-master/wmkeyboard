@@ -1581,7 +1581,7 @@ internal fun KeyPressHapticsSettings(
         // when it cannot.
         val touchWarning = hapticsOn && !respectSystemTouch && !systemTouchOn &&
             HapticPlayer.isDirectStyle(hapticStyle)
-        item(visible = touchWarning) {
+        item(visible = touchWarning, waitsOnSetting = false) {
             val bypassing = asHardware && HapticPlayer.canBypassSystemTouch()
             StateBanner(
                 text = stringResource(
@@ -1599,6 +1599,7 @@ internal fun KeyPressHapticsSettings(
         item(
             visible = hapticsOn && !respectSystemTouch && HapticPlayer.canBypassSystemTouch(),
             level = if (touchWarning) SettingLevel.BASIC else SettingLevel.ADVANCED,
+            waitsOnSetting = HapticPlayer.canBypassSystemTouch(),
         ) {
             ToggleSetting(
                 R.string.keypress_haptics_hardware_title,

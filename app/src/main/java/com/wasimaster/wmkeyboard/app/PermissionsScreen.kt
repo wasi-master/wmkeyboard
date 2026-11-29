@@ -78,7 +78,7 @@ internal fun PermissionsSettings(repository: SettingsRepository) {
             )
         }
         // Not in a build made with -Pwmkb.noLocation=true.
-        item(visible = locationDeclared) {
+        item(visible = locationDeclared, waitsOnSetting = false) {
             RuntimePermissionRow(
                 R.string.privacy_permissions_location_title,
                 R.string.privacy_permissions_location_subtitle,
@@ -107,7 +107,7 @@ internal fun PermissionsSettings(repository: SettingsRepository) {
             )
         }
         // Nearby devices from Android 13; before that the row above (location) is the grant.
-        item(visible = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        item(visible = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU, waitsOnSetting = false) {
             RuntimePermissionRow(
                 R.string.privacy_permissions_nearby_title,
                 R.string.privacy_permissions_nearby_subtitle,
@@ -115,7 +115,7 @@ internal fun PermissionsSettings(repository: SettingsRepository) {
             )
         }
         // Not declared in the Play build at all; see [ChannelFeatures].
-        item(visible = ChannelFeatures.SCREENSHOT_CLIPS) {
+        item(visible = ChannelFeatures.SCREENSHOT_CLIPS, waitsOnSetting = false) {
             RuntimePermissionRow(
                 R.string.privacy_permissions_images_title,
                 R.string.privacy_permissions_images_subtitle,
@@ -124,7 +124,7 @@ internal fun PermissionsSettings(repository: SettingsRepository) {
         }
         // From API 29 scoped storage saves to the gallery without any
         // permission, so the row would be a switch wired to nothing.
-        item(visible = Build.VERSION.SDK_INT <= Build.VERSION_CODES.P) {
+        item(visible = Build.VERSION.SDK_INT <= Build.VERSION_CODES.P, waitsOnSetting = false) {
             RuntimePermissionRow(
                 R.string.privacy_permissions_storage_title,
                 R.string.privacy_permissions_storage_subtitle,
@@ -132,7 +132,7 @@ internal fun PermissionsSettings(repository: SettingsRepository) {
             )
         }
         // The file manager before Android 11; from there it is a special grant, below.
-        item(visible = ChannelFeatures.FILE_MANAGER && Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+        item(visible = ChannelFeatures.FILE_MANAGER && Build.VERSION.SDK_INT < Build.VERSION_CODES.R, waitsOnSetting = false) {
             RuntimePermissionRow(
                 R.string.privacy_permissions_all_files_title,
                 R.string.privacy_permissions_all_files_subtitle,
@@ -165,7 +165,7 @@ internal fun PermissionsSettings(repository: SettingsRepository) {
                 SpecialAccess.OVERLAY,
             ) { Settings.canDrawOverlays(it) }
         }
-        item(visible = ChannelFeatures.FILE_MANAGER && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        item(visible = ChannelFeatures.FILE_MANAGER && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R, waitsOnSetting = false) {
             SpecialAccessRow(
                 R.string.privacy_permissions_all_files_title,
                 R.string.privacy_permissions_all_files_subtitle,
@@ -174,7 +174,7 @@ internal fun PermissionsSettings(repository: SettingsRepository) {
             )
         }
         // The clock tool's two grants, only where Android asks for them.
-        item(visible = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S, level = SettingLevel.ADVANCED) {
+        item(visible = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S, level = SettingLevel.ADVANCED, waitsOnSetting = false) {
             SpecialAccessRow(
                 R.string.privacy_permissions_exact_alarms_title,
                 R.string.privacy_permissions_exact_alarms_subtitle,
@@ -185,6 +185,7 @@ internal fun PermissionsSettings(repository: SettingsRepository) {
         item(
             visible = ChannelFeatures.CLOCK_FULL_SCREEN && Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE,
             level = SettingLevel.ADVANCED,
+            waitsOnSetting = false,
         ) {
             SpecialAccessRow(
                 R.string.privacy_permissions_full_screen_title,
@@ -196,7 +197,7 @@ internal fun PermissionsSettings(repository: SettingsRepository) {
         // The five accessibility services below as one entry in Android's
         // list. Not a stored setting: the components' enabled state is the
         // answer, so the switch reads it back on every return.
-        item(visible = ChannelFeatures.GESTURE_PASSTHROUGH, level = SettingLevel.ADVANCED) {
+        item(visible = ChannelFeatures.GESTURE_PASSTHROUGH, level = SettingLevel.ADVANCED, waitsOnSetting = false) {
             val context = LocalContext.current
             val merged = rememberGrantState(AccessibilityEntries::isMerged)
             var shown by remember(merged) { mutableStateOf(merged) }
@@ -221,7 +222,7 @@ internal fun PermissionsSettings(repository: SettingsRepository) {
                 }
             }
         }
-        item(visible = ChannelFeatures.GESTURE_PASSTHROUGH, level = SettingLevel.STANDARD) {
+        item(visible = ChannelFeatures.GESTURE_PASSTHROUGH, level = SettingLevel.STANDARD, waitsOnSetting = false) {
             SpecialAccessRow(
                 R.string.privacy_permissions_accessibility_title,
                 R.string.privacy_permissions_accessibility_subtitle,
@@ -229,7 +230,7 @@ internal fun PermissionsSettings(repository: SettingsRepository) {
                 KeyboardPassthrough::isServiceEnabled,
             )
         }
-        item(visible = ChannelFeatures.SCREEN_CONTEXT, level = SettingLevel.STANDARD) {
+        item(visible = ChannelFeatures.SCREEN_CONTEXT, level = SettingLevel.STANDARD, waitsOnSetting = false) {
             SpecialAccessRow(
                 R.string.privacy_permissions_screen_content_title,
                 R.string.privacy_permissions_screen_content_subtitle,
@@ -240,6 +241,7 @@ internal fun PermissionsSettings(repository: SettingsRepository) {
         item(
             visible = ChannelFeatures.SPLIT_SCREEN_HELPER && AppLaunchModes.splitHelperApplies,
             level = SettingLevel.ADVANCED,
+            waitsOnSetting = false,
         ) {
             SpecialAccessRow(
                 R.string.privacy_permissions_split_screen_title,
@@ -248,7 +250,7 @@ internal fun PermissionsSettings(repository: SettingsRepository) {
                 { SplitScreenHelperService.isEnabled(it) },
             )
         }
-        item(visible = ChannelFeatures.SYSTEM_BUTTONS, level = SettingLevel.ADVANCED) {
+        item(visible = ChannelFeatures.SYSTEM_BUTTONS, level = SettingLevel.ADVANCED, waitsOnSetting = false) {
             SpecialAccessRow(
                 R.string.privacy_permissions_system_buttons_title,
                 R.string.privacy_permissions_system_buttons_subtitle,
@@ -256,7 +258,7 @@ internal fun PermissionsSettings(repository: SettingsRepository) {
                 { SystemButtonsService.isEnabled(it) },
             )
         }
-        item(visible = ChannelFeatures.TOUCH_MOUSE, level = SettingLevel.ADVANCED) {
+        item(visible = ChannelFeatures.TOUCH_MOUSE, level = SettingLevel.ADVANCED, waitsOnSetting = false) {
             SpecialAccessRow(
                 R.string.privacy_permissions_touch_mouse_title,
                 R.string.privacy_permissions_touch_mouse_subtitle,
@@ -276,7 +278,14 @@ internal fun PermissionsSettings(repository: SettingsRepository) {
         // Only where the app can install a new version of itself, and only
         // where Android has a per-app switch to send anyone to. Below API 26
         // it is one global setting the system installer raises by itself.
-        item(visible = UpdateChannel.GITHUB && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O, level = SettingLevel.STANDARD) {
+        // Drawn anywhere else, its check ends the app (#1608): Android answers
+        // canRequestPackageInstalls with a SecurityException in a build that
+        // does not declare the permission, and only GitHub's does.
+        item(
+            visible = UpdateChannel.GITHUB && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O,
+            level = SettingLevel.STANDARD,
+            waitsOnSetting = false,
+        ) {
             SpecialAccessRow(
                 R.string.privacy_permissions_install_updates_title,
                 R.string.privacy_permissions_install_updates_subtitle,
@@ -319,7 +328,7 @@ internal fun PermissionsSettings(repository: SettingsRepository) {
             )
         }
         // The Play build declares no ring service; see ChannelFeatures.
-        item(visible = ChannelFeatures.CLOCK_RING_SERVICE) {
+        item(visible = ChannelFeatures.CLOCK_RING_SERVICE, waitsOnSetting = false) {
             InstallPermissionRow(
                 R.string.privacy_permissions_clock_ring_title,
                 R.string.privacy_permissions_clock_ring_subtitle,

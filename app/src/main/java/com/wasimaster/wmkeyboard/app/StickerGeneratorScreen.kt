@@ -436,7 +436,7 @@ internal fun StickerGeneratorScreen(
             )
         }
         val engineConsent = (imageModule as? ModuleState.Missing)?.consent
-        item(visible = engineConsent != null && engine != null && !online) {
+        item(visible = engineConsent != null && engine != null && !online, waitsOnSetting = false) {
             val npu = (selectedCatalog?.runtime ?: spec?.runtime) == ImageRuntime.QNN
             if (npu) {
                 NativeConsentBanner(engineConsent.orEmpty(), "imagegen", "npu")

@@ -199,7 +199,7 @@ internal fun GlobalRowEditorScreen(
                 onClick = { onNavigate(globalRowJsonRoute(row)) },
             )
         }
-        item(visible = stored != null) {
+        item(visible = stored != null, waitsOnSetting = false) {
             WmRow(
                 title = stringResource(R.string.layout_custom_row_reset),
                 subtitle = stringResource(R.string.layout_custom_row_reset_subtitle),
