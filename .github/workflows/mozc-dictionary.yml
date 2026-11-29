@@ -1,0 +1,165 @@
+name: Mozc dictionaries
+
+# Builds the Japanese dictionaries Mozc converts with, Mozc's own words plus
+# what native/mozc-jni/extras adds, and checks them and zenz (Neural
+# conversion's model) on the desktop. Run by hand after changing
+# native/mozc-jni/extras or build.sh's Mozc pin. The files come out as an
+# artifact; publishing them in the data repository and pinning them in
+# MozcData.kt is done by hand. See native/mozc-jni/README.md.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Named, so bash runs with pipefail: a failed check must fail through `tee`.
+defaults:
+  run:
+    shell: bash
+
+env:
+  # AJIMEE-Bench (CC BY-SA 3.0): read here, in no artifact.
+  BENCH_URL: https://raw.githubusercontent.com/azooKey/AJIMEE-Bench/401666cd56d1a570c2021798b64b6da4396bfd45/JWTD_v2/v1/evaluation_items.json
+  BENCH_SHA256: e9eb668fd6aa14b1e26436f429b5550108af0a1dfd443b8cea0bcb3ab3028fca
+  NDK_VERSION: 29.0.14206865
+
+jobs:
+  dictionaries:
+    name: Build and check the dictionaries
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    env:
+      # What build.sh pins for Linux on x86-64; host-test.sh reads them too.
+      USE_BAZEL_VERSION: 9.0.2
+      BAZELISK_VERSION: 1.30.0
+      BAZELISK_SHA256: a248ae2b2b62b5baebb748f6fba7203bff1a27e5d01b55399a8406744cb539e8
+      BAZELISK_VERIFY_SHA256: 422e7a1690b76d7e615c29091d3aca28d0bd3a93fe3c93cbefb8f72d774926d5
+      W: /home/runner/mozc-work
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift \
+            /usr/local/share/powershell /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      - name: NDK r29, bazelisk and Mozc
+        run: |
+          mkdir -p "$W/bin" "$W/in" "$W/out"
+          ndk=$ANDROID_SDK_ROOT/ndk/$NDK_VERSION
+          if [ ! -d "$ndk" ]; then
+            yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" "ndk;$NDK_VERSION" > /dev/null
+          fi
+          echo "ANDROID_NDK=$ndk" >> "$GITHUB_ENV"
+          curl -fsSL --retry 5 -o "$W/bin/bazelisk" \
+            "https://github.com/bazelbuild/bazelisk/releases/download/v$BAZELISK_VERSION/bazelisk-linux-amd64"
+          echo "$BAZELISK_SHA256  $W/bin/bazelisk" | sha256sum -c -
+          chmod +x "$W/bin/bazelisk"
+          tag=$(sed -n 's/^MOZC_TAG=//p' native/mozc-jni/build.sh)
+          git clone --quiet --depth 1 --branch "$tag" https://github.com/google/mozc "$W/mozc"
+          [ "$(git -C "$W/mozc" rev-parse HEAD)" = "$(sed -n 's/^MOZC_COMMIT=//p' native/mozc-jni/build.sh)" ]
+
+      - name: Corpus and tokenizer
+        run: |
+          python3 -m venv "$W/venv"
+          "$W/venv/bin/pip" install -q fugashi==1.5.2 ipadic==1.0.0
+          curl -fsSL --retry 5 -A dictionary-build/1 -o "$W/in/corpus.tar.gz" \
+            https://downloads.wortschatz-leipzig.de/corpora/jpn-jp_web_2020_1M.tar.gz
+          mkdir "$W/in/corpus"
+          tar -xzf "$W/in/corpus.tar.gz" -C "$W/in/corpus" --wildcards '*-sentences.txt'
+          rm "$W/in/corpus.tar.gz"
+          find "$W/in/corpus" -name '*-sentences.txt' -exec mv {} "$W/in/jpn-jp_web_2020_1M-sentences.txt" \;
+          rm -rf "$W/in/corpus"
+          wc -l "$W/in/jpn-jp_web_2020_1M-sentences.txt"
+
+      - name: Words, collocations and filter
+        run: |
+          "$W/venv/bin/python" -I native/mozc-jni/extras/build_extras.py --mozc-src "$W/mozc/src" \
+            --work "$W/in/ut" --corpus "$W/in/jpn-jp_web_2020_1M-sentences.txt" \
+            --out "$W/out/mozc-extras.tar.xz"
+          mkdir -p "$W/extras" && tar -xJf "$W/out/mozc-extras.tar.xz" -C "$W/extras"
+          cat "$W/extras/SOURCES.tsv"
+
+      - name: Dictionaries
+        env:
+          MOZC_DATA_ONLY: '1'
+        run: |
+          MOZC_BAZEL="$W/bin/bazelisk" MOZC_SRC="$W/mozc" MOZC_BAZEL_ROOT="$W/bazel" \
+            MOZC_EXTRAS="$W/out/mozc-extras.tar.xz" native/mozc-jni/build.sh --data "$W/out"
+
+      # Uploaded before the checks, so a failed check leaves files to look at.
+      - name: Checksums
+        run: |
+          (cd "$W/out" && sha256sum mozc* | tee SHA256SUMS && wc -c mozc*)
+          { echo '```'; cat "$W/out/SHA256SUMS"; (cd "$W/out" && wc -c mozc*); echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: mozc-dictionaries
+          path: ${{ env.W }}/out/
+          compression-level: 0
+
+      # build.sh put Mozc's own data files back, so the mozc.data this makes
+      # is the stock one the others are compared with.
+      - name: Desktop driver
+        run: |
+          BAZELISK="$W/bin/bazelisk" MOZC_SRC="$W/mozc" MOZC_BAZEL_ROOT="$W/bazel" \
+            native/mozc-jni/host-test.sh "$W/host" > "$W/host.log" 2>&1 || { tail -60 "$W/host.log"; exit 1; }
+          sha256sum "$W/host/mozc.data"
+
+      - name: Check
+        run: |
+          curl -fsSL --retry 5 -o "$W/in/bench.json" "$BENCH_URL"
+          echo "$BENCH_SHA256  $W/in/bench.json" | sha256sum -c -
+          python3 native/mozc-jni/extras/check.py dictionaries --driver "$W/host/mozc_host_test" \
+            --extras "$W/extras" --mozc-src "$W/mozc/src" --bench "$W/in/bench.json" \
+            "stock=$W/host/mozc.data" "standard=$W/out/mozc.data" "extended=$W/out/mozc-extended.data" \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+
+  zenz:
+    name: Check zenz on libwmllama
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      ZENZ_URL: https://huggingface.co/Miwa-Keita/zenz-v3.2-xsmall-gguf/resolve/42cab8392a3727d1cf80932cf2275b7d523fbb9f/ggml-model-Q5_K_M.gguf
+      ZENZ_SHA256: 00c64b3d318045a708d0cad5434faccab10f5481a49e6362864551fd0995fa58
+      # What zenz_pretokenizer.py makes of it, the file the keyboard downloads.
+      PATCHED_SHA256: ab18e7ab8a22959435b0f83e4f1cad6f452b84ef38a98362ee0f41f107a8f713
+      W: /home/runner/zenz-work
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: NDK r29 and Ninja
+        run: |
+          mkdir -p "$W/model"
+          ndk=$ANDROID_SDK_ROOT/ndk/$NDK_VERSION
+          if [ ! -d "$ndk" ]; then
+            yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" "ndk;$NDK_VERSION" > /dev/null
+          fi
+          echo "ANDROID_NDK=$ndk" >> "$GITHUB_ENV"
+          sudo apt-get install -y -qq ninja-build > /dev/null
+
+      - name: Model
+        run: |
+          curl -fsSL --retry 5 -o "$W/model/original.gguf" "$ZENZ_URL"
+          echo "$ZENZ_SHA256  $W/model/original.gguf" | sha256sum -c -
+          python3 -I native/mozc-jni/extras/zenz_pretokenizer.py "$W/model/original.gguf" "$W/model/zenz.gguf"
+          echo "$PATCHED_SHA256  $W/model/zenz.gguf" | sha256sum -c -
+
+      - name: libwmllama for the desktop
+        run: native/llamacpp-jni/host-test.sh "$W/host"
+
+      - name: Check
+        run: |
+          curl -fsSL --retry 5 -o "$W/bench.json" "$BENCH_URL"
+          echo "$BENCH_SHA256  $W/bench.json" | sha256sum -c -
+          javac -d "$W/classes" native/mozc-jni/extras/zenz-host/*.java
+          python3 native/mozc-jni/extras/check.py zenz --bench "$W/bench.json" -- \
+            java -cp "$W/classes" com.wasimaster.wmkeyboard.core.localllm.ZenzCheck \
+            "$W/host/build/libwmllama.so" "$W/model/zenz.gguf" | tee -a "$GITHUB_STEP_SUMMARY"

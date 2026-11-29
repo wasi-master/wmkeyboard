@@ -94,7 +94,13 @@ its pinned checksum (`MOZC_EXTRAS=/path` takes a local one):
   themselves.
 
 Postal codes need nothing: Mozc's open-source build fetches Japan
-Post's files itself (`zip_code_ken_all` in `MODULE.bazel`). The rebuild:
+Post's files itself (`zip_code_ken_all` in `MODULE.bazel`).
+
+The "Mozc dictionaries" workflow (`.github/workflows/mozc-dictionary.yml`, run
+by hand) makes the archive and both dictionaries and uploads them. It then
+checks them with `extras/check.py` against a stock build, and runs zenz
+through the desktop build of the app's own `libwmllama`. By hand, the archive
+is made with:
 
 ```sh
 pip install fugashi ipadic
