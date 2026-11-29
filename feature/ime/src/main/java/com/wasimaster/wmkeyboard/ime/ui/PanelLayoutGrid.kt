@@ -9,6 +9,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -42,6 +43,7 @@ import com.wasimaster.wmkeyboard.core.layout.LayoutAppearance
 import com.wasimaster.wmkeyboard.core.layout.MaxRowHeightScale
 import com.wasimaster.wmkeyboard.core.layout.MinRowHeightScale
 import com.wasimaster.wmkeyboard.core.layout.PanelFieldKind
+import com.wasimaster.wmkeyboard.core.layout.PanelKind
 import com.wasimaster.wmkeyboard.core.layout.PanelLayoutSpec
 import com.wasimaster.wmkeyboard.core.layout.drawnFontScale
 import com.wasimaster.wmkeyboard.core.layout.gridWeightOf
@@ -201,7 +203,9 @@ internal fun PanelLayoutGrid(
     ) {
         touchBloom?.let { TouchBloomLayer(it, behind = true, modifier = Modifier.matchParentSize()) }
         PanelKeyGrid(
-            state, spec, callbacks, onPanelKey, fields, keyPreview, panelRects, collapsedFields,
+            state, spec, callbacks, onPanelKey, fields, keyPreview, panelRects,
+            if (spec.panel == PanelKind.NUMPAD) KeyPage.NUMPAD else KeyPage.OTHER,
+            collapsedFields,
             // Read in the layer block, so a peek starting and ending repaints
             // and never recomposes the panel. With motion off it is gone the
             // frame the peek starts, as it always was.
@@ -211,7 +215,11 @@ internal fun PanelLayoutGrid(
             },
         )
         if (peekSpec != null) {
-            PanelKeyGrid(state, peekSpec, callbacks, onPanelKey, { _ -> }, keyPreview, peekRects)
+            // A typing layer, whatever panel it is drawn over.
+            PanelKeyGrid(
+                state, peekSpec, callbacks, onPanelKey, { _ -> }, keyPreview, peekRects,
+                keyPageOf(peek.mode ?: state.layoutMode),
+            )
         }
         touchBloom?.let { TouchBloomLayer(it, behind = false, modifier = Modifier.matchParentSize()) }
         LayerPeekHighlight(peek, settings)
@@ -248,6 +256,7 @@ private fun PanelKeyGrid(
     fields: @Composable (PanelFieldKind) -> Unit,
     keyPreview: KeyPreviewState,
     rects: KeyRects,
+    page: KeyPage,
     collapsedFields: Set<PanelFieldKind> = emptySet(),
     modifier: Modifier = Modifier,
 ) {
@@ -267,7 +276,7 @@ private fun PanelKeyGrid(
     // Everything a key's face reads, as `rememberKeyGrid` lists it: a keystroke
     // that changes none of these leaves every key identical and skipped.
     val slots = remember(
-        spec, palette, settings, fontScale,
+        spec, palette, settings, fontScale, page,
         state.shiftState, state.modifiers, state.effectiveEnterAction,
         state.enterAction,
         state.enterActionLabel, state.language, state.script,
@@ -278,7 +287,7 @@ private fun PanelKeyGrid(
             PanelSlot(
                 slot = slot,
                 field = (slot.key.action as? KeyAction.Field)?.kind,
-                visual = if (slot.key.action is KeyAction.Field) null else keyVisual(slot.key, state, palette, fontScale),
+                visual = if (slot.key.action is KeyAction.Field) null else keyVisual(slot.key, state, palette, fontScale, page),
             )
         }
     }
@@ -333,47 +342,54 @@ private fun PanelKeyGrid(
             }
         }
     }
+    // The glowing keys' light on their neighbours (#1473), as on the typing
+    // grid. One per grid, so a peeked layer is not lit by the panel under it.
+    val glowSpill = remember(spec, kb.keyOverrides) {
+        if (kb.keyOverrides.values.any { (it.glowSpill ?: 0f) > 0f }) KeyGlowSpill() else null
+    }
     Layout(
         modifier = modifier,
         content = {
-            for ((index, panelSlot) in slots.withIndex()) {
-                val field = panelSlot.field
-                val cell = tile.then(arrive.getOrElse(index) { Modifier })
-                if (field != null) {
-                    // Inset by the key gaps so the component's edges line up
-                    // with the faces of the keys beside it.
-                    PanelFieldCell(
-                        collapsed = field in collapsedFields,
-                        animate = animate,
-                        modifier = cell.padding(horizontal = gapH, vertical = gapV),
-                    ) { fields(field) }
-                } else if (panelSlot.slot.key.action == KeyAction.ReadingColumn) {
-                    // A scrolling list of the key's alternates rather than a
-                    // key: taps per entry, so none of a key's press handling
-                    // applies (issue #1526).
-                    ReadingColumnKey(
-                        visual = panelSlot.visual!!,
-                        settings = settings,
-                        modifier = cell,
-                        keyHeightDp = rowHeightsDp[panelSlot.slot.row],
-                        onKey = onPanelKey,
-                        readings = false,
-                    )
-                } else {
-                    KeyButton(
-                        visual = panelSlot.visual!!,
-                        settings = settings,
-                        modifier = cell.panelOrigin(),
-                        onKey = onPanelKey,
-                        onText = callbacks.onText,
-                        onCursorMove = callbacks.onCursorMove,
-                        onLayoutSelect = callbacks.onLayoutSelect,
-                        // What this key would be on a row of its own; the
-                        // measure policy below hands it the real height.
-                        heightDp = rowHeightsDp[panelSlot.slot.row],
-                        layoutId = state.layoutId,
-                        keyPreview = keyPreview,
-                    )
+            CompositionLocalProvider(LocalKeyGlowSpill provides glowSpill) {
+                for ((index, panelSlot) in slots.withIndex()) {
+                    val field = panelSlot.field
+                    val cell = tile.then(arrive.getOrElse(index) { Modifier })
+                    if (field != null) {
+                        // Inset by the key gaps so the component's edges line up
+                        // with the faces of the keys beside it.
+                        PanelFieldCell(
+                            collapsed = field in collapsedFields,
+                            animate = animate,
+                            modifier = cell.padding(horizontal = gapH, vertical = gapV),
+                        ) { fields(field) }
+                    } else if (panelSlot.slot.key.action == KeyAction.ReadingColumn) {
+                        // A scrolling list of the key's alternates rather than a
+                        // key: taps per entry, so none of a key's press handling
+                        // applies (issue #1526).
+                        ReadingColumnKey(
+                            visual = panelSlot.visual!!,
+                            settings = settings,
+                            modifier = cell,
+                            keyHeightDp = rowHeightsDp[panelSlot.slot.row],
+                            onKey = onPanelKey,
+                            readings = false,
+                        )
+                    } else {
+                        KeyButton(
+                            visual = panelSlot.visual!!,
+                            settings = settings,
+                            modifier = cell.panelOrigin(),
+                            onKey = onPanelKey,
+                            onText = callbacks.onText,
+                            onCursorMove = callbacks.onCursorMove,
+                            onLayoutSelect = callbacks.onLayoutSelect,
+                            // What this key would be on a row of its own; the
+                            // measure policy below hands it the real height.
+                            heightDp = rowHeightsDp[panelSlot.slot.row],
+                            layoutId = state.layoutId,
+                            keyPreview = keyPreview,
+                        )
+                    }
                 }
             }
         },

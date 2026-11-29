@@ -264,7 +264,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
@@ -4375,6 +4377,11 @@ private fun TopBar(
     // (held behind alpha 1), not an empty bar, so this no longer reads as the
     // keyboard stalling on a blank strip.
     var emptySettled by remember { mutableStateOf(true) }
+    // Fill password (#1627) tapped on a toolbar opened by hand: the button it
+    // brings up is on the strip that toolbar covers.
+    LaunchedEffect(state.passwordManager.asked) {
+        if (state.passwordManager.asked) toolbarOverride = false
+    }
     // One effect owns both the settle beat and the override reset, so the
     // override's live value can be read before it is cleared — two effects
     // racing on the same key left showToolbar reading a half-updated pair.
@@ -5371,13 +5378,13 @@ private fun RowScope.StripOfferChips(
         com.wasimaster.wmkeyboard.ime.ui.wmpass.WmPassStripChips(wmPassChips, Modifier.weight(1f).padding(horizontal = 4.dp))
         return true
     }
-    // No saved login came up by itself in a password field (#1003): the
-    // keyboard cannot ask the autofill service for one, only the app can, so
-    // the chip opens the manager to copy one from instead.
-    val passwordManager = state.passwordManagerApp
+    // No saved login came up by itself in a password field (#1003), or the
+    // Fill password tool was tapped (#1627), whose request for one the app
+    // may not act on: the chip opens the manager to copy one from instead.
+    val passwordManager = state.passwordManager.app
     if (passwordManager != null && state.showsPasswordManagerChip()) {
         OfferChip(
-            label = if (state.passwordManagerTool) {
+            label = if (state.passwordManager.tool) {
                 stringResource(R.string.ime_password_manager_chip_wm_pass)
             } else {
                 stringResource(R.string.ime_password_manager_chip, passwordManager)
@@ -10253,6 +10260,7 @@ internal fun toolLabelRes(tool: ToolbarTool): Int = when (tool) {
     ToolbarTool.WM_PASS -> R.string.ime_tool_wm_pass
     ToolbarTool.WM_CHROMA -> R.string.ime_tool_wm_chroma
     ToolbarTool.REMOTE -> R.string.ime_tool_remote
+    ToolbarTool.PASSWORD_MANAGER -> R.string.ime_tool_password_manager
     ToolbarTool.LOCATION -> R.string.ime_tool_location
     ToolbarTool.CLOCK -> R.string.ime_tool_clock
     ToolbarTool.MUSIC_ID -> R.string.ime_tool_music_id
@@ -10368,6 +10376,8 @@ private fun toolActive(tool: ToolbarTool, state: KeyboardUiState): Boolean = whe
     ToolbarTool.WM_PASS -> state.panel == PanelMode.WM_PASS
     ToolbarTool.WM_CHROMA -> state.panel == PanelMode.WM_CHROMA
     ToolbarTool.REMOTE -> state.panel == PanelMode.REMOTE
+    // Lit while the field is treated as a password field because of it.
+    ToolbarTool.PASSWORD_MANAGER -> state.passwordManager.asked
     ToolbarTool.QUICK_NOTE -> state.panel == PanelMode.NOTES && state.notes.quick
     ToolbarTool.LOCATION -> state.panel == PanelMode.LOCATION
     ToolbarTool.CLOCK -> state.panel == PanelMode.CLOCK
@@ -20794,6 +20804,8 @@ internal fun keyVisual(
     palette: KeyPalette,
     /** The grid's label-size multiplier; see [KeyVisual.fontScale]. */
     fontScale: Float = 1f,
+    /** Where the key is drawn, for the styles that are for that place alone. */
+    page: KeyPage = keyPageOf(state.layoutMode),
 ): KeyVisual {
     val action = key.action
     // A latched modifier has to look held: it changes what the *next* key does,
@@ -20805,7 +20817,7 @@ internal fun keyVisual(
     val overrideId = if (palette.overrides.isEmpty()) {
         null
     } else {
-        keyOverrideIds(key).firstOrNull { it in palette.overrides }
+        keyOverrideIds(key, page).firstOrNull { it in palette.overrides }
     }
     val override = overrideId?.let { palette.overrides[it] }
     val overrideBackground = override?.background
@@ -20986,7 +20998,29 @@ internal fun KeyVisual.drawnLabelScale(): Float? = key.drawnLabelScale() ?: labe
  * apart from its Home and End (issue #265). This is the id the theme editor's
  * key picker writes; [keyOverrideIds] is what the keyboard looks up.
  */
-internal fun keyOverrideId(key: Key): String? = keyOverrideIds(key).firstOrNull()
+internal fun keyOverrideId(key: Key, page: KeyPage = KeyPage.OTHER): String? =
+    keyOverrideIds(key, page).firstOrNull()
+
+/**
+ * The places where a key means something else than the same key does
+ * elsewhere, so a style picked there is for that place alone.
+ */
+internal enum class KeyPage {
+    OTHER,
+
+    /** The first symbols page, whose `=\<` is the same action as `?123`. */
+    SYMBOLS,
+
+    /** The Numpad, whose digits and signs are not the number row's. */
+    NUMPAD,
+}
+
+/** How many rings a single key's glow is drawn as, outermost faintest. */
+private const val GLOW_RINGS = 4
+
+/** The [KeyPage] of a typing grid in [mode]; a panel names its own. */
+internal fun keyPageOf(mode: LayoutMode): KeyPage =
+    if (mode == LayoutMode.SYMBOLS) KeyPage.SYMBOLS else KeyPage.OTHER
 
 /**
  * Every entry name that can style [key], most specific first. A parameterised
@@ -20994,9 +21028,16 @@ internal fun keyOverrideId(key: Key): String? = keyOverrideIds(key).firstOrNull(
  * before ids carried the parameter — or by an importer that only knows the
  * class — still styles every key of that class, and a key given a style of its
  * own wins over it whole.
+ *
+ * [page] does the same for a place: the `5` of the Numpad is `NUMPAD_5` and
+ * then `5`, and the key to the second symbols page is `SYMBOLS_MORE` and then
+ * `SYMBOLS` (Telegram 14762).
  */
-internal fun keyOverrideIds(key: Key): List<String> = when (val action = key.action) {
-    KeyAction.Text -> listOfNotNull(key.label.takeIf { it.isNotBlank() }?.lowercase())
+internal fun keyOverrideIds(key: Key, page: KeyPage = KeyPage.OTHER): List<String> = when (val action = key.action) {
+    KeyAction.Text -> key.label.takeIf { it.isNotBlank() }?.lowercase()?.let { label ->
+        if (page == KeyPage.NUMPAD) listOf("NUMPAD_$label", label) else listOf(label)
+    }.orEmpty()
+    KeyAction.Symbols -> if (page == KeyPage.SYMBOLS) listOf("SYMBOLS_MORE", "SYMBOLS") else listOf("SYMBOLS")
     is KeyAction.Mod -> listOf("MOD_${action.key.name}")
     is KeyAction.Edit -> listOf("EDIT_${action.op.name}", "EDIT")
     is KeyAction.Tool -> listOf("TOOL_${action.tool.name}", "TOOL")
@@ -29896,6 +29937,14 @@ internal fun KeyButton(
                 // own, and a key with no glow at rest may light up only then.
                 val heldGlow = visual.pressedGlow ?: glowColor
                 val glowReach = visual.glowDp * density
+                // A shape with an outline of its own (a ghost, a heart, a
+                // honeycomb's hexagon) takes the rings round that outline, as
+                // strokes whose inner half the face covers. The rest grow a
+                // rounded rectangle, which is cheaper (Telegram 14770).
+                val glowPath = outline.takeIf { glowColor != null || heldGlow != null } as? Outline.Generic
+                val glowStrokes = glowPath?.let {
+                    Array(GLOW_RINGS) { ring -> Stroke(glowReach * (ring + 1) / GLOW_RINGS * 2f, join = StrokeJoin.Round) }
+                }
                 val glowCorner = when (visual.shapeKind ?: kb.keyShapeKind) {
                     KeyShapeKind.PILL, KeyShapeKind.CIRCLE -> size.minDimension / 2f
                     KeyShapeKind.SHARP -> 0f
@@ -29955,10 +30004,17 @@ internal fun KeyButton(
                     val halo = if (down) heldGlow else glowColor
                     val haloStrength = if (down) visual.pressedGlowStrength else 1f
                     if (halo != null && haloStrength > 0f) {
-                        val steps = 4
-                        for (step in steps downTo 1) {
-                            val grow = glowReach * step / steps
-                            val ring = halo.alpha * 0.3f * haloStrength * (1f - (step - 1f) / steps)
+                        for (step in GLOW_RINGS downTo 1) {
+                            val grow = glowReach * step / GLOW_RINGS
+                            val ring = halo.alpha * 0.3f * haloStrength * (1f - (step - 1f) / GLOW_RINGS)
+                            if (glowPath != null && glowStrokes != null) {
+                                drawOutline(
+                                    glowPath,
+                                    halo.copy(alpha = ring.coerceAtMost(1f)),
+                                    style = glowStrokes[step - 1],
+                                )
+                                continue
+                            }
                             drawRoundRect(
                                 halo.copy(alpha = ring.coerceAtMost(1f)),
                                 Offset(-grow, -grow),
@@ -38945,10 +39001,11 @@ private fun KeyboardSettings.applyLayoutSizing(sizing: LayoutAppearance?): Keybo
  * not a PIN or a code box, with no one-time code on offer for it and no copy
  * on the paste chip. A code or password copied for this field is the answer
  * the manager chip would only go and look for, and it used to hide it (#1109).
+ * Asked for with the Fill password tool (#1627), it is up in any kind of field.
  */
 internal fun KeyboardUiState.showsPasswordManagerChip(): Boolean =
-    secureField && passwordManagerApp != null && fieldKind == FieldKind.TEXT && otpSuggestion == null &&
-        clipboardSuggestion == null
+    passwordManager.app != null && (passwordManager.asked || (secureField && fieldKind == FieldKind.TEXT)) &&
+        otpSuggestion == null && clipboardSuggestion == null
 
 /** The label the kana flick pad gives its space key; see [KanaSpaceLabel]. */
 private const val KANA_SPACE_LABEL = "\u7a7a\u767d"

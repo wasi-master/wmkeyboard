@@ -98,7 +98,9 @@ import com.wasimaster.wmkeyboard.ime.ui.KeyPreviewBandMode
 import com.wasimaster.wmkeyboard.ime.ui.KeyboardScreen
 import com.wasimaster.wmkeyboard.ime.ui.LocalKeyPreviewBand
 import com.wasimaster.wmkeyboard.ime.ui.LocalKeyboardPreviewHost
+import com.wasimaster.wmkeyboard.ime.ui.KeyPage
 import com.wasimaster.wmkeyboard.ime.ui.keyOverrideId
+import com.wasimaster.wmkeyboard.ime.ui.keyPageOf
 import com.wasimaster.wmkeyboard.ime.ui.textEditDescription
 import com.wasimaster.wmkeyboard.ime.ui.toolLabelRes
 import kotlinx.coroutines.Dispatchers
@@ -434,7 +436,12 @@ private class PreviewActions(
     val onKey: (Key) -> Unit = { key ->
         val pick = picker.value
         if (pick != null) {
-            keyPick(key, resources)?.let(pick.onKey)
+            val page = when (sandbox.value.panel) {
+                PanelMode.NONE -> keyPageOf(sandbox.value.layoutMode)
+                PanelMode.NUMPAD -> KeyPage.NUMPAD
+                else -> KeyPage.OTHER
+            }
+            keyPick(key, page, resources)?.let(pick.onKey)
         } else {
             sandbox.value = sandbox.value.onKey(key, context.value, SystemClock.uptimeMillis())
         }
@@ -498,10 +505,11 @@ class PreviewPicker(
 data class KeyPick(val id: String, val title: String)
 
 /** The pick for [key], or null for a key no style can name (a blank letter key). */
-private fun keyPick(key: Key, resources: Resources): KeyPick? {
-    val id = keyOverrideId(key) ?: return null
+private fun keyPick(key: Key, page: KeyPage, resources: Resources): KeyPick? {
+    val id = keyOverrideId(key, page) ?: return null
     val title = when (val action = key.action) {
-        KeyAction.Text -> key.label.uppercase()
+        // The Numpad's own `5`, told from the one that is every grid's.
+        KeyAction.Text -> if (page == KeyPage.NUMPAD) humanisedOverrideId(id) else key.label.uppercase()
         is KeyAction.Edit -> resources.getString(textEditDescription(action.op))
         is KeyAction.Tool -> resources.getString(toolLabelRes(action.tool))
         else -> key.label.takeIf { it.isNotBlank() && it.none(Char::isISOControl) }

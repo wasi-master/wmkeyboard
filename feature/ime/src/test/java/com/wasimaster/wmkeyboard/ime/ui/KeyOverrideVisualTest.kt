@@ -117,6 +117,29 @@ class KeyOverrideVisualTest {
     }
 
     @Test
+    fun `a key the Numpad or the symbols page has is named for that place first`() {
+        assertEquals(listOf("NUMPAD_5", "5"), keyOverrideIds(Key("5"), KeyPage.NUMPAD))
+        assertEquals(listOf("5"), keyOverrideIds(Key("5")))
+        val symbols = Key("=\\<", action = KeyAction.Symbols)
+        assertEquals(listOf("SYMBOLS_MORE", "SYMBOLS"), keyOverrideIds(symbols, KeyPage.SYMBOLS))
+        assertEquals(listOf("SYMBOLS"), keyOverrideIds(symbols))
+        // Every other key is one key wherever it is drawn.
+        assertEquals("ENTER", keyOverrideId(Key("", action = KeyAction.Enter), KeyPage.NUMPAD))
+        assertEquals("5", keyOverrideId(Key("5"), KeyPage.SYMBOLS))
+    }
+
+    @Test
+    fun `a style picked on the Numpad leaves the number row alone`() {
+        val own = palette(mapOf("NUMPAD_5" to KeyOverride(background = red)))
+        assertEquals(Color(red.toInt()), keyVisual(Key("5"), state(), own, page = KeyPage.NUMPAD).background)
+        assertNull(keyVisual(Key("5"), state(), own).overrideId)
+        // One from before the Numpad had its own still reaches both.
+        val shared = palette(mapOf("5" to KeyOverride(background = red)))
+        assertEquals("5", keyVisual(Key("5"), state(), shared, page = KeyPage.NUMPAD).overrideId)
+        assertEquals("5", keyVisual(Key("5"), state(), shared).overrideId)
+    }
+
+    @Test
     fun `a style for one arrow leaves the other edit keys alone`() {
         val palette = palette(mapOf("EDIT_LEFT" to KeyOverride(background = red)))
         val left = keyVisual(Key("", action = KeyAction.Edit(TextEditAction.LEFT)), state(), palette)
