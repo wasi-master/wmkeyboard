@@ -351,7 +351,10 @@ user's:
   device-protected storage, rewritten on every change while unlocked and read
   (never as a source of truth) while locked. `SettingsBackup.SECRET_KEYS`, the
   API keys and tokens, is filtered out on the way in, since that storage is
-  not covered by the user's credential.
+  not covered by the user's credential. It is one JSON file
+  (`locked_settings.json`), shared by every `SettingsRepository` in the
+  process. At most one write waits at a time, and each one is streamed, so a
+  store holding megabytes of themes never has to fit in one string.
 - **Personal stores.** The learned lexicon, clipboard, snippets, emoji history
   and sticker packs are constructed with a null file, which every one of them
   already treats as "memory only, never persisted". A locked session learns

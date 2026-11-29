@@ -24,6 +24,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
+import java.io.Writer
 
 /**
  * Whole-settings backup: every DataStore preference, written out as JSON.
@@ -315,6 +316,60 @@ object SettingsBackup {
             val encoded = encodeValue(value) ?: continue
             put(key.name, encoded)
         }
+    }
+
+    /**
+     * Writes exactly what [encodeSettings] encodes to [out], a piece at a time.
+     *
+     * The library's encoders, the streaming one included, copy each string into
+     * one array and grow that by doubling to escape it, so a single setting
+     * holding megabytes of themes costs several times its size in one
+     * allocation. This escapes straight into [out], so nothing is larger than
+     * the writer's own buffer. [out] should be buffered.
+     */
+    fun writeSettings(prefs: Preferences, out: Writer, includeSecrets: Boolean) {
+        out.write("{")
+        var first = true
+        for ((key, value) in prefs.asMap().entries.sortedBy { it.key.name }) {
+            if (!includeSecrets && key.name in SECRET_KEYS) continue
+            if (value is String) {
+                out.writeEntryStart(key.name, first)
+                out.write("{\"type\":\"string\",\"value\":")
+                out.writeQuoted(value)
+                out.write("}")
+            } else {
+                val encoded = encodeValue(value) ?: continue
+                out.writeEntryStart(key.name, first)
+                out.write(encoded.toString())
+            }
+            first = false
+        }
+        out.write("}")
+    }
+
+    private fun Writer.writeEntryStart(name: String, first: Boolean) {
+        if (!first) write(",")
+        writeQuoted(name)
+        write(":")
+    }
+
+    private fun Writer.writeQuoted(text: String) {
+        write("\"")
+        var from = 0
+        for (i in text.indices) {
+            val c = text[i]
+            val escape = when {
+                c == '"' -> "\\\""
+                c == '\\' -> "\\\\"
+                c < ' ' -> "\\u" + c.code.toString(16).padStart(4, '0')
+                else -> continue
+            }
+            write(text, from, i - from)
+            write(escape)
+            from = i + 1
+        }
+        write(text, from, text.length - from)
+        write("\"")
     }
 
     internal fun encodeValue(value: Any): JsonObject? {

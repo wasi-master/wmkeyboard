@@ -1774,7 +1774,8 @@ internal object StorageCategories {
 
     private fun settingsPaths(roots: StorageRoots): List<File> = listOf(
         File(roots.files, "datastore"),
-        File(roots.dePrefs, "${LockedSettings.FILE_NAME}.xml"),
+        File(roots.deFiles, LockedSettings.FILE_NAME),
+        File(roots.dePrefs, "${LockedSettings.LEGACY_PREFS}.xml"),
     )
 
     /** Sub-directories named by a language id, labelled with the language's name. */

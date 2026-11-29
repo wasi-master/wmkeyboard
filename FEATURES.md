@@ -3175,10 +3175,10 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Files removed — user_lexicon.json, emoji_usage.json, correction_stats.json, cjk_history.json.
     - CjkLearning store cleared in memory — Otherwise the process-wide object would write the picks straight back.
 - **Direct boot / locked device** `RARE` — The keyboard runs before first unlock with a deliberately narrowed feature set.
-  - LockedSettings mirror `RARE` — Settings mirrored as one typed-JSON blob in device-protected SharedPreferences.
+  - LockedSettings mirror `RARE` — Settings mirrored as one typed-JSON file in device-protected storage, streamed and written once for the whole process.
     - Credentials filtered on the way in — SettingsBackup.SECRET_KEYS dropped by both write() and locked-mode edit().
     - Locked edits are transient — First write after unlock overwrites them with the credential-encrypted truth.
-    - SharedPreferences, not a second DataStore — A synchronous read so the locked keyboard can draw its first frame.
+    - A plain file, not SharedPreferences — SharedPreferences would keep the whole snapshot in memory for the life of the process.
   - restrictedToDirectBoot settings view `RARE` — ~15 settings forced off because their files live in credential-encrypted storage.
     - Tools filtered three ways — enabledTools, toolbarTools and toolboxOrder all pass isDirectBootSafeTool.
     - Theme image paths stripped, recursively — Theme and its variants lose backgroundImage/Photo; photo rotation disabled.

@@ -15257,10 +15257,11 @@ class SettingsRepository(private val context: Context) {
             // Per branch, a switch always delivers the new flow's first value.
             if (isUnlocked) {
                 context.dataStore.data
-                    .onEach { locked.write(it) }
-                    // The mirror write is disk work; keep it off whichever
-                    // dispatcher the collector (the IME's main-thread scope)
-                    // happens to be on.
+                    .onEach { locked.write(it) { context.dataStore.data.first() } }
+                    // Comparing snapshots can be a walk over every setting;
+                    // keep it off whichever dispatcher the collector (the
+                    // IME's main-thread scope) happens to be on. The write
+                    // itself has its own.
                     .flowOn(Dispatchers.IO)
                     .distinctUntilChanged()
             } else {

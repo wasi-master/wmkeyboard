@@ -1,15 +1,21 @@
 package com.wasimaster.wmkeyboard.core.settings
 
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.floatPreferencesKey
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.mutablePreferencesOf
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.wasimaster.wmkeyboard.core.selection.SelectionMacro
 import com.wasimaster.wmkeyboard.core.theme.PhotoAttribution
 import com.wasimaster.wmkeyboard.core.theme.ThemeSpec
+import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.StringWriter
 
 class DirectBootSettingsTest {
 
@@ -154,7 +160,7 @@ class DirectBootSettingsTest {
     @Test
     fun `credentials are never mirrored into device-protected storage`() {
         // What LockedSettings writes is exactly a secretless settings export,
-        // so the guarantee is testable without an Android SharedPreferences.
+        // so the guarantee is testable without device-protected storage.
         val prefs = mutablePreferencesOf(
             *SettingsBackup.SECRET_KEYS
                 .map { stringPreferencesKey(it) to "secret-$it" }
@@ -165,6 +171,34 @@ class DirectBootSettingsTest {
         val mirrored = SettingsBackup.encodeSettings(prefs, includeSecrets = false)
 
         assertEquals(setOf("active_layout_id"), mirrored.keys)
+        val written = StringWriter().also { SettingsBackup.writeSettings(prefs, it, includeSecrets = false) }
+        assertEquals(mirrored, Json.parseToJsonElement(written.toString()))
+    }
+
+    @Test
+    fun `the streamed settings read back as the encoded ones`() {
+        val prefs = mutablePreferencesOf(
+            stringPreferencesKey("text") to "quote \" backslash \\ tab \t line \n bell \u0007 আমি 😀",
+            stringPreferencesKey("empty") to "",
+            stringPreferencesKey("ends \"quoted\"") to "\"",
+            intPreferencesKey("int") to -3,
+            floatPreferencesKey("float") to 0.35f,
+            booleanPreferencesKey("boolean") to true,
+            stringSetPreferencesKey("set") to setOf("a", "b\"c"),
+        )
+
+        val written = StringWriter().also { SettingsBackup.writeSettings(prefs, it, includeSecrets = false) }
+
+        assertEquals(
+            SettingsBackup.encodeSettings(prefs, includeSecrets = false).toString(),
+            Json.parseToJsonElement(written.toString()).toString(),
+        )
+        assertEquals(
+            "{}",
+            StringWriter().also {
+                SettingsBackup.writeSettings(mutablePreferencesOf(), it, includeSecrets = false)
+            }.toString(),
+        )
     }
 
     @Test

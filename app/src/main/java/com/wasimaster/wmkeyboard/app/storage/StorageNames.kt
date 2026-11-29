@@ -110,6 +110,7 @@ internal object StorageNames {
     // ---- named wherever they turn up ----
 
     private val byName: Map<String, Int> = mapOf(
+        "locked_settings.json" to R.string.storage_file_locked_settings_label,
         "locked_settings.xml" to R.string.storage_file_locked_settings_label,
 
         // The system's own, dropped into our cache directory by the graphics
