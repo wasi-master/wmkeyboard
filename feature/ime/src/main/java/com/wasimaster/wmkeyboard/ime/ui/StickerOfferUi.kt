@@ -56,6 +56,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
@@ -390,6 +391,8 @@ private fun MagnifiedStickerPopup(magnified: Magnified, loader: ImageLoader) {
     val kb = LocalKbTheme.current
     val gapPx = with(LocalDensity.current) { MagnifiedGap.roundToPx() }
     val provider = remember(magnified.centerX, gapPx) { MagnifiedPosition(magnified.centerX, gapPx) }
+        // The tray is cut with the other bars, and the sticker is on one half of it.
+        .onHalfAt { Offset(magnified.centerX.toFloat(), 1f) }
     val shape = RoundedCornerShape(16.dp)
     val title = magnified.pick.item.title
     Popup(popupPositionProvider = provider, properties = MagnifiedPopupProperties) {

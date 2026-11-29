@@ -22,7 +22,6 @@ import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
@@ -101,7 +100,9 @@ data class FloatingHalfArea(val area: IntRect, val dx: Int, val dy: Int)
  *   is anchored inside one is not on a half (see [onItsHalf]).
  */
 @Stable
-internal class FloatingHalves(val cutout: SplitGapCutout, val host: Any? = null) {
+internal class FloatingHalves(val cutout: SplitGapCutout, override val host: Any? = null) : DrawnShift {
+    override val boardOrigin: Offset get() = cutout.boardOrigin
+
     /** The panel's size and the room's, as last laid out. */
     var panel by mutableStateOf(IntSize.Zero)
     var room by mutableStateOf(IntSize.Zero)
@@ -293,12 +294,12 @@ internal class FloatingHalves(val cutout: SplitGapCutout, val host: Any? = null)
     /**
      * How far from its layout something laid out at [x], [y] in the window is
      * drawn. On a split bar row that includes the gap its right half is drawn
-     * over by (see [SplitBarHalves]).
+     * over by ([SplitGapCutout.gapAt]).
      */
-    fun shiftAt(x: Float, y: Float): IntOffset {
+    override fun shiftAt(x: Float, y: Float): IntOffset {
         val slices = slices
         if (slices.isEmpty()) return IntOffset.Zero
-        val bar = cutout.barHoleAt(y)
+        val bar = cutout.barHoleAt(x, y)
         val slice = slices.firstOrNull { y - cutout.boardOrigin.y < it.bottom } ?: slices.last()
         val onRight = if (bar != null) {
             x >= bar.left
@@ -306,8 +307,7 @@ internal class FloatingHalves(val cutout: SplitGapCutout, val host: Any? = null)
             x - cutout.boardOrigin.x >= (slice.left + slice.right) / 2f
         }
         val move = if (onRight) drawnRightMove() else drawnLeftMove()
-        val gap = if (onRight && bar != null) bar.width else 0f
-        return IntOffset((move.x + gap).roundToInt(), move.y.roundToInt())
+        return IntOffset(move.x.roundToInt() + cutout.gapAt(x, y), move.y.roundToInt())
     }
 
     private companion object {
@@ -321,9 +321,6 @@ internal class FloatingHalves(val cutout: SplitGapCutout, val host: Any? = null)
         fun Offset.within(travel: Offset) = inside(travel).let { Offset(round(it.x), round(it.y)) }
     }
 }
-
-/** The halves of the floating keyboard while they are apart, for what is placed from its layout. */
-internal val LocalFloatingHalves = staticCompositionLocalOf<FloatingHalves?> { null }
 
 /**
  * Where the service hears where the two halves are, so it can give the rest
@@ -389,29 +386,33 @@ private fun ContentDrawScope.drawHalf(move: Offset, half: Path) {
     }
 }
 
-/** This provider for a popup whose anchor may be on a half that is drawn away from its layout. */
+/**
+ * This provider for a popup whose anchor may be drawn away from its layout:
+ * on a half that is apart, or on the right half of a split bar row.
+ */
 @Composable
 internal fun PopupPositionProvider.onItsHalf(): PopupPositionProvider {
-    val halves = LocalFloatingHalves.current?.takeIf { it.host === LocalView.current } ?: return this
-    return remember(this, halves) { HalfPopupPosition(this, halves) { it.center.toOffset() } }
+    val drawn = currentDrawnShift() ?: return this
+    return remember(this, drawn) { DrawnPopupPosition(this, drawn) { it.center.toOffset() } }
 }
 
 /**
- * This provider for a popup over the whole key grid that belongs with the
- * half under [point], which is in the grid's own pixels. A stroke gives the
+ * This provider for a popup whose anchor spans both halves, such as the key
+ * grid or a whole bar row, and that belongs with the half under [point],
+ * which is in the anchor's own pixels. A stroke gives the
  * point it started from: its touches move with that half to the end, so that
  * is where the finger is, whatever it crosses.
  */
 @Composable
 internal fun PopupPositionProvider.onHalfAt(point: () -> Offset): PopupPositionProvider {
-    val halves = LocalFloatingHalves.current?.takeIf { it.host === LocalView.current } ?: return this
+    val drawn = currentDrawnShift() ?: return this
     val at by rememberUpdatedState(point)
-    return remember(this, halves) { HalfPopupPosition(this, halves) { it.topLeft.toOffset() + at() } }
+    return remember(this, drawn) { DrawnPopupPosition(this, drawn) { it.topLeft.toOffset() + at() } }
 }
 
-private class HalfPopupPosition(
+private class DrawnPopupPosition(
     private val inner: PopupPositionProvider,
-    private val halves: FloatingHalves,
+    private val drawn: DrawnShift,
     /** What decides the half, in the window, from the anchor's bounds. */
     private val at: (IntRect) -> Offset,
 ) : PopupPositionProvider {
@@ -422,7 +423,7 @@ private class HalfPopupPosition(
         popupContentSize: IntSize,
     ): IntOffset {
         val point = at(anchorBounds)
-        val shift = halves.shiftAt(point.x, point.y)
+        val shift = drawn.shiftAt(point.x, point.y)
         return inner.calculatePosition(anchorBounds.translate(shift), windowSize, layoutDirection, popupContentSize)
     }
 }
@@ -430,22 +431,23 @@ private class HalfPopupPosition(
 /**
  * How far a key preview's key has gone, on a floating panel, from where the
  * press read it: with the panel, which was at [carriedFrom] then and is drawn
- * at [panelAt] now (both in the compose root), and to where its half is drawn
- * while [halves] are apart. The half is told from [center], the key's centre
- * as the press read it, in the panel's own space, so it is the same half
- * however far the panel has gone since.
+ * at [panelAt] now (both in the compose root), and to where [drawn] has what
+ * is laid out there. That is told from [center], the key's centre as the
+ * press read it, in the panel's own space, so it is the same half however far
+ * the panel has gone since. The key may also be a toolbar button, whose hints
+ * are drawn the same way.
  */
 internal fun previewCarry(
     carriedFrom: Offset?,
     panelAt: Offset,
     center: Offset,
-    halves: FloatingHalves?,
+    drawn: DrawnShift?,
 ): Offset {
     if (carriedFrom == null) return Offset.Zero
     val moved = panelAt - carriedFrom
-    if (halves == null) return moved
-    val at = center - carriedFrom + halves.cutout.boardOrigin
-    return moved + halves.shiftAt(at.x, at.y).toOffset()
+    if (drawn == null) return moved
+    val at = center - carriedFrom + drawn.boardOrigin
+    return moved + drawn.shiftAt(at.x, at.y).toOffset()
 }
 
 /** Far enough past the panel's edges that its shadow is inside. */

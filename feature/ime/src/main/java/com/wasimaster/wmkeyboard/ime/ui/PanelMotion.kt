@@ -44,11 +44,13 @@ import androidx.compose.ui.node.LayoutAwareModifierNode
 import androidx.compose.ui.node.ModifierNodeElement
 import androidx.compose.ui.node.PointerInputModifierNode
 import androidx.compose.ui.node.currentValueOf
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.toOffset
 import com.wasimaster.wmkeyboard.ime.PanelMode
 import kotlinx.coroutines.launch
 
@@ -185,8 +187,14 @@ private class PanelOriginNode(var label: PanelLabelAnchor?) :
         if (pass != PointerEventPass.Initial || pointerEvent.type != PointerEventType.Press) return
         val own = coordinates?.takeIf { it.isAttached } ?: return
         val down = pointerEvent.changes.firstOrNull() ?: return
+        val bounds = own.boundsInWindow()
         val labelBounds = label?.boundsInWindow()
-        currentValueOf(LocalPanelOrigins).record(own.boundsInWindow(), labelBounds, down.uptimeMillis)
+        // Where the opener is drawn, which is where the panel is seen to
+        // grow out of, and not always where it is laid out.
+        val drawn = currentValueOf(LocalDrawnShift)?.takeIf { it.host === currentValueOf(LocalView) }
+        val shift = drawn?.shiftAt(bounds.center.x, bounds.center.y)?.toOffset() ?: Offset.Zero
+        currentValueOf(LocalPanelOrigins)
+            .record(bounds.translate(shift), labelBounds?.translate(shift), down.uptimeMillis)
     }
 
     override fun onCancelPointerInput() = Unit

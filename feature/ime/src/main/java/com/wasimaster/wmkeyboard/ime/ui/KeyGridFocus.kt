@@ -497,27 +497,29 @@ private fun gap(aStart: Float, aEnd: Float, bStart: Float, bEnd: Float): Float =
  *
  * [origin] is the grid box's own position, because [KeyRects] files its cells in
  * root coordinates and this canvas is laid out inside the box — the same
- * conversion `detectLayerPeek` does for its highlight.
+ * conversion `detectLayerPeek` does for its highlight. [window] is where the
+ * same box is in the window, which is what [DrawnShift] goes by.
  */
 @Composable
 internal fun BoxScope.KeyFocusRing(
     focus: KeyGridFocus,
     settings: KeyboardSettings,
+    window: () -> Offset,
     origin: () -> Offset,
 ) {
     val kbTheme = LocalKbTheme.current
     val gapH = keyGapH(settings)
     val gapV = keyGapV(settings)
     val faceShape = kbTheme.keyShape(bleedDp = gapH.value)
-    val halves = LocalFloatingHalves.current
+    val drawn = LocalDrawnShift.current
     Canvas(modifier = Modifier.matchParentSize()) {
         val laidOut = focus.cell.value?.translate(-origin()) ?: return@Canvas
-        // Over the key where its half of a floating keyboard is drawn (#1596).
-        val cell = if (halves == null) {
+        // Over the key or the bar's button where it is drawn (#1596).
+        val cell = if (drawn == null) {
             laidOut
         } else {
-            val at = laidOut.center + halves.roomOrigin
-            laidOut.translate(halves.shiftAt(at.x, at.y).toOffset())
+            val at = laidOut.center + window()
+            laidOut.translate(drawn.shiftAt(at.x, at.y).toOffset())
         }
         // The drawn face rather than the touch cell, so the ring sits on the key
         // instead of in the gap around it.

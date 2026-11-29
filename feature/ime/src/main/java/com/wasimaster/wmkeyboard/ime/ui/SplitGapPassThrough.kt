@@ -1,10 +1,14 @@
 package com.wasimaster.wmkeyboard.ime.ui
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -21,9 +25,14 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.roundToIntRect
@@ -50,6 +59,7 @@ import kotlinx.coroutines.flow.filterNotNull
  * through them in one column. An open panel has no key rows and so no hole,
  * and the bars over it keep the whole width.
  */
+@Stable
 internal class SplitGapCutout(
     /**
      * How far apart a bar row and the key rows may be and still have their
@@ -57,7 +67,8 @@ internal class SplitGapCutout(
      * otherwise cross the column as a solid band.
      */
     private val bridgePx: Float = 0f,
-) {
+    override val host: Any? = null,
+) : DrawnShift {
     /** Each spacer's hole in window pixels, keyed by the spacer. */
     val gaps = mutableStateMapOf<Any, Rect>()
 
@@ -65,7 +76,7 @@ internal class SplitGapCutout(
     val bands = mutableStateMapOf<Any, Rect>()
 
     /** Where the board's top-left corner sits in the window, so a hole can be drawn in board space. */
-    var boardOrigin by mutableStateOf(Offset.Zero)
+    override var boardOrigin by mutableStateOf(Offset.Zero)
 
     fun put(key: Any, rect: Rect) {
         if (gaps[key] != rect) gaps[key] = rect
@@ -97,9 +108,42 @@ internal class SplitGapCutout(
         return Rect(column.left, top, column.right, bottom)
     }
 
-    /** The hole across the bar row at [y] in the window, or null off one. */
-    fun barHoleAt(y: Float): Rect? =
-        bands.values.firstOrNull { y >= it.top && y < it.bottom }?.let(::barHole)
+    /**
+     * The hole across the bar row at [x], [y] in the window, or null off one
+     * or on one that is whole. [reach] counts a point that far off a row as
+     * on it; the row nearest up or down wins.
+     */
+    fun barHoleAt(x: Float, y: Float, reach: Float = 0f): Rect? {
+        fun off(band: Rect) = maxOf(band.top - y, y - band.bottom, 0f)
+        return bands.values
+            .filter { x >= it.left - reach && x < it.right + reach && y >= it.top - reach && y < it.bottom + reach }
+            .minByOrNull(::off)
+            ?.let(::barHole)
+    }
+
+    /**
+     * How much further right than its layout something laid out at [x], [y]
+     * in the window is drawn: the gap's width on the right half of a split
+     * bar row, and nothing anywhere else. The same whole pixels
+     * [SplitBarTouchFrame] takes off a touch there.
+     */
+    fun gapAt(x: Float, y: Float): Int {
+        val hole = barHoleAt(x, y) ?: return 0
+        return if (x >= hole.left) hole.right.roundToInt() - hole.left.roundToInt() else 0
+    }
+
+    override fun shiftAt(x: Float, y: Float): IntOffset = IntOffset(gapAt(x, y), 0)
+
+    /**
+     * The other way round: where [at] on the board as drawn, in the window,
+     * is on it as laid out. In the hole itself it is at the cut. [reach] is
+     * [barHoleAt]'s.
+     */
+    fun laidOutAt(at: Offset, reach: Float = 0f): Offset {
+        val hole = barHoleAt(at.x, at.y, reach) ?: return at
+        val gap = hole.right.roundToInt() - hole.left.roundToInt()
+        return if (at.x < hole.left) at else Offset(maxOf(hole.left, at.x - gap), at.y)
+    }
 
     /** Every hole in the board: the key rows' and the bar rows'. */
     fun holes(): List<Rect> = gaps.values + bands.values.mapNotNull(::barHole)
@@ -127,6 +171,82 @@ data class SplitBarShift(val area: IntRect, val dx: Int)
 
 /** The cutout a frame keeps while its gaps are see-through; null draws every gap solid. */
 internal val LocalSplitGapCutout = staticCompositionLocalOf<SplitGapCutout?> { null }
+
+/**
+ * Where what is laid out on the board is drawn, where that is somewhere else.
+ *
+ * A split bar row's right half and the halves of a floating keyboard are only
+ * moved as they are drawn, so every position and anchor Compose gives is where
+ * the layout has them. A touch needs that, since [SplitBarTouchFrame] moves
+ * it there too. Whatever is drawn at such a position needs [shiftAt] added.
+ *
+ * One for the whole board: the [SplitGapCutout] with the board in one piece,
+ * or the [FloatingHalves] with the halves apart, which adds the same gap to
+ * its halves' moves. So nothing is moved twice.
+ */
+internal interface DrawnShift {
+    /**
+     * The view the board is in. A popup is a view of its own with positions
+     * of its own, and what is in one is drawn where it is laid out.
+     */
+    val host: Any?
+
+    /** Where the board's top-left corner is laid out, in window pixels. */
+    val boardOrigin: Offset
+
+    /** How far from its layout something laid out at [x], [y] in the window is drawn. */
+    fun shiftAt(x: Float, y: Float): IntOffset
+}
+
+/** The board's [DrawnShift], or null where all of it is drawn where it is laid out. */
+internal val LocalDrawnShift = staticCompositionLocalOf<DrawnShift?> { null }
+
+/** [LocalDrawnShift] for what is on the board itself: null inside a popup. */
+@Composable
+internal fun currentDrawnShift(): DrawnShift? =
+    LocalDrawnShift.current?.takeIf { it.host === LocalView.current }
+
+/**
+ * Anchors a menu to this box where it is drawn, for menus that place
+ * themselves and leave no position provider to wrap (see [onItsHalf]).
+ *
+ * A popup is placed by its parent's bounds. Its parent here is an empty box
+ * the size of this one, laid out where this one is drawn. It takes no touches
+ * and draws nothing, so nothing else changes. Its left edge says which half
+ * the box is on, as a menu on a whole row opens from there.
+ */
+@Composable
+internal fun BoxScope.DrawnAnchor(content: @Composable () -> Unit) {
+    val shift = currentDrawnShift()
+    if (shift == null) {
+        content()
+        return
+    }
+    var at by remember { mutableStateOf(Offset.Zero) }
+    Box(
+        modifier = Modifier
+            .matchParentSize()
+            // Outside the offset, so it is this box's place and not the
+            // moved one's. Known before the offset is read, so a menu is in
+            // the right place the first time it is placed.
+            .onPlaced { at = it.positionInWindow() + Offset(1f, it.size.height / 2f) }
+            // Absolute: a right-to-left toolbar would turn it round.
+            .absoluteOffset { shift.shiftAt(at.x, at.y) },
+    ) { content() }
+}
+
+/**
+ * A node's bounds in the compose root, where the gap leaves it on the board:
+ * for what is compared with a touch that did not start on its bar row. Null
+ * for [cutout] is a board with no see-through gap. A half's own move is left
+ * out, as it is from the touch.
+ */
+internal fun LayoutCoordinates.boundsPastGap(cutout: SplitGapCutout?): Rect {
+    val bounds = boundsInRoot()
+    if (cutout == null) return bounds
+    val centre = positionInWindow() + Offset(size.width / 2f, size.height / 2f)
+    return bounds.translate(cutout.gapAt(centre.x, centre.y).toFloat(), 0f)
+}
 
 /**
  * Where the service hears about the holes, as window rectangles, so it can

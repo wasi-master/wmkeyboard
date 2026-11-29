@@ -72,8 +72,8 @@ internal interface AppCarry {
     /** The app in flight, by its launcher key, or null. Snapshot state. */
     val carrying: String?
 
-    /** Picks [key] up at root position [at]. */
-    fun startCarry(key: String, face: ToolbarAppFace, at: Offset)
+    /** Picks [key] up at root position [at], pressed at root position [from]. */
+    fun startCarry(key: String, face: ToolbarAppFace, at: Offset, from: Offset)
 
     /** The finger carrying it moved to root position [at]. */
     fun moveCarry(at: Offset)
@@ -210,7 +210,7 @@ internal fun PinnedAppButton(
                             val root = origin() + at
                             if (!moved && travel > viewConfiguration.touchSlop) {
                                 moved = true
-                                carrier?.startCarry(key, shown, root)
+                                carrier?.startCarry(key, shown, root, origin() + down.position)
                             }
                             if (moved) carrier?.moveCarry(root)
                         }

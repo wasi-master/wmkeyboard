@@ -927,7 +927,9 @@ internal val LocalAlternatesGate = staticCompositionLocalOf { AlternatesGate() }
 
 /**
  * Where each word chip of the strip is on screen, in root coordinates, so a
- * glide lifted on one takes that word (#1386). Written by the chips as they
+ * glide lifted on one takes that word (#1386). Past the gap of a split strip
+ * ([boundsPastGap]): the glide started on the keys, so its touches are where
+ * the finger is. Written by the chips as they
  * are placed, read once per stroke at the lift; nothing draws from it, so a
  * plain map rather than state. One per process, from the local's default.
  */
@@ -2653,6 +2655,7 @@ private fun DockedKeyboardFrame(
         if (earPx <= 0) Modifier else Modifier.inverseCornerEars(earPx.toFloat(), earLeft, earRight, earColor)
     }
     var frameOrigin by remember { mutableStateOf(Offset.Zero) }
+    var frameWindow by remember { mutableStateOf(Offset.Zero) }
     var frameSize by remember { mutableStateOf(IntSize.Zero) }
     val configuration = LocalConfiguration.current
     val headroomPx = resize?.let { with(density) { it.headroomDp.dp.roundToPx() } } ?: 0
@@ -2681,8 +2684,9 @@ private fun DockedKeyboardFrame(
     // The bar rows' holes reach down (or up) to the keys' over the board's
     // padding between them, so the column runs through unbroken.
     val gapBridgePx = with(density) { SplitGapBridge.toPx() }
-    val gapCutout = remember(gapSeeThrough, gapBridgePx) {
-        if (gapSeeThrough) SplitGapCutout(gapBridgePx) else null
+    val view = LocalView.current
+    val gapCutout = remember(gapSeeThrough, gapBridgePx, view) {
+        if (gapSeeThrough) SplitGapCutout(gapBridgePx, host = view) else null
     }
     val gapHoles = remember(gapCutout) { Modifier.splitGapHoles(gapCutout) }
     SplitGapReporter(gapCutout)
@@ -2691,6 +2695,7 @@ private fun DockedKeyboardFrame(
             LocalRowRevealHeadroom provides revealHeadroom,
             LocalBoardBottomRoom provides boardBottomRoom,
             LocalSplitGapCutout provides gapCutout,
+            LocalDrawnShift provides gapCutout,
         ) { body(bodyState) }
     }
     // The empty bands, reported to the service, which keeps them out of the
@@ -2725,6 +2730,7 @@ private fun DockedKeyboardFrame(
             .fillMaxWidth()
             .onGloballyPositioned {
                 frameOrigin = it.positionInRoot()
+                frameWindow = it.positionInWindow()
                 frameSize = it.size
             }
     }
@@ -2973,6 +2979,14 @@ private fun DockedKeyboardFrame(
             // the band were there and draw it above the frame, which is where
             // the service's own band puts it.
             virtualHeadroom = bandMode == KeyPreviewBandMode.OUTSIDE,
+            // A toolbar button's hint goes over the button where a split bar
+            // draws it. The keys are all drawn where they are laid out.
+            carry = remember(gapCutout) {
+                { preview: KeyPreview ->
+                    val at = preview.center + frameWindow - frameOrigin
+                    gapCutout?.shiftAt(at.x, at.y)?.toOffset() ?: Offset.Zero
+                }
+            },
         )
         // Where the remote is pointing (a television, normally). Drawn at the
         // frame rather than inside the key grid because the ring also lands on
@@ -2983,15 +2997,17 @@ private fun DockedKeyboardFrame(
         // own ring is what moves), and the keys this one was standing on are
         // behind it.
         if (state.settings.hardwareKeyboard.dpadKeyNavigation && state.panel == PanelMode.NONE) {
-            KeyFocusRing(keyGridFocus, state.settings) { frameOrigin }
-            RingAlternatesPopup(
-                focus = keyGridFocus,
-                popup = state.settings.popup,
-                onKey = onRingKey,
-                onText = onRingText,
-                shifted = state.shiftState != ShiftState.OFF,
-                origin = { frameOrigin },
-            )
+            CompositionLocalProvider(LocalDrawnShift provides gapCutout) {
+                KeyFocusRing(keyGridFocus, state.settings, window = { frameWindow }) { frameOrigin }
+                RingAlternatesPopup(
+                    focus = keyGridFocus,
+                    popup = state.settings.popup,
+                    onKey = onRingKey,
+                    onText = onRingText,
+                    shifted = state.shiftState != ShiftState.OFF,
+                    origin = { frameOrigin },
+                )
+            }
         }
     }
 }
@@ -3437,6 +3453,7 @@ private fun FloatingKeyboardFrame(
     // Where the bubbles' overlay sits in the root, read here since the
     // overlay itself is only in the tree while a key is down.
     var frameOrigin by remember { mutableStateOf(Offset.Zero) }
+    var frameWindow by remember { mutableStateOf(Offset.Zero) }
     var frameSize by remember { mutableStateOf(IntSize.Zero) }
     // A split keyboard's gap as a hole the app shows through, as in the docked
     // frame, and the halves apart from each other, which always has one. There
@@ -3446,17 +3463,19 @@ private fun FloatingKeyboardFrame(
     val halvesApart = overApp && state.settings.splitKeyboard && behavior.splitHalves.floatApart
     val gapSeeThrough = halvesApart || (overApp && behavior.splitGapSeeThrough)
     val gapBridgePx = with(LocalDensity.current) { SplitGapBridge.toPx() }
-    val gapCutout = remember(gapSeeThrough, gapBridgePx) {
-        if (gapSeeThrough) SplitGapCutout(gapBridgePx) else null
+    val view = LocalView.current
+    val gapCutout = remember(gapSeeThrough, gapBridgePx, view) {
+        if (gapSeeThrough) SplitGapCutout(gapBridgePx, host = view) else null
     }
     // Only while the panel is here: the docked frame's bubbles stay put.
     DisposableEffect(keyPreview) {
         onDispose { keyPreview.carrier = null }
     }
-    val view = LocalView.current
     val halves = remember(gapCutout, halvesApart, view) {
         if (halvesApart && gapCutout != null) FloatingHalves(gapCutout, host = view) else null
     }
+    // One or the other: the halves' own moves have the gap in them.
+    val drawnShift: DrawnShift? = halves ?: gapCutout
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
@@ -3469,6 +3488,7 @@ private fun FloatingKeyboardFrame(
             .windowInsetsPadding(floatingPanelInsets())
             .onGloballyPositioned {
                 frameOrigin = it.positionInRoot()
+                frameWindow = it.positionInWindow()
                 frameSize = it.size
                 halves?.roomOrigin = it.positionInWindow()
             },
@@ -3816,7 +3836,7 @@ private fun FloatingKeyboardFrame(
                     CompositionLocalProvider(
                         LocalDensity provides scaledDensity,
                         LocalSplitGapCutout provides gapCutout,
-                        LocalFloatingHalves provides halves,
+                        LocalDrawnShift provides drawnShift,
                     ) {
                         content(liveHeightScale / shrink)
                     }
@@ -3841,10 +3861,9 @@ private fun FloatingKeyboardFrame(
             size = { frameSize },
             contentScale = { contentScale },
             modifier = Modifier.matchParentSize(),
-            carry = remember(halves) {
+            carry = remember(drawnShift) {
                 { preview: KeyPreview ->
-                    val center = preview.position + Offset(preview.size.width / 2f, preview.size.height / 2f)
-                    previewCarry(preview.carriedFrom, panelDrawnAt(), center, halves)
+                    previewCarry(preview.carriedFrom, panelDrawnAt(), preview.center, drawnShift)
                 }
             },
         )
@@ -3853,8 +3872,8 @@ private fun FloatingKeyboardFrame(
         // out for the floating board is unchanged — everything outside the
         // panel still falls through to the app.
         if (state.settings.hardwareKeyboard.dpadKeyNavigation && state.panel == PanelMode.NONE) {
-            CompositionLocalProvider(LocalFloatingHalves provides halves) {
-                KeyFocusRing(keyGridFocus, state.settings) { frameOrigin }
+            CompositionLocalProvider(LocalDrawnShift provides drawnShift) {
+                KeyFocusRing(keyGridFocus, state.settings, window = { frameWindow }) { frameOrigin }
                 RingAlternatesPopup(
                     focus = keyGridFocus,
                     popup = state.settings.popup,
@@ -7168,6 +7187,7 @@ internal fun RowScope.LatinSuggestionChips(
         val shaper = LocalEmojiShaper.current
         // Where each word is, for a glide lifted on it (#1386).
         val glideTargets = LocalGlideStripTargets.current
+        val gapCutout = LocalSplitGapCutout.current
         // One slot: its divider, then the word. A lambda so the two row shapes
         // below draw identical slots.
         val slot: @Composable RowScope.(Int, String?) -> Unit = slot@{ index, suggestion ->
@@ -7210,7 +7230,7 @@ internal fun RowScope.LatinSuggestionChips(
             Box(
                 modifier = slotModifier
                     .fillMaxHeight()
-                    .onGloballyPositioned { glideTargets.put(suggestion, it.boundsInRoot()) }
+                    .onGloballyPositioned { glideTargets.put(suggestion, it.boundsPastGap(gapCutout)) }
                     .then(
                         if (tinted) {
                             val (pill, primaryPill) = pills
@@ -7473,112 +7493,114 @@ internal fun RowScope.LatinSuggestionChips(
         val held = heldWord
         if (held != null) {
             StripMenuScrim(onDismiss = { heldWord = null })
-            DropdownMenu(
-                expanded = true,
-                onDismissRequest = { heldWord = null },
-                // Non-focusable, like every other popup the keyboard raises;
-                // see [MenuPopupProperties] for what a focusable one does to
-                // the editor underneath.
-                properties = MenuPopupProperties,
-            ) {
-                val act: (WordMenuAction) -> Unit = { action ->
-                    heldWord = null
-                    suggestionHold.onMenu(action)
-                }
-                if (WordMenuItem.NEVER_SUGGEST in menuItems) {
-                    if (heldFacts.blacklisted) {
-                        WordMenuRow(
-                            label = stringResource(R.string.ime_word_menu_allow_again, held),
-                            icon = Icons.Outlined.Visibility,
-                        ) { act(WordMenuAction.AllowAgain(held)) }
-                    } else {
-                        WordMenuRow(
-                            label = stringResource(R.string.ime_suggestion_never_suggest, held),
-                            icon = Icons.Outlined.VisibilityOff,
-                        ) { act(WordMenuAction.NeverSuggest(held)) }
+            DrawnAnchor {
+                DropdownMenu(
+                    expanded = true,
+                    onDismissRequest = { heldWord = null },
+                    // Non-focusable, like every other popup the keyboard raises;
+                    // see [MenuPopupProperties] for what a focusable one does to
+                    // the editor underneath.
+                    properties = MenuPopupProperties,
+                ) {
+                    val act: (WordMenuAction) -> Unit = { action ->
+                        heldWord = null
+                        suggestionHold.onMenu(action)
                     }
-                }
-                val typed = heldFacts.typedAddable
-                if (typed != null && WordMenuItem.ADD in menuItems) {
+                    if (WordMenuItem.NEVER_SUGGEST in menuItems) {
+                        if (heldFacts.blacklisted) {
+                            WordMenuRow(
+                                label = stringResource(R.string.ime_word_menu_allow_again, held),
+                                icon = Icons.Outlined.Visibility,
+                            ) { act(WordMenuAction.AllowAgain(held)) }
+                        } else {
+                            WordMenuRow(
+                                label = stringResource(R.string.ime_suggestion_never_suggest, held),
+                                icon = Icons.Outlined.VisibilityOff,
+                            ) { act(WordMenuAction.NeverSuggest(held)) }
+                        }
+                    }
+                    val typed = heldFacts.typedAddable
+                    if (typed != null && WordMenuItem.ADD in menuItems) {
+                        WordMenuRow(
+                            label = stringResource(R.string.ime_word_menu_add, typed),
+                            icon = Icons.Outlined.LibraryAdd,
+                        ) { act(WordMenuAction.Add(typed)) }
+                    }
+                    if (heldFacts.deletable && WordMenuItem.DELETE in menuItems) {
+                        WordMenuRow(
+                            label = stringResource(R.string.ime_word_menu_delete, held),
+                            icon = Icons.Outlined.Delete,
+                        ) { act(WordMenuAction.Delete(held)) }
+                    }
+                    // Beside Delete and under its switch: the same forgetting,
+                    // keeping the word (#679).
+                    if (heldFacts.resettable && WordMenuItem.DELETE in menuItems) {
+                        WordMenuRow(
+                            label = stringResource(R.string.ime_word_menu_forget, held),
+                            icon = Icons.Outlined.RestartAlt,
+                        ) { act(WordMenuAction.Forget(held)) }
+                    }
+                    // About the word the caret is in, not the chip being held —
+                    // like "Add" above, which is about the word being typed. The
+                    // swipe that wrote it is decoded again against every word
+                    // list, which is the only way back to a word the sandbox was
+                    // never allowed to offer (#135).
+                    val searchable = heldFacts.searchableStroke
+                    if (searchable != null) {
+                        WordMenuRow(
+                            label = stringResource(R.string.ime_word_menu_search_all, searchable),
+                            icon = Icons.Outlined.Search,
+                        ) { act(WordMenuAction.SearchAllWords(searchable)) }
+                    }
+                    // About the held word itself, unlike the two above: its
+                    // synonyms, any of which goes in place of the word the chip
+                    // stands for, as picking it off the strip would (#321).
+                    if (heldFacts.synonyms && WordMenuItem.SYNONYMS in menuItems) {
+                        WordMenuRow(
+                            label = stringResource(R.string.ime_word_menu_synonyms, held),
+                            icon = Icons.Outlined.SwapHoriz,
+                        ) { act(WordMenuAction.Synonyms(held)) }
+                    }
+                    // The slide's rank steps as two taps (#970), for whoever never
+                    // finds the slide. Not on a blacklisted word, which no rank
+                    // brings back.
+                    if (WordMenuItem.RANK in menuItems && !heldFacts.blacklisted) {
+                        WordMenuRow(
+                            label = stringResource(R.string.ime_word_menu_rank_up, held),
+                            icon = Icons.Outlined.KeyboardArrowUp,
+                        ) { act(WordMenuAction.RankStep(held, heldFacts.rankSteps + 1)) }
+                        WordMenuRow(
+                            label = stringResource(R.string.ime_word_menu_rank_down, held),
+                            icon = Icons.Outlined.KeyboardArrowDown,
+                        ) { act(WordMenuAction.RankStep(held, heldFacts.rankSteps - 1)) }
+                    }
+                    // About the held word: what autocorrect should turn it into,
+                    // typed on the spelling bar and kept as a learned correction.
+                    if (WordMenuItem.CORRECT in menuItems && held.trim().length >= CORRECTABLE_MIN_LENGTH) {
+                        WordMenuRow(
+                            label = stringResource(R.string.ime_word_menu_correct, held),
+                            icon = Icons.Outlined.Spellcheck,
+                        ) { act(WordMenuAction.CorrectTo(held)) }
+                    }
+                    // About the caret's word too, like the search above: take it
+                    // back out and type it again (#844), with no binding needed.
+                    val retypable = heldFacts.retypable
+                    if (retypable != null) {
+                        WordMenuRow(
+                            label = stringResource(R.string.ime_word_menu_retype, retypable),
+                            icon = Icons.AutoMirrored.Outlined.Undo,
+                        ) { act(WordMenuAction.Retype(retypable)) }
+                    }
+                    // Always offered: the card carries every action above but
+                    // Synonyms too, so a menu trimmed to this one item still
+                    // reaches all of those —
+                    // and since #138 it edits the word itself as well, which is
+                    // why it is "Edit" rather than "Adjust rank".
                     WordMenuRow(
-                        label = stringResource(R.string.ime_word_menu_add, typed),
-                        icon = Icons.Outlined.LibraryAdd,
-                    ) { act(WordMenuAction.Add(typed)) }
+                        label = stringResource(R.string.ime_word_menu_edit),
+                        icon = Icons.Outlined.Edit,
+                    ) { act(WordMenuAction.Open(held)) }
                 }
-                if (heldFacts.deletable && WordMenuItem.DELETE in menuItems) {
-                    WordMenuRow(
-                        label = stringResource(R.string.ime_word_menu_delete, held),
-                        icon = Icons.Outlined.Delete,
-                    ) { act(WordMenuAction.Delete(held)) }
-                }
-                // Beside Delete and under its switch: the same forgetting,
-                // keeping the word (#679).
-                if (heldFacts.resettable && WordMenuItem.DELETE in menuItems) {
-                    WordMenuRow(
-                        label = stringResource(R.string.ime_word_menu_forget, held),
-                        icon = Icons.Outlined.RestartAlt,
-                    ) { act(WordMenuAction.Forget(held)) }
-                }
-                // About the word the caret is in, not the chip being held —
-                // like "Add" above, which is about the word being typed. The
-                // swipe that wrote it is decoded again against every word
-                // list, which is the only way back to a word the sandbox was
-                // never allowed to offer (#135).
-                val searchable = heldFacts.searchableStroke
-                if (searchable != null) {
-                    WordMenuRow(
-                        label = stringResource(R.string.ime_word_menu_search_all, searchable),
-                        icon = Icons.Outlined.Search,
-                    ) { act(WordMenuAction.SearchAllWords(searchable)) }
-                }
-                // About the held word itself, unlike the two above: its
-                // synonyms, any of which goes in place of the word the chip
-                // stands for, as picking it off the strip would (#321).
-                if (heldFacts.synonyms && WordMenuItem.SYNONYMS in menuItems) {
-                    WordMenuRow(
-                        label = stringResource(R.string.ime_word_menu_synonyms, held),
-                        icon = Icons.Outlined.SwapHoriz,
-                    ) { act(WordMenuAction.Synonyms(held)) }
-                }
-                // The slide's rank steps as two taps (#970), for whoever never
-                // finds the slide. Not on a blacklisted word, which no rank
-                // brings back.
-                if (WordMenuItem.RANK in menuItems && !heldFacts.blacklisted) {
-                    WordMenuRow(
-                        label = stringResource(R.string.ime_word_menu_rank_up, held),
-                        icon = Icons.Outlined.KeyboardArrowUp,
-                    ) { act(WordMenuAction.RankStep(held, heldFacts.rankSteps + 1)) }
-                    WordMenuRow(
-                        label = stringResource(R.string.ime_word_menu_rank_down, held),
-                        icon = Icons.Outlined.KeyboardArrowDown,
-                    ) { act(WordMenuAction.RankStep(held, heldFacts.rankSteps - 1)) }
-                }
-                // About the held word: what autocorrect should turn it into,
-                // typed on the spelling bar and kept as a learned correction.
-                if (WordMenuItem.CORRECT in menuItems && held.trim().length >= CORRECTABLE_MIN_LENGTH) {
-                    WordMenuRow(
-                        label = stringResource(R.string.ime_word_menu_correct, held),
-                        icon = Icons.Outlined.Spellcheck,
-                    ) { act(WordMenuAction.CorrectTo(held)) }
-                }
-                // About the caret's word too, like the search above: take it
-                // back out and type it again (#844), with no binding needed.
-                val retypable = heldFacts.retypable
-                if (retypable != null) {
-                    WordMenuRow(
-                        label = stringResource(R.string.ime_word_menu_retype, retypable),
-                        icon = Icons.AutoMirrored.Outlined.Undo,
-                    ) { act(WordMenuAction.Retype(retypable)) }
-                }
-                // Always offered: the card carries every action above but
-                // Synonyms too, so a menu trimmed to this one item still
-                // reaches all of those —
-                // and since #138 it edits the word itself as well, which is
-                // why it is "Edit" rather than "Adjust rank".
-                WordMenuRow(
-                    label = stringResource(R.string.ime_word_menu_edit),
-                    icon = Icons.Outlined.Edit,
-                ) { act(WordMenuAction.Open(held)) }
             }
         }
     }
@@ -9409,30 +9431,32 @@ private fun SymbolRowStrip(
                 }
             }
             if (pickerOpen) StripMenuScrim(onDismiss = { pickerOpen = false })
-            DropdownMenu(
-                expanded = pickerOpen,
-                onDismissRequest = { pickerOpen = false },
-                properties = MenuPopupProperties,
-            ) {
-                for (set in enabledSets) {
-                    DropdownMenuItem(
-                        text = { Text(symbolSetName(set)) },
-                        trailingIcon = if (set.id == active.id) {
-                            {
-                                Icon(
-                                    Icons.Outlined.Check,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(16.dp),
-                                )
-                            }
-                        } else {
-                            null
-                        },
-                        onClick = {
-                            pickerOpen = false
-                            callbacks.onSetSelect(set.id)
-                        },
-                    )
+            DrawnAnchor {
+                DropdownMenu(
+                    expanded = pickerOpen,
+                    onDismissRequest = { pickerOpen = false },
+                    properties = MenuPopupProperties,
+                ) {
+                    for (set in enabledSets) {
+                        DropdownMenuItem(
+                            text = { Text(symbolSetName(set)) },
+                            trailingIcon = if (set.id == active.id) {
+                                {
+                                    Icon(
+                                        Icons.Outlined.Check,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(16.dp),
+                                    )
+                                }
+                            } else {
+                                null
+                            },
+                            onClick = {
+                                pickerOpen = false
+                                callbacks.onSetSelect(set.id)
+                            },
+                        )
+                    }
                 }
             }
         }
@@ -9642,15 +9666,17 @@ private fun SymbolCell(
                 )
             }
             if (showMenu && menu != null) {
-                SymbolEntryMenu(
-                    entry = SymbolRowAction.RemoveEntry(set.id, index, symbol),
-                    spec = menu,
-                    onDismiss = { showMenu = false },
-                    onAction = { action ->
-                        showMenu = false
-                        onMenuAction(action)
-                    },
-                )
+                DrawnAnchor {
+                    SymbolEntryMenu(
+                        entry = SymbolRowAction.RemoveEntry(set.id, index, symbol),
+                        spec = menu,
+                        onDismiss = { showMenu = false },
+                        onAction = { action ->
+                            showMenu = false
+                            onMenuAction(action)
+                        },
+                    )
+                }
             }
         }
         if (hint != null) {
@@ -9941,42 +9967,44 @@ private fun FancyStyleStrip(
                     )
                 }
                 if (pickerOpen) StripMenuScrim(onDismiss = { pickerOpen = false })
-                DropdownMenu(
-                    expanded = pickerOpen,
-                    onDismissRequest = { pickerOpen = false },
-                    properties = MenuPopupProperties,
-                ) {
-                    for (style in styles) {
-                        DropdownMenuItem(
-                            // WYSIWYG like the chips: the name written in its
-                            // own style, with the plain name left for TalkBack.
-                            text = {
-                                Text(
-                                    style.sample,
-                                    modifier = Modifier.semantics {
-                                        contentDescription = style.name
-                                    },
-                                    // The long ones ("𝙎𝙖𝙣𝙨 𝘽𝙤𝙡𝙙 𝙄𝙩𝙖𝙡𝙞𝙘") would
-                                    // otherwise wrap and clip the fixed-height item.
-                                    maxLines = 1,
-                                )
-                            },
-                            trailingIcon = if (style.id == active.id) {
-                                {
-                                    Icon(
-                                        Icons.Outlined.Check,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(16.dp),
+                DrawnAnchor {
+                    DropdownMenu(
+                        expanded = pickerOpen,
+                        onDismissRequest = { pickerOpen = false },
+                        properties = MenuPopupProperties,
+                    ) {
+                        for (style in styles) {
+                            DropdownMenuItem(
+                                // WYSIWYG like the chips: the name written in its
+                                // own style, with the plain name left for TalkBack.
+                                text = {
+                                    Text(
+                                        style.sample,
+                                        modifier = Modifier.semantics {
+                                            contentDescription = style.name
+                                        },
+                                        // The long ones ("𝙎𝙖𝙣𝙨 𝘽𝙤𝙡𝙙 𝙄𝙩𝙖𝙡𝙞𝙘") would
+                                        // otherwise wrap and clip the fixed-height item.
+                                        maxLines = 1,
                                     )
-                                }
-                            } else {
-                                null
-                            },
-                            onClick = {
-                                pickerOpen = false
-                                onStyleSelect(style.id)
-                            },
-                        )
+                                },
+                                trailingIcon = if (style.id == active.id) {
+                                    {
+                                        Icon(
+                                            Icons.Outlined.Check,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(16.dp),
+                                        )
+                                    }
+                                } else {
+                                    null
+                                },
+                                onClick = {
+                                    pickerOpen = false
+                                    onStyleSelect(style.id)
+                                },
+                            )
+                        }
                     }
                 }
             }
@@ -10105,33 +10133,35 @@ private fun DictionaryBarStrip(
             // DropdownMenu scrolls on its own once the list outgrows the
             // screen, which is the "many active languages" case the request
             // named.
-            DropdownMenu(
-                expanded = pickerOpen,
-                onDismissRequest = { pickerOpen = false },
-                properties = MenuPopupProperties,
-            ) {
-                val options = listOf<Pair<String?, String>>(null to allLabel) +
-                    languages.map { it.id to it.displayName }
-                for ((id, name) in options) {
-                    val selected = id == filterLang?.id
-                    DropdownMenuItem(
-                        text = { Text(name, maxLines = 1) },
-                        trailingIcon = if (selected) {
-                            {
-                                Icon(
-                                    Icons.Outlined.Check,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(16.dp),
-                                )
-                            }
-                        } else {
-                            null
-                        },
-                        onClick = {
-                            pickerOpen = false
-                            callbacks.onFilter(id)
-                        },
-                    )
+            DrawnAnchor {
+                DropdownMenu(
+                    expanded = pickerOpen,
+                    onDismissRequest = { pickerOpen = false },
+                    properties = MenuPopupProperties,
+                ) {
+                    val options = listOf<Pair<String?, String>>(null to allLabel) +
+                        languages.map { it.id to it.displayName }
+                    for ((id, name) in options) {
+                        val selected = id == filterLang?.id
+                        DropdownMenuItem(
+                            text = { Text(name, maxLines = 1) },
+                            trailingIcon = if (selected) {
+                                {
+                                    Icon(
+                                        Icons.Outlined.Check,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(16.dp),
+                                    )
+                                }
+                            } else {
+                                null
+                            },
+                            onClick = {
+                                pickerOpen = false
+                                callbacks.onFilter(id)
+                            },
+                        )
+                    }
                 }
             }
         }
@@ -10670,7 +10700,9 @@ private fun toolActive(tool: ToolbarTool, state: KeyboardUiState): Boolean = whe
 /**
  * Live state of a toolbar-customization drag. Bounds and positions are all
  * in window-root coordinates; the ghost is drawn relative to the keyboard
- * body's origin. Drops on the toolbar insert at the slot under the finger,
+ * body's origin. On a bar split around a see-through gap, [position] is where
+ * the finger is, past the gap, and the bounds and centres are where the bar
+ * is laid out: [laidOut] takes one to the other for every drop target. Drops on the toolbar insert at the slot under the finger,
  * drops on the toolbox grid reorder the toolbox (unpinning first when the
  * tool came off the bar), drops anywhere else send a toolbar tool back to
  * the toolbox at its remembered rank.
@@ -10723,6 +10755,14 @@ private class ToolDragController : AppCarry {
         private set
     var position by mutableStateOf(Offset.Zero)
         private set
+    /** The board's see-through gap, for a bar split around it; null with none. Set by the body. */
+    var cutout: SplitGapCutout? = null
+    /**
+     * How much further right than its layout the button the drag started from
+     * is drawn. Its touches are moved back by as much to reach it, right to
+     * the end of the gesture, and this puts them where the finger is.
+     */
+    private var lift = Offset.Zero
     /** Toolbar insertion slot under the finger, or null when off the bar. */
     var barSlot by mutableStateOf<Int?>(null)
         private set
@@ -10832,6 +10872,31 @@ private class ToolDragController : AppCarry {
      */
     var barScrolls: Boolean = false
 
+    /** What turns a root position into a window one, which is what [cutout] goes by. */
+    private fun rootToWindow(): Offset =
+        bodyCoords?.takeIf { it.isAttached }?.let { it.positionInWindow() - it.positionInRoot() } ?: Offset.Zero
+
+    /** How much further right something laid out at [at] on a split bar is drawn. */
+    private fun gapAt(at: Offset): Offset {
+        val window = at + rootToWindow()
+        return Offset((cutout?.gapAt(window.x, window.y) ?: 0).toFloat(), 0f)
+    }
+
+    /** Where something laid out at [at] on a split bar is drawn. */
+    fun pastGap(at: Offset): Offset = at + gapAt(at)
+
+    /**
+     * Where [at], a place the finger is, is on a split bar as laid out. As far
+     * from the bar as a drop still counts, so that a finger leaving it does
+     * not jump by the gap's width while its slot is still shown.
+     */
+    fun laidOut(at: Offset): Offset {
+        val gap = cutout ?: return at
+        val offset = rootToWindow()
+        // A column of tools stands right beside the bars, and is never cut.
+        return gap.laidOutAt(at + offset, if (barVertical) 0f else BarDropReach) - offset
+    }
+
     /** The slot among the drawn tools an app let go at [at] takes (#1258). */
     fun appSlot(at: Offset): Int {
         val centres = if (barVertical) columnCentres else rowCentres
@@ -10851,14 +10916,17 @@ private class ToolDragController : AppCarry {
     var appBarSlot by mutableStateOf<Int?>(null)
         private set
 
-    override fun startCarry(key: String, face: ToolbarAppFace, at: Offset) {
+    override fun startCarry(key: String, face: ToolbarAppFace, at: Offset, from: Offset) {
         carriedFace = face
         carrying = key
-        position = at
-        appBarSlot = carriedSlotAt(at)
+        lift = gapAt(from)
+        position = at + lift
+        appBarSlot = carriedSlotAt(position)
     }
 
-    override fun moveCarry(at: Offset) {
+    override fun moveCarry(at: Offset) = carryTo(at + lift)
+
+    private fun carryTo(at: Offset) {
         if (carrying == null) return
         position = at
         val slot = carriedSlotAt(at)
@@ -10877,16 +10945,17 @@ private class ToolDragController : AppCarry {
         return slot
     }
 
-    /** [appSlot] while [at] is over the bar (its box inflated like a tool's), else null. */
-    private fun carriedSlotAt(at: Offset): Int? {
-        val bar = toolbarBounds?.inflate(30f) ?: return null
+    /** [appSlot] while [finger] is over the bar (its box inflated like a tool's), else null. */
+    private fun carriedSlotAt(finger: Offset): Int? {
+        val bar = toolbarBounds?.inflate(BarDropReach) ?: return null
+        val at = laidOut(finger)
         return if (bar.contains(at)) appSlot(at) else null
     }
 
     /** Works the drop out again where the finger already is: the bar scrolled under it. */
     fun retargetInPlace() {
-        if (dragging != null) move(position)
-        if (carrying != null) moveCarry(position)
+        if (dragging != null) moveTo(position)
+        if (carrying != null) carryTo(position)
     }
 
     // ---- a tool flying out to its floating box and back (#1378) ----
@@ -11055,12 +11124,14 @@ private class ToolDragController : AppCarry {
      */
     var onOrderPreview: (List<ToolKey>) -> Unit = {}
 
-    fun start(tool: ToolKey, fromBar: Boolean, at: Offset, fromSecondRow: Boolean = false) {
+    /** Picks up [tool] at [at], pressed at [from], both in the touch's own coordinates (see [lift]). */
+    fun start(tool: ToolKey, fromBar: Boolean, at: Offset, fromSecondRow: Boolean = false, from: Offset = at) {
         dragging = tool
         fromToolbar = fromBar
         fromSecond = fromSecondRow
-        position = at
-        retarget(at)
+        lift = gapAt(from)
+        position = at + lift
+        retarget(position)
     }
 
     /** Picks up a toolbox folder (#709); see [draggingFolder]. */
@@ -11068,21 +11139,26 @@ private class ToolDragController : AppCarry {
         draggingFolder = folder
         fromToolbar = false
         fromSecond = false
+        // Off the toolbox, whose open panel leaves no gap.
+        lift = Offset.Zero
         position = at
         retarget(at)
     }
 
-    fun move(to: Offset) {
-        position = to
-        if (retarget(to)) onSnap()
+    fun move(to: Offset) = moveTo(to + lift)
+
+    private fun moveTo(finger: Offset) {
+        position = finger
+        if (retarget(finger)) onSnap()
     }
 
     /**
-     * Works out every drop target under [at] at once, in the order they win:
+     * Works out every drop target under [finger] at once, in the order they win:
      * the open folder's header, the toolbar, the middle of a toolbox cell, a
      * slot between cells. True when any of them changed.
      */
-    private fun retarget(at: Offset): Boolean {
+    private fun retarget(finger: Offset): Boolean {
+        val at = laidOut(finger)
         val exit = folderExitAt(at)
         // The bar's hit box reaches past its edges, and the second toolbar may
         // sit right against it: a finger inside the second row's own box is
@@ -11218,7 +11294,7 @@ private class ToolDragController : AppCarry {
     private fun secondSlotAt(at: Offset): Int? {
         val row = secondBounds ?: return null
         val tool = dragging?.takeIf { it !is ToolKey.Folder } ?: return null
-        if (!row.inflate(30f).contains(at)) return null
+        if (!row.inflate(BarDropReach).contains(at)) return null
         return (secondVisible - tool).count { other ->
             val centre = secondCentres[other] ?: return@count false
             if (secondRtl) centre > at.x else centre < at.x
@@ -11240,7 +11316,7 @@ private class ToolDragController : AppCarry {
      * box is inflated so a drop just above/below it still counts.
      */
     private fun slotAt(at: Offset): Int? {
-        val bar = toolbarBounds?.inflate(30f) ?: return null
+        val bar = toolbarBounds?.inflate(BarDropReach) ?: return null
         if (!bar.contains(at)) return null
         // A folder off the grid lands at the slot under the finger like a tool (#1497).
         val tool = draggingKey ?: return null
@@ -11277,7 +11353,7 @@ private class ToolDragController : AppCarry {
     private fun barFolderAt(at: Offset): String? {
         val tool = dragging ?: return null
         if (tool is ToolKey.Folder || tool in toolboxHidden) return null
-        val bar = toolbarBounds?.inflate(30f) ?: return null
+        val bar = toolbarBounds?.inflate(BarDropReach) ?: return null
         if (!bar.contains(at)) return null
         val centres = if (barVertical) columnCentres else rowCentres
         val along = if (barVertical) at.y else at.x
@@ -11437,6 +11513,9 @@ private class ToolDragController : AppCarry {
  * side left for reordering.
  */
 private val ToolboxMergeZone = 0.38f..0.62f
+
+/** How far past a toolbar's edges a drop still lands on it, in pixels. */
+private const val BarDropReach = 30f
 
 /**
  * The bar's cells, kept as their live coordinates rather than as numbers
@@ -12010,7 +12089,7 @@ private fun DraggableTool(
                                         held = false
                                         drag.onTrackpadHold(false)
                                     }
-                                    drag.start(tool, fromToolbar && !fromSecondRow, rootPos, fromSecondRow)
+                                    drag.start(tool, fromToolbar && !fromSecondRow, rootPos, fromSecondRow, from = downRoot)
                                 }
                                 // Nothing to move until the finger has travelled:
                                 // no drag has been started, and drag.move would
@@ -12752,9 +12831,9 @@ internal class MoreSuggestionsHold {
     var downX: Float = 0f
 
     /**
-     * How far from the strip's layout the popup is, with the half of a
-     * floating keyboard the finger is on (#1596). The finger's own positions
-     * are in the layout's space, so [cells] has it taken off.
+     * How far from the strip's layout the popup is, with the half of it the
+     * finger is on ([DrawnShift]). The finger's own positions are in the
+     * layout's space, so [cells] has it taken off.
      */
     var shift: IntOffset = IntOffset.Zero
 
@@ -12952,8 +13031,8 @@ private fun MoreSuggestionsPopup(state: KeyboardUiState, hold: MoreSuggestionsHo
     val columns = state.settings.suggestionStrip.slotCount.coerceAtLeast(1)
     val grid = state.settings.suggestionStrip.expandedGrid
     val textScale = state.settings.suggestionStrip.textScaleFor(state.language.id)
-    val halves = LocalFloatingHalves.current
-    val provider = remember(halves, hold) {
+    val drawn = currentDrawnShift()
+    val provider = remember(drawn, hold) {
         object : PopupPositionProvider {
             override fun calculatePosition(
                 anchorBounds: IntRect,
@@ -12961,7 +13040,7 @@ private fun MoreSuggestionsPopup(state: KeyboardUiState, hold: MoreSuggestionsHo
                 layoutDirection: LayoutDirection,
                 popupContentSize: IntSize,
             ): IntOffset {
-                hold.shift = halves?.shiftAt(anchorBounds.left + hold.downX, anchorBounds.center.y.toFloat())
+                hold.shift = drawn?.shiftAt(anchorBounds.left + hold.downX, anchorBounds.center.y.toFloat())
                     ?: IntOffset.Zero
                 return IntOffset(anchorBounds.left, anchorBounds.top - popupContentSize.height) + hold.shift
             }
@@ -13989,7 +14068,7 @@ private fun RowScope.ToolbarRow(
             while (true) {
                 withFrameNanos { }
                 val bounds = drag.toolbarBounds ?: continue
-                val x = drag.position.x
+                val x = drag.laidOut(drag.position).x
                 val towardStart = if (toolsRtl) x > bounds.right - edgePx else x < bounds.left + edgePx
                 val towardEnd = if (toolsRtl) x < bounds.left + edgePx else x > bounds.right - edgePx
                 val step = when {
@@ -14479,7 +14558,7 @@ private fun PinnedToolCell(
     val cellPlaced = remember { arrayOfNulls<LayoutCoordinates>(1) }
     fun cellCentre(): Offset {
         val coords = cellPlaced[0]?.takeIf { it.isAttached } ?: return Offset.Zero
-        return coords.positionInRoot() + Offset(coords.size.width / 2f, coords.size.height / 2f)
+        return drag.pastGap(coords.positionInRoot() + Offset(coords.size.width / 2f, coords.size.height / 2f))
     }
     val swipeFloats = floatTool != null && state.settings.toolbarBehavior.swipeUpFloats
     // The swipes the user bound on this tool (#1525). Along a row only: down a
@@ -14624,15 +14703,17 @@ private fun PinnedToolCell(
         }
         if (voiceMenuOpen) {
             StripMenuScrim(onDismiss = { voiceMenuOpen = false })
-            VoiceModeMenu(
-                current = state.settings.voiceBar.typingMode,
-                modes = state.supportedVoiceModes(),
-                onDismiss = { voiceMenuOpen = false },
-                onPick = { mode ->
-                    voiceMenuOpen = false
-                    drag.onVoiceModePick(mode)
-                },
-            )
+            DrawnAnchor {
+                VoiceModeMenu(
+                    current = state.settings.voiceBar.typingMode,
+                    modes = state.supportedVoiceModes(),
+                    onDismiss = { voiceMenuOpen = false },
+                    onPick = { mode ->
+                        voiceMenuOpen = false
+                        drag.onVoiceModePick(mode)
+                    },
+                )
+            }
         }
     }
 }
@@ -15100,7 +15181,7 @@ private fun ToolboxPanel(
                     // the drop again against the page now in front, once it has
                     // been laid out and registered its coordinates.
                     withFrameMillis { }
-                    if (drag.dragging != null) drag.move(drag.position)
+                    if (drag.dragging != null) drag.retargetInPlace()
                     // Still on the edge, the next page is another full dwell away.
                     heldSince = withFrameMillis { it }
                 }
@@ -17198,6 +17279,7 @@ private fun KeyboardBody(
     val selectionDismissable by remember(selectionOverlay) {
         androidx.compose.runtime.derivedStateOf { selectionOverlay?.session?.dismissOnOutsideTap == true }
     }
+    drag.cutout = LocalSplitGapCutout.current
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -21532,7 +21614,10 @@ internal data class KeyPreview(
     val popupText: Color? = null,
     /** [KeyPreviewState.carrier] when the key was pressed. */
     val carriedFrom: Offset? = null,
-)
+) {
+    /** The key's centre in the compose root, as laid out. */
+    val center: Offset get() = position + Offset(size.width / 2f, size.height / 2f)
+}
 
 /**
  * The preview bubbles the whole board shares.
@@ -31185,12 +31270,12 @@ private fun AlternatesPopup(
     val centred = popup.alternatesCentred && !classic && centredFits.value
     // Classic: placed where the key is, as before #532.
     val firstAt = firstEntry.value.takeIf { !classic }
-    // On a half drawn away from its layout (#1596) the popup goes where the
-    // key is drawn, which [popupPosition] has seen to by itself. The finger
-    // is still told of in the layout's own space, so that is where the
-    // entries' place is left for it.
-    val halves = LocalFloatingHalves.current?.takeIf { it.host === LocalView.current }
-    val provider = remember(popupPosition, hold, marginPx, firstAt, halves) {
+    // For a key drawn away from its layout ([DrawnShift]) the popup goes
+    // where the key is drawn, which [popupPosition] has seen to by itself.
+    // The finger is still told of in the layout's own space, so that is where
+    // the entries' place is left for it.
+    val drawn = currentDrawnShift()
+    val provider = remember(popupPosition, hold, marginPx, firstAt, drawn) {
         object : PopupPositionProvider {
             override fun calculatePosition(
                 anchorBounds: IntRect,
@@ -31201,7 +31286,7 @@ private fun AlternatesPopup(
                 val at = popupPosition
                     .calculatePosition(anchorBounds, windowSize, layoutDirection, popupContentSize)
                 val laidOut = anchorBounds.center
-                val shift = halves?.shiftAt(laidOut.x.toFloat(), laidOut.y.toFloat()) ?: IntOffset.Zero
+                val shift = drawn?.shiftAt(laidOut.x.toFloat(), laidOut.y.toFloat()) ?: IntOffset.Zero
                 val key = laidOut + shift
                 val wanted = if (firstAt == null) {
                     at.x
