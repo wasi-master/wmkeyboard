@@ -7,20 +7,21 @@ import java.io.OutputStream
 /**
  * A Zstandard decompressor (RFC 8878), decode side only, in plain Kotlin.
  *
- * Anki 2.1.50 and later store the collection inside a deck export as
- * `collection.anki21b`, which is the SQLite file compressed with zstd, and
- * that is the only reason this exists. A native library would cost a
- * megabyte per ABI for one import path; this costs a few hundred lines and
- * runs once per import.
+ * Two things need it. Anki 2.1.50 and later store the collection inside a
+ * deck export as `collection.anki21b`, the SQLite file compressed with zstd.
+ * And Kiwix's ZIM files compress their articles with it, a couple of
+ * megabytes at a time ([com.wasimaster.wmkeyboard.core.tools.zim]). A native
+ * library would cost a megabyte per ABI; this costs a few hundred lines.
  *
  * Supports everything a stock encoder writes: raw, RLE and compressed blocks,
  * Huffman and treeless literals, predefined / RLE / FSE / repeat sequence
  * tables, repeat offsets, several frames and skippable frames. Dictionaries
- * are refused (no exporter uses one). The content checksum is skipped, not
- * verified: the SQLite file that comes out is checked by opening it.
+ * are refused (nothing read here uses one). The content checksum is skipped,
+ * not verified: what comes out is checked by whatever opens it.
  *
- * Output streams through a window-sized buffer, so memory is the window (a
- * few MB at the default levels) rather than the whole file.
+ * Output streams through a buffer of at most the window (a few MB at the
+ * default levels) rather than the whole file. The buffer grows as output
+ * arrives, so a frame that names a huge window and holds little costs little.
  */
 object Zstd {
 
@@ -29,8 +30,11 @@ object Zstd {
     private const val SKIPPABLE_MAGIC = 0x184D2A50
     private const val BLOCK_MAX = 128 * 1024
 
-    /** The largest window accepted; `--long` frames past this are refused rather than OOMing the app. */
+    /** The largest window accepted, unless the output limit is smaller; past it a frame is refused rather than OOMing the app. */
     const val MAX_WINDOW = 64 * 1024 * 1024
+
+    /** What a frame's buffer starts at, before it has written that much. */
+    private const val FIRST_BUFFER = 1024 * 1024
 
     /** Thrown once the output would pass the caller's limit. */
     class OutputLimitException : IOException("zstd output past the limit")
@@ -50,7 +54,7 @@ object Zstd {
         while (true) {
             val magic = source.intLeOrNull() ?: break
             total += when {
-                magic == MAGIC -> Frame(source, output, maxOutput - total).decode()
+                magic == MAGIC -> frame(source, output, maxOutput - total)
                 magic and SKIPPABLE_MASK == SKIPPABLE_MAGIC -> {
                     source.skip(source.intLe().toLong() and 0xFFFFFFFFL)
                     0L
@@ -59,6 +63,24 @@ object Zstd {
             }
         }
         return total
+    }
+
+    /**
+     * Inflates the one frame [input] starts with and stops there, for a frame
+     * with other data straight after it. Reads nothing past the frame.
+     * Otherwise as [decompress].
+     */
+    fun decompressFrame(input: InputStream, output: OutputStream, maxOutput: Long = Long.MAX_VALUE): Long {
+        val source = Source(input)
+        if (source.intLe() != MAGIC) throw IOException("Not a zstd frame")
+        return frame(source, output, maxOutput)
+    }
+
+    /** One frame after its magic number. A table or stream that points outside its block is corrupt data, not a crash. */
+    private fun frame(source: Source, output: OutputStream, maxOutput: Long): Long = try {
+        Frame(source, output, maxOutput).decode()
+    } catch (e: IndexOutOfBoundsException) {
+        throw IOException("Corrupt zstd data", e)
     }
 
     /** Convenience for small inputs and tests. */
@@ -112,25 +134,45 @@ object Zstd {
 
     // --------------------------------------------------------------- output
 
-    /** History buffer: keeps at least the window behind the write position, flushing the rest. */
+    /**
+     * History buffer: keeps at least the window behind the write position and
+     * lets the rest go. Each block reaches the output as the next one starts,
+     * so an output that has all it wants can stop the frame there by throwing.
+     */
     private class Window(windowSize: Int, private val out: OutputStream, private val maxOutput: Long) {
         private val keep = windowSize
-        val buf = ByteArray(windowSize + 2 * BLOCK_MAX)
-        var len = 0
-        private var flushed = 0L
+        private val full = windowSize + 2 * BLOCK_MAX
+        private var buf = ByteArray(minOf(full, FIRST_BUFFER))
+        private var len = 0
 
-        /** Makes room for one block's output. */
+        /** How much of [buf] the output has had. */
+        private var written = 0
+
+        /** The bytes that came before [buf]'s first. */
+        private var dropped = 0L
+
+        /** Makes room for one block's output: a bigger buffer while there is one to have, then the oldest bytes go. */
         fun reserve() {
+            emit()
             if (len + BLOCK_MAX <= buf.size) return
+            if (buf.size < full) {
+                buf = buf.copyOf(minOf(full, buf.size * 2))
+                if (len + BLOCK_MAX <= buf.size) return
+            }
             val drop = len - keep
-            out.write(buf, 0, drop)
-            flushed += drop
+            dropped += drop
             System.arraycopy(buf, drop, buf, 0, keep)
             len = keep
+            written = keep
+        }
+
+        private fun emit() {
+            out.write(buf, written, len - written)
+            written = len
         }
 
         fun check(extra: Int) {
-            if (flushed + len + extra > maxOutput) throw OutputLimitException()
+            if (dropped + len + extra > maxOutput) throw OutputLimitException()
             if (len + extra > buf.size) throw IOException("Corrupt zstd block")
         }
 
@@ -144,7 +186,7 @@ object Zstd {
         }
 
         fun copyMatch(offset: Int, length: Int) {
-            if (offset <= 0 || offset > flushed + len) throw IOException("zstd offset out of range")
+            if (offset <= 0 || offset > dropped + len) throw IOException("zstd offset out of range")
             if (offset > len) throw IOException("zstd offset past the window")
             var from = len - offset
             if (offset >= length) {
@@ -156,10 +198,8 @@ object Zstd {
         }
 
         fun finish(): Long {
-            out.write(buf, 0, len)
-            flushed += len
-            len = 0
-            return flushed
+            emit()
+            return dropped + len
         }
     }
 
@@ -518,6 +558,11 @@ object Zstd {
             for (i in 0 until fcsBytes) contentSize = contentSize or (source.byte().toLong() shl (8 * i))
             if (fcsBytes == 2) contentSize += 256
             if (singleSegment) windowSize = contentSize
+            if (windowSize < 0) throw IOException("zstd window too large")
+            // A match reaches back over what has come out, so a window past
+            // what may come out is never used: the highest levels name 128 MB
+            // for anything, a page of text included.
+            windowSize = minOf(windowSize, maxOutput)
             if (windowSize > MAX_WINDOW) throw IOException("zstd window too large")
             window = Window(maxOf(windowSize.toInt(), 1), output, maxOutput)
 
