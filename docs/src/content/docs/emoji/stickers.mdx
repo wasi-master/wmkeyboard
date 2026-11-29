@@ -122,7 +122,7 @@ You don't have to open the sticker tool to send one of your own stickers. Type i
 [Dynamic stickers](/emoji/dynamic-stickers/) use the same row: templates drawn with the message you type, beside your own stickers or instead of them, as their own settings say.
 
 - **The title counts only when you've typed all of it.** A sticker called "grumpy cat" shows up after "grumpy cat", not after "grumpy". If you want a shorter way in, add "grumpy" or "grr" as a keyword. A keyword can be as short as you like.
-- **Words have to be whole words.** A sticker with the keyword "cat" shows up for "my cat" but not for "concat" or "cats". Capitals don't matter. While you're still typing a word, the sticker waits until you pause for about half a second, so a keyword that starts a longer word ("awe" on the way to "awesome") doesn't flash up and resize the keyboard mid-word. A sticker already showing goes away as soon as the text stops matching.
+- **Words have to be whole words.** A sticker with the keyword "cat" shows up for "my cat" but not for "concat" or "cats". Capitals don't matter. While you're still typing a word, the sticker waits until you pause for about half a second, so a keyword that starts a longer word ("awe" on the way to "awesome") doesn't flash up and resize the keyboard mid-word. A sticker already showing goes away as soon as the text stops matching. To pick the time yourself, use [**Wait before they appear**](#when-they-appear).
 - **Emoji work anywhere.** A 😂 keyword fires right after "lol😂", with no space needed. Skin tones don't matter either way, so a 👍 sticker shows up for 👍🏽 too.
 - **The longest match comes first.** With one sticker called "happy birthday" and another with the keyword "birthday", typing "happy birthday" shows both, the first one first. Within one match, stickers whose title it is come before stickers that only have it as a keyword. Up to 24 show at once.
 - **Only in fields that can take a picture.** If a chat app's message box doesn't accept images, nothing shows, because a sticker couldn't be sent there anyway. Password fields never get it.
@@ -138,6 +138,10 @@ You don't have to open the sticker tool to send one of your own stickers. Type i
 In the two strip styles, a long press on the stickers or the chip hides them.
 
 **Hold a sticker in the tray to see it bigger.** It shows large above the keyboard, with its title under it. Keep your finger down and slide along the tray, and each sticker you pass shows large in turn. Lift your finger and it closes. Nothing is sent, so tap the sticker when you've found the one you want. A slide that starts before the hold scrolls the tray as usual. Turn this off with **Hold to see them bigger**, and a hold does nothing.
+
+<a id="when-they-appear"></a>**Wait before they appear** sets how long you have to stop typing before stickers come up, from 100 ms to 5 seconds. A time you choose applies inside a word and after one. All the way to the left is **Automatic** (the default): right away after a space or an emoji, and after about half a second in the middle of a word. Emoji mixes and dynamic stickers offered as you type wait the same time. Stickers for an emoji you pick in the emoji panel don't wait.
+
+**Keep the tray's height** keeps the tray's space while it's empty. Without it (the default), the keyboard grows by one row when stickers come up and shrinks when they go, and the app behind it moves each time. With it on, only the tray changes. The keyboard is one row taller in every field that can take a sticker, whether stickers are showing or not. The setting is there only while something you've turned on opens as a tray.
 
 **After you send one** decides what happens to the text that asked for the sticker. **Remove the typed text** (the default) takes the title, keyword or emoji back out of the message box, so "see you 👋" becomes "see you " once the 👋 sticker has gone out. **Keep the typed text** leaves it where it is. Either way, once you've sent a sticker or hidden the tray, the same text doesn't bring it back. Type something else and it's live again.
 
@@ -240,6 +244,8 @@ Stickers isn't pinned to the toolbar by default. It lives in the toolbox alongsi
   - **Where they show**: Tray, On the strip or One chip, default **Tray**.
   - **After you send one**: Remove the typed text or Keep the typed text, default **Remove the typed text**.
   - **Hold to see them bigger**, default **on**: hold a sticker in the tray to see it large, and slide to see the others.
+- **Wait before they appear**, in the same group while anything is offered as you type, dynamic stickers and emoji mixes included: Automatic, or 100 ms to 5 seconds, default **Automatic**.
+- **Keep the tray's height**, in the same group while any of them opens as a tray, default **off**.
 - **Send stickers as**, under <SettingsPath path="Tools / Stickers / Sending" />, Sticker or Image, default **Sticker**. Only shown under Stickers, since it governs what the sticker panel commits. The GIF panel has its own **Send GIFs as** on its own page.
 - **How to use them**, in the provider list: Tabs, Mixed or One at a time, default **Tabs**. Tabs gives every provider its own chip, including My stickers. Mixed collapses the online providers into one "Online" chip and keeps My stickers as a chip of its own. GIPHY keeps its own chip in Mixed mode too, since its terms forbid mixing its results with another service's. One at a time shows the first online provider that answers and asks the next one only if it fails.
 - **Content filter**, Off/Low/Medium/High, default **High**. Maps to KLIPY's and GIPHY's own content rating.

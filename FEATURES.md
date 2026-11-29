@@ -1648,6 +1648,9 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Local search — Matches a sticker's search words and its pack name together
   - Save a searched sticker into a pack `RARE` — Long-press offers "Save to <pack>" per pack, or "Save to a new pack".
     - Local items get a different menu — Manage packs and Copy only — nothing to save, nobody to report to
+  - Own stickers offered while typing `RARE` — A sticker's full title, a keyword or one of its emoji brings it up in a tray, on the strip or as one chip (#329)
+    - Wait before they appear — Automatic (right away between words, about half a second inside one), or 100 ms to 5 s after the last key; also for dynamic stickers and emoji mixes (#1626)
+    - Keep the tray's height — The tray's space stays while empty, so an offer moves neither the keyboard nor the app; off by default (#1626)
   - Pre-send field check `RARE` — A field taking no images shows a standing notice; results stay visible at 45% for long-press.
   - 14 bundled sticker categories `uncommon` — Used when a provider publishes none; GIPHY stickers borrow trending searches instead.
 - **Custom sticker packs** `RARE` — .wmstickers packs built from photos, managed in the app, sent from the keyboard.

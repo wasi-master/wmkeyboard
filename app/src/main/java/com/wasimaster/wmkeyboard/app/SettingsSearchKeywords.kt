@@ -299,6 +299,8 @@ internal val SettingsSearchKeywords: Map<Int, Int> = buildMap {
     put(R.string.tooldetail_sticker_suggest_title, R.string.search_kw_sticker_suggest)
     put(R.string.dynsticker_screen_title, R.string.search_kw_dynstickers)
     put(R.string.dynsticker_new_template_title, R.string.search_kw_dynsticker_builder)
+    put(R.string.tooldetail_sticker_suggest_delay_title, R.string.search_kw_sticker_suggest_delay)
+    put(R.string.tooldetail_sticker_suggest_steady_title, R.string.search_kw_sticker_suggest_steady)
     put(R.string.tooldetail_sticker_suggest_magnify_title, R.string.search_kw_sticker_suggest_magnify)
     put(R.string.tooldetail_translate_engine_title, R.string.search_kw_translate_engine)
     put(R.string.tooldetail_translate_models_group, R.string.search_kw_translate_models)

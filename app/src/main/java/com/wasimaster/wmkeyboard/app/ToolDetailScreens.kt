@@ -140,6 +140,8 @@ import com.wasimaster.wmkeyboard.core.settings.MediaSendMode
 import com.wasimaster.wmkeyboard.core.settings.QrEccLevel
 import com.wasimaster.wmkeyboard.core.settings.StickerSuggestStyle
 import com.wasimaster.wmkeyboard.core.settings.StickerTriggerAction
+import com.wasimaster.wmkeyboard.core.settings.offersStickerTray
+import com.wasimaster.wmkeyboard.core.settings.offersStickersWhileTyping
 import com.wasimaster.wmkeyboard.core.tools.AltCalendar
 import com.wasimaster.wmkeyboard.core.tools.DeviceCalendar
 import com.wasimaster.wmkeyboard.core.settings.CalendarSaveMode
@@ -2958,6 +2960,7 @@ internal fun ToolDetailSettings(
                 // Decides which rows the suggest group holds; the rows read
                 // everything else.
                 val stickerSuggest = settings.watch { it.gif.stickerSuggest }
+                val stickerTiming = settings.watch { it.offersStickersWhileTyping to it.offersStickerTray }
                 SettingsGroup(stringResource(R.string.tooldetail_sticker_packs_group)) {
                     item {
                         NavRow(
@@ -3056,6 +3059,7 @@ internal fun ToolDetailSettings(
                             ) { scope.launch { repository.setStickerSuggestMagnify(it) } }
                         }
                     }
+                    stickerTimingRows(repository, settings, scope, waits = stickerTiming.first, tray = stickerTiming.second)
                 }
             }
             SettingsGroup(stringResource(R.string.tooldetail_media_layout_group), level = SettingLevel.STANDARD) {

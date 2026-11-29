@@ -4036,6 +4036,19 @@ data class GifSettings(
      */
     val stickerSuggestMagnify: Boolean = true,
     /**
+     * How long the typing rests before an offer appears, in ms, or 0 for the
+     * keyboard's own timing: at once where a word has ended, and after a short
+     * pause inside one (#1626). Covers everything offered beside the user's
+     * own stickers too. See [StickerSuggestDelayRange].
+     */
+    val stickerSuggestDelayMs: Int = 0,
+    /**
+     * Keeps the tray's height in fields that take stickers while the tray is
+     * empty, so an offer changes nothing but its own row (#1626). Off, the
+     * keyboard grows by the tray and the app moves up to make room.
+     */
+    val stickerSuggestSteady: Boolean = false,
+    /**
      * How many GIFs the panel puts side by side in a row, at most. Rows are
      * justified, so a wide GIF still takes more of its row than a square one;
      * this sets how many share one, and so how big each is. See
@@ -4086,6 +4099,9 @@ data class GifSettings(
 
 /** Bounds for [GifSettings.gifPerRow] and [GifSettings.stickerPerRow]; the settings sliders share them. */
 val MediaPerRowRange = 1..6
+
+/** Bounds for [GifSettings.stickerSuggestDelayMs]; 0 is the keyboard's own timing. */
+val StickerSuggestDelayRange = 0..5_000
 
 /** Bounds for [GifSettings.gridSpacing]; the settings slider shares them. */
 val MediaGridSpacingRange = 0..12
@@ -14983,6 +14999,8 @@ class SettingsRepository(private val context: Context) {
         private val STICKER_SUGGEST_STYLE = stringPreferencesKey("sticker_suggest_style")
         private val STICKER_SUGGEST_TRIGGER = stringPreferencesKey("sticker_suggest_trigger")
         private val STICKER_SUGGEST_MAGNIFY = booleanPreferencesKey("sticker_suggest_magnify")
+        private val STICKER_SUGGEST_DELAY = intPreferencesKey("sticker_suggest_delay_ms")
+        private val STICKER_SUGGEST_STEADY = booleanPreferencesKey("sticker_suggest_steady")
         private val DYNSTICKER_ENABLED = booleanPreferencesKey("dynsticker_enabled")
         private val DYNSTICKER_IN_TRAY = booleanPreferencesKey("dynsticker_in_tray")
         private val DYNSTICKER_MATCH_PHRASE = booleanPreferencesKey("dynsticker_match_phrase")
@@ -17760,6 +17778,9 @@ class SettingsRepository(private val context: Context) {
                 ?.let { runCatching { StickerTriggerAction.valueOf(it) }.getOrNull() }
                 ?: defaults.gif.stickerSuggestTrigger,
             stickerSuggestMagnify = p[STICKER_SUGGEST_MAGNIFY] ?: defaults.gif.stickerSuggestMagnify,
+            stickerSuggestDelayMs = p[STICKER_SUGGEST_DELAY]?.coerceIn(StickerSuggestDelayRange)
+                ?: defaults.gif.stickerSuggestDelayMs,
+            stickerSuggestSteady = p[STICKER_SUGGEST_STEADY] ?: defaults.gif.stickerSuggestSteady,
             gifPerRow = p[GIF_PER_ROW]?.coerceIn(MediaPerRowRange) ?: defaults.gif.gifPerRow,
             stickerPerRow = p[STICKER_PER_ROW]?.coerceIn(MediaPerRowRange) ?: defaults.gif.stickerPerRow,
             gridSpacing = p[MEDIA_GRID_SPACING]?.coerceIn(MediaGridSpacingRange) ?: defaults.gif.gridSpacing,
@@ -28810,6 +28831,12 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setStickerSuggestMagnify(value: Boolean) =
         editPrefs { it[STICKER_SUGGEST_MAGNIFY] = value }
+
+    suspend fun setStickerSuggestDelay(value: Int) =
+        editPrefs { it[STICKER_SUGGEST_DELAY] = value.coerceIn(StickerSuggestDelayRange) }
+
+    suspend fun setStickerSuggestSteady(value: Boolean) =
+        editPrefs { it[STICKER_SUGGEST_STEADY] = value }
 
     // ---- dynamic stickers ----------------------------------------------
 

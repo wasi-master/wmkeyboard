@@ -2554,6 +2554,8 @@ internal object SettingsRowIcons {
         put(R.string.tooldetail_media_filter_header) { Icons.Outlined.FilterAlt }
         put(R.string.tooldetail_image_search_moved_title) { Icons.Outlined.TravelExplore }
         put(R.string.tooldetail_sticker_suggest_magnify_title) { Icons.Outlined.ZoomIn }
+        put(R.string.tooldetail_sticker_suggest_delay_title) { Icons.Outlined.Timer }
+        put(R.string.tooldetail_sticker_suggest_steady_title) { Icons.Outlined.Height }
         put(R.string.tooldetail_moon_arabic_title) { Icons.Outlined.Translate }
         put(R.string.tooldetail_dictionary_packs_title) { Icons.Outlined.AutoStories }
         put(R.string.toolai_typing_default_test_title) { Icons.Outlined.Speed }

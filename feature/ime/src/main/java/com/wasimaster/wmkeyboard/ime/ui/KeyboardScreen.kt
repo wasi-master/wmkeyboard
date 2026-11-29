@@ -659,6 +659,7 @@ import com.wasimaster.wmkeyboard.ime.SizingAction
 import com.wasimaster.wmkeyboard.ime.SoundHapticAction
 import com.wasimaster.wmkeyboard.core.settings.TextEditAction
 import com.wasimaster.wmkeyboard.ime.ShiftState
+import com.wasimaster.wmkeyboard.ime.StickerOffer
 import com.wasimaster.wmkeyboard.ime.cycleCaseForShift
 import com.wasimaster.wmkeyboard.ime.displayCaseForShift
 import com.wasimaster.wmkeyboard.ime.shiftCyclesCase
@@ -2071,19 +2072,22 @@ internal val LocalLiveUiState = staticCompositionLocalOf<State<KeyboardUiState>?
  * This state with the fields that change on almost every keystroke cleared:
  * the strip's words and emoji, the composing preview, the next-letter bias and
  * the word a space would commit, the typed word the strip leads with, the
- * strip's between-words lists (openers, punctuation, Avro's candidate bar)
- * and the octopus words over the keys. Each of these differs between frames
- * while typing, and every one of those frames recomposed the whole keyboard:
- * the typed word, missing from the first set, alone recomposed it on every
- * letter. Readers of them go through [withLiveTyping] (or, for the octopus
- * words, [rememberLiveOctopus]). The same instance when there is nothing to
- * clear.
+ * strip's between-words lists (openers, punctuation, Avro's candidate bar),
+ * the octopus words over the keys and the stickers the text asked for. Each of
+ * these differs between frames while typing, and every one of those frames
+ * recomposed the whole keyboard: the typed word, missing from the first set,
+ * alone recomposed it on every letter, and the stickers did it each time
+ * their row came and went (#1626). Readers of them go through
+ * [withLiveTyping] (or, for the octopus words, [rememberLiveOctopus], and for
+ * the sticker row, [rememberLiveStickerOffer]). The same instance when there
+ * is nothing to clear.
  */
 internal fun KeyboardUiState.withoutTypingFields(): KeyboardUiState =
     if (suggestions.isEmpty() && emojiSuggestions.isEmpty() && composingPreview.isEmpty() &&
         nextLetterBias.isEmpty() && autocorrectWord == null && newWords.isEmpty() &&
         stripTyped == null && sentenceOpeners.isEmpty() && punctuationSuggestions.isEmpty() &&
-        phoneticCandidates.isEmpty() && octopus.isEmpty() && octopusGlide.isEmpty()
+        phoneticCandidates.isEmpty() && octopus.isEmpty() && octopusGlide.isEmpty() &&
+        stickerOffer == null
     ) {
         this
     } else {
@@ -2100,6 +2104,7 @@ internal fun KeyboardUiState.withoutTypingFields(): KeyboardUiState =
             phoneticCandidates = emptyList(),
             octopus = emptyMap(),
             octopusGlide = emptyMap(),
+            stickerOffer = null,
         )
     }
 
@@ -2118,6 +2123,7 @@ private fun KeyboardUiState.withTypingFrom(live: KeyboardUiState): KeyboardUiSta
         phoneticCandidates = live.phoneticCandidates,
         octopus = live.octopus,
         octopusGlide = live.octopusGlide,
+        stickerOffer = live.stickerOffer,
     )
 
 /**
@@ -2136,7 +2142,7 @@ internal fun withLiveTyping(state: KeyboardUiState): KeyboardUiState {
         state, now.suggestions, now.emojiSuggestions, now.composingPreview,
         now.nextLetterBias, now.autocorrectWord, now.newWords,
         now.stripTyped, now.sentenceOpeners, now.punctuationSuggestions, now.phoneticCandidates,
-        now.octopus, now.octopusGlide,
+        now.octopus, now.octopusGlide, now.stickerOffer,
     ) {
         val same = state.suggestions === now.suggestions &&
             state.emojiSuggestions === now.emojiSuggestions &&
@@ -2149,7 +2155,8 @@ internal fun withLiveTyping(state: KeyboardUiState): KeyboardUiState {
             state.punctuationSuggestions === now.punctuationSuggestions &&
             state.phoneticCandidates === now.phoneticCandidates &&
             state.octopus === now.octopus &&
-            state.octopusGlide === now.octopusGlide
+            state.octopusGlide === now.octopusGlide &&
+            state.stickerOffer == now.stickerOffer
         if (same) state else state.withTypingFrom(now)
     }
 }
@@ -2165,6 +2172,17 @@ private fun rememberLiveOctopus(state: KeyboardUiState): State<OctopusBoard> {
     val live = LocalLiveUiState.current
     if (live == null || LocalKeyboardPreviewHost.current) return rememberUpdatedState(state.octopus)
     return remember(live) { derivedStateOf { live.value.octopus } }
+}
+
+/**
+ * The stickers the text asked for, the same way: their row comes and goes as
+ * the text does, and only the row reads them.
+ */
+@Composable
+internal fun rememberLiveStickerOffer(state: KeyboardUiState): State<StickerOffer?> {
+    val live = LocalLiveUiState.current
+    if (live == null || LocalKeyboardPreviewHost.current) return rememberUpdatedState(state.stickerOffer)
+    return remember(live) { derivedStateOf { live.value.stickerOffer } }
 }
 
 /** [LocalConversionReadings]'s value, read from the live state; see [withLiveTyping]. */
@@ -16216,6 +16234,9 @@ internal fun fullBleedHiddenRows(
         // Avro's candidate row rides above the strip, so it hides with it.
         (if (phoneticCandidateBarShown(state)) PhoneticCandidateRowHeight else 0.dp) +
         (if (recentRowShown(state)) RecentRowHeight else 0.dp) +
+        // The sticker row kept steady, except over the emoji panel, which
+        // leaves it on screen.
+        (if (stickerRowHeld(state) && state.panel != PanelMode.EMOJI) StickerTrayHeight else 0.dp) +
         (if (secondToolbarShown(state)) secondToolbarHeight(state.settings) else 0.dp) +
         // The macro row is state-driven, so unlike the on-demand tools row it
         // can be counted: whether it is on screen is in the ui state this
@@ -16442,8 +16463,13 @@ internal fun toolPanelHeight(state: KeyboardUiState, wanted: Dp, floor: Dp): Dp 
     // The second toolbar (#1217) stays through the two searches, so it is
     // still around the panel there, as long as nothing full-bleed took it.
     val secondStays = rowsStandIn && !barFullBleed(state) && secondToolbarShown(state)
+    // So does the sticker row kept steady, and over the emoji panel, which
+    // [fullBleedHiddenRows] leaves it out for.
+    val stickerStays = stickerRowHeld(state) &&
+        (state.panel == PanelMode.EMOJI || (rowsStandIn && !barFullBleed(state)))
     val around = (if (rowsStandIn) 0.dp else fullBleedHiddenRows(state, macroRowAtPanelOpen(state))) +
         (if (secondStays) secondToolbarHeight(state.settings) else 0.dp) +
+        (if (stickerStays) StickerTrayHeight else 0.dp) +
         (if (keyRowsUnderPanel(state)) keyRowsHeight(state) + captureStripHeight(state) else 0.dp) +
         bottomPaddingDp(state.settings).dp
     // Keys put down (#961): the panel takes their rows, so the keyboard keeps
@@ -17313,8 +17339,11 @@ private fun KeyboardBody(
                         // what raises it.
                         BarRow.STICKERS -> {
                             val trayFitsPanel = !fullBleed || state.panel == PanelMode.EMOJI
-                            if (trayFitsPanel && !lockHidden && !clipboardSearching && !emojiSearching) {
-                                StickerTrayRow(state, toolHold.stickerOffer)
+                            val offered = !lockHidden && !clipboardSearching && !emojiSearching
+                            // Kept steady, the row stays through a search, whose
+                            // panel does not make up for its height.
+                            if (trayFitsPanel && (offered || stickerRowHeld(state))) {
+                                StickerTrayRow(state, toolHold.stickerOffer, offered)
                             }
                         }
                         // The recent words in a row of their own (#814, #894),

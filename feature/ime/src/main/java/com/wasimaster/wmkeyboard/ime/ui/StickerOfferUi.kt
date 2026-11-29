@@ -1,6 +1,7 @@
 package com.wasimaster.wmkeyboard.ime.ui
 
 import android.view.WindowManager
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -78,6 +79,7 @@ import androidx.compose.ui.window.PopupProperties
 import coil3.ImageLoader
 import coil3.compose.AsyncImage
 import com.wasimaster.wmkeyboard.core.settings.StickerSuggestStyle
+import com.wasimaster.wmkeyboard.core.settings.offersStickerTray
 import com.wasimaster.wmkeyboard.ime.KeyboardUiState
 import com.wasimaster.wmkeyboard.ime.PanelMode
 import com.wasimaster.wmkeyboard.ime.R
@@ -106,7 +108,7 @@ data class StickerOfferCallbacks(
 )
 
 /** Height of the tray row: a sticker at a size you can tell apart, and a little air. */
-private val StickerTrayHeight = 64.dp
+internal val StickerTrayHeight = 64.dp
 private val StickerTrayCell = 56.dp
 
 /** Thumbnails the strip style shows before the rest wait behind "+N". */
@@ -137,8 +139,8 @@ private data class Magnified(val pick: StickerOfferItem, val centerX: Int)
  * panel is open; for typed text, on the keys, always in the tray style and in
  * the other two once their chip has opened it.
  */
-internal fun stickerTrayShows(state: KeyboardUiState): Boolean {
-    val offer = state.stickerOffer ?: return false
+internal fun stickerTrayShows(state: KeyboardUiState, offer: StickerOffer?): Boolean {
+    if (offer == null) return false
     return when {
         offer.inEmojiPanel -> state.panel == PanelMode.EMOJI
         state.panel != PanelMode.NONE -> false
@@ -146,6 +148,17 @@ internal fun stickerTrayShows(state: KeyboardUiState): Boolean {
         else -> offer.expanded
     }
 }
+
+/**
+ * Whether the tray's row keeps its height while it has nothing to show
+ * (#1626): the setting is on, something offered while typing opens as the
+ * tray, and the field is one a sticker could go to. With the height kept, an
+ * offer coming or going redraws the row and moves nothing else, the app behind
+ * the keyboard included.
+ */
+internal fun stickerRowHeld(state: KeyboardUiState): Boolean =
+    state.settings.gif.stickerSuggestSteady && state.settings.offersStickerTray &&
+        state.acceptsRichMedia && !state.secureField
 
 /** How [offer] is drawn on the strip: the sticker setting's style, or the mixes' or dynamic stickers' own. */
 internal fun offerStyle(state: KeyboardUiState, offer: StickerOffer): StickerSuggestStyle = when {
@@ -171,13 +184,28 @@ internal fun stickerStripShows(state: KeyboardUiState): Boolean {
  * The offer it last drew is kept for the way out: the service drops the offer
  * in the same update that hides the row, and a row that empties as it starts
  * to shrink would collapse in one step instead of sliding away.
+ *
+ * The offer is read here and not handed down, so this row alone recomposes
+ * when it changes ([rememberLiveStickerOffer]). [offered] false draws no
+ * offer, only the height kept for one ([stickerRowHeld]).
  */
 @Composable
-internal fun ColumnScope.StickerTrayRow(state: KeyboardUiState, callbacks: StickerOfferCallbacks) {
-    val visible = stickerTrayShows(state)
+internal fun ColumnScope.StickerTrayRow(
+    state: KeyboardUiState,
+    callbacks: StickerOfferCallbacks,
+    offered: Boolean = true,
+) {
+    val offer by rememberLiveStickerOffer(state)
+    val visible = offered && stickerTrayShows(state, offer)
     val last = remember { arrayOfNulls<StickerOffer>(1) }
-    if (visible) last[0] = state.stickerOffer
+    if (visible) last[0] = offer
     val motion = LocalKbTheme.current.motion.any
+    if (stickerRowHeld(state)) {
+        HeldStickerTray(visible, motion) {
+            last[0]?.let { StickerOfferTray(it, callbacks, magnify = state.settings.gif.stickerSuggestMagnify) }
+        }
+        return
+    }
     RevealingBarRow(
         visible = visible,
         enter = if (motion) {
@@ -192,6 +220,23 @@ internal fun ColumnScope.StickerTrayRow(state: KeyboardUiState, callbacks: Stick
         },
     ) {
         last[0]?.let { StickerOfferTray(it, callbacks, magnify = state.settings.gif.stickerSuggestMagnify) }
+    }
+}
+
+/**
+ * The tray inside a row whose height is kept: it fades, and the fixed height
+ * around it keeps its measuring to itself.
+ */
+@Composable
+private fun HeldStickerTray(visible: Boolean, motion: Boolean, tray: @Composable () -> Unit) {
+    Box(Modifier.fillMaxWidth().height(StickerTrayHeight)) {
+        AnimatedVisibility(
+            visible = visible,
+            enter = if (motion) fadeIn(tween(TrayMotionMs)) else EnterTransition.None,
+            exit = if (motion) fadeOut(tween(TrayMotionMs)) else ExitTransition.None,
+        ) {
+            tray()
+        }
     }
 }
 

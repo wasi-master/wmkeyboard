@@ -303,6 +303,8 @@
     <string name="search_kw_sticker_suggest">suggestions suggest tray prediction autocomplete</string>
     <string name="search_kw_dynstickers">memes caption text word art typed lottie template expressive</string>
     <string name="search_kw_dynsticker_builder">maker editor design create animation</string>
+    <string name="search_kw_sticker_suggest_delay">timing delay seconds milliseconds pause popup lag</string>
+    <string name="search_kw_sticker_suggest_steady">smooth flicker jump resize redraw stutter popup row space</string>
     <string name="search_kw_sticker_suggest_magnify">magnify zoom enlarge preview peek long press</string>
     <string name="search_kw_translate_engine">offline private internet airplane local device ml kit google model download cloud</string>
     <string name="search_kw_translate_models">offline translation model download delete storage ml kit google</string>

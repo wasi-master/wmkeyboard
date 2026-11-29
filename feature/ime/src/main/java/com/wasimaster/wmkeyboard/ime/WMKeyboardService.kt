@@ -31956,11 +31956,14 @@ open class WMKeyboardService : InputMethodService() {
         // and loads the pictures, for one letter, and the next letter took it
         // down again: two resizes inside a word typed at speed. A tray already
         // up still follows the text at once, so it goes the moment it stops
-        // matching.
-        val wait = if (composing.isNotEmpty() && state.stickerOffer == null) {
-            STICKER_OFFER_TYPING_PAUSE_MS
-        } else {
-            SMART_SUGGEST_DEBOUNCE_MS
+        // matching. The user's own wait (#1626) is for every offer over the
+        // keys, inside a word or after it.
+        val ownWait = state.settings.gif.stickerSuggestDelayMs
+        val wait = when {
+            state.stickerOffer != null -> SMART_SUGGEST_DEBOUNCE_MS
+            ownWait > 0 && state.panel == PanelMode.NONE -> ownWait.toLong()
+            composing.isNotEmpty() -> STICKER_OFFER_TYPING_PAUSE_MS
+            else -> SMART_SUGGEST_DEBOUNCE_MS
         }
         stickerOfferJob = serviceScope.launch {
             delay(wait)
