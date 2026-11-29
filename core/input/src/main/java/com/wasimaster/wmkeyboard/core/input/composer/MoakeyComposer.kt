@@ -23,7 +23,7 @@ object MoakeyComposer : Composer {
     override val offersHanja: Boolean get() = true
 
     override fun composeBuffer(buffer: String): String =
-        HangulComposer.composeBuffer(foldVowelKeys(openSyllables(buffer)))
+        HangulComposer.composeStrokePad(foldVowelKeys(openSyllables(buffer)))
 
     private const val INITIALS = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ"
     private const val VOWELS = "ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ"
@@ -78,7 +78,8 @@ object MoakeyComposer : Composer {
     /**
      * Jamo with the side keys folded into the vowel before them: ㅏ ㅣ is ㅐ, ㅏ ㆍ
      * is ㅑ, ㅗ ㅣ ㆍ is ㅘ. A key that follows no vowel is left for
-     * [HangulComposer], where a ㅣ after a consonant opens a syllable as usual.
+     * [HangulComposer], where a ㅣ after a consonant opens a syllable as usual
+     * and a ㆍ stays the stroke it was typed as.
      */
     fun foldVowelKeys(jamo: String): String {
         if (I !in jamo && DOT !in jamo) return jamo

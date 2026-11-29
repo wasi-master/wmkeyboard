@@ -19,9 +19,10 @@ package com.wasimaster.wmkeyboard.core.input.composer
  * buffer is two ㄱ, because a single run of taps would have left ㅋ.
  *
  * Re-reading the whole buffer on every key is what makes the pad work the way
- * it looks: 가 plus ㆍ shows 가ㆍ until the ㅣ that turns it into 가 + ㅓ, and a
- * final waiting under 각 moves into the next syllable (가거) the moment its
- * vowel is complete, with no state carried between keystrokes. Backspace takes
+ * it looks: 각 plus ㆍ shows 각ㆍ, and the ㅣ that finishes the vowel ㅓ moves
+ * the final into the next syllable (가거), with no state carried between
+ * keystrokes. ㆍ is also the old vowel arae-a, which no pad of strokes types,
+ * so [HangulComposer.composeStrokePad] leaves a waiting one alone. Backspace takes
  * one buffer character — a whole consonant, or one stroke (ㅏ back to ㅣ).
  */
 object CheonjiinComposer : Composer {
@@ -33,7 +34,7 @@ object CheonjiinComposer : Composer {
     override val spaceEndsMultitap: Boolean get() = true
 
     override fun composeBuffer(buffer: String): String =
-        HangulComposer.composeBuffer(foldStrokes(buffer))
+        HangulComposer.composeStrokePad(foldStrokes(buffer))
 
     /** ㅣ, the vertical stroke. Also the vowel ㅣ on its own. */
     const val I = 'ㅣ'

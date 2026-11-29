@@ -45,7 +45,15 @@ object HangulComposer : Composer {
 
     override val offersHanja: Boolean get() = true
 
-    override fun composeBuffer(buffer: String): String = compose(buffer)
+    override fun composeBuffer(buffer: String): String = compose(buffer, dotIsStroke = false)
+
+    /**
+     * [composeBuffer] for a pad that draws its vowels, where ㆍ is a stroke of
+     * one and never the old vowel arae-a. A ㆍ that has not become part of a
+     * vowel stays a letter of its own, so it neither opens an old-Hangul
+     * syllable nor takes the final off the syllable before it.
+     */
+    internal fun composeStrokePad(buffer: String): String = compose(buffer, dotIsStroke = true)
 
     // Compatibility jamo (U+3131…), in Unicode syllable order.
     private const val CHOSEONG = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ" // 19 initials
@@ -189,7 +197,7 @@ object HangulComposer : Composer {
     private fun syllable(l: Int, v: Int, t: Int): Char =
         (0xAC00 + (l * 21 + v) * 28 + t).toChar()
 
-    private fun compose(jamos: String): String {
+    private fun compose(jamos: String, dotIsStroke: Boolean): String {
         val out = StringBuilder()
         var l = -1 // choseong index, -1 none
         var v = -1 // jungseong index, -1 none
@@ -360,6 +368,11 @@ object HangulComposer : Composer {
 
         for (c in jamos) {
             val code = c.code
+            if (dotIsStroke && c == 'ㆍ') {
+                flush()
+                out.append(c)
+                continue
+            }
             if (old || isOld(c)) {
                 goOld()
                 oldJamo(c)

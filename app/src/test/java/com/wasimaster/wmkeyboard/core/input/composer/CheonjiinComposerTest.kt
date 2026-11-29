@@ -52,6 +52,7 @@ class CheonjiinComposerTest {
 
     @Test fun `an unfinished vowel waits, then pulls the final into the next syllable`() {
         assertEquals("각ㆍ", compose("ㄱㅣㆍㄱㆍ"))
+        assertEquals("각‥", compose("ㄱㅣㆍㄱㆍㆍ"))
         assertEquals("가거", compose("ㄱㅣㆍㄱㆍㅣ"))
         assertEquals("기", compose("ㄱㅣ"))
         assertEquals("가", compose("ㄱㅣㆍ"))
@@ -65,6 +66,20 @@ class CheonjiinComposerTest {
         // ㅏ ㆍ is ㅑ, and ㅑ ㆍ is ㅏ again.
         assertEquals("ㅑ", compose("ㅣㆍㆍ"))
         assertEquals("ㅏ", compose("ㅣㆍㆍㆍ"))
+    }
+
+    @Test fun `a waiting dot is never the old vowel arae-a`() {
+        // Two-set typing composes ㄱ ㆍ ㄴ into one old-Hangul syllable; here the
+        // dot is half a vowel, and what goes out must stay readable without
+        // an old-Hangul font.
+        assertEquals("ㄱㆍ", compose("ㄱㆍ"))
+        assertEquals("ㄱㆍㄴ", compose("ㄱㆍㄴ"))
+        // What is on screen at each key of 가거.
+        val keys = "ㄱㅣㆍㄱㆍㅣ"
+        assertEquals(
+            listOf("ㄱ", "기", "가", "각", "각ㆍ", "가거"),
+            keys.indices.map { compose(keys.take(it + 1)) },
+        )
     }
 
     @Test fun `text that is not a stroke is left alone`() {

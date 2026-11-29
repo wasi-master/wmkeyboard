@@ -50,6 +50,12 @@ class MoakeyComposerTest {
     }
 
     @Test
+    fun `a dot that follows no vowel stays a stroke, never the old vowel`() {
+        assertEquals("ㄱㆍ", typed("ㄱㆍ"))
+        assertEquals("박ㆍ", typed("바ㄱㆍ"))
+    }
+
+    @Test
     fun `Vega spells as Naratgeul does and space ends a run`() {
         assertEquals("개", VegaComposer.composeBuffer("ㄱㅏㅣ"))
         assertEquals(true, VegaComposer.spaceEndsMultitap)
