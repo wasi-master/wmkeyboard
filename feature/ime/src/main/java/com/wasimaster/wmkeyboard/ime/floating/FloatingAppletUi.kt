@@ -386,6 +386,7 @@ internal fun FloatingAppletFrame(
                                 anchor = state.captureAnchorIndex(),
                                 onSelect = callbacks.onSelect,
                                 onSelectionAction = callbacks.onSelectionAction,
+                                keysDown = state.captureKeysLowered,
                             )
                         } else {
                             CaptureCaretHandle(0, {})

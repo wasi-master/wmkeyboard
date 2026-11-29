@@ -1792,18 +1792,7 @@ fun KeyboardScreen(
             LocalPhoneticIndic provides phoneticIsIndic(bodyState.composer.phoneticLanguage),
             // Where the caret sits in the keyboard's own focused field, for the
             // nine panels that draw one (#161).
-            LocalCaptureCaret provides CaptureCaretHandle(
-                bodyState.captureCaretIndex(),
-                capture.onCaretTap,
-                anchor = bodyState.captureAnchorIndex(),
-                onSelect = capture.onSelect,
-                onSelectionAction = capture.onSelectionAction,
-                // The focus switch (#665), on every field that can let go of the keys.
-                toApp = bodyState.captureHandedToApp,
-                onFocusSwitch = capture.onFocusSwitch.takeIf {
-                    bodyState.panelFieldTarget()?.handsKeysToApp == true
-                },
-            ),
+            LocalCaptureCaret provides captureCaretHandle(bodyState, capture),
             LocalSelectionTools provides selectionTools(bodyState, capture.onAiChat),
             LocalOctopusWords provides rememberLiveOctopus(bodyState),
             LocalLanguageAnchor provides rememberUpdatedState(bodyState.languageAnchorId),

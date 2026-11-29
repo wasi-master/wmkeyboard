@@ -20,6 +20,7 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.Input
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.SwapVert
 import com.wasimaster.wmkeyboard.core.theme.FrostSurface
 import com.wasimaster.wmkeyboard.ime.CaptureSelectionAction
+import com.wasimaster.wmkeyboard.ime.KeyboardUiState
 import com.wasimaster.wmkeyboard.ime.R
 
 /**
@@ -56,11 +57,34 @@ data class CaptureCaretHandle(
     val toApp: Boolean = false,
     /** The focus switch itself, or null where the field cannot let go of the keys. */
     val onFocusSwitch: (() -> Unit)? = null,
+    /** The field's keys were put down (#961): a tap on it brings them back. */
+    val keysDown: Boolean = false,
 ) {
     val selectionStart: Int get() = minOf(at, anchor)
     val selectionEnd: Int get() = maxOf(at, anchor)
     val hasSelection: Boolean get() = at != anchor
+
+    /**
+     * A tap on the field while it is empty. There is only one place for the
+     * caret, so all it can do is bring back keys that were put down (#1637).
+     */
+    fun tapEmpty() {
+        if (keysDown) onCaretTap(0)
+    }
 }
+
+/** The handle of the field [state] says has the keys, under the keyboard's own panels. */
+internal fun captureCaretHandle(state: KeyboardUiState, capture: CaptureCallbacks) = CaptureCaretHandle(
+    state.captureCaretIndex(),
+    capture.onCaretTap,
+    anchor = state.captureAnchorIndex(),
+    onSelect = capture.onSelect,
+    onSelectionAction = capture.onSelectionAction,
+    // The focus switch (#665), on every field that can let go of the keys.
+    toApp = state.captureHandedToApp,
+    onFocusSwitch = capture.onFocusSwitch.takeIf { state.panelFieldTarget()?.handsKeysToApp == true },
+    keysDown = state.captureKeysLowered,
+)
 
 /** The default: no field has the keys, so no caret and nothing to tap. */
 val LocalCaptureCaret = compositionLocalOf { CaptureCaretHandle(0, {}) }

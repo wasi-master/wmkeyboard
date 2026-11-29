@@ -299,6 +299,9 @@ private fun RowScope.SearchQueryLine(
     alignEnd: Boolean = false,
 ) {
     val line = Modifier.weight(1f)
+    // The gesture outlives the keys being put down, which changes the handle
+    // and neither of the gesture's keys.
+    val latestHandle by androidx.compose.runtime.rememberUpdatedState(handle)
     Row(
         modifier = when {
             toApp -> line
@@ -312,7 +315,13 @@ private fun RowScope.SearchQueryLine(
                     overlay?.moved(owner)
                 }
                 .pointerInput(query, active) {
-                    detectTapGestures(onLongPress = { setCaretBar(true) }, onTap = { setCaretBar(false) })
+                    detectTapGestures(
+                        onLongPress = { setCaretBar(true) },
+                        onTap = {
+                            setCaretBar(false)
+                            latestHandle.tapEmpty()
+                        },
+                    )
                 }
             else -> line
         },
@@ -330,7 +339,7 @@ private fun RowScope.SearchQueryLine(
             onCaretBarDismiss = { setCaretBar(false) },
         )
         // Empty field: the caret sits in front of the placeholder, where the
-        // first character will land. Nothing to scroll and nowhere to tap.
+        // first character will land. Nothing to scroll, and nowhere else to put it.
         if (emptyActive) {
             EmptyFieldCaret(textColor, fontSize, LocalKbTheme.current.reduceMotion)
             Spacer(Modifier.width(4.dp))

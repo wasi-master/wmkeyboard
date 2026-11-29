@@ -318,6 +318,7 @@ private fun ScreenBody(panel: PanelMode, state: KeyboardUiState, host: ToolScree
                 anchor = state.captureAnchorIndex(),
                 onSelect = callbacks.onSelect,
                 onSelectionAction = callbacks.onSelectionAction,
+                keysDown = state.captureKeysLowered,
             )
         } else {
             CaptureCaretHandle(0, {})
