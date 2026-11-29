@@ -379,6 +379,23 @@ class AssetLayoutHygieneTest {
         "tlh",
     )
 
+    /**
+     * Gboard writes some supplementary-plane keys as "U+1E93B", and the Fula
+     * Adlam and Osage boards showed and typed exactly that.
+     */
+    @Test
+    fun `no key types the number of a character`() {
+        val point = Regex("U\\+[0-9A-F]{4,6}")
+        val offenders = layouts.flatMap { (name, layout) ->
+            layout.layers.values
+                .flatMap { it.rows.flatten() }
+                .flatMap { listOfNotNull(it.label, it.shiftLabel, it.output) + it.longPress + it.flick.values }
+                .filter { point.containsMatchIn(it) }
+                .map { "$name: \"$it\"" }
+        }
+        assertEquals("these keys type a code point's number, not the character", emptyList<String>(), offenders)
+    }
+
     @Test
     fun `no key is labelled with the name of a character`() {
         val offenders = handAuthored.flatMap { (name, layout) ->

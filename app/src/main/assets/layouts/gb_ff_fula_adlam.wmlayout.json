@@ -11,179 +11,179 @@
         "rows": [
           [
             {
-              "label": "U+1E93B",
-              "shiftLabel": "U+1E919",
+              "label": "𞤻",
+              "shiftLabel": "𞤙",
               "longPress": [
-                "U+1E93BU+1E946"
+                "𞤻𞥆"
               ]
             },
             {
-              "label": "U+1E931",
-              "shiftLabel": "U+1E90F",
+              "label": "𞤱",
+              "shiftLabel": "𞤏",
               "longPress": [
-                "U+1E931U+1E946",
-                "U+1E93E",
-                "U+1E93EU+1E946"
+                "𞤱𞥆",
+                "𞤾",
+                "𞤾𞥆"
               ]
             },
             {
-              "label": "U+1E92B",
-              "shiftLabel": "U+1E909",
+              "label": "𞤫",
+              "shiftLabel": "𞤉",
               "longPress": [
-                "U+1E92BU+1E945"
+                "𞤫𞥅"
               ]
             },
             {
-              "label": "U+1E92A",
-              "shiftLabel": "U+1E908",
+              "label": "𞤪",
+              "shiftLabel": "𞤈",
               "longPress": [
-                "U+1E92AU+1E946"
+                "𞤪𞥆"
               ]
             },
             {
-              "label": "U+1E93C",
-              "shiftLabel": "U+1E91A",
+              "label": "𞤼",
+              "shiftLabel": "𞤚",
               "longPress": [
-                "U+1E93CU+1E946"
+                "𞤼𞥆"
               ]
             },
             {
-              "label": "U+1E934",
-              "shiftLabel": "U+1E912",
+              "label": "𞤴",
+              "shiftLabel": "𞤒",
               "longPress": [
-                "U+1E934U+1E946"
+                "𞤴𞥆"
               ]
             },
             {
-              "label": "U+1E935",
-              "shiftLabel": "U+1E913",
+              "label": "𞤵",
+              "shiftLabel": "𞤓",
               "longPress": [
-                "U+1E935U+1E945"
+                "𞤵𞥅"
               ]
             },
             {
-              "label": "U+1E92D",
-              "shiftLabel": "U+1E90B",
+              "label": "𞤭",
+              "shiftLabel": "𞤋",
               "longPress": [
-                "U+1E92DU+1E945"
+                "𞤭𞥅"
               ]
             },
             {
-              "label": "U+1E92E",
-              "shiftLabel": "U+1E90C",
+              "label": "𞤮",
+              "shiftLabel": "𞤌",
               "longPress": [
-                "U+1E92EU+1E945"
+                "𞤮𞥅"
               ]
             },
             {
-              "label": "U+1E928",
-              "shiftLabel": "U+1E906",
+              "label": "𞤨",
+              "shiftLabel": "𞤆",
               "longPress": [
-                "U+1E928U+1E946",
-                "U+1E942",
-                "U+1E942U+1E946"
+                "𞤨𞥆",
+                "𞥂",
+                "𞥂𞥆"
               ]
             },
             {
-              "label": "U+1E93D",
-              "shiftLabel": "U+1E91B",
+              "label": "𞤽",
+              "shiftLabel": "𞤛",
               "longPress": [
-                "U+1E93DU+1E946"
+                "𞤽𞥆"
               ]
             }
           ],
           [
             {
-              "label": "U+1E922",
-              "shiftLabel": "U+1E900",
+              "label": "𞤢",
+              "shiftLabel": "𞤀",
               "longPress": [
-                "U+1E922U+1E944"
+                "𞤢𞥄"
               ]
             },
             {
-              "label": "U+1E927",
-              "shiftLabel": "U+1E905",
+              "label": "𞤧",
+              "shiftLabel": "𞤅",
               "longPress": [
-                "U+1E927U+1E946",
-                "U+1E943",
-                "U+1E941",
-                "U+1E943U+1E946",
-                "U+1E941U+1E946"
+                "𞤧𞥆",
+                "𞥃",
+                "𞥁",
+                "𞥃𞥆",
+                "𞥁𞥆"
               ]
             },
             {
-              "label": "U+1E923",
-              "shiftLabel": "U+1E901",
+              "label": "𞤣",
+              "shiftLabel": "𞤁",
               "longPress": [
-                "U+1E923U+1E946"
+                "𞤣𞥆"
               ]
             },
             {
-              "label": "U+1E92C",
-              "shiftLabel": "U+1E90A",
+              "label": "𞤬",
+              "shiftLabel": "𞤊",
               "longPress": [
-                "U+1E92CU+1E946"
+                "𞤬𞥆"
               ]
             },
             {
-              "label": "U+1E93A",
-              "shiftLabel": "U+1E918",
+              "label": "𞤺",
+              "shiftLabel": "𞤘",
               "longPress": [
-                "U+1E93AU+1E946",
-                "U+1E940",
-                "U+1E940U+1E946"
+                "𞤺𞥆",
+                "𞥀",
+                "𞥀𞥆"
               ]
             },
             {
-              "label": "U+1E938",
-              "shiftLabel": "U+1E916",
+              "label": "𞤸",
+              "shiftLabel": "𞤖",
               "longPress": [
-                "U+1E938U+1E946"
+                "𞤸𞥆"
               ]
             },
             {
-              "label": "U+1E936",
-              "shiftLabel": "U+1E914",
+              "label": "𞤶",
+              "shiftLabel": "𞤔",
               "longPress": [
-                "U+1E936U+1E946"
+                "𞤶𞥆"
               ]
             },
             {
-              "label": "U+1E933",
-              "shiftLabel": "U+1E911",
+              "label": "𞤳",
+              "shiftLabel": "𞤑",
               "longPress": [
-                "U+1E933U+1E946",
-                "U+1E93F",
-                "U+1E942",
-                "U+1E93FU+1E946",
-                "U+1E942U+1E946"
+                "𞤳𞥆",
+                "𞤿",
+                "𞥂",
+                "𞤿𞥆",
+                "𞥂𞥆"
               ]
             },
             {
-              "label": "U+1E924",
-              "shiftLabel": "U+1E902",
+              "label": "𞤤",
+              "shiftLabel": "𞤂",
               "longPress": [
-                "U+1E924U+1E946"
+                "𞤤𞥆"
               ]
             },
             {
-              "label": "U+1E939",
-              "shiftLabel": "U+1E917",
+              "label": "𞤹",
+              "shiftLabel": "𞤗",
               "longPress": [
-                "U+1E939U+1E946"
+                "𞤹𞥆"
               ]
             },
             {
               "label": " ",
               "output": "´",
               "longPress": [
-                "U+1E944",
-                "U+1E945",
-                "U+1E946",
-                "U+1E947",
-                "U+1E948",
-                "U+1E949",
-                "U+1E94A"
+                "𞥄",
+                "𞥅",
+                "𞥆",
+                "𞥇",
+                "𞥈",
+                "𞥉",
+                "𞥊"
               ]
             }
           ],
@@ -196,66 +196,66 @@
               "width": 1.65
             },
             {
-              "label": "U+1E92F",
-              "shiftLabel": "U+1E90D",
+              "label": "𞤯",
+              "shiftLabel": "𞤍",
               "longPress": [
-                "U+1E92FU+1E946",
-                "U+1E941",
-                "U+1E941U+1E946"
+                "𞤯𞥆",
+                "𞥁",
+                "𞥁𞥆"
               ],
               "width": 1.1
             },
             {
-              "label": "U+1E930",
-              "shiftLabel": "U+1E90E",
+              "label": "𞤰",
+              "shiftLabel": "𞤎",
               "longPress": [
-                "U+1E930U+1E946"
+                "𞤰𞥆"
               ],
               "width": 1.1
             },
             {
-              "label": "U+1E937",
-              "shiftLabel": "U+1E915",
+              "label": "𞤷",
+              "shiftLabel": "𞤕",
               "longPress": [
-                "U+1E937U+1E946"
+                "𞤷𞥆"
               ],
               "width": 1.1
             },
             {
-              "label": "U+1E929",
-              "shiftLabel": "U+1E907",
+              "label": "𞤩",
+              "shiftLabel": "𞤇",
               "longPress": [
-                "U+1E929U+1E946",
-                "U+1E940",
-                "U+1E93E",
-                "U+1E940U+1E946",
-                "U+1E93EU+1E946"
+                "𞤩𞥆",
+                "𞥀",
+                "𞤾",
+                "𞥀𞥆",
+                "𞤾𞥆"
               ],
               "width": 1.1
             },
             {
-              "label": "U+1E926",
-              "shiftLabel": "U+1E904",
+              "label": "𞤦",
+              "shiftLabel": "𞤄",
               "longPress": [
-                "U+1E926U+1E946",
-                "U+1E940",
-                "U+1E940U+1E946"
+                "𞤦𞥆",
+                "𞥀",
+                "𞥀𞥆"
               ],
               "width": 1.1
             },
             {
-              "label": "U+1E932",
-              "shiftLabel": "U+1E910",
+              "label": "𞤲",
+              "shiftLabel": "𞤐",
               "longPress": [
-                "U+1E932U+1E946"
+                "𞤲𞥆"
               ],
               "width": 1.1
             },
             {
-              "label": "U+1E925",
-              "shiftLabel": "U+1E903",
+              "label": "𞤥",
+              "shiftLabel": "𞤃",
               "longPress": [
-                "U+1E925U+1E946"
+                "𞤥𞥆"
               ],
               "width": 1.1
             },

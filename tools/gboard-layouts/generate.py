@@ -555,6 +555,7 @@ class Decider:
                     extra = [a for a in alts[typed] if a not in have and a != typed]
                     if extra:
                         key["longPress"] = have + extra
+        layers = read_points(layers)
         self.new_layouts[file_id] = dict(
             id=f"asset_{file_id}", name=f"{title} (Gboard)", langId=lang_id, version=1, layers=layers
         )
@@ -562,6 +563,21 @@ class Decider:
         if sets:
             self.new_layouts[file_id]["ruleSets"] = sets
         self.extra[lang_id].append(f"asset_{file_id}")
+
+
+def read_points(value):
+    """Characters for the "U+1E93B" Gboard writes on some supplementary-plane keys.
+
+    Done to the finished layers rather than as the keys are read: what a key
+    types decides a board's file name, and those two have shipped.
+    """
+    if isinstance(value, str):
+        return re.sub(r"U\+([0-9A-F]{4,6})", lambda m: chr(int(m.group(1), 16)), value)
+    if isinstance(value, list):
+        return [read_points(v) for v in value]
+    if isinstance(value, dict):
+        return {k: read_points(v) for k, v in value.items()}
+    return value
 
 
 def rule_sets(layers):
