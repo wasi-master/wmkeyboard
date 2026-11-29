@@ -571,7 +571,10 @@ class ProviderFrameworkTest {
         val gif = { env: ProviderEnv -> ProviderCatalog.addable(ProviderTool.GIF, ProviderChain(), env).map { it.id } }
         assertEquals(gif(play), gif(fdroid))
         assertEquals(gif(play), gif(github))
-        assertEquals(ProviderTypes.serving(ProviderTool.GIF).map { it.id }, gif(play))
+        // Every kind that serves GIFs but a plugin's, which is offered row by row under the plugin's own name.
+        val kinds = ProviderTypes.serving(ProviderTool.GIF)
+        assertTrue(ProviderTypes.PLUGIN in kinds)
+        assertEquals((kinds - ProviderTypes.PLUGIN).map { it.id }, gif(play))
     }
 
     @Test
