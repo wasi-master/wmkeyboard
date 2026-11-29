@@ -3218,6 +3218,15 @@ internal fun LayoutOneHandedSettings(
                 info = stringResource(R.string.layout_floating_dock_info),
             ) { scope.launch { repository.setFloatingDockPress(it) } }
         }
+        item(visible = floating && split, level = SettingLevel.ADVANCED) {
+            ToggleSetting(
+                R.string.layout_floating_halves_title,
+                stringResource(R.string.layout_floating_halves_subtitle),
+                settings.watch { it.layoutBehavior.splitHalves.floatApart },
+                info = stringResource(R.string.layout_floating_halves_info),
+                default = SettingsDefaults.layoutBehavior.splitHalves.floatApart,
+            ) { scope.launch { repository.setSplitFloatApart(it) } }
+        }
         item(visible = floating, level = SettingLevel.ADVANCED) {
             SliderSetting(
                 R.string.layout_floating_width_title,
@@ -3245,7 +3254,8 @@ internal fun LayoutOneHandedSettings(
                 s.floatingWidthDp != SettingsDefaults.floatingWidthDp ||
                     s.floatingHeightScale != SettingsDefaults.floatingHeightScale ||
                     s.floatingXFraction != SettingsDefaults.floatingXFraction ||
-                    s.floatingYFraction != SettingsDefaults.floatingYFraction
+                    s.floatingYFraction != SettingsDefaults.floatingYFraction ||
+                    s.layoutBehavior.splitHalves.place != null
             }
             if (movedFloating) {
                 ActionRow(

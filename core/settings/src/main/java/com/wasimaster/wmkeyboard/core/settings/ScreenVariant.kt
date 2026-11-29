@@ -268,11 +268,21 @@ fun KeyboardSettings.resolvedFor(variant: ScreenVariant): KeyboardSettings {
     // "Portrait only" is already answered above, and a shape that allows
     // one-handed sideways must not have it taken back by oneHandedModeFor.
     val oneHandedSettings = if (oneHanded.portraitOnly) oneHanded.copy(portraitOnly = false) else oneHanded
+    // Halves that float apart (#1596) have no row between them for a whole
+    // spacebar to reach across, so each gets its own.
+    val behavior = if (
+        splitHere && floatingHere && layoutBehavior.splitHalves.floatApart && !layoutBehavior.splitSpacebar
+    ) {
+        layoutBehavior.copy(splitSpacebar = true)
+    } else {
+        layoutBehavior
+    }
     val override = sizingOverrides[variant]
     if (override == null || override.isEmpty) {
         return if (
             splitHere == splitKeyboard && floatingHere == floatingKeyboard &&
-            oneHandedHere == oneHandedMode && oneHandedSettings === oneHanded
+            oneHandedHere == oneHandedMode && oneHandedSettings === oneHanded &&
+            behavior === layoutBehavior
         ) {
             this
         } else {
@@ -281,6 +291,7 @@ fun KeyboardSettings.resolvedFor(variant: ScreenVariant): KeyboardSettings {
                 floatingKeyboard = floatingHere,
                 oneHandedMode = oneHandedHere,
                 oneHanded = oneHandedSettings,
+                layoutBehavior = behavior,
             )
         }
     }
@@ -302,9 +313,9 @@ fun KeyboardSettings.resolvedFor(variant: ScreenVariant): KeyboardSettings {
             override.sidePadLeftScale == null && override.sidePadRightScale == null &&
             override.bottomRowHeightDp == null && override.fullWidthBars == null
         ) {
-            layoutBehavior
+            behavior
         } else {
-            layoutBehavior.copy(
+            behavior.copy(
                 sidePadLeftScale = override.sidePadLeftScale ?: layoutBehavior.sidePadLeftScale,
                 sidePadRightScale = override.sidePadRightScale ?: layoutBehavior.sidePadRightScale,
                 bottomRowHeightDp = override.bottomRowHeightDp ?: layoutBehavior.bottomRowHeightDp,

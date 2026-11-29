@@ -785,7 +785,8 @@ enum class FloatingDockPress { TAP, TAP_TWICE, HOLD }
 
 /**
  * How a split keyboard's halves are set apart from each other (#1607). Both
- * at 100% is the split keyboard as it always was: two halves of one width.
+ * at 100%, and not [floatApart], is the split keyboard as it always was: two
+ * halves of one width in one piece.
  */
 data class SplitHalvesSettings(
     /**
@@ -796,6 +797,27 @@ data class SplitHalvesSettings(
     val leftWidthPercent: Int = 100,
     /** The same for the right half. */
     val rightWidthPercent: Int = 100,
+    /**
+     * Whether the halves of a floating split keyboard are moved separately
+     * (#1596), each by a handle of its own, with the app between them. Off by
+     * default: the panel moves in one piece. The spacebar is always split
+     * while they are (see [resolvedFor]), since nothing can reach across.
+     */
+    val floatApart: Boolean = false,
+    /** Where the halves were put, or null before either was first moved. */
+    val place: FloatingHalvesPlace? = null,
+)
+
+/**
+ * Where the halves of a floating split keyboard are (see
+ * [SplitHalvesSettings.floatApart]): each half's top-left corner, as shares of
+ * the free space around that half, so a place survives a rotation.
+ */
+data class FloatingHalvesPlace(
+    val leftX: Float,
+    val leftY: Float,
+    val rightX: Float,
+    val rightY: Float,
 )
 
 /** The narrowest and widest a split half can be set, in percent of its share. */
@@ -11663,8 +11685,8 @@ data class LayoutBehaviorSettings(
     /**
      * Whether a split keyboard's centre gap is a hole in the board (#1256): the
      * app behind shows through it and gets the taps that land there, as it
-     * does above the keyboard. The toolbar, the suggestion strip and an open
-     * panel keep the whole width. Docked only. Off by default.
+     * does above the keyboard, docked or floating. The bars are cut with the
+     * keys; an open panel keeps the whole width. Off by default.
      */
     val splitGapSeeThrough: Boolean = false,
     /** How wide each half of a split keyboard is. See [SplitHalvesSettings]. */
@@ -13954,6 +13976,11 @@ class SettingsRepository(private val context: Context) {
         private val SPLIT_GAP_SEE_THROUGH = booleanPreferencesKey("split_gap_see_through")
         private val SPLIT_LEFT_WIDTH = intPreferencesKey("split_left_width")
         private val SPLIT_RIGHT_WIDTH = intPreferencesKey("split_right_width")
+        private val SPLIT_FLOAT_APART = booleanPreferencesKey("split_float_apart")
+        private val SPLIT_LEFT_X = floatPreferencesKey("split_left_x")
+        private val SPLIT_LEFT_Y = floatPreferencesKey("split_left_y")
+        private val SPLIT_RIGHT_X = floatPreferencesKey("split_right_x")
+        private val SPLIT_RIGHT_Y = floatPreferencesKey("split_right_y")
         private val FLOATING_DOCK_PRESS = stringPreferencesKey("floating_dock_press")
         private val SHIFT_CAPS_LOCK_MS = intPreferencesKey("shift_caps_lock_ms")
         private val SHOW_ALL_POPUP_KEYS = booleanPreferencesKey("show_all_popup_keys")
@@ -17306,6 +17333,8 @@ class SettingsRepository(private val context: Context) {
                     .coerceIn(SplitHalfWidthRange),
                 rightWidthPercent = (p[SPLIT_RIGHT_WIDTH] ?: defaults.layoutBehavior.splitHalves.rightWidthPercent)
                     .coerceIn(SplitHalfWidthRange),
+                floatApart = p[SPLIT_FLOAT_APART] ?: defaults.layoutBehavior.splitHalves.floatApart,
+                place = floatingHalvesPlace(p),
             ),
             floatingDockPress = p[FLOATING_DOCK_PRESS]
                 ?.let { runCatching { FloatingDockPress.valueOf(it) }.getOrNull() }
@@ -25406,19 +25435,46 @@ class SettingsRepository(private val context: Context) {
     suspend fun setSplitRightWidth(value: Int) =
         editPrefs { it[SPLIT_RIGHT_WIDTH] = value.coerceIn(SplitHalfWidthRange) }
 
+    suspend fun setSplitFloatApart(value: Boolean) =
+        editPrefs { it[SPLIT_FLOAT_APART] = value }
+
+    /** Both halves' places from one drag, persisted in a single edit. */
+    suspend fun setFloatingHalves(place: FloatingHalvesPlace) =
+        editPrefs {
+            it[SPLIT_LEFT_X] = place.leftX.coerceIn(0f, 1f)
+            it[SPLIT_LEFT_Y] = place.leftY.coerceIn(0f, 1f)
+            it[SPLIT_RIGHT_X] = place.rightX.coerceIn(0f, 1f)
+            it[SPLIT_RIGHT_Y] = place.rightY.coerceIn(0f, 1f)
+        }
+
+    /** The stored places of the floating halves; null unless all four numbers are there. */
+    private fun floatingHalvesPlace(p: Preferences): FloatingHalvesPlace? {
+        return FloatingHalvesPlace(
+            leftX = p[SPLIT_LEFT_X] ?: return null,
+            leftY = p[SPLIT_LEFT_Y] ?: return null,
+            rightX = p[SPLIT_RIGHT_X] ?: return null,
+            rightY = p[SPLIT_RIGHT_Y] ?: return null,
+        )
+    }
+
     suspend fun setFloatingDockPress(value: FloatingDockPress) =
         editPrefs { it[FLOATING_DOCK_PRESS] = value.name }
 
     /**
      * Puts the floating panel back where it starts: centred, 320 dp wide, at
-     * full key height. Its position and size are only ever written by drags,
-     * so a panel dragged somewhere awkward otherwise has no way back.
+     * full key height, its halves together. Its position and size are only
+     * ever written by drags, so a panel dragged somewhere awkward otherwise
+     * has no way back.
      */
     suspend fun resetFloatingGeometry() = editPrefs {
         it.remove(FLOATING_WIDTH)
         it.remove(FLOATING_HEIGHT_SCALE)
         it.remove(FLOATING_X)
         it.remove(FLOATING_Y)
+        it.remove(SPLIT_LEFT_X)
+        it.remove(SPLIT_LEFT_Y)
+        it.remove(SPLIT_RIGHT_X)
+        it.remove(SPLIT_RIGHT_Y)
     }
 
     /**

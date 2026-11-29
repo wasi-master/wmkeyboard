@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.unit.toOffset
 import com.wasimaster.wmkeyboard.core.layout.Key
 import com.wasimaster.wmkeyboard.core.layout.alternateEntries
 import com.wasimaster.wmkeyboard.core.layout.holdRepeats
@@ -508,8 +509,16 @@ internal fun BoxScope.KeyFocusRing(
     val gapH = keyGapH(settings)
     val gapV = keyGapV(settings)
     val faceShape = kbTheme.keyShape(bleedDp = gapH.value)
+    val halves = LocalFloatingHalves.current
     Canvas(modifier = Modifier.matchParentSize()) {
-        val cell = focus.cell.value?.translate(-origin()) ?: return@Canvas
+        val laidOut = focus.cell.value?.translate(-origin()) ?: return@Canvas
+        // Over the key where its half of a floating keyboard is drawn (#1596).
+        val cell = if (halves == null) {
+            laidOut
+        } else {
+            val at = laidOut.center + halves.roomOrigin
+            laidOut.translate(halves.shiftAt(at.x, at.y).toOffset())
+        }
         // The drawn face rather than the touch cell, so the ring sits on the key
         // instead of in the gap around it.
         val face = Size(cell.width - gapH.toPx() * 2, cell.height - gapV.toPx() * 2)

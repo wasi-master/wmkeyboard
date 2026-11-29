@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.roundToIntRect
 import kotlin.math.roundToInt
+import kotlinx.coroutines.flow.filterNotNull
 
 /**
  * The centre gap of a split keyboard as a hole in the board (#1256): the app
@@ -35,11 +36,12 @@ import kotlin.math.roundToInt
  * everywhere above the keyboard.
  *
  * Each split row's gap spacer reports its rectangle here, in window pixels
- * (the spacer's width, the row's height). The docked frame cuts the
- * rectangles out of everything it draws, and the service cuts them out of
- * the window's touchable region. Rows are cut at their own midpoints, so the
- * holes are one per row and need not line up; a row whose spacebar bridges
- * the gap (#399) has no spacer and stays solid.
+ * (the spacer's width, the row's height). The frame, docked or floating, cuts
+ * the rectangles out of everything it draws, and the service cuts them out of
+ * the window's touchable region. Floating, the halves can also be drawn away
+ * from each other (see [FloatingHalves]). Rows are cut at their own
+ * midpoints, so the holes are one per row and need not line up; a row whose
+ * spacebar bridges the gap (#399) has no spacer and stays solid.
  *
  * The bar rows over (or under) the keys — the suggestion strip, the toolbar,
  * the tools' own row and the rest of the stack — are split too, around the
@@ -95,6 +97,10 @@ internal class SplitGapCutout(
         return Rect(column.left, top, column.right, bottom)
     }
 
+    /** The hole across the bar row at [y] in the window, or null off one. */
+    fun barHoleAt(y: Float): Rect? =
+        bands.values.firstOrNull { y >= it.top && y < it.bottom }?.let(::barHole)
+
     /** Every hole in the board: the key rows' and the bar rows'. */
     fun holes(): List<Rect> = gaps.values + bands.values.mapNotNull(::barHole)
 
@@ -119,7 +125,7 @@ internal class SplitGapCutout(
  */
 data class SplitBarShift(val area: IntRect, val dx: Int)
 
-/** The cutout the docked frame keeps while the setting is on; null draws every gap solid. */
+/** The cutout a frame keeps while its gaps are see-through; null draws every gap solid. */
 internal val LocalSplitGapCutout = staticCompositionLocalOf<SplitGapCutout?> { null }
 
 /**
@@ -193,10 +199,12 @@ internal fun Modifier.splitGapHoles(cutout: SplitGapCutout?): Modifier =
 /**
  * Passes the holes to the service as they change, sorted so the same holes
  * always read the same, and clears them when the cutout goes away (the
- * setting turned off, a resize started, the keyboard left).
+ * setting turned off, a resize started, the keyboard left). Not while
+ * [moving]: a dragged floating panel moves every hole with it, each report
+ * costs a window layout pass, and where they settle is all that matters.
  */
 @Composable
-internal fun SplitGapReporter(cutout: SplitGapCutout?) {
+internal fun SplitGapReporter(cutout: SplitGapCutout?, moving: () -> Boolean = { false }) {
     val report = LocalSplitGapReport.current
     LaunchedEffect(cutout, report) {
         if (cutout == null) {
@@ -204,6 +212,7 @@ internal fun SplitGapReporter(cutout: SplitGapCutout?) {
             return@LaunchedEffect
         }
         snapshotFlow {
+            if (moving()) return@snapshotFlow null
             val holes = cutout.holes()
                 .map { IntRect(it.left.toInt(), it.top.toInt(), it.right.toInt(), it.bottom.toInt()) }
                 .filter { it.width > 0 && it.height > 0 }
@@ -212,7 +221,7 @@ internal fun SplitGapReporter(cutout: SplitGapCutout?) {
                 .filter { it.area.width > 0 && it.area.height > 0 && it.dx != 0 }
                 .sortedWith(compareBy({ it.area.top }, { it.area.left }))
             holes to shifts
-        }.collect { (holes, shifts) -> report(holes, shifts) }
+        }.filterNotNull().collect { (holes, shifts) -> report(holes, shifts) }
     }
     DisposableEffect(report) {
         onDispose { report(emptyList(), emptyList()) }

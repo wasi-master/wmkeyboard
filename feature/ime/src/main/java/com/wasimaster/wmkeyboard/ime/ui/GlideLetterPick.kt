@@ -10,6 +10,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
@@ -424,7 +425,12 @@ private fun distance(a: GesturePoint, b: GesturePoint): Float {
  * touches, and the finger stays with the glide loop throughout.
  */
 @Composable
-internal fun GlideLetterPadOverlay(pad: GlideLetterPadState, gridSize: IntSize) {
+internal fun GlideLetterPadOverlay(
+    pad: GlideLetterPadState,
+    gridSize: IntSize,
+    /** Where the stroke started, for the half it belongs to (see [onHalfAt]). */
+    start: () -> Offset,
+) {
     val letters = pad.letters
     if (letters.isEmpty()) return
     val theme = LocalKbTheme.current
@@ -434,7 +440,7 @@ internal fun GlideLetterPadOverlay(pad: GlideLetterPadState, gridSize: IntSize) 
     val tileH = (pad.cellH * PAD_TILE_SHARE).roundToInt().coerceAtLeast(1)
     val fontSize = with(density) { (tileH * PAD_TEXT_SHARE).toSp() }
     Popup(
-        popupPositionProvider = remember(headroomPx) { GridOverlayPositionProvider(headroomPx) },
+        popupPositionProvider = remember(headroomPx) { GridOverlayPositionProvider(headroomPx) }.onHalfAt(start),
         properties = PreviewPopupProperties,
     ) {
         Layout(

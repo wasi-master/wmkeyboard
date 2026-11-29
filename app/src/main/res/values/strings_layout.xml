@@ -267,6 +267,9 @@
     <string name="layout_floating_dock_tap_label">Tap</string>
     <string name="layout_floating_dock_tap_twice_label">Tap twice</string>
     <string name="layout_floating_dock_hold_label">Press and hold</string>
+    <string name="layout_floating_halves_title">Move the halves separately</string>
+    <string name="layout_floating_halves_subtitle">Drag each half of a floating split keyboard on its own</string>
+    <string name="layout_floating_halves_info">When this is on and the floating keyboard is split, each half is its own piece with its own pill on the handle bar. Drag a pill to move its half anywhere on the screen. You see the app between the halves, and touches there go to it, even with the see-through gap off. The spacebar is always divided between them. An open panel puts the keyboard back in one piece, and the halves go back to their places when you close it. A glide has to stay on the half it starts on. Honeycomb keyboards stay in one piece. This setting is off by default.</string>
     <string name="layout_floating_width_title">Floating keyboard width</string>
     <string name="layout_floating_width_subtitle">You can also drag the corner grip of the panel</string>
     <string name="layout_floating_width_info">This is the width of the floating panel. The key heights still follow the sliders above.</string>
@@ -360,7 +363,7 @@
     <string name="layout_split_spacebar_subtitle">Divide the spacebar too, or keep it as one key across the gap</string>
     <string name="layout_split_see_through_title">See-through gap</string>
     <string name="layout_split_see_through_subtitle">Show the app between the halves, and let taps there reach it</string>
-    <string name="layout_split_see_through_info">When this is on, the gap between the two halves of a split keyboard is see-through: you see the app behind it, and a tap in the gap goes to the app, as it does above the keyboard. The suggestion strip, the toolbar and the other rows over the keys split around the gap too, so it runs from the top of the keyboard down. An open panel still takes the whole width. A spacebar that is kept as one key across the gap stays solid. It works for the docked keyboard only, not the floating one. This setting is off by default.</string>
+    <string name="layout_split_see_through_info">When this is on, the gap between the two halves of a split keyboard is see-through: you see the app behind it, and a tap in the gap goes to the app, as it does above the keyboard. The suggestion strip, the toolbar and the other rows over the keys split around the gap too, so it runs from the top of the keyboard down. An open panel still takes the whole width. A spacebar that is kept as one key across the gap stays solid. It works for the docked keyboard and the floating one, whose handle bar stays solid. This setting is off by default.</string>
     <string name="layout_split_spacebar_info">When this is on, the spacebar is divided between the two halves like every other row, and the centre of the bottom row is empty. When this is off, the spacebar stays as one key and fills the gap, so both thumbs can press it where they meet. The other keys on the bottom row stay in their halves. This setting is on by default.</string>
     <string name="layout_split_large_only_info">Split is one setting for every screen shape, so turning it on in landscape leaves the keyboard split after you rotate back, where a split layout is hard to use. Turn this on to split only in landscape or on an unfolded screen. The floating keyboard then never splits, because it is narrow on any screen. This setting is off by default.</string>
 

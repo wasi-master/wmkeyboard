@@ -299,6 +299,38 @@ class ScreenVariantTest {
     }
 
     /**
+     * #1596: halves that float apart each have their own spacebar, whatever
+     * the setting for a split one says; nothing else changes it.
+     */
+    @Test fun halvesThatFloatApartAlwaysSplitTheSpacebar() {
+        val behavior = KeyboardSettings().layoutBehavior
+        val apart = KeyboardSettings(
+            splitKeyboard = true,
+            floatingKeyboard = true,
+            floatingKeyboardLandscape = false,
+            layoutBehavior = behavior.copy(
+                splitSpacebar = false,
+                splitHalves = behavior.splitHalves.copy(floatApart = true),
+            ),
+        )
+        assertTrue(apart.resolvedFor(ScreenVariant.PORTRAIT).layoutBehavior.splitSpacebar)
+        assertFalse(apart.resolvedFor(ScreenVariant.LANDSCAPE).layoutBehavior.splitSpacebar)
+        assertFalse(
+            apart.copy(splitKeyboard = false).resolvedFor(ScreenVariant.PORTRAIT).layoutBehavior.splitSpacebar,
+        )
+        // With a size of the screen shape's own, too.
+        val sized = apart.copy(
+            floatingKeyboardLandscape = true,
+            sizingOverrides = mapOf(ScreenVariant.LANDSCAPE to SizingOverride(bottomRowHeightDp = 50)),
+        ).resolvedFor(ScreenVariant.LANDSCAPE)
+        assertTrue(sized.layoutBehavior.splitSpacebar)
+        assertEquals(50, sized.layoutBehavior.bottomRowHeightDp)
+        // Nothing to change is still the same object.
+        val split = apart.copy(layoutBehavior = apart.layoutBehavior.copy(splitSpacebar = true))
+        assertSame(split, split.resolvedFor(ScreenVariant.PORTRAIT))
+    }
+
+    /**
      * The tablet-style bars (Telegram group, 2026-11-05): a shape can turn the
      * full-width toolbar on for itself and size the toolbar row, and a shape
      * that says nothing keeps the base answer.

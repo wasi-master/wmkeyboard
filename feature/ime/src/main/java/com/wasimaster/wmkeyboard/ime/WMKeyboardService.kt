@@ -7492,6 +7492,7 @@ open class WMKeyboardService : InputMethodService() {
                 LocalHandwritingFullScreen provides hwFullScreenControls,
                 LocalWindowFrost provides windowFrost,
                 com.wasimaster.wmkeyboard.ime.ui.LocalSplitGapReport provides ::onSplitGaps,
+                com.wasimaster.wmkeyboard.ime.ui.LocalFloatingHalvesReport provides ::onFloatingHalves,
                 com.wasimaster.wmkeyboard.ime.ui.LocalClipChipDelete provides ::onClipChipDelete,
                 com.wasimaster.wmkeyboard.ime.ui.LocalClipStripActions provides clipStripActions,
                 com.wasimaster.wmkeyboard.ime.ui.LocalTuckedClips provides tuckedClips,
@@ -7510,7 +7511,8 @@ open class WMKeyboardService : InputMethodService() {
         // The keyboard keeps the params the input frame gives an input view:
         // full width, its own height.
         // Between the two, the frame that moves a touch on a split bar row's
-        // right half to where the row laid it out (#1256).
+        // right half (#1256), or on a floating half drawn apart from the
+        // panel (#1596), to where it was laid out.
         // Both frames stand the keyboard on their bottom edge (#1360): a
         // window still the height it was a moment ago, as when the system's
         // keyboard bar goes and takes its inset with it, left the board at the
@@ -8038,8 +8040,8 @@ open class WMKeyboardService : InputMethodService() {
 
     /**
      * The split board's centre gaps in IME-window pixels, one per split row,
-     * that the docked board leaves out of its touchable region. Empty when the
-     * setting is off or the board is not split.
+     * that the board, docked or floating, leaves out of its touchable region.
+     * Empty when the setting is off or the board is not split.
      */
     private var splitGapRects: List<android.graphics.Rect> = emptyList()
 
@@ -8067,6 +8069,22 @@ open class WMKeyboardService : InputMethodService() {
             floatingPanelBounds = rect
             // Insets are only re-queried on a window layout pass; the panel
             // can move without the view tree changing size, so force one.
+            window?.window?.decorView?.requestLayout()
+        }
+    }
+
+    /**
+     * The floating split keyboard's two halves while they are apart (#1596),
+     * which the touchable region is then made of. Empty while the panel is in
+     * one piece.
+     */
+    private var floatingHalves: List<com.wasimaster.wmkeyboard.ime.ui.FloatingHalfArea> = emptyList()
+
+    private fun onFloatingHalves(areas: List<com.wasimaster.wmkeyboard.ime.ui.FloatingHalfArea>) {
+        splitBarTouchFrame?.halves = areas
+        if (areas != floatingHalves) {
+            floatingHalves = areas
+            // Insets are only re-queried on a window layout pass; force one.
             window?.window?.decorView?.requestLayout()
         }
     }
@@ -8114,6 +8132,9 @@ open class WMKeyboardService : InputMethodService() {
         when (action) {
             is SizingAction.Floating -> serviceScope.launch {
                 settingsRepository.setFloatingSize(action.widthDp, action.heightScale)
+            }
+            is SizingAction.FloatingHalves -> serviceScope.launch {
+                settingsRepository.setFloatingHalves(action.place)
             }
             is SizingAction.ResizeCommit -> {
                 serviceScope.launch {
@@ -8268,7 +8289,21 @@ open class WMKeyboardService : InputMethodService() {
         outInsets.visibleTopInsets = top
         outInsets.touchableInsets = Insets.TOUCHABLE_INSETS_REGION
         outInsets.touchableRegion.setEmpty()
-        floatingPanelBounds?.let { outInsets.touchableRegion.set(it) }
+        val panel = floatingPanelBounds
+        if (panel != null && floatingHalves.isNotEmpty()) {
+            // Two halves apart from each other (#1596) and the app between.
+            for ((half) in floatingHalves) {
+                outInsets.touchableRegion.op(
+                    half.left, half.top, half.right, half.bottom, android.graphics.Region.Op.UNION,
+                )
+            }
+        } else if (panel != null) {
+            outInsets.touchableRegion.set(panel)
+            // The see-through gap passes its taps to the app here too.
+            for (gap in splitGapRects) {
+                outInsets.touchableRegion.op(gap, android.graphics.Region.Op.DIFFERENCE)
+            }
+        }
         if (band > 0) {
             outInsets.touchableRegion.op(0, top, decorView.width, decorHeight, android.graphics.Region.Op.UNION)
         }

@@ -175,7 +175,7 @@ Pin the **One-handed** tool to your toolbar and tapping it toggles one-handed on
 
 **Left half width** and **Right half width** size each half on its own, from 40% to 100% of the room the split gap leaves it. A narrower half stays at its own edge of the screen with narrower keys, and the gap takes the room it gives up, so the other half doesn't move. Use them when one thumb reaches less far than the other, which on an unfolded phone is often the hand that also holds it. Both are 100% by default, two halves of the same width. A spacebar kept whole across the gap grows to fill it. [Honeycomb](/languages/custom-layouts/#honeycomb-layouts) keyboards keep their halves at full width, since their keys have to stay one size to fit together.
 
-**See-through gap**, off by default, opens the gap up. The app behind shows between the two halves, and a tap there goes to the app, the way a tap above the keyboard does, so on a tablet the middle of the screen stays usable while you type. The suggestion strip, the toolbar and the other rows over the keys split around it too, so the gap runs from the top of the keyboard to the bottom: the suggestions and the spread-out toolbar buttons fall either side of it, never half on each. An open panel has no gap and still runs the whole width. A spacebar kept whole across the gap stays a key. The floating keyboard keeps a solid gap.
+**See-through gap**, off by default, opens the gap up. The app behind shows between the two halves, and a tap there goes to the app, the way a tap above the keyboard does, so on a tablet the middle of the screen stays usable while you type. The suggestion strip, the toolbar and the other rows over the keys split around it too, so the gap runs from the top of the keyboard to the bottom: the suggestions and the spread-out toolbar buttons fall either side of it, never half on each. An open panel has no gap and still runs the whole width. A spacebar kept whole across the gap stays a key. It works on the [floating keyboard](#floating-the-keyboard) too, where the handle bar stays solid and holds the two halves together, unless you set them to [move separately](#floating-the-keyboard).
 
 **Split only on wide screens** is the second one, off by default. Split is a single global switch, so turning it on in landscape leaves the keyboard split after you rotate back, where half a phone-width keyboard is close to unusable. Turn this on and the split only happens in landscape or on an unfolded screen. Portrait on an ordinary phone stays whole, and so does the [floating keyboard](#floating-the-keyboard) on any screen.
 
@@ -199,7 +199,7 @@ Portrait and landscape each remember their own answer, the way Gboard does. **Fl
 
 Sideways on a phone, Android normally swaps the app for a large text box with a **Done** button while you type, since the keyboard leaves the app so little room. Turn off **Full-screen typing in landscape** to keep the app in view above the keyboard instead, the way it is in portrait. It's on by default, which is what Android does on its own. Some apps turn that text box off themselves, and tablets and unfolded phones never get it. **Full-screen typing upright** does the opposite for portrait: Android never uses the text box there, and with this on, every field is typed into it with the phone upright too. It's off by default.
 
-With either one on, two sliders appear: **Floating keyboard width**, 240dp to 500dp, default 320dp, and **Floating keyboard height**, 60% to 160% of the keyboard's normal height, default 100%. The resize grip on the panel drives the same two values, and shares the 240dp floor and the 60–160% height range. It doesn't share the width ceiling: see the edge case below. A **Reset the floating panel** row appears below the sliders once you've moved or resized the panel, and puts its size and position back.
+With either one on, two sliders appear: **Floating keyboard width**, 240dp to 500dp, default 320dp, and **Floating keyboard height**, 60% to 160% of the keyboard's normal height, default 100%. The resize grip on the panel drives the same two values, and shares the 240dp floor and the 60–160% height range. It doesn't share the width ceiling: see the edge case below. A **Reset the floating panel** row appears below the sliders once you've moved or resized the panel, and puts its size and position back. It puts separate halves back together too.
 
 **Handle bar position** puts the handle bar **Under the keys**, the default, where your thumb already is, or **Above the keys**. The handle bar carries three controls, left to right:
 
@@ -208,6 +208,19 @@ With either one on, two sliders appear: **Floating keyboard width**, 240dp to 50
 - **Resize grip**, drawn as two short diagonal lines rather than a diagonal-arrows icon, deliberately, so it doesn't read as another fullscreen button. Dragging it resizes width and height together, and width tracks your finger directly. With the bar under the keys, drag down to make the panel taller and up to shrink it. With the bar above the keys it runs the other way: drag up to grow the panel and down to shrink it. The panel's top-left corner stays put while you resize, so the panel grows and shrinks from there instead of wandering across the screen.
 
 Making the panel narrower than its default 320dp, or shorter than 100%, shrinks everything in it, not only the keys: the letters and symbols on them, their corner hints and flick hints, key icons such as the arrows, the toolbar's tools and the toolbox. It follows whichever of the two you squeezed more, down to 60%. A panel wider or taller than the default keeps them at their normal size.
+
+**Move the halves separately** shows up once **Split keyboard** is on as well, and is off by default. With it on, the panel comes apart into its two halves. The handle bar is divided with them: the dock button and a drag pill on the left half, another pill and the resize grip on the right one. Each pill moves its own half, to a different height if you like, and both halves' places are saved and survive rotation. They start out together, where the panel is, so drag either pill to pull them apart.
+
+While the halves are separate:
+
+- You see the app between them, and touches there go to it, whether or not **See-through gap** is on.
+- The spacebar is always divided, since nothing can reach across.
+- The resize grip changes the size of both halves.
+- A glide has to stay on the half it starts on, so for words that need both halves, tap or turn this off.
+- Opening a panel, such as the clipboard or the emoji, puts the keyboard back in one piece at the left half's place. Close it and the halves go back to where they were. If you move the panel while it's open, the left half moves with it.
+- A few cards, such as the one for a held word, open beside the left half even when you use them from the right one. Login suggestions from a password manager on the suggestion strip are drawn by that app, and can be out of place on a half that has been moved.
+- TalkBack's focus frame is drawn where the key was before its half moved.
+- [Honeycomb](/languages/custom-layouts/#honeycomb-layouts) keyboards stay in one piece.
 
 Floating mode replaces the normal layout logic rather than combining with it. While it's on:
 
@@ -292,6 +305,7 @@ Two Quick Settings tiles cover the same ground with no notification and no permi
 | Floating keyboard width | 320 dp |
 | Floating keyboard height | 100% |
 | Dock button | Tap |
+| Move the halves separately | Off |
 | Keep the keyboard on screen | Off |
 
 Related but not part of this settings screen: **Key label font size** lives under [Appearance settings](/reference/settings/appearance/). The **Number row** toggle itself, as opposed to its height slider above, lives in its own group at the top of this same Layout & size screen.

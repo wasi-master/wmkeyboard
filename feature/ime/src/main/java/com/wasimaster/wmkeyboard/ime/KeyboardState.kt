@@ -40,6 +40,7 @@ import com.wasimaster.wmkeyboard.core.thesaurus.SynonymGroup
 import com.wasimaster.wmkeyboard.core.thesaurus.SynonymSource
 import com.wasimaster.wmkeyboard.core.transliteration.BengaliGraphemes
 import com.wasimaster.wmkeyboard.core.settings.DataSaverStatus
+import com.wasimaster.wmkeyboard.core.settings.FloatingHalvesPlace
 import com.wasimaster.wmkeyboard.core.prediction.GlideSandboxPolicy
 import com.wasimaster.wmkeyboard.core.prediction.OctopusWord
 import com.wasimaster.wmkeyboard.core.prediction.WordFacts
@@ -1641,6 +1642,9 @@ sealed interface VoiceBarAction {
 sealed interface SizingAction {
     /** The floating keyboard's resize grip settled (was onFloatingResized). */
     data class Floating(val widthDp: Int, val heightScale: Float) : SizingAction
+
+    /** A half of the floating split keyboard was put down somewhere (#1596). */
+    data class FloatingHalves(val place: FloatingHalvesPlace) : SizingAction
 
     /**
      * The inline resize tool's Done: stored-space values for [variant]. A null

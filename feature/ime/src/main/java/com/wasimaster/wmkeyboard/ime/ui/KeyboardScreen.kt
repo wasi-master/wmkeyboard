@@ -516,6 +516,7 @@ import com.wasimaster.wmkeyboard.core.settings.floatingFor
 import com.wasimaster.wmkeyboard.core.settings.FloatingDockPress
 import com.wasimaster.wmkeyboard.core.settings.SplitHalfWidthRange
 import com.wasimaster.wmkeyboard.core.settings.SplitHalvesSettings
+import com.wasimaster.wmkeyboard.core.settings.FloatingHalvesPlace
 import com.wasimaster.wmkeyboard.core.settings.FloatingHandlePosition
 import com.wasimaster.wmkeyboard.core.settings.BoardCorner
 import com.wasimaster.wmkeyboard.core.settings.BoardCornerRadiusRange
@@ -2511,6 +2512,7 @@ private fun KeyboardScreenFrame(
                                 onResized = { widthDp, heightScale ->
                                     onSizingAction(SizingAction.Floating(widthDp, heightScale))
                                 },
+                                onHalvesMoved = { onSizingAction(SizingAction.FloatingHalves(it)) },
                                 onBounds = onFloatingBounds,
                                 keyPreview = keyPreview,
                                 keyGridFocus = panelFocus.keyGrid,
@@ -2666,8 +2668,8 @@ private fun DockedKeyboardFrame(
     // typed a space on the way to the home screen.
     val boardBottomRoom = bottomPaddingDp(state.settings).dp
     // A split board's centre gap as a hole the app shows through and is
-    // tapped through (#1256). This docked frame only, and not while resizing,
-    // on a television or in a settings preview, where there is no app behind.
+    // tapped through (#1256). Not while resizing, on a television or in a
+    // settings preview, where there is no app behind.
     val gapSeeThrough = state.settings.layoutBehavior.splitGapSeeThrough && resize == null &&
         !state.television && !LocalKeyboardPreviewHost.current
     // The bar rows' holes reach down (or up) to the keys' over the board's
@@ -3404,6 +3406,10 @@ private fun voiceBarTakesWindow(state: KeyboardUiState): Boolean =
  *
  * The handle bar sits under the keys by default, where the thumb already is
  * (#584), or above them with [KeyboardSettings.floatingHandle] set to top.
+ *
+ * A split keyboard's gap can be see-through here as it is docked, and its
+ * halves can be moved apart, each by its own part of the handle bar, which
+ * [FloatingHalves] explains (#1596).
  */
 @Composable
 private fun FloatingKeyboardFrame(
@@ -3411,6 +3417,8 @@ private fun FloatingKeyboardFrame(
     onDock: () -> Unit,
     onMoved: (Float, Float) -> Unit,
     onResized: (Int, Float) -> Unit,
+    /** A half was moved on its own, with both halves' new places; see [FloatingHalves]. */
+    onHalvesMoved: (FloatingHalvesPlace) -> Unit,
     onBounds: (IntRect) -> Unit,
     keyPreview: KeyPreviewState,
     /** Where a television remote is pointing, drawn over the floating panel. */
@@ -3424,6 +3432,21 @@ private fun FloatingKeyboardFrame(
     // overlay itself is only in the tree while a key is down.
     var frameOrigin by remember { mutableStateOf(Offset.Zero) }
     var frameSize by remember { mutableStateOf(IntSize.Zero) }
+    // A split keyboard's gap as a hole the app shows through, as in the docked
+    // frame, and the halves apart from each other, which always has one. There
+    // is no app behind a television's board or a settings preview.
+    val behavior = state.settings.layoutBehavior
+    val overApp = !state.television && !LocalKeyboardPreviewHost.current
+    val halvesApart = overApp && state.settings.splitKeyboard && behavior.splitHalves.floatApart
+    val gapSeeThrough = halvesApart || (overApp && behavior.splitGapSeeThrough)
+    val gapBridgePx = with(LocalDensity.current) { SplitGapBridge.toPx() }
+    val gapCutout = remember(gapSeeThrough, gapBridgePx) {
+        if (gapSeeThrough) SplitGapCutout(gapBridgePx) else null
+    }
+    val view = LocalView.current
+    val halves = remember(gapCutout, halvesApart, view) {
+        if (halvesApart && gapCutout != null) FloatingHalves(gapCutout, host = view) else null
+    }
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
@@ -3437,6 +3460,7 @@ private fun FloatingKeyboardFrame(
             .onGloballyPositioned {
                 frameOrigin = it.positionInRoot()
                 frameSize = it.size
+                halves?.roomOrigin = it.positionInWindow()
             },
     ) {
         val density = LocalDensity.current
@@ -3501,9 +3525,20 @@ private fun FloatingKeyboardFrame(
                     .coerceIn(FLOATING_MIN_HEIGHT_SCALE, 1f)
             }
         }
-        // Everything a gesture needs but nothing else reads: kept off the
+        // Everything a gesture needs; see the class for what is kept off the
         // snapshot so touching it invalidates nothing.
         val gesture = remember { FloatingGesture() }
+        // What the halves are placed from, handed over before this frame's
+        // layout reads it. Their stored places go in the same way, so a
+        // keyboard coming up is already apart the first time it is laid out.
+        SideEffect {
+            halves?.room = IntSize(boxWidthPx, boxHeightPx)
+            halves?.panel = panelSize.value
+            halves?.whole = Offset(state.settings.floatingXFraction, state.settings.floatingYFraction)
+            halves?.onStored(behavior.splitHalves.place, moving = gesture.active)
+        }
+        SplitGapReporter(gapCutout) { gesture.active }
+        FloatingHalvesReporter(halves) { gesture.active }
 
         fun slackX() = (boxWidthPx - panelSize.value.width).coerceAtLeast(0).toFloat()
         fun slackY() = (boxHeightPx - panelSize.value.height).coerceAtLeast(0).toFloat()
@@ -3512,12 +3547,17 @@ private fun FloatingKeyboardFrame(
             dragOffset.value = FloatingPin(offset, boxWidthPx)
         }
         fun currentOffset(): Offset {
+            if (halves != null) return halves.panelAt()
             val raw = pinned() ?: Offset(
                 state.settings.floatingXFraction * slackX(),
                 state.settings.floatingYFraction * slackY(),
             )
             return Offset(raw.x.coerceIn(0f, slackX()), raw.y.coerceIn(0f, slackY()))
         }
+        // The top-left a gesture on the whole panel starts from, held for as
+        // long as it lasts.
+        fun hold() = if (halves != null) halves.hold() else pin(currentOffset())
+        fun held(): Offset? = if (halves != null) halves.panelAt() else pinned()
         fun publishBounds() = gesture.bounds?.let(onBounds)
         // Persists [end] as fractions of the free space. The pin keeps the
         // panel where it is until the write comes back; see the effect below.
@@ -3556,6 +3596,9 @@ private fun FloatingKeyboardFrame(
             appear.animateTo(1f, tween(FloatingAppearMs, easing = LinearOutSlowInEasing))
         }
 
+        val gapModifier = remember(gapCutout, halves) {
+            if (halves != null) Modifier.floatingHalves(halves) else Modifier.splitGapHoles(gapCutout)
+        }
         Surface(
             modifier = Modifier
                 // Placement-scope read: moving the panel re-places one node.
@@ -3593,6 +3636,7 @@ private fun FloatingKeyboardFrame(
                 }
                 .onGloballyPositioned { coords ->
                     panelSize.value = coords.size
+                    halves?.panel = coords.size
                     val position = coords.positionInWindow()
                     gesture.bounds = IntRect(
                         offset = IntOffset(position.x.roundToInt(), position.y.roundToInt()),
@@ -3603,7 +3647,10 @@ private fun FloatingKeyboardFrame(
                     // region cannot matter while a finger is already captured.
                     // The end of the gesture publishes the settled bounds.
                     if (!gesture.active) publishBounds()
-                },
+                }
+                // Outside the Surface, so the holes and the halves are cut
+                // from its shadow too.
+                .then(gapModifier),
             shape = RoundedCornerShape(18.dp),
             // The theme paints the panel (color + optional image); Surface
             // just supplies the shape, clip and shadow.
@@ -3615,10 +3662,17 @@ private fun FloatingKeyboardFrame(
                 IncognitoTint(state)
                 IncognitoWatermark(state, docked = false)
                 val handleAtBottom = state.settings.floatingHandle == FloatingHandlePosition.BOTTOM
+                // Where the bar is cut in two, each piece on its own half. Read
+                // in composition, derived, so it recomposes when the cut moves
+                // and not when the panel does.
+                val handleCut by remember(halves, handleAtBottom) {
+                    derivedStateOf { halves?.handleCut(handleAtBottom) }
+                }
                 // One bar, placed above or below the keys; see the frame's KDoc.
                 val handleBar: @Composable () -> Unit = {
                     FloatingHandleBar(
-                        dockPress = state.settings.layoutBehavior.floatingDockPress,
+                        dockPress = behavior.floatingDockPress,
+                        cut = handleCut,
                         onDock = onDock,
                         onDragStart = {
                             gesture.active = true
@@ -3627,11 +3681,15 @@ private fun FloatingKeyboardFrame(
                             // measured from it, and the fractions it would
                             // otherwise fall back to are a DataStore round trip
                             // behind the finger.
-                            pin(currentOffset())
+                            hold()
                             dragShift.value = Offset.Zero
                         },
-                        onDragBy = { delta ->
-                            val base = pinned() ?: return@FloatingHandleBar
+                        onDragBy = { part, delta ->
+                            if (part != FloatingPart.WHOLE) {
+                                halves?.drag(part, delta)
+                                return@FloatingHandleBar
+                            }
+                            val base = held() ?: return@FloatingHandleBar
                             val shift = dragShift.value
                             // Clamped as a whole position, then stored back as a
                             // shift, so the panel stops at the window edge
@@ -3641,9 +3699,16 @@ private fun FloatingKeyboardFrame(
                                 (base.y + shift.y + delta.y).coerceIn(0f, slackY()) - base.y,
                             )
                         },
-                        onDragEnd = {
+                        onDragEnd = { part ->
                             gesture.active = false
-                            val base = pinned() ?: return@FloatingHandleBar
+                            if (part != FloatingPart.WHOLE) {
+                                // The reporter hands the service the halves'
+                                // new places, now that the gesture is over.
+                                halves?.hold()
+                                halves?.let { onHalvesMoved(it.toStore()) }
+                                return@FloatingHandleBar
+                            }
+                            val base = held() ?: return@FloatingHandleBar
                             val shift = dragShift.value
                             val end = Offset(
                                 (base.x + shift.x).coerceIn(0f, slackX()),
@@ -3653,7 +3718,7 @@ private fun FloatingKeyboardFrame(
                             // offset takes the panel's new home and the shift
                             // returns to zero together, so both phases land in
                             // the same frame and the panel never blinks back.
-                            pin(end)
+                            if (halves != null) halves.moveWholeTo(end) else pin(end)
                             dragShift.value = Offset.Zero
                             // The panel was never re-placed during the drag, so
                             // the measured rectangle is a whole gesture behind:
@@ -3664,7 +3729,7 @@ private fun FloatingKeyboardFrame(
                                 (end.y - base.y).roundToInt(),
                             )
                             publishBounds()
-                            persistPosition(end)
+                            if (halves != null) onHalvesMoved(halves.toStore()) else persistPosition(end)
                         },
                         onResizeStart = {
                             gesture.active = true
@@ -3673,8 +3738,12 @@ private fun FloatingKeyboardFrame(
                             // the slack shrank under it — the panel wandering
                             // away from the finger, which read as the resize
                             // being broken rather than as re-anchoring.
-                            pin(currentOffset())
+                            hold()
                             gesture.widthDp = liveWidthDp.floatValue
+                            // Apart, only the right half's share of the width
+                            // moves the grip, so the panel grows by as much
+                            // more as it takes to keep up with the finger.
+                            gesture.widthGain = 1f / (halves?.rightShare() ?: 1f)
                             gesture.heightScale = liveHeightScale
                             // The unscaled height is measured once, here. Read
                             // per frame from the live panel it was a feedback
@@ -3685,7 +3754,7 @@ private fun FloatingKeyboardFrame(
                                 if (liveHeightScale > 0f) panelSize.value.height / liveHeightScale else 0f
                         },
                         onResizeBy = { delta ->
-                            gesture.widthDp = (gesture.widthDp + with(density) { delta.x.toDp().value })
+                            gesture.widthDp = (gesture.widthDp + with(density) { delta.x.toDp().value } * gesture.widthGain)
                                 .coerceIn(FLOATING_MIN_WIDTH_DP, maxWidthDp)
                             // On the bottom bar the grip is the panel's bottom
                             // edge, which the pinned top-left lets follow the
@@ -3715,6 +3784,10 @@ private fun FloatingKeyboardFrame(
                             // The pin above is in px, so persist it too or the
                             // panel jumps back to the old fractions the next
                             // time they are applied.
+                            if (halves != null) {
+                                onHalvesMoved(halves.toStore())
+                                return@FloatingHandleBar
+                            }
                             val end = pinned() ?: return@FloatingHandleBar
                             persistPosition(end)
                         },
@@ -3729,7 +3802,11 @@ private fun FloatingKeyboardFrame(
                     val scaledDensity = remember(density, shrink) {
                         Density(density.density * shrink, density.fontScale)
                     }
-                    CompositionLocalProvider(LocalDensity provides scaledDensity) {
+                    CompositionLocalProvider(
+                        LocalDensity provides scaledDensity,
+                        LocalSplitGapCutout provides gapCutout,
+                        LocalFloatingHalves provides halves,
+                    ) {
                         content(liveHeightScale / shrink)
                     }
                     if (handleAtBottom) handleBar()
@@ -3741,29 +3818,37 @@ private fun FloatingKeyboardFrame(
         // out for the floating board is unchanged — everything outside the
         // panel still falls through to the app.
         if (state.settings.hardwareKeyboard.dpadKeyNavigation && state.panel == PanelMode.NONE) {
-            KeyFocusRing(keyGridFocus, state.settings) { frameOrigin }
-            RingAlternatesPopup(
-                focus = keyGridFocus,
-                popup = state.settings.popup,
-                onKey = onRingKey,
-                onText = onRingText,
-                shifted = state.shiftState != ShiftState.OFF,
-                origin = { frameOrigin },
-            )
+            CompositionLocalProvider(LocalFloatingHalves provides halves) {
+                KeyFocusRing(keyGridFocus, state.settings) { frameOrigin }
+                RingAlternatesPopup(
+                    focus = keyGridFocus,
+                    popup = state.settings.popup,
+                    onKey = onRingKey,
+                    onText = onRingText,
+                    shifted = state.shiftState != ShiftState.OFF,
+                    origin = { frameOrigin },
+                )
+            }
         }
     }
 }
 
-/** Scratch state for one move/resize gesture. Deliberately not snapshot state. */
+/** Scratch state for one move/resize gesture. Deliberately not snapshot state, but for [active]. */
 private class FloatingGesture {
-    /** A finger is on the drag pill or the grip right now. */
-    var active = false
+    /**
+     * A finger is on the drag pill or the grip right now. Snapshot state for
+     * the reporters of the gap and the halves, which wait for it to lift; it
+     * is never read in composition.
+     */
+    var active by mutableStateOf(false)
     /** Latest measured panel bounds, published when the gesture ends. */
     var bounds: IntRect? = null
     /** Panel height at scale 1, measured once at the start of a resize. */
     var baseHeightPx = 0f
     /** Unsnapped width the finger has travelled to. */
     var widthDp = 0f
+    /** How much the panel widens for each pixel the finger moves the grip. */
+    var widthGain = 1f
     /** Unsnapped height scale the finger has travelled to. */
     var heightScale = 1f
     /** Fractions last handed to the store and not yet read back from it. */
@@ -3796,7 +3881,8 @@ private const val FLOATING_HEIGHT_STEP = 0.02f
 
 /**
  * Handle row of the floating panel, under the keys or above them: dock button,
- * drag pill, resize grip.
+ * drag pill, resize grip. While a split keyboard's halves are apart it is in
+ * two pieces, one on each half, with a pill each.
  *
  * The two corner buttons are drawn as tool circles — same shape from the theme's
  * tool radius, same [KbTheme.toolCircle] fill, same [KbTheme.toolbarIcon] glyph
@@ -3808,10 +3894,12 @@ private const val FLOATING_HEIGHT_STEP = 0.02f
 @Composable
 private fun FloatingHandleBar(
     dockPress: FloatingDockPress,
+    /** Where the bar is cut in two while the halves are apart, in pixels; see [FloatingHalves.handleCut]. */
+    cut: Pair<Float, Float>?,
     onDock: () -> Unit,
     onDragStart: () -> Unit,
-    onDragBy: (Offset) -> Unit,
-    onDragEnd: () -> Unit,
+    onDragBy: (FloatingPart, Offset) -> Unit,
+    onDragEnd: (FloatingPart) -> Unit,
     onResizeStart: () -> Unit,
     onResizeBy: (Offset) -> Unit,
     onResizeEnd: () -> Unit,
@@ -3825,6 +3913,20 @@ private fun FloatingHandleBar(
     val resizeStart by rememberUpdatedState(onResizeStart)
     val resizeBy by rememberUpdatedState(onResizeBy)
     val resizeEnd by rememberUpdatedState(onResizeEnd)
+    // What ends each gesture under way. The bar whole and the bar in two
+    // pieces are different nodes, and a panel another finger opens puts one
+    // in place of the other: the gesture ends there, whatever its detector
+    // gets to say, or the frame would go on waiting for the lift.
+    val endings = remember { HashMap<Any, () -> Unit>() }
+    fun begin(gesture: Any, end: () -> Unit) {
+        endings[gesture] = end
+    }
+    fun finish(gesture: Any) {
+        endings.remove(gesture)?.invoke()
+    }
+    LaunchedEffect(cut == null) {
+        endings.keys.toList().forEach { finish(it) }
+    }
     // The dock button's first tap, when it takes more than one: counted, so
     // each tap starts the moment it stays asked over again.
     var dockAsks by remember(dockPress) { mutableIntStateOf(0) }
@@ -3850,13 +3952,7 @@ private fun FloatingHandleBar(
     } else {
         Modifier
     }
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(FloatingHandleBarHeight)
-            .padding(horizontal = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
+    val dockButton: @Composable (Dp) -> Unit = { size ->
         // Docking returns the full-width keyboard, so a fullscreen glyph reads
         // right; the old down-arrow looked like a download button.
         //
@@ -3884,28 +3980,34 @@ private fun FloatingHandleBar(
             Icon(
                 Icons.Outlined.Fullscreen,
                 contentDescription = stringResource(R.string.ime_floating_dock_desc),
-                modifier = Modifier.size(FloatingHandleGlyph),
+                modifier = Modifier.size(minOf(FloatingHandleGlyph, size)),
                 tint = if (dockAsked) kb.toolCircleActiveIcon else kb.toolbarIcon,
             )
         }
+    }
+    val dragPill: @Composable RowScope.(FloatingPart) -> Unit = { part ->
         Box(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxHeight()
-                .pointerInput(Unit) {
+                .pointerInput(part) {
                     detectDragGestures(
-                        onDragStart = { dragStart() },
+                        onDragStart = {
+                            begin(part) { dragEnd(part) }
+                            dragStart()
+                        },
                         onDrag = { change, amount ->
                             change.consume()
-                            dragBy(amount)
+                            dragBy(part, amount)
                         },
-                        onDragEnd = { dragEnd() },
-                        onDragCancel = { dragEnd() },
+                        onDragEnd = { finish(part) },
+                        onDragCancel = { finish(part) },
                     )
                 },
             contentAlignment = Alignment.Center,
         ) {
-            if (dockAsked) {
+            // The dock button's own pill, and the only one while there is one.
+            if (dockAsked && part != FloatingPart.RIGHT) {
                 Text(
                     stringResource(
                         if (dockPress == FloatingDockPress.HOLD) {
@@ -3929,20 +4031,25 @@ private fun FloatingHandleBar(
                 )
             }
         }
+    }
+    val resizeGrip: @Composable (Dp) -> Unit = { size ->
         Box(
             modifier = Modifier
-                .size(FloatingHandleButton)
+                .size(size)
                 .background(buttonFill, shape)
                 .then(buttonOutline)
                 .pointerInput(Unit) {
                     detectDragGestures(
-                        onDragStart = { resizeStart() },
+                        onDragStart = {
+                            begin(Unit) { resizeEnd() }
+                            resizeStart()
+                        },
                         onDrag = { change, amount ->
                             change.consume()
                             resizeBy(amount)
                         },
-                        onDragEnd = { resizeEnd() },
-                        onDragCancel = { resizeEnd() },
+                        onDragEnd = { finish(Unit) },
+                        onDragCancel = { finish(Unit) },
                     )
                 },
             contentAlignment = Alignment.Center,
@@ -3954,31 +4061,83 @@ private fun FloatingHandleBar(
             val resizeDesc = stringResource(R.string.ime_floating_resize_desc)
             Canvas(
                 modifier = Modifier
-                    .size(FloatingHandleGlyph)
+                    .size(minOf(FloatingHandleGlyph, size))
                     .semantics { contentDescription = resizeDesc },
             ) {
                 val stroke = 1.75.dp.toPx()
                 drawLine(
                     gripColor,
-                    Offset(size.width * 0.15f, size.height),
-                    Offset(size.width, size.height * 0.15f),
+                    Offset(this.size.width * 0.15f, this.size.height),
+                    Offset(this.size.width, this.size.height * 0.15f),
                     stroke, cap = StrokeCap.Round,
                 )
                 drawLine(
                     gripColor,
-                    Offset(size.width * 0.6f, size.height),
-                    Offset(size.width, size.height * 0.6f),
+                    Offset(this.size.width * 0.6f, this.size.height),
+                    Offset(this.size.width, this.size.height * 0.6f),
                     stroke, cap = StrokeCap.Round,
                 )
             }
         }
     }
+    if (cut == null) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(FloatingHandleBarHeight)
+                .padding(horizontal = FloatingHandlePadding),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            dockButton(FloatingHandleButton)
+            dragPill(FloatingPart.WHOLE)
+            resizeGrip(FloatingHandleButton)
+        }
+        return
+    }
+    // The halves are apart (#1596): the dock button and a pill on the left
+    // one, a pill and the grip on the right one, each pill moving its own.
+    BoxWithConstraints(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(FloatingHandleBarHeight),
+    ) {
+        val (leftWidth, rightWidth) = with(LocalDensity.current) {
+            cut.first.toDp() to (constraints.maxWidth - cut.second).coerceAtLeast(0f).toDp()
+        }
+        Row(
+            modifier = Modifier
+                .align(Alignment.CenterStart)
+                .width(leftWidth)
+                .fillMaxHeight()
+                .padding(start = FloatingHandlePadding),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            dockButton(handleButtonIn(leftWidth))
+            dragPill(FloatingPart.LEFT)
+        }
+        Row(
+            modifier = Modifier
+                .align(Alignment.CenterEnd)
+                .width(rightWidth)
+                .fillMaxHeight()
+                .padding(end = FloatingHandlePadding),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            dragPill(FloatingPart.RIGHT)
+            resizeGrip(handleButtonIn(rightWidth))
+        }
+    }
 }
+
+/** The size of a half's handle bar button: no more than leaves its pill as much room again. */
+private fun handleButtonIn(half: Dp): Dp =
+    minOf(FloatingHandleButton, ((half - FloatingHandlePadding) / 2).coerceAtLeast(0.dp))
 
 /** How long the dock button waits for its second tap, and says so. */
 private const val FLOATING_DOCK_ASK_MS = 3_000L
 
 private val FloatingHandleBarHeight = 38.dp
+private val FloatingHandlePadding = 6.dp
 private val FloatingHandleButton = 32.dp
 private val FloatingHandleGlyph = 19.dp
 
@@ -12529,7 +12688,17 @@ internal class MoreSuggestionsHold {
     /** The strip's width, which the popup takes. */
     var widthPx: Int = 0
 
-    /** Each cell's bounds on screen, by index. */
+    /** Where the finger went down on the strip, from its start. */
+    var downX: Float = 0f
+
+    /**
+     * How far from the strip's layout the popup is, with the half of a
+     * floating keyboard the finger is on (#1596). The finger's own positions
+     * are in the layout's space, so [cells] has it taken off.
+     */
+    var shift: IntOffset = IntOffset.Zero
+
+    /** Each cell's bounds on screen, by index, as far as the finger is concerned; see [shift]. */
     val cells = HashMap<Int, Rect>()
 
     fun reset() {
@@ -12683,6 +12852,7 @@ private fun Modifier.stripSwipes(
                             fired = true
                             opened = true
                             hold.reset()
+                            hold.downX = down.position.x
                             suggestionHold.onMorePopup(true)
                         }
                         // With the arrow off, the tools (#970).
@@ -12722,14 +12892,19 @@ private fun MoreSuggestionsPopup(state: KeyboardUiState, hold: MoreSuggestionsHo
     val columns = state.settings.suggestionStrip.slotCount.coerceAtLeast(1)
     val grid = state.settings.suggestionStrip.expandedGrid
     val textScale = state.settings.suggestionStrip.textScaleFor(state.language.id)
-    val provider = remember {
+    val halves = LocalFloatingHalves.current
+    val provider = remember(halves, hold) {
         object : PopupPositionProvider {
             override fun calculatePosition(
                 anchorBounds: IntRect,
                 windowSize: IntSize,
                 layoutDirection: LayoutDirection,
                 popupContentSize: IntSize,
-            ): IntOffset = IntOffset(anchorBounds.left, anchorBounds.top - popupContentSize.height)
+            ): IntOffset {
+                hold.shift = halves?.shiftAt(anchorBounds.left + hold.downX, anchorBounds.center.y.toFloat())
+                    ?: IntOffset.Zero
+                return IntOffset(anchorBounds.left, anchorBounds.top - popupContentSize.height) + hold.shift
+            }
         }
     }
     val cell: @Composable (Modifier, Int) -> Unit = { modifier, index ->
@@ -12739,7 +12914,7 @@ private fun MoreSuggestionsPopup(state: KeyboardUiState, hold: MoreSuggestionsHo
                 .padding(2.dp)
                 .height(MoreSuggestionRowHeight)
                 .onGloballyPositioned { coords ->
-                    val at = coords.positionOnScreen()
+                    val at = coords.positionOnScreen() - hold.shift.toOffset()
                     hold.cells[index] = Rect(at, coords.size.toSize())
                 }
                 .clip(kb.chipShape())
@@ -18905,6 +19080,19 @@ internal class GlideTrail {
     var startY = 0f
         private set
 
+    /**
+     * Where the stroke started, in the key grid's own space. Kept to its end,
+     * where [startX] is anchored again once a comet's samples have all aged out.
+     */
+    var downX = 0f
+        private set
+
+    var downY = 0f
+        private set
+
+    /** No sample since [begin], so the next one is where the stroke started. */
+    private var fresh = true
+
     /** When a straight trail was let go, which is the clock for its fade. */
     private var releasedAtMs = 0L
 
@@ -18936,6 +19124,7 @@ internal class GlideTrail {
     /** A stroke has taken over from a tap; start a fresh trail. */
     fun begin() {
         count = 0
+        fresh = true
         released = false
         straight = false
         flick = false
@@ -18957,6 +19146,9 @@ internal class GlideTrail {
         flick = false
         startX = x
         startY = y
+        fresh = false
+        downX = x
+        downY = y
         headX = x
         headY = y
     }
@@ -18979,6 +19171,11 @@ internal class GlideTrail {
         nowMs = timeMs
         headX = x
         headY = y
+        if (fresh) {
+            fresh = false
+            downX = x
+            downY = y
+        }
         // The first sample anchors a flick's line, the way beginLine anchors a
         // chord's. A comet never reads these, so recording them costs nothing.
         if (count == 0 && !straight) {
@@ -25406,7 +25603,7 @@ private fun GlideStrokeOverlay(
         GlideOverlay(trail, picker, pillText, glide, boxSize, pillPromise, pillExpansion, state.glideExpansions)
     }
     // The letters a pause offers (#1519), around the finger.
-    GlideLetterPadOverlay(picker.letters, boxSize)
+    GlideLetterPadOverlay(picker.letters, boxSize) { Offset(trail.downX, trail.downY) }
 }
 
 /** A dictation under way: hearing, finishing a phrase, or transcribing one. */
@@ -25539,7 +25736,8 @@ private fun GlideOverlay(
         maxOf(pillHeight.roundToInt() + gapPx, pickerPx.roundToInt())
     }
     Popup(
-        popupPositionProvider = remember(headroomPx) { GridOverlayPositionProvider(headroomPx) },
+        popupPositionProvider = remember(headroomPx) { GridOverlayPositionProvider(headroomPx) }
+            .onHalfAt { Offset(trail.downX, trail.downY) },
         properties = PreviewPopupProperties,
     ) {
         Layout(
@@ -28288,7 +28486,7 @@ internal fun rememberAboveAnchorPopup(flipBelow: Boolean = false): PopupPosition
     val density = LocalDensity.current
     return remember(density, flipBelow) {
         AboveAnchorPopupPositionProvider(with(density) { KeyPopupGap.roundToPx() }, flipBelow = flipBelow)
-    }
+    }.onItsHalf()
 }
 
 /**
@@ -30758,7 +30956,12 @@ private fun AlternatesPopup(
     val centred = popup.alternatesCentred && !classic && centredFits.value
     // Classic: placed where the key is, as before #532.
     val firstAt = firstEntry.value.takeIf { !classic }
-    val provider = remember(popupPosition, hold, marginPx, firstAt) {
+    // On a half drawn away from its layout (#1596) the popup goes where the
+    // key is drawn, which [popupPosition] has seen to by itself. The finger
+    // is still told of in the layout's own space, so that is where the
+    // entries' place is left for it.
+    val halves = LocalFloatingHalves.current?.takeIf { it.host === LocalView.current }
+    val provider = remember(popupPosition, hold, marginPx, firstAt, halves) {
         object : PopupPositionProvider {
             override fun calculatePosition(
                 anchorBounds: IntRect,
@@ -30768,7 +30971,9 @@ private fun AlternatesPopup(
             ): IntOffset {
                 val at = popupPosition
                     .calculatePosition(anchorBounds, windowSize, layoutDirection, popupContentSize)
-                val key = anchorBounds.center
+                val laidOut = anchorBounds.center
+                val shift = halves?.shiftAt(laidOut.x.toFloat(), laidOut.y.toFloat()) ?: IntOffset.Zero
+                val key = laidOut + shift
                 val wanted = if (firstAt == null) {
                     at.x
                 } else if (firstAt.centred) {
@@ -30789,7 +30994,7 @@ private fun AlternatesPopup(
                 }
                 val x = alternatesPopupX(wanted, windowSize.width - popupContentSize.width, marginPx)
                 growPivot.value = Offset((key.x - x).toFloat(), (key.y - at.y).toFloat())
-                return IntOffset(x, at.y).also { hold?.popupOffset = it }
+                return IntOffset(x, at.y).also { hold?.popupOffset = it - shift }
             }
         }
     }
@@ -31804,7 +32009,7 @@ private fun KeyFlickPopup(
     }
     if (!alternatesOpen && (peeking || (enabled && down && (held || flickDirection.value != null)))) {
         LaunchedEffect(Unit) { onShown() }
-        Popup(popupPositionProvider = FlickPopupPositionProvider) {
+        Popup(popupPositionProvider = FlickPopupPositionProvider.onItsHalf()) {
             FlickCrossPopup(key, flickDirection.value, flickReturned.value, flickBent.value, fontScale, shiftOn, shiftCases)
         }
     }

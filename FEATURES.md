@@ -3561,6 +3561,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Each half's width on its own, 40–100% of its share; the gap takes what a half gives up
     - Floating keyboard: draggable, resizable, 320dp default, fullscreen extract mode disabled
     - Floating dock button takes a tap (default), a second tap to confirm, or a press and hold
+    - The see-through split gap works floating as well as docked, and a floating split keyboard's halves can each be moved on their own, with the app between them (off by default, #1596)
     - Keep the keyboard on screen: pinned over fieldless windows until hidden by hand (issue #58); direct-boot safe, bindable as a toolbar tool
   - Toolbar-only view with a physical keyboard `RARE` — Optional: drop the key grid and keep the tool strip; the IME forces the input view shown so the platform cannot hide it.
     - Presence read from Configuration.keyboard + hardKeyboardHidden
