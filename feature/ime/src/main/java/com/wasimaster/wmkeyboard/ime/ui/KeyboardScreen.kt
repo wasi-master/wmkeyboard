@@ -4020,7 +4020,7 @@ private fun FloatingHandleBar(
         // and puts what it needs where the pill is, for a moment.
         Box(
             modifier = Modifier
-                .size(FloatingHandleButton)
+                .size(size)
                 .background(if (dockAsked) kb.toolCircleActive else buttonFill, shape)
                 .then(buttonOutline)
                 .clip(shape)
