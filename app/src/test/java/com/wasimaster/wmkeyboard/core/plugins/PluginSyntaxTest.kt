@@ -66,11 +66,22 @@ class PluginSyntaxTest {
 
     @Test
     fun `colouring stops at its time box and leaves the rest plain`() {
-        val slow = compile("""{"rules": [{"match": "(a+)+b", "kind": "keyword"}], "keywords": ["z"]}""")
-        val code = "a".repeat(30) + " z".repeat(10_000)
-        val started = System.nanoTime()
-        val tokens = PluginSyntax.tokens(code, slow, budgetMillis = 20)
-        assertTrue((System.nanoTime() - started) / 1_000_000 < 5_000)
-        assertTrue(tokens.size < 10_000)
+        // No time at all, so it stops the first time it looks at the clock.
+        // A real limit is a race: a warm JVM colours all of this in 10 ms.
+        val words = compile("""{"keywords": ["z"]}""")
+        val tokens = PluginSyntax.tokens("z ".repeat(10_000), words, budgetMillis = 0)
+        assertTrue("${tokens.size} coloured", tokens.size in 1 until 10_000)
+    }
+
+    /**
+     * Only Java's own engine reads the text as it matches. Android's copies it
+     * first and never sees the clock, so this passing says nothing of a phone.
+     */
+    @Test(timeout = 30_000)
+    fun `a slow expression is stopped inside its match`() {
+        // Java runs (a+)+b quickly, but not with these backreferences.
+        val slow = compile("""{"rules": [{"match": "(a+)+\\1\\1b", "kind": "keyword"}], "keywords": ["z"]}""")
+        val tokens = PluginSyntax.tokens("a".repeat(30) + " z", slow, budgetMillis = 20)
+        assertTrue("${tokens.size} coloured", tokens.isEmpty())
     }
 }
