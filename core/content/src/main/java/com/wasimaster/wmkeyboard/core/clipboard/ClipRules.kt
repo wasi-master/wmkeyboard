@@ -26,8 +26,57 @@ data class ClipCopyRule(
  * capitals, and the combining strokes that fake strikethrough and underline.
  * Pasted as they are, they read as noise to a search box and to a screen
  * reader, and sometimes as boxes.
+ *
+ * Most of these letters are only ever decoration, so they fold wherever they
+ * stand. Three kinds are also real writing, and fold only where a copy shows
+ * they are dressing:
+ * - Raised and lowered letters are IPA too (`pʰ`, `kʷ`) and maths (`2ⁿ`,
+ *   `xₙ`). They fold in a word spelled with them, not beside an ordinary
+ *   letter or as a lone letter after a digit.
+ * - The small capitals IPA has (`ɪ`, `ʀ`, `ʟ` …) fold in a word of small
+ *   capitals, not among ordinary letters: `sɪt` stays.
+ * - Old Italic letters (`𐌀𐌁𐌂`) are Etruscan and its neighbours. Generators
+ *   borrow the ones that look like Latin capitals, and fill the gaps from
+ *   other alphabets that happen to look right: `𐌀𐌄𐌆𐌏Ⳙ` ends in a Coptic
+ *   letter. Real text never puts two alphabets in one word, so one such word
+ *   in a copy marks its Old Italic letters as dressing, and they all fold.
+ *   With no such word, or with an Old Italic letter that looks like no
+ *   capital, the copy is left alone. The borrowed letters (Coptic, Cherokee,
+ *   Gothic …) fold only inside a word with an Old Italic one.
  */
 object ClipPlainLetters {
+
+    /** The small capitals IPA also uses, which fold only in a word of small capitals. */
+    private const val IPA_SMALL_CAPS = "ʙɢʜɪʟɴʀʏ"
+
+    /** What a small capitals generator leaves as it is: letters with no small capital of their own, and ǫ for q. */
+    private const val SMALL_CAP_FILLERS = "sSxXqQǫ"
+
+    /**
+     * The Old Italic letters that look like a Latin capital, by what they look
+     * like, not by the sound they stood for: 𐌆 is drawn as an I with bars.
+     */
+    private val OLD_ITALIC: Map<Int, Char> = mapOf(
+        0x10300 to 'A', 0x10301 to 'B', 0x10302 to 'C', 0x10303 to 'D', 0x10304 to 'E', 0x10305 to 'F',
+        0x10306 to 'I', 0x10307 to 'H', 0x10309 to 'I', 0x1030A to 'K', 0x1030B to 'L', 0x1030C to 'M',
+        0x1030D to 'N', 0x1030F to 'O', 0x10310 to 'P', 0x10312 to 'Q', 0x10313 to 'R', 0x10314 to 'S',
+        0x10315 to 'T', 0x10316 to 'V', 0x10317 to 'X', 0x10319 to 'Y',
+    )
+
+    /** What generators fill the gaps in [OLD_ITALIC] with, from other alphabets. */
+    private val OLD_ITALIC_FILLERS: Map<Int, Char> = mapOf(
+        // Coptic, Cherokee, Gothic, Carian, Canadian syllabics and two rare Latin letters.
+        0x2CD8 to 'U', 0x2CD9 to 'U',
+        0x13F5 to 'G', 0x13AB to 'J', 0x13DD to 'J', 0x13D4 to 'W', 0x13B3 to 'W',
+        0x10335 to 'U', 0x102C5 to 'H', 0x102C4 to 'X', 0x1553 to 'V',
+        0xA74A to 'O', 0x2C7F to 'Z',
+    )
+
+    private const val OLD_ITALIC_FIRST = 0x10300
+    private const val OLD_ITALIC_LAST = 0x1032F
+
+    /** Nothing below this, the start of the IPA letters, is ever decoration. */
+    private const val FIRST_DECORATED = 0x0250
 
     /** Small capitals have no compatibility mapping, so they are listed. */
     private val SMALL_CAPS: Map<Char, Char> = mapOf(
@@ -40,15 +89,76 @@ object ClipPlainLetters {
     /** Combining marks laid over each letter to fake a line through or under it. */
     private fun isOverlayMark(cp: Int): Boolean = cp in 0x0332..0x0338 || cp == 0x0305 || cp == 0x035F
 
+    /**
+     * One word of a copy, from [start] to [end] in UTF-16 units, and how many
+     * letters of each kind it has. A digit ends a word, so the `ˢᵗ` of `1ˢᵗ`
+     * is one of its own.
+     */
+    private class Word(val start: Int) {
+        var end = start
+        var raised = 0
+        var smallCaps = 0
+        var ipaSmallCaps = 0
+        var oldItalic = 0
+        var oldItalicFillers = 0
+
+        /** Ordinary letters, whatever their script. */
+        var ordinary = 0
+
+        /** [ordinary] letters a small capitals generator leaves as they are. */
+        var smallCapFillers = 0
+
+        /** [ordinary] letters that are plain a to z, either case. */
+        var latin = 0
+        var startsRaised = false
+        var afterDigit = false
+
+        /** Spelled with raised or lowered letters: all of it, or most of it from its first letter. */
+        val isRaised: Boolean
+            get() = raised >= 2 && ordinary == 0 || startsRaised && raised >= 3 && raised > ordinary
+
+        /** Spelled with small capitals, two at least or one that IPA does not have. */
+        val isSmallCaps: Boolean
+            get() = smallCaps > 0 || ipaSmallCaps >= 2 && ordinary == smallCapFillers
+
+        /** Two alphabets in one word: the Old Italic letters in it are there for their looks. */
+        val mixesOldItalic: Boolean
+            get() = oldItalic > 0 && (oldItalicFillers > 0 || latin > 0)
+    }
+
     /** [text] with its decorated letters made plain; the same string when it has none. */
     fun plain(text: String): String {
+        if (text.none { it.code >= FIRST_DECORATED }) return text
+        val words = wordsOf(text)
+        // A lone letter, or a word only partly dressed up, counts only beside a whole one.
+        val raisedCopy = words.any { it.isRaised }
+        val smallCapsCopy = words.any { it.isSmallCaps }
+        val oldItalicCopy = words.any { it.mixesOldItalic } && onlyLookalikeOldItalic(text)
         val out = StringBuilder(text.length)
         var changed = false
+        var next = 0
         var i = 0
         while (i < text.length) {
+            while (next < words.size && words[next].end <= i) next++
+            val word = words.getOrNull(next)?.takeIf { i >= it.start }
             val cp = text.codePointAt(i)
             i += Character.charCount(cp)
-            val mapped = map(cp)
+            val mapped = when {
+                cp in OLD_ITALIC -> if (oldItalicCopy) OLD_ITALIC.getValue(cp).toString() else null
+                cp in OLD_ITALIC_FILLERS ->
+                    if (oldItalicCopy && word != null && word.oldItalic > 0) OLD_ITALIC_FILLERS.getValue(cp).toString() else null
+                isIpaSmallCap(cp) -> {
+                    val lone = word != null && word.ipaSmallCaps == 1 && word.ordinary == word.smallCapFillers
+                    if (word != null && (word.isSmallCaps || smallCapsCopy && lone)) map(cp) else null
+                }
+                isModifierLetterBlock(cp) -> {
+                    // The generator leaves the letters with no raised form (q, or most
+                    // consonants lowered) as they are: wₒᵣₗd beside ₕₑₗₗₒ.
+                    val mostly = word != null && word.raised > word.ordinary && !(word.raised == 1 && word.afterDigit)
+                    if (word != null && (word.isRaised || raisedCopy && mostly)) map(cp) else null
+                }
+                else -> map(cp)
+            }
             if (mapped == null) {
                 out.appendCodePoint(cp)
             } else {
@@ -59,7 +169,68 @@ object ClipPlainLetters {
         return if (changed) out.toString() else text
     }
 
-    /** What [cp] becomes, or null to keep it as it is. */
+    /** The words of [text], each with its letters counted; see [Word]. */
+    private fun wordsOf(text: String): List<Word> {
+        val words = ArrayList<Word>()
+        var word: Word? = null
+        var digitBefore = false
+        var i = 0
+        while (i < text.length) {
+            val cp = text.codePointAt(i)
+            val size = Character.charCount(cp)
+            val letter = Character.isLetter(cp)
+            val mark = isOverlayMark(cp) || Character.getType(cp) == Character.NON_SPACING_MARK.toInt()
+            if (letter || (mark && word != null)) {
+                val at = word ?: Word(i).also {
+                    it.afterDigit = digitBefore
+                    word = it
+                    words += it
+                }
+                if (letter) count(at, cp, first = at.start == i)
+                at.end = i + size
+            } else {
+                word = null
+            }
+            if (!mark) digitBefore = Character.isDigit(cp)
+            i += size
+        }
+        return words
+    }
+
+    private fun count(word: Word, cp: Int, first: Boolean) {
+        when {
+            cp in OLD_ITALIC_FIRST..OLD_ITALIC_LAST -> word.oldItalic++
+            cp in OLD_ITALIC_FILLERS -> word.oldItalicFillers++
+            isIpaSmallCap(cp) -> word.ipaSmallCaps++
+            cp <= 0xFFFF && cp.toChar() in SMALL_CAPS -> word.smallCaps++
+            isModifierLetterBlock(cp) && modifierLetter(cp) != null -> {
+                word.raised++
+                if (first) word.startsRaised = true
+            }
+            // Math letters, full width and the rest are decoration themselves.
+            cp >= FIRST_DECORATED && map(cp) != null -> Unit
+            else -> {
+                word.ordinary++
+                if (cp <= 0xFFFF && (cp.toChar() in SMALL_CAP_FILLERS || cp.toChar() in 'A'..'Z')) word.smallCapFillers++
+                if (cp < 0x80) word.latin++
+            }
+        }
+    }
+
+    /** Every Old Italic letter in [text] looks like a capital; one that does not is only ever real writing. */
+    private fun onlyLookalikeOldItalic(text: String): Boolean {
+        var i = 0
+        while (i < text.length) {
+            val cp = text.codePointAt(i)
+            i += Character.charCount(cp)
+            if (cp in OLD_ITALIC_FIRST..OLD_ITALIC_LAST && cp !in OLD_ITALIC) return false
+        }
+        return true
+    }
+
+    private fun isIpaSmallCap(cp: Int): Boolean = cp <= 0xFFFF && cp.toChar() in IPA_SMALL_CAPS
+
+    /** What [cp] becomes on its own, or null to keep it as it is. */
     private fun map(cp: Int): String? {
         if (isOverlayMark(cp)) return ""
         if (cp <= 0xFFFF) SMALL_CAPS[cp.toChar()]?.let { return it.toString() }

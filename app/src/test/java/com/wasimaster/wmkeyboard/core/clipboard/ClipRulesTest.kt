@@ -101,6 +101,32 @@ class ClipRulesTest {
         assertEquals("a˘", ClipPlainLetters.plain("a˘"))
     }
 
+    @Test fun `raised letters and small capitals that are phonetics or maths stay`() {
+        for (kept in listOf("[pʰ] and /kʷʰ/", "ⁿd ᵐb", "2ⁿ", "xₙ + vₘₐₓ", "/sɪt/ [ɪ] ʀisk", "ʰ")) {
+            assertEquals(kept, ClipPlainLetters.plain(kept))
+        }
+        assertEquals("1st and 2nd", ClipPlainLetters.plain("1ˢᵗ and 2ⁿᵈ"))
+        assertEquals("a tiny world", ClipPlainLetters.plain("ᵃ ᵗⁱⁿʸ ʷᵒʳˡᵈ"))
+        assertEquals("hello world", ClipPlainLetters.plain("ₕₑₗₗₒ wₒᵣₗd"))
+        assertEquals("wₒᵣₗd", ClipPlainLetters.plain("wₒᵣₗd"))
+        assertEquals("i like singing in six", ClipPlainLetters.plain("ɪ ʟɪᴋᴇ sɪɴɢɪɴɢ ɪɴ sɪx"))
+    }
+
+    @Test fun `Old Italic letters fold only where a word mixes alphabets`() {
+        assertEquals("AEIOU BC LST Y", ClipPlainLetters.plain("𐌀𐌄𐌆𐌏Ⳙ 𐌁𐌂 𐌋𐌔𐌕 𐌙"))
+        assertEquals("GOLD", ClipPlainLetters.plain("Ᏽ𐌏𐌋𐌃"))
+        assertEquals("GO", ClipPlainLetters.plain("G𐌏"))
+        // Etruscan as it is written, with nothing borrowed, and with a letter like no capital.
+        for (kept in listOf("𐌀𐌅𐌉𐌋", "the word 𐌀𐌅𐌉𐌋 means year", "𐌈𐌄𐌔 𐌀Ⳙ")) {
+            assertEquals(kept, ClipPlainLetters.plain(kept))
+        }
+        // Coptic, Cherokee and Gothic on their own are themselves, even beside dressed-up words.
+        for (kept in listOf("ⲡⲣⲁⲛ ⲙⲡⲓⲱⲧ Ⳙ", "ᏣᎳᎩ Ꮤ", "𐌰𐌵𐌰")) {
+            assertEquals(kept, ClipPlainLetters.plain(kept))
+        }
+        assertEquals("AU Ꮳ Ꮤ", ClipPlainLetters.plain("𐌀Ⳙ Ꮳ Ꮤ"))
+    }
+
     @Test fun `nothing to join is null`() {
         assertNull(ClipCombine.combine(listOf("abc"), " ", append = "\\d+"))
         assertNull(ClipCombine.combine(listOf("abc"), " ", append = "[0-9"))
