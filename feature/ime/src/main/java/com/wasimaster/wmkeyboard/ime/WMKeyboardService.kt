@@ -3493,14 +3493,15 @@ open class WMKeyboardService : InputMethodService() {
 
     /**
      * Languages reading the user's imported lists alone (issue #28), as far as
-     * they have a list switched on to read ([CustomDictionaries.readsImportedOnly]).
+     * they have words switched on to read ([CustomDictionaries.readsImportedOnly]).
      * Compared against [loadedImportedOnly] on each settings pass, so a list
      * imported, deleted or switched under the option rebuilds the word sources
      * the way flipping the option does.
      */
-    private fun importedOnly(): Set<String> =
-        _uiState.value.settings.suggestionStrip.importedOnlyLangs
-            .filterTo(HashSet()) { userUnlocked && CustomDictionaries.lists(filesDir, it).isNotEmpty() }
+    private fun importedOnly(): Set<String> {
+        val chosen = _uiState.value.settings.suggestionStrip.importedOnlyLangs
+        return chosen.filterTo(HashSet()) { userUnlocked && CustomDictionaries.readsImportedOnly(filesDir, it, chosen) }
+    }
 
     /**
      * Whether [langId] still reads the vocabulary that ships with the app and

@@ -99,18 +99,34 @@ object CustomDictionaries {
 
     /**
      * Whether [langId] reads its imported lists alone: it is in
-     * [importedOnlyLangs] ("Use only my word lists", #28) and has a list
-     * switched on here to read. With none, the language reads its bundled or
-     * downloaded list as if the option were off, rather than going without
-     * words: a settings backup restored without its lists, a reinstall, or
-     * every list switched off left English with nothing to suggest and glide
-     * typing silently off. The option itself is kept, and applies again once
-     * a list is imported or switched back on.
+     * [importedOnlyLangs] ("Use only my word lists", #28) and has a list with
+     * words in it switched on here to read ([hasWords]). With none, the
+     * language reads its bundled or downloaded list as if the option were
+     * off, rather than going without words: a settings backup restored
+     * without its lists, a reinstall, or every list switched off left English
+     * with nothing to suggest and glide typing silently off (#1630). The
+     * option itself is kept, and applies again once a list is imported or
+     * switched back on.
      *
      * A locked boot cannot read the lists, so it counts as having none.
      */
     fun readsImportedOnly(filesDir: File, langId: String, importedOnlyLangs: Set<String>): Boolean =
-        langId in importedOnlyLangs && lists(filesDir, langId).isNotEmpty()
+        langId in importedOnlyLangs && hasWords(filesDir, langId)
+
+    /**
+     * Whether any switched-on list for [langId] has a word in it. Not the
+     * same as having a list: one imported for its word pairs or shortcuts
+     * alone is a text file with no words ([write]), and an unreadable one
+     * gives none ([wordsOf]). Either standing in for the language's own list
+     * would leave it with no words at all.
+     *
+     * Asked on every settings pass, so it stops at a list's first word.
+     */
+    fun hasWords(filesDir: File, langId: String): Boolean = lists(filesDir, langId).any { list ->
+        val head = head(list)
+        head != null && readsAsList(head) &&
+            runCatching { list.inputStream().use { DictionaryLoader.hasEntry(it) } }.getOrDefault(false)
+    }
 
     /** Every imported list for one language, switched on or not. */
     fun allLists(filesDir: File, langId: String): List<File> =

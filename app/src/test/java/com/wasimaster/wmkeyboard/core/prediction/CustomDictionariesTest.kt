@@ -158,6 +158,55 @@ class CustomDictionariesTest {
         assertEquals(1, CustomDictionaries.pairPacks(temp.root, "fr").size)
     }
 
+    // "Use only my word lists" (#28) with nothing to read (#1630).
+
+    @Test
+    fun onlyMyWordListsStandsDownWithNoListHere() {
+        // What restoring a settings backup on a fresh install leaves: the
+        // option is on, and the lists it was turned on for are not here.
+        val chosen = setOf("en", "bn")
+        assertFalse(CustomDictionaries.readsImportedOnly(temp.root, "en", chosen))
+        assertFalse(CustomDictionaries.readsImportedOnly(temp.root, "bn", chosen))
+        // A list in one language answers for that language alone.
+        list("bn", "mine.txt", "নদী 5\n")
+        assertFalse(CustomDictionaries.readsImportedOnly(temp.root, "en", chosen))
+        assertTrue(CustomDictionaries.readsImportedOnly(temp.root, "bn", chosen))
+    }
+
+    @Test
+    fun onlyMyWordListsFollowsTheListsThatAreOn() {
+        val chosen = setOf("en")
+        val file = list("en", "mine.txt", "# mine\n\nriver 5\n")
+        assertTrue(CustomDictionaries.readsImportedOnly(temp.root, "en", chosen))
+        assertFalse(CustomDictionaries.readsImportedOnly(temp.root, "en", emptySet()))
+        val off = CustomDictionaries.setEnabled(file, false)
+        assertFalse(CustomDictionaries.readsImportedOnly(temp.root, "en", chosen))
+        CustomDictionaries.setEnabled(off, true)
+        assertTrue(CustomDictionaries.readsImportedOnly(temp.root, "en", chosen))
+    }
+
+    @Test
+    fun aListWithNoWordsIsNotAListToReadAlone() {
+        // Imported for its word pairs and shortcuts: there to be switched and
+        // deleted, and no reason to give up the language's own words.
+        val candidate = found("main_fr.combined" to combined.toByteArray()).single()
+        CustomDictionaries.write(
+            temp.root,
+            "fr",
+            candidate,
+            CustomDictionaries.ImportParts(words = false, pairs = true, shortcuts = true),
+        )
+        assertEquals(1, CustomDictionaries.lists(temp.root, "fr").size)
+        assertFalse(CustomDictionaries.hasWords(temp.root, "fr"))
+        assertFalse(CustomDictionaries.readsImportedOnly(temp.root, "fr", setOf("fr")))
+        // Nor is one nothing can be read from.
+        leftover("fr", "other.txt", compiled)
+        assertFalse(CustomDictionaries.readsImportedOnly(temp.root, "fr", setOf("fr")))
+        // Beside one that does hold a word, the option applies.
+        list("fr", "mine.txt", "chat 50\n")
+        assertTrue(CustomDictionaries.readsImportedOnly(temp.root, "fr", setOf("fr")))
+    }
+
     @Test
     fun choosingNothingWritesNothing() {
         val candidate = found("main_fr.combined" to combined.toByteArray()).single()

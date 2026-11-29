@@ -431,10 +431,11 @@ internal fun CustomDictionarySettings(
                             }
                         }
                     }
-                    // Said out loud: with every list switched off the setting
+                    // Said out loud: with no words switched on (every list
+                    // off, or only lists of pairs or shortcuts) the setting
                     // stands down and the language's own list is read again,
                     // which this screen would otherwise not show.
-                    if (!shipped && entries.none { CustomDictionaries.isEnabled(it.file) }) {
+                    if (!shipped && entries.none { it.words > 0 && CustomDictionaries.isEnabled(it.file) }) {
                         item { StateBanner(stringResource(R.string.customdict_only_my_lists_empty)) }
                     }
                 }

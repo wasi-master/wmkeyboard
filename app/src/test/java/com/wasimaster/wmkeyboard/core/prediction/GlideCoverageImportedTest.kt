@@ -70,6 +70,14 @@ class GlideCoverageImportedTest {
         assertEquals(0f, e.glideCoverage(qwerty))
     }
 
+    @Test fun aLanguageWithNoWordsAtAllCannotGlideOnAnyGrid() {
+        // English set to its own lists with none imported, as it was read up
+        // to 0.6.7 (#1630): a full QWERTY, and nothing to spell on it. With
+        // the language's own list read instead, the same grid glides.
+        assertEquals(0f, engine().glideCoverage(qwerty))
+        assertEquals(1f, engine(PackedTrie.of(english)).glideCoverage(qwerty))
+    }
+
     @Test fun anImportDoesNotOutvoteTheBundledList() {
         // English: the list of its own is the bundled one, and the slot holds
         // imports alone.

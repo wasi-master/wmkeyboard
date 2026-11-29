@@ -49,17 +49,28 @@ object DictionaryLoader {
      * own arrays never pays that.
      */
     fun forEachEntry(stream: InputStream, action: (word: String, frequency: Int) -> Unit) {
-        var format: Format? = null
         stream.bufferedReader().useLines { lines ->
-            for (line in lines) {
-                val trimmed = line.trim()
-                if (trimmed.isEmpty() || trimmed.startsWith("#")) continue
-                if (format == null) format = formatOf(trimmed)
-                val entry = when (format) {
-                    Format.COMBINED -> combinedEntry(trimmed)
-                    Format.PLAIN, null -> plainEntry(trimmed)
-                } ?: continue
-                action(entry.first, entry.second)
+            for ((word, frequency) in entriesOf(lines)) action(word, frequency)
+        }
+    }
+
+    /**
+     * Whether [stream] holds an entry at all. Reads no further than the first
+     * one, so it costs the same for a list of ten words and of a million.
+     */
+    fun hasEntry(stream: InputStream): Boolean =
+        stream.bufferedReader().useLines { lines -> entriesOf(lines).any() }
+
+    /** The entries of [lines], one at a time. The one reading of the format, for every caller above. */
+    private fun entriesOf(lines: Sequence<String>): Sequence<Pair<String, Int>> {
+        var format: Format? = null
+        return lines.mapNotNull { line ->
+            val trimmed = line.trim()
+            if (trimmed.isEmpty() || trimmed.startsWith("#")) return@mapNotNull null
+            val known = format ?: formatOf(trimmed).also { format = it }
+            when (known) {
+                Format.COMBINED -> combinedEntry(trimmed)
+                Format.PLAIN -> plainEntry(trimmed)
             }
         }
     }
