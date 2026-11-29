@@ -23,11 +23,9 @@ internal sealed interface Node {
 
     /** A lookahead or a lookbehind, and the negated forms of both. */
     class Look(val body: Node, val behind: Boolean, val negated: Boolean) : Node
-}
 
-/** The pattern refers back to a group, which [GuardedPattern] cannot run. */
-internal class BackreferenceFound : RuntimeException() {
-    override fun fillInStackTrace(): Throwable = this
+    /** `\1` or `\k<name>`: what group [index] caught, again. */
+    class Back(val index: Int, val ignoreCase: Boolean) : Node
 }
 
 /** The pattern is not one [PatternParser] reads, although `java.util.regex` took it. */
@@ -45,11 +43,18 @@ internal class UnreadablePattern : RuntimeException() {
  * [Leaf]). The source must already have compiled there: this reads correct
  * patterns and does not explain broken ones.
  */
-internal class PatternParser(private val source: String) {
+internal class PatternParser(private val source: String, private var flags: Int = PatternFlags.DEFAULT) {
 
     /** How many capturing groups the pattern has. Complete once [parse] returns. */
     var groupCount = 0
         private set
+
+    /** True once a `\1` or a `\k<name>` has been read. */
+    var hasBackreference = false
+        private set
+
+    /** The named groups' numbers, by name. Complete once [parse] returns. */
+    val names = HashMap<String, Int>()
 
     // The scanner. [pos] is the next unread character; the rest is the current
     // token and what decides how the next one is read.
@@ -57,7 +62,6 @@ internal class PatternParser(private val source: String) {
     private var quoting = false
     private var escaped = false
     private var hashComments = true
-    private var flags = PatternFlags.DEFAULT
     private var ch = END
     private var quoted = false
     private var inQuotes = false
@@ -188,8 +192,48 @@ internal class PatternParser(private val source: String) {
                 val end = skipName()
                 Node.Single(Leaf.One.of(source.substring(start, end), flags))
             }
-            'k', in '1'..'9' -> throw BackreferenceFound()
+            'k' -> namedBackreference()
+            in '1'..'9' -> numberedBackreference()
             else -> single(Leaf.One.of("\\$letter", flags))
+        }
+    }
+
+    /**
+     * `\1` and up. Like ICU, it takes another digit only while the number so
+     * far is below how many groups have opened, so after one group `\12` is
+     * `\1` and a 2.
+     */
+    private fun numberedBackreference(): Node {
+        var index = ch - '0'.code
+        while (index < groupCount) {
+            val digit = peek() - '0'.code
+            if (digit !in 0..9) break
+            index = index * 10 + digit
+            read()
+        }
+        advance()
+        return backreference(index)
+    }
+
+    private fun namedBackreference(): Node {
+        advance()
+        advance()
+        val name = name()
+        advance()
+        return backreference(names[name] ?: throw UnreadablePattern())
+    }
+
+    private fun backreference(index: Int): Node {
+        hasBackreference = true
+        return Node.Back(index, flags and PatternFlags.IGNORE_CASE != 0)
+    }
+
+    /** The name up to the `>`, which is left as the current token. */
+    private fun name(): String = buildString {
+        while (!at('>')) {
+            if (ch == END) throw UnreadablePattern()
+            appendCodePoint(ch)
+            advance()
         }
     }
 
@@ -210,10 +254,7 @@ internal class PatternParser(private val source: String) {
         advance()
         if (at('=')) return Node.Look(body(depth, flags), behind = true, negated = false)
         if (at('!')) return Node.Look(body(depth, flags), behind = true, negated = true)
-        while (!at('>')) {
-            if (ch == END) throw UnreadablePattern()
-            advance()
-        }
+        names[name()] = groupCount + 1
         advance()
         return capture(depth)
     }
@@ -291,11 +332,11 @@ internal class PatternParser(private val source: String) {
         return if (possessive) Node.Atomic(repeat) else repeat
     }
 
-    /** The number at the current token, held at [GuardedPattern.MAX_REPEAT], or null when there is none. */
+    /** The number at the current token, held at [MAX_COUNT], or null when there is none. */
     private fun number(): Int? {
         var value: Int? = null
         while (!quoted && ch in '0'.code..'9'.code) {
-            value = minOf((value ?: 0) * 10 + (ch - '0'.code), GuardedPattern.MAX_REPEAT)
+            value = minOf((value ?: 0) * 10 + (ch - '0'.code), MAX_COUNT)
             advance()
         }
         return value
@@ -532,6 +573,9 @@ internal class PatternParser(private val source: String) {
     companion object {
         /** A repeat with no upper limit. */
         const val UNLIMITED = Int.MAX_VALUE
+
+        /** Longer than any text, and small enough that no sum of a few overflows. */
+        private const val MAX_COUNT = 10_000_000
 
         private const val END = -1
         private const val ASCII = 128

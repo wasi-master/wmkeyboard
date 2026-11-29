@@ -389,7 +389,7 @@ class SnippetMatcherTest {
         // `?` that opens a non-capturing one is not a quantifier.
         assertNull(SnippetMatcher.validate("^(abc)+$"))
         assertNull(SnippetMatcher.validate("^(?:abc)+$"))
-        assertEquals(SnippetMatcher.Fault.TOO_COMPLEX, SnippetMatcher.validate("x{250}".repeat(33))?.fault)
+        assertEquals(SnippetMatcher.Fault.TOO_COMPLEX, SnippetMatcher.validate("x{0,250}".repeat(25))?.fault)
     }
 
     @Test

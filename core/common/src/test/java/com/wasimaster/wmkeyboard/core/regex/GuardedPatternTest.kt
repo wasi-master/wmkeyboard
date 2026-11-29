@@ -104,8 +104,9 @@ class GuardedPatternTest {
         assertEquals(GuardedRegex.Fault.SYNTAX, fault("(a"))
         assertEquals(GuardedRegex.Fault.BACKREFERENCE, fault("(a)\\1"))
         assertEquals(GuardedRegex.Fault.BACKREFERENCE, fault("(?<x>a)\\k<x>"))
-        assertEquals(GuardedRegex.Fault.TOO_COMPLEX, fault("x{250}".repeat(33)))
-        assertNull(fault("x{250}"))
+        assertEquals(GuardedRegex.Fault.TOO_COMPLEX, fault("x{0,250}".repeat(25)))
+        // A fixed count of one piece is one instruction, whatever the count.
+        assertNull(fault("x{250}".repeat(33)))
         assertNull(GuardedRegex.compileOrNull("(a+)+", 200))
         assertThrows(GuardedRegex.Refused::class.java) { GuardedRegex.compile("(a)\\1") }
     }
@@ -198,6 +199,71 @@ class GuardedPatternTest {
         assertEquals(listOf("ab", null), ours("(?!(a)c)ab", "ab"))
         assertEquals(theirs("(?=(a))ab", "ab"), ours("(?=(a))ab", "ab"))
         assertEquals(theirs("(?:(a)|b)*", "ab"), ours("(?:(a)|b)*", "ab"))
+    }
+
+    // ---- searching ----
+
+    private fun foundBy(pattern: String, text: String, ignoreCase: Boolean = false): List<List<Any?>> {
+        val search = GuardedRegex.compileSearch(pattern, ignoreCase).search(text, StepBudget(BUDGET))
+        return generateSequence { search.next() }
+            .map { match -> listOf(match.start, match.end) + (1..match.groupCount).map(match::group) }
+            .toList()
+    }
+
+    private fun foundByJava(pattern: String, text: String): List<List<Any?>> {
+        val matcher = Pattern.compile(pattern, Pattern.MULTILINE).matcher(text)
+        return generateSequence { matcher.takeIf { it.find() } }
+            .map { listOf(it.start(), it.end()) + (1..it.groupCount()).map(it::group) }
+            .toList()
+    }
+
+    @Test
+    fun `a search finds what java's does`() {
+        val text = "one two two\nTwo  3 33\n\n x1y22z aab\tabab"
+        val patterns = listOf(
+            "two", "\\w+", "\\d*", "(\\w+) \\1", "^.", ".$", "^$", "\\b", "\\s+", "(a|b)+", "(a*)*", "(?:a|b|ab)+?b",
+            "(\\w)(\\d+)?", "\\Gone ", "\\G.", "(?<=\\d)\\w", "\\w(?!\\w)", "(?i)TWO", "(?s)o.+?T", "(ab)+$", "x|", "\\n+",
+            "(?<d>\\d)\\k<d>", "(\\w)(\\w)\\2", "(a(b)?)+", ".{5,}", "[^\\n]{3}",
+        )
+        for (pattern in patterns) assertEquals(pattern, foundByJava(pattern, text), foundBy(pattern, text))
+    }
+
+    @Test
+    fun `a backreference follows case, and fails for a group that took no part`() {
+        assertEquals(listOf(listOf<Any?>(0, 7, "The")), foundBy("(\\w+) \\1", "The the", ignoreCase = true))
+        assertEquals(emptyList<List<Any?>>(), foundBy("(\\w+) \\1", "The the".substring(0, 5), ignoreCase = true))
+        assertEquals(listOf(listOf<Any?>(0, 3, "É")), foundBy("(é) \\1", "É é", ignoreCase = true))
+        assertEquals(emptyList<List<Any?>>(), foundBy("(?:(a)|b)\\1", "bb"))
+        // Two small letters for one capital, so java's engine has to say.
+        assertEquals(1, foundBy("^(σ+)-\\1$", "σς-ΣΣ", ignoreCase = true).size)
+        // After one group, `\12` is `\1` and a 2.
+        assertEquals(listOf(listOf<Any?>(0, 3, "a")), foundBy("(a)\\12", "aa2"))
+    }
+
+    @Test(timeout = 10_000)
+    fun `a long search keeps to the pattern times the text`() {
+        val text = "a".repeat(100_000)
+        for (pattern in listOf("(a|a)*b", "(a+)+b", "(a*)*b", "a*a*a*b")) {
+            val steps = StepBudget(5_000_000)
+            assertNull(pattern, GuardedRegex.compileSearch(pattern, ignoreCase = false).search(text, steps).next())
+        }
+        // Forgetting what one match tried must not cost as much as the text is long.
+        val many = StepBudget(5_000_000)
+        val search = GuardedRegex.compileSearch("(a|b)c", ignoreCase = false).search("ac ".repeat(30_000), many)
+        assertEquals(30_000, generateSequence { search.next() }.count())
+    }
+
+    @Test
+    fun `a time budget asks the clock and whether it is still wanted`() {
+        var now = 0L
+        val late = TimeBudget(deadline = 10, clock = { now })
+        late.spend(TimeBudget.SLICE)
+        now = 11
+        assertThrows(GuardedRegex.Runaway::class.java) { late.spend(1) }
+        val dropped = TimeBudget(deadline = Long.MAX_VALUE, clock = { 0 }, isActive = { false })
+        assertThrows(GuardedRegex.Runaway::class.java) { dropped.spend(1) }
+        // Larger than one slice at a time.
+        TimeBudget(deadline = 10, clock = { 0 }).spend(TimeBudget.SLICE * 3)
     }
 
     @Test

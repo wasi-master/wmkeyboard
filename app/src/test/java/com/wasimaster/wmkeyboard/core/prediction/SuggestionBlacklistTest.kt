@@ -64,7 +64,7 @@ class SuggestionBlacklistTest {
 
     @Test fun aPatternThatRunsAwayOnAProbeIsRefused() {
         assertEquals(BlacklistPatterns.Fault.RUNAWAY, BlacklistPatterns.check(runaway)?.fault)
-        assertEquals(BlacklistPatterns.Fault.RUNAWAY, BlacklistPatterns.check("/" + "x{250}".repeat(33) + "/")?.fault)
+        assertEquals(BlacklistPatterns.Fault.RUNAWAY, BlacklistPatterns.check("/" + "x{0,250}".repeat(25) + "/")?.fault)
     }
 
     @Test(timeout = 5_000)

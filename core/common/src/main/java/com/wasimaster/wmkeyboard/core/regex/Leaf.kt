@@ -85,7 +85,7 @@ internal sealed class Leaf {
         }
 
         override fun match(input: LeafInput, at: Int): Int {
-            val text = known ?: return input.lengthAt(pattern, this, at)
+            val text = known ?: return input.lengthAt(pattern, this, at, maxWidth)
             if (!ignoreCase) return if (input.text.startsWith(text, at)) text.length else -1
             for (i in text.indices) {
                 if (at + i >= input.text.length) return -1
@@ -93,7 +93,7 @@ internal sealed class Leaf {
                 val theirs = input.text[at + i]
                 // The two are the same length only while neither can fold to
                 // something longer, so the first that might goes to the engine.
-                if (!foldsSimply(mine) || !foldsSimply(theirs)) return input.lengthAt(pattern, this, at)
+                if (!foldsSimply(mine) || !foldsSimply(theirs)) return input.lengthAt(pattern, this, at, maxWidth)
                 if (mine != theirs && mine.lowercaseChar() != theirs.lowercaseChar()) return -1
             }
             return text.length
@@ -105,6 +105,7 @@ internal sealed class Leaf {
 
         private val pattern by lazy(LazyThreadSafetyMode.PUBLICATION) { PatternFlags.compile(source, flags) }
         private val dot = source == "."
+        private val dotAll = dot && flags and PatternFlags.DOTALL != 0
         private val ascii = ByteArray(ASCII)
         private val others = ConcurrentHashMap<Int, Boolean>()
 
@@ -117,6 +118,8 @@ internal sealed class Leaf {
         override fun match(input: LeafInput, at: Int): Int {
             if (at >= input.text.length) return -1
             val c = input.text.codePointAt(at)
+            // With `s` on, ICU's full stop takes a CR and LF together.
+            if (dotAll && c == '\r'.code) return input.lengthAt(pattern, this, at, 2)
             return if (holds(input, c)) Character.charCount(c) else -1
         }
 
@@ -171,17 +174,33 @@ internal sealed class Leaf {
         }
 
         override fun match(input: LeafInput, at: Int): Int {
-            val length = input.text.length
+            val text = input.text
             val fits = when {
-                // Where the match starts, which is always the start of the input.
-                source == "\\G" || source == "\\A" -> at == 0
-                source == "\\z" -> at == length
+                source == "\\A" -> at == 0
+                // Where the match before this one ended, or the start.
+                source == "\\G" -> at == input.lastEnd
+                source == "\\z" -> at == text.length
                 source == "^" && flags and PatternFlags.MULTILINE == 0 -> at == 0
-                (source == "$" || source == "\\Z") && at == length -> true
+                source == "^" && (at == 0 || isPrintableAscii(text[at - 1])) -> at == 0
+                (source == "$" || source == "\\Z") && at == text.length -> true
+                (source == "$" || source == "\\Z") && isPrintableAscii(text[at]) -> false
+                isPlainBoundary(text, at) -> (wordAt(text, at - 1) != wordAt(text, at)) == (source == "\\b")
                 else -> input.holdsAt(pattern, this, at)
             }
             return if (fits) 0 else -1
         }
+
+        /** Whether this is `\b` or `\B` between ASCII characters, which every engine agrees on. */
+        private fun isPlainBoundary(text: String, at: Int): Boolean =
+            (source == "\\b" || source == "\\B") && flags and PatternFlags.UNICODE_WORDS == 0 &&
+                (at == 0 || text[at - 1].code < ASCII) && (at == text.length || text[at].code < ASCII)
+
+        private fun wordAt(text: String, at: Int): Boolean {
+            val c = text.getOrNull(at) ?: return false
+            return c in 'a'..'z' || c in 'A'..'Z' || c in '0'..'9' || c == '_'
+        }
+
+        private fun isPrintableAscii(c: Char): Boolean = c in ' '..'~'
     }
 
     /** `\X` and `\R`: several characters taken as one, and never given back. */
@@ -189,13 +208,23 @@ internal sealed class Leaf {
 
         private val pattern by lazy(LazyThreadSafetyMode.PUBLICATION) { PatternFlags.compile(source, flags) }
 
-        override val maxWidth: Int get() = GuardedPattern.MAX_INPUT
+        override val maxWidth: Int get() = Int.MAX_VALUE
 
         override fun prepare() {
             pattern
         }
 
-        override fun match(input: LeafInput, at: Int): Int = input.lengthAt(pattern, this, at)
+        override fun match(input: LeafInput, at: Int): Int = when {
+            at >= input.text.length -> -1
+            source == "\\R" -> lineBreak(input.text, at)
+            else -> input.clusterAt(pattern, this, at)
+        }
+
+        private fun lineBreak(text: String, at: Int): Int = when (text[at]) {
+            '\r' -> if (text.getOrNull(at + 1) == '\n') 2 else 1
+            in '\n'..'\u000C', '\u0085', '\u2028', '\u2029' -> 1
+            else -> -1
+        }
     }
 
     companion object {
@@ -213,16 +242,18 @@ internal sealed class Leaf {
          * and nothing else that passes this test. So two such characters can be
          * compared here, with no sharp s or ligature to think about.
          *
-         * ASCII, the accented letters of Western Europe, unaccented Greek
-         * without sigma (which has two small letters), Russian's letters, and
-         * from Hebrew on the letters that have no case: Arabic, the Indic
-         * scripts, Thai, Chinese, Japanese and Korean. The Kelvin sign, which
-         * equals "k", is not here, so it goes to `java.util.regex`.
+         * ASCII, the accented letters of Europe and Vietnam, unaccented Greek
+         * without sigma (which has two small letters), Cyrillic, and from
+         * Hebrew on the letters that have no case: Arabic, the Indic scripts,
+         * Thai, Chinese, Japanese and Korean. The Kelvin sign, which equals
+         * "k", is not here, so it goes to `java.util.regex`.
          */
-        private fun foldsSimply(c: Char): Boolean {
+        fun foldsSimply(c: Char): Boolean {
             val code = c.code
-            if (code < ASCII || code in 0x410..0x44F) return true
+            if (code < ASCII || code in 0x400..0x481 || code in 0x48A..0x52F) return true
             if (code in 0xC0..0xFE) return code != 0xD7 && code != 0xDF && code != 0xF7
+            if (code in 0x100..0x17E) return code != 0x130 && code != 0x131 && code != 0x149 && code != 0x178
+            if (code in 0x1EA0..0x1EF9 || code == 0x1A0 || code == 0x1A1 || code == 0x1AF || code == 0x1B0) return true
             if (code in 0x391..0x3A1 || code in 0x3A4..0x3A9) return true
             if (code in 0x3B1..0x3C1 || code in 0x3C4..0x3C9) return true
             if (code < 0x590) return false
@@ -239,23 +270,47 @@ internal sealed class Leaf {
 }
 
 /**
- * The input of one match as [Leaf] asks about it, with what has already been
- * asked. Lives for one [GuardedPattern.match].
+ * The input of one match or one search as [Leaf] asks about it, with what has
+ * already been asked.
  */
 internal class LeafInput(val text: String, val steps: StepBudget) {
 
     private val matchers = HashMap<Leaf, Matcher>()
     private val edges = HashMap<Leaf, BooleanArray>()
+    private val clusters = HashMap<Leaf, BooleanArray>()
 
-    /** How many characters [pattern], which is [leaf]'s, takes up right at [at], or -1. */
-    fun lengthAt(pattern: Pattern, leaf: Leaf, at: Int): Int {
+    /** Where the last match of a search ended, or 0 before the first. */
+    var lastEnd = 0
+
+    /**
+     * How many characters [pattern], which is [leaf]'s, takes up right at
+     * [at], or -1. It can take up [width] at most, and only those are handed
+     * over: Android copies all the text it is given on every call.
+     */
+    fun lengthAt(pattern: Pattern, leaf: Leaf, at: Int, width: Int): Int {
         steps.spend(Leaf.NATIVE_STEPS)
-        val matcher = matchers.getOrPut(leaf) {
-            // Let it see the text on both sides, as it would inside the whole pattern.
-            pattern.matcher(text).useTransparentBounds(true).useAnchoringBounds(false)
+        val piece = text.substring(at, minOf(at + width, text.length))
+        val matcher = matchers.getOrPut(leaf) { pattern.matcher(piece) }
+        matcher.reset(piece)
+        return if (matcher.lookingAt()) matcher.end() else -1
+    }
+
+    /** How many characters there are from [at] to the end of the grapheme cluster it is in. */
+    fun clusterAt(pattern: Pattern, leaf: Leaf, at: Int): Int {
+        val ends = clusters.getOrPut(leaf) {
+            val found = BooleanArray(text.length + 1)
+            val matcher = pattern.matcher(text)
+            do {
+                steps.spend(Leaf.NATIVE_STEPS)
+                val more = matcher.find()
+                if (more) found[matcher.end()] = true
+            } while (more)
+            found
         }
-        matcher.region(at, text.length)
-        return if (matcher.lookingAt()) matcher.end() - at else -1
+        var end = at + 1
+        while (end < text.length && !ends[end]) end++
+        steps.spend(end - at)
+        return end - at
     }
 
     /** Whether the empty [pattern], which is [leaf]'s, holds at [at]. One pass finds every place it does. */

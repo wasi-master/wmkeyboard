@@ -29,8 +29,18 @@ Four toggles change how the search reads and what a replacement writes:
 
 - **Aa** matches case.
 - **[ab]** matches whole words only, in any script.
-- **.\*** reads the Find field as a regular expression. `$1` in the replacement stands for the first group. A pattern that isn't valid says so, and one that takes too long on the text is stopped rather than left to hang. In the replacement, `\n` is a line break and `\t` a tab.
+- **.\*** reads the Find field as a regular expression. `$1` in the replacement stands for the first group. A pattern that isn't valid says so, and one that takes too long on the text is stopped, as [below](#patterns-that-take-too-long). In the replacement, `\n` is a line break and `\t` a tab.
 - **AB** preserves case: each replacement takes the case of the text it replaces, so replacing `cat` with `dog` turns `Cat` into `Dog` and `CAT` into `DOG`. Mixed case such as `iPhone` is replaced as you typed it.
+
+### Patterns that take too long
+
+A search with a pattern gets one second. Most need a small part of that, even in a long text, and typing another key stops the search already running. If the second runs out, the panel says **The pattern takes too long on this text** and shows no matches. It says the same for a pattern with very large counts, such as `x{0,9000}`, which is too big to run. A plain search has no limit and doesn't need one.
+
+Some patterns have a huge number of ways to fit the same text: `(a+)+b` on a long run of the letter a, for instance. These now run normally, because the search never goes back to a dead end it has already tried. The exception is a pattern with a backreference such as `\1`. Everyday ones, such as `\b(\w+) \1\b` for doubled words, are quick, but a complicated one can use up its second.
+
+When a replacement uses a group, such as `$1`, the keyboard matches the pattern again to fill it in. That gets a fifth of a second in all. If it isn't enough, the keyboard shows the same message and changes nothing.
+
+Up to 0.6.8rc1 the limit on a search did not work on a phone, and filling in a group had none.
 
 ## Replacing
 

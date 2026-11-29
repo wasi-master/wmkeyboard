@@ -60165,7 +60165,7 @@ open class WMKeyboardService : InputMethodService() {
                 findText = text
                 findOrigin = origin
                 val result = withContext(Dispatchers.Default) {
-                    FindReplace.find(text, fr.query, fr.options(), FIND_BUDGET_MS)
+                    FindReplace.find(text, fr.query, fr.options(), isActive = { isActive })
                 }
                 if (seq != findSeq || _uiState.value.panel != PanelMode.FIND_REPLACE) return@launch
                 matches = (result as? FindResult.Matches)?.ranges.orEmpty()
@@ -60194,7 +60194,8 @@ open class WMKeyboardService : InputMethodService() {
 
     /**
      * Re-extracts the field and matches the query over it, off the main
-     * thread and under the matcher's time budget. [reselect] selects the
+     * thread and under the matcher's time budget. A search the next key makes
+     * pointless stops then and there. [reselect] selects the
      * first match when none is the selection already; a refresh after the
      * user's own caret move must not.
      */
@@ -60223,7 +60224,7 @@ open class WMKeyboardService : InputMethodService() {
             }
             _uiState.update { it.copy(findReplace = it.findReplace?.copy(searching = true)) }
             val result = withContext(Dispatchers.Default) {
-                FindReplace.find(text, fr.query, fr.options(), FIND_BUDGET_MS)
+                FindReplace.find(text, fr.query, fr.options(), isActive = { isActive })
             }
             if (seq != findSeq || _uiState.value.panel != PanelMode.FIND_REPLACE) return@launch
             val matches = (result as? FindResult.Matches)?.ranges.orEmpty()
@@ -60339,9 +60340,10 @@ open class WMKeyboardService : InputMethodService() {
             refreshFindMatches(reselect = true)
             return
         }
+        val edit = FindReplace.replaceOne(findText, range, fr.replacement, fr.query, fr.options())
+            ?: return toast(R.string.ime_find_timeout)
         vibrate()
         recordFindQuery()
-        val edit = FindReplace.replaceOne(findText, range, fr.replacement, fr.query, fr.options())
         rewriteSelection(edit.text, raw = true)
         findText = findText.replaceRange(edit.start, edit.end, edit.text)
         val remaining = FindReplaceGlue.shiftMatches(fr.matches, index, edit.text.length - (edit.end - edit.start))
@@ -60366,6 +60368,7 @@ open class WMKeyboardService : InputMethodService() {
         val origin = findOrigin
         val before = findText
         val edits = FindReplace.replaceAll(before, fr.matches, fr.replacement, fr.query, fr.options())
+            ?: return toast(R.string.ime_find_timeout)
         val after = FindReplace.apply(before, edits)
         val anchor = fr.matches.getOrNull(fr.current) ?: fr.matches.first()
         vibrate()
@@ -71310,7 +71313,6 @@ private const val MAX_EVENT_TITLE = 100
 
 /** The find and replace fields' length caps and the matcher's pacing. */
 private const val FIND_MAX_QUERY = 500
-private const val FIND_BUDGET_MS = 50L
 private const val FIND_DEBOUNCE_MS = 200L
 
 /**

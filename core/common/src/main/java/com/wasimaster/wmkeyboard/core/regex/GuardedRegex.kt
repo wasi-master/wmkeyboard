@@ -9,7 +9,8 @@ import java.util.regex.PatternSyntaxException
  * ([com.wasimaster.wmkeyboard.core.snippets.SnippetMatcher]) and the
  * suggestion blacklist's pattern entries. Both can come from a file, a backup
  * or an add-on, so a hostile pattern is in scope, and snippet patterns run on
- * the main thread.
+ * the main thread. Find and replace runs its regular expressions on the same
+ * matcher ([compileSearch]), with fewer rules about what they may hold.
  *
  * What protects typing is the matcher. [compile] returns a [GuardedPattern],
  * which counts every step it takes and stops when its [StepBudget] runs out,
@@ -19,7 +20,7 @@ import java.util.regex.PatternSyntaxException
  * for single pieces of it ([Leaf]).
  *
  * [check] says in the editor why a pattern cannot be used. It refuses
- * backreferences, which the matcher could not run within its bound, and a
+ * backreferences, which only the budget could bound, and a
  * repeated group with a repeat inside, which it could. That second rule is
  * kept so that the same patterns are accepted as before.
  */
@@ -79,6 +80,23 @@ object GuardedRegex {
     fun compile(source: String): GuardedPattern = build(source, Int.MAX_VALUE)
 
     /**
+     * Compiles [source] to look for in a text of any length
+     * ([GuardedPattern.search]), with `^` and `$` at each line. The user wrote
+     * it for this one search and can see it stop, so nothing it may hold is
+     * refused: backreferences and nested repeats are for the budget to bound.
+     *
+     * @throws Refused when it is empty, a [Fault.SYNTAX] or [Fault.TOO_COMPLEX].
+     */
+    fun compileSearch(source: String, ignoreCase: Boolean): GuardedPattern {
+        if (source.isEmpty()) throw Refused(Error(Fault.EMPTY))
+        val case = if (ignoreCase) Pattern.CASE_INSENSITIVE or Pattern.UNICODE_CASE else 0
+        val flags = PatternFlags.MULTILINE or if (ignoreCase) PatternFlags.IGNORE_CASE else 0
+        return read(source, Pattern.MULTILINE or case, flags) { node, parser ->
+            GuardedPattern.of(node, parser, Int.MAX_VALUE)
+        }
+    }
+
+    /**
      * Whether [pattern] matches the whole of [input], or null when it was
      * stopped for taking more than [budget] steps.
      */
@@ -89,24 +107,36 @@ object GuardedRegex {
             null
         }
 
-    /** The one way to a [GuardedPattern], so that none skips a guard. */
+    /** The one way to a pattern that runs while typing, so that none skips a guard. */
     private fun build(source: String, maxLength: Int): GuardedPattern {
         if (source.isEmpty()) throw Refused(Error(Fault.EMPTY))
         if (source.length > maxLength) throw Refused(Error(Fault.TOO_LONG))
-        return try {
-            Pattern.compile(source, Pattern.CASE_INSENSITIVE or Pattern.UNICODE_CASE)
-            val parser = PatternParser(source)
-            val node = parser.parse()
+        return read(source, Pattern.CASE_INSENSITIVE or Pattern.UNICODE_CASE, PatternFlags.DEFAULT) { node, parser ->
+            if (parser.hasBackreference) throw Refused(Error(Fault.BACKREFERENCE))
             if (hasNestedRepeat(node)) throw Refused(Error(Fault.NESTED_QUANTIFIER))
-            GuardedPattern.of(node, parser.groupCount)
+            GuardedPattern.of(node, parser, GuardedPattern.MAX_INPUT)
+        }
+    }
+
+    /**
+     * Has `java.util.regex` compile [source] under [javaFlags] to be sure of
+     * its syntax, then reads it under [flags], which are the same ones.
+     */
+    private inline fun read(
+        source: String,
+        javaFlags: Int,
+        flags: Int,
+        finish: (Node, PatternParser) -> GuardedPattern,
+    ): GuardedPattern =
+        try {
+            Pattern.compile(source, javaFlags)
+            val parser = PatternParser(source, flags)
+            finish(parser.parse(), parser)
         } catch (e: PatternSyntaxException) {
             throw Refused(Error(Fault.SYNTAX, e.description))
-        } catch (_: BackreferenceFound) {
-            throw Refused(Error(Fault.BACKREFERENCE))
         } catch (_: UnreadablePattern) {
             throw Refused(Error(Fault.TOO_COMPLEX))
         }
-    }
 
     /**
      * True when [node] can run a piece more than once that has a quantifier
@@ -121,6 +151,7 @@ object GuardedRegex {
         is Node.Repeat -> repeated || hasNestedRepeat(node.body, node.max > 1)
         is Node.Atomic -> hasNestedRepeat(node.body, repeated)
         is Node.Look -> hasNestedRepeat(node.body, repeated)
+        is Node.Back -> false
     }
 
     /** Thrown by [compile] for a pattern that [check] refuses, which [error] explains. */
