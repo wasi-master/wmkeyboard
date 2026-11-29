@@ -300,7 +300,7 @@ object ClipDetects {
         detect.pattern.takeIf { it.isNotEmpty() }
             ?.let { runCatching { Regex(it, RegexOption.IGNORE_CASE) }.getOrNull() }
             // A pattern that matches the empty string would mark every gap between letters.
-            ?.takeIf { !it.matches("") }
+            ?.takeIf { it.matchEntire("") == null }
 
     /** The detects that are on and compile, in the order listed. */
     fun compileAll(detects: List<ClipDetect>): List<CompiledClipDetect> =
