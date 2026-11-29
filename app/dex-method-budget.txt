@@ -17,23 +17,22 @@
 # ART never compiles the method, unless it is a class initialiser.
 
 # ---- Run once, at class initialisation or on load ----
-com.wasimaster.wmkeyboard.core.layout.BuiltInLayoutsKt.<clinit>  35800  1344  # class init: the built-in layouts table, once per process
+com.wasimaster.wmkeyboard.core.layout.BuiltInLayoutsKt.<clinit>  34700  1344  # class init: the built-in layouts table, once per process
 com.wasimaster.wmkeyboard.app.SettingsRowIcons.<clinit>  33200  256  # class init: icon builders (lambdas), settings app only
-com.wasimaster.wmkeyboard.core.script.LanguageRegistry.<clinit>  19500  832  # class init: language table, once per process
-com.wasimaster.wmkeyboard.core.script.FancyStyles.<clinit>  9900  896  # class init: Fancy Text alphabets, once per process
-com.wasimaster.wmkeyboard.core.settings.SettingsRepository.<clinit>  15000  320  # class init: the DataStore keys, once per process
-com.wasimaster.wmkeyboard.core.translate.BergamotCatalog.<clinit>  10600  384  # class init: the Bergamot model catalogue, once per process, and only when translation is opened
-com.wasimaster.wmkeyboard.core.dictionaries.DictionaryCatalog.<clinit>  14200  448  # class init: the downloadable dictionaries table, once per process
+com.wasimaster.wmkeyboard.core.script.LanguageRegistry.<clinit>  17200  768  # class init: language table, once per process
+com.wasimaster.wmkeyboard.core.settings.SettingsRepository.<clinit>  14100  320  # class init: the DataStore keys, once per process
+com.wasimaster.wmkeyboard.core.translate.BergamotCatalog.<clinit>  10400  384  # class init: the Bergamot model catalogue, once per process, and only when translation is opened
+com.wasimaster.wmkeyboard.core.dictionaries.DictionaryCatalog.<clinit>  13000  448  # class init: the downloadable dictionaries table, once per process
 com.wasimaster.wmkeyboard.core.theme.ThemeSpecKt.<clinit>  6500  4928  # class init: built-in themes, once per process
 com.wasimaster.wmkeyboard.app.ThemeCopyImportKt.readTheme  1500  3648  # decode once per imported theme; 296 registers past the nterp frame
-com.wasimaster.wmkeyboard.core.theme.ThemeSpec$$serializer.deserialize  17200  2496  # generated serializer: runs when a theme is loaded, not per key
-com.wasimaster.wmkeyboard.core.dictionaries.NgramPackCatalog.<clinit>  10200  384  # class init: the n-gram pack table, once per process
+com.wasimaster.wmkeyboard.core.theme.ThemeSpec$$serializer.deserialize  10500  2368  # generated serializer: runs when a theme is loaded, not per key
+com.wasimaster.wmkeyboard.core.dictionaries.NgramPackCatalog.<clinit>  9100  384  # class init: the n-gram pack table, once per process
 com.wasimaster.wmkeyboard.core.settings.KeyboardSettings.<init>  10700  4928  # the constructor with defaults, run for the shared defaults, the state's first value and a fallback; copy and the settings reader call the small one
 com.wasimaster.wmkeyboard.ime.KeyboardUiState.<init>  5000  4608  # the constructor with defaults, run for the state's first value and the settings app's previews; copy calls the small one
-com.wasimaster.wmkeyboard.core.dictionaries.DictionaryKeptCounts.<clinit>  11200  320  # class init: the kept word counts behind the dictionaries table, once per process
-com.wasimaster.wmkeyboard.core.tools.MathFormulaListKt.<clinit>  10700  512  # class init: the formula list, once per process
+com.wasimaster.wmkeyboard.core.dictionaries.DictionaryKeptCounts.<clinit>  10900  320  # class init: the kept word counts behind the dictionaries table, once per process
+com.wasimaster.wmkeyboard.core.tools.MathFormulaListKt.<clinit>  10000  512  # class init: the formula list, once per process
 com.wasimaster.wmkeyboard.core.theme.ExpressiveThemesKt.<clinit>  2300  3392  # class init: the Expressive themes, once per process
-com.wasimaster.wmkeyboard.core.icons.SymbolNames.byName  13600  256  # generated lookup by name, when a plugin icon is composed; its frame is 208 bytes
+com.wasimaster.wmkeyboard.core.icons.SymbolNames.byName  13300  256  # generated lookup by name, when a plugin icon is composed; its frame is 208 bytes
 com.wasimaster.wmkeyboard.core.theme.ThemeSpec.<init>  2300  3136  # a theme built or decoded, not per key
 com.wasimaster.wmkeyboard.core.theme.ThemeSpec.copy  500  3392  # a theme changed or imported: one register per field, not per key
 com.wasimaster.wmkeyboard.core.theme.ThemeSpecKt.groupAsFamily  900  3456  # once per imported theme family
@@ -45,19 +44,19 @@ com.wasimaster.wmkeyboard.ime.ui.KbTheme.copy-8AVzRLc  400  3264  # a resolved t
 # ---- Settings app screens: composed on open, not on the typing path ----
 com.wasimaster.wmkeyboard.app.ToolDetailScreensKt.ToolDetailSettings  15300  768  # settings screen
 com.wasimaster.wmkeyboard.app.LayoutEditorScreensKt.KeyLayoutEditorScreen  22100  3456  # settings screen
-com.wasimaster.wmkeyboard.app.ThemeKeyboardPreviewKt.ThemeKeyboardPreview  4400  5248  # theme editor preview: settings app, not the typing keyboard
-com.wasimaster.wmkeyboard.app.ThemeAssetBoardKt.ThemeAssetBoard  1400  3328  # theme editor asset board: settings app, not the typing keyboard
+com.wasimaster.wmkeyboard.app.ThemeKeyboardPreviewKt.ThemeKeyboardPreview  3700  3264  # theme editor preview: settings app, not the typing keyboard
+com.wasimaster.wmkeyboard.app.ThemeAssetBoardKt.ThemeAssetBoard  1400  3136  # theme editor asset board: settings app, not the typing keyboard
 com.wasimaster.wmkeyboard.app.ThemeScreensKt.ThemeEditorContent  14100  1728  # settings app, composed or run on open
 
 # ---- Keyboard, but off the per-keystroke path ----
-com.wasimaster.wmkeyboard.ime.ui.CameraToolPanelKt.CameraContent  9800  1664  # camera tool panel, composed when the tool opens
+com.wasimaster.wmkeyboard.ime.ui.CameraToolPanelKt.CameraContent  9400  1600  # camera tool panel, composed when the tool opens
 com.wasimaster.wmkeyboard.ime.ui.KeyboardScreenKt.KeyboardScreen  15300  4480  # outer keyboard composable: collects the state without reading it, so it recomposes only when the service recomposes the root (see its opening comment)
-com.wasimaster.wmkeyboard.ime.WMKeyboardService.restorePersistentSurface  1800  4864  # once per show
+com.wasimaster.wmkeyboard.ime.WMKeyboardService.restorePersistentSurface  1500  4288  # once per show
 com.wasimaster.wmkeyboard.core.settings.KeyboardModesKt.applyMode  4100  3712  # once per settings or mode change: one register per KeyboardSettings field, like its copy
 com.wasimaster.wmkeyboard.core.settings.ProviderSettingsKt.withProviderChoices  2800  4800  # once per settings read: copies KeyboardSettings and its provider sections
-com.wasimaster.wmkeyboard.ime.WMKeyboardService.cycleVoiceMic  1000  3264  # a tap on the mic key's mode cycle: writes a KeyboardSettings copy
-com.wasimaster.wmkeyboard.ime.WMKeyboardService.onVoiceModePick  1000  3328  # a pick in the voice mode menu: the same
-com.wasimaster.wmkeyboard.ime.WMKeyboardService.onVoiceEnginePick  900  3392  # a pick in the voice engine menu: the same
+com.wasimaster.wmkeyboard.ime.WMKeyboardService.cycleVoiceMic  900  3200  # a tap on the mic key's mode cycle: writes a KeyboardSettings copy
+com.wasimaster.wmkeyboard.ime.WMKeyboardService.onVoiceModePick  900  3264  # a pick in the voice mode menu: the same
+com.wasimaster.wmkeyboard.ime.WMKeyboardService.onVoiceEnginePick  900  3264  # a pick in the voice engine menu: the same
 com.wasimaster.wmkeyboard.core.settings.PowerSavingSettingsKt.underPowerSaving  2200  3520  # once per settings or power change: a few KeyboardSettings copies
 com.wasimaster.wmkeyboard.ime.WMKeyboardService.onAiPickTranslateTo  1400  3776  # a pick in the AI panel: a copy of the state and one of the settings in it
 
@@ -72,8 +71,8 @@ com.wasimaster.wmkeyboard.ime.WMKeyboardService.onAiPickTranslateTo  1400  3776 
 # lists them in bulk, group fields (as c610e465d did) rather than list them.
 com.wasimaster.wmkeyboard.ime.ui.KeyboardScreenKt.KeyboardBody  7500  3584  # frame only: 145 parameters, and a lambda capturing them; fix: bundle the plugin, media, AI and emoji callbacks into holder classes
 com.wasimaster.wmkeyboard.ime.ui.KeyboardScreenKt.KeyboardBody$lambda$11  400  3456  # the restart lambda with KeyboardBody's parameters; the same fix
-com.wasimaster.wmkeyboard.ime.KeyboardUiState.copy  1200  4096  # generated: one register per field; fix: group more fields, as c610e465d did
-com.wasimaster.wmkeyboard.core.settings.KeyboardSettings.copy  1500  4608  # generated: one register per field; fix: group more fields, as 311fca7d8 did
+com.wasimaster.wmkeyboard.ime.KeyboardUiState.copy  1100  4096  # generated: one register per field; fix: group more fields, as c610e465d did
+com.wasimaster.wmkeyboard.core.settings.KeyboardSettings.copy  1400  4608  # generated: one register per field; fix: group more fields, as 311fca7d8 did
 com.wasimaster.wmkeyboard.core.settings.KeyboardSettings.copy$default  3000  3136  # generated, 16 bytes past the frame; fix: group two more fields
 com.wasimaster.wmkeyboard.ime.ui.KeyboardScreenKt.KeyboardScreen$lambda$146  700  3136  # KeyboardBody's argument list, as above; the same fix
 com.wasimaster.wmkeyboard.ime.ui.KeyboardScreenKt.KeyboardScreen$lambda$146$1  500  3328  # KeyboardBody's argument list, as above; the same fix
