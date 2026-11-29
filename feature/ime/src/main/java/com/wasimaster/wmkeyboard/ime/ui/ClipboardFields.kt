@@ -211,6 +211,7 @@ import com.wasimaster.wmkeyboard.ime.NotesLogic
 import com.wasimaster.wmkeyboard.ime.PanelMode
 import com.wasimaster.wmkeyboard.core.theme.FrostSurface
 import com.wasimaster.wmkeyboard.ime.R
+import com.wasimaster.wmkeyboard.ime.ui.kit.KitIconButton
 import com.wasimaster.wmkeyboard.ime.clipOcrAvailable
 import com.wasimaster.wmkeyboard.core.tools.PhotoTranslate
 import com.wasimaster.wmkeyboard.core.ui.DisabledReason
@@ -4898,20 +4899,15 @@ internal fun ClipEditDialog(
                         val name = stringResource(
                             if (edit.tags) R.string.ime_clip_edit_save_and_edit_desc else R.string.ime_clip_edit_save_and_tags_desc,
                         )
-                        IconHint(name) {
-                            IconButton(
-                                onClick = actions.onEditSwitch,
-                                enabled = savable,
-                                modifier = Modifier.size(36.dp).focusRing(focused == 2, CircleShape),
-                            ) {
-                                Icon(
-                                    if (edit.tags) Icons.Outlined.Edit else Icons.Outlined.Sell,
-                                    contentDescription = name,
-                                    tint = kb.popupText.copy(alpha = if (savable) 1f else 0.4f),
-                                    modifier = Modifier.size(19.dp),
-                                )
-                            }
-                        }
+                        KitIconButton(
+                            if (edit.tags) Icons.Outlined.Edit else Icons.Outlined.Sell,
+                            name,
+                            onClick = actions.onEditSwitch,
+                            iconSize = 19.dp,
+                            tint = kb.popupText.copy(alpha = if (savable) 1f else 0.4f),
+                            enabled = savable,
+                            focused = focused == 2,
+                        )
                     }
                 }
                 // The tags other clips already carry, a press away (#612),

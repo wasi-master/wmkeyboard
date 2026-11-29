@@ -34,9 +34,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -171,6 +173,47 @@ internal fun StatTile(
             style = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum"),
         )
         Text(unit, color = kb.secondaryText.copy(alpha = 0.8f), fontSize = 9.sp, maxLines = 1)
+    }
+}
+
+/**
+ * An icon button whose fill and focus ring are exactly as big as it is,
+ * naming itself on a hold.
+ *
+ * Use this rather than Material's `IconButton` wherever the button has a fill,
+ * a clip, a border or a [focusRing]. `IconButton` adds its 48 dp minimum size
+ * after the caller's modifier, so anything drawn there after `size(36.dp)` is
+ * drawn 48 dp big over a 36 dp slot: the tick of Write a clip was a rounded
+ * square across its neighbours (#1635). This one adds nothing, and a finger
+ * still has the 48 dp every Compose button gets where nothing else is under it.
+ */
+@Composable
+internal fun KitIconButton(
+    icon: ImageVector,
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    size: Dp = 36.dp,
+    iconSize: Dp = 18.dp,
+    tint: Color = LocalKbTheme.current.toolbarIcon,
+    fill: Color = Color.Transparent,
+    shape: Shape = CircleShape,
+    enabled: Boolean = true,
+    /** The hardware focus ring is on this one; see [focusRing]. */
+    focused: Boolean = false,
+) {
+    IconHint(label) {
+        Box(
+            modifier
+                .size(size)
+                .clip(shape)
+                .background(fill)
+                .focusRing(focused, shape)
+                .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(icon, contentDescription = label, tint = tint, modifier = Modifier.size(iconSize))
+        }
     }
 }
 

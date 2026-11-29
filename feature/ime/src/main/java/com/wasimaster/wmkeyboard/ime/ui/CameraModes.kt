@@ -6,11 +6,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -25,6 +21,7 @@ import com.wasimaster.wmkeyboard.core.settings.isSupportedTool
 import com.wasimaster.wmkeyboard.ime.KeyboardUiState
 import com.wasimaster.wmkeyboard.ime.PanelMode
 import com.wasimaster.wmkeyboard.ime.R
+import com.wasimaster.wmkeyboard.ime.ui.kit.KitIconButton
 
 /**
  * The camera's modes (#1156): the photo camera and the three scanners, each
@@ -91,28 +88,20 @@ internal fun CameraModeHost(
                 stringResource(toolLabelRes(mode.tool))
             }
             val on = mode == current
-            IconHint(label) {
-                IconButton(
-                    onClick = {
-                        if (on) return@IconButton
-                        feedback()
-                        val panel = mode.panel
-                        if (panel != null) onPanelChange(panel) else onTool(mode.tool)
-                    },
-                    modifier = Modifier
-                        .size(ModeButton)
-                        .clip(CircleShape)
-                        .background(if (on) Color.White.copy(alpha = 0.9f) else Color.Transparent)
-                        .semantics { selected = on },
-                ) {
-                    Icon(
-                        toolIcon(mode.tool),
-                        contentDescription = label,
-                        modifier = Modifier.size(18.dp),
-                        tint = if (on) Color.Black else Color.White,
-                    )
-                }
-            }
+            KitIconButton(
+                toolIcon(mode.tool),
+                label,
+                onClick = click@{
+                    if (on) return@click
+                    feedback()
+                    val panel = mode.panel
+                    if (panel != null) onPanelChange(panel) else onTool(mode.tool)
+                },
+                modifier = Modifier.semantics { selected = on },
+                size = ModeButton,
+                tint = if (on) Color.Black else Color.White,
+                fill = if (on) Color.White.copy(alpha = 0.9f) else Color.Transparent,
+            )
         }
     }
     val rail = Modifier

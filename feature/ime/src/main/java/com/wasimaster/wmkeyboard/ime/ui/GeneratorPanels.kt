@@ -22,13 +22,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Refresh
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -65,6 +62,7 @@ import com.wasimaster.wmkeyboard.ime.KeyboardUiState
 import com.wasimaster.wmkeyboard.ime.PanelMode
 import com.wasimaster.wmkeyboard.ime.PwSettingAction
 import com.wasimaster.wmkeyboard.ime.R
+import com.wasimaster.wmkeyboard.ime.ui.kit.KitIconButton
 import java.security.SecureRandom
 import kotlin.random.Random
 import kotlinx.coroutines.Dispatchers
@@ -253,21 +251,14 @@ internal fun PasswordPanel(
                     modifier = Modifier.weight(1f),
                 )
             }
-            IconHint(stringResource(R.string.ime_password_regenerate_desc)) {
-                IconButton(
-                    onClick = { regenerateKey++ },
-                    modifier = Modifier
-                        .size(30.dp)
-                        .focusRing(focusedAction == 0, CircleShape),
-                ) {
-                    Icon(
-                        Icons.Outlined.Refresh,
-                        contentDescription = stringResource(R.string.ime_password_regenerate_desc),
-                        tint = kb.accent,
-                        modifier = Modifier.size(18.dp),
-                    )
-                }
-            }
+            KitIconButton(
+                Icons.Outlined.Refresh,
+                stringResource(R.string.ime_password_regenerate_desc),
+                onClick = { regenerateKey++ },
+                size = 30.dp,
+                tint = kb.accent,
+                focused = focusedAction == 0,
+            )
             Spacer(Modifier.width(4.dp))
             ToolPanelChip(
                 stringResource(CommonR.string.common_copy),

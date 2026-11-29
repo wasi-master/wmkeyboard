@@ -33,7 +33,6 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.Backspace
@@ -113,6 +112,7 @@ import com.wasimaster.wmkeyboard.ime.KeyboardUiState
 import com.wasimaster.wmkeyboard.ime.PanelMode
 import com.wasimaster.wmkeyboard.core.theme.FrostSurface
 import com.wasimaster.wmkeyboard.ime.R
+import com.wasimaster.wmkeyboard.ime.ui.kit.KitIconButton
 import com.wasimaster.wmkeyboard.core.ui.DisabledReason
 
 // Shared building blocks for the utility tool panels (symbols, calculator,
@@ -1279,21 +1279,14 @@ internal fun UnitConverterPanel(
         ) {
             FieldFocusSwitch(LocalCaptureCaret.current)
             ConverterAmount(state, value, from.symbol, Modifier.weight(1f))
-            IconHint(stringResource(R.string.ime_units_swap_desc)) {
-                IconButton(
-                    onClick = { val tmp = fromIndex; fromIndex = toIndex; toIndex = tmp },
-                    modifier = Modifier
-                        .size(30.dp)
-                        .focusRing(focusedAction == 0, CircleShape),
-                ) {
-                    Icon(
-                        Icons.Outlined.SwapHoriz,
-                        contentDescription = stringResource(R.string.ime_units_swap_desc),
-                        tint = kb.accent,
-                        modifier = Modifier.size(18.dp),
-                    )
-                }
-            }
+            KitIconButton(
+                Icons.Outlined.SwapHoriz,
+                stringResource(R.string.ime_units_swap_desc),
+                onClick = { val tmp = fromIndex; fromIndex = toIndex; toIndex = tmp },
+                size = 30.dp,
+                tint = kb.accent,
+                focused = focusedAction == 0,
+            )
             Text(
                 resultText.orEmpty(),
                 color = kb.accent,
@@ -1541,21 +1534,14 @@ internal fun CurrencyPanel(
                 ) {
                     FieldFocusSwitch(LocalCaptureCaret.current)
                     ConverterAmount(state, amountText, fromCode, Modifier.weight(1f))
-                    IconHint(stringResource(R.string.ime_currency_swap_desc)) {
-                        IconButton(
-                            onClick = { onPairChange(toCode, fromCode) },
-                            modifier = Modifier
-                                .size(30.dp)
-                                .focusRing(focusedAction == 0, CircleShape),
-                        ) {
-                            Icon(
-                                Icons.Outlined.SwapHoriz,
-                                contentDescription = stringResource(R.string.ime_currency_swap_desc),
-                                tint = kb.accent,
-                                modifier = Modifier.size(18.dp),
-                            )
-                        }
-                    }
+                    KitIconButton(
+                        Icons.Outlined.SwapHoriz,
+                        stringResource(R.string.ime_currency_swap_desc),
+                        onClick = { onPairChange(toCode, fromCode) },
+                        size = 30.dp,
+                        tint = kb.accent,
+                        focused = focusedAction == 0,
+                    )
                     Text(
                         if (resultText != null) "$resultText $toCode" else "",
                         color = kb.accent,
@@ -1573,21 +1559,14 @@ internal fun CurrencyPanel(
                             onInsert(resultText)
                         }
                     }
-                    IconHint(newRatesLabel) {
-                        IconButton(
-                            onClick = onNewRates,
-                            modifier = Modifier
-                                .size(28.dp)
-                                .focusRing(focusedAction == 2, CircleShape),
-                        ) {
-                            Icon(
-                                if (offline) Icons.Outlined.ContentPaste else Icons.Outlined.Refresh,
-                                contentDescription = newRatesLabel,
-                                tint = kb.toolbarIcon,
-                                modifier = Modifier.size(16.dp),
-                            )
-                        }
-                    }
+                    KitIconButton(
+                        if (offline) Icons.Outlined.ContentPaste else Icons.Outlined.Refresh,
+                        newRatesLabel,
+                        onClick = onNewRates,
+                        size = 28.dp,
+                        iconSize = 16.dp,
+                        focused = focusedAction == 2,
+                    )
                 }
                 // How old the rates are, read again as the amount changes. On
                 // pasted rates it opens the way to newer ones.

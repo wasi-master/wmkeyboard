@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -23,6 +22,7 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Close
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.EditNote
 import com.wasimaster.wmkeyboard.ime.KeyboardUiState
 import com.wasimaster.wmkeyboard.ime.R
+import com.wasimaster.wmkeyboard.ime.ui.kit.KitIconButton
 
 /**
  * The row the floating button's Write a clip puts in the strip's place
@@ -54,22 +54,14 @@ internal fun ClipWriteBar(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        IconHint(stringResource(R.string.ime_clip_write_cancel_desc)) {
-            IconButton(
-                onClick = {
-                    feedback()
-                    onDone(false)
-                },
-                modifier = Modifier.size(36.dp),
-            ) {
-                Icon(
-                    Icons.Outlined.Close,
-                    contentDescription = stringResource(R.string.ime_clip_write_cancel_desc),
-                    tint = kb.toolbarIcon,
-                    modifier = Modifier.size(18.dp),
-                )
-            }
-        }
+        KitIconButton(
+            Icons.Outlined.Close,
+            stringResource(R.string.ime_clip_write_cancel_desc),
+            onClick = {
+                feedback()
+                onDone(false)
+            },
+        )
         Row(
             modifier = Modifier
                 .weight(1f)
@@ -97,27 +89,17 @@ internal fun ClipWriteBar(
                 modifier = Modifier.weight(1f),
             )
         }
-        val keep = stringResource(R.string.ime_clip_write_keep_desc)
-        IconHint(keep) {
-            IconButton(
-                onClick = {
-                    feedback()
-                    onDone(true)
-                },
-                enabled = text.isNotBlank(),
-                modifier = Modifier
-                    .size(36.dp)
-                    .clip(RoundedCornerShape(18.dp))
-                    .background(kb.accent.copy(alpha = if (kb.dark) 0.28f else 0.16f)),
-            ) {
-                Icon(
-                    Icons.Outlined.Check,
-                    contentDescription = keep,
-                    tint = if (text.isNotBlank()) kb.accent else kb.toolbarIcon,
-                    modifier = Modifier.size(18.dp),
-                )
-            }
-        }
+        KitIconButton(
+            Icons.Outlined.Check,
+            stringResource(R.string.ime_clip_write_keep_desc),
+            onClick = {
+                feedback()
+                onDone(true)
+            },
+            enabled = text.isNotBlank(),
+            fill = kb.accent.copy(alpha = if (kb.dark) 0.28f else 0.16f),
+            tint = if (text.isNotBlank()) kb.accent else kb.toolbarIcon,
+        )
     }
 }
 
