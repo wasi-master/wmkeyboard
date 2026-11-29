@@ -149,7 +149,6 @@
     <string name="common_special_access_notifications_title">媒体控制的通知访问权限</string>
     <string name="common_special_access_overlay_body">获得此权限后，键盘可以在关闭状态下在其他应用上方绘制一个小圆按钮。点击该按钮即可打开键盘，即使在没有文本框的屏幕上也可以，这样您就可以向该应用发送按键和快捷方式。该按钮是键盘使用此权限绘制的唯一内容。它无法查看或读取屏幕上的内容，也不会收集任何数据。Android 的设置屏幕描述了此权限允许的所有操作。键盘仅将其用于此按钮，不会用于其他任何用途。该按钮是可选的，在您开启之前它会保持关闭状态。</string>
     <string name="common_special_access_overlay_title">在其他应用上显示，用于键盘按钮</string>
-    <string name="common_special_access_screen_content_body">开启此服务后，按下悬浮 AI 按钮会读取一次屏幕上的应用文本，并打开一个附带该文本的 AI 聊天窗口。在发送任何内容之前，您都可以看到并移除它。该服务在其他任何时间都不会读取任何内容。它会跳过密码字段，不执行任何操作，不监视您的输入，也不保留副本。聊天内容将发送至您在 AI 设置中选择的 AI 提供商，或保留在手机上的设备端模型中。Android 的无障碍屏幕会警告此类服务可能执行的所有操作。此服务仅在您按下按钮时读取屏幕。如果没有此服务，AI 按钮仍然可以打开聊天，只是不包含屏幕上的文本。</string>
     <string name="common_special_access_screen_content_title">AI 按钮的辅助功能服务</string>
     <string name="common_special_access_split_screen_body">当键盘请求分屏时，某些手机会全屏打开应用。开启此服务后，从应用启动器中以分屏方式打开应用，或打开分屏对时，会先按下 Android 自带的分屏开关（与“最近任务”菜单中的开关相同），然后应用会在空闲的一半屏幕中打开。在按下之前，该服务会检查应用窗口的位置，以确认分屏是否已经处于开启状态。它绝不会读取其中的内容。在其他任何时间它都不会执行任何操作，不会监视您的输入，也不会保留任何内容。Android 的无障碍屏幕会警告此类服务可能执行的所有操作。本服务仅在您请求分屏时按下该开关。</string>
     <string name="common_special_access_split_screen_title">分屏无障碍服务</string>
