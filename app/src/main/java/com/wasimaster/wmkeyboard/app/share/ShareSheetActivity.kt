@@ -331,7 +331,7 @@ private fun ShareSheet(
 
 /** A sheet from the bottom over a scrim that closes it, like the selection menu's sheet. */
 @Composable
-private fun SheetFrame(onDismiss: () -> Unit, content: @Composable () -> Unit) {
+internal fun SheetFrame(onDismiss: () -> Unit, content: @Composable () -> Unit) {
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
@@ -505,7 +505,7 @@ private fun TargetCell(
 }
 
 @Composable
-private fun TargetIcon(target: ShareTarget) {
+internal fun TargetIcon(target: ShareTarget) {
     val context = LocalContext.current
     val px = with(LocalDensity.current) { ICON_DP.dp.roundToPx() }
     val icon by produceState<ImageBitmap?>(null, target.key) {

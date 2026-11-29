@@ -67,6 +67,7 @@
     <string name="search_kw_accessibility_screen_transitions">animation slow lag stutter performance smooth fast</string>
     <string name="search_kw_accessibility_keyboard_preview">preview try floating fab</string>
     <string name="search_kw_favourites_button">favorites bookmark pin shortcut</string>
+    <string name="search_kw_picture_pick_apps">photo image gallery file manager name picker background theme saf</string>
     <string name="search_kw_accessibility_talkback">blind voiceover</string>
     <string name="search_kw_appearance_key_corner_radius">rounded square rectangular pill</string>
     <string name="search_kw_appearance_themes">material monet dynamic skin</string>

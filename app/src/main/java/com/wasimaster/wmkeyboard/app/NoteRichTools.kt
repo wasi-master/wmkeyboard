@@ -222,7 +222,7 @@ internal fun rememberNoteRichTools(
             if (names.size < uris.size) message = context.getString(R.string.notes_rich_picture_failed)
         }
     }
-    val pickPhotos = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(MAX_PICK)) { takeIn(it) }
+    val pickPhotos = rememberLauncherForActivityResult(PickPictures(MAX_PICK)) { takeIn(it) }
     val pickFiles = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { takeIn(it) }
     val cameraFile = remember { File(File(context.cacheDir, CAMERA_DIR), "photo.jpg") }
     val takePhoto = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { taken ->

@@ -48,7 +48,7 @@ internal fun PrivacyShadePhotoGroup(repository: SettingsRepository, settings: Li
     val percentFormat = stringResource(R.string.typing_value_percent)
     val failed = stringResource(R.string.tooldetail_privacy_shade_photo_failed)
     val name = settings.watch { it.privacyShade.photo }
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+    val picker = rememberLauncherForActivityResult(PickPicture()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
             val saved = withContext(Dispatchers.IO) {

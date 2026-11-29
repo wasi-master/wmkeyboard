@@ -641,7 +641,7 @@ internal fun StickerPackScreen(
     var suggesting by remember { mutableStateOf<List<StickerKeywordTarget>?>(null) }
 
     val pickLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.PickMultipleVisualMedia(MAX_PICK),
+        PickPictures(MAX_PICK),
     ) { uris ->
         if (uris.isEmpty()) return@rememberLauncherForActivityResult
         busy = true

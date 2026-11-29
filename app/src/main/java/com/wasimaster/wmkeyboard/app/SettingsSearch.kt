@@ -3267,6 +3267,7 @@ private fun SearchStrings.otherRows(): List<SettingsSearchEntry> {
         access(R.string.accessibility_screen_transitions_title, R.string.accessibility_screen_transitions_subtitle),
         access(R.string.accessibility_keyboard_preview_title, R.string.accessibility_keyboard_preview_subtitle),
         access(R.string.favourites_button_title, R.string.favourites_button_subtitle),
+        access(R.string.picture_pick_apps_title, R.string.picture_pick_apps_subtitle),
         entry(
             R.string.toolai_hub_chat_button_everywhere_title,
             R.string.toolai_hub_chat_button_everywhere_subtitle,

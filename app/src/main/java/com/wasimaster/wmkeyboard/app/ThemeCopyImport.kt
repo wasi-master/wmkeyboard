@@ -114,7 +114,7 @@ internal fun ThemeCopyDialogs(
     var copied by remember { mutableStateOf<CopiedTheme?>(null) }
     // The width the theme will be used at, whichever way up the phone is now.
     val widthDp = configuration.smallestScreenWidthDp.toFloat()
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(MAX_PICTURES)) { uris ->
+    val picker = rememberLauncherForActivityResult(PickPictures(MAX_PICTURES)) { uris ->
         if (uris.isEmpty()) {
             onDismiss()
             return@rememberLauncherForActivityResult

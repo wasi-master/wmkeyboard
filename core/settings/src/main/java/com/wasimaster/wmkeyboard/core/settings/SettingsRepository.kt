@@ -8740,6 +8740,12 @@ data class AppUiSettings(
      */
     val favouritesButton: Boolean = true,
     /**
+     * A picture for a theme, a sticker or anything else in the settings app
+     * is picked from an app the user chooses each time, such as a file
+     * manager that shows file names (#1619). Off, Android's photo picker.
+     */
+    val pickPicturesWithApps: Boolean = false,
+    /**
      * How much of the settings app is shown. Every row carries a level
      * (basic, standard, advanced); a row above the depth is folded behind a
      * "more settings" row at the end of its group rather than removed, so
@@ -14163,6 +14169,7 @@ class SettingsRepository(private val context: Context) {
         private val SETTINGS_SETTING_LINKS = stringPreferencesKey("settings_setting_links")
         private val SETTINGS_FAVOURITES = stringPreferencesKey("settings_favourites")
         private val SETTINGS_FAVOURITES_BUTTON = booleanPreferencesKey("settings_favourites_button")
+        private val SETTINGS_PICK_PICTURES_WITH_APPS = booleanPreferencesKey("settings_pick_pictures_with_apps")
         private val SETTINGS_SPLIT_TOOL_PANELS = booleanPreferencesKey("settings_split_tool_panels")
         private val SETTINGS_DEPTH = stringPreferencesKey("settings_depth")
         private val SETTINGS_HIDDEN_ROWS = booleanPreferencesKey("settings_hidden_rows")
@@ -16568,6 +16575,7 @@ class SettingsRepository(private val context: Context) {
                 ?.split('\n')?.filter { it.isNotEmpty() }
                 ?: defaults.appUi.settingsFavourites,
             favouritesButton = p[SETTINGS_FAVOURITES_BUTTON] ?: defaults.appUi.favouritesButton,
+            pickPicturesWithApps = p[SETTINGS_PICK_PICTURES_WITH_APPS] ?: defaults.appUi.pickPicturesWithApps,
             settingsDepth = p[SETTINGS_DEPTH]
                 ?.let { runCatching { SettingsDepth.valueOf(it) }.getOrNull() }
                 ?: defaults.appUi.settingsDepth,
@@ -27281,6 +27289,10 @@ class SettingsRepository(private val context: Context) {
     /** See [AppUiSettings.favouritesButton]. */
     suspend fun setFavouritesButton(value: Boolean) =
         editPrefs { it[SETTINGS_FAVOURITES_BUTTON] = value }
+
+    /** See [AppUiSettings.pickPicturesWithApps]. */
+    suspend fun setPickPicturesWithApps(value: Boolean) =
+        editPrefs { it[SETTINGS_PICK_PICTURES_WITH_APPS] = value }
 
     /** See [AppUiSettings.splitToolPanels]. */
     suspend fun setSplitToolPanels(value: Boolean) =

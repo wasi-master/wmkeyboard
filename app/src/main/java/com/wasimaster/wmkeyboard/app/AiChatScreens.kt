@@ -555,7 +555,7 @@ internal fun AiChatScreen(
         }
     }
     val pickImages = rememberLauncherForActivityResult(
-        ActivityResultContracts.PickMultipleVisualMedia(AiChatStore.MAX_IMAGES),
+        PickPictures(AiChatStore.MAX_IMAGES),
     ) { uris -> takeIn(uris, false) }
     val pickFiles = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         takeIn(uris, true)

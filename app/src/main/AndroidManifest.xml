@@ -418,6 +418,13 @@
             <action android:name="android.intent.action.SEND_MULTIPLE" />
             <data android:mimeType="*/*" />
         </intent>
+        <!-- Apps that can supply a picture, for the settings app's sheet of
+             them, "Pick pictures with other apps" (#1619). -->
+        <intent>
+            <action android:name="android.intent.action.GET_CONTENT" />
+            <category android:name="android.intent.category.OPENABLE" />
+            <data android:mimeType="image/*" />
+        </intent>
         <!-- Mail apps, for the bug-report and "report this generation" rows. -->
         <intent>
             <action android:name="android.intent.action.SENDTO" />
@@ -2282,6 +2289,15 @@
             android:excludeFromRecents="true"
             android:exported="false"
             android:label="@string/share_sheet_title"
+            android:theme="@style/Theme.WMKeyboard.Sheet" />
+        <!-- The sheet of apps a picture can be picked with (#1619). It runs in
+             the asking screen's task, so the pick can be handed back. -->
+        <activity
+            android:name="com.wasimaster.wmkeyboard.app.PicturePickActivity"
+            android:enableOnBackInvokedCallback="true"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:label="@string/picture_pick_title"
             android:theme="@style/Theme.WMKeyboard.Sheet" />
         <activity
             android:name="com.wasimaster.wmkeyboard.app.TextActionsActivity"

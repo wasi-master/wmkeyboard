@@ -241,6 +241,15 @@ internal fun AccessibilitySettings(
             ) { scope.launch { repository.setFavouritesButton(it) } }
         }
         item(level = SettingLevel.STANDARD) {
+            ToggleSetting(
+                R.string.picture_pick_apps_title,
+                stringResource(R.string.picture_pick_apps_subtitle),
+                settings.watch { it.appUi.pickPicturesWithApps },
+                info = stringResource(R.string.picture_pick_apps_info),
+                default = SettingsDefaults.appUi.pickPicturesWithApps,
+            ) { scope.launch { repository.setPickPicturesWithApps(it) } }
+        }
+        item(level = SettingLevel.STANDARD) {
             ChoiceSetting(
                 R.string.accessibility_open_folds_title,
                 subtitle = stringResource(R.string.accessibility_open_folds_subtitle),

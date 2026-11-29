@@ -3701,7 +3701,7 @@ private fun ThemeEditorContent(
     // and has no blur, since blurring a moving picture breaks it.
     var pickingAnimation by rememberSaveable { mutableStateOf(false) }
     val imagePicker = rememberLauncherForActivityResult(
-        ActivityResultContracts.PickVisualMedia()
+        PickPicture()
     ) { uri ->
         if (uri != null) {
             val (family, theme) = look.now() ?: return@rememberLauncherForActivityResult
@@ -3747,7 +3747,7 @@ private fun ThemeEditorContent(
     // Separate picker for the landscape image: it only swaps that path, and
     // leaves the board alpha alone (the portrait picker already set the scrim).
     val imagePickerLandscape = rememberLauncherForActivityResult(
-        ActivityResultContracts.PickVisualMedia()
+        PickPicture()
     ) { uri ->
         if (uri != null) {
             val (family, theme) = look.now() ?: return@rememberLauncherForActivityResult
@@ -5299,7 +5299,7 @@ private fun ThemeEditorContent(
 
     var texturePickerSlot by remember(lookId) { mutableStateOf<KeyTextureSlot?>(null) }
     val texturePicker = rememberLauncherForActivityResult(
-        ActivityResultContracts.PickVisualMedia()
+        PickPicture()
     ) { uri ->
         val slot = texturePickerSlot
         texturePickerSlot = null
@@ -5773,7 +5773,7 @@ private fun ThemeEditorContent(
 
     var decalEditorId by rememberSaveable(lookId) { mutableStateOf<String?>(null) }
     val decalPicker = rememberLauncherForActivityResult(
-        ActivityResultContracts.PickVisualMedia()
+        PickPicture()
     ) { uri ->
         if (uri != null) {
             val (family, theme) = look.now() ?: return@rememberLauncherForActivityResult
@@ -6439,7 +6439,7 @@ private fun ThemeEditorContent(
     }
 
     val effectImagePicker = rememberLauncherForActivityResult(
-        ActivityResultContracts.PickVisualMedia()
+        PickPicture()
     ) { uri ->
         if (uri != null) {
             val (family, theme) = look.now() ?: return@rememberLauncherForActivityResult
@@ -8487,7 +8487,7 @@ private fun KeyOverrideDialog(
     val theme = look.watch { it }
     var shapePickerOpen by rememberSaveable(id) { mutableStateOf(false) }
     val texturePicker = rememberLauncherForActivityResult(
-        ActivityResultContracts.PickVisualMedia()
+        PickPicture()
     ) { uri ->
         if (uri != null) {
             scope.launch(Dispatchers.IO) {

@@ -715,21 +715,26 @@ internal data class PendingNav(
 )
 
 @Composable
-internal fun AppTheme(settings: KeyboardSettings, content: @Composable () -> Unit) =
+internal fun AppTheme(settings: KeyboardSettings, content: @Composable () -> Unit) {
+    SideEffect { PicturePicks.withApps = settings.appUi.pickPicturesWithApps }
     AppTheme(settings.themeMode, settings.dynamicColor, settings.icons, content)
+}
 
 /**
  * [AppTheme] for the settings activity, which holds its settings live: only a
  * write to one of the three things the theme is made of reaches it.
  */
 @Composable
-internal fun AppTheme(settings: LiveSettings, content: @Composable () -> Unit) =
+internal fun AppTheme(settings: LiveSettings, content: @Composable () -> Unit) {
+    val withApps = settings.watch { it.appUi.pickPicturesWithApps }
+    SideEffect { PicturePicks.withApps = withApps }
     AppTheme(
         settings.watch { it.themeMode },
         settings.watch { it.dynamicColor },
         settings.watch { it.icons },
         content,
     )
+}
 
 @Composable
 private fun AppTheme(

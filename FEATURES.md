@@ -1482,7 +1482,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
 | Unsplash download tracking and credit links | needs network; link opening leaves the app |
 | Rotating background top-ups | needs network, an unlocked device, and is blocked on metered data by default, under power saving, and under high-contrast keys |
 | Auto theme: sunrise & sunset trigger | needs a location saved by the weather tool; falls back to the system setting without one |
-| Picking a background, texture, decal or particle image | uses the system photo picker (PickVisualMedia) — no storage permission, but a user pick each time |
+| Picking a background, texture, decal or particle image | uses the system photo picker (PickVisualMedia), or with **Pick pictures with other apps** on (#1619, off by default) `PicturePickActivity`'s sheet of every ACTION_GET_CONTENT app, started by name because the photo picker outranks them all in Android's chooser — no storage permission, but a user pick each time. Every picture pick in the settings app goes through `PickPicture`/`PickPictures`; a pick is read only from another app's content provider |
 | Rotating background pool and theme background images | credential-encrypted storage — unavailable before first unlock; direct boot strips image paths |
 | GPU background blur | API 31+ RenderEffect; below that the blur is baked into the decode |
 | Animated GIF/WebP backgrounds | played via Coil; falls back to the still first frame under reduce motion or power saving |

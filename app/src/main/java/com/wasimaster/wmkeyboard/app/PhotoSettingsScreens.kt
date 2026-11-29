@@ -529,7 +529,7 @@ fun PhotoLibraryScreen(
     val reduceMotion = LocalReduceMotion.current
 
     val devicePicker = rememberLauncherForActivityResult(
-        ActivityResultContracts.PickMultipleVisualMedia(),
+        PickPictures(),
     ) { uris ->
         if (uris.isNotEmpty()) {
             scope.launch {

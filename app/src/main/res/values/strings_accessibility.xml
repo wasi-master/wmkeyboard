@@ -108,6 +108,15 @@ Off by default, because these tools are for getting text out fast. Reduce motion
     <string name="keyboard_preview_clear">Clear</string>
     <string name="keyboard_preview_switch">Switch to this keyboard</string>
 
+    <!-- Picking a picture from a file manager or gallery of the user's own (#1619). -->
+    <string name="picture_pick_apps_title">Pick pictures with other apps</string>
+    <string name="picture_pick_apps_subtitle">Choose a file manager or gallery each time, instead of Android\'s photo picker</string>
+    <string name="picture_pick_apps_info">Android\'s photo picker shows pictures without their file names. Turn this on to choose from the apps on your phone that can supply a picture each time, such as a file manager that shows the names. The app you used last comes first, and Android\'s own file picker is in the list too.\n\nThis applies wherever you pick a picture in the settings app: theme backgrounds, key textures, decorations and effects, stickers, the photo collection, notes and the AI chat. The keyboard can read only the pictures you pick, and it needs no extra permission.</string>
+    <string name="picture_pick_title">Pick a picture with</string>
+    <string name="picture_pick_empty">No app on this phone can supply a picture.</string>
+    <string name="picture_pick_failed">That app did not open.</string>
+    <string name="picture_pick_unusable">That app sent nothing the keyboard can read. Try another app.</string>
+
     <!-- Favourite settings (#898): screens and rows the user pins, listed by
          the star button in every settings screen's top bar. -->
     <string name="favourites_button_title">Favourites button</string>
