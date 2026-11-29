@@ -685,10 +685,22 @@ internal fun FloatingButtonSettingsScreen(
         FloatingPick.MENU_ADD -> null
     }
 
+    /**
+     * Explains the access a picked action needs, then opens Android's own
+     * switch for it. Asked from this page, never from a picker: a pick closes
+     * the picker, and a prompt kept there would go with it before it was drawn.
+     */
+    fun askFor(action: FloatingAction?) {
+        when (accessToAskFor(action, screenReading, doNotDisturb)) {
+            SpecialAccess.SCREEN_CONTENT -> askScreenReading()
+            SpecialAccess.DO_NOT_DISTURB -> askDoNotDisturb()
+            else -> Unit
+        }
+    }
+
     /** What a pick answers: the gesture's binding, or a slot added to the menu. */
     fun answer(pick: FloatingPick, action: FloatingAction?) {
-        // What it reads and where that goes, said as it is picked, then Android's own switch.
-        if (action == FloatingAction.TranslateScreen && !screenReading) askScreenReading()
+        askFor(action)
         scope.launch {
             // Only the keyboard-up gestures offer "Same as", the one null.
             when {
@@ -786,6 +798,7 @@ internal fun FloatingButtonSettingsScreen(
             category = category,
             combos = combos,
             onChange = { scope.launch { repository.setFloatingButtonCategory(it) } },
+            onAdded = { askFor(it) },
             onRemove = {
                 editingCategory = null
                 scope.launch { repository.setFloatingButtonMenu(button.menu - FloatingAction.Category(id)) }
@@ -1042,13 +1055,15 @@ internal fun FloatingActionGlyph(
 /**
  * A category's page (#923): its name, its actions in the order its ring
  * fans them out, and a way to add more, up to [MAX_FLOATING_MENU_ITEMS].
- * Every change is written as it is made.
+ * Every change is written as it is made, and [onAdded] hears each action
+ * added, to ask for the access it needs.
  */
 @Composable
 private fun FloatingCategoryPage(
     category: FloatingCategory,
     combos: List<LauncherSplitCombo>,
     onChange: (FloatingCategory) -> Unit,
+    onAdded: (FloatingAction) -> Unit,
     onRemove: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -1063,7 +1078,10 @@ private fun FloatingCategoryPage(
         val kept = name.trim().ifEmpty { fallback }
         if (kept != category.name) onChange(category.copy(name = kept))
     }
-    fun add(action: FloatingAction) = onChange(category.copy(items = categoryItems(category.items + action)))
+    fun add(action: FloatingAction) {
+        onChange(category.copy(items = categoryItems(category.items + action)))
+        onAdded(action)
+    }
     val close = {
         commitName()
         onDismiss()
@@ -1464,11 +1482,8 @@ private fun FloatingActionPicker(
             }
     }
     // The phone's own controls (#1326). Each says what it does on this phone:
-    // a switch the keyboard flips, or Android's page for it. Ringer mode asks
-    // for Do Not Disturb access as it is picked, since silent needs it.
+    // a switch the keyboard flips, or Android's page for it.
     val context = LocalContext.current
-    val dndOn = rememberGrantState(::hasDoNotDisturbAccess)
-    val askDnd = rememberDisclosedSpecialAccess(SpecialAccess.DO_NOT_DISTURB)
     val deviceRows = DeviceControl.entries
         .map { FloatingAction.Device(it) }
         .filter { offered(it) }
@@ -1479,10 +1494,7 @@ private fun FloatingActionPicker(
                 subtitle = remember(action) { DeviceControls.description(context, action.control) },
                 selected = current == action,
                 leading = { Icon(floatingActionIcon(action), contentDescription = null) },
-                onPick = {
-                    onPick(action)
-                    if (action.control == DeviceControl.RINGER && !dndOn) askDnd()
-                },
+                onPick = { onPick(action) },
             )
         }
     // The user's own buttons (#1213, #1236), made on Tools › Custom buttons.
@@ -1566,6 +1578,21 @@ private fun FloatingActionPicker(
         groups = groups,
         onDismiss = onDismiss,
     )
+}
+
+/**
+ * The access to ask for as [action] is picked, or null when it needs none or
+ * has it: screen reading for Translate the screen (#1592), and Do Not Disturb
+ * for Ringer mode, which needs it for silent (#1326).
+ */
+internal fun accessToAskFor(
+    action: FloatingAction?,
+    screenReading: Boolean,
+    doNotDisturb: Boolean,
+): SpecialAccess? = when {
+    action == FloatingAction.TranslateScreen && !screenReading -> SpecialAccess.SCREEN_CONTENT
+    action == FloatingAction.Device(DeviceControl.RINGER) && !doNotDisturb -> SpecialAccess.DO_NOT_DISTURB
+    else -> null
 }
 
 /** Whether the keyboard holds Do Not Disturb access, which the ringer action needs for silent (#1326). */
