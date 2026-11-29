@@ -3,6 +3,7 @@ package com.wasimaster.wmkeyboard.app
 import android.content.Context
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -26,6 +27,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -36,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
@@ -123,12 +126,31 @@ internal object NewSettings {
     private var lastKeys: Set<String> = emptySet()
 
     /**
-     * How much of the bottom of the window the bar covers, in pixels, or 0
-     * while it is not drawn. A settings page leaves this much room under its
+     * How much of the bottom of the page the bar covers, in pixels, or 0
+     * while it is not drawn; what is docked under it is not counted. A settings page leaves this much room under its
      * last row, so a new row at the foot of a page can still be scrolled
      * clear of the bar that points at it.
      */
     var barHeight: Int by mutableIntStateOf(0)
+
+    /** What each screen being drawn has docked at its foot, in pixels; see [ScreenFoot]. */
+    private val feet = mutableStateMapOf<Any, Int>()
+
+    /**
+     * How tall the docked foot of the screen in front is, in pixels, or 0: the
+     * keyboard test's field, a selection's buttons. The bar stands on top of
+     * it, or it covers what is being typed (#1618). The tallest while one
+     * screen pushes over another and both draw theirs.
+     */
+    val footHeight: Int get() = feet.values.maxOrNull() ?: 0
+
+    fun reportFoot(screen: Any, height: Int) {
+        feet[screen] = height
+    }
+
+    fun dropFoot(screen: Any) {
+        feet.remove(screen)
+    }
 
     /**
      * The title resource of the row the walk opened when another setting is
@@ -416,10 +438,13 @@ internal fun NewSettingsBar(onOpen: (SettingsSearchEntry) -> Unit, modifier: Mod
         NewSettings.step(next, forward, skip = true)?.let(onOpen)
     }
     DisposableEffect(Unit) { onDispose { NewSettings.barHeight = 0 } }
+    // Standing on a docked foot, which has already cleared the system bar.
+    val onFoot = NewSettings.footHeight > 0
     Surface(
         modifier = modifier
             .onSizeChanged { NewSettings.barHeight = it.height }
-            .navigationBarsPadding()
+            .standsOnFoot()
+            .then(if (onFoot) Modifier else Modifier.navigationBarsPadding())
             .padding(16.dp)
             .widthIn(max = 480.dp),
         shape = RoundedCornerShape(24.dp),
@@ -510,6 +535,32 @@ internal fun NewSettingsBar(onOpen: (SettingsSearchEntry) -> Unit, modifier: Mod
             }
         }
     }
+}
+
+/**
+ * Lifts the bar onto [NewSettings.footHeight], read in layout so a keyboard
+ * sliding up under the foot moves the bar without recomposing it. Where that
+ * would leave the page less room than the bar itself takes (a phone on its
+ * side with the keyboard up), the bar steps out of the way until the foot goes.
+ */
+private fun Modifier.standsOnFoot(): Modifier = layout { measurable, constraints ->
+    val placeable = measurable.measure(constraints)
+    val foot = NewSettings.footHeight
+    val crowded = foot > 0 && constraints.hasBoundedHeight && constraints.maxHeight - foot < placeable.height * 2
+    layout(placeable.width, if (crowded) 0 else placeable.height) {
+        if (!crowded) placeable.place(0, -foot)
+    }
+}
+
+/**
+ * What a screen docks at its foot, measured for the new settings bar to stand
+ * on ([NewSettings.footHeight]).
+ */
+@Composable
+internal fun ScreenFoot(content: @Composable () -> Unit) {
+    val screen = remember { Any() }
+    DisposableEffect(screen) { onDispose { NewSettings.dropFoot(screen) } }
+    Box(Modifier.onSizeChanged { NewSettings.reportFoot(screen, it.height) }) { content() }
 }
 
 /**

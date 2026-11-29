@@ -3309,10 +3309,15 @@ private fun WmScreenFrame(
                 floatingActionButton = {
                     // The new settings bar floats over the foot of the window,
                     // where the buttons sit: they ride up above it while it is
-                    // there (#1348). Its height counts the navigation bar and
-                    // its own margin, which the buttons' place already has.
+                    // there (#1348). Its height counts its own margin, and the
+                    // navigation bar unless it stands on a docked foot (#1618);
+                    // the buttons' place already has both.
                     val barDp = with(LocalDensity.current) { NewSettings.barHeight.toDp() }
-                    val navDp = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+                    val navDp = if (NewSettings.footHeight > 0) {
+                        0.dp
+                    } else {
+                        WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+                    }
                     val lift by animateDpAsState(
                         if (NewSettings.barHeight > 0) (barDp - navDp - NEW_SETTINGS_FAB_MARGIN).coerceAtLeast(0.dp) else 0.dp,
                         label = "fabLift",
@@ -3344,7 +3349,13 @@ private fun WmScreenFrame(
                 },
                 snackbarHost = { SnackbarHost(snackbarHost) },
                 bottomBar = {
-                    if (preview != null && preview.open) KeyboardPreviewBar(preview) else slots.dock?.invoke()
+                    // Only around something: to the Scaffold an empty box is a
+                    // bottom bar, and the page would lose its system bar padding.
+                    if (preview != null && preview.open) {
+                        ScreenFoot { KeyboardPreviewBar(preview) }
+                    } else {
+                        slots.dock?.let { ScreenFoot(it) }
+                    }
                 },
                 content = { padding ->
                     // Always wrapped, whether or not the screen has a refresh: the
