@@ -721,26 +721,37 @@ internal fun KaomojiTagManager(ui: KaomojiUi, act: (KaomojiAction) -> Unit, modi
  * search with a couple of rows of matches, the add/edit sheet, or a tag's
  * name. The key rows come back underneath, as they do for the emoji search,
  * and the panel gives up the height they take so the window keeps its size.
+ * With them put down, the search has the switch and the height bar again, as
+ * the emoji search does.
  */
 @Composable
 internal fun KaomojiTypingPanel(
     state: KeyboardUiState,
     ui: KaomojiUi,
-    callbacks: KaomojiCallbacks,
+    panel: PanelLayoutCallbacks,
     onClose: () -> Unit,
 ) {
     val entry = state.kaomojiText ?: return
-    val act = callbacks.onAction
+    val act = panel.emoji.kaomoji.onAction
     val fullBleed = state.settings.emojiFullBleed
     val barCompensation = if (state.settings.emojiBarMode == EmojiBarMode.ALWAYS) EmojiBarHeight else 0.dp
     val strip = captureStripHeight(state)
-    val wanted = if (fullBleed) {
-        KaomojiTypingPanelHeight + fullBleedHiddenRows(state, macroRowAtPanelOpen(state)) - strip
+    val hidden = if (fullBleed) {
+        fullBleedHiddenRows(state, macroRowAtPanelOpen(state))
     } else {
-        KaomojiTypingPanelHeight + topBarHeight(state.settings) + barCompensation - strip
+        topBarHeight(state.settings) + barCompensation
     }
-    val height = toolPanelHeight(state, wanted, floor = FullBleedHeaderHeight)
-    Column(modifier = Modifier.fillMaxWidth().height(height)) {
+    val wanted = KaomojiTypingPanelHeight + hidden - strip
+    // A face or a tag being edited isn't left for the GIFs, and keeps its height.
+    val searching = entry.field == KaomojiTextField.SEARCH
+    val size = if (searching) {
+        emojiSearchSize(state, wanted, hidden, panel.onMediaPanelHeight)
+    } else {
+        PanelOverKeysSize(toolPanelHeight(state, wanted, floor = FullBleedHeaderHeight), null, Modifier)
+    }
+    val switch = if (searching) searchSwitch(state) else SearchSwitch()
+    Column(modifier = size.probe.fillMaxWidth().height(size.height)) {
+        size.bar?.invoke()
         if (fullBleed) {
             PanelHeaderRow {
                 ToolCircle(
@@ -752,11 +763,16 @@ internal fun KaomojiTypingPanel(
             }
         }
         val edit = ui.edit
-        when {
-            entry.field == KaomojiTextField.SEARCH -> KaomojiSearchBody(state, ui, act, entry.text)
-            edit != null -> KaomojiEditorBody(ui, edit, act, entry.text)
-            else -> KaomojiRenameBody(ui, act, entry.text)
+        Box(modifier = Modifier.weight(1f)) {
+            when {
+                searching -> KaomojiSearchBody(state, ui, act, entry.text) {
+                    if (switch.pill) MediaTabsPill(state, panel.onPanelChange)
+                }
+                edit != null -> KaomojiEditorBody(ui, edit, act, entry.text)
+                else -> KaomojiRenameBody(ui, act, entry.text)
+            }
         }
+        switch.row?.let { SearchSwitchRow(state, it, panel, onClose) }
     }
 }
 
@@ -795,7 +811,14 @@ private fun KaomojiField(
 }
 
 @Composable
-private fun KaomojiSearchBody(state: KeyboardUiState, ui: KaomojiUi, act: (KaomojiAction) -> Unit, query: String) {
+private fun KaomojiSearchBody(
+    state: KeyboardUiState,
+    ui: KaomojiUi,
+    act: (KaomojiAction) -> Unit,
+    query: String,
+    /** Drawn at the end of the search box's row. */
+    trailing: @Composable () -> Unit,
+) {
     val language = state.language.localeTag
     val results = remember(ui.library, query, language) {
         ui.library.search(query, null, kaomojiStemMatcher(language, query))
@@ -830,6 +853,7 @@ private fun KaomojiSearchBody(state: KeyboardUiState, ui: KaomojiUi, act: (Kaomo
                     act(KaomojiAction.CloseText)
                 },
             )
+            trailing()
         }
     }
 }

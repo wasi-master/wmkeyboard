@@ -66,6 +66,7 @@ import com.wasimaster.wmkeyboard.ime.FocusRegion
 import com.wasimaster.wmkeyboard.ime.KeyboardUiState
 import com.wasimaster.wmkeyboard.ime.PanelMode
 import com.wasimaster.wmkeyboard.ime.R
+import com.wasimaster.wmkeyboard.ime.ui.kit.PanelHeaderGap
 import com.wasimaster.wmkeyboard.ime.ui.kit.PanelHeaderRow
 import com.wasimaster.wmkeyboard.ime.ui.kit.PanelMetrics
 import com.wasimaster.wmkeyboard.ime.ui.kit.panelHeaderField
@@ -702,15 +703,17 @@ internal fun EmojiGridField(
  * The panel while a search is being typed: the key rows come back under it
  * (they are how the query gets typed), so it shrinks to the search pill plus
  * a couple of result rows, and the layout's own grid stands down until the
- * search is closed. Unchanged from before the panel became a layout.
+ * search is closed. With the keys put down it has the switch and the height
+ * bar again (see [emojiSearchSize]).
  */
 @Composable
 internal fun EmojiSearchPanel(
     state: KeyboardUiState,
     session: EmojiPanelSession,
-    callbacks: EmojiFieldCallbacks,
+    panel: PanelLayoutCallbacks,
     onClose: () -> Unit,
 ) {
+    val callbacks = panel.emoji
     val fullBleed = state.settings.emojiFullBleed
     // The always-on emoji row hides while this panel is open; absorbing its
     // height here keeps the keyboard from resizing on panel switches. Search
@@ -721,19 +724,19 @@ internal fun EmojiSearchPanel(
     // the keys (#161); it comes out of the panel, so opening search still does
     // not resize the window.
     val strip = captureStripHeight(state)
-    val wanted = if (fullBleed) {
-        EmojiSearchPanelHeight + fullBleedHiddenRows(state, macroRowAtPanelOpen(state)) - strip
+    val hidden = if (fullBleed) {
+        fullBleedHiddenRows(state, macroRowAtPanelOpen(state))
     } else {
-        EmojiSearchPanelHeight + topBarHeight(state.settings) + barCompensation - strip
+        topBarHeight(state.settings) + barCompensation
     }
-    // Fitted to the screen with the keys underneath (#333): sideways, the
-    // panel and the keys together outgrew the window and squashed the keys.
-    val height = toolPanelHeight(state, wanted, floor = FullBleedHeaderHeight)
+    val size = emojiSearchSize(state, EmojiSearchPanelHeight + hidden - strip, hidden, panel.onMediaPanelHeight)
+    val switch = searchSwitch(state)
     Column(
-        modifier = Modifier
+        modifier = size.probe
             .fillMaxWidth()
-            .height(height),
+            .height(size.height),
     ) {
+        size.bar?.invoke()
         if (fullBleed) {
             // Full-bleed header, standing in for the toolbar it replaced: back
             // to the keys, then the search pill.
@@ -751,6 +754,10 @@ internal fun EmojiSearchPanel(
                     onClear = callbacks.onSearchClear,
                     modifier = panelHeaderField(),
                 )
+                if (switch.pill) {
+                    MediaTabsPill(state, panel.onPanelChange)
+                    PanelHeaderGap()
+                }
             }
         }
         Box(modifier = Modifier.weight(1f)) {
@@ -758,16 +765,26 @@ internal fun EmojiSearchPanel(
         }
         // The search field sits under the grid, beside the keys typing into it.
         if (!fullBleed) {
-            EmojiSearchField(
-                state = state,
-                onEmojiQueryTap = callbacks.onQueryTap,
-                onSearchFieldDelete = callbacks.onSearchFieldDelete,
-                onClear = callbacks.onSearchClear,
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = PanelMetrics.RowInset, vertical = PanelMetrics.RowGap),
-            )
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                EmojiSearchField(
+                    state = state,
+                    onEmojiQueryTap = callbacks.onQueryTap,
+                    onSearchFieldDelete = callbacks.onSearchFieldDelete,
+                    onClear = callbacks.onSearchClear,
+                    modifier = Modifier.weight(1f),
+                )
+                if (switch.pill) {
+                    Box(Modifier.width(PanelMetrics.RowInset))
+                    MediaTabsPill(state, panel.onPanelChange)
+                }
+            }
         }
+        switch.row?.let { SearchSwitchRow(state, it, panel, onClose) }
     }
 }
 

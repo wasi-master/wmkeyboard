@@ -293,9 +293,9 @@ private fun EmojiPanelPage(
 ) {
     if (search && state.kaomojiText != null) {
         val kaomoji by callbacks.emoji.kaomoji.state.collectAsState()
-        KaomojiTypingPanel(state, kaomoji, callbacks.emoji.kaomoji, onClose)
+        KaomojiTypingPanel(state, kaomoji, callbacks, onClose)
     } else if (search) {
-        EmojiSearchPanel(state, session, callbacks.emoji, onClose)
+        EmojiSearchPanel(state, session, callbacks, onClose)
     } else {
         val spec = state.panelLayout(PanelKind.EMOJI)
         val fields: @Composable (PanelFieldKind) -> Unit = { kind ->

@@ -37,7 +37,7 @@ Each category has a tab in the strip across the top. With few enough tabs they s
 
 By default each category is a page, and you swipe left or right to go to the next. <SettingsPath path="Emoji / Emoji panel / One long list" /> makes the panel one list instead, with each category's name as a heading, so one long swipe up runs through every emoji. The tabs jump to a heading and follow the list as you scroll.
 
-<SettingsPath path="Emoji / Emoji panel / Panel height" /> opens the emoji, GIF and sticker panels taller than the keyboard, so more fit on screen while the letters stay compact. The three share the height, so switching between them doesn't move the keyboard. A short bar across the top of the panel drags the same height taller or shorter, [as on the GIF panel](/emoji/gifs/#making-the-panel-taller). Full screen panels have no bar.
+<SettingsPath path="Emoji / Emoji panel / Panel height" /> opens the emoji, GIF and sticker panels taller than the keyboard, so more fit on screen while the letters stay compact. The three share the height, so switching between them doesn't move the keyboard. A short bar across the top of the panel drags the same height taller or shorter, [as on the GIF panel](/emoji/gifs/#making-the-panel-taller). The bar isn't there while you type a search. It's back when you [put the keys down](#searching-with-the-keys-down) or close the search.
 
 ### Switching to GIFs and stickers
 
@@ -72,6 +72,12 @@ Search understands more than an exact keyword match, layered in this order, wher
 7. **A one-typo fuzzy match.** `hapy` still finds 😀, for query words of four letters or more.
 
 Turn on **Find any character by its Unicode name** under <SettingsPath path="Emoji / Emoji style" /> (off by default) and the same search also reaches tens of thousands of other characters by the words of their official names: `em dash` finds —, `copyright` finds ©, `lambda` finds λ and Λ, `ogonek` finds ą, ę and the rest, and `g clef` finds 𝄞. Music and maths symbols and old scripts are in it. Chinese, Japanese and Korean ideographs are not, because Unicode names them by number only. Those come after the emoji results, and a character the catalogue already knows as an emoji is listed once. Tapping one inserts it like an emoji; a hold shows its name. These characters have no colour of their own, so the panel and the emoji row draw them in the theme's text colour, and they stay readable on a dark theme, in Recent too.
+
+### Searching with the keys down
+
+To see more of the results, [put the keys down](/tools/overview/#putting-the-keys-down). Your query stays in the pill and the results take the room the keys had. The switch to GIFs and stickers comes back too, in the same row of keys as on the panel. If your layout doesn't keep it in a row with only keys, it sits beside the pill, and if your panel has no switch, the search doesn't add one. The other keys in that row, such as space and backspace, still work on the query.
+
+The bar across the top is back as well, and it sets the same **Panel height**. Putting the keys down never makes the keyboard shorter: the search opens at your panel height when that is taller, and otherwise keeps the height it had.
 
 ### Characters on the suggestion strip
 

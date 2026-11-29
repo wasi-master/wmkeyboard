@@ -1549,6 +1549,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Cells keyed by emoji — Favouriting reorders the history grid without a popup jumping to another emoji
   - In-panel search driven by the real keys `RARE` — Tapping the search pill turns the letter keys into a query editor; text never reaches the document.
     - Separate field backspace — An icon beside the pill deletes from the actual text field without leaving search
+    - Keys put down, search kept — The query and its results stay; the switch to GIFs and stickers and the Panel height bar come back, in the kaomoji search too
     - Script-aware typing — Fixed-layout contextual vowel rules apply to the query, so Bengali types correctly into it
     - Search pill sits below the grid — Emoji stay at the top of the panel near the thumb, field next to the keys typing into it
   - Full-bleed mode `uncommon` — On by default: toolbar, emoji row and symbol row hide, tabs move up beside a back button.
