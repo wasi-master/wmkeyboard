@@ -4683,11 +4683,7 @@ private fun TopBar(
         // so the candidates have to stay reachable. See [VoiceMicChip].
         if (state.voiceStripShown()) {
             if (state.voiceChipOnly()) {
-                VoiceMicChip(
-                    state = state,
-                    onToggle = onVoiceToggle,
-                    onHold = { onVoiceAction(VoiceBarAction.ShowControls(true)) },
-                )
+                StripMicChip(state, atEnd = false, onVoiceToggle, onVoiceAction)
             } else {
                 VoiceStripBar(
                     state = state,
@@ -4738,6 +4734,7 @@ private fun TopBar(
                     )
                 }
             }
+            StripMicChip(state, atEnd = true, onVoiceToggle, onVoiceAction)
             return@Row
         }
         val motionMs = if (state.settings.reduceMotion) 0 else ToolbarMotionMs
@@ -5035,9 +5032,29 @@ private fun TopBar(
                 onPanelChange(PanelMode.TOOLBOX)
             }
         }
+        StripMicChip(state, atEnd = true, onVoiceToggle, onVoiceAction)
     }
     }
     }
+}
+
+/**
+ * Type while you speak's microphone button ([VoiceMicChip]), at the end of the
+ * strip the user picked (#1623): called at both, and draws at one of them.
+ */
+@Composable
+private fun StripMicChip(
+    state: KeyboardUiState,
+    atEnd: Boolean,
+    onToggle: () -> Unit,
+    onVoiceAction: (VoiceBarAction) -> Unit,
+) {
+    if (!state.voiceStripShown() || !state.voiceChipOnly() || voiceMicAtEnd(state) != atEnd) return
+    VoiceMicChip(
+        state = state,
+        onToggle = onToggle,
+        onHold = { onVoiceAction(VoiceBarAction.ShowControls(true)) },
+    )
 }
 
 /**

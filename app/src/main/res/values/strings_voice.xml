@@ -250,6 +250,10 @@
     <string name="voice_strip_language_title">Language button on the compact bar</string>
     <string name="voice_strip_language_subtitle">Pick the voice typing language without leaving the bar</string>
     <string name="voice_strip_language_info">Adds a small button with the language code, such as EN, to the compact bar over the keys. Tap it to choose which language voice typing listens for: the keyboard\'s language, one language whatever the keyboard is set to, or all your keyboard languages at once. It is the same choice as the button on the full voice panel.\n\nThis setting is off by default, because the bar has room for one line. The button shows only when you have more than one keyboard language, or a language already chosen.</string>
+    <!-- #1623: which end of the compact bar the microphone is at. -->
+    <string name="voice_strip_mic_right_title">Microphone on the right</string>
+    <string name="voice_strip_mic_right_subtitle">Put the compact bar\'s microphone at its right end</string>
+    <string name="voice_strip_mic_right_info">With this off, the compact bar over the keys has its microphone at the left end and its close button at the right. With this on, the two trade places, so a Voice button that you keep on the right of the suggestions becomes the microphone under the same finger. The single microphone button of Type while you speak moves to the right too. With a language written from right to left, the microphone is on the right either way. This setting is off by default.</string>
     <!-- #699: the keyboard opens on the voice view it was closed on. -->
     <string name="voice_resume_title">Reopen voice typing where you left it</string>
     <string name="voice_resume_subtitle">Close the keyboard with voice typing open, and it opens listening next time</string>

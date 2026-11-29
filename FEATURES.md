@@ -1890,6 +1890,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Handwrite-with-swipes alternative — Draw on the key grid instead of gliding; 0–1500ms dot leeway
   - Voice typing — Device speech recognizer, panel or compact bar
     - Full panel or compact bar — Bar replaces the suggestion strip so keys stay usable while dictating
+    - Microphone on the right — Off by default; the compact bar's mic and close button swap ends, and the type-while-you-speak mic button moves with them
     - Hold-to-talk — Long-press past ~600ms dictates only while held (full panel only)
     - Continuous mode — Next session starts automatically; two silent retries then idle
     - Spoken punctuation — English and Bengali phrase tables, including দাঁড়ি to ।

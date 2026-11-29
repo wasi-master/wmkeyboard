@@ -458,6 +458,15 @@ internal fun VoiceSettings(repository: SettingsRepository, settings: LiveSetting
                     default = SettingsDefaults.voiceBar.stripLanguageChip,
                 ) { scope.launch { repository.setVoiceStripLanguageChip(it) } }
             }
+            item(level = SettingLevel.STANDARD) {
+                ToggleSetting(
+                    R.string.voice_strip_mic_right_title,
+                    stringResource(R.string.voice_strip_mic_right_subtitle),
+                    settings.watch { it.voiceBar.stripMicRight },
+                    info = stringResource(R.string.voice_strip_mic_right_info),
+                    default = SettingsDefaults.voiceBar.stripMicRight,
+                ) { scope.launch { repository.setVoiceStripMicRight(it) } }
+            }
         }
         item(level = SettingLevel.STANDARD) {
             // With only one block at a time on offer, the row says what brings

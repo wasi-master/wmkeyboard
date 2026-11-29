@@ -7442,6 +7442,14 @@ data class VoiceBarSettings(
      */
     val stripLanguageChip: Boolean = false,
     /**
+     * The compact bar's microphone at the right end of the strip, with the
+     * close button at the left, and type while you speak's mic button there
+     * too (#1623): where a Voice button kept at the strip's right end was
+     * tapped. Off by default, the microphone at the start as it always was.
+     * A strip that runs right to left starts at the right either way.
+     */
+    val stripMicRight: Boolean = false,
+    /**
      * Which microphone dictation listens through (#581): [MIC_AUTO], the one
      * Android picks, or a kind to prefer whenever one is connected —
      * [MIC_PHONE], [MIC_WIRED], [MIC_USB] or [MIC_BLUETOOTH]. A kind that is
@@ -14542,6 +14550,7 @@ class SettingsRepository(private val context: Context) {
         private val VOICE_SEND_AFTER = booleanPreferencesKey("voice_send_after")
         private val VOICE_START_SOUND = stringPreferencesKey("voice_start_sound")
         private val VOICE_STRIP_LANGUAGE_CHIP = booleanPreferencesKey("voice_strip_language_chip")
+        private val VOICE_STRIP_MIC_RIGHT = booleanPreferencesKey("voice_strip_mic_right")
         private val VOICE_MIC = stringPreferencesKey("voice_mic")
         private val VOICE_MIC_SWITCH = booleanPreferencesKey("voice_mic_switch")
         private val VOICE_ENGINE_PICKER = booleanPreferencesKey("voice_engine_picker")
@@ -17492,6 +17501,7 @@ class SettingsRepository(private val context: Context) {
             sendAfter = p[VOICE_SEND_AFTER] ?: defaults.voiceBar.sendAfter,
             startSound = p[VOICE_START_SOUND] ?: defaults.voiceBar.startSound,
             stripLanguageChip = p[VOICE_STRIP_LANGUAGE_CHIP] ?: defaults.voiceBar.stripLanguageChip,
+            stripMicRight = p[VOICE_STRIP_MIC_RIGHT] ?: defaults.voiceBar.stripMicRight,
             mic = p[VOICE_MIC]?.takeIf { it in VoiceBarSettings.MICS } ?: defaults.voiceBar.mic,
             micSwitch = p[VOICE_MIC_SWITCH] ?: defaults.voiceBar.micSwitch,
             enginePicker = p[VOICE_ENGINE_PICKER] ?: defaults.voiceBar.enginePicker,
@@ -19501,6 +19511,10 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setVoiceStripLanguageChip(value: Boolean) =
         editPrefs { it[VOICE_STRIP_LANGUAGE_CHIP] = value }
+
+    /** [VoiceBarSettings.stripMicRight]. */
+    suspend fun setVoiceStripMicRight(value: Boolean) =
+        editPrefs { it[VOICE_STRIP_MIC_RIGHT] = value }
 
     suspend fun setVoiceMic(value: String) {
         if (value !in VoiceBarSettings.MICS) return
