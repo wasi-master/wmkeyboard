@@ -865,6 +865,25 @@ internal fun VocabPacksScreen(
         }
     }
 
+    // A pack that came in as a file or an add-on can go out as one: an Anki
+    // deck brought in here is then a file a repository takes (#1594).
+    var pendingExport by remember { mutableStateOf<VocabPack?>(null) }
+    val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(VocabPackFile.MIME_TYPE)) { uri ->
+        val exporting = pendingExport
+        pendingExport = null
+        if (uri == null || exporting == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            val ok = withContext(Dispatchers.IO) {
+                runCatching {
+                    context.contentResolver.requireOutputStream(uri).use { out ->
+                        out.write(VocabPackFile.encode(exporting, BuildConfig.VERSION_CODE, BuildConfig.VERSION_NAME).toByteArray())
+                    }
+                }.isSuccess
+            }
+            message = context.getString(if (ok) R.string.vocab_list_exported else R.string.vocab_list_export_error)
+        }
+    }
+
     val notifyDownload = rememberDownloadNotifier()
 
     fun gated(action: () -> Unit) {
@@ -910,6 +929,20 @@ internal fun VocabPacksScreen(
                             ),
                             trailing = {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
+                                    // The catalogue's packs can be had again from the list below.
+                                    if (catalog == null) {
+                                        IconButton(
+                                            onClick = {
+                                                pendingExport = item.pack
+                                                exportLauncher.launch(VocabPackFile.fileName(item.pack.meta))
+                                            },
+                                        ) {
+                                            Icon(
+                                                Icons.Outlined.Share,
+                                                contentDescription = stringResource(R.string.vocab_list_export_title),
+                                            )
+                                        }
+                                    }
                                     IconButton(onClick = { confirmDelete = item }) {
                                         Icon(Icons.Outlined.Delete, contentDescription = stringResource(CommonR.string.common_delete))
                                     }
