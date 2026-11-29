@@ -10,8 +10,8 @@
  * ([MARKER_ENV]) and no extras unless they are asked for.
  *
  * The rules (PEP 503 names, PEP 440 versions, PEP 508 requirements, wheel
- * tags) follow packaging.python.org's specifications; they are the subset a
- * resolver without backtracking needs.
+ * tags) follow packaging.python.org's specifications; they are the subset
+ * [resolvePlan] needs.
  */
 import { unzipSync } from 'fflate';
 import { fetchBytes, fetchText, NetError } from './net';
@@ -809,14 +809,61 @@ export function standInFile(key: string, source: string): PypiFile {
 	return { filename: `${key} (stand-in)`, url: source, packagetype: STAND_IN, sha256: '', size: 0, yanked: false, requiresPython: null };
 }
 
+/** How many conflicts [resolvePlan] starts over for. */
+const MAX_RESTARTS = 24;
+
+/** A requirement met after its package was chosen, at a version it does not fit. */
+class Conflict extends PypiError {
+	constructor(public key: string, public wanted: Specifier[], message: string) {
+		super('conflict', message);
+	}
+}
+
 /**
  * Which packages, at which versions, adding [request] brings, newest that
- * fits first and without backtracking, as pip's resolver would pick when
- * nothing conflicts. A dependency the lock already meets is left as it is.
+ * fits first. When a requirement does not fit a version already chosen, it
+ * starts over with that requirement known from the start, and reports the
+ * first conflict only when no version fits both, as `wmpy pip install` does.
+ * A dependency the lock already meets is left as it is.
  */
 export async function resolvePlan(request: Requirement, lock: Lock, hooks: ResolveHooks, pinned?: string): Promise<Plan> {
+	// Starting over reads nothing from PyPI twice.
+	const projects = new Map<string, Promise<Project>>();
+	const releases = new Map<string, Promise<Release>>();
+	const once = <T>(kept: Map<string, Promise<T>>, key: string, read: () => Promise<T>) => {
+		if (!kept.has(key)) kept.set(key, read());
+		return kept.get(key)!;
+	};
+	const cached: ResolveHooks = {
+		...hooks,
+		project: (name) => once(projects, normalizeName(name), () => hooks.project(name)),
+		release: (name, version) => once(releases, `${normalizeName(name)} ${version}`, () => hooks.release(name, version)),
+	};
+	const limits = new Map<string, Specifier[]>();
+	let first: Conflict | null = null;
+	for (let i = 0; i <= MAX_RESTARTS; i++) {
+		try {
+			return await choosePlan(request, lock, cached, limits, pinned);
+		} catch (e) {
+			if (!(e instanceof Conflict)) {
+				// Nothing fits what an earlier conflict added.
+				if (first && e instanceof PypiError && e.kind === 'no-version' && limits.has(normalizeName(e.message.split('|')[0]!))) throw first;
+				throw e;
+			}
+			first ??= e;
+			const limit = limits.get(e.key) ?? [];
+			const added = e.wanted.filter((s) => !limit.some((l) => l.op === s.op && l.version === s.version));
+			if (!added.length) throw first;
+			limits.set(e.key, [...limit, ...added]);
+		}
+	}
+	throw first!;
+}
+
+/** One pass at [resolvePlan], every package also fitting its [limits]. */
+async function choosePlan(request: Requirement, lock: Lock, hooks: ResolveHooks, limits: ReadonlyMap<string, Specifier[]>, pinned?: string): Promise<Plan> {
 	const chosen = new Map<string, PlannedPackage>();
-	const constraints = new Map<string, Specifier[]>();
+	const constraints = new Map<string, Specifier[]>(limits);
 	const satisfied = new Set<string>();
 	const queue: { req: Requirement; by: string | null }[] = [{ req: pinned ? { ...request, specifiers: [{ op: '==', version: pinned }] } : request, by: null }];
 	while (queue.length) {
@@ -832,7 +879,7 @@ export async function resolvePlan(request: Requirement, lock: Lock, hooks: Resol
 		}
 		const already = chosen.get(key);
 		if (already) {
-			if (!satisfies(already.version, specs, true)) throw new PypiError('conflict', `${key}|${specifiersText(specs)}|${already.version}`);
+			if (!satisfies(already.version, specs, true)) throw new Conflict(key, req.specifiers, `${key}|${specifiersText(specs)}|${already.version}`);
 			const added = req.extras.filter((e) => !already.extras.includes(e));
 			if (added.length) {
 				already.extras.push(...added);

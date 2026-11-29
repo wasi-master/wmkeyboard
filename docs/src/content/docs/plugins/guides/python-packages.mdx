@@ -28,9 +28,8 @@ so a package qualifies when:
 - its files fit the keyboard's [size limits](#size-limits)
 
 Many PyPI packages are written for full CPython and fail one of these:
-`requests` needs sockets, `numpy` is compiled code, and plenty of others
-read `sys.version_info` or use `os`. Small, self-contained packages have the
-best chance. The check tells you, file by file and line by line, and it asks
+`numpy` is compiled code, and `aiosqlite` needs a database on disk. Small,
+self-contained packages have the best chance. The check tells you, file by file and line by line, and it asks
 the interpreter in your copy of wmpy rather than a fixed list, so its answer
 follows the keyboard as its Python grows.
 
@@ -45,7 +44,10 @@ wmpy pip install "tabulate>=0.9" "attrs[tests]"
 For each package, `wmpy pip install`:
 
 1. Looks it up on PyPI and takes the newest release that fits the version you
-   asked for.
+   asked for. When two packages need different versions of a third, wmpy
+   starts choosing again with both needs known, so langsmith's
+   `uuid-utils<1.0` holds even when another package asked for uuid-utils
+   first. If no release fits both, it names the two that clash.
 2. Downloads its pure-Python wheel (`py3-none-any`), or its source archive
    when there is no wheel and nothing in it needs building. A package that
    ships only compiled wheels gets the `.py` files of one of them (a Linux
@@ -62,7 +64,12 @@ For each package, `wmpy pip install`:
 4. Reads its dependencies and installs those the same way. Markers such as
    `python_version < "3.9"` are read as CPython on Linux (aarch64) would read
    them, at the version `sys.version_info` gives in a plugin (3.13 today),
-   and extras only when you ask for them: `attrs[tests]`.
+   and extras only when you ask for them: `attrs[tests]`. `requests` and
+   `httpx` are the keyboard's own and come without their dependencies. A
+   package that needs one of them and cannot load without something it
+   brings on a computer, such as `urllib3`, gets that added. A package of
+   type hints, such as `types-requests`, holds nothing to run, so it is not
+   installed.
 5. Applies the small [patches](#patched-packages) the keyboard keeps for a
    few popular packages, then analyses every package and refuses those that
    will not work.
@@ -90,10 +97,8 @@ plugin is to the keyboard's limits.
 
 </FileTree>
 
-Your code then imports it as usual: `import humanize`. Data files that came
-with a package (translations, JSON tables) are left out, because a plugin
-cannot open files beside its code. So are the package's tests and any `.py`
-file whose path is not a module name.
+Your code then imports it as usual: `import humanize`. The package's tests
+are left out, and so is any `.py` file whose path is not a module name.
 
 | Option | Does |
 |---|---|
@@ -135,9 +140,17 @@ is not checked at all:
   through a name the package sets, even in another of its modules
   (`from ._compat import WIN`). It follows a switch a package turns off when
   its compiled speedups fail to import, too;
-- the `except ImportError:` fallback of an import that works;
+- a branch on whether a package is installed, asked with
+  `importlib.util.find_spec("numpy")` or with a small function of the
+  package's own, such as `def has_lxml():` around a `try: import lxml`. wmpy
+  works out what such a function returns when it only imports, compares and
+  returns. If it does anything wmpy cannot foresee, or has a decorator, the
+  branch is checked as usual;
+- the `except ImportError:` fallback of an import that works, and the `else:`
+  of a `try` whose import fails;
 - a module only that code imports, a module that needs `winreg` or `msvcrt`
-  when it loads, and a package's `__main__.py`.
+  when it loads, one that needs `ctypes.wintypes` and that nothing in the
+  package imports, and a package's `__main__.py`.
 
 Where a module is loaded decides how much its problems count. One imported
 only inside functions, or only its tests and command line import, makes only
@@ -148,7 +161,8 @@ A public module nothing in the package imports, such as
 problems still count, but a package only it imports, one the package does
 not depend on, makes it an add-on for people who have that package: a
 warning. So does a desktop's windows or terminal (`tkinter`, `curses`,
-`readline`, `pty`), as in `tqdm.tk`. A file over the keyboard's limits that nothing loads when the
+`readline`, `pty`), as in `tqdm.tk`, and something of the package's own that
+the release came without, as a leftover benchmark may need. A file over the keyboard's limits that nothing loads when the
 package loads is a warning too, since `wmpy pack` leaves out what your code
 never reaches.
 
@@ -194,8 +208,10 @@ and the install says so.
 | rpds-py | `rpds` | |
 | uuid-utils | `uuid_utils` | |
 
-Each one passes its project's own test suite, apart from a few error messages
-and the limits plugins run under. A stand-in is slower than the compiled
+On CPython, the rpds-py stand-in passes all of that project's own tests.
+orjson's passes 755 of 762 (the numpy and memory tests were left out) and
+jiter's 30 of 35. The uuid-utils and fastuuid stand-ins were compared with
+the real packages, not run through their test suites. A stand-in is slower than the compiled
 package: orjson's `dumps` writes the same bytes, but in Python, not Rust.
 For the few kilobytes a plugin sends, that rarely shows. A release that
 ships a pure-Python wheel is installed as it is. The stand-ins are the
@@ -252,7 +268,7 @@ Problems carry a short code. The common ones:
 | `syntax` | The keyboard's parser rejects the file, and says why. |
 | `missing-import` | Nothing provides this module. `help` says which package to install when it is not a standard one. |
 | `sandbox-import` | A module plugins go without on purpose: `sqlite3`, `dbm`, `pty`. `help` names what to use instead, such as `wm.files`. Many others, such as `socket` and `tempfile`, are there as stand-ins that raise only when used: see [the Python you get](/plugins/wm-package/#the-python-you-get). |
-| `missing-attribute` | The keyboard's version of a standard module lacks this, such as `sys.platform`. |
+| `missing-attribute` | The keyboard's version of a standard module lacks this, such as `sys.settrace`. A name only Python 2 had, such as `itertools.izip`, is a warning. |
 | `missing-builtin`, `sandbox-builtin` | A builtin the keyboard does not have, or one that raises an error in plugins when called: `open` (no file system, apart from the package's [data files](#data-files)), `input` (no terminal). Only naming one, as in `prompt = input`, is fine. |
 | `missing-name` | `from x import y` where `x` has no `y`. |
 | `c-extension`, `c-source`, `needs-build` | Compiled code, its sources, or a source archive that would have to be built. |

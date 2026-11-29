@@ -53,6 +53,9 @@ pub struct Dist {
     /// It is the keyboard's pure-Python stand-in for a compiled package
     /// ([wm_python_pip::replacements]), not the project's own files.
     pub stand_in: bool,
+    /// It holds only type hints for editors (`.pyi` files, as `types-requests`
+    /// does): there is nothing in it for a plugin to run.
+    pub stubs: bool,
     /// Data files beside its modules, by path, while it is read: [finish]
     /// writes them into generated modules ([wm_python_pip::data]).
     pub data: BTreeMap<String, Vec<u8>>,
@@ -70,6 +73,11 @@ impl Dist {
 
     pub fn bytes(&self) -> usize {
         self.modules.values().map(|s| s.len()).sum()
+    }
+
+    /// What to say of a package that is only type hints ([Dist::stubs]).
+    pub fn stubs_note(&self) -> String {
+        format!("{} is only type hints for editors (.pyi files), so there is nothing to install", self.name)
     }
 
     /// Takes a wheel built for a platform down to its `.py` files: the
@@ -253,7 +261,9 @@ fn take_file(dist: &mut Dist, path: &str, bytes: &[u8], skipped: &mut usize, ski
         dist.native.push(path.to_string());
     } else if BUILT_SOURCES.iter().any(|e| lower.ends_with(e)) || lower.ends_with(".h") {
         dist.native.push(path.to_string());
-    } else if !(lower.ends_with(".pyi") || lower.ends_with("py.typed") || lower.ends_with(".pyc")) {
+    } else if lower.ends_with(".pyi") {
+        dist.stubs = true;
+    } else if !(lower.ends_with("py.typed") || lower.ends_with(".pyc")) {
         dist.data.insert(path.to_string(), bytes.to_vec());
         *skipped += 1;
     }
@@ -262,6 +272,7 @@ fn take_file(dist: &mut Dist, path: &str, bytes: &[u8], skipped: &mut usize, ski
 fn finish(dist: &mut Dist, skipped: usize, skipped_py: Vec<String>) {
     let roots: BTreeSet<String> = dist.modules.keys().map(|p| p.split('/').next().unwrap_or(p).trim_end_matches(".py").to_string()).collect();
     dist.roots = roots.into_iter().collect();
+    dist.stubs &= dist.modules.is_empty() && dist.native.is_empty() && skipped_py.is_empty();
     if skipped > 0 {
         // Data files beside its modules go into a generated module of their package.
         let packages: BTreeSet<String> = dist.modules.keys().filter_map(|p| p.split_once('/').map(|(root, _)| root.to_string())).collect();
@@ -614,6 +625,30 @@ mod tests {
         assert_eq!(d.programs, vec!["lint".to_string()]);
         assert!(d.refused.as_deref().unwrap().contains("lint, a program compiled for computers"), "{:?}", d.refused);
         assert!(is_program(b"\xcf\xfa\xed\xfe....") && is_program(b"MZ\x90") && !is_program(b"#!/bin/sh"));
+    }
+
+    #[test]
+    fn a_wheel_of_type_hints_has_nothing_to_install() {
+        let pack = |files: &[(&str, &[u8])]| {
+            let mut bytes = Vec::new();
+            let mut zip = zip::ZipWriter::new(std::io::Cursor::new(&mut bytes));
+            let opts = zip::write::SimpleFileOptions::default();
+            for (name, data) in files {
+                zip.start_file(*name, opts).unwrap();
+                std::io::Write::write_all(&mut zip, data).unwrap();
+            }
+            zip.finish().unwrap();
+            bytes
+        };
+        let meta: (&str, &[u8]) = ("types_tidy-1.0.dist-info/METADATA", b"Metadata-Version: 2.1\nName: types-tidy\nVersion: 1.0\n");
+        let d = from_wheel(&pack(&[("tidy-stubs/__init__.pyi", b"def tidy() -> str: ...\n"), ("tidy-stubs/METADATA.toml", b"version = '1'\n"), meta]), "x", "y").unwrap();
+        assert!(d.stubs && d.modules.is_empty() && d.refused.is_none(), "{:?}", d.modules.keys());
+        // Hints beside the code they describe change nothing.
+        let d = from_wheel(&pack(&[("tidy/__init__.py", b"X = 1\n"), ("tidy/__init__.pyi", b"X: int\n"), meta]), "x", "y").unwrap();
+        assert!(!d.stubs && d.modules.contains_key("tidy/__init__.py"));
+        // Nor does a wheel of compiled code with them.
+        let d = from_wheel(&pack(&[("tidy/_fast.cpython-312-darwin.so", b"x"), ("tidy/_fast.pyi", b"X: int\n"), meta]), "x", "y").unwrap();
+        assert!(!d.stubs);
     }
 
     #[test]

@@ -486,3 +486,165 @@ fn open_at_load_reads_the_package_data_that_came_with_it() {
     assert_eq!(kept.verdict, Verdict::Warnings, "{:?}", codes(&kept));
     assert!(kept.problems().any(|p| p.message.contains("opens only the data files that came with the package")), "{:?}", codes(&kept));
 }
+
+#[test]
+fn a_helper_that_looks_for_a_package_is_followed() {
+    // tenacity: a helper reads the name a failed import left as None.
+    let r = run(
+        &[
+            (
+                "again/__init__.py",
+                "try:\n    import tornado\nexcept ImportError:\n    tornado = None\n\n\ndef _has_tornado():\n    \"\"\"Asked each time.\"\"\"\n    return tornado is not None\n\n\nif _has_tornado():\n    from again.web import Web\n",
+            ),
+            ("again/web.py", "from tornado import gen\n\n\nclass Web:\n    pass\n"),
+        ],
+        &[],
+    );
+    assert_eq!(r.verdict, Verdict::Ok, "{:?}", codes(&r));
+    // openpyxl: a switch set in another module from two helpers, one with a `try ... else`.
+    let r = run(
+        &[
+            ("sheet/__init__.py", "from sheet.xml import LXML, SAFE\nfrom sheet import functions\n"),
+            (
+                "sheet/xml.py",
+                "import os\n\n\ndef lxml_available():\n    try:\n        from lxml.etree import LXML_VERSION\n        return LXML_VERSION >= (3, 3)\n    except ImportError:\n        return False\n\n\ndef wanted(name='SHEET_LXML'):\n    return os.environ.get(name, 'True') == 'True'\n\n\nLXML = lxml_available() and wanted()\n\n\ndef safe_available():\n    try:\n        import defusedxml\n    except ImportError:\n        return False\n    else:\n        return True\n\n\nSAFE = safe_available()\n",
+            ),
+            (
+                "sheet/functions.py",
+                "from sheet import LXML, SAFE\n\nif LXML is True:\n    from lxml.etree import Element\nelse:\n    from xml.etree.ElementTree import Element\n    if SAFE is True:\n        from defusedxml.ElementTree import fromstring\n",
+            ),
+        ],
+        &[],
+    );
+    assert_eq!(r.verdict, Verdict::Ok, "{:?}", codes(&r));
+}
+
+#[test]
+fn a_helper_called_with_a_module_name_is_followed_across_modules() {
+    // protobuf: which implementation to use, picked by what can be imported.
+    let files = [
+        ("google/buf/__init__.py", "from google.buf import descriptor\n"),
+        (
+            "google/buf/api.py",
+            "import importlib\nimport os\n\n_type = None\ntry:\n    from google.buf import _api\n    _type = _api.kind\nexcept ImportError:\n    pass\n\n\ndef _can_import(name):\n    try:\n        mod = importlib.import_module(name)\n        if not mod:\n            raise ImportError(name)\n        return True\n    except ImportError:\n        return False\n\n\nif _type is None:\n    if _can_import('google._fast._message'):\n        _type = 'fast'\n    elif _can_import('google.buf.pyext._message'):\n        _type = 'cpp'\n    else:\n        _type = 'python'\n\n_type = os.getenv('BUF_IMPLEMENTATION', _type)\n\n\ndef Type():\n    return _type\n",
+        ),
+        (
+            "google/buf/descriptor.py",
+            "from google.buf import api\n\nif api.Type() != 'python':\n    from google.buf.pyext import _message\n",
+        ),
+        ("google/buf/pyext/__init__.py", ""),
+    ];
+    let r = run(&files, &[]);
+    assert_eq!(r.verdict, Verdict::Ok, "{:?}", codes(&r));
+    // The same beside another package that uses the `google` namespace.
+    let r = run(&files, &["google"]);
+    assert_eq!(r.verdict, Verdict::Ok, "{:?}", codes(&r));
+}
+
+#[test]
+fn a_helper_that_cannot_be_worked_out_decides_nothing() {
+    // Each could be true, so what it guards is still checked.
+    for helper in [
+        // It depends on something only known when it runs.
+        "import time\n\n\ndef has():\n    return time.time() > 5\n",
+        // Something else could raise before the import.
+        "def has():\n    try:\n        prepare()\n        import nowhere\n        return True\n    except ImportError:\n        return False\n\n\ndef prepare():\n    raise ImportError\n",
+        // A decorator, an `async def` and a generator give back something else.
+        "import functools\n\n\n@functools.lru_cache\ndef has():\n    return False\n",
+        "async def has():\n    return False\n",
+        "def has():\n    return False\n    yield\n",
+        // Two definitions, and a name another function changes.
+        "def has():\n    return False\n\n\ndef has():\n    return True\n",
+        "on = False\n\n\ndef turn_on():\n    global on\n    on = True\n\n\nturn_on()\n\n\ndef has():\n    return on\n",
+        // An error this handler does not name could be caught first.
+        "class Other(ImportError):\n    pass\n\n\ndef has():\n    try:\n        import nowhere\n    except Other:\n        return True\n    except ImportError:\n        return False\n",
+    ] {
+        let r = run(&[("maybe.py", &format!("{helper}\n\nif has():\n    import smtplib\n"))], &[]);
+        assert_eq!(r.verdict, Verdict::Incompatible, "{helper}\n{:?}", codes(&r));
+    }
+}
+
+#[test]
+fn a_helper_that_calls_itself_ends() {
+    let r = run(&[("loop.py", "def has():\n    return has()\n\n\nif has():\n    import smtplib\n")], &[]);
+    assert_eq!(r.verdict, Verdict::Incompatible, "{:?}", codes(&r));
+}
+
+#[test]
+fn find_spec_says_whether_a_package_is_there() {
+    let source = "from importlib.util import find_spec\n\nif find_spec('numpy') is not None:\n    import numpy\n";
+    let r = run(&[("maybe.py", source)], &[]);
+    assert_eq!(r.verdict, Verdict::Ok, "{:?}", codes(&r));
+    let r = run(&[("maybe.py", "import importlib.util\n\nif importlib.util.find_spec('json') is None:\n    import smtplib\n")], &[]);
+    assert_eq!(r.verdict, Verdict::Ok, "{:?}", codes(&r));
+    let r = run(&[("maybe.py", "import importlib.util\n\nif importlib.util.find_spec('json'):\n    import smtplib\n")], &[]);
+    assert_eq!(r.verdict, Verdict::Incompatible, "{:?}", codes(&r));
+}
+
+#[test]
+fn hexversion_is_the_keyboards_version() {
+    let r = run(
+        &[("lists.py", "from sys import hexversion\n\nif hexversion < 0x03000000:\n    from itertools import imap as map\n    from thread import get_ident\nelse:\n    from _thread import get_ident\n")],
+        &[],
+    );
+    assert_eq!(r.verdict, Verdict::Ok, "{:?}", codes(&r));
+}
+
+#[test]
+fn the_else_of_a_try_whose_import_fails_never_runs() {
+    // colorama: Windows' console, when ctypes has it.
+    let r = run(
+        &[(
+            "colour.py",
+            "try:\n    import ctypes\n    from ctypes import LibraryLoader\n    windll = LibraryLoader(ctypes.WinDLL)\n    from ctypes import wintypes\nexcept (AttributeError, ImportError):\n    windll = None\nelse:\n    from ctypes import byref, Structure\n\n    class Info(Structure):\n        pass\n",
+        )],
+        &[],
+    );
+    assert_eq!(r.verdict, Verdict::Ok, "{:?}", codes(&r));
+    // With AttributeError caught, a body whose imports work can still end early.
+    let r = run(&[("either.py", "try:\n    import math\n    cube = math.nothing\nexcept (AttributeError, ImportError):\n    import smtplib\n")], &[]);
+    assert_eq!(r.verdict, Verdict::Incompatible, "{:?}", codes(&r));
+}
+
+#[test]
+fn a_windows_module_picked_at_run_time_is_for_windows() {
+    let nt = "import ctypes\nfrom ctypes.wintypes import DWORD\n\n\ndef get_shell():\n    return DWORD\n";
+    let r = run(
+        &[
+            ("shell/__init__.py", "import importlib\nimport os\n\n\ndef detect():\n    return importlib.import_module('.' + os.name, __name__).get_shell()\n"),
+            ("shell/nt.py", nt),
+            ("shell/posix.py", "def get_shell():\n    return 'sh'\n"),
+        ],
+        &[],
+    );
+    assert_ne!(r.verdict, Verdict::Incompatible, "{:?}", codes(&r));
+    // One the package does import stops it: other systems have wintypes too.
+    let r = run(&[("shell/__init__.py", "from shell import nt\n"), ("shell/nt.py", nt)], &[]);
+    assert_eq!(r.verdict, Verdict::Incompatible, "{:?}", codes(&r));
+}
+
+#[test]
+fn a_leftover_that_needs_a_module_the_package_came_without_is_a_warning() {
+    let bench = "from pack import bench_data\nimport pack.bench_cases\n";
+    let r = run(&[("pack/__init__.py", "VERSION = 1\n"), ("pack/json_benchmark.py", bench)], &[]);
+    let missing: Vec<_> = r.problems().filter(|p| p.code == "missing-import").map(|p| p.severity).collect();
+    assert!(!missing.is_empty() && missing.iter().all(|s| *s == Severity::Warning), "{:?}", codes(&r));
+    assert_eq!(r.verdict, Verdict::Warnings, "{:?}", codes(&r));
+    // One the package loads still stops it.
+    let r = run(&[("pack/__init__.py", "import pack.gone\n")], &[]);
+    assert_eq!(r.verdict, Verdict::Incompatible, "{:?}", codes(&r));
+}
+
+#[test]
+fn names_every_module_answers_and_names_a_package_makes_are_there() {
+    // phonenumbers reads print through the builtins' namespace.
+    let r = run(&[("numbers_.py", "import builtins\n\nprint3 = builtins.__dict__['print']\n")], &[]);
+    assert_eq!(r.verdict, Verdict::Ok, "{:?}", codes(&r));
+    let r = run(&[("activate.py", "import sys\n\nsys.real_prefix = sys.prefix\n")], &[]);
+    assert_eq!(r.verdict, Verdict::Ok, "{:?}", codes(&r));
+    let r = run(&[("activate.py", "import sys\n\nold = sys.real_prefix\n")], &[]);
+    assert_eq!(r.verdict, Verdict::Incompatible, "{:?}", codes(&r));
+    // docutils: only Pythons long gone had it.
+    let r = run(&[("odf.py", "import xml.etree.ElementTree as ET\n\nif isinstance(ET.Element, type):\n    Base = ET.Element\nelse:\n    Base = ET._ElementInterface\n")], &[]);
+    assert_eq!(r.verdict, Verdict::Warnings, "{:?}", codes(&r));
+}

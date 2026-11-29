@@ -46,6 +46,19 @@ pub fn is_built_in(project: &str) -> bool {
     let key: String = project.trim().to_ascii_lowercase().chars().map(|c| if c == '_' || c == '.' { '-' } else { c }).collect();
     built_in_projects().iter().any(|p| *p == key)
 }
+
+/// The projects installing the built-in [project] (its normalized name) puts
+/// beside it on a computer. Packages that need it import some of them without
+/// asking for them (`from urllib3.util.retry import Retry`), and the keyboard's
+/// own version comes without them.
+pub fn brought_by(project: &str) -> &'static [&'static str] {
+    match project {
+        "requests" => &["certifi", "charset-normalizer", "idna", "urllib3"],
+        "httpx" => &["anyio", "certifi", "h11", "httpcore", "idna"],
+        _ => &[],
+    }
+}
+
 pub use shake::shake;
 
 /// The Python version the keyboard's interpreter gives as `sys.version_info`,
@@ -226,6 +239,16 @@ impl Report {
     /// Errors and warnings; notes are not counted.
     pub fn problem_count(&self) -> usize {
         self.problems().filter(|p| p.severity != Severity::Info).count()
+    }
+
+    /// The packages it cannot load without and nothing here provides, named
+    /// as PyPI would (`charset-normalizer` for `charset_normalizer`).
+    pub fn cannot_load_without(&self) -> BTreeSet<String> {
+        self.problems()
+            .filter(|p| p.severity == Severity::Error && p.code == "missing-import")
+            .filter_map(|p| p.help.as_deref()?.strip_prefix("wmpy pip install "))
+            .map(|name| name.to_ascii_lowercase())
+            .collect()
     }
 
     /// `{"verdict", "problems": [...], "imports": {"stdlib", "internal",

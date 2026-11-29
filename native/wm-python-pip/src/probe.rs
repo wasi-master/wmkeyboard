@@ -179,6 +179,12 @@ impl Probe {
         self.members.insert(key, ok);
         ok
     }
+
+    /// Whether `module.name` reads a name every module answers for itself
+    /// (`builtins.__dict__`), which its members do not list. [module] must exist.
+    pub fn dunder_exists(&mut self, module: &str, name: &str) -> bool {
+        name.starts_with("__") && name.ends_with("__") && self.source_runs(&format!("import {module} as _m\n_m.{name}\n"))
+    }
 }
 
 #[cfg(test)]

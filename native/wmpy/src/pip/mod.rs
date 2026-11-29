@@ -564,9 +564,16 @@ fn run_install(args: InstallArgs) -> u8 {
     if let Err(e) = r.resolve(requested) {
         return fail(e, None, 2);
     }
-    let (picks, notes) = (std::mem::take(&mut r.picks), std::mem::take(&mut r.notes));
+    let (mut picks, mut notes) = (std::mem::take(&mut r.picks), std::mem::take(&mut r.notes));
+    picks.retain(|_, p| match &p.source {
+        Source::New(d) if d.stubs => {
+            notes.push(d.stubs_note());
+            false
+        }
+        _ => true,
+    });
     if picks.is_empty() {
-        // Everything asked for is built in (`wmpy pip install requests`).
+        // Everything asked for is built in (`wmpy pip install requests`) or only type hints.
         return print_notes_only(&notes, args.json);
     }
     apply(&dir, lock, picks, notes, &asked, args.force, args.allow_warnings, args.json)
@@ -844,6 +851,9 @@ fn run_check(args: CheckArgs) -> u8 {
         notes = std::mem::take(&mut r.notes);
         for (key, p) in std::mem::take(&mut r.picks) {
             if let Source::New(d) = p.source {
+                if d.stubs {
+                    notes.push(d.stubs_note());
+                }
                 let mut deps: Vec<String> = roots.iter().filter(|(k, _)| *k != key).flat_map(|(_, r)| r.iter().cloned()).collect();
                 // With --no-deps the dependencies' import names are only guessed.
                 deps.extend(p.requires.iter().map(|k| k.replace('-', "_")));
@@ -860,7 +870,8 @@ fn run_check(args: CheckArgs) -> u8 {
     for (d, available) in &dists {
         let report = (!d.modules.is_empty() || !d.native.is_empty()).then(|| install::analyse(d, available));
         let mut problems: Vec<Json> = report.as_ref().map(|r| r.problems().map(|p| to_diag(p).to_json()).collect()).unwrap_or_default();
-        let mut verdict = report.as_ref().map_or(Verdict::Incompatible, |r| r.verdict);
+        let nothing = if d.stubs { Verdict::Ok } else { Verdict::Incompatible };
+        let mut verdict = report.as_ref().map_or(nothing, |r| r.verdict);
         if let Some(why) = &d.refused {
             let mut diag = Diag::error(format!("{} cannot be vendored: {why}", d.name));
             diag.code = Some("needs-build".into());

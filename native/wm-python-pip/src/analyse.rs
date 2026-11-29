@@ -1,5 +1,6 @@
 //! [analyse]: will a package's files run in a plugin?
 
+use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 
 use wm_python_tooling::analysis::{Access, ScopeKind, Target};
@@ -90,6 +91,28 @@ const CPYTHON_STDLIB: &[&str] = &[
     "uu", "uuid", "venv", "warnings", "wave", "weakref", "webbrowser", "winreg", "winsound", "wsgiref", "xdrlib",
     "xml", "xmlrpc", "zipapp", "zipfile", "zipimport", "zlib", "zoneinfo",
 ];
+
+/// Names only Pythons long gone had. A package that runs on a current one
+/// reads them where an old one would, behind a test that cannot always be
+/// worked out (`if isinstance(ET.Element, type):`).
+const ONLY_OLD: &[(&str, &[&str])] = &[
+    ("itertools", &["imap", "izip", "ifilter", "ifilterfalse", "izip_longest"]),
+    ("os", &["getcwdu"]),
+    ("string", &["joinfields", "letters", "lowercase", "maketrans", "uppercase"]),
+    ("sys", &["exc_clear", "maxint", "setdefaultencoding"]),
+    ("types", &["ClassType", "DictType", "IntType", "ListType", "StringType", "UnicodeType"]),
+    ("xml.etree.ElementTree", &["_ElementInterface"]),
+];
+
+/// [severity], but no worse than a warning for a name in [ONLY_OLD].
+fn old_name_severity(module: &str, name: &str, severity: Severity) -> Severity {
+    let old = ONLY_OLD.iter().any(|(m, names)| *m == module && names.contains(&name));
+    if old && severity == Severity::Error {
+        Severity::Warning
+    } else {
+        severity
+    }
+}
 
 /// Modules plugins go without on purpose: why, and what to use instead.
 fn sandbox_module(name: &str) -> Option<(&'static str, Option<&'static str>)> {
@@ -218,16 +241,23 @@ pub fn analyse(files: &BTreeMap<String, String>, opts: &AnalyseOptions) -> Repor
         data_roots: files.keys().filter(|p| crate::data::is_data_module(p)).map(|p| root_of(p)).collect(),
     };
     // What never runs in the keyboard, and how each module gets loaded.
-    let host = reach::Host::get();
-    let consts = reach::constants(&program, host, &mut |file, s| try_outcome(&mut ctx, file, s));
-    let dead: Vec<Vec<Span>> = program
-        .files
-        .iter()
-        .map(|file| {
-            let eval = reach::Eval { file, host, consts: &consts, local: None };
-            reach::dead_regions(&eval, &mut |f, s| try_outcome(&mut ctx, f, s))
-        })
-        .collect();
+    let dead: Vec<Vec<Span>> = {
+        // Both the branch tests and the `try` statements ask which modules are
+        // there, one at a time.
+        let shared = RefCell::new(&mut ctx);
+        let missing = |name: &str| surely_missing(&mut shared.borrow_mut(), name);
+        let world = reach::World { program: &program, host: reach::Host::get(), missing: &missing };
+        let mut outcome = |file: &ModFile, s: &Stmt| try_outcome(&mut shared.borrow_mut(), file, s);
+        let consts = reach::constants(world, &mut outcome);
+        program
+            .files
+            .iter()
+            .map(|file| {
+                let eval = reach::Eval { file, world, consts: &consts, local: None, frame: None, depth: 0 };
+                reach::dead_regions(&eval, &mut outcome)
+            })
+            .collect()
+    };
     let modes = reach::load_modes(&program, &dead);
     let mut imports = Imports::default();
     let mut reports = Vec::new();
@@ -342,8 +372,12 @@ const DESKTOP_MODULES: &[&str] = &["tkinter", "turtle", "curses", "readline", "p
 fn settle_direct(path: &str, problems: &mut Vec<Problem>) {
     let mut moved = false;
     for p in problems.iter_mut() {
-        // A package it alone imports, or a desktop's windows or terminal (tqdm.tk, a pty helper).
+        // A package it alone imports, something of its own the package came
+        // without (a benchmark left over from its repository), or a desktop's
+        // windows or terminal (tqdm.tk, a pty helper).
         let add_on = (p.code == "missing-import" && p.help.as_deref().is_some_and(|h| h.starts_with("wmpy pip install")))
+            || (p.code == "missing-import" && p.message.starts_with("the package has no module"))
+            || (p.code == "missing-name" && p.message.starts_with('\''))
             || (matches!(p.code, "missing-import" | "sandbox-import") && DESKTOP_MODULES.iter().any(|m| p.message.contains(&format!("'{m}'")) || p.message.contains(&format!("'{m}."))));
         if p.severity == Severity::Error && (add_on || PACKED_ONLY_IF_USED.contains(&p.code)) {
             p.severity = Severity::Warning;
@@ -416,6 +450,24 @@ fn getattr_names(file: &ModFile) -> Option<Vec<String>> {
     matches!(body.last()?.kind, StmtKind::Raise(_)).then_some(out)
 }
 
+/// Whether importing [name] is sure to fail: nothing provides it, or it is a
+/// private module of the package's own that it came without, in a namespace
+/// other packages put theirs in too (protobuf's `google._upb._message`).
+fn surely_missing(ctx: &mut Ctx, name: &str) -> bool {
+    match ctx.classify(name) {
+        Origin::Missing => true,
+        Origin::Available => {
+            let mut parts = name.split('.');
+            let top = parts.next().unwrap_or(name);
+            let below: Vec<&str> = parts.collect();
+            // Below a package of its own, the rest is its own too.
+            let own = (1..=below.len()).any(|n| ctx.program.get(&format!("{top}.{}", below[..n].join("."))).is_some());
+            ctx.roots.contains(top) && (own || below.iter().any(|p| p.starts_with('_')))
+        }
+        _ => false,
+    }
+}
+
 /// Whether the body of the `try` [s] gets through in the keyboard
 /// ([reach::TryOutcome]): `Some(true)` when what it imports is all there (or
 /// the builtins it reads are), `Some(false)` when one of them is missing and
@@ -440,16 +492,21 @@ fn try_outcome(ctx: &mut Ctx, file: &ModFile, s: &Stmt) -> Option<bool> {
         }
         h.types.iter().for_each(|t| names(t, &mut caught));
     }
-    if !caught.iter().all(|n| matches!(n.as_str(), "ImportError" | "ModuleNotFoundError" | "NameError")) {
+    if !caught.iter().all(|n| matches!(n.as_str(), "ImportError" | "ModuleNotFoundError" | "NameError" | "AttributeError")) {
         return None;
     }
-    let imports_caught = caught.iter().any(|n| n != "NameError");
+    // With `except AttributeError:` too, more than the imports can end the
+    // body early: only an import that fails first is sure.
+    let others = caught.iter().any(|n| n == "AttributeError");
+    let imports_caught = caught.iter().any(|n| matches!(n.as_str(), "ImportError" | "ModuleNotFoundError"));
     let names_caught = caught.iter().any(|n| n == "NameError");
     let failed = |caught: bool| if caught { Some(false) } else { None };
     let package = file.path.ends_with("/__init__.py");
     for stmt in body {
         match &stmt.kind {
-            StmtKind::Pass | StmtKind::Assign { .. } | StmtKind::AnnAssign { .. } => {}
+            StmtKind::Pass => {}
+            StmtKind::Assign { .. } | StmtKind::AnnAssign { .. } if others => return None,
+            StmtKind::Assign { .. } | StmtKind::AnnAssign { .. } => {}
             StmtKind::Expr(e) => match &e.kind {
                 ExprKind::Name(n) if names_caught => {
                     if !ctx.probe.name_exists(n) {
@@ -475,7 +532,7 @@ fn try_outcome(ctx: &mut Ctx, file: &ModFile, s: &Stmt) -> Option<bool> {
             _ => return None,
         }
     }
-    Some(true)
+    (!others).then_some(true)
 }
 
 /// Whether `from [module] import [name]` finds [name]; [module] exists.
@@ -733,6 +790,7 @@ fn check_imports(ctx: &mut Ctx, file: &ModFile, dead: &[Span], out: &mut Vec<Pro
                         if ctx.probe.module_exists(&sub) {
                             imports.stdlib.insert(sub);
                         } else if !ctx.probe.member_exists(m, &b.name) {
+                            let severity = old_name_severity(m, &b.name, severity);
                             out.push(at(file, b.span, severity, "missing-name", format!("the keyboard's '{m}' has no '{}'", b.name), None));
                         }
                     }
@@ -868,9 +926,18 @@ fn check_attributes(ctx: &mut Ctx, file: &ModFile, dead: &[Span], out: &mut Vec<
     top_regions(file.source.body(), &mut guards, &mut skipped);
     let mut found = Vec::new();
     walk_stmts(file.source.body(), &mut |s| {
+        // `sys.real_prefix = sys.prefix` makes the attribute: it need not be there.
+        let made: Vec<Span> = match &s.kind {
+            StmtKind::Assign { targets, .. } => targets.iter().map(|t| t.span).collect(),
+            StmtKind::AnnAssign { target, .. } => vec![target.span],
+            _ => Vec::new(),
+        };
         for e in stmt_exprs(s) {
             walk_expr(e, &mut |x| {
                 if let ExprKind::Attribute { attr_span, .. } = &x.kind {
+                    if made.contains(&x.span) {
+                        return;
+                    }
                     if let Some(chain) = attribute_chain(x) {
                         found.push((chain, *attr_span));
                     }
@@ -905,7 +972,7 @@ fn check_attributes(ctx: &mut Ctx, file: &ModFile, dead: &[Span], out: &mut Vec<
                 current = sub;
                 continue;
             }
-            if ctx.probe.member_exists(&current, attr) || i + 1 != chain.len() || !seen.insert((current.clone(), attr.clone(), attr_span)) {
+            if ctx.probe.member_exists(&current, attr) || ctx.probe.dunder_exists(&current, attr) || i + 1 != chain.len() || !seen.insert((current.clone(), attr.clone(), attr_span)) {
                 break;
             }
             let scope_in_function = {
@@ -920,7 +987,7 @@ fn check_attributes(ctx: &mut Ctx, file: &ModFile, dead: &[Span], out: &mut Vec<
                 f
             };
             let caught = !scope_in_function && guards.iter().any(|(span, g)| span.contains(attr_span.start) && g.attribute_error);
-            let severity = severity_for(scope_in_function, caught);
+            let severity = old_name_severity(&current, attr, severity_for(scope_in_function, caught));
             let help = (current == "sys").then(|| "the keyboard's sys has only sys.version".to_string());
             out.push(at(file, attr_span, severity, "missing-attribute", format!("the keyboard's '{current}' has no '{attr}'"), help));
             break;

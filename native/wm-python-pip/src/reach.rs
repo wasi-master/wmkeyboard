@@ -6,7 +6,8 @@
 //! `if sys.version_info >= (3, 14):`), and the `except ImportError:` fallback
 //! of an import that works. A test may go through a name the module sets
 //! (`PY2 = sys.version_info[0] == 2`) or imports from another module of the
-//! package (`from ._compat import WIN`).
+//! package (`from ._compat import WIN`), or call a small helper of the
+//! package's that looks for another package (`if _can_import("lxml"):`).
 //!
 //! Load modes: a module that only dead code imports never loads. One imported
 //! only under `try: ... except ImportError:` can fail to import and nothing
@@ -18,11 +19,11 @@ use std::cmp::Ordering;
 use std::collections::{HashMap, HashSet};
 use std::sync::OnceLock;
 
-use wm_python_tooling::ast::{Expr, ExprKind, Stmt, StmtKind};
+use wm_python_tooling::ast::{Expr, ExprKind, Handler, Params, Stmt, StmtKind};
 use wm_python_tooling::text::Span;
 
 use crate::probe::Probe;
-use crate::program::{resolve, ImportKind, ModFile, Program};
+use crate::program::{resolve, Guard, ImportKind, ModFile, Program};
 
 /// What the keyboard answers for the values branch tests read, asked of the
 /// interpreter once.
@@ -127,6 +128,7 @@ impl Host {
             "sys.version_info.major" if known => Val::Int(major),
             "sys.version_info.minor" if known => Val::Int(minor),
             "sys.version_info.micro" if known => Val::Int(micro),
+            "sys.hexversion" if known => Val::Int((major << 24) | (minor << 16) | (micro << 8) | 0xF0),
             "sys.version_info.releaselevel" if known => Val::Str("final".into()),
             "sys.platform" => Val::Str(self.platform.clone()?),
             "os.name" => Val::Str(self.os_name.clone()?),
@@ -236,21 +238,49 @@ impl Val {
 /// The names each module sets to a value a test can use, by module name.
 pub(crate) type Consts = HashMap<String, HashMap<String, Val>>;
 
+/// What every module of the package is worked out against.
+#[derive(Clone, Copy)]
+pub(crate) struct World<'a> {
+    pub program: &'a Program,
+    pub host: &'a Host,
+    /// Whether importing this module is sure to fail in the keyboard.
+    pub missing: &'a dyn Fn(&str) -> bool,
+}
+
 /// Works out what [file]'s expressions say in the keyboard.
+#[derive(Clone, Copy)]
 pub(crate) struct Eval<'a> {
     pub file: &'a ModFile,
-    pub host: &'a Host,
+    pub world: World<'a>,
     pub consts: &'a Consts,
     /// While the module's own constants are being worked out: what its names
     /// hold at this point. Afterwards, None, and [consts] has them.
     pub local: Option<&'a State>,
+    /// Inside a helper being called: what its own names hold.
+    pub frame: Option<&'a State>,
+    /// How many helpers deep this is.
+    pub depth: u8,
+}
+
+/// Helpers called by helpers are followed this far.
+const MAX_DEPTH: u8 = 6;
+
+/// How a helper's statements come out.
+enum Flow {
+    /// Past the last of them.
+    On,
+    Return(Val),
+    /// An import in them fails.
+    NoModule,
+    /// It cannot be known.
+    Unknown,
 }
 
 fn is_package(file: &ModFile) -> bool {
     file.path.ends_with("/__init__.py")
 }
 
-impl Eval<'_> {
+impl<'a> Eval<'a> {
     /// The dotted name [e] stands for when it reaches a module or a member of
     /// one: `sys.version_info`, `pkg._compat.WIN`.
     fn qualified(&self, e: &Expr) -> Option<String> {
@@ -274,7 +304,7 @@ impl Eval<'_> {
 
     /// The value of a dotted name: the host's, or a constant of a package module.
     fn named(&self, qualified: &str) -> Option<Val> {
-        if let Some(v) = self.host.value(qualified) {
+        if let Some(v) = self.world.host.value(qualified) {
             return Some(v);
         }
         let (module, name) = qualified.rsplit_once('.')?;
@@ -295,12 +325,17 @@ impl Eval<'_> {
                 if n == "TYPE_CHECKING" {
                     return Some(Val::Bool(false));
                 }
+                if let Some(v) = self.frame.and_then(|f| f.get(n)) {
+                    return v.clone();
+                }
                 if let Some(q) = self.qualified(e) {
                     return self.named(&q);
                 }
                 // A name this module sets, read anywhere in it.
                 let symbol = self.file.source.doc.analysis.symbol_at(e.span.start)?;
-                if symbol.scope != 0 {
+                // A helper may run after another function has changed a
+                // name it declares `global`.
+                if symbol.scope != 0 || (self.frame.is_some() && !symbol.mentions.is_empty()) {
                     return None;
                 }
                 match self.local {
@@ -383,8 +418,14 @@ impl Eval<'_> {
                     // Nothing is set in a plugin's environment: the default.
                     ("os.environ.get" | "os.getenv", 1) => Some(Val::None),
                     ("os.environ.get" | "os.getenv", 2) => self.eval(&args[1]),
-                    ("platform.python_implementation", 0) => self.host.implementation.clone().map(Val::Str),
-                    ("platform.system", 0) => self.host.system.clone().map(Val::Str),
+                    ("platform.python_implementation", 0) => self.world.host.implementation.clone().map(Val::Str),
+                    ("platform.system", 0) => self.world.host.system.clone().map(Val::Str),
+                    // Not None: a spec is only ever tested for being there. A
+                    // dotted name raises when the package above it is missing.
+                    ("importlib.util.find_spec", 1) => match self.eval(&args[0])? {
+                        Val::Str(m) if !m.contains('.') => Some(if (self.world.missing)(&m) { Val::None } else { Val::Bool(true) }),
+                        _ => None,
+                    },
                     ("bool", 1) => self.eval(&args[0]).map(|v| Val::Bool(v.truthy())),
                     _ => None,
                 }
@@ -393,11 +434,13 @@ impl Eval<'_> {
             ExprKind::Call { func, args, keywords, .. } if keywords.is_empty() && args.len() == 2 && matches!(&func.kind, ExprKind::Name(n) if n == "hasattr") => {
                 let module = self.qualified(&args[0])?;
                 let ExprKind::Str { value: Some(name), fstring: false, .. } = &args[1].kind else { return None };
-                match self.host.members.get(&format!("{module}.{name}")) {
+                match self.world.host.members.get(&format!("{module}.{name}")) {
                     Some(b) => Some(Val::Bool(*b)),
                     None => stdlib_has(&module, name).map(Val::Bool),
                 }
             }
+            // _has_tornado(), api_implementation.Type()
+            ExprKind::Call { func, args, keywords, .. } if keywords.is_empty() && self.helper(func).is_some() => self.call(func, args),
             ExprKind::Call { func, args, keywords, .. } if keywords.is_empty() && args.len() == 1 => {
                 let ExprKind::Attribute { value, attr, .. } = &func.kind else { return None };
                 let Val::Str(s) = self.eval(value)? else { return None };
@@ -429,14 +472,189 @@ impl Eval<'_> {
             "os.getenv" => Some("os.getenv"),
             "platform.python_implementation" => Some("platform.python_implementation"),
             "platform.system" => Some("platform.system"),
+            "importlib.util.find_spec" => Some("importlib.util.find_spec"),
             _ => None,
         }
+    }
+
+    /// The function of the package's own that [func] names: one `def` at the
+    /// top of a module, with no decorator and nothing else bound to its name.
+    fn helper(&self, func: &Expr) -> Option<(&'a ModFile, &'a Params, &'a [Stmt])> {
+        let (file, name) = match &func.kind {
+            ExprKind::Name(n) if self.qualified(func).is_none() => {
+                let symbol = self.file.source.doc.analysis.symbol_at(func.span.start)?;
+                if symbol.scope != 0 {
+                    return None;
+                }
+                (self.file, n.clone())
+            }
+            ExprKind::Name(_) | ExprKind::Attribute { .. } => {
+                let q = self.qualified(func)?;
+                let (module, name) = q.rsplit_once('.')?;
+                (self.world.program.get(module)?, name.to_string())
+            }
+            _ => return None,
+        };
+        let symbol = file.source.doc.analysis.scopes[0].names.get(&name).and_then(|id| file.source.doc.analysis.symbols.get(*id))?;
+        if !symbol.writes.is_empty() || !symbol.mentions.is_empty() || symbol.import.is_some() {
+            return None;
+        }
+        let body = file.source.body();
+        let at = body.iter().position(|s| matches!(&s.kind, StmtKind::Def { name: n, .. } if *n == name))?;
+        if at > 0 && matches!(&body[at - 1].kind, StmtKind::Unsupported { what: "decorators", .. }) {
+            return None;
+        }
+        // Calling an `async def` or a generator runs none of it.
+        let start = body[at].span.start;
+        let is_async = start >= 6 && file.source.text(Span::new(start - 6, start)).trim_end() == "async";
+        match &body[at].kind {
+            StmtKind::Def { params, body, .. } if params.vararg.is_none() && params.kwarg.is_none() && !is_async && !yields(body) => Some((file, params, body)),
+            _ => None,
+        }
+    }
+
+    /// What calling the helper [func] with [args] gives back, when it only
+    /// tests what can be worked out and looks for modules.
+    fn call(&self, func: &Expr, args: &[Expr]) -> Option<Val> {
+        let (file, params, body) = self.helper(func)?;
+        if self.depth >= MAX_DEPTH || args.len() > params.params.len() {
+            return None;
+        }
+        // A module's names as they stand now hold only for its own helpers.
+        let local = if file.name == self.file.name { self.local } else { None };
+        let callee = Eval { file, local, frame: None, depth: self.depth + 1, ..*self };
+        let mut frame = State::new();
+        for (i, p) in params.params.iter().enumerate() {
+            let value = match (args.get(i), &p.default) {
+                (Some(a), _) => self.eval(a),
+                (None, Some(d)) => callee.eval(d),
+                (None, None) => return None,
+            };
+            frame.insert(p.name.clone(), value);
+        }
+        match callee.run(body, &mut frame) {
+            Flow::Return(v) => Some(v),
+            Flow::On => Some(Val::None),
+            Flow::NoModule | Flow::Unknown => None,
+        }
+    }
+
+    /// The module `importlib.import_module("x")` or `__import__("x")` loads.
+    fn imports_by_name(&self, e: &Expr) -> Option<String> {
+        let ExprKind::Call { func, args, keywords, .. } = &e.kind else { return None };
+        let loads = matches!(&func.kind, ExprKind::Name(n) if n == "__import__") || self.qualified(func).as_deref() == Some("importlib.import_module");
+        if !loads || args.len() != 1 || !keywords.is_empty() {
+            return None;
+        }
+        match self.eval(&args[0])? {
+            Val::Str(m) if !m.is_empty() && !m.starts_with('.') => Some(m),
+            _ => None,
+        }
+    }
+
+    /// Runs a helper's statements, its names in [frame]. Anything that could
+    /// raise what cannot be foreseen here ends it as unknown.
+    fn run(&self, body: &[Stmt], frame: &mut State) -> Flow {
+        for s in body {
+            let here = Eval { frame: Some(&*frame), ..*self };
+            let flow = match &s.kind {
+                StmtKind::Pass | StmtKind::Global(_) => Flow::On,
+                StmtKind::Expr(e) if matches!(e.kind, ExprKind::Str { .. }) => Flow::On,
+                StmtKind::Expr(e) => match here.imports_by_name(e) {
+                    Some(m) if (self.world.missing)(&m) => Flow::NoModule,
+                    Some(_) => Flow::On,
+                    None => Flow::Unknown,
+                },
+                StmtKind::Import(names) => {
+                    if names.iter().any(|n| (self.world.missing)(&n.name)) {
+                        Flow::NoModule
+                    } else {
+                        for n in names {
+                            frame.remove(n.bound().0);
+                        }
+                        Flow::On
+                    }
+                }
+                // A module that is there may still lack the name.
+                StmtKind::ImportFrom { module, .. } => match resolve(module, &self.file.name, is_package(self.file)) {
+                    Some(m) if (self.world.missing)(&m) => Flow::NoModule,
+                    _ => Flow::Unknown,
+                },
+                StmtKind::Assign { targets, value } => {
+                    let loaded = here.imports_by_name(value);
+                    let result = here.eval(value);
+                    if loaded.as_deref().is_some_and(|m| (self.world.missing)(m)) {
+                        Flow::NoModule
+                    } else if loaded.is_none() && result.is_none() {
+                        Flow::Unknown
+                    } else {
+                        let mut flow = Flow::On;
+                        for t in targets {
+                            match &t.kind {
+                                ExprKind::Name(n) => {
+                                    frame.insert(n.clone(), result.clone());
+                                }
+                                _ => flow = Flow::Unknown,
+                            }
+                        }
+                        flow
+                    }
+                }
+                StmtKind::Return(None) => Flow::Return(Val::None),
+                StmtKind::Return(Some(e)) => match here.imports_by_name(e) {
+                    Some(m) if (self.world.missing)(&m) => Flow::NoModule,
+                    _ => here.eval(e).map_or(Flow::Unknown, Flow::Return),
+                },
+                StmtKind::If { test, body, orelse, .. } => match here.truth(test) {
+                    Some(true) => self.run(body, frame),
+                    Some(false) => self.run(orelse, frame),
+                    None => Flow::Unknown,
+                },
+                StmtKind::Try { body, handlers, orelse, finalbody } if finalbody.is_empty() => match self.run(body, frame) {
+                    Flow::NoModule => {
+                        // The first that is not just for other errors this
+                        // knows: one it does not know could be the one.
+                        let first = handlers.iter().map(|h| (h, caught_by(h))).find(|(_, g)| g.import_error || !(g.attribute_error || g.name_error));
+                        match first {
+                            Some((h, g)) if g.import_error => self.run(&h.body, frame),
+                            Some(_) => Flow::Unknown,
+                            None => Flow::NoModule,
+                        }
+                    }
+                    Flow::On => self.run(orelse, frame),
+                    other => other,
+                },
+                _ => Flow::Unknown,
+            };
+            if !matches!(flow, Flow::On) {
+                return flow;
+            }
+        }
+        Flow::On
     }
 
     /// Whether [test] is true or false in the keyboard, when that can be known.
     pub fn truth(&self, test: &Expr) -> Option<bool> {
         self.eval(test).map(|v| v.truthy())
     }
+}
+
+/// Whether [body] has a `yield` or an `await` in it.
+fn yields(body: &[Stmt]) -> bool {
+    let mut found = false;
+    wm_python_tooling::ast::walk_stmts(body, &mut |s| {
+        for e in wm_python_tooling::ast::stmt_exprs(s) {
+            wm_python_tooling::ast::walk_expr(e, &mut |x| found |= matches!(x.kind, ExprKind::Prefixed { .. }));
+        }
+    });
+    found
+}
+
+/// What the handler [h] catches.
+fn caught_by(h: &Handler) -> Guard {
+    let mut g = Guard::default();
+    g.add(std::slice::from_ref(h));
+    g
 }
 
 fn number(text: &str) -> Option<Val> {
@@ -471,13 +689,13 @@ pub(crate) type State = HashMap<String, Option<Val>>;
 /// keyboard takes. A name set differently by branches that cannot be worked
 /// out keeps what they agree on (two false values stay false); one set in a
 /// loop, or in a `try` whose outcome is unknown, is not a constant.
-pub(crate) fn constants(program: &Program, host: &Host, outcome: &mut TryOutcome) -> Consts {
+pub(crate) fn constants(world: World, outcome: &mut TryOutcome) -> Consts {
     let mut consts: Consts = HashMap::new();
     // Each round can read what the round before found in other modules.
     for _ in 0..4 {
         let mut next: Consts = HashMap::new();
-        for file in &program.files {
-            let eval = Eval { file, host, consts: &consts, local: None };
+        for file in &world.program.files {
+            let eval = Eval { file, world, consts: &consts, local: None, frame: None, depth: 0 };
             let mut state = State::new();
             collect_consts(&eval, file.source.body(), &mut state, outcome);
             next.insert(file.name.clone(), state.into_iter().filter_map(|(k, v)| Some((k, v?))).collect());
@@ -493,7 +711,7 @@ pub(crate) fn constants(program: &Program, host: &Host, outcome: &mut TryOutcome
 fn collect_consts(base: &Eval, body: &[Stmt], state: &mut State, outcome: &mut TryOutcome) {
     // An evaluator that reads the module's names as they stand now.
     fn at<'c>(base: &Eval<'c>, state: &'c State) -> Eval<'c> {
-        Eval { file: base.file, host: base.host, consts: base.consts, local: Some(state) }
+        Eval { local: Some(state), ..*base }
     }
     for s in body {
         match &s.kind {
@@ -596,11 +814,11 @@ fn spoil(body: &[Stmt], state: &mut State) {
 }
 
 /// The blocks of [file] that never run in the keyboard: the branches it does
-/// not take, and the handlers of a `try` whose body gets through ([TryOutcome]).
+/// not take, the handlers of a `try` whose body gets through, and the `else`
+/// of one whose body cannot ([TryOutcome]).
 pub(crate) fn dead_regions(eval: &Eval, outcome: &mut TryOutcome) -> Vec<Span> {
     let mut out = Vec::new();
-    let mut fallback_dead = |s: &Stmt| outcome(eval.file, s) == Some(true);
-    walk_dead(eval, eval.file.source.body(), &mut fallback_dead, &mut out);
+    walk_dead(eval, eval.file.source.body(), outcome, &mut out);
     // `object() if sys.version_info < (3, 15) else builtins.sentinel("x")`
     wm_python_tooling::ast::walk_stmts(eval.file.source.body(), &mut |s| {
         for e in wm_python_tooling::ast::stmt_exprs(s) {
@@ -618,38 +836,43 @@ pub(crate) fn dead_regions(eval: &Eval, outcome: &mut TryOutcome) -> Vec<Span> {
     out
 }
 
-fn walk_dead(eval: &Eval, body: &[Stmt], fallback_dead: &mut dyn FnMut(&Stmt) -> bool, out: &mut Vec<Span>) {
+fn walk_dead(eval: &Eval, body: &[Stmt], outcome: &mut TryOutcome, out: &mut Vec<Span>) {
     for s in body {
         match &s.kind {
             StmtKind::If { test, body, orelse, .. } => match eval.truth(test) {
                 Some(true) => {
                     out.extend(block_span(orelse));
-                    walk_dead(eval, body, fallback_dead, out);
+                    walk_dead(eval, body, outcome, out);
                 }
                 Some(false) => {
                     out.extend(block_span(body));
-                    walk_dead(eval, orelse, fallback_dead, out);
+                    walk_dead(eval, orelse, outcome, out);
                 }
                 None => {
-                    walk_dead(eval, body, fallback_dead, out);
-                    walk_dead(eval, orelse, fallback_dead, out);
+                    walk_dead(eval, body, outcome, out);
+                    walk_dead(eval, orelse, outcome, out);
                 }
             },
             StmtKind::Try { body, handlers, orelse, finalbody } => {
-                walk_dead(eval, body, fallback_dead, out);
-                if fallback_dead(s) {
+                let through = outcome(eval.file, s);
+                walk_dead(eval, body, outcome, out);
+                if through == Some(true) {
                     out.extend(handlers.iter().filter_map(|h| block_span(&h.body)));
                 } else {
                     for h in handlers {
-                        walk_dead(eval, &h.body, fallback_dead, out);
+                        walk_dead(eval, &h.body, outcome, out);
                     }
                 }
-                walk_dead(eval, orelse, fallback_dead, out);
-                walk_dead(eval, finalbody, fallback_dead, out);
+                if through == Some(false) {
+                    out.extend(block_span(orelse));
+                } else {
+                    walk_dead(eval, orelse, outcome, out);
+                }
+                walk_dead(eval, finalbody, outcome, out);
             }
             _ => {
                 for b in wm_python_tooling::ast::stmt_blocks(s) {
-                    walk_dead(eval, b, fallback_dead, out);
+                    walk_dead(eval, b, outcome, out);
                 }
             }
         }
@@ -692,6 +915,9 @@ pub(crate) fn load_modes(program: &Program, dead: &[Vec<Span>]) -> Vec<Load> {
     // For another system: needs one of OTHER_SYSTEMS, or a module that is, the moment it loads.
     let mut other_system = vec![false; n];
     let mut needs: Vec<(usize, usize)> = Vec::new();
+    // Takes Windows' types from ctypes the moment it loads. Other systems
+    // have them too, so this alone does not keep a module that is used from loading.
+    let mut windows_types = vec![false; n];
     for (i, file) in program.files.iter().enumerate() {
         for imp in &file.imports {
             let loads_all = file.loads(imp, &|m| program.exists(m));
@@ -702,6 +928,11 @@ pub(crate) fn load_modes(program: &Program, dead: &[Vec<Span>]) -> Vec<Load> {
             let takes_one = matches!(&imp.kind, ImportKind::From { names, .. } if names.iter().any(|b| OTHER_SYSTEMS.contains(&b.name.as_str())));
             if !never && !lazy && (takes_one || loads_all.iter().any(|m| OTHER_SYSTEMS.contains(&m.as_str()))) {
                 other_system[i] = true;
+            }
+            let windows_names = matches!(&imp.kind, ImportKind::From { module: Some(m), names, .. }
+                if m == "ctypes" && names.iter().any(|b| matches!(b.name.as_str(), "wintypes" | "windll" | "WinDLL" | "WinError")));
+            if !never && !lazy && (windows_names || loads_all.iter().any(|m| m == "ctypes.wintypes")) {
+                windows_types[i] = true;
             }
             let loads: Vec<usize> = loads_all.iter().filter_map(|m| program.by_name.get(m).copied()).filter(|&j| j != i).collect();
             for j in loads {
@@ -746,7 +977,8 @@ pub(crate) fn load_modes(program: &Program, dead: &[Vec<Span>]) -> Vec<Load> {
                 Load::Lazy
             } else if parts.len() == 1 {
                 Load::Eager
-            } else if imported[i] {
+            } else if imported[i] || windows_types[i] {
+                // Nothing imports a Windows module by name: it is picked by `os.name` (shellingham's `nt`).
                 Load::Never
             } else if parts.iter().skip(1).any(|p| p.starts_with('_') || ASIDE.contains(p)) {
                 Load::Lazy
