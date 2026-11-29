@@ -1,9 +1,10 @@
 package com.wasimaster.wmkeyboard.core.snippets
 
+import com.wasimaster.wmkeyboard.core.regex.GuardedPattern
 import com.wasimaster.wmkeyboard.core.regex.GuardedRegex
+import com.wasimaster.wmkeyboard.core.regex.StepBudget
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
-import java.util.regex.Pattern
 
 /**
  * The pattern half of snippet expansion: a snippet whose trigger is a regular
@@ -15,10 +16,11 @@ import java.util.regex.Pattern
  * Three facts shape everything in this file. The patterns come from the user
  * *and* from installed add-ons, so a hostile one is in scope. They run on the
  * input thread, where a stall is a dropped keystroke. And `java.util.regex` has
- * no timeout, so the only defence is to count the work and stop. [SnippetIndex]
- * therefore does as little matching as it can get away with (a literal-prefix
- * gate), over as little text as it can ([MAX_WINDOW]), with a hard step budget
- * per matcher run and a hard run budget per commit.
+ * no timeout, so they run on [GuardedPattern] instead, which counts its work
+ * and stops, on a phone as well as in a test. [SnippetIndex] also does as
+ * little matching as it can get away with (a literal-prefix gate), over as
+ * little text as it can ([MAX_WINDOW]), with a hard step budget for each
+ * pattern ([MAX_STEPS]) and for each search ([MAX_SEARCH_STEPS]).
  */
 object SnippetMatcher {
 
@@ -44,11 +46,19 @@ object SnippetMatcher {
     const val MAX_ATTEMPTS = 40
 
     /**
-     * Characters one matcher run may read before the app judges it runaway.
-     * Sized well above an honest pattern over [MAX_WINDOW] and far below the
-     * time one frame costs.
+     * Steps one matcher run may take before the app judges it runaway (see
+     * [GuardedPattern]). The worst shapes tried at [MAX_PATTERN_LENGTH] over
+     * [MAX_WINDOW] take under 60,000. What can go past it is many lookarounds
+     * or atomic groups, large repeat counts, or dozens of repeated letters
+     * that only `java.util.regex` can compare.
      */
-    const val MAX_STEPS = 40_000
+    const val MAX_STEPS = 100_000
+
+    /**
+     * Steps all the matcher runs of one search may take together, so that
+     * [MAX_ATTEMPTS] slow patterns cannot add up to a stall.
+     */
+    const val MAX_SEARCH_STEPS = 200_000
 
     /**
      * Longest run a trigger may carry in front of its last word, in characters.
@@ -170,6 +180,9 @@ object SnippetMatcher {
 
         /** It quantifies a group that is itself quantified, e.g. `(a+)+`. */
         NESTED_QUANTIFIER,
+
+        /** Large repeat counts or deep nesting make it too big to run. */
+        TOO_COMPLEX,
     }
 
     /**
@@ -200,6 +213,7 @@ object SnippetMatcher {
             GuardedRegex.Fault.SYNTAX -> Fault.SYNTAX
             GuardedRegex.Fault.BACKREFERENCE -> Fault.BACKREFERENCE
             GuardedRegex.Fault.NESTED_QUANTIFIER -> Fault.NESTED_QUANTIFIER
+            GuardedRegex.Fault.TOO_COMPLEX -> Fault.TOO_COMPLEX
         }
         return PatternError(fault, error.description)
     }
@@ -259,8 +273,8 @@ object SnippetMatcher {
         return close + 1
     }
 
-    /** Compiles [source] the way every pattern in this file is compiled. */
-    internal fun compile(source: String): Pattern = GuardedRegex.compile(source)
+    /** [source] ready to run, or null when [validate] has something against it. */
+    internal fun compile(source: String): GuardedPattern? = GuardedRegex.compileOrNull(source, MAX_PATTERN_LENGTH)
 
     /**
      * The numbers of [source]'s groups that may only hold a name (#1291): the
@@ -505,7 +519,7 @@ data class SnippetMatch(
 /** One compiled pattern snippet, ready to be run. */
 internal class CompiledSnippet(
     val snippet: Snippet,
-    val pattern: Pattern,
+    val pattern: GuardedPattern,
     /** Literal text every match starts with, or null when there is none. */
     val head: String?,
     /** Words behind the cursor this snippet may reach across. */
@@ -859,6 +873,7 @@ class SnippetIndex private constructor(
         if (text.isEmpty() || text.length > SnippetMatcher.MAX_WINDOW || '\n' in text) return null
         val bare = text.trimEnd('.', '!', '?', '\u3002', '\uFF01', '\uFF1F').trimEnd()
         val tries = if (bare.isNotEmpty() && bare != text) listOf(text, bare) else listOf(text)
+        val total = StepBudget(SnippetMatcher.MAX_SEARCH_STEPS)
         var attempts = 0
         for (candidate in tries) {
             val gated = byHead[candidate[0].lowercaseChar()].orEmpty()
@@ -868,8 +883,8 @@ class SnippetIndex private constructor(
                     if (compiled.snippet.id in stopped) continue
                     val head = compiled.head
                     if (head != null && !candidate.regionMatches(0, head, 0, head.length, ignoreCase = true)) continue
-                    if (attempts++ >= SnippetMatcher.MAX_ATTEMPTS) return null
-                    val hit = run(compiled, candidate, text.length, now, context, isName) ?: continue
+                    if (attempts++ >= SnippetMatcher.MAX_ATTEMPTS || total.left <= 0) return null
+                    val hit = run(compiled, candidate, text.length, total, now, context, isName) ?: continue
                     return hit.copy(consumedText = text)
                 }
             }
@@ -916,6 +931,7 @@ class SnippetIndex private constructor(
         confirm: Boolean,
         isName: ((String) -> Boolean)?,
     ): SnippetMatch? {
+        val total = StepBudget(SnippetMatcher.MAX_SEARCH_STEPS)
         var attempts = 0
         for (candidate in starts) {
             val start = candidate.offset
@@ -934,8 +950,8 @@ class SnippetIndex private constructor(
                     ) {
                         continue
                     }
-                    if (attempts++ >= SnippetMatcher.MAX_ATTEMPTS) return null
-                    val hit = run(compiled, span, w.length - start, now, context, isName)
+                    if (attempts++ >= SnippetMatcher.MAX_ATTEMPTS || total.left <= 0) return null
+                    val hit = run(compiled, span, w.length - start, total, now, context, isName)
                     if (hit != null) return hit
                 }
             }
@@ -943,39 +959,45 @@ class SnippetIndex private constructor(
         return null
     }
 
-    /** Runs one pattern under the step budget, or stops it for good. */
+    /**
+     * Runs one pattern under its step budget, or stops it for good when that
+     * runs out. What it takes comes out of [total] as well, and running out of
+     * that only ends the search: the patterns before it may have used it up.
+     */
     private fun run(
         compiled: CompiledSnippet,
         span: String,
         consumed: Int,
+        total: StepBudget,
         now: Long,
         context: SnippetStore.Companion.Context,
         isName: ((String) -> Boolean)?,
     ): SnippetMatch? {
-        val matcher = compiled.pattern.matcher(GuardedRegex.budgeted(span, SnippetMatcher.MAX_STEPS))
-        val matched = try {
-            matcher.matches()
+        val allowed = minOf(SnippetMatcher.MAX_STEPS, total.left)
+        val steps = StepBudget(allowed)
+        val match = try {
+            compiled.pattern.match(span, steps)
         } catch (_: GuardedRegex.Runaway) {
-            stopped.add(compiled.snippet.id)
-            return null
+            if (allowed == SnippetMatcher.MAX_STEPS) stopped.add(compiled.snippet.id)
+            null
         }
-        if (!matched) return null
+        // Never more than [total] has left, so this cannot throw.
+        total.spend(allowed - maxOf(steps.left, 0))
+        if (match == null) return null
         // A name group holding a word that is no name: "hello am" is not a
         // greeting for someone called Am (#1291).
         if (isName != null) {
             for (index in compiled.nameGroups) {
-                if (index > matcher.groupCount()) continue
-                val caught = matcher.group(index) ?: continue
+                if (index > match.groupCount) continue
+                val caught = match.group(index) ?: continue
                 if (!isNameText(caught, isName)) return null
             }
         }
-        val groups = minOf(matcher.groupCount(), SnippetMatcher.MAX_GROUPS)
-        // Read out now, while the matcher still holds the match. The snippet's
-        // other expansions are templated with exactly these, so every chip on
-        // the strip means the same thing by `$1`.
+        val groups = minOf(match.groupCount, SnippetMatcher.MAX_GROUPS)
+        // Read out once. The snippet's other expansions are templated with
+        // exactly these, so every chip on the strip means the same by `$1`.
         val captured = ArrayList<String?>(groups + 1)
-        captured.add(matcher.group())
-        for (index in 1..groups) captured.add(matcher.group(index))
+        for (index in 0..groups) captured.add(match.group(index))
         val expansion = SnippetMatcher.expandTemplate(compiled.snippet.text, now, context) { index ->
             captured.getOrNull(index)
         }
@@ -1072,10 +1094,9 @@ class SnippetIndex private constructor(
                 }
                 if (triggered) continue
                 val source = snippet.triggerPattern?.trim()?.takeIf { it.isNotEmpty() } ?: continue
-                if (SnippetMatcher.validate(source) != null) continue
                 val compiled = CompiledSnippet(
                     snippet = snippet,
-                    pattern = SnippetMatcher.compile(source),
+                    pattern = SnippetMatcher.compile(source) ?: continue,
                     head = SnippetMatcher.headOf(source),
                     words = snippet.triggerWords.takeIf { it in 1..SnippetMatcher.MAX_WORDS }
                         ?: SnippetMatcher.DEFAULT_WORDS,

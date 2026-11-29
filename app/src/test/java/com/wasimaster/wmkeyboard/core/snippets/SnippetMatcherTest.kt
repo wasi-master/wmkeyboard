@@ -385,8 +385,11 @@ class SnippetMatcherTest {
             SnippetMatcher.validate("^(a+)+$")?.fault,
         )
         assertNull(SnippetMatcher.validate("^hello (.+)$"))
-        // A quantified group whose body quantifies nothing is ordinary.
+        // A quantified group whose body quantifies nothing is ordinary, and the
+        // `?` that opens a non-capturing one is not a quantifier.
         assertNull(SnippetMatcher.validate("^(abc)+$"))
+        assertNull(SnippetMatcher.validate("^(?:abc)+$"))
+        assertEquals(SnippetMatcher.Fault.TOO_COMPLEX, SnippetMatcher.validate("x{250}".repeat(33))?.fault)
     }
 
     @Test
@@ -410,21 +413,53 @@ class SnippetMatcherTest {
     }
 
     @Test(timeout = 5_000)
-    fun `a pattern that backtracks too much is stopped for good`() {
-        // A chain of optional letters followed by a run that cannot be there:
-        // exponential, and it holds no quantified group, so validate has
-        // nothing to object to. That is the point of the step budget — the
-        // screen catches the shapes it knows, and the budget catches the rest.
-        val source = "^" + "a?".repeat(16) + "a{16}b$"
-        assertNull(SnippetMatcher.validate(source))
-        val runaway = SnippetIndex.of(
-            listOf(Snippet(id = 7, label = "s", text = "x", triggerPattern = source)),
+    fun `a pattern with a huge number of ways through it still runs`() {
+        // Each of these took more than ten seconds in ICU, Android's engine.
+        val slow = listOf(
+            "^" + "a?".repeat(30) + "a{30}b$" to "a".repeat(30),
+            "^(a|a)*b$" to "a".repeat(SnippetMatcher.MAX_WINDOW),
+            "^" + "\\w*".repeat(6) + "!$" to "a".repeat(SnippetMatcher.MAX_WINDOW),
         )
-        val window = "a".repeat(16)
-        assertNull(runaway.matchPattern(window, atFieldStart = true))
-        assertEquals(setOf(7L), runaway.stopped())
+        for ((source, window) in slow) {
+            assertNull(source, SnippetMatcher.validate(source))
+            val index = index(Snippet(id = 7, label = "s", text = "x", triggerPattern = source))
+            assertNull(source, index.matchPattern(window, atFieldStart = true))
+            assertTrue(source, index.stopped().isEmpty())
+        }
+        // And it finds the match that the slow search is for.
+        assertEquals("x", index(snip("^(a|a)*b$", "x")).matchPattern("a".repeat(99) + "b", atFieldStart = true)?.text)
+    }
+
+    /** Starts every lookahead afresh at every place: one of the few things that still costs a lot. */
+    private val runaway = "^" + ".*(?!.*x)".repeat(10) + "z$"
+
+    @Test(timeout = 5_000)
+    fun `a pattern that takes too many steps is stopped for good`() {
+        assertNull(SnippetMatcher.validate(runaway))
+        val index = index(Snippet(id = 7, label = "s", text = "x", triggerPattern = runaway))
+        val window = "a".repeat(SnippetMatcher.MAX_WINDOW)
+        assertNull(index.matchPattern(window, atFieldStart = true))
+        assertEquals(setOf(7L), index.stopped())
         // Stopped means stopped: the second call does not run it again.
-        assertNull(runaway.matchPattern(window, atFieldStart = true))
+        assertNull(index.matchPattern(window, atFieldStart = true))
+    }
+
+    @Test(timeout = 5_000)
+    fun `one search only does so much for all the patterns together`() {
+        val many = (1..10L).map { Snippet(id = it, label = "s$it", text = "x", triggerPattern = runaway) }
+        val index = SnippetIndex.of(many)
+        assertNull(index.matchPattern("a".repeat(SnippetMatcher.MAX_WINDOW), atFieldStart = true))
+        // Two whole budgets fit in a search, so it ended before the other eight ran.
+        assertEquals(setOf(1L, 2L), index.stopped())
+    }
+
+    @Test
+    fun `the sum in the docs still matches`() {
+        // #1550, the pattern as the snippets page writes it.
+        val ate = index(snip("^ate (\\d+(?:\\.\\d+)?) g of peanuts$", "[\$1]", words = 5))
+        assertEquals("[125.5]", ate.matchPattern("ate 125.5 g of peanuts", atFieldStart = true)?.text)
+        assertEquals("[125]", ate.matchPattern("Ate 125 g of peanuts", atFieldStart = true)?.text)
+        assertNull(ate.matchPattern("ate 125. g of peanuts", atFieldStart = true))
     }
 
     @Test

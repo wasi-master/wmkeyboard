@@ -43,11 +43,11 @@ The dialog checks the pattern as you type and turns **Add** off, with the reason
 - it isn't valid syntax (the error from Java follows the reason, untranslated);
 - it is longer than 200 characters;
 - it uses a backreference such as `\1`;
-- it repeats a group that repeats inside itself, as in `(a+)+` (an optional group, as in `(a+)?`, is fine; up to 0.6.8rc1 it was refused too);
-- it takes too long to check a word, tried against a few long runs of letters;
+- it repeats a group that repeats inside itself, as in `(a+)+` (an optional group, as in `(a+)?`, and a plain one, as in `(?:ha)+`, are fine; up to 0.6.8rc1 both were refused);
+- it takes too long to check a word, tried against a few long runs of letters, or is too big to run at all;
 - it matches every one of a handful of everyday words (`/.*/`, `/\w+/`), which would leave the strip empty.
 
-Those are the same guards pattern snippets run behind, and for the same reason: a pattern runs on every suggestion while you type, and a regular expression can take a very long time on the wrong input. Each check of a word is also capped at a fixed amount of work. A pattern that ever hits the cap on a real word is skipped for the rest of the keyboard session instead of being retried on every keystroke.
+Most of those are the guards [pattern snippets](/tools/snippets/) run behind too, and for the same reason: a pattern runs on every suggestion while you type. A pattern with a huge number of ways to fit a word, such as `/(a|a)*b/`, no longer costs more than any other, because the keyboard never goes back to a dead end it has already tried. Up to 0.6.8rc1 the limit on that work did not work on a phone, while you typed or in this dialog. Each check of a word is also limited to 10,000 steps, whether the pattern was added here or came from a file or a backup. A pattern that reaches the limit on a real word is skipped until the keyboard next loads the list, instead of being tried again on every keystroke. Words longer than 256 characters never match a pattern.
 
 **Suggest again** on a word that a pattern hides cannot help, because the word itself isn't on the list. The keyboard says so in a short message naming the word, and the pattern has to be edited or removed here.
 

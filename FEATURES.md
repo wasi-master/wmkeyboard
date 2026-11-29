@@ -2645,7 +2645,8 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Shortest match wins — Spans tried nearest-cursor-first so a tie consumes less of the user's text
     - Window never anchored when it was cut mid-word — Matching half a word would delete text the user cannot see the start of
     - Surrogate-safe window — An orphan low surrogate at the cut is dropped
-    - ReDoS step budget — 40,000 char reads per matcher run, counted through a wrapping CharSequence
+    - Linear-time matcher — Its own backtracking matcher never tries a dead end twice, so `(a|a)*b` can't hang; java.util.regex answers only for single pieces such as `\w`
+    - ReDoS step budget — 100,000 steps per matcher run and 200,000 per search, counted by the matcher itself, so it holds on Android too
     - 40 matcher runs per commit across every snippet
     - A runaway pattern is stopped permanently by id
     - Backreferences and nested quantifiers refused at validation — \1/\k and the (a+)+ shape are rejected before compiling; an optional group may hold a repeat, as in `\d+(?:\.\d+)?`

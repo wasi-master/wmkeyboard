@@ -2857,7 +2857,13 @@ private fun SnippetPatternFields(
     }
     if (pattern.text.isNotBlank() && fault != null) {
         DialogNote(
-            stringResource(R.string.rows_snippet_pattern_error),
+            stringResource(
+                if (fault.fault == SnippetMatcher.Fault.TOO_COMPLEX) {
+                    R.string.rows_snippet_pattern_stopped_error
+                } else {
+                    R.string.rows_snippet_pattern_error
+                },
+            ),
             color = MaterialTheme.colorScheme.error,
         )
         // The words java.util.regex uses for what is wrong are more use than
