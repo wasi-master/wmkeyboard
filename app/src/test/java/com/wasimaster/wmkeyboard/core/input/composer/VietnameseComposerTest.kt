@@ -172,10 +172,8 @@ class VietnameseComposerTest {
     fun telexToneNeedsOneUnbrokenVowelRun() {
         val c = VietnameseTelexComposer
         // A Vietnamese syllable has exactly one vowel nucleus, so a tone key
-        // after a broken run is the letter it is drawn as. The examples have no
-        // letter a mark key could reach: `bananas` is no longer one of them,
-        // since its second `a` is marked (`bânnas`, which the strict rule hands
-        // back as `bananas` — see the reach test).
+        // after a broken run is the letter it is drawn as.
+        assertEquals("bananas", c.composeBuffer("bananas"))
         assertEquals("cactus", c.composeBuffer("cactus"))
         assertEquals("relax", c.composeBuffer("relax"))
         assertEquals("inbox", c.composeBuffer("inbox"))
@@ -266,6 +264,105 @@ class VietnameseComposerTest {
             assertEquals("dodod", c.composeBuffer("dodod"))
         } finally {
             VietnameseConfig.strictTones = was
+        }
+    }
+
+    @Test
+    fun telexTheSameKeyAgainTakesAReachedMarkBack() {
+        // #1593: the second `a` of `tama` reaches back and makes `tâm`. Pressing
+        // it again only typed the letter behind it (`tâma`, or the raw `tamaa`
+        // under the strict rule), so there was no way to spell Tama or Manager.
+        val was = VietnameseConfig.strictTones
+        try {
+            for (strict in listOf(false, true)) {
+                VietnameseConfig.strictTones = strict
+                val c = VietnameseTelexComposer
+                assertEquals("Tâm", c.composeBuffer("Tama"))
+                assertEquals("Tama", c.composeBuffer("Tamaa"))
+                assertEquals("Mana", c.composeBuffer("Manaa"))
+                assertEquals("Manager", c.composeBuffer("Manaager"))
+                // e, o and d take theirs back the same way.
+                assertEquals("mêt", c.composeBuffer("mete"))
+                assertEquals("mete", c.composeBuffer("metee"))
+                assertEquals("tono", c.composeBuffer("tonoo"))
+                assertEquals("đo", c.composeBuffer("dod"))
+                assertEquals("dod", c.composeBuffer("dodd"))
+                assertEquals("DoD", c.composeBuffer("DodD"))
+                // A w already did.
+                assertEquals("tăm", c.composeBuffer("tamw"))
+                assertEquals("tamw", c.composeBuffer("tamww"))
+                assertEquals("tấm", c.composeBuffer("tamsa"))
+            }
+        } finally {
+            VietnameseConfig.strictTones = was
+        }
+    }
+
+    @Test
+    fun telexASecondSyllableGivesTheReachedLettersBack() {
+        // #1593: these are typed once, letter by letter, with nothing pressed
+        // twice. The reached mark holds only while the word can be one syllable.
+        val c = VietnameseTelexComposer
+        assertEquals("Mân", c.composeBuffer("Mana"))
+        assertEquals("Mâng", c.composeBuffer("Manag"))
+        assertEquals("Manager", c.composeBuffer("Manager"))
+        assertEquals("MANAGER", c.composeBuffer("MANAGER"))
+        assertEquals("banana", c.composeBuffer("banana"))
+        assertEquals("dedicate", c.composeBuffer("dedicate"))
+        assertEquals("dodge", c.composeBuffer("dodge"))
+        // One syllable, whatever is tacked on its end, keeps the mark.
+        assertEquals("khôngg", c.composeBuffer("khongog"))
+        assertEquals("tâyy", c.composeBuffer("tayay"))
+        // A tone, or a capital that starts a second word, says it is Vietnamese.
+        assertEquals("việtnam", c.composeBuffer("vietejnam"))
+        assertEquals("TâyNinh", c.composeBuffer("TayaNinh"))
+    }
+
+    @Test
+    fun telexWInALaterSyllableLeavesTheEarlierMarkAlone() {
+        val c = VietnameseTelexComposer
+        // The second w is not the first pressed again, so it is a letter and
+        // nothing typed goes missing.
+        assertEquals("lơdown", c.composeBuffer("lowdown"))
+        val was = VietnameseConfig.strictTones
+        VietnameseConfig.strictTones = true
+        try {
+            assertEquals("lowdown", c.composeBuffer("lowdown"))
+        } finally {
+            VietnameseConfig.strictTones = was
+        }
+    }
+
+    @Test
+    fun telexABareWCanStayALetter() {
+        val c = VietnameseTelexComposer
+        val was = VietnameseConfig.bareW
+        try {
+            VietnameseConfig.bareW = VietnameseBareW.LETTER_AT_START
+            assertEquals("w", c.composeBuffer("w"))
+            assertEquals("W", c.composeBuffer("W"))
+            assertEquals("ww", c.composeBuffer("ww"))
+            assertEquals("wa", c.composeBuffer("wa"))
+            // The whole word is typed as it stands: no Vietnamese word has a w.
+            assertEquals("week", c.composeBuffer("week"))
+            assertEquals("was", c.composeBuffer("was"))
+            assertEquals("Windows", c.composeBuffer("Windows"))
+            // Elsewhere a w with nothing to mark is still ư, and it still marks.
+            assertEquals("tư", c.composeBuffer("tw"))
+            assertEquals("ước", c.composeBuffer("uwowcs"))
+            assertEquals("nước", c.composeBuffer("nuocsw"))
+
+            VietnameseConfig.bareW = VietnameseBareW.LETTER
+            assertEquals("w", c.composeBuffer("w"))
+            assertEquals("tw", c.composeBuffer("tw"))
+            assertEquals("tư", c.composeBuffer("tuw"))
+            assertEquals("nước", c.composeBuffer("nuocsw"))
+
+            VietnameseConfig.bareW = VietnameseBareW.HORN
+            assertEquals("ư", c.composeBuffer("w"))
+            assertEquals("tư", c.composeBuffer("tw"))
+        } finally {
+            VietnameseConfig.bareW = was
         }
     }
 

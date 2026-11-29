@@ -1136,6 +1136,14 @@ class SuggestionEngine(
     var stripSplits: Boolean = false
 
     /**
+     * Whether the words a Vietnamese syllable could be with its marks on
+     * ([VietnameseForms]) come before the longer words it starts. Off by
+     * default: they are on the strip either way, ranked with everything else.
+     */
+    @Volatile
+    var toneFormsFirst: Boolean = false
+
+    /**
      * When on, a composing word carrying exactly one digit may be corrected
      * by a same-length substitution at that digit ("as3" → "ase", a
      * number-row slip above the intended letter). Off by default: only the
@@ -4561,6 +4569,17 @@ class SuggestionEngine(
         }
         if (tails.isNotEmpty()) mergeCompoundTails(lower, tails, foundedCompounds, walked, merged)
         if (accented != null) merged.merge(accented.first, accented.second, ::maxOf)
+        // What a Vietnamese syllable could be with more marks on it (#1593):
+        // the walk has no place for the rarer ones, and does not read a letter
+        // with one mark as the same letter with two.
+        val toneForms = if (!ambiguous && primaryLanguageId == VietnameseForms.LANGUAGE) {
+            VietnameseForms.of(lower, walkSources())
+        } else {
+            emptyMap()
+        }
+        for ((word, score) in toneForms) merged.merge(word, score, ::maxOf)
+        val formsLead = toneFormsFirst && lower.length >= 2 && toneForms.isNotEmpty()
+        val isForm = { word: String -> word.lowercase() in toneForms }
         // A word the lists spell only in capitals, typed in small letters, is
         // more likely the start of a longer word than the acronym: Polish
         // `si` is się far oftener than SI, `ce` celu than CE. It stays on the
@@ -4737,7 +4756,7 @@ class SuggestionEngine(
                 // must never decide a tie.
                 compareByDescending<Pair<String, Double>> { it.second }.thenBy { it.first }
             )
-        val ranked = sorted
+        val ranked = (if (formsLead) sorted.partition { isForm(it.first) }.let { it.first + it.second } else sorted)
             .asSequence()
             .map { it.first }
             .filterNot(::suppressed)
@@ -4774,7 +4793,10 @@ class SuggestionEngine(
             slipsStayBelow(reordered ?: ranked, accented?.first?.lowercase() ?: lower, slips, limit, phoneticSlots),
             completion,
             phoneticSlots,
-        )
+        ).let { list ->
+            // Again after the model's pass, which may have moved them.
+            if (formsLead) list.partition(isForm).let { it.first + it.second } else list
+        }
         if (caseExact) {
             // Expanded before the slice: one key can be two words here, and a
             // key whose spellings all disagree with what was typed is none.

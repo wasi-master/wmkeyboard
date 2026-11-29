@@ -212,6 +212,7 @@ import com.wasimaster.wmkeyboard.core.settings.FunctionKeyToolbarMode
 import com.wasimaster.wmkeyboard.core.prediction.SlipFixes
 import com.wasimaster.wmkeyboard.core.prediction.UndoMemory
 import com.wasimaster.wmkeyboard.core.input.composer.HanVariant
+import com.wasimaster.wmkeyboard.core.input.composer.VietnameseBareW
 import com.wasimaster.wmkeyboard.core.script.ComposerType
 
 /**
@@ -629,6 +630,10 @@ internal object ChoiceOptionIcons {
         put(HanVariant.HanRegion.TAIWAN) { Icons.Outlined.Place }
         put(HanVariant.HanRegion.TAIWAN_WORDING) { Icons.Outlined.Translate }
         put(HanVariant.HanRegion.HONG_KONG) { Icons.Outlined.LocationCity }
+
+        put(VietnameseBareW.HORN) { Icons.Outlined.Translate }
+        put(VietnameseBareW.LETTER_AT_START) { Icons.Outlined.TextFields }
+        put(VietnameseBareW.LETTER) { Icons.Outlined.Keyboard }
     }
 
     /**

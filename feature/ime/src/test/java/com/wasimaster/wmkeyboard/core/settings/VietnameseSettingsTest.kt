@@ -1,7 +1,9 @@
 package com.wasimaster.wmkeyboard.core.settings
 
+import com.wasimaster.wmkeyboard.core.input.composer.VietnameseBareW
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -39,6 +41,19 @@ class VietnameseSettingsTest {
         assertTrue(repository.settings.first().vietnamese.strictTones)
         repository.setVietnameseStrictTones(false)
         assertFalse(repository.settings.first().vietnamese.strictTones)
+    }
+
+    @Test
+    fun `the w and the order of the forms survive the trip through storage`() = runBlocking {
+        val repository = repository()
+        assertEquals(VietnameseBareW.HORN, repository.settings.first().vietnamese.bareW)
+        assertFalse(repository.settings.first().vietnamese.formsFirst)
+        repository.setVietnameseBareW(VietnameseBareW.LETTER_AT_START)
+        repository.setVietnameseFormsFirst(true)
+        assertEquals(VietnameseBareW.LETTER_AT_START, repository.settings.first().vietnamese.bareW)
+        assertTrue(repository.settings.first().vietnamese.formsFirst)
+        repository.setVietnameseBareW(VietnameseBareW.HORN)
+        repository.setVietnameseFormsFirst(false)
     }
 
     @Test

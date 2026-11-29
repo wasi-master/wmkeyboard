@@ -60,6 +60,7 @@ import com.wasimaster.wmkeyboard.core.tools.rememberLayoutSwitch
 import com.wasimaster.wmkeyboard.core.input.composer.DoublePinyinScheme
 import com.wasimaster.wmkeyboard.core.input.composer.HanVariant
 import com.wasimaster.wmkeyboard.core.input.composer.PinyinFuzzy
+import com.wasimaster.wmkeyboard.core.input.composer.VietnameseBareW
 import com.wasimaster.wmkeyboard.core.gesture.GlideBeam
 import com.wasimaster.wmkeyboard.core.gesture.GlideShapeStore
 import com.wasimaster.wmkeyboard.core.gesture.GlideTolerances
@@ -7257,6 +7258,14 @@ data class VietnameseSettings(
      * their text; the ones who want it ask for it.
      */
     val restoreMarks: Boolean = false,
+    /** What a Telex `w` with no letter to mark types (#1593). Telex's ư by default. */
+    val bareW: VietnameseBareW = VietnameseBareW.HORN,
+    /**
+     * Whether the suggestions put the typed syllable's own forms (`ban`: bản,
+     * bán, bạn, bắn) before the longer words it starts (#1593). Off, the two
+     * are ranked together, which reaches a word in fewer keys.
+     */
+    val formsFirst: Boolean = false,
 )
 
 /**
@@ -14120,6 +14129,8 @@ class SettingsRepository(private val context: Context) {
         private val CHEWING_ZHUYIN = booleanPreferencesKey("chewing_zhuyin")
         private val VI_STRICT_TONES = booleanPreferencesKey("vi_strict_tones")
         private val VI_RESTORE_MARKS = booleanPreferencesKey("vi_restore_marks")
+        private val VI_BARE_W = stringPreferencesKey("vi_bare_w")
+        private val VI_FORMS_FIRST = booleanPreferencesKey("vi_forms_first")
         private val ONE_HANDED_MODE = stringPreferencesKey("one_handed_mode")
         private val ONE_HANDED_PORTRAIT_ONLY = booleanPreferencesKey("one_handed_portrait_only")
         // Device-local with the rest of one-handed mode (the "one_handed_" sync prefix).
@@ -16552,6 +16563,10 @@ class SettingsRepository(private val context: Context) {
         VietnameseSettings(
             strictTones = p[VI_STRICT_TONES] ?: defaults.vietnamese.strictTones,
             restoreMarks = p[VI_RESTORE_MARKS] ?: defaults.vietnamese.restoreMarks,
+            bareW = p[VI_BARE_W]
+                ?.let { runCatching { VietnameseBareW.valueOf(it) }.getOrNull() }
+                ?: defaults.vietnamese.bareW,
+            formsFirst = p[VI_FORMS_FIRST] ?: defaults.vietnamese.formsFirst,
         )
 
     private fun readOneHanded(p: Preferences, defaults: KeyboardSettings) =
@@ -27263,6 +27278,12 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setVietnameseRestoreMarks(value: Boolean) =
         editPrefs { it[VI_RESTORE_MARKS] = value }
+
+    suspend fun setVietnameseBareW(value: VietnameseBareW) =
+        editPrefs { it[VI_BARE_W] = value.name }
+
+    suspend fun setVietnameseFormsFirst(value: Boolean) =
+        editPrefs { it[VI_FORMS_FIRST] = value }
 
     suspend fun setPinyinFuzzyPair(id: String, on: Boolean) = editPrefs { p ->
         val current = p[PINYIN_FUZZY_PAIRS] ?: PinyinFuzzy.ALL_PAIRS

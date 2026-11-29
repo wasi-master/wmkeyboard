@@ -995,6 +995,10 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Off the typing thread with a budget — runs on its own thread beside the suggestion walk; the pass waits 50 ms at most, and a late answer redraws the strip if the word is still being typed
     - Pinned download — one shared pack from the data repository's `models` release, size and SHA-256 checked; without it, or without the runtime, nothing changes
   - Vietnamese Telex and VNI — Two shared-engine transliterators; letters spell the marks in Telex, digits in VNI
+    - Marked forms on the strip — every listed word the letters could be with more marks (ban: bản, bán, bạn), ranked with completions or, as an option, all of them first
+    - Regional words — about a hundred central and southern words (rứa, nác, chừ, tui, hông) beside the downloaded list
+    - A w of its own — ư as Telex has it, or optionally a plain w at the start of a word or everywhere
+    - Reached marks come back off — the same key again undoes a mark made on an earlier letter (tamaa is tama), and a second syllable gives the letter back (manager)
     - Standard tone placement — A marked vowel wins; else single vowel, else last vowel of a closed cluster, else first of an open one (oa/oe/uy take the second)
     - qu/gi onsets excluded from the nucleus — The u or i is a glide unless it is the syllable's only vowel
     - VNI buffers digits — bufferDigits on, digitsStartBuffer off, so a plain number on an empty buffer still types

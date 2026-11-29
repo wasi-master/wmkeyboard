@@ -1542,6 +1542,8 @@ private fun SearchStrings.languageRows(): List<SettingsSearchEntry> {
         row(R.string.languages_fancy_arrange_reset_title, R.string.languages_fancy_arrange_reset_subtitle),
         row(R.string.languages_vietnamese_strict_tones_title, R.string.languages_vietnamese_strict_tones_subtitle),
         row(R.string.languages_vietnamese_restore_marks_title, R.string.languages_vietnamese_restore_marks_subtitle),
+        row(R.string.languages_vietnamese_bare_w_title, R.string.languages_vietnamese_bare_w_subtitle),
+        row(R.string.languages_vietnamese_forms_first_title, R.string.languages_vietnamese_forms_first_subtitle),
         // The subtitle names the language it is about, so it is a format string
         // with nothing to fill it in here. The title carries the search anyway.
         row(R.string.languages_numeral_system_title),

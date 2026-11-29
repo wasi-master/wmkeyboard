@@ -40,6 +40,23 @@ private class VLetter(
     val synthesized: Boolean = false,
 )
 
+/**
+ * A Telex key that marked a letter it did not stand next to: the second `a` of
+ * `tama`, which is `tâm`. Kept so the mark can be taken back: the key pressed
+ * again does it, and so does a word that turns out to have a second syllable.
+ *
+ * [was] is what [target] carried before, and [after] the letter the key was
+ * typed behind, which is where [key], the letter it is drawn as, goes back in.
+ */
+private class DistantMark(
+    val target: VLetter,
+    val was: VMark,
+    val mark: VMark,
+    val after: VLetter,
+    val key: VLetter,
+    val keyIndex: Int,
+)
+
 internal object VietnameseEngine {
 
     /**
@@ -194,7 +211,11 @@ internal object VietnameseEngine {
             if (stroked) keys.append(markKey('d', VMark.STROKE, vni) ?: return null)
         }
         toneKey(tone, vni)?.let { keys.append(it) }
-        val raw = keys.toString()
+        var raw = keys.toString()
+        // A plain word whose own keys reach back and mark it: `tama` is `tâm`,
+        // and the keys that write Tama are `tamaa`, the undo included. It is
+        // what a backspace off `tamar` has to leave.
+        if (!vni && compose(raw, false).first != word) raw = literalKeys(word) ?: return null
         // Checked against `compose`, not `transduce`. The strict rule answers a
         // word it cannot spell by handing the keys straight back, so it says
         // `banana` for the word `banana` — nothing about that spelling composed
@@ -212,6 +233,26 @@ internal object VietnameseEngine {
         // so nothing the language spells is turned away by it.
         val head = word.first().toString()
         return if (compose(head, vni).first == head) raw else null
+    }
+
+    /**
+     * The Telex keys that type [word] letter for letter when some of its
+     * letters would mark others, each of those pressed a second time to take
+     * its mark back; null when that is not what stands in the way. A word
+     * with a mark of its own, or one a `w` or a tone key would change, is
+     * not this case.
+     */
+    private fun literalKeys(word: String): String? {
+        if (VietnameseOrthography.hasVietnameseMark(word)) return null
+        val keys = StringBuilder(word.length + 2)
+        for (i in word.indices) {
+            keys.append(word[i])
+            if (compose(keys.toString(), false).first == word.substring(0, i + 1)) continue
+            if (word[i].lowercaseChar() !in "aeod") return null
+            keys.append(word[i])
+            if (compose(keys.toString(), false).first != word.substring(0, i + 1)) return null
+        }
+        return keys.toString()
     }
 
     /**
@@ -318,8 +359,8 @@ internal object VietnameseEngine {
      * counts ([VietnameseOrthography.isSyllablePrefix]), which is what keeps
      * `hello` out of it: it has no letter this key could mark and still be a
      * word's beginning. `banana` does (`bân` begins a syllable), so its second
-     * `a` is reached and the word reads `bânna`; only the strict rule
-     * ([VietnameseConfig.strictTones]) hands it back as typed.
+     * `a` is reached, and the third, which starts a second syllable, takes the
+     * mark back ([restoreDistantMarks]).
      */
     private fun distantMarkTarget(letters: List<VLetter>, base: Char, mark: VMark): Int {
         for (i in letters.indices.reversed()) {
@@ -334,7 +375,67 @@ internal object VietnameseEngine {
         return -1
     }
 
-    /** Apply [mark] to the last letter whose base is in [targets]; returns success. */
+    /**
+     * Takes the last mark in [distant] back off when the key that made it,
+     * [lc], is pressed again straight after, and types the letter instead:
+     * `tamaa` is `tama` and `dodd` is `dod`, as `aaa` is `aa` (#1593). Only
+     * a tone key may come between the two presses. False, changing nothing,
+     * otherwise.
+     */
+    private fun undoDistantMark(
+        letters: MutableList<VLetter>,
+        distant: MutableList<DistantMark>,
+        raw: String,
+        index: Int,
+    ): Boolean {
+        val last = distant.lastOrNull() ?: return false
+        val lc = raw[index].lowercaseChar()
+        if (last.target.base != lc || last.target.mark != last.mark) return false
+        if (letters.lastOrNull() !== last.after) return false
+        val between = raw.substring(last.keyIndex + 1, index)
+        if (between.any { it.lowercaseChar() !in TONE_KEYS && !isToneChar(it) }) return false
+        last.target.mark = last.was
+        distant.removeAt(distant.lastIndex)
+        letters.add(VLetter(lc, VMark.NONE, raw[index].isUpperCase()))
+        return true
+    }
+
+    /**
+     * Puts back the letters that marked one further back, once the word has
+     * vowels in two places and so is no single syllable: `manager` is
+     * `manager` rather than `mânger`, and `banana` is `banana` (#1593).
+     *
+     * The key reached back only because the word could still have been a
+     * Vietnamese syllable, and a second run of vowels says it is not. Not
+     * asked of a word carrying a tone, which is Vietnamese typed on purpose
+     * (`vietejnam` is `việtnam`), nor of one where a capital starts a second
+     * word behind the mark (`TayaNinh` is `TâyNinh`).
+     */
+    private fun restoreDistantMarks(letters: MutableList<VLetter>, distant: List<DistantMark>) {
+        for (d in distant.asReversed()) {
+            if (d.target.mark != d.mark) continue
+            val at = letters.indexOfFirst { it === d.after }
+            if (at < 0) continue
+            val secondWord = (at + 1..letters.lastIndex).any { letters[it].upper && !letters[it - 1].upper }
+            if (secondWord) continue
+            d.target.mark = d.was
+            letters.add(at + 1, d.key)
+        }
+    }
+
+    /**
+     * Whether the vowel at [index] stands in an earlier syllable than the end
+     * of [letters]: a consonant and then another vowel come after it.
+     */
+    private fun inEarlierSyllable(letters: List<VLetter>, index: Int): Boolean {
+        var consonant = false
+        for (i in index + 1..letters.lastIndex) {
+            if (!isVowel(letters[i].base)) consonant = true
+            else if (consonant) return true
+        }
+        return false
+    }
+
     /**
      * Takes [mark] off the last of [targets] when that letter carries it, for
      * VNI's repeated mark digit (#1490); false, changing nothing, otherwise.
@@ -361,6 +462,7 @@ internal object VietnameseEngine {
             !isQuGlide(letters, letters.lastIndex - 1)
     }
 
+    /** Apply [mark] to the last letter whose base is in [targets]; returns success. */
     private fun applyMark(letters: List<VLetter>, targets: String, mark: VMark): Boolean {
         for (i in letters.indices.reversed()) {
             if (letters[i].base in targets) {
@@ -434,7 +536,16 @@ internal object VietnameseEngine {
      * answered for whole by [transduce], not key by key.
      */
     private fun compose(raw: String, vni: Boolean): Pair<String, VTone> {
+        // With a leading `w` kept as the letter, the word is not Vietnamese
+        // whatever follows, no Vietnamese word being spelled with one, and the
+        // rest of its keys are letters as well: `week` and `was` as typed.
+        if (!vni && VietnameseConfig.bareW != VietnameseBareW.HORN &&
+            raw.isNotEmpty() && raw[0].lowercaseChar() == 'w' && raw.none(::isToneChar)
+        ) {
+            return raw to VTone.NONE
+        }
         val letters = ArrayList<VLetter>()
+        val distant = ArrayList<DistantMark>()
         var tone = VTone.NONE
 
         fun toggleTone(t: VTone) { tone = if (tone == t) VTone.NONE else t }
@@ -477,6 +588,25 @@ internal object VietnameseEngine {
             hasVowelCluster() &&
                 (!VietnameseConfig.strictTones ||
                     VietnameseOrthography.isSyllablePrefix(render(letters, VTone.NONE)))
+
+        /**
+         * The key at [index], which is not the letter in front of it, as the
+         * mark it puts on a letter further back, the undoing of one it just
+         * put there, or the letter itself.
+         */
+        fun reachBack(index: Int, mark: VMark) {
+            if (undoDistantMark(letters, distant, raw, index)) return
+            val lc = raw[index].lowercaseChar()
+            val key = VLetter(lc, VMark.NONE, raw[index].isUpperCase())
+            val target = distantMarkTarget(letters, lc, mark)
+            if (target < 0) {
+                letters.add(key)
+                return
+            }
+            val letter = letters[target]
+            distant.add(DistantMark(letter, letter.mark, mark, letters.last(), key, index))
+            letter.mark = mark
+        }
 
         for ((index, ch) in raw.withIndex()) {
             val upper = ch.isUpperCase()
@@ -686,8 +816,13 @@ internal object VietnameseEngine {
                             // where taking the first W back left `interW`
                             // (#1577). The leading `w` goes on to be read as
                             // English or as ư at the end ([keepEnglishW]).
+                            //
+                            // The same goes for a mark in an earlier syllable:
+                            // the second w of `lowdown` is not the first one
+                            // pressed again, and taking that back would drop a
+                            // letter the user typed.
                             val taken = letters[marked].synthesized
-                            if (taken && marked != letters.lastIndex) {
+                            if ((taken && marked != letters.lastIndex) || inEarlierSyllable(letters, marked)) {
                                 letters.add(VLetter('w', VMark.NONE, upper))
                             } else {
                                 val replacementUpper = if (taken) letters[marked].upper else upper
@@ -720,7 +855,14 @@ internal object VietnameseEngine {
                                 // takes its own case: only the first key of a
                                 // sentence is capitalised, so `Www` is `Ww` —
                                 // the capital on the first `w` and nowhere else.
-                                if (letters.lastOrNull()?.base == 'w') {
+                                //
+                                // Nor is it a ư when the user asked for a w with
+                                // nothing to mark to be the letter
+                                // ([VietnameseBareW]); one that opens the word
+                                // never gets here.
+                                if (letters.lastOrNull()?.base == 'w' ||
+                                    VietnameseConfig.bareW == VietnameseBareW.LETTER
+                                ) {
                                     letters.add(VLetter('w', VMark.NONE, upper))
                                 } else {
                                     letters.add(VLetter('u', VMark.HORN, upper, synthesized = true))
@@ -742,9 +884,7 @@ internal object VietnameseEngine {
                         // Not the letter in front — the key may still name one
                         // further back, as it does in `tono` (`tôn`) and
                         // `nana` (`nân`).
-                        val target = distantMarkTarget(letters, lc, VMark.CIRCUMFLEX)
-                        if (target >= 0) letters[target].mark = VMark.CIRCUMFLEX
-                        else letters.add(VLetter(lc, VMark.NONE, upper))
+                        reachBack(index, VMark.CIRCUMFLEX)
                     }
                 }
                 'd' -> {
@@ -759,13 +899,16 @@ internal object VietnameseEngine {
                     } else {
                         // `dod` is `đo`: the stroke lands on the `d` the key is
                         // spelled with, not on the vowel in front of it.
-                        val target = distantMarkTarget(letters, 'd', VMark.STROKE)
-                        if (target >= 0) letters[target].mark = VMark.STROKE
-                        else letters.add(VLetter('d', VMark.NONE, upper))
+                        reachBack(index, VMark.STROKE)
                     }
                 }
                 else -> letters.add(VLetter(lc, VMark.NONE, upper))
             }
+        }
+
+        // A second syllable says the keys that reached back were letters.
+        if (tone == VTone.NONE && distant.isNotEmpty() && !hasVowelCluster()) {
+            restoreDistantMarks(letters, distant)
         }
 
         // `uơ` or `ươ`: the horn goes on the `o` first, and the `u` only takes it

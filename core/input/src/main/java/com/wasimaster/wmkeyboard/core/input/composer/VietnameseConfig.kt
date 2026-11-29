@@ -1,6 +1,17 @@
 package com.wasimaster.wmkeyboard.core.input.composer
 
 /**
+ * What a Telex `w` types when there is no letter for it to mark (#1593).
+ *
+ * [HORN] is Telex as it is written: `w` is ư and `tw` is tư, except where the
+ * letters behind a leading `w` can only be English. [LETTER_AT_START] keeps
+ * the `w` that opens a word, and with it the rest of that word's keys; [LETTER]
+ * does the same and keeps a `w` with nothing to mark anywhere else too. ư is
+ * then `uw`, which works in all three.
+ */
+enum class VietnameseBareW { HORN, LETTER_AT_START, LETTER }
+
+/**
  * Vietnamese options the composer reads at call time, so the composer itself
  * stays a parameter-less singleton — the arrangement [CjkConfig] has for
  * Pinyin, pushed from the same settings block in the service.
@@ -22,4 +33,8 @@ object VietnameseConfig {
      */
     @Volatile
     var strictTones: Boolean = false
+
+    /** What a Telex `w` with nothing to mark types. */
+    @Volatile
+    var bareW: VietnameseBareW = VietnameseBareW.HORN
 }

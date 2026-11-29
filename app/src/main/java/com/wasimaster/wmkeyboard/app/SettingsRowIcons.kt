@@ -2632,6 +2632,8 @@ internal object SettingsRowIcons {
         put(R.string.languages_off_title) { Icons.Outlined.PowerSettingsNew }
         put(R.string.languages_vietnamese_strict_tones_title) { Icons.Outlined.Spellcheck }
         put(R.string.languages_vietnamese_restore_marks_title) { Icons.Outlined.AutoFixHigh }
+        put(R.string.languages_vietnamese_bare_w_title) { Icons.Outlined.Keyboard }
+        put(R.string.languages_vietnamese_forms_first_title) { Icons.AutoMirrored.Outlined.Sort }
         put(R.string.languages_bengali_vowel_twice_title) { Icons.Outlined.TouchApp }
         put(R.string.languages_cjk_traditional_button_title) { Icons.Outlined.Translate }
         put(R.string.languages_cjk_reading_in_field_title) { Icons.Outlined.TextFields }

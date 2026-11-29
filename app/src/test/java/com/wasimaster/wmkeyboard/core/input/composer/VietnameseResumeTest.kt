@@ -56,14 +56,16 @@ class VietnameseResumeTest {
         // user's own keys, unaltered. Both a word about to be toned (`toi` →
         // `tói`) and one that never will be (`hello`) have to come back whole,
         // which is what makes backspace into them an ordinary edit.
-        // `banana` is deliberately absent: a mark key now reaches its second
-        // `a` (`bânna`), so the word is no longer one the keys spell as typed —
-        // under the strict rule it comes back as `banana`, but this test runs
-        // with the strict rule off.
-        for (word in listOf("toi", "hello", "xin", "chao", "cactus")) {
+        // `banana` and `manager` are here because their third vowel gives the
+        // second `a` back (#1593). `tama` is not: its keys are `tâm`.
+        for (word in listOf("toi", "hello", "xin", "chao", "cactus", "banana", "manager")) {
             assertEquals(word, telexKeys(word))
             assertRoundTrips(VietnameseTelexComposer, word)
         }
+        // A word whose last key would mark an earlier letter is spelled with
+        // the press that takes the mark back.
+        assertEquals("Tamaa", telexKeys("Tama"))
+        assertEquals("dodd", telexKeys("dod"))
     }
 
     @Test
@@ -123,7 +125,7 @@ class VietnameseResumeTest {
         try {
             assertNull(VietnameseTelexComposer.resumeBuffer("Web"))
             assertNull(VietnameseTelexComposer.resumeBuffer("web"))
-            assertNull(VietnameseTelexComposer.resumeBuffer("banana"))
+            assertNull(VietnameseTelexComposer.resumeBuffer("has"))
             // A word the keys do spell is still read back, fallback or not.
             assertEquals("cactus", VietnameseTelexComposer.resumeBuffer("cactus"))
         } finally {

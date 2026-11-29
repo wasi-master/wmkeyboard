@@ -289,6 +289,7 @@ import com.wasimaster.wmkeyboard.core.prediction.OctopusWord
 import com.wasimaster.wmkeyboard.core.prediction.assignConversionOctopus
 import com.wasimaster.wmkeyboard.core.prediction.assignOctopus
 import com.wasimaster.wmkeyboard.core.prediction.KeystrokeTiming
+import com.wasimaster.wmkeyboard.core.prediction.RegionalWords
 import com.wasimaster.wmkeyboard.core.prediction.Register
 import com.wasimaster.wmkeyboard.core.prediction.RevisionAdvisor
 import com.wasimaster.wmkeyboard.core.prediction.CandidateReranker
@@ -6223,6 +6224,7 @@ open class WMKeyboardService : InputMethodService() {
                 snippetStore.setMultiExpandMode(settings.suggestionStrip.snippetMultiExpand)
                 suggestionEngine?.autocorrectSplits = settings.suggestionStrip.autocorrectSplits
                 suggestionEngine?.stripSplits = settings.suggestionStrip.stripSplits
+                suggestionEngine?.toneFormsFirst = settings.vietnamese.formsFirst
                 suggestionEngine?.digitSlipCorrections = digitSlipsOn(settings)
                 suggestionEngine?.apostropheFixes = settings.autoText.apostrophe
                 pushRegister(settings)
@@ -6257,6 +6259,7 @@ open class WMKeyboardService : InputMethodService() {
                 HanVariant.region = settings.cjk.hanRegion
                 // Vietnamese, pushed the same way and for the same reason.
                 VietnameseConfig.strictTones = settings.vietnamese.strictTones
+                VietnameseConfig.bareW = settings.vietnamese.bareW
                 // The settings half of the learning gate; the per-field half
                 // (incognito, fields that forbid typing intelligence) is checked
                 // at the commit itself, where the field is known.
@@ -6837,6 +6840,7 @@ open class WMKeyboardService : InputMethodService() {
                 lmStrength = _uiState.value.settings.suggestionStrip.lmStrength / 100.0
                 autocorrectSplits = _uiState.value.settings.suggestionStrip.autocorrectSplits
                 stripSplits = _uiState.value.settings.suggestionStrip.stripSplits
+                toneFormsFirst = _uiState.value.settings.vietnamese.formsFirst
                 digitSlipCorrections = digitSlipsOn(_uiState.value.settings)
                 apostropheFixes = _uiState.value.settings.autoText.apostrophe
                 val lang = _uiState.value.language
@@ -67645,7 +67649,7 @@ open class WMKeyboardService : InputMethodService() {
         }
         // Kept apart inside the union, so the imports are searched like the
         // download but do not vote on whether the layout can glide (#288).
-        return CompositeWordSource.ofLanguage(downloaded, lists)
+        return CompositeWordSource.ofLanguage(RegionalWords.beside(langId, downloaded), lists)
     }
 
     /**

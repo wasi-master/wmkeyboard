@@ -87,6 +87,7 @@ import com.wasimaster.wmkeyboard.core.input.composer.DoublePinyinProfile
 import com.wasimaster.wmkeyboard.core.input.composer.DoublePinyinScheme
 import com.wasimaster.wmkeyboard.core.input.composer.PinyinFuzzy
 import com.wasimaster.wmkeyboard.core.input.composer.HanVariant
+import com.wasimaster.wmkeyboard.core.input.composer.VietnameseBareW
 import com.wasimaster.wmkeyboard.core.input.rime.RimeSchemaCatalog
 import com.wasimaster.wmkeyboard.core.layout.AssetLayouts
 import com.wasimaster.wmkeyboard.core.layout.BuiltInLayouts
@@ -1382,6 +1383,26 @@ internal fun LanguageDetailScreen(
                     info = stringResource(R.string.languages_vietnamese_restore_marks_info),
                     default = SettingsDefaults.vietnamese.restoreMarks,
                 ) { scope.launch { repository.setVietnameseRestoreMarks(it) } }
+            }
+            item(level = SettingLevel.STANDARD) {
+                ChoiceSetting(
+                    R.string.languages_vietnamese_bare_w_title,
+                    subtitle = stringResource(R.string.languages_vietnamese_bare_w_subtitle),
+                    info = stringResource(R.string.languages_vietnamese_bare_w_info),
+                    options = VietnameseBareW.entries.map { it to stringResource(bareWLabelRes(it)) },
+                    selected = settings.watch { it.vietnamese.bareW },
+                    default = SettingsDefaults.vietnamese.bareW,
+                    detail = { choice -> ChoiceDetail(stringResource(bareWDescRes(choice))) },
+                ) { choice -> scope.launch { repository.setVietnameseBareW(choice) } }
+            }
+            item(level = SettingLevel.STANDARD) {
+                ToggleSetting(
+                    R.string.languages_vietnamese_forms_first_title,
+                    stringResource(R.string.languages_vietnamese_forms_first_subtitle),
+                    settings.watch { it.vietnamese.formsFirst },
+                    info = stringResource(R.string.languages_vietnamese_forms_first_info),
+                    default = SettingsDefaults.vietnamese.formsFirst,
+                ) { scope.launch { repository.setVietnameseFormsFirst(it) } }
             }
         }
     }
@@ -2805,6 +2826,18 @@ private fun translitHintDescRes(mode: TransliterationHintMode): Int = when (mode
     TransliterationHintMode.OFF -> R.string.languages_translit_hints_off_desc
     TransliterationHintMode.ADDED -> R.string.languages_translit_hints_added_desc
     TransliterationHintMode.CLUSTER -> R.string.languages_translit_hints_cluster_desc
+}
+
+private fun bareWLabelRes(choice: VietnameseBareW): Int = when (choice) {
+    VietnameseBareW.HORN -> R.string.languages_vietnamese_bare_w_horn_title
+    VietnameseBareW.LETTER_AT_START -> R.string.languages_vietnamese_bare_w_start_title
+    VietnameseBareW.LETTER -> R.string.languages_vietnamese_bare_w_letter_title
+}
+
+private fun bareWDescRes(choice: VietnameseBareW): Int = when (choice) {
+    VietnameseBareW.HORN -> R.string.languages_vietnamese_bare_w_horn_subtitle
+    VietnameseBareW.LETTER_AT_START -> R.string.languages_vietnamese_bare_w_start_subtitle
+    VietnameseBareW.LETTER -> R.string.languages_vietnamese_bare_w_letter_subtitle
 }
 
 private fun cjkRegionDescRes(region: HanVariant.HanRegion): Int = when (region) {

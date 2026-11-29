@@ -70,6 +70,15 @@ class VietnameseBackspaceTest {
     }
 
     @Test
+    fun `taking letters off a plain word does not bring a mark back`() {
+        val c = VietnameseTelexComposer
+        // #1593: the keys `tama` are `tâm`, so what is left has to keep the
+        // press that took the mark off.
+        assertEquals(listOf("tama", "tam", "ta"), walk(c, "tamaar", 3))
+        assertEquals(listOf("banan", "bana", "ban"), walk(c, "banana", 3))
+    }
+
+    @Test
     fun `vni takes off letters the same way`() {
         val c = VietnameseVniComposer
         assertEquals(listOf("hướn", "hướ", "hư", "h", ""), walk(c, "hu7o7ng1", 5))
