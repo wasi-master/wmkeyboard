@@ -116,7 +116,8 @@ class WordCardEditTest {
         val (service, editor, _) = cardOn(TYPO)
         service.onWordCardAction(WordCardAction.EditSpelling)
         service.onKey(Key(label = "space", action = KeyAction.Space))
-        assertEquals(TYPO, service.uiState.value.wordSpell?.draft)
+        // The space goes into the draft (#1567), where a trailing one is no change.
+        assertEquals("$TYPO ", service.uiState.value.wordSpell?.draft)
         // Enter is the bar's tick: it applies the draft, which is the word
         // itself here, so nothing moves and the bar closes.
         service.onKey(Key(label = "⏎", action = KeyAction.Enter))

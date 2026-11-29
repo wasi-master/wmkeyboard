@@ -15279,6 +15279,19 @@ open class WMKeyboardService : InputMethodService() {
     }
 
     /**
+     * A space in the spelling bar (#1567). It ends the word being composed
+     * there, so the keys after it spell a new one. On a Cheonjiin pad a space
+     * straight after a tap only ends the tap cycle, as it does in a field.
+     */
+    private fun wordSpellSpace() {
+        val composer = _uiState.value.composer
+        val closesMultitap = composer.spaceEndsMultitap && multitap.isLive(SystemClock.uptimeMillis()) &&
+            _uiState.value.wordSpell?.liveRun(composer::composeBuffer) != null
+        multitap.end()
+        if (!closesMultitap) wordSpellEdit { it.typed(" ", UserLexicon.MAX_WORD_LENGTH) }
+    }
+
+    /**
      * The composing word, while the buffer still shows it where it was left
      * with the caret at its end; else null, and the word is let go. Anything
      * that moved the caret or changed the text around it ends the word, as a
@@ -15389,10 +15402,13 @@ open class WMKeyboardService : InputMethodService() {
         val target = _uiState.value.captureTarget() ?: return false
         when (target) {
             CaptureTarget.TYPING_TEST -> typingTestSpace()
-            // A single word: the respelling draft (#138) and the Learn
-            // speller (#174) have no spaces in them, and neither does an
-            // amount. The press is spent rather than passed on.
-            CaptureTarget.WORD_SPELL, CaptureTarget.LEARN_EDIT, CaptureTarget.CONVERTER -> Unit
+            // A spelling can be two words, and a space is a way to take a
+            // word apart while respelling it (#1567).
+            CaptureTarget.WORD_SPELL -> wordSpellSpace()
+            // A single word: the Learn speller (#174) has no spaces in it,
+            // and neither does an amount. The press is spent rather than
+            // passed on.
+            CaptureTarget.LEARN_EDIT, CaptureTarget.CONVERTER -> Unit
             // Everything else takes it at the caret — including the
             // calculator, whose `mod ` operator is spelled with one, and the
             // dictionary, where "give up" is a legitimate lookup.
@@ -63441,7 +63457,7 @@ open class WMKeyboardService : InputMethodService() {
      */
     private fun commitWordSpell() {
         val spell = _uiState.value.wordSpell ?: return
-        val spelling = spell.draft.trim()
+        val spelling = spell.spelling
         vibrate()
         _uiState.update { it.copy(wordSpell = null) }
         if (spelling.isEmpty() || spelling == spell.word) return

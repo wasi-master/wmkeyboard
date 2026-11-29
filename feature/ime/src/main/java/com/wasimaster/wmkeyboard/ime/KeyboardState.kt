@@ -3279,6 +3279,13 @@ data class WordSpell(
     val hasSelection: Boolean get() = selectionStart != selectionEnd
 
     /**
+     * What applying the draft keeps: no spaces at either end, and one between
+     * words (#1567), since a word list would hold a doubled one as another
+     * spelling.
+     */
+    val spelling: String get() = draft.trim().replace(WHITESPACE, " ")
+
+    /**
      * [text] typed at the caret, over the selection if there is one. What
      * would push the draft past [maxLength] is cut from [text], never from
      * the letters already there.
@@ -3402,13 +3409,15 @@ data class WordSpell(
     }
 
     /**
-     * The clipboard's [text] pasted at the caret (#1190). A spelling is one
-     * word, so only the clip's first word goes in; the rest of a copied
-     * sentence would make a word no list could hold.
+     * The clipboard's [text] pasted at the caret (#1190), on one line. A clip
+     * that does not fit gives its first word instead: a sentence cut off
+     * where [maxLength] falls would be no spelling of anything.
      */
     fun pasted(text: String, maxLength: Int): WordSpell {
-        val word = text.trim().split(WHITESPACE, limit = 2).firstOrNull().orEmpty()
-        return if (word.isEmpty()) this else typed(word, maxLength)
+        val line = text.trim().replace(WHITESPACE, " ")
+        if (line.isEmpty()) return this
+        val room = maxLength - (draft.length - (selectionEnd - selectionStart))
+        return typed(if (line.length <= room) line else line.substringBefore(' '), maxLength)
     }
 
     private fun collapsedAt(text: String, at: Int) = copy(draft = text, cursor = at, anchor = at, run = null)

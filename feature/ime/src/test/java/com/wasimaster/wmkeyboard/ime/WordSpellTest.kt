@@ -182,10 +182,37 @@ class WordSpellTest {
     }
 
     @Test
-    fun `a paste takes the clip's first word at the caret`() {
+    fun `a paste goes in at the caret on one line`() {
         val s = spell("ab", cursor = 1).pasted("  কিযে আমি\n", 32)
-        assertEquals("aকিযেb", s.draft)
-        assertEquals(5, s.cursor)
+        assertEquals("aকিযে আমিb", s.draft)
+        assertEquals(9, s.cursor)
+    }
+
+    @Test
+    fun `a clip too long for the draft gives its first word`() {
+        assertEquals("ab", spell("a").pasted("b long sentence", 12).draft)
+        assertEquals("ab long", spell("a").pasted("b\nlong", 12).draft)
+    }
+
+    @Test
+    fun `a space takes a word apart and comes out again`() {
+        val apart = spell("abcd", cursor = 2).typed(" ", 32)
+        assertEquals("ab cd", apart.draft)
+        assertEquals(3, apart.cursor)
+        assertEquals("abcd", apart.deletedBackward().draft)
+    }
+
+    @Test
+    fun `a space ends the word being composed`() {
+        val s = spell("").keys("k").typed(" ", 32).keys("kh")
+        assertEquals("ক খ", s.draft)
+        assertEquals(SpellRun(2, "kh"), s.run)
+    }
+
+    @Test
+    fun `what is applied has single spaces and none at the ends`() {
+        assertEquals("ab cd", spell(" ab  cd ").spelling)
+        assertEquals("", spell("  ").spelling)
     }
 
     @Test

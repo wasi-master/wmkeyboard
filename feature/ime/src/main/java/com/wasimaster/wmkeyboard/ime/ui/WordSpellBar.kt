@@ -189,8 +189,8 @@ internal fun WordSpellBar(
             description = stringResource(R.string.ime_word_spell_apply_desc),
             // A respelling to nothing would delete the word by the back door,
             // and one that changes nothing has nothing to apply.
-            enabled = spell.draft.isNotBlank() && spell.draft != spell.word &&
-                (!spell.correcting || CorrectionMemory.isPairValid(spell.word, spell.draft)),
+            enabled = spell.spelling.isNotEmpty() && spell.spelling != spell.word &&
+                (!spell.correcting || CorrectionMemory.isPairValid(spell.word, spell.spelling)),
             tint = kb.accent,
             animate = animate,
             disabledReason = DisabledReason(
