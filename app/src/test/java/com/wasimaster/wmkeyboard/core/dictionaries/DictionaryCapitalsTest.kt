@@ -47,6 +47,23 @@ class DictionaryCapitalsTest {
         assertNull(fold("ich", "sie", "das").second)
     }
 
+    @Test fun aCountedListTakesTheCuratedListsCapitals() {
+        val curated = arrayOf<String?>("Haus", "Zeit", "Essen", "essen", "Zypern")
+        val lent = DictionaryCapitals.shapesOf(curated, curated.size)
+        val own = arrayOf<String?>("haus", "zeit", "essen", "McDonald")
+        val ownShapes = DictionaryCapitals.shapesOf(own, own.size)
+        val list = PackedTrie.of(own.map { it!! to 10 })
+
+        val capitals = DictionaryCapitals.trieOf(lent.filterKeys(list::contains) + ownShapes)!!
+
+        assertEquals("Haus", DictionaryCapitals.spelling(capitals, "haus"))
+        assertEquals("Zeit", DictionaryCapitals.spelling(capitals, "zeit"))
+        assertEquals("McDonald", DictionaryCapitals.spelling(capitals, "mcdonald"))
+        // Both ways in the curated list, and not in the counted one at all.
+        assertNull(DictionaryCapitals.spelling(capitals, "essen"))
+        assertNull(DictionaryCapitals.spelling(capitals, "zypern"))
+    }
+
     private fun engine(): SuggestionEngine {
         val (words, capitals) = fold("der", "Haus", "Zeit", "essen", "Essen", "haben")
         val list = PackedTrie.of(words.map { it!! to 100 })

@@ -73,7 +73,16 @@ object DictionaryCapitals {
      * Rewrites the first [count] of [words] to their lower-case keys, in
      * place, and returns the capitals that took away.
      */
-    fun fold(words: Array<String?>, count: Int, turkic: Boolean = false): Folded {
+    fun fold(words: Array<String?>, count: Int, turkic: Boolean = false): Folded =
+        Folded(trieOf(shapesOf(words, count, turkic)))
+
+    /**
+     * [fold], with what it took away as shapes by key. A counted list
+     * (subtitles, all in lower case) spells nothing with a capital, so it
+     * takes the shapes of the same language's curated list for the words it
+     * has; see [WordlistDownloadManager].
+     */
+    fun shapesOf(words: Array<String?>, count: Int, turkic: Boolean = false): Map<String, Int> {
         val shapes = HashMap<String, Int>()
         val folded = BitSet(count)
         for (i in 0 until count) {
@@ -87,14 +96,14 @@ object DictionaryCapitals {
             words[i] = key
             folded.set(i)
         }
-        if (shapes.isEmpty()) return Folded(null)
+        if (shapes.isEmpty()) return shapes
         // The twins: a key the list also wrote in lower case, itself.
         var i = folded.nextClearBit(0)
         while (i < count) {
             words[i]?.let(shapes::remove)
             i = folded.nextClearBit(i + 1)
         }
-        return Folded(pack(shapes))
+        return shapes
     }
 
     /**
@@ -107,7 +116,8 @@ object DictionaryCapitals {
         return fold(words, words.size).capitals
     }
 
-    private fun pack(shapes: Map<String, Int>): PackedTrie? {
+    /** [shapes] as the trie `caps.wmdict` holds, or null when none is a capital. */
+    fun trieOf(shapes: Map<String, Int>): PackedTrie? {
         val kept = shapes.filterValues { it > 0 }
         if (kept.isEmpty()) return null
         return PackedTrie.of(kept.map { it.key to it.value })

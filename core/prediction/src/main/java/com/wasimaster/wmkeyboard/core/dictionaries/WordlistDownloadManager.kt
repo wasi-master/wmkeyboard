@@ -254,8 +254,9 @@ object WordlistDownloadManager {
                 // catalogue measured the list as it was, and a list rebuilt
                 // longer since should still fill the size asked for.
                 val list = fetchEntries(entry, size.wordCap, part)
+                val cased = fetchCasedList(entry, part)
                 set(entry.id, DownloadStatus.Processing)
-                val trie = pack(filesDir, entry.languageId, list, part)
+                val trie = pack(filesDir, entry.languageId, list, part, cased)
                 val final = DictionaryStore.downloadedFile(filesDir, entry.languageId)
                 if (!part.renameTo(final)) {
                     throw FailedException(FailReason.OTHER, R.string.core_pred_wordlist_save_error)
@@ -367,8 +368,17 @@ object WordlistDownloadManager {
      * that folding took out of it beside the list (see [DictionaryCapitals]).
      * The capitals go first: the list is only moved into place after this
      * returns, so a list on disk always has its capitals with it.
+     *
+     * [cased] lends its capitals to the words of [list] that have none of
+     * their own; see [fetchCasedList].
      */
-    private fun pack(filesDir: File, langId: String, list: Wordlist, part: File): PackedTrie {
+    private fun pack(
+        filesDir: File,
+        langId: String,
+        list: Wordlist,
+        part: File,
+        cased: Wordlist? = null,
+    ): PackedTrie {
         // Before the fold, which rewrites the words in place: a language whose
         // capitals are letters keeps every spelling, not one shape per key.
         val spellings = if (LanguageRegistry.byId(langId).letterCaseIsSpelling) {
@@ -376,8 +386,13 @@ object WordlistDownloadManager {
         } else {
             null
         }
-        val capitals = DictionaryCapitals.fold(list.words, list.count, TurkicCase.applies(langId)).capitals
+        val turkic = TurkicCase.applies(langId)
+        val own = DictionaryCapitals.shapesOf(list.words, list.count, turkic)
         val trie = PackedTrie.of(list.words, list.frequencies, list.count)
+        val lent = cased?.let { DictionaryCapitals.shapesOf(it.words, it.count, turkic) }
+            .orEmpty()
+            .filterKeys(trie::contains)
+        val capitals = DictionaryCapitals.trieOf(lent + own)
         part.outputStream().use { PackedTrieCodec.write(trie, it) }
         val file = DictionaryStore.capitalsFile(filesDir, langId)
         // Empty when the list has no capitals: the file is also the mark that
@@ -645,14 +660,41 @@ object WordlistDownloadManager {
     private class Wordlist(val words: Array<String?>, val frequencies: IntArray, val count: Int)
 
     /**
+     * The language's AOSP list, for the capitals the counted list [entry]
+     * lacks, or null when [entry] is the AOSP list or the language has none.
+     *
+     * Counted lists are lower case throughout, so a German one had no noun
+     * spelled as a noun: 18,796 of its 50,000 commonest words take a capital
+     * in AOSP's. The whole AOSP list is read, because a word it
+     * spells both ways (`essen`, `Essen`) must keep no capital, and only its
+     * spellings are used, never its words or figures. It is an extra: if it
+     * cannot be fetched, the list that was asked for installs without it.
+     */
+    private suspend fun fetchCasedList(entry: DictionaryEntry, part: File): Wordlist? {
+        if (entry.source != WordlistSource.FREQUENCY) return null
+        val curated = DictionaryCatalog.forLanguage(entry.languageId).filter { it.source == WordlistSource.AOSP }
+        // The same region's where there is one (Portuguese, English).
+        val cased = curated.firstOrNull { it.variantRes == entry.variantRes } ?: curated.firstOrNull() ?: return null
+        return try {
+            fetchEntries(cased, Int.MAX_VALUE, part, statusId = entry.id)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (_: IOException) {
+            null
+        }
+    }
+
+    /**
      * Streams the remote gzip list and returns its first [wordCap] usable
      * entries, aborting the transfer once the cap is hit. A flat list, one
-     * with no frequencies to be sorted by, comes back whole.
+     * with no frequencies to be sorted by, comes back whole. Progress goes to
+     * [statusId]'s row.
      */
     private suspend fun fetchEntries(
         entry: DictionaryEntry,
         wordCap: Int,
         part: File,
+        statusId: String = entry.id,
     ): Wordlist {
         part.parentFile?.mkdirs()
         val free = StatFs(part.parentFile!!.path).availableBytes
@@ -690,7 +732,7 @@ object WordlistDownloadManager {
                     val now = System.currentTimeMillis()
                     if (now - lastUpdate >= PROGRESS_INTERVAL_MS) {
                         lastUpdate = now
-                        set(entry.id, DownloadStatus.Downloading(counting.bytesRead, total))
+                        set(statusId, DownloadStatus.Downloading(counting.bytesRead, total))
                     }
                 }
             }
