@@ -912,6 +912,8 @@ object AssetLayouts {
     const val EN_HEX_QWERTY_ID = "asset_en_hex_qwerty"
     /** The alphabet in order on an eight-cell honeycomb, for big keys. */
     const val EN_HEX_ABC_ID = "asset_en_hex_abc"
+    /** Five rows of eight-cell hexagons with a space key on each side of the middle. */
+    const val EN_HEX_LARGE_ID = "asset_en_hex_large"
     const val EN_SHAVIAN_ID = "asset_en_shavian"
     const val EN_SHAVIAN_TWO_LAYER_ID = "asset_en_shavian_two_layer"
     const val ENF_CYRILLIC_ID = "asset_enf_cyrillic"

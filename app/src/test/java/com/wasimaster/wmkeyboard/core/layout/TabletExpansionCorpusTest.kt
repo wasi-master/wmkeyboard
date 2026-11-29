@@ -163,7 +163,7 @@ class TabletExpansionCorpusTest {
                 "bn_samsung",
                 // The honeycombs: their rows interlock half a cell apart, and
                 // keys added at the edges would knock them off their cells.
-                "en_hex_qwerty", "en_hex_abc",
+                "en_hex_qwerty", "en_hex_abc", "en_hex_large",
             ) + keypads + oneRows,
             declined,
         )

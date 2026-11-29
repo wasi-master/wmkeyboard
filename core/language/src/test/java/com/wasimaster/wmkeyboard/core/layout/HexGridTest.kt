@@ -40,6 +40,29 @@ class HexGridTest {
     }
 
     @Test
+    fun `Hex large interlocks all five rows`() {
+        val board = hexBoard(
+            listOf(
+                letters("wetyio"),
+                letters("qargulp"),
+                listOf(
+                    Key("⇧", action = KeyAction.Shift), Key(","), Key(" ", action = KeyAction.Space),
+                    Key("f"), Key("h"), Key(" ", action = KeyAction.Space), Key("."),
+                    Key("⌫", action = KeyAction.Delete),
+                ),
+                letters("zsdnmjk"),
+                listOf(Key("🌐", action = KeyAction.LanguageSwitch)) + letters("xcvb") + listOf(
+                    Key("?123", action = KeyAction.Symbols),
+                    Key("⏎", action = KeyAction.Enter, width = 2f),
+                ),
+            ),
+            8f,
+        )
+        assertArrayEquals(floatArrayOf(0f, 0.5f, 0f, 0.5f, 0f), board.phases, 0f)
+        for (r in 0 until 4) assertTrue("rows $r and ${r + 1} interlock", board.joinedBelow(r))
+    }
+
+    @Test
     fun `plain QWERTY staggers its home row half a cell, so the two interlock`() {
         val board = hexBoard(listOf(letters("qwertyuiop"), letters("asdfghjkl")), 10f)
         assertArrayEquals(floatArrayOf(0f, 0.5f), board.phases, 0f)
