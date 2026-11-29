@@ -1604,7 +1604,8 @@ object SelectionMacros {
         var hasDigit = false
         var lines = 0
         var lineHasContent = false
-        for (c in text) {
+        for (at in text.indices) {
+            val c = text[at]
             when {
                 c == '\n' -> {
                     if (lineHasContent) lines++
@@ -1636,7 +1637,7 @@ object SelectionMacros {
                                 hasDigit = true
                             }
                         }
-                        !hasForeignDigits && DigitScripts.digitValue(c) >= 0 -> {
+                        !hasForeignDigits && DigitScripts.isForeignDigitAt(text, at) -> {
                             hasForeignDigits = true
                             hasDigit = true
                         }
