@@ -145,6 +145,13 @@ KEYBOARDS: dict[str, tuple[str, str]] = {
     "VNThumbKey": ("vi_thumbkey", "vi_vietnamese"),
 }
 
+# Names of our own, by output file stem, where Thumb-Key's title would be the
+# same as another grid's of the language. Its German counterpart is already
+# titled "deutsch multilingual thumb-key".
+NAMES: dict[str, str] = {
+    "da_multilingual_thumbkey": "dansk multilingual thumb-key",
+}
+
 # Words in a file name that mark a variant rather than a language's main grid.
 SKIP_WORDS = [
     "TypeSplit", "TypesSplit", "Programmer", "TwoHands", "Wide", "Symbols", "SymNum",
@@ -950,7 +957,7 @@ def build(defn, out_stem, main_asset, notes):
         layout["name"] = main_spec["name"]
     else:
         layout["id"] = f"asset_{out_stem}"
-        layout["name"] = defn["title"].strip()
+        layout["name"] = NAMES.get(out_stem, defn["title"].strip())
     layout["langId"] = main_spec["langId"]
     if main_spec.get("composer"):
         layout["composer"] = main_spec["composer"]

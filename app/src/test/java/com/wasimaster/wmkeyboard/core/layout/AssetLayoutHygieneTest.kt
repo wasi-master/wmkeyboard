@@ -205,17 +205,19 @@ class AssetLayoutHygieneTest {
 
     /**
      * "English (Gboard)" was Gboard's PC board, and 25 languages had two or
-     * more boards under one name (#1598).
+     * more Gboard boards under one name (#1598). So had Burmese, Santali and
+     * Danish: Samsung's Unicode and Zawgyi boards, its Ol Chiki and Devanagari
+     * ones, and two thumb-key grids. The `gb_` and thumb-key names come from
+     * their generators; the `sam_` ones are only in the assets.
      */
     @Test
-    fun `no two Gboard boards of a language share a name`() {
+    fun `no two layouts of a language share a name`() {
         val offenders = layouts
-            .filter { (name, _) -> name.startsWith("gb_") }
             .groupBy { (_, layout) -> layout.langId to layout.name }
             .values
             .filter { it.size > 1 }
             .map { group -> group.joinToString("/") { it.first } }
-        assertEquals("name these apart in tools/gboard-layouts/generate.py", emptyList<String>(), offenders)
+        assertEquals("name these apart, in their generator where they have one", emptyList<String>(), offenders)
     }
 
     /** Where Gboard keeps < and >: its second page's comma and full stop seats (#1598). */
