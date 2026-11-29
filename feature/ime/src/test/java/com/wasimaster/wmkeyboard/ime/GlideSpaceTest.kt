@@ -251,6 +251,46 @@ class GlideSpaceTest {
     }
 
     @Test
+    fun `a glided word goes against a mark that opens emphasis`() {
+        for (mark in listOf("*", "**", "_", "__", "~", "~~", "`")) {
+            assertFalse(mark, spacesBeforeGlidedWord(mark))
+            assertFalse(mark, spacesBeforeGlidedWord("this is $mark"))
+            assertFalse(mark, spacesBeforeGlidedWord("one\n$mark"))
+            assertFalse(mark, spacesBeforeGlidedWord("($mark"))
+        }
+        // One inside another.
+        assertFalse(spacesBeforeGlidedWord("this is **_"))
+        // A second pair on the line opens like the first.
+        assertFalse(spacesBeforeGlidedWord("*one* and *"))
+    }
+
+    @Test
+    fun `a glided word is spaced from a mark that closes emphasis`() {
+        for (mark in listOf("*", "**", "_", "__", "~", "~~", "`")) {
+            assertTrue(mark, spacesBeforeGlidedWord("this is ${mark}so$mark"))
+            assertTrue(mark, spacesBeforeGlidedWord("${mark}so it is$mark"))
+        }
+        assertTrue(spacesBeforeGlidedWord("**_so_**"))
+        // Nothing open: these are what they always were.
+        assertFalse(spacesBeforeGlidedWord("snake_"))
+        assertTrue(spacesBeforeGlidedWord("price*"))
+    }
+
+    @Test
+    fun `a mark that closes emphasis takes back the keyboard's space`() {
+        for (mark in listOf("*", "~", "`")) {
+            assertTrue(mark, swallowsAutoSpace(mark) { "this is ${mark}so " })
+            // Opening one keeps it, and so does a list or a sum.
+            assertFalse(mark, swallowsAutoSpace(mark) { "this is " })
+            assertFalse(mark, swallowsAutoSpace(mark) { "$mark milk " })
+            assertFalse(mark, swallowsAutoSpace(mark) { "5 $mark 3 " })
+            assertFalse(mark, swallowsAutoSpace(mark) { "${mark}so$mark and " })
+            assertFalse(mark, swallowsAutoSpace(mark) { "${mark}so\nand " })
+        }
+        assertTrue(swallowsAutoSpace("*") { "this is **so " })
+    }
+
+    @Test
     fun `a url field never spaces a glided word into an address`() {
         // An address has no spaces in it at all.
         assertFalse(spacesBeforeGlidedWord("example.", FieldKind.URI))

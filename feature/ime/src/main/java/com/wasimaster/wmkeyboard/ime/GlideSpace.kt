@@ -111,12 +111,61 @@ private val WORD_OPENERS =
 private val WORD_JOINERS = charArrayOf('/', '\\', '&', '=', '-', '–', '—', '_', '+', '~')
 
 /**
+ * The marks Markdown and most chat apps put round a word or a phrase: `*so*`,
+ * `_so_`, `~so~` and a pair of backticks, one mark or several (`**so**`). Like
+ * [AMBIGUOUS_QUOTES], each is both ends of its pair, so which end one is
+ * comes from the line behind it ([startsEmphasis], [emphasisOpen]).
+ */
+private val EMPHASIS_MARKS = charArrayOf('*', '_', '~', '`')
+
+/**
+ * Whether the run of [EMPHASIS_MARKS] that starts at [at] of [line] stands
+ * where an opening one does: at the start of the line, or behind a space, an
+ * opening bracket or quote, or another mark that opens (`**_so_**`). One
+ * against the end of a word is not opening anything, which keeps `5*` and
+ * `snake_` what they were.
+ */
+private fun startsEmphasis(line: String, at: Int): Boolean {
+    val before = line.getOrNull(at - 1) ?: return true
+    if (WordContext.isSpaceLike(before) || before in WORD_OPENERS) return true
+    if (before in AMBIGUOUS_QUOTES) return closesQuote(line.substring(0, at), before)
+    if (before !in EMPHASIS_MARKS) return false
+    var outer = at - 1
+    while (outer > 0 && line[outer - 1] == before) outer--
+    return startsEmphasis(line, outer)
+}
+
+/**
+ * Whether [line] ends inside a pair of [mark]s: one opened with text up
+ * against it, and none has closed since. A mark with a space on both sides
+ * (`5 * 3`, or the `* ` of a list) opens nothing.
+ */
+private fun emphasisOpen(line: String, mark: Char): Boolean {
+    var open = false
+    var at = 0
+    while (at < line.length) {
+        if (line[at] != mark) {
+            at++
+            continue
+        }
+        var end = at
+        while (end < line.length && line[end] == mark) end++
+        val spacedBefore = line.getOrNull(at - 1)?.let { WordContext.isSpaceLike(it) } ?: true
+        val textAfter = line.getOrNull(end)?.let { !WordContext.isSpaceLike(it) } ?: false
+        open = if (open) spacedBefore else textAfter && startsEmphasis(line, at)
+        at = end
+    }
+    return open
+}
+
+/**
  * Whether a glided word landing at the end of [textBefore] earns the space a
  * glide types in front of it.
  *
- * No, in five cases: there is nothing to be separated from, the text already
+ * No, in six cases: there is nothing to be separated from, the text already
  * ends in a space of its own, it ends in an opener the word belongs against, it
- * ends in a double quote that opened a quotation rather than closing one, or it
+ * ends in a double quote that opened a quotation rather than closing one, it
+ * ends in an [EMPHASIS_MARKS] run that opens a pair (Telegram 14781), or it
  * ends in a [WORD_JOINERS] mark that is itself joined to the word behind it.
  *
  * A URL field earns one only for a search (#974). An address has no spaces in
@@ -127,8 +176,8 @@ private val WORD_JOINERS = charArrayOf('/', '\\', '&', '=', '-', '–', '—', '
  * then "today" glided, reads "weather today", not "weathertoday".
  *
  * [textBefore] is the text in front of the caret. Only its last character
- * decides the answer, bar the quote, which is counted over the line, and a
- * joiner, which also asks what is in front of it.
+ * decides the answer, bar the quote and the emphasis marks, which are read
+ * over the line, and a joiner, which also asks what is in front of it.
  */
 internal fun spacesBeforeGlidedWord(
     textBefore: String,
@@ -141,6 +190,13 @@ internal fun spacesBeforeGlidedWord(
     // The quote behind the caret opened a quotation exactly when a quote typed
     // now would close it, so the word goes straight up against it.
     if (last in AMBIGUOUS_QUOTES) return !closesQuote(textBefore, last)
+    if (last in EMPHASIS_MARKS) {
+        val line = textBefore.substringAfterLast('\n')
+        val run = line.indexOfLast { it != last } + 1
+        if (startsEmphasis(line, run)) return false
+        // The end of `*so*`: the next word is a word of its own.
+        if (emphasisOpen(line.substring(0, run), last)) return true
+    }
     if (last in WORD_JOINERS) {
         // A joiner at the very start of the line has no word to be attached to,
         // and nothing to be separated from either.
@@ -239,8 +295,10 @@ internal fun readsAsSearch(textBefore: String): Boolean {
  *
  * [fieldKind] widens the set of marks in a URL field (see
  * [URI_AUTO_SPACE_SWALLOWERS]). [textBefore] is the text in front of the caret,
- * read only for an [AMBIGUOUS_QUOTES] mark and therefore passed as a lambda: on
- * every other keystroke it costs an editor round trip for nothing.
+ * read only for an [AMBIGUOUS_QUOTES] or [EMPHASIS_MARKS] mark and therefore
+ * passed as a lambda: on every other keystroke it costs an editor round trip
+ * for nothing. An emphasis mark takes the space back only when it closes a
+ * pair, so `*so` and its space then `*` is `*so*`.
  */
 internal fun swallowsAutoSpace(
     text: String,
@@ -251,6 +309,7 @@ internal fun swallowsAutoSpace(
     val c = text[0]
     if (c in AMBIGUOUS_QUOTES) return closesQuote(textBefore(), c)
     if (c in AUTO_SPACE_SWALLOWERS) return true
+    if (c in EMPHASIS_MARKS && emphasisOpen(textBefore().substringAfterLast('\n'), c)) return true
     return fieldKind == FieldKind.URI && c in URI_AUTO_SPACE_SWALLOWERS
 }
 
