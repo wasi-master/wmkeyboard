@@ -36,15 +36,15 @@ When the download cannot run here (the no-internet build, or a network that bloc
 
 The front of each card becomes the word and the back its definition. When the columns or the note's fields have names, they are used: *Front*, *Word* or *Term* is the word, *Back*, *Meaning* or *Definition* the definition, and a field called *Example* or *Sentence* fills the example, *Reading* or *Pronunciation* the pronunciation. Formatting is removed. A word that is on more than one card gets one entry with each meaning as a sense. Cloze cards, and cards whose front is a sentence rather than a word (more than 64 characters), are skipped. The pack takes the file's name, or the deck's name for a whole collection, and appears with the other installed packs, where it can be switched off or deleted.
 
+Translations are separate, small downloads per pack and language. The languages your keyboard is set to are fetched on their own when a pack lands or when you add a language (a romanised layout such as Banglish reads the Bangla glosses; a Croatian keyboard takes the Serbo-Croatian sidecar when a pack has no closer one), and you can pick others under **Translation languages** on the tool's page. The full list of a pack's languages folds out under it on the packs screen. Every gloss in another script carries a romanisation, so the card can show "ghrina" beside ঘৃণা.
+
+<SettingsPath path="Tools / Vocabulary / Browse words" /> lists every word across your installed packs, searched by word or definition. Chips filter it to one pack or to all of them, and to All, New, Learning or Learnt; tap a word for its card, and a check mark shows the ones you have learnt.
+
 ### Publishing your flashcards
 
 An imported pack has an **Export** button beside its switch, which saves it as a `.wmvocab.json` file. Any pack that isn't one of the built-in downloads has one. A pack made from Anki, Quizlet or a spreadsheet is marked as English, so for words in another language, open the file in the web store's [vocabulary builder](/addons/new/?type=vocabulary) first and change its **Language id** (`es` for Spanish). You can also add where the words came from there, under **Attribution**, then download the `.wmvocab.json` again.
 
 The [community repository](/addons/community/) doesn't take vocabulary packs, but your own GitHub repository can. Copy the [sample repository](https://github.com/wasi-master/wmkeyboard-addon-repository), put the files in it, and list each one in its `wmkeyboard-repo.json` with the type `vocabulary`, its `langId` and a `license`. [Addon repository format](/development/addon-repos/repo-format/) has every field. Anyone can then add your repository's address under Addons. Only publish words and definitions you wrote, or ones their licence lets you share: a deck made from a textbook, a course or someone else's shared deck may need its author's permission.
-
-Translations are separate, small downloads per pack and language. The languages your keyboard is set to are fetched on their own when a pack lands or when you add a language (a romanised layout such as Banglish reads the Bangla glosses; a Croatian keyboard takes the Serbo-Croatian sidecar when a pack has no closer one), and you can pick others under **Translation languages** on the tool's page. The full list of a pack's languages folds out under it on the packs screen. Every gloss in another script carries a romanisation, so the card can show "ghrina" beside ঘৃণা.
-
-<SettingsPath path="Tools / Vocabulary / Browse words" /> lists every word across your installed packs, searched by word or definition. Chips filter it to one pack or to all of them, and to All, New, Learning or Learnt; tap a word for its card, and a check mark shows the ones you have learnt.
 
 ## The nudge
 
