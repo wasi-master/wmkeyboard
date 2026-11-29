@@ -26,6 +26,15 @@ class AiPictureTextTest {
     }
 
     @Test
+    fun `a mark's own stars go and the message's stay`() {
+        val turns = AiPictureText.chatTurns("**Them**: *really*?\nMe: *yes*\n**Them:** *good*")
+        assertEquals(
+            listOf(ReplyTurn(false, "*really*?"), ReplyTurn(true, "*yes*"), ReplyTurn(false, "*good*")),
+            turns,
+        )
+    }
+
+    @Test
     fun `an unmarked line continues the message above`() {
         val turns = AiPictureText.chatTurns("Me: first line\nsecond line\nThem: ok")
         assertEquals(listOf(ReplyTurn(true, "first line\nsecond line"), ReplyTurn(false, "ok")), turns)

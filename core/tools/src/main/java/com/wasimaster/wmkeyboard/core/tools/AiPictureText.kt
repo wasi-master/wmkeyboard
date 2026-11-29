@@ -36,8 +36,18 @@ object AiPictureText {
 
     const val CHAT_REQUEST: String = "Write out this chat."
 
-    private val ME = Regex("^\\s*[*_]*\\s*(me|i|you \\(me\\)|owner)\\s*[*_]*\\s*[:：]\\s*", RegexOption.IGNORE_CASE)
-    private val THEM = Regex("^\\s*[*_]*\\s*(them|they|other|contact)\\s*[*_]*\\s*[:：]\\s*", RegexOption.IGNORE_CASE)
+    private val ME = mark("me|i|you \\(me\\)|owner")
+    private val THEM = mark("them|they|other|contact")
+
+    /**
+     * Matches who sent a line. A model may set the mark in bold with the colon
+     * inside ("**Them:** hi") or outside it ("**Them**: hi"). After the colon
+     * only what opened the mark is taken, so "Me: *hi*" keeps its stars.
+     */
+    private fun mark(names: String): Regex = Regex(
+        "^\\s*(?:([*_]+)\\s*(?:$names)\\s*[:：]\\s*\\1|[*_]*\\s*(?:$names)\\s*[*_]*\\s*[:：])\\s*",
+        RegexOption.IGNORE_CASE,
+    )
 
     /**
      * The describer's transcript of a chat screenshot as turns. A line with

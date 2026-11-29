@@ -1,7 +1,6 @@
 package com.wasimaster.wmkeyboard.ime.files
 
 import android.content.ClipData
-import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -35,6 +34,7 @@ import com.wasimaster.wmkeyboard.core.files.FileStore
 import com.wasimaster.wmkeyboard.core.files.FileTree
 import com.wasimaster.wmkeyboard.core.files.FileTrees
 import com.wasimaster.wmkeyboard.core.media.gallery.MediaPrep
+import com.wasimaster.wmkeyboard.ime.ClipboardWriteGate
 import com.wasimaster.wmkeyboard.ime.PanelMode
 import com.wasimaster.wmkeyboard.ime.kdeconnect.KdeConnectHub
 import kotlinx.coroutines.CoroutineScope
@@ -1284,9 +1284,7 @@ internal class FileManagerController(
     }
 
     private fun copyToClipboard(text: String) {
-        runCatching {
-            (app.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText(null, text))
-        }
+        ClipboardWriteGate.writeText(app, text, label = null)
     }
 
     /** The name, the path or a text file's words into the field. Never into a password field. */

@@ -319,6 +319,9 @@ class ClockLogicTest {
             override fun city(id: String): String? = null
             override fun region(id: String): String? = if (id == "Asia/Jerusalem") "Palestine" else null
             override fun country(code: String): String? = if (code == "IL") "Israel" else null
+
+            // As Android's ICU does: the JVM lists this old alias as a place of its own.
+            override fun canonical(id: String): String = if (id == "Asia/Tel_Aviv") "Asia/Jerusalem" else id
         })
         assertEquals("Israel", catalog.search("tel aviv").first().region)
         assertEquals("Palestine", catalog.search("jerusalem").first().region)
