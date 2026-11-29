@@ -86,6 +86,7 @@ import com.wasimaster.wmkeyboard.ime.ui.keyboardCanHideSystemKeyboardBar
 import com.wasimaster.wmkeyboard.core.settings.autoBottomPaddingDp
 import com.wasimaster.wmkeyboard.core.settings.KeyboardAlignment
 import com.wasimaster.wmkeyboard.core.settings.FloatingDockPress
+import com.wasimaster.wmkeyboard.core.settings.SplitHalfWidthRange
 import com.wasimaster.wmkeyboard.core.settings.FloatingHandlePosition
 import com.wasimaster.wmkeyboard.core.settings.floatingFor
 import com.wasimaster.wmkeyboard.core.settings.oneHandedLayoutChoices
@@ -3109,6 +3110,28 @@ internal fun LayoutOneHandedSettings(
                 info = stringResource(R.string.layout_split_gap_info),
                 default = SettingsDefaults.splitGapPercent.toFloat(),
             ) { scope.launch { repository.setSplitGapPercent(it.toInt()) } }
+        }
+        item(visible = split, level = SettingLevel.ADVANCED) {
+            SliderSetting(
+                R.string.layout_split_left_width_title,
+                subtitle = stringResource(R.string.layout_split_left_width_subtitle),
+                value = settings.watch { it.layoutBehavior.splitHalves.leftWidthPercent }.toFloat(),
+                range = SplitHalfWidthRange.first.toFloat()..SplitHalfWidthRange.last.toFloat(),
+                display = { percentFormat.format(it.toInt()) },
+                info = stringResource(R.string.layout_split_half_width_info),
+                default = SettingsDefaults.layoutBehavior.splitHalves.leftWidthPercent.toFloat(),
+            ) { scope.launch { repository.setSplitLeftWidth(it.toInt()) } }
+        }
+        item(visible = split, level = SettingLevel.ADVANCED) {
+            SliderSetting(
+                R.string.layout_split_right_width_title,
+                subtitle = stringResource(R.string.layout_split_right_width_subtitle),
+                value = settings.watch { it.layoutBehavior.splitHalves.rightWidthPercent }.toFloat(),
+                range = SplitHalfWidthRange.first.toFloat()..SplitHalfWidthRange.last.toFloat(),
+                display = { percentFormat.format(it.toInt()) },
+                info = stringResource(R.string.layout_split_half_width_info),
+                default = SettingsDefaults.layoutBehavior.splitHalves.rightWidthPercent.toFloat(),
+            ) { scope.launch { repository.setSplitRightWidth(it.toInt()) } }
         }
         item(visible = split, level = SettingLevel.ADVANCED) {
             ToggleSetting(

@@ -3,6 +3,8 @@ package com.wasimaster.wmkeyboard.ime.ui
 import com.wasimaster.wmkeyboard.core.layout.Key
 import com.wasimaster.wmkeyboard.core.layout.KeyAction
 import com.wasimaster.wmkeyboard.core.layout.Layouts
+import com.wasimaster.wmkeyboard.core.settings.SplitHalfWidthRange
+import com.wasimaster.wmkeyboard.core.settings.SplitHalvesSettings
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -106,5 +108,36 @@ class SplitKeysTest {
     fun `a row with no spacebar at the cut is left to split`() {
         assertEquals(null, bridgeSpaceAcrossGap(Layouts.QWERTY.rows[0], 1f))
         assertEquals(null, bridgeSpaceAcrossGap(listOf(Key("a")), 1f))
+    }
+
+    @Test
+    fun `halves at full width give nothing up`() {
+        assertEquals(SplitHalfScales.Full, splitHalfScales(SplitHalvesSettings()))
+        val (left, right) = splitKeys(Layouts.QWERTY.rows[1])
+        assertEquals(0f, SplitHalfScales.Full.freed(left, right, 0.5f), 0.001f)
+    }
+
+    /** #1607: what a narrower half gives up goes to the gap, so the other half stays where it is. */
+    @Test
+    fun `a narrower half gives its keys' and its pad's room to the gap`() {
+        val (left, right) = splitKeys(Layouts.QWERTY.rows[1])
+        val scales = splitHalfScales(SplitHalvesSettings(leftWidthPercent = 80, rightWidthPercent = 50))
+        // a s d f g and half a key of pad, at 80%; h j k l and the same, at 50%.
+        assertEquals(5.5f * 0.2f + 4.5f * 0.5f, scales.freed(left, right, 0.5f), 0.001f)
+        val drawn = 5.5f * scales.left + 4.5f * scales.right + scales.freed(left, right, 0.5f)
+        assertEquals(10f, drawn, 0.001f)
+    }
+
+    @Test
+    fun `a half with no keys has no pad to give`() {
+        val scales = SplitHalfScales(0.5f, 0.5f)
+        assertEquals(1f, scales.freed(emptyList(), listOf(Key("a")), 1f), 0.001f)
+    }
+
+    @Test
+    fun `a half outside the range is brought back into it`() {
+        val scales = splitHalfScales(SplitHalvesSettings(leftWidthPercent = 5, rightWidthPercent = 300))
+        assertEquals(SplitHalfWidthRange.first / 100f, scales.left, 0.001f)
+        assertEquals(1f, scales.right, 0.001f)
     }
 }

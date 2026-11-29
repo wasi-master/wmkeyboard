@@ -3531,7 +3531,8 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Unset values fall back to portrait — A user who only cares about landscape height sets one number.
   - Other reach adaptations `uncommon` — One-handed, split and floating keyboards; all direct-boot safe and bindable as toolbar tools.
     - One-handed keeps a separate profile per orientation — Portrait 78% width, landscape 55%, each with its own height scale and docked side.
-    - Split keyboard with a 5–40% gap, default 12%
+    - Split keyboard with a 5–60% gap, default 12%
+    - Each half's width on its own, 40–100% of its share; the gap takes what a half gives up
     - Floating keyboard: draggable, resizable, 320dp default, fullscreen extract mode disabled
     - Floating dock button takes a tap (default), a second tap to confirm, or a press and hold
     - Keep the keyboard on screen: pinned over fieldless windows until hidden by hand (issue #58); direct-boot safe, bindable as a toolbar tool

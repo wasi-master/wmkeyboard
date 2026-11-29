@@ -239,6 +239,11 @@
     <string name="layout_split_gap_title">Split gap</string>
     <string name="layout_split_gap_subtitle">The width of the gap between the halves</string>
     <string name="layout_split_gap_info">This is the gap in the centre, as a percentage of the keyboard width. A larger gap moves the halves toward the edges, but each key becomes narrower.</string>
+    <string name="layout_split_left_width_title">Left half width</string>
+    <string name="layout_split_left_width_subtitle">How wide the keys on the left are</string>
+    <string name="layout_split_right_width_title">Right half width</string>
+    <string name="layout_split_right_width_subtitle">How wide the keys on the right are</string>
+    <string name="layout_split_half_width_info">This is how wide one half of a split keyboard is, as a share of the width the split gap leaves it. A narrower half keeps its place at its own edge of the screen, its keys become narrower, and the gap takes the room. The two halves can have different widths, for example when one thumb reaches less far than the other. If the spacebar is kept as one key, it fills the wider gap. Honeycomb keyboards ignore this setting. It is 100% by default.</string>
     <string name="layout_floating_title">Floating keyboard</string>
     <string name="layout_floating_subtitle">Put the keyboard in a panel that you can move while the phone is upright</string>
     <string name="layout_floating_info">The keyboard becomes a small panel that floats above the apps, and it does not dock to the bottom of the screen. Drag the pill on the panel\'s handle bar to move it. Drag the corner grip to change the size. Press the dock button to go back to the normal keyboard. Apps do not change size while the panel floats, and touches outside the panel go to the app. Portrait and landscape each remember their own choice, so the floating tool and the dock button only change the one the phone is held in.</string>

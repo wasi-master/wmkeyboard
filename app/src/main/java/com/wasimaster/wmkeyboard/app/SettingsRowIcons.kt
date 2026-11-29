@@ -908,6 +908,8 @@ internal object SettingsRowIcons {
         put(R.string.layout_one_handed_layout_title) { Icons.Outlined.Keyboard }
         put(R.string.layout_split_title) { Icons.Outlined.VerticalSplit }
         put(R.string.layout_split_gap_title) { Icons.Outlined.SpaceBar }
+        put(R.string.layout_split_left_width_title) { Icons.Outlined.Straighten }
+        put(R.string.layout_split_right_width_title) { Icons.Outlined.Straighten }
         put(R.string.layout_split_spacebar_title) { Icons.Outlined.SpaceBar }
         put(R.string.layout_split_see_through_title) { Icons.Outlined.TouchApp }
         put(R.string.layout_split_large_only_title) { Icons.Outlined.TabletAndroid }

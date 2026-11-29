@@ -782,6 +782,24 @@ enum class FloatingHandlePosition { TOP, BOTTOM }
  */
 enum class FloatingDockPress { TAP, TAP_TWICE, HOLD }
 
+/**
+ * How a split keyboard's halves are set apart from each other (#1607). Both
+ * at 100% is the split keyboard as it always was: two halves of one width.
+ */
+data class SplitHalvesSettings(
+    /**
+     * How wide the left half is, as a share of what the split gap leaves it.
+     * It stays against its own edge, and what it gives up goes to the gap.
+     * See [SplitHalfWidthRange].
+     */
+    val leftWidthPercent: Int = 100,
+    /** The same for the right half. */
+    val rightWidthPercent: Int = 100,
+)
+
+/** The narrowest and widest a split half can be set, in percent of its share. */
+val SplitHalfWidthRange = 40..100
+
 /** Where a width-reduced keyboard sits horizontally. */
 enum class KeyboardAlignment { LEFT, CENTER, RIGHT }
 
@@ -11611,6 +11629,8 @@ data class LayoutBehaviorSettings(
      * panel keep the whole width. Docked only. Off by default.
      */
     val splitGapSeeThrough: Boolean = false,
+    /** How wide each half of a split keyboard is. See [SplitHalvesSettings]. */
+    val splitHalves: SplitHalvesSettings = SplitHalvesSettings(),
     /** What docks the floating keyboard from its dock button. See [FloatingDockPress]. */
     val floatingDockPress: FloatingDockPress = FloatingDockPress.TAP,
     /**
@@ -13893,6 +13913,8 @@ class SettingsRepository(private val context: Context) {
         private val SPLIT_ONLY_LARGE = booleanPreferencesKey("split_only_large_screens")
         private val SPLIT_SPACEBAR = booleanPreferencesKey("split_spacebar")
         private val SPLIT_GAP_SEE_THROUGH = booleanPreferencesKey("split_gap_see_through")
+        private val SPLIT_LEFT_WIDTH = intPreferencesKey("split_left_width")
+        private val SPLIT_RIGHT_WIDTH = intPreferencesKey("split_right_width")
         private val FLOATING_DOCK_PRESS = stringPreferencesKey("floating_dock_press")
         private val SHIFT_CAPS_LOCK_MS = intPreferencesKey("shift_caps_lock_ms")
         private val SHOW_ALL_POPUP_KEYS = booleanPreferencesKey("show_all_popup_keys")
@@ -17232,6 +17254,12 @@ class SettingsRepository(private val context: Context) {
                 ?: defaults.layoutBehavior.splitOnlyOnLargeScreens,
             splitSpacebar = p[SPLIT_SPACEBAR] ?: defaults.layoutBehavior.splitSpacebar,
             splitGapSeeThrough = p[SPLIT_GAP_SEE_THROUGH] ?: defaults.layoutBehavior.splitGapSeeThrough,
+            splitHalves = SplitHalvesSettings(
+                leftWidthPercent = (p[SPLIT_LEFT_WIDTH] ?: defaults.layoutBehavior.splitHalves.leftWidthPercent)
+                    .coerceIn(SplitHalfWidthRange),
+                rightWidthPercent = (p[SPLIT_RIGHT_WIDTH] ?: defaults.layoutBehavior.splitHalves.rightWidthPercent)
+                    .coerceIn(SplitHalfWidthRange),
+            ),
             floatingDockPress = p[FLOATING_DOCK_PRESS]
                 ?.let { runCatching { FloatingDockPress.valueOf(it) }.getOrNull() }
                 ?: defaults.layoutBehavior.floatingDockPress,
@@ -25309,6 +25337,12 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setSplitGapSeeThrough(value: Boolean) =
         editPrefs { it[SPLIT_GAP_SEE_THROUGH] = value }
+
+    suspend fun setSplitLeftWidth(value: Int) =
+        editPrefs { it[SPLIT_LEFT_WIDTH] = value.coerceIn(SplitHalfWidthRange) }
+
+    suspend fun setSplitRightWidth(value: Int) =
+        editPrefs { it[SPLIT_RIGHT_WIDTH] = value.coerceIn(SplitHalfWidthRange) }
 
     suspend fun setFloatingDockPress(value: FloatingDockPress) =
         editPrefs { it[FLOATING_DOCK_PRESS] = value.name }
