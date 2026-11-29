@@ -1072,7 +1072,7 @@
     <string name="backup_dictionary_sort_weight">น้ำหนัก</string>
     <string name="backup_dictionary_sort_z_to_a">Z ถึง A ตัวพิมพ์ใหญ่ก่อน</string>
     <string name="backup_downloads_export_action">บันทึก</string>
-    <string name="backup_downloads_export_subtitle">ไฟล์ซิปเดียวที่คุณเก็บไว้และเปิดบนโทรศัพท์เครื่องถัดไป</string>
+    <string name="backup_downloads_export_subtitle">รวมเป็นไฟล์ซิปเดียวสำหรับเก็บไว้เปิดบนโทรศัพท์เครื่องถัดไป</string>
     <string name="backup_downloads_export_title">บันทึกไฟล์ที่ดาวน์โหลด</string>
     <plurals name="backup_downloads_exported">
         <item quantity="one">บันทึกแล้ว %1$d ไฟล์</item>
@@ -1080,14 +1080,14 @@
     </plurals>
     <string name="backup_downloads_failed">ไม่สามารถดำเนินการให้เสร็จสิ้นได้ ตรวจสอบว่ามีพื้นที่ว่างเพียงพอแล้วลองอีกครั้ง</string>
     <string name="backup_downloads_import_action">เปิด</string>
-    <string name="backup_downloads_import_subtitle">จากไฟล์ซิปที่บันทึกไว้ที่นี่ รีสตาร์ทแป้นพิมพ์หลังจากนั้น</string>
+    <string name="backup_downloads_import_subtitle">จากไฟล์ซิปที่บันทึกไว้ (ควรรีสตาร์ทแป้นพิมพ์หลังจากกู้คืนเสร็จ)</string>
     <string name="backup_downloads_import_title">คืนค่าไฟล์ที่ดาวน์โหลด</string>
     <plurals name="backup_downloads_imported">
         <item quantity="one">กู้คืนแล้ว %1$d ไฟล์ ไม่รวม %2$d ไฟล์ รีสตาร์ทคีย์บอร์ดเพื่อใช้งาน</item>
         <item quantity="other">กู้คืนแล้ว %1$d ไฟล์ ไม่รวม %2$d ไฟล์ รีสตาร์ทคีย์บอร์ดเพื่อใช้งาน</item>
     </plurals>
-    <string name="backup_downloads_info">รายการคำ ชุดของ RIME โมเดลเสียงและ AI รวมถึงไลบรารีฟีเจอร์ สิ่งเหล่านี้จะไม่ถูกรวมในการสำรองข้อมูลเนื่องจากสามารถดาวน์โหลดใหม่ได้และอาจมีขนาดใหญ่ถึงหลายร้อยเมกะไบต์ เก็บไฟล์นี้ไว้หากโทรศัพท์เครื่องใหม่ของคุณอาจไม่สามารถเข้าถึงแหล่งที่มาได้ ไลบรารีจะถูกนำกลับมาใช้ก็ต่อเมื่อตรงกับสิ่งที่แป้นพิมพ์เวอร์ชันนี้ต้องการ</string>
-    <string name="backup_downloads_title">ไฟล์ที่ดาว์โลล์เด้ลแ้ว</string>
+    <string name="backup_downloads_info">รายการคำศัพท์ ชุดข้อมูล RIME โมเดลเสียงและ AI รวมถึงไลบรารีฟีเจอร์ต่างๆ จะไม่ถูกรวมอยู่ในการสำรองข้อมูลปกติ เนื่องจากสามารถดาวน์โหลดใหม่ได้และอาจมีขนาดใหญ่ถึงหลายร้อยเมกะไบต์ ควรสำรองไฟล์ส่วนนี้แยกไว้เผื่อกรณีที่โทรศัพท์เครื่องใหม่ของคุณไม่สามารถเชื่อมต่อเพื่อดาวน์โหลดได้ ทั้งนี้ ไลบรารีจะถูกนำกลับมาใช้งานได้ก็ต่อเมื่อเป็นเวอร์ชันที่ตรงกับความต้องการของแป้นพิมพ์รุ่นนี้เท่านั้น</string>
+    <string name="backup_downloads_title">ไฟล์ที่ดาวน์โหลดแล้ว</string>
     <string name="backup_drive_folder_hint">แอปจะสร้างโฟลเดอร์นี้ ใช้ / สำหรับโฟลเดอร์ย่อย</string>
     <string name="backup_drive_folder_info">ข้อมูลสำรองจะถูกเก็บไว้ในโฟลเดอร์นี้ และคุณสามารถเปิดดูได้ในแอป Drive แอปจะเห็นเฉพาะไฟล์ที่สร้างขึ้นเองเท่านั้น และจะไม่เห็นไฟล์อื่นๆ ของคุณ แอปจะไม่สามารถเห็นโฟลเดอร์ที่ชื่อเดียวกันนี้ที่คุณสร้างขึ้นเอง จึงต้องสร้างโฟลเดอร์ของตนเองขึ้นมา หากต้องการเพิกถอนสิทธิ์นี้ ให้ไปที่บัญชี Google ของคุณและเปิดรายการแอปที่เข้าถึงบัญชีได้</string>
     <string name="backup_drive_folder_label">โฟลเดอร์ใน My Drive</string>
