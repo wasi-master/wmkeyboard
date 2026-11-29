@@ -512,6 +512,32 @@ class SelectionMacrosTest {
     }
 
     @Test
+    fun `X loses its share token and its other trackers, on posts and everywhere else (#1606)`() {
+        for (host in listOf("x.com", "www.x.com", "mobile.x.com", "twitter.com", "mobile.twitter.com")) {
+            assertEquals(
+                "https://$host/getpeid/status/2108263437054751157",
+                SelectionMacros.stripTrackers("https://$host/getpeid/status/2108263437054751157?a=gZJlQNFNrbPEbeiZ3LI"),
+            )
+        }
+        assertEquals("https://x.com/i/web/status/1", SelectionMacros.stripTrackers("https://x.com/i/web/status/1?s=46&a=Z"))
+        assertEquals("https://x.com/u/article/1", SelectionMacros.stripTrackers("https://x.com/u/article/1?a=Z&zz=1"))
+        assertEquals("https://x.com/u/status/1/photo/2", SelectionMacros.stripTrackers("https://x.com/u/status/1/photo/2?a=Z"))
+        assertEquals("https://x.com/getpeid", SelectionMacros.stripTrackers("https://x.com/getpeid?a=Z&cxt=HH&refsrc=email&twclid=2"))
+        assertEquals(
+            "https://x.com/search?q=cats&f=live",
+            SelectionMacros.stripTrackers("https://x.com/search?q=cats&src=typed_query&f=live"),
+        )
+        // What a post box is opened with is not a tracker, and `a` is X's only on X.
+        assertNull(SelectionMacros.stripTrackers("https://x.com/intent/post?text=hi&url=https%3A%2F%2Fexample.com&via=u"))
+        assertNull(SelectionMacros.stripTrackers("https://example.com/status/1?a=1&src=2"))
+        assertNull(SelectionMacros.stripTrackers("https://notx.com/u/status/1?a=1"))
+        assertEquals(
+            "see https://x.com/u/status/1, it's good",
+            SelectionMacros.stripTrackersInText("see https://x.com/u/status/1?a=Zq, it's good"),
+        )
+    }
+
+    @Test
     fun `known pages keep only what opens them and products are cut to their number`() {
         val known = LinkCleaning(rewrites = setOf(LinkRewrite.KNOWN_PAGES))
         assertEquals(

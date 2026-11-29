@@ -579,7 +579,13 @@ object SelectionMacros {
             // Posts and videos whose every parameter is about the share, never
             // about the page (#1470): these keep only what opens them even by
             // default, because nothing a reader needs can be lost.
-            SiteRule(listOf("twitter.com", "x.com"), pathPattern = Regex("""^/[^/]+/status/\d+"""), keep = emptySet(), always = true),
+            // `/i/web/status/1` and an article's link open the same way (#1606).
+            SiteRule(
+                listOf("twitter.com", "x.com"),
+                pathPattern = Regex("""^/(?:i/web|[^/]+)/(?:status|article)/\d+"""),
+                keep = emptySet(),
+                always = true,
+            ),
             SiteRule(listOf("bsky.app"), pathPattern = Regex("""^/profile/[^/]+/post/"""), keep = emptySet(), always = true),
             SiteRule(listOf("threads.net", "threads.com"), pathPattern = Regex("""^/@[^/]+/post/"""), keep = emptySet(), always = true),
             SiteRule(listOf("instagram.com"), pathPattern = Regex("""^/(?:[^/]+/)?(?:p|reels?|tv)/"""), keep = setOf("img_index"), always = true),
@@ -602,7 +608,13 @@ object SelectionMacros {
                 listOf("youtube.com", "youtu.be"),
                 params = setOf("feature", "pp", "kw", "embeds_referring_euri", "embeds_referring_origin", "source_ve_path"),
             ),
-            SiteRule(listOf("twitter.com", "x.com"), params = setOf("s", "t", "cn", "ref_src", "ref_url")),
+            // `a` is the share token Copy link adds since late 2026; the rest are
+            // where a link was seen or clicked. These come off a profile, a
+            // list or a search link too; a search keeps its `q` and `f` (#1606).
+            SiteRule(
+                listOf("twitter.com", "x.com"),
+                params = setOf("a", "s", "t", "cn", "cxt", "src", "refsrc", "ref_src", "ref_url"),
+            ),
             SiteRule(
                 listOf("instagram.com"),
                 params = setOf(
