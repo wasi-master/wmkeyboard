@@ -8,12 +8,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * The tablet expansion, run over every layout the app ships — 22 built in plus
- * 1,259 assets, on both tablet forms with the digit row on and off.
+ * The tablet expansion, run over every layout the app ships, built in or an
+ * asset, on both tablet forms with the digit row on and off.
  *
  * `TabletExpansionTest` pins the arithmetic on grids it builds by hand; this
- * pins it against reality. The transform relocates keys by role across 1,280
- * genuinely different grids — Bengali and Devanagari rows twelve wide, Arabic
+ * pins it against reality. The transform relocates keys by role across
+ * thousands of grids — Bengali and Devanagari rows twelve wide, Arabic
  * and Hebrew right-to-left, five-row Khmer, layouts whose top row already
  * overflows their own grid weight — and the only honest way to know it survives
  * all of them is to run it on all of them.
@@ -56,7 +56,7 @@ class TabletExpansionCorpusTest {
 
     @Test
     fun `the corpus is the whole shipped set`() {
-        assertEquals("built-ins plus hand-authored assets", 39 + 1_270, handAuthored.size)
+        assertEquals("built-ins plus hand-authored assets", 56 + 1_256, handAuthored.size)
         assertTrue(
             "converted Keyman grids are missing from the corpus",
             corpus.size - handAuthored.size > 800,
