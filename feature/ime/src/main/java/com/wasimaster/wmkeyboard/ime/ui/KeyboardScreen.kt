@@ -19635,13 +19635,11 @@ private const val SpaceCursorEdgeLineRepeatMs = 200L
 private const val SpaceSwipeUpTouchpadDp = 80
 
 /**
- * How far sideways a swipe up may drift, as a multiple of how far up it has
- * gone, and still be the swipe up (#1413). Applies once the finger has
- * started upward past the slop: a thumb sweeps an arc, and asking for more
- * up than sideways the whole 80 dp read most thumb swipes as a language or
- * cursor swipe instead.
+ * How far up a finger on the spacebar can roll and still be holding it, where
+ * a swipe up is set (#1413): the swipe distance as it ships, or the user's own
+ * when that is shorter. See [SpaceSwipeUpReader].
  */
-private const val SpaceSwipeUpDriftRatio = 2f
+private const val SpaceHoldStillDp = 12
 
 /**
  * How long the finger that opened the touchpad with a swipe up must rest
@@ -34564,10 +34562,8 @@ private fun Modifier.pointerInputKey(
                     // Where that swipe up came to rest, which is where the pad
                     // starts; the press itself when no swipe up opened it.
                     var padFromY = down.position.y
-                    // Set once the finger has gone up past the slop while more
-                    // up than sideways (#1413): from then on the swipe up
-                    // tolerates the sideways drift of a thumb's arc.
-                    var upStarted = false
+                    // Where this press stands with the swipe up (#1413).
+                    val upReader = SpaceSwipeUpReader(slopPx, swipeUpPx, SpaceHoldStillDp.dp.toPx())
                     var langIndex = enabledLayoutIds.indexOf(currentLayoutId).takeIf { it >= 0 }
                         ?: enabledLayoutIds.indexOf(languageAnchor.value).coerceAtLeast(0)
                     // The stops the language swipe walks: the layouts, plus the
@@ -34940,23 +34936,17 @@ private fun Modifier.pointerInputKey(
                             // same debounce the touchpad waits for.
                             // Or the action bound to the swipe up (competitor gap
                             // list item 3), the same distance, run at the lift.
-                            // Issue #1413: "more up than sideways" holds only
-                            // until the finger is past the slop going up; after
-                            // that the swipe stays a swipe up while its sideways
-                            // drift is under SpaceSwipeUpDriftRatio times the
-                            // climb. One that starts sideways still resolves
-                            // sideways below, as it always did.
-                            val upTravel = -totalDy
-                            if (!upStarted && upTravel > slopPx && upTravel > abs(totalDx)) upStarted = true
-                            val goingUp = if (upStarted) {
-                                abs(totalDx) < upTravel * SpaceSwipeUpDriftRatio
-                            } else {
-                                upTravel > abs(totalDx)
-                            }
+                            // Issue #1413: one that starts sideways still
+                            // resolves sideways below (see [SpaceSwipeUpReader]).
+                            val upRead = upReader.read(totalDx, totalDy)
                             val upPress = textEditing.spaceSwipeUp
                                 .pressedAction(textEditing.spaceSwipeBinding(SpaceSwipeSlot.UP))
-                            if (upPress != null && goingUp) {
-                                if (-totalDy > swipeUpPx) {
+                            val upOpensPad = textEditing.spaceSwipeUp == SpaceSwipeUp.TOUCHPAD
+                            // A finger on its way up is no longer holding the
+                            // key, so what the hold would open stays shut.
+                            if (upReader.climbed && (upPress != null || upOpensPad)) holdJob?.cancel()
+                            if (upPress != null && upRead != SpaceUpRead.ELSEWHERE) {
+                                if (upRead == SpaceUpRead.OPENS) {
                                     if (holdPreviewShown) {
                                         holdPreviewShown = false
                                         setLanguagePreview(null)
@@ -34973,8 +34963,8 @@ private fun Modifier.pointerInputKey(
                                 }
                                 continue
                             }
-                            if (textEditing.spaceSwipeUp == SpaceSwipeUp.TOUCHPAD && goingUp) {
-                                if (upTravel > swipeUpPx) {
+                            if (upOpensPad && upRead != SpaceUpRead.ELSEWHERE) {
+                                if (upRead == SpaceUpRead.OPENS) {
                                     touchpadActivatedAt = change.uptimeMillis
                                     action = SpaceSwipeAction.CURSOR
                                     padVertical = true
@@ -35149,17 +35139,9 @@ private fun Modifier.pointerInputKey(
                             if (movedV) change.consume()
                             // Keep moving while held, up and down (#444): only
                             // against the whole keyboard's top and bottom, as
-                            // a drag off the spacebar is above it at once. A
-                            // band the drag began in does not count, so a
-                            // spacebar in the bottom band never sets it off.
-                            // Nor does a finger that only rolled into the band:
-                            // a spacebar just above it sat a few pixels from
-                            // the edge, and the thumb settling on it sent line
-                            // after line down (#1573). It has to have gone a
-                            // line's travel that way first. After a swipe up
-                            // that is counted from where the swipe came to rest
-                            // as well: one that ended in the top band ran line
-                            // after line up.
+                            // a drag off the spacebar is above it at once, and
+                            // only for a finger that went there on purpose
+                            // (see [spacePadEdgeLine]).
                             val grid = spaceTouchpad?.gridBounds
                             val dirY = if (!padSettling && textEditing.spaceCursorEdgeRepeat && grid != null &&
                                 grid.height > 0f
@@ -35167,14 +35149,9 @@ private fun Modifier.pointerInputKey(
                                 val origin = keyBounds().top
                                 val topEdge = grid.top - origin + touchpadEdgePx
                                 val bottomEdge = grid.bottom - origin - touchpadEdgePx
-                                val y = change.position.y
-                                val upFrom = minOf(down.position.y, padFromY)
-                                val downFrom = maxOf(down.position.y, padFromY)
-                                when {
-                                    y < topEdge && upFrom >= topEdge && upFrom - y >= lineStepPx -> -1
-                                    y > bottomEdge && downFrom <= bottomEdge && y - downFrom >= lineStepPx -> 1
-                                    else -> 0
-                                }
+                                spacePadEdgeLine(
+                                    change.position.y, down.position.y, padFromY, topEdge, bottomEdge, lineStepPx,
+                                )
                             } else {
                                 0
                             }
