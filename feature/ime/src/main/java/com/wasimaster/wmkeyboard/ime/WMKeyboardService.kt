@@ -3953,6 +3953,8 @@ open class WMKeyboardService : InputMethodService() {
         // answer to one it never asked (#135).
         glideSearchOffer = null
         if (_uiState.value.glideSearchChip != null) _uiState.update { it.copy(glideSearchChip = null) }
+        // A shift pressed on that word cycled its case, and no other's.
+        if (composing.isEmpty() && _uiState.value.shiftMidWord) _uiState.update { it.copy(shiftMidWord = false) }
     }
 
     /**
@@ -18301,9 +18303,10 @@ open class WMKeyboardService : InputMethodService() {
                 // The one place a shift is the user's own doing, which is what
                 // Shift+Enter's newline override keys off.
                 shiftPressedByUser = next != ShiftState.OFF,
-                // Pressed with letters already typed: the strip cycles the
+                // Pressed with letters already typed, or with the caret put
+                // back into a word (Telegram 14758): the strip cycles the
                 // word's case rather than following it (#1195, #1422).
-                shiftMidWord = next != ShiftState.OFF && composing.isNotEmpty(),
+                shiftMidWord = next != ShiftState.OFF && (composing.isNotEmpty() || caretWord != null),
             )
         }
     }
@@ -18324,7 +18327,7 @@ open class WMKeyboardService : InputMethodService() {
             it.copy(
                 shiftState = next,
                 shiftPressedByUser = next != ShiftState.OFF,
-                shiftMidWord = next != ShiftState.OFF && composing.isNotEmpty(),
+                shiftMidWord = next != ShiftState.OFF && (composing.isNotEmpty() || caretWord != null),
             )
         }
     }
@@ -33452,7 +33455,9 @@ open class WMKeyboardService : InputMethodService() {
         val typing = composing.isNotEmpty()
         if (_uiState.value.wordComposing != typing) _uiState.update { it.copy(wordComposing = typing) }
         // A word that ended takes its mid-word shift with it (#1422).
-        if (!typing && _uiState.value.shiftMidWord) _uiState.update { it.copy(shiftMidWord = false) }
+        if (!typing && caretWord == null && _uiState.value.shiftMidWord) {
+            _uiState.update { it.copy(shiftMidWord = false) }
+        }
         // The smart punctuation key reads the word being typed too, so it is
         // right when the sentence's last word is done and the mark is next.
         schedulePunctuationGuess()
@@ -34722,6 +34727,23 @@ open class WMKeyboardService : InputMethodService() {
         serviceScope.launch(Dispatchers.IO) { phoneticPickStore.save() }
     }
 
+    /**
+     * The end of a strip tap that only changed the case of the word the caret
+     * is in. The same word, so there is no pick to learn or to count, except
+     * that one put into small letters drops the capitals remembered for it,
+     * as it does when the Shift key re-cases it.
+     */
+    private fun finishCaretRecase(word: String) {
+        consumeShift()
+        revision = null
+        lastRevertible = null
+        clearSwapOffer()
+        _uiState.update {
+            it.copy(suggestions = emptyList(), emojiSuggestions = emptyList(), octopus = emptyMap())
+        }
+        forgetCapitalsLowered(word)
+    }
+
     fun onSuggestionTapped(suggestion: String) {
         if (takeHomophone(suggestion)) return
         noSpaceEndToArm()
@@ -34847,7 +34869,26 @@ open class WMKeyboardService : InputMethodService() {
             // word's end — to change nothing, and it would count as a pick
             // that teaches the word it was already spelling. Take the strip
             // down instead, the same as any other pick leaves it.
-            if (suggestion == caret.word) {
+            //
+            // Unless Shift has put its chip in another case: then the tap is
+            // there to re-case the word (Telegram 14758).
+            val overSelection = caret.tail.isEmpty() && expectedSelEnd > expectedSelStart &&
+                ic.getSelectedText(0)?.toString() == caret.word
+            // Cased like the chip the user is looking at, the same as a pick
+            // that lands at the caret, and under it like the word being
+            // replaced, whose capital the live shift state can no longer
+            // account for (#212). Read before [clearCaretWord], which ends the
+            // shift that cycles the case.
+            val replacement = _uiState.value.chipCase(
+                suggestion,
+                caseLike(
+                    suggestion,
+                    spelledCaseModel(caret.word, wordOpensSentence(ic, if (overSelection) 0 else caret.head.length)),
+                    _uiState.value.language.letterCaseIsSpelling,
+                ),
+            )
+            val recased = suggestion == caret.word
+            if (recased && replacement == caret.word) {
                 clearCaretWord()
                 _uiState.update {
                     it.copy(suggestions = emptyList(), emojiSuggestions = emptyList(), octopus = emptyMap())
@@ -34862,21 +34903,15 @@ open class WMKeyboardService : InputMethodService() {
             // goes in over the selection, which is what a commit does with
             // one, and the splice below — which reads around a collapsed
             // caret — would read the wrong text.
-            if (caret.tail.isEmpty() && expectedSelEnd > expectedSelStart &&
-                ic.getSelectedText(0)?.toString() == caret.word
-            ) {
-                val replacement = displayCaseForShift(
-                    caseLike(
-                        suggestion,
-                        spelledCaseModel(caret.word, wordOpensSentence(ic, 0)),
-                        _uiState.value.language.letterCaseIsSpelling,
-                    ),
-                    _uiState.value.shiftState,
-                )
+            if (overSelection) {
                 val spacing = splicedPickSpacing(ic.getTextAfterCursor(1, 0)?.firstOrNull())
                 ic.commitText(replacement + spacing.tail, spacing.caretOffset)
                 armSplicedPickSpace(spacing)
                 invalidateExpectedSelection()
+                if (recased) {
+                    finishCaretRecase(replacement)
+                    return
+                }
                 recordStat { onWordsCommitted(1, System.currentTimeMillis()) }
                 consumeShift()
                 revision = null
@@ -34908,19 +34943,6 @@ open class WMKeyboardService : InputMethodService() {
                 refreshSuggestions()
                 return
             }
-            // Cased like the chip the user is looking at, the same as a pick
-            // that lands at the caret — and, under it, like the word being
-            // replaced, whose capital the live shift state can no longer
-            // account for (#212).
-            val replacement =
-                displayCaseForShift(
-                    caseLike(
-                        suggestion,
-                        spelledCaseModel(caret.word, wordOpensSentence(ic, head.length)),
-                        _uiState.value.language.letterCaseIsSpelling,
-                    ),
-                    _uiState.value.shiftState,
-                )
             val spacing = splicedPickSpacing(afterWord.getOrNull(tail.length))
             ic.beginBatchEdit()
             ic.deleteSurroundingText(head.length, tail.length)
@@ -34928,6 +34950,13 @@ open class WMKeyboardService : InputMethodService() {
             ic.endBatchEdit()
             armSplicedPickSpace(spacing)
             invalidateExpectedSelection()
+            if (recased) {
+                glideReadings.onReplaced(
+                    wordStart, wordStart + caret.word.length, replacement.length + spacing.tail.length,
+                )
+                finishCaretRecase(replacement)
+                return
+            }
             recordStat { onWordsCommitted(1, System.currentTimeMillis()) }
             consumeShift()
             // Deliberately picked, so it is learned like any other pick — the
@@ -35122,9 +35151,9 @@ open class WMKeyboardService : InputMethodService() {
         // since spent — auto-capitalize's above all (#212).
         noteScriptPick(suggestion)
         val committed = _uiState.value.let { state ->
-            val cased = displayCaseForShift(
+            val cased = state.chipCase(
+                suggestion,
                 caseLike(suggestion, replacedWord?.takeIf { gestureWordShifted }, state.language.letterCaseIsSpelling),
-                state.shiftState,
             )
             // An English word picked on a layout with no case of its own opens
             // a sentence with a capital the way a committed one does.
@@ -35399,11 +35428,7 @@ open class WMKeyboardService : InputMethodService() {
         val spaced = autoSpace && spaceToStepOver(after)
         val deferSpace = autoSpace && !spaced && markHugsCaretWord(after)
         val tail = if (autoSpace && !spaced && !deferSpace) " " else ""
-        val committed = if (state.shiftCyclesCase()) {
-            cycleCaseForShift(word, state.shiftState)
-        } else {
-            displayCaseForShift(word, state.shiftState)
-        }
+        val committed = state.chipCase(word)
         ic.commitText(lead + committed + tail, pickCaretOffset(spaced))
         if (tail.isNotEmpty()) {
             // The keyboard's own space, so a mark typed next takes it back and

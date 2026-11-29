@@ -20,6 +20,24 @@ class ShiftCaseTest {
         assertEquals("", displayCaseForShift("", ShiftState.ON))
     }
 
+    @Test fun aTapTypesTheCaseItsChipShows() {
+        // Telegram 14758: Shift pressed on a word already typed cycles the
+        // chips, and the tap has to type the form on the chip.
+        val cycling = KeyboardUiState(
+            shiftState = ShiftState.ON,
+            shiftPressedByUser = true,
+            shiftMidWord = true,
+        )
+        assertEquals("Hello", cycling.chipCase("hello"))
+        assertEquals("hello", cycling.chipCase("Hello"))
+        // The word it replaces has no say: the shift was pressed for this.
+        assertEquals("hello", cycling.chipCase("Hello", cased = "HELLO"))
+        // A shift for the next letter only ever adds capitals.
+        val armed = cycling.copy(shiftMidWord = false)
+        assertEquals("Hello", armed.chipCase("Hello"))
+        assertEquals("Can", armed.copy(shiftState = ShiftState.OFF).chipCase("can", cased = "Can"))
+    }
+
     @Test fun aPickInheritsTheCapitalOfTheWordItReplaces() {
         // Issue #212: glide "van" at the start of a sentence, take "can" off
         // the strip. Auto-capitalize wrote the capital and the commit spent

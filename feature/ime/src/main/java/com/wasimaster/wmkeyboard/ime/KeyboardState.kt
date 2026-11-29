@@ -122,7 +122,16 @@ fun cycleCaseForShift(word: String, shift: ShiftState): String {
  * that for "already UPPER" turned every suggestion lower case (#1422).
  */
 fun KeyboardUiState.shiftCyclesCase(): Boolean =
-    wordComposing && shiftMidWord && shiftPressedByUser && shiftState != ShiftState.OFF
+    shiftMidWord && shiftPressedByUser && shiftState != ShiftState.OFF
+
+/**
+ * [word] as its chip on the strip reads it under this shift, which is what a
+ * tap on the chip has to type. [cased] is the word with the capitals of the
+ * one it replaces ([caseLike]); a shift that cycles the case answers for the
+ * capitals by itself.
+ */
+fun KeyboardUiState.chipCase(word: String, cased: String = word): String =
+    if (shiftCyclesCase()) cycleCaseForShift(word, shiftState) else displayCaseForShift(cased, shiftState)
 
 fun displayCaseForShift(word: String, shift: ShiftState): String {
     if (word.isEmpty() || '@' in word) return word
