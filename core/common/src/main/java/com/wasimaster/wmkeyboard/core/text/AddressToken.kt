@@ -39,6 +39,9 @@ object AddressToken {
     /** Marks that sit inside an address without ending it. */
     const val IN_WORD = "./:_-?=&#%@~+"
 
+    /** The marks one of which every address holds: a host's dot, an email's "@", a scheme's colon. */
+    private const val TELLING = ".@:"
+
     /** Marks an address token does not end on: they close the sentence it sits in. */
     private const val PROSE_ENDS = ".:?"
 
@@ -98,6 +101,22 @@ object AddressToken {
         while (end > 0 && run[end - 1] in PROSE_ENDS) end--
         if (caret > end) return false
         return isAddress(run.substring(0, end))
+    }
+
+    /**
+     * Whether letters typed at a caret with [before] and [after] around it could
+     * still make [caretIn] true. Every address holds a dot, an "@" or a colon,
+     * and letters add none of them, so while the run of token characters the
+     * caret touches has none on either side, no letter typed there makes one.
+     * The keyboard asks this once a word, so an ordinary word's text is read
+     * once and not again for each of its letters.
+     */
+    fun couldForm(before: CharSequence, after: CharSequence): Boolean {
+        var i = before.length - 1
+        while (i >= 0 && isTokenChar(before[i])) if (before[i--] in TELLING) return true
+        var j = 0
+        while (j < after.length && isTokenChar(after[j])) if (after[j++] in TELLING) return true
+        return false
     }
 
     /** Whether [token], taken whole, is an address under the rule above. */

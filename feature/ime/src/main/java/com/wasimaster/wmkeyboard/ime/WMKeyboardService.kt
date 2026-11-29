@@ -2512,6 +2512,10 @@ open class WMKeyboardService : InputMethodService() {
         // which the engine's suggestions already follow (#1422).
         if (_uiState.value.shiftMidWord) _uiState.update { it.copy(shiftMidWord = false) }
         if (composing.isEmpty()) {
+            // Nor is anything known yet about the text around a new word.
+            addressWord = null
+            addressFreeWord = null
+            cleanStartWord = null
             // A new reading is read afresh for where it sits (#973).
             hiddenReadingCaret = -1
             val state = _uiState.value
@@ -11383,6 +11387,12 @@ open class WMKeyboardService : InputMethodService() {
     private var gluedCheckedAt = -1
 
     /**
+     * The buffer known to start a word of its own, with no word character in
+     * front of it, so [commitComposing] need not read the field to find out.
+     */
+    private var cleanStartWord: StringBuilder? = null
+
+    /**
      * The caret offset just behind a space this keyboard committed, taken from
      * that commit's own echo, or -1. A word whose composing region starts here
      * starts after a space, so [absorbGluedWord] has nothing to look for and
@@ -11431,13 +11441,20 @@ open class WMKeyboardService : InputMethodService() {
      */
     private fun absorbGluedWord(selStart: Int, selEnd: Int, candidatesStart: Int, candidatesEnd: Int) {
         if (composing.isEmpty() || candidatesStart < 0 || selStart != selEnd || selEnd != candidatesEnd) return
-        if (candidatesStart == gluedCheckedAt) return
-        // Started right behind the keyboard's own space: not glued to anything,
-        // and known without asking the editor (see [ownSpaceEndsAt]).
-        if (candidatesStart == ownSpaceEndsAt) {
+        // Started right behind the keyboard's own space, or at the start of the
+        // field, which is every search: not glued to anything, and known
+        // without asking the editor (see [ownSpaceEndsAt]). The question would
+        // reach it as it starts filtering for the first letter (#1595).
+        if (candidatesStart == 0 || candidatesStart == ownSpaceEndsAt) {
             gluedCheckedAt = candidatesStart
+            // The length says this echo is this word's, not an older one's.
+            if (candidatesEnd - candidatesStart == composing.length) cleanStartWord = composing
             return
         }
+        if (candidatesStart == gluedCheckedAt) return
+        // Busy with the letter it was just given: one of the word's next
+        // echoes asks instead, and the commit looks for itself either way.
+        if (stallGuard?.busy == true) return
         val state = _uiState.value
         if (state.composer.isTransliterating || state.layouts.ambiguousKeys ||
             !state.resumesWords || duetWord.active || inlineEmojiQuery() != null || fancyOutputStyle(state) != null ||
@@ -11458,6 +11475,7 @@ open class WMKeyboardService : InputMethodService() {
             // The ordinary case, a word started after a space: settled for
             // this word with the one read.
             gluedCheckedAt = candidatesStart
+            if (text.length == composing.length) cleanStartWord = composing
             return
         }
         // Only now the whole-text read that proves the echo is live, since
@@ -20446,7 +20464,7 @@ open class WMKeyboardService : InputMethodService() {
      * [newSelStart] is the caret offset the field just reported, used to place
      * the composing region.
      */
-    private fun restartSuggestionsAtCursor(ic: InputConnection, newSelStart: Int) {
+    private fun restartSuggestionsAtCursor(ic: InputConnection, newSelStart: Int, fieldAnswered: Boolean = false) {
         // The letter a cluster-shaping layout just typed, if this is its echo
         // (#1309); spent here whatever this update turns out to be.
         val typedKey = clusterKeyTyped?.takeIf { SystemClock.uptimeMillis() - clusterKeyTypedAt < CLUSTER_KEY_ECHO_MS }
@@ -20553,6 +20571,19 @@ open class WMKeyboardService : InputMethodService() {
                     restartSuggestionsAtCursor(settled, expectedSelStart)
                 }
             }
+        }
+        // Everything above is the keyboard's own bookkeeping; from here the
+        // field is read, up to three times over. One that has lately been slow
+        // to answer is doing something with the edit this update came from (a
+        // search box filtering its list after a clear), so it is waited for
+        // off the main thread and read once it is free (#1595). Not for a key
+        // whose echo has to be known by name.
+        if (!fieldAnswered && !scrubbing && typedKey == null && stallGuard?.busy == true) {
+            // Still where No space left it, for the second look (#867).
+            if (glueNextWord) glueCaret = newSelStart
+            resumeOnceFieldAnswers(ic)
+            refreshSmartSuggestion()
+            return
         }
         // No resume while a panel owns the screen: a word re-armed as
         // composing behind an open Grammar/AI/Translate panel hijacks that
@@ -20717,6 +20748,24 @@ open class WMKeyboardService : InputMethodService() {
         }
         noteNumberRun(ic, cached)
         refreshSuggestions()
+    }
+
+    /**
+     * [restartSuggestionsAtCursor] once the app behind [ic] has caught up. A
+     * read is answered only after every edit sent before it, so any read says
+     * when that is, and this one waits for it on another thread. Dropped when
+     * a word has been started meanwhile, and by the next caret update, which
+     * starts its own ([caretSettleJob]).
+     */
+    private fun resumeOnceFieldAnswers(ic: InputConnection) {
+        caretSettleJob = serviceScope.launch {
+            withContext(Dispatchers.IO) { ic.getTextBeforeCursor(1, 0) }
+            caretSettleJob = null
+            val settled = currentInputConnection ?: return@launch
+            if (composing.isEmpty() && expectedSelStart >= 0 && expectedSelStart == expectedSelEnd) {
+                restartSuggestionsAtCursor(settled, expectedSelStart, fieldAnswered = true)
+            }
+        }
     }
 
     /**
@@ -24587,7 +24636,10 @@ open class WMKeyboardService : InputMethodService() {
         // Read once for both tests below: far enough back for a whole address.
         // A URL bar autocorrect was asked into (#1483) reads it too, so the
         // piece of an address below is still left as typed there.
-        val behind = if (state.correctsWords && !state.composer.isTransliterating) {
+        // Not read for a word already known to be neither, which is most of
+        // them: this waits for the app to finish with the word's last letter.
+        val knownPlain = addressFreeWord === composing && cleanStartWord === composing
+        val behind = if (!knownPlain && state.correctsWords && !state.composer.isTransliterating) {
             ic.getTextBeforeCursor(maxOf(AddressToken.LOOKBACK, fieldText.length + ELISION_LOOKBACK), 0)
         } else {
             null
@@ -33048,18 +33100,109 @@ open class WMKeyboardService : InputMethodService() {
 
     private fun refreshSuggestions() = trace(ImeTrace.REFRESH_SUGGESTIONS) { refreshStrip() }
 
+    /** The check in flight for [caretAtAddress], and the buffer it is about. */
+    private var addressJob: Job? = null
+    private var addressJobWord: StringBuilder? = null
+
+    /** The caret or the word has moved on since the check in flight read the field. */
+    private var addressCheckOwed = false
+
+    /** The buffer whose caret the last answer put in an address. */
+    private var addressWord: StringBuilder? = null
+
     /**
-     * Whether the caret sits in a web or email address ([AddressToken.caretIn]).
-     * The text after the caret is read only when the one before it could be
-     * part of one, so typing prose costs one short read.
+     * The buffer found to have nothing an address is made of around it
+     * ([AddressToken.couldForm]), which letters cannot change: the rest of the
+     * word is typed without asking again. Dropped, like [addressWord], when a
+     * buffer gets its first letter ([appendComposing]), since an emptied one
+     * can be filled again somewhere else.
      */
-    private fun caretInAddress(state: KeyboardUiState): Boolean {
-        if (state.layouts.ambiguousKeys) return false
-        val ic = currentInputConnection ?: return false
-        val before = ic.getTextBeforeCursor(AddressToken.LOOKBACK, 0) ?: return false
-        if (before.isEmpty() || !AddressToken.isTokenChar(before[before.length - 1])) return false
-        val after = ic.getTextAfterCursor(ADDRESS_AFTER_LOOKAHEAD, 0) ?: ""
-        return AddressToken.caretIn(before, after)
+    private var addressFreeWord: StringBuilder? = null
+
+    /**
+     * Whether the caret sits in a web or email address ([AddressToken.caretIn]),
+     * as of the field's last answer.
+     *
+     * This is asked on every letter, straight after that letter's own edit, so
+     * the field answers only once its app has dealt with the letter. In a
+     * search box that is filtering a whole list. Read here, on the main
+     * thread, it held the key's animation, its haptics and the next touch for
+     * as long as the app took, once or twice a letter (#1595). So the field is
+     * asked off the main thread, once for an ordinary word, and the strip
+     * follows the answer when it comes. Until then the previous answer for the
+     * same buffer stands, so the strip does not blink inside an address.
+     *
+     * The commit never relies on this: it reads for itself whether the word it
+     * ends is a piece of an address, unless it is the [addressFreeWord].
+     */
+    private fun caretAtAddress(state: KeyboardUiState): Boolean {
+        if (state.layouts.ambiguousKeys) {
+            addressJob?.cancel()
+            return false
+        }
+        val word = composing
+        if (word.isNotEmpty() && addressFreeWord === word) return false
+        checkAddress(word)
+        return addressWord === word
+    }
+
+    /** One check at a time for [word]; a change during one is read after it, not beside it. */
+    private fun checkAddress(word: StringBuilder) {
+        addressCheckOwed = true
+        if (addressJob?.isActive == true && addressJobWord === word) return
+        addressJob?.cancel()
+        addressJobWord = word
+        addressJob = serviceScope.launch {
+            while (addressCheckOwed) {
+                addressCheckOwed = false
+                val ic = currentInputConnection ?: return@launch
+                val (before, after) = withContext(Dispatchers.IO) { runCatching { textForAddress(ic) }.getOrNull() }
+                    ?: return@launch
+                if (composing !== word) return@launch
+                val touching = before.isNotEmpty() && AddressToken.isTokenChar(before[before.length - 1])
+                if (word.isNotEmpty() && touching && !AddressToken.couldForm(before, after)) {
+                    addressFreeWord = word
+                    noteAddress(word, false)
+                    return@launch
+                }
+                if (!addressCheckOwed) noteAddress(word, touching && AddressToken.caretIn(before, after))
+            }
+        }
+    }
+
+    /**
+     * The text on both sides of the caret that an address could reach over, or
+     * null from a field that will not say. Blocking. The text after the caret
+     * is read only when the one before it could be part of an address.
+     */
+    private fun textForAddress(ic: InputConnection): Pair<CharSequence, CharSequence>? {
+        val before = ic.getTextBeforeCursor(AddressToken.LOOKBACK, 0) ?: return null
+        if (before.isEmpty() || !AddressToken.isTokenChar(before[before.length - 1])) return before to ""
+        return before to (ic.getTextAfterCursor(ADDRESS_AFTER_LOOKAHEAD, 0) ?: "")
+    }
+
+    /** The field's answer for [word]: takes the strip down, or builds the one that was held back. */
+    private fun noteAddress(word: StringBuilder, inAddress: Boolean) {
+        val held = addressWord === word
+        addressWord = if (inAddress) word else null
+        when {
+            // A swipe since the question was asked put its own words up.
+            inAddress && lastGestureWord == null -> clearStripInAddress()
+            !inAddress && held -> refreshSuggestions()
+        }
+    }
+
+    private fun clearStripInAddress() {
+        suggestionJob?.cancel()
+        resolutionJob?.cancel()
+        pendingResolution = null
+        _uiState.update {
+            if (it.suggestions.isEmpty() && it.emojiSuggestions.isEmpty() && it.octopus.isEmpty()) {
+                it
+            } else {
+                it.copy(suggestions = emptyList(), emojiSuggestions = emptyList(), octopus = emptyMap())
+            }
+        }
     }
 
     private fun refreshStrip() {
@@ -33153,17 +33296,8 @@ open class WMKeyboardService : InputMethodService() {
         // A word holding one of the active mode's in-word characters (a Tasker
         // variable, gap list item 34) is the same: a name, not a word, so the
         // strip offers nothing a tap could swap it for.
-        if (caretInAddress(state) || holdsModeWordChar(composing, state.settings.autoText.wordChars)) {
-            suggestionJob?.cancel()
-            resolutionJob?.cancel()
-            pendingResolution = null
-            _uiState.update {
-                if (it.suggestions.isEmpty() && it.emojiSuggestions.isEmpty() && it.octopus.isEmpty()) {
-                    it
-                } else {
-                    it.copy(suggestions = emptyList(), emojiSuggestions = emptyList(), octopus = emptyMap())
-                }
-            }
+        if (caretAtAddress(state) || holdsModeWordChar(composing, state.settings.autoText.wordChars)) {
+            clearStripInAddress()
             return
         }
 
@@ -61478,6 +61612,10 @@ open class WMKeyboardService : InputMethodService() {
         // ever hears the key events we send it, so let the key keep firing and
         // let the terminal decide when there is nothing left.
         if (isNullField()) return true
+        // Asked before every repeat of a held backspace. A busy field's last
+        // reported caret answers that without waiting for it (#1595); it is
+        // asked outright again once the caret is reported at the start.
+        if (expectedSelStart > 0 && stallGuard?.busy == true) return true
         // A null answer means the editor can't say — keep deleting rather
         // than stopping a working backspace; only a definite "" stops it.
         val before = ic.getTextBeforeCursor(1, 0) ?: return true
@@ -67992,6 +68130,13 @@ open class WMKeyboardService : InputMethodService() {
         // capital. That one is answered from the EditorInfo, with no read.
         val capCharacters = capsModeFlags(currentInputEditorInfo?.inputType ?: 0) and
             InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS != 0
+        shiftCapsJob?.cancel()
+        if (!caretAfterLetter && !capCharacters && knownCaps == null && state.script.hasLetterCase &&
+            stallGuard?.busy == true
+        ) {
+            refreshShiftOnceFieldAnswers(caretMoved)
+            return
+        }
         val target = if (caretAfterLetter && !capCharacters) {
             ShiftState.OFF
         } else {
@@ -68006,6 +68151,28 @@ open class WMKeyboardService : InputMethodService() {
                     target == ShiftState.OFF ->
                     it.copy(shiftState = ShiftState.OFF, shiftPressedByUser = false)
                 else -> it
+            }
+        }
+    }
+
+    /** The caps question a busy field is being asked; see [refreshShiftOnceFieldAnswers]. */
+    private var shiftCapsJob: Job? = null
+
+    /**
+     * [refreshShiftForContext] with the field's caps mode asked for off the
+     * main thread, for a field that is slow to answer (#1595). The answer is
+     * for the caret it was asked at, and for a shift nobody has touched since.
+     */
+    private fun refreshShiftOnceFieldAnswers(caretMoved: Boolean) {
+        val ic = currentInputConnection ?: return
+        val asked = capsModeFlags(currentInputEditorInfo?.inputType ?: return)
+        val start = expectedSelStart
+        val end = expectedSelEnd
+        val shift = _uiState.value.shiftState
+        shiftCapsJob = serviceScope.launch {
+            val caps = withContext(Dispatchers.IO) { ic.getCursorCapsMode(asked) }
+            if (expectedSelStart == start && expectedSelEnd == end && _uiState.value.shiftState == shift) {
+                refreshShiftForContext(knownCaps = caps, caretMoved = caretMoved)
             }
         }
     }
@@ -69244,7 +69411,7 @@ open class WMKeyboardService : InputMethodService() {
         /** Non-alphanumeric characters that are part of an email token. */
         private const val EMAIL_TOKEN_EXTRA = "._%+-@"
 
-        /** Characters [caretInAddress] reads past the caret for the rest of an address it sits in. */
+        /** Characters [textForAddress] reads past the caret for the rest of an address it sits in. */
         private const val ADDRESS_AFTER_LOOKAHEAD = 128
 
         /**

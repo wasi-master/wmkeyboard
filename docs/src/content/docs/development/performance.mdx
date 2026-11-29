@@ -42,6 +42,15 @@ The strip's passes run on `typingLane` (one thread), glide decodes on `glideLane
 
 The key preview bubbles come from a pool of four permanently composed bubbles (`BubblePool`), so a press recomposes a bubble that is already there rather than composing and disposing one. A fifth simultaneous bubble falls back to the old per-press composition.
 
+### Reading the field
+
+`getTextBeforeCursor` and the other reads on `InputConnection` block the thread that makes them until the app answers, and the app answers only after it has handled every edit sent before the read. After a letter typed into a search box, that includes filtering the list. A read made on the main thread right after an edit therefore holds the key's animation, its haptics and the next touch for as long as the app takes, and no keyboard profile shows where the time went: the main thread is simply waiting.
+
+- Nothing a letter needs for its own edit may read the field on the main thread. What is only for the strip or a chip reads it on another thread and follows the answer. `caretAtAddress` is an example: it asks once for an ordinary word, because letters alone never turn one into an address (`AddressToken.couldForm`).
+- Work out the answer from what the keyboard already knows where that's possible. A composing region that starts at 0 or right after the keyboard's own space has no word in front of it.
+- Every read goes through `FieldStallGuard`. A read of 40 ms or more makes the field `busy` for five seconds. While it is, what follows a caret update (resuming the word at the caret, working out the shift) waits for the app on another thread first. A read of a second or more counts as a stall, and reads are skipped for up to three seconds, until the app reports a selection made after the stall.
+- The settings app's own fields share the keyboard's main thread, so any work a screen does per letter delays the next key. A screen that searches a list should search it off the main thread, once typing has paused. The word lists do this with `WordListSearch`.
+
 ## Where did a frame go?
 
 ```sh

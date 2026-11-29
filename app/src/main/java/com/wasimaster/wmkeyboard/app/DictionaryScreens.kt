@@ -63,6 +63,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.mutableIntStateOf
@@ -70,6 +73,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import android.widget.Toast
@@ -80,6 +84,8 @@ import com.wasimaster.wmkeyboard.R
 import com.wasimaster.wmkeyboard.common.R as CommonR
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import androidx.compose.ui.text.font.FontFamily
 import com.wasimaster.wmkeyboard.core.util.readTextCapped
 import kotlinx.coroutines.withContext
@@ -127,6 +133,16 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 private const val DICTIONARY_SEARCH_THRESHOLD = 12
 /** Rows the word lists draw per page; the next page is a tap away. */
 private const val WORD_LIST_PAGE = 100
+
+/**
+ * Rows a search draws first. Every result is a new list, composed in one go on
+ * the thread the keyboard types on, and more than a screenful of it is not
+ * looked at before the next letter narrows it.
+ */
+private const val WORD_SEARCH_PAGE = 25
+
+/** How long the typing rests before a word list is searched again. */
+private const val WORD_SEARCH_REST_MS = 200L
 /** The "Show N more" row at the foot of a paged word list. */
 /**
  * The shortcuts given to personal-dictionary words (#1343), by the word they
@@ -435,7 +451,8 @@ internal fun DictionarySettings(repository: SettingsRepository, settings: LiveSe
     // The lexicon holds up to 10,000 words and used to render as one flat
     // count-sorted list, which made finding a single word to delete a scroll
     // through everything the keyboard has ever learned.
-    var query by remember { mutableStateOf("") }
+    val box = rememberWordListSearch()
+    val search = box.settled
     // The shortcuts given to words (#1343), which live in the snippets'
     // "Personal dictionary" folder: read back here so a word can be found by
     // its shortcut, and the words that have one listed on their own. Read
@@ -444,10 +461,8 @@ internal fun DictionarySettings(repository: SettingsRepository, settings: LiveSe
         value = withContext(Dispatchers.IO) { dictionaryShortcuts(context) }
     }
     var onlyShortcuts by remember { mutableStateOf(false) }
-    var regex by rememberSaveable { mutableStateOf(false) }
-    val search = remember(query, regex) { WordSearch(query, regex) }
-    if (words.size > DICTIONARY_SEARCH_THRESHOLD || query.isNotEmpty() || shortcuts.isNotEmpty()) {
-        WordSearchField(query, { query = it }, regex, { regex = it }, search.invalid)
+    if (words.size > DICTIONARY_SEARCH_THRESHOLD || box.typed || shortcuts.isNotEmpty()) {
+        WordSearchField(box)
     }
     // The list's order (#194): a key, and under it a button that names the
     // direction and reverses it. The direction is not a second press on the
@@ -535,30 +550,31 @@ internal fun DictionarySettings(repository: SettingsRepository, settings: LiveSe
         sortedFrom = list to withContext(Dispatchers.Default) { sortDictionaryWords(list, sort, born) }
     }
     val sorted = sortedFrom?.second.orEmpty()
-    val sortedNow = sortedFrom?.first === words
-    val shown = remember(sorted, search, filter, langs, shortcuts, onlyShortcuts) {
-        val inLanguage = filter?.let { f -> sorted.filter { langs[it.first] == f.languageId } } ?: sorted
-        val inShortcuts = if (onlyShortcuts) inLanguage.filter { shortcuts.containsKey(it.first.lowercase()) } else inLanguage
-        // A search finds a word by its shortcut too (#1343).
-        if (search.empty) {
-            inShortcuts
-        } else {
-            inShortcuts.filter { (word, _) ->
-                search.matches(word) || shortcuts[word.lowercase()].orEmpty().any { search.matches(it) }
-            }
+    // Searched and filtered off the main thread for the same reason, and
+    // another: the keyboard types on it too, so the pass over every word was
+    // a stall in the typing that asked for it (#1595). What was found stays up
+    // while the next search runs.
+    val asked = remember(sorted, search, filter, langs, shortcuts, onlyShortcuts) { Any() }
+    var found by remember { mutableStateOf<FoundWords?>(null) }
+    LaunchedEffect(asked) {
+        val language = filter
+        val matches = withContext(Dispatchers.Default) {
+            findDictionaryWords(sorted, search, language, langs, shortcuts, onlyShortcuts)
         }
+        found = FoundWords(asked, Triple(search, sort, language), matches)
     }
+    val shown = found?.words.orEmpty()
     if (words.isEmpty()) {
         CaptionText(stringResource(R.string.backup_dictionary_empty))
-    } else if (shown.isEmpty() && sortedNow) {
-        CaptionText(stringResource(R.string.backup_dictionary_no_matches, query))
+    } else if (shown.isEmpty() && sortedFrom?.first === words && found?.asked === asked) {
+        CaptionText(stringResource(R.string.backup_dictionary_no_matches, search.query))
     }
     // Drawn in pages. The screen is not a lazy list (see WmScreen), so every
     // row here is composed at once, and a dictionary of thousands of words
-    // ran the app out of memory on the way in (#75). Keyed on the query and
+    // ran the app out of memory on the way in (#75). Keyed on the search and
     // not on the list: a new search starts over at page one, but deleting or
     // respelling a word must not fold everything the user had expanded (#85).
-    var visible by remember(query, sort, filter) { mutableIntStateOf(WORD_LIST_PAGE) }
+    var visible by remember(found?.view) { mutableIntStateOf(found?.view?.first?.firstPage ?: WORD_LIST_PAGE) }
     SettingsGroup {
         for ((word, count) in shown.take(visible)) {
             // Keyed on the spelling, so a word deleted or added opens and
@@ -876,6 +892,36 @@ internal fun DictionarySettings(repository: SettingsRepository, settings: LiveSe
 }
 
 /**
+ * The words a search of the personal dictionary shows. [asked] is the question
+ * they answer, so "no matches" is only said about the one on screen, and
+ * [view] is the part of it that starts the list over at its first page.
+ */
+private class FoundWords(
+    val asked: Any,
+    val view: Triple<WordSearch, DictionarySort, LanguageFilter?>,
+    val words: List<Pair<String, Int>>,
+)
+
+/** [sorted] as the search box and the chips narrow it. A pass over every word: not for the main thread. */
+private fun findDictionaryWords(
+    sorted: List<Pair<String, Int>>,
+    search: WordSearch,
+    language: LanguageFilter?,
+    langs: Map<String, String>,
+    shortcuts: Map<String, List<String>>,
+    onlyShortcuts: Boolean,
+): List<Pair<String, Int>> {
+    val inLanguage = if (language == null) sorted else sorted.filter { langs[it.first] == language.languageId }
+    val inShortcuts = if (onlyShortcuts) inLanguage.filter { shortcuts.containsKey(it.first.lowercase()) } else inLanguage
+    if (search.empty) return inShortcuts
+    // A search finds a word by its shortcut too (#1343).
+    return inShortcuts.filter { (word, _) ->
+        search.matches(word) ||
+            (shortcuts.isNotEmpty() && shortcuts[word.lowercase()].orEmpty().any { search.matches(it) })
+    }
+}
+
+/**
  * The [words] a word list already holds (#981), so the personal dictionary's
  * copy adds nothing but its count: the downloaded or bundled list of the
  * word's language, or one of its imported lists. A word filed under no
@@ -1026,7 +1072,7 @@ private fun PickWordsDialog(
  * lone "i" in a list of thousands. A pattern that does not parse matches
  * nothing, and [invalid] says so under the box.
  */
-private class WordSearch(query: String, private val regex: Boolean) {
+private class WordSearch(val query: String, val regex: Boolean) {
     private val needle = query.trim()
     private val lower = needle.lowercase()
     private val pattern: Regex? =
@@ -1040,17 +1086,55 @@ private class WordSearch(query: String, private val regex: Boolean) {
         regex -> pattern?.containsMatchIn(text) == true
         else -> lower in text.lowercase()
     }
+
+    /** Rows the list opens on under this search. */
+    val firstPage: Int get() = if (empty) WORD_LIST_PAGE else WORD_SEARCH_PAGE
+}
+
+/**
+ * A word list's search box, and the search the list under it is drawn for.
+ *
+ * The two are apart because the keyboard types on the thread these rows are
+ * composed on, and the rows are not lazy (see [WmScreen]). A list that
+ * followed the box letter by letter recomposed every row on screen, or swapped
+ * all of them for others, between one key and the next, and the keyboard
+ * missed its frames and buzzed late (#1595). So only [WordSearchField] reads
+ * [query], and the list reads [settled], which follows once the typing rests.
+ */
+@Stable
+private class WordListSearch(regexOn: MutableState<Boolean>) {
+    var query by mutableStateOf("")
+    var regex by regexOn
+
+    /** What the list shows. An emptied box is followed at once. */
+    var settled by mutableStateOf(WordSearch("", regexOn.value))
+
+    /** Whether anything is typed, for whoever only needs to know that much. */
+    val typed by derivedStateOf { query.isNotEmpty() }
+}
+
+@Composable
+private fun rememberWordListSearch(): WordListSearch {
+    val regexOn = rememberSaveable { mutableStateOf(false) }
+    val box = remember(regexOn) { WordListSearch(regexOn) }
+    LaunchedEffect(box) {
+        snapshotFlow { box.query to box.regex }.collectLatest { (query, regex) ->
+            if (query == box.settled.query && regex == box.settled.regex) return@collectLatest
+            if (query.isNotBlank()) delay(WORD_SEARCH_REST_MS)
+            box.settled = WordSearch(query, regex)
+        }
+    }
+    return box
 }
 
 /** The search box over a word list, with its regular-expression switch (#1343). */
 @Composable
-private fun WordSearchField(
-    query: String,
-    onQuery: (String) -> Unit,
-    regex: Boolean,
-    onRegex: (Boolean) -> Unit,
-    invalid: Boolean,
-) {
+private fun WordSearchField(box: WordListSearch) {
+    val query = box.query
+    val regex = box.regex
+    val onQuery: (String) -> Unit = { box.query = it }
+    val onRegex: (Boolean) -> Unit = { box.regex = it }
+    val invalid = remember(query, regex) { WordSearch(query, regex).invalid }
     val regexDesc = stringResource(R.string.backup_dictionary_search_regex_desc)
     OutlinedTextField(
         value = query,
@@ -1624,21 +1708,20 @@ internal fun BlacklistSettings(repository: SettingsRepository, settings: LiveSet
     // list is long enough to need one, and pages rather than every row at
     // once — hundreds of blacklisted words composed in one go ran the app
     // out of memory (#75).
-    var query by remember { mutableStateOf("") }
-    var regex by rememberSaveable { mutableStateOf(false) }
-    val search = remember(query, regex) { WordSearch(query, regex) }
-    if (entries.size > DICTIONARY_SEARCH_THRESHOLD || query.isNotEmpty()) {
-        WordSearchField(query, { query = it }, regex, { regex = it }, search.invalid)
+    val box = rememberWordListSearch()
+    val search = box.settled
+    if (entries.size > DICTIONARY_SEARCH_THRESHOLD || box.typed) {
+        WordSearchField(box)
     }
     val shown = remember(entries, search) {
         if (search.empty) entries else entries.filter { search.matches(it.word) }
     }
-    // Keyed on the query, not the list, so a deletion keeps the pages open (#85).
-    var visible by remember(query) { mutableIntStateOf(WORD_LIST_PAGE) }
+    // Keyed on the search, not the list, so a deletion keeps the pages open (#85).
+    var visible by remember(search) { mutableIntStateOf(search.firstPage) }
     if (entries.isEmpty()) {
         CaptionText(stringResource(R.string.backup_blacklist_empty))
     } else if (shown.isEmpty()) {
-        CaptionText(stringResource(R.string.backup_blacklist_no_matches, query))
+        CaptionText(stringResource(R.string.backup_blacklist_no_matches, search.query))
     } else {
         // Per-row deletion is the only other way out of here, and the list is
         // DataStore-backed so the Storage screen has nothing to offer either.
@@ -2516,11 +2599,10 @@ internal fun LearnedCorrectionsSettings(repository: SettingsRepository, settings
     val habits = learned.habits
     val undone = learned.undone
 
-    var query by remember { mutableStateOf("") }
-    var regex by rememberSaveable { mutableStateOf(false) }
-    val search = remember(query, regex) { WordSearch(query, regex) }
-    if (pairs.size + undone.size > DICTIONARY_SEARCH_THRESHOLD || query.isNotEmpty()) {
-        WordSearchField(query, { query = it }, regex, { regex = it }, search.invalid)
+    val box = rememberWordListSearch()
+    val search = box.settled
+    if (pairs.size + undone.size > DICTIONARY_SEARCH_THRESHOLD || box.typed) {
+        WordSearchField(box)
     }
     val shown = remember(pairs, search) {
         if (search.empty) pairs else pairs.filter { search.matches(it.first) || search.matches(it.second.fixed) }
@@ -2528,10 +2610,10 @@ internal fun LearnedCorrectionsSettings(repository: SettingsRepository, settings
     val shownUndone = remember(undone, search) {
         if (search.empty) undone else undone.filter { search.matches(it.typed) || search.matches(it.fixed) }
     }
-    // Keyed on the query, not the list, so a deletion keeps the pages open (#85).
-    var visible by remember(query) { mutableIntStateOf(WORD_LIST_PAGE) }
+    // Keyed on the search, not the list, so a deletion keeps the pages open (#85).
+    var visible by remember(search) { mutableIntStateOf(search.firstPage) }
     var visibleHabits by remember { mutableIntStateOf(WORD_LIST_PAGE) }
-    var visibleUndone by remember(query) { mutableIntStateOf(WORD_LIST_PAGE) }
+    var visibleUndone by remember(search) { mutableIntStateOf(search.firstPage) }
     if (pairs.isEmpty() && habits.isEmpty() && undone.isEmpty()) {
         CaptionText(stringResource(R.string.typing_learned_corrections_empty))
     }
@@ -2552,8 +2634,8 @@ internal fun LearnedCorrectionsSettings(repository: SettingsRepository, settings
             }
         }
     }
-    if (shown.isEmpty() && shownUndone.isEmpty() && query.isNotEmpty()) {
-        CaptionText(stringResource(R.string.typing_learned_corrections_no_matches, query))
+    if (shown.isEmpty() && shownUndone.isEmpty() && !search.empty) {
+        CaptionText(stringResource(R.string.typing_learned_corrections_no_matches, search.query))
     }
     if (shown.isNotEmpty()) {
         SettingsGroup(stringResource(R.string.typing_learned_corrections_pairs_title)) {
@@ -2593,12 +2675,12 @@ internal fun LearnedCorrectionsSettings(repository: SettingsRepository, settings
             }
         }
     }
-    if (query.isEmpty() || shownUndone.isNotEmpty()) {
+    if (search.empty || shownUndone.isNotEmpty()) {
         SettingsGroup(
             stringResource(R.string.typing_undone_title),
             info = stringResource(R.string.typing_undone_info),
         ) {
-            if (query.isEmpty()) {
+            if (search.empty) {
                 item {
                     WmRow(
                         title = stringResource(R.string.typing_undone_add),
@@ -2642,7 +2724,7 @@ internal fun LearnedCorrectionsSettings(repository: SettingsRepository, settings
             CaptionText(stringResource(R.string.typing_undone_memory_off))
         }
     }
-    if (habits.isNotEmpty() && query.isEmpty()) {
+    if (habits.isNotEmpty() && search.empty) {
         val displayNames = settings.watch { it.layoutDisplayNames }
         val customLayouts = settings.watch { it.customLayouts }
         val layoutNames = remember(habits, displayNames, customLayouts) {

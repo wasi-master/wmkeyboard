@@ -1,6 +1,9 @@
 package com.wasimaster.wmkeyboard.ime
 
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
+import android.os.Message
 import android.os.SystemClock
 import android.view.inputmethod.ExtractedText
 import android.view.inputmethod.ExtractedTextRequest
@@ -30,22 +33,55 @@ import androidx.annotation.RequiresApi
  * the field shows it is alive again ([noteResponsive], on its next selection
  * report). Off the clock nothing changes, so a healthy field costs two clock
  * reads per read.
+ *
+ * It also says when a field is merely [busy]: a search box that filters a
+ * list on every letter answers, but only after the filtering, which is long
+ * enough to drop frames and nowhere near long enough to stall (#1595). Reads
+ * are still asked of such a field, because its answers are good. What can
+ * wait for them off the main thread does, and looks at [busy] to know when
+ * that is worth it.
+ *
+ * [afterQueued] runs a block once the main thread has got through what is
+ * already queued for it; tests stand in for it.
  */
 internal class FieldStallGuard(
     base: InputConnection,
     private val clock: () -> Long = SystemClock::uptimeMillis,
+    private val afterQueued: (() -> Unit) -> Unit = { afterMainQueue(it) },
 ) : InputConnectionWrapper(base, true) {
 
     /** Reads answer without asking the field until this time; 0 when not stalled. */
     @Volatile
     private var stalledUntil = 0L
 
+    /** The field counts as [busy] until this time. */
+    @Volatile
+    private var busyUntil = 0L
+
+    /** Set while the main thread still has messages from before the stall began. */
+    @Volatile
+    private var oldReportsQueued = false
+
     /** Whether reads are being skipped right now. */
     val stalled: Boolean get() = clock() < stalledUntil
 
-    /** The field answered on its own (a selection report): ask it again. */
+    /**
+     * Whether a read took [BUSY_READ_MS] or more in the last [BUSY_HOLD_MS]:
+     * long enough that making the main thread wait for the next one shows.
+     */
+    val busy: Boolean get() = clock() < busyUntil
+
+    /**
+     * The field answered on its own (a selection report): ask it again.
+     *
+     * Not while [oldReportsQueued]. A main thread held up by the slow read
+     * comes back to the reports of every edit made before it, sent by an app
+     * that had not stopped yet. Each one ended the hold and led to another
+     * full wait, so a burst of letters typed just before the app stopped
+     * cost one timeout per letter, the very chain the hold is there to cut.
+     */
     fun noteResponsive() {
-        stalledUntil = 0L
+        if (!oldReportsQueued) stalledUntil = 0L
     }
 
     private inline fun <T> read(skipped: T, call: () -> T): T {
@@ -53,7 +89,12 @@ internal class FieldStallGuard(
         if (start < stalledUntil) return skipped
         val result = call()
         val end = clock()
-        if (end - start >= SLOW_READ_MS) stalledUntil = end + HOLD_MS
+        if (end - start >= BUSY_READ_MS) busyUntil = end + BUSY_HOLD_MS
+        if (end - start >= SLOW_READ_MS) {
+            oldReportsQueued = true
+            stalledUntil = end + HOLD_MS
+            afterQueued { oldReportsQueued = false }
+        }
         return result
     }
 
@@ -86,5 +127,22 @@ internal class FieldStallGuard(
 
         /** How long reads are skipped after a slow one, unless the field speaks first. */
         const val HOLD_MS = 3_000L
+
+        /** Two frames and more at 60 Hz: a wait this long on the main thread is a dropped frame. */
+        const val BUSY_READ_MS = 40L
+
+        /** How long one slow read keeps the field [busy]; the next one starts it over. */
+        const val BUSY_HOLD_MS = 5_000L
+
+        private val mainHandler by lazy { Handler(Looper.getMainLooper()) }
+
+        /**
+         * Posted as an asynchronous message, because the platform delivers
+         * selection reports as ones: a plain message would wait behind a frame
+         * that they do not wait for, and land after newer reports.
+         */
+        private fun afterMainQueue(block: () -> Unit) {
+            mainHandler.sendMessage(Message.obtain(mainHandler, block).apply { isAsynchronous = true })
+        }
     }
 }

@@ -133,4 +133,34 @@ class AddressTokenTest {
         assertEquals(-1, AddressToken.endAfter("e.g. this"))
         assertEquals(-1, AddressToken.endAfter(" example.com"))
     }
+
+    @Test
+    fun `a word with no dot, at sign or colon touching it can never become an address`() {
+        assertFalse(AddressToken.couldForm("h", ""))
+        assertFalse(AddressToken.couldForm("", ""))
+        assertFalse(AddressToken.couldForm("see example.com for h", ""))
+        assertFalse(AddressToken.couldForm("well-k", " nown.com"))
+        assertFalse(AddressToken.couldForm("wait. Then", ""))
+    }
+
+    @Test
+    fun `a word with one of them touching it could become an address`() {
+        assertTrue(AddressToken.couldForm("example.c", ""))
+        assertTrue(AddressToken.couldForm("exam", "ple.com"))
+        assertTrue(AddressToken.couldForm("test@g", ""))
+        assertTrue(AddressToken.couldForm("https://e", ""))
+    }
+
+    @Test
+    fun `everything that is an address could form one`() {
+        val addresses = listOf(
+            "https://", "mailto:a", "www.example", "test@pm", "example.com", "t.me/name", "bit.it:8080",
+        )
+        for (address in addresses) {
+            assertTrue(address, AddressToken.isAddress(address))
+            for (at in 0..address.length) {
+                assertTrue("$address at $at", AddressToken.couldForm(address.take(at), address.drop(at)))
+            }
+        }
+    }
 }
