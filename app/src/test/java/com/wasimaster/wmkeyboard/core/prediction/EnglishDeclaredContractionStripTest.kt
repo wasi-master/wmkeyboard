@@ -53,11 +53,16 @@ class EnglishDeclaredContractionStripTest {
             "id" to "I'd", "wed" to "we'd", "its" to "it's", "hell" to "he'll", "lets" to "let's",
             "shed" to "she'd", "shell" to "she'll", "well" to "we'll", "were" to "we're",
         )) {
-            val strip = e.suggest(typed, previousWord = null).take(slots)
-            // A much commoner completion may lead (wedding before wed); the
-            // offer still sits on the strip right behind what was typed.
-            assertTrue("$typed: $strip", typed in strip && offered in strip)
-            assertEquals("$typed: $strip", strip.indexOf(typed) + 1, strip.indexOf(offered))
+            // As a strip alone asks, and with the suggestion pages' longer list.
+            for (limit in listOf(5, 20)) {
+                val strip = e.suggest(typed, previousWord = null, limit = limit, phoneticSlots = slots).take(slots)
+                // A much commoner completion may lead (wedding before wed); the
+                // offer still sits on the strip right behind what was typed,
+                // and the one-edit words a known word keeps (it and is for
+                // its) wait behind the offer.
+                assertTrue("$typed: $strip", typed in strip && offered in strip)
+                assertEquals("$typed: $strip", strip.indexOf(typed) + 1, strip.indexOf(offered))
+            }
         }
     }
 

@@ -5123,6 +5123,11 @@ class SuggestionEngine(
      * swipe for more suggestions on, [limit] is the whole pool the pages read,
      * and the slip went to the end of it, off the strip: a `thr` known as a
      * word showed *three* and *through* on three chips, never *the*.
+     *
+     * And behind a contraction that stands on those chips, the same letters
+     * with the apostrophe put back ([declaredReading]): two slips take two of
+     * three chips, which left `its` offering `it` and `is` but not `it's`,
+     * and `wed` no `we'd`.
      */
     private fun slipsStayBelow(
         order: List<String>,
@@ -5132,13 +5137,15 @@ class SuggestionEngine(
         visible: Int,
     ): List<String> {
         if (slips.isEmpty()) return order
-        val isSlip = { word: String -> word.lowercase() in slips && word.filter(Char::isLetterOrDigit).lowercase() != lower }
+        val sameLetters = { word: String -> word.filter(Char::isLetterOrDigit).lowercase() == lower }
+        val isSlip = { word: String -> word.lowercase() in slips && !sameLetters(word) }
         val moved = order.filter(isSlip)
         if (moved.isEmpty()) return order
         val rest = order.filterNot(isSlip)
         val typedAt = rest.indexOfFirst { it.lowercase() == lower }
         val shown = minOf(limit, visible.coerceAtLeast(1))
-        val at = maxOf(shown - moved.size, typedAt + 1).coerceIn(0, rest.size)
+        val offerAt = rest.take(shown).indexOfFirst { it.lowercase() != lower && sameLetters(it) }
+        val at = maxOf(shown - moved.size, typedAt + 1, offerAt + 1).coerceIn(0, rest.size)
         return rest.subList(0, at) + moved + rest.subList(at, rest.size)
     }
 
