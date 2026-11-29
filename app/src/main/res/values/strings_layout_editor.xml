@@ -253,6 +253,7 @@
 
     <string name="layout_editor_key_label_label">Label</string>
     <string name="layout_editor_key_label_hint">What the app draws on the key</string>
+    <string name="layout_editor_key_label_icon_hint">The keyboard draws the icon beside this field on the key, in place of the label.</string>
     <string name="layout_editor_key_output_label">Output</string>
     <string name="layout_editor_key_output_hint">Blank: the key types the label</string>
     <!-- Shown under the Output field of a text key that has a label. %1$s is the
@@ -400,7 +401,7 @@
     <string name="layout_editor_alternates_field_label">Alternates for press and hold</string>
     <!-- .com is an example of an entry with more than one character. Do not translate it. -->
     <string name="layout_editor_select_hold_notice">Holding a Select key turns selection mode on for as long as you hold it. If you give this key alternates, the long press opens them instead and hold to select stops working on it. Tap, double tap and triple tap still work either way.</string>
-    <string name="layout_editor_alternates_field_hint">Separate the entries with spaces, so an alternate cannot be a space. Entries of more than one character, such as .com, are correct. The app also draws the first one in the corner of the key.</string>
+    <string name="layout_editor_alternates_text_hint">Put a space or a line break between the entries. Entries of more than one character, such as .com, are correct. The app also draws the first one in the corner of the key.</string>
     <!-- Small badge on the first alternate, which the keyboard also draws in the corner of the key. -->
 
     <!-- Per-key column count for the press and hold popup. The first step is not a
@@ -915,8 +916,38 @@
     <!-- %1$s is the first alternate of the key, which the corner shows while this field is blank. -->
     <string name="layout_editor_key_hint_text_hint_alternate">What the corner of the key shows, for example ,?! on a full stop. It does not change what a press and hold types. Blank shows <xliff:g id="alternate" example="1">%1$s</xliff:g>.</string>
     <string name="layout_editor_popup_preview_title">The popup</string>
-    <string name="layout_editor_popup_preview_caption">How the keyboard shows it. The outlined entry is what a plain press and hold types.</string>
-    <string name="layout_editor_popup_preview_caption_added">How the keyboard shows it. The outlined entry is what a plain press and hold types. Faded entries come from your settings, such as the press and hold shortcuts and the accents, not from this layout.</string>
+    <!-- Under the popup. "Add" and "Remove" are the two buttons of the popup; see layout_editor_popup_add and layout_editor_popup_remove. -->
+    <string name="layout_editor_popup_caption">The keyboard shows the popup like this, and the highlighted entry is what a plain press and hold types. Press another entry to put it first. To move an entry, press and hold it, then drag it. To take it out, drag it up onto Remove.</string>
+    <string name="layout_editor_popup_caption_empty">This key has no popup yet. Press Add, or type its alternates below.</string>
+    <string name="layout_editor_popup_caption_added">Faded entries are not in this layout. The keyboard adds them, and you can have some of them without changing a setting: the shortcuts on A, C, V, X, Z and Y, the letters of your other languages, and the marks on the full stop. If you move one or take it out, this key keeps the entries you see here and the keyboard adds no more.</string>
+    <string name="layout_editor_popup_caption_field">This is the popup in the type of field you selected above the grid, with the entries that field adds. To change it, select Ordinary text there.</string>
+    <string name="layout_editor_popup_caption_fixed">The keyboard shows the popup like this. Its entries are keys of a Keyman layout, so you cannot change them here.</string>
+    <!-- The popup's own buttons. "Add" turns into "Remove" while an entry is being dragged. -->
+    <string name="layout_editor_popup_add">Add</string>
+    <string name="layout_editor_popup_remove">Remove</string>
+    <!-- Read out for an entry of the popup, as what a double tap on it does. -->
+    <string name="layout_editor_popup_make_default">Put first</string>
+    <string name="layout_editor_popup_move_earlier">Move earlier</string>
+    <string name="layout_editor_popup_move_later">Move later</string>
+
+    <!-- The Popups view: a chip above the grid, beside the layers. -->
+    <string name="layout_editor_popups_chip">Popups</string>
+    <string name="layout_editor_popups_caption">Press a key to open its popup in the grid, where the keyboard opens it. Press the key again to close it.</string>
+    <string name="layout_editor_popups_none_caption">A press and hold on this key does something else, so it opens no popup. You can change that in the key\'s own settings, with Popups off.</string>
+
+    <!-- The popup's entries as a list of numbered rows. -->
+    <string name="layout_editor_entries_title">Entries one by one</string>
+    <string name="layout_editor_entries_subtitle">Drag them into order, remove them, or press a character to change what it shows and types</string>
+    <string name="layout_editor_entry_added">Added by the keyboard</string>
+    <string name="layout_editor_entry_text_label">This entry types</string>
+    <string name="layout_editor_entry_text_hint">One character or more. It can have spaces in it.</string>
+    <string name="layout_editor_entry_label_label">This entry shows</string>
+    <string name="layout_editor_entry_label_hint">What the popup and the corner of the key draw for it. If this is blank, they draw what it types.</string>
+    <string name="layout_editor_add_alternate_label">Add an alternate</string>
+    <string name="layout_editor_add_alternate_hint">All the text becomes one entry, spaces included.</string>
+    <string name="layout_editor_hold_as_laid_out_title">Only this key\'s own entries</string>
+    <string name="layout_editor_hold_as_laid_out_subtitle">The keyboard adds nothing to this popup and keeps its order</string>
+    <string name="layout_editor_hold_as_laid_out_info">The keyboard usually adds entries to a popup: the press and hold shortcuts, accents, the letters of your other languages, your own hold symbols, and the marks on the full stop. Some settings also sort the entries. When this is on, the popup has only the entries you gave this key, in your order.\n\nThis turns on when you move or remove an entry that the keyboard added. Turn it off to let the keyboard add its entries again. The entries you kept stay in the key.\n\nAn email address or web address field still adds its own entries, such as .com. To stop that, set Field adaptation to \"Exactly as laid out\". If the comma key opens emoji, the comma also stays in its popup.</string>
     <!-- Chip beside undo and redo that turns on picking several keys at once. -->
     <string name="layout_editor_multi_chip">Select several</string>
     <string name="layout_editor_multi_caption">Press keys to pick them, and press one again to put it back. Keys side by side in one row move together, with the arrows or by dragging one of them.</string>

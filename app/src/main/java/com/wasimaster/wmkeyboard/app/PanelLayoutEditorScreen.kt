@@ -36,6 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalContext
@@ -539,6 +540,12 @@ internal fun PanelEditorBody(
     reset: ResetRow?,
     /** For the theme row: the picker lists this user's themes. */
     settings: LiveSettings,
+    /** The theme the preview is in: the panel's own, or the layout's that owns it. */
+    themeId: String? = grid.themeId,
+    /** The layout editor's Popups view is on: only what the key holds is edited. */
+    popups: Boolean = false,
+    /** Takes the focus to the field a new alternate is typed in. */
+    addAlternateFocus: FocusRequester = remember { FocusRequester() },
 ) {
     val context = LocalContext.current
     val rows = grid.rows
@@ -619,10 +626,14 @@ internal fun PanelEditorBody(
             // same way one on a typing grid does.
             secondaryLayouts = secondaryLayouts(settings.watch { it.customLayouts }),
             keyboardModes = settings.watch { it.keyboardModes },
+            settings = settings,
+            themeId = themeId,
+            popupOnly = popups,
+            addAlternateFocus = addAlternateFocus,
         )
     }
 
-    selection?.let { ref ->
+    selection?.takeUnless { popups }?.let { ref ->
         if (ref.row in rows.indices) {
             val spanWidth = spanRowWidths(rows)[ref.row]
             RowActionBar(
@@ -694,6 +705,7 @@ internal fun PanelEditorBody(
                     dialogTitle = stringResource(R.string.layout_editor_key_order_dialog_title),
                     items = rows[ref.row].indices.toList(),
                     label = { keyReorderLabel(context, rows[ref.row][it]) },
+                    content = { i -> rows.getOrNull(ref.row)?.getOrNull(i)?.let { KeyOrderRow(it, settings, themeId) } },
                 ) { order ->
                     editRows { r ->
                         r.mapIndexed { i, row ->

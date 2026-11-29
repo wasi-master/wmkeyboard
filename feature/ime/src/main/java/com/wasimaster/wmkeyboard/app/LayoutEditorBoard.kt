@@ -8,12 +8,16 @@ import com.wasimaster.wmkeyboard.core.layout.KeyAction
 import com.wasimaster.wmkeyboard.core.layout.KeyboardLayout
 import com.wasimaster.wmkeyboard.core.layout.LayoutLayer
 import com.wasimaster.wmkeyboard.core.layout.LayoutSpec
+import com.wasimaster.wmkeyboard.core.layout.BuiltInLayouts
 import com.wasimaster.wmkeyboard.core.layout.compile
 import com.wasimaster.wmkeyboard.core.layout.composerType
+import com.wasimaster.wmkeyboard.core.layout.fillRowFor
 import com.wasimaster.wmkeyboard.core.layout.language
 import com.wasimaster.wmkeyboard.core.layout.leadsWithDigitRow
+import com.wasimaster.wmkeyboard.core.layout.numberRowFor
 import com.wasimaster.wmkeyboard.core.layout.script
 import com.wasimaster.wmkeyboard.core.layout.shiftLabelReplacesIcon
+import com.wasimaster.wmkeyboard.core.layout.withQwertyHolds
 import com.wasimaster.wmkeyboard.core.settings.KeyboardSettings
 import com.wasimaster.wmkeyboard.ime.EnterAction
 import com.wasimaster.wmkeyboard.ime.FieldKind
@@ -28,8 +32,10 @@ import com.wasimaster.wmkeyboard.ime.ui.KeyIcons
 import com.wasimaster.wmkeyboard.ime.ui.arrowKeySlot
 import com.wasimaster.wmkeyboard.ime.ui.arrowRowShown
 import com.wasimaster.wmkeyboard.ime.ui.currentLayout
+import com.wasimaster.wmkeyboard.ime.ui.numberRowHolds
 import com.wasimaster.wmkeyboard.ime.ui.numberRowShown
 import com.wasimaster.wmkeyboard.ime.ui.spacebarText
+import com.wasimaster.wmkeyboard.ime.ui.symbolBodyRows
 
 /**
  * The kind of text field the layout editor's preview draws the keyboard for
@@ -46,7 +52,9 @@ enum class EditorPreviewField { TEXT, EMAIL, WEB_ADDRESS }
  * [rows] is the grid run through `currentLayout`, the very pass the keyboard
  * draws every grid through: the Bottom row settings, the field's adaptations,
  * the hold shortcuts the settings add to a/c/v/x/z/y, accents merged in,
- * digits taken off the letters while the number row is up. So the corner hint
+ * digits taken off the letters while the number row is up. The symbols a
+ * shipped layout's letters borrow from QWERTY, and the ones the symbols pages
+ * hold for a number row that is off, are there too. So the corner hint
  * on a preview key and the popup the editor lists for it are the board's own,
  * not a guess at them. Keys keep their seats: every pass but one rewrites a key
  * where it stands, and the one that adds a key (the symbols pages' 1234 key)
@@ -65,12 +73,16 @@ class EditorBoardView(
     val enterSlot: String,
     /** What the spacebar says. */
     val spaceText: String,
+    /** A number row of these keys with the holds the keyboard draws it with. */
+    val numberRowHolds: (List<Key>) -> List<Key> = { it },
 )
 
 /**
  * [grid], the editor's compiled copy of [layer] of [spec], as the keyboard
  * would draw it in a [field] with [settings] in force. The numeric pads come
- * back as they are: a number field draws them as laid out.
+ * back as they are: a number field draws them as laid out. [page] says [spec]
+ * has a further page in the letters' place, as the editor edits one; only the
+ * real letters borrow QWERTY's holds.
  */
 fun editorBoardView(
     settings: KeyboardSettings,
@@ -78,6 +90,7 @@ fun editorBoardView(
     layer: LayoutLayer,
     grid: KeyboardLayout,
     field: EditorPreviewField,
+    page: Boolean = false,
 ): EditorBoardView {
     val mode = when {
         spec.secondary -> LayoutMode.SECONDARY
@@ -90,7 +103,9 @@ fun editorBoardView(
     val enter = if (field == EditorPreviewField.WEB_ADDRESS) EnterAction.GO else EnterAction.DEFAULT
     val enterSlot = IconDefaults.enterActionSlot(enter) ?: IconSlots.KEY_ENTER
     val script = spec.script()
-    val letters = if (layer == LayoutLayer.LETTERS) grid else spec.compile(LayoutLayer.LETTERS)
+    val laidOutLetters = if (layer == LayoutLayer.LETTERS) grid else spec.compile(LayoutLayer.LETTERS)
+    val authored = authoredHolds(spec, laidOutLetters)
+    val letters = if (page || spec.secondary) laidOutLetters else laidOutLetters.withQwertyHolds(keep = authored)
     val layouts = LayoutSet(
         letters = letters,
         symbols = if (layer == LayoutLayer.SYMBOLS) {
@@ -101,7 +116,7 @@ fun editorBoardView(
         symbolsShifted = if (layer == LayoutLayer.SYMBOLS_SHIFTED) grid else spec.compile(LayoutLayer.SYMBOLS_SHIFTED),
         fn = grid.takeIf { layer == LayoutLayer.FN },
         secondaries = if (spec.secondary) mapOf(spec.id to grid) else emptyMap(),
-        authoredHolds = authoredHolds(spec, letters),
+        authoredHolds = authored,
     )
     val state = KeyboardUiState(
         settings = settings,
@@ -122,14 +137,33 @@ fun editorBoardView(
     )
     val spaceText = spacebarText(state)
     if (mode == null) return EditorBoardView(grid.rows, false, false, false, enterSlot, spaceText)
-    val drawn = currentLayout(state).rows
+    val numberRow = numberRowShown(state)
+    val laidOut = currentLayout(state).rows
+    // The editor draws the fill row over the digits itself, as a row to edit;
+    // without it the digits hold its characters, and the second page its
+    // number row's (#1560).
+    val fillRow = settings.numberRow && mode == LayoutMode.SYMBOLS && leadsWithDigitRow(laidOut)
+    val drawn = if (fillRow) {
+        laidOut
+    } else {
+        symbolBodyRows(
+            rows = laidOut,
+            mode = mode,
+            symbolsGiveUpDigits = false,
+            numberRowShown = numberRow,
+            fillRow = spec.fillRowFor(LayoutLayer.SYMBOLS) ?: BuiltInLayouts.SYMBOLS_FILL_ROW,
+            symbols2Row = spec.numberRowFor(LayoutLayer.SYMBOLS_SHIFTED)
+                ?: BuiltInLayouts.defaultNumberRow(LayoutLayer.SYMBOLS_SHIFTED),
+        )
+    }
     return EditorBoardView(
         rows = drawn,
-        numberRowShown = numberRowShown(state),
-        fillRowShown = settings.numberRow && mode == LayoutMode.SYMBOLS && leadsWithDigitRow(drawn),
+        numberRowShown = numberRow,
+        fillRowShown = fillRow,
         arrowRowShown = arrowRowShown(state),
         enterSlot = enterSlot,
         spaceText = spaceText,
+        numberRowHolds = { keys -> numberRowHolds(state, keys) },
     )
 }
 

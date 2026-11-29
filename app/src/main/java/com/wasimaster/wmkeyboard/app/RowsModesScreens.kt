@@ -1459,6 +1459,8 @@ internal fun <T> ReorderDialog(
     label: (T) -> String,
     onConfirm: (List<T>) -> Unit,
     onDismiss: () -> Unit,
+    /** The row's own body in place of [label]'s line; see [ReorderableColumn]. */
+    content: (@Composable RowScope.(T) -> Unit)? = null,
 ) {
     var working by remember { mutableStateOf(items) }
     AlertDialog(
@@ -1467,7 +1469,7 @@ internal fun <T> ReorderDialog(
         text = {
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                 CaptionText(stringResource(R.string.rows_reorder_caption))
-                ReorderableColumn(working, label, onReorder = { working = it })
+                ReorderableColumn(working, label, onReorder = { working = it }, content = content)
             }
         },
         confirmButton = {
@@ -1492,6 +1494,8 @@ internal fun <T> ReorderSetting(
     items: List<T>,
     label: (T) -> String,
     icon: ImageVector? = null,
+    /** Each row's own body in the dialog, in place of its label. */
+    content: (@Composable RowScope.(T) -> Unit)? = null,
     onReordered: (List<T>) -> Unit,
 ) {
     var open by remember { mutableStateOf(false) }
@@ -1518,6 +1522,7 @@ internal fun <T> ReorderSetting(
                 onReordered(it)
             },
             onDismiss = { open = false },
+            content = content,
         )
     }
 }

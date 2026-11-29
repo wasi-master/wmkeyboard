@@ -848,7 +848,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
   - Layout model `uncommon` — 9 layers with inheritance; a layer left undefined falls back to the shipped grid
     - Nine layers — letters, symbols, symbols2, number, phone, date, time, datetime, fn
     - Labels apart from output everywhere (#1609) — shiftText types what shiftLabel only draws; a longPress entry or a flick / flickShift arm may be {"label","text"}. KeySerializer splits labels into Key.textLabels (text → label) while longPress and flick stay plain typed text, so glide, proximity and every alternate pass read the text and only draws call labelOf. Invisible format characters (bidi isolates, embeddings, joiners, variation selectors, spaces) draw their Unicode abbreviation
-    - Key fields — label, output, shiftLabel, shiftText, action, width, rowSpan, longPress, actionAlternates, clipboardAction, role, icon, iconHint, hideHint, forceHint, flick map
+    - Key fields — label, output, shiftLabel, shiftText, action, width, rowSpan, longPress, actionAlternates, holdAsLaidOut, clipboardAction, role, icon, iconHint, hideHint, forceHint, flick map
     - Per-key hint override — hideHint drops the corner hint on one key, icon hint and first alternate alike, while press and hold keeps working; forceHint draws it on one key while the global hints switch is off, and hideHint wins if a file sets both
     - Repeated hint with Shift (#1591) `RARE` — a corner hint equal to what Shift put on the key is hidden (default), moved to the next alternate, or kept; layoutBehavior.shiftHints, over it shiftCornerHintMode on the layout and then the layer; the hint flick types what the corner shows
     - 26 key actions — text, shift, caps lock, delete, forward delete, space, enter, symbols, letters, language switch, input method picker, emoji, numpad, mod, send_key, fn, kana_variant, add_stroke, double_consonant, tool, broadcast, braille_dot, morse_dot, morse_dash, none, unknown
@@ -906,6 +906,11 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Nine layer tabs with inheritance markers — A pencil marks an authored layer; an unauthored tab shows the built-in grid live and forks on edit
     - Shift-plane preview — Redraws every key with its shiftLabel (or uppercased label) without switching layers
     - Action picker — 26 options in 6 groups: typing, layers, modifiers, keys apps understand, chorded input, other
+    - Popups view (#1612) `RARE` — a chip over any layer tab; a tapped key opens its popup over the grid in a Popup window drawn by the keyboard's own AlternatesGrid, theme, sizes and placement, the other keys fading. Tap puts an entry first, hold and drag reorders it or drops it on Remove, Add focuses the field below; the same popup is editable in the key section
+      - Entries one by one — every entry, actions and the keyboard's additions included, in a ReorderableColumn, with separate text and label fields per character
+      - Only this key's own entries — holdAsLaidOut on Key: currentLayout restores the authored hold after its passes, so shortcuts, other languages' letters, accents, period marks, borrowed QWERTY holds and hidden-row holds stay off. Moving or removing an added (faded) entry writes down the popup as shown and sets it (HoldEdits.kt); address field endings still join
+      - Alternates as text — spaces or line breaks; RTL lists one to a line; entries with spaces read back whole; NBSP and joiners are never separators
+      - Faces in Key order and beside the Label field — icon slots, icon packs and custom icons as the board draws them, the dragged key included
     - Icon catalog on text keys — 46 named vectors plus 24 case-insensitive aliases (delete to backspace, globe to language); unknown names fall back to the label
     - Width controls — Quarter-step slider, presets 1 / 1.25 / 1.5 / 2 / 4, and a fill-the-row button
     - Row operations — Add/duplicate/delete row, drag-reorder rows and keys, row-height slider x0.5-x2, reset a layer

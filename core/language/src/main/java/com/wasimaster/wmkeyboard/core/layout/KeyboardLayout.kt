@@ -449,6 +449,23 @@ data class Key(
      */
     val shiftText: String? = null,
     /**
+     * This key's popup is what the layout wrote, in the order it wrote it, and
+     * nothing else (issue #1612). What the keyboard otherwise adds to a popup
+     * as it draws the key stays off it: the hold shortcuts, the letters of the
+     * user's other languages, the accents, their hold symbols, the marks on
+     * the full stop and the rest, along with anything that sorts the entries.
+     * Several of those are on for someone who never changed a setting, and
+     * this is how a layout says no to them one key at a time.
+     *
+     * Two things still reach the popup, since they change the key and not only
+     * its hold: the entries an address field puts first ([KeyRole.Plain] keeps
+     * those away), and a character the keyboard moves off the key onto its
+     * hold, such as the comma of a comma key that opens emoji.
+     *
+     * Additive and defaulted, so no format-version bump.
+     */
+    val holdAsLaidOut: Boolean = false,
+    /**
      * What the key draws for a text of its [longPress], [flick] or
      * [flickShift], by that text, where the layout wrote a label for it. Not a
      * property of its own in a file: it is the `label` of a

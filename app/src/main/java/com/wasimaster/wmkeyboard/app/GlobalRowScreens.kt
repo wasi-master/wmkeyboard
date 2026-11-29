@@ -9,6 +9,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.res.stringResource
 import com.wasimaster.wmkeyboard.R
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Add
@@ -172,9 +173,8 @@ internal fun GlobalRowEditorScreen(
             onDismiss = { selected = null },
             secondaryLayouts = secondaryLayouts(settings.watch { it.customLayouts }),
             keyboardModes = settings.watch { it.keyboardModes },
-            popupColumns = settings.watch { it.popup.alternatesColumns },
-            popupNearestFirst = settings.watch { it.popup.alternatesNearestFirst },
-            popupBalanced = settings.watch { it.popup.alternatesBalanced },
+            settings = settings,
+            addAlternateFocus = remember { FocusRequester() },
         )
     } else {
         CaptionText(stringResource(R.string.layout_editor_drag_caption))

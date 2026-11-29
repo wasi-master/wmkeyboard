@@ -737,6 +737,7 @@ import com.wasimaster.wmkeyboard.core.layout.drawnLabelScale
 import com.wasimaster.wmkeyboard.core.layout.fallbackLabel
 import com.wasimaster.wmkeyboard.core.layout.shiftLabelReplacesIcon
 import com.wasimaster.wmkeyboard.core.layout.ShiftHintMode
+import com.wasimaster.wmkeyboard.core.layout.withHoldOf
 import com.wasimaster.wmkeyboard.core.layout.cornerText
 import com.wasimaster.wmkeyboard.core.layout.shiftDrawn
 import com.wasimaster.wmkeyboard.core.layout.shiftTyped
@@ -25426,7 +25427,7 @@ private fun rememberExtraRow(state: KeyboardUiState, fillRow: List<Key>, shiftHe
                 BuiltInLayouts.defaultNumberRow(LayoutLayer.SYMBOLS_SHIFTED)
             // The digits, with the symbol layer's long-presses.
             else -> BuiltInLayouts.defaultNumberRow(LayoutLayer.LETTERS)
-        }.map { it.withDigitHold(digitHolds) }.withOtherNumerals(otherDigits).withFancyDigitForms(fancy)
+        }.withDigitRowHolds(digitHolds, otherDigits, fancy)
         val row = if (tabletRow) base.expandNumberRowForTablet() else base
         if (rowHints) row else row.map { it.copy(hideHint = true) }
     }
@@ -27988,7 +27989,14 @@ internal fun currentLayout(state: KeyboardUiState): KeyboardLayout {
             }
             // Ahead of the "." the swap above moved there too: a question is
             // asked far more often than a decimal or a file name is typed.
-            val key = if (questionMark != null && role == KeyRole.Period) {
+            val key = if (rowKey.holdAsLaidOut) {
+                // Issue #1612: the popup is the layout's word, so a swap above
+                // changes what the key types and not what it holds. What the
+                // field, the emoji key and the mark passes below move onto the
+                // hold still joins it, or the character they take off the key
+                // would be out of reach.
+                stopped.withHoldOf(rowKey)
+            } else if (questionMark != null && role == KeyRole.Period) {
                 stopped.copy(
                     longPress = listOf(questionMark) + stopped.longPress.filterNot { it == questionMark },
                 )
@@ -28051,6 +28059,10 @@ internal fun currentLayout(state: KeyboardUiState): KeyboardLayout {
             ) {
                 mapped = mapped.copy(role = role)
             }
+            // Everything below that touches the hold is undone for a popup the
+            // key keeps to itself (#1612): one place, where a check in each
+            // pass would be one to forget in the next.
+            val keptHold = if (rowKey.holdAsLaidOut) mapped else null
             if (currencyOnHolds != null && mapped.action == KeyAction.Text && rowKey !in state.layouts.authoredHolds) {
                 mapped = mapped.holdingCurrency(currencyOnHolds)
             }
@@ -28272,6 +28284,7 @@ internal fun currentLayout(state: KeyboardUiState): KeyboardLayout {
             if (holdActions.isNotEmpty() && holdActionsKey.owns(rowKey, rowIndex, bottom)) {
                 mapped = mapped.withHoldActions(holdActions)
             }
+            if (keptHold != null) mapped = mapped.withHoldOf(keptHold)
             // After the passes above, so a key keyed by what it types is keyed by
             // what it types now. The layout's own arms keep their directions.
             if (keySwipes.isNotEmpty()) {
@@ -28466,6 +28479,27 @@ private fun otherNumeralDigits(state: KeyboardUiState): String? {
         else -> ASCII_DIGITS
     }
 }
+
+/**
+ * What the settings put on the hold of the number row's digits: the user's own
+ * symbols, the other numerals and Fancy Text's forms. Not on a key that keeps
+ * its popup to itself ([Key.holdAsLaidOut]).
+ */
+private fun List<Key>.withDigitRowHolds(holds: Map<String, String>, other: String?, fancy: Boolean): List<Key> {
+    val drawn = map { it.withDigitHold(holds) }.withOtherNumerals(other).withFancyDigitForms(fancy)
+    return if (none { it.holdAsLaidOut }) drawn else mapIndexed { i, key -> if (key.holdAsLaidOut) key else drawn[i] }
+}
+
+/**
+ * [keys], a number row, with the holds it is drawn with under [state]: what the
+ * layout editor shows for them. The keyboard's own row is put together in
+ * [rememberExtraRow], which reads the same three from the state.
+ */
+internal fun numberRowHolds(state: KeyboardUiState, keys: List<Key>): List<Key> = keys.withDigitRowHolds(
+    holds = state.settings.layoutBehavior.holdSymbols.filterKeys { it.singleOrNull()?.isDigit() == true },
+    other = otherNumeralDigits(state),
+    fancy = fancyStyleFor(state) != null,
+)
 
 /**
  * Each digit key offers [other]'s digit first under its hold, so a plain hold
@@ -31424,7 +31458,7 @@ private fun Modifier.growFrom(pivot: () -> Offset?, scale: () -> Float): Modifie
  * always starts a row.
  */
 @Composable
-private fun AlternatesGrid(
+internal fun AlternatesGrid(
     columns: Int,
     balanced: Boolean,
     nearestFirst: Boolean,
@@ -31578,10 +31612,9 @@ internal fun alternateRowSizes(widths: List<Int>, columns: Int, limit: Int, bala
 /**
  * [count] alternates on a grid of [columns], top row first: every row full but
  * the last, or with [balanced] the same number of rows with the entries shared
- * evenly between them (#1169). Public for the layout editor's popup preview,
- * which draws the same rows the keyboard does.
+ * evenly between them (#1169).
  */
-fun fixedAlternateRowSizes(count: Int, columns: Int, balanced: Boolean): List<Int> {
+internal fun fixedAlternateRowSizes(count: Int, columns: Int, balanced: Boolean): List<Int> {
     if (count <= 0 || columns <= 0) return emptyList()
     val rows = (count + columns - 1) / columns
     if (balanced) return evenRowSizes(count, rows)
@@ -31663,7 +31696,7 @@ internal fun alternatesPopupX(x: Int, room: Int, margin: Int): Int =
  * the sides can go to nothing, and that is the width [AlternatesGrid] fits its
  * column count to.
  */
-private fun Modifier.alternatePadding(padding: Dp): Modifier = this then AlternatePaddingElement(padding)
+internal fun Modifier.alternatePadding(padding: Dp): Modifier = this then AlternatePaddingElement(padding)
 
 private data class AlternatePaddingElement(val padding: Dp) : ModifierNodeElement<AlternatePaddingNode>() {
     override fun create() = AlternatePaddingNode(padding)
@@ -31808,7 +31841,7 @@ private fun AlternateAction(
  * character's: a hold-drag recomposes the two entries it moves between.
  */
 @Composable
-private fun AlternateActionEntry(
+internal fun AlternateActionEntry(
     alternate: KeyAlternate,
     index: Int,
     hold: AlternatesHold?,
@@ -31894,7 +31927,7 @@ private fun alternateActionSpoken(action: KeyAction): Int? = when (action) {
  * of twenty around them.
  */
 @Composable
-private fun AlternateCharacter(
+internal fun AlternateCharacter(
     text: String,
     index: Int,
     hold: AlternatesHold?,
@@ -31948,7 +31981,7 @@ private val AlternatesHighlightSpring = spring(
  * leftward when it was measured, which says which edge [x] is counted from.
  * [centred] rows (#585) put it near the middle instead, counted from the left.
  */
-private data class FirstAlternate(val x: Float, val mirrored: Boolean, val centred: Boolean)
+internal data class FirstAlternate(val x: Float, val mirrored: Boolean, val centred: Boolean)
 
 /**
  * Where the alternates popup's left edge goes so its first entry sits over the
@@ -31978,10 +32011,10 @@ internal fun alternatesAnchoredX(
 }
 
 /** Clearance the alternates popup keeps from each edge of the display. */
-private const val PopupSideMarginDp = 8
+internal const val PopupSideMarginDp = 8
 
 /** How much of the display a wrapped alternates popup may fill before it scrolls. */
-private const val MaxPopupHeightFraction = 0.6f
+internal const val MaxPopupHeightFraction = 0.6f
 
 /**
  * The key's label, in a restart scope of its own.

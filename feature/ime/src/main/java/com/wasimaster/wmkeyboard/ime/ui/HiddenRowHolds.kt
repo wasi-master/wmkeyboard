@@ -55,13 +55,14 @@ internal fun symbolBodyRows(
  * for the `?123` digits, whose own first holds (`! @ # …`) are keys on the same
  * page. Otherwise they go after the key's own holds, so a key that already had
  * a hold keeps it as its default. Nothing is removed, and a character the key
- * already types or holds is not repeated. Only text keys take them.
+ * already types or holds is not repeated. Only text keys take them, and not
+ * one that keeps its popup to itself ([Key.holdAsLaidOut]).
  */
 internal fun withHiddenRowHolds(row: List<Key>, hidden: List<Key>, lead: Boolean): List<Key> {
     if (hidden.isEmpty()) return row
     return row.mapIndexed { i, key ->
         val extra = hidden.getOrNull(i) ?: return@mapIndexed key
-        if (key.action != KeyAction.Text || extra.action != KeyAction.Text) return@mapIndexed key
+        if (key.action != KeyAction.Text || extra.action != KeyAction.Text || key.holdAsLaidOut) return@mapIndexed key
         val own = key.output ?: key.label
         val added = (listOf(extra.output ?: extra.label) + extra.longPress)
             .filter { it.isNotEmpty() && it != own && it !in key.longPress }

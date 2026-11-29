@@ -14,6 +14,9 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.core.VisibilityThreshold
 import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.runtime.LaunchedEffect
@@ -51,6 +54,7 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.KeyboardArrowDown
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.KeyboardArrowUp
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Remove
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.text.input.KeyboardType
 import java.util.Locale
@@ -132,6 +136,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -182,6 +187,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -229,7 +235,6 @@ import com.wasimaster.wmkeyboard.ime.ui.BuiltinIcons
 import com.wasimaster.wmkeyboard.ime.ui.IconDefaults
 import com.wasimaster.wmkeyboard.ime.ui.KeyIcons
 import com.wasimaster.wmkeyboard.ime.ui.rememberLibraryIcon
-import com.wasimaster.wmkeyboard.ime.ui.fixedAlternateRowSizes
 import com.wasimaster.wmkeyboard.ime.ui.textEditIcon
 import com.wasimaster.wmkeyboard.core.layout.GridUnitStep
 import com.wasimaster.wmkeyboard.core.layout.KeyLabelScaleRange
@@ -247,8 +252,6 @@ import com.wasimaster.wmkeyboard.core.layout.drawnFontScale
 import com.wasimaster.wmkeyboard.core.layout.drawnLabel
 import com.wasimaster.wmkeyboard.core.layout.drawnLabelScale
 import com.wasimaster.wmkeyboard.core.layout.opensAlternatesPopup
-import com.wasimaster.wmkeyboard.core.layout.AlternateEntry
-import com.wasimaster.wmkeyboard.core.layout.alternateEntries
 import com.wasimaster.wmkeyboard.core.layout.script
 import com.wasimaster.wmkeyboard.core.layout.secondaryLayouts
 import com.wasimaster.wmkeyboard.core.settings.applyLayoutTheme
@@ -260,6 +263,7 @@ import com.wasimaster.wmkeyboard.core.layout.roundGridUnit
 import com.wasimaster.wmkeyboard.core.layout.rowScaledKeyHeight
 import com.wasimaster.wmkeyboard.core.layout.fallbackLabel
 import com.wasimaster.wmkeyboard.core.layout.shiftLabelReplacesIcon
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Preview
 import com.wasimaster.wmkeyboard.core.layout.ShiftHintMode
 import com.wasimaster.wmkeyboard.core.layout.blankCharacterName
 import com.wasimaster.wmkeyboard.core.layout.cornerText
@@ -2324,6 +2328,10 @@ internal fun KeyLayoutEditorScreen(
     // A key on one of the rows drawn around the grid (issue #769), which
     // [selection] cannot address: those rows are not rows of the layer.
     var extraSel by remember(layoutId, layer, pageKey) { mutableStateOf<ExtraRef?>(null) }
+    // The Popups view (issue #1612): a key pressed in the grid opens its
+    // popup there, to be edited in place.
+    var popups by rememberSaveable(layoutId) { mutableStateOf(false) }
+    val addAlternateFocus = remember { FocusRequester() }
     // The kind of field the preview draws the keyboard for (issue #769).
     var previewField by rememberSaveable(layoutId) { mutableStateOf(EditorPreviewField.TEXT) }
     // Several keys picked at once (issue #769), in the grid's own coordinates;
@@ -2610,8 +2618,8 @@ internal fun KeyLayoutEditorScreen(
     // these keys, so the corner hints, the popups the key section lists and an
     // email field's @ are the board's own rather than the editor's guess.
     val fullSettings = settings.watch { it }
-    val board = remember(fullSettings, specNow, layer, compiled, previewField, panelKind) {
-        if (panelKind != null) null else editorBoardView(fullSettings, specNow, layer, compiled, previewField)
+    val board = remember(fullSettings, specNow, layer, compiled, previewField, panelKind, pageKey) {
+        if (panelKind != null) null else editorBoardView(fullSettings, specNow, layer, compiled, previewField, page = pageKey != null)
     }
 
     // Issue #273, then #769: the rows the keyboard draws around this grid
@@ -2651,6 +2659,8 @@ internal fun KeyLayoutEditorScreen(
     }
     fun bandRow(band: ExtraBand): List<Key>? = if (band in shownBands) storedExtra(band) ?: extraDefault(band) else null
     val numberRowKeys = bandRow(ExtraBand.NUMBER)
+    // With the holds the settings give its digits; the keys edited stay as stored.
+    val drawnNumberRow = numberRowKeys?.let { board?.numberRowHolds?.invoke(it) ?: it }
     val fillRowKeys = bandRow(ExtraBand.FILL)
     val arrowRowKeys = bandRow(ExtraBand.ARROW)
     // The board's keys where its row lines up with the editor's, which is
@@ -2666,7 +2676,7 @@ internal fun KeyLayoutEditorScreen(
     val arrowBelow = arrowRowKeys?.takeIf { !arrowOnTop }
     val numberIndex = if (arrowOnTop) 1 else 0
     val topOffset = numberIndex + if (numberRowKeys != null) 1 else 0
-    val displayRows = listOfNotNull(arrowAbove, numberRowKeys) + shownMain + listOfNotNull(arrowBelow)
+    val displayRows = listOfNotNull(arrowAbove, drawnNumberRow) + shownMain + listOfNotNull(arrowBelow)
     val arrowIndex = if (arrowOnTop) 0 else displayRows.lastIndex
     val numberRowHeightDp = settings.watch { it.numberRowHeightDp }
     val extraScale = numberRowHeightDp.toFloat() / keyHeightDp.coerceAtLeast(1)
@@ -2703,6 +2713,58 @@ internal fun KeyLayoutEditorScreen(
         editLayerCoalesced { it.withExtraRow(band, transform(it.extraRow(band) ?: extraDefault(band))) }
     }
 
+    /**
+     * A change to *one field* of the key drawn at [ref], never a whole key
+     * built here. The section's copy of the key comes from the settings flow,
+     * which lags the write it just made, so a control that handed back
+     * `key.copy(…)` was also handing back every other field as it stood a
+     * frame or more ago: type a label, then nudge the width, and the width
+     * edit wrote the pre-label key straight back over it. Applying the change
+     * to the key inside the same store edit is the same rule
+     * `updateCustomLayout` already follows for the layout as a whole.
+     *
+     * Issue #420: one the Bottom row settings moved or changed is written
+     * down as drawn first, row and all, and the layer then keeps it; any other
+     * key is edited where it is stored, and the settings go on arranging the
+     * row around it.
+     */
+    fun changeKey(ref: KeyRef, change: (Key) -> Key) {
+        val asDrawn = arranged.rewritten(ref.row, ref.col)
+        val at = if (asDrawn) ref else storedRef(ref)
+        editCoalesced { spec ->
+            val from = if (asDrawn) laidOutAsDrawn(spec) else spec
+            withLayerRows(
+                from,
+                baseLayerOf(from).rows.mapIndexed { r, row ->
+                    if (r != at.row) row else row.mapIndexed { c, k -> if (c == at.col) change(k) else k }
+                },
+            )
+        }
+    }
+
+    /** [changeKey] for a key on one of the rows around the grid. */
+    fun changeExtraKey(extra: ExtraRef, change: (Key) -> Key) {
+        editExtraRowCoalesced(extra.band) { stored ->
+            stored.mapIndexed { c, k -> if (c == extra.col) change(k) else k }
+        }
+    }
+
+    /** [changeKey] for a key of this layout's copy of panel [kind], forked from [shared] on the first touch. */
+    fun changePanelKey(kind: PanelKind, shared: LayerSpec, ref: KeyRef, change: (Key) -> Key) {
+        editCoalesced { spec ->
+            val base = spec.panelLayer(kind) ?: shared
+            val rows = base.rows.mapIndexed { r, row ->
+                if (r != ref.row) row else row.mapIndexed { c, k -> if (c == ref.col) change(k) else k }
+            }
+            spec.copy(layers = spec.layers + (kind.layerKey to base.copy(rows = rows)))
+        }
+    }
+
+    /** The key drawn at [ref] as the keyboard draws it, popup and all, or null where the rows do not line up. */
+    fun boardKey(ref: KeyRef): Key? = board?.rows?.getOrNull(ref.row)
+        ?.takeIf { it.size == drawnRows.getOrNull(ref.row)?.size }
+        ?.getOrNull(ref.col)
+
     // Putting a row back to the standard one also drops the layer copy the
     // first edit made, when nothing else in it differs from what it
     // inherits, so the layer follows the built-in grid again.
@@ -2725,6 +2787,24 @@ internal fun KeyLayoutEditorScreen(
     // the key that changes can be found and told to stay put. The chips ride
     // with the grid, above it; their caption is here.
     val fieldPreview = panelKind == null && !secondary && layer == LayoutLayer.LETTERS
+    // An address field's own entries are not the key's to rearrange, so there
+    // the popups are only shown.
+    val editsPopups = !fieldPreview || previewField == EditorPreviewField.TEXT
+    val popupTarget: PopupTarget? = when {
+        !popups -> null
+        panelKind != null && sharedPanelGrid != null -> panelSelection?.let { ref ->
+            panelGrid?.rows?.getOrNull(ref.row)?.getOrNull(ref.col)?.let { key ->
+                PopupTarget(key, key) { change -> changePanelKey(panelKind, sharedPanelGrid, ref, change) }
+            }
+        }
+        shownExtraSel != null -> bandRow(shownExtraSel.band)?.getOrNull(shownExtraSel.col)?.let { key ->
+            val drawn = drawnNumberRow?.takeIf { shownExtraSel.band == ExtraBand.NUMBER }?.getOrNull(shownExtraSel.col)
+            PopupTarget(key, drawn ?: key) { change -> changeExtraKey(shownExtraSel, change) }
+        }
+        else -> selection?.let { ref ->
+            selectedKey?.let { key -> PopupTarget(key, boardKey(ref) ?: key) { change -> changeKey(ref, change) } }
+        }
+    }?.takeIf { it.key.canHoldAlternates() }
     if (fieldPreview) {
         if (previewField != EditorPreviewField.TEXT) {
             CaptionText(
@@ -2786,6 +2866,7 @@ internal fun KeyLayoutEditorScreen(
                 onClick = {
                     stepPushed = false
                     pendingSelect = null
+                    popups = false
                     if (multi == null) {
                         multi = setOfNotNull(selection?.takeIf { it.col >= 0 })
                         selection = null
@@ -2817,7 +2898,7 @@ internal fun KeyLayoutEditorScreen(
     } else if (multi == null && selection == null && shownExtraSel == null &&
         (panelKind == null || panelSelection == null)
     ) {
-        CaptionText(stringResource(R.string.layout_editor_drag_caption))
+        CaptionText(stringResource(if (popups) R.string.layout_editor_popups_caption else R.string.layout_editor_drag_caption))
     }
 
     // Keys onto the clipboard and back (issue #769), whole: flicks, icon,
@@ -2942,9 +3023,19 @@ internal fun KeyLayoutEditorScreen(
     RegisterHidingHeader()
     if (!imeUp) RegisterPinned {
         Column {
-            if (!secondary) {
+            val onPopups: (Boolean) -> Unit = { on ->
+                popups = on
+                if (on) multi = null
+            }
+            if (secondary) {
+                CompactChips {
+                    Box(Modifier.padding(horizontal = 12.dp)) { PopupsChip(popups, onPopups) }
+                }
+            } else {
                 LayerChips(
                     edited = edited,
+                    popups = popups,
+                    onPopups = onPopups,
                     selected = layer,
                     selectedPanel = panelTab,
                     pages = pages,
@@ -2991,7 +3082,13 @@ internal fun KeyLayoutEditorScreen(
                             onSelect = { cell ->
                                 stepPushed = false
                                 pendingSelect = null
-                                if (panelKind != null) {
+                                val opened = if (panelKind != null) panelSelection else displaySelection
+                                if (popups && cell == opened) {
+                                    // Pressed again, the key closes its popup.
+                                    panelSelection = null
+                                    extraSel = null
+                                    selection = null
+                                } else if (panelKind != null) {
                                     panelSelection = cell
                                 } else {
                                     val (extra, main) = fromDisplay(cell)
@@ -3009,7 +3106,21 @@ internal fun KeyLayoutEditorScreen(
                                 }
                             },
                             rowHeightsDp = panelPreviewPair?.second,
-                            onKeyDragged = onKeyDragged,
+                            // A press and hold is the popup's in the Popups view.
+                            onKeyDragged = onKeyDragged.takeUnless { popups },
+                            popup = popupTarget?.let { target ->
+                                @Composable {
+                                    KeyPopupInPlace(
+                                        target = target,
+                                        settings = settings,
+                                        showShift = showShift && panelKind == null,
+                                        editable = editsPopups,
+                                        // Each change made in the popup is an undo step of its own.
+                                        onStep = { stepPushed = false },
+                                        onAdd = { addAlternateFocus.ask() },
+                                    )
+                                }
+                            },
                             enterSlot = board?.enterSlot ?: IconSlots.KEY_ENTER,
                             spaceText = board?.spaceText,
                             allowNewRow = panelKind == null,
@@ -3055,6 +3166,9 @@ internal fun KeyLayoutEditorScreen(
             jsonRoute = "keymap_json/$layoutId",
             onNavigate = onNavigate,
             settings = settings,
+            themeId = panelGrid?.themeId ?: layoutThemeId,
+            popups = popups,
+            addAlternateFocus = addAlternateFocus,
             reset = ownPanelGrid?.let {
                 ResetRow(
                     R.string.layout_editor_reset_panel_title,
@@ -3070,9 +3184,6 @@ internal fun KeyLayoutEditorScreen(
     // The selected key's own settings, on the page under the pinned grid
     // (issue #769). They were a sheet pulled up over the page, which covered
     // the grid it was editing; here the key and the grid are on screen together.
-    val popupColumns = settings.watch { it.popup.alternatesColumns }
-    val popupNearestFirst = settings.watch { it.popup.alternatesNearestFirst }
-    val popupBalanced = settings.watch { it.popup.alternatesBalanced }
     // An "Open a layout" key reaches the secondary grids and, since #1230's
     // follow-up, every enabled layout, which it switches the keyboard to.
     val layoutCustoms = settings.watch { it.customLayouts }
@@ -3084,10 +3195,7 @@ internal fun KeyLayoutEditorScreen(
     val keyboardModeList = settings.watch { it.keyboardModes }
     val ref = selection
     if (panelKind == null && ref != null && selectedKey != null) {
-        // Issue #420: the section edits the key as drawn. One the Bottom row
-        // settings moved or changed is written down as drawn first, row and
-        // all, and the layer then keeps it; any other key is edited where it
-        // is stored, and the settings go on arranging the row around it.
+        // The section edits the key as drawn; see [changeKey].
         val asDrawn = arranged.rewritten(ref.row, ref.col)
         val at = if (asDrawn) ref else storedRef(ref)
         KeyEditSheet(
@@ -3099,29 +3207,13 @@ internal fun KeyLayoutEditorScreen(
             // Counting the columns a spanning key above holds over this row, so
             // "Fill the row" offers the width that is genuinely left.
             otherWidthsInRow = spanRowWidths(drawnRows)[ref.row] - selectedKey.width,
-            // A change to *one field* of the key, never a whole key built here.
-            // The section's copy of the key comes from the settings flow, which
-            // lags the write it just made, so a control that handed back
-            // `key.copy(…)` was also handing back every other field as it stood
-            // a frame or more ago: type a label, then nudge the width, and the
-            // width edit wrote the pre-label key straight back over it. Applying
-            // the change to the key inside the same store edit is the same rule
-            // `updateCustomLayout` already follows for the layout as a whole.
-            onChange = { change ->
-                editCoalesced { spec ->
-                    val from = if (asDrawn) laidOutAsDrawn(spec) else spec
-                    withLayerRows(
-                        from,
-                        baseLayerOf(from).rows.mapIndexed { r, row ->
-                            if (r != at.row) {
-                                row
-                            } else {
-                                row.mapIndexed { c, k -> if (c == at.col) change(k) else k }
-                            }
-                        },
-                    )
-                }
-            },
+            settings = settings,
+            themeId = arranged.layout.themeId,
+            enterSlot = board?.enterSlot ?: IconSlots.KEY_ENTER,
+            popupOnly = popups,
+            editsPopup = editsPopups,
+            addAlternateFocus = addAlternateFocus,
+            onChange = { change -> changeKey(ref, change) },
             onMove = { delta ->
                 val target = ref.col + delta
                 if (target in drawnRows[ref.row].indices) {
@@ -3191,12 +3283,7 @@ internal fun KeyLayoutEditorScreen(
             secondaryLayouts = secondaryLayoutList,
             keyboardModes = keyboardModeList,
             kanaPad = !secondary && edited.watch { it.language().id == "ja" },
-            boardKey = board?.rows?.getOrNull(ref.row)
-                ?.takeIf { it.size == drawnRows[ref.row].size }
-                ?.getOrNull(ref.col),
-            popupColumns = popupColumns,
-            popupNearestFirst = popupNearestFirst,
-            popupBalanced = popupBalanced,
+            boardKey = boardKey(ref),
         )
     }
 
@@ -3217,11 +3304,13 @@ internal fun KeyLayoutEditorScreen(
                 gridWeight = rowWidth,
                 otherWidthsInRow = rowWidth - key.width,
                 title = stringResource(band.keyTitleRes(), extra.col + 1),
-                onChange = { change ->
-                    editExtraRowCoalesced(band) { stored ->
-                        stored.mapIndexed { c, k -> if (c == extra.col) change(k) else k }
-                    }
-                },
+                settings = settings,
+                themeId = arranged.layout.themeId,
+                popupOnly = popups,
+                editsPopup = editsPopups,
+                addAlternateFocus = addAlternateFocus,
+                boardKey = drawnNumberRow?.takeIf { band == ExtraBand.NUMBER }?.getOrNull(extra.col),
+                onChange = { change -> changeExtraKey(extra, change) },
                 onMove = { delta ->
                     val target = extra.col + delta
                     if (target in rowKeys.indices) {
@@ -3266,12 +3355,9 @@ internal fun KeyLayoutEditorScreen(
                 },
                 secondaryLayouts = secondaryLayoutList,
                 keyboardModes = keyboardModeList,
-                popupColumns = popupColumns,
-                popupNearestFirst = popupNearestFirst,
-                popupBalanced = popupBalanced,
             )
         }
-        SettingsGroup(stringResource(band.titleRes()), info = stringResource(band.captionRes())) {
+        if (!popups) SettingsGroup(stringResource(band.titleRes()), info = stringResource(band.captionRes())) {
             item {
                 WmRow(
                     title = stringResource(R.string.layout_editor_extra_row_add_key_desc),
@@ -3358,7 +3444,7 @@ internal fun KeyLayoutEditorScreen(
         )
     }
 
-    if (panelKind == null) selection?.let { sel ->
+    if (panelKind == null && !popups) selection?.let { sel ->
         if (sel.row in rows.indices) {
             // A row is as wide as its own keys plus the columns a spanning key
             // above holds over it — that is the number the keyboard centres it
@@ -3643,6 +3729,9 @@ internal fun KeyLayoutEditorScreen(
                     // row holding two identical keys.
                     items = drawnRows[sel.row].indices.toList(),
                     label = { keyReorderLabel(context, drawnRows[sel.row][it]) },
+                    content = { i ->
+                        drawnRows.getOrNull(sel.row)?.getOrNull(i)?.let { KeyOrderRow(it, settings, arranged.layout.themeId) }
+                    },
                 ) { order ->
                     editDrawnRows(arranged.rowChanged(sel.row)) { r ->
                         r.mapIndexed { i, row ->
@@ -4216,6 +4305,12 @@ internal fun KeyLayoutEditorScreen(
  */
 internal class PendingSelect(val before: LayoutSpec, val onLanded: () -> Unit)
 
+/**
+ * The key whose popup the Popups view shows (issue #1612): as it is stored,
+ * [shown] as the keyboard draws it, and [change], which edits the stored one.
+ */
+internal class PopupTarget(val key: Key, val shown: Key, val change: ((Key) -> Key) -> Unit)
+
 /** How long a [PendingSelect] waits for an edit that may never change anything. */
 private const val PendingSelectTimeoutMs = 1000L
 
@@ -4441,9 +4536,11 @@ internal fun keyReorderLabel(context: Context, key: Key): String {
             ?: KeyActionCatalog.firstOrNull { it.matches(key.action) }?.titleRes
             ?: R.string.layout_editor_key_fallback_label,
     )
-    // An icon-drawn action reads as its name here too: the globe key's stored
-    // label is 🌐, and a row of keys that says "🌐" identifies nothing.
-    return if (key.label.isBlank() || actionIconName(key.action) != null || key.action is KeyAction.Field) {
+    // A key that draws an icon reads as its action's name: the globe key's
+    // stored label is 🌐, and Enter's is an arrow the keyboard may draw as
+    // Send or as the user's own icon (#1612), which the row draws beside this.
+    val iconAction = key.action != KeyAction.Text && drawsIcon(key)
+    return if (key.label.isBlank() || iconAction || key.action is KeyAction.Field) {
         actionName
     } else {
         key.label
@@ -4536,12 +4633,16 @@ private fun LayerChips(
     pages: List<String> = emptyList(),
     selectedPage: String? = null,
     onSelectPage: (String) -> Unit = {},
+    /** The Popups view is on, over whichever layer is picked; see [PopupsChip]. */
+    popups: Boolean,
+    onPopups: (Boolean) -> Unit,
 ) = CompactChips {
     LazyRow(
         modifier = Modifier.padding(horizontal = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        item { PopupsChip(popups, onPopups) }
         items(LayoutLayer.entries) { layer ->
             LayerChip(
                 title = stringResource(layerTitleRes(layer)),
@@ -4569,6 +4670,28 @@ private fun LayerChips(
             )
         }
     }
+}
+
+/**
+ * The Popups view's chip, first on the strip of layers: a switch rather than
+ * one more tab, since every layer has popups and the one being edited stays
+ * picked under it.
+ */
+@Composable
+private fun PopupsChip(on: Boolean, onChange: (Boolean) -> Unit) {
+    FilterChip(
+        selected = on,
+        onClick = { onChange(!on) },
+        modifier = Modifier.height(CompactChipHeight),
+        label = { Text(stringResource(R.string.layout_editor_popups_chip), maxLines = 1) },
+        leadingIcon = {
+            Icon(
+                if (on) Icons.Outlined.Check else Icons.Outlined.Preview,
+                contentDescription = null,
+                modifier = Modifier.size(16.dp),
+            )
+        },
+    )
 }
 
 /** A page's tab: "Page 2" for the `page2` the paginated boards use, a layer's own key otherwise. */
@@ -4697,6 +4820,12 @@ internal fun EditorGrid(
     allowNewRow: Boolean = false,
     /** Keys drawn as picked besides [selection]: the several-keys selection. */
     multiSelection: Set<KeyRef> = emptySet(),
+    /**
+     * The selected key's popup, open over it (issue #1612). While there is
+     * one the keys fade, the way they do behind the spacebar's cursor
+     * control, so the popup is what stands out.
+     */
+    popup: (@Composable () -> Unit)? = null,
 ) {
     // Where each cell was last drawn, in the coordinates of the composition
     // root. A plain map on purpose: it is written from onGloballyPositioned,
@@ -4804,6 +4933,13 @@ internal fun EditorGrid(
     // wants them under the thumb, not trailing behind it.
     val glideActive: () -> Boolean = { settle != null }
 
+    // Read in each cell's layer, so the fade redraws the cells and composes none.
+    val faded = animateFloatAsState(
+        targetValue = if (popup != null) 1f else 0f,
+        animationSpec = if (LocalReduceMotion.current) snap() else tween(PopupFadeMs),
+        label = "keys behind a popup",
+    )
+
     /**
      * Everything a cell needs beyond its own drawing: where it landed, whether
      * it is the one in the air, and the drag itself.
@@ -4816,6 +4952,7 @@ internal fun EditorGrid(
     val cellModifier: (KeyRef) -> Modifier = { ref ->
         Modifier
             .onGloballyPositioned { cellBounds[ref] = it.boundsInRoot() }
+            .graphicsLayer { alpha = 1f - faded.value * (if (ref == selection) PopupKeyFade else PopupBoardFade) }
             .then(
                 when {
                     // The seat the key was taken from, until it has a new one.
@@ -4893,6 +5030,12 @@ internal fun EditorGrid(
                 // went and typed something. Read here rather than inside the
                 // grid because the key in the air is drawn with it too.
                 val fontScale = layout.appearance.drawnFontScale()
+                // The corner hints, under the same switch the keyboard
+                // draws them under (issue #769): the preview drew none,
+                // so a grid full of them on the board looked bare here.
+                val hintsOn = settings.watch { it.longPressHints }
+                val globalShiftHints = settings.watch { it.layoutBehavior.shiftHints }
+                val face = KeyFace(enterSlot, spaceText, hintsOn, layout.shiftCornerHintMode ?: globalShiftHints)
                 // The grid, and over it the two things a drag draws: the key in
                 // the air and the caret marking the gap it would fall into.
                 // Both are placed from coordinates the cells reported, less
@@ -4929,12 +5072,6 @@ internal fun EditorGrid(
                         // scaled second, so a row set to twice the height still draws
                         // twice as tall as its neighbours in the clamped preview.
                         val keyHeightDp = settings.watch { it.keyHeightDp }
-                        // The corner hints, under the same switch the keyboard
-                        // draws them under (issue #769): the preview drew none,
-                        // so a grid full of them on the board looked bare here.
-                        val hintsOn = settings.watch { it.longPressHints }
-                        val globalShiftHints = settings.watch { it.layoutBehavior.shiftHints }
-                        val face = KeyFace(enterSlot, spaceText, hintsOn, layout.shiftCornerHintMode ?: globalShiftHints)
                         val baseHeightDp = if (actualSize) {
                             keyHeightDp
                         } else {
@@ -4969,6 +5106,7 @@ internal fun EditorGrid(
                                 cellModifier = cellModifier,
                                 glideActive = glideActive,
                                 face = face,
+                                popup = popup,
                             )
                         }
                         for (band in if (layout.hex) emptyList() else spanBands(layout.rows)) {
@@ -4987,6 +5125,7 @@ internal fun EditorGrid(
                                     cellModifier = cellModifier,
                                     glideActive = glideActive,
                                     face = face,
+                                    popup = popup,
                                 )
                                 continue
                             }
@@ -5026,6 +5165,7 @@ internal fun EditorGrid(
                                             showShift = showShift,
                                             fontScale = fontScale,
                                             face = face,
+                                            popup = popup.takeIf { selection == KeyRef(r, c) },
                                             modifier = Modifier
                                                 .weight(cellKey.width)
                                                 .padding(horizontal = 1.5.dp)
@@ -5051,12 +5191,20 @@ internal fun EditorGrid(
                         kb = kb,
                         showShift = showShift,
                         fontScale = fontScale,
+                        face = face,
                     )
                 }
             }
         }
     }
 }
+
+/** How long the keys take to fade behind a popup. */
+private const val PopupFadeMs = 150
+
+/** How much the keys behind a popup fade, and how much less the one it belongs to. */
+private const val PopupBoardFade = 0.7f
+private const val PopupKeyFade = 0.35f
 
 /**
  * The two things a drag draws over the grid: the caret at the gap the key would
@@ -5084,6 +5232,7 @@ private fun DragDecorations(
     kb: KbTheme,
     showShift: Boolean,
     fontScale: Float,
+    face: KeyFace,
 ) {
     if (from == null && settle == null) return
     val density = LocalDensity.current
@@ -5158,7 +5307,8 @@ private fun DragDecorations(
             showShift = showShift,
             fontScale = fontScale,
             modifier = Modifier.width(with(density) { seat.width.toDp() }),
-            onClick = {},
+            face = face,
+            onClick = null,
         )
     }
 }
@@ -5428,6 +5578,8 @@ internal fun EditorBand(
     /** Whether a cell that has just changed seat glides there; see [seatGlide]. */
     glideActive: () -> Boolean = { false },
     face: KeyFace = KeyFace(),
+    /** The selected key's popup, drawn over it; see [EditorGrid]. */
+    popup: (@Composable () -> Unit)? = null,
 ) {
     val weight = maxOf(gridWeight, slots.maxOfOrNull { it.end } ?: 0f)
     val gap = with(LocalDensity.current) { 4.dp.roundToPx() }
@@ -5449,6 +5601,7 @@ internal fun EditorBand(
                         showShift = showShift,
                         fontScale = fontScale,
                         face = face,
+                        popup = popup.takeIf { selection == ref },
                         // Half the 3dp the spaced rows put between neighbours, on
                         // each side, so a band's keys read at the same size as the
                         // rows above and below it.
@@ -5511,6 +5664,7 @@ private fun EditorHexBand(
     cellModifier: (KeyRef) -> Modifier,
     glideActive: () -> Boolean,
     face: KeyFace,
+    popup: (@Composable () -> Unit)?,
 ) {
     // The keyboard's own placement, without the touch areas a short row's end
     // keys take: the preview draws faces, and taps go to what is drawn.
@@ -5536,6 +5690,7 @@ private fun EditorHexBand(
                         showShift = showShift,
                         fontScale = fontScale,
                         face = face,
+                        popup = popup.takeIf { selection == ref },
                         faceShape = HexFaceShape(
                             widthCells = slot.width,
                             startPhase = board.startPhase(slot),
@@ -5596,12 +5751,15 @@ internal fun EditorKeyCell(
      * reach past the cell into the rows above and below.
      */
     faceShape: Shape? = null,
-    onClick: () -> Unit,
+    /** A popup over this key, in a window that takes its place from the cell. */
+    popup: (@Composable () -> Unit)? = null,
+    /** Null for a key drawn only to be looked at. */
+    onClick: (() -> Unit)?,
 ) {
     // A panel component's cell: no key face, a hatched stand-in for the live
     // component and its name, so the layout reads as "the grid goes here".
     (key.action as? KeyAction.Field)?.let { field ->
-        EditorFieldCell(field.kind, kb, heightDp, selected, modifier, onClick)
+        EditorFieldCell(field.kind, kb, heightDp, selected, modifier, onClick ?: {})
         return
     }
     val background = when {
@@ -5638,9 +5796,10 @@ internal fun EditorKeyCell(
                     Modifier
                 },
             )
-            .clickable(onClick = onClick),
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
         contentAlignment = Alignment.Center,
     ) {
+        popup?.invoke()
         // Shown verbatim rather than uppercased the way the real keyboard does
         // under shift: the stored label is the thing being edited.
         val primary = (if (showShift) key.shiftDrawn ?: keyUppercase(key.label) else key.label)
@@ -5655,22 +5814,7 @@ internal fun EditorKeyCell(
             val slot = editorKeySlot(key, face.enterSlot)
             // A picture out of Your icons, read off the main thread.
             val libraryIcon = rememberLibraryIcon(KeyIcons.libraryIdOf(key.icon))
-            // A tool key draws the tool's icon on the keyboard, so it draws one
-            // here too — the rule this whole pair of helpers exists to keep.
-            val cellIcon = KeyIcons.byName(key.icon)
-                ?: KeyIcons.byName(actionIconName(key.action))
-                ?: (key.action as? KeyAction.Tool)
-                    ?.takeIf { key.label.isBlank() }
-                    ?.let { toolIconFor(it.tool) }
-                // A text-editing key wears its operation's icon, as on the board.
-                ?: (key.action as? KeyAction.Edit)
-                    ?.takeIf { key.label.isBlank() }
-                    ?.let { textEditIcon(it.op) }
-                // Tab, the arrows, and a layout, layer, broadcast or key-send
-                // key: the glyph the board draws where the label is blank.
-                ?: key.action
-                    .takeIf { key.label.isBlank() || key.label == it.fallbackLabel() }
-                    ?.let(KeyIcons::forAction)
+            val cellIcon = cellIcon(key)
             if (slot != null) {
                 SlotIcon(
                     slot,
@@ -5825,6 +5969,80 @@ internal fun EditorKeyCell(
             )
         }
     }
+}
+
+/**
+ * The icon [key]'s face draws outside the icon slots ([editorKeySlot]) and the
+ * user's own pictures: the one its author named, or the one its action has.
+ */
+private fun cellIcon(key: Key): ImageVector? =
+    KeyIcons.byName(key.icon)
+        ?: KeyIcons.byName(actionIconName(key.action))
+        // A tool key draws the tool's icon on the keyboard, so it draws one
+        // here too, the rule this whole pair of helpers exists to keep.
+        ?: (key.action as? KeyAction.Tool)
+            ?.takeIf { key.label.isBlank() }
+            ?.let { toolIconFor(it.tool) }
+        // A text-editing key wears its operation's icon, as on the board.
+        ?: (key.action as? KeyAction.Edit)
+            ?.takeIf { key.label.isBlank() }
+            ?.let { textEditIcon(it.op) }
+        // Tab, the arrows, and a layout, layer, broadcast or key-send
+        // key: the glyph the board draws where the label is blank.
+        ?: key.action
+            .takeIf { key.label.isBlank() || key.label == it.fallbackLabel() }
+            ?.let(KeyIcons::forAction)
+
+/** Whether [key] draws an icon and not its label. */
+private fun drawsIcon(key: Key): Boolean =
+    editorKeySlot(key, IconSlots.KEY_ENTER) != null || KeyIcons.libraryIdOf(key.icon) != null || cellIcon(key) != null
+
+/**
+ * One key by itself, as the grid draws it: where a key is named away from the
+ * grid (issue #1612). Named by their stored labels, the keys of Key order and
+ * the Label field showed an Enter arrow the keyboard draws as something else,
+ * in an icon pack's or the user's own icon. Only a picture, said by the text
+ * beside it.
+ */
+@Composable
+internal fun EditorKeyFace(
+    key: Key,
+    settings: LiveSettings,
+    themeId: String?,
+    modifier: Modifier = Modifier,
+    enterSlot: String = IconSlots.KEY_ENTER,
+) {
+    KeyboardThemeProvider(settings.watch { it.applyLayoutTheme(themeId) }) {
+        EditorKeyCell(
+            // As wide as the place for it, and without what a cell this size
+            // has no room for.
+            key = key.copy(flick = emptyMap(), flickShift = emptyMap(), flickActions = emptyMap(), shiftLabel = null, shiftText = null),
+            kb = LocalKbTheme.current,
+            heightDp = EditorKeyFaceDp,
+            selected = false,
+            showShift = false,
+            fontScale = 1f,
+            modifier = modifier.width(EditorKeyFaceDp.dp).clearAndSetSemantics {},
+            face = KeyFace(enterSlot),
+            onClick = null,
+        )
+    }
+}
+
+/** How wide and tall [EditorKeyFace] is. */
+private const val EditorKeyFaceDp = 36
+
+/** A key in the Key order dialog: its face, then its name. */
+@Composable
+internal fun RowScope.KeyOrderRow(key: Key, settings: LiveSettings, themeId: String?) {
+    EditorKeyFace(key, settings, themeId, modifier = Modifier.padding(end = 12.dp))
+    Text(
+        keyReorderLabel(LocalContext.current, key),
+        style = MaterialTheme.typography.bodyLarge,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.weight(1f),
+    )
 }
 
 /** Where a flick's glyph sits on a preview cell: the edge or corner it is flicked towards. */
@@ -6341,12 +6559,22 @@ internal fun KeyEditSheet(
      * falls back to the key as stored.
      */
     boardKey: Key? = null,
-    /** The keyboard's own column count for popups, 0 for automatic. */
-    popupColumns: Int = 0,
-    /** The keyboard draws a popup's first entries on its bottom row. */
-    popupNearestFirst: Boolean = false,
-    /** The keyboard shares a popup's entries evenly between its rows (#1169). */
-    popupBalanced: Boolean = false,
+    /** For what is drawn the way the keyboard draws it: the popup, and the key's own face. */
+    settings: LiveSettings,
+    /** The theme the grid is in, when it has one of its own. */
+    themeId: String? = null,
+    /** The icon slot the enter key draws. */
+    enterSlot: String = IconSlots.KEY_ENTER,
+    /**
+     * Only the key's press and hold: the Popups view (issue #1612), which has
+     * the popup itself open over the grid, so what it holds is all there is to
+     * say here.
+     */
+    popupOnly: Boolean = false,
+    /** Whether [boardKey]'s popup is one to edit: not in an address field, which adds entries of its own. */
+    editsPopup: Boolean = true,
+    /** Takes the focus to the field a new alternate is typed in. */
+    addAlternateFocus: FocusRequester? = null,
 ) {
     var pickingAction by remember { mutableStateOf(false) }
     // Which tool this key opens, when the picker put a tool action on it.
@@ -6368,8 +6596,24 @@ internal fun KeyEditSheet(
     var pickingIcon by remember { mutableStateOf<Boolean?>(null) }
     // A component's cell has a size and a kind and nothing else to edit.
     val isField = key.action is KeyAction.Field
-    // Held as text so a half-typed entry survives; parsed on every change.
-    var alternates by remember(ref) { mutableStateOf(key.longPress.joinToString(" ")) }
+
+    if (popupOnly) {
+        KeyPopupSheet(
+            key = key,
+            ref = ref,
+            shown = boardKey ?: key,
+            title = title,
+            settings = settings,
+            themeId = themeId,
+            editsPopup = editsPopup,
+            addAlternateFocus = addAlternateFocus,
+            secondaryLayouts = secondaryLayouts,
+            keyboardModes = keyboardModes,
+            onDismiss = onDismiss,
+            onChange = onChange,
+        )
+        return
+    }
 
     KeyEditHeader(
         title = title ?: stringResource(R.string.layout_editor_key_position_title, ref.row + 1, ref.col + 1),
@@ -6392,8 +6636,18 @@ internal fun KeyEditSheet(
             SheetField(
                 label = stringResource(R.string.layout_editor_key_label_label),
                 value = key.label,
-                supporting = stringResource(R.string.layout_editor_key_label_hint),
+                // Enter's label is an arrow in the file and whatever the field,
+                // the icon pack or the user's own icon makes of it on the board
+                // (#1612), so the face is shown beside it.
+                supporting = stringResource(
+                    if (drawsIcon(key)) R.string.layout_editor_key_label_icon_hint else R.string.layout_editor_key_label_hint,
+                ),
                 resetKey = ref,
+                trailing = if (drawsIcon(key)) {
+                    { EditorKeyFace(key, settings, themeId, Modifier.padding(end = 8.dp), enterSlot) }
+                } else {
+                    null
+                },
             ) { text -> onChange { it.copy(label = text) } }
         }
         if (!isField) item {
@@ -6419,10 +6673,6 @@ internal fun KeyEditSheet(
                 key = key,
                 ref = ref,
                 onChange = onChange,
-                // The alternates field holds its text here, so the "put the
-                // letters in the popup" button has to move that text too or
-                // the field it edits would show the old list back.
-                onAlternatesChanged = { alternates = it.joinToString(" ") },
             )
         }
         if (!isField) item(level = SettingLevel.STANDARD) {
@@ -6609,61 +6859,19 @@ internal fun KeyEditSheet(
         // ones left out are the ones that hold to repeat or chord, where the
         // popup would never open — see [Key.canHoldAlternates].
         if (key.canHoldAlternates()) {
-            // Issue #41: a Select key's hold already means something —
-            // selection mode for as long as the finger is down. Alternates win
-            // over it, so say so before the first one is added.
-            if ((key.action as? KeyAction.Edit)?.op == TextEditAction.SELECT) {
-                item { CaptionText(stringResource(R.string.layout_editor_select_hold_notice)) }
-            }
-            item {
-                SheetField(
-                    label = stringResource(R.string.layout_editor_alternates_field_label),
-                    value = alternates,
-                    supporting = stringResource(R.string.layout_editor_alternates_field_hint),
-                    resetKey = ref,
-                ) { text ->
-                    alternates = text
-                    onChange { it.copy(longPress = parseAlternates(text)) }
-                }
-            }
-            item(level = SettingLevel.STANDARD) {
-                ActionAlternatesRows(
-                    alternates = key.actionAlternates,
-                    secondaryLayouts = secondaryLayouts,
-                    keyboardModes = keyboardModes,
-                    title = R.string.layout_editor_action_alternates_label,
-                    subtitle = stringResource(R.string.layout_editor_action_alternates_hint),
-                    addLabel = R.string.layout_editor_action_alternate_add_action,
-                ) { alternatesList -> onChange { it.copy(actionAlternates = alternatesList) } }
-            }
-            // Issue #570: where the actions sit among the characters. Only
-            // where there are both, since that is all it orders.
-            if (key.longPress.isNotEmpty() && key.actionAlternates.isNotEmpty()) {
-                item(level = SettingLevel.ADVANCED) { ActionPositionRow(key) { at -> onChange { it.copy(actionAlternatesAt = at) } } }
-            }
-            if (key.opensAlternatesPopup()) {
-                item(level = SettingLevel.ADVANCED) {
-                    AlternateColumnsRow(key.alternateColumns) { columns ->
-                        onChange { it.copy(alternateColumns = columns) }
-                    }
-                }
-            }
-        }
-        // The popup as the keyboard will draw it (issue #769), settings'
-        // additions included: the editor listed six alternates where the
-        // keyboard opened eleven and a Select all.
-        if (shown.opensAlternatesPopup() && shown.alternateEntries().isNotEmpty()) {
-            item {
-                KeyPopupPreview(
-                    shown = shown,
-                    stored = key,
-                    columns = key.alternateColumns.takeIf { it > 0 } ?: popupColumns,
-                    balanced = popupBalanced,
-                    nearestFirst = popupNearestFirst,
-                    secondaryLayouts = secondaryLayouts,
-                    keyboardModes = keyboardModes,
-                )
-            }
+            holdEntryRows(
+                key = key,
+                ref = ref,
+                shown = shown,
+                settings = settings,
+                themeId = themeId,
+                popupOpen = false,
+                editsPopup = editsPopup,
+                addAlternateFocus = addAlternateFocus,
+                secondaryLayouts = secondaryLayouts,
+                keyboardModes = keyboardModes,
+                onChange = onChange,
+            )
         }
         // The corner hint: its own text, its icon, and whether it is drawn.
         if (!isField) {
@@ -6979,20 +7187,7 @@ private fun KeyEditHeader(
     onCopy: (() -> Unit)? = null,
     onPaste: (() -> Unit)? = null,
 ) {
-    Row(
-        modifier = Modifier.padding(start = 32.dp, end = 8.dp, top = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            title,
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.weight(1f),
-        )
-        IconButton(onClick = onDismiss) {
-            Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.layout_editor_key_close_desc))
-        }
-    }
+    KeyEditTitle(title, onDismiss)
     // Where the key sits. Not mirrored, the up and down pair: they mean the
     // row above and the row below in every script.
     FlowRow(
@@ -7044,6 +7239,25 @@ private fun KeyEditHeader(
             Icon(Icons.Outlined.Delete, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(4.dp))
             Text(stringResource(R.string.layout_editor_delete_key_action))
+        }
+    }
+}
+
+/** The name of the key a section is about, and the button that closes it. */
+@Composable
+internal fun KeyEditTitle(title: String, onDismiss: () -> Unit) {
+    Row(
+        modifier = Modifier.padding(start = 32.dp, end = 8.dp, top = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            title,
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.weight(1f),
+        )
+        IconButton(onClick = onDismiss) {
+            Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.layout_editor_key_close_desc))
         }
     }
 }
@@ -7131,112 +7345,6 @@ private fun MultiKeySection(
         item(level = SettingLevel.STANDARD) { HintRow(first, onChange, always = true) }
     }
 }
-
-/**
- * The popup a press and hold opens on this key, drawn the way the keyboard
- * lays it out (issue #769): in [columns] columns (or as the entries fit, at 0),
- * shared evenly between the rows when [balanced] (#1169),
- * the first entries on the bottom row when [nearestFirst] says so, actions in
- * their place among the characters. The first entry is outlined, since with
- * hold to select it is what a plain press and hold types. An entry the
- * settings add rather than this layout is drawn faded, so the author can see
- * which of the eleven are theirs to change here.
- */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun KeyPopupPreview(
-    shown: Key,
-    stored: Key,
-    columns: Int,
-    balanced: Boolean,
-    nearestFirst: Boolean,
-    secondaryLayouts: List<LayoutSpec>,
-    keyboardModes: List<KeyboardMode>,
-) {
-    val entries = shown.alternateEntries()
-    val colors = MaterialTheme.colorScheme
-    val added = entries.map { entry ->
-        when (entry) {
-            is AlternateEntry.Character -> entry.text !in stored.longPress
-            is AlternateEntry.Action -> entry.alternate !in stored.actionAlternates
-        }
-    }
-    val cell: @Composable (Int) -> Unit = { index ->
-        val entry = entries[index]
-        val shape = RoundedCornerShape(8.dp)
-        Box(
-            modifier = Modifier
-                .padding(2.dp)
-                .heightIn(min = 40.dp)
-                .width(44.dp)
-                .clip(shape)
-                .background(colors.surfaceContainerHighest)
-                .then(if (index == 0) Modifier.border(2.dp, colors.primary, shape) else Modifier)
-                .alpha(if (added[index]) 0.5f else 1f),
-            contentAlignment = Alignment.Center,
-        ) {
-            when (entry) {
-                is AlternateEntry.Character -> Text(
-                    shown.labelOf(entry.text) ?: blankCharacterName(entry.text) ?: entry.text,
-                    maxLines = 1,
-                    fontSize = 16.sp,
-                )
-                is AlternateEntry.Action -> {
-                    val icon = flickArmIcon(entry.alternate).takeIf { entry.alternate.label.isBlank() }
-                    if (icon != null) {
-                        Icon(
-                            icon,
-                            contentDescription = actionAlternateName(entry.alternate, secondaryLayouts, keyboardModes),
-                            modifier = Modifier.size(20.dp),
-                        )
-                    } else {
-                        Text(
-                            entry.alternate.label.ifBlank { actionAlternateName(entry.alternate, secondaryLayouts, keyboardModes) },
-                            maxLines = 1,
-                            fontSize = 11.sp,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                }
-            }
-        }
-    }
-    ControlSetting(
-        R.string.layout_editor_popup_preview_title,
-        subtitle = stringResource(
-            if (added.any { it }) {
-                R.string.layout_editor_popup_preview_caption_added
-            } else {
-                R.string.layout_editor_popup_preview_caption
-            },
-        ),
-    ) {
-        if (columns <= 0) {
-            FlowRow(modifier = Modifier.padding(top = 4.dp)) {
-                for (index in entries.indices) cell(index)
-            }
-        } else {
-            var start = 0
-            val lines = fixedAlternateRowSizes(entries.size, columns, balanced)
-                .map { count -> (start until start + count).toList().also { start += count } }
-                .let { if (nearestFirst) it.reversed() else it }
-            Column(modifier = Modifier.padding(top = 4.dp)) {
-                for (line in lines) {
-                    Row { for (index in line) cell(index) }
-                }
-            }
-        }
-    }
-}
-
-/**
- * Space-separated, exactly as the symbol-set editor parses its characters, so a
- * user meets the convention once. A chip-per-entry editor was the alternative
- * and fails on ".com" and "https://" — multi-character alternates the built-ins
- * already ship.
- */
-private fun parseAlternates(text: String): List<String> =
-    text.split(Regex("\\s+")).filter { it.isNotEmpty() }
 
 /**
  * What a blank Output field means for *this* key, spelled out.
@@ -7830,7 +7938,6 @@ private fun LettersField(
     key: Key,
     ref: KeyRef,
     onChange: ((Key) -> Key) -> Unit,
-    onAlternatesChanged: (List<String>) -> Unit,
 ) {
     // Held as text, like the alternates field: the store echoes the *cleaned*
     // set back, so feeding the stored value straight in would fight a half-typed
@@ -7869,10 +7976,7 @@ private fun LettersField(
         // the key itself.
         val added = key.longPress.take(1) + missing.map { it.toString() } + key.longPress.drop(1)
         TextButton(
-            onClick = {
-                onAlternatesChanged(added)
-                onChange { it.copy(longPress = added) }
-            },
+            onClick = { onChange { it.copy(longPress = added) } },
             modifier = Modifier.padding(horizontal = 16.dp),
         ) {
             Text(stringResource(R.string.layout_editor_key_letters_popup_button))
@@ -8070,7 +8174,7 @@ private fun libraryPictureName(name: String?): String? {
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ActionAlternatesRows(
+internal fun ActionAlternatesRows(
     alternates: List<KeyAlternate>,
     secondaryLayouts: List<LayoutSpec>,
     @StringRes title: Int,
@@ -8363,7 +8467,7 @@ internal fun actionAlternateName(
  * for an echo that will now never come.
  */
 @Composable
-private fun SheetField(
+internal fun SheetField(
     label: String,
     value: String,
     supporting: String,
@@ -8492,7 +8596,7 @@ private fun keyHintMode(key: Key): KeyHintMode = when {
  * global **Alternate key columns** row takes over.
  */
 @Composable
-private fun AlternateColumnsRow(columns: Int, onChange: (Int) -> Unit) {
+internal fun AlternateColumnsRow(columns: Int, onChange: (Int) -> Unit) {
     // Read out here rather than inside `display`: that is a plain lambda, and
     // stringResource needs a composition.
     val followsSetting = stringResource(R.string.layout_editor_alternate_columns_default)
@@ -8519,7 +8623,7 @@ private fun AlternateColumnsRow(columns: Int, onChange: (Int) -> Unit) {
  * means the same thing and shows as last.
  */
 @Composable
-private fun ActionPositionRow(key: Key, onChange: (Int?) -> Unit) {
+internal fun ActionPositionRow(key: Key, onChange: (Int?) -> Unit) {
     val characters = key.longPress
     val value = key.actionAlternatesAt?.takeIf { it in characters.indices } ?: ACTION_POSITION_LAST
     // Read out here rather than inside `display`: that is a plain lambda, and

@@ -146,6 +146,9 @@ fun compileLayoutSet(
  * longer matches the shipped key typing the same text. Empty for a shipped
  * layout as it ships.
  *
+ * A key that keeps its popup to itself ([Key.holdAsLaidOut]) counts whatever
+ * it holds.
+ *
  * A key with no popup counts too: a popup left empty, or emptied, is one the
  * user wrote, and [withQwertyHolds] must not lend it QWERTY's symbol (an @
  * nobody put on their own layout's a, reported in the Telegram group).
@@ -162,11 +165,11 @@ fun authoredHolds(spec: LayoutSpec, letters: KeyboardLayout): Set<Key> {
     } else {
         null
     }
-    if (shipped == spec) return emptySet()
+    if (shipped == spec) return keys.filterTo(HashSet()) { it.holdAsLaidOut }
     if (shipped == null) return keys.toSet()
     val shippedHolds = shipped.repair().spec.compile(LayoutLayer.LETTERS).rows.flatten()
         .associate { (it.output ?: it.label) to it.longPress }
-    return keys.filterTo(HashSet()) { shippedHolds[it.output ?: it.label] != it.longPress }
+    return keys.filterTo(HashSet()) { it.holdAsLaidOut || shippedHolds[it.output ?: it.label] != it.longPress }
 }
 
 /** The layer keys that already have a slot of their own on [LayoutSet]. */

@@ -794,13 +794,17 @@ private val qwertyLeadingHolds: Map<String, String> = qwertyRows.flatten()
  * nothing else, so their corners showed no hint and a hold on q gave no 1,
  * where QWERTY's own keys do (Indonesian, reported in the Telegram group). A
  * key's own alternates follow the borrowed one, and the keys in [keep] (a
- * popup the user wrote) are left as they are.
+ * popup the user wrote) are left as they are. A popup a key keeps to itself
+ * ([Key.holdAsLaidOut]) may have had its digit borrowed when the layout editor
+ * wrote it down, so it does not count as the layout having digits of its own.
  */
 fun KeyboardLayout.withQwertyHolds(keep: Set<Key> = emptySet()): KeyboardLayout {
     val top = rows.firstOrNull()?.filter { it.action == KeyAction.Text }?.map { it.output ?: it.label }
         ?: return this
     if (top.take(QWERTY_SHAPE.size) != QWERTY_SHAPE) return this
-    val hasDigitHolds = rows.any { row -> row.any { key -> key.longPress.any { it.length == 1 && it[0].isDigit() } } }
+    val hasDigitHolds = rows.any { row ->
+        row.any { key -> !key.holdAsLaidOut && key.longPress.any { it.length == 1 && it[0].isDigit() } }
+    }
     if (hasDigitHolds) return this
     return copy(
         rows = rows.map { row ->

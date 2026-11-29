@@ -170,6 +170,9 @@ object LayoutJsonDocs {
         "Key.actionAlternatesAt" to
             "Where the actionAlternates go among the longPress characters: 0 puts them first, 1 after the first " +
             "character, and so on. Leave it out to put them after all the characters.",
+        "Key.holdAsLaidOut" to
+            "Keeps the hold popup to this key's own longPress and actionAlternates, in this order. The keyboard adds no " +
+            "shortcuts, accents, letters of other languages or marks to it, and does not sort it.",
         "Key.alternateColumns" to "How many columns this key's hold popup uses. 0 follows the setting.",
         "Key.clipboardAction" to "A clipboard shortcut that a press and hold runs instead of opening the popup.",
         "Key.holdAction" to

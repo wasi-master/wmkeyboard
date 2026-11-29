@@ -433,7 +433,8 @@ fun Key.asGlobeReplacement(tool: ToolbarTool?): Key =
 
 /**
  * This key as the emoji key: the 🌐 key simply opens the panel instead, and a
- * comma keeps its character at the front of its hold.
+ * comma keeps its character at the front of its hold, once even when the
+ * layout lists it there too.
  *
  * A copy rather than a fresh key, so a width, a span or a label size the layout
  * gave the slot survives; building one from scratch made the bottom row jump
@@ -442,7 +443,8 @@ fun Key.asGlobeReplacement(tool: ToolbarTool?): Key =
 fun Key.asEmojiKey(): Key = if (action == KeyAction.LanguageSwitch) {
     copy(action = KeyAction.Emoji)
 } else {
-    copy(action = KeyAction.Emoji, longPress = listOf(output ?: label) + longPress)
+    val typed = output ?: label
+    copy(action = KeyAction.Emoji, longPress = listOf(typed) + longPress.filterNot { it == typed })
 }
 
 /**
