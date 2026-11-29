@@ -1,6 +1,7 @@
 package com.wasimaster.wmkeyboard.app
 
 import androidx.annotation.StringRes
+import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.HelpOutline
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Cake
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.FormatListBulleted
 import androidx.compose.material.icons.Icons
@@ -407,6 +408,7 @@ internal object SettingsRowIcons {
     // one lump before the first settings row could draw. Each glyph is now
     // built (and cached by the icons library) when a row first draws it.
     private val map: Map<Int, () -> ImageVector> = buildMap {
+        putMoreRows()
 
         // ---- About ----
         put(R.string.about_version_title) { Icons.Outlined.Info }
@@ -2919,6 +2921,74 @@ internal object SettingsRowIcons {
         put(R.string.tools_height_per_tool_title) { Icons.Outlined.Height }
         put(R.string.tools_box_hide_title_title) { Icons.Outlined.Title }
         put(R.string.tools_box_hide_frame_title) { Icons.Outlined.BorderStyle }
+    }
+
+    /** More of the same, outside the class initializer, which is near the size ART can run well. */
+    private fun MutableMap<Int, () -> ImageVector>.putMoreRows() {
+        // ---- Shortcuts to tools ----
+        put(R.string.app_shortcuts_home_add_title) { Icons.Outlined.Home }
+        put(R.string.app_shortcuts_menu_add_title) { Icons.Outlined.Add }
+        put(R.string.app_shortcuts_menu_reset_title) { Icons.Outlined.RestartAlt }
+        put(R.string.tool_open_title) { Icons.AutoMirrored.Outlined.OpenInNew }
+        put(R.string.tool_app_list_title) { Icons.Outlined.Apps }
+        put(R.string.tool_icon_menu_title) { Icons.Outlined.AppShortcut }
+
+        // ---- Toolbar ----
+        put(R.string.appearance_toolbar_keep_tools_title) { Icons.Outlined.PushPin }
+        put(R.string.appearance_toolbar_keep_tools_minutes_title) { Icons.Outlined.Timer }
+
+        // ---- Clipboard ----
+        put(R.string.clipboard_board_auto_title) { Icons.Outlined.Upload }
+        put(R.string.clipboard_detects_title) { Icons.Outlined.DataObject }
+        put(R.string.clipboard_named_title) { Icons.Outlined.Add }
+        put(R.string.clipboard_named_import_title) { Icons.Outlined.FileOpen }
+        put(R.string.clipboard_search_all_title) { Icons.Outlined.Search }
+
+        // ---- Convert script ----
+        put(R.string.lipi_latin_input_title) { Icons.Outlined.Keyboard }
+        put(R.string.lipi_output_title) { Icons.Outlined.Translate }
+
+        // ---- Permissions ----
+        put(R.string.privacy_permissions_one_entry_title) { Icons.Outlined.Accessibility }
+        put(R.string.privacy_permissions_touch_mouse_title) { Icons.Outlined.Mouse }
+
+        // ---- Themes ----
+        put(R.string.theme_key_text_outline_title) { Icons.Outlined.FormatColorText }
+        put(R.string.theme_pressed_key_text_title) { Icons.Outlined.FormatColorText }
+        put(R.string.theme_pressed_modifier_key_text_title) { Icons.Outlined.FormatColorText }
+        put(R.string.theme_pressed_enter_key_text_title) { Icons.AutoMirrored.Outlined.KeyboardReturn }
+        put(R.string.theme_key_override_pressed_text_title) { Icons.Outlined.FormatColorText }
+        put(R.string.theme_motion_trigger_title) { Icons.Outlined.TouchApp }
+        put(R.string.theme_motion_pattern_title) { Icons.Outlined.Timeline }
+        put(R.string.theme_motion_all_keys_title) { Icons.Outlined.Keyboard }
+        put(R.string.theme_motion_speed_title) { Icons.Outlined.Speed }
+        put(R.string.theme_motion_reach_title) { Icons.Outlined.Height }
+        put(R.string.theme_motion_settle_title) { Icons.Outlined.Timer }
+        put(R.string.theme_motion_wobble_title) { Icons.Outlined.Waves }
+        put(R.string.theme_motion_scale_title) { Icons.Outlined.FormatSize }
+
+        // ---- AI, search and reading tools ----
+        put(R.string.toolai_ai_fallback_title) { Icons.Outlined.Autorenew }
+        put(R.string.toolai_ai_picture_describer_title) { Icons.Outlined.Image }
+        put(R.string.toolai_reply_strip_chip_title) { Icons.Outlined.Quickreply }
+        put(R.string.toolai_strip_suggest_only_unsure_title) { Icons.AutoMirrored.Outlined.HelpOutline }
+        put(R.string.toolai_strip_suggest_provider_title) { Icons.Outlined.Cloud }
+        put(R.string.toolai_strip_suggest_temperature_title) { Icons.Outlined.Thermostat }
+        put(R.string.tooldetail_brave_research_title) { Icons.Outlined.TravelExplore }
+        put(R.string.tooldetail_dictcc_import_title) { Icons.Outlined.FileOpen }
+        put(R.string.tooldetail_translate_word_at_caret_title) { Icons.Outlined.Translate }
+
+        // ---- Companion apps ----
+        put(R.string.tooldetail_wmcalendar_backend_title) { Icons.Outlined.CalendarMonth }
+        put(R.string.tooldetail_wmcalendar_share_title) { Icons.Outlined.Share }
+        put(R.string.tooldetail_wmcalendar_images_title) { Icons.Outlined.Image }
+        put(R.string.tooldetail_wmnotes_share_title) { Icons.Outlined.Share }
+        put(R.string.tooldetail_wmtranslate_share_title) { Icons.Outlined.Share }
+
+        // ---- Voice typing ----
+        put(R.string.voice_asr4all_tier_title) { Icons.Outlined.Tune }
+        put(R.string.voice_vad_grace_title) { Icons.Outlined.Timer }
+        put(R.string.voice_smart_turn_conservative_title) { Icons.Outlined.HourglassEmpty }
     }
 
     operator fun get(@StringRes id: Int): ImageVector? = map[id]?.invoke()

@@ -2131,6 +2131,19 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity-alias>
+        <activity-alias
+            android:name="com.wasimaster.wmkeyboard.tool.REMOTE"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_tool_app_remote"
+            android:label="@string/ime_tool_remote"
+            android:roundIcon="@mipmap/ic_tool_app_remote"
+            android:targetActivity="com.wasimaster.wmkeyboard.app.ToolShortcutActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
         <!--
              The AI chat as a sheet over the app the user was in (#697). Opened
              by the floating AI button with the screen's text, and by "Ask AI"

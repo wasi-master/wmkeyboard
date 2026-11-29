@@ -68,4 +68,5 @@ internal val ToolAppIcons: Map<ToolbarTool, Int> = mapOf(
     ToolbarTool.SPEED_TEST to R.mipmap.ic_tool_app_speed_test,
     ToolbarTool.FILES to R.mipmap.ic_tool_app_files,
     ToolbarTool.WM_CHROMA to R.mipmap.ic_tool_app_wm_chroma,
+    ToolbarTool.REMOTE to R.mipmap.ic_tool_app_remote,
 )

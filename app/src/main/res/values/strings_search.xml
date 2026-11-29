@@ -67,7 +67,7 @@
     <string name="search_kw_accessibility_screen_transitions">animation slow lag stutter performance smooth fast</string>
     <string name="search_kw_accessibility_keyboard_preview">preview try floating fab</string>
     <string name="search_kw_favourites_button">favorites bookmark pin shortcut</string>
-    <string name="search_kw_picture_pick_apps">photo image gallery file manager name picker background theme saf</string>
+    <string name="search_kw_picture_pick_apps">image name background theme saf</string>
     <string name="search_kw_accessibility_talkback">blind voiceover</string>
     <string name="search_kw_appearance_key_corner_radius">rounded square rectangular pill</string>
     <string name="search_kw_appearance_themes">material monet dynamic skin</string>
@@ -145,7 +145,7 @@
     <string name="search_kw_keypress_long_press_system">system accessibility press timeout motor</string>
     <string name="search_kw_keypress_multitap_timeout">multitap cycle timeout cheonjiin t9 feature phone</string>
     <string name="search_kw_keypress_long_press_hints">secondary labels marks</string>
-    <string name="search_kw_keypress_shift_hints">duplicate double twice same letter corner label uppercase</string>
+    <string name="search_kw_keypress_shift_hints">duplicate double twice letter label uppercase</string>
     <string name="search_kw_keypress_popup">preview flyout magnifier</string>
     <string name="search_kw_keypress_symbols_numpad">numpad keypad dialpad</string>
     <string name="search_kw_layout_symbols_page">swiftkey numpad keypad numbers digits layout</string>
@@ -215,7 +215,7 @@
     <string name="search_kw_layout_one_handed">single hand compact reachable</string>
     <string name="search_kw_layout_persistent">pin persistent sticky always</string>
     <string name="search_kw_share_sheet">chooser sendto intent firefox</string>
-    <string name="search_kw_floating_button_translate">translate screen overlay live tap to translate app text page foreign language google lens circle to search provider on device privacy</string>
+    <string name="search_kw_floating_button_translate">overlay live tap app page foreign language google lens circle search provider device privacy</string>
     <string name="search_kw_floating_button">bubble overlay summon fieldless hackers assistive touch chat head quick ball ask ai gemini circle voice dictation shortcut</string>
     <string name="search_kw_layout_show_globe">hide remove globe switch button switcher</string>
     <string name="search_kw_layout_globe_recent">recent previous toggle alt tab switch</string>
@@ -233,13 +233,13 @@
     <string name="search_kw_theme_auto">automatic schedule sunset system</string>
     <string name="search_kw_theme_shuffle_interval">shuffle rotate cycle</string>
     <string name="search_kw_tooldetail_crypto_enable">bitcoin crypto ethereum</string>
-    <string name="search_kw_tooldetail_calendar_otd">history historical events today in history wikipedia anniversary past years</string>
-    <string name="search_kw_tooldetail_calendar_holidays">festival national day bank holiday religious eid christmas diwali easter</string>
-    <string name="search_kw_tooldetail_wiki_source">offline wikipedia kiwix zim encyclopedia fallback</string>
-    <string name="search_kw_tooldetail_wiki_files">kiwix zim offline wikipedia encyclopedia wiktionary import download</string>
-    <string name="search_kw_tooldetail_rates_paste">offline currency exchange import clipboard browser manual</string>
+    <string name="search_kw_tooldetail_calendar_otd">history historical events today wikipedia anniversary past</string>
+    <string name="search_kw_tooldetail_calendar_holidays">festival national bank holiday religious eid christmas diwali easter</string>
+    <string name="search_kw_tooldetail_wiki_source">kiwix zim encyclopedia fallback</string>
+    <string name="search_kw_tooldetail_wiki_files">kiwix wikipedia encyclopedia wiktionary import download</string>
+    <string name="search_kw_tooldetail_rates_paste">offline currency exchange import clipboard manual</string>
     <string name="search_kw_tooldetail_currency_auto_fetch">offline automatic download exchange</string>
-    <string name="search_kw_tooldetail_weather_moon">lunar full moon new moon crescent night sky</string>
+    <string name="search_kw_tooldetail_weather_moon">lunar full new crescent night sky</string>
     <string name="search_kw_tooldetail_weather_auto_fetch">offline automatic download</string>
     <string name="search_kw_tooldetail_camera_search_button">reverse image lens visual identify plant insect tineye yandex bing</string>
     <string name="search_kw_typing_auto_capitalize">autocaps autocapitalize autocapitalisation</string>
@@ -313,7 +313,7 @@
     <string name="search_kw_dynstickers">memes caption text word art typed lottie template expressive</string>
     <string name="search_kw_dynsticker_builder">maker editor design create animation</string>
     <string name="search_kw_sticker_suggest_delay">timing delay seconds milliseconds pause popup lag</string>
-    <string name="search_kw_sticker_suggest_steady">smooth flicker jump resize redraw stutter popup row space</string>
+    <string name="search_kw_sticker_suggest_steady">smooth flicker jump resize redraw stutter popup row</string>
     <string name="search_kw_sticker_suggest_magnify">magnify zoom enlarge preview peek long press</string>
     <string name="search_kw_translate_engine">offline private internet airplane local device ml kit google model download cloud</string>
     <string name="search_kw_translate_models">offline translation model download delete storage ml kit google</string>
@@ -444,7 +444,7 @@
     <!-- Search words for removing EXIF, GPS and other metadata from pictures and videos. -->
     <!-- The Backspace removes a paste row, by FUTO's name for it and the words people search with. -->
     <string name="search_kw_backspace_paste">delete inserted undo remove</string>
-    <string name="search_kw_file_ending_links">extension domain url address sh md py zip website detect clipboard</string>
+    <string name="search_kw_file_ending_links">extension domain url address py zip website detect clipboard</string>
     <string name="search_kw_strip_media">exif gps geotag xmp iptc serial number privacy strip picture</string>
     <string name="search_kw_strip_location">exif geotag coordinates metadata privacy strip picture</string>
     <string name="search_kw_strip_camera">exif metadata xmp iptc privacy strip photo picture video</string>

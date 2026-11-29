@@ -125,7 +125,7 @@ enum class Extension(
     /** Opening other apps and split-screen pairs from the keyboard. */
     APP_LAUNCHER(
         tools = setOf(ToolbarTool.APP_LAUNCHER),
-        routes = setOf("launchercombos"),
+        routes = setOf("launchercombos", "launcherappicons"),
     ),
 
     /** The weather and the location panels. */

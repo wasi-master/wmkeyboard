@@ -137,6 +137,9 @@ class SettingsSearchIndexTest {
         // what the row decides instead.
         "models_whisper_npu_subtitle",
         "semantic_npu_subtitle",
+        // The country row draws the country picked and how far ahead its
+        // holidays go. The index says what the row decides instead.
+        "tooldetail_calendar_holiday_country_subtitle",
     )
 
     private fun isIndexOwned(key: String) = key in indexOwnedKeys || key.startsWith("search_")
