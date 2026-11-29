@@ -40570,12 +40570,12 @@ open class WMKeyboardService : InputMethodService() {
         // Leaving the emoji panel: the kaomoji tab's box gives the keys back.
         if (_uiState.value.panel == PanelMode.EMOJI) {
             kaomojiTool.onPanelClose()
-            _uiState.update { it.copy(toolText = it.toolText.copy(kaomoji = null)) }
+            editToolText { it.copy(kaomoji = null) }
         }
         // Leaving the Clock panel: its text box gives the keys back.
         if (_uiState.value.panel == PanelMode.CLOCK) {
             clockTool.onPanelClose()
-            _uiState.update { it.copy(toolText = it.toolText.copy(clock = null)) }
+            editToolText { it.copy(clock = null) }
             // A timer started or an alarm set there shows on the toolbar (#1453).
             refreshStatusIcons()
         }
@@ -40587,22 +40587,22 @@ open class WMKeyboardService : InputMethodService() {
         if (_uiState.value.panel == PanelMode.TODO) {
             todoTool.onPanelClose()
             refreshTodoDueChip()
-            _uiState.update { it.copy(toolText = it.toolText.copy(todo = null)) }
+            editToolText { it.copy(todo = null) }
         }
         // Leaving the Home Assistant panel: its text box gives the keys back, the socket lingers.
         if (_uiState.value.panel == PanelMode.HOME_ASSISTANT) {
             haTool.onPanelClose()
-            _uiState.update { it.copy(toolText = it.toolText.copy(ha = null)) }
+            editToolText { it.copy(ha = null) }
         }
         // Leaving the Calendar panel: the composer's box gives the keys back; a draft is kept.
         if (_uiState.value.panel == PanelMode.CALENDAR) {
             calendarTool.onPanelClose()
-            _uiState.update { it.copy(toolText = it.toolText.copy(calendar = null)) }
+            editToolText { it.copy(calendar = null) }
         }
         // Leaving the gallery: its caption box gives the keys back (#708).
         if (_uiState.value.panel == PanelMode.GALLERY) {
             galleryTool.onPanelClose()
-            _uiState.update { it.copy(toolText = it.toolText.copy(gallery = null)) }
+            editToolText { it.copy(gallery = null) }
         }
         // Leaving the clipboard: the shared board's view goes with it (#1201).
         if (_uiState.value.panel == PanelMode.CLIPBOARD && clipBoardToolDelegate.isInitialized()) {
@@ -40611,12 +40611,12 @@ open class WMKeyboardService : InputMethodService() {
         // Leaving the notes vault: its box gives the keys back (#1211).
         if (_uiState.value.panel == PanelMode.NOTES_VAULT && vaultToolDelegate.isInitialized()) {
             vaultTool.onPanelClose()
-            _uiState.update { it.copy(toolText = it.toolText.copy(vault = null)) }
+            editToolText { it.copy(vault = null) }
         }
         // Leaving the file manager: its box gives the keys back, and the pick it was open for ends.
         if (_uiState.value.panel == PanelMode.FILES) {
             filesTool.onPanelClose()
-            _uiState.update { it.copy(toolText = it.toolText.copy(files = null)) }
+            editToolText { it.copy(files = null) }
         }
         // Leaving Text repeat: its boxes give the keys back and the chip's run
         // is forgotten; the text itself stays for the next visit.
@@ -40624,7 +40624,7 @@ open class WMKeyboardService : InputMethodService() {
         // Leaving the Send files panel: its boxes give the keys back (#729).
         if (_uiState.value.panel == PanelMode.SEND_FILES) {
             sendTool.onPanelClose()
-            _uiState.update { it.copy(toolText = it.toolText.copy(send = null)) }
+            editToolText { it.copy(send = null) }
         }
         // Leaving the WM Pass tool: its box gives the keys back, and the form's words go (#1077).
         if (_uiState.value.panel == PanelMode.WM_PASS) {
