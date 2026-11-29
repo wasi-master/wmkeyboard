@@ -3677,6 +3677,9 @@ class SuggestionEngine(
          */
         private const val KNOWN_WORD_SLIP_POOL = 6
 
+        /** Chips it takes to show a completion, the word typed and its slip ([slipKeepsItsPlace]). */
+        private const val TYPED_AND_SLIP_CHIPS = 3
+
         /** Nats a known word's slip stays under it at best: ln 2, half as likely. */
         private val KNOWN_WORD_SLIP_GAP = ln(2.0)
 
@@ -4819,8 +4822,12 @@ class SuggestionEngine(
             null
         }
 
+        val typedWord = accented?.first?.lowercase() ?: lower
+        val slipped = slipKeepsItsPlace(
+            reordered ?: ranked, sorted.map { it.first }, typedWord, slips, minOf(limit, phoneticSlots),
+        )
         val order = completionStaysShown(
-            slipsStayBelow(reordered ?: ranked, accented?.first?.lowercase() ?: lower, slips, limit, phoneticSlots),
+            slipsStayBelow(slipped, typedWord, slips, limit, phoneticSlots),
             completion,
             phoneticSlots,
         ).let { list ->
@@ -5068,6 +5075,38 @@ class SuggestionEngine(
         if (word == lower || word.length != lower.length || suppressed(word)) return null
         val accents = word.indices.count { word[it] != lower[it] }
         return word to score - accents * FuzzyBeamSearch.COST_ACCENT
+    }
+
+    /**
+     * [order], cut from [all], with a known word's best slip back on it when
+     * the words that start with it filled the list (#979): `mist` starts
+     * *mistake*, *mistakes* and *mister*, so neither it nor `most` was among
+     * the words kept, and the slip a shorter or commoner word always shows
+     * was missing for no reason but that.
+     *
+     * A slip has to stand behind the word typed ([slipsStayBelow]), so a word
+     * typed that missed all [visible] chips goes second, where the strip puts
+     * it anyway when the list has no chip for it. That takes three chips.
+     */
+    private fun slipKeepsItsPlace(
+        order: List<String>,
+        all: List<String>,
+        lower: String,
+        slips: Set<String>,
+        visible: Int,
+    ): List<String> {
+        if (slips.isEmpty()) return order
+        val placed = if (order.indexOfFirst { it.lowercase() == lower } in 0 until visible) {
+            order
+        } else {
+            val typed = all.firstOrNull { it.lowercase() == lower }
+            if (typed == null || visible < TYPED_AND_SLIP_CHIPS) return order
+            val rest = order.filterNot { it.lowercase() == lower }
+            rest.take(1) + typed + rest.drop(1)
+        }
+        if (placed.any { it.lowercase() in slips }) return placed
+        val slip = all.firstOrNull { it.lowercase() in slips && !suppressed(it) } ?: return placed
+        return placed + slip
     }
 
     /**

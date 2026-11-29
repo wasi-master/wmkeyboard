@@ -1508,6 +1508,27 @@ class SuggestionEngineTest {
         assertEquals("us", s[2])
     }
 
+    @Test fun `a word whose completions fill the list keeps its place and its slip`() {
+        // #979 follow-up: `mist` starts so many commoner words that neither
+        // it nor `most`, one key over, was among the words kept.
+        val dictionary = Trie().apply {
+            insert("mist", 300)
+            insert("most", 4_000)
+            for (end in listOf("ake", "akes", "aken", "er", "ress", "rust", "reat", "ook", "aking", "ime")) {
+                insert("mist$end", 5_000)
+            }
+        }
+        val e = SuggestionEngine(dictionary, BengaliPhoneticIndex(emptyList()), UserLexicon(null))
+        for (limit in listOf(3, 20)) {
+            val s = e.suggest("mist", previousWord = null, limit = limit, phoneticSlots = 3)
+            assertTrue("a completion still leads $s", s[0].startsWith("mist") && s[0] != "mist")
+            assertEquals(listOf("mist", "most"), s.subList(1, 3))
+        }
+        // Two chips have no room for the three of them.
+        assertTrue("most" !in e.suggest("mist", previousWord = null, limit = 2, phoneticSlots = 2))
+        assertNull(e.shouldAutocorrect("mist"))
+    }
+
     @Test fun `a rare known word still offers its slip when completions crowd the walk`() {
         // `tnr` is listed (the Full English download keeps it twice), but the
         // walk's top ranks fill with `tr…` completions after dropping its `n`,
