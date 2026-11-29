@@ -54,8 +54,9 @@ object SherpaLanguages {
     private val NEMOTRON_REGIONS: Set<String> = setOf("en-GB", "es-US", "fr-CA", "pt-PT")
 
     /**
-     * DataoceanAI's Dolphin: its 40 languages (Yue Chinese is `yue` on the
-     * keyboard, Filipino `tl`). The 22 Chinese dialects come under `zh`.
+     * DataoceanAI's Dolphin. It counts 40 languages, Tagalog and Filipino
+     * apart; both are `tl` on the keyboard, which makes 39 here (Yue Chinese
+     * is `yue`). The 22 Chinese dialects come under `zh`.
      */
     val DOLPHIN: Set<String> = setOf(
         "zh", "ja", "th", "ru", "ko", "id", "vi", "yue", "hi", "ur", "ms", "uz", "ar", "fa", "bn", "ta",
@@ -63,8 +64,8 @@ object SherpaLanguages {
         "ba", "ks", "tg", "su", "mr", "ky", "az",
     )
 
-    /** SenseVoice, each language by the name the model is told it by. */
-    val SENSE_VOICE: Map<String, String> = mapOf("zh" to "zh", "en" to "en", "ja" to "ja", "ko" to "ko", "yue" to "yue")
+    /** SenseVoice, which tells its languages apart itself. */
+    val SENSE_VOICE: Set<String> = setOf("zh", "en", "ja", "ko", "yue")
 
     /**
      * Moonshine's languages besides English, which Offline Moonshine has
@@ -73,24 +74,25 @@ object SherpaLanguages {
     val MOONSHINE: Set<String> = setOf("ar", "es", "ja", "ko", "uk", "vi", "zh")
 
     /**
-     * Single-language models from the community: Farsi, Thai, Uzbek,
-     * Cantonese, and Addis AI's Amharic. Addis AI's Tigrinya, Afaan Oromo and
-     * Swahili models join once tools/speech-exports has converted them.
+     * Single-language models from the community: Farsi, Thai, Cantonese, and
+     * Addis AI's Amharic, Tigrinya, Afaan Oromo and Swahili.
      */
-    val SINGLE: Set<String> = setOf("fa", "th", "uz", "yue", "am")
+    val SINGLE: Set<String> = setOf("fa", "th", "yue", "am", "ti", "om", "sw")
 
     /** Every language some Sherpa model transcribes. */
-    val codes: Set<String> = ZIPFORMER + NEMOTRON.keys + DOLPHIN + SENSE_VOICE.keys + MOONSHINE + SINGLE
+    val codes: Set<String> = ZIPFORMER + NEMOTRON.keys + DOLPHIN + SENSE_VOICE + MOONSHINE + SINGLE
 
     /**
      * The tag [model] is told a dictation in [languageIds] is in, or null
-     * when it takes none. Several languages at once, or one it has no tag
-     * for, leave it to tell them apart (`auto`). A keyboard language with a
+     * when it takes none. A model with a single tag always gets it. Several
+     * languages at once, or one the model has no tag for, leave it to tell
+     * them apart (`auto`). A keyboard language with a
      * region the model has a locale of its own for (`en_GB`, `pt_PT`) gets
      * that locale.
      */
     fun tagFor(model: EtModel, languageIds: List<String>): String? {
         val tags = model.languageTags ?: return null
+        tags.values.singleOrNull()?.let { return it }
         val id = languageIds.map { it.trim().replace('_', '-') }.distinct().singleOrNull() ?: return AUTO
         val base = id.substringBefore('-').lowercase()
         val region = id.substringAfter('-', "").uppercase()

@@ -262,7 +262,7 @@ Any other language has no table, so its dictation is typed exactly as it was hea
 
 <SettingsPath path="Voice typing / Add punctuation and capitals" />
 
-Three of the offline engines write the words they hear and nothing else. Omnilingual, [Vosk](/tools/vosk/), and every [Sherpa](/tools/sherpa/) model but the German, Spanish, Korean and eight-language ones, hand over a phrase in lower case with no full stops or commas, so a minute of dictation would come out as one long run of words. **Add punctuation and capitals**, on by default, fixes that on the phone. When a phrase is finished, a punctuation model reads it and puts in full stops, commas and question marks, and the first letter of every sentence becomes a capital. The row shows only while Sherpa or [Omnilingual](/tools/omnilingual/) is on the engine list, and not in **Type while you speak, plain text**.
+Three of the offline engines write the words they hear and nothing else. Omnilingual, [Vosk](/tools/vosk/), and most [Sherpa](/tools/sherpa/#how-it-works) models (its page lists the ones that punctuate by themselves) hand over a phrase in lower case with no full stops or commas, so a minute of dictation would come out as one long run of words. **Add punctuation and capitals**, on by default, fixes that on the phone. When a phrase is finished, a punctuation model reads it and puts in full stops, commas and question marks, and the first letter of every sentence becomes a capital. The row shows only while Sherpa or [Omnilingual](/tools/omnilingual/) is on the engine list, and not in **Type while you speak, plain text**.
 
 The marks are the language's own: `।` after Bangla and Hindi, `،` and `؟` in Arabic, `۔` in Urdu, `。` and `，` in Chinese, `、` in Japanese, and an opening `¿` on a Spanish question. Names get their capitals from the keyboard's word lists and from the capitals it has learned from your typing, so "london" becomes "London" once a list or you have spelled it that way. An English phrase also takes the name capitals of Sherpa's **Punctuation (English)** model when that is downloaded.
 
@@ -272,7 +272,7 @@ The model is Horizon Labs' punctuation-restoration-small, an mmBERT model traine
 
 It was picked by measurement. News paragraphs from FLORES-200, with their punctuation and capitals taken out, were put back together by each candidate. On the marks it scored 0.81 F1 in English, 0.73 in Bangla, 0.78 in Hindi, 0.84 in Spanish, 0.73 in Arabic and 0.83 in Chinese, ahead of every other model tried in each of them. Full stops and question marks are its strong side; commas are where it misses most. It never types a colon, a dash, an exclamation mark or quotes. Thai, Lao, Khmer, Burmese and Tibetan are not among its languages, and a dictation in a language it lacks is left alone.
 
-Engines that punctuate for themselves are never touched: Whisper, Whistle, Asr4All, Parakeet, Moonshine, those four Sherpa models, the phone's recognizer and a transcription server. Nor is dictation into the keyboard's own search boxes. [Spoken punctuation](#spoken-punctuation) still works with it on: a mark you say goes in first, and the model adds nothing next to it.
+Engines that punctuate for themselves are never touched: Whisper, Whistle, Asr4All, Parakeet, Moonshine, the Sherpa models that do, the phone's recognizer and a transcription server. Nor is dictation into the keyboard's own search boxes. [Spoken punctuation](#spoken-punctuation) still works with it on: a mark you say goes in first, and the model adds nothing next to it.
 
 ## Tidying dictation with AI
 
@@ -415,7 +415,7 @@ Everything below lives on the Voice typing screen, under Features on the setting
 | Smart Turn | Off | At each pause, ends the phrase early when you sound finished, and waits out the whole pause when you don't. Needs its 8.7 MB model. |
 | Only ever wait longer *(shown while Smart Turn is on)* | Off | Smart Turn only lengthens the wait: finished still waits the whole pause, unfinished waits twice it. |
 | Spoken punctuation | On | Saying "comma", "question mark" or "দাঁড়ি" types the mark. |
-| Add punctuation and capitals | On | Full stops, commas, question marks and sentence capitals for Sherpa, Omnilingual and Vosk, which write bare words. Needs its 151 MB model, downloaded from the row under it. See [Adding punctuation and capitals](#adding-punctuation-and-capitals). |
+| Add punctuation and capitals | On | Full stops, commas, question marks and sentence capitals for Omnilingual, Vosk and the Sherpa models that write bare words. Needs its 151 MB model, downloaded from the row under it. See [Adding punctuation and capitals](#adding-punctuation-and-capitals). |
 | Tidy dictation with AI | Off | Sends each phrase to the AI tool's model to take out filler words, repeats and spoken corrections. Hidden in plain text mode. See [Tidying dictation with AI](#tidying-dictation-with-ai). |
 | Suppress symbols | Off | Leaves out the symbols a recognizer writes on its own, such as `@ $ %` and emoji. Said symbols still go in. See [Symbols](#symbols). |
 | Model for tidying | Same as the AI tool | Which row of the AI providers list tidies dictation. Shown with **Tidy dictation with AI** on and more than one provider listed. |

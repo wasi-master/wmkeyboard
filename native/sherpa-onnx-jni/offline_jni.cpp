@@ -1,6 +1,6 @@
 // JNI surface for sherpa-onnx's offline recognizer over the model families
-// Offline Sherpa decodes a phrase at a time: DataoceanAI's Dolphin (CTC, 40
-// Eastern languages), Moonshine's per-language models, SenseVoice, Zipformer,
+// Offline Sherpa decodes a phrase at a time: DataoceanAI's Dolphin (CTC, 39
+// keyboard languages), Moonshine's per-language models, SenseVoice, Zipformer,
 // WeNet and NeMo CTC models, and offline transducers. Kotlin side:
 // com.wasimaster.wmkeyboard.core.voice.sherpa.SherpaNative (nativeOffline*),
 // driven by SherpaEngine for a model whose EtModel.sherpaKind is not
@@ -129,8 +129,9 @@ Java_com_wasimaster_wmkeyboard_core_voice_sherpa_SherpaNative_nativeOfflineFree(
 }
 
 // The first [count] samples of a phrase (16 kHz mono, [-1, 1]) as text, UTF-8.
-// [language] (UTF-8) goes to the stream's "language" option, which the models
-// that can be told one read (SenseVoice); null or empty leaves it unset.
+// [language] (UTF-8) goes to the stream's "language" option; none of the
+// app's models reads it (sherpa-onnx 2.0.1's SenseVoice takes its language
+// from the recognizer's config only). Null or empty leaves it unset.
 JNIEXPORT jbyteArray JNICALL
 Java_com_wasimaster_wmkeyboard_core_voice_sherpa_SherpaNative_nativeOfflineDecode(
     JNIEnv* env, jclass, jlong h, jfloatArray samples, jint count, jbyteArray language) {

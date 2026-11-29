@@ -46,16 +46,40 @@ class SherpaLanguagesTest {
     fun `a model with no language tags is told nothing`() {
         assertNull(SherpaLanguages.tagFor(EtCatalog.byId("sherpa-dolphin-small")!!, listOf("ja")))
         assertNull(SherpaLanguages.tagFor(EtCatalog.byId("sherpa-am-addis")!!, listOf("am")))
-        assertEquals("yue", SherpaLanguages.tagFor(EtCatalog.byId("sherpa-sense-voice")!!, listOf("yue")))
+        // sherpa-onnx reads no language per phrase for SenseVoice.
+        assertNull(SherpaLanguages.tagFor(EtCatalog.byId("sherpa-sense-voice")!!, listOf("yue")))
+    }
+
+    @Test
+    fun `typhoon is always told thai, whatever else is dictated`() {
+        val typhoon = EtCatalog.byId("sherpa-th-typhoon")!!
+        assertEquals("th-TH", SherpaLanguages.tagFor(typhoon, listOf("th")))
+        assertEquals("th-TH", SherpaLanguages.tagFor(typhoon, listOf("th", "en")))
+        assertEquals("th-TH", SherpaLanguages.tagFor(typhoon, emptyList()))
+    }
+
+    @Test
+    fun `the punctuation model runs over the models that write bare words`() {
+        for (id in listOf("sherpa-dolphin-base", "sherpa-dolphin-small", "sherpa-moonshine-base-uk", "sherpa-am-addis")) {
+            assertFalse(id, EtCatalog.byId(id)!!.writesPunctuation)
+        }
+        for (id in listOf("sherpa-nemotron", "sherpa-sense-voice", "sherpa-moonshine-base-ja")) {
+            assertTrue(id, EtCatalog.byId(id)!!.writesPunctuation)
+        }
     }
 
     @Test
     fun `sherpa takes the languages its new models bring`() {
-        for (code in listOf("am", "fa", "uz", "yue", "my", "km", "tr", "pl", "hi", "ur")) {
+        for (code in listOf("am", "ti", "om", "sw", "fa", "uz", "yue", "my", "km", "tr", "pl", "hi", "ur")) {
             assertTrue(code, EtEngine.SHERPA.supports(code))
         }
-        // Not until their exports are pinned.
-        assertFalse(EtEngine.SHERPA.supports("ti"))
+        assertFalse(EtEngine.SHERPA.supports("yo"))
+    }
+
+    @Test
+    fun `every language sherpa lists has a model, and every model's languages are listed`() {
+        val models = EtCatalog.models.filter { it.engine == EtEngine.SHERPA && !it.punctuation }
+        assertEquals(SherpaLanguages.codes, models.flatMap { it.languages.orEmpty() }.toSet())
     }
 
     @Test
@@ -124,6 +148,14 @@ class SherpaLanguagesTest {
     fun `an offline phrase loses tags and stray spaces`() {
         assertEquals("你好世界", SherpaPhraseStream.clean("<|zh|><|NEUTRAL|><|Speech|><|withitn|>你好世界"))
         assertEquals("hello there", SherpaPhraseStream.clean("  hello   there <0.00> "))
+        // Moonshine's Korean opens with the piece that stands for a space.
+        assertEquals("조국이 당신을", SherpaPhraseStream.clean("▁조국이 당신을"))
+        assertEquals("ask not", SherpaPhraseStream.clean("ASK NOT"))
+    }
+
+    @Test
+    fun `a thai sara am in two halves is joined`() {
+        assertEquals("ก\u0E33ลัง", SherpaText.readable("ก\u0E4D\u0E32ลัง"))
     }
 
     @Test

@@ -130,7 +130,8 @@ object PunctuationText {
             val before = text.codePointBefore(e)
             val atWordEnd = e == text.length || text[e] == ' '
             if (!atWordEnd && !isCjk(before) && !(e < text.length && isCjk(text.codePointAt(e)))) continue
-            if (isMark(before)) continue
+            // A mark already there, written by the recognizer, is not doubled.
+            if (isMark(before) || (e < text.length && isMark(text.codePointAt(e)))) continue
             out[e - 1] = label
         }
         return out

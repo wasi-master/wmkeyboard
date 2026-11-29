@@ -278,7 +278,7 @@ object SherpaNative {
     /** A WeNet CTC model: [a] the model. */
     const val OFFLINE_WENET_CTC = 4
 
-    /** A NeMo CTC model (GigaAM among them): [a] the model. */
+    /** A NeMo CTC model: [a] the model. */
     const val OFFLINE_NEMO_CTC = 5
 
     /** An offline transducer: [a] the encoder, [b] the decoder, [c] the joiner. */
@@ -290,8 +290,8 @@ object SherpaNative {
 
     /**
      * The first [count] samples of a phrase (16 kHz mono, in [-1, 1]) as text,
-     * UTF-8. [language] (UTF-8) is the language the model is told, for the
-     * ones that take one (SenseVoice); null leaves it to the model.
+     * UTF-8. [language] (UTF-8) is set as the stream's `language` option,
+     * which none of the catalog's offline models reads; null leaves it unset.
      */
     @JvmStatic external fun nativeOfflineDecode(model: Long, samples: FloatArray, count: Int, language: ByteArray?): ByteArray
 

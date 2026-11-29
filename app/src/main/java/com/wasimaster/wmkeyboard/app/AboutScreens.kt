@@ -1049,7 +1049,7 @@ private val bundledAttributions: List<Attribution> = buildList {
             Attribution(
                 "Addis Scribe Streaming",
                 R.string.about_bundled_addis_scribe_used,
-                "Addis AI, on NVIDIA's Nemotron 3.5 ASR",
+                "Addis AI, on NVIDIA's Nemotron 3.5 ASR; all but the Amharic model converted to ONNX for WM Keyboard",
                 "OpenMDW-1.1", "openmdw-1.1.txt",
                 "https://huggingface.co/addisai/addis-scribe-streaming",
             ),
@@ -1094,18 +1094,9 @@ private val bundledAttributions: List<Attribution> = buildList {
             Attribution(
                 "WenetSpeech-Yue U2++ Conformer",
                 R.string.about_bundled_wenetspeech_yue_used,
-                "The WenetSpeech-Yue authors (ASLP@NWPU); ONNX conversion by the k2-fsa project",
+                "ASLP-lab; ONNX conversion by the k2-fsa project",
                 "Apache-2.0", "apache-2.0.txt",
-                "https://github.com/ASLP-lab/WenetSpeech-Yue",
-            ),
-        )
-        add(
-            Attribution(
-                "GigaAM Uzbek",
-                R.string.about_bundled_gigaam_uzbek_used,
-                "rustam1221, on SberDevices' GigaAM-Multilingual; ONNX conversion by Alex13",
-                "MIT", "mit-gigaam-uzbek.txt",
-                "https://huggingface.co/rustam1221/uzbek-asr-gigaam",
+                "https://huggingface.co/ASLP-lab/WSYue-ASR",
             ),
         )
         add(

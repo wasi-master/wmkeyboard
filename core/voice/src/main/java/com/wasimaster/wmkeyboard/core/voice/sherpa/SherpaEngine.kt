@@ -40,6 +40,9 @@ object SherpaEngine {
     /** Decoder threads: two keeps up with speech on any phone that has two cores to spare. */
     private const val THREADS = 2
 
+    /** The microphone's 16 kHz. */
+    private const val SAMPLES_PER_MS = 16
+
     /** The pause that ends a phrase when the user has not set one. */
     private const val DEFAULT_ENDPOINT_MS = 1_200
 
@@ -141,6 +144,11 @@ object SherpaEngine {
         } catch (e: Throwable) {
             SherpaNative.nativeStreamFree(stream)
             throw e
+        }
+        // To the recognizer only: the phrase end detector hears the microphone.
+        if (model.leadMs > 0) {
+            val silence = FloatArray(model.leadMs * SAMPLES_PER_MS)
+            SherpaNative.nativeFeed(rec, stream, silence, silence.size)
         }
         liveStreams++
         return SherpaStream(rec, stream, end) { liveStreams-- }
@@ -384,18 +392,27 @@ class SherpaStream internal constructor(
         onClose()
     }
 
-    private companion object {
-        /**
-         * The models trained on audiobooks spell in capitals ("HELLO
-         * WORLD"); the keyboard's casing, or the punctuation pass, decides
-         * the case instead. Text with any small letter is left alone.
-         */
-        fun readable(bytes: ByteArray): String {
-            val text = String(bytes, Charsets.UTF_8).trim()
-            val shouting = text.any { it.isUpperCase() } && text.none { it.isLowerCase() }
-            return if (shouting) text.lowercase(Locale.ROOT) else text
-        }
+    private fun readable(bytes: ByteArray): String = SherpaText.readable(String(bytes, Charsets.UTF_8))
+}
+
+/** What a Sherpa model wrote, streaming or not, as text to type. */
+internal object SherpaText {
+
+    /**
+     * The models trained on audiobooks spell in capitals ("HELLO WORLD"), and
+     * so does WenetSpeech-Yue's English; the keyboard's casing, or the
+     * punctuation pass, decides the case instead. Text with any small letter
+     * is left alone. Typhoon writes the Thai vowel ำ as its two halves, which
+     * no normalisation form joins and a search for the word would miss.
+     */
+    fun readable(raw: String): String {
+        val text = raw.trim().replace(SPLIT_SARA_AM, SARA_AM)
+        val shouting = text.any { it.isUpperCase() } && text.none { it.isLowerCase() }
+        return if (shouting) text.lowercase(Locale.ROOT) else text
     }
+
+    private const val SPLIT_SARA_AM = "\u0E4D\u0E32"
+    private const val SARA_AM = "\u0E33"
 }
 
 /**
@@ -464,11 +481,12 @@ class SherpaPhraseStream internal constructor(
     internal companion object {
         /**
          * A phrase as the model wrote it, less what is not text: the tags
-         * SenseVoice and Dolphin can leave in (`<|zh|>`, `<0.00>`), and the
-         * spaces around it.
+         * SenseVoice and Dolphin can leave in (`<|zh|>`, `<0.00>`), the `▁`
+         * Moonshine's Korean opens with in place of a space, and the spaces
+         * around it.
          */
         fun clean(raw: String): String =
-            raw.replace(TAG, "").replace(SPACES, " ").trim()
+            SherpaText.readable(raw.replace(TAG, "").replace('▁', ' ').replace(SPACES, " "))
 
         private val TAG = Regex("<\\|[^|>]*\\|>|<[0-9.]+>")
         private val SPACES = Regex("\\s{2,}")
