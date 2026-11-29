@@ -10,12 +10,11 @@
 # purpose. Lambda names ($lambda$148) shift when the file around them changes;
 # the check then names the new one and warns about the stale line.
 #
-# A method full of strings can change size when its code has not: between two
-# builds where their code was the same, DictionaryCatalog's initialiser went from 13,665
-# instructions to 13,264 and SettingsRepository's from 14,503 to 14,901, with
-# the same registers. Most likely that is dex's longer instruction for a string
-# past the first 65,536, so a string added anywhere moves them. Such a method's
-# ceiling is the largest size measured for its current source, not the latest.
+# Instructions are counted as the check counts them, with every string load at
+# its short length, so a string added elsewhere does not move a method; see
+# CheckDexMethodsTask. The report has the size in the dex beside that count.
+# A ceiling under 10,000 also fails once the size in the dex gets there, where
+# ART never compiles the method, unless it is a class initialiser.
 
 # ---- Run once, at class initialisation or on load ----
 com.wasimaster.wmkeyboard.core.layout.BuiltInLayoutsKt.<clinit>  35800  1344  # class init: the built-in layouts table, once per process
