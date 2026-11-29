@@ -216,6 +216,12 @@
     <string name="core_tools_calc_error_unknown_function">Unknown function “<xliff:g id="name" example="sin">%1$s</xliff:g>”</string>
     <!-- %1$s is a function name. The function has no value for that input. -->
     <string name="core_tools_calc_error_function_undefined"><xliff:g id="name" example="sqrt">%1$s</xliff:g> is undefined there</string>
+    <!-- Brackets nested too deep, or functions that use each other without end. -->
+    <string name="core_tools_calc_error_too_complex">Too complex to work out</string>
+    <!-- The next three are about a function the user wrote. %1$s is its name. -->
+    <string name="core_tools_calc_error_call_brackets">Put brackets after <xliff:g id="name" example="f">%1$s</xliff:g>, with its values inside</string>
+    <string name="core_tools_calc_error_too_few_values"><xliff:g id="name" example="f">%1$s</xliff:g> needs more values, with commas between them</string>
+    <string name="core_tools_calc_error_too_many_values"><xliff:g id="name" example="f">%1$s</xliff:g> has too many values</string>
     <!-- nPr and nCr count picks out of a set, as in "5p3". -->
     <string name="core_tools_calc_error_bad_counts">nPr and nCr need whole numbers, and r cannot be more than n</string>
     <!-- Sums with units (Numbat). %1$s is a word the calculator does not know

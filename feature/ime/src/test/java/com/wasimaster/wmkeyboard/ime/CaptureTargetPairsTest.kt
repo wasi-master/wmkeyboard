@@ -20,7 +20,7 @@ class CaptureTargetPairsTest {
     fun searchesNumbersAndTheLiveComputerLineDoNot() {
         listOf(
             CaptureTarget.CLIPBOARD_SEARCH, CaptureTarget.EMOJI_SEARCH, CaptureTarget.CALC,
-            CaptureTarget.CONVERTER, CaptureTarget.KDE_REMOTE, CaptureTarget.WORD_SPELL,
+            CaptureTarget.CALC_SHEET, CaptureTarget.CONVERTER, CaptureTarget.KDE_REMOTE, CaptureTarget.WORD_SPELL,
             CaptureTarget.SEND_PASSWORD, CaptureTarget.TYPING_TEST,
         ).forEach { assertFalse(it.name, it.closesPairs) }
     }

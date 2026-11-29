@@ -2982,9 +2982,10 @@ data class ToolboxSettings(
      */
     val converterTabs: Boolean = false,
     /**
-     * The calculator's Scientific page draws its expression and answer the way
-     * they are written on paper (#1574): fractions stacked, powers raised,
-     * roots under a bar. Off by default: one line of text, as typed.
+     * The calculator's Scientific and Equations pages draw expressions and
+     * answers the way they are written on paper (#1574): fractions stacked,
+     * powers raised, roots under a bar. Off by default: one line of text, as
+     * typed.
      */
     val calcPaper: Boolean = false,
 ) {
@@ -15075,6 +15076,7 @@ class SettingsRepository(private val context: Context) {
         private val TOOLBOX_SEARCH_AT_END = booleanPreferencesKey("toolbox_search_at_end")
         private val TOOLBOX_CONVERTER_TABS = booleanPreferencesKey("toolbox_converter_tabs")
         private val CALC_PAPER = booleanPreferencesKey("calc_paper")
+        private val CALC_SHEET = stringPreferencesKey("calc_sheet")
         private val TOOLBOX_SORT = stringPreferencesKey("toolbox_sort")
         private val TOOLBOX_SEARCH_SORT = stringPreferencesKey("toolbox_search_sort")
         private val TOOLBOX_BACK_LOWERS_KEYS = booleanPreferencesKey("toolbox_back_lowers_keys")
@@ -29723,6 +29725,20 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setCalcPaper(value: Boolean) =
         editPrefs { it[CALC_PAPER] = value }
+
+    /**
+     * What the calculator's equation page holds (#1574), as the keyboard wrote
+     * it: "" where that is nothing, null before the first unlock after a
+     * restart, when it cannot be read. Not a field of [KeyboardSettings]: only
+     * the open page wants it. Kept here so that a backup carries it.
+     */
+    suspend fun calcSheet(): String? =
+        if (unlocked.value) context.dataStore.data.first()[CALC_SHEET].orEmpty() else null
+
+    suspend fun setCalcSheet(value: String) {
+        // A locked session's writes are thrown away, and would be a copy outside the encrypted store.
+        if (unlocked.value) editPrefs { it[CALC_SHEET] = value }
+    }
 
     suspend fun setCalcPrecision(value: Int) =
         editPrefs { it[CALC_PRECISION] = value.coerceIn(0, 12) }

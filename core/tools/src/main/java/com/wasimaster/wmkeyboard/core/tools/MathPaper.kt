@@ -394,11 +394,17 @@ object MathPaper {
      * are answered in decimals, and so is a sum that is its own exact answer.
      */
     fun answer(expression: String, value: Double, precision: Int): String {
-        val decimal = CalcEngine.format(value, precision).replace("e+", "e")
         val exact = if (expression.any { it == '.' || it == '%' }) null else exact(value)
-        if (exact == null || exact == expression.replace('÷', '/').replace(" ", "")) return "= $decimal"
-        val short = decimal.toDoubleOrNull()?.let { abs(it - value) <= abs(value) * SAME } == true
-        return "= $exact ${if (short) "=" else "≈"} $decimal"
+        val repeats = exact == expression.replace('÷', '/').replace(" ", "")
+        return "= ${withDecimals(exact.takeUnless { repeats }, value, precision)}"
+    }
+
+    /** [exact] and [value]'s decimals, `1/3 ≈ 0.33333333`, or the decimals alone. */
+    internal fun withDecimals(exact: String?, value: Double, precision: Int): String {
+        val decimal = CalcEngine.format(value, precision).replace("e+", "e")
+        if (exact == null) return decimal
+        val same = decimal.toDoubleOrNull()?.let { abs(it - value) <= abs(value) * SAME } == true
+        return "$exact ${if (same) "=" else "≈"} $decimal"
     }
 
     /** [times] lots of [unit], over [under]: `π`, `2π`, `π/6`. */

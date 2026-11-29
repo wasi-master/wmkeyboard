@@ -145,7 +145,8 @@ object MathFormulas {
         return scan(-1)
     }
 
-    private fun bisect(start: Double, gStart: Double, end: Double, g: (Double) -> Double): Double {
+    /** The point between [start] and [end] where [g] changes sign, to a double's last digit. [gStart] is g there. */
+    internal fun bisect(start: Double, gStart: Double, end: Double, g: (Double) -> Double): Double {
         var lo = start
         var hi = end
         var gLo = gStart

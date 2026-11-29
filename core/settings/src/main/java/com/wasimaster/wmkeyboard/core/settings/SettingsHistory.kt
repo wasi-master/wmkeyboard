@@ -507,7 +507,7 @@ class SettingsHistory internal constructor(
             "onboarding_persona_privacy", "auto_pair_romanized_done", "toolbox_hint_dismissed",
             "launcher_recents", "share_sheet_recents", "gif_recent", "emoji_tone_override_last_used",
             "gallery_last_album", "ha_cache_states", "ha_last_tab", "kde_last_tab", "send_last_mode",
-            "spd_last_result", "tt_history",
+            "spd_last_result", "tt_history", "calc_sheet",
         )
 
         /**

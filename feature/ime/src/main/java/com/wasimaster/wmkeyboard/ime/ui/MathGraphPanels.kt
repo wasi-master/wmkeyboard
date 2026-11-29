@@ -85,12 +85,32 @@ private val CurveColors = listOf(Color(0xFF1E88E5), Color(0xFFE53935), Color(0xF
 private fun functionBody(typed: String): String =
     typed.substringAfter('=', typed).trim()
 
+/**
+ * [body] at the x in [vars], with the equation page's values and functions
+ * where it sent them here (#1574). Those functions can be long, and the graph
+ * asks for hundreds of points a frame on the main thread, so one point gets
+ * only so much work: a function past that reads as broken and is not drawn.
+ */
+private fun graphValue(body: String, degrees: Boolean, vars: Map<String, Double>): Double {
+    val scope = MathToolMemory.graphScope
+    return CalcEngine.valueAt(
+        body,
+        degrees,
+        if (scope.values.isEmpty()) vars else scope.values + vars,
+        scope.functions,
+        CalcEngine.Budget(POINT_WORK),
+    )
+}
+
+/** The values one point of a curve may read; a long sum by hand reads fewer than a hundred. */
+private const val POINT_WORK = 1000
+
 /** Whether [typed] reads as a function of x at all. Its values may still be missing in places. */
 private fun functionError(typed: String, degrees: Boolean): CalcEngine.CalcException? {
     val body = functionBody(typed)
     if (body.isBlank()) return null
     return try {
-        CalcEngine.valueAt(body, degrees, mapOf("x" to 0.5))
+        graphValue(body, degrees, mapOf("x" to 0.5))
         null
     } catch (e: CalcEngine.CalcException) {
         e
@@ -115,7 +135,7 @@ private fun niceStep(target: Double): Double {
  * radians, and tall enough for the middle 90% of the drawn values.
  */
 private fun fittedViewport(functions: List<String>, degrees: Boolean): GraphViewport {
-    val half = if (degrees) 360.0 else 10.0
+    val half = maxOf(if (degrees) 360.0 else 10.0, MathToolMemory.graphReach ?: 0.0)
     val values = ArrayList<Double>()
     val vars = HashMap<String, Double>()
     for (typed in functions) {
@@ -124,7 +144,7 @@ private fun fittedViewport(functions: List<String>, degrees: Boolean): GraphView
         if (body.isBlank()) continue
         for (i in 0..100) {
             vars["x"] = -half + 2 * half * i / 100
-            val y = try { CalcEngine.valueAt(body, degrees, vars) } catch (_: CalcEngine.CalcException) { Double.NaN }
+            val y = try { graphValue(body, degrees, vars) } catch (_: CalcEngine.CalcException) { Double.NaN }
             if (y.isFinite()) values.add(y)
         }
     }
@@ -365,7 +385,7 @@ private fun GraphCanvas(degrees: Boolean) {
             for (i in 0..CURVE_SAMPLES) {
                 val x = v.xMin + (v.xMax - v.xMin) * i / CURVE_SAMPLES
                 vars["x"] = x
-                val y = try { CalcEngine.valueAt(body, degrees, vars) } catch (_: CalcEngine.CalcException) { Double.NaN }
+                val y = try { graphValue(body, degrees, vars) } catch (_: CalcEngine.CalcException) { Double.NaN }
                 // A gap where there is no value, and a break across an asymptote
                 // (tan at 90°), rather than a line straight down the graph.
                 val jump = drawing && lastY.isFinite() && abs(y - lastY) > yRange * 2
@@ -388,7 +408,7 @@ private fun GraphCanvas(degrees: Boolean) {
             vars["x"] = tx
             bodies.forEachIndexed { index, body ->
                 if (!valid.getOrElse(index) { false }) return@forEachIndexed
-                val y = try { CalcEngine.valueAt(body, degrees, vars) } catch (_: CalcEngine.CalcException) { Double.NaN }
+                val y = try { graphValue(body, degrees, vars) } catch (_: CalcEngine.CalcException) { Double.NaN }
                 if (y.isFinite() && y in v.yMin..v.yMax) {
                     drawCircle(CurveColors[index % CurveColors.size], radius = 4.dp.toPx(), center = Offset(x, py(y)))
                 }
@@ -415,7 +435,7 @@ private fun GraphReadout(degrees: Boolean, precision: Int, onInsert: (String) ->
     mem.functions.forEachIndexed { index, typed ->
         val body = functionBody(typed)
         if (body.isBlank() || functionError(body, degrees) != null) return@forEachIndexed
-        val y = try { CalcEngine.valueAt(body, degrees, vars) } catch (_: CalcEngine.CalcException) { Double.NaN }
+        val y = try { graphValue(body, degrees, vars) } catch (_: CalcEngine.CalcException) { Double.NaN }
         lines.add(index to "$body = ${if (y.isFinite()) CalcEngine.format(y, precision) else "—"}")
     }
     val xText = "x = ${CalcEngine.format(tx, precision.coerceAtMost(6))}"
@@ -472,7 +492,7 @@ private fun GraphTable(
             val cells = ArrayList<String>()
             cells.add(formatAxis(x, step))
             for (body in bodies) {
-                val y = try { CalcEngine.valueAt(body, degrees, vars) } catch (_: CalcEngine.CalcException) { Double.NaN }
+                val y = try { graphValue(body, degrees, vars) } catch (_: CalcEngine.CalcException) { Double.NaN }
                 cells.add(if (y.isFinite()) CalcEngine.format(y, precision.coerceAtMost(6)) else "—")
             }
             out.add(cells)
@@ -560,6 +580,7 @@ private fun FunctionEditor(index: Int, degrees: Boolean) {
     val error = remember(typed, degrees) { functionError(typed, degrees) }
     fun finish() {
         if (functionBody(mem.functions[index]).isBlank()) mem.functions.removeAt(index)
+        mem.graphReach = null
         mem.editing = -1
     }
     Column(

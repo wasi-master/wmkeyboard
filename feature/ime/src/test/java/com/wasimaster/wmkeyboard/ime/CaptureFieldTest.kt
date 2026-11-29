@@ -318,6 +318,7 @@ class CaptureFieldTest {
     @Test
     fun `the numeric fields take no words`() {
         assertFalse(CaptureTarget.CALC.takesWords)
+        assertFalse(CaptureTarget.CALC_SHEET.takesWords)
         assertFalse(CaptureTarget.CONVERTER.takesWords)
         // …and neither does the test, which decodes against its own prompt.
         assertFalse(CaptureTarget.TYPING_TEST.takesWords)

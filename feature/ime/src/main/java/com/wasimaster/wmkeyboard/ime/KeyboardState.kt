@@ -5460,7 +5460,7 @@ data class KeyboardUiState(
             }
         sendTypingActive -> (sendText?.field ?: com.wasimaster.wmkeyboard.ime.send.SendTextField.LINK).captureTarget
         wmPassTypingActive -> (wmPassText?.field ?: com.wasimaster.wmkeyboard.ime.wmpass.WmPassTextField.SEARCH).captureTarget
-        calcTypingActive -> CaptureTarget.CALC
+        calcTypingActive -> if (toolText.calcSheet != null) CaptureTarget.CALC_SHEET else CaptureTarget.CALC
         converterTypingActive -> CaptureTarget.CONVERTER
         wordSpellActive -> CaptureTarget.WORD_SPELL
         clipEditActive -> CaptureTarget.CLIP_EDIT
@@ -5504,6 +5504,8 @@ data class KeyboardUiState(
         CaptureTarget.PLUGIN -> "PLUGIN:${pluginFocusedInput}"
         // Three of Combine's boxes share the target; each keeps its own caret.
         CaptureTarget.CLIP_BASE -> "CLIP_BASE:${clipCombine?.focused}"
+        // Each line of the equation page is a field of its own, and so is a formula's name.
+        CaptureTarget.CALC_SHEET -> "CALC_SHEET:${toolText.calcSheet?.fieldId}"
         else -> target.name
     }
 
@@ -5541,6 +5543,7 @@ data class KeyboardUiState(
             findReplace?.takeUnless { FindReplaceField.REPLACE in it.remembered }?.replacement.orEmpty()
         CaptureTarget.LEARN_EDIT -> learnFromText?.editText.orEmpty()
         CaptureTarget.CALC -> calcExpression
+        CaptureTarget.CALC_SHEET -> toolText.calcSheet?.text.orEmpty()
         CaptureTarget.CONVERTER -> converterValue
         CaptureTarget.WORD_SPELL -> wordSpell?.draft.orEmpty()
         CaptureTarget.EMOJI_SEARCH -> emojiQuery
@@ -5998,4 +6001,6 @@ data class ToolTextEntries(
      * is never touched; Enter or the tick copies it as a new clip.
      */
     val clipWrite: String? = null,
+    /** The calculator's equation page while it is open (#1574): its lines, and which one the keys are on. */
+    val calcSheet: com.wasimaster.wmkeyboard.ime.calc.CalcSheetEntry? = null,
 )

@@ -10,6 +10,7 @@
     <!-- The tabs that take the calculator's title in its header. -->
     <string name="ime_math_tab_calculator">Calculator</string>
     <string name="ime_math_tab_scientific">Scientific</string>
+    <string name="ime_math_tab_equations">Equations</string>
     <string name="ime_math_tab_constants">Constants</string>
     <string name="ime_math_tab_formulas">Formulas</string>
     <string name="ime_math_tab_graph">Graph</string>
@@ -21,6 +22,62 @@
     <!-- Paper display: what TalkBack calls its two actions on the expression. -->
     <string name="ime_math_caret_back_desc">Move the cursor back</string>
     <string name="ime_math_caret_forward_desc">Move the cursor forward</string>
+
+    <!-- Equations page. -->
+    <!-- Shown on an empty line: examples of what to type there. -->
+    <string name="ime_math_sheet_hint">5 + 4, a = 5 or 2x = 6</string>
+    <!-- %1$s is the name of a line's answer, such as r3. Pressing it types the name. -->
+    <string name="ime_math_sheet_use_desc">Use <xliff:g id="name" example="r3">%1$s</xliff:g>, the answer to this line</string>
+    <string name="ime_math_sheet_delete_desc">Delete this line</string>
+    <string name="ime_math_sheet_insert_all">Insert all</string>
+    <!-- The list of formulas the user saved, as a button and as its title. -->
+    <string name="ime_math_sheet_saved">Saved</string>
+    <string name="ime_math_sheet_saved_title">Saved formulas</string>
+    <string name="ime_math_sheet_saved_empty">Type a formula on a line, such as F = m a, and press Save to keep it here.</string>
+    <string name="ime_math_sheet_name_hint">Name for this line</string>
+    <string name="ime_math_sheet_back_desc">Back to the lines</string>
+    <!-- %1$s is a saved formula's name. -->
+    <string name="ime_math_sheet_forget_desc">Delete <xliff:g id="name" example="Area">%1$s</xliff:g></string>
+    <!-- %1$s is one name or more, such as x, y. -->
+    <string name="ime_math_sheet_function">Function of <xliff:g id="names" example="x">%1$s</xliff:g></string>
+    <!-- An equation with every value known. %1$s and %2$s are numbers. -->
+    <string name="ime_math_sheet_true">True: both sides are <xliff:g id="value" example="4">%1$s</xliff:g></string>
+    <string name="ime_math_sheet_false">False: the sides are <xliff:g id="left" example="5">%1$s</xliff:g> and <xliff:g id="right" example="6">%2$s</xliff:g></string>
+    <!-- An equation's solutions. %1$s is the name it was solved for, such as x. -->
+    <string name="ime_math_sheet_always">Every value of <xliff:g id="name" example="x">%1$s</xliff:g> solves this</string>
+    <string name="ime_math_sheet_always_between">Both sides are equal for <xliff:g id="name" example="x">%1$s</xliff:g> from <xliff:g id="from" example="0">%2$s</xliff:g> to <xliff:g id="to" example="1000">%3$s</xliff:g></string>
+    <!-- Follows the one above, as a sentence of its own. -->
+    <string name="ime_math_sheet_always_more">There are other solutions too</string>
+    <string name="ime_math_sheet_none">No value of <xliff:g id="name" example="x">%1$s</xliff:g> solves this</string>
+    <string name="ime_math_sheet_none_real">No real number solves this</string>
+    <string name="ime_math_sheet_only">There are no other solutions</string>
+    <!-- A quadratic equation whose two solutions are the same. -->
+    <string name="ime_math_sheet_only_twice">This is the only solution. It counts twice</string>
+    <!-- The equation was searched for solutions between two numbers, %1$s and %2$s. -->
+    <string name="ime_math_sheet_none_between">No solution found between <xliff:g id="from" example="0">%1$s</xliff:g> and <xliff:g id="to" example="360">%2$s</xliff:g></string>
+    <string name="ime_math_sheet_none_beyond">No solution found. The search went from <xliff:g id="from" example="-1000">%1$s</xliff:g> to <xliff:g id="to" example="1000">%2$s</xliff:g> in small steps, and then to ±10⁴⁰ in larger ones</string>
+    <string name="ime_math_sheet_found_beyond">None found between <xliff:g id="from" example="-1000">%1$s</xliff:g> and <xliff:g id="to" example="1000">%2$s</xliff:g>. This one is further out, and others are possible</string>
+    <!-- %1$d is how many were found. This range was the keyboard's own choice. -->
+    <plurals name="ime_math_sheet_found">
+        <item quantity="one"><xliff:g id="count" example="1">%1$d</xliff:g> solution found between <xliff:g id="from" example="-1000">%2$s</xliff:g> and <xliff:g id="to" example="1000">%3$s</xliff:g>. Others are possible outside this range</item>
+        <item quantity="other"><xliff:g id="count" example="3">%1$d</xliff:g> solutions found between <xliff:g id="from" example="-1000">%2$s</xliff:g> and <xliff:g id="to" example="1000">%3$s</xliff:g>. Others are possible outside this range</item>
+    </plurals>
+    <!-- The same, where the user gave the range. -->
+    <plurals name="ime_math_sheet_found_in_range">
+        <item quantity="one"><xliff:g id="count" example="1">%1$d</xliff:g> solution found between <xliff:g id="from" example="0">%2$s</xliff:g> and <xliff:g id="to" example="360">%3$s</xliff:g></item>
+        <item quantity="other"><xliff:g id="count" example="3">%1$d</xliff:g> solutions found between <xliff:g id="from" example="0">%2$s</xliff:g> and <xliff:g id="to" example="360">%3$s</xliff:g></item>
+    </plurals>
+    <!-- Follows either of the two above, as a sentence of its own. -->
+    <string name="ime_math_sheet_nearest">Only the ones nearest to 0 are listed. Add a range such as [0, 360] to see others</string>
+    <!-- Keys of the page's keypad, for TalkBack. -->
+    <string name="ime_math_sheet_enter_desc">Next line</string>
+    <string name="ime_math_sheet_letters_desc">Letters</string>
+    <string name="ime_math_sheet_numbers_desc">Numbers and signs</string>
+    <string name="ime_math_sheet_shift_desc">Capital letter</string>
+    <string name="ime_math_sheet_space_desc">Space</string>
+    <string name="ime_math_sheet_range_desc">Range bracket</string>
+    <string name="ime_math_sheet_up_desc">Line above</string>
+    <string name="ime_math_sheet_down_desc">Line below</string>
 
     <!-- Constants page. -->
     <string name="ime_math_constants_search">Search</string>

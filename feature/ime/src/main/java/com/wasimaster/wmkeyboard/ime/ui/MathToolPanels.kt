@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -66,6 +67,7 @@ import com.wasimaster.wmkeyboard.core.tools.CalcEngine
 import com.wasimaster.wmkeyboard.core.tools.MathConstants
 import com.wasimaster.wmkeyboard.core.tools.MathFormulas
 import com.wasimaster.wmkeyboard.core.tools.MathPaper
+import com.wasimaster.wmkeyboard.core.tools.MathSheet
 import com.wasimaster.wmkeyboard.common.R as CommonR
 import com.wasimaster.wmkeyboard.ime.CaptureTarget
 import com.wasimaster.wmkeyboard.ime.KeyboardUiState
@@ -78,14 +80,15 @@ import com.wasimaster.wmkeyboard.ime.R
 internal enum class MathPage(@StringRes val labelRes: Int) {
     CALCULATOR(R.string.ime_math_tab_calculator),
     SCIENTIFIC(R.string.ime_math_tab_scientific),
+    EQUATIONS(R.string.ime_math_tab_equations),
     CONSTANTS(R.string.ime_math_tab_constants),
     FORMULAS(R.string.ime_math_tab_formulas),
     GRAPH(R.string.ime_math_tab_graph),
     CHART(R.string.ime_math_tab_chart),
     ;
 
-    /** The pages that draw the expression and its focus switch (#665). */
-    val showsExpression: Boolean get() = this == CALCULATOR || this == SCIENTIFIC
+    /** The pages with a field that the keys type into, and its focus switch (#665). */
+    val hasField: Boolean get() = this == CALCULATOR || this == SCIENTIFIC || this == EQUATIONS
 }
 
 /** How a chart page draws its numbers. */
@@ -128,9 +131,32 @@ internal object MathToolMemory {
     var traceX by mutableStateOf<Double?>(null)
     var graphTable by mutableStateOf(false)
 
+    /** The equation page's values and functions, for what it sent here to use. */
+    var graphScope by mutableStateOf(MathSheet.Scope())
+
+    /** How far out a fitted view goes, to take in an equation's solutions; null for the usual. */
+    var graphReach by mutableStateOf<Double?>(null)
+
     var chartText by mutableStateOf("")
     var chartKind by mutableStateOf(ChartKind.BAR)
     var chartTyping by mutableStateOf(false)
+
+    /** Puts line [text] of the equation page on the graph: its function, or the two sides of its equation. */
+    fun graph(answer: MathSheet.Answer, text: String, scope: MathSheet.Scope) {
+        val drawn = when (answer) {
+            is MathSheet.Defined -> listOf("${answer.name}(x)")
+            is MathSheet.Solved -> MathSheet.graphSides(text, answer.unknown, scope)
+            is MathSheet.Always -> MathSheet.graphSides(text, answer.unknown, scope)
+            else -> return
+        }
+        functions.clear()
+        functions.addAll(drawn)
+        graphScope = scope
+        graphReach = graphReach(answer)
+        editing = -1
+        viewport = null
+        graphTable = false
+    }
 
     fun openFormula(formula: MathFormulas.Formula) {
         formulaValues.clear()
@@ -174,28 +200,70 @@ internal fun CalculatorTool(
         state,
         title = "",
         onClose = onClose,
-        compact = searching || page.showsExpression && state.captureHandedToApp,
+        compact = searching || page.hasField && state.captureHandedToApp,
         compactHeight = if (searching) 188.dp else 132.dp,
         headerActions = {
             if (searching) MathSearchBar(state, onSearchToggle) else MathPageTabs(page, select)
         },
     ) {
-        when (page) {
-            MathPage.CALCULATOR -> CalculatorPanel(state, onInsert, converter)
-            MathPage.SCIENTIFIC -> ScientificPage(state, onInsert, converter)
-            MathPage.CONSTANTS -> ConstantsPage(
-                state,
-                onInsert,
-                onUse = { text ->
-                    select(MathPage.CALCULATOR)
-                    converter.onCalcType(text)
-                },
-                onSearch = onSearchToggle,
-            )
-            MathPage.FORMULAS -> FormulasPage(state, onInsert)
-            MathPage.GRAPH -> GraphPage(state, onInsert, converter)
-            MathPage.CHART -> ChartPage(state, onInsert)
+        MathPageContent(page, select, state, onInsert, converter, state.unicodeQuery, onSearchToggle)
+    }
+}
+
+/**
+ * The calculator in the floating box or full screen, with the same pages
+ * (#1574). The box has its own title, so the tabs are a row over the page;
+ * on a small box the plain calculator goes without them and keeps its keys.
+ * The constants have no search here, which would take the app's keys.
+ */
+@Composable
+internal fun CalculatorBox(state: KeyboardUiState, onInsert: (String) -> Unit, converter: ConverterCallbacks) {
+    var page by rememberSaveable { mutableStateOf(MathPage.CALCULATOR) }
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val tabs = page != MathPage.CALCULATOR || maxHeight >= BoxTabsHeight
+        Column(Modifier.fillMaxSize()) {
+            if (tabs) {
+                Row(Modifier.fillMaxWidth().padding(end = 4.dp, top = 4.dp, bottom = 2.dp)) {
+                    MathPageTabs(page) { page = it }
+                }
+            }
+            Box(Modifier.weight(1f).fillMaxWidth()) {
+                MathPageContent(page, { page = it }, state, onInsert, converter, query = null, onSearch = null)
+            }
         }
+    }
+}
+
+/** A box shorter than this opens the plain calculator with no tabs over it. */
+private val BoxTabsHeight = 280.dp
+
+/** The open page. [query] is what the constants are searched for; with no [onSearch] they cannot be. */
+@Composable
+private fun MathPageContent(
+    page: MathPage,
+    select: (MathPage) -> Unit,
+    state: KeyboardUiState,
+    onInsert: (String) -> Unit,
+    converter: ConverterCallbacks,
+    query: String?,
+    onSearch: (() -> Unit)?,
+) {
+    when (page) {
+        MathPage.CALCULATOR -> CalculatorPanel(state, onInsert, converter)
+        MathPage.SCIENTIFIC -> ScientificPage(state, onInsert, converter)
+        MathPage.EQUATIONS -> EquationsPage(state, onInsert, converter, onGraph = { select(MathPage.GRAPH) })
+        MathPage.CONSTANTS -> ConstantsPage(
+            query,
+            onInsert,
+            onUse = { text ->
+                select(MathPage.CALCULATOR)
+                converter.onCalcType(text)
+            },
+            onSearch = onSearch,
+        )
+        MathPage.FORMULAS -> FormulasPage(state, onInsert)
+        MathPage.GRAPH -> GraphPage(state, onInsert, converter)
+        MathPage.CHART -> ChartPage(state, onInsert)
     }
 }
 
@@ -587,14 +655,13 @@ private fun ExpressionDisplay(
  */
 @Composable
 private fun ConstantsPage(
-    state: KeyboardUiState,
+    query: String?,
     onInsert: (String) -> Unit,
     onUse: (String) -> Unit,
-    onSearch: () -> Unit,
+    onSearch: (() -> Unit)?,
 ) {
     val kb = LocalKbTheme.current
     val mem = MathToolMemory
-    val query = state.unicodeQuery
     val context = LocalContext.current
     val group = mem.constantGroup
     val shown = remember(query, group) {
@@ -618,12 +685,14 @@ private fun ConstantsPage(
                 contentPadding = PaddingValues(horizontal = 6.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                item {
-                    ToolPanelChip(
-                        stringResource(R.string.ime_math_constants_search),
-                        icon = Icons.Outlined.Search,
-                        onClick = onSearch,
-                    )
+                if (onSearch != null) {
+                    item {
+                        ToolPanelChip(
+                            stringResource(R.string.ime_math_constants_search),
+                            icon = Icons.Outlined.Search,
+                            onClick = onSearch,
+                        )
+                    }
                 }
                 items(MathConstants.Group.entries) { g ->
                     ToolPanelChip(stringResource(g.nameRes), selected = g == group) { mem.constantGroup = g }

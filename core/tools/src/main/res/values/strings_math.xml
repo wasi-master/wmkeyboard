@@ -5,7 +5,7 @@
   grouped under. Symbols, values and units stay in MathConstants.kt and
   MathFormulaList.kt: they are written the same way in every language.
 -->
-<resources>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
 
     <!--
       The paper display read aloud by TalkBack, a piece at a time. Each piece
@@ -45,6 +45,21 @@
     <string name="core_tools_math_say_permutations">permutations of %2$s from %1$s</string>
     <!-- nCr: the ways to pick %2$s things out of %1$s. -->
     <string name="core_tools_math_say_combinations">combinations of %2$s from %1$s</string>
+
+    <!-- The equation page: why a line has no answer. -->
+    <!-- %1$s is a name with no value, such as x. -->
+    <string name="core_tools_math_sheet_error_no_value">“<xliff:g id="name" example="x">%1$s</xliff:g>” has no value yet</string>
+    <!-- %1$s is a list of names, such as x, y. -->
+    <string name="core_tools_math_sheet_error_two_unknowns">Only one name can be without a value, and here these are: <xliff:g id="names" example="x, y">%1$s</xliff:g></string>
+    <!-- %1$s is a name such as pi or sin, which the user tried to set. -->
+    <string name="core_tools_math_sheet_error_reserved">“<xliff:g id="name" example="pi">%1$s</xliff:g>” already has a meaning. Use another name</string>
+    <!-- f(x, x) = ...: the same name twice in the brackets. -->
+    <string name="core_tools_math_sheet_error_same_name">Use a different name for each value</string>
+    <!-- %1$s is the name of a function that uses itself. -->
+    <string name="core_tools_math_sheet_error_own_function"><xliff:g id="name" example="f">%1$s</xliff:g> cannot use itself</string>
+    <string name="core_tools_math_sheet_error_two_equals">Use one = on a line</string>
+    <string name="core_tools_math_sheet_error_range">Write a range as two numbers, such as [0, 360]</string>
+    <string name="core_tools_math_sheet_error_range_alone">A range goes after an equation to solve</string>
 
     <!-- Constant groups -->
     <string name="core_tools_math_group_maths">Maths</string>

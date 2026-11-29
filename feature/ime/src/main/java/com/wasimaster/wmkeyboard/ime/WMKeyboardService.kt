@@ -642,7 +642,10 @@ import com.wasimaster.wmkeyboard.core.tools.GiphySharedKeyLimited
 import com.wasimaster.wmkeyboard.core.tools.ReverseImageClient
 import com.wasimaster.wmkeyboard.core.tools.ImageResult
 import com.wasimaster.wmkeyboard.core.tools.KlipyClient
+import com.wasimaster.wmkeyboard.core.tools.MathSheetDoc
 import com.wasimaster.wmkeyboard.core.tools.MediaCategories
+import com.wasimaster.wmkeyboard.ime.calc.CalcSheetAction
+import com.wasimaster.wmkeyboard.ime.calc.CalcSheetController
 import com.wasimaster.wmkeyboard.core.tools.MediaCategory
 import com.wasimaster.wmkeyboard.core.tools.MediaCategoryCache
 import com.wasimaster.wmkeyboard.core.aichat.AiChatMessage
@@ -15059,6 +15062,8 @@ open class WMKeyboardService : InputMethodService() {
         // is the one before the caret and not the last one in the buffer.
         val insert = when (target) {
             CaptureTarget.CALC -> mapCalcChars(text)
+            // A formula's name is words: its hyphen stays one.
+            CaptureTarget.CALC_SHEET -> if (state.toolText.calcSheet?.naming != null) text else mapCalcChars(text)
             CaptureTarget.CONVERTER -> converterInsert(before, text)
             CaptureTarget.EMOJI_SEARCH, CaptureTarget.MEDIA_SEARCH ->
                 fixedLayoutContextualVowel(text, before.text.getOrNull(before.at - 1))
@@ -15167,7 +15172,7 @@ open class WMKeyboardService : InputMethodService() {
     private fun captureSequenceRule(state: KeyboardUiState, target: CaptureTarget, before: CaretText, text: String): Boolean {
         val rules = state.layouts.sequenceRules ?: return false
         if (!rules.mayFire(text) || typingMultitapStep || before.hasSelection) return false
-        if (target == CaptureTarget.CALC || target == CaptureTarget.CONVERTER) return false
+        if (target == CaptureTarget.CALC || target == CaptureTarget.CALC_SHEET || target == CaptureTarget.CONVERTER) return false
         val edit = rules.edit(before.text.substring(0, before.at), text) ?: return false
         val start = before.at - edit.delete
         val after = CaretText(before.text.substring(0, start) + edit.text + before.text.substring(before.at), start + edit.text.length)
@@ -15618,6 +15623,8 @@ open class WMKeyboardService : InputMethodService() {
             // Enter in the calculator is the `=` key. Only when no focus ring
             // is up — [handlePanelNavKey] consumes Enter first while one is.
             CaptureTarget.CALC -> calcEvaluate()
+            // The next line of the equation page, or a formula's name kept.
+            CaptureTarget.CALC_SHEET -> calcSheetTool.on(CalcSheetAction.Enter)
             // The converters convert live; Enter has nothing to run.
             CaptureTarget.CONVERTER -> Unit
             CaptureTarget.MEDIA_SEARCH ->
@@ -15756,6 +15763,10 @@ open class WMKeyboardService : InputMethodService() {
     private fun captureLineStep(up: Boolean, extend: Boolean): Boolean {
         val state = _uiState.value
         val target = state.captureTarget() ?: return false
+        if (target == CaptureTarget.CALC_SHEET && !extend && state.toolText.calcSheet?.naming == null) {
+            calcSheetTool.on(CalcSheetAction.MoveLine(if (up) -1 else 1))
+            return true
+        }
         val before = state.captureCaretText()
         if (target == CaptureTarget.WORD_SPELL || before == null || '\n' !in before.text) {
             return onCaptureCaretToEdge(end = !up, extend = extend)
@@ -16193,6 +16204,7 @@ open class WMKeyboardService : InputMethodService() {
             CaptureTarget.FIND_QUERY, CaptureTarget.FIND_REPLACEMENT -> findReplaceEdit { text }
             CaptureTarget.LEARN_EDIT -> learnEdit { text }
             CaptureTarget.CALC -> calcEdit { text }
+            CaptureTarget.CALC_SHEET -> calcSheetTool.onText(text)
             CaptureTarget.CONVERTER -> converterEdit { text }
             // One line per answer: a newline would end the field, and Enter
             // already means "next".
@@ -47533,6 +47545,7 @@ open class WMKeyboardService : InputMethodService() {
             onCalcEdit = ::onCalcExpressionChange,
             onCalcType = { text -> padEdit(CaptureTarget.CALC) { it.typed(text) } },
             onCalcBackspace = { padEdit(CaptureTarget.CALC) { it.deletedBackward() } },
+            onCalcSheet = ::onCalcSheetAction,
             onCalcToggleDegrees = ::onCalcDegreesToggle,
             onConverterEdit = ::onConverterValueChange,
             onConverterType = { text ->
@@ -47550,6 +47563,34 @@ open class WMKeyboardService : InputMethodService() {
             onRatesOpen = ::openRatesPage,
             onRatesCopyLink = ::copyRatesLink,
         )
+    }
+
+    /** The calculator's equation page (#1574), read from storage the first time it opens. */
+    private val calcSheetTool by lazy {
+        CalcSheetController(
+            scope = serviceScope,
+            load = { settingsRepository.calcSheet() },
+            save = { settingsRepository.setCalcSheet(it) },
+            entry = { _uiState.value.toolText.calcSheet },
+            publish = { entry -> _uiState.update { it.copy(toolText = it.toolText.copy(calcSheet = entry), panelFocus = null) } },
+        )
+    }
+
+    private fun onCalcSheetAction(action: CalcSheetAction) {
+        when (action) {
+            is CalcSheetAction.Type -> padEdit(CaptureTarget.CALC_SHEET) {
+                val start = it.selectionStart
+                it.typed(if (action.apart) MathSheetDoc.apart(it.text.substring(0, start), action.text) else action.text)
+            }
+            CalcSheetAction.Backspace -> padEdit(CaptureTarget.CALC_SHEET) { it.deletedBackward() }
+            is CalcSheetAction.MoveCaret ->
+                if (_uiState.value.captureTarget() == CaptureTarget.CALC_SHEET) {
+                    onCaptureCaretMove(action.by)
+                } else {
+                    padEdit(CaptureTarget.CALC_SHEET) { it.caretMoved(action.by) }
+                }
+            else -> calcSheetTool.on(action)
+        }
     }
 
     /** The panel's deg/rad chip — same persisted setting as the tool's page. */
@@ -47616,13 +47657,22 @@ open class WMKeyboardService : InputMethodService() {
             captureWrite(target, before, edit(before))
             return
         }
-        val text = if (target == CaptureTarget.CALC) state.calcExpression else state.converterValue
-        val kept = state.captureCaret?.takeIf { it.key == target.name && it.text == text }
+        val text = when (target) {
+            CaptureTarget.CALC -> state.calcExpression
+            CaptureTarget.CALC_SHEET -> state.toolText.calcSheet?.text ?: return
+            else -> state.converterValue
+        }
+        val key = if (state.panelFieldTarget() == target) state.panelFieldKey() else null
+        val kept = state.captureCaret?.takeIf { it.key == key && it.text == text }
         val before = if (kept != null) CaretText(text, kept.at, kept.anchor) else CaretText(text)
         val after = edit(before)
-        if (target == CaptureTarget.CALC) calcEdit { after.text } else converterEdit { after.text }
+        when (target) {
+            CaptureTarget.CALC -> calcEdit { after.text }
+            CaptureTarget.CALC_SHEET -> calcSheetTool.onText(after.text)
+            else -> converterEdit { after.text }
+        }
         if (kept != null) {
-            _uiState.update { it.copy(captureCaret = CaptureCaret(target.name, after.at, after.text, after.anchorAt)) }
+            _uiState.update { it.copy(captureCaret = CaptureCaret(kept.key, after.at, after.text, after.anchorAt)) }
         }
     }
 

@@ -22,7 +22,7 @@ For Wikipedia, web/image search, and the AI writing tools (also reachable from t
 
 Open **Calculator** from the toolbar or toolbox. It isn't pinned by default. On a hardware keyboard, double-tap <KeyCap>Ctrl</KeyCap> for the [leader key](/reference/shortcuts/), then press <KeyCap>L</KeyCap>.
 
-The panel's header holds six tabs: **Calculator**, **Scientific**, **Constants**, **Formulas**, **Graph** and **Chart**. It always opens on **Calculator**, the plain calculator described here; the other five are [math pages](#math-pages) a tap away. Added in 0.6.8 (#1574).
+The panel's header holds seven tabs: **Calculator**, **Scientific**, **Equations**, **Constants**, **Formulas**, **Graph** and **Chart**. It always opens on **Calculator**, the plain calculator described here; the other six are [math pages](#math-pages) a tap away. In a [floating box](/tools/overview/#tools-in-a-floating-box) or full screen the tabs are a row above the page. A box too short for them shows the plain calculator alone, and the tabs appear once you make it taller. Added in 0.6.8 (#1574).
 
 The panel evaluates your expression live as you type. It takes `+ - × ÷ * / mod % ^ ( )`, implicit multiplication (`2π`, `3(4+1)`), and the constants `π`/`pi` and `e`. A scrolling function row offers `C`, `sin`, `cos`, `tan`, `π`, `e`, `^`, `√`, `ln`, `log` (base 10), `abs` and `mod` as one-tap chips. Typed out by name, `asin`/`acos`/`atan`/`sinh`/`cosh`/`tanh`/`sqrt`/`cbrt`/`exp`/`floor`/`ceil`/`round` all work too. A trailing `%` reads the way it does on a pocket calculator: added or subtracted it is a share of what came before, so `100+20%` is `120` and `1500-20%` is `1200`, and a second one compounds on the new total. On its own, or multiplied and divided, it is a plain hundredth: `20%` is `0.2`, `100×20%` is `20`, `100÷20%` is `500`. Wrap it in brackets to force that reading where you don't want the share: `100+(20%)` is `100.2`. A `%` followed by a number is modulo, same as `mod`. Permutations and combinations use the keypad shorthand, `5p3` and `4c2`.
 
@@ -40,7 +40,7 @@ On a phone turned sideways there's no room for a row of chips over the keypad, s
 
 ### Math pages
 
-The five tabs after **Calculator** work entirely on the device. What you leave on them (the memory, a half-filled formula, the graph's functions, the chart's numbers) is still there when you come back, until the keyboard restarts.
+The six tabs after **Calculator** work entirely on the device. What you leave on them (the memory, a half-filled formula, the graph's functions, the chart's numbers) is still there when you come back, until the keyboard restarts. The lines on [**Equations**](#equations) are kept for good.
 
 **Scientific** shows the same expression and result as the calculator, caret included, over a bigger keypad: `sin`, `cos`, `tan`, `ln`, `log`, `x²`, `xʸ`, `√`, `x!`, `π`, `e`, `x⁻¹`, `|x|`, `nPr`, `nCr`, `mod`, `%`, `eˣ`, `10ˣ` and `×10ˣ`, beside the digits and operators. The chips above the keys are:
 
@@ -61,6 +61,30 @@ The factorial works on fractions too, through the gamma function: `0.5!` is abou
 
 **Chart** draws a bar, line or pie chart. **Paste** reads the clipboard, either a list of numbers (`3, 5, 2.5`, or one a line) or a table with a label and a number on each line, as copied from a spreadsheet. **Type** opens a keypad for entering numbers by hand. Under the chart are the count, sum, mean, median, minimum and maximum, and **Insert figures** types them.
 
+### Equations
+
+**Equations** is a page of lines, up to 60 of them. Each shows its answer underneath as you type, and a line can use anything set on the lines above it. A line can be:
+
+- **A sum**, such as `5 + 4`. Its answer takes the name shown at the start of the line, so line 1's answer is `r1` and `r1 × 2` on a later line comes to 18. Tap a line's name to type it where the caret is. `ans` is the last answer above.
+- **A value**, such as `a = 5`. Names can have digits and underscores, like `v_0`. Built-in names such as `e`, `pi` and `sin` can't be given another value.
+- **A function**, such as `f(x) = x^2 + 1` or `area(w, h) = w h`. A later line can use `f(3)`, or solve `f(x) = 5`.
+- **An equation** with one name that has no value yet, such as `2x + 1 = 7` or `x = cos(x)`. It's solved for that name. `F = m a` gives `a` once `F` and `m` have values above it, and with all three known the line says whether the two sides are equal.
+
+Where both sides are linear or quadratic in the unknown, the solution comes from its formula and is also written as a fraction or square root, such as `x = (1 + √5)/2 ≈ 1.61803399`. The note under it says when that's the only solution, when it counts twice, and when no value or no real number works. Every other equation is searched from −1000 to 1000, in steps of 0.25. If nothing turns up there, a coarser search looks for one solution as far out as ±10⁴⁰. The note says what was searched and how many solutions were found, because others can lie outside that range and two very close together can be missed. At most eight are listed, the ones nearest 0.
+
+To search somewhere else, or to keep only some answers, add a range after the equation: `sin(x) = 0.5 [0, 360]` gives 30 and 150 in degrees. A shorter range is searched in smaller steps.
+
+The keypad's keys for names and functions put a `·` after another name, because `xy` without one would be a single name. **abc** switches to letters, with **⇧** for a capital, and **[ ]** opens and closes a range. The arrows move between lines and along the one you're on. A hardware keyboard types on the lines too: <KeyCap>Enter</KeyCap> goes to the next line and <KeyCap>↑</KeyCap> and <KeyCap>↓</KeyCap> move between them. The **✕** at the end of the current line deletes it.
+
+The chips above the lines act on the current line or the whole page:
+
+- **Insert** types the line's answer into the app, and **Insert all** every line with its answer.
+- **Graph** opens the **Graph** tab with a function of one value, or with the two sides of an equation, which cross at its solutions. It replaces the functions already there, and the new ones can use the page's values.
+- **Save** keeps the line under a name you type. **Saved** lists what you've kept: tap one to put it on the page, or delete it with its bin button.
+- **deg**/**rad** is the same switch as on the calculator, and **Clear** empties the page without touching the saved formulas.
+
+The lines and saved formulas stay on the device and are part of a [backup](/privacy/backup/), but [sync](/privacy/backup/#sync-between-devices) leaves them out. Before the first unlock after a restart the page starts empty and nothing on it is kept. A line that would take too much work, such as functions that call each other thousands of times, reads "Too complex to work out", and the keyboard carries on as normal. Added in 0.6.8 (#1574).
+
 ### Sums with units
 
 The calculator also does sums with units in them, through [Numbat](https://numbat.dev), a calculator language built for physical units. `3 km/h * 20 min` comes to `1 km`, `5 ft + 30 cm -> m` to `1.824 m`, `500 W * 3 h -> kWh` to `1.5 kWh` and `1 GiB / (10 Mbit/s)` to about `859 s`. Physical constants have their names, so `c * 2 s -> km` is how far light goes in two seconds, and dates count too: `now() + 3 weeks`, or `date("2026-12-25") - now() -> days`. Units that don't go together, like metres plus seconds, say so instead of answering.
@@ -79,7 +103,7 @@ Plain arithmetic never goes near Numbat: anything the calculator could already w
 - **Suggestion chip**: shows whether Calculate as you type is on and opens [Smart chips](/smart/chips/), where the switch lives.
 - **Degrees**: on by default. Off switches trig functions to radians.
 - **Phone layout**: off by default. It puts 1 2 3 on the keypad's top row, like a dialer and the [numpad](/tools/text-editing/), instead of 7 8 9 like a desk calculator. The operator keys stay where they are.
-- **Write sums as on paper**: off by default. The [Scientific tab](#math-pages) shows fractions stacked, powers raised and roots under a bar instead of one line of text. The **Calculator** tab stays as it is. Added in 0.6.8 (#1574).
+- **Write sums as on paper**: off by default. The [Scientific](#math-pages) and [Equations](#equations) tabs show fractions stacked, powers raised and roots under a bar instead of one line of text. The **Calculator** tab stays as it is. Added in 0.6.8 (#1574).
 - **Result precision**: a slider from 0 to 12 decimal places, defaulting to **8**. Trailing zeros are stripped either way, and this same setting shapes the unit converter's output below.
 
 ## Converting units and currencies

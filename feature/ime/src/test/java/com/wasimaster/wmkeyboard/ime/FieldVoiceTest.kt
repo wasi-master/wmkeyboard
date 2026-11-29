@@ -30,7 +30,7 @@ class FieldVoiceTest {
     fun `one-word, scored and numeric fields do not`() {
         for (target in listOf(
             CaptureTarget.TYPING_TEST, CaptureTarget.WORD_SPELL, CaptureTarget.LEARN_EDIT,
-            CaptureTarget.CALC, CaptureTarget.CONVERTER, CaptureTarget.KDE_HOST,
+            CaptureTarget.CALC, CaptureTarget.CALC_SHEET, CaptureTarget.CONVERTER, CaptureTarget.KDE_HOST,
         )) {
             assertFalse(target.name, target.takesDictation)
         }

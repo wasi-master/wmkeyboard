@@ -28447,7 +28447,9 @@ private fun numericPadActive(state: KeyboardUiState): Boolean =
         // keyboard's own fields has the keys, that field decides what they
         // are — a search box on a phone-number field still needs letters.
         // The two numeric ones are the exception: their keypads are digits.
-        state.captureTarget().let { it == null || it == CaptureTarget.CALC || it == CaptureTarget.CONVERTER }
+        state.captureTarget().let {
+            it == null || it == CaptureTarget.CALC || it == CaptureTarget.CALC_SHEET || it == CaptureTarget.CONVERTER
+        }
 
 
 private fun String.isSingleDigit(): Boolean = length == 1 && this[0].isDigit()
@@ -29183,7 +29185,7 @@ private fun keyRowsUnderPanelRaised(state: KeyboardUiState): Boolean = when (sta
     null -> clipboardStacked(state)
     // Their own keypads type into them; the key rows come up only while the
     // focus switch has sent the keys to the app's field (#665).
-    CaptureTarget.CALC, CaptureTarget.CONVERTER -> state.captureHandedToApp
+    CaptureTarget.CALC, CaptureTarget.CALC_SHEET, CaptureTarget.CONVERTER -> state.captureHandedToApp
     CaptureTarget.WORD_SPELL -> false
     // The emoji and clipboard panels reroute their search pills;
     // the rest are only ever up with their own panel open.

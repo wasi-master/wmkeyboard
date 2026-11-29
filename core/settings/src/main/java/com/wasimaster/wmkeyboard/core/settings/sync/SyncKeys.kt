@@ -52,7 +52,7 @@ object SyncKeys {
         "privacy_shade_photo", "privacy_shade_photo_data",
         // Current state rather than a choice.
         "active_layout_id", "input_mode", "incognito", "privacy_shade_on", "data_saver_manual", "power_saving_manual",
-        "recent_layout_ids", "globe_recent_order", "symbol_recents", "unit_convert_last",
+        "recent_layout_ids", "globe_recent_order", "symbol_recents", "unit_convert_last", "calc_sheet",
         "photo_rotation_state", "auto_theme_shuffled_at", "auto_theme_shuffled_at_elapsed",
         "auto_theme_shuffle_light_id", "auto_theme_shuffle_dark_id", "advanced_open",
         "weather_lat", "weather_lon", "weather_place",

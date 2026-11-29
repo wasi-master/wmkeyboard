@@ -732,6 +732,8 @@ data class ConverterCallbacks(
     val onCalcType: (String) -> Unit = {},
     /** The keypad's backspace: the character before the caret, or the selection. */
     val onCalcBackspace: () -> Unit = {},
+    /** The calculator's equation page (#1574). */
+    val onCalcSheet: (com.wasimaster.wmkeyboard.ime.calc.CalcSheetAction) -> Unit = {},
     /** The converters' typed amount changed. */
     val onConverterEdit: (String) -> Unit = {},
     /** A digit or the point from the converters' keypad, typed at the amount's caret (#1536). */
