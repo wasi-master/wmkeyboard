@@ -304,9 +304,10 @@ object DebugLog {
 
     /**
      * The whole report, ready to share: a header saying what build and device
-     * this is, then the crashes, then the session's entries.
+     * this is, then the crashes, then the [exits] no crash record covers (see
+     * [ProcessExits]), then the session's entries.
      */
-    fun exportText(): String = buildString {
+    fun exportText(exits: String = ""): String = buildString {
         append(headerText())
         appendLine()
         val crashes = crashes()
@@ -314,6 +315,10 @@ object DebugLog {
             appendLine("== crashes ==")
             appendLine(crashes)
             appendLine()
+        }
+        if (exits.isNotBlank()) {
+            appendLine("== unexpected stops ==")
+            appendLine(exits)
         }
         appendLine("== session ==")
         snapshot().forEach { appendLine(it.format()) }
@@ -345,6 +350,6 @@ object DebugLog {
         return chain.joinToString(" ← ") { "${it::class.java.simpleName}: ${it.message.orEmpty()}" }
     }
 
-    private fun timestamp(millis: Long): String =
+    internal fun timestamp(millis: Long): String =
         SimpleDateFormat("MM-dd HH:mm:ss.SSS", Locale.US).format(java.util.Date(millis))
 }

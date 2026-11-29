@@ -84,6 +84,10 @@
     <string name="shell_debug_log_crashes_body">Hold the text to copy it. The version and device lines are copied with it. Keep those lines when you paste the crash somewhere: they say which build it came from, and without them the crash cannot be read back.</string>
     <string name="shell_debug_log_delete_crashes_action">Delete crashes</string>
 
+    <!-- Debug log screen: the Unexpected stops group. -->
+    <string name="shell_debug_log_exits_title">Unexpected stops</string>
+    <string name="shell_debug_log_exits_body">This is Android\'s own record of when it closed the app: a crash in a native library, the app not responding, or low memory. It shows where in the code the app was, never what you typed. Hold the text to copy it with the version and device lines.</string>
+
     <!-- Debug log screen: the App log group. -->
     <string name="shell_debug_log_app_log_title">App log</string>
     <!-- Label of the field that narrows the log down to the lines that contain this text. -->

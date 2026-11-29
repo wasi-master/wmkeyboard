@@ -1,0 +1,240 @@
+package com.wasimaster.wmkeyboard.core.debug
+
+import android.app.ActivityManager
+import android.app.ApplicationExitInfo
+import android.content.Context
+import android.os.Build
+import androidx.annotation.RequiresApi
+import java.io.InputStream
+
+/**
+ * How this app's processes ended when it was not a crash [DebugLog] could
+ * catch: a crash in a native library, the app not answering, or the system
+ * taking its memory back.
+ *
+ * None of those runs the uncaught-exception handler, so a report of "it
+ * crashes after a few seconds" could arrive with no crash in it. Android 11
+ * keeps a short record of every exit and lets an app read its own.
+ *
+ * Only where the code was is read out of a trace. A native crash record also
+ * holds pieces of memory, the log and an abort message, and any of those can
+ * hold text the user typed, so none of them is ever read.
+ */
+object ProcessExits {
+
+    /** Exits listed, newest first. */
+    private const val MAX_EXITS = 10
+
+    /** Exits asked for, since the ordinary ones are left out afterwards. */
+    private const val MAX_READ = 40
+
+    /** Traces can be large, so only the newest few are opened. */
+    private const val MAX_TRACES = 4
+
+    private const val MAX_FRAMES = 32
+
+    /** A trace longer than this is not a record this can read. */
+    private const val MAX_TRACE_BYTES = 8 * 1024 * 1024
+
+    /** The unexpected exits as text, or "" when there are none or the phone keeps none. */
+    fun text(context: Context): String {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return ""
+        return runCatching { read(context) }.getOrDefault("")
+    }
+
+    @RequiresApi(Build.VERSION_CODES.R)
+    private fun read(context: Context): String {
+        val manager = context.getSystemService(ActivityManager::class.java) ?: return ""
+        val exits = manager.getHistoricalProcessExitReasons(context.packageName, 0, MAX_READ)
+            .mapNotNull { exit -> nameOf(exit.reason)?.let { it to exit } }
+            .take(MAX_EXITS)
+        var traces = 0
+        return buildString {
+            for ((reason, exit) in exits) {
+                append("${DebugLog.timestamp(exit.timestamp)}  $reason, ${exit.processName}")
+                append(", status ${exit.status}, importance ${exit.importance}")
+                appendLine(", pss ${exit.pss / 1024} MB, rss ${exit.rss / 1024} MB")
+                if (traces >= MAX_TRACES) continue
+                val lines = runCatching { trace(exit) }.getOrDefault(emptyList())
+                if (lines.isNotEmpty()) traces++
+                lines.forEach { appendLine("  $it") }
+            }
+        }
+    }
+
+    /**
+     * The reason's name, or null for an exit nobody would report: the user
+     * closing the app, an update, a permission change, the app ending itself.
+     */
+    @RequiresApi(Build.VERSION_CODES.R)
+    private fun nameOf(reason: Int): String? = when (reason) {
+        ApplicationExitInfo.REASON_ANR -> "not responding"
+        ApplicationExitInfo.REASON_CRASH -> "crash"
+        ApplicationExitInfo.REASON_CRASH_NATIVE -> "native crash"
+        ApplicationExitInfo.REASON_LOW_MEMORY -> "low memory"
+        ApplicationExitInfo.REASON_EXCESSIVE_RESOURCE_USAGE -> "too much resource use"
+        ApplicationExitInfo.REASON_INITIALIZATION_FAILURE -> "failed to start"
+        ApplicationExitInfo.REASON_SIGNALED -> "signal"
+        ApplicationExitInfo.REASON_OTHER -> "closed by the system"
+        else -> null
+    }
+
+    @RequiresApi(Build.VERSION_CODES.R)
+    private fun trace(exit: ApplicationExitInfo): List<String> {
+        val parse: (ByteArray) -> List<String> = when (exit.reason) {
+            ApplicationExitInfo.REASON_CRASH_NATIVE -> ::nativeFrames
+            ApplicationExitInfo.REASON_ANR -> { bytes -> mainThreadFrames(bytes.decodeToString()) }
+            else -> return emptyList()
+        }
+        return exit.traceInputStream?.use { readCapped(it) }?.let(parse).orEmpty()
+    }
+
+    private fun readCapped(input: InputStream): ByteArray? {
+        val out = java.io.ByteArrayOutputStream()
+        val chunk = ByteArray(DEFAULT_BUFFER_SIZE)
+        while (true) {
+            val read = input.read(chunk)
+            if (read < 0) return out.toByteArray()
+            if (out.size() + read > MAX_TRACE_BYTES) return null
+            out.write(chunk, 0, read)
+        }
+    }
+
+    /** The main thread's frames out of an ANR trace: the block that opens with `"main"`. */
+    internal fun mainThreadFrames(trace: String): List<String> =
+        trace.lineSequence()
+            .dropWhile { !it.startsWith("\"main\"") }
+            .drop(1)
+            .takeWhile { it.isNotBlank() }
+            .map { it.trim() }
+            .filter { it.startsWith("at ") || it.startsWith("native: ") }
+            .take(MAX_FRAMES)
+            .toList()
+
+    /**
+     * The signal and the crashing thread's frames out of a native crash record,
+     * which is Android's `Tombstone` protobuf (system/core, debuggerd's
+     * `tombstone.proto`). Only the fields named here are decoded; everything
+     * else is skipped over by length.
+     */
+    internal fun nativeFrames(record: ByteArray): List<String> {
+        var crashed = 0L
+        var signal = ""
+        val threads = HashMap<Long, Pair<String, List<String>>>()
+        Proto(record).fields { field, number, message ->
+            when (field) {
+                TOMBSTONE_TID -> crashed = number
+                TOMBSTONE_SIGNAL -> message?.fields { part, _, text ->
+                    if (part == SIGNAL_NAME || part == SIGNAL_CODE_NAME) signal += " ${text?.string().orEmpty()}"
+                }
+                TOMBSTONE_THREADS -> message?.let { entry ->
+                    var id = 0L
+                    var thread: Pair<String, List<String>>? = null
+                    entry.fields { part, key, value ->
+                        if (part == MAP_KEY) id = key else if (part == MAP_VALUE) thread = value?.let(::threadOf)
+                    }
+                    thread?.let { threads[id] = it }
+                }
+            }
+        }
+        val (name, frames) = threads[crashed] ?: return emptyList()
+        return listOf("signal:${signal.ifBlank { " unknown" }}, thread $name") + frames
+    }
+
+    private fun threadOf(thread: Proto): Pair<String, List<String>> {
+        var name = ""
+        val frames = ArrayList<String>()
+        thread.fields { field, _, message ->
+            if (field == THREAD_NAME) {
+                name = message?.string().orEmpty()
+            } else if (field == THREAD_FRAME && message != null && frames.size < MAX_FRAMES) {
+                frames += frameOf(message)
+            }
+        }
+        return name to frames
+    }
+
+    private fun frameOf(frame: Proto): String {
+        var pc = 0L
+        var function = ""
+        var offset = 0L
+        var file = ""
+        var build = ""
+        frame.fields { field, number, message ->
+            when (field) {
+                FRAME_REL_PC -> pc = number
+                FRAME_FUNCTION -> function = message?.string().orEmpty()
+                FRAME_FUNCTION_OFFSET -> offset = number
+                FRAME_FILE -> file = message?.string().orEmpty()
+                FRAME_BUILD_ID -> build = message?.string().orEmpty()
+            }
+        }
+        return buildString {
+            append("pc ${pc.toString(16).padStart(8, '0')} ${file.substringAfterLast('/')}")
+            if (function.isNotEmpty()) append(" ($function+$offset)")
+            if (build.isNotEmpty()) append(" $build")
+        }
+    }
+
+    // tombstone.proto, by message.
+    private const val TOMBSTONE_TID = 6
+    private const val TOMBSTONE_SIGNAL = 10
+    private const val TOMBSTONE_THREADS = 16
+    private const val SIGNAL_NAME = 2
+    private const val SIGNAL_CODE_NAME = 4
+    private const val MAP_KEY = 1
+    private const val MAP_VALUE = 2
+    private const val THREAD_NAME = 2
+    private const val THREAD_FRAME = 4
+    private const val FRAME_REL_PC = 1
+    private const val FRAME_FUNCTION = 4
+    private const val FRAME_FUNCTION_OFFSET = 5
+    private const val FRAME_FILE = 6
+    private const val FRAME_BUILD_ID = 8
+
+    /** A protobuf message inside [bytes], read one field at a time. */
+    private class Proto(
+        private val bytes: ByteArray,
+        private var at: Int = 0,
+        private val end: Int = bytes.size,
+    ) {
+        fun string(): String = bytes.decodeToString(at, end)
+
+        /**
+         * Calls [onField] with each field's number and its value: a varint as a
+         * number, a string or nested message as a [Proto]. Fixed-width fields
+         * are skipped. Stops at the first thing that is not a field.
+         */
+        fun fields(onField: (field: Int, number: Long, message: Proto?) -> Unit) {
+            while (at < end) {
+                val tag = varint()
+                val field = (tag ushr 3).toInt()
+                when ((tag and 7).toInt()) {
+                    0 -> onField(field, varint(), null)
+                    1 -> at += 8
+                    2 -> {
+                        val length = varint()
+                        if (length < 0 || length > end - at) return
+                        val start = at
+                        at += length.toInt()
+                        onField(field, 0L, Proto(bytes, start, at))
+                    }
+                    5 -> at += 4
+                    else -> return
+                }
+            }
+        }
+
+        private fun varint(): Long {
+            var value = 0L
+            var shift = 0
+            while (at < end && shift < 64) {
+                val b = bytes[at++].toInt()
+                value = value or ((b and 0x7F).toLong() shl shift)
+                if (b and 0x80 == 0) break
+                shift += 7
+            }
+            return value
+        }
+    }
+}

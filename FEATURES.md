@@ -3382,6 +3382,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Crash screen in its own process — Diagnostic builds only; the crashing process is about to be killed.
   - Diagnostics export `uncommon` — Build, flavour, channel, device, crashes and session log as one shareable text blob.
     - Own logcat included — Reading the app's own entries needs no permission since Android 4.1.
+    - Unexpected stops `RARE` — Android 11's exit records: native crashes with the signal and crashing thread's frames, ANRs with the main thread's, low-memory kills. Memory dumps and abort messages are never read.
     - Clearable from Storage — The "Logs" category clears crash records through DebugLog rather than deleting files.
 
 **Conditions and gating**

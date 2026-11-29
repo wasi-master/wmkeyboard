@@ -50,6 +50,7 @@ import com.wasimaster.wmkeyboard.R
 import com.wasimaster.wmkeyboard.core.debug.DebugLog
 import com.wasimaster.wmkeyboard.core.debug.LogEntry
 import com.wasimaster.wmkeyboard.core.debug.LogLevel
+import com.wasimaster.wmkeyboard.core.debug.ProcessExits
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -89,14 +90,17 @@ internal fun DebugLogScreen() {
     val crashes by produceState("", revision) {
         value = withContext(Dispatchers.IO) { DebugLog.crashes() }
     }
+    val exits by produceState("", revision) {
+        value = withContext(Dispatchers.IO) { ProcessExits.text(context) }
+    }
     val systemLog by produceState("", showSystemLog, revision) {
         value = if (showSystemLog) withContext(Dispatchers.IO) { DebugLog.systemLog() } else ""
     }
 
-    // The three reads above are what a refresh re-runs; the spinner stops when
+    // The four reads above are what a refresh re-runs; the spinner stops when
     // they have all landed.
     var refreshing by remember { mutableStateOf(false) }
-    LaunchedEffect(entries, crashes, systemLog) { refreshing = false }
+    LaunchedEffect(entries, crashes, exits, systemLog) { refreshing = false }
     RegisterPullRefresh(refreshing) {
         refreshing = true
         revision++
@@ -120,13 +124,13 @@ internal fun DebugLogScreen() {
             NavRow(
                 R.string.shell_debug_log_share_title,
                 stringResource(R.string.shell_debug_log_share_subtitle),
-            ) { shareReport(context, showSystemLog, systemLog) }
+            ) { shareReport(context, exits, showSystemLog, systemLog) }
         }
         item {
             NavRow(
                 R.string.shell_debug_log_copy_title,
                 stringResource(R.string.shell_debug_log_copy_subtitle),
-            ) { copyReport(context, showSystemLog, systemLog) }
+            ) { copyReport(context, exits, showSystemLog, systemLog) }
         }
         item {
             ToggleSetting(
@@ -181,6 +185,15 @@ internal fun DebugLogScreen() {
                     }) { Text(stringResource(R.string.shell_debug_log_delete_crashes_action)) }
                 }
             }
+        }
+    }
+
+    if (exits.isNotBlank()) {
+        SettingsGroup(
+            stringResource(R.string.shell_debug_log_exits_title),
+            info = stringResource(R.string.shell_debug_log_exits_body),
+        ) {
+            item { LogBlock(exits, copyText = DebugLog.headerText() + "\n" + exits) }
         }
     }
 
@@ -365,8 +378,8 @@ private fun LogBlock(text: String, copyText: String = text) {
 private fun timeOf(millis: Long): String =
     SimpleDateFormat("HH:mm:ss.SSS", Locale.US).format(java.util.Date(millis))
 
-private fun report(includeSystemLog: Boolean, systemLog: String): String = buildString {
-    append(DebugLog.exportText())
+private fun report(exits: String, includeSystemLog: Boolean, systemLog: String): String = buildString {
+    append(DebugLog.exportText(exits))
     if (includeSystemLog && systemLog.isNotBlank()) {
         appendLine()
         appendLine("== system log ==")
@@ -402,11 +415,11 @@ private fun copyBlock(context: Context, text: String) {
     ).show()
 }
 
-private fun copyReport(context: Context, includeSystemLog: Boolean, systemLog: String) {
+private fun copyReport(context: Context, exits: String, includeSystemLog: Boolean, systemLog: String) {
     val label = context.getString(R.string.shell_debug_log_report_subject)
     runCatching {
         (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager)
-            .setPrimaryClip(ClipData.newPlainText(label, report(includeSystemLog, systemLog)))
+            .setPrimaryClip(ClipData.newPlainText(label, report(exits, includeSystemLog, systemLog)))
     }
     Toast.makeText(
         context,
@@ -420,11 +433,11 @@ private fun copyReport(context: Context, includeSystemLog: Boolean, systemLog: S
  * kilobytes, and a share intent that size is silently dropped by half the apps
  * that would receive it.
  */
-private fun shareReport(context: Context, includeSystemLog: Boolean, systemLog: String) {
+private fun shareReport(context: Context, exits: String, includeSystemLog: Boolean, systemLog: String) {
     val uri = runCatching {
         val dir = File(context.cacheDir, "diagnostics").apply { mkdirs() }
         val file = File(dir, "wmkeyboard-log.txt")
-        file.writeText(report(includeSystemLog, systemLog))
+        file.writeText(report(exits, includeSystemLog, systemLog))
         FileProvider.getUriForFile(context, "${context.packageName}.clipboard", file)
     }.getOrNull()
     if (uri == null) {
