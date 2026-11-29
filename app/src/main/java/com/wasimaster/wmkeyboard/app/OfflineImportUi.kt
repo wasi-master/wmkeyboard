@@ -7,6 +7,8 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
@@ -23,7 +25,9 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.CheckCircle
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.ContentCopy
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.ErrorOutline
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.OpenInBrowser
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Share
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -40,6 +44,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
@@ -54,9 +59,6 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-
-/** A file to fetch on another device: what it is, and where it is published. */
-internal data class OfflineLink(val label: String, val url: String)
 
 /**
  * How deep an [OfflineImportRow] sits on a screen that also downloads: a detail
@@ -317,8 +319,10 @@ private fun OfflineImportReport(outcomes: List<OfflineImport.Outcome>, onDismiss
  * Where to fetch [links] on another device: each one opens in the browser or
  * copies, and **Share** sends the whole list to wherever the user will do the
  * downloading. The browser does the fetching, so this works in a build that
- * cannot reach the network itself. [onImport], when given, adds **Import**
- * for the files once they are on the phone.
+ * cannot reach the network itself. Two files or more can also be copied or
+ * shared as bare addresses ([fileAddresses]), for a download manager to
+ * fetch together. [onImport], when given, adds **Import** for the files once
+ * they are on the phone.
  */
 @Composable
 internal fun OfflineLinksDialog(
@@ -331,6 +335,7 @@ internal fun OfflineLinksDialog(
     onDismiss: () -> Unit,
 ) {
     val context = LocalContext.current
+    val addresses = remember(links) { links.fileAddresses() }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
@@ -347,6 +352,13 @@ internal fun OfflineLinksDialog(
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(bottom = 8.dp),
+                    )
+                }
+                if (addresses.size > 1) {
+                    AddressListRow(
+                        count = addresses.size,
+                        onCopy = { copyAddresses(context, addresses) },
+                        onShare = { shareText(context, addresses.joinToString("\n")) },
                     )
                 }
                 for (link in links) {
@@ -391,6 +403,34 @@ internal fun OfflineLinksDialog(
     )
 }
 
+/** The whole list as bare addresses, above the files themselves: copied, or shared to a download manager. */
+@Composable
+private fun AddressListRow(count: Int, onCopy: () -> Unit, onShare: () -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.padding(bottom = 8.dp),
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(
+                pluralStringResource(R.plurals.offline_import_addresses_title, count, count),
+                style = MaterialTheme.typography.bodyLarge,
+            )
+            Text(
+                stringResource(R.string.offline_import_addresses_subtitle),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        IconButton(onClick = onCopy) {
+            Icon(Icons.Outlined.ContentCopy, stringResource(R.string.offline_import_copy_addresses_desc))
+        }
+        IconButton(onClick = onShare) {
+            Icon(Icons.Outlined.Share, stringResource(R.string.offline_import_share_addresses_desc))
+        }
+    }
+    HorizontalDivider(Modifier.padding(bottom = 8.dp))
+}
+
 private fun openLink(context: Context, url: String) {
     runCatching {
         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
@@ -401,8 +441,20 @@ private fun copyLink(context: Context, url: String) {
     context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText(url, url))
 }
 
-private fun shareLinks(context: Context, links: List<OfflineLink>) {
-    val text = links.joinToString("\n") { "${it.label}: ${it.url}" }
+/** Copies [addresses], one to a line. Android 13 and later say so themselves. */
+private fun copyAddresses(context: Context, addresses: List<String>) {
+    val clipboard = context.getSystemService(ClipboardManager::class.java) ?: return
+    val label = context.getString(R.string.offline_import_addresses_subtitle)
+    clipboard.setPrimaryClip(ClipData.newPlainText(label, addresses.joinToString("\n")))
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+        Toast.makeText(context, R.string.offline_import_addresses_copied, Toast.LENGTH_SHORT).show()
+    }
+}
+
+private fun shareLinks(context: Context, links: List<OfflineLink>) =
+    shareText(context, links.joinToString("\n") { "${it.label}: ${it.url}" })
+
+private fun shareText(context: Context, text: String) {
     val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
     AppShareSheet.start(context, send)
 }

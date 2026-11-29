@@ -74,7 +74,7 @@ internal fun OfflineGifPacksGroup() {
                 title = stringResource(R.string.offline_gifs_import_title),
                 subtitle = stringResource(R.string.offline_gifs_import_subtitle),
                 links = listOf(
-                    OfflineLink(stringResource(R.string.offline_gifs_link_label), OfflineGifPacks.PACKS_PAGE),
+                    OfflineLink(stringResource(R.string.offline_gifs_link_label), OfflineGifPacks.PACKS_PAGE, page = true),
                 ),
                 gifPictures = true,
                 onImported = { packs = OfflineGifPacks.packs() },

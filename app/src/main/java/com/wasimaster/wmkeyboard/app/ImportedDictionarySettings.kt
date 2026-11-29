@@ -63,7 +63,7 @@ internal fun ImportedDictionariesGroup() {
             OfflineImportRow(
                 title = stringResource(R.string.tooldetail_dictionary_imported_import_title),
                 subtitle = stringResource(R.string.tooldetail_dictionary_imported_import_subtitle),
-                links = listOf(OfflineLink(stringResource(R.string.tooldetail_dictionary_imported_link), YOMITAN_DICTIONARIES)),
+                links = listOf(OfflineLink(stringResource(R.string.tooldetail_dictionary_imported_link), YOMITAN_DICTIONARIES, page = true)),
             )
         }
     }

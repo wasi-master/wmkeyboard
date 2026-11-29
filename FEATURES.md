@@ -3150,6 +3150,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
   - Loaded without ART double-registration — A dependency that loads its library itself is preloaded with a plain `dlopen` from `libwm_engine_jni.so`, so `JNI_OnLoad` runs once.
   - Consent — F-Droid edition: off until Privacy › Downloads › Download feature libraries, worded per F-Droid's inclusion policy. Qualcomm's licence is accepted before the NPU runtime is fetched.
   - Import and storage — A library file whose hash matches a pin installs through the offline import; Storage lists them as Feature libraries.
+  - Addresses as a list (#1604) — Every **Get the files** dialog with two files or more copies or shares their direct addresses, one per line, for a download manager; web pages (`OfflineLink.page`) are left out and a shared file is listed once
   - Off with `-Pwmkb.nativeDelivery=false`, and always off on Play and in the no-internet build.
 - **Parallel, resumable downloads** `uncommon` — One downloader (`FileDownloader` in :core:common) behind models, feature libraries, CJK tables, spellers, interface language packs and GitHub app updates.
   - Twelve ranged requests per file — Pieces from a queue into one preallocated `.part`, so a slow connection holds up only its own piece; GitHub gives 0.3 to 0.8 MB/s per connection from Bangladesh, twelve measured about 5 MB/s on the phone (2026-10-21)

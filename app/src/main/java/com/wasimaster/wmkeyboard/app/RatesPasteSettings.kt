@@ -107,7 +107,7 @@ internal fun RatesPasteGroup() {
         }
     }
     if (showLinks) {
-        val links = RatesImport.sources().map { OfflineLink(stringResource(RatesText.sourceName(it.provider)), it.url) }
+        val links = RatesImport.sources().map { OfflineLink(stringResource(RatesText.sourceName(it.provider)), it.url, page = true) }
         OfflineLinksDialog(
             links = links,
             title = stringResource(R.string.tooldetail_rates_links_title),

@@ -160,6 +160,14 @@
     <string name="offline_import_nothing">None of these files are ones the keyboard uses.</string>
     <string name="offline_import_links_title">Download elsewhere</string>
     <string name="offline_import_links_body">Fetch these in a browser, on this phone or on any other device, then come back and press Import. Share sends the whole list to another device.</string>
+    <plurals name="offline_import_addresses_title">
+        <item quantity="one">%1$d address, as a list</item>
+        <item quantity="other">%1$d addresses, as a list</item>
+    </plurals>
+    <string name="offline_import_addresses_subtitle">One per line, for a download manager</string>
+    <string name="offline_import_addresses_copied">Addresses copied</string>
+    <string name="offline_import_copy_addresses_desc">Copy all addresses</string>
+    <string name="offline_import_share_addresses_desc">Share all addresses</string>
     <string name="offline_import_copy_link_desc">Copy link</string>
     <string name="offline_import_open_link_desc">Open in browser</string>
     <string name="offline_import_share_links_action">Share</string>

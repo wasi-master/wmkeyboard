@@ -635,8 +635,8 @@ private fun offlineSourceLinks(): List<OfflineLink> {
     val libraries = stringResource(R.string.offline_import_natives_link)
     return remember(packs, libraries) {
         listOfNotNull(
-            OfflineLink(packs, LanguagePackDownloads.releasePage()).takeIf { BuildConfig.LANGUAGE_PACKS },
-            NativeDownloader.releasePage()?.takeIf { NativeDelivery.active }?.let { OfflineLink(libraries, it) },
+            OfflineLink(packs, LanguagePackDownloads.releasePage(), page = true).takeIf { BuildConfig.LANGUAGE_PACKS },
+            NativeDownloader.releasePage()?.takeIf { NativeDelivery.active }?.let { OfflineLink(libraries, it, page = true) },
         )
     }
 }
