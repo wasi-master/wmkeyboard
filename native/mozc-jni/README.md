@@ -53,12 +53,57 @@ else running; `WMKB_ABIS` narrows the build. The library is linked with
 every compile with paths relative to its execution root, so no path of the
 build machine reaches the library.
 
-`build.sh --data DIR` also builds Mozc's system dictionary into
-`DIR/mozc.data`, on the host, since its generators run there. That file is
-what the data repository publishes as `cjk/mozc/mozc-<version>.data` and
-what `MozcData` pins by SHA-256: the library opens it from the downloaded
+`build.sh --data DIR` also builds Mozc's system dictionary, on the host,
+since its generators run there, twice: `DIR/mozc.data` and
+`DIR/mozc-extended.data`. The data repository publishes them as
+`cjk/mozc/mozc-<version>-<extras>.data` and `…-extended.data`, and
+`MozcData` pins them by SHA-256: the library opens one from the downloaded
 CJK pack instead of carrying it, and it has to come from the same Mozc
 release as the library, since its format is the library's.
+`MOZC_DATA_ONLY=1` skips the libraries.
+
+Neither of these two files is published yet. `MozcData` still pins
+`mozc-3.35.6354.data`, Mozc's own dictionary without the additions.
+
+### What the dictionaries add to Mozc's
+
+Open-source Mozc ships placeholders where Google Japanese Input has internal
+data (`docs/about_branding.md`): no web vocabulary, a collocation list of 40
+lines, a suggestion filter of one. `extras/build_extras.py` makes open
+stand-ins and packs them into one archive, which the data repository
+publishes as `cjk/mozc/mozc-extras-<date>.tar.xz` and `build.sh` fetches at
+its pinned checksum (`MOZC_EXTRAS=/path` takes a local one):
+
+- `collocation.txt`, replacing the placeholder: bunsetsu pairs
+  (`風邪をひく`, `肩がこる`) seen three or more times in the Leipzig Corpora
+  Collection's `jpn-jp_web_2020_1M` (CC BY 4.0), cut into bunsetsu with
+  MeCab and IPAdic (fugashi) the way Mozc's collocation rewriter looks them
+  up: the left one whole, numbers removed, the right one's content word as
+  written and, for a verb or adjective, in its dictionary form. Mozc's own
+  sample pairs are kept: without them かぜをひく lost 風邪を to 風を.
+- `suggestion_filter.txt`, replacing the placeholder: inappropriate-words-ja
+  (MIT) less the words with an ordinary or medical use (`ORDINARY_WORDS`).
+  Mozc never offers a filtered word as a completion. The data repository's
+  `ja_offensive` list is not used: it holds 女, 王 and 曇り.
+- `ut.tsv`, appended to `dictionary00.txt` for the extended dictionary only:
+  about two million words from the Mozc UT dictionaries (jawiki,
+  sudachidict, neologd, edict2, place-names, each at a pinned
+  commit) that Mozc lacks, with merge-ut-dictionaries' cleaning and
+  Wikipedia-title ranking and Mozc's id for a common noun. The GPL ones
+  (skk-jisyo, alt-cannadic) are left out; users import those files
+  themselves.
+
+Postal codes need nothing: Mozc's open-source build fetches Japan
+Post's files itself (`zip_code_ken_all` in `MODULE.bazel`). The rebuild:
+
+```sh
+pip install fugashi ipadic
+python3 native/mozc-jni/extras/build_extras.py --mozc-src MOZC/src --work /tmp/extras \
+    --corpus jpn-jp_web_2020_1M-sentences.txt --out mozc-extras-<date>.tar.xz
+```
+
+The archive's `SOURCES.tsv` lists every input with its URL, SHA-256 and
+licence.
 
 ## Provenance
 
@@ -68,9 +113,10 @@ release as the library, since its format is the library's.
 | Abseil | `20260107.1` (Mozc's `MODULE.bazel`) | Apache-2.0 |
 | Protocol Buffers | `34.1` (Mozc's `MODULE.bazel`) | BSD-3-Clause |
 | Bazel | `9.0.2`: on Linux bootstrapped from `bazel-9.0.2-dist.zip`, on macOS through bazelisk `1.30.0` | Apache-2.0, build tool only |
-| Mozc dictionary | built from Mozc's `src/data` at the same commit: IPAdic, ICOT, the Okinawa dictionary, and the Japanese usage dictionary Mozc's `MODULE.bazel` pins | see the notices |
+| Mozc dictionary | built from Mozc's `src/data` at the same commit: IPAdic, ICOT, the Okinawa dictionary, Japan Post's postal codes, and the Japanese usage dictionary Mozc's `MODULE.bazel` pins | see the notices |
+| Dictionary additions | `mozc-extras-<date>.tar.xz`, made by `extras/build_extras.py` (see above) | CC BY-SA 4.0, CC BY 4.0, Apache-2.0, MIT, public domain; see the notices |
 
-All unmodified. The licences of all of it are in the app as
+All unmodified but for the dictionary additions. The licences of all of it are in the app as
 `app/src/main/assets/licenses/mozc-third-party.txt`.
 
 No Android port of Mozc was used. The bridge is new code over Mozc's own

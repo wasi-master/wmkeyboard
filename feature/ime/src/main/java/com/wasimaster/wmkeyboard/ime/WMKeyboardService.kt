@@ -366,6 +366,7 @@ import com.wasimaster.wmkeyboard.core.tools.PhotoBackgroundManager
 import com.wasimaster.wmkeyboard.core.settings.AutomationPermission
 import com.wasimaster.wmkeyboard.core.settings.KeyboardAlignment
 import com.wasimaster.wmkeyboard.core.settings.KeyboardSettings
+import com.wasimaster.wmkeyboard.core.settings.LocalLlmBackend
 import com.wasimaster.wmkeyboard.core.settings.SummonButtonSettings
 import com.wasimaster.wmkeyboard.core.settings.Extension
 import com.wasimaster.wmkeyboard.core.settings.extensionOn
@@ -678,6 +679,10 @@ import com.wasimaster.wmkeyboard.core.localllm.VisionUnsupportedException
 import com.wasimaster.wmkeyboard.core.localllm.LocalLlmEngine
 import com.wasimaster.wmkeyboard.core.localllm.LocalLlmDownloadManager
 import com.wasimaster.wmkeyboard.core.localllm.LocalLlmStore
+import com.wasimaster.wmkeyboard.core.localllm.ZenzConverter
+import com.wasimaster.wmkeyboard.core.input.mozc.MozcComposer
+import com.wasimaster.wmkeyboard.core.input.mozc.MozcData
+import com.wasimaster.wmkeyboard.core.input.mozc.MozcNeural
 import com.wasimaster.wmkeyboard.core.tools.AiClient
 import com.wasimaster.wmkeyboard.core.tools.AiPictureText
 import com.wasimaster.wmkeyboard.core.tools.AiVision
@@ -5814,6 +5819,15 @@ open class WMKeyboardService : InputMethodService() {
             ConversionEngines.changes.drop(1).collect { reresolveComposer() }
         }
 
+        // "Neural conversion" converted the reading being typed: rank it
+        // again, so the strip leads with it the moment it is known.
+        serviceScope.launch {
+            MozcNeural.landed.collect {
+                // Here, on the main thread, so it never lands inside a commit.
+                if (MozcNeural.publish() && composing.isNotEmpty() && _uiState.value.composer is MozcComposer) refreshSuggestions()
+            }
+        }
+
         // A prebuilt phonetic index landed (#716): the language's backend is
         // built again, from the mapped table this time.
         serviceScope.launch {
@@ -6062,7 +6076,11 @@ open class WMKeyboardService : InputMethodService() {
                 // Chinese layout types through RIME is part of that answer.
                 RimeEngine.configure(this@WMKeyboardService, settings.cjk.rimeLanguages, settings.cjk.rimeSchemas)
                 // The same for Japanese on Mozc.
-                MozcEngine.configure(this@WMKeyboardService, settings.cjk.mozcJapanese, settings.cjk.kanaLooseMarks)
+                MozcEngine.configure(
+                    this@WMKeyboardService, settings.cjk.mozcJapanese, settings.cjk.kanaLooseMarks,
+                    settings.cjk.mozcNumbers, settings.cjk.mozcExtended,
+                )
+                configureZenz(settings)
                 // And Zhuyin on Chewing.
                 ChewingEngine.configure(this@WMKeyboardService, settings.cjk.chewingZhuyin)
                 // A field-scoped override (FORCE_ASCII, hintLocales) outlives
@@ -10759,6 +10777,8 @@ open class WMKeyboardService : InputMethodService() {
         // landed since (a download, an offline import), or the phone was
         // unlocked. Opening runs in the background; asking again is cheap.
         if (MozcEngine.enabled && !MozcRuntime.ready) MozcRuntime.prepare(this)
+        // The same for "Neural conversion"'s model and llama.cpp.
+        configureZenz(_uiState.value.settings)
         if (ChewingEngine.enabled && !ChewingRuntime.ready) ChewingRuntime.prepare(this)
         // Likewise an input method imported in Settings, or a layout bound to
         // one switched on there.
@@ -22833,6 +22853,35 @@ open class WMKeyboardService : InputMethodService() {
 
     /** The user switched layouts while one-handed; see [oneHandedLayoutOver]. */
     private var oneHandedLayoutDeclined = false
+
+    /** The converter "Neural conversion" uses, with the model file and AI backend it was made for. */
+    private var zenzConverter: Triple<String, LocalLlmBackend, MozcNeural.Converter>? = null
+
+    /**
+     * Plugs zenz into Mozc ([MozcNeural]) while "Neural conversion" is on,
+     * Mozc is picked and the model is downloaded; unplugs it, and frees the
+     * model, otherwise. llama.cpp's library may still be missing (Settings
+     * fetches it): the converter then answers nothing until it is here.
+     */
+    private fun configureZenz(settings: KeyboardSettings) {
+        // Off for nearly everyone, so the disk is only looked at when it is on.
+        val model = if (settings.cjk.mozcJapanese && settings.cjk.mozcZenz) MozcData.zenzFile(filesDir) else null
+        if (model == null) {
+            if (zenzConverter != null) {
+                zenzConverter = null
+                MozcNeural.converter = null
+                serviceScope.launch(Dispatchers.IO) { ZenzConverter.close() }
+            }
+            return
+        }
+        val backend = settings.ai.localBackend
+        val current = zenzConverter
+        if (current != null && current.first == model.path && current.second == backend) return
+        val app = applicationContext
+        val converter = MozcNeural.Converter { left, katakana -> ZenzConverter.convert(app, model, backend, left, katakana) }
+        zenzConverter = Triple(model.path, backend, converter)
+        MozcNeural.converter = converter
+    }
 
     /**
      * Resolves the bound layout's composer again after a [ConversionEngines]

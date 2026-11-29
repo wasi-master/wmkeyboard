@@ -7166,6 +7166,26 @@ data class CjkSettings(
      */
     val mozcJapanese: Boolean = false,
     /**
+     * Whether Mozc converts with its extended dictionary, Mozc's own words and
+     * some two million more from the UT dictionaries, rather than the standard
+     * one. Off by default: the extended file is a larger download.
+     */
+    val mozcExtended: Boolean = false,
+    /**
+     * Whether digits typed on a Japanese layout join the reading for Mozc to
+     * convert: `2026` offers ２０２６ and 二〇二六, a postal code its address.
+     * Off by default: it makes every number something to confirm. Only with
+     * Mozc; the built-in engine types digits as they are.
+     */
+    val mozcNumbers: Boolean = false,
+    /**
+     * "Neural conversion": zenz, a small kana-kanji language model run on
+     * llama.cpp, converts the whole reading too, and its conversion leads
+     * Mozc's candidates. Off by default: it needs llama.cpp's library and the
+     * model downloaded.
+     */
+    val mozcZenz: Boolean = false,
+    /**
      * Whether Chinese Zhuyin converts on libchewing (the Chewing engine)
      * instead of the built-in one. Off by default: Chewing needs its library
      * and its own dictionary downloaded, the built-in engine only its pinyin
@@ -14057,6 +14077,9 @@ class SettingsRepository(private val context: Context) {
         // "METHOD=schema_id" entries.
         private val RIME_SCHEMAS = stringSetPreferencesKey("rime_schemas")
         private val MOZC_JAPANESE = booleanPreferencesKey("mozc_japanese")
+        private val MOZC_EXTENDED = booleanPreferencesKey("mozc_extended")
+        private val MOZC_NUMBERS = booleanPreferencesKey("mozc_numbers")
+        private val MOZC_ZENZ = booleanPreferencesKey("mozc_zenz")
         private val CHEWING_ZHUYIN = booleanPreferencesKey("chewing_zhuyin")
         private val VI_STRICT_TONES = booleanPreferencesKey("vi_strict_tones")
         private val VI_RESTORE_MARKS = booleanPreferencesKey("vi_restore_marks")
@@ -16477,6 +16500,9 @@ class SettingsRepository(private val context: Context) {
                 ?.toMap()
                 ?: defaults.cjk.rimeSchemas,
             mozcJapanese = p[MOZC_JAPANESE] ?: defaults.cjk.mozcJapanese,
+            mozcExtended = p[MOZC_EXTENDED] ?: defaults.cjk.mozcExtended,
+            mozcNumbers = p[MOZC_NUMBERS] ?: defaults.cjk.mozcNumbers,
+            mozcZenz = p[MOZC_ZENZ] ?: defaults.cjk.mozcZenz,
             chewingZhuyin = p[CHEWING_ZHUYIN] ?: defaults.cjk.chewingZhuyin,
         )
 
@@ -27251,6 +27277,15 @@ class SettingsRepository(private val context: Context) {
 
     /** Whether Japanese converts on Mozc rather than the built-in engine. */
     suspend fun setMozcJapanese(value: Boolean) = editPrefs { it[MOZC_JAPANESE] = value }
+
+    /** Whether Mozc converts with its extended dictionary. */
+    suspend fun setMozcExtended(value: Boolean) = editPrefs { it[MOZC_EXTENDED] = value }
+
+    /** Whether digits join a Japanese reading for Mozc to convert. */
+    suspend fun setMozcNumbers(value: Boolean) = editPrefs { it[MOZC_NUMBERS] = value }
+
+    /** Whether the zenz model's conversion leads Mozc's candidates. */
+    suspend fun setMozcZenz(value: Boolean) = editPrefs { it[MOZC_ZENZ] = value }
 
     /** Whether Zhuyin converts on Chewing rather than the built-in engine. */
     suspend fun setChewingZhuyin(value: Boolean) = editPrefs { it[CHEWING_ZHUYIN] = value }

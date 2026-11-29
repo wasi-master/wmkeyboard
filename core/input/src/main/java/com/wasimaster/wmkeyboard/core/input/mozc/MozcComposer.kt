@@ -36,6 +36,14 @@ import com.wasimaster.wmkeyboard.core.input.composer.Kana
  * よろしくお願いします` comes first when `よろ` is typed, and a word filed
  * under a longer reading shows a few places down as a completion once the
  * first two kana of it are typed.
+ *
+ * With "Numbers in the reading" on ([MozcEngine.numbersInReading]) digits
+ * join the reading too, so Mozc
+ * converts them: `2026` offers ２０２６ and 二〇二六, and a postal code such as
+ * `100-0001` its address.
+ *
+ * With "Neural conversion" on, a neural model's conversion of the whole
+ * reading ([MozcNeural]) leads the typing list once it is in; Mozc's list follows.
  */
 class MozcComposer internal constructor(val base: Composer) : Composer {
 
@@ -69,8 +77,11 @@ class MozcComposer internal constructor(val base: Composer) : Composer {
     override fun backspaceBuffer(buffer: String): String = base.backspaceBuffer(buffer)
     override fun deleteLength(before: CharSequence): Int = base.deleteLength(before)
     override val isRomanBuffer: Boolean get() = base.isRomanBuffer
-    override val bufferDigits: Boolean get() = base.bufferDigits
-    override val digitsStartBuffer: Boolean get() = base.digitsStartBuffer
+    override val bufferDigits: Boolean get() = base.bufferDigits || numbers
+    override val digitsStartBuffer: Boolean get() = base.digitsStartBuffer || numbers
+
+    /** Digits go to Mozc: the setting is on and Mozc is there to convert them. */
+    private val numbers: Boolean get() = MozcEngine.numbersInReading && MozcRuntime.ready
     override val spaceEndsMultitap: Boolean get() = base.spaceEndsMultitap
     override fun buffersChar(c: Char): Boolean = base.buffersChar(c)
     override fun buffersChar(c: Char, composing: CharSequence): Boolean = base.buffersChar(c, composing)
@@ -211,7 +222,7 @@ class MozcComposer internal constructor(val base: Composer) : Composer {
         if (split != null && ops == null) segmenting = null
         val preceding = CjkContext.text
         val user = CjkDictionaries.japaneseUser
-        val key = "$buffer|${ops?.joinToString(",")}|$preceding|${System.identityHashCode(user)}|${HanVariant.kyujitaiStamp()}"
+        val key = "$buffer|${ops?.joinToString(",")}|$preceding|${System.identityHashCode(user)}|${HanVariant.kyujitaiStamp()}|${MozcNeural.stamp}"
         val generation = MozcRuntime.generation
         last?.takeIf { it.key == key && it.generation == generation }?.let { return it }
         if (buffer.isEmpty()) return Ranked(key, generation, emptyList(), IntArray(0), IntArray(0), "", preceding, null, emptyList(), 0)
@@ -235,12 +246,16 @@ class MozcComposer internal constructor(val base: Composer) : Composer {
         // converts: its candidates cover the kana before it, and the letter
         // stays composing after a pick, as it would on its own. The kana forms
         // below still take the whole buffer.
-        val converted = reading.trimEnd { it in 'a'..'z' || it in 'A'..'Z' }
-        val menu = when {
+        // A hyphen between digits stays a hyphen: Mozc files postal codes
+        // under `100-0001`, and the kana composer has made it ー. One
+        // character for one, so the spans still line up.
+        val converted = POSTAL_DASH.replace(reading.trimEnd { it in 'a'..'z' || it in 'A'..'Z' }, "-")
+        val mozcMenu = when {
             converted.isEmpty() -> EMPTY
             ops != null -> MozcRuntime.convert(converted, preceding, ops, DEPTH)
             else -> MozcRuntime.suggest(converted, preceding, DEPTH)
         }
+        val menu = if (ops == null && mozcMenu != null) withNeural(mozcMenu, converted, preceding) else mozcMenu
         // Not cached under the Mozc key: the next call may find Mozc back.
         if (menu == null) {
             return Ranked("", -1, base.candidates(buffer, DEPTH), null, IntArray(0), reading, preceding, null, emptyList(), 0)
@@ -301,7 +316,30 @@ class MozcComposer internal constructor(val base: Composer) : Composer {
         return ranked
     }
 
+    /**
+     * [menu] led by the neural model's conversion of the whole [reading], once
+     * [MozcNeural] has it; [menu] itself until then. Where Mozc offers the
+     * same text it moves up with its own id, so a pick still teaches Mozc;
+     * otherwise it carries none, like the user's own words.
+     */
+    private fun withNeural(menu: MozcRuntime.Menu, reading: String, preceding: String): MozcRuntime.Menu {
+        val text = MozcNeural.conversion(preceding, reading) ?: return menu
+        val same = menu.texts.indices.firstOrNull { menu.texts[it] == text && menu.consumed[it] == reading.length }
+        if (same == 0) return menu
+        val rest = menu.texts.indices.filter { it != same }
+        return MozcRuntime.Menu(
+            texts = listOf(text) + rest.map { menu.texts[it] },
+            ids = intArrayOf(same?.let { menu.ids[it] } ?: -1) + IntArray(rest.size) { menu.ids[rest[it]] },
+            consumed = intArrayOf(reading.length) + IntArray(rest.size) { menu.consumed[rest[it]] },
+            segments = menu.segments,
+            focus = menu.focus,
+        )
+    }
+
     private companion object {
+        /** ー between two digits, which in a postal code is a hyphen. */
+        val POSTAL_DASH = Regex("(?<=[0-9０-９])ー(?=[0-9０-９])")
+
         /** What the strip shows, as the built-in composers do. */
         const val STRIP = 12
 

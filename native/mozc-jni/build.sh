@@ -33,10 +33,15 @@
 #   macOS                       bazelisk from its GitHub release, checked,
 #                               fetching Bazel's own binary, checked.
 #
-# With --data DIR it also builds Mozc's system dictionary, mozc.data, into
-# DIR (on the host, since its generators run there). That file is the
-# Japanese pack the keyboard downloads (CjkDictCatalog, `mozc`), not part of
-# the library; its SHA-256 is pinned in the catalog. See README.md.
+# With --data DIR it also builds Mozc's system dictionary into DIR (on the
+# host, since its generators run there), twice: mozc.data, Mozc's own words
+# with WM Keyboard's collocations and suggestion filter in place of Mozc's
+# placeholders, and mozc-extended.data, the same with the UT dictionaries'
+# words added. Those additions come as one archive built by
+# extras/build_extras.py and published in the data repository, fetched here
+# at its pinned checksum (MOZC_EXTRAS=/path/to/archive uses a local one).
+# Both files are Japanese packs the keyboard downloads (MozcData), not part
+# of the library; their SHA-256 is pinned there. See README.md.
 set -euo pipefail
 
 MOZC_TAG=3.35.6354
@@ -48,6 +53,12 @@ BAZEL_VERSION=9.0.2
 # release; the checksum is releases.bazel.build's.
 BAZEL_DIST_SHA256=d80b8f708e7a5840fd09b853a4343cace7e4c3504d4e8ac67367d4cb6224436e
 BAZELISK_VERSION=1.30.0
+# What extras/build_extras.py made (ut.tsv, collocation.txt,
+# suggestion_filter.txt), as the data repository publishes it.
+EXTRAS_VERSION=20261129
+EXTRAS_URL=https://raw.githubusercontent.com/wasi-master/wmkeyboard-data/HEAD/cjk/mozc/mozc-extras-$EXTRAS_VERSION.tar.xz
+# Empty until an archive is published; until then --data needs MOZC_EXTRAS.
+EXTRAS_SHA256=
 
 HERE=$(cd "$(dirname "$0")" && pwd)
 REPO=$(cd "$HERE/../.." && pwd)
@@ -230,10 +241,12 @@ for abi in arm64-v8a armeabi-v7a; do
     if wanted "$abi"; then targets+=("//wmkeyboard:wmmozc.$abi"); fi
 done
 log=$WORK/bazel.log
-bazel build --config oss_android --config release_build "${targets[@]}" > "$log" 2>&1 \
+# MOZC_DATA_ONLY=1 with --data builds the dictionaries and no library.
+[ "${MOZC_DATA_ONLY:-}" = 1 ] && targets=()
+[ ${#targets[@]} -eq 0 ] || bazel build --config oss_android --config release_build "${targets[@]}" > "$log" 2>&1 \
     || { tail -60 "$log"; exit 1; }
 for abi in arm64-v8a armeabi-v7a; do
-    wanted "$abi" || continue
+    wanted "$abi" && [ ${#targets[@]} -gt 0 ] || continue
     lib=$(bazel cquery --config oss_android --config release_build --output=files \
         "//wmkeyboard:wmmozc.$abi" 2>/dev/null | head -1)
     mkdir -p "$OUT/$abi"
@@ -248,9 +261,30 @@ if [ -n "$DATA_OUT" ]; then
         Darwin) hostcfg=(--config oss_macos --macos_minimum_os=11.0 --host_macos_minimum_os=11.0) ;;
         *) hostcfg=(--config oss_linux) ;;
     esac
-    bazel build "${hostcfg[@]}" --config release_build //data_manager/oss:mozc_dataset_for_oss \
-        > "$log" 2>&1 || { tail -60 "$log"; exit 1; }
-    cp "$SRC/src/bazel-bin/data_manager/oss/mozc.data" "$DATA_OUT/mozc.data"
-    chmod 644 "$DATA_OUT/mozc.data"
-    echo "mozc.data: $(wc -c < "$DATA_OUT/mozc.data") bytes, sha256 $(sha256 "$DATA_OUT/mozc.data")"
+    extras=${MOZC_EXTRAS:-$WORK/mozc-extras.tar.xz}
+    if [ -z "${MOZC_EXTRAS:-}" ]; then
+        [ -n "$EXTRAS_SHA256" ] || { echo "no extras archive is published yet: make one with extras/build_extras.py and pass MOZC_EXTRAS" >&2; exit 1; }
+        retry curl -fsSL -o "$extras" "$EXTRAS_URL"
+        [ "$(sha256 "$extras")" = "$EXTRAS_SHA256" ] || { echo "mozc extras checksum mismatch" >&2; exit 1; }
+    fi
+    mkdir -p "$WORK/extras"
+    tar -xJf "$extras" -C "$WORK/extras"
+    dict=$SRC/src/data/dictionary_oss
+    # Start from the release's own files, even in a MOZC_SRC checkout an
+    # earlier run left changed, and leave them that way afterwards.
+    git -C "$SRC" checkout --quiet -- src/data/dictionary_oss
+    trap 'git -C "$SRC" checkout --quiet -- src/data/dictionary_oss 2>/dev/null; chmod -R u+w "$WORK" 2>/dev/null; rm -rf "$WORK"' EXIT
+    cp "$WORK/extras/collocation.txt" "$dict/collocation.txt"
+    cp "$WORK/extras/suggestion_filter.txt" "$dict/suggestion_filter.txt"
+    dataset() {
+        bazel build "${hostcfg[@]}" --config release_build //data_manager/oss:mozc_dataset_for_oss \
+            > "$log" 2>&1 || { tail -60 "$log"; exit 1; }
+        cp "$SRC/src/bazel-bin/data_manager/oss/mozc.data" "$DATA_OUT/$1"
+        chmod 644 "$DATA_OUT/$1"
+        echo "$1: $(wc -c < "$DATA_OUT/$1") bytes, sha256 $(sha256 "$DATA_OUT/$1")"
+    }
+    dataset mozc.data
+    # The UT words join Mozc's own; their ids and costs are already Mozc's.
+    cat "$WORK/extras/ut.tsv" >> "$dict/dictionary00.txt"
+    dataset mozc-extended.data
 fi

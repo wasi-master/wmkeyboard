@@ -66,6 +66,10 @@
     <!-- Mozc's dictionary, for the optional Mozc engine for Japanese. Mozc
          stays in Latin letters. -->
     <string name="core_input_mozc_pack_title">Mozc dictionary</string>
+    <string name="core_input_mozc_extended_pack_title">Mozc extended dictionary</string>
+    <string name="core_input_mozc_extended_pack_subtitle">Mozc\'s dictionary with about two million more words from the Mozc UT dictionaries. The Mozc engine converts with this when Extended is picked.</string>
+    <string name="core_input_zenz_pack_title">zenz model</string>
+    <string name="core_input_zenz_pack_subtitle">zenz-v3.2-xsmall, the kana-kanji model Neural conversion runs. CC BY-SA 4.0, by Keita Miwa.</string>
     <string name="core_input_mozc_pack_subtitle">Mozc\'s own system dictionary, with its connection costs, segmenter and suggestion filter. The Mozc engine converts with this; the built-in engine does not use it.</string>
     <!-- libchewing's dictionary, for the optional Chewing engine for Zhuyin.
          Chewing and libchewing-data stay in Latin letters. -->

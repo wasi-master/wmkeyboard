@@ -695,6 +695,21 @@ With this on, the keyboard draws Burmese in its own copy of Noto Sans Myanmar, a
     <string name="languages_mozc_clear_title">Forget what Mozc learned</string>
     <string name="languages_mozc_clear_subtitle">Clears the conversions, predictions and reading boundaries Mozc learned from your picks. The dictionary stays.</string>
     <string name="languages_mozc_clear_done">Cleared.</string>
+    <string name="languages_mozc_dictionary_title">Mozc dictionary</string>
+    <string name="languages_mozc_dictionary_subtitle">Standard has Mozc\'s own words. Extended adds about two million more: places, titles and newer words.</string>
+    <string name="languages_mozc_dictionary_standard">Standard</string>
+    <string name="languages_mozc_dictionary_extended">Extended</string>
+    <string name="languages_mozc_dictionary_info">Standard is Mozc\'s open-source dictionary, which leaves out the words Google mined from the web for Google Japanese Input. Extended adds about two million words from the Mozc UT dictionaries: Japanese Wikipedia\'s titles, SudachiDict, NEologd, EDICT2 and place names. It is a larger download. Mozc keeps converting with the dictionary you have until the one you picked is downloaded.</string>
+    <string name="languages_mozc_numbers_title">Numbers in the reading</string>
+    <string name="languages_mozc_numbers_subtitle">Digits join the reading and convert: 2026 offers ２０２６ and 二〇二六, and a postal code like 100-0001 its address.</string>
+    <string name="languages_mozc_numbers_info">On, digits you type on a Japanese layout become part of the reading, so Mozc converts them like any other: full-width and kanji numerals, and a seven-digit postal code typed with its hyphen to the address Japan Post files it under. Off, digits are typed as they are and end the reading, as with the built-in engine.</string>
+    <string name="languages_mozc_zenz_title">Neural conversion</string>
+    <string name="languages_mozc_zenz_subtitle">A small language model converts the whole reading too, and its answer comes first. Needs a 21 MB model and llama.cpp.</string>
+    <string name="languages_mozc_zenz_info">Open-source Mozc has no neural model. This adds zenz, Keita Miwa\'s kana-kanji model from azooKey, run on the phone with llama.cpp. It reads the text before the caret and the reading, writes its own conversion, and puts it first, with Mozc\'s list after it. It can be wrong in ways Mozc is not, since it writes freely. It appears a moment after Mozc\'s list, so typing never waits on it, and it is used only for readings of four kana or more. Nothing leaves the phone.</string>
+    <string name="languages_mozc_zenz_library_missing">Neural conversion runs on llama.cpp, which is not on this phone yet.</string>
+    <string name="languages_mozc_zenz_library_installing">Downloading llama.cpp: <xliff:g id="done" example="1.2 MB">%1$s</xliff:g> of <xliff:g id="total" example="9.8 MB">%2$s</xliff:g></string>
+    <string name="languages_mozc_zenz_library_installing_unsized">Downloading llama.cpp…</string>
+    <string name="languages_mozc_zenz_library_failed">llama.cpp did not download.</string>
 
     <!-- The Chewing engine for Zhuyin (libchewing, 新酷音). Chewing is the
          engine's name and stays in Latin letters; Zhuyin is the input method. -->

@@ -119,6 +119,18 @@ object LlamaCpp {
         return instance
     }
 
+    /**
+     * For a load that does not come through [runtime] ([ZenzConverter]): the
+     * build [backend] would load, set before the process's first load, so
+     * typing Japanese first does not tie a GPU user's chat model to a CPU
+     * build until the next process.
+     */
+    internal fun chooseLibrary(context: Context, backend: LocalLlmBackend) {
+        if (LlamaNative.loaded) return
+        LlamaGpu.npu = backend == LocalLlmBackend.NPU && LlamaHexagon.usable
+        LlamaNative.wantGpuLibrary = instance.gpuLibraryWanted(context, backend)
+    }
+
     /** Frees the loaded model, if any. Non-blocking, like LiteRT-LM's. */
     fun release() {
         if (started) instance.release()

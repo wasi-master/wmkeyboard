@@ -834,6 +834,9 @@ internal object SettingsRowIcons {
         put(R.string.languages_mozc_engine_title) { Icons.Outlined.Settings }
         put(R.string.languages_mozc_status_title) { Icons.Outlined.Info }
         put(R.string.languages_mozc_clear_title) { Icons.Outlined.DeleteSweep }
+        put(R.string.languages_mozc_dictionary_title) { Icons.Outlined.FormatListBulleted }
+        put(R.string.languages_mozc_numbers_title) { Icons.Outlined.Numbers }
+        put(R.string.languages_mozc_zenz_title) { Icons.Outlined.AutoAwesome }
         put(R.string.languages_chewing_engine_title) { Icons.Outlined.Settings }
         put(R.string.languages_chewing_status_title) { Icons.Outlined.Info }
         put(R.string.languages_chewing_clear_title) { Icons.Outlined.DeleteSweep }

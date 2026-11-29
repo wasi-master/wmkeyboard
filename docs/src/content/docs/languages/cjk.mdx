@@ -579,6 +579,10 @@ On a physical keyboard it works as on a desktop: <KeyCap>Shift</KeyCap>+<KeyCap>
 **Learning.** Mozc learns from each pick: which conversion a reading takes, where you put the boundaries, and what you type after what, which is how its predictions get better. Like the rest of the keyboard's learning, it learns nothing in incognito or a password field. What it learns is written to the app's credential-protected storage a few seconds after you pick. **Forget what Mozc learned** clears it and keeps the dictionary.
 
 
+### Numbers in the reading
+
+**Numbers in the reading** (off by default) lets digits you type on a Japanese layout join the reading. Mozc then converts them like any other reading: `2026` offers ２０２６ and 二〇二六, and a postal code typed with its hyphen, such as `100-0001`, the address Japan Post files it under (東京都千代田区千代田). With it off, digits type as they are and end the reading, as on the built-in engine. It only applies while Mozc is converting.
+
 ## The Chewing engine
 
 <SettingsPath path="Languages & layouts / Chinese / Zhuyin conversion / Zhuyin engine" />

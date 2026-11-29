@@ -81,6 +81,9 @@ object MozcRuntime {
     @Volatile private var syncJob: Job? = null
     @Volatile private var looseMarks = true
 
+    /** The dictionary Mozc has open, while it is started. */
+    @Volatile private var openPath: String? = null
+
     /** Bumped when what Mozc would answer changes: opening, a learnt pick, a cleared history. */
     @Volatile
     var generation: Int = 0
@@ -111,11 +114,24 @@ object MozcRuntime {
         startJob = scope.launch { start() }
     }
 
-    /** Re-reads the disk, after the dictionary was downloaded, imported or deleted. */
+    /**
+     * Re-reads the disk, after a dictionary was downloaded, imported or
+     * deleted, or the other one was picked: Mozc opens again on the one it
+     * should convert with now.
+     */
     fun recheck(context: Context) {
         val dir = context.applicationContext.filesDir
-        if (started && MozcData.file(dir) == null) {
+        val wanted = MozcData.file(dir)
+        if (started && wanted == null) {
             scope.launch { stop(Status.NeedsData) }
+            return
+        }
+        if (started && wanted != null && wanted.path != openPath) {
+            filesDir = filesDir ?: dir
+            startJob = scope.launch {
+                stop(Status.Starting)
+                start()
+            }
             return
         }
         prepare(context)
@@ -155,6 +171,7 @@ object MozcRuntime {
                 return
             }
             MozcNative.nativeSetKanaModifierInsensitive(looseMarks)
+            openPath = data.path
             started = true
             generation++
             mutableStatus.value = Status.Ready(MozcNative.nativeDataVersion())
@@ -169,6 +186,7 @@ object MozcRuntime {
         try {
             if (started) {
                 started = false
+                openPath = null
                 MozcNative.nativeStop()
                 generation++
             }

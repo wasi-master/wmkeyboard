@@ -26,6 +26,11 @@ object MozcEngine : ConversionEngine {
     var enabled: Boolean = false
         private set
 
+    /** "Numbers in the reading": digits join the reading for Mozc to convert ([MozcComposer]). */
+    @Volatile
+    var numbersInReading: Boolean = false
+        private set
+
     private val composers = IdentityHashMap<Composer, MozcComposer>()
 
     init {
@@ -33,15 +38,24 @@ object MozcEngine : ConversionEngine {
     }
 
     /**
-     * The user's settings: whether Mozc is picked, and "Match kana without
-     * marks", which Mozc answers itself. Opens Mozc in the background when it
-     * is picked, which on a locked phone only notes that it cannot yet.
+     * The user's settings: whether Mozc is picked, "Match kana without
+     * marks", which Mozc answers itself, "Numbers in the reading", and which
+     * of the two dictionaries it converts with. Opens Mozc in the background
+     * when it is picked, which on a locked phone only notes that it cannot
+     * yet, and opens it again on the other dictionary when that changed.
      */
-    fun configure(context: Context, enabled: Boolean, looseMarks: Boolean) {
+    fun configure(context: Context, enabled: Boolean, looseMarks: Boolean, numbers: Boolean, extended: Boolean) {
         val changed = enabled != this.enabled
         this.enabled = enabled
+        numbersInReading = numbers
+        val dictionaryChanged = extended != MozcData.extended
+        MozcData.extended = extended
         MozcRuntime.setLooseMarks(looseMarks)
-        if (enabled) MozcRuntime.prepare(context) else if (changed) MozcRuntime.shutDown()
+        when {
+            enabled && dictionaryChanged -> MozcRuntime.recheck(context)
+            enabled -> MozcRuntime.prepare(context)
+            changed -> MozcRuntime.shutDown()
+        }
         if (changed) ConversionEngines.changed()
     }
 
