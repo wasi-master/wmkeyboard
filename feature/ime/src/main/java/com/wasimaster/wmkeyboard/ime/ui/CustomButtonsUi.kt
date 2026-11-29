@@ -37,7 +37,7 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Handyman
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Home
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Keyboard
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.KeyboardCapslock
-import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Label
+import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.Label
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Language
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Lightbulb
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.MotionPhotosOff
@@ -51,7 +51,7 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.TextIncrease
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.TouchApp
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Vibration
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.ViewDay
-import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.VolumeUp
+import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.VolumeUp
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Accessibility
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.AutoAwesome
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Backup
@@ -151,10 +151,10 @@ fun customToggleIcon(toggle: CustomToggle): ImageVector = when (toggle) {
     CustomToggle.SUGGESTIONS -> Icons.Outlined.Lightbulb
     CustomToggle.GLIDE_TYPING -> Icons.Outlined.Gesture
     CustomToggle.AUTO_CAPITALIZE -> Icons.Outlined.KeyboardCapslock
-    CustomToggle.KEY_SOUND -> Icons.Outlined.VolumeUp
+    CustomToggle.KEY_SOUND -> Icons.AutoMirrored.Outlined.VolumeUp
     CustomToggle.VIBRATION -> Icons.Outlined.Vibration
     CustomToggle.KEY_POPUP -> Icons.Outlined.TextIncrease
-    CustomToggle.TOOLBAR_LABELS -> Icons.Outlined.Label
+    CustomToggle.TOOLBAR_LABELS -> Icons.AutoMirrored.Outlined.Label
     CustomToggle.REDUCE_MOTION -> Icons.Outlined.MotionPhotosOff
     CustomToggle.SECOND_TOOLBAR -> Icons.Outlined.TableRows
     CustomToggle.AUTOCORRECT -> Icons.Outlined.Spellcheck
