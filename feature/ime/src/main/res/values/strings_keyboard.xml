@@ -112,6 +112,10 @@
     <string name="ime_password_manager_chip">Open <xliff:g id="app" example="Bitwarden">%1$s</xliff:g></string>
     <string name="ime_password_manager_chip_wm_pass">Fill from WM Pass</string>
     <string name="ime_password_manager_dismiss_desc">Hide the password manager button</string>
+    <string name="ime_password_manager_asked_toast">Treated as a password field. Tap Fill password again to undo.</string>
+    <string name="ime_password_manager_stopped_toast">Back to normal in this field</string>
+    <string name="ime_password_manager_none_toast">No password manager is turned on. Choose one in Android\'s settings, under Passwords or Autofill.</string>
+    <string name="ime_password_manager_no_field_toast">Tap a text field first</string>
     <string name="ime_smart_replies_dismiss_desc">Hide the smart replies</string>
     <string name="ime_candidates_more_desc">More candidates</string>
     <string name="ime_emoji_panel_open_desc">Open the emoji panel</string>
@@ -574,6 +578,7 @@
     <string name="ime_tool_notes">Notes</string>
     <string name="ime_tool_todo">To-do list</string>
     <string name="ime_tool_wm_pass">WM Pass</string>
+    <string name="ime_tool_password_manager">Fill password</string>
     <string name="ime_wmpass_username">Username</string>
     <string name="ime_wmpass_password">Password</string>
     <string name="ime_wmpass_code">Code</string>

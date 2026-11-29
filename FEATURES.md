@@ -2658,6 +2658,11 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Password-manager chips off closes *both* lanes — one request per field serves both, so asking for replies also diverts credentials out of the manager's dropdown and into a lane that would drop them; the boolean `onInlineSuggestionsResponse` returns is wired to a Consumer and discarded, so they cannot be handed back (#250)
     - Reply chips ranked ahead of action chips within the platform lane
     - Autofill order left exactly as the manager sent it
+  - Fill password tool `RARE` — Asks for a login in any field, for apps and sites whose login boxes never do (#1627); Android 8+
+    - Autofill requested through the field's own Autofill menu action (android.R.id.autofill), which an Android text box forwards to the autofill service as a manual request. Nothing reports back, and self-drawn fields may ignore it
+    - Open <manager> button in any field type, with its setting off; Fill from WM Pass when that is the service
+    - The field is treated as a password field until the tool is tapped again, another field of the app takes focus, or five minutes away; words still waiting to be learned are dropped
+    - No vault is read and nothing filled passes through the keyboard
   - Rendering and safety `uncommon`
     - Declared with `supportsInlineSuggestions` in method.xml — without it the platform never calls onCreateInlineSuggestionsRequest and the manager draws its own dropdown (#250)
     - Per-chip width capped at half the screen — the spec max is what the sender lays out against, so an uncapped one fills the strip and hides the rest

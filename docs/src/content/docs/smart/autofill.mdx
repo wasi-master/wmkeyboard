@@ -46,13 +46,29 @@ Both sides have to opt in. The keyboard declares that it can host inline suggest
 
 <SettingsPath path="Typing / Suggestions / Password manager button" />
 
-Some apps and sites never ask Android to autofill their login screen, so neither chips nor a dropdown appear. A keyboard can't make that request for them: only the app can. What the keyboard can do is open the manager. In a password field with nothing from the manager on the strip, a button names the password manager set as your system autofill service, **Open Bitwarden** for example. Tap it, unlock the manager and copy the password; back in the field, the [paste chip](/smart/chips/) offers it, masked. The ✕ hides the button for that field. Once the manager has put a chip of its own on the strip for the field, such as **Sign in with KeePassDX**, the button stays away from that field even after the manager's chip goes, since the manager's chip can fill the login and the button can only open the app. It doesn't appear in a PIN or code box, or while a one-time code is on offer. On by default, Android 9 and later, and only with a password manager chosen in Android's autofill settings.
+Some apps and sites never ask Android to autofill their login screen, so neither chips nor a dropdown appear. You can ask yourself with the [Fill password tool](#asking-in-any-field). The keyboard also offers to open the manager for you. In a password field with nothing from the manager on the strip, a button names the password manager set as your system autofill service, **Open Bitwarden** for example. Tap it, unlock the manager and copy the password; back in the field, the [paste chip](/smart/chips/) offers it, masked. The ✕ hides the button for that field. Once the manager has put a chip of its own on the strip for the field, such as **Sign in with KeePassDX**, the button stays away from that field even after the manager's chip goes, since the manager's chip can fill the login and the button can only open the app. It doesn't appear in a PIN or code box, or while a one-time code is on offer. On by default, Android 9 and later, and only with a password manager chosen in Android's autofill settings.
 
 When the manager is [WM Pass](/tools/wm-pass/), the button stays off. WM Pass answers the field itself, with **Unlock WM Pass** on the strip while its vault is locked, so a second button there would only get in its way.
 
 <SettingsPath path="Typing / Suggestions / WM Pass tool in password fields" />
 
 Turn this on to get the button back as **Fill from WM Pass**. It opens the keyboard's own WM Pass tool instead of the app: the logins saved for the app in front come first, and a tap types one in without leaving the field. Off by default, and only seen when WM Pass is the autofill service.
+
+### Asking in any field
+
+<SettingsPath path="Tools / Fill password" />
+
+The button above only shows up in fields the app declares as password fields, and plenty of login boxes aren't. **Fill password** is a tool for the rest. Tap it in any text field and three things happen:
+
+- The keyboard asks Android to autofill the field, as if you had picked **Autofill** from the field's own menu. Your password manager then offers its logins on the strip or in its own dropdown, if it has any for that app or site.
+- The **Open Bitwarden** button, or the one for whichever manager you use, goes up on the strip. It does so in every kind of field, number and email ones included, and with **Password manager button** off. When the manager is WM Pass, it's **Fill from WM Pass** and opens the keyboard's own tool. A one-time code or something you copy after the tap still takes its place.
+- The field counts as a [password field](/privacy/incognito/#password-and-secure-fields) from then on: no suggestions, nothing learned, copies masked. Words you had just typed there that the keyboard hadn't learned yet are never learned, and the word you were typing stays as it is. A keyboard mode doesn't change because of it.
+
+Android never tells the keyboard what came of the request. Standard Android text boxes act on it, and the manager still decides whether it has anything to offer. Apps and browsers that draw their own text boxes can ignore it, so the button is there for those.
+
+The tool stays lit while the field is treated this way. Tap it again to go back. It also ends when you move to another text field in the same app, or after five minutes away from the field, which leaves time to unlock the manager and copy a password. Text boxes on a web page can look identical to a keyboard; there, the tool may stay on when you move from one box to the next, until you tap it. The ✕ on the button hides the button and keeps the field private.
+
+Like any tool, it can sit on the toolbar, a key, a swipe or a toolbar button's hold. It needs Android 8, and Android 9 for the button that opens the manager. It isn't available before the first unlock after a restart.
 
 ## Smart replies
 

@@ -3892,18 +3892,11 @@ data class KeyboardUiState(
      */
     val autofillChips: List<android.view.View> = emptyList(),
     /**
-     * The app of the phone's autofill service (#1003), by name, while the
-     * field is a password field and the chip for it is on; null otherwise.
-     * The keyboard cannot ask the service to fill a field, only the app can,
-     * so when no saved login comes up by itself the chip opens the manager
-     * to copy one from.
+     * The password manager's button on the strip (#1003): in a password field,
+     * and in any field the Fill password tool was tapped in (#1627). For when
+     * no saved login comes up by itself, it opens the manager to copy one from.
      */
-    val passwordManagerApp: String? = null,
-    /**
-     * The manager is WM Pass and the chip is set to open the keyboard's own WM
-     * Pass tool rather than the app.
-     */
-    val passwordManagerTool: Boolean = false,
+    val passwordManager: PasswordManagerUi = PasswordManagerUi(),
     /**
      * Smart replies and other platform-sourced chips off the same inline
      * suggestions API, inflated by Android System Intelligence rather than an

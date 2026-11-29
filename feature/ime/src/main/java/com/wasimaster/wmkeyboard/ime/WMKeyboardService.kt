@@ -4581,7 +4581,7 @@ open class WMKeyboardService : InputMethodService() {
     private fun clipCapturePaused(state: KeyboardUiState): Boolean {
         val field = currentInputEditorInfo?.takeIf { currentInputStarted }
         val incognito = state.settings.incognito || fieldWantsIncognito(state.settings, field)
-        return (incognito && state.settings.incognitoPausesClipboard) || field.isSecureField()
+        return (incognito && state.settings.incognitoPausesClipboard) || isSecretField(field)
     }
 
     /**
@@ -4673,7 +4673,7 @@ open class WMKeyboardService : InputMethodService() {
     private fun secureCopyKept(state: KeyboardUiState): Boolean {
         if (state.settings.clipboard.sensitiveHandling == SensitiveClipHandling.NEVER_SAVE) return false
         val field = currentInputEditorInfo?.takeIf { currentInputStarted }
-        if (!field.isSecureField()) return false
+        if (!isSecretField(field)) return false
         val incognito = state.settings.incognito || fieldWantsIncognito(state.settings, field)
         return !(incognito && state.settings.incognitoPausesClipboard)
     }
@@ -8584,7 +8584,7 @@ open class WMKeyboardService : InputMethodService() {
         if (currentInputConnection == null || info == null || info.inputType == InputType.TYPE_NULL) {
             return "no text field is focused"
         }
-        if (info.isSecureField()) return "the focused field is a password field"
+        if (isSecretField(info)) return "the focused field is a password field"
         return null
     }
 
@@ -10524,12 +10524,14 @@ open class WMKeyboardService : InputMethodService() {
         // the recent-word bar and the live speed all read them. The layouts
         // for the kind wait for the keys to come up, where startInputView
         // works the rest out.
-        val secure = attribute.isSecureField()
+        passwordRequest.fieldStarted(attribute.askedField(), !attribute.isNullClass(), SystemClock.elapsedRealtime())
+        val secure = isSecretField(attribute)
         val kind = attribute.fieldKind()
         val nullField = attribute.isNullClass()
         val noSuggestions = attribute.suppressesSuggestions(
             (baseSettings ?: _uiState.value.settings).suggestionSources.inAllFields,
         )
+        val asked = passwordRequest.covers(attribute.askedField())
         _uiState.value.let { s ->
             if (s.secureField != secure || s.fieldKind != kind || s.nullField != nullField ||
                 s.fieldNoSuggestions != noSuggestions
@@ -10537,6 +10539,11 @@ open class WMKeyboardService : InputMethodService() {
                 _uiState.update {
                     it.copy(secureField = secure, fieldKind = kind, nullField = nullField, fieldNoSuggestions = noSuggestions)
                 }
+            }
+            // Fill password's light on the toolbar goes with its field (#1627).
+            if (s.passwordManager.asked != asked) {
+                val manager = passwordManagerUi(secure, asked)
+                _uiState.update { it.copy(passwordManager = manager) }
             }
         }
         // A forced show that outlived its summon does not get to follow the
@@ -10840,7 +10847,10 @@ open class WMKeyboardService : InputMethodService() {
         reloadImportedInputMethods()
         hwJob?.cancel()
         hwGeneration++
+        // What the app says it is, which picks the mode, and what the user
+        // says it is with Fill password (#1627), which picks nothing.
         val secure = info.isSecureField()
+        val secret = isSecretField(info)
         val fieldKind = info.fieldKind()
         val nullField = info.isNullClass()
         // Keyboard-mode resolution: a manual pick from the Modes tool lives as
@@ -11157,11 +11167,8 @@ open class WMKeyboardService : InputMethodService() {
                 fieldContentMimeTypes = info
                     ?.let { editorInfo -> EditorInfoCompat.getContentMimeTypes(editorInfo).toList() }
                     .orEmpty(),
-                secureField = secure,
-                passwordManagerApp = if (secure) passwordManagerApp() else null,
-                passwordManagerTool = secure &&
-                    _uiState.value.settings.suggestionSources.passwordManagerChipWmPassTool &&
-                    passwordManagerIsWmPass(),
+                secureField = secret,
+                passwordManager = passwordManagerUi(secret, passwordRequest.covers(info.askedField())),
                 deviceLocked = deviceLocked,
                 // Against the layout this field opens on: the state still holds
                 // the last field's script until this update lands.
@@ -11187,7 +11194,7 @@ open class WMKeyboardService : InputMethodService() {
         if (deviceLocked) watchKeyguard()
         // Back in an app that was left with a tool open: the tool comes back
         // as it was, never in a password or incognito field or over the lock screen.
-        if (!restarting) restoreParkedTool(info, blocked = secure || fieldIncognito || deviceLocked)
+        if (!restarting) restoreParkedTool(info, blocked = secret || fieldIncognito || deviceLocked)
         // Left with voice typing on screen: it opens again here, listening (#699).
         resumeVoiceSurface()
         // Chord and morse state belongs to the field it was typed over.
@@ -12061,7 +12068,11 @@ open class WMKeyboardService : InputMethodService() {
                 it.copy(
                     autofillChips = chips.autofill,
                     smartReplyChips = chips.platform,
-                    passwordManagerApp = it.passwordManagerApp.takeIf { _ -> chips.autofill.isEmpty() },
+                    passwordManager = if (chips.autofill.isEmpty()) {
+                        it.passwordManager
+                    } else {
+                        it.passwordManager.copy(app = null)
+                    },
                 )
             }
         }
@@ -12414,6 +12425,7 @@ open class WMKeyboardService : InputMethodService() {
 
     override fun onFinishInput() {
         super.onFinishInput()
+        passwordRequest.fieldLeft(SystemClock.elapsedRealtime())
         // #1511: the field a hidden keyboard was taking a computer's keys for
         // has let go of them; the computer's keyboard box goes with it.
         val kdeTyping = kdeCanType()
@@ -26194,21 +26206,131 @@ open class WMKeyboardService : InputMethodService() {
         }
     }
 
+    /** The field the Fill password tool was tapped in (#1627). */
+    private val passwordRequest = PasswordFieldRequest()
+
+    /** Whether [info] is a password field: its app says so, or the user did with Fill password (#1627). */
+    private fun isSecretField(info: EditorInfo?): Boolean =
+        info.isSecureField() || passwordRequest.covers(info.askedField())
+
     /**
-     * The app behind the phone's autofill service (#1003), by its label, when
-     * there is one with a screen to open and the chip is on. Read at the start
-     * of a password field, off the settings and the package manager alone.
+     * The password manager's button (#1003) for a field that is a password
+     * field or not ([secret]): the app behind the phone's autofill service, by
+     * its label, when there is one with a screen to open and the chip is on
+     * or was [asked] for (#1627). Read at the start of a field and at the
+     * tool's tap, off the settings and the package manager alone.
      */
-    private fun passwordManagerApp(): String? {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return null
+    private fun passwordManagerUi(secret: Boolean, asked: Boolean): PasswordManagerUi {
         val sources = _uiState.value.settings.suggestionSources
-        if (!sources.passwordManagerChip) return null
-        val pkg = passwordManagerPackage() ?: return null
-        // WM Pass fills by itself, its unlock included, so a second way in only
-        // clashes with it. Unless the chip is set to open the WM Pass tool here.
-        if (passwordManagerIsWmPass(pkg)) return if (sources.passwordManagerChipWmPassTool) "WM Pass" else null
+        val pkg = if (secret && (asked || sources.passwordManagerChip)) passwordManagerPackage() else null
+        if (pkg == null) return PasswordManagerUi(asked = asked)
+        val wmPass = passwordManagerIsWmPass(pkg)
+        val name = if (wmPass) {
+            "WM Pass"
+        } else {
+            runCatching {
+                packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0)).toString()
+            }.getOrNull()
+        }
+        return PasswordManagerUi.of(
+            name = name,
+            isWmPass = wmPass,
+            chipOn = sources.passwordManagerChip,
+            wmPassTool = sources.passwordManagerChipWmPassTool,
+            asked = asked,
+        )
+    }
+
+    /**
+     * The Fill password tool (#1627): this field is a password field from here
+     * on, whatever its app says it is, and the password manager is asked for
+     * it. A second tap ends that.
+     *
+     * The request is the one behind Autofill in a text box's own menu, which
+     * an Android text box passes on to the autofill service as if the user had
+     * picked it there. Nothing comes back either way, and a box an app or a
+     * browser draws itself is free to ignore it. So the button that opens the
+     * manager goes up as well, in any kind of field and with its setting off.
+     * The manager itself decides what to fill; none of it comes through here.
+     */
+    private fun onPasswordManagerTool() {
+        vibrate()
+        val ic = currentInputConnection
+        val info = currentInputEditorInfo?.takeIf { currentInputStarted }
+        val field = info.askedField()
+        if (ic == null || field == null) {
+            toast(R.string.ime_password_manager_no_field_toast)
+            return
+        }
+        if (passwordRequest.covers(field)) {
+            passwordRequest.clear()
+            val secure = info.isSecureField()
+            _uiState.update {
+                it.copy(secureField = secure, passwordManager = passwordManagerUi(secure, asked = false))
+            }
+            if (!secure) syncPreviousWordFromField(ic)
+            refreshSuggestions()
+            if (!secure) toast(R.string.ime_password_manager_stopped_toast)
+            return
+        }
+        // The button is on the strip, which the toolbox takes the row from.
+        if (_uiState.value.panel == PanelMode.TOOLBOX) onPanelChange(PanelMode.TOOLBOX, haptic = false)
+        stopVoiceForManualInput()
+        passwordRequest.ask(field)
+        val manager = passwordManagerUi(secret = true, asked = true)
+        // First, so nothing the word being typed goes through on its way in learns it.
+        _uiState.update { it.copy(secureField = true, passwordManager = manager) }
+        keepTypedTextSecret(ic)
+        refreshSuggestions()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) ic.performContextMenuAction(android.R.id.autofill)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && autofillService() == null) {
+            toast(R.string.ime_password_manager_none_toast)
+        } else if (!info.isSecureField()) {
+            toast(R.string.ime_password_manager_asked_toast)
+        }
+    }
+
+    /**
+     * What was typed here before Fill password made it a password field may be
+     * part of a password already. The word being typed stays exactly as it
+     * stands, uncorrected, and no word still waiting to be learned is. Only a
+     * Chinese or Japanese reading is converted, since it may not be in the
+     * field yet (#973).
+     */
+    private fun keepTypedTextSecret(ic: InputConnection) {
+        if (_uiState.value.composer.isConversion) commitComposing(ic, autocorrect = false)
+        dropComposingForSelectionEdit(ic)
+        resumedWord = null
+        lastGestureWord = null
+        previousWord = null
+        learningBuffer.clear()
+        correctionWatch.clear()
+        glideReadings.clear()
+        undoneGlide = null
+        revision = null
+        numberRun = null
+        numberRunPending = false
+        emailFieldText = null
+        clearLearnOffer()
+        clearSwapOffer()
+        clearSnippetOffer()
+        clearUndoChip()
+        smartJob?.cancel()
+        clearSmartChip()
+        clearStickerOffer()
+        clearAiSuggest()
+        clearStripInAddress()
+        // A clip copied earlier would hold the manager's button back. One
+        // copied from here on takes its place, as in any password field.
+        _uiState.value.clipboardSuggestion?.let { spentChipClipId = it.id }
+        clearClipboardSuggestion()
+    }
+
+    /** The phone's autofill service, null with none turned on. Android says which only from 9 on. */
+    private fun autofillService(): ComponentName? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return null
         return runCatching {
-            packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0)).toString()
+            getSystemService(android.view.autofill.AutofillManager::class.java)?.autofillServiceComponentName
         }.getOrNull()
     }
 
@@ -26217,13 +26339,8 @@ open class WMKeyboardService : InputMethodService() {
         pkg == com.wasimaster.wmkeyboard.ime.wmpass.WmPassBridge.PACKAGE &&
             com.wasimaster.wmkeyboard.ime.wmpass.WmPassBridge.isInstalled(this)
 
-    private fun passwordManagerPackage(): String? {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return null
-        val service = runCatching {
-            getSystemService(android.view.autofill.AutofillManager::class.java)?.autofillServiceComponentName
-        }.getOrNull() ?: return null
-        return service.packageName.takeIf { packageManager.getLaunchIntentForPackage(it) != null }
-    }
+    private fun passwordManagerPackage(): String? =
+        autofillService()?.packageName?.takeIf { packageManager.getLaunchIntentForPackage(it) != null }
 
     /**
      * The chip was tapped (#1003): the manager's app opens over this one, to
@@ -26232,7 +26349,7 @@ open class WMKeyboardService : InputMethodService() {
      */
     private fun openPasswordManager() {
         // The WM Pass tool, set up in place of the app: its list of logins for the app in front.
-        if (_uiState.value.passwordManagerTool) {
+        if (_uiState.value.passwordManager.tool) {
             if (_uiState.value.panel != PanelMode.WM_PASS) onPanelChange(PanelMode.WM_PASS)
             return
         }
@@ -26274,7 +26391,7 @@ open class WMKeyboardService : InputMethodService() {
             return
         }
         if (action == StripOfferAction.DismissPasswordManager) {
-            _uiState.update { it.copy(passwordManagerApp = null) }
+            _uiState.update { it.copy(passwordManager = it.passwordManager.copy(app = null)) }
             return
         }
         if (action == StripOfferAction.UndoDelete) {
@@ -31520,7 +31637,7 @@ open class WMKeyboardService : InputMethodService() {
      */
     private fun translateHintInPlace(prefill: ToolPrefill.Translate) {
         val target = prefill.target ?: return
-        if (currentInputEditorInfo.isSecureField()) return
+        if (isSecretField(currentInputEditorInfo)) return
         val ic = currentInputConnection ?: return
         vibrate()
         intentChipsRetired += ToolbarTool.TRANSLATE
@@ -39965,6 +40082,7 @@ open class WMKeyboardService : InputMethodService() {
             ToolbarTool.WM_PASS -> onPanelChange(PanelMode.WM_PASS)
             ToolbarTool.WM_CHROMA -> onPanelChange(PanelMode.WM_CHROMA)
             ToolbarTool.REMOTE -> onPanelChange(PanelMode.REMOTE)
+            ToolbarTool.PASSWORD_MANAGER -> onPasswordManagerTool()
             ToolbarTool.LOCATION -> onPanelChange(PanelMode.LOCATION)
             ToolbarTool.CLOCK -> onPanelChange(PanelMode.CLOCK)
             ToolbarTool.MUSIC_ID -> onPanelChange(PanelMode.MUSIC_ID)
@@ -47235,7 +47353,7 @@ open class WMKeyboardService : InputMethodService() {
         pluginServicesOrNull ?: PluginKeyboardServices(
             context = this,
             connection = { currentInputConnection },
-            protected = { currentInputEditorInfo.isSecureField() || _uiState.value.incognitoOn },
+            protected = { isSecretField(currentInputEditorInfo) || _uiState.value.incognitoOn },
             dataSaver = { dataSaverStatus.active },
             aiSettings = { _uiState.value.settings.ai },
             clipboardText = {
@@ -53905,7 +54023,7 @@ open class WMKeyboardService : InputMethodService() {
     private fun liveTranslationAllowed(): Boolean {
         val state = _uiState.value
         return state.settings.translate.typeIntoField && state.panel == PanelMode.TRANSLATE &&
-            currentInputConnection != null && !currentInputEditorInfo.isSecureField() && !isNullField()
+            currentInputConnection != null && !isSecretField(currentInputEditorInfo) && !isNullField()
     }
 
     private fun setLiveTyping(on: Boolean) {
@@ -54519,7 +54637,7 @@ open class WMKeyboardService : InputMethodService() {
     private fun prefillTranslateFromHint() {
         val prefill = _uiState.value.toolPrefill as? ToolPrefill.Translate ?: return
         onToolPrefillConsumed()
-        if (currentInputEditorInfo.isSecureField()) return
+        if (isSecretField(currentInputEditorInfo)) return
         val ic = currentInputConnection ?: return
         val span = prefill.textLength + prefill.hintLength
         val before = runCatching { ic.getTextBeforeCursor(span, 0)?.toString() }.getOrNull() ?: return
@@ -54553,7 +54671,7 @@ open class WMKeyboardService : InputMethodService() {
     private fun prefillTranslateFromSelection() {
         val state = _uiState.value
         if (state.mediaQuery.isNotEmpty()) return
-        if (currentInputEditorInfo.isSecureField()) return
+        if (isSecretField(currentInputEditorInfo)) return
         // A collapsed caret the editor has already reported is nothing
         // selected, and saves the IPC.
         if (expectedSelStart >= 0 && expectedSelStart == expectedSelEnd) return
@@ -54576,7 +54694,7 @@ open class WMKeyboardService : InputMethodService() {
         translateCaretWord = null
         val state = _uiState.value
         if (!state.settings.translate.wordAtCaret || state.mediaQuery.isNotEmpty()) return
-        if (currentInputEditorInfo.isSecureField()) return
+        if (isSecretField(currentInputEditorInfo)) return
         val span = caretWordSpan() ?: return
         translateCaretWord = span
         _uiState.update { it.copy(mediaQuery = span.word, translate = it.translate.copy(selection = "")) }
@@ -55457,7 +55575,7 @@ open class WMKeyboardService : InputMethodService() {
             openToolSettings = { openToolSettings(ToolbarTool.MUSIC_ID) },
             nowPlaying = { mediaController.peek() },
             voiceBusy = ::voiceActive,
-            secureField = { currentInputEditorInfo.isSecureField() },
+            secureField = { isSecretField(currentInputEditorInfo) },
             incognito = { _uiState.value.incognitoOn },
             dataSaver = { dataSaverStatus },
             grantMetered = { dataSaverStatus = dataSaverStatus.granting(MeteredFeature.CLOUD_MUSIC) },
@@ -56432,7 +56550,7 @@ open class WMKeyboardService : InputMethodService() {
                 // grant to the field's app, when the field takes the type.
                 override fun commitFile(file: File, mime: String) = commitGalleryFile(file, mime)
                 override fun insertText(text: String) = onToolTextInsert(text)
-                override fun secureField() = currentInputEditorInfo.isSecureField()
+                override fun secureField() = isSecretField(currentInputEditorInfo)
                 override fun filePlugins() = filePluginsOrNull()
             },
         )
@@ -56809,7 +56927,7 @@ open class WMKeyboardService : InputMethodService() {
      */
     private fun locationFoundTexts(): List<Pair<String, com.wasimaster.wmkeyboard.ime.location.FoundOrigin>> = buildList {
         val ic = currentInputConnection
-        if (ic != null && !currentInputEditorInfo.isSecureField()) {
+        if (ic != null && !isSecretField(currentInputEditorInfo)) {
             val around = ic.getTextBeforeCursor(LOCATION_FIELD_CHARS, 0)?.toString().orEmpty() +
                 ic.getTextAfterCursor(LOCATION_FIELD_CHARS, 0)?.toString().orEmpty()
             if (around.isNotBlank()) add(around to com.wasimaster.wmkeyboard.ime.location.FoundOrigin.FIELD)
@@ -58387,7 +58505,7 @@ open class WMKeyboardService : InputMethodService() {
         // A password is never a number to dial or text to share, and putting a
         // field's contents in front of a Share chooser is exactly the mistake
         // this bar must not make. No setting reaches past this one.
-        if (currentInputEditorInfo.isSecureField()) return clear()
+        if (isSecretField(currentInputEditorInfo)) return clear()
         // A collapsed caret has nothing to act on, and a selection past the cap
         // is a document rather than a fragment. Both are answered from the
         // reported positions, before the read that costs an IPC to the target
@@ -58973,7 +59091,7 @@ open class WMKeyboardService : InputMethodService() {
         if (offer.busy != null || offer.busyKey != null) return
         // Checked again at the tap: the bar is already gone on a password
         // field, but the selected text is about to reach third-party code.
-        if (currentInputEditorInfo.isSecureField()) return
+        if (isSecretField(currentInputEditorInfo)) return
         vibrate()
         val seq = ++macroSeq
         setPluginBusy(key)
@@ -59392,7 +59510,7 @@ open class WMKeyboardService : InputMethodService() {
             onPanelChange(PanelMode.FIND_REPLACE)
             return
         }
-        if (currentInputEditorInfo.takeIf { currentInputStarted }.isSecureField()) {
+        if (isSecretField(currentInputEditorInfo.takeIf { currentInputStarted })) {
             toast(R.string.ime_find_secure_field)
             return
         }
@@ -59417,7 +59535,7 @@ open class WMKeyboardService : InputMethodService() {
         val field = currentInputEditorInfo?.takeIf { currentInputStarted }
         val settings = _uiState.value.settings
         return settings.incognito || fieldWantsIncognito(settings, field) ||
-            field.isSecureField()
+            isSecretField(field)
     }
 
     /** Remembers the query once it has been used for something, not on every keystroke. */

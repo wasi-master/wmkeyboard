@@ -90,6 +90,8 @@ fun toolAccentColor(tool: ToolbarTool): Color = when (tool) {
     ToolbarTool.WM_CHROMA -> Color(0xFFC4532F)
     // A remote's slate blue-grey, apart from the media controls' purple.
     ToolbarTool.REMOTE -> Color(0xFF546E7A)
+    // A brass key, apart from WM Pass's teal.
+    ToolbarTool.PASSWORD_MANAGER -> Color(0xFFB28900)
     ToolbarTool.MEDIA_CONTROL -> Color(0xFFAB47BC)
     // KDE's own blue.
     ToolbarTool.KDE_CONNECT -> Color(0xFF1D99F3)
