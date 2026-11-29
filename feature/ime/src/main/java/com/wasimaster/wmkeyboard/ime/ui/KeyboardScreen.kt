@@ -18446,9 +18446,9 @@ private fun KeyboardBody(
                 ) { TypingTestPanel(state, onTypingTestAction) }
                 PanelMode.AI -> FullBleedTool(
                     state = state,
-                    // With the chat on offer the header holds the mode switch,
-                    // and that is the panel's name: there is no room for both.
-                    title = if (state.aiChat.available) "" else stringResource(R.string.ime_tool_ai),
+                    // [AiHeader] draws it: with the chat on offer the header
+                    // holds the mode switch, and that is the panel's name.
+                    title = "",
                     onClose = { onPanelChange(PanelMode.AI) },
                     // Reasoning models stream their think block into the same
                     // box as the answer, so that mode needs the taller window,
@@ -18498,18 +18498,9 @@ private fun KeyboardBody(
                             }
                         }
                         val focusedAction = state.focusedIndex(FocusRegion.ACTIONS)
-                        if (state.aiChat.available) AiModeSwitch(state, focusedAction, capture.onAiChat)
-                        if (chatMode) {
-                            AiChatHeaderActions(state, focusedAction, base, capture.onAiChat)
-                        } else if (state.aiChat.available) {
-                            // No title to push them there, so the actions'
-                            // own controls are sent to the right by hand.
-                            Spacer(Modifier.weight(1f))
-                        }
-                        AiHeaderEnd(
-                            ready = ready,
-                            focused = focusedAction?.minus(base),
-                            settingsSlot = own,
+                        AiHeader(
+                            state, focusedAction, base, own, ready,
+                            onChat = capture.onAiChat,
                             onReplace = onAiReplace,
                             onInsert = onAiInsert,
                             onRetry = onAiRetry,
