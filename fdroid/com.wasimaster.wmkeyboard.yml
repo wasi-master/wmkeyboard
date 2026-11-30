@@ -308,6 +308,8 @@ Builds:
       - core/intelligence/src/zinnia/jniLibs
       - core/language/src/lipi/jniLibs
       - core/tools/src/numbat/jniLibs
+      - core/content/src/main/jniLibs
+      - core/content/src/skottie/jniLibs
       - core/intelligence/src/llama/jniLibs
       - core/intelligence/src/llamagpu/jniLibs
       - core/intelligence/src/docscan/jniLibs
@@ -387,6 +389,8 @@ Builds:
       - core/intelligence/src/zinnia/jniLibs
       - core/language/src/lipi/jniLibs
       - core/tools/src/numbat/jniLibs
+      - core/content/src/main/jniLibs
+      - core/content/src/skottie/jniLibs
       - core/intelligence/src/llama/jniLibs
       - core/intelligence/src/llamagpu/jniLibs
       - core/intelligence/src/docscan/jniLibs

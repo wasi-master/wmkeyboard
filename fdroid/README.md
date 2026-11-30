@@ -293,6 +293,23 @@ pack download, compiled from libchewing-data by the same crate
 (`build.sh --data`). The next entry's `scandelete` needs that path added; the
 copy of the recipe here already has it.
 
+The script also builds `native/webp-jni` (libwebp 1.6.0 at a pinned commit:
+its encoder and libwebpmux, static, with a JNI bridge, CMake) into
+`core/content/src/main/jniLibs`: the encoder for animated WebP stickers, which
+every build carries in its APK. Every upstream tool is off, and the pinned tag
+is the only download. The next entry's `scandelete` needs that path added; the
+copy of the recipe here already has it.
+
+The script also builds `native/skottie-jni` (Skia's Skottie at a pinned commit
+of the `chrome/m158` branch, with the one fix in `patches/`, CPU only, static)
+into `core/content/src/skottie/jniLibs`: the player for imported sticker
+templates that use Skottie's own text extensions. It is pinned for download
+like the other optional libraries. Beside Skia the script fetches only the ten
+third-party trees the build uses, each at the commit Skia's `DEPS` names. It
+builds gn from source too, at the revision in Skia's `bin/fetch-gn`, so no
+prebuilt binary takes part. The next entry's `scandelete` needs that path
+added too; the copy of the recipe here already has it.
+
 The reproducible build is what makes this delicate. The reference APK carries
 these libraries too, so F-Droid's copies must come out byte for byte the same
 as the release workflow's. Each script maps every path of the build machine
