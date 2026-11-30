@@ -42,6 +42,7 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Delete
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Refresh
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.DragHandle
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Edit
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.EditNote
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Add
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -177,6 +178,7 @@ private fun barRowTitle(row: BarRow, settings: KeyboardSettings): Int = when (ro
     BarRow.STICKERS -> R.string.rows_bar_stickers_title
     BarRow.RECENT -> R.string.typing_recent_word_bar_title
     BarRow.SECOND_TOOLBAR -> R.string.rows_bar_second_toolbar_title
+    BarRow.CLIP_WRITE -> R.string.rows_bar_clip_write_title
     BarRow.KEYBOARD -> R.string.rows_bar_keyboard_title
 }
 
@@ -226,6 +228,8 @@ private fun barRowStatus(row: BarRow, settings: KeyboardSettings): Int? = when (
     BarRow.RECENT -> CommonR.string.common_off.takeUnless { settings.suggestionStrip.recentWordBar }
     // Only listed while it is on ([barRowsListed]).
     BarRow.SECOND_TOOLBAR -> null
+    // Only listed while the box has a row of its own ([barRowsListed]).
+    BarRow.CLIP_WRITE -> R.string.rows_bar_clip_write_subtitle
     BarRow.KEYBOARD -> null
 }
 
@@ -246,6 +250,7 @@ private fun barRowShown(row: BarRow, settings: KeyboardSettings): Boolean = when
     BarRow.STICKERS -> stickerRowInUse(settings)
     BarRow.RECENT -> settings.suggestionStrip.recentWordBar
     BarRow.SECOND_TOOLBAR -> settings.toolbarBehavior.secondRow
+    BarRow.CLIP_WRITE -> settings.rows.clipWriteOwnRow
     BarRow.KEYBOARD -> true
 }
 
@@ -271,6 +276,8 @@ internal fun barRowsListed(order: List<BarRow>, settings: KeyboardSettings): Lis
             BarRow.RECENT -> settings.rows.recentWordPlacement == RecentWordPlacement.OWN_ROW
             // A row that is switched off on the Toolbar page (#1217).
             BarRow.SECOND_TOOLBAR -> settings.toolbarBehavior.secondRow
+            // In the strip's place the box is part of the strip's entry (#1635).
+            BarRow.CLIP_WRITE -> settings.rows.clipWriteOwnRow
             else -> true
         }
     }
@@ -390,6 +397,13 @@ private fun BarRowPreview(row: BarRow, shown: Boolean) {
                 Icons.Outlined.ContentCut, Icons.Outlined.ContentCopy, Icons.Outlined.ContentPaste,
             )) {
                 Icon(icon, contentDescription = null, modifier = Modifier.size(12.dp), tint = scheme.onSurfaceVariant)
+            }
+            // The box, with its ✕ in front.
+            BarRow.CLIP_WRITE -> {
+                for (icon in listOf(Icons.Outlined.Close, Icons.Outlined.EditNote)) {
+                    Icon(icon, contentDescription = null, modifier = Modifier.size(12.dp), tint = scheme.onSurfaceVariant)
+                }
+                PreviewPill(120.dp, scheme.surfaceVariant)
             }
             BarRow.KEYBOARD -> PreviewKeys(scheme.outline)
         }
@@ -589,6 +603,17 @@ internal fun RowsSettings(
                 info = stringResource(R.string.rows_recent_words_steady_info),
                 default = SettingsDefaults.rows.recentWordSteady,
             ) { scope.launch { repository.setRecentWordSteady(it) } }
+        }
+    }
+    SettingsGroup(stringResource(R.string.rows_bar_clip_write_title)) {
+        item(level = SettingLevel.ADVANCED) {
+            ToggleSetting(
+                R.string.rows_clip_write_row_title,
+                stringResource(R.string.rows_clip_write_row_subtitle),
+                settings.watch { it.rows.clipWriteOwnRow },
+                info = stringResource(R.string.rows_clip_write_row_info),
+                default = SettingsDefaults.rows.clipWriteOwnRow,
+            ) { scope.launch { repository.setClipWriteOwnRow(it) } }
         }
     }
     SettingsGroup(stringResource(R.string.rows_dictionary_bar_title)) {

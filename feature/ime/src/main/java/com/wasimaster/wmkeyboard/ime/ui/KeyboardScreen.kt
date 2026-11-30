@@ -403,6 +403,7 @@ import com.wasimaster.wmkeyboard.ime.OCTOPUS_SLOP_CLEARANCE
 import com.wasimaster.wmkeyboard.ime.OCTOPUS_START_REACH_WIDTHS
 import com.wasimaster.wmkeyboard.ime.OctopusSource
 import com.wasimaster.wmkeyboard.ime.octopusFlick
+import com.wasimaster.wmkeyboard.ime.octopusHere
 import com.wasimaster.wmkeyboard.ime.octopusFlickShape
 import com.wasimaster.wmkeyboard.ime.Modifiers
 import com.wasimaster.wmkeyboard.core.accessibility.KeyboardPassthrough
@@ -670,6 +671,7 @@ import com.wasimaster.wmkeyboard.ime.ShiftState
 import com.wasimaster.wmkeyboard.ime.StickerOffer
 import com.wasimaster.wmkeyboard.ime.cycleCaseForShift
 import com.wasimaster.wmkeyboard.ime.boxStripForce
+import com.wasimaster.wmkeyboard.ime.clipWriteInOwnRow
 import com.wasimaster.wmkeyboard.ime.fieldStripForce
 import com.wasimaster.wmkeyboard.ime.partShown
 import com.wasimaster.wmkeyboard.ime.stripForceHere
@@ -2189,8 +2191,8 @@ internal fun withLiveTyping(state: KeyboardUiState): KeyboardUiState {
 @Composable
 private fun rememberLiveOctopus(state: KeyboardUiState): State<OctopusBoard> {
     val live = LocalLiveUiState.current
-    if (live == null || LocalKeyboardPreviewHost.current) return rememberUpdatedState(state.octopus)
-    return remember(live) { derivedStateOf { live.value.octopus } }
+    if (live == null || LocalKeyboardPreviewHost.current) return rememberUpdatedState(state.octopusHere)
+    return remember(live) { derivedStateOf { live.value.octopusHere } }
 }
 
 /**
@@ -17019,6 +17021,27 @@ private fun CaptureStrip(state: KeyboardUiState, capture: CaptureCallbacks) {
     }
 }
 
+/**
+ * Whether the strip is up for the clip being written while its box has a row
+ * of its own (#1635): where the app's strip would be on screen, and where
+ * Show or hide suggestions put it up (#413).
+ */
+internal fun clipWriteStripShown(state: KeyboardUiState): Boolean =
+    state.clipWriteInOwnRow && captureStripShown(state) && !barLockHidden(state) &&
+        (state.boxStripForce == true || stripRowUp(state))
+
+/** The clip's suggestions in the strip's row (#1635), at the height the strip has there. */
+@Composable
+private fun ClipWriteStrip(state: KeyboardUiState, capture: CaptureCallbacks) {
+    if (!clipWriteStripShown(state)) return
+    val settings = state.settings
+    val height = if (settings.toolbarBehavior.enabled) topBarHeight(settings) else settings.toolbarHeightDp.dp
+    Box(
+        Modifier.fillMaxWidth().height(height),
+        contentAlignment = Alignment.Center,
+    ) { CaptureStrip(state, capture) }
+}
+
 /** The put-the-keys-down button at the end of a keyboard-owned field's strip (#961). */
 @Composable
 private fun CaptureKeysLowerButton(side: Dp, onLower: () -> Unit) {
@@ -17474,8 +17497,14 @@ private fun KeyboardBody(
                                 SnippetAskBar(state, snippetPanel.onAskNext, snippetPanel.onAskCancel)
                             // A clip being written off the screen (#1339) holds
                             // the keys the same way, and its row is the clip.
-                            state.toolText.clipWrite != null ->
+                            state.toolText.clipWrite != null && !state.clipWriteInOwnRow ->
                                 ClipWriteBar(state, capture.onClipWrite)
+                            // With its box in a row of its own (#1635) the strip
+                            // is the clip's, and never the app's: a word picked
+                            // off that one would go to the app. Dictation's own
+                            // bar, which has no words, still takes it below.
+                            state.clipWriteInOwnRow && !(state.voiceStripShown() && !state.voiceChipOnly()) ->
+                                ClipWriteStrip(state, capture)
                             // Before every other case, the toolbar's own
                             // visibility included: the word card has handed
                             // the keys to this bar, so it is the only thing
@@ -17690,7 +17719,10 @@ private fun KeyboardBody(
                         // what raises it.
                         BarRow.STICKERS -> {
                             val trayFitsPanel = !fullBleed || state.panel == PanelMode.EMOJI
-                            val offered = !lockHidden && !clipboardSearching && !emojiSearching
+                            // They go to the app, so not while a clip is being
+                            // written in its own row (#1635).
+                            val offered = !lockHidden && !clipboardSearching && !emojiSearching &&
+                                !state.clipWriteInOwnRow
                             // Kept steady, the row stays through a search, whose
                             // panel does not make up for its height.
                             if (trayFitsPanel && (offered || stickerRowHeld(state))) {
@@ -17732,6 +17764,26 @@ private fun KeyboardBody(
                         // nothing more, so hiding it there shrank the board.
                         BarRow.SECOND_TOOLBAR -> if (secondToolbarShown(state) && !fullBleed) {
                             SecondToolbarRow(state, onToolTap, drag)
+                        }
+                        // Write a clip's box on a row of its own (#1635). It
+                        // comes and goes in the held frame the macro row does.
+                        // A panel opening is a hard cut, since the box is in
+                        // the strip's place in that same update.
+                        BarRow.CLIP_WRITE -> if (
+                            state.settings.rows.clipWriteOwnRow && state.panel == PanelMode.NONE
+                        ) {
+                            val motion = !state.settings.reduceMotion
+                            RevealingBarRow(
+                                visible = state.clipWriteInOwnRow,
+                                enter = if (motion) {
+                                    expandVertically(tween(ToolbarMotionMs)) + fadeIn(tween(ToolbarMotionMs))
+                                } else {
+                                    EnterTransition.None
+                                },
+                                exit = ExitTransition.None,
+                            ) {
+                                ClipWriteBar(state, capture.onClipWrite)
+                            }
                         }
                         // Stands for the keys themselves: the split below draws
                         // them, so the entry itself is never a row.
@@ -25892,7 +25944,7 @@ private fun BoxScope.KeyGridWordOverlays(
         // A stroke's own alternates while one is being drawn, the buffer's
         // words otherwise. Two fields rather than one because the flick
         // asks, at the lift, what was over the key the finger went down on.
-        words = if (glideActive) state.octopusGlide else state.octopus,
+        words = if (glideActive) state.octopusGlide else state.octopusHere,
         bounds = keyBounds,
         keyWidth = keyWidth,
         boardSize = Size(boxSize.width.toFloat(), boxSize.height.toFloat()),
@@ -25926,7 +25978,7 @@ private fun BoxScope.KeyGridWordOverlays(
     val suppressing = state.settings.octopus.enabled &&
         state.settings.octopus.suppressHints
     SideEffect {
-        occupancy.set(if (suppressing) state.octopus.keys else emptySet())
+        occupancy.set(if (suppressing) state.octopusHere.keys else emptySet())
     }
 }
 
@@ -39617,12 +39669,13 @@ internal val RecentRowHeight = 48.dp
  * of their own, the strip is showing, and the row has words or keeps its
  * height without them (#894). A Retype button set on the row (#1189) holds
  * it up while empty too, so the button is there before the first word is
- * written, without touching the keep-its-height setting.
+ * written, without touching the keep-its-height setting. Not while a clip has
+ * its own row (#1635): a tap here changes the app's text.
  */
 internal fun recentRowShown(state: KeyboardUiState): Boolean =
     state.settings.suggestionStrip.recentWordBar &&
         state.settings.rows.recentWordPlacement == RecentWordPlacement.OWN_ROW &&
-        !stripRowHidden(state) &&
+        !stripRowHidden(state) && !state.clipWriteInOwnRow &&
         (
             state.recentBar.isNotEmpty() || state.settings.rows.recentWordSteady ||
                 retypeButtonOn(state, RetypeButtonPlace.RECENT_WORDS_BAR)

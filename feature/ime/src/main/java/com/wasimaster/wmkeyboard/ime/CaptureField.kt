@@ -549,7 +549,11 @@ enum class CaptureTarget(
         get() = this == CLIP_JOINER || this == CLIP_BASE || this == CLIP_APPEND || this == FILES_TEXT ||
             this == CALENDAR_GUEST || this == REPEAT_SEPARATOR || this == KAOMOJI_FACE
 
-    /** Whether a row of the field's own stands where its strip would go, so there is no strip to show or hide. */
+    /**
+     * Whether a row of the field's own stands where its strip would go, so
+     * there is no strip to show or hide. Not true of [CLIP_WRITE] while it has
+     * a row of its own ([clipWriteInOwnRow]).
+     */
     val ownsStripRow: Boolean
         get() = this == TYPING_TEST || this == WORD_SPELL || this == SNIPPET_ASK || this == CLIP_WRITE
 

@@ -477,8 +477,8 @@ class KeyboardModeTest {
     fun `sanitizeBarOrder repairs missing and duplicate rows`() {
         assertEquals(
             listOf(
-                BarRow.STICKERS, BarRow.EMOJI, BarRow.TOOLS, BarRow.MACROS, BarRow.RECENT, BarRow.TOPBAR,
-                BarRow.SECOND_TOOLBAR, BarRow.SYMBOL, BarRow.DICTIONARY, BarRow.FANCY, BarRow.KEYBOARD,
+                BarRow.STICKERS, BarRow.EMOJI, BarRow.TOOLS, BarRow.MACROS, BarRow.CLIP_WRITE, BarRow.RECENT,
+                BarRow.TOPBAR, BarRow.SECOND_TOOLBAR, BarRow.SYMBOL, BarRow.DICTIONARY, BarRow.FANCY, BarRow.KEYBOARD,
             ),
             sanitizeBarOrder(listOf(BarRow.EMOJI, BarRow.EMOJI, BarRow.TOPBAR)),
         )
@@ -490,14 +490,28 @@ class KeyboardModeTest {
         // The sticker tray, newer than all of them, goes on top.
         assertEquals(
             listOf(
-                BarRow.STICKERS, BarRow.TOOLS, BarRow.MACROS, BarRow.RECENT, BarRow.TOPBAR, BarRow.EMOJI,
-                BarRow.SECOND_TOOLBAR, BarRow.SYMBOL, BarRow.DICTIONARY, BarRow.FANCY, BarRow.KEYBOARD,
+                BarRow.STICKERS, BarRow.TOOLS, BarRow.MACROS, BarRow.CLIP_WRITE, BarRow.RECENT, BarRow.TOPBAR,
+                BarRow.EMOJI, BarRow.SECOND_TOOLBAR, BarRow.SYMBOL, BarRow.DICTIONARY, BarRow.FANCY, BarRow.KEYBOARD,
             ),
             sanitizeBarOrder(listOf(BarRow.TOPBAR, BarRow.EMOJI, BarRow.SYMBOL)),
         )
         // A stored order is never reshuffled, only filled in.
         val reversed = DefaultBarOrder.reversed()
         assertEquals(reversed, sanitizeBarOrder(reversed))
+    }
+
+    @Test
+    fun `an order stored before Write a clip's row keeps every other row where it was`() {
+        val before = DefaultBarOrder - BarRow.CLIP_WRITE
+        assertEquals(DefaultBarOrder, sanitizeBarOrder(before))
+        // Moved rows stay put, and the new one goes above the strip.
+        val moved = listOf(
+            BarRow.EMOJI, BarRow.STICKERS, BarRow.TOOLS, BarRow.MACROS, BarRow.TOPBAR, BarRow.RECENT,
+            BarRow.KEYBOARD, BarRow.SECOND_TOOLBAR, BarRow.SYMBOL, BarRow.DICTIONARY, BarRow.FANCY,
+        )
+        val filled = sanitizeBarOrder(moved)
+        assertEquals(moved, filled - BarRow.CLIP_WRITE)
+        assertEquals(filled.indexOf(BarRow.TOPBAR) - 1, filled.indexOf(BarRow.CLIP_WRITE))
     }
 
     @Test

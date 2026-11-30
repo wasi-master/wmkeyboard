@@ -60691,6 +60691,9 @@ open class WMKeyboardService : InputMethodService() {
         if (last < 0 || top >= last || !keyboardVisible) return
         if (caretInMotion()) return
         val state = _uiState.value
+        // A clip's own row (#1635) is typed into, not the app behind it, which
+        // may have no field at all and must not see its caret move.
+        if (state.clipWriteInOwnRow) return
         if (state.panel != PanelMode.NONE && state.panel != PanelMode.FIND_REPLACE) return
         if (composingIsTyped()) return
         if (lastRevertible != null || lastGestureWord != null || pendingAutoSpace || pendingWordSpace) return

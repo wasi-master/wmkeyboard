@@ -36,6 +36,10 @@ import com.wasimaster.wmkeyboard.ime.ui.kit.KitIconButton
  * selection, glide and backspace behave as they do in any of the keyboard's
  * own boxes, and nothing reaches the app behind. The tick, Enter or Back
  * keeps the clip; the ✕ throws it away. Nothing else opens over the app.
+ *
+ * It is the same bar in a row of its own (#1635), where the strip below or
+ * above it has the words for the clip
+ * ([com.wasimaster.wmkeyboard.ime.clipWriteInOwnRow]).
  */
 @Composable
 internal fun ClipWriteBar(

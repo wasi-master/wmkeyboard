@@ -9093,6 +9093,13 @@ data class RowSettings(
      * the row is there only while it has words. Nothing to hold inline.
      */
     val recentWordSteady: Boolean = false,
+    /**
+     * Write a clip's box (#1339) gets a row of its own, at
+     * [BarRow.CLIP_WRITE]'s place in the order, and the strip stays for
+     * suggestions (#1635). Off, the box takes the strip's place. While a tool
+     * is open the box takes it either way.
+     */
+    val clipWriteOwnRow: Boolean = false,
 )
 
 /**
@@ -16824,6 +16831,7 @@ class SettingsRepository(private val context: Context) {
                 ?.let { runCatching { RecentWordPlacement.valueOf(it) }.getOrNull() }
                 ?: defaults.rows.recentWordPlacement,
             recentWordSteady = p[RECENT_WORD_STEADY] ?: defaults.rows.recentWordSteady,
+            clipWriteOwnRow = ClipWriteRowPrefs.ownRow(p) ?: defaults.rows.clipWriteOwnRow,
         )
 
     private fun readCjk(p: Preferences, defaults: KeyboardSettings) =
@@ -27632,6 +27640,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setRecentWordSteady(value: Boolean) =
         editPrefs { it[RECENT_WORD_STEADY] = value }
+
+    suspend fun setClipWriteOwnRow(value: Boolean) =
+        editPrefs { ClipWriteRowPrefs.setOwnRow(it, value) }
 
     /** The bar's language filter: a language id, or null for every language. */
     suspend fun setDictionaryBarFilter(langId: String?) =

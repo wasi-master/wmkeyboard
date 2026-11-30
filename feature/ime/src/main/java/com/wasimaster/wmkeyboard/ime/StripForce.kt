@@ -126,11 +126,15 @@ fun KeyboardUiState.stripPress(rowUp: Boolean, lockHidden: Boolean): StripPress 
         canShow = fieldStripAllowed
         showing = rowUp && !(canShow && (stripSilenced || stripFoldedEmpty))
     } else {
+        // A clip in a row of its own leaves the bar over the app's field to
+        // its words, so it is shown and hidden as that bar is (#1635).
+        val clipRow = target == CaptureTarget.CLIP_WRITE && clipWriteInOwnRow
         // Their own row stands where the bar would be, or the tool's keys are
         // down and the strip with them.
-        if (target.ownsStripRow || captureKeysLowered) return StripPress.ELSEWHERE
-        canShow = settings.suggestions && target.wordsOnRequest
-        showing = settings.suggestions && target.takesWords
+        if ((target.ownsStripRow && !clipRow) || captureKeysLowered) return StripPress.ELSEWHERE
+        if (clipRow && lockHidden) return StripPress.ELSEWHERE
+        canShow = settings.suggestions && (target.wordsOnRequest || clipRow)
+        showing = settings.suggestions && target.takesWords && (rowUp || !clipRow)
     }
     return when {
         showing && stripNeeded -> StripPress.NEEDED

@@ -32,12 +32,12 @@ class BarRowListTest {
     fun `tools row is listed only when the tools have a row of their own`() {
         for (placement in listOf(ToolbarPlacement.ALWAYS_ROW, ToolbarPlacement.ON_DEMAND_ROW)) {
             assertEquals(
-                DefaultBarOrder - BarRow.SECOND_TOOLBAR,
+                DefaultBarOrder - BarRow.SECOND_TOOLBAR - BarRow.CLIP_WRITE,
                 barRowsListed(DefaultBarOrder, settings(placement)),
             )
         }
         assertEquals(
-            DefaultBarOrder - BarRow.TOOLS - BarRow.SECOND_TOOLBAR,
+            DefaultBarOrder - BarRow.TOOLS - BarRow.SECOND_TOOLBAR - BarRow.CLIP_WRITE,
             barRowsListed(DefaultBarOrder, settings(ToolbarPlacement.STRIP)),
         )
     }
@@ -90,6 +90,16 @@ class BarRowListTest {
         val on = KeyboardSettings(toolbarBehavior = ToolbarBehavior(secondRow = true))
         assertEquals(true, BarRow.SECOND_TOOLBAR in barRowsListed(DefaultBarOrder, on))
         assertEquals(false, BarRow.SECOND_TOOLBAR in barRowsListed(DefaultBarOrder, KeyboardSettings()))
+    }
+
+    @Test
+    fun `Write a clip is listed only while it has a row of its own`() {
+        val on = KeyboardSettings(rows = RowSettings(clipWriteOwnRow = true))
+        assertEquals(true, BarRow.CLIP_WRITE in barRowsListed(DefaultBarOrder, on))
+        val off = barRowsListed(DefaultBarOrder, KeyboardSettings())
+        assertEquals(false, BarRow.CLIP_WRITE in off)
+        // Not listed, it still keeps its place.
+        assertEquals(DefaultBarOrder, barOrderMerged(off, DefaultBarOrder))
     }
 
     @Test

@@ -32,11 +32,17 @@ import kotlinx.serialization.json.jsonArray
  * Unlike [TOOLS] it does not hang off the toolbar: it stays with the toolbar
  * switched off, and whatever the strip is showing.
  *
+ * [CLIP_WRITE] (#1635) is Write a clip's box, drawn only while a clip is being
+ * written and `RowSettings.clipWriteOwnRow` is on; off, the box takes the
+ * strip's place.
+ *
  * Stored by name. The reader drops a name it does not know and
  * [sanitizeBarOrder] fills the gap, so a build that predates a constant
  * still decodes an order written by a newer one.
  */
-enum class BarRow { TOPBAR, EMOJI, SYMBOL, FANCY, TOOLS, DICTIONARY, MACROS, STICKERS, RECENT, SECOND_TOOLBAR, KEYBOARD }
+enum class BarRow {
+    TOPBAR, EMOJI, SYMBOL, FANCY, TOOLS, DICTIONARY, MACROS, STICKERS, RECENT, SECOND_TOOLBAR, CLIP_WRITE, KEYBOARD,
+}
 
 /**
  * The shipped stacking: emoji on top because it is reached for most, the
@@ -60,12 +66,16 @@ enum class BarRow { TOPBAR, EMOJI, SYMBOL, FANCY, TOOLS, DICTIONARY, MACROS, STI
  * The second toolbar (#1217) goes directly under the strip, between it and
  * the keys; [sanitizeBarOrder] puts it there for an order stored before it.
  *
+ * Write a clip's box (#1635) comes and goes as the macro row does, so it goes
+ * right under that row; [sanitizeBarOrder] puts it above the strip for an
+ * order stored before it.
+ *
  * The keys come last, so every row sits above them — which is also where
  * [sanitizeBarOrder] puts the keys for an order stored before they were an
  * entry, keeping that user's keyboard exactly as it was.
  */
 val DefaultBarOrder: List<BarRow> = listOf(
-    BarRow.STICKERS, BarRow.EMOJI, BarRow.TOOLS, BarRow.MACROS, BarRow.RECENT, BarRow.TOPBAR,
+    BarRow.STICKERS, BarRow.EMOJI, BarRow.TOOLS, BarRow.MACROS, BarRow.CLIP_WRITE, BarRow.RECENT, BarRow.TOPBAR,
     BarRow.SECOND_TOOLBAR, BarRow.SYMBOL, BarRow.DICTIONARY, BarRow.FANCY, BarRow.KEYBOARD,
 )
 

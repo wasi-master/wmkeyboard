@@ -150,6 +150,8 @@
     <string name="rows_bar_tools_button_subtitle">Behind the arrow button on the suggestion strip</string>
     <!-- #1217: the row of tools picked apart from the toolbar's. -->
     <string name="rows_bar_second_toolbar_title">Second toolbar</string>
+    <string name="rows_bar_clip_write_title">Write a clip</string>
+    <string name="rows_bar_clip_write_subtitle">Only while you write a clip</string>
     <string name="rows_bar_fancy_off_subtitle">Shown while Fancy text is on</string>
     <string name="rows_bar_emoji_off_subtitle">Off. Turn it on in Emoji settings</string>
     <string name="rows_bar_emoji_button_subtitle">Behind a toolbar button</string>
@@ -196,6 +198,10 @@
     <string name="rows_recent_words_steady_title">Keep the row\'s height</string>
     <string name="rows_recent_words_steady_subtitle">The row stays while it is empty, so the keyboard doesn\'t change height between messages</string>
     <string name="rows_recent_words_steady_info">Without this, the row is there only while it has words to show, so the keyboard grows by it after your first word and shrinks again when a chat app empties the box on send. With it on, the row keeps its place empty instead.</string>
+
+    <string name="rows_clip_write_row_title">Write a clip in its own row</string>
+    <string name="rows_clip_write_row_subtitle">Keep the suggestion bar while you write a clip</string>
+    <string name="rows_clip_write_row_info">Write a clip, on the floating button, opens a box to type a clip in. The box normally takes the place of the suggestion bar.\n\nTurn this on to give the box a row of its own. The bar stays and suggests words for the clip. A word you tap goes into the clip, not into the app. The keyboard is taller by one row until you finish. You can move the row in the row order above.\n\nWhile a tool is open, the box takes the place of the bar again.</string>
 
     <string name="rows_row_order_title">Row order</string>
     <string name="rows_row_order_caption">The rows stack from top to bottom in this order. Rows above Keyboard sit over the keys, rows below it sit under them. A hidden row keeps its slot.</string>

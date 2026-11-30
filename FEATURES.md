@@ -4069,6 +4069,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - A hidden row keeps its slot empty rather than collapsing the stack
     - Stored order sanitized on read — Duplicates dropped, missing rows appended, unknown enum names ignored
     - One row is state-driven, not setting-driven — MACROS (selection macros) draws only while text is selected and takes no height otherwise; it still holds its slot in the order, and a stored order that predates it gets it just above the suggestion strip
+    - Write a clip's row (#1635) — BarRow.CLIP_WRITE while RowSettings.clipWriteOwnRow is on (off by default) and a clip is being written with no panel open; the strip becomes the box's CaptureStrip, so words and taps go to the clip and never to the app, and an ordinary pick teaches nothing; the app's recent-word row, octopus words (octopusHere) and sticker tray, whose picks go to the app, are put away meanwhile; noteBoardGrowth skips its caret nudge for it. Under an open panel the box takes the strip's place, as with the setting off; the snippet questions' row is untouched
     - Global only — a keyboard mode cannot reorder the stack
     - Migrated from the old emoji-row-above-toolbar boolean
   - Symbol row `RARE` — One-tap characters and snippets above the keys, off by default
