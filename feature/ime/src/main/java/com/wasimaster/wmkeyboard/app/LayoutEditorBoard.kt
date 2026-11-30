@@ -60,7 +60,8 @@ data class EditorPreviewAs(
 ) {
     /** What the enter key does in this field. */
     val enterAction: EnterAction
-        get() = enter ?: if (field == EditorPreviewField.WEB_ADDRESS) EnterAction.GO else EnterAction.DEFAULT
+        // `this.`, because a bare `field` in a getter is its backing field.
+        get() = enter ?: if (this.field == EditorPreviewField.WEB_ADDRESS) EnterAction.GO else EnterAction.DEFAULT
 }
 
 /** What the enter key draws on the keyboard. */
