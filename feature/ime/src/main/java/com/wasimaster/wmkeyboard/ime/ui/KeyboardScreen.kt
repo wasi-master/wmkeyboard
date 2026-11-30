@@ -11937,6 +11937,10 @@ private fun DraggableTool(
     // drop preview recomposes this row on every frame of a drag.
     val tapAction by rememberUpdatedState(onTap)
     val menuAction by rememberUpdatedState(onHoldMenu)
+    // The hold's action too: the handler never restarts for a new one, so it
+    // went on running the old one until something else restarted it (#31).
+    // Not a key, since every press reads it again.
+    val holdActionNow by rememberUpdatedState(holdAction)
     val swipeUpAction by rememberUpdatedState(onSwipeUp)
     val swipeUpArmed = onSwipeUp != null
     val swipeDownAction by rememberUpdatedState(onSwipeDown)
@@ -11999,7 +12003,7 @@ private fun DraggableTool(
                     // The settings page opened while the finger was still down.
                     var settingsOpened = false
                     val opensSettings = !holdArms && !holdPanel && holdRepeatMs == null && !holdMenu &&
-                        (holdAction == null || holdAction == ToolHoldAction.OpenSettings)
+                        (holdActionNow == null || holdActionNow == ToolHoldAction.OpenSettings)
                     val timer = scope.launch {
                         delay(toolHoldDelay(holdDelayMs, viewConfiguration.longPressTimeoutMillis))
                         // The buzz tells the user the long-press registered.
@@ -12181,7 +12185,7 @@ private fun DraggableTool(
                             // or the tool's settings page when they bound none.
                             else -> {
                                 drag.cancel()
-                                when (val bound = holdAction) {
+                                when (val bound = holdActionNow) {
                                     null, ToolHoldAction.OpenSettings -> drag.openSettings(tool)
                                     ToolHoldAction.None -> Unit
                                     is ToolHoldAction.Run -> drag.onHoldAction(bound.tool)
