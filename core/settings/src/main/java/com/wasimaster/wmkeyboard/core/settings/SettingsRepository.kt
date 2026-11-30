@@ -1668,6 +1668,13 @@ enum class ShiftGlideMode { WORD, LETTER }
 enum class TwoThumbWordEnd { SPACE, ALL_UP, LIFT }
 
 /**
+ * The glide trail's colours: [THEME]'s own, one or several, or a [RAINBOW]
+ * from tail to head over any theme. The theme's glow, flow and sparkles stay
+ * either way.
+ */
+enum class GlideTrailColor { THEME, RAINBOW }
+
+/**
  * What Backspace does to a two-thumb word (#1188), apart from ordinary
  * glide's [GestureSettings.backspaceUndoesGlide].
  *
@@ -10752,6 +10759,8 @@ data class GestureSettings(
     val trailDurationMs: Int = 350,
     /** Peak opacity of the trail, 0..1. */
     val trailOpacity: Float = 0.55f,
+    /** Whose colours the trail is drawn in. */
+    val trailColor: GlideTrailColor = GlideTrailColor.THEME,
     /**
      * Whether the word a glide currently decodes to floats above the fingertip
      * while the stroke is still down.
@@ -14004,6 +14013,7 @@ class SettingsRepository(private val context: Context) {
         private val GESTURE_TRAIL_WIDTH_DP = floatPreferencesKey("gesture_trail_width_dp")
         private val GESTURE_TRAIL_DURATION_MS = intPreferencesKey("gesture_trail_duration_ms")
         private val GESTURE_TRAIL_OPACITY = floatPreferencesKey("gesture_trail_opacity")
+        private val GESTURE_TRAIL_COLOR = stringPreferencesKey("gesture_trail_color")
         private val GESTURE_WORD_PREVIEW = booleanPreferencesKey("gesture_word_preview")
         private val GESTURE_WORD_PREVIEW_OFFSET_Y = intPreferencesKey("gesture_word_preview_offset_y")
         private val GESTURE_WORD_PREVIEW_OFFSET_X = intPreferencesKey("gesture_word_preview_offset_x")
@@ -16550,6 +16560,9 @@ class SettingsRepository(private val context: Context) {
             trailWidthDp = p[GESTURE_TRAIL_WIDTH_DP] ?: defaults.gesture.trailWidthDp,
             trailDurationMs = p[GESTURE_TRAIL_DURATION_MS] ?: defaults.gesture.trailDurationMs,
             trailOpacity = p[GESTURE_TRAIL_OPACITY] ?: defaults.gesture.trailOpacity,
+            trailColor = p[GESTURE_TRAIL_COLOR]
+                ?.let { runCatching { GlideTrailColor.valueOf(it) }.getOrNull() }
+                ?: defaults.gesture.trailColor,
             wordPreview = p[GESTURE_WORD_PREVIEW] ?: defaults.gesture.wordPreview,
             wordPreviewOffsetYDp = p[GESTURE_WORD_PREVIEW_OFFSET_Y]
                 ?: defaults.gesture.wordPreviewOffsetYDp,
@@ -26655,6 +26668,9 @@ class SettingsRepository(private val context: Context) {
     /** Zero is a real value here: it is how the trail is switched off. */
     suspend fun setGestureTrailOpacity(value: Float) =
         editPrefs { it[GESTURE_TRAIL_OPACITY] = value.coerceIn(0f, 1f) }
+
+    suspend fun setGestureTrailColor(value: GlideTrailColor) =
+        editPrefs { it[GESTURE_TRAIL_COLOR] = value.name }
 
     suspend fun setGestureWordPreview(value: Boolean) =
         editPrefs { it[GESTURE_WORD_PREVIEW] = value }

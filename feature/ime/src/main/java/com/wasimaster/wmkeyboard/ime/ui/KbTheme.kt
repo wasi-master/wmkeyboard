@@ -73,6 +73,7 @@ import com.wasimaster.wmkeyboard.core.theme.colorScheme
 import com.wasimaster.wmkeyboard.core.theme.recoloredBy
 import com.wasimaster.wmkeyboard.ime.AppColors
 import com.wasimaster.wmkeyboard.core.settings.ColorVisionFilter
+import com.wasimaster.wmkeyboard.core.settings.GlideTrailColor
 import com.wasimaster.wmkeyboard.core.settings.KeyboardSettings
 import com.wasimaster.wmkeyboard.core.settings.ThemeMode
 import com.wasimaster.wmkeyboard.core.settings.activeThemeSpec
@@ -145,6 +146,7 @@ import com.wasimaster.wmkeyboard.core.theme.TRAIL_GLOW_RANGE
 import com.wasimaster.wmkeyboard.core.theme.TRAIL_RING_SIZE_RANGE
 import com.wasimaster.wmkeyboard.core.theme.TRAIL_SPARKLE_AMOUNT_RANGE
 import com.wasimaster.wmkeyboard.core.theme.TouchRingMode
+import com.wasimaster.wmkeyboard.core.theme.TrailPalette
 import com.wasimaster.wmkeyboard.core.theme.TrailSparkleKind
 import com.wasimaster.wmkeyboard.core.theme.touchRingModeOrNull
 import com.wasimaster.wmkeyboard.core.theme.trailSparkleKindOrNull
@@ -537,6 +539,16 @@ data class KbTrail(
     val ring: TouchRingMode? = null,
     val ringSizeDp: Float = 72f,
     val lightsKeys: Boolean = true,
+    /**
+     * The theme's own head colour, kept for the touch rings while [rainbow]
+     * has taken [colors] over. Null when [colors] are the theme's.
+     */
+    val themeHead: Color? = null,
+    /**
+     * [colors] are the user's rainbow rather than the theme's, so a straight
+     * line runs through them too ([drawTrailBand]); see [rainbow].
+     */
+    val bandInColors: Boolean = false,
 ) {
     /** Whether a glide throws anything off, along the line or where it ends. */
     val sheds: Boolean get() = sparkles != null || liftBurst
@@ -548,7 +560,18 @@ data class KbTrail(
      */
     fun still(): KbTrail = copy(flow = 0f, sparkles = null, liftBurst = false, ring = null)
 
+    /**
+     * This trail drawn as a rainbow ([GlideTrailColor.RAINBOW]), tail to head.
+     * [solid] is the theme's one trail colour, which the rings keep when the
+     * theme gave the trail no colours of its own.
+     */
+    fun rainbow(solid: Color): KbTrail =
+        copy(colors = RainbowTrail, themeHead = colors.lastOrNull() ?: solid, bandInColors = true)
+
     companion object {
+        /** The theme editor's rainbow palette, built once. */
+        private val RainbowTrail: List<Color> = TrailPalette.RAINBOW.colors.map { Color(it.toInt()) }
+
         /** The one-colour trail, lighting the keys a glide crosses. */
         val Plain = KbTrail()
     }
@@ -575,10 +598,21 @@ internal val KbTheme.liveTrail: KbTrail
 
 /**
  * The colour at the trail's head when it holds still: the last of its colours,
- * or its one colour. What a chord's straight band and a touch ring are drawn in.
+ * or its one colour. What a chord's straight band and a touch ring are drawn
+ * in. The theme's, whatever colours the user draws the trail in.
  */
 internal val KbTheme.trailHead: Color
-    get() = trail.colors.lastOrNull() ?: gestureTrail
+    get() = trail.themeHead ?: trail.colors.lastOrNull() ?: gestureTrail
+
+/** The colours a straight trail line runs through, or none for [trailHead] alone. */
+internal val KbTheme.trailBandColors: List<Color>
+    get() = if (trail.bandInColors) trail.colors else emptyList()
+
+/** This theme with the glide trail in the colours the user picked for it. */
+internal fun KbTheme.withTrailColor(color: GlideTrailColor): KbTheme = when (color) {
+    GlideTrailColor.THEME -> this
+    GlideTrailColor.RAINBOW -> copy(trail = trail.rainbow(gestureTrail))
+}
 
 /**
  * The touch bloom as the keyboard draws it: off under reduce motion and power
@@ -1637,7 +1671,11 @@ private fun KbTheme.mapColors(f: (Color) -> Color): KbTheme = copy(
     boardEffect = boardEffect?.copy(colors = boardEffect.colors.map(f)),
     keyLighting = keyLighting?.copy(color = f(keyLighting.color)),
     touchBloom = touchBloom?.copy(color = f(touchBloom.color)),
-    trail = if (trail.colors.isEmpty()) trail else trail.copy(colors = trail.colors.map(f)),
+    trail = if (trail.colors.isEmpty()) {
+        trail
+    } else {
+        trail.copy(colors = trail.colors.map(f), themeHead = trail.themeHead?.let(f))
+    },
 )
 
 /** Near-black or near-white, whichever reads on [background]. */
@@ -1949,7 +1987,7 @@ fun KeyboardThemeProvider(
                     spec
                 }
             specKbTheme(shown, settings)
-        }.accessibilityAdjusted(settings)
+        }.withTrailColor(settings.gesture.trailColor).accessibilityAdjusted(settings)
     }
     val kb = animatedKbTheme(resolved)
     // The chosen font rides in through the Material typography, so every

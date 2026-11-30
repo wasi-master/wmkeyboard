@@ -20644,25 +20644,33 @@ internal fun RingAlternatesPopup(
 /**
  * A trail drawn as one even line rather than a comet: a chord (issue #67) or a
  * layer peek (issue #108) runs from the key it started on to the fingertip, and
- * a flick (discussion #102) runs straight up from where the finger landed.
+ * a flick (discussion #102) runs straight up from where the finger landed. In
+ * [color], or through [colors] from the start to the fingertip when there are any.
  */
 internal fun DrawScope.drawTrailBand(
     trail: GlideTrail,
     color: Color,
+    colors: List<Color>,
     opacity: Float,
     widthPx: Float,
     keepMs: Long,
 ) {
     val life = trail.lineLife(trail.revision, keepMs)
     if (life <= 0f) return
+    val start = Offset(trail.startX, trail.startY)
+    val end = if (trail.straight) {
+        Offset(trail.headX, trail.headY)
+    } else {
+        Offset(trail.startX, trail.headY)
+    }
+    if (colors.size > 1) {
+        drawColorBand(colors, start, end, opacity * life, widthPx)
+        return
+    }
     drawLine(
         color = color.copy(alpha = opacity * life),
-        start = Offset(trail.startX, trail.startY),
-        end = if (trail.straight) {
-            Offset(trail.headX, trail.headY)
-        } else {
-            Offset(trail.startX, trail.headY)
-        },
+        start = start,
+        end = end,
         strokeWidth = widthPx,
         cap = StrokeCap.Round,
     )
@@ -25210,7 +25218,9 @@ private fun BoxScope.GlideTrailLines(
             // cone and a line that leaned with the finger would promise a
             // precision the test never asks for (discussion #102).
             if (stroke.straight || stroke.flick) {
-                drawTrailBand(stroke, kbTheme.trailHead, trailOpacity, headWidth, trailMs)
+                drawTrailBand(
+                    stroke, kbTheme.trailHead, kbTheme.trailBandColors, trailOpacity, headWidth, trailMs,
+                )
                 return@Canvas
             }
             // The theme's colours run tail to head, and flow toward the

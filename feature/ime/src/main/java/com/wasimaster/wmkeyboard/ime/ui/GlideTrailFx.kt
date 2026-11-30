@@ -178,6 +178,47 @@ internal fun DrawScope.drawCometPass(
     }
 }
 
+/** How many pieces a straight line is cut into to run through several colours. */
+private const val BAND_PIECES = 24
+
+/**
+ * A straight line from [start] to [end] through [colors], the first at the
+ * start, with round ends. Pieces meet end to end and the ends are half discs,
+ * so nothing is painted twice and a translucent line shows no beads, as in
+ * [drawCometPass]. Plain colours rather than a gradient brush, which would
+ * have to be built again on every frame the line moves.
+ */
+internal fun DrawScope.drawColorBand(colors: List<Color>, start: Offset, end: Offset, alpha: Float, widthPx: Float) {
+    val dx = end.x - start.x
+    val dy = end.y - start.y
+    val radius = widthPx / 2f
+    val first = colors.first()
+    if (hypot(dx, dy) < 1f) {
+        drawCircle(first.copy(alpha = alpha), radius, start)
+        return
+    }
+    val along = atan2(dy, dx) * 180f / PI.toFloat()
+    val cap = Size(widthPx, widthPx)
+    drawArc(
+        first.copy(alpha = alpha), along + 90f, 180f, useCenter = false,
+        topLeft = Offset(start.x - radius, start.y - radius), size = cap,
+    )
+    for (i in 0 until BAND_PIECES) {
+        val from = i / BAND_PIECES.toFloat()
+        val to = (i + 1) / BAND_PIECES.toFloat()
+        drawLine(
+            trailColorAt(colors, i / (BAND_PIECES - 1f), Float.NaN, first).copy(alpha = alpha),
+            Offset(start.x + dx * from, start.y + dy * from),
+            Offset(start.x + dx * to, start.y + dy * to),
+            widthPx,
+        )
+    }
+    drawArc(
+        colors.last().copy(alpha = alpha), along - 90f, 180f, useCenter = false,
+        topLeft = Offset(end.x - radius, end.y - radius), size = cap,
+    )
+}
+
 // ---- sparkles ----------------------------------------------------------------
 
 /** The four shapes a sparkle can be; [TrailSparkleKind.MIXED] picks one per sparkle. */

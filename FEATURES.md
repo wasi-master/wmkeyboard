@@ -458,6 +458,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
   - Shift and caps applied to swipes — CAPS_LOCK uppercases, one-shot shift title-cases the glided word
   - Apostrophe restoration `uncommon` — 'dont' swiped commits as "don't" (English, gated on the auto-apostrophe setting)
   - Customisable comet trail `uncommon` — Head width dp, point lifetime ms, peak opacity — all user sliders
+    - Rainbow trail — "Trail color" lays the rainbow palette over any theme's trail (comets, chord, peek and flick lines), before the colour-vision and high-contrast passes; a straight line is 24 butt-ended pieces and two half discs, so nothing is built per frame and nothing overlaps; the theme's glow, flow, sparkles and ring colour stay
   - Start-sensitivity controls `RARE` — Threshold as a multiple of system touch slop (default 2x)
     - Post-typing cooldown — For 160 ms after a keypress a glide needs up to 2.5x the travel, fading to none across the window; 0 disables
     - Must start near a letter key — A drag beginning off the letter grid is never read as a glide

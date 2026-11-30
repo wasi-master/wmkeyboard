@@ -1076,6 +1076,12 @@
     <string name="typing_trail_style_normal_label">Normal</string>
     <string name="typing_trail_style_bold_label">Bold</string>
 
+    <string name="typing_trail_color_title">Trail color</string>
+    <string name="typing_trail_color_subtitle">The color of the line behind your finger</string>
+    <string name="typing_trail_color_info">By default the trail takes its color from the keyboard theme. Rainbow draws it from red at the tail to purple at your finger, over any theme. The straight lines of key flicks and key drags change too. Trail width, length and opacity still apply, and so do the glow and sparkles of a theme that has them. A high-contrast keyboard keeps the trail in one color. You can set other colors in the theme editor.</string>
+    <string name="typing_trail_color_theme_label">From the theme</string>
+    <string name="typing_trail_color_rainbow_label">Rainbow</string>
+
     <string name="typing_trail_width_title">Trail width</string>
     <string name="typing_trail_width_subtitle">Thickness of the glide trail</string>
     <string name="typing_trail_width_info">How thick the line is that follows your finger while you glide. The default is 10 dp.</string>

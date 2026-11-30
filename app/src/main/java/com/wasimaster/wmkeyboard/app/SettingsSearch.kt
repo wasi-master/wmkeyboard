@@ -798,6 +798,7 @@ private fun SearchStrings.typingGlideRows(): List<SettingsSearchEntry> {
         row(R.string.typing_glide_shapes_per_word_title, R.string.typing_glide_shapes_per_word_subtitle),
         // The trail and the preview.
         row(R.string.typing_trail_style_title, R.string.typing_trail_style_subtitle),
+        row(R.string.typing_trail_color_title, R.string.typing_trail_color_subtitle),
         row(R.string.typing_trail_width_title, R.string.typing_trail_width_subtitle),
         row(R.string.typing_trail_length_title, R.string.typing_trail_length_subtitle),
         row(R.string.typing_trail_opacity_title),

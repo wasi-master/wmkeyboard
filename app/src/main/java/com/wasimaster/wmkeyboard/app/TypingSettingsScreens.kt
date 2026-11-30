@@ -124,6 +124,7 @@ import com.wasimaster.wmkeyboard.core.settings.GlideDrawnLetters
 import com.wasimaster.wmkeyboard.core.settings.GlidePauseLetters
 import com.wasimaster.wmkeyboard.core.settings.GlidePreviewSteadiness
 import com.wasimaster.wmkeyboard.core.settings.GlideSandbox
+import com.wasimaster.wmkeyboard.core.settings.GlideTrailColor
 import com.wasimaster.wmkeyboard.core.settings.GlideVocabulary
 import com.wasimaster.wmkeyboard.core.settings.OctopusDuringGlide
 import com.wasimaster.wmkeyboard.core.settings.OctopusFlickSensitivity
@@ -3308,6 +3309,19 @@ internal fun TypingGlideSettings(
                         }
                     }
                 }
+            }
+            item(level = SettingLevel.STANDARD) {
+                ChoiceSetting(
+                    title = R.string.typing_trail_color_title,
+                    subtitle = stringResource(R.string.typing_trail_color_subtitle),
+                    info = stringResource(R.string.typing_trail_color_info),
+                    options = listOf(
+                        GlideTrailColor.THEME to stringResource(R.string.typing_trail_color_theme_label),
+                        GlideTrailColor.RAINBOW to stringResource(R.string.typing_trail_color_rainbow_label),
+                    ),
+                    selected = settings.watch { it.gesture.trailColor },
+                    default = SettingsDefaults.gesture.trailColor,
+                ) { scope.launch { repository.setGestureTrailColor(it) } }
             }
             item(level = SettingLevel.ADVANCED) {
                 val dpFormat = stringResource(R.string.typing_value_dp)
