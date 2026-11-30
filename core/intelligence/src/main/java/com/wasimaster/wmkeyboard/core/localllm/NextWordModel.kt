@@ -14,10 +14,11 @@ import kotlin.concurrent.withLock
  *
  * Like [ZenzConverter] it keeps a model of its own, apart from [LlamaCpp]'s
  * runtime, so typing never unloads the user's chat model or waits on its lock.
- * It runs on two CPU cores, whatever Compute says. On a Helio G99 a word took
- * SmolLM2-135M a median of 68 ms; with battery saver on and words back to
- * back, GPT-2 took 84 ms, SmolLM2-135M 104 and SmolLM2-360M 252. They hold
- * about 196, 171 and 406 MB in that order. So it never runs on the typing path:
+ * It runs on two CPU cores, whatever Compute says. On a Helio G99, with a
+ * word every 1.5 seconds and battery saver off, a word took SmolLM2-135M a
+ * median of 67 ms and SmolLM2-360M 141 ms. With battery saver on and words
+ * back to back, GPT-2 took 84 ms, SmolLM2-135M 104 and SmolLM2-360M 252. They
+ * hold about 196, 171 and 406 MB in that order. So it never runs on the typing path:
  * the keyboard asks on a lane of its own and shows its own words meanwhile.
  */
 object NextWordModel {
@@ -26,8 +27,7 @@ object NextWordModel {
      * Whether the setting is offered at all. The libwmllama builds committed
      * since 2026-11-30 carry the search, but it has not run in the keyboard
      * yet. Turn it on with the search rows, the docs and the models' credits
-     * in the same change. Time
-     * SmolLM2-360M at typing pace first: it has only run back to back.
+     * in the same change.
      */
     val offered: Boolean = false
 

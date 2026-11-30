@@ -110,7 +110,7 @@
     <string name="typing_large_next_words_choice_title">Next-word model</string>
     <string name="typing_large_next_words_smollm2_135m_desc">The smallest model, and the one to start with. By Hugging Face.</string>
     <string name="typing_large_next_words_gpt2_desc">OpenAI\'s model from 2019. In our test its guesses were less accurate than SmolLM2 135M\'s.</string>
-    <string name="typing_large_next_words_smollm2_360m_desc">A bigger model for fast phones only. On a mid-range phone with battery saver on, most of its words came too late to show. By Hugging Face.</string>
+    <string name="typing_large_next_words_smollm2_360m_desc">A bigger model that needs more memory. On a mid-range phone its words came in time, but in a harder test with battery saver on, most came too late to show. By Hugging Face.</string>
     <string name="typing_large_next_words_model_missing">Not downloaded, <xliff:g id="size" example="101 MB">%1$s</xliff:g></string>
     <string name="typing_large_next_words_model_downloading">Downloading: <xliff:g id="done" example="12 MB">%1$s</xliff:g> of <xliff:g id="total" example="101 MB">%2$s</xliff:g></string>
     <string name="typing_large_next_words_model_ready">Downloaded, <xliff:g id="size" example="101 MB">%1$s</xliff:g></string>

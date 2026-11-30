@@ -202,9 +202,20 @@ is the test program's PSS at the end of a separate 60-word run:
 
 The phone fell asleep during the run with a word every 1.5 seconds. GPT-2's
 first 174 seconds (96 timed words, the phone awake at every check) gave a
-median of 88 ms, 95% within 103 ms, through the first test program. There
-is no such run for the other two, and none of SmolLM2-360M without battery
-saver or on a faster phone.
+median of 88 ms, 95% within 103 ms, through the first test program.
+
+Later that day, a word every 1.5 seconds with battery saver off, charging at
+9 to 10%, 36 to 37 °C, through the first test program. The phone was awake at
+every check, and the first five words of each run are not counted:
+
+| Model | Words | Median | 95% of words within | Slowest | Over 250 ms |
+|---|---|---|---|---|---|
+| SmolLM2-360M | 105 | 141 ms | 182 ms | 214 ms | none |
+| SmolLM2-135M | 55 | 67 ms | 77 ms | 96 ms | none |
+
+Battery saver and the pace both changed between the two tests, so they do
+not show which one made the 360M slower. Not run: the 360M at this pace with
+battery saver on, GPT-2 at this pace with it off, and any other phone.
 
 ### The rebuilt libraries, 2026-11-30
 
