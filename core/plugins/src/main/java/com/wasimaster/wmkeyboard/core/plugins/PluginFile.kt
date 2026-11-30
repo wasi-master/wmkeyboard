@@ -51,6 +51,28 @@ sealed interface PluginReadResult {
 }
 
 /**
+ * A `.wmplugin` file read into memory by [PluginFile.open], within the same
+ * caps as an install.
+ *
+ * An install dialog shows [manifest], and its Install button hands this same
+ * object to [PluginFile.install]. So what is installed is what was checked and
+ * shown, even when the file has changed since or holds a second manifest.
+ */
+class PluginPackage internal constructor(
+    internal val archive: PluginFile.Unpacked,
+    /**
+     * The manifest, checked against every rule, or why it is refused. The
+     * script and the other files are only checked by the install.
+     */
+    val manifest: PluginManifestResult,
+) {
+    companion object {
+        /** Stands for a file that could not be read or checked. Nothing installs it. */
+        val UNREADABLE = PluginPackage(PluginFile.Unpacked().apply { broken = true }, PluginManifestResult.NotAPlugin)
+    }
+}
+
+/**
  * A plugin as a shareable file: a ZIP holding a `plugin.json` manifest and the
  * Python source beside it.
  *
@@ -191,10 +213,12 @@ object PluginFile {
 
     /**
      * Reads only the manifest out of [input], for the pre-install disclosure on
-     * the addon detail page.
+     * the addon detail page. A dialog that goes on to install the file uses
+     * [open] instead.
      *
      * Deliberately never looks at the script: showing the user what a plugin
      * says it can do should not involve touching the code that would do it.
+     * Compiles the manifest's grammars, so call it off the main thread.
      */
     fun readManifest(input: InputStream): PluginManifestResult {
         val text = runCatching {
@@ -218,19 +242,31 @@ object PluginFile {
     }
 
     /**
+     * Reads [input] into memory and checks its manifest, for a dialog to show
+     * before [install]. The script is held but not looked at. Compiles the
+     * manifest's grammars, so call it off the main thread.
+     */
+    fun open(input: InputStream): PluginPackage {
+        val unpacked = Unpacked()
+        runCatching { unpack(ClinkAction.normalise(input, MAX_TOTAL_BYTES.toInt()), unpacked) }
+            .onFailure { unpacked.broken = true }
+        return PluginPackage(unpacked, unpacked.manifest?.let(PluginManifestCodec::read) ?: PluginManifestResult.NotAPlugin)
+    }
+
+    /**
      * Reads a whole plugin out of [input] without installing it, refusing
      * everything [import] refuses. What the plugin editor opens a file with.
      *
      * [import] is this followed by [PluginStore.adopt], so a file the editor can
      * open is exactly a file the store would install.
      */
-    @Suppress("ReturnCount")
-    fun read(input: InputStream): PluginReadResult {
-        val unpacked = runCatching { unpack(ClinkAction.normalise(input, MAX_TOTAL_BYTES.toInt())) }.getOrNull()
-            ?: return PluginReadResult.Failed
+    fun read(input: InputStream): PluginReadResult = read(open(input))
 
-        val manifestText = unpacked.manifest ?: return PluginReadResult.NotAPlugin
-        val accepted = when (val result = PluginManifestCodec.read(manifestText)) {
+    @Suppress("ReturnCount")
+    private fun read(plugin: PluginPackage): PluginReadResult {
+        val unpacked = plugin.archive
+        if (unpacked.broken) return PluginReadResult.Failed
+        val accepted = when (val result = plugin.manifest) {
             is PluginManifestResult.Ok -> result
             is PluginManifestResult.Rejected -> return PluginReadResult.Rejected(result.reasonText)
             PluginManifestResult.NotAPlugin -> return PluginReadResult.NotAPlugin
@@ -312,7 +348,14 @@ object PluginFile {
         input: InputStream,
         store: PluginStore,
         now: Long = System.currentTimeMillis(),
-    ): PluginImportResult = when (val outcome = read(input)) {
+    ): PluginImportResult = install(open(input), store, now)
+
+    /** [import] for a file [open] has read already: checks the rest of it and installs it from memory. */
+    fun install(
+        plugin: PluginPackage,
+        store: PluginStore,
+        now: Long = System.currentTimeMillis(),
+    ): PluginImportResult = when (val outcome = read(plugin)) {
         is PluginReadResult.Ok -> when (
             val adopted = store.adopt(
                 outcome.manifest,
@@ -341,7 +384,14 @@ object PluginFile {
      * the whole archive is capped at [MAX_TOTAL_BYTES], which is small enough
      * that a staging directory would be more moving parts than it is worth.
      */
-    private class Unpacked(val files: Map<String, ByteArray>, val manifest: String?, val overflowed: Boolean) {
+    internal class Unpacked {
+
+        val files = LinkedHashMap<String, ByteArray>()
+        var manifest: String? = null
+        var overflowed = false
+
+        /** Reading it failed part way, so it can't be installed. [manifest] may have come first. */
+        var broken = false
 
         /** The archive name [lookUp] resolves [entry] to. */
         fun nameOf(entry: String): String? {
@@ -369,10 +419,7 @@ object PluginFile {
         }
     }
 
-    private fun unpack(input: InputStream): Unpacked {
-        val files = LinkedHashMap<String, ByteArray>()
-        var manifest: String? = null
-        var overflowed = false
+    private fun unpack(input: InputStream, into: Unpacked) {
         ZipInputStream(input.buffered()).use { zip ->
             var count = 0
             var total = 0L
@@ -385,12 +432,12 @@ object PluginFile {
                     // Directories cost nothing and don't count against the cap.
                     entry.isDirectory -> Unit
                     ++count > MAX_ENTRIES -> {
-                        overflowed = true
+                        into.overflowed = true
                         reading = false
                     }
-                    entry.name == MANIFEST -> manifest = readCapped(zip, MAX_MANIFEST_BYTES)
+                    entry.name == MANIFEST -> into.manifest = readCapped(zip, MAX_MANIFEST_BYTES)
                     remaining <= 0L -> {
-                        overflowed = true
+                        into.overflowed = true
                         reading = false
                     }
                     else -> {
@@ -400,12 +447,11 @@ object PluginFile {
                         val perEntry = minOf(remaining, maxOf(MAX_SCRIPT_BYTES, MAX_ASSET_BYTES) + 1L).toInt()
                         val bytes = readCappedBytes(zip, perEntry)
                         total += bytes.size
-                        files[entry.name] = bytes
+                        into.files[entry.name] = bytes
                     }
                 }
             }
         }
-        return Unpacked(files, manifest, overflowed)
     }
 
     private fun readCapped(zip: ZipInputStream, max: Int): String =

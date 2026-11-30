@@ -116,6 +116,7 @@ import com.wasimaster.wmkeyboard.core.plugins.ClinkAction
 import com.wasimaster.wmkeyboard.core.plugins.PluginFile
 import com.wasimaster.wmkeyboard.core.plugins.PluginImportResult
 import com.wasimaster.wmkeyboard.core.plugins.PluginManifestResult
+import com.wasimaster.wmkeyboard.core.plugins.PluginPackage
 import com.wasimaster.wmkeyboard.core.plugins.PluginStore
 import com.wasimaster.wmkeyboard.core.plugins.resolve
 import com.wasimaster.wmkeyboard.core.settings.BackupCrypto
@@ -1377,12 +1378,20 @@ internal fun ImportFileDialog(
         }
     }
 
+    // A plugin is checked before there is anything to offer.
+    val plugin = if (uri != null && state == WMFileTypes.Opened.Plugin) {
+        rememberPluginPackage(uri) { context.contentResolver.requireInputStream(uri) }
+    } else {
+        null
+    }
+    val checking = messageText == null && uri != null && state == WMFileTypes.Opened.Plugin && plugin == null
+
     val unreadable = state == WMFileTypes.Opened.Unreadable && onChooseAnother != null
     // Everything else is one dialog, called from this one place: the wait
     // for a download, reading the file, the offer, the work and the result
     // all change its text instead of swapping the window for another one.
-    val proposal = if (messageText == null && uri != null && state != null && !unreadable) {
-        rememberProposal(state, repository, context, uri, onImported)
+    val proposal = if (messageText == null && uri != null && state != null && !unreadable && !checking) {
+        rememberProposal(state, repository, context, uri, plugin, onImported)
     } else {
         null
     }
@@ -1401,6 +1410,7 @@ internal fun ImportFileDialog(
         // Reading a backup with sticker packs in it is not instant.
         state == null -> stringResource(R.string.import_progress_reading)
         unreadable -> stringResource(R.string.import_unreadable_title)
+        checking -> stringResource(R.string.plugins_install_checking_title)
         working -> stringResource(R.string.import_progress_importing)
         proposal != null -> proposalTitle(proposal)
         else -> null
@@ -1418,7 +1428,7 @@ internal fun ImportFileDialog(
             when {
                 messageText != null -> Text(messageText)
                 uri == null -> if (pendingBody != null) pendingBody() else CircularProgressIndicator()
-                state == null -> CircularProgressIndicator()
+                state == null || checking -> CircularProgressIndicator()
                 unreadable -> Text(stringResource(R.string.import_unreadable_body))
                 proposal != null && state != null ->
                     // Scrolls: a preview, a long backup summary and a list of
@@ -1509,7 +1519,7 @@ internal fun ImportFileDialog(
             }
         },
         dismissButton = {
-            if (unreadable || proposal?.actionable == true) {
+            if (unreadable || checking || proposal?.actionable == true) {
                 TextButton(onClick = onClose, enabled = !working) {
                     Text(stringResource(CommonR.string.common_cancel))
                 }
@@ -2085,18 +2095,22 @@ private fun rememberProposal(
     repository: SettingsRepository,
     context: android.content.Context,
     uri: Uri,
+    plugin: PluginPackage?,
     onImported: () -> Unit,
-): ImportProposal = remember(state) { proposalFor(state, repository, context, uri, onImported) }
+): ImportProposal = remember(state, plugin) { proposalFor(state, repository, context, uri, plugin, onImported) }
 
 /**
  * The proposal itself, outside composition: the dialog remembers it, and the
  * keyboard's file preview words a file with it ([describeForKeyboard]).
+ * [plugin] is the file's check, when it is a plugin: the dialog builds this
+ * while it is being drawn, so the check can't be done in here.
  */
 private fun proposalFor(
     state: WMFileTypes.Opened,
     repository: SettingsRepository,
     context: android.content.Context,
     uri: Uri,
+    plugin: PluginPackage?,
     onImported: () -> Unit,
 ): ImportProposal = run {
     when (state) {
@@ -2660,7 +2674,7 @@ private fun proposalFor(
             },
         )
 
-        WMFileTypes.Opened.Plugin -> pluginProposal(context, uri)
+        WMFileTypes.Opened.Plugin -> pluginProposal(context, plugin ?: PluginPackage.UNREADABLE)
 
         WMFileTypes.Opened.SoundPack -> ImportProposal(
             titleRes = R.string.import_sound_pack_title,
@@ -3252,13 +3266,12 @@ internal fun pluginActionsLine(context: android.content.Context, names: List<Str
  *
  * Says what the plugin claims to be and what it would be allowed to do *before*
  * offering to install it, because this is the one import where the payload is
- * somebody else's code rather than somebody else's data. The manifest is read
- * here; the script is not read at all until the user opens the plugin.
+ * somebody else's code rather than somebody else's data. [plugin] has been
+ * read and checked already, and Install installs that same copy. No script in
+ * it runs until the user opens the plugin.
  */
-private fun pluginProposal(context: android.content.Context, uri: Uri): ImportProposal {
-    val read = runCatching {
-        context.contentResolver.requireInputStream(uri).use { PluginFile.readManifest(it) }
-    }.getOrNull()
+private fun pluginProposal(context: android.content.Context, plugin: PluginPackage): ImportProposal {
+    val read = plugin.manifest
 
     if (!PluginStore.get(context).subsystemEnabled()) {
         return ImportProposal(
@@ -3315,10 +3328,7 @@ private fun pluginProposal(context: android.content.Context, uri: Uri): ImportPr
         apply = {
             val store = PluginStore.get(context)
             val result = withContext(Dispatchers.IO) {
-                runCatching {
-                    context.contentResolver.requireInputStream(uri)
-                        .use { PluginFile.import(it, store) }
-                }.getOrDefault(PluginImportResult.Failed)
+                runCatching { PluginFile.install(plugin, store) }.getOrDefault(PluginImportResult.Failed)
             }
             if (result is PluginImportResult.Imported && !result.replaced && result.plugin.panel && result.plugin.tool.tile) {
                 SettingsRepository(context).offerPluginTool(result.plugin.id)
@@ -3451,7 +3461,13 @@ internal fun describeForKeyboard(
     }
     // Only the wording is used: the work in it runs in the import dialog,
     // which reads the file again when Import opens it.
-    val proposal = proposalFor(state, SettingsRepository(context.applicationContext), context, uri) {}
+    // Called off the main thread, so a plugin can be checked right here.
+    val plugin = if (state == WMFileTypes.Opened.Plugin) {
+        PluginCheck.readNow { context.contentResolver.requireInputStream(uri) }
+    } else {
+        null
+    }
+    val proposal = proposalFor(state, SettingsRepository(context.applicationContext), context, uri, plugin) {}
     // Sticker packs and the download screens' files open dialogs of their
     // own, so their proposals carry no work; any other proposal without
     // work is a file that would only be turned down.

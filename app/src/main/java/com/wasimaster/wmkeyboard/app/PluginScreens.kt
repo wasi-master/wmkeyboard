@@ -35,6 +35,7 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.ui.unit.dp
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -43,6 +44,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -122,24 +124,18 @@ internal fun PluginsScreen(repository: SettingsRepository, settings: LiveSetting
     val retired = remember(revision) { store.retiredNames() }
     val parked = remember(revision) { store.parked() }
     var importMessage by remember { mutableStateOf<String?>(null) }
-    var pending by remember { mutableStateOf<Uri?>(null) }
     val scope = rememberCoroutineScope()
 
     // Several plugins in one zip (the pick bar's export): each is shown its
     // own disclosure in turn, from a copy in the cache.
-    var queued by remember { mutableStateOf<List<Uri>>(emptyList()) }
+    val installs = remember { PluginInstallQueue<Uri>() }
     val picker = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument(),
     ) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
             val parts = withContext(Dispatchers.IO) { unbundlePlugins(context, uri) }
-            if (parts == null) {
-                pending = uri
-            } else {
-                queued = parts.drop(1)
-                pending = parts.firstOrNull()
-            }
+            installs.start(parts ?: listOf(uri))
         }
     }
 
@@ -373,20 +369,15 @@ internal fun PluginsScreen(repository: SettingsRepository, settings: LiveSetting
 
     // The same disclosure the file-manager path shows: what the plugin says it
     // is and what it may do, before a line of its code is on the device.
-    pending?.let { uri ->
-        PluginInstallDialog(
-            uri = uri,
-            onDismiss = {
-                pending = queued.firstOrNull()
-                queued = queued.drop(1)
-            },
-            onDone = { message ->
-                pending = queued.firstOrNull()
-                queued = queued.drop(1)
-                importMessage = message
-            },
-            scope = scope,
-        )
+    installs.current?.let { request ->
+        key(request) {
+            PluginInstallDialog(
+                uri = request.file,
+                onDismiss = { installs.finish(request) },
+                onDone = { message -> if (installs.finish(request)) importMessage = message },
+                scope = scope,
+            )
+        }
     }
 
     uninstalling?.let { plugin ->
@@ -1291,25 +1282,29 @@ private fun PluginInstallDialog(
     scope: CoroutineScope,
 ) {
     val context = LocalContext.current
-    val read = remember(uri) {
-        runCatching {
-            context.contentResolver.requireInputStream(uri).use { PluginFile.readManifest(it) }
-        }.getOrNull()
-    }
+    val plugin = rememberPluginPackage(uri) { context.contentResolver.requireInputStream(uri) }
+    val read = plugin?.manifest
     val ok = read as? PluginManifestResult.Ok
+    // Once the install has begun the dialog stays until it is done, so its
+    // result can't land on the next plugin's.
+    var installing by remember { mutableStateOf(false) }
 
     AlertDialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = { if (!installing) onDismiss() },
         title = {
             Text(
-                if (ok != null) {
-                    stringResource(R.string.plugins_install_confirm_title, ok.manifest.name)
-                } else {
-                    stringResource(R.string.plugins_install_unreadable_title)
+                when {
+                    plugin == null -> stringResource(R.string.plugins_install_checking_title)
+                    ok != null -> stringResource(R.string.plugins_install_confirm_title, ok.manifest.name)
+                    else -> stringResource(R.string.plugins_install_unreadable_title)
                 },
             )
         },
-        text = {
+        text = text@{
+            if (plugin == null) {
+                CircularProgressIndicator()
+                return@text
+            }
             val defaultDescription = stringResource(R.string.plugins_install_default_description)
             val noPermissions = stringResource(R.string.plugins_install_no_permissions)
             val permissionsIntro = stringResource(R.string.plugins_install_permissions_intro)
@@ -1360,15 +1355,15 @@ private fun PluginInstallDialog(
             Text(body)
         },
         confirmButton = {
-            if (ok != null) {
-                TextButton(onClick = {
+            if (plugin != null && ok != null) {
+                TextButton(enabled = !installing, onClick = {
+                    if (installing) return@TextButton
+                    installing = true
                     scope.launch {
                         val store = PluginStore.get(context)
+                        // What the check above read, not the file again: it could have changed.
                         val result = withContext(Dispatchers.IO) {
-                            runCatching {
-                                context.contentResolver.requireInputStream(uri)
-                                    .use { PluginFile.import(it, store) }
-                            }.getOrDefault(PluginImportResult.Failed)
+                            runCatching { PluginFile.install(plugin, store) }.getOrDefault(PluginImportResult.Failed)
                         }
                         if (result is PluginImportResult.Imported && !result.replaced && result.plugin.panel && result.plugin.tool.tile) {
                             SettingsRepository(context).offerPluginTool(result.plugin.id)
@@ -1402,7 +1397,7 @@ private fun PluginInstallDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(CommonR.string.common_cancel)) }
+            TextButton(onClick = onDismiss, enabled = !installing) { Text(stringResource(CommonR.string.common_cancel)) }
         },
     )
 }

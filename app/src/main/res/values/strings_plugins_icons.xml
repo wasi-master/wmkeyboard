@@ -186,6 +186,8 @@
     <!-- The install dialog: what the file claims to be.                    -->
     <!-- ================================================================== -->
 
+    <!-- Title of the dialog while the app reads the file and checks it, before it offers to install it. -->
+    <string name="plugins_install_checking_title">Checking the plugin…</string>
     <!-- %1$s is the name the plugin states. The quotation marks are part of the title. -->
     <string name="plugins_install_confirm_title">Install “%1$s”?</string>
     <string name="plugins_install_unreadable_title">The app cannot read that plugin</string>

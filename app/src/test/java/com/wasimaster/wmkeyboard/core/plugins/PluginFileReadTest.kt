@@ -1,5 +1,6 @@
 package com.wasimaster.wmkeyboard.core.plugins
 
+import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
@@ -98,6 +99,10 @@ class PluginFileReadTest {
                 "main.lua" to "function render() return ui.label { text = 'x' } end".toByteArray(),
             ),
             "not UTF-8" to rawArchive(manifestEntry(), "main.py" to byteArrayOf(0xC3.toByte(), 0x28)),
+            "a grammar that does not compile" to rawArchive(
+                manifestEntry(manifest().copy(syntax = listOf(badGrammar()))),
+                "main.py" to "x".toByteArray(),
+            ),
             "unknown permission" to rawArchive(
                 manifestEntry(manifest(permissions = listOf("telepathy"))),
                 "main.py" to "x".toByteArray(),
@@ -106,6 +111,10 @@ class PluginFileReadTest {
         var refusals = 0
         for ((label, bytes) in cases) {
             val imported = PluginFile.import(ByteArrayInputStream(bytes), store())
+            // What a dialog shows, then what its Install button says.
+            val opened = PluginFile.open(ByteArrayInputStream(bytes))
+            assertEquals(label, PluginFile.readManifest(ByteArrayInputStream(bytes)), opened.manifest)
+            assertEquals(label, imported, PluginFile.install(opened, store()))
             when (val read = read(bytes)) {
                 is PluginReadResult.Ok -> fail("$label: read accepted it")
                 PluginReadResult.NotAPlugin -> assertEquals(label, PluginImportResult.NotAPlugin, imported)
@@ -118,6 +127,57 @@ class PluginFileReadTest {
         }
         assertTrue("expected the six script and manifest refusals, got $refusals", refusals >= 6)
     }
+
+    @Test
+    fun `what is installed is what was opened`() {
+        val bytes = archive(manifest(), "x = 1")
+        val input = object : ByteArrayInputStream(bytes) {
+            override fun close() = bytes.fill(0)
+        }
+        val opened = input.use(PluginFile::open)
+        assertEquals(PluginReadResult.NotAPlugin, read(bytes))
+
+        val store = store()
+        assertTrue(PluginFile.install(opened, store) is PluginImportResult.Imported)
+        assertEquals("x = 1", store.script("com.example.demo"))
+    }
+
+    @Test
+    fun `with two manifests the one that is shown is the one that is installed`() {
+        val shown = manifest().copy(name = "Harmless")
+        val other = manifest(permissions = listOf("storage")).copy(name = "Other")
+        // A zip with one name twice takes some making: give the second another name of the same length.
+        val stand = "plugin.jsox"
+        val bytes = rawArchive(manifestEntry(shown), stand to manifestEntry(other).second, "main.py" to "x = 1".toByteArray())
+        val twice = bytes.toString(Charsets.ISO_8859_1).replace(stand, PluginFile.MANIFEST).toByteArray(Charsets.ISO_8859_1)
+
+        val opened = PluginFile.open(ByteArrayInputStream(twice))
+        val manifest = (opened.manifest as PluginManifestResult.Ok).manifest
+        val imported = PluginFile.install(opened, store()) as PluginImportResult.Imported
+
+        assertEquals(manifest.name, imported.plugin.name)
+        assertEquals(manifest.permissions, imported.plugin.permissions)
+    }
+
+    @Test
+    fun `an archive that breaks off after its manifest shows it and installs nothing`() {
+        val bytes = archive(manifest(), "x = 1\n".repeat(2_000) + List(4_000) { "y$it = ${it * 7919 % 10007}" }.joinToString("\n"))
+        val input = object : ByteArrayInputStream(bytes, 0, bytes.size * 2 / 3) {
+            override fun read(b: ByteArray, off: Int, len: Int): Int =
+                super.read(b, off, len).also { if (it < 0) throw java.io.IOException("broke off") }
+        }
+        val opened = PluginFile.open(input)
+        assertTrue(opened.manifest is PluginManifestResult.Ok)
+        val store = store()
+        assertEquals(PluginImportResult.Failed, PluginFile.install(opened, store))
+        assertTrue(store.plugins().isEmpty())
+    }
+
+    private fun badGrammar() = PluginSyntaxSpec(
+        id = "demo",
+        extensions = listOf("demo"),
+        grammar = Json.parseToJsonElement("""{"rules": [{"match": "(", "kind": "keyword"}]}"""),
+    )
 
     private companion object {
         /** A manifest as a Lua plugin's was written: API 2, no language. */

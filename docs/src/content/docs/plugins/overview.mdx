@@ -153,8 +153,8 @@ shows the toolbar button, **Turn on** or **Turn off**, and **Uninstall**.
 While picking, taps tick plugins, and the bar at the foot exports the ticked
 ones into one zip of `.wmplugin` files (their code, assets and translations,
 not their stored data) or uninstalls them all. **Install from a file** takes
-that zip too: each plugin in it shows its own permissions and asks before it
-goes in.
+that zip too: each plugin in it is checked, shows its own permissions and asks
+before it goes in.
 
 ### A plugin as a tool of its own
 

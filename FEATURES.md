@@ -3797,7 +3797,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Source only — Plugins are parsed from source by the interpreter's own parser; there is no bytecode format to load
     - Zip-bomb caps — 64 entries, 4 MB archive, 1 MB per .py file (eight path parts at most), 64 KB manifest; sizes counted from bytes actually read
     - Entry names never used as paths — manifest entry field is a map key; ../ in an entry name or the manifest has nowhere to go
-    - Manifest-only read for disclosure — Showing what a plugin may do never touches the code that would do it
+    - Checked before it can be installed — The install dialogs read the file into memory once and check its manifest off the main thread, grammars included; Install appears after that and installs the same copy. No plugin code runs to show what a plugin may do
   - Manifest validation is total `RARE` — Any problem is a refusal with a reason; nothing about a plugin is repaired
     - Id must be a safe path segment — ^[a-z0-9][a-z0-9._-]{2,63}$, re-checked by the store because the id becomes a directory
     - Display strings sanitised — Control, format (bidi overrides), surrogate and private-use code points stripped; name capped at 40 chars
