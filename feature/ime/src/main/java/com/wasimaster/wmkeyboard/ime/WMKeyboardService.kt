@@ -5779,7 +5779,11 @@ open class WMKeyboardService : InputMethodService() {
         // Marks the network activity log's rows made while incognito is on,
         // whether the switch or the field turned it on.
         serviceScope.launch {
-            _uiState.map { it.incognitoOn }.distinctUntilChanged().collect { NetLog.incognito = it }
+            _uiState.map { it.incognitoOn }.distinctUntilChanged().collect {
+                NetLog.incognito = it
+                // Nor are the address book's capitals written there.
+                suggestionEngine?.contactCapitalsEnabled = !it
+            }
         }
         // The toolbar's status icons follow their settings (#1453).
         serviceScope.launch {
@@ -7088,6 +7092,7 @@ open class WMKeyboardService : InputMethodService() {
                 blockOffensiveWords = _uiState.value.settings.suggestionStrip.blockOffensiveWords
                 skipAllCapsAutocorrect = _uiState.value.settings.correction.skipAllCaps
                 dictionaryCapitalsEnabled = _uiState.value.settings.correction.dictionaryCapitals
+                contactCapitalsEnabled = !_uiState.value.incognitoOn
                 dictionaryCapitals = loadDictionaryCapitals()
                 dictionarySpellings = loadDictionarySpellings()
                 bundledCapitals = loadBundledCapitals()
@@ -30243,7 +30248,7 @@ open class WMKeyboardService : InputMethodService() {
                             cursor.getString(nameColumn)?.let { names.add(it) }
                         }
                     }
-                    ContactNames.fromNames(names)
+                    ContactNames.fromNames(names, withCapitals = true)
                 }.getOrDefault(ContactNames.EMPTY)
             }
             contactNames = loaded

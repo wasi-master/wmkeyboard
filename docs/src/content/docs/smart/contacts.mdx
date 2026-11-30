@@ -34,6 +34,14 @@ Turn on **Suggest contact names** and start typing a contact's first or last nam
 
 The Bangla phonetic (Avro) layout is the exception. While you're composing a romanized buffer there, the strip is the Bengali candidate list and nothing else, so contact names, contact emails and app names aren't offered as completions. The name chaining still works: finish a name and the next part of it is still offered as the next word, because that path runs before the Bengali one takes over.
 
+### A name typed in small letters
+
+Since 0.6.8, with **Suggest contact names** on, a contact's name that you type in small letters gets its capitals when the word is corrected: `zayd mckay` becomes "Zayd McKay". A name that is also a word in one of your word lists stays as you typed it, so a contact called Will or Mark doesn't change "will" or "mark". The spellings in Android's dictionary, the ones a spelling dictionary accepts, and a word you added in small letters also stay small, and your own capitals win when they differ from the contact's.
+
+A name saved all in capitals or all in small letters doesn't count, because it doesn't show where the capitals go. When a name is saved in several ways, the most common spelling is used, and it doesn't change from day to day. Backspace right after puts the small letters back, and the keyboard then leaves that name alone for as long as it remembers the undo.
+
+This needs autocorrect, and follows the **Capitals from the word list** switch (see [Autocorrect](/smart/autocorrect/#options)). It's off in password fields and in incognito mode, and in every other place autocorrect doesn't run.
+
 ### Contact email completion
 
 Turn on **Suggest contact emails** and type the start of an address anywhere in ordinary text. Two characters are enough to trigger it, and a single letter deliberately isn't, or one keystroke would dump the whole address book onto the strip. The strip offers matching full addresses from your contacts, ranked above everything else in the strip.

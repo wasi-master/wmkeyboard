@@ -1335,6 +1335,13 @@ class SuggestionEngine(
     var dictionaryCapitalsEnabled: Boolean = true
 
     /**
+     * Whether a contact's capitals may be written ([contactCapital]), on top
+     * of [dictionaryCapitalsEnabled]. The IME turns it off in incognito.
+     */
+    @Volatile
+    var contactCapitalsEnabled: Boolean = true
+
+    /**
      * Every cased spelling of the loaded word lists whose language writes its
      * capitals as letters of their own, by language id
      * ([DictionaryCapitals.spellingsOf]). Klingon's `qaH` and `QaH` are two
@@ -7443,10 +7450,33 @@ class SuggestionEngine(
             // choice of case: it is how a lone "i" got learned the one time
             // its capital was held back, and from then on it outvoted the
             // list's "I" for good.
-            own != null && own != lower -> own.takeIf { it == listed }
-            else -> listed ?: asked(systemWordCases[lower])
+            own != null && own != lower -> own.takeIf { it == listed || it == contactCapital(lower) }
+            else -> listed ?: asked(systemWordCases[lower]) ?: contactCapital(lower)
         }
         return spelling?.takeIf { it != lower }
+    }
+
+    /**
+     * The capitals the user's contacts write [lower] with ("McKay"), or null.
+     *
+     * The last one asked, after the lists and Android's dictionary, since a
+     * name in the address book is the weakest of the three: nothing says the
+     * word typed is that person. So it counts only for a word nothing writes
+     * in small letters, no list, no row of Android's dictionary, no spelling
+     * checker and no word the user added themselves. A contact called Will or
+     * Mark leaves "will" and "mark" alone. One taken back once stays back
+     * while the undo is remembered, whichever way the name is saved.
+     */
+    private fun contactCapital(lower: String): String? {
+        if (!dictionaryCapitalsEnabled || !contactCapitalsEnabled) return null
+        // The index files names the common way, so a Turkish `İsmail` is
+        // under the key its capital folds to rather than under `ismail`.
+        val saved = contacts.capitalsOf(if (turkicCase) TurkicCase.capitalized(lower).lowercase() else lower)
+        val spelling = saved.firstOrNull()?.takeIf { it.lowered() == lower } ?: return null
+        if (inDictionaries(lower) || spellAccepted(lower)) return null
+        if (userLexicon.isAddedByHand(lower) && userLexicon.displayOf(lower) == null) return null
+        if (saved.any { correctionStats.penalty(lower, it) != CorrectionStats.Penalty.NONE }) return null
+        return spelling
     }
 
     /**

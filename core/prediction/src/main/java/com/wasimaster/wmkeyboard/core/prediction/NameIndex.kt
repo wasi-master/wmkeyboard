@@ -18,6 +18,7 @@ class NameIndex private constructor(
     private val words: Map<String, Word>,
     private val nextMap: Map<String, List<String>>,
     private val trie: WordSource,
+    private val capitals: Map<String, List<String>>,
 ) {
 
     private data class Word(val display: String, val count: Int)
@@ -32,6 +33,19 @@ class NameIndex private constructor(
 
     /** The source capitalization of an indexed [word] (lowercase), or null. */
     fun displayOf(word: String): String? = words[word]?.display
+
+    /**
+     * The spellings of [word] (lowercase) the names use that say where its
+     * capitals go, best first, or none. Only an index built with
+     * `withCapitals` has any. A spelling all in capitals ("OMAR") or all in
+     * small letters ("omar") says nothing about how the name is written, so
+     * neither is here, and nor is one with a digit in it.
+     *
+     * The commonest spelling leads. Between two that are equally common it is
+     * always the same one whatever order the names came in, so a name saved
+     * as both "McKay" and "Mckay" does not change from one load to the next.
+     */
+    fun capitalsOf(word: String): List<String> = capitals[word].orEmpty()
 
     /**
      * Indexed words starting with [prefix] (lowercase), most common first.
@@ -51,13 +65,33 @@ class NameIndex private constructor(
     fun nextWords(previous: String): List<String> = nextMap[previous].orEmpty()
 
     companion object {
-        val EMPTY = NameIndex(emptyMap(), emptyMap(), PackedTrie.EMPTY)
+        val EMPTY = NameIndex(emptyMap(), emptyMap(), PackedTrie.EMPTY, emptyMap())
 
         private val SEPARATORS = Regex("[\\s,.()\\[\\]/_-]+")
 
-        fun fromNames(names: Iterable<String>): NameIndex {
+        /** Whether [spelling] tells a capital from a small letter; see [capitalsOf]. */
+        private fun showsCapitals(spelling: String): Boolean {
+            var upper = false
+            var lower = false
+            var at = 0
+            while (at < spelling.length) {
+                val cp = spelling.codePointAt(at)
+                if (Character.isDigit(cp)) return false
+                if (Character.isUpperCase(cp)) upper = true
+                if (Character.isLowerCase(cp)) lower = true
+                at += Character.charCount(cp)
+            }
+            return upper && lower
+        }
+
+        /**
+         * The index over [names]. [withCapitals] also keeps how each word is
+         * capitalised, for [capitalsOf].
+         */
+        fun fromNames(names: Iterable<String>, withCapitals: Boolean = false): NameIndex {
             val words = HashMap<String, Word>()
             val next = HashMap<String, HashMap<String, Word>>()
+            val spellings = HashMap<String, HashMap<String, Int>>()
             for (name in names) {
                 val parts = name.split(SEPARATORS)
                     .map { it.trim { c -> !WordContext.isWordChar(c) } }
@@ -66,6 +100,9 @@ class NameIndex private constructor(
                 for (part in parts) {
                     val key = part.lowercase()
                     words.merge(key, Word(part, 1)) { old, _ -> Word(old.display, old.count + 1) }
+                    if (withCapitals && showsCapitals(part)) {
+                        spellings.getOrPut(key) { HashMap() }.merge(part, 1, Int::plus)
+                    }
                     previous?.let { prev ->
                         next.getOrPut(prev) { HashMap() }
                             .merge(key, Word(part, 1)) { old, _ -> Word(old.display, old.count + 1) }
@@ -82,6 +119,11 @@ class NameIndex private constructor(
                     followers.values.sortedByDescending { it.count }.map { it.display }
                 },
                 trie,
+                spellings.mapValues { (_, counts) ->
+                    counts.entries
+                        .sortedWith(compareByDescending<Map.Entry<String, Int>> { it.value }.thenBy { it.key })
+                        .map { it.key }
+                },
             )
         }
     }

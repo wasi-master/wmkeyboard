@@ -38,4 +38,36 @@ class ContactNamesTest {
         assertTrue(contacts.complete("a", limit = 5).isEmpty())
         assertTrue(contacts.contains("work"))
     }
+
+    @Test fun onlySpellingsThatShowTheirCapitalsAreKept() {
+        val contacts = ContactNames.fromNames(
+            listOf("Zayd McKay", "OMAR ali", "R2D2 Droid", "o'brien", "Siân O'Brien"),
+            withCapitals = true,
+        )
+        assertEquals(listOf("Zayd"), contacts.capitalsOf("zayd"))
+        assertEquals(listOf("McKay"), contacts.capitalsOf("mckay"))
+        assertEquals(listOf("O'Brien"), contacts.capitalsOf("o'brien"))
+        assertEquals(listOf("Siân"), contacts.capitalsOf("siân"))
+        assertTrue(contacts.capitalsOf("omar").isEmpty())
+        assertTrue(contacts.capitalsOf("ali").isEmpty())
+        assertTrue(contacts.capitalsOf("r2d2").isEmpty())
+        assertTrue(contacts.capitalsOf("nobody").isEmpty())
+    }
+
+    @Test fun anIndexBuiltWithoutCapitalsHasNone() {
+        assertTrue(ContactNames.fromNames(listOf("Zayd McKay")).capitalsOf("mckay").isEmpty())
+    }
+
+    @Test fun aNameSavedTwoWaysReadsTheSameInAnyOrder() {
+        val names = listOf("Ann McKay", "Bob Mckay", "Cy Mckay", "Dee MCKAY", "Eve mckay")
+        assertEquals(
+            listOf("Mckay", "McKay"),
+            ContactNames.fromNames(names, withCapitals = true).capitalsOf("mckay"),
+        )
+        val tied = listOf("Ann McKay", "Bob Mckay")
+        val forward = ContactNames.fromNames(tied, withCapitals = true).capitalsOf("mckay")
+        val backward = ContactNames.fromNames(tied.reversed(), withCapitals = true).capitalsOf("mckay")
+        assertEquals(listOf("McKay", "Mckay"), forward)
+        assertEquals(forward, backward)
+    }
 }

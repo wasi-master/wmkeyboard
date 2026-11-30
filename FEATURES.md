@@ -2712,6 +2712,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Display names split into component words and indexed
     - Next part of the same contact's name offered as the following word — "Wasi" chains to "Mollik" the way a learned bigram would
     - Contact and app words are never autocorrected away
+    - A name typed in small letters takes the contact's capitals (`mckay` to McKay) — asked after the lists' and Android's capitals, only for a word no list, platform row, spelling dictionary or hand-added word writes small; commonest spelling, ties settled the same way every load; all-caps and all-small names ignored; any remembered undo holds it back; follows "Capitals from the word list", off in incognito
     - Index dropped the instant the setting is turned off
   - Contact email completion `RARE` — Whole addresses completed from their local part
     - Addresses kept as single tokens, not split on @ . -
