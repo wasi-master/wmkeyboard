@@ -23,10 +23,10 @@ import kotlin.concurrent.withLock
 object NextWordModel {
 
     /**
-     * Whether the setting is offered at all. False until the committed
-     * libwmllama builds carry the search: without it the switch would
-     * download a model and do nothing. Turn it on with the rebuilt libraries,
-     * with the search rows, the docs and the models' credits. Time
+     * Whether the setting is offered at all. The libwmllama builds committed
+     * since 2026-11-30 carry the search, but it has not run in the keyboard
+     * yet. Turn it on with the search rows, the docs and the models' credits
+     * in the same change. Time
      * SmolLM2-360M at typing pace first: it has only run back to back.
      */
     val offered: Boolean = false
