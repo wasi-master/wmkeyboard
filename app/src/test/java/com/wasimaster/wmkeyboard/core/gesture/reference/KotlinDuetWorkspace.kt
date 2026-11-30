@@ -53,6 +53,12 @@ class KotlinDuetWorkspace {
     /** Tokens that must at least have started before this one may. */
     val mustBeBegun = IntArray(MAX_TOKENS)
 
+    /** `earlyOpen[t * MAX_TOKENS + j]`: the charge for `t` giving a letter while `j` is open. */
+    val earlyOpen = FloatArray(MAX_TOKENS * MAX_TOKENS)
+
+    /** The same while `j` has not begun. */
+    val earlyUnbegun = FloatArray(MAX_TOKENS * MAX_TOKENS)
+
     /**
      * `tapHi[tap * MAX_TOKENS + swipe]`: the last sample of that swipe its
      * letters before the tap may sit on — the tap's moment along the swipe,

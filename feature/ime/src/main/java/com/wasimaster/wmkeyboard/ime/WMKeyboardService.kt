@@ -2244,6 +2244,20 @@ open class WMKeyboardService : InputMethodService() {
     private var barsTouched = 0
 
     /**
+     * Under [TwoThumbWordEnd.LIFT], the last thumb has lifted off the open
+     * two-thumb word and its final read is still running: the word is over,
+     * and whatever comes next starts after it ([endLiftedWord]).
+     */
+    private var liftEnds = false
+
+    /**
+     * How many letters [composing] held when the first thumb of this touch
+     * landed. Under [TwoThumbWordEnd.LIFT] those are a word of their own, and
+     * only what is typed past them joins a swipe ([lettersBeforeTouch]).
+     */
+    private var lettersAtTouch = 0
+
+    /**
      * The space the all-thumbs-up pause just typed after [AllUpSpace.word]
      * (#747), while a letter may still take it back: one whose thumb landed
      * inside the retraction window, and which carries the word on towards one
@@ -2377,6 +2391,8 @@ open class WMKeyboardService : InputMethodService() {
                 duetJob?.cancel()
                 duetWord.clear()
                 allUpArmed = false
+                liftEnds = false
+                lettersAtTouch = 0
                 reopenedWord = null
                 // The word the chip would split is over (#832).
                 duetSplit = null
@@ -12810,6 +12826,8 @@ open class WMKeyboardService : InputMethodService() {
         // No finger outlives the window it was on (#743).
         keysTouched = false
         barsTouched = 0
+        liftEnds = false
+        lettersAtTouch = 0
         // Nor does a glide preview a stroke left on the strip.
         retireStaleGlidePreview()
         // Nor does a space a letter could take back, or the band over its pause (#747).
@@ -13791,6 +13809,8 @@ open class WMKeyboardService : InputMethodService() {
         duetWord.active && duetShownGeneration != duetGeneration && duetJob?.isActive == true
 
     private fun handleKey(key: Key) {
+        // A word the last lift ended goes in before this key does anything.
+        endLiftedWord()
         // A sum on a number field's keypad takes its keys before anything else
         // sees them: they are the keyboard's, not the field's. See [KeypadSum].
         if (keypadSumTakes(key)) return
@@ -38404,6 +38424,10 @@ open class WMKeyboardService : InputMethodService() {
         shift: ShiftState,
     ): Boolean {
         if (!swipeJoinsWord(state)) return false
+        // Under the lift word end, a word already over and letters from before
+        // this touch are both words of their own.
+        endLiftedWord()
+        splitLettersBeforeTouch(state)
         // A swipe begun straight after an all-thumbs-up space may carry the
         // word before it on (#747), the way a tapped letter may: the word is
         // open again, as typed letters, for the swipe to finish below.
@@ -38636,6 +38660,10 @@ open class WMKeyboardService : InputMethodService() {
         val state = _uiState.value
         if (!glideAllowed(state)) return
         val gesture = state.settings.gesture
+        if (gesture.twoThumbGlide && gesture.twoThumbWordEnd == TwoThumbWordEnd.LIFT) {
+            endWordAtLift()
+            return
+        }
         if (!gesture.twoThumbGlide || gesture.twoThumbWordEnd != TwoThumbWordEnd.ALL_UP) return
         allUpJob?.cancel()
         if (!allUpArmed) return
@@ -38680,6 +38708,80 @@ open class WMKeyboardService : InputMethodService() {
                 if (countdown != null) clearAllUpCountdown(countdown.id)
             }
         }
+    }
+
+    /**
+     * The last thumb lifted under [TwoThumbWordEnd.LIFT]: a word with a swipe
+     * in it is over, and is typed as soon as its last gesture has been read.
+     * A thumb landing meanwhile does not carry it on ([onThumbDown]).
+     *
+     * Letters alone are ordinary typing, and wait for a space. So does a word
+     * Backspace has just reopened, until a gesture adds to it.
+     */
+    private fun endWordAtLift() {
+        if (!duetWord.active || !allUpArmed || liftEnds) return
+        liftEnds = true
+        allUpJob = serviceScope.launch {
+            while (true) {
+                val job = duetJob?.takeIf { it.isActive } ?: break
+                job.join()
+            }
+            endLiftedWord()
+        }
+    }
+
+    /**
+     * Types the word the last lift ended, if it has not been typed yet. Called
+     * once its read is done, and before anything else can add to the word: a
+     * key or a swipe that beat that read belongs to the next word.
+     */
+    private fun endLiftedWord() {
+        if (!liftEnds) return
+        liftEnds = false
+        if (!duetWord.active || composing.isEmpty()) return
+        currentInputConnection?.let(::commitDuet)
+    }
+
+    /**
+     * How many of the letters in [composing] a swipe leaves alone under
+     * [TwoThumbWordEnd.LIFT]: those typed before any finger of this touch
+     * landed. None under the other word ends, or with two-thumb typing off.
+     */
+    private fun lettersBeforeTouch(state: KeyboardUiState): Int {
+        val gesture = state.settings.gesture
+        if (!gesture.twoThumbGlide || gesture.twoThumbWordEnd != TwoThumbWordEnd.LIFT) return 0
+        return lettersAtTouch.coerceIn(0, composing.length)
+    }
+
+    /**
+     * Ends the letters typed before this touch as a word of their own, the way
+     * a glide after typed letters does, and leaves what was tapped while a
+     * thumb was down for the swipe to join: `a` typed and lifted, then a swipe,
+     * is "a" and another word; `y` tapped during the swipe is in its word.
+     */
+    private fun splitLettersBeforeTouch(state: KeyboardUiState) {
+        if (duetWord.active || !composingIsTyped()) return
+        val head = lettersBeforeTouch(state)
+        if (head == 0) return
+        val ic = currentInputConnection ?: return
+        val typed = composing.toString()
+        val touches = composingTouchFrame()?.drop(head)
+        val fixApostrophes = state.settings.autoText.apostrophe
+        if (head == typed.length) {
+            // The new word's own leading space follows, as for any swipe.
+            commitComposing(ic, autocorrect = false, fixApostrophes = fixApostrophes)
+            return
+        }
+        ic.beginBatchEdit()
+        composing = StringBuilder(typed.take(head))
+        updateComposingText(ic)
+        commitComposing(ic, autocorrect = false, fixApostrophes = fixApostrophes)
+        commitGestureLeadingSpace(ic, state)
+        pendingWordSpace = false
+        composing = StringBuilder(typed.drop(head))
+        if (touches != null) composingTouch.addAll(touches)
+        updateComposingText(ic)
+        ic.endBatchEdit()
     }
 
     /**
@@ -38949,6 +39051,10 @@ open class WMKeyboardService : InputMethodService() {
      * still ends.
      */
     internal fun onKeyboardTouch(down: Boolean, onKeys: Boolean = false) {
+        // A word the last lift ended is not letters in front of this touch.
+        if (down && onKeys && !keysTouched) {
+            lettersAtTouch = if (liftEnds || duetWord.active) 0 else composing.length
+        }
         when {
             onKeys -> keysTouched = down
             down -> barsTouched++
@@ -38960,8 +39066,12 @@ open class WMKeyboardService : InputMethodService() {
         if (down) onThumbDown() else onAllThumbsUp()
     }
 
-    /** A thumb landed: a word waiting out its all-up pause carries on instead (#674). */
+    /**
+     * A thumb landed: a word waiting out its all-up pause carries on instead
+     * (#674). A word the lift ended does not, and is typed all the same.
+     */
     private fun onThumbDown() {
+        if (liftEnds) return
         allUpJob?.cancel()
         allUpJob = null
         // The band goes with the pause it showed (#747).
@@ -39340,13 +39450,17 @@ open class WMKeyboardService : InputMethodService() {
         keyWidthPx: Float,
     ): List<GlideToken>? {
         if (!swipeJoinsWord(state)) return null
+        // The letters in front of this touch that are no part of its word.
+        val before = if (liftEnds) composing.length else lettersBeforeTouch(state)
         val word = when {
-            duetWord.active -> duetWord.copy()
-            composingIsTyped() ->
-                DuetWord().takeIf { it.seed(composing, composingTouchFrame(), keys, keyWidthPx) } ?: return null
+            duetWord.active && !liftEnds -> duetWord.copy()
+            composingIsTyped() && before < composing.length ->
+                DuetWord().takeIf {
+                    it.seed(composing.substring(before), composingTouchFrame()?.drop(before), keys, keyWidthPx)
+                } ?: return null
             // A new word whose first strokes overlap (#871): both thumbs'
             // strokes from the start, not one until the other lifts.
-            composing.isEmpty() && liveDuetStrokes.size > 1 -> DuetWord()
+            before == composing.length && liveDuetStrokes.size > 1 -> DuetWord()
             else -> return null
         }
         // The whole word: every stroke still down, this one among them, in

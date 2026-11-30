@@ -713,7 +713,8 @@ pub extern "system" fn Java_com_wasimaster_wmkeyboard_core_prediction_Prediction
 /// (kind 1, its whole path); their points run on in `xs`, `ys` and `ts`,
 /// `tokenSizes[i]` of them for token `i`. `duet` is `[orderSlackMs,
 /// tapWindowMs, tapSigma, tapNearRadius, tapMaxCost, tapRepeatCost,
-/// samplesPerKey, minSamples]`. The result is shaped as `glideDecode`'s.
+/// samplesPerKey, minSamples, orderLimitMs, orderCost]`. The result is
+/// shaped as `glideDecode`'s.
 #[no_mangle]
 #[allow(clippy::too_many_arguments)]
 pub extern "system" fn Java_com_wasimaster_wmkeyboard_core_prediction_PredictionNative_duetDecode(
@@ -741,7 +742,7 @@ pub extern "system" fn Java_com_wasimaster_wmkeyboard_core_prediction_Prediction
             return throw_state(env, "wm-engine: a full glide tuning");
         };
         let d = doubles(env, &duet_values)?;
-        if d.len() < 8 {
+        if d.len() < 10 {
             return throw_state(env, "wm-engine: a full duet tuning");
         }
         let duet = Duet {
@@ -753,6 +754,8 @@ pub extern "system" fn Java_com_wasimaster_wmkeyboard_core_prediction_Prediction
             tap_repeat_cost: d[5] as f32,
             samples_per_key: d[6] as f32,
             min_samples: d[7] as i32,
+            order_limit_ms: d[8] as i64,
+            order_cost: d[9] as f32,
         };
         let token_kinds = ints(env, &token_kinds)?;
         let token_sizes = ints(env, &token_sizes)?;

@@ -2831,6 +2831,8 @@ internal fun TypingGlideSettings(
                                 stringResource(R.string.typing_two_thumb_word_end_space_label),
                             TwoThumbWordEnd.ALL_UP to
                                 stringResource(R.string.typing_two_thumb_word_end_all_up_label),
+                            TwoThumbWordEnd.LIFT to
+                                stringResource(R.string.typing_two_thumb_word_end_lift_label),
                         ),
                         selected = twoThumbWordEnd,
                         onChange = { scope.launch { repository.setGestureTwoThumbWordEnd(it) } },

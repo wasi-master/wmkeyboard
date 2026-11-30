@@ -264,6 +264,7 @@ internal object NativeGlide {
             doubleArrayOf(
                 orderSlackMs.toDouble(), tapWindowMs.toDouble(), tapSigma.toDouble(), tapNearRadius.toDouble(),
                 tapMaxCost.toDouble(), tapRepeatCost.toDouble(), samplesPerKey.toDouble(), minSamples.toDouble(),
+                orderLimitMs.toDouble(), orderCost.toDouble(),
             )
         }
         return candidates(

@@ -49,13 +49,18 @@ internal object TwoThumbKit {
         backspace: TwoThumbBackspace = TwoThumbBackspace.CURRENT,
         spaceFirst: Boolean = false,
         joinFirst: Boolean = false,
+        lift: Boolean = false,
     ): KeyboardSettings {
         val base = KeyboardSettings(
             learnFromTyping = false,
             gesture = GestureSettings(
                 twoThumbGlide = twoThumb,
                 backspaceUndoesGlide = undo,
-                twoThumbWordEnd = if (allUp) TwoThumbWordEnd.ALL_UP else TwoThumbWordEnd.SPACE,
+                twoThumbWordEnd = when {
+                    lift -> TwoThumbWordEnd.LIFT
+                    allUp -> TwoThumbWordEnd.ALL_UP
+                    else -> TwoThumbWordEnd.SPACE
+                },
                 twoThumbPauseMs = PAUSE_MS.toInt(),
                 // One pause for every word, as before #747 split it.
                 twoThumbTapPauseMs = PAUSE_MS.toInt(),

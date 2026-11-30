@@ -191,10 +191,12 @@ internal class DuetWord {
         val unclocked = tokens.indices.filter { tokens[it] is GlideToken.Tap && tokens[it].tStart == 0L }
         if (start > 0L && unclocked.isNotEmpty()) {
             // Typed before the swipe began, so they come before it, each in
-            // its own turn: spaced wider than the decoder's simultaneity slack.
+            // its own turn: spaced past where the decoder lets one gesture
+            // come before another, and never ahead of the gesture before.
             unclocked.forEachIndexed { order, i ->
                 val tap = tokens[i] as GlideToken.Tap
-                val t = start - (unclocked.size - order) * UNCLOCKED_SPACING_MS
+                val spaced = start - (unclocked.size - order) * UNCLOCKED_SPACING_MS
+                val t = maxOf(spaced, if (i > 0) tokens[i - 1].tStart + 1 else 1L)
                 tokens[i] = GlideToken.Tap(tap.x, tap.y, t)
             }
         }
@@ -306,7 +308,7 @@ internal class DuetWord {
     }
 
     private companion object {
-        /** Spacing for typed letters with no clock, wider than the decoder's order slack. */
-        const val UNCLOCKED_SPACING_MS = 150L
+        /** Spacing for typed letters with no clock, past the decoder's order slack and limit together. */
+        const val UNCLOCKED_SPACING_MS = 400L
     }
 }

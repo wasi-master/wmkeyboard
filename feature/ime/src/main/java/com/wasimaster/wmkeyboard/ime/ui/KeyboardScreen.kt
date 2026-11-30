@@ -573,6 +573,7 @@ import com.wasimaster.wmkeyboard.core.settings.ToolboxPageSizeRange
 import com.wasimaster.wmkeyboard.core.settings.ToolboxSettings
 import com.wasimaster.wmkeyboard.core.settings.ToolboxSort
 import com.wasimaster.wmkeyboard.core.settings.ToolboxFolder
+import com.wasimaster.wmkeyboard.core.settings.TwoThumbWordEnd
 import com.wasimaster.wmkeyboard.core.settings.folderById
 import com.wasimaster.wmkeyboard.core.settings.folderToolKey
 import com.wasimaster.wmkeyboard.core.settings.isFolderToolId
@@ -22521,6 +22522,9 @@ private fun KeyRows(
     val twoThumbTarget = state.captureTarget()
     val twoThumbOn = gesture.twoThumbGlide && !state.typingTestActive &&
         (state.panel == PanelMode.NONE || (twoThumbTarget != null && twoThumbTarget != CaptureTarget.WORD_SPELL))
+    // Under the lift word end a held key is how a letter overlaps the other
+    // thumb's swipe, so no hold there is a thumb resting (#737).
+    val thumbsRest = rememberUpdatedState(gesture.twoThumbWordEnd != TwoThumbWordEnd.LIFT)
     // Multi-finger swipes (#647): the letters, and since #712 the keys under a
     // tool whose own box has them (the translator, a search, a note), never a
     // typing test. The bindings are read live inside the loop, and so is the
@@ -23337,6 +23341,7 @@ private fun KeyRows(
                         onCapitalFlick = { key -> stampedOnKey(shiftChordKey(key) ?: key) },
                         anotherLetterFrom = { cell, at -> liveRects.value.anotherLetterFrom(cell, at) },
                         restGate = restGate,
+                        thumbsRest = { thumbsRest.value },
                     )
                     return@pointerInput
                 }
@@ -27096,6 +27101,12 @@ private suspend fun PointerInputScope.twoThumbGlide(
     anotherLetterFrom: (cell: Rect, origin: Offset) -> (Float, Float) -> Boolean,
     /** Resting fingers, shared with the keys' long press (#737). */
     restGate: RestGate,
+    /**
+     * Whether a long hold through the other thumb's input is a thumb resting.
+     * Not under the lift word end: there it types its letter, and the word
+     * stays open until that finger lifts too.
+     */
+    thumbsRest: () -> Boolean,
 ) {
     val strokes = HashMap<PointerId, ThumbStroke>()
     // When each half of the board last tapped, for that thumb's cooldown.
@@ -27214,7 +27225,7 @@ private suspend fun PointerInputScope.twoThumbGlide(
                         // (#737) types nothing: consuming its lift is what tells
                         // the key so. The keys the loop owns (space, delete, the
                         // chords) keep their lifts, as they keep their strokes.
-                        if (!stroke.owned &&
+                        if (!stroke.owned && thumbsRest() &&
                             isRestingThumb(stroke.still, stroke.heldThrough, change.uptimeMillis - stroke.downAt)
                         ) {
                             change.consume()
@@ -27355,7 +27366,7 @@ private suspend fun PointerInputScope.twoThumbGlide(
             // RESTING_HOLD_MS. Anything that changes that (a new finger, a
             // resting one moving off its key) calls it off at the next event.
             val rest = strokes.values.filterNot { it.ignored }
-            val allResting = !allUpSent && rest.isNotEmpty() &&
+            val allResting = thumbsRest() && !allUpSent && rest.isNotEmpty() &&
                 rest.all { !it.owned && !it.swiping && it.still && it.heldThrough }
             if (!allResting) {
                 restPing?.cancel()

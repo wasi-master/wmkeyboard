@@ -112,13 +112,18 @@ class KotlinDuetBeam(
             }
         }
         val slack = duet.orderSlackMs
+        val orderCost = duet.orderCost * (1.0 / tuning.shapeWeight).toFloat()
         for (i in 0 until count) {
             var mustDone = 0
             var mustBegun = 0
             for (j in 0 until count) {
                 if (j == i) continue
-                if (ws.tEnd[j] + slack < ws.tStart[i]) mustDone = mustDone or (1 shl j)
-                if (ws.tStart[j] + slack < ws.tStart[i]) mustBegun = mustBegun or (1 shl j)
+                val afterEnd = ws.tStart[i] - ws.tEnd[j] - slack
+                val afterStart = ws.tStart[i] - ws.tStart[j] - slack
+                if (afterEnd > duet.orderLimitMs) mustDone = mustDone or (1 shl j)
+                if (afterStart > duet.orderLimitMs) mustBegun = mustBegun or (1 shl j)
+                ws.earlyOpen[i * MT + j] = if (afterEnd > 0) afterEnd.toFloat() / 100f * orderCost else 0f
+                ws.earlyUnbegun[i * MT + j] = if (afterStart > 0) afterStart.toFloat() / 100f * orderCost else 0f
             }
             ws.mustBeDone[i] = mustDone
             ws.mustBeBegun[i] = mustBegun
@@ -363,6 +368,7 @@ class KotlinDuetBeam(
         val minFrequency = walker.frequencyAtRank(tuning.vocabularyRank)
         val weight = tuning.shapeWeight
         val eligible = IntArray(count)
+        val early = FloatArray(count)
 
         ws.reset()
         for (slot in 0 until SLOTS) {
@@ -454,6 +460,7 @@ class KotlinDuetBeam(
                 if (ws.mustBeDone[t] and done.inv() != 0) continue
                 if (ws.mustBeBegun[t] and begun.inv() != 0) continue
                 if (ws.isSwipe[t] && freeSlot < 0) continue
+                early[eligibleCount] = earlyCharge(t, count, done, openMask, ws)
                 eligible[eligibleCount++] = t
             }
             val lastTok = ws.lastTok[s]
@@ -522,7 +529,7 @@ class KotlinDuetBeam(
                     if (ws.isSwipe[t] || !ws.near[t * kc + key]) continue
                     ws.loadScratch(s)
                     if (!placeTapAmongOpen(t, ws)) continue
-                    val childSettled = settled + ws.cost[t * MS * kc + key]
+                    val childSettled = settled + ws.cost[t * MS * kc + key] + early[e]
                     val bound = head - weight * (childSettled + openFloors(ws))
                     if (bound < floor - EPS) continue
                     val id = ws.push(
@@ -548,12 +555,13 @@ class KotlinDuetBeam(
                         ws.scratchKey[freeSlot] = key
                         ws.scratchMin[freeSlot] = 1
                         ws.scratchFloor[freeSlot] = first
-                        val bound = head - weight * (settled + openFloors(ws))
+                        val childSettled = settled + early[e]
+                        val bound = head - weight * (childSettled + openFloors(ws))
                         if (bound < floor - EPS) continue
                         val id = ws.push(
                             node = child, parent = s, viaLabel = label, letterCp = codePoint,
                             lastTok = t, lastKey = key, length = length + 1, done = done,
-                            settled = settled, bound = bound,
+                            settled = childSettled, bound = bound,
                         )
                         if (id < 0) break
                     }
@@ -587,6 +595,20 @@ class KotlinDuetBeam(
             }
         }
         return floor
+    }
+
+    /**
+     * What it costs token [t] to give a letter now, ahead of every token the
+     * clock puts before it that has not given all of its own.
+     */
+    private fun earlyCharge(t: Int, count: Int, done: Int, openMask: Int, ws: KotlinDuetWorkspace): Float {
+        var charge = 0f
+        for (j in 0 until count) {
+            val bit = 1 shl j
+            if (j == t || done and bit != 0) continue
+            charge += if (openMask and bit != 0) ws.earlyOpen[t * MT + j] else ws.earlyUnbegun[t * MT + j]
+        }
+        return charge
     }
 
     /**

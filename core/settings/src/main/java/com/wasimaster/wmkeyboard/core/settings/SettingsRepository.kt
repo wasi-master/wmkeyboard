@@ -1658,8 +1658,14 @@ enum class ShiftGlideMode { WORD, LETTER }
  * finger has been down for [GestureSettings.twoThumbPauseMs]. The pause is
  * what lets the thumbs take turns inside one word (issue #674), and what lets
  * a word of taps alone end the same way (#676).
+ *
+ * [LIFT] is FUTO Keyboard's model: only gestures that overlap are one word.
+ * A word with a swipe in it is typed as the last finger lifts, with no pause
+ * and no space to take back, and letters tapped before any of its fingers
+ * landed are a word of their own. Taps alone are ordinary typing. A key held
+ * while the other thumb swipes is a letter of the word, however long the hold.
  */
-enum class TwoThumbWordEnd { SPACE, ALL_UP }
+enum class TwoThumbWordEnd { SPACE, ALL_UP, LIFT }
 
 /**
  * What Backspace does to a two-thumb word (#1188), apart from ordinary

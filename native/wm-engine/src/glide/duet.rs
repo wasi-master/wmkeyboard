@@ -38,6 +38,11 @@ pub struct Duet {
     pub tap_repeat_cost: f32,
     pub samples_per_key: f32,
     pub min_samples: i32,
+    /// How far past the slack a token may still come before one the clock
+    /// puts ahead of it; further than this the clock is final.
+    pub order_limit_ms: i64,
+    /// Charge for that, in nats per 100 ms past the slack.
+    pub order_cost: f32,
 }
 
 impl Default for Duet {
@@ -51,6 +56,8 @@ impl Default for Duet {
             tap_repeat_cost: 1.2,
             samples_per_key: 6.0,
             min_samples: 8,
+            order_limit_ms: 300,
+            order_cost: 2.0,
         }
     }
 }
@@ -100,6 +107,10 @@ pub struct DuetWorkspace {
     end_key: Vec<bool>,
     must_be_done: [i32; MT],
     must_be_begun: [i32; MT],
+    /// `[t * MT + j]`: the charge for `t` giving a letter while `j` is open.
+    early_open: [f32; MT * MT],
+    /// The same while `j` has not begun.
+    early_unbegun: [f32; MT * MT],
     tap_hi: Vec<i32>,
     tap_lo: Vec<i32>,
     loop_scan: LoopScan,
@@ -152,6 +163,8 @@ impl Default for DuetWorkspace {
             end_key: Vec::new(),
             must_be_done: [0; MT],
             must_be_begun: [0; MT],
+            early_open: [0.0; MT * MT],
+            early_unbegun: [0.0; MT * MT],
             tap_hi: vec![0; MT * MT],
             tap_lo: vec![0; MT * MT],
             loop_scan: LoopScan::default(),
@@ -451,18 +464,25 @@ impl DuetDecoder {
             }
         }
         let slack = self.duet.order_slack_ms;
+        let order_limit = self.duet.order_limit_ms;
+        let order_cost = self.duet.order_cost * (1.0 / self.tuning.shape_weight) as f32;
+        let early = |ms: i64| if ms > 0 { ms as f32 / 100.0 * order_cost } else { 0.0 };
         for i in 0..count {
             let (mut must_done, mut must_begun) = (0i32, 0i32);
             for j in 0..count {
                 if j == i {
                     continue;
                 }
-                if ws.t_end[j] + slack < ws.t_start[i] {
+                let after_end = ws.t_start[i] - ws.t_end[j] - slack;
+                let after_start = ws.t_start[i] - ws.t_start[j] - slack;
+                if after_end > order_limit {
                     must_done |= 1 << j;
                 }
-                if ws.t_start[j] + slack < ws.t_start[i] {
+                if after_start > order_limit {
                     must_begun |= 1 << j;
                 }
+                ws.early_open[i * MT + j] = early(after_end);
+                ws.early_unbegun[i * MT + j] = early(after_start);
             }
             ws.must_be_done[i] = must_done;
             ws.must_be_begun[i] = must_begun;
@@ -688,6 +708,7 @@ impl DuetDecoder {
         let min_frequency = src.min_frequency;
         let weight = self.tuning.shape_weight;
         let mut eligible = [0usize; MT];
+        let mut early = [0f32; MT];
 
         self.ws.reset();
         for slot in 0..SLOTS {
@@ -804,6 +825,7 @@ impl DuetDecoder {
                 if self.ws.is_swipe[t] && free_slot < 0 {
                     continue;
                 }
+                early[eligible_count] = self.early_charge(t, count, done, open_mask);
                 eligible[eligible_count] = t;
                 eligible_count += 1;
             }
@@ -878,7 +900,7 @@ impl DuetDecoder {
                 }
 
                 // A tap.
-                for &t in eligible.iter().take(eligible_count) {
+                for (&t, &charge) in eligible.iter().zip(&early).take(eligible_count) {
                     if self.ws.is_swipe[t] || !self.ws.near[t * kc + key_u] {
                         continue;
                     }
@@ -886,7 +908,7 @@ impl DuetDecoder {
                     if !self.place_tap_among_open(t) {
                         continue;
                     }
-                    let child_settled = settled + self.ws.cost[t * MS * kc + key_u];
+                    let child_settled = settled + self.ws.cost[t * MS * kc + key_u] + charge;
                     let bound = head - weight * (child_settled + self.ws.open_floors()) as f64;
                     if bound < floor - EPS {
                         continue;
@@ -903,7 +925,7 @@ impl DuetDecoder {
                 // The first letter of a swipe, on its first sample.
                 if free_slot >= 0 {
                     let fs = free_slot as usize;
-                    for &t in eligible.iter().take(eligible_count) {
+                    for (&t, &charge) in eligible.iter().zip(&early).take(eligible_count) {
                         if !self.ws.is_swipe[t] {
                             continue;
                         }
@@ -921,13 +943,14 @@ impl DuetDecoder {
                         self.ws.scratch_key[fs] = key;
                         self.ws.scratch_min[fs] = 1;
                         self.ws.scratch_floor[fs] = first;
-                        let bound = head - weight * (settled + self.ws.open_floors()) as f64;
+                        let child_settled = settled + charge;
+                        let bound = head - weight * (child_settled + self.ws.open_floors()) as f64;
                         if bound < floor - EPS {
                             continue;
                         }
                         if self
                             .ws
-                            .push(child, s as i32, label, code_point, t as i32, key, length + 1, done, settled, bound)
+                            .push(child, s as i32, label, code_point, t as i32, key, length + 1, done, child_settled, bound)
                             .is_none()
                         {
                             break;
@@ -968,6 +991,21 @@ impl DuetDecoder {
         }
         self.ws.children = children;
         floor
+    }
+
+    /// What it costs token `t` to give a letter now, ahead of every token
+    /// the clock puts before it that has not given all of its own.
+    fn early_charge(&self, t: usize, count: usize, done: i32, open_mask: i32) -> f32 {
+        let mut charge = 0f32;
+        for j in 0..count {
+            let bit = 1i32 << j;
+            if j == t || done & bit != 0 {
+                continue;
+            }
+            let table = if open_mask & bit != 0 { &self.ws.early_open } else { &self.ws.early_unbegun };
+            charge += table[t * MT + j];
+        }
+        charge
     }
 
     fn place_tap_among_open(&mut self, t: usize) -> bool {

@@ -23,15 +23,14 @@ import com.wasimaster.wmkeyboard.core.prediction.FuzzyBeamSearch
  * lattice, and the dictionary settles which ones spell words. That is the
  * difference from enumerating candidate orders up front and decoding each.
  *
- * **What keeps the interleavings honest is the clock.** Two tokens that do not
- * overlap in time came in that order and keep it: one thumb is one pointer at
- * a time, so tokens overlap only when two fingers are down, and there is no
- * need to know which thumb made which token. Concretely, with a slack of
- * [Duet.orderSlackMs] for two fingers landing together:
+ * **What keeps the interleavings honest is the clock.** There is no need to
+ * know which thumb made which token, only when each one began and ended. The
+ * clock's order, with a slack of [Duet.orderSlackMs] for two fingers landing
+ * together, is:
  *
- *  - a token may give a letter only once every token that *ended* before it
- *    *started* has given all of its letters;
- *  - and only once every token that started before it has started;
+ *  - a token gives its letters after every token that *ended* before it
+ *    *started* has given all of its own;
+ *  - and after every token that started before it has started;
  *  - a tap that lands while a swipe is open sits where the swipe's own clock
  *    says it was at that moment: the swipe's letters so far must lie before
  *    that point, give or take [Duet.tapWindowMs], and the rest after it. That
@@ -39,6 +38,20 @@ import com.wasimaster.wmkeyboard.core.prediction.FuzzyBeamSearch
  *
  * Two swipes overlapping each other are ordered only by those first two rules;
  * inside the overlap the dictionary decides.
+ *
+ * **The first two rules are a charge, not a wall.** Two thumbs do not land in
+ * letter order: the one whose letter is next often lands while the other is
+ * still on its way. A tap on y 100 ms before the swipe s→a made "say"
+ * unspellable and left "usa" as the only word, whatever the weights said. So
+ * a letter given early costs [Duet.orderCost] nats for each 100 ms the clock
+ * is against it past the slack, and only past [Duet.orderLimitMs] is it
+ * refused. Measured on simulated two-thumb words (about 2,000 of the 3,000
+ * commonest English words, the ones two thumbs share, taking turns and
+ * overlapping by up to 120 ms), the right word came
+ * first 91.5% of the time instead of 81.2% on Colemak and 94.6% instead of
+ * 84.6% on QWERTY, and words that were never offered fell from about 12% to
+ * 1%. With gaps and no overlap it cost 0.4 points or less. Holding taps to
+ * strict order among themselves gave back half the gain and saved nothing.
  *
  * **Why the bound stays admissible.** Every cost is non-negative and an open
  * column's floor is a minimum over its possible completions, so a state's
@@ -90,8 +103,15 @@ class DuetBeam(
         val samplesPerKey: Float = 6f,
         /** Fewest samples a swipe is resampled to. */
         val minSamples: Int = 8,
-    ) {
-    }
+        /**
+         * How far past [orderSlackMs] a token may still give a letter before
+         * one the clock puts ahead of it. Further than this the clock is
+         * final, so a tap well after a swipe never lands inside it.
+         */
+        val orderLimitMs: Long = 300L,
+        /** Charge for that, in nats per 100 ms past the slack. */
+        val orderCost: Float = 2f,
+    )
 
     /**
      * Decodes [tokens] (pixel coordinates, keys [keyWidth] wide) into up to

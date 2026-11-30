@@ -196,6 +196,21 @@ class DuetBeamTest {
         assertEquals("som", started.firstOrNull())
     }
 
+    @Test
+    fun `a thumb landing ahead of its letter still spells the word`() {
+        // y tapped 100 ms before the other thumb begins s→a. The clock alone
+        // says y, s, a; nothing but "usa" fitted that, and "say" was never
+        // offered.
+        val from = sourcesOf(listOf("say" to 900, "usa" to 300))
+        assertEquals("say", decodeFrom(from, tap('y', 0L), swipe("sa", 100L)).firstOrNull())
+    }
+
+    @Test
+    fun `a thumb landing far ahead of its letter keeps the clock's order`() {
+        val from = sourcesOf(listOf("say" to 900))
+        assertFalse("say" in decodeFrom(from, tap('y', 0L), swipe("sa", 500L)))
+    }
+
     // Issue #674: words the thumbs take turns on, with gaps between them.
 
     @Test
