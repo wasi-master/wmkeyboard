@@ -955,11 +955,8 @@ import com.wasimaster.wmkeyboard.core.input.composer.CjkLearning
 import com.wasimaster.wmkeyboard.core.input.composer.CjkUserHistory
 import com.wasimaster.wmkeyboard.core.input.composer.JyutpingSyllables
 import com.wasimaster.wmkeyboard.core.input.composer.PinyinSyllables
-import com.wasimaster.wmkeyboard.core.input.composer.Jianpin
-import com.wasimaster.wmkeyboard.core.input.composer.T9Pinyin
 import com.wasimaster.wmkeyboard.core.input.composer.T9PinyinComposer
 import com.wasimaster.wmkeyboard.core.input.composer.T9ZhuyinComposer
-import com.wasimaster.wmkeyboard.core.input.composer.ZhuyinSyllables
 import com.wasimaster.wmkeyboard.core.input.composer.ZhuyinTones
 import com.wasimaster.wmkeyboard.core.input.composer.CodeTableDictionary
 import com.wasimaster.wmkeyboard.core.input.composer.ConversionDictionary
@@ -28443,6 +28440,21 @@ open class WMKeyboardService : InputMethodService() {
                     loadedCjkTables.remove(packId)
                 }
             }
+            // The pinyin syllable inventory is tiny static reference data (~1.8 KB),
+            // the only bundled CJK asset — segmentation is ready without a download,
+            // though candidates still need the pinyin pack below. T9's digit-code
+            // index, Zhuyin's bopomofo table and Jianpin's initials are derived
+            // from it rather than loaded: the 9-key pad, the 注音 pad and the full
+            // keyboard share one syllable set and one conversion pack.
+            //
+            // Ahead of the pack, whose arrival has the swipe spellings built, and
+            // those are made from both. Built in between, full pinyin's had no
+            // initials, and stayed that way until the pack changed.
+            runCatching {
+                assets.open("dictionaries/pinyin_syllables.txt").bufferedReader().useLines {
+                    PinyinSyllables.install(PinyinSyllables.parse(it))
+                }
+            }
             if (stale("pinyin", "zh")) {
                 CjkDictionaries.pinyin = conversionTable("pinyin", "zh")
                 retryIfEmpty("pinyin", CjkDictionaries.pinyin.isEmpty)
@@ -28512,30 +28524,14 @@ open class WMKeyboardService : InputMethodService() {
             // once Traditional output has asked for its tables; until then
             // [loadHanVariantTables] picks it up itself.
             if (hanVariantTablesRequested) loadHanPhrases()
-            // The pinyin syllable inventory is tiny static reference data (~1.8 KB),
-            // the only bundled CJK asset — segmentation is ready without a download,
-            // though candidates still need the pinyin pack above.
-            runCatching {
-                assets.open("dictionaries/pinyin_syllables.txt").bufferedReader().useLines {
-                    PinyinSyllables.valid = PinyinSyllables.parse(it)
-                }
-            }
-            // T9's digit-code index and Zhuyin's bopomofo table are both derived
-            // from that inventory rather than loaded — the 9-key pad, the 注音 pad
-            // and the full keyboard share one syllable set and one conversion pack.
             // Cantonese has its own inventory: the readings share no syllable set
-            // with Mandarin, so it cannot be derived like the two above. Optional —
+            // with Mandarin, so it cannot be derived from that one. Optional —
             // absent, Jyutping segments nothing and commits the raw roman letters.
             runCatching {
                 assets.open("dictionaries/jyutping_syllables.txt").bufferedReader().useLines {
                     JyutpingSyllables.valid = JyutpingSyllables.parse(it)
                 }
             }
-            T9Pinyin.index = T9Pinyin.buildIndex(PinyinSyllables.valid)
-            ZhuyinSyllables.table = ZhuyinSyllables.buildTable(PinyinSyllables.valid)
-            // Jianpin's initials are derived from the same inventory: `h` stands
-            // for every syllable the inventory starts with h.
-            Jianpin.index = Jianpin.build(PinyinSyllables.valid)
             // Which characters the 通用规范汉字表 lists, and at which level: 25 KB,
             // bundled, so a rare character sinks without any pack.
             if (HanLevels.table.isEmpty) {
@@ -38650,14 +38646,23 @@ open class WMKeyboardService : InputMethodService() {
                     gate.doublePinyin?.let(::ensureDoublePinyinSwipes)
                     // Double Pinyin's is only here to be measured: its swipes
                     // are read by [doublePinyinGlide], not by the engine.
-                    engine?.glideRomanization = gate.phonetic?.let { name ->
+                    val romanization = gate.phonetic?.let { name ->
                         if (name == DOUBLE_PINYIN_GLIDE) {
                             gate.doublePinyin?.let { plan -> doublePinyinSwipes?.takeIf { it.fits(plan) } }?.index
                         } else {
                             romanizedGlides[name]
                         }
                     } ?: RomanizedIndex.EMPTY
-                    val allowed = gate.phonetic != null || !gate.converts
+                    engine?.glideRomanization = romanization
+                    // With no codes to measure, the question would go to the
+                    // word lists, and a second language's could answer it: a
+                    // slide would be a swipe that nothing can read. The build
+                    // asks again when it is done.
+                    val allowed = if (gate.phonetic == DOUBLE_PINYIN_GLIDE) {
+                        !romanization.isEmpty
+                    } else {
+                        gate.phonetic != null || !gate.converts
+                    }
                     // The keyboard opening on a struggling phone re-asks the same
                     // question for the same language and keys; the answer it
                     // had stands until the load eases ([applyDeviceLoad]).
@@ -38674,7 +38679,9 @@ open class WMKeyboardService : InputMethodService() {
                             allowed && engine != null && withContext(Dispatchers.Default) {
                                 engine.glideCoverage(alphabet) >= GlideCoverage.THRESHOLD
                             }
-                            ).also { if (allowed && engine != null) glideCoverageMeasured = measuredKey }
+                            // "Not allowed" is no measurement, and an older
+                            // one must not let it stand once it is allowed.
+                            ).also { glideCoverageMeasured = if (allowed && engine != null) measuredKey else null }
                     }
                     // Nothing of the language's own to decode against — its
                     // word list was never downloaded — so a swipe either

@@ -63,7 +63,7 @@ class DoublePinyinSwipes private constructor(
     /**
      * What [points] may add to the reading, the likeliest first, or nothing
      * when no word's keys explain it. [tuning] is the weights in force; see
-     * [GlideBeam.decode] for the rest. One call at a time, off the main thread.
+     * [GlideBeam.decode] for the rest. Off the main thread.
      */
     @Suppress("LongParameterList")
     fun readings(

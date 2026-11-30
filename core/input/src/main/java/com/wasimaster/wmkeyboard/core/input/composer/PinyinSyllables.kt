@@ -102,4 +102,21 @@ object PinyinSyllables {
         lines.map { it.trim().lowercase() }
             .filter { it.isNotEmpty() && !it.startsWith("#") }
             .toSet()
+
+    /**
+     * Makes [inventory] the one in use, with the tables built from it: the
+     * 9-key pad's codes, Zhuyin's syllables and the initials. They go in first,
+     * so nothing that sees the new set reads the old tables.
+     *
+     * The same syllables read again keep the set already in use. Whatever was
+     * built from it is tied to that very set, and would be built again for
+     * nothing.
+     */
+    fun install(inventory: Set<String>) {
+        if (inventory == valid) return
+        T9Pinyin.index = T9Pinyin.buildIndex(inventory)
+        ZhuyinSyllables.table = ZhuyinSyllables.buildTable(inventory)
+        Jianpin.index = Jianpin.build(inventory)
+        valid = inventory
+    }
 }

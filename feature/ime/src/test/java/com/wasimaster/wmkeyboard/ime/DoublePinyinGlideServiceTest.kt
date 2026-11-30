@@ -78,6 +78,34 @@ class DoublePinyinGlideServiceTest {
         }
     }
 
+    /** Whether glide is ready once the gate has been asked about [composer], with a word list whose letters are all on the keys. */
+    private fun readyAfterGate(composer: Composer, before: Boolean): Boolean {
+        val settings = KeyboardSettings(
+            learnFromTyping = false,
+            cjk = CjkSettings(pinyinDoublePinyin = DoublePinyinScheme.XIAOHE),
+        )
+        val (service, _) = TwoThumbKit.keyboard(settings)
+        seedState(service, glideReadyState(glideReady = before, settings = settings).copy(composer = composer))
+        TwoThumbKit.plantDictionary(service, "hello" to 200, "world" to 150, "keyboard" to 100)
+        WMKeyboardService::class.java.getDeclaredMethod("startGlideReadinessWatcher").apply {
+            isAccessible = true
+            invoke(service)
+        }
+        settle { service.uiState.value.glideReady != before }
+        return service.uiState.value.glideReady
+    }
+
+    @Test
+    fun `the gate is ready on those words for a layout of letters`() {
+        assertEquals(true, readyAfterGate(NoComposer, before = false))
+    }
+
+    @Test
+    fun `the gate is never ready on those words for Double Pinyin with no codes built`() {
+        assertEquals(false, readyAfterGate(PinyinComposer, before = true))
+        assertEquals(false, readyAfterGate(CompactPinyinComposer, before = true))
+    }
+
     @Test
     fun `a 14-key stroke types nothing in full pinyin, though glide was ready for the layout before`() {
         assertEquals("", glided(CompactPinyinComposer, DoublePinyinScheme.OFF))
