@@ -26,6 +26,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.concurrent.atomic.AtomicBoolean
 
 class SmartThingsTest {
 
@@ -128,16 +129,22 @@ class SmartThingsTest {
     @Test
     fun `the backend loads rooms, devices and scenes, polls, and sends a command`() {
         val server = MockWebServer()
+        // The device list is polled all along, so it has to answer with what the command did.
+        val isOff = AtomicBoolean()
         server.dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse {
                 val path = request.path.orEmpty()
+                val lamp = if (isOff.get()) bulb.replace(""""switch":{"value":"on"""", """"switch":{"value":"off"""") else bulb
                 return when {
                     request.getHeader("Authorization") != "Bearer PAT" -> MockResponse().setResponseCode(401).setBody("""{"error":"unauthorized"}""")
                     path == "/locations" -> MockResponse().setBody("""{"items":[{"locationId":"loc1","name":"Flat"}]}""")
                     path == "/locations/loc1/rooms" -> MockResponse().setBody("""{"items":[{"roomId":"room1","name":"Study"},{"roomId":"room2","name":"Hall"}]}""")
-                    path == "/devices?includeStatus=true" -> MockResponse().setBody("""{"items":[$bulb,$shade]}""")
+                    path == "/devices?includeStatus=true" -> MockResponse().setBody("""{"items":[$lamp,$shade]}""")
                     path == "/scenes" -> MockResponse().setBody("""{"items":[{"sceneId":"sc1","sceneName":"Evening","locationId":"loc1"}]}""")
-                    path == "/devices/7b3c-1/commands" -> MockResponse().setBody("""{"results":[{"id":"x","status":"ACCEPTED"}]}""")
+                    path == "/devices/7b3c-1/commands" -> {
+                        isOff.set(true)
+                        MockResponse().setBody("""{"results":[{"id":"x","status":"ACCEPTED"}]}""")
+                    }
                     path == "/devices/7b3c-1/status" -> MockResponse().setBody("""{"components":{"main":{"switch":{"switch":{"value":"off"}},"switchLevel":{"level":{"value":50}}}}}""")
                     path == "/scenes/sc1/execute" -> MockResponse().setBody("""{"status":"success"}""")
                     else -> MockResponse().setResponseCode(404)

@@ -17,6 +17,7 @@ import com.wasimaster.wmkeyboard.core.homeassistant.backend.HomeKind
 import com.wasimaster.wmkeyboard.core.smarthome.BaseBackend
 import com.wasimaster.wmkeyboard.core.smarthome.HomeHttp
 import com.wasimaster.wmkeyboard.core.smarthome.HomeHttpException
+import com.wasimaster.wmkeyboard.core.smarthome.replaceWith
 import com.wasimaster.wmkeyboard.core.smarthome.slug
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
@@ -98,8 +99,7 @@ class SmartThingsBackend(
         }
         setInstance(HaInstance(name = locations.firstOrNull()?.second ?: "SmartThings"))
         val list = SmartThingsMapping.parseScenes(runCatching { get("/scenes") }.getOrDefault("{}"))
-        scenes.clear()
-        list.forEach { scenes["scene.st_" + slug(it.id)] = it }
+        scenes.replaceWith(list.associateBy { "scene.st_" + slug(it.id) })
         loadDevices(rooms)
     }
 
@@ -119,14 +119,15 @@ class SmartThingsBackend(
         val seconds = now() / MS_PER_SECOND.toDouble()
         val entities = LinkedHashMap<String, HaEntity>()
         val entries = ArrayList<HaEntityEntry>()
-        devices.clear()
+        val found = HashMap<String, StDevice>()
         for (d in parsed) {
             for (e in SmartThingsMapping.entities(d, seconds)) {
                 entities[e.entityId] = e
-                devices[e.entityId] = d
+                found[e.entityId] = d
                 entries += HaEntityEntry(e.entityId, areaId = d.roomId, deviceId = d.id)
             }
         }
+        devices.replaceWith(found)
         for ((id, scene) in scenes) {
             entities[id] = SmartThingsMapping.sceneEntity(scene, seconds)
             entries += HaEntityEntry(id)

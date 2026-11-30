@@ -25,6 +25,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.concurrent.atomic.AtomicBoolean
 
 class TuyaTest {
 
@@ -145,19 +146,25 @@ class TuyaTest {
     @Test
     fun `a session lists devices, rooms and scenes, and a command is signed with the token`() {
         val server = MockWebServer()
+        // The device list is polled all along, so it has to answer with what the command did.
+        val isOff = AtomicBoolean()
         server.dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse {
                 val path = request.requestUrl!!.encodedPath
+                val lamp = if (isOff.get()) bulbJson.replace(""""switch_led","value":true""", """"switch_led","value":false""") else bulbJson
                 fun ok(result: String) = MockResponse().setBody("""{"success":true,"result":$result,"t":1}""")
                 return when (path) {
                     "/v1.0/token" -> ok("""{"access_token":"tok","expire_time":7200,"uid":"dev"}""")
-                    "/v1.0/iot-01/associated-users/devices" -> ok("""{"devices":[$bulbJson],"has_more":false}""")
+                    "/v1.0/iot-01/associated-users/devices" -> ok("""{"devices":[$lamp],"has_more":false}""")
                     "/v1.0/devices/bulb1/specifications" -> MockResponse().setBody(bulbSpec)
                     "/v1.0/users/u1/homes" -> ok("""[{"home_id":1,"name":"Flat"}]""")
                     "/v1.0/homes/1/rooms" -> ok("""{"rooms":[{"room_id":10,"name":"Study"}]}""")
                     "/v1.0/homes/1/rooms/10/devices" -> ok("""[{"id":"bulb1"}]""")
                     "/v1.0/homes/1/scenes" -> ok("""[{"scene_id":"sc1","name":"Evening"}]""")
-                    "/v1.0/devices/bulb1/commands" -> ok("true")
+                    "/v1.0/devices/bulb1/commands" -> {
+                        isOff.set(true)
+                        ok("true")
+                    }
                     "/v1.0/devices/bulb1/status" -> ok("""[{"code":"switch_led","value":false}]""")
                     "/v1.0/homes/1/scenes/sc1/trigger" -> ok("true")
                     else -> MockResponse().setResponseCode(404)

@@ -17,6 +17,7 @@ import com.wasimaster.wmkeyboard.core.smarthome.HomeHttp
 import com.wasimaster.wmkeyboard.core.smarthome.HomeJson
 import com.wasimaster.wmkeyboard.core.smarthome.int
 import com.wasimaster.wmkeyboard.core.smarthome.obj
+import com.wasimaster.wmkeyboard.core.smarthome.replaceWith
 import com.wasimaster.wmkeyboard.core.smarthome.slug
 import com.wasimaster.wmkeyboard.core.smarthome.str
 import kotlinx.coroutines.CoroutineScope
@@ -115,8 +116,7 @@ class SwitchBotBackend(
         val list = SwitchBotMapping.parseDevices(get("/devices"))
         setInstance(HaInstance(name = "SwitchBot"))
         val found = runCatching { SwitchBotMapping.parseScenes(get("/scenes")) }.getOrDefault(emptyList())
-        scenes.clear()
-        found.forEach { scenes["scene.sb_" + slug(it.id)] = it }
+        scenes.replaceWith(found.associateBy { "scene.sb_" + slug(it.id) })
         synchronized(byId) {
             val previous = HashMap(byId)
             byId.clear()
@@ -143,14 +143,15 @@ class SwitchBotBackend(
         val seconds = now() / MS_PER_SECOND.toDouble()
         val entities = LinkedHashMap<String, HaEntity>()
         val entries = ArrayList<HaEntityEntry>()
-        devices.clear()
+        val found = HashMap<String, SbDevice>()
         for (d in list) {
             for (e in SwitchBotMapping.entities(d, seconds, assumed)) {
                 entities[e.entityId] = e
-                devices[e.entityId] = d
+                found[e.entityId] = d
                 entries += HaEntityEntry(e.entityId, deviceId = d.id)
             }
         }
+        devices.replaceWith(found)
         for ((id, scene) in scenes) {
             entities[id] = SwitchBotMapping.sceneEntity(scene, seconds)
             entries += HaEntityEntry(id)

@@ -12,6 +12,7 @@ import com.wasimaster.wmkeyboard.core.smarthome.BaseBackend
 import com.wasimaster.wmkeyboard.core.smarthome.HomeHttp
 import com.wasimaster.wmkeyboard.core.smarthome.obj
 import com.wasimaster.wmkeyboard.core.smarthome.parseJson
+import com.wasimaster.wmkeyboard.core.smarthome.replaceWith
 import com.wasimaster.wmkeyboard.core.smarthome.str
 import kotlinx.coroutines.CoroutineScope
 import java.io.IOException
@@ -77,8 +78,7 @@ class OpenHabBackend(
 
     private suspend fun loadAll() {
         val list = OpenHabMapping.parseItems(http.get("${base()}/rest/items?recursive=false", headers()).require())
-        items.clear()
-        list.forEach { items[it.name] = it }
+        items.replaceWith(list.associateBy { it.name })
         runCatching { parseJson(http.get("${base()}/rest/", headers()).require()).obj() }.getOrNull()?.let { root ->
             setInstance(HaInstance(name = "openHAB", version = root.str("version") ?: root.obj("runtimeInfo")?.str("version")))
         }

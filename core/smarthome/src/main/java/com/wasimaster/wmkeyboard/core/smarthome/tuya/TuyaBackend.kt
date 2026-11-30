@@ -21,6 +21,7 @@ import com.wasimaster.wmkeyboard.core.smarthome.bool
 import com.wasimaster.wmkeyboard.core.smarthome.int
 import com.wasimaster.wmkeyboard.core.smarthome.num
 import com.wasimaster.wmkeyboard.core.smarthome.obj
+import com.wasimaster.wmkeyboard.core.smarthome.replaceWith
 import com.wasimaster.wmkeyboard.core.smarthome.slug
 import com.wasimaster.wmkeyboard.core.smarthome.str
 import kotlinx.coroutines.CoroutineScope
@@ -201,8 +202,7 @@ class TuyaBackend(
         }
         rooms = foundRooms
         roomOf = foundRoomOf
-        scenes.clear()
-        scenes.putAll(foundScenes)
+        scenes.replaceWith(foundScenes)
         publishDevices(list)
     }
 
@@ -237,14 +237,15 @@ class TuyaBackend(
         val seconds = now() / MS_PER_SECOND.toDouble()
         val entities = LinkedHashMap<String, HaEntity>()
         val entries = ArrayList<HaEntityEntry>()
-        devices.clear()
+        val found = HashMap<String, TuyaDevice>()
         for (d in list) {
             for (e in TuyaMapping.entities(d, seconds)) {
                 entities[e.entityId] = e
-                devices[e.entityId] = d
+                found[e.entityId] = d
                 entries += HaEntityEntry(e.entityId, areaId = roomOf[d.id], deviceId = d.id)
             }
         }
+        devices.replaceWith(found)
         for ((id, scene) in scenes) {
             entities[id] = TuyaMapping.sceneEntity(scene, seconds)
             entries += HaEntityEntry(id)
