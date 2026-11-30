@@ -5631,7 +5631,7 @@ internal fun SliderSetting(
     steps: Int = 0,
     onChange: (Float) -> Unit,
 ) {
-    val slider = rememberLiveSlider(value, onChange, live = live, preview = preview)
+    val slider = rememberLiveSlider(value, onChange, live = live, preview = preview, readout = display)
     var typing by rememberSaveable { mutableStateOf(false) }
     // The readout is the slider's detent: this row's values are continuous, so
     // the steps the user is actually aiming at are the ones the number they can

@@ -26,6 +26,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
+import kotlin.math.roundToInt
 
 /**
  * [rememberLiveSlider]: who hears about a drag, and when.
@@ -128,17 +129,120 @@ class LiveSliderTest {
         assertEquals("but an edit after it lands", 0.1f, sliderValue, TOLERANCE)
     }
 
+    // ---- a store that is behind (#1631) ----
+
+    /** A slider whose row reads whole numbers, as its store keeps them. */
+    private fun slider(start: Float) = LiveSliderState(start).apply { readout = { "${it.roundToInt()} dp" } }
+
+    private fun LiveSliderState.step(to: Float) {
+        onDrag(to)
+        write()
+    }
+
+    private fun LiveSliderState.letGo(at: Float) {
+        onDrag(at)
+        onRelease()
+    }
+
+    @Test
+    fun `a drag's earlier steps landing after the release don't move the thumb`() {
+        val slider = slider(240f)
+        for (step in listOf(236f, 168f, 120f)) slider.step(step)
+        slider.letGo(75.3f)
+        for (late in listOf(236f, 120f)) {
+            slider.adopt(late)
+            assertEquals(75.3f, slider.value, 0f)
+        }
+        slider.adopt(75f)
+        assertEquals("the store's own rounding of it lands", 75f, slider.value, 0f)
+        slider.adopt(168f)
+        assertEquals("an undo then moves it, even to one of those steps", 168f, slider.value, 0f)
+    }
+
+    @Test
+    fun `steps the store showed during the drag aren't waited for`() {
+        val slider = slider(240f)
+        slider.step(120f)
+        slider.adopt(120f)
+        slider.letGo(120f)
+        slider.adopt(240f)
+        assertEquals(240f, slider.value, 0f)
+    }
+
+    @Test
+    fun `an edit from elsewhere moves the thumb while the store is behind`() {
+        val slider = slider(240f)
+        slider.step(120f)
+        slider.letGo(75f)
+        slider.adopt(30f)
+        assertEquals(30f, slider.value, 0f)
+    }
+
+    @Test
+    fun `a drag back to where it began stays there`() {
+        val slider = slider(240f)
+        slider.step(100f)
+        slider.letGo(240f)
+        slider.adopt(100f)
+        assertEquals(240f, slider.value, 0f)
+        slider.adopt(240f)
+        assertEquals(240f, slider.value, 0f)
+    }
+
+    @Test
+    fun `settling shows a value that was passed over, but not mid-drag`() {
+        val slider = slider(240f)
+        slider.step(120f)
+        slider.letGo(75f)
+        slider.settle()
+        assertEquals("nothing was passed over", 75f, slider.value, 0f)
+
+        slider.step(150f)
+        slider.letGo(90f)
+        slider.adopt(150f)
+        slider.onDrag(60f)
+        slider.settle()
+        assertEquals(60f, slider.value, 0f)
+
+        slider.letGo(60f)
+        slider.adopt(90f)
+        assertEquals(60f, slider.value, 0f)
+        slider.settle()
+        assertEquals(90f, slider.value, 0f)
+    }
+
+    @Test
+    fun `a live slider waits for its last value, and not for ever`() {
+        page(live = true, store = {})
+        dragTo(0.5f, lift = false)
+        compose.mainClock.advanceTimeBy(SLIDER_WRITE_WAIT_MS)
+        compose.waitForIdle()
+        val early = commits.last()
+        compose.onNodeWithTag(SLIDER).performTouchInput {
+            moveTo(Offset(width * 0.75f, centerY))
+            up()
+        }
+        compose.waitForIdle()
+        compose.runOnUiThread { stored = early }
+        compose.waitForIdle()
+        assertEquals(0.75f, sliderValue, TOLERANCE)
+        compose.mainClock.advanceTimeBy(SLIDER_SETTLE_MS + SLIDER_WRITE_WAIT_MS)
+        compose.waitForIdle()
+        assertEquals(early, sliderValue, 0f)
+    }
+
     private var sliderValue = 0f
 
     private fun page(
         live: Boolean = false,
         preview: ((Float) -> Unit)? = null,
+        store: (Float) -> Unit = { stored = it },
     ) {
         compose.setContent {
             slop = LocalViewConfiguration.current.touchSlop
             val slider = rememberLiveSlider(
                 value = stored,
-                onChange = { commits += it; stored = it },
+                onChange = { commits += it; store(it) },
                 live = live,
                 preview = preview,
             )
