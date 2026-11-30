@@ -65002,9 +65002,9 @@ open class WMKeyboardService : InputMethodService() {
      * GIF/sticker/search result) via commitContent.
      *
      * The target field advertises what it takes in EditorInfo, so rather
-     * than guessing per app we offer [MediaMime.candidates] in preference
-     * order and send the first one it accepts — WhatsApp gets a real
-     * sticker, everything else degrades to a plain image on its own. When
+     * than guessing per app we send what [MediaMime.choose] picks out of
+     * it: WhatsApp gets a real sticker, everything else degrades to a
+     * plain image on its own. When
      * nothing matches we try a PNG re-encode (WhatsApp accepts image/png
      * but not image/webp, so a WebP would otherwise never arrive), and
      * only then fall back to [refused], the system clipboard unless the caller
@@ -65022,7 +65022,7 @@ open class WMKeyboardService : InputMethodService() {
     private fun dynStickerFormat(sendMode: MediaSendMode): com.wasimaster.wmkeyboard.core.stickers.dynamic.DynEncoder.Format {
         val accepted = currentInputEditorInfo?.let { EditorInfoCompat.getContentMimeTypes(it).toList() }.orEmpty()
         fun takes(mime: String) = accepted.any { ClipDescription.compareMimeTypes(mime, it) }
-        val chosen = MediaMime.candidates(MediaMime.WEBP, sendMode).firstOrNull(::takes)
+        val chosen = MediaMime.choose(MediaMime.WEBP, sendMode, accepted, ::takes)
         return when {
             chosen == MediaMime.WHATSAPP_STICKER -> com.wasimaster.wmkeyboard.core.stickers.dynamic.DynEncoder.Format.WEBP_STICKER
             MediaMime.animatedGoesAsGif(chosen, fieldTakesGif = takes(MediaMime.GIF)) ->
@@ -65042,7 +65042,7 @@ open class WMKeyboardService : InputMethodService() {
             ?.let { EditorInfoCompat.getContentMimeTypes(it).toList() }
             .orEmpty()
 
-        val chosen = MediaMime.candidates(mimeType, sendMode).firstOrNull { candidate ->
+        val chosen = MediaMime.choose(mimeType, sendMode, accepted) { candidate ->
             accepted.any { ClipDescription.compareMimeTypes(candidate, it) }
         }
         // What the field said it takes, and what we picked out of it. The one

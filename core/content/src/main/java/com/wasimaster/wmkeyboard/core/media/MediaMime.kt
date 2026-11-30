@@ -29,8 +29,8 @@ object MediaMime {
     const val JPEG = "image/jpeg"
 
     /**
-     * MIME types to offer for [mimeType], most preferred first. The caller
-     * picks the first one the target field advertises.
+     * MIME types to offer for [mimeType], most preferred first. [choose]
+     * picks the one that is sent.
      *
      * A sticker MIME may only be offered for bytes that really are WebP —
      * declaring it for a GIF would hand the app a file that doesn't match
@@ -46,8 +46,31 @@ object MediaMime {
         }
 
     /**
+     * Which of [candidates] to send [mimeType] as, into a field that lists
+     * [accepted]; null when it takes none of them. [takes] is the platform's
+     * match (`ClipDescription.compareMimeTypes`) of one type against that list.
+     *
+     * A type the field names beats one that only a wildcard lets in. Telegram
+     * lists `image/webp` and a wildcard for any image, and the wildcard matches
+     * [WHATSAPP_STICKER] too: taken in preference order alone, that read as
+     * WhatsApp's promise to play the animation, and Telegram got an animated
+     * WebP it draws one frame of. WhatsApp names its type, so it still gets
+     * it. A field with nothing but a wildcard names neither, and the order of
+     * preference decides.
+     */
+    fun choose(
+        mimeType: String,
+        mode: MediaSendMode,
+        accepted: List<String>,
+        takes: (String) -> Boolean,
+    ): String? {
+        val offered = candidates(mimeType, mode)
+        return offered.firstOrNull { it in accepted } ?: offered.firstOrNull(takes)
+    }
+
+    /**
      * Whether an animated WebP should go out as a GIF, given what
-     * [candidates] settled on for it ([chosen], null when the field takes
+     * [choose] settled on for it ([chosen], null when the field takes
      * none of them) and whether the field takes GIFs.
      *
      * Only [WHATSAPP_STICKER] is a promise that the animation will play: it

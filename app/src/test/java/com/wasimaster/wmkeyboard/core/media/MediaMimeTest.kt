@@ -3,6 +3,7 @@ package com.wasimaster.wmkeyboard.core.media
 import com.wasimaster.wmkeyboard.core.settings.MediaSendMode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -25,6 +26,36 @@ class MediaMimeTest {
         )
         assertEquals(listOf(MediaMime.WEBP), MediaMime.candidates(MediaMime.WEBP, MediaSendMode.IMAGE))
         assertEquals(listOf(MediaMime.GIF), MediaMime.candidates(MediaMime.GIF, MediaSendMode.STICKER))
+    }
+
+    /** [MediaMime.choose] for a sticker; the platform's wildcard match is a stub off Android. */
+    private fun chooseSticker(vararg accepted: String): String? =
+        MediaMime.choose(MediaMime.WEBP, MediaSendMode.STICKER, accepted.toList()) { mime ->
+            accepted.any { it == mime || it.endsWith("/*") && mime.startsWith(it.removeSuffix("*")) }
+        }
+
+    @Test
+    fun `Telegram's wildcard is not WhatsApp's sticker type, so an animated sticker is a GIF there`() {
+        // What Telegram 13.3.1 lists.
+        val chosen = chooseSticker("image/gif", "image/*", "image/jpg", "image/png", "image/webp")
+        assertEquals(MediaMime.WEBP, chosen)
+        assertTrue(MediaMime.animatedGoesAsGif(chosen, fieldTakesGif = true))
+    }
+
+    @Test
+    fun `WhatsApp names its sticker type and gets it`() {
+        val chosen = chooseSticker(
+            "image/gif", "video/x.looping_mp4", "image/jpeg", "image/jpg", "image/png", "image/webp.wasticker",
+        )
+        assertEquals(MediaMime.WHATSAPP_STICKER, chosen)
+        assertFalse(MediaMime.animatedGoesAsGif(chosen, fieldTakesGif = true))
+    }
+
+    @Test
+    fun `a field that names neither type goes by the order of preference`() {
+        assertEquals(MediaMime.WHATSAPP_STICKER, chooseSticker("image/*"))
+        assertEquals(MediaMime.WEBP, chooseSticker("image/gif", "image/webp"))
+        assertNull(chooseSticker("image/gif", "image/png"))
     }
 
     @Test
