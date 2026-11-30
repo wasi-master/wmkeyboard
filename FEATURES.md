@@ -69,6 +69,8 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - All-caps typed gives an all-caps suggestion
     - Leading capital preserved
     - Emails committed verbatim — A candidate containing @ skips case matching so the address isn't corrupted
+  - Capitals from the word list — A word written with the capital its list gives it, in the strip, after a swipe, and for a typed word when Autocorrect is on; a word listed both ways has none
+    - Capitals a list has by mistake are ignored — Ordinary words it holds only as capitals (Polish `PAN`, English `ALSO-RANS`), and the English possessives of 2,966 ordinary words (`Separation's`); `Apple's`, `NASA's`, `Marvel's` and every possessive not among them keep theirs (#1359)
 - **Autocorrect** — Silent replacement on space/enter, gated by a likelihood ratio
   - Confidence gate `uncommon` — Top candidate must outscore the runner-up by a user-set factor
     - Slider 1.5-10, default 4 — Reads directly as a likelihood ratio between the top two candidates

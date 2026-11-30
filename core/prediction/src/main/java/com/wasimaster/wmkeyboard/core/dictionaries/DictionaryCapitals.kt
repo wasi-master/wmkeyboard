@@ -35,6 +35,11 @@ object DictionaryCapitals {
      * words against the first 3,000 of the language's counted list and
      * keeping the ones that are words or interjections there, not
      * abbreviations (`OK`, `FBI`, `USA` and `TV` stay capitals).
+     *
+     * English's also has every ordinary word read out of the rest of its
+     * lists' capitals-only words (#1359): `ALSO-RANS` in the American and
+     * Canadian lists, `FAFF`, `PIC` and `AW` in the British and Australian
+     * ones, `BOSSIES` and `NUTRITIOUSNESS` in all four.
      */
     private val LOWER_CASE_WORDS: Map<String, Set<String>> = mapOf(
         "pl" to setOf("pan", "oh", "ej", "um"),
@@ -49,12 +54,19 @@ object DictionaryCapitals {
         "sl" to setOf("oh", "aha"),
         "pt" to setOf("ias", "uh"),
         "tr" to setOf("ee"),
-        "en" to setOf("erm"),
+        "en" to setOf(
+            "erm", "adust", "also-rans", "aw", "bossies", "bumph", "cagy", "condoler", "edacious", "educing",
+            "faff", "gambade", "hacek", "knurs", "lawks", "nutritiousness", "ohed", "pic", "scuts", "twirp",
+            "unclose",
+        ),
     )
 
     /** Whether [key] is a lower-case word of [languageId] whatever its list's capitals say. */
-    fun writtenLowerCase(languageId: String, key: String): Boolean =
-        LOWER_CASE_WORDS[languageId.substringBefore('_')]?.contains(key) == true
+    fun writtenLowerCase(languageId: String, key: String): Boolean {
+        val language = languageId.substringBefore('_')
+        return LOWER_CASE_WORDS[language]?.contains(key) == true ||
+            (language == "en" && EnglishPossessives.isOrdinary(key))
+    }
 
     /**
      * A shape is a bit per character, set where that character is a capital.

@@ -7,6 +7,7 @@ import com.wasimaster.wmkeyboard.core.prediction.UserLexicon
 import com.wasimaster.wmkeyboard.core.transliteration.BengaliPhoneticIndex
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
@@ -132,6 +133,58 @@ class DictionaryCapitalsTest {
         assertEquals("FBI", engine.shouldAutocorrect("fbi"))
         assertEquals(true, DictionaryCapitals.writtenLowerCase("pl", "pan"))
         assertEquals(false, DictionaryCapitals.writtenLowerCase("en", "pan"))
+    }
+
+    /** An English engine over [words], spelled as a downloaded list spells them. */
+    private fun downloadedEnglish(vararg words: String, lexicon: UserLexicon = UserLexicon(null)): SuggestionEngine {
+        val (folded, capitals) = fold(*words)
+        val list = PackedTrie.of(folded.filterNotNull().distinct().map { it to 100 })
+        return SuggestionEngine(list, BengaliPhoneticIndex(emptyList()), lexicon).apply {
+            primaryLanguageId = "en"
+            dictionaryCapitals = mapOf("en" to capitals!!)
+        }
+    }
+
+    /** #1359: AOSP lists `separation` small and `Separation's` only with a capital. */
+    @Test fun aPossessiveOfAnOrdinaryWordStaysSmall() {
+        val engine = downloadedEnglish(
+            "separation", "Separation's", "ultimatum", "ULTIMATUM's", "ALSO-RANS", "NUTRITIOUSNESS",
+        )
+        assertEquals("separation's", engine.displayOf("separation's"))
+        assertEquals("ultimatum's", engine.displayOf("ultimatum's"))
+        assertEquals("also-rans", engine.displayOf("also-rans"))
+        assertEquals("nutritiousness", engine.displayOf("nutritiousness"))
+        assertNotEquals("Separation's", engine.shouldAutocorrect("separation's"))
+        assertNotEquals("ALSO-RANS", engine.shouldAutocorrect("also-rans"))
+    }
+
+    /** The names written the same way keep theirs, whether or not their base is listed in capitals. */
+    @Test fun aPossessiveOfANameKeepsItsCapital() {
+        val engine = downloadedEnglish(
+            "apple", "Apple", "Apple's", "NASA", "NASA's", "john", "John", "John's", "iPhone", "iPhone's",
+            "may", "May", "May's", "marvel", "Marvel's", "musk", "Musk's", "surrey", "Surrey's", "UK",
+        )
+        for (name in listOf("Apple's", "NASA's", "John's", "iPhone's", "May's", "Marvel's", "Musk's", "Surrey's", "UK")) {
+            assertEquals(name, engine.displayOf(name.lowercase()))
+        }
+    }
+
+    /** A capital the user pinned on such a possessive is theirs, and a name of the user's own stays one. */
+    @Test fun aPossessivesOwnCapitalIsKept() {
+        val lexicon = UserLexicon(null).apply { addWord("Separation's") }
+        assertEquals(
+            "Separation's",
+            downloadedEnglish("separation", "Separation's", lexicon = lexicon).displayOf("separation's"),
+        )
+    }
+
+    /** The possessives are English's: nothing else about the word, or another language, is asked. */
+    @Test fun onlyEnglishPossessivesAreAnswered() {
+        assertEquals(true, DictionaryCapitals.writtenLowerCase("en", "separation's"))
+        assertEquals(true, DictionaryCapitals.writtenLowerCase("en_gb", "damage's"))
+        assertEquals(false, DictionaryCapitals.writtenLowerCase("en", "separation"))
+        assertEquals(false, DictionaryCapitals.writtenLowerCase("en", "'s"))
+        assertEquals(false, DictionaryCapitals.writtenLowerCase("de", "separation's"))
     }
 
     /** Polish `si` is się far oftener than the acronym SI the list also holds. */

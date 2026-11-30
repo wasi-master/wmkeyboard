@@ -987,7 +987,7 @@ private fun wordsTheListsHold(
     // What the keyboard would write once the copy is gone: as listSpelling
     // reads it, the downloaded list's capital, then the bundled one's.
     fun writtenAs(langId: String, key: String): String =
-        if (!listCapitals || !shipped(langId)) {
+        if (!listCapitals || !shipped(langId) || DictionaryCapitals.writtenLowerCase(langId, key)) {
             key
         } else {
             capitalsOf(langId).firstNotNullOfOrNull {
