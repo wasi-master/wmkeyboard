@@ -80,7 +80,7 @@ The libraries come from two places:
 | The Chewing engine for Zhuyin | `libwmchewing.so` |
 | Firefox Translations (Bergamot), the on-device translation engine | `libwmbergamot.so` |
 | Chinese and Japanese handwriting without Google | `libwmzinnia.so` |
-| On-device AI with any GGUF model (llama.cpp) | `libwmllama.so`, `libwmllama_v82.so`, `libwmllama_i8mm.so` |
+| On-device AI with any GGUF model, and the larger next-word model (llama.cpp) | `libwmllama.so`, `libwmllama_v82.so`, `libwmllama_i8mm.so` |
 | llama.cpp on Adreno GPUs | `libwmllama_opencl.so` |
 | llama.cpp on Mali, Xclipse and PowerVR GPUs | `libwmllama_vulkan.so` |
 | The built-in document scanner | `libwmdocscan.so` |
@@ -134,6 +134,10 @@ The Storage row takes every kind of file, so it is the one to use for a folder o
 A handwriting model is made of two or three files, which Google publishes for ML Kit to fetch: a small recogniser spec, the recogniser itself (shared by every language in one script) and, for most languages, a word list. **Get the files** lists them per language. Leave them as `.zip` files, loose or zipped together; the import checks each against the SHA-1 checksum ML Kit ships with. Once every file a language needs is in, its model installs the way a download would, through ML Kit itself, and the import answers ML Kit's requests for those files from the phone. Files that arrive before the rest of their set are kept until it is complete. The import needs no network and no internet permission. On the offline build the recogniser also needs its feature library, `libdigitalink.so`, read out of ML Kit's `digital-ink-recognition` `.aar`. Files imported before it are kept, the report says the library is what's missing, and the model installs as soon as the library is imported.
 
 Files are recognised by name, which is the name they are published under. Renaming one (a browser adding `(1)` to a second download, for instance) makes it unrecognisable, and the report says so rather than guessing. The exception is a `.so` library, Google's gesture library or a feature library, which is also told by its checksum.
+
+### Larger next-word models
+
+A [larger next-word model](/smart/suggestions/#a-larger-next-word-model) is one `.gguf` file: `SmolLM2-135M-Q4_K_M.gguf`, `gpt2.Q4_K_M.gguf` or `SmolLM2-360M.Q4_K_M.gguf`. Import it from <SettingsPath path="About / Storage / Import downloaded files" />. Keep its name. A file with both the same name and size as one of these models is installed only if its SHA-256 matches too, because other people publish files with the same names. With any other size, it is treated as an on-device AI model instead. The model also needs the llama.cpp library in the table above, unless the build includes it. Turn on **Larger next-word model** and pick the same model under **Next-word model** to use it.
 
 ## Language packs
 

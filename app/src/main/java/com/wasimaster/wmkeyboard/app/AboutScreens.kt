@@ -453,6 +453,25 @@ private val bundledAttributions: List<Attribution> = buildList {
                 "https://github.com/ggml-org/llama.cpp",
             ),
         )
+        // "Larger next-word model" downloads one of these.
+        add(
+            Attribution(
+                "SmolLM2 135M and 360M",
+                R.string.about_bundled_next_word_model_used,
+                "Copyright Hugging Face; converted to GGUF by ggml-org and mradermacher",
+                "Apache-2.0", "apache-2.0.txt",
+                "https://huggingface.co/collections/HuggingFaceTB/smollm2",
+            ),
+        )
+        add(
+            Attribution(
+                "GPT-2",
+                R.string.about_bundled_next_word_model_used,
+                "Copyright (c) 2019 OpenAI; converted to GGUF by mradermacher",
+                "Modified MIT", "modified-mit-gpt2.txt",
+                "https://github.com/openai/gpt-2",
+            ),
+        )
     }
     // Arm's matrix kernels, compiled into the arm64 builds of llama.cpp,
     // whisper.cpp, MNN and ExecuTorch (through XNNPACK), and its image kernels

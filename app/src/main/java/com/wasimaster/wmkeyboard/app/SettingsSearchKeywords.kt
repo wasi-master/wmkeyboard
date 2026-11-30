@@ -271,6 +271,7 @@ internal val SettingsSearchKeywords: Map<Int, Int> = buildMap {
     put(R.string.typing_inline_autofill_title, R.string.search_kw_typing_inline_autofill)
     put(R.string.typing_inline_emoji_search_title, R.string.search_kw_typing_inline_emoji_search)
     put(R.string.typing_language_detection_title, R.string.search_kw_typing_language_detection)
+    put(R.string.typing_large_next_words_title, R.string.search_kw_typing_large_next_words)
     put(R.string.typing_letter_swipe_action_title, R.string.search_kw_typing_letter_swipe_action)
     put(R.string.typing_octopus_enabled_title, R.string.search_kw_octopus)
     put(R.string.typing_octopus_glide_title, R.string.search_kw_octopus_glide)

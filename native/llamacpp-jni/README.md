@@ -170,9 +170,9 @@ Handles are native pointers as `Long`; 0 means failure.
   leading space as U+0120 (GPT-2, SmolLM2), words in a to z only; 0 from open
   for any other. Close it before its model. The libraries committed since
   2026-11-30 have these three calls. Older ones do not, and `NextWordModel`
-  treats such a library as having no word search. `NextWordModel.offered` is
-  still false: the setting needs its search rows, docs and credits first, and
-  a run in the keyboard.
+  treats such a library as having no word search. The setting is in every build with on-device AI
+  (`NextWordModel.offered`), off by default. It had not run in the keyboard
+  when it was first shown.
 - `nativeTokenize`, `nativeTokenPiece`, `nativeContextSize`,
   `nativeTokensUsed`, `nativeLastReused`, `nativeSystemInfo`.
 

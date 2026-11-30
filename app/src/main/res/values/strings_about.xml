@@ -240,6 +240,7 @@
     <string name="about_pack_waifu2x_used">The upscaler\'s networks, which redraw stickers and photos at a larger size on the CPU or on a Snapdragon NPU, downloaded on demand</string>
     <string name="about_pack_sd15_npu_used">The sticker generator\'s NPU model on Snapdragon 8 Gen 2 and newer, downloaded on demand from Qualcomm</string>
     <string name="about_pack_nsfw_used">The sticker generator\'s picture safety filter, downloaded with its first model</string>
+    <string name="about_bundled_next_word_model_used">A model the larger next-word model setting can use (downloaded separately)</string>
     <string name="about_bundled_llama_cpp_used">The engine that runs GGUF models for on-device AI (native library)</string>
     <string name="about_bundled_whisper_cpp_used">The engine that runs the faster Offline Whisper models on your device, and those models</string>
     <string name="about_bundled_rime_used">The optional RIME engine for Chinese and Cantonese, with LevelDB, yaml-cpp, marisa-trie, OpenCC and Boost</string>

@@ -1,6 +1,7 @@
 package com.wasimaster.wmkeyboard.core.localllm
 
 import android.content.Context
+import com.wasimaster.wmkeyboard.config.BuildConfig
 import com.wasimaster.wmkeyboard.core.modules.FeatureModules
 import com.wasimaster.wmkeyboard.core.settings.LocalLlmBackend
 import java.io.File
@@ -24,12 +25,12 @@ import kotlin.concurrent.withLock
 object NextWordModel {
 
     /**
-     * Whether the setting is offered at all. The libwmllama builds committed
-     * since 2026-11-30 carry the search, but it has not run in the keyboard
-     * yet. Turn it on with the search rows, the docs and the models' credits
-     * in the same change.
+     * Whether the setting is offered at all: in every build with on-device
+     * AI, which has llama.cpp or fetches it. The keyboard reads this for
+     * every field, so it is never [LlamaNative.shipped]: reading that loads
+     * an installed library, for everyone, whatever this setting says.
      */
-    val offered: Boolean = false
+    val offered: Boolean = BuildConfig.ENABLE_LOCAL_LLM
 
     /** The id of the one language the model is asked about. */
     const val LANGUAGE_ID = "en"

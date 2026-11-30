@@ -694,8 +694,8 @@ internal fun TypingCorrectionsSettings(
                 default = SettingsDefaults.suggestionStrip.phraseCompletion,
             ) { scope.launch { repository.setPhraseCompletion(it) } }
         }
-        // Experimental, and left out until the llama.cpp builds have the word
-        // search it runs on (NextWordModel.offered).
+        // Experimental, and left out of a build without on-device AI
+        // (NextWordModel.offered).
         item(visible = NextWordModel.offered, level = SettingLevel.ADVANCED) {
             LargeNextWordsToggle(repository, settings)
         }

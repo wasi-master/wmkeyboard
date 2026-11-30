@@ -103,6 +103,27 @@ Each model has a vocabulary of about twenty thousand words plus four thousand wo
 
 **Re-check the previous word** (<SettingsPath path="Typing / Automatic corrections" />, on) is the model reading backwards. The word you have just typed often shows what the word before it should have been: "I want to by" is fine until "a car" lands. Once the next word is in, the keyboard asks the model about the previous word's other readings, the words the strip had for it at the time, with both sides of the sentence in sight, and it keeps asking as the words after it land, so a reading that two or three later words make obvious is still found. When one fits twenty times better than what stands there, a chip offers it, the same chip the confusable rule uses for "their" and "they're". It never rewrites anything on its own, and it only ever offers a word the strip had already found for the taps you made, so it cannot invent a correction from the sentence alone. When you stop typing for a second with the strip empty, it also reads the last few words together once and offers the one swap among them that fits best, if any clears the same bar; the chip goes away as soon as you type on.
 
+## A larger next-word model
+
+**Larger next-word model** (<SettingsPath path="Typing / Automatic corrections" />, Advanced, off) is experimental. It adds next words from a much larger language model in English. It runs on the phone with llama.cpp, so nothing you type leaves it. It adds to the context model rather than replacing it, and works without it.
+
+Turning it on downloads the model picked under **Next-word model** and, where the build does not already include it, llama.cpp. If [Data saver](/privacy/data-saver/)'s **Downloads** row asks or blocks, it applies here too. Picking another model does not download it: use the button on the row below. That row also stops a download or deletes the model. [Offline imports](/privacy/offline/#larger-next-word-models) covers installing a model from a file.
+
+| Next-word model | Download | Memory in our test | Notes |
+| --- | --- | --- | --- |
+| SmolLM2 135M | 101 MB | about 171 MB | The default, and the one to start with. From Hugging Face, Apache 2.0 |
+| GPT-2 | 113 MB | about 196 MB | From OpenAI, 2019. Less accurate than SmolLM2 135M in our test. OpenAI's Modified MIT licence asks you to say clearly when content was made with GPT-2 |
+| SmolLM2 360M | 271 MB | about 407 MB | A bigger model that needs more memory. It kept up on a mid-range phone, but most of its words were late in a harder test with battery saver on. From Hugging Face, Apache 2.0 |
+
+On 6,365 words from sentences added to Tatoeba after late October 2026, SmolLM2 135M's first guess was right 28.8% of the time, GPT-2's 26.2% and the Large context model's 22.4%. Each model was tested alone, at full precision, with the whole sentence so far. The app uses compressed versions and reads at most the last eight words, so its results may differ. The 360M was not in that test.
+
+- **Your own habits come first.** The model's words come after the ones you often type next and before the context model's. They can be among the suggestions after a space, up to three of them, in lower case and spelled with the letters a to z and apostrophes. Corrections, ranking and phrase suggestions do not use them.
+- **Late words are left out.** The usual suggestions show right away. The model's words join them only if they arrive within a quarter of a second, the sentence has not changed and you have not started the next word. On a Helio G99 phone with battery saver off and a word every 1.5 seconds, SmolLM2 135M typically took 67 ms and the 360M 141 ms. None of the 160 words we timed was late. A word that was shown can stay on the strip while you type its first letters, like any other prediction.
+- **A model that is too slow rests.** After five questions in a row that take over a quarter of a second, the app closes the model until you open another text field.
+- **It does not always run.** It needs English as the current language and **Next-word suggestions** on. It does nothing in password boxes and other fields where the keyboard does not predict, while the keyboard's own power saving is on, while the phone is under heavy load, or on low-end phones. Android's battery saver does not stop it unless you have set it to turn on the keyboard's power saving. If memory runs short, the model closes. If the keyboard is open at the time, the model stays closed until you open another text field.
+
+It uses more battery: two processor cores work after each word. Compute, under AI, does not move it to the GPU or NPU. We have not measured its battery use.
+
 ## How many next words
 
 **Next-word suggestions** (<SettingsPath path="Typing / Suggestions" />, **Words only**) decides what the strip offers after a space, before the first letter of the next word. **Off** leaves the strip empty until you type, so it never guesses ahead of you. **Words only** offers the predictions described above. **Words and punctuation** puts the punctuation marks beside those predictions as well, the marks the [Punctuation chips](#punctuation-chips) row uses, even with that row's own toggle off, so a comma or a full stop after a finished word is one press away. Phrase suggestions and **Words before you type** are their own settings and keep working with this off.
@@ -111,7 +132,7 @@ Each model has a vocabulary of about twenty thousand words plus four thousand wo
 
 | Level | Guessed from | While you type the next word |
 | --- | --- | --- |
-| Fewer | Only what you have typed after this word before, contacts and the context model | One of your own predictions stays on the strip |
+| Fewer | Only what you have typed after this word before, contacts, the larger next-word model if it is on, and the context model | One of your own predictions stays on the strip |
 | Normal | All of the above, then the language's downloaded word pairs and the built-in English pairs | Up to three of your own predictions stay |
 | More | The same sources as Normal | Up to five stay, the downloaded word pairs' guesses among them |
 
@@ -253,6 +274,8 @@ The same two lists are editable from settings, if you would rather not chase the
 | Context model | On |
 | Re-check the previous word | On |
 | Phrase suggestions | Off |
+| Larger next-word model | Off |
+| Next-word model | SmolLM2 135M |
 | Adapt to app tone | On |
 | Suggestion blacklist | Empty |
 | Retype button | Off |
@@ -265,12 +288,13 @@ None of these reach a conversion keyboard. Chinese, Cantonese and Japanese put t
 
 **Remember numbers you type** (off) completes the numbers you type often, the way Samsung's keyboard does. A number of three digits or more that stands on its own is kept when you press space or enter after it, or leave the field. The next time you type its first digits, the strip shows the numbers you've typed that start with them, the most used first, and one tap replaces your digits with the whole number. No space follows it, since a number is as often followed by a full stop as by a word. A number is only one of its own after a space, at the start of the text, or after `+`, `(` or `#`, so the `880` of `+880` counts. Digits stuck to letters (`win10`) and the pieces of a number split by a comma, a colon or a dash (`1,234`, `12:30`, `0171-234`) are left alone. Nothing is kept from a password field, in incognito, or while **Learn from typing** is off. Number and phone fields have no strip at all, so this works in ordinary text fields. The list stays on the phone, holds up to 100 numbers, and is deleted with the other learned data under [Storage](/privacy/data/).
 
-Seven of the rows above aren't in the Suggestions group at all. They live under <SettingsPath path="Typing / Automatic corrections" />, and they're listed here because what they do is change the strip:
+Nine of the rows above aren't in the Suggestions group at all. They live under <SettingsPath path="Typing / Automatic corrections" />, and they're listed here because what they do is change the strip:
 
 - **Space after a suggestion** (on) is described above, and sits with the other spacing rules rather than with the strip.
 - **Block offensive words** (on, and only visible while autocorrect is on) uses the same filtering mechanism as the [suggestion blacklist](/smart/blacklist/) to keep a bundled list of profanity and slurs out of the strip, not only out of autocorrect.
 - **Context-aware suggestions** (on, also only visible while autocorrect is on) reorders the top eight candidates using the words you typed before them: your own learned word pairs and triples, a downloaded n-gram pack if you have one, common English pairs, and words already used in this conversation. It only reorders when there's real evidence to reorder on, so an unfamiliar context keeps the usual order. It never changes which word autocorrect would apply.
 - **Context model**, **Re-check the previous word** and **Phrase suggestions** (the first two on, the third off, all only visible while autocorrect is on) are the neural model described in [The context model](#the-context-model): the sentence-aware next words, the chip that re-reads the word before, and the few-words chip, which also offers phrases you type often without the model.
+- **Larger next-word model** (off, Advanced, and visible whatever autocorrect is set to) adds a downloaded model's next words in English. **Next-word model** shows below it once it's on. See [A larger next-word model](#a-larger-next-word-model).
 - **Adapt to app tone** (on, and visible whatever autocorrect is set to) tilts ranking by where you're typing. Chat-speak like "lol" and "gonna" ranks a little higher in messaging apps and a little lower in email apps and email fields. It's ranking only: no word is ever hidden or blocked, and autocorrect doesn't change. The context model reads the same lists to know where it is.
 
 A physical keyboard can also pick a strip candidate by number without touching the screen (see [Hardware keyboard](/typing/hardware-keyboard/) for how that's bound).
