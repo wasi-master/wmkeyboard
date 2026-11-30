@@ -112,6 +112,7 @@ class AssetLayoutHygieneTest {
         "asset_zh_pinyin",
         "asset_zh_pinyin_clearflow",
         "asset_zh_pinyin_t9",
+        "asset_zh_pinyin_14key",
         // Hebrew with no Shift key: each letter's shifted form, long-press and
         // (bottom row) up-flick is the English letter on its SI-1452 position,
         // for typing English words without switching layouts.

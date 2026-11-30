@@ -1,5 +1,6 @@
 package com.wasimaster.wmkeyboard.core.layout
 
+import com.wasimaster.wmkeyboard.core.input.composer.CompactPinyin
 import com.wasimaster.wmkeyboard.core.input.composer.Kana
 import com.wasimaster.wmkeyboard.core.script.ComposerType
 import com.wasimaster.wmkeyboard.core.script.LanguageRegistry
@@ -245,6 +246,42 @@ class AssetLayoutsTest {
         val column = keys.single { it.action == KeyAction.ReadingColumn }
         assertEquals(3, column.rowSpan)
         assertTrue("，" in column.longPress && "。" in column.longPress)
+    }
+
+    @Test
+    fun `the 14-key pinyin layout puts QWERTY's letters two to a key`() {
+        val board = LayoutFile.decode(
+            layoutFiles.first { it.name == "zh_pinyin_14key.${LayoutFile.FILE_EXTENSION}" }.readText(),
+        )!!.layout
+        assertEquals(AssetLayouts.ZH_PINYIN_14KEY_ID, board.id)
+        assertEquals(ComposerType.COMPACT_PINYIN, board.composer)
+        assertTrue(board.id in LanguageRegistry.byId("zh").layoutIds)
+        assertFalse(board.tabletExpand)
+        val keys = board.layers.values.flatMap { it.rows.flatten() }
+        // The same keys the composer reads, in the same order.
+        val letters = keys.filter { it.label.isNotEmpty() && it.label.all { c -> c in 'A'..'Z' } && it.action == KeyAction.Text }
+        assertEquals(CompactPinyin.GROUPS, letters.map { it.label.lowercase() })
+        for (key in letters) {
+            val set = key.label.lowercase()
+            // A tap types the first letter, and any other is on the hold.
+            assertEquals(set.take(1), key.output)
+            if (set.length == 1) continue
+            assertEquals(set, key.letters)
+            assertEquals(key, key.withLetters(set))
+            assertTrue(key.label, set.all { it.toString() in key.longPress })
+            assertFalse("${key.label}'s corner shows one of its letters", key.longPress.first() in set)
+        }
+        // Every digit can be held for, as on the Pinyin layout's top row.
+        assertEquals(('0'..'9').toList(), letters.flatMap { it.longPress }.filter { it[0].isDigit() }.map { it[0] }.sorted())
+        assertEquals("'", keys.single { it.label == "'词" }.output)
+        assertTrue(keys.none { it.action == KeyAction.Shift })
+        val column = keys.single { it.action == KeyAction.ReadingColumn }
+        assertEquals(3, column.rowSpan)
+        // The rows line up, with the column in the first three of them.
+        val widths = board.layers.values.single().rows.map { row -> row.sumOf { it.width.toDouble() } }
+        assertEquals(widths[0], widths[1] + column.width, 0.001)
+        assertEquals(widths[0], widths[2] + column.width, 0.001)
+        assertEquals(widths[0], widths[3], 0.001)
     }
 
     @Test

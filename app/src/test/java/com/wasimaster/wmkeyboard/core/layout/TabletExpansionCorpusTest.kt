@@ -56,7 +56,7 @@ class TabletExpansionCorpusTest {
 
     @Test
     fun `the corpus is the whole shipped set`() {
-        assertEquals("built-ins plus hand-authored assets", 56 + 1_256, handAuthored.size)
+        assertEquals("built-ins plus hand-authored assets", 56 + 1_257, handAuthored.size)
         assertTrue(
             "converted Keyman grids are missing from the corpus",
             corpus.size - handAuthored.size > 800,
@@ -131,6 +131,8 @@ class TabletExpansionCorpusTest {
                 // Pinyin's shift slot is the '词 syllable separator (#580,
                 // 1969f7090): letters are typed lower case, so no shift to mirror.
                 "zh_pinyin",
+                // Two letters to a key (14键), beside a column three rows tall.
+                "zh_pinyin_14key",
                 // The 천지인 pad (#372): a 12-key keypad with no shift key.
                 "ko_cheonjiin", "ko_10key",
                 // The 나랏글 pad (#599), the same shape.

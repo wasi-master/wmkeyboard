@@ -274,6 +274,9 @@ object AssetLayouts {
     const val ZH_PINYIN_ID = "asset_zh_pinyin"
     const val ZH_PINYIN_CLEARFLOW_ID = "asset_zh_pinyin_clearflow"
     const val ZH_PINYIN_T9_ID = "asset_zh_pinyin_t9"
+
+    /** 14键: QWERTY with two letters to a key, either of which a press can be (`CompactPinyinComposer`). */
+    const val ZH_PINYIN_14KEY_ID = "asset_zh_pinyin_14key"
     const val ZH_ZHUYIN_ID = "asset_zh_zhuyin"
 
     /** Samsung's 12-key Zhuyin pad: ten keys of bopomofo, typed as digits (`T9ZhuyinComposer`). */
