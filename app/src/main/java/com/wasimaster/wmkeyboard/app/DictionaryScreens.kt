@@ -2344,7 +2344,7 @@ internal fun ClipDetectSettings(repository: SettingsRepository, settings: LiveSe
             null
         } else {
             withContext(Dispatchers.Default) {
-                ClipEntities.extract(sample, detects = ClipDetects.compileAll(detects))
+                ClipEntities.extract(sample, detects = ClipDetects.compileAll(detects), wordEndings = true)
                     .filter { it.kind == ClipEntityKind.CUSTOM }
                     .map { "${it.label.orEmpty()}: ${it.value}" }
             }

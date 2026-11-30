@@ -116,6 +116,24 @@ class ClipEntitiesTest {
         assertEquals(listOf("https://example.com/a"), values("see https://example.com/a", ClipEntityKind.URL))
     }
 
+    @Test fun wordEndingsAreLinksInClipsWhenOn() {
+        // #612.
+        val text = "That was it.Is this ok? Fruit such.as apples at 10.am, or call todo.do(1). " +
+            "See notion.so, or cal.name."
+        val clip = listOf(ClipItem(id = 1, text = text, timestamp = 0))
+        fun links(parts: List<ClipEntity>) = parts.filter { it.kind == ClipEntityKind.URL }.map { it.value }
+        assertEquals(emptyList<String>(), links(ClipEntities.byClip(clip)[1L].orEmpty()))
+        ClipLinks.fileEndingsAreLinks = true
+        try {
+            assertEquals(listOf("notion.so", "cal.name"), links(ClipEntities.byClip(clip)[1L].orEmpty()))
+            assertEquals(listOf("notion.so", "cal.name"), links(ClipEntities.entitiesIn(clip)))
+            // Codes, notes' highlights and the rest don't ask for them.
+            assertEquals(emptyList<String>(), links(ClipEntities.extract(text)))
+        } finally {
+            ClipLinks.fileEndingsAreLinks = false
+        }
+    }
+
     @Test fun digitsInsideALinkAreNotAPhoneNumber() {
         val found = ClipEntities.extract("open https://example.com/id/5551234567 now")
         assertEquals(listOf(ClipEntityKind.URL), found.map { it.kind })

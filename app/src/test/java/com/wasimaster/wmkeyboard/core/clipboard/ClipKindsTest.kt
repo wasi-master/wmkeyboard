@@ -48,9 +48,62 @@ class ClipKindsTest {
         try {
             assertEquals("https://bun.sh", ClipLinks.asUrl("bun.sh"))
             assertEquals("https://notes.md", ClipLinks.asUrl("notes.md"))
-            // An ending that is a word, and one that is no domain, stay what they were.
-            assertNull(ClipLinks.asUrl("such.as"))
+            // An ending that is a word, unless asked for, and one that is no domain, stay what they were.
+            assertNull(ClipLinks.asUrl("notion.so"))
             assertNull(ClipLinks.asUrl("notes.txt"))
+        } finally {
+            ClipLinks.fileEndingsAreLinks = false
+        }
+    }
+
+    @Test fun wordEndingsAreLinksOnlyWhenAskedAndOn() {
+        val links = listOf("notion.so", "Notion.so", "cal.is", "my-site.name:8080", "app.example.as")
+        val notLinks = listOf(
+            // A space missed after a full stop, by its capital or by the word before it.
+            "it.Is", "Done.So", "EXAMPLE.IS", "such.as", "That.is", "there.so",
+            // Abbreviations, times and names in code.
+            "e.g.as", "i.am", "10.am", "9.30.am", "a.name", "this.name", "self.name",
+            "notes.txt",
+        )
+        // Off, asking changes nothing.
+        for (text in links + notLinks) assertNull(text, ClipLinks.asUrl(text, wordEndings = true))
+        assertEquals("https://notion.so/x", ClipLinks.asUrl("notion.so/x", wordEndings = true))
+        ClipLinks.fileEndingsAreLinks = true
+        try {
+            for (text in links) assertEquals("https://$text", ClipLinks.asUrl(text, wordEndings = true))
+            for (text in notLinks) assertNull(text, ClipLinks.asUrl(text, wordEndings = true))
+            // With something after it, the old rule: always a link.
+            assertEquals("https://such.as/x", ClipLinks.asUrl("such.as/x"))
+            // Nobody who doesn't ask gets them.
+            for (text in links) assertNull(text, ClipLinks.asUrl(text))
+        } finally {
+            ClipLinks.fileEndingsAreLinks = false
+        }
+    }
+
+    @Test fun aWordLinkIsKeptAsALinkWithoutAPreview() {
+        val store = ClipboardStore(null)
+        assertEquals(ClipKind.TEXT, store.add("cal.is", now = 1000)?.kind)
+        ClipLinks.fileEndingsAreLinks = true
+        try {
+            assertEquals(ClipKind.LINK, store.add("notion.so", now = 2000)?.kind)
+            assertEquals(ClipKind.TEXT, store.add("hunter.as", now = 3000, sensitive = true)?.kind)
+            val edited = store.add("plain", now = 4000)!!
+            assertEquals(ClipKind.LINK, store.editText(edited.id, "cal.name", now = 4500)?.kind)
+            val fetched = store.add("notion.so/page", now = 5000)!!
+            assertEquals(listOf(fetched.id), store.linksNeedingPreview(now = 5500).map { it.id })
+        } finally {
+            ClipLinks.fileEndingsAreLinks = false
+        }
+        // Nor once the setting is off again.
+        assertEquals(listOf("notion.so/page"), store.linksNeedingPreview(now = 5500).map { it.text })
+    }
+
+    @Test fun aPasswordThatLooksLikeAWordLinkIsStillAPassword() {
+        assertEquals(true, ClipSensitivity.looksSecretToKeepOut("Xk9pQ2mw.is"))
+        ClipLinks.fileEndingsAreLinks = true
+        try {
+            assertEquals(true, ClipSensitivity.looksSecretToKeepOut("Xk9pQ2mw.is"))
         } finally {
             ClipLinks.fileEndingsAreLinks = false
         }

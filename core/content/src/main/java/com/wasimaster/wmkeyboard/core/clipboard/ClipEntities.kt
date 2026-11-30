@@ -245,6 +245,11 @@ object ClipEntities {
          * it is not for the main thread.
          */
         detects: List<CompiledClipDetect> = emptyList(),
+        /**
+         * Links ending in a word, such as `notion.so`, count as well while the
+         * user's setting has them on; see [ClipLinks.isBareHost].
+         */
+        wordEndings: Boolean = false,
     ): List<ClipEntity> {
         // Half-open [start, end) spans already spoken for by an earlier, more
         // certain kind.
@@ -286,7 +291,9 @@ object ClipEntities {
         for (match in BARE_URL.findAll(text)) {
             val host = match.groups[1]?.value ?: continue
             val url = trimUrlTail(ClipLinkChain.head(match.value))
-            if (!ClipLinks.isBareHost(host, url.length > host.length)) continue
+            // `todo.do(…)` is a call in code, not an address.
+            val called = text.getOrNull(match.range.last + 1) == '('
+            if (!ClipLinks.isBareHost(host, url.length > host.length, wordEndings && !called)) continue
             claim(ClipEntityKind.URL, url, match.range.first)
         }
         // Links written as the tail of the one before (#612), the way Combine
@@ -363,7 +370,7 @@ object ClipEntities {
             if (item.sensitive) continue
             val text = item.text.take(MAX_SCANNED_CHARS)
             val whole = text.trim()
-            for (entity in extract(text, item.id, phoneFormats, detects)) {
+            for (entity in extract(text, item.id, phoneFormats, detects, wordEndings = true)) {
                 if (entity.value == whole) continue
                 if (seen.add(sameKey(entity))) found += entity
             }
@@ -412,7 +419,7 @@ object ClipEntities {
             if (!item.kind.isTextual || item.sensitive) continue
             val text = item.text.take(MAX_SCANNED_CHARS)
             val whole = text.trim()
-            val found = extract(text, item.id, phoneFormats, detects)
+            val found = extract(text, item.id, phoneFormats, detects, wordEndings = true)
                 .filter { it.value != whole }
                 .distinctBy(::sameKey)
                 // By kind, then where in the clip, so a run of links lists in the order written (#612).

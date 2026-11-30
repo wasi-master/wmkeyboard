@@ -67339,7 +67339,7 @@ open class WMKeyboardService : InputMethodService() {
      */
     fun onClipboardOpenLink(item: com.wasimaster.wmkeyboard.core.clipboard.ClipItem) {
         if (!isClipboardAccessible() || !item.kind.isTextual || item.sensitive) return
-        val url = ClipLinks.asUrl(item.text) ?: return
+        val url = ClipLinks.asUrl(item.text, wordEndings = true) ?: return
         vibrate()
         val view = Intent(Intent.ACTION_VIEW, Uri.parse(url))
         // Off (#1312), the link goes straight to the browser, with no picker.

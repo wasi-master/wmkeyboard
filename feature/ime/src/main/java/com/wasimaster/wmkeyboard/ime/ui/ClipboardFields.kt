@@ -3455,7 +3455,7 @@ private fun ClipHoldPopup(
     } else null
     val image = item.kind == ClipKind.IMAGE
     // Not a secret's: the panel never shows one's text, and the browser would.
-    val link = item.kind.isTextual && !item.sensitive && ClipLinks.asUrl(item.text) != null
+    val link = item.kind.isTextual && !item.sensitive && ClipLinks.asUrl(item.text, wordEndings = true) != null
     // The first address in the clip, the whole clip included (gap list item 26).
     val email = remember(item.text, item.kind, item.sensitive) {
         if (item.kind.isTextual && !item.sensitive) ClipEntities.emailIn(item.text) else null
@@ -3650,7 +3650,7 @@ private fun ClipNoteHoldPopup(
             onQr = act { callbacks.actions.onQr(item) },
             onWebSearch = if (hold.webSearch) act { callbacks.actions.onSearch(item, false) } else null,
             onWikipedia = if (hold.wikipedia) act { callbacks.actions.onSearch(item, true) } else null,
-            onOpenLink = if (ClipLinks.asUrl(item.text) != null) act { callbacks.actions.onOpenLink(item) } else null,
+            onOpenLink = if (ClipLinks.asUrl(item.text, wordEndings = true) != null) act { callbacks.actions.onOpenLink(item) } else null,
             onComposeEmail = email?.let { address -> act { callbacks.actions.onComposeEmail(address) } },
             onExtractParts = extractParts,
         ),

@@ -66,7 +66,7 @@ object NoteLinks {
             }
             String(chars)
         }
-        val rest = ClipEntities.extract(plain, 0L, phoneFormats, detects)
+        val rest = ClipEntities.extract(plain, 0L, phoneFormats, detects, wordEndings = true)
             .filter { part -> part.kind != ClipEntityKind.URL || written.none { part.start >= it.start && part.start < it.end } }
             .map { it.copy(sourceText = text) }
         val links = written.map { ClipEntity(ClipEntityKind.URL, it.url, 0L, text, it.start, it.end) }
@@ -155,5 +155,5 @@ object NoteLinks {
 
     /** Whether [url] is a web address, by the same rules a clip's links are found with. */
     private fun isWeb(url: String): Boolean =
-        ClipEntities.extract(url).any { it.kind == ClipEntityKind.URL && it.start == 0 }
+        ClipEntities.extract(url, wordEndings = true).any { it.kind == ClipEntityKind.URL && it.start == 0 }
 }

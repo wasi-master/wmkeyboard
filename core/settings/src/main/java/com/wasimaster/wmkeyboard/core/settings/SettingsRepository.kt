@@ -9894,8 +9894,10 @@ data class ClipboardSettings(
     val detects: List<com.wasimaster.wmkeyboard.core.clipboard.ClipDetect> = emptyList(),
     /**
      * A web address that ends like a file, `bun.sh` or `notes.md`, is a link
-     * with nothing after it (#612). Off by default, where it is read as a
-     * file name; see [com.wasimaster.wmkeyboard.core.clipboard.ClipLinks.fileEndingsAreLinks].
+     * with nothing after it (#612), and so is one that ends in a word,
+     * `notion.so`, where the clipboard offers links. Off by default, where
+     * they are read as a file name and as words; see
+     * [com.wasimaster.wmkeyboard.core.clipboard.ClipLinks.fileEndingsAreLinks].
      */
     val fileEndingLinks: Boolean = false,
     /**

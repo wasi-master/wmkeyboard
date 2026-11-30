@@ -2607,7 +2607,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Detection order URL → code → phone, overlapping spans lose — A URL's digits would otherwise read as a phone number
     - A fragment that is the whole clip is dropped — That clip's own card already pastes it
     - Clips masked as sensitive are never scanned
-    - File-like endings as links — clipboard.fileEndingLinks, default off: bun.sh or notes.md needs something after it unless on (ClipLinks.FILE_ENDINGS); word-like endings (.is, .name) always do
+    - File-like endings as links — clipboard.fileEndingLinks, default off: bun.sh or notes.md needs something after it unless on (ClipLinks.FILE_ENDINGS). On, word-like endings (WORD_ENDINGS: notion.so, .is, .name) count on their own too, only where the clipboard offers links, and not after a capital, one letter, a number, an everyday word or before a bracket (it.Is, 10.am, this.name, todo.do()); they never get a preview or make a password less of one
     - The user's own detects run off the main thread, 1 s each a clip (ClipPatternGuard); one that runs over is left out until it is changed or switched back on
   - One-time-code extraction `RARE`
     - Keyword-anchored only — Token must sit within 40 chars of otp/passcode/verification/2fa/pin/code…

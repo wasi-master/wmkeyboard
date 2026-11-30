@@ -342,17 +342,34 @@ object ClipLinks {
 
     /**
      * Real endings that are as often a word's, or a name's in code: `such.as`
-     * with its space missed, `item.name`. These always need something after
-     * them, whatever [fileEndingsAreLinks] says.
+     * with its space missed, `item.name`. They need something after them too,
+     * unless [fileEndingsAreLinks] is on, the caller asks for them, and the
+     * address doesn't read as either ([readsAsAddress]).
      */
     internal val WORD_ENDINGS: Set<String> = setOf(
         "so", "name", "ms", "is", "as", "am", "do", "by", "sb",
     )
 
     /**
+     * Everyday words that end a sentence, or start a name in code. One of
+     * these before one of [WORD_ENDINGS] is two words with the space missed
+     * (`it.is`, `such.as`) or code (`this.name`).
+     */
+    private val WORDS_BEFORE: Set<String> = setOf(
+        "he", "she", "it", "we", "you", "they", "me", "him", "her", "us", "them",
+        "this", "that", "these", "those", "such", "same", "self",
+        "who", "what", "which", "where", "when", "why", "how", "here", "there",
+        "be", "is", "are", "am", "was", "were", "do", "does", "did", "done", "can", "will",
+        "as", "by", "in", "on", "to", "up", "out", "so", "not", "no", "yes", "ok", "okay",
+        "now", "then", "too", "well", "else", "etc",
+    )
+
+    /**
      * Whether an address ending in one of [FILE_ENDINGS] is a link on its
-     * own, so `bun.sh` is one, and `notes.md` too (#612). The user's setting,
-     * given by whoever reads it, as the code words of [ClipEntities] are.
+     * own, so `bun.sh` is one, and `notes.md` too (#612). One ending in one of
+     * [WORD_ENDINGS], such as `notion.so`, is a link then too, but only to a
+     * caller that asks for those. The user's setting, given by whoever reads
+     * it, as the code words of [ClipEntities] are.
      */
     @Volatile
     var fileEndingsAreLinks: Boolean = false
@@ -367,14 +384,39 @@ object ClipLinks {
     /**
      * Whether [host], as [BARE_HOST] matched it, ends in a real top-level
      * domain (#612); [hasPath] says something follows it, which an ending in
-     * [WORD_ENDINGS] needs, and one in [FILE_ENDINGS] unless
-     * [fileEndingsAreLinks].
+     * [FILE_ENDINGS] needs unless [fileEndingsAreLinks], and one in
+     * [WORD_ENDINGS] unless [wordEndings] is asked for as well and [host]
+     * [readsAsAddress].
+     *
+     * Ask for [wordEndings] only to offer the user a link. Being one must not
+     * let anything go unasked: a password still reads as a password
+     * ([ClipSensitivity]), and no page is fetched ([isWordLink]).
      */
-    fun isBareHost(host: String, hasPath: Boolean): Boolean {
-        val tld = host.substringBefore(':').substringAfterLast('.').lowercase()
+    fun isBareHost(host: String, hasPath: Boolean, wordEndings: Boolean = false): Boolean {
+        val tld = ending(host).lowercase()
         if (tld in BARE_TLDS) return true
         if (tld !in ClipTlds.ALL) return false
-        return hasPath || tld !in WORD_ENDINGS && (fileEndingsAreLinks || tld !in FILE_ENDINGS)
+        if (hasPath) return true
+        if (tld in WORD_ENDINGS) return wordEndings && fileEndingsAreLinks && readsAsAddress(host)
+        return fileEndingsAreLinks || tld !in FILE_ENDINGS
+    }
+
+    /** [host]'s last label, as written, without its port. */
+    private fun ending(host: String): String = host.substringBefore(':').substringAfterLast('.')
+
+    /**
+     * Whether [host], ending in one of [WORD_ENDINGS], reads as an address
+     * rather than as two words with the space missed, or as code. A sentence
+     * starts with a capital (`it.Is`), a single letter is an initial or a
+     * variable (`e.g.as`, `a.name`), and a number is a time (`10.am`). Then
+     * come [WORDS_BEFORE]. A space missed after any other word, with no
+     * capital, looks just like an address and is taken for one.
+     */
+    private fun readsAsAddress(host: String): Boolean {
+        val ending = ending(host)
+        if (ending.any { it.isUpperCase() }) return false
+        val before = host.substringBefore(':').dropLast(ending.length + 1).substringAfterLast('.')
+        return before.length > 1 && before.any { it.isLetter() } && before.lowercase() !in WORDS_BEFORE
     }
 
     private val URL_REGEX = Regex(
@@ -382,15 +424,31 @@ object ClipLinks {
         RegexOption.IGNORE_CASE,
     )
 
-    /** The clip text as a URL, or null when it isn't a single bare link. */
-    fun asUrl(text: String): String? {
+    /**
+     * The clip text as a URL, or null when it isn't a single bare link. See
+     * [isBareHost] for [wordEndings].
+     */
+    fun asUrl(text: String, wordEndings: Boolean = false): String? {
         val trimmed = text.trim()
         if (trimmed.length > 2048) return null
         val match = URL_REGEX.matchEntire(trimmed) ?: return null
         val host = match.groups[1]?.value
-        if (host != null && !isBareHost(host, match.groups[2] != null)) return null
+        if (host != null && !isBareHost(host, match.groups[2] != null, wordEndings)) return null
         val schemed = trimmed.startsWith("http://", ignoreCase = true) || trimmed.startsWith("https://", ignoreCase = true)
         return if (schemed) trimmed else "https://$trimmed"
+    }
+
+    /**
+     * Whether [text] is just an address ending in one of [WORD_ENDINGS],
+     * whatever [fileEndingsAreLinks] says: one [asUrl] takes only when asked
+     * for those. It can still be two words, so its page is never fetched.
+     */
+    fun isWordLink(text: String): Boolean {
+        val trimmed = text.trim()
+        if (trimmed.length > 2048) return false
+        val match = URL_REGEX.matchEntire(trimmed) ?: return false
+        val host = match.groups[1]?.value ?: return false
+        return match.groups[2] == null && ending(host).lowercase() in WORD_ENDINGS
     }
 
     /** Host without a leading `www.`, for the site label on a link card. */
@@ -703,7 +761,8 @@ class ClipboardStore(
         // and none at all when the user has asked for plain text (#414), or
         // when it is past the hard cap (#1215).
         val html = html?.takeIf { keepRichText && trimmed.length == whole.length && it.fitsHtmlCap() }
-        val isLink = html == null && ClipLinks.asUrl(trimmed) != null
+        // Not a secret for the looser endings: nothing new is made of one.
+        val isLink = html == null && ClipLinks.asUrl(trimmed, wordEndings = !sensitive) != null
         // Re-copying an existing item moves it to the top instead of duplicating.
         // Only in the main clipboard, where copies land (#1542): the same text
         // kept in a named clipboard stays there.
@@ -840,10 +899,13 @@ class ClipboardStore(
     fun latestText(now: Long = System.currentTimeMillis()): String? =
         items(now).firstOrNull { it.kind.isTextual }?.text
 
-    /** Link clips still missing metadata, oldest-first in display order. */
+    /**
+     * Link clips still missing metadata, oldest-first in display order. Never
+     * one that could be two words ([ClipLinks.isWordLink]).
+     */
     @Synchronized
     fun linksNeedingPreview(now: Long = System.currentTimeMillis()): List<ClipItem> =
-        items(now).filter { it.kind == ClipKind.LINK && it.linkPreview == null }
+        items(now).filter { it.kind == ClipKind.LINK && it.linkPreview == null && !ClipLinks.isWordLink(it.text) }
 
     @Synchronized
     fun setLinkPreview(id: Long, preview: LinkPreview) {
@@ -957,7 +1019,7 @@ class ClipboardStore(
         val duplicate = items.firstOrNull { it.id != id && it.kind.isTextual && it.text == trimmed && it.shelf == item.shelf }
         val edited = item.copy(
             text = trimmed,
-            kind = if (ClipLinks.asUrl(trimmed) != null) ClipKind.LINK else ClipKind.TEXT,
+            kind = if (ClipLinks.asUrl(trimmed, wordEndings = !item.sensitive) != null) ClipKind.LINK else ClipKind.TEXT,
             htmlText = null,
             mimeType = "text/plain",
             linkPreview = null,
