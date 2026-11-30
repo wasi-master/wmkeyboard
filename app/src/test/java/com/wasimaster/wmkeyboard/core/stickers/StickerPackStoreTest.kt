@@ -195,6 +195,223 @@ class StickerPackStoreTest {
     }
 
     @Test
+    fun `moving a sticker takes what finds it and what it was made from along`() {
+        val store = store()
+        val from = store.createPack("Cats")!!
+        val to = store.createPack("Dogs")!!
+        val sticker = store.sticker(from, "grumpy", original = byteArrayOf(7))
+        store.writeEditState(sticker.id, StickerEditState(brushPx = 20f), null)
+
+        assertTrue(store.moveSticker(from.id, sticker.id, to.id))
+        assertEquals(sticker, store.pack(to.id)!!.stickers.single())
+        assertNotNull(store.originalFor(sticker.id))
+        assertNotNull(store.editStateFor(sticker.id))
+        // The grid item of the old place names nothing now, and the new one is found.
+        assertNull(store.findByItemId("${StickerPackStore.ITEM_PREFIX}${from.id}_${sticker.id}"))
+        assertEquals(to.id, store.findByItemId(store.searchAsGifItems("").single().id)!!.first.id)
+        assertEquals(to.id, StickerTriggerIndex.build(store.packs()).match("grumpy")!!.hits.single().packId)
+        // And it is all still so after a restart.
+        val later = store()
+        assertTrue(later.fileFor(to.id, later.pack(to.id)!!.stickers.single())!!.isFile)
+        assertNotNull(later.originalFor(sticker.id))
+    }
+
+    @Test
+    fun `a move cut short before the manifest was saved loses nothing`() {
+        val first = store()
+        // Both ways round: the pack the file strayed to is reconciled before or after its own.
+        val cats = first.createPack("Cats")!!
+        val dogs = first.createPack("Dogs")!!
+        val inCats = first.sticker(cats, "grumpy")
+        val inDogs = first.sticker(dogs, "happy")
+        assertTrue(first.fileFor(cats.id, inCats)!!.renameTo(File(first.packDir(dogs.id), inCats.fileName)))
+        assertTrue(first.fileFor(dogs.id, inDogs)!!.renameTo(File(first.packDir(cats.id), inDogs.fileName)))
+
+        val second = store()
+        assertEquals(listOf(inCats), second.pack(cats.id)!!.stickers)
+        assertEquals(listOf(inDogs), second.pack(dogs.id)!!.stickers)
+        assertTrue(second.fileFor(cats.id, inCats)!!.isFile)
+        assertTrue(second.fileFor(dogs.id, inDogs)!!.isFile)
+        assertFalse(File(second.packDir(dogs.id), inCats.fileName).exists())
+    }
+
+    @Test
+    fun `a full pack takes no sticker, moved or copied, and the sticker stays`() {
+        val store = store()
+        val from = store.createPack("Cats")!!
+        val full = store.createPack("Dogs")!!
+        repeat(StickerPackStore.MAX_STICKERS_PER_PACK) { store.addSticker(full.id, webp()) }
+        val sticker = store.sticker(from, "grumpy")
+
+        assertFalse(store.moveSticker(from.id, sticker.id, full.id))
+        assertEquals(0, store.copyStickers(from.id, setOf(sticker.id), full.id))
+        assertEquals(listOf(sticker), store.pack(from.id)!!.stickers)
+        assertTrue(store.fileFor(from.id, sticker)!!.isFile)
+    }
+
+    @Test
+    fun `a move whose manifest cannot be saved is taken back`() {
+        val store = store()
+        val from = store.createPack("Cats")!!
+        val to = store.createPack("Dogs")!!
+        val sticker = store.sticker(from, "grumpy")
+        blockManifest()
+
+        assertFalse(store.moveSticker(from.id, sticker.id, to.id))
+        assertEquals(listOf(sticker), store.pack(from.id)!!.stickers)
+        assertTrue(store.pack(to.id)!!.stickers.isEmpty())
+        assertTrue(store.fileFor(from.id, sticker)!!.isFile)
+    }
+
+    @Test
+    fun `a detached sticker is gone from the packs and its files are not`() {
+        val store = store()
+        val pack = store.createPack("Cats")!!
+        val sticker = store.sticker(pack, "grumpy", original = byteArrayOf(7))
+        val itemId = store.searchAsGifItems("").single().id
+
+        val taken = store.detachSticker(pack.id, sticker.id)!!
+        assertEquals(listOf(taken), store.detachedStickers())
+        assertEquals(0, store.totalStickers())
+        assertNull(store.findByItemId(itemId))
+        assertNull(StickerTriggerIndex.build(store.packs()).match("grumpy"))
+        assertTrue(store.fileFor(pack.id, sticker)!!.isFile)
+        assertNotNull(store.originalFor(sticker.id))
+        // A second delete of it has nothing to do.
+        assertNull(store.detachSticker(pack.id, sticker.id))
+        assertEquals(1, store.detachedStickers().size)
+    }
+
+    @Test
+    fun `undo puts detached stickers back where they were, with everything of theirs`() {
+        val store = store()
+        val pack = store.createPack("Cats")!!
+        val stickers = listOf("one", "two", "three", "four").map { store.sticker(pack, it, original = byteArrayOf(1)) }
+
+        val taken = listOf(stickers[1], stickers[0], stickers[3]).map { store.detachSticker(pack.id, it.id)!! }
+        assertEquals(listOf("three"), store.pack(pack.id)!!.stickers.map { it.name })
+        taken.asReversed().forEach { assertTrue(store.reattachSticker(it)) }
+
+        assertEquals(stickers, store.pack(pack.id)!!.stickers)
+        assertTrue(store.detachedStickers().isEmpty())
+        assertTrue(stickers.all { store.originalFor(it.id) != null })
+        assertEquals("one", StickerTriggerIndex.build(store.packs()).match("one")!!.hits.single().sticker.name)
+        assertEquals(stickers, store().pack(pack.id)!!.stickers)
+        // A second tap on Undo has nothing to do.
+        assertFalse(store.reattachSticker(taken.first()))
+        assertEquals(stickers, store.pack(pack.id)!!.stickers)
+    }
+
+    @Test
+    fun `discarding a detached sticker deletes its files and no one else's`() {
+        val store = store()
+        val from = store.createPack("Cats")!!
+        val to = store.createPack("Dogs")!!
+        val sticker = store.sticker(from, "grumpy", original = byteArrayOf(7))
+        assertEquals(1, store.copyStickers(from.id, setOf(sticker.id), to.id))
+        val copy = store.pack(to.id)!!.stickers.single()
+
+        val taken = store.detachSticker(from.id, sticker.id)!!
+        store.discardSticker(taken)
+        assertFalse(store.fileFor(from.id, sticker)!!.exists())
+        assertNull(store.originalFor(sticker.id))
+        assertFalse(store.reattachSticker(taken))
+        assertTrue(store.fileFor(to.id, copy)!!.isFile)
+        assertNotNull(store.originalFor(copy.id))
+    }
+
+    @Test
+    fun `a reload keeps a detached sticker's files, and a new process sweeps them`() {
+        val store = store()
+        val pack = store.createPack("Cats")!!
+        val sticker = store.sticker(pack, "grumpy", original = byteArrayOf(7))
+        val taken = store.detachSticker(pack.id, sticker.id)!!
+
+        store.reload()
+        assertTrue(store.reattachSticker(taken))
+        assertNotNull(store.originalFor(sticker.id))
+
+        store.detachSticker(pack.id, sticker.id)
+        val later = store()
+        assertEquals(0, later.totalStickers())
+        assertFalse(later.fileFor(pack.id, sticker)!!.exists())
+        assertNull(later.originalFor(sticker.id))
+    }
+
+    @Test
+    fun `a full pack refuses an undo and keeps it for another try`() {
+        val store = store()
+        val pack = store.createPack("Cats")!!
+        val sticker = store.sticker(pack, "grumpy")
+        repeat(StickerPackStore.MAX_STICKERS_PER_PACK - 1) { store.addSticker(pack.id, webp()) }
+        val taken = store.detachSticker(pack.id, sticker.id)!!
+        val filler = (store.addSticker(pack.id, webp()) as StickerAddResult.Added).sticker
+
+        assertFalse(store.reattachSticker(taken))
+        assertTrue(store.fileFor(pack.id, sticker)!!.isFile)
+        store.removeSticker(pack.id, filler.id)
+        assertTrue(store.reattachSticker(taken))
+        assertEquals(sticker, store.pack(pack.id)!!.stickers.first())
+    }
+
+    @Test
+    fun `deleting the pack ends the undo of a sticker from it`() {
+        val store = store()
+        val pack = store.createPack("Cats")!!
+        val sticker = store.sticker(pack, "grumpy", original = byteArrayOf(7))
+        val taken = store.detachSticker(pack.id, sticker.id)!!
+
+        store.deletePack(pack.id)
+        assertTrue(store.detachedStickers().isEmpty())
+        assertNull(store.originalFor(sticker.id))
+        assertFalse(store.reattachSticker(taken))
+        assertTrue(store.isEmpty())
+    }
+
+    @Test
+    fun `a detached sticker that came back another way keeps its file`() {
+        val store = store()
+        val pack = store.createPack("Cats")!!
+        val sticker = store.sticker(pack, "grumpy")
+        val manifest = File(temp.root, "packs.json")
+        val before = manifest.readText()
+        val undone = store.detachSticker(pack.id, sticker.id)!!
+        // What a restored backup does: the old manifest, read again.
+        manifest.writeText(before)
+        store.reload()
+        assertTrue(store.reattachSticker(undone))
+        assertEquals(listOf(sticker), store.pack(pack.id)!!.stickers)
+
+        val ended = store.detachSticker(pack.id, sticker.id)!!
+        manifest.writeText(before)
+        store.reload()
+        store.discardSticker(ended)
+        assertTrue(store.fileFor(pack.id, sticker)!!.isFile)
+        assertTrue(store.detachedStickers().isEmpty())
+    }
+
+    @Test
+    fun `a sticker stays when the manifest cannot be saved without it`() {
+        val store = store()
+        val pack = store.createPack("Cats")!!
+        val sticker = store.sticker(pack, "grumpy")
+        blockManifest()
+
+        assertNull(store.detachSticker(pack.id, sticker.id))
+        assertEquals(listOf(sticker), store.pack(pack.id)!!.stickers)
+        assertTrue(store.detachedStickers().isEmpty())
+    }
+
+    /** A sticker called [name], as the store keeps it. */
+    private fun StickerPackStore.sticker(pack: StickerPack, name: String, original: ByteArray? = null): CustomSticker =
+        (addSticker(pack.id, webp(), name = name, original = original) as StickerAddResult.Added).sticker
+
+    /** Makes every save fail, with a directory where the new manifest is written first. */
+    private fun blockManifest() {
+        assertTrue(File(temp.root, "packs.json.part").mkdirs())
+    }
+
+    @Test
     fun `reordering moves a sticker within its pack`() {
         val store = store()
         val pack = store.createPack("Cats")!!
@@ -206,6 +423,10 @@ class StickerPackStoreTest {
         // Clamped at the end rather than wrapping.
         store.reorderSticker(pack.id, first.id, 5)
         assertEquals(first.id, store.pack(pack.id)!!.stickers[1].id)
+        // And at the start, which is how the keyboard puts one first.
+        store.reorderSticker(pack.id, first.id, -StickerPackStore.MAX_STICKERS_PER_PACK)
+        assertEquals(first.id, store.pack(pack.id)!!.stickers[0].id)
+        assertEquals(first.id, store().pack(pack.id)!!.stickers[0].id)
     }
 
     @Test

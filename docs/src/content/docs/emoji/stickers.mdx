@@ -48,11 +48,37 @@ Long-pressing a KLIPY or GIPHY result opens a menu with three kinds of row. Abov
 - **Copy** puts the sticker on the system clipboard instead of into the field, to paste wherever you like.
 - **Report** opens a mail draft to the maintainer naming the provider, your search term, and the sticker's id and URL, with room at the top to say what's wrong with it. Nothing leaves the device on its own. The draft sits in your mail app for you to read, edit, or drop. KLIPY and GIPHY search their own catalogues, so results arrive unvetted, and this is where a bad one goes. [GIFs](/emoji/gifs/) have the same menu, minus the save rows.
 
-Long-pressing a sticker from **My stickers** starts with what the sticker is and what finds it: its title (or "No title"), the pack it's in, its keywords, and its emoji. Below that it shows **Change title and keywords**, which opens the app on that sticker's pack with its title and keywords already up to edit, so a keyword you think of mid-chat is two taps away; save, and Back returns you to the chat. Then "Manage packs" (which jumps straight to the pack management screen covered below) and **Copy**. There's no save row, since you already have it, and no report row, since it's your own file and there's nobody to report it to.
-
 <PhoneFrame caption="Long-press menu over a KLIPY result: save to a pack, copy, or report.">
   <Shot id="emoji/sticker-long-press-save" alt="Long-press menu over a KLIPY result: save to a pack, copy, or report." />
 </PhoneFrame>
+
+### Your own stickers
+
+Long-pressing a sticker from **My stickers** starts with what the sticker is and what finds it: its title (or "No title"), the pack it's in, its keywords, and its emoji. Below that is what you can do with it. Only **Change title and keywords** and **Manage packs** open the app. On a short keyboard the menu scrolls.
+
+- **Preview** shows the sticker as large as the panel, with its title under it, and an animated one plays. Tap anywhere or press Back to return to the menu. Make the [panel taller](/emoji/gifs/#making-the-panel-taller) to see it larger.
+- **Move to the start of the pack** is how you pin a sticker: it goes first in its pack. New stickers go to the end, so it stays first until you put another one there. Under **All**, each pack's stickers come together in the order of your packs, so it's first among its own pack's. This is the same order you set in the app, so backups and exported packs keep it. To unpin a sticker, move it later in its pack in the app, or put another one first. A sticker that's already first doesn't have this row.
+- **Move to another pack** and **Copy to another pack** list your other packs, and the sticker goes to the end of the one you pick. A moved sticker keeps its title, its keywords, and the photo and edit it was made from. A copy gets all of those too and is a separate sticker, so changing or deleting one leaves the other alone. A pack with 200 stickers is marked "(full)" and can't be picked. [Add-on packs aren't listed](#when-a-pack-is-updated). If you have no other pack with room, neither row is there.
+- **Change title and keywords** opens the app on that sticker's pack with its title and keywords already up to edit, so a keyword you think of mid-chat is two taps away. Save, and Back returns you to the chat.
+- **Manage packs** opens the pack management screen covered below.
+- **Copy** puts a copy of the picture on the system clipboard. You can still paste it after you move or delete the sticker.
+- **Delete** takes the sticker out of its pack. It leaves the grid and stops coming up [as you type](#stickers-as-you-type).
+
+After a delete, an **Undo** bar at the bottom of the panel puts the sticker back in its place, with its title, its keywords, and the photo and edit it was made from. The bar stays for five seconds, or longer if Android's **Time to take action** setting says so. If you delete another sticker while it's up, the time starts again and Undo brings back both. Swipe the bar away to delete them for good at once. The time only counts while the bar is on screen. If you close the panel or the keyboard first, Undo is there the next time you open the sticker panel. If Android stops the app in between, the delete is final.
+
+There's no save row, since you already have the sticker, and no report row, since it's your own file and there's nobody to report it to.
+
+### When a pack is updated
+
+Almost every pack stays the way you leave it. One you built yourself is yours, and one from a file, Signal, Telegram or WhatsApp is your own copy, which nothing updates.
+
+A pack from an [add-on](/addons/managing/#applying-an-update) is different. Updating the add-on deletes its pack and installs the new version in its place:
+
+- A sticker you deleted from it comes back if the new version still has it.
+- A sticker you moved out stays where you put it, and the new version can bring its own copy again.
+- Other changes to the pack are lost, its order included. Any sticker you added is deleted with it, which is why **Move to another pack** and **Copy to another pack** don't list add-on packs.
+
+With [sync](/privacy/backup/#sync-between-devices) set to include sticker packs, deletes and moves reach your other devices. The list of packs and what's in them syncs as one piece, so if you change packs on two devices before they sync, the newer list replaces the other.
 
 ## My stickers and your own packs
 
@@ -66,7 +92,7 @@ The **+** chip at the end of the source chips' row, beside **My stickers**, is t
 
 Beside the **+** chip, the sparkle chip opens the [sticker generator](/emoji/sticker-generator/): describe a sticker and the phone draws it offline, or an [image service you pick](/emoji/sticker-generator/#engines) does, into the same pack.
 
-Building and managing packs happens in the app, not the keyboard, under <SettingsPath path="Tools / Stickers / Your stickers / Sticker packs" />.
+Building and managing packs happens in the app, under <SettingsPath path="Tools / Stickers / Your stickers / Sticker packs" />. For a single sticker, you can do some of it [from the keyboard](#your-own-stickers).
 
 - **New pack** starts one empty. **Import a pack** reads a `.wmstickers` file, or a `.wastickers` file made for WhatsApp. **Signal sticker packs** adds a pack made for Signal from its link, as described [below](#signal-sticker-packs). **Telegram sticker sets** does the same for a Telegram set, as described [below](#telegram-sticker-sets). **WhatsApp stickers** brings in a WhatsApp pack file or the stickers WhatsApp has saved on the phone, as described [below](#whatsapp-stickers).
 - **Create stickers** below the list of packs, and **Create from a prompt** inside a pack, open the [sticker generator](/emoji/sticker-generator/).
@@ -257,7 +283,7 @@ Both tools are among the ones the setup wizard suggests enabling, and neither ne
 
 - **The WhatsApp sticker MIME is an unofficial, undocumented contract.** `image/webp.wasticker` appears in no public spec. It's a private convention both WhatsApp and Gboard happen to implement, and it can change without notice, which is why there's a fallback chain rather than a single hardcoded rule.
 - **A field that only takes images, not stickers, still gets a normal image.** The sticker-versus-image choice is best-effort on top of whatever the field actually advertises. Nothing is dropped over a MIME mismatch alone. The clipboard fallback only kicks in when every image MIME candidate is rejected.
-- **Save and report don't apply to your own stickers.** Long-pressing something from My stickers offers pack management and Copy only. There's nothing to save (you already have it) and nothing to report (nobody served it to you).
+- **Save and report don't apply to your own stickers.** Long-pressing something from My stickers opens [a menu of its own](#your-own-stickers) without them. There's nothing to save (you already have it) and nothing to report (nobody served it to you).
 - **A source already at spec is left alone.** If a picked image is already a still WebP of 1024 pixels or less on its long side and under 400 KB, it's stored as-is rather than re-encoded.
 - **Stickers made before this change stay square.** They were letterboxed into 512×512 when they were added. Open one in the editor and drag the crop frame to the shape you want, then save. Where the photo it was made from is still on file, the editor opens that, so nothing is lost to the old square.
 - **One process, one store, but two independent views of it.** The keyboard and the settings app run in the same app process and share the same on-disk pack store, so every mutator saves immediately rather than batching. Each side still caches its own snapshot of the packs. The keyboard checks a cheap size-and-timestamp signal against the manifest and only reloads when that changed, rather than re-parsing it on every keystroke.

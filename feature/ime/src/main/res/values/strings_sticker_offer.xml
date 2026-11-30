@@ -25,4 +25,38 @@
     <string name="ime_sticker_info_keywords">Keywords: <xliff:g id="keywords">%1$s</xliff:g></string>
     <!-- %1$s is a list of emoji, for example "😂 🐱". -->
     <string name="ime_sticker_info_emoji">Emoji: <xliff:g id="emoji">%1$s</xliff:g></string>
+
+    <!-- The rest of that sheet (#1650): what can be done with the sticker without leaving the keyboard. -->
+    <!-- Shows the sticker as large as it fits. -->
+    <string name="ime_sticker_preview_action">Preview</string>
+    <!-- Screen reader label for the large sticker. %1$s is the sticker's title. -->
+    <string name="ime_sticker_preview_desc">Preview of <xliff:g id="title" example="Good night">%1$s</xliff:g></string>
+    <!-- Screen reader label for the large sticker when it has no title. -->
+    <string name="ime_sticker_preview_untitled_desc">Sticker preview</string>
+    <!-- Puts the sticker before every other sticker of its pack. -->
+    <string name="ime_sticker_to_start_action">Move to the start of the pack</string>
+    <!-- %1$s is the name of the sticker pack. -->
+    <string name="ime_sticker_to_start_toast">Moved to the start of <xliff:g id="pack" example="My stickers">%1$s</xliff:g></string>
+    <!-- Opens a list of packs, and is the heading of that list. -->
+    <string name="ime_sticker_move_action">Move to another pack</string>
+    <!-- Opens a list of packs, and is the heading of that list. This is a second sticker, not the clipboard. -->
+    <string name="ime_sticker_copy_action">Copy to another pack</string>
+    <!-- One pack in the list for moving. %1$s is its name. -->
+    <string name="ime_sticker_move_to_pack_action">Move to <xliff:g id="pack" example="My stickers">%1$s</xliff:g></string>
+    <!-- One pack in the list for copying. %1$s is its name. -->
+    <string name="ime_sticker_copy_to_pack_action">Copy to <xliff:g id="pack" example="My stickers">%1$s</xliff:g></string>
+    <!-- A pack in either list that has no room for another sticker and cannot be picked. %1$s is its name. -->
+    <string name="ime_sticker_target_full"><xliff:g id="pack" example="My stickers">%1$s</xliff:g> (full)</string>
+    <!-- %1$s is the name of the pack the sticker is in now. -->
+    <string name="ime_sticker_moved_toast">Moved to <xliff:g id="pack" example="My stickers">%1$s</xliff:g></string>
+    <!-- %1$s is the name of the pack that has a copy of the sticker now. -->
+    <string name="ime_sticker_copied_toast">Copied to <xliff:g id="pack" example="My stickers">%1$s</xliff:g></string>
+    <string name="ime_sticker_change_failed_toast">The sticker could not be changed. Try again.</string>
+    <!-- Bar with an Undo button after stickers are deleted from that sheet. -->
+    <plurals name="ime_sticker_deleted">
+        <item quantity="one">%1$d sticker deleted</item>
+        <item quantity="other">%1$d stickers deleted</item>
+    </plurals>
+    <!-- Undo could not bring back one of the stickers just deleted. -->
+    <string name="ime_sticker_undo_failed_toast">The sticker could not be put back. Its pack may be full or deleted.</string>
 </resources>

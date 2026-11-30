@@ -68,6 +68,16 @@ data class StickerPack(
 }
 
 /**
+ * A sticker [StickerPackStore.detachSticker] took out of [packId], where it
+ * was number [index], with its files still on disk for an Undo.
+ */
+data class DetachedSticker(
+    val packId: String,
+    val index: Int,
+    val sticker: CustomSticker,
+)
+
+/**
  * Sticker bytes ready to be written to disk, as produced by [StickerImage].
  *
  * Lives here rather than next to the encoder so [StickerPackStore] and its

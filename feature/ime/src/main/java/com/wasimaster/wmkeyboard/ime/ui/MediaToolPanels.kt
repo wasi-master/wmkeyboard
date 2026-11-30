@@ -85,6 +85,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -1330,8 +1331,19 @@ internal fun GifPanel(
                 onDismiss = { choosingAddPack = false },
             )
         }
+        if (stickers) OwnStickerUndoBar(hidden = state.mediaSearchActive)
         val action = state.mediaAction
-        if (action != null) {
+        val own = action?.let { ownSticker(it, state.stickerPacks) }
+        if (action != null && own != null) {
+            OwnStickerSheet(
+                item = action,
+                own = own,
+                packs = state.stickerPacks,
+                onCopy = onCopy,
+                onOpenRoute = onOpenRoute,
+                onDismiss = onDismissAction,
+            )
+        } else if (action != null) {
             MediaActionSheet(
                 item = action,
                 stickers = stickers,
@@ -1598,7 +1610,9 @@ private fun StickerPackChips(
 }
 
 /**
- * Long-press menu over the GIF or sticker grid.
+ * Long-press menu over the GIF or sticker grid. One of the user's own
+ * stickers has its own, [OwnStickerSheet]; this one still stands in for a
+ * sticker that has left the packs the panel holds.
  *
  * An IME can't put up a dialog — it has no activity window — so this is a
  * scrim plus a panel-local surface, dismissed by tapping outside.
@@ -1646,13 +1660,8 @@ private fun MediaActionSheet(
                 .padding(vertical = 6.dp),
         ) {
             // The item's name first — long-press is also the only way to
-            // find out what a result is called. One of the user's own
-            // stickers says everything it is found by instead: its title,
-            // its pack, and the keywords and emoji that offer it while typing.
-            val own = if (item.source == GifSource.LOCAL) ownSticker(item, packs) else null
-            if (own != null) {
-                OwnStickerInfo(own.first, own.second)
-            } else if (item.title.isNotBlank()) {
+            // find out what a result is called.
+            if (item.title.isNotBlank()) {
                 Text(
                     item.title,
                     color = kb.secondaryText,
@@ -1668,7 +1677,7 @@ private fun MediaActionSheet(
             // Who made it, where the provider says: GIPHY's API terms ask for
             // its uploader's credit wherever there is one, and its own apps
             // put it on this same long-press view.
-            if (own == null && item.creator.isNotBlank()) {
+            if (item.creator.isNotBlank()) {
                 Text(
                     stringResource(R.string.ime_media_creator, item.creator),
                     color = kb.secondaryText,
@@ -1699,12 +1708,6 @@ private fun MediaActionSheet(
                 MediaActionRow(stringResource(R.string.ime_dynsticker_edit)) { act(DynAction.Edit(item)) }
             } else if (stickers) {
                 if (local) {
-                    // Its title and keywords, straight to the editor (#1157).
-                    if (own != null) {
-                        MediaActionRow(stringResource(R.string.ime_sticker_edit_keywords_action)) {
-                            onOpenRoute(stickerEditRoute(own.first.id, own.second.id))
-                        }
-                    }
                     MediaActionRow(stringResource(R.string.ime_sticker_manage_packs_action)) {
                         onOpenRoute(STICKER_PACKS_ROUTE)
                     }
@@ -1775,66 +1778,6 @@ private fun GifCreditLines(credit: GifCredit) {
     }
 }
 
-/** The pack and sticker behind a `local_…` grid item, from the packs the panel already holds. */
-private fun ownSticker(
-    item: GifItem,
-    packs: List<com.wasimaster.wmkeyboard.core.stickers.StickerPack>,
-): Pair<com.wasimaster.wmkeyboard.core.stickers.StickerPack, com.wasimaster.wmkeyboard.core.stickers.CustomSticker>? =
-    packs.firstNotNullOfOrNull { pack ->
-        val prefix = com.wasimaster.wmkeyboard.core.stickers.StickerPackStore.ITEM_PREFIX + pack.id + "_"
-        if (!item.id.startsWith(prefix)) return@firstNotNullOfOrNull null
-        pack.stickers.firstOrNull { it.id == item.id.removePrefix(prefix) }?.let { pack to it }
-    }
-
-/**
- * The head of the long-press sheet for one of the user's own stickers: the
- * title (or that it has none), the pack, then the word keywords and the emoji
- * on lines of their own, since those are two different ways of calling it up.
- */
-@Composable
-private fun OwnStickerInfo(
-    pack: com.wasimaster.wmkeyboard.core.stickers.StickerPack,
-    sticker: com.wasimaster.wmkeyboard.core.stickers.CustomSticker,
-) {
-    val kb = LocalKbTheme.current
-    val (emoji, words) = sticker.keywords.partition {
-        com.wasimaster.wmkeyboard.core.stickers.StickerKeywords.isEmoji(it)
-    }
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 18.dp, vertical = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(3.dp),
-    ) {
-        Text(
-            sticker.name.ifBlank { stringResource(R.string.ime_sticker_info_untitled) },
-            color = kb.popupText,
-            fontSize = 14.sp,
-            fontWeight = FontWeight.SemiBold,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
-        OwnStickerInfoLine(stringResource(R.string.ime_sticker_info_pack, pack.name))
-        if (words.isNotEmpty()) {
-            OwnStickerInfoLine(stringResource(R.string.ime_sticker_info_keywords, words.joinToString(", ")))
-        }
-        if (emoji.isNotEmpty()) {
-            OwnStickerInfoLine(stringResource(R.string.ime_sticker_info_emoji, emoji.joinToString(" ")))
-        }
-    }
-}
-
-@Composable
-private fun OwnStickerInfoLine(text: String) {
-    Text(
-        text,
-        color = LocalKbTheme.current.secondaryText,
-        fontSize = 12.sp,
-        maxLines = 3,
-        overflow = TextOverflow.Ellipsis,
-    )
-}
-
 /**
  * "Add to which pack?" for the add chip under All. The same scrim and surface
  * as [MediaActionSheet], for the same reason: an IME has no dialog.
@@ -1873,20 +1816,24 @@ private fun StickerAddPackSheet(
     }
 }
 
+/** One row of a media menu. With [enabled] false it is dimmed, and a tap does nothing. */
 @Composable
-private fun MediaActionRow(label: String, onClick: () -> Unit) {
+internal fun MediaActionRow(label: String, enabled: Boolean = true, onClick: () -> Unit) {
+    val color = LocalKbTheme.current.popupText
     Text(
         label,
-        color = LocalKbTheme.current.popupText,
+        color = if (enabled) color else color.copy(alpha = color.alpha * DISABLED_ROW_ALPHA),
         fontSize = 14.sp,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { onClick() }
+            .clickable(enabled = enabled, role = Role.Button) { onClick() }
             .padding(horizontal = 18.dp, vertical = 12.dp),
     )
 }
+
+private const val DISABLED_ROW_ALPHA = 0.45f
 
 @Composable
 private fun GifGrid(

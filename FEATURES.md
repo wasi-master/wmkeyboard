@@ -1711,15 +1711,20 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Per-pack filter chips — All plus one chip per pack, shown once there is more than one pack
     - Local search — Matches a sticker's search words and its pack name together
   - Save a searched sticker into a pack `RARE` — Long-press offers "Save to <pack>" per pack, or "Save to a new pack".
-    - Local items get a different menu — Manage packs and Copy only — nothing to save, nobody to report to
+    - Local items get a different menu — Preview, start of the pack, move, copy to another pack, title and keywords, Manage packs, Copy and Delete, each shown only where it works (#1650)
+    - Full preview — As large as the panel, animated ones playing, in the keyboard's own window; a tap or Back returns to the menu
+    - Pin by order — Move to the start of the pack uses the order the app already keeps, so older builds, backups, sync and shared packs need nothing new
+    - Delete with Undo — The manifest is saved first; the files stay until the bar has had its whole time on screen, so closing the keyboard leaves the Undo
+    - Add-on packs are no target — An update deletes the pack it replaces, and anything moved or copied into it would go too
   - Own stickers offered while typing `RARE` — A sticker's full title, a keyword or one of its emoji brings it up in a tray, on the strip or as one chip (#329)
     - Wait before they appear — Automatic (right away between words, about half a second inside one), or 100 ms to 5 s after the last key; also for dynamic stickers and emoji mixes (#1626)
     - Keep the tray's height — The tray's space stays while empty, so an offer moves neither the keyboard nor the app; off by default (#1626)
   - Pre-send field check `RARE` — A field taking no images shows a standing notice; results stay visible at 45% for long-press.
   - 14 bundled sticker categories `uncommon` — Used when a provider publishes none; GIPHY stickers borrow trending searches instead.
-- **Custom sticker packs** `RARE` — .wmstickers packs built from photos, managed in the app, sent from the keyboard.
+- **Custom sticker packs** `RARE` — .wmstickers packs built from photos, managed in the app and, one sticker at a time, in the keyboard.
   - Store limits and layout `RARE` — 50 packs, 200 stickers each, under filesDir/stickers with a packs.json manifest.
     - Self-reconciling — Manifest rows whose file vanished are dropped; unreferenced files and dirs are deleted
+    - Strayed files put back — A file left in another pack, by a move cut short or by a sync, goes back to the pack its row is in (#1650)
     - Cheap staleness signal — The IME checks a size-and-timestamp token and reloads only when the manifest changed
     - Derived file names — Every file name comes from a fresh sticker id, so nothing from a pack is ever used as a path
   - .wmstickers format `RARE` — ZIP with pack.json plus stickers/<file>; versioned envelope, format tag is the one strict check.

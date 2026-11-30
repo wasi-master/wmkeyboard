@@ -7840,6 +7840,7 @@ open class WMKeyboardService : InputMethodService() {
                 com.wasimaster.wmkeyboard.ime.ui.LocalScreenCapture provides ::onCaptureScreen,
                 com.wasimaster.wmkeyboard.ime.ui.LocalDocScanPages provides ::onDocScanPages,
                 com.wasimaster.wmkeyboard.ime.ui.LocalSearchActions provides searchActions,
+                com.wasimaster.wmkeyboard.ime.stickers.LocalOwnStickers provides ownStickerTool.callbacks,
                 com.wasimaster.wmkeyboard.ime.ui.LocalPopText provides popText,
             ) {
                 ScrollFrameRateVote { ServiceKeyboardContent() }
@@ -54743,9 +54744,10 @@ open class WMKeyboardService : InputMethodService() {
 
     /**
      * Fetches GIFs or stickers for [query] from every active provider
-     * (blank query = trending).
+     * (blank query = trending). [keepGrid] leaves the results there are up
+     * until the new ones replace them, so the grid keeps its place (#1650).
      */
-    private fun refreshMedia(query: String) {
+    private fun refreshMedia(query: String, keepGrid: Boolean = false) {
         val state = _uiState.value
         val sticker = state.panel == PanelMode.STICKER
         if (!sticker && state.panel != PanelMode.GIF) return
@@ -54813,7 +54815,7 @@ open class WMKeyboardService : InputMethodService() {
             }
         }
         mediaFetchJob?.cancel()
-        setUi(MediaUi.Loading)
+        if (!keepGrid || (if (sticker) state.sticker else state.gif) !is MediaUi.Ready) setUi(MediaUi.Loading)
         val panel = state.panel
         mediaFetchJob = serviceScope.launch {
             // One at a time: the first provider with something to show is the
@@ -55758,6 +55760,7 @@ open class WMKeyboardService : InputMethodService() {
         val panel = _uiState.value.panel
         if (panel != PanelMode.STICKER && panel != PanelMode.GIF) return
         vibrate()
+        ownStickerTool.onMenuOpened(item)
         _uiState.update { it.copy(mediaAction = item) }
     }
 
@@ -55798,7 +55801,9 @@ open class WMKeyboardService : InputMethodService() {
                 refreshMedia(_uiState.value.mediaQuery.trim())
                 return
             }
-            copyImageFileToClipboard(file)
+            serviceScope.launch {
+                copyImageFileToClipboard(withContext(Dispatchers.IO) { stickerForClipboard(file) })
+            }
             return
         }
         startMediaDownload(item.id)
@@ -55818,6 +55823,18 @@ open class WMKeyboardService : InputMethodService() {
             copyImageFileToClipboard(file)
         }
     }
+
+    /**
+     * A copy of one of the user's own stickers, [file], in the media cache,
+     * or [file] itself when it cannot be copied. The clipboard keeps the
+     * file's address and not its bytes, and the sticker's own address changes
+     * when it moves to another pack and ends when it is deleted (#1650).
+     */
+    private fun stickerForClipboard(file: File): File = runCatching {
+        val dir = File(cacheDir, "media").apply { mkdirs() }
+        pruneMediaCache(dir)
+        file.copyTo(File(dir, file.name), overwrite = true)
+    }.getOrDefault(file)
 
     /**
      * "Report" on a GIF or sticker: opens a mail draft naming the result and
@@ -58477,6 +58494,54 @@ open class WMKeyboardService : InputMethodService() {
         )
     }
     private val dynStickerTool by dynStickerToolDelegate
+
+    /** The sticker panel's menu for one of the user's own stickers (#1650). */
+    private val ownStickerTool by lazy {
+        com.wasimaster.wmkeyboard.ime.stickers.OwnStickerController(
+            scope = serviceScope,
+            host = object : com.wasimaster.wmkeyboard.ime.stickers.OwnStickerController.Host {
+                override val store get() = stickerPackStore
+                override val menuItem: GifItem? get() = _uiState.value.mediaAction
+                override val undoMs: Long get() = clipUndoTimeoutMillis()
+                override fun addonPacks(): Set<String> =
+                    com.wasimaster.wmkeyboard.core.addons.AddonStore.get(this@WMKeyboardService).installed().values
+                        .filter { it.type == com.wasimaster.wmkeyboard.core.addons.AddonType.Stickers }
+                        .mapTo(HashSet()) { it.localRef }
+                override fun closeMenu() = onMediaActionDismiss()
+                override fun haptic() = vibrate()
+                override fun toast(message: Int, pack: String) =
+                    this@WMKeyboardService.toast(if (pack.isBlank()) getString(message) else getString(message, pack))
+                override fun onStickerMoved(id: String, now: GifItem?) = requeueSticker(id, now)
+                override fun onPacksChanged() = ownStickersChanged()
+            },
+        )
+    }
+
+    /** The sticker waiting to be sent as [id] is [now] instead, or leaves the queue when it was deleted. */
+    private fun requeueSticker(id: String, now: GifItem?) {
+        val at = mediaSendQueue.indexOfFirst { it.item.id == id }
+        if (at < 0) return
+        val queued = mediaSendQueue.removeAt(at)
+        if (now != null) {
+            mediaSendQueue.add(at, QueuedMedia(now, queued.sendMode, queued.packageName, queued.fieldId))
+        }
+        publishMediaQueue()
+    }
+
+    /**
+     * The menu changed the user's own stickers: their grid is read again where
+     * it is, as are the stickers offered while typing and what search by
+     * meaning has of them. A grid from a provider has none of them in it.
+     */
+    private fun ownStickersChanged() {
+        _uiState.update { it.copy(stickerPacks = stickerPackStore.packs()) }
+        val state = _uiState.value
+        if (com.wasimaster.wmkeyboard.ime.ui.ownStickerGrid(state)) {
+            refreshMedia(state.mediaQuery.trim(), keepGrid = true)
+        }
+        if (state.panel == PanelMode.STICKER) indexMeaningFor(PanelMode.STICKER)
+        refreshStickerOffer()
+    }
 
     /**
      * The speed test tool, made the first time its panel opens. Its host is
@@ -68972,8 +69037,9 @@ open class WMKeyboardService : InputMethodService() {
             // The picker is armed over everything else and costs nothing to drop.
             state.toolPicker != null -> ::disarmToolPicker
             // The GIF/sticker action sheet is a layer above the panel, so back
-            // closes it first rather than the panel underneath it.
-            state.mediaAction != null -> ::onMediaActionDismiss
+            // closes it first rather than the panel underneath it. A preview
+            // or a list of packs opened from it goes back to it first (#1650).
+            state.mediaAction != null -> ({ if (!ownStickerTool.back()) onMediaActionDismiss() })
             state.voice.strip -> ::closeVoiceStrip
             // A snippet waiting on its fill-in row: Back is its Cancel.
             state.toolText.snippetAsk != null -> ({ cancelSnippetAsk(restore = true) })
