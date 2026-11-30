@@ -64749,6 +64749,7 @@ open class WMKeyboardService : InputMethodService() {
                 boxFieldHasKeys() && captureTyped(item.text) -> Unit
                 _uiState.value.settings.clipboard.typeOutPastes &&
                     item.text.length in 2..ClipTypeOutMaxChars -> commitCharacterByCharacter(item.text)
+                pasteWithFormatting(item) -> Unit
                 else -> commitPastedToField(item.text)
             }
         }
@@ -64773,6 +64774,40 @@ open class WMKeyboardService : InputMethodService() {
     }
 
     /**
+     * Pastes [item] with the formatting it was copied with, where
+     * [RichClipPaste] says that is worth it, and says whether it did.
+     *
+     * The app's own paste does it, from the system clipboard. A clip that is
+     * already there, as the last copy made is, is not written again: Android
+     * shows its copy preview for every write. A clip written here is one the
+     * copy listener lets go by, since nobody copied anything.
+     */
+    private fun pasteWithFormatting(item: com.wasimaster.wmkeyboard.core.clipboard.ClipItem): Boolean {
+        val state = _uiState.value
+        val wanted = RichClipPaste.wanted(
+            item,
+            keepFormatting = state.settings.clipboard.keepRichText,
+            secureField = state.secureField,
+            privateClipboard = KeyboardClipboard.isPrivate,
+            inputType = currentInputEditorInfo?.inputType ?: InputType.TYPE_NULL,
+        )
+        val html = item.htmlText
+        if (!wanted || html == null) return false
+        val ic = currentInputConnection ?: return false
+        if (!systemClipHolds(html) && !ClipboardWriteGate.writeHtml(this, item.text, html, selfWrite = true)) return false
+        commitComposing(ic, autocorrect = false)
+        if (!ic.performContextMenuAction(android.R.id.paste)) return false
+        notePasted(item.text)
+        return true
+    }
+
+    /** Whether the system clipboard's clip carries exactly the markup [html]. */
+    private fun systemClipHolds(html: String): Boolean = runCatching {
+        (getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).primaryClip
+            ?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.htmlText == html
+    }.getOrDefault(false)
+
+    /**
      * Moves a clip just pasted to the top of the history and puts it back on
      * the system clipboard, when [ClipboardSettings.bumpOnPaste] asks (#970),
      * so the app's own Paste gives the same thing next time.
@@ -64790,7 +64825,15 @@ open class WMKeyboardService : InputMethodService() {
         clipboardStore.bump(item.id) ?: return
         clipboardStore.save()
         if (item.kind.isTextual && !item.sensitive) {
-            if (!KeyboardClipboard.holdForPaste(item.text)) ClipboardWriteGate.writeText(this, item.text, null)
+            // A formatted clip goes back formatted. Plain text here would also
+            // reach the app before it has read the paste [pasteWithFormatting]
+            // just asked it for, and take the formatting out of it.
+            val html = item.htmlText?.takeIf { item.kind == ClipKind.HTML && state.settings.clipboard.keepRichText }
+            when {
+                KeyboardClipboard.holdForPaste(item.text) -> Unit
+                html == null -> ClipboardWriteGate.writeText(this, item.text, null)
+                !systemClipHolds(html) -> ClipboardWriteGate.writeHtml(this, item.text, html)
+            }
         }
         _uiState.update { it.copy(clipboardItems = clipboardStore.items()) }
     }

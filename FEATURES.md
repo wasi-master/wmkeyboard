@@ -2487,7 +2487,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
 
 - **Clipboard history** — Persistent clipboard manager, JSON-backed, 7 clip kinds, 18 settings
   - Clip kinds stored `uncommon` — 7 kinds: TEXT, HTML, LINK, IMAGE, FILE, FOLDER, VIDEO
-    - Rich text keeps the HTML markup — htmlText holds the markup, text the plain rendering; card tagged "rich text"
+    - Rich text keeps the HTML markup — htmlText holds the markup, text the plain rendering; card tagged "rich text"; a tap in a multi-line field pastes it formatted through the app's own paste (RichClipPaste), the system clipboard written only when it doesn't already hold that markup; plain text in one-line, password and terminal fields, for hidden clips and while the clipboard is private
     - Bare URLs promoted to link clips — Regex on the whole trimmed clip, ≤2048 chars; bare www. gets https:// added
     - Image clips copied into app-private storage — Store owns the file and deletes it on expiry, cap, delete or clear
     - Files, folders and videos stored by URI reference only — Bytes stay with the copying app, so a multi-GB video costs nothing

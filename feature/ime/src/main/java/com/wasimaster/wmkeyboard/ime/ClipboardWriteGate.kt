@@ -55,6 +55,14 @@ object ClipboardWriteGate {
         selfWrite: Boolean = false,
     ): Boolean = writeClip(context, ClipData.newPlainText(label, text), sensitive, selfWrite)
 
+    /** Writes [text] with its markup [html], for apps that take formatting; the others read [text]. */
+    fun writeHtml(
+        context: Context,
+        text: CharSequence,
+        html: String,
+        selfWrite: Boolean = false,
+    ): Boolean = writeClip(context, ClipData.newHtmlText(null, text, html), selfWrite = selfWrite)
+
     /** Writes [uri] as [mimeType] (blank: asked of the resolver), marked sensitive when [sensitive]. */
     fun writeUri(
         context: Context,

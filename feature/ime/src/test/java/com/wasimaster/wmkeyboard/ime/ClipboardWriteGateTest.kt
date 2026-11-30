@@ -50,6 +50,16 @@ class ClipboardWriteGateTest {
     }
 
     @Test
+    fun `a formatted write carries its markup and its plain text`() {
+        assertTrue(ClipboardWriteGate.writeHtml(context, "bold", "<b>bold</b>", selfWrite = true))
+        val clip = primary()
+        assertEquals("<b>bold</b>", clip?.getItemAt(0)?.htmlText)
+        assertEquals("bold", clip?.getItemAt(0)?.text?.toString())
+        assertTrue(ClipboardWriteGate.isOwnWrite(clip))
+        assertTrue(ClipboardWriteGate.consumeSelfWrite(clip))
+    }
+
+    @Test
     fun `a write that did not ask to be skipped is not`() {
         ClipboardWriteGate.writeText(context, "copied")
         assertFalse(ClipboardWriteGate.consumeSelfWrite(primary()))
