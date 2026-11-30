@@ -76,6 +76,10 @@
     <string name="photo_use_slot_landscape_label">Landscape</string>
     <string name="photo_use_slot_both_label">Both</string>
     <string name="photo_apply_action">Use as the background</string>
+    <!-- Button, in place of "Use as the background" when the photo goes on the keys. -->
+    <string name="photo_apply_keys_action">Use on the keys</string>
+    <string name="photo_on_keys_body">The photo you use goes on the keys. It\'s also the theme\'s background image.</string>
+    <string name="photo_on_keys_preview_body">This photo goes on the keys. It\'s also the theme\'s background image. Until you use it, the preview shows it behind the keys.</string>
     <string name="photo_save_action">Add to the collection</string>
     <string name="photo_saved_action">In the collection</string>
     <string name="photo_view_source_action">Open the page of the photo</string>

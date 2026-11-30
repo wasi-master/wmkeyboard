@@ -68,6 +68,31 @@ private fun ThemeSpec.withOnlyImage(path: String, credit: PhotoAttribution?): Th
     copy(backgroundImage = path, backgroundPhoto = credit)
 
 /**
+ * [withBackgroundImage] for a picture that has just been picked, all in one
+ * change, so that it undoes as one. [animated] says whether it plays, which
+ * takes its blur off, as the two exclude each other. Null leaves both alone.
+ *
+ * With [onKeys] the picture goes on the keys as well (#1396). That comes last,
+ * so the keys take the blur it ends up with. A theme that has its picture
+ * there already keeps its glass, which putting it there again would reset.
+ */
+fun ThemeSpec.withPickedImage(
+    path: String,
+    credit: PhotoAttribution?,
+    keyOpacity: Float,
+    animated: Boolean? = null,
+    onKeys: Boolean = false,
+): ThemeSpec {
+    val picked = withBackgroundImage(path, credit, keyOpacity)
+    val played = if (animated == null) picked else picked.withImagePlaying(animated)
+    return if (onKeys && !played.pictureOnKeys) played.withPictureOnKeys(true) else played
+}
+
+/** On its own for the same reason as [withOnlyImage]. */
+private fun ThemeSpec.withImagePlaying(animated: Boolean): ThemeSpec =
+    copy(backgroundAnimated = animated, backgroundImageBlur = if (animated) 0f else backgroundImageBlur)
+
+/**
  * The theme without its background image, or without its [landscape] one, and
  * without the credit for it.
  *

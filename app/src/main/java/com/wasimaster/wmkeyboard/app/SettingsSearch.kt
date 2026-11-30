@@ -1185,6 +1185,7 @@ private fun SearchStrings.appearanceRows(): List<SettingsSearchEntry> {
         modes(R.string.theme_app_colors_style_title, R.string.theme_app_colors_style_subtitle),
         modes(R.string.theme_app_colors_reset_title),
         theme(R.string.theme_background_image_landscape_title),
+        theme(R.string.theme_key_caps_picture_title),
         icon(R.string.plugins_icons_pack_title),
         icon(R.string.plugins_icons_import_title, R.string.plugins_icons_import_subtitle),
         icon(R.string.plugins_icons_reset_title, R.string.plugins_icons_reset_subtitle),

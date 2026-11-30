@@ -509,13 +509,17 @@ fun PhotoRotationScreen(
     }
 }
 
-/** Photos the user kept, reusable on any theme. Works with no network. */
+/**
+ * Photos the user kept, reusable on any theme. Works with no network. With
+ * [onKeys] the one used goes on the keys as well, as Key caps art asks.
+ */
 @Composable
 fun PhotoLibraryScreen(
     anim: AnimatedVisibilityScope? = null,
     repository: SettingsRepository,
     settings: LiveSettings,
     themeId: String,
+    onKeys: Boolean,
     onNavigate: (String) -> Unit,
     onBack: () -> Unit,
 ) {
@@ -574,7 +578,7 @@ fun PhotoLibraryScreen(
                 ) {
                     Button(
                         onClick = {
-                            onNavigate(photoBrowseRoute(themeId.takeIf { it.isNotBlank() }))
+                            onNavigate(photoBrowseRoute(themeId.takeIf { it.isNotBlank() }, onKeys = onKeys))
                         },
                         modifier = Modifier.weight(1f),
                     ) {
@@ -600,6 +604,11 @@ fun PhotoLibraryScreen(
                         Spacer(Modifier.size(8.dp))
                         Text(stringResource(R.string.photo_add_device_title))
                     }
+                }
+            }
+            if (onKeys) {
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    CaptionText(stringResource(R.string.photo_on_keys_body))
                 }
             }
             if (entries.isEmpty()) {
@@ -634,6 +643,7 @@ fun PhotoLibraryScreen(
                                     ).absolutePath,
                                     credit = entry.credit,
                                     landscape = false,
+                                    onKeys = onKeys,
                                 )
                                 onBack()
                             }

@@ -253,7 +253,7 @@ import com.wasimaster.wmkeyboard.core.settings.SidePadScaleRange
 import com.wasimaster.wmkeyboard.core.settings.ThemeGalleryStyle
 import com.wasimaster.wmkeyboard.core.settings.ThemeMode
 import com.wasimaster.wmkeyboard.core.settings.PoolEntry
-import com.wasimaster.wmkeyboard.core.settings.withBackgroundImage
+import com.wasimaster.wmkeyboard.core.settings.withPickedImage
 import com.wasimaster.wmkeyboard.core.settings.withoutBackgroundImage
 import com.wasimaster.wmkeyboard.core.settings.themeGalleryGrouped
 import com.wasimaster.wmkeyboard.core.tools.PhotoBackgroundManager
@@ -3701,87 +3701,6 @@ private fun ThemeEditorContent(
         edits.add { family }
     }
 
-    // Which kind of picture the device picker was opened for (#1403): a still
-    // one keeps its blur and never plays, an animated one plays straight away
-    // and has no blur, since blurring a moving picture breaks it.
-    var pickingAnimation by rememberSaveable { mutableStateOf(false) }
-    val imagePicker = rememberLauncherForActivityResult(
-        PickPicture()
-    ) { uri ->
-        if (uri != null) {
-            val (family, theme) = look.now() ?: return@rememberLauncherForActivityResult
-            val keyOpacity = settings.value.photoBackground.keyOpacity
-            val wantsAnimation = pickingAnimation
-            scope.launch(Dispatchers.IO) {
-                runCancellable {
-                    val file = File(themeImagesDir(context), "${theme.id}_${System.currentTimeMillis()}.img")
-                    context.contentResolver.requireInputStream(uri).use { input ->
-                        file.outputStream().use { input.copyTo(it) }
-                    }
-                    theme.backgroundImage?.let { File(it).delete() }
-                    // Picked as an animation, a GIF or animated WebP plays at
-                    // once, without the user having to find a switch, and its
-                    // blur goes, since the two exclude each other. Picked as a
-                    // still picture, it stays still and keeps the blur (#1403).
-                    val animated = wantsAnimation && isAnimatedImageFile(file)
-                    // Same treatment an online photo gets.
-                    repository.upsertCustomTheme(
-                        family.replacingMember(theme.id) {
-                            theme.withBackgroundImage(file.absolutePath, credit = null, keyOpacity).copy(
-                                backgroundAnimated = animated,
-                                backgroundImageBlur =
-                                    if (animated) 0f else theme.backgroundImageBlur,
-                            )
-                        },
-                    )
-                    // A photo the user picked is worth keeping: it can then go
-                    // on another theme, or into the rotation, without being
-                    // hunted down in the gallery again.
-                    PhotoBackgroundManager.addToCollection(context, file)
-                }
-            }
-        }
-    }
-    // Separate picker for the landscape image: it only swaps that path, and
-    // leaves the board alpha alone (the portrait picker already set the scrim).
-    val imagePickerLandscape = rememberLauncherForActivityResult(
-        PickPicture()
-    ) { uri ->
-        if (uri != null) {
-            val (family, theme) = look.now() ?: return@rememberLauncherForActivityResult
-            val wantsAnimation = pickingAnimation
-            scope.launch(Dispatchers.IO) {
-                runCancellable {
-                    val file = File(
-                        themeImagesDir(context),
-                        "${theme.id}_land_${System.currentTimeMillis()}.img",
-                    )
-                    context.contentResolver.requireInputStream(uri).use { input ->
-                        file.outputStream().use { input.copyTo(it) }
-                    }
-                    theme.backgroundImageLandscape?.let { File(it).delete() }
-                    // Same as the portrait picker, except that the flag is one
-                    // per theme: a landscape GIF turns it on, and a still one
-                    // leaves whatever the portrait image asked for alone rather
-                    // than stopping an animation the user can still see.
-                    val animated = wantsAnimation && isAnimatedImageFile(file)
-                    repository.upsertCustomTheme(
-                        family.replacingMember(theme.id) {
-                            theme.copy(
-                                backgroundImageLandscape = file.absolutePath,
-                                backgroundPhotoLandscape = null,
-                                backgroundAnimated =
-                                    theme.backgroundAnimated || animated,
-                                backgroundImageBlur =
-                                    if (animated) 0f else theme.backgroundImageBlur,
-                            )
-                        },
-                    )
-                    PhotoBackgroundManager.addToCollection(context, file)
-                }
-            }
-        }
-    }
     var cropOpen by rememberSaveable(lookId) { mutableStateOf(false) }
     var cropLandscapeOpen by rememberSaveable(lookId) { mutableStateOf(false) }
     var shapePickerOpen by rememberSaveable(lookId) { mutableStateOf(false) }
@@ -3790,7 +3709,7 @@ private fun ThemeEditorContent(
     var menuShapePickerOpen by rememberSaveable(lookId) { mutableStateOf(false) }
     var cardShapePickerOpen by rememberSaveable(lookId) { mutableStateOf(false) }
     var toolShapePickerOpen by rememberSaveable(lookId) { mutableStateOf(false) }
-    var sourceDialogSlot by remember(lookId) { mutableStateOf<BackgroundSlot?>(null) }
+    val pictures = remember(lookId) { PictureChoice() }
 
     // The photo rows appear only once the user has started using photos.
     // Somebody who sets one picture from their gallery -- which is most people
@@ -3845,34 +3764,7 @@ private fun ThemeEditorContent(
     val scriptFontIds = look.watch { it.scriptFontIds }
     val settingsKeyFontId = settings.watch { it.keyFontId }
 
-    sourceDialogSlot?.let { slot ->
-        val landscape = slot == BackgroundSlot.LANDSCAPE
-        BackgroundSourceDialog(
-            hasImage = if (landscape) hasLandscapeImage else hasImage,
-            onDevice = { animation ->
-                sourceDialogSlot = null
-                pickingAnimation = animation
-                val request = PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-                if (landscape) imagePickerLandscape.launch(request) else imagePicker.launch(request)
-            },
-            onOnline = {
-                sourceDialogSlot = null
-                onNavigate(photoBrowseRoute(look.id, slot))
-            },
-            onSaved = {
-                sourceDialogSlot = null
-                onNavigate(photoLibraryRoute(look.id, slot))
-            },
-            onRemove = {
-                sourceDialogSlot = null
-                scope.launch {
-                    // The same removal as the row's own Delete.
-                    repository.clearThemePhoto(look.id, landscape)?.let { File(it).delete() }
-                }
-            },
-            onDismiss = { sourceDialogSlot = null },
-        )
-    }
+    ThemePictureDialog(repository, settings, look, pictures, onNavigate)
 
     // Live preview, pinned under the bar so it stays put while the sections
     // below scroll (#43). The keyboard itself, not a mock-up (#148): a
@@ -4697,8 +4589,9 @@ private fun ThemeEditorContent(
     SettingsGroup(
         stringResource(R.string.theme_board_section_title),
         foldKey = "theme/board",
+        // Not with the picture on the keys, where the board is a solid colour.
         info = stringResource(R.string.theme_background_image_alpha_body)
-            .takeIf { hasImage },
+            .takeIf { look.watch { it.backgroundImage != null && !it.pictureOnKeys } },
     ) {
         item {
             ColorRow(
@@ -4788,7 +4681,7 @@ private fun ThemeEditorContent(
                         }) { Text(stringResource(CommonR.string.common_delete)) }
                     }
                 },
-                onClick = { sourceDialogSlot = BackgroundSlot.PORTRAIT },
+                onClick = { pictures.choose(BackgroundSlot.PORTRAIT) },
             )
         }
         photoCredit?.let { credit ->
@@ -4875,7 +4768,7 @@ private fun ThemeEditorContent(
                         }) { Text(stringResource(CommonR.string.common_delete)) }
                     }
                 },
-                onClick = { sourceDialogSlot = BackgroundSlot.LANDSCAPE },
+                onClick = { pictures.choose(BackgroundSlot.LANDSCAPE) },
             )
         }
         landscapePhotoCredit?.let { credit ->
@@ -6826,6 +6719,7 @@ private fun ThemeEditorContent(
         foldKey = "theme/key_caps_art",
         info = stringResource(R.string.theme_key_caps_art_section_body),
     ) {
+        item { KeyCapsPictureRow(portraitImage) { pictures.choose(BackgroundSlot.PORTRAIT, onKeys = true) } }
         item {
             // One photo cut up across the keys: the glass samples the
             // picture on every key and the board is a plain colour between
@@ -9547,6 +9441,181 @@ fun SectionHeaderPublic(text: String, info: String? = null) {
         text,
         info = info,
         modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 4.dp),
+    )
+}
+
+/**
+ * Which of the theme's pictures the editor is asking about, if any: Board's
+ * two rows and Key caps art's all open the one [ThemePictureDialog].
+ */
+@Stable
+private class PictureChoice {
+    var slot by mutableStateOf<BackgroundSlot?>(null)
+        private set
+
+    /** Whether the one picked goes on the keys (#1396). Set on every [choose]. */
+    var onKeys = false
+        private set
+
+    fun choose(slot: BackgroundSlot, onKeys: Boolean = false) {
+        this.onKeys = onKeys
+        this.slot = slot
+    }
+
+    fun close() {
+        slot = null
+    }
+}
+
+/**
+ * Asks where a picture comes from while [pictures] has one to choose, and puts
+ * the one picked on the open look. Always composed, dialog or not: the
+ * system's picker answers here after the dialog has gone.
+ */
+@Composable
+private fun ThemePictureDialog(
+    repository: SettingsRepository,
+    settings: LiveSettings,
+    look: OpenLook,
+    pictures: PictureChoice,
+    onNavigate: (String) -> Unit,
+) {
+    val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    // Which kind of picture the device picker was opened for (#1403): a still
+    // one keeps its blur and never plays, an animated one plays straight away
+    // and has no blur, since blurring a moving picture breaks it.
+    var pickingAnimation by rememberSaveable { mutableStateOf(false) }
+    // And whether it was opened from Key caps art (#1396). Both are set each
+    // time the picker opens, so a pick that was cancelled leaves nothing.
+    var pickingForKeys by rememberSaveable { mutableStateOf(false) }
+    val imagePicker = rememberLauncherForActivityResult(
+        PickPicture()
+    ) { uri ->
+        if (uri != null) {
+            val (family, theme) = look.now() ?: return@rememberLauncherForActivityResult
+            val keyOpacity = settings.value.photoBackground.keyOpacity
+            val wantsAnimation = pickingAnimation
+            val forKeys = pickingForKeys
+            scope.launch(Dispatchers.IO) {
+                runCancellable {
+                    val file = File(themeImagesDir(context), "${theme.id}_${System.currentTimeMillis()}.img")
+                    context.contentResolver.requireInputStream(uri).use { input ->
+                        file.outputStream().use { input.copyTo(it) }
+                    }
+                    theme.backgroundImage?.let { File(it).delete() }
+                    // Picked as an animation, a GIF or animated WebP plays at
+                    // once, without the user having to find a switch, and its
+                    // blur goes, since the two exclude each other. Picked as a
+                    // still picture, it stays still and keeps the blur (#1403).
+                    val animated = wantsAnimation && isAnimatedImageFile(file)
+                    // Same treatment an online photo gets.
+                    repository.upsertCustomTheme(
+                        family.replacingMember(theme.id) {
+                            theme.withPickedImage(
+                                file.absolutePath,
+                                credit = null,
+                                keyOpacity = keyOpacity,
+                                animated = animated,
+                                onKeys = forKeys,
+                            )
+                        },
+                    )
+                    // A photo the user picked is worth keeping: it can then go
+                    // on another theme, or into the rotation, without being
+                    // hunted down in the gallery again.
+                    PhotoBackgroundManager.addToCollection(context, file)
+                }
+            }
+        }
+    }
+    // Separate picker for the landscape image: it only swaps that path, and
+    // leaves the board alpha alone (the portrait picker already set the scrim).
+    val imagePickerLandscape = rememberLauncherForActivityResult(
+        PickPicture()
+    ) { uri ->
+        if (uri != null) {
+            val (family, theme) = look.now() ?: return@rememberLauncherForActivityResult
+            val wantsAnimation = pickingAnimation
+            scope.launch(Dispatchers.IO) {
+                runCancellable {
+                    val file = File(
+                        themeImagesDir(context),
+                        "${theme.id}_land_${System.currentTimeMillis()}.img",
+                    )
+                    context.contentResolver.requireInputStream(uri).use { input ->
+                        file.outputStream().use { input.copyTo(it) }
+                    }
+                    theme.backgroundImageLandscape?.let { File(it).delete() }
+                    // Same as the portrait picker, except that the flag is one
+                    // per theme: a landscape GIF turns it on, and a still one
+                    // leaves whatever the portrait image asked for alone rather
+                    // than stopping an animation the user can still see.
+                    val animated = wantsAnimation && isAnimatedImageFile(file)
+                    repository.upsertCustomTheme(
+                        family.replacingMember(theme.id) {
+                            theme.copy(
+                                backgroundImageLandscape = file.absolutePath,
+                                backgroundPhotoLandscape = null,
+                                backgroundAnimated =
+                                    theme.backgroundAnimated || animated,
+                                backgroundImageBlur =
+                                    if (animated) 0f else theme.backgroundImageBlur,
+                            )
+                        },
+                    )
+                    PhotoBackgroundManager.addToCollection(context, file)
+                }
+            }
+        }
+    }
+
+    pictures.slot?.let { slot ->
+        val landscape = slot == BackgroundSlot.LANDSCAPE
+        BackgroundSourceDialog(
+            hasImage = look.watch { (if (landscape) it.backgroundImageLandscape else it.backgroundImage) != null },
+            onDevice = { animation ->
+                pictures.close()
+                pickingAnimation = animation
+                pickingForKeys = pictures.onKeys
+                val request = PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                if (landscape) imagePickerLandscape.launch(request) else imagePicker.launch(request)
+            },
+            onOnline = {
+                pictures.close()
+                onNavigate(photoBrowseRoute(look.id, slot, pictures.onKeys))
+            },
+            onSaved = {
+                pictures.close()
+                onNavigate(photoLibraryRoute(look.id, slot, pictures.onKeys))
+            },
+            onRemove = {
+                pictures.close()
+                scope.launch {
+                    // The same removal as the row's own Delete.
+                    repository.clearThemePhoto(look.id, landscape)?.let { File(it).delete() }
+                }
+            },
+            onDismiss = { pictures.close() },
+        )
+    }
+}
+
+/**
+ * Key caps art's way to the theme's picture, so one can go on the keys without
+ * a trip to Board first (#1396). It is the same picture: a theme has one, and
+ * Board's row shows it too.
+ */
+@Composable
+private fun KeyCapsPictureRow(path: String?, onClick: () -> Unit) {
+    WmRow(
+        title = stringResource(R.string.theme_key_caps_picture_title),
+        subtitle = stringResource(
+            if (path == null) R.string.theme_key_caps_picture_none else R.string.theme_key_caps_picture_replace,
+        ),
+        leading = { ImageThumb(path) },
+        highlightKey = R.string.theme_key_caps_picture_title,
+        onClick = onClick,
     )
 }
 

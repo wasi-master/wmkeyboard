@@ -1348,6 +1348,9 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Zero tool radius — A 0 tool radius means no tool background at all
   - Key borders — Colour plus 0–3dp width, separately for keys, popups, chips and tools
 - **Image backgrounds** — Local image behind the board, with the board colour acting as scrim
+  - Picture on the keys `RARE` — The image cut up across the keys, each showing its own piece, with the board colour between them
+    - Picked from Key caps art — Theme picture opens the same sources as Board's row and puts the image on the keys in one undo step; it is the theme's one image, shared with Board
+    - Removing it restores the theme — Colours, key gradient and the theme's own glass go back to how they were
   - Two orientation slots `RARE` — Portrait and landscape images; landscape falls back to portrait
     - Independent credits — Each slot carries its own PhotoAttribution
     - Separate crop per slot — Both slots get their own cropper entry

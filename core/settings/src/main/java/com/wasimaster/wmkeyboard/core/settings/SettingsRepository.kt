@@ -21850,12 +21850,15 @@ class SettingsRepository(private val context: Context) {
      * photo picker already does: the fresh photo shows at full strength, and
      * the user raises the alpha back to dim it. The landscape slot leaves the
      * alpha alone, because the portrait slot has already set the scrim.
+     *
+     * [onKeys] puts a portrait photo on the keys too; see [withPickedImage].
      */
     suspend fun applyThemePhoto(
         themeId: String,
         path: String,
         credit: PhotoAttribution?,
         landscape: Boolean,
+        onKeys: Boolean = false,
     ): String? {
         var replaced: String? = null
         editPrefs { prefs ->
@@ -21869,7 +21872,7 @@ class SettingsRepository(private val context: Context) {
             val next = if (landscape) {
                 theme.copy(backgroundImageLandscape = path, backgroundPhotoLandscape = credit)
             } else {
-                theme.withBackgroundImage(path, credit, photoAlpha)
+                theme.withPickedImage(path, credit, photoAlpha, onKeys = onKeys)
             }
             val nextFamily = family.replacingMember(themeId) { next }
             prefs[CUSTOM_THEMES] =

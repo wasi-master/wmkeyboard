@@ -28,6 +28,9 @@ class ThemeImageTest {
     private fun ThemeSpec.pick(path: String = "/a.img", keyOpacity: Float = PHOTO_KEY_ALPHA) =
         withBackgroundImage(path, credit = null, keyOpacity)
 
+    private fun ThemeSpec.pickForKeys(path: String = "/a.img", animated: Boolean? = null) =
+        withPickedImage(path, credit = null, keyOpacity = PHOTO_KEY_ALPHA, animated = animated, onKeys = true)
+
     private fun ThemeSpec.stored() = ThemeCodec.decode(ThemeCodec.encode(this))!!
 
     @Test
@@ -99,6 +102,58 @@ class ThemeImageTest {
         val replaced = cut.pick("/b.img")
         assertEquals(cut.copy(backgroundImage = "/b.img"), replaced)
         assertEquals(0xFF17181CL, replaced.boardBackground)
+    }
+
+    @Test
+    fun `an image picked for the keys is the same as one put there from the board`() {
+        val glass = plain.copy(
+            frost = FrostSpec(windowBlur = true, rim = 0.8f),
+            keyGradient = GradientSpec(listOf(0x2EFFFFFF, 0x00FFFFFF)),
+            backgroundImageLandscape = "/l.img",
+        )
+        for (theme in listOf(plain, glass)) {
+            val cut = theme.pickForKeys()
+            assertTrue(cut.pictureOnKeys)
+            assertEquals(theme.pick().withPictureOnKeys(true), cut)
+            assertEquals(theme.backgroundImageLandscape, cut.backgroundImageLandscape)
+            // Switched off, it is an ordinary background image.
+            assertEquals(theme.pick(), cut.withPictureOnKeys(false))
+            assertEquals(theme, cut.withoutBackgroundImage(landscape = false))
+        }
+        // Over an image that was only on the board, too.
+        val replaced = plain.pick().pickForKeys("/b.img")
+        assertEquals(plain.pick().pick("/b.img"), replaced.withPictureOnKeys(false))
+        assertEquals(plain, replaced.withoutBackgroundImage(landscape = false))
+    }
+
+    @Test
+    fun `another image picked for the keys keeps the glass changed since`() {
+        val cut = plain.pickForKeys()
+        val tuned = cut.copy(frost = cut.frost!!.copy(rim = 0.4f, saturation = 1.5f), keyBackground = 0x40FF0000L)
+        assertEquals(tuned.copy(backgroundImage = "/b.img"), tuned.pickForKeys("/b.img"))
+    }
+
+    @Test
+    fun `an image picked for the keys takes its blur there unless it plays`() {
+        val blurred = plain.copy(backgroundImageBlur = 9f)
+        val still = blurred.pickForKeys(animated = false)
+        assertFalse(still.backgroundAnimated)
+        assertEquals(9f, still.backgroundImageBlur)
+        assertEquals(9f, still.frost!!.backdropBlur)
+        val playing = blurred.pickForKeys(animated = true)
+        assertTrue(playing.backgroundAnimated)
+        assertEquals(0f, playing.backgroundImageBlur)
+        assertEquals(0f, playing.frost!!.backdropBlur)
+        // A photo from a service or the collection changes neither.
+        assertEquals(9f, blurred.pickForKeys().backgroundImageBlur)
+        assertTrue(playing.pickForKeys("/b.img").backgroundAnimated)
+    }
+
+    @Test
+    fun `an image picked for the board only goes on the board`() {
+        val picked = plain.withPickedImage("/a.img", credit = null, keyOpacity = PHOTO_KEY_ALPHA)
+        assertEquals(plain.pick(), picked)
+        assertFalse(picked.pictureOnKeys)
     }
 
     @Test

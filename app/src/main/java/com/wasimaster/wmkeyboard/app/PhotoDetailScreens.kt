@@ -45,11 +45,13 @@ import com.wasimaster.wmkeyboard.core.settings.softenedForPhoto
 import com.wasimaster.wmkeyboard.core.theme.Readability
 import com.wasimaster.wmkeyboard.core.theme.ThemeSpec
 import com.wasimaster.wmkeyboard.core.theme.findThemeFamily
+import com.wasimaster.wmkeyboard.core.theme.pictureOnKeys
 import com.wasimaster.wmkeyboard.core.theme.readabilityOver
 import com.wasimaster.wmkeyboard.core.theme.replacingMember
 import com.wasimaster.wmkeyboard.core.theme.reseeded
 import com.wasimaster.wmkeyboard.core.theme.selfAndVariants
 import com.wasimaster.wmkeyboard.core.theme.withAlphaFraction
+import com.wasimaster.wmkeyboard.core.theme.withPictureOnKeys
 import com.wasimaster.wmkeyboard.core.tools.PhotoApplyStatus
 import com.wasimaster.wmkeyboard.core.tools.PhotoBackgroundManager
 import com.wasimaster.wmkeyboard.core.tools.PhotoItem
@@ -70,6 +72,8 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.StayCurrentPortrait
  * The preview is the same composable the theme gallery draws, given this
  * photo's URL — the only honest way to answer "how would this look", since it
  * uses the theme's own key shapes and colours.
+ *
+ * With [onKeys] the photo goes on the keys as well, as Key caps art asks.
  */
 @Composable
 fun PhotoDetailScreen(
@@ -79,6 +83,7 @@ fun PhotoDetailScreen(
     photo: PhotoItem,
     themeId: String,
     slot: BackgroundSlot,
+    onKeys: Boolean,
     onBack: () -> Unit,
     onDone: () -> Unit,
 ) {
@@ -90,6 +95,9 @@ fun PhotoDetailScreen(
     // and the undo snapshot go through the family entry that stores it.
     val themeFamily = settings.watch { it.customThemes.findThemeFamily(themeId) }
     val theme = themeFamily?.selfAndVariants()?.find { it.id == themeId }
+    // A theme with its picture on the keys keeps it there, whichever picture
+    // that is and wherever it was picked from.
+    val goesOnKeys = onKeys || theme?.pictureOnKeys == true
     var chosenSlot by remember { mutableStateOf(slot) }
     var applied by remember { mutableStateOf(false) }
     var measurements by remember { mutableStateOf<PhotoMeasurements?>(null) }
@@ -108,9 +116,13 @@ fun PhotoDetailScreen(
         if (theme == null || applied) {
             theme
         } else {
-            theme.copy(
-                boardBackground = theme.boardBackground.withAlphaFraction(0f),
-                keyBackground = theme.keyBackground.softenedForPhoto(keyOpacity),
+            // Only a photo that is on the phone can be cut up across the keys,
+            // so until then this one is shown behind them, without the pieces
+            // of the theme's present picture over it.
+            val uncut = if (theme.pictureOnKeys) theme.withPictureOnKeys(false) else theme
+            uncut.copy(
+                boardBackground = uncut.boardBackground.withAlphaFraction(0f),
+                keyBackground = uncut.keyBackground.softenedForPhoto(keyOpacity),
             )
         }
     }
@@ -172,7 +184,10 @@ fun PhotoDetailScreen(
                     landscape = previewLandscape,
                 )
             }
-            ReadabilityBanner(
+            if (goesOnKeys && !applied) CaptionText(stringResource(R.string.photo_on_keys_preview_body))
+            // Not with the photo on the keys: the board colour it goes by, and
+            // would change, is only in the gaps between them.
+            if (!theme.pictureOnKeys) ReadabilityBanner(
                 theme = theme,
                 measurements = measurements,
                 onScrim = { alpha ->
@@ -209,7 +224,7 @@ fun PhotoDetailScreen(
         }
 
         if (theme != null && !applied) {
-            SlotChoice(chosenSlot) { chosenSlot = it }
+            SlotChoice(chosenSlot, onKeys) { chosenSlot = it }
             Button(
                 onClick = {
                     scope.launch {
@@ -231,6 +246,7 @@ fun PhotoDetailScreen(
                                 themeId = themeId,
                                 landscape = landscape,
                                 apiKey = apiKey,
+                                onKeys = onKeys,
                             ) ?: measured
                         }
                         measurements = measured
@@ -242,7 +258,7 @@ fun PhotoDetailScreen(
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 4.dp),
             ) {
-                Text(stringResource(R.string.photo_apply_action))
+                Text(stringResource(if (goesOnKeys) R.string.photo_apply_keys_action else R.string.photo_apply_action))
             }
         }
 
@@ -326,10 +342,12 @@ fun PhotoDetailScreen(
 }
 
 @Composable
-private fun SlotChoice(slot: BackgroundSlot, onSlot: (BackgroundSlot) -> Unit) {
+private fun SlotChoice(slot: BackgroundSlot, onKeys: Boolean, onSlot: (BackgroundSlot) -> Unit) {
     ChoiceControl(
         label = stringResource(R.string.photo_use_slot_title),
-        options = BackgroundSlot.entries.map { entry ->
+        // The portrait picture is the one that goes on the keys, so from Key
+        // caps art a landscape one can only come along with it.
+        options = BackgroundSlot.entries.filterNot { onKeys && it == BackgroundSlot.LANDSCAPE }.map { entry ->
             entry to stringResource(
                 when (entry) {
                     BackgroundSlot.PORTRAIT -> R.string.photo_use_slot_portrait_label

@@ -154,9 +154,10 @@ object PhotoBackgroundManager {
     /**
      * Applies [photo] to a theme.
      *
-     * [landscape] writes the theme's separate landscape slot. Returns the
-     * measurements taken from the photo, which the editor uses to offer a
-     * palette and a scrim without decoding it a second time.
+     * [landscape] writes the theme's separate landscape slot. [onKeys] puts a
+     * portrait photo on the keys as well. Returns the measurements taken from
+     * the photo, which the editor uses to offer a palette and a scrim without
+     * decoding it a second time.
      */
     suspend fun applyToTheme(
         context: Context,
@@ -165,6 +166,7 @@ object PhotoBackgroundManager {
         themeId: String,
         landscape: Boolean,
         apiKey: String,
+        onKeys: Boolean = false,
         nowMs: Long = System.currentTimeMillis(),
     ): PhotoMeasurements? {
         val key = photo.key
@@ -181,6 +183,7 @@ object PhotoBackgroundManager {
                 path = file.absolutePath,
                 credit = photo.toAttribution(),
                 landscape = landscape,
+                onKeys = onKeys,
             )
             // The photo this one replaced is now referenced by nothing. Deleted
             // after the write rather than before it, so a failure part-way

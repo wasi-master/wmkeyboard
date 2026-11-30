@@ -41,6 +41,9 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NamedNavArgument
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
 import coil3.compose.AsyncImage
 import com.wasimaster.wmkeyboard.R
 import com.wasimaster.wmkeyboard.core.theme.PhotoAttribution
@@ -68,11 +71,28 @@ internal const val PHOTO_BROWSE_ROUTE = "photo_browse"
 internal const val PHOTO_LIBRARY_ROUTE = "photo_library"
 internal const val PHOTO_ROTATION_ROUTE = "photo_rotation"
 
-internal fun photoBrowseRoute(themeId: String?, slot: BackgroundSlot = BackgroundSlot.PORTRAIT): String =
-    "$PHOTO_BROWSE_ROUTE?theme=${themeId.orEmpty()}&slot=${slot.arg}"
+/** What both screens a photo is chosen on are told, as [photoPickQuery] writes it. */
+internal fun photoPickArguments(): List<NamedNavArgument> = listOf(
+    navArgument("theme") { type = NavType.StringType; defaultValue = "" },
+    navArgument("slot") { type = NavType.StringType; defaultValue = "" },
+    // Opened from Key caps art: the photo goes on the keys too (#1396).
+    navArgument("keys") { type = NavType.BoolType; defaultValue = false },
+)
 
-internal fun photoLibraryRoute(themeId: String?, slot: BackgroundSlot = BackgroundSlot.PORTRAIT): String =
-    "$PHOTO_LIBRARY_ROUTE?theme=${themeId.orEmpty()}&slot=${slot.arg}"
+private fun photoPickQuery(themeId: String?, slot: BackgroundSlot, onKeys: Boolean): String =
+    "?theme=${themeId.orEmpty()}&slot=${slot.arg}&keys=$onKeys"
+
+internal fun photoBrowseRoute(
+    themeId: String?,
+    slot: BackgroundSlot = BackgroundSlot.PORTRAIT,
+    onKeys: Boolean = false,
+): String = PHOTO_BROWSE_ROUTE + photoPickQuery(themeId, slot, onKeys)
+
+internal fun photoLibraryRoute(
+    themeId: String?,
+    slot: BackgroundSlot = BackgroundSlot.PORTRAIT,
+    onKeys: Boolean = false,
+): String = PHOTO_LIBRARY_ROUTE + photoPickQuery(themeId, slot, onKeys)
 
 internal const val PHOTO_DETAIL_ROUTE = "photo_detail"
 
