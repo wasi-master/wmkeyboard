@@ -18,8 +18,9 @@ enum class OfflineGifAction { ADD, REMOVE }
  *  - GIPHY's best practices for its API forbid storing copies of its media
  *    (developers.giphy.com/docs/api/best-practices, "Prohibited Integration
  *    Practices").
- *  - KLIPY's usage guidelines forbid keeping copies of its media without
- *    KLIPY's approval in writing (docs.klipy.com/attribution).
+ *  - KLIPY's requirements forbid keeping copies of its media without KLIPY's
+ *    approval in writing (docs.klipy.com/integration-requirements, "Load
+ *    KLIPY media directly").
  *  - GifCities, a MediaWiki other than Commons, and a plugin's own source do
  *    not plainly say, so they are left out too.
  */
