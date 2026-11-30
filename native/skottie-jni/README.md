@@ -30,7 +30,7 @@ ANDROID_NDK=/opt/homebrew/share/android-ndk native/skottie-jni/build.sh
 ```
 
 It needs CMake, Ninja, Python 3 and a host C++ compiler on `PATH`. It fetches
-Skia at the pinned branch unless `SKIA_SRC` points at a checkout of it, then
+Skia at the pinned commit unless `SKIA_SRC` points at a checkout of it, then
 only the ten third-party trees this build compiles or reads, each at the
 commit Skia's `DEPS` pins and as one commit with no history; ICU, HarfBuzz,
 Expat and libgrapheme's Unicode data are fetched sparsely, only the paths

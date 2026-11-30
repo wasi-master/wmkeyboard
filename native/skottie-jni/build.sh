@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Builds libwmskottie.so (wm_skottie_jni.cpp over a static, CPU-only Skia with
 # Skottie) for every ABI and copies it into core/content/src/skottie/jniLibs/,
-# the `skottie` gate's own directory. Fetches Skia at the pinned milestone
-# branch unless SKIA_SRC points at a checkout of it, and only the third-party
+# the `skottie` gate's own directory. Fetches Skia at the pinned commit
+# unless SKIA_SRC points at a checkout of it, and only the third-party
 # trees this build compiles (not Skia's whole DEPS). Needs CMake, Ninja,
 # Python 3 and a host C++ compiler on PATH. See README.md.
 #
@@ -17,7 +17,8 @@
 # prebuilt binary takes part in the build.
 set -euo pipefail
 
-SKIA_BRANCH=chrome/m158
+# From the chrome/m158 branch, but fetched by its hash: Skia keeps adding
+# fixes to its milestone branches, so a branch's tip moves past the pin.
 SKIA_COMMIT=37e919d8669ebe4a8912dcef03db14b9b55f70c7
 # The third-party trees of Skia's DEPS that this build compiles, at the
 # commits that DEPS pins. unicodetools is only libgrapheme's Unicode data.
@@ -69,10 +70,6 @@ retry() {
     done
     return 1
 }
-fresh_clone() {  # dir, then git clone arguments
-    local dir=$1; shift
-    rm -rf "$dir" && git clone "$@" "$dir"
-}
 # One commit of one repository into dir, nothing else of its history. Further
 # arguments check out only those paths (and fetch only their files).
 fetch_commit() {  # dir url commit [sparse paths...]
@@ -92,11 +89,11 @@ fetch_commit() {  # dir url commit [sparse paths...]
 SRC=${SKIA_SRC:-}
 if [ -z "$SRC" ]; then
     SRC=$WORK/skia
-    retry fresh_clone "$SRC" --quiet --depth 1 --branch "$SKIA_BRANCH" https://skia.googlesource.com/skia
+    retry fetch_commit "$SRC" https://skia.googlesource.com/skia "$SKIA_COMMIT"
 fi
 SRC=$(cd "$SRC" && pwd -P)
 got=$(git -C "$SRC" rev-parse HEAD)
-[ "$got" = "$SKIA_COMMIT" ] || { echo "Skia is at $got, expected $SKIA_COMMIT ($SKIA_BRANCH)" >&2; exit 1; }
+[ "$got" = "$SKIA_COMMIT" ] || { echo "Skia is at $got, expected $SKIA_COMMIT" >&2; exit 1; }
 
 # Fixes to the pinned commit, in patches/, each applied once: a checkout in
 # SKIA_SRC that already carries one is left as it is. See README.md.
