@@ -414,26 +414,49 @@ class IconPackStore(private var baseDir: File?) {
         val dir = baseDir ?: return
         val file = manifestFile() ?: return
         var readable = true
+        var dropped = false
         if (file.exists()) {
             readable = runCatching {
-                val snapshot = json.decodeFromString<Snapshot>(file.readText())
-                packs.addAll(snapshot.packs.take(MAX_PACKS))
+                val listed = json.decodeFromString<Snapshot>(file.readText()).packs
+                val plain = withoutPaths(listed)
+                dropped = plain != listed
+                packs.addAll(plain.take(MAX_PACKS))
             }.isSuccess
         }
         // A manifest that exists but won't parse means we don't know what the
         // directories hold — sweeping them would destroy the user's icons on
         // the strength of a bad read.
-        reconcile(dir, sweepUnknown = readable)
+        reconcile(dir, sweepUnknown = readable, dropped = dropped)
         _revision.value++
     }
+
+    /**
+     * [listed] without any pack or slot that could name a path.
+     *
+     * A restored backup or a sync brings a manifest this app may not have
+     * written, and its ids and slots go straight into paths. A pack called
+     * `../..` would have [reconcile] delete the app's own files, so this runs
+     * before anything else reads the list. Every pack id the app makes is free
+     * of dots and slashes; a slot has dots of its own (`key.shift`).
+     */
+    private fun withoutPaths(listed: List<IconPack>): List<IconPack> =
+        listed.filter { isPlainId(it.id) }.map { pack ->
+            val slots = pack.slots.filter { slot -> slot.isNotBlank() && slot.none { it == '/' || it == '\\' } }
+            if (slots.size == pack.slots.size) pack else pack.copy(slots = slots)
+        }
+
+    private fun isPlainId(id: String): Boolean = id.isNotBlank() && id.none { it == '.' || it == '/' || it == '\\' }
 
     /**
      * Makes the manifest and the files on disk agree: slots without a file are
      * dropped, files and directories nothing references are deleted. Staging
      * directories belong to an import in flight and are left alone.
+     *
+     * [dropped] is whether [withoutPaths] left something out, so the manifest
+     * is saved without it.
      */
-    private fun reconcile(dir: File, sweepUnknown: Boolean) {
-        var changed = false
+    private fun reconcile(dir: File, sweepUnknown: Boolean, dropped: Boolean) {
+        var changed = dropped
         for (i in packs.indices) {
             val pack = packs[i]
             val packDir = File(dir, pack.id)

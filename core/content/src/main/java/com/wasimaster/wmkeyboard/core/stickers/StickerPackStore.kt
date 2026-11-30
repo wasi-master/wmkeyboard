@@ -786,17 +786,40 @@ class StickerPackStore(private var baseDir: File?) {
         val dir = baseDir ?: return
         val file = manifestFile() ?: return
         var readable = true
+        var dropped = false
         if (file.exists()) {
             readable = runCatching {
-                val snapshot = json.decodeFromString<Snapshot>(file.readText())
-                packs.addAll(snapshot.packs.take(MAX_PACKS))
+                val listed = json.decodeFromString<Snapshot>(file.readText()).packs
+                val plain = withoutPaths(listed)
+                dropped = plain != listed
+                packs.addAll(plain.take(MAX_PACKS))
             }.isSuccess
         }
         // A manifest that exists but won't parse means we don't know what the
         // directories hold — sweeping them would destroy the user's images on
         // the strength of a bad read.
-        reconcile(dir, sweepUnknown = readable)
+        reconcile(dir, sweepUnknown = readable, dropped = dropped)
     }
+
+    /**
+     * [listed] without any pack or sticker that could name a path.
+     *
+     * A restored backup or a sync brings a manifest this app may not have
+     * written, and its ids and file names go straight into paths. A pack
+     * called `../..` would have [reconcile] delete the app's own files, so
+     * this runs before anything else reads the list. Every id the app makes
+     * is free of dots and slashes; a file name has an extension after its id.
+     */
+    private fun withoutPaths(listed: List<StickerPack>): List<StickerPack> =
+        listed.filter { isPlainId(it.id) }.map { pack ->
+            val stickers = pack.stickers.filter { isPlainId(it.id) && isPlainFileName(it.fileName) }
+            if (stickers.size == pack.stickers.size) pack else pack.copy(stickers = stickers)
+        }
+
+    private fun isPlainId(id: String): Boolean = id.isNotBlank() && id.none { it == '.' || it == '/' || it == '\\' }
+
+    private fun isPlainFileName(name: String): Boolean =
+        name.isNotBlank() && !name.startsWith('.') && name.none { it == '/' || it == '\\' }
 
     /**
      * Makes the manifest and the files on disk agree: entries without a file
@@ -805,9 +828,12 @@ class StickerPackStore(private var baseDir: File?) {
      * Staging directories belong to an import in flight and are left alone
      * until they are a day old, and so is the originals directory — its files answer to sticker ids
      * rather than to file names, and are swept by id below.
+     *
+     * [dropped] is whether [withoutPaths] left something out, so the manifest
+     * is saved without it.
      */
-    private fun reconcile(dir: File, sweepUnknown: Boolean) {
-        var changed = false
+    private fun reconcile(dir: File, sweepUnknown: Boolean, dropped: Boolean) {
+        var changed = dropped
         returnStrayedFiles(dir)
         for (i in packs.indices) {
             val pack = packs[i]
@@ -852,19 +878,15 @@ class StickerPackStore(private var baseDir: File?) {
      * the list of packs comes from one phone whole, and the files one by one.
      * A file is named after its sticker's id, so the name says whose it is.
      *
-     * A restored backup brings its own manifest, so a pack or a file whose
-     * name is a path is passed over: this never moves a file from anywhere
-     * but one pack's directory to another's.
+     * No name here is a path ([withoutPaths]), so this never moves a file
+     * from anywhere but one pack's directory to another's.
      */
     private fun returnStrayedFiles(dir: File) {
-        fun plain(name: String) = name.isNotEmpty() && name != "." && name != ".." && '/' !in name
-        val plainPacks = packs.filter { plain(it.id) }
-        for (pack in plainPacks) {
+        for (pack in packs) {
             for (sticker in pack.stickers) {
-                if (!plain(sticker.fileName)) continue
                 val home = File(File(dir, pack.id), sticker.fileName)
                 if (home.isFile) continue
-                val strayed = plainPacks.asSequence()
+                val strayed = packs.asSequence()
                     .filter { other -> other.id != pack.id && other.stickers.none { it.fileName == sticker.fileName } }
                     .map { File(File(dir, it.id), sticker.fileName) }
                     .firstOrNull { it.isFile } ?: continue

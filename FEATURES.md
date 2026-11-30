@@ -1727,6 +1727,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Strayed files put back — A file left in another pack, by a move cut short or by a sync, goes back to the pack its row is in (#1650)
     - Cheap staleness signal — The IME checks a size-and-timestamp token and reloads only when the manifest changed
     - Derived file names — Every file name comes from a fresh sticker id, so nothing from a pack is ever used as a path
+    - Restored lists checked — A pack, sticker or icon whose name could be a path is dropped before any file is read or deleted; icon packs do the same
   - .wmstickers format `RARE` — ZIP with pack.json plus stickers/<file>; versioned envelope, format tag is the one strict check.
     - Forgiving of hand-written manifests — Accepts stickers[] beside pack, "file" instead of "fileName", and paths instead of bare names
     - Repairs are reported — Each dropped entry produces a message; a manifest that yields nothing is a distinct result, not an empty pack

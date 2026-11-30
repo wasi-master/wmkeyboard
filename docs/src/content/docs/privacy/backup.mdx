@@ -58,6 +58,11 @@ are personal too but default on, since both are small and neither can be
 downloaded again if you lose it. The statistics are counts only, never
 anything you typed.
 
+A backup can come from someone else, so the app checks the sticker packs and
+icon packs in it. A pack, sticker or icon whose name could point outside its own
+folder is dropped, and nothing outside that folder is read or deleted. Synced
+packs get the same check.
+
 Tap **Export to a file** to write a `wmkeyboard-backup-<date>-<time>.wmconfig.json`
 file through Android's own save dialog. It goes wherever you choose, not to
 any WM Keyboard server. With **Protect with a passphrase** on and a passphrase

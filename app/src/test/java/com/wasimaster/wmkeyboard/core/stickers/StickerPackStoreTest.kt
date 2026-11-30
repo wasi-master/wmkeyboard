@@ -721,6 +721,51 @@ class StickerPackStoreTest {
     }
 
     @Test
+    fun `a pack whose id is a path is dropped, and nothing outside is touched`() {
+        val outside = temp.newFolder("outside")
+        val keep = File(outside, "settings.json").apply { writeText("{}") }
+        for (id in listOf("../outside", "..", ".", "", "a/../../outside", outside.absolutePath, "packs.json")) {
+            val dir = File(temp.root, "stickers").apply { mkdirs() }
+            val manifest = File(dir, "packs.json")
+            manifest.writeText("""{"packs":[{"id":"$id","name":"Bad","stickers":[]}]}""")
+
+            val store = StickerPackStore(dir)
+            assertTrue("$id deleted a file outside", keep.isFile)
+            assertEquals(id, "{}", keep.readText())
+            assertTrue(id, store.isEmpty())
+            // The row is not in the saved list either.
+            assertTrue(id, "Bad" !in manifest.readText())
+        }
+    }
+
+    @Test
+    fun `a sticker whose id or file name is a path is dropped, and the rest of its pack stays`() {
+        val dir = temp.newFolder("stickers")
+        val keep = File(temp.newFolder("outside"), "note.json").apply { writeText("{}") }
+        val first = StickerPackStore(dir)
+        val pack = first.createPack("Cats")!!
+        val good = first.sticker(pack, "grumpy", original = byteArrayOf(7))
+        val manifest = File(dir, "packs.json")
+        val listed = manifest.readText()
+        val bad = listOf(
+            "../../outside/note" to good.fileName,
+            "s1" to "../../outside/note.json",
+            "s2" to keep.absolutePath,
+            "s3" to "..",
+        ).joinToString("") { (id, fileName) -> """{"id":"$id","fileName":"$fileName","mime":"image/webp"},""" }
+        assertEquals(1, Regex.fromLiteral("\"stickers\":[").findAll(listed).count())
+        manifest.writeText(listed.replace("\"stickers\":[", "\"stickers\":[$bad"))
+
+        val second = StickerPackStore(dir)
+        assertEquals(listOf(good), second.pack(pack.id)!!.stickers)
+        assertTrue(second.fileFor(pack.id, good)!!.isFile)
+        assertNotNull(second.originalFor(good.id))
+        second.deletePack(pack.id)
+        assertEquals("{}", keep.readText())
+        assertTrue("outside" !in manifest.readText())
+    }
+
+    @Test
     fun `a corrupt manifest loses no images`() {
         val store = store()
         val pack = store.createPack("Cats")!!
