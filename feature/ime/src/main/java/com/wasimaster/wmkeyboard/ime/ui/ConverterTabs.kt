@@ -3,6 +3,8 @@ package com.wasimaster.wmkeyboard.ime.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -43,9 +45,13 @@ internal fun converterTabsShown(settings: KeyboardSettings): Boolean =
             tool in settings.enabledTools && isSupportedTool(tool) && isUsableTool(tool, settings)
         }
 
-/** The two tabs, for a converter panel's header. A tab for the open panel does nothing. */
+/**
+ * The two tabs, for a converter panel's header, and the rest of its width, so
+ * the pop-out button after them is at the end of the row as in every other
+ * tool (#1634). A tab for the open panel does nothing.
+ */
 @Composable
-internal fun ConverterTabs(open: PanelMode, onPanelChange: (PanelMode) -> Unit) {
+internal fun RowScope.ConverterTabs(open: PanelMode, onPanelChange: (PanelMode) -> Unit) {
     val kb = LocalKbTheme.current
     val shape = kb.chipShape()
     Row(
@@ -85,4 +91,5 @@ internal fun ConverterTabs(open: PanelMode, onPanelChange: (PanelMode) -> Unit) 
             }
         }
     }
+    Spacer(Modifier.weight(1f))
 }
