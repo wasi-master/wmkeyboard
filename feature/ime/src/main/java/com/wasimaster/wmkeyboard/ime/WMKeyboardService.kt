@@ -38206,6 +38206,7 @@ open class WMKeyboardService : InputMethodService() {
                             // the pick would be typed ahead of it.
                             glideCarryOn = gesture.pickerCarryOn && gesture.ambiguityPicker &&
                                 !swipeJoinsWord(_uiState.value) && !duetWord.active,
+                            glideWordStart = request.points.first().t,
                         ),
                         // The word a lift would type, published as the promise
                         // it is rather than left as one more bold suggestion

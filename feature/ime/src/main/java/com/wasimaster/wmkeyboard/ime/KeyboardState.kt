@@ -3736,7 +3736,22 @@ data class GlideStrokeUi(
      * so there is no pick to end it with.
      */
     val glideCarryOn: Boolean = false,
-)
+    /**
+     * When the word this preview reads began: the uptime of its first sample.
+     * A preview takes a moment to read, so one the finger asked for before it
+     * ended a word can arrive after the next word has begun; see [isOfWordSince].
+     * The same for every preview of a word, so it never redraws one that has settled.
+     */
+    val glideWordStart: Long = 0L,
+) {
+
+    /**
+     * Whether this preview is of the word begun at [since], rather than a late
+     * one of a word before it. The picker offers only the first kind: the
+     * other's words are for a stroke that is already over.
+     */
+    fun isOfWordSince(since: Long): Boolean = glideWordStart >= since
+}
 
 /** The emoji the panel and the long-press popup draw from: the catalogue, its names and variants, and the user's own lists. */
 data class EmojiLibraryUi(

@@ -23538,6 +23538,10 @@ private fun KeyRows(
                     // it on the previous stroke's words — or the previous
                     // word's, after a spacebar crossing.
                     var previewedSeg = false
+                    // When this word began. A preview the word before it asked
+                    // for can still arrive after this one has asked for its
+                    // own, so what arrives is checked against this too.
+                    var wordSince = down.uptimeMillis
                     // How far below the anchor the finger has to drop before a
                     // lift cancels the stroke: the anchor key's height, read
                     // when the picker opens.
@@ -23685,7 +23689,8 @@ private fun KeyRows(
                     }
                     while (true) {
                         val dwellMs = glideSettings.value.pickerDwellMs.toLong()
-                        val closeCall = previewedSeg && glideStroke.value.glideCloseCall
+                        val closeCall = previewedSeg && glideStroke.value.glideCloseCall &&
+                            glideStroke.value.isOfWordSince(wordSince)
                         val holdToAsk = previewedSeg && glideSettings.value.ambiguityPicker &&
                             glideSettings.value.pickerHoldToAsk
                         // Only an unfrozen stroke off the spacebar is on a
@@ -23729,7 +23734,10 @@ private fun KeyRows(
                                 if (now >= dwell.stillSince + dwellMs) openPad(now)
                                 continue
                             }
-                            val choices = glideStroke.value.glideChoices.size
+                            // None while the last word's preview is all there
+                            // is: the clock starts over and asks again.
+                            val choices = glideStroke.value
+                                .takeIf { it.isOfWordSince(wordSince) }?.glideChoices.orEmpty().size
                             when (dwell.onTimeout(now, closeCall, holdToAsk, dwellMs, choices)) {
                                 GlideDwell.Action.OPEN -> askHere()
                                 GlideDwell.Action.REARM -> dwell.reset(dwell.stillX, dwell.stillY, now)
@@ -23881,6 +23889,7 @@ private fun KeyRows(
                                     picks = GlideLetterPicks()
                                     keyList = keyList?.withoutPicks()
                                     previewedSeg = false
+                                    wordSince = change.uptimeMillis
                                     // A flick belongs to the key the finger landed on.
                                     flickAnchor = null
                                     looksLikeFlick = false
@@ -23971,6 +23980,7 @@ private fun KeyRows(
                                 seg = ArrayList()
                                 shiftCuts = ArrayList()
                                 previewedSeg = false
+                                wordSince = change.uptimeMillis
                                 if (dropped != null) {
                                     if (hapticOn.value) pickerHaptic()
                                     owedCancel[0] = keyList
@@ -23989,6 +23999,7 @@ private fun KeyRows(
                                     shiftCuts = ArrayList()
                                     seg = ArrayList()
                                     previewedSeg = false
+                                    wordSince = change.uptimeMillis
                                     // The finger cannot see the word break
                                     // under it, so it is told. And the service
                                     // takes the finished word into the phrase
