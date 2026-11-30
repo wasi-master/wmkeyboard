@@ -422,8 +422,15 @@ does not read build logic, so it flags strings this build never resolves:
   brace, the first line that is eight spaces and a `}`. Comments and the
   Google Home folder path still mention both names; the scanner reads only
   dependency declarations, so they pass.
+* LiteRT (from 0.6.8). The scanner's Google Play Core rule flags version 2 of
+  `com.google.ai.edge.litert:litert`, which the other builds use from 0.6.8.
+  F-Droid's build has no LiteRT: the dependency is inside
+  `if (!playStoreChannel && googleSdks)` in `:core:content`,
+  `:core:intelligence` and `:core:voice`, and in the Play-only
+  `:feature:litert`. Each one carries an `exclude` block, so the `sed` deletes
+  from its line to the first line that is only a `}`.
 
-The same release replaced `scandelete`: the `src/full` paths went with the
+0.6.3 also replaced `scandelete`: the `src/full` paths went with the
 flavour, and fdroidserver fails on a listed path that does not exist, so the
 list is now `feature/llm/src/main/jniLibs`, `native/whistle-jni/prebuilt`,
 `feature/llamagpu/src/main/jniLibs` (Play-only stubs, see its `stub/stub.c`) and
