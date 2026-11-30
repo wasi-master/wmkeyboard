@@ -2548,7 +2548,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Search pill captures keystrokes instead of typing into the field — Panel shrinks to 132dp while searching; same trick as emoji search
     - Names for clips — hold › Name (ClipHoldAction.NAME), one line of 80 chars (parseClipName), shown over the clip in grid, list, Reorder, full text and details; kept through edits, merges, undo, backup, sync and the shared board; never pasted, and not shown on a hidden clip when it holds its text (ClipItem.shownName)
     - Searchable text beyond the clip's own — Its name, file name, link-preview title/description/site, source app and MIME subtype
-    - Notes filter chip (#612) — whole notes drawn as clips (NoteClips, negative ids) while searchNotes is on; tap types the note, hold offers Edit (notes editor) and the text actions only; combines with kinds, Pinned and tags
+    - Notes filter chip (#612) — whole notes drawn as clips (NoteClips, negative ids) while searchNotes is on; tap types the note, hold offers Edit (notes editor) and the text actions only; combines with kinds, Pinned and tags. A card's title goes where a clip's name does (NoteClips.face, drawing only), unless the text already starts with it
     - Clips with no text findable by what they are — Kind words "image picture screenshot", "folder directory", "video movie" indexed
     - One matchesQuery predicate shared by the panel filter and store.search
     - Other forms of the query's words after the literal hits — "meetings" finds "meeting at 5" (clipStemMatcher, keyboard language else script); off for a regex search

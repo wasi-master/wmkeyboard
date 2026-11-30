@@ -144,6 +144,7 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -2893,6 +2894,14 @@ private fun ClipboardHistory(
     }
     val duplicates = session.active.duplicates
     val shortcut = clipboard.cardShortcut
+    // The listed notes' titles (#612), drawn where a clip's name goes. Never a locked note's.
+    val noteTitles = remember(shownItems, state.clipboardNotes) {
+        if (shownItems.none { it.isNote }) {
+            emptyMap<Long, String>()
+        } else {
+            state.clipboardNotes.filterNot { it.locked }.associate { it.id to it.title }
+        }
+    }
     val clipCard: @Composable (Int, ClipItem, Modifier) -> Unit = { index, item, cardModifier ->
         SwipeToDeleteCard(
             onDelete = { callbacks.onDelete(item) },
@@ -2950,6 +2959,7 @@ private fun ClipboardHistory(
                     val own = item.shelfAmong(session.shelfIds)
                     session.shelfChoices.filter { it.first != own }
                 },
+                noteTitle = if (item.isNote) noteTitles[item.noteId].orEmpty() else "",
             )
             val outlined = clipboard.outlinePinned && item.pinned
             // The clip Show in history went to, and a picked one (#612), wear
@@ -3394,6 +3404,8 @@ private class ClipHold(
     val shelfName: String? = null,
     /** The clipboards Move to clipboard offers this clip, (id, name), its own left out (#1542); empty for none. */
     val moveTargets: List<Pair<String, String>> = emptyList(),
+    /** A listed note's title (#612), for its card; empty for a clip. */
+    val noteTitle: String = "",
 )
 
 /**
@@ -4319,8 +4331,7 @@ private fun ClipCard(
                 .padding(if (item.kind == ClipKind.IMAGE || item.kind == ClipKind.VIDEO) 5.dp else 10.dp),
         ) {
             if (showInfo) ClipHoldPopup(item, hold, callbacks) { showInfo = false }
-            ClipNameText(item, Modifier.padding(bottom = 3.dp))
-            ClipBody(item, maxLines = clipShownLines(item, lines), hold = hold)
+            ClipNamedBody(item, lines, hold, gap = 3.dp)
             if (item.tags.isNotEmpty()) ClipTagsLine(item, hold, callbacks, Modifier.padding(top = 4.dp))
             val icons = hold.icons && hold.entities.isNotEmpty()
             val tag = item.kind == ClipKind.HTML && hold.typeTag
@@ -4587,8 +4598,7 @@ private fun ClipRow(
             }
         } else {
             Column(modifier = Modifier.weight(1f)) {
-                ClipNameText(item, Modifier.padding(bottom = 2.dp))
-                ClipBody(item, maxLines = clipShownLines(item, lines), hold = hold)
+                ClipNamedBody(item, lines, hold, gap = 2.dp)
                 if (item.tags.isNotEmpty()) ClipTagsLine(item, hold, callbacks, Modifier.padding(top = 2.dp))
                 if (item.kind == ClipKind.HTML && hold.typeTag) {
                     Text(
@@ -4617,6 +4627,31 @@ private fun ClipRow(
 }
 
 /**
+ * A card's or a row's name, and [item]'s body [gap] under it. A note has no
+ * name: its title goes in that place (#612), and its body starts after it.
+ * A screen reader still reads the title and the text as one, the way the
+ * card's text had them, and doesn't call the title a clip's name.
+ */
+@Composable
+private fun ClipNamedBody(item: ClipItem, lines: Int, hold: ClipHold, gap: Dp) {
+    val face = remember(item, hold.noteTitle) {
+        if (hold.noteTitle.isEmpty()) null else NoteClips.face(item, hold.noteTitle)
+    }
+    if (face == null) {
+        ClipNameText(item, Modifier.padding(bottom = gap))
+        ClipBody(item, maxLines = clipShownLines(item, lines), hold = hold)
+        return
+    }
+    val body = remember(item, face) { item.copy(text = face.body) }
+    Column(modifier = Modifier.semantics(mergeDescendants = true) {}) {
+        if (face.title.isNotEmpty()) {
+            ClipTitleText(face.title, Modifier.padding(bottom = gap), MaterialTheme.colorScheme.onSurface, maxLines = 1)
+        }
+        ClipBody(body, maxLines = clipShownLines(item, lines), hold = hold)
+    }
+}
+
+/**
  * What the user calls [item], as a title over its body; nothing for a clip
  * with no name, or whose name would show what its mask hides ([shownName]).
  * A screen reader says it is a name, so it is not taken for the clip's text.
@@ -4631,15 +4666,21 @@ private fun ClipNameText(
     val name = item.shownName
     if (name.isEmpty()) return
     val description = stringResource(R.string.ime_clip_name_desc, name)
+    ClipTitleText(name, modifier.clearAndSetSemantics { contentDescription = description }, color, maxLines)
+}
+
+/** A clip's name or a note's title, over its body. */
+@Composable
+private fun ClipTitleText(title: String, modifier: Modifier, color: Color, maxLines: Int) {
     Text(
-        name,
+        title,
         fontSize = 13.sp,
         lineHeight = 16.sp,
         fontWeight = FontWeight.SemiBold,
         maxLines = maxLines,
         overflow = TextOverflow.Ellipsis,
         color = color,
-        modifier = modifier.clearAndSetSemantics { contentDescription = description },
+        modifier = modifier,
     )
 }
 

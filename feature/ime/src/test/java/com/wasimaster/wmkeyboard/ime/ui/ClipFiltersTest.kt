@@ -194,6 +194,32 @@ class ClipFiltersTest {
         assertEquals(listOf(1L, 2L), NoteClips.sorted(notes, pinsInPlace = true, oldestFirst = false).map { it.noteId })
     }
 
+    @Test fun `a note's card sets its title apart from its text (#612)`() {
+        fun note(title: String, body: String) = Note(id = 1, title = title, body = body)
+        fun face(note: Note) = NoteClips.face(NoteClips.of(listOf(note)).single(), note.title)?.let { it.title to it.body }
+
+        assertEquals("List" to "- one", face(note(" List ", "- one")))
+        // No title, or nothing under it: the text as it is.
+        assertEquals(null, face(note("", "plain body")))
+        assertEquals(null, face(note("Only a title", "  ")))
+        // Already what the text starts with: shown once.
+        assertEquals("" to "shopping  list\nmilk", face(note("Shopping list", "shopping  list\nmilk")))
+        assertEquals("" to "Shop: milk", face(note("Shop", "Shop: milk")))
+        assertEquals("" to "Shop", face(note("Shop", "Shop")))
+        assertEquals("" to "# Shop\nmilk", face(note("Shop", "# Shop\nmilk")))
+        assertEquals("" to "**Shop** milk", face(note("Shop", "**Shop** milk")))
+        assertEquals("" to "#shop milk", face(note("#shop", "#shop milk")))
+        // The start of a longer word is not the title, nor is a letter with another vowel sign.
+        assertEquals("Shop" to "Shopping", face(note("Shop", "Shopping")))
+        assertEquals("ক" to "কি", face(note("ক", "কি")))
+
+        // Only the card changes: the clip has no name, and its text keeps the title.
+        val clip = NoteClips.of(listOf(note("List", "- one"))).single()
+        assertEquals("" to "List\n- one", clip.name to clip.text)
+        // A title that isn't this text's, such as one changed since, splits nothing.
+        assertEquals(null, NoteClips.face(clip, "Other"))
+    }
+
     @Test fun `notes join a search only under filters a note can meet`() {
         assertTrue(ClipFilters().admitsNotes)
         assertTrue(ClipFilters().tapped(ClipFilter.TEXT).held(ClipFilter.LINKS).admitsNotes)
