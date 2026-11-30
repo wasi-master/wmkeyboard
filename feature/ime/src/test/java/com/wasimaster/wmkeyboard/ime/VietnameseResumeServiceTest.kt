@@ -239,4 +239,37 @@ class VietnameseResumeServiceTest {
 
         assertEquals("tòi", editor.text.toString())
     }
+
+    /**
+     * The buffer of a word the caret came back to holds its keys, so whether
+     * anything was typed into it since is not a question for the word itself.
+     * Read as typed, the word was ended by the space, which then stepped over
+     * the gap ahead instead of making room for a new word.
+     */
+    @Test
+    fun `a space after a word gone back to makes room for another`() {
+        val editor = RecordingEditor(initial = "tói", after = " nay")
+        val service = keyboardOn(editor)
+
+        caretSettles(service, at = 3)
+        assertEquals("tói", service.uiState.value.composingPreview)
+        type(service, " ")
+
+        assertEquals("tói ", editor.text.toString())
+        assertEquals(" nay", editor.textAfter)
+    }
+
+    @Test
+    fun `a space after a key typed into it ends the word`() {
+        // The other half: a tone key makes it a word being typed, and the
+        // space goes past the gap that is there already.
+        val editor = RecordingEditor(initial = "tói", after = " nay")
+        val service = keyboardOn(editor)
+
+        caretSettles(service, at = 3)
+        type(service, "f ")
+
+        assertEquals("tòi ", editor.text.toString())
+        assertEquals("nay", editor.textAfter)
+    }
 }

@@ -18945,7 +18945,7 @@ open class WMKeyboardService : InputMethodService() {
      */
     private fun recapitalizeWordAtCaret(ic: InputConnection, editing: TextEditingSettings): Boolean {
         if (!editing.shiftRecasesWordAtCaret && !editing.shiftRecasesWordAroundCaret) return false
-        if (composing.isNotEmpty() && composing.toString() != resumedWord) return false
+        if (composingIsTyped()) return false
         if (typedCaretAt >= 0 && typedCaretAt == expectedSelEnd && expectedSelStart == expectedSelEnd) {
             return false
         }
@@ -22627,7 +22627,7 @@ open class WMKeyboardService : InputMethodService() {
         // A word the caret only landed on and nobody typed into is not a word
         // being ended: the space press there is the user making room for a new
         // word, and stepping over the gap ahead would glue that word to the next.
-        val typedWord = composing.isNotEmpty() && composing.toString() != resumedWord
+        val typedWord = composingIsTyped()
         // Taken before the commit clears them: a two-thumb word's gestures,
         // for Backspace's Undo input step after a Space ends it (#1188).
         val spaceEndedDuet = if (typedWord) spaceEndedDuet(ic, state) else null
@@ -38955,7 +38955,20 @@ open class WMKeyboardService : InputMethodService() {
      * not "Hello" read as five more taps of it (#742). A letter typed or
      * deleted there first is a deliberate edit, and the swipe joins it.
      */
-    private fun composingIsTyped(): Boolean = composing.isNotEmpty() && composing.toString() != resumedWord
+    private fun composingIsTyped(): Boolean = composing.isNotEmpty() && !composingIsResumed()
+
+    /**
+     * Whether [composing] is still the word the caret was put back into, with
+     * nothing typed or deleted since. On Telex and VNI it holds the keys that
+     * spell that word, never the word itself.
+     */
+    private fun composingIsResumed(): Boolean {
+        val resumed = resumedWord ?: return false
+        val buffer = composing.toString()
+        val state = _uiState.value
+        return buffer == resumed ||
+            (isVietnameseTransliterator(state) && buffer == state.composer.resumeBuffer(resumed))
+    }
 
     /**
      * A lifted swipe that joins the word in progress: added to its gestures and
@@ -60258,7 +60271,7 @@ open class WMKeyboardService : InputMethodService() {
         if (caretInMotion()) return
         val state = _uiState.value
         if (state.panel != PanelMode.NONE && state.panel != PanelMode.FIND_REPLACE) return
-        if (composing.isNotEmpty() && composing.toString() != resumedWord) return
+        if (composingIsTyped()) return
         if (lastRevertible != null || lastGestureWord != null || pendingAutoSpace || pendingWordSpace) return
         val start = expectedSelStart
         val end = expectedSelEnd

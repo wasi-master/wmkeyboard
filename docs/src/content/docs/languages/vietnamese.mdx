@@ -121,6 +121,8 @@ Backspace takes off the last letter you can see, not the last key you pressed. `
 
 Put the cursor at the end of a Vietnamese word you already typed and you can carry on typing it. A tone key typed there marks that word rather than being added as a letter, so coming back to the end of `chao` and typing `f` gives chào. This needs a word list on the device (the same condition as for any other language), and it only kicks in for a word the keys could have typed. A word with marks Telex or VNI can't produce is left alone. That includes a tone on the wrong vowel, such as hòan, but not the [other tone style](#old-and-new-style-tones).
 
+Since 0.6.8, a word you go back to and leave as it is counts as untouched, like in any other language. Space there adds a space for a new word instead of moving past the one that's already there. If **Shift changes the case of the word before the cursor** is on (it's on the Typing screen), Shift changes the word's capitals.
+
 ## Fixing a slip
 
 Since 0.6.8, autocorrect puts right a Vietnamese word that can't be spelled the way you typed it. It works in Telex and VNI and needs only autocorrect and the Vietnamese word list. There's nothing else to turn on.
