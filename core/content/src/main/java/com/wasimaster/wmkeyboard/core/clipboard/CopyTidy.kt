@@ -11,6 +11,13 @@ enum class CopyTidy {
      * see [ClipPlainLetters].
      */
     OLD_ITALIC,
+
+    /**
+     * Plain text loses the spaces and line breaks around it on the system
+     * clipboard too (#1647), as it always has in the history. The keyboard's
+     * `CopyTrim` says which copies, and what stays.
+     */
+    TRIM_ENDS,
     ;
 
     companion object {

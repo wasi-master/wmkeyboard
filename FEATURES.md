@@ -2566,6 +2566,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - OnPrimaryClipChangedListener capture, skipping the app's own clips — Clips from our FileProvider authority are ignored to avoid duplicates
     - commitContent MIME negotiation on paste — Tries the field's accepted types in order; static WebP converted to PNG if needed
     - Falls back to the system clipboard with a toast when the field refuses
+    - Trim copied text (#1647, CopyTidy.TRIM_ENDS, off): spaces and line breaks around plain text come off the system clipboard too, through the copy rules' write-back (CopyTrim). Text of several lines keeps its first line's indentation; formatted, URI, secret, password-like, password-field, private and blank copies are left alone
     - Plain letters (clipboard.plainLetters, off): bold, script, full-width, small-capital and raised letters kept as plain ones before the copy rules; phonetics and maths stay. Old Italic letters change in a copy where a word mixes alphabets, or always with CopyTidy.OLD_ITALIC (off); CustomToggle.PLAIN_LETTERS is a one-tap custom button
     - Ctrl+A/C/V/X hardware shortcuts, plus Mac-style equivalents
     - Long-press clipboard actions on A/C/V/X/Z/Y — 6 actions (select all, copy, paste, cut, undo, redo) in each key's alternates popup, each on by default; select all never turns selection mode on (#40), by hold, Ctrl+A or Cmd+A

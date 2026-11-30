@@ -2102,6 +2102,17 @@ internal fun CopyRuleSettings(repository: SettingsRepository, settings: LiveSett
                 default = CopyTidy.OLD_ITALIC in SettingsDefaults.clipboard.copyTidy,
             ) { on -> scope.launch { repository.setClipboardCopyTidy(CopyTidy.OLD_ITALIC, on) } }
         }
+        // The history never keeps the spaces around a copy; this takes them
+        // off the system clipboard as well (#1647).
+        item(level = SettingLevel.ADVANCED) {
+            ToggleSetting(
+                R.string.clipboard_trim_copies_title,
+                stringResource(R.string.clipboard_trim_copies_subtitle),
+                CopyTidy.TRIM_ENDS in copyTidy,
+                info = stringResource(R.string.clipboard_trim_copies_info),
+                default = CopyTidy.TRIM_ENDS in SettingsDefaults.clipboard.copyTidy,
+            ) { on -> scope.launch { repository.setClipboardCopyTidy(CopyTidy.TRIM_ENDS, on) } }
+        }
         // Links lose their trackers on the way in (#665), with the same list
         // the selection bar's Remove trackers uses, the user's own names too.
         item {

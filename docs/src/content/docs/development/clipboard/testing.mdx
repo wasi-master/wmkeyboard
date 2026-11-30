@@ -15,6 +15,7 @@ Device checks with real password managers are not part of this suite.
 | `ClipboardBackupRulesTest` | `app` | Both backup rule files exclude the clipboard history, for cloud backup and device transfer |
 | `ClipboardSyncSanitizerTest` | `core/content` | Text, rich-text and link clips travel unchanged; a password-shaped clip kept under "keep" travels; sensitive, media and file clips stay behind; a text clip naming a file is refused; bad items are dropped alone; duplicate ids; over-long text is cut; local clips that stay through a sync; id renumbering |
 | `ClipboardWriteGateTest` | `feature/ime` | The sensitive flag, the keyboard's own mark, the one-shot self-write, extras kept on Undo, the generator's flagged copy, a private copy's flag reaching the service |
+| `CopyTrimTest` | `feature/ime` | What trimming takes off and what it keeps, a first line's indentation among it; formatted text, links, intents, several items and other types left alone; a trimmed write let go by on every call, with its label and extras kept |
 | `SelfWriteLedgerTest` | `feature/ime` | One use per token, expiry, the token cap |
 | `ClipboardDiagnosticsTest` | `feature/ime` | Every counter in the summary, counts only |
 | `KeyboardClipboardTest`, `SystemClipMatchTest` | `feature/ime` | The private copy and the clear-after-delete match, unchanged |

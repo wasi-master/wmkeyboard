@@ -2980,6 +2980,7 @@ internal object SettingsRowIcons {
         put(R.string.clipboard_named_title) { Icons.Outlined.Add }
         put(R.string.clipboard_named_import_title) { Icons.Outlined.FileOpen }
         put(R.string.clipboard_search_all_title) { Icons.Outlined.Search }
+        put(R.string.clipboard_trim_copies_title) { Icons.Outlined.ContentCut }
 
         // ---- Gallery ----
         put(R.string.gallery_album_sort_title) { Icons.AutoMirrored.Outlined.Sort }

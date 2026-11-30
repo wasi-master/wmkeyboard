@@ -445,6 +445,7 @@
     <!-- Search words for removing EXIF, GPS and other metadata from pictures and videos. -->
     <!-- The Backspace removes a paste row, by FUTO's name for it and the words people search with. -->
     <string name="search_kw_backspace_paste">delete inserted undo remove</string>
+    <string name="search_kw_trim_copies">whitespace, newline</string>
     <string name="search_kw_file_ending_links">extension domain url address py zip website detect clipboard</string>
     <string name="search_kw_strip_media">exif gps geotag xmp iptc serial number privacy strip picture</string>
     <string name="search_kw_strip_location">exif geotag coordinates metadata privacy strip picture</string>

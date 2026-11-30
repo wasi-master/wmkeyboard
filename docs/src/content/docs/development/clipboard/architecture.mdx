@@ -54,8 +54,8 @@ gate.
 ## The self-write ledger
 
 Two writes must not be filed again by the listener: a tidied copy written back
-to the system clipboard (copy rules, link cleaning) and Undo putting a deleted
-clip back. Both carry a token. The listener reads the primary clip first and
+to the system clipboard (copy rules, link cleaning, trimming) and Undo putting a
+deleted clip back. Both carry a token. The listener reads the primary clip first and
 calls `consumeSelfWrite`; a token recorded within the last five seconds is
 accepted once and removed.
 
@@ -86,6 +86,18 @@ The listener's order is unchanged apart from the token check at its head:
 7. Pictures are copied out of the provider, counted as they stream and dropped
    past `HARD_MAX_IMAGE_BYTES`; files, folders and videos are recorded by URI;
    text is tidied, written back if asked, and added.
+
+With **Trim copied text** on (`CopyTidy.TRIM_ENDS`, off by default), that
+write-back also drops the spaces and line breaks around the text. `CopyTrim`
+does it only for a clip that is one plain text. It leaves anything with markup,
+a URI, an intent or another type alone, and the listener never asks it to trim a
+secret. When the rules and the link cleaning write nothing back, the text as
+copied is trimmed and written back instead. Either way there is one write.
+
+A trimmed write carries a mark in its extras as well as the token. From Android
+12 the system tells listeners about a text twice: when it is set, and again when
+text classification finishes. The token is used up by the first call, and the
+mark lets the second go by too.
 
 `ClipboardDiagnostics` counts each exit (attempts, gate drops, sensitive drops,
 self-write skips, clips stored by kind, pictures not kept) and the service

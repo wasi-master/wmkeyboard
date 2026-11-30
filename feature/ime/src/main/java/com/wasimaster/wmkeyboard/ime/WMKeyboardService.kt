@@ -4969,7 +4969,7 @@ open class WMKeyboardService : InputMethodService() {
         val ownWrite = runCatching {
             (getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).primaryClip
         }.getOrNull()
-        if (ClipboardWriteGate.consumeSelfWrite(ownWrite)) {
+        if (ClipboardWriteGate.consumeSelfWrite(ownWrite) || CopyTrim.wrote(ownWrite)) {
             ClipboardDiagnostics.onSelfWriteSkip()
             return@OnPrimaryClipChangedListener
         }
@@ -5132,11 +5132,28 @@ open class WMKeyboardService : InputMethodService() {
                 com.wasimaster.wmkeyboard.core.otp.NotificationOtpBus.seenWithin(text.trim(), System.currentTimeMillis())
             )
         val sensitive = flaggedSensitive || looksSecret
-        if (tidied && text.isNotBlank() && (state.settings.clipboard.copyRulesToSystem || cleaned != null)) {
+        val changed = text.takeIf {
+            tidied && it.isNotBlank() && (state.settings.clipboard.copyRulesToSystem || cleaned != null)
+        }
+        // Without the spaces around it, when asked (#1647): that text, or else
+        // the copy as made. Never a secret, nor what reads as one even where
+        // the history keeps those like any other clip.
+        val trimmed = if (CopyTidy.TRIM_ENDS in state.settings.clipboard.copyTidy &&
+            !sensitive && !markedSecret && !secureKept && !ClipSensitivity.looksSecretToKeepOut(copied)
+        ) {
+            CopyTrim.of(clip, changed)
+        } else {
+            null
+        }
+        if (trimmed != null) {
+            CopyTrim.write(this, clip, trimmed)
+            // Undo looks for the clean link as the app's paste gives it.
+            if (cleaned != null) lastCleanedCopy = ruled to trimmed.toString()
+        } else if (changed != null) {
             // Back onto the system clipboard as changed, so the app's own paste
             // gets it too; the listener lets this one copy of ours go by. A
             // copy that reads as a secret goes back marked as one (#1215).
-            ClipboardWriteGate.writeText(this, text, clip.description?.label, sensitive = looksSecret, selfWrite = true)
+            ClipboardWriteGate.writeText(this, changed, clip.description?.label, sensitive = looksSecret, selfWrite = true)
         }
         if (sensitive && handling == SensitiveClipHandling.NEVER_SAVE) {
             ClipboardDiagnostics.onSensitiveDrop()
