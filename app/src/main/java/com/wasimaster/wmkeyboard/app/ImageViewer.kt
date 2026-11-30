@@ -1,5 +1,6 @@
 package com.wasimaster.wmkeyboard.app
 
+import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -46,6 +47,8 @@ import androidx.compose.ui.window.DialogProperties
 import coil3.compose.AsyncImage
 import com.wasimaster.wmkeyboard.R
 import com.wasimaster.wmkeyboard.common.R as CommonR
+import com.wasimaster.wmkeyboard.ime.ui.gallery.PictureDetail
+import com.wasimaster.wmkeyboard.ime.ui.gallery.stillSize
 import com.wasimaster.wmkeyboard.ime.ui.rememberMediaImageLoader
 
 /**
@@ -113,15 +116,8 @@ internal fun ImageViewerDialog(
                 userScrollEnabled = scale <= 1f + ZOOM_EPSILON,
                 modifier = Modifier.fillMaxSize(),
             ) { page ->
-                AsyncImage(
-                    model = urls[page],
-                    contentDescription = description ?: stringResource(
-                        R.string.shell_image_viewer_page_desc,
-                        page + 1,
-                        urls.size,
-                    ),
-                    imageLoader = loader,
-                    contentScale = ContentScale.Fit,
+                var still by remember(urls[page]) { mutableStateOf<IntSize?>(null) }
+                Box(
                     modifier = Modifier
                         .fillMaxSize()
                         .zoomAndPan(
@@ -152,7 +148,27 @@ internal fun ImageViewerDialog(
                             translationX = offset.x,
                             translationY = offset.y,
                         ),
-                )
+                ) {
+                    AsyncImage(
+                        model = urls[page],
+                        contentDescription = description ?: stringResource(
+                            R.string.shell_image_viewer_page_desc,
+                            page + 1,
+                            urls.size,
+                        ),
+                        imageLoader = loader,
+                        contentScale = ContentScale.Fit,
+                        onSuccess = { still = stillSize(it) },
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                    // A picture on the phone (a clipping) can be read again at full
+                    // detail; an addon's screenshot would be a second download.
+                    val shown = still
+                    val uri = remember(urls[page]) { Uri.parse(urls[page]).takeIf { it.scheme == "file" } }
+                    if (page == pagerState.currentPage && scale > 1f + ZOOM_EPSILON && shown != null && uri != null) {
+                        PictureDetail(uri, shown, scale = { scale }, pan = { offset })
+                    }
+                }
             }
 
             IconButton(

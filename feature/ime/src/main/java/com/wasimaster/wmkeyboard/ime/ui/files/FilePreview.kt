@@ -55,6 +55,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.graphics.drawable.toBitmap
@@ -94,8 +95,10 @@ import com.wasimaster.wmkeyboard.ime.ui.gallery.MAX_ZOOM
 import com.wasimaster.wmkeyboard.ime.ui.gallery.MediaThumb
 import com.wasimaster.wmkeyboard.ime.ui.gallery.OnPhoto
 import com.wasimaster.wmkeyboard.ime.ui.gallery.PhotoBackdrop
+import com.wasimaster.wmkeyboard.ime.ui.gallery.PictureDetail
 import com.wasimaster.wmkeyboard.ime.ui.gallery.ZOOM_EPSILON
 import com.wasimaster.wmkeyboard.ime.ui.gallery.rememberGalleryImageLoader
+import com.wasimaster.wmkeyboard.ime.ui.gallery.stillSize
 import com.wasimaster.wmkeyboard.ime.ui.gallery.zoomAndPan
 import com.wasimaster.wmkeyboard.ime.ui.highlight
 import kotlinx.coroutines.delay
@@ -214,13 +217,11 @@ private fun ImageBody(entry: FileEntry) {
     val context = LocalContext.current
     var scale by remember(entry.path) { mutableFloatStateOf(1f) }
     var offset by remember(entry.path) { mutableStateOf(Offset.Zero) }
+    var still by remember(entry.path) { mutableStateOf<IntSize?>(null) }
+    val uri = DocFiles.uriOf(context, entry.path)
     Box(Modifier.fillMaxSize().background(PhotoBackdrop)) {
-        AsyncImage(
-            model = DocFiles.uriOf(context, entry.path),
-            contentDescription = entry.name,
-            imageLoader = rememberGalleryImageLoader(),
-            contentScale = ContentScale.Fit,
-            modifier = Modifier
+        Box(
+            Modifier
                 .fillMaxSize()
                 .zoomAndPan(
                     zoomed = scale > 1f + ZOOM_EPSILON,
@@ -240,7 +241,20 @@ private fun ImageBody(entry: FileEntry) {
                     translationX = offset.x
                     translationY = offset.y
                 },
-        )
+        ) {
+            AsyncImage(
+                model = uri,
+                contentDescription = entry.name,
+                imageLoader = rememberGalleryImageLoader(),
+                contentScale = ContentScale.Fit,
+                onSuccess = { still = stillSize(it) },
+                modifier = Modifier.fillMaxSize(),
+            )
+            val shown = still
+            if (scale > 1f + ZOOM_EPSILON && shown != null) {
+                PictureDetail(uri, shown, scale = { scale }, pan = { offset })
+            }
+        }
     }
 }
 

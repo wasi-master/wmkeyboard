@@ -249,7 +249,7 @@ object MediaPrep {
         else -> Orientation()
     }
 
-    private fun upright(bitmap: Bitmap, o: Orientation): Bitmap {
+    internal fun upright(bitmap: Bitmap, o: Orientation): Bitmap {
         if (o.degrees == 0 && !o.mirror) return bitmap
         val m = Matrix().apply {
             if (o.mirror) postScale(-1f, 1f)

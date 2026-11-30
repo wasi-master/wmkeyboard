@@ -154,12 +154,9 @@ internal fun GalleryViewer(ui: GalleryUi, viewer: ViewerUi, act: (GalleryAction)
             if (item.kind == GalleryKind.VIDEO) {
                 VideoPage(item, current, viewer.muted, onTap = { act(GalleryAction.ViewerChrome) })
             } else {
-                AsyncImage(
-                    model = item.uri,
-                    contentDescription = null,
-                    imageLoader = rememberGalleryImageLoader(),
-                    contentScale = ContentScale.Fit,
-                    modifier = Modifier
+                var still by remember(item.id, item.modifiedSec) { mutableStateOf<IntSize?>(null) }
+                Box(
+                    Modifier
                         .fillMaxSize()
                         .zoomAndPan(
                             zoomed = current && zoomed,
@@ -188,7 +185,20 @@ internal fun GalleryViewer(ui: GalleryUi, viewer: ViewerUi, act: (GalleryAction)
                                 translationY = offset.y
                             }
                         },
-                )
+                ) {
+                    AsyncImage(
+                        model = item.uri,
+                        contentDescription = null,
+                        imageLoader = rememberGalleryImageLoader(),
+                        contentScale = ContentScale.Fit,
+                        onSuccess = { still = stillSize(it) },
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                    val shown = still
+                    if (current && zoomed && shown != null) {
+                        PictureDetail(item.uri, shown, scale = { scale }, pan = { offset }, version = item.modifiedSec)
+                    }
+                }
             }
         }
 

@@ -2010,6 +2010,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Pages inserted one at a time — JPEG, same path as a camera-tool photo
     - Gallery import allowed — Alongside the camera capture
     - Save to gallery — Off by default; writes to Pictures/WM Keyboard
+- **Zoomed pictures at full detail** `uncommon` — in the gallery, the Files preview and a clipboard picture's viewer, the part on screen is decoded again from the file once the zoom stops (at most 8 million pixels at a time); a format Android cannot read in parts is decoded whole, up to 3072 px; an Immich picture is as sharp as its server preview
 - **Gallery: album search, album sort and file-name search** `uncommon` — search and sort buttons in the panel header; without Immich, the Play build has only the system picker and none of these
   - Album search — with the album list open, narrows it by name as you type, collections included
   - Album sort — Default order (folders biggest first, Immich albums by name), Name (the app language's collation, case ignored) or Date modified (a folder's newest file date; an Immich album's date from the server); remembered, also an advanced setting in builds with the grid; collections stay on top, folders and Immich albums are sorted separately
