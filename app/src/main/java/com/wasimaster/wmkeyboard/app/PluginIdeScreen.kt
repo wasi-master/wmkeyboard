@@ -5,6 +5,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.text.format.DateUtils
 import android.widget.Toast
+import androidx.annotation.StringRes
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -85,6 +86,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
@@ -145,6 +147,8 @@ import com.wasimaster.wmkeyboard.core.plugins.ui.PluginPanelStyle
 import com.wasimaster.wmkeyboard.core.plugins.ui.PluginWidgetList
 import java.text.NumberFormat
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -424,9 +428,13 @@ internal fun PluginIdeScreen(draftId: String, onBack: () -> Unit, reduceMotion: 
     var comparison by remember { mutableStateOf<List<DiffRow>?>(null) }
     val historyContext = LocalContext.current
     val files = LocalContext.current
+    val draftCheck = remember(ide) { PluginDraftCheck(current = { ide.manifest }) }
+    // The manifest that was checked, for when a file to save it in has been picked.
+    var exporting by remember { mutableStateOf<PluginManifest?>(null) }
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(PluginFile.MIME_TYPE)) { uri ->
+        val manifest = exporting ?: ide.manifest
+        exporting = null
         if (uri == null) return@rememberLauncherForActivityResult
-        val manifest = ide.manifest
         val current = editor.text
         val path = textPath
         scope.launch {
@@ -767,10 +775,11 @@ internal fun PluginIdeScreen(draftId: String, onBack: () -> Unit, reduceMotion: 
                                 leadingIcon = { Icon(Icons.Outlined.SaveAlt, contentDescription = null) },
                                 onClick = {
                                     menuOpen = false
-                                    if (PluginManifestCodec.problems(ide.manifest).isNotEmpty()) {
-                                        scope.launch { snackbar.showSnackbar(files.getString(R.string.plugin_ide_export_problems_error)) }
-                                    } else {
-                                        exportLauncher.launch(PluginFile.fileName(ide.manifest))
+                                    scope.launch {
+                                        val manifest = draftCheck.manifestOrNotice(snackbar, files, R.string.plugin_ide_export_problems_error)
+                                            ?: return@launch
+                                        exporting = manifest
+                                        exportLauncher.launch(PluginFile.fileName(manifest))
                                     }
                                 },
                             )
@@ -780,12 +789,12 @@ internal fun PluginIdeScreen(draftId: String, onBack: () -> Unit, reduceMotion: 
                                     leadingIcon = { Icon(Icons.Outlined.Public, contentDescription = null) },
                                     onClick = {
                                         menuOpen = false
-                                        if (PluginManifestCodec.problems(ide.manifest).isNotEmpty()) {
-                                            scope.launch { snackbar.showSnackbar(files.getString(R.string.community_publish_plugin_problems)) }
-                                        } else {
-                                            val manifest = ide.manifest
-                                            val current = editor.text
-                                            val path = textPath
+                                        scope.launch {
+                                            val manifest = draftCheck.manifestOrNotice(snackbar, files, R.string.community_publish_plugin_problems)
+                                                ?: return@launch
+                                            // As it is now: another file may have been opened meanwhile.
+                                            val current = liveEditor.text
+                                            val path = livePath
                                             // Packed when the dialog asks, off the main thread, like Export.
                                             sharing = {
                                                 val parts = ide.archive(current, path)
@@ -1247,6 +1256,30 @@ internal fun PluginIdeScreen(draftId: String, onBack: () -> Unit, reduceMotion: 
     }
 }
 
+/** How long a check of the draft runs before the editor says so. Most are over long before. */
+private const val CHECK_NOTICE_MS = 400L
+
+/**
+ * The manifest once it has been checked. Null when there is nothing to do: an
+ * install would refuse it, which [problems] tells the user, or another check
+ * is running already.
+ */
+private suspend fun PluginDraftCheck.manifestOrNotice(
+    snackbar: SnackbarHostState,
+    context: Context,
+    @StringRes problems: Int,
+): PluginManifest? = coroutineScope {
+    val notice = launch {
+        delay(CHECK_NOTICE_MS)
+        snackbar.showSnackbar(context.getString(R.string.plugins_install_checking_title), duration = SnackbarDuration.Indefinite)
+    }
+    // Cancelling it takes the message down. Waiting for that keeps the next one from queueing behind it.
+    val checked = run()
+    notice.cancelAndJoin()
+    if (checked != null && !checked.ok) snackbar.showSnackbar(context.getString(problems))
+    checked?.takeIf { it.ok }?.manifest
+}
+
 /** How much of the screen the panel under the code takes when it is open. */
 private const val PANEL_FRACTION = 0.42f
 
@@ -1531,7 +1564,8 @@ private fun PluginDetailsDialog(manifest: PluginManifest, onDismiss: () -> Unit,
         providers = if (api5) providers else manifest.providers,
         settings = if (api5) settings else manifest.settings,
     )
-    val problems = remember(edited) { PluginManifestCodec.problems(edited) }
+    val grammarsOk = rememberGrammarsOk(manifest)
+    val problems = remember(edited, grammarsOk) { PluginManifestCodec.problems(edited, syntaxOk = grammarsOk != false) }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.plugin_ide_details_title)) },
@@ -1580,6 +1614,10 @@ private fun PluginDetailsDialog(manifest: PluginManifest, onDismiss: () -> Unit,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error,
                     )
+                }
+                // Until then, no problem with them is listed.
+                if (grammarsOk == null) {
+                    Text(stringResource(R.string.plugins_install_checking_title), style = MaterialTheme.typography.bodySmall)
                 }
             }
         },

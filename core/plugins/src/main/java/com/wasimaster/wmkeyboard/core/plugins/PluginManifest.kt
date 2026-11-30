@@ -505,8 +505,12 @@ object PluginManifestCodec {
      *
      * Author, description and entry never appear here: one that is too long is
      * shortened, not refused. [sanitise] shows what will be kept.
+     *
+     * Everything but [grammarsOk] is quick. A form that can't change the
+     * grammars asks that once, off the main thread, and passes it as
+     * [syntaxOk]. Any other call belongs off the main thread itself.
      */
-    fun problems(manifest: PluginManifest): List<Problem> {
+    fun problems(manifest: PluginManifest, syntaxOk: Boolean = grammarsOk(manifest)): List<Problem> {
         val out = ArrayList<Problem>()
         if (apiLevel(manifest) > API_VERSION) {
             out += Problem(Field.API_VERSION, PluginText.of(R.string.core_plugins_reject_newer_version))
@@ -534,12 +538,18 @@ object PluginManifestCodec {
                 )
             }
         out += actionProblems(manifest, name)
-        out += packageProblems(manifest, name)
+        out += packageProblems(manifest, name, syntaxOk)
         return out
     }
 
+    /**
+     * Whether [manifest]'s grammars are well formed. Compiles every regular
+     * expression in the ones it holds itself, so call it off the main thread.
+     */
+    fun grammarsOk(manifest: PluginManifest): Boolean = PluginPreviewRules.syntaxOk(manifest.syntax)
+
     /** The API 5 rules: permissions new in 5, hosts, the tool block and settings. */
-    private fun packageProblems(manifest: PluginManifest, name: String): List<Problem> {
+    private fun packageProblems(manifest: PluginManifest, name: String, syntaxOk: Boolean): List<Problem> {
         val out = ArrayList<Problem>()
         val level = apiLevel(manifest)
         val permissions = manifest.permissions.mapNotNull { PluginPermission.parse(it) }
@@ -583,7 +593,7 @@ object PluginManifestCodec {
         } else if (manifest.previews.isEmpty() && declaresPreviews) {
             out += Problem(Field.PREVIEWS, PluginText.of(R.string.core_plugins_reject_previews_permission_unused, name))
         }
-        if (!PluginPreviewRules.syntaxOk(manifest.syntax)) {
+        if (!syntaxOk) {
             out += Problem(Field.SYNTAX, PluginText.of(R.string.core_plugins_reject_bad_syntax, name))
         }
         // A symbol name for the icon, its colour and full-bleed are the tool

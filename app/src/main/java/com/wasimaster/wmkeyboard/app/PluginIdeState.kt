@@ -135,7 +135,11 @@ internal class PluginIdeState(val draftId: String, private val ports: PluginIdeP
     val moduleNames: List<String>
         get() = files.filter { it.endsWith(".py") }.map { it.removeSuffix(".py").replace('/', '.') }
 
-    /** What the importer would refuse the manifest for, in field order. Empty when Install can go ahead. */
+    /**
+     * What the importer would refuse the manifest for, in field order. Empty
+     * when Install can go ahead. Checks the grammars each time it is read, so
+     * never read it on the main thread.
+     */
     val problems: List<PluginManifestCodec.Problem>
         get() = PluginManifestCodec.problems(manifest)
 
