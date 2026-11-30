@@ -45,3 +45,6 @@ internal fun RankMark(steps: Int, modifier: Modifier = Modifier) {
 internal fun rankMarkLabel(steps: Int): String = if (steps > 0) "+$steps" else "−${-steps}"
 
 private val RankMarkSize = 14.dp
+
+/** How far in from its corner the mark reaches: its size and the gap outside it. */
+internal val RankMarkReach = 16.dp

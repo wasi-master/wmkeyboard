@@ -70,6 +70,8 @@ import com.wasimaster.wmkeyboard.core.settings.ToolWidthRange
 import com.wasimaster.wmkeyboard.core.settings.ToolbarHeightRange
 import com.wasimaster.wmkeyboard.core.settings.KeepToolsSecondsStops
 import com.wasimaster.wmkeyboard.core.settings.StatusIconSettings
+import com.wasimaster.wmkeyboard.core.settings.PlainSuggestionTextScale
+import com.wasimaster.wmkeyboard.core.settings.SuggestionTextScaleRange
 import com.wasimaster.wmkeyboard.core.settings.ToolbarPaddingRange
 import com.wasimaster.wmkeyboard.core.settings.stripToolboxSwipes
 import com.wasimaster.wmkeyboard.core.addons.AddonType
@@ -895,7 +897,7 @@ internal fun AppearanceToolbarSettings(
                 R.string.appearance_suggestion_text_size_title,
                 subtitle = stringResource(R.string.appearance_suggestion_text_size_subtitle),
                 value = settings.watch { it.suggestionStrip.textScale },
-                range = 0.8f..1.6f,
+                range = SuggestionTextScaleRange,
                 display = { percentFormat.format((it * 100).roundToInt()) },
                 info = stringResource(R.string.appearance_suggestion_text_size_info),
                 default = SettingsDefaults.suggestionStrip.textScale,
@@ -3386,7 +3388,9 @@ private val LongWordFit.shrinks: Boolean
 /**
  * A sample suggestion strip under the Long words rows: a short word, a medium
  * one and one too long for its slot, fitted with [fitting] at the strip's own
- * text size, in three equal slots the way the strip lays them out.
+ * text size, in three equal slots the way the strip lays them out. Text past
+ * 160% stays at 160% here (#1480): this row has a height of its own, and the
+ * strip's size past that comes from the bar's.
  */
 @Composable
 private fun LongWordsPreview(fitting: TextFitting, textScale: Float) {
@@ -3396,7 +3400,10 @@ private fun LongWordsPreview(fitting: TextFitting, textScale: Float) {
         stringResource(R.string.appearance_long_words_preview_long),
     )
     val description = stringResource(R.string.appearance_long_words_preview_description)
-    val style = MaterialTheme.typography.bodyLarge.copy(fontSize = 16.sp * textScale, letterSpacing = 0.5.sp)
+    val style = MaterialTheme.typography.bodyLarge.copy(
+        fontSize = 16.sp * textScale.coerceAtMost(PlainSuggestionTextScale),
+        letterSpacing = 0.5.sp,
+    )
     val divider = MaterialTheme.colorScheme.outlineVariant
     Row(
         verticalAlignment = Alignment.CenterVertically,

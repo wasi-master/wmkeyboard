@@ -223,6 +223,7 @@ import androidx.compose.ui.node.ModifierNodeElement
 import androidx.compose.ui.platform.LocalConfiguration
 import com.wasimaster.wmkeyboard.core.prediction.GlideSandboxPolicy
 import com.wasimaster.wmkeyboard.core.settings.ScreenVariant
+import com.wasimaster.wmkeyboard.core.settings.PlainSuggestionTextScale
 import com.wasimaster.wmkeyboard.core.settings.ToolbarHeightRange
 import com.wasimaster.wmkeyboard.core.settings.holdSymbolList
 import com.wasimaster.wmkeyboard.core.settings.floats
@@ -284,6 +285,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.FirstBaseline
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -5499,7 +5501,10 @@ internal fun CachedTextLine(
                 val width = constraints.constrainWidth(result.size.width)
                 val height = constraints.constrainHeight(result.size.height)
                 val placeable = measurable.measure(Constraints.fixed(width, height))
-                layout(width, height) { placeable.place(0, 0) }
+                // The baseline a `Text` would give, for [onLargeLine].
+                layout(width, height, mapOf(FirstBaseline to result.firstBaseline.roundToInt())) {
+                    placeable.place(0, 0)
+                }
             }
             .drawBehind { laidOut.value?.let { drawText(it, color = color) } },
     )
@@ -6441,6 +6446,7 @@ private fun RowScope.StripWords(
             highlighted = state.candidateCursor,
             adjustable = state.composer.adjustsChoices,
             reading = readingOnStrip,
+            room = stripRoom(state),
             onCandidate = onCandidate,
             onExpand = onCandidatesExpand,
             onAdjust = suggestionHold.onCandidateAdjust,
@@ -7105,9 +7111,21 @@ internal fun RowScope.LatinSuggestionChips(
         val baseStyle = LocalTextStyle.current.inRoleFont(LocalBoardFonts.current.strip)
         // The user's own text scale rides on whichever base is in force, so a
         // theme that sets its own suggestion size is scaled rather than replaced.
-        val baseSize = (
-            if (baseStyle.fontSize.isSpecified) baseStyle.fontSize else SuggestionFontSize
-            ) * textScale
+        val unscaledSize = if (baseStyle.fontSize.isSpecified) baseStyle.fontSize else SuggestionFontSize
+        // Past 160% the words are only as large as the row is tall enough for
+        // (#1480), clear of a word's pill and of the key badges under them.
+        val wordRoom = if (tinted) maxHeight - SuggestionPillInset * 2 else maxHeight
+        val badgeRoom = if (hints != null) HintBadgeHeight else 0.dp
+        val largeLines = rememberLargeStripLines(
+            textScale, unscaledSize, kb.secondarySuggestionScale, baseStyle, wordRoom, badgeRoom,
+        ) {
+            // An emoji is drawn in a font of its own, so it has a line of its own.
+            candidates.filterNot { EmojiGraphemes.isEmojiOnly(it) }.map { word ->
+                val shown = casedWords[word] ?: displayCaseForShift(parts[word] ?: word, shiftState)
+                expansions[word]?.let { shown + it.previewFor(shown) } ?: shown
+            }
+        }
+        val baseSize = largeLines?.best?.size ?: (unscaledSize * textScale)
         // Short words make room for more of them (#970). Kept in place too
         // when the best word holds the first slot (#1154): the added slots go
         // on after it, so nothing already shown moves. Not with it centred,
@@ -7253,7 +7271,7 @@ internal fun RowScope.LatinSuggestionChips(
                         if (tinted) {
                             val (pill, primaryPill) = pills
                             Modifier
-                                .padding(horizontal = 2.dp, vertical = 5.dp)
+                                .padding(horizontal = 2.dp, vertical = SuggestionPillInset)
                                 .clip(RoundedCornerShape(10.dp))
                                 .background(if (index == primaryIndex) primaryPill else pill)
                         } else {
@@ -7401,12 +7419,29 @@ internal fun RowScope.LatinSuggestionChips(
                     !primary -> kb.secondarySuggestionText
                     else -> MaterialTheme.colorScheme.onSurface
                 }
-                val slotSize = if (primary) baseSize else baseSize * kb.secondarySuggestionScale
+                val wordSize = if (primary) unscaledSize else unscaledSize * kb.secondarySuggestionScale
+                val family = if (isEmoji) emojiFamilyFor(suggestion) else null
+                val line = when {
+                    largeLines == null -> null
+                    isEmoji -> rememberLargeTextLine(
+                        textScale, wordSize, baseStyle.copy(fontFamily = family), wordRoom, badgeRoom,
+                    ) { listOf(display) }
+                    primary -> largeLines.best
+                    else -> largeLines.others
+                }
+                val slotSize = line?.size ?: if (primary) baseSize else baseSize * kb.secondarySuggestionScale
+                // Large text comes up as far as the rank mark, so it keeps to
+                // the side of it; smaller text stays under it.
+                val markRoom = if (line != null && rank != 0) {
+                    (RankMarkReach - textPadding).coerceAtLeast(0.dp)
+                } else {
+                    0.dp
+                }
+                val wordWidth = (slotTextWidth - markRoom * 2).coerceAtLeast(0.dp)
                 val label = expansions[suggestion]
                     ?.takeIf { !isEmoji }
                     ?.let { glideExpansionLabel(display, it.previewFor(display), textColor) }
                     ?: AnnotatedString(display)
-                val family = if (isEmoji) emojiFamilyFor(suggestion) else null
                 val weight = if (primary) FontWeight.SemiBold else FontWeight.Normal
                 // Re-measured only when the word, its styling or the slot
                 // width actually change — not on every keystroke that leaves
@@ -7414,7 +7449,7 @@ internal fun RowScope.LatinSuggestionChips(
                 val fit = if (scrollable) {
                     // Natural width: nothing to fit, the row scrolls instead.
                     SuggestionTextFit(1f, 1f)
-                } else remember(label, family, weight, slotTextWidth, slotSize, baseStyle, fitting) {
+                } else remember(label, family, weight, wordWidth, slotSize, baseStyle, fitting, line?.plainShare) {
                     val measured = measurer.measure(
                         text = label,
                         style = baseStyle.merge(
@@ -7429,13 +7464,17 @@ internal fun RowScope.LatinSuggestionChips(
                     ).size.width
                     fitSuggestionText(
                         measuredWidthPx = measured.toFloat(),
-                        availableWidthPx = with(density) { slotTextWidth.toPx() },
+                        availableWidthPx = with(density) { wordWidth.toPx() },
                         fitting = fitting,
+                        plainShare = line?.plainShare ?: 1f,
                     )
                 }
+                val lineStyle = baseStyle.onLargeLine(line)
                 CachedTextLine(
                     text = label,
-                    modifier = Modifier.padding(horizontal = textPadding),
+                    modifier = Modifier
+                        .onLargeLine(line, fit.fontScale)
+                        .padding(horizontal = textPadding + markRoom),
                     // The user's own colour on the word the commit will
                     // really put in, and on no other: the primary is only
                     // the top guess until autocorrect has decided, and "Th"
@@ -7448,12 +7487,12 @@ internal fun RowScope.LatinSuggestionChips(
                     color = textColor,
                     style = (
                         if (fit.condensed) {
-                            baseStyle.copy(
+                            lineStyle.copy(
                                 textGeometricTransform =
                                     TextGeometricTransform(scaleX = fit.scaleX),
                             )
                         } else {
-                            baseStyle
+                            lineStyle
                         }
                         ).merge(
                         TextStyle(
@@ -7706,6 +7745,9 @@ private val SuggestionDividerWidth = 1.dp
 /** Breathing room on each side of a suggestion word inside its slot; the shipped default. */
 private val SuggestionTextPadding = 6.dp
 
+/** The strip above and below a word's tinted pill (#510). */
+private val SuggestionPillInset = 5.dp
+
 /** Fallback base size when the ambient text style doesn't name one (Material's `bodyLarge`). */
 private val SuggestionFontSize = 16.sp
 
@@ -7728,14 +7770,19 @@ internal data class SuggestionTextFit(val fontScale: Float, val scaleX: Float) {
  * as tall as its neighbours, and only then shrink the font. The shared
  * [fitTextWidth] does the sums, so plugin buttons fit their labels the same way. Together the two floors fit a word about twice
  * the slot width; longer than that and the caller's ellipsis takes over.
+ *
+ * A word past 160% (#1480) first gives back what it has over it, whatever the
+ * user chose for a word too long: see [easeLargeText] for [plainShare].
  */
 internal fun fitSuggestionText(
     measuredWidthPx: Float,
     availableWidthPx: Float,
     fitting: TextFitting = TextFitting.DEFAULT,
+    plainShare: Float = 1f,
 ): SuggestionTextFit {
-    val fit = fitTextWidth(measuredWidthPx, availableWidthPx, fitting)
-    return SuggestionTextFit(fit.fontScale, fit.scaleX)
+    val eased = easeLargeText(measuredWidthPx, availableWidthPx, plainShare)
+    val fit = fitTextWidth(measuredWidthPx * eased, availableWidthPx, fitting)
+    return SuggestionTextFit(fit.fontScale * eased, fit.scaleX)
 }
 
 /**
@@ -7773,6 +7820,8 @@ private fun RowScope.CandidateStrip(
      * field does not show it (#973); empty when it does.
      */
     reading: String = "",
+    /** The row's height, which text past 160% is kept to (#1480). */
+    room: Dp,
     onCandidate: (String, Int) -> Unit,
     onExpand: () -> Unit,
     onAdjust: (String, Int, CandidateAdjustment) -> Unit = { _, _, _ -> },
@@ -7795,6 +7844,7 @@ private fun RowScope.CandidateStrip(
         CandidateMenu(
             candidate = held,
             textScale = textScale,
+            room = room,
             onPick = { adjustment ->
                 onAdjust(held, menuFor, adjustment)
                 menuFor = -1
@@ -7810,24 +7860,40 @@ private fun RowScope.CandidateStrip(
     }
     // Outside the scrolling row, so the reading stays put while the
     // candidates scroll; a long one gives up its start, the end being where
-    // the next key lands.
+    // the next key lands. It stops growing at 160%: past that, less of a
+    // reading would fit the same width.
+    val textStyle = LocalTextStyle.current
     if (reading.isNotEmpty()) {
+        val readingLine = rememberLargeTextLine(
+            textScale, CandidateReadingFontSize, textStyle, room, maxScale = PlainSuggestionTextScale,
+        ) { listOf(reading) }
         Text(
             text = reading,
             modifier = Modifier
                 .widthIn(max = CandidateReadingMaxWidth)
+                .onLargeLine(readingLine)
                 .padding(start = 10.dp, end = 6.dp),
             color = MaterialTheme.colorScheme.primary,
-            fontSize = CandidateReadingFontSize * textScale,
+            fontSize = readingLine?.size ?: (CandidateReadingFontSize * textScale),
             maxLines = 1,
             softWrap = false,
             overflow = TextOverflow.StartEllipsis,
+            style = textStyle.onLargeLine(readingLine),
         )
         VerticalDivider(
             modifier = Modifier.height(20.dp),
             color = MaterialTheme.colorScheme.outlineVariant,
         )
     }
+    // Past 160% the candidates are as large as the row is tall enough for
+    // (#1480), clear of the ring round the one picked and of the key badges.
+    val line = rememberLargeTextLine(
+        textScale,
+        CandidateFontSize,
+        textStyle,
+        room = if (highlighted >= 0) room - CandidateRingEdge * 2 else room,
+        below = if (hints != null) HintBadgeHeight else 0.dp,
+    ) { candidates }
     LazyRow(
         state = listState,
         modifier = Modifier
@@ -7848,7 +7914,9 @@ private fun RowScope.CandidateStrip(
                 modifier = Modifier
                     .widthIn(min = CandidateChipMinWidth)
                     .fillMaxHeight()
-                    .padding(vertical = if (index == highlighted) 6.dp else 0.dp)
+                    // Large text needs the whole height, so the ring goes
+                    // round all of it.
+                    .padding(vertical = if (index == highlighted && line == null) 6.dp else 0.dp)
                     .focusRing(index == highlighted, RoundedCornerShape(10.dp))
                     // By position, not text: the composer works out how much of
                     // the buffer to eat from where the chip sat.
@@ -7864,9 +7932,10 @@ private fun RowScope.CandidateStrip(
             ) {
                 Text(
                     text = suggestion,
-                    modifier = Modifier.padding(horizontal = 10.dp),
+                    modifier = Modifier.onLargeLine(line).padding(horizontal = 10.dp),
+                    style = textStyle.onLargeLine(line),
                     color = MaterialTheme.colorScheme.onSurface,
-                    fontSize = CandidateFontSize * textScale,
+                    fontSize = line?.size ?: (CandidateFontSize * textScale),
                     // Bold is "what the space bar commits", which is the
                     // highlight once there is one.
                     fontWeight = if (index == highlighted.coerceAtLeast(0)) FontWeight.SemiBold else FontWeight.Normal,
@@ -7909,7 +7978,31 @@ private fun CandidateGridPanel(
     onCandidate: (String, Int) -> Unit,
     onAdjust: (String, Int, CandidateAdjustment) -> Unit = { _, _, _ -> },
 ) {
+    if (state.settings.suggestionStrip.textScaleFor(state.language.id) <= PlainSuggestionTextScale) {
+        CandidateGrid(state, wordWidth = Dp.Infinity, onCandidate, onAdjust)
+    } else {
+        // How wide a word may be, for one past 160% that is wider (#1480).
+        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+            val wordWidth = maxWidth - CandidateGridPadding * 2 - CandidateGridChipPadding * 2
+            CandidateGrid(state, wordWidth, onCandidate, onAdjust)
+        }
+    }
+}
+
+/** [CandidateGridPanel] itself; [wordWidth] is the most of its width one word can have. */
+@Composable
+private fun CandidateGrid(
+    state: KeyboardUiState,
+    wordWidth: Dp,
+    onCandidate: (String, Int) -> Unit,
+    onAdjust: (String, Int, CandidateAdjustment) -> Unit,
+) {
     val textScale = state.settings.suggestionStrip.textScaleFor(state.language.id)
+    // The grid scrolls, so past 160% its rows grow with the text.
+    val rowHeight = CandidateGridRowHeight * (textScale / PlainSuggestionTextScale).coerceAtLeast(1f)
+    val line = rememberLargeTextLine(textScale, CandidateFontSize, LocalTextStyle.current, rowHeight) {
+        state.expandedCandidates
+    }
     var menuFor by remember(state.expandedCandidates) { mutableIntStateOf(-1) }
     val adjustable = state.composer.isConversion && state.composer.adjustsChoices
     Column(
@@ -7917,7 +8010,7 @@ private fun CandidateGridPanel(
             .fillMaxWidth()
             .height(keyRowsHeight(state))
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 8.dp, vertical = 4.dp),
+            .padding(horizontal = CandidateGridPadding, vertical = 4.dp),
     ) {
         // A held candidate's menu (#580), over the grid it was held in.
         state.expandedCandidates.getOrNull(menuFor)?.let { held ->
@@ -7925,6 +8018,7 @@ private fun CandidateGridPanel(
                 CandidateMenu(
                     candidate = held,
                     textScale = textScale,
+                    room = CandidateGridRowHeight,
                     onPick = { adjustment ->
                         onAdjust(held, menuFor, adjustment)
                         menuFor = -1
@@ -7963,7 +8057,7 @@ private fun CandidateGridPanel(
                 modifier = cell
                     .padding(2.dp)
                     .widthIn(min = CandidateChipMinWidth)
-                    .height(CandidateGridRowHeight)
+                    .height(rowHeight)
                     .combinedClickable(
                         onLongClick = if (adjustable) {
                             { menuFor = index }
@@ -7973,15 +8067,23 @@ private fun CandidateGridPanel(
                     ) { onCandidate(candidate, index) },
                 contentAlignment = Alignment.Center,
             ) {
-                Text(
-                    text = candidate,
-                    modifier = Modifier.padding(horizontal = 10.dp),
-                    color = MaterialTheme.colorScheme.onSurface,
-                    fontSize = CandidateFontSize * textScale,
-                    fontWeight = if (index == 0) FontWeight.SemiBold else FontWeight.Normal,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                val weight = if (index == 0) FontWeight.SemiBold else FontWeight.Normal
+                if (line != null) {
+                    LargeLineWord(
+                        candidate, line, wordWidth, MaterialTheme.colorScheme.onSurface, weight,
+                        Modifier.padding(horizontal = 10.dp),
+                    )
+                } else {
+                    Text(
+                        text = candidate,
+                        modifier = Modifier.padding(horizontal = 10.dp),
+                        color = MaterialTheme.colorScheme.onSurface,
+                        fontSize = CandidateFontSize * textScale,
+                        fontWeight = weight,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
         }
         // Word pages may be a grid of the strip's own columns instead (the
@@ -8000,9 +8102,10 @@ private fun CandidateGridPanel(
                 val cellPx = (constraints.maxWidth / columns).coerceAtLeast(1)
                 val chipPaddingPx = with(density) { (CandidateGridChipPadding * 2).roundToPx() }
                 val candidates = state.expandedCandidates
-                val rows = remember(candidates, cellPx, textScale, baseStyle) {
+                val wordSize = line?.size ?: (CandidateFontSize * textScale)
+                val rows = remember(candidates, cellPx, wordSize, baseStyle) {
                     val style = baseStyle.merge(
-                        TextStyle(fontSize = CandidateFontSize * textScale, fontWeight = FontWeight.SemiBold),
+                        TextStyle(fontSize = wordSize, fontWeight = FontWeight.SemiBold),
                     )
                     val out = mutableListOf<MutableList<Pair<Int, Int>>>()
                     var used = columns
@@ -8051,18 +8154,26 @@ private fun CandidateGridPanel(
 private fun RowScope.CandidateMenu(
     candidate: String,
     textScale: Float,
+    /** The height of the row it is in. */
+    room: Dp,
     onPick: (CandidateAdjustment) -> Unit,
     onDismiss: () -> Unit,
 ) {
+    // The buttons need the rest of the row, so the candidate stops at 160%.
+    val style = LocalTextStyle.current
+    val line = rememberLargeTextLine(
+        textScale, CandidateFontSize, style, room, maxScale = PlainSuggestionTextScale,
+    ) { listOf(candidate) }
     Row(
         modifier = Modifier.weight(1f).fillMaxHeight(),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             text = candidate,
-            modifier = Modifier.padding(horizontal = 10.dp).weight(1f, fill = false),
+            modifier = Modifier.padding(horizontal = 10.dp).weight(1f, fill = false).onLargeLine(line),
+            style = style.onLargeLine(line),
             color = MaterialTheme.colorScheme.onSurface,
-            fontSize = CandidateFontSize * textScale,
+            fontSize = line?.size ?: (CandidateFontSize * textScale),
             fontWeight = FontWeight.SemiBold,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -8081,10 +8192,10 @@ private fun RowScope.CandidateMenu(
         if (candidate.codePointCount(0, candidate.length) >= 2) {
             val first = candidate.substring(0, candidate.offsetByCodePoints(0, 1))
             val last = candidate.substring(candidate.offsetByCodePoints(candidate.length, -1))
-            CandidateCharItem(first, stringResource(R.string.ime_candidate_menu_first_desc, first), textScale) {
+            CandidateCharItem(first, stringResource(R.string.ime_candidate_menu_first_desc, first), textScale, room) {
                 onPick(CandidateAdjustment.FIRST_CHARACTER)
             }
-            CandidateCharItem(last, stringResource(R.string.ime_candidate_menu_last_desc, last), textScale) {
+            CandidateCharItem(last, stringResource(R.string.ime_candidate_menu_last_desc, last), textScale, room) {
                 onPick(CandidateAdjustment.LAST_CHARACTER)
             }
         }
@@ -8104,7 +8215,13 @@ private fun RowScope.CandidateMenu(
  * in a tinted box: a tap types only that character.
  */
 @Composable
-private fun CandidateCharItem(char: String, description: String, textScale: Float, onClick: () -> Unit) {
+private fun CandidateCharItem(char: String, description: String, textScale: Float, room: Dp, onClick: () -> Unit) {
+    val style = LocalTextStyle.current
+    // Inside the tinted box, which is no taller than a row of the grid.
+    val line = rememberLargeTextLine(
+        textScale, CandidateFontSize, style, minOf(room, CandidateGridRowHeight) - CandidateCharInset * 2,
+        maxScale = PlainSuggestionTextScale,
+    ) { listOf(char) }
     Box(
         modifier = Modifier
             .fillMaxHeight()
@@ -8117,9 +8234,11 @@ private fun CandidateCharItem(char: String, description: String, textScale: Floa
             text = char,
             modifier = Modifier
                 .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f), RoundedCornerShape(6.dp))
-                .padding(horizontal = 8.dp, vertical = 2.dp),
+                .padding(horizontal = 8.dp, vertical = CandidateCharInset)
+                .onLargeLine(line),
+            style = style.onLargeLine(line),
             color = MaterialTheme.colorScheme.primary,
-            fontSize = CandidateFontSize * textScale,
+            fontSize = line?.size ?: (CandidateFontSize * textScale),
             maxLines = 1,
         )
     }
@@ -8172,6 +8291,15 @@ private val CandidateGridRowHeight = 44.dp
 
 /** A grid chip's outer padding plus its text's, each side: 2dp + 10dp. */
 private val CandidateGridChipPadding = 12.dp
+
+/** The grid's own padding, each side. */
+private val CandidateGridPadding = 8.dp
+
+/** Above and below a character in its tinted box in [CandidateMenu]. */
+private val CandidateCharInset = 2.dp
+
+/** How thick the ring round the picked candidate is ([focusRing]). */
+private val CandidateRingEdge = 2.dp
 
 /** Tap-target floor for a candidate chip; single Hanzi would be narrower. */
 private val CandidateChipMinWidth = 44.dp
@@ -13064,6 +13192,11 @@ private fun MoreSuggestionsPopup(state: KeyboardUiState, hold: MoreSuggestionsHo
     val columns = state.settings.suggestionStrip.slotCount.coerceAtLeast(1)
     val grid = state.settings.suggestionStrip.expandedGrid
     val textScale = state.settings.suggestionStrip.textScaleFor(state.language.id)
+    // The popup's rows keep their height, so it still fits above the strip:
+    // past 160% the words are as large as that holds (#1480).
+    val line = rememberLargeTextLine(
+        textScale, MoreSuggestionFontSize, LocalTextStyle.current, MoreSuggestionRowHeight,
+    ) { words }
     val drawn = currentDrawnShift()
     val provider = remember(drawn, hold) {
         object : PopupPositionProvider {
@@ -13079,7 +13212,8 @@ private fun MoreSuggestionsPopup(state: KeyboardUiState, hold: MoreSuggestionsHo
             }
         }
     }
-    val cell: @Composable (Modifier, Int) -> Unit = { modifier, index ->
+    // [across] is how many words share the row.
+    val cell: @Composable (Modifier, Int, Int) -> Unit = { modifier, index, across ->
         val lit = index == selected
         Box(
             modifier = modifier
@@ -13093,15 +13227,23 @@ private fun MoreSuggestionsPopup(state: KeyboardUiState, hold: MoreSuggestionsHo
                 .background(if (lit) kb.popupText.copy(alpha = 0.16f) else Color.Transparent),
             contentAlignment = Alignment.Center,
         ) {
-            Text(
-                text = words[index],
-                modifier = Modifier.padding(horizontal = 10.dp),
-                color = kb.popupText,
-                fontSize = MoreSuggestionFontSize * textScale,
-                fontWeight = if (lit) FontWeight.SemiBold else FontWeight.Normal,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            val weight = if (lit) FontWeight.SemiBold else FontWeight.Normal
+            if (line != null) {
+                val wordWidth = (width - MoreSuggestionsPadding * 2) / across - MoreSuggestionInset * 2
+                LargeLineWord(
+                    words[index], line, wordWidth, kb.popupText, weight, Modifier.padding(horizontal = 10.dp),
+                )
+            } else {
+                Text(
+                    text = words[index],
+                    modifier = Modifier.padding(horizontal = 10.dp),
+                    color = kb.popupText,
+                    fontSize = MoreSuggestionFontSize * textScale,
+                    fontWeight = weight,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
     }
     Popup(popupPositionProvider = provider, properties = MoreSuggestionsProperties) {
@@ -13112,7 +13254,7 @@ private fun MoreSuggestionsPopup(state: KeyboardUiState, hold: MoreSuggestionsHo
             border = kb.popupSurfaceBorder(),
             shadowElevation = elevationFor(kb.popupShapeKind, 6.dp),
         ) {
-            Column(modifier = Modifier.padding(4.dp)) {
+            Column(modifier = Modifier.padding(MoreSuggestionsPadding)) {
                 // Rows are built nearest-the-strip first, then laid out top
                 // down, so the list reads upward from the strip.
                 val rows = if (grid) {
@@ -13127,7 +13269,11 @@ private fun MoreSuggestionsPopup(state: KeyboardUiState, hold: MoreSuggestionsHo
                     ) {
                         for (index in row) {
                             key(words[index]) {
-                                cell(if (grid) Modifier.weight(1f) else Modifier.weight(1f, fill = false), index)
+                                cell(
+                                    if (grid) Modifier.weight(1f) else Modifier.weight(1f, fill = false),
+                                    index,
+                                    if (grid) columns else row.size,
+                                )
                             }
                         }
                         if (grid) repeat(columns - row.size) { Spacer(modifier = Modifier.weight(1f)) }
@@ -13151,6 +13297,12 @@ private val MoreSuggestionsProperties = PopupProperties(
 
 private val MoreSuggestionRowHeight = 40.dp
 private val MoreSuggestionFontSize = 15.sp
+
+/** The popup's own padding, each side. */
+private val MoreSuggestionsPadding = 4.dp
+
+/** A cell's outer padding plus its text's, each side: 2dp + 10dp. */
+private val MoreSuggestionInset = 12.dp
 
 /**
  * The language whose phonetic layout is being typed on, when the English-words
@@ -29261,6 +29413,17 @@ internal fun stripHeight(state: KeyboardUiState): Dp {
     if (state.fieldStripForce != true) return topBarHeight(settings)
     val bar = if (settings.toolbarBehavior.enabled) paddedToolbarHeight(settings) else settings.toolbarHeightDp.dp
     return bar + if (recentStackOn(settings)) RecentStackExtra else 0.dp
+}
+
+/** What [toolbarPadding] leaves of [stripHeight] for the strip's own row. */
+internal fun stripRoom(state: KeyboardUiState): Dp {
+    val behavior = state.settings.toolbarBehavior
+    val padding = if (behavior.enabled) {
+        behavior.paddingTopDp.coerceAtLeast(0) + behavior.paddingBottomDp.coerceAtLeast(0)
+    } else {
+        0
+    }
+    return (stripHeight(state) - padding.dp).coerceAtLeast(0.dp)
 }
 
 /**

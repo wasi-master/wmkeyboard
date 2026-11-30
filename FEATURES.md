@@ -790,6 +790,8 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Grid only — Strip, toolbar and panels stay outside the carve-out so TalkBack keeps exploring those normally
     - Retracted automatically — A panel replacing the keys removes the region
   - Tremor and timing knobs `uncommon` — Long-press delay, key debounce and both repeat intervals are exposed on the Accessibility screen as well as Key press
+  - Suggestion text size `uncommon` (#1480) — 80–300%, with a size of its own for any language; up to 160% drawn as asked
+    - Kept inside its row — Past 160% the size is what the row's height holds, judged by the ink of the words shown (Paint.getTextBounds) and not the font's line height, and a word too wide gives back its extra size before Long words applies; the grid's rows grow instead
 
 **Conditions and gating**
 

@@ -92,8 +92,22 @@ private val StackColumnMinWidth = 44.dp
 /** Columns of later words kept in view right of the word being typed, when there are any. */
 private const val StackColumnsAfterLive = 2
 
-/** The two text styles of a column: the word, and a reading above or below it. */
-private class StackStyles(val word: TextStyle, val alt: TextStyle)
+/** The word's part of a column's height, against one for the reading above it and one for that below. */
+private const val StackWordWeight = 1.3f
+
+/** The strip above and below the live word's pill. */
+private val StackPillInset = 1.dp
+
+/**
+ * The two text styles of a column: the word, and a reading above or below it.
+ * Past 160% each has the line it is drawn on (#1480).
+ */
+private class StackStyles(
+    val word: TextStyle,
+    val alt: TextStyle,
+    val wordLine: LargeTextLine?,
+    val altLine: LargeTextLine?,
+)
 
 /**
  * The suggestion strip with the recent words stacked in it, Nintype style.
@@ -125,13 +139,8 @@ internal fun RowScope.RecentStackStrip(
 ) {
     val kb = LocalKbTheme.current
     val baseStyle = LocalTextStyle.current.inRoleFont(LocalBoardFonts.current.strip)
-    val size: TextUnit = (if (baseStyle.fontSize.isSpecified) baseStyle.fontSize else StackFontSize) * textScale
-    val styles = remember(baseStyle, size) {
-        StackStyles(
-            word = baseStyle.merge(TextStyle(fontSize = size, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)),
-            alt = baseStyle.merge(TextStyle(fontSize = size * StackAltScale, textAlign = TextAlign.Center)),
-        )
-    }
+    val unscaled: TextUnit = if (baseStyle.fontSize.isSpecified) baseStyle.fontSize else StackFontSize
+    val size: TextUnit = unscaled * textScale
     val before = state.recentBar
     val after = state.recentBarAfter
     // The word the strip selected is the live column while nothing is typed
@@ -146,6 +155,31 @@ internal fun RowScope.RecentStackStrip(
         // A hyphenated word may be shown by the part being typed alone (#413).
         val shown = parts[word] ?: word
         state.glideCased[word] ?: if (cycles) cycleCaseForShift(shown, state.shiftState) else displayCaseForShift(shown, shift)
+    }
+    // Past 160% each of the three lines is as large as its part of the strip
+    // is tall enough for, the word's clear of its pill's edges (#1480).
+    val room = stripRoom(state)
+    val shown = {
+        (before + after + listOfNotNull(selected)).flatMap { it.offers.take(2) + it.word } + live.take(3).map(display)
+    }
+    val wordLine = rememberLargeTextLine(
+        textScale, unscaled, baseStyle,
+        room = room * (StackWordWeight / (StackWordWeight + 2f)) - StackPillInset * 2, words = shown,
+    )
+    val altLine = rememberLargeTextLine(
+        textScale, unscaled * StackAltScale, baseStyle, room = room / (StackWordWeight + 2f), words = shown,
+    )
+    val styles = remember(baseStyle, size, wordLine, altLine) {
+        StackStyles(
+            word = baseStyle.onLargeLine(wordLine).merge(
+                TextStyle(fontSize = wordLine?.size ?: size, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center),
+            ),
+            alt = baseStyle.onLargeLine(altLine).merge(
+                TextStyle(fontSize = altLine?.size ?: (size * StackAltScale), textAlign = TextAlign.Center),
+            ),
+            wordLine = wordLine,
+            altLine = altLine,
+        )
     }
     val listState = rememberLazyListState()
     // Back to the word being typed whenever a word is written or the caret
@@ -276,10 +310,10 @@ private fun StackColumn(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .weight(if (middle) 1.3f else 1f)
+                    .weight(if (middle) StackWordWeight else 1f)
                     .then(
                         if (middle && pill != null) {
-                            Modifier.padding(vertical = 1.dp).clip(RoundedCornerShape(8.dp)).background(pill)
+                            Modifier.padding(vertical = StackPillInset).clip(RoundedCornerShape(8.dp)).background(pill)
                         } else {
                             Modifier
                         },
@@ -304,6 +338,7 @@ private fun StackColumn(
                         style = if (middle) styles.word else styles.alt,
                         color = if (middle) kb.suggestionText else kb.secondarySuggestionText,
                         overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.onLargeLine(if (middle) styles.wordLine else styles.altLine),
                     )
                 }
             }

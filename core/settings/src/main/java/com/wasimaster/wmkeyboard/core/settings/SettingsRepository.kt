@@ -8774,8 +8774,17 @@ val GlobeTypingGuardMsRange = 0..1000
 /** Bounds for [LayoutBehaviorSettings.languageEchoMs]; 0 is off. The slider shares them. */
 val LanguageEchoMsRange = 0..1000
 
-/** Bounds for [SuggestionStripSettings.textScale] and its per-language sizes. The sliders share them. */
-val SuggestionTextScaleRange = 0.8f..1.6f
+/**
+ * Bounds for [SuggestionStripSettings.textScale] and its per-language sizes.
+ * The sliders share them. The top is as large as the tallest bar
+ * ([ToolbarHeightRange]) holds: a Chinese candidate is 20 sp at 100%, so 60 sp
+ * at 300%, and needs about 70 dp of the 80 (#1480). A shorter bar draws less
+ * than it was asked for past [PlainSuggestionTextScale].
+ */
+val SuggestionTextScaleRange = 0.8f..3f
+
+/** The largest suggestion text size drawn as asked however short the bar is; past it, only what fits is. */
+const val PlainSuggestionTextScale = 1.6f
 
 /** How many languages the user said they type in during onboarding. */
 enum class PersonaLanguages { UNSET, ONE, MANY }
