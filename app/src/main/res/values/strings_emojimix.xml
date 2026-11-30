@@ -4,6 +4,9 @@
     <string name="emojimix_row_title">Emoji mixes</string>
     <string name="emojimix_row_subtitle">Two emoji as one sticker, from a source you add</string>
     <string name="emojimix_sources_title">Sources</string>
+    <!-- Behind the "?" on Sources. emojimix_sources_info is for every build. The address one follows it where the app can fetch an address. -->
+    <string name="emojimix_sources_address_info">With Add a source, you paste an address. It can be a list of mixes, which gives the two emoji and the picture address of each one. It can be the address of one mix picture: the keyboard works out the other addresses from it, and needs a list as well to know which mixes exist. It can also be a mixer, which answers any two emoji with their mix: paste one example, or write {left} and {right} where the emoji go. Import a file also takes a list that you saved on this phone. The keyboard connects only to the addresses in the sources that you add.</string>
+    <string name="emojimix_sources_info">WM Keyboard comes with no mixes. A source is where it gets them, and you add your own. You can import pictures of mixes, as a zip file or a folder. Name each picture for its two emoji, such as 1f603_1f601.png or 😃_😁.png. Imported pictures are copied to this phone and work with no connection.</string>
     <string name="emojimix_sources_empty">Add a source to use this.</string>
     <string name="emojimix_add_title">Add a source</string>
     <string name="emojimix_add_subtitle">An address</string>

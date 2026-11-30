@@ -118,7 +118,12 @@ internal fun EmojiMixSettings(
         scope.launch { importSource(context, store, repository, settings, id, uri, folder = true, firstSource = sources.isEmpty()) }
     }
 
-    SettingsGroup(stringResource(R.string.emojimix_sources_title)) {
+    val sourcesInfo = stringResource(R.string.emojimix_sources_info)
+    val addressInfo = stringResource(R.string.emojimix_sources_address_info)
+    SettingsGroup(
+        stringResource(R.string.emojimix_sources_title),
+        info = if (OfflineBuild.isThisBuild) sourcesInfo else "$sourcesInfo\n\n$addressInfo",
+    ) {
         if (sources.isEmpty()) {
             item {
                 Text(
