@@ -84,6 +84,24 @@ object KeyboardControls {
         _upOverOwnApp.value = value
     }
 
+    private val _windowShown = MutableStateFlow(false)
+
+    /**
+     * True while the keyboard's window is on screen, whatever it is over.
+     *
+     * The settings app's keyboard test field closes with the keyboard. Its own
+     * window can't always tell: a floating or freeform window that the system
+     * moves clear of the keyboard is never given a keyboard inset, so the
+     * field stayed open with no keyboard under it. Same process, so a plain
+     * flow carries it.
+     */
+    val windowShown: StateFlow<Boolean> = _windowShown.asStateFlow()
+
+    /** Set by the keyboard as its window shows and hides; see [windowShown]. */
+    fun setWindowShown(value: Boolean) {
+        _windowShown.value = value
+    }
+
     /**
      * True while the keyboard is on screen with a shake action set and is
      * listening for it (#1429). The settings app's shake-to-send-feedback

@@ -12672,6 +12672,7 @@ open class WMKeyboardService : InputMethodService() {
         if (arriving) closeScreenTranslation()
         windowOnScreen = true
         KeyboardPassthrough.setKeyboardShown(true)
+        KeyboardControls.setWindowShown(true)
         syncSummonButton()
         syncShakeListener()
         // A tool the floating button asked for while the keyboard was down,
@@ -12782,6 +12783,7 @@ open class WMKeyboardService : InputMethodService() {
         // composition stops being handed new state — see [_shownState].
         windowOnScreen = false
         KeyboardPassthrough.setKeyboardShown(false)
+        KeyboardControls.setWindowShown(false)
         // The shake action is the keyboard's; off screen nothing listens (#1429).
         syncShakeListener()
         keyguardWatchJob?.cancel()
@@ -13032,6 +13034,7 @@ open class WMKeyboardService : InputMethodService() {
         // The controls promise a keyboard to come back to; without one running
         // they are three buttons that do nothing.
         KeyboardControls.host = null
+        KeyboardControls.setWindowShown(false)
         KeyboardControls.clear(this)
         KeyboardAutomation.host = null
         if (com.wasimaster.wmkeyboard.ime.floating.ToolScreens.host === toolScreenHost) {

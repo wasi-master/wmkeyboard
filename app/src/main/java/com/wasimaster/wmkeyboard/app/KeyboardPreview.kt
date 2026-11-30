@@ -54,8 +54,10 @@ import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowInsetsCompat
 import com.wasimaster.wmkeyboard.R
 import com.wasimaster.wmkeyboard.ime.KeyboardAutomation
+import com.wasimaster.wmkeyboard.ime.KeyboardControls
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.dropWhile
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -125,6 +127,9 @@ private const val OrphanGraceMs = 400L
 
 /** How long the field waits for its keyboard before asking for resize mode anyway. */
 private const val ResizeWaitMs = 1_500L
+
+/** How long our keyboard has to stay away before the field closes on its word alone. */
+private const val KeyboardGoneMs = 500L
 
 /**
  * The button: a keyboard while the field is closed, the keyboard put away while
@@ -205,11 +210,23 @@ internal fun KeyboardPreviewBar(state: KeyboardPreviewState) {
     // hide key, the field has nothing left to show. Only once the keyboard has
     // been seen up, or the field would close on the frame it opens. Where the
     // window does not hand its insets down (Android 14 and older, which pan the
-    // window instead) this never reads true, and the button closes the field.
+    // window instead, and a floating window the system moves clear of the
+    // keyboard) this never reads true, and the watch below closes the field.
     val imeVisible = WindowInsets.isImeVisible || windowIme > 0
     var seen by remember { mutableStateOf(false) }
     LaunchedEffect(imeVisible) {
         if (imeVisible) seen = true else if (seen) state.open = false
+    }
+    // Our own keyboard says when it goes, whatever the window is told. After a
+    // moment, since it can go and come straight back as the field takes over
+    // from another window, and that must not close the field just opened.
+    // Another keyboard says nothing, and the button closes the field.
+    LaunchedEffect(state) {
+        KeyboardControls.windowShown.dropWhile { !it }.collectLatest { up ->
+            if (up) return@collectLatest
+            delay(KeyboardGoneMs)
+            state.open = false
+        }
     }
     // Typing into somebody else's keyboard tests nothing. Read again whenever
     // the keyboard comes or goes: the picker is a system dialog, so nothing
