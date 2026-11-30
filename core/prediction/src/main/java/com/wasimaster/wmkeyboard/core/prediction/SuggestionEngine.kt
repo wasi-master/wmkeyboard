@@ -5680,6 +5680,8 @@ class SuggestionEngine(
      * text already committed to the field) and deliberately conservative:
      * the joined word must be reasonably common and beat the rarer part by a
      * clear margin, so "a" + "nd" doesn't offer "and" on every stumble.
+     * An ending left off before the space has rules of its own: `s` below,
+     * and `d`, `ed` and `es` in [endingLeftOff] once nothing else joins.
      */
     fun joinCandidate(previousWord: String?, composing: String): String? {
         val prev = previousWord?.lowered() ?: return null
@@ -5700,11 +5702,40 @@ class SuggestionEngine(
         if (lower == PLURAL_SUFFIX) {
             return joined.takeIf { prev.length >= 2 && freqOf(prev) > 0 && freqOf(joined) > 0 }
         }
-        if (lower.length < 2) return null
+        if (lower.length < 2) return joined.takeIf { endingLeftOff(prev, composing) }
         val joinedFreq = freqOf(joined)
         val rarerPart = minOf(freqOf(prev), freqOf(lower))
         if (joinedFreq >= JOIN_MIN_FREQ && joinedFreq * JOIN_CONFIDENCE > rarerPart) return joined
-        return bridgedJoin(prev, lower, ::freqOf)
+        return bridgedJoin(prev, lower, ::freqOf) ?: joined.takeIf { endingLeftOff(prev, composing) }
+    }
+
+    /**
+     * Whether [composing] is an English ending left off [prev] before the
+     * space: the `d` of *loved*, the `ed` of *walked*, the `es` of *boxes*
+     * ([Inflections.takesEnding], #679).
+     *
+     * Only where English is the one language being typed. `es` is among the
+     * commonest words of Spanish and German, `ed` is Italian for *and*, and
+     * Catalan writes its elided `d`. Never for a capital, which is a word's
+     * own ("Ed", "D"), nor for an `ed` the user added or has as a contact.
+     *
+     * Each list is read by its own counts: the weights that put lists on one
+     * scale leave most of a full list at 1.
+     */
+    private fun endingLeftOff(prev: String, composing: String): Boolean {
+        if (composing !in Inflections.JOINED_ENDINGS) return false
+        if (baseLanguage(primaryLanguageId) != EN || phoneticSecondaries.isNotEmpty() ||
+            secondaryDictionaries.any { baseLanguage(it.langId) != EN }
+        ) {
+            return false
+        }
+        if (userLexicon.isAddedByHand(composing) || systemDictionary.contains(composing) ||
+            contacts.contains(composing)
+        ) {
+            return false
+        }
+        return Inflections.takesEnding(prev, composing, activeDictionary::frequencyOf) ||
+            Inflections.takesEnding(prev, composing, customDictionary::frequencyOf)
     }
 
     /**

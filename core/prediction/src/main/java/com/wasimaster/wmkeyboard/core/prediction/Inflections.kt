@@ -29,6 +29,12 @@ internal object Inflections {
     /** Shortest stem worth reading as a verb; `hes`, `ifs` are not. */
     private const val MIN_STEM = 3
 
+    /** How many times rarer than the form a word may be in its list and still count; see [takesEnding]. */
+    private const val LISTED_RATIO = 50L
+
+    /** How many times rarer than its stem a form may be and still be one; see [takesEnding]. */
+    private const val FORM_RATIO = 1000L
+
     /**
      * Whether [lower] is the `-s`, `-ed` or `-ing` form of a verb [known]
      * holds in its other forms. [known] answers for lower-case spellings.
@@ -42,6 +48,48 @@ internal object Inflections {
             's' -> lower[n - 2] != 's' && lettersOnly(lower) && isThirdPerson(lower, n, known)
             'd' -> n > MIN_STEM + 1 && lower[n - 2] == 'e' && lettersOnly(lower) && isPast(lower, n, known)
             'g' -> n > MIN_STEM + 2 && lower.endsWith("ing") && lettersOnly(lower) && isParticiple(lower, n, known)
+            else -> false
+        }
+    }
+
+    /** The endings [takesEnding] reads, on their own after a space. */
+    val JOINED_ENDINGS: Set<String> = setOf("d", "ed", "es")
+
+    /**
+     * Whether [ending], one of [JOINED_ENDINGS], is [stem]'s own ending with a
+     * space in front of it: `love d`, `walk ed`, `box es` (#679).
+     *
+     * Spelling alone is not enough. `car ed`, `not ed` and `hat es` all spell
+     * a word, but it is *care*, *note* and *hate* that take the ending, and
+     * `she d` and `fee d` spell words of no such verb at all. So the ending
+     * has to be one English writes on that stem, no listed word with an `e`
+     * on the end may own it instead, and a past needs the verb's `-ing` form
+     * in the list too. Irregular verbs have none.
+     *
+     * [count] is one list's own counts, 0 for a word it does not hold. A full
+     * list holds nearly any string a few times, so the stem, the `-ing` form
+     * and a word that would own the ending count only within
+     * [LISTED_RATIO] of the form, and the form within [FORM_RATIO] of the stem.
+     *
+     * `ed` is also a name, which the lists count in small letters, so it
+     * joins only into a word at least as common. `d` and `es` are no words
+     * in English, whatever a list counted.
+     */
+    fun takesEnding(stem: String, ending: String, count: (String) -> Int): Boolean {
+        if (stem.length < MIN_STEM || !lettersOnly(stem)) return false
+        val form = count(stem + ending).toLong()
+        if (form <= 0) return false
+        fun listed(word: String): Boolean = count(word) * LISTED_RATIO >= form
+        if (!listed(stem) || form * FORM_RATIO < count(stem)) return false
+        val last = stem.last()
+        return when (ending) {
+            // Not `fee d`, `wee d`, nor a stem with no other vowel.
+            "d" -> last == 'e' && !(stem.length == MIN_STEM && stem[1] == 'e') && stem !in IRREGULAR &&
+                stem.dropLast(1).any { it in VOWELS } && hasParticiple(stem, ::listed)
+            "ed" -> last != 'e' && !endsConsonantY(stem) && stem !in IRREGULAR && !mustDouble(stem) &&
+                count(ending) <= form && !listed(stem + "e") && hasParticiple(stem, ::listed)
+            // Not on a plural: `boys es`, `eggs es`.
+            "es" -> takesEs(stem) && (last != 's' || stem[stem.length - 2] in "saiou") && !listed(stem + "e")
             else -> false
         }
     }
