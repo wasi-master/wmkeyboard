@@ -39436,6 +39436,9 @@ open class WMKeyboardService : InputMethodService() {
         if (keysTouched || barsTouched > 0) return
         val state = _uiState.value
         if (!glideAllowed(state)) return
+        // A Double Pinyin reading has no end the pause could know: it goes on
+        // until a candidate or a space takes it.
+        if (doublePinyinPlan(state) != null) return
         val gesture = state.settings.gesture
         if (gesture.twoThumbGlide && gesture.twoThumbWordEnd == TwoThumbWordEnd.LIFT) {
             endWordAtLift()

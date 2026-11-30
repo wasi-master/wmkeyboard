@@ -53,6 +53,31 @@ class DoublePinyinGlideServiceTest {
         assertEquals("", glided(CompactPinyinComposer, DoublePinyinScheme.XIAOHE))
     }
 
+    /** What the field holds once `ni` is tapped under two-thumb typing and the all-thumbs-up pause runs out. */
+    private fun pausedAfterTaps(composer: Composer): String {
+        val settings = TwoThumbKit.settings(allUp = true)
+            .copy(cjk = CjkSettings(pinyinDoublePinyin = DoublePinyinScheme.XIAOHE))
+        val (service, editor) = TwoThumbKit.keyboard(settings)
+        seedState(service, glideReadyState(settings = settings).copy(composer = composer))
+        TwoThumbKit.tap(service, "n")
+        TwoThumbKit.tap(service, "i")
+        TwoThumbKit.drain(service)
+        TwoThumbKit.allUpPause(service)
+        return editor.text.toString()
+    }
+
+    @Test
+    fun `the two-thumb pause ends a word of letters`() {
+        assertEquals("ni ", pausedAfterTaps(NoComposer))
+    }
+
+    @Test
+    fun `the two-thumb pause leaves a Double Pinyin reading open`() {
+        for (composer in listOf(PinyinComposer, CompactPinyinComposer)) {
+            assertEquals("a space ended the reading", false, pausedAfterTaps(composer).endsWith(" "))
+        }
+    }
+
     @Test
     fun `a 14-key stroke types nothing in full pinyin, though glide was ready for the layout before`() {
         assertEquals("", glided(CompactPinyinComposer, DoublePinyinScheme.OFF))
