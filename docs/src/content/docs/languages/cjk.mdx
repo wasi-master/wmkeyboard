@@ -99,7 +99,7 @@ There are two ways to settle what you meant:
 
 Most of what works on the Pinyin layout works here: Fuzzy Pinyin, Traditional output, `'` for a boundary, predictions, the candidate menu, and moving the cursor [inside the reading](#the-candidate-bar) to fix a key. Enter types the letters you see. The two layouts also share one [learning history](#learning-from-your-picks), so a word you pick on one moves up on both. On a physical keyboard each letter is exact. Two settings work a little differently:
 
-- **Double Pinyin.** Two presses are one syllable, and they offer every syllable your scheme types with either letter of each key. With Xiaohe, <KeyCap>BN</KeyCap> <KeyCap>UI</KeyCap> <KeyCap>GH</KeyCap> <KeyCap>CV</KeyCap> (`nihc`) offers 你好. Your own scheme works too. With a scheme on, the first candidate was the whole sentence about 33% of the time, against 53% on the Pinyin layout.
+- **Double Pinyin.** Two presses are one syllable, and they offer every syllable your scheme types with either letter of each key. With Xiaohe, <KeyCap>BN</KeyCap> <KeyCap>UI</KeyCap> <KeyCap>GH</KeyCap> <KeyCap>CV</KeyCap> (`nihc`) offers 你好. Your own scheme works too. With a scheme on, the first candidate was the whole sentence about 33% of the time, against 53% on the Pinyin layout. You can also [swipe](#swiping-in-double-pinyin), but only with a scheme on. In full pinyin, too many words share the same keys.
 - **Jianpin.** Initials work for words of up to six characters. <KeyCap>QW</KeyCap> <KeyCap>M</KeyCap> offers 我们 and <KeyCap>ZX</KeyCap> <KeyCap>GH</KeyCap> <KeyCap>ER</KeyCap> <KeyCap>M</KeyCap> offers 中国人民. Each press could be an initial of many more syllables, so short abbreviations are harder to get right. Among the first twelve candidates you'll find a common two-character word from its initials about 60% of the time, against 91% on the Pinyin layout. For four characters it's 97%. A reading holds eight initials at most. The rest waits until you pick something.
 
 These stay on the Pinyin layout because they need exact letters: [date and number shortcuts](#dates-and-numbers), [narrowing by strokes](#narrowing-the-list-by-strokes), [repairing a missed key](#a-missed-key) and English words on the strip. 14-key Pinyin always converts on the built-in engine, even with [RIME](#the-rime-engine) picked for Chinese. To change the keys, copy the layout in the [layout editor](/languages/custom-layouts/) and keep its typing method, **Pinyin on shared keys (14键)**.
@@ -237,7 +237,29 @@ On the Pinyin layout the key left of <KeyCap>z</KeyCap> is <KeyCap>'词</KeyCap>
 
 ### Swiping
 
-You can swipe on the Pinyin layout, with [gesture typing](/typing/gestures/) on. A swipe spells a reading, either the full pinyin (`nihao`) or the initials of a word (`wm` for 我们), and the reading goes into the text you're composing as if you'd typed it, so the strip converts it the usual way and a second swipe carries the same sentence on. Nothing commits and no space follows. It needs the Pinyin dictionary, since that is where the readings come from, and it's off under a Double Pinyin scheme.
+You can swipe on the Pinyin layout, with [gesture typing](/typing/gestures/) on. A swipe spells a reading, either the full pinyin (`nihao`) or the initials of a word (`wm` for 我们), and the reading goes into the text you're composing as if you'd typed it, so the strip converts it the usual way and a second swipe carries the same sentence on. Nothing commits and no space follows. It needs the Pinyin dictionary, since that is where the readings come from. Under a Double Pinyin scheme a swipe spells that scheme's keys instead, as below.
+
+### Swiping in Double Pinyin
+
+Since 0.6.8 you can swipe with a [Double Pinyin](#double-pinyin) scheme on, on the Pinyin, ClearFlow Pinyin and [14-key Pinyin](#14-key-pinyin) layouts. Go over the two keys of each syllable without lifting. With Xiaohe, one stroke through `n`, `i`, `h` and `c` is 你好. When you lift, those keys join the text you're composing as if you'd tapped them, and the strip converts them. You can swipe again to carry on. If the same key comes twice in a row, draw a small loop on it.
+
+A swipe is read with the scheme you have on, your own included, and never as full pinyin or initials. After you change the scheme, edit your own one or switch layouts, the keyboard works out the new keys in the background, and swiping is back when it's done.
+
+- **What it can read.** Any word in the Pinyin dictionary. On layouts where each letter has its own key, it also tries two or more dictionary words drawn as one stroke, but those often come out wrong, so it's safer to swipe them one at a time. Words only in your personal dictionary have to be tapped. Tap a syllable that is the same key twice (`aa`) as well, and one your own scheme types with `;`.
+- **After a whole syllable only.** If you've tapped just the first key of a syllable, finish or delete it before you swipe. Until then a swipe adds nothing.
+- **Across the spacebar.** The keys from each side go in one after the other, and nothing is committed.
+- **Where it works.** It also works in the keyboard's own text boxes, where the swipe joins the word you're composing. It doesn't work in the typing test, the word card's spelling bar or a `:` emoji search. A letter you pick by [pausing on a key](/typing/glide-typing/) is ignored, and so is Shift.
+
+Swiping is less exact than tapping. We tested it with drawn strokes from a computer, not real fingers, using 200 ordinary strokes for each length and scheme, with Xiaohe and Microsoft. This is how often the first reading had the right keys, with the lower scheme first:
+
+| Syllables in the word | One letter per key | 14-key |
+|---|---|---|
+| 1 | 87% to 92% | 90% |
+| 2 | 86% | 70% to 73% |
+| 3 | 87% to 90% | 80% to 82% |
+| 4 | 93% | 84% to 86% |
+
+With messier strokes, two-syllable words on 14-key Pinyin came out right only about half the time. If a word comes out wrong, delete it and tap it instead. Phrases that aren't in the dictionary came out right 17% to 44% of the time with one letter per key. 14-key Pinyin doesn't try them.
 
 ### The rest of it
 

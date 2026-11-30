@@ -930,6 +930,8 @@ import com.wasimaster.wmkeyboard.core.input.composer.CjkDictionaries
 import com.wasimaster.wmkeyboard.core.input.composer.HomophoneIndex
 import com.wasimaster.wmkeyboard.core.input.composer.Homophones
 import com.wasimaster.wmkeyboard.core.input.composer.CjkNgrams
+import com.wasimaster.wmkeyboard.core.input.composer.DoublePinyin
+import com.wasimaster.wmkeyboard.core.input.composer.DoublePinyinGlide
 import com.wasimaster.wmkeyboard.core.input.composer.DoublePinyinScheme
 import com.wasimaster.wmkeyboard.core.input.composer.PinyinComposer
 import com.wasimaster.wmkeyboard.core.input.composer.PinyinGlide
@@ -20453,6 +20455,134 @@ open class WMKeyboardService : InputMethodService() {
     private var pinyinGlideTable: ConversionDictionary? = null
 
     /**
+     * What a Double Pinyin swipe's keys mean now, or null where there is none
+     * to read: the one answer behind the gate, the previews and the lift. The
+     * keys join a reading, so it is null where nothing is converted, which is
+     * the typing test and the word card's spelling bar.
+     */
+    private fun doublePinyinPlan(state: KeyboardUiState): DoublePinyinSwipes.Plan? {
+        val cjk = state.settings.cjk
+        val scheme = cjk.pinyinDoublePinyin
+        if (scheme == DoublePinyinScheme.OFF || state.typingTestActive || state.wordSpellActive) return null
+        val groups = when {
+            state.composer === PinyinComposer -> emptyList()
+            state.composer === CompactPinyinComposer -> {
+                val letters = state.layouts.letters
+                val known = doublePinyinGroups?.takeIf { it.first === letters }
+                    ?: (letters to DoublePinyinSwipes.groupsOf(letters)).also { doublePinyinGroups = it }
+                known.second
+            }
+            else -> return null
+        }
+        return DoublePinyinSwipes.Plan(
+            scheme, if (scheme == DoublePinyinScheme.CUSTOM) cjk.pinyinDoublePinyinCustom else "", groups,
+        )
+    }
+
+    /** The letters on each key of the last layout [doublePinyinPlan] was asked about. */
+    private var doublePinyinGroups: Pair<KeyboardLayout, List<String>>? = null
+
+    /**
+     * Builds what reads [plan]'s swipes, off the main thread, unless it is
+     * there or on the way. A build for another scheme or board is called off.
+     */
+    private fun ensureDoublePinyinSwipes(plan: DoublePinyinSwipes.Plan) {
+        val dictionary = CjkDictionaries.pinyin
+        val syllables = PinyinSyllables.valid
+        val table = DoublePinyin.tableFor(plan.scheme) ?: return
+        if (dictionary.isEmpty || syllables.isEmpty() || doublePinyinSwipes?.fits(plan) == true) return
+        if (doublePinyinSwipesJob?.isActive == true && doublePinyinSwipesPlan == plan) return
+        doublePinyinSwipesJob?.cancel()
+        doublePinyinSwipesPlan = plan
+        doublePinyinSwipesJob = serviceScope.launch {
+            doublePinyinSwipes = withContext(Dispatchers.Default) {
+                DoublePinyinSwipes.build(plan, dictionary, syllables, table)
+            }
+            // "Not ready", measured before they were here, must not stand for
+            // them on a phone too busy to be asked again.
+            glideWordsVersion.incrementAndGet()
+            glideSourcesEpoch.update { it + 1 }
+        }
+    }
+
+    private var doublePinyinSwipes: DoublePinyinSwipes? = null
+    private var doublePinyinSwipesJob: Job? = null
+
+    /** What [doublePinyinSwipesJob] builds for. */
+    private var doublePinyinSwipesPlan: DoublePinyinSwipes.Plan? = null
+
+    /**
+     * A swipe in Double Pinyin, as [readingGlide] is one in full pinyin: the
+     * keys it passed join the reading as if tapped, here or in a keyboard-owned
+     * field, and the strip converts it. More than one of [segments] is a stroke
+     * that crossed the spacebar: their keys go in one after the other, with
+     * nothing committed in between.
+     *
+     * A swipe that cannot be read adds nothing. So does one made after half a
+     * syllable, whose keys would all be paired one off, and one in an emoji
+     * search. Letters picked on the way (#1519) are left out: a picked letter
+     * says nothing of which half of a syllable it is.
+     */
+    private fun doublePinyinGlide(
+        plan: DoublePinyinSwipes.Plan,
+        segments: List<List<GesturePoint>>,
+        keys: List<KeyCenter>,
+        keyWidthPx: Float,
+    ) {
+        gestureGeneration.incrementAndGet()
+        gestureJob?.cancel()
+        clearGlidePreview()
+        val swipes = doublePinyinSwipes?.takeIf { it.fits(plan) && CjkConfig.doublePinyin == plan.scheme }
+        if (swipes == null) {
+            ensureDoublePinyinSwipes(plan)
+            return
+        }
+        val tuning = suggestionEngine?.glideTuningInForce ?: return
+        val target = _uiState.value.captureTarget()
+        val board = (keys as? PinnedKeys)?.base ?: keys
+        gestureJob = serviceScope.launch {
+            val presses = onGlideLane {
+                val grid = keyMapFor(board, keyWidthPx)
+                segments.indices.joinToString("") { i ->
+                    val segment = segments[i]
+                    val head = if (i > 0) GlideStroke.openRun(segment, keyWidthPx, atEnd = false) else 0
+                    val tail = if (i < segments.lastIndex) GlideStroke.openRun(segment, keyWidthPx, atEnd = true) else 0
+                    val read = swipes.readings(segment, grid, keyWidthPx, tuning, head, tail).firstOrNull()
+                        ?: withoutWalks(segment, i, segments.lastIndex, keyWidthPx).takeIf { it.size < segment.size }
+                            ?.let { swipes.readings(it, grid, keyWidthPx, tuning).firstOrNull() }
+                    read.orEmpty()
+                }
+            }
+            val state = _uiState.value
+            if (presses.isEmpty() || doublePinyinPlan(state) != plan || !swipes.fits(plan) ||
+                state.captureTarget() != target
+            ) {
+                return@launch
+            }
+            if (target != null) {
+                captureDoublePinyin(state, target, presses)
+                return@launch
+            }
+            val before = if (readingCaret in 0 until composing.length) composing.substring(0, readingCaret) else composing
+            if (composing.startsWith(":") || !DoublePinyinGlide.endsWhole(before)) return@launch
+            val ic = currentInputConnection ?: return@launch
+            appendComposing(presses)
+            updateComposingText(ic)
+            refreshSuggestions()
+        }
+    }
+
+    /** [doublePinyinGlide]'s [presses], into the word a keyboard-owned field is composing. */
+    private fun captureDoublePinyin(state: KeyboardUiState, target: CaptureTarget, presses: String) {
+        if (!composesInCapture(state.composer) || !target.takesWords) return
+        val before = state.captureCaretText() ?: return
+        val run = liveCaptureComposition(state, before)
+        val keys = run?.keys.orEmpty()
+        if (keys.startsWith(":") || !DoublePinyinGlide.endsWhole(keys)) return
+        rewriteCaptureComposition(state, target, before, run, keys + presses)
+    }
+
+    /**
      * The spellings a swipe over a kana board decodes into (#958), built from
      * the Japanese table once it is loaded and again whenever it changes. Off
      * the main thread: it walks every row of the table, a million of them.
@@ -38410,6 +38540,12 @@ open class WMKeyboardService : InputMethodService() {
      */
     private fun glideAllowed(state: KeyboardUiState): Boolean = when {
         !state.glideReady -> false
+        // Left from the layout, the scheme or the box before: these keys are
+        // no words, and no other reading of a stroke over them is right.
+        (
+            state.composer === CompactPinyinComposer ||
+                state.composer === PinyinComposer && state.settings.cjk.pinyinDoublePinyin != DoublePinyinScheme.OFF
+            ) && doublePinyinPlan(state) == null -> false
         state.typingTestActive -> state.settings.typingTest.glide
         // A keyboard-owned field takes the stroke into its own buffer, at its
         // own caret (#161) — so, as in a test, the *field's* say does not
@@ -38438,6 +38574,9 @@ open class WMKeyboardService : InputMethodService() {
          * for, so the reading a stroke spells can be turned back into words.
          * The language that romanization belongs to, null on every other layout. */
         val phonetic: String?,
+        /** The scheme and keys a Double Pinyin stroke is read by: another
+         * scheme, its edited text or another layout is another question. */
+        val doublePinyin: DoublePinyinSwipes.Plan?,
         val alphabet: Set<Int>,
         /** Telex or VNI, whose strokes mean more letters than [alphabet] holds ([strokeKeys]). */
         val marksLetters: Boolean,
@@ -38469,13 +38608,14 @@ open class WMKeyboardService : InputMethodService() {
                         // so the same word is a different stroke.
                         ?: KHIPRO_DARK_GLIDE.takeIf { state.composer === KhiproComposer.DARK }
                         ?: KHIPRO_GLIDE.takeIf { state.composer is KhiproComposer }
-                        // Full pinyin spells readings on QWERTY (#580). Not
-                        // Double Pinyin, whose two keys per syllable no
-                        // swipe of a reading draws.
+                        // Full pinyin spells readings on QWERTY (#580). Double
+                        // Pinyin's two keys a syllable are a list of their own,
+                        // and the only one the 14-key board can be swiped by.
                         ?: PINYIN_GLIDE.takeIf {
                             state.composer === PinyinComposer &&
                                 state.settings.cjk.pinyinDoublePinyin == DoublePinyinScheme.OFF
                         }
+                        ?: DOUBLE_PINYIN_GLIDE.takeIf { doublePinyinPlan(state) != null }
                         // Kana JIS spells readings in kana (#958). Only a board
                         // with a key for most kana: romaji and the flick pad
                         // compose the same readings and draw none of them.
@@ -38483,6 +38623,7 @@ open class WMKeyboardService : InputMethodService() {
                             state.composer.glidesKanaReadings &&
                                 state.layouts.letterAlphabet.count { it in KANA_GLIDE_RANGE } >= KANA_GLIDE_MIN_KEYS
                         },
+                    doublePinyin = doublePinyinPlan(state),
                     alphabet = state.layouts.letterAlphabet + state.composer.glideKeys +
                         // The glide grid puts the apostrophe on the `'` key for
                         // these (see KeyboardScreen), so their words count as
@@ -38506,8 +38647,16 @@ open class WMKeyboardService : InputMethodService() {
                     }
                     if (gate.phonetic == PINYIN_GLIDE) ensurePinyinGlide()
                     if (gate.phonetic == KANA_GLIDE) ensureKanaGlide()
-                    engine?.glideRomanization =
-                        gate.phonetic?.let { romanizedGlides[it] } ?: RomanizedIndex.EMPTY
+                    gate.doublePinyin?.let(::ensureDoublePinyinSwipes)
+                    // Double Pinyin's is only here to be measured: its swipes
+                    // are read by [doublePinyinGlide], not by the engine.
+                    engine?.glideRomanization = gate.phonetic?.let { name ->
+                        if (name == DOUBLE_PINYIN_GLIDE) {
+                            gate.doublePinyin?.let { plan -> doublePinyinSwipes?.takeIf { it.fits(plan) } }?.index
+                        } else {
+                            romanizedGlides[name]
+                        }
+                    } ?: RomanizedIndex.EMPTY
                     val allowed = gate.phonetic != null || !gate.converts
                     // The keyboard opening on a struggling phone re-asks the same
                     // question for the same language and keys; the answer it
@@ -38629,7 +38778,11 @@ open class WMKeyboardService : InputMethodService() {
         // A Pinyin or kana swipe previews nothing: what it decodes is a
         // reading, which the strip shows converted once the finger lifts
         // (#580, #958).
-        if (state.composer === PinyinComposer || state.composer.glidesKanaReadings) return
+        if (state.composer === PinyinComposer || state.composer === CompactPinyinComposer ||
+            state.composer.glidesKanaReadings
+        ) {
+            return
+        }
         syncGlideTriggers(state)
         if (swipeJoinsWord(state)) noteLiveDuetStroke(points)
         gesturePreviews.trySend(
@@ -40239,6 +40392,21 @@ open class WMKeyboardService : InputMethodService() {
             cancelGlide()
             return
         }
+        // Double Pinyin's keys join a reading wherever it is being typed, so
+        // none of the ways a word is written below. A flick up off a key that
+        // carries a candidate still takes the candidate.
+        doublePinyinPlan(state)?.let { plan ->
+            val flicked = state.captureTarget() == null && verdict is GlideVerdict.Leader && !verdict.carried &&
+                octopusFlickPick(state, points, keys, keyWidthPx)
+            if (flicked) {
+                gestureGeneration.incrementAndGet()
+                gestureJob?.cancel()
+                clearGlidePreview()
+            } else {
+                doublePinyinGlide(plan, listOf(points), keys, keyWidthPx)
+            }
+            return
+        }
         // A test run takes the word: the field behind the panel never sees it.
         if (state.typingTestActive) {
             typingTestGlide(listOf(points), keys, keyWidthPx, verdict)
@@ -40949,6 +41117,10 @@ open class WMKeyboardService : InputMethodService() {
             )
         ) {
             cancelGlide()
+            return
+        }
+        doublePinyinPlan(state)?.let { plan ->
+            doublePinyinGlide(plan, segments, keys, keyWidthPx)
             return
         }
         // A test run takes the words: the field behind the panel never sees them.
@@ -72272,6 +72444,9 @@ private const val PASSAGE_CLIPS = 40
 
 /** [romanizedGlides]' key for full Pinyin, whose spellings are readings (#580). */
 private const val PINYIN_GLIDE = "zh_pinyin"
+
+/** The gate's name for Double Pinyin, whose codes are in [DoublePinyinSwipes] and not in [romanizedGlides]. */
+private const val DOUBLE_PINYIN_GLIDE = "zh_double_pinyin"
 
 /** Every key a Pinyin reading can pass through. */
 private const val PINYIN_GLIDE_KEYS = "abcdefghijklmnopqrstuvwxyz"
