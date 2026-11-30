@@ -51,6 +51,19 @@ class TwoThumbLiftTest {
     }
 
     @Test
+    fun `a letter tapped before the last read is done starts a new word`() {
+        val (service, editor) = keyboard()
+        thumbDown(service)
+        TwoThumbKit.swipe(service)
+        thumbsUp(service)
+        thumbDown(service)
+        TwoThumbKit.tap(service, "a")
+        thumbsUp(service)
+        TwoThumbKit.drain(service)
+        assertEquals("qy a", editor.text.toString())
+    }
+
+    @Test
     fun `a letter tapped while the other thumb is down joins the swipe`() {
         val (service, editor) = keyboard()
         thumbDown(service)

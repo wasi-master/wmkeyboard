@@ -38738,8 +38738,18 @@ open class WMKeyboardService : InputMethodService() {
     private fun endLiftedWord() {
         if (!liftEnds) return
         liftEnds = false
-        if (!duetWord.active || composing.isEmpty()) return
-        currentInputConnection?.let(::commitDuet)
+        if (!duetWord.active) return
+        val ic = currentInputConnection ?: return
+        // Read before asking whether there is anything to type: a word whose
+        // first read is still running has gestures and no text yet. Taken for
+        // an empty one, it stayed open and the next gesture joined it.
+        if (duetShownGeneration != duetGeneration) settleDuet(ic)
+        if (composing.isEmpty()) {
+            // Nothing to type, so no space either. The setter ends the gestures.
+            composing = StringBuilder()
+            return
+        }
+        commitDuet(ic)
     }
 
     /**
