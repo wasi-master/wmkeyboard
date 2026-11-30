@@ -16562,7 +16562,9 @@ open class WMKeyboardService : InputMethodService() {
         val edit = _uiState.value.notes.editing.takeIf { target == CaptureTarget.NOTE_BODY && !raw && noteRichEditing() }
         val settled = edit?.let { NoteRichInput.settle(before, requested, it) }
         val after = settled?.text ?: requested
-        val limit = CaptureLimits.of(_uiState.value, target, clipboardStore.maxTextChars)
+        // Only a clip's boxes go by the history's own limit, so no other box asks for it.
+        val inClip = target == CaptureTarget.CLIP_EDIT || target == CaptureTarget.CLIP_BASE
+        val limit = CaptureLimits.of(_uiState.value, target, if (inClip) clipboardStore.maxTextChars else 0)
         if (limit != null && CaptureLimits.refuses(before.text.length, after.text.length, limit)) {
             val now = SystemClock.uptimeMillis()
             if (captureFullToastAt == 0L || now - captureFullToastAt > CAPTURE_FULL_TOAST_MS) {
