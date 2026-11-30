@@ -118,14 +118,16 @@ object FutoSwipe {
         }
     }
 
-    /** Closes the programs; the next [model] opens them again. */
     /** Whether the decoder is loaded; for the Resources screen (#1163). Any thread. */
     val isLoaded: Boolean get() = loaded != null
 
+    /** Closes the programs, once any stroke being read is done; the next [model] opens them again. */
     fun release() {
         synchronized(this) {
-            loaded?.close()
+            val model = loaded
+            // Let go of first, so nobody is handed a model on its way out.
             loaded = null
+            model?.close()
         }
     }
 
@@ -216,14 +218,16 @@ object FutoSwipe {
 
     private suspend fun download(filesDir: File) {
         val dir = dir(filesDir).apply { mkdirs() }
-        // An older revision's folder is dead weight once this one is complete.
-        dir.parentFile?.listFiles()?.filter { it != dir }?.forEach { it.deleteRecursively() }
         var done = 0L
         for (f in files) {
             val target = File(dir, f.name)
             if (!(target.isFile && target.length() == f.bytes)) fetch(f, target, done)
             done += f.bytes
         }
+        // An older revision's folder is dead weight once this one is complete.
+        // Not before: a download that fails leaves it for the version of the
+        // app that reads it.
+        dir.parentFile?.listFiles()?.filter { it != dir }?.forEach { it.deleteRecursively() }
     }
 
     private suspend fun fetch(f: ModelFile, target: File, base: Long) {
@@ -305,6 +309,14 @@ class FutoSwipeModel internal constructor(
         decoded.floats.copyOf(steps * FutoSwipe.CLASSES)
     }.getOrNull()
 
+    /**
+     * Under the same lock as [emissions]: closing frees the programs in native
+     * code, and a stroke may be running them. Free memory on the Resources
+     * screen, an import and a delete all close the model at any moment. A
+     * stroke that was waiting for the lock finds the programs closed and gets
+     * null, so the built-in decoder reads it.
+     */
+    @Synchronized
     override fun close() {
         encoder.close()
         decoder.close()
