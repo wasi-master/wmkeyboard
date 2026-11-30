@@ -113,8 +113,8 @@ object SmartSuggest {
      * text typed several times over), which opens the Text repeat tool.
      * [COLOUR] is an answer too: a colour code written in another format by
      * WM Chroma, which the keyboard asks once the code is recognised here.
-     * [NOTE_LINE] is a line from the user's notes (#1099): the rest of the
-     * line whose first words were typed, or the line after one already there.
+     * [NOTE_LINE] is a line from the user's notes or clips (#1099): the rest of
+     * the line whose first words were typed, or the line after one already there.
      */
     enum class Kind { CALC, CURRENCY, UNIT, NUMBER, DATE, WEATHER, TOOL, LOOKUP, INTENT, VOCAB, CONTACT, REPEAT, SEND_LINK, SEARCH, APP, COLOUR, NOTE_LINE }
 
@@ -228,6 +228,8 @@ object SmartSuggest {
         val other: OtherAnswer? = null,
         /** A colour chip's colour, as ARGB, drawn where the tool's icon would be. */
         val swatch: Int? = null,
+        /** Where a note-line chip's line is; null for every other chip. */
+        val noteLine: NoteLines.Spot? = null,
     )
 
     /**
@@ -379,6 +381,8 @@ object SmartSuggest {
          * null while the switch is off. Reads up to [NoteLines.LOOKBEHIND] of the text.
          */
         val noteLines: NoteLines? = null,
+        /** The line that chip last put in, to go on from, or null; see [NoteLines.match]. */
+        val noteLineTaken: NoteLines.Spot? = null,
         // ---- sums with units ----
         /**
          * Numbat, for the sums [CalcEngine] cannot read: "5 ft + 30 cm -> m",
@@ -466,7 +470,10 @@ object SmartSuggest {
         if (ctx.pluginKeywords.isNotEmpty()) detectPluginKeyword(text, ctx)?.let { return it }
         // A line from a note needs two words and a match in the notes, so a
         // guess below never reads the same text as something it means more.
-        ctx.noteLines?.let { lines -> detectNoteLine(text, lines)?.let { return it } }
+        // One raised by less, where the user lets it, waits for the answers:
+        // "tomorrow" is a date first, and only then the start of a line.
+        val line = ctx.noteLines?.match(text, truncated = text.length >= NoteLines.LOOKBEHIND, taken = ctx.noteLineTaken)
+        if (line != null && !line.short) return noteLineHit(line)
         val tail = text.takeLast(LOOKBEHIND)
         // A colour code says what it is: nothing below reads "#3b82f6" or "rgb(…)" as anything else.
         if (ctx.colourChips) detectColour(tail)?.let { return it }
@@ -487,6 +494,7 @@ object SmartSuggest {
         if (ctx.numberChips) detectNumber(tail, ctx)?.let { return it }
         if (ctx.dateChips) detectDate(tail, ctx)?.let { return it }
         if (ctx.weatherChips) detectWeather(tail, ctx)?.let { return it }
+        if (line != null) return noteLineHit(line)
         if (ctx.lookupChips) detectLookup(tail, ctx)?.let { return it }
         if (ctx.intentChips) detectIntent(tail, ctx)?.let { return it }
         if (ctx.keywordsEnabled) detectKeyword(tail, ctx)?.let { return it }
@@ -510,28 +518,35 @@ object SmartSuggest {
     private fun toolOn(tool: ToolbarTool, ctx: Context): Boolean = tool in ctx.enabledTools
 
     /**
-     * A line from the user's notes (#1099; see [NoteLines]). The chip shows
-     * the words typed, or the note's name for the line after one already in
-     * the field, then the line; a tap types it in their place.
+     * A line from the user's notes or clips (#1099; see [NoteLines]). The chip
+     * shows the words typed, or the note's name for the line after one already
+     * in the field, then the line; a tap types it in their place. Its tool is
+     * the one the line came from. Only the face is cut, and the whole line is
+     * typed: text layout measures all it is handed, and one line of a clip can
+     * hold half a million characters.
      */
-    private fun detectNoteLine(text: String, lines: NoteLines): SmartHit? {
-        val hit = lines.match(text, truncated = text.length >= NoteLines.LOOKBEHIND) ?: return null
+    private fun noteLineHit(hit: NoteLines.Hit): SmartHit {
         val shown = hit.typed.ifEmpty { hit.source }
         val short = if (shown.length > NOTE_LINE_SHOWN) shown.take(NOTE_LINE_SHOWN).trimEnd() + "…" else shown
+        val face = if (hit.line.length > NOTE_LINE_FACE) hit.line.take(NOTE_LINE_FACE) + "…" else hit.line
         return SmartHit(
             kind = Kind.NOTE_LINE,
             query = shown,
-            result = hit.line,
+            result = face,
             insert = hit.insert,
             replaceSpan = hit.replaceSpan,
-            tool = ToolbarTool.NOTES,
+            tool = if (hit.spot.clip) ToolbarTool.CLIPBOARD else ToolbarTool.NOTES,
             prefill = null,
-            tiers = listOf(ChipTier(shown, hit.line), ChipTier(short, hit.line)),
+            tiers = listOf(ChipTier(shown, face), ChipTier(short, face)),
+            noteLine = hit.spot,
         )
     }
 
     /** How much of the typed words or the note's name a note-line chip keeps once the line needs the room. */
     private const val NOTE_LINE_SHOWN = 12
+
+    /** How much of a line its chip's face is handed: more than the widest strip can show. */
+    private const val NOTE_LINE_FACE = 400
 
     /**
      * A search shortcut at the end of the text (#1242; see [SearchTriggers]).

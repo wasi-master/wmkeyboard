@@ -51,6 +51,7 @@ import com.wasimaster.wmkeyboard.core.icons.LibraryAddResult
 import com.wasimaster.wmkeyboard.core.icons.IconPackStore
 import com.wasimaster.wmkeyboard.core.icons.RasterIcons
 import com.wasimaster.wmkeyboard.core.dictionaries.DictionaryCatalog
+import com.wasimaster.wmkeyboard.core.tools.NoteLineExtra
 import com.wasimaster.wmkeyboard.core.tools.NoteLineJoin
 import com.wasimaster.wmkeyboard.core.tools.QrCodeGen
 import com.wasimaster.wmkeyboard.core.tools.TextRepeat
@@ -7070,6 +7071,13 @@ data class SmartChipSettings(
     val noteLineMarks: String = "",
     /** Where [noteLines] puts the next line. */
     val noteLineJoin: NoteLineJoin = NoteLineJoin.OWN_LINE,
+    /**
+     * What else [noteLines] does: read clips too, offer a list to pick the
+     * line from, and take less typed than it usually needs. Nothing by
+     * default. One set rather than a switch each, as [KeyboardSettings] has
+     * little room left to be built in.
+     */
+    val noteLineExtras: Set<NoteLineExtra> = emptySet(),
 )
 
 /**
@@ -18476,6 +18484,7 @@ class SettingsRepository(private val context: Context) {
             noteLineJoin = p[SMART_CHIP_NOTE_LINE_JOIN]
                 ?.let { runCatching { NoteLineJoin.valueOf(it) }.getOrNull() }
                 ?: defaults.smartChips.noteLineJoin,
+            noteLineExtras = NoteLinePrefs.extras(p) ?: defaults.smartChips.noteLineExtras,
         )
 
     private fun readSelectionMacros(p: Preferences, defaults: KeyboardSettings) =
@@ -29733,6 +29742,10 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setSmartChipNoteLineJoin(value: NoteLineJoin) =
         editPrefs { it[SMART_CHIP_NOTE_LINE_JOIN] = value.name }
+
+    /** @see SmartChipSettings.noteLineExtras */
+    suspend fun setSmartChipNoteLineExtras(value: Set<NoteLineExtra>) =
+        editPrefs { NoteLinePrefs.setExtras(it, value) }
 
     suspend fun setSearchTriggers(value: Boolean) =
         editPrefs { it[SMART_CHIP_SEARCH_TRIGGERS] = value }

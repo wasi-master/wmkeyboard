@@ -918,6 +918,79 @@ class SmartSuggestTest {
         )
     }
 
+    // ---- lines from notes and clips ----
+
+    /** A chip context with lines from a note and a clip (#1099), read with [extras]. */
+    private fun withLines(vararg extras: NoteLineExtra) = dateCtx.copy(
+        noteLines = NoteLines.build(
+            listOf(
+                NoteLineText("Plan", "tomorrow we paint the fence\nMeet tomorrow at the gate", id = 1),
+                NoteLineText("Order", "Dear customer, thank you\nYour order is on its way", id = 2, clip = true),
+            ),
+            extras = extras.toSet(),
+        ),
+    )
+
+    @Test
+    fun aNoteLineRaisedByLessThanUsualGivesWayToAnAnswer() {
+        val short = withLines(NoteLineExtra.ONE_WORD, NoteLineExtra.SHORT_START)
+        assertEquals(SmartSuggest.Kind.DATE, hit("tomorrow", short)?.kind)
+        val line = hit("tomorrow", short.copy(dateChips = false))
+        assertEquals(SmartSuggest.Kind.NOTE_LINE, line?.kind)
+        assertEquals("tomorrow we paint the fence", line?.insert)
+        // Two words and ten characters come before a date, as they always have.
+        for (context in listOf(short, withLines())) {
+            assertEquals("Meet tomorrow at the gate", hit("meet tomorrow", context)?.insert)
+        }
+    }
+
+    @Test
+    fun oneWordRaisesNoNoteLineByDefault() {
+        assertNull(hit("tomorrow", withLines().copy(dateChips = false))?.noteLine)
+        assertEquals(SmartSuggest.Kind.DATE, hit("tomorrow", withLines())?.kind)
+        assertNull(hit("free tomorrow", dateCtx)?.noteLine)
+    }
+
+    @Test
+    fun aNoteLineChipOpensTheToolItsLineIsFrom() {
+        val note = hit("meet tomorrow at", withLines())
+        assertEquals(ToolbarTool.NOTES, note?.tool)
+        assertEquals(false, note?.noteLine?.clip)
+        assertEquals(1, note?.noteLine?.line)
+        val clip = hit("dear customer", withLines())
+        assertEquals(ToolbarTool.CLIPBOARD, clip?.tool)
+        assertEquals(true, clip?.noteLine?.clip)
+        assertEquals("Dear customer, thank you", clip?.insert)
+    }
+
+    @Test
+    fun aNoteLineChipGoesOnFromTheLineItPutIn() {
+        val lines = NoteLines.build(listOf(NoteLineText("Song", "Sing along with me\nOh\nHey\nOh\nGoodbye", id = 1)))
+        val context = ctx.copy(noteLines = lines)
+        val spot = hit("sing along", context)!!.noteLine!!
+        assertNull(hit("Oh", context)?.noteLine)
+        assertEquals("\nGoodbye", hit("Oh", context.copy(noteLineTaken = spot.at(3)))?.insert)
+    }
+
+    @Test
+    fun onlyTheFaceOfALongNoteLineIsCut() {
+        fun chip(line: String): SmartSuggest.SmartHit {
+            val lines = NoteLines.build(listOf(NoteLineText("Long", line, id = 1)))
+            return hit("the long line", ctx.copy(noteLines = lines))!!
+        }
+        val fits = "The long line " + "x".repeat(386)
+        assertEquals(400, fits.length)
+        assertEquals(fits, chip(fits).result)
+
+        val long = "The long line " + "x".repeat(5_000)
+        val cut = chip(long)
+        assertEquals(long.take(400) + "…", cut.result)
+        assertTrue(cut.tiers.isNotEmpty())
+        assertTrue(cut.tiers.all { it.result == cut.result })
+        assertEquals(long, cut.insert)
+        assertEquals("the long line".length, cut.replaceSpan)
+    }
+
     @Test
     fun sumsStillOutrankDates() {
         // "12/4" is a division (or a fraction) before it is ever a date.

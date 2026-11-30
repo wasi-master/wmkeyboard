@@ -1414,6 +1414,10 @@
     <string name="ime_smart_repeat_offer">Repeat “<xliff:g id="text" example="no">%1$s</xliff:g>”</string>
     <!-- The small count beside it. %1$s is how many copies are in the field so far. -->
     <string name="ime_smart_repeat_count">×<xliff:g id="count" example="3">%1$s</xliff:g></string>
+    <!-- For screen readers: the button on a chip that offers a line of a note or clip, and the two at the ends of the list it opens. -->
+    <string name="ime_smart_lines_pick_desc">Pick the line</string>
+    <string name="ime_smart_lines_first_desc">Go to the first line</string>
+    <string name="ime_smart_lines_close_desc">Close the list of lines</string>
 
     <!-- Badge on the preview of a theme that moves while you type. -->
     <string name="ime_theme_animated_badge">Animated</string>

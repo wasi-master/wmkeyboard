@@ -32,7 +32,10 @@ import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -54,6 +57,7 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.compose.material.icons.Icons
 import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.KeyboardArrowRight
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.FormatListNumbered
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Sms
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Tune
 import com.wasimaster.wmkeyboard.core.settings.ToolbarTool
@@ -88,6 +92,14 @@ internal fun SmartSuggestionChip(
      */
     canOpen: Boolean = true,
 ) {
+    // The lines of the note or clip, in the chip's place while its button has
+    // them open (#1099). Any change to the text before the cursor closes them.
+    val spot = hit.noteLine
+    var picking by remember(spot, hit.query, hit.replaceSpan) { mutableStateOf(false) }
+    if (picking && spot != null) {
+        NoteLinePicker(spot, modifier, onClose = { picking = false })
+        return
+    }
     val kb = LocalKbTheme.current
     val feedback = LocalKeyPressFeedback.current
     // Scale-in on appearance only. The key is the chip's kind, so the
@@ -289,6 +301,33 @@ internal fun SmartSuggestionChip(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.widthIn(max = 96.dp),
+                    )
+                }
+            }
+            // Only when asked for, and a note with one line has no other to take.
+            if (spot != null && spot.canPick && spot.size > 1) {
+                Box(
+                    modifier = Modifier
+                        .width(1.dp)
+                        .fillMaxHeight()
+                        .padding(vertical = 7.dp)
+                        .background(tint.copy(alpha = 0.28f)),
+                )
+                Box(
+                    modifier = Modifier
+                        .fillMaxHeight()
+                        .clickable {
+                            feedback()
+                            picking = true
+                        }
+                        .padding(horizontal = 9.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        Icons.Outlined.FormatListNumbered,
+                        contentDescription = stringResource(R.string.ime_smart_lines_pick_desc),
+                        tint = tint.copy(alpha = 0.85f),
+                        modifier = Modifier.size(m.close + 2.dp),
                     )
                 }
             }

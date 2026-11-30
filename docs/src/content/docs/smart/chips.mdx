@@ -162,18 +162,33 @@ The switch is **off** by default, because plenty of app names are everyday words
 
 <SettingsPath path="Typing / Smart chips / Lines from your notes" />
 
-Type the first few words of a line from one of your [notes](/tools/notes/) and the strip offers the whole line, with the words you typed on the left and the line on the right. Tap it and the line takes the place of those words, written the way the note has it. The strip then offers the line after it in the note, which a tap puts on a line of its own, and so on down the note, so a poem, a speech or a set of steps goes into a chat one line at a time. Typing a whole line yourself works too, and so does pressing Enter after one: the chip then offers the next line without a line break before it. Blank lines in the note are skipped, and so are lists' marks: each item of a list is a line of its own, and goes in without its `- `.
+Type the first few words of a line from one of your [notes](/tools/notes/) and the strip offers the whole line, with the words you typed on the left and the line on the right. It can be any line of the note, not only the first one. Tap it and the line takes the place of those words, written the way the note has it. The strip then offers the line after it in the note, which a tap puts on a line of its own, and so on down the note, so a poem, a speech or a set of steps goes into a chat one line at a time. Typing a whole line yourself works too, and so does pressing Enter after one: the chip then offers the next line without a line break before it. Blank lines in the note are skipped, and so are lists' marks: each item of a list is a line of its own, and goes in without its `- `.
 
-The words are matched without regard to case or spacing, and a list, task, quote or heading mark at the start of a note's line (`- `, `1. `, `- [ ] `, `> `, `# `) is left out of both the match and the line that goes in. The start you type has to be on a line of its own in the field, ten characters long and two words at least, so a short word in a chat never pulls a line out of a note. When several notes have a line that starts the same way, the first note in your list wins, so a pinned note comes first. The gear on the chip opens Notes; the words you typed stay.
+The words are matched without regard to case or spacing, and a list, task, quote or heading mark at the start of a note's line (`- `, `1. `, `- [ ] `, `> `, `# `) is left out of both the match and the line that goes in. The start you type has to be on a line of its own in the field, ten characters long and two words at least, so a short word in a chat never pulls a line out of a note. It needs both, and the space between two words counts as a character: `right_chevron` is one word and `wmk bugs` is eight characters, so neither brings up a line until you change that in [More line options](#more-line-options). When several notes have a line that starts the same way, the first note in your list wins, so a pinned note comes first. When two lines of one note do, the higher one wins. The chip shows up to 400 characters of a long line, and a tap types all of it. The gear on the chip opens Notes, or the clipboard for a clip's line; the words you typed stay.
 
-Two settings show under the switch while it is on:
+Three settings show under the switch while it is on. The third, **More line options**, is an advanced one and has [its own section](#more-line-options) below.
 
 - **Next line goes in** says where a tap puts the line after one already in the field: **On its own line** (the default), **On the same line**, with a space between the two, or **As in the note**. As in the note puts a space only between two parts of one line of the note, cut by your own marks, and starts a new line everywhere else. On the same line also offers the next line when other text comes before the last one in the field.
 - **Also end a line at** takes marks of your own, such as `.` and `;`, typed one after another with or without spaces. Each ends a line of the note as a line break does, but only with a space or the end of the line after it, so `wmkeyboard.pages` and `tl;dr` stay whole. The mark stays off the part it ends and goes in with the next part, so `The next line comes straight up` is followed by `; its gear opens Notes`. If you typed the mark already, it isn't typed twice. The last part of a note keeps its mark. These marks also say where the start you type begins, so it can come after a `;` and a space as well as at the start of a line. Empty by default, so only line breaks count.
 
-A short line, under ten characters or one word, never raises the chip by itself. When the lines before it in the note are in the field too, it does, so a short line in a poem doesn't stop the quote.
+Unless you change it, a short line, under ten characters or one word, never raises the chip by itself. When the lines before it in the note are in the field too, it does, so a short line in a poem doesn't stop the quote.
 
-Locked notes, archived notes and the trash are never read. The switch is **off** by default.
+Locked notes, archived notes and the trash are never read. A note you lock, archive or delete in the app stops being offered too: when the notes change, the keyboard offers no lines until it has read them again, which it does as you type. It checks once more when you tap. If it can't be sure the note still has that line, it types nothing and looks again. Your other notes are read in incognito mode and, once you've unlocked your phone after it starts, over the lock screen. No lines are offered in password fields. The switch is **off** by default.
+
+### More line options
+
+<SettingsPath path="Typing / Smart chips / More line options" />
+
+Each of these is off until you pick it, and you can pick several:
+
+- **Read clips too** adds the text clips in your [clipboard](/tools/clipboard/) that have two lines or more, counting the parts your own marks cut. Your notes' lines come first. Then come your pinned clips and the ones in clipboards you made, and after those the newest, up to 200 clips and 500,000 characters in all. Notes and clips share a limit of 60,000 lines.
+- **Pick the line** puts a list button on the chip when the note or clip has more than one line. It opens the lines in the chip's place, numbered, at the one the chip offers. Tap any of them to type it where the chip's line would have gone. If you remembered a line from the middle of a poem, press the first-line button, tap line 1, and the chip goes on from there. It also goes on from a line too short to count by itself, or one that comes up more than once, while the text in the field still ends with it.
+- **One word is enough** offers a line after a single word, such as `right_chevron`. It still has to be ten characters long.
+- **8 characters are enough** offers a line after eight characters instead of ten, so `wmk bugs` works. It still has to be two words, unless you also pick One word is enough; then one word of eight characters will do.
+
+The last two also let a shorter whole line bring up the next one. With **On the same line**, they count only where a line in the field starts, so a long word in the middle of a sentence doesn't bring up a line. A line that only came up because of them waits for the chips that answer something, such as sums, conversions, dates and the weather: if you type `tomorrow`, you get the date. It comes before lookups, hints, tool keywords and names.
+
+A clip marked as sensitive is never read, even if you pinned it. A clip past its time isn't either. No clips are read in incognito mode, in a field that asks for it, in a password field, before you first unlock your phone after it starts, or while it's locked. Clips that aren't marked as sensitive are read, including the ones you copied with **Keep the keyboard's copies private** on. When you tap a line from a clip, the keyboard checks that the clip is still in your history, still allowed and hasn't been changed, and otherwise types nothing. The chip also goes when you delete its clip with the keyboard, when the clip expires, and when you turn on incognito. The keyboard doesn't save which lines you use.
 
 ## Repeated text
 
@@ -254,6 +269,7 @@ Each detector has guards against the shapes of text that look like a trigger but
 - **Lines from your notes**: default **off**. See [Lines from your notes](#lines-from-your-notes).
 - **Next line goes in**: default **On its own line**. Only shown while Lines from your notes is on. On its own line, On the same line or As in the note.
 - **Also end a line at**: empty by default. Only shown while Lines from your notes is on.
+- **More line options**: none picked by default. An advanced setting, only shown while Lines from your notes is on. Read clips too, Pick the line, One word is enough and 8 characters are enough. See [More line options](#more-line-options).
 - **Message with**: default **Messages (SMS)**. Only shown while Call or text a contact is on. Messages (SMS), WhatsApp, Telegram, Signal or Ask every time.
 - **Repeated text**: default **on**. See [Repeated text](#repeated-text).
 - **Chip after this many repeats**: 2 to 6, default **3**. Shown while Repeated text is on; the same row lives on the Text repeat tool's page.

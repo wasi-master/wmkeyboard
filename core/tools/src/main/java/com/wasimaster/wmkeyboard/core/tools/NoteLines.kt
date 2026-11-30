@@ -8,11 +8,35 @@ import java.util.Locale
  */
 enum class NoteLineJoin { OWN_LINE, SAME_LINE, AS_IN_NOTE }
 
+/** What else the note-line chip (#1099) does, each only once the user picks it. */
+enum class NoteLineExtra {
+    /** Reads the clipboard's clips too, the ones of two lines or more. */
+    CLIPS,
+
+    /** A button on the chip lists the lines of the note or clip, to take any of them. */
+    PICK_LINE,
+
+    /** One word can raise the chip, if it is long enough. */
+    ONE_WORD,
+
+    /** [NoteLines.SHORT_CHARS] characters are long enough, rather than [NoteLines.MIN_CHARS]. */
+    SHORT_START,
+}
+
+/**
+ * A text the note-line chip takes lines from: a note, or with [clip] a clip.
+ * [id] tells it from the others of its kind, and [name] is what the chip
+ * calls it.
+ */
+class NoteLineText(val name: String, val body: String, val id: Long, val clip: Boolean = false)
+
 /**
  * The lines of the user's notes, for the chip that types a quote from them
  * line by line (#1099). Type the first words of a line in a note and the chip
  * offers the whole line; take it, or type the line out, and the chip offers
- * the line after it, and so on down the note.
+ * the line after it, and so on down the note. Any line will do, not only the
+ * note's first. The lines of clips join them when the user asks
+ * ([NoteLineExtra.CLIPS]).
  *
  * Lines are matched by their words: case, runs of spaces and a leading list,
  * quote or heading mark (`- `, `1. `, `> `, `# `, a task box) don't count, and
@@ -20,15 +44,17 @@ enum class NoteLineJoin { OWN_LINE, SAME_LINE, AS_IN_NOTE }
  * [MIN_CHARS] characters and two words, and so does a whole line before the
  * chip offers the next one, so "ok" or "Hi" typed in a chat never pulls a line
  * out of a note. A shorter line after one already in the field still offers
- * the line after it, as the two together are enough.
+ * the line after it, as the two together are enough. The user can let one
+ * word or [SHORT_CHARS] characters do ([NoteLineExtra.ONE_WORD],
+ * [NoteLineExtra.SHORT_START]).
  *
  * The user can have a line end at marks of their own too ([marks], "." or
  * ";"). A mark ends a line only with a space or the line's end after it, so
  * "wmkeyboard.pages" and "tl;dr" stay whole. The mark is left off the line it
  * ends and goes in with the next one; the last line of a note keeps its own.
  *
- * Built off the main thread whenever the notes change; [match] is a binary
- * search, cheap enough for every keystroke.
+ * Built off the main thread whenever the notes or clips change; [match] is a
+ * binary search, cheap enough for every keystroke.
  */
 class NoteLines private constructor(
     private val sources: List<Source>,
@@ -37,23 +63,65 @@ class NoteLines private constructor(
     /** The characters that end a line besides a line break; "" for none. */
     private val marks: String,
     private val join: NoteLineJoin,
+    private val extras: Set<NoteLineExtra>,
 ) {
-    /** One note: what the chip calls it, and its lines. */
-    private class Source(val name: String, val lines: List<Line>)
+    /** One note, or one clip with the [text] it was cut from: what the chip calls it, and its lines. */
+    internal class Source(val name: String, val id: Long, val clip: Boolean, val text: String?, val lines: List<Line>)
 
     /**
      * A line as it goes in, without its list mark, and its [key]. [mark] ended
      * it in the note, and goes in before the next line; [joined] when the
      * note has that one on the same line of text.
      */
-    private class Line(val text: String, val key: String, val mark: String = "", val joined: Boolean = false)
+    internal class Line(val text: String, val key: String, val mark: String = "", val joined: Boolean = false)
 
     private class Entry(val key: String, val source: Int, val line: Int)
+
+    /** The line the field ends with. [short] when it takes one of the looser rules to count. */
+    private class Last(val entry: Entry, val short: Boolean)
+
+    /**
+     * Where a line is: line [line] of a note or clip, counted from 0. The tap
+     * on the chip asks it whether that note or clip is still there, and the
+     * list on the chip reads the other lines from it, when the user wants that
+     * list ([canPick]). Equal to another only when both are the same line of
+     * the same reading of the notes and clips.
+     */
+    class Spot internal constructor(internal val source: Source, val line: Int, val canPick: Boolean) {
+        /** The note's or clip's own id. */
+        val id: Long get() = source.id
+
+        /** Whether it is a clip and not a note. */
+        val clip: Boolean get() = source.clip
+
+        /** How many lines the note or clip has. */
+        val size: Int get() = source.lines.size
+
+        val text: String get() = textAt(line)
+
+        fun textAt(line: Int): String = source.lines[line].text
+
+        /** Line [line] of the same note or clip. */
+        fun at(line: Int): Spot = Spot(source, line, canPick)
+
+        /** Whether this is a line of a clip that says [clipText], and nothing else. */
+        fun isFrom(clipText: String): Boolean = source.text == clipText
+
+        /** Whether this is the line after [other] in the same note or clip, even one read again since. */
+        fun isAfter(other: Spot): Boolean =
+            line == other.line + 1 && source.id == other.source.id && source.clip == other.source.clip
+
+        override fun equals(other: Any?): Boolean = other is Spot && other.source === source && other.line == line
+
+        override fun hashCode(): Int = source.hashCode() * 31 + line
+    }
 
     /**
      * A line to offer. [typed] is the start it finishes, or "" when it is the
      * line after one already in the field; [replaceSpan] characters before
-     * the caret give way to [insert].
+     * the caret give way to [insert], which ends with [line], whole. [spot] is
+     * where the line is. [short] when the text that raised it is under
+     * [MIN_CHARS] or one word.
      */
     data class Hit(
         val source: String,
@@ -61,9 +129,17 @@ class NoteLines private constructor(
         val typed: String,
         val replaceSpan: Int,
         val insert: String,
+        val spot: Spot,
+        val short: Boolean = false,
     )
 
     val isEmpty: Boolean get() = entries.isEmpty()
+
+    private val minChars = if (NoteLineExtra.SHORT_START in extras) SHORT_CHARS else MIN_CHARS
+    private val oneWord = NoteLineExtra.ONE_WORD in extras
+
+    /** Whether the user lets less than the usual raise the chip. */
+    private val looser = oneWord || minChars < MIN_CHARS
 
     /**
      * The line for the text before the caret, [before], of which only the end
@@ -71,25 +147,35 @@ class NoteLines private constructor(
      * line of a note asks for the next one, put where [join] says; a blank
      * line just after one (Enter pressed) asks for the next one there; the
      * first words of a line ask for the rest of it.
+     *
+     * [taken] is the line the chip last put in, or null. While the text still
+     * ends with it, the next one is the line after that very one, however
+     * short it is and wherever else its words are found.
      */
-    fun match(before: String, truncated: Boolean): Hit? {
+    fun match(before: String, truncated: Boolean, taken: Spot? = null): Hit? {
         if (entries.isEmpty() || before.isEmpty()) return null
+        val from = taken?.let(::entryOf)
         val cut = before.lastIndexOf('\n')
         val current = before.substring(cut + 1)
         if (current.isBlank()) {
             if (cut < 0) return null
-            val last = lastLine(before.substring(0, cut), truncated) ?: return null
-            val next = sources[last.source].lines[last.line + 1]
-            return Hit(sources[last.source].name, next.text, typed = "", replaceSpan = 0, insert = next.text)
+            val last = lastLine(before.substring(0, cut), truncated, from) ?: return null
+            return hit(last.entry.source, last.entry.line + 1, short = last.short)
         }
-        lastLine(before, truncated)?.let { return follow(it, current) }
+        lastLine(before, truncated, from)?.let { return follow(it, current) }
+        return start(before, cut, truncated)
+    }
+
+    /** The line that the line of [before] after its last break, at [cut], is the first words of. */
+    private fun start(before: String, cut: Int, truncated: Boolean): Hit? {
+        val current = before.substring(cut + 1)
         val from = cut + 1 + lineStart(current, 0, current.length)
         // With no line break or mark in what was read, and not all of it
         // read, where the line starts is unknown.
         if (from == 0 && truncated) return null
         val typed = before.substring(from).trimStart()
         val key = keyOf(typed)
-        if (!longEnough(key)) return null
+        if (!enough(key, looser)) return null
         var best: Entry? = null
         var index = lowerBound(key)
         var scanned = 0
@@ -102,8 +188,34 @@ class NoteLines private constructor(
             scanned++
         }
         val found = best ?: return null
-        val line = sources[found.source].lines[found.line].text
-        return Hit(sources[found.source].name, line, typed = typed, replaceSpan = typed.length, insert = line)
+        return hit(found.source, found.line, typed = typed, replaceSpan = typed.length, short = !enough(key, loose = false))
+    }
+
+    /** Line [line] of the source at [source] as a hit, which goes in after [lead]. */
+    private fun hit(
+        source: Int,
+        line: Int,
+        typed: String = "",
+        replaceSpan: Int = 0,
+        lead: String = "",
+        short: Boolean,
+    ): Hit {
+        val from = sources[source]
+        val text = from.lines[line].text
+        return Hit(
+            source = from.name,
+            line = text,
+            typed = typed,
+            replaceSpan = replaceSpan,
+            insert = lead + text,
+            spot = Spot(from, line, canPick = NoteLineExtra.PICK_LINE in extras),
+            short = short,
+        )
+    }
+
+    /** Whether this reading still has [spot]'s line where it was, though [spot] may be from an earlier one. */
+    fun holds(spot: Spot): Boolean = sources.any {
+        it.id == spot.id && it.clip == spot.clip && it.lines.getOrNull(spot.line)?.text == spot.text
     }
 
     /**
@@ -111,10 +223,9 @@ class NoteLines private constructor(
      * with. The mark between the two goes in too, unless one is typed there
      * already, and the spaces after the words give way to it.
      */
-    private fun follow(last: Entry, current: String): Hit {
-        val source = sources[last.source]
-        val line = source.lines[last.line]
-        val next = source.lines[last.line + 1].text
+    private fun follow(last: Last, current: String): Hit {
+        val entry = last.entry
+        val line = sources[entry.source].lines[entry.line]
         val words = current.trimEnd()
         val mark = if (words.last() in marks) "" else line.mark
         val gap = when (join) {
@@ -123,7 +234,16 @@ class NoteLines private constructor(
             NoteLineJoin.AS_IN_NOTE -> if (line.joined) " " else "\n"
         }
         val replaced = if (gap == "\n" && mark.isEmpty()) 0 else current.length - words.length
-        return Hit(source.name, next, typed = "", replaceSpan = replaced, insert = mark + gap + next)
+        return hit(entry.source, entry.line + 1, replaceSpan = replaced, lead = mark + gap, short = last.short)
+    }
+
+    /** [spot]'s line as it is read now, if it is still there with another after it. */
+    private fun entryOf(spot: Spot): Entry? {
+        val at = sources.indexOfFirst { it.id == spot.source.id && it.clip == spot.source.clip }
+        if (at < 0) return null
+        val lines = sources[at].lines
+        val key = spot.source.lines[spot.line].key
+        return if (spot.line + 1 < lines.size && lines[spot.line].key == key) Entry(key, at, spot.line) else null
     }
 
     /**
@@ -131,20 +251,28 @@ class NoteLines private constructor(
      * has another after it in its note. Lines on one line of the field have
      * a mark between them, or with [NoteLineJoin.SAME_LINE] only a space, so
      * then each word may be where the last one starts, the longest first.
+     * [taken], the line the chip last put in, is the one if the text ends with it.
      */
-    private fun lastLine(text: String, truncated: Boolean): Entry? {
+    private fun lastLine(text: String, truncated: Boolean, taken: Entry?): Last? {
         val from = text.lastIndexOf('\n') + 1
         var end = text.length
         while (end > from && (text[end - 1].isWhitespace() || text[end - 1] in marks)) end--
         if (end == from) return null
+        if (taken != null) {
+            val key = keyOf(text.substring(from, end))
+            if (key == taken.key || key.endsWith(" ${taken.key}")) return Last(taken, short = false)
+        }
+        val begins = lineStart(text, from, end)
         if (join != NoteLineJoin.SAME_LINE) {
-            val start = lineStart(text, from, end)
-            return if (start == 0 && truncated) null else withNext(text, start, end)
+            return if (begins == 0 && truncated) null else withNext(text, begins, end, looser)
         }
         for (start in from until end) {
             if (start == 0 && truncated) continue
             if (text[start].isWhitespace() || (start > from && !text[start - 1].isWhitespace())) continue
-            withNext(text, start, end)?.let { return it }
+            // The looser rules are for text at the start of a line. Further in,
+            // they would take any long word of a sentence for a line.
+            val loose = looser && text.substring(begins, maxOf(begins, start)).isBlank()
+            withNext(text, start, end, loose)?.let { return it }
         }
         return null
     }
@@ -159,26 +287,33 @@ class NoteLines private constructor(
         return from
     }
 
-    /** The first note's line that `[start, end)` of [text] is, with one after it. */
-    private fun withNext(text: String, start: Int, end: Int): Entry? {
+    /** The first note's line that `[start, end)` of [text] is, with one after it; [loose] lets the looser rules count. */
+    private fun withNext(text: String, start: Int, end: Int, loose: Boolean): Last? {
         val key = keyOf(text.substring(start, end))
         if (key.isEmpty()) return null
         var index = lowerBound(key)
         while (index < entries.size && entries[index].key == key) {
             val entry = entries[index]
-            if (entry.line + 1 < sources[entry.source].lines.size && (longEnough(key) || follows(entry, text, start))) return entry
+            if (entry.line + 1 < sources[entry.source].lines.size) {
+                if (follows(entry, text, start, loose = false)) return Last(entry, short = false)
+                if (loose && follows(entry, text, start, loose = true)) return Last(entry, short = true)
+            }
             index++
         }
         return null
     }
 
-    /** Whether the lines before [entry] in its note end `[0, start)` of [text], as many as make it long enough. */
-    private fun follows(entry: Entry, text: String, start: Int): Boolean {
+    /**
+     * Whether [entry] is long enough by itself, or the lines before it in its
+     * note end `[0, start)` of [text], as many as make it long enough.
+     */
+    private fun follows(entry: Entry, text: String, start: Int, loose: Boolean): Boolean {
+        if (enough(entry.key, loose)) return true
         val lines = sources[entry.source].lines
         var rest = keyOf(text.substring(0, start))
         var key = entry.key
         var at = entry.line
-        while (!longEnough(key)) {
+        while (!enough(key, loose)) {
             if (--at < 0) return false
             val line = lines[at].key
             rest = rest.trimEnd { it.isWhitespace() || it in marks }
@@ -202,6 +337,14 @@ class NoteLines private constructor(
     private fun before(a: Entry, b: Entry): Boolean =
         a.source < b.source || (a.source == b.source && a.line < b.line)
 
+    /**
+     * Whether [key] is enough to raise the chip: [MIN_CHARS] and two words, or
+     * with [loose] what the user lets do. A space between two words counts as
+     * a character, so "wmk bugs" is eight.
+     */
+    private fun enough(key: String, loose: Boolean): Boolean =
+        key.length >= (if (loose) minChars else MIN_CHARS) && (' ' in key || loose && oneWord)
+
     companion object {
         /** Characters of the field read for this chip: a line longer than this is not matched. */
         const val LOOKBEHIND = 400
@@ -209,37 +352,43 @@ class NoteLines private constructor(
         /** The shortest start, or whole line, that raises the chip. */
         const val MIN_CHARS = 10
 
-        /** Lines read across all the notes, the first notes first. */
+        /** The same with [NoteLineExtra.SHORT_START]. */
+        const val SHORT_CHARS = 8
+
+        /** Lines read across all the notes and clips, the first ones first. */
         const val MAX_LINES = 60_000
 
         /** Lines starting with the same words looked at before the first note's is taken. */
         private const val MAX_SCAN = 256
 
         /**
-         * The lines of [notes], each a name and a body, in the order they
-         * should win a tie. Each character of [marks] but a space ends a line
-         * as a line break does, and [join] says where the next one goes.
+         * The lines of [texts], in the order they should win a tie. Each
+         * character of [marks] but a space ends a line as a line break does,
+         * [join] says where the next one goes, and [extras] what else the
+         * chip does. A clip of one line is left out: there is nothing in it
+         * to take a line at a time, and a paste types it whole.
          */
         fun build(
-            notes: List<Pair<String, String>>,
+            texts: List<NoteLineText>,
             marks: String = "",
             join: NoteLineJoin = NoteLineJoin.OWN_LINE,
+            extras: Set<NoteLineExtra> = emptySet(),
         ): NoteLines {
             val ends = marks.filterNot { it.isWhitespace() }
             val sources = ArrayList<Source>()
             val entries = ArrayList<Entry>()
-            for ((name, body) in notes) {
+            for (text in texts) {
                 if (entries.size >= MAX_LINES) break
-                val lines = linesOf(body, ends)
-                if (lines.isEmpty()) continue
+                val lines = linesOf(text.body, ends)
+                if (lines.size < (if (text.clip) 2 else 1)) continue
                 val source = sources.size
-                sources += Source(name, lines)
+                sources += Source(text.name, text.id, text.clip, text.body.takeIf { text.clip }, lines)
                 lines.forEachIndexed { index, line ->
                     if (entries.size < MAX_LINES) entries += Entry(line.key, source, index)
                 }
             }
             entries.sortWith(compareBy<Entry>({ it.key }, { it.source }, { it.line }))
-            return NoteLines(sources, entries, ends, join)
+            return NoteLines(sources, entries, ends, join, extras)
         }
 
         /** [body]'s lines, cut again after each of [marks] with a space or the line's end after it. */
@@ -262,8 +411,6 @@ class NoteLines private constructor(
             out.lastOrNull()?.let { if (it.mark.isNotEmpty()) out[out.lastIndex] = Line(it.text + it.mark, it.key) }
             return out
         }
-
-        private fun longEnough(key: String): Boolean = key.length >= MIN_CHARS && ' ' in key
 
         /** A leading list, task, quote or heading mark. */
         private val MARK by lazy {

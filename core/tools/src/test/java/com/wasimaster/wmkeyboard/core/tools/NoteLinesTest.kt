@@ -1,11 +1,27 @@
 package com.wasimaster.wmkeyboard.core.tools
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class NoteLinesTest {
-    private val lines = NoteLines.build(
+    /** Reads [notes], name and text each, as notes numbered from 1. */
+    private fun build(
+        notes: List<Pair<String, String>>,
+        marks: String = "",
+        join: NoteLineJoin = NoteLineJoin.OWN_LINE,
+        extras: Set<NoteLineExtra> = emptySet(),
+    ) = NoteLines.build(
+        notes.mapIndexed { index, (name, body) -> NoteLineText(name, body, id = index + 1L) },
+        marks = marks,
+        join = join,
+        extras = extras,
+    )
+
+    private val lines = build(
         listOf(
             "Hamlet" to "To be, or not to be, that is the question:\nWhether 'tis nobler in the mind to suffer\n\nThe slings and arrows of outrageous fortune,",
             "List" to "- Buy milk and eggs today\n- Call the plumber about the sink",
@@ -61,7 +77,7 @@ class NoteLinesTest {
         "Reply" to "Good idea, and it's in the next version (off by default). Type the first few words; the strip offers the line. See wmkeyboard.pages.dev for tl;dr notes.\nA new line here",
     )
 
-    private val marked = NoteLines.build(release, marks = ". ;", join = NoteLineJoin.SAME_LINE)
+    private val marked = build(release, marks = ". ;", join = NoteLineJoin.SAME_LINE)
 
     @Test fun marksEndALineOnlyBeforeASpaceOrTheEnd() {
         assertEquals("Good idea, and it's in the next version (off by default)", marked.match("good idea, and", truncated = false)!!.insert)
@@ -83,7 +99,7 @@ class NoteLinesTest {
     }
 
     @Test fun theLastLineKeepsItsMark() {
-        val lines = NoteLines.build(listOf("Two" to "First part here. Second part here."), marks = ".")
+        val lines = build(listOf("Two" to "First part here. Second part here."), marks = ".")
         assertEquals(".\nSecond part here.", lines.match("First part here", truncated = false)!!.insert)
         assertEquals("\nSecond part here.", lines.match("First part here.", truncated = false)!!.insert)
         assertEquals("Second part here.", lines.match("First part here.\n", truncated = false)!!.insert)
@@ -91,30 +107,236 @@ class NoteLinesTest {
     }
 
     @Test fun onTheSameLineWithNoMarksTheLastLineIsFoundAtTheEnd() {
-        val lines = NoteLines.build(listOf("Poem" to "Roses are red today\nViolets are blue too\nSugar is sweet"), join = NoteLineJoin.SAME_LINE)
+        val lines = build(listOf("Poem" to "Roses are red today\nViolets are blue too\nSugar is sweet"), join = NoteLineJoin.SAME_LINE)
         assertEquals(" Violets are blue too", lines.match("Roses are red today", truncated = false)!!.insert)
         assertEquals(" Sugar is sweet", lines.match("Roses are red today Violets are blue too", truncated = false)!!.insert)
         assertEquals(" Sugar is sweet", lines.match("x Roses are red today Violets are blue too", truncated = true)!!.insert)
     }
 
     @Test fun asInTheNoteFollowsItsLines() {
-        val lines = NoteLines.build(release, marks = ".;", join = NoteLineJoin.AS_IN_NOTE)
+        val lines = build(release, marks = ".;", join = NoteLineJoin.AS_IN_NOTE)
         assertEquals("; the strip offers the line", lines.match("type the first few words", truncated = false)!!.insert)
         assertEquals(".\nA new line here", lines.match("See wmkeyboard.pages.dev for tl;dr notes", truncated = false)!!.insert)
     }
 
     @Test fun listItemsAreLinesOfTheirOwn() {
-        val lines = NoteLines.build(listOf("List" to "- First line\n- Second line\n- Third line"))
+        val lines = build(listOf("List" to "- First line\n- Second line\n- Third line"))
         assertEquals("\nSecond line", lines.match("First line", truncated = false)!!.insert)
         assertEquals("\nThird line", lines.match("First line\nSecond line", truncated = false)!!.insert)
     }
 
     @Test fun aShortLineFollowsOneAlreadyThere() {
-        val lines = NoteLines.build(listOf("Poem" to "Once upon a midnight\nAlone\nI sat there waiting"))
+        val lines = build(listOf("Poem" to "Once upon a midnight\nAlone\nI sat there waiting"))
         assertEquals("\nAlone", lines.match("Once upon a midnight", truncated = false)!!.insert)
         assertEquals("\nI sat there waiting", lines.match("Once upon a midnight\nAlone", truncated = false)!!.insert)
         assertNull(lines.match("Alone", truncated = false))
         assertNull(lines.match("Home\nAlone", truncated = false))
+    }
+
+    @Test fun anyLineCanStartIt() {
+        val hit = lines.match("whether 'tis nobler", truncated = false)!!
+        assertEquals("Whether 'tis nobler in the mind to suffer", hit.insert)
+        assertEquals("whether 'tis nobler".length, hit.replaceSpan)
+        assertEquals(1, hit.spot.line)
+        assertFalse(hit.short)
+    }
+
+    @Test fun theFirstTextWinsATieAndThenItsFirstLine() {
+        val notes = build(
+            listOf(
+                "A" to "One two three\nGood morning to you all",
+                "B" to "Good morning everyone here",
+                "C" to "Good evening zebra\nGood evening apple",
+            ),
+        )
+        assertEquals("Good morning to you all", notes.match("good morning", truncated = false)!!.insert)
+        assertEquals("Good evening zebra", notes.match("good evening", truncated = false)!!.insert)
+        val both = NoteLines.build(
+            listOf(
+                NoteLineText("Note", "Good morning to you all\nBye", id = 7),
+                NoteLineText("Clip", "Good morning all\nBye", id = 7, clip = true),
+            ),
+        )
+        val hit = both.match("good morning", truncated = false)!!
+        assertEquals("Note", hit.source)
+        assertFalse(hit.spot.clip)
+    }
+
+    private val names = listOf("Names" to "right_chevron is an icon\nwmk bugs to fix today")
+
+    private fun found(text: String, vararg extras: NoteLineExtra): NoteLines.Hit? =
+        build(names, extras = extras.toSet()).match(text, truncated = false)
+
+    @Test fun byDefaultItTakesTwoWordsAndTenCharacters() {
+        assertNull(found("right_chevron"))
+        assertNull(found("wmk bugs"))
+        assertNull(found("wmk bugs "))
+        assertEquals("wmk bugs to fix today", found("wmk bugs t")!!.insert)
+        assertEquals(10, NoteLines.MIN_CHARS)
+        // Reading clips and the list of lines don't change that.
+        for (extra in listOf(NoteLineExtra.CLIPS, NoteLineExtra.PICK_LINE)) {
+            assertNull(found("right_chevron", extra))
+            assertNull(found("wmk bugs", extra))
+        }
+    }
+
+    @Test fun oneWordIsEnoughOnlyWhenAskedFor() {
+        val hit = found("right_chevron", NoteLineExtra.ONE_WORD)!!
+        assertEquals("right_chevron is an icon", hit.insert)
+        assertTrue(hit.short)
+        assertEquals("right_chevron is an icon", found("right_chev", NoteLineExtra.ONE_WORD)!!.insert)
+        // Still ten characters of it.
+        assertNull(found("right_che", NoteLineExtra.ONE_WORD))
+        assertNull(found("wmk bugs", NoteLineExtra.ONE_WORD))
+        // What was enough already is no different.
+        assertFalse(found("right_chevron is", NoteLineExtra.ONE_WORD)!!.short)
+    }
+
+    @Test fun eightCharactersAreEnoughOnlyWhenAskedFor() {
+        val hit = found("wmk bugs", NoteLineExtra.SHORT_START)!!
+        assertEquals("wmk bugs to fix today", hit.insert)
+        assertTrue(hit.short)
+        assertNull(found("wmk bug", NoteLineExtra.SHORT_START))
+        // Still two words.
+        assertNull(found("right_chevron", NoteLineExtra.SHORT_START))
+        assertEquals(8, NoteLines.SHORT_CHARS)
+    }
+
+    @Test fun togetherOneWordOfEightCharactersIsEnough() {
+        val both = arrayOf(NoteLineExtra.ONE_WORD, NoteLineExtra.SHORT_START)
+        assertEquals("right_chevron is an icon", found("right_ch", *both)!!.insert)
+        assertEquals("wmk bugs to fix today", found("wmk bugs", *both)!!.insert)
+        assertNull(found("right_c", *both))
+    }
+
+    private val icons = listOf("Icons" to "right_chevron\nleft_chevron")
+
+    @Test fun aWholeLineOfOneWordOffersTheNextOnlyWhenAskedFor() {
+        assertNull(build(icons).match("right_chevron", truncated = false))
+        val hit = build(icons, extras = setOf(NoteLineExtra.ONE_WORD)).match("right_chevron", truncated = false)!!
+        assertEquals("\nleft_chevron", hit.insert)
+        assertEquals(1, hit.spot.line)
+        assertTrue(hit.short)
+    }
+
+    @Test fun onTheSameLineOneWordCountsOnlyWhereALineStarts() {
+        val lines = build(icons, marks = ".", join = NoteLineJoin.SAME_LINE, extras = setOf(NoteLineExtra.ONE_WORD))
+        assertEquals(" left_chevron", lines.match("right_chevron", truncated = false)!!.insert)
+        assertEquals(" left_chevron", lines.match("Fine. right_chevron", truncated = false)!!.insert)
+        assertNull(lines.match("use the right_chevron", truncated = false))
+        assertNull(lines.match("Fine. Use the right_chevron", truncated = false))
+    }
+
+    private val song = listOf("Song" to "Sing along with me\nOh\nHey\nOh\nGoodbye")
+
+    /** The song's first line, found by its first words. */
+    private fun first(lines: NoteLines): NoteLines.Spot = lines.match("sing along", truncated = false)!!.spot
+
+    @Test fun theListOfLinesIsOffUntilAskedFor() {
+        assertFalse(first(build(song)).canPick)
+        val spot = first(build(song, extras = setOf(NoteLineExtra.PICK_LINE)))
+        assertTrue(spot.canPick)
+        assertEquals(listOf("Sing along with me", "Oh", "Hey", "Oh", "Goodbye"), (0 until spot.size).map(spot::textAt))
+        assertEquals(0, spot.line)
+        assertEquals("Hey", spot.at(2).text)
+        assertTrue(spot.at(2).canPick)
+        assertEquals(1L, spot.id)
+    }
+
+    @Test fun itGoesOnFromTheVeryLineItPutIn() {
+        val lines = build(song)
+        val spot = first(lines)
+        fun after(text: String, line: Int) = lines.match(text, truncated = false, taken = spot.at(line))?.insert
+        // A line this short says nothing without it, and the note has it twice.
+        assertNull(lines.match("Oh", truncated = false))
+        assertEquals("\nHey", after("Oh", line = 1))
+        assertEquals("\nGoodbye", after("Oh", line = 3))
+        assertEquals("Goodbye", after("Oh\n", line = 3))
+        assertEquals("\nGoodbye", after("Say Oh", line = 3))
+        // Not once the text has moved on, and not after the last line.
+        assertNull(after("Ohio", line = 3))
+        assertNull(after("Oh no", line = 3))
+        assertNull(after("Goodbye", line = 4))
+
+        val verses = build(listOf("V" to "We sing it all again\nVerse one is here\nWe sing it all again\nVerse two is here"))
+        val verse = verses.match("verse one is", truncated = false)!!
+        assertEquals("\nVerse one is here", verses.match("We sing it all again", truncated = false)!!.insert)
+        assertEquals(
+            "\nVerse two is here",
+            verses.match("We sing it all again", truncated = false, taken = verse.spot.at(2))!!.insert,
+        )
+    }
+
+    @Test fun itGoesOnAcrossARereadWhileTheLineIsStillThere() {
+        val spot = first(build(song)).at(3)
+        val same = build(song)
+        assertEquals("\nGoodbye", same.match("Oh", truncated = false, taken = spot)!!.insert)
+        assertTrue(same.match("Oh", truncated = false, taken = spot)!!.spot.isAfter(spot))
+        assertFalse(spot.isAfter(spot))
+        assertFalse(spot.at(4).isAfter(spot.at(2)))
+        val changed = build(listOf("Song" to "Sing along with me\nOh\nHey\nNo\nGoodbye"))
+        assertNull(changed.match("Oh", truncated = false, taken = spot))
+        assertNull(build(names).match("Oh", truncated = false, taken = spot))
+    }
+
+    @Test fun aClipOfOneLineIsLeftOut() {
+        fun clip(body: String, marks: String = "") =
+            NoteLines.build(listOf(NoteLineText("Clip", body, id = 1, clip = true)), marks = marks)
+        assertTrue(clip("Only one long line here").isEmpty)
+        assertTrue(clip("Only one long line here\n\n  ").isEmpty)
+        assertTrue(clip("First part here. Second part here.").isEmpty)
+        assertFalse(build(listOf("Note" to "Only one long line here")).isEmpty)
+        // Two once a mark cuts it.
+        val hit = clip("First part here. Second part here.", marks = ".").match("first part", truncated = false)!!
+        assertEquals("First part here", hit.insert)
+        assertTrue(hit.spot.clip)
+        assertEquals(2, hit.spot.size)
+    }
+
+    @Test fun theLimitOnLinesKeepsTheFirstTexts() {
+        val many = (0 until NoteLines.MAX_LINES).joinToString("\n") { "line number $it of many" }
+        val lines = NoteLines.build(
+            listOf(
+                NoteLineText("Note", many, id = 1),
+                NoteLineText("Clip", "Clip line one here\nClip line two here", id = 2, clip = true),
+            ),
+        )
+        assertEquals("line number 59999 of many", lines.match("line number 59999", truncated = false)!!.insert)
+        assertNull(lines.match("clip line one", truncated = false))
+    }
+
+    @Test fun aSpotKnowsWhetherItsLineIsStillThere() {
+        val spot = first(build(song)).at(2)
+        assertTrue(build(song).holds(spot))
+        // Edited, cut short, gone (a locked or deleted note is not read), or a clip with the same number.
+        assertFalse(build(listOf("Song" to "Sing along with me\nOh\nHo")).holds(spot))
+        assertFalse(build(listOf("Song" to "Sing along with me\nOh")).holds(spot))
+        assertFalse(build(emptyList()).holds(spot))
+        val (name, body) = song.single()
+        val clips = NoteLines.build(listOf(NoteLineText(name, body, id = 1, clip = true)))
+        assertFalse(clips.holds(spot))
+
+        val clip = first(clips)
+        assertTrue(clip.isFrom(body))
+        assertFalse(clip.isFrom("$body!"))
+        assertFalse("a note is never taken for a clip", spot.isFrom(body))
+    }
+
+    @Test fun spotsAreEqualForTheSameLineOfTheSameReading() {
+        val lines = build(song)
+        assertEquals(first(lines), lines.match("sing along with", truncated = false)!!.spot)
+        assertNotEquals(first(lines), first(lines).at(1))
+        assertNotEquals(first(lines), first(build(song)))
+    }
+
+    @Test fun aLongLineGoesInWhole() {
+        val long = "word ".repeat(300).trim()
+        val lines = build(listOf("Long" to "Start of a long one\n$long"))
+        assertEquals("\n$long", lines.match("Start of a long one", truncated = false)!!.insert)
+        val hit = lines.match(long.take(42), truncated = false)!!
+        assertEquals(long, hit.insert)
+        assertEquals(long, hit.line)
+        assertEquals(42, hit.replaceSpan)
     }
 
     @Test fun keyFolds() {

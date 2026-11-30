@@ -43,6 +43,7 @@ import com.wasimaster.wmkeyboard.core.tools.DefaultLeader
 import com.wasimaster.wmkeyboard.core.tools.DefaultToolLetters
 import com.wasimaster.wmkeyboard.core.tools.KeyChord
 import com.wasimaster.wmkeyboard.core.tools.LeaderTrigger
+import com.wasimaster.wmkeyboard.core.tools.NoteLineExtra
 import com.wasimaster.wmkeyboard.core.tools.NoteLineJoin
 import com.wasimaster.wmkeyboard.core.tools.ReservedChords
 import com.wasimaster.wmkeyboard.core.tools.ReservedLetters
@@ -2404,6 +2405,21 @@ internal fun TypingSmartChipsSettings(
                     hint = stringResource(R.string.typing_smart_note_line_marks_hint),
                     default = SettingsDefaults.smartChips.noteLineMarks,
                 ) { repository.setSmartChipNoteLineMarks(it) }
+            }
+            item(visible = noteLinesOn, level = SettingLevel.ADVANCED) {
+                MultiChoiceSetting(
+                    R.string.typing_smart_note_line_extras_title,
+                    subtitle = stringResource(R.string.typing_smart_note_line_extras_subtitle),
+                    info = stringResource(R.string.typing_smart_note_line_extras_info),
+                    options = listOf(
+                        NoteLineExtra.CLIPS to stringResource(R.string.typing_smart_note_line_extras_clips),
+                        NoteLineExtra.PICK_LINE to stringResource(R.string.typing_smart_note_line_extras_pick),
+                        NoteLineExtra.ONE_WORD to stringResource(R.string.typing_smart_note_line_extras_word),
+                        NoteLineExtra.SHORT_START to stringResource(R.string.typing_smart_note_line_extras_short),
+                    ),
+                    selected = settings.watch { it.smartChips.noteLineExtras },
+                    default = SettingsDefaults.smartChips.noteLineExtras,
+                ) { scope.launch { repository.setSmartChipNoteLineExtras(it) } }
             }
             // The same text typed a few times in a row → the Text repeat tool,
             // opened on it with the count already set.

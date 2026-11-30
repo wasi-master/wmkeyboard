@@ -5863,6 +5863,7 @@ open class WMKeyboardService : InputMethodService() {
                 suggestionEngine?.contactCapitalsEnabled = !it
             }
         }
+        watchNoteLineChip()
         // The toolbar's status icons follow their settings (#1453).
         serviceScope.launch {
             _uiState.map { it.settings.toolbarBehavior.statusIcons }.distinctUntilChanged().collect { refreshStatusIcons() }
@@ -11263,6 +11264,7 @@ open class WMKeyboardService : InputMethodService() {
             intentChipsRetired.clear()
             contactChipsRetired.clear()
             repeatChipsRetired.clear()
+            noteLineTaken = null
             aiSuggestSuppressed = false
         }
         if (!restarting) {
@@ -32022,6 +32024,7 @@ open class WMKeyboardService : InputMethodService() {
             }
             smartMutedAfter = null
             var hit = detected.second
+            if (ctx.noteLines != null) keepNoteLineTaken(hit)
             // A reading begun during the scan has the strip now (#1087).
             if (hit != null && _uiState.value.composer.isConversion && composing.isNotEmpty()) {
                 hit = null
@@ -32489,48 +32492,212 @@ open class WMKeyboardService : InputMethodService() {
             // A copy, for the same reason as vocabRetired.
             repeatRetired = repeatChipsRetired.toSet(),
             noteLines = noteLinesFor(state),
+            noteLineTaken = noteLineTaken,
         )
 
-    /** The notes' lines for the note-line chip (#1099), with the notes file's stamp and the settings they were read at. */
+    /** The lines for the note-line chip (#1099), with what they were read from and the settings they were cut with. */
     @Volatile
     private var noteLinesCache: Pair<NoteLinesKey, com.wasimaster.wmkeyboard.core.tools.NoteLines>? = null
 
-    /** What the note-line chip's lines depend on: the notes, the marks that end a line and where the next one goes. */
+    /**
+     * What the note-line chip's lines depend on: the notes' [noteFileStamp]
+     * and the clips' [NoteLineTexts.Clips.stamp], each null when it is not
+     * read, and the chip's settings.
+     */
     private data class NoteLinesKey(
-        val stamp: Long,
+        val notes: Long?,
+        val clips: Long?,
         val marks: String,
         val join: com.wasimaster.wmkeyboard.core.tools.NoteLineJoin,
+        val extras: Set<com.wasimaster.wmkeyboard.core.tools.NoteLineExtra>,
     )
 
     private var noteLinesJob: Job? = null
 
+    /** The clips the note-line chip may read, as they last were, so a key costs no walk over the history. */
+    private var noteLineClips: NoteLineTexts.Clips? = null
+
     /**
-     * The lines of the unlocked notes for [SmartSuggest.Context.noteLines], or
-     * null while that chip is off. Read again off the main thread whenever the
-     * notes file or the chip's settings change; the chip uses the lines it has until then, and the
-     * strip is read again once the new ones are in.
+     * Saves of the notes on their way to the file ([saveNotesSoon]). Until
+     * they land the file can still show a note that was just locked.
+     */
+    private val noteSaves = AtomicInteger()
+
+    /** Changes when the notes file does. Its length too, for two writes inside one tick of its time. */
+    private fun noteFileStamp(): Long = File(filesDir, NoteStore.FILE_PATH).let { it.lastModified() * 31 + it.length() }
+
+    /**
+     * The line the note-line chip last put in, while its list is on
+     * ([com.wasimaster.wmkeyboard.core.tools.NoteLineExtra.PICK_LINE]): a short
+     * line picked there, or one the note has twice, says too little by itself
+     * for the chip to go on from. In memory only, for this field and for as
+     * long as the text ends with it.
+     */
+    private var noteLineTaken: com.wasimaster.wmkeyboard.core.tools.NoteLines.Spot? = null
+
+    /** Scans in a row that did not go on from [noteLineTaken]. */
+    private var noteLineMisses = 0
+
+    /**
+     * Drops [noteLineTaken] once the chip, now [hit], no longer goes on from
+     * it. Not at the first scan that says so: an editor can still show the
+     * text from before the line for a moment.
+     */
+    private fun keepNoteLineTaken(hit: SmartSuggest.SmartHit?) {
+        val taken = noteLineTaken ?: return
+        if (hit?.noteLine?.isAfter(taken) == true) {
+            noteLineMisses = 0
+        } else if (++noteLineMisses > 1) {
+            noteLineTaken = null
+        }
+    }
+
+    /** Whether the note-line chip may read the notes; [NoteLineTexts.ofNotes] says which. */
+    private fun noteLineReadsNotes(state: KeyboardUiState): Boolean =
+        state.settings.smartChips.noteLines && userUnlocked && state.settings.extensionOn(Extension.NOTES)
+
+    /**
+     * Whether the note-line chip may read clips; [NoteLineTexts.usable] says
+     * which. Not with the history's file gone: the app's Storage screen
+     * deletes it, and the list held here keeps the clips until the clipboard
+     * is next opened.
+     */
+    private fun noteLineReadsClips(state: KeyboardUiState): Boolean =
+        state.settings.smartChips.noteLines &&
+            NoteLineTexts.mayReadClips(
+                state.settings.smartChips.noteLineExtras,
+                privateField = state.incognitoOn || state.secureField,
+            ) { isClipboardAccessible() && File(filesDir, "clipboard/history.json").exists() }
+
+    /** The clips out of [all] that the note-line chip may read now. */
+    private fun usableNoteLineClips(
+        all: List<com.wasimaster.wmkeyboard.core.clipboard.ClipItem>,
+    ): NoteLineTexts.Clips {
+        val now = System.currentTimeMillis()
+        val expiry = clipboardStore.expiryMillis
+        noteLineClips?.let { if (it.isFor(all, expiry, now)) return it }
+        return NoteLineTexts.Clips(all, expiry, now).also { noteLineClips = it }
+    }
+
+    /**
+     * Whether the line at [spot] may be typed. Asked at the tap, since the
+     * chip was read some time before it: its note can have been locked,
+     * archived or deleted since, or its clip deleted, edited, hidden or past
+     * its time. A note's line is still there when the lines were read from
+     * the notes file as it is now and have it, with no change on its way to
+     * the file. A clip's is there when the history still has the clip, saying
+     * the same.
+     */
+    private fun noteLineAllowed(spot: com.wasimaster.wmkeyboard.core.tools.NoteLines.Spot): Boolean {
+        val state = _uiState.value
+        if (state.secureField) return false
+        if (!spot.clip) {
+            val cached = noteLinesCache
+            return cached != null && noteLineReadsNotes(state) && noteSaves.get() == 0 &&
+                cached.first.notes == noteFileStamp() && cached.second.holds(spot)
+        }
+        if (!noteLineReadsClips(state)) return false
+        val now = System.currentTimeMillis()
+        val clip = clipboardStore.items(now).firstOrNull { it.id == spot.id } ?: return false
+        return NoteLineTexts.usable(clip, clipboardStore.expiryMillis, now) && spot.isFrom(clip.text)
+    }
+
+    /**
+     * True when the line at [spot] may still be typed. When it may not, its
+     * chip goes and the text is read again. So are the clips: one gone from
+     * the history but not yet from the list here would be offered again.
+     */
+    private fun keepNoteLineChip(spot: com.wasimaster.wmkeyboard.core.tools.NoteLines.Spot): Boolean {
+        if (noteLineAllowed(spot)) return true
+        if (spot.clip && isClipboardAccessible()) {
+            _uiState.update { it.copy(clipboardItems = clipboardStore.items()) }
+        }
+        clearSmartChip()
+        refreshSmartSuggestion()
+        return false
+    }
+
+    /**
+     * Takes a clip's line off the strip (#1099) with no key typed: when the
+     * clips change (a copy can be deleted from the chip beside it), when
+     * incognito comes on, and when the clip's time is up.
+     */
+    private fun watchNoteLineChip() {
+        serviceScope.launch {
+            _uiState.map { state ->
+                state.smart?.noteLine?.takeIf { it.clip }?.let { Triple(it, state.clipboardItems, state.incognitoOn) }
+            }.distinctUntilChanged { old, new ->
+                // The list by identity: comparing what is in two would read every clip.
+                old?.first == new?.first && old?.second === new?.second && old?.third == new?.third
+            }.collectLatest { shown ->
+                val spot = shown?.first ?: return@collectLatest
+                if (!keepNoteLineChip(spot)) return@collectLatest
+                val clip = clipboardStore.items().firstOrNull { it.id == spot.id } ?: return@collectLatest
+                val end = NoteLineTexts.endOf(clip, clipboardStore.expiryMillis) ?: return@collectLatest
+                delay((end - System.currentTimeMillis()).coerceAtLeast(0L) + NOTE_LINE_EXPIRY_SLACK_MS)
+                keepNoteLineChip(spot)
+            }
+        }
+    }
+
+    /**
+     * The lines of the unlocked notes, and of the clips when the user adds
+     * them, for [SmartSuggest.Context.noteLines], or null while that chip is
+     * off. They are read off the main thread, again whenever the notes file,
+     * the clips or the chip's settings change. Until then there are no lines,
+     * since a note may have been locked or a clip deleted since; the strip is
+     * read again once they are in.
+     *
+     * The notes come from their file. [noteStore] only reads that again when
+     * the Notes panel opens, so it still had a note the app had locked,
+     * archived or deleted, and lines read from it were kept as the new file's.
+     * The file is read after any save of the keyboard's own.
      */
     private fun noteLinesFor(state: KeyboardUiState): com.wasimaster.wmkeyboard.core.tools.NoteLines? {
-        if (!state.settings.smartChips.noteLines || !userUnlocked || !state.settings.extensionOn(Extension.NOTES)) return null
         val chips = state.settings.smartChips
-        val key = NoteLinesKey(noteStore.lastModified(), chips.noteLineMarks, chips.noteLineJoin)
+        val notes = noteLineReadsNotes(state)
+        val clips = if (noteLineReadsClips(state)) usableNoteLineClips(state.clipboardItems) else null
+        if (clips == null) {
+            // Nothing of the clips is kept once they may not be read.
+            noteLineClips = null
+            if (noteLineTaken?.clip == true) noteLineTaken = null
+            if (noteLinesCache?.first?.clips != null) noteLinesCache = null
+        }
+        if (!notes && clips == null) return null
+        val key = NoteLinesKey(
+            notes = if (notes) noteFileStamp() else null,
+            clips = clips?.stamp,
+            marks = chips.noteLineMarks,
+            join = chips.noteLineJoin,
+            extras = chips.noteLineExtras,
+        )
         val cached = noteLinesCache
-        if (cached?.first != key && noteLinesJob?.isActive != true) {
+        if (cached != null && cached.first == key && (!notes || noteSaves.get() == 0)) return cached.second
+        if (noteLinesJob?.isActive != true) {
             noteLinesJob = serviceScope.launch {
+                // The stamp first: a write that lands during the read then
+                // makes it out of date, and the file is read once more.
+                val (stamp, saved) = if (notes) {
+                    withContext(persistDispatcher) {
+                        noteFileStamp() to NoteStore(File(filesDir, NoteStore.FILE_PATH))
+                            .items(com.wasimaster.wmkeyboard.core.notes.NoteFilter(includeLocked = false))
+                    }
+                } else {
+                    null to emptyList<Note>()
+                }
                 val lines = withContext(Dispatchers.Default) {
                     com.wasimaster.wmkeyboard.core.tools.NoteLines.build(
-                        noteStore.items(com.wasimaster.wmkeyboard.core.notes.NoteFilter(includeLocked = false))
-                            .filterNot { it.locked }
-                            .map { it.displayTitle() to com.wasimaster.wmkeyboard.core.notes.rich.NoteMarkup.strip(it.body) },
+                        NoteLineTexts.ofNotes(saved) + clips?.let { NoteLineTexts.ofClips(it.readable, key.marks) }.orEmpty(),
                         marks = key.marks,
                         join = key.join,
+                        extras = key.extras,
                     )
                 }
-                noteLinesCache = key to lines
+                noteLinesCache = key.copy(notes = stamp) to lines
                 refreshSmartSuggestion()
             }
         }
-        return cached?.second
+        return null
     }
 
     /** The active language and its secondaries as locale tags, for the date chip's own-language words. */
@@ -32610,6 +32777,7 @@ open class WMKeyboardService : InputMethodService() {
             return
         }
         val insert = hit.insert ?: return
+        if (hit.noteLine?.let(::keepNoteLineChip) == false) return
         if (hit.kind == SmartSuggest.Kind.VOCAB) retireVocabNudge(hit.query)
         typeSmartAnswer(hit, insert, hit.replaceSpan)
     }
@@ -32621,6 +32789,21 @@ open class WMKeyboardService : InputMethodService() {
         val hit = _uiState.value.smart ?: return
         val other = hit.other ?: return
         typeSmartAnswer(hit, other.insert, other.replaceSpan)
+    }
+
+    /**
+     * Line [line] of the list on a note-line chip pressed (#1099), where
+     * [spot] is the chip's own. It goes in where that one would, and the chip
+     * goes on from it. Nothing happens if the chip has changed since, and
+     * nothing is typed if the note or clip has ([keepNoteLineChip]).
+     */
+    fun onSmartLinePicked(spot: com.wasimaster.wmkeyboard.core.tools.NoteLines.Spot, line: Int) {
+        val hit = _uiState.value.smart ?: return
+        val insert = hit.insert ?: return
+        if (hit.noteLine != spot || !spot.canPick || line !in 0 until spot.size) return
+        val picked = spot.at(line)
+        if (!keepNoteLineChip(picked)) return
+        typeSmartAnswer(hit.copy(noteLine = picked), insert.removeSuffix(spot.text) + picked.text, hit.replaceSpan)
     }
 
     /** Types a chip's [insert] over the [span] characters before the caret. */
@@ -32640,6 +32823,8 @@ open class WMKeyboardService : InputMethodService() {
         } else {
             ic.getTextBeforeCursor(smartLookbehind(), 0)?.toString()
         }
+        noteLineTaken = hit.noteLine?.takeIf { it.canPick }
+        noteLineMisses = 0
         revision = null
         composing = StringBuilder()
         lastGestureWord = null
@@ -57375,6 +57560,7 @@ open class WMKeyboardService : InputMethodService() {
                 onPickTranslateTo = ::onAiPickTranslateTo,
                 onSmartHold = ::onSmartChipHeld,
                 onSmartOther = ::onSmartOtherTapped,
+                onSmartLine = ::onSmartLinePicked,
             ),
             toolbox = toolboxCallbacks(),
             apps = toolbarAppCallbacks,
@@ -59023,7 +59209,8 @@ open class WMKeyboardService : InputMethodService() {
 
     /** Writes the notes file on [persistDispatcher]; the store encodes outside its lock. */
     private fun saveNotesSoon() {
-        serviceScope.launch(persistDispatcher) { noteStore.save() }
+        noteSaves.incrementAndGet()
+        serviceScope.launch(persistDispatcher) { noteStore.save() }.invokeOnCompletion { noteSaves.decrementAndGet() }
     }
 
     /**
@@ -71847,6 +72034,9 @@ open class WMKeyboardService : InputMethodService() {
 
         /** See the delay in [refreshSmartSuggestion]; one frame, near enough. */
         private const val SMART_SUGGEST_DEBOUNCE_MS = 24L
+
+        /** How long after its clip expires a line from it is taken off the strip. */
+        private const val NOTE_LINE_EXPIRY_SLACK_MS = 100L
 
         /** How long a word being typed must rest before a sticker for it is offered (#1283). */
         private const val STICKER_OFFER_TYPING_PAUSE_MS = 450L
