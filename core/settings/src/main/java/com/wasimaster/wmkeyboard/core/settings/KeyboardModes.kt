@@ -1071,6 +1071,26 @@ private fun KeyboardMode.pinnedOver(base: List<ToolKey>): List<ToolKey> {
     return if (toolbarToolsAppend) base + (tools - base.toSet()) else tools
 }
 
+/**
+ * These settings with [mode]'s overrides of them. One copy for all of them:
+ * each copy passes every field, and a copy for each override took [applyMode]
+ * past its dex size budget.
+ */
+private fun AutoTextSettings.underMode(mode: KeyboardMode): AutoTextSettings {
+    val words = modeWordChars(mode.wordChars)
+    if (mode.autoCapitalize == null && mode.autoSpace == null && mode.commitAsTyped == null && words.isEmpty()) {
+        return this
+    }
+    return copy(
+        capitalize = mode.autoCapitalize ?: capitalize,
+        spaceAfterPunctuation = mode.autoSpace ?: spaceAfterPunctuation,
+        // Off with the rest, but never switched on by a mode: most people write without it.
+        spaceMixedScripts = spaceMixedScripts && mode.autoSpace != false,
+        commitAsTyped = mode.commitAsTyped ?: commitAsTyped,
+        wordChars = words.ifEmpty { wordChars },
+    )
+}
+
 /** The settings as they apply while [mode] is active (null = no mode). */
 fun KeyboardSettings.applyMode(mode: KeyboardMode?): KeyboardSettings {
     if (mode == null) return this
@@ -1101,16 +1121,7 @@ fun KeyboardSettings.applyMode(mode: KeyboardMode?): KeyboardSettings {
         symbolRowActiveSetId = mode.symbolSetIds?.firstOrNull() ?: symbolRowActiveSetId,
         correction = mode.autocorrect
             ?.let { correction.copy(enabled = it) } ?: correction,
-        // Several overrides land in the same group, so they are applied in turn
-        // rather than each from the base — writing both as `?: autoText` would
-        // let whichever came second drop the other's copy on the floor.
-        autoText = autoText
-            .let { t -> mode.autoCapitalize?.let { t.copy(capitalize = it) } ?: t }
-            .let { t -> mode.autoSpace?.let { t.copy(spaceAfterPunctuation = it) } ?: t }
-            // Off with the rest, but never switched on by a mode: most people write without it.
-            .let { t -> if (mode.autoSpace == false) t.copy(spaceMixedScripts = false) else t }
-            .let { t -> mode.commitAsTyped?.let { t.copy(commitAsTyped = it) } ?: t }
-            .let { t -> modeWordChars(mode.wordChars).takeIf { it.isNotEmpty() }?.let { t.copy(wordChars = it) } ?: t },
+        autoText = autoText.underMode(mode),
         suggestions = mode.suggestions ?: suggestions,
         incognito = incognito || mode.incognito,
         sound = mode.keySound?.let { sound.copy(enabled = it) } ?: sound,

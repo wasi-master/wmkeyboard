@@ -577,6 +577,35 @@ class KeyboardModeTest {
     }
 
     @Test
+    fun `a mode can turn the space between scripts off and never on`() {
+        fun under(on: Boolean, autoSpace: Boolean?) =
+            KeyboardSettings(autoText = AutoTextSettings(spaceMixedScripts = on))
+                .applyMode(password.copy(autoSpace = autoSpace)).autoText.spaceMixedScripts
+        assertFalse(under(on = true, autoSpace = false))
+        assertTrue(under(on = true, autoSpace = true))
+        assertTrue(under(on = true, autoSpace = null))
+        assertFalse(under(on = false, autoSpace = true))
+    }
+
+    @Test
+    fun `every override of the text settings lands, and the rest stay`() {
+        val base = AutoTextSettings(
+            capitalize = true, spaceAfterPunctuation = true, spaceMixedScripts = true,
+            commitAsTyped = false, wordChars = "%", doubleSpacePeriod = false,
+        )
+        val all = password.copy(autoCapitalize = false, autoSpace = false, commitAsTyped = true, wordChars = "{{a }")
+        assertEquals(
+            base.copy(
+                capitalize = false, spaceAfterPunctuation = false, spaceMixedScripts = false,
+                commitAsTyped = true, wordChars = "{}",
+            ),
+            KeyboardSettings(autoText = base).applyMode(all).autoText,
+        )
+        val none = password.copy(autoCapitalize = null, autoSpace = null, commitAsTyped = null, wordChars = "a 1")
+        assertEquals(base, KeyboardSettings(autoText = base).applyMode(none).autoText)
+    }
+
+    @Test
     fun `a mode with no autospace override leaves every space setting alone`() {
         val base = KeyboardSettings(
             autoText = AutoTextSettings(spaceAfterPunctuation = true),
