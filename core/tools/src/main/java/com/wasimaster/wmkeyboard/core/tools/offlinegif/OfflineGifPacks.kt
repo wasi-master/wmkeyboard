@@ -1,15 +1,21 @@
 package com.wasimaster.wmkeyboard.core.tools.offlinegif
 
+import android.database.DatabaseErrorHandler
+import android.database.SQLException
 import android.database.sqlite.SQLiteDatabase
 import android.graphics.BitmapFactory
 import android.os.StatFs
 import com.wasimaster.wmkeyboard.core.tools.GifItem
+import com.wasimaster.wmkeyboard.core.tools.GifItemJson
+import com.wasimaster.wmkeyboard.core.tools.GifSaving
 import com.wasimaster.wmkeyboard.core.tools.GifSource
 import com.wasimaster.wmkeyboard.core.tools.GifSources
 import com.wasimaster.wmkeyboard.core.tools.MediaCategory
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
+import java.io.OutputStream
+import java.security.MessageDigest
 import java.util.zip.ZipFile
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -33,6 +39,10 @@ import kotlinx.serialization.json.jsonPrimitive
  * `pack.db` of the same schema written here, the words of each file name as
  * its search text, and each sub-folder as a category. Every file keeps its
  * own extension, so a GIF is sent as `image/gif`.
+ *
+ * One pack is the keyboard's own ([SAVED_PACK_ID]): the online GIFs saved from
+ * the panel's long-press menu or with a favourite (#1640). It is kept in the
+ * same format, with a table more ([saveGif]) for where each GIF came from.
  *
  * Only a GIF with an animated file is kept. The thumbnail-only packs carry
  * nothing that can be sent, only an 80 px still of it, so a pack that is all
@@ -62,7 +72,9 @@ object OfflineGifPacks {
 
     // Built on first use: each compiled Regex holds native ICU sets for the
     // life of the process, about 56 KB across this file's patterns.
-    private val PACK_ID by lazy { Regex("[A-Za-z0-9._-]{1,64}") }
+    // No leading dot: `..` is the folder above the packs, which replacing a
+    // pack of that name would delete, and `.<id>.part` is one being built.
+    private val PACK_ID by lazy { Regex("[A-Za-z0-9_-][A-Za-z0-9._-]{0,63}") }
     private val FULL_ENTRY by lazy { Regex("""full/(?:\d+/)?(\d+)\.(webp|gif)""", RegexOption.IGNORE_CASE) }
 
     /** The extensions a picture of the user's own can come as, in the order a pack's file is looked for. */
@@ -91,6 +103,16 @@ object OfflineGifPacks {
     @Volatile
     private var cached: List<Pack>? = null
 
+    /** The GIFs of the keyboard's own pack by [GifSaving.key], read on first use; null until then. */
+    @Volatile
+    private var saved: Map<String, Saved>? = null
+
+    /**
+     * A broken database is only an error. Android's own handler would delete
+     * it, and opening it for writing would then go on with an empty one.
+     */
+    private val keepBroken = DatabaseErrorHandler { }
+
     /** Open read-only handles, one per pack, kept for the next search. */
     private val databases = HashMap<String, SQLiteDatabase>()
 
@@ -103,6 +125,7 @@ object OfflineGifPacks {
         if (next == root) return
         root = next
         cached = null
+        saved = null
         synchronized(databases) {
             databases.values.forEach { it.close() }
             databases.clear()
@@ -115,13 +138,14 @@ object OfflineGifPacks {
     fun packs(): List<Pack> {
         cached?.let { return it }
         val dir = root ?: return emptyList()
-        val found = dir.listFiles { file -> file.isDirectory && PACK_ID.matches(file.name) }
+        return scan(dir).also { cached = it }
+    }
+
+    private fun scan(dir: File): List<Pack> =
+        dir.listFiles { file -> file.isDirectory && PACK_ID.matches(file.name) }
             .orEmpty()
             .mapNotNull { readPack(it) }
             .sortedBy { it.name.lowercase() }
-        cached = found
-        return found
-    }
 
     private fun readPack(dir: File): Pack? {
         val db = File(dir, DATABASE)
@@ -159,7 +183,8 @@ object OfflineGifPacks {
         ZipFile(zipFile).use { zip ->
             if (!isPack(zip)) return ImportResult.NotAPack
             val manifest = manifestOf(zip)
-            val id = manifest["pack_id"]?.jsonPrimitive?.content?.takeIf { PACK_ID.matches(it) }
+            // The keyboard's own pack is never replaced by one from a file.
+            val id = manifest["pack_id"]?.jsonPrimitive?.content?.takeIf { PACK_ID.matches(it) && it != SAVED_PACK_ID }
                 ?: return ImportResult.NotAPack
             val name = manifest["name"]?.jsonPrimitive?.content?.takeIf { it.isNotBlank() } ?: id
             val animated = zip.entries().asSequence().filter { !it.isDirectory && FULL_ENTRY.matches(it.name) }.toList()
@@ -268,7 +293,7 @@ object OfflineGifPacks {
     ): ImportResult {
         attach(filesDir)
         val base = root!!.apply { mkdirs() }
-        if (!PACK_ID.matches(id)) return ImportResult.NotAPack
+        if (!PACK_ID.matches(id) || id == SAVED_PACK_ID) return ImportResult.NotAPack
         val pictures = images.filter { isImageName(it.path) }.sortedBy { it.path.lowercase() }
         if (pictures.isEmpty()) return ImportResult.NoPictures
         val needed = pictures.sumOf { it.size.coerceAtLeast(0) }
@@ -476,7 +501,306 @@ object OfflineGifPacks {
         close(id)
         File(base, id).deleteRecursively()
         cached = null
+        if (id == SAVED_PACK_ID) forgetSaved()
     }
+
+    // ---- GIFs saved one at a time ----
+
+    /** The keyboard's own pack. The imports refuse this id, so none can make or replace it. */
+    const val SAVED_PACK_ID = "saved-gifs"
+
+    private const val SAVED_ITEM_PREFIX = "$ITEM_PREFIX$SAVED_PACK_ID:"
+
+    /**
+     * One GIF of the keyboard's own pack: its id there, and the online GIF it
+     * was saved from. Null for one this version cannot read, such as a source
+     * a newer one added. It still counts, shows and can be removed.
+     */
+    private class Saved(val gifId: Long, val item: GifItem?)
+
+    /** What [saveGif] did. */
+    enum class SaveResult {
+        SAVED,
+
+        /** It is there already, and was left as it is. */
+        ALREADY_SAVED,
+        NO_SPACE,
+
+        /** The file's own bytes say it is neither a GIF nor a WebP, whatever its name or type said. */
+        NOT_A_GIF,
+
+        /** It may not be saved ([GifSaving]), or the download or the writing went wrong. */
+        FAILED,
+    }
+
+    /** Whether [itemId] is the panel's id for a GIF of the keyboard's own pack. */
+    fun isSavedItem(itemId: String): Boolean = itemId.startsWith(SAVED_ITEM_PREFIX)
+
+    /** The [GifSaving.key] of every GIF saved. */
+    fun savedKeys(): Set<String> = savedGifs().keys
+
+    /** The file [item], an online GIF, is saved in, or null when it is not saved. */
+    fun savedFile(item: GifItem): File? {
+        val base = root ?: return null
+        val gif = GifSaving.key(item)?.let { savedGifs()[it] } ?: return null
+        return fileOf(File(base, SAVED_PACK_ID), gif.gifId).takeIf { it.isFile }
+    }
+
+    /** How many bytes another GIF may take before [saveGif] answers [SaveResult.NO_SPACE]; 0 when none fits. */
+    fun roomForGif(filesDir: File): Long {
+        attach(filesDir)
+        val base = root!!.apply { mkdirs() }
+        return (StatFs(base.path).availableBytes - SPACE_MARGIN_BYTES).coerceAtLeast(0)
+    }
+
+    /**
+     * Saves [item], an online GIF whose whole file is [source], in the
+     * keyboard's own pack, made as [name] when there is none yet. A GIF saved
+     * already is left alone, by its [GifSaving.key]. What the file is comes
+     * from its bytes, and it keeps the GIF's title for the search and the
+     * provider's item, its credit included, beside it.
+     *
+     * What is there already cannot be harmed by a save that fails or is cut
+     * short ([editSaved]). A new pack is built beside the others and renamed
+     * in, as [import] does.
+     */
+    @Synchronized
+    fun saveGif(filesDir: File, item: GifItem, source: File, name: String): SaveResult {
+        attach(filesDir)
+        val base = root!!.apply { mkdirs() }
+        val key = GifSaving.key(item) ?: return SaveResult.FAILED
+        if (savedFile(item) != null) return SaveResult.ALREADY_SAVED
+        val extension = pictureType(source) ?: return SaveResult.NOT_A_GIF
+        val size = sizeOf(source) ?: return SaveResult.NOT_A_GIF
+        val target = File(base, SAVED_PACK_ID)
+        val adding = File(target, DATABASE).isFile
+        val needed = source.length() + File(target, DATABASE).length()
+        if (StatFs(base.path).availableBytes < needed + SPACE_MARGIN_BYTES) return SaveResult.NO_SPACE
+        val dir = if (adding) target else File(base, ".$SAVED_PACK_ID.part").apply { deleteRecursively(); mkdirs() }
+        val gifId = gifIdOf(key)
+        val picture = fullFile(dir, gifId, extension)
+        val pending = File(dir, PENDING_PICTURE)
+        var placed = false
+        var finished = false
+        try {
+            writeSynced(pending) { out -> source.inputStream().use { it.copyTo(out) } }
+            val place = {
+                // A save cut short may have left its picture, as the other type.
+                IMAGE_EXTENSIONS.forEach { fullFile(dir, gifId, it).delete() }
+                picture.parentFile?.mkdirs()
+                placed = true
+                move(pending, picture)
+            }
+            val added = editSaved(dir, name, place) { db ->
+                val there = db.rawQuery("SELECT 1 FROM saved WHERE origin = ?", arrayOf(key)).use { it.moveToFirst() }
+                if (there && fileOf(dir, gifId).isFile) return@editSaved false
+                // A row whose picture went missing is written again.
+                deleteRows(db, gifId)
+                db.execSQL(
+                    "INSERT INTO gifs (gif_id, width, height, file_size, search_text, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+                    arrayOf<Any>(
+                        gifId, size.first, size.second, pending.length(), searchWords(item.title), System.currentTimeMillis(),
+                    ),
+                )
+                db.execSQL(
+                    "INSERT INTO saved (gif_id, origin, item) VALUES (?, ?, ?)",
+                    arrayOf<Any>(gifId, key, JsonObject(GifItemJson.write(item)).toString()),
+                )
+                true
+            }
+            if (!added) return SaveResult.ALREADY_SAVED
+            if (!adding) {
+                target.deleteRecursively()
+                move(dir, target)
+            }
+            finished = true
+        } catch (_: IOException) {
+            return SaveResult.FAILED
+        } catch (_: SQLException) {
+            return SaveResult.FAILED
+        } finally {
+            pending.delete()
+            if (placed && !finished) picture.delete()
+            if (!adding) dir.deleteRecursively()
+            savedChanged(base)
+        }
+        return SaveResult.SAVED
+    }
+
+    /** A GIF taken out of the keyboard's own pack: the id the panel had for it, and the online GIF it was saved from. */
+    class Removed(val itemId: String, val item: GifItem?)
+
+    /**
+     * Removes a GIF from the keyboard's own pack. [item] is the pack's own, or
+     * the online GIF it was saved from. The pack goes with its last GIF. Null
+     * when there was nothing to remove, or it could not be.
+     */
+    @Synchronized
+    fun removeSaved(item: GifItem): Removed? {
+        val base = root ?: return null
+        val all = savedGifs()
+        val dir = File(base, SAVED_PACK_ID)
+        val gif = if (isSavedItem(item.id)) {
+            val gifId = item.id.removePrefix(SAVED_ITEM_PREFIX).toLongOrNull()
+            all.values.firstOrNull { it.gifId == gifId }
+        } else {
+            GifSaving.key(item)?.let { all[it] }
+        } ?: return null
+        try {
+            editSaved(dir, name = null) { db ->
+                deleteRows(db, gif.gifId)
+                true
+            }
+            // Once no row names it.
+            fileOf(dir, gif.gifId).delete()
+            // By the count just read from the database, so it is really the last.
+            if (readPack(dir)?.gifCount == 0) delete(SAVED_PACK_ID)
+        } catch (_: IOException) {
+            return null
+        } catch (_: SQLException) {
+            return null
+        } finally {
+            savedChanged(base)
+        }
+        return Removed(SAVED_ITEM_PREFIX + gif.gifId, gif.item)
+    }
+
+    private fun deleteRows(db: SQLiteDatabase, gifId: Long) {
+        val row = arrayOf<Any>(gifId)
+        db.execSQL("DELETE FROM saved WHERE gif_id = ?", row)
+        db.execSQL("DELETE FROM gifs WHERE gif_id = ?", row)
+    }
+
+    /** The keyboard's own pack changed: its rows and its size are read again here, not by the panel on the main thread. */
+    private fun savedChanged(base: File) {
+        forgetSaved()
+        cached = scan(base)
+        savedGifs()
+    }
+
+    /** Under the lock [readSaved] reads under, so a slow read cannot put back what it read before a change. */
+    private fun forgetSaved() {
+        synchronized(databases) {
+            close(SAVED_PACK_ID)
+            saved = null
+        }
+    }
+
+    private fun savedGifs(): Map<String, Saved> =
+        saved ?: synchronized(databases) { saved ?: readSaved()?.also { saved = it } }.orEmpty()
+
+    /** Null when the pack is there but cannot be read, which is worth trying again. */
+    private fun readSaved(): Map<String, Saved>? {
+        val base = root ?: return null
+        if (!File(File(base, SAVED_PACK_ID), DATABASE).isFile) return emptyMap()
+        val db = database(SAVED_PACK_ID) ?: return null
+        return runCatching {
+            val rows = LinkedHashMap<String, Saved>()
+            db.rawQuery("SELECT gif_id, origin, item FROM saved", null).use { cursor ->
+                while (cursor.moveToNext()) {
+                    val item = runCatching {
+                        GifItemJson.read(json.parseToJsonElement(cursor.getString(2)) as JsonObject)
+                    }.getOrNull()
+                    rows[cursor.getString(1)] = Saved(cursor.getLong(0), item)
+                }
+            }
+            rows
+        }.getOrNull()
+    }
+
+    /**
+     * Changes the database in [dir] with [edit], all of it or none. [edit]
+     * works on a copy, and answers false to leave everything as it is. Once
+     * the copy and a manifest with the new count are written out in full,
+     * [place] puts the picture in, and then each takes its place in one
+     * rename. The database's comes last: until then, nothing uses the new
+     * picture. [name] is what to call the pack; null keeps what it is called.
+     * Returns what [edit] answered.
+     */
+    private fun editSaved(
+        dir: File,
+        name: String?,
+        place: () -> Unit = {},
+        edit: (SQLiteDatabase) -> Boolean,
+    ): Boolean {
+        val current = File(dir, DATABASE)
+        val work = File(dir, "$DATABASE.part")
+        SQLiteDatabase.deleteDatabase(work)
+        try {
+            if (current.isFile) current.copyTo(work, overwrite = true)
+            val total = SQLiteDatabase.openOrCreateDatabase(work.path, null, keepBroken).use { db ->
+                // No -wal file that would have to move with the database.
+                db.disableWriteAheadLogging()
+                db.beginTransaction()
+                try {
+                    createTables(db)
+                    db.execSQL("CREATE TABLE IF NOT EXISTS saved (gif_id INTEGER PRIMARY KEY, origin TEXT NOT NULL UNIQUE, item TEXT)")
+                    if (!edit(db)) return false
+                    db.setTransactionSuccessful()
+                } finally {
+                    db.endTransaction()
+                }
+                db.rawQuery("SELECT COUNT(*) FROM gifs", null).use { if (it.moveToFirst()) it.getInt(0) else 0 }
+            }
+            val manifest = mapOf(
+                "pack_id" to JsonPrimitive(SAVED_PACK_ID),
+                "name" to JsonPrimitive(name ?: readPack(dir)?.name ?: SAVED_PACK_ID),
+                "gif_count" to JsonPrimitive(total),
+                "own" to JsonPrimitive(true),
+            )
+            val nextManifest = File(dir, "$MANIFEST.part")
+            writeSynced(nextManifest) { it.write(JsonObject(manifest).toString().encodeToByteArray()) }
+            place()
+            move(nextManifest, File(dir, MANIFEST))
+            move(work, current)
+            return true
+        } finally {
+            SQLiteDatabase.deleteDatabase(work)
+        }
+    }
+
+    /** Writes [file] and waits until it is on the disk, so a rename after it can't leave half a file behind. */
+    private fun writeSynced(file: File, write: (OutputStream) -> Unit) {
+        file.outputStream().use { out ->
+            write(out)
+            out.fd.sync()
+        }
+    }
+
+    private fun move(from: File, to: File) {
+        if (!from.renameTo(to)) throw IOException("could not move ${from.name} into place")
+    }
+
+    /**
+     * The id a GIF known by [key] has in the keyboard's own pack. It comes
+     * from the key, so an id never passes to another GIF after a removal, and
+     * a favourite of the old one cannot turn into the new one.
+     */
+    private fun gifIdOf(key: String): Long =
+        MessageDigest.getInstance("SHA-256").digest(key.encodeToByteArray())
+            .take(GIF_ID_BYTES)
+            .fold(0L) { id, byte -> (id shl Byte.SIZE_BITS) or (byte.toLong() and 0xFF) }
+
+    /** The extension for [file] by its first bytes, `gif` or `webp`, or null when it is neither. */
+    private fun pictureType(file: File): String? {
+        val head = ByteArray(TYPE_BYTES)
+        val read = runCatching { file.inputStream().use { it.read(head) } }.getOrDefault(0)
+        fun ascii(from: Int, length: Int) = String(head, from, length, Charsets.US_ASCII)
+        return when {
+            read < TYPE_BYTES -> null
+            ascii(0, 6) == "GIF89a" || ascii(0, 6) == "GIF87a" -> "gif"
+            ascii(0, 4) == "RIFF" && ascii(8, 4) == "WEBP" -> "webp"
+            else -> null
+        }
+    }
+
+    /** The type a pack's [file] is sent as. */
+    fun mimeOf(file: File): String = if (file.extension == "gif") "image/gif" else "image/webp"
+
+    /** Where a GIF being saved is written before it has its place. */
+    private const val PENDING_PICTURE = "picture.part"
+    private const val GIF_ID_BYTES = 6
+    private const val TYPE_BYTES = 12
 
     private fun close(id: String) {
         synchronized(databases) { databases.remove(id)?.close() }
@@ -503,12 +827,20 @@ object OfflineGifPacks {
             val file = File(File(base, id), DATABASE)
             if (!file.isFile) return null
             return runCatching {
-                SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READONLY)
+                SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READONLY, keepBroken)
             }.getOrNull()?.also { databases[id] = it }
         }
     }
 
-    private fun fullFile(packDir: File, gifId: Long, extension: String): File =
+    // In plain digits: a name in the phone's own would not be found again
+    // once its language changed.
+    private fun fullFile(packDir: File, gifId: Long, extension: String): File {
+        val folder = (gifId / 1000).toString().padStart(3, '0')
+        return File(File(File(packDir, "full"), folder), gifId.toString().padStart(6, '0') + "." + extension)
+    }
+
+    /** Where [fullFile] used to put it: in the digits of the phone's language. */
+    private fun localisedFile(packDir: File, gifId: Long, extension: String): File =
         File(File(File(packDir, "full"), "%03d".format(gifId / 1000)), "%06d.%s".format(gifId, extension))
 
     /** The file a GIF of a pack is kept in, whichever extension it came with. */
@@ -517,7 +849,8 @@ object OfflineGifPacks {
             val file = fullFile(packDir, gifId, extension)
             if (file.isFile) return file
         }
-        return fullFile(packDir, gifId, IMAGE_EXTENSIONS.first())
+        return IMAGE_EXTENSIONS.map { localisedFile(packDir, gifId, it) }.firstOrNull { it.isFile }
+            ?: fullFile(packDir, gifId, IMAGE_EXTENSIONS.first())
     }
 
     /**
@@ -535,6 +868,8 @@ object OfflineGifPacks {
             val results = ArrayList<GifItem>()
             perPack += results
             val db = database(pack.id) ?: continue
+            val own = pack.id == SAVED_PACK_ID
+            val online = if (own) savedGifs().values.associate { it.gifId to it.item } else emptyMap()
             val sql = StringBuilder("SELECT gif_id, width, height, search_text FROM gifs")
             val args = ArrayList<String>()
             if (words.isNotEmpty()) {
@@ -548,7 +883,8 @@ object OfflineGifPacks {
                 sql.append(" JOIN categories c ON c.category_id = m.category_id WHERE lower(c.name) = ?)")
                 args += words.joinToString(" ")
             }
-            sql.append(" ORDER BY rowid LIMIT ").append(limit)
+            // The keyboard's own pack shows the GIF saved last first.
+            sql.append(if (own) " ORDER BY created_at DESC, rowid LIMIT " else " ORDER BY rowid LIMIT ").append(limit)
             runCatching {
                 db.rawQuery(sql.toString(), args.toTypedArray()).use { cursor ->
                     while (cursor.moveToNext()) {
@@ -557,14 +893,17 @@ object OfflineGifPacks {
                         val height = cursor.getInt(2)
                         val file = fileOf(File(base, pack.id), gifId)
                         val url = "file://" + file.absolutePath
+                        val from = online[gifId]
                         results += GifItem(
                             id = "$ITEM_PREFIX${pack.id}:$gifId",
                             previewUrl = url,
                             fullUrl = url,
-                            mime = if (file.extension == "gif") "image/gif" else "image/webp",
+                            mime = mimeOf(file),
                             aspectRatio = if (width > 0 && height > 0) width.toFloat() / height else 1f,
                             source = GifSource.OFFLINE,
-                            title = cursor.getString(3).orEmpty().split(' ').take(TITLE_WORDS).joinToString(" "),
+                            title = from?.title?.takeIf { it.isNotBlank() }
+                                ?: cursor.getString(3).orEmpty().split(' ').take(TITLE_WORDS).joinToString(" "),
+                            credit = from?.credit,
                         )
                     }
                 }

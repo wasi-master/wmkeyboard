@@ -1,14 +1,20 @@
 package com.wasimaster.wmkeyboard.core.tools.offlinegif
 
 import android.database.sqlite.SQLiteDatabase
+import com.wasimaster.wmkeyboard.core.tools.GifCredit
+import com.wasimaster.wmkeyboard.core.tools.GifItem
 import com.wasimaster.wmkeyboard.core.tools.GifSource
+import com.wasimaster.wmkeyboard.core.tools.offlinegif.OfflineGifPacks.SaveResult
 import java.io.File
+import java.util.Locale
 import java.util.zip.ZipEntry
 import java.util.zip.ZipFile
 import java.util.zip.ZipOutputStream
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -261,6 +267,294 @@ class OfflineGifPacksTest {
         }
         assertTrue(OfflineGifPacks.import(filesDir, withGif) is OfflineGifPacks.ImportResult.Imported)
         assertEquals("image/gif", OfflineGifPacks.search("wave", 10).single().mime)
+    }
+
+    // ---- GIFs saved one at a time (#1640) ----
+
+    private val savedDir get() = File(filesDir, "gif_packs/${OfflineGifPacks.SAVED_PACK_ID}")
+
+    private fun online(id: String, title: String = "Rotating Earth $id") = GifItem(
+        id = id,
+        previewUrl = "https://example.com/$id-small.gif",
+        fullUrl = "https://example.com/$id.gif",
+        mime = "image/gif",
+        aspectRatio = 1f,
+        source = GifSource.COMMONS,
+        title = title,
+        credit = GifCredit("Someone", "CC BY-SA 4.0", "https://example.com/license", "https://commons.wikimedia.org/wiki/File:$id.gif"),
+    )
+
+    private fun download(bytes: ByteArray = tinyGif) = File(work, "download").apply { writeBytes(bytes) }
+
+    private fun save(item: GifItem, file: File = download()) = OfflineGifPacks.saveGif(filesDir, item, file, "Saved GIFs")
+
+    private fun savedCount() = OfflineGifPacks.packs().single { it.id == OfflineGifPacks.SAVED_PACK_ID }.gifCount
+
+    /** Forgets everything read so far, as a new process would. */
+    private fun restart() {
+        OfflineGifPacks.attach(File(work, "elsewhere"))
+        OfflineGifPacks.attach(filesDir)
+    }
+
+    private fun leftovers() = filesDir.walk().filter { it.name.endsWith(".part") || it.name.contains("-journal") || it.name.contains("-wal") }.toList()
+
+    @Test
+    fun `a saved GIF is found by its title and keeps its credit`() {
+        assertFalse(OfflineGifPacks.hasPacks)
+        assertEquals(SaveResult.SAVED, save(online("1")))
+        assertTrue(OfflineGifPacks.hasPacks)
+        restart()
+        val pack = OfflineGifPacks.packs().single()
+        assertEquals("Saved GIFs", pack.name)
+        assertEquals(1, pack.gifCount)
+        val item = OfflineGifPacks.search("rotating EARTH", 10).single()
+        assertTrue(OfflineGifPacks.isSavedItem(item.id))
+        assertEquals(GifSource.OFFLINE, item.source)
+        assertEquals("image/gif", item.mime)
+        assertEquals(2f, item.aspectRatio)
+        assertEquals("Rotating Earth 1", item.title)
+        assertEquals(online("1").credit, item.credit)
+        assertEquals(tinyGif.toList(), File(java.net.URI(item.fullUrl)).readBytes().toList())
+        assertEquals(setOf("commons:1"), OfflineGifPacks.savedKeys())
+        assertEquals(item.fullUrl, "file://" + OfflineGifPacks.savedFile(online("1"))!!.absolutePath)
+        assertNull(OfflineGifPacks.savedFile(online("2")))
+        assertEquals(emptyList<File>(), leftovers())
+    }
+
+    @Test
+    fun `the same GIF is saved once, and one that may not be saved never is`() {
+        assertEquals(SaveResult.SAVED, save(online("1")))
+        assertEquals(SaveResult.ALREADY_SAVED, save(online("1", title = "Another title")))
+        restart()
+        assertEquals(SaveResult.ALREADY_SAVED, save(online("1")))
+        assertEquals(1, savedCount())
+        assertEquals(1, OfflineGifPacks.search("", 10).size)
+        assertEquals(SaveResult.FAILED, save(online("2").copy(source = GifSource.GIPHY)))
+        assertEquals(SaveResult.FAILED, save(online("2").copy(credit = null)))
+        assertEquals(1, savedCount())
+    }
+
+    @Test
+    fun `what a saved file is comes from its bytes`() {
+        // A lossless WebP, 2 x 1, that its provider called a GIF.
+        val webp = byteArrayOf(
+            0x52, 0x49, 0x46, 0x46, 0x16, 0x00, 0x00, 0x00, 0x57, 0x45, 0x42, 0x50,
+            0x56, 0x50, 0x38, 0x58, 0x0A, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00,
+            0x01, 0x00, 0x00, 0x00, 0x00, 0x00,
+        )
+        assertEquals(SaveResult.SAVED, save(online("1"), download(webp)))
+        assertEquals("image/webp", OfflineGifPacks.search("", 10).single().mime)
+        for (other in listOf("<!DOCTYPE html><html>", "GIF", "\u0000\u0000\u0000\u0018ftypmp42aaaa")) {
+            assertEquals(SaveResult.NOT_A_GIF, save(online("2"), download(other.toByteArray())))
+        }
+        assertEquals(SaveResult.NOT_A_GIF, save(online("2"), File(work, "missing")))
+        assertEquals(1, savedCount())
+    }
+
+    @Test
+    fun `the GIF saved last comes first, beside the packs already there`() {
+        OfflineGifPacks.import(filesDir, pack("discord-there", listOf(Row(1, "earth day", null, animated = true))))
+        val before = File(filesDir, "gif_packs/discord-there").walk().filter { it.isFile }.associate { it.name to it.readBytes().toList() }
+        assertEquals(SaveResult.SAVED, save(online("1")))
+        Thread.sleep(5)
+        assertEquals(SaveResult.SAVED, save(online("2")))
+        val saved = OfflineGifPacks.search("earth", 10).filter { OfflineGifPacks.isSavedItem(it.id) }
+        assertEquals(listOf("Rotating Earth 2", "Rotating Earth 1"), saved.map { it.title })
+        assertEquals(3, OfflineGifPacks.search("earth", 10).size)
+        val after = File(filesDir, "gif_packs/discord-there").walk().filter { it.isFile }.associate { it.name to it.readBytes().toList() }
+        assertEquals(before, after)
+    }
+
+    @Test
+    fun `no space saves nothing and leaves what is there`() {
+        assertEquals(SaveResult.SAVED, save(online("1")))
+        assertTrue(OfflineGifPacks.roomForGif(filesDir) > 0)
+        ShadowStatFs.registerStats(File(filesDir, "gif_packs"), 1_000_000, 10, 10)
+        assertEquals(0, OfflineGifPacks.roomForGif(filesDir))
+        assertEquals(SaveResult.NO_SPACE, save(online("2")))
+        assertEquals(setOf("commons:1"), OfflineGifPacks.savedKeys())
+        assertEquals(1, OfflineGifPacks.search("", 10).size)
+    }
+
+    @Test
+    fun `a save that cannot be written leaves what is there`() {
+        assertEquals(SaveResult.SAVED, save(online("1")))
+        val database = File(savedDir, "pack.db").readBytes().toList()
+        val manifest = File(savedDir, "manifest.json").readText()
+        // A folder where the new manifest has to be written.
+        val blocked = File(savedDir, "manifest.json.part").apply { mkdirs() }
+        assertEquals(SaveResult.FAILED, save(online("2")))
+        assertEquals(database, File(savedDir, "pack.db").readBytes().toList())
+        assertEquals(manifest, File(savedDir, "manifest.json").readText())
+        assertEquals(1, File(savedDir, "full").walk().count { it.isFile })
+        restart()
+        assertEquals(setOf("commons:1"), OfflineGifPacks.savedKeys())
+        blocked.delete()
+        assertEquals(SaveResult.SAVED, save(online("2")))
+        assertEquals(2, savedCount())
+    }
+
+    @Test
+    fun `what an interrupted save left behind does no harm`() {
+        assertEquals(SaveResult.SAVED, save(online("1")))
+        File(savedDir, "pack.db.part").writeText("half a database")
+        File(savedDir, "picture.part").writeText("half a picture")
+        File(savedDir, "manifest.json.part").writeText("{")
+        restart()
+        assertEquals(1, OfflineGifPacks.search("", 10).size)
+        assertEquals(SaveResult.SAVED, save(online("2")))
+        assertEquals(setOf("commons:1", "commons:2"), OfflineGifPacks.savedKeys())
+        assertEquals(emptyList<File>(), leftovers())
+        // And a first save cut short is not a pack.
+        OfflineGifPacks.delete(OfflineGifPacks.SAVED_PACK_ID)
+        File(filesDir, "gif_packs/.${OfflineGifPacks.SAVED_PACK_ID}.part/full").mkdirs()
+        restart()
+        assertFalse(OfflineGifPacks.hasPacks)
+        assertEquals(SaveResult.SAVED, save(online("1")))
+        assertEquals(1, savedCount())
+    }
+
+    @Test
+    fun `a broken database is never replaced by an empty one`() {
+        assertEquals(SaveResult.SAVED, save(online("1")))
+        val broken = ByteArray(4096) { 7 }
+        OfflineGifPacks.releaseDatabases()
+        // Read already, so it is the save that meets the broken file.
+        File(savedDir, "pack.db").writeBytes(broken)
+        assertEquals(SaveResult.FAILED, save(online("2")))
+        assertEquals(1, File(savedDir, "full").walk().count { it.isFile })
+        // Nor is it deleted by the search that cannot read it.
+        assertEquals(emptyList<GifItem>(), OfflineGifPacks.search("", 10))
+        assertEquals(broken.toList(), File(savedDir, "pack.db").readBytes().toList())
+    }
+
+    @Test
+    fun `a pack's id can't be a path out of its folder`() {
+        val bystander = File(filesDir, "keep.txt").apply { writeText("mine") }
+        for (id in listOf("..", ".", ".hidden")) {
+            val zip = pack("odd", listOf(Row(1, "wave", null, animated = true))).let { made ->
+                val renamed = File(work, "renamed.zip")
+                ZipOutputStream(renamed.outputStream()).use { out ->
+                    ZipFile(made).use { source ->
+                        for (entry in source.entries()) {
+                            out.putNextEntry(ZipEntry(entry.name))
+                            if (entry.name == "manifest.json") {
+                                out.write("""{"pack_id":"$id","name":"Odd","gif_count":1}""".toByteArray())
+                            } else {
+                                source.getInputStream(entry).use { it.copyTo(out) }
+                            }
+                        }
+                    }
+                }
+                renamed
+            }
+            assertEquals(OfflineGifPacks.ImportResult.NotAPack, OfflineGifPacks.import(filesDir, zip))
+            OfflineGifPacks.delete(id)
+        }
+        assertEquals("mine", bystander.readText())
+    }
+
+    @Test
+    fun `a GIF whose file went missing can be saved again`() {
+        assertEquals(SaveResult.SAVED, save(online("1")))
+        assertTrue(OfflineGifPacks.savedFile(online("1"))!!.delete())
+        assertEquals(SaveResult.SAVED, save(online("1")))
+        assertEquals(1, savedCount())
+        assertNotNull(OfflineGifPacks.savedFile(online("1")))
+    }
+
+    @Test
+    fun `a saved GIF can be removed from either side, and the pack goes with the last`() {
+        for (id in listOf("1", "2", "3")) assertEquals(SaveResult.SAVED, save(online(id)))
+        val file = OfflineGifPacks.savedFile(online("1"))!!
+        val first = OfflineGifPacks.removeSaved(online("1"))!!
+        assertEquals(online("1"), first.item)
+        assertTrue(OfflineGifPacks.isSavedItem(first.itemId))
+        assertFalse(file.exists())
+        assertNull(OfflineGifPacks.removeSaved(online("1")))
+        assertEquals(2, savedCount())
+        restart()
+        assertEquals("Saved GIFs", OfflineGifPacks.packs().single().name)
+
+        val shown = OfflineGifPacks.search("earth 2", 10).single()
+        val second = OfflineGifPacks.removeSaved(shown)!!
+        assertEquals(shown.id, second.itemId)
+        assertEquals(online("2"), second.item)
+        assertEquals(setOf("commons:3"), OfflineGifPacks.savedKeys())
+
+        assertNotNull(OfflineGifPacks.removeSaved(online("3")))
+        assertFalse(OfflineGifPacks.hasPacks)
+        assertFalse(savedDir.exists())
+        assertEquals(emptySet<String>(), OfflineGifPacks.savedKeys())
+        // Saved again, it has the id it had; another GIF never gets it.
+        assertEquals(SaveResult.SAVED, save(online("4")))
+        assertEquals(SaveResult.SAVED, save(online("1")))
+        assertEquals(first.itemId, OfflineGifPacks.search("earth 1", 10).single().id)
+    }
+
+    @Test
+    fun `a saved GIF this version cannot read still counts, shows and can be removed`() {
+        for (id in listOf("1", "2", "3")) assertEquals(SaveResult.SAVED, save(online(id)))
+        OfflineGifPacks.releaseDatabases()
+        SQLiteDatabase.openOrCreateDatabase(File(savedDir, "pack.db"), null).use { db ->
+            db.execSQL("UPDATE saved SET item = replace(item, 'COMMONS', 'SOMETHING_NEWER') WHERE origin = 'commons:1'")
+            db.execSQL("UPDATE saved SET item = 'not json' WHERE origin = 'commons:2'")
+        }
+        restart()
+        assertEquals(setOf("commons:1", "commons:2", "commons:3"), OfflineGifPacks.savedKeys())
+        assertEquals(SaveResult.ALREADY_SAVED, save(online("1")))
+        // The only one it can read goes; the two it cannot stay.
+        assertEquals(online("3"), OfflineGifPacks.removeSaved(online("3"))!!.item)
+        assertEquals(2, savedCount())
+        val shown = OfflineGifPacks.search("", 10)
+        assertEquals(2, shown.count { File(java.net.URI(it.fullUrl)).isFile })
+        assertNull(OfflineGifPacks.removeSaved(shown[0])!!.item)
+        assertEquals(1, savedCount())
+        assertNotNull(OfflineGifPacks.removeSaved(shown[1]))
+        assertFalse(savedDir.exists())
+    }
+
+    @Test
+    fun `no import can replace the saved GIFs`() {
+        assertEquals(SaveResult.SAVED, save(online("1")))
+        val same = pack(OfflineGifPacks.SAVED_PACK_ID, listOf(Row(1, "other", null, animated = true)))
+        assertEquals(OfflineGifPacks.ImportResult.NotAPack, OfflineGifPacks.import(filesDir, same))
+        val picture = OfflineGifPacks.ImageSource("one.gif", tinyGif.size.toLong()) { tinyGif.inputStream() }
+        for (append in listOf(true, false)) {
+            assertEquals(
+                OfflineGifPacks.ImportResult.NotAPack,
+                OfflineGifPacks.importImages(filesDir, OfflineGifPacks.SAVED_PACK_ID, "Mine", listOf(picture), append),
+            )
+        }
+        assertFalse(OfflineGifPacks.ownPackId(OfflineGifPacks.SAVED_PACK_ID) == OfflineGifPacks.SAVED_PACK_ID)
+        assertEquals(setOf("commons:1"), OfflineGifPacks.savedKeys())
+        assertEquals(1, savedCount())
+    }
+
+    @Test
+    fun `a pack's files are found whatever the phone's language counts in`() {
+        val zip = pack("discord-digits", listOf(Row(1042, "wave", null, animated = true)))
+        val arabic = Locale.forLanguageTag("ar-EG-u-nu-arab")
+        val before = Locale.getDefault()
+        try {
+            Locale.setDefault(arabic)
+            OfflineGifPacks.import(filesDir, zip)
+            assertEquals(SaveResult.SAVED, save(online("1")))
+            Locale.setDefault(Locale.ENGLISH)
+            restart()
+            assertEquals(2, OfflineGifPacks.search("", 10).count { File(java.net.URI(it.fullUrl)).isFile })
+
+            // Imported before names were in plain digits, a pack still shows in the language it was imported in.
+            val plain = File(filesDir, "gif_packs/discord-digits/full/001/001042.webp")
+            val localised = File(filesDir, "gif_packs/discord-digits/full/%03d/%06d.webp".format(arabic, 1, 1042))
+            assertFalse(plain == localised)
+            localised.parentFile!!.mkdirs()
+            assertTrue(plain.renameTo(localised))
+            Locale.setDefault(arabic)
+            assertEquals("file://" + localised.absolutePath, OfflineGifPacks.search("wave", 10).single().fullUrl)
+        } finally {
+            Locale.setDefault(before)
+        }
     }
 
     private fun ids(items: List<com.wasimaster.wmkeyboard.core.tools.GifItem>) =

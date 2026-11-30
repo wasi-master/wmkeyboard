@@ -313,6 +313,49 @@ class SelfHostedClientsTest {
     }
 
     @Test
+    fun `commons gives each gif its author, licence and page`() {
+        val body = """
+            {"query":{"pages":[
+              {"pageid":6320045,"index":1,"title":"File:Thai cat.gif","imageinfo":[{
+                "width":200,"height":100,"mime":"image/gif",
+                "url":"https://upload.wikimedia.org/wikipedia/commons/b/b8/Thai_cat.gif?utm_source=commons.wikimedia.org",
+                "descriptionurl":"https://commons.wikimedia.org/wiki/File:Thai_cat.gif",
+                "extmetadata":{
+                  "Artist":{"value":"<a href=\"//commons.wikimedia.org/wiki/User:Someone\">Someone</a>"},
+                  "Credit":{"value":"<span>Own work</span>"},
+                  "LicenseShortName":{"value":"CC BY-SA 3.0"},
+                  "LicenseUrl":{"value":"https://creativecommons.org/licenses/by-sa/3.0"}}}]},
+              {"pageid":8,"index":2,"title":"File:Asked.gif","imageinfo":[{
+                "url":"https://upload.wikimedia.org/wikipedia/commons/a/a1/Asked.gif",
+                "descriptionurl":"https://commons.wikimedia.org/wiki/File:Asked.gif",
+                "extmetadata":{
+                  "Artist":{"value":"Someone"},
+                  "Attribution":{"value":"Someone, The Archive"},
+                  "LicenseShortName":{"value":"CC BY 4.0"}}}]},
+              {"pageid":9,"index":3,"title":"File:Odd.gif","imageinfo":[{
+                "url":"https://u.example/Odd.gif",
+                "descriptionurl":"https://wiki.example/wiki/File:Odd.gif",
+                "extmetadata":{"Artist":{"value":["a","b"]}}}]}
+            ]}}
+        """.trimIndent()
+        val gifs = CommonsClient.parseGifs(body)
+        assertEquals(
+            GifCredit(
+                author = "Someone",
+                license = "CC BY-SA 3.0",
+                licenseUrl = "https://creativecommons.org/licenses/by-sa/3.0",
+                pageUrl = "https://commons.wikimedia.org/wiki/File:Thai_cat.gif",
+            ),
+            gifs[0].credit,
+        )
+        assertEquals("Someone, The Archive", gifs[1].credit?.author)
+        // Metadata in a shape nobody expected leaves the result in the grid, without its credit.
+        assertEquals("9", gifs[2].id)
+        assertNull(gifs[2].credit)
+        assertEquals(listOf(true, true, false), gifs.map { GifSaving.allowed(it) })
+    }
+
+    @Test
     fun `commons keeps the relevance order the generator reported`() {
         // The array order is not the ranking; `index` is.
         val body = """

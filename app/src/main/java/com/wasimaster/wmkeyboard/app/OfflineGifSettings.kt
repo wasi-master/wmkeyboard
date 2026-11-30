@@ -1,5 +1,6 @@
 package com.wasimaster.wmkeyboard.app
 
+import android.content.Context
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Delete
@@ -17,7 +18,15 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.wasimaster.wmkeyboard.R
+import com.wasimaster.wmkeyboard.core.netlog.OfflineBuild
+import com.wasimaster.wmkeyboard.core.settings.SettingsDefaults
+import com.wasimaster.wmkeyboard.core.settings.SettingsRepository
+import com.wasimaster.wmkeyboard.core.tools.GifCollections
 import com.wasimaster.wmkeyboard.core.tools.offlinegif.OfflineGifPacks
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * The GIF tool's packs on the device: CleverKeys' offline GIF packs and packs
@@ -79,6 +88,32 @@ internal fun OfflineGifPacksGroup() {
                 gifPictures = true,
                 onImported = { packs = OfflineGifPacks.packs() },
             )
+        }
+    }
+}
+
+/**
+ * Whether a new favourite also goes into the offline GIFs (#1640). Turning it
+ * off ends the wait of those still to be downloaded, and removes nothing.
+ */
+internal fun SettingsGroupScope.favouritesToOfflineGifsRow(
+    context: Context,
+    repository: SettingsRepository,
+    settings: LiveSettings,
+    scope: CoroutineScope,
+) {
+    item(visible = !OfflineBuild.isThisBuild, level = SettingLevel.ADVANCED, waitsOnSetting = false) {
+        ToggleSetting(
+            R.string.tooldetail_gif_favourites_to_offline_title,
+            stringResource(R.string.tooldetail_gif_favourites_to_offline_subtitle),
+            settings.watch { it.gif.favouritesToOfflineGifs },
+            info = stringResource(R.string.tooldetail_gif_favourites_to_offline_info),
+            default = SettingsDefaults.gif.favouritesToOfflineGifs,
+        ) { on ->
+            scope.launch {
+                repository.setGifFavouritesToOfflineGifs(on)
+                if (!on) withContext(Dispatchers.IO) { GifCollections.get(context).clearWantedOffline() }
+            }
         }
     }
 }

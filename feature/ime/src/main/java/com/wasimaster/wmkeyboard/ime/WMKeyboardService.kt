@@ -627,7 +627,11 @@ import com.wasimaster.wmkeyboard.core.grammar.LanguageToolLanguages
 import com.wasimaster.wmkeyboard.core.settings.GrammarCategory
 import com.wasimaster.wmkeyboard.core.settings.GrammarDialect
 import com.wasimaster.wmkeyboard.core.settings.GrammarLintKind
+import com.wasimaster.wmkeyboard.core.tools.GifSaving
 import com.wasimaster.wmkeyboard.core.tools.GifSource
+import com.wasimaster.wmkeyboard.core.tools.OfflineGifAction
+import com.wasimaster.wmkeyboard.core.tools.offlinegif.OfflineGifPacks
+import com.wasimaster.wmkeyboard.core.tools.offlinegif.OfflineGifPacks.SaveResult
 import com.wasimaster.wmkeyboard.core.tools.LinkPreviewClient
 import com.wasimaster.wmkeyboard.core.tools.GifSources
 import com.wasimaster.wmkeyboard.core.tools.CommonsClient
@@ -7996,7 +8000,7 @@ open class WMKeyboardService : InputMethodService() {
                 onGifCategorySelect = ::onGifCategorySelect,
                 onMediaLongPress = ::onMediaLongPress,
                 onStickerPackFilter = ::onStickerPackFilter,
-                onStickerSaveToPack = ::onStickerSaveToPack,
+                onStickerSaveToPack = ::onMediaSaveToPack,
                 onGifFavouriteToggle = ::onGifFavouriteToggle,
                 onMediaCopy = ::onMediaCopy,
                 onMediaReport = ::onMediaReport,
@@ -11510,11 +11514,7 @@ open class WMKeyboardService : InputMethodService() {
                 mediaSearchActive = it.mediaSearchActive &&
                     (restarting || (it.boxSearchPanel != null && it.panel == PanelMode.NONE)),
                 mediaQuery = if (restarting) it.mediaQuery else it.boxSearchQuery(panelLayoutPersists(it)) ?: "",
-                mediaDownload = it.mediaDownload.copy(
-                    mediaDownloadingId = null,
-                    mediaDownloadProgress = null,
-                    mediaQueue = if (restarting) it.mediaQueue else emptyList(),
-                ),
+                mediaDownload = it.mediaDownload.stopped(keepQueue = restarting),
                 launcherDetail = null,
                 // An app folder's name box is per field like the toolbox's;
                 // the open folder itself stays, as the grid does.
@@ -41064,7 +41064,7 @@ open class WMKeyboardService : InputMethodService() {
                 mediaSearchActive = next == PanelMode.TRANSLATE || next == PanelMode.QR_GEN ||
                     (next == PanelMode.WEB_SEARCH && keptSearchQuery(it) == null && it.toolPrefill !is ToolPrefill.Lookup) ||
                     (next == PanelMode.WIKIPEDIA && it.wiki !is WikiUi.Article && it.wiki !is WikiUi.SearchResults),
-                mediaDownload = it.mediaDownload.copy(mediaDownloadingId = null, mediaDownloadProgress = null),
+                mediaDownload = it.mediaDownload.stopped(keepQueue = true),
                 stickerPacks = stickerPackStore.packs(),
                 stickerPackId = null,
                 gifFavouriteIds = if (next == PanelMode.GIF) gifCollections.favouriteIds() else it.gifFavouriteIds,
@@ -53725,6 +53725,7 @@ open class WMKeyboardService : InputMethodService() {
         val state = _uiState.value
         val sticker = state.panel == PanelMode.STICKER
         if (!sticker && state.panel != PanelMode.GIF) return
+        if (!sticker) serviceScope.launch { publishSavedGifs() }
         val settings = state.settings
         // The Text chip has a filter row of its own and nothing to ask.
         if (sticker && settings.gif.dynamic.enabled &&
@@ -53906,6 +53907,7 @@ open class WMKeyboardService : InputMethodService() {
      * waits for the search's own prompt rather than raising a second one.
      */
     private fun saveFavouriteCopies() {
+        saveWantedOffline()
         if (!_uiState.value.settings.gif.favouritesOffline) return
         if (gifCopyJob?.isActive == true) return
         if (dataSaverStatus.decide(MeteredFeature.MEDIA_SEARCH) != MeteredDecision.ALLOWED) return
@@ -53927,16 +53929,176 @@ open class WMKeyboardService : InputMethodService() {
         }
     }
 
+    /** The one run of [saveWantedOffline] at a time. */
+    private var gifWantedJob: Job? = null
+
+    private val offlineGifSaver by lazy {
+        OfflineGifSaver(filesDir, cacheDir, gifCollections) { getString(R.string.ime_service_gif_offline_pack_name) }
+    }
+
+    /**
+     * Whether favourites may download into the offline GIFs now. Asked before
+     * each one, so the run stops after the GIF it is on once the panel or the
+     * keyboard closes, the network changes or the setting goes off. The rest
+     * wait for the next favourite, or for Favourites to be opened.
+     */
+    private fun maySaveWantedOffline(): Boolean {
+        val state = _uiState.value
+        return state.settings.gif.favouritesToOfflineGifs && state.panel == PanelMode.GIF && isInputViewShown &&
+            InternetPermission.granted &&
+            dataSaverStatus.decide(MeteredFeature.MEDIA_SEARCH) == MeteredDecision.ALLOWED
+    }
+
+    /**
+     * Saves the favourites that wait for it among the offline GIFs (#1640).
+     * Quiet like [saveFavouriteCopies], except that a full phone is said.
+     * Data saving decides as it does there.
+     */
+    private fun saveWantedOffline() {
+        if (gifWantedJob?.isActive == true || !maySaveWantedOffline()) return
+        gifWantedJob = serviceScope.launch {
+            val tried = HashSet<String>()
+            var saved = false
+            while (maySaveWantedOffline()) {
+                // Read again each time: another may have been added meanwhile.
+                val item = withContext(Dispatchers.IO) { gifCollections.wantedOffline() }
+                    .firstOrNull { tried.add(it.id) } ?: break
+                val result = withContext(Dispatchers.IO) { saveOneWantedOffline(item) }
+                if (result == SaveResult.SAVED) saved = true
+                if (result == SaveResult.NO_SPACE) {
+                    toast(R.string.ime_service_gif_offline_no_space_toast)
+                    break
+                }
+            }
+            if (!saved) return@launch
+            publishSavedGifs()
+            val state = _uiState.value
+            if (state.panel == PanelMode.GIF && state.mediaCategory == MediaCategories.FAVOURITES) {
+                val items = withContext(Dispatchers.IO) { gifCollections.favourites() }
+                showGifItems(MediaCategories.FAVOURITES, items)
+            }
+        }
+    }
+
+    /** Blocking; call on an IO dispatcher. One taken out of the favourites meanwhile is not saved. */
+    private fun saveOneWantedOffline(item: GifItem): SaveResult {
+        val result = offlineGifSaver.save(item) { gifCollections.isWantedOffline(item.id) }
+        when (result) {
+            SaveResult.SAVED, SaveResult.ALREADY_SAVED, SaveResult.NOT_A_GIF -> gifCollections.doneOffline(item.id)
+            // Tried again the next time.
+            SaveResult.NO_SPACE, SaveResult.FAILED -> Unit
+        }
+        return result
+    }
+
+    /** Puts [items] in the GIF grid, if it still shows [category]. */
+    private fun showGifItems(category: String, items: List<GifItem>) {
+        _uiState.update {
+            if (it.panel == PanelMode.GIF && it.mediaCategory == category) it.copy(gif = MediaUi.Ready(items, "")) else it
+        }
+    }
+
+    /** Tells the panel which GIFs are saved, for the long-press menu and for the Offline chip to come and go. */
+    private suspend fun publishSavedGifs() {
+        showSavedGifs(withContext(Dispatchers.IO) { OfflineGifPacks.savedKeys() })
+    }
+
+    private fun showSavedGifs(saved: Set<String>) {
+        _uiState.update {
+            if (it.savedGifs == saved) it else it.copy(mediaDownload = it.mediaDownload.copy(savedGifs = saved))
+        }
+    }
+
+    /**
+     * "Save to a pack" on the long-press menu: a sticker goes into pack
+     * [packId], and a GIF into the offline GIFs or back out of them (#1640).
+     */
+    fun onMediaSaveToPack(item: GifItem, packId: String?) {
+        if (_uiState.value.panel == PanelMode.GIF) onGifOfflineToggle(item) else onStickerSaveToPack(item, packId)
+    }
+
+    /** "Add to offline GIFs" or "Remove from offline GIFs" on a GIF's long-press menu. */
+    private fun onGifOfflineToggle(item: GifItem) {
+        // The download below is marked at once, so a second tap ends here.
+        if (_uiState.value.mediaDownloadingId != null) return
+        val action = GifSaving.action(item, _uiState.value.savedGifs, online = InternetPermission.granted)
+        vibrate()
+        onMediaActionDismiss()
+        when (action) {
+            OfflineGifAction.ADD -> addOfflineGif(item)
+            OfflineGifAction.REMOVE -> removeOfflineGif(item)
+            null -> Unit
+        }
+    }
+
+    /** Downloads [item] with its cell's spinner over it, and saves it. A save goes on if the panel closes. */
+    private fun addOfflineGif(item: GifItem) {
+        startMediaDownload(item.id)
+        mediaInsertJob = serviceScope.launch {
+            val result = withContext(Dispatchers.IO) { offlineGifSaver.save(item, onProgress = ::publishMediaProgress) }
+            // Another download may be the one spinning, if the panel closed meanwhile.
+            if (_uiState.value.mediaDownloadingId == item.id) endMediaDownload()
+            publishSavedGifs()
+            toast(
+                when (result) {
+                    SaveResult.SAVED -> if (offlineGifsShow()) {
+                        R.string.ime_service_gif_offline_added_toast
+                    } else {
+                        R.string.ime_service_gif_offline_added_hidden_toast
+                    }
+                    SaveResult.ALREADY_SAVED -> R.string.ime_service_gif_offline_already_toast
+                    SaveResult.NO_SPACE -> R.string.ime_service_gif_offline_no_space_toast
+                    SaveResult.NOT_A_GIF -> R.string.ime_service_gif_offline_not_gif_toast
+                    SaveResult.FAILED -> R.string.ime_service_gif_offline_failed_toast
+                },
+            )
+        }
+    }
+
+    /** Whether the offline GIFs are on the GIF list, so a saved one can be found there. */
+    private fun offlineGifsShow(): Boolean =
+        MediaProviders.targets(_uiState.value.settings, sticker = false).any { it.source == GifSource.OFFLINE }
+
+    private fun removeOfflineGif(item: GifItem) {
+        serviceScope.launch {
+            val removed = withContext(Dispatchers.IO) {
+                OfflineGifPacks.removeSaved(item)?.also { gone ->
+                    gone.item?.let { gifCollections.offlineRemoved(gone.itemId, it) }
+                }
+            }
+            val ids = withContext(Dispatchers.IO) { gifCollections.favouriteIds() }
+            showFavouriteIds(ids)
+            publishSavedGifs()
+            toast(
+                if (removed != null) R.string.ime_service_gif_offline_removed_toast else R.string.ime_service_gif_offline_remove_failed_toast,
+            )
+            // Off the grid there and then, where the grid shows its file.
+            val state = _uiState.value
+            val category = state.mediaCategory?.takeIf { MediaCategories.isCollection(it) }
+            if (state.panel != PanelMode.GIF) return@launch
+            if (category != null) {
+                showGifCollection(category)
+            } else if ((state.gif as? MediaUi.Ready)?.items?.any { it.source == GifSource.OFFLINE } == true) {
+                refreshMedia(state.mediaQuery.trim())
+            }
+        }
+    }
+
+    private fun showFavouriteIds(ids: Set<String>) {
+        _uiState.update { if (it.gifFavouriteIds == ids) it else it.copy(gifFavouriteIds = ids) }
+    }
+
     /**
      * "Add to favourites" or "Remove from favourites" on a GIF's long-press
      * menu (#597). Taking one out while the favourites are showing takes it
-     * off the grid there and then.
+     * off the grid there and then, and leaves the offline GIFs alone.
      */
     fun onGifFavouriteToggle(item: GifItem) {
         vibrate()
         _uiState.update { it.copy(mediaAction = null) }
+        val saveOffline = _uiState.value.settings.gif.favouritesToOfflineGifs
         serviceScope.launch {
-            val added = withContext(Dispatchers.IO) { gifCollections.toggleFavourite(item) }
+            val added = withContext(Dispatchers.IO) { gifCollections.toggleFavourite(item, saveOffline) }
             val ids = withContext(Dispatchers.IO) { gifCollections.favouriteIds() }
             _uiState.update { it.copy(gifFavouriteIds = ids) }
             Toast.makeText(

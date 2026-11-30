@@ -256,6 +256,18 @@
     <string name="ime_service_sticker_saved_toast">Saved to your stickers</string>
     <string name="ime_service_gif_favourite_added_toast">Added to favourites</string>
     <string name="ime_service_gif_favourite_removed_toast">Removed from favourites</string>
+    <!-- The offline GIF pack that GIFs saved from the GIF panel go into. -->
+    <string name="ime_service_gif_offline_pack_name">Saved GIFs</string>
+    <string name="ime_service_gif_offline_added_toast">Added to offline GIFs</string>
+    <!-- Saved, but the user has the offline GIFs turned off in the GIF tool's provider list. -->
+    <string name="ime_service_gif_offline_added_hidden_toast">Added to offline GIFs. To see them, turn on Offline GIF packs in the GIF providers.</string>
+    <string name="ime_service_gif_offline_already_toast">This GIF is already in offline GIFs</string>
+    <string name="ime_service_gif_offline_removed_toast">Removed from offline GIFs</string>
+    <string name="ime_service_gif_offline_remove_failed_toast">The keyboard cannot remove this GIF</string>
+    <string name="ime_service_gif_offline_no_space_toast">Not enough free space to add this GIF to offline GIFs</string>
+    <!-- The file that came back is not a GIF or a WebP picture. -->
+    <string name="ime_service_gif_offline_not_gif_toast">This file is not a GIF, so it cannot be added</string>
+    <string name="ime_service_gif_offline_failed_toast">The keyboard cannot add this GIF. Check your connection, then try again.</string>
     <string name="ime_service_sticker_pack_full_toast">That pack is full</string>
     <string name="ime_service_sticker_pack_missing_toast">That pack is gone</string>
     <string name="ime_service_sticker_save_error_toast">The keyboard cannot save that sticker</string>

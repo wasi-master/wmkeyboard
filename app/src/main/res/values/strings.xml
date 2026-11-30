@@ -250,7 +250,7 @@
     <string name="offline_import_storage_title">Import downloaded files</string>
     <string name="offline_import_storage_subtitle">Language packs, interface languages, feature libraries, voice and AI models, text recognition data and GIF packs, fetched on another device</string>
     <string name="offline_gifs_group">Offline GIF packs</string>
-    <string name="offline_gifs_info">GIF packs kept on the phone and shown under Offline in the GIF panel. They need no internet and no API key. A pack can be one of CleverKeys\' offline GIF packs (the Discord community packs carry animated GIFs; the thumbnail packs hold only still previews and are not imported), or your own GIF and WebP files: import a zip of them and it becomes a pack named after the zip, with each folder in it as a category. GIF files picked on their own join a pack called My GIFs.</string>
+    <string name="offline_gifs_info">GIF packs kept on the phone and shown under Offline in the GIF panel. They need no internet and no API key. A pack can be one of CleverKeys\' offline GIF packs (the Discord community packs carry animated GIFs; the thumbnail packs hold only still previews and are not imported), or your own GIF and WebP files: import a zip of them and it becomes a pack named after the zip, with each folder in it as a category. GIF files picked on their own join a pack called My GIFs. GIFs you add from the GIF panel go into a pack called Saved GIFs.</string>
     <plurals name="offline_gifs_pack_detail">
         <item quantity="one">%1$d GIF, %2$s</item>
         <item quantity="other">%1$d GIFs, %2$s</item>
@@ -262,6 +262,6 @@
     <string name="storage_gif_packs_title">GIF packs</string>
     <string name="storage_yomichan_title">Imported dictionaries</string>
     <string name="storage_yomichan_subtitle">Yomichan and Yomitan dictionaries you imported for the Dictionary tool and Look up</string>
-    <string name="storage_gif_packs_subtitle">Offline GIF packs you imported for the GIF panel</string>
+    <string name="storage_gif_packs_subtitle">Offline GIF packs you imported, and the GIFs you saved from the GIF panel</string>
     <string name="file_picker_missing">This phone has no app for picking files. Turn on or install the Files app, then try again.</string>
 </resources>

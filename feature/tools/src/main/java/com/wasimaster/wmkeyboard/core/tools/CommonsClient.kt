@@ -3,6 +3,7 @@ package com.wasimaster.wmkeyboard.core.tools
 import com.wasimaster.wmkeyboard.core.netlog.NetLog
 import com.wasimaster.wmkeyboard.core.netlog.NetSource
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -99,6 +100,19 @@ object CommonsClient {
             thumbWidth = GIF_THUMB_WIDTH,
         )
         return parseGifs(ToolHttp.get(url, source = NetSource.GIF, route = NetLog.pathOf(apiUrl(endpoint))))
+    }
+
+    /**
+     * The author, licence and page of the file with page id [id] on Wikimedia
+     * Commons itself, for a GIF stored before results carried them. Null when
+     * Commons has no such file. Blocking; call on an IO dispatcher. Throws on
+     * failure.
+     */
+    fun credit(id: String): GifCredit? {
+        val url = DEFAULT_API + "?action=query&format=json&formatversion=2&pageids=${ToolHttp.encode(id)}" +
+            "&prop=imageinfo&iiprop=url%7Cmime%7Csize%7Cextmetadata"
+        val body = ToolHttp.get(url, source = NetSource.GIF, route = NetLog.pathOf(DEFAULT_API))
+        return parseGifs(body).firstOrNull { it.id == id }?.credit
     }
 
     /**
@@ -213,6 +227,24 @@ object CommonsClient {
             aspectRatio = if (width > 0 && height > 0) width.toFloat() / height else 1f,
             source = GifSource.COMMONS,
             title = titleOf(page),
+            // A field in a shape this does not know costs the credit, not the search.
+            credit = runCatching { creditOf(info) }.getOrNull(),
+        )
+    }
+
+    /**
+     * What a file's licence asks to be kept with it. `Attribution` is the
+     * credit line its author asked for, so it comes before the author's name.
+     * `Credit` is where the file came from rather than who made it.
+     */
+    private fun creditOf(info: JsonObject): GifCredit? {
+        val page = info["descriptionurl"]?.jsonPrimitive?.content?.takeIf { it.isNotBlank() } ?: return null
+        val meta = info["extmetadata"] as? JsonObject
+        return GifCredit(
+            author = meta.text("Attribution").ifBlank { meta.text("Artist") },
+            license = meta.text("LicenseShortName"),
+            licenseUrl = meta.raw("LicenseUrl"),
+            pageUrl = page,
         )
     }
 

@@ -1665,6 +1665,9 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Ratio clamping — Cells clamped to 0.5–2.6 so one banner cannot flatten its row
   - Long-press menu `RARE` — Copy to clipboard, or Report — which opens a mail draft naming provider, query, id and URL.
     - Nothing sent from the keyboard — The report lands in the mail app as an editable draft
+    - Add to offline GIFs — Saves a Wikimedia Commons GIF once, in a Saved GIFs pack in the Offline grid, with its title, author, licence and page; the same row removes it (#1640)
+    - Only where copies are plainly allowed — `GifSaving` leaves out KLIPY and GIPHY, whose developer rules forbid keeping copies, and sources that don't clearly say
+  - Add favourites to offline GIFs — Does the same for each new Commons favourite; off by default, waits for data saving, and never removes anything (#1640)
   - Content filter `uncommon` — Off/Low/Medium/High mapped onto each provider's own rating; Medium default. Shared with stickers.
   - 30-file media cache `uncommon` — Re-picking the same GIF skips the download; older files pruned on every write.
 - **Sticker tool** — Same two providers plus a local tab for the user's own packs.

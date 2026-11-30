@@ -3892,7 +3892,24 @@ data class MediaDownloadUi(
      * (`ProviderEntry.key`). Blank, or a row since removed, is the first chip.
      */
     val mediaProvider: String = "",
-)
+    /**
+     * The GIFs saved one at a time among the offline GIFs, as
+     * [com.wasimaster.wmkeyboard.core.tools.GifSaving.key] has them, for the
+     * long-press menu to know one it can remove (#1640).
+     */
+    val savedGifs: Set<String> = emptySet(),
+) {
+    /**
+     * Nothing spinning any more, and nothing waiting unless [keepQueue]. Here
+     * rather than as a copy where it is used, so that a field added here adds
+     * no argument to the keyboard's largest methods.
+     */
+    fun stopped(keepQueue: Boolean): MediaDownloadUi = copy(
+        mediaDownloadingId = null,
+        mediaDownloadProgress = null,
+        mediaQueue = if (keepQueue) mediaQueue else emptyList(),
+    )
+}
 
 /** The toolbox's orders by use and by name. */
 data class ToolOrder(
@@ -4922,6 +4939,7 @@ data class KeyboardUiState(
     val mediaDownloadProgress: Float? get() = mediaDownload.mediaDownloadProgress
     val mediaQueue: List<String> get() = mediaDownload.mediaQueue
     val mediaProvider: String get() = mediaDownload.mediaProvider
+    val savedGifs: Set<String> get() = mediaDownload.savedGifs
     val toolsRecent: List<com.wasimaster.wmkeyboard.core.settings.ToolKey> get() = toolOrder.toolsRecent
     val toolsMostUsed: List<com.wasimaster.wmkeyboard.core.settings.ToolKey> get() = toolOrder.toolsMostUsed
     val toolsAlphabetical: List<com.wasimaster.wmkeyboard.core.settings.ToolKey> get() = toolOrder.toolsAlphabetical

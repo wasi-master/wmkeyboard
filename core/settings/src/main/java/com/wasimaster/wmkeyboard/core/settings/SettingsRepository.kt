@@ -4139,6 +4139,13 @@ data class GifSettings(
      */
     val favouritesOffline: Boolean = false,
     /**
+     * A GIF added to the favourites also goes into the offline GIFs, where its
+     * provider allows that (#1640). It is for GIFs favourited while this is
+     * on, and only ever adds: nothing leaves the offline GIFs because a
+     * favourite does, or because this is turned off.
+     */
+    val favouritesToOfflineGifs: Boolean = false,
+    /**
      * Search GifCities, the Internet Archive's GeoCities GIFs, as one more
      * source. No key needed. Off by default: the corpus is 1990s web clip art
      * rather than reactions, and it has no content rating for the filter.
@@ -18002,6 +18009,7 @@ class SettingsRepository(private val context: Context) {
             recentGifs = p[GIF_RECENT] ?: defaults.gif.recentGifs,
             klipyMemes = p[GIF_KLIPY_MEMES] ?: defaults.gif.klipyMemes,
             favouritesOffline = p[GIF_FAVOURITES_OFFLINE] ?: defaults.gif.favouritesOffline,
+            favouritesToOfflineGifs = OfflineGifPrefs.favourites(p) ?: defaults.gif.favouritesToOfflineGifs,
             gifCities = p[GIF_CITIES] ?: defaults.gif.gifCities,
             dynamic = readDynamicStickers(p, defaults.gif.dynamic),
         )
@@ -29179,6 +29187,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setGifFavouritesOffline(value: Boolean) =
         editPrefs { it[GIF_FAVOURITES_OFFLINE] = value }
+
+    suspend fun setGifFavouritesToOfflineGifs(value: Boolean) =
+        editPrefs { OfflineGifPrefs.setFavourites(it, value) }
 
     suspend fun setGifContentFilter(value: GifContentFilter) =
         editPrefs { it[GIF_CONTENT_FILTER] = value.name }

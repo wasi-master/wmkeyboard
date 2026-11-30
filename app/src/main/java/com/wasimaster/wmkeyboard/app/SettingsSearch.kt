@@ -2599,6 +2599,7 @@ private fun SearchStrings.toolPageRowsB(): List<SettingsSearchEntry> = listOfNot
     toolEntry(ToolbarTool.STICKER, R.string.tooldetail_media_remember_search_title, R.string.tooldetail_media_remember_search_subtitle),
     toolEntry(ToolbarTool.GIF, R.string.tooldetail_gif_recent_title, R.string.tooldetail_gif_recent_subtitle),
     toolEntry(ToolbarTool.GIF, R.string.tooldetail_gif_favourites_offline_title, R.string.tooldetail_gif_favourites_offline_subtitle),
+    toolEntry(ToolbarTool.GIF, R.string.tooldetail_gif_favourites_to_offline_title, R.string.tooldetail_gif_favourites_to_offline_subtitle),
     // KLIPY, GIPHY, Commons, GifCities and the packs are rows of the provider list now.
     toolEntry(ToolbarTool.GIF, R.string.providers_group_title, R.string.providers_add_subtitle),
     toolEntry(ToolbarTool.STICKER, R.string.providers_group_title, R.string.providers_add_subtitle),
@@ -4187,6 +4188,7 @@ internal val OfflineHiddenRows: Set<Int> = setOf(
     R.string.photo_find_title, R.string.photo_services_title, R.string.home_datasaver_title, R.string.netlog_title, R.string.providers_credits_title,
     R.string.privacy_permissions_internet_title,
     R.string.emojimix_add_title, R.string.emojimix_auto_refresh_title, R.string.emojimix_clear_cache_title,
+    R.string.tooldetail_gif_favourites_to_offline_title,
 )
 
 /** The index in the language [res] is configured for. */

@@ -1,13 +1,14 @@
 package com.wasimaster.wmkeyboard.core.tools
 
 import android.content.Context
+import com.wasimaster.wmkeyboard.core.tools.offlinegif.OfflineGifPacks
 import java.io.File
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
-import kotlinx.serialization.json.floatOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -21,17 +22,26 @@ import kotlinx.serialization.json.jsonPrimitive
  * the phone, when the tool's setting asks for one; the lists then hand the
  * panel that file instead of the provider's address, and the GIF shows and
  * sends with no connection. A recent GIF that is also a favourite borrows the
- * favourite's copy, so the two lists never keep two files for one GIF.
+ * favourite's copy, so the two lists never keep two files for one GIF. A GIF
+ * saved among the offline GIFs ([OfflineGifPacks.saveGif], #1640) lends both
+ * lists its file the same way, through [savedCopy].
  *
  * One process-wide instance, for the same reason as the sticker pack store:
  * the keyboard writes it and the settings app clears its copies, in one
  * process. Every method reads or writes a small file, so call them off the
  * main thread where it matters.
  */
-class GifCollections internal constructor(private val dir: File) {
+class GifCollections internal constructor(
+    private val dir: File,
+    /** The file a GIF has among the offline GIFs, or null when it is not one of them. */
+    private val savedCopy: (GifItem) -> File? = { null },
+) {
 
-    /** A stored GIF: the provider's item, and the name of its copy on the phone, if any. */
-    private data class Entry(val item: GifItem, val local: String? = null)
+    /**
+     * A stored GIF: the provider's item, the name of its copy on the phone, if
+     * any, and whether it still waits to go into the offline GIFs (#1640).
+     */
+    private data class Entry(val item: GifItem, val local: String? = null, val wanted: Boolean = false)
 
     private val manifest = File(dir, MANIFEST)
     private val filesDir = File(dir, FILES)
@@ -51,7 +61,7 @@ class GifCollections internal constructor(private val dir: File) {
     @Synchronized
     fun recents(): List<GifItem> {
         load()
-        return recents.map { entry -> favourites.firstOrNull { it.item.id == entry.item.id }?.let(::display) ?: entry.item }
+        return recents.map { entry -> display(favourites.firstOrNull { it.item.id == entry.item.id } ?: entry) }
     }
 
     @Synchronized
@@ -62,10 +72,12 @@ class GifCollections internal constructor(private val dir: File) {
 
     /**
      * Adds [item] to the favourites, or takes it out if it is there already.
-     * True when it is a favourite afterwards.
+     * True when it is a favourite afterwards. With [saveOffline], a new one
+     * that may be saved and is not yet then waits in [wantedOffline]. Taking
+     * one out never touches the offline GIFs.
      */
     @Synchronized
-    fun toggleFavourite(item: GifItem): Boolean {
+    fun toggleFavourite(item: GifItem, saveOffline: Boolean = false): Boolean {
         load()
         val index = favourites.indexOfFirst { it.item.id == item.id }
         if (index >= 0) {
@@ -73,7 +85,9 @@ class GifCollections internal constructor(private val dir: File) {
             save()
             return false
         }
-        favourites.add(0, Entry(original(item)))
+        val stored = original(item)
+        val wanted = saveOffline && GifSaving.allowed(stored) && savedCopy(stored) == null
+        favourites.add(0, Entry(stored, wanted = wanted))
         while (favourites.size > MAX_FAVOURITES) {
             favourites.removeAt(favourites.lastIndex).local?.let { File(filesDir, it).delete() }
         }
@@ -100,11 +114,82 @@ class GifCollections internal constructor(private val dir: File) {
         save()
     }
 
-    /** Favourites that a provider still serves and that have no copy on the phone yet. */
+    /**
+     * Favourites that a provider still serves and that have no copy on the
+     * phone yet. One that is among the offline GIFs, or waits to be, gets its
+     * file there, so it is not downloaded and kept twice.
+     */
     @Synchronized
     fun missingCopies(): List<GifItem> {
         load()
-        return favourites.filter { it.local == null && !it.item.source.onDevice }.map { it.item }
+        return favourites
+            .filter { it.local == null && !it.wanted && !it.item.source.onDevice && savedCopy(it.item) == null }
+            .map { it.item }
+    }
+
+    /** Favourites that wait for a connection to go into the offline GIFs, newest first. */
+    @Synchronized
+    fun wantedOffline(): List<GifItem> {
+        load()
+        return favourites.filter { it.wanted }.map { it.item }
+    }
+
+    /** Whether favourite [id] still waits to go into the offline GIFs. */
+    @Synchronized
+    fun isWantedOffline(id: String): Boolean {
+        load()
+        return favourites.any { it.wanted && it.item.id == id }
+    }
+
+    /** Favourite [id] no longer waits: it was saved, or it never can be. */
+    @Synchronized
+    fun doneOffline(id: String) {
+        load()
+        val index = favourites.indexOfFirst { it.wanted && it.item.id == id }
+        if (index < 0) return
+        favourites[index] = favourites[index].copy(wanted = false)
+        save()
+    }
+
+    /** Nothing waits any more, for when the setting is turned off. */
+    @Synchronized
+    fun clearWantedOffline() {
+        load()
+        if (favourites.none { it.wanted }) return
+        favourites = favourites.mapTo(ArrayList()) { it.copy(wanted = false) }
+        save()
+    }
+
+    /**
+     * [item] as its provider gave it. The panel can hold a favourite or a
+     * recent GIF with a file's address in it ([display]), which is no use for
+     * saying where the GIF came from.
+     */
+    @Synchronized
+    fun provided(item: GifItem): GifItem {
+        load()
+        return original(item)
+    }
+
+    /**
+     * An offline GIF [id] was removed, and [provider] is the GIF it had been
+     * saved from. A favourite or recent GIF made from the offline one would
+     * now point at no file, so it points at the provider's instead.
+     */
+    @Synchronized
+    fun offlineRemoved(id: String, provider: GifItem) {
+        load()
+        fun moved(list: List<Entry>): ArrayList<Entry> =
+            if (list.any { it.item.id == provider.id }) {
+                // The provider's own entry stays, and the copy it may have with it.
+                list.filterTo(ArrayList()) { it.item.id != id }
+            } else {
+                list.mapTo(ArrayList()) { if (it.item.id == id) it.copy(item = provider) else it }
+            }
+        if ((favourites + recents).none { it.item.id == id }) return
+        favourites = moved(favourites)
+        recents = moved(recents)
+        save()
     }
 
     /**
@@ -147,22 +232,28 @@ class GifCollections internal constructor(private val dir: File) {
     @Synchronized
     fun copiesSize(): Long = filesDir.listFiles()?.sumOf { it.length() } ?: 0L
 
-    /** The item the panel shows: the copy on the phone when there is one. */
+    /** The item the panel shows: the copy on the phone when there is one, here or among the offline GIFs. */
     private fun display(entry: Entry): GifItem {
-        val name = entry.local ?: return entry.item
-        val file = File(filesDir, name)
-        if (!file.isFile) return entry.item
-        val url = "file://" + file.absolutePath
-        return entry.item.copy(previewUrl = url, fullUrl = url)
+        val copy = entry.local?.let { File(filesDir, it) }?.takeIf { it.isFile }
+        if (copy != null) {
+            val url = "file://" + copy.absolutePath
+            return entry.item.copy(previewUrl = url, fullUrl = url)
+        }
+        val saved = savedCopy(entry.item) ?: return entry.item
+        val url = "file://" + saved.absolutePath
+        return entry.item.copy(previewUrl = url, fullUrl = url, mime = OfflineGifPacks.mimeOf(saved))
     }
 
     /**
-     * The provider's form of [item]. A favourite shown from its copy on the
-     * phone comes back to the panel with a file address; what gets stored is
-     * always the one the provider gave.
+     * The provider's form of [item]. A favourite or recent GIF shown from a
+     * copy on the phone comes back to the panel with a file address; what gets
+     * stored is always the one the provider gave.
      */
-    private fun original(item: GifItem): GifItem =
-        favourites.firstOrNull { it.item.id == item.id }?.item ?: item
+    private fun original(item: GifItem): GifItem {
+        favourites.firstOrNull { it.item.id == item.id }?.let { return it.item }
+        if (item.source.onDevice || !item.fullUrl.startsWith("file://")) return item
+        return recents.firstOrNull { it.item.id == item.id }?.item ?: item
+    }
 
     private fun fileName(item: GifItem): String {
         val safe = item.id.replace(Regex("[^A-Za-z0-9_.-]"), "_").take(MAX_NAME)
@@ -189,22 +280,11 @@ class GifCollections internal constructor(private val dir: File) {
         val out = ArrayList<Entry>(array.size)
         for (value in array) {
             val obj = runCatching { value.jsonObject }.getOrNull() ?: continue
-            fun text(key: String) = obj[key]?.jsonPrimitive?.contentOrNull
-            val id = text("id") ?: continue
-            val fullUrl = text("fullUrl") ?: continue
-            val source = text("source")?.let { name -> GifSource.entries.firstOrNull { it.name == name } } ?: continue
+            val item = GifItemJson.read(obj) ?: continue
             out += Entry(
-                item = GifItem(
-                    id = id,
-                    previewUrl = text("previewUrl") ?: fullUrl,
-                    fullUrl = fullUrl,
-                    mime = text("mime") ?: "image/gif",
-                    aspectRatio = obj["aspectRatio"]?.jsonPrimitive?.floatOrNull ?: 1f,
-                    source = source,
-                    title = text("title").orEmpty(),
-                    creator = text("creator").orEmpty(),
-                ),
-                local = text("local"),
+                item = item,
+                local = obj["local"]?.jsonPrimitive?.contentOrNull,
+                wanted = obj["wanted"]?.jsonPrimitive?.booleanOrNull ?: false,
             )
         }
         return out
@@ -229,19 +309,11 @@ class GifCollections internal constructor(private val dir: File) {
     }
 
     private fun write(entry: Entry): JsonObject {
-        val item = entry.item
-        val fields = linkedMapOf(
-            "id" to JsonPrimitive(item.id),
-            "previewUrl" to JsonPrimitive(item.previewUrl),
-            "fullUrl" to JsonPrimitive(item.fullUrl),
-            "mime" to JsonPrimitive(item.mime),
-            "aspectRatio" to JsonPrimitive(item.aspectRatio),
-            "source" to JsonPrimitive(item.source.name),
-            "title" to JsonPrimitive(item.title),
-            "creator" to JsonPrimitive(item.creator),
-        )
-        entry.local?.let { fields["local"] = JsonPrimitive(it) }
-        return JsonObject(fields)
+        val extra = buildMap {
+            entry.local?.let { put("local", JsonPrimitive(it)) }
+            if (entry.wanted) put("wanted", JsonPrimitive(true))
+        }
+        return JsonObject(GifItemJson.write(entry.item) + extra)
     }
 
     companion object {
@@ -262,7 +334,10 @@ class GifCollections internal constructor(private val dir: File) {
 
         fun get(context: Context): GifCollections =
             instance ?: synchronized(this) {
-                instance ?: GifCollections(File(context.applicationContext.filesDir, DIR)).also { instance = it }
+                instance ?: GifCollections(
+                    File(context.applicationContext.filesDir, DIR),
+                    savedCopy = OfflineGifPacks::savedFile,
+                ).also { instance = it }
             }
     }
 }

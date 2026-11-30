@@ -97,6 +97,7 @@ import androidx.compose.ui.unit.sp
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import com.wasimaster.wmkeyboard.core.net.InternetGate
 import com.wasimaster.wmkeyboard.core.net.NetLogInterceptor
+import com.wasimaster.wmkeyboard.core.netlog.InternetPermission
 import com.wasimaster.wmkeyboard.core.netlog.NetSource
 import com.wasimaster.wmkeyboard.core.theme.FrostSurface
 import com.wasimaster.wmkeyboard.core.ui.EmptyFieldCaret
@@ -116,7 +117,10 @@ import com.wasimaster.wmkeyboard.core.settings.KeyboardSettings
 import com.wasimaster.wmkeyboard.core.settings.SearchResultTap
 import com.wasimaster.wmkeyboard.core.icons.IconSlots
 import com.wasimaster.wmkeyboard.core.settings.ToolbarTool
+import com.wasimaster.wmkeyboard.core.tools.GifCredit
 import com.wasimaster.wmkeyboard.core.tools.GifItem
+import com.wasimaster.wmkeyboard.core.tools.GifSaving
+import com.wasimaster.wmkeyboard.core.tools.OfflineGifAction
 import com.wasimaster.wmkeyboard.core.tools.ServiceUsage
 import com.wasimaster.wmkeyboard.core.providers.ProviderTypes as UsageTypes
 import com.wasimaster.wmkeyboard.core.settings.providerCredential
@@ -1040,7 +1044,9 @@ internal fun RowScope.GifHeaderSearchBar(
  * @param onCategorySelect a category chip was tapped.
  * @param onLongPress a result was long-pressed.
  * @param onPackFilter the sticker-pack filter changed, or was cleared.
- * @param onSaveToPack a result should be saved into a local pack.
+ * @param onSaveToPack a result should be saved into a local pack: a sticker
+ *   into one of the user's, a GIF into the offline GIFs, or out of them when
+ *   it is there already (#1640).
  * @param onFavouriteToggle a GIF should go into the favourites, or come out (#597).
  * @param onCopy a result should be copied to the clipboard.
  * @param onReport a result should be reported.
@@ -1331,6 +1337,7 @@ internal fun GifPanel(
                 stickers = stickers,
                 packs = state.stickerPacks,
                 favourite = action.id in state.gifFavouriteIds,
+                offline = if (stickers) null else GifSaving.action(action, state.savedGifs, online = InternetPermission.granted),
                 onSaveToPack = onSaveToPack,
                 onFavouriteToggle = onFavouriteToggle,
                 onCopy = onCopy,
@@ -1596,8 +1603,9 @@ private fun StickerPackChips(
  * An IME can't put up a dialog — it has no activity window — so this is a
  * scrim plus a panel-local surface, dismissed by tapping outside.
  *
- * Which rows show depends on where the item came from. Saving to a pack is
- * sticker-only (a GIF can't become one), and neither reporting nor saving
+ * Which rows show depends on where the item came from. Saving to a sticker
+ * pack is sticker-only (a GIF can't become one); a GIF goes into the offline
+ * GIFs instead, where its provider allows it. Neither reporting nor saving
  * makes sense for the user's own stickers — they own the file already, and
  * there's nobody to report it to.
  */
@@ -1608,6 +1616,8 @@ private fun MediaActionSheet(
     packs: List<com.wasimaster.wmkeyboard.core.stickers.StickerPack>,
     /** The GIF is one of the favourites already, so the row takes it out. */
     favourite: Boolean,
+    /** What the GIF can do with the offline GIFs, or null for no row (#1640). */
+    offline: OfflineGifAction?,
     onSaveToPack: (GifItem, String?) -> Unit,
     onFavouriteToggle: (GifItem) -> Unit,
     onCopy: (GifItem) -> Unit,
@@ -1670,6 +1680,7 @@ private fun MediaActionSheet(
                         .padding(start = 18.dp, end = 18.dp, bottom = 8.dp),
                 )
             }
+            item.credit?.let { GifCreditLines(it) }
             val local = item.source == GifSource.LOCAL
             if (item.source == GifSource.DYNAMIC) {
                 // A template filled with the words: a look of its own, a star,
@@ -1715,12 +1726,51 @@ private fun MediaActionSheet(
                         if (favourite) R.string.ime_gif_favourite_remove_action else R.string.ime_gif_favourite_add_action,
                     ),
                 ) { onFavouriteToggle(item) }
+                if (offline != null) {
+                    MediaActionRow(
+                        stringResource(
+                            if (offline == OfflineGifAction.REMOVE) {
+                                R.string.ime_gif_offline_remove_action
+                            } else {
+                                R.string.ime_gif_offline_add_action
+                            },
+                        ),
+                    ) { onSaveToPack(item, null) }
+                }
             }
             MediaActionRow(stringResource(CommonR.string.common_copy)) { onCopy(item) }
             // Reporting goes to the provider; an imported pack has none.
             if (!item.source.onDevice) {
                 MediaActionRow(stringResource(R.string.ime_media_report_action)) { onReport(item) }
             }
+        }
+    }
+}
+
+/**
+ * A freely licensed GIF's author and licence, and the page they come from:
+ * what to name when passing it on. A copy of it on the phone keeps the same
+ * lines (#1640).
+ */
+@Composable
+private fun GifCreditLines(credit: GifCredit) {
+    val lines = listOf(
+        listOf(credit.author, credit.license).filter { it.isNotBlank() }.joinToString(" · "),
+        credit.pageUrl.substringAfter("://"),
+    ).filter { it.isNotEmpty() }
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 18.dp, end = 18.dp, bottom = 8.dp),
+    ) {
+        for (line in lines) {
+            Text(
+                line,
+                color = LocalKbTheme.current.secondaryText,
+                fontSize = 11.sp,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }

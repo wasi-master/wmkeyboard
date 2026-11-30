@@ -38,6 +38,8 @@ Turn on **Recent GIFs** and a **Recent** chip sits next to it, with the last 48 
 
 Favourites and recent GIFs are the provider's GIFs, so they normally load from the provider like any other result and need a connection. Turn on **Keep favourites on the phone** and the keyboard saves a copy of each favourite, so Favourites shows and sends with no connection, and a GIF stays even if the provider drops it. The copies download when you add a favourite or open Favourites, and only on a connection that [data saving](/privacy/data-saver/) allows. Turning the setting off deletes the copies. The favourites stay, and load from the provider again. Favourites and recent GIFs are for the GIF panel only. The sticker panel has [your own sticker packs](/emoji/stickers/) instead.
 
+**Keep favourites on the phone** only changes the Favourites chip. **Add favourites to offline GIFs** is a separate setting, for GIFs from Wikimedia Commons: it adds each new favourite to your [offline GIFs](#saving-gifs-from-the-panel), so it's also in the Offline grid and its search. Favourites and Recent use that copy too, so nothing is downloaded or stored twice.
+
 Both chips sit in the category row, so they follow its rules: they go away while you type a search, and a short panel that has no room for the row has no room for them either.
 
 ### Memes
@@ -93,19 +95,46 @@ A pack can also be your own pictures, with nothing to convert first. On the Offl
 
 A GIF is sent as a GIF (`image/gif`) and a WebP as a WebP, each the file you imported. A file that does not open as a picture is left out, and the report says how many were added. A zip of nothing but `.gif` files opened from a file manager or a chat app is offered as a GIF pack too. A zip of WebP pictures opened that way is not, since sticker packs come as those; import it from the Offline GIF packs screen instead.
 
+### Saving GIFs from the panel
+
+<SettingsPath path="Tools / GIFs / Add favourites to offline GIFs" />
+
+You can add a GIF to your offline GIFs while you're searching. Long-press a GIF from Wikimedia Commons and choose **Add to offline GIFs**. It downloads with a spinner on the GIF, and a message says whether it was added. It goes into a pack called **Saved GIFs**, which is made the first time you add one. The GIF then shows under **Offline**, newest first, and you can preview and send it with no connection. Search finds it by the words in its title. If Offline GIF packs is turned off or missing from your provider list, the GIF is still saved, and the message tells you to turn it on.
+
+A GIF is only saved once. If it's already there, the row reads **Remove from offline GIFs** instead, both on the Commons result and in the Offline grid. Removing the last GIF also removes the pack. You can also delete the whole pack on the Offline GIF packs screen. If you made a saved GIF a favourite from the Offline grid, it stays a favourite after you remove it, but loads from Commons again.
+
+Turn on **Add favourites to offline GIFs** to do this whenever you favourite a Commons GIF. It's off by default.
+
+- **Only new favourites are added.** GIFs you favourited before turning it on aren't added. To add one, long-press it and choose **Add to offline GIFs**.
+- **Nothing is removed for you.** The saved GIF stays when you remove the favourite or turn the setting off, whether you added it yourself or the setting did. To remove it, long-press it and choose **Remove from offline GIFs**.
+- **Data saving applies.** With the GIF panel open, the GIF downloads straight away if [data saving](/privacy/data-saver/) allows GIFs and stickers, or you've already said yes when the panel asked. Otherwise it waits, and the keyboard tries again when you add another favourite or open Favourites. If you remove the favourite or turn the setting off first, it isn't added.
+
+Choosing **Add to offline GIFs** yourself always downloads the GIF, like Copy does. Incognito doesn't stop either one, just as it doesn't stop you adding a favourite. A failed or interrupted save doesn't change the GIFs already in the pack. The keyboard checks the file itself and adds it only if it's really a GIF or a WebP picture.
+
+**Why only Wikimedia Commons?** Every file on Commons has to be [free for anyone to use](https://commons.wikimedia.org/wiki/Commons:Licensing), including to copy and share, but many licences ask you to name the author. So the long-press menu shows each Commons GIF's author and licence, when Commons lists them, and a link to its page. The saved copy keeps all three. Follow the licence when you share the GIF, because an app you send it to may not show them.
+
+Other providers don't have the row:
+
+- **GIPHY** tells apps [not to store copies of its GIFs](https://developers.giphy.com/docs/api/best-practices/).
+- **KLIPY** tells apps [not to keep copies without its written approval](https://docs.klipy.com/attribution).
+- **GifCities**, other MediaWiki sites and plugins don't clearly say that apps may keep copies of their GIFs.
+
+If you have a GIF file you're allowed to keep, you can [import it](#your-own-gifs).
+
 Everything about getting files onto a phone that cannot download is on [Using it without internet](/privacy/offline/).
 
 ## Long-pressing a result
 
-Long-press a GIF instead of tapping it and a small menu opens over the grid. At its top are the GIF's name and, for a GIPHY result whose uploader GIPHY names, who made it ("by @name").
+Long-press a GIF instead of tapping it and a small menu opens over the grid. At its top are the GIF's name and, for a GIPHY result whose uploader GIPHY names, who made it ("by @name"). A Wikimedia Commons GIF shows its author and licence, when Commons lists them, and its page.
 
 - **Add to favourites** puts the GIF in the [Favourites chip](#favourites-and-recent-gifs). On a GIF that is already a favourite the row reads **Remove from favourites** and takes it out.
+- **Add to offline GIFs** saves a Wikimedia Commons GIF on the phone. If it's already saved, the row reads **Remove from offline GIFs**. Other providers' GIFs don't have this row. See [Saving GIFs from the panel](#saving-gifs-from-the-panel).
 - **Copy** downloads the GIF and puts it on the system clipboard, so you can paste it wherever you like rather than into the field you happen to be in. It's the same thing the fallback in step 3 above does, except you asked for it instead of finding out afterwards that the field wouldn't take the file.
 - **Report** opens a mail draft to the maintainer naming the provider, your search term, and the result's id and URL, with room at the top to say what's wrong with it. Nothing is sent from the keyboard. The draft lands in your mail app, and you can read, edit, or abandon it. KLIPY and GIPHY answer a search out of their own catalogues, so a result nobody vetted can come back. This is where that goes.
 
 Back (or tapping outside the menu) closes it without doing anything.
 
-Saving to a pack is sticker-only, since a GIF can't become one. That row shows on the [sticker panel's](/emoji/stickers/) version of this menu, not here.
+Saving to a sticker pack is sticker-only, since a GIF can't become one. That row shows on the [sticker panel's](/emoji/stickers/) version of this menu, not here.
 
 <PhoneFrame caption="Long-press menu over a GIF result: Copy and Report.">
   <Shot id="emoji/gif-long-press" alt="Long-press menu over a GIF result: Copy and Report." />
@@ -128,6 +157,7 @@ GIFs are part of the **Stickers, GIFs and emoji mixes** bundle on [Extensions](/
 | Hide the search when you scroll | Off | Scrolling down folds the search box and the chips away, scrolling up brings them back. See [Hiding the search while you scroll](#hiding-the-search-while-you-scroll). Shared with the sticker tool. |
 | Recent GIFs | Off | A **Recent** chip with the last 48 GIFs you sent. Turning it off deletes the list. See [Favourites and recent GIFs](#favourites-and-recent-gifs). |
 | Keep favourites on the phone | Off | Saves a copy of each favourite, so it shows and sends with no connection. Turning it off deletes the copies and keeps the favourites. |
+| Add favourites to offline GIFs | Off | When you add a Wikimedia Commons GIF to favourites, also adds it to your offline GIFs. Nothing is removed when you remove the favourite or turn this off. Not shown on the [offline build](/privacy/offline/). See [Saving GIFs from the panel](#saving-gifs-from-the-panel). |
 | Panel layout | Standard | The keys around the results. **Standard** ends the way the emoji panel ends. See [Panel layouts](/languages/custom-layouts/#panel-layouts). |
 | Send GIFs as | Image | Whether a tap tries to land the result as a sticker-style MIME first or always as a plain image. See the sticker-limitation note above. |
 | Content filter | High | Four levels (Off, Low, Medium, High) mapped to each provider's own content rating (High maps to G-rated results, Off to R). Shared with the sticker tool. |
@@ -143,7 +173,7 @@ You only need one working provider for the tool to work: a KLIPY or GIPHY key, C
   When a build carries a GIPHY key, everyone who hasn't added their own shares that one developer key, and GIPHY caps how many requests it answers an hour. Once the cap is reached, the panel says so and offers **Add your own key**, which opens GIPHY's page in the provider list. A free key of your own from `developers.giphy.com` has its own limit, so GIPHY works again straight away. **Retry** sits beside it for when the cap resets.
 - **Wikimedia Commons** needs no key. Its GIFs are mostly educational rather than reactions. Add it again with an address to search another MediaWiki as well.
 - **GifCities** needs no key. See [GifCities](#gifcities).
-- **Offline GIF packs** is the packs you imported. Its screen lists them, each with a Delete, and the row that imports more.
+- **Offline GIF packs** is the packs you imported and the GIFs you [saved from the panel](#saving-gifs-from-the-panel). Its screen lists them, each with a Delete, and the row that imports more.
 
 **How to use them** decides the chip row:
 

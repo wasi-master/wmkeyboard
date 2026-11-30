@@ -71,6 +71,22 @@ data class GifItem(
      * shown wherever it exists.
      */
     val creator: String = "",
+    /** Who made it and under which licence, for a source whose files carry one (Wikimedia Commons). */
+    val credit: GifCredit? = null,
+)
+
+/**
+ * The credit a freely licensed GIF has to keep: its author and licence as the
+ * source states them, and the page that says so. It is stored with every copy
+ * of the GIF, and the long-press menu shows it.
+ */
+data class GifCredit(
+    val author: String = "",
+    /** The licence's short name, such as `CC BY-SA 4.0` or `Public domain`. */
+    val license: String = "",
+    val licenseUrl: String = "",
+    /** The GIF's own page at its source. */
+    val pageUrl: String = "",
 )
 
 /**
