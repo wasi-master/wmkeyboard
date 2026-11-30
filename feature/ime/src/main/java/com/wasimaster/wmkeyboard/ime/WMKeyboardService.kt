@@ -2396,6 +2396,7 @@ open class WMKeyboardService : InputMethodService() {
             )
             revisionFragment = ""
             field = value
+            dropSpacebarCorrection()
             // After the line above, which still composes the word that ends.
             VietnameseConfig.resumedToneStyle = null
             // A word open again, or a new one, is not the one just typed (#1188).
@@ -11148,6 +11149,7 @@ open class WMKeyboardService : InputMethodService() {
         clearAiSuggest()
         gestureJob?.cancel()
         commitResolution = null
+        dropSpacebarCorrection()
         // `restarting` is the same field reporting itself again — a programmatic
         // text change, or a web view resetting its connection, both of which
         // happen mid-word and neither of which the user did. The word being
@@ -11920,6 +11922,7 @@ open class WMKeyboardService : InputMethodService() {
             gluedCheckedAt = candidatesStart
             // The length says this echo is this word's, not an older one's.
             if (candidatesEnd - candidatesStart == composing.length) cleanStartWord = composing
+            refreshSpacebarCorrection()
             return
         }
         if (candidatesStart == gluedCheckedAt) return
@@ -11947,6 +11950,7 @@ open class WMKeyboardService : InputMethodService() {
             // this word with the one read.
             gluedCheckedAt = candidatesStart
             if (text.length == composing.length) cleanStartWord = composing
+            refreshSpacebarCorrection()
             return
         }
         // Only now the whole-text read that proves the echo is live, since
@@ -12040,6 +12044,8 @@ open class WMKeyboardService : InputMethodService() {
         if (undoCaretSnapBack(newSelStart, newSelEnd)) return
         expectedSelStart = newSelStart
         expectedSelEnd = newSelEnd
+        // A space over a range replaces it instead of ending the word.
+        refreshSpacebarCorrection()
         // The keys of a keypad sum never reach the field, so an update while
         // one is open is the field moving on its own: a tap elsewhere, a
         // selection, the app rewriting the number. The sum holds only while its
@@ -15073,6 +15079,7 @@ open class WMKeyboardService : InputMethodService() {
         }
         activeKeymanKeyboardId = binding.keyboardId
         keymanSession = keymanRules.processorFor(binding)?.let { KeymanSession(it) }
+        refreshSpacebarCorrection()
     }
 
     private var activeKeymanKeyboardId: String? = null
@@ -20033,6 +20040,7 @@ open class WMKeyboardService : InputMethodService() {
         // A stale precompute for this word would hand the old answer to the
         // next commit before the strip catches up.
         commitResolution = null
+        dropSpacebarCorrection()
         when (revert.kind) {
             RevertibleCommit.Kind.AUTOCORRECT -> {
                 // The rejection itself waits for the next key: see
@@ -20111,6 +20119,7 @@ open class WMKeyboardService : InputMethodService() {
         // waited, so it holds the very correction just turned down: Enter,
         // or Space, would apply it straight back from there (#866).
         commitResolution = null
+        dropSpacebarCorrection()
         val state = _uiState.value
         if (state.settings.learnFromTyping &&
             !(state.incognitoOn && state.settings.incognitoPausesLearning) &&
@@ -20218,6 +20227,7 @@ open class WMKeyboardService : InputMethodService() {
         engine.phoneticContextOff = contextOff
         engine.phoneticAutocorrect = corrects
         commitResolution = null
+        dropSpacebarCorrection()
         if (composing.isEmpty() || _uiState.value.composer.let {
                 it.phoneticLanguage == null && it.completionLanguage == null
             }
@@ -20544,6 +20554,7 @@ open class WMKeyboardService : InputMethodService() {
         if (engine.phoneticFixedStrip == next) return
         engine.phoneticFixedStrip = next
         commitResolution = null
+        dropSpacebarCorrection()
         if (composing.isEmpty() || _uiState.value.composer.phoneticLanguage == null) return
         refreshSuggestions()
     }
@@ -25335,6 +25346,9 @@ open class WMKeyboardService : InputMethodService() {
                         Elisions.rulesFor(state.language.id)?.endsWithElidedPrefix(ahead) != true
                 } == true
             )
+        // The change the spacebar is showing for this word, when it shows one:
+        // its answers are the ones used below, so what was shown goes in.
+        val shown = if (autocorrect && !gluedToWord) shownCorrectionFor(state, typed) else null
         // Apostrophe restoration outranks autocorrect: "dont" is a known
         // contraction slip, not a typo for "font"/"done" to be guessed at.
         // Which route the language takes — English's table of contractions,
@@ -25344,7 +25358,7 @@ open class WMKeyboardService : InputMethodService() {
         // reading is repaired instead, in the commit below.
         val apostrophized =
             if (fixApostrophes && state.allowsTypingIntelligence && !gluedToWord && !state.layouts.ambiguousKeys) {
-                suggestionEngine?.elide(typed)
+                if (shown != null) shown.landed.apostrophe else suggestionEngine?.elide(typed)
             } else {
                 null
             }
@@ -25352,7 +25366,8 @@ open class WMKeyboardService : InputMethodService() {
         // the main thread; use it only while it still matches [typed] (a
         // mismatch means the job hasn't caught up), else compute synchronously.
         // Either way the result is fresh — the commit never uses a stale strip.
-        val pre = commitResolution?.takeIf { it.typed == typed }
+        val pre = shown?.landed?.resolution
+            ?: commitResolution?.takeIf { it.typed == typed }
             ?: if (autocorrect && !gluedToWord && apostrophized == null && resolvedAhead(state, typed)) {
                 awaitCommitResolution(typed)
             } else {
@@ -25410,14 +25425,20 @@ open class WMKeyboardService : InputMethodService() {
                 val mayCorrect = autocorrect && state.allowsTypingIntelligence && uncorrected != null &&
                     !declinedSpots.blocks(wordStart, uncorrected, state.settings.correction.stopAfterDeclines)
                 val top = if (mayCorrect) ranked else uncorrected ?: ranked
-                val led = neuralCommit(state, language, spelled, top) ?: top
+                // Nothing on the spacebar was IndicXlit's to choose, even if its
+                // model has arrived since.
+                val led = (if (shown != null) null else neuralCommit(state, language, spelled, top)) ?: top
                 if (mayCorrect && led == ranked) {
                     corrected = led
                     correctedReading = uncorrected
                     // Nothing about it is obvious: the field said one thing until now.
                     obviousness = 0.0
                 }
-                if (isLatinOnPhonetic(led, state)) sentenceCasedLatin(led, spelled, state) else led
+                when {
+                    !isLatinOnPhonetic(led, state) -> led
+                    led == shown?.landed?.resolution?.phoneticTop -> shown.output
+                    else -> sentenceCasedLatin(led, spelled, state)
+                }
             }
             // Vietnamese commits a composed Vietnamese word: a slip is put
             // right, a fix the user taught is made, and with Restore marks on
@@ -25495,7 +25516,12 @@ open class WMKeyboardService : InputMethodService() {
                 // the strip's best word goes in anyway. Never obvious, so the
                 // undo chip is always there for it.
                 if (corrected == null && !declinedHere) {
-                    stripHeadForSpace(state, typed, state.suggestions.takeIf { state.stripTyped == typed })?.let {
+                    val head = if (shown != null) {
+                        shown.stripHead
+                    } else {
+                        stripHeadForSpace(state, typed, state.suggestions.takeIf { state.stripTyped == typed })
+                    }
+                    head?.let {
                         corrected = it
                         stripHeadTaken = true
                         offered = null
@@ -28907,6 +28933,7 @@ open class WMKeyboardService : InputMethodService() {
         invalidateExpectedSelection()
         // A stale precompute would hand the old answer to the next commit.
         commitResolution = null
+        dropSpacebarCorrection()
         if (undo.script != null) {
             // A script flipped, not a correction refused: the word the keyboard
             // chose is not counted, the flip is remembered, and there is no
@@ -34085,6 +34112,13 @@ open class WMKeyboardService : InputMethodService() {
         // Telex and VNI that need not be the keys: `test` spells tét, and a fix
         // back to "test" is a real one.
         val held = composed ?: typed
+        // What the spacebar needs to show the change: on plain boards an
+        // apostrophe goes in ahead of a fix, so it is looked up here, beside
+        // the decision and off the main thread.
+        val word = composing
+        val shows = state.settings.correction.spacebarPreview
+        val elides = shows && composed == null && state.settings.autoText.apostrophe &&
+            state.allowsTypingIntelligence
         val pending = PendingResolution(typed)
         pendingResolution = pending
         resolutionJob = serviceScope.launch(resolutionDispatcher) {
@@ -34096,7 +34130,7 @@ open class WMKeyboardService : InputMethodService() {
                 )
                 // Withdrawn meanwhile — a word blocked mid-walk, say — lands nothing.
                 if (pendingResolution !== pending) return@launch
-                commitResolution = CommitResolution(
+                val landed = CommitResolution(
                     typed = typed,
                     isPhonetic = false,
                     phoneticTop = null,
@@ -34105,6 +34139,19 @@ open class WMKeyboardService : InputMethodService() {
                     certainty = decision.certainty,
                     complexity = decision.complexity,
                 )
+                commitResolution = landed
+                if (shows) {
+                    // A space already waiting for the decision has it now.
+                    pending.done.countDown()
+                    val apostrophe = if (elides) engine.elide(typed) else null
+                    serviceScope.launch {
+                        // Not a decision withdrawn or replaced on the way here.
+                        if (pendingResolution === pending && commitResolution === landed) {
+                            landedResolution = LandedResolution(word, landed, apostrophe)
+                            refreshSpacebarCorrection()
+                        }
+                    }
+                }
             } finally {
                 pending.done.countDown()
             }
@@ -34122,6 +34169,161 @@ open class WMKeyboardService : InputMethodService() {
         val pending = pendingResolution?.takeIf { it.typed == typed && it.started } ?: return null
         pending.done.await(COMMIT_RESOLUTION_WAIT_MS, TimeUnit.MILLISECONDS)
         return commitResolution?.takeIf { it.typed == typed }
+    }
+
+    /**
+     * A decision about [word], as the main thread has been told it.
+     * [commitResolution] lands off the main thread and may be replaced at any
+     * moment, so what the spacebar shows is never read straight from it.
+     * [apostrophe] is the word with its missing apostrophe, worked out beside
+     * the decision. Only set while the spacebar shows corrections.
+     */
+    private class LandedResolution(
+        val word: StringBuilder,
+        val resolution: CommitResolution,
+        val apostrophe: String?,
+    )
+
+    private var landedResolution: LandedResolution? = null
+
+    /** What [stripHeadForSpace] said of [typed] when the strip for it was last published. */
+    private class PublishedHead(val word: StringBuilder, val typed: String, val head: String?)
+
+    private var publishedHead: PublishedHead? = null
+
+    /**
+     * The change the spacebar shows and every answer behind it. While it
+     * stands, [commitComposing] uses these answers and no newer ones, so the
+     * word shown is the word that goes in: [output], which the field holds as
+     * [readout] spells it.
+     */
+    private class ShownCorrection(
+        val landed: LandedResolution,
+        val stripHead: String?,
+        val output: String,
+        val readout: SpacebarCorrection,
+    )
+
+    private var shownCorrection: ShownCorrection? = null
+
+    /** [shownCorrection] while it is still about this word, as the spacebar draws it. */
+    private fun shownCorrectionFor(state: KeyboardUiState, typed: String): ShownCorrection? =
+        shownCorrection?.takeIf {
+            it.landed.word === composing && it.landed.resolution.typed == typed && it.readout.context.matches(state)
+        }
+
+    /**
+     * Puts the change a space would make on the spacebar, or takes it off.
+     * Asked whenever the word, the decision about it, or something a space
+     * asks before using that decision has changed. It starts no work of its
+     * own, and costs two null checks while the setting is off.
+     */
+    private fun refreshSpacebarCorrection() {
+        if (landedResolution == null && shownCorrection == null) return
+        val typed = composing.toString()
+        val landed = landedResolution?.takeIf { it.word === composing && it.resolution.typed == typed }
+        landedResolution = landed
+        val shown = landed?.let(::correctionToShow)
+        shownCorrection = shown
+        SpacebarCorrectionReadout.shown.value = shown?.readout
+    }
+
+    /** Takes the change off the spacebar and forgets its decision: that one has been withdrawn. */
+    private fun dropSpacebarCorrection() {
+        landedResolution = null
+        publishedHead = null
+        if (shownCorrection == null) return
+        shownCorrection = null
+        SpacebarCorrectionReadout.shown.value = null
+    }
+
+    /**
+     * What a space is certain to make of the word [landed] is about, or null
+     * when it changes nothing or something may still stop it. Follows
+     * [onSpace] and [commitComposing] step by step, and asks the field nothing:
+     * a step that would have to read it counts as one that may stop it.
+     */
+    private fun correctionToShow(landed: LandedResolution): ShownCorrection? {
+        val resolution = landed.resolution
+        val typed = resolution.typed
+        val state = _uiState.value
+        val stripHead = publishedHead
+            ?.takeIf { state.settings.correction.spaceTakesTop && it.word === composing && it.typed == typed }
+            ?.head
+        val fix = if (resolution.isPhonetic) resolution.phoneticUncorrected else resolution.correction
+        // Most words: nothing changes them, so there is nothing to check.
+        if (fix == null && landed.apostrophe == null && stripHead == null) return null
+        if (!SpaceContext.mayCorrect(state) || spaceMayTakeWord(state, typed)) return null
+        val language = state.composer.phoneticLanguage
+        val board = when {
+            language != null -> SpaceBoard.PHONETIC
+            isVietnameseTransliterator(state) -> SpaceBoard.VIETNAMESE
+            state.composer.isTransliterating || state.composer.completionLanguage != null ||
+                state.layouts.ambiguousKeys -> SpaceBoard.OTHER
+            else -> SpaceBoard.PLAIN
+        }
+        // Left by a board the word is no longer typed on.
+        if (resolution.isPhonetic != (board == SpaceBoard.PHONETIC)) return null
+        // These two are corrected only where the keyboard may learn, and a
+        // phonetic board's word may still be IndicXlit's to choose.
+        if (board != SpaceBoard.PLAIN && !state.allowsTypingIntelligence) return null
+        if (language != null && neuralLeads(state, language)) return null
+        val composed = if (board == SpaceBoard.VIETNAMESE) state.composer.composeBuffer(typed) else null
+        val fieldWord = (if (resolution.isPhonetic) resolution.phoneticUncorrected else composed) ?: typed
+        val correction = if (resolution.isPhonetic) {
+            resolution.phoneticTop?.let {
+                if (isLatinOnPhonetic(it, state)) sentenceCasedLatin(it, phoneticTyped(state, typed), state) else it
+            }
+        } else {
+            resolution.correction
+        }
+        val output = spaceOutput(
+            SpaceDecision(
+                board = board,
+                fieldWord = fieldWord,
+                correction = correction,
+                apostrophe = landed.apostrophe,
+                stripHead = stripHead,
+                knownPlain = addressFreeWord === composing && cleanStartWord === composing,
+                slip = composed != null && VietnameseOrthography.isSlip(composed),
+                mayBeDeclined = declinedSpots.mayBlock(fieldWord, state.settings.correction.stopAfterDeclines),
+            ),
+        ) ?: return null
+        return ShownCorrection(
+            landed, stripHead, output, SpacebarCorrection(fieldForm(output, state), SpaceContext(state)),
+        )
+    }
+
+    /**
+     * Whether anything a space does ahead of the correction could end [typed]
+     * another way: [onSpace]'s own cases, then [commitComposing]'s, in order.
+     * Cheap, and only asked about a word that has a change coming.
+     */
+    private fun spaceMayTakeWord(state: KeyboardUiState, typed: String): Boolean {
+        val composer = state.composer
+        // A two-thumb word is never corrected, an undo waiting for its next
+        // key changes the decision, and Keyman's rules may take the key.
+        if (duetWord.active || pendingUndo != null || keymanSession != null) return true
+        // A space replaces a selection, and leaves the word as typed.
+        if (expectedSelStart != expectedSelEnd) return true
+        if (composer.isConversion || composer.spaceEndsMultitap || composer.buffersChar(' ', composing)) return true
+        if (typed.endsWith(COMPOUND_HYPHEN) || inlineEmojiQuery() != null) return true
+        if (holdsModeWordChar(typed, state.settings.autoText.wordChars)) return true
+        if (composer.phoneticLanguage != null && composer.isRomanBuffer &&
+            PhoneticTail.of(typed, composer::composeBuffer).isNotEmpty()
+        ) {
+            return true
+        }
+        if (state.settings.autoText.spaceAfterPunctuation && isDotSuffix(typed)) return true
+        return snippetMayTake(state, triggerText(state, typed) ?: return true)
+    }
+
+    /** Whether a snippet might expand in place of [trigger], the word as the field shows it. */
+    private fun snippetMayTake(state: KeyboardUiState, trigger: String): Boolean {
+        if (snippetStore.hasPrefixTriggers() && snippetStore.couldFinishPrefix(trigger)) return true
+        if (snippetStore.matchTrigger(trigger)?.let { !snippetStore.offers(it) } == true) return true
+        return snippetStore.hasAutoPatterns() && !snippetChipsBarred(state) &&
+            (state.fieldKind == FieldKind.URI || patternGateOpen(trigger))
     }
 
     private fun refreshSuggestions() = trace(ImeTrace.REFRESH_SUGGESTIONS) { refreshStrip() }
@@ -34189,6 +34391,7 @@ open class WMKeyboardService : InputMethodService() {
                 if (word.isNotEmpty() && touching && !AddressToken.couldForm(before, after)) {
                     addressFreeWord = word
                     noteAddress(word, false)
+                    refreshSpacebarCorrection()
                     return@launch
                 }
                 if (!addressCheckOwed) noteAddress(word, touching && AddressToken.caretIn(before, after))
@@ -34222,6 +34425,7 @@ open class WMKeyboardService : InputMethodService() {
         suggestionJob?.cancel()
         resolutionJob?.cancel()
         pendingResolution = null
+        dropSpacebarCorrection()
         _uiState.update {
             if (it.suggestions.isEmpty() && it.emojiSuggestions.isEmpty() && it.octopus.isEmpty()) {
                 it
@@ -34232,6 +34436,9 @@ open class WMKeyboardService : InputMethodService() {
     }
 
     private fun refreshStrip() {
+        // Before anything else, so what the spacebar says about the letters
+        // before this one is gone with them, early returns below or not.
+        refreshSpacebarCorrection()
         // Whether a word is being typed, for the compact dictation bar, which
         // gives the strip back while one is (#910). Here because every
         // keystroke and every commit rebuilds the strip, ahead of the early
@@ -34886,6 +35093,14 @@ open class WMKeyboardService : InputMethodService() {
             } else {
                 unknownWords(engine, results, state.settings.suggestionStrip)
             }
+            val ahead = commitResolution?.takeIf { it.typed == typed }
+            // Space takes the top suggestion: the word it will put in is
+            // marked the way a correction is, where there is no correction.
+            val head = if (ahead?.isPhonetic == true || ahead?.correction != null) {
+                null
+            } else {
+                stripHeadForSpace(state, typed, results)
+            }
             _uiState.update {
                 it.copy(
                     suggestions = results,
@@ -34906,18 +35121,14 @@ open class WMKeyboardService : InputMethodService() {
                     // resolution left over from another word promises nothing.
                     // A fixed phonetic strip's head is not the commit, so the
                     // word a space will write is named there instead.
-                    autocorrectWord = commitResolution?.takeIf { it.typed == typed }?.let {
+                    autocorrectWord = ahead?.let {
                         if (it.isPhonetic && engine.phoneticFixedStrip != null) it.phoneticTop else it.correction
-                    } ?: if (commitResolution?.takeIf { it.typed == typed }?.isPhonetic == true) {
-                        null
-                    } else {
-                        // Space takes the top suggestion: the word it will put
-                        // in is marked the way a correction is.
-                        stripHeadForSpace(state, typed, results)
-                    },
+                    } ?: head,
                 )
             }
+            if (state.settings.correction.spacebarPreview) publishedHead = PublishedHead(composing, typed, head)
             previewPhoneticCommit(typed)
+            refreshSpacebarCorrection()
         }
     }
 
@@ -34931,6 +35142,7 @@ open class WMKeyboardService : InputMethodService() {
         val state = _uiState.value
         if (composing.toString() != typed || state.captureTarget() != null) return
         previewedResolution = resolution
+        if (state.settings.correction.spacebarPreview) landedResolution = LandedResolution(composing, resolution, null)
         val ic = currentInputConnection ?: return
         if (composedPreview(state, typed) != state.composingPreview) updateComposingText(ic)
     }
@@ -38807,6 +39019,7 @@ open class WMKeyboardService : InputMethodService() {
             }
         }
         duetWord.addSwipe(points, keys, keyWidthPx)
+        refreshSpacebarCorrection()
         allUpArmed = true
         // Ordinary glide with #595 types the word at the lift, as any glide
         // does; two-thumb typing keeps it open until the word end it uses.
@@ -63443,6 +63656,8 @@ open class WMKeyboardService : InputMethodService() {
         // A correction still being worked out predates the engine knowing.
         resolutionJob?.cancel()
         pendingResolution = null
+        // Nor may the spacebar keep one of these words, or bring one back.
+        dropSpacebarCorrection()
         if (blocked(_uiState.value.correctionOffer) || blocked(pendingCorrectionOffer)) {
             clearCorrectionOffer()
         }

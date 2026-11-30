@@ -382,6 +382,15 @@ internal fun TypingCorrectionsSettings(
                     default = SettingsDefaults.correction.spaceTakesTop,
                 ) { scope.launch { repository.setAutocorrectSpaceTakesTop(it) } }
             }
+            item {
+                ToggleSetting(
+                    R.string.typing_spacebar_preview_title,
+                    stringResource(R.string.typing_spacebar_preview_subtitle),
+                    settings.watch { it.correction.spacebarPreview },
+                    info = stringResource(R.string.typing_spacebar_preview_info),
+                    default = SettingsDefaults.correction.spacebarPreview,
+                ) { scope.launch { repository.setSpacebarPreview(it) } }
+            }
             item(level = SettingLevel.ADVANCED) {
                 ToggleSetting(
                     R.string.typing_autocorrect_adaptive_title,

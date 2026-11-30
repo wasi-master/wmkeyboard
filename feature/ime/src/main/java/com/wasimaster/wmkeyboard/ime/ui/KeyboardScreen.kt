@@ -30231,18 +30231,25 @@ internal fun KeyButton(
         ?.let { stringResource(R.string.ime_key_octopus_action, it) }
         .orEmpty()
     val octopusPick = LocalOctopusPick.current
+    // What the spacebar adds: the word it is about to put in. Read by that
+    // key alone, so no other recomposes when it changes.
+    val spokenOffer = if (screenReaderKeys && key.action == KeyAction.Space) {
+        spokenSpacebarCorrection()
+    } else {
+        octopusOffer
+    }
     // Nothing announces the keys once the window is passed through — TalkBack
     // no longer sees the touches that would make it speak. The keyboard says
     // the key itself on press; the press only commits on release, so a key can
     // still be heard before it types.
     val view = LocalView.current
-    val announce: (Boolean) -> Unit = remember(passthrough, label, octopusOffer, view) {
+    val announce: (Boolean) -> Unit = remember(passthrough, label, spokenOffer, view) {
         { down ->
             if (passthrough && down) {
                 // Nothing announces the keys once the window is passed through,
                 // so the offer rides the same announcement the letter does.
                 view.announceForAccessibility(
-                    if (octopusOffer.isEmpty()) label else "$label, $octopusOffer",
+                    if (spokenOffer.isEmpty()) label else "$label, $spokenOffer",
                 )
             }
         }
@@ -30265,12 +30272,12 @@ internal fun KeyButton(
                         // every key explored. The keys that do something else
                         // (space, delete, shift, enter) keep the role.
                         if (key.action != KeyAction.Text) role = Role.Button
+                        // Hovering the key says its name, then what it offers.
+                        if (spokenOffer.isNotEmpty()) stateDescription = spokenOffer
                         if (octopusWord != null) {
-                            // Hovering the key says the letter, then what it is
-                            // offering. A custom action rather than the click:
+                            // A custom action rather than the click:
                             // activating a key still has to mean "type this
                             // letter", whatever is floating above it.
-                            stateDescription = octopusOffer
                             customActions = listOf(
                                 CustomAccessibilityAction(octopusAction) {
                                     octopusPick(octopusWord, OctopusSource.A11Y)
@@ -33246,7 +33253,10 @@ private fun KeyContent(visual: KeyVisual, settings: KeyboardSettings, contentCol
             // reading is waiting to be converted.
             val kanaSpace = key.label == KANA_SPACE_LABEL && namedIcon == null
             val showText = !padGlyph && !kanaSpace && key.label.isNotEmpty() && (namedIcon == null || key.iconBesideLabel)
-            if (kanaSpace) {
+            val correction = spacebarCorrection()
+            if (correction != null) {
+                SpacebarCorrectionLabel(correction, contentColor, fontScale)
+            } else if (kanaSpace) {
                 KanaSpaceLabel(contentColor, fontScale)
             } else if (padGlyph) {
                 Text(

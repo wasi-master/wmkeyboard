@@ -41,6 +41,9 @@
     <!-- Spoken after the key's own letter when a predicted word floats over it. -->
     <string name="ime_key_octopus_offer">suggests %1$s</string>
     <string name="ime_key_octopus_action">Insert %1$s</string>
+    <!-- Spoken after the name of the space key. Space is about to replace the
+         word being typed. %1$s is the word it puts in. -->
+    <string name="ime_key_space_correction">changes the word to %1$s</string>
 
     <!-- Names for the enter key. The field that has the cursor decides which
          one the keyboard shows. -->

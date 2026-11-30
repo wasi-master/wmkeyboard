@@ -91,6 +91,16 @@ class DeclinedSpots(private val capacity: Int = DEFAULT_CAPACITY) {
         return spot.declines >= threshold
     }
 
+    /**
+     * Whether [blocks] could say yes to [typed] at some place in this field,
+     * for a caller that must not rely on knowing where the word starts.
+     */
+    fun mayBlock(typed: String, threshold: Int): Boolean {
+        if (threshold <= 0 || spots.isEmpty()) return false
+        val key = WordKey.of(typed)
+        return spots.any { it.typed == key && it.declines >= threshold }
+    }
+
     /** A different field, or the text was replaced wholesale. */
     fun clear() {
         spots.clear()

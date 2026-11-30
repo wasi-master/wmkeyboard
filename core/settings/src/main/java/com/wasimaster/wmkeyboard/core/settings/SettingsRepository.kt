@@ -3428,6 +3428,12 @@ data class AutocorrectSettings(
      */
     val spaceTakesTop: Boolean = false,
     /**
+     * Whether the spacebar shows the word a space will put in, in place of its
+     * label, while that word differs from the one typed. Only a change that is
+     * certain is shown. Off, the spacebar keeps its label.
+     */
+    val spacebarPreview: Boolean = false,
+    /**
      * Scale the confidence gate by the user's recent revert rate: a keyboard
      * whose corrections keep getting undone demands more certainty before
      * forcing anything. [confidence] stays the anchor either way.
@@ -16418,6 +16424,7 @@ class SettingsRepository(private val context: Context) {
             enabled = p[AUTOCORRECT] ?: defaults.correction.enabled,
             confidence = p[AUTOCORRECT_CONFIDENCE] ?: defaults.correction.confidence,
             spaceTakesTop = p[AUTOCORRECT_SPACE_TAKES_TOP] ?: defaults.correction.spaceTakesTop,
+            spacebarPreview = SpacebarPreviewPrefs.correction(p) ?: defaults.correction.spacebarPreview,
             adaptive = p[AUTOCORRECT_ADAPTIVE] ?: defaults.correction.adaptive,
             revertOnBackspace = p[REVERT_AUTOCORRECT_ON_BACKSPACE]
                 ?: defaults.correction.revertOnBackspace,
@@ -25262,6 +25269,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setAutocorrectSpaceTakesTop(value: Boolean) =
         editPrefs { it[AUTOCORRECT_SPACE_TAKES_TOP] = value }
+
+    suspend fun setSpacebarPreview(value: Boolean) =
+        editPrefs { SpacebarPreviewPrefs.setCorrection(it, value) }
 
     suspend fun setAutocorrectAdaptive(value: Boolean) =
         editPrefs { it[AUTOCORRECT_ADAPTIVE] = value }

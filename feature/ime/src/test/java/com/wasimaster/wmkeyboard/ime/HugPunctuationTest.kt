@@ -106,6 +106,15 @@ class HugPunctuationTest {
         assertNull(dotSuffixJoin(". ", "com"))
     }
 
+    @Test
+    fun `an ending is known whatever stands in front of it`() {
+        assertTrue(isDotSuffix("com"))
+        assertTrue(isDotSuffix("Com"))
+        assertTrue(isDotSuffix("PDF"))
+        assertFalse(isDotSuffix("it"))
+        assertFalse(isDotSuffix("hello"))
+    }
+
     // #1166: a space typed before the eyes of an emoticon was meant.
 
     @Test

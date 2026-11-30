@@ -85,6 +85,21 @@ class DeclinedSpotsTest {
     }
 
     @Test
+    fun mayBlockAnswersForTheWholeField() {
+        val spots = DeclinedSpots()
+        spots.fireAndDelete(10)
+        assertFalse(spots.mayBlock("Wassup", threshold = 2))
+        spots.fireAndDelete(10)
+        assertFalse(spots.blocks(50, "Wassup", threshold = 2))
+        assertTrue(spots.mayBlock("Wassup", threshold = 2))
+        assertTrue(spots.mayBlock("wassup", threshold = 2))
+        assertFalse(spots.mayBlock("Wassap", threshold = 2))
+        assertFalse(spots.mayBlock("Wassup", threshold = 0))
+        spots.clear()
+        assertFalse(spots.mayBlock("Wassup", threshold = 2))
+    }
+
+    @Test
     fun clearForgetsEverySpot() {
         val spots = DeclinedSpots()
         spots.fireAndDelete(0)

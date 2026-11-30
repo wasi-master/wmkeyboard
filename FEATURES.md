@@ -71,6 +71,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Slider 1.5-10, default 4 — Reads directly as a likelihood ratio between the top two candidates
     - Two-source agreement bypasses the gate — Dictionary and personal lexicon independently naming the same word is confidence enough
     - Synthetic solo runner-up floor — An unopposed weak candidate must clear a fixed floor rather than fire for lack of rivals
+  - Correction on the spacebar `RARE` — correction.spacebarPreview, off by default; the spacebar shows the word space will put in, and the commit uses that same decision, apostrophe or strip word; nothing is shown when the commit would have to read the field, a snippet could expand, a fix of the word was declined, or a modifier, selection or two-thumb word is active; Telex and VNI compare with the composed word; no extra decision run; a screen reader reads the word with the key
   - Adaptive confidence `RARE` — Gate scaled by the measured fired/reverted ratio
     - Target revert rate 3%, multiplier clamped 0.85x-2.5x
     - Needs 20 fired corrections before it says anything

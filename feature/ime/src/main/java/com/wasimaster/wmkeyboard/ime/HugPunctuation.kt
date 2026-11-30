@@ -109,10 +109,13 @@ const val HUG_LOOKBACK = 16
 fun dotSuffixJoin(ahead: CharSequence, word: String): String? {
     if (ahead.length < 3 || ahead[ahead.length - 1] != ' ' || ahead[ahead.length - 2] != '.') return null
     if (!ahead[ahead.length - 3].isLetterOrDigit()) return null
-    if (word.lowercase() !in DOT_SUFFIXES) return null
+    if (!isDotSuffix(word)) return null
     val capitalised = word.length > 1 && word[0].isUpperCase() && word.substring(1).none { it.isUpperCase() }
     return if (capitalised) word.lowercase() else word
 }
+
+/** Whether [word] is an ending [dotSuffixJoin] closes up, whatever stands in front of it. */
+fun isDotSuffix(word: String): Boolean = word.lowercase() in DOT_SUFFIXES
 
 /** Characters [dotSuffixJoin] needs in front of the word: the letter, the dot and the space. */
 const val DOT_SUFFIX_LOOKBACK = 3
