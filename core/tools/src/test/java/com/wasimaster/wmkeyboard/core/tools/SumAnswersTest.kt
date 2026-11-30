@@ -27,7 +27,7 @@ class SumAnswersTest {
     @Test
     fun `a sum has one chip until two are asked for`() {
         assertFalse(SmartSuggest.Context().twoForSums)
-        for (text in listOf("2+4", "2+4=", "2 + 4 ", "x + 5*2", "1,000+5")) {
+        for (text in listOf("2+4", "2+4=", "2 + 4 ", "x + 5*2", "max(3,5+2")) {
             val one = SmartSuggest.detect(text, SmartSuggest.Context())!!
             assertNull(text, one.sum)
             assertNotNull(text, one.other)
@@ -156,8 +156,8 @@ class SumAnswersTest {
     // ---- only the end of a sum ----
 
     @Test
-    fun `the end of a longer sum keeps the chip that shows what it read`() {
-        for ((text, read) in listOf("x + 5*2" to "5*2", "1,000+5" to "000+5", "1,5+2" to "5+2")) {
+    fun `the end of something longer keeps the chip that shows what it read`() {
+        for ((text, read) in listOf("x + 5*2" to "5*2", "max(3,5+2" to "5+2")) {
             val hit = SmartSuggest.detect(text, two)
             assertEquals(text, read, hit?.query)
             assertNull(text, hit!!.sum)

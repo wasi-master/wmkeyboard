@@ -457,10 +457,16 @@ object SmartSuggest {
     // for the life of the keyboard's process, and the Unicode classes cost
     // 20-100 KB each: built all at once, these came to about 805 KB, most of
     // it for sums, amounts and phrases that plain typing never contains.
-    private val COLOUR_HEX by lazy { Regex("""(?:^|[\s(:,;="'`])(#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4}))$""") }
+    //
+    // A pattern whose match is counted into [SmartHit.replaceSpan] ends in
+    // `\z` and not `$`. `$` also matches in front of a line break that ends
+    // the text (\n, \r\n, U+2028 and more), but a tap counts back from the
+    // caret: "2+4" and Enter lost "+4" and the break, and became "26".
+    // Chips that take no text out keep `$`, so they still show after Enter.
+    private val COLOUR_HEX by lazy { Regex("""(?:^|[\s(:,;="'`])(#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4}))\z""") }
     private val COLOUR_FUNCTION by lazy {
         Regex(
-            """(?:^|[\s(:,;="'`])((?:rgba?|hsla?|hwb|oklch|oklab|lab|lch|color)\([^()\n]{1,80}\))$""",
+            """(?:^|[\s(:,;="'`])((?:rgba?|hsla?|hwb|oklch|oklab|lab|lch|color)\([^()\n]{1,80}\))\z""",
             RegexOption.IGNORE_CASE,
         )
     }
@@ -489,13 +495,13 @@ object SmartSuggest {
         // Ahead of currency and units: "5 ft + 30 cm" ends in "30 cm", which
         // the unit chip would answer alone, and the sum is what was meant.
         if (ctx.calcEnabled && ctx.numbat != null && (digit || '(' in tail)) {
-            detectNumbat(tail, ctx, ctx.numbat, text)?.let { sumHit(it, tail, ctx) }?.let { return it }
+            detectNumbat(tail, ctx, ctx.numbat, text)?.let { return sumHit(it, tail, ctx) }
         }
         if (ctx.currencyEnabled && digit) detectCurrency(tail, ctx)?.let { return it }
         if (ctx.unitsEnabled && digit) detectUnit(tail, ctx)?.let { return it }
         if (ctx.calcEnabled && digit) detectCalcPhrase(tail, ctx)?.let { return it }
         if (ctx.calcEnabled && (digit || '√' in tail || 'π' in tail)) {
-            detectCalc(tail, ctx, text)?.let { sumHit(it, tail, ctx) }?.let { return it }
+            detectCalc(tail, ctx, text)?.let { return sumHit(it, tail, ctx) }
         }
         if (ctx.numberChips) detectNumber(tail, ctx)?.let { return it }
         if (ctx.dateChips) detectDate(tail, ctx)?.let { return it }
@@ -521,8 +527,8 @@ object SmartSuggest {
         return null
     }
 
-    /** A sum's [hit] as its chip or chips will show it. Null, with two chips, for a sum that does not reach the caret. */
-    private fun sumHit(hit: SmartHit, tail: String, ctx: Context): SmartHit? =
+    /** A sum's [hit], with its two chips when they are asked for. */
+    private fun sumHit(hit: SmartHit, tail: String, ctx: Context): SmartHit =
         if (ctx.twoForSums) SumAnswers.split(hit, tail) else hit
 
     private fun toolOn(tool: ToolbarTool, ctx: Context): Boolean = tool in ctx.enabledTools
@@ -707,10 +713,10 @@ object SmartSuggest {
     // ---- currency ----
 
     private val CURRENCY_SUFFIX by lazy {
-        Regex("""(?<![\w.,])($AMOUNT)\s?([\p{L}]{2,8}|[^\s\w])$""", RegexOption.IGNORE_CASE)
+        Regex("""(?<![\w.,])($AMOUNT)\s?([\p{L}]{2,8}|[^\s\w])\z""", RegexOption.IGNORE_CASE)
     }
     private val CURRENCY_PREFIX by lazy {
-        Regex("""(?<![\w])([\p{L}]{0,2}[^\s\w])\s?($AMOUNT)$""", RegexOption.IGNORE_CASE)
+        Regex("""(?<![\w])([\p{L}]{0,2}[^\s\w])\s?($AMOUNT)\z""", RegexOption.IGNORE_CASE)
     }
 
     /** How the trigger was typed, kept so the chip can echo it back. */
@@ -1001,7 +1007,7 @@ object SmartSuggest {
     private val UNIT_AMOUNT = """(?:$NUM)(?:\s?(?i:$MAG_WORDS)$MAG_END)?""" +
         """(?:\s+(?:$NUM)(?:\s?(?i:$MAG_WORDS)$MAG_END)?)*"""
 
-    private val UNIT_TAIL by lazy { Regex("""(?<![\w.,])($UNIT_AMOUNT)(\s?)([\p{L}°²³/]{1,9})$""") }
+    private val UNIT_TAIL by lazy { Regex("""(?<![\w.,])($UNIT_AMOUNT)(\s?)([\p{L}°²³/]{1,9})\z""") }
 
     /**
      * "1 mile in cm", "5 kg to lb", "30c as f" (#970): the amount and unit,
@@ -1011,7 +1017,7 @@ object SmartSuggest {
      */
     private val UNIT_TO_TAIL by lazy {
         Regex(
-            """(?<![\w.,])($UNIT_AMOUNT)(\s?)([\p{L}°²³/]{1,9})\s+(?i:to|in|into|as)\s+([\p{L}°²³/]{1,12})$""",
+            """(?<![\w.,])($UNIT_AMOUNT)(\s?)([\p{L}°²³/]{1,9})\s+(?i:to|in|into|as)\s+([\p{L}°²³/]{1,12})\z""",
         )
     }
 
@@ -1400,7 +1406,7 @@ object SmartSuggest {
 
     // ---- arithmetic ----
 
-    private val CALC_TAIL by lazy { Regex("""(?<![\w.])([\d.,()+\-*/^%×÷−√πePpCc ]{2,40}?)(=?)$""") }
+    private val CALC_TAIL by lazy { Regex("""(?<![\w.])([\d.,()+\-*/^%×÷−√πePpCc ]{2,40}?)(=?)\z""") }
     private const val CALC_OPERATORS = "+-*/^%×÷−√"
     /** nPr and nCr, the only letters the strip reads as operators. */
     private const val CHOOSE_OPS = "pPcC"
@@ -1418,6 +1424,9 @@ object SmartSuggest {
      * left to right and the first that reads as a sum wins — so the longest
      * genuine expression is still preferred, and a second sum on the same line
      * is found instead of being shadowed by the first one's result.
+     *
+     * A start inside a number the engine cannot read, or joined to one by
+     * operators, is passed over: see [SplitNumbers].
      */
     private fun detectCalc(tail: String, ctx: Context, text: String = tail): SmartHit? {
         // [tail] is the end of [text]; the link check reads [text] so it can
@@ -1426,7 +1435,13 @@ object SmartSuggest {
         var from = 0
         while (from <= tail.length) {
             val match = CALC_TAIL.find(tail, from) ?: return null
-            if (!insideLink(text, offset + match.range.first)) calcHit(match, ctx)?.let { return it }
+            val start = offset + match.range.first
+            if (!insideLink(text, start)) {
+                val hit = calcHit(match, ctx)
+                // The match may open with the space before the sum.
+                val sum = start + match.value.indexOfFirst { it != ' ' }
+                if (hit != null && !SplitNumbers.cutBefore(text, sum)) return hit
+            }
             from = match.range.first + 1
         }
         return null
@@ -1502,7 +1517,7 @@ object SmartSuggest {
      * "5 ft + 30 cm -> m", optionally closed by "=". [CalcRouting.routeChip]
      * decides which of these are sums at all.
      */
-    private val NUMBAT_TAIL by lazy { Regex("""(?<![\w.,])([(\d][\d.,()+\-*/^×÷−·→>²³µ°\s\p{L}]{2,60}?)(=?)$""") }
+    private val NUMBAT_TAIL by lazy { Regex("""(?<![\w.,])([(\d][\d.,()+\-*/^×÷−·→>²³µ°\s\p{L}]{2,60}?)(=?)\z""") }
 
     /**
      * A sum with units at the cursor, answered by Numbat. Like [detectCalc],
@@ -1519,8 +1534,14 @@ object SmartSuggest {
             from = match.range.first + 1
             if (insideLink(text, offset + match.range.first)) continue
             val raw = match.groupValues[1]
+            // The pattern's `\s` takes line breaks too. One after the sum would
+            // be deleted with it, and no sum runs over one.
+            if (raw.any(::breaksLine)) continue
             val expression = raw.trim()
             if (CalcRouting.routeChip(expression, ctx.degrees) != CalcRouting.Route.NUMBAT) continue
+            // Numbat reads "1,500 m" whole. This is what is left of a number it
+            // can't read, such as the "000 m + 2 km" of "1'000 m + 2 km".
+            if (SplitNumbers.cutBefore(text, offset + match.range.first)) continue
             // Still loading: nothing more to try until it is ready.
             val outcome = lookup.answer(CalcRouting.forNumbat(expression)) ?: return null
             val answer = outcome as? Numbat.Outcome.Answer ?: continue
@@ -1551,6 +1572,9 @@ object SmartSuggest {
         }
         return null
     }
+
+    /** Whether [c] is one of the line breaks `$` matches in front of, in Java's regexes or in Android's. */
+    private fun breaksLine(c: Char): Boolean = c in '\n'..'\r' || c == '\u0085' || c == '\u2028' || c == '\u2029'
 
     // ---- plain numbers ----
 
@@ -1721,7 +1745,7 @@ object SmartSuggest {
     /** "15% of 200", "15% tip on 4500" — a share of an amount. */
     private val PERCENT_OF by lazy {
         Regex(
-            """(?<![\w.,])($NUM)\s?%\s(?:tip\s)?(?:of|on)\s($NUM)$""",
+            """(?<![\w.,])($NUM)\s?%\s(?:tip\s)?(?:of|on)\s($NUM)\z""",
             RegexOption.IGNORE_CASE,
         )
     }
@@ -1729,7 +1753,7 @@ object SmartSuggest {
     /** "20% off 1500" — the amount after the discount. */
     private val PERCENT_OFF by lazy {
         Regex(
-            """(?<![\w.,])($NUM)\s?%\soff\s(?:of\s)?($NUM)$""",
+            """(?<![\w.,])($NUM)\s?%\soff\s(?:of\s)?($NUM)\z""",
             RegexOption.IGNORE_CASE,
         )
     }
@@ -1737,13 +1761,13 @@ object SmartSuggest {
     /** "split 4500 between 3", "split 4500 3 ways", "4500 split 3 ways". */
     private val SPLIT_LEAD by lazy {
         Regex(
-            """(?<![\p{L}])split\s($NUM)\s(?:(?:between|among|by)\s)?($NUM)(?:\s?(?:ways|people|persons|friends))?$""",
+            """(?<![\p{L}])split\s($NUM)\s(?:(?:between|among|by)\s)?($NUM)(?:\s?(?:ways|people|persons|friends))?\z""",
             RegexOption.IGNORE_CASE,
         )
     }
     private val SPLIT_TRAIL by lazy {
         Regex(
-            """(?<![\w.,])($NUM)\ssplit\s(?:(?:between|among|by)\s)?($NUM)(?:\s?(?:ways|people|persons|friends))?$""",
+            """(?<![\w.,])($NUM)\ssplit\s(?:(?:between|among|by)\s)?($NUM)(?:\s?(?:ways|people|persons|friends))?\z""",
             RegexOption.IGNORE_CASE,
         )
     }
@@ -2150,7 +2174,7 @@ object SmartSuggest {
     // A keyword only reads as one once the user has finished typing it, and
     // finishing it usually means hitting space — anchoring hard at the end
     // took the chip away on the very keystroke that confirmed the word.
-    private val KEYWORD_TAIL by lazy { Regex("""(?<![\w])([\p{L}]{2,16})\s*$""") }
+    private val KEYWORD_TAIL by lazy { Regex("""(?<![\w])([\p{L}]{2,16})\s*\z""") }
 
     /** The tool [word] is a keyword of, or null. What a reading is checked against on a conversion strip (#1029). */
     fun keywordTool(word: String, ctx: Context): ToolbarTool? {
@@ -2365,7 +2389,10 @@ object SmartSuggest {
         if (index.isEmpty) return null
         val match = VOCAB_TAIL.find(tail) ?: return null
         var typed = match.groupValues[1]
-        val trail = match.groupValues[2]
+        // Everything after the word, not the pattern's own separators: its `$`
+        // stops before a last line break, as after "hate. " and Enter, and a
+        // swap puts all of it back.
+        val trail = tail.substring(match.groups[1]!!.range.last + 1)
         var key = VocabIndex.foldKey(typed)
         if (key in ctx.vocabRetired) return null
         var hit = index.hitsFor(key, ctx.vocabMinGap).firstOrNull { vocabInScope(it.lemma, ctx) }

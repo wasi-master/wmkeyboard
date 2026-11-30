@@ -83,7 +83,9 @@ object DateSuggest {
     // The patterns here are `by lazy`: a compiled Regex holds native ICU
     // sets for the life of the process (about 50 KB for these five), and the
     // date chip asks on every keystroke. The day-and-month ones need a digit,
-    // so english() only reaches them once one is typed.
+    // so english() only reaches them once one is typed. They end in `\z`, as a
+    // phrase runs to the end of the text. `$` let a line break into one, and
+    // the chip then typed the date on the next line.
 
     /**
      * "friday", "next friday", "on fri". The word before the prefix decides
@@ -93,7 +95,7 @@ object DateSuggest {
      */
     private val WEEKDAY_TAIL by lazy {
         Regex(
-            """(?<![\p{L}])(?:(next|this|coming|on)\s+)?($WEEKDAY_NAMES)$""",
+            """(?<![\p{L}])(?:(next|this|coming|on)\s+)?($WEEKDAY_NAMES)\z""",
             RegexOption.IGNORE_CASE,
         )
     }
@@ -110,13 +112,13 @@ object DateSuggest {
     /** "aug 14", "august 14th" / "14 aug", "14th of august". */
     private val MONTH_DAY_TAIL by lazy {
         Regex(
-            """(?<![\p{L}])($MONTH_NAMES)\s+(\d{1,2})(?:st|nd|rd|th)?$""",
+            """(?<![\p{L}])($MONTH_NAMES)\s+(\d{1,2})(?:st|nd|rd|th)?\z""",
             RegexOption.IGNORE_CASE,
         )
     }
     private val DAY_MONTH_TAIL by lazy {
         Regex(
-            """(?<![\w.,])(\d{1,2})(?:st|nd|rd|th)?\s+(?:of\s+)?($MONTH_NAMES)$""",
+            """(?<![\w.,])(\d{1,2})(?:st|nd|rd|th)?\s+(?:of\s+)?($MONTH_NAMES)\z""",
             RegexOption.IGNORE_CASE,
         )
     }
@@ -124,7 +126,7 @@ object DateSuggest {
     /** "the 15th" — the next month that has such a day. */
     private val ORDINAL_TAIL by lazy {
         Regex(
-            """(?<![\p{L}])the\s+(\d{1,2})(?:st|nd|rd|th)$""",
+            """(?<![\p{L}])the\s+(\d{1,2})(?:st|nd|rd|th)\z""",
             RegexOption.IGNORE_CASE,
         )
     }
@@ -134,7 +136,7 @@ object DateSuggest {
      * pattern (9 KB for its \p{L}) waits behind its own end (2 KB), which has
      * to match before the whole can.
      */
-    private const val NEXT_MONTH = """next\s+month$"""
+    private const val NEXT_MONTH = """next\s+month\z"""
     private val NEXT_MONTH_SEEN by lazy { Regex(NEXT_MONTH, RegexOption.IGNORE_CASE) }
     private val NEXT_MONTH_TAIL by lazy { Regex("""(?<![\p{L}])""" + NEXT_MONTH, RegexOption.IGNORE_CASE) }
 

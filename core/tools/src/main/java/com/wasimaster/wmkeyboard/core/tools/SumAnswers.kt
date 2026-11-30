@@ -85,23 +85,20 @@ data class SumAnswers(
          * [hit] with its two chips, where [tail] is the text it was found at
          * the end of. A hit with one answer comes back as it was, and so does
          * a sum that goes on from something it could not read ([goesOnFrom]).
-         * Null for a sum that does not reach the caret: a pattern's `$` also
-         * matches before a line break that ends the text.
          */
-        internal fun split(hit: SmartSuggest.SmartHit, tail: String): SmartSuggest.SmartHit? {
+        internal fun split(hit: SmartSuggest.SmartHit, tail: String): SmartSuggest.SmartHit {
             val other = hit.other ?: return hit
             val answer = hit.insert ?: return hit
             // After a typed "=" it is the other answer that takes the sum's place.
             val span = maxOf(hit.replaceSpan, other.replaceSpan)
-            if (tail.takeLast(span).removeSuffix("=").trimEnd(' ') != hit.query) return null
             if (goesOnFrom(tail.dropLast(span))) return hit
             return hit.copy(sum = SumAnswers(tail, span, answer))
         }
 
         /**
-         * Whether a sum after [lead] is the end of a longer one: the digits
-         * after a comma in "1,000+5", which is read as "000+5", or what
-         * follows an operator after something else, as in "x + 5*2".
+         * Whether a sum after [lead] is the end of something longer: what
+         * follows an operator after something else, as in "x + 5*2", or an
+         * argument of a call, as in "max(3,5+2".
          */
         private fun goesOnFrom(lead: String): Boolean {
             if (lead.endsWith(',') && lead.dropLast(1).lastOrNull()?.isDigit() == true) return true
