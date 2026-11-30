@@ -1067,6 +1067,7 @@ private fun SearchStrings.keypressPopupRows(): List<SettingsSearchEntry> {
         row(R.string.keypress_preview_width_title, R.string.keypress_preview_width_subtitle),
         row(R.string.keypress_preview_radius_title, R.string.keypress_preview_radius_subtitle),
         row(R.string.keypress_pop_text_title, R.string.keypress_pop_text_subtitle),
+        row(R.string.keypress_pop_text_copies_title, R.string.keypress_pop_text_copies_subtitle),
     )
 }
 

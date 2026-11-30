@@ -38,13 +38,27 @@ import com.wasimaster.wmkeyboard.core.settings.PopTextMode
 internal class PopTextField(private val clock: () -> Long = { android.os.SystemClock.uptimeMillis() }) {
 
     /** One floating text: where it rose from, in root space, and when it appeared. */
-    class Pop(val text: String, val x: Float, val y: Float, val word: Boolean, val correction: Boolean) {
-        /** Uptime of its first frame; -1 until the overlay has drawn it once. */
+    class Pop(
+        val text: String,
+        val x: Float,
+        val y: Float,
+        val word: Boolean,
+        val correction: Boolean,
+        /** How long after its first frame it starts to rise; a later copy of a character waits its turn. */
+        val delayMs: Long = 0L,
+    ) {
+        /** Uptime of its first frame, drawn or waiting; -1 before it. */
         var bornAt = -1L
+
+        /** How far into its rise it is at [now]; negative while it waits for its turn. */
+        fun ageAt(now: Long): Long = now - bornAt - delayMs
     }
 
     var mode: PopTextMode = PopTextMode.NEVER
     var still: Boolean = false
+
+    /** How many copies of a typed character rise, [COPY_GAP_MS] apart. Words always rise once. */
+    var copies: Int = 1
 
     /** Where a finished word rises from, in root space: the space bar's centre. Null for nowhere. */
     var wordAnchor: () -> Offset? = { null }
@@ -63,10 +77,12 @@ internal class PopTextField(private val clock: () -> Long = { android.os.SystemC
     var nowMs = 0L
         private set
 
-    /** A key typed [text]; it rises from [center], the key's centre in root space. */
+    /** A key typed [text]; it rises from [center], the key's centre in root space, [copies] times over. */
     fun key(text: String, center: Offset) {
         if (!popTextWanted(mode, still, word = false, corrected = false) || text.isBlank()) return
-        add(Pop(text, center.x, center.y, word = false, correction = false))
+        for (copy in 0 until copies) {
+            add(Pop(text, center.x, center.y, word = false, correction = false, delayMs = copy * COPY_GAP_MS))
+        }
     }
 
     /** A word was finished, [corrected] when autocorrect changed it. */
@@ -78,7 +94,8 @@ internal class PopTextField(private val clock: () -> Long = { android.os.SystemC
 
     private fun add(pop: Pop) {
         // A burst of fast typing must not pile up text the eye cannot follow.
-        if (pops.size >= MAX_POPS) pops.removeAt(0)
+        // The room grows with the copies, so one key's do not push out another's.
+        while (pops.size >= MAX_POPS * copies.coerceAtLeast(1)) pops.removeAt(0)
         pops += pop
         nowMs = clock()
         active = true
@@ -91,7 +108,7 @@ internal class PopTextField(private val clock: () -> Long = { android.os.SystemC
         while (iterator.hasNext()) {
             val pop = iterator.next()
             if (pop.bornAt < 0) pop.bornAt = now
-            if (now - pop.bornAt >= lifeOf(pop)) iterator.remove()
+            if (pop.ageAt(now) >= lifeOf(pop)) iterator.remove()
         }
         revision++
         active = pops.isNotEmpty()
@@ -102,6 +119,9 @@ internal class PopTextField(private val clock: () -> Long = { android.os.SystemC
         const val MAX_POPS = 8
         const val KEY_LIFE_MS = 600L
         const val WORD_LIFE_MS = 900L
+
+        /** Between one copy of a character and the next: quick, yet far enough apart to tell them apart. */
+        const val COPY_GAP_MS = 90L
 
         fun lifeOf(pop: Pop): Long = if (pop.word) WORD_LIFE_MS else KEY_LIFE_MS
     }
@@ -167,9 +187,9 @@ internal fun BoxScope.PopTextOverlay(
         val now = field.nowMs
         val at = origin()
         for (pop in field.pops) {
-            val born = pop.bornAt
-            if (born < 0) continue
-            val (rise, alpha) = popTextFrame((now - born) / PopTextField.lifeOf(pop).toFloat())
+            val age = pop.ageAt(now)
+            if (pop.bornAt < 0 || age < 0) continue
+            val (rise, alpha) = popTextFrame(age / PopTextField.lifeOf(pop).toFloat())
             val layout = measurer.measure(
                 pop.text,
                 TextStyle(

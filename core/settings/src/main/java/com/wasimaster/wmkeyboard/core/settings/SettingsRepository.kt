@@ -505,6 +505,12 @@ data class KeyPopupSettings(
     /** What floats up off the keys as text is typed; see [PopTextMode]. */
     val popText: PopTextMode = PopTextMode.NEVER,
     /**
+     * How many copies of a character rise from its key, one shortly after
+     * another, while [popText] floats characters (#1648). 1 is the one copy
+     * it always was. See [PopTextCopiesRange].
+     */
+    val popTextCopies: Int = 1,
+    /**
      * Text size of the long-press alternates ("more keys"), as a multiplier.
      *
      * Its own value rather than [fontScale], which it used to borrow. The two
@@ -1564,6 +1570,9 @@ enum class KeyLabelCase { FOLLOW_SHIFT, LOWER, UPPER }
  *    shifts; the settings row lists it before [EVERY_KEY].
  */
 enum class PopTextMode { NEVER, CORRECTIONS, WORDS, EVERY_KEY, KEYS }
+
+/** Bounds for [KeyPopupSettings.popTextCopies]. */
+val PopTextCopiesRange = 1..6
 
 /** Bounds for [KeyPopupSettings.previewWidthScale]. */
 val KeyPreviewWidthScaleRange = 0.6f..2f
@@ -22910,6 +22919,7 @@ class SettingsRepository(private val context: Context) {
                 ?: defaults.popup.previewCornerRadiusDp,
             popText = p[KEY_POPUP_POP_TEXT]?.let { name -> PopTextMode.entries.firstOrNull { it.name == name } }
                 ?: defaults.popup.popText,
+            popTextCopies = PopTextPrefs.copies(p) ?: defaults.popup.popTextCopies,
             shape = p[KEY_POPUP_SHAPE]
                 ?.let { runCatching { KeyShapeKind.valueOf(it) }.getOrNull() }
                 ?: defaults.popup.shape,
@@ -25133,6 +25143,10 @@ class SettingsRepository(private val context: Context) {
     /** See [KeyPopupSettings.popText]. */
     suspend fun setPopText(value: PopTextMode) =
         editPrefs { it[KEY_POPUP_POP_TEXT] = value.name }
+
+    /** See [KeyPopupSettings.popTextCopies]. */
+    suspend fun setPopTextCopies(value: Int) =
+        editPrefs { PopTextPrefs.setCopies(it, value) }
 
     suspend fun setKeyPopupShape(value: KeyShapeKind) =
         editPrefs { it[KEY_POPUP_SHAPE] = value.name }

@@ -153,6 +153,9 @@
     <string name="keypress_pop_text_words">Words</string>
     <string name="keypress_pop_text_keys">Keys only</string>
     <string name="keypress_pop_text_every_key">Every key</string>
+    <string name="keypress_pop_text_copies_title">Copies per key press</string>
+    <string name="keypress_pop_text_copies_subtitle">How many times each character floats up, one after another</string>
+    <string name="keypress_pop_text_copies_info">With more than one, a single press sends up that many copies of its character, one shortly after another, as if you had pressed the key several times. It still types only once. Words from the space bar always float up once.</string>
 
     <!-- Key press settings screen, "Alternate keys" group. These size and arrange the
          press and hold popup, which is a different popup from the preview bubble above. -->

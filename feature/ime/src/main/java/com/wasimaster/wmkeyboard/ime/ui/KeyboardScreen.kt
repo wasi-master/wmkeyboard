@@ -25185,6 +25185,7 @@ private fun rememberKeyGridPopText(
     }
     SideEffect {
         popText.mode = settings.popup.popText
+        popText.copies = settings.popup.popTextCopies
         popText.still = settings.reduceMotion
         popText.wordAnchor = popAnchor
     }

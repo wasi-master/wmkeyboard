@@ -634,6 +634,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Minimum linger 140 ms — A fast tap still leaves a readable bubble instead of a one-frame flash
     - Stuck-bubble ceiling 750 ms — Hard cap from press, above the long-press timeout, so a dropped release cannot strand a bubble
     - Off in numeric fields by default — A floating character over a PIN pad is shoulder-surfable
+  - Pop text `uncommon` — Corrections, words or each typed character float up from the keys and fade; a character can rise as 1–6 copies, 90 ms apart (#1648)
   - Per-pointer press lifecycle `RARE` — Raw pointer tracking instead of detectTapGestures, so a second finger landing on the same key before the first lifts counts as two keystrokes
     - Forgiving release bounds — A drift up to half a key beyond the edge still commits; a deliberate slide further cancels
     - Stolen-pointer handling — When glide consumes the pointer the press is cancelled without committing

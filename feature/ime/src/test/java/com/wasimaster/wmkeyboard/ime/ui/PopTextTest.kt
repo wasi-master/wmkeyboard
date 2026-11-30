@@ -77,6 +77,53 @@ class PopTextTest {
     }
 
     @Test
+    fun `copies of a character rise one after another`() {
+        val field = PopTextField(clock = { 0L })
+        field.mode = PopTextMode.KEYS
+        field.copies = 3
+        field.key("a", Offset(5f, 5f))
+        assertEquals(listOf("a", "a", "a"), field.pops.map { it.text })
+        assertTrue(field.frame(1_000L))
+        assertEquals(
+            listOf(0L, -PopTextField.COPY_GAP_MS, -2 * PopTextField.COPY_GAP_MS),
+            field.pops.map { it.ageAt(1_000L) },
+        )
+
+        val firstGone = 1_000L + PopTextField.KEY_LIFE_MS
+        assertTrue("the later copies are still rising", field.frame(firstGone))
+        assertEquals(2, field.pops.size)
+        assertTrue(field.frame(firstGone + 2 * PopTextField.COPY_GAP_MS - 1))
+        assertEquals(1, field.pops.size)
+        assertFalse(field.frame(firstGone + 2 * PopTextField.COPY_GAP_MS))
+        assertFalse(field.active)
+    }
+
+    @Test
+    fun `a word rises once however many copies a character has`() {
+        val field = PopTextField(clock = { 0L })
+        field.mode = PopTextMode.EVERY_KEY
+        field.copies = 4
+        field.wordAnchor = { Offset.Zero }
+        field.word("hello", corrected = false)
+        assertEquals(1, field.pops.size)
+    }
+
+    @Test
+    fun `the room for pops grows with the copies and shrinks back`() {
+        val field = PopTextField(clock = { 0L })
+        field.mode = PopTextMode.KEYS
+        field.copies = 3
+        repeat(PopTextField.MAX_POPS + 1) { field.key("$it", Offset.Zero) }
+        assertEquals(PopTextField.MAX_POPS * 3, field.pops.size)
+        assertEquals("1", field.pops.first().text)
+
+        field.copies = 1
+        field.key("z", Offset.Zero)
+        assertEquals(PopTextField.MAX_POPS, field.pops.size)
+        assertEquals("z", field.pops.last().text)
+    }
+
+    @Test
     fun `a pop rises, holds, then fades`() {
         assertEquals(0f to 1f, popTextFrame(0f))
         val (riseMid, alphaEarly) = popTextFrame(0.25f)
