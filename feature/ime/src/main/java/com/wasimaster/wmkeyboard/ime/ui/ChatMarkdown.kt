@@ -770,10 +770,22 @@ internal fun highlight(code: String, language: String, dark: Boolean): Annotated
  * [code] coloured by a plugin's [grammar] when there is one, else by the
  * keyboard's own tokenizer for [language]. The grammar's richer kinds share
  * the five colours: tags and keywords alike, attributes and constants as
- * numbers, functions as types, headings bold, links underlined.
+ * numbers, functions as types, headings bold, links underlined. A grammar
+ * can take a while, so never call this on the main thread; it gives up soon
+ * after [isActive] turns false.
  */
-internal fun highlightWith(code: String, language: String, dark: Boolean, grammar: com.wasimaster.wmkeyboard.core.plugins.PluginSyntax.Grammar?): AnnotatedString =
-    if (grammar == null) highlight(code, language, dark) else highlightTokens(code, com.wasimaster.wmkeyboard.core.plugins.PluginSyntax.tokens(code, grammar), dark)
+internal fun highlightWith(
+    code: String,
+    language: String,
+    dark: Boolean,
+    grammar: com.wasimaster.wmkeyboard.core.plugins.PluginSyntax.Grammar?,
+    isActive: () -> Boolean,
+): AnnotatedString =
+    if (grammar == null) {
+        highlight(code, language, dark)
+    } else {
+        highlightTokens(code, com.wasimaster.wmkeyboard.core.plugins.PluginSyntax.tokens(code, grammar, isActive), dark)
+    }
 
 /** [code] with a plugin grammar's [tokens] coloured. */
 internal fun highlightTokens(code: String, tokens: List<com.wasimaster.wmkeyboard.core.plugins.PluginSyntax.Token>, dark: Boolean): AnnotatedString = buildAnnotatedString {

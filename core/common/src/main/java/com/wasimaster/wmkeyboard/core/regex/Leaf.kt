@@ -64,8 +64,18 @@ internal sealed class Leaf {
     /** How many characters the leaf takes up at [at], or -1 when it does not fit there. */
     abstract fun match(input: LeafInput, at: Int): Int
 
-    /** Compiles what the leaf would ask, so a piece `java.util.regex` refuses shows up before typing. */
-    abstract fun prepare()
+    /**
+     * Compiles what the leaf would ask, so a piece `java.util.regex` refuses
+     * shows up before typing. One it can't refuse waits until it is needed,
+     * which for most is never: a grammar can hold thousands of words.
+     */
+    open fun prepare() = Unit
+
+    /**
+     * Whether what the leaf takes up can begin with [c], or with any character
+     * past ASCII when [c] is null. True when it is not worth working out.
+     */
+    open fun canStartWith(c: Char?, steps: StepBudget): Boolean = true
 
     /**
      * A run of literal characters. [source] is how the pattern spells them and
@@ -81,7 +91,14 @@ internal sealed class Leaf {
         override val maxWidth: Int get() = source.length * 3
 
         override fun prepare() {
-            pattern
+            if (known == null) pattern
+        }
+
+        override fun canStartWith(c: Char?, steps: StepBudget): Boolean {
+            val first = known?.firstOrNull() ?: return true
+            if (!ignoreCase) return if (c == null) first.code >= ASCII else first == c
+            // With case ignored, "s" also stands for "ſ" and "ss" for "ß", and the other way round.
+            return c == null || first.code >= ASCII || first.lowercaseChar() == c.lowercaseChar()
         }
 
         override fun match(input: LeafInput, at: Int): Int {
@@ -120,10 +137,13 @@ internal sealed class Leaf {
             val c = input.text.codePointAt(at)
             // With `s` on, ICU's full stop takes a CR and LF together.
             if (dotAll && c == '\r'.code) return input.lengthAt(pattern, this, at, 2)
-            return if (holds(input, c)) Character.charCount(c) else -1
+            return if (holds(input.steps, c)) Character.charCount(c) else -1
         }
 
-        private fun holds(input: LeafInput, c: Int): Boolean {
+        override fun canStartWith(c: Char?, steps: StepBudget): Boolean =
+            c == null || (dotAll && c == '\r') || holds(steps, c.code)
+
+        private fun holds(steps: StepBudget, c: Int): Boolean {
             // A full stop takes anything but a line break, none of which is in these ranges.
             if (dot && (c in 0x20..0x7F || c >= 0x2030)) return true
             if (c < ASCII) {
@@ -132,7 +152,7 @@ internal sealed class Leaf {
             } else {
                 others[c]?.let { return it }
             }
-            input.steps.spend(NATIVE_STEPS)
+            steps.spend(NATIVE_STEPS)
             val fits = pattern.matcher(String(Character.toChars(c))).matches()
             if (c < ASCII) {
                 ascii[c] = (if (fits) YES else NO).toByte()
@@ -169,38 +189,74 @@ internal sealed class Leaf {
         override val zeroWidth: Boolean get() = true
         override val maxWidth: Int get() = 0
 
-        override fun prepare() {
-            pattern
-        }
-
         override fun match(input: LeafInput, at: Int): Int {
-            val text = input.text
-            val fits = when {
-                source == "\\A" -> at == 0
+            val fits = when (source) {
+                "\\A" -> at == input.origin
                 // Where the match before this one ended, or the start.
-                source == "\\G" -> at == input.lastEnd
-                source == "\\z" -> at == text.length
-                source == "^" && flags and PatternFlags.MULTILINE == 0 -> at == 0
-                source == "^" && (at == 0 || isPrintableAscii(text[at - 1])) -> at == 0
-                (source == "$" || source == "\\Z") && at == text.length -> true
-                (source == "$" || source == "\\Z") && isPrintableAscii(text[at]) -> false
-                isPlainBoundary(text, at) -> (wordAt(text, at - 1) != wordAt(text, at)) == (source == "\\b")
-                else -> input.holdsAt(pattern, this, at)
+                "\\G" -> at == input.lastEnd
+                "\\z" -> at == input.text.length
+                "^" -> startsLine(input, at)
+                "$", "\\Z" -> endsLine(input, at)
+                else -> isBoundary(input, at)
             }
             return if (fits) 0 else -1
         }
 
-        /** Whether this is `\b` or `\B` between ASCII characters, which every engine agrees on. */
-        private fun isPlainBoundary(text: String, at: Int): Boolean =
-            (source == "\\b" || source == "\\B") && flags and PatternFlags.UNICODE_WORDS == 0 &&
-                (at == 0 || text[at - 1].code < ASCII) && (at == text.length || text[at].code < ASCII)
-
-        private fun wordAt(text: String, at: Int): Boolean {
-            val c = text.getOrNull(at) ?: return false
-            return c in 'a'..'z' || c in 'A'..'Z' || c in '0'..'9' || c == '_'
+        private fun startsLine(input: LeafInput, at: Int): Boolean {
+            if (at == input.origin) return true
+            if (flags and PatternFlags.MULTILINE == 0) return false
+            // Only a lookbehind gets here, from further on. With `d` on, ICU calls all of that the start.
+            if (at < input.origin && flags and PatternFlags.UNIX_LINES != 0) return true
+            if (at == 0 || isWithinLine(input.text[at - 1])) return false
+            if (input.text[at - 1] == '\n' && at < input.text.length) return true
+            return input.holdsNear(pattern, this, at - 1, at, at + 1)
         }
 
-        private fun isPrintableAscii(c: Char): Boolean = c in ' '..'~'
+        private fun endsLine(input: LeafInput, at: Int): Boolean {
+            val text = input.text
+            if (at == text.length) return true
+            val everyLine = source == "$" && flags and PatternFlags.MULTILINE != 0
+            // Otherwise only the line break that ends the text counts, which is two characters at most.
+            if (isWithinLine(text[at]) || (!everyLine && at < text.length - 2)) return false
+            val before = if (at > input.origin) at - 1 else at
+            if (everyLine && text[at] == '\n' && text[before] != '\r') return true
+            return input.holdsNear(pattern, this, before, at, at + 2)
+        }
+
+        private fun isBoundary(input: LeafInput, at: Int): Boolean {
+            // `w` goes by whole words, which take the text around them to find, wherever it is tried from.
+            if (flags and PatternFlags.UNICODE_WORDS != 0) return input.holdsAt(pattern, at)
+            val text = input.text
+            val before = if (at > input.origin) text[at - 1] else null
+            val after = text.getOrNull(at)
+            // Every engine agrees about ASCII.
+            if ((before == null || before.code < ASCII) && (after == null || after.code < ASCII)) {
+                return (isWord(before) != isWord(after)) == (source == "\\b")
+            }
+            if (input.origin == 0) return input.holdsAt(pattern, at)
+            // It depends on the nearest character before it that is no accent,
+            // and the whole text can only answer when that is in view.
+            var from = at
+            while (from > input.origin) {
+                input.steps.spend(1)
+                val c = text.codePointBefore(from)
+                from -= Character.charCount(c)
+                if (from >= input.origin && isBase(c)) return input.holdsAt(pattern, at)
+            }
+            from = minOf(at, input.origin)
+            return input.holdsNear(pattern, this, from, at, at + 2)
+        }
+
+        private fun isWord(c: Char?): Boolean = c != null && (c in 'a'..'z' || c in 'A'..'Z' || c in '0'..'9' || c == '_')
+
+        /** Whether [c] is certain not to be an accent or a character that only changes how others look. */
+        private fun isBase(c: Int): Boolean = c < ASCII || when (Character.getType(c).toByte()) {
+            Character.UPPERCASE_LETTER, Character.LOWERCASE_LETTER, Character.OTHER_LETTER, Character.DECIMAL_DIGIT_NUMBER -> true
+            else -> false
+        }
+
+        /** Whether [c] is in no engine's line break. */
+        private fun isWithinLine(c: Char): Boolean = c !in '\n'..'\r' && c != '\u0085' && c != '\u2028' && c != '\u2029'
     }
 
     /** `\X` and `\R`: several characters taken as one, and never given back. */
@@ -210,14 +266,10 @@ internal sealed class Leaf {
 
         override val maxWidth: Int get() = Int.MAX_VALUE
 
-        override fun prepare() {
-            pattern
-        }
-
         override fun match(input: LeafInput, at: Int): Int = when {
             at >= input.text.length -> -1
             source == "\\R" -> lineBreak(input.text, at)
-            else -> input.clusterAt(pattern, this, at)
+            else -> input.clusterAt(pattern, at)
         }
 
         private fun lineBreak(text: String, at: Int): Int = when (text[at]) {
@@ -276,11 +328,32 @@ internal sealed class Leaf {
 internal class LeafInput(val text: String, val steps: StepBudget) {
 
     private val matchers = HashMap<Leaf, Matcher>()
-    private val edges = HashMap<Leaf, BooleanArray>()
-    private val clusters = HashMap<Leaf, BooleanArray>()
+    private val nearMatchers = HashMap<Leaf, Matcher>()
+
+    // By the pattern's source, flags included, as patterns that share a text can share these.
+    private val edges = HashMap<String, BooleanArray>()
+    private val clusters = HashMap<String, BooleanArray>()
+    private var reserved = 0
+
+    /**
+     * Where the text begins as far as [Leaf.Edge] can tell. A lookbehind does
+     * see past it, as ICU's does.
+     */
+    var origin = 0
 
     /** Where the last match of a search ended, or 0 before the first. */
     var lastEnd = 0
+
+    /**
+     * Takes [words] of the memory there is for dead ends, or gives it back when
+     * negative. False when there is not enough. Every pattern that shares this
+     * text, and every lookaround and atomic group in it, comes out of the same.
+     */
+    fun reserve(words: Int): Boolean {
+        if (reserved + words > MAX_RESERVED) return false
+        reserved += words
+        return true
+    }
 
     /**
      * How many characters [pattern], which is [leaf]'s, takes up right at
@@ -290,14 +363,15 @@ internal class LeafInput(val text: String, val steps: StepBudget) {
     fun lengthAt(pattern: Pattern, leaf: Leaf, at: Int, width: Int): Int {
         steps.spend(Leaf.NATIVE_STEPS)
         val piece = text.substring(at, minOf(at + width, text.length))
+        if (matchers.size >= MAX_MATCHERS) matchers.clear()
         val matcher = matchers.getOrPut(leaf) { pattern.matcher(piece) }
         matcher.reset(piece)
         return if (matcher.lookingAt()) matcher.end() else -1
     }
 
     /** How many characters there are from [at] to the end of the grapheme cluster it is in. */
-    fun clusterAt(pattern: Pattern, leaf: Leaf, at: Int): Int {
-        val ends = clusters.getOrPut(leaf) {
+    fun clusterAt(pattern: Pattern, at: Int): Int {
+        val ends = clusters.getOrPut(pattern.pattern()) {
             val found = BooleanArray(text.length + 1)
             val matcher = pattern.matcher(text)
             do {
@@ -313,9 +387,23 @@ internal class LeafInput(val text: String, val steps: StepBudget) {
         return end - at
     }
 
-    /** Whether the empty [pattern], which is [leaf]'s, holds at [at]. One pass finds every place it does. */
-    fun holdsAt(pattern: Pattern, leaf: Leaf, at: Int): Boolean {
-        val places = edges.getOrPut(leaf) {
+    /**
+     * Whether the empty [pattern], which is [leaf]'s, holds at [at]. It can
+     * only depend on the text between [from] and [to], so only that is handed
+     * over.
+     */
+    fun holdsNear(pattern: Pattern, leaf: Leaf, from: Int, at: Int, to: Int): Boolean {
+        steps.spend(Leaf.NATIVE_STEPS)
+        val piece = text.substring(from, minOf(to, text.length))
+        if (nearMatchers.size >= MAX_MATCHERS) nearMatchers.clear()
+        val matcher = nearMatchers.getOrPut(leaf) { pattern.matcher(piece).useAnchoringBounds(false).useTransparentBounds(true) }
+        matcher.reset(piece).region(at - from, piece.length)
+        return matcher.lookingAt()
+    }
+
+    /** Whether the empty [pattern] holds at [at]. One pass finds every place it does. */
+    fun holdsAt(pattern: Pattern, at: Int): Boolean {
+        val places = edges.getOrPut(pattern.pattern()) {
             val found = BooleanArray(text.length + 1)
             val matcher = pattern.matcher(text)
             do {
@@ -326,5 +414,13 @@ internal class LeafInput(val text: String, val steps: StepBudget) {
             found
         }
         return places[at]
+    }
+
+    private companion object {
+        /** Matchers to keep, each with memory of its own in native code. A big grammar could use thousands. */
+        const val MAX_MATCHERS = 256
+
+        /** Words of dead ends for one text: 16 MB. */
+        const val MAX_RESERVED = 1 shl 21
     }
 }

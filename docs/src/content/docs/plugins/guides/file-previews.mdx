@@ -220,8 +220,7 @@ file rather than drawing one.
 ## Syntax colours
 
 Colouring needs no Python and no permission: the keyboard runs a grammar you
-declare, so a 256 KB file colours as fast as one it knows itself. The grammar
-goes inline, or in an asset:
+declare. The grammar goes inline, or in an asset:
 
 ```json title="plugin.json"
 {
@@ -268,14 +267,30 @@ A rule's `kind` is one of `comment`, `string`, `number`, `keyword`, `type`,
 `constant` or `punctuation`. The keyboard maps them onto its theme's code
 colours.
 
-The expressions are checked when the plugin is installed, with Android's own
-engine, and a grammar with one that does not compile is refused. Android is
-stricter than Python's `re` about a few things, a lone `}` among them. Colouring
-stops after about 50 ms for each 64 KB and leaves the rest plain, so an
-expression that backtracks badly costs colour, never a frozen preview.
+To `^`, `\A`, `\G` and `\b`, the text begins at the place a rule is tried, so
+`^` also matches partway through a line. A lookbehind does see what comes
+before: `(?<=:\s)[|>]` colours the `|` in `text: |`. A match that takes up no
+characters doesn't count, and the next rule is tried.
+
+The expressions in a grammar written in `plugin.json` are checked with Android's
+own engine when the plugin is installed, and the plugin is refused if one does
+not compile. A grammar in an asset is only checked when it's first used, and
+then one bad expression means it colours nothing. Android is stricter than
+Python's `re` about a few things, a lone `}` among them.
+
+The keyboard spends at most 250 ms colouring a file, plus 250 ms for each full
+64 KB, and leaves the rest of it plain. The limit covers all of your rules
+together. An expression that backtracks badly costs colour, but it can't freeze
+the keyboard. A very long line can use up the time too, if a rule reads to the
+end of the line from every place it's tried.
+
+An expression is too big to run if it has large repeat counts inside one
+another, such as `(?:[a-z]{1,64}\.){1,100}`, or groups nested more than 100
+deep. The keyboard skips that rule, and the others still colour.
 
 A grammar colours the file manager's text view and `ui.code` blocks in any
-plugin's preview whose `language` is one of its extensions.
+plugin's preview whose `language` is one of its extensions. Code blocks in a
+preview are plain until their colours are ready.
 
 ## Limits
 

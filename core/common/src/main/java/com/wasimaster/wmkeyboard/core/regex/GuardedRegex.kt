@@ -9,8 +9,9 @@ import java.util.regex.PatternSyntaxException
  * ([com.wasimaster.wmkeyboard.core.snippets.SnippetMatcher]) and the
  * suggestion blacklist's pattern entries. Both can come from a file, a backup
  * or an add-on, so a hostile pattern is in scope, and snippet patterns run on
- * the main thread. Find and replace runs its regular expressions on the same
- * matcher ([compileSearch]), with fewer rules about what they may hold.
+ * the main thread. Find and replace and the grammars plugins colour code with
+ * run their regular expressions on the same matcher ([compileSearch]), with
+ * fewer rules about what they may hold.
  *
  * What protects typing is the matcher. [compile] returns a [GuardedPattern],
  * which counts every step it takes and stops when its [StepBudget] runs out,
@@ -85,13 +86,34 @@ object GuardedRegex {
      * it for this one search and can see it stop, so nothing it may hold is
      * refused: backreferences and nested repeats are for the budget to bound.
      *
+     * A rule of a plugin's grammar ([GuardedScan]) is compiled this way too,
+     * with only the flags it asks for. There, running out of steps costs
+     * colour and nothing else.
+     *
      * @throws Refused when it is empty, a [Fault.SYNTAX] or [Fault.TOO_COMPLEX].
      */
-    fun compileSearch(source: String, ignoreCase: Boolean): GuardedPattern {
+    fun compileSearch(
+        source: String,
+        ignoreCase: Boolean,
+        multiline: Boolean = true,
+        dotAll: Boolean = false,
+    ): GuardedPattern {
         if (source.isEmpty()) throw Refused(Error(Fault.EMPTY))
-        val case = if (ignoreCase) Pattern.CASE_INSENSITIVE or Pattern.UNICODE_CASE else 0
-        val flags = PatternFlags.MULTILINE or if (ignoreCase) PatternFlags.IGNORE_CASE else 0
-        return read(source, Pattern.MULTILINE or case, flags) { node, parser ->
+        var javaFlags = 0
+        var flags = 0
+        if (ignoreCase) {
+            javaFlags = javaFlags or Pattern.CASE_INSENSITIVE or Pattern.UNICODE_CASE
+            flags = flags or PatternFlags.IGNORE_CASE
+        }
+        if (multiline) {
+            javaFlags = javaFlags or Pattern.MULTILINE
+            flags = flags or PatternFlags.MULTILINE
+        }
+        if (dotAll) {
+            javaFlags = javaFlags or Pattern.DOTALL
+            flags = flags or PatternFlags.DOTALL
+        }
+        return read(source, javaFlags, flags) { node, parser ->
             GuardedPattern.of(node, parser, Int.MAX_VALUE)
         }
     }

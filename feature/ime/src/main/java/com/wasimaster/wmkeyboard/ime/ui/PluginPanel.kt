@@ -763,7 +763,7 @@ internal fun keyboardPluginStyle(
     kb: KbTheme,
     pluginId: String? = null,
     store: PluginStore? = null,
-    /** Plugin grammars for `ui.code`, on top of the keyboard's own colours. */
+    /** Plugin grammars for `ui.code`, on top of the keyboard's own colours. Asked in the background. */
     grammars: ((String) -> com.wasimaster.wmkeyboard.core.plugins.PluginSyntax.Grammar?)? = null,
     /** The font a file preview of a font file draws `ui.font_sample` in. */
     previewFont: androidx.compose.ui.text.font.FontFamily? = null,
@@ -787,7 +787,10 @@ internal fun keyboardPluginStyle(
         icon = { name, tint, size -> Icon(pluginActionIcon(name), contentDescription = null, tint = tint, modifier = Modifier.size(size)) },
         image = { src, alt, modifier -> PluginAssetImage(src, alt, modifier, pluginId, store, kb.secondaryText) },
         qr = { value, size -> QrImage(value, Modifier.size(size)) },
-        highlight = { code, language -> highlightWith(code, language, kb.dark, grammars?.invoke(language)) },
+        highlight = { code, language -> highlight(code, language, kb.dark) },
+        highlightLater = grammars?.let { find ->
+            { code, language, isActive -> highlightWith(code, language, kb.dark, find(language), isActive) }
+        },
         previewFont = previewFont,
         reduceMotion = kb.reduceMotion,
     )

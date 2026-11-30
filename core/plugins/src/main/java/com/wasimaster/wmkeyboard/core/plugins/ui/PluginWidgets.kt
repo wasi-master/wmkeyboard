@@ -156,10 +156,16 @@ class PluginPanelStyle(
      */
     val glass: @Composable (Modifier, Shape) -> Modifier = { modifier, _ -> modifier },
     /**
-     * Colours source text for a language (a file extension): the keyboard's
-     * highlighter, with the grammars plugins add. The default leaves it plain.
+     * Colours source text for a language (a file extension) while it is being
+     * drawn: the keyboard's own highlighter. The default leaves it plain.
      */
     val highlight: (String, String) -> androidx.compose.ui.text.AnnotatedString = { code, _ -> androidx.compose.ui.text.AnnotatedString(code) },
+    /**
+     * Colours it with the grammars plugins add too, in place of [highlight].
+     * That can take a while, so it runs in the background and the text is
+     * plain until then. The last argument turns false once nobody is waiting.
+     */
+    val highlightLater: ((String, String, () -> Boolean) -> androidx.compose.ui.text.AnnotatedString)? = null,
     /** In a file preview of a font, that font; elsewhere null, and `ui.font_sample` draws in the panel's own. */
     val previewFont: FontFamily? = null,
     /** Holds the caret in the keyboard's boxes lit instead of blinking. */

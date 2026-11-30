@@ -44,6 +44,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -1472,7 +1473,7 @@ internal class FileManagerController(
                     FileKinds.isTextual(kind) -> {
                         val text = DocFiles.readText(app, entry.path, PREVIEW_TEXT_MAX)
                         val grammar = host.filePlugins()?.grammarFor(entry.name)
-                        val syntax = if (text != null && grammar != null) com.wasimaster.wmkeyboard.core.plugins.PluginSyntax.tokens(text, grammar) else null
+                        val syntax = if (text != null && grammar != null) com.wasimaster.wmkeyboard.core.plugins.PluginSyntax.tokens(text, grammar) { isActive } else null
                         PreviewUi(entry, kind, index, count, loading = false, text = text, textCut = entry.size > PREVIEW_TEXT_MAX, syntax = syntax)
                     }
                     kind == FileKind.PDF -> {

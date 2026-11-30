@@ -44,6 +44,7 @@ import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
@@ -92,6 +93,9 @@ import com.wasimaster.wmkeyboard.core.plugins.PluginEvent
 import com.wasimaster.wmkeyboard.core.plugins.PluginWidget
 import com.wasimaster.wmkeyboard.core.ui.FitText
 import com.wasimaster.wmkeyboard.plugins.R
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.withContext
 
 /** The theme colour for a [PluginColorRole]; null is the panel's text colour. */
 internal fun PluginPanelStyle.colorOf(role: PluginColorRole?): Color = when (role) {
@@ -846,11 +850,28 @@ private fun TableWidget(table: com.wasimaster.wmkeyboard.core.plugins.PluginTabl
     }
 }
 
+/** One at a time, so a preview full of code never takes more than one thread. */
+private val CodeColours = Dispatchers.Default.limitedParallelism(1, "wmkb-code-colours")
+
+/** [text] as the host colours it: at once, or plain until colours worked out in the background are ready. */
+@Composable
+private fun colouredCode(text: String, language: String): AnnotatedString {
+    val style = LocalPluginPanelStyle.current
+    val later = style.highlightLater ?: return remember(text, language, style) { style.highlight(text, language) }
+    // Made anew for each text, so colours for the one before have nowhere to
+    // go. A new theme keeps these colours until its own are ready.
+    val coloured = remember(text, language) { mutableStateOf(AnnotatedString(text)) }
+    LaunchedEffect(coloured, later) {
+        coloured.value = withContext(CodeColours) { later(text, language) { isActive } }
+    }
+    return coloured.value
+}
+
 /** Source text with line numbers, coloured by the host, scrolled sideways rather than wrapped. */
 @Composable
 private fun CodeWidget(widget: PluginWidget.Code, onCopy: (String) -> Unit) {
     val style = LocalPluginPanelStyle.current
-    val coloured = androidx.compose.runtime.remember(widget.text, widget.language) { style.highlight(widget.text, widget.language) }
+    val coloured = colouredCode(widget.text, widget.language)
     val lines = androidx.compose.runtime.remember(widget.text) { widget.text.count { it == '\n' } + 1 }
     Box(Modifier.fillMaxWidth().clip(style.cardShape).background(style.surface)) {
         Row(Modifier.padding(vertical = 8.dp)) {

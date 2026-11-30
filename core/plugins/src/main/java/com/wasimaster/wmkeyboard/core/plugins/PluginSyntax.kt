@@ -1,12 +1,16 @@
 package com.wasimaster.wmkeyboard.core.plugins
 
+import com.wasimaster.wmkeyboard.core.regex.GuardedPattern
+import com.wasimaster.wmkeyboard.core.regex.GuardedRegex
+import com.wasimaster.wmkeyboard.core.regex.GuardedScan
+import com.wasimaster.wmkeyboard.core.regex.StepBudget
+import com.wasimaster.wmkeyboard.core.regex.TimeBudget
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
 import java.util.concurrent.ConcurrentHashMap
-import java.util.regex.Matcher
 import java.util.regex.Pattern
 import java.util.regex.PatternSyntaxException
 
@@ -29,10 +33,12 @@ import java.util.regex.PatternSyntaxException
  * name before `(` with `calls`). Nothing else is coloured.
  *
  * Every regex is compiled once per grammar, with Android's ICU engine on a
- * phone, and a grammar with one that does not compile is refused at install.
- * Colouring stops after [budgetMillis] and leaves the rest plain, so a
- * grammar with a slow expression costs a little colour, never a frozen
- * preview.
+ * phone, and a plugin with one in its manifest that does not compile is
+ * refused at install. They run on [GuardedScan], which counts its own steps:
+ * nothing can stop ICU in the middle of a match. Colouring ends after
+ * [budgetFor] the text and leaves the rest plain, however many rules there are
+ * and whatever they say. That can be a second or more, so it belongs off the
+ * main thread.
  */
 object PluginSyntax {
 
@@ -51,12 +57,12 @@ object PluginSyntax {
     const val MAX_WORDS = 2000
     private const val MAX_PATTERN = 512
     private const val MAX_MARKER = 8
-    private const val CHECK_EVERY = 256
-    private const val MILLIS_PER_CHUNK = 50L
+    private const val MILLIS_PER_CHUNK = 250L
     private const val CHUNK = 64 * 1024
+    private const val NANOS_PER_MILLI = 1_000_000L
     private const val MAX_CACHED = 64
 
-    class Rule(val pattern: Pattern, val kind: Kind)
+    class Rule(val pattern: GuardedPattern, val kind: Kind)
 
     /** A compiled grammar. */
     class Grammar(
@@ -75,9 +81,19 @@ object PluginSyntax {
 
     private val cache = ConcurrentHashMap<String, Grammar>()
 
-    /** Why [grammar] would not compile, or null when it would. */
+    /**
+     * Why [grammar] would not compile, or null when it would. A rule that
+     * compiles but is too big to run is no problem: see [compile].
+     */
     fun problem(grammar: JsonObject): String? = try {
-        compile(grammar)
+        read(grammar) { match, ignoreCase, multiline, dotAll ->
+            var flags = 0
+            if (ignoreCase) flags = flags or Pattern.CASE_INSENSITIVE or Pattern.UNICODE_CASE
+            if (multiline) flags = flags or Pattern.MULTILINE
+            if (dotAll) flags = flags or Pattern.DOTALL
+            Pattern.compile(match, flags)
+            null
+        }
         null
     } catch (bad: IllegalArgumentException) {
         bad.message ?: "bad grammar"
@@ -96,27 +112,39 @@ object PluginSyntax {
     /**
      * Compiles [json]. Throws [IllegalArgumentException] naming what is wrong:
      * an unknown kind, a regex that does not compile, a list past its cap.
+     *
+     * A rule too big for the matcher is left out and the rest still colour.
+     * Android's own engine takes it, so a plugin that is already installed may
+     * have one.
      */
-    fun compile(json: JsonObject): Grammar {
+    fun compile(json: JsonObject): Grammar = read(json) { match, ignoreCase, multiline, dotAll ->
+        try {
+            GuardedRegex.compileSearch(match, ignoreCase, multiline, dotAll)
+        } catch (refused: GuardedRegex.Refused) {
+            if (refused.error.fault != GuardedRegex.Fault.TOO_COMPLEX) {
+                throw PatternSyntaxException(refused.error.description.orEmpty(), match, -1)
+            }
+            null
+        }
+    }
+
+    /** Reads [json], with each rule's regex given to [compileRule] along with whether `i`, `m` and `s` are on. */
+    private fun read(json: JsonObject, compileRule: (String, Boolean, Boolean, Boolean) -> GuardedPattern?): Grammar {
         val insensitive = (json["caseInsensitive"] as? JsonPrimitive)?.booleanOrNull ?: false
         val rules = (json["rules"] as? JsonArray).orEmpty()
         require(rules.size <= MAX_RULES) { "a grammar has at most $MAX_RULES rules" }
-        val compiled = rules.mapIndexed { i, element ->
+        val compiled = rules.mapIndexedNotNull { i, element ->
             val rule = element as? JsonObject ?: throw IllegalArgumentException("rule ${i + 1} is not an object")
             val match = rule.string("match") ?: throw IllegalArgumentException("rule ${i + 1} has no match")
             require(match.isNotEmpty() && match.length <= MAX_PATTERN) { "rule ${i + 1}: a match is 1 to $MAX_PATTERN characters" }
             val kind = Kind.of(rule.string("kind")) ?: throw IllegalArgumentException("rule ${i + 1}: no kind '${rule.string("kind")}'")
-            var flags = 0
             val written = rule.string("flags").orEmpty()
-            if ('i' in written || insensitive) flags = flags or Pattern.CASE_INSENSITIVE or Pattern.UNICODE_CASE
-            if ('m' in written) flags = flags or Pattern.MULTILINE
-            if ('s' in written) flags = flags or Pattern.DOTALL
             val pattern = try {
-                Pattern.compile(match, flags)
+                compileRule(match, 'i' in written || insensitive, 'm' in written, 's' in written)
             } catch (bad: PatternSyntaxException) {
                 throw IllegalArgumentException("rule ${i + 1}: ${bad.description}")
             }
-            Rule(pattern, kind)
+            pattern?.let { Rule(it, kind) }
         }
         fun words(key: String): Set<String> {
             val list = (json[key] as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
@@ -158,30 +186,36 @@ object PluginSyntax {
         return open to close
     }
 
-    /** The coloured spans of [text], in order, never overlapping. */
-    fun tokens(text: String, grammar: Grammar, budgetMillis: Long = budgetFor(text.length)): List<Token> {
+    /**
+     * The coloured spans of [text], in order, never overlapping. When
+     * [budgetFor] the text is up, or soon after [isActive] turns false, it
+     * stops with the spans it has. Never call it on the main thread.
+     */
+    fun tokens(text: String, grammar: Grammar, isActive: () -> Boolean = { true }): List<Token> =
+        tokens(text, grammar, TimeBudget(System.nanoTime() + budgetFor(text.length) * NANOS_PER_MILLI, isActive = isActive))
+
+    /** The same, until [steps] run out. */
+    fun tokens(text: String, grammar: Grammar, steps: StepBudget): List<Token> {
         val out = ArrayList<Token>()
+        try {
+            colour(text, grammar, steps, out)
+        } catch (_: GuardedRegex.Runaway) {
+            // The rest stays plain.
+        }
+        return out
+    }
+
+    private fun colour(text: String, grammar: Grammar, steps: StepBudget, out: MutableList<Token>) {
         val n = text.length
-        val deadline = System.nanoTime() + budgetMillis * 1_000_000
-        // The rules read the text through a clock: one expression that
-        // backtracks for ever is stopped inside its match, not after it.
-        val timed = Timed(text, deadline)
-        val matchers: List<Pair<Matcher, Kind>> = grammar.rules.map { it.pattern.matcher(timed) to it.kind }
+        val scan = GuardedScan(grammar.rules.map { it.pattern }, text, steps)
+        val markers = grammar.blockComments.size + grammar.lineComments.size + grammar.strings.size
         var i = 0
-        var steps = 0
         while (i < n) {
-            if (++steps % CHECK_EVERY == 0 && System.nanoTime() > deadline) break
-            val ruled = try {
-                matchers.firstNotNullOfOrNull { (m, kind) ->
-                    m.region(i, n)
-                    if (m.lookingAt() && m.end() > i) m.end() to kind else null
-                }
-            } catch (_: OutOfTime) {
-                break
-            }
-            if (ruled != null) {
-                out += Token(i, ruled.first, ruled.second)
-                i = ruled.first
+            steps.spend(1 + markers)
+            val rule = scan.matchAt(i)
+            if (rule >= 0) {
+                out += Token(i, scan.end, grammar.rules[rule].kind)
+                i = scan.end
                 continue
             }
             val block = grammar.blockComments.firstOrNull { text.startsWith(it.first, i) }
@@ -231,26 +265,7 @@ object PluginSyntax {
             }
             i++
         }
-        return out
     }
-
-    private class OutOfTime : RuntimeException() {
-        override fun fillInStackTrace(): Throwable = this
-    }
-
-    /** [text] that throws [OutOfTime] once [deadline] has passed, checked every few thousand reads. */
-    private class Timed(private val text: String, private val deadline: Long) : CharSequence {
-        private var reads = 0
-        override val length: Int get() = text.length
-        override fun get(index: Int): Char {
-            if ((++reads and READ_CHECK_MASK) == 0 && System.nanoTime() > deadline) throw OutOfTime()
-            return text[index]
-        }
-        override fun subSequence(startIndex: Int, endIndex: Int): CharSequence = text.subSequence(startIndex, endIndex)
-        override fun toString(): String = text
-    }
-
-    private const val READ_CHECK_MASK = 0xFFF
 
     /** [MILLIS_PER_CHUNK] for each 64 KB, at least once. */
     fun budgetFor(length: Int): Long = MILLIS_PER_CHUNK * ((length / CHUNK) + 1)

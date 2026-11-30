@@ -1,6 +1,7 @@
 package com.wasimaster.wmkeyboard.core.regex
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
@@ -264,6 +265,124 @@ class GuardedPatternTest {
         assertThrows(GuardedRegex.Runaway::class.java) { dropped.spend(1) }
         // Larger than one slice at a time.
         TimeBudget(deadline = 10, clock = { 0 }).spend(TimeBudget.SLICE * 3)
+    }
+
+    // ---- scans ----
+
+    /** Where what [pattern] matches at each place of [text] ends, or -1. */
+    private fun scanned(pattern: String, text: String, flags: Int = 0): List<Int> {
+        val compiled = GuardedRegex.compileSearch(
+            pattern,
+            ignoreCase = flags and Pattern.CASE_INSENSITIVE != 0,
+            multiline = flags and Pattern.MULTILINE != 0,
+        )
+        val scan = GuardedScan(listOf(compiled), text, StepBudget(BUDGET))
+        return text.indices.map { if (scan.matchAt(it) < 0) -1 else scan.end }
+    }
+
+    /** The same, from `java.util.regex`. */
+    private fun regions(pattern: String, text: String, flags: Int = 0): List<Int> {
+        val unicode = if (flags and Pattern.CASE_INSENSITIVE != 0) Pattern.UNICODE_CASE else 0
+        val matcher = Pattern.compile(pattern, flags or unicode).matcher(text)
+        return text.indices.map { at ->
+            matcher.region(at, text.length)
+            if (matcher.lookingAt() && matcher.end() > at) matcher.end() else -1
+        }
+    }
+
+    @Test
+    fun `rules grammars use match as java's region does`() {
+        val text = "# a note\n[[main.part]]  \n\n  key-1 = \"v\" # x\n- name: 'b': |\n\tat run(1)\r\n--- a/b\n@@ -1,2 +3 @@\n" +
+            "2026-11-30T10:20:30.5Z ERROR \${HOME}/bin \$(CC) #[=[ c ]=] d\n+++ end:\n---"
+        val patterns = listOf(
+            "^\\s*\\[\\[?[^\\]\\n]*\\]\\]?",
+            "^\\s*[A-Za-z0-9_.\"'-]+(?=\\s*=)",
+            "^\\s*[^=:\\s;#\\[][^=:\\n]*?(?=\\s*[=:])",
+            "^(---|\\.\\.\\.)\\s*$",
+            "^\\s*(-\\s+)*[^\\s#:'\"\\-\\[\\{][^:#\\n]*?(?=:(\\s|$))",
+            "^\\s*(-\\s+)*(\"[^\"\\n]*\"|'[^'\\n]*')(?=:(\\s|$))",
+            "^\\s+at [^\\n]*",
+            "^(\\+\\+\\+|---)(\\s[^\\n]*)?$",
+            "\\d{4}-\\d{2}-\\d{2}([Tt ]\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?)?(Z|[+-]\\d{2}:\\d{2})?",
+            "\\$\\{?[A-Za-z_][A-Za-z0-9_]*(:?[-=?+][^}\\n]*)?\\}?",
+            "\\$\\([^)\\n]*\\)|\\$\\{[^}\\n]*\\}",
+            "#\\[(=*)\\[[\\s\\S]*?\\]\\1\\]",
+            "\\b(ERROR|run|end)\\b",
+            "\\.{0,2}/[A-Za-z0-9._+-]+(/[A-Za-z0-9._+-]+)*",
+            "[a-z]+\\B",
+            ".+$",
+            "\\W\\Z",
+        )
+        for (pattern in patterns) {
+            val found = listOf(0, Pattern.MULTILINE, Pattern.CASE_INSENSITIVE).sumOf { flags ->
+                val theirs = regions(pattern, text, flags)
+                assertEquals("$pattern, $flags", theirs, scanned(pattern, text, flags))
+                theirs.count { it >= 0 }
+            }
+            assertTrue("$pattern found nothing", found > 0)
+        }
+    }
+
+    @Test
+    fun `a scan misses no place a match can start`() {
+        val text = "k\u212A s\u017F \u00DF\u1E9E ss \uFB01 fi \u0130i aa\r\n-1\u0995 e\u0301"
+        val patterns = listOf(
+            "k", "s", "ss", "\u00DF", "fi", "\uFB01", "[k-s]", "[^a]", ".", "\\x6B", "\\Qk\\E", "\\w", "\\W", "\\R", "\\X",
+            "a?b?s", "(?:a|)+k", "(?=s).", "(?!s).", "(a)\\1", "(a?)\\1k", "(?>a?)\\d", "\\bs", "x{0}k", "-?\\d", "\\p{L}",
+        )
+        for (pattern in patterns) {
+            for (flags in listOf(0, Pattern.CASE_INSENSITIVE)) {
+                assertEquals("$pattern, $flags", regions(pattern, text, flags), scanned(pattern, text, flags))
+            }
+        }
+    }
+
+    @Test
+    fun `an accent is part of the character before it unless the scan starts there`() {
+        val text = "e\u0301x \u0995\u09BE\u0301\u0301- \u0301\u0301a"
+        for (pattern in listOf("\\b.", "\\B.", ".\\b", ".\\B", "..\\b.", "...\\B")) {
+            assertEquals(pattern, regions(pattern, text), scanned(pattern, text))
+        }
+    }
+
+    @Test
+    fun `only a lookbehind sees past where a scan stands`() {
+        // Where ICU and Java differ, this goes with ICU, which phones have.
+        assertEquals(listOf(-1, -1, 3), scanned("(?<=\\s)b", "a b"))
+        assertEquals(listOf(-1, -1, -1), scanned("(?<!\\s)b", "a b"))
+        assertEquals(listOf(-1, -1, -1, 4), scanned("(?<=a\\sx)b", "a xb"))
+        // To a lookbehind the text still begins where the scan stands.
+        assertEquals(listOf(-1, 2, 3), scanned("(?<=^)b", "abb"))
+        assertEquals(listOf(-1, -1, -1), scanned("(?<=^a)b", "abb"))
+        // The end of a line can be between a CR and its LF when it starts there.
+        assertEquals(listOf(-1, -1, 3, -1), scanned("$\\n", "a\r\nb", Pattern.MULTILINE))
+        assertEquals(listOf(1, 2, 3), scanned("^.|\\G.", "abc"))
+    }
+
+    @Test
+    fun `a scan takes the first pattern that matches something`() {
+        val patterns = listOf("x*", "ab", "a", "[^x]").map { GuardedRegex.compileSearch(it, ignoreCase = false, multiline = false) }
+        val scan = GuardedScan(patterns, "xabac\u0995", StepBudget(BUDGET))
+        assertEquals(listOf(0 to 1, 1 to 3, 3 to 3, 2 to 4, 3 to 5, 3 to 6), (0..5).map { scan.matchAt(it) to scan.end })
+    }
+
+    @Test
+    fun `all of a scan shares one limit and one lot of memory`() {
+        val text = "a".repeat(100_000)
+        val patterns = List(200) { GuardedRegex.compileSearch("(?:a|a)*b$it", ignoreCase = false) }
+        val enough = StepBudget(5_000_000)
+        assertEquals(-1, GuardedScan(patterns.take(1), text, enough).matchAt(0))
+        val steps = StepBudget(20_000_000)
+        assertThrows(GuardedRegex.Runaway::class.java) { GuardedScan(patterns, text, steps).matchAt(0) }
+        // Each lookahead remembers the whole text while those inside it run. What
+        // there is no memory for is tried again, and all of it is given back.
+        val nested = GuardedRegex.compileSearch("(?=(?:a*b|".repeat(20) + "c" + "))".repeat(20), ignoreCase = false)
+        val input = LeafInput(text, StepBudget(100_000_000))
+        val half = 1 shl 20
+        assertTrue(input.reserve(half))
+        assertEquals(-1, nested.probe(input).endFrom(0))
+        assertTrue(input.reserve(half - 100_000))
+        assertFalse(input.reserve(half))
     }
 
     @Test

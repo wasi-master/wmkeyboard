@@ -65,6 +65,8 @@ class GuardedPattern internal constructor(
     private val registerCount: Int,
     private val remembers: Boolean,
     private val maxInput: Int,
+    /** Every leaf that can take up the first character of a match, or null when that can't be told. */
+    private val starts: List<Leaf>?,
     /** The numbers of the named groups, by name. */
     val groupNames: Map<String, Int>,
 ) {
@@ -96,6 +98,28 @@ class GuardedPattern internal constructor(
 
     /** A search through [text], which takes its steps from [steps]. */
     fun search(text: String, steps: StepBudget): Search = Search(text, steps)
+
+    /**
+     * Whether a match that takes up anything can begin with [c], or with any
+     * character past ASCII when [c] is null. It may say yes when none can.
+     */
+    internal fun canStartWith(c: Char?, steps: StepBudget): Boolean = starts == null || starts.any { it.canStartWith(c, steps) }
+
+    /** The pattern ready for [GuardedScan] to try at one place of [input] after another. */
+    internal fun probe(input: LeafInput): Probe = Probe(input)
+
+    /** Where a match that starts right at a place ends. */
+    internal inner class Probe(input: LeafInput) {
+
+        private val run = Run(input)
+
+        /** Where the match that starts right at [place] ends, or -1 when there is none. */
+        fun endFrom(place: Int): Int {
+            val end = run.from(0, place, -1)
+            run.release()
+            return end
+        }
+    }
 
     /**
      * Finds the pattern anywhere in a text. The calls throw
@@ -153,18 +177,23 @@ class GuardedPattern internal constructor(
         private val spare = ArrayList<LongArray>()
         private val maxPages = maxOf(1, MAX_MEMO / pageSize)
 
+        init {
+            input.steps.spend(pages.size / CLEARED_PER_STEP)
+        }
+
         /** Whether [slot] has not been tried at [at] before. It has been from now on. */
         fun isFresh(slot: Int, at: Int): Boolean {
-            val page = pages[at shr 6] ?: open(at shr 6)
+            // With no memory left for it, a dead end may be tried again.
+            val page = pages[at shr 6] ?: open(at shr 6) ?: return true
             val bit = 1L shl at
             if (page[slot] and bit != 0L) return false
             page[slot] = page[slot] or bit
             return true
         }
 
-        private fun open(number: Int): LongArray {
+        private fun open(number: Int): LongArray? {
             if (used.size >= maxPages) clear()
-            val page = spare.removeLastOrNullCompat() ?: LongArray(pageSize)
+            val page = spare.removeLastOrNullCompat() ?: if (input.reserve(pageSize)) LongArray(pageSize) else return null
             input.steps.spend(pageSize / CLEARED_PER_STEP)
             pages[number] = page
             used += number
@@ -180,6 +209,15 @@ class GuardedPattern internal constructor(
                 pages[number] = null
             }
             used.clear()
+        }
+
+        /** [clear], and gives back all but a little memory. */
+        fun release() {
+            clear()
+            while (spare.size * pageSize > KEPT_MEMO) {
+                spare.removeLastOrNullCompat()
+                input.reserve(-pageSize)
+            }
         }
 
         // `removeLast` on a Kotlin list compiles to Java 21's, which older Android has not got.
@@ -223,6 +261,14 @@ class GuardedPattern internal constructor(
             top = 0
             registers.fill(-1)
             if (memos.isNotEmpty()) memos[0].clear()
+        }
+
+        /** [restart], for one of many runs over the same text: gives back the memory a long match took. */
+        fun release() {
+            top = 0
+            registers.fill(-1)
+            for (memo in memos) memo.release()
+            if (stack.size > KEPT_STACK) stack = IntArray(INITIAL_STACK)
         }
 
         fun result(start: Int, end: Int): GuardedMatch {
@@ -302,7 +348,11 @@ class GuardedPattern internal constructor(
 
         private fun memo(): Memo? {
             if (!remembers) return null
-            while (memos.size <= depth) memos += Memo(input)
+            while (memos.size <= depth) {
+                // A place in a memo's list of pages is half a word.
+                if (!input.reserve(input.text.length / Long.SIZE_BITS / 2 + 1)) return null
+                memos += Memo(input)
+            }
             return memos[depth]
         }
 
@@ -472,6 +522,7 @@ class GuardedPattern internal constructor(
                 registers,
                 remembers,
                 maxInput,
+                ArrayList<Leaf>().takeIf { addStarts(node, it) },
                 groupNames,
             )
         }
@@ -623,8 +674,18 @@ class GuardedPattern internal constructor(
          */
         private const val MAX_PROGRAM = 8_000
 
-        /** Words of dead ends to keep, for the pattern and for each lookaround or atomic group inside another: 8 MB. */
+        /**
+         * Words of dead ends to keep, for the pattern and for each lookaround
+         * or atomic group inside another: 8 MB. [LeafInput.reserve] holds all
+         * of them together to twice that.
+         */
         private const val MAX_MEMO = 1 shl 20
+
+        /** Words of dead ends a pattern keeps between one place and the next, when there can be many patterns. */
+        private const val KEPT_MEMO = 1 shl 12
+
+        /** Numbers the stack holds between one place and the next, likewise. */
+        private const val KEPT_STACK = 1 shl 10
 
         /** Numbers the stack may hold, 16 MB. ICU has a limit of its own for the same reason. */
         private const val MAX_STACK = 1 shl 22
@@ -661,6 +722,29 @@ class GuardedPattern internal constructor(
          */
         internal fun of(node: Node, parser: PatternParser, maxInput: Int): GuardedPattern =
             Builder(parser.groupCount, parser.names, remembers = !parser.hasBackreference, maxInput).build(node)
+
+        /**
+         * Adds to [leaves] every one that can take up the first character
+         * [node] does. False when a backreference might, as it can start with
+         * anything.
+         */
+        private fun addStarts(node: Node, leaves: MutableList<Leaf>): Boolean = when (node) {
+            is Node.Single -> {
+                if (!node.leaf.zeroWidth) leaves += node.leaf
+                true
+            }
+            is Node.Sequence -> {
+                // The first piece that has to take something up is the last that can be first.
+                val last = node.items.indexOfFirst { !canBeEmpty(it) }
+                (if (last < 0) node.items else node.items.subList(0, last + 1)).all { addStarts(it, leaves) }
+            }
+            is Node.Choice -> node.branches.all { addStarts(it, leaves) }
+            is Node.Group -> addStarts(node.body, leaves)
+            is Node.Repeat -> addStarts(node.body, leaves)
+            is Node.Atomic -> addStarts(node.body, leaves)
+            is Node.Look -> true
+            is Node.Back -> false
+        }
 
         /** Whether [node] can fit without taking up a character. */
         private fun canBeEmpty(node: Node): Boolean = when (node) {
