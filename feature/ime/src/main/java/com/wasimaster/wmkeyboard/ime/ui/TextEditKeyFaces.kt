@@ -67,8 +67,10 @@ fun textEditIcon(op: TextEditAction): ImageVector? = when (op) {
     TextEditAction.DOC_END -> Icons.Outlined.VerticalAlignBottom
     TextEditAction.CUT -> Icons.Outlined.ContentCut
     TextEditAction.RETYPE_WORD -> Icons.Outlined.EditNote
-    // Drawn as its tie glyph: no icon says "join these" better.
-    TextEditAction.NO_SPACE, TextEditAction.NO_SPACE_NEXT -> null
+    // A tie, joining what is on either side of it. Left without an icon the
+    // board drew the spoken name, cut off at the key's edge (issue #863).
+    TextEditAction.NO_SPACE -> KeyboardIcons.NoSpace
+    TextEditAction.NO_SPACE_NEXT -> KeyboardIcons.NoSpaceNext
     // Read as words: a backspace glyph would pass for the plain delete key.
     TextEditAction.DELETE_WORD, TextEditAction.DELETE_WORD_FORWARD -> null
     TextEditAction.DELETE_LINE, TextEditAction.DELETE_LINE_FORWARD -> null

@@ -1,11 +1,13 @@
 package com.wasimaster.wmkeyboard.ime.ui
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.wasimaster.wmkeyboard.core.settings.TextEditAction
 import com.wasimaster.wmkeyboard.core.settings.ToolbarTool
 
 /** Issue #187: a key can wear any bundled app icon, and the picker lists each drawing once. */
@@ -74,5 +76,17 @@ class KeyIconsTest {
         for ((slot, vector) in IconDefaults.bySlot) {
             assertTrue(slot, vector in offered)
         }
+    }
+
+    /** Issue #863: with no icon of its own the key drew its spoken name, cut off. */
+    @Test
+    fun `both no space actions draw a tie of their own`() {
+        assertSame(KeyboardIcons.NoSpace, textEditIcon(TextEditAction.NO_SPACE))
+        assertSame(KeyboardIcons.NoSpaceNext, textEditIcon(TextEditAction.NO_SPACE_NEXT))
+        assertSame(KeyboardIcons.NoSpace, KeyIcons.byName("no_space"))
+        assertSame(KeyboardIcons.NoSpaceNext, KeyIcons.byName("no_space_next"))
+        // The arc reads the same both ways; "after" is the way the text runs.
+        assertFalse(KeyboardIcons.NoSpace.autoMirror)
+        assertTrue(KeyboardIcons.NoSpaceNext.autoMirror)
     }
 }

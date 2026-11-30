@@ -83,6 +83,8 @@ object KeyIcons {
         "enter" to Icons.AutoMirrored.Outlined.KeyboardReturn,
         "tab" to Icons.AutoMirrored.Outlined.KeyboardTab,
         "space" to Icons.Outlined.SpaceBar,
+        "no_space" to KeyboardIcons.NoSpace,
+        "no_space_next" to KeyboardIcons.NoSpaceNext,
         "shift" to SymbolIcons.Shift,
         "shift_on" to SymbolIcons.ShiftFilled,
         "shift_lock" to SymbolIcons.ShiftLockFilled,
