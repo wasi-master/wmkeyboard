@@ -151,10 +151,10 @@ object VietnameseOrthography {
 
     /**
      * [word], trimmed and in lower case, split into its parts when each of
-     * them is one Vietnamese has. Whether they go together is another
-     * question ([isSyllable]).
+     * them is one Vietnamese has, by [isNucleus] for its vowels. Whether
+     * they go together is another question ([isSyllable]).
      */
-    private fun partsOf(word: String): Parts? {
+    private fun partsOf(word: String, isNucleus: (String) -> Boolean = { it in NUCLEI }): Parts? {
         if (word.isEmpty()) return null
 
         // Split the tone off its letter: the tables above are written without
@@ -179,7 +179,7 @@ object VietnameseOrthography {
         if (rest.isEmpty()) return null
         val coda = codaOf(rest)
         val nucleus = rest.dropLast(coda.length)
-        if (nucleus.isEmpty() || onset !in ONSETS || coda !in CODAS || nucleus !in NUCLEI) return null
+        if (nucleus.isEmpty() || onset !in ONSETS || coda !in CODAS || !isNucleus(nucleus)) return null
         return Parts(onset, nucleus, coda, tone)
     }
 
@@ -323,6 +323,57 @@ object VietnameseOrthography {
             if (ch == ACUTE || ch == GRAVE || ch == HOOK || ch == TILDE || ch == DOT) return true
         }
         return word.any { it in "ăâêôơưđĂÂÊÔƠƯĐ" }
+    }
+
+    /**
+     * Whether [word] is Vietnamese that went wrong at a key, rather than
+     * another spelling of something. It has a mark the keyboard made, so it
+     * was meant as Vietnamese. It is no syllable. And every part of it is one
+     * Vietnamese has, so it was on its way to being one: `ônh`, `ngiêng`,
+     * `càc`, and `đuòng`, whose tone says the marks under it were left off by
+     * mistake.
+     *
+     * A word with no mark is never one, typing without them being a choice.
+     * Neither is a syllable no list has heard of, nor a spelling with a part
+     * of its own: `fải`, `khôg` and `zậy` are written that way on purpose,
+     * `đkm` and `đc` are abbreviations, and `đ` is the currency. `đuong` has
+     * no tone, so it may be somebody who types đ and no other mark.
+     */
+    fun isSlip(word: String): Boolean {
+        val clean = word.trim().lowercase()
+        if (!hasVietnameseMark(clean) || isSyllable(clean)) return false
+        if (partsOf(clean) != null) return true
+        val bare = partsOf(clean) { nucleus -> NUCLEI.any { it.length == nucleus.length && reaches(nucleus, it) } }
+        return bare?.tone != null
+    }
+
+    /**
+     * [word] with its onset spelled the way its vowel asks for and every
+     * other letter kept, in lower case: nghiêng for `ngiêng`, gà for `ghà`.
+     * Null when the onset is right, or when that still leaves no syllable.
+     */
+    fun respelled(word: String): String? {
+        val clean = Normalizer.normalize(word.trim().lowercase(), Normalizer.Form.NFC)
+        val parts = partsOf(clean) ?: return null
+        if (onsetFits(parts.onset, parts.nucleus, parts.coda)) return null
+        val onset = if (parts.onset == "g" || parts.onset == "ng") parts.onset + "h" else parts.onset.dropLast(1)
+        // An onset holds no vowel, so no tone, and can be swapped as it stands.
+        return (onset + clean.substring(parts.onset.length)).takeIf(::isSyllable)
+    }
+
+    /**
+     * [word] under each tone its stop coda can carry, in lower case, when it
+     * has one it cannot: các and cạc for `càc`. Empty otherwise.
+     */
+    fun retoned(word: String): List<String> {
+        val clean = Normalizer.normalize(word.trim().lowercase(), Normalizer.Form.NFC)
+        val parts = partsOf(clean) ?: return emptyList()
+        val tone = parts.tone ?: return emptyList()
+        if (toneFits(parts.coda, tone)) return emptyList()
+        val letters = Normalizer.normalize(clean, Normalizer.Form.NFD)
+        return listOf(ACUTE, DOT)
+            .map { Normalizer.normalize(letters.replace(tone, it), Normalizer.Form.NFC) }
+            .filter(::isSyllable)
     }
 
     /** [part] is an onset, or the beginning of one. */

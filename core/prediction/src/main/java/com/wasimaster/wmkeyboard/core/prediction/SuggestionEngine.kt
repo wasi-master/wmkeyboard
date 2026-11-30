@@ -7669,6 +7669,177 @@ class SuggestionEngine(
     }
 
     /**
+     * What to do with [word], which Telex or VNI composed and Vietnamese
+     * cannot spell: `ônh` from `oonh`, `ngiêng` from `ngieeng`.
+     *
+     * Only for a word the caller knows to be such a slip. It carries a mark,
+     * so it was meant as Vietnamese, and it is no syllable, so it went wrong:
+     * fixing it adds nothing the user left out on purpose, which is what
+     * restoring marks is asked about first. Everything else a commit owes the
+     * user holds as it does in [decideCorrection]: their own words, names,
+     * taught fixes, undos and blacklist, the all-caps rule, a capital they
+     * pressed themselves, and the confidence slider.
+     */
+    fun decideVietnameseSlip(
+        word: String,
+        keys: VietnameseKeys,
+        touch: List<TouchPoint?>? = null,
+        timingMultiplier: Double = 1.0,
+        previousWord: String? = null,
+        previousWord2: String? = null,
+        ownCapital: Boolean = false,
+    ): CorrectionDecision {
+        val lower = word.lowered()
+        val ordinary = if (skipAllCapsAutocorrect && isAllCaps(word)) {
+            NO_CORRECTION
+        } else {
+            keepHead(lower, readSlip(word, lower, keys, touch, timingMultiplier, previousWord, previousWord2))
+        }
+        val decision = withListCapital(word, withTaughtFix(word, lower, previousWord, ordinary))
+        val fixed = decision.apply ?: return decision
+        val name = ownCapital && word.firstOrNull()?.isUpperCase() == true && !inDictionaries(lower)
+        return if (name) CorrectionDecision(offer = fixed) else decision
+    }
+
+    /** One word a slip may have been meant as; see [readSlip]. */
+    private class SlipReading(val word: String, val score: Double, val penalty: CorrectionStats.Penalty)
+
+    /**
+     * The engine's own verdict on a slip, for [decideVietnameseSlip].
+     *
+     * A word that only lacks hats or horns under its tone (`đuòng` for đường)
+     * spends every key as pressed, so as with accents in [decideOrdinary] no
+     * other reading rivals it. Otherwise four kinds compete: a key gone wrong
+     * ([VietnameseSlips]), the walk's one-edit words, which know about a key
+     * left out, the onset spelled right (`ngiêng` for nghiêng), and a tone the
+     * ending can carry. The last two break a rule of spelling and still have
+     * to compete. Put first, as a rule seems to deserve, they made `lafc` lạc
+     * when it is là with a stray c, and `nghaats` ngất when it is nhất with a
+     * stray g. Over random slips in words drawn by how common they are, 99% of
+     * the fixes applied to an extra Telex key were right with the two
+     * competing, and 64% with them first. The onset is free, and a tone costs
+     * a far key, since the keys of two tones are seldom neighbours.
+     *
+     * Each reading is a listed word, or one the user has learned, that is
+     * spelled like a syllable. It scores as the walk would score it, with the
+     * lift the words before it earn on the strip ([contextBoost]). One
+     * sighting of a pair is worth a fifth of the default gate, so context
+     * settles a close call and does not make one.
+     */
+    private fun readSlip(
+        word: String,
+        lower: String,
+        keys: VietnameseKeys,
+        touch: List<TouchPoint?>?,
+        timingMultiplier: Double,
+        previousWord: String?,
+        previousWord2: String?,
+    ): CorrectionDecision {
+        if (lower.length < 2 || slipIsTheirs(word, lower)) return NO_CORRECTION
+        val sources = walkSources()
+        val prev = previousWord?.lowered()?.takeIf { it.isNotEmpty() }
+        val prev2 = previousWord2?.lowered()?.takeIf { it.isNotEmpty() }
+        val found = HashMap<String, Double>()
+        fun add(candidate: String, score: Double) {
+            if (candidate == lower || !score.isFinite() || suppressed(candidate) || !keys.isSyllable(candidate)) return
+            found.merge(candidate, score, ::maxOf)
+        }
+
+        for ((form, score) in VietnameseForms.of(lower, sources)) add(form, score)
+        val formed = found.isNotEmpty()
+        keys.respelled?.let { add(it, slipScore(it, sources)) }
+        // Two letters are too few to guess a slip from, as everywhere else.
+        if (!formed && lower.length >= 3) {
+            for ((reading, cost) in VietnameseSlips.readings(keys, proximity, touch, touchModelField, editHabitsField)) {
+                add(reading, slipScore(reading, sources) - cost)
+            }
+            for (spelling in keys.retoned) add(spelling, slipScore(spelling, sources) - FuzzyBeamSearch.COST_SUB_FAR)
+            for (c in rankedFor(lower, FuzzyBeamSearch.AUTOCORRECT_K / 2, null).take(FuzzyBeamSearch.AUTOCORRECT_K)) {
+                if (c.slips > 0 || !(inDictionaries(c.word) || userLexicon.isEstablished(c.word, learnedWordMinCount))) continue
+                when {
+                    c.edits == 1 && c.completedChars == 0 -> add(c.word, c.score)
+                    c.edits == 0 && c.accents == 0 && c.completedChars == 1 ->
+                        add(c.word, c.score - FuzzyBeamSearch.COST_INSERT_ADJACENT)
+                }
+            }
+        }
+
+        val readings = found.mapNotNull { (reading, score) ->
+            val lifted = score + if (prev == null) 0.0 else contextBoost(contextCount(prev, prev2, reading))
+            when (val penalty = correctionStats.penalty(lower, reading)) {
+                CorrectionStats.Penalty.BLOCKED -> null
+                CorrectionStats.Penalty.PENALIZED -> SlipReading(reading, lifted - PAIR_PENALTY, penalty)
+                else -> SlipReading(reading, lifted, penalty)
+            }
+        }.sortedWith(compareByDescending<SlipReading> { it.score }.thenBy { it.word })
+        val top = readings.firstOrNull() ?: return NO_CORRECTION
+        if (listStandsBy(lower, top.word, sources)) return NO_CORRECTION
+
+        val confidence = (
+            autocorrectConfidence *
+                (if (adaptiveConfidence) correctionStats.confidenceMultiplier() else 1.0) *
+                timingMultiplier
+            ).coerceIn(MIN_AUTOCORRECT_CONFIDENCE, MAX_AUTOCORRECT_CONFIDENCE)
+        val gate = ln(confidence)
+        val margin = top.score - (readings.getOrNull(1)?.score ?: SOLO_RUNNER_UP_SCORE)
+        val fixed = matchCase(word, top.word)
+        // Typed for a word of another language they write: English "dies" is
+        // `díe` on Telex, and no fix to the Vietnamese gives it back.
+        val foreign = languagesOwning(keys.keys.lowered()).any { it != primaryLanguageId }
+        val mayApply = top.penalty == CorrectionStats.Penalty.NONE && !foreign
+        return when {
+            margin >= gate && mayApply -> CorrectionDecision(
+                apply = fixed,
+                certainty = certaintyOf(margin, gate),
+                complexity = complexityOfEdit(lower, top.word),
+            )
+            top.penalty == CorrectionStats.Penalty.PENALIZED -> NO_CORRECTION
+            margin >= gate * OFFER_MARGIN_FRACTION -> CorrectionDecision(offer = fixed)
+            else -> NO_CORRECTION
+        }
+    }
+
+    /** Whether [lower] is the user's own word, a name or one a spelling checker accepts, slip or not. */
+    private fun slipIsTheirs(word: String, lower: String): Boolean =
+        systemDictionary.contains(lower) || userLexicon.isAddedByHand(lower) || curatedHolds(lower) ||
+            userLexicon.isEstablished(lower, learnedWordMinCount) ||
+            contacts.contains(lower) || apps.contains(lower) || passages.contains(lower) || spellAccepted(word)
+
+    /** [candidate]'s score on the walk's scale with every key as typed; not finite unless it is listed or learned. */
+    private fun slipScore(candidate: String, sources: List<FuzzyBeamSearch.WalkSource>): Double {
+        val listed = rankedDictionaryScore(candidate, sources)
+        if (listed.isFinite() || !userLexicon.isEstablished(candidate, learnedWordMinCount)) return listed
+        return flatScore(userLexicon.frequencyOf(candidate), USER_WORD_WEIGHT)
+    }
+
+    /**
+     * Whether a word list is a reason to leave the slip [lower] alone rather
+     * than make it [fix].
+     *
+     * The downloadable list is counted from text people typed, typos
+     * included: it holds `đợc` four times beside được's 301,963, and
+     * `ngyên` beside nguyên. A spelling no syllable has needs less against it
+     * than [typoShadowed] asks of one that could be a word, so the ratio is
+     * the accent rule's. The rank is the same: a word among the first
+     * [TYPO_SHADOW_MIN_RANK] of any list that has it stands, which is every
+     * word of a list the user imported themselves, short of a very long one.
+     */
+    private fun listStandsBy(lower: String, fix: String, sources: List<FuzzyBeamSearch.WalkSource>): Boolean {
+        var typed = Double.NEGATIVE_INFINITY
+        val holders = ArrayList<Pair<TrieWalker, Int>>(2)
+        for (src in sources) {
+            if (src.tier != FuzzyBeamSearch.Tier.DICTIONARY) continue
+            val frequency = wordFrequencyIn(src.walker, lower)
+            if (frequency <= 0) continue
+            typed = maxOf(typed, src.rawScore(frequency))
+            holders += src.walker to frequency
+        }
+        if (holders.isEmpty()) return false
+        return dictionaryScore(fix, sources) - typed < ln(ACCENT_SHADOW_RATIO) ||
+            holders.any { (walker, frequency) -> walker.rankOfFrequency(frequency) <= TYPO_SHADOW_MIN_RANK }
+    }
+
+    /**
      * A word under three letters read whole by the decoder ([wholeReading]),
      * in the languages it covers: `pn` is `on`, `tp` is `to`, `mr` after
      * "call" is `me`. The edit rules never guessed at this length, since a

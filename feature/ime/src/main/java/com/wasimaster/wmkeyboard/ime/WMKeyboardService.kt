@@ -956,6 +956,7 @@ import com.wasimaster.wmkeyboard.core.input.composer.ConversionDictionary
 import com.wasimaster.wmkeyboard.core.input.composer.ConversionWordLists
 import com.wasimaster.wmkeyboard.core.input.composer.JapaneseUserWords
 import com.wasimaster.wmkeyboard.core.input.composer.VietnameseConfig
+import com.wasimaster.wmkeyboard.core.input.composer.VietnameseOrthography
 import com.wasimaster.wmkeyboard.core.input.composer.VietnameseTelexComposer
 import com.wasimaster.wmkeyboard.core.input.composer.VietnameseVniComposer
 import com.wasimaster.wmkeyboard.core.input.imported.BundledInputMethods
@@ -25186,7 +25187,16 @@ open class WMKeyboardService : InputMethodService() {
         // Not read for a word already known to be neither, which is most of
         // them: this waits for the app to finish with the word's last letter.
         val knownPlain = addressFreeWord === composing && cleanStartWord === composing
-        val behind = if (!knownPlain && state.correctsWords && !state.composer.isTransliterating) {
+        // The word a Vietnamese buffer commits, composed ahead of the branch
+        // that ranks it: the undo below has to put this back, not the keystrokes
+        // that spelled it. Null for every other composer.
+        val vietnameseComposed =
+            if (isVietnameseTransliterator(state)) state.composer.composeBuffer(typed) else null
+        // Read for a Vietnamese slip too: it is the one word of a
+        // transliterator a commit may rewrite without being asked.
+        val correctable = !state.composer.isTransliterating ||
+            (vietnameseComposed != null && VietnameseOrthography.isSlip(vietnameseComposed))
+        val behind = if (!knownPlain && state.correctsWords && correctable) {
             ic.getTextBeforeCursor(maxOf(AddressToken.LOOKBACK, fieldText.length + ELISION_LOOKBACK), 0)
         } else {
             null
@@ -25231,7 +25241,7 @@ open class WMKeyboardService : InputMethodService() {
         // mismatch means the job hasn't caught up), else compute synchronously.
         // Either way the result is fresh — the commit never uses a stale strip.
         val pre = commitResolution?.takeIf { it.typed == typed }
-            ?: if (autocorrect && !gluedToWord && apostrophized == null && latinResolution(state, typed)) {
+            ?: if (autocorrect && !gluedToWord && apostrophized == null && resolvedAhead(state, typed)) {
                 awaitCommitResolution(typed)
             } else {
                 null
@@ -25255,11 +25265,6 @@ open class WMKeyboardService : InputMethodService() {
         // The reading a phonetic correction replaced: on these layouts what the
         // field held, and what an undo puts back, is never the Latin buffer.
         var correctedReading: String? = null
-        // The word a Vietnamese buffer commits, composed ahead of the branch
-        // that ranks it: the undo below has to put this back, not the keystrokes
-        // that spelled it. Null for every other composer.
-        val vietnameseComposed =
-            if (isVietnameseTransliterator(state)) state.composer.composeBuffer(typed) else null
         // The word the field holds before this commit replaces it: the
         // composer's own spelling for Vietnamese, the buffer itself for every
         // other composer. Everything that has to name the word being replaced —
@@ -25302,36 +25307,21 @@ open class WMKeyboardService : InputMethodService() {
                 }
                 if (isLatinOnPhonetic(led, state)) sentenceCasedLatin(led, spelled, state) else led
             }
-            // Vietnamese commits a composed Vietnamese word, and a word list
-            // knows more about that word than the composer does: the spelling
-            // with the tone or the letter the user left out is in the list, and
-            // the one the keystrokes composed is not. Ranked on the composed
-            // text, because the buffer holds keystrokes ("tieengs") that no list
-            // has heard of. A word the list does hold is protected from
-            // correction, so a real word is committed as the user wrote it.
-            // Asked for separately (VietnameseSettings.restoreMarks): typing
-            // without marks is a choice people make, and autocorrect being on
-            // for their other languages does not say they want marks added.
-            vietnameseComposed != null && autocorrect && state.settings.vietnamese.restoreMarks &&
-                state.allowsTypingIntelligence && !gluedToWord -> {
-                val decision = suggestionEngine?.decideCorrection(
-                    vietnameseComposed,
-                    timingMultiplier = timingMultiplier(),
-                    previousWord = previousWord,
-                ) ?: SuggestionEngine.NO_CORRECTION
+            // Vietnamese commits a composed Vietnamese word: a slip is put
+            // right, a fix the user taught is made, and with Restore marks on
+            // so is a mark they left out ([VietnameseCommit.decide]). Decided
+            // on the composed word, because the buffer holds keystrokes
+            // ("tieengs") that no list has heard of.
+            vietnameseComposed != null && autocorrect && state.allowsTypingIntelligence && !gluedToWord -> {
+                val decision = if (pre != null && !pre.isPhonetic) {
+                    SuggestionEngine.CorrectionDecision(pre.correction, pre.offer, pre.certainty, pre.complexity)
+                } else {
+                    suggestionEngine?.let { vietnameseCommit(state, typed, vietnameseComposed).decide(it) }
+                        ?: SuggestionEngine.NO_CORRECTION
+                }
                 corrected = decision.apply?.takeIf { it != vietnameseComposed && !declinedHere }
                 offered = decision.offer?.takeIf { it != vietnameseComposed && !declinedHere }
                 obviousness = decision.obviousness
-                corrected ?: vietnameseComposed
-            }
-            // Without Restore marks the word goes in as composed, except for
-            // a fix the user taught for it: their own pairs apply in every
-            // language (#1334).
-            vietnameseComposed != null && autocorrect && state.allowsTypingIntelligence && !gluedToWord -> {
-                val decision = suggestionEngine?.decideTaughtFix(vietnameseComposed, previousWord)
-                    ?: SuggestionEngine.NO_CORRECTION
-                corrected = decision.apply?.takeIf { it != vietnameseComposed && !declinedHere }
-                offered = decision.offer?.takeIf { it != vietnameseComposed && !declinedHere }
                 corrected ?: vietnameseComposed
             }
             // Other transliterators (Hangul) commit the composed text
@@ -25478,9 +25468,10 @@ open class WMKeyboardService : InputMethodService() {
             // it teaches the gate nothing either way.
             if (!stripHeadTaken) {
                 judgeCorrections(
-                    // A phonetic correction's taps spelled Latin letters, and say
-                    // nothing about where this hand lands on the word it became.
-                    if (correctedReading == null) {
+                    // A phonetic correction's taps spelled Latin letters, and a
+                    // Vietnamese one's the keys of the word: neither says
+                    // where this hand lands on the letters it became.
+                    if (correctedReading == null && vietnameseComposed == null) {
                         correctionWatch.push(revertible.original, revertible.committed, taps, tapKeys)
                     } else {
                         correctionWatch.push(revertible.original, revertible.committed)
@@ -33799,6 +33790,28 @@ open class WMKeyboardService : InputMethodService() {
             !isVietnameseTransliterator(state) &&
             state.settings.correction.enabledFor(state.language.id) && state.correctsWords
 
+    /** Whether a space would run [VietnameseCommit.decide] on [typed]: Telex or VNI, with autocorrect on. */
+    private fun vietnameseResolution(state: KeyboardUiState, typed: String): Boolean =
+        typed.isNotEmpty() && isVietnameseTransliterator(state) && !duetWord.active &&
+            state.settings.correction.enabledFor(state.language.id) && state.allowsTypingIntelligence
+
+    /** Whether [resolveCommitAhead] works out what a space makes of [typed]. */
+    private fun resolvedAhead(state: KeyboardUiState, typed: String): Boolean =
+        latinResolution(state, typed) || vietnameseResolution(state, typed)
+
+    /** [typed] on Telex or VNI, which spells [composed], with everything the decision about it reads. */
+    private fun vietnameseCommit(state: KeyboardUiState, typed: String, composed: String) = VietnameseCommit(
+        typed = typed,
+        composed = composed,
+        composer = state.composer,
+        restoreMarks = state.settings.vietnamese.restoreMarks,
+        touch = composingTouchFrame(),
+        timingMultiplier = timingMultiplier(),
+        previousWord = previousWord,
+        previousWord2 = previousWord2,
+        ownCapital = composingCaseTrusted,
+    )
+
     /**
      * Whether the composer writes Vietnamese by transliteration, Telex or VNI.
      *
@@ -33834,12 +33847,18 @@ open class WMKeyboardService : InputMethodService() {
         val timing = timingMultiplier()
         val fast = keystrokeTiming.isFast()
         val ownCapital = composingCaseTrusted
+        val state = _uiState.value
+        val vietnamese = if (isVietnameseTransliterator(state)) {
+            vietnameseCommit(state, typed, state.composer.composeBuffer(typed))
+        } else {
+            null
+        }
         val pending = PendingResolution(typed)
         pendingResolution = pending
         resolutionJob = serviceScope.launch(resolutionDispatcher) {
             pending.started = true
             try {
-                val decision = engine.decideCorrection(
+                val decision = vietnamese?.decide(engine) ?: engine.decideCorrection(
                     typed, touch = touch, timingMultiplier = timing, keys = keys, fastTyping = fast,
                     ownCapital = ownCapital,
                 )
@@ -34099,7 +34118,7 @@ open class WMKeyboardService : InputMethodService() {
         val digitRun = numberRun
         if (typed.isEmpty() && digitRun != null && publishTypedNumbers(digitRun)) return
 
-        if (latinResolution(state, typed)) {
+        if (resolvedAhead(state, typed)) {
             resolveCommitAhead(engine, typed)
         } else {
             resolutionJob?.cancel()
@@ -34415,7 +34434,7 @@ open class WMKeyboardService : InputMethodService() {
                     )
                     // Worked out by [resolveCommitAhead] as the key landed,
                     // without this pass's debounce; left as it stands.
-                    latinResolution(state, typed) -> commitResolution
+                    resolvedAhead(state, typed) -> commitResolution
                     else -> null
                 }
                 ensureActive()
