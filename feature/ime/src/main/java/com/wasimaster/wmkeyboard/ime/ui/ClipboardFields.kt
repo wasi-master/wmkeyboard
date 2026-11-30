@@ -4897,7 +4897,7 @@ internal fun ClipEditDialog(
                             color = kb.popupText,
                         )
                         // Only once the draft has moved: until then nothing is lost.
-                        if (edit.text && edit.rich &&edit.draft.trim() != edit.original) {
+                        if (edit.text && edit.rich && edit.draft.trim() != edit.original) {
                             Text(
                                 stringResource(R.string.ime_clip_edit_rich_note),
                                 fontSize = 10.sp,
