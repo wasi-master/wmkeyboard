@@ -91,8 +91,11 @@ data class NoteEdit(
     companion object {
         /**
          * The editor's ceiling in the keyboard, in UTF-16 units: the clip
-         * editor's. A longer note still opens to read, and its Edit chip hands
-         * it to the settings app, where a real text field can hold it.
+         * editor's. Ours, not Android's: the box is drawn by the keyboard,
+         * which lays the whole note out again for every key. A longer note
+         * still opens to read, and its Edit chip hands it to the settings
+         * app, where a real text field can hold it. Text with no room is
+         * refused, never cut ([CaptureLimits]).
          */
         const val EDITOR_MAX_LENGTH = 20_000
     }

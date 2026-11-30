@@ -321,6 +321,21 @@ class NoteStoreTest {
     }
 
     @Test
+    fun `append leaves the note alone when the text would not all fit`() {
+        val store = NoteStore(null)
+        val note = store.add("a".repeat(NoteStore.MAX_BODY_CHARS - 5), now = t0)
+        assertNull(store.append(note.id, "four", now = t0 + 1))
+        assertEquals(note, store.item(note.id))
+        // With the blank line between, this fills the note exactly.
+        val full = store.append(note.id, "bbb", now = t0 + 2)!!
+        assertEquals(NoteStore.MAX_BODY_CHARS, full.body.length)
+        assertTrue(full.body.endsWith("\n\nbbb"))
+        // Counted as stored, with one character for each line break.
+        val crlf = store.add("a".repeat(NoteStore.MAX_BODY_CHARS - 5), now = t0)
+        assertEquals("a\nb", store.append(crlf.id, "a\r\nb", now = t0 + 3)!!.body.takeLast(3))
+    }
+
+    @Test
     fun `emptyTrash and deleteForever remove for good`() {
         val store = NoteStore(null)
         val a = store.add("a")

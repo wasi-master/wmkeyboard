@@ -15362,6 +15362,7 @@ open class WMKeyboardService : InputMethodService() {
      * are routed here first so callers still have one question to ask.
      */
     private fun captureTyped(text: String): Boolean {
+        captureRefused = false
         val state = _uiState.value
         val target = state.captureTarget() ?: return false
         when (target) {
@@ -15438,7 +15439,7 @@ open class WMKeyboardService : InputMethodService() {
         // the app's field does (#880), stepping over a space already there.
         val spaced = target.prose && insert.length == 1 && !after.hasSelection && captureSpacesAfterMark(state, after, insert[0])
         if (spaced) after = if (after.text.startsWith(" ", after.at)) after.caretAt(after.at + 1) else after.typed(" ")
-        captureWrite(target, before, after)
+        if (!captureWrite(target, before, after)) return true
         if (fixed != null) {
             val written = _uiState.value.captureCaretText()
             val key = _uiState.value.captureKey()
@@ -15529,7 +15530,7 @@ open class WMKeyboardService : InputMethodService() {
         val edit = rules.edit(before.text.substring(0, before.at), text) ?: return false
         val start = before.at - edit.delete
         val after = CaretText(before.text.substring(0, start) + edit.text + before.text.substring(before.at), start + edit.text.length)
-        captureWrite(target, before, after)
+        if (!captureWrite(target, before, after)) return true
         val key = state.captureKey()
         val written = _uiState.value.captureCaretText()
         val restore = edit.restore
@@ -15835,7 +15836,8 @@ open class WMKeyboardService : InputMethodService() {
         val oldLength = run?.let { composer.composeBuffer(it.keys).length } ?: 0
         val shown = composer.composeBuffer(keys)
         val text = base.text.substring(0, start) + shown + base.text.substring(start + oldLength)
-        captureWrite(target, before, CaretText(text, start + shown.length), keepsComposing = true)
+        // No room for the key: the word stays as it was, still composing.
+        if (!captureWrite(target, before, CaretText(text, start + shown.length), keepsComposing = true)) return
         // After the write, which lets every other edit's word go.
         captureComposition = if (keys.isEmpty()) {
             null
@@ -16472,11 +16474,12 @@ open class WMKeyboardService : InputMethodService() {
     }
 
     /**
-     * Writes [after] into whichever buffer [target] names, then settles the
-     * caret and the strip.
+     * Writes [requested] into whichever buffer [target] names, then settles
+     * the caret and the strip. False, with nothing changed, when the box has
+     * no room for it ([captureSettled]).
      *
-     * The caret is read back off the state rather than taken from [after]:
-     * three of these buffers cap their own length (a plugin box, the two Find
+     * The caret is read back off the state rather than taken from the edit:
+     * some of these buffers cap their own length (a plugin box, the two Find
      * fields, the Learn speller), so what lands can be shorter than what was
      * asked for, and a caret past the end of the text would draw outside it.
      */
@@ -16487,13 +16490,12 @@ open class WMKeyboardService : InputMethodService() {
         keepsComposing: Boolean = false,
         /** Written as it is: an edit the rich note bar already shaped (#1586). */
         raw: Boolean = false,
-    ) {
-        // A rich note's typing is tidied first (#1586); an undo puts back exactly what was.
-        val after = if (target == CaptureTarget.NOTE_BODY && !raw && !captureUndoing && requested.text != before.text && noteRichEditing()) {
-            settleRichNote(before, requested)
-        } else {
-            requested
-        }
+    ): Boolean {
+        // Nothing moves for an edit with no room: not the caret, the history
+        // or the word being composed (#1588).
+        val after = captureSettled(target, before, requested, raw)
+        captureRefused = after == null
+        if (after == null) return false
         // Any edit ends a transliterated word; the one that continues it sets
         // it again straight after (see [rewriteCaptureComposition]).
         captureComposition = null
@@ -16506,7 +16508,7 @@ open class WMKeyboardService : InputMethodService() {
             recordCaptureEdit(key, before, after)
         }
         if (after.text != before.text) {
-            if (target == CaptureTarget.TYPING_TEST || target == CaptureTarget.WORD_SPELL) return
+            if (target == CaptureTarget.TYPING_TEST || target == CaptureTarget.WORD_SPELL) return true
             // Three parts rather than one `when`: each branch that copies the ui
             // state inlines a call carrying every one of its fields, and the
             // single `when` took this method past the 10,000 dex instructions
@@ -16535,6 +16537,42 @@ open class WMKeyboardService : InputMethodService() {
         // publish once themselves, rather than flipping the flag twice — and
         // with it the key grid's `remember` — on every keystroke.
         if (!keepsComposing) publishKanaVariantReady()
+        return true
+    }
+
+    /** Whether the last edit to a keyboard-owned field was refused for room; see [CaptureLimits]. */
+    private var captureRefused = false
+
+    /** When the message about that was last shown, so typing on at the limit does not queue one a key. */
+    private var captureFullToastAt = 0L
+
+    /**
+     * The edit [captureWrite] is to write: [requested], or in a rich note what
+     * it is tidied into (#1586). Null, with a message, when the box has no
+     * room for it ([CaptureLimits]). An undo puts back exactly what was,
+     * whatever its length.
+     */
+    private fun captureSettled(target: CaptureTarget, before: CaretText, requested: CaretText, raw: Boolean): CaretText? {
+        if (captureUndoing || requested.text == before.text) return requested
+        val edit = _uiState.value.notes.editing.takeIf { target == CaptureTarget.NOTE_BODY && !raw && noteRichEditing() }
+        val settled = edit?.let { NoteRichInput.settle(before, requested, it) }
+        val after = settled?.text ?: requested
+        val limit = CaptureLimits.of(_uiState.value, target, clipboardStore.maxTextChars)
+        if (limit != null && CaptureLimits.refuses(before.text.length, after.text.length, limit)) {
+            val now = SystemClock.uptimeMillis()
+            if (captureFullToastAt == 0L || now - captureFullToastAt > CAPTURE_FULL_TOAST_MS) {
+                captureFullToastAt = now
+                toast(getString(R.string.ime_capture_full_toast, limit))
+            }
+            return null
+        }
+        // The formats waiting for the next letters, once those letters are in.
+        if (edit != null && settled != null && settled.edit.pendingMarks != edit.pendingMarks) {
+            _uiState.update { s ->
+                s.notes.editing?.let { e -> s.copy(notes = s.notes.copy(editing = e.copy(pendingMarks = settled.edit.pendingMarks))) } ?: s
+            }
+        }
+        return after
     }
 
     /** [captureWrite]'s tool fields. False when [target] is not one of them. */
@@ -16560,7 +16598,7 @@ open class WMKeyboardService : InputMethodService() {
             CaptureTarget.CLIP_WRITE -> _uiState.update { state ->
                 state.copy(
                     toolText = state.toolText.copy(
-                        clipWrite = state.toolText.clipWrite?.let { text.replace("\n", " ").take(ClipEdit.MAX_LENGTH) },
+                        clipWrite = state.toolText.clipWrite?.let { text.replace("\n", " ") },
                     ),
                 )
             }
@@ -16644,7 +16682,7 @@ open class WMKeyboardService : InputMethodService() {
             }
             CaptureTarget.NOTE_TITLE ->
                 noteEditDraft { it.copy(titleDraft = text.replace("\n", " ").take(NoteStore.MAX_TITLE_LENGTH)) }
-            CaptureTarget.NOTE_BODY -> noteEditDraft { it.copy(bodyDraft = text.take(NoteEdit.EDITOR_MAX_LENGTH)) }
+            CaptureTarget.NOTE_BODY -> noteEditDraft { it.copy(bodyDraft = text) }
             CaptureTarget.NOTE_TAG -> noteEditDraft { it.copy(tagDraft = text.trimStart().take(NoteStore.MAX_TAG_LENGTH)) }
             CaptureTarget.TODO_TEXT -> editToolText {
                 it.copy(
@@ -16693,9 +16731,9 @@ open class WMKeyboardService : InputMethodService() {
             CaptureTarget.VAULT_TEXT -> {
                 val limit = com.wasimaster.wmkeyboard.ime.vault.VaultController.TEXT_MAX
                 val current = _uiState.value.vaultText
-                // A name is one line; a note's text and a capture keep theirs.
-                val clean = if (current?.field == com.wasimaster.wmkeyboard.ime.vault.VaultTextField.NAME) text.replace("\n", " ") else text
-                val entry = current?.copy(text = clean.take(limit))
+                // A name is one line, and cut; a note's text and a capture are kept whole.
+                val named = current?.field == com.wasimaster.wmkeyboard.ime.vault.VaultTextField.NAME
+                val entry = current?.copy(text = if (named) text.replace("\n", " ").take(limit) else text)
                 editToolText { it.copy(vault = entry) }
             }
             CaptureTarget.SEND_PASSWORD, CaptureTarget.SEND_LINK, CaptureTarget.SEND_INSTANCE -> {
@@ -16901,7 +16939,7 @@ open class WMKeyboardService : InputMethodService() {
         val shown = composer.composeBuffer(keys)
         if (shown == old) return
         val text = before.text.replaceRange(run.start, run.start + old.length, shown)
-        captureWrite(target, before, CaretText(text, run.start + shown.length), keepsComposing = true)
+        if (!captureWrite(target, before, CaretText(text, run.start + shown.length), keepsComposing = true)) return
         captureComposition = run
         // As in [rewriteCaptureComposition]: the write alone asks about a
         // field with no word in it.
@@ -16944,12 +16982,13 @@ open class WMKeyboardService : InputMethodService() {
             before.text.substring(run.start + shown.length)
         // No trailing space: a conversion commit never adds one, here or in a
         // field. captureWrite lets the word go, so the tail is re-seated after.
-        captureWrite(
+        val fits = captureWrite(
             target,
             before,
             CaretText(text, run.start + chosen.length + tail.length),
             keepsComposing = true,
         )
+        if (!fits) return true
         captureComposition = if (rest.isEmpty()) {
             null
         } else {
@@ -17136,7 +17175,7 @@ open class WMKeyboardService : InputMethodService() {
                 // space would hold the results back a word. The space arrives
                 // with the next stroke instead, which is why this must not
                 // replace the word at the caret the way a pick does (#300).
-                captureWrite(target, before, before.glided(word))
+                if (!captureWrite(target, before, before.glided(word))) break
             }
             consumeShift()
         }
@@ -18848,8 +18887,7 @@ open class WMKeyboardService : InputMethodService() {
                 // press, so shift never went up for the letter after it.
                 if (caret != null && caret.hasSelection) {
                     caret.recased(::nextCaseForm)?.let { next ->
-                        captureWrite(target, caret, next)
-                        syncShiftToCase(next.selectedText)
+                        if (captureWrite(target, caret, next)) syncShiftToCase(next.selectedText)
                         return
                     }
                 }
@@ -59402,23 +59440,81 @@ open class WMKeyboardService : InputMethodService() {
      * The jot pill's attach button: a new note holding what the field being
      * typed in holds, its selection if there is one, else the whole field,
      * the keys at its end. Never from a password field; an empty field says
-     * so instead of making a blank note.
+     * so instead of making a blank note, and so does one the app hands over
+     * only part of (#1588). Text too long for the editor is kept whole and
+     * opens to read ([saveLongNote]).
      */
     fun onNotesNewFromField() {
         val variation = (currentInputEditorInfo?.inputType ?: 0) and InputType.TYPE_MASK_VARIATION
         val secret = (currentInputEditorInfo?.inputType ?: 0) and InputType.TYPE_MASK_CLASS == InputType.TYPE_CLASS_TEXT &&
             variation in NOTE_SECRET_VARIATIONS
         val ic = currentInputConnection
-        val text = if (secret || ic == null) {
-            ""
-        } else {
-            ic.getSelectedText(0)?.toString()?.takeIf { it.isNotBlank() } ?: extractFieldText()
-        }
+        val selected = if (secret || ic == null) null else ic.getSelectedText(0)?.toString()?.takeIf { it.isNotBlank() }
+        val text = selected ?: if (secret || ic == null) "" else extractFieldText()
         if (text.isBlank()) {
             toast(R.string.ime_notes_field_empty_toast)
             return
         }
-        startNewNote(tag = null, focus = NoteEditField.BODY, body = text.trim().take(NoteEdit.EDITOR_MAX_LENGTH))
+        if (selected == null && !fieldTextComplete) {
+            toast(R.string.ime_notes_field_part_toast)
+            return
+        }
+        val body = text.trim()
+        if (body.length > NoteEdit.EDITOR_MAX_LENGTH) {
+            saveLongNote(body)
+        } else {
+            startNewNote(tag = null, focus = NoteEditField.BODY, body = body)
+        }
+    }
+
+    /**
+     * [body] kept as a note that is too long for the keyboard's editor, so it
+     * opens to read instead, under All, where it is listed whatever the
+     * panel was showing.
+     */
+    private fun saveLongNote(body: String) {
+        if (!userUnlocked) {
+            toast(R.string.ime_notes_unlock_toast)
+            return
+        }
+        vibrate()
+        notesFlushEdit(leaveEditor = true)
+        val added = addWholeNote(body) ?: return
+        currentInputConnection?.let { commitComposing(it, autocorrect = false) }
+        saveNotesSoon()
+        publishNotes {
+            it.copy(
+                filter = NotesFilter.All,
+                open = added.first().id,
+                editing = null,
+                searchActive = false,
+                query = "",
+                held = null,
+                confirm = null,
+                readExpanded = false,
+                readFrom = null,
+            )
+        }
+        _uiState.update { it.copy(panelFocus = null) }
+        if (added.size == 1) toast(R.string.ime_notes_saved_long_toast)
+    }
+
+    /**
+     * All of [body] in the notes: as one, or past what one note holds as
+     * numbered parts, which a message counts. Null, with a message and nothing
+     * added, when even the parts could not hold it.
+     */
+    private fun addWholeNote(body: String): List<Note>? {
+        val parts = com.wasimaster.wmkeyboard.core.notes.NoteFiles.splitWhole(Note(id = 0, body = body))
+        if (parts == null) {
+            toast(R.string.ime_notes_text_too_long_toast)
+            return null
+        }
+        val added = parts.map { noteStore.add(it) }
+        if (added.size > 1) {
+            toast(resources.getQuantityString(R.plurals.ime_notes_saved_parts_toast, added.size, added.size, NoteStore.MAX_BODY_CHARS))
+        }
+        return added
     }
 
     /**
@@ -59605,21 +59701,6 @@ open class WMKeyboardService : InputMethodService() {
     private fun noteRichEditing(state: KeyboardUiState = _uiState.value): Boolean =
         NoteRichInput.rich(state.notes.editing, state.settings.notes.editor == com.wasimaster.wmkeyboard.core.settings.NoteEditorKind.RICH)
 
-    /**
-     * An edit the keys made in a rich note, tidied (see [NoteRichInput.settle]):
-     * typing kept out of hidden markers, a backspace taking a letter rather
-     * than half a marker, a list carried on by Enter, and the formats picked
-     * with nothing selected put round the first letters typed.
-     */
-    private fun settleRichNote(before: CaretText, requested: CaretText): CaretText {
-        val edit = _uiState.value.notes.editing ?: return requested
-        val settled = NoteRichInput.settle(before, requested, edit)
-        if (settled.edit.pendingMarks != edit.pendingMarks) {
-            _uiState.update { s -> s.notes.editing?.let { e -> s.copy(notes = s.notes.copy(editing = e.copy(pendingMarks = settled.edit.pendingMarks))) } ?: s }
-        }
-        return settled.text ?: requested
-    }
-
     /** A chip of the rich-text bar: a format, a paragraph style, an insert, a table edit or a move. */
     fun onNoteRich(action: NoteRichAction) {
         if (_uiState.value.captureTarget() != CaptureTarget.NOTE_BODY) onNoteEditFocus(NoteEditField.BODY, caret = null)
@@ -59627,9 +59708,10 @@ open class WMKeyboardService : InputMethodService() {
         val edit = _uiState.value.notes.editing ?: return
         vibrate()
         val applied = NoteRichInput.apply(before, edit, action)
-        if (applied.edit.pendingMarks != edit.pendingMarks) noteEditDraft { it.copy(pendingMarks = applied.edit.pendingMarks) }
         // Already the edit it should be: no tidying on top.
-        applied.text?.let { captureWrite(CaptureTarget.NOTE_BODY, before, it, raw = true) }
+        val text = applied.text
+        if (text != null && !captureWrite(CaptureTarget.NOTE_BODY, before, text, raw = true)) return
+        if (applied.edit.pendingMarks != edit.pendingMarks) noteEditDraft { it.copy(pendingMarks = applied.edit.pendingMarks) }
     }
 
     /** The rich-text bar's Undo, or with [redo] its Redo: the body's own edit history. */
@@ -60186,9 +60268,10 @@ open class WMKeyboardService : InputMethodService() {
 
     /**
      * The selection bar's Save as note: the selection becomes a new note, or
-     * the end of the last note edited when the setting says so. Nothing from a
-     * password field, and nothing before the first unlock, where there is no
-     * file to write to.
+     * the end of the last note edited when the setting says so and that note
+     * has room for all of it, else a new one (#1588). Nothing from a password
+     * field, and nothing before the first unlock, where there is no file to
+     * write to.
      */
     private fun saveSelectionAsNote(text: String) {
         if (!userUnlocked) {
@@ -60198,10 +60281,16 @@ open class WMKeyboardService : InputMethodService() {
         if (_uiState.value.secureField || text.isBlank()) return
         reloadNotesIfChanged()
         val last = if (_uiState.value.settings.notes.saveSelectionAppends) noteStore.lastEdited() else null
-        if (last != null) noteStore.append(last.id, text) else noteStore.add(body = text)
+        val appended = last?.let { noteStore.append(it.id, text) }
+        val added = if (appended == null) addWholeNote(text) ?: return else emptyList()
         saveNotesSoon()
         publishNotes()
-        toast(if (last != null) R.string.ime_notes_appended_toast else R.string.ime_notes_saved_toast)
+        when {
+            appended != null -> toast(R.string.ime_notes_appended_toast)
+            last != null && added.size == 1 -> toast(R.string.ime_notes_append_full_toast)
+            // Kept in parts, which has said so.
+            added.size == 1 -> toast(R.string.ime_notes_saved_toast)
+        }
     }
 
     // ---- Learn from text (#174) ----
@@ -65940,7 +66029,11 @@ open class WMKeyboardService : InputMethodService() {
                 }
                 // A note or task open in the floating box takes the clip
                 // (#1241): its field has the keys over the clipboard.
-                boxFieldHasKeys() && captureTyped(item.text) -> Unit
+                // One with no room for it has taken nothing, so the clip is
+                // not counted as pasted (#1588).
+                boxFieldHasKeys() && captureTyped(item.text) -> {
+                    if (captureRefused) return
+                }
                 _uiState.value.settings.clipboard.typeOutPastes &&
                     item.text.length in 2..ClipTypeOutMaxChars -> commitCharacterByCharacter(item.text)
                 pasteWithFormatting(item) -> Unit
@@ -66314,7 +66407,7 @@ open class WMKeyboardService : InputMethodService() {
     fun onFieldClipPaste(item: com.wasimaster.wmkeyboard.core.clipboard.ClipItem) {
         if (!isClipboardAccessible() || !item.kind.isTextual || item.sensitive) return
         vibrate()
-        if (!captureTyped(item.text)) return
+        if (!captureTyped(item.text) || captureRefused) return
         if (_uiState.value.clipboardSuggestion?.id == item.id) {
             spentChipClipId = item.id
             clearClipboardSuggestion()
@@ -67902,13 +67995,30 @@ open class WMKeyboardService : InputMethodService() {
         clipEditDraft { next }
     }
 
-    /** The editor's buffer; the keys type here while [KeyboardUiState.clipEditActive]. */
+    /**
+     * The editor's buffer; the keys type here while [KeyboardUiState.clipEditActive].
+     * Only a name is cut to its length. A text past the editor's limit is
+     * kept whole, and [CaptureLimits] refuses what would make it longer.
+     */
     private fun clipEditDraft(transform: (String) -> String) {
         _uiState.update { state ->
             val edit = state.clipEdit ?: return@update state
-            val max = if (edit.name) CLIP_NAME_MAX_LENGTH else ClipEdit.MAX_LENGTH
-            state.copy(clipEdit = edit.copy(draft = capClipText(transform(edit.draft), max)))
+            val draft = transform(edit.draft)
+            state.copy(clipEdit = edit.copy(draft = if (edit.name) capClipText(draft, CLIP_NAME_MAX_LENGTH) else draft))
         }
+    }
+
+    /**
+     * Whether the history would cut [text] on the way in, at Longest clip kept
+     * or its own hard limit (#1215), with a message when it would. Text the
+     * keyboard is about to store over what it was made from, or in place of
+     * clips it deletes, is not stored cut (#1588).
+     */
+    private fun clipTooLongToKeep(text: String): Boolean {
+        val max = com.wasimaster.wmkeyboard.core.clipboard.effectiveMaxTextChars(clipboardStore.maxTextChars)
+        if (text.trim().length <= max) return false
+        toast(getString(R.string.ime_clip_too_long_toast, max))
+        return true
     }
 
     /**
@@ -67942,7 +68052,8 @@ open class WMKeyboardService : InputMethodService() {
     /**
      * [onClipEditSave]'s work: the id of the clip that now holds the draft,
      * which is a new one when the clip had expired. Null when there was
-     * nothing to save, and the editor is still open.
+     * nothing to save, or the history would have cut it
+     * ([clipTooLongToKeep]), and the editor is still open.
      */
     private fun saveClipEdit(): Long? {
         val edit = _uiState.value.clipEdit ?: return null
@@ -67961,6 +68072,8 @@ open class WMKeyboardService : InputMethodService() {
             _uiState.update { backToClipSearch(it.copy(clipEdit = null), edit.returnQuery) }
             return edit.id
         }
+        // The editor stays open with every word still in it.
+        if (clipTooLongToKeep(edit.draft)) return null
         val saved = clipboardStore.editText(edit.id, edit.draft)
             ?: clipboardStore.add(edit.draft)
         saveClipboardSoon()
@@ -68050,6 +68163,8 @@ open class WMKeyboardService : InputMethodService() {
                 }
                 override fun edit(text: String, entryId: String) {
                     if (!isClipboardAccessible()) return
+                    // Cut on its way into the history, it would be saved back to everyone's board cut.
+                    if (clipTooLongToKeep(text)) return
                     // The entry as a clip of this phone's, then the clipboard's own editor on it.
                     val clip = clipboardStore.items().firstOrNull { it.kind.isTextual && !it.sensitive && it.text == text }
                         ?: clipboardStore.add(text)?.also { saveClipboardSoon() }
@@ -68144,6 +68259,8 @@ open class WMKeyboardService : InputMethodService() {
     fun onClipCombineSave() {
         val combine = _uiState.value.clipCombine ?: return
         val joined = combine.result?.takeIf { it.isNotBlank() } ?: combinedText(combine) ?: return
+        // Before anything is deleted: the clips joined may be going.
+        if (clipTooLongToKeep(joined)) return
         vibrate()
         // What the new clip takes from the ones it joins (#612): all their
         // tags, the pin if any was pinned, and Paste next when the newest
@@ -72047,6 +72164,9 @@ open class WMKeyboardService : InputMethodService() {
 
         /** Keys typed closer together than this in a keyboard-owned field undo as one step. */
         private const val CAPTURE_UNDO_GROUP_MS = 1_000L
+
+        /** A short toast's time on screen: the next refused key shows the message again once it has gone. */
+        private const val CAPTURE_FULL_TOAST_MS = 2_000L
 
         /** Steps each keyboard-owned field keeps for its undo button. */
         private const val CAPTURE_UNDO_MAX = 50

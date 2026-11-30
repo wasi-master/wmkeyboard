@@ -124,7 +124,8 @@ internal enum class RichPanel { FORMAT, ADD, DRAWING, SCAN_PICTURES, SCAN_TEXT, 
  * composition: the format and add sheets, the photo, camera and file
  * pickers, the drawing canvas, the scanner, and the rearrange view. Each
  * change goes through [NoteRichController.apply] on the field that had the
- * caret, so it lands where the user was writing, and is one Undo step.
+ * caret, so it lands where the user was writing, and is one Undo step. One
+ * the note has no room for changes nothing, and the user is told why.
  */
 @Stable
 internal class NoteRichTools(
@@ -333,7 +334,7 @@ internal fun rememberNoteRichTools(
             body = body,
             onDismiss = { tools.panel = null },
             onReorder = { reordered ->
-                if (reordered != latestBody) {
+                if (reordered != latestBody && controller.fits(latestBody.length, reordered.length)) {
                     controller.record(latestBody, force = true)
                     controller.values.clear()
                     latestOnBody(reordered)

@@ -212,13 +212,24 @@ object NoteFiles {
         split(fromText(fileName, text, modifiedAt))
 
     /** [note] as parts no longer than [limit] each; the note itself when it fits. */
-    fun split(note: Note, limit: Int = NoteStore.MAX_BODY_CHARS): List<Note> {
-        if (note.body.length <= limit) return listOf(note)
+    fun split(note: Note, limit: Int = NoteStore.MAX_BODY_CHARS): List<Note> = parts(note, limit).first
+
+    /**
+     * [split], or null when [MAX_IMPORT_PARTS] parts would leave some of the
+     * text out: for text that is kept whole or not at all (#1588).
+     */
+    fun splitWhole(note: Note, limit: Int = NoteStore.MAX_BODY_CHARS): List<Note>? =
+        parts(note, limit).takeIf { (_, whole) -> whole }?.first
+
+    /** The parts [split] makes, and whether they hold all of the text. */
+    private fun parts(note: Note, limit: Int): Pair<List<Note>, Boolean> {
+        if (note.body.length <= limit) return listOf(note) to true
         val chunks = ArrayList<String>()
         var rest = note.body
         while (rest.isNotEmpty() && chunks.size < MAX_IMPORT_PARTS) {
             if (rest.length <= limit) {
                 chunks += rest
+                rest = ""
                 break
             }
             val cut = cutPoint(rest, limit)
@@ -226,13 +237,14 @@ object NoteFiles {
             rest = rest.substring(cut).trimStart('\n', ' ')
         }
         val base = note.title.ifBlank { note.displayTitle() }.trim()
-        return chunks.mapIndexed { i, body ->
+        val parts = chunks.mapIndexed { i, body ->
             val part = "(${i + 1}/${chunks.size})"
             note.copy(
                 body = body,
                 title = (if (base.isEmpty()) part else "$base $part").take(NoteStore.MAX_TITLE_LENGTH),
             )
         }
+        return parts to rest.isEmpty()
     }
 
     /**

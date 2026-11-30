@@ -666,6 +666,10 @@ private class SelectionHighlightNode(
  * instead, to let go of it. [onWordTap], when given, takes the tap in its
  * place with the word under the finger (#1085: a word in a definition looks
  * that word up); a tap on no word still goes to [onTap].
+ *
+ * [onShowWhole] is for text that is only part of something longer (a long
+ * note not shown to its end): Select all calls it to have the rest shown,
+ * and selects all of that (#1588).
  */
 @Composable
 internal fun SelectableText(
@@ -685,9 +689,11 @@ internal fun SelectableText(
     quote: ((String) -> String)? = null,
     onTap: (() -> Unit)? = null,
     onWordTap: ((String) -> Unit)? = null,
+    onShowWhole: (() -> Unit)? = null,
 ) = SelectableText(
     AnnotatedString(text), color, fontSize, modifier, lineHeight, fontWeight, fontStyle, fontFamily, ask, quote, onTap,
     onWordTap = onWordTap,
+    onShowWhole = onShowWhole,
 )
 
 /**
@@ -716,6 +722,7 @@ internal fun SelectableText(
      * double underlines (#1586), which no span style can draw.
      */
     decorations: (androidx.compose.ui.graphics.drawscope.DrawScope.(TextLayoutResult) -> Unit)? = null,
+    onShowWhole: (() -> Unit)? = null,
 ) {
     val text = styled.text
     val kb = LocalKbTheme.current
@@ -724,9 +731,16 @@ internal fun SelectableText(
     val haptic = LocalHapticFeedback.current
     val owner = remember { SelectionAnchor() }
     val layoutState = remember { mutableStateOf<TextLayoutResult?>(null) }
+    // Set by a Select all on part of a text, for the whole text it asked for.
+    val selectWhole = remember { BooleanArray(1) }
     // Start and end, or null. Forgotten with the text: a new article is not
     // the one the selection was made in.
-    var selection by remember(text) { mutableStateOf<IntRange?>(null) }
+    var selection by remember(text) {
+        val whole = selectWhole[0]
+        selectWhole[0] = false
+        mutableStateOf<IntRange?>(if (whole) text.indices else null)
+    }
+    val showWhole by rememberUpdatedState(onShowWhole)
     val tapAction by rememberUpdatedState(onTap)
     val wordTapAction by rememberUpdatedState(onWordTap)
     val layoutOf = remember(text) { { layoutState.value?.takeIf { it.layoutInput.text.text == text } } }
@@ -794,7 +808,8 @@ internal fun SelectableText(
     val insertLabel = stringResource(R.string.ime_ai_insert)
     val allLabel = stringResource(CommonR.string.common_select_all)
     val quoteLabel = stringResource(R.string.ime_selection_quote)
-    val actions = remember(selected, tools, ask, text, quote) {
+    val partial = onShowWhole != null
+    val actions = remember(selected, tools, ask, text, quote, partial) {
         if (selected.isEmpty()) return@remember emptyList()
         buildList {
             if (tools.askAi && ask != null) {
@@ -816,8 +831,18 @@ internal fun SelectableText(
             if (quote != null) {
                 add(SelectionBarAction(quoteLabel) { selection = null; tools.onAiChat(AiChatAction.Insert(quote(selected), raw = true)) })
             }
-            if (selected.length < text.length) {
-                add(SelectionBarAction(allLabel) { selection = text.indices })
+            if (selected.length < text.length || partial) {
+                add(
+                    SelectionBarAction(allLabel) {
+                        val more = showWhole
+                        if (more == null) {
+                            selection = text.indices
+                        } else {
+                            selectWhole[0] = true
+                            more()
+                        }
+                    },
+                )
             }
         }
     }

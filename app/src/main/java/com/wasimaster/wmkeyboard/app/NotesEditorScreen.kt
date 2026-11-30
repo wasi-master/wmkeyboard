@@ -73,6 +73,7 @@ import com.wasimaster.wmkeyboard.core.notes.NoteFiles
 import com.wasimaster.wmkeyboard.core.notes.NoteStore
 import com.wasimaster.wmkeyboard.core.notes.NoteTag
 import com.wasimaster.wmkeyboard.core.notes.SuggestedNoteTag
+import com.wasimaster.wmkeyboard.ime.CaptureLimits
 import com.wasimaster.wmkeyboard.ime.ui.ChatMarkdown
 import com.wasimaster.wmkeyboard.ime.ui.ChatMarkdownColors
 import com.wasimaster.wmkeyboard.ime.ui.NoteInPage
@@ -203,7 +204,13 @@ private fun NoteEditorForm(
     val editorKind = settings.watch { it.notes.editor }
     var flipped by rememberSaveable { mutableStateOf(startAdd != null && editorKind == NoteEditorKind.MARKDOWN) }
     val rich = (editorKind == NoteEditorKind.RICH) != flipped
-    val richController = remember { NoteRichController() }
+    // An edit past what a note holds is refused whole, never cut (#1588).
+    val fits: (Int, Int) -> Boolean = { before, after ->
+        val refused = CaptureLimits.refuses(before, after, NoteStore.MAX_BODY_CHARS)
+        if (refused) message = context.getString(R.string.notes_full_message, NoteStore.MAX_BODY_CHARS)
+        !refused
+    }
+    val richController = remember { NoteRichController(fits) }
     // Folded sections and the heading kept in view (#1588), for the rich editor and the Preview.
     val folds = rememberNoteFolds(initial?.id ?: 0L)
     val foldOn = settings.watch { it.notes.foldHeadings }
@@ -252,7 +259,7 @@ private fun NoteEditorForm(
     }
 
     val richTools = if (rich) {
-        rememberNoteRichTools(body, { body = it.take(NoteStore.MAX_BODY_CHARS) }, richController, settings, startAdd)
+        rememberNoteRichTools(body, { body = it }, richController, settings, startAdd)
     } else {
         null
     }
@@ -404,7 +411,7 @@ private fun NoteEditorForm(
             // The note as it reads, edited in place (#1586).
             NoteRichBody(
                 body, richController, folds, foldOn, sticky,
-                onBody = { body = it.take(NoteStore.MAX_BODY_CHARS) },
+                onBody = { body = it },
                 modifier = Modifier.padding(vertical = 4.dp),
             )
         } else if (mode == NoteEditorMode.PREVIEW && renderMarkdown) {
@@ -451,7 +458,7 @@ private fun NoteEditorForm(
         } else {
             OutlinedTextField(
                 value = body,
-                onValueChange = { body = it.take(NoteStore.MAX_BODY_CHARS) },
+                onValueChange = { if (fits(body.length, it.length)) body = it },
                 modifier = Modifier.fillMaxWidth(),
                 minLines = 8,
                 label = { Text(stringResource(R.string.notes_field_body_label)) },

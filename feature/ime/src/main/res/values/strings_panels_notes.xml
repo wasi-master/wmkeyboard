@@ -67,6 +67,15 @@
     <!-- The paperclip on the jot pill: makes a new note from the text of the field being typed in. -->
     <string name="ime_notes_attach_field_desc">New note from the text in this field</string>
     <string name="ime_notes_field_empty_toast">This field has no text to keep</string>
+    <string name="ime_notes_field_part_toast">This app gave the keyboard only part of the text in this field, so no note was made. Select the text first, or copy it and paste it into a new note.</string>
+    <!-- A new note made from a field's text was saved, but is past what the keyboard's editor takes. -->
+    <string name="ime_notes_saved_long_toast">Saved to Notes. It\'s too long to edit on the keyboard, so it opened to read.</string>
+    <string name="ime_notes_text_too_long_toast">This text is too long for Notes, so nothing was saved.</string>
+    <!-- %1$d is how many notes were made, %2$d is how many characters one note can have. -->
+    <plurals name="ime_notes_saved_parts_toast">
+        <item quantity="one">Saved to Notes as <xliff:g id="count" example="1">%1$d</xliff:g> note. One note holds <xliff:g id="limit" example="100,000">%2$,d</xliff:g> characters.</item>
+        <item quantity="other">Saved to Notes as <xliff:g id="count" example="3">%1$d</xliff:g> notes. One note holds <xliff:g id="limit" example="100,000">%2$,d</xliff:g> characters.</item>
+    </plurals>
     <!-- The read view's header button that unfolds the second row of actions. -->
     <string name="ime_notes_more_desc">More actions</string>
     <!-- %1$s is a relative time like "2 hours ago". -->
@@ -104,6 +113,8 @@
     <string name="ime_notes_tag_row_desc">Tags</string>
     <string name="ime_notes_saved_toast">Saved to Notes</string>
     <string name="ime_notes_appended_toast">Added to your last note</string>
+    <!-- Adding to the last note is on, but that note has no room for the text. -->
+    <string name="ime_notes_append_full_toast">Your last note has no room for this, so it was saved as a new note.</string>
     <string name="ime_notes_copied_toast">Note copied</string>
     <string name="ime_notes_empty_discarded">Empty note discarded</string>
     <plurals name="ime_notes_trashed">

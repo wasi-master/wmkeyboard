@@ -12,6 +12,8 @@
     <string name="notes_share_saved">Saved to your notes</string>
     <string name="notes_share_saved_page">Page saved to your notes, under Read later</string>
     <string name="notes_share_saved_link">Link saved to your notes. The page itself could not be read</string>
+    <string name="notes_share_saved_page_part">Only the first part of the page was saved to your notes, under Read later</string>
+    <string name="notes_share_too_long">This text is too long for your notes, so nothing was saved</string>
     <string name="notes_share_failed">Could not save to your notes</string>
     <string name="notes_share_read_later_tag">Read later</string>
 
@@ -273,6 +275,8 @@
     <string name="notes_rich_table_delete">Delete table</string>
     <string name="notes_rich_edit_markdown">Edit as Markdown</string>
     <string name="notes_rich_edit_rich">Edit as rich text</string>
+    <!-- An edit in the note editor would make the note too long. %1$d is how many characters a note can have. -->
+    <string name="notes_full_message">There\'s no room for that. A note holds <xliff:g id="limit" example="100,000">%1$,d</xliff:g> characters, so nothing was changed.</string>
     <string name="notes_rich_working">Adding to the note…</string>
     <string name="notes_rich_picture_failed">Some pictures could not be added.</string>
     <string name="notes_rich_camera_denied">The camera needs the camera permission.</string>

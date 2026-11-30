@@ -3196,7 +3196,8 @@ data class ClipEdit(
         /**
          * The editor's ceiling, in UTF-16 units. Generous for anything copied
          * by hand, and small enough that one draft cannot make every
-         * keystroke re-lay-out a book.
+         * keystroke re-lay-out a book. A longer clip opens whole, and can be
+         * made shorter but not longer ([CaptureLimits]).
          */
         const val MAX_LENGTH = 20_000
     }
@@ -3247,12 +3248,13 @@ data class ClipCombineDraft(
         }
 
     /**
-     * This, with [text] in the box [focused] names, cut to [MAX_LENGTH]. A
-     * change to the rule lets go of a result edited by hand: it was an edit of
-     * what the rule made before.
+     * This, with [text] in the box [focused] names. A part of the rule is cut
+     * to [MAX_LENGTH]; the result never is ([CaptureLimits]). A change to the
+     * rule lets go of a result edited by hand: it was an edit of what the rule
+     * made before.
      */
     fun withFocusedText(text: String): ClipCombineDraft {
-        val cut = text.take(if (focused == ClipCombineField.RESULT) ClipEdit.MAX_LENGTH else MAX_LENGTH)
+        val cut = if (focused == ClipCombineField.RESULT) text else text.take(MAX_LENGTH)
         return when (focused) {
             ClipCombineField.JOINER -> copy(joiner = cut, result = null)
             ClipCombineField.BASE -> copy(base = cut, result = null)

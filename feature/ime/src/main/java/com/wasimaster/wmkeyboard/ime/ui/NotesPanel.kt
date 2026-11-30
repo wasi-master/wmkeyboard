@@ -2020,6 +2020,8 @@ private fun NotesReadView(
                             modifier = Modifier.fillMaxWidth(),
                             ask = ask,
                             onTap = if (editable) ({ callbacks.onEditStart(note.id, null) }) else null,
+                            // Select all is all of the note, not the part shown so far (#1588).
+                            onShowWhole = if (body.length < note.body.length) ({ fromTop = true; showAll = true }) else null,
                         )
                     }
                     if (!showAll && body.length < note.body.length - start) {

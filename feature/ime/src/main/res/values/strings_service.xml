@@ -393,6 +393,10 @@
     <!-- The tab a floating box leaves on the screen's edge. %1$s is the tool's name, for example Calculator. -->
     <string name="ime_applet_untuck">Bring back <xliff:g id="tool" example="Calculator">%1$s</xliff:g></string>
     <string name="ime_applet_copied">Copied</string>
+    <!-- A key, paste or dictated phrase that does not fit a text box of the keyboard's own. %1$d is how many characters the box can have. -->
+    <string name="ime_capture_full_toast">There\'s no room for that. This box holds <xliff:g id="limit" example="20,000">%1$,d</xliff:g> characters, so nothing was changed.</string>
+    <!-- An edited or combined clip is longer than the clipboard history keeps. Longest clip kept is the name of a setting. -->
+    <string name="ime_clip_too_long_toast">This is longer than the <xliff:g id="limit" example="4,000">%1$,d</xliff:g> characters the clipboard keeps in one clip, so nothing was saved. You can shorten it, or check Longest clip kept in the Clipboard settings.</string>
     <string name="ime_private_copy_unreadable">This app doesn\'t let the keyboard read what\'s selected, so nothing was copied. Turn off Keep the keyboard\'s copies private to copy here.</string>
     <string name="ime_floating_pair_name">%1$s + %2$s</string>
     <string name="ime_floating_pair_missing">One of the two apps is no longer installed</string>

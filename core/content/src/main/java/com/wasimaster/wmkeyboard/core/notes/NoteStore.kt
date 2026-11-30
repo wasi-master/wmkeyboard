@@ -212,11 +212,17 @@ class NoteStore(private val storageFile: File?) {
         return next
     }
 
-    /** [text] added to the end of the note, a blank line apart. The "add to the last note" path. */
+    /**
+     * [text] added to the end of the note, a blank line apart. The "add to the
+     * last note" path. Null, with the note left as it was, when there is no
+     * such note or [text] would not all fit in it: past [MAX_BODY_CHARS] its
+     * end would be cut (#1588).
+     */
     @Synchronized
     fun append(id: Long, text: String, now: Long = System.currentTimeMillis()): Note? {
         val stored = item(id) ?: return null
-        val body = if (stored.body.isBlank()) text else stored.body.trimEnd() + "\n\n" + text
+        val body = cleanBody(if (stored.body.isBlank()) text else stored.body.trimEnd() + "\n\n" + text)
+        if (body.length > MAX_BODY_CHARS) return null
         return update(stored.copy(body = body), now)
     }
 
@@ -463,12 +469,15 @@ class NoteStore(private val storageFile: File?) {
     private fun normalize(note: Note, id: Long, createdAt: Long, updatedAt: Long, deletedAt: Long?): Note = note.copy(
         id = id,
         title = capClipText(note.title.replace(NEWLINES, " ").trim(), MAX_TITLE_LENGTH),
-        body = capClipText(note.body.removePrefix(BOM).replace(CRLF, "\n").replace('\r', '\n'), MAX_BODY_CHARS),
+        body = capClipText(cleanBody(note.body), MAX_BODY_CHARS),
         tags = normalizeTags(note.tags),
         createdAt = createdAt,
         updatedAt = updatedAt,
         deletedAt = deletedAt,
     )
+
+    /** [raw] with its line breaks as a note keeps them, before any cut. */
+    private fun cleanBody(raw: String): String = raw.removePrefix(BOM).replace(CRLF, "\n").replace('\r', '\n')
 
     /**
      * Tags as a note stores them: cleaned, each once ignoring case, capped, and

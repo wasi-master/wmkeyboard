@@ -10,6 +10,8 @@ import android.widget.Toast
 import com.wasimaster.wmkeyboard.R
 import com.wasimaster.wmkeyboard.core.debug.DebugLog
 import com.wasimaster.wmkeyboard.core.netlog.NetSource
+import com.wasimaster.wmkeyboard.core.notes.Note
+import com.wasimaster.wmkeyboard.core.notes.NoteFiles
 import com.wasimaster.wmkeyboard.core.notes.NoteStore
 import com.wasimaster.wmkeyboard.core.settings.SettingsRepository
 import com.wasimaster.wmkeyboard.core.tools.WebFetchClient
@@ -26,7 +28,9 @@ import kotlinx.coroutines.withContext
  * its text with the markup taken off, under the link, tagged so they gather in
  * one place; the Read back tool can then read it aloud. A page that cannot be
  * fetched (no connection, the build with no internet, a page that is all
- * script) is still saved, as the link alone.
+ * script) is still saved, as the link alone. Text past what one note holds
+ * becomes numbered notes, and text past even those is not saved at all:
+ * nothing is said to be saved with its end missing (#1588).
  *
  * No screen of its own: a toast says what happened, and the work carries on
  * past [finish] in a scope of the process, since a page can take a few
@@ -49,6 +53,8 @@ class NoteShareActivity : Activity() {
                 val message = when (saved) {
                     null -> R.string.notes_share_failed
                     Saved.PAGE -> R.string.notes_share_saved_page
+                    Saved.PAGE_PART -> R.string.notes_share_saved_page_part
+                    Saved.TOO_LONG -> R.string.notes_share_too_long
                     Saved.LINK_ONLY -> R.string.notes_share_saved_link
                     Saved.TEXT -> R.string.notes_share_saved
                 }
@@ -57,13 +63,15 @@ class NoteShareActivity : Activity() {
         }
     }
 
-    private enum class Saved { TEXT, PAGE, LINK_ONLY }
+    private enum class Saved { TEXT, PAGE, PAGE_PART, LINK_ONLY, TOO_LONG }
 
     private suspend fun save(context: Context, text: String, subject: String): Saved {
         val url = linkOf(text)
         val store = NoteStore(File(context.filesDir, NoteStore.FILE_PATH))
         val result = if (url == null) {
-            store.add(body = text, title = subject.takeIf { it != text }.orEmpty())
+            val parts = NoteFiles.splitWhole(Note(id = 0, body = text, title = subject.takeIf { it != text }.orEmpty()))
+                ?: return Saved.TOO_LONG
+            parts.forEach { store.add(it) }
             Saved.TEXT
         } else {
             val page = runCatching { WebFetchClient.fetch(url, maxChars = PAGE_CHARS, source = NetSource.NOTES) }.getOrNull()
@@ -71,8 +79,13 @@ class NoteShareActivity : Activity() {
             store.addTag(tag)
             val title = page?.title?.takeIf { it.isNotBlank() } ?: subject
             val body = if (page != null && page.text.isNotBlank()) "$url\n\n${page.text}" else url
-            store.add(body = body, title = title, tags = listOf(tag))
-            if (page != null && page.text.isNotBlank()) Saved.PAGE else Saved.LINK_ONLY
+            // Never more than a few parts: PAGE_CHARS is a page's own limit.
+            NoteFiles.split(Note(id = 0, body = body, title = title, tags = listOf(tag))).forEach { store.add(it) }
+            when {
+                page == null || page.text.isBlank() -> Saved.LINK_ONLY
+                page.truncated -> Saved.PAGE_PART
+                else -> Saved.PAGE
+            }
         }
         store.save()
         // The keyboard holds the notes in memory and would save over this one.
@@ -83,7 +96,7 @@ class NoteShareActivity : Activity() {
     companion object {
         private const val TAG = "NoteShare"
 
-        /** Enough for a long article; the rest of a page past this is cut. */
+        /** Enough for a long article; the rest of a page past this is cut, and the message says so. */
         private const val PAGE_CHARS = 200_000
 
         private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)

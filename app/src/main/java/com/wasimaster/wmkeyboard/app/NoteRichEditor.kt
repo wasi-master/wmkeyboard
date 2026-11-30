@@ -146,9 +146,13 @@ private fun segmentKind(kind: NoteMarkup.LineKind): NoteSegment.Kind = when (kin
  * The rich editor's state between its fields and its toolbar: which field
  * has the caret and where, the formats waiting for the next letters, and
  * the undo history of the whole body.
+ *
+ * [fits] is asked before any edit that changes the body, with its length
+ * before and after. False refuses the edit, and has told the user why: the
+ * fields then still show the text the note has (#1588).
  */
 @Stable
-internal class NoteRichController {
+internal class NoteRichController(val fits: (Int, Int) -> Boolean = { _, _ -> true }) {
     /** The text segment that last had the caret, by index. */
     var focused by mutableStateOf<Int?>(null)
 
@@ -233,7 +237,8 @@ internal class NoteRichController {
 
     /**
      * [op] on the focused text segment's text and selection, as a new body;
-     * with no text segment, on a new one at the end. Null when nothing changed.
+     * with no text segment, on a new one at the end. Null when nothing
+     * changed, or the note has no room for the change.
      */
     fun apply(body: String, op: (NoteDraft) -> NoteDraft): String? {
         val segments = noteSegments(body)
@@ -242,13 +247,15 @@ internal class NoteRichController {
         if (index == null) {
             val out = op(NoteDraft("", 0)).clamped()
             if (out.text.isEmpty()) return null
-            return if (body.isEmpty()) out.text else body + "\n" + out.text
+            val next = if (body.isEmpty()) out.text else body + "\n" + out.text
+            return next.takeIf { fits(body.length, it.length) }
         }
         val seg = segments[index]
         val stored = values[index]?.takeIf { it.text == seg.text }
         val draft = stored?.let { NoteDraft(it.text, it.selection.min, it.selection.max) } ?: NoteDraft(seg.text, seg.text.length)
         val out = op(draft).clamped()
         if (out.text == draft.text && out.start == draft.start && out.end == draft.end) return null
+        if (!fits(body.length, body.length - seg.text.length + out.text.length)) return null
         values[index] = TextFieldValue(out.text, TextRange(out.start, out.end))
         wrote = index
         return body.substring(0, seg.start) + out.text + body.substring(seg.end)
@@ -389,12 +396,18 @@ private fun NoteRichSegments(
 ) {
     val segments = remember(body) { noteSegments(body) }
     val latestBody by rememberUpdatedState(body)
-    val change: (Int, String) -> Unit = { index, text ->
+    // False when the note has no room for it, and nothing was changed.
+    val change: (Int, String) -> Boolean = { index, text ->
         val current = latestBody
         val seg = noteSegments(current).getOrNull(index)
-        if (seg != null && seg.text != text) {
+        if (seg == null || seg.text == text) {
+            true
+        } else if (!controller.fits(current.length, current.length - seg.text.length + text.length)) {
+            false
+        } else {
             controller.record(current)
             onBody(current.substring(0, seg.start) + text + current.substring(seg.end))
+            true
         }
     }
     // A caret that got into folded text opens it: [text] is segment [index]'s, as it now is.
@@ -435,6 +448,7 @@ private fun NoteRichSegments(
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(8.dp))
                     .clickable {
+                        if (!controller.fits(body.length, body.length + 1)) return@clickable
                         controller.record(body, force = true)
                         controller.focused = segments.size
                         onBody(body + "\n")
@@ -447,8 +461,10 @@ private fun NoteRichSegments(
 
 /**
  * One run of text lines: a real text field, drawn rich, with [view] saying
- * what of it is folded. [onCaret] hears each move of the caret, with the
- * text it is in; [onToggleHeading], a heading's arrow, by its line in the note.
+ * what of it is folded. [onChange] says whether the note had room for the
+ * change; one it did not take leaves the field as it was. [onCaret] hears each
+ * move of the caret, with the text it is in; [onToggleHeading], a heading's
+ * arrow, by its line in the note.
  */
 @Composable
 private fun RichTextSegment(
@@ -457,7 +473,7 @@ private fun RichTextSegment(
     view: NoteFoldView,
     spots: NoteSpots?,
     controller: NoteRichController,
-    onChange: (Int, String) -> Unit,
+    onChange: (Int, String) -> Boolean,
     onCaret: (Int, String, Int) -> Unit,
     onToggleHeading: (Int) -> Unit,
 ) {
@@ -495,12 +511,16 @@ private fun RichTextSegment(
     BasicTextField(
         value = value,
         onValueChange = { new ->
+            val pending = controller.pending
             val next = controller.settle(latestValue, new)
-            controller.values[index] = next
-            if (next.selection.end != latestValue.selection.end || next.text != latestValue.text) {
-                onCaret(index, next.text, next.selection.end)
+            val changed = next.text != latestValue.text
+            if (changed && !onChange(index, next.text)) {
+                // Still waiting: the letters they were for did not go in.
+                controller.pending = pending
+            } else {
+                controller.values[index] = next
+                if (changed || next.selection.end != latestValue.selection.end) onCaret(index, next.text, next.selection.end)
             }
-            if (next.text != latestValue.text) onChange(index, next.text)
         },
         textStyle = TextStyle(color = ink, fontSize = fontSize, lineHeight = 25.sp),
         cursorBrush = SolidColor(accent),
@@ -535,8 +555,7 @@ private fun RichTextSegment(
                     } else if (line != null) {
                         val ticked = NoteChecklist.toggleTask(latestValue.text, view.fold.lines.getOrElse(line) { line })
                             ?: return@awaitEachGesture
-                        controller.values[index] = latestValue.copy(text = ticked)
-                        onChange(index, ticked)
+                        if (onChange(index, ticked)) controller.values[index] = latestValue.copy(text = ticked)
                     }
                 }
             }
@@ -555,7 +574,7 @@ private fun PicturesSegment(seg: NoteSegment, body: String, controller: NoteRich
     val neighbourHasPictures = read.lines.getOrNull(line + 1)?.kind == NoteMarkup.LineKind.IMAGES ||
         read.lines.getOrNull(line - 1)?.kind == NoteMarkup.LineKind.IMAGES
     fun change(next: String) {
-        if (next == body) return
+        if (next == body || !controller.fits(body.length, next.length)) return
         controller.record(body, force = true)
         controller.values.clear()
         onBody(next)
@@ -604,9 +623,12 @@ private fun PicturesSegment(seg: NoteSegment, body: String, controller: NoteRich
     }
 }
 
-/** A table as a grid of small fields, the header row bold, with a menu for rows and columns. */
+/**
+ * A table as a grid of small fields, the header row bold, with a menu for rows
+ * and columns. [onChange] says whether the note had room for the change.
+ */
 @Composable
-private fun TableSegment(index: Int, seg: NoteSegment, onChange: (Int, String) -> Unit) {
+private fun TableSegment(index: Int, seg: NoteSegment, onChange: (Int, String) -> Boolean) {
     val table = remember(seg.text) { NoteRichEdits.table(seg.text) } ?: return
     val ink = MaterialTheme.colorScheme.onSurface
     val line = MaterialTheme.colorScheme.outlineVariant
@@ -680,8 +702,9 @@ private fun TableSegment(index: Int, seg: NoteSegment, onChange: (Int, String) -
                             value = draft,
                             onValueChange = { typed ->
                                 val one = typed.replace('\n', ' ')
-                                draft = one
-                                write(table.rows.mapIndexed { rr, row -> if (rr == r) row.mapIndexed { cc, v -> if (cc == c) one else v } else row })
+                                if (write(table.rows.mapIndexed { rr, row -> if (rr == r) row.mapIndexed { cc, v -> if (cc == c) one else v } else row })) {
+                                    draft = one
+                                }
                             },
                             textStyle = TextStyle(
                                 color = ink,
