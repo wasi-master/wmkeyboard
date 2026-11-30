@@ -1414,7 +1414,6 @@ internal object SettingsRowIcons {
         put(R.string.typing_glide_shapes_per_word_title) { Icons.Outlined.Layers }
         put(R.string.typing_swipe_start_distance_title) { Icons.Outlined.Straighten }
         put(R.string.typing_trail_style_title) { Icons.Outlined.LineWeight }
-        put(R.string.typing_trail_color_title) { Icons.Outlined.Palette }
         put(R.string.typing_trail_width_title) { Icons.Outlined.LineWeight }
         put(R.string.typing_trail_length_title) { Icons.Outlined.Timeline }
         put(R.string.typing_trail_opacity_title) { Icons.Outlined.Opacity }
@@ -2928,6 +2927,7 @@ internal object SettingsRowIcons {
     private fun MutableMap<Int, () -> ImageVector>.putMoreRows() {
         // ---- Glide typing ----
         put(R.string.typing_glide_picker_carry_title) { Icons.Outlined.Gesture }
+        put(R.string.typing_trail_color_title) { Icons.Outlined.Palette }
 
         // ---- Holding a key ----
         put(R.string.keypress_letters_first_title) { Icons.Outlined.HourglassEmpty }
