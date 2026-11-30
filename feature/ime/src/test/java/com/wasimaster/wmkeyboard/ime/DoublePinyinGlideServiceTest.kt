@@ -106,6 +106,36 @@ class DoublePinyinGlideServiceTest {
         assertEquals(false, readyAfterGate(CompactPinyinComposer, before = true))
     }
 
+    /** Whether there are Double Pinyin keys to read a stroke by in [change]'s state. */
+    private fun hasPlan(change: (KeyboardUiState) -> KeyboardUiState = { it }): Boolean {
+        val settings = KeyboardSettings(cjk = CjkSettings(pinyinDoublePinyin = DoublePinyinScheme.XIAOHE))
+        val (service, _) = TwoThumbKit.keyboard(settings)
+        val state = change(glideReadyState(settings = settings).copy(composer = PinyinComposer))
+        return WMKeyboardService::class.java.getDeclaredMethod("doublePinyinPlan", KeyboardUiState::class.java).run {
+            isAccessible = true
+            invoke(service, state) != null
+        }
+    }
+
+    @Test
+    fun `the typing test and the word card take no Double Pinyin strokes`() {
+        assertEquals(true, hasPlan())
+        assertEquals(false, hasPlan { it.copy(panel = PanelMode.TYPING_TEST) })
+        assertEquals(false, hasPlan { it.copy(wordSpell = WordSpell(word = "ni", draft = "ni")) })
+    }
+
+    @Test
+    fun `a stroke goes to the app when a box over the word card has handed it the keys`() {
+        assertEquals(
+            true,
+            hasPlan { state ->
+                val over = state.copy(wordSpell = WordSpell(word = "ni", draft = "ni"), panel = PanelMode.CALCULATOR)
+                assertEquals(CaptureTarget.CALC, over.captureTarget())
+                over.copy(captureToApp = over.panelFieldKey()).also { assertEquals(null, it.captureTarget()) }
+            },
+        )
+    }
+
     @Test
     fun `a 14-key stroke types nothing in full pinyin, though glide was ready for the layout before`() {
         assertEquals("", glided(CompactPinyinComposer, DoublePinyinScheme.OFF))

@@ -20460,7 +20460,11 @@ open class WMKeyboardService : InputMethodService() {
     private fun doublePinyinPlan(state: KeyboardUiState): DoublePinyinSwipes.Plan? {
         val cjk = state.settings.cjk
         val scheme = cjk.pinyinDoublePinyin
-        if (scheme == DoublePinyinScheme.OFF || state.typingTestActive || state.wordSpellActive) return null
+        if (scheme == DoublePinyinScheme.OFF) return null
+        // Asked of the ladder, so a swipe goes where a tap would: to a box in
+        // front of these two, or to the app once that box has handed it the keys.
+        val box = state.captureTarget()
+        if (box == CaptureTarget.TYPING_TEST || box == CaptureTarget.WORD_SPELL) return null
         val groups = when {
             state.composer === PinyinComposer -> emptyList()
             state.composer === CompactPinyinComposer -> {
