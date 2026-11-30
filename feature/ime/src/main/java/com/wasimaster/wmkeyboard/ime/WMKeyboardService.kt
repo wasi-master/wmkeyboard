@@ -3584,8 +3584,9 @@ open class WMKeyboardService : InputMethodService() {
      * The imported half of [customDictionaries] on its own, per language:
      * the lists the strip's Delete can edit (#190), as opposed to a downloaded
      * `.wmdict` that is unioned into the same slot. Only ever read for
-     * membership.
+     * membership, by the suggestion engine off the main thread too.
      */
+    @Volatile
     private var importedLists: Map<String, WordSource> = emptyMap()
 
     /**
@@ -7194,6 +7195,7 @@ open class WMKeyboardService : InputMethodService() {
                 englishSources = lang.isEnglish
                 primaryLanguageId = lang.id
                 compoundLexiconFor = ::loadCompoundLexicon
+                importedHolds = { word -> importedLists.values.any { it.contains(word) } }
                 customDictionary = primaryWordLists(lang.id, customTries)
                 curatedLists = curatedListLanguages()
                 refreshWordChecker(this, lang.id)

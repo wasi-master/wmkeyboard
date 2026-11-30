@@ -37,6 +37,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Pooled per-thread workspace — Parallel primitive arrays plus index heap; no per-keystroke allocation beyond emitted words
     - Cached ranked walk — Keyed on word, generation, lexicon mutations, K and tap list; strip and commit share one walk
     - Runaway backstop — 4096 expansions per source maximum
+    - Cut-off English contractions left out (#240) — ContractionStubs: a closed list (that', you', didn') from English, French and Italian lists is never offered or put in by a correction; words the user learned, added or imported stay, and so does a list of any other language
   - Weighted candidate sources `uncommon` — Seven merged sources with explicit multipliers over dictionary frequency
     - Personal lexicon x500
     - Contact names x3,000, contact emails flat 4,000 — Emails need a 2-character prefix so one letter doesn't dump the address book

@@ -1627,6 +1627,34 @@ class SuggestionEngine(
     /** Whether the strip would hold [word] back: on the blacklist, or a blocked offensive word. */
     fun suppresses(word: String): Boolean = suppressed(word)
 
+    /**
+     * Whether a list the user imported holds a word. Only asked about a
+     * [ContractionStubs] word, which such a list keeps: it is the user's own.
+     */
+    @Volatile
+    var importedHolds: (String) -> Boolean = { false }
+
+    /**
+     * Whether [word], found for [typed], is an English contraction a word list
+     * cut at its apostrophe (`that'`, #240), which is never offered. Kept when
+     * the user learned, added or imported it, when a list of a language
+     * [ContractionStubs] was not read for holds it, and when [typed] ends on
+     * an apostrophe too, so what was typed always stands.
+     *
+     * Asked where words are offered, not in [rankedFor]: [knownWordSlips]
+     * takes a walk short of [WALK_K] for one that ran out of words.
+     */
+    private fun contractionStub(word: String, typed: String): Boolean {
+        if (!ContractionStubs.isStub(word)) return false
+        if (typed.isNotEmpty() && WordContext.isApostrophe(typed.last())) return false
+        val lower = word.lowered()
+        if (userLexicon.contains(lower) || systemDictionary.contains(lower) || importedHolds(lower)) return false
+        fun elsewhere(langId: String, source: WordSource): Boolean =
+            !ContractionStubs.coversLanguage(baseLanguage(langId)) && source.contains(lower)
+        return !elsewhere(primaryLanguageId, activeDictionary) && !elsewhere(primaryLanguageId, customDictionary) &&
+            secondaryDictionaries.none { elsewhere(it.langId, it.source) }
+    }
+
     /** The bundled dictionary, or an empty one when [englishSources] is off. */
     private val activeDictionary: WordSource
         get() = if (englishSources) dictionary else emptyTrie
@@ -4738,6 +4766,7 @@ class SuggestionEngine(
         val foundedCompounds = if (tails.isEmpty()) emptyList() else merged.keys.toList()
         for (c in walked) {
             if (c.edits > 0 && spelled) continue
+            if (contractionStub(c.word, lower)) continue
             merged.merge(c.word, c.score, ::maxOf)
         }
         if (tails.isNotEmpty()) mergeCompoundTails(lower, tails, foundedCompounds, walked, merged)
@@ -5197,7 +5226,7 @@ class SuggestionEngine(
             .asSequence()
             .filter { WordKey.of(it.word).let { k -> k != key && k !in seen && !k.startsWith(key) } }
             .filterNot { it.word.replace("-", "").lowercase() == lower }
-            .filterNot { suppressed(it.word) }
+            .filterNot { suppressed(it.word) || contractionStub(it.word, lower) }
             .map { it.word to it.score }
             .toList()
     }
@@ -5338,7 +5367,7 @@ class SuggestionEngine(
             .filter { it.edits == 1 && it.completedChars == 0 && WordKey.of(it.word).let { k -> k != key && !k.startsWith(key) } }
             // The word with a hyphen in it is not a slip: [hyphenReading] decides that.
             .filterNot { it.word.replace("-", "").lowercase() == lower }
-            .filterNot { suppressed(it.word) }
+            .filterNot { suppressed(it.word) || contractionStub(it.word, lower) }
     }
 
     /**
@@ -5623,7 +5652,7 @@ class SuggestionEngine(
         val best = HashMap<String, Double>()
         for (source in walkSources()) {
             for ((_, found) in octopusTrieFan(source.walker, lower)) {
-                if (suppressed(found.word)) continue
+                if (suppressed(found.word) || contractionStub(found.word, lower)) continue
                 // The beam's own shape, so a filler word from the personal
                 // lexicon outranks a rarer one from the bundled list for the
                 // same reason it would in a walk.
@@ -8232,7 +8261,7 @@ class SuggestionEngine(
         // memoised result.
         val fix = rankedFor(lower, FuzzyBeamSearch.AUTOCORRECT_K / 2, touch, keys)
             .take(FuzzyBeamSearch.AUTOCORRECT_K)
-            .filter { it.edits == 1 && it.completedChars == 0 && !suppressed(it.word) }
+            .filter { it.edits == 1 && it.completedChars == 0 && !suppressed(it.word) && !contractionStub(it.word, lower) }
             .maxOfOrNull { rawDictScore(it) }
             ?: return false
         if (fix - typed < ln(ratio)) return false
@@ -8353,7 +8382,7 @@ class SuggestionEngine(
         if (!typoShadowed(lower, touch, keys, RARE_SPELLING_RATIO)) return null
         val fix = rankedFor(lower, FuzzyBeamSearch.AUTOCORRECT_K / 2, touch, keys)
             .take(FuzzyBeamSearch.AUTOCORRECT_K)
-            .filter { it.edits == 1 && it.completedChars == 0 && !suppressed(it.word) }
+            .filter { it.edits == 1 && it.completedChars == 0 && !suppressed(it.word) && !contractionStub(it.word, lower) }
             .maxByOrNull { it.dictScore }
             ?.word
             ?: return null
@@ -8652,7 +8681,7 @@ class SuggestionEngine(
         val out = ArrayList<Pair<String, Double>>()
         for (c in dampMismatchedLanguages(walked)) {
             if (c.edits > 0 && tailKnown) continue
-            if ('-' in c.word || ' ' in c.word) continue
+            if ('-' in c.word || ' ' in c.word || contractionStub(c.word, tail)) continue
             val word = WordKey.of(c.word)
             out.add(head + word to c.score - COMPOUND_TAIL_DAMP + contextBoost(contextCount(before, null, word)))
         }
@@ -9161,7 +9190,7 @@ class SuggestionEngine(
             // letters untouched, the digit swapped for a letter. A deletion
             // ("room3" -> "room") or completion reading would rewrite text
             // the user typed on purpose.
-            correctionShaped && !suppressed(c.word) &&
+            correctionShaped && !suppressed(c.word) && !contractionStub(c.word, lower) &&
                 (digits == 0 || digitSubShape(lower, c.word))
         }.map { c ->
             // A one-extra-letter completion rides the walk at zero cost, but
@@ -9451,7 +9480,7 @@ class SuggestionEngine(
         // correction: the capital came from a list's spelling, which is
         // [dictionaryCapital]'s question, asked before this one (#1358).
         fun usable(text: String): Boolean = text.isNotEmpty() && text.lowered() != lower &&
-            text.split(' ').none { suppressed(it) } &&
+            text.split(' ').none { suppressed(it) || contractionStub(it, lower) } &&
             correctionStats.penalty(lower, text) == CorrectionStats.Penalty.NONE
         var apply = verdict.getOrNull(0)?.let(::readingCase)?.takeIf(::usable)
         var offer = verdict.getOrNull(1)?.let(::readingCase)?.takeIf(::usable)
