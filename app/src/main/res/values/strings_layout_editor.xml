@@ -891,6 +891,16 @@
     <string name="layout_editor_preview_field_text">Ordinary text</string>
     <string name="layout_editor_preview_field_email">Email address</string>
     <string name="layout_editor_preview_field_web">Web address</string>
+    <!-- Chip that opens a menu of the Enter key's states, to draw the preview with one. %1$s is the state picked: Auto, New line, Search, Send, and so on. -->
+    <string name="layout_editor_preview_enter_chip">Enter: <xliff:g id="state" example="Search">%1$s</xliff:g></string>
+    <!-- The Enter key the kind of field usually has. -->
+    <string name="layout_editor_preview_enter_auto">Auto</string>
+    <!-- The Enter key that types a line break. -->
+    <string name="layout_editor_preview_enter_new_line">New line</string>
+    <!-- The Enter key with a word the app chose on it, in place of an icon. -->
+    <string name="layout_editor_preview_enter_custom">App\'s own word</string>
+    <!-- An example of a word an app puts on the Enter key. Drawn on the key, so keep it short. -->
+    <string name="layout_editor_preview_enter_sample">Post</string>
     <string name="layout_editor_preview_field_email_caption">In an email address field the keyboard changes two keys on this layer. The comma key types @, keeping the actions on its press and hold, and the press and hold of the full stop starts with .com and the other endings. To keep a key as you made it, open the key and set Field adaptation, under More, to Exactly as laid out.</string>
     <string name="layout_editor_preview_field_web_caption">In a web address field, such as the address bar of a browser, the keyboard changes keys on this layer. The comma key keeps its comma but its press and hold, and its corner hint, start with /, ahead of the ones you gave it. The full stop gets .com and the other endings, and enter shows Go. To keep a key as you made it, open the key and set Field adaptation, under More, to Exactly as laid out.</string>
     <!-- Heading of the group of settings for the layer on screen. %1$s is the layer's name. -->
@@ -923,6 +933,7 @@
     <string name="layout_editor_popup_caption_empty">This key has no popup yet. Press Add, or type its alternates below.</string>
     <string name="layout_editor_popup_caption_added">Faded entries are not in this layout. The keyboard adds them, and you can have some of them without changing a setting: the shortcuts on A, C, V, X, Z and Y, the letters of your other languages, and the marks on the full stop. If you move one or take it out, this key keeps the entries you see here and the keyboard adds no more.</string>
     <string name="layout_editor_popup_caption_field">This is the popup in the type of field you selected above the grid, with the entries that field adds. To change it, select Ordinary text there.</string>
+    <string name="layout_editor_popup_caption_enter">This is the popup of Enter with the type of field and the Enter key you selected above the letters. The keyboard can add entries to it there that are not in this layout, so you cannot change the popup here. To change it, select Ordinary text and then Auto there.</string>
     <string name="layout_editor_popup_caption_fixed">The keyboard shows the popup like this. Its entries are keys of a Keyman layout, so you cannot change them here.</string>
     <!-- The popup's own buttons. "Add" turns into "Remove" while an entry is being dragged. -->
     <string name="layout_editor_popup_add">Add</string>

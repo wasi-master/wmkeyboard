@@ -937,6 +937,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
   - Visual grid editor `RARE` — Renders with the user's real theme, key shape and font
     - Nine layer tabs with inheritance markers — A pencil marks an authored layer; an unauthored tab shows the built-in grid live and forks on edit
     - Shift-plane preview — Redraws every key with its shiftLabel (or uppercased label) without switching layers
+    - Show as in `RARE` — The Letters preview for an ordinary, email or web address field, and apart from that for any Enter key: new line, search, send, go, next, previous, done or an app's own word, corner hint included (#1430); never saved, and Enter's popup is view-only where the preview adds to it
     - Action picker — 26 options in 6 groups: typing, layers, modifiers, keys apps understand, chorded input, other
     - Popups view (#1612) `RARE` — a chip over any layer tab; a tapped key opens its popup over the grid in a Popup window drawn by the keyboard's own AlternatesGrid, theme, sizes and placement, the other keys fading. Tap puts an entry first, hold and drag reorders it or drops it on Remove, Add focuses the field below; the same popup is editable in the key section
       - Entries one by one — every entry, actions and the keyboard's additions included, in a ReorderableColumn, with separate text and label fields per character

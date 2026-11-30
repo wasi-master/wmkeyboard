@@ -1309,7 +1309,7 @@ internal fun enterActionIcon(action: EnterAction): ImageVector = IconDefaults.fo
  * is a glyph lane; unshifted the pair still works, since the face is the
  * wording and the corner the break).
  */
-private fun enterHintSlot(state: KeyboardUiState): String? {
+internal fun enterHintSlot(state: KeyboardUiState): String? {
     if (!state.settings.layoutBehavior.shiftEnterNewline && !state.settings.layoutBehavior.enterAlwaysNewline) return null
     val field = state.enterAction
     if (field == EnterAction.DEFAULT) return null

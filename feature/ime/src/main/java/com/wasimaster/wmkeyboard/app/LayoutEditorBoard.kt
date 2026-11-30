@@ -32,6 +32,7 @@ import com.wasimaster.wmkeyboard.ime.ui.KeyIcons
 import com.wasimaster.wmkeyboard.ime.ui.arrowKeySlot
 import com.wasimaster.wmkeyboard.ime.ui.arrowRowShown
 import com.wasimaster.wmkeyboard.ime.ui.currentLayout
+import com.wasimaster.wmkeyboard.ime.ui.enterHintSlot
 import com.wasimaster.wmkeyboard.ime.ui.numberRowHolds
 import com.wasimaster.wmkeyboard.ime.ui.numberRowShown
 import com.wasimaster.wmkeyboard.ime.ui.spacebarText
@@ -44,6 +45,39 @@ import com.wasimaster.wmkeyboard.ime.ui.symbolBodyRows
  * full stop), and a layout author could only find that out by typing in one.
  */
 enum class EditorPreviewField { TEXT, EMAIL, WEB_ADDRESS }
+
+/**
+ * What the layout editor's preview draws the keyboard for: the kind of field,
+ * and what the field has the enter key do (issue #1430). Apart, since an app
+ * sets the two apart: any kind of field can ask for any enter key. A null
+ * [enter] is the one that usually comes with [field]. Only how the preview
+ * looks at a layout, never part of one.
+ */
+@Immutable
+data class EditorPreviewAs(
+    val field: EditorPreviewField = EditorPreviewField.TEXT,
+    val enter: EnterAction? = null,
+) {
+    /** What the enter key does in this field. */
+    val enterAction: EnterAction
+        get() = enter ?: if (field == EditorPreviewField.WEB_ADDRESS) EnterAction.GO else EnterAction.DEFAULT
+}
+
+/** What the enter key draws on the keyboard. */
+@Immutable
+data class EditorEnterFace(
+    /** The icon slot it draws. */
+    val slot: String = IconSlots.KEY_ENTER,
+    /** It draws a word of the app's own, in place of an icon. */
+    val appWord: Boolean = false,
+    /** The icon slot in its corner, or null for none. */
+    val hint: String? = null,
+) {
+    companion object {
+        /** The return arrow alone. */
+        val Plain = EditorEnterFace()
+    }
+}
 
 /**
  * One layer of a layout as the keyboard draws it, for the layout editor's
@@ -69,27 +103,37 @@ class EditorBoardView(
     val fillRowShown: Boolean,
     /** The arrow keys row is drawn under this layer. */
     val arrowRowShown: Boolean,
-    /** The icon slot the enter key draws in this field. */
-    val enterSlot: String,
+    /** What the enter key draws in this field. */
+    val enter: EditorEnterFace,
     /** What the spacebar says. */
     val spaceText: String,
     /** A number row of these keys with the holds the keyboard draws it with. */
     val numberRowHolds: (List<Key>) -> List<Key> = { it },
+    /** The enter key's popup may have an entry that this field's enter key adds. */
+    val enterAdds: Boolean = false,
 )
 
 /**
+ * Whether [key]'s popup is only there to be looked at: an enter key's, with
+ * what the previewed enter key adds to it. Moving an entry keeps every entry
+ * on screen, so an edit would save the preview's own into the layout.
+ */
+fun EditorBoardView?.previewsPopupOf(key: Key): Boolean =
+    this != null && enterAdds && key.action == KeyAction.Enter
+
+/**
  * [grid], the editor's compiled copy of [layer] of [spec], as the keyboard
- * would draw it in a [field] with [settings] in force. The numeric pads come
- * back as they are: a number field draws them as laid out. [page] says [spec]
- * has a further page in the letters' place, as the editor edits one; only the
- * real letters borrow QWERTY's holds.
+ * would draw it in the field of [preview] with [settings] in force. The
+ * numeric pads come back as they are: a number field draws them as laid out.
+ * [page] says [spec] has a further page in the letters' place, as the editor
+ * edits one; only the real letters borrow QWERTY's holds.
  */
 fun editorBoardView(
     settings: KeyboardSettings,
     spec: LayoutSpec,
     layer: LayoutLayer,
     grid: KeyboardLayout,
-    field: EditorPreviewField,
+    preview: EditorPreviewAs,
     page: Boolean = false,
 ): EditorBoardView {
     val mode = when {
@@ -100,8 +144,6 @@ fun editorBoardView(
         layer == LayoutLayer.FN -> LayoutMode.FN
         else -> null
     }
-    val enter = if (field == EditorPreviewField.WEB_ADDRESS) EnterAction.GO else EnterAction.DEFAULT
-    val enterSlot = IconDefaults.enterActionSlot(enter) ?: IconSlots.KEY_ENTER
     val script = spec.script()
     val laidOutLetters = if (layer == LayoutLayer.LETTERS) grid else spec.compile(LayoutLayer.LETTERS)
     val authored = authoredHolds(spec, laidOutLetters)
@@ -128,15 +170,22 @@ fun editorBoardView(
         layouts = layouts,
         layoutMode = mode ?: LayoutMode.LETTERS,
         secondaryLayoutId = spec.id.takeIf { spec.secondary },
-        fieldKind = when (field) {
+        fieldKind = when (preview.field) {
             EditorPreviewField.TEXT -> FieldKind.TEXT
             EditorPreviewField.EMAIL -> FieldKind.EMAIL
             EditorPreviewField.WEB_ADDRESS -> FieldKind.URI
         },
-        keyFaces = KeyFaces(enterAction = enter),
+        keyFaces = KeyFaces(enterAction = preview.enterAction),
+    )
+    // What the key does, which is what the keyboard draws, and not only what
+    // the field asks for: the settings can have it type a new line anyway.
+    val enter = EditorEnterFace(
+        slot = IconDefaults.enterActionSlot(state.effectiveEnterAction) ?: IconSlots.KEY_ENTER,
+        appWord = state.effectiveEnterAction == EnterAction.CUSTOM,
+        hint = enterHintSlot(state),
     )
     val spaceText = spacebarText(state)
-    if (mode == null) return EditorBoardView(grid.rows, false, false, false, enterSlot, spaceText)
+    if (mode == null) return EditorBoardView(grid.rows, false, false, false, enter, spaceText)
     val numberRow = numberRowShown(state)
     val laidOut = currentLayout(state).rows
     // The editor draws the fill row over the digits itself, as a row to edit;
@@ -161,9 +210,10 @@ fun editorBoardView(
         numberRowShown = numberRow,
         fillRowShown = fillRow,
         arrowRowShown = arrowRowShown(state),
-        enterSlot = enterSlot,
+        enter = enter,
         spaceText = spaceText,
         numberRowHolds = { keys -> numberRowHolds(state, keys) },
+        enterAdds = state.enterAction != EnterAction.DEFAULT,
     )
 }
 

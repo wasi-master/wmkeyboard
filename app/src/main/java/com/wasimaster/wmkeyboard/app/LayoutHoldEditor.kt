@@ -124,6 +124,7 @@ private fun popupActions(shown: Key, onAdd: () -> Unit, onChange: ((Key) -> Key)
 private fun popupCaption(key: Key, shown: Key, editable: Boolean): String {
     val edits = editable && key.canEditHold()
     val how = when {
+        !editable && key.action == KeyAction.Enter -> stringResource(R.string.layout_editor_popup_caption_enter)
         !editable -> stringResource(R.string.layout_editor_popup_caption_field)
         !edits -> stringResource(R.string.layout_editor_popup_caption_fixed)
         !shown.opensAlternatesPopup() -> stringResource(R.string.layout_editor_popup_caption_empty)

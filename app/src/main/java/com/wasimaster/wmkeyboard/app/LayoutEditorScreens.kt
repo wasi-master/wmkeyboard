@@ -41,6 +41,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.horizontalScroll
@@ -177,6 +178,7 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -231,6 +233,8 @@ import com.wasimaster.wmkeyboard.core.layout.language
 import com.wasimaster.wmkeyboard.core.layout.ModifierKey
 import com.wasimaster.wmkeyboard.core.layout.LayoutSeverity
 import com.wasimaster.wmkeyboard.core.layout.compile
+import com.wasimaster.wmkeyboard.ime.EnterAction
+import com.wasimaster.wmkeyboard.ime.R as ImeR
 import com.wasimaster.wmkeyboard.ime.ui.BuiltinIcons
 import com.wasimaster.wmkeyboard.ime.ui.IconDefaults
 import com.wasimaster.wmkeyboard.ime.ui.KeyIcons
@@ -2334,8 +2338,8 @@ internal fun KeyLayoutEditorScreen(
     // popup there, to be edited in place.
     var popups by rememberSaveable(layoutId) { mutableStateOf(false) }
     val addAlternateFocus = remember { FocusRequester() }
-    // The kind of field the preview draws the keyboard for (issue #769).
-    var previewField by rememberSaveable(layoutId) { mutableStateOf(EditorPreviewField.TEXT) }
+    // The field the preview draws the keyboard for (issue #769).
+    var previewAs by rememberSaveable(layoutId, stateSaver = PreviewAsSaver) { mutableStateOf(EditorPreviewAs()) }
     // Several keys picked at once (issue #769), in the grid's own coordinates;
     // null while the grid picks one key at a time.
     var multi by remember(layoutId, layer, pageKey) { mutableStateOf<Set<KeyRef>?>(null) }
@@ -2620,8 +2624,8 @@ internal fun KeyLayoutEditorScreen(
     // these keys, so the corner hints, the popups the key section lists and an
     // email field's @ are the board's own rather than the editor's guess.
     val fullSettings = settings.watch { it }
-    val board = remember(fullSettings, specNow, layer, compiled, previewField, panelKind, pageKey) {
-        if (panelKind != null) null else editorBoardView(fullSettings, specNow, layer, compiled, previewField, page = pageKey != null)
+    val board = remember(fullSettings, specNow, layer, compiled, previewAs, panelKind, pageKey) {
+        if (panelKind != null) null else editorBoardView(fullSettings, specNow, layer, compiled, previewAs, page = pageKey != null)
     }
 
     // Issue #273, then #769: the rows the keyboard draws around this grid
@@ -2790,8 +2794,9 @@ internal fun KeyLayoutEditorScreen(
     // with the grid, above it; their caption is here.
     val fieldPreview = panelKind == null && !secondary && layer == LayoutLayer.LETTERS
     // An address field's own entries are not the key's to rearrange, so there
-    // the popups are only shown.
-    val editsPopups = !fieldPreview || previewField == EditorPreviewField.TEXT
+    // the popups are only shown. An enter key's are too while the preview has
+    // it do something for the field; see [previewsPopupOf].
+    val editsPopups = !fieldPreview || previewAs.field == EditorPreviewField.TEXT
     val popupTarget: PopupTarget? = when {
         !popups -> null
         panelKind != null && sharedPanelGrid != null -> panelSelection?.let { ref ->
@@ -2807,19 +2812,7 @@ internal fun KeyLayoutEditorScreen(
             selectedKey?.let { key -> PopupTarget(key, boardKey(ref) ?: key) { change -> changeKey(ref, change) } }
         }
     }?.takeIf { it.key.canHoldAlternates() }
-    if (fieldPreview) {
-        if (previewField != EditorPreviewField.TEXT) {
-            CaptionText(
-                stringResource(
-                    if (previewField == EditorPreviewField.EMAIL) {
-                        R.string.layout_editor_preview_field_email_caption
-                    } else {
-                        R.string.layout_editor_preview_field_web_caption
-                    },
-                ),
-            )
-        }
-    }
+    if (fieldPreview) PreviewFieldCaption(previewAs.field)
 
     Row(
         modifier = Modifier.padding(horizontal = 16.dp),
@@ -3053,7 +3046,7 @@ internal fun KeyLayoutEditorScreen(
                     },
                 )
             }
-            if (fieldPreview) PreviewFieldChips(previewField) { previewField = it }
+            if (fieldPreview) PreviewAsChips(previewAs) { previewAs = it }
             val gridScroll = rememberScrollState()
             val ceiling = LocalConfiguration.current.screenHeightDp.dp * ActualSizePreviewShare
             // Grips under the grid's corners make it, keys, labels and all,
@@ -3116,14 +3109,14 @@ internal fun KeyLayoutEditorScreen(
                                         target = target,
                                         settings = settings,
                                         showShift = showShift && panelKind == null,
-                                        editable = editsPopups,
+                                        editable = editsPopups && !board.previewsPopupOf(target.key),
                                         // Each change made in the popup is an undo step of its own.
                                         onStep = { stepPushed = false },
                                         onAdd = { addAlternateFocus.ask() },
                                     )
                                 }
                             },
-                            enterSlot = board?.enterSlot ?: IconSlots.KEY_ENTER,
+                            enter = board?.enter ?: EditorEnterFace.Plain,
                             spaceText = board?.spaceText,
                             allowNewRow = panelKind == null,
                             multiSelection = if (panelKind == null) {
@@ -3211,9 +3204,9 @@ internal fun KeyLayoutEditorScreen(
             otherWidthsInRow = spanRowWidths(drawnRows)[ref.row] - selectedKey.width,
             settings = settings,
             themeId = arranged.layout.themeId,
-            enterSlot = board?.enterSlot ?: IconSlots.KEY_ENTER,
+            enter = board?.enter ?: EditorEnterFace.Plain,
             popupOnly = popups,
-            editsPopup = editsPopups,
+            editsPopup = editsPopups && !board.previewsPopupOf(selectedKey),
             addAlternateFocus = addAlternateFocus,
             onChange = { change -> changeKey(ref, change) },
             onMove = { delta ->
@@ -4442,46 +4435,131 @@ private fun ExtraBand.captionRes(): Int = when (this) {
     ExtraBand.ARROW -> R.string.layout_editor_arrow_row_caption
 }
 
+/** What [EditorPreviewAs] changes on the keyboard, for the fields that change more than enter. */
+@Composable
+private fun PreviewFieldCaption(field: EditorPreviewField) {
+    when (field) {
+        EditorPreviewField.TEXT -> Unit
+        EditorPreviewField.EMAIL -> CaptionText(stringResource(R.string.layout_editor_preview_field_email_caption))
+        EditorPreviewField.WEB_ADDRESS -> CaptionText(stringResource(R.string.layout_editor_preview_field_web_caption))
+    }
+}
+
 /**
  * Which field the preview draws the keyboard for (issue #769): the three that
- * draw the letters differently. Chips rather than a picker row, since the
- * point is flicking between them and watching the keys change.
+ * draw the letters differently, and the enter key it has (issue #1430). Chips
+ * rather than a picker row, since the point is flicking between them and
+ * watching the keys change. One row for both: the enter keys are a menu on
+ * its end, which stays put while the fields scroll, as they take more of the
+ * width than a phone has.
  */
 @Composable
-private fun PreviewFieldChips(selected: EditorPreviewField, onSelect: (EditorPreviewField) -> Unit) = CompactChips {
-    Row(
-        modifier = Modifier
-            .horizontalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            stringResource(R.string.layout_editor_preview_field_label),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        for (field in EditorPreviewField.entries) {
-            FilterChip(
-                selected = field == selected,
-                onClick = { onSelect(field) },
-                modifier = Modifier.height(CompactChipHeight),
-                label = {
-                    Text(
-                        stringResource(
-                            when (field) {
-                                EditorPreviewField.TEXT -> R.string.layout_editor_preview_field_text
-                                EditorPreviewField.EMAIL -> R.string.layout_editor_preview_field_email
-                                EditorPreviewField.WEB_ADDRESS -> R.string.layout_editor_preview_field_web
-                            },
-                        ),
-                        maxLines = 1,
-                    )
-                },
+private fun PreviewAsChips(preview: EditorPreviewAs, onChange: (EditorPreviewAs) -> Unit) = CompactChips {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            modifier = Modifier
+                .weight(1f)
+                .horizontalScroll(rememberScrollState())
+                .padding(start = 16.dp, end = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                stringResource(R.string.layout_editor_preview_field_label),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            for (field in EditorPreviewField.entries) {
+                FilterChip(
+                    selected = field == preview.field,
+                    onClick = { onChange(preview.copy(field = field)) },
+                    modifier = Modifier.height(CompactChipHeight),
+                    label = {
+                        Text(
+                            stringResource(
+                                when (field) {
+                                    EditorPreviewField.TEXT -> R.string.layout_editor_preview_field_text
+                                    EditorPreviewField.EMAIL -> R.string.layout_editor_preview_field_email
+                                    EditorPreviewField.WEB_ADDRESS -> R.string.layout_editor_preview_field_web
+                                },
+                            ),
+                            maxLines = 1,
+                        )
+                    },
+                )
+            }
+        }
+        PreviewEnterChip(preview.enter) { onChange(preview.copy(enter = it)) }
+    }
+}
+
+/** The enter key of [PreviewAsChips]: the one picked, and a menu of them all. */
+@Composable
+private fun PreviewEnterChip(selected: EnterAction?, onSelect: (EnterAction?) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box(Modifier.padding(start = 6.dp, end = 16.dp)) {
+        FilterChip(
+            selected = selected != null,
+            onClick = { open = true },
+            modifier = Modifier.height(CompactChipHeight).widthIn(max = PreviewEnterChipMaxWidth),
+            label = {
+                Text(
+                    stringResource(R.string.layout_editor_preview_enter_chip, stringResource(previewEnterName(selected))),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            },
+            trailingIcon = {
+                Icon(
+                    Icons.Outlined.KeyboardArrowDown,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp),
+                )
+            },
+        )
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            for (enter in listOf<EnterAction?>(null) + EnterAction.entries) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(previewEnterName(enter))) },
+                    onClick = { open = false; onSelect(enter) },
+                    trailingIcon = if (enter == selected) {
+                        { Icon(Icons.Outlined.Check, contentDescription = null, modifier = Modifier.size(18.dp)) }
+                    } else {
+                        null
+                    },
+                )
+            }
         }
     }
 }
+
+/** The most of the row the enter chip takes, so there are always fields beside it to press. */
+private val PreviewEnterChipMaxWidth = 160.dp
+
+/** What an enter key is called in [PreviewEnterChip]; null is the one that comes with the field. */
+@StringRes
+private fun previewEnterName(enter: EnterAction?): Int = when (enter) {
+    null -> R.string.layout_editor_preview_enter_auto
+    EnterAction.DEFAULT -> R.string.layout_editor_preview_enter_new_line
+    EnterAction.SEARCH -> ImeR.string.ime_enter_search
+    EnterAction.SEND -> ImeR.string.ime_enter_send
+    EnterAction.GO -> ImeR.string.ime_enter_go
+    EnterAction.NEXT -> ImeR.string.ime_enter_next
+    EnterAction.PREVIOUS -> ImeR.string.ime_enter_previous
+    EnterAction.DONE -> ImeR.string.ime_enter_done
+    EnterAction.CUSTOM -> R.string.layout_editor_preview_enter_custom
+}
+
+/** Keeps [EditorPreviewAs] by name, so one saved by another version is only forgotten. */
+private val PreviewAsSaver = listSaver<EditorPreviewAs, String>(
+    save = { listOf(it.field.name, it.enter?.name.orEmpty()) },
+    restore = { (field, enter) ->
+        EditorPreviewAs(
+            field = EditorPreviewField.entries.firstOrNull { it.name == field } ?: EditorPreviewField.TEXT,
+            enter = EnterAction.entries.firstOrNull { it.name == enter },
+        )
+    },
+)
 
 /**
  * Puts a copied layer on the system clipboard, and says whether it went.
@@ -4808,10 +4886,10 @@ internal fun EditorGrid(
      */
     onKeyDragged: ((from: KeyRef, to: KeyRef) -> Unit)? = null,
     /**
-     * The icon slot the enter key draws, which follows the field the preview
-     * is drawn for (issue #769): a web address field's enter is Go.
+     * What the enter key draws, which follows the field the preview is drawn
+     * for (issue #769): a web address field's enter is Go.
      */
-    enterSlot: String = IconSlots.KEY_ENTER,
+    enter: EditorEnterFace = EditorEnterFace.Plain,
     /** What the spacebar says on the keyboard; null draws the word "space". */
     spaceText: String? = null,
     /**
@@ -5037,7 +5115,7 @@ internal fun EditorGrid(
                 // so a grid full of them on the board looked bare here.
                 val hintsOn = settings.watch { it.longPressHints }
                 val globalShiftHints = settings.watch { it.layoutBehavior.shiftHints }
-                val face = KeyFace(enterSlot, spaceText, hintsOn, layout.shiftCornerHintMode ?: globalShiftHints)
+                val face = KeyFace(enter, spaceText, hintsOn, layout.shiftCornerHintMode ?: globalShiftHints)
                 // The grid, and over it the two things a drag draws: the key in
                 // the air and the caret marking the gap it would fall into.
                 // Both are placed from coordinates the cells reported, less
@@ -5813,11 +5891,21 @@ internal fun EditorKeyCell(
             // The face the keyboard draws from an icon slot: the shift arrow,
             // the field's own enter, the globe, a tool's toolbar icon. Through
             // the slot, so an icon pack redresses the preview with the board.
-            val slot = editorKeySlot(key, face.enterSlot)
+            val slot = editorKeySlot(key, face.enter.slot)
             // A picture out of Your icons, read off the main thread.
             val libraryIcon = rememberLibraryIcon(KeyIcons.libraryIdOf(key.icon))
             val cellIcon = cellIcon(key)
-            if (slot != null) {
+            if (key.action == KeyAction.Enter && face.enter.appWord) {
+                // An app's own word is drawn over any icon the key has, as on
+                // the keyboard (issue #1430).
+                Text(
+                    text = stringResource(R.string.layout_editor_preview_enter_sample),
+                    color = foreground,
+                    fontSize = (EditorEnterWordSp * fontScale).sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            } else if (slot != null) {
                 SlotIcon(
                     slot,
                     contentDescription = primary.ifBlank { null },
@@ -5923,8 +6011,11 @@ internal fun EditorKeyCell(
         // whose hold opens the popup. An up-right flick owns that corner.
         val showHint = (face.hintsOn || key.forceHint) && !key.hideHint &&
             key.flickArm(FlickDirection.UP_RIGHT) == null
-        val hintIcon = KeyIcons.byName(key.iconHint)?.takeIf { showHint }
-        val hintText = if (!showHint || hintIcon != null) {
+        // Enter's corner has the other thing it does, the line break an app's
+        // Send takes or the Send that Shift takes, as on the keyboard.
+        val enterHint = face.enter.hint?.takeIf { showHint && key.action == KeyAction.Enter }
+        val hintIcon = KeyIcons.byName(key.iconHint)?.takeIf { showHint && enterHint == null }
+        val hintText = if (!showHint || enterHint != null || hintIcon != null) {
             null
         } else {
             // The shift view shows what Shift does to a hint it repeats (#1591).
@@ -5937,7 +6028,17 @@ internal fun EditorKeyCell(
                 }
             }
         }
-        if (hintIcon != null) {
+        if (enterHint != null) {
+            SlotIcon(
+                enterHint,
+                contentDescription = null,
+                tint = foreground.copy(alpha = 0.55f),
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(end = 3.dp, top = 2.dp)
+                    .size((EditorHintSp * fontScale).dp),
+            )
+        } else if (hintIcon != null) {
             Icon(
                 hintIcon,
                 contentDescription = null,
@@ -6012,7 +6113,7 @@ internal fun EditorKeyFace(
     settings: LiveSettings,
     themeId: String?,
     modifier: Modifier = Modifier,
-    enterSlot: String = IconSlots.KEY_ENTER,
+    enter: EditorEnterFace = EditorEnterFace.Plain,
 ) {
     KeyboardThemeProvider(settings.watch { it.applyLayoutTheme(themeId) }) {
         EditorKeyCell(
@@ -6025,7 +6126,7 @@ internal fun EditorKeyFace(
             showShift = false,
             fontScale = 1f,
             modifier = modifier.width(EditorKeyFaceDp.dp).clearAndSetSemantics {},
-            face = KeyFace(enterSlot),
+            face = KeyFace(enter),
             onClick = null,
         )
     }
@@ -6082,15 +6183,18 @@ private const val EditorHintSp = 8f
 /** The spacebar's language name in the preview. */
 private const val EditorSpaceSp = 10f
 
+/** An app's own word on the preview's enter key. */
+private const val EditorEnterWordSp = 11f
+
 /**
  * What a preview cell draws beyond the key itself (issue #769): the enter key's
- * slot in the field the preview is drawn for, the spacebar's words, whether
+ * face in the field the preview is drawn for, the spacebar's words, whether
  * the corner hints are on, and what one does that Shift repeats. One value, so
  * the grid hands every cell the same.
  */
 @Immutable
 internal data class KeyFace(
-    val enterSlot: String = IconSlots.KEY_ENTER,
+    val enter: EditorEnterFace = EditorEnterFace.Plain,
     val spaceText: String? = null,
     val hintsOn: Boolean = false,
     val shiftHints: ShiftHintMode = ShiftHintMode.HIDE,
@@ -6565,15 +6669,18 @@ internal fun KeyEditSheet(
     settings: LiveSettings,
     /** The theme the grid is in, when it has one of its own. */
     themeId: String? = null,
-    /** The icon slot the enter key draws. */
-    enterSlot: String = IconSlots.KEY_ENTER,
+    /** What the enter key draws. */
+    enter: EditorEnterFace = EditorEnterFace.Plain,
     /**
      * Only the key's press and hold: the Popups view (issue #1612), which has
      * the popup itself open over the grid, so what it holds is all there is to
      * say here.
      */
     popupOnly: Boolean = false,
-    /** Whether [boardKey]'s popup is one to edit: not in an address field, which adds entries of its own. */
+    /**
+     * Whether [boardKey]'s popup is one to edit: not in an address field, which
+     * adds entries of its own, and not an enter key's that has any.
+     */
     editsPopup: Boolean = true,
     /** Takes the focus to the field a new alternate is typed in. */
     addAlternateFocus: FocusRequester? = null,
@@ -6646,7 +6753,7 @@ internal fun KeyEditSheet(
                 ),
                 resetKey = ref,
                 trailing = if (drawsIcon(key)) {
-                    { EditorKeyFace(key, settings, themeId, Modifier.padding(end = 8.dp), enterSlot) }
+                    { EditorKeyFace(key, settings, themeId, Modifier.padding(end = 8.dp), enter) }
                 } else {
                     null
                 },
