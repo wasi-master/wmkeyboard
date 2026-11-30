@@ -42,6 +42,7 @@ import com.wasimaster.wmkeyboard.core.thesaurus.SynonymSource
 import com.wasimaster.wmkeyboard.core.transliteration.BengaliGraphemes
 import com.wasimaster.wmkeyboard.core.settings.DataSaverStatus
 import com.wasimaster.wmkeyboard.core.settings.FloatingHalvesPlace
+import com.wasimaster.wmkeyboard.core.prediction.CompoundParts
 import com.wasimaster.wmkeyboard.core.prediction.GlideSandboxPolicy
 import com.wasimaster.wmkeyboard.core.prediction.OctopusWord
 import com.wasimaster.wmkeyboard.core.prediction.WordFacts
@@ -3854,6 +3855,13 @@ data class StripOffers(
      * itself once it has answered.
      */
     val glideSearchChip: String? = null,
+    /**
+     * How the strip shows a hyphenated word a part at a time (#413), for the
+     * list of suggestions it names and no other; null while nothing is shown
+     * by its part. Here because the state itself has no room for another
+     * field. Read it through [partShown].
+     */
+    val parts: CompoundParts? = null,
 )
 
 /** The chips that come to the strip from outside the typing: autofill, replies, codes, to-dos and links. */

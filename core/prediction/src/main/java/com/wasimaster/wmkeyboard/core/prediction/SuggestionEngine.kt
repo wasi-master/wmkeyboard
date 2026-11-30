@@ -8669,6 +8669,71 @@ class SuggestionEngine(
         for ((word, score) in tails) merged.merge(word, score, ::maxOf)
     }
 
+    /**
+     * [words], the suggestions for [typed], read a part at a time (#413):
+     * every made-up compound keeps the parts before the last hyphen exactly as
+     * they were typed, its last part is cased the way the part being typed is,
+     * and that part is its label. A word known whole
+     * ([isWholeCompound]), one that changes an earlier part, an address and a
+     * phrase come back as they are, with no label.
+     *
+     * A part that is blocked or offensive on its own is left out, unless it is
+     * what was typed: it reads as that word once it stands alone.
+     *
+     * Null when [typed] has no part after a hyphen yet, when nothing in
+     * [words] is shown by its part, and in a language whose capitals are
+     * letters.
+     */
+    fun compoundParts(typed: String, words: List<String>): CompoundParts? {
+        val cut = typed.lastIndexOf('-')
+        if (cut <= 0 || cut == typed.length - 1 || caseExact) return null
+        val head = typed.substring(0, cut + 1)
+        val tail = typed.substring(cut + 1)
+        // One letter in capitals is the start of a name or of a word in
+        // capitals, and only the rest of what was typed tells which.
+        val caseModel = if (tail.length == 1 && lettersAllUpper(typed)) typed else tail
+        val labels = HashMap<String, String>()
+        val shown = LinkedHashSet<String>()
+        for (word in words) {
+            val rest = madeUpPart(head, word)
+            if (rest == null) {
+                shown.add(word)
+                continue
+            }
+            // What was typed stays exactly that, whatever case its list has it in.
+            val part = if (word.equals(typed, ignoreCase = true)) {
+                tail
+            } else {
+                matchCase(caseModel, displayForm(rest.lowered())).takeUnless(::suppressed) ?: continue
+            }
+            shown.add(head + part)
+            labels[head + part] = part
+        }
+        return if (labels.isEmpty()) null else CompoundParts(shown.toList(), labels)
+    }
+
+    /** What follows [head] in [word], when [word] only goes on from it and nothing knows it whole. */
+    private fun madeUpPart(head: String, word: String): String? {
+        if (word.length <= head.length || !word.startsWith(head, ignoreCase = true)) return null
+        val rest = word.substring(head.length)
+        if ('-' in rest || rest.any { it == '@' || it.isWhitespace() }) return null
+        return rest.takeUnless { isWholeCompound(word) }
+    }
+
+    /**
+     * Whether something knows [word], a hyphenated one, as a whole: a word
+     * list, the user's own words, a contact, an app, their clips and notes, or
+     * a Portuguese verb with its pronoun. Its parts being words is not enough
+     * ([knownCompound]), and neither is the spelling checker, which accepts
+     * any compound of words it knows.
+     */
+    fun isWholeCompound(word: String): Boolean {
+        val lower = word.lowered()
+        return inDictionaries(lower) || userLexicon.isEstablished(lower, learnedWordMinCount) ||
+            contacts.contains(lower) || apps.contains(lower) || passages.contains(lower) ||
+            writesPortuguese() && PortugueseClitics.isEnclitic(lower, ::listedOrLearned)
+    }
+
     private fun apostropheReading(lower: String): ElisionReading? {
         if (!apostropheFixes) return null
         var best: ElisionReading? = null

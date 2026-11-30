@@ -1691,6 +1691,15 @@ internal fun TypingSuggestionsSettings(
         }
         item(level = SettingLevel.ADVANCED) {
             ToggleSetting(
+                R.string.typing_compound_parts_title,
+                stringResource(R.string.typing_compound_parts_subtitle),
+                settings.watch { it.suggestionSources.compoundParts },
+                info = stringResource(R.string.typing_compound_parts_info),
+                default = SettingsDefaults.suggestionSources.compoundParts,
+            ) { scope.launch { repository.setCompoundParts(it) } }
+        }
+        item(level = SettingLevel.ADVANCED) {
+            ToggleSetting(
                 R.string.typing_typed_word_first_title,
                 stringResource(R.string.typing_typed_word_first_subtitle),
                 settings.watch { it.suggestionStrip.typedWordFirst },

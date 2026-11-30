@@ -2933,6 +2933,9 @@ internal object SettingsRowIcons {
         put(R.string.typing_space_mixed_scripts_title) { Icons.Outlined.SpaceBar }
         put(R.string.typing_spacebar_preview_title) { Icons.Outlined.Preview }
 
+        // ---- Suggestions ----
+        put(R.string.typing_compound_parts_title) { Icons.Outlined.HorizontalRule }
+
         // ---- Holding a key ----
         put(R.string.keypress_letters_first_title) { Icons.Outlined.HourglassEmpty }
 

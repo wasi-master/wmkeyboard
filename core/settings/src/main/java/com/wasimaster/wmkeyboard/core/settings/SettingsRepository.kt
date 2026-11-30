@@ -3825,6 +3825,12 @@ data class SuggestionSourceSettings(
      * WM Pass tool instead of opening the app.
      */
     val passwordManagerChipWmPassTool: Boolean = false,
+    /**
+     * While a hyphenated word is typed, suggest and show only the part being
+     * typed (#413): `pause` and its variants in `auto-pause`, unless the whole
+     * word is a known one. Off, every suggestion shows the whole word.
+     */
+    val compoundParts: Boolean = false,
 ) {
     /**
      * Every word blocked while [languageId] is being typed: the global list
@@ -16505,6 +16511,7 @@ class SettingsRepository(private val context: Context) {
             passwordManagerChip = p[PASSWORD_MANAGER_CHIP] ?: defaults.suggestionSources.passwordManagerChip,
             passwordManagerChipWmPassTool = p[PASSWORD_MANAGER_CHIP_WM_PASS_TOOL]
                 ?: defaults.suggestionSources.passwordManagerChipWmPassTool,
+            compoundParts = CompoundPartsPrefs.parts(p) ?: defaults.suggestionSources.compoundParts,
         )
 
     private fun readGesture(p: Preferences, defaults: KeyboardSettings) =
@@ -26982,6 +26989,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setSkipTypedWord(value: Boolean) =
         editPrefs { it[SKIP_TYPED_WORD] = value }
+
+    suspend fun setCompoundParts(value: Boolean) =
+        editPrefs { CompoundPartsPrefs.setParts(it, value) }
 
     suspend fun setTypedWordFirst(value: Boolean) =
         editPrefs { it[TYPED_WORD_FIRST] = value }

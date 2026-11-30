@@ -272,6 +272,7 @@ import com.wasimaster.wmkeyboard.core.dictionaries.DivvunSpellerDownloads
 import com.wasimaster.wmkeyboard.core.dictionaries.VoikkoDictionaryDownloads
 import com.wasimaster.wmkeyboard.core.dictionaries.WordlistDownloadManager
 import com.wasimaster.wmkeyboard.core.prediction.CompositeWordSource
+import com.wasimaster.wmkeyboard.core.prediction.CompoundParts
 import com.wasimaster.wmkeyboard.core.prediction.CustomDictionaries
 import com.wasimaster.wmkeyboard.core.prediction.DivvunChecker
 import com.wasimaster.wmkeyboard.core.prediction.DivvunRuntime
@@ -21453,7 +21454,8 @@ open class WMKeyboardService : InputMethodService() {
             // moved past, a spelling the composer cannot read back. Read-only
             // too, with nothing ahead of the caret, so `word| to` still puts
             // the word on the strip instead of predicting past it (#413).
-            val touching = caretWordAt(before, after).takeUnless { typingInFront } ?: word?.let { it to "" }
+            val touching = caretWordAt(before, after).takeUnless { typingInFront }
+                ?: word?.let { caretPart(state, it) to "" }
             if (touching != null) {
                 val (head, tail) = touching
                 // Context comes from the text ahead of the word, not from the
@@ -21484,6 +21486,26 @@ open class WMKeyboardService : InputMethodService() {
         noteNumberRun(ic, cached)
         refreshSuggestions()
     }
+
+    /**
+     * What the strip answers for when the caret is parked at the end of
+     * [word] and the word could not be taken up again: the word, or its last
+     * part when hyphenated words are shown a part at a time (#413). A caret
+     * inside a word already stops at the hyphens ([caretWordAt]).
+     */
+    private fun caretPart(state: KeyboardUiState, word: String): String {
+        if (!state.settings.suggestionSources.compoundParts || COMPOUND_HYPHEN !in word) return word
+        if (!composesTypedWord(state) || suggestionEngine?.isWholeCompound(word) != false) return word
+        return word.substringAfterLast(COMPOUND_HYPHEN)
+    }
+
+    /**
+     * Whether the hyphen right after the caret ([after]) is the middle of the
+     * word a pick goes into, with hyphenated words shown a part at a time
+     * (#413): `auto` replaced in `auto-pause` must not end in a space.
+     */
+    private fun hyphenJoinsPick(state: KeyboardUiState, after: CharSequence?): Boolean =
+        state.settings.suggestionSources.compoundParts && hyphenFollows(after)
 
     /**
      * [restartSuggestionsAtCursor] once the app behind [ic] has caught up. A
@@ -35103,7 +35125,9 @@ open class WMKeyboardService : InputMethodService() {
             } else {
                 walkResults
             }
-            val results = if (typed.isEmpty()) withRestWords(completed, state) else completed
+            val wholeWords = if (typed.isEmpty()) withRestWords(completed, state) else completed
+            val parts = compoundPartsFor(engine, state, typed, wholeWords)
+            val results = parts?.words ?: wholeWords
             suggestionCostMs = (suggestionCostMs + (SystemClock.uptimeMillis() - started)) / 2
             loadGovernor.noteSuggestionCost(suggestionCostMs)
             // Drop emoji the device can't draw, then apply the default skin tone
@@ -35231,7 +35255,7 @@ open class WMKeyboardService : InputMethodService() {
             val newWords = if (typed.isEmpty() || !composesTypedWord(state)) {
                 emptySet()
             } else {
-                unknownWords(engine, results, state.settings.suggestionStrip)
+                unknownWords(engine, results, state.settings.suggestionStrip, parts?.labels.orEmpty())
             }
             val ahead = commitResolution?.takeIf { it.typed == typed }
             // Space takes the top suggestion: the word it will put in is
@@ -35244,6 +35268,7 @@ open class WMKeyboardService : InputMethodService() {
             _uiState.update {
                 it.copy(
                     suggestions = results,
+                    stripOffers = it.stripOffers.withParts(parts),
                     newWords = newWords,
                     stripTyped = stripTyped,
                     sentenceOpeners = if (openers) results else emptyList(),
@@ -35298,6 +35323,28 @@ open class WMKeyboardService : InputMethodService() {
             state.composer.phoneticLanguage == null && state.composer.completionLanguage == null
 
     /**
+     * [words], the strip for [typed], a part at a time (#413), or null when
+     * the setting is off, [typed] has no hyphen, or every word is shown whole.
+     * Only where the letters typed are the word itself. The pages behind the
+     * strip keep the parts already typed the same way, but show whole words.
+     */
+    private suspend fun compoundPartsFor(
+        engine: SuggestionEngine,
+        state: KeyboardUiState,
+        typed: String,
+        words: List<String>,
+    ): CompoundParts? {
+        if (!state.settings.suggestionSources.compoundParts || COMPOUND_HYPHEN !in typed) return null
+        if (!composesTypedWord(state) || state.layouts.ambiguousKeys) return null
+        val pages = suggestionPages?.takeIf { it.first == typed }?.second
+        val (strip, deep) = withContext(suggestionDispatcher) {
+            engine.compoundParts(typed, words) to pages?.let { engine.compoundParts(typed, it) }
+        }
+        if (deep != null) suggestionPages = typed to deep.words
+        return strip
+    }
+
+    /**
      * The words among [words] the keyboard does not know yet, lower-cased,
      * for the colour that marks them (#1098): in no word list, not in the
      * personal dictionary, not a contact, an app or a spelling the spell
@@ -35307,17 +35354,21 @@ open class WMKeyboardService : InputMethodService() {
      * token with a symbol glued on is not missing from any dictionary. Empty
      * while no colour asks, so nothing is looked up for a strip that would
      * not show it; off the main thread, because a word the lists miss falls
-     * through to the spell checker.
+     * through to the spell checker. A word shown by one part ([labels], #413)
+     * is judged by that part, which is all its chip says.
      */
     private suspend fun unknownWords(
         engine: SuggestionEngine,
         words: List<String>,
         strip: SuggestionStripSettings,
+        labels: Map<String, String> = emptyMap(),
     ): Set<String> {
         if (strip.newWordColor == null || words.isEmpty()) return emptySet()
         return withContext(suggestionDispatcher) {
             words.mapNotNullTo(HashSet()) { word ->
-                word.lowercase().takeIf { WordContext.isLearnableWord(word) && !engine.isKnownWord(word) }
+                word.lowercase().takeIf {
+                    WordContext.isLearnableWord(word) && !engine.isKnownWord(labels[word] ?: word)
+                }
             }
         }
     }
@@ -36273,7 +36324,8 @@ open class WMKeyboardService : InputMethodService() {
             suggestion.lastOrNull()?.let { WordSegments.isSegmentedScript(it.code) } != true &&
             !isLoneSign(suggestion) &&
             !spendNoSpaceOnPick() &&
-            !composingInsideWord(ic, pickState, after)
+            !composingInsideWord(ic, pickState, after) &&
+            !hyphenJoinsPick(pickState, after)
         val spaced = autoSpace && spaceToStepOver(after)
         // In front of a mark that closes up onto the word ("question⌶?"), the
         // space waits for a letter instead of landing between them (#679).
@@ -36287,7 +36339,7 @@ open class WMKeyboardService : InputMethodService() {
         // since spent — auto-capitalize's above all (#212).
         noteScriptPick(suggestion)
         val committed = _uiState.value.let { state ->
-            val cased = state.chipCase(
+            val cased = state.pickedText(
                 suggestion,
                 caseLike(suggestion, replacedWord?.takeIf { gestureWordShifted }, state.language.letterCaseIsSpelling),
             )
@@ -36486,6 +36538,7 @@ open class WMKeyboardService : InputMethodService() {
         }
         val after = next?.toString()
         return when {
+            hyphenJoinsPick(state, after) -> PickSpacing("", 1, false)
             spaceToStepOver(after) -> PickSpacing("", pickCaretOffset(spaced = true), false)
             // A web editor's space is not stepped over (#760), but it is still
             // there: typing another in front of it doubled every word picked
@@ -36561,7 +36614,8 @@ open class WMKeyboardService : InputMethodService() {
         val autoSpace = state.settings.suggestionStrip.autoSpaceAfterSuggestionFor(state.language.id) &&
             !isLoneSign(word) &&
             !spendNoSpaceOnPick() &&
-            !composingInsideWord(ic, state, after)
+            !composingInsideWord(ic, state, after) &&
+            !hyphenJoinsPick(state, after)
         val spaced = autoSpace && spaceToStepOver(after)
         val deferSpace = autoSpace && !spaced && markHugsCaretWord(after)
         val tail = if (autoSpace && !spaced && !deferSpace) " " else ""

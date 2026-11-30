@@ -51,4 +51,62 @@ class HyphenCompoundTest {
         val e = engine("hello" to 500_000, "world" to 400_000, "hell" to 90_000)
         assertNull(e.shouldAutocorrect("hello-world"))
     }
+
+    // Hyphenated words shown a part at a time (#413).
+
+    private val pausing = engine(
+        "auto" to 400_000, "pause" to 300_000, "paused" to 200_000, "well" to 900_000, "well-paid" to 192,
+        "paint" to 90_000,
+    )
+
+    @Test fun aMadeUpCompoundIsShownByItsPart() {
+        val strip = pausing.suggest("auto-pau", previousWord = null)
+        val parts = pausing.compoundParts("auto-pau", strip)!!
+        assertEquals("pause", parts.labels["auto-pause"])
+        assertTrue(parts.words.toString(), parts.words.containsAll(listOf("auto-pause", "auto-paused")))
+    }
+
+    @Test fun theWordAsTypedIsShownByItsPartToo() {
+        val parts = pausing.compoundParts("auto-pausx", listOf("auto-pause", "auto-pausx"))!!
+        assertEquals(mapOf("auto-pause" to "pause", "auto-pausx" to "pausx"), parts.labels)
+    }
+
+    @Test fun aListedCompoundIsShownWhole() {
+        val parts = pausing.compoundParts("well-pai", listOf("well-paid", "well-paint", "well-pai"))!!
+        assertNull(parts.labels["well-paid"])
+        assertEquals("paint", parts.labels["well-paint"])
+        assertEquals(listOf("well-paid", "well-paint", "well-pai"), parts.words)
+    }
+
+    @Test fun aCompoundTheUserAddedIsShownWhole() {
+        val lexicon = UserLexicon(null).apply { addWord("auto-pause") }
+        val e = SuggestionEngine(
+            PackedTrie.of(listOf("auto" to 400_000, "pause" to 300_000)),
+            BengaliPhoneticIndex(emptyList()),
+            lexicon,
+        )
+        assertNull(e.compoundParts("auto-paus", listOf("auto-pause")))
+        assertTrue(e.isWholeCompound("Auto-pause"))
+    }
+
+    @Test fun thePartsBeforeTheLastHyphenStayAsTyped() {
+        val parts = pausing.compoundParts("iOS-Pau", listOf("Ios-pause", "Ios-pau"))!!
+        assertEquals(listOf("iOS-Pause", "iOS-Pau"), parts.words)
+        assertEquals("Pause", parts.labels["iOS-Pause"])
+    }
+
+    @Test fun aWordInCapitalsStaysInCapitals() {
+        assertEquals(listOf("AUTO-PAUSE"), pausing.compoundParts("AUTO-P", listOf("AUTO-PAUSE"))!!.words)
+    }
+
+    @Test fun aWordThatChangesAnEarlierPartIsShownWhole() {
+        val parts = pausing.compoundParts("auto-pau", listOf("autopause", "auto pause", "auto-pause"))!!
+        assertEquals(setOf("auto-pause"), parts.labels.keys)
+    }
+
+    @Test fun nothingIsShownByItsPartWithNoPartToShow() {
+        assertNull(pausing.compoundParts("auto", listOf("auto")))
+        assertNull(pausing.compoundParts("auto-", listOf("auto-")))
+        assertNull(pausing.compoundParts("auto-pau", listOf("autopause")))
+    }
 }

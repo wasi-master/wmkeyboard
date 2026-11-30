@@ -141,8 +141,11 @@ internal fun RowScope.RecentStackStrip(
     // shift that cycles the case, then the shift the next letter takes.
     val shift = shiftForGlide(state.shiftState, state.glideCase)
     val cycles = state.shiftCyclesCase()
+    val parts = partLabels(state, live)
     val display: (String) -> String = { word ->
-        state.glideCased[word] ?: if (cycles) cycleCaseForShift(word, state.shiftState) else displayCaseForShift(word, shift)
+        // A hyphenated word may be shown by the part being typed alone (#413).
+        val shown = parts[word] ?: word
+        state.glideCased[word] ?: if (cycles) cycleCaseForShift(shown, state.shiftState) else displayCaseForShift(shown, shift)
     }
     val listState = rememberLazyListState()
     // Back to the word being typed whenever a word is written or the caret

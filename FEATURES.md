@@ -4162,6 +4162,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
   - Numeric pad suppressed while a keyboard-owned search box is typing `RARE` — Emoji, dictionary, clipboard, media, plugin and typing-test buffers get the letters back
   - Per-field state reset on focus — Panels close, symbol and fancy picks clear, layer returns to letters unless the field is merely restarting
 - **Suggestion strip layout and lane arbitration** `uncommon` — One row shared by candidates, chips and the toolbar, with an explicit priority order
+  - Hyphenated words one part at a time `RARE` — suggestionSources.compoundParts, off by default (#413); in `auto-pau` a chip reads `pause`, unless the compound is known whole (lists, own words, contacts, apps, clips and notes, Portuguese enclitics); the engine still returns whole words, so a pick, the held-word card, autocorrect and learning act on the compound, and only the chip's label is its part; the parts before the last hyphen keep their typed case and Shift re-cases the shown part alone; a pick in an earlier part types no space before the hyphen
   - Lane priority, top to bottom `RARE` — Each lane either claims the whole row or shares it and falls through
     - Autofill (password-manager) chips claim the row and carry a dismiss cross
     - Armed dead-key accent hint

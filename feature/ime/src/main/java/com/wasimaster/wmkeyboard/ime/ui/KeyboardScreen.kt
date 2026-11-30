@@ -669,6 +669,8 @@ import com.wasimaster.wmkeyboard.core.settings.TextEditAction
 import com.wasimaster.wmkeyboard.ime.ShiftState
 import com.wasimaster.wmkeyboard.ime.StickerOffer
 import com.wasimaster.wmkeyboard.ime.cycleCaseForShift
+import com.wasimaster.wmkeyboard.ime.partShown
+import com.wasimaster.wmkeyboard.ime.withParts
 import com.wasimaster.wmkeyboard.ime.displayCaseForShift
 import com.wasimaster.wmkeyboard.ime.shiftCyclesCase
 import com.wasimaster.wmkeyboard.ime.shiftForGlide
@@ -2083,11 +2085,12 @@ internal val LocalLiveUiState = staticCompositionLocalOf<State<KeyboardUiState>?
  * the strip's words and emoji, the composing preview, the next-letter bias and
  * the word a space would commit, the typed word the strip leads with, the
  * strip's between-words lists (openers, punctuation, Avro's candidate bar),
- * the octopus words over the keys and the stickers the text asked for. Each of
- * these differs between frames while typing, and every one of those frames
- * recomposed the whole keyboard: the typed word, missing from the first set,
- * alone recomposed it on every letter, and the stickers did it each time
- * their row came and went (#1626). Readers of them go through
+ * the octopus words over the keys, the stickers the text asked for and the
+ * parts a hyphenated word is shown by (#413). Each of these differs between
+ * frames while typing, and every one of those frames recomposed the whole
+ * keyboard: the typed word, missing from the first set, alone recomposed it
+ * on every letter, and the stickers did it each time their row came and went
+ * (#1626). Readers of them go through
  * [withLiveTyping] (or, for the octopus words, [rememberLiveOctopus], and for
  * the sticker row, [rememberLiveStickerOffer]). The same instance when there
  * is nothing to clear.
@@ -2097,7 +2100,7 @@ internal fun KeyboardUiState.withoutTypingFields(): KeyboardUiState =
         nextLetterBias.isEmpty() && autocorrectWord == null && newWords.isEmpty() &&
         stripTyped == null && sentenceOpeners.isEmpty() && punctuationSuggestions.isEmpty() &&
         phoneticCandidates.isEmpty() && octopus.isEmpty() && octopusGlide.isEmpty() &&
-        stickerOffer == null
+        stickerOffer == null && stripOffers.parts == null
     ) {
         this
     } else {
@@ -2115,6 +2118,7 @@ internal fun KeyboardUiState.withoutTypingFields(): KeyboardUiState =
             octopus = emptyMap(),
             octopusGlide = emptyMap(),
             stickerOffer = null,
+            stripOffers = stripOffers.withParts(null),
         )
     }
 
@@ -2134,6 +2138,7 @@ private fun KeyboardUiState.withTypingFrom(live: KeyboardUiState): KeyboardUiSta
         octopus = live.octopus,
         octopusGlide = live.octopusGlide,
         stickerOffer = live.stickerOffer,
+        stripOffers = stripOffers.withParts(live.stripOffers.parts),
     )
 
 /**
@@ -2152,7 +2157,7 @@ internal fun withLiveTyping(state: KeyboardUiState): KeyboardUiState {
         state, now.suggestions, now.emojiSuggestions, now.composingPreview,
         now.nextLetterBias, now.autocorrectWord, now.newWords,
         now.stripTyped, now.sentenceOpeners, now.punctuationSuggestions, now.phoneticCandidates,
-        now.octopus, now.octopusGlide, now.stickerOffer,
+        now.octopus, now.octopusGlide, now.stickerOffer, now.stripOffers.parts,
     ) {
         val same = state.suggestions === now.suggestions &&
             state.emojiSuggestions === now.emojiSuggestions &&
@@ -2166,7 +2171,8 @@ internal fun withLiveTyping(state: KeyboardUiState): KeyboardUiState {
             state.phoneticCandidates === now.phoneticCandidates &&
             state.octopus === now.octopus &&
             state.octopusGlide === now.octopusGlide &&
-            state.stickerOffer == now.stickerOffer
+            state.stickerOffer == now.stickerOffer &&
+            state.stripOffers.parts === now.stripOffers.parts
         if (same) state else state.withTypingFrom(now)
     }
 }
@@ -6563,12 +6569,16 @@ private fun RowScope.StripWords(
                 // A shift pressed mid-word cycles the words' case, lower case
                 // included (#1195).
                 casedWords = if (state.shiftCyclesCase()) {
-                    remember(state.suggestions, state.shiftState, state.glideCased) {
-                        state.suggestions.associateWith { cycleCaseForShift(it, state.shiftState) } + state.glideCased
+                    remember(state.suggestions, state.shiftState, state.glideCased, state.stripOffers.parts) {
+                        state.suggestions.associateWith {
+                            cycleCaseForShift(state.partShown(it) ?: it, state.shiftState)
+                        } + state.glideCased
                     }
                 } else {
                     state.glideCased
                 },
+                // The part being typed alone, in a hyphenated word (#413).
+                parts = partLabels(state, shownSuggestions),
                 // A glided trigger shows what the lift types for it (#205).
                 expansions = state.glideExpansions,
                 // Only while the live candidates are the ones on screen: the
@@ -7016,6 +7026,12 @@ internal fun RowScope.LatinSuggestionChips(
      */
     casedWords: Map<String, String> = emptyMap(),
     /**
+     * Words shown by one part alone, keyed by the raw word: a hyphenated word
+     * while its last part is typed (#413). The raw word is still what a tap
+     * hands back.
+     */
+    parts: Map<String, String> = emptyMap(),
+    /**
      * Words that are text-expansion triggers a glide will expand, keyed by the
      * raw word (#205): drawn as "fk = FUTO Keyboard" with the trigger dimmed.
      */
@@ -7095,10 +7111,10 @@ internal fun RowScope.LatinSuggestionChips(
         // where one more slot would move the middle.
         val fitsInPlace = !fixedSlots || !centerPrimaryEnabled
         val wanted = if (fitMore && !scrollable && fitsInPlace && candidates.size > slotCount) {
-            remember(candidates, slotCount, maxWidth, textPadding, baseSize, baseStyle, shiftState) {
+            remember(candidates, parts, slotCount, maxWidth, textPadding, baseSize, baseStyle, shiftState) {
                 slotsThatFit(candidates, slotCount, maxWidth, textPadding) { word ->
                     measurer.measure(
-                        text = displayCaseForShift(word, shiftState),
+                        text = displayCaseForShift(parts[word] ?: word, shiftState),
                         style = baseStyle.merge(TextStyle(fontSize = baseSize, fontWeight = FontWeight.SemiBold)),
                         maxLines = 1,
                         softWrap = false,
@@ -7167,10 +7183,10 @@ internal fun RowScope.LatinSuggestionChips(
         val shareWidths: List<Dp>? = if (split != null) {
             split.first
         } else if (!scrollable && !fixed && shown.size >= 2) {
-            remember(shown, maxWidth, textPadding, baseSize, baseStyle, shiftState) {
+            remember(shown, parts, maxWidth, textPadding, baseSize, baseStyle, shiftState) {
                 val style = baseStyle.merge(TextStyle(fontSize = baseSize, fontWeight = FontWeight.SemiBold))
                 val needs = shown.map { word ->
-                    val text = word?.let { displayCaseForShift(it, shiftState) }.orEmpty()
+                    val text = word?.let { displayCaseForShift(parts[it] ?: it, shiftState) }.orEmpty()
                     val natural = if (text.isEmpty()) {
                         0f
                     } else {
@@ -7363,7 +7379,7 @@ internal fun RowScope.LatinSuggestionChips(
                 val display = if (isEmoji) {
                     shaper.shape(suggestion)
                 } else {
-                    casedWords[suggestion] ?: displayCaseForShift(suggestion, shiftState)
+                    casedWords[suggestion] ?: displayCaseForShift(parts[suggestion] ?: suggestion, shiftState)
                 }
                 val primary = index == primaryIndex
                 // See the colour note on the Text below. The other
@@ -7604,6 +7620,14 @@ internal fun RowScope.LatinSuggestionChips(
         }
     }
 }
+
+/**
+ * What each of [shown], the words the strip is drawing, is shown as when that
+ * is one part of a hyphenated word (#413). By the list itself, so the words
+ * keep their labels while they fade out, and no other list takes them.
+ */
+internal fun partLabels(state: KeyboardUiState, shown: List<String>): Map<String, String> =
+    state.stripOffers.parts?.takeIf { it.words === shown }?.labels.orEmpty()
 
 /** Autocorrect never reads a shorter word, so it has nothing to correct. */
 private const val CORRECTABLE_MIN_LENGTH = 3
