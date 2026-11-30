@@ -9338,6 +9338,9 @@ enum class ClipHoldAction {
     KEEP_ONLY,
     EDIT,
     TAGS,
+
+    /** What the user calls the clip, in the editor. */
+    NAME,
     QR,
     WEB_SEARCH,
     WIKIPEDIA,

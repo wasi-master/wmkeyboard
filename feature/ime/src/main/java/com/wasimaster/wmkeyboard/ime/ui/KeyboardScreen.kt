@@ -157,6 +157,7 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.KeyboardHide
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.ContentPaste
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Delete
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.DragHandle
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.DriveFileRenameOutline
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.EmojiEmotions
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Fullscreen
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.LibraryAdd
@@ -389,6 +390,7 @@ import com.wasimaster.wmkeyboard.ime.hintFlick
 import com.wasimaster.wmkeyboard.ime.inAnotherLetterCore
 import com.wasimaster.wmkeyboard.ime.NoLetter
 import com.wasimaster.wmkeyboard.core.clipboard.clipPreviewText
+import com.wasimaster.wmkeyboard.core.clipboard.shownName
 import com.wasimaster.wmkeyboard.ime.KeyFlickDirection
 import com.wasimaster.wmkeyboard.ime.keyFlick
 import com.wasimaster.wmkeyboard.ime.globeDragAction
@@ -38668,6 +38670,8 @@ internal fun ClipInfoPopup(
     onJump: (() -> Unit)? = null,
     /** The clip's tags, in the editor (#612). */
     onTags: (() -> Unit)? = null,
+    /** What the clip is called, in the editor. */
+    onName: (() -> Unit)? = null,
     /** Paste next (#1178): what pastes next, the history left as it is. */
     onPasteNext: (() -> Unit)? = null,
     /** Pastes the clip, as a tap on it does; at the end of the action row (#612). */
@@ -38727,6 +38731,9 @@ internal fun ClipInfoPopup(
                         .padding(start = 12.dp, end = 4.dp, top = 10.dp, bottom = 2.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
+                    if (item.shownName.isNotEmpty()) {
+                        ClipInfoRow(stringResource(R.string.ime_clip_name), item.shownName, kb.popupText)
+                    }
                     ClipInfoRow(
                         stringResource(R.string.ime_clip_info_copied),
                         "$relative\n$exact",
@@ -38784,6 +38791,9 @@ internal fun ClipInfoPopup(
                                 }
                                 onTags?.let {
                                     ClipTextActionIcon(Icons.Outlined.Sell, stringResource(R.string.ime_clip_tags), tint, it)
+                                }
+                                onName?.let {
+                                    ClipTextActionIcon(Icons.Outlined.DriveFileRenameOutline, stringResource(R.string.ime_clip_name), tint, it)
                                 }
                                 onPasteNext?.let {
                                     ClipTextActionIcon(Icons.Outlined.ContentPaste, stringResource(R.string.ime_clip_paste_next), tint, it)

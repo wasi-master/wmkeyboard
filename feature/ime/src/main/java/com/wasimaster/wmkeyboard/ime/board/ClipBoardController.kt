@@ -182,7 +182,7 @@ internal class ClipBoardController(
             val now = System.currentTimeMillis()
             var added = false
             val local = ClipBoardSync.change(app, location) { entries ->
-                ClipBoard.add(entries, portable.first, portable.second, device, me, now)
+                ClipBoard.add(entries, portable, device, me, now)
                     ?.also { added = true }?.first ?: entries
             }
             publish(local)
@@ -203,7 +203,7 @@ internal class ClipBoardController(
             val now = System.currentTimeMillis()
             var added = false
             val local = ClipBoardSync.change(app, location) { entries ->
-                ClipBoard.add(entries, portable.first, portable.second, device, me, now)
+                ClipBoard.add(entries, portable, device, me, now)
                     ?.also { added = true }?.first ?: entries
             }
             publish(local)

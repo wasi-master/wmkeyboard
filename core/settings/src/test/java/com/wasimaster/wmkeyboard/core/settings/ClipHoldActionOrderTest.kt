@@ -24,4 +24,12 @@ class ClipHoldActionOrderTest {
         assertEquals(listOf(ClipHoldAction.DELETE, ClipHoldAction.PIN), order.take(2))
         assertEquals(ClipHoldAction.entries - setOf(ClipHoldAction.DELETE, ClipHoldAction.PIN), order.drop(2))
     }
+
+    @Test
+    fun `an order saved before clips had names shows Name last, and hides nothing new`() {
+        val before = ClipHoldAction.entries - ClipHoldAction.NAME
+        val saved = before.joinToString(",") { it.name }
+        assertEquals(before + ClipHoldAction.NAME, ClipHoldAction.orderOf(saved))
+        assertEquals(setOf(ClipHoldAction.TAGS), ClipHoldAction.hiddenOf("TAGS"))
+    }
 }

@@ -39,6 +39,27 @@ class ClipboardSyncSanitizerTest {
     }
 
     @Test
+    fun `a name travels as one short line, and a bad one does not cost the clip`() {
+        val out = ClipboardSyncSanitizer.sanitize(
+            bundle(
+                """{"id":1,"text":"a","timestamp":10,"name":"Home address"}""",
+                """{"id":2,"text":"b","timestamp":11,"name":"two\nlines ${"x".repeat(500)}"}""",
+                """{"id":3,"text":"c","timestamp":12,"name":7}""",
+                """{"id":4,"text":"d","timestamp":13,"name":null}""",
+                """{"id":5,"text":"e","timestamp":14,"name":["x"]}""",
+                """{"id":6,"text":"f","timestamp":15,"name":"  "}""",
+                """{"id":7,"text":"secret","timestamp":16,"name":"Bank PIN","sensitive":true}""",
+            ),
+        )
+        assertEquals(listOf("a", "b", "c", "d", "e", "f"), texts(out))
+        val names = out.getValue("items").jsonArray.map { it.jsonObject["name"]?.jsonPrimitive?.content }
+        assertEquals("Home address", names[0])
+        assertEquals(CLIP_NAME_MAX_LENGTH, names[1]!!.length)
+        assertTrue(names[1]!!.startsWith("two lines x"))
+        assertEquals(listOf(null, null, null, null), names.drop(2))
+    }
+
+    @Test
     fun `a password-shaped clip the user kept like any other still travels`() {
         // "Keep it like any other clip" marks nothing, and the sanitizer does
         // not second-guess that by reading the text.

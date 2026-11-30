@@ -3,6 +3,7 @@ package com.wasimaster.wmkeyboard.ime
 import android.view.KeyEvent
 import android.view.inputmethod.EditorInfo
 import com.wasimaster.wmkeyboard.core.clipboard.ClipItem
+import com.wasimaster.wmkeyboard.core.clipboard.parseClipName
 import com.wasimaster.wmkeyboard.core.otp.NotificationOtp
 import com.wasimaster.wmkeyboard.core.emoji.AnimatedEmoji
 import com.wasimaster.wmkeyboard.core.gesture.GlideCase
@@ -3170,13 +3171,25 @@ data class ClipEdit(
      */
     val tags: Boolean = false,
     /**
+     * The editor is editing the clip's name. One line, so Enter saves, and
+     * saving it empty takes the name off.
+     */
+    val name: Boolean = false,
+    /**
      * The clipboard search this editor was opened from (#612), to go back
      * to when it closes, saved or not; null when it was not opened from one.
      */
     val returnQuery: String? = null,
 ) {
+    /** The editor is on the clip's text, which is never saved blank and takes line breaks. */
+    val text: Boolean get() = !tags && !name
+
     /** Whether saving would change anything. Blank never saves a text. */
-    val canSave: Boolean get() = if (tags) draft.trim().trimEnd(',').trim() != original else draft.isNotBlank() && draft.trim() != original
+    val canSave: Boolean get() = when {
+        tags -> draft.trim().trimEnd(',').trim() != original
+        name -> parseClipName(draft) != original
+        else -> draft.isNotBlank() && draft.trim() != original
+    }
 
     companion object {
         /**

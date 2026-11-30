@@ -1,5 +1,6 @@
 package com.wasimaster.wmkeyboard.core.clipboard.board
 
+import com.wasimaster.wmkeyboard.core.clipboard.CLIP_NAME_MAX_LENGTH
 import com.wasimaster.wmkeyboard.core.clipboard.ClipItem
 import com.wasimaster.wmkeyboard.core.clipboard.ClipKind
 import org.junit.Assert.assertEquals
@@ -58,7 +59,7 @@ class ClipBoardTest {
     @Test
     fun `only text that is not a secret goes on the board`() {
         val text = ClipItem(id = 1, text = "hello", timestamp = 1)
-        assertEquals("hello", ClipBoard.portableText(text)?.first)
+        assertEquals("hello", ClipBoard.portableText(text)?.text)
         assertNull(ClipBoard.portableText(text.copy(sensitive = true)))
         assertNull(ClipBoard.portableText(text.copy(kind = ClipKind.IMAGE, imagePath = "/data/x.png")))
     }
@@ -70,6 +71,28 @@ class ClipBoardTest {
         assertNotNull(cleaned)
         assertEquals(ClipBoard.TEXT_MAX, cleaned!!.text.length)
         assertNull(ClipBoard.clean(entry("", "no id", 1)))
+    }
+
+    @Test
+    fun `a clip's name goes with it, one line and capped, and leaves with it`() {
+        val clip = ClipItem(id = 1, text = "12 High Street", timestamp = 1, tags = listOf("home"), name = "Address")
+        val sent = ClipBoard.portableText(clip)!!
+        assertEquals(BoardText("12 High Street", listOf("home"), "Address"), sent)
+        val (entries, added) = ClipBoard.add(emptyList(), sent, "Pixel", "aaaaaaaa", 10)!!
+        assertEquals("Address", added.name)
+        assertEquals("Address", ClipBoard.edit(entries, added.id, "14 High Street", "aaaaaaaa", 20).single().name)
+        assertEquals("", ClipBoard.delete(entries, added.id, "aaaaaaaa", 20).single().name)
+        assertNull(ClipBoard.portableText(clip.copy(sensitive = true)))
+
+        val crafted = ClipBoard.clean(entry("1", "hi", 1).copy(name = "two\nlines " + "x".repeat(500)))!!
+        assertEquals(CLIP_NAME_MAX_LENGTH, crafted.name.length)
+        assertTrue(crafted.name.startsWith("two lines x"))
+    }
+
+    @Test
+    fun `a board file from before clips had names still reads`() {
+        val old = """{"format":1,"entries":[{"id":"1","text":"hi","tags":["a"],"createdAtMs":1,"stampMs":2}]}"""
+        assertEquals("", ClipBoard.decode(old)!!.entries.single().name)
     }
 
     @Test

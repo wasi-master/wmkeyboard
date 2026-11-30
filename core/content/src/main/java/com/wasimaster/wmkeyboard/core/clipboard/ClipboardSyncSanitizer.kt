@@ -73,7 +73,8 @@ object ClipboardSyncSanitizer {
      * or link clip, marked sensitive, carrying any of the file fields a
      * textual clip never has, or not a shape the store's decoder accepts.
      * Text past the store's hard cap is cut to it, and markup past its cap,
-     * or for text that was cut, is dropped, as the store does for a copy.
+     * or for text that was cut, is dropped, as the store does for a copy. Its
+     * name is cut to the store's own length for one.
      */
     fun portable(item: JsonElement): JsonObject? {
         val entry = item as? JsonObject ?: return null
@@ -88,10 +89,11 @@ object ClipboardSyncSanitizer {
         val cut = capClipText(text, ClipboardStore.HARD_MAX_TEXT_CHARS)
         val html = (entry["htmlText"] as? JsonPrimitive)?.contentOrNull
         val dropHtml = html != null && (cut.length != text.length || !html.fitsHtmlCap())
+        val named = entry.withCleanName()
         val clean = when {
-            cut.length == text.length && !dropHtml -> entry
+            cut.length == text.length && !dropHtml -> named
             else -> JsonObject(
-                entry + buildMap<String, JsonElement> {
+                named + buildMap<String, JsonElement> {
                     put("text", JsonPrimitive(cut))
                     if (dropHtml) {
                         put("htmlText", JsonNull)
@@ -141,6 +143,23 @@ object ClipboardSyncSanitizer {
             while (!used.add(next)) next++
             JsonObject(obj + ("id" to JsonPrimitive(next++)))
         } + stays
+    }
+
+    /**
+     * This entry with its name as the store would keep one ([parseClipName]).
+     * One that comes to nothing, or is not text, is left out: a clip is not
+     * lost over its name. A sensitive clip never gets here, so neither does
+     * its name.
+     */
+    private fun JsonObject.withCleanName(): JsonObject {
+        val raw = this["name"] ?: return this
+        val text = (raw as? JsonPrimitive)?.takeIf { it.isString }?.content.orEmpty()
+        val name = parseClipName(text)
+        return when {
+            name.isEmpty() -> JsonObject(this - "name")
+            name == text -> this
+            else -> JsonObject(this + ("name" to JsonPrimitive(name)))
+        }
     }
 
     private fun JsonObject.clipId(): Long? = longOrNull("id")

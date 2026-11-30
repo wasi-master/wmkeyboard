@@ -145,6 +145,97 @@ class ClipboardStoreTest {
         assertEquals(listOf("work", "maps"), store.items(now = 3000).single().tags)
     }
 
+    @Test fun aNameIsOneShortLine() {
+        assertEquals("Home address", parseClipName("  Home\r\n\t address  "))
+        assertEquals("", parseClipName(" \n "))
+        assertEquals(CLIP_NAME_MAX_LENGTH, parseClipName("x".repeat(1000)).length)
+        // Cut before a pair rather than through it.
+        assertEquals("x".repeat(CLIP_NAME_MAX_LENGTH - 1), parseClipName("x".repeat(CLIP_NAME_MAX_LENGTH - 1) + "😀"))
+        assertEquals("نشانی خانه", parseClipName("نشانی\nخانه"))
+    }
+
+    @Test fun aNameIsSetFoundAndTakenOff() {
+        val store = ClipboardStore(null, expiryMillis = 0)
+        val clip = store.add("12 High Street", now = 1000)!!
+        assertTrue(store.setName(clip.id, " Home\naddress "))
+        assertFalse(store.setName(clip.id, "Home address"))
+        assertFalse(store.setName(999, "Nobody"))
+        val named = store.items(now = 2000).single()
+        assertEquals("Home address", named.name)
+        assertEquals("nothing else about the clip changes", clip.copy(name = "Home address"), named)
+        assertEquals(1, store.search("home addr").size)
+        assertTrue(clipQueryMatcher("^home", regex = true)(named))
+        assertTrue(clipQueryMatcher("home \\w+", regex = true, whole = true)(named))
+        assertTrue(store.setName(clip.id, "  "))
+        assertEquals("", store.items(now = 3000).single().name)
+        assertEquals(0, store.search("home").size)
+    }
+
+    @Test fun aNameStaysWithItsClip() {
+        val store = ClipboardStore(null, expiryMillis = 0)
+        val clip = store.add("first", now = 1000)!!
+        store.setName(clip.id, "Mine")
+        fun name() = store.items(now = 9000).first { it.id == clip.id }.name
+        store.add("other", now = 2000)
+        store.add("first", now = 3000)
+        assertEquals("Mine", name())
+        store.bump(clip.id, now = 4000)
+        store.setPinned(clip.id, true)
+        store.editText(clip.id, "first, edited", now = 5000)
+        assertEquals("Mine", name())
+        store.moveToShelf(listOf(clip.id), "work", now = 6000)
+        assertEquals("Mine", name())
+        store.reattach(store.detach(clip.id)!!, now = 7000)
+        assertEquals("Mine", name())
+    }
+
+    @Test fun mergingTwoClipsKeepsAName() {
+        val store = ClipboardStore(null, expiryMillis = 0)
+        val a = store.add("teh", now = 1000)!!
+        val b = store.add("the", now = 2000)!!
+        store.setName(b.id, "Theirs")
+        assertEquals("Theirs", store.editText(a.id, "the", now = 3000)!!.name)
+        val c = store.add("th", now = 4000)!!
+        store.setName(c.id, "Ours")
+        assertEquals("the edited clip's own comes first", "Ours", store.editText(c.id, "the", now = 5000)!!.name)
+    }
+
+    @Test fun anUndoneDeleteGivesItsNameToTheCopyMadeMeanwhile() {
+        val store = ClipboardStore(null, expiryMillis = 0)
+        val clip = store.add("text", now = 1000)!!
+        store.setName(clip.id, "Mine")
+        val gone = store.detach(clip.id)!!
+        store.add("text", now = 2000)
+        assertNull(store.reattach(gone, now = 3000))
+        assertEquals("Mine", store.items(now = 4000).single().name)
+        // One it was given meanwhile is the newer choice.
+        val again = store.detach(store.items(now = 4000).single().id)!!
+        store.setName(store.add("text", now = 5000)!!.id, "New")
+        assertNull(store.reattach(again, now = 6000))
+        assertEquals("New", store.items(now = 7000).single().name)
+    }
+
+    @Test fun aNameIsSavedAndAnOldFileStillLoads() {
+        val file = Files.createTempFile("history", ".json").toFile()
+        file.writeText("""{"items":[{"id":1,"text":"old","timestamp":1000,"tags":["a"]}]}""")
+        val store = ClipboardStore(file, expiryMillis = 0)
+        assertEquals("", store.items(now = 2000).single().name)
+        store.save()
+        assertFalse("no name, no field", file.readText().contains("name"))
+        store.setName(1, "Kept")
+        store.save()
+        assertEquals("Kept", ClipboardStore(file, expiryMillis = 0).items(now = 3000).single().name)
+    }
+
+    @Test fun aHiddenClipsNameNeverShowsItsText() {
+        val clip = ClipItem(id = 1, text = "492 118", timestamp = 1, name = "Code 492118")
+        assertEquals("Code 492118", clip.shownName)
+        assertEquals("", clip.copy(sensitive = true).shownName)
+        assertEquals("", clip.copy(sensitive = true, text = "hunter TWO", name = "pw: Hunter two").shownName)
+        assertEquals("Bank PIN", clip.copy(sensitive = true, name = "Bank PIN").shownName)
+        assertEquals("Photo", clip.copy(sensitive = true, text = "", name = "Photo").shownName)
+    }
+
     @Test fun editKeepsIdPlaceAndTimestamp() {
         val store = ClipboardStore(null)
         val a = store.add("teh answer", now = 1000)!!

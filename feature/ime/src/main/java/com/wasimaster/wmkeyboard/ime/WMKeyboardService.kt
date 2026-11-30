@@ -162,7 +162,10 @@ import com.wasimaster.wmkeyboard.ime.semantic.MeaningSpace
 import com.wasimaster.wmkeyboard.core.clipboard.ClipLinks
 import com.wasimaster.wmkeyboard.core.clipboard.ClipSensitivity
 import com.wasimaster.wmkeyboard.core.clipboard.ClipboardStore
+import com.wasimaster.wmkeyboard.core.clipboard.CLIP_NAME_MAX_LENGTH
+import com.wasimaster.wmkeyboard.core.clipboard.capClipText
 import com.wasimaster.wmkeyboard.core.clipboard.clipEditable
+import com.wasimaster.wmkeyboard.core.clipboard.shownName
 import com.wasimaster.wmkeyboard.core.settings.AddedEmoji
 import com.wasimaster.wmkeyboard.core.settings.AutoThemeTrigger
 import com.wasimaster.wmkeyboard.core.settings.AppColorSettings
@@ -15925,7 +15928,8 @@ open class WMKeyboardService : InputMethodService() {
             // A clip is free text, so Enter is a line break in it; saving is
             // the editor's own button.
             // The tags editor is one list: Enter keeps it (#612).
-            CaptureTarget.CLIP_EDIT -> if (state.clipEdit?.tags == true) onClipEditSave() else captureTyped("\n")
+            // So is a name.
+            CaptureTarget.CLIP_EDIT -> if (state.clipEdit?.text == false) onClipEditSave() else captureTyped("\n")
             // A line break is a fair thing to join clips with; the other two
             // boxes move on, and the last one combines (#612).
             CaptureTarget.CLIP_JOINER -> captureTyped("\n")
@@ -66115,6 +66119,7 @@ open class WMKeyboardService : InputMethodService() {
         onShareMany = ::onClipboardShareMany,
         onInsertImages = ::onClipboardInsertImages,
         onTags = ::onClipTagsStart,
+        onName = ::onClipNameStart,
         onTagAdd = ::onClipTagAdd,
         onQr = ::onClipboardQr,
         onSearch = ::onClipboardSearch,
@@ -66765,6 +66770,32 @@ open class WMKeyboardService : InputMethodService() {
     }
 
     /**
+     * Opens the editor on [item]'s name, with what it is called now to change,
+     * or nothing: never its text, which a name must not be a copy of. Any clip
+     * can have one, as any can have tags. A name that would show a hidden
+     * clip's text ([shownName]) starts over.
+     */
+    fun onClipNameStart(item: com.wasimaster.wmkeyboard.core.clipboard.ClipItem) {
+        if (!isClipboardAccessible() || item.isNote) return
+        val current = clipboardStore.items().firstOrNull { it.id == item.id } ?: return
+        vibrate()
+        _uiState.update {
+            it.copy(
+                clipEdit = ClipEdit(
+                    id = current.id,
+                    original = current.name,
+                    draft = current.shownName,
+                    name = true,
+                    returnQuery = it.clipboardQuery.takeIf { _ -> it.clipboardSearchActive },
+                ),
+                clipboardSearchActive = false,
+                clipboardQuery = "",
+                panelFocus = null,
+            )
+        }
+    }
+
+    /**
      * One of the tags already in the history, pressed under the tags editor
      * (#612): added to the end of the list unless it is there already.
      */
@@ -66781,7 +66812,8 @@ open class WMKeyboardService : InputMethodService() {
     private fun clipEditDraft(transform: (String) -> String) {
         _uiState.update { state ->
             val edit = state.clipEdit ?: return@update state
-            state.copy(clipEdit = edit.copy(draft = transform(edit.draft).take(ClipEdit.MAX_LENGTH)))
+            val max = if (edit.name) CLIP_NAME_MAX_LENGTH else ClipEdit.MAX_LENGTH
+            state.copy(clipEdit = edit.copy(draft = capClipText(transform(edit.draft), max)))
         }
     }
 
@@ -66806,7 +66838,8 @@ open class WMKeyboardService : InputMethodService() {
      */
     fun onClipEditSwitch() {
         if (!isClipboardAccessible()) return
-        val edit = _uiState.value.clipEdit ?: return
+        // A name has no other editor beside it.
+        val edit = _uiState.value.clipEdit?.takeIf { !it.name } ?: return
         val id = saveClipEdit() ?: return
         val clip = clipboardStore.items().firstOrNull { it.id == id } ?: return
         if (edit.tags) onClipEditStart(clip) else onClipTagsStart(clip)
@@ -66819,10 +66852,13 @@ open class WMKeyboardService : InputMethodService() {
      */
     private fun saveClipEdit(): Long? {
         val edit = _uiState.value.clipEdit ?: return null
-        if (edit.tags) {
-            if (clipboardStore.setTags(edit.id, com.wasimaster.wmkeyboard.core.clipboard.parseClipTags(edit.draft))) {
-                saveClipboardSoon()
+        if (!edit.text) {
+            val changed = if (edit.name) {
+                clipboardStore.setName(edit.id, edit.draft)
+            } else {
+                clipboardStore.setTags(edit.id, com.wasimaster.wmkeyboard.core.clipboard.parseClipTags(edit.draft))
             }
+            if (changed) saveClipboardSoon()
             _uiState.update { backToClipSearch(it.copy(clipEdit = null, clipboardItems = clipboardStore.items()), edit.returnQuery) }
             return edit.id
         }
@@ -67022,6 +67058,10 @@ open class WMKeyboardService : InputMethodService() {
         val sources = all.filter { it.id in combine.ids }
         val tags = sources.flatMap { it.tags }.distinctBy { it.lowercase() }
         val pinned = sources.any { it.pinned }
+        // A name too, when the clips go and only one among them had any: with
+        // two, neither is what the joined clip should be called, and a clip
+        // that stays keeps its own.
+        val name = sources.mapNotNull { it.name.ifEmpty { null } }.singleOrNull().takeIf { combine.deleteOriginals }
         val newest = all.maxByOrNull { it.timestamp }?.id
         val pasteNext = newest != null && newest in combine.ids
         // The joined clips go first, so the new one is not taken for one of
@@ -67037,6 +67077,7 @@ open class WMKeyboardService : InputMethodService() {
         val added = clipboardStore.add(joined)
         if (added != null) {
             if (tags.isNotEmpty()) clipboardStore.setTags(added.id, tags)
+            if (name != null && added.name.isEmpty()) clipboardStore.setName(added.id, name)
             if (pinned && !added.pinned) clipboardStore.setPinned(added.id, true)
             // Into the clipboard the panel has open (#1542), with the clips it joined.
             openClipboardId().takeIf { it.isNotEmpty() }?.let { clipboardStore.moveToShelf(listOf(added.id), it) }

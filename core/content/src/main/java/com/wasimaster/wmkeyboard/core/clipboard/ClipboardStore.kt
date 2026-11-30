@@ -119,7 +119,39 @@ data class ClipItem(
      * clipboard is written exactly as before.
      */
     val shelf: String = "",
+    /**
+     * What the user calls this clip, or empty: a title on its card, which its
+     * search finds. Only ever what they typed, made one line by
+     * [parseClipName], never filled in from the clip, and never pasted in its
+     * place. Show it through [shownName].
+     */
+    val name: String = "",
 )
+
+/** [raw], a clip's name as typed, as the clip keeps it: one line, cut to [CLIP_NAME_MAX_LENGTH]. */
+fun parseClipName(raw: String): String {
+    val line = StringBuilder()
+    for (c in raw) {
+        val blank = c.isWhitespace() || c.isISOControl()
+        if (!blank) line.append(c) else if (line.isNotEmpty() && line.last() != ' ') line.append(' ')
+        // Past the cut already: a bundle's name can be any length.
+        if (line.length > CLIP_NAME_MAX_LENGTH) break
+    }
+    return capClipText(line.toString(), CLIP_NAME_MAX_LENGTH).trimEnd()
+}
+
+/** The longest a clip's name may be: one line on its card. */
+const val CLIP_NAME_MAX_LENGTH = 80
+
+/**
+ * The [ClipItem.name] as it may be shown. Empty for a hidden clip whose name
+ * holds its text, spaces and case aside: named before it was marked
+ * sensitive, it would otherwise show what the mask hides.
+ */
+val ClipItem.shownName: String
+    get() = if (sensitive && text.isNotBlank() && name.squeezed().contains(text.squeezed(), ignoreCase = true)) "" else name
+
+private fun String.squeezed(): String = filterNot { it.isWhitespace() }
 
 /**
  * The clipboard [this] clip is shown in (#1542): its own named one when
@@ -167,6 +199,7 @@ fun ClipItem.searchHaystack(): String = searchParts().joinToString(" ")
  */
 private fun ClipItem.searchParts(): List<String> = buildList {
     add(text)
+    if (name.isNotEmpty()) add(name)
     fileName?.let(::add)
     linkPreview?.let { preview ->
         if (!preview.failed) {
@@ -208,8 +241,8 @@ fun ClipItem.matchesQuery(query: String): Boolean = clipQueryMatcher(query, rege
  * compiled once rather than once per clip.
  *
  * With [regex] on (#414) the query is a case-insensitive regular expression,
- * looked for in what the clip says: its text, a file's name, a link's
- * fetched title, its tags. Not in the words for its kind and format (#612):
+ * looked for in what the clip says: its text, its name, a file's name, a
+ * link's fetched title, its tags. Not in the words for its kind and format (#612):
  * every text clip carries "text" and "plain" there, so `^\w+$` and
  * `^\w{1,5}$` matched all of them and a pattern seemed to do nothing.
  * With [whole] the pattern must match the whole of one of those rather than
@@ -263,6 +296,7 @@ private val CountWithSpaces = Regex("""\{\s*(\d+)\s*,\s*(\d*)\s*\}""")
 /** What a pattern is tried against (#612): what the clip says, never the words for its kind. */
 private fun ClipItem.patternParts(): List<String> = buildList {
     add(text)
+    if (name.isNotEmpty()) add(name)
     fileName?.let(::add)
     linkPreview?.let { preview ->
         if (!preview.failed) {
@@ -857,6 +891,20 @@ class ClipboardStore(
     }
 
     /**
+     * Names a clip what [name] says ([parseClipName]), or takes its name off
+     * when that is empty. Like [setTags], nothing else about it changes.
+     * Returns whether there was such a clip and its name changed.
+     */
+    @Synchronized
+    fun setName(id: Long, name: String): Boolean {
+        val parsed = parseClipName(name)
+        val index = items.indexOfFirst { it.id == id }
+        if (index < 0 || items[index].name == parsed) return false
+        items[index] = items[index].copy(name = parsed)
+        return true
+    }
+
+    /**
      * Shows a clip's whole text on its card, or its preview again (#612; see
      * [ClipItem.expanded]). Returns whether there was such a clip and it changed.
      */
@@ -917,6 +965,8 @@ class ClipboardStore(
             sensitive = item.sensitive || duplicate?.sensitive == true,
             // The other clip's tags come along, as its pin does (#612).
             tags = parseClipTags((item.tags + duplicate?.tags.orEmpty()).joinToString(",")),
+            // And its name, when this clip has none.
+            name = item.name.ifEmpty { duplicate?.name.orEmpty() },
             editedAt = now,
         )
         items[index] = edited
@@ -978,7 +1028,7 @@ class ClipboardStore(
      *
      * Not when the same text or file was copied again in the meantime: that
      * copy already stands where the clip would, and copying the same thing
-     * twice never makes two entries. Expiry and the entry cap still apply, so
+     * twice never makes two entries. It takes the clip's name. Expiry and the entry cap still apply, so
      * a clip that ran out while it was away does not come back.
      *
      * Returns the clip as stored, or null when it was not put back.
@@ -987,11 +1037,16 @@ class ClipboardStore(
     fun reattach(item: ClipItem, now: Long = System.currentTimeMillis()): ClipItem? {
         val held = detached.firstOrNull { it.id == item.id } ?: return null
         detached.remove(held)
-        val copiedAgain = items.any {
+        val copyIndex = items.indexOfFirst {
             it.shelf == held.shelf && (
                 (held.kind.isTextual && it.kind.isTextual && it.text == held.text) ||
                     (held.uriString != null && it.uriString == held.uriString)
                 )
+        }
+        val copiedAgain = copyIndex >= 0
+        // The name the user gave it is theirs, so the copy standing in for it takes it over.
+        if (copiedAgain && items[copyIndex].name.isEmpty()) {
+            items[copyIndex] = items[copyIndex].copy(name = held.name)
         }
         if (copiedAgain || (held.kind == ClipKind.IMAGE && held.imagePath?.let { File(it).exists() } != true)) {
             held.imagePath?.let { File(it).delete() }

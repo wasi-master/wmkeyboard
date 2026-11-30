@@ -1121,6 +1121,11 @@
     <string name="ime_clip_metadata_failed_toast">The keyboard could not remove the metadata from this file, so it did not paste it</string>
     <string name="ime_clip_tags_title">Tags</string>
     <string name="ime_clip_tags_placeholder">Tags, with a comma between them</string>
+    <!-- What the user calls a clip: the hold popup's action and the row in its details, the editor opened on it, and how a screen reader says it on the clip. -->
+    <string name="ime_clip_name">Name</string>
+    <string name="ime_clip_name_title">Name this clip</string>
+    <string name="ime_clip_name_placeholder">A name for this clip. Save it empty to have none.</string>
+    <string name="ime_clip_name_desc">Clip named %1$s</string>
     <!-- The hold popup's action and the clip shortcut button that open the QR code tool on a text clip (#766). -->
     <string name="ime_clip_qr">QR code</string>
     <!-- Clipboard hold menu: search for the clip's text with the web search tool, or on Wikipedia. -->

@@ -1955,6 +1955,7 @@ private fun clipHoldActionLabels(): Map<ClipHoldAction, String> = ClipHoldAction
             ClipHoldAction.KEEP_ONLY -> ImeR.string.ime_clip_keep_only
             ClipHoldAction.EDIT -> ImeR.string.ime_clip_edit
             ClipHoldAction.TAGS -> ImeR.string.ime_clip_tags
+            ClipHoldAction.NAME -> ImeR.string.ime_clip_name
             ClipHoldAction.QR -> ImeR.string.ime_clip_qr
             ClipHoldAction.WEB_SEARCH -> ImeR.string.ime_clip_search_web
             ClipHoldAction.WIKIPEDIA -> ImeR.string.ime_clip_search_wikipedia

@@ -33,7 +33,12 @@ data class BoardEntry(
     val stampMs: Long = 0L,
     val stampBy: String = "",
     val deleted: Boolean = false,
+    /** What its sender calls it, or empty ([ClipItem.name]). */
+    val name: String = "",
 )
+
+/** What a clip goes on the board as ([ClipBoard.portableText]). */
+data class BoardText(val text: String, val tags: List<String> = emptyList(), val name: String = "")
 
 /** What one device writes to the board's folder: everything it knows of the board. */
 @Serializable
@@ -138,16 +143,16 @@ object ClipBoard {
     fun live(entries: List<BoardEntry>): List<BoardEntry> =
         entries.filterNot { it.deleted }.sortedWith(compareByDescending<BoardEntry> { it.createdAtMs }.thenBy { it.id })
 
-    /** [entries] with [text] on top, sent from [device]; null when the text may not go on the board. */
+    /** [entries] with [sent] on top, sent from [device]; null when its text may not go on the board. */
     fun add(
         entries: List<BoardEntry>,
-        text: String,
-        tags: List<String>,
+        sent: BoardText,
         device: String,
         me: String,
         nowMs: Long,
     ): Pair<List<BoardEntry>, BoardEntry>? {
-        val entry = clean(BoardEntry(newId(), text, tags, device, nowMs, nowMs, me)) ?: return null
+        val entry = clean(BoardEntry(newId(), sent.text, sent.tags, device, nowMs, nowMs, me, name = sent.name))
+            ?: return null
         if (entry.text.isBlank()) return null
         return (entries + entry) to entry
     }
@@ -164,18 +169,18 @@ object ClipBoard {
         entries.map { if (it.id == id && !it.deleted) tombstone(it, me, nowMs) else it }
 
     private fun tombstone(entry: BoardEntry, me: String, nowMs: Long) =
-        entry.copy(text = "", tags = emptyList(), deleted = true, stampMs = nowMs, stampBy = me)
+        entry.copy(text = "", tags = emptyList(), name = "", deleted = true, stampMs = nowMs, stampBy = me)
 
     /**
-     * Whether [item] may go on the board, and as what text and tags: what
+     * Whether [item] may go on the board, and as what text, tags and name: what
      * [ClipboardSyncSanitizer] lets a clip travel as, so a picture, a file or
      * a clip marked sensitive never leaves the phone this way either.
      */
-    fun portableText(item: ClipItem): Pair<String, List<String>>? {
+    fun portableText(item: ClipItem): BoardText? {
         if (!item.kind.isTextual || item.sensitive) return null
         val element = runCatching { json.encodeToJsonElement(ClipItem.serializer(), item) }.getOrNull() ?: return null
         val clean = ClipboardSyncSanitizer.portable(element) ?: return null
-        return textAndTags(clean)
+        return boardText(clean)
     }
 
     /**
@@ -184,7 +189,7 @@ object ClipBoard {
      * or null when it may not be kept at all. A marker passes as it is.
      */
     fun clean(entry: BoardEntry): BoardEntry? {
-        if (entry.deleted) return entry.copy(text = "", tags = emptyList())
+        if (entry.deleted) return entry.copy(text = "", tags = emptyList(), name = "")
         if (entry.id.isBlank() || entry.id.length > ID_MAX) return null
         val asClip = JsonObject(
             mapOf(
@@ -193,17 +198,23 @@ object ClipBoard {
                 "text" to JsonPrimitive(entry.text),
                 "kind" to JsonPrimitive(ClipKind.TEXT.name),
                 "tags" to JsonArray(entry.tags.take(TAGS_MAX).map { JsonPrimitive(it.take(TAG_CHARS)) }),
+                "name" to JsonPrimitive(entry.name),
             ),
         )
         val clean = ClipboardSyncSanitizer.portable(asClip) ?: return null
-        val (text, tags) = textAndTags(clean) ?: return null
-        return entry.copy(text = capClipText(text, TEXT_MAX), tags = tags, from = entry.from.take(DEVICE_CHARS))
+        val kept = boardText(clean) ?: return null
+        return entry.copy(
+            text = capClipText(kept.text, TEXT_MAX),
+            tags = kept.tags,
+            from = entry.from.take(DEVICE_CHARS),
+            name = kept.name,
+        )
     }
 
-    private fun textAndTags(clean: JsonObject): Pair<String, List<String>>? {
+    private fun boardText(clean: JsonObject): BoardText? {
         val text = clean["text"]?.jsonPrimitive?.contentOrNull ?: return null
         val tags = (clean["tags"] as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
-        return text to tags
+        return BoardText(text, tags, clean["name"]?.jsonPrimitive?.contentOrNull.orEmpty())
     }
 
     fun encode(file: BoardFile): String = json.encodeToString(BoardFile.serializer(), file)
