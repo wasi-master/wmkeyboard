@@ -89,6 +89,12 @@ object PinyinLearning {
             interrupt()
             return
         }
+        // A word of the user's own dictionary is there by being in it. Learned
+        // as well, it would outlive that.
+        if (PinyinPersonalWords.holds(pick.word)) {
+            interrupt()
+            return
+        }
         val going = run?.takeIf { it.store === store && leadsInto(it, pick.buffer) }
         val previous = going?.picks?.last()?.word ?: contextWord()
         val before = if (going != null) going.before else CjkLearning.userData(NAMESPACE)
@@ -127,7 +133,9 @@ object PinyinLearning {
      */
     private fun spent(run: Run, first: (keys: String, history: Lattice.UserData?) -> String?): Run? {
         val own = run.picks.drop(run.earlier)
-        val phrases = listOf(own, run.picks).filter { it.size >= 2 && fits(it) }.distinct()
+        val phrases = listOf(own, run.picks)
+            .filter { it.size >= 2 && fits(it) && !PinyinPersonalWords.holds(textOf(it)) }
+            .distinct()
         for (phrase in phrases.filter { first(it.joinToString("") { p -> p.keys }, run.before) != textOf(it) }) {
             CjkLearning.learn(NAMESPACE, phrase.joinToString("") { it.reading }, textOf(phrase))
         }

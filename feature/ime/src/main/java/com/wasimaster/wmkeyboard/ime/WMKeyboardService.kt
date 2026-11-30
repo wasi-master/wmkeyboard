@@ -11226,6 +11226,7 @@ open class WMKeyboardService : InputMethodService() {
         if (loadedCjkPackToken != cjkTablesToken()) {
             serviceScope.launch { loadCjkConversionTables() }
         }
+        refreshPinyinWords(_uiState.value)
         // Mozc or Chewing picked but not open yet: its library or dictionary may have
         // landed since (a download, an offline import), or the phone was
         // unlocked. Opening runs in the background; asking again is cheap.
@@ -28189,7 +28190,10 @@ open class WMKeyboardService : InputMethodService() {
         // The tables are in, so a missing pack is now really missing: the chip
         // for one goes up without waiting for a keystroke, and one for a pack
         // that just landed comes down.
-        withContext(Dispatchers.Main) { refreshConversionPackOffer(_uiState.value) }
+        withContext(Dispatchers.Main) {
+            refreshConversionPackOffer(_uiState.value)
+            refreshPinyinWords(_uiState.value)
+        }
     }
 
     /**
@@ -33471,6 +33475,15 @@ open class WMKeyboardService : InputMethodService() {
             .map { applyEmojiTone(it) }
     }
 
+    /** The personal dictionary's Chinese words, for pinyin to offer. */
+    private val pinyinWordsFeed = PinyinWordsFeed()
+
+    private fun refreshPinyinWords(state: KeyboardUiState) {
+        val engine = suggestionEngine ?: return
+        if (state.language.id != PinyinWordsFeed.CHINESE || !::userLexicon.isInitialized) return
+        pinyinWordsFeed.refresh(serviceScope, userLexicon, engine)
+    }
+
     /**
      * The strip for a conversion IME: the composer's own reading→character
      * candidates, plus the chip that says when the pack behind them is not on
@@ -33495,6 +33508,7 @@ open class WMKeyboardService : InputMethodService() {
             val shown = if (state.readingInKeyboard()) "" else composer.composeBuffer(typed)
             val before = currentInputConnection?.getTextBeforeCursor(CjkContext.KEEP + shown.length, 0)?.toString().orEmpty()
             CjkContext.before = before.removeSuffix(shown)
+            refreshPinyinWords(state)
         }
         val gridOpen = state.panel == PanelMode.CANDIDATES
         refreshConversionPackOffer(state)

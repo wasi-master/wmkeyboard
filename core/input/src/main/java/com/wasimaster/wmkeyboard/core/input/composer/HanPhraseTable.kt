@@ -41,6 +41,14 @@ class HanPhraseTable private constructor(
      */
     fun alternatives(key: String): List<String> = alternates[key].orEmpty()
 
+    /** Every key with all its values, the one OpenCC converts to first. */
+    fun forEach(action: (key: String, values: List<String>) -> Unit) {
+        for (entry in 0 until size) {
+            val key = keys.substring(keyStarts[entry], keyStarts[entry + 1])
+            action(key, listOf(values.substring(valueStarts[entry], valueStarts[entry + 1])) + alternatives(key))
+        }
+    }
+
     /**
      * The entry with the longest key that [text] starts with at [start], looking
      * no further than [end]; -1 when no key matches.

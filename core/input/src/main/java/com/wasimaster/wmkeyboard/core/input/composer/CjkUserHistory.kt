@@ -74,8 +74,15 @@ class CjkUserHistory(private val storageFile: File?) {
     /** Changes since this store was made, so [userData] knows when it is stale. */
     private var revision = 0L
 
-    /** namespace → the [revision] its decoder snapshot was made at, and the snapshot. */
-    private val snapshots = HashMap<String, Pair<Long, Lattice.UserData?>>()
+    /** A decoder snapshot, the [revision] it was made at and the words it was made with. */
+    private class DecoderSnapshot(
+        val revision: Long,
+        val extra: Map<String, Map<String, Int>>,
+        val data: Lattice.UserData?,
+    )
+
+    /** namespace → its decoder snapshot. */
+    private val snapshots = HashMap<String, DecoderSnapshot>()
 
     /** Whether anything has changed since the last [save]. */
     @Volatile
@@ -130,13 +137,33 @@ class CjkUserHistory(private val storageFile: File?) {
      * [namespace]'s history as the decoder reads it, or null when there is
      * none. Made once per change: a decode runs in Rust and cannot ask this
      * store about each of the thousands of words it scores.
+     *
+     * [extra] is read as more picks, reading → word → times, and is not
+     * recorded ([PinyinPersonalWords]): [countFor] doesn't know it, so it
+     * never puts a word ahead of one that was really picked. It is compared by
+     * identity, so pass the same map until it changes.
      */
     @Synchronized
-    fun userData(namespace: String): Lattice.UserData? {
-        snapshots[namespace]?.let { (made, data) -> if (made == revision) return data }
-        val data = Lattice.UserData.of(picks[namespace], adjustments[namespace], pairSnapshot[namespace])
-        snapshots[namespace] = revision to data
+    fun userData(namespace: String, extra: Map<String, Map<String, Int>> = emptyMap()): Lattice.UserData? {
+        snapshots[namespace]?.let { if (it.revision == revision && it.extra === extra) return it.data }
+        val own: Map<String, Map<String, Int>> = picks[namespace].orEmpty()
+        val data = Lattice.UserData.of(withExtra(own, extra), adjustments[namespace], pairSnapshot[namespace])
+        snapshots[namespace] = DecoderSnapshot(revision, extra, data)
         return data
+    }
+
+    private fun withExtra(
+        own: Map<String, Map<String, Int>>,
+        extra: Map<String, Map<String, Int>>,
+    ): Map<String, Map<String, Int>> {
+        if (extra.isEmpty()) return own
+        val out = HashMap(own)
+        for ((reading, words) in extra) {
+            val counts = HashMap(own[reading].orEmpty())
+            for ((word, times) in words) counts[word] = maxOf(counts[word] ?: 0, times)
+            out[reading] = counts
+        }
+        return out
     }
 
     private fun ticked() {
@@ -230,6 +257,20 @@ class CjkUserHistory(private val storageFile: File?) {
         val counts = picks.getOrPut(namespace) { HashMap() }.getOrPut(reading) { HashMap() }
         val shown = word.first { it.isNotEmpty() }
         counts[shown] = (counts[shown] ?: 0) + 1
+        changed()
+    }
+
+    /**
+     * One step higher for each of [words] in [namespace], the other way from
+     * [demote] and as far. Not a pick like [promote]'s: a step only moves a
+     * word that is offered anyway, so it leaves nothing behind when the word
+     * goes ([PinyinPersonalWords]).
+     */
+    @Synchronized
+    fun raise(namespace: String, words: Collection<String>) {
+        if (words.isEmpty()) return
+        val steps = bias.getOrPut(namespace) { HashMap() }
+        for (w in words) steps[w] = ((steps[w] ?: 0) + 1).coerceAtMost(MAX_STEPS)
         changed()
     }
 
@@ -417,8 +458,16 @@ object CjkLearning {
         store?.learnPair(namespace, previous, word)
     }
 
-    /** What the decoder reads from the store for [namespace]; null when nothing. */
-    fun userData(namespace: String): Lattice.UserData? = store?.userData(namespace)
+    /**
+     * What the decoder reads from the store for [namespace]; null when nothing.
+     * For pinyin, that takes in the user's own dictionary.
+     */
+    fun userData(namespace: String): Lattice.UserData? =
+        if (namespace == PinyinLearning.NAMESPACE) {
+            store?.userData(namespace, PinyinPersonalWords.readings)
+        } else {
+            store?.userData(namespace)
+        }
 
     /** What the candidate menu has said about [namespace]'s words; null when nothing. */
     fun adjustFor(namespace: String): WordAdjust? = store?.adjustFor(namespace)
@@ -433,7 +482,12 @@ object CjkLearning {
     fun adjust(namespace: String, reading: String, shown: String, source: String, adjustment: CandidateAdjustment) {
         val history = store ?: return
         when (adjustment) {
-            CandidateAdjustment.PROMOTE -> history.promote(namespace, reading, shown, source)
+            CandidateAdjustment.PROMOTE -> {
+                // Raised rather than counted as picked, so it still goes when
+                // it leaves the dictionary. Only pinyin offers these.
+                val personal = if (namespace in PinyinPersonalWords.NAMESPACES) PinyinPersonalWords.within(source) else emptyList()
+                if (personal.isEmpty()) history.promote(namespace, reading, shown, source) else history.raise(namespace, personal)
+            }
             CandidateAdjustment.DEMOTE -> history.demote(namespace, shown, source)
             CandidateAdjustment.BLOCK -> history.block(namespace, shown, source)
             // Not an answer about the word: the service commits one of its

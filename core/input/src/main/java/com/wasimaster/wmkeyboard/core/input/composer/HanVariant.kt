@@ -179,6 +179,8 @@ object HanVariant {
      * glyph and the others would not match it.
      */
     fun traditionalForms(text: String): List<String> {
+        // Converting Traditional again can change it: 里 is a right form of its own.
+        if (CjkConfig.traditionalOutput && PinyinPersonalWords.isTraditional(text)) return listOf(text)
         val primary = toTraditional(text)
         if (!CjkConfig.traditionalOutput || text.isEmpty() ||
             Character.charCount(text.codePointAt(0)) != text.length

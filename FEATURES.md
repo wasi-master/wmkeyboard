@@ -1084,6 +1084,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
   - Learning from candidate picks `uncommon` — Per-reading history reorders candidates; namespaced by reading space, not by language
     - Five reading spaces — pinyin, pinyin_t9, zhuyin, jyutping, ja_kana each keep their own history; Cangjie, Wubi and Stroke deliberately do not learn
     - Pinyin phrases across picks — Picks made straight after each other, in one buffer or several, become one phrase (4 characters, or 6 for two words or single characters); left out when the decoder already has it first. Ends at a mark, a caret move, a deletion, a new field or a learning pause
+    - Personal dictionary words in Pinyin — A Chinese word in the personal dictionary is typeable by its reading in full, Double, Jianpin and T9 Pinyin. Read through the pack's own words first (重庆银行家 is chongqing yinhang jia), then each character's common readings, six at most. Never written to the history, so removing the word removes it
     - Separate from the Latin user lexicon — That store drops one-character keys, is keyed by surface word, and feeds the gesture decoder where Hanzi is pollution
     - Governed by the on-device learning setting — Incognito and no-learning fields stop new picks being recorded
   - Conversion dictionary packs `uncommon` — 7 downloadable packs, none bundled: pinyin 2.5 MB, ja_kana 41.5 MB, jyutping 3.4 MB, stroke 446 KB, cangjie 351 KB, wubi 1.7 MB, s2t_phrases 1 MB (OpenCC, Traditional output; listed under Chinese and Cantonese)

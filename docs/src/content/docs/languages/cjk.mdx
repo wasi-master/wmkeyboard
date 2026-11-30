@@ -516,6 +516,21 @@ fcitx5's `.dict` is compiled, and the keyboard can't read it: it is libime's bin
 
 Each file can be at most 32 MB. That rules out the whole-corpus builds, such as [fcitx5-pinyin-sougou-dict](https://github.com/blackteahamburger/fcitx5-pinyin-sougou-dict), whose `sougou.dict.yaml` is over 400 MB: the import refuses it, and splitting it wouldn't help, because the keyboard reads every list into memory when it builds the Chinese table. That project's release also carries `sougou_dict.tar.gz`, the raw Sogou cell dictionaries it was built from. Unpack it and import the `.scel` files for the topics you actually type, such as computing, place names or medicine. A few thematic lists of a few megabytes each give most of the benefit and load fast.
 
+### Words in your personal dictionary
+
+Since 0.6.8 a Chinese word in your [personal dictionary](/smart/personal-dictionary/) can be typed by its pinyin. Add 李明浩 and `liminghao` offers it, and so do Double Pinyin, Jianpin and the 9-key pad. It needs the Pinyin dictionary, which is where the readings come from.
+
+You don't type a reading for the word. The keyboard cuts it into words the Pinyin dictionary has and takes theirs: 重庆银行家 is read *chongqing yinhang jia*, though 重 on its own is usually *zhong* and 行 is usually *xing*. A character that isn't part of a longer word there is offered under each of its common readings. So are the characters of those longer words, further down the list, because a name such as 张长大 can look like 张 and 长大. A word gets six readings at most. If the dictionary lacks one of its characters, it can't be typed this way, and a surname's unusual reading may be missing. For those, import a [word list](#your-own-word-lists) with the reading on each line. A word the Pinyin dictionary already has stays where it ranks there.
+
+- Words of 2 to 10 Chinese characters count, up to 500 of them. Words you added by hand come first, then the ones with the highest weight.
+- A word filed under Chinese or under **All languages** is offered. One filed under another language isn't.
+- [Blocked words](/smart/blacklist/) and offensive words the keyboard hides stay hidden here too. A word you didn't add by hand has to reach **Learn a word after** first.
+- A word written in Traditional characters needs **Traditional characters** on, and comes out as you wrote it.
+
+Picking one of these words, or a sentence that contains one, isn't added to what the keyboard learns from your picks. Remove the word from your personal dictionary and it's no longer offered, starting with the next reading or the one after it. **Earlier** in a [candidate's menu](#earlier-later-never) moves one of these words up a step instead of counting it as picked.
+
+These words work with the built-in engine, not with RIME, and don't reach Zhuyin or the Cantonese layouts.
+
 ## The RIME engine
 
 <SettingsPath path="Languages & layouts / Chinese / Conversion engine / Engine" />

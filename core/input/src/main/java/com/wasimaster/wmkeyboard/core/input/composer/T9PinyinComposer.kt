@@ -36,7 +36,7 @@ object T9PinyinComposer : Composer {
     override val digitsStartBuffer: Boolean get() = true
 
     /** Reading space for learned picks: digit codes, not pinyin letters. */
-    private const val NAMESPACE = "pinyin_t9"
+    internal const val NAMESPACE = "pinyin_t9"
 
     private const val LIMIT = 12
 
@@ -153,19 +153,23 @@ object T9PinyinComposer : Composer {
 
     override fun learnChoice(buffer: String, index: Int) {
         val cand = ranked(buffer).getOrNull(index) ?: return
-        CjkLearning.learn(NAMESPACE, cand.reading, cand.text)
+        // A word of the user's own dictionary goes when it leaves that.
+        if (!PinyinPersonalWords.holds(cand.source)) CjkLearning.learn(NAMESPACE, cand.reading, cand.text)
     }
 
     override val adjustsChoices: Boolean get() = true
 
     override fun adjustChoice(buffer: String, index: Int, adjustment: CandidateAdjustment) {
         val cand = ranked(buffer).getOrNull(index) ?: return
-        CjkLearning.adjust(NAMESPACE, cand.reading, cand.text, cand.text, adjustment)
+        // Answers are kept by the text shown, except one that raises a word
+        // of the user's own dictionary, which the decoder knows as [Cand.source].
+        val personal = adjustment == CandidateAdjustment.PROMOTE && PinyinPersonalWords.holds(cand.source)
+        CjkLearning.adjust(NAMESPACE, cand.reading, cand.text, if (personal) cand.source else cand.text, adjustment)
     }
 
 
-    /** A candidate, the digits it covers, and the reading that produced it. */
-    private data class Cand(val text: String, val consumed: Int, val reading: String)
+    /** A candidate, the digits it covers, the reading that produced it, and the decoder's own text. */
+    private data class Cand(val text: String, val consumed: Int, val reading: String, val source: String)
 
     /**
      * [buffer] cut where the picking stands: the syllables already picked (with
@@ -265,6 +269,9 @@ object T9PinyinComposer : Composer {
         // with is pruned by one binary search and costs nothing.
         val options = segs.map { optionsFor(it.syllable)?.toTypedArray() ?: return emptyList() }
         val input = Lattice.options(options, segs.map { it.inputLen })
+        // The picks here only order the list afterwards, but a word of the
+        // user's own dictionary is not in the table and has to be decoded.
+        val personal = PinyinPersonalWords.apart(CjkLearning.adjustFor(NAMESPACE))
         return Lattice.decode(
             input,
             CjkDictionaries.pinyin,
@@ -272,10 +279,16 @@ object T9PinyinComposer : Composer {
             // Every digit is ambiguous, so the ambiguity cap has to come off or
             // later syllables get pinned to whichever one sorted first — the
             // alphabetical bias this whole change removes.
-            Lattice.Opts(limit = LOOKUP_LIMIT, maxAmbiguousSpan = Int.MAX_VALUE, hanLevels = true),
-            user = CjkLearning.userData(NAMESPACE),
+            Lattice.Opts(
+                maxWordUnits = PinyinPersonalWords.maxWordUnits,
+                limit = LOOKUP_LIMIT,
+                maxAmbiguousSpan = Int.MAX_VALUE,
+                hanLevels = true,
+            ),
+            user = personal ?: CjkLearning.userData(NAMESPACE),
+            scope = if (personal == null) Lattice.UserScope.MENU else Lattice.UserScope.ALL,
         )
-            .flatMap { c -> HanVariant.traditionalForms(c.text).map { Cand(it, c.consumed, c.reading) } }
+            .flatMap { c -> HanVariant.traditionalForms(c.text).map { Cand(it, c.consumed, c.reading, c.text) } }
             .distinctBy { it.text }
             .let { CjkLearning.rank(NAMESPACE, it, { c -> c.text }, { c -> c.reading }) }
     }

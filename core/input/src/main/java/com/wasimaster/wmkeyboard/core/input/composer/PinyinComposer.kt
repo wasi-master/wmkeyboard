@@ -311,6 +311,10 @@ object PinyinComposer : Composer {
             return
         }
         if (doublePinyinTable() != null || CjkContext.hanTail(word) != word) return
+        if (PinyinPersonalWords.holds(word)) {
+            PinyinLearning.interrupt()
+            return
+        }
         val syllables = syllablesOf(b)
         val reading = syllables.joinToString("")
         if (reading != b.replace("'", "") || syllables.size != word.codePointCount(0, word.length)) return
@@ -548,7 +552,13 @@ object PinyinComposer : Composer {
             }
         }
         if (graph == null) return null
-        val opts = Lattice.Opts(limit = LOOKUP_LIMIT, stitch = stitch, coverageOrder = true, hanLevels = true)
+        val opts = Lattice.Opts(
+            maxWordUnits = PinyinPersonalWords.maxWordUnits,
+            limit = LOOKUP_LIMIT,
+            stitch = stitch,
+            coverageOrder = true,
+            hanLevels = true,
+        )
         return Lattice.decode(
             graph,
             CjkDictionaries.pinyin,
