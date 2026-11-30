@@ -37,4 +37,24 @@ object VietnameseConfig {
     /** What a Telex `w` with nothing to mark types. */
     @Volatile
     var bareW: VietnameseBareW = VietnameseBareW.HORN
+
+    /**
+     * Whether an open oa, oe or uy takes its tone on the first vowel (hòa,
+     * khỏe, thúy) instead of the second (hoà, khoẻ, thuý). See
+     * [com.wasimaster.wmkeyboard.core.text.VietnameseTones].
+     */
+    @Volatile
+    var oldToneStyle: Boolean = false
+
+    /**
+     * The style ([oldToneStyle]'s values) of the word the user went back
+     * into, for as long as that word is the buffer, or null for a word being
+     * typed. Going back to a word written the other way must not rewrite it,
+     * so it keeps its own style until it ends.
+     */
+    @Volatile
+    var resumedToneStyle: Boolean? = null
+
+    /** The style the word in hand is written in. */
+    internal val writesOldTones: Boolean get() = resumedToneStyle ?: oldToneStyle
 }

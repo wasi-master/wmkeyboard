@@ -57,6 +57,16 @@ class VietnameseSettingsTest {
     }
 
     @Test
+    fun `tones are written the new way until the old one is asked for`() = runBlocking {
+        val repository = repository()
+        assertFalse(repository.settings.first().vietnamese.oldToneStyle)
+        repository.setVietnameseOldToneStyle(true)
+        assertTrue(repository.settings.first().vietnamese.oldToneStyle)
+        repository.setVietnameseOldToneStyle(false)
+        assertFalse(repository.settings.first().vietnamese.oldToneStyle)
+    }
+
+    @Test
     fun `restoring marks is off until it is asked for`() = runBlocking {
         assertFalse(repository().settings.first().vietnamese.restoreMarks)
     }

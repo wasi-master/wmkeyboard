@@ -1371,6 +1371,15 @@ internal fun LanguageDetailScreen(
         SettingsGroup(stringResource(R.string.languages_vietnamese_tones_title)) {
             item(level = SettingLevel.STANDARD) {
                 ToggleSetting(
+                    R.string.languages_vietnamese_old_tones_title,
+                    stringResource(R.string.languages_vietnamese_old_tones_subtitle),
+                    settings.watch { it.vietnamese.oldToneStyle },
+                    info = stringResource(R.string.languages_vietnamese_old_tones_info),
+                    default = SettingsDefaults.vietnamese.oldToneStyle,
+                ) { scope.launch { repository.setVietnameseOldToneStyle(it) } }
+            }
+            item(level = SettingLevel.STANDARD) {
+                ToggleSetting(
                     R.string.languages_vietnamese_strict_tones_title,
                     stringResource(R.string.languages_vietnamese_strict_tones_subtitle),
                     settings.watch { it.vietnamese.strictTones },

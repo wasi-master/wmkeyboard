@@ -264,6 +264,9 @@
     <string name="languages_fancy_arrange_reset_subtitle">Every style, in the order they ship</string>
     <string name="languages_fancy_arrange_reset_action">Reset</string>
     <string name="languages_vietnamese_tones_title">Tone marks</string>
+    <string name="languages_vietnamese_old_tones_title">Old-style tone marks</string>
+    <string name="languages_vietnamese_old_tones_subtitle">Write hòa, khỏe and thúy instead of hoà, khoẻ and thuý</string>
+    <string name="languages_vietnamese_old_tones_info">Vietnamese has two ways to write the tone of a word that ends in oa, oe or uy. The new style puts it on the last vowel, as in hoà, khoẻ and thuý. The old style puts it on the first, as in hòa, khỏe and thúy. This sets how Telex and VNI type these words and how they are suggested. No other word changes. Your word list and your own words work for both styles, and a word already in your text keeps its style when you go back into it.</string>
     <string name="languages_vietnamese_strict_tones_title">Only tone real syllables</string>
     <string name="languages_vietnamese_strict_tones_subtitle">A tone key is a letter unless the word is one the language spells</string>
     <string name="languages_vietnamese_strict_tones_info">Telex and VNI mark a tone whenever the vowels allow it, so typing fas gives fá even though f is not a Vietnamese onset and there is no word there. With this on, a tone key that would land on something that is not a word is typed as the letter it is drawn as instead, and only a syllable the language actually spells takes a tone. mix is still mĩ, because that is a word.</string>

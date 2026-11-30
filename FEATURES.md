@@ -1025,6 +1025,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Spelling rules for learning — an unknown word is learned only if each part is Vietnamese, its rhyme takes that coda (no ônh, no cùnh) and g/gh, ng/ngh fit the vowel; gì, gìn, gích, giếng, chưn, xoong, týp and gen all pass
     - Slip correction — a marked word no syllable is spelled like is re-read from its Telex or VNI keys (neighbouring, extra or swapped key) and against the g/gh, ng/ngh and stop-tone rules, then put right at the normal confidence gate with autocorrect alone; unmarked words, syllables, teen-code and abbreviations are never touched
     - Standard tone placement — A marked vowel wins; else single vowel, else last vowel of a closed cluster, else first of an open one (oa/oe/uy take the second)
+    - Old-style tones — optional: hòa, khỏe, thúy instead of hoà, khoẻ, thuý, typed and suggested; both spellings count as one word in the lists, personal words, pairs and Never suggest, and a resumed word keeps its own style
     - qu/gi onsets excluded from the nucleus — The u or i is a glide unless it is the syllable's only vowel
     - VNI buffers digits — bufferDigits on, digitsStartBuffer off, so a plain number on an empty buffer still types
   - Korean Hangul — Compatibility jamo (two-set) and conjoining jamo (three-set) composed into syllable blocks

@@ -276,6 +276,7 @@ import com.wasimaster.wmkeyboard.core.prediction.DivvunChecker
 import com.wasimaster.wmkeyboard.core.prediction.DivvunRuntime
 import com.wasimaster.wmkeyboard.core.prediction.HunspellChecker
 import com.wasimaster.wmkeyboard.core.prediction.HunspellRuntime
+import com.wasimaster.wmkeyboard.core.prediction.VietnameseToneWords
 import com.wasimaster.wmkeyboard.core.prediction.VoikkoChecker
 import com.wasimaster.wmkeyboard.core.prediction.VoikkoRuntime
 import com.wasimaster.wmkeyboard.core.prediction.ContextAdapter
@@ -550,6 +551,7 @@ import com.wasimaster.wmkeyboard.core.text.AddressToken
 import com.wasimaster.wmkeyboard.core.text.EmojiGraphemes
 import com.wasimaster.wmkeyboard.core.text.Graphemes
 import com.wasimaster.wmkeyboard.core.text.SelectWordPresses
+import com.wasimaster.wmkeyboard.core.text.VietnameseTones
 import com.wasimaster.wmkeyboard.core.text.WordBreaks
 import com.wasimaster.wmkeyboard.core.text.WordDelete
 import com.wasimaster.wmkeyboard.core.settings.SuggestionHotkeyMode
@@ -2393,6 +2395,8 @@ open class WMKeyboardService : InputMethodService() {
             )
             revisionFragment = ""
             field = value
+            // After the line above, which still composes the word that ends.
+            VietnameseConfig.resumedToneStyle = null
             // A word open again, or a new one, is not the one just typed (#1188).
             if (value.isNotEmpty()) twoThumbWordBehind = false
             // A word replaced wholesale (committed, picked, re-armed) is no
@@ -2686,6 +2690,8 @@ open class WMKeyboardService : InputMethodService() {
             cleanStartWord = null
             // A new reading is read afresh for where it sits (#973).
             hiddenReadingCaret = -1
+            // Nor does it take the tone style of a word deleted whole.
+            VietnameseConfig.resumedToneStyle = null
             val state = _uiState.value
             // A sentence's first word takes a capital because it opens the
             // sentence, whoever put the shift up. Somebody who writes with
@@ -6465,6 +6471,7 @@ open class WMKeyboardService : InputMethodService() {
                 suggestionEngine?.autocorrectSplits = settings.suggestionStrip.autocorrectSplits
                 suggestionEngine?.stripSplits = settings.suggestionStrip.stripSplits
                 suggestionEngine?.toneFormsFirst = settings.vietnamese.formsFirst
+                suggestionEngine?.oldToneStyle = settings.vietnamese.oldToneStyle
                 suggestionEngine?.digitSlipCorrections = digitSlipsOn(settings)
                 suggestionEngine?.apostropheFixes = settings.autoText.apostrophe
                 pushRegister(settings)
@@ -6501,6 +6508,7 @@ open class WMKeyboardService : InputMethodService() {
                 // Vietnamese, pushed the same way and for the same reason.
                 VietnameseConfig.strictTones = settings.vietnamese.strictTones
                 VietnameseConfig.bareW = settings.vietnamese.bareW
+                VietnameseConfig.oldToneStyle = settings.vietnamese.oldToneStyle
                 // The settings half of the learning gate; the per-field half
                 // (incognito, fields that forbid typing intelligence) is checked
                 // at the commit itself, where the field is known.
@@ -7111,6 +7119,7 @@ open class WMKeyboardService : InputMethodService() {
                 autocorrectSplits = _uiState.value.settings.suggestionStrip.autocorrectSplits
                 stripSplits = _uiState.value.settings.suggestionStrip.stripSplits
                 toneFormsFirst = _uiState.value.settings.vietnamese.formsFirst
+                oldToneStyle = _uiState.value.settings.vietnamese.oldToneStyle
                 digitSlipCorrections = digitSlipsOn(_uiState.value.settings)
                 apostropheFixes = _uiState.value.settings.autoText.apostrophe
                 val lang = _uiState.value.language
@@ -21221,6 +21230,10 @@ open class WMKeyboardService : InputMethodService() {
                     ic.setComposingRegion(newSelStart - word.length, newSelStart)
                 ) {
                     composing = StringBuilder(buffer)
+                    // The keys spell hòa and hoà alike: it stays as it stands.
+                    if (isVietnameseTransliterator(state)) {
+                        VietnameseConfig.resumedToneStyle = VietnameseTones.isOldStyle(word)
+                    }
                     composingCaseTrusted = false
                     // Went back to this word: if a glide wrote it, the strip
                     // offers that stroke's other readings (#115).
@@ -69348,7 +69361,11 @@ open class WMKeyboardService : InputMethodService() {
         }
         // Kept apart inside the union, so the imports are searched like the
         // download but do not vote on whether the layout can glide (#288).
-        return CompositeWordSource.ofLanguage(RegionalWords.beside(langId, downloaded), lists)
+        // Each with the other spelling of its Vietnamese words, hoà beside hòa.
+        return CompositeWordSource.ofLanguage(
+            RegionalWords.beside(langId, downloaded)?.let { VietnameseToneWords.beside(langId, it) },
+            VietnameseToneWords.beside(langId, lists),
+        )
     }
 
     /**

@@ -2938,6 +2938,9 @@ internal object SettingsRowIcons {
         // ---- Chinese options ----
         put(R.string.languages_cjk_double_pinyin_backspace_title) { Icons.AutoMirrored.Outlined.Backspace }
 
+        // ---- Vietnamese options ----
+        put(R.string.languages_vietnamese_old_tones_title) { Icons.Outlined.SwapHoriz }
+
         // ---- Larger next-word model ----
         put(R.string.typing_large_next_words_title) { Icons.Outlined.Psychology }
         put(R.string.typing_large_next_words_choice_title) { Icons.Outlined.AutoAwesome }

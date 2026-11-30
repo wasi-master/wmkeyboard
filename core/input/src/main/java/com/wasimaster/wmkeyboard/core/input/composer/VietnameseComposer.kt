@@ -1,5 +1,6 @@
 package com.wasimaster.wmkeyboard.core.input.composer
 
+import com.wasimaster.wmkeyboard.core.text.VietnameseTones
 import java.text.Normalizer
 
 /**
@@ -18,8 +19,9 @@ import java.text.Normalizer
  * The tone lands on the syllable's main vowel by the standard rule: a vowel that
  * already carries a mark (â ê ô ă ơ ư) wins; otherwise a single vowel takes it,
  * a closed cluster puts it on the last vowel, and an open cluster on the first
- * (except oa/oe/uy, which take the second). `qu`/`gi` onsets are not counted as
- * the nucleus.
+ * (except oa/oe/uy, which take the second unless the old style is asked for:
+ * [VietnameseConfig.oldToneStyle]). `qu`/`gi` onsets are not counted as the
+ * nucleus.
  */
 internal enum class VMark { NONE, CIRCUMFLEX, BREVE, HORN, STROKE }
 
@@ -114,8 +116,11 @@ internal object VietnameseEngine {
     private fun isQuGlide(letters: List<VLetter>, uIdx: Int): Boolean =
         uIdx > 0 && letters[uIdx - 1].base == 'q'
 
-    /** The index of the tone-bearing vowel, or -1 if the syllable has no vowel. */
-    private fun nucleus(letters: List<VLetter>): Int {
+    /**
+     * The index of the tone-bearing vowel, or -1 if the syllable has no
+     * vowel. [old] is the style for an open oa, oe or uy.
+     */
+    private fun nucleus(letters: List<VLetter>, old: Boolean): Int {
         val vowels = letters.indices.filter { isVowel(letters[it].base) }.toMutableList()
         // qu- and gi- onsets: the u / i is a glide, not the nucleus, unless it is
         // the syllable's only vowel.
@@ -132,6 +137,7 @@ internal object VietnameseEngine {
         val hasCoda = (last + 1..letters.lastIndex).any { !isVowel(letters[it].base) }
         if (hasCoda) return last
         if (vowels.size >= 3) return vowels[vowels.size - 2]
+        if (old) return vowels[0]
         val a = letters[vowels[0]].base
         val b = letters[vowels[1]].base
         return if ((a == 'o' && b == 'a') || (a == 'o' && b == 'e') || (a == 'u' && b == 'y')) {
@@ -141,9 +147,9 @@ internal object VietnameseEngine {
         }
     }
 
-    private fun render(letters: List<VLetter>, tone: VTone): String {
+    private fun render(letters: List<VLetter>, tone: VTone, old: Boolean = false): String {
         if (letters.isEmpty()) return ""
-        val nuc = if (tone == VTone.NONE) -1 else nucleus(letters)
+        val nuc = if (tone == VTone.NONE) -1 else nucleus(letters, old)
         val sb = StringBuilder()
         letters.forEachIndexed { i, l ->
             var c = precompose(l.base, l.mark)
@@ -173,10 +179,15 @@ internal object VietnameseEngine {
      * Two tones on one word, a mark on a letter that cannot carry it, and a
      * word carrying marks only the input method knows are the other ways back
      * to null.
+     *
+     * [old] is the tone style the word has to come back in. Without one it is
+     * the word's own, where it shows one, so a word written the other way can
+     * be gone back into too.
      */
-    internal fun toKeystrokes(text: String, vni: Boolean): String? {
+    internal fun toKeystrokes(text: String, vni: Boolean, old: Boolean? = null): String? {
         val word = Normalizer.normalize(text, Normalizer.Form.NFC)
         if (word.isEmpty()) return null
+        val style = old ?: VietnameseTones.isOldStyle(word) ?: VietnameseConfig.writesOldTones
         val keys = StringBuilder(word.length)
         var tone = VTone.NONE
         // NFD splits a marked letter into its base and a combining mark, so a
@@ -215,14 +226,14 @@ internal object VietnameseEngine {
         // A plain word whose own keys reach back and mark it: `tama` is `tâm`,
         // and the keys that write Tama are `tamaa`, the undo included. It is
         // what a backspace off `tamar` has to leave.
-        if (!vni && compose(raw, false).first != word) raw = literalKeys(word) ?: return null
+        if (!vni && compose(raw, false, style).first != word) raw = literalKeys(word) ?: return null
         // Checked against `compose`, not `transduce`. The strict rule answers a
         // word it cannot spell by handing the keys straight back, so it says
         // `banana` for the word `banana` — nothing about that spelling composed
         // it, and a resume armed on one holds the field's text where its keys
         // belong. `compose` is the question actually being asked: does this
         // spelling make that word?
-        if (compose(raw, vni).first != word) return null
+        if (compose(raw, vni, style).first != word) return null
         // The word's own first key has to spell its first letter as well, or
         // the resume arms a region whose first backspace is not the letter it
         // looks like. `Web` is spelled by its own keys now that a leading `w`
@@ -277,9 +288,12 @@ internal object VietnameseEngine {
         if (buffer.isEmpty()) return buffer
         val text = transduce(buffer, vni)
         if (text.isNotEmpty()) {
-            val shorter = text.dropLast(1)
+            // `hoàn` is written alike in both styles, and what is left of it
+            // is `hòa` in the old one.
+            val old = VietnameseConfig.writesOldTones
+            val shorter = VietnameseTones.place(text.dropLast(1), old)
             if (shorter.isEmpty()) return ""
-            toKeystrokes(shorter, vni)?.let { return it }
+            toKeystrokes(shorter, vni, old)?.let { return it }
             for (cut in 1 until buffer.length) {
                 val candidate = buffer.dropLast(cut)
                 if (transduce(candidate, vni) == shorter) return candidate
@@ -535,7 +549,11 @@ internal object VietnameseEngine {
      * applied whatever the strict rule says: a word that is not Vietnamese is
      * answered for whole by [transduce], not key by key.
      */
-    private fun compose(raw: String, vni: Boolean): Pair<String, VTone> {
+    private fun compose(
+        raw: String,
+        vni: Boolean,
+        old: Boolean = VietnameseConfig.writesOldTones,
+    ): Pair<String, VTone> {
         // With a leading `w` kept as the letter, the word is not Vietnamese
         // whatever follows, no Vietnamese word being spelled with one, and the
         // rest of its keys are letters as well: `week` and `was` as typed.
@@ -960,7 +978,7 @@ internal object VietnameseEngine {
         // A `w` that opened a word is a `ư` only while the word can still be
         // one the language spells.
         keepEnglishW(letters, tone)
-        return render(letters, tone) to tone
+        return render(letters, tone, old) to tone
     }
 
     /**

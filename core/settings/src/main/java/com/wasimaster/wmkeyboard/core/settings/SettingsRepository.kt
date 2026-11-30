@@ -7472,6 +7472,13 @@ data class VietnameseSettings(
      * are ranked together, which reaches a word in fewer keys.
      */
     val formsFirst: Boolean = false,
+    /**
+     * Whether a word that ends in oa, oe or uy has its tone on the first of
+     * the two vowels (hòa, khỏe, thúy) rather than the second (hoà, khoẻ,
+     * thuý), as typed and as suggested. Off is the new style, which is the
+     * only one the keyboard wrote before this could be chosen.
+     */
+    val oldToneStyle: Boolean = false,
 )
 
 /**
@@ -16861,6 +16868,7 @@ class SettingsRepository(private val context: Context) {
                 ?.let { runCatching { VietnameseBareW.valueOf(it) }.getOrNull() }
                 ?: defaults.vietnamese.bareW,
             formsFirst = p[VI_FORMS_FIRST] ?: defaults.vietnamese.formsFirst,
+            oldToneStyle = VietnamesePrefs.oldToneStyle(p) ?: defaults.vietnamese.oldToneStyle,
         )
 
     private fun readOneHanded(p: Preferences, defaults: KeyboardSettings) =
@@ -27671,6 +27679,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setVietnameseFormsFirst(value: Boolean) =
         editPrefs { it[VI_FORMS_FIRST] = value }
+
+    suspend fun setVietnameseOldToneStyle(value: Boolean) =
+        editPrefs { VietnamesePrefs.setOldToneStyle(it, value) }
 
     suspend fun setPinyinFuzzyPair(id: String, on: Boolean) = editPrefs { p ->
         val current = p[PINYIN_FUZZY_PAIRS] ?: PinyinFuzzy.ALL_PAIRS

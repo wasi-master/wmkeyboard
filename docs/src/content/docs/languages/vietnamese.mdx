@@ -45,6 +45,16 @@ The tone key can go anywhere after the vowels, and it doesn't have to be last. `
 
 A mark key doesn't have to come straight after its letter either. `dod` is đo, `tono` is tôn, and `nuocsw` is nước: the key looks back for the letter it names, as long as the word it makes could still be Vietnamese. `hello` has no such letter and stays as it is. If the word goes on to a second syllable, the letter comes back: `Mana` shows Mân, and by the end `Manager` is Manager and `banana` is banana. A word with a tone on it, or with a capital that starts a second word (`TayaNinh`), keeps its mark.
 
+### Old and new style tones
+
+Vietnamese has two ways to write the tone of a word that ends in oa, oe or uy. The new style puts it on the last vowel, as in hoà, khoẻ and thuý, and that's what the keyboard writes. Since 0.6.8 you can have the old style, hòa, khỏe and thúy, instead:
+
+<SettingsPath path="Languages & layouts / Tiếng Việt · Vietnamese / Tone marks / Old-style tone marks" />
+
+It applies to Telex and VNI and to the suggestions. Only those three endings differ: hoàn, ngoài and quý are the same in both, and the tone moves when the ending changes. In the old style, `hoaf` is hòa, and one more `n` makes it hoàn.
+
+You don't need a word list in your own style. hoà and hòa count as one word, whichever way the list or your personal dictionary has it, and only the one you write is suggested. A word that's already in your text keeps its style when you [go back into it](#going-back-into-a-word). Contact names stay as you saved them.
+
 ### Taking a mark back
 
 Press the same key again and the mark comes off and the letter goes in instead. `hass` is has, `aaa` is aa, and `oww` is ow. It works the same when the key marked a letter further back: `tama` is tâm, and one more `a` makes it tama. `dodd` is dod, and `metee` is mete. For a tone there's also `z`, which removes the tone and types nothing. With no tone to remove, `z` is just a z.
@@ -109,7 +119,7 @@ Backspace takes off the last letter you can see, not the last key you pressed. `
 
 ## Going back into a word
 
-Put the cursor at the end of a Vietnamese word you already typed and you can carry on typing it. A tone key typed there marks that word rather than being added as a letter, so coming back to the end of `chao` and typing `f` gives chào. This needs a word list on the device (the same condition as for any other language), and it only kicks in for a word the keys could have typed. A word with marks Telex or VNI can't produce is left alone.
+Put the cursor at the end of a Vietnamese word you already typed and you can carry on typing it. A tone key typed there marks that word rather than being added as a letter, so coming back to the end of `chao` and typing `f` gives chào. This needs a word list on the device (the same condition as for any other language), and it only kicks in for a word the keys could have typed. A word with marks Telex or VNI can't produce is left alone. That includes a tone on the wrong vowel, such as hòan, but not the [other tone style](#old-and-new-style-tones).
 
 ## Fixing a slip
 
