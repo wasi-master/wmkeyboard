@@ -13233,6 +13233,7 @@ open class WMKeyboardService : InputMethodService() {
             if (lane.isInitialized()) lane.value.shutdown()
         }
         ResidentModels.keyboardRelease = null
+        stopWaitingForCopy()
         (getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager)
             .removePrimaryClipChangedListener(clipboardListener)
         com.wasimaster.wmkeyboard.core.settings.sink.ProfileLink.detachClipReceiver()
@@ -59449,14 +59450,26 @@ open class WMKeyboardService : InputMethodService() {
         val secret = (currentInputEditorInfo?.inputType ?: 0) and InputType.TYPE_MASK_CLASS == InputType.TYPE_CLASS_TEXT &&
             variation in NOTE_SECRET_VARIATIONS
         val ic = currentInputConnection
-        val selected = if (secret || ic == null) null else ic.getSelectedText(0)?.toString()?.takeIf { it.isNotBlank() }
-        val text = selected ?: if (secret || ic == null) "" else extractFieldText()
-        if (text.isBlank()) {
+        if (secret || ic == null) {
             toast(R.string.ime_notes_field_empty_toast)
             return
         }
-        if (selected == null && !fieldTextComplete) {
-            toast(R.string.ime_notes_field_part_toast)
+        val selected = when (textSelected(ic)) {
+            null -> return toast(R.string.ime_field_busy_toast)
+            false -> FieldCopy.Selection.None
+            true -> readSelection(ic, cut = false)
+        }
+        val text = when (selected) {
+            is FieldCopy.Selection.All -> selected.text.toString().takeIf { it.isNotBlank() } ?: wholeFieldText(ic)
+            FieldCopy.Selection.None -> wholeFieldText(ic)
+            FieldCopy.Selection.Part, FieldCopy.Selection.Unreadable -> null
+        }
+        if (text == null) {
+            toast(if (fieldStalled()) R.string.ime_field_busy_toast else R.string.ime_notes_field_part_toast)
+            return
+        }
+        if (text.isBlank()) {
+            toast(R.string.ime_notes_field_empty_toast)
             return
         }
         val body = text.trim()
@@ -59465,6 +59478,25 @@ open class WMKeyboardService : InputMethodService() {
         } else {
             startNewNote(tag = null, focus = NoteEditField.BODY, body = body)
         }
+    }
+
+    /**
+     * The whole field's text, or null when the app may have given only part
+     * of it. Read for the one thing it is kept for, rather than through
+     * [extractFieldText]: the tools that use that can work on a part.
+     */
+    private fun wholeFieldText(ic: InputConnection): String? {
+        val caret = maxOf(expectedSelStart, expectedSelEnd)
+        val extracted = extractedText(ic)
+        if (extracted != null) {
+            return extracted.text.toString().takeIf { extracted.start == 0 && caret <= extracted.end }
+        }
+        // Text from both sides of the caret has any selection missing from between.
+        if (expectedSelStart != expectedSelEnd) return null
+        val before = ic.getTextBeforeCursor(WHOLE_FIELD_LIMIT, 0) ?: return null
+        val after = ic.getTextAfterCursor(WHOLE_FIELD_LIMIT, 0) ?: return null
+        if (before.length >= WHOLE_FIELD_LIMIT || after.length >= WHOLE_FIELD_LIMIT || caret > before.length) return null
+        return before.toString() + after
     }
 
     /**
@@ -62842,9 +62874,7 @@ open class WMKeyboardService : InputMethodService() {
                 flushLearningBuffer(verifyCorrections = false)
                 // With nothing selected, the whole field, the way holding C
                 // does it (#970): a copy key that copies nothing is a dead key.
-                val whole = if (ic.getSelectedText(0).isNullOrEmpty()) selectWholeField(ic) else null
-                if (!privateCopy(ic, cut = false, whole)) ic.performContextMenuAction(android.R.id.copy)
-                maybeToastCopied()
+                copySelection(ic, cut = false, wholeIfEmpty = true)
                 _uiState.update { it.copy(textEditSelecting = false) }
             }
             TextEditAction.PASTE -> {
@@ -62883,8 +62913,7 @@ open class WMKeyboardService : InputMethodService() {
                 flushLearningBuffer(verifyCorrections = false)
                 // With nothing selected, the whole field, as Copy and the hold
                 // on X do (#970).
-                val whole = if (ic.getSelectedText(0).isNullOrEmpty()) selectWholeField(ic) else null
-                if (!privateCopy(ic, cut = true, whole)) ic.performContextMenuAction(android.R.id.cut)
+                copySelection(ic, cut = true, wholeIfEmpty = true)
                 _uiState.update { it.copy(textEditSelecting = false) }
                 releaseUserShift()
             }
@@ -62892,12 +62921,62 @@ open class WMKeyboardService : InputMethodService() {
     }
 
     /**
+     * The keyboard's Copy and Cut: the selection, or with [wholeIfEmpty] the
+     * whole field when nothing is selected. The editor's own copy or cut does
+     * it, unless the clipboard is kept private ([privateCopy]).
+     *
+     * An app that is not answering has not said that nothing is selected, so
+     * its field is not taken whole (#1588): that copied, or cut, everything
+     * in place of the words that were selected.
+     */
+    private fun copySelection(ic: InputConnection, cut: Boolean, wholeIfEmpty: Boolean) {
+        val whole = if (!wholeIfEmpty) {
+            null
+        } else {
+            when (textSelected(ic)) {
+                null -> return toast(R.string.ime_field_busy_toast)
+                true -> null
+                false -> selectWholeField(ic)
+            }
+        }
+        if (KeyboardClipboard.isPrivate) {
+            if (privateCopy(ic, cut, whole) && !cut) maybeToastCopied()
+            return
+        }
+        if (!cut) toastOnNextCopy()
+        ic.performContextMenuAction(if (cut) android.R.id.cut else android.R.id.copy)
+    }
+
+    /** [FieldCopy.selected] for [ic]: null when the app is not answering and its last report has no selection. */
+    private fun textSelected(ic: InputConnection): Boolean? {
+        val read = !ic.getSelectedText(0).isNullOrEmpty()
+        return FieldCopy.selected(
+            read = read,
+            unanswered = fieldStalled(),
+            reportedStart = expectedSelStart,
+            reportedEnd = expectedSelEnd,
+            extracted = { extractedText(ic) },
+        )
+    }
+
+    /** Whether the last read of the field may have come back empty only because the app did not answer in time. */
+    private fun fieldStalled(): Boolean = stallGuard?.stalled == true
+
+    /** The field's extracted text as [FieldCopy] takes it, or null when the editor has none to give. */
+    private fun extractedText(ic: InputConnection): FieldCopy.Extracted? {
+        val extracted = runCatching { ic.getExtractedText(ExtractedTextRequest(), 0) }.getOrNull() ?: return null
+        val text = extracted.text ?: return null
+        return FieldCopy.Extracted(text, extracted.startOffset, extracted.selectionStart, extracted.selectionEnd)
+    }
+
+    /**
      * Copy or cut the selection by hand, for while incognito keeps the
      * keyboard's clipboard private (#392). The editor's own copy action would
      * put the text on the system clipboard for every app to read, so the
      * selection is read and kept in [KeyboardClipboard] instead, and a cut
-     * deletes it by committing nothing over it. False when that mode is off,
-     * and the caller asks the editor as usual.
+     * deletes it by committing nothing over it. Text that may not be all of
+     * the selection is neither kept nor deleted, and a message says so
+     * (#1588). True when the text was copied.
      *
      * A private copy has none of the feedback a system one gets: no system
      * "Copied" bubble, no clipboard listener putting the paste chip on the
@@ -62906,37 +62985,40 @@ open class WMKeyboardService : InputMethodService() {
      * Without either, a copy that worked looked like a tap that did nothing
      * (#679).
      */
-    private fun privateCopy(ic: InputConnection, cut: Boolean, whole: CharSequence? = null): Boolean {
-        if (!KeyboardClipboard.isPrivate) return false
+    private fun privateCopy(ic: InputConnection, cut: Boolean, whole: FieldCopy.Field?): Boolean {
         // An editor that cannot report its selection gets nothing copied,
         // rather than a fallback to its own copy that would leak it. [whole]
-        // is the field the hold shortcut just selected, read before the
-        // selection landed, for an editor slow to report it back.
-        val selected = ic.getSelectedText(0)?.takeIf { it.isNotEmpty() } ?: whole ?: extractedSelection(ic)
-        if (!selected.isNullOrEmpty()) {
-            KeyboardClipboard.copy(this, selected)
-            if (cut) ic.commitText("", 1) else collapseSelectionToEnd(ic)
-        } else if (expectedSelStart >= 0 && expectedSelEnd >= 0 && expectedSelStart != expectedSelEnd) {
+        // is the field this press just selected, for an editor slow to report
+        // it back.
+        when (val selected = readSelection(ic, cut, whole)) {
+            is FieldCopy.Selection.All -> {
+                KeyboardClipboard.copy(this, selected.text)
+                if (cut) ic.commitText("", 1) else collapseSelectionToEnd(ic)
+                return true
+            }
+            FieldCopy.Selection.Part -> toast(R.string.ime_private_copy_part)
             // A selection the editor reported moving to and will not read out:
             // a rename box in some file managers. The copy did nothing and said
             // nothing (#612); saying so beats a fallback that would leak it.
-            Toast.makeText(this, R.string.ime_private_copy_unreadable, Toast.LENGTH_SHORT).show()
+            FieldCopy.Selection.Unreadable ->
+                toast(if (fieldStalled()) R.string.ime_field_busy_toast else R.string.ime_private_copy_unreadable)
+            FieldCopy.Selection.None -> if (fieldStalled()) toast(R.string.ime_field_busy_toast)
         }
-        return true
+        return false
     }
 
-    /**
-     * The selection read out of the editor's extracted text, for an editor
-     * that does not answer getSelectedText but does report its text with the
-     * selection's offsets. Null when it reports no selection.
-     */
-    private fun extractedSelection(ic: InputConnection): CharSequence? {
-        val extracted = ic.getExtractedText(ExtractedTextRequest(), 0) ?: return null
-        val text = extracted.text ?: return null
-        val start = minOf(extracted.selectionStart, extracted.selectionEnd)
-        val end = maxOf(extracted.selectionStart, extracted.selectionEnd)
-        if (start < 0 || start == end || end > text.length) return null
-        return text.subSequence(start, end)
+    /** [FieldCopy.selection] for [ic]: the selected text, if it is sure to be all there. */
+    private fun readSelection(ic: InputConnection, cut: Boolean, whole: FieldCopy.Field? = null): FieldCopy.Selection {
+        // The selection the editor's Select all has just made is not reported yet.
+        val reported = whole?.byApp != true
+        return FieldCopy.selection(
+            read = ic.getSelectedText(0),
+            reportedStart = if (reported) expectedSelStart else -1,
+            reportedEnd = if (reported) expectedSelEnd else -1,
+            cut = cut,
+            field = whole,
+            extracted = { extractedText(ic) },
+        )
     }
 
     /**
@@ -63225,6 +63307,40 @@ open class WMKeyboardService : InputMethodService() {
         }
     }
 
+    /** Waits for the clipboard to change after a Copy asked of the app; see [toastOnNextCopy]. */
+    private var copiedListener: ClipboardManager.OnPrimaryClipChangedListener? = null
+    private var copiedJob: Job? = null
+
+    /**
+     * [maybeToastCopied] for a Copy the app is about to be asked for, shown
+     * once the clipboard changes. The request says nothing about how it went:
+     * an app with nothing selected, or one that ignores it, copies nothing,
+     * and "Copied" was shown all the same (#1588).
+     */
+    private fun toastOnNextCopy() {
+        stopWaitingForCopy()
+        if (!_uiState.value.settings.feedback.toastOnCopy) return
+        val listener = ClipboardManager.OnPrimaryClipChangedListener {
+            stopWaitingForCopy()
+            maybeToastCopied()
+        }
+        copiedListener = listener
+        (getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).addPrimaryClipChangedListener(listener)
+        copiedJob = serviceScope.launch {
+            delay(COPIED_TOAST_WAIT_MS)
+            copiedJob = null
+            stopWaitingForCopy()
+        }
+    }
+
+    private fun stopWaitingForCopy() {
+        copiedJob?.cancel()
+        copiedJob = null
+        val listener = copiedListener ?: return
+        copiedListener = null
+        (getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).removePrimaryClipChangedListener(listener)
+    }
+
     /**
      * Clipboard/undo/redo shortcuts fired by long-pressing A/C/V/X/Z/Y. Copy
      * and cut act on the current selection when one exists; with nothing
@@ -63267,21 +63383,17 @@ open class WMKeyboardService : InputMethodService() {
         val ic = currentInputConnection ?: return
         commitComposing(ic, autocorrect = false)
         lastGestureWord = null
-        val hasSelection = ic.getSelectedText(0)?.isNotEmpty() == true
         when (action) {
             // Selects, and nothing else, as TextEditAction.SELECT_ALL does:
             // Ctrl+A, a held A and Cmd+A still left select mode on (#40).
             ClipboardKeyAction.SELECT_ALL -> selectAllInField(ic)
             ClipboardKeyAction.COPY -> {
                 if (refuseNullFieldCopy()) return
-                val whole = if (!hasSelection && selectAllIfEmpty) selectWholeField(ic) else null
-                if (!privateCopy(ic, cut = false, whole)) ic.performContextMenuAction(android.R.id.copy)
-                maybeToastCopied()
+                copySelection(ic, cut = false, wholeIfEmpty = selectAllIfEmpty)
                 _uiState.update { it.copy(textEditSelecting = false) }
             }
             ClipboardKeyAction.CUT -> {
-                val whole = if (!hasSelection && selectAllIfEmpty) selectWholeField(ic) else null
-                if (!privateCopy(ic, cut = true, whole)) ic.performContextMenuAction(android.R.id.cut)
+                copySelection(ic, cut = true, wholeIfEmpty = selectAllIfEmpty)
                 _uiState.update { it.copy(textEditSelecting = false) }
                 releaseUserShift()
             }
@@ -63299,30 +63411,48 @@ open class WMKeyboardService : InputMethodService() {
     }
 
     /**
-     * Selects the whole field for a hold copy or cut with nothing selected,
-     * and returns its text when the editor would give it.
+     * Selects the whole field for a copy or cut with nothing selected, and
+     * returns its text when that is sure to be all of it.
      *
      * Selection by offsets rather than the editor's own Select all: a web
      * field ignores that context-menu action, so a bare hold on C copied
      * nothing and the selection had to be made first. A web field, or one
      * too long to read in one go, gets [selectAllInField] instead, which
-     * sends Ctrl+A to a page.
+     * sends Ctrl+A to a page. So does one whose editor gave less text than
+     * it has (#1588): counted from that, the offsets took in the wrong part
+     * of the field, short at one end or both.
      */
-    private fun selectWholeField(ic: InputConnection): CharSequence? {
+    private fun selectWholeField(ic: InputConnection): FieldCopy.Field {
+        // Where the caret was last reported, when that was a caret and not a selection.
+        val caret = expectedSelEnd.takeIf { it >= 0 && it == expectedSelStart } ?: -1
         val before = ic.getTextBeforeCursor(WHOLE_FIELD_LIMIT, 0)
         val after = ic.getTextAfterCursor(WHOLE_FIELD_LIMIT, 0)
+        val end = (before?.length ?: 0) + (after?.length ?: 0)
         if (before == null || after == null || isWebEditField() ||
             before.length >= WHOLE_FIELD_LIMIT || after.length >= WHOLE_FIELD_LIMIT
         ) {
             selectAllInField(ic)
-            return null
+            return FieldCopy.Field(
+                text = null,
+                hasText = end > 0 || before == null || after == null,
+                // A page's editor can hand over text its selection does not match.
+                atLeast = if (isWebEditField()) 0 else end,
+                byApp = true,
+            )
         }
-        val end = before.length + after.length
-        if (end == 0) return null
+        if (end == 0) return FieldCopy.Field(text = null, hasText = false)
+        val reach = FieldCopy.reach(before.length, after.length, caret, extractedText(ic))
+        if (reach == FieldCopy.Reach.PART) {
+            selectAllInField(ic)
+            return FieldCopy.Field(text = null, hasText = true, atLeast = maxOf(end, caret + after.length), byApp = true)
+        }
         ic.setSelection(0, end)
         expectedSelStart = 0
         expectedSelEnd = end
-        return android.text.TextUtils.concat(before, after)
+        return FieldCopy.Field(
+            text = if (reach == FieldCopy.Reach.WHOLE) android.text.TextUtils.concat(before, after) else null,
+            hasText = true,
+        )
     }
 
     /**
@@ -71596,7 +71726,7 @@ open class WMKeyboardService : InputMethodService() {
         /** How long after a failed fetch a currency chip on pasted rates (#1590) tries again. */
         private const val PASTED_RETRY_MS = 30 * 60 * 1000L
 
-        /** How much of a field either side of the caret [selectWholeField] reads. */
+        /** How much of a field either side of the caret [selectWholeField] and [wholeFieldText] read. */
         private const val WHOLE_FIELD_LIMIT = 100_000
 
         /** How soon a second vowel-key press must follow for [VowelGlide] to become the vowel (#900). */
@@ -72167,6 +72297,9 @@ open class WMKeyboardService : InputMethodService() {
 
         /** A short toast's time on screen: the next refused key shows the message again once it has gone. */
         private const val CAPTURE_FULL_TOAST_MS = 2_000L
+
+        /** How long after the app is asked to copy its copy still counts as that one ([toastOnNextCopy]). */
+        private const val COPIED_TOAST_WAIT_MS = 3_000L
 
         /** Steps each keyboard-owned field keeps for its undo button. */
         private const val CAPTURE_UNDO_MAX = 50

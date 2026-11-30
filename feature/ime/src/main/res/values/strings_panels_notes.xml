@@ -67,7 +67,7 @@
     <!-- The paperclip on the jot pill: makes a new note from the text of the field being typed in. -->
     <string name="ime_notes_attach_field_desc">New note from the text in this field</string>
     <string name="ime_notes_field_empty_toast">This field has no text to keep</string>
-    <string name="ime_notes_field_part_toast">This app gave the keyboard only part of the text in this field, so no note was made. Select the text first, or copy it and paste it into a new note.</string>
+    <string name="ime_notes_field_part_toast">The keyboard can\'t be sure it has all of this text, so no note was made. Copy the text with the app\'s own Copy and paste it into a new note instead.</string>
     <!-- A new note made from a field's text was saved, but is past what the keyboard's editor takes. -->
     <string name="ime_notes_saved_long_toast">Saved to Notes. It\'s too long to edit on the keyboard, so it opened to read.</string>
     <string name="ime_notes_text_too_long_toast">This text is too long for Notes, so nothing was saved.</string>

@@ -1945,6 +1945,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Real key events, not computed moves — Arrows, Home, End, Backspace sent as the events a hardware key would send
     - Select mode wraps moves in a real Shift press — Some editors only read Shift from the key events themselves
     - Select all / Copy / Paste column — Select all leaves selection mode as it is; Copy turns it off
+    - Copy and Cut check what the app says (#1588) — An app that isn't answering is never taken to have nothing selected. When nothing is selected and an app is seen to give less text than the field holds, its own Select all is used. A private copy or cut that may have only part of the selection keeps and deletes nothing, with a message. The "Copied" message waits for the clipboard to change. The Notes paperclip makes no note from text that may be incomplete
     - Auto-repeat on hold — Fixed 400ms delay, then a 30–200ms interval (default 60ms)
   - Numpad — 4×4 numeric keypad panel over any field
     - Phone or calculator digit order — 1 2 3 top by default; calculator style puts 7 8 9 on top
