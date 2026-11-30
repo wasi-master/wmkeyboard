@@ -484,6 +484,12 @@ object SelectionMacros {
         val pathRewrite: ((String) -> String)? = null,
         /** A [keep] list safe without asking: the page has no parameters of its own (a post, a TikTok video). */
         val always: Boolean = false,
+        /**
+         * Trackers the site writes after the `#`, for
+         * [LinkRewrite.FRAGMENT_TRACKERS]. Apart from [params]: a name that
+         * only tracks in the query can be the page itself after the `#`.
+         */
+        val fragmentParams: Set<String> = emptySet(),
     ) {
         /**
          * A rule that drops what is not a known tracker ([keep]) only runs
@@ -691,6 +697,15 @@ object SelectionMacros {
                 prefixes = listOf("ga_"),
             ),
             SiteRule(listOf("medium.com"), params = setOf("source")),
+            // Where on a list or a home page the product was clicked. Not
+            // `wid` and `searchVariation`, which name the offer and its variant.
+            SiteRule(
+                listOf("mercadolibre.", "mercadolivre."),
+                fragmentParams = setOf(
+                    "reco_item_pos", "reco_backend", "reco_backend_type", "reco_client", "reco_id",
+                    "c_id", "c_element_order", "c_uid", "polycard_client", "tracking_id", "search_layout", "position",
+                ),
+            ),
             // More of what ClearURLs, AdGuard and uBlock Origin take per site (#1470).
             SiteRule(listOf("play.google.com"), params = setOf("referrer", "pcampaignid")),
             SiteRule(
@@ -1174,7 +1189,8 @@ object SelectionMacros {
      * that mattered (a seller, a variant), which is why it is a choice. The host,
      * the fragment and any other path stay, because rewriting those is how a
      * "clean this link" feature quietly breaks the link, unless the user
-     * asked for one of [LinkCleaning.rewrites]. Nor is a scheme added: the
+     * asked for one of [LinkCleaning.rewrites], such as
+     * [LinkRewrite.FRAGMENT_TRACKERS]. Nor is a scheme added: the
      * link keeps the shape it was written in.
      */
     fun stripTrackers(url: String, links: LinkCleaning): String? {
@@ -1189,6 +1205,7 @@ object SelectionMacros {
         val thorough = strict || LinkRewrite.KNOWN_PAGES in links.rewrites
         val sites = SITE_RULES.filter { (thorough || !it.thorough) && it.matches(host, path) }
         link = stripQuery(link, links.extra, sites, strict) ?: link
+        if (LinkRewrite.FRAGMENT_TRACKERS in links.rewrites) link = stripFragment(link, links.extra, sites) ?: link
         for (site in sites) link = site.cleanPath(link)
         if (links.rewrites.isNotEmpty()) link = rewrite(link, links.rewrites)
         return link.takeIf { it != trimmed }
@@ -1219,6 +1236,68 @@ object SelectionMacros {
         val base = url.substring(0, queryStart)
         return if (kept.isEmpty()) base + fragment else "$base?${kept.joinToString("&")}$fragment"
     }
+
+    /**
+     * [url] without the trackers after its `#` ([LinkRewrite.FRAGMENT_TRACKERS]),
+     * or null when there are none or the fragment is to stay exactly as it is.
+     *
+     * A server never sees a fragment, which makes it the place for a page
+     * section (`#top`), an app's own page (`#/inbox`, `#!/a`), a text link
+     * (`#:~:text=`) and the key to something encrypted (Send, Mega,
+     * PrivateBin, CryptPad). So nothing is taken by guessing:
+     * - all of it has to be [isPlainPair]s joined by `&`, which none of those
+     *   are;
+     * - only names that track on every site, the ones the site is known to
+     *   write there, and the user's own [extra] go. What a [SiteRule] takes
+     *   or keeps in a query, and [LinkRewrite.STRICT], have no say here;
+     * - one pair that is not a built-in tracker and [mayBeSecret], or that
+     *   would stay and is too long to be a setting, keeps the whole fragment:
+     *   `#access_token=…`, `#room=id,key`.
+     */
+    private fun stripFragment(url: String, extra: Collection<String>, sites: List<SiteRule>): String? {
+        val parts = UrlParts.of(url)
+        val pairs = parts.fragment?.split('&') ?: return null
+        if (!pairs.all { isPlainPair(it) }) return null
+        val kept = pairs.filter { pair ->
+            val name = pair.substringBefore('=').lowercase()
+            if (isGlobalTracker(name) || sites.any { name in it.fragmentParams }) return@filter false
+            if (mayBeSecret(name)) return null
+            if (isOwnTracker(name, extra)) return@filter false
+            if (pair.length - name.length - 1 > MAX_FRAGMENT_SETTING) return null
+            true
+        }
+        if (kept.size == pairs.size) return null
+        return parts.copy(fragment = kept.joinToString("&").ifEmpty { null }).toString()
+    }
+
+    /**
+     * Whether [pair] is a parameter and nothing else: a name of letters,
+     * digits, `_`, `-` and `.`, one `=`, and a value. Not a Base64 key, whose
+     * `=` signs end it, nor anything with a route or a text link inside it.
+     */
+    private fun isPlainPair(pair: String): Boolean {
+        val name = pair.substringBefore('=', "")
+        val value = pair.substringAfter('=', "")
+        return name.isNotEmpty() && value.isNotEmpty() && (name[0] in 'a'..'z' || name[0] in 'A'..'Z' || name[0] == '_') &&
+            name.all { it in 'a'..'z' || it in 'A'..'Z' || it in '0'..'9' || it in "_-." } &&
+            value.none { it in "=?#!" } && ":~:" !in value
+    }
+
+    /** Whether a parameter called [name] (lower case) could hold a key, a password or a sign-in. */
+    private fun mayBeSecret(name: String): Boolean = name in SECRET_NAMES || SECRET_WORDS.any { it in name }
+
+    private val SECRET_NAMES = setOf(
+        "k", "p", "s", "t", "pw", "pwd", "pass", "pin", "code", "otp", "sig", "sid", "state", "iv", "salt", "hash", "room",
+        "json", "data", "payload",
+    )
+
+    private val SECRET_WORDS = listOf(
+        "key", "token", "secret", "passw", "passphrase", "passcode", "auth", "session", "signature", "credential",
+        "jwt", "nonce", "cipher", "crypt", "private", "invite", "login",
+    )
+
+    /** The longest value an unknown parameter after the `#` may have for the others to be cleaned. */
+    private const val MAX_FRAGMENT_SETTING = 16
 
     /**
      * The link [url] wraps, when it is one of the [REDIRECTS] and the wrapped
@@ -1303,9 +1382,13 @@ object SelectionMacros {
      * the user's own [extra] names (#665). An extra name ending in `*` is a
      * family: `abc_*` takes every parameter starting `abc_`.
      */
-    private fun isTracker(name: String, extra: Collection<String>, sites: List<SiteRule>): Boolean {
-        if (TRACKING_PREFIXES.any { name.startsWith(it) } || name in TRACKING_PARAMS) return true
-        if (sites.any { it.takes(name) }) return true
+    private fun isTracker(name: String, extra: Collection<String>, sites: List<SiteRule>): Boolean =
+        isGlobalTracker(name) || sites.any { it.takes(name) } || isOwnTracker(name, extra)
+
+    private fun isGlobalTracker(name: String): Boolean =
+        TRACKING_PREFIXES.any { name.startsWith(it) } || name in TRACKING_PARAMS
+
+    private fun isOwnTracker(name: String, extra: Collection<String>): Boolean {
         for (raw in extra) {
             val entry = raw.trim().lowercase()
             if (entry.isEmpty()) continue
@@ -1347,7 +1430,8 @@ object SelectionMacros {
     /**
      * The cheap test before the real one: every tracker [stripTrackers] takes
      * sits in a query, except the product paths of [SITE_RULES] like Amazon's,
-     * and the [LinkCleaning.rewrites] each have a host or a `%` to look for.
+     * and the [LinkCleaning.rewrites] each have a host, a `%` or a `#` to look
+     * for.
      */
     private fun mayCarryTrackers(text: String, links: LinkCleaning = LinkCleaning()): Boolean {
         if (text.contains('?') || text.contains("/ref=")) return true
@@ -1359,7 +1443,8 @@ object SelectionMacros {
             (LinkRewrite.TWITTER_EMBEDS in rewrites && (text.contains("x.com") || text.contains("twitter.com"))) ||
             (LinkRewrite.BLUESKY_EMBEDS in rewrites && text.contains("bsky.app")) ||
             (LinkRewrite.YOUTUBE_SHORT in rewrites && text.contains("/shorts/")) ||
-            (LinkRewrite.READABLE in rewrites && text.contains('%'))
+            (LinkRewrite.READABLE in rewrites && text.contains('%')) ||
+            (LinkRewrite.FRAGMENT_TRACKERS in rewrites && text.contains('#') && text.contains('='))
     }
 
     /** Paths [SITE_RULES] shorten without a query to go by. */

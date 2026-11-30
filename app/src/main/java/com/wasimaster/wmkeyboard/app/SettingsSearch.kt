@@ -619,6 +619,7 @@ private fun SearchStrings.clipRulesRows(): List<SettingsSearchEntry> {
         row(R.string.clipboard_link_twitter_title, R.string.clipboard_link_twitter_subtitle, R.string.search_kw_link_rewrites),
         row(R.string.clipboard_link_bluesky_title, R.string.clipboard_link_bluesky_subtitle, R.string.search_kw_link_rewrites),
         row(R.string.clipboard_link_readable_title, R.string.clipboard_link_readable_subtitle, R.string.search_kw_link_rewrites),
+        row(R.string.clipboard_link_fragment_title, R.string.clipboard_link_fragment_subtitle, R.string.search_kw_link_fragment),
         row(R.string.clipboard_link_known_pages_title, R.string.clipboard_link_known_pages_subtitle, R.string.search_kw_clean_links),
         row(R.string.clipboard_link_strict_title, R.string.clipboard_link_strict_subtitle, R.string.search_kw_clean_links),
     )

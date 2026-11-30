@@ -620,6 +620,94 @@ class SelectionMacrosTest {
     }
 
     @Test
+    fun `trackers after the hash come off only when asked (#1470)`() {
+        val on = LinkCleaning(rewrites = setOf(LinkRewrite.FRAGMENT_TRACKERS))
+        val page = "https://www.mercadolibre.com.mx/microfono/p/MLM15161567"
+        val shared = "$page#reco_item_pos=2&reco_backend=machinalis&reco_backend_type=function&reco_client=home" +
+            "&reco_id=25e5f982-4a90&c_id=/home/navigation-recommendations/element&c_element_order=3&c_uid=3b680aeb"
+        assertNull(SelectionMacros.stripTrackers(shared))
+        assertEquals(page, SelectionMacros.stripTrackers(shared, on))
+        assertEquals("see $page, ok", SelectionMacros.stripTrackersInText("see $shared, ok", on))
+        assertFalse(SelectionMacros.detectContent(shared).hasTrackers)
+        assertTrue(SelectionMacros.detectContent(shared, DetectOptions(links = on)).hasTrackers)
+        // The offer and its variant are not trackers, and stay in order.
+        assertEquals(
+            "https://produto.mercadolivre.com.br/MLB-1#searchVariation=MLB9&wid=MLB3261807123",
+            SelectionMacros.stripTrackers(
+                "https://produto.mercadolivre.com.br/MLB-1#polycard_client=search&searchVariation=MLB9&wid=MLB3261807123" +
+                    "&position=20&search_layout=grid&tracking_id=a8b42ab2-fdd2-4bec-8406-b3bcc19fc4d6",
+                on,
+            ),
+        )
+        // Names every site is tracked with, beside a query that is cleaned as ever.
+        assertEquals(
+            "https://example.com/a?id=7#tab=2",
+            SelectionMacros.stripTrackers("https://example.com/a?id=7&fbclid=1#utm_source=x&tab=2&UTM_Medium=y", on),
+        )
+        // One site's names stay on every other, and what it takes from a query stays after the #.
+        assertNull(SelectionMacros.stripTrackers("https://example.com/a#reco_id=1&position=3", on))
+        assertNull(SelectionMacros.stripTrackers("https://medium.com/a#source=hp", on))
+        assertNull(SelectionMacros.stripTrackers("https://x.com/u/status/1#lang=en", on))
+    }
+
+    @Test
+    fun `the user's own names come off after the hash too, and strict never reaches it (#1470)`() {
+        val on = LinkCleaning(listOf("abc_*", "ZZ", "token"), setOf(LinkRewrite.FRAGMENT_TRACKERS))
+        assertEquals("https://example.com/a#tab=2", SelectionMacros.stripTrackers("https://example.com/a#abc_k=1&tab=2&zz=3", on))
+        assertNull(SelectionMacros.stripTrackers("https://example.com/a#zz=3&abc_k=1", on.copy(rewrites = emptySet())))
+        // A name that could be a secret is left even when it is on the user's list.
+        assertNull(SelectionMacros.stripTrackers("https://example.com/a#token=1&zz=3", on))
+        val strict = LinkCleaning(rewrites = setOf(LinkRewrite.STRICT, LinkRewrite.FRAGMENT_TRACKERS))
+        assertEquals("https://example.com/a#tab=2", SelectionMacros.stripTrackers("https://example.com/a?colour=red#tab=2", strict))
+    }
+
+    @Test
+    fun `sections, app pages, text links and keys after the hash are never changed (#1470)`() {
+        // Every name is the user's own here, which is as greedy as it gets.
+        val greedy = LinkCleaning(('a'..'z').map { "$it*" } + "_*", setOf(LinkRewrite.FRAGMENT_TRACKERS))
+        for (
+        link in listOf(
+            "https://example.com/a#top",
+            "https://example.com/a#utm_source",
+            "https://example.com/a#utm_source=",
+            "https://example.com/a#",
+            "https://example.com/a#/inbox?utm_source=x",
+            "https://example.com/a#!/page&utm_source=x",
+            "https://example.com/a#!utm_source=x",
+            "https://example.com/a#:~:text=utm_source=x",
+            "https://example.com/a#part=1:~:text=hello&utm_source=x",
+            "https://example.com/a#x?utm_source=y",
+            "https://example.com/a#top&utm_source=x",
+            "https://example.com/a#utm_source=x&&utm_medium=y",
+            "https://send.vis.ee/download/7aa7ae1e1b9f6e35/#4Dz1hKfEXtdZ9XBYwqzUsw",
+            "https://mega.nz/file/AbCdEfGh#1234abcdEFGHijklMNOPqrstUVWXyz_-12345678901",
+            "https://mega.nz/#!AbCdEfGh!1234abcdEFGHijklMNOP",
+            "https://privatebin.net/?926bdda997f89847#7GRBqvdzhWiXSTfYgdqW4xcfmC4CDeM9v5bSkZgb7oeX",
+            "https://send.bitwarden.com/#s4Y8cQ1HkUuZ/AbCdEfGhIjKlMnOpQrStUv",
+            "https://vault.bitwarden.com/#/send/s4Y8cQ1HkUuZ/AbCdEfGhIjKl",
+            "https://cryptpad.fr/pad/#/2/pad/edit/AbCdEfGhIjKlMnOpQrSt/",
+            "https://example.com/d#AbCdEfGhIjKlMnOpQrStUg==",
+            "https://example.com/d#AbCdEfGhIjKlMnOpQrStUvg=",
+        )
+        ) {
+            assertNull(link, SelectionMacros.stripTrackers(link, greedy))
+        }
+        // A secret, or a value long enough to be one, beside a tracker keeps the whole of it.
+        val on = LinkCleaning(rewrites = setOf(LinkRewrite.FRAGMENT_TRACKERS))
+        for (
+        link in listOf(
+            "https://example.com/cb#access_token=abc&utm_source=x",
+            "https://example.com/cb#utm_source=x&code=123",
+            "https://example.com/f#key=abc&utm_source=x",
+            "https://excalidraw.com/#room=0123456789abcdef0123,AbCdEfGhIjKlMnOpQrStUv&utm_source=x",
+            "https://example.com/f#doc=0123456789abcdefg&utm_source=x",
+        )
+        ) {
+            assertNull(link, SelectionMacros.stripTrackers(link, on))
+        }
+    }
+
+    @Test
     fun `remove trackers keeps the link's own shape and only offers itself when there is something to take`() {
         assertEquals(
             "example.com/watch?v=abc#t",

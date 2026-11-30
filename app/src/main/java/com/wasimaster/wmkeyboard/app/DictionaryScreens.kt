@@ -3101,6 +3101,10 @@ private val LinkRewriteRows = listOf(
         R.string.clipboard_link_readable_info,
     ),
     LinkRewriteRow(
+        LinkRewrite.FRAGMENT_TRACKERS, R.string.clipboard_link_fragment_title, R.string.clipboard_link_fragment_subtitle,
+        R.string.clipboard_link_fragment_info, SettingLevel.ADVANCED,
+    ),
+    LinkRewriteRow(
         LinkRewrite.KNOWN_PAGES, R.string.clipboard_link_known_pages_title, R.string.clipboard_link_known_pages_subtitle,
         R.string.clipboard_link_known_pages_info,
     ),

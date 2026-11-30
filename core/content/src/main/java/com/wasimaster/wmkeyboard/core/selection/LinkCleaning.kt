@@ -52,6 +52,15 @@ enum class LinkRewrite {
      * and cannot hide anything.
      */
     READABLE,
+
+    /**
+     * Known trackers come off the part after the `#` too (#1470). Mercado
+     * Libre writes its own there: `…/p/MLM1#reco_id=1&c_uid=2`. Only when all
+     * of that part is `name=value` pairs, and never when one could be a
+     * secret: what follows a `#` is also where a page section, an app's own
+     * page and the key to an encrypted file are written.
+     */
+    FRAGMENT_TRACKERS,
     ;
 
     companion object {
