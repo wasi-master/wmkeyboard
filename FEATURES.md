@@ -1704,6 +1704,11 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Add to offline GIFs — Saves a Wikimedia Commons GIF once, in a Saved GIFs pack in the Offline grid, with its title, author, licence and page; the same row removes it (#1640)
     - Only where copies are plainly allowed — `GifSaving` leaves out KLIPY and GIPHY, whose developer rules forbid keeping copies, and sources that don't clearly say
   - Add favourites to offline GIFs — Does the same for each new Commons favourite; off by default, waits for data saving, and never removes anything (#1640)
+  - GIFs from videos: Share a video to `Add to My GIFs`, or pick videos with Import on the Offline GIF packs screen; each becomes a GIF in My GIFs, made on the phone in every build (#1652)
+    - Part picker: Start and length with a still of the first frame, up to 10 s; says what is left out before anything is made
+    - Bounded size: 10 frames a second, 480 px at most, and `VideoGifLimits.MAX_PIXELS` over all frames, so longer clips get smaller frames and no file passes about 12 MB
+    - One frame at a time: `MediaCodec` planes to `YuvScaler` (averaged, turned, BT.601/709/2020, approximate HDR to SDR) to the streaming `GifEncoder`; `FramePicker` keeps the timing for any frame rate. Sources up to 4K, or 1080p where `DeviceMemory.tight`
+    - Nothing half done: Runs on `BackgroundTasks`, now with `cancel`; the GIF is built in a file with no name, and `OfflineGifPacks.addGif` lists it only once it is whole. A shared video's window stays open until then, and the job stops if it goes, since the video is only lent to that window
   - Content filter `uncommon` — Off/Low/Medium/High mapped onto each provider's own rating; Medium default. Shared with stickers.
   - 30-file media cache `uncommon` — Re-picking the same GIF skips the download; older files pruned on every write.
 - **Sticker tool** — Same two providers plus a local tab for the user's own packs.

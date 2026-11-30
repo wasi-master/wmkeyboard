@@ -250,15 +250,54 @@
     <string name="offline_import_storage_title">Import downloaded files</string>
     <string name="offline_import_storage_subtitle">Language packs, interface languages, feature libraries, voice and AI models, text recognition data and GIF packs, fetched on another device</string>
     <string name="offline_gifs_group">Offline GIF packs</string>
-    <string name="offline_gifs_info">GIF packs kept on the phone and shown under Offline in the GIF panel. They need no internet and no API key. A pack can be one of CleverKeys\' offline GIF packs (the Discord community packs carry animated GIFs; the thumbnail packs hold only still previews and are not imported), or your own GIF and WebP files: import a zip of them and it becomes a pack named after the zip, with each folder in it as a category. GIF files picked on their own join a pack called My GIFs. GIFs you add from the GIF panel go into a pack called Saved GIFs.</string>
+    <string name="offline_gifs_info">GIF packs kept on the phone and shown under Offline in the GIF panel. They need no internet and no API key. A pack can be one of CleverKeys\' offline GIF packs (the Discord community packs carry animated GIFs; the thumbnail packs hold only still previews and are not imported), or your own GIF and WebP files: import a zip of them and it becomes a pack named after the zip, with each folder in it as a category. GIF files picked on their own join a pack called My GIFs. So do GIFs made from videos: pick a video here, or share one and choose Add to My GIFs. GIFs you add from the GIF panel go into a pack called Saved GIFs.</string>
     <plurals name="offline_gifs_pack_detail">
         <item quantity="one">%1$d GIF, %2$s</item>
         <item quantity="other">%1$d GIFs, %2$s</item>
     </plurals>
     <string name="offline_gifs_delete_desc">Delete %1$s</string>
     <string name="offline_gifs_import_title">Add GIF packs</string>
-    <string name="offline_gifs_import_subtitle">A CleverKeys pack, a zip of your own GIFs, or GIF files</string>
+    <string name="offline_gifs_import_subtitle">A CleverKeys pack, a zip of your own GIFs, GIF files, or videos to turn into GIFs</string>
     <string name="offline_gifs_link_label">CleverKeys offline GIF packs</string>
+    <!-- The entry in other apps' share sheets for a video. My GIFs is offline_gifs_own_pack_name. -->
+    <string name="video_gif_share_label">Add to My GIFs</string>
+    <string name="video_gif_title">Make a GIF from this video</string>
+    <string name="video_gif_reading">Reading the video</string>
+    <!-- %1$s: a time in the video, such as 0:03.5 -->
+    <string name="video_gif_start">Starts at %1$s</string>
+    <!-- Buttons that move the start. %1$s: a number of seconds, such as 0.5 -->
+    <string name="video_gif_earlier">%1$s s earlier</string>
+    <string name="video_gif_later">%1$s s later</string>
+    <!-- %1$s: a number of seconds, such as 4.5 -->
+    <string name="video_gif_length">Length: %1$s s</string>
+    <string name="video_gif_used_whole">The whole video will be used.</string>
+    <!-- Three times: where the part starts, where it ends, and how long the whole video is. -->
+    <string name="video_gif_used_part">Only %1$s to %2$s of this %3$s video will be used. The rest won\'t be in the GIF.</string>
+    <!-- %1$s: a number of seconds, such as 10 -->
+    <string name="video_gif_used_unknown">This video doesn\'t say how long it is, so the GIF can only be made from its start. Only the first %1$s s will be used. Anything after that won\'t be in the GIF.</string>
+    <!-- %1$d × %2$d: width and height. %3$d: frames a second. %4$s: a file size. -->
+    <string name="video_gif_result">The GIF will be %1$d × %2$d, with %3$d frames a second and no sound. Its file will be smaller than %4$s.</string>
+    <string name="video_gif_name_label">Name</string>
+    <string name="video_gif_name_hint">Search finds the GIF by these words</string>
+    <string name="video_gif_make">Make GIF</string>
+    <string name="video_gif_task_title">Making a GIF</string>
+    <string name="video_gif_working">If you hide this, the GIF is still made. To see how it\'s going or cancel it, open the Offline GIF packs screen.</string>
+    <string name="video_gif_working_shared">This window stays open until the GIF is done, because WM Keyboard may only use the shared video while it\'s open. You can switch to another app. If Android closes this window first, nothing is added.</string>
+    <string name="video_gif_working_more">The next video comes after this one.</string>
+    <string name="video_gif_hide">Hide</string>
+    <string name="video_gif_busy_title">Still making another GIF</string>
+    <string name="video_gif_busy">You can make one from this video when that one is done.</string>
+    <string name="video_gif_cancel_other">Cancel the other GIF</string>
+    <!-- %1$s: the pack's name, My GIFs -->
+    <string name="video_gif_done">The GIF was added to %1$s, in your offline GIF packs.</string>
+    <string name="video_gif_error_unreadable">No GIF was made, because the video couldn\'t be opened or read. It may be damaged or protected. If it came from another app, save it to the phone, then import it on the Offline GIF packs screen.</string>
+    <string name="video_gif_error_no_video">No GIF was made, because this file has no video in it.</string>
+    <string name="video_gif_error_protected">No GIF was made, because this video is copy-protected.</string>
+    <string name="video_gif_error_no_decoder">No GIF was made, because this phone can\'t play this kind of video.</string>
+    <string name="video_gif_error_too_large">No GIF was made, because this video\'s picture is too large for this phone to convert. Try a copy with a lower resolution.</string>
+    <string name="video_gif_error_no_space">No GIF was made, because there isn\'t enough free space.</string>
+    <string name="video_gif_error_no_memory">No GIF was made, because the phone ran out of memory. Close some apps, then try again.</string>
+    <string name="video_gif_error_not_saved">The GIF couldn\'t be made or saved, so nothing was added. Check that there\'s enough free space, then try again.</string>
     <string name="storage_gif_packs_title">GIF packs</string>
     <string name="storage_yomichan_title">Imported dictionaries</string>
     <string name="storage_yomichan_subtitle">Yomichan and Yomitan dictionaries you imported for the Dictionary tool and Look up</string>

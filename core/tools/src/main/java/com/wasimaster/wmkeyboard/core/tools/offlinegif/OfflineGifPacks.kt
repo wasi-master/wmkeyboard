@@ -38,7 +38,8 @@ import kotlinx.serialization.json.jsonPrimitive
  * pick of loose files, of plain `.gif` and animated `.webp` files. It gets a
  * `pack.db` of the same schema written here, the words of each file name as
  * its search text, and each sub-folder as a category. Every file keeps its
- * own extension, so a GIF is sent as `image/gif`.
+ * own extension, so a GIF is sent as `image/gif`. A GIF made from a video
+ * joins such a pack one at a time ([addGif]).
  *
  * One pack is the keyboard's own ([SAVED_PACK_ID]): the online GIFs saved from
  * the panel's long-press menu or with a favourite (#1640). It is kept in the
@@ -123,12 +124,33 @@ object OfflineGifPacks {
     fun attach(filesDir: File) {
         val next = File(filesDir, DIR_NAME)
         if (next == root) return
-        root = next
-        cached = null
-        saved = null
         synchronized(databases) {
+            if (next == root) return
+            // Before anything can be added: every add attaches first, and waits here.
+            removeCutShort(next)
+            root = next
+            cached = null
+            saved = null
             databases.values.forEach { it.close() }
             databases.clear()
+        }
+    }
+
+    /**
+     * Deletes what adding a single GIF left half done when the app was closed
+     * in the middle of it. A folder that isn't a pack yet starts with a dot,
+     * which no pack's id can ([PACK_ID]), so a pack from "cats.new.part.zip"
+     * is not taken for one.
+     */
+    private fun removeCutShort(base: File) {
+        for (dir in base.listFiles().orEmpty()) {
+            if (!dir.isDirectory) continue
+            if (dir.name.startsWith('.') && dir.name.endsWith(NEW_PACK_SUFFIX)) {
+                dir.deleteRecursively()
+            } else {
+                File(dir, PENDING_PICTURE).delete()
+                File(dir, "$MANIFEST.part").delete()
+            }
         }
     }
 
@@ -330,6 +352,93 @@ object OfflineGifPacks {
             if (!adding) dir.deleteRecursively() else if (!finished) written.forEach { it.delete() }
         }
     }
+
+    /**
+     * A finished GIF for [addGif]. [title] gives its search words, and [write]
+     * writes the whole file, which is [bytes] long.
+     */
+    class NewGif(val title: String, val bytes: Long, val durationMs: Int, val write: (OutputStream) -> Unit)
+
+    /**
+     * Adds [gif] to the pack of the user's own kept as [id], which is made,
+     * called [name], when there is none yet (#1652).
+     *
+     * All of it or none: the file is written under another name and takes its
+     * place inside the database's own transaction, so a GIF is listed only
+     * once its whole file is there. If writing or the database fails, or
+     * [NewGif.write] throws to stop it, nothing is added and what the pack had
+     * is as it was. Throws an [IOException] or [SQLException] when it fails,
+     * and whatever [NewGif.write] does.
+     */
+    @Synchronized
+    fun addGif(filesDir: File, id: String, name: String, gif: NewGif): ImportResult {
+        attach(filesDir)
+        val base = root!!.apply { mkdirs() }
+        if (!PACK_ID.matches(id) || id == SAVED_PACK_ID) return ImportResult.NotAPack
+        if (StatFs(base.path).availableBytes < gif.bytes + SPACE_MARGIN_BYTES) return ImportResult.NoSpace
+        close(id)
+        val target = File(base, id)
+        // The database alone says there is a pack: a lost manifest is written again here.
+        val adding = File(target, DATABASE).isFile
+        val dir = if (adding) target else File(base, ".$id$NEW_PACK_SUFFIX").apply { deleteRecursively(); mkdirs() }
+        val pending = File(dir, PENDING_PICTURE)
+        val nextManifest = File(dir, "$MANIFEST.part")
+        var placed: File? = null
+        var listed = false
+        try {
+            writeSynced(pending, gif.write)
+            if (pending.length() != gif.bytes || pictureType(pending) != "gif") return ImportResult.NoPictures
+            val size = sizeOf(pending) ?: return ImportResult.NoPictures
+            SQLiteDatabase.openOrCreateDatabase(File(dir, DATABASE).path, null, keepBroken).use { db ->
+                db.beginTransaction()
+                try {
+                    createTables(db)
+                    val gifId = numberFrom(db, "SELECT COALESCE(MAX(gif_id), 0) FROM gifs") + 1
+                    db.execSQL(
+                        "INSERT INTO gifs (gif_id, width, height, duration_ms, file_size, search_text) VALUES (?, ?, ?, ?, ?, ?)",
+                        arrayOf<Any>(gifId, size.first, size.second, gif.durationMs, gif.bytes, searchWords(gif.title)),
+                    )
+                    val total = numberFrom(db, "SELECT COUNT(*) FROM gifs")
+                    val manifest = mapOf(
+                        "pack_id" to JsonPrimitive(id),
+                        "name" to JsonPrimitive(name),
+                        "gif_count" to JsonPrimitive(total),
+                        "own" to JsonPrimitive(true),
+                    )
+                    writeSynced(nextManifest) { it.write(JsonObject(manifest).toString().encodeToByteArray()) }
+                    // An add or import cut short may have left a file here, as either type.
+                    IMAGE_EXTENSIONS.forEach { fullFile(dir, gifId, it).delete() }
+                    val picture = fullFile(dir, gifId, "gif")
+                    picture.parentFile?.mkdirs()
+                    placed = picture
+                    move(pending, picture)
+                    db.setTransactionSuccessful()
+                } finally {
+                    db.endTransaction()
+                }
+                // Committed, so from here on the file stays.
+                listed = true
+            }
+            if (adding) {
+                // Only the count and the name are at stake now, and the next add puts them right.
+                nextManifest.renameTo(File(dir, MANIFEST))
+            } else {
+                move(nextManifest, File(dir, MANIFEST))
+                target.deleteRecursively()
+                move(dir, target)
+            }
+            return ImportResult.Imported(readPack(target) ?: throw IOException("the pack cannot be read"), added = 1)
+        } finally {
+            pending.delete()
+            nextManifest.delete()
+            if (!listed) placed?.delete()
+            if (!adding) dir.deleteRecursively()
+            cached = null
+        }
+    }
+
+    private fun numberFrom(db: SQLiteDatabase, query: String): Long =
+        db.rawQuery(query, null).use { if (it.moveToFirst()) it.getLong(0) else 0L }
 
     /** CleverKeys' three tables, with the columns its packs have. */
     private fun createTables(db: SQLiteDatabase) {
@@ -799,6 +908,9 @@ object OfflineGifPacks {
 
     /** Where a GIF being saved is written before it has its place. */
     private const val PENDING_PICTURE = "picture.part"
+
+    /** How the name of the folder [addGif] makes a new pack in ends. */
+    private const val NEW_PACK_SUFFIX = ".new.part"
     private const val GIF_ID_BYTES = 6
     private const val TYPE_BYTES = 12
 

@@ -1,13 +1,16 @@
 package com.wasimaster.wmkeyboard.app
 
 import android.content.Context
+import android.net.Uri
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Delete
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -18,7 +21,10 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.wasimaster.wmkeyboard.R
+import com.wasimaster.wmkeyboard.common.R as CommonR
 import com.wasimaster.wmkeyboard.core.netlog.OfflineBuild
+import com.wasimaster.wmkeyboard.core.notify.BackgroundTasks
+import com.wasimaster.wmkeyboard.core.notify.TaskState
 import com.wasimaster.wmkeyboard.core.settings.SettingsDefaults
 import com.wasimaster.wmkeyboard.core.settings.SettingsRepository
 import com.wasimaster.wmkeyboard.core.tools.GifCollections
@@ -33,13 +39,22 @@ import kotlinx.coroutines.withContext
  * of the user's own GIF and WebP files, which the panel offers under
  * **Offline** with no network and no API key. Each pack installed has a
  * Delete; the row under them fetches more (in the browser) and imports them,
- * a zip of pictures or loose pictures included.
+ * a zip of pictures or loose pictures included. Videos picked there become
+ * GIFs ([VideoGifFlow]). While one is being made, however it was started, it
+ * has a row here with a Cancel.
  */
 @Composable
 internal fun OfflineGifPacksGroup() {
     val context = LocalContext.current
     OfflineGifPacks.attach(context.filesDir)
     var packs by remember { mutableStateOf(OfflineGifPacks.packs()) }
+    var videos by remember { mutableStateOf<List<Uri>>(emptyList()) }
+    val task = rememberTaskState(VideoGifs.TASK)
+    val making = task as? TaskState.Running
+    LaunchedEffect(making == null) {
+        // One that was being made can have added a GIF since.
+        if (making == null) packs = OfflineGifPacks.packs()
+    }
     SettingsGroup(
         stringResource(R.string.offline_gifs_group),
         info = stringResource(R.string.offline_gifs_info),
@@ -78,6 +93,18 @@ internal fun OfflineGifPacksGroup() {
                 )
             }
         }
+        item(visible = making != null, key = "task:${VideoGifs.TASK}", waitsOnSetting = false) {
+            WmRow(
+                title = stringResource(R.string.video_gif_task_title),
+                supporting = { VideoGifProgress(making, Modifier.padding(top = 8.dp)) },
+                trailing = {
+                    TextButton(onClick = { BackgroundTasks.cancel(VideoGifs.TASK) }) {
+                        Text(stringResource(CommonR.string.common_cancel))
+                    }
+                },
+                modifier = Modifier.padding(horizontal = 4.dp),
+            )
+        }
         item {
             OfflineImportRow(
                 title = stringResource(R.string.offline_gifs_import_title),
@@ -86,9 +113,16 @@ internal fun OfflineGifPacksGroup() {
                     OfflineLink(stringResource(R.string.offline_gifs_link_label), OfflineGifPacks.PACKS_PAGE, page = true),
                 ),
                 gifPictures = true,
+                onVideos = { videos = it },
                 onImported = { packs = OfflineGifPacks.packs() },
             )
         }
+    }
+    if (videos.isNotEmpty()) {
+        VideoGifFlow(videos) { videos = emptyList() }
+    } else if (task is TaskState.Ended) {
+        // Its window was hidden or gone before it ended.
+        VideoGifMessage(task.message) { BackgroundTasks.dismiss(VideoGifs.TASK) }
     }
 }
 

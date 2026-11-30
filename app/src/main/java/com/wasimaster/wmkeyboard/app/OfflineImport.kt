@@ -993,8 +993,8 @@ object OfflineImport {
     private fun packNameOf(zipName: String): String =
         zipName.substringBeforeLast('.').replace('_', ' ').trim().ifEmpty { zipName }
 
-    /** Where loose pictures picked on the GIF pack screen gather. */
-    private const val OWN_GIFS_ID = "picked-gifs"
+    /** Where loose pictures picked on the GIF pack screen gather, and GIFs made from videos ([VideoGifs]). */
+    internal const val OWN_GIFS_ID = "picked-gifs"
 
     /**
      * Runs one install, turning whatever it throws into a line of the report.

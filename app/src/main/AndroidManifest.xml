@@ -1092,6 +1092,31 @@
             </intent-filter>
         </activity-alias>
 
+        <!-- "Add to My GIFs" in other apps' share sheets (#1652): one video,
+             which becomes a GIF in the user's own offline pack once they have
+             picked the part to use. It takes videos only, one at a time. What
+             else the app offers for a shared video (Send to computer, Send
+             with WM Keyboard) is there as before. Never rename the alias,
+             share targets are remembered by component name. -->
+        <activity
+            android:name="com.wasimaster.wmkeyboard.app.VideoGifShareActivity"
+            android:enableOnBackInvokedCallback="true"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity=""
+            android:theme="@style/Theme.WMKeyboard.Import" />
+        <activity-alias
+            android:name="com.wasimaster.wmkeyboard.app.VideoGifShareAlias"
+            android:exported="true"
+            android:label="@string/video_gif_share_label"
+            android:targetActivity="com.wasimaster.wmkeyboard.app.VideoGifShareActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="video/*" />
+            </intent-filter>
+        </activity-alias>
+
         <activity
             android:name="com.wasimaster.wmkeyboard.app.ImportLinkActivity"
             android:enableOnBackInvokedCallback="true"

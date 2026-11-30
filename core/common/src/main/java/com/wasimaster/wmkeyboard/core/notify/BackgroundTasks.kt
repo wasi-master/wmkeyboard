@@ -4,9 +4,13 @@ import android.app.PendingIntent
 import android.content.Context
 import android.os.SystemClock
 import androidx.core.app.NotificationCompat
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -66,6 +70,9 @@ object BackgroundTasks {
     /** Every job running or ended and not yet seen, by key. */
     val all: StateFlow<Map<String, TaskState>> = states.asStateFlow()
 
+    /** The coroutine each job runs in, for [cancel]. */
+    private val jobs = ConcurrentHashMap<String, Job>()
+
     /** Whether the job under [key] is running now. */
     fun isRunning(key: String): Boolean = states.value[key] is TaskState.Running
 
@@ -103,6 +110,11 @@ object BackgroundTasks {
      * returns whether it started. [title] names the job in the shade ("Saving
      * downloaded files"). An exception [work] throws ends the job as a failure
      * with [failure] as its message.
+     *
+     * A job [cancel] stops has no ending to show: it leaves [all], and its
+     * notification goes. [release] runs once a job that started is over,
+     * however it ended and even when it was cancelled before [work] began, so
+     * it is where a file opened for the job is closed.
      */
     fun start(
         context: Context,
@@ -110,6 +122,7 @@ object BackgroundTasks {
         title: String,
         failure: String,
         work: suspend (Progress) -> Outcome,
+        release: () -> Unit = {},
     ): Boolean {
         val app = context.applicationContext
         val first = TaskState.Running(0, 0, null)
@@ -121,7 +134,9 @@ object BackgroundTasks {
         }
         if (!started) return false
         postRunning(app, key, title, first)
-        scope.launch {
+        val ended = AtomicBoolean(false)
+        // Not running until it is in [jobs], so no cancel can miss it.
+        val job = scope.launch(start = CoroutineStart.LAZY) {
             val outcome = try {
                 work(Progress(app, key, title))
             } catch (e: CancellationException) {
@@ -129,10 +144,31 @@ object BackgroundTasks {
             } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
                 Outcome(failure, ok = false)
             }
+            // Work that got to its end says so, even if a cancel came too late to stop it.
+            ended.set(true)
             states.update { it + (key to TaskState.Ended(outcome.message, outcome.ok)) }
             postEnded(app, key, title, outcome)
         }
+        jobs[key] = job
+        job.invokeOnCompletion {
+            jobs.remove(key, job)
+            runCatching { release() }
+            if (!ended.get()) {
+                states.update { it - key }
+                WmNotifications.cancel(app, idFor(key))
+            }
+        }
+        job.start()
         return true
+    }
+
+    /**
+     * Asks the job under [key] to stop, if one is running. It stops where its
+     * work next checks, so it can still show as running for a moment after.
+     * Work that never checks carries on to its end.
+     */
+    fun cancel(key: String) {
+        jobs[key]?.cancel()
     }
 
     /**

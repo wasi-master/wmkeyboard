@@ -93,10 +93,12 @@ internal fun OfflineImportRow(
     linksNote: String? = null,
     /** The GIF pack screen's row: zips and loose files of GIF and WebP pictures make packs ([OfflineImport.run]). */
     gifPictures: Boolean = false,
+    /** Takes the videos among the files picked, which then are not imported. See [rememberOfflineImport]. */
+    onVideos: ((List<Uri>) -> Unit)? = null,
     onImported: () -> Unit = {},
 ) {
     var showLinks by remember { mutableStateOf(false) }
-    val runner = rememberOfflineImport(wordlistSize, onImported, gifPictures = gifPictures)
+    val runner = rememberOfflineImport(wordlistSize, onImported, gifPictures = gifPictures, onVideos = onVideos)
     WmRow(
         title = title,
         supporting = { Text(subtitle) },
@@ -137,26 +139,44 @@ private class WordlistChoice(
     val answer: CompletableDeferred<DictionaryEntry?>,
 )
 
+/**
+ * [onVideos], when given, gets the videos among the files ([VideoGifs]). They
+ * are left out of the import, so they are never copied, and it gets them once
+ * the other files are imported and their report is closed.
+ */
 @Composable
 internal fun rememberOfflineImport(
     wordlistSize: DictionaryCatalog.DictionarySize = DictionaryCatalog.DictionarySize.LARGE,
     onImported: () -> Unit = {},
     onReportDismissed: () -> Unit = {},
     gifPictures: Boolean = false,
+    onVideos: ((List<Uri>) -> Unit)? = null,
 ): OfflineImportRunner {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var working by remember { mutableStateOf<String?>(null) }
     var report by remember { mutableStateOf<List<OfflineImport.Outcome>?>(null) }
     var choice by remember { mutableStateOf<WordlistChoice?>(null) }
+    var waitingVideos by remember { mutableStateOf<List<Uri>>(emptyList()) }
     val install: (List<Uri>) -> Unit = install@{ uris ->
         if (uris.isEmpty()) return@install
         PickerPlaces.remember(context, PickerPlaces.OFFLINE_IMPORT, uris.first())
         working = ""
         scope.launch {
+            val videos = if (onVideos == null) {
+                emptyList<Uri>()
+            } else {
+                withContext(Dispatchers.IO) { uris.filter { VideoGifs.isVideo(context, it) } }
+            }
+            val files = uris.filterNot { it in videos }
+            if (files.isEmpty()) {
+                working = null
+                onVideos?.invoke(videos)
+                return@launch
+            }
             val outcomes = withContext(Dispatchers.IO) {
                 OfflineImport.run(
-                    context.applicationContext, uris, wordlistSize,
+                    context.applicationContext, files, wordlistSize,
                     choose = { langId, options ->
                         val answer = CompletableDeferred<DictionaryEntry?>()
                         withContext(Dispatchers.Main) { choice = WordlistChoice(langId, options, answer) }
@@ -169,6 +189,7 @@ internal fun rememberOfflineImport(
             }
             working = null
             report = outcomes
+            waitingVideos = videos
             if (outcomes.any { it.ok }) onImported()
         }
     }
@@ -185,6 +206,8 @@ internal fun rememberOfflineImport(
     report?.let {
         OfflineImportReport(it) {
             report = null
+            if (waitingVideos.isNotEmpty()) onVideos?.invoke(waitingVideos)
+            waitingVideos = emptyList()
             onReportDismissed()
         }
     }

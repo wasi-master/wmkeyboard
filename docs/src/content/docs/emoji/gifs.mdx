@@ -88,12 +88,40 @@ Only the **Discord community** packs (about 100 MB each, around 900 animated GIF
 
 ### Your own GIFs
 
-A pack can also be your own pictures, with nothing to convert first. On the Offline GIF packs screen press **Import** and pick either of these:
+A pack can also be your own pictures. On the Offline GIF packs screen press **Import** and pick any of these:
 
 - **A zip of `.gif` or animated `.webp` files.** It becomes a pack named after the zip (`Funny reactions.zip` is the pack Funny reactions). Each folder in the zip becomes a category chip, and each file's name gives the words a search finds it by: `cat_dance.gif` comes up for "cat" and for "dance". Other files in the zip are passed over. Importing a zip with the same name again replaces its pack.
 - **GIF or WebP files on their own.** Pick as many as you like at once. They join a pack called **My GIFs**, and every later pick adds to it.
+- **Videos**, such as MP4s. Each one becomes a GIF in **My GIFs**. See [GIFs from your videos](#gifs-from-your-videos).
 
 A GIF is sent as a GIF (`image/gif`) and a WebP as a WebP, each the file you imported. A file that does not open as a picture is left out, and the report says how many were added. A zip of nothing but `.gif` files opened from a file manager or a chat app is offered as a GIF pack too. A zip of WebP pictures opened that way is not, since sticker packs come as those; import it from the Offline GIF packs screen instead.
+
+### GIFs from your videos
+
+You can turn a video into a GIF in two ways:
+
+- **Share it.** In another app, share one video and choose **Add to My GIFs**. Any other WM Keyboard choices you had for sharing a video, such as Send with WM Keyboard, are still there and work as before.
+- **Import it.** On the Offline GIF packs screen press **Import** and pick one or more videos. They're converted one at a time, after any other files you picked. Videos inside a zip aren't converted.
+
+Before anything is made, you choose what goes into the GIF:
+
+- **The part to use.** A GIF can be up to 10 seconds long. If the video is longer, choose where the GIF starts and how long it is. You'll see the frame it starts on if the phone can show it. Below the sliders, it says which part will be used and that the rest won't be in the GIF. A shorter video is used whole unless you choose a shorter part. Some videos don't say how long they are. For those, only the start can be used, and you're told so first.
+- **The name.** Search finds the GIF by these words. It starts as the video's file name.
+
+The GIF has no sound and 10 frames a second. Its longest side is up to 480 pixels, and a small video is never enlarged. A GIF stores every frame whole, so its file is much bigger than the same clip as a video. To keep it small enough to send, longer clips get smaller frames. Five seconds of a widescreen video comes out at 480 × 270, and 10 seconds at 377 × 212. Before you start, you'll see the size of the picture and a limit the file will stay under, which is never more than about 12 MB. WM Keyboard doesn't limit the size of the GIFs you send, but some chat apps do. Colours in a GIF are simpler than in a video, and HDR videos are converted to ordinary colours.
+
+While the GIF is being made, its window and the Offline GIF packs screen both show how it's going and have a **Cancel** button. You can switch to another app. If you imported the video, you can also hide the window, unless there are more videos to come. If you shared it, the window stays open until the GIF is done, because WM Keyboard may only use a shared video while that window is open. If Android closes the window first, the GIF stops. There's a notification too, if you let WM Keyboard send them. Only one GIF is made at a time. If Android closes WM Keyboard, the GIF stops. The GIF is added to My GIFs only once it's finished. If you cancel it, it fails or the app closes first, nothing is added and the temporary file is deleted.
+
+Your video isn't changed, copied or uploaded. It's converted on the phone, with no download and no new permission, in every version of WM Keyboard, including the F-Droid and offline ones. WM Keyboard opens the video briefly to read its details and show the starting frame. It opens it again when you tap **Make GIF**, and closes it when the GIF is done or stops.
+
+If a video can't be used, WM Keyboard tells you why and nothing is added:
+
+- **It can't be opened or read.** It may be damaged or protected, or the app you shared it from may not let other apps read it. Try saving it to the phone first, then importing it. WM Keyboard doesn't accept its own files from a share, so import those too.
+- **It has no video in it**, only sound.
+- **It's copy-protected.**
+- **The phone can't play that kind of video.** Most phones play MP4, MOV, 3GP, WebM and MKV files, but it depends on how the video was made.
+- **Its picture is too large.** Videos up to 4K work, or up to 1080p on a phone that's short of memory.
+- **There isn't enough free space.** WM Keyboard checks that there's room for the GIF's largest possible size twice over, because a temporary copy is kept until it's added, plus 32 MB to spare. That's up to about 58 MB.
 
 ### Saving GIFs from the panel
 
@@ -173,7 +201,7 @@ You only need one working provider for the tool to work: a KLIPY or GIPHY key, C
   When a build carries a GIPHY key, everyone who hasn't added their own shares that one developer key, and GIPHY caps how many requests it answers an hour. Once the cap is reached, the panel says so and offers **Add your own key**, which opens GIPHY's page in the provider list. A free key of your own from `developers.giphy.com` has its own limit, so GIPHY works again straight away. **Retry** sits beside it for when the cap resets.
 - **Wikimedia Commons** needs no key. Its GIFs are mostly educational rather than reactions. Add it again with an address to search another MediaWiki as well.
 - **GifCities** needs no key. See [GifCities](#gifcities).
-- **Offline GIF packs** is the packs you imported and the GIFs you [saved from the panel](#saving-gifs-from-the-panel). Its screen lists them, each with a Delete, and the row that imports more.
+- **Offline GIF packs** is the packs you imported, the GIFs you [made from videos](#gifs-from-your-videos) and the ones you [saved from the panel](#saving-gifs-from-the-panel). Its screen lists them, each with a Delete, and the row that imports more.
 
 **How to use them** decides the chip row:
 

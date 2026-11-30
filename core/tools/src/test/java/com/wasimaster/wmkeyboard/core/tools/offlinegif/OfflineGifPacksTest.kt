@@ -1,12 +1,16 @@
 package com.wasimaster.wmkeyboard.core.tools.offlinegif
 
+import android.database.SQLException
 import android.database.sqlite.SQLiteDatabase
 import com.wasimaster.wmkeyboard.core.tools.GifCredit
 import com.wasimaster.wmkeyboard.core.tools.GifItem
 import com.wasimaster.wmkeyboard.core.tools.GifSource
 import com.wasimaster.wmkeyboard.core.tools.offlinegif.OfflineGifPacks.SaveResult
 import java.io.File
+import java.io.IOException
+import java.io.OutputStream
 import java.util.Locale
+import java.util.concurrent.CancellationException
 import java.util.zip.ZipEntry
 import java.util.zip.ZipFile
 import java.util.zip.ZipOutputStream
@@ -15,6 +19,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -528,6 +533,173 @@ class OfflineGifPacksTest {
         }
         assertFalse(OfflineGifPacks.ownPackId(OfflineGifPacks.SAVED_PACK_ID) == OfflineGifPacks.SAVED_PACK_ID)
         assertEquals(setOf("commons:1"), OfflineGifPacks.savedKeys())
+        assertEquals(1, savedCount())
+    }
+
+    // ---- GIFs made from videos (#1652) ----
+
+    private val ownDir get() = File(filesDir, "gif_packs/picked-gifs")
+
+    private fun addGif(
+        title: String,
+        bytes: Long = tinyGif.size.toLong(),
+        id: String = "picked-gifs",
+        write: (OutputStream) -> Unit = { it.write(tinyGif) },
+    ) = OfflineGifPacks.addGif(filesDir, id, "My GIFs", OfflineGifPacks.NewGif(title, bytes, 1_200, write))
+
+    private fun pickGif(name: String) = OfflineGifPacks.importImages(
+        filesDir,
+        "picked-gifs",
+        "My GIFs",
+        listOf(OfflineGifPacks.ImageSource(name, tinyGif.size.toLong()) { tinyGif.inputStream() }),
+        append = true,
+    )
+
+    /** Every GIF listed, by its title, with its file there and whole. */
+    private fun listed() = OfflineGifPacks.search("", 10).map { item ->
+        assertEquals(tinyGif.toList(), File(java.net.URI(item.fullUrl)).readBytes().toList())
+        item.title
+    }
+
+    private fun ownFiles() = ownDir.walk().filter { it.isFile }.associate { it.name to it.readBytes().toList() }
+
+    @Test
+    fun `a made GIF joins the pictures that were picked, and they still join it`() {
+        pickGif("one.gif")
+        val result = addGif("VID_20261130 catJump") as OfflineGifPacks.ImportResult.Imported
+        assertEquals(1, result.added)
+        assertEquals(2, result.pack.gifCount)
+        restart()
+        val item = OfflineGifPacks.search("cat jump", 10).single()
+        assertEquals("image/gif", item.mime)
+        assertEquals(2f, item.aspectRatio)
+        assertEquals(1, (pickGif("three.gif") as OfflineGifPacks.ImportResult.Imported).added)
+        assertEquals(listOf("one", "vid 20261130 cat jump", "three"), listed())
+        assertEquals(3, OfflineGifPacks.packs().single().gifCount)
+        assertEquals(emptyList<File>(), leftovers())
+    }
+
+    @Test
+    fun `the first made GIF makes the pack`() {
+        val result = addGif("cat") as OfflineGifPacks.ImportResult.Imported
+        assertEquals("My GIFs", result.pack.name)
+        assertEquals(1, result.pack.gifCount)
+        restart()
+        assertEquals(listOf("cat"), listed())
+        assertEquals(emptyList<File>(), leftovers())
+        assertEquals(listOf("picked-gifs"), File(filesDir, "gif_packs").list()!!.toList())
+    }
+
+    @Test
+    fun `one cancelled halfway adds nothing`() {
+        fun cancelled() = assertThrows(CancellationException::class.java) {
+            addGif("cat") { out ->
+                out.write(tinyGif, 0, 10)
+                throw CancellationException()
+            }
+        }
+        cancelled()
+        assertFalse(OfflineGifPacks.hasPacks)
+        assertEquals(0, File(filesDir, "gif_packs").list()!!.size)
+
+        pickGif("one.gif")
+        OfflineGifPacks.releaseDatabases()
+        val before = ownFiles()
+        cancelled()
+        assertEquals(before, ownFiles())
+        assertEquals(listOf("one"), listed())
+    }
+
+    @Test
+    fun `one that is cut short or no GIF is refused`() {
+        pickGif("one.gif")
+        val none = OfflineGifPacks.ImportResult.NoPictures
+        assertEquals(none, addGif("cat", bytes = tinyGif.size + 1L))
+        assertEquals(none, addGif("cat", bytes = 20) { it.write(ByteArray(20)) })
+        assertEquals(none, addGif("cat", bytes = 0) {})
+        assertEquals(listOf("one"), listed())
+        assertEquals(1, OfflineGifPacks.packs().single().gifCount)
+        assertEquals(emptyList<File>(), leftovers())
+    }
+
+    @Test
+    fun `one there is no room for is not written at all`() {
+        pickGif("one.gif")
+        ShadowStatFs.registerStats(File(filesDir, "gif_packs"), 1_000_000, 10, 10)
+        assertEquals(OfflineGifPacks.ImportResult.NoSpace, addGif("cat") { throw IOException("written") })
+        assertEquals(listOf("one"), listed())
+    }
+
+    @Test
+    fun `one that cannot be finished leaves the pack as it was`() {
+        pickGif("one.gif")
+        // A folder, with something in it, where the new manifest has to be written.
+        val blocked = File(ownDir, "manifest.json.part/in the way").apply { mkdirs() }
+        assertThrows(IOException::class.java) { addGif("cat") }
+        assertEquals(1, File(ownDir, "full").walk().count { it.isFile })
+        assertFalse(File(ownDir, "picture.part").exists())
+        blocked.parentFile!!.deleteRecursively()
+        restart()
+        assertEquals(listOf("one"), listed())
+        assertEquals(1, OfflineGifPacks.packs().single().gifCount)
+        addGif("cat")
+        assertEquals(listOf("one", "cat"), listed())
+    }
+
+    @Test
+    fun `what is left when the app closes goes the next time it runs`() {
+        pickGif("one.gif")
+        OfflineGifPacks.releaseDatabases()
+        File(ownDir, "picture.part").writeText("half a GIF")
+        File(ownDir, "manifest.json.part").writeText("{")
+        File(filesDir, "gif_packs/.picked-gifs.new.part/full").mkdirs()
+        // A picture in the next GIF's place that was never listed.
+        File(ownDir, "full/000/000002.webp").writeText("half a picture")
+        restart()
+        assertEquals(emptyList<File>(), leftovers())
+        assertEquals(listOf("one"), listed())
+        addGif("cat")
+        assertEquals(listOf("one", "cat"), listed())
+        assertEquals("image/gif", OfflineGifPacks.search("cat", 10).single().mime)
+    }
+
+    @Test
+    fun `a pack named like an unfinished one stays`() {
+        val id = OfflineGifPacks.ownPackId("cats.new.part")
+        assertEquals("own-cats.new.part", id)
+        OfflineGifPacks.importImages(
+            filesDir, id, "cats.new.part",
+            listOf(OfflineGifPacks.ImageSource("one.gif", tinyGif.size.toLong()) { tinyGif.inputStream() }),
+        )
+        restart()
+        assertEquals(listOf(id), OfflineGifPacks.packs().map { it.id })
+        assertEquals(listOf("one"), listed())
+    }
+
+    @Test
+    fun `a pack whose manifest was lost gets it back, with its GIFs`() {
+        pickGif("one.gif")
+        assertTrue(File(ownDir, "manifest.json").delete())
+        restart()
+        assertFalse(OfflineGifPacks.hasPacks)
+        addGif("cat")
+        assertEquals(listOf("one", "cat"), listed())
+        assertEquals(2, OfflineGifPacks.packs().single().gifCount)
+    }
+
+    @Test
+    fun `adding never replaces a broken database, and never adds to the saved GIFs`() {
+        pickGif("one.gif")
+        OfflineGifPacks.releaseDatabases()
+        val broken = ByteArray(4096) { 7 }
+        File(ownDir, "pack.db").writeBytes(broken)
+        assertThrows(SQLException::class.java) { addGif("cat") }
+        assertEquals(broken.toList(), File(ownDir, "pack.db").readBytes().toList())
+        assertEquals(1, File(ownDir, "full").walk().count { it.isFile })
+
+        assertEquals(SaveResult.SAVED, save(online("1")))
+        assertEquals(OfflineGifPacks.ImportResult.NotAPack, addGif("cat", id = OfflineGifPacks.SAVED_PACK_ID))
+        assertEquals(OfflineGifPacks.ImportResult.NotAPack, addGif("cat", id = ".."))
         assertEquals(1, savedCount())
     }
 

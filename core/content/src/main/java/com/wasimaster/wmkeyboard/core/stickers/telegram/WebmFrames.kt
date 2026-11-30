@@ -6,8 +6,8 @@ import android.media.MediaCodec
 import android.media.MediaCodecInfo
 import android.media.MediaCodecList
 import android.media.MediaFormat
-import android.os.Build
 import com.wasimaster.wmkeyboard.core.engine.NativeEngine
+import com.wasimaster.wmkeyboard.core.media.isSoftwareCodec
 import java.io.Closeable
 
 /**
@@ -275,15 +275,8 @@ object WebmFrames {
             private fun decoderNames(mime: String): List<String> =
                 MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos
                     .filter { info -> !info.isEncoder && info.supportedTypes.any { it.equals(mime, ignoreCase = true) } }
-                    .sortedBy { if (isSoftware(it)) 0 else 1 }
+                    .sortedBy { if (isSoftwareCodec(it)) 0 else 1 }
                     .map { it.name }
-
-            private fun isSoftware(info: MediaCodecInfo): Boolean =
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    info.isSoftwareOnly
-                } else {
-                    info.name.startsWith("OMX.google.") || info.name.startsWith("c2.android.")
-                }
         }
     }
 
