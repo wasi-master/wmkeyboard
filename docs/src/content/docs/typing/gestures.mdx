@@ -268,6 +268,8 @@ The swipe has to be steeper than it is wide, so a leftward word swipe that drift
 
 **Holding delete clears words** (off by default) changes what the hold does, not what the swipe does. With it on, a delete key that stays still under your finger starts taking one whole word per repeat once **Time before a key repeats** has elapsed, instead of one letter. A single press is untouched and still deletes one character, so nothing you do quickly changes.
 
+Since 0.6.8 a hold can take letters first. **Letters before words** (0&nbsp;ms by default, up to 5&nbsp;seconds) appears while the setting is on. Set it to 1000&nbsp;ms, for example, and a held key deletes letters at the **Delete repeat interval** for a second, then changes to words. The time starts when the key starts to repeat. At 0 it takes words from the first repeat.
+
 Word clearing gets its own speed, **Word delete interval** (140&nbsp;ms by default, adjustable 60–500&nbsp;ms), which only appears while the setting is on. It is deliberately slower than **Delete repeat interval**: at the letter speed of 50&nbsp;ms a held key would empty a paragraph before you could lift your finger.
 
 The words come off exactly as a swipe step takes them, so the whitespace next to the cursor goes with the word beyond it, and a run of punctuation counts as a word of its own. Holding still stops on its own once there is nothing left to delete.
@@ -530,6 +532,7 @@ A printable table of every gesture on one page lives at [Gesture cheat sheet](/r
 | Swipe on forward delete | On |
 | Shift + Backspace deletes forward | Off |
 | Holding delete clears words | Off |
+| Letters before words | 0&nbsp;ms (0–5000&nbsp;ms) |
 | Word delete interval | 140&nbsp;ms (60–500&nbsp;ms) |
 | Volume keys move the cursor | Off |
 | Release the keys while audio plays | On |
@@ -547,7 +550,7 @@ A printable table of every gesture on one page lives at [Gesture cheat sheet](/r
 | Key with your hold actions *(Layout & size)* | Enter |
 | Hold actions *(Layout & size)* | None |
 
-Open the **Typing** tile in settings, or search "Gestures", "Delete keys" or "Volume keys". The last two rows live under Typing / Key press rather than Delete keys, and Word delete interval only appears while Holding delete clears words is on. Cursor speed and Cursor magnifier only appear while a swipe slot is set to Cursor. Swipe deletes, Show what you will delete and the two step distances only appear while Swipe to delete is on, and the two distances are one setting each: Words mode shows Word delete distance, Characters mode shows Character delete distance. The Gestures group's language-switching settings (Arrows on the spacebar, The spacebar shows, Spacebar text, Typing speed on the spacebar) are covered on [Switching languages](/languages/switching/#swiping-the-spacebar) instead of here. For the field-by-field breakdown see [Typing settings](/reference/settings/typing/).
+Open the **Typing** tile in settings, or search "Gestures", "Delete keys" or "Volume keys". The last two rows live under Typing / Key press rather than Delete keys, and Letters before words and Word delete interval only appear while Holding delete clears words is on. Cursor speed and Cursor magnifier only appear while a swipe slot is set to Cursor. Swipe deletes, Show what you will delete and the two step distances only appear while Swipe to delete is on, and the two distances are one setting each: Words mode shows Word delete distance, Characters mode shows Character delete distance. The Gestures group's language-switching settings (Arrows on the spacebar, The spacebar shows, Spacebar text, Typing speed on the spacebar) are covered on [Switching languages](/languages/switching/#swiping-the-spacebar) instead of here. For the field-by-field breakdown see [Typing settings](/reference/settings/typing/).
 
 ## Details & edge cases
 

@@ -1003,6 +1003,7 @@ private fun SearchStrings.keypressTimingRows(): List<SettingsSearchEntry> {
         row(R.string.keypress_multitap_timeout_title, R.string.keypress_multitap_timeout_subtitle),
         row(R.string.keypress_delete_repeat_title, R.string.keypress_delete_repeat_subtitle),
         row(R.string.keypress_hold_words_title, R.string.keypress_hold_words_subtitle),
+        row(R.string.keypress_letters_first_title, R.string.keypress_letters_first_subtitle),
         row(R.string.keypress_word_stops_punctuation_title, R.string.keypress_word_stops_punctuation_subtitle),
         row(R.string.keypress_word_stops_capitals_title, R.string.keypress_word_stops_capitals_subtitle),
         row(R.string.keypress_word_stops_digits_title, R.string.keypress_word_stops_digits_subtitle),

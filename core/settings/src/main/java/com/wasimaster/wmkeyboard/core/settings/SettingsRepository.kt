@@ -653,6 +653,11 @@ data class KeyRepeatSettings(
      */
     val wordDeleteMs: Int = 140,
     /**
+     * How long that hold takes letters, at [deleteMs], before it starts taking
+     * words (#1643), counted from its first repeat. 0 takes words from the first.
+     */
+    val lettersFirstMs: Int = 0,
+    /**
      * The spacebar, at half the cadence of backspace. A held space overshoots
      * in a way a held backspace does not: the extra spaces are invisible until
      * the word after them lands in the wrong place.
@@ -17309,6 +17314,7 @@ class SettingsRepository(private val context: Context) {
             deleteMs = p[KEY_REPEAT_DELETE] ?: p[KEY_REPEAT_INTERVAL]
                 ?: defaults.keyRepeat.deleteMs,
             wordDeleteMs = p[KEY_REPEAT_WORD_DELETE] ?: defaults.keyRepeat.wordDeleteMs,
+            lettersFirstMs = KeyRepeatPrefs.lettersFirst(p) ?: defaults.keyRepeat.lettersFirstMs,
             spaceMs = p[KEY_REPEAT_SPACE] ?: p[KEY_REPEAT_INTERVAL]
                 ?: defaults.keyRepeat.spaceMs,
             customKeyMs = p[KEY_REPEAT_CUSTOM] ?: defaults.keyRepeat.customKeyMs,
@@ -28610,6 +28616,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setWordDeleteRepeatIntervalMs(value: Int) =
         editPrefs { it[KEY_REPEAT_WORD_DELETE] = value.coerceIn(60, 500) }
+
+    suspend fun setDeleteLettersFirstMs(value: Int) =
+        editPrefs { KeyRepeatPrefs.setLettersFirst(it, value) }
 
     suspend fun setSpaceRepeatIntervalMs(value: Int) =
         editPrefs { it[KEY_REPEAT_SPACE] = value.coerceIn(20, 200) }

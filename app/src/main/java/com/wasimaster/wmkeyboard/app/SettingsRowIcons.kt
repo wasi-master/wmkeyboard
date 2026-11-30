@@ -2929,6 +2929,9 @@ internal object SettingsRowIcons {
         // ---- Glide typing ----
         put(R.string.typing_glide_picker_carry_title) { Icons.Outlined.Gesture }
 
+        // ---- Holding a key ----
+        put(R.string.keypress_letters_first_title) { Icons.Outlined.HourglassEmpty }
+
         // ---- Chinese options ----
         put(R.string.languages_cjk_double_pinyin_backspace_title) { Icons.AutoMirrored.Outlined.Backspace }
 

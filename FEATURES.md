@@ -509,6 +509,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Own haptic toggle — Per-word buzz can be silenced separately from the plain backspace
     - Trailing whitespace goes with the word — Repeated steps chew back like desktop ctrl+backspace
   - Hold-to-repeat — Starts after the long-press delay at its own interval (20–200 ms, default 50)
+    - Words on a hold, off by default — one word per repeat at its own interval (60–500 ms, default 140); "Letters before words" takes letters for the first 0–5 s (default 0) and then words (#1643)
     - Stops at an empty field — The repeat loop polls canDelete() rather than buzzing against nothing
     - Bypasses the tremor debounce — Repeat ticks go through an un-debounced sink so the rate is not silently capped
     - Separate repeat-buzz toggle — Only the first press buzzes when off; the key sound still plays

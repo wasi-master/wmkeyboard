@@ -34963,14 +34963,15 @@ private fun Modifier.pointerInputKey(
                                     armRepeat = key.flickKey(live)?.takeIf { it.flickArmRepeats() }?.let { armKey ->
                                         // A delete on the arm clears words when
                                         // held, as the delete key does (#1296).
-                                        val words = holdClearsWords(armKey, textEditing)
+                                        val clears = HeldDelete(holdClearsWords(armKey, textEditing), keyRepeat.lettersFirstMs)
                                         scope.launch {
                                             delay(keyRepeat.startDelayMs.toLong())
                                             armRepeated = true
                                             while (true) {
                                                 repeatFeedback(vibrateOnRepeat, soundOnRepeat, onKeyPress, onKeySound, onKeyHaptic)
-                                                if (words) deleteSwipe.onHoldWord(armKey.action.deletesForward()) else onKeyRepeat(armKey)
-                                                delay(if (words) keyRepeat.wordDeleteMs.toLong() else textEditing.repeatMs.toLong())
+                                                val word = clears.takesWord(SystemClock.uptimeMillis())
+                                                if (word) deleteSwipe.onHoldWord(armKey.action.deletesForward()) else onKeyRepeat(armKey)
+                                                delay(if (word) keyRepeat.wordDeleteMs.toLong() else textEditing.repeatMs.toLong())
                                             }
                                         }
                                     } ?: key.flickKey(live)?.let { armKey ->
@@ -35573,8 +35574,6 @@ private fun Modifier.pointerInputKey(
             // at its own slower cadence — a word every 50 ms empties a
             // paragraph before a finger can lift.
             val holdWords = textEditing.deleteHoldDeletesWords
-            val repeatMs =
-                (if (holdWords) keyRepeat.wordDeleteMs else keyRepeat.deleteMs).toLong()
             // Words accelerate: the first costs a deliberate drag; later ones
             // get cheaper, down to a floor, so clearing a sentence is one long
             // pull but a flick can never take more than a word or two.
@@ -35645,13 +35644,15 @@ private fun Modifier.pointerInputKey(
                 val repeat = scope.launch {
                     delay(keyRepeat.startDelayMs.toLong())
                     longPressFired = true
+                    val clears = HeldDelete(holdWords, keyRepeat.lettersFirstMs)
                     while (if (shiftForward) canForwardDelete() else canDeleteHere()) {
                         repeatFeedback(vibrateOnRepeat, soundOnRepeat, onKeyPress, onKeySound, onKeyHaptic)
                         // Through the swipe's own delete rather than the key's:
                         // a word clear is the swipe's one-step call, and going
                         // by the key would repeat a single character.
-                        if (holdWords) deleteSwipe.onHoldWord(forward || shiftForward) else onKeyRepeat(pressKey)
-                        delay(repeatMs)
+                        val word = clears.takesWord(SystemClock.uptimeMillis())
+                        if (word) deleteSwipe.onHoldWord(forward || shiftForward) else onKeyRepeat(pressKey)
+                        delay((if (word) keyRepeat.wordDeleteMs else keyRepeat.deleteMs).toLong())
                     }
                 }
                 // Cancelled with the finger down (see the flick key's handler),
@@ -35702,7 +35703,7 @@ private fun Modifier.pointerInputKey(
                                     // A forward delete or an arrow on the arm keeps
                                     // going while the finger stays out on it.
                                     armRepeat = key.flickKey(live)?.takeIf { it.flickArmRepeats() }?.let { armKey ->
-                                        val words = holdClearsWords(armKey, textEditing)
+                                        val clears = HeldDelete(holdClearsWords(armKey, textEditing), keyRepeat.lettersFirstMs)
                                         // A line is a lot to take at the pace of a
                                         // character: at 50 ms a step a whole wrapped
                                         // message was selected before the finger could
@@ -35720,6 +35721,7 @@ private fun Modifier.pointerInputKey(
                                             )
                                             armRepeated = true
                                             while (true) {
+                                                val word = clears.takesWord(SystemClock.uptimeMillis())
                                                 if (linesShown > 0 && lineForward != null) {
                                                     // Held out, the preview takes one more line a tick,
                                                     // and buzzes only for a tick that took one: once
@@ -35730,7 +35732,7 @@ private fun Modifier.pointerInputKey(
                                                         linesShown = more
                                                         repeatFeedback(vibrateOnRepeat, soundOnRepeat, onKeyPress, onKeySound, onKeyHaptic)
                                                     }
-                                                } else if (words) {
+                                                } else if (word) {
                                                     repeatFeedback(vibrateOnRepeat, soundOnRepeat, onKeyPress, onKeySound, onKeyHaptic)
                                                     // Words, as a held delete key takes them (#1296).
                                                     deleteSwipe.onHoldWord(armKey.action.deletesForward())
@@ -35749,7 +35751,7 @@ private fun Modifier.pointerInputKey(
                                                 val stepMs = when {
                                                     armKey.action.repeatsAsCaretMove() -> textEditing.repeatMs
                                                     lineForward != null -> linePaceMs
-                                                    words -> keyRepeat.wordDeleteMs
+                                                    word -> keyRepeat.wordDeleteMs
                                                     else -> keyRepeat.deleteMs
                                                 }
                                                 delay(stepMs.toLong())
@@ -36108,11 +36110,10 @@ private fun Modifier.pointerInputKey(
                             }
                             armRepeat = dir?.let { key.flickKey(it) }?.takeIf { it.flickArmRepeats() || typingArm(it) }?.let { arm ->
                                 // A delete on the arm clears words when held (#1296).
-                                val words = holdClearsWords(arm, textEditing)
+                                val clears = HeldDelete(holdClearsWords(arm, textEditing), keyRepeat.lettersFirstMs)
                                 val intervalMs = when {
                                     typingArm(arm) -> keyRepeat.customKeyMs
                                     arm.action.repeatsAsCaretMove() -> textEditing.repeatMs
-                                    words -> keyRepeat.wordDeleteMs
                                     else -> keyRepeat.deleteMs
                                 }.toLong()
                                 scope.launch {
@@ -36120,8 +36121,9 @@ private fun Modifier.pointerInputKey(
                                     armRepeated = true
                                     while (true) {
                                         repeatFeedback(vibrateOnRepeat, soundOnRepeat, onKeyPress, onKeySound, onKeyHaptic)
-                                        if (words) deleteSwipe.onHoldWord(arm.action.deletesForward()) else onKeyRepeat(arm)
-                                        delay(intervalMs)
+                                        val word = clears.takesWord(SystemClock.uptimeMillis())
+                                        if (word) deleteSwipe.onHoldWord(arm.action.deletesForward()) else onKeyRepeat(arm)
+                                        delay(if (word) keyRepeat.wordDeleteMs.toLong() else intervalMs)
                                     }
                                 }
                             } ?: dir?.let { key.flickKey(it) }?.let { arm ->
@@ -36334,11 +36336,9 @@ private fun Modifier.pointerInputKey(
                                             // number. The text-edit pad's delete
                                             // keys are delete keys too (issue
                                             // #226), so they count here as well.
-                                            val holdWords = textEditing.deleteHoldDeletesWords &&
-                                                (deletesBack || deletesFwd)
+                                            val clears = HeldDelete(holdClearsWords(key, textEditing), keyRepeat.lettersFirstMs)
                                             val intervalMs = when {
                                                 key.action == KeyAction.Space -> keyRepeat.spaceMs
-                                                holdWords -> keyRepeat.wordDeleteMs
                                                 // Before the edit-key cadence, so a
                                                 // delete key on the pad repeats at
                                                 // the delete interval like every
@@ -36369,12 +36369,13 @@ private fun Modifier.pointerInputKey(
                                                 // knows how to take a word; the key
                                                 // itself only ever takes one
                                                 // character.
-                                                if (holdWords) {
+                                                val word = clears.takesWord(SystemClock.uptimeMillis())
+                                                if (word) {
                                                     deleteSwipe.onHoldWord(deletesFwd)
                                                 } else {
                                                     onKeyRepeat(key)
                                                 }
-                                                delay(intervalMs)
+                                                delay(if (word) keyRepeat.wordDeleteMs.toLong() else intervalMs)
                                             }
                                         } else if (key.clipboardAction != null) {
                                             // Clipboard shortcut replaces the alternates popup
@@ -36397,9 +36398,8 @@ private fun Modifier.pointerInputKey(
                                                 val deletesBack = held.action.deletesBackward()
                                                 val deletesFwd = held.action.deletesForward()
                                                 // A held delete clears words as the delete key does (#1296).
-                                                val words = holdClearsWords(held, textEditing)
+                                                val clears = HeldDelete(holdClearsWords(held, textEditing), keyRepeat.lettersFirstMs)
                                                 val intervalMs = when {
-                                                    words -> keyRepeat.wordDeleteMs
                                                     deletesBack || deletesFwd -> keyRepeat.deleteMs
                                                     else -> textEditing.repeatMs
                                                 }.toLong()
@@ -36416,8 +36416,9 @@ private fun Modifier.pointerInputKey(
                                                         vibrateOnRepeat, soundOnRepeat,
                                                         onKeyPress, onKeySound, onKeyHaptic,
                                                     )
-                                                    if (words) deleteSwipe.onHoldWord(deletesFwd) else onKeyRepeat(held)
-                                                    delay(intervalMs)
+                                                    val word = clears.takesWord(SystemClock.uptimeMillis())
+                                                    if (word) deleteSwipe.onHoldWord(deletesFwd) else onKeyRepeat(held)
+                                                    delay(if (word) keyRepeat.wordDeleteMs.toLong() else intervalMs)
                                                 }
                                             }
                                         } else if (key.opensAlternatesPopup()) {

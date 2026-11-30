@@ -225,6 +225,9 @@
     <string name="keypress_hold_words_title">Holding delete clears words</string>
     <string name="keypress_hold_words_subtitle">A held delete key takes whole words, not letters</string>
     <string name="keypress_hold_words_info">Hold delete and, once it starts to repeat, it takes one whole word at a time instead of one letter. A single press still deletes one letter, so nothing you do quickly changes.\n\nThis works on the forward delete key as well. Each key clears the way it points: backspace takes the words before the cursor, and forward delete takes the words after it.\n\nWord clearing has its own speed, below, because it is much faster than letter clearing.</string>
+    <string name="keypress_letters_first_title">Letters before words</string>
+    <string name="keypress_letters_first_subtitle">How long a held delete key takes letters before it takes words</string>
+    <string name="keypress_letters_first_info">With a time set, a held delete key takes one letter at a time, at the delete repeat interval, then changes to whole words. A short hold is then for small fixes and a longer one clears a lot of text.\n\nThe time starts when the key starts to repeat. At 0 ms the key takes whole words from its first repeat. It starts at 0 ms.</string>
     <string name="keypress_word_stops_punctuation_title">Words stop at punctuation</string>
     <string name="keypress_word_stops_punctuation_subtitle">A word delete stops at a dot, a slash or another mark</string>
     <string name="keypress_word_stops_punctuation_info">This is for each delete that takes whole words: the held delete key, and the backspace swipe when it takes words.\n\nOn, \"wmkeyboard.pages.dev\" goes in steps: \"dev\", then \".\", then \"pages\". Off, all of it goes in one step, up to the last space.</string>

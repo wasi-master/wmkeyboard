@@ -1311,6 +1311,17 @@ internal fun KeyPressTimingSettings(
                 default = SettingsDefaults.textEditing.deleteHoldDeletesWords,
             ) { scope.launch { repository.setDeleteHoldDeletesWords(it) } }
         }
+        item(visible = holdDeletesWords, level = SettingLevel.ADVANCED) {
+            SliderSetting(
+                R.string.keypress_letters_first_title,
+                subtitle = stringResource(R.string.keypress_letters_first_subtitle),
+                value = settings.watch { it.keyRepeat.lettersFirstMs }.toFloat(),
+                range = 0f..5000f,
+                display = { context.getString(R.string.keypress_value_ms, it.toInt()) },
+                info = stringResource(R.string.keypress_letters_first_info),
+                default = SettingsDefaults.keyRepeat.lettersFirstMs.toFloat(),
+            ) { scope.launch { repository.setDeleteLettersFirstMs(it.toInt()) } }
+        }
         // What one word is, for every delete that takes words: this hold, and a
         // backspace swipe set to words (#662).
         item(visible = holdDeletesWords || (swipeDelete && swipeUnit == BackspaceSwipeUnit.WORD), level = SettingLevel.ADVANCED) {
