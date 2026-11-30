@@ -4,7 +4,9 @@ import com.wasimaster.wmkeyboard.core.gesture.GesturePoint
 import com.wasimaster.wmkeyboard.core.layout.FlickDirection
 import com.wasimaster.wmkeyboard.core.layout.Key
 import com.wasimaster.wmkeyboard.core.settings.GlidePauseLetters
+import com.wasimaster.wmkeyboard.ime.GlidePins
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -102,5 +104,51 @@ class GlideLetterPickTest {
         val drawn = stroke.take(4)
         val (out, _) = cutPickExits(drawn, intArrayOf(4), listOf(pick), emptyList(), 35f)
         assertEquals(drawn, out)
+    }
+
+    private val held = Key("s", flick = mapOf(FlickDirection.UP to "š", FlickDirection.RIGHT to "ß"))
+
+    private fun padOver(key: Key, starts: Boolean) = GlideLetterPadState().apply {
+        offersAt(1L, GlidePauseLetters.FLICKS) { key }
+        open(500f, 250f, 100f, 100f, starts)
+    }
+
+    @Test
+    fun `a stroke begun with a letter keeps its start and drops the walk off it`() {
+        val pad = padOver(held, starts = true)
+        val choice = FirstLetterChoice(pad.letters, pad.anchorX, pad.anchorY, pad.cellW, pad.cellH)
+        // Onto š, then straight on and lifted: the least there can be of one.
+        choice.move(500f, 160f, 4_000L)
+        choice.move(600f, 160f, 4_020L)
+        val seg = ArrayList(choice.start())
+        val from = choice.walk.first()
+        val picks = GlideLetterPicks()
+        val letter = choice.letter ?: error("fixture: nothing was picked")
+        val keys = picks.pick(seg, letter, pad, from.x, from.y, emptyList(), leads = true)
+        seg.addAll(choice.walk)
+        seg.add(GesturePoint(700f, 160f, 4_040L))
+        seg.add(GesturePoint(800f, 160f, 4_060L))
+
+        val (out, _) = picks.cut(seg, emptyList(), 100f)
+        // The lift counts what is left after the cut, and drops anything shorter.
+        assertEquals(COMMIT_MIN_POINTS, out.size)
+        assertEquals(choice.start(), out.dropLast(1))
+        assertEquals(800f, out.last().x)
+        // The cut stroke is still known to begin with it.
+        assertEquals('š'.code, GlidePins.lead(keys, out))
+    }
+
+    @Test
+    fun `a picked letter's tile is the only one left up`() {
+        val pad = padOver(held, starts = true)
+        assertEquals(2, pad.letters.size)
+        assertTrue(pad.starts)
+        pad.keepOnly(pad.letters[1])
+        assertTrue(pad.isOpen)
+        assertEquals(listOf("ß"), pad.letters.map { it.text })
+        pad.close()
+        assertFalse(pad.isOpen)
+        // A pause's own pad has the stroke's start to go by.
+        assertFalse(padOver(held, starts = false).starts)
     }
 }

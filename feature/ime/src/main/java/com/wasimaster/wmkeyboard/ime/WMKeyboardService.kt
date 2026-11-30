@@ -28906,6 +28906,14 @@ open class WMKeyboardService : InputMethodService() {
     private val VIETNAMESE_GLIDE_POOL = 16
 
     /**
+     * The most samples a segment begun with a picked letter (#1519) has when
+     * the finger went straight to the spacebar from it: the ones it starts with
+     * (`FirstLetterChoice.start`) and the one the cut walk ends on. The fewest
+     * a lift sends, so a letter on its own is never too short to be sent.
+     */
+    private val LED_ALONE_SAMPLES = com.wasimaster.wmkeyboard.ime.ui.COMMIT_MIN_POINTS
+
+    /**
      * How long a glide preview's read must have taken before the next one
      * waits as long again. Under it a phone reads faster than the
      * board's 40 ms asks, and nothing changes; over it, previews may keep the
@@ -37445,9 +37453,12 @@ open class WMKeyboardService : InputMethodService() {
      * How many words a decode is asked for. In Vietnamese one stroke can be a
      * dozen words, and the right one is often outside the few the strip and
      * the picker show, so more are read and [inStripOrder] picks from them.
+     * So are more for a stroke [led] by a letter picked off its first key
+     * (#1519): the words that begin with that key's own letter are drawn the
+     * same way, and fill the list with words [pinnedReading] then drops.
      */
-    private fun glideDecodeLimit(): Int =
-        if (glidesVietnamese()) maxOf(glideCandidateLimit(), VIETNAMESE_GLIDE_POOL) else glideCandidateLimit()
+    private fun glideDecodeLimit(led: Boolean = false): Int =
+        if (led || glidesVietnamese()) maxOf(glideCandidateLimit(), VIETNAMESE_GLIDE_POOL) else glideCandidateLimit()
 
     /** [reading] as the strip and the picker offer it, where one stroke draws several words ([VietnameseGlide.stripOrder]). */
     private fun inStripOrder(reading: GlideReading): GlideReading {
@@ -38163,7 +38174,8 @@ open class WMKeyboardService : InputMethodService() {
      * a word the decoder could read; when none does, the word no list has is
      * typed instead, the letters the stroke marked ([GlideLiteral]) with the
      * picks put in. The same decode serves the previews and the lift, so what
-     * the pill shows after a pick is what the lift types.
+     * the pill shows after a pick is what the lift types. A letter the stroke
+     * was begun with has to be the word's first ([GlidePin.leads]).
      */
     private fun pinnedReading(
         reading: GlideReading,
@@ -38174,7 +38186,8 @@ open class WMKeyboardService : InputMethodService() {
         val pins = GlidePins.on(keys, points)
         if (pins.isEmpty()) return reading
         val keep = reading.words.indices.filter { GlidePins.spells(reading.words[it], pins) }
-        if (keep.isNotEmpty()) return reading.only(keep)
+        // No longer a list than any other stroke's, where more were read.
+        if (keep.isNotEmpty()) return reading.only(if (pins.first().leads) keep.take(glideDecodeLimit()) else keep)
         val literal = if (keyWidthPx > 0f) GlideLiteral.read(points, rawKeyMapFor(keys, keyWidthPx), keyWidthPx) else null
         val word = GlidePins.splice(literal, pins, GlidePins.fractions(points, pins))
         return GlideReading(listOf(word), closeCall = false, scores = listOf(reading.scores.firstOrNull() ?: 0.0))
@@ -38204,6 +38217,13 @@ open class WMKeyboardService : InputMethodService() {
         /** A frame of the segment still being drawn, rather than the lift's final read. */
         preview: Boolean = false,
     ): GlideReading {
+        // Begun with a letter picked off its first key (#1519), the word is
+        // that letter alone when nothing but the straight way to the spacebar
+        // is left of the segment. Nor is any other one-letter word it, below.
+        val lead = GlidePins.lead(keys, segment)
+        if (lead != null && index < lastIndex && segment.size <= LED_ALONE_SAMPLES) {
+            return GlideReading(listOf(String(Character.toChars(lead))), closeCall = false, scores = listOf(0.0))
+        }
         val openTail = if (index < lastIndex) GlideStroke.openRun(segment, keyWidthPx, atEnd = true) else 0
         val openHead = if (index > 0) GlideStroke.openRun(segment, keyWidthPx, atEnd = false) else 0
         val guessAhead = index == lastIndex
@@ -38215,6 +38235,7 @@ open class WMKeyboardService : InputMethodService() {
             val cut = segment.subList(openHead, segment.size - openTail)
             reading = glideDecode(cut, keys, keyWidthPx, guessAhead, phrase = true, preview = preview)
         }
+        if (lead != null) return reading
         // A segment that is only its walks may be a one-letter word.
         val walkedBothWays = (index == 0 || openHead > 0) && (index == lastIndex || openTail > 0)
         val turn = if (walkedBothWays) GlideStroke.walkTurn(segment, openHead, openTail, keyWidthPx) else null
@@ -38362,11 +38383,12 @@ open class WMKeyboardService : InputMethodService() {
         } else {
             0
         }
+        val limit = glideDecodeLimit(led = GlidePins.lead(keys, points) != null)
         fun decode(tiers: Set<FuzzyBeamSearch.Tier>?, guessing: Int = lookAhead) = engine.glide(
             path = points,
             keys = keyMapFor(keys, keyWidthPx),
             keyWidth = keyWidthPx,
-            limit = glideDecodeLimit(),
+            limit = limit,
             previousWord = previousWord,
             previousWord2 = previousWord2,
             previousWord3 = previousWord3,
@@ -38523,13 +38545,20 @@ open class WMKeyboardService : InputMethodService() {
         slots: Int,
     ): List<String> = withContext(Dispatchers.Default) {
         engine.externalGlide = glideEngineNow()
+        // A stroke begun with a picked letter (#1519) is searched for words
+        // that begin with it, and with its other picks in them.
+        val led = GlidePins.on(stroke.keys, stroke.points).takeIf { it.firstOrNull()?.leads == true }
         engine.glide(
             path = stroke.points,
             keys = keyMapFor(stroke.keys, stroke.keyWidthPx),
             keyWidth = stroke.keyWidthPx,
             // One over the strip, since the rejected word is in the list
             // it comes back with and leaves a slot when it goes.
-            limit = if (glidesVietnamese()) maxOf(slots + 1, glideDecodeLimit()) else slots + 1,
+            limit = if (led != null || glidesVietnamese()) {
+                maxOf(slots + 1, glideDecodeLimit(led = led != null))
+            } else {
+                slots + 1
+            },
             previousWord = previousWord,
             previousWord2 = previousWord2,
             previousWord3 = previousWord3,
@@ -38537,6 +38566,7 @@ open class WMKeyboardService : InputMethodService() {
             deep = true,
             shapes = shapeSourceFor(stroke.keys, stroke.keyWidthPx),
         ).map { restoreApostrophe(it.word) ?: it.word }
+            .let { words -> if (led != null) words.filter { GlidePins.spells(it, led) } else words }
             // Ordered around the rejected word: what it was a misreading of
             // may be the same letters with other marks.
             .let { words -> if (glidesVietnamese()) VietnameseGlide.stripOrder(words) { it } else words }
@@ -38554,7 +38584,9 @@ open class WMKeyboardService : InputMethodService() {
      * [words] (#1291), or null: the setting is off, the composer's answers are
      * not the keys' letters (a phonetic layout spells a romanization, Pinyin
      * and kana a reading), a word already there spells them ([GlideLiteral.coveredBy]),
-     * or the user put them on the never-suggest list.
+     * or the user put them on the never-suggest list. On a stroke begun with
+     * a picked letter (#1519) its picks are put in, as they are in the word
+     * typed when no list has one ([pinnedReading]).
      */
     private fun drawnLettersOf(
         points: List<GesturePoint>,
@@ -38567,7 +38599,13 @@ open class WMKeyboardService : InputMethodService() {
         // Telex and VNI glide words, not the keys that type them.
         val vietnamese = isVietnameseTransliterator(state)
         if (state.composer.isTransliterating && !vietnamese || state.composer.isConversion) return null
-        val literal = GlideLiteral.read(points, keyMapFor(keys, keyWidthPx), keyWidthPx) ?: return null
+        val marked = GlideLiteral.read(points, keyMapFor(keys, keyWidthPx), keyWidthPx) ?: return null
+        val pins = GlidePins.on(keys, points)
+        val literal = if (pins.firstOrNull()?.leads == true) {
+            GlidePins.splice(marked, pins, GlidePins.fractions(points, pins))
+        } else {
+            marked
+        }
         if (words.any { GlideLiteral.coveredBy(literal, if (vietnamese) VietnameseGlide.plain(it) else it) }) return null
         if (state.settings.suggestionSources.blacklisted(literal, state.language.id)) return null
         return literal
@@ -39655,6 +39693,14 @@ open class WMKeyboardService : InputMethodService() {
         shift: ShiftState,
     ): Boolean {
         if (!swipeJoinsWord(state)) return false
+        // A swipe whose first letter was picked (#1519) starts a word, so it
+        // never finishes one. A word of gestures still being read is typed
+        // before it. Never under two-thumb typing, which picks no letters.
+        if (GlidePins.lead(keys, points) != null) {
+            if (duetWord.active) liftEnds = true
+            endLiftedWord()
+            return false
+        }
         // Under the lift word end, a word already over and letters from before
         // this touch are both words of their own.
         endLiftedWord()
@@ -40694,7 +40740,8 @@ open class WMKeyboardService : InputMethodService() {
         keys: List<KeyCenter>,
         keyWidthPx: Float,
     ): List<GlideToken>? {
-        if (!swipeJoinsWord(state)) return null
+        // Nor does a stroke that starts a word with a picked letter (#1519).
+        if (!swipeJoinsWord(state) || GlidePins.lead(keys, points) != null) return null
         // The letters in front of this touch that are no part of its word.
         val before = if (liftEnds) composing.length else lettersBeforeTouch(state)
         val word = when {
@@ -40927,7 +40974,9 @@ open class WMKeyboardService : InputMethodService() {
             val candidates = reading.words
             // The words before this one, as the decode saw them, for the
             // check-up's replay below: by then the commit has moved them on.
-            val checkupContext = if (state.settings.gesture.checkupMeasure) {
+            // Not for a stroke begun with a picked letter (#1519), which the
+            // replay would read without it and count against the weights.
+            val checkupContext = if (state.settings.gesture.checkupMeasure && GlidePins.lead(keys, points) == null) {
                 listOf(previousWord, previousWord2, previousWord3) to recentWords.toList()
             } else {
                 null

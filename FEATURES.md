@@ -463,6 +463,9 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - A constraint, not a keystroke — The pick goes on the stroke's grid at its key's centre and the word read at the lift must contain it, in pick order; with no such word, the stroke's drawn letters (GlideLiteral) with the pick spliced in
     - Walk cut out — The walk out to the letter and on to its first bend is dropped like the Shift detour (#163); the pause stays, so the decoder's pause mark places the letter on its key
     - Letters only — Symbols, digits and multi-letter arms are left off; a key with letters takes the pause from the word picker, every other key keeps it
+    - Hold to pick the first letter `RARE`: Off by default (Typing > Gestures > Glide typing). Holding the key a word starts on offers the same letters: lift on one to type it, or go on to another key to glide a word that begins with it. It replaces those keys' press and hold popup, so it has its own switch; keys that repeat, and keys without flicks whose hold runs an action, keep their hold
+      - Nothing before it's due: a move, a second finger or a lift before the press and hold delay leaves the key and the glide exactly as they are
+      - Leads the word: readings must begin with the letter, in the preview, the lift and the full search. Otherwise it takes the place of the drawn letters' first. Such a stroke never joins typed letters, and the check-up doesn't measure it
   - Live preview while swiping — Decoded word drawn over the keys and pushed to the strip at a 40 ms wall-clock cadence (rate-independent of digitizer Hz)
   - Auto-space after a glided word `uncommon` — Keyboard's own space: punctuation typed after takes it back, a space press is spent confirming it
   - One-backspace glide undo — Backspace straight after a swipe removes the whole word plus its auto-space, then re-derives bigram context

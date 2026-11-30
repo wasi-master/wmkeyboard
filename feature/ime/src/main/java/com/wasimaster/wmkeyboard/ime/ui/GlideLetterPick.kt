@@ -181,6 +181,10 @@ internal class GlideLetterPadState {
     var base = 0
         private set
 
+    /** Up before the stroke began, so where the finger is held is where it starts. */
+    var starts = false
+        private set
+
     private var directions: List<FlickDirection> = emptyList()
 
     // What the key under the current pause offers, read once per pause rather
@@ -209,10 +213,12 @@ internal class GlideLetterPadState {
     /**
      * Puts the offered letters up around [x], [y], on cells sized from the key
      * cell [keyW] by [keyH] the finger paused in. False, and nothing shown,
-     * when there was nothing to offer.
+     * when there was nothing to offer. [starts] for a hold on the stroke's
+     * first key (see [FirstLetterHold]), rather than a pause in it.
      */
-    fun open(x: Float, y: Float, keyW: Float, keyH: Float): Boolean {
+    fun open(x: Float, y: Float, keyW: Float, keyH: Float, starts: Boolean = false): Boolean {
         if (offered.isEmpty() || keyW <= 0f || keyH <= 0f) return false
+        this.starts = starts
         anchorX = x
         anchorY = y
         cellW = keyW * PAD_CELL_SHARE
@@ -225,6 +231,11 @@ internal class GlideLetterPadState {
 
     /** One move while open: the index of the letter landed on, [PAD_CHOOSING] or [PAD_LEFT]. */
     fun track(x: Float, y: Float): Int = pauseLetterAt(directions, x - anchorX, y - anchorY, cellW, cellH)
+
+    /** Leaves only the [letter] picked, for a finger that may still lift on it. */
+    fun keepOnly(letter: PauseLetter) {
+        letters = listOf(letter)
+    }
 
     /** Takes the pad down and forgets the pause, ready for the next one. */
     fun close() {
@@ -256,7 +267,8 @@ internal class GlideLetterPicks {
      * Records [letter] picked off the key [pad] is open over, the finger now
      * at [x], [y], in the segment [seg] whose last sample is the pause.
      * Returns the stroke's grid with every pick so far on it, built from
-     * [keys], the grid the stroke has been decoded on.
+     * [keys], the grid the stroke has been decoded on. [leads] for a letter
+     * the word has to begin with ([GlidePin.leads]).
      */
     fun pick(
         seg: List<GesturePoint>,
@@ -265,6 +277,7 @@ internal class GlideLetterPicks {
         x: Float,
         y: Float,
         keys: List<KeyCenter>,
+        leads: Boolean = false,
     ): List<KeyCenter> {
         val first = seg.firstOrNull() ?: return keys
         if (first !== segmentFirst) {
@@ -284,6 +297,7 @@ internal class GlideLetterPicks {
                 y = home?.y ?: pad.anchorY,
                 segmentStart = first.t,
                 t = seg.last().t,
+                leads = leads,
             ),
         )
         return GlidePins.pinned(base, pins)

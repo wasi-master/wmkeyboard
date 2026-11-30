@@ -2927,6 +2927,7 @@ internal object SettingsRowIcons {
     private fun MutableMap<Int, () -> ImageVector>.putMoreRows() {
         // ---- Glide typing ----
         put(R.string.typing_glide_picker_carry_title) { Icons.Outlined.Gesture }
+        put(R.string.typing_glide_hold_first_letter_title) { Icons.Outlined.TouchApp }
         put(R.string.typing_trail_color_title) { Icons.Outlined.Palette }
 
         // ---- Spaces ----

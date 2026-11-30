@@ -33,8 +33,9 @@ sealed interface GlideVerdict {
      * it — so the decoder's own first word commits, exactly as a glide with no
      * picker would.
      *
-     * [carried] is a word drawn after one picked without a lift (#1639). It did
-     * not start where the finger landed, so it is never a flick off a key.
+     * [carried] is a word drawn after one picked without a lift (#1639), or
+     * after a hold that offered its first letter (#1519). Neither is drawn
+     * straight off the touch, so neither is ever a flick off a key.
      */
     data class Leader(
         override val cases: List<GlideCase> = emptyList(),

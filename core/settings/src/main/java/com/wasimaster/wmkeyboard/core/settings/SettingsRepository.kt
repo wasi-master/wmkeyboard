@@ -10762,6 +10762,17 @@ data class GestureSettings(
     /** Which letters [pauseLetters] offers; see [GlidePauseLetters]. Flick letters by default, as #1519 asked. */
     val pauseLetterSource: GlidePauseLetters = GlidePauseLetters.FLICKS,
     /**
+     * Pressing and holding the key a word starts on offers those letters too
+     * (#1519): slide onto one and lift to type it, or go on to the next key to
+     * glide a word that begins with it. Does nothing while [pauseLetters] is
+     * off, or under two-thumb typing.
+     *
+     * Its own switch, and off by default, because it takes the place of the
+     * press and hold popup on every letter key with letters to offer. Keys
+     * whose hold repeats them or runs an action keep that.
+     */
+    val holdFirstLetter: Boolean = false,
+    /**
      * Which key a glide reads as an apostrophe, so "it's" can be drawn as
      * `i → t → ' → s` instead of being guessed from "its". [GlideApostropheKey.OFF]
      * by default, which is exactly today's behaviour.
@@ -16634,6 +16645,7 @@ class SettingsRepository(private val context: Context) {
             pauseLetterSource = p[GESTURE_PAUSE_LETTER_SOURCE]
                 ?.let { runCatching { GlidePauseLetters.valueOf(it) }.getOrNull() }
                 ?: defaults.gesture.pauseLetterSource,
+            holdFirstLetter = GlideFirstLetterPrefs.hold(p) ?: defaults.gesture.holdFirstLetter,
             apostropheKey = p[GESTURE_APOSTROPHE_KEY]
                 ?.let { runCatching { GlideApostropheKey.valueOf(it) }.getOrNull() }
                 ?: defaults.gesture.apostropheKey,
@@ -26582,6 +26594,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setGesturePauseLetterSource(value: GlidePauseLetters) =
         editPrefs { it[GESTURE_PAUSE_LETTER_SOURCE] = value.name }
+
+    suspend fun setGestureHoldFirstLetter(value: Boolean) =
+        editPrefs { GlideFirstLetterPrefs.setHold(it, value) }
 
     suspend fun setGestureApostropheKey(value: GlideApostropheKey) =
         editPrefs { it[GESTURE_APOSTROPHE_KEY] = value.name }

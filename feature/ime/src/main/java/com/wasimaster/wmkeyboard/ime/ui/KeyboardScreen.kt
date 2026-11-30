@@ -990,8 +990,15 @@ private const val GLIDE_DELETE_INSET = 0.3f
  * Empty whenever two-thumb typing is off, so no key's long press changes then.
  * Plain sets rather than state: written and read from pointer handlers and
  * their jobs, all on the main thread, and nothing draws from them.
+ *
+ * Also holds [firstLetter], the one-finger loop's own claim on a press and
+ * hold, which is off unless its setting is on.
  */
 internal class RestGate {
+
+    /** A hold on the key a stroke starts on, when it offers that key's letters (#1519). */
+    val firstLetter = FirstLetterHold()
+
     private val down = HashSet<PointerId>()
     private val restable = HashSet<PointerId>()
     private val quiet = HashSet<PointerId>()
@@ -1000,9 +1007,11 @@ internal class RestGate {
     /**
      * Whether the long press due for [id] is a resting thumb's, which does
      * nothing. Never on a key the loop leaves its whole stroke to (shift,
-     * space, delete, the chords): their holds are spoken for.
+     * space, delete, the chords): their holds are spoken for. Nor does one
+     * that [firstLetter] has taken.
      */
-    fun quiets(id: PointerId): Boolean = id in restable && (id in quiet || down.size > 1)
+    fun quiets(id: PointerId): Boolean =
+        firstLetter.takes(id.value) || id in restable && (id in quiet || down.size > 1)
 
     /** The key's long press fired for [id]: a real one, which later input leaves alone. */
     fun longPressed(id: PointerId) {
@@ -22490,7 +22499,7 @@ private fun KeyRows(
     // Read here so the gesture below can close over it: a popup with a finger in
     // it owns that finger, and this loop must not read the same travel as a word.
     val alternatesGate = LocalAlternatesGate.current
-    val restGate = LocalRestGate.current
+    val restGate = gridRestGate(state)
 
     // Letter-key centres and width, captured from layout in this Box's space.
     // Keyed on the layout: the map is written by onGloballyPositioned per key,
@@ -23656,6 +23665,7 @@ private fun KeyRows(
                     picker.letters.close()
                     val carry = picker.carry
                     carry.reset()
+                    val first = restGate.firstLetter
                     // A drag off a modifier key is a chord (issue #67) and one
                     // off `?123`/`ABC` looks through to that layer (issue #108),
                     // neither of them a word. Answered at the down, where it
@@ -23710,6 +23720,13 @@ private fun KeyRows(
                     } else {
                         null
                     }
+                    // A hold on this key may offer its letters to start the
+                    // word with (#1519), off unless the setting is on. A down
+                    // already taken (a tap on a floating word) is no hold.
+                    first.land(
+                        down.id.value, down.position.x, down.position.y, down.uptimeMillis,
+                        downKey.takeUnless { down.isConsumed }, glideSettings.value.pauseLetterSource, globeHoldMs.value,
+                    )
                     val slop = viewConfiguration.touchSlop
                     // Post-typing cooldown: right after a tap, hold the glide back
                     // by requiring more travel, fading out across the window. A
@@ -23894,6 +23911,8 @@ private fun KeyRows(
                     // finger landed rather than starting in mid-air.
                     fun claim(x: Float, y: Float, t: Long) {
                         isGesture = true
+                        // A low start distance claims inside the hold's drift.
+                        first.letGo()
                         dwell.reset(x, y, t)
                         trail.begin()
                         if (flickJudge != null) {
@@ -23956,6 +23975,39 @@ private fun KeyRows(
                             liveCenters.value[codePoint]?.let { it.x to it.y }
                         }
                     }
+                    // Out of the letters a hold offered and on to the next key
+                    // (#1519): a glide that starts where the finger was held,
+                    // led by the letter picked, if one was. Never a flick.
+                    fun goOn(choice: FirstLetterChoice, into: GlideLetterPicks) {
+                        seg = ArrayList(choice.start())
+                        val left = choice.walk.first()
+                        val last = choice.walk.last()
+                        claim(last.x, last.y, last.t)
+                        flickAnchor = null
+                        choice.letter?.let { letter ->
+                            keyList = keyList?.let { into.pick(seg, letter, pad, left.x, left.y, it, leads = true) }
+                        }
+                        for (point in choice.walk) {
+                            seg.add(point)
+                            trail.add(point.x, point.y, point.t, trailMs)
+                        }
+                    }
+                    // The letter a hold picked with no word drawn after it,
+                    // typed as its flick or a pick from the popup types it.
+                    // With none picked, the key the hold was on.
+                    fun typeFirst() {
+                        val letter = first.letter
+                        val arm = letter?.let(first::armOf)
+                        when {
+                            downKey == null -> Unit
+                            letter == null -> stampedOnKey(downKey)
+                            arm != null -> stampedOnKey(arm)
+                            else -> {
+                                alternatesGate.onPicked(downKey.output ?: downKey.label, letter.text)
+                                stampedOnText(letter.text)
+                            }
+                        }
+                    }
                     while (true) {
                         val dwellMs = glideSettings.value.pickerDwellMs.toLong()
                         val closeCall = previewedSeg && glideStroke.value.glideCloseCall &&
@@ -23975,6 +24027,8 @@ private fun KeyRows(
                                 liveRects.value.keyAt(Offset(dwell.stillX, dwell.stillY) + boxOrigin)
                             }
                         val timeout = when {
+                            // Only before anything is drawn (#1519).
+                            first.waiting -> first.dueAt - SystemClock.uptimeMillis()
                             // The stop the next word starts at is timed too (#1639).
                             carry.waiting -> carry.timeout(SystemClock.uptimeMillis(), GlideCarry.pauseMs(dwellMs))
                             padHere -> dwell.stillSince + dwellMs - SystemClock.uptimeMillis()
@@ -23992,6 +24046,19 @@ private fun KeyRows(
                             // next move — the old check never ran for the
                             // people holding stillest (#96).
                             this.withTimeoutOrNull(timeout) { awaitPointerEvent(PointerEventPass.Initial) }
+                        }
+                        // The hold offers its letters (#1519), and follows the
+                        // finger until it has lifted, gone or started a glide.
+                        if (first.dueOn(event, keyWidth.value * PICKER_STILL_WIDTHS, SystemClock.uptimeMillis())) {
+                            val choice = chooseFirstLetter(
+                                first, pad, liveRects.value.cellAt(down.position + boxOrigin), fingerGate,
+                            ) { if (hapticOn.value) pickerHaptic() } ?: continue
+                            if (choice.end == FirstLetterChoice.End.GLIDES) {
+                                goOn(choice, picks)
+                                continue
+                            }
+                            if (choice.end == FirstLetterChoice.End.TYPES) typeFirst()
+                            return@awaitEachGesture
                         }
                         if (event == null) {
                             val now = SystemClock.uptimeMillis()
@@ -24017,8 +24084,10 @@ private fun KeyRows(
                         val change = event.changes.firstOrNull { it.id == down.id } ?: break
                         // A multi-finger swipe took the touch (#647): the
                         // stroke is dropped where it is, and a preview it sent
-                        // is retired the way a cancelled stroke's is.
-                        if (fingerGate.claimed) {
+                        // is retired the way a cancelled stroke's is. So is one
+                        // a hold began (#1519) when the touch is lost, which
+                        // arrives as a lift already consumed.
+                        if (fingerGate.claimed || first.went && !change.pressed && change.isConsumed) {
                             picker.close()
                             pad.close()
                             trail.clear()
@@ -24356,14 +24425,19 @@ private fun KeyRows(
                         // from where the finger landed. A word after a pick
                         // started somewhere else, and is asked only whether it
                         // was drawn at all.
-                        val fromDown = segments.isEmpty() && !carry.carried
-                        if (carry.carried && segments.isEmpty() && !picker.isOpen &&
+                        // So is one a hold began (#1519), which was no flick
+                        // or tap. That one, too small to be a word, is the
+                        // letter it was to start with, unless the delete key
+                        // has dropped it.
+                        val fromDown = segments.isEmpty() && !carry.carried && !first.went
+                        if ((carry.carried || first.went) && segments.isEmpty() && !picker.isOpen &&
                             carriedStrokeIsStub(seg, keyWidth.value)
                         ) {
                             trail.clear()
                             if (previewed) {
                                 keyList?.let { onGesture(seg, it, keyWidth.value, GlideVerdict.Cancel) }
                             }
+                            if (!carry.carried && droppedPoints == null) typeFirst()
                             return@awaitEachGesture
                         }
                         // A short flick down off the key it began on is its hint,
@@ -24470,14 +24544,20 @@ private fun KeyRows(
                             glideFloor(octopusFlickWanted && !carry.carried, wasOpen),
                             shiftCuts, shiftCenter, shiftCrossings, wasOverShift, letterGlide.value,
                             keyList, keyWidth.value, picks,
-                            // Nor does the service look for a flick in it (#1639).
-                            if (carry.carried && answer is GlideVerdict.Leader) answer.copy(carried = true) else answer,
+                            // Nor does the service look for a flick in it (#1639, #1519).
+                            if ((carry.carried || first.went) && answer is GlideVerdict.Leader) {
+                                answer.copy(carried = true)
+                            } else {
+                                answer
+                            },
                             previewed, droppedPoints, onGesture, onGestureWords,
                         )
                         trail.release()
                     }
                 }
                 } finally {
+                    // A hold this loop will never see come due is the key's.
+                    restGate.firstLetter.letGo()
                     // The dot a word after a pick starts at (#1639) is up
                     // before there is any preview to owe a cancel for.
                     if (picker.carry.waiting) {
@@ -26184,8 +26264,12 @@ private fun GlideStrokeOverlay(
         val pillText = if (phrase.isEmpty() || pillWord == null) pillWord else (phrase + pillWord).joinToString(" ")
         GlideOverlay(trail, picker, pillText, glide, boxSize, pillPromise, pillExpansion, state.glideExpansions)
     }
-    // The letters a pause offers (#1519), around the finger.
-    GlideLetterPadOverlay(picker.letters, boxSize) { Offset(trail.downX, trail.downY) }
+    // The letters a pause offers (#1519), around the finger. Those a hold
+    // offers come before the stroke, while the trail's start is the last one's.
+    GlideLetterPadOverlay(picker.letters, boxSize) {
+        val pad = picker.letters
+        if (pad.starts) Offset(pad.anchorX, pad.anchorY) else Offset(trail.downX, trail.downY)
+    }
 }
 
 /** A dictation under way: hearing, finishing a phrase, or transcribing one. */
@@ -29194,7 +29278,7 @@ private const val GLIDE_PILL_PHRASE_WORDS = 3
  * preview of exactly those points.
  */
 private const val PREVIEW_MIN_POINTS = 3
-private const val COMMIT_MIN_POINTS = 4
+internal const val COMMIT_MIN_POINTS = 4
 
 /** Samples a stroke needs before the flick test can be asked about it: two, the
  * fewest that have a direction at all. */
@@ -32661,7 +32745,10 @@ private fun KeyFlickPopup(
             peek.value = false
         }
     }
-    if (!alternatesOpen && (peeking || (enabled && down && (held || flickDirection.value != null)))) {
+    // Nor over the letters a hold offers to start a word with (#1519).
+    if (!alternatesOpen && (peeking || (enabled && down && (held || flickDirection.value != null))) &&
+        !LocalRestGate.current.firstLetter.padUp
+    ) {
         LaunchedEffect(Unit) { onShown() }
         Popup(popupPositionProvider = FlickPopupPositionProvider.onItsHalf()) {
             FlickCrossPopup(key, flickDirection.value, flickReturned.value, flickBent.value, fontScale, shiftOn, shiftCases)

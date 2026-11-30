@@ -52,6 +52,49 @@ class GlidePinsTest {
         assertFalse(GlidePins.spells("vẽ", listOf(pin('ê', 'e'))))
     }
 
+    private val leadingSh = pin('š', 's').copy(leads = true)
+
+    @Test
+    fun `a letter picked before the stroke has to begin the word`() {
+        assertTrue(GlidePins.spells("Što", listOf(leadingSh)))
+        assertFalse(GlidePins.spells("nešto", listOf(leadingSh)))
+        assertFalse(GlidePins.spells("sto", listOf(leadingSh)))
+        // Picked in the middle, it can be anywhere.
+        assertTrue(GlidePins.spells("nešto", listOf(pin('š', 's'))))
+        // A later pick comes after it, and is not its own first letter again.
+        assertTrue(GlidePins.spells("šeš", listOf(leadingSh, pin('š', 's'))))
+        assertFalse(GlidePins.spells("še", listOf(leadingSh, pin('š', 's'))))
+        assertTrue(GlidePins.spells("ấn", listOf(pin('â', 'a').copy(leads = true))))
+        assertFalse(GlidePins.spells("tấn", listOf(pin('â', 'a').copy(leads = true))))
+    }
+
+    @Test
+    fun `it takes the first drawn letter's place, never one beside it`() {
+        assertEquals("što", GlidePins.splice("sto", listOf(leadingSh), floatArrayOf(0f)))
+        // The first mark read as the next key over is still the held key's.
+        assertEquals("što", GlidePins.splice("dto", listOf(leadingSh), floatArrayOf(0f)))
+        assertEquals("šase", GlidePins.splice("sase", listOf(leadingSh), floatArrayOf(1f)))
+        assertEquals("šć", GlidePins.splice("sc", listOf(leadingSh, pin('ć', 'c')), floatArrayOf(0f, 1f)))
+        assertEquals("š", GlidePins.splice(null, listOf(leadingSh), floatArrayOf(0f)))
+    }
+
+    @Test
+    fun `only the word it starts is led by it`() {
+        val first = listOf(GesturePoint(0f, 0f, 100), GesturePoint(1f, 0f, 900))
+        val second = listOf(GesturePoint(0f, 0f, 1_000), GesturePoint(1f, 0f, 1_800))
+        val led = GlidePins.pinned(
+            grid,
+            listOf(
+                leadingSh.copy(segmentStart = 100, t = 110),
+                pin('ü', 'u', segmentStart = 1_000, t = 1_400),
+            ),
+        )
+        assertEquals('š'.code, GlidePins.lead(led, first))
+        assertNull(GlidePins.lead(led, second))
+        assertNull(GlidePins.lead(grid, first))
+        assertNull(GlidePins.lead(GlidePins.pinned(grid, listOf(pin('ü', 'u'))), first))
+    }
+
     @Test
     fun `letters added to a grid leave its picks on it`() {
         val pins = listOf(pin('ü', 'u'))

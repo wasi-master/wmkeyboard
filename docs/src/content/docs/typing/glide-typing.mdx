@@ -158,6 +158,21 @@ Your path out to the letter and on to the next one is left out of the word, the 
 
 A key with letters to offer uses the pause for them, so the [word picker](#when-a-swipe-is-a-genuine-toss-up) doesn't open on it; on every other key it works as before. This works with one-finger glide in the "Type words" mode, in the app's text field and the keyboard's own boxes. It is off while Two-thumb typing is on, and a swipe that [finishes letters you typed](#finishing-typed-letters-with-a-swipe) is read without your pick.
 
+### Starting a word with one
+
+The pause only works once a swipe has started, so it can't pick a word's first letter. **Hold to pick the first letter** can (<SettingsPath path="Typing / Gestures / Glide typing" />, off by default, shown while Pause to pick a letter is on). Hold the first key still for the [press and hold delay](/reference/settings/keypress/#timing), and the letters you chose under **Letters to offer** appear around your finger. Slide onto one, then carry on to the next key without lifting. Hold <KeyCap>s</KeyCap>, slide onto š, then swipe <KeyCap>t</KeyCap> <KeyCap>o</KeyCap>, and you get "što". The word always starts with the letter you picked, and an armed Shift gives it its capital. If no word in your lists starts with it, you get the letters the swipe marked, with your pick as the first.
+
+The first letter you touch is the one picked. The others disappear, so you can cross them on your way to the next key. What happens next depends on where you go:
+
+- **Lift on the letter** to type only that letter. A flick letter is typed as the flick would type it, and a long-press letter as if picked from the popup. A tiny drift off it still counts as on it.
+- **Carry on to another key** and the trail appears: the swipe has started. Your way from the held key to the first turn after the letter is left out of the word, and the time you spent holding doesn't count as drawing time. If you go from the letter straight to the spacebar with no turn on the way, the letter is a word of its own.
+- **Lift without picking a letter** to type the key's own letter. Leave past the letters without touching one, and the swipe starts with the key's own letter.
+- **Cancel** by sliding up well above the keys and lifting there. Touching the keyboard with a second finger before the swipe starts cancels too. Nothing is typed in either case.
+
+On every key with letters to offer, this takes the place of what holding the key does, which is why it's a separate setting. Its press and hold popup doesn't open, so you can't reach the symbols in it, or shortcuts such as copy on <KeyCap>c</KeyCap>, by holding the key. Keys with no letters to offer and keys set to repeat keep their hold. So do keys without flicks whose hold runs an action. If you lift, move your finger or add a second finger before the letters appear, nothing changes: you get the same tap, flick, swipe or popup as before.
+
+Picking a first letter works wherever Pause to pick a letter works in a swipe, including the keyboard's own boxes, but not in password boxes or other boxes that don't take swipes. It is off while Two-thumb typing is on, and while a screen reader such as TalkBack is on. It is also off on layouts that turn what you type into something else, such as Pinyin, Double Pinyin, kana and Avro. Telex and VNI have it. A swipe that starts with a picked letter always starts a new word, so it never [finishes letters you typed](#finishing-typed-letters-with-a-swipe).
+
 ## The space after a glided word
 
 Lifting your finger commits the word *and* a space, so you can glide the next word or tap it out without the two running together. The space belongs to the keyboard rather than to you, which is what makes the next three things work:
@@ -466,6 +481,7 @@ While it measures, each word you swipe is read again in the background under a f
 | Pick a word and keep gliding | Off | Only shown while Ask when a glide is unclear is on. Slide onto a word and back down to pick it without lifting, then stop on the next word's first letter to glide it. See [Picking a word without lifting](#picking-a-word-without-lifting). |
 | Pause to pick a letter | Off | Hold still on a key mid-swipe and its extra letters appear around your finger; slide onto one and the word read at the lift has it. See [Letters from a key's flicks](#letters-from-a-keys-flicks). |
 | Letters to offer | Flick letters | Only shown while Pause to pick a letter is on. Flick letters or Long-press letters; single letters only either way. |
+| Hold to pick the first letter | Off | Only shown while Pause to pick a letter is on. Hold the first key of a word to pick one of the same letters, then lift to type it or carry on to swipe a word that starts with it. Takes the place of those keys' press and hold popup. See [Starting a word with one](#starting-a-word-with-one). |
 | Learn my swipe style | On | The keyboard learns where your finger really lands on each key, how you draw each word, and which words you take over a swipe's reading, and reads later swipes by it. See [What a swipe teaches](#what-a-swipe-teaches). Off freezes what has been learned. |
 | Forget my swipe style | | Deletes what the switch above learned, after a confirm. Learned words are not affected. |
 | Glide check-up | | Opens the screen that measures your own swipes and proposes one change at a time. See [The glide check-up](#the-glide-check-up). |

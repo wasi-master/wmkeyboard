@@ -1,6 +1,9 @@
 package com.wasimaster.wmkeyboard.ime.ui
 
 import androidx.compose.ui.input.pointer.PointerId
+import com.wasimaster.wmkeyboard.core.layout.FlickDirection
+import com.wasimaster.wmkeyboard.core.layout.Key
+import com.wasimaster.wmkeyboard.core.settings.GlidePauseLetters
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -99,6 +102,23 @@ class RestingThumbTest {
         gate.press(left, canRest = false)
         gate.press(right, canRest = true)
         gate.quiet(left)
+        assertFalse(gate.quiets(left))
+    }
+
+    /** A hold that offers letters (#1519) takes the key's, and only for its own finger. */
+    @Test
+    fun `a hold taken to pick a first letter quiets that finger's long press`() {
+        val gate = RestGate()
+        val key = Key("s", flick = mapOf(FlickDirection.UP to "š"))
+        gate.firstLetter.land(left.value, 0f, 0f, 0L, key, GlidePauseLetters.FLICKS, 300L)
+        assertFalse(gate.quiets(left))
+
+        gate.firstLetter.on = true
+        gate.firstLetter.land(left.value, 0f, 0f, 0L, key, GlidePauseLetters.FLICKS, 300L)
+        assertTrue(gate.quiets(left))
+        assertFalse(gate.quiets(right))
+        // Due or not yet, and back to the key once it is given up.
+        gate.firstLetter.letGo()
         assertFalse(gate.quiets(left))
     }
 

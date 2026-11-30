@@ -3112,6 +3112,17 @@ internal fun TypingGlideSettings(
                         default = SettingsDefaults.gesture.pauseLetterSource,
                     )
                 }
+                // The same letters, to start a word with. A switch of its own,
+                // since it takes the place of those keys' press and hold.
+                item(visible = pauseLettersOn, level = SettingLevel.ADVANCED) {
+                    ToggleSetting(
+                        R.string.typing_glide_hold_first_letter_title,
+                        if (twoThumb) offWithTwoThumb else stringResource(R.string.typing_glide_hold_first_letter_subtitle),
+                        settings.watch { it.gesture.holdFirstLetter },
+                        info = stringResource(R.string.typing_glide_hold_first_letter_info),
+                        default = SettingsDefaults.gesture.holdFirstLetter,
+                    ) { scope.launch { repository.setGestureHoldFirstLetter(it) } }
+                }
                 item(level = SettingLevel.ADVANCED) {
                     ToggleSetting(
                         R.string.typing_glide_swipe_style_title,
