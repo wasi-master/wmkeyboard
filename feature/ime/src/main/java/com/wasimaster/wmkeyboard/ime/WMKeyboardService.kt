@@ -917,6 +917,7 @@ import com.wasimaster.wmkeyboard.core.input.mozc.MozcEngine
 import com.wasimaster.wmkeyboard.core.input.chewing.ChewingEngine
 import com.wasimaster.wmkeyboard.core.input.chewing.ChewingRuntime
 import com.wasimaster.wmkeyboard.core.input.mozc.MozcRuntime
+import com.wasimaster.wmkeyboard.core.input.composer.CompactPinyinComposer
 import com.wasimaster.wmkeyboard.core.input.composer.Composer
 import com.wasimaster.wmkeyboard.core.input.composer.BornoPhoneticComposer
 import com.wasimaster.wmkeyboard.core.input.composer.KhiproComposer
@@ -6373,6 +6374,7 @@ open class WMKeyboardService : InputMethodService() {
                 // language switch must not leave the old keyboard's rules
                 // running against the new grid.
                 syncKeymanSession(activeSpec)
+                leaveSharedKeyReading(activeSpec.resolvedComposer())
                 val shift = shiftAcrossScriptChange(activeSpec.script(), activeSpec.language())
                 _uiState.update {
                     it.copy(
@@ -11422,6 +11424,7 @@ open class WMKeyboardService : InputMethodService() {
         // language switch must not leave the old keyboard's rules
         // running against the new grid.
         syncKeymanSession(fieldSpec)
+        leaveSharedKeyReading(fieldSpec.resolvedComposer())
         syncEngineBlacklist(fieldSpec.language().id)
         // The word lists follow the layout too. A field can open on a layout
         // the settings never emitted, the app's remembered one or the one its
@@ -21493,7 +21496,9 @@ open class WMKeyboardService : InputMethodService() {
      */
     private fun retypeTarget(): String? {
         if (backspaceEditsBuffer() || isNullField()) return null
-        if (composing.isNotEmpty()) return _uiState.value.composingPreview.ifEmpty { composing.toString() }
+        if (composing.isNotEmpty()) {
+            return _uiState.value.let { it.composingPreview.ifEmpty { composedPreview(it, composing.toString()) } }
+        }
         val ic = currentInputConnection ?: return null
         if (expectedSelStart < 0 || expectedSelStart != expectedSelEnd) return null
         // [retypeWord] wants the caret proven before it deletes, so an editor
@@ -21737,7 +21742,7 @@ open class WMKeyboardService : InputMethodService() {
             // composer's buffer is its keys, and Telex's `huowngs` put back
             // is not the `hướng` that was taken out.
             val keys = composing.toString()
-            val word = _uiState.value.composingPreview.ifEmpty { keys }
+            val word = _uiState.value.let { it.composingPreview.ifEmpty { composedPreview(it, keys) } }
             val shown = _uiState.value.suggestions
                 .filterNot { it.equals(word, ignoreCase = true) }
                 .filterNot { it != word && it == keys && _uiState.value.composer.isTransliterating }
@@ -24177,6 +24182,29 @@ open class WMKeyboardService : InputMethodService() {
         return true
     }
 
+    /**
+     * Lets a 14-key Pinyin reading go when [next] takes over from its composer
+     * other than by [onLayoutSelected], which ends the word itself: through
+     * the settings (an automation app stores the layout it picks), or as the
+     * same field starts again. The buffer holds keys that only this composer
+     * reads, and any other would write them into the field as they stand. The
+     * pinyin the field shows stays there; one kept on the strip goes in.
+     */
+    private fun leaveSharedKeyReading(next: Composer) {
+        val state = _uiState.value
+        if (state.composer !== CompactPinyinComposer || next === CompactPinyinComposer || composing.isEmpty()) return
+        suggestionJob?.cancel()
+        readingCaret = -1
+        val ic = currentInputConnection
+        if (ic != null && state.readingInKeyboard()) {
+            commitConversionAsTyped(ic)
+        } else {
+            ic?.finishComposingText()
+            CjkContext.before = ""
+            afterConversionFlushed()
+        }
+    }
+
     /** The carried word becomes the composing buffer, with no history behind
      * it: the taps were made on another board's keys, and the capitals it may
      * have been typed with are gone ([carriedRomanWord]), so nothing about the
@@ -24490,7 +24518,11 @@ open class WMKeyboardService : InputMethodService() {
         // Fancy Text composes plain letters and the field shows them styled,
         // so everything that measures or reads back the region finds the
         // styled word it holds (#950).
-        fancyOutputStyle(state)?.let { return FancyStyles.transform(buffer, it) }
+        // A conversion layout's buffer is keys (14-key Pinyin's are no letters
+        // at all), so it is the reading they spell that is styled.
+        fancyOutputStyle(state)?.let {
+            return FancyStyles.transform(if (state.composer.isConversion) state.composer.composeBuffer(buffer) else buffer, it)
+        }
         // A conversion board with shared keys (14-key Pinyin) reads them
         // itself, as the syllables they spell rather than as words.
         if (state.layouts.ambiguousKeys && buffer.isNotEmpty() && state.composer.phoneticLanguage == null &&
@@ -27557,7 +27589,13 @@ open class WMKeyboardService : InputMethodService() {
      * would have made had the right one been first. Never kept for a password
      * box, and dropped with the field.
      */
-    private val recentConversions = ArrayDeque<Pair<String, String>>()
+    private val recentConversions = ArrayDeque<RecentConversion>()
+
+    /**
+     * [written] went in for [reading], the keys as [composer] took them. They
+     * mean nothing to another composer, which could offer them back as text.
+     */
+    private class RecentConversion(val written: String, val reading: String, val composer: Composer)
 
     /** What consecutive backspaces have taken out of the field, in field order (#711). */
     private var conversionDeleted = ""
@@ -27566,7 +27604,7 @@ open class WMKeyboardService : InputMethodService() {
     private var conversionDeletedLeft = ""
 
     /** Other conversions of [reading] on the strip, offered with [left] before the caret. */
-    private class ConversionRepick(val reading: String, val left: String, val words: List<String>)
+    private class ConversionRepick(val composer: Composer, val reading: String, val left: String, val words: List<String>)
 
     /** The re-pick the strip shows, while it shows one. */
     private var conversionRepick: ConversionRepick? = null
@@ -27575,7 +27613,7 @@ open class WMKeyboardService : InputMethodService() {
         conversionDeleted = ""
         conversionRepick = null
         if (_uiState.value.secureField || reading.isEmpty()) return
-        recentConversions.addLast(written to reading)
+        recentConversions.addLast(RecentConversion(written, reading, _uiState.value.composer))
         while (recentConversions.size > RECENT_CONVERSIONS) recentConversions.removeFirst()
     }
 
@@ -27600,7 +27638,8 @@ open class WMKeyboardService : InputMethodService() {
      */
     private fun repickReading(left: String): String? {
         if (conversionDeleted.isEmpty() || left != conversionDeletedLeft) return null
-        return recentConversions.lastOrNull { it.first == conversionDeleted }?.second
+        return recentConversions.lastOrNull { it.written == conversionDeleted }
+            ?.takeIf { it.composer === _uiState.value.composer }?.reading
     }
 
     /**
@@ -27640,7 +27679,7 @@ open class WMKeyboardService : InputMethodService() {
                 showConversionPredictions(left)
                 return@launch
             }
-            conversionRepick = ConversionRepick(reading, left, words)
+            conversionRepick = ConversionRepick(composer, reading, left, words)
             conversionPredictions = null
             _uiState.update {
                 it.copy(
@@ -27724,8 +27763,8 @@ open class WMKeyboardService : InputMethodService() {
      */
     private fun commitConversionRepick(ic: InputConnection, chosen: String): Boolean {
         val offer = conversionRepick ?: return false
-        if (chosen !in offer.words) return false
         val composer = _uiState.value.composer
+        if (chosen !in offer.words || offer.composer !== composer) return false
         ic.commitText(chosen, 1)
         val index = composer.candidates(offer.reading, CANDIDATE_GRID_LIMIT).indexOf(chosen)
         learnConversionPick(composer, offer.reading, index)
@@ -31795,7 +31834,12 @@ open class WMKeyboardService : InputMethodService() {
             // A reading is not text to go on from: it is the question (#1048). The
             // preview, since zhuyin's keys are not what the reading looks like.
             if (conversion && !still.composer.readsBySound) return@launch
-            val reading = if (conversion) still.composingPreview.ifEmpty { composing.toString() } else null
+            // Never the buffer itself, which can be keys that are no letters.
+            val reading = if (conversion) {
+                still.composingPreview.ifEmpty { composedPreview(still, composing.toString()) }
+            } else {
+                null
+            }
             val context = AiContinuation.context(
                 if (reading != null) before.removeSuffix(reading) else before,
                 settings.ai.stripSuggestChars,
