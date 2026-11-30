@@ -1586,6 +1586,7 @@ private fun SearchStrings.languageRows(): List<SettingsSearchEntry> {
         row(R.string.languages_cjk_shortcuts_title, R.string.languages_cjk_shortcuts_subtitle),
         row(R.string.languages_cjk_fuzzy_title, R.string.languages_cjk_fuzzy_subtitle),
         row(R.string.languages_cjk_double_pinyin_custom_title, R.string.languages_cjk_double_pinyin_custom_subtitle),
+        row(R.string.languages_cjk_double_pinyin_backspace_title, R.string.languages_cjk_double_pinyin_backspace_subtitle),
     )
 }
 

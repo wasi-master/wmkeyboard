@@ -79,6 +79,17 @@ interface Composer {
         if (buffer.isEmpty()) buffer else buffer.dropLast(1)
 
     /**
+     * [backspaceBuffer] with the caret inside the reading ([editsReadingInPlace]):
+     * what is left of [buffer] and where its caret goes. The default takes
+     * from the keys before [caret] on their own, which is right wherever what
+     * goes never reaches past it.
+     */
+    fun backspaceReading(buffer: String, caret: Int): Pair<String, Int> {
+        val head = backspaceBuffer(buffer.substring(0, caret))
+        return head + buffer.substring(caret) to head.length
+    }
+
+    /**
      * The language whose dictionary a phonetic transliterator is ranked against
      * (`"bn"` for Avro), by `LanguageDef.id`: its commit and suggestions route
      * through that language's phonetic index and spelling map rather than

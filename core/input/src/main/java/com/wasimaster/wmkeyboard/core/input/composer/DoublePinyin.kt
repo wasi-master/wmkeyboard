@@ -93,6 +93,34 @@ object DoublePinyin {
         return out.toString()
     }
 
+    /**
+     * The key [buffer] without the syllable before [caret], and where the caret
+     * goes: both keys of a whole syllable, or the one key of an unfinished one.
+     * The syllables are the ones [segments] reads, whichever scheme's keys they
+     * are, so what is left reads as it did. That is also why a caret between a
+     * syllable's two keys takes both: one key alone would pair the other with
+     * the syllable after it.
+     *
+     * Apostrophes show nowhere in the reading ([translate]), so a press never
+     * stops at one: those between the syllable and the caret, or left with
+     * nothing on one side of them, go too.
+     */
+    fun backspaceSyllable(buffer: String, caret: Int): Pair<String, Int> {
+        val at = caret.coerceIn(0, buffer.length)
+        if (at == 0) return buffer to 0
+        var start = 0
+        var end = 0
+        while (end < at) {
+            val key = skipSeparators(buffer, end)
+            if (key >= at) break
+            start = end
+            end = minOf(key + 2, buffer.length)
+        }
+        val rest = buffer.substring(maxOf(end, at))
+        val joined = if (start == 0 || rest.all { it == '\'' }) rest.trimStart('\'') else rest
+        return buffer.substring(0, start) + joined to start
+    }
+
     /** The table and inventory [keysCache] was read from, and what they gave. */
     @Volatile
     private var keysCache: Triple<Table, Set<String>, Map<String, String>>? = null

@@ -870,6 +870,10 @@ With this on, the keyboard draws Burmese in its own copy of Noto Sans Myanmar, a
     <string name="languages_cjk_pinyin_group_title">Pinyin</string>
     <string name="languages_cjk_double_pinyin_title">Double Pinyin scheme</string>
     <string name="languages_cjk_double_pinyin_info">Double Pinyin: type each syllable with exactly two keys. It needs the Pinyin dictionary above.</string>
+    <!-- Switch, shown while a Double Pinyin scheme is on. "Syllable" is the two keys that type one. -->
+    <string name="languages_cjk_double_pinyin_backspace_title">Backspace deletes a whole syllable</string>
+    <string name="languages_cjk_double_pinyin_backspace_subtitle">Both keys of the last Double Pinyin syllable go at once</string>
+    <string name="languages_cjk_double_pinyin_backspace_info">While you type in Double Pinyin, one press of Backspace removes both keys of the syllable before the cursor. If you have typed only its first key, that key goes on its own. Stroke filters and numbers still lose one key at a time.</string>
     <!-- Row, and the title of its editor screen, for a Double Pinyin scheme the
          user writes themselves. -->
     <string name="languages_cjk_double_pinyin_custom_title">Custom Double Pinyin scheme</string>

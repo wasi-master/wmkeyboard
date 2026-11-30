@@ -171,6 +171,30 @@ object PinyinComposer : Composer {
         else -> false
     }
 
+    override fun backspaceBuffer(buffer: String): String =
+        if (takesSyllables(buffer)) backspaceReading(buffer, buffer.length).first else super.backspaceBuffer(buffer)
+
+    /**
+     * With the setting on, a press takes the Double Pinyin syllable before
+     * [caret]. A stroke filter is typed a stroke at a time, so past its mark a
+     * press takes one character as ever, and it goes with the last syllable
+     * it could narrow.
+     */
+    override fun backspaceReading(buffer: String, caret: Int): Pair<String, Int> {
+        val mark = buffer.indexOf(STROKE_MARK)
+        val reading = if (mark < 0) buffer.length else mark
+        if (caret > reading || !takesSyllables(buffer)) {
+            return buffer.removeRange(maxOf(caret - 1, 0), caret) to maxOf(caret - 1, 0)
+        }
+        val (left, at) = DoublePinyin.backspaceSyllable(buffer.substring(0, reading), caret)
+        return (if (left.isEmpty()) "" else left + buffer.substring(reading)) to at
+    }
+
+    /** Whether [buffer] is Double Pinyin with [CjkConfig.doublePinyinBackspace] on: not a `v` number. */
+    private fun takesSyllables(buffer: String): Boolean =
+        CjkConfig.doublePinyinBackspace && doublePinyinTable() != null &&
+            !(CjkConfig.pinyinShortcuts && PinyinShortcuts.isNumber(buffer))
+
     /** The stroke digits a filter's letters spell; anything else is dropped. */
     private fun strokeDigits(letters: String): String =
         letters.lowercase().mapNotNull { STROKE_LETTERS[it] ?: it.takeIf { d -> d in '1'..'5' } }.joinToString("")

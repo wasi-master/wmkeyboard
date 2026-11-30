@@ -2075,6 +2075,7 @@ private fun CjkDictPackManager(
     val traditional = settings.watch { it.cjk.traditionalOutput }
     val fuzzyOn = settings.watch { it.cjk.pinyinFuzzy }
     val fuzzyPairsChanged = settings.watch { it.cjk.pinyinFuzzyPairs != PinyinFuzzy.ALL_PAIRS }
+    val doublePinyinOn = settings.watch { it.cjk.pinyinDoublePinyin != DoublePinyinScheme.OFF }
     SettingsGroup(
         groupTitle,
         info = stringResource(
@@ -2553,6 +2554,15 @@ private fun CjkDictPackManager(
                         }
                     }
                 }
+            }
+            item(visible = doublePinyinOn, level = SettingLevel.STANDARD) {
+                ToggleSetting(
+                    R.string.languages_cjk_double_pinyin_backspace_title,
+                    stringResource(R.string.languages_cjk_double_pinyin_backspace_subtitle),
+                    settings.watch { it.cjk.pinyinDoublePinyinBackspace },
+                    info = stringResource(R.string.languages_cjk_double_pinyin_backspace_info),
+                    default = SettingsDefaults.cjk.pinyinDoublePinyinBackspace,
+                ) { on -> scope.launch { repository.setPinyinDoublePinyinBackspace(on) } }
             }
             // Always offered, not only once Custom is picked: importing a scheme
             // file is as likely a first step as choosing the entry above, and

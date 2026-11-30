@@ -136,6 +136,14 @@ object CjkConfig {
      */
     @Volatile
     var kanaBackspace: Boolean = false
+
+    /**
+     * Under a Double Pinyin scheme, Backspace takes the last syllable of the
+     * reading, both its keys, rather than one key
+     * ([DoublePinyin.backspaceSyllable]). Changes no ranking either.
+     */
+    @Volatile
+    var doublePinyinBackspace: Boolean = false
 }
 
 /**

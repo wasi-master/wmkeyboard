@@ -6489,6 +6489,7 @@ open class WMKeyboardService : InputMethodService() {
                 CjkConfig.lazyJyutping = settings.cjk.jyutpingLazy
                 CjkConfig.looseKanaMarks = settings.cjk.kanaLooseMarks
                 CjkConfig.kanaBackspace = settings.cjk.kanaBackspace
+                CjkConfig.doublePinyinBackspace = settings.cjk.pinyinDoublePinyinBackspace
                 HanVariant.region = settings.cjk.hanRegion
                 // Vietnamese, pushed the same way and for the same reason.
                 VietnameseConfig.strictTones = settings.vietnamese.strictTones
@@ -19786,15 +19787,15 @@ open class WMKeyboardService : InputMethodService() {
             if (readingAt in 0 until composing.length && editsInsideReading(state)) {
                 if (readingAt == 0) return
                 val whole = composing.toString()
-                val head = state.composer.backspaceBuffer(whole.substring(0, readingAt))
+                val (left, leftAt) = state.composer.backspaceReading(whole, readingAt)
                 composing.setLength(0)
-                composing.append(head).append(whole, readingAt, whole.length)
+                composing.append(left)
                 composingTouch.clear()
                 composingKeys.clear()
                 composingHints.clear()
                 ambiguousReading = null
                 phoneticKeyed = null
-                readingCaret = head.length
+                readingCaret = leftAt
                 updateComposingText(ic)
                 refreshSuggestions()
                 return

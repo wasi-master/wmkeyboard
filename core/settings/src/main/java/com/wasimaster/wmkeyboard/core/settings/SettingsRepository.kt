@@ -7268,6 +7268,12 @@ data class CjkSettings(
      * is CUSTOM (#502). Empty until they write one.
      */
     val pinyinDoublePinyinCustom: String = "",
+    /**
+     * Chinese: under a Double Pinyin scheme, Backspace takes back the last
+     * syllable of the reading, both its keys, instead of one key. Off by
+     * default, since a key is what Backspace takes everywhere else.
+     */
+    val pinyinDoublePinyinBackspace: Boolean = false,
     /** Convert candidate output to Traditional characters (Taiwan, Hong Kong). */
     val traditionalOutput: Boolean = false,
     /**
@@ -14336,6 +14342,7 @@ class SettingsRepository(private val context: Context) {
         private val PINYIN_FUZZY_PAIRS = stringSetPreferencesKey("pinyin_fuzzy_pairs")
         private val PINYIN_DOUBLE_PINYIN = stringPreferencesKey("pinyin_double_pinyin")
         private val PINYIN_DOUBLE_PINYIN_CUSTOM = stringPreferencesKey("pinyin_double_pinyin_custom")
+        private val PINYIN_DOUBLE_PINYIN_BACKSPACE = booleanPreferencesKey("pinyin_double_pinyin_backspace")
         private val CJK_TRADITIONAL_OUTPUT = booleanPreferencesKey("cjk_traditional_output")
         private val CJK_TRADITIONAL_BUTTON = booleanPreferencesKey("cjk_traditional_button")
         private val CJK_KYUJITAI_OUTPUT = booleanPreferencesKey("cjk_kyujitai_output")
@@ -16786,6 +16793,7 @@ class SettingsRepository(private val context: Context) {
                 ?.let { runCatching { DoublePinyinScheme.valueOf(it) }.getOrNull() }
                 ?: defaults.cjk.pinyinDoublePinyin,
             pinyinDoublePinyinCustom = p[PINYIN_DOUBLE_PINYIN_CUSTOM] ?: defaults.cjk.pinyinDoublePinyinCustom,
+            pinyinDoublePinyinBackspace = p[PINYIN_DOUBLE_PINYIN_BACKSPACE] ?: defaults.cjk.pinyinDoublePinyinBackspace,
             traditionalOutput = p[CJK_TRADITIONAL_OUTPUT] ?: defaults.cjk.traditionalOutput,
             traditionalButton = p[CJK_TRADITIONAL_BUTTON] ?: defaults.cjk.traditionalButton,
             kyujitaiOutput = p[CJK_KYUJITAI_OUTPUT] ?: defaults.cjk.kyujitaiOutput,
@@ -27649,6 +27657,9 @@ class SettingsRepository(private val context: Context) {
         it[PINYIN_DOUBLE_PINYIN_CUSTOM] = text
         if (select) it[PINYIN_DOUBLE_PINYIN] = DoublePinyinScheme.CUSTOM.name
     }
+
+    suspend fun setPinyinDoublePinyinBackspace(value: Boolean) =
+        editPrefs { it[PINYIN_DOUBLE_PINYIN_BACKSPACE] = value }
 
     suspend fun setCjkTraditionalOutput(value: Boolean) =
         editPrefs { it[CJK_TRADITIONAL_OUTPUT] = value }
