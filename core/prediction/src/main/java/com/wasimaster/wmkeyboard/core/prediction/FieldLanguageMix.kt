@@ -113,6 +113,18 @@ class FieldLanguageMix {
 
     companion object {
         /**
+         * Which of [languages], the ones a context model was trained on, it
+         * should read the sentence as: the one whose share of the field's
+         * words is at least [margin] more than [primary]'s, else [primary],
+         * the layout's. Null [shares] is a field with nothing to go on.
+         */
+        fun readingLanguage(languages: List<String>, primary: String, shares: Shares?, margin: Double): String {
+            if (languages.size < 2 || shares == null) return primary
+            val top = languages.maxByOrNull { shares.shareOf(it) } ?: return primary
+            return if (shares.shareOf(top) - shares.shareOf(primary) >= margin) top else primary
+        }
+
+        /**
          * Per-word decay. 0.7 keeps roughly the last three words in charge,
          * so "ami tomake" flips the mix and the next English clause flips it
          * back just as fast.

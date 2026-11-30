@@ -558,8 +558,19 @@ class SuggestionEngine(
         sentence = words
         contextField = field
         val model = contextModel ?: return
-        model.setContext(words, register, field, model.slotOf(primaryLanguageId))
+        model.setContext(words, register, field, contextSlot(model))
     }
+
+    /**
+     * Which of its languages [model] reads the sentence as. A model for two
+     * languages follows the words just typed, whichever layout they are typed
+     * on, so a sentence in English is never read as Banglish for having
+     * Banglish under "Also suggest from", nor one on the Banglish layout for
+     * being typed there. Until the words say otherwise it is the layout's. Not
+     * tied to the detection setting: the model has to read it as something.
+     */
+    private fun contextSlot(model: ContextModel): Int =
+        model.slotOf(FieldLanguageMix.readingLanguage(model.languages, primaryLanguageId, fieldMix.shares(), DETECTED_MARGIN))
 
     /**
      * Remembers that [word] was committed with [alternatives] on offer, for
@@ -684,7 +695,7 @@ class SuggestionEngine(
                 before.toTypedArray(), committed, afterWords.toTypedArray(), ngramPack.nativeHandles(),
                 call.seeds?.first, call.seeds?.second, call.seeds?.third,
                 call.lm?.sessionHandle ?: 0L, if (call.lm != null) WHOLE_READING_MODEL_WEIGHT else 0.0,
-                register.ordinal, contextField.ordinal, call.lm?.slotOf(primaryLanguageId) ?: 0,
+                register.ordinal, contextField.ordinal, call.lm?.let(::contextSlot) ?: 0,
                 RECHECK_MARGIN * call.scale, RECHECK_KNOWN_MARGIN * call.scale,
                 // The fixed margins: the fitted re-check gate
                 // (`decoder::RecheckGate`, the harness's `RECHECK_GATE`) cut
@@ -752,7 +763,7 @@ class SuggestionEngine(
                 before.toTypedArray(), words1.joinToString(" "), words2.joinToString(" "), ngramPack.nativeHandles(),
                 call.seeds?.first, call.seeds?.second, call.seeds?.third,
                 call.lm?.sessionHandle ?: 0L, if (call.lm != null) WHOLE_READING_MODEL_WEIGHT else 0.0,
-                register.ordinal, contextField.ordinal, call.lm?.slotOf(primaryLanguageId) ?: 0,
+                register.ordinal, contextField.ordinal, call.lm?.let(::contextSlot) ?: 0,
                 REJOIN_MARGIN * call.scale,
             )
         } catch (_: UnsatisfiedLinkError) {
@@ -802,7 +813,7 @@ class SuggestionEngine(
                 before.toTypedArray(), ngramPack.nativeHandles(),
                 call.seeds?.first, call.seeds?.second, call.seeds?.third,
                 call.lm?.sessionHandle ?: 0L, if (call.lm != null) WHOLE_READING_MODEL_WEIGHT else 0.0,
-                register.ordinal, contextField.ordinal, call.lm?.slotOf(primaryLanguageId) ?: 0,
+                register.ordinal, contextField.ordinal, call.lm?.let(::contextSlot) ?: 0,
                 WHOLE_READING_MARGIN * call.scale, WHOLE_READING_KNOWN_MARGIN * call.scale,
                 gateConfidence(call), DoubleArray(5),
             )
@@ -865,7 +876,7 @@ class SuggestionEngine(
             if (tail.drop(1).zip(followers).any { (a, b) -> !a.equals(b, ignoreCase = true) }) break
             val context = sentence.subList(0, sentence.size - 1 - back)
             val candidates = listOf(judged.word) + judged.alternatives
-            val scores = model.revise(context, candidates, followers, register, contextField, model.slotOf(primaryLanguageId))
+            val scores = model.revise(context, candidates, followers, register, contextField, contextSlot(model))
             val own = scores.getOrNull(0)?.takeIf { !it.isNaN() } ?: continue
             for (i in 1 until candidates.size) {
                 val score = scores.getOrNull(i) ?: continue
@@ -2532,7 +2543,7 @@ class SuggestionEngine(
         val close = phrases.filter { leader.score - it.score <= reach }
         if (close.size < 2) return phrases
         val context = sentence
-        val slot = model.slotOf(primaryLanguageId)
+        val slot = contextSlot(model)
         val logProbs = close.map { phrase ->
             val words = phrase.words.filterNotNull().map { it.lowercase() }
             if (words.isEmpty()) return@map Float.NaN
@@ -4265,6 +4276,9 @@ class SuggestionEngine(
 
         /** Times a pair has to have been typed before it leads the corpus's followers; see [followerOrder]. */
         private const val PERSONAL_PAIR_HABIT = 2
+
+        /** As many followers as the lexicon keeps for one context (its `MAX_FOLLOWERS`). */
+        private const val TRIPLE_POOL = 32
 
         /** Shape of the lift a listed word gets per use: 0.24 at one, 0.84 at ten. */
         private const val HABIT_BETA = 0.35
@@ -7187,11 +7201,17 @@ class SuggestionEngine(
         large: Boolean = true,
     ): LinkedHashSet<String> {
         val prev = previousWord?.lowered() ?: return LinkedHashSet()
-        val ordered = LinkedHashSet<String>()
+        val opening = WordContext.isSentinel(prev)
+        // What the user's own typing expects, best first.
+        val habits = LinkedHashSet<String>()
+        var lead: String? = null
         // Most specific first: the two-word context, when known, beats the
         // bigram tail ("I was" -> "going" over everything "was" alone knows).
         previousWord2?.lowered()?.let { prev2 ->
-            ordered.addAll(userLexicon.nextWordsAfter(prev2, prev, limit))
+            // All of them, so the share [NextWordOrder.lead] needs is of everything typed there.
+            val triples = userLexicon.nextWordsAfter(prev2, prev, maxOf(limit, TRIPLE_POOL))
+            lead = NextWordOrder.lead(triples) { userLexicon.trigramCount(prev2, prev, it) }
+            habits.addAll(triples.take(limit))
         }
         // Learned bigrams next — the user's own phrases beat the corpus and
         // the bundled seed pairs. A pair typed once is not a phrase yet: it
@@ -7199,21 +7219,30 @@ class SuggestionEngine(
         // ever typed after `the` would lead the strip after `the` for good.
         // Typing with learning on, the strip named the next word less often
         // than with it off (23% against 28% of words) until this held them
-        // back. A triple typed once stays in front: two words of context are
-        // seldom a coincidence.
+        // back. A triple typed once stays ahead of the pairs: two words of
+        // context are seldom a coincidence.
         val once = ArrayList<String>()
         for (word in userLexicon.nextWords(prev, limit)) {
-            if (word in ordered || userLexicon.bigramCount(prev, word) >= PERSONAL_PAIR_HABIT) {
-                ordered.add(word)
+            if (word in habits || userLexicon.bigramCount(prev, word) >= PERSONAL_PAIR_HABIT) {
+                habits.add(word)
             } else {
                 once.add(word)
             }
         }
         // A contact's name chains through the strip: "Wasi" offers "Mollik".
-        ordered.addAll(contacts.nextWords(prev))
+        habits.addAll(contacts.nextWords(prev))
         // So does a passage from the clipboard or a note (#1453), once two of
         // its words are typed, or one no list holds.
-        if (!passages.isEmpty) ordered.addAll(passages.nextWords(previousWord2?.lowered(), prev) { inDictionaries(it) })
+        if (!passages.isEmpty) habits.addAll(passages.nextWords(previousWord2?.lowered(), prev) { inDictionaries(it) })
+        // What the models expect after the sentence so far. The larger one's
+        // first, when it has answered for this sentence: it beat the context
+        // model on sentences neither had seen.
+        val model = LinkedHashSet<String>()
+        if (large) largeNextWords?.let { model.addAll(it.after(sentence, prev)) }
+        contextModel?.let { for ((word, _) in it.topWords(limit)) model.add(word) }
+        // The two take turns ([NextWordOrder]). A sentence's first word has
+        // nothing for a model to read, so there the habits stay in front.
+        val ordered = if (opening) habits else NextWordOrder.blend(lead, habits, model)
         // The user's own gappy habits (#195): what has followed the word two
         // back one word later, then the word three back two words later —
         // "how can someone" still offers "help". Personal, so above the
@@ -7227,16 +7256,10 @@ class SuggestionEngine(
                 ordered.addAll(userLexicon.skip2Followers(prev3, limit))
             }
         }
-        // The larger model's, when it has answered for this sentence: behind
-        // the user's own habits like the context model's, which it beat on
-        // sentences neither had seen.
-        if (large) largeNextWords?.let { ordered.addAll(it.after(sentence, prev)) }
-        // The context model's likeliest next words: after the user's own
-        // habits, which know this user, and before the corpus pack, which it
-        // reads the same text as and reads further back into the sentence.
-        contextModel?.let { model ->
-            for ((word, _) in model.topWords(limit)) ordered.add(word)
-        }
+        // At a sentence's start, the models' words come here. Either way they
+        // are before the corpus pack, which the context model reads the same
+        // text as, and reads further back into the sentence than.
+        ordered.addAll(model)
         if (personal) {
             ordered.addAll(once)
             return ordered
@@ -7255,7 +7278,6 @@ class SuggestionEngine(
         // other language has its own openers for the same place. Without
         // them the first word of every French, Portuguese or Turkish sentence
         // was predicted 0% of the time on the typing test.
-        val opening = WordContext.isSentinel(prev)
         if (opening) {
             if (englishSources) {
                 ordered.addAll(seedBigrams.nextWords(prev))
@@ -9354,7 +9376,7 @@ class SuggestionEngine(
             before.toTypedArray(), ngramPack.nativeHandles(),
             seeds?.first, seeds?.second, seeds?.third,
             lm?.sessionHandle ?: 0L, if (lm != null) WHOLE_READING_MODEL_WEIGHT else 0.0,
-            register.ordinal, contextField.ordinal, lm?.slotOf(primaryLanguageId) ?: 0,
+            register.ordinal, contextField.ordinal, lm?.let(::contextSlot) ?: 0,
             WHOLE_READING_MARGIN * scale, WHOLE_READING_KNOWN_MARGIN * scale,
             gateConfidence(call), out,
         ) } catch (_: UnsatisfiedLinkError) {

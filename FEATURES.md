@@ -47,7 +47,9 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Trigram context beats bigram — Learned (prev2, prev1) followers consulted before followers of prev1 alone
     - Contact name chaining — "Wasi" offers "Mollik" from the indexed name
     - Corpus pack then bundled seed pairs — 827 bundled English pairs cold-start a fresh install
-    - Learned skip-gram followers (#195) — What has followed the word two back one word later, then the word three back two words later; personal, so above the corpus, gappy, so below every direct follower
+    - Learned skip-gram followers (#195) — What has followed the word two back one word later, then the word three back two words later; personal, so above the corpus, gappy, so below every direct follower and any model's words
+    - Habits and models take turns — One strong triple (typed twice or more, at least 30% of what follows those two words) leads, then the model's words alternate with the other habits; sentence starts keep habits first
+    - A shared model follows the sentence's language — The Banglish and Hinglish models read English as English on any layout, going by the last few words
     - Skip-gram rescue on an unknown previous word — Treats an OOV prev as transparent and backfills from the word before it
     - Sentence-start sentinel — U+0001 pseudo-word learned as context only; never offered, never a follower
   - Numbers from the letter keys `RARE` — A word typed entirely on digit-hinted keys also offers the number those hints spell (#181); off by default
@@ -2923,7 +2925,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
 - **On-device LLM (llama.cpp)** `RARE` — A second on-device runtime beside LiteRT-LM, for GGUF models; the model picked decides the runtime, LiteRT-LM stays the default
   - llama.cpp b11951 (MIT) as libwmllama.so — CPU backend, its own ggml (not shared with whisper.cpp), arm64 ARMv8.0 plus an ARMv8.2 dotprod+fp16 build picked from /proc/cpuinfo, armeabi-v7a; 16 KB pages, JNI symbols only, paths mapped out
     - Library delivery — `llama` native gate: pinned download on GitHub, built from source by the F-Droid recipe, the :feature:llama split on Play, requested with the first GGUF download
-  - Larger next-word model `RARE` — Experimental, off by default (Typing > Automatic corrections): SmolLM2 135M (default), GPT-2 or SmolLM2 360M adds English next words after the user's own habits and before the context model's; corrections, ranking and phrases never read them
+  - Larger next-word model `RARE` — Experimental, off by default (Typing > Automatic corrections): SmolLM2 135M (default), GPT-2 or SmolLM2 360M adds English next words that take turns with the user's own habits, after one strong habit and ahead of the context model's; corrections, ranking and phrases never read them
     - Whole-word search — Up to four words side by side in one llama.cpp context, each scored by its own probability times the chance it ends there; two CPU threads whatever Compute says
     - Late answers dropped — The usual words show at once; an answer over 250 ms, for a changed sentence or after the next word has begun never reaches the strip, and five slow questions in a row rest the model until the next field
     - Pinned downloads — Each Q4_K_M file pinned to a Hugging Face commit, size and SHA-256, kept apart from chat models, left out of backups, importable by name and size
