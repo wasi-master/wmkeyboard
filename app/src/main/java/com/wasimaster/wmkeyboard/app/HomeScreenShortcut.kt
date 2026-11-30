@@ -76,7 +76,10 @@ internal fun pinTool(context: Context, tool: ToolbarTool) {
     pinShortcut(context, id, context.getString(toolTitle(tool)), ToolLaunch.intent(context, tool), ToolLaunch.icon(context, tool))
 }
 
-/** Asks the launcher to pin [intent] as [name], or says it cannot. */
+/**
+ * Asks the launcher to pin [intent] as [name], or says it cannot. Its answer
+ * comes later ([ShortcutPinnedReceiver]) or not at all ([ShortcutPinWatch]).
+ */
 private fun pinShortcut(context: Context, id: String, name: String, intent: Intent, icon: IconCompat) {
     val shortcut = ShortcutInfoCompat.Builder(context, id)
         .setShortLabel(name)
@@ -84,6 +87,12 @@ private fun pinShortcut(context: Context, id: String, name: String, intent: Inte
         .setIntent(intent)
         .build()
     val asked = ShortcutManagerCompat.isRequestPinShortcutSupported(context) &&
-        runCatching { ShortcutManagerCompat.requestPinShortcut(context, shortcut, null) }.getOrDefault(false)
-    if (!asked) Toast.makeText(context, R.string.home_shortcut_unsupported, Toast.LENGTH_SHORT).show()
+        runCatching {
+            ShortcutManagerCompat.requestPinShortcut(context, shortcut, ShortcutPinnedReceiver.sender(context, id, name))
+        }.getOrDefault(false)
+    if (asked) {
+        ShortcutPinWatch.start(context, id)
+    } else {
+        Toast.makeText(context, R.string.home_shortcut_unsupported, Toast.LENGTH_SHORT).show()
+    }
 }

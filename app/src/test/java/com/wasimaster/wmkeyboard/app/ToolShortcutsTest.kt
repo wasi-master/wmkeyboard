@@ -39,6 +39,15 @@ class ToolShortcutsTest {
     }
 
     @Test
+    fun `the launcher's answer about an icon has somewhere to go`() {
+        // A receiver missing here drops the answer without an error.
+        val receiver = Regex("""<receiver\s([^>]*)/?>""").findAll(manifest)
+            .map { it.groupValues[1] }
+            .singleOrNull { attribute(it, "name") == ShortcutPinnedReceiver::class.java.name }
+        assertEquals("false", attribute(checkNotNull(receiver) { "ShortcutPinnedReceiver is not declared" }, "exported"))
+    }
+
+    @Test
     fun `every alias is a tool with a panel`() {
         // Not "launchable": a build without a tool's engine (F-Droid's has no
         // ML Kit) keeps its alias, off, with no switch to turn it on.

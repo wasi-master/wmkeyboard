@@ -14,6 +14,10 @@
     <!-- %1$s is the tool's name. -->
     <string name="home_shortcut_tool_screen_subtitle">Put %1$s on your home screen. It opens full screen, with no text box to type in first</string>
 
+    <!-- Short messages after Add to home screen: once the launcher has added the icon (%1$s is the tool's name), and when it did not react at all. -->
+    <string name="home_shortcut_added">%1$s added to your home screen</string>
+    <string name="home_shortcut_no_answer">No icon was added. Check this app\'s home screen shortcut permission</string>
+
     <!-- A tool's own page. -->
     <string name="tool_open_title">Open outside the keyboard</string>
     <string name="tool_open_page_subtitle">Opens its own screen in this app</string>

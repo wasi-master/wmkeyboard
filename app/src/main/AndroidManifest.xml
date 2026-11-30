@@ -2880,6 +2880,13 @@
             android:name="com.wasimaster.wmkeyboard.ime.KeyboardControlReceiver"
             android:exported="false" />
 
+        <!-- Told when the launcher has pinned a home-screen icon (#1645). Not
+             exported: only the PendingIntent handed over with the request
+             names it. -->
+        <receiver
+            android:name="com.wasimaster.wmkeyboard.app.ShortcutPinnedReceiver"
+            android:exported="false" />
+
         <!-- The clock tool: alarm and timer wake-ups, the buttons on its
              notifications, and the system events that make a registered
              wake-up wrong (clock or zone changed, exact-alarm grant changed,
