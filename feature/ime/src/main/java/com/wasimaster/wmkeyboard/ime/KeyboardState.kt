@@ -4364,7 +4364,10 @@ data class KeyboardUiState(
      * through to the decoder.
      */
     val octopusGlide: OctopusBoard = emptyMap(),
-    /** Text-edit panel: arrows extend the selection instead of moving the cursor. */
+    /**
+     * Text-edit panel: arrows extend the selection instead of moving the cursor.
+     * Ends with the panel, and with the field.
+     */
     val textEditSelecting: Boolean = false,
     /**
      * No space is armed for the next key (#863), by a hold or a double tap of

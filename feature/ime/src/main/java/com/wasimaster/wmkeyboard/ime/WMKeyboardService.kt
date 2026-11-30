@@ -11509,6 +11509,10 @@ open class WMKeyboardService : InputMethodService() {
         // field, which a video or a dialog coming and going can start; a real
         // field taking the keyboard keeps the clip and closes the row.
         if (!restarting && !nullField) finishClipWrite(keep = true, hide = false)
+        // The panel's own select mode ends with the field, as the toolbar's
+        // does below. A call of its own: one more value worked out in the copy
+        // is one more local in here.
+        if (!restarting) endPanelSelectMode()
         _uiState.update {
             it.copy(
                 settings = modeSettings,
@@ -60550,6 +60554,17 @@ open class WMKeyboardService : InputMethodService() {
         caretMagnifier.onCursorAnchor(cursorAnchorInfo)
     }
 
+    /**
+     * A new field: the panel's own select mode was about the last one's text.
+     * Only a panel opening or closing through [onPanelChange] ended it, and a
+     * new field closes the panel without that, or leaves it open, so the mode
+     * stayed on behind the letters, across apps (#40). The toolbar's
+     * [KeyboardUiState.selectionMode] ends at the same point.
+     */
+    private fun endPanelSelectMode() {
+        if (_uiState.value.textEditSelecting) _uiState.update { it.copy(textEditSelecting = false) }
+    }
+
     /** Arms the toolbar's selection mode, whatever the panel's own toggle says. */
     private fun armSelectionMode() {
         _uiState.update { it.copy(selectionMode = true) }
@@ -63141,10 +63156,9 @@ open class WMKeyboardService : InputMethodService() {
         lastGestureWord = null
         val hasSelection = ic.getSelectedText(0)?.isNotEmpty() == true
         when (action) {
-            ClipboardKeyAction.SELECT_ALL -> {
-                selectAllInField(ic)
-                _uiState.update { it.copy(textEditSelecting = true) }
-            }
+            // Selects, and nothing else, as TextEditAction.SELECT_ALL does:
+            // Ctrl+A, a held A and Cmd+A still left select mode on (#40).
+            ClipboardKeyAction.SELECT_ALL -> selectAllInField(ic)
             ClipboardKeyAction.COPY -> {
                 if (refuseNullFieldCopy()) return
                 val whole = if (!hasSelection && selectAllIfEmpty) selectWholeField(ic) else null
