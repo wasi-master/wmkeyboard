@@ -609,6 +609,7 @@ private fun SearchStrings.clipRulesRows(): List<SettingsSearchEntry> {
     return listOf(
         row(R.string.clipboard_copy_rules_system_title, R.string.clipboard_copy_rules_system_subtitle),
         row(R.string.clipboard_plain_letters_title, R.string.clipboard_plain_letters_subtitle),
+        row(R.string.clipboard_old_italic_title, R.string.clipboard_old_italic_subtitle),
         row(R.string.clipboard_clean_links_title, R.string.clipboard_clean_links_subtitle, R.string.search_kw_clean_links),
         row(R.string.clipboard_extra_trackers_title, keywords = R.string.search_kw_clean_links),
         row(R.string.clipboard_link_youtube_short_title, R.string.clipboard_link_youtube_short_subtitle, R.string.search_kw_link_rewrites),

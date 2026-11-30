@@ -70,6 +70,14 @@ class CustomButtonsTest {
     }
 
     @Test
+    fun `Plain letters is a switch, off by default`() {
+        val off = KeyboardSettings()
+        assertEquals(false, CustomToggle.PLAIN_LETTERS.isOn(off))
+        assertTrue(CustomToggle.PLAIN_LETTERS.isOn(off.copy(clipboard = off.clipboard.copy(plainLetters = true))))
+        assertEquals(emptySet<Any>(), off.clipboard.copyTidy)
+    }
+
+    @Test
     fun `a shell screen target names only a plain component`() {
         assertEquals("com.example.app" to "com.example.app.Hidden\$Inner", shellActivityOf("am:com.example.app/com.example.app.Hidden\$Inner"))
         assertEquals("com.example.app" to "com.example.app.Main", shellActivityOf("am:com.example.app/.Main"))

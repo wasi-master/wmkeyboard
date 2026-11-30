@@ -39,6 +39,7 @@ import com.wasimaster.wmkeyboard.core.clipboard.ClipCopyRule
 import com.wasimaster.wmkeyboard.core.clipboard.ClipCopyRules
 import com.wasimaster.wmkeyboard.core.clipboard.ClipboardStore
 import com.wasimaster.wmkeyboard.core.clipboard.ClipboardSyncSanitizer
+import com.wasimaster.wmkeyboard.core.clipboard.CopyTidy
 import com.wasimaster.wmkeyboard.core.clipboard.PhoneFormats
 import com.wasimaster.wmkeyboard.core.selection.SelectionMacro
 import com.wasimaster.wmkeyboard.core.selection.SelectionMacroCodec
@@ -9906,6 +9907,8 @@ data class ClipboardSettings(
      * the rules then change only what the history keeps.
      */
     val copyRulesToSystem: Boolean = false,
+    /** What else changes in every copy, one switch each; see [CopyTidy]. None by default. */
+    val copyTidy: Set<CopyTidy> = emptySet(),
     /**
      * Take the trackers off every link copied (#665), the same ones Remove
      * trackers takes, and put the clean link back on the system clipboard so
@@ -17016,6 +17019,7 @@ class SettingsRepository(private val context: Context) {
             detects = p[CLIPBOARD_DETECTS]?.let(com.wasimaster.wmkeyboard.core.clipboard.ClipDetects::decode)
                 ?: defaults.clipboard.detects,
             copyRulesToSystem = p[CLIPBOARD_COPY_RULES_TO_SYSTEM] ?: defaults.clipboard.copyRulesToSystem,
+            copyTidy = CopyTidyPrefs.read(p) ?: defaults.clipboard.copyTidy,
             cleanCopiedLinks = p[CLIPBOARD_CLEAN_COPIED_LINKS] ?: defaults.clipboard.cleanCopiedLinks,
             extraTrackers = p[CLIPBOARD_EXTRA_TRACKERS]?.let(::decodeTrackerNames) ?: defaults.clipboard.extraTrackers,
             linkRewrites = p[CLIPBOARD_LINK_REWRITES]
@@ -28227,6 +28231,10 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setClipboardCopyRulesToSystem(value: Boolean) =
         editPrefs { it[CLIPBOARD_COPY_RULES_TO_SYSTEM] = value }
+
+    /** Turns one of [ClipboardSettings.copyTidy] on or off. */
+    suspend fun setClipboardCopyTidy(tidy: CopyTidy, on: Boolean) =
+        editPrefs { CopyTidyPrefs.set(it, tidy, on) }
 
     suspend fun setClipboardCleanCopiedLinks(value: Boolean) =
         editPrefs { it[CLIPBOARD_CLEAN_COPIED_LINKS] = value }

@@ -148,6 +148,7 @@ import com.wasimaster.wmkeyboard.core.selection.TextCodecs
 import com.wasimaster.wmkeyboard.core.selection.SelectionMacros
 import com.wasimaster.wmkeyboard.core.clipboard.ClipCopyRules
 import com.wasimaster.wmkeyboard.core.clipboard.ClipPlainLetters
+import com.wasimaster.wmkeyboard.core.clipboard.CopyTidy
 import com.wasimaster.wmkeyboard.core.clipboard.ClipKind
 import com.wasimaster.wmkeyboard.core.semantic.MeaningRank
 import com.wasimaster.wmkeyboard.core.xlit.IndicXlit
@@ -5234,7 +5235,11 @@ open class WMKeyboardService : InputMethodService() {
      * that is on, then every copy rule in order.
      */
     private fun tidyCopy(text: String, clipboard: com.wasimaster.wmkeyboard.core.settings.ClipboardSettings): String {
-        val plain = if (clipboard.plainLetters) ClipPlainLetters.plain(text) else text
+        val plain = if (clipboard.plainLetters) {
+            ClipPlainLetters.plain(text, everyOldItalic = CopyTidy.OLD_ITALIC in clipboard.copyTidy)
+        } else {
+            text
+        }
         return if (clipboard.copyRules.isEmpty()) plain else ClipCopyRules.apply(plain, clipboard.copyRules)
     }
 

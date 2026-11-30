@@ -68,6 +68,7 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.SmartToy
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.SpaceBar
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Spellcheck
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Swipe
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.TextFields
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.TextFormat
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.VerticalSplit
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.VisibilityOff
@@ -164,6 +165,7 @@ fun customToggleIcon(toggle: CustomToggle): ImageVector = when (toggle) {
     CustomToggle.SPLIT_KEYBOARD -> Icons.Outlined.VerticalSplit
     CustomToggle.INCOGNITO -> Icons.Outlined.VisibilityOff
     CustomToggle.DARK_THEME -> Icons.Outlined.DarkMode
+    CustomToggle.PLAIN_LETTERS -> Icons.Outlined.TextFields
 }
 
 fun customPageIcon(page: CustomPage): ImageVector = when (page) {
@@ -217,6 +219,7 @@ fun customToggleLabelRes(toggle: CustomToggle): Int = when (toggle) {
     CustomToggle.SPLIT_KEYBOARD -> R.string.ime_custom_toggle_split
     CustomToggle.INCOGNITO -> R.string.ime_custom_toggle_incognito
     CustomToggle.DARK_THEME -> R.string.ime_custom_toggle_dark_theme
+    CustomToggle.PLAIN_LETTERS -> R.string.ime_custom_toggle_plain_letters
 }
 
 @StringRes

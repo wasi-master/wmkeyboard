@@ -127,6 +127,30 @@ class ClipRulesTest {
         assertEquals("AU Ꮳ Ꮤ", ClipPlainLetters.plain("𐌀Ⳙ Ꮳ Ꮤ"))
     }
 
+    @Test fun `every Old Italic letter folds when asked, and nothing else does`() {
+        fun plain(text: String) = ClipPlainLetters.plain(text, everyOldItalic = true)
+        assertEquals("BC", plain("𐌁𐌂"))
+        assertEquals("the word AFIL means year", plain("the word 𐌀𐌅𐌉𐌋 means year"))
+        assertEquals("AEIOU BC LST Y", plain("𐌀𐌄𐌆𐌏Ⳙ 𐌁𐌂 𐌋𐌔𐌕 𐌙"))
+        // One that looks like no capital stays, and the rest still change.
+        assertEquals("𐌈ES AU", plain("𐌈𐌄𐌔 𐌀Ⳙ"))
+        // Phonetics, maths and other alphabets on their own are as without it,
+        // beside an Old Italic word too.
+        for (kept in listOf(
+            "[pʰ] and /kʷʰ/", "ⁿd ᵐb", "2ⁿ", "xₙ + vₘₐₓ", "/sɪt/ [ɪ] ʀisk", "ʰ", "x² H₂O 10⁻³",
+            "ⲡⲣⲁⲛ ⲙⲡⲓⲱⲧ Ⳙ", "ᏣᎳᎩ Ꮤ", "𐌰𐌵𐌰", "Brand™ 20℃ café",
+        )) {
+            assertEquals(kept, plain(kept))
+            assertEquals("$kept BC", plain("$kept 𐌁𐌂"))
+        }
+    }
+
+    @Test fun `copy tidying is stored by name`() {
+        assertEquals(CopyTidy.entries.toSet(), CopyTidy.decode(CopyTidy.encode(CopyTidy.entries.toSet())))
+        assertEquals(emptySet<CopyTidy>(), CopyTidy.decode(CopyTidy.encode(emptySet())))
+        assertEquals(setOf(CopyTidy.OLD_ITALIC), CopyTidy.decode("OLD_ITALIC,SOMETHING_NEWER"))
+    }
+
     @Test fun `nothing to join is null`() {
         assertNull(ClipCombine.combine(listOf("abc"), " ", append = "\\d+"))
         assertNull(ClipCombine.combine(listOf("abc"), " ", append = "[0-9"))

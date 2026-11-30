@@ -42,7 +42,9 @@ data class ClipCopyRule(
  *   in a copy marks its Old Italic letters as dressing, and they all fold.
  *   With no such word, or with an Old Italic letter that looks like no
  *   capital, the copy is left alone. The borrowed letters (Coptic, Cherokee,
- *   Gothic …) fold only inside a word with an Old Italic one.
+ *   Gothic …) fold only inside a word with an Old Italic one. The user can
+ *   have every Old Italic letter that looks like a capital fold instead,
+ *   real text or not ([CopyTidy.OLD_ITALIC]).
  */
 object ClipPlainLetters {
 
@@ -126,14 +128,17 @@ object ClipPlainLetters {
             get() = oldItalic > 0 && (oldItalicFillers > 0 || latin > 0)
     }
 
-    /** [text] with its decorated letters made plain; the same string when it has none. */
-    fun plain(text: String): String {
+    /**
+     * [text] with its decorated letters made plain; the same string when it
+     * has none. [everyOldItalic] folds the Old Italic letters in any copy.
+     */
+    fun plain(text: String, everyOldItalic: Boolean = false): String {
         if (text.none { it.code >= FIRST_DECORATED }) return text
         val words = wordsOf(text)
         // A lone letter, or a word only partly dressed up, counts only beside a whole one.
         val raisedCopy = words.any { it.isRaised }
         val smallCapsCopy = words.any { it.isSmallCaps }
-        val oldItalicCopy = words.any { it.mixesOldItalic } && onlyLookalikeOldItalic(text)
+        val oldItalicCopy = everyOldItalic || words.any { it.mixesOldItalic } && onlyLookalikeOldItalic(text)
         val out = StringBuilder(text.length)
         var changed = false
         var next = 0

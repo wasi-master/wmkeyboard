@@ -2976,6 +2976,7 @@ internal object SettingsRowIcons {
         // ---- Clipboard ----
         put(R.string.clipboard_board_auto_title) { Icons.Outlined.Upload }
         put(R.string.clipboard_detects_title) { Icons.Outlined.DataObject }
+        put(R.string.clipboard_old_italic_title) { Icons.Outlined.Abc }
         put(R.string.clipboard_named_title) { Icons.Outlined.Add }
         put(R.string.clipboard_named_import_title) { Icons.Outlined.FileOpen }
         put(R.string.clipboard_search_all_title) { Icons.Outlined.Search }

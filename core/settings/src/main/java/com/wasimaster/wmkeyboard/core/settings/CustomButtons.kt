@@ -119,6 +119,8 @@ enum class CustomToggle(val settingRow: String?, val route: String) {
      * pair still decides over it.
      */
     DARK_THEME(null, "themes/modes"),
+    // #612: off for the one copy whose letters should stay as they are.
+    PLAIN_LETTERS("clipboard_plain_letters_title", "cliprules"),
     ;
 
     fun isOn(s: KeyboardSettings): Boolean = when (this) {
@@ -141,6 +143,7 @@ enum class CustomToggle(val settingRow: String?, val route: String) {
         SPLIT_KEYBOARD -> s.splitKeyboard
         INCOGNITO -> s.incognito
         DARK_THEME -> s.themeMode == ThemeMode.DARK || s.themeMode == ThemeMode.AMOLED
+        PLAIN_LETTERS -> s.clipboard.plainLetters
     }
 }
 
@@ -166,6 +169,7 @@ suspend fun SettingsRepository.setCustomToggle(toggle: CustomToggle, on: Boolean
         CustomToggle.SPLIT_KEYBOARD -> setSplitKeyboard(on)
         CustomToggle.INCOGNITO -> setIncognito(on)
         CustomToggle.DARK_THEME -> setThemeMode(if (on) ThemeMode.DARK else ThemeMode.LIGHT)
+        CustomToggle.PLAIN_LETTERS -> setClipboardPlainLetters(on)
     }
 }
 

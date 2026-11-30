@@ -37,6 +37,7 @@ import com.wasimaster.wmkeyboard.core.clipboard.ClipDetects
 import com.wasimaster.wmkeyboard.core.clipboard.ClipEntities
 import com.wasimaster.wmkeyboard.core.clipboard.ClipEntityKind
 import com.wasimaster.wmkeyboard.core.clipboard.ClipPatternGuard
+import com.wasimaster.wmkeyboard.core.clipboard.CopyTidy
 import com.wasimaster.wmkeyboard.core.selection.LinkCleaning
 import com.wasimaster.wmkeyboard.core.selection.LinkRewrite
 import com.wasimaster.wmkeyboard.core.selection.SelectionMacros
@@ -2067,6 +2068,7 @@ internal fun CopyRuleSettings(repository: SettingsRepository, settings: LiveSett
     var reordering by remember { mutableStateOf(false) }
     val save: (List<ClipCopyRule>) -> Unit = { next -> scope.launch { repository.setClipboardCopyRules(next) } }
     val plainLetters = settings.watch { it.clipboard.plainLetters }
+    val copyTidy = settings.watch { it.clipboard.copyTidy }
     val cleanLinks = settings.watch { it.clipboard.cleanCopiedLinks }
     val extraTrackers = settings.watch { it.clipboard.extraTrackers }
     var editingTrackers by remember { mutableStateOf(false) }
@@ -2090,6 +2092,15 @@ internal fun CopyRuleSettings(repository: SettingsRepository, settings: LiveSett
                 info = stringResource(R.string.clipboard_plain_letters_info),
                 default = SettingsDefaults.clipboard.plainLetters,
             ) { scope.launch { repository.setClipboardPlainLetters(it) } }
+        }
+        item(visible = plainLetters, level = SettingLevel.ADVANCED) {
+            ToggleSetting(
+                R.string.clipboard_old_italic_title,
+                stringResource(R.string.clipboard_old_italic_subtitle),
+                CopyTidy.OLD_ITALIC in copyTidy,
+                info = stringResource(R.string.clipboard_old_italic_info),
+                default = CopyTidy.OLD_ITALIC in SettingsDefaults.clipboard.copyTidy,
+            ) { on -> scope.launch { repository.setClipboardCopyTidy(CopyTidy.OLD_ITALIC, on) } }
         }
         // Links lose their trackers on the way in (#665), with the same list
         // the selection bar's Remove trackers uses, the user's own names too.
