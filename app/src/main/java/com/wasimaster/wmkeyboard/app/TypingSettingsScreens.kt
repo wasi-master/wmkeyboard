@@ -3998,6 +3998,15 @@ internal fun TypingFlicksSettings(
                 default = SettingsDefaults.layoutBehavior.edgeSwipeBack,
             ) { scope.launch { repository.setEdgeSwipeBack(it) } }
         }
+        item(level = SettingLevel.ADVANCED) {
+            ToggleSetting(
+                R.string.typing_back_hides_first_title,
+                stringResource(R.string.typing_back_hides_first_subtitle),
+                settings.watch { it.layoutBehavior.backHidesFirst },
+                info = stringResource(R.string.typing_back_hides_first_info),
+                default = SettingsDefaults.layoutBehavior.backHidesFirst,
+            ) { scope.launch { repository.setBackHidesFirst(it) } }
+        }
     }
     // Issue #647: two, three and four finger swipes over the keys.
     FingerSwipeSettings(repository, settings)

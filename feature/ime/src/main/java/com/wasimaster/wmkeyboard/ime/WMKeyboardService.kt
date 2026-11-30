@@ -6760,10 +6760,11 @@ open class WMKeyboardService : InputMethodService() {
         // A pinned keyboard takes Back too, with nothing open, so the hide it
         // asks for is seen as the user's (#665); see [onPinnedBack]. So does
         // one the floating button summoned (#756): Back left it to come
-        // straight back the same way.
+        // straight back the same way. And any keyboard on screen, where Back
+        // is set to close it first (#1646).
         serviceScope.launch {
             combine(uiState, summonHolding, floatingMenuOpen) { state, summoned, menu ->
-                backClosesLayer(state) || state.settings.persistentKeyboard || summoned || menu
+                backClosesLayer(state) || state.settings.persistentKeyboard || summoned || menu || backHidesFirst(state)
             }
                 .distinctUntilChanged()
                 .collect { updatePanelBackCallback(it) }
@@ -68295,7 +68296,19 @@ open class WMKeyboardService : InputMethodService() {
 
     /** What the collector in onCreate registers the Back callback on, read once. */
     private fun backCallbackWanted(): Boolean =
-        backClosesLayer() || _uiState.value.settings.persistentKeyboard || summonHolding.value || floatingMenuOpen.value
+        backClosesLayer() || _uiState.value.settings.persistentKeyboard || summonHolding.value ||
+            floatingMenuOpen.value || backHidesFirst(_uiState.value)
+
+    /**
+     * Back closes the keyboard before the app hears of it (#1646). Within one
+     * priority the newest callback gets Back, so one the app registered with
+     * the keyboard already up came before the framework's, which hides the
+     * keyboard: Back left the page and the keyboard stayed. Ours is above both
+     * ([panelBackPriority]). Only with the keyboard on screen, or it would take
+     * the app's Back with nothing to close.
+     */
+    private fun backHidesFirst(state: KeyboardUiState): Boolean =
+        state.settings.layoutBehavior.backHidesFirst && isInputViewShown
 
     /**
      * Closes the topmost thing the keyboard is showing, innermost first, and

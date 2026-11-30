@@ -87,6 +87,14 @@ Android's own back gesture, a swipe in from the side of the screen, works over t
 
 It's off by default. A glide that starts right at the edge and heads inward looks exactly the same, so with this on, start glides on the edge keys a little way in. A second finger on the keys while the swipe starts means typing, and the swipe is left alone.
 
+## When Back leaves the page but not the keyboard
+
+<SettingsPath path="Typing / Gestures / Back closes the keyboard first" />
+
+In some apps, Back goes to the previous page while the keyboard stays open. On Android 13 and later, if an app starts listening for Back while the keyboard is already open, Android gives Back to the app first. A photo opened from a search box that keeps its focus can do this, for example.
+
+Turn on **Back closes the keyboard first** (Advanced, off by default) and the first Back closes the keyboard, or the tool open in it, and the next one goes to the app. It works for the Back button and Android's back gesture. The catch is that Android can't show the keyboard closing as you swipe back, so it closes when you let go. This setting does nothing on Android 12 and earlier, where the keyboard already gets Back first.
+
 ## Swiping down to hide the keyboard
 
 <SettingsPath path="Typing / Gestures / Swipe down to hide the keyboard" />
@@ -509,6 +517,7 @@ A printable table of every gesture on one page lives at [Gesture cheat sheet](/r
 | Top cursor speed | 4× (2–16×) |
 | Cursor magnifier | On |
 | Swipe in from the edge to go back | Off |
+| Back closes the keyboard first | Off |
 | Swipe down to hide the keyboard | Off |
 | Swipe down to type the hint | Off |
 | Swipe up for a capital | Off |

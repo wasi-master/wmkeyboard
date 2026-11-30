@@ -4963,7 +4963,7 @@ data class KeyboardSettings(
     /** Search by meaning: the on-device model behind the search boxes (see [SemanticSearchSettings]). */
     val semanticSearch: SemanticSearchSettings = SemanticSearchSettings(),
     /** Text-editing tool and selection-editing settings (see [TextEditingSettings]). */
-    val textEditing: TextEditingSettings = TextEditingSettings(),
+    val textEditing: TextEditingSettings = TextEditingSettings.DEFAULT,
     /** The trackpad tool: sensitivity and the gestures it answers to (see [TrackpadSettings]). */
     val trackpad: TrackpadSettings = TrackpadSettings(),
     /** The vocabulary tool: nudges, cards, flashcards, audio (see [VocabularySettings]). */
@@ -8583,7 +8583,12 @@ data class TextEditingSettings(
      * worked before.
      */
     val webBackspaceKeyEvents: Boolean = true,
-)
+) {
+    companion object {
+        /** The defaults. Shared, because the constructor of [KeyboardSettings] is near its size limit. */
+        val DEFAULT = TextEditingSettings()
+    }
+}
 
 /**
  * The trackpad tool (issue #39), grouped into its own object (see
@@ -11372,6 +11377,14 @@ data class LayoutBehaviorSettings(
      * glide that starts right at the edge and heads inward reads the same way.
      */
     val edgeSwipeBack: Boolean = false,
+    /**
+     * Back closes the keyboard before the app gets it (#1646). On Android 13
+     * and later, an app that starts listening for Back while the keyboard is
+     * up gets it first, so Back left the page with the keyboard still there.
+     * Off by default: the app's own order is Android's, and a Back the
+     * keyboard takes loses Android's preview of it closing.
+     */
+    val backHidesFirst: Boolean = false,
     /**
      * A phone held sideways types into the platform's full-screen editor, the
      * text box with a Done button that covers the app (#883). On by default,
@@ -17416,6 +17429,7 @@ class SettingsRepository(private val context: Context) {
             spaceSwipeDownHide =
                 p[SPACE_SWIPE_DOWN_HIDE] ?: defaults.layoutBehavior.spaceSwipeDownHide,
             edgeSwipeBack = p[EDGE_SWIPE_BACK] ?: defaults.layoutBehavior.edgeSwipeBack,
+            backHidesFirst = BackKeyPrefs.hidesFirst(p) ?: defaults.layoutBehavior.backHidesFirst,
             landscapeFullscreen = p[LANDSCAPE_FULLSCREEN] ?: defaults.layoutBehavior.landscapeFullscreen,
             portraitFullscreen = p[PORTRAIT_FULLSCREEN] ?: defaults.layoutBehavior.portraitFullscreen,
             hideSystemKeyboardBar =
@@ -26866,6 +26880,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setEdgeSwipeBack(value: Boolean) =
         editPrefs { it[EDGE_SWIPE_BACK] = value }
+
+    suspend fun setBackHidesFirst(value: Boolean) =
+        editPrefs { BackKeyPrefs.setHidesFirst(it, value) }
 
     /** See [LayoutBehaviorSettings.panelOverKeysExtraHeightDp]. */
     suspend fun setPanelOverKeysExtraHeightDp(value: Int) =

@@ -894,6 +894,7 @@ private fun SearchStrings.typingFlicksRows(): List<SettingsSearchEntry> {
         row(R.string.typing_flick_onto_letter_title, R.string.typing_flick_onto_letter_subtitle),
         row(R.string.typing_possessive_swipe_title, R.string.typing_possessive_swipe_subtitle),
         row(R.string.typing_edge_swipe_back_title, R.string.typing_edge_swipe_back_subtitle),
+        row(R.string.typing_back_hides_first_title, R.string.typing_back_hides_first_subtitle),
         row(R.string.typing_finger_swipes_title, R.string.typing_finger_swipes_subtitle),
         row(R.string.typing_finger_swipes_reset_title, R.string.typing_finger_swipes_reset_subtitle),
         row(R.string.typing_pinch_gestures_title, R.string.typing_pinch_gestures_subtitle),

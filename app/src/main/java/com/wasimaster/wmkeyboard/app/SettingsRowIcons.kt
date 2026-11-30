@@ -2933,6 +2933,9 @@ internal object SettingsRowIcons {
         put(R.string.typing_space_mixed_scripts_title) { Icons.Outlined.SpaceBar }
         put(R.string.typing_spacebar_preview_title) { Icons.Outlined.Preview }
 
+        // ---- Flicks and swipes ----
+        put(R.string.typing_back_hides_first_title) { Icons.Outlined.KeyboardHide }
+
         // ---- Suggestions ----
         put(R.string.typing_compound_parts_title) { Icons.Outlined.HorizontalRule }
 
