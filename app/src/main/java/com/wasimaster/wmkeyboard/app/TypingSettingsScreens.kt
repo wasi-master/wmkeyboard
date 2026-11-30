@@ -1019,6 +1019,15 @@ internal fun TypingWritingSettings(
                 default = SettingsDefaults.autoText.languagePunctuationSpacing,
             ) { scope.launch { repository.setLanguagePunctuationSpacing(it) } }
         }
+        item(level = SettingLevel.ADVANCED) {
+            ToggleSetting(
+                R.string.typing_space_mixed_scripts_title,
+                stringResource(R.string.typing_space_mixed_scripts_subtitle),
+                settings.watch { it.autoText.spaceMixedScripts },
+                info = stringResource(R.string.typing_space_mixed_scripts_info),
+                default = SettingsDefaults.autoText.spaceMixedScripts,
+            ) { scope.launch { repository.setSpaceMixedScripts(it) } }
+        }
         item(level = SettingLevel.STANDARD) {
             // The model's download state in the subtitle, so a key that still
             // reads "." right after the switch says why.

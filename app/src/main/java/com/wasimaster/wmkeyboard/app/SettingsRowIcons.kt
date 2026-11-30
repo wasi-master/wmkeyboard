@@ -2929,6 +2929,9 @@ internal object SettingsRowIcons {
         put(R.string.typing_glide_picker_carry_title) { Icons.Outlined.Gesture }
         put(R.string.typing_trail_color_title) { Icons.Outlined.Palette }
 
+        // ---- Spaces ----
+        put(R.string.typing_space_mixed_scripts_title) { Icons.Outlined.SpaceBar }
+
         // ---- Holding a key ----
         put(R.string.keypress_letters_first_title) { Icons.Outlined.HourglassEmpty }
 

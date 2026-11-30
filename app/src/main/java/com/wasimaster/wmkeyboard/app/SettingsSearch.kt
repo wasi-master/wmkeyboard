@@ -499,6 +499,7 @@ private fun SearchStrings.typingWritingRows(): List<SettingsSearchEntry> {
             R.string.typing_language_punctuation_spacing_title,
             R.string.typing_language_punctuation_spacing_subtitle,
         ),
+        row(R.string.typing_space_mixed_scripts_title, R.string.typing_space_mixed_scripts_subtitle),
         row(R.string.typing_smart_punctuation_title, R.string.typing_smart_punctuation_subtitle),
         row(R.string.typing_smart_punctuation_size_title, R.string.typing_smart_punctuation_size_subtitle),
         row(R.string.typing_smart_punctuation_comma_title, R.string.typing_smart_punctuation_comma_subtitle),

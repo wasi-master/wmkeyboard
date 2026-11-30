@@ -269,6 +269,14 @@ French quotation marks get the same treatment from both ends. `»` takes its spa
 
 Seven languages are written this way and carry the rule: French, Breton, Occitan, Walloon, Picard, Norman and Franco-Provençal. Every other language, Haitian Creole and Catalan included, types exactly as it did before, because the switch has nothing to act on.
 
+### The space between CJK and Latin letters
+
+Since 0.6.8, **Space between CJK and Latin letters** types the space many people put between the two scripts, as in `我用 iPhone`, `iPhone 很好` or `私は Apple`. It's off by default. Type a Latin word straight after a Chinese character, kana or Hangul, and the space goes in before its first letter. Convert Chinese or Japanese straight after a Latin letter, and the space goes in with the conversion. Korean written after a Latin word gets no space, because its particles join the word they follow, as in `PC를`. A glided word and a word picked from the strip already get a space in front of them, whatever this switch says.
+
+Digits never get a space, as in `第2章`, `3月` and `5개`. Some Chinese style guides add one before some numbers but not before dates or units, and a rule that only looks at the characters can't tell those apart. The keyboard also adds no space beside another space, a punctuation mark, an emoji or a fullwidth letter, or inside a hashtag, a mention or a web address. Anything that goes in whole, such as a paste, a snippet or AI text, goes in unchanged.
+
+Backspace deletes one character at a time, as usual. Delete the space and it isn't added there again, even if you type a different letter or glide a word. If you delete the whole Latin word and then type Chinese or Japanese there instead, the space goes too. [No space](/typing/glide-typing/#the-space-after-a-glided-word) also stops it for the next word. A keyboard mode with **Automatic spaces** off turns it off. Like the other rules on this page, it stays out of password and code fields, addresses, number pads and terminals.
+
 ### A glided word joins an opening bracket
 
 Glide typing types a space in front of each word as well as after it, so two swiped words do not run together. That space is skipped when the character in front of it is one the word belongs against: an opening bracket, an opening quote, or the start of the line. `he said "` then a glided "hello" gives `he said "hello`. The double quote is read the same way as above, by counting the quotes on the line, so a closing quote still gets its space. In a web address field there is no leading space at all, since an address has no spaces in it.
@@ -405,6 +413,7 @@ Android has a spell checker of its own, separate from the keyboard: it draws the
 | Remove a space before punctuation | On | always |
 | Marks that pull the space out | `.,?!;:।،؛؟۔` | Remove a space before punctuation on |
 | Space before French punctuation | On | always |
+| Space between CJK and Latin letters | Off | always |
 | Close brackets for me | Off | always |
 | Your own pairs | empty | Close brackets for me on |
 | Close quotes for me | Off | always |

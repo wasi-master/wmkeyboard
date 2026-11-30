@@ -1326,6 +1326,9 @@ open class WMKeyboardService : InputMethodService() {
      */
     private val declinedSpots = DeclinedSpots()
 
+    /** The spaces typed between CJK and Latin letters in this field, and the ones turned down. */
+    private val mixedSpaces = MixedScriptSpaces()
+
     /**
      * What the user's own fixes have taught autocorrect: taught pairs and the
      * slips behind them. Memory-only until the device is unlocked, like every
@@ -10865,6 +10868,7 @@ open class WMKeyboardService : InputMethodService() {
             settlePendingUndo(kept = true)
             correctionStats.endFieldSession()
             declinedSpots.clear()
+            mixedSpaces.clear()
             chipOpenRestore = null
             clearLearnOffer()
             clearCorrectionOffer()
@@ -17155,6 +17159,7 @@ open class WMKeyboardService : InputMethodService() {
         if (typesKeyCaps(state) || literalDigitKey) {
             if (composing.isNotEmpty()) commitComposing(ic, autocorrect = false)
             invalidateExpectedSelection()
+            addMixedSpace(ic, state, text)
             commitTypedCharacter(ic, text)
             consumeShift()
             _uiState.update {
@@ -17288,6 +17293,8 @@ open class WMKeyboardService : InputMethodService() {
             }
             return
         }
+
+        endMixedResume(ic, state, text)
 
         // A cluster-shaping layout composes only what a resume put in the buffer
         // (see composingMode below), and what continues *that* word is not always
@@ -17500,6 +17507,9 @@ open class WMKeyboardService : InputMethodService() {
         } else {
             clusterKeyTyped = null
         }
+        if (isWordChar && composingMode && !elisionBreak && composing.isEmpty() && !duetWord.active) {
+            spaceMixedWord(ic, state, text)
+        }
         if (isWordChar && composingMode && !elisionBreak && duetTap(text)) {
             consumeShift()
         } else if (isWordChar && composingMode && !elisionBreak) {
@@ -17598,6 +17608,9 @@ open class WMKeyboardService : InputMethodService() {
             // say. Returns what stood there before — usually nothing, sometimes
             // the plain space the user or the keyboard typed.
             val spacedOver = if (spacedRun == null) null else insertSpaceBeforeMark(ic, text, state)
+            // A letter in a field that composes nothing. Not a key that types
+            // a whole text of its own.
+            if (text.length <= 2) addMixedSpace(ic, state, text)
             commitTypedCharacter(ic, text)
             if (text.length == 1 && text[0] in '0'..'9' && !committedWord) {
                 looseDigit = LooseDigit(text[0], SystemClock.uptimeMillis())
@@ -19859,6 +19872,7 @@ open class WMKeyboardService : InputMethodService() {
             }
             ambiguousReading = null
             phoneticKeyed = null
+            if (composing.isEmpty()) mixedSpaces.wordEmptied()
             updateComposingText(ic)
             refreshSuggestions()
         } else if (isNullField()) {
@@ -19937,6 +19951,7 @@ open class WMKeyboardService : InputMethodService() {
                 val left = before.subSequence(0, before.length - deleteLength)
                 setContextFrom(left)
                 rebuildRecentWords(left)
+                if (state.settings.autoText.spaceMixedScripts) mixedSpaces.deleted(before, left)
                 if (state.composer.isConversion) noteConversionDeleted(before, left)
             } else {
                 conversionDeleted = ""
@@ -27290,6 +27305,92 @@ open class WMKeyboardService : InputMethodService() {
     }
 
     /**
+     * Whether a space may go between CJK and Latin letters in this field
+     * ([needsMixedScriptSpace]): the setting is on, the field takes prose, and
+     * it is no box for a code. Nor where a mode types every key as it is, or
+     * where No space was asked for. [AutoTextSettings.spaceMixedScripts] comes
+     * first, so nothing else is asked while it is off.
+     */
+    private fun mixedSpacingOn(state: KeyboardUiState): Boolean =
+        state.settings.autoText.spaceMixedScripts && state.allowsTypingIntelligence && !state.codeField &&
+            !state.settings.autoText.commitAsTyped && !unspacedKey && !state.noSpaceArmed && !glueNextWord
+
+    /**
+     * [text] is about to start a word with nothing composing. A Latin word
+     * takes its space now, so the composing region that follows is the word
+     * alone; a conversion's comes with what it converts to ([mixedLead]).
+     */
+    private fun spaceMixedWord(ic: InputConnection, state: KeyboardUiState, text: String) {
+        if (!state.settings.autoText.spaceMixedScripts) return
+        if (!state.composer.isConversion) {
+            mixedSpaces.wordStarts()
+            if (!state.composer.isTransliterating || isVietnameseTransliterator(state)) addMixedSpace(ic, state, text)
+            return
+        }
+        mixedSpaces.readingStarts(joins = unspacedKey || state.noSpaceArmed || glueNextWord)
+        if (!mixedSpaces.mayTakeBack || !mixedSpacingOn(state)) return
+        val before = ic.getTextBeforeCursor(MIXED_SPACE_LOOKBACK, 0) ?: return
+        if (mixedSpaces.takesBack(before)) {
+            ic.deleteSurroundingText(1, 0)
+            invalidateExpectedSelection()
+        }
+    }
+
+    /** Types the space between CJK text and the Latin letter [text], where one belongs. Nothing is composing. */
+    private fun addMixedSpace(ic: InputConnection, state: KeyboardUiState, text: String) {
+        if (!mixedSpacingOn(state) || !startsLatinWord(text)) return
+        val before = ic.getTextBeforeCursor(MIXED_SPACE_LOOKBACK, 0) ?: return
+        // Asked of the editor only once a space is otherwise due.
+        if (!needsMixedScriptSpace(before, text) || hasSelection(ic) || !mixedSpaces.adds(before, text)) return
+        // A region the keyboard already let go of would be replaced by the space (#365).
+        ic.finishComposingText()
+        commitTypedCharacter(ic, " ")
+        invalidateExpectedSelection()
+    }
+
+    /**
+     * A Han, kana or Hangul word the caret came back to is a Latin layout's
+     * composing word too, and a Latin letter would join it. Where the two take
+     * a space, the word is left as it stands and the letter starts its own.
+     */
+    private fun endMixedResume(ic: InputConnection, state: KeyboardUiState, text: String) {
+        if (composing.isEmpty() || !mixedSpacingOn(state) || !startsLatinWord(text)) return
+        if (state.composer.isTransliterating || state.layouts.ambiguousKeys) return
+        val word = composing.toString()
+        if (word != resumedWord || !needsMixedScriptSpace(word, text)) return
+        val before = ic.getTextBeforeCursor(MIXED_SPACE_LOOKBACK, 0) ?: return
+        if (!before.endsWith(word) || !needsMixedScriptSpace(before, text) || mixedSpaces.declines(before, text)) return
+        dropComposingForSelectionEdit(ic)
+        resumedWord = null
+    }
+
+    /**
+     * The text in front of the reading about to be converted, for [mixedLead];
+     * null when no space may go there. The reading itself is in the field,
+     * where the conversion replaces it, so it is left off, up to the caret
+     * when that is inside it (#960). A field that doesn't end in the reading
+     * has its caret elsewhere, and gets no space.
+     */
+    private fun mixedReadingBefore(ic: InputConnection): CharSequence? {
+        val joins = mixedSpaces.takeJoinReading()
+        val state = _uiState.value
+        if (joins || !mixedSpacingOn(state)) return null
+        val keys = composing.toString()
+        val shown = if (keys.isEmpty() || state.readingInKeyboard()) "" else state.composingPreview
+        val reading = if (readingCaret in keys.indices) {
+            shown.take(state.composer.previewOffset(keys, readingCaret).coerceIn(0, shown.length))
+        } else {
+            shown
+        }
+        val before = ic.getTextBeforeCursor(MIXED_SPACE_LOOKBACK + reading.length, 0) ?: return null
+        return if (before.endsWith(reading)) before.subSequence(0, before.length - reading.length) else null
+    }
+
+    /** The space [written] takes after [before], the text [mixedReadingBefore] found, or nothing. */
+    private fun mixedLead(before: CharSequence?, written: String): String =
+        if (before != null && mixedSpaces.adds(before, written)) " " else ""
+
+    /**
      * Flushes a conversion buffer whole: repeatedly commits the top candidate
      * for what remains and drops the input chars it consumed, until the buffer
      * is empty. A reading with no dictionary match commits raw (consuming all),
@@ -27298,6 +27399,7 @@ open class WMKeyboardService : InputMethodService() {
      * time through [commitConversionPrefix].
      */
     private fun flushConversion(ic: InputConnection) {
+        var behind = mixedReadingBefore(ic)
         readingCaret = -1
         val composer = _uiState.value.composer
         var guard = 0
@@ -27313,7 +27415,8 @@ open class WMKeyboardService : InputMethodService() {
             } else {
                 composer.consumedFor(buf, chosen)
             }.coerceIn(1, composing.length)
-            ic.commitText(chosen, 1)
+            ic.commitText(mixedLead(behind, chosen) + chosen, 1)
+            behind = behind?.let { "$it$chosen" }
             composing.delete(0, consumed)
             val rest = composer.remainderAfterCommit(composing.toString())
             if (rest.length != composing.length) composing = StringBuilder(rest)
@@ -27333,7 +27436,7 @@ open class WMKeyboardService : InputMethodService() {
     /** Enter's side of a conversion reading: commits [Composer.typedReading] whole. */
     private fun commitConversionAsTyped(ic: InputConnection) {
         val typed = _uiState.value.composer.typedReading(composing.toString())
-        ic.commitText(typed, 1)
+        ic.commitText(mixedLead(mixedReadingBefore(ic), typed) + typed, 1)
         consumeShift()
         CjkContext.before = ""
         afterConversionFlushed()
@@ -27586,7 +27689,7 @@ open class WMKeyboardService : InputMethodService() {
         val (context, words) = conversionPredictions ?: return false
         if (chosen !in words) return false
         val composer = _uiState.value.composer
-        ic.commitText(chosen, 1)
+        ic.commitText(mixedLead(mixedReadingBefore(ic), chosen) + chosen, 1)
         conversionDeleted = ""
         if (learningAllowed) composer.learnPrediction(context, chosen)
         CjkContext.before = context + chosen
@@ -27636,6 +27739,7 @@ open class WMKeyboardService : InputMethodService() {
             if (!commitConversionRepick(ic, chosen)) commitConversionPrediction(ic, chosen)
             return
         }
+        val behind = mixedReadingBefore(ic)
         // A pick converts from the reading's start; whatever is left is edited at its end.
         readingCaret = -1
         val composer = _uiState.value.composer
@@ -27660,7 +27764,7 @@ open class WMKeyboardService : InputMethodService() {
         // With a later segment focused (Mozc), the segments before it go in too.
         val written = piece ?: if (index >= 0) composer.committedText(buf, index, chosen) else chosen
         learnConversionPick(composer, buf, if (piece == null) index else -1)
-        ic.commitText(written, 1)
+        ic.commitText(mixedLead(behind, written) + written, 1)
         // The rest of a reading kept on the strip now sits after the pick: read
         // again by the [updateComposingText] below (#973).
         hiddenReadingCaret = -1
@@ -31840,11 +31944,12 @@ open class WMKeyboardService : InputMethodService() {
 
     /** The chip's conversion stands in for the whole reading (#1048), as a strip pick does. */
     private fun commitAiConversion(ic: InputConnection, written: String) {
+        val behind = mixedReadingBefore(ic)
         readingCaret = -1
         hiddenReadingCaret = -1
         val reading = composing.toString()
         if (learningAllowed) _uiState.value.composer.learnConversion(reading, written)
-        ic.commitText(written, 1)
+        ic.commitText(mixedLead(behind, written) + written, 1)
         CjkContext.committed(written)
         rememberConversion(written, reading)
         consumeShift()
@@ -35843,6 +35948,7 @@ open class WMKeyboardService : InputMethodService() {
         val last = before.lastOrNull() ?: return ""
         if (!WordContext.isWordChar(last) && !last.isDigit()) return ""
         if (WordSegments.isSegmentedScript(before.codePointBefore(before.length))) return ""
+        if (mixedSpaces.declines(before, word)) return ""
         return if (spacesBeforeGlidedWord(before, _uiState.value.fieldKind)) " " else ""
     }
 
@@ -39851,7 +39957,7 @@ open class WMKeyboardService : InputMethodService() {
             }
             val word = glideCased(picked, shiftAtGesture, verdict.caseAt(0), points, keys, keyWidthPx)
             gestureWordShifted = shiftAtGesture != ShiftState.OFF || verdict.caseAt(0) != GlideCase.None
-            commitGestureLeadingSpace(ic, state)
+            commitGestureLeadingSpace(ic, state, word)
             // A stroke that read a text-expansion trigger types what the
             // trigger stands for, as a space after the typed trigger would.
             glidedExpansion(ic, state, word)?.let { expanded ->
@@ -40363,7 +40469,7 @@ open class WMKeyboardService : InputMethodService() {
      * only under a keyboard mode whose auto-space override says every space in
      * the field is the user's (#184).
      */
-    private fun commitGestureLeadingSpace(ic: InputConnection, state: KeyboardUiState) {
+    private fun commitGestureLeadingSpace(ic: InputConnection, state: KeyboardUiState, word: String = "") {
         // A space owed to the next letter after a closing mark (#974) is owed
         // no longer: this word brings its own, or joins on as asked.
         val spaceOwed = deferredWordSpace
@@ -40395,7 +40501,7 @@ open class WMKeyboardService : InputMethodService() {
             return
         }
         val before = ic.getTextBeforeCursor(QUOTE_CONTEXT_CHARS, 0)?.toString().orEmpty()
-        if (spacesBeforeGlidedWord(before, state.fieldKind)) ic.commitText(" ", 1)
+        if (spacesBeforeGlidedWord(before, state.fieldKind) && !mixedSpaces.declines(before, word)) ic.commitText(" ", 1)
     }
 
     /**
@@ -40511,7 +40617,7 @@ open class WMKeyboardService : InputMethodService() {
                 val wordShift = if (index == 0) shiftAtGesture else shiftForGlide(ShiftState.OFF, case)
                 val word = glideCased(leader, wordShift, case, segment, keys, keyWidthPx)
                 gestureWordShifted = wordShift != ShiftState.OFF || case != GlideCase.None
-                commitGestureLeadingSpace(ic, state)
+                commitGestureLeadingSpace(ic, state, word)
                 spentNoSpace = spentNoSpace || glideSpentNoSpace
                 val expanded = glidedExpansion(ic, state, word)
                 if (expanded != null) {

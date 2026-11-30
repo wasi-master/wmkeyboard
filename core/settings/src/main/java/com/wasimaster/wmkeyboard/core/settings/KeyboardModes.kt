@@ -1107,6 +1107,8 @@ fun KeyboardSettings.applyMode(mode: KeyboardMode?): KeyboardSettings {
         autoText = autoText
             .let { t -> mode.autoCapitalize?.let { t.copy(capitalize = it) } ?: t }
             .let { t -> mode.autoSpace?.let { t.copy(spaceAfterPunctuation = it) } ?: t }
+            // Off with the rest, but never switched on by a mode: most people write without it.
+            .let { t -> if (mode.autoSpace == false) t.copy(spaceMixedScripts = false) else t }
             .let { t -> mode.commitAsTyped?.let { t.copy(commitAsTyped = it) } ?: t }
             .let { t -> modeWordChars(mode.wordChars).takeIf { it.isNotEmpty() }?.let { t.copy(wordChars = it) } ?: t },
         suggestions = mode.suggestions ?: suggestions,

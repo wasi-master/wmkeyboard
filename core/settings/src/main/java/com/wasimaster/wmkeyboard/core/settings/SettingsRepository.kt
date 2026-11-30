@@ -3653,6 +3653,12 @@ data class AutoTextSettings(
      */
     val languagePunctuationSpacing: Boolean = true,
     /**
+     * Type a space between CJK and Latin letters: "我用 iPhone", "iPhone
+     * 很好". Off by default: it changes what the letter keys and the
+     * conversions put in the field, and many people write without it.
+     */
+    val spaceMixedScripts: Boolean = false,
+    /**
      * Enter on a list line types the next line's marker: `- ` again, `2. `
      * after `1. `, an empty box after a task (#694). Enter on an empty item
      * takes its marker off instead. Off by default: it changes what Enter
@@ -16453,6 +16459,7 @@ class SettingsRepository(private val context: Context) {
                 ?: defaults.autoText.hugPunctuationMarks,
             languagePunctuationSpacing = p[LANGUAGE_PUNCTUATION_SPACING]
                 ?: defaults.autoText.languagePunctuationSpacing,
+            spaceMixedScripts = MixedScriptPrefs.space(p) ?: defaults.autoText.spaceMixedScripts,
             continueLists = p[CONTINUE_LISTS] ?: defaults.autoText.continueLists,
             smartPunctuation = p[SMART_PUNCTUATION] ?: defaults.autoText.smartPunctuation,
             smartPunctuationComma = p[SMART_PUNCTUATION_COMMA] ?: defaults.autoText.smartPunctuationComma,
@@ -25331,6 +25338,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setLanguagePunctuationSpacing(value: Boolean) =
         editPrefs { it[LANGUAGE_PUNCTUATION_SPACING] = value }
+
+    suspend fun setSpaceMixedScripts(value: Boolean) =
+        editPrefs { MixedScriptPrefs.setSpace(it, value) }
 
     suspend fun setContinueLists(value: Boolean) =
         editPrefs { it[CONTINUE_LISTS] = value }

@@ -672,6 +672,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
   - Double-space period — Inserts '. ' within 400 ms, plain text fields only so email/URI/number boxes keep two spaces
   - Double-space tab `RARE` — Second space inserts a tab instead; wins over the period rule and works even at a line start
   - Auto-space after punctuation `uncommon` — 'hello,world' becomes 'hello, world'; plain-text fields only, and typing a space yourself right after does not double it
+  - Space between CJK and Latin letters `RARE` — autoText.spaceMixedScripts, off by default; before a Latin letter typed after Han, kana or Hangul, and before Han or kana converted after a Latin letter (never Hangul: PC를); no digits, tags, mentions or addresses (needsMixedScriptSpace), and not where the user just deleted one (MixedScriptSpaces)
   - Space hold-to-repeat `uncommon` — Its own interval, separate from delete's, because a runaway spacebar costs more than a runaway backspace
   - Symbols layer springs back `uncommon` — Typing one of a configurable char set (default !?.,;:) on ?123 returns to the letters; digits deliberately excluded
   - Long-press ?123 for the numpad `uncommon` — Opens the numeric keypad panel on any field instead of the long press acting as a tap
