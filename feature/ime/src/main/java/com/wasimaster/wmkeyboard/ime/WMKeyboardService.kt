@@ -33866,11 +33866,12 @@ open class WMKeyboardService : InputMethodService() {
         val fast = keystrokeTiming.isFast()
         val ownCapital = composingCaseTrusted
         val state = _uiState.value
-        val vietnamese = if (isVietnameseTransliterator(state)) {
-            vietnameseCommit(state, typed, state.composer.composeBuffer(typed))
-        } else {
-            null
-        }
+        val composed = if (isVietnameseTransliterator(state)) state.composer.composeBuffer(typed) else null
+        val vietnamese = composed?.let { vietnameseCommit(state, typed, it) }
+        // The word the field holds, which is what a fix has to differ from. On
+        // Telex and VNI that is never the keys: `test` spells tét, and a fix
+        // back to "test" is a real one.
+        val held = composed ?: typed
         val pending = PendingResolution(typed)
         pendingResolution = pending
         resolutionJob = serviceScope.launch(resolutionDispatcher) {
@@ -33886,8 +33887,8 @@ open class WMKeyboardService : InputMethodService() {
                     typed = typed,
                     isPhonetic = false,
                     phoneticTop = null,
-                    correction = decision.apply?.takeIf { it != typed },
-                    offer = decision.offer?.takeIf { it != typed },
+                    correction = decision.apply?.takeIf { it != held },
+                    offer = decision.offer?.takeIf { it != held },
                     certainty = decision.certainty,
                     complexity = decision.complexity,
                 )

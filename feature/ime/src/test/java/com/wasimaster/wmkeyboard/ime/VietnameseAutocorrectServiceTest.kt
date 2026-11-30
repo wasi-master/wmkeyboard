@@ -3,6 +3,7 @@ package com.wasimaster.wmkeyboard.ime
 import com.wasimaster.wmkeyboard.core.input.composer.composerFor
 import com.wasimaster.wmkeyboard.core.layout.Key
 import com.wasimaster.wmkeyboard.core.layout.KeyAction
+import com.wasimaster.wmkeyboard.core.prediction.CorrectionMemory
 import com.wasimaster.wmkeyboard.core.prediction.SuggestionEngine
 import com.wasimaster.wmkeyboard.core.prediction.Trie
 import com.wasimaster.wmkeyboard.core.prediction.UserLexicon
@@ -109,6 +110,28 @@ class VietnameseAutocorrectServiceTest {
             ),
         )
         return service
+    }
+
+    /** Teaches [service] that [typed], as the field shows it, is to be [fixed]. */
+    private fun teach(service: GlideKeyboard, typed: String, fixed: String) {
+        val engine = WMKeyboardService::class.java.getDeclaredField("suggestionEngine")
+        engine.isAccessible = true
+        (engine.get(service) as SuggestionEngine).correctionMemory.setPair(typed, fixed, CorrectionMemory.APPLY_AT)
+    }
+
+    /**
+     * Waits for what a space will make of [keys] to be worked out ahead of it.
+     * A space that finds nothing ready decides for itself, so a test of the
+     * answer worked out ahead has to know that it was.
+     */
+    private fun awaitResolution(service: GlideKeyboard, keys: String) {
+        val ahead = WMKeyboardService::class.java.getDeclaredField("commitResolution")
+        ahead.isAccessible = true
+        fun resolvedKeys(): Any? = ahead.get(service)?.let { resolution ->
+            resolution.javaClass.getDeclaredField("typed").also { it.isAccessible = true }.get(resolution)
+        }
+        settle { resolvedKeys() == keys }
+        assertEquals("nothing was worked out ahead of the space", keys, resolvedKeys())
     }
 
     private fun type(service: GlideKeyboard, keys: String) {
@@ -298,6 +321,30 @@ class VietnameseAutocorrectServiceTest {
         }
 
         assertEquals("fải mèo đc ", editor.text.toString())
+    }
+
+    /**
+     * A fix may spell the very keys that were typed: `test` composes to `tét`,
+     * and "test" is what somebody who writes English too will have taught for
+     * it. It changes the word in the field, whatever the buffer holds, so it
+     * is made, and the undo puts the composed word back (#1334).
+     */
+    @Test
+    fun `a taught fix that spells the typed keys is made from the answer worked out ahead`() {
+        for (restoreMarks in listOf(false, true)) {
+            val editor = RecordingEditor()
+            val service = keyboardOn(editor, restoreMarks = restoreMarks)
+            teach(service, "tét", "test")
+
+            type(service, "test")
+            assertEquals("tét", service.uiState.value.composingPreview)
+            awaitResolution(service, "test")
+            space(service)
+            assertEquals("restore marks: $restoreMarks", "test ", editor.text.toString())
+
+            backspace(service)
+            assertEquals("restore marks: $restoreMarks", "tét ", editor.text.toString())
+        }
     }
 
     /** The tail of a word already in the field is no word to correct. */
