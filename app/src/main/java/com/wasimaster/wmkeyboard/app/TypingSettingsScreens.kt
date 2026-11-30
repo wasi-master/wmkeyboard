@@ -2180,6 +2180,16 @@ internal fun TypingSmartChipsSettings(
                     info = stringResource(R.string.typing_smart_calc_info),
                 ) { scope.launch { repository.setSmartCalc(it) } }
             }
+            // #1651: a chip for each of a sum's two answers.
+            item(visible = calcOn, level = SettingLevel.ADVANCED) {
+                ToggleSetting(
+                    R.string.typing_smart_two_for_sums_title,
+                    stringResource(R.string.typing_smart_two_for_sums_subtitle),
+                    settings.watch { it.smartChips.twoForSums },
+                    info = stringResource(R.string.typing_smart_two_for_sums_info),
+                    default = SettingsDefaults.smartChips.twoForSums,
+                ) { scope.launch { repository.setSmartChipTwoForSums(it) } }
+            }
             chipToolsOffItem(SmartSuggest.Family.CALC, calcOn, usable, repository)
             item(level = SettingLevel.STANDARD) {
                 ToggleSetting(

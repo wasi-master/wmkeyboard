@@ -32508,6 +32508,7 @@ open class WMKeyboardService : InputMethodService() {
         SmartSuggest.Context(
             colourChips = state.settings.smartChips.colours && !state.fieldKind.isNumericPad,
             calcEnabled = state.settings.smartCalc,
+            twoForSums = state.settings.smartChips.twoForSums,
             currencyEnabled = state.settings.smartCurrency,
             unitsEnabled = state.settings.smartUnits,
             keywordsEnabled = state.settings.smartToolKeywords,
@@ -32891,6 +32892,38 @@ open class WMKeyboardService : InputMethodService() {
         val hit = _uiState.value.smart ?: return
         val other = hit.other ?: return
         typeSmartAnswer(hit, other.insert, other.replaceSpan)
+    }
+
+    /**
+     * One of a sum's two chips (#1651), where [sum] is the one it was drawn
+     * for: [add] types the answer after the sum, and otherwise it goes in
+     * the sum's place. With the text it was read from gone, or a selection
+     * to type over, nothing changes and the chips go. Add does nothing in
+     * front of text it would run into.
+     */
+    fun onSumChipTapped(sum: com.wasimaster.wmkeyboard.core.tools.SumAnswers, add: Boolean) {
+        val hit = _uiState.value.smart?.takeIf { it.sum == sum } ?: return
+        // Before the read, since ending a dictation can change the text.
+        stopVoiceForManualInput()
+        val ic = currentInputConnection ?: return
+        if (hasSelection(ic)) {
+            clearSmartChip()
+            return
+        }
+        if (!sum.standsAt(runCatching { ic.getTextBeforeCursor(smartLookbehind(), 0) }.getOrNull())) {
+            clearSmartChip()
+            refreshSmartSuggestion()
+            return
+        }
+        val lookahead = com.wasimaster.wmkeyboard.core.tools.SumAnswers.LOOKAHEAD
+        if (add && !sum.canAdd(runCatching { ic.getTextAfterCursor(lookahead, 0) }.getOrNull())) return
+        // A unit still being composed ("cm") stays as it stands. Committing it
+        // could expand a snippet, and the span would no longer be the sum's.
+        ic.finishComposingText()
+        revision = null
+        composing = StringBuilder()
+        val edit = if (add) sum.add() else sum.replace()
+        typeSmartAnswer(hit, edit.insert, edit.remove)
     }
 
     /**
@@ -57716,6 +57749,7 @@ open class WMKeyboardService : InputMethodService() {
                 onPickTranslateTo = ::onAiPickTranslateTo,
                 onSmartHold = ::onSmartChipHeld,
                 onSmartOther = ::onSmartOtherTapped,
+                onSumChip = ::onSumChipTapped,
                 onSmartLine = ::onSmartLinePicked,
             ),
             toolbox = toolboxCallbacks(),

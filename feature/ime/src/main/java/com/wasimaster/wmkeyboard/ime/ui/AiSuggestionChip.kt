@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.AutoAwesome
 import com.wasimaster.wmkeyboard.core.tools.NoteLines
+import com.wasimaster.wmkeyboard.core.tools.SumAnswers
 import com.wasimaster.wmkeyboard.ime.R
 
 /** The AI continuation chip's two doors (#944), carried on [ToolHoldCallbacks]. */
@@ -52,6 +53,8 @@ data class AiSuggestCallbacks(
     val onSmartHold: () -> Unit = {},
     /** The part of a sum's chip that types its other answer (`SmartHit.other`). */
     val onSmartOther: () -> Unit = {},
+    /** One of a sum's two chips (#1651): the sum it was drawn for, and whether it adds the answer after that sum or replaces it. */
+    val onSumChip: (SumAnswers, Boolean) -> Unit = { _, _ -> },
     /** A line pressed in the list a note-line chip's button opens (#1099): the chip's own line, and which one was pressed. */
     val onSmartLine: (NoteLines.Spot, Int) -> Unit = { _, _ -> },
 )

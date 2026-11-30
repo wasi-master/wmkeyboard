@@ -7079,6 +7079,12 @@ data class SmartChipSettings(
      * little room left to be built in.
      */
     val noteLineExtras: Set<NoteLineExtra> = emptySet(),
+    /**
+     * A sum gets two chips, one that adds the answer after it and one that
+     * puts it in its place (#1651). Off by default, which is one chip that
+     * shows the sum and does both.
+     */
+    val twoForSums: Boolean = false,
 )
 
 /**
@@ -18514,6 +18520,7 @@ class SettingsRepository(private val context: Context) {
                 ?.let { runCatching { NoteLineJoin.valueOf(it) }.getOrNull() }
                 ?: defaults.smartChips.noteLineJoin,
             noteLineExtras = NoteLinePrefs.extras(p) ?: defaults.smartChips.noteLineExtras,
+            twoForSums = SumChipPrefs.two(p) ?: defaults.smartChips.twoForSums,
         )
 
     private fun readSelectionMacros(p: Preferences, defaults: KeyboardSettings) =
@@ -29785,6 +29792,10 @@ class SettingsRepository(private val context: Context) {
     /** @see SmartChipSettings.noteLineExtras */
     suspend fun setSmartChipNoteLineExtras(value: Set<NoteLineExtra>) =
         editPrefs { NoteLinePrefs.setExtras(it, value) }
+
+    /** @see SmartChipSettings.twoForSums */
+    suspend fun setSmartChipTwoForSums(value: Boolean) =
+        editPrefs { SumChipPrefs.setTwo(it, value) }
 
     suspend fun setSearchTriggers(value: Boolean) =
         editPrefs { it[SMART_CHIP_SEARCH_TRIGGERS] = value }

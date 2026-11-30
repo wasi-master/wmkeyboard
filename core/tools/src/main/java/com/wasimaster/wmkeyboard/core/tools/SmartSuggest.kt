@@ -226,6 +226,8 @@ object SmartSuggest {
         val moreFormats: Boolean = false,
         /** A sum's other answer, on a part of the chip of its own; null for every other chip. */
         val other: OtherAnswer? = null,
+        /** A sum's two chips (#1651), drawn in place of this one; null for every other chip, and unless they are asked for. */
+        val sum: SumAnswers? = null,
         /** A colour chip's colour, as ARGB, drawn where the tool's icon would be. */
         val swatch: Int? = null,
         /** Where a note-line chip's line is; null for every other chip. */
@@ -254,6 +256,8 @@ object SmartSuggest {
         /** `#3b82f6`, `rgb(…)` and the other CSS colours → the same colour in another format (WM Chroma). */
         val colourChips: Boolean = false,
         val calcEnabled: Boolean = true,
+        /** A sum gets a chip for each of its two answers (#1651). See [SumAnswers]. */
+        val twoForSums: Boolean = false,
         val currencyEnabled: Boolean = true,
         val unitsEnabled: Boolean = true,
         val keywordsEnabled: Boolean = true,
@@ -485,12 +489,14 @@ object SmartSuggest {
         // Ahead of currency and units: "5 ft + 30 cm" ends in "30 cm", which
         // the unit chip would answer alone, and the sum is what was meant.
         if (ctx.calcEnabled && ctx.numbat != null && (digit || '(' in tail)) {
-            detectNumbat(tail, ctx, ctx.numbat, text)?.let { return it }
+            detectNumbat(tail, ctx, ctx.numbat, text)?.let { sumHit(it, tail, ctx) }?.let { return it }
         }
         if (ctx.currencyEnabled && digit) detectCurrency(tail, ctx)?.let { return it }
         if (ctx.unitsEnabled && digit) detectUnit(tail, ctx)?.let { return it }
         if (ctx.calcEnabled && digit) detectCalcPhrase(tail, ctx)?.let { return it }
-        if (ctx.calcEnabled && (digit || '√' in tail || 'π' in tail)) detectCalc(tail, ctx, text)?.let { return it }
+        if (ctx.calcEnabled && (digit || '√' in tail || 'π' in tail)) {
+            detectCalc(tail, ctx, text)?.let { sumHit(it, tail, ctx) }?.let { return it }
+        }
         if (ctx.numberChips) detectNumber(tail, ctx)?.let { return it }
         if (ctx.dateChips) detectDate(tail, ctx)?.let { return it }
         if (ctx.weatherChips) detectWeather(tail, ctx)?.let { return it }
@@ -514,6 +520,10 @@ object SmartSuggest {
         if (ctx.vocabChips) detectVocab(tail, ctx)?.let { return it }
         return null
     }
+
+    /** A sum's [hit] as its chip or chips will show it. Null, with two chips, for a sum that does not reach the caret. */
+    private fun sumHit(hit: SmartHit, tail: String, ctx: Context): SmartHit? =
+        if (ctx.twoForSums) SumAnswers.split(hit, tail) else hit
 
     private fun toolOn(tool: ToolbarTool, ctx: Context): Boolean = tool in ctx.enabledTools
 

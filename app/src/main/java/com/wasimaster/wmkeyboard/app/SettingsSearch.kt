@@ -675,6 +675,7 @@ private fun SearchStrings.typingChipsRows(): List<SettingsSearchEntry> {
     return listOf(
         row(R.string.typing_smart_chips_title, R.string.typing_smart_chips_subtitle, weight = EntryWeight.PRIMARY),
         row(R.string.typing_smart_calc_title, R.string.typing_smart_calc_subtitle),
+        row(R.string.typing_smart_two_for_sums_title, R.string.typing_smart_two_for_sums_subtitle),
         row(R.string.typing_smart_currency_title),
         row(R.string.typing_smart_units_title, R.string.typing_smart_units_subtitle),
         row(R.string.typing_smart_tool_keywords_title, R.string.typing_smart_tool_keywords_subtitle),

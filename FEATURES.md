@@ -2171,6 +2171,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Percent is context-sensitive — A trailing % added or subtracted is a share of the left side (`100+20%` is 120, `100-20%` is 80, a second one compounding on the new total); alone or against × and ÷ it is a plain hundredth (`20%` is 0.2, `100×20%` is 20, `100÷20%` is 500), and brackets force that reading (`100+(20%)` is 100.2); % followed by a value is modulo
     - deg/rad chip — Remembers the choice; inverse trig returns in the same unit
     - = collapses in place — 12*4= becomes 12*4=48 rather than clearing
+    - Two chips for a sum (#1651) — smartChips.twoForSums (Advanced, off by default) swaps the smart chip that shows a sum and both its answers for =6, which only adds text after the sum and never a second =, and →6, which replaces the sum (← in a strip that reads from the right); SumAnswers checks the text before the caret at the tap and types nothing if it has changed, can't be read or text is selected. Numbat's sums with units too; number field sums, sums in words and the end of a longer sum keep one chip
     - Insert chip — Types the formatted result at the cursor
     - Precision 0–12 decimals — Default 8, trailing zeros stripped, scientific fallback past 1e15/1e-9
     - Localised error messages — Errors carry a string res plus one detail argument, not English strings

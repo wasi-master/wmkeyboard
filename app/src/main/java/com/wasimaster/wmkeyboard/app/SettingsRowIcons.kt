@@ -2941,6 +2941,7 @@ internal object SettingsRowIcons {
         put(R.string.typing_compound_parts_title) { Icons.Outlined.HorizontalRule }
 
         // ---- Smart chips ----
+        put(R.string.typing_smart_two_for_sums_title) { Icons.Outlined.VerticalSplit }
         put(R.string.typing_smart_note_line_extras_title) { Icons.Outlined.FormatListNumbered }
 
         // ---- Rows & bars ----

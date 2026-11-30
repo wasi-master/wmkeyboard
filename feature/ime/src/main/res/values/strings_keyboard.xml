@@ -1414,6 +1414,10 @@
     <string name="ime_smart_repeat_offer">Repeat “<xliff:g id="text" example="no">%1$s</xliff:g>”</string>
     <!-- The small count beside it. %1$s is how many copies are in the field so far. -->
     <string name="ime_smart_repeat_count">×<xliff:g id="count" example="3">%1$s</xliff:g></string>
+    <!-- For screen readers: a sum's two chips. The first adds the answer after the sum, and %1$s is
+         what it shows: "=6", or "6" when the user typed the "=". The second puts the answer, %1$s, in the sum's place. -->
+    <string name="ime_smart_sum_add_desc">Add <xliff:g id="answer" example="=6">%1$s</xliff:g></string>
+    <string name="ime_smart_sum_replace_desc">Replace with <xliff:g id="answer" example="6">%1$s</xliff:g></string>
     <!-- For screen readers: the button on a chip that offers a line of a note or clip, and the two at the ends of the list it opens. -->
     <string name="ime_smart_lines_pick_desc">Pick the line</string>
     <string name="ime_smart_lines_first_desc">Go to the first line</string>

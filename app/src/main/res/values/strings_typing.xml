@@ -548,6 +548,10 @@
     <string name="typing_smart_calc_subtitle">\"12*4\" offers 48</string>
     <string name="typing_smart_calc_info">When you type a sum such as 12*4, the strip offers the answer, 48, as a chip. A tap types it. This setting is on by default.</string>
 
+    <string name="typing_smart_two_for_sums_title">Two chips for a sum</string>
+    <string name="typing_smart_two_for_sums_subtitle">After \"2+4\", =6 adds the answer and →6 replaces the sum</string>
+    <string name="typing_smart_two_for_sums_info">Type a sum such as 2+4 and the strip shows two chips. =6 adds the answer after the sum and changes nothing else. If you already typed the =, this chip reads 6 and adds only that. →6 puts the answer in place of the sum. The arrow points left when the suggestions start from the right. Units you add up, such as 5 ft + 30 cm, work the same way. If the sum has changed, or if text is selected, a tap types nothing and the chips go away. =6 also types nothing when the text after the cursor starts with = or carries on the sum. One chip still shows, with the text it answers, for sums in a number field, sums written in words, and sums that are only the end of a longer one. This setting is off by default, and one chip then shows the sum with both answers.</string>
+
     <string name="typing_smart_currency_title">Convert currencies</string>
     <string name="typing_smart_currency_info">When you type an amount of money, such as 150 usd, 150$ or 150 dollars, the strip offers the amount in your own currency as a chip.</string>
     <!-- %1$s is the currency code to convert into, for example EUR -->

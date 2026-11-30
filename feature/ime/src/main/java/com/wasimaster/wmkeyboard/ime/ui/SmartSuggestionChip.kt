@@ -100,6 +100,11 @@ internal fun SmartSuggestionChip(
         NoteLinePicker(spot, modifier, onClose = { picking = false })
         return
     }
+    val sum = hit.sum
+    if (sum != null) {
+        SumAnswerChips(hit, sum, reduceMotion, canOpen, modifier, onOpen)
+        return
+    }
     val kb = LocalKbTheme.current
     val feedback = LocalKeyPressFeedback.current
     // Scale-in on appearance only. The key is the chip's kind, so the
