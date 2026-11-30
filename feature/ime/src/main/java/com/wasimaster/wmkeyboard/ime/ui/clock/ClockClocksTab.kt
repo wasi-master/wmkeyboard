@@ -36,6 +36,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -49,7 +50,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -133,6 +136,14 @@ internal fun ClocksTab(state: KeyboardUiState, ui: ClockUi, act: (ClockAction) -
     // Re-sorted once a minute: the offsets only move at a change of daylight time.
     val zones = remember(ui.config, minute) { ui.config.shownZones(nowMinute) }
     val grid = ui.config.zonesGrid
+    // Every tile is as tall as the tallest (#970): one with no sun times, UTC
+    // for one, has a line less, and the Add tile has lines of its own. Larger
+    // text makes a tile outgrow [TILE_HEIGHT], so it is measured.
+    val density = LocalDensity.current
+    var tallest by remember(density, ui.hour24) { mutableIntStateOf(0) }
+    val sameHeight = Modifier
+        .onSizeChanged { if (it.height > tallest) tallest = it.height }
+        .heightIn(min = with(density) { tallest.toDp() })
     Column(Modifier.fillMaxSize()) {
         LazyColumn(
             modifier = Modifier
@@ -154,7 +165,7 @@ internal fun ClocksTab(state: KeyboardUiState, ui: ClockUi, act: (ClockAction) -
             // under the row (or the carousel) that holds it.
             fun LazyListScope.under(ids: List<String>) {
                 zones.firstOrNull { it.zoneId == menuFor && it.zoneId in ids }?.let { zone ->
-                    item(key = "${zone.zoneId}-menu") { ZoneMenu(zone, ui, act, Modifier.animateItem()) }
+                    item(key = "${zone.zoneId}-menu") { ZoneMenu(zone, nowMinute, ui, act, Modifier.animateItem()) }
                 }
                 zones.firstOrNull { it.zoneId == ui.insertZone && it.zoneId in ids }?.let { zone ->
                     item(key = "${zone.zoneId}-insert") { InsertSheet(zone.zoneId, nowMinute, ui, act, Modifier.animateItem()) }
@@ -168,7 +179,9 @@ internal fun ClocksTab(state: KeyboardUiState, ui: ClockUi, act: (ClockAction) -
                         Row(Modifier.animateItem(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             pair.forEachIndexed { c, zone ->
                                 if (zone == null) {
-                                    AddTile(animate, index = r * 2 + c + 1, modifier = Modifier.weight(1f)) { act(ClockAction.SearchOpen) }
+                                    AddTile(animate, index = r * 2 + c + 1, modifier = Modifier.weight(1f).then(sameHeight)) {
+                                        act(ClockAction.SearchOpen)
+                                    }
                                 } else {
                                     ZoneTile(
                                         zone = zone,
@@ -180,7 +193,7 @@ internal fun ClocksTab(state: KeyboardUiState, ui: ClockUi, act: (ClockAction) -
                                         highlighted = ui.insertZone == zone.zoneId || menuFor == zone.zoneId,
                                         onTap = { onTap(zone) },
                                         onHold = { onHold(zone) },
-                                        modifier = Modifier.weight(1f),
+                                        modifier = Modifier.weight(1f).then(sameHeight),
                                     )
                                 }
                             }
@@ -210,13 +223,18 @@ internal fun ClocksTab(state: KeyboardUiState, ui: ClockUi, act: (ClockAction) -
                                 onHold = { onHold(zone) },
                                 modifier = Modifier
                                     .animateItem()
-                                    .width(TILE_WIDTH),
+                                    .width(TILE_WIDTH)
+                                    .then(sameHeight),
                             )
                         }
                         item(key = "add") {
-                            AddTile(animate, index = zones.size + 1, modifier = Modifier.width(if (zones.isEmpty()) TILE_WIDTH * 2 else TILE_WIDTH)) {
-                                act(ClockAction.SearchOpen)
-                            }
+                            AddTile(
+                                animate,
+                                index = zones.size + 1,
+                                modifier = Modifier
+                                    .width(if (zones.isEmpty()) TILE_WIDTH * 2 else TILE_WIDTH)
+                                    .then(sameHeight),
+                            ) { act(ClockAction.SearchOpen) }
                         }
                     }
                 }
@@ -323,12 +341,7 @@ private fun ZoneTile(
     val feedback = LocalKeyPressFeedback.current
     val tz = remember(zone.zoneId) { TimeZone.getTimeZone(zone.zoneId) }
     val home = TimeZone.getDefault()
-    val coords = remember(zone) {
-        val lat = zone.latitude
-        val lon = zone.longitude
-        if (lat != null && lon != null) lat to lon else ZoneCoordinates.of(zone.zoneId)
-    }
-    val sun = remember(zone.zoneId, nowMinute / DAY_MS) { coords?.let { SolarCalculator.forDate(it.first, it.second, nowMinute, tz) } }
+    val sun = rememberSun(zone, tz, nowMinute)
     val city = remember(zone) { zone.label.ifEmpty { IcuZoneNames().city(zone.zoneId) ?: ZoneCatalog.fallbackCity(zone.zoneId) } }
     val shift = ClockFormats.dayShift(nowMinute, tz, home)
     val delta = ClockFormats.offsetDelta(nowMinute, tz, home)
@@ -400,6 +413,15 @@ private fun ZoneTile(
     }
 }
 
+/** [zone]'s sunrise and sunset today, or null where it has no coordinates or the sun does neither. */
+@Composable
+private fun rememberSun(zone: WorldZone, tz: TimeZone, nowMinute: Long) = remember(zone, nowMinute / DAY_MS) {
+    val lat = zone.latitude
+    val lon = zone.longitude
+    val coords = if (lat != null && lon != null) lat to lon else ZoneCoordinates.of(zone.zoneId)
+    coords?.let { SolarCalculator.forDate(it.first, it.second, nowMinute, tz) }
+}
+
 /** A tile's time, in its own scope. */
 @Composable
 private fun TileTime(now: State<Long>, zone: TimeZone, hour24: Boolean) {
@@ -466,11 +488,40 @@ private fun AddTile(animate: Boolean, index: Int, modifier: Modifier = Modifier,
     }
 }
 
-/** A city's own chips, under the carousel: type its time, move, rename, remove. */
+/**
+ * A city's own chips, under the carousel: type its time, move, rename,
+ * remove. Above them, in words, what the small line on its tile is (#970).
+ */
 @Composable
-private fun ZoneMenu(zone: WorldZone, ui: ClockUi, act: (ClockAction) -> Unit, modifier: Modifier = Modifier) {
+private fun ZoneMenu(
+    zone: WorldZone,
+    nowMinute: Long,
+    ui: ClockUi,
+    act: (ClockAction) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val tz = remember(zone.zoneId) { TimeZone.getTimeZone(zone.zoneId) }
+    val sun = rememberSun(zone, tz, nowMinute)
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        if (sun != null) {
+            Text(
+                stringResource(
+                    R.string.ime_clock_sun_times,
+                    minutesText(sun.sunriseMinutes, ui.hour24),
+                    minutesText(sun.sunsetMinutes, ui.hour24),
+                ),
+                color = LocalKbTheme.current.secondaryText,
+                fontSize = 11.sp,
+            )
+        }
+        ZoneMenuChips(zone, ui, act)
+    }
+}
+
+@Composable
+private fun ZoneMenuChips(zone: WorldZone, ui: ClockUi, act: (ClockAction) -> Unit) {
     Row(
-        modifier
+        Modifier
             .fillMaxWidth()
             .horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(6.dp),

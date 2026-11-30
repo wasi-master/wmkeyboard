@@ -33,6 +33,8 @@
     <string name="ime_clock_remove_desc">Remove</string>
     <string name="ime_clock_sunrise_desc">Sunrise</string>
     <string name="ime_clock_sunset_desc">Sunset</string>
+    <!-- Under a held city's tile, in words. Two times: sunrise, then sunset. -->
+    <string name="ime_clock_sun_times">Sunrise %1$s, sunset %2$s</string>
     <string name="ime_clock_insert_hint">Tap to type it. Hold to make it the default.</string>
     <string name="ime_clock_relative_now">now</string>
     <string name="ime_clock_search_empty_title">No place found</string>

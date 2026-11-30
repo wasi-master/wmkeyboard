@@ -100,6 +100,30 @@ internal class ClockController(
         _state.update { it.copy(search = null, insertZone = null) }
     }
 
+    /** Whether Back has something of the tool's own to close before the tool (#970); see [onBack]. */
+    val backHasLayer: Boolean
+        get() = textField != null || _state.value.let {
+            it.search != null || it.insertZone != null || it.alarmEdit != null || it.dates.newCountdown != null
+        }
+
+    /**
+     * Back inside the tool (#970): a box being typed into first, then
+     * whatever was opened over the tab. A label keeps what was typed, as it
+     * does when its box is left any other way. The other boxes save only on
+     * Enter, so Back leaves what they were about as it was.
+     */
+    fun onBack() {
+        val s = _state.value
+        when {
+            s.search != null -> dispatch(ClockAction.SearchClose)
+            textField == ClockTextField.COUNTDOWN_TITLE -> dispatch(ClockAction.CancelCountdown)
+            textField != null -> endTextIfAny()
+            s.insertZone != null -> _state.update { it.copy(insertZone = null, insertWhen = null) }
+            s.alarmEdit != null -> dispatch(ClockAction.CancelAlarmEdit)
+            s.dates.newCountdown != null -> dispatch(ClockAction.CancelCountdown)
+        }
+    }
+
     /** Back from a system screen (a grant), so what it changed shows. */
     fun onKeyboardShown() {
         if (watch != null) refreshGrants()

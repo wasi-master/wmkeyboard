@@ -1483,6 +1483,24 @@ internal fun BackupSettings(
                 )
             }
         }
+        // Nothing asked for a passphrase on the way to an export, and the
+        // switch is on another page (#970): whether the file is protected is
+        // said here, before it is saved, and this opens that page.
+        item {
+            val encryptOn = settings.watch { it.autoBackup.encrypt }
+            val sealed = settings.watch { exportSealed(it.autoBackup) }
+            NavRow(
+                R.string.backup_auto_encrypt_title,
+                subtitle = stringResource(
+                    when {
+                        sealed -> R.string.backup_files_protect_on
+                        encryptOn -> R.string.backup_files_protect_no_passphrase
+                        else -> R.string.backup_files_protect_off
+                    },
+                ),
+                route = "backup/auto",
+            ) { onNavigate("backup/auto") }
+        }
         item(level = SettingLevel.STANDARD) {
             NavRow(
                 R.string.backup_files_contents_title,

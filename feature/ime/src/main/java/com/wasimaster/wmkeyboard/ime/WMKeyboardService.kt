@@ -68253,6 +68253,10 @@ open class WMKeyboardService : InputMethodService() {
             state.panel == PanelMode.NOTES_VAULT -> ({
                 if (!vaultTool.onBack()) onPanelChange(PanelMode.NOTES, haptic = false)
             })
+            // The clock's search, its boxes and an alarm being set (#970), in
+            // the floating box too while its keys are up.
+            (state.panel == PanelMode.CLOCK || state.clockTypingActive) && clockTool.backHasLayer ->
+                clockTool::onBack
             // The gallery's search (#1638): its box, then what it found.
             state.panel == PanelMode.GALLERY && galleryTool.searchUp -> galleryTool::onSearchBack
             // Inner layers close before their panel, like the media sheet: a

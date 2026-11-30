@@ -155,6 +155,8 @@
     <string name="selection_macros_zones_sort_subtitle">Show the zones with the earliest time first, instead of in this order</string>
     <string name="selection_macros_zones_sort_info">Lists the time zones with the earliest time first, instead of in the order shown here. This setting is off by default.</string>
     <string name="selection_macros_zones_search_hint">Add a zone</string>
+    <string name="selection_macros_zones_search_help">Type a city, a country, a short name like IST, or an offset like +5:30</string>
+    <string name="selection_macros_zones_search_none">No other zone matches that</string>
     <string name="selection_macros_zones_add_desc">Add</string>
 
 </resources>

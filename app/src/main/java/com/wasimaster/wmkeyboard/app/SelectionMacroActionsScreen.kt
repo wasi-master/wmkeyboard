@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Abc
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Add
@@ -24,6 +26,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -33,9 +36,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.wasimaster.wmkeyboard.R
 import com.wasimaster.wmkeyboard.common.R as CommonR
+import com.wasimaster.wmkeyboard.core.clock.IcuZoneNames
+import com.wasimaster.wmkeyboard.core.clock.ZoneCatalog
+import com.wasimaster.wmkeyboard.core.clock.utcOffsetLabel
+import com.wasimaster.wmkeyboard.core.script.DeviceLocales
 import com.wasimaster.wmkeyboard.core.selection.MacroCategory
 import com.wasimaster.wmkeyboard.core.selection.SelectionMacro
 import com.wasimaster.wmkeyboard.core.selection.SelectionMacros
@@ -45,9 +53,10 @@ import com.wasimaster.wmkeyboard.core.settings.SettingsRepository
 import com.wasimaster.wmkeyboard.core.settings.effectiveTimeZones
 import com.wasimaster.wmkeyboard.core.tools.orderedAiActions
 import com.wasimaster.wmkeyboard.ime.ui.selectionMacroIcon
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.Locale
-import com.wasimaster.wmkeyboard.core.clock.extraCityNames
 import java.util.TimeZone
 import kotlin.math.roundToInt
 
@@ -485,7 +494,10 @@ internal fun SelectionMacroIconsScreen(
 /**
  * Selection actions › Time zones: the zones the Zones ladder renders a
  * selected time in. Empty means UTC and the device's own zone; the list is
- * reorderable, and a search over every zone the device knows adds to it.
+ * reorderable, and the Clock tool's own search adds to it.
+ *
+ * The search is on top. At the end of the page its results opened behind the
+ * keyboard, and the field looked as if it did nothing (#970).
  */
 @Composable
 internal fun SelectionMacroZonesScreen(
@@ -499,6 +511,7 @@ internal fun SelectionMacroZonesScreen(
     // Decides whether the default-zones caption is a row of the group.
     val defaultZones = settings.watch { it.selectionMacros.timeZones.isEmpty() }
     val labels = remember(zones, locale) { zones.associateWith { zoneLabel(it, locale) } }
+    ZoneSearch(zones) { id -> scope.launch { repository.setSelectionMacroTimeZones(zones + id) } }
     SettingsGroup(
         stringResource(R.string.selection_macros_zones_title),
         info = stringResource(R.string.selection_macros_zones_info),
@@ -526,44 +539,66 @@ internal fun SelectionMacroZonesScreen(
             ) { scope.launch { repository.setSelectionMacroSortZones(it) } }
         }
     }
+}
 
+/**
+ * The Time zones page's search. It reads the Clock tool's [ZoneCatalog], so a
+ * city, a country, an abbreviation and an offset all find a zone, and so does
+ * UTC, which is no place. Enter adds the first result, and it says when there
+ * is none.
+ */
+@Composable
+private fun ZoneSearch(zones: List<String>, onAdd: (String) -> Unit) {
+    val context = LocalContext.current
+    val locale = Locale.getDefault()
     var query by rememberSaveable { mutableStateOf("") }
-    val all = remember(locale) {
-        TimeZone.getAvailableIDs()
-            .filter { it.contains('/') && !it.startsWith("Etc/") && !it.startsWith("SystemV/") }
-            .sorted()
-            .associateWith { id ->
-                // Beijing has no tz id of its own: it is found under Shanghai (#970).
-                normalizeForSearch(id.replace('_', ' ').replace('/', ' ') + ' ' + zoneLabel(id, locale) + ' ' + extraCityNames(id))
-            }
+    // Names and offsets for every zone the phone knows, so not on the main thread.
+    val catalog by produceState<ZoneCatalog?>(null, locale) {
+        value = withContext(Dispatchers.Default) {
+            ZoneCatalog(IcuZoneNames(locale, DeviceLocales.read(context).regionCodes.firstOrNull()))
+        }
     }
-    val matches = remember(query, all, zones) {
-        val tokens = normalizeForSearch(query).split(' ').filter { it.isNotEmpty() }
-        if (tokens.isEmpty()) emptyList() else all.keys.filter { id -> id !in zones && tokens.all { all.getValue(id).contains(it) } }.take(MAX_ZONE_RESULTS)
+    val matches = remember(query, catalog, zones) { catalog?.let { zoneMatches(it, query, zones) }.orEmpty() }
+    val add = { id: String ->
+        query = ""
+        onAdd(id)
     }
     OutlinedTextField(
         value = query,
         onValueChange = { query = it },
         placeholder = { Text(stringResource(R.string.selection_macros_zones_search_hint)) },
+        supportingText = {
+            Text(
+                stringResource(
+                    if (query.isNotBlank() && catalog != null && matches.isEmpty()) {
+                        R.string.selection_macros_zones_search_none
+                    } else {
+                        R.string.selection_macros_zones_search_help
+                    },
+                ),
+            )
+        },
         leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
         singleLine = true,
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+        keyboardActions = KeyboardActions(onDone = { matches.firstOrNull()?.let { add(it.first) } }),
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp),
     )
     if (matches.isNotEmpty()) {
         SettingsGroup {
-            for (id in matches) {
+            for ((id, title) in matches) {
                 item {
                     WmRow(
-                        title = zoneLabel(id, locale),
+                        title = title,
                         subtitle = id,
                         trailing = {
-                            IconButton(onClick = { scope.launch { repository.setSelectionMacroTimeZones(zones + id) } }) {
+                            IconButton(onClick = { add(id) }) {
                                 Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.selection_macros_zones_add_desc))
                             }
                         },
-                        onClick = { scope.launch { repository.setSelectionMacroTimeZones(zones + id) } },
+                        onClick = { add(id) },
                     )
                 }
             }
@@ -571,7 +606,21 @@ internal fun SelectionMacroZonesScreen(
     }
 }
 
-private const val MAX_ZONE_RESULTS = 50
+/**
+ * The zones [query] finds that are not among [picked], each with the name the
+ * search knows it by: Beijing is Shanghai's zone, and is listed as Beijing.
+ */
+internal fun zoneMatches(catalog: ZoneCatalog, query: String, picked: List<String>): List<Pair<String, String>> {
+    if (query.isBlank()) return emptyList()
+    val utc = UTC_ZONE.takeIf { ZoneCatalog.parseOffset(query) == 0 || ZoneCatalog.fold(query) in UTC_NAMES }
+    val places = catalog.search(query).map { it.id to "${it.city} (${utcOffsetLabel(it.offsetMinutes)})" }
+    return (listOfNotNull(utc?.let { it to it }) + places).distinctBy { it.first }.filter { it.first !in picked }
+}
+
+/** The one zone worth picking that is no place, so the catalog leaves it out. */
+private const val UTC_ZONE = "UTC"
+
+private val UTC_NAMES = setOf("utc", "gmt", "zulu")
 
 /** `Dhaka (UTC+06:00)`: the city and the offset, which is what tells two zones apart on a list. */
 private fun zoneLabel(id: String, locale: Locale): String {

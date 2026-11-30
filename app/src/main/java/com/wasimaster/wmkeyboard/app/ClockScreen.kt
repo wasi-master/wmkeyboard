@@ -192,11 +192,13 @@ internal fun ClockScreen(initialTab: String?, onNavigate: (String) -> Unit) {
             ClockSection.COUNTDOWNS -> CountdownsSection(data)
             ClockSection.HISTORY -> HistorySection(data, hour24)
         }
-    }
-    SettingsGroup {
-        item {
-            NavRow(R.string.clock_settings_title, stringResource(R.string.clock_settings_subtitle)) {
-                onNavigate(toolRoute(com.wasimaster.wmkeyboard.core.settings.ToolbarTool.CLOCK))
+        // Inside the area, so what a short section leaves of its height is
+        // under this row and not between the two (#970).
+        SettingsGroup {
+            item {
+                NavRow(R.string.clock_settings_title, stringResource(R.string.clock_settings_subtitle)) {
+                    onNavigate(toolRoute(com.wasimaster.wmkeyboard.core.settings.ToolbarTool.CLOCK))
+                }
             }
         }
     }
