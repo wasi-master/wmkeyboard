@@ -3729,6 +3729,13 @@ data class GlideStrokeUi(
      * two readings.
      */
     val glideCloseCall: Boolean = false,
+    /**
+     * Whether the finger may carry on from a picked word without lifting
+     * ([GestureSettings.pickerCarryOn], #1639). False for a swipe that joins
+     * letters already typed (#595): that word is read as a whole at the lift,
+     * so there is no pick to end it with.
+     */
+    val glideCarryOn: Boolean = false,
 )
 
 /** The emoji the panel and the long-press popup draw from: the catalogue, its names and variants, and the user's own lists. */

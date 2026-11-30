@@ -444,6 +444,10 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Free to ignore — Lifting off a target commits the decoder's own first choice, outlined so it can be told apart
     - Drag down to cancel — More than a key below the anchor the targets dim and a lift types nothing
     - Chained strokes — A pause on the last word of a spacebar-crossing stroke asks for that word
+    - Pick a word and keep gliding `RARE` — Off by default (Typing > Gestures > Glide typing). Onto a word and back down below all of them picks it without a lift, typed at once exactly as a lift on it would be, and the same finger glides the next word (#1639)
+      - The word turned back on — A word entered from below or the side is the choice at once; one passed over on the way down only after 150 ms on it. Half a key above the words lets go, and down without a word is still the cancel
+      - Starts at a stop — The next word starts where the finger rests on a letter for half the hold (100 ms at least), with a tick and a new trail; the trip there is dropped whole, and so is the first stop within a key of the pick, which is the end of the drag down
+      - One at a time — The lift behind a picked word waits until that word is typed and spaced, so neither is lost on a slow read; no flick, hint or one-letter tap is read from a word after a pick
   - Pause to pick a letter `RARE` — Off by default (Typing > Gestures > Glide typing). Hold still mid-glide on a key with flick letters (or long-press letters, by choice) and they appear around the finger on the flick cross's 3×3 pad; slide onto one and keep gliding (#1519)
     - A constraint, not a keystroke — The pick goes on the stroke's grid at its key's centre and the word read at the lift must contain it, in pick order; with no such word, the stroke's drawn letters (GlideLiteral) with the pick spliced in
     - Walk cut out — The walk out to the letter and on to its first bend is dropped like the Shift detour (#163); the pause stays, so the decoder's pause mark places the letter on its key

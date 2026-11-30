@@ -3005,6 +3005,20 @@ open class WMKeyboardService : InputMethodService() {
     private var gestureJob: Job? = null
 
     /**
+     * The commit of a word picked without lifting (#1639), from the pick until
+     * the word is typed and spaced and the board's shift spent, and the lifts
+     * that came in meanwhile, in order. Each of those would have cancelled it,
+     * word and all: the pick is the same touch as the word after it, and a
+     * busy phone can deliver both ends together. Null and empty otherwise.
+     *
+     * The job itself is what says the word is on its way, never what the field
+     * or [composing] holds: until the stroke is read, both look as they would
+     * with nothing to type.
+     */
+    private var pickedWordJob: Job? = null
+    private val liftsBehindPick = ArrayDeque<() -> Unit>()
+
+    /**
      * Caret anchor for the immediate-revert states ([lastRevertible],
      * [lastGestureWord], [pendingAutoSpace]). Each is armed right after one of
      * our own commits and is only valid while the caret still sits exactly
@@ -38184,6 +38198,11 @@ open class WMKeyboardService : InputMethodService() {
                                 emptyList()
                             },
                             glideCloseCall = steadied.closeCall,
+                            // Nor with a word still being built from gestures:
+                            // it can be open with nothing on screen yet, and
+                            // the pick would be typed ahead of it.
+                            glideCarryOn = gesture.pickerCarryOn && gesture.ambiguityPicker &&
+                                !swipeJoinsWord(_uiState.value) && !duetWord.active,
                         ),
                         // The word a lift would type, published as the promise
                         // it is rather than left as one more bold suggestion
@@ -39524,10 +39543,65 @@ open class WMKeyboardService : InputMethodService() {
     }
 
     /**
+     * A lifted glide, or a word picked without lifting (#1639). Typed straight
+     * away, unless a picked word is still being typed: see [behindPickedWord].
+     */
+    fun onGesture(
+        points: List<GesturePoint>,
+        keys: List<KeyCenter>,
+        keyWidthPx: Float,
+        verdict: GlideVerdict = GlideVerdict.Leader(),
+    ) = behindPickedWord(verdict) { typeGlide(points, keys, keyWidthPx, verdict) }
+
+    /** [onGesture] for a stroke that crossed the spacebar; see [typeGlideWords]. */
+    fun onGestureWords(
+        segments: List<List<GesturePoint>>,
+        keys: List<KeyCenter>,
+        keyWidthPx: Float,
+        verdict: GlideVerdict = GlideVerdict.Leader(),
+    ) = behindPickedWord(verdict) { typeGlideWords(segments, keys, keyWidthPx, verdict) }
+
+    /**
+     * Runs [lift] now, or once the word picked earlier in the same touch is in
+     * the field (#1639). A lift that waits is handled as if it had come in
+     * then: the space is after the picked word, the board's shift is spent and
+     * the words before this one include it.
+     */
+    private fun behindPickedWord(verdict: GlideVerdict, lift: () -> Unit) {
+        if (pickedWordJob != null) {
+            liftsBehindPick.addLast { behindPickedWord(verdict, lift) }
+            return
+        }
+        lift()
+        if (verdict is GlideVerdict.Word && verdict.carriesOn) holdLiftsForGlide()
+    }
+
+    /**
+     * Holds every lift from here until the commit [gestureJob] has just begun
+     * is over, then lets them in one at a time, each when the one before it is
+     * typed. A field that closes cancels the commit, as it does any glide's,
+     * and the lifts behind it were about that field too, so they go with it.
+     */
+    private fun holdLiftsForGlide() {
+        val typing = gestureJob?.takeIf { it.isActive } ?: return
+        pickedWordJob = typing
+        serviceScope.launch {
+            typing.join()
+            pickedWordJob = null
+            if (typing.isCancelled) liftsBehindPick.clear()
+            while (pickedWordJob == null) {
+                val lift = liftsBehindPick.removeFirstOrNull() ?: break
+                lift()
+                if (pickedWordJob == null && liftsBehindPick.isNotEmpty()) holdLiftsForGlide()
+            }
+        }
+    }
+
+    /**
      * Decodes a swipe drawn over the letter keys and commits the best word.
      * Alternates go to the suggestion bar; tapping one replaces the word.
      */
-    fun onGesture(
+    private fun typeGlide(
         points: List<GesturePoint>,
         keys: List<KeyCenter>,
         keyWidthPx: Float,
@@ -39540,7 +39614,7 @@ open class WMKeyboardService : InputMethodService() {
          * alternates still reach the strip with it in front. A
          * [GlideVerdict.Cancel] types nothing.
          */
-        verdict: GlideVerdict = GlideVerdict.Leader(),
+        verdict: GlideVerdict,
     ) {
         // This stroke is lifted: it joins the word's gestures, not the live ones.
         points.firstOrNull()?.let { liveDuetStrokes.remove(it.t) }
@@ -39598,8 +39672,9 @@ open class WMKeyboardService : InputMethodService() {
         // stroke instead of letting it decode the ones that are glides.
         //
         // Only when the picker did not answer. A frozen stroke was the user
-        // choosing, and what they chose is not a key's word.
-        if (verdict is GlideVerdict.Leader && octopusFlickPick(state, points, keys, keyWidthPx)) return
+        // choosing, and what they chose is not a key's word. Nor a word drawn
+        // after a pick, whose key the finger only stopped on (#1639).
+        if (verdict is GlideVerdict.Leader && !verdict.carried && octopusFlickPick(state, points, keys, keyWidthPx)) return
         // A tap that rolled into a swipe under two thumbs is still the tap.
         if (duetStrokeAsTap(state, points, keys, keyWidthPx)) return
         // Two-thumb typing, or a swipe finishing typed letters: the stroke
@@ -40246,11 +40321,11 @@ open class WMKeyboardService : InputMethodService() {
      * last word too: a stroke can only pause to ask on the segment it is
      * drawing when it stops.
      */
-    fun onGestureWords(
+    private fun typeGlideWords(
         segments: List<List<GesturePoint>>,
         keys: List<KeyCenter>,
         keyWidthPx: Float,
-        verdict: GlideVerdict = GlideVerdict.Leader(),
+        verdict: GlideVerdict,
     ) {
         stopVoiceForManualInput()
         val state = _uiState.value

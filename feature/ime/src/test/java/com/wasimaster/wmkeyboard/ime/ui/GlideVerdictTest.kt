@@ -35,6 +35,19 @@ class GlideVerdictTest {
     }
 
     @Test
+    fun aPickWithoutALiftKeepsSayingSoWithItsCapitals() {
+        val once = listOf(GlideCase.Word(1))
+        assertEquals(
+            GlideVerdict.Word("mark", once, carriesOn = true),
+            GlideVerdict.Word("mark", carriesOn = true).withCases(once),
+        )
+        assertEquals(
+            GlideVerdict.Leader(once, carried = true),
+            GlideVerdict.Leader(carried = true).withCases(once),
+        )
+    }
+
+    @Test
     fun eachSegmentKeepsItsOwnCase() {
         val letters = GlideCase.Letters(floatArrayOf(0.5f), shout = false)
         val verdict = GlideVerdict.Leader().withCases(listOf(GlideCase.None, letters))

@@ -10638,6 +10638,19 @@ data class GestureSettings(
      */
     val pickerChoices: Int = 3,
     /**
+     * Sliding onto a word and back down to the keys picks it without lifting,
+     * and the same finger can draw the next word (#1639). That word starts
+     * where the finger next stops on a letter, for half of [pickerDwellMs];
+     * the way there is not part of it. Lifting picks and cancels as it does
+     * with this off.
+     *
+     * Off by default: the stroke ends when the words appear, and only a lift
+     * answers them (#96). Does nothing while [ambiguityPicker] is off, under
+     * two-thumb typing, or for a swipe that joins typed letters
+     * ([swipeContinuesTyped]).
+     */
+    val pickerCarryOn: Boolean = false,
+    /**
      * Pausing on a key in the middle of a glide offers the key's extra letters
      * around the finger (#1519): slide onto one and it goes into the word being
      * drawn, then carry on to the next key without lifting. The word read at
@@ -16505,6 +16518,7 @@ class SettingsRepository(private val context: Context) {
             pickerHoldToAsk = p[GESTURE_PICKER_HOLD_TO_ASK] ?: defaults.gesture.pickerHoldToAsk,
             pickerChoices = (p[GESTURE_PICKER_CHOICES] ?: defaults.gesture.pickerChoices)
                 .coerceIn(GlidePickerChoicesRange),
+            pickerCarryOn = GlidePickerPrefs.carryOn(p) ?: defaults.gesture.pickerCarryOn,
             pauseLetters = p[GESTURE_PAUSE_LETTERS] ?: defaults.gesture.pauseLetters,
             pauseLetterSource = p[GESTURE_PAUSE_LETTER_SOURCE]
                 ?.let { runCatching { GlidePauseLetters.valueOf(it) }.getOrNull() }
@@ -26423,6 +26437,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setGesturePickerChoices(value: Int) =
         editPrefs { it[GESTURE_PICKER_CHOICES] = value.coerceIn(GlidePickerChoicesRange) }
+
+    suspend fun setGesturePickerCarryOn(value: Boolean) =
+        editPrefs { GlidePickerPrefs.setCarryOn(it, value) }
 
     suspend fun setGesturePauseLetters(value: Boolean) =
         editPrefs { it[GESTURE_PAUSE_LETTERS] = value }

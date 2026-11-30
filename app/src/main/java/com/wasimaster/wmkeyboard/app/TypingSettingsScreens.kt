@@ -2979,7 +2979,8 @@ internal fun TypingGlideSettings(
                 }
                 // The picker's own knobs, only while it is on: how sure the
                 // keyboard has to be, how long to hold, whether a sure stroke
-                // can still be second-guessed, and how many words to offer.
+                // can still be second-guessed, how many words to offer, and
+                // whether a pick can carry on into the next word.
                 if (pickerOn) {
                     item(level = SettingLevel.ADVANCED) {
                         ChoiceSetting(
@@ -3033,6 +3034,16 @@ internal fun TypingGlideSettings(
                             info = stringResource(R.string.typing_glide_picker_choices_info),
                             default = SettingsDefaults.gesture.pickerChoices.toFloat(),
                         ) { scope.launch { repository.setGesturePickerChoices(it.roundToInt()) } }
+                    }
+                    // A pick without lifting, and the next word after it (#1639).
+                    item(level = SettingLevel.ADVANCED) {
+                        ToggleSetting(
+                            R.string.typing_glide_picker_carry_title,
+                            if (twoThumb) offWithTwoThumb else stringResource(R.string.typing_glide_picker_carry_subtitle),
+                            settings.watch { it.gesture.pickerCarryOn },
+                            info = stringResource(R.string.typing_glide_picker_carry_info),
+                            default = SettingsDefaults.gesture.pickerCarryOn,
+                        ) { scope.launch { repository.setGesturePickerCarryOn(it) } }
                     }
                 }
                 // A pause on a key offers its extra letters mid-glide (#1519):

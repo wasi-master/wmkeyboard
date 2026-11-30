@@ -2925,6 +2925,9 @@ internal object SettingsRowIcons {
 
     /** More of the same, outside the class initializer, which is near the size ART can run well. */
     private fun MutableMap<Int, () -> ImageVector>.putMoreRows() {
+        // ---- Glide typing ----
+        put(R.string.typing_glide_picker_carry_title) { Icons.Outlined.Gesture }
+
         // ---- Larger next-word model ----
         put(R.string.typing_large_next_words_title) { Icons.Outlined.Psychology }
         put(R.string.typing_large_next_words_choice_title) { Icons.Outlined.AutoAwesome }

@@ -118,14 +118,31 @@ When a stroke's best candidate barely leads its runner-up, keep your finger down
 
 The moment the words appear, the stroke is finished. Sliding to a word does not redraw it, so the word you land on is the word that lands in the field. Change your mind about the whole swipe and slide down, more than a key below where you stopped: the words fade, a small "Lift to cancel" note appears, and lifting there types nothing at all. Slide back up and the words come back.
 
-Four settings under the toggle tune it:
+Five settings under the toggle tune it:
 
 - **When to ask** decides how close a call a stroke has to be. *Near ties* asks only when the two words fit almost equally well. *Close calls*, the default, asks when the best word barely beats the next one. *Any doubt* asks whenever another word comes close. *Every pause* asks each time you hold still, whatever the keyboard thinks.
 - **Time to hold still** is the pause before the words appear, from 150 ms to 1 s. Small movements do not count, so a finger resting on the glass still counts as still.
 - **Hold longer to always ask** (on by default) lets a stroke the keyboard is sure of ask anyway: keep holding for twice the time and the words appear. Turn it off and a confident stroke never asks, however long you hold.
 - **Words to choose from** sets how many words appear, from two to five. Up to three share a row above your finger; four or five add a second row above the first.
+- **Pick a word and keep gliding** (off by default) lets you pick a word without lifting, then glide the next one. See [Picking a word without lifting](#picking-a-word-without-lifting).
 
-The picker appears only in the "Type words" swipe mode, since a handwritten stroke resolves through a different path. It works on a chained stroke too: pause on the last word of a swipe that crossed the spacebar and the choice is for that word. A word that is a snippet trigger or a personal dictionary shortcut shows what it expands to, like `omw = on my way`, since that is what lifting on it types.
+The picker appears only in the "Type words" swipe mode, since a handwritten stroke resolves through a different path. It works on a chained stroke too: pause on the last word of a swipe that crossed the spacebar and the choice is for that word. A word that is a snippet trigger or a personal dictionary shortcut shows what it expands to, like `omw = on my way`, since that is what picking it types.
+
+### Picking a word without lifting
+
+Normally you pick a word by lifting your finger on it. With **Pick a word and keep gliding** on (<SettingsPath path="Typing / Gestures / Glide typing" />, off by default), you can also slide onto a word and back down to the keys. The word is typed as soon as your finger is below all the words. You feel a tick if haptics are on, the words close, and the same finger can glide the next word.
+
+To start that word, go to its first letter and stop for half of **Time to hold still** (175 ms by default, and never less than 100 ms). A second tick and a new trail show that it has started. Nothing before that stop counts as letters, whichever way you go or whichever swipe engine you use. The stop where you come back down doesn't count: nearly everyone makes one, so your first stop within about a key of where you picked the word is skipped. If the next word starts right there, move your finger a little and stop again. Stopping on a key that isn't a letter starts nothing.
+
+The word you turn back on is the one that's picked, not every word you touch. You can slide along the row, or pass over the first row to reach the second, before you come down. A word you pass over on the way down isn't picked unless you stay on it for about 0.15 seconds. Lifting still works as before: lift on a word and that word is typed, even if you were only passing over it.
+
+- **To change your mind**, slide about half a key or more above all the words. That lets go of the word you were on, and you can choose another or come down without one.
+- **To cancel**, come down without a word and lift more than a key below where you stopped. "Lift to cancel" appears only when lifting there really does cancel.
+- **After a pick**, the word stays typed. If you lift before the next word starts, only the picked word is typed. Lifting as soon as the next word has started adds nothing either, so that word needs at least two letters. Cancelling the next word, or running it into <KeyCap>⌫</KeyCap>, removes only that word. You can take the picked word out with Backspace as usual.
+
+Each picked word is typed the way it would be if you had lifted on it. It gets the same spaces (or none, if you've turned them off or used **No space**), it teaches the keyboard the same things, and Backspace removes it the same way. After the last word, the strip shows what it would after any glide. Each new word can use the glide features as usual. You can cross the spacebar into another word if **Glide across the spacebar** is on, pass over Shift for a capital, or pause for a key's letters. If it's unclear too, the words appear again. A pick doesn't need the spacebar, so it works with that setting off. If you pick a word after crossing the spacebar, all the words so far are typed together. The next word starts fresh, so it can't change the ones before it. It's also never read as a flick off its first key, so it doesn't type a hint, a capital or an [floating word](/typing/words-on-the-keys/).
+
+This also works in the typing test and the keyboard's own text boxes, where each word is spaced as it would be after a separate glide. In languages written without spaces, words are spaced just as they are when you lift, and **Space after a glided word** still applies. Where the words never appear, there's nothing to pick. That includes fields that turn glide typing off, such as passwords, and layouts where a swipe types Pinyin or a kana reading. It's off while Two-thumb typing is on, and for a swipe that [finishes letters you typed](#finishing-typed-letters-with-a-swipe).
 
 ## Letters from a key's flicks
 
@@ -444,6 +461,7 @@ While it measures, each word you swipe is read again in the background under a f
 | Time to hold still | 350 ms | Only shown while Ask when a glide is unclear or Pause to pick a letter is on. How long the finger rests before the words, or a key's letters, appear. Range 150 ms to 1000 ms. |
 | Hold longer to always ask | On | Only shown while Ask when a glide is unclear is on, and hidden under Every pause. A stroke the keyboard is sure of still asks after twice the hold time. |
 | Words to choose from | 3 | Only shown while Ask when a glide is unclear is on. How many words the picker offers, 2 to 5. |
+| Pick a word and keep gliding | Off | Only shown while Ask when a glide is unclear is on. Slide onto a word and back down to pick it without lifting, then stop on the next word's first letter to glide it. See [Picking a word without lifting](#picking-a-word-without-lifting). |
 | Pause to pick a letter | Off | Hold still on a key mid-swipe and its extra letters appear around your finger; slide onto one and the word read at the lift has it. See [Letters from a key's flicks](#letters-from-a-keys-flicks). |
 | Letters to offer | Flick letters | Only shown while Pause to pick a letter is on. Flick letters or Long-press letters; single letters only either way. |
 | Learn my swipe style | On | The keyboard learns where your finger really lands on each key, how you draw each word, and which words you take over a swipe's reading, and reads later swipes by it. See [What a swipe teaches](#what-a-swipe-teaches). Off freezes what has been learned. |

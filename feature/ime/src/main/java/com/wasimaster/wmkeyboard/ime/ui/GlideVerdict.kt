@@ -32,15 +32,29 @@ sealed interface GlideVerdict {
      * No choice was made — the picker never opened, or the finger lifted off
      * it — so the decoder's own first word commits, exactly as a glide with no
      * picker would.
+     *
+     * [carried] is a word drawn after one picked without a lift (#1639). It did
+     * not start where the finger landed, so it is never a flick off a key.
      */
-    data class Leader(override val cases: List<GlideCase> = emptyList()) : GlideVerdict
+    data class Leader(
+        override val cases: List<GlideCase> = emptyList(),
+        val carried: Boolean = false,
+    ) : GlideVerdict
 
     /**
      * The finger lifted on a picker target. Committed in place of the
      * decoder's first choice and otherwise treated identically: still learned,
      * still spaced, still revertible, still first on the strip.
+     *
+     * [carriesOn] is the same answer given without lifting (#1639): the finger
+     * is still down and may draw another word, which has to wait for this one
+     * to be typed.
      */
-    data class Word(val word: String, override val cases: List<GlideCase> = emptyList()) : GlideVerdict
+    data class Word(
+        val word: String,
+        override val cases: List<GlideCase> = emptyList(),
+        val carriesOn: Boolean = false,
+    ) : GlideVerdict
 
     /**
      * The finger lifted in the picker's cancel zone. Nothing commits, nothing
@@ -62,7 +76,7 @@ fun GlideVerdict.caseAt(index: Int): GlideCase = cases.getOrNull(index) ?: Glide
  */
 fun GlideVerdict.withCases(cases: List<GlideCase>): GlideVerdict = when {
     cases.all { it == GlideCase.None } -> this
-    this is GlideVerdict.Leader -> GlideVerdict.Leader(cases)
-    this is GlideVerdict.Word -> GlideVerdict.Word(word, cases)
+    this is GlideVerdict.Leader -> copy(cases = cases)
+    this is GlideVerdict.Word -> copy(cases = cases)
     else -> this
 }

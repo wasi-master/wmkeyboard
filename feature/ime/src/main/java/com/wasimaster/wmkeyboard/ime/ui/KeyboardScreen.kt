@@ -18891,7 +18891,9 @@ private fun DragScopeLabel(
  *
  * The stroke is frozen from the moment the picker opens until the finger lifts
  * (#96), so there is no "opened earlier this stroke" to remember: [isOpen] is
- * the whole story, and [verdict] is what the lift commits.
+ * the whole story, and [verdict] is what the lift commits. With "Pick a word
+ * and keep gliding" on, the finger can also come back down to the keys with a
+ * word, and [carry] follows it from there (#1639).
  */
 @Stable
 internal class GlidePickerState {
@@ -18938,6 +18940,9 @@ internal class GlidePickerState {
      * because the pointer loop and the stroke overlay already share this.
      */
     val letters = GlideLetterPadState()
+
+    /** Picking a word and gliding on (#1639), carried here for the same reason. */
+    val carry = GlideCarry()
 
     /**
      * Puts the first [limit] of [choices] on offer, anchored at [x], [y], on a
@@ -18991,6 +18996,26 @@ internal class GlidePickerState {
         val entered = over >= 0 && over != hover
         if (over != hover) hover = over
         return entered
+    }
+
+    /**
+     * The word this move came back down to the keys with, to be picked without
+     * a lift (#1639), or null: always, unless this picker can be carried on
+     * from. Asked before [track], so a finger that drops straight into the
+     * cancel zone with a word picks it rather than cancelling. Runs per touch
+     * report, so it reads the rectangles in place.
+     */
+    fun carriedOff(x: Float, y: Float, t: Long): String? {
+        if (!carry.choosing) return null
+        var top = Float.MAX_VALUE
+        var bottom = -Float.MAX_VALUE
+        for (i in words.indices) {
+            top = minOf(top, rects[i].top)
+            bottom = maxOf(bottom, rects[i].bottom)
+        }
+        val over = targetAt(x, y)
+        val overTop = if (over >= 0) rects[over].top else 0f
+        return words.getOrNull(carry.choose(over, overTop, top, bottom, anchorKeyPx, y, t))
     }
 
     /** The word the finger is over, or null. */
@@ -22471,8 +22496,7 @@ private fun KeyRows(
     // it — a captured value would be whatever the stroke began with. The
     // choices and the close-call flag change with every preview; the picker's
     // settings and the haptic switch can change under a finger too.
-    val glideChoices = rememberUpdatedState(state.glideChoices)
-    val glideCloseCall = rememberUpdatedState(state.glideCloseCall)
+    val glideStroke = rememberUpdatedState(state.glideStroke)
     val glideSettings = rememberUpdatedState(state.settings.gesture)
     val hapticOn = rememberUpdatedState(state.settings.haptics.enabled)
     val kbTheme = LocalKbTheme.current
@@ -23361,6 +23385,8 @@ private fun KeyRows(
                     owedCancel[0] = null
                     // A pad a cancelled stroke left up goes with the next touch.
                     picker.letters.close()
+                    val carry = picker.carry
+                    carry.reset()
                     // A drag off a modifier key is a chord (issue #67) and one
                     // off `?123`/`ABC` looks through to that layer (issue #108),
                     // neither of them a word. Answered at the down, where it
@@ -23521,7 +23547,8 @@ private fun KeyRows(
                     var keyList: List<KeyCenter>? = null
                     // Letters picked off keys by pausing on them (#1519), and
                     // the pad that offers them.
-                    val picks = GlideLetterPicks()
+                    // A new one for each word drawn after a pick (#1639).
+                    var picks = GlideLetterPicks()
                     val pad = picker.letters
                     seg.add(GesturePoint(down.position.x, down.position.y, down.uptimeMillis))
                     dwell.reset(down.position.x, down.position.y, down.uptimeMillis)
@@ -23539,12 +23566,13 @@ private fun KeyRows(
                             .cellAt(Offset(dwell.stillX, dwell.stillY) + boxOrigin)?.height
                             ?: keyWidth.value
                         picker.open(
-                            glideChoices.value,
+                            glideStroke.value.glideChoices,
                             glideSettings.value.pickerChoices,
                             dwell.stillX,
                             dwell.stillY,
                             keyHeight,
                         )
+                        carry.opened(dwell.stillY, on = glideStroke.value.glideCarryOn)
                         cancelBelowPx = keyHeight
                         // The trail fades where it is; its head stops following
                         // the finger.
@@ -23570,6 +23598,20 @@ private fun KeyRows(
                             return
                         }
                         seg.add(GesturePoint(dwell.stillX, dwell.stillY, now))
+                        if (hapticOn.value) pickerHaptic()
+                    }
+                    // A word was picked without a lift (#1639) and the finger
+                    // has stopped: on a letter, the next word starts there,
+                    // which the trail and a tick say. A key that types nothing
+                    // is not one, however near a letter it sits.
+                    fun restHere(now: Long) {
+                        val at = Offset(carry.restX, carry.restY)
+                        val key = liveRects.value.keyAt(at + boxOrigin)
+                        val onLetter = (key == null || key.action == KeyAction.Text) &&
+                            nearLetterKey(at, liveCenters.value, keyWidth.value, overhang = true)
+                        if (!carry.rest(now, onLetter)) return
+                        trail.begin()
+                        trail.add(at.x, at.y, now, trailMs)
                         if (hapticOn.value) pickerHaptic()
                     }
                     // The stroke is a glide from here on: the trail starts,
@@ -23643,13 +23685,14 @@ private fun KeyRows(
                     }
                     while (true) {
                         val dwellMs = glideSettings.value.pickerDwellMs.toLong()
-                        val closeCall = previewedSeg && glideCloseCall.value
+                        val closeCall = previewedSeg && glideStroke.value.glideCloseCall
                         val holdToAsk = previewedSeg && glideSettings.value.ambiguityPicker &&
                             glideSettings.value.pickerHoldToAsk
                         // Only an unfrozen stroke off the spacebar is on a
                         // clock: a finger resting on the spacebar mid-phrase
                         // is thinking, not asking.
-                        val onClock = isGesture && !picker.isOpen && !pad.isOpen && !crossings.overBar
+                        val onClock = isGesture && !picker.isOpen && !pad.isOpen && !crossings.overBar &&
+                            !carry.waiting
                         // A pause on a key with letters to offer is theirs
                         // (#1519), after the same hold; every other key's is
                         // the word picker's, as before.
@@ -23658,6 +23701,8 @@ private fun KeyRows(
                                 liveRects.value.keyAt(Offset(dwell.stillX, dwell.stillY) + boxOrigin)
                             }
                         val timeout = when {
+                            // The stop the next word starts at is timed too (#1639).
+                            carry.waiting -> carry.timeout(SystemClock.uptimeMillis(), GlideCarry.pauseMs(dwellMs))
                             padHere -> dwell.stillSince + dwellMs - SystemClock.uptimeMillis()
                             onClock -> dwell.timeout(SystemClock.uptimeMillis(), closeCall, holdToAsk, dwellMs)
                             else -> null
@@ -23676,11 +23721,15 @@ private fun KeyRows(
                         }
                         if (event == null) {
                             val now = SystemClock.uptimeMillis()
+                            if (carry.waiting) {
+                                if (carry.rested(now, GlideCarry.pauseMs(dwellMs))) restHere(now)
+                                continue
+                            }
                             if (padHere) {
                                 if (now >= dwell.stillSince + dwellMs) openPad(now)
                                 continue
                             }
-                            val choices = glideChoices.value.size
+                            val choices = glideStroke.value.glideChoices.size
                             when (dwell.onTimeout(now, closeCall, holdToAsk, dwellMs, choices)) {
                                 GlideDwell.Action.OPEN -> askHere()
                                 GlideDwell.Action.REARM -> dwell.reset(dwell.stillX, dwell.stillY, now)
@@ -23778,7 +23827,66 @@ private fun KeyRows(
                         if (isGesture) {
                             change.consume()
                             reachPx = maxOf(reachPx, (change.position - down.position).getDistance())
+                            // Between a word picked without a lift and the next
+                            // one (#1639): the trip is no part of either. A
+                            // stop this move ended is answered first, in case
+                            // its timer was late, and the move that leaves the
+                            // letter it was on is the next word's second sample.
+                            if (carry.waiting) {
+                                if (carry.rested(change.uptimeMillis, GlideCarry.pauseMs(dwellMs))) {
+                                    restHere(change.uptimeMillis)
+                                }
+                                val leaves = carry.move(
+                                    change.position.x,
+                                    change.position.y,
+                                    change.uptimeMillis,
+                                    keyWidth.value * PICKER_STILL_WIDTHS,
+                                    slop * startSlop,
+                                )
+                                if (!leaves) continue
+                                seg.add(carry.start)
+                                dwell.reset(change.position.x, change.position.y, change.uptimeMillis)
+                            }
                             if (picker.isOpen) {
+                                // Back down at the keys with a word (#1639): it
+                                // is sent as a lift on it would be, and nothing
+                                // of its stroke is kept for the next one. Null
+                                // unless the setting is on.
+                                val word = picker.carriedOff(change.position.x, change.position.y, change.uptimeMillis)
+                                if (word != null) {
+                                    val previewed = owedCancel[0] != null
+                                    owedCancel[0] = null
+                                    val floor = glideFloor(octopusFlickWanted && !carry.carried, wasOpen = true)
+                                    carry.picked(
+                                        change.position.x,
+                                        change.position.y,
+                                        change.uptimeMillis,
+                                        picker.anchorKeyPx,
+                                    )
+                                    picker.close()
+                                    sendGlide(
+                                        segments, segCases, seg, floor, shiftCuts, shiftCenter, shiftCrossings,
+                                        wasOverShift, letterGlide.value, keyList, keyWidth.value, picks,
+                                        GlideVerdict.Word(word, carriesOn = true), previewed, droppedPoints,
+                                        onGesture, onGestureWords,
+                                    )
+                                    segments.clear()
+                                    segCases.clear()
+                                    seg = ArrayList()
+                                    shiftCuts = ArrayList()
+                                    shiftCrossings = 0
+                                    wasOverShift = false
+                                    wasOverDelete = false
+                                    droppedPoints = null
+                                    picks = GlideLetterPicks()
+                                    keyList = keyList?.withoutPicks()
+                                    previewedSeg = false
+                                    // A flick belongs to the key the finger landed on.
+                                    flickAnchor = null
+                                    looksLikeFlick = false
+                                    if (hapticOn.value) pickerHaptic()
+                                    continue
+                                }
                                 // Frozen: the stroke is finished and the finger
                                 // is only choosing. Hover and the cancel zone
                                 // are all a move can change now.
@@ -23957,6 +24065,27 @@ private fun KeyRows(
                     val previewed = owedCancel[0] != null
                     owedCancel[0] = null
                     if (isGesture) {
+                        // Lifted after a pick and before the next word (#1639):
+                        // the picked word has been sent, and that is all there is.
+                        if (carry.waiting) {
+                            trail.release()
+                            return@awaitEachGesture
+                        }
+                        // Every question below about a whole touch, a flick off
+                        // its key or a tap that rolled, is about one word drawn
+                        // from where the finger landed. A word after a pick
+                        // started somewhere else, and is asked only whether it
+                        // was drawn at all.
+                        val fromDown = segments.isEmpty() && !carry.carried
+                        if (carry.carried && segments.isEmpty() && !picker.isOpen &&
+                            carriedStrokeIsStub(seg, keyWidth.value)
+                        ) {
+                            trail.clear()
+                            if (previewed) {
+                                keyList?.let { onGesture(seg, it, keyWidth.value, GlideVerdict.Cancel) }
+                            }
+                            return@awaitEachGesture
+                        }
                         // A short flick down off the key it began on is its hint,
                         // not a word (#178). Asked before the picker's verdict and
                         // the decoder alike: a stroke this quick never froze the
@@ -23965,7 +24094,7 @@ private fun KeyRows(
                         // a cancelled stroke's is, and the hint is typed as a
                         // popup's pick would be.
                         val flickPoints = liftAt?.let { seg + it } ?: seg
-                        if (hintTarget != null && segments.isEmpty() && !picker.isOpen &&
+                        if (hintTarget != null && fromDown && !picker.isOpen &&
                             hintFlick(
                                 points = flickPoints,
                                 keyHeightPx = hintTarget.second.height,
@@ -23987,7 +24116,7 @@ private fun KeyRows(
                         // Its upward twin, the capital. Not over a key carrying
                         // an octopus word ([flickAnchor] is set only then): an
                         // upward flick there has always taken the word.
-                        if (capitalTarget != null && flickAnchor == null && segments.isEmpty() &&
+                        if (capitalTarget != null && flickAnchor == null && fromDown &&
                             !picker.isOpen &&
                             keyFlick(
                                 points = flickPoints,
@@ -24023,7 +24152,7 @@ private fun KeyRows(
                             sinceTapMs = sinceTap,
                             keyWidthPx = keyWidth.value,
                         )
-                        if (downKey != null && segments.isEmpty() && !picker.isOpen && !looksLikeFlick &&
+                        if (downKey != null && fromDown && !picker.isOpen && !looksLikeFlick &&
                             (slipped || glideStrokeIsTap(reachPx, seg.size, keyWidth.value))
                         ) {
                             trail.clear()
@@ -24056,74 +24185,25 @@ private fun KeyRows(
                         }
                         val answer = if (stripWord != null) GlideVerdict.Word(stripWord) else picker.verdict()
                         picker.close()
-                        // A picker opens on a preview, and a preview needs only
-                        // three points, so a frozen last segment is committed
-                        // at that floor rather than the four an ordinary lift
-                        // asks for — or the service would never hear about the
-                        // pick, or the cancel, and would keep the stroke's
-                        // previews on screen.
-                        // A flick is fast, and a fast stroke can be over in two
-                        // or three samples. At the ordinary floor those never
-                        // reached the service at all, so the word was not picked
-                        // *and* nothing was typed — the stroke simply vanished.
-                        // Two is enough to have a direction, which is all the
-                        // flick test asks for; the decoder refuses a stroke this
-                        // short by itself, so nothing is glided on the strength
-                        // of it either.
-                        val floor = when {
-                            octopusFlickWanted -> OCTOPUS_MIN_POINTS
-                            wasOpen -> PREVIEW_MIN_POINTS
-                            else -> COMMIT_MIN_POINTS
-                        }
-                        if (seg.size >= floor) {
-                            val (points, case) = glideSegment(
-                                seg, shiftCuts, shiftCenter, keyWidth.value, letterGlide.value,
-                                endedOnShift = wasOverShift, picks = picks,
-                            )
-                            segments.add(points)
-                            segCases.add(case)
-                        }
-                        val words = ArrayList<List<GesturePoint>>(segments.size)
-                        val cases = ArrayList<GlideCase>(segments.size)
-                        segments.forEachIndexed { index, segment ->
-                            if (segment.size >= floor) {
-                                words.add(segment)
-                                cases.add(segCases[index])
-                            }
-                        }
-                        // Under the whole-word reading the stroke's crossings
-                        // are counted together and land on its first word,
-                        // the only one a held shift reaches either.
-                        if (cases.isNotEmpty()) {
-                            cases[0] = wordCaseOr(cases[0], letterGlide.value, shiftCrossings)
-                        }
-                        val verdict = answer.withCases(cases)
-                        val keys = keyList
-                        if (words.isNotEmpty() && keys != null) {
-                            if (words.size > 1) {
-                                onGestureWords(words, keys, keyWidth.value, verdict)
-                            } else {
-                                onGesture(words.first(), keys, keyWidth.value, verdict)
-                            }
-                        } else if (segments.isNotEmpty() && keys != null) {
-                            // Every segment fell under the floor, but the
-                            // stroke crossed: end what its previews began.
-                            onGesture(segments.first(), keys, keyWidth.value, GlideVerdict.Cancel)
-                        } else if (keys != null && previewed) {
-                            // Nothing reached the floor, yet previews went up:
-                            // everything drawn went into the delete key
-                            // (#1386), the finger lifted on the sample the
-                            // first preview went out on (a preview needs three,
-                            // a lift four), or a lift on the strip cut the climb
-                            // off below the floor. Nothing to type, but the
-                            // previews are retired, or the strip keeps the
-                            // stroke's word for good.
-                            onGesture(droppedPoints ?: seg, keys, keyWidth.value, GlideVerdict.Cancel)
-                        }
+                        sendGlide(
+                            segments, segCases, seg,
+                            glideFloor(octopusFlickWanted && !carry.carried, wasOpen),
+                            shiftCuts, shiftCenter, shiftCrossings, wasOverShift, letterGlide.value,
+                            keyList, keyWidth.value, picks,
+                            // Nor does the service look for a flick in it (#1639).
+                            if (carry.carried && answer is GlideVerdict.Leader) answer.copy(carried = true) else answer,
+                            previewed, droppedPoints, onGesture, onGestureWords,
+                        )
                         trail.release()
                     }
                 }
                 } finally {
+                    // The dot a word after a pick starts at (#1639) is up
+                    // before there is any preview to owe a cancel for.
+                    if (picker.carry.waiting) {
+                        picker.carry.reset()
+                        trail.clear()
+                    }
                     owedCancel[0]?.let { keys ->
                         owedCancel[0] = null
                         picker.close()
@@ -39255,6 +39335,99 @@ private fun glideSegment(
     val trimmed = GlideShiftDetour.trim(drawn, cuts.toIntArray(), keyWidth, key = shiftCenter)
     val case = if (letters) GlideCase.Letters(trimmed.cuts, endedOnShift) else GlideCase.None
     return trimmed.points to case
+}
+
+/**
+ * How few samples a segment is sent with.
+ *
+ * A picker opens on a preview, and a preview needs only three points, so a
+ * frozen last segment ([wasOpen]) is committed at that floor rather than the
+ * four an ordinary lift asks for — or the service would never hear about the
+ * pick, or the cancel, and would keep the stroke's previews on screen.
+ *
+ * A flick is fast, and a fast stroke can be over in two or three samples. At
+ * the ordinary floor those never reached the service at all, so the word was
+ * not picked *and* nothing was typed — the stroke simply vanished. With
+ * [flicks] possible, two is enough to have a direction, which is all the flick
+ * test asks for; the decoder refuses a stroke this short by itself, so nothing
+ * is glided on the strength of it either.
+ */
+private fun glideFloor(flicks: Boolean, wasOpen: Boolean): Int = when {
+    flicks -> OCTOPUS_MIN_POINTS
+    wasOpen -> PREVIEW_MIN_POINTS
+    else -> COMMIT_MIN_POINTS
+}
+
+/**
+ * Sends the service a stroke that is over: [segments], the words its spacebar
+ * crossings closed, and [seg], the one it ended on, which joins them here when
+ * it has [floor] samples. [answer] is what was chosen for that last word. What
+ * cannot be typed still retires the previews it put up.
+ *
+ * A function of its own because a lift is not the only end a stroke has: a
+ * word picked without one ends its stroke too (#1639), and has to be sent in
+ * exactly the same way.
+ */
+private fun sendGlide(
+    segments: MutableList<List<GesturePoint>>,
+    segCases: MutableList<GlideCase>,
+    seg: List<GesturePoint>,
+    floor: Int,
+    shiftCuts: List<Int>,
+    shiftCenter: GesturePoint?,
+    shiftCrossings: Int,
+    endedOnShift: Boolean,
+    letters: Boolean,
+    keys: List<KeyCenter>?,
+    keyWidth: Float,
+    picks: GlideLetterPicks,
+    answer: GlideVerdict,
+    previewed: Boolean,
+    droppedPoints: List<GesturePoint>?,
+    onGesture: (List<GesturePoint>, List<KeyCenter>, Float, GlideVerdict) -> Unit,
+    onGestureWords: (List<List<GesturePoint>>, List<KeyCenter>, Float, GlideVerdict) -> Unit,
+) {
+    if (seg.size >= floor) {
+        val (points, case) = glideSegment(
+            seg, shiftCuts, shiftCenter, keyWidth, letters,
+            endedOnShift = endedOnShift, picks = picks,
+        )
+        segments.add(points)
+        segCases.add(case)
+    }
+    val words = ArrayList<List<GesturePoint>>(segments.size)
+    val cases = ArrayList<GlideCase>(segments.size)
+    segments.forEachIndexed { index, segment ->
+        if (segment.size >= floor) {
+            words.add(segment)
+            cases.add(segCases[index])
+        }
+    }
+    // Under the whole-word reading the stroke's crossings are counted together
+    // and land on its first word, the only one a held shift reaches either.
+    if (cases.isNotEmpty()) {
+        cases[0] = wordCaseOr(cases[0], letters, shiftCrossings)
+    }
+    val verdict = answer.withCases(cases)
+    if (words.isNotEmpty() && keys != null) {
+        if (words.size > 1) {
+            onGestureWords(words, keys, keyWidth, verdict)
+        } else {
+            onGesture(words.first(), keys, keyWidth, verdict)
+        }
+    } else if (segments.isNotEmpty() && keys != null) {
+        // Every segment fell under the floor, but the stroke crossed: end what
+        // its previews began.
+        onGesture(segments.first(), keys, keyWidth, GlideVerdict.Cancel)
+    } else if (keys != null && previewed) {
+        // Nothing reached the floor, yet previews went up: everything drawn
+        // went into the delete key (#1386), the finger lifted on the sample the
+        // first preview went out on (a preview needs three, a lift four), or a
+        // lift on the strip cut the climb off below the floor. Nothing to type,
+        // but the previews are retired, or the strip keeps the stroke's word
+        // for good.
+        onGesture(droppedPoints ?: seg, keys, keyWidth, GlideVerdict.Cancel)
+    }
 }
 
 /** [case], or the whole-word count of [crossings] when that is the reading in force. */
