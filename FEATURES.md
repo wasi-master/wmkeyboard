@@ -1019,6 +1019,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Regional words — about a hundred central and southern words (rứa, nác, chừ, tui, hông) beside the downloaded list
     - A w of its own — ư as Telex has it, or optionally a plain w at the start of a word or everywhere
     - Reached marks come back off — the same key again undoes a mark made on an earlier letter (tamaa is tama), and a second syllable gives the letter back (manager)
+    - Spelling rules for learning — an unknown word is learned only if each part is Vietnamese, its rhyme takes that coda (no ônh, no cùnh) and g/gh, ng/ngh fit the vowel; gì, gìn, gích, giếng, chưn, xoong, týp and gen all pass
     - Standard tone placement — A marked vowel wins; else single vowel, else last vowel of a closed cluster, else first of an open one (oa/oe/uy take the second)
     - qu/gi onsets excluded from the nucleus — The u or i is a glide unless it is the syllable's only vowel
     - VNI buffers digits — bufferDigits on, digitsStartBuffer off, so a plain number on an empty buffer still types

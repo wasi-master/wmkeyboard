@@ -13,9 +13,11 @@ import java.text.Normalizer
  * English word and hand it to the personal dictionary as a new spelling.
  *
  * Deliberately a shape test and not a word test: `blup` fails because no
- * Vietnamese syllable starts `bl`, while `mèo` passes whether or not any
- * wordlist has heard of it. Used to decide what may be *learned*, never what
- * may be typed — a syllable that fails here still commits exactly as typed.
+ * Vietnamese syllable starts `bl`, and `ônh` because no rhyme in `ô` ends
+ * `nh`, while `mèo` passes whether or not any wordlist has heard of it. It
+ * decides what may be *learned*, never what may be typed, so a word that
+ * fails here is not one: where a rule and a real word disagree, the rule
+ * gives way.
  */
 object VietnameseOrthography {
 
@@ -50,6 +52,65 @@ object VietnameseOrthography {
     )
 
     /**
+     * The codas each nucleus that can be closed takes, written without tones.
+     *
+     * [CODAS] says which endings exist, not which rhyme may end on them, and
+     * few do. `nh` and `ch` follow only `a`, `ê`, `i` and the glides that end
+     * on them (`oa`, `uê`, `uy`), and `ng` never follows `ê`, `i` or `y`. So
+     * `anh` and `ông` are words, while `ônh` and `cùnh` are one key out.
+     *
+     * Checked against every syllable of the downloadable word list, which is
+     * why it is wider than UniKey's table in places: `n` after `ư` (southern
+     * `chưn`, `nhưn`), `m` after `ư` (`ừm`) and `oe` (`ngoém`), `ng` after
+     * `oe` (`xoẻng`), `oo` (`xoong`, and `Roòn`), `p` after `oă` (`ngoặp`)
+     * and `y` (`týp`), and `n` after `uê` (`chuền`).
+     *
+     * A nucleus with no row here ends the syllable itself (`ai`, `ưa`), and is
+     * left as loose as it was: `neon` and `main` are typed as they are, and
+     * Telex `wan` is still on its way through `ưan`.
+     */
+    private val CODAS_OF = mapOf(
+        "a" to setOf("c", "ch", "m", "n", "ng", "nh", "p", "t"),
+        "ă" to setOf("c", "m", "n", "ng", "p", "t"),
+        "â" to setOf("c", "m", "n", "ng", "p", "t"),
+        "e" to setOf("c", "m", "n", "ng", "p", "t"),
+        "ê" to setOf("ch", "m", "n", "nh", "p", "t"),
+        "i" to setOf("c", "ch", "m", "n", "nh", "p", "t"),
+        "o" to setOf("c", "m", "n", "ng", "p", "t"),
+        "ô" to setOf("c", "m", "n", "ng", "p", "t"),
+        "ơ" to setOf("m", "n", "p", "t"),
+        "u" to setOf("c", "m", "n", "ng", "p", "t"),
+        "ư" to setOf("c", "m", "n", "ng", "t"),
+        "y" to setOf("p", "t"),
+        "iê" to setOf("c", "m", "n", "ng", "p", "t"),
+        "yê" to setOf("m", "n", "ng", "t"),
+        "oa" to setOf("c", "ch", "m", "n", "ng", "nh", "p", "t"),
+        "oă" to setOf("c", "m", "n", "ng", "p", "t"),
+        "oe" to setOf("m", "n", "ng", "t"),
+        "oo" to setOf("c", "n", "ng"),
+        "uâ" to setOf("n", "ng", "t"),
+        "uê" to setOf("ch", "n", "nh"),
+        "uô" to setOf("c", "m", "n", "ng", "t"),
+        "ươ" to setOf("c", "m", "n", "ng", "p", "t"),
+        "uy" to setOf("ch", "n", "nh", "p", "t"),
+        "uyê" to setOf("n", "t"),
+    )
+
+    /**
+     * Words the tables refuse that are words all the same, in full: the loan
+     * `gen` (a gene), which keeps its bare `g`, and the common second spelling
+     * of `huênh` in `huyênh hoang`.
+     */
+    private val EXCEPTIONS = hashSetOf("gen", "huyênh")
+
+    /**
+     * The codas of the `i` a bare `gi` swallows: `gìn` (`giữ gìn`), `gin`,
+     * `lô gích` and `lô gíc`, `xe gíp`. Not `m`, `ng` or `nh`, which no word
+     * has: `gìm` is `ghìm`.
+     */
+    private val GI_CODAS = hashSetOf("", "c", "ch", "n", "p", "t")
+
+    /**
      * The onsets the open nucleus `uơ` may follow.
      *
      * It is the most restricted nucleus in the language, and the one place the
@@ -60,6 +121,9 @@ object VietnameseOrthography {
      * well-shaped, which is what makes a bare `uow` the pair's open reading.
      */
     private val UO_ONSETS = hashSetOf("", "c", "h", "k", "kh", "qu", "th")
+
+    /** The vowels `g` and `ng` are written `gh` and `ngh` before. */
+    private const val FRONT_VOWELS = "ieê"
 
     /** Multi-letter onsets, longest first so `ngh` is not read as `ng`. */
     private val LONG_ONSETS = arrayOf("ngh", "ng", "nh", "ch", "gh", "kh", "ph", "th", "tr", "qu", "gi")
@@ -82,45 +146,108 @@ object VietnameseOrthography {
     private const val TILDE = '̃'
     private const val DOT = '̣'
 
-    /** Whether [word] could be one Vietnamese syllable. */
-    fun isSyllable(word: String): Boolean {
-        val clean = word.trim().lowercase()
-        if (clean.isEmpty()) return false
+    /** A word split into the parts a syllable has, its letters written without the [tone]. */
+    private class Parts(val onset: String, val nucleus: String, val coda: String, val tone: Char?)
 
-        // Split the tone off its letter: the tables below are written without
+    /**
+     * [word], trimmed and in lower case, split into its parts when each of
+     * them is one Vietnamese has. Whether they go together is another
+     * question ([isSyllable]).
+     */
+    private fun partsOf(word: String): Parts? {
+        if (word.isEmpty()) return null
+
+        // Split the tone off its letter: the tables above are written without
         // tones, and a tone is a property of the whole syllable anyway.
         var tone: Char? = null
-        val bare = StringBuilder(clean.length)
-        for (ch in Normalizer.normalize(clean, Normalizer.Form.NFD)) {
+        val bare = StringBuilder(word.length)
+        for (ch in Normalizer.normalize(word, Normalizer.Form.NFD)) {
             when (ch) {
                 ACUTE, GRAVE, HOOK, TILDE, DOT -> {
                     // Two tones on one syllable is not a syllable.
-                    if (tone != null) return false
+                    if (tone != null) return null
                     tone = ch
                 }
                 else -> bare.append(ch)
             }
         }
         val base = Normalizer.normalize(bare, Normalizer.Form.NFC)
-        if (base.isEmpty()) return false
+        if (base.isEmpty()) return null
 
         val onset = onsetOf(base)
         val rest = base.substring(onset.length)
-        if (rest.isEmpty()) return false
+        if (rest.isEmpty()) return null
         val coda = codaOf(rest)
         val nucleus = rest.dropLast(coda.length)
+        if (nucleus.isEmpty() || onset !in ONSETS || coda !in CODAS || nucleus !in NUCLEI) return null
+        return Parts(onset, nucleus, coda, tone)
+    }
 
-        if (nucleus.isEmpty()) return false
-        if (onset !in ONSETS) return false
-        if (coda !in CODAS) return false
-        if (nucleus !in NUCLEI) return false
+    /** Whether [word] could be one Vietnamese syllable. */
+    fun isSyllable(word: String): Boolean {
+        val clean = word.trim().lowercase()
+        val parts = partsOf(clean) ?: return false
+        if (clean in EXCEPTIONS) return true
+        val nucleus = parts.nucleus
         // `uơ` is the one nucleus an onset may refuse, and the one that takes no
         // coda at all: `huơ` and `quơ` are syllables, `huơng` and `nguơ` are not
         // — the first is `hương` and the second is not a word.
-        if (nucleus == "uơ" && (onset !in UO_ONSETS || coda.isNotEmpty())) return false
-        // Sắc and nặng are the only tones a stop coda can carry.
-        if (coda in STOP_CODAS && tone != null && tone != ACUTE && tone != DOT) return false
-        return true
+        if (nucleus == "uơ" && (parts.onset !in UO_ONSETS || parts.coda.isNotEmpty())) return false
+        if (!onsetFits(parts.onset, nucleus, parts.coda)) return false
+        if (!takesCoda(parts, unmarked = !hasVietnameseMark(clean))) return false
+        return toneFits(parts.coda, parts.tone)
+    }
+
+    /** Whether [coda] can carry [tone]: sắc and nặng are the only ones a stop can. */
+    private fun toneFits(coda: String, tone: Char?): Boolean =
+        coda !in STOP_CODAS || tone == null || tone == ACUTE || tone == DOT
+
+    /**
+     * Whether [onset] is written the way its vowel asks for. Before `i`, `e`
+     * and `ê` the sounds of `g` and `ng` are written `gh` and `ngh`, and
+     * nowhere else: `ghế` and `nghe`, `gà` and `ngà`. (`ngh` before `y` is
+     * let through, people spelling the name Nghị that way too.)
+     *
+     * A `g` in front of an `i` is the onset `gi` with the vowel swallowed
+     * rather than a misspelled `gh`, as long as the rhyme is one it has
+     * ([GI_CODAS]). With another vowel after the `i`, as in `giếng` or `gia`,
+     * the whole `gi` is the onset and none of this is asked ([onsetOf]).
+     */
+    private fun onsetFits(onset: String, nucleus: String, coda: String): Boolean {
+        val front = nucleus[0] in FRONT_VOWELS
+        return when (onset) {
+            "gh" -> front
+            "ngh" -> front || nucleus[0] == 'y'
+            "ng" -> !front && nucleus[0] != 'y'
+            "g" -> !front || (nucleus == "i" && coda in GI_CODAS)
+            else -> true
+        }
+    }
+
+    /**
+     * Whether a syllable may close the way [parts] does ([CODAS_OF]). Two
+     * onsets change the answer. `gi` swallows the `i` of `iê`, so `giếng` and
+     * `giếc` are written with `ê` and end the way `iê` does. `qu` swallows the
+     * `u` of `uy`, so `quỳnh` and `quýt` are written with `y` and end the way
+     * `uy` does. A `g` that is `gi` without its vowel has rules of its own,
+     * which [onsetFits] asks.
+     *
+     * In a word with no mark at all ([unmarked]) an `e` may be the `ê` the
+     * user left off, so `benh` and `ech` stand as `bênh` and `êch` would. An
+     * `e` under a tone was not left off, and `bénh` is refused.
+     */
+    private fun takesCoda(parts: Parts, unmarked: Boolean): Boolean {
+        val coda = parts.coda
+        if (coda.isEmpty()) return true
+        val nucleus = parts.nucleus
+        val rhyme = when {
+            parts.onset == "gi" && (nucleus == "ê" || nucleus == "e") -> "iê"
+            parts.onset == "qu" && nucleus == "y" -> "uy"
+            else -> nucleus
+        }
+        if (coda in (CODAS_OF[rhyme] ?: return true)) return true
+        if (rhyme != nucleus && coda in CODAS_OF.getValue(nucleus)) return true
+        return unmarked && nucleus == "e" && coda in CODAS_OF.getValue("ê")
     }
 
     /**
