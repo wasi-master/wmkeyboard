@@ -25113,12 +25113,32 @@ open class WMKeyboardService : InputMethodService() {
     /**
      * [commitToField] for a paste or a block of text a panel inserts whole: a
      * clip, a kaomoji, a tool's result. The first Backspace after it takes
-     * it all back ([notePasted]).
+     * it all back ([notePasted]). False when it could not be sent to the app
+     * ([sendPaste]); the caller does not then count it as pasted.
      */
-    private fun commitPastedToField(text: String) {
-        if (currentInputConnection == null) return
-        commitToField(text)
+    private fun commitPastedToField(text: String): Boolean {
+        val ic = currentInputConnection ?: return true
+        commitComposing(ic, autocorrect = false)
+        if (!sendPaste(ic, text)) return false
         notePasted(text)
+        return true
+    }
+
+    /**
+     * Commits [text] whole, and says whether it was sent to the app, with a
+     * message when it was not (#1588).
+     *
+     * The platform's connection sends an edit without waiting to hear how it
+     * went, and answers false only when it could not be sent at all: the text
+     * is too long for the room Android has for calls between apps, or the app
+     * has gone. Nothing of it is in the field then. The keyboard's own
+     * connections on top ([fieldConnection]) pass that answer on. True is
+     * not a promise: the app can still turn the text away.
+     */
+    private fun sendPaste(ic: InputConnection, text: CharSequence): Boolean {
+        if (ic.commitText(text, 1)) return true
+        toast(R.string.ime_paste_failed_toast)
+        return false
     }
 
     /**
@@ -48784,8 +48804,7 @@ open class WMKeyboardService : InputMethodService() {
         vibrate()
         val ic = currentInputConnection ?: return
         commitComposing(ic, autocorrect = false)
-        ic.commitText(text, 1)
-        notePasted(text)
+        if (sendPaste(ic, text)) notePasted(text)
     }
 
     // ---- password generator tool ----
@@ -56949,7 +56968,7 @@ open class WMKeyboardService : InputMethodService() {
         val translated = _uiState.value.translate.translated
         if (translated.isEmpty()) return
         vibrate()
-        commitPastedToField(translated)
+        if (!commitPastedToField(translated)) return
         // Clear after inserting (#1092): the box is ready for the next message.
         if (_uiState.value.settings.translate.clearOnInsert) clearTranslateBox()
     }
@@ -59863,16 +59882,21 @@ open class WMKeyboardService : InputMethodService() {
 
     /** The note's text into the field, as typed. A locked note never leaves the panel this way. */
     fun onNoteInsert(id: Long) {
-        val note = noteStore.item(id) ?: return
+        insertNote(id)
+    }
+
+    /** [onNoteInsert]; false when the note's text could not be sent to the app ([sendPaste]). */
+    private fun insertNote(id: Long): Boolean {
+        val note = noteStore.item(id) ?: return true
         if (note.locked) {
             toast(R.string.ime_notes_locked_toast)
-            return
+            return true
         }
         vibrate()
-        val ic = currentInputConnection ?: return
+        val ic = currentInputConnection ?: return true
         commitComposing(ic, autocorrect = false)
         // The words, without the rich editor's tags (#1586).
-        ic.commitText(com.wasimaster.wmkeyboard.core.notes.rich.NoteMarkup.strip(note.body).ifBlank { note.title }, 1)
+        return sendPaste(ic, com.wasimaster.wmkeyboard.core.notes.rich.NoteMarkup.strip(note.body).ifBlank { note.title })
     }
 
     /** A passage the search found (#1099) into the field, as the note has it. */
@@ -59885,8 +59909,7 @@ open class WMKeyboardService : InputMethodService() {
         vibrate()
         val ic = currentInputConnection ?: return
         commitComposing(ic, autocorrect = false)
-        ic.commitText(hit.text, 1)
-        clipSearchEnter.inserted(_uiState.value)
+        if (sendPaste(ic, hit.text)) clipSearchEnter.inserted(_uiState.value)
     }
 
     /** A note passage held in the clipboard's search (#1104): the Notes panel, editing its note at the match. */
@@ -63098,8 +63121,9 @@ open class WMKeyboardService : InputMethodService() {
 
     private fun privatePaste(ic: InputConnection): Boolean {
         val held = KeyboardClipboard.held ?: return false
-        ic.commitText(held, 1)
-        notePasted(held)
+        // Handled either way: a private clip that could not be sent is no
+        // reason to paste whatever the system clipboard holds.
+        if (sendPaste(ic, held)) notePasted(held)
         return true
     }
 
@@ -63113,7 +63137,7 @@ open class WMKeyboardService : InputMethodService() {
         val text = (getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).primaryClip
             ?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(this)
         if (text.isNullOrEmpty()) return false
-        ic.commitText(text, 1)
+        sendPaste(ic, text)
         return true
     }
 
@@ -66140,7 +66164,7 @@ open class WMKeyboardService : InputMethodService() {
         if (!isClipboardAccessible()) return
         // A note under the Notes chip (#612): its whole text, as the Notes tool types it.
         if (item.isNote) {
-            onNoteInsert(item.noteId)
+            if (!insertNote(item.noteId)) return
             clipSearchEnter.inserted(_uiState.value)
             closePanelAfterInsertIfEnabled()
             return
@@ -66182,7 +66206,11 @@ open class WMKeyboardService : InputMethodService() {
                 _uiState.value.settings.clipboard.typeOutPastes &&
                     item.text.length in 2..ClipTypeOutMaxChars -> commitCharacterByCharacter(item.text)
                 pasteWithFormatting(item) -> Unit
-                else -> commitPastedToField(item.text)
+                // Not pasted: the chip, the history and the system clipboard
+                // stay as they are, so it can be tried again.
+                else -> {
+                    if (!commitPastedToField(item.text)) return
+                }
             }
         }
         clipSearchEnter.inserted(_uiState.value)
@@ -66296,8 +66324,8 @@ open class WMKeyboardService : InputMethodService() {
         // character by character, for the boxes that take one each.
         if (entity.kind == ClipEntityKind.OTP) {
             commitCodeToField(entity.value)
-        } else {
-            commitPastedToField(entity.value)
+        } else if (!commitPastedToField(entity.value)) {
+            return
         }
         clipSearchEnter.inserted(_uiState.value)
         clearClipboardSuggestion()
@@ -68299,8 +68327,7 @@ open class WMKeyboardService : InputMethodService() {
                 override fun available() = isClipboardAccessible()
                 override fun paste(text: String) {
                     if (!isClipboardAccessible()) return
-                    commitPastedToField(text)
-                    closePanelAfterInsertIfEnabled()
+                    if (commitPastedToField(text)) closePanelAfterInsertIfEnabled()
                 }
                 override fun copy(text: String) {
                     if (!isClipboardAccessible()) return

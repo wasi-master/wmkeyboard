@@ -1924,6 +1924,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - G- prefix stripped from OTP — Google's G-123456 pastes as the code alone
     - Learned phone-number formats — Turn a copied number into +880 1XXX-XXXXXX and match only that shape
     - Sensitive-clip handling — Keep / hide-and-forget (default) / never save, with its own 1–120 min timer
+    - A paste Android can't send isn't counted as one (#1588) — A message says so; the chip, the history, the clipboard and the one-press undo stay as they were, and the private clip never falls back to the system one. The text is never split. Not for the app's own Paste, or for text typed out one character at a time
     - Forget after pasting into a password field — Purges history and the system clipboard, covering card, chip and Ctrl+V
     - In-panel search — Reroutes keystrokes; indexes file name, format and link-preview title
     - Link previews — Fetches title and description direct from the copied site; off by default

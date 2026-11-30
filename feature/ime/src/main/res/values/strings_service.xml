@@ -397,6 +397,8 @@
     <string name="ime_capture_full_toast">There\'s no room for that. This box holds <xliff:g id="limit" example="20,000">%1$,d</xliff:g> characters, so nothing was changed.</string>
     <!-- An edited or combined clip is longer than the clipboard history keeps. Longest clip kept is the name of a setting. -->
     <string name="ime_clip_too_long_toast">This is longer than the <xliff:g id="limit" example="4,000">%1$,d</xliff:g> characters the clipboard keeps in one clip, so nothing was saved. You can shorten it, or check Longest clip kept in the Clipboard settings.</string>
+    <!-- The keyboard could not send the text to the app. -->
+    <string name="ime_paste_failed_toast">This text couldn\'t be sent to the app, so nothing was pasted. It may be too long to paste in one go.</string>
     <!-- A Copy, a Cut, or a note made from the field's text, in an app that is too slow to answer the keyboard. -->
     <string name="ime_field_busy_toast">This app isn\'t answering the keyboard, so nothing was done. Try again in a moment.</string>
     <!-- While the keyboard keeps its copies private. The app's own Copy puts the text on Android's clipboard. -->
