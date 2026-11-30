@@ -11321,14 +11321,16 @@ enum class HintCorner(val bottom: Boolean, val side: Int) {
 data class LayoutBehaviorSettings(
     /**
      * While incognito is on, the board wears a large, faint incognito mark
-     * behind the keys (#1177). On by default; off leaves only the toolbar's
-     * badge. Read through [KeyboardSettings.incognitoWatermark].
+     * behind the keys (#1177). Off by default, which leaves the toolbar's
+     * badge as the sign: with the keys over it, the hat and glasses can be
+     * taken for something rude. Read through
+     * [KeyboardSettings.incognitoWatermark].
      */
-    val incognitoWatermark: Boolean = true,
+    val incognitoWatermark: Boolean = false,
     /**
      * While incognito is on, a small incognito badge sits at the toolbar's
-     * end (#1177). Off keeps the bar's tools where they are, with the mark on
-     * the board as the sign instead. Read through [KeyboardSettings.incognitoBadge].
+     * end (#1177). Off keeps the bar's tools where they are; the mark on the
+     * board can be the sign instead. Read through [KeyboardSettings.incognitoBadge].
      */
     /**
      * Keeps the keyboard's window out of screenshots, screen recordings and

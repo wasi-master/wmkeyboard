@@ -3246,7 +3246,8 @@ internal fun dockedWidthArrangement(
  * and under any panel. The toolbar's badge goes away with the toolbar, so a
  * tool or the clipboard filling the keyboard took the one sign that incognito
  * was on with it. On the board, the way SwiftKey and FlorisBoard draw theirs,
- * it shows wherever the board does. Tools / Incognito can switch it off.
+ * it shows wherever the board does. Off by default; Tools / Incognito can
+ * switch it on.
  */
 @Composable
 private fun BoxScope.IncognitoWatermark(state: KeyboardUiState, docked: Boolean = true) {
@@ -3289,8 +3290,8 @@ private fun BoxScope.IncognitoWatermark(state: KeyboardUiState, docked: Boolean 
  * Incognito's colour on the board (#1570): the board behind the keys washed
  * with a colour the user picked under Tools / Incognito, over the theme's own
  * background and under the keys, so the whole keyboard reads as a different
- * one at a glance. Off (no colour) by default; the mark and the badge are
- * the signs then.
+ * one at a glance. Off (no colour) by default, as the mark is; the badge is
+ * the sign then.
  */
 @Composable
 private fun BoxScope.IncognitoTint(state: KeyboardUiState) {
