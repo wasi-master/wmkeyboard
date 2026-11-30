@@ -4,6 +4,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
 import java.net.URLDecoder
 import java.net.URLEncoder
+import java.security.MessageDigest
 import java.security.SecureRandom
 
 /**
@@ -60,6 +61,14 @@ object HaAuth {
     }
 
     fun nonceOf(state: String): String = state.substringBefore(STATE_SEPARATOR)
+
+    /**
+     * Whether [returned], which came back in a link anything can open, is the
+     * whole of the state saved as [expected]. Never for a blank [expected]:
+     * no sign-in is waiting then. SmartThings' states are checked here too.
+     */
+    fun sameState(expected: String, returned: String): Boolean =
+        expected.isNotEmpty() && MessageDigest.isEqual(expected.toByteArray(Charsets.UTF_8), returned.toByteArray(Charsets.UTF_8))
 
     /** The credential id the sign-in was started for, blank for a state of another shape. */
     fun credentialOf(state: String): String = state.split(STATE_SEPARATOR, limit = STATE_PARTS).getOrNull(1).orEmpty()

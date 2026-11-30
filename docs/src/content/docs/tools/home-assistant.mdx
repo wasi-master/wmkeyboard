@@ -25,7 +25,7 @@ Needs the server's address and a sign-in.
 
 **Signing in**, two ways:
 
-- **Sign in** opens your browser on your own server's login page. You sign in there, with your password and whatever second factor you use, and Home Assistant hands the keyboard a key. The keyboard never sees your password, and the key renews itself. Home Assistant checks `wmkeyboard.pages.dev/ha/` once during this, because that page is the keyboard's name as a sign-in client; your server, account and key never go there.
+- **Sign in** opens your browser on your own server's login page. You sign in there, with your password and whatever second factor you use, and Home Assistant hands the keyboard a key. The keyboard never sees your password, and the key renews itself. Home Assistant checks `wmkeyboard.pages.dev/ha/` once during this, because that page is the keyboard's name as a sign-in client; your server, account and key never go there. Since 0.6.8 the key is always fetched from the address the sign-in started with, never from one named in the link that comes back.
 - **Use token.** In Home Assistant, open your profile, the **Security** tab, and create a **long-lived access token**. Paste it into the sheet. This is the way in when the browser cannot reach your server, or when you prefer a key you can revoke from Home Assistant yourself.
 
 **Test connection** asks the server its name and version with the key you have, so a wrong address or a pasted token with a character missing shows up here rather than in the panel. **Sign out** revokes the browser key on the server and keeps only the addresses.

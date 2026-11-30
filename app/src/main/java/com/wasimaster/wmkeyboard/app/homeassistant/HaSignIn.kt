@@ -103,11 +103,14 @@ object HaSignIn {
             val id = HaAuth.credentialOf(callback.state)
             val credential = repository.settings.first().providerCredential(id)
             val expected = credential?.extra?.get(HomeKeys.AUTH_STATE).orEmpty()
-            if (credential == null || expected.isEmpty() || HaAuth.nonceOf(expected) != HaAuth.nonceOf(callback.state)) {
+            if (credential == null || !HaAuth.sameState(expected, callback.state)) {
                 _status.value = Status.Failed(app.getString(com.wasimaster.wmkeyboard.R.string.ha_sign_in_state_mismatch))
                 return@launch
             }
-            val base = HaAuth.baseOf(callback.state) ?: baseOf(credential)
+            // The server the sign-in was started against, from the state saved
+            // here. A link can be opened by anything, so it never picks the
+            // address the code and the new tokens go to.
+            val base = HaAuth.baseOf(expected) ?: baseOf(credential)
             if (base == null) {
                 _status.value = Status.Failed(app.getString(com.wasimaster.wmkeyboard.R.string.ha_sign_in_no_server))
                 return@launch

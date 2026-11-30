@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import com.wasimaster.wmkeyboard.config.BuildConfig
+import com.wasimaster.wmkeyboard.core.homeassistant.HaAuth
 import com.wasimaster.wmkeyboard.core.homeassistant.HaTokens
 import com.wasimaster.wmkeyboard.core.homeassistant.backend.HaConnection
 import com.wasimaster.wmkeyboard.core.homeassistant.backend.HomeKeys
@@ -82,7 +83,7 @@ object SmartThingsSignIn {
             val id = SmartThingsAuth.credentialOf(callback.state)
             val credential = repository.settings.first().providerCredential(id)
             val expected = credential?.extra?.get(HomeKeys.AUTH_STATE).orEmpty()
-            if (credential == null || expected.isEmpty() || SmartThingsAuth.nonceOf(expected) != SmartThingsAuth.nonceOf(callback.state)) {
+            if (credential == null || !HaAuth.sameState(expected, callback.state)) {
                 _status.value = Status.Failed(app.getString(com.wasimaster.wmkeyboard.R.string.ha_sign_in_state_mismatch))
                 return@launch
             }

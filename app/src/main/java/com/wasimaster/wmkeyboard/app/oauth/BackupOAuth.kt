@@ -46,17 +46,12 @@ object BackupOAuth {
 
     private const val VERIFIER_BYTES = 64
 
-    /** How much of the verifier goes out as Box's `state`, which it only echoes back. */
+    /** How long the `state` is: random and fresh per sign-in, and no part of the verifier. */
     private const val STATE_CHARS = 32
 
-    /**
-     * The sign-in that is waiting for the browser to come back, if any, and
-     * the location the token is for.
-     */
-    private data class Pending(val destination: BackupDestination, val verifier: String, val locationId: String)
-
+    /** The sign-in that is waiting for the browser to come back, if any. */
     @Volatile
-    private var pending: Pending? = null
+    private var pending: PendingSignIn? = null
 
     private const val PENDING_FILE = "oauth_pending"
 
@@ -68,26 +63,17 @@ object BackupOAuth {
      * [pending] and was dropped with no word, and "Sign in" looked broken.
      *
      * `noBackupFilesDir`, so Android's own backup never copies it, and deleted
-     * as soon as the redirect arrives. The verifier is only proof for a code
+     * as soon as its own redirect arrives. The verifier is only proof for a code
      * that has not been issued yet, and useless once it has been exchanged.
      */
     private fun pendingFile(context: Context) = File(context.noBackupFilesDir, PENDING_FILE)
 
-    private fun savePending(context: Context, value: Pending) {
-        runCatching {
-            pendingFile(context).writeText("${value.destination.name}\n${value.locationId}\n${value.verifier}")
-        }
+    private fun savePending(context: Context, value: PendingSignIn) {
+        runCatching { pendingFile(context).writeText(value.encode()) }
     }
 
-    private fun takePending(context: Context): Pending? {
-        val file = pendingFile(context)
-        val saved = runCatching {
-            val (destination, locationId, verifier) = file.readText().split('\n', limit = 3)
-            Pending(BackupDestination.valueOf(destination), verifier, locationId)
-        }.getOrNull()
-        file.delete()
-        return saved
-    }
+    private fun readPending(context: Context): PendingSignIn? =
+        runCatching { PendingSignIn.decode(pendingFile(context).readText()) }.getOrNull()
 
     private val _result = MutableStateFlow<Result?>(null)
 
@@ -138,7 +124,8 @@ object BackupOAuth {
     ): Boolean {
         if (clientId.isEmpty()) return false
         val verifier = newVerifier()
-        pending = Pending(destination, verifier, locationId).also { savePending(activity, it) }
+        val state = newVerifier().take(STATE_CHARS)
+        pending = PendingSignIn(destination, verifier, state, locationId).also { savePending(activity, it) }
 
         val url = when (destination) {
             BackupDestination.DROPBOX -> Uri.parse(DropboxSink.AUTHORIZE_URL)
@@ -148,6 +135,7 @@ object BackupOAuth {
                 .appendQueryParameter("redirect_uri", REDIRECT_URI)
                 .appendQueryParameter("code_challenge", challengeFor(verifier))
                 .appendQueryParameter("code_challenge_method", "S256")
+                .appendQueryParameter("state", state)
                 // Without this Dropbox issues a four-hour access token and no
                 // refresh token, and every backup after the first would fail.
                 .appendQueryParameter("token_access_type", "offline")
@@ -161,17 +149,20 @@ object BackupOAuth {
                 .appendQueryParameter("scope", OneDriveSink.SCOPE)
                 .appendQueryParameter("code_challenge", challengeFor(verifier))
                 .appendQueryParameter("code_challenge_method", "S256")
+                .appendQueryParameter("state", state)
                 .build()
 
             // No PKCE parameters: Box's sign-in takes the client secret
             // instead, and its redirect has to be an https page, which hands
-            // the code on to REDIRECT_URI (docs/public/oauth/index.html).
+            // the code and the state on to REDIRECT_URI
+            // (docs/public/oauth/index.html). The state is all that ties the
+            // code to this sign-in.
             BackupDestination.BOX -> Uri.parse(BoxSink.AUTHORIZE_URL)
                 .buildUpon()
                 .appendQueryParameter("client_id", clientId)
                 .appendQueryParameter("response_type", "code")
                 .appendQueryParameter("redirect_uri", BoxSink.REDIRECT_URI)
-                .appendQueryParameter("state", verifier.take(STATE_CHARS))
+                .appendQueryParameter("state", state)
                 .build()
 
             else -> return false
@@ -183,16 +174,27 @@ object BackupOAuth {
         }.onFailure { BackupLog.w("oauth start: no browser", it) }.isSuccess
     }
 
-    /** Called by [OAuthRedirectActivity] when the browser comes back. */
+    /**
+     * Called by [OAuthRedirectActivity] when the browser comes back, or when
+     * anything else opens the link. A link without the `state` this sign-in
+     * sent is not its answer ([PendingSignIn.answeredBy]): it is dropped with
+     * nothing changed, so it can't cancel the sign-in either.
+     */
     internal fun deliver(context: Context, uri: Uri?) {
-        val saved = takePending(context)
-        val code = uri?.getQueryParameter("code")
+        val saved = readPending(context)
+        val link = uri?.takeIf { it.isHierarchical }
+        val code = link?.getQueryParameter("code")
         BackupLog.d(
-            "oauth redirect: code=${code != null} error=${uri?.getQueryParameter("error")} " +
+            "oauth redirect: code=${code != null} error=${link?.getQueryParameter("error")} " +
                 "pending memory=${pending != null} disk=${saved != null}",
         )
         val waiting = pending ?: saved ?: return
+        if (!waiting.answeredBy(link?.getQueryParameter("state"))) {
+            BackupLog.w("oauth redirect: not this sign-in's state, ignored")
+            return
+        }
         pending = null
+        pendingFile(context).delete()
         val destination = waiting.destination
         val locationId = waiting.locationId
         if (code == null) {

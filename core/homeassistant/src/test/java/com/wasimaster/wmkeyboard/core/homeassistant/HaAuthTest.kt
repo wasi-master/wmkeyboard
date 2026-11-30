@@ -24,6 +24,21 @@ class HaAuthTest {
     }
 
     @Test
+    fun `a returned state must match whole`() {
+        val base = HaUrl.parse("homeassistant.local")!!
+        val state = HaAuth.newState(base, "home_assistant:ab12")
+        assertTrue(HaAuth.sameState(state, HaAuth.parseCallback("wmkeyboard://ha-auth?code=c&" +
+            HaAuth.authorizeUrl(base, state).substringAfterLast('&'))!!.state))
+        // The right nonce with another server or another home is not it.
+        val nonce = HaAuth.nonceOf(state)
+        assertFalse(HaAuth.sameState(state, "$nonce|home_assistant:ab12|http://evil.example"))
+        assertFalse(HaAuth.sameState(state, "$nonce|home_assistant:cd34|${base.base}"))
+        assertFalse(HaAuth.sameState(state, nonce))
+        assertFalse(HaAuth.sameState(state, ""))
+        assertFalse(HaAuth.sameState("", ""))
+    }
+
+    @Test
     fun `callback parses and rejects other links`() {
         val cb = HaAuth.parseCallback("wmkeyboard://ha-auth?code=abc123&state=deadbeef%7Chome_assistant%7Chttp%3A%2F%2Fha.local%3A8123")!!
         assertEquals("abc123", cb.code)
