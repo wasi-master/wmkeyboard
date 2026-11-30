@@ -123,6 +123,20 @@ Put the cursor at the end of a Vietnamese word you already typed and you can car
 
 Since 0.6.8, a word you go back to and leave as it is counts as untouched, like in any other language. Space there adds a space for a new word instead of moving past the one that's already there. If **Shift changes the case of the word before the cursor** is on (it's on the Typing screen), Shift changes the word's capitals.
 
+## Gliding
+
+Since 0.6.8 you can [glide](/typing/glide-typing/) on Telex and VNI. Swipe over the word's plain letters and leave out the keys for its marks: `viet` for việt, `duong` for đường. It needs glide typing turned on and the Vietnamese word list installed.
+
+The word goes in as finished text, not as keys, so the next key or space doesn't change it. A tone key pressed right after a swipe starts a new word. To change a tone, pick another word on the strip, or put the cursor at the end of the word and [type the tone](#going-back-into-a-word).
+
+One swipe can be several words. `viet` is việt and viết, and `do` could be do, đó, đô or đỏ. The keyboard goes by how common each word is and by the words before it, so download the word pairs along with the list. The strip shows the word it typed, then two more with the same letters, then the best word with different letters. If there are more words with the same letters, they come after that. A tap on any of them replaces the word, and so it does when you put the cursor back at the end of the word later. [Ask when a glide is unclear](/typing/glide-typing/#when-a-swipe-is-a-genuine-toss-up) uses the same order, and so does gliding on the plain **Tiếng Việt** layout.
+
+This was tested with simulated swipes of 1,500 words from the app's own Vietnamese text, drawn with ordinary wobble and read with the full word list. With the words before them and the word pairs, the right word was typed 75 times in 100 and was one of the first three 91 times. Without them, it was 58 and 82. Those swipes came from a program, so your own results will differ, but you can expect to tap the strip more often than in English.
+
+Picking one word over another makes it a little likelier next time, but it doesn't settle every sentence: after you've picked viết over việt a few times, việt can still win when the words before it fit. The [shape of your swipe](/typing/glide-typing/#what-a-swipe-teaches) counts for every word with the same letters, not only the one you kept. If you [pick a letter partway through a swipe](/typing/glide-typing/#letters-from-a-keys-flicks), ê also matches ê with a tone on it, so it still gives việt.
+
+On Telex and VNI each swipe is a word of its own, even with [Two-thumb typing](/typing/glide-typing/#typing-with-both-thumbs) or [Swipe finishes typed letters](/typing/glide-typing/#finishing-typed-letters-with-a-swipe) on. Letters you typed before the swipe are finished as the word they spell. If you chose [Google's gesture library](/typing/glide-typing/#googles-gesture-library), the built-in decoder still reads your swipes here.
+
 ## Fixing a slip
 
 Since 0.6.8, autocorrect puts right a Vietnamese word that can't be spelled the way you typed it. It works in Telex and VNI and needs only autocorrect and the Vietnamese word list. There's nothing else to turn on.

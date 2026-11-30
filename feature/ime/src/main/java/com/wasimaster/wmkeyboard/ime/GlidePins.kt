@@ -2,6 +2,7 @@ package com.wasimaster.wmkeyboard.ime
 
 import com.wasimaster.wmkeyboard.core.gesture.GesturePoint
 import com.wasimaster.wmkeyboard.core.gesture.KeyCenter
+import com.wasimaster.wmkeyboard.core.gesture.VietnameseGlide
 import java.text.Normalizer
 import kotlin.math.roundToInt
 
@@ -73,6 +74,16 @@ internal object GlidePins {
     }
 
     /**
+     * [keys] with [more] letters after its own, and the picks made on it kept:
+     * the grid of a board whose marked letters are drawn on the plain ones.
+     */
+    fun extended(keys: List<KeyCenter>, more: List<KeyCenter>): List<KeyCenter> = when {
+        more.isEmpty() -> keys
+        keys is PinnedKeys -> PinnedKeys(keys.base, keys.pins, keys + more)
+        else -> keys + more
+    }
+
+    /**
      * The picks that belong to the word segment [points]: picked in it, by its
      * first sample's clock, or failing that (a decode of the segment with its
      * walk from the spacebar cut off) picked between its first and last
@@ -85,12 +96,18 @@ internal object GlidePins {
         return pins.filter { it.segmentStart == first.t || it.t in first.t..last.t }
     }
 
-    /** Whether [word] has every one of [pins]' letters, in the order they were picked. */
+    /**
+     * Whether [word] has every one of [pins]' letters, in the order they were
+     * picked. A Vietnamese letter counts with a tone on it too: whoever picks
+     * ê still means việt.
+     */
     fun spells(word: String, pins: List<GlidePin>): Boolean {
         val folded = fold(word)
+        val toneless = VietnameseGlide.withoutTones(folded)
         var at = 0
         for (pin in pins) {
-            val found = indexOfCodePoint(folded, pin.codePoint, at)
+            val text = if (VietnameseGlide.takesTone(pin.codePoint)) toneless else folded
+            val found = indexOfCodePoint(text, pin.codePoint, at)
             if (found < 0) return false
             at = found + Character.charCount(pin.codePoint)
         }

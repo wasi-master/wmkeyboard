@@ -401,8 +401,11 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Compiled out of Play — `src/nouserlib` stands in for the loader on the Play channel (Play forbids loading code from outside Play); quality not measured on a phone
   - Per-language glide readiness gate `RARE` — Glide enables itself only where it can decode honestly; measured, not flagged
     - Coverage measurement — Top 1500 words per word source; grid must be able to spell 90% of them
-    - Converting-layout block — Off on Avro, Hangul, Vietnamese and every CJK conversion layout — a stroke there spells a reading, not a word
+    - Converting-layout block — Off on Hangul and every CJK conversion layout — a stroke there spells a reading, not a word; the phonetic layouts, Pinyin and Kana JIS read that reading their own way, and Vietnamese Telex and VNI read words
     - Re-checked on dictionary download — Source epoch bumps re-ask the coverage question
+  - Vietnamese glide on Telex and VNI `RARE` — A stroke over the plain letters is read as the word with its marks (duong: đường, dương), ranked by frequency and the words before it and typed as a word, never as keys
+    - Words one stroke draws — two of them follow the one typed on the strip and in the picker, then the best word drawn another way; they share learned shapes, and a taught pick between them nudges instead of deciding
+    - Picked letters take tones — ê picked mid-glide still matches việt
   - Bengali phonetic glide `RARE` — Swipe roman letters on the Avro grid, get Bengali words back via RomanizedIndex
   - Multi-word glide across the spacebar `uncommon` — One unbroken stroke crossing space commits several words; spacebar points anchor no letter and are dropped; the walks either side are open ends, straight or diagonal, and the stroke is read as a phrase, each word judged by the words after it as well as before through trigrams, bigrams and the context model
     - A crossing reaches the bar's midline — Clipping the top of the spacebar on the way to a bottom-row letter stays part of the word, so a long word along the bottom row is not cut in two (#428)

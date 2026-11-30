@@ -16,6 +16,7 @@ import com.wasimaster.wmkeyboard.core.gesture.GlideOverhang
 import com.wasimaster.wmkeyboard.core.gesture.GlideWorkspace
 import com.wasimaster.wmkeyboard.core.gesture.GlideDecoder
 import com.wasimaster.wmkeyboard.core.gesture.RomanizedIndex
+import com.wasimaster.wmkeyboard.core.gesture.VietnameseGlide
 import com.wasimaster.wmkeyboard.core.script.LanguageRegistry
 import com.wasimaster.wmkeyboard.core.text.VietnameseTones
 import com.wasimaster.wmkeyboard.core.transliteration.PhoneticIndex
@@ -2475,21 +2476,27 @@ class SuggestionEngine(
                 0
             } else {
                 val w2 = back2.lowercase()
-                maxOf(userLexicon.trigramCount(w2, w1, w) * PACK_COUNT_SCALE, ngramPack.trigramCount(w2, w1, w))
+                inEitherToneStyle(w1, w) { prev, next ->
+                    maxOf(userLexicon.trigramCount(w2, prev, next) * PACK_COUNT_SCALE, ngramPack.trigramCount(w2, prev, next))
+                }
             }
             // A personal pair counts as what it is worth in [contextCount]:
             // once typed, it outranks a population prior seen dozens of times.
             val bigram = if (trigram > 0) {
                 0
             } else {
-                maxOf(
-                    userLexicon.bigramCount(w1, w) * PACK_COUNT_SCALE,
-                    ngramPack.bigramCount(w1, w),
-                    seedBigrams.count(w1, w),
-                )
+                inEitherToneStyle(w1, w) { prev, next ->
+                    maxOf(
+                        userLexicon.bigramCount(prev, next) * PACK_COUNT_SCALE,
+                        ngramPack.bigramCount(prev, next),
+                        seedBigrams.count(prev, next),
+                    )
+                }
             }
-            val known = trigram == 0 && bigram == 0 &&
-                followers.getOrPut(w1) { ngramPack.nextWords(w1, 1).isNotEmpty() }
+            val known = trigram == 0 && bigram == 0 && followers.getOrPut(w1) {
+                ngramPack.nextWords(w1, 1).isNotEmpty() ||
+                    toneTwin(w1)?.let { ngramPack.nextWords(it, 1).isNotEmpty() } == true
+            }
             GlidePhraseLattice.lift(trigram, bigram, known).also { lifts[Triple(back2, back1, word)] = it }
         }
     }
@@ -2741,6 +2748,10 @@ class SuggestionEngine(
         }.distinctBy { it.word }
     }
 
+    /** Whether one stroke draws both [a] and [b]: two Vietnamese words that differ only in their marks. */
+    private fun drawnAlike(a: String, b: String): Boolean =
+        primaryLanguageId == VietnameseForms.LANGUAGE && VietnameseGlide.alike(a, b)
+
     /**
      * [ranked] cut to [limit], with the leader's nearest slips from
      * [GLIDE_SLIP_SLOT] on (#979): a gliding `is` also offers `us`.
@@ -2757,13 +2768,16 @@ class SuggestionEngine(
      * decoder score: it carries negative infinity, so neither the lift nor
      * the preview's steadiness gate can ever type one, and the ambiguity
      * picker's gap is measured as before. Not after a guess the decoder made
-     * ahead of the stroke, whose letters were never drawn.
+     * ahead of the stroke, whose letters were never drawn, and not while
+     * [limit] words hold another one the same stroke draws ([drawnAlike]).
      */
     private fun withLeaderSlips(ranked: List<GlideBeam.Candidate>, limit: Int): List<GlideBeam.Candidate> {
         val top = ranked.take(limit)
         val leader = top.firstOrNull() ?: return top
         val at = minOf(GLIDE_SLIP_SLOT, top.size)
         if (at >= limit || leader.ahead != 0) return top
+        // The words the same stroke draws are likelier than a slip of one.
+        if (top.any { drawnAlike(leader.word, it.word) }) return top
         val lower = leader.word.lowercase()
         val shown = top.mapTo(HashSet()) { WordKey.of(it.word) }
         val slips = slipsOf(lower, rankedFor(lower, limit, touch = null))
@@ -2791,7 +2805,7 @@ class SuggestionEngine(
      */
     private fun shiftGlideScores(decoded: List<GlideBeam.Candidate>): List<GlideBeam.Candidate> {
         if (decoded.isEmpty()) return decoded
-        val nudges = glideOutcomes.view().adjustments(decoded.map { it.word })
+        val nudges = glideOutcomes.view().adjustments(decoded.map { it.word }, ::drawnAlike)
         if (rankOffsets.isEmpty() && nudges == null) return decoded
         var moved = false
         val shifted = decoded.mapIndexed { i, c ->
@@ -5934,17 +5948,24 @@ class SuggestionEngine(
      * personal pair typed once outranks a population prior seen dozens of
      * times. 0 when nothing has seen it there.
      */
-    private fun contextCount(prev: String, prev2: String?, candidate: String): Int {
-        val count = contextCountOf(prev, prev2, candidate)
-        if (toneStyle() == null) return count
-        // Pairs are kept under the style each was written in.
+    private fun contextCount(prev: String, prev2: String?, candidate: String): Int =
+        inEitherToneStyle(prev, candidate) { before, word -> contextCountOf(before, prev2, word) }
+
+    /**
+     * The most [count] finds of [word] after [prev], each in either Vietnamese
+     * tone style while one is in use: a pair is kept under the style it was
+     * written in.
+     */
+    private inline fun inEitherToneStyle(prev: String, word: String, count: (String, String) -> Int): Int {
+        val found = count(prev, word)
+        if (toneStyle() == null) return found
         val prevTwin = VietnameseTones.other(prev)
-        val twin = VietnameseTones.other(candidate)
+        val twin = VietnameseTones.other(word)
         return maxOf(
-            count,
-            if (prevTwin != null) contextCountOf(prevTwin, prev2, candidate) else 0,
-            if (twin != null) contextCountOf(prev, prev2, twin) else 0,
-            if (prevTwin != null && twin != null) contextCountOf(prevTwin, prev2, twin) else 0,
+            found,
+            if (prevTwin != null) count(prevTwin, word) else 0,
+            if (twin != null) count(prev, twin) else 0,
+            if (prevTwin != null && twin != null) count(prevTwin, twin) else 0,
         )
     }
 

@@ -228,6 +228,7 @@ import com.wasimaster.wmkeyboard.core.gesture.GlideDecoder
 import com.wasimaster.wmkeyboard.core.gesture.latinime.LatinImeGlide
 import com.wasimaster.wmkeyboard.core.gesture.latinime.LatinImeLibrary
 import com.wasimaster.wmkeyboard.core.gesture.SwipeEmissions
+import com.wasimaster.wmkeyboard.core.gesture.VietnameseGlide
 import com.wasimaster.wmkeyboard.core.gesture.SwipeModel
 import com.wasimaster.wmkeyboard.core.handwriting.HandwritingDownloadPart
 import com.wasimaster.wmkeyboard.core.handwriting.HandwritingDownloadProgress
@@ -276,6 +277,7 @@ import com.wasimaster.wmkeyboard.core.prediction.DivvunChecker
 import com.wasimaster.wmkeyboard.core.prediction.DivvunRuntime
 import com.wasimaster.wmkeyboard.core.prediction.HunspellChecker
 import com.wasimaster.wmkeyboard.core.prediction.HunspellRuntime
+import com.wasimaster.wmkeyboard.core.prediction.VietnameseForms
 import com.wasimaster.wmkeyboard.core.prediction.VietnameseToneWords
 import com.wasimaster.wmkeyboard.core.prediction.VoikkoChecker
 import com.wasimaster.wmkeyboard.core.prediction.VoikkoRuntime
@@ -4434,6 +4436,10 @@ open class WMKeyboardService : InputMethodService() {
     private var cachedRawKeyMap: GlideKeyMap? = null
     private var cachedRawKeyMapKeys: List<KeyCenter> = emptyList()
     private var cachedRawKeyMapWidth = 0f
+
+    /** The last key list [strokeKeys] was handed, and what it made of it. */
+    private var strokeKeysFrom: List<KeyCenter>? = null
+    private var cachedStrokeKeys: List<KeyCenter> = emptyList()
 
     // ---- network tool state (translate, gif/sticker, web/image search) ----
     private var translateJob: Job? = null
@@ -28544,6 +28550,9 @@ open class WMKeyboardService : InputMethodService() {
     /** The fewest samples a chained segment keeps after its spacebar walks are cut for the fallback decode (#968). */
     private val GLIDE_FALLBACK_MIN_POINTS = 3
 
+    /** The words a Vietnamese stroke is read as before the few to offer are picked ([glideDecodeLimit]). */
+    private val VIETNAMESE_GLIDE_POOL = 16
+
     /**
      * How long a glide preview's read must have taken before the next one
      * waits as long again. Under it a phone reads faster than the
@@ -34908,9 +34917,10 @@ open class WMKeyboardService : InputMethodService() {
                     // so cannot reach the word the finger actually drew (#115).
                     // Only while the buffer is still that word — a prefix of it,
                     // so deleting a letter to fix it keeps them and typing on
-                    // past it does not.
+                    // past it does not. Telex and VNI keys are not the word.
+                    val inField = if (isVietnameseTransliterator(state)) typedWord else typed
                     val resumed = resumedWord
-                        ?.takeIf { it.startsWith(typed, ignoreCase = true) }
+                        ?.takeIf { it.startsWith(inField, ignoreCase = true) }
                     val strip = dropTyped(words)
                     SuggestionFrame(
                         NumberPrediction.place(
@@ -36839,6 +36849,43 @@ open class WMKeyboardService : InputMethodService() {
     // ---- gesture typing ----
 
     /**
+     * [keys], the letters the board types, as the ones a stroke over them can
+     * mean: on Telex and VNI also the marked letters, which no key there types
+     * ([VietnameseGlide]). Every glide goes through here before anything reads
+     * its keys, so what is decoded and what is learned agree on the grid.
+     */
+    private fun strokeKeys(keys: List<KeyCenter>): List<KeyCenter> {
+        if (!isVietnameseTransliterator(_uiState.value)) return keys
+        // The UI hands the same list back for every preview of a stroke.
+        if (keys !== strokeKeysFrom) {
+            cachedStrokeKeys = GlidePins.extended(keys, VietnameseGlide.missingFrom(keys))
+            strokeKeysFrom = keys
+        }
+        return cachedStrokeKeys
+    }
+
+    /** Whether words that differ only in their marks are one stroke here: the language being typed is Vietnamese. */
+    private fun glidesVietnamese(): Boolean = _uiState.value.language.id == VietnameseForms.LANGUAGE
+
+    /**
+     * How many words a decode is asked for. In Vietnamese one stroke can be a
+     * dozen words, and the right one is often outside the few the strip and
+     * the picker show, so more are read and [inStripOrder] picks from them.
+     */
+    private fun glideDecodeLimit(): Int =
+        if (glidesVietnamese()) maxOf(glideCandidateLimit(), VIETNAMESE_GLIDE_POOL) else glideCandidateLimit()
+
+    /** [reading] as the strip and the picker offer it, where one stroke draws several words ([VietnameseGlide.stripOrder]). */
+    private fun inStripOrder(reading: GlideReading): GlideReading {
+        if (!glidesVietnamese()) return reading
+        val words = reading.words
+        // Not a guess at an unfinished word, whose letters were not all drawn.
+        val best = words.indices.firstOrNull { words[it] !in reading.guesses } ?: 0
+        val order = VietnameseGlide.stripOrder(words.indices.toList(), best) { words[it] }
+        return reading.only(order.take(glideCandidateLimit()))
+    }
+
+    /**
      * The letter grid for this layout, rebuilt only when the grid itself
      * changes. The UI hands the same key list back for every preview within a
      * stroke, so the equality check below is an identity check in the common
@@ -37159,7 +37206,7 @@ open class WMKeyboardService : InputMethodService() {
     /** The user's own shapes for this grid, for the decoder; null while the setting is off or nothing is learned. */
     private fun shapeSourceFor(keys: List<KeyCenter>, keyWidthPx: Float): GlideShapeSource? {
         if (!_uiState.value.settings.gesture.learnSwipeStyle) return null
-        return glideShapes.forLayout(shapeKeyFor(keys, keyWidthPx))
+        return glideShapes.forLayout(shapeKeyFor(keys, keyWidthPx), vietnamese = glidesVietnamese())
     }
 
     /**
@@ -37468,7 +37515,7 @@ open class WMKeyboardService : InputMethodService() {
      * models and the ExecuTorch runtime are on the phone; whether the layout
      * is QWERTY is the engine's own question, asked of each stroke's key map.
      * Google's gesture library when the user picked it and imported it, in
-     * any language: it loads here, on the first stroke after a keyboard
+     * any language but not on Telex or VNI: it loads here, on the first stroke after a keyboard
      * start, and answers null for every stroke until its dictionary for the
      * language is built.
      */
@@ -37477,7 +37524,11 @@ open class WMKeyboardService : InputMethodService() {
         return when (state.settings.gesture.engine) {
             GlideEngine.BUILT_IN -> null
             GlideEngine.FUTO_SWIPE -> if (state.language.isEnglish) futoGlideNow() else null
-            GlideEngine.GOOGLE_LIBRARY -> latinImeGlideNow(state.language.id)
+            // It is told one letter a key, so on Telex and VNI it would have to
+            // find a word's marked letters by itself, and whether it can has
+            // not been tried.
+            GlideEngine.GOOGLE_LIBRARY ->
+                if (isVietnameseTransliterator(state)) null else latinImeGlideNow(state.language.id)
         }
     }
 
@@ -37525,7 +37576,10 @@ open class WMKeyboardService : InputMethodService() {
         preview: Boolean = false,
     ): GlideReading = trace(ImeTrace.GLIDE_DECODE) {
         val reading = decodeStroke(points, keys, keyWidthPx, guessAhead, openHead, openTail, phrase, preview)
-        pinnedReading(reading, points, keys, keyWidthPx)
+        val pinned = pinnedReading(reading, points, keys, keyWidthPx)
+        // A phrase picks its words from everything read, in the decoder's own
+        // order, and puts them in the strip's order afterwards.
+        if (phrase) pinned else inStripOrder(pinned)
     }
 
     /**
@@ -37674,7 +37728,7 @@ open class WMKeyboardService : InputMethodService() {
         val (orders, runnerUp) = engine.readGlidePhraseWithRunnerUp(slots, previousWord, previousWord2)
         glidePhraseRunnerUp = runnerUp
         return readings.mapIndexed { index, reading ->
-            if (index == last && pinned != null) reading else reading.ordered(orders[index])
+            inStripOrder(if (index == last && pinned != null) reading else reading.ordered(orders[index]))
         }
     }
 
@@ -37738,7 +37792,7 @@ open class WMKeyboardService : InputMethodService() {
             path = points,
             keys = keyMapFor(keys, keyWidthPx),
             keyWidth = keyWidthPx,
-            limit = glideCandidateLimit(),
+            limit = glideDecodeLimit(),
             previousWord = previousWord,
             previousWord2 = previousWord2,
             previousWord3 = previousWord3,
@@ -37901,7 +37955,7 @@ open class WMKeyboardService : InputMethodService() {
             keyWidth = stroke.keyWidthPx,
             // One over the strip, since the rejected word is in the list
             // it comes back with and leaves a slot when it goes.
-            limit = slots + 1,
+            limit = if (glidesVietnamese()) maxOf(slots + 1, glideDecodeLimit()) else slots + 1,
             previousWord = previousWord,
             previousWord2 = previousWord2,
             previousWord3 = previousWord3,
@@ -37909,6 +37963,9 @@ open class WMKeyboardService : InputMethodService() {
             deep = true,
             shapes = shapeSourceFor(stroke.keys, stroke.keyWidthPx),
         ).map { restoreApostrophe(it.word) ?: it.word }
+            // Ordered around the rejected word: what it was a misreading of
+            // may be the same letters with other marks.
+            .let { words -> if (glidesVietnamese()) VietnameseGlide.stripOrder(words) { it } else words }
             .filterNot { it.equals(rejected, ignoreCase = true) }
             .let { words ->
                 // The user has said the reading was wrong, so the letters
@@ -37933,9 +37990,11 @@ open class WMKeyboardService : InputMethodService() {
         state: KeyboardUiState,
     ): String? {
         if (state.settings.gesture.drawnLetters == GlideDrawnLetters.OFF) return null
-        if (state.composer.isTransliterating || state.composer.isConversion) return null
+        // Telex and VNI glide words, not the keys that type them.
+        val vietnamese = isVietnameseTransliterator(state)
+        if (state.composer.isTransliterating && !vietnamese || state.composer.isConversion) return null
         val literal = GlideLiteral.read(points, keyMapFor(keys, keyWidthPx), keyWidthPx) ?: return null
-        if (words.any { GlideLiteral.coveredBy(literal, it) }) return null
+        if (words.any { GlideLiteral.coveredBy(literal, if (vietnamese) VietnameseGlide.plain(it) else it) }) return null
         if (state.settings.suggestionSources.blacklisted(literal, state.language.id)) return null
         return literal
     }
@@ -38371,14 +38430,17 @@ open class WMKeyboardService : InputMethodService() {
     private data class GlideGate(
         val languageId: String,
         /** The layout turns keystrokes into something other than the letters
-         * pressed — Avro, Hangul, Vietnamese, every CJK method. A stroke over
-         * such a grid spells a reading, not a word. */
+         * pressed — Avro, Hangul, every CJK method. A stroke over such a grid
+         * spells a reading, not a word. Not Telex or VNI: a stroke over those
+         * spells a word's plain letters ([strokeKeys]). */
         val converts: Boolean,
         /** Avro: it converts, but into a script the keyboard has a romanization
          * for, so the reading a stroke spells can be turned back into words.
          * The language that romanization belongs to, null on every other layout. */
         val phonetic: String?,
         val alphabet: Set<Int>,
+        /** Telex or VNI, whose strokes mean more letters than [alphabet] holds ([strokeKeys]). */
+        val marksLetters: Boolean,
         /** Bumped when the word sources change under us, so a finished
          * dictionary download re-asks the coverage question. */
         val sources: Int,
@@ -38392,15 +38454,15 @@ open class WMKeyboardService : InputMethodService() {
      * with each other: a `gestureLexicon` flag set on exactly one language, and
      * an `isEnglish` check in each of the three gesture handlers. Neither was
      * about anything real — glide works wherever there is a word list, a layout
-     * that types letters rather than converting them, and enough keys to spell
-     * the language.
+     * whose letters spell its words, and enough keys to spell the language.
      */
     private fun startGlideReadinessWatcher() {
         serviceScope.launch {
             combine(_uiState, glideSourcesEpoch) { state, epoch ->
                 GlideGate(
                     languageId = state.language.id,
-                    converts = state.composer.isTransliterating || state.composer.isConversion,
+                    converts = (state.composer.isTransliterating && !isVietnameseTransliterator(state)) ||
+                        state.composer.isConversion,
                     phonetic = state.composer.phoneticLanguage
                         // Each edition glides on its own spellings: Dark
                         // leaves consonants apart where Classic joins them,
@@ -38426,6 +38488,7 @@ open class WMKeyboardService : InputMethodService() {
                         // these (see KeyboardScreen), so their words count as
                         // drawable: most of Klingon's commonest end in one.
                         if (state.language.apostropheIsLetter) APOSTROPHE_LETTERS else emptySet(),
+                    marksLetters = isVietnameseTransliterator(state),
                     sources = epoch,
                 )
             }
@@ -38450,7 +38513,8 @@ open class WMKeyboardService : InputMethodService() {
                     // question for the same language and keys; the answer it
                     // had stands until the load eases ([applyDeviceLoad]).
                     // Unless the words changed under it ([glideWordsVersion]).
-                    val measuredKey = Triple(gate.languageId, gate.alphabet, wordsVersion)
+                    val alphabet = if (gate.marksLetters) VietnameseGlide.alphabet(gate.alphabet) else gate.alphabet
+                    val measuredKey = Triple(gate.languageId, alphabet, wordsVersion)
                     val putOff = allowed && engine != null && deviceLoad.level == LoadLevel.HEAVY &&
                         glideCoverageMeasured == measuredKey
                     val ready = if (putOff) {
@@ -38459,7 +38523,7 @@ open class WMKeyboardService : InputMethodService() {
                     } else {
                         (
                             allowed && engine != null && withContext(Dispatchers.Default) {
-                                engine.glideCoverage(gate.alphabet) >= GlideCoverage.THRESHOLD
+                                engine.glideCoverage(alphabet) >= GlideCoverage.THRESHOLD
                             }
                             ).also { if (allowed && engine != null) glideCoverageMeasured = measuredKey }
                     }
@@ -38570,7 +38634,7 @@ open class WMKeyboardService : InputMethodService() {
         if (swipeJoinsWord(state)) noteLiveDuetStroke(points)
         gesturePreviews.trySend(
             GesturePreviewRequest(
-                points, keys, keyWidthPx, case, gestureGeneration.get(),
+                points, strokeKeys(keys), keyWidthPx, case, gestureGeneration.get(),
                 tokens = duetPreviewTokens(state, points, keys, keyWidthPx),
                 chain = if (previewChain.isEmpty()) emptyList() else previewChain.toList(),
             ),
@@ -38781,7 +38845,7 @@ open class WMKeyboardService : InputMethodService() {
         val engine = suggestionEngine ?: return current to emptyList()
         val slots = (finished + current).map { GlidePhraseLattice.Slot(it.words, it.scores) }
         val orders = engine.readGlidePhrase(slots, previousWord, previousWord2, useModel = false)
-        return current.ordered(orders.last()) to orders.dropLast(1).mapNotNull { it.firstOrNull() }
+        return inStripOrder(current.ordered(orders.last())) to orders.dropLast(1).mapNotNull { it.firstOrNull() }
     }
 
     /**
@@ -40064,7 +40128,7 @@ open class WMKeyboardService : InputMethodService() {
             tokens = tokens,
             keys = keyMapFor(keys, keyWidthPx),
             keyWidth = keyWidthPx,
-            limit = glideCandidateLimit(),
+            limit = glideDecodeLimit(),
             previousWord = previousWord,
             previousWord2 = previousWord2,
             previousWord3 = previousWord3,
@@ -40076,11 +40140,12 @@ open class WMKeyboardService : InputMethodService() {
             decoded.map { restoreApostrophe(it.word) ?: it.word },
             decoded.map { it.score },
         )
-        return GlideReading(
+        val reading = GlideReading(
             words = words,
             closeCall = false,
             scores = scores,
         )
+        return inStripOrder(reading)
     }
 
     /**
@@ -40092,7 +40157,7 @@ open class WMKeyboardService : InputMethodService() {
         keys: List<KeyCenter>,
         keyWidthPx: Float,
         verdict: GlideVerdict = GlideVerdict.Leader(),
-    ) = behindPickedWord(verdict) { typeGlide(points, keys, keyWidthPx, verdict) }
+    ) = behindPickedWord(verdict) { typeGlide(points, strokeKeys(keys), keyWidthPx, verdict) }
 
     /** [onGesture] for a stroke that crossed the spacebar; see [typeGlideWords]. */
     fun onGestureWords(
@@ -40100,7 +40165,7 @@ open class WMKeyboardService : InputMethodService() {
         keys: List<KeyCenter>,
         keyWidthPx: Float,
         verdict: GlideVerdict = GlideVerdict.Leader(),
-    ) = behindPickedWord(verdict) { typeGlideWords(segments, keys, keyWidthPx, verdict) }
+    ) = behindPickedWord(verdict) { typeGlideWords(segments, strokeKeys(keys), keyWidthPx, verdict) }
 
     /**
      * Runs [lift] now, or once the word picked earlier in the same touch is in
@@ -40553,9 +40618,12 @@ open class WMKeyboardService : InputMethodService() {
         engine.glideTriggers = SuggestionEngine.triggerSource(snippets + shortcuts.keys + imported.keys)
     }
 
-    /** Whether a glided trigger expands at all: not under a transliterating or converting composer. */
+    /**
+     * Whether a glided trigger expands at all: not under a transliterating or
+     * converting composer, Telex and VNI aside, which glide whole words.
+     */
     private fun glideExpands(state: KeyboardUiState): Boolean =
-        !state.composer.isTransliterating && !state.composer.isConversion
+        (!state.composer.isTransliterating || isVietnameseTransliterator(state)) && !state.composer.isConversion
 
     /** The snippet a glided [word] fires, or null. A snippet that asks first never fires on a glide. */
     /**

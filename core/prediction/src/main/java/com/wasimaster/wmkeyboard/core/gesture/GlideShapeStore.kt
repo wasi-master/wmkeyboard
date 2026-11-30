@@ -148,6 +148,22 @@ class GlideShapeStore(private val storageFile: File?) {
             return indices.map { shapes[it] }
         }
 
+        /**
+         * The same shapes, each counted for every word that differs only in
+         * its Vietnamese marks. One stroke draws all of those, so the shape of
+         * the one kept last says nothing for it against the others.
+         */
+        val alike: GlideShapeSource by lazy {
+            val byPlain = words.indices.groupBy { VietnameseGlide.plain(words[it]) }
+            object : GlideShapeSource by this {
+                override fun shapesOf(word: String): List<ByteArray> =
+                    byPlain[VietnameseGlide.plain(shapeKey(word))]?.map { shapes[it] }.orEmpty()
+
+                override fun minDistance(word: String, drawn: ByteArray): Float =
+                    shapesOf(word).minOfOrNull { distance(it, drawn, Float.MAX_VALUE) } ?: -1f
+            }
+        }
+
         override fun wordsNear(drawn: ByteArray, radius: Float, limit: Int): List<String> {
             if (limit <= 0 || shapes.isEmpty()) return emptyList()
             val found = ArrayList<Pair<String, Float>>()
@@ -245,8 +261,13 @@ class GlideShapeStore(private val storageFile: File?) {
         load()
     }
 
-    /** The shapes stored for one layout, for the decoder; null when it has none. */
-    fun forLayout(layoutKey: Long): GlideShapeSource? = published[layoutKey]
+    /**
+     * The shapes stored for one layout, for the decoder; null when it has
+     * none. With [vietnamese], words that differ only in their marks share
+     * theirs.
+     */
+    fun forLayout(layoutKey: Long, vietnamese: Boolean = false): GlideShapeSource? =
+        published[layoutKey]?.let { if (vietnamese) it.alike else it }
 
     /**
      * How many ways of drawing one word to keep apart (#326), clamped to

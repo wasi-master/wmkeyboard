@@ -43,6 +43,31 @@ class GlidePinsTest {
     }
 
     @Test
+    fun `a Vietnamese letter counts with a tone on it`() {
+        assertTrue(GlidePins.spells("Việt", listOf(pin('ê', 'e'))))
+        assertTrue(GlidePins.spells("đường", listOf(pin('ư', 'u'), pin('ơ', 'o'))))
+        assertFalse(GlidePins.spells("đường", listOf(pin('ơ', 'o'), pin('ư', 'u'))))
+        // A letter picked with its tone is that tone, and ẽ is not ê.
+        assertFalse(GlidePins.spells("việt", listOf(pin('ế', 'e'))))
+        assertFalse(GlidePins.spells("vẽ", listOf(pin('ê', 'e'))))
+    }
+
+    @Test
+    fun `letters added to a grid leave its picks on it`() {
+        val pins = listOf(pin('ü', 'u'))
+        val pinned = GlidePins.pinned(grid, pins)
+        val more = listOf(KeyCenter('ư', 50f, 10f))
+        val extended = GlidePins.extended(pinned, more)
+        assertEquals(pinned + more, extended)
+        assertEquals(pins, (extended as PinnedKeys).pins)
+        assertEquals(grid, extended.base)
+        assertEquals(pins, GlidePins.on(extended, listOf(GesturePoint(0f, 0f, 0), GesturePoint(1f, 0f, 900))))
+
+        assertEquals(grid + more, GlidePins.extended(grid, more))
+        assertTrue(GlidePins.extended(pinned, emptyList()) === pinned)
+    }
+
+    @Test
     fun `the pick sits at its key's centre and nowhere else`() {
         val pinned = GlidePins.pinned(grid, listOf(pin('ü', 'u')))
         val ue = pinned.filter { it.codePoint == 'ü'.code }

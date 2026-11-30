@@ -32,7 +32,8 @@ import java.io.File
  * it was put right). One pick the other way drops it back under the line.
  * Only for words with the same first and last letters, which a stroke cannot
  * tell apart; `an` and `am` end on different keys, and a taught lift there
- * turned every `an` into `am`.
+ * turned every `an` into `am`. Nor for Vietnamese words that differ only in
+ * their marks, which the words before them decide between.
  *
  * Nothing here is text. Words are stored as the first eight bytes of a
  * salted SHA-256, the salt is rotated when the store is cleared, and a row
@@ -81,8 +82,16 @@ class GlideOutcomes(private val storageFile: File?) {
          * A pair only speaks when both its words are in the pool: the user
          * chose one *over* the other, and that says nothing about either
          * against a third word.
+         *
+         * [drawnAlike] is true for two words only the sentence can tell apart
+         * (Vietnamese việt and viết). Such a pair is never taught: a taught
+         * lift is larger than anything the words before it can say, so every
+         * việt would come out viết.
          */
-        fun adjustments(words: List<String>): DoubleArray? {
+        fun adjustments(
+            words: List<String>,
+            drawnAlike: (String, String) -> Boolean = { _, _ -> false },
+        ): DoubleArray? {
             if (isEmpty || words.isEmpty()) return null
             val keys = Array(words.size) { keyOf(words[it]) }
             val out = DoubleArray(words.size)
@@ -102,7 +111,9 @@ class GlideOutcomes(private val storageFile: File?) {
                         // where the finger went down and lifted, so `an` and
                         // `am` are told apart by the lift. Taught there, the
                         // lift forced `am` on every `an` drawn to the `n`.
-                        if (it >= TAUGHT_STRENGTH && sameEnds(words[i], words[j])) taught = true
+                        if (it >= TAUGHT_STRENGTH && sameEnds(words[i], words[j]) && !drawnAlike(words[i], words[j])) {
+                            taught = true
+                        }
                     }
                     pairs[PairKey(keyI, keyJ)]?.let { drop += it * REJECTED_NATS }
                 }
