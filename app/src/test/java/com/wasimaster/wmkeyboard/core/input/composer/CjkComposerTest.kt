@@ -51,6 +51,7 @@ class CjkComposerTest {
         assertSame(PinyinComposer, composerFor(han, ComposerType.PINYIN))
         assertSame(StrokeComposer, composerFor(han, ComposerType.STROKE))
         assertSame(T9PinyinComposer, composerFor(han, ComposerType.T9_PINYIN))
+        assertSame(CompactPinyinComposer, composerFor(han, ComposerType.COMPACT_PINYIN))
         assertSame(ZhuyinComposer, composerFor(han, ComposerType.ZHUYIN))
         assertSame(T9ZhuyinComposer, composerFor(han, ComposerType.T9_ZHUYIN))
         assertSame(CangjieComposer, composerFor(han, ComposerType.CANGJIE))
@@ -83,9 +84,9 @@ class CjkComposerTest {
     }
 
     /**
-     * And it has to stop asking once the table is there. Pinyin, T9 and Zhuyin
-     * read the same table, so one download answers for all three; Japanese
-     * reads its own and keeps asking.
+     * And it has to stop asking once the table is there. Pinyin, T9, the
+     * 14-key board and Zhuyin read the same table, so one download answers for
+     * all four; Japanese reads its own and keeps asking.
      */
     @Test
     fun `a loaded table stops naming its pack`() {
@@ -93,6 +94,7 @@ class CjkComposerTest {
 
         assertNull(PinyinComposer.missingPack)
         assertNull(T9PinyinComposer.missingPack)
+        assertNull(CompactPinyinComposer.missingPack)
         assertNull(ZhuyinComposer.missingPack)
         assertEquals("ja_kana", JapaneseComposer.missingPack)
         assertEquals("cangjie", CangjieComposer.missingPack)

@@ -484,6 +484,7 @@ private fun composerLabel(type: ComposerType): String = stringResource(
         ComposerType.PINYIN -> R.string.layout_editor_composer_pinyin
         ComposerType.STROKE -> R.string.layout_editor_composer_stroke
         ComposerType.T9_PINYIN -> R.string.layout_editor_composer_t9_pinyin
+        ComposerType.COMPACT_PINYIN -> R.string.layout_editor_composer_compact_pinyin
         ComposerType.ZHUYIN -> R.string.layout_editor_composer_zhuyin
         ComposerType.T9_ZHUYIN -> R.string.layout_editor_composer_t9_zhuyin
         ComposerType.CANGJIE -> R.string.layout_editor_composer_cangjie
@@ -520,6 +521,7 @@ private fun composerDescRes(type: ComposerType?): Int = when (type) {
     ComposerType.PINYIN -> R.string.layout_editor_composer_pinyin_desc
     ComposerType.STROKE -> R.string.layout_editor_composer_stroke_desc
     ComposerType.T9_PINYIN -> R.string.layout_editor_composer_t9_pinyin_desc
+    ComposerType.COMPACT_PINYIN -> R.string.layout_editor_composer_compact_pinyin_desc
     ComposerType.ZHUYIN -> R.string.layout_editor_composer_zhuyin_desc
     ComposerType.T9_ZHUYIN -> R.string.layout_editor_composer_t9_zhuyin_desc
     ComposerType.CANGJIE -> R.string.layout_editor_composer_cangjie_desc

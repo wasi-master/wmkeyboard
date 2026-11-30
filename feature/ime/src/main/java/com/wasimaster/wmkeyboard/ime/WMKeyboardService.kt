@@ -2673,6 +2673,20 @@ open class WMKeyboardService : InputMethodService() {
      */
     private var composingCaseTrusted = false
 
+    /**
+     * What typing [text] adds to a buffer that holds [keys]
+     * ([Composer.bufferKey]). A physical key is one letter whatever keys the
+     * layout on screen has, and the letters of a key pressed there before are
+     * not its own. An emoji search (":smi") is text, and goes in as typed when
+     * it is given up, so its letters stay letters.
+     */
+    private fun bufferedKey(state: KeyboardUiState, text: String, keys: CharSequence): String =
+        if (keys.startsWith(":")) {
+            text
+        } else {
+            state.composer.bufferKey(text, pendingKeyLetters.takeUnless { hardwareKeyTyping })
+        }
+
     /** Appends to the composing buffer, pairing the pending tap position with
      * a single appended character (multi-char inserts get null slots). */
     private fun appendComposing(text: String) {
@@ -15295,7 +15309,8 @@ open class WMKeyboardService : InputMethodService() {
         // skips the composer here as in the app's field: the reading in
         // progress settles below and the letter follows it as typed.
         if (!typesKeyCaps(state) && capturesComposingKey(state.composer, target, text, run)) {
-            rewriteCaptureComposition(state, target, before, run, run?.keys.orEmpty() + text)
+            val keys = run?.keys.orEmpty()
+            rewriteCaptureComposition(state, target, before, run, keys + bufferedKey(state, text, keys))
             return true
         }
         captureSequenceUndo = null
@@ -16772,8 +16787,33 @@ open class WMKeyboardService : InputMethodService() {
                 if (s.captureKey() != key || s.captureCaretText() != caret) s
                 else s.copy(captureSuggestions = words, conversionReadings = readings)
             }
+            settleCapturePreview(composer, reading)
         }
         return true
+    }
+
+    /**
+     * Writes [keys] again as the candidates have read them
+     * ([Composer.settlePreview]), where a keyboard-owned field is still
+     * composing them. The word is found by what it shows now, so that is read
+     * before it changes.
+     */
+    private fun settleCapturePreview(composer: Composer, keys: String) {
+        val state = _uiState.value
+        val target = state.captureTarget() ?: return
+        val before = state.captureCaretText() ?: return
+        if (state.composer !== composer || !composesInCapture(composer)) return
+        val run = captureCompositionIfLive(state, before)?.takeIf { it.keys == keys } ?: return
+        val old = composer.composeBuffer(keys)
+        if (!composer.settlePreview(keys)) return
+        val shown = composer.composeBuffer(keys)
+        if (shown == old) return
+        val text = before.text.replaceRange(run.start, run.start + old.length, shown)
+        captureWrite(target, before, CaretText(text, run.start + shown.length), keepsComposing = true)
+        captureComposition = run
+        // As in [rewriteCaptureComposition]: the write alone asks about a
+        // field with no word in it.
+        refreshCaptureSuggestions()
     }
 
     /**
@@ -16799,11 +16839,14 @@ open class WMKeyboardService : InputMethodService() {
         val index = state.captureSuggestions.indexOf(chosen)
         if (index < 0) return false
         val consumed = composer.consumedForIndex(run.keys, index).coerceIn(1, run.keys.length)
+        // What the field holds for the word, read before the pick is learned:
+        // that can put another reading of shared keys first, and a 九宫格
+        // pad's letters are the first candidate's.
+        val shown = composer.composeBuffer(run.keys)
         if (learningAllowed && target.learnsConversions) composer.learnChoice(run.keys, index)
         val rest = composer.remainderAfterCommit(run.keys.substring(consumed))
         // A phrase never runs from this field into the app's own, or back.
         if (rest.isEmpty() || !learningAllowed || !target.learnsConversions) PinyinLearning.interrupt()
-        val shown = composer.composeBuffer(run.keys)
         val tail = composer.composeBuffer(rest)
         val text = before.text.substring(0, run.start) + chosen + tail +
             before.text.substring(run.start + shown.length)
@@ -17523,7 +17566,7 @@ open class WMKeyboardService : InputMethodService() {
             consumeShift()
         } else if (isWordChar && composingMode && !elisionBreak) {
             if (composing.isEmpty()) reclaimLooseDigit(ic, loose, text, state)
-            appendComposing(text)
+            appendComposing(bufferedKey(state, text, composing))
             // A tapped word ends at the all-thumbs-up pause too (#676).
             allUpArmed = true
             updateComposingText(ic)
@@ -24448,7 +24491,11 @@ open class WMKeyboardService : InputMethodService() {
         // so everything that measures or reads back the region finds the
         // styled word it holds (#950).
         fancyOutputStyle(state)?.let { return FancyStyles.transform(buffer, it) }
-        if (state.layouts.ambiguousKeys && buffer.isNotEmpty() && state.composer.phoneticLanguage == null) {
+        // A conversion board with shared keys (14-key Pinyin) reads them
+        // itself, as the syllables they spell rather than as words.
+        if (state.layouts.ambiguousKeys && buffer.isNotEmpty() && state.composer.phoneticLanguage == null &&
+            !state.composer.isConversion
+        ) {
             ambiguousReading?.takeIf { it.first == buffer }?.let { return it.second }
             val reading = ambiguousDecode(buffer) ?: buffer
             ambiguousReading = buffer to reading
@@ -33713,6 +33760,10 @@ open class WMKeyboardService : InputMethodService() {
                     octopus = board,
                     nextLetterBias = bias,
                 )
+            }
+            // Keys that share letters show what the candidates made of them.
+            if (composer.settlePreview(typed) && composedPreview(_uiState.value, typed) != _uiState.value.composingPreview) {
+                currentInputConnection?.let(::updateComposingText)
             }
         }
     }

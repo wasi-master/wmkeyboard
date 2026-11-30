@@ -724,6 +724,7 @@
     <string name="layout_editor_composer_pinyin">Pinyin</string>
     <string name="layout_editor_composer_stroke">Stroke (笔画)</string>
     <string name="layout_editor_composer_t9_pinyin">Pinyin on nine keys (九宫格)</string>
+    <string name="layout_editor_composer_compact_pinyin">Pinyin on shared keys (14键)</string>
     <string name="layout_editor_composer_zhuyin">Bopomofo (注音)</string>
     <string name="layout_editor_composer_cangjie">Cangjie (倉頡)</string>
     <string name="layout_editor_composer_cangjie_quick">Quick (速成)</string>
@@ -753,6 +754,7 @@
     <string name="layout_editor_composer_pinyin_desc">Type the sound in roman letters, then select the character</string>
     <string name="layout_editor_composer_stroke_desc">Type the strokes of the character in order</string>
     <string name="layout_editor_composer_t9_pinyin_desc">Pinyin on nine keys, with several letters on each key</string>
+    <string name="layout_editor_composer_compact_pinyin_desc">Pinyin on keys that share their letters, usually two to a key</string>
     <string name="layout_editor_composer_zhuyin_desc">Type the bopomofo symbols, then select the character</string>
     <string name="layout_editor_composer_cangjie_desc">Type the shape codes of the character</string>
     <string name="layout_editor_composer_cangjie_quick_desc">The first Cangjie code and the last one only</string>

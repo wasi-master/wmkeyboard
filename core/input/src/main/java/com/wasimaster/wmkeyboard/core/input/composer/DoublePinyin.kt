@@ -140,6 +140,31 @@ object DoublePinyin {
         return out
     }
 
+    /** The table and inventory [codesCache] was read from, and what they gave. */
+    @Volatile
+    private var codesCache: Triple<Table, Set<String>, Map<String, String>>? = null
+
+    /**
+     * Every two keys that type a syllable of [valid] under [table], and that
+     * syllable: what a board whose keys stand for several letters checks its
+     * pairs against. More than [keysOf] the other way round, since a syllable
+     * can be typed in more than one way.
+     */
+    fun codesOf(table: Table, valid: Set<String>): Map<String, String> {
+        codesCache?.let { if (it.first === table && it.second === valid) return it.third }
+        val out = HashMap<String, String>(valid.size * 2)
+        for ((code, syllable) in table.codes) if (code.length == 2 && syllable in valid) out[code] = syllable
+        // A final key the scheme gives no finals types its own letter.
+        for (first in table.initials.keys + table.zeroLeads) {
+            for (second in table.finals.keys + ('a'..'z')) {
+                val syllable = syllableFor(first, second, table, valid)
+                if (syllable in valid) out["$first$second"] = syllable
+            }
+        }
+        codesCache = Triple(table, valid, out)
+        return out
+    }
+
     /**
      * The key that continues [syllables] after [typed], the keys pressed with
      * their apostrophes taken out (#1028): the next syllable's first key, or its
