@@ -179,6 +179,27 @@ class SuggestionEngineTest {
         assertEquals(listOf("else"), e.suggest("", previousWord = "someone"))
     }
 
+    @Test fun theLargerModelsWordsTakeTurnsWithHabits() {
+        val lexicon = UserLexicon(null)
+        repeat(3) { lexicon.learnBigram("the", "keyboard") }
+        repeat(2) { lexicon.learnBigram("the", "table") }
+        repeat(4) { lexicon.learnSkip1gram("off", "version") }
+        val e = SuggestionEngine(Trie(), BengaliPhoneticIndex(emptyList()), lexicon)
+        val sentence = listOf("turn", "off", "the")
+        e.setSentenceContext(sentence)
+        e.largeNextWords = LargeNextWords(sentence, listOf("light", "radio"))
+        assertEquals(
+            listOf("light", "keyboard", "radio", "table", "version"),
+            e.suggest("", previousWord = "the", previousWord2 = "off"),
+        )
+        // A habit after the same two words still leads.
+        repeat(2) { lexicon.learnTrigram("off", "the", "record") }
+        assertEquals(
+            listOf("record", "light", "keyboard"),
+            e.suggest("", previousWord = "the", previousWord2 = "off").take(3),
+        )
+    }
+
     @Test fun dictionarySwapTakesEffectImmediately() {
         // The shared-walk cache must invalidate the moment a source changes.
         val e = engine()

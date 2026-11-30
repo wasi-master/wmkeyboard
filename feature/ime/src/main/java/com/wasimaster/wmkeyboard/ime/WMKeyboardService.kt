@@ -1969,7 +1969,8 @@ open class WMKeyboardService : InputMethodService() {
         val primary = _uiState.value.language.id
         // Hinglish under "Also suggest from" on an English layout (#1292):
         // its model was trained on both, so it reads the mixed sentence, as
-        // Hinglish, in place of English's own once it is downloaded.
+        // whichever of the two its words are in, in place of English's own
+        // once it is downloaded.
         val borrowed = ContextModelCatalog.sharedFor(primary, settings.secondaryLanguages[primary].orEmpty())
             ?.takeIf { ContextModelDownloadManager.modelFile(filesDir, it).isFile }
         val langId = borrowed ?: primary
@@ -1978,7 +1979,7 @@ open class WMKeyboardService : InputMethodService() {
         val key = if (wanted) langId to file.lastModified() else null
         if (key == contextModelKey && (engine.contextModel === contextModel)) return
         contextModel?.close()
-        contextModel = if (wanted) ContextModel.open(file)?.also { it.readAs = borrowed } else null
+        contextModel = if (wanted) ContextModel.open(file) else null
         contextModelKey = key
         engine.contextModel = contextModel
         pushSentenceContext()
