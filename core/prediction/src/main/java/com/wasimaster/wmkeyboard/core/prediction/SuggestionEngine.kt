@@ -1612,10 +1612,53 @@ class SuggestionEngine(
     }
 
     /**
-     * True when [word] must not be offered or used as an autocorrect target,
-     * for either reason (user blacklist or the offensive-words filter).
+     * True when [word] must not be offered or used as an autocorrect target:
+     * [withheld], or a German spelling nothing but a counted list vouches for
+     * ([outdated]).
      */
-    private fun suppressed(word: String): Boolean = blacklisted(word) || offensive(word) || regionallyAvoided(word)
+    private fun suppressed(word: String): Boolean = withheld(word) || outdated(word)
+
+    /** [suppressed] for a reason of the user's own or of their settings. */
+    private fun withheld(word: String): Boolean = blacklisted(word) || offensive(word) || regionallyAvoided(word)
+
+    /**
+     * Whether [word] is an [oldGerman] spelling the user has not asked for: one
+     * added by hand, in Android's dictionary, or the name of a contact or an
+     * app is theirs, and so is a word of a clip or note they have suggested.
+     *
+     * Having learned it is not asking for it. Autocorrect put *daß* in for
+     * people who never wrote it, and what it puts in is learned like anything
+     * else. Typed, it stays as it is either way ([decideCorrectionOf]).
+     */
+    private fun outdated(word: String): Boolean {
+        if (word.none { it == 'ß' || it == 'ẞ' }) return false
+        val lower = word.lowered()
+        if (!oldGerman(lower)) return false
+        return !userLexicon.isAddedByHand(lower) && !systemDictionary.contains(lower) &&
+            !contacts.contains(lower) && !apps.contains(lower) && !passages.contains(lower)
+    }
+
+    /**
+     * Whether [lower] is one of [OldGermanSpellings] and German is what it is
+     * written in: the language being typed, or one riding beside it whose list
+     * is the only one in use to hold the word.
+     */
+    private fun oldGerman(lower: String): Boolean {
+        if (lower !in OldGermanSpellings) return false
+        if (baseLanguage(primaryLanguageId) == OldGermanSpellings.LANGUAGE) return true
+        val (german, others) = secondaryDictionaries.partition {
+            baseLanguage(it.langId) == OldGermanSpellings.LANGUAGE
+        }
+        return german.isNotEmpty() && others.none { it.source.contains(lower) } &&
+            !activeDictionary.contains(lower) && !customDictionary.contains(lower)
+    }
+
+    /**
+     * Whether [word] is an old German spelling ([OldGermanSpellings]) being
+     * typed as German: never offered, and never replaced once typed. For the
+     * rules that act on a typed word without asking [decideCorrection].
+     */
+    fun keepsOldSpelling(word: String): Boolean = oldGerman(word.lowered())
 
     /** Whether [word] is an American spelling the English list in use replaced; see [regionalAvoid]. */
     private fun regionallyAvoided(word: String): Boolean {
@@ -7593,6 +7636,9 @@ class SuggestionEngine(
         } else if (word == lower) {
             dictionaryCapital(lower)?.let { return it }
         }
+        // Never offered, and never respelled either: whoever types *daß*
+        // writes it that way, unless they have taught a fix for it (#481).
+        if (oldGerman(lower)) return withTaughtFix(word, lower, previousWord, NO_CORRECTION)
         yoFix(word, lower)?.let { return it }
         // An all-caps word is a deliberate acronym or shout, not a typo of a
         // lowercase word — don't "correct" it away when the user asked us not to.
@@ -7860,7 +7906,8 @@ class SuggestionEngine(
     ): CorrectionDecision {
         val taught = correctionMemory.fixFor(lower) ?: return ordinary
         val fixed = taught.fixed
-        if (fixed == lower || fixed.split(' ').any { suppressed(it) }) return ordinary
+        // [withheld] and not [suppressed]: a fix to *daß* is one the user taught.
+        if (fixed == lower || fixed.split(' ').any { withheld(it) }) return ordinary
         if (correctionStats.penalty(lower, fixed) != CorrectionStats.Penalty.NONE) return ordinary
         // A spelling the user put on Never suggest is one they do not mean,
         // whatever list holds it (#881): their fix is taught as for a typo.
@@ -8125,10 +8172,12 @@ class SuggestionEngine(
      * the words around it on English pairs, so on its own it read such words
      * as English slips. A word the primary's lists hold is still read, at the
      * higher bar for a listed word: real words typed for others (`on` for
-     * `in`) are what it is there to catch.
+     * `in`) are what it is there to catch. An old German spelling stands
+     * wherever it is listed ([oldGerman]).
      */
     private fun standsAsTyped(lower: String): Boolean {
         if (lower.isEmpty()) return false
+        if (oldGerman(lower)) return true
         if (userLexicon.isAddedByHand(lower) || systemDictionary.contains(lower)) return true
         if (contacts.contains(lower) || apps.contains(lower) || passages.contains(lower)) return true
         if (activeDictionary.contains(lower) || customDictionary.contains(lower)) return false

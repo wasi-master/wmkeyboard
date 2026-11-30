@@ -25325,7 +25325,7 @@ open class WMKeyboardService : InputMethodService() {
         if (head.equals(typed, ignoreCase = true) || head.any { it.isWhitespace() } || '@' in head) return null
         if (EmojiGraphemes.isEmojiOnly(head)) return null
         val engine = suggestionEngine ?: return null
-        if (engine.isKnownWord(typed)) return null
+        if (engine.isKnownWord(typed) || engine.keepsOldSpelling(typed)) return null
         return caseLike(head, typed, state.language.letterCaseIsSpelling)
     }
 
