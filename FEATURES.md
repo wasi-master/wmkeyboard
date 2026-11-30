@@ -1920,6 +1920,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Files kept by reference, not bytes — URI, name, MIME and size only; up to 20 items per multi-file copy
     - Video frame thumbnail — Grabbed from the start of the clip instead of a blank icon
     - Entity chips — OTP codes, phone numbers, links and places (coordinates, Plus codes, geo: links; #350) pulled out as dashed chips
+    - The paste chip finds a long clip's code in the background (#1588) — Past 4,000 characters; all of a clip is still scanned, however long, and the chip shows the clip until its own code is found
     - G- prefix stripped from OTP — Google's G-123456 pastes as the code alone
     - Learned phone-number formats — Turn a copied number into +880 1XXX-XXXXXX and match only that shape
     - Sensitive-clip handling — Keep / hide-and-forget (default) / never save, with its own 1–120 min timer

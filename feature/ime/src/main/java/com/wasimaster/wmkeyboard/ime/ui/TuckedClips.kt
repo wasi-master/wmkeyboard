@@ -99,15 +99,22 @@ private fun tuckedKind(clip: ClipItem): TuckedKind = when (clip.kind) {
     ClipKind.VIDEO -> TuckedKind.VIDEO
     ClipKind.FILE, ClipKind.FOLDER -> TuckedKind.FILE
     ClipKind.LINK -> if (isVideoLink(clip.text)) TuckedKind.VIDEO_LINK else TuckedKind.LINK
-    ClipKind.TEXT, ClipKind.HTML -> {
+    ClipKind.TEXT, ClipKind.HTML -> if (startsAsLink(clip.text)) {
         val text = clip.text.trim()
         when {
-            !text.startsWith("http://") && !text.startsWith("https://") -> TuckedKind.TEXT
             text.any { it.isWhitespace() } -> TuckedKind.TEXT
             isVideoLink(text) -> TuckedKind.VIDEO_LINK
             else -> TuckedKind.LINK
         }
+    } else {
+        TuckedKind.TEXT
     }
+}
+
+/** Whether [text] opens on a web address, past any space in front of it. Nothing is copied to find out. */
+private fun startsAsLink(text: String): Boolean {
+    val at = text.indexOfFirst { !it.isWhitespace() }
+    return at >= 0 && (text.startsWith("http://", at) || text.startsWith("https://", at))
 }
 
 /** A link to a video site the user is likely to want told apart from other links. */
@@ -292,7 +299,29 @@ private fun TuckedPreview(clip: ClipItem, kb: KbTheme) {
 private fun tuckedLabel(clip: ClipItem, kind: TuckedKind): String = when (kind) {
     TuckedKind.PICTURE -> stringResource(R.string.ime_tucked_clip_picture)
     TuckedKind.VIDEO, TuckedKind.FILE -> clip.fileName ?: stringResource(R.string.ime_tucked_clip_file)
-    else -> clip.text.trim().replace(Whitespace, " ").take(80)
+    else -> tuckedText(clip.text)
 }
+
+/**
+ * The start of [text] on one line: its runs of spaces and line breaks each
+ * made one space. Only as much of it is tidied as that takes, since a clip
+ * can be a whole book. Tidying the start of the text gives the start of the
+ * whole text tidied: a run cut short is one space either way.
+ */
+internal fun tuckedText(text: String): String {
+    var start = 0
+    while (start < text.length && text[start].isWhitespace()) start++
+    var end = text.length
+    while (end > start && text[end - 1].isWhitespace()) end--
+    var size = minOf(TUCKED_TEXT_CHARS * 2, end - start)
+    while (true) {
+        val line = text.substring(start, start + size).replace(Whitespace, " ")
+        if (line.length >= TUCKED_TEXT_CHARS || size == end - start) return line.take(TUCKED_TEXT_CHARS)
+        size = minOf(size * 2, end - start)
+    }
+}
+
+/** How much of a tucked clip's text its preview is given; its width shows less. */
+private const val TUCKED_TEXT_CHARS = 80
 
 private val Whitespace = Regex("\\s+")

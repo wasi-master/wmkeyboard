@@ -70,7 +70,9 @@ never holds content.
 
 ## The copy listener
 
-The listener's order is unchanged apart from the token check at its head:
+The listener reads the primary clip once, before the first step, and every step
+uses that copy. If that read failed, only the capture after the gates tries
+again. The listener's order is unchanged apart from the token check at its head:
 
 1. A private in-memory copy yields to the newer system clip.
 2. A self-write token is consumed and the callback ends.

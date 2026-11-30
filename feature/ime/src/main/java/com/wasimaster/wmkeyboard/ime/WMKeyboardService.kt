@@ -4828,13 +4828,12 @@ open class WMKeyboardService : InputMethodService() {
      * password field, nothing while incognito pauses the clipboard — and a clip
      * that looks like a secret is remembered by the engine but not sent.
      */
-    private fun kdeClipboardChanged(state: KeyboardUiState) {
+    private fun kdeClipboardChanged(state: KeyboardUiState, copied: ClipData?) {
         val kde = state.settings.kdeConnect
         if (!kde.enabled || !kde.clipboardSend) return
         val engine = KdeConnectHub.engine ?: return
         if (!isClipboardAccessible() || clipCapturePaused(state)) return
-        val clip = (getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).primaryClip
-            ?.takeIf { it.itemCount > 0 } ?: return
+        val clip = copied?.takeIf { it.itemCount > 0 } ?: return
         // Text only, and only text that is really there: coercing would turn
         // a copied image into its content:// address and send that.
         val text = clip.getItemAt(0)?.text?.toString().orEmpty()
@@ -4958,29 +4957,32 @@ open class WMKeyboardService : InputMethodService() {
         state.settings.clipboard.sensitiveHandling == SensitiveClipHandling.SHORT_LIVED && secureCopyKept(state)
 
     private val clipboardListener =ClipboardManager.OnPrimaryClipChangedListener {
+        // Read once for everything below. Each read brings the whole copy
+        // over from the system, and there was one for every step (#1588).
+        val clipRead = runCatching {
+            (getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).primaryClip
+        }
+        val copiedClip = clipRead.getOrNull()
         // A private copy never reaches the system clipboard, so whatever just
         // landed there is newer than it, and the paste keys paste that now
         // (#612). Not the picture a paste put back as a fallback: that is the
         // keyboard's own, and no copy the user made.
-        if (KeyboardClipboard.held != null && !holdsOwnFallbackClip()) KeyboardClipboard.yieldToSystem()
+        if (KeyboardClipboard.held != null && !isOwnFallbackClip(copiedClip)) KeyboardClipboard.yieldToSystem()
         // A write the keyboard made and asked to be let go by (#1215): a
         // tidied copy written back, an Undo putting a clip back. It carries a
         // one-shot token rather than being matched by its text.
-        val ownWrite = runCatching {
-            (getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).primaryClip
-        }.getOrNull()
-        if (ClipboardWriteGate.consumeSelfWrite(ownWrite) || CopyTrim.wrote(ownWrite)) {
+        if (ClipboardWriteGate.consumeSelfWrite(copiedClip) || CopyTrim.wrote(copiedClip)) {
             ClipboardDiagnostics.onSelfWriteSkip()
             return@OnPrimaryClipChangedListener
         }
         val state = _uiState.value
-        kdeClipboardChanged(state)
-        sendLinkClipboardChanged(state)
-        noteCopyForReply(state)
+        kdeClipboardChanged(state, copiedClip)
+        sendLinkClipboardChanged(state, copiedClip)
+        noteCopyForReply(state, copiedClip)
         // Emptied rather than copied to: a password manager wiping its copy
         // once its time is up. Ahead of the gates below on purpose, since the
         // wipe often lands with the phone locked or capture paused since.
-        if (systemClipboardEmpty()) {
+        if (clipboardEmpty(clipRead)) {
             forgetClearedSecret()
             return@OnPrimaryClipChangedListener
         }
@@ -4995,8 +4997,11 @@ open class WMKeyboardService : InputMethodService() {
             ClipboardDiagnostics.onGateDrop()
             return@OnPrimaryClipChangedListener
         }
-        val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        val clip = clipboard.primaryClip ?: return@OnPrimaryClipChangedListener
+        // Still null here only when the read failed (a clipboard with nothing
+        // on it has been dealt with), and the copy is worth one more try.
+        val clip = copiedClip
+            ?: (getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).primaryClip
+            ?: return@OnPrimaryClipChangedListener
         val item = clip.getItemAt(0) ?: return@OnPrimaryClipChangedListener
 
         val uri = item.uri
@@ -5215,13 +5220,13 @@ open class WMKeyboardService : InputMethodService() {
     }
 
     /**
-     * Whether the system clipboard was just emptied: no clip at all (Android 9
-     * and later clear it), or one with nothing in it (what a clear looks like
-     * on older releases).
+     * Whether the system clipboard was just emptied, going by the [read] made
+     * of it: no clip at all (Android 9 and later clear it), or one with
+     * nothing in it (what a clear looks like on older releases). Not when the
+     * read failed, which says nothing about what is there.
      */
-    private fun systemClipboardEmpty(): Boolean = runCatching {
-        val clip = (getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).primaryClip
-        val first = clip?.takeIf { it.itemCount > 0 }?.getItemAt(0)
+    private fun clipboardEmpty(read: Result<ClipData?>): Boolean = runCatching {
+        val first = read.getOrThrow()?.takeIf { it.itemCount > 0 }?.getItemAt(0)
         first == null || (SystemClip(first.text?.toString(), first.uri?.toString()).isEmpty && first.intent == null)
     }.getOrDefault(false)
 
@@ -5241,10 +5246,9 @@ open class WMKeyboardService : InputMethodService() {
         if (isClipboardAccessible()) _uiState.update { it.copy(clipboardItems = clipboardStore.items()) }
     }
 
-    /** Whether the system clipboard holds a picture this keyboard put there itself. */
-    private fun holdsOwnFallbackClip(): Boolean = runCatching {
-        (getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager)
-            .primaryClip?.getItemAt(0)?.uri?.authority == clipboardFileProviderAuthority
+    /** Whether [clip] is a picture this keyboard put on the system clipboard itself. */
+    private fun isOwnFallbackClip(clip: ClipData?): Boolean = runCatching {
+        clip?.getItemAt(0)?.uri?.authority == clipboardFileProviderAuthority
     }.getOrDefault(false)
 
     /**
@@ -50935,11 +50939,9 @@ open class WMKeyboardService : InputMethodService() {
      * clipboard history. Secrets are skipped by the same tests the history
      * uses.
      */
-    private fun noteCopyForReply(state: KeyboardUiState) {
+    private fun noteCopyForReply(state: KeyboardUiState, copied: ClipData?) {
         if (!isClipboardAccessible()) return
-        val clip = runCatching {
-            (getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).primaryClip
-        }.getOrNull() ?: return
+        val clip = copied ?: return
         if (clipMarkedSensitive(clip)) return
         val text = clip.getItemAt(0)?.text?.toString()?.trim().orEmpty()
         if (text.isEmpty() || ClipSensitivity.looksSensitive(text)) return
@@ -58999,12 +59001,11 @@ open class WMKeyboardService : InputMethodService() {
      * link copied anywhere gets a chip offering to receive it, whether or not
      * the clipboard history is on. Links this keyboard made itself are skipped.
      */
-    private fun sendLinkClipboardChanged(state: KeyboardUiState) {
+    private fun sendLinkClipboardChanged(state: KeyboardUiState, copied: ClipData?) {
         val send = state.settings.send
         if (!send.detectLinks || ToolbarTool.SEND_FILES !in state.settings.enabledTools) return
         if (!isClipboardAccessible() || clipCapturePaused(state)) return
-        val clip = (getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).primaryClip
-            ?.takeIf { it.itemCount > 0 } ?: return
+        val clip = copied?.takeIf { it.itemCount > 0 } ?: return
         val text = clip.getItemAt(0)?.text?.toString().orEmpty()
         val link = com.wasimaster.wmkeyboard.core.send.SendLink.find(text) ?: return
         if (sendToolDelegate.isInitialized() && sendTool.ownsLink(link.url)) return
@@ -59454,10 +59455,11 @@ open class WMKeyboardService : InputMethodService() {
             toast(R.string.ime_notes_field_empty_toast)
             return
         }
-        val selected = when (textSelected(ic)) {
+        val read = ic.getSelectedText(0)
+        val selected = when (textSelected(ic, read)) {
             null -> return toast(R.string.ime_field_busy_toast)
             false -> FieldCopy.Selection.None
-            true -> readSelection(ic, cut = false)
+            true -> readSelection(ic, cut = false, read)
         }
         val text = when (selected) {
             is FieldCopy.Selection.All -> selected.text.toString().takeIf { it.isNotBlank() } ?: wholeFieldText(ic)
@@ -62930,34 +62932,38 @@ open class WMKeyboardService : InputMethodService() {
      * in place of the words that were selected.
      */
     private fun copySelection(ic: InputConnection, cut: Boolean, wholeIfEmpty: Boolean) {
+        // A long selection takes a while to come over, so it is read once:
+        // not at all where nothing here needs it.
+        val read = if (wholeIfEmpty) ic.getSelectedText(0) else null
         val whole = if (!wholeIfEmpty) {
             null
         } else {
-            when (textSelected(ic)) {
+            when (textSelected(ic, read)) {
                 null -> return toast(R.string.ime_field_busy_toast)
                 true -> null
                 false -> selectWholeField(ic)
             }
         }
         if (KeyboardClipboard.isPrivate) {
-            if (privateCopy(ic, cut, whole) && !cut) maybeToastCopied()
+            if (privateCopy(ic, cut, whole, read) && !cut) maybeToastCopied()
             return
         }
         if (!cut) toastOnNextCopy()
         ic.performContextMenuAction(if (cut) android.R.id.cut else android.R.id.copy)
     }
 
-    /** [FieldCopy.selected] for [ic]: null when the app is not answering and its last report has no selection. */
-    private fun textSelected(ic: InputConnection): Boolean? {
-        val read = !ic.getSelectedText(0).isNullOrEmpty()
-        return FieldCopy.selected(
-            read = read,
-            unanswered = fieldStalled(),
-            reportedStart = expectedSelStart,
-            reportedEnd = expectedSelEnd,
-            extracted = { extractedText(ic) },
-        )
-    }
+    /**
+     * [FieldCopy.selected] for [ic], which just gave [read] as the selected
+     * text: null when the app is not answering and its last report has no
+     * selection.
+     */
+    private fun textSelected(ic: InputConnection, read: CharSequence?): Boolean? = FieldCopy.selected(
+        read = !read.isNullOrEmpty(),
+        unanswered = fieldStalled(),
+        reportedStart = expectedSelStart,
+        reportedEnd = expectedSelEnd,
+        extracted = { extractedText(ic) },
+    )
 
     /** Whether the last read of the field may have come back empty only because the app did not answer in time. */
     private fun fieldStalled(): Boolean = stallGuard?.stalled == true
@@ -62985,12 +62991,12 @@ open class WMKeyboardService : InputMethodService() {
      * Without either, a copy that worked looked like a tap that did nothing
      * (#679).
      */
-    private fun privateCopy(ic: InputConnection, cut: Boolean, whole: FieldCopy.Field?): Boolean {
+    private fun privateCopy(ic: InputConnection, cut: Boolean, whole: FieldCopy.Field?, read: CharSequence?): Boolean {
         // An editor that cannot report its selection gets nothing copied,
         // rather than a fallback to its own copy that would leak it. [whole]
         // is the field this press just selected, for an editor slow to report
         // it back.
-        when (val selected = readSelection(ic, cut, whole)) {
+        when (val selected = readSelection(ic, cut, read, whole)) {
             is FieldCopy.Selection.All -> {
                 KeyboardClipboard.copy(this, selected.text)
                 if (cut) ic.commitText("", 1) else collapseSelectionToEnd(ic)
@@ -63007,12 +63013,21 @@ open class WMKeyboardService : InputMethodService() {
         return false
     }
 
-    /** [FieldCopy.selection] for [ic]: the selected text, if it is sure to be all there. */
-    private fun readSelection(ic: InputConnection, cut: Boolean, whole: FieldCopy.Field? = null): FieldCopy.Selection {
+    /**
+     * [FieldCopy.selection] for [ic]: the selected text, if it is sure to be
+     * all there. [read] is the selection as just read; with nothing in it,
+     * the selection is read here.
+     */
+    private fun readSelection(
+        ic: InputConnection,
+        cut: Boolean,
+        read: CharSequence?,
+        whole: FieldCopy.Field? = null,
+    ): FieldCopy.Selection {
         // The selection the editor's Select all has just made is not reported yet.
         val reported = whole?.byApp != true
         return FieldCopy.selection(
-            read = ic.getSelectedText(0),
+            read = read?.takeIf { it.isNotEmpty() } ?: ic.getSelectedText(0),
             reportedStart = if (reported) expectedSelStart else -1,
             reportedEnd = if (reported) expectedSelEnd else -1,
             cut = cut,

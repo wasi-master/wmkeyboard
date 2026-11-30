@@ -6152,15 +6152,7 @@ private fun RowScope.StripAnswerChips(
     // instead — dashed, to say it is a piece of the clip and not the
     // clip. Only codes get this: a copied link or number is already
     // exactly what the ordinary chip would paste.
-    val chipOtp = if (recentClip != null && state.settings.clipboard.detectEntities) {
-        remember(recentClip.id, recentClip.text) {
-            ClipEntities.extract(recentClip.text, recentClip.id)
-                .firstOrNull { it.kind == ClipEntityKind.OTP }
-                ?.takeIf { it.value != recentClip.text.trim() }
-        }
-    } else {
-        null
-    }
+    val chipOtp = rememberClipChipCode(recentClip?.takeIf { state.settings.clipboard.detectEntities })
     // Replies crowd the row the same way word candidates do, so the
     // paste chip gives way to its narrow form when both are present
     // rather than stretching across a strip it now shares.
