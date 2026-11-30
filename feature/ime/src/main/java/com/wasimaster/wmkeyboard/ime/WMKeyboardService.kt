@@ -36521,6 +36521,8 @@ open class WMKeyboardService : InputMethodService() {
         val engine = suggestionEngine ?: return
         val checkup = glideCheckup
         val (previous, recent) = context
+        // Before the replay starts: the word can be corrected while it runs.
+        val replay = checkup.replaying(word)
         serviceScope.launch(Dispatchers.Default) {
             val base = engine.glideTuningInForce
             val size = engine.glideVocabularySize()
@@ -36552,8 +36554,9 @@ open class WMKeyboardService : InputMethodService() {
                 current = current,
                 under = under,
                 sample = GlideCheckup.profileOf(points, keys, keyWidthPx, word),
+                replay = replay,
             )
-        }
+        }.invokeOnCompletion { checkup.abandon(replay) }
     }
 
     /**

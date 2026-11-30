@@ -204,6 +204,9 @@ class GlideCheckup(private val storageFile: File?) {
     private var candidates: List<Candidate> = emptyList()
     private var currents: List<Candidate> = emptyList()
     private val records = ArrayDeque<Record>()
+
+    /** The swipes whose replay is still running, oldest first; see [replaying]. */
+    private val replays = ArrayList<Replay>()
     private val declined = HashSet<String>()
     private var profile = Profile()
     private var applied: Applied? = null
@@ -216,12 +219,55 @@ class GlideCheckup(private val storageFile: File?) {
     }
 
     /**
+     * A swipe whose replay is still running: the word it typed, and what the
+     * user has done with that word meanwhile. See [replaying].
+     */
+    class Replay internal constructor(internal val committed: String) {
+
+        /** The word the user has ended with so far, as [Record.word] keeps it. */
+        internal var word: String? = committed
+        internal var corrected = false
+
+        /**
+         * Whether taking back [key] is about this swipe. A word retyped after
+         * a backspace still names the word the swipe typed.
+         */
+        internal fun answersTo(key: String, retyped: Boolean): Boolean {
+            val now = word ?: committed.takeIf { retyped } ?: return false
+            return WordKey.of(now) == key
+        }
+    }
+
+    /**
+     * The swipe that just typed [committed] is about to be replayed. Called
+     * before the replay starts, because a replay is a handful of decodes and
+     * the user can correct the word before they are done. There is no record
+     * to rewrite until then, so the correction was lost and the wrong word
+     * counted as right. [correct] keeps it on the answer instead, and
+     * [observe] writes it into the record. Every replay started must end in
+     * [observe] or [abandon].
+     */
+    @Synchronized
+    fun replaying(committed: String): Replay = Replay(committed).also { replays.add(it) }
+
+    /**
+     * [replay] is over. After [observe] this does nothing. Without it there is
+     * no record, and a correction kept for it goes too: applied on its own, it
+     * would rewrite an older swipe of the same word.
+     */
+    @Synchronized
+    fun abandon(replay: Replay) {
+        replays.remove(replay)
+    }
+
+    /**
      * One swipe replayed. [current] is what the weights in force read,
      * [committed] the word that went into the field, [under] each
      * candidate's reading by id, [fingerprint] the baseline those readings
      * were measured against (see [fingerprintOf]), [candidates] the ladder
-     * replayed and [currents] the value in force on each rung. A different
-     * baseline from the records' empties them first.
+     * replayed and [currents] the value in force on each rung. [replay] is
+     * this swipe's answer from [replaying], with any correction made since.
+     * A different baseline from the records' empties them first.
      */
     @Synchronized
     fun observe(
@@ -232,30 +278,48 @@ class GlideCheckup(private val storageFile: File?) {
         current: String,
         under: Map<String, String>,
         sample: Profile? = null,
+        replay: Replay? = null,
     ) {
+        val corrected = replay != null && replays.remove(replay) && replay.corrected
         if (fingerprint != this.fingerprint) {
             records.clear()
             this.fingerprint = fingerprint
             this.candidates = candidates
             this.currents = currents
         }
-        records.addLast(Record(committed, corrected = false, current = current, under = under))
+        val word = if (corrected) replay?.word else committed
+        records.addLast(Record(word, corrected, current = current, under = under))
         while (records.size > CAPACITY) records.removeFirst()
         if (sample != null) profile = profile.plus(sample)
-        applied?.let { if (!it.done) applied = it.copy(strokesAfter = it.strokesAfter + 1) }
+        applied?.let {
+            if (!it.done) {
+                applied = it.copy(
+                    strokesAfter = it.strokesAfter + 1,
+                    correctionsAfter = it.correctionsAfter + if (corrected) 1 else 0,
+                )
+            }
+        }
         dirty = true
     }
 
     /**
      * The user replaced the swiped [rejected] with [chosen], or took it away
-     * (null). Rewrites the newest record for that word; a word no record
-     * holds was swiped before measuring began, or has already left the
-     * window, and teaches nothing.
+     * (null). Rewrites the newest record for that word, or waits for it when
+     * that swipe is still being replayed ([replaying]); a word neither holds
+     * was swiped before measuring began, or has already left the window, and
+     * teaches nothing.
      */
     @Synchronized
     fun correct(rejected: String, chosen: String?) {
         val key = WordKey.of(rejected)
         if (key.isEmpty()) return
+        // A swipe still being replayed is newer than any record.
+        val replay = replays.lastOrNull { it.answersTo(key, retyped = chosen != null) }
+        if (replay != null) {
+            replay.word = chosen
+            replay.corrected = true
+            return
+        }
         for (i in records.indices.reversed()) {
             val record = records[i]
             if (record.word == null || WordKey.of(record.word) != key) continue

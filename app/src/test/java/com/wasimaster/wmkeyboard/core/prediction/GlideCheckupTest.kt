@@ -39,10 +39,16 @@ class GlideCheckupTest {
      * One swipe for [word]: the current weights read [current], and every
      * candidate reads the word itself except where [wrong] names it.
      */
-    private fun GlideCheckup.swipe(word: String, current: String = word, wrong: Set<String> = emptySet()) {
+    private fun GlideCheckup.swipe(
+        word: String,
+        current: String = word,
+        wrong: Set<String> = emptySet(),
+        replay: GlideCheckup.Replay? = null,
+    ) {
         observe(
             fingerprint, candidates, currents, committed = word, current = current,
             under = candidates.associate { it.id to if (it.id in wrong) "xx$word" else word },
+            replay = replay,
         )
     }
 
@@ -160,6 +166,75 @@ class GlideCheckupTest {
         // A correction of a word never measured changes nothing.
         checkup.correct("never", "ever")
         assertEquals(2, checkup.report().strokes)
+    }
+
+    @Test
+    fun aCorrectionMadeWhileTheSwipeIsReplayedWaitsForIt() {
+        val checkup = checkup()
+        val replay = checkup.replaying("form")
+        checkup.correct("Form", "from")
+        assertEquals(0, checkup.report().strokes)
+        checkup.swipe("form", replay = replay)
+        checkup.abandon(replay)
+        // The weights in force read "form", which is not what was meant.
+        assertEquals(1, checkup.report().strokes)
+        assertEquals(0, checkup.report().currentRight)
+        // The record answers to the word it ended with, as any other does.
+        checkup.correct("from", "form")
+        assertEquals(1, checkup.report().currentRight)
+    }
+
+    @Test
+    fun aCorrectionGoesToTheSwipeBeingReplayedAndNotAnOlderOne() {
+        val checkup = checkup()
+        checkup.swipe("form")
+        val replay = checkup.replaying("form")
+        checkup.correct("form", "from")
+        assertEquals("the older swipe was right", 1, checkup.report().currentRight)
+        // No record came of it, so its correction goes nowhere.
+        checkup.abandon(replay)
+        assertEquals(1, checkup.report().strokes)
+        assertEquals(1, checkup.report().currentRight)
+        // And nothing is left waiting: the next correction is the record's.
+        checkup.correct("form", "from")
+        assertEquals(0, checkup.report().currentRight)
+    }
+
+    @Test
+    fun theNewestOfTwoReplaysOfAWordTakesTheCorrectionWhicheverEndsFirst() {
+        for (newestFirst in listOf(false, true)) {
+            val checkup = checkup()
+            val older = checkup.replaying("form")
+            val newer = checkup.replaying("form")
+            checkup.correct("form", "from")
+            val order = if (newestFirst) listOf(newer, older) else listOf(older, newer)
+            // Each replay reads a word of its own, so the count says which was corrected.
+            for (replay in order) checkup.swipe("form", current = if (replay === newer) "from" else "form", replay = replay)
+            assertEquals("newest first: $newestFirst", 2, checkup.report().currentRight)
+        }
+    }
+
+    @Test
+    fun aWordTakenBackAndRetypedWhileItIsReplayedEndsAsTheRetypedOne() {
+        val checkup = checkup()
+        val replay = checkup.replaying("form")
+        checkup.correct("form", null)
+        checkup.correct("form", "from")
+        checkup.swipe("form", current = "from", replay = replay)
+        assertEquals(1, checkup.report().currentRight)
+    }
+
+    @Test
+    fun aCorrectionMadeDuringAReplayCountsOnceInTheWindow() {
+        val checkup = checkup()
+        checkup.applied(medium.id, "x")
+        val replay = checkup.replaying("form")
+        checkup.correct("form", null)
+        checkup.correct("form", "from")
+        checkup.swipe("form", replay = replay)
+        val applied = checkup.report().applied!!
+        assertEquals(1, applied.strokesAfter)
+        assertEquals(1, applied.correctionsAfter)
     }
 
     @Test
