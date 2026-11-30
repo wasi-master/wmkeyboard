@@ -119,6 +119,11 @@
     <string name="ime_password_manager_stopped_toast">Back to normal in this field</string>
     <string name="ime_password_manager_none_toast">No password manager is turned on. Choose one in Android\'s settings, under Passwords or Autofill.</string>
     <string name="ime_password_manager_no_field_toast">Tap a text field first</string>
+    <string name="ime_suggestion_bar_hidden_toast">Suggestion bar hidden. Use this again or close the keyboard to bring it back.</string>
+    <string name="ime_suggestion_bar_needed_toast">This keyboard needs the bar to choose what to type</string>
+    <string name="ime_suggestion_bar_elsewhere_toast">The suggestion bar can\'t be shown or hidden here</string>
+    <string name="ime_suggestion_bar_off_toast">Turn on Suggestions in the Typing settings first</string>
+    <string name="ime_suggestion_bar_no_words_toast">There are no suggestions in this field</string>
     <string name="ime_smart_replies_dismiss_desc">Hide the smart replies</string>
     <string name="ime_candidates_more_desc">More candidates</string>
     <string name="ime_emoji_panel_open_desc">Open the emoji panel</string>
@@ -582,6 +587,7 @@
     <string name="ime_tool_todo">To-do list</string>
     <string name="ime_tool_wm_pass">WM Pass</string>
     <string name="ime_tool_password_manager">Fill password</string>
+    <string name="ime_tool_suggestion_bar">Show or hide suggestions</string>
     <string name="ime_wmpass_username">Username</string>
     <string name="ime_wmpass_password">Password</string>
     <string name="ime_wmpass_code">Code</string>

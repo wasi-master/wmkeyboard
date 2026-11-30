@@ -1839,6 +1839,10 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Strip stops flipping — With a row of their own the strip is only ever candidates, so the surface swap, the emoji handoff and the settle beat all rest
     - Chevron changes job — Opens and closes the row on ON_DEMAND_ROW, and disappears on ALWAYS_ROW where it would do nothing
     - Same row, one renderer — The standalone row wraps the same ToolbarRow the strip hosts, so widths, labels, drag and RTL mirroring are identical
+    - Show or hide suggestions `RARE` (#413) — ToolbarTool.SUGGESTION_BAR, in OptInOnlyTools, so no toolbar, toolbox or preset has it until it is turned on; a key, flick or hold runs it regardless. A press flips the bar for the app's field or for the open tool's own boxes (StripForce, in StripOffers, never stored); the next press, closing the keyboard or another field ends it, and the same field restarting does not
+      - Shows it with the toolbar off, with the strip's row given up, folded for want of words, or in a field that asks for none (stripSilenced); never in secure, number or terminal fields, with Suggestions off, or past the lock-screen setting. Learning, pattern expansion, smart chips and AI suggestions still read the field's own flag
+      - Adds a strip of words to boxes that have none (CaptureTarget.wordsOnRequest: Combine, Files, a calendar guest, Text repeat's separator, a kaomoji's face), never to passwords, links, addresses or numbers
+      - Hiding keeps the words worked out, so autocorrect and learning do not change; conversion languages keep the bar, and it comes back under an open tool
     - Strip can go (#302) — showStrip off under ALWAYS_ROW drops the suggestion strip and its height, leaving only the tools row; compact dictation still takes the row, and full-bleed panels stop counting it
   - Press-and-hold actions on the toolbar `RARE` — Per-tool holdActions map: a hold runs another tool's tap instead of opening that tool's settings page
     - Any tool is a target — "Holding this does what tapping that does" needs no second action vocabulary; the bound tool goes through the same dispatcher a tap uses

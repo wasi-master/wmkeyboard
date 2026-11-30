@@ -540,6 +540,20 @@ enum class CaptureTarget(
     val ownsCaret: Boolean get() = this == WORD_SPELL
 
     /**
+     * Whether Show or hide suggestions (#413) can put a strip of words over
+     * this box, which has none by itself because what goes in is mostly
+     * punctuation, names or a pattern. Listed one by one: never a password, a
+     * link or an address, a number, or a box of WM Pass's.
+     */
+    val wordsOnRequest: Boolean
+        get() = this == CLIP_JOINER || this == CLIP_BASE || this == CLIP_APPEND || this == FILES_TEXT ||
+            this == CALENDAR_GUEST || this == REPEAT_SEPARATOR || this == KAOMOJI_FACE
+
+    /** Whether a row of the field's own stands where its strip would go, so there is no strip to show or hide. */
+    val ownsStripRow: Boolean
+        get() = this == TYPING_TEST || this == WORD_SPELL || this == SNIPPET_ASK || this == CLIP_WRITE
+
+    /**
      * Whether the focus switch (#665) can hand this field's keys to the app's
      * field and back. Not the typing test, whose run is the keys; not the
      * word card, a card over the keyboard rather than a tool's field; and not

@@ -182,6 +182,7 @@
     <string name="fonts_tool_select_all_desc">Select everything in the field</string>
     <string name="fonts_tool_timestamp_desc">Type the date and time in one tap, in the format chosen in the Clock tool</string>
     <string name="fonts_tool_password_manager_desc">Treat the field as a password field and ask your password manager to fill it. Tap again to go back</string>
+    <string name="fonts_tool_suggestion_bar_desc">Show the suggestion bar where it is hidden, or hide it where it shows. Use it again to go back</string>
     <string name="fonts_tool_clear_field_desc">Delete everything in the field in one tap. Undo brings it back</string>
     <string name="fonts_tool_select_mode_desc">Every cursor move selects text until you turn it off</string>
     <string name="fonts_tool_copy_desc">Copy the selected text</string>

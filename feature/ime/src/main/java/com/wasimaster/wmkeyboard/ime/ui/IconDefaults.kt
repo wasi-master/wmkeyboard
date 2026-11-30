@@ -114,6 +114,7 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Speed
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.NetworkCheck
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Spellcheck
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.SportsSoccer
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Subtitles
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.SwapHoriz
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.TextFormat
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Translate
@@ -229,6 +230,7 @@ object IconDefaults {
         ToolbarTool.WM_CHROMA -> Icons.Outlined.Palette
         ToolbarTool.REMOTE -> Icons.Outlined.Tv
         ToolbarTool.PASSWORD_MANAGER -> Icons.Outlined.VpnKey
+        ToolbarTool.SUGGESTION_BAR -> Icons.Outlined.Subtitles
         ToolbarTool.LOCATION -> Icons.Outlined.LocationOn
         ToolbarTool.CLOCK -> Icons.Outlined.Schedule
         ToolbarTool.HOME_ASSISTANT -> Icons.Outlined.HomeIotDevice

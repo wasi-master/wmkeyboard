@@ -597,7 +597,9 @@ import com.wasimaster.wmkeyboard.ime.ui.SymbolRowAction
 import com.wasimaster.wmkeyboard.ime.ui.activeSymbolSet
 import com.wasimaster.wmkeyboard.ime.ui.trimMediaImageMemory
 import com.wasimaster.wmkeyboard.ime.ui.keyboardHintPlan
+import com.wasimaster.wmkeyboard.ime.ui.barLockHidden
 import com.wasimaster.wmkeyboard.ime.ui.keyRowsUnderPanel
+import com.wasimaster.wmkeyboard.ime.ui.stripRowUp
 import com.wasimaster.wmkeyboard.ime.ui.functionKeysPressToolbar
 import com.wasimaster.wmkeyboard.ime.ui.ScrollFrameRateVote
 import com.wasimaster.wmkeyboard.ime.ui.suggestionDisplayOrder
@@ -12915,6 +12917,8 @@ open class WMKeyboardService : InputMethodService() {
         caretMagnifier.stop()
         // Nor can a mouse button held on the trackpad (#1411).
         endTrackpadPointer()
+        // A bar its tool put up or took down is as it was set again (#413).
+        dropStripForce()
         // Sent copies the app has long since read go from the media cache.
         if (galleryToolDelegate.isInitialized()) galleryTool.onFinish()
         // The ring belongs to the board that is going away: a new session gets
@@ -16740,7 +16744,7 @@ open class WMKeyboardService : InputMethodService() {
         captureSuggestJob?.cancel()
         val caret = state.captureCaretText()
         if (target != null && caret != null && refreshCaptureCandidates(state, caret)) return
-        if (target == null || !target.takesWords || caret == null || !state.settings.suggestions) {
+        if (target == null || !state.offersWords(target) || caret == null || !state.settings.suggestions) {
             if (state.captureSuggestions.isNotEmpty()) {
                 _uiState.update { it.copy(captureSuggestions = emptyList()) }
             }
@@ -16966,7 +16970,7 @@ open class WMKeyboardService : InputMethodService() {
     fun onCaptureSuggestion(word: String) {
         val state = _uiState.value
         val target = state.captureTarget() ?: return
-        if (!target.takesWords) return
+        if (!state.offersWords(target)) return
         vibrate()
         if (target == CaptureTarget.WORD_SPELL) {
             // The card is choosing one spelling, so a pick is the whole draft
@@ -21334,7 +21338,7 @@ open class WMKeyboardService : InputMethodService() {
         val caretGates = !scrubbing && state.settings.suggestions &&
             state.panel == PanelMode.NONE &&
             !keyboardHandwriteActive(state) &&
-            !state.secureField && !state.fieldNoSuggestions &&
+            !state.secureField && !state.stripSilenced &&
             state.resumesWords &&
             // Nothing of the keyboard's own has the keys: a caret settling in
             // the app behind an open search box is not a word the user is
@@ -26685,7 +26689,7 @@ open class WMKeyboardService : InputMethodService() {
         match: SnippetMatch? = null,
     ) {
         val state = _uiState.value
-        if (!snippetChipField(state) || snippetChipsBarred(state) || state.fieldNoSuggestions ||
+        if (!snippetChipField(state) || snippetChipsBarred(state) || state.stripSilenced ||
             state.panel != PanelMode.NONE
         ) {
             return
@@ -26802,7 +26806,7 @@ open class WMKeyboardService : InputMethodService() {
         // reading (Pinyin) is not a trigger and not a word a pattern can read.
         // The number pad over a text field still has the strip (#815).
         val allowed = snippetChipField(state) && !snippetChipsBarred(state) &&
-            !state.fieldNoSuggestions && (state.panel == PanelMode.NONE || state.panel == PanelMode.NUMPAD) &&
+            !state.stripSilenced && (state.panel == PanelMode.NONE || state.panel == PanelMode.NUMPAD) &&
             !state.composer.isConversion
         if (!allowed) {
             publishSnippetOffer(null)
@@ -26878,7 +26882,7 @@ open class WMKeyboardService : InputMethodService() {
             // turning out to be secure does not cancel this job.
             val still = _uiState.value
             if ((still.panel != PanelMode.NONE && still.panel != PanelMode.NUMPAD) || snippetChipsBarred(still) ||
-                still.fieldNoSuggestions
+                still.stripSilenced
             ) {
                 publishSnippetOffer(null)
                 return@launch
@@ -27032,6 +27036,63 @@ open class WMKeyboardService : InputMethodService() {
             toast(R.string.ime_password_manager_none_toast)
         } else if (!info.isSecureField()) {
             toast(R.string.ime_password_manager_asked_toast)
+        }
+    }
+
+    /**
+     * The Show or hide suggestions tool (#413): puts the suggestion bar up
+     * where it is hidden and takes it down where it is up, and the next press
+     * goes back to what the settings say. Where that holds and when it ends is
+     * [StripForce]'s to say. What was typed stays as it is either way.
+     */
+    private fun onSuggestionBarTool() {
+        vibrate()
+        // The toolbox covers the place the press is about.
+        if (_uiState.value.panel == PanelMode.TOOLBOX) onPanelChange(PanelMode.TOOLBOX, haptic = false)
+        val state = _uiState.value
+        when (state.stripPress(rowUp = stripRowUp(state), lockHidden = barLockHidden(state))) {
+            StripPress.BACK -> setStripForce(null)
+            StripPress.SHOW -> setStripForce(StripForce(shown = true, place = state.stripPlace))
+            StripPress.HIDE -> {
+                setStripForce(StripForce(shown = false, place = state.stripPlace))
+                // Its own button may have gone with the bar.
+                toast(R.string.ime_suggestion_bar_hidden_toast)
+            }
+            StripPress.NEEDED -> toast(R.string.ime_suggestion_bar_needed_toast)
+            StripPress.ELSEWHERE -> toast(R.string.ime_suggestion_bar_elsewhere_toast)
+            StripPress.OFF -> toast(R.string.ime_suggestion_bar_off_toast)
+            StripPress.NO_WORDS -> toast(R.string.ime_suggestion_bar_no_words_toast)
+        }
+    }
+
+    /** Puts [force] in place of what the tool asked for before, and works the strips out again. */
+    private fun setStripForce(force: StripForce?) {
+        val before = _uiState.value
+        _uiState.update { it.copy(stripOffers = it.stripOffers.copy(force = force)) }
+        val after = _uiState.value
+        val ic = currentInputConnection
+        if (ic != null && before.stripSilenced != after.stripSilenced) {
+            // A field that asked for no suggestions, shown them or not any
+            // more. Not showing them leaves what is up alone, so it goes here,
+            // and a web address ends the word it was taking, as it stands.
+            if (after.stripSilenced) {
+                if (composing.isNotEmpty() && !after.composesWords) dropComposingForSelectionEdit(ic)
+                clearCaretWord()
+                clearSnippetOffer()
+                clearStripInAddress()
+            } else if (composing.isEmpty() && expectedSelStart >= 0 && expectedSelStart == expectedSelEnd) {
+                // The word the caret is already at, as arriving there would.
+                restartSuggestionsAtCursor(ic, expectedSelStart)
+            }
+        }
+        refreshSuggestions()
+        refreshCaptureSuggestions()
+    }
+
+    /** The field is closing: the bar is the settings' again for the next one. */
+    private fun dropStripForce() {
+        if (_uiState.value.stripOffers.force != null) {
+            _uiState.update { it.copy(stripOffers = it.stripOffers.copy(force = null)) }
         }
     }
 
@@ -27749,7 +27810,7 @@ open class WMKeyboardService : InputMethodService() {
         if (!state.composer.isConversion || context.isEmpty() && !state.composer.predictsFromAnyText) {
             return clearConversionPredictions()
         }
-        if (!state.settings.suggestions || state.secureField || state.fieldNoSuggestions ||
+        if (!state.settings.suggestions || state.secureField || state.stripSilenced ||
             !state.allowsTypingIntelligence
         ) {
             return clearConversionPredictions()
@@ -29221,7 +29282,7 @@ open class WMKeyboardService : InputMethodService() {
         val engine = suggestionEngine
         val state = _uiState.value
         if (engine == null || !state.settings.suggestions || state.secureField ||
-            state.fieldNoSuggestions
+            state.stripSilenced
         ) {
             return emptyList<String>() to emptyList()
         }
@@ -29403,7 +29464,7 @@ open class WMKeyboardService : InputMethodService() {
      */
     private fun unicodeChipsFor(state: KeyboardUiState, typed: String): Map<String, List<String>> {
         if (!state.settings.emoji.unicodeSuggestions || !state.settings.suggestions) return emptyMap()
-        if (!state.allowsTypingIntelligence || state.fieldNoSuggestions || state.secureField) return emptyMap()
+        if (!state.allowsTypingIntelligence || state.stripSilenced || state.secureField) return emptyMap()
         if (state.composer.completionLanguage != null || state.composer.isConversion) return emptyMap()
         // Only the words that really run up to this one: the context stops at
         // the start of a sentence.
@@ -33853,7 +33914,7 @@ open class WMKeyboardService : InputMethodService() {
         // is skipped rather than taken and thrown away. The strip's own gates
         // come first: a secure or silent field offers nothing either way.
         if (!state.settings.emojiPrediction || !state.settings.suggestions ||
-            state.secureField || state.fieldNoSuggestions
+            state.secureField || state.stripSilenced
         ) {
             return emptyList()
         }
@@ -34061,7 +34122,7 @@ open class WMKeyboardService : InputMethodService() {
      */
     private fun conversionShortcuts(state: KeyboardUiState, typed: String): Map<String, ConversionShortcut> {
         if (!state.settings.suggestionStrip.shortcutsWhileConverting) return emptyMap()
-        if (state.secureField || state.fieldNoSuggestions || !state.allowsTypingIntelligence) return emptyMap()
+        if (state.secureField || state.stripSilenced || !state.allowsTypingIntelligence) return emptyMap()
         if (!typed.all { it in 'a'..'z' || it in 'A'..'Z' }) return emptyMap()
         val out = LinkedHashMap<String, ConversionShortcut>()
         snippetStore.matchTrigger(typed)?.let { snippet ->
@@ -34105,7 +34166,7 @@ open class WMKeyboardService : InputMethodService() {
      */
     private fun conversionEnglish(state: KeyboardUiState, typed: String): List<String> {
         if (!state.composer.readsLatinLetters || !state.allowsTypingIntelligence) return emptyList()
-        if (!state.settings.suggestions || state.fieldNoSuggestions) return emptyList()
+        if (!state.settings.suggestions || state.stripSilenced) return emptyList()
         val words = suggestionEngine?.englishCompletions(typed, CONVERSION_ENGLISH_WORDS).orEmpty()
         // The reading carries no case of its own, but a shifted first letter
         // is a capital the English word should keep.
@@ -34134,7 +34195,7 @@ open class WMKeyboardService : InputMethodService() {
      */
     private fun conversionEmoji(state: KeyboardUiState, top: String?, english: String?): List<Pair<String, Boolean>> {
         if (!state.settings.emojiPrediction || !state.settings.suggestions) return emptyList()
-        if (!state.allowsTypingIntelligence || state.fieldNoSuggestions) return emptyList()
+        if (!state.allowsTypingIntelligence || state.stripSilenced) return emptyList()
         val suggester = emojiSuggester ?: return emptyList()
         val found = LinkedHashMap<String, Boolean>()
         top?.let { word -> suggester.suggest(word).forEach { found.putIfAbsent(it, false) } }
@@ -34654,7 +34715,7 @@ open class WMKeyboardService : InputMethodService() {
         }
 
         val engine = suggestionEngine ?: return
-        if (!state.settings.suggestions || state.secureField || state.fieldNoSuggestions) return
+        if (!state.settings.suggestions || state.secureField || state.stripSilenced) return
 
         // Inline emoji search takes over the strip entirely: word suggestions
         // for ":smi" would be noise. A bare ":" shows nothing until there is
@@ -41605,6 +41666,7 @@ open class WMKeyboardService : InputMethodService() {
             ToolbarTool.WM_CHROMA -> onPanelChange(PanelMode.WM_CHROMA)
             ToolbarTool.REMOTE -> onPanelChange(PanelMode.REMOTE)
             ToolbarTool.PASSWORD_MANAGER -> onPasswordManagerTool()
+            ToolbarTool.SUGGESTION_BAR -> onSuggestionBarTool()
             ToolbarTool.LOCATION -> onPanelChange(PanelMode.LOCATION)
             ToolbarTool.CLOCK -> onPanelChange(PanelMode.CLOCK)
             ToolbarTool.MUSIC_ID -> onPanelChange(PanelMode.MUSIC_ID)

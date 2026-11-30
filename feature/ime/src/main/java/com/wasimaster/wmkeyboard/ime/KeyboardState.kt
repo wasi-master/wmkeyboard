@@ -3862,7 +3862,18 @@ data class StripOffers(
      * field. Read it through [partShown].
      */
     val parts: CompoundParts? = null,
-)
+    /**
+     * The suggestion bar put up or taken down by its tool (#413), or null.
+     * Here for the same reason. Read it through [fieldStripForce] and
+     * [boxStripForce], which know where it holds.
+     */
+    val force: StripForce? = null,
+) {
+    companion object {
+        /** Nothing offered. Shared, because the constructor of [KeyboardUiState] has no room left to build one. */
+        val NONE = StripOffers()
+    }
+}
 
 /** The chips that come to the strip from outside the typing: autofill, replies, codes, to-dos and links. */
 data class StripChips(
@@ -4550,7 +4561,7 @@ data class KeyboardUiState(
      * What the strip offers to do once, a tap to take and a tap to turn down.
      * See [StripOffers]; read through the getters below.
      */
-    val stripOffers: StripOffers = StripOffers(),
+    val stripOffers: StripOffers = StripOffers.NONE,
     /**
      * Whether the Burmese layout on screen writes Zawgyi now, from its setting
      * or from the strip's offer for this field; what lights the Zawgyi button.
@@ -4670,7 +4681,8 @@ data class KeyboardUiState(
      * keeps all of those. The
      * "Suggestions in every field" setting can override this for text and URL
      * fields; in a URL field the strip it shows is also what lets the words
-     * typed there compose ([composesWords]).
+     * typed there compose ([composesWords]). So can the Show or hide
+     * suggestions tool (#413): what the strip shows asks [stripSilenced].
      */
     val fieldNoSuggestions: Boolean = false,
     /**
@@ -5146,7 +5158,7 @@ data class KeyboardUiState(
      * [allowsTypingIntelligence] — so an address is completed on request and
      * never second-guessed. Email fields stay out with the rest of the
      * structured kinds: an address has no dictionary words to complete. With
-     * the strip hidden ([fieldNoSuggestions]) a URL bar does not compose at
+     * the strip silenced ([stripSilenced]) a URL bar does not compose at
      * all, since composing there would have nothing to show; a text field
      * still does, because autocorrect reads the same buffer. An editor that
      * cannot show a composing region at all ([nullField]) stays out whatever
@@ -5157,7 +5169,7 @@ data class KeyboardUiState(
     val composesWords: Boolean
         get() = !secureField && !nullField && !settings.autoText.commitAsTyped && (
             fieldKind == FieldKind.TEXT && (settings.suggestions || settings.correction.enabledFor(language.id)) ||
-                (fieldKind == FieldKind.URI && settings.suggestions && !fieldNoSuggestions) ||
+                (fieldKind == FieldKind.URI && settings.suggestions && !stripSilenced) ||
                 // Autocorrect reads this buffer, so a URL bar it is asked into
                 // composes with the strip hidden too, as a text field does (#1483).
                 (fieldKind == FieldKind.URI && settings.correction.inAddressFields &&

@@ -669,7 +669,10 @@ import com.wasimaster.wmkeyboard.core.settings.TextEditAction
 import com.wasimaster.wmkeyboard.ime.ShiftState
 import com.wasimaster.wmkeyboard.ime.StickerOffer
 import com.wasimaster.wmkeyboard.ime.cycleCaseForShift
+import com.wasimaster.wmkeyboard.ime.boxStripForce
+import com.wasimaster.wmkeyboard.ime.fieldStripForce
 import com.wasimaster.wmkeyboard.ime.partShown
+import com.wasimaster.wmkeyboard.ime.stripForceHere
 import com.wasimaster.wmkeyboard.ime.withParts
 import com.wasimaster.wmkeyboard.ime.displayCaseForShift
 import com.wasimaster.wmkeyboard.ime.shiftCyclesCase
@@ -4511,8 +4514,10 @@ private fun TopBar(
     // idle gaps and instead resets when fresh candidates arrive.
     // Tools on a swipe (#970) rest on the strip the same way: the toolbar only
     // comes up when the toolbox button is swiped, never because the strip ran dry.
+    // So does a bar its tool put up (#413): the words are what it is up for.
+    val stripForced = state.fieldStripForce == true
     val suggestionsFirst = (state.settings.suggestionStrip.suggestionsFirst && state.settings.suggestions) ||
-        state.settings.toolbarBehavior.placement == ToolbarPlacement.ON_SWIPE
+        state.settings.toolbarBehavior.placement == ToolbarPlacement.ON_SWIPE || stripForced
     // An empty field predicts its first word (#119), so the strip always had
     // words at rest and turning "Suggestion strip always visible" off did
     // nothing. With it off those openers do not exist (#629): the toolbar
@@ -4676,7 +4681,9 @@ private fun TopBar(
     // The number pad types into the field, and a snippet it triggers (#815)
     // is offered on the strip: the toolbar must not cover the chip (#876).
     val numpadOffer = state.panel == PanelMode.NUMPAD && state.snippetOffers != null
-    val wantToolbar = !toolsOwnRow &&
+    // With the toolbar off, a bar its tool put up (#413) has no tools to show
+    // either, an open panel included.
+    val wantToolbar = !toolsOwnRow && (state.settings.toolbarBehavior.enabled || !stripForced) &&
         (
             (state.panel != PanelMode.NONE && !numpadOffer) || toolbarOverride ||
                 (!hasSuggestions && emptySettled && !suggestionsFirst)
@@ -4930,7 +4937,7 @@ private fun TopBar(
     val stripFolded = state.settings.toolbarBehavior.stripOnlyWithWords &&
         state.settings.toolbarBehavior.showStrip && placement == ToolbarPlacement.ALWAYS_ROW &&
         state.settings.toolbarBehavior.enabled && !hasSuggestions && emptySettled &&
-        !state.voiceStripShown()
+        !state.voiceStripShown() && !stripForced
     // With the arrow off (#970), a swipe up anywhere on the strip brings the
     // pinned tools and a swipe down anywhere on them puts them away, so the
     // arrow can go without a toolbox button taking its place at one end and
@@ -4948,7 +4955,7 @@ private fun TopBar(
     Box(
         Modifier
             .fillMaxWidth()
-            .height(if (stripFolded) 0.dp else topBarHeight(state.settings))
+            .height(if (stripFolded) 0.dp else stripHeight(state))
             .then(if (stripFolded) Modifier.clipToBounds() else Modifier)
             .graphicsLayer()
             .barRowFill(if (showToolbar) toolbarFill else null),
@@ -5143,7 +5150,9 @@ private fun TopBar(
         val arrowInGrid = showToolbar && !toolsOwnRow && behavior.greedy && !behavior.scrollable
         AnimatedVisibility(
             modifier = if (arrowInGrid) Modifier.weight(1f).fillMaxHeight() else Modifier,
-            visible = !toolsColumn && !swipeInstead && when (placement) {
+            // No tools to bring either where the toolbar is off and only the
+            // strip was put up (#413).
+            visible = !toolsColumn && !swipeInstead && (behavior.enabled || !stripForced) && when (placement) {
                 // The row is always there; there is nothing for a chevron to do.
                 ToolbarPlacement.ALWAYS_ROW -> false
                 // The chevron *is* the way to that row, so it is always offered.
@@ -10533,6 +10542,7 @@ internal fun toolLabelRes(tool: ToolbarTool): Int = when (tool) {
     ToolbarTool.WM_CHROMA -> R.string.ime_tool_wm_chroma
     ToolbarTool.REMOTE -> R.string.ime_tool_remote
     ToolbarTool.PASSWORD_MANAGER -> R.string.ime_tool_password_manager
+    ToolbarTool.SUGGESTION_BAR -> R.string.ime_tool_suggestion_bar
     ToolbarTool.LOCATION -> R.string.ime_tool_location
     ToolbarTool.CLOCK -> R.string.ime_tool_clock
     ToolbarTool.MUSIC_ID -> R.string.ime_tool_music_id
@@ -10650,6 +10660,8 @@ private fun toolActive(tool: ToolbarTool, state: KeyboardUiState): Boolean = whe
     ToolbarTool.REMOTE -> state.panel == PanelMode.REMOTE
     // Lit while the field is treated as a password field because of it.
     ToolbarTool.PASSWORD_MANAGER -> state.passwordManager.asked
+    // Lit while the bar is up or down because of it, rather than the settings.
+    ToolbarTool.SUGGESTION_BAR -> state.stripForceHere != null
     ToolbarTool.QUICK_NOTE -> state.panel == PanelMode.NOTES && state.notes.quick
     ToolbarTool.LOCATION -> state.panel == PanelMode.LOCATION
     ToolbarTool.CLOCK -> state.panel == PanelMode.CLOCK
@@ -16533,7 +16545,7 @@ internal fun fullBleedHiddenRows(
     // The strip, unless it has given its row up to the tools' (#302), or the
     // toolbar is switched off and the strip went with it: counting a row that
     // was never on screen grew the keyboard by it the moment a panel opened.
-    (if (state.settings.toolbarBehavior.stripHidden || !barShown(state)) 0.dp else topBarHeight(state.settings)) +
+    (if (stripRowHidden(state) || !barShown(state)) 0.dp else stripHeight(state)) +
         // An always-open tools row is one more strip's worth hidden under the
         // panel. An on-demand row is not counted: whether it was open is
         // composable-local state this function cannot see, and a row the user
@@ -16577,11 +16589,22 @@ internal fun fullBleedHiddenRows(
 /**
  * Whether the bar row is drawn at all, panels aside: the toolbar switched off
  * takes the strip with it, unless the strip is all a physical keyboard's
- * candidates have (#419). The body's own gate, which a full-bleed panel's
- * height has to agree with.
+ * candidates have (#419), or its tool put it up (#413). The body's own gate,
+ * which a full-bleed panel's height has to agree with.
  */
 private fun barShown(state: KeyboardUiState): Boolean =
-    state.settings.toolbarBehavior.enabled || state.hardwareCandidateWindow
+    state.settings.toolbarBehavior.enabled || state.hardwareCandidateWindow || state.fieldStripForce == true
+
+/**
+ * Whether the strip's row is gone while the rest of the bars stay: given up
+ * for the tools' own row (#302), or taken down by Show or hide suggestions
+ * (#413), which can also put back the one given up.
+ */
+internal fun stripRowHidden(state: KeyboardUiState): Boolean =
+    state.fieldStripForce?.not() ?: state.settings.toolbarBehavior.stripHidden
+
+/** Whether the bar over the app's field has a row on screen, for [com.wasimaster.wmkeyboard.ime.stripPress]. */
+internal fun stripRowUp(state: KeyboardUiState): Boolean = barShown(state) && !stripRowHidden(state)
 
 /**
  * Whether the selection macro row was showing when the open panel opened
@@ -16848,6 +16871,8 @@ private const val ShortLandscapeMaxHeightDp = 480
  *
  * Two fields are excluded because they already own that row: the typing test
  * draws [TypingTestStrip] in it, and the word card's spelling bar *is* it.
+ * Show or hide suggestions (#413) can answer for the rest, and its answer
+ * holds still the same way.
  */
 internal fun captureStripShown(state: KeyboardUiState): Boolean {
     // The tool's field, keys or not: the focus switch (#665) leaves the row
@@ -16855,11 +16880,16 @@ internal fun captureStripShown(state: KeyboardUiState): Boolean {
     val target = state.panelFieldTarget() ?: return false
     // Put down with the keys (#961): its row goes back to the panel.
     if (state.captureKeysLowered) return false
-    return target.takesWords &&
-        target != CaptureTarget.TYPING_TEST &&
-        target != CaptureTarget.WORD_SPELL &&
-        state.settings.suggestions
+    if (target == CaptureTarget.TYPING_TEST || target == CaptureTarget.WORD_SPELL) return false
+    return state.boxStripForce ?: (target.takesWords && state.settings.suggestions)
 }
+
+/**
+ * Whether the strip's place is the focused box's, its words up or not: taken
+ * down by Show or hide suggestions (#413), the app's must not stand there.
+ */
+private fun captureHoldsStrip(state: KeyboardUiState): Boolean =
+    captureStripShown(state) || state.boxStripForce == false
 
 /**
  * The row [CaptureStrip] takes, which the panel above it gives up so that
@@ -17356,9 +17386,10 @@ private fun KeyboardBody(
             // behind the panel (#688). It gives its row up instead, and the
             // tools row stands open in its place: that row is now the way back
             // out of the panel, and on demand it already holds its height. The
-            // column is that way out just the same.
+            // column is that way out just the same. So it is when the field's
+            // strip was taken down (#413): the app's must not come up instead.
             val stripGivenToCapture = (placement.isOwnRow || toolsColumn) && state.panel != PanelMode.NONE &&
-                keyRowsUnderPanel(state) && captureStripShown(state)
+                keyRowsUnderPanel(state) && captureHoldsStrip(state)
             // Whether the row has a place on screen at all, as distinct from
             // whether the chevron has it open. The first is a hard cut, like
             // every other row under a full-bleed panel; only the second animates.
@@ -17458,17 +17489,21 @@ private fun KeyboardBody(
                             // Only with no panel open, because there the chevron on this
                             // row is the way back out of the panel.
                             stripMacros -> SelectionMacroBar(state, toolHold.selection)
-                            // The strip given up for the tools' own row (#302).
+                            // The strip given up for the tools' own row (#302),
+                            // or taken down by its tool (#413).
                             // Compact dictation still takes it: that bar is the
                             // session's only status and its only way out.
-                            state.settings.toolbarBehavior.stripHidden && !state.voiceStripShown() -> {}
+                            stripRowHidden(state) && !state.voiceStripShown() -> {}
                             stripGivenToCapture && !state.voiceStripShown() -> {}
                             // A note or a label typed in the floating box
-                            // (#1446): its words, at the strip's own height.
-                            boxFieldTakesStrip(state) && !state.voiceStripShown() -> Box(
-                                Modifier.fillMaxWidth().height(topBarHeight(state.settings)),
-                                contentAlignment = Alignment.Center,
-                            ) { CaptureStrip(state, capture) }
+                            // (#1446): its words, at the strip's own height, or
+                            // nothing where they were taken down (#413).
+                            boxFieldTakesStrip(state) && !state.voiceStripShown() -> if (captureStripShown(state)) {
+                                Box(
+                                    Modifier.fillMaxWidth().height(topBarHeight(state.settings)),
+                                    contentAlignment = Alignment.Center,
+                                ) { CaptureStrip(state, capture) }
+                            }
                             else -> {
                                 // Avro's candidate list, when the phonetic layout's
                                 // language asks for it in a row of its own, sits
@@ -17528,7 +17563,7 @@ private fun KeyboardBody(
                                             RecentWordRow(
                                                 state.recentBar,
                                                 suggestionHold,
-                                                Modifier.widthIn(max = InlineRecentMaxWidth).height(topBarHeight(state.settings)),
+                                                Modifier.widthIn(max = InlineRecentMaxWidth).height(stripHeight(state)),
                                             )
                                             VerticalDivider(
                                                 modifier = Modifier.height(20.dp),
@@ -17538,7 +17573,7 @@ private fun KeyboardBody(
                                         }
                                         Box(Modifier.weight(1f)) { StripWithDot() }
                                         if (stripRetype) {
-                                            RetypeBarButton(suggestionHold, Modifier.height(topBarHeight(state.settings)), ready = state.retypeReady)
+                                            RetypeBarButton(suggestionHold, Modifier.height(stripHeight(state)), ready = state.retypeReady)
                                         }
                                     }
                                 } else {
@@ -29167,6 +29202,19 @@ internal fun topBarHeight(settings: KeyboardSettings): Dp =
     if (settings.toolbarBehavior.enabled) paddedToolbarHeight(settings) + recentStackExtra(settings) else 0.dp
 
 /**
+ * The strip's own height: [topBarHeight], except where Show or hide
+ * suggestions put up one the settings keep off (#413). That is a bare strip's
+ * height with the toolbar off, and the stacked words have their lines again.
+ * Everything else sized by the toolbar stays at [topBarHeight].
+ */
+internal fun stripHeight(state: KeyboardUiState): Dp {
+    val settings = state.settings
+    if (state.fieldStripForce != true) return topBarHeight(settings)
+    val bar = if (settings.toolbarBehavior.enabled) paddedToolbarHeight(settings) else settings.toolbarHeightDp.dp
+    return bar + if (recentStackOn(settings)) RecentStackExtra else 0.dp
+}
+
+/**
  * The toolbar's height with its padding, whether or not the toolbar is on:
  * [topBarHeight] while it is, and the second toolbar's height always (#1217).
  */
@@ -29321,11 +29369,12 @@ internal fun keyRowsUnderPanel(state: KeyboardUiState): Boolean =
 /**
  * The floating box's text box (#1155) has the keys with no panel open: its
  * own words take the suggestion strip's row, as the strip over a panel's
- * keys does, since a word the app's strip offered would go to the app.
+ * keys does, since a word the app's strip offered would go to the app. The
+ * row is still the box's with its words taken down (#413), and stays empty.
  */
 internal fun boxFieldTakesStrip(state: KeyboardUiState): Boolean =
     state.panel == PanelMode.NONE && state.appletPanel != null &&
-        state.captureTarget() != null && captureStripShown(state)
+        state.captureTarget() != null && captureHoldsStrip(state)
 
 /**
  * [keyRowsUnderPanel], or the same rows put down to see the panel (#961).
@@ -39573,7 +39622,7 @@ internal val RecentRowHeight = 48.dp
 internal fun recentRowShown(state: KeyboardUiState): Boolean =
     state.settings.suggestionStrip.recentWordBar &&
         state.settings.rows.recentWordPlacement == RecentWordPlacement.OWN_ROW &&
-        !state.settings.toolbarBehavior.stripHidden &&
+        !stripRowHidden(state) &&
         (
             state.recentBar.isNotEmpty() || state.settings.rows.recentWordSteady ||
                 retypeButtonOn(state, RetypeButtonPlace.RECENT_WORDS_BAR)

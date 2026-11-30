@@ -92,6 +92,8 @@ fun toolAccentColor(tool: ToolbarTool): Color = when (tool) {
     ToolbarTool.REMOTE -> Color(0xFF546E7A)
     // A brass key, apart from WM Pass's teal.
     ToolbarTool.PASSWORD_MANAGER -> Color(0xFFB28900)
+    // A quiet blue for a bar of words, apart from the system buttons.
+    ToolbarTool.SUGGESTION_BAR -> Color(0xFF5C7CBA)
     ToolbarTool.MEDIA_CONTROL -> Color(0xFFAB47BC)
     // KDE's own blue.
     ToolbarTool.KDE_CONNECT -> Color(0xFF1D99F3)

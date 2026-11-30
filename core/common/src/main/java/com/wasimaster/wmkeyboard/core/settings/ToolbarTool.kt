@@ -243,6 +243,10 @@ enum class ToolbarTool {
     // own autofill request, and the strip's button that opens the manager for
     // the apps that ignore one. A second tap ends it. Needs Android 8.
     PASSWORD_MANAGER,
+    // Puts the suggestion bar up where it is hidden, or takes it down where it
+    // is up, in the field or tool in use (#413). A second press goes back to
+    // what the settings say. Nothing is stored.
+    SUGGESTION_BAR,
 }
 
 /** The tools that press one of Android's own buttons (#1521), each with its button. */
@@ -342,6 +346,8 @@ fun isDirectBootSafeTool(tool: ToolbarTool): Boolean = when (tool) {
     ToolbarTool.CLEAR_FIELD,
     // Reads the clock's format from device-protected preferences.
     ToolbarTool.TIMESTAMP,
+    // Only changes what the keyboard shows, until it closes.
+    ToolbarTool.SUGGESTION_BAR,
     -> true
     // The cursor moves only touch the input connection.
     else -> tool in CursorTools
@@ -370,7 +376,7 @@ fun toolOpensScreen(tool: ToolbarTool): Boolean = when (tool) {
     ToolbarTool.RECENT_COPIES, ToolbarTool.READ_BACK, ToolbarTool.SCREENSHOT, ToolbarTool.PRIVACY_SHADE,
     ToolbarTool.CLEAR_FIELD, ToolbarTool.TIMESTAMP, ToolbarTool.HOMOPHONES, ToolbarTool.TYPE_CLIPBOARD,
     ToolbarTool.SYSTEM_BACK, ToolbarTool.SYSTEM_HOME, ToolbarTool.SYSTEM_RECENTS,
-    ToolbarTool.PASSWORD_MANAGER,
+    ToolbarTool.PASSWORD_MANAGER, ToolbarTool.SUGGESTION_BAR,
     -> false
     // The cursor moves nudge the caret and nothing else, and the clipboard trio
     // acts on the selection in place.
@@ -422,9 +428,11 @@ fun isSupportedTool(tool: ToolbarTool): Boolean = when {
  * Tools no preset turns on, not even "Everything" or the all-on default a
  * fresh install starts from: the user switches them on by hand or not at all.
  * Learn from text reads a whole pasted document into the dictionary, which is
- * a thing to go looking for, not a tile to trip over.
+ * a thing to go looking for, not a tile to trip over. Show or hide suggestions
+ * takes away the bar its own button may be on (#413), so it is only there for
+ * someone who put it there.
  */
-val OptInOnlyTools: Set<ToolbarTool> = setOf(ToolbarTool.LEARN_FROM_TEXT)
+val OptInOnlyTools: Set<ToolbarTool> = setOf(ToolbarTool.LEARN_FROM_TEXT, ToolbarTool.SUGGESTION_BAR)
 
 /**
  * Tools that are only ever something a gesture does: a flick arm, a key or its
@@ -516,6 +524,7 @@ private val RestOfToolOrder: List<ToolbarTool> = listOf(
     ToolbarTool.FLOATING, ToolbarTool.PERSISTENT, ToolbarTool.RESIZE, ToolbarTool.INCOGNITO, ToolbarTool.PRIVACY_SHADE,
     ToolbarTool.SELECTION_ACTIONS, ToolbarTool.PHONETIC_ENGLISH, ToolbarTool.SOUND_HAPTICS,
     ToolbarTool.EMOJI_MIX, ToolbarTool.MUSIC_ID, ToolbarTool.FILES, ToolbarTool.WM_CHROMA, ToolbarTool.REMOTE, ToolbarTool.TIMESTAMP, ToolbarTool.PASSWORD_MANAGER,
+    ToolbarTool.SUGGESTION_BAR,
     ToolbarTool.QR_SCAN, ToolbarTool.QR_GEN, ToolbarTool.TEXT_REPEAT, ToolbarTool.READ_BACK, ToolbarTool.DOC_SCAN, ToolbarTool.CAMERA,
     ToolbarTool.FLASHLIGHT, ToolbarTool.SCREENSHOT, ToolbarTool.COMPASS, ToolbarTool.LEVEL, ToolbarTool.MOON_PHASE,
     ToolbarTool.SYSTEM_BACK, ToolbarTool.SYSTEM_HOME, ToolbarTool.SYSTEM_RECENTS,

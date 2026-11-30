@@ -238,6 +238,24 @@ Press and hold the word on the strip. The menu that opens has **Never suggest "w
 
 The same two lists are editable from settings, if you would rather not chase the word on the strip: the [Personal dictionary](/smart/personal-dictionary/) screen for learned words, and the [suggestion blacklist](/smart/blacklist/) screen for words that should never be offered or corrected to, whether or not they were ever learned.
 
+## Showing or hiding the bar for now
+
+Show or hide suggestions is a [tool](/tools/overview/) that changes the suggestion bar where you are and leaves your settings alone. Where the bar is hidden, a press shows it. Where it's on screen, a press hides it and gives its height back. The next press returns to what your settings say, and so does closing the keyboard or moving to another field. The tool is lit while it's holding the bar either way. An app that only refreshes the same field doesn't end it.
+
+You can put it on a flick, a key, a long press or anything else that [runs a tool](/typing/gestures/), without turning it on first. To have it on the toolbar or in the toolbox, turn it on under <SettingsPath path="Tools" />, where it's off by default. Keep a way to it that isn't on the bar, since hiding the bar also hides the tools and chips on it.
+
+In the app's field it can show the bar when:
+
+- the toolbar is off; only the suggestions come up, without the tools
+- the tools have a row of their own and **Suggestion strip** is off, or **Hide the strip until there are words** has folded it away
+- the field asks for no suggestions and **Suggestions in every field** is off
+
+It never adds the bar to a password box, a box for numbers or a terminal. **Suggestions** has to be on, and it can't undo **Hide the toolbar and the clipboard on the lock screen**. Incognito keeps its own rules, and showing the bar doesn't turn on learning or AI suggestions in a field that rules them out. In a web address it works as **Suggestions in every field** does, so words there are underlined as you type them.
+
+Hiding the bar changes nothing about what you type: autocorrect and learning go on as before. The bar can't be hidden while its candidates are how you type, as in Pinyin or Japanese. If a tool is open over the app's field, a hidden bar comes back until you close the tool, because the arrow out of the tool can be on it. Voice typing's own bar always stays up.
+
+While you type in one of a tool's own boxes, a press is about that tool's boxes only. It can hide the strip over the keys, which gives the tool that room. It can also add one where there normally isn't one: the clipboard's **Combine** boxes, the search and names in Files, a calendar guest, Text repeat's separator and a kaomoji's face. A word you pick goes into that box, and nothing is learned from it. A snippet's questions, a word's spelling box, Write a clip and the typing test already use the bar's place, so it does nothing there.
+
 ## Options
 
 <SettingsPath path="Typing / Suggestions" />
