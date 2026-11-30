@@ -400,6 +400,11 @@ object CjkLearning {
      */
     @Volatile
     var enabled: Boolean = true
+        set(value) {
+            field = value
+            // Picks on either side of a pause are not one phrase.
+            if (!value) PinyinLearning.interrupt()
+        }
 
     fun learn(namespace: String, reading: String, word: String) {
         if (!enabled) return

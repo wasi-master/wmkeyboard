@@ -34,7 +34,7 @@ class PinyinExtrasTest {
                 "bang\t帮\t900", "ba\t把\t900", "qing\t请\t950", "qing\t情\t900", "qi\t起\t900",
                 "zhong\t中\t980", "zhongguo\t中国\t990", "zhongguoren\t中国人\t900", "guo\t国\t900",
                 "ren\t人\t950", "nian\t年\t960", "niang\t娘\t700", "niao\t鸟\t700", "ni\t你\t990", "a\t啊\t900",
-                "wo\t我\t996", "de\t的\t999", "ma\t妈\t900", "mama\t妈妈\t800", "ta\t他\t950", "ta\t她\t940",
+                "wo\t我\t996", "wo\t沃\t500", "de\t的\t999", "ma\t妈\t900", "mama\t妈妈\t800", "ta\t他\t950", "ta\t她\t940",
                 "ai\t爱\t900", "shuo\t说\t900", "wu\t无\t900", "liao\t聊\t700", "wuliao\t无聊\t700",
                 "yi\t一\t990", "yi\t乙\t500", "er\t二\t900", "san\t三\t900", "zhe\t这\t990",
                 "qi\t琌\t990",
@@ -148,19 +148,21 @@ class PinyinExtrasTest {
     @Test
     fun `a buffer picked piece by piece is learned as a phrase`() {
         CjkLearning.store = CjkUserHistory(null)
+        // Not 我的妈妈: the decoder has that first already, and a phrase it
+        // needs no help with is not stored (PinyinPhraseLearningTest).
         val b = "wodemama"
-        assertFalse(cands(b).take(1).contains("我的妈妈") && false)
-        PinyinComposer.learnChoice(b, cands(b).indexOf("我"))
-        val rest = b.substring(PinyinComposer.consumedFor(b, "我"))
+        assertEquals("我的妈妈", cands(b).first())
+        PinyinComposer.learnChoice(b, cands(b).indexOf("沃"))
+        val rest = b.substring(PinyinComposer.consumedFor(b, "沃"))
         PinyinComposer.learnChoice(rest, cands(rest).indexOf("的"))
         val last = rest.substring(PinyinComposer.consumedFor(rest, "的"))
         PinyinComposer.learnChoice(last, cands(last).indexOf("妈妈"))
-        assertEquals(1, CjkLearning.store!!.countFor("pinyin", "wodemama", "我的妈妈"))
-        assertEquals("我的妈妈", cands(b).first())
+        assertEquals(1, CjkLearning.store!!.countFor("pinyin", "wodemama", "沃的妈妈"))
+        assertEquals("沃的妈妈", cands(b).first())
         // And the abbreviation finds the learned phrase too.
-        assertTrue(cands("wdmm").toString(), "我的妈妈" in cands("wdmm"))
+        assertTrue(cands("wdmm").toString(), "沃的妈妈" in cands("wdmm"))
         // The pairs between the picks were learned on the way.
-        assertEquals(listOf("的" to 1), CjkLearning.store!!.followersOf("pinyin", "我"))
+        assertEquals(listOf("的" to 1), CjkLearning.store!!.followersOf("pinyin", "沃"))
     }
 
     @Test

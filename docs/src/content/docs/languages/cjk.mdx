@@ -401,7 +401,9 @@ Every candidate you pick from the strip or the grid is remembered against the re
 
 In Pinyin it learns three more things:
 
-- **Phrases you build.** When you commit one buffer in two or more picks, say 我的 and then 妈妈 for `wodemama`, the whole thing is learned as one phrase, so next time it's offered whole, and `wdmm` finds it too. Only short ones are kept, up to four syllables (or six single characters), and none where the word pairs already join every piece to the next.
+- **Phrases you build.** When you commit one buffer in two or more picks, say 我的 and then 妈妈 for `wdmm`, the whole thing is learned as one phrase, so next time it's offered whole. Since 0.6.8 the picks don't have to come from one buffer. You can type more onto what the first pick left, or start a new reading straight after it: 轻小说 from `qingxiaoshuo`, then 机翻 from `jifan`, makes 轻小说机翻. A space, a punctuation mark or other text in between ends the phrase. So does moving the cursor, deleting text, changing field, or turning learning off for a while.
+
+  Only short ones are kept: up to four characters, or up to six when it's two words or all single characters. Anything longer is a sentence you won't type again. A phrase the keyboard would already put first for the same keys isn't stored, so ordinary text doesn't fill your history. Before 0.6.8 it also left out any phrase whose words are common neighbours, even when it offered something else.
 - **What you write after what.** Each pick is remembered as following the word before it, whether that was the pick before or the Chinese text in front of the cursor. Those pairs help decide between readings (`ta` after 她说 leans to 她) and come first in [what comes next](#what-comes-next-联想).
 - **The text before the cursor.** The first word of a new reading is ranked as following whatever Chinese is already written before it, using the word pairs pack and your own pairs. After a space, a punctuation mark or Latin text, the reading starts a new sentence.
 

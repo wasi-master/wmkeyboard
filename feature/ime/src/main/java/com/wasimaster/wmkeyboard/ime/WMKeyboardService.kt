@@ -925,6 +925,7 @@ import com.wasimaster.wmkeyboard.core.input.composer.CjkNgrams
 import com.wasimaster.wmkeyboard.core.input.composer.DoublePinyinScheme
 import com.wasimaster.wmkeyboard.core.input.composer.PinyinComposer
 import com.wasimaster.wmkeyboard.core.input.composer.PinyinGlide
+import com.wasimaster.wmkeyboard.core.input.composer.PinyinLearning
 import com.wasimaster.wmkeyboard.core.input.composer.CandidateAdjustment
 import com.wasimaster.wmkeyboard.core.input.composer.HanPhraseTable
 import com.wasimaster.wmkeyboard.core.input.composer.HanjaConversion
@@ -6502,6 +6503,7 @@ open class WMKeyboardService : InputMethodService() {
                 ) {
                     learningBuffer.clear()
                     glideReadings.clear()
+                    PinyinLearning.interrupt()
                     revision = null
                     clearLearnOffer()
                 }
@@ -10773,6 +10775,7 @@ open class WMKeyboardService : InputMethodService() {
         // Whatever word was being followed, its field is gone or its text has
         // changed under it; nothing about it can be trusted from here.
         revision = null
+        PinyinLearning.interrupt()
         // A sum typed on the last field's keypad was about its number. A
         // restart is the same field, and the sum lives only in the keyboard.
         if (!restarting) closeKeypadSum(refresh = false)
@@ -12039,6 +12042,7 @@ open class WMKeyboardService : InputMethodService() {
         glideReadings.onCaret(newSelStart, newSelEnd)
         noteCaretForLearning(oldSelStart, oldSelEnd, newSelStart, newSelEnd)
         noteCaretForRevision(newSelStart, newSelEnd)
+        notePhraseCaret(newSelStart, newSelEnd, candidatesStart)
         // Each undo chip entry keeps its own anchor, forgiving forwards where
         // [revertAnchor] is not: typing on is precisely what it is built to
         // survive. What one cannot survive is the caret going back through the
@@ -12155,6 +12159,7 @@ open class WMKeyboardService : InputMethodService() {
             ) {
                 armCaretSnapBackGuard(from = candidatesEnd, to = newSelStart)
             }
+            PinyinLearning.interrupt()
             composing = StringBuilder()
             currentInputConnection?.finishComposingText()
             suggestionJob?.cancel()
@@ -16771,6 +16776,8 @@ open class WMKeyboardService : InputMethodService() {
         val consumed = composer.consumedForIndex(run.keys, index).coerceIn(1, run.keys.length)
         if (learningAllowed && target.learnsConversions) composer.learnChoice(run.keys, index)
         val rest = composer.remainderAfterCommit(run.keys.substring(consumed))
+        // A phrase never runs from this field into the app's own, or back.
+        if (rest.isEmpty() || !learningAllowed || !target.learnsConversions) PinyinLearning.interrupt()
         val shown = composer.composeBuffer(run.keys)
         val tail = composer.composeBuffer(rest)
         val text = before.text.substring(0, run.start) + chosen + tail +
@@ -27413,6 +27420,7 @@ open class WMKeyboardService : InputMethodService() {
      * caret starts the run again.
      */
     private fun noteConversionDeleted(before: CharSequence, left: CharSequence) {
+        PinyinLearning.interrupt()
         val gone = before.subSequence(left.length, before.length).toString()
         val continues = conversionDeleted.isNotEmpty() && CjkContext.hanTail(before) == conversionDeletedLeft
         conversionDeleted = (if (continues) gone + conversionDeleted else gone).take(CONVERSION_DELETED_MAX)
@@ -27504,6 +27512,47 @@ open class WMKeyboardService : InputMethodService() {
     }
 
     /**
+     * Teaches [composer] the candidate at [index] of [buffer], which is about
+     * to be written. An [index] of -1 is text no list position stands for, and
+     * like a pick made while learning is paused it ends the phrase being built.
+     */
+    private fun learnConversionPick(composer: Composer, buffer: String, index: Int) {
+        if (index < 0 || !learningAllowed) {
+            PinyinLearning.interrupt()
+            return
+        }
+        composer.learnChoice(buffer, index)
+        phraseCaret = -1
+        phrasePickedAt = SystemClock.uptimeMillis()
+    }
+
+    /** Where the field's text goes on after the last learned pick, or -1 until its echo says. */
+    private var phraseCaret = -1
+
+    /** When the pick [phraseCaret] follows was made. */
+    private var phrasePickedAt = 0L
+
+    /**
+     * Ends the phrase being built from picks ([PinyinLearning]) when the caret
+     * leaves the spot the last one was written to, even to come straight back.
+     * What is written after it goes by the text before the caret; this is for
+     * a move, which can leave that text just as it was.
+     *
+     * The spot is the start of the reading being composed, or the caret with
+     * none. The pick's own echo is what says where it is, so until that and
+     * any older ones queued behind it are in, an update sets it instead.
+     */
+    private fun notePhraseCaret(selStart: Int, selEnd: Int, candidatesStart: Int) {
+        if (!PinyinLearning.running) return
+        val at = if (candidatesStart >= 0) candidatesStart else selStart
+        when {
+            selStart != selEnd -> PinyinLearning.interrupt()
+            phraseCaret == -1 || SystemClock.uptimeMillis() - phrasePickedAt < REVERT_SETTLE_MS -> phraseCaret = at
+            at != phraseCaret -> PinyinLearning.interrupt()
+        }
+    }
+
+    /**
      * A re-pick tapped (#711): it goes in where the backspaced word was, and
      * is taught under the reading the way a pick while composing is. False
      * when [chosen] is not one of them.
@@ -27514,7 +27563,7 @@ open class WMKeyboardService : InputMethodService() {
         val composer = _uiState.value.composer
         ic.commitText(chosen, 1)
         val index = composer.candidates(offer.reading, CANDIDATE_GRID_LIMIT).indexOf(chosen)
-        if (index >= 0 && learningAllowed) composer.learnChoice(offer.reading, index)
+        learnConversionPick(composer, offer.reading, index)
         CjkContext.before = offer.left + chosen
         rememberConversion(chosen, offer.reading)
         val next = conversionPredictions(CjkContext.before)
@@ -27608,7 +27657,7 @@ open class WMKeyboardService : InputMethodService() {
         // candidate's whole reading but teaches nothing about the word.
         // With a later segment focused (Mozc), the segments before it go in too.
         val written = piece ?: if (index >= 0) composer.committedText(buf, index, chosen) else chosen
-        if (index >= 0 && piece == null && learningAllowed) composer.learnChoice(buf, index)
+        learnConversionPick(composer, buf, if (piece == null) index else -1)
         ic.commitText(written, 1)
         // The rest of a reading kept on the strip now sits after the pick: read
         // again by the [updateComposingText] below (#973).
@@ -30074,6 +30123,7 @@ open class WMKeyboardService : InputMethodService() {
      * caret is passes -1 and nothing is judged.
      */
     private fun noteDeletedForLearning(start: Int, end: Int) {
+        PinyinLearning.interrupt()
         if (start < 0 || end <= start) return
         // The glide readings behind the span move up with the text (#199).
         glideReadings.onDeleted(start, end)

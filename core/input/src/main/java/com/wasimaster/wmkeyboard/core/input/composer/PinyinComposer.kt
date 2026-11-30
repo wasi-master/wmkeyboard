@@ -18,7 +18,8 @@ import kotlin.math.ln
  *
  * Beyond the reading itself: the word before the caret ([CjkContext]) is
  * the context the first word is scored after; phrases the user built pick by
- * pick are learned as words, and what they write after what as word pairs;
+ * pick are learned as words, and what they write after what as word pairs
+ * ([PinyinLearning]);
  * `rq`, `sj`, `xq` and `v` + a number type dates and numerals
  * ([PinyinShortcuts]); a backtick and stroke letters (`` `hs ``) narrow the
  * list to characters written with those first strokes; and once a buffer is
@@ -35,8 +36,7 @@ object PinyinComposer : Composer {
     /** A mistyped letter in the middle is fixed where it is (#1106). */
     override val editsReadingInPlace: Boolean get() = true
 
-    /** Reading space for learned picks: pinyin letters, whatever scheme typed them. */
-    private const val NAMESPACE = "pinyin"
+    private const val NAMESPACE = PinyinLearning.NAMESPACE
 
     private const val LIMIT = 12
 
@@ -129,12 +129,6 @@ object PinyinComposer : Composer {
 
     /** How the composing region draws each stroke digit. */
     private const val STROKE_GLYPHS = "一丨丿丶乙"
-
-    /** A phrase pieced together pick by pick is learned up to this many syllables. */
-    private const val PHRASE_SYLLABLES = 4
-
-    /** ...or up to this many, where every pick was a single character. */
-    private const val PHRASE_SINGLES = 6
 
     /** Longest context suffix [predictions] looks a follower up for. */
     private const val PREDICT_CONTEXT = 4
@@ -263,24 +257,21 @@ object PinyinComposer : Composer {
         val b = buffer.lowercase()
         val cand = ranked(b).getOrNull(index) ?: return
         if (cand.special) {
-            run = null
+            PinyinLearning.interrupt()
             return
         }
+        val cut = cand.consumed.coerceIn(0, b.length)
         // Learned as the decoder found it, not as Traditional output drew it:
         // the decoder looks picks up by its own words.
-        CjkLearning.learn(NAMESPACE, cand.reading, cand.source)
-        val current = run?.takeIf { it.rest == b }
-        val previous = current?.parts?.lastOrNull() ?: contextWord()
-        if (previous != null) CjkLearning.learnPair(NAMESPACE, previous, cand.source)
-        val rest = remainderAfterCommit(b.substring(cand.consumed.coerceIn(0, b.length)))
-        val parts = current?.parts.orEmpty() + cand.source
-        val reading = (current?.reading ?: "") + cand.reading
-        if (rest.isNotEmpty()) {
-            run = Run(rest, parts, reading)
-            return
-        }
-        run = null
-        learnPhrase(parts, reading)
+        val pick = PinyinLearning.Pick(
+            buffer = b,
+            keys = rowSlipsRead(b.substring(0, cut).substringBefore(STROKE_MARK)),
+            rest = remainderAfterCommit(b.substring(cut)),
+            reading = cand.reading,
+            word = cand.source,
+            written = cand.text,
+        )
+        PinyinLearning.picked(pick) { keys, history -> decode(keys, null, history)?.firstOrNull()?.text }
     }
 
     /**
@@ -299,41 +290,11 @@ object PinyinComposer : Composer {
         val syllables = syllablesOf(b)
         val reading = syllables.joinToString("")
         if (reading != b.replace("'", "") || syllables.size != word.codePointCount(0, word.length)) return
-        val previous = contextWord()
+        val previous = PinyinLearning.contextWord()
         CjkLearning.learn(NAMESPACE, reading, word)
         if (previous != null) CjkLearning.learnPair(NAMESPACE, previous, word)
-        run = null
+        PinyinLearning.interrupt()
     }
-
-    /**
-     * One buffer committed a pick at a time: what is left of it, and what the
-     * picks so far wrote and read. Main-thread state, like the service's own
-     * composing buffer; a pick for any other buffer starts afresh.
-     */
-    private class Run(val rest: String, val parts: List<String>, val reading: String)
-
-    @Volatile
-    private var run: Run? = null
-
-    /**
-     * A buffer committed in two picks or more is a phrase the decoder did not
-     * offer whole: learned as one word, so it does next time — 我的妈妈 for
-     * `wdmm` once it has been picked as 我的 + 妈妈. Kept short, the way
-     * libime keeps it (four syllables, or single characters), and skipped
-     * where the word pairs already join every pick to the next, since the
-     * decoder will find that reading on its own.
-     */
-    private fun learnPhrase(parts: List<String>, reading: String) {
-        if (parts.size < 2) return
-        val text = parts.joinToString("")
-        val syllables = text.codePointCount(0, text.length)
-        val singles = parts.all { it.codePointCount(0, it.length) == 1 }
-        if (syllables > (if (singles) PHRASE_SINGLES else PHRASE_SYLLABLES)) return
-        val pairs = CjkDictionaries.pinyinNgrams
-        if (!pairs.isEmpty && parts.zipWithNext().all { (a, b) -> pairs.bigram(a, b) > 0 }) return
-        CjkLearning.learn(NAMESPACE, reading, text)
-    }
-
 
     private fun doublePinyinTable(): DoublePinyin.Table? {
         val scheme = CjkConfig.doublePinyin
@@ -477,7 +438,7 @@ object PinyinComposer : Composer {
         if (cut >= 0) return filtered(buffer, cut)
         val slips = rowSlipsRead(buffer)
         if (slips != buffer) return ranked(slips)
-        val context = contextWord()
+        val context = PinyinLearning.contextWord()
         val base = cache.get(if (context == null) buffer else buffer + '\u0000' + context) { rank(buffer, context) }
         val extra = if (CjkConfig.pinyinShortcuts) PinyinShortcuts.expand(buffer) else emptyList()
         if (extra.isEmpty()) return base
@@ -536,21 +497,11 @@ object PinyinComposer : Composer {
     }
 
     /**
-     * The word before the caret the decoder scores the buffer after: the
-     * longest stretch of [CjkContext.before] the word pairs or the user's own
-     * pairs know. Null at the start of a sentence, and with neither loaded.
+     * What the decoder makes of [buffer] after [context], going by [history].
+     * Null when nothing in it segments yet, or it is longer than anyone types
+     * before committing.
      */
-    private fun contextWord(): String? {
-        val before = CjkContext.before
-        if (before.isEmpty()) return null
-        val ngrams = CjkDictionaries.pinyinNgrams
-        val pairs = CjkLearning.store?.pairsFor(NAMESPACE).orEmpty()
-        if (ngrams.isEmpty && pairs.isEmpty()) return null
-        return CjkContext.previousWord(before) { ngrams.unigram(it) > 0 || it in pairs }
-    }
-
-    private fun rank(buffer: String, context: String?): List<Cand> {
-        val dict = CjkDictionaries.pinyin
+    private fun decode(buffer: String, context: String?, history: Lattice.UserData?): List<Lattice.Cand>? {
         val graph: Lattice.Graph?
         val stitch: Int
         if (doublePinyinTable() != null) {
@@ -572,24 +523,27 @@ object PinyinComposer : Composer {
                 0
             }
         }
-        if (graph == null) {
-            // Nothing segments yet, or the buffer is longer than anyone types
-            // before committing: fall back to plain prefix lookup, which cannot
-            // offer a prefix commit but always answers.
-            return dict.candidates(buffer, LOOKUP_LIMIT)
-                .flatMap { word -> HanVariant.traditionalForms(word).map { Cand(it, buffer.length, buffer, word) } }
-                .distinctBy { it.text }
-        }
+        if (graph == null) return null
         val opts = Lattice.Opts(limit = LOOKUP_LIMIT, stitch = stitch, coverageOrder = true, hanLevels = true)
-        val decoded = Lattice.decode(
+        return Lattice.decode(
             graph,
-            dict,
+            CjkDictionaries.pinyin,
             CjkDictionaries.pinyinNgrams,
             opts,
-            CjkLearning.userData(NAMESPACE),
+            history,
             Lattice.UserScope.ALL,
             context,
         )
+    }
+
+    private fun rank(buffer: String, context: String?): List<Cand> {
+        // Nothing to decode: fall back to plain prefix lookup, which cannot
+        // offer a prefix commit but always answers.
+        val found = decode(buffer, context, CjkLearning.userData(NAMESPACE))
+            ?: return CjkDictionaries.pinyin.candidates(buffer, LOOKUP_LIMIT)
+                .flatMap { word -> HanVariant.traditionalForms(word).map { Cand(it, buffer.length, buffer, word) } }
+                .distinctBy { it.text }
+        val decoded = found
             .flatMap { c -> HanVariant.traditionalForms(c.text).map { Cand(it, c.consumed, c.reading, c.text) } }
             // Converting to Traditional can merge two Simplified words onto one
             // form, so de-duplicate after the conversion rather than before it.
