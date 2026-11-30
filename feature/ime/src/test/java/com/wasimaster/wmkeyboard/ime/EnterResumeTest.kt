@@ -42,7 +42,7 @@ class EnterResumeTest {
     /** A field the keyboard types into, and the EditorInfo it declares. */
     private class EnterKeyboard(
         private val editor: InputConnection,
-        private val info: EditorInfo,
+        var info: EditorInfo,
     ) : WMKeyboardService() {
         init { attachBaseContext(RuntimeEnvironment.getApplication()) }
         override fun getCurrentInputConnection(): InputConnection = editor
@@ -151,6 +151,36 @@ class EnterResumeTest {
 
         pressEnter(service)
         caretSettles(service, at = 5)
+        caretSettles(service, at = 5)
+
+        assertEquals("hello", service.uiState.value.composingPreview)
+    }
+
+    @Test
+    fun `the block stays in the field enter was pressed in`() {
+        // Enter in a browser's bar with nothing composing is answered by no
+        // caret update at all, so the first one is the next field's (#413).
+        val editor = RecordingEditor(initial = "hello")
+        val service = keyboardOn(editor)
+
+        pressEnter(service)
+        service.info = EditorInfo().also {
+            it.packageName = "com.example.other"
+            it.fieldId = 7
+            it.inputType = InputType.TYPE_CLASS_TEXT
+        }
+        caretSettles(service, at = 5)
+
+        assertEquals("hello", service.uiState.value.composingPreview)
+    }
+
+    @Test
+    fun `the block runs out when no update answers the enter`() {
+        val editor = RecordingEditor(initial = "hello")
+        val service = keyboardOn(editor)
+
+        pressEnter(service)
+        ShadowSystemClock.advanceBy(Duration.ofSeconds(10))
         caretSettles(service, at = 5)
 
         assertEquals("hello", service.uiState.value.composingPreview)

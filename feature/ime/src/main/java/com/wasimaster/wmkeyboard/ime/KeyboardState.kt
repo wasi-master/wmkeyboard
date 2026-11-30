@@ -4287,6 +4287,7 @@ data class KeyboardUiState(
      * by the editor. Nothing has been typed in front of it, so any word on the
      * strip is a sentence opener predicted before the first keystroke, and the
      * bar only rests on those when "Suggestion strip always visible" is on.
+     * Off while the strip is about the word right after the caret.
      */
     val caretAtFieldStart: Boolean = false,
     /**

@@ -2888,9 +2888,36 @@ open class WMKeyboardService : InputMethodService() {
      * again, over and over.
      *
      * One-shot: spent by the first caret update after the enter, and cleared by
-     * any other key ([onKey]) in case the field reports nothing at all.
+     * any other key ([onKey]) in case the field reports nothing at all. It is
+     * about the field enter was pressed in, and not for long ([enterJustHere]).
      */
     private var wordEndedByEnter = false
+
+    /** The field [wordEndedByEnter], or a pick without a space after it, was about. */
+    private var wordEndedIn: AskedField? = null
+
+    /** When [wordEndedByEnter] was set. */
+    private var wordEndedAt = 0L
+
+    /** Enter ended the word: the caret update it causes must not re-arm it as composing (#236). */
+    private fun markEndedByEnter() {
+        wordEndedByEnter = true
+        wordEndedIn = currentInputEditorInfo.askedField()
+        wordEndedAt = SystemClock.uptimeMillis()
+    }
+
+    /**
+     * Whether a caret update can still be the answer to the enter that set
+     * [wordEndedByEnter]. With nothing composing, enter in a search box
+     * changes neither the text nor the caret, so no update answers it. The
+     * mark then waited for the next caret there was, and often that was the
+     * one read as the next field opened: a browser's bar, then the page's
+     * search box. That field started with no words on the strip, no word to
+     * take up, and no snippet chip (#413).
+     */
+    private fun enterJustHere(): Boolean =
+        wordEndedIn == currentInputEditorInfo.askedField() &&
+            SystemClock.uptimeMillis() - wordEndedAt < ENTER_ANSWER_MS
 
     /**
      * A strip pick that left the caret on the end of its word (#1285): no
@@ -4136,7 +4163,8 @@ open class WMKeyboardService : InputMethodService() {
     private fun publishSelectedWordSuggestions(selStart: Int, selEnd: Int) {
         val engine = suggestionEngine ?: return
         val state = _uiState.value
-        if (!state.allowsTypingIntelligence || !state.settings.suggestions) return
+        // Wherever a caret in a word is answered, a browser's bar included.
+        if (!state.resumesWords || !state.settings.suggestions) return
         if (state.composer.isTransliterating || state.composer.isConversion) return
         if (state.captureTarget() != null || state.panel != PanelMode.NONE) return
         if (selEnd - selStart !in 1..MAX_SELECTED_WORD) return
@@ -4144,9 +4172,21 @@ open class WMKeyboardService : InputMethodService() {
         val selected = runCatching { ic.getSelectedText(0)?.toString() }.getOrNull() ?: return
         if (selected.length != selEnd - selStart || !selectedIsOneWord(selected)) return
         if (!selected.any { it.isLetter() }) return
+        if (state.fieldKind == FieldKind.URI && selectedInAddress(ic, selected)) return
         val caret = CaretWord(selected, "", selStart)
         caretWord = caret
         publishCaretWordSuggestions(engine, caret)
+    }
+
+    /**
+     * Whether [selected] is an address or a piece of one, as the page a
+     * browser's bar shows is ([caretAtAddress] for a highlight). A field that
+     * will not say what is around it counts as one.
+     */
+    private fun selectedInAddress(ic: InputConnection, selected: String): Boolean {
+        val before = runCatching { ic.getTextBeforeCursor(AddressToken.LOOKBACK, 0) }.getOrNull() ?: return true
+        val after = runCatching { ic.getTextAfterCursor(ADDRESS_AFTER_LOOKAHEAD, 0) }.getOrNull() ?: return true
+        return AddressToken.caretIn("$before$selected", after)
     }
 
     /**
@@ -21262,13 +21302,17 @@ open class WMKeyboardService : InputMethodService() {
         // [wordEndedByEnter], which this spends.
         if (wordEndedByEnter) {
             wordEndedByEnter = false
-            refreshSmartSuggestion()
-            return
+            if (enterJustHere()) {
+                refreshSmartSuggestion()
+                return
+            }
         }
         // And for the caret settling at the end of a word just picked off the
-        // strip with no space after it. See [wordEndedByPick].
-        if (wordEndedByPick || (newSelStart == pickEndCaret && composing.isEmpty())) {
-            wordEndedByPick = false
+        // strip with no space after it. See [wordEndedByPick]. Only in the
+        // field of the pick: another one's caret at the same offset is not it.
+        val afterPick = wordEndedByPick || (newSelStart == pickEndCaret && composing.isEmpty())
+        wordEndedByPick = false
+        if (afterPick && wordEndedIn == currentInputEditorInfo.askedField()) {
             pickEndCaret = newSelStart
             refreshSmartSuggestion()
             return
@@ -22998,7 +23042,7 @@ open class WMKeyboardService : InputMethodService() {
         // The word is over, however this key ends up reaching the field. What
         // follows hands the field to the app, so the caret update that comes
         // back must not re-compose the word this just finished (#236).
-        wordEndedByEnter = true
+        markEndedByEnter()
         // Same as the spacebar: a newline typed at a caret parked inside an
         // expansion would break the text the snippet just inserted.
         if (swallowTerminatorAfterCommit) {
@@ -23203,7 +23247,7 @@ open class WMKeyboardService : InputMethodService() {
         )
         // Same as [onEnter]: the break ends the word, so the caret update it
         // causes must not re-arm it as composing (#236).
-        wordEndedByEnter = true
+        markEndedByEnter()
         if (swallowTerminatorAfterCommit) {
             swallowTerminatorAfterCommit = false
             return
@@ -34773,6 +34817,8 @@ open class WMKeyboardService : InputMethodService() {
             publishCaretWordSuggestions(engine, caret, nativeLanguageOf(state, caret.word))
             return
         }
+        // Openers again, once the word in front of the caret is gone.
+        if (typed.isEmpty() && expectedSelStart == 0 && expectedSelEnd == 0) trackCaretAtFieldStart(0, 0)
 
         // The caret right after digits typed on their own: the numbers the
         // user typed before that start with them (#431).
@@ -35499,6 +35545,9 @@ open class WMKeyboardService : InputMethodService() {
             _uiState.update {
                 it.copy(
                     stripOffers = it.stripOffers.copy(glideSearchChip = searchChip),
+                    // In front of the field's first word these are about that
+                    // word, not openers for the toolbar to cover (#413).
+                    caretAtFieldStart = false,
                     suggestions = results,
                     newWords = newWords,
                     stripTyped = null,
@@ -36414,6 +36463,7 @@ open class WMKeyboardService : InputMethodService() {
         }
         ic.commitText(lead + committed + tail, pickCaretOffset(spaced))
         wordEndedByPick = tail.isEmpty() && !spaced
+        wordEndedIn = currentInputEditorInfo.askedField()
         // That space is the keyboard's, so a mark typed next takes it back and
         // hugs the word — "word:" and not "word :" (issue #34). Same one-shot a
         // glide's space gets, and it needs the same guard: without it the
@@ -36614,6 +36664,7 @@ open class WMKeyboardService : InputMethodService() {
     /** Arms the one-shot that goes with the space [spacing] typed or held back. */
     private fun armSplicedPickSpace(spacing: PickSpacing) {
         wordEndedByPick = spacing.tail.isEmpty() && spacing.caretOffset == 1
+        wordEndedIn = currentInputEditorInfo.askedField()
         when {
             spacing.tail.isNotEmpty() -> {
                 pendingWordSpace = true
@@ -71900,6 +71951,9 @@ open class WMKeyboardService : InputMethodService() {
 
         /** Characters [textForAddress] reads past the caret for the rest of an address it sits in. */
         private const val ADDRESS_AFTER_LOOKAHEAD = 128
+
+        /** How long after enter a caret update may still be its answer, an app slow to send included. */
+        private const val ENTER_ANSWER_MS = 5_000L
 
         /**
          * Floor for the handwriting recognition pause in Bengali. Its
