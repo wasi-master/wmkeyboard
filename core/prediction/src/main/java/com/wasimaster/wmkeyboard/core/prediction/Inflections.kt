@@ -119,7 +119,9 @@ internal object Inflections {
      * *cast* and *trip*.
      *
      * Where stress decides whether a longer verb doubles its consonant
-     * (*admit*, but *visit*), the list's commoner spelling wins.
+     * (*admit*, but *visit*), the list's commoner spelling wins. The rarer
+     * one (*begining*) is then the same verb's, so it does not turn the form
+     * down unless a verb in `-e` could own it.
      */
     private fun participleOf(stem: String, count: (String) -> Int): String? {
         if (stem.length < MIN_STEM || !lettersOnly(stem)) return null
@@ -151,7 +153,8 @@ internal object Inflections {
         }
         if (!irregular && !listed(past)) return null
         val taken = when {
-            form != plain && listed(plain) -> true
+            form != plain && listed(plain) &&
+                (!doubles || mustDouble(stem) || listed(stem + "e")) -> true
             doubles -> !irregular && listed(stem + last)
             last != 'e' -> listed(stem + "e") ||
                 undoubled(stem)?.let { mustDouble(it) && count(it) > count(stem) } == true
