@@ -153,10 +153,12 @@ import com.wasimaster.wmkeyboard.ime.ImageSearchUi
 import com.wasimaster.wmkeyboard.ime.FocusRegion
 import com.wasimaster.wmkeyboard.ime.KeyboardUiState
 import com.wasimaster.wmkeyboard.ime.PanelMode
+import com.wasimaster.wmkeyboard.ime.MediaLanding
 import com.wasimaster.wmkeyboard.ime.MediaUi
 import com.wasimaster.wmkeyboard.ime.R
 import com.wasimaster.wmkeyboard.ime.SearchTab
 import com.wasimaster.wmkeyboard.ime.WebSearchUi
+import com.wasimaster.wmkeyboard.ime.mediaHome
 import com.wasimaster.wmkeyboard.ime.ui.kit.PanelField
 import com.wasimaster.wmkeyboard.ime.ui.kit.PanelFieldButton
 import com.wasimaster.wmkeyboard.ime.ui.kit.PanelMetrics
@@ -865,7 +867,8 @@ private fun PanelSpinner() {
 
 // ---- GIF & sticker panels ----
 
-// GIF/sticker picker: trending on open, live search from the search bar,
+// GIF/sticker picker: trending on open unless it is turned off (MediaLanding),
+// live search from the search bar,
 // animated previews, tap to download & commit into the editor. With
 // several providers configured, either a chip per source or one
 // evenly-mixed grid, per the tool's settings.
@@ -1221,9 +1224,8 @@ internal fun GifPanel(
                     // category — and somewhere for the focus ring to sit when no
                     // category is on. The GIF panel's own lists lead it (#597):
                     // favourites once there are any, recent when turned on.
-                    val entries = gifCollectionChips(state, stickers) + listOf(
-                        MediaCategory(term = "", labelRes = R.string.ime_media_category_trending_label),
-                    ) + state.mediaCategories
+                    val entries = gifCollectionChips(state, stickers) +
+                        listOfNotNull(unsearchedChip(state, stickers)) + state.mediaCategories
                     PanelFocusTarget(
                         panel = state.panel,
                         region = FocusRegion.CATEGORIES,
@@ -1293,6 +1295,7 @@ internal fun GifPanel(
                                 query = ui.query,
                                 stickers = stickers,
                                 onOpenRoute = onOpenRoute,
+                                onOpenSettings = { onOpenToolSettings(tool) },
                             )
                         } else {
                             // Dimmed rather than removed when the field can't take
@@ -1377,10 +1380,25 @@ internal fun gifCollectionChips(state: KeyboardUiState, stickers: Boolean): List
     if (state.gifFavouriteIds.isNotEmpty() || state.mediaCategory == MediaCategories.FAVOURITES) {
         chips += MediaCategory(term = MediaCategories.FAVOURITES, labelRes = R.string.ime_gif_favourites_label)
     }
-    if (state.settings.gif.recentGifs) {
+    // Also where the panel opens on it with the list off, which the grid then says.
+    if (state.settings.gif.recentGifs || state.mediaHome() == MediaCategories.RECENT) {
         chips += MediaCategory(term = MediaCategories.RECENT, labelRes = R.string.ime_gif_recent_label)
     }
     return chips
+}
+
+/**
+ * The chip for the grid with nothing searched for, with the blank term:
+ * Trending. With that turned off (#1660) it is All where the grid is packs on
+ * the phone, which always show, and there is no such chip for a provider.
+ */
+internal fun unsearchedChip(state: KeyboardUiState, stickers: Boolean): MediaCategory? {
+    if (MediaLanding.showsTrending(state.settings.gif.openOn)) {
+        return MediaCategory(term = "", labelRes = R.string.ime_media_category_trending_label)
+    }
+    val targets = gifTargets(state, stickers)
+    if (targets.isEmpty() || targets.any { !it.onDevice }) return null
+    return MediaCategory(term = "", labelRes = R.string.ime_sticker_pack_all_label)
 }
 
 /** The search bar's way into the GIF favourites, for when the category row is not drawn; lit while they show. */
@@ -1416,14 +1434,22 @@ private fun LocalStickerEmptyNotice(
     query: String,
     stickers: Boolean,
     onOpenRoute: (String) -> Unit,
+    onOpenSettings: () -> Unit,
 ) {
     when {
         !stickers && category == MediaCategories.FAVOURITES ->
             PanelNotice(stringResource(R.string.ime_gif_favourites_empty))
         !stickers && category == MediaCategories.RECENT ->
-            PanelNotice(stringResource(R.string.ime_gif_recent_empty))
+            RecentGifsEmptyNotice(state, onOpenSettings)
         !localGrid -> PanelNotice(
             when {
+                query.isBlank() && !MediaLanding.showsTrending(state.settings.gif.openOn) -> stringResource(
+                    when {
+                        stickers -> R.string.ime_sticker_home_empty
+                        category == MediaCategories.MEMES -> R.string.ime_meme_home_empty
+                        else -> R.string.ime_gif_home_empty
+                    },
+                )
                 query.isBlank() -> stringResource(R.string.ime_media_trending_empty)
                 stickers -> stringResource(R.string.ime_sticker_search_empty, query)
                 else -> stringResource(R.string.ime_gif_search_empty, query)
@@ -1440,6 +1466,24 @@ private fun LocalStickerEmptyNotice(
             stringResource(R.string.ime_sticker_pack_empty),
             actionLabel = stringResource(R.string.ime_sticker_manage_packs_action),
             onAction = { onOpenRoute(STICKER_PACKS_ROUTE) },
+        )
+    }
+}
+
+/**
+ * No recent GIFs. Where the panel opens on them (#1661) it says what to do,
+ * which is to turn the list on if it is off. Over the keys there is only room
+ * for the words.
+ */
+@Composable
+private fun RecentGifsEmptyNotice(state: KeyboardUiState, onOpenSettings: () -> Unit) {
+    when {
+        state.mediaHome() != MediaCategories.RECENT -> PanelNotice(stringResource(R.string.ime_gif_recent_empty))
+        state.settings.gif.recentGifs -> PanelNotice(stringResource(R.string.ime_gif_recent_home_empty))
+        else -> PanelNotice(
+            stringResource(R.string.ime_gif_recent_home_off),
+            actionLabel = stringResource(R.string.ime_open_settings_action).takeUnless { state.mediaSearchActive },
+            onAction = onOpenSettings,
         )
     }
 }
@@ -1557,8 +1601,8 @@ private fun GifCategoryChips(
             itemsIndexed(categories, key = { _, category -> category.term }) { index, category ->
                 ToolPanelChip(
                     categoryLabel(category),
-                    // Trending carries the blank term, so it is the active chip
-                    // exactly when no category is.
+                    // Trending, or All in its place, carries the blank term, so
+                    // it is the active chip exactly when no category is.
                     selected = category.term == selected.orEmpty(),
                     modifier = Modifier.focusRing(index == focused, shape),
                 ) { onSelect(category.term) }

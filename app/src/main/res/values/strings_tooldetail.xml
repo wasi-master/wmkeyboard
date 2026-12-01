@@ -773,10 +773,22 @@
     <string name="tooldetail_media_spacing_subtitle">The space around each GIF and sticker in the grid. This applies to both tools</string>
     <string name="tooldetail_media_spacing_info">The space around each GIF and each sticker in the grid. It applies to both tools. The default is 4 dp.</string>
     <string name="tooldetail_media_spacing_value" tools:ignore="PluralsCandidate">%1$d dp</string>
+    <!-- Choice: what the GIF and sticker panels show before anything is searched for. -->
+    <string name="tooldetail_media_open_on_title">Open on</string>
+    <string name="tooldetail_media_open_on_subtitle">What the GIF and sticker panels show before you search</string>
+    <string name="tooldetail_media_open_on_info">This applies to both tools. Emptying the search box also brings it back.\n\nWith Trending or Nothing, the panel still opens on your last search while Remember the last search is on. Recent GIFs always opens on your recent GIFs.\n\nWith Recent GIFs or Nothing, the Trending chip is hidden and no provider is asked for what is trending. The category chips are the built-in ones, and the Memes chip waits for a search. Your own stickers, dynamic stickers and offline GIFs still show.\n\nThere is no list of recent stickers. With Recent GIFs, the sticker panel opens as it does with Nothing, and does not go back to your last search.\n\nRecent GIFs needs the Recent GIFs setting on. The pictures in that list still load from the service they came from, unless a copy is on the phone. Data saving is asked first when the panel opens on them.</string>
+    <string name="tooldetail_media_open_on_trending">Trending</string>
+    <string name="tooldetail_media_open_on_trending_desc">What is popular now, loaded each time the panel opens</string>
+    <string name="tooldetail_media_open_on_recent">Recent GIFs</string>
+    <string name="tooldetail_media_open_on_recent_desc">The GIFs you sent last, if Recent GIFs is on. Stickers open with nothing</string>
+    <string name="tooldetail_media_open_on_nothing">Nothing</string>
+    <string name="tooldetail_media_open_on_nothing_desc">An empty panel that says to search</string>
     <!-- Toggle: whether the GIF and sticker panels reopen on the last search. -->
     <string name="tooldetail_media_remember_search_title">Remember the last search</string>
-    <string name="tooldetail_media_remember_search_subtitle">Open the panel on the search you left it on, instead of trending</string>
-    <string name="tooldetail_media_remember_search_info">On, closing the panel or moving to another text box keeps the search and the category chip you picked, and the panel opens on them next time. Off, the panel always opens on trending with no search typed. This applies to both tools.</string>
+    <string name="tooldetail_media_remember_search_subtitle">Open the panel on the search you left it on</string>
+    <!-- "Open on" and "Recent GIFs" are the names of a setting and of one of its choices. -->
+    <string name="tooldetail_media_remember_search_unused">Not used while Open on is set to Recent GIFs</string>
+    <string name="tooldetail_media_remember_search_info">On, closing the panel or moving to another text box keeps the search and the category chip you picked, and the panel opens on them next time. Off, the panel always opens on what you picked for Open on, with no search typed. This applies to both tools.</string>
     <string name="tooldetail_media_hide_header_title">Hide the search when you scroll</string>
     <string name="tooldetail_media_hide_header_subtitle">Scroll down to fold the search box and the chips away, and scroll up to bring them back</string>
     <string name="tooldetail_gif_collections_group">Favourites and recent</string>

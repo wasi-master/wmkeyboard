@@ -53,7 +53,7 @@ it.
 | [Sticker generator](/emoji/sticker-generator/#engines), AI Horde | `aihorde.net`, then the picture from the Horde's storage (`*.r2.cloudflarestorage.com`) | the prompt and negative prompt, size, seed, count and safety setting, and your Horde key or the anonymous one; then a status check every 4 seconds while it waits in the queue | only after you switch AI Horde on (it starts off), when you press Generate with it picked. Leaving the screen withdraws a queued request |
 | [Sticker generator](/emoji/sticker-generator/#engines), keyed services | `api.openai.com`, `generativelanguage.googleapis.com`, `api.x.ai`, `api.stability.ai`, `api.bfl.ai`, `external.api.recraft.ai`, `api.replicate.com`, `fal.run`, `api.together.ai`, `router.huggingface.co`, `api.cloudflare.com`, whichever you added; FLUX, Replicate and some others hand back a link to their own storage, which is fetched | the prompt in English, the negative prompt where the service reads one, size, seed, count, safety setting, the model name, and your key in a header | only after you add the service under Engines with your key, when you press Generate with it picked (or reached in **One at a time**). **Test** on its screen reads the model list or the account instead, and draws nothing |
 | [Sticker generator](/emoji/sticker-generator/#engines), your own server | the Automatic1111, Forge, SD.Next, ComfyUI or OpenAI-compatible address you entered | the same as the keyed services, plus a checkpoint name, and your key or `user:password` if you set one | only after you add the server under Engines, when you press Generate with it picked |
-| GIF search | `api.klipy.com`, `api.giphy.com`, and `gifcities.archive.org` with `web.archive.org` once GifCities is on | your search text, or nothing for the trending feed | immediately when you open the panel (trending), then live as you type |
+| GIF search | `api.klipy.com`, `api.giphy.com`, and `gifcities.archive.org` with `web.archive.org` once GifCities is on | your search text, or nothing for the trending feed | immediately when you open the panel (trending, unless [**Open on**](/emoji/gifs/#what-the-panel-opens-on) is **Recent GIFs** or **Nothing**), then live as you type |
 | Sticker search | same clients as GIF search | same | same |
 | [Saving a Wikimedia Commons GIF](/emoji/gifs/#saving-gifs-from-the-panel) to the offline GIFs | `upload.wikimedia.org` for the file, and `commons.wikimedia.org` for the author and licence of a favourite added before the keyboard kept them | the file's address, and for such a favourite its page number on Commons | when you choose **Add to offline GIFs**, or with **Add favourites to offline GIFs** on (it starts off), after you add a favourite, or later when you add another or open Favourites. Nothing is downloaded if the GIF is already on the phone, though its author and licence may still need looking up |
 | Reporting a GIF or sticker result | none of the app's own | nothing: it builds a mail draft naming the provider, your search term, and the result's id and URL | only when you tap Report in the long-press menu, and only your mail app sends it |
@@ -107,7 +107,11 @@ the generation and the text it ran on, and you read and send it, or don't.
 See [Reporting a result](/tools/ai/#reporting-a-result).
 
 Some rows need a note. GIF and sticker search fetch a
-trending feed the instant you open the panel, before you've typed anything.
+trending feed the instant you open the panel, before you've typed anything,
+unless **Open on** is set to **Recent GIFs** or **Nothing**. With **Nothing**,
+a search the panel was left on runs again as it opens, unless you turn off
+**Remember the last search**. Recent GIFs sends no search, but its pictures
+load from the service they came from.
 See [GIFs](/emoji/gifs/) for that behavior in full. Currency, weather and
 location are the tools that touch the network without you typing a query first.
 None sends anything you typed. Currency pulls a public rate table and

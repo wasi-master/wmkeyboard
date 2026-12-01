@@ -2945,6 +2945,9 @@ internal object SettingsRowIcons {
         put(R.string.typing_smart_two_for_sums_title) { Icons.Outlined.VerticalSplit }
         put(R.string.typing_smart_note_line_extras_title) { Icons.Outlined.FormatListNumbered }
 
+        // ---- GIFs and stickers ----
+        put(R.string.tooldetail_media_open_on_title) { Icons.Outlined.Home }
+
         // ---- Rows & bars ----
         put(R.string.rows_clip_write_row_title) { Icons.Outlined.EditNote }
 

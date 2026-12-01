@@ -1693,6 +1693,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
 - **GIF tool** — In-keyboard GIF search over Klipy and GIPHY with direct insert.
   - Two providers `uncommon` — Klipy (Tenor's replacement after Google retired that API) and GIPHY; 24 results per fetch.
     - Trending on open — An empty query returns each provider's trending feed rather than a blank grid
+    - Open on: Trending, Recent GIFs or Nothing, shared with stickers. Without Trending its chip goes, no provider is asked for anything before a search, and the category chips are the built-in ones (`MediaLanding`); packs on the phone still show (#1660, #1661)
     - Tabs or mixed — A chip per provider, or a round-robin interleave so no source dominates the top
   - Category chips `uncommon` — Provider categories when published, else 16 bundled GIF terms; capped at 24 chips.
     - Term and label are separate — Bundled chips translate with the app while the term sent to the provider stays English

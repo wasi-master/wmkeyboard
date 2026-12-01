@@ -4172,9 +4172,11 @@ data class GifSettings(
     val hideHeaderOnScroll: Boolean = false,
     /**
      * Reopening the GIF or sticker panel lands back on the last search and
-     * category it showed (#906). Off, each opening starts on trending.
+     * category it showed (#906). Off, each opening starts on [openOn].
      */
     val rememberSearch: Boolean = true,
+    /** What the panels open on with no search to go back to; see [MediaOpenOn] (#1660, #1661). */
+    val openOn: MediaOpenOn = MediaOpenOn.TRENDING,
     /**
      * A Recent chip on the GIF panel, listing the GIFs sent last (#597). Off
      * by default: it keeps a record of what was sent, which nobody asked for
@@ -18157,6 +18159,7 @@ class SettingsRepository(private val context: Context) {
             gridSpacing = p[MEDIA_GRID_SPACING]?.coerceIn(MediaGridSpacingRange) ?: defaults.gif.gridSpacing,
             hideHeaderOnScroll = p[MEDIA_HIDE_HEADER_ON_SCROLL] ?: defaults.gif.hideHeaderOnScroll,
             rememberSearch = p[MEDIA_REMEMBER_SEARCH] ?: defaults.gif.rememberSearch,
+            openOn = MediaOpenOnPrefs.openOn(p) ?: defaults.gif.openOn,
             recentGifs = p[GIF_RECENT] ?: defaults.gif.recentGifs,
             klipyMemes = p[GIF_KLIPY_MEMES] ?: defaults.gif.klipyMemes,
             favouritesOffline = p[GIF_FAVOURITES_OFFLINE] ?: defaults.gif.favouritesOffline,
@@ -29373,6 +29376,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setMediaRememberSearch(value: Boolean) =
         editPrefs { it[MEDIA_REMEMBER_SEARCH] = value }
+
+    suspend fun setMediaOpenOn(value: MediaOpenOn) =
+        editPrefs { MediaOpenOnPrefs.setOpenOn(it, value) }
 
     suspend fun setRecentGifs(value: Boolean) =
         editPrefs { it[GIF_RECENT] = value }

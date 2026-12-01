@@ -266,6 +266,14 @@
     <string name="ime_gif_recent_label">Recent</string>
     <string name="ime_gif_favourites_empty">No favourites yet. Long-press a GIF to add it.</string>
     <string name="ime_gif_recent_empty">The GIFs you send show here.</string>
+    <!-- Shown when the GIF panel opens on the Recent GIFs list, and the list is empty. -->
+    <string name="ime_gif_recent_home_empty">No recent GIFs yet. Search for a GIF and send it, and it shows here.</string>
+    <!-- The same, when the Recent GIFs setting is off. "Recent GIFs" is the name of that setting. -->
+    <string name="ime_gif_recent_home_off">Recent GIFs is off, so there is nothing to show. Turn it on in the settings for this tool, or search for a GIF.</string>
+    <!-- The empty panel before a search, when the Trending view is turned off. -->
+    <string name="ime_gif_home_empty">Search to find GIFs.</string>
+    <string name="ime_sticker_home_empty">Search to find stickers.</string>
+    <string name="ime_meme_home_empty">Search to find memes.</string>
     <string name="ime_gif_favourite_add_action">Add to favourites</string>
     <string name="ime_gif_favourite_remove_action">Remove from favourites</string>
     <string name="ime_gif_offline_add_action">Add to offline GIFs</string>

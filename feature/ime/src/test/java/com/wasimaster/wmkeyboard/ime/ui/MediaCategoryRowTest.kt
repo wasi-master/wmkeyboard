@@ -2,12 +2,18 @@ package com.wasimaster.wmkeyboard.ime.ui
 
 import com.wasimaster.wmkeyboard.core.layout.Key
 import com.wasimaster.wmkeyboard.core.layout.KeyboardLayout
+import com.wasimaster.wmkeyboard.core.settings.GifSettings
 import com.wasimaster.wmkeyboard.core.settings.KeyboardSettings
+import com.wasimaster.wmkeyboard.core.settings.MediaOpenOn
+import com.wasimaster.wmkeyboard.core.tools.MediaCategories
 import com.wasimaster.wmkeyboard.core.tools.MediaCategory
 import com.wasimaster.wmkeyboard.ime.KeyboardUiState
 import com.wasimaster.wmkeyboard.ime.LayoutSet
 import com.wasimaster.wmkeyboard.ime.PanelMode
+import com.wasimaster.wmkeyboard.ime.R
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -100,5 +106,27 @@ class MediaCategoryRowTest {
     fun `hides on a short panel but not in full bleed`() {
         assertFalse(shows(state(set = short)))
         assertTrue(shows(state(set = short), fullBleed = true))
+    }
+
+    private fun opensOn(openOn: MediaOpenOn, recentGifs: Boolean = false) = state().let {
+        it.copy(settings = it.settings.copy(gif = GifSettings(openOn = openOn, recentGifs = recentGifs)))
+    }
+
+    @Test
+    fun `trending has its chip until it is turned off`() {
+        // No GIF pack is on the phone here, so without Trending there is no All either.
+        assertEquals(R.string.ime_media_category_trending_label, unsearchedChip(state(), stickers = false)?.labelRes)
+        assertNull(unsearchedChip(opensOn(MediaOpenOn.RECENT_GIFS), stickers = false))
+        assertNull(unsearchedChip(opensOn(MediaOpenOn.NOTHING), stickers = false))
+    }
+
+    @Test
+    fun `recent has a chip when it is on, or when the panel opens on it`() {
+        fun chips(state: KeyboardUiState) = gifCollectionChips(state, stickers = false).map { it.term }
+        val recent = listOf(MediaCategories.RECENT)
+        assertEquals(emptyList<String>(), chips(state()))
+        assertEquals(emptyList<String>(), chips(opensOn(MediaOpenOn.NOTHING)))
+        assertEquals(recent, chips(opensOn(MediaOpenOn.TRENDING, recentGifs = true)))
+        assertEquals(recent, chips(opensOn(MediaOpenOn.RECENT_GIFS)))
     }
 }

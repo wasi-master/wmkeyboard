@@ -4503,13 +4503,18 @@ open class WMKeyboardService : InputMethodService() {
      * it rather than on trending. In-memory on purpose: a query is session
      * ephemera, not a setting. See [stashMediaSearch].
      */
-    private data class MediaSearchMemory(val query: String = "", val category: String? = null)
-    private var savedGifSearch = MediaSearchMemory()
-    private var savedStickerSearch = MediaSearchMemory()
+    private var savedGifSearch = MediaSpot()
+    private var savedStickerSearch = MediaSpot()
 
     /** Saves [state]'s query for whichever media panel it is showing. */
     private fun stashMediaSearch(state: KeyboardUiState) {
-        val memory = MediaSearchMemory(state.mediaQuery, state.mediaCategory)
+        val home = state.mediaHome()
+        val memory = if (home != null && state.mediaCategory == home) {
+            // Where the panel opens anyway, not a chip anyone picked.
+            MediaSpot()
+        } else {
+            MediaSpot(state.mediaQuery, state.mediaCategory)
+        }
         when (state.panel) {
             PanelMode.GIF -> savedGifSearch = memory
             PanelMode.STICKER -> savedStickerSearch = memory
@@ -4518,14 +4523,21 @@ open class WMKeyboardService : InputMethodService() {
     }
 
     /**
-     * The stashed search to restore when [panel] opens; nothing, so trending,
-     * when the user asked for the panels to open fresh (#906).
+     * What [panel] opens on: the stashed search, unless the user asked for the
+     * panels to open fresh (#906), or what [MediaLanding] has in its place.
      */
-    private fun savedMediaSearch(panel: PanelMode): MediaSearchMemory = when {
-        !_uiState.value.settings.gif.rememberSearch -> MediaSearchMemory()
-        panel == PanelMode.GIF -> savedGifSearch
-        panel == PanelMode.STICKER -> savedStickerSearch
-        else -> MediaSearchMemory()
+    private fun savedMediaSearch(panel: PanelMode): MediaSpot {
+        val state = _uiState.value
+        val sticker = panel == PanelMode.STICKER
+        if (!sticker && panel != PanelMode.GIF) return MediaSpot()
+        val gif = state.settings.gif
+        return MediaLanding.opening(
+            openOn = gif.openOn,
+            sticker = sticker,
+            secure = state.secureField,
+            kept = if (!gif.rememberSearch) MediaSpot() else if (sticker) savedStickerSearch else savedGifSearch,
+            staged = (state.toolPrefill as? ToolPrefill.Gif)?.query,
+        )
     }
 
     /** The in-flight fetch of an animated emoji preview; one at a time. */
@@ -42552,7 +42564,7 @@ open class WMKeyboardService : InputMethodService() {
                 }
             }
             PanelMode.GIF, PanelMode.STICKER -> {
-                refreshMedia(_uiState.value.mediaQuery.trim())
+                refreshMedia(_uiState.value.mediaQuery.trim(), opening = true)
                 refreshMediaCategories()
             }
             // A "who is …" chip: the search runs as the panel opens. The
@@ -54679,7 +54691,8 @@ open class WMKeyboardService : InputMethodService() {
     /**
      * The clear button in the web/image, GIF and sticker search bars: drops
      * the kept results and the query, and hands the keys to the search box for
-     * a new search. GIF and sticker go back to trending (#907).
+     * a new search. GIF and sticker go back to trending (#907), or to what
+     * they open on without it.
      */
     fun onMediaQueryClear() {
         vibrate()
@@ -54778,10 +54791,12 @@ open class WMKeyboardService : InputMethodService() {
 
     /**
      * Fetches GIFs or stickers for [query] from every active provider
-     * (blank query = trending). [keepGrid] leaves the results there are up
-     * until the new ones replace them, so the grid keeps its place (#1650).
+     * (blank query = trending, where the panel shows it; see [MediaLanding]).
+     * [keepGrid] leaves the results there are up until the new ones replace
+     * them, so the grid keeps its place (#1650). [opening] is the panel coming
+     * up, rather than something pressed in it.
      */
-    private fun refreshMedia(query: String, keepGrid: Boolean = false) {
+    private fun refreshMedia(query: String, keepGrid: Boolean = false, opening: Boolean = false) {
         val state = _uiState.value
         val sticker = state.panel == PanelMode.STICKER
         if (!sticker && state.panel != PanelMode.GIF) return
@@ -54803,11 +54818,11 @@ open class WMKeyboardService : InputMethodService() {
         // (see updateQuery), so a blank one is the only one they see here.
         val collection = state.mediaCategory?.takeIf { !sticker && MediaCategories.isCollection(it) }
         if (collection != null) {
-            if (collection == MediaCategories.RECENT && !settings.gif.recentGifs) {
+            if (collection == MediaCategories.RECENT && !settings.gif.recentGifs && state.mediaHome() != collection) {
                 // Turned off since the panel last showed it: back to trending.
                 _uiState.update { it.copy(mediaCategory = null) }
             } else {
-                showGifCollection(collection)
+                showGifCollection(collection, opening)
                 return
             }
         }
@@ -54816,6 +54831,12 @@ open class WMKeyboardService : InputMethodService() {
             if (klipy == null) {
                 // KLIPY left the list, or the chip was turned off: back to the GIFs.
                 _uiState.update { it.copy(mediaCategory = null) }
+            } else if (MediaLanding.holdsBack(settings.gif.openOn, query, onDevice = false)) {
+                // A blank search asks for KLIPY's trending memes. The chip
+                // stays lit, so what is typed next searches the memes.
+                mediaFetchJob?.cancel()
+                setUi(MediaUi.Ready(emptyList(), ""))
+                return
             } else {
                 showMemes(klipy, query, settings, setUi)
                 return
@@ -54836,6 +54857,11 @@ open class WMKeyboardService : InputMethodService() {
             if (selected != state.mediaProvider) {
                 _uiState.update { it.copy(mediaDownload = it.mediaDownload.copy(mediaProvider = selected)) }
             }
+        }
+        // Before data saving, which has nothing to hold back here.
+        if (MediaLanding.holdsBack(settings.gif.openOn, query, targets)) {
+            showMediaHome(setUi)
+            return
         }
         // Data saving. Only the online providers count: the user's own sticker
         // packs and imported GIF packs are files on disk, and a panel that
@@ -54896,6 +54922,18 @@ open class WMKeyboardService : InputMethodService() {
                 },
             )
         }
+    }
+
+    /**
+     * Nothing is searched for, and Trending is off (#1660, #1661): back to the
+     * recent GIFs, or an empty grid that says to search. No provider is asked,
+     * and whatever was on its way is dropped.
+     */
+    private fun showMediaHome(setUi: (MediaUi) -> Unit) {
+        mediaFetchJob?.cancel()
+        val home = _uiState.value.mediaHome()
+        _uiState.update { it.copy(mediaCategory = home) }
+        if (home != null) showGifCollection(home) else setUi(MediaUi.Ready(emptyList(), ""))
     }
 
     /**
@@ -55027,6 +55065,10 @@ open class WMKeyboardService : InputMethodService() {
                 mediaDownload = it.mediaDownload.copy(mediaProvider = key),
                 mediaAction = null,
                 stickerPackId = null,
+                // Off the recent GIFs the panel opens on, or the packs on the
+                // phone could not be reached where there is no row of chips.
+                // A provider's grid goes straight back to them.
+                mediaCategory = it.mediaCategory?.takeUnless { lit -> lit == it.mediaHome() },
             ) }
         refreshMedia(_uiState.value.mediaQuery.trim())
         // Categories belong to a provider, so the row follows the chip.
@@ -55075,6 +55117,8 @@ open class WMKeyboardService : InputMethodService() {
         }
         _uiState.update { it.copy(mediaCategories = withMemesChip(MediaCategories.bundled(sticker), settings, sticker)) }
         mediaCategoryJob?.cancel()
+        // Not from [MediaCategoryCache] either: GIPHY's could be its trending searches.
+        if (!MediaLanding.asksForCategories(settings.gif.openOn, target)) return
         val panel = state.panel
         mediaCategoryJob = serviceScope.launch {
             // Imported packs change under the cache's day-long lifetime, and
@@ -55206,15 +55250,33 @@ open class WMKeyboardService : InputMethodService() {
      * Fills the GIF grid from the panel's own favourites or recent GIFs (#597).
      * A file read, so no spinner; the favourites then fetch any copies the
      * setting wants kept and do not have yet.
+     *
+     * A panel [opening] on its own Recent list asks data saving first, as it
+     * does for trending, because the pictures load from where they came from.
+     * The chip shows the list without asking, as it always has.
      */
-    private fun showGifCollection(term: String) {
+    private fun showGifCollection(term: String, opening: Boolean = false) {
         mediaFetchJob?.cancel()
         val panel = _uiState.value.panel
+        val recentOn = _uiState.value.settings.gif.recentGifs
+        val ownHome = opening && term == _uiState.value.mediaHome()
         mediaFetchJob = serviceScope.launch {
             val items = withContext(Dispatchers.IO) {
-                if (term == MediaCategories.FAVOURITES) gifCollections.favourites() else gifCollections.recents()
+                when {
+                    term == MediaCategories.FAVOURITES -> gifCollections.favourites()
+                    // Only where the panel opens on it, which says that it is off.
+                    !recentOn -> emptyList()
+                    else -> gifCollections.recents()
+                }
             }
             if (_uiState.value.panel != panel || _uiState.value.mediaCategory != term) return@launch
+            if (ownHome && items.any { !it.source.onDevice && !it.previewUrl.startsWith("file://") }) {
+                val decision = dataSaverStatus.decide(MeteredFeature.MEDIA_SEARCH)
+                if (decision != MeteredDecision.ALLOWED) {
+                    _uiState.update { it.copy(gif = MediaUi.Metered(canAllow = decision == MeteredDecision.ASK)) }
+                    return@launch
+                }
+            }
             _uiState.update { it.copy(gif = MediaUi.Ready(items, "")) }
             if (term == MediaCategories.FAVOURITES) saveFavouriteCopies()
         }

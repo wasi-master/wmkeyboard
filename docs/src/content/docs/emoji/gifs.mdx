@@ -18,7 +18,7 @@ The GIF tool searches KLIPY and GIPHY from a panel inside the keyboard, then sen
 
 ## Searching for a GIF
 
-Open the GIF tool and it fetches trending GIFs immediately, before you type anything. Close the panel or move to another text box and it keeps your search: it opens on that search next time, unless you turn off **Remember the last search**, which makes every opening start on trending. Start typing in the search box and results update live, 450ms after you stop. There's no Enter to press. While there's a query, an ✕ at the end of the search box empties it in one tap and brings trending back, with the keys still on the box for a new search. That's different from the [web and image search tools](/tools/search/), which wait for you to submit the query; GIF and sticker lookups are cheap enough on KLIPY and GIPHY to search as you type.
+Open the GIF tool and it fetches trending GIFs immediately, before you type anything. Close the panel or move to another text box and it keeps your search: it opens on that search next time, unless you turn off **Remember the last search**, which makes every opening start on trending. **Open on** changes trending to your recent GIFs or to nothing: see [What the panel opens on](#what-the-panel-opens-on). Start typing in the search box and results update live, 450ms after you stop. There's no Enter to press. While there's a query, an ✕ at the end of the search box empties it in one tap and brings trending back, with the keys still on the box for a new search. That's different from the [web and image search tools](/tools/search/), which wait for you to submit the query; GIF and sticker lookups are cheap enough on KLIPY and GIPHY to search as you type.
 
 Results are laid out as justified rows of animated previews rather than a fixed grid: every preview keeps its own aspect ratio and nothing is cropped, so squarish results sit three across and a pair of wide ones fills a row on its own. Every row reaches both sides of the panel, except a last row with too few results, which starts where the others do and is as tall as the row above it. If one tall result has a row to itself, it's centred and never taller than the grid is wide. **GIFs per row** sets how many share a row, from one to six, and **Gap between cells** the space around each one. The search box names where results come from. On KLIPY it reads "Search KLIPY" and on GIPHY "Search GIPHY", each with that service's small "Powered by" mark at its end, as both services ask of apps that use them. GIPHY's mark keeps its colours, so on a light theme it sits on its own small black plate. The same goes for the sticker panel.
 
@@ -27,6 +27,27 @@ Before you've typed anything, a scrollable row of category chips sits above the 
 Along the bottom sits the same row the [emoji panel](/emoji/picker/#switching-to-gifs-and-stickers) ends in: <KeyCap>ABC</KeyCap>, a switch to emoji, GIFs and stickers, space and backspace. The switch jumps straight to the emoji or sticker panel, and so does a sideways swipe across the results: right for emoji, left for stickers. <KeyCap>ABC</KeyCap> goes back to the keys. <SettingsPath path="Emoji / Emoji panel / Switch to GIFs and stickers" /> moves the switch next to the search box instead, or turns it off, and the row keeps its <KeyCap>ABC</KeyCap>, space and backspace either way. If you rearranged the emoji panel's bottom row, the GIF panel takes your row. The row steps aside while you type a search, since the keys come back under the panel then.
 
 The GIF panel is a [panel layout](/languages/custom-layouts/#panel-layouts) too, so you can lay it out yourself: <SettingsPath path="Tools / GIFs / Layout / Panel layout" />. The search box, the chips and the results are one component, **GIF search and results**, and every other cell is a key, so the panel can carry a different bottom row, a second row of keys, or the switch in a place of its own. Once you change it, it stops following the emoji panel. The panel is as tall as <SettingsPath path="Emoji / Emoji panel / Panel height" /> makes the emoji panel, so the three panels never change the keyboard's height between them.
+
+### What the panel opens on
+
+<SettingsPath path="Tools / GIFs / Layout / Open on" />
+
+**Open on** decides what the GIF and sticker panels show before you search, and after you empty the search box. Both tools share it.
+
+- **Trending** (the default) loads what is popular on your provider each time the panel opens.
+- **Recent GIFs** opens the GIF panel on the [GIFs you sent last](#favourites-and-recent-gifs). It needs **Recent GIFs** turned on. If that setting is off, or the list is still empty, the panel says so and what to do, and doesn't load anything else. There is no list of recent stickers, so the sticker panel opens as it does with **Nothing**.
+- **Nothing** opens an empty panel that says to search.
+
+**Remember the last search** still comes first with **Trending** and **Nothing**: if there is a search to go back to, the panel opens on it, and the search runs again. With **Recent GIFs** it isn't used, for GIFs or stickers, and its row is greyed out. What you chose for it is kept. A chip that opens the panel on a search, such as the one for "happy birthday", still opens it on that search.
+
+With **Recent GIFs** or **Nothing**, the **Trending** chip is gone and the keyboard never asks a provider for trending, not even ahead of time:
+
+- KLIPY, GIPHY, Wikimedia Commons, GifCities and providers from plugins aren't asked for anything until you search or tap a category.
+- The category chips are the built-in ones. The chips a provider publishes are fetched as the panel opens, and GIPHY's sticker chips are its trending searches.
+- The **Memes** chip stays, and waits for you to type.
+- Anything on the phone still shows: your own stickers, dynamic stickers and offline GIF packs. In the **Offline** grid, an **All** chip takes the place of Trending.
+
+Opening on **Recent GIFs** sends no search, but the pictures still load from the service they came from, as they do when you tap the Recent chip, unless a copy is on the phone or still in the picture cache. If any of them has no saved copy and [data saving](/privacy/data-saver/) is holding back GIFs, the panel asks or says so first. Tapping the Recent chip shows them without asking. In a password field, the panel opens on nothing instead.
 
 ### Favourites and recent GIFs
 
@@ -181,7 +202,8 @@ GIFs are part of the **Stickers, GIFs and emoji mixes** bundle on [Extensions](/
 | GIFs per row | 3 | A slider from 1 to 6: the most GIFs side by side in a row. Fewer makes each one bigger. A row of wide GIFs can hold fewer than this. The sticker tool has its own. |
 | Gap between cells | 4 dp | A slider from 0 to 12 dp: the space around each result. Shared with the sticker tool. |
 | Panel height | Same as keyboard | How much taller than the keyboard the emoji, GIF and sticker panels open, up to 400 dp more. The same setting as <SettingsPath path="Emoji / Emoji panel / Panel height" /> and the [bar on top of the panel](#making-the-panel-taller). |
-| Remember the last search | On | Reopening the panel lands on the search and category chip it was left on. Off, it always opens on trending. Shared with the sticker tool. |
+| Open on | Trending | What the panel shows before you search: **Trending**, **Recent GIFs** or **Nothing**. See [What the panel opens on](#what-the-panel-opens-on). Shared with the sticker tool. |
+| Remember the last search | On | Reopening the panel lands on the search and category chip it was left on. Off, it always opens on what **Open on** says. Not used while that is **Recent GIFs**. Shared with the sticker tool. |
 | Hide the search when you scroll | Off | Scrolling down folds the search box and the chips away, scrolling up brings them back. See [Hiding the search while you scroll](#hiding-the-search-while-you-scroll). Shared with the sticker tool. |
 | Recent GIFs | Off | A **Recent** chip with the last 48 GIFs you sent. Turning it off deletes the list. See [Favourites and recent GIFs](#favourites-and-recent-gifs). |
 | Keep favourites on the phone | Off | Saves a copy of each favourite, so it shows and sends with no connection. Turning it off deletes the copies and keeps the favourites. |
@@ -224,11 +246,11 @@ Expect the 1990s web rather than reaction GIFs: under construction signs, spinni
 ## Details & edge cases
 
 - **Not pinned to the toolbar by default on a phone.** The onboarding wizard turns the GIF tool on for every persona, but a phone's out-of-the-box pinned toolbar only holds Emoji, Clipboard and Settings, so GIF sits in the [toolbox](/tools/overview/) until you drag it onto the bar or open it from there. A tablet is the exception: its wider default bar pins GIF from the start.
-- **Trending, not random.** An empty search box always shows each provider's trending feed, not a blank grid, useful as a starting point before you type a query.
+- **Trending, not random.** By default an empty search box shows each provider's trending feed, not a blank grid, useful as a starting point before you type a query. [**Open on**](#what-the-panel-opens-on) turns it off.
 - **24 results per fetch, and you can change it.** That's the number each provider is asked for on a search or a trending call, and the **Results for each search** slider moves it anywhere from 6 to 48. In Mixed mode every provider is asked for that many and the merged grid is then cut back down to it, so the number is what the grid holds in total, not what each source contributes.
 - **Two of these rows never grow a restore button.** Settings you've moved off their shipped value normally pick up [a small restore button](/reference/settings/#putting-one-setting-back) next to the control. **Content filter** is the exception on this screen. It's drawn as a bare segmented row under a heading rather than as a full setting row, so there's nowhere for the button to sit. Put it back by picking High yourself. The provider list has **Reset to default** instead.
 - **No size cap on downloads.** Stickers cap the source file size. A GIF download has no maximum, so a very large or very long GIF still downloads in full before sending.
 - **Recently sent files are cached, not stored permanently.** Downloaded files are kept in a local cache, so re-picking the same GIF skips re-downloading it. The cache keeps only the 30 most recently touched files and deletes the rest, so it isn't a place to go looking for something you sent a while ago.
-- **Network use is opt-in and tool-scoped.** KLIPY and GIPHY are only contacted while the GIF panel is open: trending on open, live search as you type, and the download on tap. Nothing happens in the background. See [Network policy](/privacy/network/) for the full breakdown of what each online tool sends.
+- **Network use is opt-in and tool-scoped.** KLIPY and GIPHY are only contacted while the GIF panel is open: trending on open unless [**Open on**](#what-the-panel-opens-on) is set to something else, live search as you type, and the download on tap. Nothing happens in the background. See [Network policy](/privacy/network/) for the full breakdown of what each online tool sends.
 
 For custom sticker packs, long-press-to-save, and the Local tab, see [Stickers](/emoji/stickers/). For the toolbar and toolbox in general, see [The toolbar](/tools/overview/).
