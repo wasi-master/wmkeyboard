@@ -281,6 +281,7 @@
     <string name="ime_send_notify_done_body">The link is encrypted. Copy it and send it on.</string>
     <string name="ime_send_notify_done_copied">The link is on your clipboard.</string>
     <string name="ime_send_notify_copy_link">Copy link</string>
+    <string name="ime_send_copy_private">Your copies are private, so the link was not copied. Open the keyboard, then try again.</string>
     <string name="ime_send_notify_failed_title">%1$s did not upload</string>
     <string name="ime_send_notify_failed_body">Open the keyboard to try again.</string>
     <string name="ime_send_notify_received_title">%1$s saved</string>

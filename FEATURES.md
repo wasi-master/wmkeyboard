@@ -2632,6 +2632,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Blocked before first unlock and while the device is locked — History lives in credential-encrypted storage
     - Incognito pauses capture — Separate incognitoPausesClipboard setting, on by default
     - Incognito private clipboard (#392) — incognitoPrivateClipboard, off by default; keyboard copy/cut kept in memory (KeyboardClipboard), keyboard paste pastes it, forgotten when incognito ends
+    - Every tool's text copy goes through KeyboardClipboard, so it follows private copies; PrivateCopyPathsTest fails on a tool that writes text straight to the system clipboard. Send links copied before the keyboard runs check the settings first (copySendLink)
     - Copies made from a password field reach history untouched and never as a chip, unless sensitive clips are set to Never save it
 - **Sensitive clips and password hygiene** `RARE` — Two independent passes: at copy time and at paste time
   - Copy-time classification `RARE`

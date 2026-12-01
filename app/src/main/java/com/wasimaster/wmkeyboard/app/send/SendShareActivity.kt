@@ -1,9 +1,6 @@
 package com.wasimaster.wmkeyboard.app.send
 
 import com.wasimaster.wmkeyboard.app.share.AppShareSheet
-import android.content.ClipData
-import android.content.ClipboardManager
-import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -84,6 +81,7 @@ import com.wasimaster.wmkeyboard.core.settings.SettingsRepository
 import com.wasimaster.wmkeyboard.core.settings.ToolbarTool
 import com.wasimaster.wmkeyboard.core.tools.QrCodeGen
 import com.wasimaster.wmkeyboard.ime.kdeconnect.KdeConnectHub
+import com.wasimaster.wmkeyboard.ime.send.copySendLink
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -262,7 +260,7 @@ class SendShareActivity : ComponentActivity() {
                                         }
                                         if (send.keepHistory) withContext(Dispatchers.IO) { SendStore(File(filesDir, SendStore.DIR)).add(upload) }
                                         result = upload
-                                        copyText(context, upload.url)
+                                        copySendLink(context, upload.url)
                                         stage = Stage.DONE
                                     } catch (e: SendException) {
                                         error = getString(
@@ -354,7 +352,7 @@ class SendShareActivity : ComponentActivity() {
                     }
                     Spacer(Modifier.height(12.dp))
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                        OutlinedButton(onClick = { copyText(context, upload.url) }) { Text(stringResource(R.string.send_share_copy)) }
+                        OutlinedButton(onClick = { scope.launch { copySendLink(context, upload.url) } }) { Text(stringResource(R.string.send_share_copy)) }
                         Spacer(Modifier.width(8.dp))
                         OutlinedButton(onClick = {
                             val share = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, upload.url)
@@ -420,11 +418,6 @@ class SendShareActivity : ComponentActivity() {
             .writeTimeout(60, TimeUnit.SECONDS)
             .build(),
     )
-
-    private fun copyText(context: Context, text: String) {
-        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
-        runCatching { clipboard.setPrimaryClip(ClipData.newPlainText("Send link", text)) }
-    }
 
     @Suppress("DEPRECATION")
     private fun Intent.stream(): Uri? =

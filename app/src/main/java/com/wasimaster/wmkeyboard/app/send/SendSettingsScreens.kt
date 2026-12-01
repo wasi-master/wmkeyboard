@@ -1,7 +1,5 @@
 package com.wasimaster.wmkeyboard.app.send
 
-import android.content.ClipData
-import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -78,6 +76,7 @@ import com.wasimaster.wmkeyboard.core.settings.SettingsDefaults
 import com.wasimaster.wmkeyboard.core.settings.SettingsRepository
 import com.wasimaster.wmkeyboard.core.settings.ToolbarTool
 import com.wasimaster.wmkeyboard.ime.send.DirectWifi
+import com.wasimaster.wmkeyboard.ime.send.copySendLink
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -483,8 +482,10 @@ internal fun SendHistoryScreen(repository: SettingsRepository, settings: LiveSet
                 val left = ((upload.expiresAt - System.currentTimeMillis()) / 1000).coerceAtLeast(0)
                 val used = info[upload.id]
                 val copyLink = {
-                    copyText(context, upload.url)
-                    notice = context.getString(R.string.send_history_copied)
+                    scope.launch {
+                        if (copySendLink(context, upload.url)) notice = context.getString(R.string.send_history_copied)
+                    }
+                    Unit
                 }
                 val deleteUpload = {
                     scope.launch {
@@ -590,11 +591,6 @@ internal fun SendHistoryScreen(repository: SettingsRepository, settings: LiveSet
             }
         }
     }
-}
-
-private fun copyText(context: Context, text: String) {
-    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
-    runCatching { clipboard.setPrimaryClip(ClipData.newPlainText("Send link", text)) }
 }
 
 /** "2 days", "3 hr", "5 min": the largest unit that is not zero. */

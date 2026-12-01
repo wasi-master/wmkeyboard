@@ -1,8 +1,6 @@
 package com.wasimaster.wmkeyboard.app
 
 import android.app.ActivityManager
-import android.content.ClipData
-import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -13,6 +11,7 @@ import android.view.Gravity
 import android.view.WindowManager
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
+import android.widget.Toast
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
@@ -62,6 +61,8 @@ import com.wasimaster.wmkeyboard.core.settings.KeyboardSettings
 import com.wasimaster.wmkeyboard.core.settings.SettingsRepository
 import com.wasimaster.wmkeyboard.core.settings.ToolbarTool
 import com.wasimaster.wmkeyboard.ime.KeyboardAutomation
+import com.wasimaster.wmkeyboard.ime.KeyboardClipboard
+import com.wasimaster.wmkeyboard.ime.R as ImeR
 import com.wasimaster.wmkeyboard.ime.floating.ToolScreenContent
 import com.wasimaster.wmkeyboard.ime.floating.ToolScreenSession
 import com.wasimaster.wmkeyboard.ime.floating.ToolScreens
@@ -347,8 +348,11 @@ private fun ToolShortcutScreen(tool: ToolbarTool, onClose: () -> Unit) {
             TextButton(onClick = {
                 val text = field?.text?.toString().orEmpty()
                 if (text.isNotEmpty()) {
-                    context.getSystemService(ClipboardManager::class.java)
-                        ?.setPrimaryClip(ClipData.newPlainText(null, text))
+                    KeyboardClipboard.copy(context, text)
+                    // Android says so itself only for a copy it was given.
+                    if (KeyboardClipboard.isPrivate) {
+                        Toast.makeText(context, ImeR.string.ime_applet_copied, Toast.LENGTH_SHORT).show()
+                    }
                 }
             }) { Text(stringResource(CommonR.string.common_copy)) }
             TextButton(onClick = {

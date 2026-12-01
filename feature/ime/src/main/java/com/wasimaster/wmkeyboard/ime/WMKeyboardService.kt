@@ -9825,7 +9825,8 @@ open class WMKeyboardService : InputMethodService() {
      * A clip tapped in the box (#1265): pasted into the app's field while the
      * keyboard is up, as in the keyboard's own panel, and put on the
      * clipboard while it is down, for the app's own Paste. A picture or a
-     * file goes on as itself, a text clip as its text.
+     * file goes on as itself, a text clip as its text. While copies are
+     * private, the text is kept for the keyboard's paste keys instead.
      */
     private fun onAppletClip(item: com.wasimaster.wmkeyboard.core.clipboard.ClipItem) {
         if (!isClipboardAccessible()) return
@@ -9844,10 +9845,19 @@ open class WMKeyboardService : InputMethodService() {
                 ClipboardWriteGate.writeUri(this, shared, "image")
             }
             uri != null -> copyUriToSystemClipboard(Uri.parse(uri), item.fileName.orEmpty())
+            // Already in the history, so a private copy is only made the next paste.
+            KeyboardClipboard.holdForPaste(item.text) -> {
+                appletCopied(kept = true)
+                return
+            }
             else -> ClipboardWriteGate.writeText(this, item.text, null)
         }
-        // Android 13 and later say so themselves.
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+        appletCopied(kept = false)
+    }
+
+    /** "Copied", unless Android says so itself: from 13 on, but not of a copy [kept] private. */
+    private fun appletCopied(kept: Boolean) {
+        if (kept || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
             Toast.makeText(this, R.string.ime_applet_copied, Toast.LENGTH_SHORT).show()
         }
     }
@@ -10209,11 +10219,8 @@ open class WMKeyboardService : InputMethodService() {
             return
         }
         vibrate()
-        ClipboardWriteGate.writeText(this, text, null)
-        // Android 13 and later say so themselves.
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-            Toast.makeText(this, R.string.ime_applet_copied, Toast.LENGTH_SHORT).show()
-        }
+        KeyboardClipboard.copy(this, text)
+        appletCopied(kept = KeyboardClipboard.isPrivate)
     }
 
     /**
@@ -59010,7 +59017,7 @@ open class WMKeyboardService : InputMethodService() {
             },
             settings = { _uiState.value.settings.emoji.kaomoji },
             insertText = ::onTextArtTapped,
-            copyText = { text -> ClipboardWriteGate.writeText(this@WMKeyboardService, text, "kaomoji") },
+            copyText = { text -> KeyboardClipboard.copy(this@WMKeyboardService, text, "kaomoji") },
             haptic = { vibrate() },
             openSettings = { openRoute("kaomoji") },
             beginText = { entry ->
@@ -66824,13 +66831,15 @@ open class WMKeyboardService : InputMethodService() {
     fun onClipboardEntityTapped(entity: com.wasimaster.wmkeyboard.core.clipboard.ClipEntity) {
         if (!isClipboardAccessible()) return
         vibrate()
-        // Asked for as a clip of its own rather than typed (#472). Through the
-        // system clipboard, so the copy listener files it in the history like
-        // any other copy, and the next paste anywhere is this part.
+        // Asked for as a clip of its own rather than typed (#472). Copied like
+        // anything else, so it's filed in the history and is what the next
+        // paste gives, and it stays in the keyboard while copies are private.
         if (_uiState.value.settings.clipboard.entityToClipboard) {
-            ClipboardWriteGate.writeText(this, entity.value, null)
-            // Android 13 and later say so themselves.
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            KeyboardClipboard.copy(this, entity.value)
+            if (KeyboardClipboard.isPrivate) {
+                appletCopied(kept = true)
+            } else if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+                // Android 13 and later say so themselves.
                 Toast.makeText(this, getString(R.string.ime_clip_entity_copied_toast), Toast.LENGTH_SHORT).show()
             }
             return
@@ -68846,7 +68855,7 @@ open class WMKeyboardService : InputMethodService() {
                 }
                 override fun copy(text: String) {
                     if (!isClipboardAccessible()) return
-                    ClipboardWriteGate.writeText(this@WMKeyboardService, text, null)
+                    KeyboardClipboard.copy(this@WMKeyboardService, text)
                 }
                 override fun edit(text: String, entryId: String) {
                     if (!isClipboardAccessible()) return

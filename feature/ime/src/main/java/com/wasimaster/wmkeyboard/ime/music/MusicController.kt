@@ -32,7 +32,7 @@ import com.wasimaster.wmkeyboard.core.settings.MeteredFeature
 import com.wasimaster.wmkeyboard.core.tools.ToolHttp
 import com.wasimaster.wmkeyboard.core.voice.MicBlockWatcher
 import com.wasimaster.wmkeyboard.core.voice.WhisperRecorder
-import com.wasimaster.wmkeyboard.ime.ClipboardWriteGate
+import com.wasimaster.wmkeyboard.ime.KeyboardClipboard
 import com.wasimaster.wmkeyboard.ime.R
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
@@ -430,7 +430,7 @@ internal class MusicController(
         val s = settings().music
         val text = MusicTextFormats.render(match, s.textFormat, s.openLink)
         haptic()
-        ClipboardWriteGate.writeText(context, text, "song")
+        KeyboardClipboard.copy(context, text, "song")
         _state.update { it.copy(notice = context.getString(R.string.ime_music_copied)) }
     }
 
