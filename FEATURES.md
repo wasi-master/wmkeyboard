@@ -4250,6 +4250,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
   - Strip / toolbar swap
     - Chevron toggles by hand; the override resets when candidates come and go
     - Suggestions-first keeps the empty strip as the resting surface
+    - Its setting greys out where it makes no difference (#413): with the toolbar on, under ON_DEMAND_ROW and ON_SWIPE, and under ALWAYS_ROW unless showStrip and stripOnlyWithWords are both on (stripAtRestBlock). The stored value is kept
     - Toolbar only takes over after the strip has stayed empty for a debounce plus a fade
     - Cross-dissolve with the emoji icon sliding its position between the two surfaces
   - RTL layout flip for the strip only `uncommon` — Arabic, Hebrew, Persian, Urdu, Thaana put the best candidate on the right; the key grid stays LTR
