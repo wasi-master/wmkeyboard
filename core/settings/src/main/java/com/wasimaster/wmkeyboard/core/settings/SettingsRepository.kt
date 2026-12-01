@@ -2546,6 +2546,8 @@ data class ToolbarBehavior(
      * [KeyboardSettings.emojiToolbar] is what shows or hides the lot. Any
      * tool may be here, and one that is also pinned on the toolbar slides
      * between its two spots when the bar flips, the way the emoji always has.
+     * With nothing picked, it is without the tools turned off
+     * ([unpickedStripShortcuts]).
      */
     val stripShortcuts: List<ToolbarTool> = listOf(ToolbarTool.EMOJI),
     /**
@@ -17777,7 +17779,8 @@ class SettingsRepository(private val context: Context) {
                 ?.mapNotNull { name -> runCatching { ToolbarTool.valueOf(name) }.getOrNull()?.takeIf { it.floats } }
                 ?.toSet()
                 .orEmpty(),
-            stripShortcuts = readStripShortcuts(p) ?: defaults.toolbarBehavior.stripShortcuts,
+            stripShortcuts = readStripShortcuts(p)
+                ?: unpickedStripShortcuts(defaults.toolbarBehavior.stripShortcuts, decodeDisabledTools(p[DISABLED_TOOLS])),
             stripOwnSize = p[TOOLBAR_STRIP_OWN_SIZE] ?: defaults.toolbarBehavior.stripOwnSize,
             stripToolWidthDp = p[TOOLBAR_STRIP_TOOL_WIDTH] ?: defaults.toolbarBehavior.stripToolWidthDp,
             stripIconSizeDp = p[TOOLBAR_STRIP_ICON_SIZE] ?: defaults.toolbarBehavior.stripIconSizeDp,
