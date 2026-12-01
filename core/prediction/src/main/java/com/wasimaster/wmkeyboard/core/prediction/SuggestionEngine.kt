@@ -4898,10 +4898,12 @@ class SuggestionEngine(
         // offer it themselves: they were tokenised at the apostrophe, so they
         // hold the fused misspelling as a word and the real spelling hardly
         // at all (#215, #240).
+        var recased: String? = null
         if (!ambiguous) {
             apostropheReading(lower)?.let {
                 merged.merge(it.spelling, it.score, ::maxOf)
                 it.typedScore?.let { lifted -> merged.merge(lower, lifted, ::maxOf) }
+                if (it.shadowed && it.spelling.equals(lower, ignoreCase = true)) recased = it.spelling
             }
             // The same for a compound typed without its hyphen: "чтото" is
             // *что-то*, "wellpaid" is *well-paid*.
@@ -5037,6 +5039,11 @@ class SuggestionEngine(
         // The user's own say (#99), after every evidence-based boost so it
         // is worth the same wherever the word came from.
         applyRankOffsets(merged)
+
+        // The space writes a lone `i` as `I`, so the small letter is no other
+        // word: typed often enough, it outscored the capital and took its
+        // place below, and the strip never showed what the space writes (#620).
+        recased?.let { shown -> merged.remove(lower)?.let { score -> merged.merge(shown, score, ::maxOf) } }
 
         // Contact words carry their own capitalization ("Wasi"), so the
         // same word can arrive in two cases; keep the better-scored one.
@@ -9193,6 +9200,20 @@ class SuggestionEngine(
         val reading = apostropheReading(word.lowered()) ?: return null
         if (reading.shadowed) return null
         return matchCase(word, reading.spelling).takeIf { it != word }
+    }
+
+    /**
+     * [word] with the capital a space gives it, when its case is all the space
+     * changes (#620): `i` is written `I` by the apostrophe repair, when
+     * [apostrophes] are fixed, or by [dictionaryCapital] where the space
+     * [corrects]. Null when it stays as typed, or another word goes in.
+     */
+    fun spaceCapital(word: String, apostrophes: Boolean, corrects: Boolean): String? {
+        if (word.isEmpty()) return null
+        val lower = word.lowered()
+        val fixed = (if (apostrophes) elide(word) else null)
+            ?: (if (corrects && !caseExact && word == lower) dictionaryCapital(lower)?.apply else null)
+        return fixed?.takeIf { it != word && it.equals(word, ignoreCase = true) }
     }
 
     /** [Apostrophes.fixExplicit] for a glided [word], less a contraction the user has hidden (#1669). */

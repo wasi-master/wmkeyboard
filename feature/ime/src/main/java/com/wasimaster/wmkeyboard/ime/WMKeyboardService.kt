@@ -35266,6 +35266,8 @@ open class WMKeyboardService : InputMethodService() {
             // And the number the keys spelled (#181), read here with the other
             // per-keystroke frames while they still describe this word.
             val number = predictedNumber(state)
+            // A two-thumb word is never corrected at its end.
+            val spaceCorrects = latinResolution(state, typed) && !duetWord.active
             val recentSnapshot = recentWords.toList()
             // The strip shows a handful; the keys have room for far more, and
             // several ranked words often want the same key ("the", "they" and
@@ -35415,8 +35417,19 @@ open class WMKeyboardService : InputMethodService() {
                 // English, and the only one.
                 val skipTyped = state.settings.suggestionStrip.skipTypedWord && typed.isNotEmpty() &&
                     state.composer.phoneticLanguage == null && completing == null
+                // The capital a space is about to give it is a change, not the
+                // word as typed: `I` stays on the strip for a typed `i` (#620).
+                val recased = if (skipTyped && composesTypedWord(state) && !state.layouts.ambiguousKeys) {
+                    engine.spaceCapital(
+                        asked,
+                        apostrophes = state.settings.autoText.apostrophe && state.allowsTypingIntelligence,
+                        corrects = spaceCorrects,
+                    )
+                } else {
+                    null
+                }
                 fun dropTyped(list: List<String>) =
-                    if (skipTyped) list.filterNot { it.equals(asked, ignoreCase = true) } else list
+                    if (skipTyped) list.filterNot { it != recased && it.equals(asked, ignoreCase = true) } else list
                 // The other half of that setting (#413): with it off the strip
                 // keeps one slot for the word exactly as typed, which is what
                 // the setting's own text has always promised — but the engine
