@@ -592,7 +592,6 @@
     <string name="appearance_tool_width_info">38 zachováva klasický kruh. Širšie hodnoty ho natiahnu do tvaru pilulky, ako v Gboard. Pozadie sa zobrazí, len keď je polomer kruhu nástroja väčší ako 0. Dobre sa hodí k posúvateľnému panelu nástrojov.</string>
     <string name="appearance_tool_width_subtitle">Šírka tvaru za každým nástrojom panela s nástrojmi</string>
     <string name="appearance_tool_width_title">Šírka pozadia nástroja</string>
-    <string name="appearance_toolbar_bar_toolbox_subtitle">Vypnuté ponecháva panel s nástrojmi tlačidlu vedľa návrhov. Otvorený nástroj ho stále zobrazuje</string>
     <string name="appearance_toolbar_bar_toolbox_title">Tlačidlo sady nástrojov pred nástrojmi</string>
     <string name="appearance_toolbar_disable_dialog_body">Celý horný panel zmizne. Prídete o návrhy slov a rýchly prístup ku všetkým pripnutým nástrojom, ako sú emoji, schránka a klávesy kurzora. Klávesy využijú uvoľnenú výšku. Panel s nástrojmi môžete kedykoľvek znova zapnúť tu.</string>
     <string name="appearance_toolbar_disable_dialog_title">Vypnúť panel nástrojov?</string>
@@ -639,7 +638,6 @@
     <string name="appearance_toolbar_lock_info">Klávesnica sa otvorí nad uzamknutou obrazovkou, keď odpoviete na upozornenie alebo použijete vyhľadávacie pole. Toto nastavenie potom skryje celý horný pás a zablokuje panel schránky. Pás obsahuje návrhy slov a každý pripnutý nástroj, takže nástroj schránky a jeho čip na vloženie tiež zmiznú. Skopírovaný text, ako sú jednorazové kódy a heslá, zostáva mimo obrazovky, ktorú môže ktokoľvek prebudiť. Toto nastavenie je predvolene vypnuté. Keď je vaše zariadenie odomknuté, klávesnica sa nezmení.</string>
     <string name="appearance_toolbar_lock_subtitle">Skryť horný pás a zablokovať schránku, kým je zariadenie uzamknuté</string>
     <string name="appearance_toolbar_lock_title">Skryť panel nástrojov a schránku na uzamknutej obrazovke</string>
-    <string name="appearance_toolbar_needs_strip_toolbox">Vyžaduje tlačidlo súboru nástrojov vedĺa návrhov, pod položkou Emoji</string>
     <string name="appearance_toolbar_padding_bottom_info">Toto pridá priestor medzi panelom nástrojov a prvým radom klávesov. Predvolená hodnota je 0 dp. Panel nástrojov a klávesnica sa o rovnakú hodnotu zväčšia.</string>
     <string name="appearance_toolbar_padding_bottom_subtitle">Medzera medzi panelom nástrojov a klávesmi</string>
     <string name="appearance_toolbar_padding_bottom_title">Spodné odsadenie panela s nástrojmi</string>

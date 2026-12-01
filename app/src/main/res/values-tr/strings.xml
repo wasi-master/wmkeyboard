@@ -591,7 +591,6 @@
     <string name="appearance_tool_width_info">38, klasik daireyi korur. Daha geniş değerler, Gboard gibi onu bir hap şekline dönüştürür. Arka plan yalnızca araç dairesi yarıçapı 0\'ın üzerindeyken görünür. Kaydırılabilir araç çubuğuyla iyi uyum sağlar.</string>
     <string name="appearance_tool_width_subtitle">Her araç çubuğu aracının arkasındaki şeklin genişliği</string>
     <string name="appearance_tool_width_title">Araç arka plan genişliği</string>
-    <string name="appearance_toolbar_bar_toolbox_subtitle">Kapalı seçeneği, araç kutusunu önerilerin yanındaki düğmeye bırakır. Açık bir araç bunu hâlâ gösterir</string>
     <string name="appearance_toolbar_bar_toolbox_title">Araçlardan önce Araç Kutusu düğmesi</string>
     <string name="appearance_toolbar_disable_dialog_body">Tam üst şerit kaybolur. Kelime önerilerini ve emoji, pano ve imleç tuşları gibi her sabitlenmiş araca hızlı erişimi kaybedersiniz. Tuşlar boş alanı kullanır. Araç çubuğunu istediğiniz zaman buradan tekrar açabilirsiniz.</string>
     <string name="appearance_toolbar_disable_dialog_title">Araç çubuğu kapatılsın mı?</string>
@@ -638,7 +637,6 @@
     <string name="appearance_toolbar_lock_info">Bir bildirimi yanıtladığınızda veya oradaki bir arama kutusunu kullandığınızda klavye kilit ekranınızın üzerinde açılır. Bu ayar daha sonra tam üst şeridi gizler ve pano panelini engeller. Şerit, kelime önerilerini ve her sabitlenmiş aracı tutar, bu nedenle pano aracı ve yapıştırma çipi de gider. Tek seferlik kodlar ve şifreler gibi kopyalanan metinler, herkesin uyandırabileceği bir ekranda görünmez. Bu ayar varsayılan olarak kapalıdır. Cihazınızın kilidi açıldığında klavye değişmez.</string>
     <string name="appearance_toolbar_lock_subtitle">Cihazınız kilitliyken üst şeridi gizleyin ve panoyu engelleyin</string>
     <string name="appearance_toolbar_lock_title">Kilit ekranında araç çubuğunu ve panoyu gizle</string>
-    <string name="appearance_toolbar_needs_strip_toolbox">Emoji\'nin altında, önerilerin yanında araç çubuğu düğmesi gerekir</string>
     <string name="appearance_toolbar_padding_bottom_info">Bu, araç çubuğu ile ilk tuş satırı arasına boşluk ekler. Varsayılan değer 0 dp\'dir. Araç çubuğu ve klavye aynı miktarda uzar.</string>
     <string name="appearance_toolbar_padding_bottom_subtitle">Araç çubuğu ile tuşlar arasındaki boşluk</string>
     <string name="appearance_toolbar_padding_bottom_title">Araç çubuğu alt dolgusu</string>

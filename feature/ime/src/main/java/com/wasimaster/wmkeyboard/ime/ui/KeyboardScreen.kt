@@ -572,6 +572,7 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Checklist
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.FilterList
 import com.wasimaster.wmkeyboard.core.settings.isOwnRow
 import com.wasimaster.wmkeyboard.core.settings.stripToolboxSwipes
+import com.wasimaster.wmkeyboard.core.settings.toolbarShowsToolbox
 import com.wasimaster.wmkeyboard.core.settings.stripHidden
 import com.wasimaster.wmkeyboard.core.settings.autoBottomPaddingDp
 import com.wasimaster.wmkeyboard.core.settings.VoiceBarSettings
@@ -13481,15 +13482,9 @@ private fun stripToolsHeldLtr(state: KeyboardUiState): Boolean =
 
 private const val ToolboxSwipeUpDp = 16
 
-/**
- * Whether the pinned tools start with their toolbox button (#970). Always
- * while a tool is open, since that bar covers the strip and the strip's own
- * button with it, and always when the strip has no toolbox button: hiding
- * both would leave the toolbox reachable only from a key.
- */
+/** Whether the pinned tools start with their toolbox button; see [toolbarShowsToolbox]. */
 private fun barToolboxShown(state: KeyboardUiState): Boolean =
-    state.settings.toolbarBehavior.barToolbox || state.panel != PanelMode.NONE ||
-        !state.settings.stripToolboxSwipes()
+    state.settings.toolbarShowsToolbox(toolOpen = state.panel != PanelMode.NONE)
 
 /**
  * A vertical swipe on a toolbox button (#970): [onSwipe] with true for up,

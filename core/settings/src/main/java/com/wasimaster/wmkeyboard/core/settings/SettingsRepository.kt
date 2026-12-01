@@ -2597,9 +2597,15 @@ data class ToolbarBehavior(
      * The toolbox button at the head of the pinned tools (#970). Off leaves it
      * out while no tool is open, for someone who reaches the toolbox from
      * [stripToolbox] instead. An open tool still shows it: that bar covers
-     * the strip, and the strip's button with it.
+     * the strip, and the strip's button with it. See [toolbarShowsToolbox].
      */
     val barToolbox: Boolean = true,
+    /**
+     * [barToolbox] was turned off with no [stripToolbox] to open the toolbox
+     * from, so the toolbar has no toolbox button at all (#1670). Kept apart so
+     * that losing the strip's button alone never hides the only other one.
+     */
+    val barToolboxGone: Boolean = false,
     /**
      * The arrow on the suggestion strip that opens and closes the pinned tools
      * (#970). Off, a swipe up anywhere on the strip opens them and a swipe
@@ -2761,6 +2767,19 @@ val ToolbarPlacement.isOwnRow: Boolean
  * the one a swipe up and down opens and closes the pinned tools from (#970).
  */
 fun KeyboardSettings.stripToolboxSwipes(): Boolean = emojiToolbar && toolbarBehavior.stripToolbox
+
+/**
+ * Whether the pinned tools start with their toolbox button (#970). With a
+ * toolbox button on the strip, it can be off, but a [toolOpen] covers the
+ * strip and brings it back. With none there, it goes only if it was turned off
+ * that way (#1670), and then stays gone with a tool open, which has its own
+ * back arrow.
+ */
+fun KeyboardSettings.toolbarShowsToolbox(toolOpen: Boolean): Boolean = when {
+    toolbarBehavior.barToolbox -> true
+    stripToolboxSwipes() -> toolOpen
+    else -> !toolbarBehavior.barToolboxGone
+}
 
 /**
  * True while the suggestion strip has given up its row (#302): the tools are
@@ -14817,6 +14836,7 @@ class SettingsRepository(private val context: Context) {
         private val TOOLBAR_STRIP_TOOLBOX_AT_END = booleanPreferencesKey("toolbar_strip_toolbox_at_end")
         private val TOOLBAR_STRIP_TOOLBOX = booleanPreferencesKey("toolbar_strip_toolbox")
         private val TOOLBAR_BAR_TOOLBOX = booleanPreferencesKey("toolbar_bar_toolbox")
+        private val TOOLBAR_BAR_TOOLBOX_GONE = booleanPreferencesKey("toolbar_bar_toolbox_gone")
         private val TOOLBAR_TOOLS_ARROW = booleanPreferencesKey("toolbar_tools_arrow")
         private val TOOLBAR_DRAG_REARRANGE = booleanPreferencesKey("toolbar_drag_rearrange")
         private val TOOLBAR_SECOND_ROW = booleanPreferencesKey("toolbar_second_row")
@@ -17794,6 +17814,7 @@ class SettingsRepository(private val context: Context) {
                 ?: defaults.toolbarBehavior.stripToolboxAtEnd,
             stripToolbox = p[TOOLBAR_STRIP_TOOLBOX] ?: defaults.toolbarBehavior.stripToolbox,
             barToolbox = p[TOOLBAR_BAR_TOOLBOX] ?: defaults.toolbarBehavior.barToolbox,
+            barToolboxGone = p[TOOLBAR_BAR_TOOLBOX_GONE] ?: defaults.toolbarBehavior.barToolboxGone,
             toolsArrow = p[TOOLBAR_TOOLS_ARROW] ?: defaults.toolbarBehavior.toolsArrow,
             holdDelayMs = p[TOOLBAR_HOLD_DELAY] ?: defaults.toolbarBehavior.holdDelayMs,
             secondRow = p[TOOLBAR_SECOND_ROW] ?: defaults.toolbarBehavior.secondRow,
@@ -21279,8 +21300,12 @@ class SettingsRepository(private val context: Context) {
     suspend fun setStripToolbox(value: Boolean) =
         editPrefs { it[TOOLBAR_STRIP_TOOLBOX] = value }
 
-    suspend fun setToolbarBarToolbox(value: Boolean) =
-        editPrefs { it[TOOLBAR_BAR_TOOLBOX] = value }
+    /** [onlyOne]: there is no toolbox button beside the suggestions ([ToolbarBehavior.barToolboxGone]). */
+    suspend fun setToolbarBarToolbox(value: Boolean, onlyOne: Boolean = false) =
+        editPrefs {
+            it[TOOLBAR_BAR_TOOLBOX] = value
+            it[TOOLBAR_BAR_TOOLBOX_GONE] = !value && onlyOne
+        }
 
     suspend fun setToolbarToolsArrow(value: Boolean) =
         editPrefs { it[TOOLBAR_TOOLS_ARROW] = value }
@@ -25924,6 +25949,7 @@ class SettingsRepository(private val context: Context) {
         it.remove(TOOLBAR_PADDING_TOP)
         it.remove(TOOLBAR_PADDING_BOTTOM)
         it.remove(TOOLBAR_BAR_TOOLBOX)
+        it.remove(TOOLBAR_BAR_TOOLBOX_GONE)
         it.remove(TOOLBAR_TOOLS_ARROW)
     }
 

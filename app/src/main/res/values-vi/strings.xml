@@ -590,7 +590,6 @@
     <string name="appearance_tool_width_info">38 giữ nguyên hình tròn cổ điển. Các giá trị rộng hơn sẽ kéo dài nó thành hình viên thuốc, giống như Gboard. Nền chỉ hiển thị khi bán kính hình tròn công cụ lớn hơn 0. Kết hợp tốt với thanh công cụ có thể cuộn.</string>
     <string name="appearance_tool_width_subtitle">Chiều rộng của hình dạng phía sau mỗi công cụ thanh công cụ</string>
     <string name="appearance_tool_width_title">Chiều rộng nền công cụ</string>
-    <string name="appearance_toolbar_bar_toolbox_subtitle">Tắt sẽ để hộp công cụ ở nút bên cạnh các gợi ý. Một công cụ mở vẫn hiển thị nó</string>
     <string name="appearance_toolbar_bar_toolbox_title">Nút hộp công cụ trước các công cụ</string>
     <string name="appearance_toolbar_disable_dialog_body">Dải trên cùng đầy đủ sẽ biến mất. Bạn sẽ mất các gợi ý từ và quyền truy cập nhanh vào mọi công cụ đã ghim, chẳng hạn như biểu tượng cảm xúc, khay nhớ tạm và các phím con trỏ. Các phím sẽ sử dụng chiều cao trống. Bạn có thể bật lại thanh công cụ tại đây bất cứ lúc nào.</string>
     <string name="appearance_toolbar_disable_dialog_title">Tắt thanh công cụ?</string>
@@ -637,7 +636,6 @@
     <string name="appearance_toolbar_lock_info">Bàn phím mở trên màn hình khóa của bạn khi bạn trả lời thông báo hoặc sử dụng hộp tìm kiếm ở đó. Cài đặt này sau đó sẽ ẩn thanh trên cùng và chặn bảng tạm. Thanh này chứa các gợi ý từ và mọi công cụ đã ghim, vì vậy công cụ bảng tạm và chip dán của nó cũng sẽ biến mất. Văn bản đã sao chép như mã dùng một lần và mật khẩu sẽ không hiển thị trên màn hình mà bất kỳ ai cũng có thể đánh thức. Cài đặt này mặc định là tắt. Khi thiết bị của bạn được mở khóa, bàn phím sẽ không thay đổi.</string>
     <string name="appearance_toolbar_lock_subtitle">Ẩn thanh công cụ phía trên và khóa bảng nhớ tạm khi thiết bị của bạn bị khóa</string>
     <string name="appearance_toolbar_lock_title">Ẩn thanh công cụ và khay nhớ tạm trên màn hình khóa</string>
-    <string name="appearance_toolbar_needs_strip_toolbox">Cần nút hộp công cụ bên cạnh các gợi ý, dưới mục Biểu tượng cảm xúc</string>
     <string name="appearance_toolbar_padding_bottom_info">Thao tác này thêm khoảng cách giữa thanh công cụ và hàng phím đầu tiên. Mặc định là 0 dp. Thanh công cụ và bàn phím sẽ cao hơn một khoảng tương ứng.</string>
     <string name="appearance_toolbar_padding_bottom_subtitle">Khoảng cách giữa thanh công cụ và các phím</string>
     <string name="appearance_toolbar_padding_bottom_title">Khoảng cách dưới thanh công cụ</string>

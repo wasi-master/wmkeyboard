@@ -596,7 +596,6 @@
     <string name="appearance_tool_width_info">38 igcina umbuthano wakudala. Amanani abanzi awelula abe yiphilisi, njenge-Gboard. Ingemuva libonakala kuphela uma iradiyasi yombuthano wethuluzi ingaphezu kuka-0. Ihambisana kahle nebha yamathuluzi engapheqeka.</string>
     <string name="appearance_tool_width_subtitle">Ububanzi besimo ngemuva kwethuluzi ngalinye lebhokisi lamathuluzi</string>
     <string name="appearance_tool_width_title">Ububanzi bangemuva bethuluzi</string>
-    <string name="appearance_toolbar_bar_toolbox_subtitle">Okungasebenzi kushiya ibhokisi lamathuluzi enkinobheni eseceleni kweziphakamiso. Ithuluzi elivulekile lisalibonisa</string>
     <string name="appearance_toolbar_bar_toolbox_title">Inkinobho yebhokisi lamathuluzi ngaphambi kwamathuluzi</string>
     <string name="appearance_toolbar_disable_dialog_body">Umugqa ophezulu ogcwele uyanyamalala. Ulahlekelwa iziphakamiso zamagama nokufinyelela okusheshayo kuyo yonke ithuluzi eliphiniwe, njenge-emoji, ibhodi lokunamathisela, nokhiye besikhombisi. Okhiye basebenzisa ubude obukhululekile. Ungavula ibha yamathuluzi futhi lapha nganoma yisiphi isikhathi.</string>
     <string name="appearance_toolbar_disable_dialog_title">Vala ibha yamathuluzi?</string>
@@ -643,7 +642,6 @@
     <string name="appearance_toolbar_lock_info">Ikhibhodi ivuleka phezu kwesikrini sakho sokukhiya uma uphendula isaziso noma usebenzisa ibhokisi lokusesha lapho. Lesi silungiselelo bese sifihla umugqa ophezulu ogcwele futhi sivimbe iphaneli yebhodi lokunamathisela. Umugqa ubamba iziphakamiso zamagama nethuluzi ngalinye eliphiniwe, ngakho ithuluzi lebhodi lokunamathisela kanye ne-chip yalo yokunamathisela nayo iyanyamalala. Umbhalo okopishiwe njengamakhodi esikhathi esisodwa namaphasiwedi kuhlala kude nesikrini esingavuswa yinoma ubani. Lesi silungiselelo sivaliwe ngokuzenzakalelayo. Uma idivayisi yakho ivuliwe, ikhibhodi ayishintshi.</string>
     <string name="appearance_toolbar_lock_subtitle">Fihla umugqa ongaphezulu futhi uvimbele ibhodi lokunamathisela ngenkathi idivayisi yakho ikhiyiwe</string>
     <string name="appearance_toolbar_lock_title">Fihla ibha yamathuluzi kanye nebhodi lokunamathisela esikrinini sokukhiya</string>
-    <string name="appearance_toolbar_needs_strip_toolbox">Idinga inkinobho yamathuluzi eceleni kweziphakamiso, ngaphansi kwe-Emoji</string>
     <string name="appearance_toolbar_padding_bottom_info">Lokhu kwengeza isikhala phakathi kwebha yamathuluzi nomugqa wokuqala wezinkinobho. Okuzenzakalelayo ngu-0 dp. Ibha yamathuluzi nekhibhodi ziba zinde ngesilinganiso esifanayo.</string>
     <string name="appearance_toolbar_padding_bottom_subtitle">Isikhala phakathi kwebha yamathuluzi nezikhiye</string>
     <string name="appearance_toolbar_padding_bottom_title">Isikhala esingezansi sebha yamathuluzi</string>

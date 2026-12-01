@@ -590,7 +590,6 @@
     <string name="appearance_tool_width_info">38 conserve le cercle classique. Des valeurs plus larges l\'étirent en forme de pilule, comme Gboard. L\'arrière-plan ne s\'affiche que lorsque le rayon du cercle de l\'outil est supérieur à 0. S\'associe bien avec la barre d\'outils défilante.</string>
     <string name="appearance_tool_width_subtitle">Largeur de la forme derrière chaque outil de la barre d\'outils</string>
     <string name="appearance_tool_width_title">Largeur de l\'arrière-plan de l\'outil</string>
-    <string name="appearance_toolbar_bar_toolbox_subtitle">Désactivé laisse la boîte à outils sur le bouton à côté des suggestions. Un outil ouvert l\'affiche toujours</string>
     <string name="appearance_toolbar_bar_toolbox_title">Bouton de la boîte à outils avant les outils</string>
     <string name="appearance_toolbar_disable_dialog_body">La barre supérieure complète disparaît. Vous perdez les suggestions de mots et l\'accès rapide à tous les outils épinglés, tels que les émojis, le presse-papiers et les touches de curseur. Les touches utilisent la hauteur libérée. Vous pouvez réactiver la barre d\'outils ici à tout moment.</string>
     <string name="appearance_toolbar_disable_dialog_title">Désactiver la barre d\'outils ?</string>
@@ -637,7 +636,6 @@
     <string name="appearance_toolbar_lock_info">Le clavier s\'ouvre sur votre écran de verrouillage lorsque vous répondez à une notification ou utilisez une zone de recherche à cet endroit. Ce paramètre masque alors la barre supérieure complète et bloque le panneau du presse-papiers. La barre contient les suggestions de mots et tous les outils épinglés, donc l\'outil presse-papiers et son bouton de collage disparaissent également. Le texte copié, tel que les codes à usage unique et les mots de passe, reste masqué sur un écran que n\'importe qui peut réveiller. Ce paramètre est désactivé par défaut. Lorsque votre appareil est déverrouillé, le clavier ne change pas.</string>
     <string name="appearance_toolbar_lock_subtitle">Masquer la bande supérieure et bloquer le presse-papiers lorsque votre appareil est verrouillé</string>
     <string name="appearance_toolbar_lock_title">Masquer la barre d\'outils et le presse-papiers sur l\'écran de verrouillage</string>
-    <string name="appearance_toolbar_needs_strip_toolbox">Nécessite le bouton de la boîte à outils à côté des suggestions, sous Emoji</string>
     <string name="appearance_toolbar_padding_bottom_info">Ceci ajoute de l\'espace entre la barre d\'outils et la première rangée de touches. La valeur par défaut est 0 dp. La barre d\'outils et le clavier sont agrandis de la même quantité.</string>
     <string name="appearance_toolbar_padding_bottom_subtitle">Espace entre la barre d\'outils et les touches</string>
     <string name="appearance_toolbar_padding_bottom_title">Marge inférieure de la barre d\'outils</string>

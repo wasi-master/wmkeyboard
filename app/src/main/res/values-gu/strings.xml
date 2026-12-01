@@ -593,7 +593,6 @@
     <string name="appearance_tool_width_info">38 ક્લાસિક વર્તુળ જાળવી રાખે છે. પહોળા મૂલ્યો તેને Gboard ની જેમ ગોળીમાં ખેંચે છે. બેકગ્રાઉન્ડ ત્યારે જ દેખાય છે જ્યારે ટૂલ સર્કલ ત્રિજ્યા 0 થી ઉપર હોય. સ્ક્રોલ કરી શકાય તેવા ટૂલબાર સાથે સારી રીતે કામ કરે છે.</string>
     <string name="appearance_tool_width_subtitle">દરેક ટૂલબાર ટૂલની પાછળના આકારની પહોળાઈ</string>
     <string name="appearance_tool_width_title">ટૂલ બેકગ્રાઉન્ડની પહોળાઈ</string>
-    <string name="appearance_toolbar_bar_toolbox_subtitle">બંધ કરવાથી સૂચનોની બાજુના બટન પર ટૂલબોક્સ રહે છે. ખુલ્લું ટૂલ હજુ પણ તે બતાવે છે</string>
     <string name="appearance_toolbar_bar_toolbox_title">ટૂલ્સ પહેલાં ટૂલબોક્સ બટન</string>
     <string name="appearance_toolbar_disable_dialog_body">આખી ટોચની પટ્ટી જતી રહેશે. તમે શબ્દ સૂચનો અને દરેક પિન કરેલા સાધન, જેમ કે ઇમોજી, ક્લિપબોર્ડ અને કર્સર કીની ઝડપી ઍક્સેસ ગુમાવશો. કી મુક્ત ઊંચાઈનો ઉપયોગ કરે છે. તમે કોઈપણ સમયે અહીં ફરીથી ટૂલબાર ચાલુ કરી શકો છો.</string>
     <string name="appearance_toolbar_disable_dialog_title">ટૂલબાર બંધ કરવું છે?</string>
@@ -640,7 +639,6 @@
     <string name="appearance_toolbar_lock_info">જ્યારે તમે નોટિફિકેશનનો જવાબ આપો છો અથવા સર્ચ બોક્સનો ઉપયોગ કરો છો, ત્યારે કીબોર્ડ તમારી લોક સ્ક્રીન પર ખુલે છે. આ સેટિંગ પછી સંપૂર્ણ ટોપ સ્ટ્રીપને છુપાવે છે અને ક્લિપબોર્ડ પેનલને બ્લોક કરે છે. સ્ટ્રીપમાં શબ્દ સૂચનો અને દરેક પિન કરેલ ટૂલ હોય છે, તેથી ક્લિપબોર્ડ ટૂલ અને તેની પેસ્ટ ચિપ પણ જતી રહે છે. કોપી કરેલ ટેક્સ્ટ જેમ કે વન-ટાઇમ કોડ અને પાસવર્ડ એવી સ્ક્રીન પરથી દૂર રહે છે જેને કોઈ પણ જગાડી શકે છે. આ સેટિંગ ડિફોલ્ટ રૂપે બંધ હોય છે. જ્યારે તમારું ઉપકરણ અનલોક હોય, ત્યારે કીબોર્ડ બદલાતું નથી.</string>
     <string name="appearance_toolbar_lock_subtitle">જ્યારે તમારું ઉપકરણ લોક હોય ત્યારે ટોચની પટ્ટી છુપાવો અને ક્લિપબોર્ડને બ્લોક કરો</string>
     <string name="appearance_toolbar_lock_title">લોક સ્ક્રીન પર ટૂલબાર અને ક્લિપબોર્ડ છુપાવો</string>
-    <string name="appearance_toolbar_needs_strip_toolbox">ઇમોજીની નીચે, સૂચનોની બાજુમાં ટૂલબોક્સ બટનની જરૂર છે</string>
     <string name="appearance_toolbar_padding_bottom_info">આ ટૂલબાર અને કીની પ્રથમ રો વચ્ચે જગ્યા ઉમેરે છે. ડિફોલ્ટ 0 dp છે. ટૂલબાર અને કીબોર્ડ તેટલા જ પ્રમાણમાં ઊંચા થાય છે.</string>
     <string name="appearance_toolbar_padding_bottom_subtitle">ટૂલબાર અને કી વચ્ચેની જગ્યા</string>
     <string name="appearance_toolbar_padding_bottom_title">ટૂલબારની નીચેની પેડિંગ</string>

@@ -591,7 +591,6 @@
     <string name="appearance_tool_width_info">38 mempertahankan lingkaran klasik. Nilai yang lebih lebar akan meregangkannya menjadi bentuk pil, seperti Gboard. Latar belakang hanya muncul saat radius lingkaran alat di atas 0. Cocok dipadukan dengan bilah alat yang dapat digulir.</string>
     <string name="appearance_tool_width_subtitle">Lebar bentuk di belakang setiap alat bilah alat</string>
     <string name="appearance_tool_width_title">Lebar latar belakang alat</string>
-    <string name="appearance_toolbar_bar_toolbox_subtitle">Mati meninggalkan kotak alat ke tombol di samping saran. Alat yang terbuka masih menampilkannya</string>
     <string name="appearance_toolbar_bar_toolbox_title">Tombol kotak alat sebelum alat</string>
     <string name="appearance_toolbar_disable_dialog_body">Bilah atas penuh akan hilang. Anda akan kehilangan saran kata dan akses cepat ke setiap alat yang disematkan, seperti emoji, papan klip, dan tombol kursor. Tombol-tombol tersebut akan menggunakan tinggi yang tersedia. Anda dapat mengaktifkan kembali bilah alat di sini kapan saja.</string>
     <string name="appearance_toolbar_disable_dialog_title">Matikan bilah alat?</string>
@@ -638,7 +637,6 @@
     <string name="appearance_toolbar_lock_info">Keyboard terbuka di atas layar kunci saat Anda menjawab notifikasi atau menggunakan kotak pencarian di sana. Pengaturan ini kemudian menyembunyikan strip atas penuh dan memblokir panel papan klip. Strip tersebut berisi saran kata dan setiap alat yang disematkan, sehingga alat papan klip dan chip tempelnya juga hilang. Teks yang disalin seperti kode sekali pakai dan kata sandi tetap tidak muncul di layar yang dapat dibangunkan siapa saja. Pengaturan ini nonaktif secara default. Saat perangkat Anda tidak terkunci, keyboard tidak berubah.</string>
     <string name="appearance_toolbar_lock_subtitle">Sembunyikan strip atas dan blokir papan klip saat perangkat Anda terkunci</string>
     <string name="appearance_toolbar_lock_title">Sembunyikan bilah alat dan papan klip di layar kunci</string>
-    <string name="appearance_toolbar_needs_strip_toolbox">Memerlukan tombol kotak alat di samping saran, di bawah Emoji</string>
     <string name="appearance_toolbar_padding_bottom_info">Ini menambahkan ruang antara toolbar dan baris tombol pertama. Defaultnya adalah 0 dp. Toolbar dan keyboard akan bertambah tinggi dengan jumlah yang sama.</string>
     <string name="appearance_toolbar_padding_bottom_subtitle">Spasi antara toolbar dan tombol</string>
     <string name="appearance_toolbar_padding_bottom_title">Padding bawah toolbar</string>

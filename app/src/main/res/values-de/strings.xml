@@ -593,7 +593,6 @@
     <string name="appearance_tool_width_info">38 behält den klassischen Kreis bei. Breitere Werte dehnen ihn zu einer Pille, wie bei Gboard. Der Hintergrund wird nur angezeigt, wenn der Radius des Tool-Kreises über 0 liegt. Passt gut zur scrollbaren Symbolleiste.</string>
     <string name="appearance_tool_width_subtitle">Breite der Form hinter jedem Werkzeug in der Symbolleiste</string>
     <string name="appearance_tool_width_title">Breite des Werkzeughintergrunds</string>
-    <string name="appearance_toolbar_bar_toolbox_subtitle">„Aus“ belässt die Toolbox bei der Schaltfläche neben den Vorschlägen. Ein geöffnetes Werkzeug zeigt sie weiterhin an.</string>
     <string name="appearance_toolbar_bar_toolbox_title">Toolbox-Schaltfläche vor den Werkzeugen</string>
     <string name="appearance_toolbar_disable_dialog_body">Die obere Leiste wird ausgeblendet. Sie verlieren die Wortvorschläge und den schnellen Zugriff auf alle angehefteten Werkzeuge wie Emojis, Zwischenablage und Cursortasten. Die Tasten nutzen den freien Platz. Sie können die Symbolleiste hier jederzeit wieder aktivieren.</string>
     <string name="appearance_toolbar_disable_dialog_title">Symbolleiste ausschalten?</string>
@@ -640,7 +639,6 @@
     <string name="appearance_toolbar_lock_info">Die Tastatur öffnet sich über Ihrem Sperrbildschirm, wenn Sie eine Benachrichtigung beantworten oder dort ein Suchfeld verwenden. Diese Einstellung blendet dann die gesamte obere Leiste aus und blockiert das Zwischenablage-Panel. Die Leiste enthält die Wortvorschläge und jedes angeheftete Werkzeug, sodass auch das Zwischenablage-Werkzeug und sein Einfüge-Chip verschwinden. Kopierter Text wie Einmalcodes und Passwörter bleibt von einem Bildschirm fern, den jeder aufwecken kann. Diese Einstellung ist standardmäßig deaktiviert. Wenn Ihr Gerät entsperrt ist, ändert sich die Tastatur nicht.</string>
     <string name="appearance_toolbar_lock_subtitle">Blenden Sie die obere Leiste aus und blockieren Sie die Zwischenablage, während Ihr Gerät gesperrt ist</string>
     <string name="appearance_toolbar_lock_title">Symbolleiste und Zwischenablage auf dem Sperrbildschirm ausblenden</string>
-    <string name="appearance_toolbar_needs_strip_toolbox">Benötigt die Werkzeugkasten-Schaltfläche neben den Vorschlägen, unter Emoji</string>
     <string name="appearance_toolbar_padding_bottom_info">Dies fügt Platz zwischen der Symbolleiste und der ersten Tastenreihe hinzu. Der Standardwert ist 0 dp. Die Symbolleiste und die Tastatur werden um denselben Betrag höher.</string>
     <string name="appearance_toolbar_padding_bottom_subtitle">Abstand zwischen der Symbolleiste und den Tasten</string>
     <string name="appearance_toolbar_padding_bottom_title">Unterer Innenabstand der Symbolleiste</string>

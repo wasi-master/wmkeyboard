@@ -592,7 +592,6 @@
     <string name="appearance_tool_width_info">38 mantém o círculo clássico. Valores mais largos o esticam em uma pílula, como o Gboard. O fundo só aparece quando o raio do círculo da ferramenta é superior a 0. Combina bem com a barra de ferramentas rolável.</string>
     <string name="appearance_tool_width_subtitle">Largura da forma atrás de cada ferramenta da barra de ferramentas</string>
     <string name="appearance_tool_width_title">Largura do fundo da ferramenta</string>
-    <string name="appearance_toolbar_bar_toolbox_subtitle">Desligado deixa a caixa de ferramentas no botão ao lado das sugestões. Uma ferramenta aberta ainda a exibe</string>
     <string name="appearance_toolbar_bar_toolbox_title">Botão da caixa de ferramentas antes das ferramentas</string>
     <string name="appearance_toolbar_disable_dialog_body">A barra superior completa desaparece. Você perde as sugestões de palavras e o acesso rápido a todas as ferramentas fixadas, como emojis, área de transferência e teclas de cursor. As teclas usam a altura livre. Você pode ativar a barra de ferramentas novamente aqui a qualquer momento.</string>
     <string name="appearance_toolbar_disable_dialog_title">Desativar a barra de ferramentas?</string>
@@ -639,7 +638,6 @@
     <string name="appearance_toolbar_lock_info">O teclado abre sobre a tela de bloqueio quando você responde a uma notificação ou usa uma caixa de pesquisa nela. Essa configuração oculta a barra superior completa e bloqueia o painel da área de transferência. A barra contém as sugestões de palavras e todas as ferramentas fixadas, então a ferramenta da área de transferência e seu chip de colar também desaparecem. Texto copiado, como códigos de uso único e senhas, permanece fora de uma tela que qualquer pessoa pode ativar. Essa configuração está desativada por padrão. Quando seu dispositivo está desbloqueado, o teclado não muda.</string>
     <string name="appearance_toolbar_lock_subtitle">Ocultar a faixa superior e bloquear a área de transferência enquanto seu dispositivo estiver bloqueado</string>
     <string name="appearance_toolbar_lock_title">Ocultar a barra de ferramentas e a área de transferência na tela de bloqueio</string>
-    <string name="appearance_toolbar_needs_strip_toolbox">Precisa do botão da caixa de ferramentas ao lado das sugestões, em Emoji</string>
     <string name="appearance_toolbar_padding_bottom_info">Isso adiciona espaço entre a barra de ferramentas e a primeira linha de teclas. O padrão é 0 dp. A barra de ferramentas e o teclado aumentam na mesma proporção.</string>
     <string name="appearance_toolbar_padding_bottom_subtitle">Espaço entre a barra de ferramentas e as teclas</string>
     <string name="appearance_toolbar_padding_bottom_title">Preenchimento inferior da barra de ferramentas</string>

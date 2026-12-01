@@ -592,7 +592,6 @@
     <string name="appearance_tool_width_info">Wartość 38 zachowuje klasyczne koło. Większe wartości rozciągają je w pigułkę, jak w Gboard. Tło jest widoczne tylko wtedy, gdy promień koła narzędzi jest większy niż 0. Dobrze współgra z przewijanym paskiem narzędzi.</string>
     <string name="appearance_tool_width_subtitle">Szerokość kształtu za każdym narzędziem paska narzędzi</string>
     <string name="appearance_tool_width_title">Szerokość tła narzędzia</string>
-    <string name="appearance_toolbar_bar_toolbox_subtitle">Wyłączenie pozostawia przybornik przy przycisku obok podpowiedzi. Otwarte narzędzie nadal go pokazuje</string>
     <string name="appearance_toolbar_bar_toolbox_title">Przycisk przybornika przed narzędziami</string>
     <string name="appearance_toolbar_disable_dialog_body">Pełny górny pasek zniknie. Stracisz sugestie słów i szybki dostęp do wszystkich przypiętych narzędzi, takich jak emoji, schowek i klawisze kursora. Klawisze wykorzystają zwolnione miejsce. W każdej chwili możesz ponownie włączyć pasek narzędzi w tym miejscu.</string>
     <string name="appearance_toolbar_disable_dialog_title">Wyłączyć pasek narzędzi?</string>
@@ -639,7 +638,6 @@
     <string name="appearance_toolbar_lock_info">Klawiatura otwiera się nad ekranem blokady, gdy odpowiadasz na powiadomienie lub używasz pola wyszukiwania. To ustawienie ukrywa wtedy pełny górny pasek i blokuje panel schowka. Pasek zawiera sugestie słów i wszystkie przypięte narzędzia, więc narzędzie schowka i jego przycisk wklejania również znikają. Skopiowany tekst, taki jak kody jednorazowe i hasła, nie pojawia się na ekranie, który każdy może wybudzić. To ustawienie jest domyślnie wyłączone. Gdy urządzenie jest odblokowane, klawiatura nie zmienia się.</string>
     <string name="appearance_toolbar_lock_subtitle">Ukryj górny pasek i zablokuj schowek, gdy urządzenie jest zablokowane</string>
     <string name="appearance_toolbar_lock_title">Ukryj pasek narzędzi i schowek na ekranie blokady</string>
-    <string name="appearance_toolbar_needs_strip_toolbox">Wymaga przycisku przybornika obok podpowiedzi, pod Emoji</string>
     <string name="appearance_toolbar_padding_bottom_info">Dodaje odstęp między paskiem narzędzi a pierwszym rzędem klawiszy. Domyślnie wynosi 0 dp. Pasek narzędzi i klawiatura zwiększają swoją wysokość o tę samą wartość.</string>
     <string name="appearance_toolbar_padding_bottom_subtitle">Odstęp między paskiem narzędzi a klawiszami</string>
     <string name="appearance_toolbar_padding_bottom_title">Dolny margines paska narzędzi</string>

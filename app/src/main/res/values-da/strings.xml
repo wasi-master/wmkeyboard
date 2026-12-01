@@ -592,7 +592,6 @@
     <string name="appearance_tool_width_info">38 bevarer den klassiske cirkel. Bredere værdier strækker den til en pilleform, ligesom Gboard. Baggrunden vises kun, når værktøjets cirkelradius er over 0. Passer godt sammen med den rullebare værktøjslinje.</string>
     <string name="appearance_tool_width_subtitle">Bredden af formen bag hvert værktøjslinjeværktøj</string>
     <string name="appearance_tool_width_title">Værktøjsbaggrundsbredde</string>
-    <string name="appearance_toolbar_bar_toolbox_subtitle">Fra efterlader værktøjskassen til knappen ved siden af forslagene. Et åbent værktøj viser den stadig</string>
     <string name="appearance_toolbar_bar_toolbox_title">Værktøjskasseknap før værktøjerne</string>
     <string name="appearance_toolbar_disable_dialog_body">Den øverste bjælke forsvinder. Du mister ordforslag og hurtig adgang til alle fastgjorte værktøjer, såsom emoji, udklipsholder og markørtaster. Tasterne bruger den ledige højde. Du kan til enhver tid aktivere værktøjslinjen igen her.</string>
     <string name="appearance_toolbar_disable_dialog_title">Slå værktøjslinjen fra?</string>
@@ -639,7 +638,6 @@
     <string name="appearance_toolbar_lock_info">Tastaturet åbner over din låseskærm, når du besvarer en notifikation eller bruger et søgefelt der. Denne indstilling skjuler derefter den øverste bjælke og blokerer udklipsholderpanelet. Bjælken indeholder ordforslag og alle fastgjorte værktøjer, så udklipsholderværktøjet og dets indsættelses-chip forsvinder også. Kopieret tekst såsom engangskoder og adgangskoder forbliver væk fra en skærm, som alle kan vække. Denne indstilling er slået fra som standard. Når din enhed er låst op, ændres tastaturet ikke.</string>
     <string name="appearance_toolbar_lock_subtitle">Skjul den øverste bjælke og lås udklipsholderen, mens din enhed er låst</string>
     <string name="appearance_toolbar_lock_title">Skjul værktøjslinjen og udklipsholderen på låseskærmen</string>
-    <string name="appearance_toolbar_needs_strip_toolbox">Kræver værktøjskasseknappen ved siden af forslagene under Emoji</string>
     <string name="appearance_toolbar_padding_bottom_info">Dette tilføjer plads mellem værktøjslinjen og den første række af taster. Standard er 0 dp. Værktøjslinjen og tastaturet bliver højere med samme beløb.</string>
     <string name="appearance_toolbar_padding_bottom_subtitle">Plads mellem værktøjslinjen og tasterne</string>
     <string name="appearance_toolbar_padding_bottom_title">Bundudfyldning for værktøjslinje</string>

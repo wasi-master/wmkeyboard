@@ -74,6 +74,7 @@ import com.wasimaster.wmkeyboard.core.settings.PlainSuggestionTextScale
 import com.wasimaster.wmkeyboard.core.settings.SuggestionTextScaleRange
 import com.wasimaster.wmkeyboard.core.settings.ToolbarPaddingRange
 import com.wasimaster.wmkeyboard.core.settings.stripToolboxSwipes
+import com.wasimaster.wmkeyboard.core.settings.toolbarShowsToolbox
 import com.wasimaster.wmkeyboard.core.addons.AddonType
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wasimaster.wmkeyboard.core.addons.AddonStore
@@ -586,19 +587,18 @@ internal fun AppearanceToolbarSettings(
                     default = SettingsDefaults.toolbarBehavior.stripOnlyWithWords,
                 ) { scope.launch { repository.setToolbarStripOnlyWithWords(it) } }
             }
-            // The toolbox button before the pinned tools (#970) can go once the
-            // strip has a toolbox button of its own. The strip's arrow can go
-            // any time: a swipe up anywhere on the strip opens the tools.
+            // The toolbox button before the pinned tools (#970) can go even
+            // with none on the strip, for someone who has pinned all they use
+            // (#1670). The strip's arrow can go any time too: a swipe up
+            // anywhere on the strip opens the tools.
             item(level = SettingLevel.ADVANCED) {
                 ToggleSetting(
                     R.string.appearance_toolbar_bar_toolbox_title,
                     stringResource(R.string.appearance_toolbar_bar_toolbox_subtitle),
-                    settings.watch { it.toolbarBehavior.barToolbox || !it.stripToolboxSwipes() },
-                    enabled = stripSwipes,
-                    disabledReason = DisabledReason(stringResource(R.string.appearance_toolbar_needs_strip_toolbox)),
+                    settings.watch { it.toolbarShowsToolbox(toolOpen = false) },
                     default = SettingsDefaults.toolbarBehavior.barToolbox,
                     info = stringResource(R.string.appearance_toolbar_bar_toolbox_info),
-                ) { scope.launch { repository.setToolbarBarToolbox(it) } }
+                ) { scope.launch { repository.setToolbarBarToolbox(it, onlyOne = !stripSwipes) } }
             }
             if (placement == ToolbarPlacement.STRIP || placement == ToolbarPlacement.ON_DEMAND_ROW) item(level = SettingLevel.ADVANCED) {
                 ToggleSetting(

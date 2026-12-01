@@ -595,7 +595,6 @@
     <string name="appearance_tool_width_info">38 क्लासिक सर्कल को बनाए रखता है। चौड़े मान इसे Gboard की तरह पिल के आकार में खींच देते हैं। बैकग्राउंड केवल तभी दिखता है जब टूल सर्कल की त्रिज्या 0 से अधिक हो। यह स्क्रॉल करने योग्य टूलबार के साथ अच्छी तरह से काम करता है।</string>
     <string name="appearance_tool_width_subtitle">प्रत्येक टूलबार टूल के पीछे के आकार की चौड़ाई</string>
     <string name="appearance_tool_width_title">टूल बैकग्राउंड की चौड़ाई</string>
-    <string name="appearance_toolbar_bar_toolbox_subtitle">बंद करने पर टूलबॉक्स सुझावों के बगल वाले बटन पर चला जाता है। खुला टूल अभी भी इसे दिखाता है</string>
     <string name="appearance_toolbar_bar_toolbox_title">टूल से पहले टूलबॉक्स बटन</string>
     <string name="appearance_toolbar_disable_dialog_body">पूरी ऊपरी पट्टी हट जाएगी। आप शब्द सुझाव और हर पिन किए गए टूल, जैसे इमोजी, क्लिपबोर्ड और कर्सर कुंजियों तक त्वरित पहुंच खो देंगे। कुंजियाँ खाली जगह का उपयोग करती हैं। आप किसी भी समय यहाँ से टूलबार को फिर से चालू कर सकते हैं।</string>
     <string name="appearance_toolbar_disable_dialog_title">टूलबार बंद करें?</string>
@@ -642,7 +641,6 @@
     <string name="appearance_toolbar_lock_info">जब आप किसी सूचना का उत्तर देते हैं या वहां सर्च बॉक्स का उपयोग करते हैं, तो कीबोर्ड आपकी लॉक स्क्रीन के ऊपर खुल जाता है। यह सेटिंग तब पूरी ऊपरी पट्टी को छिपा देती है और क्लिपबोर्ड पैनल को ब्लॉक कर देती है। पट्टी में शब्द सुझाव और प्रत्येक पिन किया गया टूल होता है, इसलिए क्लिपबोर्ड टूल और उसका पेस्ट चिप भी हट जाते हैं। कॉपी किया गया टेक्स्ट जैसे वन-टाइम कोड और पासवर्ड ऐसी स्क्रीन से दूर रहते हैं जिसे कोई भी जगा सकता है। यह सेटिंग डिफ़ॉल्ट रूप से बंद रहती है। जब आपका डिवाइस अनलॉक होता है, तो कीबोर्ड नहीं बदलता है।</string>
     <string name="appearance_toolbar_lock_subtitle">जब आपका डिवाइस लॉक हो तो शीर्ष पट्टी को छिपाएं और क्लिपबोर्ड को ब्लॉक करें</string>
     <string name="appearance_toolbar_lock_title">लॉक स्क्रीन पर टूलबार और क्लिपबोर्ड छिपाएं</string>
-    <string name="appearance_toolbar_needs_strip_toolbox">सुझावों के बगल में, इमोजी के अंतर्गत टूलबॉक्स बटन की आवश्यकता है</string>
     <string name="appearance_toolbar_padding_bottom_info">यह टूलबार और कुंजियों की पहली पंक्ति के बीच जगह जोड़ता है। डिफ़ॉल्ट 0 dp है। टूलबार और कीबोर्ड समान मात्रा में ऊंचे हो जाते हैं।</string>
     <string name="appearance_toolbar_padding_bottom_subtitle">टूलबार और कुंजियों के बीच की जगह</string>
     <string name="appearance_toolbar_padding_bottom_title">टूलबार बॉटम पैडिंग</string>

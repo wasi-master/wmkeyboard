@@ -590,7 +590,6 @@
     <string name="appearance_tool_width_info">A 38-as érték megtartja a klasszikus kört. A szélesebb értékek pirula alakúra nyújtják, mint a Gboardon. A háttér csak akkor látszik, ha az eszköz körének sugara nagyobb 0-nál. Jól illik a görgethető eszköztárhoz.</string>
     <string name="appearance_tool_width_subtitle">Az egyes eszköztári elemek mögötti alakzat szélessége</string>
     <string name="appearance_tool_width_title">Eszköz hátterének szélessége</string>
-    <string name="appearance_toolbar_bar_toolbox_subtitle">A Ki állapotban az eszköztár a javaslatok melletti gombra kerûl. Egy megnyitott eszköz továbbra is mutatja</string>
     <string name="appearance_toolbar_bar_toolbox_title">Eszközkészlet gomb az eszközök előtt</string>
     <string name="appearance_toolbar_disable_dialog_body">A teljes felső sáv eltűnik. Elveszíti a szóajánlatokat és a gyors hozzáférést az összes rögzített eszközhöz, például az emojikhoz, a vágólaphoz és a kurzornyilakhoz. A billentyűk a felszabadult helyet használják. Az eszköztárat bármikor újra bekapcsolhatja itt.</string>
     <string name="appearance_toolbar_disable_dialog_title">Kikapcsolja az eszköztárat?</string>
@@ -637,7 +636,6 @@
     <string name="appearance_toolbar_lock_info">A billentyűzet megnyílik a lezárási képernyő felett, amikor válaszolsz egy értesítésre vagy keresőmezőt használsz ott. Ez a beállítás elrejti a teljes felső sávot és blokkolja a vágólap panelt. A sáv tartalmazza a szóajánlatokat és az összes rögzített eszközt, így a vágólap eszköz és a beillesztési chip is eltűnik. A másolt szövegek, például az egyszeri kódok és jelszavak, nem jelennek meg a képernyőn, amelyet bárki felébreszthet. Ez a beállítás alapértelmezés szerint ki van kapcsolva. Amikor az eszköz fel van oldva, a billentyűzet nem változik.</string>
     <string name="appearance_toolbar_lock_subtitle">Felső sáv elrejtése és a vágólap zárolása, amíg az eszköz le van zárva</string>
     <string name="appearance_toolbar_lock_title">Eszköztár és vágólap elrejtése a lezárási képernyőn</string>
-    <string name="appearance_toolbar_needs_strip_toolbox">Szükséges az eszköztár gomb a javaslatok mellett, az Emoji alatt</string>
     <string name="appearance_toolbar_padding_bottom_info">Ez helyet ad az eszköztár és az első billentyűsor között. Az alapértelmezett érték 0 dp. Az eszköztár és a billentyűzet ugyanannyival lesz magasabb.</string>
     <string name="appearance_toolbar_padding_bottom_subtitle">Hely az eszköztár és a billentyűk között</string>
     <string name="appearance_toolbar_padding_bottom_title">Eszköztár alsó margója</string>

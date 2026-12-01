@@ -591,7 +591,6 @@
     <string name="appearance_tool_width_info">38은 클래식한 원형을 유지합니다. 값을 크게 설정하면 Gboard처럼 알약 모양으로 늘어납니다. 배경은 도구 원 반지름이 0보다 클 때만 표시됩니다. 스크롤 가능한 툴바와 함께 사용하면 좋습니다.</string>
     <string name="appearance_tool_width_subtitle">각 툴바 도구 뒤에 있는 도형의 너비</string>
     <string name="appearance_tool_width_title">도구 배경 너비</string>
-    <string name="appearance_toolbar_bar_toolbox_subtitle">끄기를 선택하면 추천 옆 버튼에 도구 모음이 유지됩니다. 열린 도구는 계속해서 도구 모음을 표시합니다.</string>
     <string name="appearance_toolbar_bar_toolbox_title">도구 앞의 도구 상자 버튼</string>
     <string name="appearance_toolbar_disable_dialog_body">상단 전체 바가 사라집니다. 단어 추천 기능과 이모지, 클립보드, 커서 키 등 고정된 도구에 대한 빠른 액세스 권한을 잃게 됩니다. 키는 확보된 높이를 사용합니다. 언제든지 여기서 도구 모음을 다시 켤 수 있습니다.</string>
     <string name="appearance_toolbar_disable_dialog_title">툴바를 끄시겠습니까?</string>
@@ -638,7 +637,6 @@
     <string name="appearance_toolbar_lock_info">알림에 답장하거나 잠금 화면의 검색창을 사용할 때 키보드가 잠금 화면 위에 열립니다. 이 설정은 상단 전체 표시줄을 숨기고 클립보드 패널을 차단합니다. 표시줄에는 단어 추천과 모든 고정된 도구가 포함되어 있으므로 클립보드 도구와 붙여넣기 칩도 사라집니다. 일회용 코드나 비밀번호와 같이 복사된 텍스트는 누구나 깨울 수 있는 화면에 표시되지 않습니다. 이 설정은 기본적으로 꺼져 있습니다. 기기가 잠금 해제되면 키보드는 변경되지 않습니다.</string>
     <string name="appearance_toolbar_lock_subtitle">기기가 잠겨 있을 때 상단 스트립을 숨기고 클립보드를 차단합니다</string>
     <string name="appearance_toolbar_lock_title">잠금 화면에서 툴바 및 클립보드 숨기기</string>
-    <string name="appearance_toolbar_needs_strip_toolbox">이모지 아래 추천 항목 옆에 도구 상자 버튼이 필요합니다</string>
     <string name="appearance_toolbar_padding_bottom_info">툴바와 첫 번째 키 행 사이에 공간을 추가합니다. 기본값은 0dp입니다. 툴바와 키보드의 높이가 같은 만큼 커집니다.</string>
     <string name="appearance_toolbar_padding_bottom_subtitle">툴바와 키 사이의 간격</string>
     <string name="appearance_toolbar_padding_bottom_title">툴바 하단 여백</string>

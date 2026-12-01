@@ -1946,6 +1946,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Doc scan is everywhere — Google's scanner where Play services runs it, the built-in OpenCV scanner elsewhere
     - Search tools appear only with a Brave key — hasSearchKey: user key or the build's baked-in key
   - Panel back-out paths — Back arrow replaces the toolbox button; system Back; Esc on hardware
+  - No toolbox button on the toolbar (#1670) — Toolbox button before the tools can be off with none beside the suggestions (barToolboxGone), also with a tool open; removing the strip's button alone never hides both (toolbarShowsToolbox)
   - Panel key capture `uncommon` — Input-taking panels reroute keystrokes into their own field
     - One caret in every box — `core.ui.FieldCaret`: 1.5 dp, text colour, 500 ms blink read only while drawing, sized by the font around it and placed on its baseline; search boxes, notes, clips, AI prompt and chat, formulas, the word bar and plugin boxes (#1633)
     - Backspace routed into the panel — Stops word-delete editing text you can't see behind the panel

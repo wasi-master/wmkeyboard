@@ -595,7 +595,6 @@
     <string name="appearance_tool_width_info">38 hudumisha duara la kawaida. Thamani pana zaidi huinyoosha kuwa kama kidonge, kama Gboard. Mandharinyuma huonekana tu wakati radius ya duara la zana iko juu ya 0. Inafaa vizuri na upau wa vidhibiti unaoweza kusogezwa.</string>
     <string name="appearance_tool_width_subtitle">Upana wa umbo nyuma ya kila zana ya upau wa zana</string>
     <string name="appearance_tool_width_title">Upana wa mandharinyuma ya zana</string>
-    <string name="appearance_toolbar_bar_toolbox_subtitle">Kuzima kunaacha sanduku la zana kwenye kitufe kilicho karibu na mapendekezo. Zana iliyo wazi bado inaionyesha</string>
     <string name="appearance_toolbar_bar_toolbox_title">Kitufe cha sanduku la zana kabla ya zana</string>
     <string name="appearance_toolbar_disable_dialog_body">Utepe wa juu wote utatoweka. Utapoteza mapendekezo ya maneno na ufikiaji wa haraka wa kila zana iliyobandikwa, kama vile emoji, ubao wa kunakili na vitufe vya kishale. Vitufe vitatumia nafasi iliyo wazi. Unaweza kuwasha upau wa zana tena hapa wakati wowote.</string>
     <string name="appearance_toolbar_disable_dialog_title">Zima upau wa zana?</string>
@@ -642,7 +641,6 @@
     <string name="appearance_toolbar_lock_info">Kibodi hufunguka juu ya skrini yako iliyofungwa unapojibu arifa au kutumia kisanduku cha kutafutia hapo. Mpangilio huu huficha utepe wa juu kabisa na kuzuia paneli ya ubao wa kunakili. Utepe huo hushikilia mapendekezo ya maneno na kila zana iliyobandikwa, kwa hivyo zana ya ubao wa kunakili na chip yake ya kubandika pia huondoka. Maandishi yaliyonakiliwa kama vile misimbo ya mara moja na nywila hubaki nje ya skrini ambayo mtu yeyote anaweza kuiwasha. Mpangilio huu umezimwa kwa chaguo-msingi. Kifaa chako kinapofunguliwa, kibodi haibadiliki.</string>
     <string name="appearance_toolbar_lock_subtitle">Ficha utepe wa juu na uzuie ubao wa kunakili wakati kifaa chako kimefungwa</string>
     <string name="appearance_toolbar_lock_title">Ficha upau wa zana na ubao wa kunakili kwenye skrini iliyofungwa</string>
-    <string name="appearance_toolbar_needs_strip_toolbox">Inahitaji kitufe cha sanduku la zana kando ya mapendekezo, chini ya Emoji</string>
     <string name="appearance_toolbar_padding_bottom_info">Hii inaongeza nafasi kati ya upau wa zana na safu ya kwanza ya vitufe. Chaguomsingi ni 0 dp. Upau wa zana na kibodi vinakuwa virefu kwa kiasi sawa.</string>
     <string name="appearance_toolbar_padding_bottom_subtitle">Nafasi kati ya upau wa zana na funguo</string>
     <string name="appearance_toolbar_padding_bottom_title">Nafasi ya chini ya upau wa zana</string>

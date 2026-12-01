@@ -595,7 +595,6 @@
     <string name="appearance_tool_width_info">مقدار ۳۸ دایره کلاسیک را حفظ می‌کند. مقادیر پهن‌تر آن را مانند Gboard به شکل قرص در می‌آورد. پس‌زمینه فقط زمانی نشان داده می‌شود که شعاع دایره ابزار بالای ۰ باشد. با نوار ابزار قابل اسکرول به خوبی جفت می‌شود.</string>
     <string name="appearance_tool_width_subtitle">عرض شکل پشت هر ابزار نوار ابزار</string>
     <string name="appearance_tool_width_title">عرض پس‌زمینه ابزار</string>
-    <string name="appearance_toolbar_bar_toolbox_subtitle">حالت خاموش جعبه ابزار را به دکمه کنار پیشنهادها واگذار می‌کند. یک ابزار باز هنوز آن را نشان می‌دهد</string>
     <string name="appearance_toolbar_bar_toolbox_title">دکمه جعبه ابزار قبل از ابزارها</string>
     <string name="appearance_toolbar_disable_dialog_body">نوار بالایی کاملاً حذف می‌شود. شما پیشنهاد کلمات و دسترسی سریع به تمام ابزارهای پین‌شده مانند ایموجی، کلیپ‌بورد و کلیدهای مکان‌نما را از دست می‌دهید. کلیدها از فضای خالی استفاده می‌کنند. شما می‌توانید هر زمان که بخواهید نوار ابزار را دوباره از اینجا فعال کنید.</string>
     <string name="appearance_toolbar_disable_dialog_title">نوار ابزار خاموش شود؟</string>
@@ -642,7 +641,6 @@
     <string name="appearance_toolbar_lock_info">هنگامی که به یک اعلان پاسخ می‌دهید یا از کادر جستجو در صفحه قفل استفاده می‌کنید، کیبورد روی صفحه قفل شما باز می‌شود. این تنظیم سپس نوار بالایی کامل را پنهان کرده و پنل کلیپ‌بورد را مسدود می‌کند. نوار شامل پیشنهادات کلمات و تمام ابزارهای پین‌شده است، بنابراین ابزار کلیپ‌بورد و تراشه چسباندن آن نیز حذف می‌شوند. متن‌های کپی‌شده مانند کدهای یک‌بار مصرف و رمزهای عبور در صفحه‌ای که هر کسی می‌تواند آن را بیدار کند، نمایش داده نمی‌شوند. این تنظیم به‌طور پیش‌فرض خاموش است. وقتی دستگاه شما قفل نیست، کیبورد تغییری نمی‌کند.</string>
     <string name="appearance_toolbar_lock_subtitle">هنگامی که دستگاه شما قفل است، نوار بالایی را مخفی کنید و کلیپ‌بورد را مسدود کنید</string>
     <string name="appearance_toolbar_lock_title">پنهان کردن نوار ابزار و کلیپ‌بورد در صفحه قفل</string>
-    <string name="appearance_toolbar_needs_strip_toolbox">دکمه جعبه‌ابزار را در کنار پیشنهادها، زیر ایموجی نیاز دارد</string>
     <string name="appearance_toolbar_padding_bottom_info">این گزینه فاصله بین نوار ابزار و ردیف اول کلیدها را اضافه می‌کند. مقدار پیش‌فرض ۰ دی‌پی است. نوار ابزار و صفحه کلید به همان اندازه بلندتر می‌شوند.</string>
     <string name="appearance_toolbar_padding_bottom_subtitle">فاصله بین نوار ابزار و کلیدها</string>
     <string name="appearance_toolbar_padding_bottom_title">فاصله پایین نوار ابزار</string>

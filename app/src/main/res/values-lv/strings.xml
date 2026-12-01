@@ -594,7 +594,6 @@
     <string name="appearance_tool_width_info">38 saglabā klasisko apli. Platākas vērtības izstiepj to tabletes formā, līdzīgi kā Gboard. Fons tiek rādīts tikai tad, ja rīka apļa rādiuss ir lielāks par 0. Labi sader ar ritināmo rīkjoslu.</string>
     <string name="appearance_tool_width_subtitle">Formas platums aiz katra rīkjoslas rīka</string>
     <string name="appearance_tool_width_title">Rīka fona platums</string>
-    <string name="appearance_toolbar_bar_toolbox_subtitle">Izslēgts atstāj rīkjoslu blakus ieteikumu pogai. Atvērts rīks to joprojām rāda</string>
     <string name="appearance_toolbar_bar_toolbox_title">Rīkkopas poga pirms rīkiem</string>
     <string name="appearance_toolbar_disable_dialog_body">Pilna augšējā josla pazūd. Jūs zaudējat vārdu ieteikumus un ātru piekļuvi visiem piespraustajiem rīkiem, piemēram, emocijzīmēm, starpliktuvei un kursora taustiņiem. Taustiņi izmanto brīvo augstumu. Jūs jebkurā laikā varat atkal ieslēgt rīkjoslu šeit.</string>
     <string name="appearance_toolbar_disable_dialog_title">Izslēgt rīkjoslu?</string>
@@ -641,7 +640,6 @@
     <string name="appearance_toolbar_lock_info">Tastatūra atveras virs bloķēšanas ekrāna, kad atbildat uz paziņojumu vai izmantojat meklēšanas lodziņu. Šis iestatījums tad paslēpj pilno augšējo joslu un bloķē starpliktuves paneli. Joslā atrodas vārdu ieteikumi un visi piespraustie rīki, tāpēc starpliktuves rīks un tā ielīmēšanas elements arī pazūd. Kopētais teksts, piemēram, vienreizējie kodi un paroles, paliek ārpus ekrāna, ko jebkurš var pamodināt. Šis iestatījums pēc noklusējuma ir izslēgts. Kad ierīce ir atbloķēta, tastatūra nemainās.</string>
     <string name="appearance_toolbar_lock_subtitle">Paslēpt augšējo joslu un bloķēt starpliktuvi, kamēr ierīce ir bloķēta</string>
     <string name="appearance_toolbar_lock_title">Paslēpt rīkjoslu un starpliktuvi bloķēšanas ekrānā</string>
-    <string name="appearance_toolbar_needs_strip_toolbox">Nepieciešama rīkjoslas poga blakus ieteikumiem, zem Emoji</string>
     <string name="appearance_toolbar_padding_bottom_info">Tas pievieno atstarpi starp rīkjoslu un pirmo taustiņu rindu. Noklusējums ir 0 dp. Rīkjosla un tastatūra kļūst augstākas par tādu pašu apjomu.</string>
     <string name="appearance_toolbar_padding_bottom_subtitle">Atstarpe starp rīkjoslu un taustiņiem</string>
     <string name="appearance_toolbar_padding_bottom_title">Rīkjoslas apakšējā atstarpe</string>

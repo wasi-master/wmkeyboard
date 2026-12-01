@@ -592,7 +592,6 @@
     <string name="appearance_tool_width_info">38 mantiene il cerchio classico. Valori più ampi lo allungano in una pillola, come Gboard. Lo sfondo viene mostrato solo quando il raggio del cerchio dello strumento è superiore a 0. Si abbina bene alla barra degli strumenti scorrevole.</string>
     <string name="appearance_tool_width_subtitle">Larghezza della forma dietro ogni strumento della barra</string>
     <string name="appearance_tool_width_title">Larghezza dello sfondo dello strumento</string>
-    <string name="appearance_toolbar_bar_toolbox_subtitle">Disattivato lascia la casella degli strumenti sul pulsante accanto ai suggerimenti. Uno strumento aperto lo mostra comunque</string>
     <string name="appearance_toolbar_bar_toolbox_title">Pulsante della casella degli strumenti prima degli strumenti</string>
     <string name="appearance_toolbar_disable_dialog_body">La barra superiore completa scomparirà. Perderai i suggerimenti delle parole e l\'accesso rapido a ogni strumento aggiunto, come emoji, appunti e tasti cursore. I tasti utilizzeranno lo spazio libero. Puoi riattivare la barra degli strumenti qui in qualsiasi momento.</string>
     <string name="appearance_toolbar_disable_dialog_title">Disattivare la barra degli strumenti?</string>
@@ -639,7 +638,6 @@
     <string name="appearance_toolbar_lock_info">La tastiera si apre sopra la schermata di blocco quando rispondi a una notifica o usi una casella di ricerca lì. Questa impostazione nasconde quindi la barra superiore completa e blocca il pannello degli appunti. La barra contiene i suggerimenti di parole e ogni strumento bloccato, quindi anche lo strumento appunti e il suo chip di incolla scompaiono. Il testo copiato come codici monouso e password rimane fuori da uno schermo che chiunque può riattivare. Questa impostazione è disattivata per impostazione predefinita. Quando il dispositivo è sbloccato, la tastiera non cambia.</string>
     <string name="appearance_toolbar_lock_subtitle">Nascondi la barra superiore e blocca gli appunti mentre il dispositivo è bloccato</string>
     <string name="appearance_toolbar_lock_title">Nascondi la barra degli strumenti e gli appunti nella schermata di blocco</string>
-    <string name="appearance_toolbar_needs_strip_toolbox">Richiede il pulsante della cassetta degli attrezzi accanto ai suggerimenti, sotto Emoji</string>
     <string name="appearance_toolbar_padding_bottom_info">Aggiunge spazio tra la barra degli strumenti e la prima riga di tasti. Il valore predefinito è 0 dp. La barra degli strumenti e la tastiera aumentano di altezza della stessa misura.</string>
     <string name="appearance_toolbar_padding_bottom_subtitle">Spazio tra la barra degli strumenti e i tasti</string>
     <string name="appearance_toolbar_padding_bottom_title">Spaziatura inferiore barra degli strumenti</string>

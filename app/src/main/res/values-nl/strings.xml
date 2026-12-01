@@ -593,7 +593,6 @@
     <string name="appearance_tool_width_info">38 behoudt de klassieke cirkel. Bredere waarden rekken het uit tot een pilvorm, zoals Gboard. De achtergrond is alleen zichtbaar als de straal van de toolcirkel groter is dan 0. Past goed bij de scrollbare werkbalk.</string>
     <string name="appearance_tool_width_subtitle">Breedte van de vorm achter elk werkbalkgereedschap</string>
     <string name="appearance_tool_width_title">Breedte van achtergrond werkbalk</string>
-    <string name="appearance_toolbar_bar_toolbox_subtitle">Uit laat de werkbalk bij de knop naast de suggesties staan. Een open hulpmiddel toont deze nog steeds</string>
     <string name="appearance_toolbar_bar_toolbox_title">Werksetknop vóór de gereedschappen</string>
     <string name="appearance_toolbar_disable_dialog_body">De volledige bovenste balk verdwijnt. Je verliest de woordsuggesties en snelle toegang tot elk vastgezet hulpmiddel, zoals emoji, klembord en cursortoetsen. De toetsen gebruiken de vrije hoogte. Je kunt de werkbalk hier op elk gewenst moment weer inschakelen.</string>
     <string name="appearance_toolbar_disable_dialog_title">De werkbalk uitschakelen?</string>
@@ -640,7 +639,6 @@
     <string name="appearance_toolbar_lock_info">Het toetsenbord opent over je vergrendelingsscherm wanneer je een melding beantwoordt of daar een zoekvak gebruikt. Deze instelling verbergt vervolgens de volledige bovenste balk en blokkeert het klembordpaneel. De balk bevat de woordsuggesties en elk vastgezet hulpmiddel, dus het klembordhulpmiddel en de plakknop verdwijnen ook. Gekopieerde tekst zoals eenmalige codes en wachtwoorden blijft van een scherm dat iedereen kan wekken. Deze instelling staat standaard uit. Wanneer je apparaat is ontgrendeld, verandert het toetsenbord niet.</string>
     <string name="appearance_toolbar_lock_subtitle">Verberg de bovenste balk en blokkeer het klembord terwijl je apparaat vergrendeld is</string>
     <string name="appearance_toolbar_lock_title">Verberg de werkbalk en het klembord op het vergrendelscherm</string>
-    <string name="appearance_toolbar_needs_strip_toolbox">Heeft de werkbalknop nodig naast de suggesties, onder Emoji</string>
     <string name="appearance_toolbar_padding_bottom_info">Dit voegt ruimte toe tussen de werkbalk en de eerste rij toetsen. De standaardwaarde is 0 dp. De werkbalk en het toetsenbord worden met dezelfde hoeveelheid hoger.</string>
     <string name="appearance_toolbar_padding_bottom_subtitle">Ruimte tussen de werkbalk en de toetsen</string>
     <string name="appearance_toolbar_padding_bottom_title">Onderste opvulling werkbalk</string>

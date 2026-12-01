@@ -592,7 +592,6 @@
     <string name="appearance_tool_width_info">38 säilyttää klassisen ympyrän. Leveämmät arvot venyttävät sen pillerin muotoiseksi, kuten Gboardissa. Tausta näkyy vain, kun työkalun ympyrän säde on yli 0. Sopii hyvin yhteen vieritettävän työkalupalkin kanssa.</string>
     <string name="appearance_tool_width_subtitle">Työkalupalkin kunkin työkalun takana olevan muodon leveys</string>
     <string name="appearance_tool_width_title">Työkalun taustan leveys</string>
-    <string name="appearance_toolbar_bar_toolbox_subtitle">Poissa jättää työkalupakin ehdotusten vieressä olevalle painikkeelle. Avoin työkalu näyttää sen silti</string>
     <string name="appearance_toolbar_bar_toolbox_title">Työkalupakkipainike ennen työkaluja</string>
     <string name="appearance_toolbar_disable_dialog_body">Koko yläpalkki poistuu. Menetät sanaehdotukset ja nopean pääsyn kaikkiin kiinnitettyihin työkaluihin, kuten emojeihin, leikepöydälle ja kohdistinnäppäimiin. Näppäimet käyttävät vapautuneen tilan. Voit kytkeä työkalupalkin takaisin päälle täältä milloin tahansa.</string>
     <string name="appearance_toolbar_disable_dialog_title">Poistetaanko työkalupalkki käytöstä?</string>
@@ -639,7 +638,6 @@
     <string name="appearance_toolbar_lock_info">Näppäimistö avautuu lukitusnäytön päälle, kun vastaat ilmoitukseen tai käytät hakukenttää siellä. Tämä asetus piilottaa yläpalkin ja estää leikepöytäpaneelin. Palkki sisältää sanaehdotukset ja kaikki kiinnitetyt työkalut, joten leikepöytätyökalu ja sen liittämispainike katoavat myös. Kopioitu teksti, kuten kertakäyttökoodit ja salasanat, pysyvät poissa näytöltä, jonka kuka tahansa voi herättää. Tämä asetus on oletuksena pois päältä. Kun laitteesi on lukitsematon, näppäimistö ei muutu.</string>
     <string name="appearance_toolbar_lock_subtitle">Piilota yläpalkki ja estä leikepöydän käyttö, kun laite on lukittuna</string>
     <string name="appearance_toolbar_lock_title">Piilota työkalupalkki ja leikepöytä lukitusnäytöltä</string>
-    <string name="appearance_toolbar_needs_strip_toolbox">Tarvitsee työkalurivin painikkeen ehdotusten viereen, Emoji-kohdan alle</string>
     <string name="appearance_toolbar_padding_bottom_info">Tämä lisää tilaa työkalupalkin ja ensimmäisen näppäinrivin väliin. Oletusarvo on 0 dp. Työkalupalkki ja näppäimistö kasvavat samalla määrällä.</string>
     <string name="appearance_toolbar_padding_bottom_subtitle">Työkalupalkin ja näppäinten välinen tila</string>
     <string name="appearance_toolbar_padding_bottom_title">Työkalupalkin alareunan täyte</string>

@@ -593,7 +593,6 @@
     <string name="appearance_tool_width_info">Vrednost 38 ohrani klasičen krog. Širše vrednosti ga raztegnejo v obliko tablete, kot pri Gboardu. Ozadje se prikaže le, ko je polmer kroga orodja večji od 0. Dobro se ujema s pomično orodno vrstico.</string>
     <string name="appearance_tool_width_subtitle">Širina oblike za vsakim orodjem v orodni vrstici</string>
     <string name="appearance_tool_width_title">Širina ozadja orodja</string>
-    <string name="appearance_toolbar_bar_toolbox_subtitle">Izklopljeno pusti orodjarne na gumbu poleg predlogov. Odprto orodje jo še vedno prikazuje</string>
     <string name="appearance_toolbar_bar_toolbox_title">Gumb za orodjarne pred orodji</string>
     <string name="appearance_toolbar_disable_dialog_body">Celoten zgornji trak izgine. Izgubili boste predloge besed in hiter dostop do vseh pripetih orodij, kot so emojiji, odložišče in tipke kazalke. Tipke bodo zasedle prosti prostor. Orodno vrstico lahko tukaj kadar koli znova vklopite.</string>
     <string name="appearance_toolbar_disable_dialog_title">Izklopite orodno vrstico?</string>
@@ -640,7 +639,6 @@
     <string name="appearance_toolbar_lock_info">Tipkovnica se odpre čez zaklenjen zaslon, ko odgovorite na obvestilo ali uporabite iskalno polje na njem. Ta nastavitev nato skrije celoten zgornji trak in blokira ploščo odložišča. Trak vsebuje predloge besed in vsa pripeta orodja, zato izginejo tudi orodje za odložišče in njegov zavihek za lepljenje. Kopirano besedilo, kot so enkratne kode in gesla, ostane skrito na zaslonu, ki ga lahko vsakdo zbudi. Ta nastavitev je privzeto izklopljena. Ko je naprava odklenjena, se tipkovnica ne spremeni.</string>
     <string name="appearance_toolbar_lock_subtitle">Skrij zgornjo vrstico in blokiraj odložišče, ko je naprava zaklenjena</string>
     <string name="appearance_toolbar_lock_title">Skrij orodno vrstico in odložišče na zaklenjenem zaslonu</string>
-    <string name="appearance_toolbar_needs_strip_toolbox">Potrebuje gumb orodjarne poleg predlogov, pod možnostjo Emojiji</string>
     <string name="appearance_toolbar_padding_bottom_info">To doda prostor med orodno vrstico in prvo vrstico tipk. Privzeta vrednost je 0 dp. Orodna vrstica in tipkovnica se za enako količino povečata.</string>
     <string name="appearance_toolbar_padding_bottom_subtitle">Razmik med orodno vrstico in tipkami</string>
     <string name="appearance_toolbar_padding_bottom_title">Spodnji zamik orodne vrstice</string>

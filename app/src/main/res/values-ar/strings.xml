@@ -595,7 +595,6 @@
     <string name="appearance_tool_width_info">القيمة 38 تحافظ على الدائرة الكلاسيكية. القيم الأعرض تمددها إلى شكل كبسولة، مثل Gboard. تظهر الخلفية فقط عندما يكون نصف قطر دائرة الأداة أكبر من 0. تتناسب جيداً مع شريط الأدوات القابل للتمرير.</string>
     <string name="appearance_tool_width_subtitle">عرض الشكل خلف كل أداة في شريط الأدوات</string>
     <string name="appearance_tool_width_title">عرض خلفية الأداة</string>
-    <string name="appearance_toolbar_bar_toolbox_subtitle">إيقاف التشغيل يترك شريط الأدوات بجوار الاقتراحات. الأداة المفتوحة لا تزال تعرضه</string>
     <string name="appearance_toolbar_bar_toolbox_title">زر صندوق الأدوات قبل الأدوات</string>
     <string name="appearance_toolbar_disable_dialog_body">سيختفي الشريط العلوي بالكامل. ستفقد اقتراحات الكلمات والوصول السريع إلى كل أداة مثبتة، مثل الرموز التعبيرية والحافظة ومفاتيح المؤشر. ستستخدم المفاتيح الارتفاع الحر. يمكنك تشغيل شريط الأدوات مرة أخرى هنا في أي وقت.</string>
     <string name="appearance_toolbar_disable_dialog_title">هل تريد إيقاف تشغيل شريط الأدوات؟</string>
@@ -642,7 +641,6 @@
     <string name="appearance_toolbar_lock_info">تفتح لوحة المفاتيح فوق شاشة القفل عند الرد على إشعار أو استخدام مربع بحث هناك. يقوم هذا الإعداد بعد ذلك بإخفاء الشريط العلوي بالكامل وحظر لوحة الحافظة. يحتوي الشريط على اقتراحات الكلمات وكل أداة مثبتة، لذا تختفي أيضاً أداة الحافظة وشريحة اللصق الخاصة بها. يظل النص المنسوخ مثل الرموز لمرة واحدة وكلمات المرور بعيداً عن الشاشة التي يمكن لأي شخص إيقاظها. هذا الإعداد متوقف افتراضياً. عندما يتم إلغاء قفل جهازك، لا تتغير لوحة المفاتيح.</string>
     <string name="appearance_toolbar_lock_subtitle">إخفاء الشريط العلوي وحظر الحافظة أثناء قفل جهازك</string>
     <string name="appearance_toolbar_lock_title">إخفاء شريط الأدوات والحافظة على شاشة القفل</string>
-    <string name="appearance_toolbar_needs_strip_toolbox">يتطلب زر صندوق الأدوات بجوار الاقتراحات، أسفل الرموز التعبيرية</string>
     <string name="appearance_toolbar_padding_bottom_info">يضيف هذا مساحة بين شريط الأدوات والصف الأول من المفاتيح. القيمة الافتراضية هي 0 dp. يزداد ارتفاع شريط الأدوات ولوحة المفاتيح بنفس المقدار.</string>
     <string name="appearance_toolbar_padding_bottom_subtitle">المسافة بين شريط الأدوات والمفاتيح</string>
     <string name="appearance_toolbar_padding_bottom_title">الهامش السفلي لشريط الأدوات</string>

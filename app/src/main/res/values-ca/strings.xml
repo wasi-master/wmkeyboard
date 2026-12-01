@@ -593,7 +593,6 @@
     <string name="appearance_tool_width_info">38 manté el cercle clàssic. Valors més amplis l\'estiren com una píndola, com el Gboard. El fons només es mostra quan el radi del cercle de l\'eina és superior a 0. Combina bé amb la barra d\'eines desplaçable.</string>
     <string name="appearance_tool_width_subtitle">Amplada de la forma darrere de cada eina de la barra d\'eines</string>
     <string name="appearance_tool_width_title">Amplada del fons de l\'eina</string>
-    <string name="appearance_toolbar_bar_toolbox_subtitle">Desactivat deixa la caixa d\'eines al botó del costat dels suggeriments. Una eina oberta encara la mostra</string>
     <string name="appearance_toolbar_bar_toolbox_title">Botó de caixa d\'eines abans de les eines</string>
     <string name="appearance_toolbar_disable_dialog_body">La tira superior completa desapareix. Perdeu els suggeriments de paraules i l\'accés ràpid a totes les eines fixades, com ara emojis, porta-retalls i tecles de cursor. Les tecles utilitzen l\'alçada lliure. Podeu tornar a activar la barra d\'eines aquí en qualsevol moment.</string>
     <string name="appearance_toolbar_disable_dialog_title">Vols desactivar la barra d\'eines?</string>
@@ -640,7 +639,6 @@
     <string name="appearance_toolbar_lock_info">El teclat s\'obre sobre la pantalla de bloqueig quan respons a una notificació o utilitzes un quadre de cerca allà. Aquest paràmetre amaga la franja superior completa i bloqueja el tauler del porta-retalls. La franja conté els suggeriments de paraules i totes les eines fixades, de manera que l\'eina del porta-retalls i el seu xip d\'enganxar també desapareixen. El text copiat, com ara codis d\'un sol ús i contrasenyes, no es mostra en una pantalla que qualsevol pot despertar. Aquest paràmetre està desactivat per defecte. Quan el dispositiu està desbloquejat, el teclat no canvia.</string>
     <string name="appearance_toolbar_lock_subtitle">Amaga la barra superior i bloqueja el porta-retalls mentre el teu dispositiu està bloquejat</string>
     <string name="appearance_toolbar_lock_title">Amaga la barra d\'eines i el porta-retalls a la pantalla de bloqueig</string>
-    <string name="appearance_toolbar_needs_strip_toolbox">Necessita el botó de caixa d\'eines al costat dels suggeriments, sota Emoji</string>
     <string name="appearance_toolbar_padding_bottom_info">Això afegeix espai entre la barra d\'eines i la primera fila de tecles. El valor predeterminat és 0 dp. La barra d\'eines i el teclat augmenten d\'alçada en la mateixa quantitat.</string>
     <string name="appearance_toolbar_padding_bottom_subtitle">Espai entre la barra d\'eines i les tecles</string>
     <string name="appearance_toolbar_padding_bottom_title">Marge inferior de la barra d\'eines</string>

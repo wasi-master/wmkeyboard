@@ -593,7 +593,6 @@
     <string name="appearance_tool_width_info">38 क्लासिक वर्तुळ कायम ठेवते. अधिक रुंद व्हॅल्यूज त्याला Gboard प्रमाणे पिल (pill) आकारात ताणतात. जेव्हा टूल वर्तुळाची त्रिज्या 0 पेक्षा जास्त असते तेव्हाच बॅकग्राउंड दिसते. स्क्रोल करण्यायोग्य टूलबारसह हे चांगले दिसते.</string>
     <string name="appearance_tool_width_subtitle">प्रत्येक टूलबार टूलच्या मागील आकाराची रुंदी</string>
     <string name="appearance_tool_width_title">टूल बॅकग्राउंडची रुंदी</string>
-    <string name="appearance_toolbar_bar_toolbox_subtitle">बंद केल्याने टूलबॉक्स सूचनांच्या शेजारील बटणावर राहतो. खुले साधन अजूनही ते दर्शवते</string>
     <string name="appearance_toolbar_bar_toolbox_title">" साधनांच्या आधी टूलबॉक्स बटण"</string>
     <string name="appearance_toolbar_disable_dialog_body">पूर्ण वरची पट्टी निघून जाईल. तुम्ही शब्द सूचना आणि इमोजी, क्लिपबोर्ड आणि कर्सर की यांसारख्या प्रत्येक पिन केलेल्या टूलचा जलद ॲक्सेस गमावाल. की मोकळ्या जागेचा वापर करतील. तुम्ही टूलबार कधीही येथे पुन्हा चालू करू शकता.</string>
     <string name="appearance_toolbar_disable_dialog_title">टूलबार बंद करायचा?</string>
@@ -640,7 +639,6 @@
     <string name="appearance_toolbar_lock_info">जेव्हा तुम्ही नोटिफिकेशनला उत्तर देता किंवा सर्च बॉक्स वापरता, तेव्हा कीबोर्ड तुमच्या लॉक स्क्रीनवर उघडतो. ही सेटिंग पूर्ण टॉप स्ट्रिप लपवते आणि क्लिपबोर्ड पॅनेल ब्लॉक करते. स्ट्रिपमध्ये शब्द सूचना आणि प्रत्येक पिन केलेले टूल असते, त्यामुळे क्लिपबोर्ड टूल आणि त्याची पेस्ट चिप देखील निघून जाते. वन-टाइम कोड आणि पासवर्डसारखा कॉपी केलेला मजकूर कोणीही पाहू शकणाऱ्या स्क्रीनवर दिसत नाही. ही सेटिंग डीफॉल्टनुसार बंद असते. तुमचे डिव्हाइस अनलॉक झाल्यावर, कीबोर्ड बदलत नाही.</string>
     <string name="appearance_toolbar_lock_subtitle">तुमचे डिव्हाइस लॉक असताना वरची पट्टी लपवा आणि क्लिपबोर्ड ब्लॉक करा</string>
     <string name="appearance_toolbar_lock_title">लॉक स्क्रीनवर टूलबार आणि क्लिपबोर्ड लपवा</string>
-    <string name="appearance_toolbar_needs_strip_toolbox">इमोजी अंतर्गत, सूचनांच्या शेजारी टूलबॉक्स बटण आवश्यक आहे</string>
     <string name="appearance_toolbar_padding_bottom_info">हे टूलबार आणि की च्या पहिल्या ओळीमध्ये जागा जोडते. डीफॉल्ट 0 dp आहे. टूलबार आणि कीबोर्ड तितक्याच प्रमाणात उंच होतात.</string>
     <string name="appearance_toolbar_padding_bottom_subtitle">टूलबार आणि की मधील जागा</string>
     <string name="appearance_toolbar_padding_bottom_title">टूलबार तळाचे पॅडिंग</string>

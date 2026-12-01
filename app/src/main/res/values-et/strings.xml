@@ -593,7 +593,6 @@
     <string name="appearance_tool_width_info">38 säilitab klassikalise ringi. Laiemad väärtused venitavad selle kapslikujuliseks, nagu Gboardis. Taust kuvatakse ainult siis, kui tööriista ringi raadius on üle 0. Sobib hästi keritava tööriistaribaga.</string>
     <string name="appearance_tool_width_subtitle">Tööriistariba iga tööriista taga oleva kujundi laius</string>
     <string name="appearance_tool_width_title">Tööriista tausta laius</string>
-    <string name="appearance_toolbar_bar_toolbox_subtitle">Väljas jätab tööriistakasti soovituste kõrval oleva nupu juurde. Avatud tööriist kuvab seda endiselt</string>
     <string name="appearance_toolbar_bar_toolbox_title">Tööriistakasti nupp enne tööriistu</string>
     <string name="appearance_toolbar_disable_dialog_body">Ülemine riba kaob. Kaotate sõnasoovitused ja kiire juurdepääsu kõigile kinnitatud tööriistadele, nagu emotikonid, lõikelaud ja kursoriklahvid. Klahvid kasutavad vaba kõrgust. Saate tööriistariba siin igal ajal uuesti sisse lülitada.</string>
     <string name="appearance_toolbar_disable_dialog_title">Kas lülitada tööriistariba välja?</string>
@@ -640,7 +639,6 @@
     <string name="appearance_toolbar_lock_info">Klaviatuur avaneb üle lukustuskuva, kui vastate teavitusele või kasutate seal otsingukasti. See säte peidab seejärel ülemise riba ja blokeerib lõikelauapaneeli. Riba sisaldab sõnasoovitusi ja kõiki kinnitatud tööriistu, seega kaovad ka lõikelaua tööriist ja selle kleepimisnupp. Kopeeritud tekst, nagu ühekordsed koodid ja paroolid, ei jää ekraanile, mida igaüks saab äratada. See säte on vaikimisi välja lülitatud. Kui seade on lukustamata, klaviatuur ei muutu.</string>
     <string name="appearance_toolbar_lock_subtitle">Peida ülemine riba ja blokeeri lõikelaud, kui seade on lukustatud</string>
     <string name="appearance_toolbar_lock_title">Peida tööriistariba ja lõikelaud lukustuskuval</string>
-    <string name="appearance_toolbar_needs_strip_toolbox">Vajab tööriistakasti nuppu soovituste kõrval, Emojide all</string>
     <string name="appearance_toolbar_padding_bottom_info">See lisab tühiku tööriistariba ja esimese klahvirea vahele. Vaikimisi on see 0 dp. Tööriistariba ja klaviatuur muutuvad sama palju kõrgemaks.</string>
     <string name="appearance_toolbar_padding_bottom_subtitle">Tööriistariba ja klahvide vaheline ruum</string>
     <string name="appearance_toolbar_padding_bottom_title">Tööriistariba alumine polsterdus</string>

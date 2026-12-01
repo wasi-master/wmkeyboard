@@ -589,7 +589,6 @@
     <string name="appearance_tool_width_info">38 可保持经典的圆形。更大的数值会将其拉伸成胶囊状，类似于 Gboard。背景仅在工具圆半径大于 0 时显示。与可滚动工具栏搭配使用效果更佳。</string>
     <string name="appearance_tool_width_subtitle">每个工具栏工具后方形状的宽度</string>
     <string name="appearance_tool_width_title">工具背景宽度</string>
-    <string name="appearance_toolbar_bar_toolbox_subtitle">“关闭”会将工具箱留在建议旁边的按钮上。打开的工具仍然会显示它</string>
     <string name="appearance_toolbar_bar_toolbox_title">工具栏按钮位于工具之前</string>
     <string name="appearance_toolbar_disable_dialog_body">顶部的完整工具栏将消失。您将失去单词建议以及对每个固定工具（如表情符号、剪贴板和光标键）的快速访问权限。按键将使用释放出的高度空间。您可以随时在此处重新开启工具栏。</string>
     <string name="appearance_toolbar_disable_dialog_title">关闭工具栏？</string>
@@ -636,7 +635,6 @@
     <string name="appearance_toolbar_lock_info">当您回复通知或使用搜索框时，键盘会覆盖在锁屏界面上方。此设置随后会隐藏顶部的完整工具栏并锁定剪贴板面板。工具栏包含单词建议和所有固定工具，因此剪贴板工具及其粘贴卡片也会随之消失。一次性验证码和密码等已复制的文本将不会显示在任何人都可以唤醒的屏幕上。此设置默认处于关闭状态。当您的设备解锁时，键盘不会发生变化。</string>
     <string name="appearance_toolbar_lock_subtitle">在设备锁定时隐藏顶部工具栏并锁定剪贴板</string>
     <string name="appearance_toolbar_lock_title">在锁屏界面隐藏工具栏和剪贴板</string>
-    <string name="appearance_toolbar_needs_strip_toolbox">需要在表情符号下方的建议旁边显示工具箱按钮</string>
     <string name="appearance_toolbar_padding_bottom_info">这会在工具栏和第一行按键之间增加间距。默认值为 0 dp。工具栏和键盘的高度会同时增加相同的数值。</string>
     <string name="appearance_toolbar_padding_bottom_subtitle">工具栏与按键之间的间距</string>
     <string name="appearance_toolbar_padding_bottom_title">工具栏底部内边距</string>

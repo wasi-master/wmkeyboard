@@ -595,7 +595,6 @@
     <string name="appearance_tool_width_info">38 mantiene el círculo clásico. Valores más anchos lo estiran hasta convertirlo en una píldora, como Gboard. El fondo solo se muestra cuando el radio del círculo de la herramienta es superior a 0. Combina bien con la barra de herramientas desplazable.</string>
     <string name="appearance_tool_width_subtitle">Ancho de la forma detrás de cada herramienta de la barra de herramientas</string>
     <string name="appearance_tool_width_title">Ancho del fondo de la herramienta</string>
-    <string name="appearance_toolbar_bar_toolbox_subtitle">La opción \"Desactivado\" deja la caja de herramientas en el botón junto a las sugerencias. Una herramienta abierta aún la muestra</string>
     <string name="appearance_toolbar_bar_toolbox_title">Botón de caja de herramientas antes de las herramientas</string>
     <string name="appearance_toolbar_disable_dialog_body">La barra superior completa desaparecerá. Perderás las sugerencias de palabras y el acceso rápido a todas las herramientas ancladas, como emojis, portapapeles y teclas de cursor. Las teclas usarán el espacio libre. Puedes volver a activar la barra de herramientas aquí en cualquier momento.</string>
     <string name="appearance_toolbar_disable_dialog_title">¿Desactivar la barra de herramientas?</string>
@@ -642,7 +641,6 @@
     <string name="appearance_toolbar_lock_info">El teclado se abre sobre la pantalla de bloqueo cuando respondes a una notificación o usas un cuadro de búsqueda allí. Esta configuración oculta la barra superior completa y bloquea el panel del portapapeles. La barra contiene las sugerencias de palabras y todas las herramientas ancladas, por lo que la herramienta del portapapeles y su chip de pegado también desaparecen. El texto copiado, como códigos de un solo uso y contraseñas, permanece oculto en una pantalla que cualquiera puede activar. Esta configuración está desactivada de forma predeterminada. Cuando el dispositivo está desbloqueado, el teclado no cambia.</string>
     <string name="appearance_toolbar_lock_subtitle">Ocultar la barra superior y bloquear el portapapeles mientras el dispositivo está bloqueado</string>
     <string name="appearance_toolbar_lock_title">Ocultar la barra de herramientas y el portapapeles en la pantalla de bloqueo</string>
-    <string name="appearance_toolbar_needs_strip_toolbox">Necesita el botón de la caja de herramientas junto a las sugerencias, debajo de Emoji</string>
     <string name="appearance_toolbar_padding_bottom_info">Esto añade espacio entre la barra de herramientas y la primera fila de teclas. El valor predeterminado es 0 dp. La barra de herramientas y el teclado aumentan su altura en la misma cantidad.</string>
     <string name="appearance_toolbar_padding_bottom_subtitle">Espacio entre la barra de herramientas y las teclas</string>
     <string name="appearance_toolbar_padding_bottom_title">Margen inferior de la barra de herramientas</string>

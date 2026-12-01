@@ -589,7 +589,6 @@
     <string name="appearance_tool_width_info">38 heldur klassíska hringnum. Breiðari gildi teygja hann í pillulaga form, líkt og Gboard. Bakgrunnurinn birtist aðeins þegar radíus hringjabúnaðarins er yfir 0. Passar vel með flettanlegri tækjastiku.</string>
     <string name="appearance_tool_width_subtitle">Breidd formsins á bak við hvert verkfæri á tækjastikunni</string>
     <string name="appearance_tool_width_title">Breidd bakgrunns verkfæra</string>
-    <string name="appearance_toolbar_bar_toolbox_subtitle">Slökkva færir tólakistuna á takkann við hlið tillagnanna. Opið tól sýnir hana enn</string>
     <string name="appearance_toolbar_bar_toolbox_title">Verkfærakassahnappur á undan verkfærunum</string>
     <string name="appearance_toolbar_disable_dialog_body">Öll efsta röndin hverfur. Þú missir orðatillögur og fljótan aðgang að öllum festum verkfærum, svo sem emoji, klemmuspjaldi og bendiltökkum. Takkarnir nota lausu hæðina. Þú getur kveikt á tækjastikunni aftur hér hvenær sem er.</string>
     <string name="appearance_toolbar_disable_dialog_title">Slökkva á tækjastikunni?</string>
@@ -636,7 +635,6 @@
     <string name="appearance_toolbar_lock_info">Lyklaborðið opnast yfir lásskjáinn þinn þegar þú svarar tilkynningu eða notar leitarreit þar. Þessi stilling felur síðan efstu röndina og lokar á klemmuspjaldsborðið. Röndin geymir orðatillögur og öll fest verkfæri, svo klemmuspjaldstólið og límingarflísin hverfa líka. Afritaður texti eins og einnota kóðar og lykilorð haldast utan við skjá sem hver sem er getur vakið. Þessi stilling er óvirk sjálfgefið. Þegar tækið þitt er ólæst breytist lyklaborðið ekki.</string>
     <string name="appearance_toolbar_lock_subtitle">Fela efstu röndina og læsa klemmuspjaldinu á meðan tækið er læst</string>
     <string name="appearance_toolbar_lock_title">Fela tækjastikuna og klemmuspjaldið á lásskjánum</string>
-    <string name="appearance_toolbar_needs_strip_toolbox">Þarf verkfærakassahnappinn við hliðina á tillögunum, undir Emoji</string>
     <string name="appearance_toolbar_padding_bottom_info">Þetta bætir við bili á milli tækjastikunnar og fyrstu lyklaröðarinnar. Sjálfgefið gildi er 0 dp. Tækjastikan og lyklaborðið stækka um sama magn.</string>
     <string name="appearance_toolbar_padding_bottom_subtitle">Bil á milli tækjastikunnar og lyklanna</string>
     <string name="appearance_toolbar_padding_bottom_title">Fylling neðst á tækjastiku</string>

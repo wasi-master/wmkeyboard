@@ -594,7 +594,6 @@
     <string name="appearance_tool_width_info">38 išlaiko klasikinį apskritimą. Didesnės reikšmės ištempia jį į piliulės formą, kaip „Gboard“. Fonas rodomas tik tada, kai įrankio apskritimo spindulys yra didesnis nei 0. Puikiai dera su slinkama įrankių juosta.</string>
     <string name="appearance_tool_width_subtitle">Formos už kiekvieno įrankių juostos įrankio plotis</string>
     <string name="appearance_tool_width_title">Įrankio fono plotis</string>
-    <string name="appearance_toolbar_bar_toolbox_subtitle">Išjungus įrankių dėžė paliekama mygtuke šalia pasiūlymų. Atidarytas įrankis vis tiek ją rodo</string>
     <string name="appearance_toolbar_bar_toolbox_title">Įrankių dėžutės mygtukas prieš įrankius</string>
     <string name="appearance_toolbar_disable_dialog_body">Visą viršutinę juostą bus pašalinta. Prarasite žodžių pasiūlymus ir greitą prieigą prie visų prisegtų įrankių, tokių kaip jaustukai, iškarpinė ir žymeklio klavišai. Klavišai naudos atlaisvintą vietą. Įrankių juostą bet kada galėsite vėl įjungti čia.</string>
     <string name="appearance_toolbar_disable_dialog_title">Išjungti įrankių juostą?</string>
@@ -641,7 +640,6 @@
     <string name="appearance_toolbar_lock_info">Klaviatūra atsidaro virš užrakinimo ekrano, kai atsakote į pranešimą arba naudojate paieškos laukelį. Šis nustatymas paslepia viršutinę juostą ir blokuoja iškarpinės skydelį. Juostoje rodomi žodžių pasiūlymai ir visi prisegti įrankiai, todėl iškarpinės įrankis ir įklijavimo elementas taip pat paslepiami. Nukopijuotas tekstas, pvz., vienkartiniai kodai ir slaptažodžiai, nerodomas ekrane, kurį gali pažadinti bet kas. Šis nustatymas pagal numatytuosius nustatymus yra išjungtas. Kai įrenginys atrakintas, klaviatūra nesikeičia.</string>
     <string name="appearance_toolbar_lock_subtitle">Slėpti viršutinę juostą ir užblokuoti iškarpinę, kai įrenginys užrakintas</string>
     <string name="appearance_toolbar_lock_title">Slėpti įrankių juostą ir iškarpinę užrakinimo ekrane</string>
-    <string name="appearance_toolbar_needs_strip_toolbox">Reikalingas įrankių dėžutės mygtukas šalia pasiūlymų, po jaustukais</string>
     <string name="appearance_toolbar_padding_bottom_info">Tai prideda vietos tarp įrankių juostos ir pirmosios klavišų eilutės. Numatytasis dydis yra 0 dp. Įrankių juosta ir klaviatūra padidėja tiek pat.</string>
     <string name="appearance_toolbar_padding_bottom_subtitle">Tarpas tarp įrankių juostos ir klavišų</string>
     <string name="appearance_toolbar_padding_bottom_title">Įrankių juostos apatinis užpildas</string>

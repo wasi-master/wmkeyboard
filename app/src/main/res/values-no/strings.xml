@@ -593,7 +593,6 @@
     <string name="appearance_tool_width_info">38 beholder den klassiske sirkelen. Bredere verdier strekker den til en pilleform, som Gboard. Bakgrunnen vises bare når verktøysirkelens radius er over 0. Passer godt sammen med den rullbare verktøylinjen.</string>
     <string name="appearance_tool_width_subtitle">Bredden på formen bak hvert verktøy på verktøylinjen</string>
     <string name="appearance_tool_width_title">Verktøybakgrunnsbredde</string>
-    <string name="appearance_toolbar_bar_toolbox_subtitle">Av etterlater verktøykassen til knappen ved siden av forslagene. Et åpent verktøy viser det fremdeles</string>
     <string name="appearance_toolbar_bar_toolbox_title">Verktøykasseknapp før verktøyene</string>
     <string name="appearance_toolbar_disable_dialog_body">Hele den øverste stripen forsvinner. Du mister ordforslag og rask tilgang til alle festede verktøy, som emoji, utklippstavle og markørtaster. Tastene bruker den ledige høyden. Du kan slå på verktøylinjen igjen her når som helst.</string>
     <string name="appearance_toolbar_disable_dialog_title">Slå av verktøylinjen?</string>
@@ -640,7 +639,6 @@
     <string name="appearance_toolbar_lock_info">Tastaturet åpnes over låseskjermen når du svarer på et varsel eller bruker et søkefelt der. Denne innstillingen skjuler da hele topplinjen og blokkerer utklippstavlepanelet. Linjen inneholder ordforslag og alle festede verktøy, så utklippstavleverktøyet og lim-inn-knappen forsvinner også. Kopiert tekst som engangskoder og passord forblir skjult på en skjerm som hvem som helst kan vekke. Denne innstillingen er av som standard. Når enheten er låst opp, endres ikke tastaturet.</string>
     <string name="appearance_toolbar_lock_subtitle">Skjul den øverste linjen og lås utklippstavlen mens enheten er låst</string>
     <string name="appearance_toolbar_lock_title">Skjul verktøylinjen og utklippstavlen på låseskjermen</string>
-    <string name="appearance_toolbar_needs_strip_toolbox">Krever verktøykasseknappen ved siden av forslagene, under Emoji</string>
     <string name="appearance_toolbar_padding_bottom_info">Dette legger til plass mellom verktøylinjen og den første raden med taster. Standardverdien er 0 dp. Verktøylinjen og tastaturet blir høyere med samme mengde.</string>
     <string name="appearance_toolbar_padding_bottom_subtitle">Avstand mellom verktøylinjen og tastene</string>
     <string name="appearance_toolbar_padding_bottom_title">Bunnutfylling for verktøylinje</string>

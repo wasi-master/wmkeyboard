@@ -594,7 +594,6 @@
     <string name="appearance_tool_width_info">৩৮ ক্লাসিক বৃত্ত বজায় রাখে। প্রশস্ত মান এটিকে পিলের মতো প্রসারিত করে, যেমন Gboard-এ থাকে। টুলের বৃত্তের ব্যাসার্ধ ০-এর বেশি হলেই ব্যাকগ্রাউন্ড দেখা যায়। স্ক্রলযোগ্য টুলবারের সাথে এটি ভালো মানায়।</string>
     <string name="appearance_tool_width_subtitle">প্রতিটি টুলবার টুলের পেছনের আকৃতির প্রস্থ</string>
     <string name="appearance_tool_width_title">টুল ব্যাকগ্রাউন্ডের প্রস্থ</string>
-    <string name="appearance_toolbar_bar_toolbox_subtitle">বন্ধ রাখলে টুলবক্সটি পরামর্শের পাশের বোতামটিতে চলে যায়। একটি খোলা টুল এখনও এটি দেখায়</string>
     <string name="appearance_toolbar_bar_toolbox_title">টুলসের আগে টুলবক্স বোতাম</string>
     <string name="appearance_toolbar_disable_dialog_body">সম্পূর্ণ উপরের স্ট্রিপটি চলে যাবে। আপনি শব্দ পরামর্শ এবং প্রতিটি পিন করা টুলে দ্রুত অ্যাক্সেস হারাবেন, যেমন ইমোজি, ক্লিপবোর্ড এবং কার্সার কী। কীগুলো খালি উচ্চতা ব্যবহার করবে। আপনি যেকোনো সময় এখানে আবার টুলবার চালু করতে পারেন।</string>
     <string name="appearance_toolbar_disable_dialog_title">টুলবার বন্ধ করবেন?</string>
@@ -641,7 +640,6 @@
     <string name="appearance_toolbar_lock_info">আপনি যখন কোনো নোটিফিকেশনের উত্তর দেন বা সার্চ বক্স ব্যবহার করেন, তখন কীবোর্ডটি আপনার লক স্ক্রিনের উপরে খোলে। এই সেটিংটি তখন উপরের সম্পূর্ণ স্ট্রিপটি লুকিয়ে ফেলে এবং ক্লিপবোর্ড প্যানেলটিকে ব্লক করে দেয়। স্ট্রিপটিতে শব্দের পরামর্শ এবং প্রতিটি পিন করা টুল থাকে, তাই ক্লিপবোর্ড টুল এবং এর পেস্ট চিপও চলে যায়। ওয়ান-টাইম কোড এবং পাসওয়ার্ডের মতো কপি করা টেক্সট এমন স্ক্রিন থেকে দূরে থাকে যা যে কেউ জাগিয়ে তুলতে পারে। এই সেটিংটি ডিফল্টভাবে বন্ধ থাকে। আপনার ডিভাইস আনলক করা থাকলে, কীবোর্ডটি পরিবর্তিত হয় না।</string>
     <string name="appearance_toolbar_lock_subtitle">আপনার ডিভাইস লক থাকা অবস্থায় উপরের স্ট্রিপটি লুকান এবং ক্লিপবোর্ড ব্লক করুন</string>
     <string name="appearance_toolbar_lock_title">লক স্ক্রিনে টুলবার এবং ক্লিপবোর্ড লুকিয়ে রাখুন</string>
-    <string name="appearance_toolbar_needs_strip_toolbox">প্রস্তাবনাগুলোর পাশে, ইমোজির নিচে টুলবক্স বোতাম প্রয়োজন</string>
     <string name="appearance_toolbar_padding_bottom_info">এটি টুলবার এবং কিবোর্ডের প্রথম সারির মধ্যে জায়গা যোগ করে। ডিফল্ট মান হলো ০ ডিপি। টুলবার এবং কিবোর্ড একই পরিমাণে লম্বা হয়।</string>
     <string name="appearance_toolbar_padding_bottom_subtitle">টুলবার এবং কি-এর মধ্যবর্তী জায়গা</string>
     <string name="appearance_toolbar_padding_bottom_title">টুলবার বটম প্যাডিং</string>

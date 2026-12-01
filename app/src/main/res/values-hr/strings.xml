@@ -594,7 +594,6 @@
     <string name="appearance_tool_width_info">38 zadržava klasični krug. Šire vrijednosti ga rastežu u pilulu, poput Gboarda. Pozadina se prikazuje samo kada je polumjer kruga alata iznad 0. Dobro se slaže s trakom s alatima koja se može pomicati.</string>
     <string name="appearance_tool_width_subtitle">Širina oblika iza svakog alata na alatnoj traci</string>
     <string name="appearance_tool_width_title">Širina pozadine alata</string>
-    <string name="appearance_toolbar_bar_toolbox_subtitle">Isključeno ostavlja traku s alatima na gumbu pored prijedloga. Otvoreni alat ju i dalje prikazuje</string>
     <string name="appearance_toolbar_bar_toolbox_title">Gumb s alatom prije alata</string>
     <string name="appearance_toolbar_disable_dialog_body">Puna gornja traka nestaje. Gubite prijedloge riječi i brz pristup svakom prikvačenom alatu, kao što su emoji, međuspremnik i tipke kursora. Tipke koriste slobodnu visinu. Ovdje u bilo kojem trenutku možete ponovno uključiti alatnu traku.</string>
     <string name="appearance_toolbar_disable_dialog_title">Isključiti alatnu traku?</string>
@@ -641,7 +640,6 @@
     <string name="appearance_toolbar_lock_info">Tipkovnica se otvara preko vašeg zaključanog zaslona kada odgovorite na obavijest ili koristite okvir za pretraživanje na njemu. Ova postavka tada skriva cijelu gornju traku i blokira ploču međuspremnika. Traka sadrži prijedloge riječi i svaki prikvačeni alat, pa alat međuspremnika i njegov čip za lijepljenje također nestaju. Kopirani tekst kao što su jednokratni kodovi i lozinke ostaje izvan zaslona koji svatko može probuditi. Ova je postavka prema zadanim postavkama isključena. Kada je vaš uređaj otključan, tipkovnica se ne mijenja.</string>
     <string name="appearance_toolbar_lock_subtitle">Sakrij gornju traku i blokiraj međuspremnik dok je uređaj zaključan</string>
     <string name="appearance_toolbar_lock_title">Sakrij alatnu traku i međuspremnik na zaključanom zaslonu</string>
-    <string name="appearance_toolbar_needs_strip_toolbox">Zahtijeva gumb alatne trake pored prijedloga, ispod Emojija</string>
     <string name="appearance_toolbar_padding_bottom_info">Ovo dodaje razmak između alatne trake i prvog reda tipki. Zadana vrijednost je 0 dp. Alatna traka i tipkovnica postaju više za isti iznos.</string>
     <string name="appearance_toolbar_padding_bottom_subtitle">Razmak između alatne trake i tipki</string>
     <string name="appearance_toolbar_padding_bottom_title">Donja margina alatne trake</string>

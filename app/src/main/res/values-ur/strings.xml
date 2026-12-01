@@ -592,7 +592,6 @@
     <string name="appearance_tool_width_info">38 کلاسک دائرے کو برقرار رکھتا ہے۔ وسیع تر اقدار اسے گولی کی شکل میں کھینچ دیتی ہیں، جیسے Gboard۔ پس منظر صرف تب ظاہر ہوتا ہے جب ٹول کے دائرے کا رداس 0 سے زیادہ ہو۔ اسکرول ایبل ٹول بار کے ساتھ اچھی طرح کام کرتا ہے۔</string>
     <string name="appearance_tool_width_subtitle">ہر ٹول بار ٹول کے پیچھے شکل کی چوڑائی</string>
     <string name="appearance_tool_width_title">ٹول کے پس منظر کی چوڑائی</string>
-    <string name="appearance_toolbar_bar_toolbox_subtitle">آف کرنے سے ٹول باکس تجاویز کے ساتھ والے بٹن پر رہتا ہے۔ ایک کھلا ٹول اب بھی اسے دکھاتا ہے</string>
     <string name="appearance_toolbar_bar_toolbox_title">آلات سے پہلے ٹول باکس کا بٹن</string>
     <string name="appearance_toolbar_disable_dialog_body">اوپر کی مکمل پٹی غائب ہو جائے گی۔ آپ الفاظ کی تجاویز اور ہر پن کیے گئے ٹول تک فوری رسائی کھو دیں گے، جیسے کہ ایموجی، کلپ بورڈ اور کرسر کیز۔ کیز خالی جگہ کا استعمال کرتی ہیں۔ آپ کسی بھی وقت یہاں سے ٹول بار کو دوبارہ آن کر سکتے ہیں۔</string>
     <string name="appearance_toolbar_disable_dialog_title">ٹول بار بند کریں؟</string>
@@ -639,7 +638,6 @@
     <string name="appearance_toolbar_lock_info">جب آپ کسی اطلاع کا جواب دیتے ہیں یا وہاں سرچ باکس استعمال کرتے ہیں تو کی بورڈ آپ کی لاک اسکرین کے اوپر کھل جاتا ہے۔ یہ ترتیب پھر اوپر کی پوری پٹی کو چھپا دیتی ہے اور کلپ بورڈ پینل کو بلاک کر دیتی ہے۔ پٹی میں الفاظ کی تجاویز اور ہر پن شدہ ٹول موجود ہوتا ہے، لہذا کلپ بورڈ ٹول اور اس کا پیسٹ چپ بھی غائب ہو جاتے ہیں۔ کاپی شدہ متن جیسے کہ ون ٹائم کوڈز اور پاس ورڈز ایسی اسکرین سے دور رہتے ہیں جسے کوئی بھی جگا سکتا ہے۔ یہ ترتیب پہلے سے بند ہوتی ہے۔ جب آپ کا آلہ ان لاک ہوتا ہے، تو کی بورڈ تبدیل نہیں ہوتا ہے۔</string>
     <string name="appearance_toolbar_lock_subtitle">جب آپ کا آلہ مقفل ہو تو اوپر والی پٹی کو چھپائیں اور کلپ بورڈ کو بلاک کریں</string>
     <string name="appearance_toolbar_lock_title">لاک اسکرین پر ٹول بار اور کلپ بورڈ کو چھپائیں</string>
-    <string name="appearance_toolbar_needs_strip_toolbox">تجاویز کے ساتھ ٹول باکس کا بٹن درکار ہے، ایموجی کے نیچے</string>
     <string name="appearance_toolbar_padding_bottom_info">یہ ٹول بار اور کلیدوں کی پہلی قطار کے درمیان جگہ کا اضافہ کرتا ہے۔ ڈیفالٹ 0 dp ہے۔ ٹول بار اور کی بورڈ اسی مقدار سے لمبے ہو جاتے ہیں۔</string>
     <string name="appearance_toolbar_padding_bottom_subtitle">ٹول بار اور کیز کے درمیان جگہ</string>
     <string name="appearance_toolbar_padding_bottom_title">ٹول بار کی نچلی پیڈنگ</string>

@@ -595,7 +595,6 @@
     <string name="appearance_tool_width_info">38 ਕਲਾਸਿਕ ਚੱਕਰ ਨੂੰ ਬਰਕਰਾਰ ਰੱਖਦਾ ਹੈ। ਚੌੜੇ ਮੁੱਲ ਇਸਨੂੰ Gboard ਵਾਂਗ ਇੱਕ ਗੋਲੀ (pill) ਵਿੱਚ ਖਿੱਚਦੇ ਹਨ। ਬੈਕਗ੍ਰਾਉਂਡ ਸਿਰਫ਼ ਉਦੋਂ ਦਿਖਾਈ ਦਿੰਦਾ ਹੈ ਜਦੋਂ ਟੂਲ ਚੱਕਰ ਦਾ ਘੇਰਾ 0 ਤੋਂ ਉੱਪਰ ਹੁੰਦਾ ਹੈ। ਸਕ੍ਰੌਲ ਕਰਨ ਯੋਗ ਟੂਲਬਾਰ ਨਾਲ ਵਧੀਆ ਕੰਮ ਕਰਦਾ ਹੈ।</string>
     <string name="appearance_tool_width_subtitle">ਹਰੇਕ ਟੂਲਬਾਰ ਟੂਲ ਦੇ ਪਿੱਛੇ ਆਕਾਰ ਦੀ ਚੌੜਾਈ</string>
     <string name="appearance_tool_width_title">ਟੂਲ ਬੈਕਗ੍ਰਾਉਂਡ ਦੀ ਚੌੜਾਈ</string>
-    <string name="appearance_toolbar_bar_toolbox_subtitle">ਬੰਦ ਹੋਣ \'ਤੇ ਟੂਲਬਾਕਸ ਸੁਝਾਵਾਂ ਦੇ ਨਾਲ ਵਾਲੇ ਬਟਨ \'ਤੇ ਰਹਿ ਜਾਂਦਾ ਹੈ। ਇੱਕ ਖੁੱਲ੍ਹਾ ਟੂਲ ਅਜੇ ਵੀ ਇਸਨੂੰ ਦਿਖਾਉਂਦਾ ਹੈ</string>
     <string name="appearance_toolbar_bar_toolbox_title">ਟੂਲਾਂ ਤੋਂ ਪਹਿਲਾਂ ਟੂਲਬਾਕਸ ਬਟਨ</string>
     <string name="appearance_toolbar_disable_dialog_body">ਪੂਰੀ ਉੱਪਰਲੀ ਪੱਟੀ ਹਟ ਜਾਵੇਗੀ। ਤੁਸੀਂ ਸ਼ਬਦ ਸੁਝਾਅ ਅਤੇ ਹਰ ਪਿੰਨ ਕੀਤੇ ਟੂਲ, ਜਿਵੇਂ ਕਿ ਇਮੋਜੀ, ਕਲਿੱਪਬੋਰਡ ਅਤੇ ਕਰਸਰ ਕੁੰਜੀਆਂ ਤੱਕ ਤੇਜ਼ ਪਹੁੰਚ ਗੁਆ ਦੇਵੋਗੇ। ਕੁੰਜੀਆਂ ਖਾਲੀ ਉਚਾਈ ਦੀ ਵਰਤੋਂ ਕਰਦੀਆਂ ਹਨ। ਤੁਸੀਂ ਕਿਸੇ ਵੀ ਸਮੇਂ ਇੱਥੇ ਟੂਲਬਾਰ ਨੂੰ ਦੁਬਾਰਾ ਚਾਲੂ ਕਰ ਸਕਦੇ ਹੋ।</string>
     <string name="appearance_toolbar_disable_dialog_title">ਟੂਲਬਾਰ ਬੰਦ ਕਰੀਏ?</string>
@@ -642,7 +641,6 @@
     <string name="appearance_toolbar_lock_info">ਜਦੋਂ ਤੁਸੀਂ ਕਿਸੇ ਨੋਟੀਫਿਕੇਸ਼ਨ ਦਾ ਜਵਾਬ ਦਿੰਦੇ ਹੋ ਜਾਂ ਉੱਥੇ ਸਰਚ ਬਾਕਸ ਦੀ ਵਰਤੋਂ ਕਰਦੇ ਹੋ ਤਾਂ ਕੀਬੋਰਡ ਤੁਹਾਡੀ ਲੌਕ ਸਕ੍ਰੀਨ ਦੇ ਉੱਪਰ ਖੁੱਲ੍ਹਦਾ ਹੈ। ਇਹ ਸੈਟਿੰਗ ਫਿਰ ਪੂਰੀ ਉੱਪਰਲੀ ਪੱਟੀ ਨੂੰ ਲੁਕਾ ਦਿੰਦੀ ਹੈ ਅਤੇ ਕਲਿੱਪਬੋਰਡ ਪੈਨਲ ਨੂੰ ਬਲੌਕ ਕਰ ਦਿੰਦੀ ਹੈ। ਪੱਟੀ ਵਿੱਚ ਸ਼ਬਦ ਸੁਝਾਅ ਅਤੇ ਹਰ ਪਿੰਨ ਕੀਤਾ ਟੂਲ ਹੁੰਦਾ ਹੈ, ਇਸ ਲਈ ਕਲਿੱਪਬੋਰਡ ਟੂਲ ਅਤੇ ਇਸਦੀ ਪੇਸਟ ਚਿੱਪ ਵੀ ਚਲੀ ਜਾਂਦੀ ਹੈ। ਕਾਪੀ ਕੀਤਾ ਟੈਕਸਟ ਜਿਵੇਂ ਕਿ ਵਨ-ਟਾਈਮ ਕੋਡ ਅਤੇ ਪਾਸਵਰਡ ਉਸ ਸਕ੍ਰੀਨ ਤੋਂ ਦੂਰ ਰਹਿੰਦੇ ਹਨ ਜਿਸਨੂੰ ਕੋਈ ਵੀ ਜਗਾ ਸਕਦਾ ਹੈ। ਇਹ ਸੈਟਿੰਗ ਡਿਫੌਲਟ ਰੂਪ ਵਿੱਚ ਬੰਦ ਹੈ। ਜਦੋਂ ਤੁਹਾਡੀ ਡਿਵਾਈਸ ਅਨਲੌਕ ਹੁੰਦੀ ਹੈ, ਤਾਂ ਕੀਬੋਰਡ ਨਹੀਂ ਬਦਲਦਾ।</string>
     <string name="appearance_toolbar_lock_subtitle">ਜਦੋਂ ਤੁਹਾਡੀ ਡਿਵਾਈਸ ਲੌਕ ਹੋਵੇ ਤਾਂ ਉੱਪਰਲੀ ਪੱਟੀ ਨੂੰ ਲੁਕਾਓ ਅਤੇ ਕਲਿੱਪਬੋਰਡ ਨੂੰ ਬਲੌਕ ਕਰੋ</string>
     <string name="appearance_toolbar_lock_title">ਲਾਕ ਸਕ੍ਰੀਨ \'ਤੇ ਟੂਲਬਾਰ ਅਤੇ ਕਲਿੱਪਬੋਰਡ ਨੂੰ ਲੁਕਾਓ</string>
-    <string name="appearance_toolbar_needs_strip_toolbox">ਸੁਝਾਅ ਦੇ ਨਾਲ, ਈਮੋਜੀ ਦੇ ਹੇਠਾਂ ਟੂਲਬਾਕਸ ਬਟਨ ਦੀ ਲੋੜ ਹੈ</string>
     <string name="appearance_toolbar_padding_bottom_info">ਇਹ ਟੂਲਬਾਰ ਅਤੇ ਕੁੰਜੀਆਂ ਦੀ ਪਹਿਲੀ ਕਤਾਰ ਦੇ ਵਿਚਕਾਰ ਜਗ੍ਹਾ ਜੋੜਦਾ ਹੈ। ਡਿਫੌਲਟ 0 dp ਹੈ। ਟੂਲਬਾਰ ਅਤੇ ਕੀਬੋਰਡ ਉਸੇ ਮਾਤਰਾ ਵਿੱਚ ਲੰਬੇ ਹੋ ਜਾਂਦੇ ਹਨ।</string>
     <string name="appearance_toolbar_padding_bottom_subtitle">ਟੂਲਬਾਰ ਅਤੇ ਕੁੰਜੀਆਂ ਵਿਚਕਾਰ ਖਾਲੀ ਥਾਂ</string>
     <string name="appearance_toolbar_padding_bottom_title">ਟੂਲਬਾਰ ਹੇਠਲੀ ਪੈਡਿੰਗ</string>

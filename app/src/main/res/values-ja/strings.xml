@@ -591,7 +591,6 @@
     <string name="appearance_tool_width_info">38に設定すると従来の円形が維持されます。値を大きくすると、Gboardのように楕円形に引き伸ばされます。背景は、ツール円の半径が0より大きい場合にのみ表示されます。スクロール可能なツールバーと組み合わせると効果的です。</string>
     <string name="appearance_tool_width_subtitle">各ツールバーツールの背後にある図形の幅</string>
     <string name="appearance_tool_width_title">ツール背景の幅</string>
-    <string name="appearance_toolbar_bar_toolbox_subtitle">オフにすると、ツールボックスは候補の横のボタンに残ります。ツールを開いているときは引き続き表示されます</string>
     <string name="appearance_toolbar_bar_toolbox_title">ツールの前のツールボックスボタン</string>
     <string name="appearance_toolbar_disable_dialog_body">上部のツールバー全体が非表示になります。単語の候補や、絵文字、クリップボード、カーソルキーなど、ピン留めされたすべてのツールへのクイックアクセスが利用できなくなります。キーは空いた高さを利用します。ツールバーはいつでもここで再度有効にできます。</string>
     <string name="appearance_toolbar_disable_dialog_title">ツールバーをオフにしますか？</string>
@@ -638,7 +637,6 @@
     <string name="appearance_toolbar_lock_info">通知への返信や検索ボックスの使用時に、ロック画面上でキーボードが開きます。この設定を有効にすると、上部のツールバー全体が非表示になり、クリップボードパネルがブロックされます。ツールバーには単語の候補やピン留めされたツールが表示されるため、クリップボードツールや貼り付けチップも非表示になります。ワンタイムコードやパスワードなどのコピーされたテキストは、誰でも画面を起動できる状態では表示されません。この設定はデフォルトでオフになっています。デバイスのロックが解除されている場合、キーボードの表示は変わりません。</string>
     <string name="appearance_toolbar_lock_subtitle">デバイスがロックされている間、上部のストリップを非表示にし、クリップボードをブロックします</string>
     <string name="appearance_toolbar_lock_title">ロック画面でツールバーとクリップボードを非表示にする</string>
-    <string name="appearance_toolbar_needs_strip_toolbox">絵文字の下にある、候補の横のツールボックスボタンが必要です</string>
     <string name="appearance_toolbar_padding_bottom_info">ツールバーとキーの最初の行の間にスペースを追加します。デフォルトは 0 dp です。ツールバーとキーボードは同じ分だけ高くなります。</string>
     <string name="appearance_toolbar_padding_bottom_subtitle">ツールバーとキーの間のスペース</string>
     <string name="appearance_toolbar_padding_bottom_title">ツールバーの下部パディング</string>

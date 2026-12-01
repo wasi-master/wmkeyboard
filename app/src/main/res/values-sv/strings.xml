@@ -593,7 +593,6 @@
     <string name="appearance_tool_width_info">38 behåller den klassiska cirkeln. Bredare värden sträcker ut den till en tablettform, likt Gboard. Bakgrunden visas endast när verktygscirkelns radie är över 0. Passar bra ihop med det rullbara verktygsfältet.</string>
     <string name="appearance_tool_width_subtitle">Bredd på formen bakom varje verktyg i verktygsfältet</string>
     <string name="appearance_tool_width_title">Verktygsbakgrundens bredd</string>
-    <string name="appearance_toolbar_bar_toolbox_subtitle">Av lämnar verktygslådan till knappen bredvid förslagen. Ett öppet verktyg visar den fortfarande</string>
     <string name="appearance_toolbar_bar_toolbox_title">Verktygslådeknapp före verktygen</string>
     <string name="appearance_toolbar_disable_dialog_body">Hela den översta remsan försvinner. Du förlorar ordförslag och snabb åtkomst till alla fastnålade verktyg, såsom emoji, urklipp och markörtangenter. Tangenterna använder det lediga utrymmet. Du kan när som helst aktivera verktygsfältet igen här.</string>
     <string name="appearance_toolbar_disable_dialog_title">Stänga av verktygsfältet?</string>
@@ -640,7 +639,6 @@
     <string name="appearance_toolbar_lock_info">Tangentbordet öppnas över låsskärmen när du svarar på en avisering eller använder en sökruta där. Den här inställningen döljer då hela den översta raden och blockerar urklippspanelen. Raden innehåller ordförslag och alla fästa verktyg, så urklippsverktyget och dess inklistringsknapp försvinner också. Kopierad text som engångskoder och lösenord visas inte på en skärm som vem som helst kan väcka. Den här inställningen är avstängd som standard. När enheten är upplåst ändras inte tangentbordet.</string>
     <string name="appearance_toolbar_lock_subtitle">Dölj den översta listen och blockera urklipp medan din enhet är låst</string>
     <string name="appearance_toolbar_lock_title">Dölj verktygsfältet och urklipp på låsskärmen</string>
-    <string name="appearance_toolbar_needs_strip_toolbox">Kräver verktygslådans knapp bredvid förslagen, under Emoji</string>
     <string name="appearance_toolbar_padding_bottom_info">Detta lägger till utrymme mellan verktygsfältet och den första raden med tangenter. Standardvärdet är 0 dp. Verktygsfältet och tangentbordet blir högre med samma mängd.</string>
     <string name="appearance_toolbar_padding_bottom_subtitle">Mellanrum mellan verktygsfältet och tangenterna</string>
     <string name="appearance_toolbar_padding_bottom_title">Nedre utfyllnad för verktygsfält</string>

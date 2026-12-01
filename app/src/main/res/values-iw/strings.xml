@@ -591,7 +591,6 @@
     <string name="appearance_tool_width_info">38 שומר על העיגול הקלאסי. ערכים רחבים יותר מותחים אותו לצורת גלולה, כמו Gboard. הרקע מוצג רק כאשר רדיוס עיגול הכלי גדול מ-0. משתלב היטב עם סרגל הכלים הניתן לגלילה.</string>
     <string name="appearance_tool_width_subtitle">רוחב הצורה מאחורי כל כלי בסרגל הכלים</string>
     <string name="appearance_tool_width_title">רוחב רקע הכלי</string>
-    <string name="appearance_toolbar_bar_toolbox_subtitle">מצב כבוי מוצא את סרגל הכלים למצמד להצועות. כלי פתוח עדין מציג אותו</string>
     <string name="appearance_toolbar_bar_toolbox_title">כפתור ארגז הכלים לפני הכלים</string>
     <string name="appearance_toolbar_disable_dialog_body">הרצועה העליונה המלאה תיעלם. תאבד את הצעות המילים ואת הגישה המהירה לכל כלי מוצמד, כגון אימוג\'י, לוח גזירים ומקשי סמן. המקשים ישתמשו בגובה הפנוי. תוכל להפעיל את סרגל הכלים שוב כאן בכל עת.</string>
     <string name="appearance_toolbar_disable_dialog_title">לכבות את סרגל הכלים?</string>
@@ -638,7 +637,6 @@
     <string name="appearance_toolbar_lock_info">המקלדת נפתחת מעל מסך הנעילה שלך כשאתה עונה להודעה או משתמש בתיבת חיפוש שם. הגדרה זו מסתירה את הרצועה העליונה המלאה וחוסמת את לוח הלוח. הרצועה מכילה את הצעות המילים וכל כלי מוצמד, כך שגם כלי הלוח ושבב ההדבקה שלו נעלמים. טקסט שהועתק כגון קודים חד-פעמיים וסיסמאות נשאר מחוץ למסך שכל אחד יכול להעיר. הגדרה זו כבויה כברירת מחדל. כאשר המכשיר שלך לא נעול, המקלדת לא משתנה.</string>
     <string name="appearance_toolbar_lock_subtitle">הסתר את הסרגל העליון וחסום את הלוח בזמן שהמכשיר נעול</string>
     <string name="appearance_toolbar_lock_title">הסתר את סרגל הכלים ואת הלוח במסך הנעילה</string>
-    <string name="appearance_toolbar_needs_strip_toolbox">דורש את לחצן ארגז הכלים לצד ההצעות, תחת אמוג\'י</string>
     <string name="appearance_toolbar_padding_bottom_info">זה מוסיף מרווח בין סרגל הכלים לשורת המקשים הראשונה. ברירת המחדל היא 0 dp. סרגל הכלים והמקלדת גדלים באותו שיעור.</string>
     <string name="appearance_toolbar_padding_bottom_subtitle">מרווח בין סרגל הכלים למקשים</string>
     <string name="appearance_toolbar_padding_bottom_title">ריווח תחתון של סרגל הכלים</string>

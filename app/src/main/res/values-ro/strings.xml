@@ -593,7 +593,6 @@
     <string name="appearance_tool_width_info">38 păstrează cercul clasic. Valorile mai mari îl întind sub formă de pastilă, ca la Gboard. Fundalul apare doar când raza cercului instrumentului este peste 0. Se potrivește bine cu bara de instrumente derulabilă.</string>
     <string name="appearance_tool_width_subtitle">Lățimea formei din spatele fiecărui instrument din bara de instrumente</string>
     <string name="appearance_tool_width_title">Lățimea fundalului instrumentului</string>
-    <string name="appearance_toolbar_bar_toolbox_subtitle">Dezactivat lasă trusa de unelte la butonul de lângă sugestii. O unealtă deschisă o va afișa în continuare</string>
     <string name="appearance_toolbar_bar_toolbox_title">Butonul de set de unelte înainte de unelte</string>
     <string name="appearance_toolbar_disable_dialog_body">Bara de sus completă va dispărea. Vei pierde sugestiile de cuvinte și accesul rapid la fiecare instrument fixat, cum ar fi emoji-urile, clipboard-ul și tastele cursor. Tastele vor folosi spațiul liber. Poți reactiva bara de instrumente oricând de aici.</string>
     <string name="appearance_toolbar_disable_dialog_title">Dezactivezi bara de instrumente?</string>
@@ -640,7 +639,6 @@
     <string name="appearance_toolbar_lock_info">Tastatura se deschide peste ecranul de blocare atunci când răspundeți la o notificare sau utilizați o casetă de căutare acolo. Această setare ascunde apoi bara de sus completă și blochează panoul clipboard. Bara conține sugestiile de cuvinte și fiecare instrument fixat, deci instrumentul clipboard și cipul său de lipire dispar și ele. Textul copiat, cum ar fi codurile unice și parolele, rămâne în afara unui ecran pe care oricine îl poate activa. Această setare este dezactivată implicit. Când dispozitivul este deblocat, tastatura nu se modifică.</string>
     <string name="appearance_toolbar_lock_subtitle">Ascundeți bara de sus și blocați clipboard-ul în timp ce dispozitivul este blocat</string>
     <string name="appearance_toolbar_lock_title">Ascunde bara de instrumente și clipboard-ul pe ecranul de blocare</string>
-    <string name="appearance_toolbar_needs_strip_toolbox">Este nevoie de butonul pentru cutia de unelte lângă sugestii, sub Emoji</string>
     <string name="appearance_toolbar_padding_bottom_info">Aceasta adaugă spațiu între bara de instrumente și primul rând de taste. Valoarea implicită este 0 dp. Bara de instrumente și tastatura devin mai înalte cu aceeași valoare.</string>
     <string name="appearance_toolbar_padding_bottom_subtitle">Spațiu între bara de instrumente și taste</string>
     <string name="appearance_toolbar_padding_bottom_title">Spațiere inferioară bară de instrumente</string>
