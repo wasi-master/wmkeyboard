@@ -44,7 +44,7 @@ import java.security.MessageDigest
 internal object ThemePreviewCache {
 
     /** Bumped when the key or the drawing changes, to orphan older files. */
-    private const val FORMAT = 1
+    private const val FORMAT = 2
     private const val DIR = "theme-previews"
 
     /**

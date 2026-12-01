@@ -152,7 +152,7 @@ work in airplane mode.
 
 - A full theme editor: palettes, fonts per script, key shapes, textures, decals, particles,
   photo backgrounds, per-key styles, with a live preview while you edit.
-- Material You, AMOLED, and 32 built-in themes, among them frosted glass and ports of Dracula,
+- Material You, AMOLED, and 48 built-in themes, among them frosted glass and ports of Dracula,
   Nord, Solarized, Catppuccin and Tokyo Night.
 - Icon packs, sound packs, and themes that export as files you can share.
 
