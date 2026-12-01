@@ -7854,6 +7854,7 @@ open class WMKeyboardService : InputMethodService() {
                 com.wasimaster.wmkeyboard.ime.ui.LocalDocScanPages provides ::onDocScanPages,
                 com.wasimaster.wmkeyboard.ime.ui.LocalSearchActions provides searchActions,
                 com.wasimaster.wmkeyboard.ime.stickers.LocalOwnStickers provides ownStickerTool.callbacks,
+                LocalMediaSearches provides mediaSearches.callbacks,
                 com.wasimaster.wmkeyboard.ime.ui.LocalPopText provides popText,
             ) {
                 ScrollFrameRateVote { ServiceKeyboardContent() }
@@ -16646,6 +16647,7 @@ open class WMKeyboardService : InputMethodService() {
                 refreshEmojiResults()
             }
             CaptureTarget.MEDIA_SEARCH -> {
+                mediaSearches.onTyped(before = _uiState.value.mediaQuery, after = text)
                 updateQuery { it.copy(mediaQuery = text) }
                 refreshKarContext()
                 // QR encodes locally as you type — no network search to schedule.
@@ -42564,6 +42566,7 @@ open class WMKeyboardService : InputMethodService() {
                 }
             }
             PanelMode.GIF, PanelMode.STICKER -> {
+                mediaSearches.onPanelOpen()
                 refreshMedia(_uiState.value.mediaQuery.trim(), opening = true)
                 refreshMediaCategories()
             }
@@ -54753,6 +54756,7 @@ open class WMKeyboardService : InputMethodService() {
             PanelMode.GIF, PanelMode.STICKER -> {
                 mediaLiveSearchJob?.cancel()
                 refreshMedia(query)
+                mediaSearches.onEnter()
             }
             PanelMode.WEB_SEARCH -> runSearch(state.searchTab, query)
             PanelMode.WIKIPEDIA -> runWikiSearch(query)
@@ -55693,6 +55697,7 @@ open class WMKeyboardService : InputMethodService() {
             settings.gif.sendMode
         }
         if (item.source != GifSource.LOCAL) recordRecentGif(item)
+        mediaSearches.onSent()
         val editor = currentInputEditorInfo
         mediaSendQueue.addLast(QueuedMedia(item, sendMode, editor?.packageName, editor?.fieldId))
         publishMediaQueue()
@@ -58591,6 +58596,33 @@ open class WMKeyboardService : InputMethodService() {
         )
     }
     private val dynStickerTool by dynStickerToolDelegate
+
+    /** The GIF and sticker panels' recent searches (#1659). */
+    private val mediaSearches by lazy {
+        MediaSearchKeeper(
+            scope = serviceScope,
+            host = object : MediaSearchKeeper.Host {
+                override val store get() = RecentMediaSearches.get(this@WMKeyboardService)
+                override val state get() = _uiState.value
+
+                // A field that asks not to be learned from counts as private
+                // even where the user lets the rest of the keyboard learn there.
+                override val paused: Boolean
+                    get() = !userUnlocked || findHistoryPaused() ||
+                        currentInputEditorInfo.takeIf { currentInputStarted }.requestsNoPersonalizedLearning()
+
+                override fun haptic() = vibrate()
+                override fun search(query: String) {
+                    mediaLiveSearchJob?.cancel()
+                    // Ends a dictation into the box, as putting its keys down does.
+                    lowerCaptureKeys()
+                    captureComposition = null
+                    updateQuery { it.copy(mediaQuery = query, mediaSearchActive = false, mediaAction = null) }
+                    refreshMedia(query)
+                }
+            },
+        )
+    }
 
     /** The sticker panel's menu for one of the user's own stickers (#1650). */
     private val ownStickerTool by lazy {

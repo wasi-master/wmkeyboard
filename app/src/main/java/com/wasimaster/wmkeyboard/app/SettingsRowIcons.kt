@@ -2947,6 +2947,7 @@ internal object SettingsRowIcons {
 
         // ---- GIFs and stickers ----
         put(R.string.tooldetail_media_open_on_title) { Icons.Outlined.Home }
+        put(R.string.tooldetail_media_recent_searches_title) { Icons.Outlined.History }
 
         // ---- Rows & bars ----
         put(R.string.rows_clip_write_row_title) { Icons.Outlined.EditNote }

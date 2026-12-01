@@ -2617,6 +2617,8 @@ private fun SearchStrings.toolPageRowsB(): List<SettingsSearchEntry> = listOfNot
     toolEntry(ToolbarTool.STICKER, R.string.tooldetail_media_open_on_title, R.string.tooldetail_media_open_on_subtitle),
     toolEntry(ToolbarTool.GIF, R.string.tooldetail_media_remember_search_title, R.string.tooldetail_media_remember_search_subtitle),
     toolEntry(ToolbarTool.STICKER, R.string.tooldetail_media_remember_search_title, R.string.tooldetail_media_remember_search_subtitle),
+    toolEntry(ToolbarTool.GIF, R.string.tooldetail_media_recent_searches_title, R.string.tooldetail_media_recent_searches_subtitle),
+    toolEntry(ToolbarTool.STICKER, R.string.tooldetail_media_recent_searches_title, R.string.tooldetail_media_recent_searches_subtitle),
     toolEntry(ToolbarTool.GIF, R.string.tooldetail_gif_recent_title, R.string.tooldetail_gif_recent_subtitle),
     toolEntry(ToolbarTool.GIF, R.string.tooldetail_gif_favourites_offline_title, R.string.tooldetail_gif_favourites_offline_subtitle),
     toolEntry(ToolbarTool.GIF, R.string.tooldetail_gif_favourites_to_offline_title, R.string.tooldetail_gif_favourites_to_offline_subtitle),

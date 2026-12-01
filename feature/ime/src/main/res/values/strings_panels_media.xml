@@ -270,6 +270,10 @@
     <string name="ime_gif_recent_home_empty">No recent GIFs yet. Search for a GIF and send it, and it shows here.</string>
     <!-- The same, when the Recent GIFs setting is off. "Recent GIFs" is the name of that setting. -->
     <string name="ime_gif_recent_home_off">Recent GIFs is off, so there is nothing to show. Turn it on in the settings for this tool, or search for a GIF.</string>
+    <!-- TalkBack reads these three. The first is a chip that runs a recent search again, the second is its cross. %1$s is what the user searched for. -->
+    <string name="ime_media_recent_search_desc">Search again for “<xliff:g id="query" example="cat">%1$s</xliff:g>”</string>
+    <string name="ime_media_recent_search_remove">Remove “<xliff:g id="query" example="cat">%1$s</xliff:g>” from recent searches</string>
+    <string name="ime_media_recent_searches_clear">Clear recent GIF and sticker searches</string>
     <!-- The empty panel before a search, when the Trending view is turned off. -->
     <string name="ime_gif_home_empty">Search to find GIFs.</string>
     <string name="ime_sticker_home_empty">Search to find stickers.</string>

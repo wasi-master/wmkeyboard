@@ -140,6 +140,7 @@ internal object StorageNames {
         "homeassistant" to R.string.storage_file_smart_home_label,
         "kdeconnect" to R.string.storage_file_kdeconnect_label,
         "gif_collections" to R.string.storage_file_gif_collections_label,
+        "recent_media_searches.json" to R.string.storage_file_media_searches_label,
         "handwriting_imports" to R.string.storage_file_ink_imports_label,
         "gallery_sent.txt" to R.string.storage_file_gallery_sent_label,
         "bergamot" to R.string.storage_file_bergamot_label,

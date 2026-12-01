@@ -383,6 +383,7 @@
     <string name="storage_file_smart_home_label">Smart home connections</string>
     <string name="storage_file_kdeconnect_label">KDE Connect pairings</string>
     <string name="storage_file_gif_collections_label">Your GIF collections</string>
+    <string name="storage_file_media_searches_label">Recent GIF and sticker searches</string>
     <string name="storage_file_send_history_label">What you sent and received</string>
     <string name="storage_file_clock_label">Your alarms, timers and clocks</string>
     <string name="storage_file_backup_staging_label">Backup being written</string>

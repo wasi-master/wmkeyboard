@@ -3148,6 +3148,7 @@ internal fun ToolDetailSettings(
                     ) { scope.launch { repository.setMediaHideHeaderOnScroll(it) } }
                 }
                 mediaOpenOnRows(repository, settings, scope)
+                recentMediaSearchesRow()
                 item(level = SettingLevel.ADVANCED) {
                     // A panel layout like the emoji panel's (#538): the keys
                     // under the results, and where the switch sits.

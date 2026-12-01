@@ -1695,6 +1695,9 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Trending on open — An empty query returns each provider's trending feed rather than a blank grid
     - Open on: Trending, Recent GIFs or Nothing, shared with stickers. Without Trending its chip goes, no provider is asked for anything before a search, and the category chips are the built-in ones (`MediaLanding`); packs on the phone still show (#1660, #1661)
     - Tabs or mixed — A chip per provider, or a round-robin interleave so no source dominates the top
+  - Recent searches `uncommon`: The last 3 searches of each panel as chips under the search box; off by default, shared with stickers (#1659)
+    - Only a search that was used: Kept on Enter, on sending what it found, or when run again, never on the 450 ms live search; typed words only, so never a provider's
+    - Private: Not kept or shown in incognito or password fields, under `noBackupFilesDir`, and deleted by turning it off
   - Category chips `uncommon` — Provider categories when published, else 16 bundled GIF terms; capped at 24 chips.
     - Term and label are separate — Bundled chips translate with the app while the term sent to the provider stays English
     - Hidden on short keyboards — Below a 190dp panel the row would cost the last grid row, so it steps aside

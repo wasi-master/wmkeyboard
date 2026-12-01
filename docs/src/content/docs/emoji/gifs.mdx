@@ -49,6 +49,26 @@ With **Recent GIFs** or **Nothing**, the **Trending** chip is gone and the keybo
 
 Opening on **Recent GIFs** sends no search, but the pictures still load from the service they came from, as they do when you tap the Recent chip, unless a copy is on the phone or still in the picture cache. If any of them has no saved copy and [data saving](/privacy/data-saver/) is holding back GIFs, the panel asks or says so first. Tapping the Recent chip shows them without asking. In a password field, the panel opens on nothing instead.
 
+### Recent searches
+
+<SettingsPath path="Tools / GIFs / Layout / Recent searches" />
+
+Turn on **Recent searches**, and tapping the search box shows your last 3 searches as chips under it, newest first. Tap one to put the keys away and run it again. It is off by default, because it keeps a record of what you searched for. The GIF and sticker tools share the switch, and each panel keeps its own 3.
+
+The chips show while the box is empty, or still holds the search it was opened on, and go as soon as you type. They scroll sideways when they don't all fit. Over the keys there is often only room for them or the results, so the results come back with the first letter you type.
+
+Results update while you type, so most of what the panel searches for is half a word. A search is kept only when you:
+
+- press <KeyCap>Enter</KeyCap> in the search box, and the search starts,
+- tap a GIF or sticker it found to send it, while the results still match what is in the box, or
+- run it again from the list, which moves it to the front.
+
+Only what you type into the box is kept, so the category chips and a search that a suggestion chip opens the panel with are left out, even if you add to them. Words for dynamic stickers are left out too. The same search in capitals counts as the same search, and one longer than 60 characters isn't kept. If you were in incognito or a password field when you typed something, or in a field whose app asks keyboards not to learn, it isn't kept later either.
+
+Tap the cross on a chip to remove that search. **Clear**, at the end of the row, removes the searches of both panels. Turning the setting off deletes them all.
+
+In [incognito](/privacy/incognito/) and in password fields, nothing is kept and the chips don't show. Nothing is kept in a field whose app asks keyboards not to learn, even if you turned off **Follow private browsing**, or before you first unlock the phone after a restart. On the lock screen after that, the list works like **Recent GIFs**: it is there wherever the panel is. The searches are stored on this phone only. They and the switch are left out of the app's backups, sync and Android's own backup.
+
 ### Favourites and recent GIFs
 
 Long-press a GIF and choose **Add to favourites**. A **Favourites** chip then leads the category chips, ahead of Trending, and tapping it shows every GIF you added, the newest first. To take one out, long-press it (in Favourites or anywhere else it shows up) and choose **Remove from favourites**. The chip only appears once you have a favourite. You can keep up to 500.
@@ -204,6 +224,7 @@ GIFs are part of the **Stickers, GIFs and emoji mixes** bundle on [Extensions](/
 | Panel height | Same as keyboard | How much taller than the keyboard the emoji, GIF and sticker panels open, up to 400 dp more. The same setting as <SettingsPath path="Emoji / Emoji panel / Panel height" /> and the [bar on top of the panel](#making-the-panel-taller). |
 | Open on | Trending | What the panel shows before you search: **Trending**, **Recent GIFs** or **Nothing**. See [What the panel opens on](#what-the-panel-opens-on). Shared with the sticker tool. |
 | Remember the last search | On | Reopening the panel lands on the search and category chip it was left on. Off, it always opens on what **Open on** says. Not used while that is **Recent GIFs**. Shared with the sticker tool. |
+| Recent searches | Off | Tapping the search box shows your last 3 searches, to run again with a tap. Turning it off deletes them. See [Recent searches](#recent-searches). Shared with the sticker tool, which keeps its own 3. |
 | Hide the search when you scroll | Off | Scrolling down folds the search box and the chips away, scrolling up brings them back. See [Hiding the search while you scroll](#hiding-the-search-while-you-scroll). Shared with the sticker tool. |
 | Recent GIFs | Off | A **Recent** chip with the last 48 GIFs you sent. Turning it off deletes the list. See [Favourites and recent GIFs](#favourites-and-recent-gifs). |
 | Keep favourites on the phone | Off | Saves a copy of each favourite, so it shows and sends with no connection. Turning it off deletes the copies and keeps the favourites. |

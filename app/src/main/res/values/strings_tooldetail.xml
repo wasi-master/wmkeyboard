@@ -789,6 +789,10 @@
     <!-- "Open on" and "Recent GIFs" are the names of a setting and of one of its choices. -->
     <string name="tooldetail_media_remember_search_unused">Not used while Open on is set to Recent GIFs</string>
     <string name="tooldetail_media_remember_search_info">On, closing the panel or moving to another text box keeps the search and the category chip you picked, and the panel opens on them next time. Off, the panel always opens on what you picked for Open on, with no search typed. This applies to both tools.</string>
+    <!-- Toggle: the last few searches typed into the GIF and sticker panels, offered as chips under the search box. -->
+    <string name="tooldetail_media_recent_searches_title">Recent searches</string>
+    <string name="tooldetail_media_recent_searches_subtitle">Tap the search box to see your last 3 searches, and tap one to run it again</string>
+    <string name="tooldetail_media_recent_searches_info">The GIF and sticker tools share this switch, and each keeps its own last 3 searches. A search is kept when you press Enter, send a GIF or sticker it found, or run it again from the list. A search that only ran because you stopped typing is not kept, and neither is one longer than 60 characters. Only words you type into the search box are kept, not categories.\n\nTap the cross on a search to remove it. Clear removes the searches of both tools. Turn this off to delete them all.\n\nIn incognito and in password fields, nothing is kept and the list does not show. Nothing is kept where an app asks keyboards not to learn, or before you first unlock the phone after a restart.\n\nThe searches stay on this phone. They and this switch are left out of backups, sync and Android\'s own backup.</string>
     <string name="tooldetail_media_hide_header_title">Hide the search when you scroll</string>
     <string name="tooldetail_media_hide_header_subtitle">Scroll down to fold the search box and the chips away, and scroll up to bring them back</string>
     <string name="tooldetail_gif_collections_group">Favourites and recent</string>

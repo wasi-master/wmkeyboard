@@ -1161,11 +1161,14 @@ internal fun GifPanel(
             // Not while the search box is up — the panel is squeezed to a couple
             // of rows there, and the notice is waiting when the results land.
             val notice = unsupported && !state.mediaSearchActive
+            val searches = recentSearchesShown(state)
+            val searchRoom = recentSearchRoom(this@BoxWithConstraints.maxHeight, fullBleed)
             val rows = mediaRowsShown(
                 fullBleed = fullBleed,
                 searching = state.mediaSearchActive,
                 chips = chips.isNotEmpty() || textGrid || canAdd,
-                categories = categoryRow,
+                // The recent searches take the category row's place while the box has the keys.
+                categories = categoryRow || searches.isNotEmpty(),
             )
             // Outside the list, so scrolled results stop short of what is over them.
             MediaHeaderReveal(
@@ -1184,6 +1187,7 @@ internal fun GifPanel(
                         onClear = onQueryClear,
                     )
                 }
+                if (searches.isNotEmpty()) RecentSearchChips(state, searches, searchRoom)
                 if (chips.isNotEmpty() && !state.mediaSearchActive) {
                     // Tab reaches the source chips: results are useless if the
                     // keyboard can browse them but not switch where they come from.
@@ -1251,7 +1255,8 @@ internal fun GifPanel(
                     .weight(1f)
                     .fillMaxWidth(),
             ) {
-                when (ui) {
+                // The recent searches can take all the room there is over the keys.
+                if (searches.isEmpty() || resultsFitUnderSearches(searchRoom)) when (ui) {
                     MediaUi.NeedKey -> PanelNotice(
                         if (stickers) {
                             stringResource(R.string.ime_sticker_need_key_body)
