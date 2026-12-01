@@ -880,6 +880,7 @@ private fun TextEditAction.fallbackGlyph(): String = when (this) {
     TextEditAction.DOC_START -> "⇱"
     TextEditAction.DOC_END -> "⇲"
     TextEditAction.CUT -> "✂"
+    TextEditAction.SWAP_SELECTION_END -> "⇄"
     TextEditAction.RETYPE_WORD -> "↺"
     TextEditAction.NO_SPACE -> "⁀"
     TextEditAction.NO_SPACE_NEXT -> "⁀›"

@@ -37427,6 +37427,25 @@ open class WMKeyboardService : InputMethodService() {
     }
 
     /**
+     * The other end of the selection becomes the one a shifted step moves
+     * (#665), for as long as this selection stands. One the keyboard did not
+     * stretch, such as a selection made by touch, is taken to move its right
+     * end, so its left end is the other one. Nothing happens with no text
+     * selected, or when the field has not said where its selection is.
+     */
+    private fun swapSelectionEnd(ic: InputConnection) {
+        val start = expectedSelStart
+        val end = expectedSelEnd
+        if (start < 0 || end < 0 || start == end) return
+        // Reported backwards, the first offset is the fixed one.
+        val fixed = if (start < end && selectionAnchor == end) end else start
+        val moving = if (fixed == start) end else start
+        if (setStretchedSelection(ic, anchor = moving, focus = fixed)) {
+            backwardSelection.set(anchor = moving, focus = fixed, standing = true)
+        }
+    }
+
+    /**
      * Before a Shift+arrow goes out: a collapsed caret is where the selection
      * about to grow is anchored (#613). A selection already standing keeps
      * whatever anchor was noted for it.
@@ -63211,6 +63230,7 @@ open class WMKeyboardService : InputMethodService() {
                 }
             TextEditAction.SELECT_WORD -> selectWordAtCursor(ic)
             TextEditAction.SELECT_LINE -> selectLineAtCursor(ic)
+            TextEditAction.SWAP_SELECTION_END -> swapSelectionEnd(ic)
             // Reads the armed state rather than `selecting`, which a caller may
             // have forced on for this one call. Switching it on is the panel's
             // own flag, which dies with the panel; switching it off clears every
@@ -63555,6 +63575,7 @@ open class WMKeyboardService : InputMethodService() {
             // boxes, or reached the app behind the panel, where nothing showed.
             TextEditAction.SELECT_ALL -> captureSelect { it.selectedAll() }
             TextEditAction.SELECT_WORD -> captureSelect(::captureSelectWord)
+            TextEditAction.SWAP_SELECTION_END -> captureSelect { it.withEndsSwapped() }
             TextEditAction.SELECT_LINE -> captureSelect { caret ->
                 val start = caret.text.lastIndexOf('\n', (caret.at - 1).coerceAtLeast(0)).let { if (it < 0 || caret.at == 0) 0 else it + 1 }
                 val end = caret.text.indexOf('\n', caret.at).let { if (it < 0) caret.text.length else it }

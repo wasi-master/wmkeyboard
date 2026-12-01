@@ -20,6 +20,7 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.KeyboardDoubleArrow
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.KeyboardDoubleArrowRight
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.KeyboardDoubleArrowUp
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.SelectAll
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.SwapHoriz
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.DeleteSweep
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.EditNote
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.VerticalAlignBottom
@@ -66,6 +67,7 @@ fun textEditIcon(op: TextEditAction): ImageVector? = when (op) {
     TextEditAction.DOC_START -> Icons.Outlined.VerticalAlignTop
     TextEditAction.DOC_END -> Icons.Outlined.VerticalAlignBottom
     TextEditAction.CUT -> Icons.Outlined.ContentCut
+    TextEditAction.SWAP_SELECTION_END -> Icons.Outlined.SwapHoriz
     TextEditAction.RETYPE_WORD -> Icons.Outlined.EditNote
     // A tie, joining what is on either side of it. Left without an icon the
     // board drew the spoken name, cut off at the key's edge (issue #863).
@@ -119,6 +121,7 @@ internal fun textEditDescription(op: TextEditAction): Int = when (op) {
     TextEditAction.DOC_START -> R.string.ime_textedit_doc_start_desc
     TextEditAction.DOC_END -> R.string.ime_textedit_doc_end_desc
     TextEditAction.CUT -> CommonR.string.common_cut
+    TextEditAction.SWAP_SELECTION_END -> R.string.ime_textedit_swap_selection_end_desc
     TextEditAction.RETYPE_WORD -> R.string.ime_textedit_retype_word_desc
     TextEditAction.NO_SPACE -> R.string.ime_textedit_no_space_desc
     TextEditAction.NO_SPACE_NEXT -> R.string.ime_textedit_no_space_next_desc

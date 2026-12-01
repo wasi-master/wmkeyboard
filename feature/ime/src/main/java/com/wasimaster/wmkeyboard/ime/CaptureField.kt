@@ -88,6 +88,9 @@ data class CaretText(
         return CaretText(updated, start + next.length, start)
     }
 
+    /** The same selection with its ends changed over: the fixed one now moves (#665). */
+    fun withEndsSwapped(): CaretText = CaretText(text, caret = anchorAt, anchor = at)
+
     /** The whole buffer selected. */
     fun selectedAll(): CaretText = CaretText(text, text.length, 0)
 

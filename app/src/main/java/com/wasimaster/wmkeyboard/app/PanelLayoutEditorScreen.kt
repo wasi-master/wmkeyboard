@@ -180,6 +180,7 @@ internal fun textEditActionTitle(op: TextEditAction): Int = when (op) {
     TextEditAction.DOC_START -> R.string.textedit_action_doc_start
     TextEditAction.DOC_END -> R.string.textedit_action_doc_end
     TextEditAction.CUT -> R.string.textedit_action_cut
+    TextEditAction.SWAP_SELECTION_END -> R.string.textedit_action_swap_selection_end
     TextEditAction.RETYPE_WORD -> R.string.textedit_action_retype_word
     TextEditAction.NO_SPACE -> R.string.textedit_action_no_space
     TextEditAction.NO_SPACE_NEXT -> R.string.textedit_action_no_space_next

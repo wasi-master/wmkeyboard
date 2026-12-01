@@ -108,6 +108,8 @@
     <string name="ime_tool_clear_field">Delete everything</string>
     <string name="ime_tool_timestamp">Timestamp</string>
     <string name="ime_textedit_doc_end_desc">Move to the end of the text</string>
+    <!-- Shift and an arrow key then change the other end of the selected text (#665). -->
+    <string name="ime_textedit_swap_selection_end_desc">Change the other end of the selection</string>
     <string name="ime_textedit_select_word_desc">Select the word</string>
     <string name="ime_textedit_select_line_desc">Select the line</string>
 

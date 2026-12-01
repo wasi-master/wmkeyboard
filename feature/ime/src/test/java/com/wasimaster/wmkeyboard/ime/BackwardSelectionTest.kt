@@ -128,6 +128,32 @@ class BackwardSelectionTest {
     }
 
     @Test
+    fun `the swap makes the other end the one that moves, and back again`() {
+        for (sorts in listOf(true, false)) {
+            val field = ArrowField("one two three", sorts)
+            val service = keyboardOn(field, caret = 4)
+            press(service, field, TextEditAction.WORD_RIGHT)
+            assertEquals("fixture: the word is not selected", 4 to 7, field.selection)
+
+            press(service, field, TextEditAction.SWAP_SELECTION_END)
+            press(service, field, TextEditAction.LEFT)
+            assertEquals("sorts=$sorts", setOf(3, 7), field.selection.toList().toSet())
+
+            press(service, field, TextEditAction.SWAP_SELECTION_END)
+            press(service, field, TextEditAction.RIGHT)
+            assertEquals("sorts=$sorts", setOf(3, 8), field.selection.toList().toSet())
+        }
+    }
+
+    @Test
+    fun `the swap leaves a caret alone`() {
+        val field = ArrowField("one two three", sorts = true)
+        val service = keyboardOn(field, caret = 4)
+        press(service, field, TextEditAction.SWAP_SELECTION_END)
+        assertEquals(4 to 4, field.selection)
+    }
+
+    @Test
     fun `a selection is noted only while it stands and the app took it`() {
         val backward = BackwardSelection()
         backward.set(anchor = 7, focus = 4)

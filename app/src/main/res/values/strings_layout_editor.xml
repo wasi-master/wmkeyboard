@@ -864,6 +864,7 @@
     <string name="textedit_action_select_all">Select all</string>
     <string name="textedit_action_select_word">Select the word</string>
     <string name="textedit_action_select_line">Select the line</string>
+    <string name="textedit_action_swap_selection_end">Change the other end of the selection</string>
     <string name="textedit_action_copy">Copy</string>
     <string name="textedit_action_paste">Paste</string>
     <string name="textedit_action_backspace">Delete</string>

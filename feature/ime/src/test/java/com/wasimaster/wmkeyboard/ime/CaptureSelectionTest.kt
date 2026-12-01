@@ -50,6 +50,16 @@ class CaptureSelectionTest {
     }
 
     @Test
+    fun `swapping its ends changes which one shift and an arrow move`() {
+        val swapped = hello.withEndsSwapped()
+        assertEquals("world", swapped.selectedText)
+        assertEquals("o world", swapped.caretMoved(-2, extend = true).selectedText)
+        assertEquals("orld", swapped.caretMoved(1, extend = true).selectedText)
+        // A caret is both ends.
+        assertEquals(CaretText("hello", 2), CaretText("hello", 2).withEndsSwapped())
+    }
+
+    @Test
     fun `a tap collapses the selection`() {
         assertFalse(hello.caretAt(2).hasSelection)
     }
