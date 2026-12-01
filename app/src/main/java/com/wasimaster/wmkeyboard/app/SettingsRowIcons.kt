@@ -2936,6 +2936,7 @@ internal object SettingsRowIcons {
 
         // ---- Flicks and swipes ----
         put(R.string.typing_back_hides_first_title) { Icons.Outlined.KeyboardHide }
+        put(R.string.typing_one_finger_distance_title) { Icons.Outlined.Straighten }
 
         // ---- Suggestions ----
         put(R.string.typing_compound_parts_title) { Icons.Outlined.HorizontalRule }

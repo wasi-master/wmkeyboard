@@ -248,6 +248,7 @@ internal val SettingsSearchKeywords: Map<Int, Int> = buildMap {
     put(R.string.typing_stretch_row_title, R.string.search_kw_typing_stretch_row)
     put(R.string.typing_pinch_row_title, R.string.search_kw_typing_pinch_row)
     put(R.string.typing_one_finger_swipes_title, R.string.search_kw_typing_one_finger_swipes)
+    put(R.string.typing_one_finger_distance_title, R.string.search_kw_typing_one_finger_distance)
     put(R.string.typing_block_offensive_title, R.string.search_kw_typing_block_offensive)
     put(R.string.typing_contact_names_title, R.string.search_kw_typing_contact_names)
     put(R.string.typing_double_space_title, R.string.search_kw_typing_double_space)

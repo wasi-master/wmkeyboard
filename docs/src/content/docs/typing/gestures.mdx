@@ -136,7 +136,7 @@ The one real cost is with [glide typing](/typing/glide-typing/). A very fast gli
 
 The same flick the other way. With this on, a short, quick swipe straight up on a letter types its capital, so a single capital in the middle of a word or a name needs no trip to <KeyCap>Shift</KeyCap>. With [two-thumb typing](/typing/glide-typing/#typing-with-both-thumbs) on, the capital joins the word your thumbs are building instead of standing alone. On a key that has a shifted character of its own, such as a number-row key with a symbol above it, the swipe types that character instead. Keys whose Shift changes nothing (a digit with no shifted twin, a script without capitals) don't take the swipe. It doesn't touch Shift either: a Shift you armed is still armed for the next letter. Off by default.
 
-The rules are the ones the [hint flick](#swiping-down-on-a-key-for-its-hint) uses, pointed up, **Flick distance** included. With glide typing off, a swipe up can be longer, lean further and take a little more time. When [Words on the keys](/typing/words-on-the-keys/) shows a word on the key, a swipe up still takes that word, as it always has. The glide rule is the mirror image too: with glide typing on, a swipe that lifts in the middle of another letter, "de" from <KeyCap>d</KeyCap> to <KeyCap>e</KeyCap> for instance, is the word, and only one that ends between keys can type a capital instead. With glide typing off there is no word to make, so a flick up off a middle-row letter types its capital even when it ends on the key above.
+The rules are the ones the [hint flick](#swiping-down-on-a-key-for-its-hint) uses, pointed up, **Flick distance** included. With glide typing off, a swipe up can be longer, lean further and take a little more time. With [one-finger swipes](#swiping-one-finger-across-the-letters) on as well, a swipe up of 64&nbsp;dp or more runs that action instead, unless it's set to **Nothing**. The swipe down for the hint works the same way. When [Words on the keys](/typing/words-on-the-keys/) shows a word on the key, a swipe up still takes that word, as it always has. The glide rule is the mirror image too: with glide typing on, a swipe that lifts in the middle of another letter, "de" from <KeyCap>d</KeyCap> to <KeyCap>e</KeyCap> for instance, is the word, and only one that ends between keys can type a capital instead. With glide typing off there is no word to make, so a flick up off a middle-row letter types its capital even when it ends on the key above.
 
 ## Flick keys
 
@@ -430,17 +430,26 @@ If you never glide type, one finger swiped across the letters can run an action 
 | Left | Deletes a word |
 | Right | Moves to your next language |
 
-Tap a direction to bind it to anything from the list a [multi-finger swipe](#swiping-with-several-fingers) uses: a piece of text, a tool or panel, a text-editing step, a layer, a layout, another keyboard app, Tab or an arrow. From 0.6.8, the search box at the top of this list and the lists for the other swipes, pinch, shake, holds and chords also finds each tool by name. For example, **Hide keyboard**, which the list keeps under **Open a tool**. **No action** turns that direction off. **Reset one-finger swipes** puts all four back.
+Tap a direction to bind it to anything from the list a [multi-finger swipe](#swiping-with-several-fingers) uses: a piece of text, a tool or panel, a text-editing step, a layer, a layout, another keyboard app, Tab or an arrow. From 0.6.8, the search box at the top of this list and the lists for the other swipes, pinch, shake, holds and chords also finds each tool by name. For example, **Hide keyboard**, which the list keeps under **Open a tool**. **Nothing** turns that direction off. **Reset one-finger swipes** puts all four back.
 
 It is off out of the box, and it only works while [glide typing](/typing/glide-typing/) is off. With glide typing on, a finger moving across the letters writes a word. Turn **One-finger swipes** on while glide typing is on and the app asks whether to turn glide typing off; **Cancel** leaves both as they were. Turn glide typing on while the swipes are on and it asks too, because the swipes stop until you turn glide typing off again. If both are on anyway, for example after a custom button turned glide typing on, the switch says it has nothing to do. Power saving that turns glide typing off for a while does not wake these swipes either.
 
 A swipe has to be clearly a swipe before it takes the touch, so ordinary typing is left alone:
 
 - It starts on a letter key. Keys that type nothing, the number row and the space bar keep their own swipes.
-- It travels about 64&nbsp;dp, well past the key it started on, within about a third of a second of touching down. A press and hold that drifts later is still a press and hold, and its alternates still open.
+- It travels 64&nbsp;dp, well past the key it started on, within about a third of a second of touching down. **One-finger swipe distance** changes how far. A press and hold that drifts later is still a press and hold, and its alternates still open.
 - It heads straight up, down, left or right, within about 35°.
 - Only one finger is down. A second finger makes it typing, or a [multi-finger swipe](#swiping-with-several-fingers).
 - A key with [flick arms](#flick-keys) or [swipes of its own](#swipes-on-keys) keeps them; a swipe off it is never a board swipe.
+
+**One-finger swipe distance** goes from 40 to 96&nbsp;dp. It's an Advanced setting and only appears while **One-finger swipes** is on. Lower it for shorter swipes, or raise it if taps that slide turn into swipes. It stops at 40&nbsp;dp because a finger can slide about that far in fast typing. On a phone 320&nbsp;dp wide that's a key and a quarter, and on one 360&nbsp;dp wide it's a little over one key. A key types its letter if you lift up to half a key outside it, so a tap that lands in the middle of a key and slides sideways would have typed nothing at 40&nbsp;dp on those phones anyway. A tap that lands near one side of a key and slides across it could still have typed its letter, and now becomes a swipe.
+
+Some directions need at least 64&nbsp;dp even if the slider is set lower:
+
+- **Up**, while [Swipe up for a capital](#swiping-up-on-a-letter-for-its-capital) is on, and **down**, while [Swipe down to type the hint](#swiping-down-on-a-key-for-its-hint) is on. A shorter swipe is the flick, and one that reaches 64&nbsp;dp in time runs the action. If you raise **Flick distance** above 22&nbsp;dp, the 64&nbsp;dp goes up by as much as the shortest flick does, so there's always room for the flick.
+- **Left** and **right** on a [row with more pages](/languages/custom-layouts/#row-pages), where a shorter swipe turns the page.
+
+The flicks only go up and down, so a swipe left or right is never one of them, however short. A direction set to **Nothing** is never a swipe either. Its flick can be any length, and without one the touch is left to the key.
 
 The action runs when the finger lifts, and the key it started on types nothing. Nothing is drawn. It only works on the letters, never inside a typing test, and over a panel only where the panel hands you the keys.
 
@@ -566,6 +575,7 @@ A printable table of every gesture on one page lives at [Gesture cheat sheet](/r
 | Shake the phone | Nothing |
 | One-finger swipes *(glide typing off only)* | Off |
 | Swipe up / down / left / right | Shift / Hide the keyboard / Delete a word / Next language |
+| One-finger swipe distance | 64&nbsp;dp (40–96&nbsp;dp) |
 | Chords with ?123 | On |
 | ?123 + L | Next language |
 | Swipes on keys | On, with no keys set |
@@ -589,7 +599,7 @@ Open the **Typing** tile in settings, or search "Gestures", "Delete keys" or "Vo
 - **Not inside a typing test, and not over a panel without typing keys.** The test counts every keystroke in order, so it keeps the keys to itself; a panel such as emoji or the numpad has no letters to swipe on.
 - **Two-finger swipes stand aside while [two-thumb typing](/typing/glide-typing/) is on.** There two thumbs moving together are two halves of a word, so only three and four finger swipes run. The two-finger rows say so.
 - **A swipe that leans more than about 35° off straight up, down, left or right is no swipe at all**, and neither is one where the fingers head different ways. Two fingers moving apart or together along the line between them are a [pinch or stretch](#pinch-and-stretch) instead; anything else falls through to the keys.
-- **A one-finger swipe never runs with glide typing on**, in any of its forms: the swipe as handwriting and as slide-to-select both need glide typing on, so they and the one-finger swipes never meet. Once a one-finger swipe is recognised it takes the touch, and the letter it started on types nothing.
+- **A one-finger swipe never runs with glide typing on**, in any of its forms: the swipe as handwriting and as slide-to-select both need glide typing on, so they and the one-finger swipes never meet. Once a one-finger swipe is recognised it takes the touch, and the letter it started on types nothing. Until then the key and its flicks have it, and a press and hold popup that opens first keeps it.
 - **A pinch or stretch takes the whole touch once it is recognised**, the same way a multi-finger swipe does: neither finger's key types, and a glide either finger had begun is dropped. A third finger before then makes it a multi-finger swipe, never a pinch.
 - **Volume-key cursor control re-checks "is audio playing" on every key press**, not once at the start of the drag, so control passes back and forth live as playback starts and stops.
 - **A drag off <KeyCap>?123</KeyCap> or <KeyCap>ABC</KeyCap> is never read as a word either**, for the same reason as a modifier drag: <KeyCap>?123</KeyCap> sits against the bottom row beside the spacebar, and a touch that starts there belongs to the layer drag.

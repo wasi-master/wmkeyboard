@@ -10619,8 +10619,8 @@ data class GestureSettings(
      * map and LeanType's board swipe). Off by default, and never live while
      * glide typing is on, where a finger moving across the letters is a word.
      * The swipe has to start on a letter, leave its key within a moment of
-     * landing and travel well past it in a straight line, so a tap that
-     * rolls onto the next key still types.
+     * landing and travel [oneFingerDistanceDp] in a straight line, so a tap
+     * that rolls onto the next key still types.
      */
     val oneFingerSwipes: Boolean = false,
     /**
@@ -10630,6 +10630,13 @@ data class GestureSettings(
      * default the user cleared.
      */
     val oneFingerBindings: Map<SwipeDirection, KeyAlternate> = emptyMap(),
+    /**
+     * How far one finger has to travel from where it landed before it is one
+     * of the [oneFingerSwipes], in dp; see [OneFingerDistanceRange] (#1666).
+     * 64 is what they shipped with, and up and down never need less than it
+     * while the capital or the hint flick is on that way.
+     */
+    val oneFingerDistanceDp: Int = 64,
     /**
      * Holding `?123` still and tapping a key runs the action bound to that key
      * instead of typing it (issue #754). On by default: a tap that lands while
@@ -16641,6 +16648,7 @@ class SettingsRepository(private val context: Context) {
             oneFingerSwipes = p[GESTURE_ONE_FINGER] ?: defaults.gesture.oneFingerSwipes,
             oneFingerBindings = p[GESTURE_ONE_FINGER_BINDINGS]?.let(OneFingerSwipeCodec::decode)
                 ?: defaults.gesture.oneFingerBindings,
+            oneFingerDistanceDp = OneFingerSwipePrefs.distanceDp(p) ?: defaults.gesture.oneFingerDistanceDp,
             symbolChords = p[GESTURE_SYMBOL_CHORDS] ?: defaults.gesture.symbolChords,
             chords = p[GESTURE_CHORDS]?.let(SymbolChordCodec::decode) ?: defaults.gesture.chords,
             shakeAction = p[GESTURE_SHAKE_ACTION]?.let(ShakeActionCodec::decode) ?: defaults.gesture.shakeAction,
@@ -26540,6 +26548,9 @@ class SettingsRepository(private val context: Context) {
             if (next.isEmpty()) prefs.remove(GESTURE_ONE_FINGER_BINDINGS)
             else prefs[GESTURE_ONE_FINGER_BINDINGS] = OneFingerSwipeCodec.encode(next)
         }
+
+    suspend fun setOneFingerDistanceDp(value: Int) =
+        editPrefs { OneFingerSwipePrefs.setDistanceDp(it, value) }
 
     suspend fun setSymbolChords(value: Boolean) =
         editPrefs { it[GESTURE_SYMBOL_CHORDS] = value }

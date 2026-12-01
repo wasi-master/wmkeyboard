@@ -19,18 +19,27 @@ import kotlin.math.sqrt
  *
  *  - one finger, alone: a second finger landing first makes it typing, or a
  *    multi-finger swipe, and the touch is given up;
- *  - it travels [claimPx] from where it landed, which is well past its own
- *    key, within [windowMs] of landing, so a press and hold never becomes
+ *  - it travels as far as its direction asks ([claimFor]) from where it
+ *    landed, within [windowMs] of landing, so a press and hold never becomes
  *    one however far it later drifts;
  *  - it heads along one axis, within the same cone the multi-finger swipe
- *    uses; a diagonal that has gone that far is no direction and is given up.
+ *    uses. Up to [claimPx] it has time to straighten, since a finger's first
+ *    few dp point nowhere much. A diagonal that has gone that far is no
+ *    direction and is given up, and so is a heading with no action, which
+ *    asks for an infinite distance.
  *
  * Until the claim nothing is consumed, so the key under the finger types as
  * it always did.
+ *
+ * @param claimPx how far the finger can go before it has to be a swipe: the
+ *   usual distance, or the user's own when that is longer
+ * @param claimFor how far it has to go in each direction, read live (#1666);
+ *   see [oneFingerClaimPx]
  */
 internal class OneFingerSwipeTracker(
     private val claimPx: Float,
     private val windowMs: Long,
+    private val claimFor: (SwipeDirection) -> Float = { claimPx },
 ) {
     private var id: Long? = null
     private var startX = 0f
@@ -39,6 +48,9 @@ internal class OneFingerSwipeTracker(
     private var lastY = 0f
     private var downAt = 0L
     private var lifted = false
+
+    /** The direction it was claimed in. */
+    private var claimedAs: SwipeDirection? = null
 
     /** The finger is a swipe; from here every change belongs to it. */
     var claimed = false
@@ -82,25 +94,37 @@ internal class OneFingerSwipeTracker(
         lastX = x
         lastY = y
         if (claimed || abandoned) return false
-        val dx = x - startX
-        val dy = y - startY
-        if (dx * dx + dy * dy < claimPx * claimPx) {
-            // Still near its key. Past the window it is a hold, not a swipe.
-            if (uptimeMs - downAt > windowMs) abandoned = true
-            return false
-        }
-        if (uptimeMs - downAt > windowMs || axisOf(dx, dy) == null) {
+        if (uptimeMs - downAt > windowMs) {
+            // Past the window it is a hold or a slow drag, not a swipe.
             abandoned = true
             return false
         }
-        claimed = true
-        return true
+        val dx = x - startX
+        val dy = y - startY
+        val gone = dx * dx + dy * dy
+        val heading = axisOf(dx, dy)
+        val needPx = heading?.let(claimFor)
+        if (needPx != null && gone >= needPx * needPx) {
+            claimedAs = heading
+            claimed = true
+            return true
+        }
+        if (gone >= claimPx * claimPx && (needPx == null || needPx.isInfinite())) abandoned = true
+        return false
     }
 
-    /** The swipe's direction once the finger is up, or null unless it was claimed. */
+    /**
+     * The swipe's direction once the finger is up, or null unless it was
+     * claimed. That is the way it ended up heading, unless that way asks for
+     * further than the way it was claimed in did and it has not gone that far:
+     * a short swipe left that curls up is not a swipe up (#1666).
+     */
     fun result(): SwipeDirection? {
         if (!claimed || !lifted) return null
-        return axisOf(lastX - startX, lastY - startY, cone = false)
+        val ended = axisOf(lastX - startX, lastY - startY, cone = false) ?: return null
+        val taken = claimedAs ?: return ended
+        val endedPx = claimFor(ended)
+        return if (endedPx > claimFor(taken) && travel() < endedPx) taken else ended
     }
 
     /** How far the finger has gone from where it landed. */
@@ -132,7 +156,11 @@ internal fun startsOneFingerSwipe(key: Key): Boolean {
     return text.isNotEmpty() && Character.isLetter(text.codePointAt(0))
 }
 
-/** How far the finger has to travel before a one-finger swipe is claimed, in dp. */
+/**
+ * How far the finger usually has to travel before a one-finger swipe is
+ * claimed, in dp: the default of `GestureSettings.oneFingerDistanceDp`, and
+ * the least where a shorter gesture goes the same way ([oneFingerClaimPx]).
+ */
 internal const val OneFingerSwipeClaimDp = 64f
 
 /** How soon after landing it has to get there, in milliseconds. */

@@ -103,8 +103,9 @@ internal fun rowPageTexts(page: RowPage, state: KeyboardUiState): List<String> =
  *
  * With glide typing off ([strict] false) any sideways swipe will do: it has
  * to go [claimPx] along the row, mostly sideways, within [windowMs] of
- * landing, so a hold that drifts is still a hold. That is less than a
- * one-finger board swipe needs, so on a row with pages the row wins.
+ * landing, so a hold that drifts is still a hold. A one-finger board swipe
+ * needs more than that on a row with pages, even when its own distance is set
+ * shorter ([oneFingerClaimPx]), so there the row wins.
  *
  * With glide typing on, a sideways swipe across the letters is a word, so
  * only a fling that no word looks like flips the row: it crosses [strictShare]

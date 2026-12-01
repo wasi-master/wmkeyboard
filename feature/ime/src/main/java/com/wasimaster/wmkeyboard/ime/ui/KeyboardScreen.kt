@@ -23165,12 +23165,26 @@ private fun KeyRows(
             // for reduceMotion to cut.
             .pointerInput(oneFingerOn, stampedOnKey, stampedOnText) {
                 if (!oneFingerOn) return@pointerInput
-                val claimPx = OneFingerSwipeClaimDp.dp.toPx()
+                val dpPx = 1.dp.toPx()
                 awaitEachGesture {
                     val first = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-                    val startKey = liveRects.value.keyAt(first.position + boxOrigin)
+                    val rects = liveRects.value
+                    val startKey = rects.keyAt(first.position + boxOrigin)
                     if (startKey == null || !startsOneFingerSwipe(startKey)) return@awaitEachGesture
-                    val tracker = OneFingerSwipeTracker(claimPx, OneFingerSwipeWindowMs)
+                    // How far each direction asks for (#1666): further up, down
+                    // or along a row where a flick or a page turn is shorter.
+                    val claims = oneFingerClaims(
+                        gesture = glideSettings.value,
+                        behavior = flickGlideLive.value,
+                        dpPx = dpPx,
+                        keyHeightPx = rects.cellAt(first.position + boxOrigin)?.height ?: 0f,
+                        flickFloorPx = viewConfiguration.touchSlop * HINT_FLICK_SLOP_FLOOR,
+                        rowPages = rowHitAt(
+                            first.position, boxOrigin, liveLayout.value, liveRowsByKey.value, rects,
+                        ) != null,
+                    )
+                    val claimDp = maxOf(OneFingerSwipeClaimDp, glideSettings.value.oneFingerDistanceDp.toFloat())
+                    val tracker = OneFingerSwipeTracker(claimDp * dpPx, OneFingerSwipeWindowMs, claims)
                     tracker.track(first.id.value, first.position.x, first.position.y, pressed = true, uptimeMs = first.uptimeMillis)
                     while (true) {
                         val event = awaitPointerEvent(PointerEventPass.Initial)

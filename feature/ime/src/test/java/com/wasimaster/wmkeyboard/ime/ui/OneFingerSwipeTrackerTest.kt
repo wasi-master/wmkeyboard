@@ -96,6 +96,71 @@ class OneFingerSwipeTrackerTest {
         assertEquals(SwipeDirection.DOWN, t.result())
     }
 
+    // ---- a distance for each direction (#1666) ----
+
+    /** Left and right at 40, up and down at the usual 64, as with both flicks on. */
+    private fun shortSideways(unbound: SwipeDirection? = null) = OneFingerSwipeTracker(64f, 300L) { direction ->
+        when (direction) {
+            unbound -> Float.POSITIVE_INFINITY
+            SwipeDirection.LEFT, SwipeDirection.RIGHT -> 40f
+            SwipeDirection.UP, SwipeDirection.DOWN -> 64f
+        }
+    }
+
+    @Test
+    fun `each direction is claimed at its own distance`() {
+        val left = shortSideways()
+        left.track(1, 0f, 0f, pressed = true, uptimeMs = 0)
+        assertFalse(left.track(1, -39f, 0f, pressed = true, uptimeMs = 40))
+        assertTrue(left.track(1, -40f, 0f, pressed = true, uptimeMs = 60))
+        val up = shortSideways()
+        up.track(1, 0f, 0f, pressed = true, uptimeMs = 0)
+        assertFalse(up.track(1, 0f, -60f, pressed = true, uptimeMs = 40))
+        assertFalse("still waiting, not given up", up.abandoned)
+        assertTrue(up.track(1, 0f, -64f, pressed = true, uptimeMs = 60))
+    }
+
+    @Test
+    fun `a short swipe has time to straighten before the usual distance`() {
+        val t = shortSideways()
+        t.track(1, 0f, 0f, pressed = true, uptimeMs = 0)
+        assertFalse(t.track(1, -32f, 28f, pressed = true, uptimeMs = 40))
+        assertFalse(t.abandoned)
+        assertTrue(t.track(1, -50f, 30f, pressed = true, uptimeMs = 60))
+    }
+
+    @Test
+    fun `a direction with no action is given up at the usual distance`() {
+        val t = shortSideways(unbound = SwipeDirection.LEFT)
+        t.track(1, 0f, 0f, pressed = true, uptimeMs = 0)
+        assertFalse(t.track(1, -50f, 0f, pressed = true, uptimeMs = 40))
+        assertFalse(t.abandoned)
+        assertFalse(t.track(1, -64f, 0f, pressed = true, uptimeMs = 60))
+        assertTrue(t.abandoned)
+        assertNull(t.result())
+    }
+
+    @Test
+    fun `a short swipe left that curls up stays a swipe left`() {
+        val t = shortSideways()
+        t.track(1, 0f, 0f, pressed = true, uptimeMs = 0)
+        assertTrue(t.track(1, -42f, 0f, pressed = true, uptimeMs = 60))
+        t.track(1, -40f, -45f, pressed = true, uptimeMs = 90)
+        t.track(1, -40f, -45f, pressed = false, uptimeMs = 100)
+        assertEquals(SwipeDirection.LEFT, t.result())
+    }
+
+    /** With one distance for every direction the way it ended up heading wins, as before. */
+    @Test
+    fun `at one distance the last heading is the direction`() {
+        val t = tracker()
+        t.track(1, 0f, 0f, pressed = true, uptimeMs = 0)
+        assertTrue(t.track(1, -110f, 0f, pressed = true, uptimeMs = 60))
+        t.track(1, -40f, -45f, pressed = true, uptimeMs = 90)
+        t.track(1, -40f, -45f, pressed = false, uptimeMs = 100)
+        assertEquals(SwipeDirection.UP, t.result())
+    }
+
     @Test
     fun `only a plain letter key starts one`() {
         assertTrue(startsOneFingerSwipe(Key("a")))

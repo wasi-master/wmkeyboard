@@ -15,14 +15,16 @@ import com.wasimaster.wmkeyboard.common.R as CommonR
 import com.wasimaster.wmkeyboard.core.layout.SwipeDirection
 import com.wasimaster.wmkeyboard.core.layout.oneFingerActionOf
 import com.wasimaster.wmkeyboard.core.layout.secondaryLayouts
+import com.wasimaster.wmkeyboard.core.settings.OneFingerDistanceRange
 import com.wasimaster.wmkeyboard.core.settings.SettingsDefaults
 import com.wasimaster.wmkeyboard.core.settings.SettingsRepository
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 /**
  * The one-finger swipe group of the gestures page (gap list item 44): the
  * switch, then one row per direction, opening the same action picker the
- * multi-finger swipes use. The swipes only work while glide typing is off,
+ * multi-finger swipes use, then how far a swipe goes (#1666). The swipes only work while glide typing is off,
  * so turning them on with it on asks to turn it off first (#1613), and the
  * switch says so when both are on some other way.
  */
@@ -68,6 +70,18 @@ internal fun OneFingerSwipeSettings(
                     },
                 ) { picking = direction }
             }
+        }
+        item(visible = on, level = SettingLevel.ADVANCED) {
+            val dpFormat = stringResource(R.string.typing_value_dp)
+            SliderSetting(
+                R.string.typing_one_finger_distance_title,
+                subtitle = stringResource(R.string.typing_one_finger_distance_subtitle),
+                value = settings.watch { it.gesture.oneFingerDistanceDp }.toFloat(),
+                range = OneFingerDistanceRange.first.toFloat()..OneFingerDistanceRange.last.toFloat(),
+                display = { dpFormat.format(it.roundToInt()) },
+                info = stringResource(R.string.typing_one_finger_distance_info),
+                default = SettingsDefaults.gesture.oneFingerDistanceDp.toFloat(),
+            ) { scope.launch { repository.setOneFingerDistanceDp(it.roundToInt()) } }
         }
         item(visible = on && bound.isNotEmpty(), waitsOnSetting = false) {
             NavRow(

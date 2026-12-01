@@ -913,6 +913,7 @@ private fun SearchStrings.typingFlicksRows(): List<SettingsSearchEntry> {
         row(R.string.typing_one_finger_down_title),
         row(R.string.typing_one_finger_left_title),
         row(R.string.typing_one_finger_right_title),
+        row(R.string.typing_one_finger_distance_title, R.string.typing_one_finger_distance_subtitle),
         row(R.string.typing_one_finger_reset_title, R.string.typing_one_finger_reset_subtitle),
         row(R.string.typing_symbol_chords_title, R.string.typing_symbol_chords_subtitle),
         row(R.string.typing_symbol_chord_add_title, R.string.typing_symbol_chord_add_subtitle),
