@@ -2147,6 +2147,7 @@ val BuiltInThemes: List<ThemeSpec> = listOf(
         keyBorderColor = 0x338A94A6,
         keyBorderWidthDp = 1f,
     ),
+    ExpressiveWidgetTheme,
     FrostTheme,
     SwellTheme,
 ) + ExpressiveThemes + PaletteThemes
@@ -2183,7 +2184,7 @@ private val BuiltInThemeNameRes: Map<String, Int> = mapOf(
     "builtin_frost_wallpaper" to R.string.core_theme_builtin_frost_wallpaper_label,
     "builtin_frost_light" to R.string.core_theme_builtin_frost_light_label,
     "builtin_frost_liquid" to R.string.core_theme_builtin_frost_liquid_label,
-) + ExpressiveThemeNameRes + PaletteThemeNameRes
+) + WidgetThemeNameRes + ExpressiveThemeNameRes + PaletteThemeNameRes
 
 /**
  * The name resource of the built-in theme with this [id], or null when the id
@@ -2202,7 +2203,7 @@ private val BuiltInThemeFamilyNameRes: Map<String, Int> = mapOf(
     "builtin_snow" to R.string.core_theme_family_snow_label,
     "builtin_deep_sea" to R.string.core_theme_family_gradient_label,
     "builtin_frost" to R.string.core_theme_family_frost_label,
-) + ExpressiveThemeFamilyNameRes + PaletteThemeFamilyNameRes
+) + WidgetThemeFamilyNameRes + ExpressiveThemeFamilyNameRes + PaletteThemeFamilyNameRes
 
 /**
  * The family-label resource of the built-in family headed by [parentId], or

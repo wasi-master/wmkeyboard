@@ -93,6 +93,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalConfiguration
 import com.wasimaster.wmkeyboard.ime.R
 import com.wasimaster.wmkeyboard.core.theme.FrostSurface
+import com.wasimaster.wmkeyboard.core.theme.KeyOverride
 import com.wasimaster.wmkeyboard.core.theme.KeyShapeKind
 import com.wasimaster.wmkeyboard.core.theme.ThemeAnimation
 import com.wasimaster.wmkeyboard.core.theme.ThemeBackgroundImage
@@ -110,6 +111,7 @@ import com.wasimaster.wmkeyboard.ime.ui.skinPalette
 import androidx.compose.ui.draw.drawWithCache
 import com.wasimaster.wmkeyboard.core.theme.brush
 import com.wasimaster.wmkeyboard.core.theme.keyShapeFor
+import com.wasimaster.wmkeyboard.core.theme.keyShapeKindOrNull
 import com.wasimaster.wmkeyboard.core.theme.toolShapeKindOrNull
 import com.wasimaster.wmkeyboard.core.theme.rememberWallpaperFollowed
 
@@ -608,18 +610,25 @@ private enum class PreviewCell(val slot: String, val letter: Boolean, val dot: B
  * backspace. Drawing three identical rows of ten made the preview read as a
  * grid rather than as a keyboard.
  */
-private val PreviewKeyRows: List<List<Pair<PreviewCell, Float>>> = listOf(
-    List(10) { PreviewCell.LETTER to 1f },
-    listOf(PreviewCell.GAP to 0.5f) + List(9) { PreviewCell.LETTER to 1f } + listOf(PreviewCell.GAP to 0.5f),
-    listOf(PreviewCell.MODIFIER to 1.5f) + List(7) { PreviewCell.LETTER to 1f } + listOf(PreviewCell.MODIFIER to 1.5f),
+private val PreviewKeyRows: List<List<PreviewKey>> = listOf(
+    previewLetters("qwertyuiop"),
+    listOf(PreviewKey(PreviewCell.GAP, 0.5f)) + previewLetters("asdfghjkl") + PreviewKey(PreviewCell.GAP, 0.5f),
+    listOf(PreviewKey(PreviewCell.MODIFIER, 1.5f, "SHIFT")) + previewLetters("zxcvbnm") +
+        PreviewKey(PreviewCell.MODIFIER, 1.5f, "DELETE"),
     listOf(
-        PreviewCell.MODIFIER to 1.5f,
-        PreviewCell.BLANK to 1f,
-        PreviewCell.SPACE to 5f,
-        PreviewCell.BLANK to 1f,
-        PreviewCell.ENTER to 1.5f,
+        PreviewKey(PreviewCell.MODIFIER, 1.5f, "SYMBOLS"),
+        PreviewKey(PreviewCell.BLANK, 1f, ","),
+        PreviewKey(PreviewCell.SPACE, 5f, SPACE_OVERRIDE_ID),
+        PreviewKey(PreviewCell.BLANK, 1f, "."),
+        PreviewKey(PreviewCell.ENTER, 1.5f, "ENTER"),
     ),
 )
+
+/** One place in the mock-up's rows; [id] is the single-key style ([ThemeSpec.keyOverrides]) it wears. */
+private class PreviewKey(val cell: PreviewCell, val weight: Float, val id: String? = null)
+
+private fun previewLetters(letters: String): List<PreviewKey> =
+    letters.map { PreviewKey(PreviewCell.LETTER, 1f, it.toString()) }
 
 /** One key of the drawn mock-up, fitted to its place once per size. */
 private class DrawnKey(
@@ -628,7 +637,9 @@ private class DrawnKey(
     val top: Float,
     val size: Size,
     val face: Color,
-    /** The key's outline; null for a theme with no key shape, which draws no faces. */
+    /** The label dot's colour. */
+    val label: Color,
+    /** The key's outline; null for a key with no face, as every key of a theme with no key shape is. */
     val outline: Outline?,
     val skin: KeySkinDrawing?,
     val material: MaterialPaint?,
@@ -682,46 +693,55 @@ private fun Modifier.previewKeyGrid(
     val keys = ArrayList<DrawnKey>(KEY_COUNT)
     var top = pad + barH + rowGap
     for (row in PreviewKeyRows) {
-        val weights = row.fold(0f) { sum, (_, weight) -> sum + weight }
+        val weights = row.fold(0f) { sum, key -> sum + key.weight }
         val perWeight = (innerW - keyGap * (row.size - 1)).coerceAtLeast(0f) / weights
         var left = pad
-        for ((cell, weight) in row) {
-            val width = perWeight * weight
+        for (key in row) {
+            val cell = key.cell
+            val width = perWeight * key.weight
             if (cell != PreviewCell.GAP) {
                 val keySize = Size(width, rowH)
+                // The key's own style, resolved as the keyboard resolves it: its
+                // colour and shape over the theme's, either of them a face even
+                // where the theme's keys have none.
+                val override = key.id?.let { theme.keyOverrides[it] }
+                val overrideKind = keyShapeKindOrNull(override?.shape)
+                val faced = faces || override?.background != null || overrideKind != null
+                val shape = previewKeyShape(theme, cell, override, overrideKind) ?: keyShape
                 val face = colorOf(
-                    when (cell) {
+                    override?.background ?: when (cell) {
                         PreviewCell.MODIFIER -> theme.modifierKeyBackground
                         PreviewCell.ENTER -> theme.enterKeyBackground
                         else -> theme.keyBackground
                     },
                 )
-                val outline = if (faces) keyShape.createOutline(keySize, layoutDirection, this) else null
+                val outline = if (faced) shape.createOutline(keySize, layoutDirection, this) else null
                 val skin = palette?.let { p ->
                     theme.keySkin?.slotFor(cell.slot)?.let { art ->
                         KeySkinDrawing.of(art, keySize, SkinRoles(p, face, p.label))
                     }
                 }
                 val dressed = outline != null && skin == null
-                val letterFace = faces && cell.letter
+                val letterFace = faced && cell.letter
                 keys += DrawnKey(
                     cell = cell,
                     left = left,
                     top = top,
                     size = keySize,
                     face = face,
+                    label = colorOf(override?.text ?: theme.keyText),
                     outline = outline,
                     skin = skin,
                     material = if (dressed && material != null) {
                         MaterialPaint.of(
-                            material, keyShape, keySize, layoutDirection, this,
+                            material, shape, keySize, layoutDirection, this,
                             face = face, pressedFace = face, accent = accent, hue = 0f,
                         )
                     } else {
                         null
                     },
                     border = if (dressed && borderColor != null) {
-                        keyShape.createOutline(
+                        shape.createOutline(
                             Size((width - borderPx).coerceAtLeast(0f), (rowH - borderPx).coerceAtLeast(0f)),
                             layoutDirection,
                             this,
@@ -733,7 +753,9 @@ private fun Modifier.previewKeyGrid(
                     // whenever it is drawn at a different size, and the rows'
                     // keys are not all one width.
                     // Every key's, when the theme spreads it (#1578).
-                    sheen = if (letterFace || (faces && theme.keyGradientEveryKey)) theme.keyGradient?.brush() else null,
+                    // A key's own gradient is its face, so it wins over both.
+                    sheen = override?.gradient?.takeIf { it.colors.isNotEmpty() }?.brush()
+                        ?: if (letterFace || (faced && theme.keyGradientEveryKey)) theme.keyGradient?.brush() else null,
                     textureClip = if (letterFace && texture != null && outline != null) {
                         Path().apply { addOutline(outline) }
                     } else {
@@ -746,7 +768,6 @@ private fun Modifier.previewKeyGrid(
         }
         top += rowH + rowGap
     }
-    val keyText = colorOf(theme.keyText)
     val textureAlpha = theme.keyTextureOpacity
     onDrawBehind {
         if (barFill != null) drawRect(barFill, Offset(pad, pad), Size(innerW, barH))
@@ -757,9 +778,29 @@ private fun Modifier.previewKeyGrid(
             }
         }
         for (key in keys) {
-            translate(key.left, key.top) { drawKey(key, texture, textureAlpha, keyText, borderColor, borderPx) }
+            translate(key.left, key.top) { drawKey(key, texture, textureAlpha, borderColor, borderPx) }
         }
     }
+}
+
+/**
+ * The outline of a mock-up key whose own style sets a shape or a radius, or
+ * null for the board's. Scaled down the way the board's own radius is.
+ */
+private fun previewKeyShape(
+    theme: ThemeSpec,
+    cell: PreviewCell,
+    override: KeyOverride?,
+    kind: KeyShapeKind?,
+): Shape? {
+    if (kind == null && override?.cornerRadiusDp == null) return null
+    val classRadius = when (cell) {
+        PreviewCell.MODIFIER -> theme.modifierKeyCornerRadiusDp
+        PreviewCell.SPACE, PreviewCell.ENTER -> theme.actionKeyCornerRadiusDp
+        else -> null
+    }
+    val radius = override?.cornerRadiusDp ?: classRadius ?: theme.keyCornerRadiusDp ?: 8
+    return keyShapeFor(kind ?: theme.keyShape, (radius / 3f + 1).toInt(), bleedDp = 1.5f)
 }
 
 /** One [DrawnKey], with the origin already moved to its top-left. */
@@ -767,7 +808,6 @@ private fun DrawScope.drawKey(
     key: DrawnKey,
     texture: ImageBitmap?,
     textureAlpha: Float,
-    keyText: Color,
     borderColor: Color?,
     borderPx: Float,
 ) {
@@ -796,7 +836,7 @@ private fun DrawScope.drawKey(
         }
         if (key.sheen != null && outline != null) drawOutline(outline, key.sheen)
         if (key.cell.dot) {
-            drawCircle(keyText, radius = key.size.height * DOT_HEIGHT_FRACTION / 2f)
+            drawCircle(key.label, radius = key.size.height * DOT_HEIGHT_FRACTION / 2f)
         }
         val border = key.border
         if (border != null && borderColor != null) {

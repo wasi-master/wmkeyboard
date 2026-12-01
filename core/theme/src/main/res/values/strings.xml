@@ -73,6 +73,10 @@
     <string name="core_theme_builtin_frost_light_label">Frost light</string>
     <!-- Dark glass with clear, lens-like keys (Apple's "liquid glass" look). -->
     <string name="core_theme_builtin_frost_liquid_label">Frost liquid</string>
+    <!-- Looks like Material 3 Expressive home screen widgets: bold colors and playful shapes. -->
+    <string name="core_theme_builtin_expressive_label">Expressive</string>
+    <!-- The dark version of Expressive. -->
+    <string name="core_theme_builtin_expressive_dark_label">Expressive dark</string>
     <string name="core_theme_builtin_soft_label">Soft</string>
     <string name="core_theme_builtin_soft_dark_label">Soft dark</string>
     <string name="core_theme_builtin_dot_matrix_label">Dot matrix</string>
@@ -130,6 +134,7 @@
     <string name="core_theme_family_gradient_label">Gradients</string>
     <!-- The family of the frosted-glass themes (Frost, Frost wallpaper, Frost light). -->
     <string name="core_theme_family_frost_label">Frost</string>
+    <string name="core_theme_family_expressive_label">Expressive</string>
     <string name="core_theme_family_soft_label">Soft</string>
     <string name="core_theme_family_dot_matrix_label">Dot matrix</string>
     <string name="core_theme_family_blocks_label">Blocks</string>
