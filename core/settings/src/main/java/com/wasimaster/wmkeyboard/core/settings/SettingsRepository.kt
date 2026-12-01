@@ -69,6 +69,7 @@ import com.wasimaster.wmkeyboard.core.gesture.GlideTolerances
 import com.wasimaster.wmkeyboard.core.prediction.BlacklistFile
 import com.wasimaster.wmkeyboard.core.prediction.BlacklistMatcher
 import com.wasimaster.wmkeyboard.core.prediction.BlacklistPatterns
+import com.wasimaster.wmkeyboard.core.prediction.BlacklistWords
 import com.wasimaster.wmkeyboard.core.prediction.NextWordReach
 import com.wasimaster.wmkeyboard.core.prediction.CustomDictionaries
 import com.wasimaster.wmkeyboard.core.prediction.OctopusKind
@@ -3869,7 +3870,7 @@ data class SuggestionSourceSettings(
     /** True when [word] is blocked while [languageId] is being typed (case-insensitive), as a word or by a pattern. */
     fun blacklisted(word: String, languageId: String): Boolean {
         val lower = word.lowercase()
-        if (lower in blacklist || blacklistByLanguage[languageId]?.contains(lower) == true) return true
+        if (blacklistedAsWord(lower, languageId)) return true
         if (globalMatcher.hasPatterns && globalMatcher.matchesPattern(lower)) return true
         val own = blacklistByLanguage[languageId] ?: return false
         return BlacklistMatcher.of(own).let { it.hasPatterns && it.matchesPattern(lower) }
@@ -3878,7 +3879,9 @@ data class SuggestionSourceSettings(
     /** True when [word] is blocked anywhere — globally or in any one language, as a word or by a pattern. */
     fun blacklistedAnywhere(word: String): Boolean {
         val lower = word.lowercase()
-        if (lower in blacklist || blacklistByLanguage.values.any { lower in it }) return true
+        if (BlacklistWords.holds(blacklist, lower) || blacklistByLanguage.values.any { BlacklistWords.holds(it, lower) }) {
+            return true
+        }
         if (globalMatcher.hasPatterns && globalMatcher.matchesPattern(lower)) return true
         return blacklistByLanguage.values.any { own -> BlacklistMatcher.of(own).let { it.hasPatterns && it.matchesPattern(lower) } }
     }
@@ -3889,10 +3892,13 @@ data class SuggestionSourceSettings(
      * so "Suggest again" has to say so rather than look broken.
      */
     fun blacklistedByPatternOnly(word: String, languageId: String): Boolean {
-        val lower = word.lowercase()
-        if (lower in blacklist || blacklistByLanguage[languageId]?.contains(lower) == true) return false
+        if (blacklistedAsWord(word.lowercase(), languageId)) return false
         return blacklisted(word, languageId)
     }
+
+    private fun blacklistedAsWord(lower: String, languageId: String): Boolean =
+        BlacklistWords.holds(blacklist, lower) ||
+            blacklistByLanguage[languageId]?.let { BlacklistWords.holds(it, lower) } == true
 
     /** How many entries the blacklist holds in all, counting a word once per list it is on. */
     val blacklistCount: Int
@@ -26431,7 +26437,7 @@ class SettingsRepository(private val context: Context) {
             for (key in keys) {
                 @Suppress("UNCHECKED_CAST")
                 val set = key as Preferences.Key<Set<String>>
-                val next = prefs[set].orEmpty() - normalized
+                val next = BlacklistWords.without(prefs[set].orEmpty(), normalized)
                 if (next.isEmpty()) prefs.remove(set) else prefs[set] = next
             }
         }

@@ -2453,11 +2453,15 @@ class SuggestionEngine(
             shapes = shapes,
             tuning = languageTuning,
         )
+        fun finish(readings: List<GlideBeam.Candidate>) = finishGlide(
+            withApostrophes(readings, romanization), romanization, limit,
+            previousWord, previousWord2, previousWord3, recentWords, slips, phrase,
+        )
         if (neural != null) {
-            return finishGlide(
-                withApostrophes(neural, romanization), romanization, limit,
-                previousWord, previousWord2, previousWord3, recentWords, slips, phrase,
-            )
+            val read = finish(neural)
+            // Nothing left but hidden words: the built-in decoder reads the
+            // stroke, and reads further down it.
+            if (read.isNotEmpty() || !holdsHidden(neural, romanization)) return read
         }
         val beam = when {
             tuning != null -> GlideBeam(tuning)
@@ -2492,10 +2496,35 @@ class SuggestionEngine(
         // A close call is where the context model can still change the answer,
         // so only those pay for the wider pool (#1016).
         val decoded = if (!deep && contextModel != null && glideIsClose(first)) capped(decodeTo(GLIDE_DEEP_POOL)) else first
-        return finishGlide(
-            withApostrophes(decoded, romanization), romanization, limit,
-            previousWord, previousWord2, previousWord3, recentWords, slips, phrase,
-        )
+        val read = finish(decoded)
+        if (read.isNotEmpty() || !holdsHidden(decoded, romanization)) return read
+        return finish(capped(decodeTo(GLIDE_HIDDEN_POOL)))
+    }
+
+    /**
+     * Whether [decoded] has a word the user has hidden among its readings: why
+     * [finishGlide] can come back with nothing. A pool is a few words deep,
+     * and one blocked pattern can match all of them, so the stroke typed
+     * nothing at all where the next word down was a good one (#1669).
+     */
+    private fun holdsHidden(decoded: List<GlideBeam.Candidate>, romanization: RomanizedIndex): Boolean {
+        val words = if (romanization.isEmpty) withApostrophes(decoded, romanization) else romanization.resolve(decoded)
+        return words.any { hiddenFromGlide(it.word) }
+    }
+
+    /** [suppressed], or a spelling that is only drawn for a contraction that is ([standsForHidden]). */
+    private fun hiddenFromGlide(word: String): Boolean = suppressed(word) || standsForHidden(word)
+
+    /**
+     * Whether [word] is only read so that it can be written as a contraction
+     * the user has hidden: `dont` ([glideContractionSources]) with *don't* on
+     * Never suggest. With nothing to put the apostrophe back, the stroke would
+     * type the bare spelling, a word the user never wrote. One that a list,
+     * the user or a snippet holds is a word of its own, and stays.
+     */
+    private fun standsForHidden(word: String): Boolean {
+        val lower = word.lowered()
+        return hiddenContraction(lower) && !glideTriggers.contains(lower) && !isKnownWord(word)
     }
 
     /**
@@ -2635,7 +2664,9 @@ class SuggestionEngine(
      *
      * [partial] asks instead for the spellings the gestures *begin*, for a word
      * still being built that finishes no word yet (#640). Those are not words,
-     * so they skip the blacklist, the rerank and the casing; best first.
+     * so they skip the rerank and the casing; best first. One that is a hidden
+     * word from start to end is left out all the same: the field shows the
+     * best of them, and a space types what it shows (#1669).
      *
      * [preview] marks a frame of a stroke still being drawn, which is not the
      * same as [partial]: a mid-swipe frame reads whole spellings too, but must
@@ -2661,21 +2692,30 @@ class SuggestionEngine(
             romanization.walkSources()
         }
         if (sources.isEmpty()) return emptyList()
-        val decoded = (if (preview || partial) previewDuetBeam else duetBeam).decode(
+        fun decodeTo(pool: Int) = (if (preview || partial) previewDuetBeam else duetBeam).decode(
             tokens = tokens,
             keys = keys,
             keyWidth = keyWidth,
             sources = sources,
             ws = duetWorkspace.get(),
-            limit = maxOf(limit, GLIDE_RERANK_POOL),
+            limit = maxOf(limit, pool),
             partial = partial,
         )
-        if (partial) return decoded.filterNot(::unprovenJoin).take(limit)
-        val capped = if (romanization.isEmpty) capLearnedLift(decoded, sources, languageTuning.freqWeight) else decoded
-        return finishGlide(
-            withApostrophes(capped, romanization), romanization, limit,
-            previousWord, previousWord2, previousWord3, recentWords, slips = true,
-        )
+        val decoded = decodeTo(GLIDE_RERANK_POOL)
+        if (partial) {
+            // On a phonetic layout these are romanizations, which aren't what's hidden.
+            return decoded.filterNot { unprovenJoin(it) || romanization.isEmpty && suppressed(it.word) }.take(limit)
+        }
+        fun finish(readings: List<GlideBeam.Candidate>): List<GlideBeam.Candidate> {
+            val capped = if (romanization.isEmpty) capLearnedLift(readings, sources, languageTuning.freqWeight) else readings
+            return finishGlide(
+                withApostrophes(capped, romanization), romanization, limit,
+                previousWord, previousWord2, previousWord3, recentWords, slips = true,
+            )
+        }
+        val read = finish(decoded)
+        if (read.isNotEmpty() || !holdsHidden(decoded, romanization)) return read
+        return finish(decodeTo(GLIDE_HIDDEN_POOL))
     }
 
     /**
@@ -2777,7 +2817,7 @@ class SuggestionEngine(
         // stands for are what the rest of this — the blacklist, the reranker,
         // the caller — should ever see.
         val words = if (romanization.isEmpty) gliddenInToneStyle(decoded) else romanization.resolve(decoded)
-        val filtered = words.filterNot { suppressed(it.word) || unprovenJoin(it) }
+        val filtered = words.filterNot { hiddenFromGlide(it.word) || unprovenJoin(it) }
         if (filtered.isEmpty()) return filtered
         val reranked = if (phrase) {
             filtered
@@ -4601,6 +4641,13 @@ class SuggestionEngine(
          * — the ones a first decode pruned as not worth finishing — through.
          */
         private const val GLIDE_DEEP_POOL = 16
+
+        /**
+         * The pool of the second decode a stroke gets when every word in its
+         * first was hidden ([holdsHidden]). Deep enough to get past a blocked
+         * pattern's words, and only ever paid for by such a stroke.
+         */
+        private const val GLIDE_HIDDEN_POOL = 64
 
         /**
          * How far ahead the best candidate has to be before a swipe commits it
@@ -7639,6 +7686,9 @@ class SuggestionEngine(
         // Never offered, and never respelled either: whoever types *daß*
         // writes it that way, unless they have taught a fix for it (#481).
         if (oldGerman(lower)) return withTaughtFix(word, lower, previousWord, NO_CORRECTION)
+        // `dont` with *don't* hidden: the repair that would have had it is
+        // gone, and any other word (`done`) is further from what was meant.
+        if (hiddenContraction(lower)) return withTaughtFix(word, lower, previousWord, NO_CORRECTION)
         yoFix(word, lower)?.let { return it }
         // An all-caps word is a deliberate acronym or shout, not a typo of a
         // lowercase word — don't "correct" it away when the user asked us not to.
@@ -8869,11 +8919,26 @@ class SuggestionEngine(
         if (!apostropheFixes) return null
         var best: ElisionReading? = null
         for (langId in mixLanguageIds()) {
-            val reading = contractionReading(lower, langId) ?: elisionReading(lower, langId)
-            if (reading != null && (best == null || reading.score > best.score)) best = reading
+            val reading = (contractionReading(lower, langId) ?: elisionReading(lower, langId))
+                ?.takeUnless { hidesRepair(lower, it.spelling) } ?: continue
+            if (best == null || reading.score > best.score) best = reading
         }
         return best
     }
+
+    /**
+     * Whether [spelling], an apostrophe repair of [lower], is one the user has
+     * hidden. An elision asked this already ([elisionReading]); the tables of
+     * contractions did not, so with *don't* on Never suggest a swipe over
+     * `dont`, or `dont` typed and spaced, still wrote it (#1669). The lone `i`
+     * and `i'm` only take a capital, which puts in no other word.
+     */
+    private fun hidesRepair(lower: String, spelling: String): Boolean =
+        !spelling.equals(lower, ignoreCase = true) && suppressed(spelling)
+
+    /** Whether [lower] is spelled like a contraction that would be put right but for being hidden. */
+    private fun hiddenContraction(lower: String): Boolean = apostropheFixes &&
+        mixLanguageIds().any { langId -> Apostrophes.fix(lower, langId)?.let { hidesRepair(lower, it) } == true }
 
     /**
      * [lower] read as an English contraction typed without its apostrophe:
@@ -9129,6 +9194,14 @@ class SuggestionEngine(
         if (reading.shadowed) return null
         return matchCase(word, reading.spelling).takeIf { it != word }
     }
+
+    /** [Apostrophes.fixExplicit] for a glided [word], less a contraction the user has hidden (#1669). */
+    fun declaredContraction(word: String): String? =
+        Apostrophes.fixExplicit(word)?.takeUnless { hidesRepair(word.lowered(), it) }
+
+    /** [Apostrophes.leadsAfter] for a glided [word], less a contraction the user has hidden (#1669). */
+    fun leadingContraction(word: String, previousWord: String?): String? =
+        Apostrophes.leadsAfter(word, previousWord)?.takeUnless { hidesRepair(word.lowered(), it) }
 
     /**
      * The engine's own verdict on [word], from the dictionaries and the walk

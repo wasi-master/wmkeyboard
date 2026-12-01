@@ -313,6 +313,8 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Case-insensitive, stored lowercased
     - Suppresses suggesting, not typing — The word can still be typed and committed verbatim
     - Applies to strip, next-word, glide results and split halves
+    - Applies to apostrophe repairs too (#1669): with *don't* blocked, neither `dont` typed nor a swipe over it writes it; a stroke whose first words are all blocked is read again 64 words deep
+    - Letters with two encodings that look the same (Bangla ড়, Hindi ड़) match either way, in the strip, in glide and for "Suggest again"
     - Added by hand in a settings dialog, or by holding a chip on the strip — "Never suggest", with "Suggest again" to undo
     - Per-language lists (#136) — blacklistByLanguage, one string-set pref per language id; the engine sees global + the language being typed, re-pointed on every layout switch
     - "Blocked from the keyboard" scope — blacklistScope decides where the hold menu's Never suggest lands (all languages by default, or the current one); the editor asks per word; Suggest again clears every list

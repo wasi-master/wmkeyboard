@@ -93,12 +93,13 @@ Before you add anything, the screen shows "No words in this list yet. Add a word
 
 ## What gets filtered
 
-A blacklisted word is matched case-insensitively and kept out of every place the keyboard offers a word back to you, well beyond the ordinary English suggestion strip:
+A blacklisted word is matched case-insensitively, and in scripts such as Bangla and Hindi, whichever way its letters are encoded. A letter such as ড় can be stored as one character or two, and both look the same. It is kept out of every place the keyboard offers a word back to you, well beyond the ordinary English suggestion strip:
 
 - **Completions**: dictionary, custom dictionary, secondary-language, personal-dictionary, contact-name, contact-email, and app-name completions, plus missing-space split suggestions, are all filtered before they reach the strip.
 - **Bangla (Avro) suggestions**: loanword-map hits, phonetic siblings, and the phonetic transliteration itself are filtered the same way, so the blacklist reaches transliterated composing too, not only plain-English typing. The composing preview that shows a listed spelling mid-word skips blacklisted spellings too.
 - **Next-word predictions**: the empty-composing bigram predictions that appear before you've typed anything are filtered as well.
-- **Glide typing**: a decoded stroke's candidates go through the same filter, so a blacklisted word can't arrive by swipe either.
+- **Glide typing**: a decoded stroke's candidates go through the same filter, so a blacklisted word can't arrive by swipe either, with any glide engine, by two-thumb typing or in a phrase swiped across the spacebar. The next-best word goes in instead. If every word in the first read is blocked, which a pattern can do, the stroke is read again further down the list. Coming back to a swiped word doesn't offer readings you've blocked since. If you hold a key to pick a letter and no other word has every letter you picked, the letters you drew still go in, even if they spell a blocked word.
+- **Missing apostrophes**: with *don't* on the list, `dont` stays `dont` whether you type it or use T9, and isn't corrected to another word. A swipe over those letters types another word, unless one of your word lists has `dont` itself. The same goes for *he'll* and the other contractions a glide can start a sentence with, and for the ones a swipe through the apostrophe key asks for. A lone `i` still becomes `I` with `i` on the list, since only its case changes.
 - **Autocorrect targets**: a blacklisted word is never chosen as the word autocorrect replaces your typo with, even if it would otherwise be the best-scoring candidate. The same holds for the two halves of a missing-space split correction.
 
 The blacklist never touches the word itself as text. Typing it, editing it, and sending it all work exactly as normal. Blacklisting only removes a word from being offered, which makes it a suggestion filter rather than a content filter.

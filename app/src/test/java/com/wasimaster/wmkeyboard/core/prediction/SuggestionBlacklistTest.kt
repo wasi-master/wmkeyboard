@@ -140,6 +140,25 @@ class SuggestionBlacklistTest {
         assertFalse(sources.blacklistedByPatternOnly("hello", "en"))
     }
 
+    @Test fun aWordWithTwoSpellingsIsOneEntry() {
+        // পড়া with ড় as one character and as two, which look the same.
+        val one = "\u09AA\u09DC\u09BE"
+        val two = "\u09AA\u09A1\u09BC\u09BE"
+        val other = "\u09AA\u09A1\u09BE"
+        for ((entry, word) in listOf(one to two, two to one)) {
+            assertTrue(BlacklistMatcher.of(setOf(entry)).matches(word))
+            assertFalse(BlacklistMatcher.of(setOf(entry)).matches(other))
+            val sources = SuggestionSourceSettings(blacklistByLanguage = mapOf("bn" to setOf(entry)))
+            assertTrue(sources.blacklisted(word, "bn"))
+            assertFalse(sources.blacklisted(word, "en"))
+            assertTrue(sources.blacklistedAnywhere(word))
+            assertFalse(sources.blacklistedByPatternOnly(word, "bn"))
+            // Suggest again takes it off whichever way it was spelled.
+            assertEquals(setOf("idk", other), BlacklistWords.without(setOf("idk", entry, other), word))
+        }
+        assertEquals(setOf("/lo+l/"), BlacklistWords.without(setOf("idk", "/lo+l/"), "idk"))
+    }
+
     // ---- the file ----
 
     @Test fun parseSkipsCommentsAndBlanksAndReadsTags() {

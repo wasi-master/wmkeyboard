@@ -38884,7 +38884,7 @@ open class WMKeyboardService : InputMethodService() {
         val top = words.firstOrNull() ?: return words
         if (top.contains('\'') || top.contains('’')) return words
         if (!crossedApostrophe(points, keys, keyWidthPx)) return words
-        val declared = Apostrophes.fixExplicit(top) ?: return words
+        val declared = suggestionEngine?.declaredContraction(top) ?: return words
         return buildList(words.size + 1) {
             add(declared)
             addAll(words.filterNot { it == declared })
@@ -38927,7 +38927,7 @@ open class WMKeyboardService : InputMethodService() {
         if (!state.settings.autoText.apostrophe || !state.allowsTypingIntelligence) return words
         if (!state.language.isEnglish) return words
         val top = words.firstOrNull() ?: return words
-        val fixed = Apostrophes.leadsAfter(top, previousWord) ?: return words
+        val fixed = suggestionEngine?.leadingContraction(top, previousWord) ?: return words
         return buildList(words.size + 1) {
             add(fixed)
             add(top)
@@ -41354,7 +41354,9 @@ open class WMKeyboardService : InputMethodService() {
      * keyboard learns the stroke as well as fixing the word (#115).
      */
     private fun withGlideReadings(word: String, start: Int, suggested: List<String>): List<String> {
-        val readings = glideReadings.readingsAt(word, start)
+        // Kept from when the stroke was read, so one may have been hidden since (#1669).
+        val engine = suggestionEngine
+        val readings = glideReadings.readingsAt(word, start).filterNot { engine?.suppresses(it) == true }
         if (readings.isEmpty()) return suggested
         val seen = HashSet<String>(readings.map { it.lowercase() })
         return readings + suggested.filterNot { it.lowercase() in seen }

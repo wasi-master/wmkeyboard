@@ -145,6 +145,43 @@ object BlacklistPatterns {
 }
 
 /**
+ * Word entries read by the spelling they stand for ([WordKey]).
+ *
+ * Some letters have two spellings that look the same: the Bengali and Hindi
+ * letters with a dot under them are one character from a layout and two in a
+ * word list. A word typed into the editor went on the list in one spelling,
+ * came off the word lists in the other, and was suggested and glided as if it
+ * had never been blocked (#1669).
+ */
+object BlacklistWords {
+
+    /** The combining grave accent: below it nothing has a second spelling, as in [WordKey]. */
+    private const val FIRST_COMPOSING = '\u0300'
+
+    /** Whether [word] could be spelled another way that looks the same. */
+    internal fun composes(word: String): Boolean = word.any { it >= FIRST_COMPOSING }
+
+    /** Whether [entries] holds [lower] (already lowercased) as a word. Patterns aren't asked. */
+    fun holds(entries: Set<String>, lower: String): Boolean {
+        if (lower in entries) return true
+        if (entries.isEmpty() || !composes(lower)) return false
+        val key = WordKey.of(lower)
+        return entries.any { isSame(it, key) }
+    }
+
+    /** [entries] without [lower] (already lowercased), in either spelling. A pattern goes only when it is [lower] itself. */
+    fun without(entries: Set<String>, lower: String): Set<String> {
+        val rest = entries - lower
+        if (!composes(lower) || BlacklistPatterns.isPattern(lower)) return rest
+        val key = WordKey.of(lower)
+        return rest.filterNotTo(LinkedHashSet()) { isSame(it, key) }
+    }
+
+    private fun isSame(entry: String, key: String): Boolean =
+        composes(entry) && !BlacklistPatterns.isPattern(entry) && WordKey.of(entry) == key
+}
+
+/**
  * The blacklist one list (global, or global plus one language's) reads as:
  * the plain words in a hash set, the patterns compiled once.
  *
@@ -155,6 +192,11 @@ class BlacklistMatcher private constructor(
     private val words: Set<String>,
     private val patterns: Array<GuardedPattern>,
 ) {
+    /** The keys of the words that have two spellings ([BlacklistWords]); empty for a list in plain Latin letters. */
+    private val keys: Set<String> = words
+        .filter { BlacklistWords.composes(it) && !BlacklistPatterns.isPattern(it) }
+        .mapTo(HashSet()) { WordKey.of(it) }
+
     /** Patterns that ran away on a real word; skipped from then on rather than retried per keystroke. */
     private val stopped = BooleanArray(patterns.size)
 
@@ -163,7 +205,7 @@ class BlacklistMatcher private constructor(
 
     /** True when [lower] (already lowercased) is on the list, exactly or by a pattern. */
     fun matches(lower: String): Boolean {
-        if (lower in words) return true
+        if (lower in words || keys.isNotEmpty() && WordKey.of(lower) in keys) return true
         return patterns.isNotEmpty() && matchesPattern(lower)
     }
 
@@ -186,7 +228,7 @@ class BlacklistMatcher private constructor(
 
         /**
          * The matcher for [entries]. With no pattern among them it holds
-         * [entries] itself, so nothing is copied.
+         * [entries] itself, so only the words with two spellings are copied.
          */
         fun of(entries: Set<String>): BlacklistMatcher {
             if (entries.isEmpty()) return NONE
