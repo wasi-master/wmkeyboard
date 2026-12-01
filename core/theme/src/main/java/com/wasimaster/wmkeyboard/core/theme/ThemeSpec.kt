@@ -10,7 +10,6 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.stringResource
-import com.wasimaster.wmkeyboard.theme.R
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.io.File
@@ -2154,56 +2153,11 @@ val BuiltInThemes: List<ThemeSpec> = listOf(
 
 
 /**
- * The name resource of every theme in [BuiltInThemes], keyed by the id of the
- * theme. The ids stay exactly as they are stored and as they are written into a
- * `.wmtheme.json` file; only the label on screen comes from the resource.
- *
- * The entries for [PaletteThemes] live next to those themes, in the same file.
- */
-private val BuiltInThemeNameRes: Map<String, Int> = mapOf(
-    "builtin_ocean" to R.string.core_theme_builtin_ocean_label,
-    "builtin_forest" to R.string.core_theme_builtin_forest_label,
-    "builtin_sunset" to R.string.core_theme_builtin_sunset_label,
-    "builtin_berry" to R.string.core_theme_builtin_berry_label,
-    "builtin_crimson" to R.string.core_theme_builtin_crimson_label,
-    "builtin_slate" to R.string.core_theme_builtin_slate_label,
-    "builtin_pitch" to R.string.core_theme_builtin_pitch_label,
-    "builtin_snow" to R.string.core_theme_builtin_snow_label,
-    "builtin_mint" to R.string.core_theme_builtin_mint_label,
-    "builtin_rose" to R.string.core_theme_builtin_rose_label,
-    "builtin_sand" to R.string.core_theme_builtin_sand_label,
-    "builtin_nebula" to R.string.core_theme_builtin_nebula_label,
-    "builtin_sunset_drift" to R.string.core_theme_builtin_sunset_drift_label,
-    "builtin_aurora" to R.string.core_theme_builtin_aurora_label,
-    "builtin_swell" to R.string.core_theme_builtin_swell_label,
-    "builtin_deep_sea" to R.string.core_theme_builtin_deep_sea_label,
-    "builtin_glacier" to R.string.core_theme_builtin_glacier_label,
-    "builtin_bubble" to R.string.core_theme_builtin_bubble_label,
-    "builtin_facet" to R.string.core_theme_builtin_facet_label,
-    "builtin_frost" to R.string.core_theme_builtin_frost_label,
-    "builtin_frost_wallpaper" to R.string.core_theme_builtin_frost_wallpaper_label,
-    "builtin_frost_light" to R.string.core_theme_builtin_frost_light_label,
-    "builtin_frost_liquid" to R.string.core_theme_builtin_frost_liquid_label,
-) + WidgetThemeNameRes + ExpressiveThemeNameRes + PaletteThemeNameRes
-
-/**
  * The name resource of the built-in theme with this [id], or null when the id
  * belongs to a theme the user made. Use [themeName] to get the text itself.
  */
 @StringRes
 fun builtInThemeNameRes(id: String): Int? = BuiltInThemeNameRes[id]
-
-/**
- * The family label of every built-in theme that heads one, keyed by the
- * parent's id — the counterpart of [ThemeSpec.familyName], which only custom
- * themes carry, so a built-in family's label can translate.
- */
-private val BuiltInThemeFamilyNameRes: Map<String, Int> = mapOf(
-    "builtin_ocean" to R.string.core_theme_family_ocean_label,
-    "builtin_snow" to R.string.core_theme_family_snow_label,
-    "builtin_deep_sea" to R.string.core_theme_family_gradient_label,
-    "builtin_frost" to R.string.core_theme_family_frost_label,
-) + WidgetThemeFamilyNameRes + ExpressiveThemeFamilyNameRes + PaletteThemeFamilyNameRes
 
 /**
  * The family-label resource of the built-in family headed by [parentId], or
