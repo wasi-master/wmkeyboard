@@ -6,8 +6,8 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 /**
- * An ending left off before the space, joined back on (#679): `d`, `ed` and
- * `es` beside the lone `s` there already was.
+ * An ending left off before the space, joined back on (#679): `d`, `ed`,
+ * `es`, `ing` and `ly` beside the lone `s` there already was.
  */
 class JoinEndingTest {
 
@@ -82,6 +82,91 @@ class JoinEndingTest {
         for (word in listOf("hat", "hos", "cloth", "eggs")) assertNull(word, e.joinCandidate(word, "es"))
     }
 
+    /** Too rare for the general rule, as above. */
+    @Test
+    fun `ing joins spelled the way English spells it`() {
+        val e = engine(
+            "run" to 45, "running" to 40,
+            "hope" to 45, "hoped" to 40, "hoping" to 40,
+            "stop" to 45, "stopped" to 40, "stopping" to 40,
+            "begin" to 45, "beginning" to 40, "begining" to 2,
+            "visit" to 45, "visited" to 40, "visiting" to 40, "visitting" to 2,
+            "quit" to 45, "quitting" to 40,
+            "die" to 45, "died" to 40, "dying" to 40,
+            "try" to 45, "tried" to 40, "trying" to 40,
+            "see" to 45, "seeing" to 40,
+            "agree" to 45, "agreed" to 40, "agreeing" to 40,
+        )
+        val forms = listOf(
+            "love" to "loving", "run" to "running", "hope" to "hoping", "stop" to "stopping",
+            "begin" to "beginning", "visit" to "visiting", "quit" to "quitting", "die" to "dying",
+            "try" to "trying", "see" to "seeing", "agree" to "agreeing",
+        )
+        for ((stem, form) in forms) assertEquals(form, e.joinCandidate(stem, "ing"))
+        // No verb, and a typed capital is the bank.
+        assertNull(e.joinCandidate("capital", "ing"))
+        assertNull(e.joinCandidate("love", "ING"))
+    }
+
+    @Test
+    fun `ing does not join into another word's form`() {
+        val e = engine(
+            "hop" to 45, "hopped" to 40, "hopping" to 40, "hoping" to 45,
+            "bath" to 45, "bathed" to 40, "bathing" to 40, "bathe" to 40,
+            "but" to 45, "butt" to 40, "butted" to 40, "butting" to 40,
+            "caste" to 20, "casted" to 20, "cast" to 45, "casting" to 40,
+            "tripp" to 10, "trip" to 45, "tripped" to 40, "tripping" to 40,
+            "carrie" to 20, "carried" to 40, "carry" to 45, "carrying" to 40,
+            "the" to 45, "thing" to 45, "morn" to 20, "morning" to 45, "her" to 45, "herring" to 20,
+        )
+        for (word in listOf("hop", "bath", "but", "caste", "tripp", "carrie", "the", "morn", "her")) {
+            assertNull(word, e.joinCandidate(word, "ing"))
+        }
+    }
+
+    @Test
+    fun `ly joins spelled the way English spells it`() {
+        val forms = listOf(
+            "regular" to "regularly", "happy" to "happily", "nice" to "nicely", "possible" to "possibly",
+            "gentle" to "gently", "basic" to "basically", "public" to "publicly", "true" to "truly",
+            "full" to "fully", "shy" to "shyly", "usual" to "usually", "sad" to "sadly",
+        )
+        val words = forms.flatMap { (stem, form) -> listOf(stem to 45, form to 40) }
+        val e = engine(*words.toTypedArray(), "publically" to 2, "shily" to 2)
+        for ((stem, form) in forms) assertEquals(form, e.joinCandidate(stem, "ly"))
+        assertNull(e.joinCandidate("sad", "Ly"))
+    }
+
+    @Test
+    fun `ly does not join into a word it did not make`() {
+        val e = engine(
+            "ear" to 45, "early" to 45, "app" to 45, "apple" to 45, "apply" to 40, "comp" to 10, "comply" to 40,
+            "rep" to 45, "reply" to 40, "assemble" to 40, "assembly" to 40, "supple" to 20, "supply" to 40,
+            "bull" to 45, "bully" to 40, "shel" to 5, "shell" to 45, "shelly" to 40,
+            "medic" to 30, "medical" to 45, "medically" to 30,
+            // "Good night, love you."
+            "night" to 45, "nightly" to 40,
+        )
+        for (word in listOf("ear", "app", "apple", "comp", "rep", "assemble", "supple", "bull", "shel", "medic", "night")) {
+            assertNull(word, e.joinCandidate(word, "ly"))
+        }
+        assertEquals("medically", e.joinCandidate("medical", "ly"))
+    }
+
+    @Test
+    fun `ing and ly on their own win over a rarer word`() {
+        val e = engine(
+            "the" to 28_787_591, "ing" to 1_834, "ly" to 760,
+            "yodel" to 900, "yodeled" to 300, "yodeling" to 500,
+            "want" to 200_000, "wanted" to 40_000, "wanting" to 2_000,
+            "regular" to 21_961, "regularly" to 3_674, "meek" to 900, "meekly" to 200,
+        )
+        assertEquals("wanting", e.joinCandidate("want", "ing"))
+        assertEquals("regularly", e.joinCandidate("regular", "ly"))
+        assertNull(e.joinCandidate("yodel", "ing"))
+        assertNull(e.joinCandidate("meek", "ly"))
+    }
+
     @Test
     fun `a full list's stray counts prove nothing`() {
         val e = engine(
@@ -101,6 +186,7 @@ class JoinEndingTest {
                 secondaryDictionaries = listOf(SecondaryDictionary(other, PackedTrie.EMPTY))
             }
             assertNull(other, e.joinCandidate("love", "d"))
+            assertNull(other, e.joinCandidate("love", "ing"))
             // The lone s is as it was.
             assertEquals("capitals", e.joinCandidate("capital", "s"))
         }
@@ -113,6 +199,8 @@ class JoinEndingTest {
         assertNull(engine().joinCandidate("love", "D"))
         assertNull(engine(lexicon = UserLexicon(null).apply { addWord("d") }).joinCandidate("love", "d"))
         assertNull(engine().apply { blacklist = setOf("loved") }.joinCandidate("love", "d"))
+        // The word the chip would show, not the two pieces side by side.
+        assertNull(engine().apply { blacklist = setOf("loving") }.joinCandidate("love", "ing"))
     }
 
     /** A slip typed now and then is learned like any word, and must not take the chip away (#1107). */

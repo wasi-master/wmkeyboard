@@ -5778,7 +5778,8 @@ class SuggestionEngine(
      * the joined word must be reasonably common and beat the rarer part by a
      * clear margin, so "a" + "nd" doesn't offer "and" on every stumble.
      * An ending left off before the space has rules of its own: `s` below,
-     * and `d`, `ed` and `es` in [endingLeftOff] once nothing else joins.
+     * and `d`, `ed`, `es`, `ing` and `ly` in [endingLeftOff] once nothing
+     * else joins.
      */
     fun joinCandidate(previousWord: String?, composing: String): String? {
         val prev = previousWord?.lowered() ?: return null
@@ -5799,17 +5800,19 @@ class SuggestionEngine(
         if (lower == PLURAL_SUFFIX) {
             return joined.takeIf { prev.length >= 2 && freqOf(prev) > 0 && freqOf(joined) > 0 }
         }
-        if (lower.length < 2) return joined.takeIf { endingLeftOff(prev, composing) }
+        if (lower.length < 2) return endingLeftOff(prev, composing)
         val joinedFreq = freqOf(joined)
         val rarerPart = minOf(freqOf(prev), freqOf(lower))
         if (joinedFreq >= JOIN_MIN_FREQ && joinedFreq * JOIN_CONFIDENCE > rarerPart) return joined
-        return bridgedJoin(prev, lower, ::freqOf) ?: joined.takeIf { endingLeftOff(prev, composing) }
+        return bridgedJoin(prev, lower, ::freqOf) ?: endingLeftOff(prev, composing)
     }
 
     /**
-     * Whether [composing] is an English ending left off [prev] before the
-     * space: the `d` of *loved*, the `ed` of *walked*, the `es` of *boxes*
-     * ([Inflections.takesEnding], #679).
+     * [prev] with [composing] back on it, when that is an English ending left
+     * off before the space: the `d` of *loved*, the `ed` of *walked*, the
+     * `es` of *boxes*, the `ing` of *running*, the `ly` of *happily*
+     * ([Inflections.withEnding], #679). The last two can change the end of
+     * [prev]. Null for anything else.
      *
      * Only where English is the one language being typed. `es` is among the
      * commonest words of Spanish and German, `ed` is Italian for *and*, and
@@ -5819,21 +5822,21 @@ class SuggestionEngine(
      * Each list is read by its own counts: the weights that put lists on one
      * scale leave most of a full list at 1.
      */
-    private fun endingLeftOff(prev: String, composing: String): Boolean {
-        if (composing !in Inflections.JOINED_ENDINGS) return false
-        if (baseLanguage(primaryLanguageId) != EN || phoneticSecondaries.isNotEmpty() ||
-            secondaryDictionaries.any { baseLanguage(it.langId) != EN }
-        ) {
-            return false
-        }
-        if (userLexicon.isAddedByHand(composing) || systemDictionary.contains(composing) ||
-            contacts.contains(composing)
-        ) {
-            return false
-        }
-        return Inflections.takesEnding(prev, composing, activeDictionary::frequencyOf) ||
-            Inflections.takesEnding(prev, composing, customDictionary::frequencyOf)
+    private fun endingLeftOff(prev: String, composing: String): String? {
+        if (composing !in Inflections.JOINED_ENDINGS || !englishEndingsJoin(composing)) return null
+        val joined = Inflections.withEnding(prev, composing, activeDictionary::frequencyOf)
+            ?: Inflections.withEnding(prev, composing, customDictionary::frequencyOf)
+        return joined?.takeUnless { it.length > JOIN_MAX_LENGTH || suppressed(it) }
     }
+
+    /**
+     * Whether [ending] can be read as an English ending here: English is the
+     * one language being typed, and [ending] is no word or name of the user's.
+     */
+    private fun englishEndingsJoin(ending: String): Boolean =
+        baseLanguage(primaryLanguageId) == EN && phoneticSecondaries.isEmpty() &&
+            secondaryDictionaries.all { baseLanguage(it.langId) == EN } &&
+            !userLexicon.isAddedByHand(ending) && !systemDictionary.contains(ending) && !contacts.contains(ending)
 
     /**
      * [joinCandidate] across a space that took the place of a letter (#1107):

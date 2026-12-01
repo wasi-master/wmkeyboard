@@ -52,11 +52,23 @@ internal object Inflections {
         }
     }
 
-    /** The endings [takesEnding] reads, on their own after a space. */
-    val JOINED_ENDINGS: Set<String> = setOf("d", "ed", "es")
+    /** The endings [withEnding] puts on a word, on their own after a space. */
+    val JOINED_ENDINGS: Set<String> = setOf("d", "ed", "es", "ing", "ly")
 
     /**
-     * Whether [ending], one of [JOINED_ENDINGS], is [stem]'s own ending with a
+     * [stem] with [ending], one of [JOINED_ENDINGS], on it as English spells
+     * the two together, or null when [ending] is not [stem]'s own: `love d`
+     * is *loved*, `run ing` *running*, `happy ly` *happily* (#679). [count]
+     * is as in [takesEnding].
+     */
+    fun withEnding(stem: String, ending: String, count: (String) -> Int): String? = when (ending) {
+        "ing" -> participleOf(stem, count)
+        "ly" -> adverbOf(stem, count)
+        else -> (stem + ending).takeIf { takesEnding(stem, ending, count) }
+    }
+
+    /**
+     * Whether [ending], a `d`, `ed` or `es`, is [stem]'s own ending with a
      * space in front of it: `love d`, `walk ed`, `box es` (#679).
      *
      * Spelling alone is not enough. `car ed`, `not ed` and `hat es` all spell
@@ -93,6 +105,109 @@ internal object Inflections {
             else -> false
         }
     }
+
+    /**
+     * [stem]'s `-ing` form as English spells it: *loving*, *running*,
+     * *beginning*, *dying*. Held to what [takesEnding] asks of an `ed`: the
+     * verb's past has to be in the list, spelled the way the form is, unless
+     * the verb is irregular.
+     *
+     * Nor may another word own the form or the typed letters. `hop ing` is as
+     * likely *hoping*, so a form that changes the stem gives way where the
+     * plain join is a word. `bath ing` is *bathe*'s as much as *bath*'s, and
+     * `but ing`, `caste ing` and `tripp ing` would spell forms of *butt*,
+     * *cast* and *trip*.
+     *
+     * Where stress decides whether a longer verb doubles its consonant
+     * (*admit*, but *visit*), the list's commoner spelling wins.
+     */
+    private fun participleOf(stem: String, count: (String) -> Int): String? {
+        if (stem.length < MIN_STEM || !lettersOnly(stem)) return null
+        val last = stem.last()
+        val bare = if (last == 'e') stem.dropLast(1) else stem
+        if (bare.none { it in VOWELS }) return null
+        val irregular = stem in IRREGULAR
+        val plain = stem + "ing"
+        val doubled = stem + last + "ing"
+        val doubles = mustDouble(stem) || (mayDouble(stem) && count(doubled) > count(plain))
+        val form = when {
+            doubles -> doubled
+            last != 'e' -> plain
+            stem.length == MIN_STEM && stem[1] == 'e' && !irregular -> return null
+            !dropsE(stem) -> plain
+            stem[stem.length - 2] != 'i' -> bare + "ing"
+            // die, lie, tie, but not a name like Carrie, whose form is *carry*'s.
+            stem.length == MIN_STEM -> stem.substring(0, 1) + "ying"
+            else -> return null
+        }
+        if (!isOwnForm(stem, form, "ing", count)) return null
+        val uses = count(form).toLong()
+        fun listed(word: String): Boolean = count(word) * LISTED_RATIO >= uses
+        val past = when {
+            doubles -> stem + last + "ed"
+            last == 'e' -> stem + "d"
+            endsConsonantY(stem) -> bare.dropLast(1) + "ied"
+            else -> stem + "ed"
+        }
+        if (!irregular && !listed(past)) return null
+        val taken = when {
+            form != plain && listed(plain) -> true
+            doubles -> !irregular && listed(stem + last)
+            last != 'e' -> listed(stem + "e") ||
+                undoubled(stem)?.let { mustDouble(it) && count(it) > count(stem) } == true
+            form == plain || bare.length < MIN_STEM -> false
+            else -> !mustDouble(bare) && count(bare) > count(stem)
+        }
+        return form.takeUnless { taken }
+    }
+
+    /**
+     * [stem]'s `-ly` form as English spells it: *regularly*, *happily*,
+     * *possibly*, *basically*, *truly*.
+     *
+     * A list does not say which of its words are adjectives, and `ly` ends
+     * plenty of words that were never made by adding it: *early*, *apply*,
+     * *reply*, *belly*. Those start from a short word or a doubled `l`, so a
+     * three-letter stem has to be one of [SHORT_ADJECTIVES], a stem in `-le`
+     * or `-ll` one this knows ([ADVERBS], `-able`, `-ible`), and no word with
+     * one more `l` may be commoner than the stem (`bel ly`, `shel ly`). A few
+     * longer ones are named in [NO_ADVERB]. It also names the words that
+     * chat's `ly`, *love you*, comes after (`good night ly`).
+     */
+    private fun adverbOf(stem: String, count: (String) -> Int): String? {
+        if (stem.length < MIN_STEM || !lettersOnly(stem) || stem.none { it in VOWELS }) return null
+        if (stem in NO_ADVERB || (stem.length == MIN_STEM && stem !in SHORT_ADJECTIVES)) return null
+        val bare = stem.dropLast(1)
+        val plain = stem + "ly"
+        val known = ADVERBS[stem]
+        val form = when {
+            known != null -> known
+            stem.endsWith("able") || stem.endsWith("ible") -> bare + "y"
+            stem.endsWith("ll") || (stem.endsWith("le") && stem[stem.length - 3] !in VOWELS) -> return null
+            // *Medically* is *medical*'s. *Public* is the plain one: *publicly*.
+            stem.endsWith("ic") ->
+                if (count(stem + "al") > count(stem)) return null else commoner(stem + "ally", plain, count)
+            // *Happily*, but *shyly*.
+            endsConsonantY(stem) -> commoner(bare + "ily", plain, count)
+            stem.last() == 'l' && count(stem + "l") > count(stem) -> return null
+            else -> plain
+        }
+        return form.takeIf { isOwnForm(stem, it, "ly", count) }
+    }
+
+    /**
+     * What [takesEnding]'s doc asks of every list: [form] is in it, at least
+     * as common as [ending] on its own, and it and [stem] are near enough in
+     * use for neither to be a stray count.
+     */
+    private fun isOwnForm(stem: String, form: String, ending: String, count: (String) -> Int): Boolean {
+        val uses = count(form).toLong()
+        return uses > 0 && count(ending) <= uses &&
+            count(stem) * LISTED_RATIO >= uses && uses * FORM_RATIO >= count(stem)
+    }
+
+    private fun commoner(first: String, second: String, count: (String) -> Int): String =
+        if (count(second) > count(first)) second else first
 
     private fun lettersOnly(lower: String): Boolean {
         for (ch in lower) if (ch !in 'a'..'z') return false
@@ -170,6 +285,18 @@ internal object Inflections {
         return true
     }
 
+    /**
+     * Whether [stem] ends in one vowel and a consonant, so that a verb of more
+     * than one syllable may double it, by stress: admit, begin. The `u` of
+     * `qu` is no vowel here: quit, equip.
+     */
+    private fun mayDouble(stem: String): Boolean {
+        val k = stem.length
+        val last = stem[k - 1]
+        if (last in VOWELS || last == 'w' || last == 'x' || stem[k - 2] !in PLAIN_VOWELS) return false
+        return stem[k - 3] !in PLAIN_VOWELS || (stem[k - 3] == 'u' && k > MIN_STEM && stem[k - 4] == 'q')
+    }
+
     /** `stopp` → `stop`: the consonant a short verb doubles before an ending. */
     private fun undoubled(stem: String): String? {
         val k = stem.length
@@ -193,6 +320,28 @@ internal object Inflections {
     }
 
     private const val VOWELS = "aeiouy"
+
+    private const val PLAIN_VOWELS = "aeiou"
+
+    /** Adverbs [adverbOf]'s rules do not spell, or will not for any other word that looks the same. */
+    private val ADVERBS: Map<String, String> = hashMapOf(
+        "true" to "truly", "due" to "duly", "whole" to "wholly", "full" to "fully", "dull" to "dully",
+        "gentle" to "gently", "simple" to "simply", "subtle" to "subtly", "humble" to "humbly",
+        "noble" to "nobly", "idle" to "idly", "single" to "singly", "double" to "doubly", "ample" to "amply",
+    )
+
+    /** The three-letter words [adverbOf] takes; `ear`, `app`, `rep` and `imp` are why it takes no others. */
+    private val SHORT_ADJECTIVES: Set<String> = hashSetOf(
+        "bad", "mad", "sad", "odd", "new", "low", "hot", "shy", "sly", "dry", "wry", "coy", "fit", "dim", "due",
+    )
+
+    /** Words `ly` after a space does not join, and why: see [adverbOf]. */
+    private val NO_ADVERB: Set<String> = hashSetOf(
+        // *Love you* comes after these.
+        "night", "dear", "sweet", "good", "much", "home", "mother", "father", "brother", "sister",
+        // *Comply*, and names.
+        "comp", "char", "phil", "kimber", "waver",
+    )
 
     /**
      * Irregular verbs of three letters or more, whose `-ed` is a misspelling

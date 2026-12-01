@@ -217,6 +217,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Chip only — It would rewrite text already committed to the field
     - Joined word needs frequency 50 and a 1.25x lead over the rarer part
     - Endings left off before the space (#679) — A lone s joins into a listed plural; with English the only language, d, ed and es join only as the word's own regular ending (Inflections.takesEnding): "love d" offers "loved", "car ed" gains no such offer
+      - ing and ly change the word as English spells it (Inflections.withEnding) — "love ing" offers "loving", "run ing" "running" and "happy ly" "happily"; "bath ing", "apple ly" and "night ly" gain no such offer
     - Max joined length 24, letters only
   - Sentence-aware context extraction `uncommon` — WordContext derives prev1 and prev2 from the field text itself
     - Sentence enders break the chain — "Hello. " yields a sentence-start sentinel, not "hello"
