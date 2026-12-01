@@ -81,6 +81,19 @@ The full field-by-field list (haptics, sound, popup timing, and every long-press
 | Hold <KeyCap>Shift</KeyCap> past the long press, typing nothing | Shift key | Turns on caps lock, without re-casing the word at the cursor | Long press delay |
 | Hold any key still | Any key | Shows the key preview bubble | Key popup (On) |
 
+## Flicking a key for its hint or capital
+
+<SettingsPath path="Typing / Gestures / Swipe up for a capital" />
+
+Full mechanics on [Swiping down on a key for its hint](/typing/gestures/#swiping-down-on-a-key-for-its-hint).
+
+| Gesture | Where | What it does | Setting |
+| --- | --- | --- | --- |
+| Quick swipe down | Any key with press-and-hold characters and no flick arms | Types the character in the key's corner | Swipe down to type the hint (Off); Flick distance (22&nbsp;dp, half the key's height) |
+| Quick swipe up | Any key Shift changes, with no flick arms | Types the key's capital or shifted character | Swipe up for a capital (Off); Flick distance (22&nbsp;dp, half the key's height) |
+
+With glide typing on, the swipe is within 30° of straight, no longer than two keys, lifted within 250&nbsp;ms and not lifted on another letter. With glide typing off, it can lean up to 45°, be any length and end anywhere, and it has to end 20&nbsp;ms before the press and hold (280&nbsp;ms by default, never over 500&nbsp;ms).
+
 ## Flicking a key with arms
 
 <SettingsPath path="Typing / Gestures" />

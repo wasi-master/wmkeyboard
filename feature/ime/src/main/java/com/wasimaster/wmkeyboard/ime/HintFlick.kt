@@ -26,8 +26,9 @@ import kotlin.math.hypot
  *
  * - **Down**, inside a cone about straight down. A glide toward the row below
  *   leans, and a flick does not.
- * - **Short.** From half a key height to [HINT_FLICK_MAX_TRAVEL_HEIGHTS] key
- *   heights. Any further and the finger is drawing, not flicking.
+ * - **Short.** From half a key height, which Flick distance scales
+ *   ([flickMinTravelPx]), to [HINT_FLICK_MAX_TRAVEL_HEIGHTS] key heights. Any
+ *   further and the finger is drawing, not flicking.
  * - **Straight.** The path may wander only a little past the straight line.
  * - **Quick.** Down to up inside [HINT_FLICK_MAX_MS]. This is the one rule the
  *   octopus flick deliberately does without, and it is here on purpose: the
@@ -47,11 +48,16 @@ import kotlin.math.hypot
  * Even so, a stroke that lifts on the seam can be a fast glide of a two-letter
  * word. That is the trade the setting's own text names, and why it ships off.
  *
+ * Where no glide can start there is nothing to tell a flick from, and
+ * [FlickLimits.withoutGlide] widens the cone and the clock and drops the
+ * longest travel (#1664).
+ *
  * @param points the stroke, oldest first, stamped with their arrival times
  * @param keyHeightPx the unit travel is measured in
  * @param minTravelPx the shortest stroke that counts; the caller floors it at
  *        the system's touch slop so a tiny key cannot turn a sloppy tap into a
  *        flick
+ * @param limits how slow, slanted and long it may be
  * @param landsOnLetter whether a point, in the stroke's own space, is in the
  *        core of a letter key other than the one the stroke began on
  */
@@ -59,8 +65,9 @@ internal fun hintFlick(
     points: List<GesturePoint>,
     keyHeightPx: Float,
     minTravelPx: Float,
+    limits: FlickLimits = FlickLimits.GLIDE,
     landsOnLetter: (x: Float, y: Float) -> Boolean = NoLetter,
-): Boolean = keyFlick(points, keyHeightPx, minTravelPx, KeyFlickDirection.DOWN, landsOnLetter)
+): Boolean = keyFlick(points, keyHeightPx, minTravelPx, KeyFlickDirection.DOWN, limits, landsOnLetter)
 
 /** Which way a [keyFlick] goes: down for the corner hint, up for the capital. */
 internal enum class KeyFlickDirection { UP, DOWN }
@@ -79,12 +86,13 @@ internal fun keyFlick(
     keyHeightPx: Float,
     minTravelPx: Float,
     direction: KeyFlickDirection,
+    limits: FlickLimits = FlickLimits.GLIDE,
     landsOnLetter: (x: Float, y: Float) -> Boolean = NoLetter,
 ): Boolean {
     if (keyHeightPx <= 0f || points.size < 2) return false
     val first = points.first()
     val last = points.last()
-    if (last.t - first.t > HINT_FLICK_MAX_MS) return false
+    if (last.t - first.t > limits.maxMs) return false
 
     val dx = last.x - first.x
     // Measured along the flick's own direction: positive is the right way.
@@ -93,8 +101,13 @@ internal fun keyFlick(
     if (dy <= 0f) return false
     val direct = hypot(dx, dy)
     if (direct < minTravelPx) return false
-    if (direct > keyHeightPx * HINT_FLICK_MAX_TRAVEL_HEIGHTS) return false
-    if (angleOffDown(dx, dy) > HINT_FLICK_CONE_DEGREES) return false
+    if (direct > keyHeightPx * limits.maxTravelHeights) return false
+    val lean = angleOffDown(dx, dy)
+    if (lean > limits.coneDegrees) return false
+    // Past the cone a glide leaves it, the lean counts for nothing: the stroke
+    // has to go as far up or down as a straight one, so a tap that slid mostly
+    // sideways is still a tap.
+    if (lean > HINT_FLICK_CONE_DEGREES && dy < minTravelPx) return false
 
     // One motion, not a path that happened to end lower than it started.
     var travelled = 0f
@@ -134,17 +147,20 @@ internal fun inAnotherLetterCore(
 private fun angleOffDown(dx: Float, dy: Float): Float =
     Math.toDegrees(atan2(abs(dx).toDouble(), dy.toDouble())).toFloat()
 
-/** Half-width of the downward cone, in degrees. */
+/** Half-width of the cone, in degrees, where a glide could start; see [FlickLimits]. */
 internal const val HINT_FLICK_CONE_DEGREES = 30f
 
 /** How much longer than the straight line the stroke may wander. */
 internal const val HINT_FLICK_MAX_DETOUR = 1.4f
 
-/** The shortest stroke that counts, in key heights. */
+/** The shortest stroke that counts, in key heights, at the default Flick distance; see [flickMinTravelPx]. */
 internal const val HINT_FLICK_MIN_TRAVEL_HEIGHTS = 0.5f
 
-/** The longest stroke that counts, in key heights. */
+/** The longest stroke that counts, in key heights, where a glide could start; see [FlickLimits]. */
 internal const val HINT_FLICK_MAX_TRAVEL_HEIGHTS = 2f
 
-/** Down to up, in ms. A flick of one key height takes well under half this. */
+/**
+ * Down to up, in ms, where a glide could start; see [FlickLimits]. A flick of
+ * one key height takes well under half this.
+ */
 internal const val HINT_FLICK_MAX_MS = 250L

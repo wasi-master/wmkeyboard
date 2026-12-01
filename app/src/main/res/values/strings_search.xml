@@ -279,7 +279,7 @@
     <string name="search_kw_typing_flick_hints">swipe directions corner messagease flickboard multiling kana pad labels</string>
     <string name="search_kw_typing_flick_popup">swipe preview bubble kana pad messagease</string>
     <string name="search_kw_typing_swipe_only_tap">tapless center unexpected keyboard</string>
-    <string name="search_kw_typing_flick_distance">swipe threshold slop sensitivity kana pad messagease</string>
+    <string name="search_kw_typing_flick_distance">swipe threshold slop sensitivity kana pad messagease capital hint shorter</string>
     <string name="search_kw_typing_flick_reach">boundary long short corner unexpected keyboard</string>
     <string name="search_kw_typing_flick_onto_letter">glide typing overshoot two neighbour corner</string>
     <string name="search_kw_typing_possessive_swipe">possessive apostrophe contraction gesture flick comma full stop dont ill were youve</string>

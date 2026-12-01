@@ -387,7 +387,9 @@ import com.wasimaster.wmkeyboard.ime.CaretDragSource
 import com.wasimaster.wmkeyboard.ime.top
 import com.wasimaster.wmkeyboard.ime.carriedGlideSpellings
 import com.wasimaster.wmkeyboard.ime.glideAnchor
-import com.wasimaster.wmkeyboard.ime.HINT_FLICK_MIN_TRAVEL_HEIGHTS
+import com.wasimaster.wmkeyboard.ime.FlickLimits
+import com.wasimaster.wmkeyboard.ime.flickMinTravelPx
+import com.wasimaster.wmkeyboard.ime.HALF_KEY_FLICK_DISTANCE_DP
 import com.wasimaster.wmkeyboard.ime.hintFlick
 import com.wasimaster.wmkeyboard.ime.inAnotherLetterCore
 import com.wasimaster.wmkeyboard.ime.NoLetter
@@ -20265,8 +20267,8 @@ internal fun KeyRects.capitalFlickTarget(point: Offset): Pair<String, Rect>? {
 
 /**
  * The least a hint flick may travel, as a multiple of the system touch slop:
- * the floor under [HINT_FLICK_MIN_TRAVEL_HEIGHTS] on a key too short for half
- * its height to mean anything.
+ * the floor under [flickMinTravelPx] on a key too short for half its height to
+ * mean anything, and under a Flick distance set very short (#1664).
  */
 private const val HINT_FLICK_SLOP_FLOOR = 1.5f
 
@@ -22748,8 +22750,10 @@ private fun KeyRows(
     val capitalFlickOn = state.settings.layoutBehavior.capitalFlick
     // How a stroke off a letter key with flick arms is shared with glide typing
     // (#720): the flick reach, whether a flick onto a letter glides, and the
-    // flick distance the key's own handler also reads. Live, because the glide
-    // loops build a judge per stroke and moving a slider should restart none.
+    // flick distance, which the key's own handler reads too and the hint and
+    // capital flicks scale their least travel by (#1664). Live, because the
+    // glide loops build a judge per stroke and moving a slider should restart
+    // none.
     val flickGlideLive = rememberUpdatedState(state.settings.layoutBehavior)
     // The same two, read live by the two-thumb loop (#746), which asks them at
     // each finger's down and does not restart when they change.
@@ -23643,6 +23647,7 @@ private fun KeyRows(
                         // can start "Hello" and the thumbs carry on.
                         onCapitalFlick = { key -> stampedOnKey(shiftChordKey(key) ?: key) },
                         anotherLetterFrom = { cell, at -> liveRects.value.anotherLetterFrom(cell, at) },
+                        flickDistanceDp = { flickGlideLive.value.flickDistanceDp },
                         restGate = restGate,
                         thumbsRest = { thumbsRest.value },
                     )
@@ -24453,8 +24458,8 @@ private fun KeyRows(
                             hintFlick(
                                 points = flickPoints,
                                 keyHeightPx = hintTarget.second.height,
-                                minTravelPx = maxOf(
-                                    hintTarget.second.height * HINT_FLICK_MIN_TRAVEL_HEIGHTS,
+                                minTravelPx = flickMinTravelPx(
+                                    hintTarget.second.height, flickGlideLive.value.flickDistanceDp,
                                     slop * effectiveSlop * OCTOPUS_SLOP_CLEARANCE,
                                 ),
                                 // "ok" from `o` lifts on `k` (#859).
@@ -24476,8 +24481,8 @@ private fun KeyRows(
                             keyFlick(
                                 points = flickPoints,
                                 keyHeightPx = capitalTarget.second.height,
-                                minTravelPx = maxOf(
-                                    capitalTarget.second.height * HINT_FLICK_MIN_TRAVEL_HEIGHTS,
+                                minTravelPx = flickMinTravelPx(
+                                    capitalTarget.second.height, flickGlideLive.value.flickDistanceDp,
                                     slop * effectiveSlop * OCTOPUS_SLOP_CLEARANCE,
                                 ),
                                 direction = KeyFlickDirection.UP,
@@ -24674,12 +24679,23 @@ private fun KeyRows(
                         null
                     }
                     val cell = hint?.second ?: capital?.second ?: return@awaitEachGesture
-                    // Floored at the system slop with room to spare, so a tiny
-                    // key cannot turn a sloppy tap into a flick.
-                    val minTravel = maxOf(
-                        cell.height * HINT_FLICK_MIN_TRAVEL_HEIGHTS,
+                    // Floored at the system slop with room to spare, so neither
+                    // a tiny key nor a very short Flick distance can turn a
+                    // sloppy tap into a flick.
+                    val minTravel = flickMinTravelPx(
+                        cell.height, flickGlideLive.value.flickDistanceDp,
                         viewConfiguration.touchSlop * HINT_FLICK_SLOP_FLOOR,
                     )
+                    // With no glide to tell it from, a flick may lean further,
+                    // go on past two keys and last almost until the key's hold
+                    // (#1664). A key that repeats while held waits on a delay
+                    // of its own, so it keeps the shorter clock.
+                    val limits = if (gestureEnabled) {
+                        FlickLimits.GLIDE
+                    } else {
+                        val repeats = liveRects.value.keyAt(at)?.holdRepeats() == true
+                        FlickLimits.withoutGlide(if (repeats) 0L else globeHoldMs.value)
+                    }
                     val points = ArrayList<GesturePoint>()
                     points.add(GesturePoint(down.position.x, down.position.y, down.uptimeMillis))
                     while (true) {
@@ -24704,10 +24720,10 @@ private fun KeyRows(
                                 { _, _ -> false }
                             }
                             val typed = when {
-                                hint != null && hintFlick(points, cell.height, minTravel, ontoLetter) ->
+                                hint != null && hintFlick(points, cell.height, minTravel, limits, ontoLetter) ->
                                     hintTextLive.value(hint.first)
                                 capital != null &&
-                                    keyFlick(points, cell.height, minTravel, KeyFlickDirection.UP, ontoLetter) ->
+                                    keyFlick(points, cell.height, minTravel, KeyFlickDirection.UP, limits, ontoLetter) ->
                                     capital.first
                                 else -> null
                             }
@@ -27435,8 +27451,9 @@ internal enum class ThumbFlick { NONE, HINT, CAPITAL }
  *
  * The one-finger loop's tests, unchanged, so #178's trade between a flick and a
  * short vertical swipe (`e→d`) is the same under both: [hintFlick] and
- * [keyFlick], and a floor of half a key's height or a little past the stroke's
- * own start distance ([startSlopPx], the cooldown included), whichever is more.
+ * [keyFlick], and a floor of half a key's height, scaled by Flick distance
+ * ([flickDistanceDp], #1664), or a little past the stroke's own start distance
+ * ([startSlopPx], the cooldown included), whichever is more.
  * The hint is asked first, as there. [landsOnLetter] is the one-finger
  * loop's test too: a fragment that lifts inside another letter's core, which
  * a two-thumb fragment like `o`→`k` mostly is, is part of the word (#859).
@@ -27446,14 +27463,20 @@ internal fun flickForKey(
     hintKeyHeightPx: Float?,
     capitalKeyHeightPx: Float?,
     startSlopPx: Float,
+    flickDistanceDp: Int = HALF_KEY_FLICK_DISTANCE_DP.toInt(),
     landsOnLetter: (x: Float, y: Float) -> Boolean = NoLetter,
 ): ThumbFlick {
-    fun floor(height: Float) = maxOf(height * HINT_FLICK_MIN_TRAVEL_HEIGHTS, startSlopPx * OCTOPUS_SLOP_CLEARANCE)
-    if (hintKeyHeightPx != null && hintFlick(points, hintKeyHeightPx, floor(hintKeyHeightPx), landsOnLetter)) {
+    fun floor(height: Float) = flickMinTravelPx(height, flickDistanceDp, startSlopPx * OCTOPUS_SLOP_CLEARANCE)
+    if (hintKeyHeightPx != null &&
+        hintFlick(points, hintKeyHeightPx, floor(hintKeyHeightPx), landsOnLetter = landsOnLetter)
+    ) {
         return ThumbFlick.HINT
     }
     if (capitalKeyHeightPx != null &&
-        keyFlick(points, capitalKeyHeightPx, floor(capitalKeyHeightPx), KeyFlickDirection.UP, landsOnLetter)
+        keyFlick(
+            points, capitalKeyHeightPx, floor(capitalKeyHeightPx), KeyFlickDirection.UP,
+            landsOnLetter = landsOnLetter,
+        )
     ) {
         return ThumbFlick.CAPITAL
     }
@@ -27547,6 +27570,8 @@ private suspend fun PointerInputScope.twoThumbGlide(
      * in this root-space cell, so a short fragment is not a flick (#859).
      */
     anotherLetterFrom: (cell: Rect, origin: Offset) -> (Float, Float) -> Boolean,
+    /** Flick distance, which scales the least travel of a hint or capital flick (#1664). */
+    flickDistanceDp: () -> Int,
     /** Resting fingers, shared with the keys' long press (#737). */
     restGate: RestGate,
     /**
@@ -27701,6 +27726,7 @@ private suspend fun PointerInputScope.twoThumbGlide(
                             hintKeyHeightPx = stroke.hint?.second?.height,
                             capitalKeyHeightPx = stroke.capital?.second?.height,
                             startSlopPx = stroke.startSlopPx,
+                            flickDistanceDp = flickDistanceDp(),
                             landsOnLetter = (stroke.hint ?: stroke.capital)?.second
                                 ?.let { cell -> anotherLetterFrom(cell, origin()) } ?: NoLetter,
                         )

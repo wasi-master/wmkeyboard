@@ -72,6 +72,18 @@ class FlickForKeyTest {
         assertEquals(ThumbFlick.NONE, flickForKey(stroke(70f), keyHeight, keyHeight, startSlopPx = 70f))
     }
 
+    /** Half a key, 60 here, at the default Flick distance of 22 dp (#1664). */
+    @Test
+    fun `flick distance scales the shortest flick, down to the start distance`() {
+        fun at(dy: Float, dp: Int) = flickForKey(stroke(dy), keyHeight, keyHeight, slop, flickDistanceDp = dp)
+        assertEquals(ThumbFlick.NONE, at(30f, dp = 22))
+        assertEquals(ThumbFlick.HINT, at(30f, dp = 8))
+        assertEquals(ThumbFlick.CAPITAL, at(-30f, dp = 8))
+        assertEquals("inside the start distance", ThumbFlick.NONE, at(20f, dp = 8))
+        assertEquals(ThumbFlick.NONE, at(120f, dp = 48))
+        assertEquals(ThumbFlick.HINT, at(140f, dp = 48))
+    }
+
     /** A two-thumb fragment like `o`→`k` lifts on the next letter: part of the word (#859). */
     @Test
     fun `a fragment that lifts on another letter is not a flick`() {
