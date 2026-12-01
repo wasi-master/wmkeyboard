@@ -5830,6 +5830,29 @@ class SuggestionEngine(
     }
 
     /**
+     * Whether [rest], letters that stand right after the caret, finish [pick]
+     * as one word: `regular` in front of `ly` (#679). The two have to spell a
+     * word of the lists' or of the user's own, and [rest] has to be an ending
+     * no one writes by itself, so `in` in front of `to` stays two words.
+     *
+     * English alone, as for [endingLeftOff]. Whether a word's last letters
+     * are a word too cannot be read off a list: the bundled one leaves out
+     * most rare words (*rapist*, after `the`), and a full one counts nearly
+     * any letters a few times.
+     */
+    fun finishesWord(pick: String, rest: String): Boolean {
+        val head = pick.lowered()
+        val ending = rest.lowered()
+        if (ending !in Inflections.WRITTEN_ENDINGS || !englishEndingsJoin(ending)) return false
+        val word = head + ending
+        if (head.length < 2 || word.length > JOIN_MAX_LENGTH || !head.all(WordContext::isWordChar)) return false
+        if (suppressed(word)) return false
+        return userLexicon.isAddedByHand(word) || systemDictionary.contains(word) ||
+            Inflections.holdsBeside(head, word, activeDictionary::frequencyOf) ||
+            Inflections.holdsBeside(head, word, customDictionary::frequencyOf)
+    }
+
+    /**
      * Whether [ending] can be read as an English ending here: English is the
      * one language being typed, and [ending] is no word or name of the user's.
      */

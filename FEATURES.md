@@ -219,6 +219,8 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Endings left off before the space (#679) — A lone s joins into a listed plural; with English the only language, d, ed and es join only as the word's own regular ending (Inflections.takesEnding): "love d" offers "loved", "car ed" gains no such offer
       - ing and ly change the word as English spells it (Inflections.withEnding) — "love ing" offers "loving", "run ing" "running" and "happy ly" "happily"; "bath ing", "apple ly" and "night ly" gain no such offer
     - Max joined length 24, letters only
+  - A pick finishes a word whose ending is already there (#679) — With English the only language, "regular" picked in regu|ly gives "regularly|" (SuggestionEngine.finishesWord); only in front of an ending no one writes alone, so "in" in front of "to" stays two words
+    - Backspace straight after puts the typed letters back; a web editor's caret stays in front of the ending
   - Sentence-aware context extraction `uncommon` — WordContext derives prev1 and prev2 from the field text itself
     - Sentence enders break the chain — "Hello. " yields a sentence-start sentinel, not "hello"
     - Combining marks count as word characters — Otherwise Bengali words ending in a vowel sign read as ending early

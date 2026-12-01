@@ -3414,6 +3414,8 @@ open class WMKeyboardService : InputMethodService() {
         val committed: String,
         /** For [Kind.SCRIPT]: what flipping this commit teaches. */
         val script: ScriptFlip? = null,
+        /** For a pick that finished a word already there ([armJoinedPickUndo]): the word it taught. */
+        val learned: String? = null,
     ) {
 
         /**
@@ -4173,6 +4175,14 @@ open class WMKeyboardService : InputMethodService() {
     }
 
     private var caretWord: CaretWord? = null
+
+    /**
+     * The word the caret stood in front of when the word being composed was
+     * begun, or null. Only a web editor's pick asks ([pickedWordRest]): a page
+     * can report a suggestion it draws after the caret as text, but that one
+     * changes as letters are typed, so letters there from the start are real.
+     */
+    private var wordAheadAtStart: String? = null
 
     /**
      * What a Retype (#791) took out of the field: the word, where it began
@@ -17361,6 +17371,7 @@ open class WMKeyboardService : InputMethodService() {
         sequenceUndo = null
         sequenceRewind = null
         clearSwapOffer()
+        if (composing.isEmpty()) wordAheadAtStart = caretWord?.takeIf { it.head.isEmpty() }?.tail
         // The mid-word strip is about the field as it was before this
         // keystroke; the caret's own settle re-derives it afterwards.
         clearCaretWord()
@@ -20305,7 +20316,13 @@ open class WMKeyboardService : InputMethodService() {
             RevertibleCommit.Kind.JOIN -> {
                 // The two original words are back; re-derive context from the
                 // field. No rejectCorrection (the user asked for the join by
-                // tapping) and no unlearning of a real dictionary word.
+                // tapping) and no unlearning of a real dictionary word, but
+                // for a pick: what it taught goes with it, and so does the
+                // space it held back.
+                revert.learned?.let {
+                    learningBuffer.drop(it)
+                    deferredWordSpace = false
+                }
                 syncPreviousWordFromField(ic)
                 invalidateRecentWords()
             }
@@ -36884,11 +36901,16 @@ open class WMKeyboardService : InputMethodService() {
             !spendNoSpaceOnPick() &&
             !composingInsideWord(ic, pickState, after) &&
             !hyphenJoinsPick(pickState, after)
-        val spaced = autoSpace && spaceToStepOver(after)
+        // "regular" picked in front of an "ly" already there finishes the
+        // word: no space goes between them, the caret goes past both, and the
+        // spacing is about what follows the whole word (#679).
+        val rest = if (autoSpace) pickedWordRest(ic, pickState, suggestion, after) else null
+        val next = if (rest == null) after else rest.next
+        val spaced = autoSpace && spaceToStepOver(next)
         // In front of a mark that closes up onto the word ("question⌶?"), the
         // space waits for a letter instead of landing between them (#679).
-        val deferSpace = autoSpace && !spaced && markHugsCaretWord(after)
-        val tail = if (autoSpace && !spaced && !deferSpace) " " else ""
+        val deferSpace = autoSpace && !spaced && pickSpaceWaits(pickState, rest, next)
+        val tail = if (autoSpace && rest == null && !spaced && !deferSpace) " " else ""
         // Commit in the case the strip is showing: a shift held over the strip
         // capitalizes the word the user is about to pick, matching the chip.
         // Under that, the capitals of the word being replaced: a pick that
@@ -36909,7 +36931,8 @@ open class WMKeyboardService : InputMethodService() {
                 cased
             }
         }
-        ic.commitText(lead + committed + tail, pickCaretOffset(spaced))
+        ic.commitText(lead + committed + tail, pickCaretOffset(spaced) + (rest?.text?.length ?: 0))
+        if (rest != null) armJoinedPickUndo(pickState, suggestion, committed, rest)
         wordEndedByPick = tail.isEmpty() && !spaced
         wordEndedIn = currentInputEditorInfo.askedField()
         // That space is the keyboard's, so a mark typed next takes it back and
@@ -36962,16 +36985,19 @@ open class WMKeyboardService : InputMethodService() {
         // no case evidence at all. A gap (#552) is not a word, and must not
         // stand in as the previous word for the next one's n-grams either.
         if ('@' !in suggestion && suggestion.isNotBlank()) {
+            // The word in the field, with the ending that was already there,
+            // whose capitals say nothing about how the two are spelled as one.
+            val word = suggestion + rest?.letters.orEmpty()
             // A word the user came back to, then finished from the strip: the
             // pick is what the word became.
             val replaces = revision?.takeIf { it.mode == WordRevision.Mode.COMPOSING }?.let { r ->
                 revision = null
-                r.finish(suggestion)?.let { resolveRevision(it) }
+                r.finish(word)?.let { resolveRevision(it) }
             }
             learn(
-                suggestion,
+                word,
                 reinforcement = 2,
-                caseTrusted = composing.isNotEmpty() && composingCaseTrusted &&
+                caseTrusted = rest == null && composing.isNotEmpty() && composingCaseTrusted &&
                     typedCarriesCase(composing, suggestion),
                 origin = WordOrigin.PICK,
                 replaces = replaces,
@@ -37061,6 +37087,60 @@ open class WMKeyboardService : InputMethodService() {
         val shown = composedPreview(state, composing.toString()).length
         val before = ic.getTextBeforeCursor(shown + 1, 0) ?: return false
         return before.length > shown && WordContext.isWordChar(before[before.length - shown - 1])
+    }
+
+    /**
+     * What stands after the caret and finishes the word [pick] completes, when
+     * something does: the `ly` in `regu⌶ly` for "regular" (#679). [after] is
+     * the first character there, already read, so a second read happens only
+     * in front of a letter. Null everywhere else, which is to say the pick is
+     * spaced as it always was: with nothing being typed, in fields whose text
+     * is not prose, in front of a word of its own ([SuggestionEngine.finishesWord])
+     * or one with a capital, unless the letters typed are capitals too.
+     *
+     * In a web editor the caret never goes past text the page reports (#760),
+     * and the letters have to be the ones the word was begun in front of
+     * ([wordAheadAtStart]). The pick then only goes without its space.
+     */
+    private fun pickedWordRest(
+        ic: InputConnection,
+        state: KeyboardUiState,
+        pick: String,
+        after: CharSequence?,
+    ): WordRest? {
+        if (composing.isEmpty() || !state.allowsTypingIntelligence) return null
+        if (after.isNullOrEmpty() || !WordContext.isWordChar(after[0])) return null
+        val engine = suggestionEngine ?: return null
+        val rest = wordRestAfter(ic.getTextAfterCursor(WORD_REST_LOOKAHEAD, 0)) ?: return null
+        if (rest.letters.any { it.isUpperCase() } && composing.any { it.isLowerCase() }) return null
+        if (!engine.finishesWord(pick, rest.letters)) return null
+        if (!isWebEditField()) return rest
+        val begunAt = wordAheadAtStart?.trimEnd { WordContext.isApostrophe(it) }
+        return REST_LEFT_AHEAD.takeIf { begunAt == rest.text }
+    }
+
+    /**
+     * Whether a pick's space waits for the next letter ([deferredWordSpace])
+     * in front of [next]: a mark that closes up onto the word, or whatever
+     * follows the end of a word the pick finished with [rest] (#679). That
+     * word is being put right, so it gets no space of its own.
+     */
+    private fun pickSpaceWaits(state: KeyboardUiState, rest: WordRest?, next: CharSequence?): Boolean =
+        if (rest == null) markHugsCaretWord(next) else rest.text.isNotEmpty() && !hyphenJoinsPick(state, next)
+
+    /**
+     * One backspace takes back [pick], written as [committed], where it
+     * finished a word with the [rest] already there: the letters typed go back
+     * in front of it. Called while they are still the composing buffer.
+     */
+    private fun armJoinedPickUndo(state: KeyboardUiState, pick: String, committed: String, rest: WordRest) {
+        lastRevertible = RevertibleCommit(
+            RevertibleCommit.Kind.JOIN,
+            original = composedPreview(state, composing.toString()) + rest.text,
+            committed = committed + rest.text,
+            learned = pick + rest.letters,
+        )
+        armRevertGuard()
     }
 
     /**
@@ -37176,11 +37256,15 @@ open class WMKeyboardService : InputMethodService() {
             !spendNoSpaceOnPick() &&
             !composingInsideWord(ic, state, after) &&
             !hyphenJoinsPick(state, after)
-        val spaced = autoSpace && spaceToStepOver(after)
-        val deferSpace = autoSpace && !spaced && markHugsCaretWord(after)
-        val tail = if (autoSpace && !spaced && !deferSpace) " " else ""
+        // The same for an ending already there as on the strip (#679).
+        val rest = if (autoSpace) pickedWordRest(ic, state, word, after) else null
+        val next = if (rest == null) after else rest.next
+        val spaced = autoSpace && spaceToStepOver(next)
+        val deferSpace = autoSpace && !spaced && pickSpaceWaits(state, rest, next)
+        val tail = if (autoSpace && rest == null && !spaced && !deferSpace) " " else ""
         val committed = state.chipCase(word)
-        ic.commitText(lead + committed + tail, pickCaretOffset(spaced))
+        ic.commitText(lead + committed + tail, pickCaretOffset(spaced) + (rest?.text?.length ?: 0))
+        if (rest != null) armJoinedPickUndo(state, word, committed, rest)
         if (tail.isNotEmpty()) {
             // The keyboard's own space, so a mark typed next takes it back and
             // hugs the word (#34); the guard keeps the commit's selection echo
@@ -37202,9 +37286,9 @@ open class WMKeyboardService : InputMethodService() {
         // the shift-cased form, and a capital that auto-capitalize put there is
         // not evidence of a spelling (#100).
         learn(
-            word,
+            word + rest?.letters.orEmpty(),
             reinforcement = 2,
-            caseTrusted = composing.isNotEmpty() && composingCaseTrusted &&
+            caseTrusted = rest == null && composing.isNotEmpty() && composingCaseTrusted &&
                 typedCarriesCase(composing, word),
             origin = WordOrigin.OCTOPUS,
             typed = composing.toString(),
@@ -37218,8 +37302,9 @@ open class WMKeyboardService : InputMethodService() {
         // out, which is right: there is no swipe to re-read. The strip is
         // *not* told to replace the pick on a tap: the refresh below fills it
         // with what may follow the word, not with what it might have been, so
-        // a tap there lands after the pick (#175).
-        lastGestureWord = word
+        // a tap there lands after the pick (#175). Not for a word finished
+        // with an ending already there, which has its own way back.
+        lastGestureWord = word.takeIf { rest == null }
         stripReplacesGestureWord = false
         lastGestureStroke = null
         composing = StringBuilder()

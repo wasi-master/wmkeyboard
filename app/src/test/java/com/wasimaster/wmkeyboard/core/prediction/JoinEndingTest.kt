@@ -2,7 +2,9 @@ package com.wasimaster.wmkeyboard.core.prediction
 
 import com.wasimaster.wmkeyboard.core.transliteration.BengaliPhoneticIndex
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -201,6 +203,33 @@ class JoinEndingTest {
         assertNull(engine().apply { blacklist = setOf("loved") }.joinCandidate("love", "d"))
         // The word the chip would show, not the two pieces side by side.
         assertNull(engine().apply { blacklist = setOf("loving") }.joinCandidate("love", "ing"))
+    }
+
+    /** Letters after the caret, as opposed to ones typed after a space: `regu⌶ly`. */
+    @Test
+    fun `an ending already there finishes a picked word`() {
+        val e = engine(
+            "regular" to 3_009, "regularly" to 1_268, "in" to 8_669, "to" to 9_493, "into" to 7_000,
+            "the" to 9_771, "therapist" to 2_100, "a" to 9_331, "bout" to 2_202, "about" to 8_500, "help" to 7_000,
+            "helpless" to 1_500,
+        )
+        assertTrue(e.finishesWord("regular", "ly"))
+        assertTrue(e.finishesWord("Regular", "LY"))
+        assertTrue(e.finishesWord("love", "d"))
+        for ((pick, rest) in listOf("in" to "to", "the" to "rapist", "a" to "bout", "help" to "less", "box" to "ly")) {
+            assertFalse("$pick$rest", e.finishesWord(pick, rest))
+        }
+        assertFalse(e.finishesWord("as regular", "ly"))
+        assertFalse(e.apply { blacklist = setOf("regularly") }.finishesWord("regular", "ly"))
+        // Only where English is the one language, and only an ending that is no word of the user's.
+        assertFalse(engine("regularly" to 1_268).apply { primaryLanguageId = "de" }.finishesWord("regular", "ly"))
+        val taught = engine("regularly" to 1_268, lexicon = UserLexicon(null).apply { addWord("ly") })
+        assertFalse(taught.finishesWord("regular", "ly"))
+        // A full list's stray count next to a very common word is no word.
+        assertFalse(engine("that" to 10_203_742, "thats" to 900).finishesWord("that", "s"))
+        // A word the user added is one.
+        val added = UserLexicon(null).apply { addWord("boxly") }
+        assertTrue(engine(lexicon = added).finishesWord("box", "ly"))
     }
 
     /** A slip typed now and then is learned like any word, and must not take the chip away (#1107). */

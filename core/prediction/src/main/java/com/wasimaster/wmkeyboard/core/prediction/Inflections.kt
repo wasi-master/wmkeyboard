@@ -206,6 +206,27 @@ internal object Inflections {
             count(stem) * LISTED_RATIO >= uses && uses * FORM_RATIO >= count(stem)
     }
 
+    /**
+     * Endings no one writes as a word of their own, so that letters already in
+     * the text that spell one are the rest of a word (#679). Not `able`,
+     * `less`, `like` or `er`, which are words, nor `al`, a name, nor `ive`,
+     * which is *I've* to some.
+     */
+    val WRITTEN_ENDINGS: Set<String> = hashSetOf(
+        "s", "d", "ed", "es", "ers", "est", "ing", "ings", "ly", "ful", "ness", "ment", "ments", "ous", "ity",
+        "ation", "ations", "ance", "ence",
+    )
+
+    /**
+     * Whether a list holds [word], which starts with [stem], often enough
+     * beside [stem] for it to be more than a stray count. [count] is as in
+     * [takesEnding].
+     */
+    fun holdsBeside(stem: String, word: String, count: (String) -> Int): Boolean {
+        val uses = count(word).toLong()
+        return uses > 0 && uses * FORM_RATIO >= count(stem)
+    }
+
     private fun commoner(first: String, second: String, count: (String) -> Int): String =
         if (count(second) > count(first)) second else first
 
