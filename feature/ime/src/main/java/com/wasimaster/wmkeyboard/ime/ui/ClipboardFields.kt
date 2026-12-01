@@ -1560,6 +1560,7 @@ private fun ClipPatternsMenu(
             border = kb.popupSurfaceBorder(),
             shadowElevation = elevationFor(kb.menuShapeKind, 6.dp),
             modifier = Modifier
+                .onScreenSize()
                 .padding(horizontal = 8.dp)
                 .widthIn(min = 220.dp, max = ClipFullTextMaxWidth)
                 .frostGlass(kb, kb.menuShape(), FrostSurface.MENUS),
@@ -3762,6 +3763,7 @@ private fun ClipFullTextPopup(
                 border = kb.popupSurfaceBorder(),
                 shadowElevation = elevationFor(kb.menuShapeKind, 6.dp),
                 modifier = Modifier
+                    .onScreenSize()
                     .padding(horizontal = 8.dp)
                     .widthIn(max = ClipFullTextMaxWidth)
                     .fillMaxWidth()
@@ -3815,6 +3817,8 @@ private fun ClipFullTextPopup(
                     val dark = kb.popupText.luminance() > 0.5f
                     LazyColumn(
                         modifier = Modifier
+                            // What the icons under it leave, on a short screen (#1456).
+                            .weight(1f, fill = false)
                             .fillMaxWidth()
                             .heightIn(max = ClipFullTextMaxHeight),
                         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
@@ -3874,13 +3878,10 @@ private fun ClipFullTextPopup(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         val tint = kb.popupText
-                        // Scrolls rather than squeezing Paste off a narrow screen
-                        // when a clip offers every action at once.
+                        // More than one line of them rather than squeezing Paste off
+                        // a narrow screen when a clip offers every action at once.
                         Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
-                            Row(
-                                modifier = Modifier.horizontalScroll(rememberScrollState()),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
+                            PopupIcons {
                                 // In the user's order (#1094); one the clip does
                                 // not allow is skipped where it stands.
                                 for (action in order) {
@@ -4471,6 +4472,7 @@ private fun ClipExtractPopup(entities: List<ClipEntity>, onPick: (ClipEntity) ->
             border = kb.popupSurfaceBorder(),
             shadowElevation = elevationFor(kb.menuShapeKind, 6.dp),
             modifier = Modifier
+                .onScreenSize()
                 .padding(horizontal = 8.dp)
                 .widthIn(min = 200.dp, max = ClipFullTextMaxWidth)
                 .frostGlass(kb, kb.menuShape(), FrostSurface.MENUS),

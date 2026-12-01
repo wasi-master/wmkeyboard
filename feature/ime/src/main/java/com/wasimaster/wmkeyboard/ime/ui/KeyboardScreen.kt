@@ -29234,7 +29234,7 @@ internal fun rememberAboveAnchorPopup(flipBelow: Boolean = false): PopupPosition
     val density = LocalDensity.current
     return remember(density, flipBelow) {
         AboveAnchorPopupPositionProvider(with(density) { KeyPopupGap.roundToPx() }, flipBelow = flipBelow)
-    }.onItsHalf()
+    }.onItsHalf().onScreenFromBox()
 }
 
 /**
@@ -39143,6 +39143,7 @@ internal fun ClipInfoPopup(
     ) {
         IconHintHost {
             Surface(
+                modifier = Modifier.onScreenSize(),
                 shape = kb.menuShape(),
                 color = kb.popup,
                 border = kb.popupSurfaceBorder(),
@@ -39154,30 +39155,39 @@ internal fun ClipInfoPopup(
                         .padding(start = 12.dp, end = 4.dp, top = 10.dp, bottom = 2.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    if (item.shownName.isNotEmpty()) {
-                        ClipInfoRow(stringResource(R.string.ime_clip_name), item.shownName, kb.popupText)
-                    }
-                    ClipInfoRow(
-                        stringResource(R.string.ime_clip_info_copied),
-                        "$relative\n$exact",
-                        kb.popupText,
-                    )
-                    edited?.let {
-                        ClipInfoRow(stringResource(R.string.ime_clip_info_edited), it, kb.popupText)
-                    }
-                    item.sourceApp?.let {
-                        ClipInfoRow(stringResource(R.string.ime_clip_info_from), it, kb.popupText)
-                    }
-                    ClipInfoRow(stringResource(R.string.ime_clip_info_type), typeLabel, kb.popupText)
-                    sizeLabel?.let {
-                        ClipInfoRow(stringResource(R.string.ime_clip_info_size), it, kb.popupText)
-                    }
-                    if (item.sensitive) {
+                    // The details scroll on a short screen, so the icons under
+                    // them keep their room (#1456).
+                    Column(
+                        modifier = Modifier
+                            .weight(1f, fill = false)
+                            .verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        if (item.shownName.isNotEmpty()) {
+                            ClipInfoRow(stringResource(R.string.ime_clip_name), item.shownName, kb.popupText)
+                        }
                         ClipInfoRow(
-                            stringResource(R.string.ime_clip_info_private),
-                            stringResource(R.string.ime_clip_info_private_detail),
+                            stringResource(R.string.ime_clip_info_copied),
+                            "$relative\n$exact",
                             kb.popupText,
                         )
+                        edited?.let {
+                            ClipInfoRow(stringResource(R.string.ime_clip_info_edited), it, kb.popupText)
+                        }
+                        item.sourceApp?.let {
+                            ClipInfoRow(stringResource(R.string.ime_clip_info_from), it, kb.popupText)
+                        }
+                        ClipInfoRow(stringResource(R.string.ime_clip_info_type), typeLabel, kb.popupText)
+                        sizeLabel?.let {
+                            ClipInfoRow(stringResource(R.string.ime_clip_info_size), it, kb.popupText)
+                        }
+                        if (item.sensitive) {
+                            ClipInfoRow(
+                                stringResource(R.string.ime_clip_info_private),
+                                stringResource(R.string.ime_clip_info_private_detail),
+                                kb.popupText,
+                            )
+                        }
                     }
                     // The same row of icons the full text has (#612), at the end
                     // under the thumb, rather than a column of worded buttons as
@@ -39188,10 +39198,7 @@ internal fun ClipInfoPopup(
                     ) {
                         val tint = kb.popupText
                         Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
-                            Row(
-                                modifier = Modifier.horizontalScroll(rememberScrollState()),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
+                            PopupIcons {
                                 // First (#612): on a picture, which has the most
                                 // icons, it was the one scrolled out of reach.
                                 onJump?.let {

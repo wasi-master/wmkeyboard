@@ -158,6 +158,7 @@ internal fun ClipShelfMenu(
             border = kb.popupSurfaceBorder(),
             shadowElevation = elevationFor(kb.menuShapeKind, 6.dp),
             modifier = Modifier
+                .onScreenSize()
                 .padding(horizontal = 8.dp)
                 .widthIn(min = 200.dp, max = 320.dp)
                 .frostGlass(kb, kb.menuShape(), FrostSurface.MENUS),
@@ -172,7 +173,8 @@ internal fun ClipShelfMenu(
                         modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp),
                     )
                 }
-                LazyColumn(modifier = Modifier.heightIn(max = 260.dp)) {
+                // What the rows round it leave, on a short screen (#1456).
+                LazyColumn(modifier = Modifier.weight(1f, fill = false).heightIn(max = 260.dp)) {
                     items(choices, key = { it.first }) { (id, name) ->
                         val on = id == current
                         Row(
