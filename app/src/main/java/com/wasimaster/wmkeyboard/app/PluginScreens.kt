@@ -29,10 +29,6 @@ import com.wasimaster.wmkeyboard.core.settings.providerChain
 import com.wasimaster.wmkeyboard.core.settings.pluginToolPlaceIn
 import com.wasimaster.wmkeyboard.ime.ui.PluginIcon
 import com.wasimaster.wmkeyboard.ime.ui.toolColor
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.ui.unit.dp
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
@@ -895,7 +891,7 @@ internal fun PluginDetailScreen(
     if (plugin.panel) {
         SettingsGroup(stringResource(R.string.plugins_tile_title), info = stringResource(R.string.plugins_tile_info)) {
             item {
-                SingleChoiceSegmentedButtonRow(modifier = androidx.compose.ui.Modifier.fillMaxWidth()) {
+                SettingsBlock {
                     val choices = buildList {
                         add(PluginToolPlace.NONE to R.string.plugins_tile_none)
                         add(PluginToolPlace.TOOLBAR to R.string.plugins_tile_toolbar)
@@ -904,13 +900,11 @@ internal fun PluginDetailScreen(
                         }
                         add(PluginToolPlace.TOOLBOX to R.string.plugins_tile_toolbox)
                     }
-                    choices.forEachIndexed { index, (choice, label) ->
-                        SegmentedButton(
-                            selected = place == choice,
-                            onClick = { scope.launch { repository.setPluginToolPlace(pluginId, choice) } },
-                            shape = SegmentedButtonDefaults.itemShape(index, choices.size),
-                        ) { Text(stringResource(label), maxLines = 1) }
-                    }
+                    ChoiceControl(
+                        options = choices.map { (choice, label) -> choice to stringResource(label) },
+                        selected = place,
+                        title = stringResource(R.string.plugins_tile_title),
+                    ) { choice -> scope.launch { repository.setPluginToolPlace(pluginId, choice) } }
                 }
             }
         }

@@ -2020,15 +2020,15 @@ private fun SnippetEditorForm(
     Column(modifier = Modifier.imePadding()) {
         SettingsGroup {
             item {
-                OutlinedTextField(
-                    value = label,
-                    onValueChange = { label = it },
-                    label = { Text(stringResource(R.string.rows_snippet_label_label)) },
-                    singleLine = true,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp),
-                )
+                SettingsBlock {
+                    OutlinedTextField(
+                        value = label,
+                        onValueChange = { label = it },
+                        label = { Text(stringResource(R.string.rows_snippet_label_label)) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
             }
             // Only once there is a folder to pick. A picker whose one choice is
             // "None" teaches nothing and costs a row.
@@ -2039,7 +2039,7 @@ private fun SnippetEditorForm(
                             0L to stringResource(R.string.rows_snippet_folder_none_label),
                         ) + folders.map { it.id to it.name },
                         selected = folderId,
-                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp),
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                         label = stringResource(R.string.rows_snippet_folder_label),
                         detail = { id ->
                             ChoiceDetail(
@@ -2082,7 +2082,7 @@ private fun SnippetEditorForm(
         // trigger words under a heading nobody read as theirs.
         SettingsGroup(stringResource(R.string.rows_snippet_trigger_group_label)) {
             item {
-                Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+                SettingsBlock {
                     ChoiceControl(
                         options = listOf(
                             SnippetTriggerMode.WORD to
@@ -2117,8 +2117,8 @@ private fun SnippetEditorForm(
                             // newline means "that was the whole of one".
                             separators = setOf(',', '\t', '\n'),
                             monospace = true,
+                            note = stringResource(R.string.rows_snippet_triggers_body),
                         )
-                        DialogNote(stringResource(R.string.rows_snippet_triggers_body))
                         if (allTriggers.size > SnippetStore.MAX_ALIASES + 1) {
                             // The store truncates silently; a screen that let
                             // that happen without saying so would be lying.
@@ -2239,7 +2239,7 @@ private fun SnippetEditorForm(
 
         SettingsGroup(stringResource(R.string.rows_snippet_tags_label), level = SettingLevel.STANDARD) {
             item {
-                Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+                SettingsBlock {
                     ChipInputField(
                         chips = tags,
                         draft = tagDraft,
@@ -2248,8 +2248,8 @@ private fun SnippetEditorForm(
                         label = stringResource(R.string.rows_snippet_tags_label),
                         // A tag may hold a space, so only a comma ends one.
                         separators = setOf(',', '\n'),
+                        note = stringResource(R.string.rows_snippet_tags_body),
                     )
-                    DialogNote(stringResource(R.string.rows_snippet_tags_body))
                 }
             }
         }
@@ -2305,7 +2305,7 @@ private fun SnippetEditorForm(
 @Composable
 private fun SnippetPictureSection(image: String?, onPick: () -> Unit, onRemove: () -> Unit) {
     val context = LocalContext.current
-    Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+    SettingsBlock {
         DialogNote(stringResource(R.string.rows_snippet_picture_body))
         Spacer(Modifier.height(8.dp))
         val file = remember(image) { SnippetStore.imageFile(context.filesDir, image) }
@@ -2315,7 +2315,7 @@ private fun SnippetPictureSection(image: String?, onPick: () -> Unit, onRemove: 
                 Spacer(Modifier.width(8.dp))
                 Text(stringResource(R.string.rows_snippet_picture_pick))
             }
-            return@Column
+            return@SettingsBlock
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             coil3.compose.AsyncImage(
@@ -2408,6 +2408,8 @@ private fun ChipInputField(
     label: String,
     separators: Set<Char> = setOf(',', '\n'),
     monospace: Boolean = false,
+    /** Under the field, as the field's own help text. */
+    note: String,
 ) {
     fun commit(value: String) {
         // Same rules the store applies, so what the screen shows and what is
@@ -2463,6 +2465,7 @@ private fun ChipInputField(
             onDraftChange(typed.substring(cut + 1))
         },
         label = { Text(label) },
+        supportingText = { Text(note) },
         singleLine = true,
         textStyle = if (monospace) {
             LocalTextStyle.current.copy(fontFamily = FontFamily.Monospace)
@@ -2671,7 +2674,7 @@ private fun LinkedSnippetsSection(
     onChange: (List<Long>) -> Unit,
     onAdd: () -> Unit,
 ) {
-    Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+    SettingsBlock {
         val linked = children.mapNotNull { id -> all.firstOrNull { it.id == id } }
         if (linked.isNotEmpty()) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -2899,6 +2902,7 @@ private fun SnippetPatternFields(
         label = { Text(stringResource(R.string.rows_snippet_test_label)) },
         singleLine = true,
     )
+    Spacer(Modifier.height(4.dp))
     val previewContext = SNIPPET_PREVIEW_CONTEXT
     // The expansion, and whether the pattern had to be stopped for taking too
     // long. The keyboard would go quiet about the second; this is the one place

@@ -3105,11 +3105,12 @@ private fun DictionaryPreview(shown: AddonPreviewContent.Dictionary) {
             )
         }
         item {
-            Text(
-                shown.words.take(INLINE_WORDS).joinToString("  ·  "),
-                style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier.padding(horizontal = 16.dp),
-            )
+            SettingsBlock {
+                Text(
+                    shown.words.take(INLINE_WORDS).joinToString("  ·  "),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
         }
         item {
             OutlinedButton(
