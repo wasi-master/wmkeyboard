@@ -4254,6 +4254,9 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Without it, the commit on space inserts the word instead of replacing it and it doubles
   - Caret-left-composing-region predicate — Only a caret strictly outside the reported range counts, so a commit echo isn't read as a jump
   - Mid-word caret tap drops the composition — Otherwise the next keystroke's setComposingText snaps the cursor back to the word's end
+  - Region the app brought back is finished (#1418) `RARE` — An update with nothing in the buffer and the caret off the region's end; Compose's value-based fields restore the region with an arrow key, and the next letter replaced that word
+    - Never for a caret at the region's end, so a letter's echo costs no extra call, and never while dictation's own words are in a region
+  - Selecting text ends the word being typed — Checked against the live selection; otherwise Copy, Cut or an arrow committed the word over the selection
   - Context re-read on entry, not only on selection updates — A field returning with unchanged text and caret never fires onUpdateSelection
   - Composing resume gated on language and composer `RARE` — A word the caret lands on is re-armed only where the buffer is the field's text
     - Transliterating and conversion composers excluded — their buffer is input spelling, not output

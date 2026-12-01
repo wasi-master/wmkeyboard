@@ -12114,6 +12114,37 @@ open class WMKeyboardService : InputMethodService() {
         return true
     }
 
+    /**
+     * Whether text is selected, asked while a word is still being composed.
+     * The keyboard never types a word with a range selected, so the caret has
+     * left the place it was being typed. The rules about the region miss it: a
+     * double tap selects the word inside its own region, and a Compose field
+     * drops the region on a double tap, a long press or a dragged handle, and
+     * reports none. The buffer outlived both, so the next tool that commits
+     * the word (Copy, Cut, an arrow) wrote it over the selection (#1418).
+     *
+     * The selection is read live, as a report can be older than the letter
+     * typed over what it reports. That read is never paid while typing.
+     */
+    private fun compositionUnderSelection(newSelStart: Int, newSelEnd: Int): Boolean =
+        newSelStart != newSelEnd && !currentInputConnection?.getSelectedText(0).isNullOrEmpty()
+
+    /**
+     * Whether the region an update reports is one the keyboard has already let
+     * go of. The next letter would replace its text instead of going in at the
+     * caret, so it has to be finished ([composingRegionOffCaret], #1418).
+     * Dictation keeps its words in a region with nothing in the buffer, so
+     * nothing is finished while it runs.
+     */
+    private fun regionLeftBehind(selStart: Int, selEnd: Int, candidatesStart: Int, candidatesEnd: Int): Boolean {
+        if (composing.isNotEmpty()) return false
+        if (!composingRegionOffCaret(selStart, selEnd, candidatesStart, candidatesEnd)) return false
+        return when (_uiState.value.voice.status) {
+            VoiceStatus.LISTENING, VoiceStatus.FINISHING, VoiceStatus.TRANSCRIBING -> false
+            else -> true
+        }
+    }
+
     private fun updateSelection(
         oldSelStart: Int,
         oldSelEnd: Int,
@@ -12297,8 +12328,13 @@ open class WMKeyboardService : InputMethodService() {
         // A Chinese reading kept on the strip has no region to step out of
         // (#973): a caret moved off where it sits ends it all the same.
         val readingLeft = wasComposing && hiddenReadingLeft(newSelStart, newSelEnd, candidatesStart)
-        val composingDropped = wasComposing &&
-            (cursorOutsideCandidates || cursorInsideCandidates || compositionVanished || readingLeft)
+        val composingDropped = wasComposing && (
+            cursorOutsideCandidates || cursorInsideCandidates || compositionVanished || readingLeft ||
+                compositionUnderSelection(newSelStart, newSelEnd)
+            )
+        if (!composingDropped && regionLeftBehind(newSelStart, newSelEnd, candidatesStart, candidatesEnd)) {
+            currentInputConnection?.finishComposingText()
+        }
         if (composingDropped) {
             if ((cursorOutsideCandidates || cursorInsideCandidates) && newSelStart == newSelEnd &&
                 candidatesEnd >= 0 && isWebEditField()
