@@ -58,6 +58,7 @@ import com.wasimaster.wmkeyboard.ime.TextRepeatAction
 import com.wasimaster.wmkeyboard.ime.TextRepeatField
 import com.wasimaster.wmkeyboard.ime.textRepeatSpec
 import com.wasimaster.wmkeyboard.ime.ui.kit.PanelMetrics
+import com.wasimaster.wmkeyboard.ime.ui.kit.panelFieldBox
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -401,12 +402,13 @@ private fun RepeatPill(
     val shape = RoundedCornerShape(18.dp)
     Row(
         modifier = modifier
+            .panelFieldBox()
             .clip(shape)
             .frostGlass(kb, shape, FrostSurface.CHIPS)
             .background(kb.chip)
             .focusRing(ringed, shape)
             .clickable(onClick = onTap)
-            .padding(horizontal = 12.dp, vertical = 6.dp),
+            .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         SearchQueryText(

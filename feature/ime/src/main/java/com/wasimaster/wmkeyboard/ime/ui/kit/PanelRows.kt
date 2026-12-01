@@ -36,7 +36,6 @@ import androidx.compose.ui.unit.coerceIn
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wasimaster.wmkeyboard.core.theme.FrostSurface
-import com.wasimaster.wmkeyboard.ime.ui.LocalInFloatingBox
 import com.wasimaster.wmkeyboard.ime.ui.LocalKbTheme
 import com.wasimaster.wmkeyboard.ime.ui.SearchQueryText
 import com.wasimaster.wmkeyboard.ime.ui.cardShape
@@ -145,29 +144,27 @@ private val PanelLine = 24.sp
 internal fun panelTabHeight(line: Dp): Dp = (line + 10.dp).coerceIn(PanelMetrics.Tab, PanelMetrics.HeaderHeight)
 
 /**
- * How tall a header's text box is when its line of text is [line] tall; as
- * [panelTabHeight]. [button] is the focus switch it makes room for, 0 where
- * there is none.
+ * How tall a one-line text box is when its line of text is [line] tall; as
+ * [panelTabHeight]. Its buttons have no say in it (#1655): they are never
+ * taller than the box (see [com.wasimaster.wmkeyboard.ime.ui.lineButtonSide]).
  */
-internal fun panelFieldHeight(line: Dp, button: Dp): Dp =
-    maxOf(line + 12.dp, button).coerceIn(PanelMetrics.HeaderControl, PanelMetrics.HeaderHeight)
+internal fun panelFieldHeight(line: Dp): Dp =
+    (line + 12.dp).coerceIn(PanelMetrics.HeaderControl, PanelMetrics.HeaderHeight)
 
 /** [panelTabHeight] at the font size in use. */
 @Composable
 internal fun panelTabHeight(): Dp = panelTabHeight(PanelLine.inDp())
 
+/** [panelFieldHeight] at the font size in use. */
+@Composable
+internal fun panelFieldHeight(): Dp = panelFieldHeight(PanelLine.inDp())
+
 /**
- * [panelFieldHeight] at the font and field button sizes in use. Room for the
- * focus switch is kept before it shows, so the box doesn't grow when it does.
- * [focusSwitch] is false for a box whose keys can't go to the app's field (see
- * [com.wasimaster.wmkeyboard.ime.CaptureTarget.handsKeysToApp]); outside the
- * keyboard no box has the switch.
+ * The height of a one-line text box in a panel's body: the header boxes'.
+ * Padded out round its text instead, it grew when the focus switch joined it.
  */
 @Composable
-internal fun panelFieldHeight(focusSwitch: Boolean = true): Dp {
-    val button = if (focusSwitch && !LocalInFloatingBox.current) LocalKbTheme.current.fieldButtonDp.dp else 0.dp
-    return panelFieldHeight(PanelLine.inDp(), button)
-}
+internal fun Modifier.panelFieldBox(): Modifier = height(panelFieldHeight())
 
 @Composable
 private fun TextUnit.inDp(): Dp = with(LocalDensity.current) { toDp() }
@@ -365,15 +362,13 @@ internal fun PanelField(
     focused: Boolean = false,
     onClick: (() -> Unit)? = null,
     endInset: Dp = PanelMetrics.FieldInset,
-    /** False where the focus switch never shows; see [panelFieldHeight]. */
-    focusSwitch: Boolean = true,
     end: (@Composable RowScope.() -> Unit)? = null,
 ) {
     val kb = LocalKbTheme.current
     val shape = kb.cardShape()
     Row(
         modifier = modifier
-            .height(panelFieldHeight(focusSwitch))
+            .height(panelFieldHeight())
             .clip(shape)
             .frostGlass(kb, shape, FrostSurface.CHIPS)
             .background(fill)

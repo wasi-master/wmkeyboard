@@ -919,7 +919,6 @@ internal fun RowScope.LauncherFolderNameBar(draft: String, onDone: () -> Unit) {
         icon = Icons.Outlined.Edit,
         iconTint = kb.toolbarIcon,
         endInset = PanelMetrics.FieldButtonInset,
-        focusSwitch = false,
     ) {
         PanelFieldButton(
             Icons.Outlined.Check,

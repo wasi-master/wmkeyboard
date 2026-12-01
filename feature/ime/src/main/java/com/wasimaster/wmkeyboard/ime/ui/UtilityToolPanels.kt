@@ -1266,7 +1266,7 @@ internal fun UnitConverterPanel(
                 .padding(vertical = chipRowGap()),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            FieldFocusSwitch(LocalCaptureCaret.current)
+            FieldFocusSwitch(LocalCaptureCaret.current, Modifier.fieldButtonRoom(), rowButtonSide())
             ConverterAmount(state, value, from.symbol, Modifier.weight(1f))
             KitIconButton(
                 Icons.Outlined.SwapHoriz,
@@ -1521,7 +1521,7 @@ internal fun CurrencyPanel(
                         .padding(vertical = chipRowGap()),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    FieldFocusSwitch(LocalCaptureCaret.current)
+                    FieldFocusSwitch(LocalCaptureCaret.current, Modifier.fieldButtonRoom(), rowButtonSide())
                     ConverterAmount(state, amountText, fromCode, Modifier.weight(1f))
                     KitIconButton(
                         Icons.Outlined.SwapHoriz,

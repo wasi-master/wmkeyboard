@@ -123,6 +123,7 @@ import com.wasimaster.wmkeyboard.ime.R
 import com.wasimaster.wmkeyboard.ime.kdeconnect.KdeConnectHub
 import com.wasimaster.wmkeyboard.ime.ui.kit.PanelHeaderGap
 import com.wasimaster.wmkeyboard.ime.ui.kit.PanelMetrics
+import com.wasimaster.wmkeyboard.ime.ui.kit.panelFieldBox
 import com.wasimaster.wmkeyboard.ime.ui.kit.panelTabHeight
 import kotlinx.coroutines.delay
 
@@ -336,7 +337,7 @@ private fun DeviceList(kb: KbTheme, state: KeyboardUiState, hub: KdeState, canGo
     Column(Modifier.fillMaxSize()) {
         if (state.kde.hostEntry) {
             Row(
-                Modifier.fillMaxWidth().clip(kb.chipShape()).background(kb.chip).padding(horizontal = 12.dp, vertical = 8.dp),
+                Modifier.fillMaxWidth().panelFieldBox().clip(kb.chipShape()).background(kb.chip).padding(horizontal = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 SearchQueryText(
@@ -663,7 +664,7 @@ private fun KeyStrip(kb: KbTheme, state: KeyboardUiState, capture: CaptureCallba
 private fun EchoLine(kb: KbTheme, state: KeyboardUiState, capture: CaptureCallbacks) {
     val compose = state.settings.kdeConnect.composeMode
     Row(
-        Modifier.fillMaxWidth().clip(kb.chipShape()).background(kb.chip).padding(start = 12.dp, end = 4.dp, top = 3.dp, bottom = 3.dp),
+        Modifier.fillMaxWidth().panelFieldBox().clip(kb.chipShape()).background(kb.chip).padding(start = 12.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         SearchQueryText(

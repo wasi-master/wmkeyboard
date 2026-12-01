@@ -1069,8 +1069,9 @@ private fun TranslateQueryBox(
     val shape = kb.cardShape()
     val hint = stringResource(R.string.ime_translate_hint)
     val clearable = state.mediaQuery.isNotEmpty()
-    // As big as the other buttons on the keyboard's own fields (#1153).
-    val pasteSize = kb.fieldButtonDp.dp
+    // As big as the other buttons on the keyboard's own fields (#1153), in
+    // the same room: the box is no taller for a bigger one (#1655).
+    val pasteSize = rowButtonSide()
     val buttonsWidth = if (clearable) pasteSize * 2 else pasteSize
     Box(
         modifier = modifier
@@ -1112,7 +1113,8 @@ private fun TranslateQueryBox(
         Row(
             modifier = Modifier
                 .align(Alignment.TopEnd)
-                .offset(x = buttonsWidth),
+                .offset(x = buttonsWidth)
+                .fieldButtonRoom(),
         ) {
             // Issue #1092: a box that kept the last message after it was
             // inserted, with no way to empty it but deleting by hand.

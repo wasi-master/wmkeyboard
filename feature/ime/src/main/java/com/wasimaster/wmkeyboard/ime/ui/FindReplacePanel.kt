@@ -60,6 +60,7 @@ import com.wasimaster.wmkeyboard.ime.KeyboardUiState
 import com.wasimaster.wmkeyboard.ime.MatchPreview
 import com.wasimaster.wmkeyboard.ime.PanelMode
 import com.wasimaster.wmkeyboard.ime.R
+import com.wasimaster.wmkeyboard.ime.ui.kit.panelFieldBox
 
 /** What the Find and replace panel hands back; one bundle, see [ToolHoldCallbacks]. */
 data class FindReplaceCallbacks(
@@ -389,12 +390,13 @@ private fun QueryPill(
     val shape = RoundedCornerShape(18.dp)
     Row(
         modifier = modifier
+            .panelFieldBox()
             .clip(shape)
             .frostGlass(kb, shape, FrostSurface.CHIPS)
             .background(kb.chip)
             .focusRing(ringed, shape)
             .clickable(onClick = onTap)
-            .padding(horizontal = 12.dp, vertical = 6.dp),
+            .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         SearchQueryText(

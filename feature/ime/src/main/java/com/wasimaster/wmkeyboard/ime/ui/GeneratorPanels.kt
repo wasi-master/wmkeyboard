@@ -63,6 +63,7 @@ import com.wasimaster.wmkeyboard.ime.PanelMode
 import com.wasimaster.wmkeyboard.ime.PwSettingAction
 import com.wasimaster.wmkeyboard.ime.R
 import com.wasimaster.wmkeyboard.ime.ui.kit.KitIconButton
+import com.wasimaster.wmkeyboard.ime.ui.kit.panelFieldBox
 import java.security.SecureRandom
 import kotlin.random.Random
 import kotlinx.coroutines.Dispatchers
@@ -497,10 +498,11 @@ internal fun QrGeneratorPanel(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .panelFieldBox()
                 .clip(RoundedCornerShape(18.dp))
                 .frostGlass(kb, RoundedCornerShape(18.dp), FrostSurface.CHIPS)
                 .background(kb.chip)
-                .padding(horizontal = 12.dp, vertical = 6.dp),
+                .padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             SearchQueryText(

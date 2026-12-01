@@ -11,31 +11,21 @@ class PanelRowsTest {
     @Test
     fun `at the usual font size a tab and a text box are their set heights`() {
         assertEquals(PanelMetrics.Tab, panelTabHeight(24.dp))
-        assertEquals(PanelMetrics.HeaderControl, panelFieldHeight(24.dp, button = 0.dp))
+        assertEquals(PanelMetrics.HeaderControl, panelFieldHeight(24.dp))
     }
 
     @Test
     fun `a smaller font does not shrink them`() {
         assertEquals(PanelMetrics.Tab, panelTabHeight(18.dp))
-        assertEquals(PanelMetrics.HeaderControl, panelFieldHeight(18.dp, button = 0.dp))
+        assertEquals(PanelMetrics.HeaderControl, panelFieldHeight(18.dp))
     }
 
     @Test
     fun `a larger font makes them taller, and never taller than the header`() {
         assertEquals(40.dp, panelTabHeight(30.dp))
-        assertEquals(42.dp, panelFieldHeight(30.dp, button = 0.dp))
+        assertEquals(42.dp, panelFieldHeight(30.dp))
         assertEquals(PanelMetrics.HeaderHeight, panelTabHeight(48.dp))
-        assertEquals(PanelMetrics.HeaderHeight, panelFieldHeight(48.dp, button = 0.dp))
-    }
-
-    @Test
-    fun `a text box keeps room for its focus switch, up to the header's height`() {
-        // The default size fits already, so the box is no taller for it.
-        assertEquals(PanelMetrics.HeaderControl, panelFieldHeight(24.dp, button = 32.dp))
-        assertEquals(44.dp, panelFieldHeight(24.dp, button = 44.dp))
-        assertEquals(PanelMetrics.HeaderHeight, panelFieldHeight(24.dp, button = 48.dp))
-        // A large font can be the taller of the two.
-        assertEquals(44.dp, panelFieldHeight(32.dp, button = 40.dp))
+        assertEquals(PanelMetrics.HeaderHeight, panelFieldHeight(48.dp))
     }
 
     @Test

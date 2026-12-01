@@ -55,6 +55,7 @@ import com.wasimaster.wmkeyboard.ime.ui.kit.LocalPanelHeader
 import com.wasimaster.wmkeyboard.ime.ui.kit.PanelHeaderChips
 import com.wasimaster.wmkeyboard.ime.ui.kit.PanelHeaderGap
 import com.wasimaster.wmkeyboard.ime.ui.kit.PanelMetrics
+import com.wasimaster.wmkeyboard.ime.ui.kit.panelFieldBox
 
 /** What the Learn from text panel hands back (#174); one bundle, see [ToolHoldCallbacks]. */
 data class LearnFromTextCallbacks(
@@ -230,10 +231,11 @@ private fun EditBody(ui: LearnFromTextUi) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 10.dp, vertical = 6.dp)
+            .panelFieldBox()
             .clip(shape)
             .frostGlass(kb, shape, FrostSurface.CHIPS)
             .background(kb.chip)
-            .padding(horizontal = 12.dp, vertical = 8.dp),
+            .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         SearchQueryText(

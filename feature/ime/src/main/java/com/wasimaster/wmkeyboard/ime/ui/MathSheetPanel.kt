@@ -58,6 +58,7 @@ import com.wasimaster.wmkeyboard.ime.KeyboardUiState
 import com.wasimaster.wmkeyboard.ime.R
 import com.wasimaster.wmkeyboard.ime.calc.CalcSheetAction
 import com.wasimaster.wmkeyboard.ime.calc.CalcSheetEntry
+import com.wasimaster.wmkeyboard.ime.ui.kit.panelFieldBox
 import kotlin.math.abs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
@@ -178,7 +179,7 @@ private fun SheetChips(
         horizontalArrangement = Arrangement.spacedBy(5.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        FieldFocusSwitch(LocalCaptureCaret.current)
+        FieldFocusSwitch(LocalCaptureCaret.current, Modifier.fieldButtonRoom(), rowButtonSide())
         ToolPanelChip(stringResource(R.string.ime_calc_insert_action), enabled = answerText != null) {
             answerText?.let(onInsert)
         }
@@ -223,9 +224,11 @@ private fun NameBar(name: String, state: KeyboardUiState, act: (CalcSheetAction)
         Row(
             Modifier
                 .weight(1f)
+                .panelFieldBox()
                 .clip(shape)
                 .background(kb.modifierKey)
-                .padding(horizontal = 10.dp, vertical = 5.dp),
+                .padding(horizontal = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             SearchQueryText(
                 query = name,

@@ -67,6 +67,7 @@ import com.wasimaster.wmkeyboard.ime.NoteRichInput
 import com.wasimaster.wmkeyboard.core.settings.NoteEditorKind
 import com.wasimaster.wmkeyboard.ime.PanelMode
 import com.wasimaster.wmkeyboard.ime.R
+import com.wasimaster.wmkeyboard.ime.ui.kit.panelFieldBox
 
 /**
  * The note editor inside the keyboard (#560): the key rows come back beneath
@@ -244,11 +245,12 @@ private fun NoteTagRow(state: KeyboardUiState, edit: NoteEdit, callbacks: NotesC
             Row(
                 modifier = Modifier
                     .width(140.dp)
+                    .panelFieldBox()
                     .clip(shape)
                     .frostGlass(kb, shape, FrostSurface.CHIPS)
                     .background(kb.chipActive)
                     .chipBorder(kb, shape)
-                    .padding(horizontal = 10.dp, vertical = 5.dp),
+                    .padding(horizontal = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 SearchQueryText(

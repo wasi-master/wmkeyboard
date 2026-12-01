@@ -146,10 +146,15 @@ data class CaptureCallbacks(
  * Filled while the keys go to the app, so a glance at the tool says which
  * field is taking them; the tool's field also loses its caret and dims.
  * Drawn by [SearchQueryText] and [ClipEditText] for the field that has the
- * keys, so a panel gets it by drawing its field, not by placing it.
+ * keys, so a panel gets it by drawing its field, not by placing it. In a text
+ * box [side] is what fits it, since the box doesn't grow for it (#1655).
  */
 @Composable
-internal fun FieldFocusSwitch(handle: CaptureCaretHandle, modifier: Modifier = Modifier) {
+internal fun FieldFocusSwitch(
+    handle: CaptureCaretHandle,
+    modifier: Modifier = Modifier,
+    side: Dp = LocalKbTheme.current.fieldButtonDp.dp,
+) {
     val onSwitch = handle.onFocusSwitch ?: return
     val kb = LocalKbTheme.current
     val description = stringResource(
@@ -159,7 +164,7 @@ internal fun FieldFocusSwitch(handle: CaptureCaretHandle, modifier: Modifier = M
         contentAlignment = Alignment.Center,
         modifier = modifier
             .padding(start = 4.dp)
-            .size(kb.fieldButtonDp.dp)
+            .size(side)
             .clip(CircleShape)
             .frostGlass(kb, CircleShape, FrostSurface.CHIPS)
             .background(if (handle.toApp) kb.chipActive else kb.chip)
@@ -170,7 +175,7 @@ internal fun FieldFocusSwitch(handle: CaptureCaretHandle, modifier: Modifier = M
             if (handle.toApp) Icons.AutoMirrored.Outlined.Input else Icons.Outlined.SwapVert,
             contentDescription = description,
             tint = if (handle.toApp) kb.chipActiveText else kb.chipText,
-            modifier = Modifier.size(fieldButtonIcon(kb.fieldButtonDp.dp)),
+            modifier = Modifier.size(fieldButtonIcon(side)),
         )
     }
 }

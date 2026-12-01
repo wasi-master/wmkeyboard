@@ -15139,7 +15139,6 @@ private fun ToolboxPanel(
                         placeholder = stringResource(R.string.ime_toolbox_search_hint),
                         clearDescription = stringResource(R.string.ime_toolbox_search_clear_desc),
                         onClose = callbacks.onSearchToggle,
-                        focusSwitch = false,
                     )
                 }
                 openFolder != null -> ToolboxFolderHeader(state, openFolder, drag)
@@ -16017,7 +16016,6 @@ private fun ToolboxFolderHeader(state: KeyboardUiState, folder: ToolboxFolder, d
                 onClose = callbacks.onRenameDone,
                 leadingIcon = Icons.Outlined.Edit,
                 closeIcon = Icons.Outlined.Check,
-                focusSwitch = false,
             )
             return@ToolboxHeaderRow
         }
@@ -16084,8 +16082,6 @@ private fun RowScope.HeaderSearchPill(
     onClose: () -> Unit,
     leadingIcon: ImageVector = Icons.Outlined.Search,
     closeIcon: ImageVector = Icons.Outlined.Close,
-    /** False for the toolbox's boxes, which keep the keys; see [PanelField]. */
-    focusSwitch: Boolean = true,
 ) {
     val kb = LocalKbTheme.current
     PanelField(
@@ -16097,7 +16093,6 @@ private fun RowScope.HeaderSearchPill(
         modifier = panelHeaderField(),
         icon = leadingIcon,
         endInset = PanelMetrics.FieldButtonInset,
-        focusSwitch = focusSwitch,
     ) { PanelFieldButton(closeIcon, clearDescription, tint = kb.toolbarIcon, onClick = onClose) }
 }
 

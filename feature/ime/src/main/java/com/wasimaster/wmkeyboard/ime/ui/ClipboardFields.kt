@@ -5096,9 +5096,10 @@ internal fun ClipEditText(
     val lit = rememberCaretBlink(caret to text, LocalKbTheme.current.reduceMotion, caretShown)
     BoxWithConstraints(modifier = modifier) {
         val fieldHeight = minHeight
+        val switchSide = cornerSwitchSide()
         Box(
             modifier = Modifier
-                .then(if (switchShown) Modifier.padding(end = LocalKbTheme.current.fieldButtonDp.dp + FieldSwitchGap) else Modifier)
+                .then(if (switchShown) Modifier.padding(end = switchSide + FieldSwitchGap) else Modifier)
                 .then(if (toApp) Modifier.alpha(FieldToAppAlpha) else Modifier)
                 .verticalScroll(scroll),
         ) {
@@ -5180,7 +5181,7 @@ internal fun ClipEditText(
             }
         }
         // The focus switch (#665), in the corner the text leaves it.
-        FieldFocusSwitch(handle, Modifier.align(Alignment.TopEnd))
+        FieldFocusSwitch(handle, cornerSwitch(), switchSide)
     }
 }
 

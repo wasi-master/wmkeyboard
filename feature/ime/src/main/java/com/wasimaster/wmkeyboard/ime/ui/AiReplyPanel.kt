@@ -80,6 +80,7 @@ import com.wasimaster.wmkeyboard.ime.KeyboardUiState
 import com.wasimaster.wmkeyboard.ime.R
 import com.wasimaster.wmkeyboard.ime.ReplyEntry
 import com.wasimaster.wmkeyboard.ime.ReplyShot
+import com.wasimaster.wmkeyboard.ime.ui.kit.panelFieldBox
 import com.wasimaster.wmkeyboard.common.R as CommonR
 
 /**
@@ -315,10 +316,11 @@ private fun ReplyGather(state: KeyboardUiState, callbacks: ReplyCallbacks) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .panelFieldBox()
                 .clip(RoundedCornerShape(10.dp))
                 .frostGlass(kb, RoundedCornerShape(10.dp), FrostSurface.CHIPS)
                 .background(kb.chip)
-                .padding(horizontal = 8.dp, vertical = 6.dp),
+                .padding(horizontal = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             SearchQueryText(

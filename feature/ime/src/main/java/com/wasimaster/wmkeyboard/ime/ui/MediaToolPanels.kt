@@ -276,7 +276,7 @@ internal fun SearchQueryText(
         )
         // Only on the field that has the keys, or had them until the switch
         // sent them to the app: one switch on screen, beside its field.
-        if (active && focusSwitch) FieldFocusSwitch(handle)
+        if (active && focusSwitch) FieldFocusSwitch(handle, side = lineButtonSide())
     }
 }
 
