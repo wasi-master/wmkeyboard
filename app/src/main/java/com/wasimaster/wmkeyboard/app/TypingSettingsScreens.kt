@@ -719,6 +719,9 @@ internal fun TypingCorrectionsSettings(
         item(visible = NextWordModel.offered && largeNextWordsOn, level = SettingLevel.ADVANCED) {
             LargeNextWordsModelRow(settings)
         }
+        item(visible = NextWordModel.offered && largeNextWordsOn, level = SettingLevel.ADVANCED) {
+            LargeNextWordsImport()
+        }
         item(level = SettingLevel.STANDARD) {
             ToggleSetting(
                 R.string.typing_language_detection_title,

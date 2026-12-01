@@ -922,14 +922,21 @@ enum class LocalLlmBackend(@StringRes val labelRes: Int) {
 }
 
 /**
- * The models "Larger next-word model" can ask, stored by name; their files
- * are `NextWordModelDownloads`' in :core:intelligence. [label] is a model's
- * own name, so never translated.
+ * The models "Larger next-word model" downloads for itself, stored by name;
+ * their files are `NextWordModelDownloads`' in :core:intelligence. [label] is
+ * a model's own name, so never translated.
  */
 enum class NextWordModelChoice(val label: String) {
     SMOLLM2_135M("SmolLM2 135M"),
     GPT2("GPT-2"),
+    GEMMA3_270M("Gemma 3 270M"),
     SMOLLM2_360M("SmolLM2 360M"),
+    ;
+
+    companion object {
+        /** The choice [SuggestionStripSettings.nextWordModel] names, or null for one of AI chat's models. */
+        fun of(id: String): NextWordModelChoice? = entries.firstOrNull { it.name == id }
+    }
 }
 
 // The AI tool's actions used to be an enum here. They are a list the user owns
@@ -12749,12 +12756,16 @@ data class SuggestionStripSettings(
     /**
      * Whether [nextWordModel], a downloaded model many times the context
      * model's size, adds its next words in English (`NextWordModel`).
-     * Experimental and off: the smallest is a 101 MB download, about 170 MB
+     * Experimental and off: the smallest is a 101 MB download, about 125 MB
      * of memory while typing, and work on two cores after every word.
      */
     val largeNextWords: Boolean = false,
-    /** Which model [largeNextWords] asks. */
-    val nextWordModel: NextWordModelChoice = NextWordModelChoice.SMOLLM2_135M,
+    /**
+     * Which model [largeNextWords] asks: a [NextWordModelChoice]'s name, or
+     * the id of one of AI chat's GGUF models, as [AiSettings.localModelId]
+     * has it. `NextWordModels` in :core:intelligence finds its file.
+     */
+    val nextWordModel: String = NextWordModelChoice.SMOLLM2_135M.name,
     /**
      * Type a space after a suggestion picked from the strip, so the next word
      * starts cleanly without reaching for the spacebar. On by default. Off
@@ -17274,8 +17285,7 @@ class SettingsRepository(private val context: Context) {
             chipsAtEnd = p[STRIP_CHIPS_AT_END] ?: defaults.suggestionStrip.chipsAtEnd,
             phraseCompletion = p[PHRASE_COMPLETION] ?: defaults.suggestionStrip.phraseCompletion,
             largeNextWords = p[LARGE_NEXT_WORDS] ?: defaults.suggestionStrip.largeNextWords,
-            nextWordModel = p[NEXT_WORD_MODEL]
-                ?.let { runCatching { NextWordModelChoice.valueOf(it) }.getOrNull() }
+            nextWordModel = p[NEXT_WORD_MODEL]?.takeIf { it.isNotBlank() }
                 ?: defaults.suggestionStrip.nextWordModel,
             autoSpaceAfterSuggestion = p[AUTO_SPACE_AFTER_SUGGESTION]
                 ?: defaults.suggestionStrip.autoSpaceAfterSuggestion,
@@ -25531,8 +25541,8 @@ class SettingsRepository(private val context: Context) {
     suspend fun setLargeNextWords(value: Boolean) =
         editPrefs { it[LARGE_NEXT_WORDS] = value }
 
-    suspend fun setNextWordModel(value: NextWordModelChoice) =
-        editPrefs { it[NEXT_WORD_MODEL] = value.name }
+    suspend fun setNextWordModel(id: String) =
+        editPrefs { it[NEXT_WORD_MODEL] = id }
 
     suspend fun setLanguageDetection(value: Boolean) =
         editPrefs { it[LANGUAGE_DETECTION] = value }

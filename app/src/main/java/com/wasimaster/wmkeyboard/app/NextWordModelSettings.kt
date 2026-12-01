@@ -2,6 +2,7 @@ package com.wasimaster.wmkeyboard.app
 
 import android.content.Context
 import android.text.format.Formatter
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.CircularProgressIndicator
@@ -15,6 +16,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -25,7 +27,12 @@ import androidx.compose.ui.unit.dp
 import com.wasimaster.wmkeyboard.R
 import com.wasimaster.wmkeyboard.common.R as CommonR
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Delete
+import com.wasimaster.wmkeyboard.core.localllm.LocalLlmCatalog
+import com.wasimaster.wmkeyboard.core.localllm.LocalLlmDownloadManager
+import com.wasimaster.wmkeyboard.core.localllm.LocalLlmStore
+import com.wasimaster.wmkeyboard.core.localllm.NextWordModel
 import com.wasimaster.wmkeyboard.core.localllm.NextWordModelDownloads
+import com.wasimaster.wmkeyboard.core.localllm.NextWordModels
 import com.wasimaster.wmkeyboard.core.modules.FeatureModules
 import com.wasimaster.wmkeyboard.core.modules.ModuleState
 import com.wasimaster.wmkeyboard.core.netlog.InternetPermission
@@ -33,7 +40,12 @@ import com.wasimaster.wmkeyboard.core.settings.MeteredDecision
 import com.wasimaster.wmkeyboard.core.settings.NextWordModelChoice
 import com.wasimaster.wmkeyboard.core.settings.SettingsDefaults
 import com.wasimaster.wmkeyboard.core.settings.SettingsRepository
+import java.io.File
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** "Larger next-word model". Turning it on fetches what it needs: the chosen model and llama.cpp. */
 @Composable
@@ -49,11 +61,12 @@ internal fun LargeNextWordsToggle(repository: SettingsRepository, settings: Live
         default = SettingsDefaults.suggestionStrip.largeNextWords,
     ) { on ->
         scope.launch { repository.setLargeNextWords(on) }
-        val model = settings.value.suggestionStrip.nextWordModel
-        val missing = !NextWordModelDownloads.modelFile(context.filesDir, model).isFile || !FeatureModules.llama.installed
-        if (on && missing && InternetPermission.granted) {
+        // One of AI chat's models has no download here.
+        val model = NextWordModelChoice.of(settings.value.suggestionStrip.nextWordModel)
+            ?.takeIf { !NextWordModelDownloads.modelFile(context.filesDir, it).isFile }
+        if (on && (model != null || !FeatureModules.llama.installed) && InternetPermission.granted) {
             ask.run(context, settings) {
-                NextWordModelDownloads.start(context.filesDir, model)
+                if (model != null) NextWordModelDownloads.start(context.filesDir, model)
                 if (!FeatureModules.llama.installed) FeatureModules.llama.requestInstall()
             }
         }
@@ -86,22 +99,44 @@ internal fun LargeNextWordsLibraryRow(module: ModuleState, settings: LiveSetting
     DownloadAskDialogs(ask)
 }
 
-/** Which model to ask. Picking one downloads nothing: the row below has the button. */
+/** Counts the models imported from this page, so its rows look at the disk again. */
+private val chatModelImports = MutableStateFlow(0)
+
+/** Which model to ask, AI chat's GGUF models included. Picking one downloads nothing: the row below has the button. */
 @Composable
 internal fun LargeNextWordsChoice(repository: SettingsRepository, settings: LiveSettings) {
     val scope = rememberCoroutineScope()
+    val filesDir = LocalContext.current.filesDir
+    val selected = settings.watch { it.suggestionStrip.nextWordModel }
+    val chatDownloads by LocalLlmDownloadManager.states.collectAsState()
+    val imports by chatModelImports.collectAsState()
+    val chatModels by produceState(emptyList<NextWordModels.ChatModel>(), chatDownloads, imports) {
+        value = withContext(Dispatchers.IO) { NextWordModels.chatModels(filesDir) }
+    }
+    val options = NextWordModelChoice.entries.map { it.name to it.label } + chatModels.map { it.id to it.name }
     ChoiceSetting(
         R.string.typing_large_next_words_choice_title,
-        options = NextWordModelChoice.entries.map { it to it.label },
-        selected = settings.watch { it.suggestionStrip.nextWordModel },
+        info = stringResource(
+            R.string.typing_large_next_words_choice_info,
+            Formatter.formatShortFileSize(LocalContext.current, NextWordModels.MAX_CHAT_BYTES),
+        ),
+        // A chat model deleted since keeps its place, or the row would show nothing picked.
+        options = if (options.any { it.first == selected }) {
+            options
+        } else {
+            options + (selected to selected.removePrefix(LocalLlmStore.CUSTOM_PREFIX))
+        },
+        selected = selected,
         default = SettingsDefaults.suggestionStrip.nextWordModel,
-        detail = { model ->
+        detail = { id ->
             ChoiceDetail(
                 stringResource(
-                    when (model) {
+                    when (NextWordModelChoice.of(id)) {
                         NextWordModelChoice.SMOLLM2_135M -> R.string.typing_large_next_words_smollm2_135m_desc
                         NextWordModelChoice.GPT2 -> R.string.typing_large_next_words_gpt2_desc
+                        NextWordModelChoice.GEMMA3_270M -> R.string.typing_large_next_words_gemma3_270m_desc
                         NextWordModelChoice.SMOLLM2_360M -> R.string.typing_large_next_words_smollm2_360m_desc
+                        null -> R.string.typing_large_next_words_chat_desc
                     },
                 ),
             )
@@ -115,7 +150,12 @@ internal fun LargeNextWordsModelRow(settings: LiveSettings) {
     val context = LocalContext.current
     val filesDir = context.filesDir
     val ask = remember { DownloadAsk() }
-    val model = settings.watch { it.suggestionStrip.nextWordModel }
+    val id = settings.watch { it.suggestionStrip.nextWordModel }
+    val model = NextWordModelChoice.of(id)
+    if (model == null) {
+        ChatModelRow(id, settings)
+        return
+    }
     val states by NextWordModelDownloads.state.collectAsState()
     val status = states[model] ?: NextWordModelDownloads.Status.NotDownloaded
     val deleteLabel = stringResource(R.string.typing_large_next_words_delete_desc, model.label)
@@ -161,6 +201,70 @@ internal fun LargeNextWordsModelRow(settings: LiveSettings) {
         },
     )
     DownloadAskDialogs(ask)
+}
+
+/** How a chat model picked for next words stands. */
+private enum class ChatModelStatus(@StringRes val text: Int) {
+    CHECKING(R.string.typing_large_next_words_chat_checking),
+    READY(R.string.typing_large_next_words_chat_ready),
+    UNREADABLE(R.string.typing_large_next_words_chat_unreadable),
+    MISSING(R.string.typing_large_next_words_chat_missing),
+
+    /** llama.cpp is not here to ask. */
+    UNKNOWN(R.string.typing_large_next_words_chat_desc),
+}
+
+/** The picked chat model, and whether the word search can read it. AI chat downloads and deletes it. */
+@Composable
+private fun ChatModelRow(id: String, settings: LiveSettings) {
+    val context = LocalContext.current.applicationContext
+    val module by FeatureModules.llama.state.collectAsState()
+    val chatDownloads by LocalLlmDownloadManager.states.collectAsState()
+    val imports by chatModelImports.collectAsState()
+    // Keyed on whether its file is there, not on every step of a chat download.
+    val file by produceState<Pair<String, File?>?>(null, id, chatDownloads, imports) {
+        value = withContext(Dispatchers.IO) { id to NextWordModels.file(context.filesDir, id) }
+    }
+    val found = file?.takeIf { it.first == id }
+    val status by produceState(ChatModelStatus.CHECKING, found, module is ModuleState.Installed, imports) {
+        value = ChatModelStatus.CHECKING
+        if (found == null) return@produceState
+        val model = found.second
+        value = if (model == null) {
+            ChatModelStatus.MISSING
+        } else {
+            when (withContext(Dispatchers.IO) { NextWordModel.canRead(context, model, settings.value.ai.localBackend) }) {
+                true -> ChatModelStatus.READY
+                false -> ChatModelStatus.UNREADABLE
+                null -> ChatModelStatus.UNKNOWN
+            }
+        }
+    }
+    WmRow(
+        title = LocalLlmCatalog.byId(id)?.displayName ?: id.removePrefix(LocalLlmStore.CUSTOM_PREFIX),
+        icon = SettingsRowIcons[R.string.typing_large_next_words_choice_title],
+        subtitle = stringResource(status.text),
+    )
+}
+
+/** Adds a GGUF of the user's own, as AI chat's import does, so it can be picked above and in AI chat. */
+@Composable
+internal fun LargeNextWordsImport() {
+    var importing by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+    ImportModelButton(
+        importing = importing,
+        onStart = {
+            importing = true
+            error = null
+        },
+        onDone = {
+            importing = false
+            error = it
+            chatModelImports.update { count -> count + 1 }
+        },
+    )
+    error?.let { CaptionText(it, error = true) }
 }
 
 /** A download held back by the metered-network settings: waiting for a yes, or refused. */

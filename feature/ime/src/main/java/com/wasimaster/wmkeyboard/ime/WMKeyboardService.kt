@@ -703,6 +703,7 @@ import com.wasimaster.wmkeyboard.core.localllm.LocalLlmDownloadManager
 import com.wasimaster.wmkeyboard.core.localllm.LocalLlmStore
 import com.wasimaster.wmkeyboard.core.localllm.NextWordModel
 import com.wasimaster.wmkeyboard.core.localllm.NextWordModelDownloads
+import com.wasimaster.wmkeyboard.core.localllm.NextWordModels
 import com.wasimaster.wmkeyboard.core.localllm.ZenzConverter
 import com.wasimaster.wmkeyboard.core.input.mozc.MozcComposer
 import com.wasimaster.wmkeyboard.core.input.mozc.MozcData
@@ -2132,7 +2133,7 @@ open class WMKeyboardService : InputMethodService() {
     private fun configureNextWordModel(settings: KeyboardSettings) {
         // Off for nearly everyone, so the disk is only looked at when it is on.
         val file = if (NextWordModel.offered && settings.suggestionStrip.largeNextWords && userUnlocked) {
-            NextWordModelDownloads.modelFile(filesDir, settings.suggestionStrip.nextWordModel).takeIf { it.isFile }
+            NextWordModels.file(filesDir, settings.suggestionStrip.nextWordModel)
         } else {
             null
         }
@@ -13500,7 +13501,7 @@ open class WMKeyboardService : InputMethodService() {
         val panel = if (onScreen) _uiState.value.panel else null
         // A cached local model pins hundreds of MB to a few GB (issue #476).
         LocalLlmEngine.release()
-        // The next-word model: about 170 MB for the smallest one.
+        // The next-word model: about 125 MB for the smallest one.
         if (onScreen) nextWordModelResting = true
         releaseNextWordModel()
         if (!keepVoice) releaseVoiceModels()

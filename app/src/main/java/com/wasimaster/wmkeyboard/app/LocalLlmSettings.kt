@@ -996,7 +996,7 @@ private fun DownloadProgress(bytes: Long, total: Long) {
  * together; the projector then pairs with the model beside it.
  */
 @Composable
-private fun ImportModelButton(
+internal fun ImportModelButton(
     importing: Boolean,
     onStart: () -> Unit,
     onDone: (error: String?) -> Unit,

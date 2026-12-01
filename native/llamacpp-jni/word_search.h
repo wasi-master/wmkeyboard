@@ -10,8 +10,11 @@
 // only that word. Each candidate is a sequence of its own that shares the
 // sentence's cells (kv_unified) and is dropped before the search returns.
 //
-// For vocabularies that spell a leading space as U+0120 (GPT-2, SmolLM2), and
-// for words in Latin letters a to z. Only llama.h is needed here, so the
+// For vocabularies that spell a leading space as U+0120 (GPT-2, SmolLM2, Qwen)
+// or as U+2581 (Gemma, Llama 2), and for words in Latin letters a to z. Which
+// of the two a vocabulary uses is read off its tokens, not its type: some
+// byte-pair vocabularies use U+2581. So is whether it has tokens like 't: one
+// without them spells don't as don, ' and t. Only llama.h is needed here, so the
 // search can be built against any llama.cpp at the pinned commit.
 
 #pragma once
@@ -19,6 +22,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
+#include <cstdlib>
 #include <cstring>
 #include <limits>
 #include <map>
@@ -35,8 +39,14 @@ public:
     using Words = std::vector<std::pair<std::string, double>>;
 
     // Over `model`, which must outlive it, or null when the vocabulary is of
-    // another kind or the context cannot be allocated.
+    // another kind, the model is, or the context cannot be allocated.
     static WordSearch * open(llama_model * model, int threads) {
+        // The search reads text left to right and drops the last tokens of a
+        // sequence. An encoder does not write text, and a model whose state
+        // runs over the whole sequence cannot go back.
+        if (llama_model_has_encoder(model) || !llama_model_has_decoder(model) ||
+            llama_model_is_recurrent(model) || llama_model_is_hybrid(model) ||
+            llama_model_is_diffusion(model)) return nullptr;
         auto * s = new WordSearch();
         if (s->read_vocabulary(llama_model_get_vocab(model)) && s->open_context(model, threads)) return s;
         delete s;
@@ -74,6 +84,7 @@ private:
     static constexpr int NEXT = 2;        // continuations read from each
     static constexpr int BEAM = 2;        // continuations kept for the next round
     static constexpr int ROUNDS = 2;      // so a word is at most this many tokens
+    static constexpr int SPLIT_ROUNDS = 3;  // the same where don't is three: don, ' and t
     static constexpr size_t MAX_TEXT = 160;
     static constexpr int BATCH = 64;
 
@@ -87,10 +98,13 @@ private:
     const llama_vocab * vocab_ = nullptr;
     llama_batch batch_{};
     bool has_batch_ = false;
-    llama_token start_ = LLAMA_TOKEN_NULL;  // <|endoftext|>, which opens a document in training
+    llama_token start_ = LLAMA_TOKEN_NULL;  // what opens a document in training: <|endoftext|>, else <bos>
+    size_t space_bytes_ = 0;                // the length of the space a word starts with, as the vocabulary writes it
     int n_vocab_ = 0;
+    int rounds_ = ROUNDS;
     std::vector<std::string> text_;
     std::vector<char> first_, more_, ends_;
+    std::vector<char> quote_;  // an apostrophe by itself that goes on with a word; empty where 't is one token
     std::vector<llama_token> cached_;
     std::vector<std::pair<float, int>> pool_;
 
@@ -102,38 +116,74 @@ private:
         return from < s.size() && std::all_of(s.begin() + static_cast<long>(from), s.end(), letter);
     }
 
+    static bool opens(const std::string & s, const char * prefix) {
+        return s.compare(0, std::strlen(prefix), prefix) == 0;
+    }
+
     bool read_vocabulary(const llama_vocab * vocab) {
         vocab_ = vocab;
-        if (llama_vocab_type(vocab) != LLAMA_VOCAB_TYPE_BPE) return false;
+        const auto type = llama_vocab_type(vocab);
+        if (type != LLAMA_VOCAB_TYPE_BPE && type != LLAMA_VOCAB_TYPE_SPM) return false;
         n_vocab_ = llama_vocab_n_tokens(vocab);
         const size_t n = static_cast<size_t>(n_vocab_);
         text_.resize(n);
         first_.assign(n, 0);
         more_.assign(n, 0);
         ends_.assign(n, 0);
-        size_t starts = 0;
+        // The space marker that starts more words is the vocabulary's own.
+        static const char * const SPACES[] = {"\xC4\xA0", "\xE2\x96\x81"};
+        size_t starts[] = {0, 0};
+        bool contractions = false;  // 't, 's
         for (size_t t = 0; t < n; ++t) {
             const char * raw = llama_vocab_get_text(vocab, static_cast<llama_token>(t));
             const std::string & s = text_[t] = raw != nullptr ? raw : "";
-            if (s.empty()) continue;
-            const auto opens = [&s](const char * prefix) { return s.compare(0, std::strlen(prefix), prefix) == 0; };
-            first_[t] = opens("\xC4\xA0") && letters(s, 2);
-            more_[t] = letters(s, s[0] == '\'' ? 1 : 0);
-            if (opens("<|")) {
-                ends_[t] = 1;
-            } else if (s[0] == '\'' && s.size() > 1 && letter(s[1])) {
-                ends_[t] = 0;  // 't, 's: the same word goes on
-            } else {
-                // A space, newline, tab or return as these vocabularies write them, or ASCII that is no letter.
-                ends_[t] = opens("\xC4\xA0") || opens("\xC4\x8A") || opens("\xC4\x89") || opens("\xC4\x8D") ||
-                           (static_cast<unsigned char>(s[0]) < 128 && !letter(s[0]));
+            for (size_t i = 0; i < 2; ++i) {
+                if (opens(s, SPACES[i]) && letters(s, std::strlen(SPACES[i]))) ++starts[i];
             }
-            if (first_[t]) ++starts;
+            if (!s.empty() && s[0] == '\'' && letters(s, 1)) contractions = true;
             if (s == "<|endoftext|>") start_ = static_cast<llama_token>(t);
         }
-        if (start_ == LLAMA_TOKEN_NULL) start_ = llama_vocab_bos(vocab);
-        // Another kind of BPE marks its spaces some other way and has none.
-        return start_ != LLAMA_TOKEN_NULL && starts > 1000;
+        if (!contractions) {
+            rounds_ = SPLIT_ROUNDS;
+            quote_.assign(n, 0);
+        }
+        const size_t kind = starts[1] > starts[0] ? 1 : 0;
+        const char * space = SPACES[kind];
+        space_bytes_ = std::strlen(space);
+        for (size_t t = 0; t < n; ++t) {
+            const std::string & s = text_[t];
+            if (s.empty()) continue;
+            // A control token (<eos>, <|im_end|>) is never part of a word.
+            if (llama_vocab_is_control(vocab, static_cast<llama_token>(t)) || opens(s, "<|")) {
+                ends_[t] = 1;
+                continue;
+            }
+            // One raw byte of a character with no token of its own, written
+            // <0xE2>. Only the bytes under 0x80 can end a word.
+            if (type == LLAMA_VOCAB_TYPE_SPM && s.size() == 6 && opens(s, "<0x")) {
+                const char high = s[3];
+                ends_[t] = high >= '0' && high <= '7' && !letter(static_cast<char>(std::strtol(s.c_str() + 3, nullptr, 16)));
+                continue;
+            }
+            // Without this, don would be offered as a word, and don't never.
+            if (!contractions && (s == "'" || s == "\xE2\x80\x99")) {
+                quote_[t] = more_[t] = 1;
+                continue;
+            }
+            first_[t] = opens(s, space) && letters(s, space_bytes_);
+            more_[t] = letters(s, s[0] == '\'' ? 1 : 0);
+            if (s[0] == '\'' && s.size() > 1 && letter(s[1])) {
+                ends_[t] = 0;  // 't, 's: the same word goes on
+            } else {
+                // A space, or ASCII that is no letter. A GPT-2 vocabulary also
+                // writes a newline, tab and return as letters of its own.
+                ends_[t] = opens(s, space) || (static_cast<unsigned char>(s[0]) < 128 && !letter(s[0])) ||
+                           (kind == 0 && (opens(s, "\xC4\x8A") || opens(s, "\xC4\x89") || opens(s, "\xC4\x8D")));
+            }
+        }
+        if (start_ == LLAMA_TOKEN_NULL || type == LLAMA_VOCAB_TYPE_SPM) start_ = llama_vocab_bos(vocab);
+        // A vocabulary that marks its spaces some other way has none.
+        return start_ != LLAMA_TOKEN_NULL && starts[kind] > 1000;
     }
 
     bool open_context(llama_model * model, int threads) {
@@ -234,7 +284,7 @@ private:
 
         std::map<std::string, double> done;
         bool ok = true;
-        for (int round = 0; round < ROUNDS && !beam.empty(); ++round) {
+        for (int round = 0; round < rounds_ && !beam.empty(); ++round) {
             // Two banks of sequences in turn: a continuation copies its
             // parent's cells out of the other bank before that one is dropped.
             const int bank = 1 + (round % 2) * FIRST;
@@ -261,11 +311,14 @@ private:
                     break;
                 }
                 normalise(l, log_sum, end_share);
-                // The same word with and without a capital is one word.
-                done[spell(beam[j].tokens)] += std::exp(beam[j].logprob) * end_share;
-                if (round + 1 == ROUNDS) continue;
+                // The same word with and without a capital is one word. One
+                // that stops at its apostrophe is not a word yet.
+                const bool open = quoted(beam[j].tokens.back());
+                if (!open) done[spell(beam[j].tokens)] += std::exp(beam[j].logprob) * end_share;
+                if (round + 1 == rounds_) continue;
                 best(l, more_, NEXT);
                 for (const auto & p : pool_) {
+                    if (open && quoted(p.second)) continue;
                     Beam longer = beam[j];
                     longer.tokens.push_back(p.second);
                     longer.logprob += p.first - log_sum;
@@ -296,10 +349,15 @@ private:
         return p[2];
     }
 
+    bool quoted(llama_token t) const { return !quote_.empty() && quote_[static_cast<size_t>(t)]; }
+
     std::string spell(const std::vector<llama_token> & tokens) const {
         std::string word;
-        for (const llama_token t : tokens) word += text_[static_cast<size_t>(t)];
-        word.erase(0, 2);  // the space it starts with
+        for (const llama_token t : tokens) {
+            if (quoted(t)) word += '\'';
+            else word += text_[static_cast<size_t>(t)];
+        }
+        word.erase(0, space_bytes_);
         for (char & c : word) {
             if (c >= 'A' && c <= 'Z') c = static_cast<char>(c + ('a' - 'A'));
         }

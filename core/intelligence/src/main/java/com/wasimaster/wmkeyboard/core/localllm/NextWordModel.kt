@@ -9,7 +9,7 @@ import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock
 
 /**
- * A small base model ([NextWordModelDownloads]) naming the words that may come
+ * A small model ([NextWordModels]) naming the words that may come
  * next, on llama.cpp's whole-word search (native/llamacpp-jni/word_search.h):
  * the experimental "Larger next-word model". English only.
  *
@@ -18,8 +18,10 @@ import kotlin.concurrent.withLock
  * It runs on two CPU cores, whatever Compute says. On a Helio G99, with a
  * word every 1.5 seconds and battery saver off, a word took SmolLM2-135M a
  * median of 67 ms and SmolLM2-360M 141 ms. With battery saver on and words
- * back to back, GPT-2 took 84 ms, SmolLM2-135M 104 and SmolLM2-360M 252. They
- * hold about 196, 171 and 406 MB in that order. So it never runs on the typing path:
+ * back to back, GPT-2 took 84 ms, SmolLM2-135M 104 and SmolLM2-360M 252. Gemma 3
+ * 270M took 112 ms at typing pace on battery. They hold about 135, 125,
+ * 300 and 325 MB in that order, once the search lets go of the model file's pages
+ * (native/llamacpp-jni/mapped_file.h). So it never runs on the typing path:
  * the keyboard asks on a lane of its own and shows its own words meanwhile.
  */
 object NextWordModel {
@@ -69,6 +71,33 @@ object NextWordModel {
                 missingFromLibrary = true
                 closeLocked()
                 emptyList()
+            }
+        }
+    }
+
+    /**
+     * Whether the search can read [modelFile], found out by opening it and
+     * closing it again. A chat model can have a vocabulary or be of a kind
+     * the search has no use for, and only llama.cpp can tell. Null when
+     * llama.cpp is not on the device, lacks the search, or the file is gone.
+     * Takes a second or more; never on the main thread. [backend] is as for
+     * [predict].
+     */
+    fun canRead(context: Context, modelFile: File, backend: LocalLlmBackend): Boolean? {
+        if (missingFromLibrary || !FeatureModules.llama.installed || !modelFile.isFile) return null
+        return lock.withLock {
+            try {
+                if (!LlamaNative.loaded) LlamaCpp.chooseLibrary(context, backend)
+                if (!LlamaNative.available) return@withLock null
+                if (search != 0L && openFile == modelFile) return@withLock true
+                // Never two models in memory: the keyboard's opens again for its next word.
+                closeLocked()
+                refusedFile = null
+                open(modelFile).also { closeLocked() }
+            } catch (_: UnsatisfiedLinkError) {
+                missingFromLibrary = true
+                closeLocked()
+                null
             }
         }
     }

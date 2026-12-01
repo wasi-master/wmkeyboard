@@ -22,11 +22,12 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * [NextWordModel]'s files: base models, not the chat ones, quantized to
- * Q4_K_M, each pinned to a commit, its size and its SHA-256. SmolLM2 is
- * Hugging Face's (Apache 2.0) and GPT-2 OpenAI's (MIT). The word search reads
- * only vocabularies like theirs (word_search.h), so a new model here has to be
- * opened with it first.
+ * The models [NextWordModel] downloads for itself: base models, not the chat
+ * ones, each pinned to a commit, its size and its SHA-256. All are Q4_K_M but
+ * Gemma, whose publisher has only Q8_0. SmolLM2 is Hugging Face's (Apache
+ * 2.0), GPT-2 OpenAI's (Modified MIT) and Gemma Google's (Gemma Terms of Use).
+ * The word search does not read every vocabulary (word_search.h), so a new
+ * model here has to be opened with it first. [NextWordModels] adds AI chat's.
  *
  * Their directory is their own, not one under `models/`: everything there is a
  * chat model to pick, or a leftover the models screen offers to delete.
@@ -50,6 +51,7 @@ object NextWordModelDownloads {
     private fun pin(model: NextWordModelChoice): Pin = when (model) {
         NextWordModelChoice.SMOLLM2_135M -> SMOLLM2_135M
         NextWordModelChoice.GPT2 -> GPT2
+        NextWordModelChoice.GEMMA3_270M -> GEMMA3_270M
         NextWordModelChoice.SMOLLM2_360M -> SMOLLM2_360M
     }
 
@@ -190,6 +192,13 @@ object NextWordModelDownloads {
         fileName = "gpt2.Q4_K_M.gguf",
         bytes = 112_859_296L,
         sha256 = "371425b33a2f6ec683ba1746cc288703da48584641d521176f35866059f13946",
+    )
+    private val GEMMA3_270M = Pin(
+        repo = "ggml-org/gemma-3-270m-GGUF",
+        revision = "360e988e4c99209d62d171ca1a46aceb4b224791",
+        fileName = "gemma-3-270m-Q8_0.gguf",
+        bytes = 291_543_744L,
+        sha256 = "e00cf79514204dfe2f4d6943f277ffea7fd8a4c8e955b4b7a869cfc157694881",
     )
     private val SMOLLM2_360M = Pin(
         repo = "mradermacher/SmolLM2-360M-GGUF",

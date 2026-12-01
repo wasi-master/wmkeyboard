@@ -166,10 +166,14 @@ Handles are native pointers as `Long`; 0 means failure.
 - `nativeWordsOpen(model, threads)`, `nativeWordsNext(search, text, count) ->
   ByteArray?`, `nativeWordsClose(search)`: the whole words a small base model
   expects after a text, one per line, best first (`word_search.h`). It has a
-  context of its own, always on the CPU, and takes vocabularies that spell a
-  leading space as U+0120 (GPT-2, SmolLM2), words in a to z only; 0 from open
-  for any other. Close it before its model. The libraries committed since
-  2026-11-30 have these three calls. Older ones do not, and `NextWordModel`
+  context of its own, always on the CPU. It takes byte-pair and SentencePiece
+  vocabularies that spell a leading space as U+0120 (GPT-2, SmolLM2) or U+2581
+  (Gemma), words in a to z only; 0 from open for any other, and for encoders
+  and recurrent, hybrid and diffusion models. Opening it lets go of the model
+  file's resident pages (`mapped_file.h`): repacked weights are copies, and the
+  file's pages would otherwise stay beside them. Close it before its model.
+  The libraries committed since 2026-11-30 have these three calls; U+2581 and
+  the page release need the ones rebuilt later that day. Older ones do not, and `NextWordModel`
   treats such a library as having no word search. The setting is in every build with on-device AI
   (`NextWordModel.offered`), off by default. It had not run in the keyboard
   when it was first shown.
@@ -238,6 +242,51 @@ with GPT-2. Against the full-precision model, GPT-2's first word matched 173
 times with this library and 178 with llama.cpp's own build (SmolLM2-135M:
 227 and 228). So GPT-2 at Q4_K_M strays further from its full-precision
 self in both builds. The cause is not proven.
+
+### Gemma and the page release, 2026-11-30 and 12-01
+
+All seven `libwmllama*.so` files were rebuilt at b11951 again, the same way:
+26 exports and the same SONAMEs, needed libraries and 16 KB alignment as
+before. The Hexagon skels were left as they were again: the rebuilt ones
+differ only as described above. Only `libwmllama_v82.so` has run on a phone
+(the CPH2481), through its JNI functions in a small `app_process` test.
+Chat and zenz have not been run on any of the seven.
+
+The rebuilt v82 gave exactly the same words as the one before it: all 304
+test words with both SmolLM2-135M and GPT-2, and 45 at typing pace with
+SmolLM2-135M and SmolLM2-360M. The older one cannot open the Gemma model.
+PSS in MB, minus the 50 to 59 MB the test program held before it opened a
+model:
+
+| Model | Before | After |
+|---|---|---|
+| SmolLM2-135M Q4_K_M | 161 to 162 | 124 to 125 |
+| GPT-2 Q4_K_M | 193 to 199 | 127 to 136 |
+| SmolLM2-360M Q4_K_M | 397 to 399 | 299 to 302 |
+| Gemma 3 270M Q8_0 | not readable | 325 |
+
+Dropping the pages costs page faults: in the two repeated runs of each
+library with GPT-2 and SmolLM2-360M, the new one read pages back from
+storage only during the first word (1 with GPT-2, 9 and 21 with the 360M),
+and the old one not at all. Late words did not change. With the phone on
+battery at 41 to 43% and battery saver on when checked after the last run,
+each run timed 40 words, 1.5 seconds apart: the 360M had 36 late words in
+80 with the old library and 35 in 80 with the new one (the new one's
+first run, without the old one beside it, had 19 in 40). SmolLM2-135M had 1
+in 80 and 2 in 80. GPT-2 had none of its 40 words late at that pace, and
+Gemma 3 270M none of 40 (median 112 ms, 95% within 219 ms). In the repeated
+back-to-back runs of 304 words (299 timed), GPT-2 had 10 late words in 598
+with the old library and 0 in 598 with the new one. The phone was dozing in
+the first set of runs and awake for most of the second. These timings vary
+between runs, so they do not rank the libraries.
+
+Accuracy used llama.cpp's own Android build of b11951, not this library:
+1,226 words from 180 of the Tatoeba sentences, reading the last 8 words,
+SmolLM2-135M Q4_K_M 27.3% first guess, 40.8% first three; Gemma 3 270M
+Q8_0 29.0% and 44.0%. Gemma's lead was -0.2 to +3.5 points (95% range) for
+the first guess and +1.2 to +5.1 for the first three. On the same build
+the search gave GPT-2 and SmolLM2-135M the same words and probabilities
+as before the change, on all 304 words each.
 
 ## Checking it on a desktop
 

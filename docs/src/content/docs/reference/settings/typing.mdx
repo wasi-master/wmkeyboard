@@ -58,8 +58,9 @@ The Typing screen is a hub. Seven of its groups are pages of their own (Automati
 | Chips on the far side | Toggle | Off | always |
 | Phrase suggestions | Toggle | Off | always |
 | Larger next-word model | Toggle (Advanced) | Off | always |
-| Next-word model | Choice: SmolLM2 135M / GPT-2 / SmolLM2 360M (Advanced) | SmolLM2 135M | Larger next-word model on |
-| The chosen model's row | Download, cancel or delete (Advanced) | | Larger next-word model on |
+| Next-word model | Choice: SmolLM2 135M / GPT-2 / Gemma 3 270M / SmolLM2 360M, then AI chat's GGUF models of up to 600 MB (Advanced) | SmolLM2 135M | Larger next-word model on |
+| The chosen model's row | Download, cancel or delete; for one of AI chat's models, whether it can predict words (Advanced) | | Larger next-word model on |
+| Import model file | Button: opens a file picker for GGUF files of your own (Advanced) | | Larger next-word model on |
 | Detect the language you type | Toggle | On | always |
 | Detection strength | Choice: Gentle / Balanced / Aggressive | Balanced | Detect the language you type on |
 | Remember each app's language | Toggle | On | Detect the language you type on |
@@ -90,7 +91,7 @@ The Typing screen is a hub. Seven of its groups are pages of their own (Automati
 
 **Read whole phrases** reads what you typed as any sequence of words, so a space typed on `b` or `n`, or a word with several keys a little wide, is still found. See [Reading whole phrases](/smart/autocorrect/#reading-whole-phrases). **Learned correction gate** replaces the fixed-ratio rule with one fitted judgement over everything the keyboard knows about a candidate, and holds back from rewriting correctly typed new words. See [The learned gate](/smart/autocorrect/#the-learned-gate). **Context model** reads the whole sentence with a small downloaded language model, **Re-check the previous word** offers a fix for a word behind the caret once the words after it show what you meant, and re-reads the last few after a pause, and **Phrase suggestions** offers the next few words as one chip. See [The context model](/smart/suggestions/#the-context-model).
 
-Several of these rows rank candidates rather than correct them, and they sit here because that's where the app puts them. **Context-aware suggestions** reorders the strip using the words before what you're typing, and **Context model**, **Re-check the previous word** and **Phrase suggestions** are the neural model's three rows. **Larger next-word model** is experimental and adds English next words from a downloaded model of 101 MB or more; a row for llama.cpp shows under it until that library is on the phone. See [A larger next-word model](/smart/suggestions/#a-larger-next-word-model). **Adapt to app tone** nudges chat-speak up in messaging apps and down in email. **Typing rhythm** lets a fast, sloppy burst make autocorrect fire more eagerly than slow deliberate typing does. Rhythm ships at 0%, so it does nothing until you move the slider.
+Several of these rows rank candidates rather than correct them, and they sit here because that's where the app puts them. **Context-aware suggestions** reorders the strip using the words before what you're typing, and **Context model**, **Re-check the previous word** and **Phrase suggestions** are the neural model's three rows. **Larger next-word model** is experimental and adds English next words from a downloaded model of 101 MB or more, or from a GGUF model of your own; a row for llama.cpp shows under it until that library is on the phone. See [A larger next-word model](/smart/suggestions/#a-larger-next-word-model). **Adapt to app tone** nudges chat-speak up in messaging apps and down in email. **Typing rhythm** lets a fast, sloppy burst make autocorrect fire more eagerly than slow deliberate typing does. Rhythm ships at 0%, so it does nothing until you move the slider.
 
 A navigation row at the bottom opens **Capitals, punctuation and spacing**, the page below: the half of this screen that types for you rather than correcting you, moved out so that this page is autocorrect and nothing else.
 

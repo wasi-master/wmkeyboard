@@ -137,7 +137,7 @@ Files are recognised by name, which is the name they are published under. Renami
 
 ### Larger next-word models
 
-A [larger next-word model](/smart/suggestions/#a-larger-next-word-model) is one `.gguf` file: `SmolLM2-135M-Q4_K_M.gguf`, `gpt2.Q4_K_M.gguf` or `SmolLM2-360M.Q4_K_M.gguf`. Import it from <SettingsPath path="About / Storage / Import downloaded files" />. Keep its name. A file with both the same name and size as one of these models is installed only if its SHA-256 matches too, because other people publish files with the same names. With any other size, it is treated as an on-device AI model instead. The model also needs the llama.cpp library in the table above, unless the build includes it. Turn on **Larger next-word model** and pick the same model under **Next-word model** to use it.
+A [larger next-word model](/smart/suggestions/#a-larger-next-word-model) is one `.gguf` file: `SmolLM2-135M-Q4_K_M.gguf`, `gpt2.Q4_K_M.gguf`, `gemma-3-270m-Q8_0.gguf` or `SmolLM2-360M.Q4_K_M.gguf`. Import it from <SettingsPath path="About / Storage / Import downloaded files" />. Keep its name. A file with both the same name and size as one of these models is installed only if its SHA-256 matches too, because other people publish files with the same names. With any other size, it is treated as an on-device AI model instead, and so is a GGUF file with another name. The **Next-word model** list has those too, up to 600 MB each, though [not every one can predict words](/smart/suggestions/#your-own-model). The model also needs the llama.cpp library in the table above, unless the build includes it. Turn on **Larger next-word model** and pick the same model under **Next-word model** to use it.
 
 ## Language packs
 

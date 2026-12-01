@@ -472,6 +472,15 @@ private val bundledAttributions: List<Attribution> = buildList {
                 "https://github.com/openai/gpt-2",
             ),
         )
+        add(
+            Attribution(
+                "Gemma 3 270M",
+                R.string.about_bundled_next_word_model_used,
+                "Copyright Google LLC; converted to GGUF by ggml-org",
+                "Gemma Terms of Use", null,
+                "https://ai.google.dev/gemma/terms",
+            ),
+        )
     }
     // Arm's matrix kernels, compiled into the arm64 builds of llama.cpp,
     // whisper.cpp, MNN and ExecuTorch (through XNNPACK), and its image kernels

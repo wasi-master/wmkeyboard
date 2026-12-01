@@ -285,7 +285,7 @@
     <string name="search_kw_typing_possessive_swipe">possessive apostrophe contraction gesture flick comma full stop dont ill were youve</string>
     <string name="search_kw_typing_smart_currency">exchange rate forex dollar euro</string>
     <string name="search_kw_layout_extend_edge_keys">hitbox hit box touch area target gap margin</string>
-    <string name="search_kw_typing_large_next_words">smollm gpt llm ai neural</string>
+    <string name="search_kw_typing_large_next_words">smollm gpt gemma llm ai neural gguf custom own model</string>
     <string name="search_kw_typing_smart_hit_detection">hit detection hitbox proximity targeting</string>
     <string name="search_kw_typing_smart_contacts">phone dial sms message</string>
     <string name="search_kw_typing_space_swipe_up">touchpad trackpad numpad number pad action tool gesture</string>

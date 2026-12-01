@@ -31,6 +31,7 @@
 #include "log.h"
 #include "mtmd-helper.h"
 #include "mtmd.h"
+#include "mapped_file.h"
 #include "word_search.h"
 
 #ifdef __ANDROID__
@@ -68,6 +69,7 @@ struct Model {
     llama_model * model = nullptr;
     common_chat_templates_ptr templates;
     bool gpu = false;  // layers were offloaded to a GPU device
+    std::string path;
 };
 
 // A vision model's projector, over the model it feeds.
@@ -404,9 +406,11 @@ JNIEXPORT jlong JNICALL JNI_FN(nativeModelOpen)(JNIEnv * env, jobject, jstring j
     params.n_gpu_layers = gpu_layers > 0 ? gpu_layers : 0;
     params.load_mode = use_mmap ? LLAMA_LOAD_MODE_MMAP : LLAMA_LOAD_MODE_NONE;
     llama_model * model = llama_model_load_from_file(path, params);
+    const std::string file = path;
     env->ReleaseStringUTFChars(jpath, path);
     if (model == nullptr) return 0;
     auto * m = new Model();
+    m->path = file;
     m->model = model;
     m->gpu = gpu_layers > 0;
     try {
@@ -681,10 +685,15 @@ JNIEXPORT jfloatArray JNICALL JNI_FN(nativeScore)(JNIEnv * env, jobject, jlong h
 }
 
 // The next-word search over `model` (word_search.h), or 0 when its vocabulary
-// is of another kind or there is no memory for a context. Close it first.
+// or the model is of another kind, or there is no memory for a context. Close
+// it first. The keyboard holds the model while typing, so the file's pages,
+// which the repacked weights no longer need, are let go of (mapped_file.h).
 JNIEXPORT jlong JNICALL JNI_FN(nativeWordsOpen)(JNIEnv *, jobject, jlong model_handle, jint threads) {
     try {
-        return reinterpret_cast<jlong>(wm::WordSearch::open(as_model(model_handle)->model, threads));
+        Model * m = as_model(model_handle);
+        wm::WordSearch * search = wm::WordSearch::open(m->model, threads);
+        if (search != nullptr) wm::release_mapped_file(m->path);
+        return reinterpret_cast<jlong>(search);
     } catch (...) {
         return 0;
     }
