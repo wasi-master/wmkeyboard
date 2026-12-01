@@ -195,15 +195,33 @@ class OneFingerSwipeClaimsTest {
      * still be a tap. That is 32 dp on a phone 320 dp wide and 36 on one of 360.
      */
     @Test
-    fun `a tap from the middle of a key that still types is never a swipe at the shortest distance`() {
+    fun `a tap from the middle of a key that still types is never a swipe from 40 dp up`() {
         for (keyWidth in listOf(32f, 36f, 39f)) {
-            for (degrees in listOf(90f, 270f)) assertEquals(Is.NEITHER to null, read(keyWidth, degrees))
+            for (degrees in listOf(90f, 270f)) {
+                assertEquals(Is.NEITHER to null, read(keyWidth, degrees, distanceDp = 40))
+            }
         }
     }
 
     @Test
-    fun `the shortest distance clears the furthest slip glide typing allows for on a small phone`() {
-        assertTrue(OneFingerDistanceRange.first >= 32f * GLIDE_SLIP_REACH_WIDTHS)
+    fun `the default clears the furthest slip glide typing allows for, on every phone width`() {
+        for (keyWidth in listOf(32f, 36f, 39f, 41f)) {
+            assertTrue(GestureSettings().oneFingerDistanceDp >= keyWidth * GLIDE_SLIP_REACH_WIDTHS)
+        }
+    }
+
+    /** The lower end is opted into (#1666): a short flick of the thumb, less than a key wide. */
+    @Test
+    fun `at the shortest distance a short swipe counts, and up and down still leave room for the flicks`() {
+        assertEquals(24, OneFingerDistanceRange.first)
+        for ((degrees, direction) in listOf(90f to SwipeDirection.RIGHT, 270f to SwipeDirection.LEFT)) {
+            assertEquals(Is.NEITHER to null, read(23f, degrees))
+            assertEquals(Is.SWIPE to direction, read(25f, degrees))
+        }
+        assertEquals(Is.FLICK to SwipeDirection.UP, read(40f, 0f))
+        assertEquals(Is.FLICK to SwipeDirection.DOWN, read(40f, 180f))
+        assertEquals(Is.SWIPE to SwipeDirection.UP, read(25f, 0f, behavior = LayoutBehaviorSettings()))
+        assertEquals(64f, claims(distanceDp = 24, rowPages = true)(SwipeDirection.LEFT), 0f)
     }
 
     @Test
@@ -213,6 +231,7 @@ class OneFingerSwipeClaimsTest {
 
     @Test
     fun `a swipe that gets there after the window is a hold`() {
-        assertEquals(Is.NEITHER to null, read(64f, 270f, durationMs = 700L))
+        val usual = OneFingerSwipeClaimDp.toInt()
+        assertEquals(Is.NEITHER to null, read(64f, 270f, distanceDp = usual, durationMs = 700L))
     }
 }

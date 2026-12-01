@@ -437,12 +437,16 @@ It is off out of the box, and it only works while [glide typing](/typing/glide-t
 A swipe has to be clearly a swipe before it takes the touch, so ordinary typing is left alone:
 
 - It starts on a letter key. Keys that type nothing, the number row and the space bar keep their own swipes.
-- It travels 64&nbsp;dp, well past the key it started on, within about a third of a second of touching down. **One-finger swipe distance** changes how far. A press and hold that drifts later is still a press and hold, and its alternates still open.
+- It travels 64&nbsp;dp within about a third of a second of touching down. On a phone held upright, that's well past the key it started on. **One-finger swipe distance** changes how far. A press and hold that drifts later is still a press and hold, and its alternates still open.
 - It heads straight up, down, left or right, within about 35°.
 - Only one finger is down. A second finger makes it typing, or a [multi-finger swipe](#swiping-with-several-fingers).
 - A key with [flick arms](#flick-keys) or [swipes of its own](#swipes-on-keys) keeps them; a swipe off it is never a board swipe.
 
-**One-finger swipe distance** goes from 40 to 96&nbsp;dp. It's an Advanced setting and only appears while **One-finger swipes** is on. Lower it for shorter swipes, or raise it if taps that slide turn into swipes. It stops at 40&nbsp;dp because a finger can slide about that far in fast typing. On a phone 320&nbsp;dp wide that's a key and a quarter, and on one 360&nbsp;dp wide it's a little over one key. A key types its letter if you lift up to half a key outside it, so a tap that lands in the middle of a key and slides sideways would have typed nothing at 40&nbsp;dp on those phones anyway. A tap that lands near one side of a key and slides across it could still have typed its letter, and now becomes a swipe.
+**One-finger swipe distance** goes from 24 to 96&nbsp;dp. It's an Advanced setting and only appears while **One-finger swipes** is on. Lower it for shorter swipes, or raise it if taps that slide turn into swipes. How low you can go depends on how much your finger slides when you type fast. A key types its letter if you lift up to half a key outside it, and a key is about 36&nbsp;dp wide on a phone 360&nbsp;dp wide:
+
+- **At 64&nbsp;dp**, a sideways slide that would type its letter never becomes a swipe on a phone held upright.
+- **At 40&nbsp;dp**, a tap that lands in the middle of a key and slides sideways still types on phones up to 400&nbsp;dp wide. One that lands near one side of a key and slides right across it can become a swipe.
+- **Below 40&nbsp;dp**, more taps that slide become swipes. At 24&nbsp;dp, a tap that slides about two thirds of a key on that phone can be a swipe without leaving its key. If letters go missing while you type, raise it.
 
 Some directions need at least 64&nbsp;dp even if the slider is set lower:
 
@@ -575,7 +579,7 @@ A printable table of every gesture on one page lives at [Gesture cheat sheet](/r
 | Shake the phone | Nothing |
 | One-finger swipes *(glide typing off only)* | Off |
 | Swipe up / down / left / right | Shift / Hide the keyboard / Delete a word / Next language |
-| One-finger swipe distance | 64&nbsp;dp (40–96&nbsp;dp) |
+| One-finger swipe distance | 64&nbsp;dp (24–96&nbsp;dp) |
 | Chords with ?123 | On |
 | ?123 + L | Next language |
 | Swipes on keys | On, with no keys set |

@@ -10647,8 +10647,8 @@ data class GestureSettings(
      * action instead of typing (gap list item 44, AnySoftKeyboard's gesture
      * map and LeanType's board swipe). Off by default, and never live while
      * glide typing is on, where a finger moving across the letters is a word.
-     * The swipe has to start on a letter, leave its key within a moment of
-     * landing and travel [oneFingerDistanceDp] in a straight line, so a tap
+     * The swipe has to start on a letter and travel [oneFingerDistanceDp] in a
+     * straight line within a moment of landing. At the default distance, a tap
      * that rolls onto the next key still types.
      */
     val oneFingerSwipes: Boolean = false,
