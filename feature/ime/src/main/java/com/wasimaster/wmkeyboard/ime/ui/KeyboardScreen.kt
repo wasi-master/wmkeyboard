@@ -19796,6 +19796,15 @@ internal fun Key?.startsChordDrag(): Boolean =
     (this?.action is KeyAction.Mod || this?.action == KeyAction.Shift) && this?.hasFlicks() != true
 
 /**
+ * Whether a still hold on this flick key locks Shift, as a hold on a Shift key
+ * without arms does (#679). With arms the key leaves the chord drag
+ * ([startsChordDrag]), where that hold is read, so its hold was one more
+ * Shift press: it never locked, and it could change a word's case.
+ */
+internal fun Key.flickHoldLocksShift(): Boolean =
+    action == KeyAction.Shift && hasFlicks() && !holdRepeats() && !opensAlternatesPopup()
+
+/**
  * The key press [target] stands for while [mod] is held — what a drag from the
  * Ctrl key onto C means (issue #67) — or null when the target is something no
  * hardware keyboard could send under a modifier.
@@ -36345,6 +36354,7 @@ private fun Modifier.pointerInputKey(
             // What a still hold does when the key has no alternates to open.
             val numpadHold = key.action == KeyAction.Symbols && symbolsLongPressNumpad
             val pickerHold = key.action == KeyAction.LanguageSwitch
+            val lockHold = key.flickHoldLocksShift()
             awaitEachGesture {
                 val down = awaitFirstDown()
                 setPressed(true)
@@ -36364,6 +36374,8 @@ private fun Modifier.pointerInputKey(
                 // The number pad or the language picker opened on the hold:
                 // the lift is that hold's, not a tap.
                 var holdRan = false
+                // Shift held still: the lift locks it, unless it ends on an arm.
+                var lockHeld = false
                 var dir: FlickDirection? = null
                 val moakey = if (key.bendsVowels) MoakeyDrag(slopPx) else null
                 var bent: String? = null
@@ -36405,7 +36417,7 @@ private fun Modifier.pointerInputKey(
                 } else {
                     null
                 }
-                val longJob = if (key.opensAlternatesPopup() || numpadHold || pickerHold) {
+                val longJob = if (key.opensAlternatesPopup() || numpadHold || pickerHold || lockHold) {
                     scope.launch {
                         delay(longPressDelayMs.toLong())
                         // A thumb resting while the other types (#737), or a
@@ -36423,6 +36435,9 @@ private fun Modifier.pointerInputKey(
                                 numpadHold -> {
                                     holdRan = true
                                     onKey(key.copy(action = KeyAction.Numpad))
+                                }
+                                lockHold -> {
+                                    lockHeld = true
                                 }
                                 else -> {
                                     holdRan = true
@@ -36597,6 +36612,10 @@ private fun Modifier.pointerInputKey(
                     // went on to does not type as well (#875).
                     chorded -> Unit
                     holdRan && chosen == null -> if (hapticOnLongPressRelease) onKeyPress()
+                    lockHeld && chosen == null -> {
+                        onKey(key.copy(action = KeyAction.CapsLock))
+                        if (hapticOnLongPressRelease) onKeyPress()
+                    }
                     chosen != null && bent != null ->
                         onKey(chosen.copy(output = bent, shiftLabel = null, shiftText = null))
                     chosen != null && returnKey != null -> onKey(returnKey)

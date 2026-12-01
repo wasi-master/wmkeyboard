@@ -1,7 +1,9 @@
 package com.wasimaster.wmkeyboard.ime.ui
 
+import com.wasimaster.wmkeyboard.core.layout.FlickDirection
 import com.wasimaster.wmkeyboard.core.layout.Key
 import com.wasimaster.wmkeyboard.core.layout.KeyAction
+import com.wasimaster.wmkeyboard.core.layout.KeyAlternate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -61,6 +63,20 @@ class ShiftHoldTest {
         assertNull(hold.route(shift))
         assertSame(shift, hold.deferred)
         assertFalse(hold.typed)
+    }
+
+    @Test
+    fun `a shift with flick arms locks on a still hold too`() {
+        // #679: its hold was one more Shift press, unlike a Shift without arms.
+        val arms = mapOf(FlickDirection.UP to KeyAlternate(label = "⇪", action = KeyAction.CapsLock))
+        val flicked = shift.copy(flickActions = arms)
+        assertFalse(flicked.startsChordDrag())
+        assertTrue(flicked.flickHoldLocksShift())
+        // The chord loop reads the hold of the plain one, and only Shift locks.
+        assertFalse(shift.flickHoldLocksShift())
+        assertFalse(Key("a").copy(flickActions = arms).flickHoldLocksShift())
+        // A hold with a popup of its own keeps it.
+        assertFalse(flicked.copy(longPress = listOf("x")).flickHoldLocksShift())
     }
 
     @Test

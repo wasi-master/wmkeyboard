@@ -677,6 +677,9 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - DND respect — Optionally suppress all keyboard haptics while Do Not Disturb is on
 - **Shift, caps and auto-capitalise**
   - Shift state machine — OFF → one-shot ON → OFF, with a double-tap to caps lock
+    - Nothing between the taps (#679) — Another key in between starts the count again, so Shift, a letter and Shift again never locks
+    - A Shift pressed straight after a letter stays up — That letter's late echo no longer takes it down
+    - A still hold locks, flick arms or not — On a Shift key with arms the lift locks, unless it ends on an arm
     - Tunable caps-lock window — 150–600 ms, default 350 (separate from the fixed modifier double-tap window)
     - Dedicated ⇪ key — Its own action that toggles caps lock outright, for grids wide enough to carry both keys
   - Auto-capitalise — Driven by getCursorCapsMode, so it follows the app's own sentence rules

@@ -12439,7 +12439,12 @@ open class WMKeyboardService : InputMethodService() {
         refreshShiftForContext(
             caretAfterLetter,
             knownCaps = if (ownSpaceEcho) ownSpaceCaps else null,
-            caretMoved = oldSelStart != newSelStart || oldSelEnd != newSelEnd,
+            // A letter's own echo does not count. A letter typed after the
+            // Shift would have used it up, so this one came before it and its
+            // echo is late. Counted, it took down a Shift pressed straight
+            // after a letter (#679).
+            caretMoved = (oldSelStart != newSelStart || oldSelEnd != newSelEnd) &&
+                !(caretAfterLetter && newSelStart > oldSelStart),
         )
         refreshKarContext()
         // Tool chips and the word strip both read the text around the cursor, so
@@ -14106,6 +14111,9 @@ open class WMKeyboardService : InputMethodService() {
         // The auto-space cancel is a one-shot for the shift press immediately
         // after the ". " — any other key means the user typed on past it.
         if (key.action != KeyAction.Shift) pendingAutoSpace = false
+        // Two taps of Shift are a double tap only with nothing between them:
+        // Shift, a letter and Shift again, typed fast, locked caps (#679).
+        if (key.action != KeyAction.Shift) lastShiftTapTime = 0L
         // Any other key ends a run of 🌐 presses: tap 🌐, type a word, tap 🌐
         // again means "go back", not "one further along" (#311).
         if (key.action != KeyAction.LanguageSwitch) settleLanguageBurst()
@@ -19031,6 +19039,10 @@ open class WMKeyboardService : InputMethodService() {
      * other key's answer.
      */
     private fun onCapsLock() {
+        // The lock is the user's own, as a shift pressed in [onShift] is. A
+        // stale re-case made the next Shift change the selection's case
+        // instead of unlocking (#679).
+        shiftFromRecase = null
         _uiState.update {
             val next =
                 if (it.shiftState == ShiftState.CAPS_LOCK) ShiftState.OFF else ShiftState.CAPS_LOCK
