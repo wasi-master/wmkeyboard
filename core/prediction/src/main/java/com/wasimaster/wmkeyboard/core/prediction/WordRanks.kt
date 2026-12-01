@@ -95,7 +95,7 @@ class WordRanks(private val storageFile: File?) {
         // Encoded and written outside the lock, so the store stays usable while
         // the file goes to disk. A failed write makes the store dirty again, so
         // the next save retries rather than assuming it landed.
-        if (!file.write(ticket) { json.encodeToString(snapshot) }) markUnsaved()
+        if (file.write(ticket) { json.encodeToString(snapshot) }) LearnedStores.wordsWritten() else markUnsaved()
     }
 
     @Synchronized

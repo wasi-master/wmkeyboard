@@ -144,7 +144,7 @@ class CorrectionStats(private val storageFile: File?) {
         }
         // Written outside the lock; a failed write makes the store dirty
         // again, so the next save retries.
-        if (!file.write(ticket) { json }) PredictionNative.csMarkUnsaved(native)
+        if (file.write(ticket) { json }) LearnedStores.correctionsWritten() else PredictionNative.csMarkUnsaved(native)
     }
 
     @Synchronized

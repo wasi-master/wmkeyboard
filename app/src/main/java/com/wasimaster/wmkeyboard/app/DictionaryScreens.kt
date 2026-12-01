@@ -84,9 +84,15 @@ import androidx.compose.ui.res.stringResource
 import com.wasimaster.wmkeyboard.R
 import com.wasimaster.wmkeyboard.common.R as CommonR
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import androidx.compose.ui.text.font.FontFamily
 import com.wasimaster.wmkeyboard.core.util.readTextCapped
 import kotlinx.coroutines.withContext
@@ -114,6 +120,7 @@ import com.wasimaster.wmkeyboard.core.prediction.CorrectionStats
 import com.wasimaster.wmkeyboard.core.prediction.UndoMemory
 import com.wasimaster.wmkeyboard.core.input.composer.ConversionWordLists
 import com.wasimaster.wmkeyboard.core.prediction.CustomDictionaries
+import com.wasimaster.wmkeyboard.core.prediction.LearnedStores
 import com.wasimaster.wmkeyboard.core.prediction.MappedTrie
 import com.wasimaster.wmkeyboard.core.prediction.WordSource
 import com.wasimaster.wmkeyboard.core.prediction.PendingLearn
@@ -282,42 +289,70 @@ internal fun DictionarySettings(repository: SettingsRepository, settings: LiveSe
         langs = read.langs
     }
 
-    LaunchedEffect(loads) {
+    // The copies above are only as new as the write they were read after
+    // (#1359). The lock keeps a re-read from swapping them under an edit.
+    val copies = remember { DictionaryCopies() }
+
+    // Reads both files again if either was written since the last read. An
+    // equal list is no change to the state, so nothing is drawn again for it.
+    suspend fun catchUp() {
+        // Taken before the read: a write that lands during it is read next.
+        val writes = LearnedStores.words.value
+        if (copies.readAt == writes) return
         val (lex, read) = withContext(Dispatchers.IO) { UserLexicon(file).let { it to readOf(it) } }
         show(read)
         lexicon = lex
         val adjustments = withContext(Dispatchers.IO) { WordRanks(ranksFile) }
         rankEntries = adjustments.all()
         ranks = adjustments
+        copies.readAt = writes
     }
 
-    fun resetRank(word: String) {
-        val adjustments = ranks ?: return
-        scope.launch {
-            withContext(Dispatchers.IO) {
-                adjustments.remove(word)
-                adjustments.save()
-            }
-            rankEntries = adjustments.all()
-            repository.bumpLexiconVersion()
+    // Only while the page is on screen: coming back to it catches up.
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(loads, lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            LearnedStores.words.collect { copies.lock.withLock { catchUp() } }
         }
     }
 
-    fun setRank(word: String, steps: Int) {
-        val adjustments = ranks ?: return
+    // One edit of either file, on copies the keyboard has not written past: an
+    // older one would save back a word the keyboard had just forgotten. Runs to
+    // the end even if the page is left meanwhile, or the edit could be lost.
+    fun edit(save: suspend () -> Unit) {
+        if (lexicon == null) return
         scope.launch {
-            withContext(Dispatchers.IO) {
-                adjustments.set(word, steps)
-                adjustments.save()
+            withContext(NonCancellable) {
+                copies.lock.withLock {
+                    catchUp()
+                    val before = LearnedStores.words.value
+                    save()
+                    // This page's own write needs no read. Two writes mean the
+                    // keyboard's was one of them, and that one does.
+                    val after = LearnedStores.words.value
+                    if (after - before <= 1) copies.readAt = after
+                }
+                repository.bumpLexiconVersion()
             }
-            rankEntries = adjustments.all()
-            repository.bumpLexiconVersion()
         }
     }
+
+    fun editRanks(change: (WordRanks) -> Unit) = edit {
+        val adjustments = ranks ?: return@edit
+        withContext(Dispatchers.IO) {
+            change(adjustments)
+            adjustments.save()
+        }
+        rankEntries = adjustments.all()
+    }
+
+    fun resetRank(word: String) = editRanks { it.remove(word) }
+
+    fun setRank(word: String, steps: Int) = editRanks { it.set(word, steps) }
 
     fun persist(mutate: (UserLexicon) -> Unit) {
-        val lex = lexicon ?: return
-        scope.launch {
+        edit {
+            val lex = lexicon ?: return@edit
             val read = withContext(Dispatchers.IO) {
                 val before = lex.allWords().mapTo(HashSet()) { it.first }
                 mutate(lex)
@@ -335,7 +370,6 @@ internal fun DictionarySettings(repository: SettingsRepository, settings: LiveSe
                 readOf(lex)
             }
             show(read)
-            repository.bumpLexiconVersion()
         }
     }
 
@@ -630,11 +664,15 @@ internal fun DictionarySettings(repository: SettingsRepository, settings: LiveSe
     }
 
     editing?.let { (word, count) ->
-        val language = langs[word]
+        // As they were when the dialog opened: the dialog starts its switch and
+        // its language over when these change, and the list can now change
+        // under it.
+        val language = remember(word, count) { langs[word] }
+        val keptCase = remember(word, count) { word in pinned }
         EditWordDialog(
             word = word,
             weight = count,
-            pinned = word in pinned,
+            pinned = keptCase,
             language = language,
             languages = languageChoices(enabledLanguages.map { it.id }, language),
             onDismiss = { editing = null },
@@ -817,6 +855,7 @@ internal fun DictionarySettings(repository: SettingsRepository, settings: LiveSe
             uri = uri,
             onClose = {
                 gboardFile = null
+                copies.readAt = null
                 loads++
             },
         )
@@ -891,6 +930,17 @@ internal fun DictionarySettings(repository: SettingsRepository, settings: LiveSe
             },
         )
     }
+}
+
+/**
+ * How new the personal dictionary page's copies are: [readAt] is the count of
+ * [LearnedStores.words] they were read at, null before the first read. The
+ * copies and [readAt] change only under [lock], apart from a null that asks for
+ * a read whatever the count says.
+ */
+private class DictionaryCopies {
+    val lock = Mutex()
+    var readAt: Int? = null
 }
 
 /**
@@ -2604,9 +2654,16 @@ internal fun LearnedCorrectionsSettings(repository: SettingsRepository, settings
     var editingFix by remember { mutableStateOf<FixEdit?>(null) }
     var editingHabit by remember { mutableStateOf<Pair<String, CorrectionMemory.Habit>?>(null) }
     var editingUndone by remember { mutableStateOf<UndoneEdit?>(null) }
-    // Re-read whenever the keyboard or this screen changes the files.
-    LaunchedEffect(settings.watch { it.suggestionStrip.correctionsVersion }, undoMemory) {
-        view = withContext(Dispatchers.IO) { readLearned(file, statsFile, undoMemory) }
+    // Re-read whenever the keyboard or this screen changes the files. The
+    // version covers the files being deleted, [LearnedStores] their writes,
+    // the keyboard's included (#1359), followed while the page is on screen.
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(settings.watch { it.suggestionStrip.correctionsVersion }, undoMemory, lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            LearnedStores.corrections.collect {
+                view = withContext(Dispatchers.IO) { readLearned(file, statsFile, undoMemory) }
+            }
+        }
     }
     fun persist(edit: (CorrectionMemory, CorrectionStats) -> Unit) {
         scope.launch {

@@ -344,7 +344,7 @@ class UserLexicon(private val storageFile: File?) {
         // Written outside the lock, so the store stays usable while the file
         // goes to disk. A failed write makes the store dirty again, so the
         // next save retries rather than assuming it landed.
-        if (!file.write(ticket) { json }) PredictionNative.lexMarkUnsaved(native)
+        if (file.write(ticket) { json }) LearnedStores.wordsWritten() else PredictionNative.lexMarkUnsaved(native)
     }
 
     /**

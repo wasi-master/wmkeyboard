@@ -167,6 +167,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
   - Personal dictionary screen — Learned words listed with seen-counts
     - Delete a word, or add one by hand
     - Version bump makes the IME reload — Stops the in-memory copy clobbering an edit made in settings
+    - Open list follows the keyboard — A word forgotten, added or changed from the keyboard updates the open screen, and Learned corrections too; re-read only when a file was written (#1359)
   - Android personal dictionary interop `uncommon` — Two independent opt-ins against the platform UserDictionary provider
     - Mirror learned words out — So other keyboards and spell checkers know them; a session dedupe set avoids duplicate rows
     - Expand shortcuts stored there — An entry with a shortcut ("omw" to "on my way") offers the phrase as the top chip

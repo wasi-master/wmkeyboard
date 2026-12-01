@@ -327,6 +327,7 @@ import com.wasimaster.wmkeyboard.core.prediction.KeySets
 import com.wasimaster.wmkeyboard.core.prediction.TouchPoint
 import com.wasimaster.wmkeyboard.core.prediction.LanguageMixConfidence
 import com.wasimaster.wmkeyboard.core.prediction.GlideReadings
+import com.wasimaster.wmkeyboard.core.prediction.LearnedStores
 import com.wasimaster.wmkeyboard.core.prediction.LearningBuffer
 import com.wasimaster.wmkeyboard.core.prediction.PackedTrie
 import com.wasimaster.wmkeyboard.core.prediction.topWords
@@ -1214,6 +1215,39 @@ open class WMKeyboardService : InputMethodService() {
         emojiUsage.save()
         toolUsage.save()
         typingStats.save()
+    }
+
+    /** Counts the edits by hand that [saveWordsForOpenPage] waits out. */
+    private val pageWordEdits = AtomicInteger(0)
+
+    /**
+     * Writes the learned words now, for a change the user made to one by hand
+     * while the app's Personal dictionary page is open (#1359). That page reads
+     * the file, so "Forget" left the word on it until the next ordinary save.
+     * With no such page open this does nothing, and that save has it as before.
+     *
+     * Waits [PAGE_SAVE_DELAY_MS] for the next edit first, since each write is
+     * the whole file and the word card's buttons are tapped in runs.
+     */
+    private fun saveWordsForOpenPage() {
+        if (!LearnedStores.wordsFollowed) return
+        val edit = pageWordEdits.incrementAndGet()
+        serviceScope.launch(persistDispatcher) {
+            delay(PAGE_SAVE_DELAY_MS)
+            if (edit != pageWordEdits.get()) return@launch
+            userLexicon.save()
+            pendingLearn.save()
+            wordRanks.save()
+        }
+    }
+
+    /** [saveWordsForOpenPage] for an undone correction and the Learned corrections page; both files are small. */
+    private fun saveCorrectionsForOpenPage() {
+        if (!LearnedStores.correctionsFollowed) return
+        serviceScope.launch(persistDispatcher) {
+            correctionMemory.save()
+            correctionStats.save()
+        }
     }
 
     private lateinit var lifecycleOwner: KeyboardViewLifecycleOwner
@@ -4832,6 +4866,7 @@ open class WMKeyboardService : InputMethodService() {
             userLexicon.forgetAll(added)
             for (word in added) pendingLearn.forget(word)
         }
+        saveWordsForOpenPage()
     }
     /** Show the "download a model" hint at most once per keyboard session. */
     private var hwModelHintShown = false
@@ -15683,6 +15718,7 @@ open class WMKeyboardService : InputMethodService() {
             val restored = before.text.substring(0, undo.start) + undo.typed + before.text.substring(before.at)
             captureWrite(target, before, CaretText(restored, undo.start + undo.typed.length))
             suggestionEngine?.rejectCorrection(undo.typed, undo.fix)
+            saveCorrectionsForOpenPage()
             return true
         }
         if (!before.hasSelection && before.at <= 0) {
@@ -19196,6 +19232,7 @@ open class WMKeyboardService : InputMethodService() {
         // straight after, the word is back under the vote, starting from
         // small letters.
         if (userLexicon.rename(stored, word)) userLexicon.pinCase(word, false)
+        saveWordsForOpenPage()
         refreshSuggestions()
     }
 
@@ -20311,6 +20348,7 @@ open class WMKeyboardService : InputMethodService() {
         // incognito and with learning off too. Other corrections of the same
         // typed word stay live.
         suggestionEngine?.rejectCorrection(revert.original, revert.committed)
+        saveCorrectionsForOpenPage()
         recordStat { onAutocorrectUndone() }
         // The restored word's commit was worked out while the rejection still
         // waited, so it holds the very correction just turned down: Enter,
@@ -27620,6 +27658,7 @@ open class WMKeyboardService : InputMethodService() {
         // Filed under the language being typed, so a word added on the Arabic
         // keyboard is not offered as an English one too.
         userLexicon.addWord(spelling, caseEvidence = trusted, langId = learnLanguageId(word, _uiState.value))
+        saveWordsForOpenPage()
         if (_uiState.value.settings.addWordsToSystemDictionary) {
             serviceScope.launch(Dispatchers.IO) {
                 SystemUserDictionary.add(applicationContext, spelling)
@@ -29392,6 +29431,7 @@ open class WMKeyboardService : InputMethodService() {
         // The same verdict backspacing it away carries: this exact pair is
         // retired, and the settle pass must not judge it a second time.
         suggestionEngine?.rejectCorrection(undo.typed, undo.corrected)
+        saveCorrectionsForOpenPage()
         recordStat { onAutocorrectUndone() }
         declinedSpots.undone(undo.typed)
         correctionWatch.drop(undo.typed, undo.corrected)
@@ -60947,6 +60987,7 @@ open class WMKeyboardService : InputMethodService() {
             updateLearnFromText {
                 it.copy(rows = it.rows.filterNot { row -> row.key in addedKeys }, result = LearnResult(wordsAdded, pairsAdded))
             }
+            saveWordsForOpenPage()
             refreshSuggestions()
         }
     }
@@ -60970,6 +61011,7 @@ open class WMKeyboardService : InputMethodService() {
             }
             mirrored.add(word)
         }
+        saveWordsForOpenPage()
         if (settings.addWordsToSystemDictionary && mirrored.isNotEmpty()) {
             serviceScope.launch(Dispatchers.IO) {
                 for (word in mirrored) SystemUserDictionary.add(applicationContext, word)
@@ -65566,6 +65608,7 @@ open class WMKeyboardService : InputMethodService() {
         }
         vibrate()
         if (!wordRanks.set(trimmed, steps)) return
+        saveWordsForOpenPage()
         suggestionEngine?.rankOffsets = wordRanks.snapshot()
         publishWordRanks()
         refreshSuggestions()
@@ -65651,6 +65694,7 @@ open class WMKeyboardService : InputMethodService() {
         pendingLearn.forget(trimmed)
         learningBuffer.drop(trimmed)
         wordRanks.remove(trimmed)
+        saveWordsForOpenPage()
         glideShapes.forget(trimmed)
         glideReadings.dropReading(trimmed)
         suggestionEngine?.rankOffsets = wordRanks.snapshot()
@@ -65731,6 +65775,7 @@ open class WMKeyboardService : InputMethodService() {
         // selected word has no space coming.
         if (composing) handAddedWord = WordKey.of(word)
         userLexicon.addWord(word, caseEvidence = true, langId = learnLanguageId(word, _uiState.value))
+        saveWordsForOpenPage()
         val state = _uiState.value
         if (state.settings.suggestionSources.blacklistedAnywhere(word)) {
             serviceScope.launch { settingsRepository.removeSuggestionBlacklistWordEverywhere(word) }
@@ -65767,6 +65812,7 @@ open class WMKeyboardService : InputMethodService() {
         // the user has just deleted (#101).
         learningBuffer.drop(trimmed)
         wordRanks.remove(trimmed)
+        saveWordsForOpenPage()
         glideShapes.forget(trimmed)
         // A caret on a swiped word fills the strip from that stroke's readings,
         // not from the engine, so the refresh below put it straight back (#277).
@@ -66048,6 +66094,7 @@ open class WMKeyboardService : InputMethodService() {
             }
             is WordCardAction.SetOffset -> {
                 wordRanks.set(card.word, action.steps)
+                saveWordsForOpenPage()
                 suggestionEngine?.rankOffsets = wordRanks.snapshot()
                 publishWordRanks()
                 refreshSuggestions()
@@ -66248,6 +66295,7 @@ open class WMKeyboardService : InputMethodService() {
         // reads this way, which is every "Ok" the capital came to from a list
         // or Android's dictionary: the choice still has to stick (#1043).
         userLexicon.pinCase(spelling, true)
+        saveWordsForOpenPage()
         // Choosing a spelling says the opposite of never suggesting it, the
         // same reading [addTypedWord] gives.
         if (_uiState.value.settings.suggestionSources.blacklistedAnywhere(spelling)) {
@@ -66288,7 +66336,10 @@ open class WMKeyboardService : InputMethodService() {
      */
     private fun setCasePinned(word: String, pinned: Boolean) {
         vibrate()
-        if (userLexicon.pinCase(word, pinned)) refreshSuggestions()
+        if (userLexicon.pinCase(word, pinned)) {
+            saveWordsForOpenPage()
+            refreshSuggestions()
+        }
     }
 
     /**
@@ -66313,6 +66364,7 @@ open class WMKeyboardService : InputMethodService() {
                 userLexicon.addWord(word, boost = count, caseEvidence = false)
             }
         }
+        saveWordsForOpenPage()
         refreshSuggestions()
     }
 
@@ -72209,6 +72261,9 @@ open class WMKeyboardService : InputMethodService() {
 
         /** How long a sent message's learning waits to be saved, gathering the ones after it. */
         private const val LEARNING_SAVE_DELAY_MS = 30_000L
+
+        /** How long an edit by hand waits for the next one; see [saveWordsForOpenPage]. */
+        private const val PAGE_SAVE_DELAY_MS = 250L
 
         /** The most learned words, commonest first, checked against the word lists for voice bias. */
         private const val VOICE_BIAS_SCAN = 5_000
