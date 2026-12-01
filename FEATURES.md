@@ -1255,9 +1255,10 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
 
 ## Themes and appearance
 
-- **Built-in theme gallery** — 28 shipped looks in 12 gallery entries, plus a Default (system) card
-  - Original themes — 18 in-house looks across 8 gallery entries
-    - Ocean family — 9 looks: Ocean, Forest, Sunset, Berry, Crimson, Slate, Deep sea, Sunset drift, Aurora
+- **Built-in theme gallery** — 48 shipped looks in 18 gallery entries, 12 of them families, plus a Default (system) card
+  - Other themes — 37 looks across 12 gallery entries
+    - Ocean family — 7 looks: Ocean, Forest, Sunset, Berry, Crimson, Slate, Pitch black
+    - Gradient family — 4 looks: Deep sea, Sunset drift, Aurora, Nebula
     - Snow family — 5 light looks: Snow, Mint, Rose, Sand, Glacier
     - Pitch black — AMOLED-friendly true-black board with near-black keys
     - Nebula — 3-stop linear board gradient, translucent keys
