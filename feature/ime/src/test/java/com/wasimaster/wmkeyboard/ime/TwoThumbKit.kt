@@ -19,7 +19,12 @@ import com.wasimaster.wmkeyboard.core.settings.applyMode
 import com.wasimaster.wmkeyboard.core.transliteration.BengaliPhoneticIndex
 import com.wasimaster.wmkeyboard.ime.ui.GlideVerdict
 import java.time.Duration
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 
@@ -135,6 +140,39 @@ internal object TwoThumbKit {
     /** One lifted stroke along the top row, from Q to Y. */
     fun swipe(service: WMKeyboardService, verdict: GlideVerdict = GlideVerdict.Leader()) =
         service.onGesture(straightStroke(0), grid, GLIDE_KEY_WIDTH, verdict)
+
+    /**
+     * [swipe], with its reading certain to be in flight until the main looper
+     * next runs.
+     *
+     * `withContext` returns at once, with nothing posted, when its block is
+     * done before the caller gets to suspend. With no dictionary planted there
+     * is next to nothing to decode, so on a busy machine the reading could be
+     * in the field before [swipe] returned. Every thread of
+     * [Dispatchers.Default] is held until it has, so the caller has suspended
+     * by then, and what it gets back goes through the looper.
+     */
+    fun swipeInFlight(service: WMKeyboardService) {
+        val threads = Runtime.getRuntime().availableProcessors().coerceAtLeast(2)
+        val held = CountDownLatch(threads)
+        val release = CountDownLatch(1)
+        val scope = CoroutineScope(Dispatchers.Default)
+        try {
+            repeat(threads) {
+                scope.launch {
+                    held.countDown()
+                    release.await()
+                }
+            }
+            check(held.await(HOLD_WAIT_S, TimeUnit.SECONDS)) { "the decode threads could not be held" }
+            swipe(service)
+        } finally {
+            release.countDown()
+        }
+    }
+
+    /** How long [swipeInFlight] waits for work already on the decode threads. */
+    private const val HOLD_WAIT_S = 30L
 
     fun tap(service: WMKeyboardService, text: String) = service.onKey(Key(text))
 

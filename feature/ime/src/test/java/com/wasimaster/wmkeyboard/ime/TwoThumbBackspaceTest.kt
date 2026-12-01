@@ -7,6 +7,7 @@ import com.wasimaster.wmkeyboard.ime.TwoThumbKit.keyboard
 import com.wasimaster.wmkeyboard.ime.TwoThumbKit.plantDictionary
 import com.wasimaster.wmkeyboard.ime.TwoThumbKit.settings
 import com.wasimaster.wmkeyboard.ime.TwoThumbKit.swipe
+import com.wasimaster.wmkeyboard.ime.TwoThumbKit.swipeInFlight
 import com.wasimaster.wmkeyboard.ime.TwoThumbKit.tap
 import com.wasimaster.wmkeyboard.ime.ui.GlideVerdict
 import org.junit.Assert.assertEquals
@@ -33,7 +34,7 @@ class TwoThumbBackspaceTest {
     @Test
     fun `backspace before the first reading lands removes that swipe, not field text`() {
         val (service, editor) = keyboard(settings(), initial = "hi ")
-        swipe(service)
+        swipeInFlight(service)
         assertEquals("fixture: the decode is still in flight", "hi ", editor.text.toString())
         service.onKey(delete)
         drain(service)
@@ -48,7 +49,7 @@ class TwoThumbBackspaceTest {
         allUpPause(service)
         val before = editor.text.toString()
         assertEquals("fixture: the pause typed the first word and its space", "qy ", before)
-        swipe(service)
+        swipeInFlight(service)
         assertEquals("fixture: the second decode is still in flight", before, editor.text.toString())
         service.onKey(delete)
         drain(service)
@@ -70,7 +71,7 @@ class TwoThumbBackspaceTest {
     @Test
     fun `with it off, backspace before the first reading lands takes one letter of that reading`() {
         val (service, editor) = keyboard(settings(undo = false))
-        swipe(service)
+        swipeInFlight(service)
         assertEquals("fixture: the decode is still in flight", "", editor.text.toString())
         service.onKey(delete)
         drain(service)
