@@ -595,6 +595,7 @@
     <string name="import_sticker_editor_resumed_caption">The app opened the image that you made this sticker from, with your crop, your erasures and your border on it. Continue where you stopped. The sticker changes only after you save.</string>
     <string name="import_sticker_editor_original_caption">This is the image that you made the sticker from. The app kept it on this phone for edits like this one. Your crop, your erasures and your border are not in it. The sticker changes only after you save.</string>
     <string name="import_sticker_editor_crop_action">Crop</string>
+    <string name="import_sticker_editor_shape_label">Shape of the frame</string>
     <string name="import_sticker_editor_frame_hint">Drag an edge or a corner to change the frame. Drag in the frame to move it.</string>
     <string name="import_sticker_editor_erase_action">Erase</string>
     <string name="import_sticker_editor_restore_action">Restore</string>

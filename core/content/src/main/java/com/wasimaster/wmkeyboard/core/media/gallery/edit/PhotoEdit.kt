@@ -162,13 +162,32 @@ object CropMath {
 
     /**
      * [rect] after a drag of ([dx], [dy]) fractions on [handle], held inside
-     * the picture, no smaller than [MIN_SIDE], and of shape [ratio] when given.
+     * the picture, no smaller than [minWidth] by [minHeight], and of shape
+     * [ratio] when given.
+     *
+     * With a shape, a corner is dragged from the corner opposite it. A side is
+     * dragged from the side opposite it, and the frame grows evenly across
+     * that, sliding along once it meets the picture's edge. Where no frame of
+     * that shape and smallest size fits, the largest that does is used.
+     *
+     * The limits are applied one after the other and never with a `coerceIn`
+     * between two of them: rounding, or a narrow frame against an edge, can
+     * put the lower one above the upper one, and `coerceIn` throws on that.
      */
-    @Suppress("detekt.CyclomaticComplexMethod")
-    fun drag(rect: CropRect, handle: CropHandle, dx: Float, dy: Float, ratio: Float?, pictureRatio: Float): CropRect {
+    @Suppress("detekt.CyclomaticComplexMethod", "detekt.LongParameterList")
+    fun drag(
+        rect: CropRect,
+        handle: CropHandle,
+        dx: Float,
+        dy: Float,
+        ratio: Float?,
+        pictureRatio: Float,
+        minWidth: Float = MIN_SIDE,
+        minHeight: Float = MIN_SIDE,
+    ): CropRect {
         if (handle == CropHandle.MOVE) {
-            val mx = dx.coerceIn(-rect.left, 1f - rect.right)
-            val my = dy.coerceIn(-rect.top, 1f - rect.bottom)
+            val mx = min(max(dx, -rect.left), 1f - rect.right)
+            val my = min(max(dy, -rect.top), 1f - rect.bottom)
             return CropRect(rect.left + mx, rect.top + my, rect.right + mx, rect.bottom + my)
         }
         var l = rect.left
@@ -186,39 +205,39 @@ object CropMath {
             CropHandle.LEFT -> l += dx
             CropHandle.MOVE -> Unit
         }
-        l = l.coerceIn(0f, rect.right - MIN_SIDE)
-        r = r.coerceIn(rect.left + MIN_SIDE, 1f)
-        t = t.coerceIn(0f, rect.bottom - MIN_SIDE)
-        b = b.coerceIn(rect.top + MIN_SIDE, 1f)
+        l = max(0f, min(l, rect.right - minWidth))
+        r = min(1f, max(r, rect.left + minWidth))
+        t = max(0f, min(t, rect.bottom - minHeight))
+        b = min(1f, max(b, rect.top + minHeight))
         if (ratio == null) return CropRect(l, t, r, b)
-        // A fixed shape: the dragged side leads and the other follows, from
-        // the corner opposite the handle, then everything is pulled back
-        // inside the picture together.
         val fr = ratio / pictureRatio
         val anchorRight = handle in setOf(CropHandle.TOP_LEFT, CropHandle.LEFT, CropHandle.BOTTOM_LEFT)
         val anchorBottom = handle in setOf(CropHandle.TOP_LEFT, CropHandle.TOP, CropHandle.TOP_RIGHT)
-        var w = r - l
-        var h = b - t
-        when (handle) {
-            CropHandle.TOP, CropHandle.BOTTOM -> w = h * fr
-            CropHandle.LEFT, CropHandle.RIGHT -> h = w / fr
-            else -> if (w / fr > h) h = w / fr else w = h * fr
+        val sideX = handle == CropHandle.LEFT || handle == CropHandle.RIGHT
+        val sideY = handle == CropHandle.TOP || handle == CropHandle.BOTTOM
+        // The room from what the drag holds still; all of it across a side's drag.
+        val roomW = if (sideY) 1f else if (anchorRight) rect.right else 1f - rect.left
+        val roomH = if (sideX) 1f else if (anchorBottom) rect.bottom else 1f - rect.top
+        val widest = min(roomW, roomH * fr)
+        val narrowest = min(max(minWidth, minHeight * fr), widest)
+        val asked = when {
+            sideY -> (b - t) * fr
+            sideX -> r - l
+            else -> max(r - l, (b - t) * fr)
         }
-        val maxW = if (anchorRight) rect.right else 1f - rect.left
-        val maxH = if (anchorBottom) rect.bottom else 1f - rect.top
-        if (w > maxW) { w = maxW; h = w / fr }
-        if (h > maxH) { h = maxH; w = h * fr }
-        val cx = (rect.left + rect.right) / 2f
-        val nl = when (handle) {
-            CropHandle.TOP, CropHandle.BOTTOM -> (cx - w / 2f).coerceIn(0f, 1f - w)
-            else -> if (anchorRight) rect.right - w else rect.left
+        val w = max(narrowest, min(asked, widest))
+        val h = min(w / fr, roomH)
+        val nl = when {
+            sideY -> max(0f, min((rect.left + rect.right - w) / 2f, 1f - w))
+            anchorRight -> max(0f, rect.right - w)
+            else -> rect.left
         }
-        val cy = (rect.top + rect.bottom) / 2f
-        val nt = when (handle) {
-            CropHandle.LEFT, CropHandle.RIGHT -> (cy - h / 2f).coerceIn(0f, 1f - h)
-            else -> if (anchorBottom) rect.bottom - h else rect.top
+        val nt = when {
+            sideX -> max(0f, min((rect.top + rect.bottom - h) / 2f, 1f - h))
+            anchorBottom -> max(0f, rect.bottom - h)
+            else -> rect.top
         }
-        return CropRect(nl, nt, nl + w, nt + h)
+        return CropRect(nl, nt, min(1f, nl + w), min(1f, nt + h))
     }
 
     /**

@@ -1787,6 +1787,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
   - Entry points — Sticker packs › Create stickers, a pack's Create from a prompt, and the sparkle chip beside + in the keyboard's My stickers
 - **Sticker editor** `RARE` — Crop, background removal and border for one sticker, all on the 512×512 canvas.
   - Four modes `RARE` — Crop (drag/pinch, 6× max zoom), Erase, Restore, Border.
+    - Crop frame shapes: Free (the start each time), Original or Square, held while the frame is dragged and exact in whole pixels; the Crop tab's Undo covers picked shapes and the frame drags after them
     - Brush 8–96px with a preview ring — A ring the brush's size appears on mode switch or slider move and fades after 1.1s
     - Undo 12 strokes deep — One alpha snapshot per step; raster work only
     - Border 0–24px, white or black — Stamped from the subject's own alpha in a ring of up to 104 offsets behind it

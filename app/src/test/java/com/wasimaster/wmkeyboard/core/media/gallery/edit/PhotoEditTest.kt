@@ -86,6 +86,39 @@ class PhotoEditTest {
     }
 
     @Test
+    fun `a narrow frame against the right edge can still be dragged`() {
+        // A square in a 4:3 picture could be dragged narrower than MIN_SIDE.
+        // Beside the edge its limits then crossed, and the next drag threw.
+        val ratio = 4f / 3f
+        val narrow = CropRect(0.94f, 0.4f, 1f, 0.48f)
+        for (handle in CropHandle.entries) {
+            for (shape in listOf(null, 1f)) {
+                val r = CropMath.drag(narrow, handle, -0.01f, 0.01f, shape, ratio)
+                assertTrue("$handle $r", r.left >= 0f && r.top >= 0f && r.right <= 1f && r.bottom <= 1f)
+            }
+        }
+    }
+
+    @Test
+    fun `a fixed shape is no smaller than the smallest side either way`() {
+        val ratio = 4f / 3f
+        val start = CropMath.fit(1f, ratio)
+        for (handle in listOf(CropHandle.BOTTOM, CropHandle.RIGHT, CropHandle.BOTTOM_RIGHT)) {
+            val r = CropMath.drag(start, handle, -2f, -2f, 1f, ratio)
+            assertEquals("$handle", CropMath.MIN_SIDE, r.width, eps)
+            assertEquals("$handle", r.width * ratio, r.height, eps)
+        }
+    }
+
+    @Test
+    fun `dragging one side can grow a fixed shape to the whole picture`() {
+        // The other way across, it slides along the edge it meets.
+        val start = CropRect(0.6f, 0f, 1f, 0.4f)
+        assertRect(CropRect.FULL, CropMath.drag(start, CropHandle.BOTTOM, 0f, 1f, 1f, 1f))
+        assertRect(CropRect.FULL, CropMath.drag(start, CropHandle.LEFT, -1f, 0f, 1f, 1f))
+    }
+
+    @Test
     fun `moving the window stops at the picture's edge`() {
         val r = CropMath.drag(CropRect(0.2f, 0.2f, 0.6f, 0.6f), CropHandle.MOVE, 0.9f, -0.9f, null, 1f)
         assertRect(CropRect(0.6f, 0f, 1f, 0.4f), r)

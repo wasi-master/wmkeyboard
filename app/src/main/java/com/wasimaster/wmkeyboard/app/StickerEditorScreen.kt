@@ -72,10 +72,14 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.wasimaster.wmkeyboard.R
+import com.wasimaster.wmkeyboard.core.media.gallery.edit.CropAspect
+import com.wasimaster.wmkeyboard.core.media.gallery.edit.CropHandle
+import com.wasimaster.wmkeyboard.core.media.gallery.edit.CropRect as CropWindow
 import com.wasimaster.wmkeyboard.core.mlkit.MlKitInit
 import com.wasimaster.wmkeyboard.core.stickers.OutlineSpec
 import com.wasimaster.wmkeyboard.core.stickers.ProcessedSticker
 import com.wasimaster.wmkeyboard.core.stickers.StickerAddResult
+import com.wasimaster.wmkeyboard.core.stickers.StickerCrop
 import com.wasimaster.wmkeyboard.core.stickers.StickerEditState
 import com.wasimaster.wmkeyboard.core.stickers.StickerImage
 import com.wasimaster.wmkeyboard.core.stickers.StickerOutline
@@ -84,6 +88,7 @@ import com.wasimaster.wmkeyboard.core.stickers.SubjectCutout
 import com.wasimaster.wmkeyboard.core.upscale.UpscaleKind
 import com.wasimaster.wmkeyboard.core.upscale.Upscaler
 import java.io.ByteArrayOutputStream
+import kotlin.math.abs
 import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
@@ -234,6 +239,8 @@ private class CanvasDissolve {
  * The mask is a bitmap and not a list of strokes because it has two authors —
  * the brush and the segmenter — and they have to compose. Undo covers raster
  * work only: the border is a parameter, so putting it back is its own undo.
+ * The crop step has steps of its own, from the first shape picked for its
+ * frame (see [EditorState.pickShape]).
  *
  * Within a session an edit is destructive: the crop is baked into [base] and a
  * second one throws the mask away, which is why it asks first and why an empty
@@ -544,7 +551,14 @@ internal fun StickerEditorScreen(request: StickerEditRequest, onDone: () -> Unit
     ) { panel ->
         Column {
             when (panel) {
-                ToolPanel.CROP -> CaptionText(stringResource(R.string.import_sticker_editor_frame_hint))
+                ToolPanel.CROP -> {
+                    // Still drawn for a moment once the crop step closes, with
+                    // the crop already made.
+                    CropShapeChoice(state.shape, Modifier.padding(horizontal = 16.dp)) {
+                        if (mode == EditorMode.CROP) state.pickShape(it)
+                    }
+                    CaptionText(stringResource(R.string.import_sticker_editor_frame_hint))
+                }
                 ToolPanel.BRUSH -> {
                     SliderRow(
                         title = R.string.import_sticker_editor_brush_size_label,
@@ -644,8 +658,15 @@ internal fun StickerEditorScreen(request: StickerEditRequest, onDone: () -> Unit
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         OutlinedButton(
-            onClick = { dissolving { state.undo() } },
-            enabled = state.undoDepth > 0 && busy == null,
+            onClick = {
+                if (mode == EditorMode.CROP && state.frameDepth > 0) {
+                    state.undoFrame()
+                } else {
+                    dissolving { state.undo() }
+                }
+            },
+            enabled = busy == null &&
+                (state.undoDepth > 0 || (mode == EditorMode.CROP && state.frameDepth > 0)),
         ) { Text(stringResource(R.string.import_sticker_editor_undo_action)) }
         Spacer(Modifier.fillMaxWidth().weight(1f))
         TextButton(onClick = onDone) { Text(stringResource(CommonR.string.common_cancel)) }
@@ -693,11 +714,11 @@ private fun upscaleFactorFor(width: Int, height: Int): Int {
 private const val UPSCALE_X4_EDGE = 256
 private const val UPSCALE_MAX_EDGE = 640
 
+/** A frame whose edges each moved less than this, in source pixels, was not dragged. */
+private const val STILL_PX = 0.1f
+
 /** How far outside the crop frame, in dp, a touch still takes hold of an edge. */
 private const val CROP_GRAB_DP = 24
-
-/** The smallest crop, in source pixels: a few pixels is not a sticker. */
-private const val MIN_CROP_PX = 32f
 
 /**
  * Where a [width] × [height] picture sits in [box]: as large as fits whole,
@@ -717,6 +738,20 @@ private fun fitInto(box: IntSize, width: Int, height: Int): CropRect {
 /** Which sides of the crop frame a drag holds. None of them means it moves the frame. */
 private class CropGrip(val left: Boolean, val top: Boolean, val right: Boolean, val bottom: Boolean) {
     val moves: Boolean get() = !left && !top && !right && !bottom
+
+    /** The same hold, as the crop maths the gallery's editor uses names it. */
+    val handle: CropHandle
+        get() = when {
+            left && top -> CropHandle.TOP_LEFT
+            right && top -> CropHandle.TOP_RIGHT
+            left && bottom -> CropHandle.BOTTOM_LEFT
+            right && bottom -> CropHandle.BOTTOM_RIGHT
+            left -> CropHandle.LEFT
+            right -> CropHandle.RIGHT
+            top -> CropHandle.TOP
+            bottom -> CropHandle.BOTTOM
+            else -> CropHandle.MOVE
+        }
 }
 
 /**
@@ -742,7 +777,7 @@ private fun gripAt(frame: CropRect, at: Offset, reach: Float): CropGrip? {
     return if (grip.moves && !frame.contains(at)) null else grip
 }
 
-/** [crop] after a drag of [delta] source pixels on [grip], kept inside the picture. */
+/** [crop] after a drag of [delta] source pixels on [grip], of any shape, kept inside the picture. */
 private fun dragged(crop: CropRect, grip: CropGrip, delta: Offset, width: Float, height: Float): CropRect {
     if (grip.moves) {
         return crop.translate(
@@ -750,14 +785,24 @@ private fun dragged(crop: CropRect, grip: CropGrip, delta: Offset, width: Float,
             delta.y.coerceIn(-crop.top, height - crop.bottom),
         )
     }
-    val smallest = min(MIN_CROP_PX, min(width, height))
+    val smallest = min(StickerCrop.MIN_SIDE_PX, min(width, height))
+    // One limit at a time: a frame a rounding under the smallest, against an
+    // edge, has them the wrong way round, and coerceIn throws on that.
     return CropRect(
-        left = if (grip.left) (crop.left + delta.x).coerceIn(0f, crop.right - smallest) else crop.left,
-        top = if (grip.top) (crop.top + delta.y).coerceIn(0f, crop.bottom - smallest) else crop.top,
-        right = if (grip.right) (crop.right + delta.x).coerceIn(crop.left + smallest, width) else crop.right,
-        bottom = if (grip.bottom) (crop.bottom + delta.y).coerceIn(crop.top + smallest, height) else crop.bottom,
+        left = if (grip.left) (crop.left + delta.x).coerceAtMost(crop.right - smallest).coerceAtLeast(0f) else crop.left,
+        top = if (grip.top) (crop.top + delta.y).coerceAtMost(crop.bottom - smallest).coerceAtLeast(0f) else crop.top,
+        right = if (grip.right) (crop.right + delta.x).coerceAtLeast(crop.left + smallest).coerceAtMost(width) else crop.right,
+        bottom = if (grip.bottom) (crop.bottom + delta.y).coerceAtLeast(crop.top + smallest).coerceAtMost(height) else crop.bottom,
     )
 }
+
+/** This frame, in pixels of a [width] by [height] picture, as the fractions of it the crop maths is in. */
+private fun CropRect.asWindow(width: Int, height: Int) =
+    CropWindow(left / width, top / height, right / width, bottom / height)
+
+/** The other way from [asWindow]. */
+private fun CropWindow.asFrame(width: Int, height: Int) =
+    CropRect(left * width, top * height, right * width, bottom * height)
 
 /** [crop], in source pixels, where it is drawn over a picture shown at [shown]. */
 private fun CropRect.onScreen(shown: CropRect, scale: Float) = CropRect(
@@ -770,12 +815,14 @@ private fun CropRect.onScreen(shown: CropRect, scale: Float) = CropRect(
 /**
  * The crop step: the whole picture, with a frame over it whose edges and
  * corners drag. The frame takes any shape, because the sticker does: what is
- * inside it is kept, in its own proportions.
+ * inside it is kept, in its own proportions. Once a shape is picked
+ * ([EditorState.shape]) the frame keeps it through every drag.
  */
 @Composable
 private fun CropCanvas(state: EditorState, active: Boolean) {
     val source = state.source
     val image = remember(source) { source.asImageBitmap() }
+    val shape = state.shape
     val reach = with(LocalDensity.current) { CROP_GRAB_DP.dp.toPx() }
 
     Box(
@@ -789,7 +836,8 @@ private fun CropCanvas(state: EditorState, active: Boolean) {
                     // Taken on the Initial pass, like the brush: the screen
                     // scrolls, and a drag on the frame must not scroll it. A
                     // touch away from the frame is left for the page.
-                    Modifier.pointerInput(source, reach) {
+                    // A new shape ends a drag under way, which was the old one's.
+                    Modifier.pointerInput(source, reach, shape) {
                         awaitEachGesture {
                             val down = awaitFirstDown(
                                 requireUnconsumed = false,
@@ -801,6 +849,7 @@ private fun CropCanvas(state: EditorState, active: Boolean) {
                             val grip = gripAt(state.crop.onScreen(shown, scale), down.position, reach)
                                 ?: return@awaitEachGesture
                             down.consume()
+                            val from = state.crop
                             var last = down.position
                             while (true) {
                                 val event = awaitPointerEvent(PointerEventPass.Initial)
@@ -811,15 +860,33 @@ private fun CropCanvas(state: EditorState, active: Boolean) {
                                 }
                                 val delta = (change.position - last) / scale
                                 last = change.position
-                                state.crop = dragged(
-                                    state.crop,
-                                    grip,
-                                    delta,
-                                    source.width.toFloat(),
-                                    source.height.toFloat(),
-                                )
+                                state.crop = if (shape == CropAspect.FREE) {
+                                    dragged(
+                                        state.crop,
+                                        grip,
+                                        delta,
+                                        source.width.toFloat(),
+                                        source.height.toFloat(),
+                                    )
+                                } else {
+                                    // From where the drag began, not a step at a
+                                    // time: a corner follows the longer of its two
+                                    // directions, and every wobble of the finger
+                                    // would grow the frame a little.
+                                    val moved = change.position - down.position
+                                    StickerCrop.dragged(
+                                        from.asWindow(source.width, source.height),
+                                        grip.handle,
+                                        moved.x / shown.width,
+                                        moved.y / shown.height,
+                                        shape,
+                                        source.width,
+                                        source.height,
+                                    ).asFrame(source.width, source.height)
+                                }
                                 change.consume()
                             }
+                            state.frameDragged(from)
                         }
                     }
                 },
@@ -995,6 +1062,20 @@ private class EditorState(
     /** The part of [source] to keep, in its pixels. The crop step moves it. */
     var crop by mutableStateOf(CropRect(0f, 0f, source.width.toFloat(), source.height.toFloat()))
 
+    /**
+     * The shape [crop] is held to (#1657). Free each time the editor opens and
+     * not kept with the edit, so a kept crop comes back exactly as it was, and
+     * lives and dies with [crop]: a shape without its frame would be wrong.
+     */
+    var shape by mutableStateOf(CropAspect.FREE)
+        private set
+
+    /** How many steps the crop step's Undo has: shapes picked, and frames dragged since the first. */
+    var frameDepth by mutableIntStateOf(0)
+        private set
+
+    private val frameSteps = ArrayDeque<Pair<CropRect, CropAspect>>()
+
     /** The cropped picture, pixel for pixel out of [source]. */
     var base: Bitmap
         private set
@@ -1097,8 +1178,49 @@ private class EditorState(
         applyCrop()
     }
 
-    /** [crop] in whole source pixels, never empty. */
+    /** Holds the frame to [next] from here on, fitting it to that shape now; one step of Undo. */
+    fun pickShape(next: CropAspect) {
+        if (next == shape) return
+        pushFrame(crop)
+        if (next != CropAspect.FREE) {
+            crop = StickerCrop.shaped(crop.asWindow(source.width, source.height), next, source.width, source.height)
+                .asFrame(source.width, source.height)
+        }
+        shape = next
+    }
+
+    /**
+     * The frame was dragged here from [from]. A step of Undo once a shape has
+     * been picked; until then the crop step keeps no steps, as before shapes.
+     */
+    fun frameDragged(from: CropRect) {
+        if (shape == CropAspect.FREE && frameSteps.isEmpty()) return
+        // A tap on the frame moves it by a rounding, which is no step.
+        val still = abs(from.left - crop.left) < STILL_PX && abs(from.top - crop.top) < STILL_PX &&
+            abs(from.right - crop.right) < STILL_PX && abs(from.bottom - crop.bottom) < STILL_PX
+        if (!still) pushFrame(from)
+    }
+
+    private fun pushFrame(from: CropRect) {
+        frameSteps.addLast(from to shape)
+        if (frameSteps.size > UNDO_DEPTH) frameSteps.removeFirst()
+        frameDepth = frameSteps.size
+    }
+
+    /** Puts back the frame, and the shape it was held to, from before the last step. */
+    fun undoFrame() {
+        val (frame, held) = frameSteps.removeLastOrNull() ?: return
+        frameDepth = frameSteps.size
+        crop = frame
+        shape = held
+    }
+
+    /** [crop] in whole source pixels, never empty; exactly its shape when it is held to one. */
     private fun cropRect(): Rect {
+        if (shape != CropAspect.FREE) {
+            val kept = StickerCrop.pixels(crop.asWindow(source.width, source.height), shape, source.width, source.height)
+            return Rect(kept.left, kept.top, kept.left + kept.width, kept.top + kept.height)
+        }
         val left = crop.left.roundToInt().coerceIn(0, source.width - 1)
         val top = crop.top.roundToInt().coerceIn(0, source.height - 1)
         return Rect(
@@ -1206,6 +1328,10 @@ private class EditorState(
         undo.clear()
         undoDepth = 0
         source = up
+        // The frame's steps and its shape were the old picture's.
+        frameSteps.clear()
+        frameDepth = 0
+        shape = CropAspect.FREE
         crop = CropRect(0f, 0f, up.width.toFloat(), up.height.toFloat())
         croppedFrom = Rect(0, 0, up.width, up.height)
         base = up.copy(Bitmap.Config.ARGB_8888, true)
