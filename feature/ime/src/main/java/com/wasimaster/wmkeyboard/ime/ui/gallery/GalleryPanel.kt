@@ -231,7 +231,7 @@ internal fun GalleryPanel(
                 FallbackCard(ui.askFallback, act, Modifier.align(Alignment.Center))
             }
 
-            ui.viewer?.let { GalleryViewer(ui, it, act) }
+            ui.viewer?.let { GalleryViewer(ui, it, showPath = !state.deviceLocked, act = act) }
             ui.editor?.let { GalleryEditor(state, ui, it, callbacks) }
 
             // Over the viewer and the editor too, which say "saved" as well;
@@ -554,6 +554,7 @@ private fun noticeText(n: GalleryNotice): String = when (n.kind) {
     GalleryNotice.Kind.NOT_ACCEPTED -> stringResource(R.string.ime_gallery_notice_not_accepted)
     GalleryNotice.Kind.SHARED -> pluralStringResource(R.plurals.ime_gallery_notice_shared, n.count, n.count)
     GalleryNotice.Kind.COPIED -> pluralStringResource(R.plurals.ime_gallery_notice_copied, n.count, n.count)
+    GalleryNotice.Kind.PATH_COPIED -> stringResource(R.string.ime_files_notice_path_copied)
     GalleryNotice.Kind.SAVED -> pluralStringResource(R.plurals.ime_gallery_notice_saved, n.count, n.count)
     GalleryNotice.Kind.FAILED -> pluralStringResource(R.plurals.ime_gallery_notice_failed, n.count, n.count)
     GalleryNotice.Kind.SENT -> pluralStringResource(R.plurals.ime_gallery_notice_sent, n.count, n.count)

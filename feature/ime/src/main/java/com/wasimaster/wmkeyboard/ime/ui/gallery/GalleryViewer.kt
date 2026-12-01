@@ -27,7 +27,9 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -35,9 +37,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -51,6 +55,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -68,24 +73,29 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Pause
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.PlayArrow
 import com.wasimaster.wmkeyboard.core.media.gallery.GalleryItem
 import com.wasimaster.wmkeyboard.core.media.gallery.GalleryKind
+import com.wasimaster.wmkeyboard.core.media.gallery.GalleryPath
 import com.wasimaster.wmkeyboard.ime.R
 import com.wasimaster.wmkeyboard.ime.gallery.GalleryAction
 import com.wasimaster.wmkeyboard.ime.gallery.GalleryUi
 import com.wasimaster.wmkeyboard.ime.gallery.SendMode
 import com.wasimaster.wmkeyboard.ime.gallery.ViewerUi
+import com.wasimaster.wmkeyboard.ime.ui.FilePathLine
 import com.wasimaster.wmkeyboard.ime.ui.LocalKbTheme
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlin.math.abs
 
 /**
  * A photo or video full size, at the sheet's full height: swipe between
  * them, pinch or double-tap to zoom, drag down to put it away. The bars over
  * it pick it, open it in the editor, and send; a tap on the picture hides
- * them for an unobstructed look.
+ * them for an unobstructed look. [showPath] is off on the lock screen, where
+ * the details leave out the path.
  */
 @Composable
-internal fun GalleryViewer(ui: GalleryUi, viewer: ViewerUi, act: (GalleryAction) -> Unit) {
+internal fun GalleryViewer(ui: GalleryUi, viewer: ViewerUi, showPath: Boolean, act: (GalleryAction) -> Unit) {
     val items = ui.viewerItems
     if (items.isEmpty()) {
         LaunchedEffect(Unit) { act(GalleryAction.CloseViewer) }
@@ -211,7 +221,7 @@ internal fun GalleryViewer(ui: GalleryUi, viewer: ViewerUi, act: (GalleryAction)
                 }
             }
         }
-        if (viewer.infoOpen) InfoCard(item, Modifier.align(Alignment.Center)) { act(GalleryAction.ViewerInfo) }
+        if (viewer.infoOpen) InfoCard(item, showPath, act, Modifier.align(Alignment.Center)) { act(GalleryAction.ViewerInfo) }
         ui.confirmDelete?.let { DeleteWarning(ui.deleting, act, Modifier.align(Alignment.Center)) }
     }
 }
@@ -537,13 +547,23 @@ private fun VideoPage(item: GalleryItem, current: Boolean, muted: Boolean, onTap
 
 /** What is known about the picture, and what will and will not travel with it. */
 @Composable
-private fun InfoCard(item: GalleryItem, modifier: Modifier, onDismiss: () -> Unit) {
+private fun InfoCard(
+    item: GalleryItem,
+    showPath: Boolean,
+    act: (GalleryAction) -> Unit,
+    modifier: Modifier,
+    onDismiss: () -> Unit,
+) {
+    // A long path in a short keyboard is taller than the card can be. It scrolls
+    // only then, so a drag down on a card that fits still puts the viewer away.
+    val scroll = rememberScrollState()
     Column(
         modifier
             .padding(24.dp)
             .clip(RoundedCornerShape(16.dp))
             .background(Color.Black.copy(alpha = 0.82f))
             .clickable(onClick = onDismiss)
+            .verticalScroll(scroll, enabled = scroll.canScrollForward || scroll.canScrollBackward)
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
@@ -553,9 +573,31 @@ private fun InfoCard(item: GalleryItem, modifier: Modifier, onDismiss: () -> Uni
         if (item.size > 0) InfoLine(R.string.ime_gallery_info_bytes, sizeText(item.size))
         if (item.isVideo && item.durationMs > 0) InfoLine(R.string.ime_gallery_info_length, durationText(item.durationMs))
         if (item.bucketName.isNotBlank()) InfoLine(R.string.ime_gallery_info_album, item.bucketName)
+        if (showPath) key(item.id, item.modifiedSec) { InfoPath(item, act, onDismiss) }
         Spacer(Modifier.height(4.dp))
         Text(stringResource(R.string.ime_gallery_info_privacy), color = OnPhoto.copy(alpha = 0.75f), fontSize = 11.sp)
     }
+}
+
+/**
+ * [item]'s full path, once it has been looked up; nothing when it isn't known
+ * (#1658). Called under a key of the item, so a swipe to the next one never
+ * shows it the last one's path.
+ */
+@Composable
+private fun InfoPath(item: GalleryItem, act: (GalleryAction) -> Unit, onDismiss: () -> Unit) {
+    val context = LocalContext.current.applicationContext
+    val found by produceState<String?>(null) {
+        value = withContext(Dispatchers.IO) { GalleryPath.of(context, item) }
+    }
+    val path = found ?: return
+    FilePathLine(
+        path,
+        labelColor = OnPhoto.copy(alpha = 0.7f),
+        color = OnPhoto,
+        onTap = onDismiss,
+        onCopy = { act(GalleryAction.CopyPath(path)) },
+    )
 }
 
 @Composable

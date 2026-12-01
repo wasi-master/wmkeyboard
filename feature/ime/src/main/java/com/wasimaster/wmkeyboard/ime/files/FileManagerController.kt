@@ -34,7 +34,7 @@ import com.wasimaster.wmkeyboard.core.files.FileStore
 import com.wasimaster.wmkeyboard.core.files.FileTree
 import com.wasimaster.wmkeyboard.core.files.FileTrees
 import com.wasimaster.wmkeyboard.core.media.gallery.MediaPrep
-import com.wasimaster.wmkeyboard.ime.ClipboardWriteGate
+import com.wasimaster.wmkeyboard.ime.KeyboardClipboard
 import com.wasimaster.wmkeyboard.ime.PanelMode
 import com.wasimaster.wmkeyboard.ime.kdeconnect.KdeConnectHub
 import kotlinx.coroutines.CoroutineScope
@@ -1284,8 +1284,9 @@ internal class FileManagerController(
         notice(FileNotice.Kind.PATH_COPIED)
     }
 
+    /** Like every other copy on the keyboard: kept off the system clipboard while copies are private. */
     private fun copyToClipboard(text: String) {
-        ClipboardWriteGate.writeText(app, text, label = null)
+        KeyboardClipboard.copy(app, text)
     }
 
     /** The name, the path or a text file's words into the field. Never into a password field. */

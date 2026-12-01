@@ -723,6 +723,8 @@ internal fun SelectableText(
      */
     decorations: (androidx.compose.ui.graphics.drawscope.DrawScope.(TextLayoutResult) -> Unit)? = null,
     onShowWhole: (() -> Unit)? = null,
+    /** Whether the bar offers Insert. Off for a file's path, which is never typed into a password box. */
+    insert: Boolean = true,
 ) {
     val text = styled.text
     val kb = LocalKbTheme.current
@@ -809,7 +811,7 @@ internal fun SelectableText(
     val allLabel = stringResource(CommonR.string.common_select_all)
     val quoteLabel = stringResource(R.string.ime_selection_quote)
     val partial = onShowWhole != null
-    val actions = remember(selected, tools, ask, text, quote, partial) {
+    val actions = remember(selected, tools, ask, text, quote, partial, insert) {
         if (selected.isEmpty()) return@remember emptyList()
         buildList {
             if (tools.askAi && ask != null) {
@@ -827,7 +829,9 @@ internal fun SelectableText(
                 )
             }
             add(SelectionBarAction(copyLabel) { selection = null; tools.onAiChat(AiChatAction.Copy(selected)) })
-            add(SelectionBarAction(insertLabel) { selection = null; tools.onAiChat(AiChatAction.Insert(selected, raw = true)) })
+            if (insert) {
+                add(SelectionBarAction(insertLabel) { selection = null; tools.onAiChat(AiChatAction.Insert(selected, raw = true)) })
+            }
             if (quote != null) {
                 add(SelectionBarAction(quoteLabel) { selection = null; tools.onAiChat(AiChatAction.Insert(quote(selected), raw = true)) })
             }

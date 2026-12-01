@@ -43,6 +43,7 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Tag
 import com.wasimaster.wmkeyboard.ime.R
 import com.wasimaster.wmkeyboard.ime.files.FileAction
 import com.wasimaster.wmkeyboard.ime.files.InfoUi
+import com.wasimaster.wmkeyboard.ime.ui.FilePathLine
 import com.wasimaster.wmkeyboard.ime.ui.LocalKbTheme
 import com.wasimaster.wmkeyboard.ime.ui.ToolPanelChip
 import com.wasimaster.wmkeyboard.ime.ui.cardShape
@@ -94,13 +95,25 @@ private fun FileFacts(info: InfoUi, act: (FileAction) -> Unit) {
                 fontSize = 12.sp,
             )
         }
-        Fact(stringResource(R.string.ime_files_info_location), info.location) {
-            Icon(
-                Icons.Outlined.Link,
-                contentDescription = stringResource(R.string.ime_files_copy_path),
-                tint = kb.accent,
-                modifier = Modifier.size(30.dp).clip(RoundedCornerShape(50)).clickable { act(FileAction.CopyPath) }.padding(6.dp),
+        val path = info.fullPath
+        if (path != null) {
+            Fact(stringResource(R.string.ime_files_info_location), info.location)
+            FilePathLine(
+                path,
+                labelColor = kb.secondaryText,
+                color = kb.suggestionText,
+                modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
+                onCopy = { act(FileAction.CopyPath) },
             )
+        } else {
+            Fact(stringResource(R.string.ime_files_info_location), info.location) {
+                Icon(
+                    Icons.Outlined.Link,
+                    contentDescription = stringResource(R.string.ime_files_copy_path),
+                    tint = kb.accent,
+                    modifier = Modifier.size(30.dp).clip(RoundedCornerShape(50)).clickable { act(FileAction.CopyPath) }.padding(6.dp),
+                )
+            }
         }
         if (entry.modifiedMs > 0) Fact(stringResource(R.string.ime_files_info_modified), when_(context, entry.modifiedMs))
         Fact(stringResource(R.string.ime_files_info_size), stringResource(R.string.ime_files_info_bytes, "%,d".format(entry.size)))
@@ -171,6 +184,16 @@ private fun FolderInfo(info: InfoUi, act: (FileAction) -> Unit) {
                     Text(info.entry.name, color = kb.suggestionText, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 2)
                     Text(info.location, color = kb.secondaryText, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
+            }
+            // Copied by Copy path, along the bottom.
+            info.fullPath?.let {
+                FilePathLine(
+                    it,
+                    labelColor = kb.secondaryText,
+                    color = kb.suggestionText,
+                    modifier = Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, bottom = 12.dp),
+                    onCopy = null,
+                )
             }
             Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 StatTile(

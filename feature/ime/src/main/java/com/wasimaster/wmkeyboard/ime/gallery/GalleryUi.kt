@@ -286,6 +286,9 @@ data class GalleryNotice(val kind: Kind, val count: Int = 0) {
         NOT_ACCEPTED,
         SHARED,
         COPIED,
+
+        /** The path in the details is copied (#1658). */
+        PATH_COPIED,
         SAVED,
         FAILED,
         SENT,
@@ -437,6 +440,9 @@ sealed interface GalleryAction {
     data object ViewerChrome : GalleryAction
     data object ViewerMute : GalleryAction
     data object ViewerInfo : GalleryAction
+
+    /** The button beside the path in the viewer's details (#1658). */
+    data class CopyPath(val path: String) : GalleryAction
 
     /** The viewer's delete button on a server picture (#1366): the warning comes up. */
     data class AskDeleteRemote(val item: GalleryItem) : GalleryAction

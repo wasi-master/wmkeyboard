@@ -303,6 +303,7 @@
     <string name="ime_files_kind_other">File</string>
 
     <string name="ime_files_info_location">Location</string>
+    <string name="ime_files_info_path">Path</string>
     <string name="ime_files_info_modified">Changed</string>
     <string name="ime_files_info_size">Size</string>
     <string name="ime_files_info_bytes">%s bytes</string>

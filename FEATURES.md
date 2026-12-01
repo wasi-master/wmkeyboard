@@ -2063,6 +2063,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
   - Immich — the server searches names itself (`POST /search/metadata`, one phrase, case and accents ignored), a page at a time
   - Beside search by meaning — "What it shows" / "File name" chips where both work; What it shows until the other is picked
   - Typed in the keyboard's own box — nothing learned, nothing sent to the app's field
+- **Gallery: full path in Details** `uncommon`: copyable and selectable; shown only for a library file whose MediaStore row agrees with the storage, never for a picked or Immich picture
 - **Gallery photo editor: Upscale** `RARE` — The editor's seventh tool redraws a photo ×2 or ×4 on the phone (waifu2x UpConv7, a photo network and a drawing-and-text network; a PNG starts on the drawing one).
   - Offered up to 4,096 px out — ×2 for photos up to 2,048 px on the long side, ×4 up to 1,024
   - An undoable edit step — PhotoEdit.upscale names the copy; the rest of the edit is in fractions, so crops, drawings and text land where they were
@@ -2344,6 +2345,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
   - Opens from the gallery's Files and Browse all, Send files' Files, the AI chat's image and file picks, KDE Connect's Files…, and the QR, text scanner and camera picture buttons; returns to the tool that asked
   - Places (Recent, volumes, shortcuts), breadcrumb, name search, sort, hidden files, multi-select across folders, filtered to what the tool takes; Android's picker a button away for Drive and the like
   - Rename, copy, move, new folder and a confirmed permanent delete; Built-in file manager under Tools turns it off; never over the lock screen
+  - Properties shows the full path of a local file or folder, selectable and copyable; documents, servers and clouds show only their location
 - **Send files** (#729) `RARE` — Files to anyone as an end-to-end encrypted link through a Send instance (the Firefox Send fork), or straight to a device nearby; links received too
   - Link mode — Pick from four sources (document picker, the Gallery tool, the clipboard, the field's text as a .txt), set expiry and download limit from the instance's own `/config`, add or generate a password, upload with one progress ring (encryption streams through the upload)
     - Send protocol client in `:core:send` — HKDF/PBKDF2 keys, RFC 8188 aes128gcm records, encrypted metadata envelope, WebSocket upload, nonce-signed metadata/download, owner calls (delete, download limit, info); JVM-tested against the RFC vectors and a mock server

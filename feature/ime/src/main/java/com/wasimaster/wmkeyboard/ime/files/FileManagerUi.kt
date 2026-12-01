@@ -277,7 +277,7 @@ data class PreviewChoice(val key: String, val label: String?) {
 data class InfoUi(
     val entry: FileEntry,
     val kind: FileKind,
-    /** The path a person reads: the breadcrumb for a document, the real path for a file. */
+    /** Where it is, as a person reads it: the breadcrumb for a document, the folders down to it for a file. */
     val location: String,
     val facts: FileDetails.Facts = FileDetails.Facts(),
     val tally: FileInfo.Tally? = null,
@@ -287,7 +287,10 @@ data class InfoUi(
     val pinned: Boolean = false,
     /** The details below the tiles of a folder's card are showing. */
     val details: Boolean = false,
-)
+) {
+    /** The full path, shown beside [location]; null for what has none. */
+    val fullPath: String? get() = localPath(entry.path)
+}
 
 data class FileNotice(val kind: Kind, val count: Int = 0, val text: String = "") {
     enum class Kind {
@@ -323,6 +326,13 @@ fun folderCrumbs(view: FileView.Folder, volumes: List<FileVolume>): List<FileCru
 /** Where [path] is, as a person reads it: `Phone / DCIM / Camera`, with the volume's own name. */
 fun readablePath(path: String, volumes: List<FileVolume>, trail: List<FileCrumb> = emptyList()): String =
     (trail.ifEmpty { fileCrumbs(path, volumes) }).joinToString(" / ") { it.label }
+
+/**
+ * [path] when it is a place in the phone's storage, a card's or a drive's. Null
+ * for a document, or a file on a server or in a cloud: those are named by an
+ * address of their own and have no path (#1658).
+ */
+fun localPath(path: String): String? = path.takeIf { it.startsWith('/') }
 
 enum class FilesTextField { SEARCH, RENAME, NEW_FOLDER, ZIP_NAME }
 

@@ -35,6 +35,7 @@ import com.wasimaster.wmkeyboard.core.settings.GallerySettings
 import com.wasimaster.wmkeyboard.core.upscale.UpscaleKind
 import com.wasimaster.wmkeyboard.core.upscale.Upscaler
 import com.wasimaster.wmkeyboard.ime.ClipboardWriteGate
+import com.wasimaster.wmkeyboard.ime.KeyboardClipboard
 import com.wasimaster.wmkeyboard.ime.files.FilePickRequest
 import com.wasimaster.wmkeyboard.ime.files.FilePicks
 import com.wasimaster.wmkeyboard.ime.ui.gallery.trimGalleryImageMemory
@@ -751,6 +752,12 @@ internal class GalleryController(
             GalleryAction.ViewerChrome -> _state.update { s -> s.copy(viewer = s.viewer?.let { v -> v.copy(chrome = !v.chrome) }) }
             GalleryAction.ViewerMute -> _state.update { s -> s.copy(viewer = s.viewer?.let { v -> v.copy(muted = !v.muted) }) }
             GalleryAction.ViewerInfo -> _state.update { s -> s.copy(viewer = s.viewer?.let { v -> v.copy(infoOpen = !v.infoOpen) }) }
+            is GalleryAction.CopyPath -> {
+                host.haptic()
+                // Kept off the system clipboard while copies are private, like any other text.
+                KeyboardClipboard.copy(app, action.path)
+                notice(GalleryNotice.Kind.PATH_COPIED)
+            }
             GalleryAction.CloseViewer -> {
                 endTextIfAny()
                 _state.update { it.copy(viewer = null, confirmDelete = null) }
