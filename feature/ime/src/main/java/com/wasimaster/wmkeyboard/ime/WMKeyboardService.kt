@@ -2853,7 +2853,7 @@ open class WMKeyboardService : InputMethodService() {
     private var recentWordsValid = false
 
     /**
-     * Text a pattern expansion was just taken back from, so the space that
+     * Text a snippet's expansion was just taken back from, so the space that
      * re-commits the restored word does not expand it straight back. Same
      * one-shot shape as [smartMutedAfter]; any typed character clears it.
      */
@@ -25615,7 +25615,9 @@ open class WMKeyboardService : InputMethodService() {
             // A trigger that asks first has already put its chip on the strip
             // (see [refreshSnippetOffer]); the word it matched commits as
             // ordinary text, and the offer goes with it.
-            val snippet = snippetStore.matchTrigger(trigger)?.takeIf { !snippetStore.offers(it) }
+            // Nor does one a backspace just put back.
+            val snippet = snippetStore.matchTrigger(trigger)
+                ?.takeIf { !snippetStore.offers(it) && trigger != patternMutedAfter }
             if (snippet != null) {
                 val expanded = SnippetStore.expandWithCursor(
                     snippet.text,
@@ -25626,7 +25628,9 @@ open class WMKeyboardService : InputMethodService() {
                 commitSplitAtCaret(ic, expanded.text, expanded.cursorOffset)
                 afterSnippetExpansion(
                     inserted = expanded.text,
-                    original = null,
+                    // One backspace puts it back, as it does after every other
+                    // kind of trigger (#1662).
+                    original = trigger,
                     caretParked = expanded.cursorOffset < expanded.text.length,
                 )
                 publishSwapSet(
@@ -25634,7 +25638,7 @@ open class WMKeyboardService : InputMethodService() {
                     typed = trigger,
                     inserted = expanded.text,
                     insertedCaret = expanded.cursorOffset,
-                    original = null,
+                    original = trigger,
                 )
                 return true
             }
@@ -41575,9 +41579,9 @@ open class WMKeyboardService : InputMethodService() {
      * chip, expands outright for the same reason: a stroke's reading is
      * committed, not offered, and the shortcut is what the stroke read.
      *
-     * Revertible to [word] with one backspace, which the typed plain trigger
-     * is not. A stroke is a guess in a way a typed word is not, and "I meant
-     * the word" has to be one key away.
+     * Revertible to [word] with one backspace, like a typed trigger. A stroke
+     * is a guess in a way a typed word is not, and "I meant the word" has to
+     * be one key away.
      */
     private fun glidedExpansion(
         ic: InputConnection,

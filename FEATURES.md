@@ -1973,7 +1973,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Words-to-match cap — 3 by default, up to 8; never crosses a line break
     - Shortest match wins — Word trigger always beats a pattern
     - Ask-before-expanding chips — Offer on the suggestion bar instead of rewriting, updating as you type
-    - Backspace undoes an expansion — Restores exactly what you typed, and the trigger won't refire
+    - Backspace undoes an expansion — Restores exactly what you typed, and the trigger won't refire; a plain trigger ended with Space, a mark or Enter included (#1662)
     - ReDoS step budget — A pathologically slow pattern is stopped rather than stalling typing
     - Skipped mid-transliteration — Composing buffer holds an input spelling, so expansion would misfire
     - Import/export .wmsnippets.json — Repairs rather than rejects rows; 500-snippet and 20k-char import caps
