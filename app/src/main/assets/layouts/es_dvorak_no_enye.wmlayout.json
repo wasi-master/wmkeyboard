@@ -1,0 +1,295 @@
+{
+  "format": "wmkeyboard-layout",
+  "version": 1,
+  "layout": {
+    "id": "asset_es_dvorak_no_enye",
+    "name": "Dvorak sin Ñ (Español)",
+    "langId": "es",
+    "version": 1,
+    "layers": {
+      "letters": {
+        "rows": [
+          [
+            {
+              "label": "'",
+              "shiftLabel": "\"",
+              "longPress": [
+                "1",
+                "‘",
+                "’"
+              ]
+            },
+            {
+              "label": ",",
+              "shiftLabel": "<",
+              "longPress": [
+                "2"
+              ]
+            },
+            {
+              "label": ".",
+              "shiftLabel": ">",
+              "longPress": [
+                "3",
+                "…"
+              ]
+            },
+            {
+              "label": "p",
+              "longPress": [
+                "4"
+              ]
+            },
+            {
+              "label": "y",
+              "longPress": [
+                "5"
+              ]
+            },
+            {
+              "label": "f",
+              "longPress": [
+                "6"
+              ]
+            },
+            {
+              "label": "g",
+              "longPress": [
+                "7"
+              ]
+            },
+            {
+              "label": "c",
+              "longPress": [
+                "8",
+                "ç",
+                "ć"
+              ]
+            },
+            {
+              "label": "r",
+              "longPress": [
+                "9"
+              ]
+            },
+            {
+              "label": "l",
+              "longPress": [
+                "0"
+              ]
+            }
+          ],
+          [
+            {
+              "label": "a",
+              "longPress": [
+                "@",
+                "á",
+                "à",
+                "â",
+                "ä",
+                "ª"
+              ]
+            },
+            {
+              "label": "o",
+              "longPress": [
+                "#",
+                "ó",
+                "ò",
+                "ô",
+                "ö",
+                "º"
+              ]
+            },
+            {
+              "label": "e",
+              "longPress": [
+                "$",
+                "é",
+                "è",
+                "ê",
+                "ë"
+              ]
+            },
+            {
+              "label": "u",
+              "longPress": [
+                "_",
+                "ú",
+                "ü",
+                "ù",
+                "û"
+              ]
+            },
+            {
+              "label": "i",
+              "longPress": [
+                "&",
+                "í",
+                "ì",
+                "î",
+                "ï"
+              ]
+            },
+            {
+              "label": "d",
+              "longPress": [
+                "-"
+              ]
+            },
+            {
+              "label": "h",
+              "longPress": [
+                "+"
+              ]
+            },
+            {
+              "label": "t",
+              "longPress": [
+                "("
+              ]
+            },
+            {
+              "label": "n",
+              "longPress": [
+                "ñ",
+                ")",
+                "ń"
+              ]
+            },
+            {
+              "label": "s",
+              "longPress": [
+                "/",
+                "ß",
+                "ś"
+              ]
+            }
+          ],
+          [
+            {
+              "label": "⇧",
+              "action": {
+                "type": "shift"
+              }
+            },
+            {
+              "label": "q",
+              "longPress": [
+                "*"
+              ]
+            },
+            {
+              "label": "j",
+              "longPress": [
+                "\""
+              ]
+            },
+            {
+              "label": "k",
+              "longPress": [
+                "'"
+              ]
+            },
+            {
+              "label": "x",
+              "longPress": [
+                ":"
+              ]
+            },
+            {
+              "label": "b",
+              "longPress": [
+                ";"
+              ]
+            },
+            {
+              "label": "m",
+              "longPress": [
+                "!",
+                "¡"
+              ]
+            },
+            {
+              "label": "w",
+              "longPress": [
+                "?",
+                "¿"
+              ]
+            },
+            {
+              "label": "v",
+              "longPress": [
+                "="
+              ]
+            },
+            {
+              "label": "z",
+              "longPress": [
+                "%",
+                "ż",
+                "ź"
+              ]
+            },
+            {
+              "label": "⌫",
+              "action": {
+                "type": "delete"
+              }
+            }
+          ],
+          [
+            {
+              "label": "?123",
+              "action": {
+                "type": "symbols"
+              },
+              "width": 1.5
+            },
+            {
+              "label": ",",
+              "longPress": [
+                "!",
+                "?"
+              ],
+              "role": "Comma"
+            },
+            {
+              "label": "🌐",
+              "action": {
+                "type": "language_switch"
+              }
+            },
+            {
+              "label": " ",
+              "action": {
+                "type": "space"
+              },
+              "width": 4
+            },
+            {
+              "label": ".",
+              "longPress": [
+                "…",
+                ",",
+                "?",
+                "!",
+                ":",
+                ";"
+              ],
+              "role": "Period"
+            },
+            {
+              "label": "⏎",
+              "action": {
+                "type": "enter"
+              },
+              "width": 1.5
+            }
+          ]
+        ]
+      }
+    }
+  }
+}

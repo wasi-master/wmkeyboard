@@ -198,7 +198,9 @@ object LanguageRegistry {
             layoutIds = listOf(
                 BuiltInLayouts.SPANISH_ID,
                 AssetLayouts.ES_LATAM_ID,
+                AssetLayouts.ES_QWERTY_NO_ENYE_ID,
                 AssetLayouts.ES_DVORAK_ID,
+                AssetLayouts.ES_DVORAK_NO_ENYE_ID,
                 AssetLayouts.ES_T9_ID,
                 AssetLayouts.ES_ONE_ROW_ID,
             ),

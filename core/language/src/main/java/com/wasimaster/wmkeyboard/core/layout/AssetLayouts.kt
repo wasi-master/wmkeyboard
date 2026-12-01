@@ -924,6 +924,9 @@ object AssetLayouts {
     const val ENH_CYRILLIC_ID = "asset_enh_cyrillic"
     const val EO_LETTERS_ID = "asset_eo_letters"
     const val ES_DVORAK_ID = "asset_es_dvorak"
+    /** English's QWERTY and Dvorak for Spanish, with no Ñ key: ñ leads the hold of n (#1672). */
+    const val ES_QWERTY_NO_ENYE_ID = "asset_es_qwerty_no_enye"
+    const val ES_DVORAK_NO_ENYE_ID = "asset_es_dvorak_no_enye"
     const val GAG_LETTER_ROW_ID = "asset_gag_letter_row"
     const val GU_ALPHABETIC_ID = "asset_gu_alphabetic"
     const val HA_LETTERS_ID = "asset_ha_letters"

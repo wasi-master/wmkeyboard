@@ -580,6 +580,30 @@ class AssetLayoutsTest {
         assertEquals(";", holds("fr_ergol")[","]?.firstOrNull())
     }
 
+    /** #1672: nothing moves from the English grids, and ñ is the first hold on n. */
+    @Test
+    fun `the spanish layouts without the enye key keep english's letters`() {
+        val grids = mapOf(
+            "es_qwerty_no_enye" to BuiltInLayouts.QWERTY_ID,
+            "es_dvorak_no_enye" to BuiltInLayouts.DVORAK_ID,
+        )
+        for ((name, english) in grids) {
+            val rows = BuiltInLayouts.all.first { it.id == english }
+                .layers.getValue(LayoutLayer.LETTERS.key).rows.dropLast(1)
+                .map { row -> row.filter { it.action == KeyAction.Text }.joinToString(" ") { it.label } }
+            assertEquals(name, rows, letterRows(name))
+            val held = holds(name)
+            assertEquals("ñ", held["n"]?.firstOrNull())
+            val accents = mapOf("a" to "á", "e" to "é", "i" to "í", "o" to "ó", "u" to "ú")
+            for ((vowel, accent) in accents) assertEquals("$name $vowel", accent, held[vowel]?.getOrNull(1))
+            assertEquals("$name u", "ü", held["u"]?.getOrNull(2))
+            for (mark in listOf("¡", "¿")) assertTrue("$name $mark", held.values.any { mark in it })
+        }
+        for (id in listOf(AssetLayouts.ES_QWERTY_NO_ENYE_ID, AssetLayouts.ES_DVORAK_NO_ENYE_ID)) {
+            assertTrue("$id should be listed under es", id in LanguageRegistry.byId("es").layoutIds)
+        }
+    }
+
     @Test
     fun `the bribri layout puts its vowels first and is grouped under bribri`() {
         val held = holds("bzd_qwerty")
