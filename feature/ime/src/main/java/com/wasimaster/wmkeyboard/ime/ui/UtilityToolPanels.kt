@@ -636,8 +636,10 @@ private fun UnicodeBrowser(query: String?, hold: SymbolHold, onSymbol: (String) 
     val grid = rememberLazyGridState()
     val scope = rememberCoroutineScope()
     Column(Modifier.fillMaxSize()) {
+        // The gap under the chips is theirs, so it stays when the characters
+        // scroll up to it (#1656).
         LazyRow(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 2.dp),
+            modifier = Modifier.fillMaxWidth().padding(start = 6.dp, end = 6.dp, top = 2.dp, bottom = PanelMetrics.RowGap),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             item { ToolPanelChip(stringResource(R.string.ime_symbols_unicode_search), selected = false, onClick = onSearch) }
@@ -650,7 +652,7 @@ private fun UnicodeBrowser(query: String?, hold: SymbolHold, onSymbol: (String) 
             state = grid,
             columns = GridCells.Adaptive(minSize = 44.dp),
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+            contentPadding = PaddingValues(start = 8.dp, end = 8.dp, bottom = 2.dp),
         ) {
             items(loaded.codePoints.size) { i ->
                 SymbolCell(String(Character.toChars(loaded.codePoints[i])), false, hold, onSymbol, named = true)

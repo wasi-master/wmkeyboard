@@ -1943,9 +1943,11 @@ private fun ClipboardListField(
                 }
             }
             // The way into the shared board (#1201), only once a place is picked for it.
+            var boardShown = false
             if (!reordering && selection == null && !searchPage) {
                 val board = callbacks.actions.board
                 val boardUi by board.state.collectAsState()
+                boardShown = boardUi.configured
                 ClipBoardEntryRow(boardUi, board.onAction)
             }
             if (!reordering && selection == null) {
@@ -1959,9 +1961,13 @@ private fun ClipboardListField(
                     })
                 }
             }
-            if (!reordering && (session.filtersOpen.value || session.filtered)) {
-                ClipFilterRow(session, callbacks.actions.onTagOrder)
-            }
+            val filtersShown = !reordering && (session.filtersOpen.value || session.filtered)
+            if (filtersShown) ClipFilterRow(session, callbacks.actions.onTagOrder)
+            // These rows keep a gap under them. The history's own scrolls away,
+            // so clips ran up against the chips (#1656). The tabs and the
+            // search's header end in one already.
+            val foldersShown = !reordering && selection == null && (session.inFolder || session.folders.isNotEmpty())
+            val gapAbove = if (filtersShown || foldersShown || boardShown) PanelMetrics.RowGap else 0.dp
             // A clip's own swipe (delete, pin) wins on the clip; elsewhere a
             // sideways swipe changes the tab. Not while the clips swipe too
             // (#612): a finger that slipped into the gap between two clips
@@ -1977,12 +1983,13 @@ private fun ClipboardListField(
                         session.tab.value.ordinal,
                         tabs.size,
                         enabled = session.tabbed && selection == null && !reordering && !clipsSwipe,
-                    ) { session.tab.value = tabs[it] },
+                    ) { session.tab.value = tabs[it] }
+                    .padding(top = gapAbove),
             ) {
                 if (reordering) {
                     ClipReorderList(state, session, callbacks.actions.onPlace)
                 } else {
-                    ClipboardHistory(state, session, guarded, searchPage)
+                    ClipboardHistory(state, session, guarded, searchPage, gapAbove)
                 }
             }
         }
@@ -2756,6 +2763,8 @@ private fun ClipboardHistory(
     session: ClipboardPanelSession,
     callbacks: ClipboardFieldCallbacks,
     searchPage: Boolean = false,
+    /** The space over it that stays put; its own, which scrolls away, is less by as much. */
+    gapAbove: Dp = 0.dp,
 ) {
     val shownItems = session.shownItems
     // The grid's own list, with the empty slots of clips just deleted (#612).
@@ -2990,7 +2999,7 @@ private fun ClipboardHistory(
         // clips until they sank out of reach (Telegram 5553).
         contentPadding = PaddingValues(
             start = 6.dp,
-            top = 6.dp,
+            top = mediaGridTop(6.dp, gapAbove),
             end = 6.dp,
             bottom = if (state.clipboardUndo != null) UndoBarClearance else 0.dp,
         ),
