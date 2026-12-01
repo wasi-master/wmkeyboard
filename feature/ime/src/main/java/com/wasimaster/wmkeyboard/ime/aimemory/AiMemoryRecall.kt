@@ -94,11 +94,13 @@ object AiMemoryRecall {
     /**
      * [recall] as a system prompt's tail: the facts, and for a chat that may
      * save ([withTools]) the rules for saving. Empty when there is nothing to
-     * say.
+     * say. [brief] is for a small model, which gets the rules in two
+     * sentences.
      */
-    fun promptTail(recall: Recall, forChat: Boolean, withTools: Boolean): String {
+    fun promptTail(recall: Recall, forChat: Boolean, withTools: Boolean, brief: Boolean = false): String {
         val block = AiMemoryText.promptBlock(recall.picked, recall.total, forChat)
-        return if (withTools) block + AiMemoryText.CHAT_RULES else block
+        if (!withTools) return block
+        return block + if (brief) AiMemoryText.CHAT_RULES_BRIEF else AiMemoryText.CHAT_RULES
     }
 
     /**

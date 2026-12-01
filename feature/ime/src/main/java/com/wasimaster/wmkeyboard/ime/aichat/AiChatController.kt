@@ -15,6 +15,7 @@ import com.wasimaster.wmkeyboard.core.reply.ReplyShots
 import com.wasimaster.wmkeyboard.core.localllm.LocalLlmCatalog
 import com.wasimaster.wmkeyboard.core.localllm.LocalLlmEngine
 import com.wasimaster.wmkeyboard.core.localllm.LocalLlmStore
+import com.wasimaster.wmkeyboard.core.localllm.PromptTooLongException
 import com.wasimaster.wmkeyboard.core.localllm.VisionUnsupportedException
 import com.wasimaster.wmkeyboard.core.providers.ProviderTypes
 import com.wasimaster.wmkeyboard.core.settings.AiProvider
@@ -36,6 +37,8 @@ import com.wasimaster.wmkeyboard.core.tools.AiChatMode
 import com.wasimaster.wmkeyboard.core.tools.AiChatModes
 import com.wasimaster.wmkeyboard.core.tools.AiClient
 import com.wasimaster.wmkeyboard.core.tools.AiFollowUps
+import com.wasimaster.wmkeyboard.core.tools.AiMarkerToolFormat
+import com.wasimaster.wmkeyboard.core.tools.AiNoTools
 import com.wasimaster.wmkeyboard.core.tools.AiResearch
 import com.wasimaster.wmkeyboard.core.tools.AiResearchWeb
 import com.wasimaster.wmkeyboard.core.tools.AiToolCall
@@ -49,7 +52,6 @@ import com.wasimaster.wmkeyboard.core.tools.AiToolApproval
 import com.wasimaster.wmkeyboard.core.tools.AiToolApprovalGate
 import com.wasimaster.wmkeyboard.core.tools.AiToolApprover
 import com.wasimaster.wmkeyboard.core.tools.AiToolLoop
-import com.wasimaster.wmkeyboard.core.tools.AiToolProtocol
 import com.wasimaster.wmkeyboard.core.tools.AiTools
 import com.wasimaster.wmkeyboard.core.tools.AiToolResult
 import com.wasimaster.wmkeyboard.core.tools.AiToolRunner
@@ -670,6 +672,10 @@ object AiChatController {
         if (current.choice.provider == AiProvider.ON_DEVICE && !current.choice.isNano) LocalLlmEngine.stop()
         val store = store(context.applicationContext)
         val parts = AiThinking.parts(current.partial, current.implicitThink)
+        val toolUses = AiToolActivity.settle(
+            current.tools,
+            context.getString(R.string.ime_ai_chat_stopped),
+        )
         store.appendMessage(
             current.conversationId,
             AiChatMessage(
@@ -680,10 +686,8 @@ object AiChatController {
                 provider = current.choice.provider.name,
                 model = modelName(current.choice),
                 stopped = true,
-                toolUses = AiToolActivity.settle(
-                    current.tools,
-                    context.getString(R.string.ime_ai_chat_stopped),
-                ),
+                toolUses = toolUses,
+                noTools = saysNoTools(context, current.choice, toolUses),
             ),
         )
         store.save()
@@ -729,9 +733,16 @@ object AiChatController {
         val memoryPart = memoryTail(
             context, settings, conversationId,
             onDevice = true, privateChat = privateChat, user = user, withTools = memory != null,
+            brief = OnDeviceTools.isSmall(modelFile),
         )
-        val sessionSystem = AiPrompts.chatPrompt() + memoryPart + AiToolProtocol.instructions(tools)
-        val chat = obtainSession(context, settings.ai, conversationId, choice, modelFile, sessionSystem)
+        // An LFM model is given its tools in the form it was trained on
+        // (#1667). One offered none is told that it can do nothing here.
+        val format = OnDeviceTools.format(
+            modelFile, settings.ai.localContextTokens, promptChars = memoryPart.length + user.length,
+        )
+        val bareSystem = AiPrompts.chatPrompt() + memoryPart
+        val sessionSystem = bareSystem + if (tools.isEmpty()) AiNoTools.RULE else format.instructions(tools)
+        var chat = obtainSession(context, settings.ai, conversationId, choice, modelFile, sessionSystem)
         // A model that can see (a vision GGUF with its projector) is sent the
         // newest message's pictures with it, once, on the first round; the
         // older ones it reads through the tools, like any on-device model.
@@ -764,6 +775,7 @@ object AiChatController {
             onToolCall = { call -> postToolStarted(seq, runner.activityFor(call)) },
             onToolResult = { result -> postToolResult(seq, result) },
             isActive = { seq == runSeq },
+            format = format,
         ) { _, roundTurns, _, roundPartial ->
             // The session remembers every earlier round itself, so only the
             // newest message is sent: the user's on round one, the tool
@@ -774,17 +786,49 @@ object AiChatController {
             val text = if (noThink && last.role == AiClient.ChatRole.USER) last.text + " /no_think" else last.text
             val pictures = picturesPending
             picturesPending = emptyList()
-            val answer = if (pictures.isEmpty()) {
-                chat.sendMessage(text, roundPartial)
-            } else {
-                try {
-                    chat.sendMessage(text, pictures, roundPartial)
-                } catch (_: VisionUnsupportedException) {
-                    chat.sendMessage(text, roundPartial)
-                }
+            val answer = try {
+                sendOnDevice(chat, text, pictures, roundPartial)
+            } catch (e: PromptTooLongException) {
+                // The window shrinks when the phone is short of memory, and
+                // the longer list of tools an LFM model gets may not fit what
+                // is left. The short one takes its place, on the first round
+                // only: a new session knows nothing of this run's calls.
+                val shorter = bareSystem + AiMarkerToolFormat.instructions(tools)
+                if (tools.isEmpty() || roundTurns.size > 1 || shorter.length >= sessionSystem.length) throw e
+                chat = obtainSession(context, settings.ai, conversationId, choice, modelFile, shorter)
+                sendOnDevice(chat, text, pictures, roundPartial)
             }
             AiClient.Completion(answer)
         }.text
+    }
+
+    /** One message to the model's session; the words alone when it turns out not to see [pictures]. */
+    private fun sendOnDevice(
+        chat: LocalLlmEngine.ChatSession,
+        text: String,
+        pictures: List<ByteArray>,
+        onPartial: (String) -> Unit,
+    ): String {
+        if (pictures.isEmpty()) return chat.sendMessage(text, onPartial)
+        return try {
+            chat.sendMessage(text, pictures, onPartial)
+        } catch (_: VisionUnsupportedException) {
+            chat.sendMessage(text, onPartial)
+        }
+    }
+
+    /**
+     * Whether an answer with [toolUses] carries the line saying that no tool
+     * ran, so nothing was done on the phone (#1667). It goes by what ran and
+     * never by what the answer says: a model on the phone that has no tools
+     * (Gemini Nano), or one small enough to claim it set an alarm it never
+     * called for, with not one call behind the answer.
+     */
+    private fun saysNoTools(context: Context, choice: ModelChoice, toolUses: List<AiToolActivity>): Boolean {
+        if (choice.provider != AiProvider.ON_DEVICE || toolUses.isNotEmpty()) return false
+        if (choice.isNano) return true
+        return LocalLlmStore.selectedModelFile(context.applicationContext.filesDir, choice.localModelId)
+            ?.let { OnDeviceTools.isSmall(it) } == true
     }
 
     /** The newest user message's pictures as their files' bytes; one that is gone is left out. */
@@ -873,7 +917,8 @@ object AiChatController {
         var lastPartialAt = 0L
         return GeminiNano.generateBlocking(
             context,
-            system = AiPrompts.chatPrompt() + memoryPart + if (settings.ai.chatFollowUps) AiFollowUps.RULE else "",
+            system = AiPrompts.chatPrompt() + memoryPart + AiNoTools.RULE +
+                if (settings.ai.chatFollowUps) AiFollowUps.RULE else "",
             turns = turns,
             onPartial = { partial ->
                 val now = System.currentTimeMillis()
@@ -1070,14 +1115,16 @@ object AiChatController {
         privateChat: Boolean,
         user: String,
         withTools: Boolean,
+        /** A small model: the rules for saving in two sentences. */
+        brief: Boolean = false,
     ): String {
         if (!AiMemoryRecall.allowed(settings, onDevice, privateChat)) return ""
-        val shape = "$onDevice|$withTools"
+        val shape = "$onDevice|$withTools|$brief"
         synchronized(memoryTails) {
             memoryTails[conversationId]?.takeIf { it.first == shape }?.let { return it.second }
         }
         val recall = AiMemoryRecall.recall(context, settings, onDevice, privateChat, user)
-        val tail = AiMemoryRecall.promptTail(recall, forChat = true, withTools = withTools)
+        val tail = AiMemoryRecall.promptTail(recall, forChat = true, withTools = withTools, brief = brief)
         synchronized(memoryTails) { memoryTails[conversationId] = shape to tail }
         return tail
     }
@@ -1474,6 +1521,7 @@ object AiChatController {
                 provider = choice.provider.name,
                 model = modelName(choice),
                 toolUses = toolUses,
+                noTools = saysNoTools(context, choice, toolUses),
             )
         } else {
             val failure = result.exceptionOrNull()

@@ -176,4 +176,13 @@ class AiMemoryTextTest {
         assertTrue("Never save a secret" in rules)
         assertNotNull(rules)
     }
+
+    @Test
+    fun `a small model's rules are short and give no list to talk about`() {
+        val rules = AiMemoryText.CHAT_RULES_BRIEF
+        assertTrue("remember" in rules && "forget" in rules)
+        assertTrue("Never save passwords" in rules)
+        assertTrue(rules.length * 3 < AiMemoryText.CHAT_RULES.length)
+        assertTrue("where they live" !in rules)
+    }
 }

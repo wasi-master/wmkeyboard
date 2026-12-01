@@ -521,7 +521,7 @@ internal class LlamaCppRuntime : LlmRuntime {
                 }
                 try {
                     return answer(context, active, messages, pictures, onPartial, ticket).text
-                } catch (e: LlamaPromptTooLong) {
+                } catch (e: PromptTooLongException) {
                     if (skip >= history.size) throw e
                     skip = (skip + 2).coerceAtMost(history.size)
                 }
@@ -564,9 +564,6 @@ internal class LlamaCppRuntime : LlmRuntime {
         }
     }
 
-    /** Thrown inside [answer] so a chat can drop old turns and retry. */
-    private class LlamaPromptTooLong(message: String) : IOException(message)
-
     /**
      * Loads [messages] (with [pictures] on the last user message) and samples
      * the answer. The window left after the prompt is the answer's limit,
@@ -596,7 +593,7 @@ internal class LlamaCppRuntime : LlmRuntime {
             } catch (e: LlamaPromptException) {
                 when (e.code) {
                     LlamaNative.PROMPT_TOO_LONG ->
-                        throw LlamaPromptTooLong(context.getString(R.string.core_intel_llm_engine_error_too_long))
+                        throw PromptTooLongException(context.getString(R.string.core_intel_llm_engine_error_too_long))
                     // Stopped while reading the prompt: no answer yet.
                     LlamaNative.PROMPT_ABORTED -> return LlamaAnswer("", LlamaStop.ABORTED, 0)
                     LlamaNative.PROMPT_TEMPLATE_FAILED ->

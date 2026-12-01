@@ -262,6 +262,26 @@ class AiToolLoopTest {
     }
 
     @Test
+    fun `an lfm model is told its own form and its call runs`() {
+        // #1667: LFM2.5's documented call, as llama.cpp hands it over.
+        val alarm = AiTools.builtIn(AiTools.SET_ALARM)!!.spec
+        val script = Script(
+            AiClient.Completion("[set_alarm(time=\"21:00\")]"),
+            AiClient.Completion("It's set."),
+        )
+        val ran = ArrayList<AiToolCall>()
+        val executor = AiToolLoop.Executor { call -> ran.add(call); AiToolResult(call, "ok") }
+        val out = AiToolLoop.run(
+            system = "S", turns = listOf(AiClient.ChatTurn(AiClient.ChatRole.USER, "q")),
+            tools = listOf(alarm), native = false, executor = executor,
+            format = AiLfmToolFormat(roomChars = 8_192), round = script,
+        )
+        assertEquals("21:00", ran.single().argument("time"))
+        assertEquals("It's set.", out.text)
+        assertTrue("List of tools: [{\"name\": \"set_alarm\"" in script.systems.first())
+    }
+
+    @Test
     fun `the last round is offered no tools, so a loop still answers`() {
         val call = AiToolCall("c", AiTools.WEB_SEARCH, "{}")
         // A model that would ask forever.

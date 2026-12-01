@@ -2902,6 +2902,8 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Two tools, opted into separately — web_search (on, hidden until a search backend exists) and web_fetch (off: it is the one tool an address in the user's own field could point)
     - Native function calling where the provider has it — OpenAI/Anthropic/Gemini/Ollama wire shapes, tool_use and tool_result turns carried through the chat history
     - Prompt-sentinel fallback where it does not — Brave and on-device models are told the protocol in prose and their stream is filtered for `<tool_call>` before anything is shown
+    - LFM2 and LFM2.5 in their own form: the chat lists the tools as their model card does and reads their `[tool(arg="…")]` calls, for any GGUF whose header says lfm2 or lfm2moe (#1667)
+    - No tools used: a small on-device model's or Gemini Nano's chat answer with no tool call behind it says nothing was done on the phone; goes by what ran, never by the words (#1667)
     - Bounded rounds, never an error — 1-5 lookups per answer; the last round is sent with no tools offered so the model has to answer with what it found
     - Searches reuse the search tool's backend — SearXNG > Tavily > Brave, 5 results, logged under its own AI tool use network source
     - Pages are read as text and cut — markup, scripts and styles stripped, ~6000 characters, http/https only so an invented file:// address is refused

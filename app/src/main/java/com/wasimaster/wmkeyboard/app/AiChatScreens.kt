@@ -1446,6 +1446,13 @@ private fun MessageBubble(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
+                    if (message.noTools) {
+                        Text(
+                            stringResource(ImeR.string.ime_ai_chat_no_tools),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                     // Plain icons with no fill behind them (#882): under an
                     // answer at its start, under the user's bubble at its end.
                     Row(modifier = Modifier.align(if (fromUser) Alignment.End else Alignment.Start)) {

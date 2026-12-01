@@ -282,7 +282,7 @@ The first time you send to it, AICore may still have to download the model. The 
 
 What it can do is smaller than an on-device model you download:
 
-- **No tools and no pictures.** It can't look things up, use the keyboard's tools or read a picture you send. Pictures and files reach it only as their marks in the message. [Memory](#memory) does go with it, as with any model on the phone.
+- **No tools and no pictures.** It can't look things up, use the keyboard's tools or read a picture you send. Pictures and files reach it only as their marks in the message. [Memory](#memory) does go with it, as with any model on the phone. It's told it can't do things like set alarms, and a line under each answer says that nothing was done on your phone.
 - **A short window.** A request has to fit in about 4,000 tokens, roughly 3,000 English words. The chat sends the conversation again with every message and leaves out the oldest turns once it doesn't fit, so in a long chat it forgets the start.
 - **Android limits how much it answers.** AICore keeps a quota per app. When it says it is busy, the chat waits as long as AICore asks and tries again, up to three times. When the longer, daily quota runs out, the chat says so and you can try later or pick another model.
 
@@ -324,6 +324,8 @@ What happened before an answer sits over it as a short chain of steps, joined by
 - **A tool call** gets a step of its own, one for each time the model used a tool (see [Letting the model look things up](/tools/ai/#letting-the-model-look-things-up)). Its line says what it did, such as **Searched the web for "…"** or **Reading example.com…**, over the tool's own name, such as `web_search call`. Tap it to see the arguments the model wrote and what came back: for a search or a page, the results by title and address, where a tap opens one in your browser and a long press copies the address; for any other tool, the text the model was handed. A tap on the arguments or the output copies them. A call that failed says why.
 
 The steps are saved with the answer, so they're still there when you come back to the chat, and they stay even on a turn that failed or that you stopped. A lookup cut off by **Stop** is marked "Stopped". A call that has to ask first shows its question under its step, open, whether or not the step is.
+
+An answer from a small model on your phone or from Gemini Nano, with no tool call behind it, has the line **No tools used, so nothing was done on your phone** under it. So if a model says it set an alarm and you see that line, there's no new alarm. See [what your provider needs to support](/tools/ai/#what-your-provider-needs-to-support).
 
 The **Show model reasoning** setting is for the panel's actions; the chat always keeps reasoning, folded.
 

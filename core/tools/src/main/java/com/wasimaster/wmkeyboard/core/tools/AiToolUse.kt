@@ -1334,7 +1334,7 @@ object AiToolProtocol {
         AiLenientJson.parse(text) ?: JsonPrimitive(text.trim())
 
     /** [body] cut at its top-level commas, leaving those inside quotes and brackets alone. */
-    private fun splitTopLevel(body: String): List<String> {
+    internal fun splitTopLevel(body: String): List<String> {
         val parts = ArrayList<String>()
         var depth = 0
         var last = '('
@@ -1503,7 +1503,7 @@ object AiToolProtocol {
      * query cannot end the object early; a single quote only opens a string
      * where a value could start, so the apostrophe in `label:Tom's` cannot.
      */
-    private fun matchClose(text: CharSequence, from: Int): Int {
+    internal fun matchClose(text: CharSequence, from: Int): Int {
         var depth = 0
         var last = ' '
         var i = from

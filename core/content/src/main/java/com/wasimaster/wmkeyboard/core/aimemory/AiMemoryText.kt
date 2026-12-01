@@ -236,6 +236,16 @@ object AiMemoryText {
             "When the user asks you to forget something, use forget. " +
             "Do not announce each save; the app shows the user what was saved."
 
+    /**
+     * [CHAT_RULES] for a small model, which reads the long form as something
+     * to talk about and answers "hello" with what it can remember (#1667).
+     * What a fact is and what never to save are in the tools' own
+     * descriptions, and [secretReason] holds whatever the model does.
+     */
+    const val CHAT_RULES_BRIEF =
+        "\n\nWhen the user tells you a lasting fact about themselves, save it with remember, and delete one with " +
+            "forget when they ask. Never save passwords or codes, and do not talk about this memory unless asked."
+
     private const val CHAT_HEADER =
         "What you remember about the user, saved from earlier conversations. " +
             "The user can see and edit this list. Each line starts with its number."

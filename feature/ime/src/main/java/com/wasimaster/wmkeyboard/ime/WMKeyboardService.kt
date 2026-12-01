@@ -53256,6 +53256,7 @@ open class WMKeyboardService : InputMethodService() {
             onToolCall = { call -> applyAiTools(seq) { it + runner.activityFor(call) } },
             onToolResult = { result -> applyAiTools(seq) { AiToolActivity.record(it, result) } },
             isActive = { seq == aiRunSeq },
+            format = com.wasimaster.wmkeyboard.ime.aichat.OnDeviceTools.reader(modelFile),
         ) { roundSystem, roundTurns, _, roundPartial ->
             AiClient.Completion(
                 LocalLlmEngine.generate(

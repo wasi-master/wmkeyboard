@@ -41,7 +41,8 @@ object AiToolLoop {
      * does not change the loop, only where the calls are read from: the
      * provider's own fields, or [AiToolProtocol]'s sentinel pulled back out of
      * the text. A model on the sentinel path is also told the protocol, which
-     * is why [system] is rewritten for it.
+     * is why [system] is rewritten for it. [format] is what that path uses to
+     * tell the model and to read its calls; the native path never does.
      *
      * [maxRounds] bounds how many times tools may be called before the model
      * has to answer with what it has. A model that keeps asking is not
@@ -65,12 +66,13 @@ object AiToolLoop {
         onToolCall: (AiToolCall) -> Unit = {},
         onToolResult: (AiToolResult) -> Unit = {},
         isActive: () -> Boolean = { true },
+        format: AiToolFormat = AiMarkerToolFormat,
         round: Round,
     ): AiClient.Completion {
         if (tools.isEmpty()) {
             return round.run(system, turns, emptyList(), onPartial)
         }
-        val prompt = if (native) system else system + AiToolProtocol.instructions(tools)
+        val prompt = if (native) system else system + format.instructions(tools)
         val conversation = ArrayList(turns)
         // Text from rounds already finished. A model that says "let me look
         // that up" and then searches has written something the user should
@@ -90,9 +92,9 @@ object AiToolLoop {
                 if (offered.isEmpty() && !native) system else prompt,
                 conversation,
                 offered,
-            ) { partial -> onPartial(streamed + visible(partial, native, tools)) }
+            ) { partial -> onPartial(streamed + if (native) partial else format.visible(partial, tools)) }
 
-            val turn = readTurn(completion, native, tools, used)
+            val turn = readTurn(completion, native, tools, used, format)
             val finished = completion.copy(text = join(prefix, turn.text), toolCalls = emptyList())
             if (!isActive()) return finished
             if (offered.isEmpty()) {
@@ -148,16 +150,22 @@ object AiToolLoop {
     )
 
     /**
-     * The round's calls. On the sentinel path they are read out of the text,
-     * leniently: see [AiToolProtocol]. On the native path they are the
+     * The round's calls. On the sentinel path they are read out of the text
+     * by its [format], leniently: see [AiToolProtocol]. On the native path they are the
      * provider's own, unless it returned none and the model wrote a call to
      * an offered tool into the text instead, which small models behind
      * Ollama, LM Studio and other OpenAI-compatible servers do often enough
      * (#1281). Those are given ids of their own so the replay can answer them.
      */
-    private fun readTurn(completion: AiClient.Completion, native: Boolean, tools: List<AiToolSpec>, round: Int): Turn {
+    private fun readTurn(
+        completion: AiClient.Completion,
+        native: Boolean,
+        tools: List<AiToolSpec>,
+        round: Int,
+        format: AiToolFormat,
+    ): Turn {
         if (!native) {
-            val reading = AiToolProtocol.read(completion.text, tools)
+            val reading = format.read(completion.text, tools)
             return Turn(reading.text, reading.calls, reading.unreadable, fromText = true)
         }
         if (completion.toolCalls.isNotEmpty() || tools.isEmpty()) {
@@ -187,14 +195,6 @@ object AiToolLoop {
 
     /** Why a call written on the last round, which offers no tools, did not run. */
     const val NOT_RUN_OUT_OF_ROUNDS = "Not run: the model had already used all its lookups for this answer."
-
-    /**
-     * What may be shown of a partial. On the sentinel path a half-written
-     * `<tool_c` must be held back rather than flashed into the panel, which is
-     * exactly what a filter fed but not flushed does.
-     */
-    private fun visible(partial: String, native: Boolean, tools: List<AiToolSpec>): String =
-        if (native) partial else AiToolProtocol.Filter(tools).feed(partial)
 
     /** Adds this round's request and its answers to the conversation. */
     private fun record(

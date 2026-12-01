@@ -398,9 +398,13 @@ For those two the keyboard falls back to explaining the tools to the model in wo
 - a call written like a function, `web_search(query="rain")`, with the arguments named or in order;
 - JSON with single quotes, trailing commas or unquoted keys, and arguments written as a string instead of an object.
 
+Liquid AI's LFM2 and LFM2.5 models get their tools in the form they were trained on instead, in the chat, and the calls they write back, such as `[set_alarm(time="21:00")]`, are read in that form too. This goes by the GGUF file itself, so it works for one you imported as well. That list is longer. When it wouldn't fit in about half of the **Context size** along with your message, the tools' details are cut down, and after that the model gets the same explanation as every other model. The panel's actions always use that explanation.
+
 A call with no marker counts only when it names a tool the model was offered, so JSON you asked the model to write stays in the answer. Anything that reads as a call is hidden from the answer whether or not it parses, because machinery the model wrote for the keyboard is never yours to read.
 
-A call that plainly was one but still can't be read doesn't run, and it doesn't disappear either. It shows as a step that says it wasn't run, and the model is told its call failed and how to write it, so it can try again if it has lookups left. A call written after the last allowed lookup is recorded the same way. Either way the answer can't claim a tool did something that never happened, and the model is told never to say it did unless the tool's result says so.
+A call that plainly was one but still can't be read doesn't run, and it doesn't disappear either. It shows as a step that says it wasn't run, and the model is told its call failed and how to write it, so it can try again if it has lookups left. A call written after the last allowed lookup is recorded the same way. Either way you can see that nothing ran, and the model is told never to say a tool did something unless the tool's result says so.
+
+A model can still claim it did something without calling any tool at all. In the chat, when a small model on your phone (one whose file is under 1.5 GB) or Gemini Nano answers without using a tool, a line under the answer says **No tools used, so nothing was done on your phone.** It goes by whether a tool ran, not by what the answer says, so it's under plain answers too. A model on your phone that has no tools, because you turned them all off or because it's Gemini Nano, is also told that it can't do things like set alarms or save notes.
 
 The same safety net covers providers that do have real tool support. A small model on Ollama, LM Studio or another OpenAI-compatible server sometimes writes its call into the answer as text instead of using the API; when that text names a tool it was offered, the call runs as if it had come through the API.
 

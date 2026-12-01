@@ -77,6 +77,12 @@ data class AiChatMessage(
      * newest answer. Taken out of the answer's own text; never sent back.
      */
     val followUps: List<String> = emptyList(),
+    /**
+     * No tool ran for this answer, and the model is one that may say it did
+     * something all the same, so a line under the answer says nothing was
+     * done (#1667). Defaulted, so an older file still decodes.
+     */
+    val noTools: Boolean = false,
 ) {
     val failed: Boolean get() = error.isNotEmpty()
 

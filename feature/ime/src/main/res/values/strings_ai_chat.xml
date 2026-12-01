@@ -12,6 +12,7 @@
     <string name="ime_ai_chat_send">Send</string>
     <string name="ime_ai_chat_stop">Stop</string>
     <string name="ime_ai_chat_stopped">Stopped</string>
+    <string name="ime_ai_chat_no_tools">No tools used, so nothing was done on your phone.</string>
     <string name="ime_ai_chat_retry">Retry</string>
     <string name="ime_ai_chat_report_action">Report</string>
     <string name="ime_ai_chat_thinking">Reasoning…</string>

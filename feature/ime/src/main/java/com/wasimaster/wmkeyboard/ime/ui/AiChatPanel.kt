@@ -581,6 +581,7 @@ private fun MessageBubble(
                     )
                 }
                 if (message.stopped) Caption(stringResource(R.string.ime_ai_chat_stopped), colors.dim)
+                if (message.noTools) Caption(stringResource(R.string.ime_ai_chat_no_tools), colors.dim)
             }
         }
         if (actionsOut) {
