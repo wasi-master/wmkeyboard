@@ -3140,6 +3140,9 @@ open class WMKeyboardService : InputMethodService() {
      */
     private var selectionAnchor = -1
 
+    /** Whether the app may have lost which end of that selection moves (#665). */
+    private val backwardSelection = BackwardSelection()
+
     /** Where a converted Keyman layout's rules are read from. */
     private val keymanRules by lazy { KeymanRuleStore(this) }
 
@@ -10892,6 +10895,7 @@ open class WMKeyboardService : InputMethodService() {
         // liberally and dropping it there would chop words mid-typing.
         expectedSelStart = attribute?.initialSelStart ?: -1
         expectedSelEnd = attribute?.initialSelEnd ?: -1
+        if (!restarting) backwardSelection.forget()
         trackCaretAtFieldStart(expectedSelStart, expectedSelEnd)
         // The backspace undo chip's text belongs to the field it came out of.
         clearDeletionRun()
@@ -12203,6 +12207,7 @@ open class WMKeyboardService : InputMethodService() {
         }
         if (newSelStart != lastRevealedCaret || newSelEnd != lastRevealedCaret) lastRevealedCaret = -1
         if (selectionAnchor != newSelStart && selectionAnchor != newSelEnd) selectionAnchor = -1
+        backwardSelection.onReport(newSelStart, newSelEnd)
         trackCaretAtFieldStart(newSelStart, newSelEnd)
         caretMagnifier.onSelection(newSelStart, newSelEnd)
         // Marks the engine's context stale unless this is the echo of its own
@@ -14527,6 +14532,7 @@ open class WMKeyboardService : InputMethodService() {
             // search box's dropdown or out of the field (#613).
             val vertical = code == KeyEvent.KEYCODE_DPAD_UP || code == KeyEvent.KEYCODE_DPAD_DOWN
             val chord = KeyEvent.META_CTRL_ON or KeyEvent.META_ALT_ON or KeyEvent.META_META_ON
+            if (meta and chord == 0 && stepBackwardSelection(ic, code)) return true
             if (vertical && meta and chord == 0 &&
                 extendSelectionToEdgeDirectly(ic, up = code == KeyEvent.KEYCODE_DPAD_UP)
             ) {
@@ -37388,7 +37394,36 @@ open class WMKeyboardService : InputMethodService() {
         expectedSelStart = minOf(anchor, focus)
         expectedSelEnd = maxOf(anchor, focus)
         selectionAnchor = anchor
+        backwardSelection.set(anchor, focus)
         return true
+    }
+
+    /**
+     * Shift+Left or Shift+Right on a selection whose moving end is its left
+     * one, where the app may no longer know that ([BackwardSelection], #665):
+     * the keyboard moves that end by one character. False for any other key or
+     * selection, for right-to-left text, and for a selection too long to read
+     * when its first character has to go, so the key press runs instead. Up,
+     * Down and the page keys always do, as only the app knows its lines.
+     */
+    private fun stepBackwardSelection(ic: InputConnection, code: Int): Boolean {
+        val back = when (code) {
+            KeyEvent.KEYCODE_DPAD_LEFT -> true
+            KeyEvent.KEYCODE_DPAD_RIGHT -> false
+            else -> return false
+        }
+        val start = expectedSelStart
+        val end = expectedSelEnd
+        if (selectionAnchor != end || !backwardSelection.stands(start, end)) return false
+        val beside = when {
+            back -> ic.getTextBeforeCursor(SELECTION_STEP_REACH, 0)
+            end - start > DIRECT_SELECTION_READ_CAP -> null
+            else -> ic.getSelectedText(0)?.take(SELECTION_STEP_REACH)
+        } ?: return false
+        val step = selectionStepChars(beside, back)
+        if (step < 0) return false
+        if (step == 0) return true
+        return setStretchedSelection(ic, anchor = end, focus = (if (back) start - step else start + step).coerceIn(0, end))
     }
 
     /**
@@ -37397,7 +37432,10 @@ open class WMKeyboardService : InputMethodService() {
      * whatever anchor was noted for it.
      */
     private fun noteSelectionAnchor() {
-        if (expectedSelStart >= 0 && expectedSelStart == expectedSelEnd) selectionAnchor = expectedSelStart
+        if (expectedSelStart >= 0 && expectedSelStart == expectedSelEnd) {
+            selectionAnchor = expectedSelStart
+            backwardSelection.forget()
+        }
     }
 
     /**
@@ -61523,6 +61561,8 @@ open class WMKeyboardService : InputMethodService() {
             ic.setSelection(focus, anchor)
             ic.setSelection(anchor, focus)
         }
+        // An app that sorts the two has now lost which end moves (#665).
+        if (anchor == end) backwardSelection.set(anchor, focus, standing = true)
     }
 
     /**
@@ -63816,6 +63856,7 @@ open class WMKeyboardService : InputMethodService() {
         val ic = currentInputConnection ?: return
         if (shift) {
             noteSelectionAnchor()
+            if (!ctrl && stepBackwardSelection(ic, code)) return
             val vertical = code == KeyEvent.KEYCODE_DPAD_UP || code == KeyEvent.KEYCODE_DPAD_DOWN
             if (vertical && !ctrl && extendSelectionToEdgeDirectly(ic, up = code == KeyEvent.KEYCODE_DPAD_UP)) {
                 return
