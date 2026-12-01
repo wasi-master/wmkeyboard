@@ -17220,6 +17220,9 @@ open class WMKeyboardService : InputMethodService() {
             consumeShift()
             return
         }
+        // In the case its chip shows (#679). The strip in a box follows the
+        // shift but never cycles the case, as the app field's does.
+        val cased = displayCaseForShift(word, state.shiftState)
         // The run, not "the word at the caret": a Bangla word's vowel signs and
         // conjunct marks are no letters to the caret's word test, so that would
         // be only the last few characters of what is being replaced.
@@ -17229,10 +17232,10 @@ open class WMKeyboardService : InputMethodService() {
             null
         }
         val placed = if (phoneticRun != null) {
-            CaretText(before.text.substring(0, phoneticRun.start) + word + before.text.substring(before.at), phoneticRun.start + word.length)
-                .typed(" ")
+            val head = before.text.substring(0, phoneticRun.start) + cased
+            CaretText(head + before.text.substring(before.at), head.length).typed(" ")
         } else {
-            before.replacedWordAtCaret(word, spaceAfter = true)
+            before.replacedWordAtCaret(cased, spaceAfter = true)
         }
         captureWrite(target, before, placed)
         consumeShift()
