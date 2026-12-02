@@ -11690,6 +11690,8 @@ open class WMKeyboardService : InputMethodService() {
         // in at a caret in the last field. Nothing is put back there either,
         // since that field is no longer the one the keyboard can write to.
         if (!restarting) pendingSnippetAsk = null
+        // A caps lock carried over ?123 belonged to the last field's text.
+        if (!restarting) capsLockOverSymbols = false
         // A clip being written (#1339) carries on over another screen with no
         // field, which a video or a dialog coming and going can start; a real
         // field taking the keyboard keeps the clip and closes the row.
@@ -14371,7 +14373,7 @@ open class WMKeyboardService : InputMethodService() {
             KeyAction.EditorAction -> onEditorAction()
             KeyAction.Symbols -> toggleSymbols()
             KeyAction.Letters -> _uiState.update {
-                it.copy(
+                restoreCapsLockOverSymbols(it).copy(
                     layoutMode = LayoutMode.LETTERS,
                     fnLocked = false,
                     fnReturn = null,
@@ -15401,7 +15403,7 @@ open class WMKeyboardService : InputMethodService() {
         val behavior = state.settings.layoutBehavior
         if (!behavior.symbolsReturnToLetters) return
         if (output[0] !in behavior.symbolsReturnCharSet()) return
-        _uiState.update { it.copy(layoutMode = LayoutMode.LETTERS) }
+        _uiState.update { restoreCapsLockOverSymbols(it).copy(layoutMode = LayoutMode.LETTERS) }
     }
 
     /**
@@ -15418,7 +15420,29 @@ open class WMKeyboardService : InputMethodService() {
             return
         }
         if (!state.settings.layoutBehavior.symbolsReturnOnSpace) return
-        _uiState.update { it.copy(layoutMode = LayoutMode.LETTERS) }
+        _uiState.update { restoreCapsLockOverSymbols(it).copy(layoutMode = LayoutMode.LETTERS) }
+    }
+
+    /**
+     * True while the symbols are showing over a caps lock the user set on the
+     * letters. [toggleSymbols] puts the lock down on the way in (#613), and
+     * every way back to the letters from ?123 puts it up again: an apostrophe
+     * or a dash in the middle of WORDS IN CAPITALS is a detour, and losing the
+     * lock to it turned the rest of the word lowercase (feedback, 2026-12).
+     * A one-shot shift is not carried; that one was spent on the way in.
+     */
+    private var capsLockOverSymbols = false
+
+    /**
+     * [state] with the caps lock [capsLockOverSymbols] kept back put up again,
+     * when the symbols are what is showing. Call inside the update that
+     * switches back to the letters.
+     */
+    private fun restoreCapsLockOverSymbols(state: KeyboardUiState): KeyboardUiState {
+        if (!capsLockOverSymbols) return state
+        if (state.layoutMode != LayoutMode.SYMBOLS && state.layoutMode != LayoutMode.SYMBOLS_SHIFTED) return state
+        capsLockOverSymbols = false
+        return state.copy(shiftState = ShiftState.CAPS_LOCK, shiftPressedByUser = true)
     }
 
     /**
@@ -23565,6 +23589,8 @@ open class WMKeyboardService : InputMethodService() {
         // the shift the user locked over the letters (#613).
         if (_uiState.value.layoutMode == LayoutMode.LETTERS) {
             dropKeyboardHandwritingInk()
+            val state = _uiState.value
+            capsLockOverSymbols = state.shiftPressedByUser && state.shiftState == ShiftState.CAPS_LOCK
             releaseUserShift()
         }
         _uiState.update {
@@ -69833,7 +69859,9 @@ open class WMKeyboardService : InputMethodService() {
                 ({ onPanelChange(state.panel) })
             // ?123 back to the letters, with that switch on (#1352).
             backLeavesLayer(state) -> ({
-                _uiState.update { it.copy(layoutMode = LayoutMode.LETTERS, fnLocked = false, fnReturn = null) }
+                _uiState.update {
+                    restoreCapsLockOverSymbols(it).copy(layoutMode = LayoutMode.LETTERS, fnLocked = false, fnReturn = null)
+                }
             })
             else -> null
         }
