@@ -16,8 +16,8 @@ import java.io.InputStream
  * The file holds only what Brave's list agrees on with ClearURLs, AdGuard's
  * URL tracking filter or uBlock Origin's privacy list, on the same site or on
  * every site, which is how the built-in list was put together too. Each entry
- * names the links it is for in WebExtension match patterns
- * (`*://*.facebook.com/*`, `*://www.google.de/search?*`), the links it is not
+ * names the links it is for in WebExtension match patterns (a scheme, a
+ * host such as any subdomain of facebook.com, and a path), the links it is not
  * for in the same way, and the query parameters it takes off them.
  */
 object BraveCleanUrls {
@@ -90,7 +90,7 @@ object BraveCleanUrls {
         val exclude: List<MatchPattern>,
         val params: Set<String>,
     ) {
-        /** Whether this is for every site (`*://*/*`), apart from what it excludes. */
+        /** Whether this is for every site (a pattern whose host is a lone star), apart from what it excludes. */
         val everySite: Boolean = include.any { it.host == "*" }
 
         fun isFor(parts: UrlParts): Boolean = include.any { it.matches(parts) } && exclude.none { it.matches(parts) }
