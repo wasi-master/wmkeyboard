@@ -12835,6 +12835,15 @@ data class SuggestionStripSettings(
      */
     val spaceAfterSuggestionOffLangs: Set<String> = DefaultSpaceAfterSuggestionOffLangs,
     /**
+     * In a browser's address bar, the space after a pick waits for what comes
+     * next (#679): a letter, a digit or another pick types it first, and
+     * anything else (a full stop above all, so the words can still become a
+     * web address) goes in without it. Off by default, which types the space
+     * at once as everywhere else. Only read while [autoSpaceAfterSuggestion]
+     * gives the pick a space at all.
+     */
+    val addressBarSpaceWaits: Boolean = false,
+    /**
      * Leave the word you have already typed out of the strip, so every slot
      * offers something new.
      *
@@ -17345,6 +17354,7 @@ class SettingsRepository(private val context: Context) {
                 ?: defaults.suggestionStrip.autoSpaceAfterSuggestion,
             spaceAfterSuggestionOffLangs = p[SPACE_AFTER_SUGGESTION_OFF_LANGS]
                 ?: defaults.suggestionStrip.spaceAfterSuggestionOffLangs,
+            addressBarSpaceWaits = AddressBarSpacePrefs.waits(p) ?: defaults.suggestionStrip.addressBarSpaceWaits,
             skipTypedWord = p[SKIP_TYPED_WORD] ?: defaults.suggestionStrip.skipTypedWord,
             typedWordFirst = p[TYPED_WORD_FIRST] ?: defaults.suggestionStrip.typedWordFirst,
             rankMarks = p[SUGGESTION_RANK_MARKS] ?: defaults.suggestionStrip.rankMarks,
@@ -25715,6 +25725,10 @@ class SettingsRepository(private val context: Context) {
             val off = it[SPACE_AFTER_SUGGESTION_OFF_LANGS] ?: DefaultSpaceAfterSuggestionOffLangs
             it[SPACE_AFTER_SUGGESTION_OFF_LANGS] = if (enabled) off - langId else off + langId
         }
+
+    /** [SuggestionStripSettings.addressBarSpaceWaits] (#679). */
+    suspend fun setAddressBarSpaceWaits(value: Boolean) =
+        editPrefs { AddressBarSpacePrefs.setWaits(it, value) }
 
     suspend fun setExpandUserDictShortcuts(value: Boolean) =
         editPrefs { it[EXPAND_USER_DICT_SHORTCUTS] = value }

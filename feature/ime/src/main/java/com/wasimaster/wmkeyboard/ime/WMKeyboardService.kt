@@ -22914,6 +22914,8 @@ open class WMKeyboardService : InputMethodService() {
         pendingPunctuationSpace = false
         val followsWordSpace = pendingWordSpace
         pendingWordSpace = false
+        // A space a pick held back for the next letter (#679) is this one.
+        deferredWordSpace = false
         // Same as a typed character: the mid-word strip described the field
         // before this press.
         clearCaretWord()
@@ -36835,6 +36837,9 @@ open class WMKeyboardService : InputMethodService() {
         lastRevertible = null
         clearSwapOffer()
         pendingWordSpace = false
+        // The space the pick before this one held back in an address bar
+        // (#679) goes in front of this word.
+        val addressSpaceOwed = deferredWordSpace && _uiState.value.pickSpaceWaitsHere()
         deferredWordSpace = false
 
         // An emoji picked from inline search replaces the ":query" buffer
@@ -36900,7 +36905,7 @@ open class WMKeyboardService : InputMethodService() {
         // (a glide or a pick that left no space after itself) goes in after a
         // space rather than glued on: "this" then "session" (#1533). Read
         // before the No space arm is spent below.
-        val lead = if (replacedWord == null) pickLeadingSpace(ic, suggestion) else ""
+        val lead = if (replacedWord == null) pickLeadingSpace(ic, suggestion, addressSpaceOwed) else ""
         val after = ic.getTextAfterCursor(1, 0)
         // Thai, Lao, Khmer and Burmese put no space between words: the pick
         // ends the word on its own, and the next one starts against it.
@@ -36918,8 +36923,9 @@ open class WMKeyboardService : InputMethodService() {
         val next = if (rest == null) after else rest.next
         val spaced = autoSpace && spaceToStepOver(next)
         // In front of a mark that closes up onto the word ("question⌶?"), the
-        // space waits for a letter instead of landing between them (#679).
-        val deferSpace = autoSpace && !spaced && pickSpaceWaits(pickState, rest, next)
+        // space waits for a letter instead of landing between them (#679), and
+        // so does every pick's in an address bar the user asked it of.
+        val deferSpace = autoSpace && !spaced && (pickSpaceWaits(pickState, rest, next) || pickState.pickSpaceWaitsHere())
         val tail = if (autoSpace && rest == null && !spaced && !deferSpace) " " else ""
         // Commit in the case the strip is showing: a shift held over the strip
         // capitalizes the word the user is about to pick, matching the chip.
@@ -37045,12 +37051,16 @@ open class WMKeyboardService : InputMethodService() {
      * (a mark, a lone vowel sign), in the scripts written without spaces, and
      * wherever a glided word would not be spaced either ([spacesBeforeGlidedWord]:
      * an address being typed, an opening bracket or quote).
+     *
+     * [owed] is the space the pick before held back in an address bar (#679),
+     * which this word is the next one after.
      */
-    private fun pickLeadingSpace(ic: InputConnection, word: String): String {
+    private fun pickLeadingSpace(ic: InputConnection, word: String, owed: Boolean = false): String {
         if (composing.isNotEmpty() || glueNextWord || _uiState.value.noSpaceArmed) return ""
         val first = word.firstOrNull() ?: return ""
         if (!Character.isLetterOrDigit(first) && !Character.isHighSurrogate(first)) return ""
         if (isLoneSign(word) || WordSegments.isSegmentedScript(word.codePointAt(0))) return ""
+        if (owed) return " "
         val before = ic.getTextBeforeCursor(QUOTE_CONTEXT_CHARS, 0)?.toString().orEmpty()
         val last = before.lastOrNull() ?: return ""
         if (!WordContext.isWordChar(last) && !last.isDigit()) return ""
@@ -37195,6 +37205,8 @@ open class WMKeyboardService : InputMethodService() {
             // the word, in front of the space it already has.
             spacedAfterCaret(after) -> PickSpacing("", 1, false)
             markHugsCaretWord(after) -> PickSpacing("", 1, true)
+            // An address bar asked to wait (#679): the next key decides.
+            state.pickSpaceWaitsHere() -> PickSpacing("", 1, true)
             else -> PickSpacing(" ", 1, false)
         }
     }
@@ -37256,8 +37268,11 @@ open class WMKeyboardService : InputMethodService() {
         vibrate()
         val state = _uiState.value
         // A next word flicked off a key right after a glide that left no
-        // space goes in after one, as a strip pick does (#1533).
-        val lead = pickLeadingSpace(ic, word)
+        // space goes in after one, as a strip pick does (#1533), and so does
+        // one after a pick that held its space back in an address bar (#679).
+        val owed = deferredWordSpace && state.pickSpaceWaitsHere()
+        if (owed) deferredWordSpace = false
+        val lead = pickLeadingSpace(ic, word, owed)
         val after = ic.getTextAfterCursor(1, 0)
         // A lone sign, or a word finished in the middle of another, is a piece
         // of that word: no space after it, as on the strip (#986).
@@ -37270,7 +37285,7 @@ open class WMKeyboardService : InputMethodService() {
         val rest = if (autoSpace) pickedWordRest(ic, state, word, after) else null
         val next = if (rest == null) after else rest.next
         val spaced = autoSpace && spaceToStepOver(next)
-        val deferSpace = autoSpace && !spaced && pickSpaceWaits(state, rest, next)
+        val deferSpace = autoSpace && !spaced && (pickSpaceWaits(state, rest, next) || state.pickSpaceWaitsHere())
         val tail = if (autoSpace && rest == null && !spaced && !deferSpace) " " else ""
         val committed = state.chipCase(word)
         ic.commitText(lead + committed + tail, pickCaretOffset(spaced) + (rest?.text?.length ?: 0))

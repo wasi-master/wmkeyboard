@@ -1,0 +1,28 @@
+package com.wasimaster.wmkeyboard.core.settings
+
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.mutablePreferencesOf
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+/** The space after a pick in an address bar waiting for what comes next (#679), as it is stored. */
+class AddressBarSpacePrefsTest {
+
+    @Test
+    fun `off until it is set`() {
+        assertFalse(KeyboardSettings().suggestionStrip.addressBarSpaceWaits)
+        assertNull(AddressBarSpacePrefs.waits(mutablePreferencesOf()))
+    }
+
+    @Test
+    fun `either value comes back under its own key`() {
+        for (value in listOf(true, false)) {
+            val prefs = mutablePreferencesOf()
+            AddressBarSpacePrefs.setWaits(prefs, value)
+            assertEquals(value, AddressBarSpacePrefs.waits(prefs))
+            assertEquals(value, prefs[booleanPreferencesKey("address_bar_space_waits")])
+        }
+    }
+}

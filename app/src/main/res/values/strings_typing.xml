@@ -288,6 +288,10 @@
          %1$s is their names, joined with commas. -->
     <string name="typing_space_after_suggestion_except_subtitle">Add a space when you select a word from the suggestion strip. Not in <xliff:g id="languages" example="Bangla">%1$s</xliff:g>, which has its own switch in Languages &amp; layouts</string>
     <string name="typing_space_after_suggestion_info">This setting is on by default. When you press a suggestion, the keyboard types the word and a space after it, so the next word starts clean. Turn it off to type the word without the space. This helps in the languages or fields where a space after a word is usually wrong. If you go back to a word and continue it, the keyboard never adds a second space. To turn it off for one language only, open that language in Languages &amp; layouts.</string>
+    <!-- "Space after a suggestion" is the name of the setting above. -->
+    <string name="typing_address_bar_space_title">Wait for the next key in address bars</string>
+    <string name="typing_address_bar_space_subtitle">In a browser\'s address bar, add the space after a suggestion only when another word follows</string>
+    <string name="typing_address_bar_space_info">A browser\'s address bar is a search box and a web address box at once, and a space right after a word helps a search but breaks an address. With this on, a word you pick from the suggestion strip there goes in without a space. If you then type a letter or a digit, or pick another word, the space goes in first, so chrome and web give \"chrome web\". If you type a full stop or any other mark, there is no space, so chrome then .com gives \"chrome.com\". A space or Enter typed next, a backspace, or moving the cursor also drops it. This setting is off by default, and then the space goes in at once, as in other fields. Only used while Space after a suggestion is on.</string>
 
     <string name="typing_wrap_selection_title">Wrap the selection with brackets</string>
     <string name="typing_wrap_selection_subtitle">Press either half of ( ) [ ] { } &lt; &gt; \" \' or ` to put the pair around the selected text</string>

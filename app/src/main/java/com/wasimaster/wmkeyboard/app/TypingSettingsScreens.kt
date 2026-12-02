@@ -880,6 +880,7 @@ internal fun TypingWritingSettings(
     val smartPunctuationOn = settings.watch { it.autoText.smartPunctuation }
     val recaseOn = settings.watch { it.textEditing.recapitalizeSelectionWithShift }
     val capitalizeOn = settings.watch { it.autoText.capitalize }
+    val spaceAfterPickOn = settings.watch { it.suggestionStrip.autoSpaceAfterSuggestion }
     SettingsGroup(stringResource(R.string.typing_group_capitals_title)) {
         item {
             ToggleSetting(
@@ -1122,6 +1123,8 @@ internal fun TypingWritingSettings(
                 default = SettingsDefaults.suggestionStrip.autoSpaceAfterSuggestion,
             ) { scope.launch { repository.setAutoSpaceAfterSuggestion(it) } }
         }
+        // The address bar's space waits for the next key (#679).
+        item(visible = spaceAfterPickOn, level = SettingLevel.ADVANCED) { AddressBarSpaceRow(repository, settings, scope) }
     }
     SettingsGroup(stringResource(R.string.typing_group_brackets_title)) {
         item(level = SettingLevel.ADVANCED) {

@@ -1,0 +1,27 @@
+package com.wasimaster.wmkeyboard.app
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+import com.wasimaster.wmkeyboard.R
+import com.wasimaster.wmkeyboard.core.settings.SettingsDefaults
+import com.wasimaster.wmkeyboard.core.settings.SettingsRepository
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
+
+/**
+ * "Wait for the next key in address bars" (#679), under Space after a
+ * suggestion: in a browser's address bar a picked word's space goes in only
+ * when a letter, a digit or another pick follows, so a full stop can still
+ * turn the words into a web address. Shown while Space after a suggestion is
+ * on, which is what gives a pick a space at all.
+ */
+@Composable
+internal fun AddressBarSpaceRow(repository: SettingsRepository, settings: LiveSettings, scope: CoroutineScope) {
+    ToggleSetting(
+        R.string.typing_address_bar_space_title,
+        stringResource(R.string.typing_address_bar_space_subtitle),
+        settings.watch { it.suggestionStrip.addressBarSpaceWaits },
+        info = stringResource(R.string.typing_address_bar_space_info),
+        default = SettingsDefaults.suggestionStrip.addressBarSpaceWaits,
+    ) { scope.launch { repository.setAddressBarSpaceWaits(it) } }
+}
