@@ -249,6 +249,9 @@ object GifSources {
      *
      * Each break looks only at its own row and the item after it, so more
      * results added at the end leave every row but the last as it was.
+     *
+     * A row never holds two sources: where the source changes, a new row
+     * starts ([sections], [endsSection]).
      */
     fun rows(items: List<GifItem>, perRow: Int = DEFAULT_PER_ROW): List<List<GifItem>> {
         val most = perRow.coerceAtLeast(1)
@@ -260,7 +263,8 @@ object GifSources {
             val ratio = cellRatio(item)
             // Which is further from the target, as a share of it: the row with the item, or without?
             val overfull = sum + ratio > target * MAX_ROW_STRETCH && sum * (sum + ratio) > target * target
-            if (row.isNotEmpty() && (row.size == most || overfull)) {
+            val otherSource = row.isNotEmpty() && row[0].source != item.source
+            if (row.isNotEmpty() && (row.size == most || overfull || otherSource)) {
                 rows += row.toList()
                 row.clear()
                 sum = 0f
@@ -300,4 +304,44 @@ object GifSources {
      */
     fun interleave(lists: List<List<GifItem>>): List<GifItem> =
         com.wasimaster.wmkeyboard.core.providers.ProviderRunner.interleave(lists)
+
+    /**
+     * Mixed mode's grid: each provider's results together, in the order of
+     * [lists], so no row holds two providers' GIFs ([rows]). KLIPY's rules
+     * want its results in a section of their own, and GIPHY's never in one
+     * grid with another's. The [limit] is shared out as [interleave] would
+     * share it: each provider keeps what it would have had among the first
+     * [limit] taken in turn.
+     */
+    fun sections(lists: List<List<GifItem>>, limit: Int): List<GifItem> {
+        val counts = IntArray(lists.size)
+        var left = limit
+        var round = 0
+        while (left > 0) {
+            var took = false
+            for (i in lists.indices) {
+                if (left == 0) break
+                if (round < lists[i].size) {
+                    counts[i]++
+                    left--
+                    took = true
+                }
+            }
+            if (!took) break
+            round++
+        }
+        return lists.flatMapIndexed { i, list -> list.take(counts[i]) }
+    }
+
+    /**
+     * [items] with each source's GIFs together, the source whose first GIF
+     * comes first leading and each keeping its own order: a list of the
+     * user's own, such as the favourites, as rows that never mix providers.
+     */
+    fun bySource(items: List<GifItem>): List<GifItem> =
+        items.groupBy { it.source }.values.flatten()
+
+    /** Whether row [index] of [rows] is the last of its source's, so it is laid out as a grid's last row. */
+    fun endsSection(rows: List<List<GifItem>>, index: Int): Boolean =
+        index == rows.lastIndex || rows[index + 1].firstOrNull()?.source != rows[index].firstOrNull()?.source
 }

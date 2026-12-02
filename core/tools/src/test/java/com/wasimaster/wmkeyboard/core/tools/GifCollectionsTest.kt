@@ -22,6 +22,9 @@ class GifCollectionsTest {
         title = "Title $id",
     )
 
+    /** A GIF from a source that lets the phone keep a copy; KLIPY's and GIPHY's never get one. */
+    private fun kept(id: String) = gif(id).copy(source = GifSource.GIFCITIES)
+
     @Test
     fun `a toggle adds, a second toggle removes`() {
         val store = GifCollections(dir())
@@ -59,8 +62,8 @@ class GifCollectionsTest {
     fun `a kept copy stands in for the provider, in favourites and in recent`() {
         val root = dir()
         val store = GifCollections(root)
-        store.toggleFavourite(gif("a"))
-        store.recordSent(gif("a"))
+        store.toggleFavourite(kept("a"))
+        store.recordSent(kept("a"))
         val download = File(root, "download.gif").apply { writeText("GIF89a") }
         assertTrue(store.keepCopy("a", download))
         assertTrue(store.missingCopies().isEmpty())
@@ -72,18 +75,18 @@ class GifCollectionsTest {
         // favourite and its copy are gone, recent still has the GIF.
         store.recordSent(shown)
         store.toggleFavourite(shown)
-        assertEquals(listOf(gif("a")), GifCollections(root).recents())
+        assertEquals(listOf(kept("a")), GifCollections(root).recents())
     }
 
     @Test
     fun `dropping the copies keeps the favourites`() {
         val root = dir()
         val store = GifCollections(root)
-        store.toggleFavourite(gif("a"))
+        store.toggleFavourite(kept("a"))
         store.keepCopy("a", File(root, "download.gif").apply { writeText("GIF89a") })
         store.dropCopies()
-        assertEquals(listOf(gif("a")), store.favourites())
-        assertEquals(listOf(gif("a")), store.missingCopies())
+        assertEquals(listOf(kept("a")), store.favourites())
+        assertEquals(listOf(kept("a")), store.missingCopies())
         assertEquals(0L, store.copiesSize())
     }
 
@@ -91,9 +94,9 @@ class GifCollectionsTest {
     fun `removing a favourite deletes its copy`() {
         val root = dir()
         val store = GifCollections(root)
-        store.toggleFavourite(gif("a"))
-        store.keepCopy("a", File(root, "download.gif").apply { writeText("GIF89a") })
-        store.toggleFavourite(gif("a"))
+        store.toggleFavourite(kept("a"))
+        assertTrue(store.keepCopy("a", File(root, "download.gif").apply { writeText("GIF89a") }))
+        store.toggleFavourite(kept("a"))
         assertEquals(0L, store.copiesSize())
     }
 
@@ -117,8 +120,9 @@ class GifCollectionsTest {
         store.toggleFavourite(gif("klipy"), saveOffline = true)
         store.toggleFavourite(commons("new"), saveOffline = true)
         assertEquals(listOf("new"), GifCollections(root).wantedOffline().map { it.id })
-        // It gets its file from there, so no second copy is fetched for it.
-        assertEquals(listOf("klipy", "before"), store.missingCopies().map { it.id })
+        // It gets its file from there, so no second copy is fetched for it,
+        // and a KLIPY GIF never gets one.
+        assertEquals(listOf("before"), store.missingCopies().map { it.id })
         store.doneOffline("new")
         assertTrue(GifCollections(root).wantedOffline().isEmpty())
         assertEquals(setOf("new", "klipy", "before"), store.favouriteIds())
@@ -204,6 +208,64 @@ class GifCollectionsTest {
         assertEquals(listOf("1", "2"), favourites.map { it.id })
         assertEquals(GifCredit(pageUrl = "https://commons.wikimedia.org/wiki/File:Cat.gif"), favourites[0].credit)
         assertEquals(null, favourites[1].credit)
+    }
+
+    private fun giphy(id: String) = gif(id).copy(id = "giphy_$id", source = GifSource.GIPHY, creator = "someone")
+
+    @Test
+    fun `KLIPY and GIPHY favourites never get a copy`() {
+        val root = dir()
+        val store = GifCollections(root)
+        store.toggleFavourite(gif("k"))
+        store.toggleFavourite(giphy("g"))
+        assertTrue(store.missingCopies().isEmpty())
+        assertFalse(store.keepCopy("k", File(root, "download.gif").apply { writeText("GIF89a") }))
+        assertEquals(0L, store.copiesSize())
+        // A KLIPY GIF keeps its address, which KLIPY allows.
+        assertEquals(gif("k"), GifCollections(root).favourites().last())
+    }
+
+    @Test
+    fun `a GIPHY GIF is kept by its id alone, in favourites and in recent`() {
+        val root = dir()
+        val store = GifCollections(root)
+        store.toggleFavourite(giphy("g"))
+        store.recordSent(giphy("r"))
+        val bare = GifItem("giphy_g", "", "", "image/gif", 1f, GifSource.GIPHY)
+        val again = GifCollections(root)
+        assertEquals(listOf(bare), again.favourites())
+        assertEquals(listOf(bare.copy(id = "giphy_r")), again.recents())
+        assertTrue(GifSaving.needsLookup(again.favourites().single()))
+        assertEquals(setOf("giphy_g"), again.favouriteIds())
+        // The GIF as GIPHY gave it again is still the same favourite.
+        assertFalse(again.toggleFavourite(giphy("g")))
+        assertTrue(File(root, "collections.json").readText().contains("giphy_r"))
+        assertFalse(File(root, "collections.json").readText().contains("example.com/g"))
+    }
+
+    @Test
+    fun `what an older version kept of KLIPY and GIPHY is put right as it is read`() {
+        val root = dir()
+        val copy = File(File(root, "files").apply { mkdirs() }, "k.gif").apply { writeText("GIF89a") }
+        File(root, "collections.json").writeText(
+            """
+            {"favourites":[
+              {"id":"k","previewUrl":"https://example.com/k-small.gif","fullUrl":"https://example.com/k.gif","mime":"image/gif",
+               "aspectRatio":1.5,"source":"KLIPY","title":"Title k","creator":"","local":"k.gif"},
+              {"id":"giphy_g","previewUrl":"https://media.giphy.com/g-small.gif","fullUrl":"https://media.giphy.com/g.gif",
+               "source":"GIPHY","title":"G"}
+            ],"recent":[
+              {"id":"giphy_r","fullUrl":"https://media.giphy.com/r.gif","source":"GIPHY"}
+            ]}
+            """.trimIndent(),
+        )
+        val store = GifCollections(root)
+        assertEquals(listOf(gif("k"), GifItem("giphy_g", "", "", "image/gif", 1f, GifSource.GIPHY)), store.favourites())
+        assertEquals(listOf(GifItem("giphy_r", "", "", "image/gif", 1f, GifSource.GIPHY)), store.recents())
+        assertFalse(copy.exists())
+        val written = File(root, "collections.json").readText()
+        assertFalse(written.contains("giphy.com"))
+        assertFalse(written.contains("\"local\""))
     }
 
     @Test

@@ -42,9 +42,9 @@ If the field does take images but rejects a still sticker, the keyboard tries a 
 
 ## Long-pressing a sticker
 
-Long-pressing a KLIPY or GIPHY result opens a menu with three kinds of row. Above them, a GIPHY sticker whose uploader GIPHY names says who made it ("by @name").
+Long-pressing a result from a sticker provider opens a menu with up to three kinds of row. Above them, a GIPHY sticker whose uploader GIPHY names says who made it ("by @name").
 
-- **Save to a pack**, shown as "Save to a new pack" if you have none yet, or "Save to `<pack name>`" for each pack you've made. The keyboard can't pull a sticker back out of a chat someone sent you. To keep one of those, save it to your phone from the chat app, then add it with the **+** chip under [My stickers](#my-stickers-and-your-own-packs).
+- **Save to a pack**, shown as "Save to a new pack" if you have none yet, or "Save to `<pack name>`" for each pack you've made. KLIPY and GIPHY stickers don't have these rows, because neither service lets apps keep copies of its stickers. You can still send or copy them. The keyboard can't pull a sticker back out of a chat someone sent you. To keep one of those, save it to your phone from the chat app, then add it with the **+** chip under [My stickers](#my-stickers-and-your-own-packs).
 - **Copy** puts the sticker on the system clipboard instead of into the field, to paste wherever you like.
 - **Report** opens a mail draft to the maintainer naming the provider, your search term, and the sticker's id and URL, with room at the top to say what's wrong with it. Nothing leaves the device on its own. The draft sits in your mail app for you to read, edit, or drop. KLIPY and GIPHY search their own catalogues, so results arrive unvetted, and this is where a bad one goes. [GIFs](/emoji/gifs/) have the same menu, minus the save rows.
 
@@ -137,7 +137,7 @@ Between sessions it isn't. When you add a sticker from a photo, the keyboard kee
 
 A resumed edit opens on the **Erase** tab rather than **Crop**, since the crop is already made and a stray drag there is the one gesture that would throw the erasing away. **Undo** starts empty each time you open the editor, because it only covers this session: the strokes, and the crop frame once you've picked a shape for it. "Crop again" is what clears an old cut-out, and it asks first.
 
-Stickers that arrived some other way (saved from KLIPY or GIPHY, imported in a pack) have no separate photo behind them, so they reopen as themselves. The first time you edit one, the version you're replacing is kept as its original, and from then on it resumes like any other.
+Stickers that arrived some other way (saved from a sticker provider in an earlier version, imported in a pack) have no separate photo behind them, so they reopen as themselves. The first time you edit one, the version you're replacing is kept as its original, and from then on it resumes like any other.
 
 None of this leaves the phone. Exporting a `.wmstickers` pack writes the manifest and the finished stickers only, the settings backup's sticker section walks the same list, and Android's own cloud backup and device transfer skip the folder entirely. It does take up space, so <SettingsPath path="About / Storage / Sticker packs" /> lists it as its own row ("Images you made stickers from"). Delete only that row to get the space back while keeping every sticker. Deleting it costs the resumable edits too, and those stickers go back to reopening as themselves.
 

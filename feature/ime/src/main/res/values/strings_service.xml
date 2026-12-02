@@ -271,6 +271,7 @@
     <string name="ime_service_sticker_pack_full_toast">That pack is full</string>
     <string name="ime_service_sticker_pack_missing_toast">That pack is gone</string>
     <string name="ime_service_sticker_save_error_toast">The keyboard cannot save that sticker</string>
+    <string name="ime_service_sticker_save_not_allowed_toast">KLIPY and GIPHY stickers can\'t be saved to your packs. Their rules don\'t allow apps to keep copies.</string>
     <string name="ime_service_sticker_missing_toast">The file of that sticker is gone</string>
     <string name="ime_service_media_fetch_error">The keyboard cannot get results</string>
     <string name="ime_service_media_download_error_toast">The download did not work. Check your connection.</string>

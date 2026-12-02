@@ -40,6 +40,30 @@ object GifSaving {
     fun allowed(item: GifItem): Boolean = key(item) != null
 
     /**
+     * Whether the phone may keep a file of [source]'s at all: a favourite's
+     * copy, a sticker saved to a pack, a sent GIF kept for the next send.
+     * Not KLIPY's or GIPHY's, for the reasons above; their GIFs load from the
+     * provider each time.
+     */
+    fun mayKeepCopy(source: GifSource): Boolean = source != GifSource.KLIPY && source != GifSource.GIPHY
+
+    /**
+     * Whether a favourite or recent GIF from [source] is kept by its id alone.
+     * GIPHY's best practices forbid keeping its media addresses as well as its
+     * media, so its GIFs are asked for again by id each time the list is shown.
+     * KLIPY's rules are about copies of the media and about leaving its
+     * addresses as they came, so a KLIPY GIF keeps its address.
+     */
+    fun keptById(source: GifSource): Boolean = source == GifSource.GIPHY
+
+    /** Whether [item] is a stored GIF with nothing but its id, still to be asked for ([keptById]). */
+    fun needsLookup(item: GifItem): Boolean = keptById(item.source) && item.fullUrl.isEmpty()
+
+    /** What the phone stores of [item]: all of it, or for a GIF [keptById], its id and where it came from. */
+    fun storable(item: GifItem): GifItem =
+        if (keptById(item.source)) GifItem(item.id, "", "", item.mime, 1f, item.source) else item
+
+    /**
      * What the long-press menu offers for [item], given the keys of the GIFs
      * [saved] already. Adding one needs a build that can go [online].
      */

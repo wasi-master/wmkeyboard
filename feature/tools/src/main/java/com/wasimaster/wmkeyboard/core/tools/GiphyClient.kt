@@ -83,6 +83,26 @@ object GiphyClient {
     }
 
     /**
+     * The GIFs whose panel ids are [ids] (`giphy_<id>`), as GIPHY gives them
+     * now: a favourite or recent GIF is kept by its id alone, since GIPHY's
+     * best practices forbid keeping its media addresses ([GifSaving.keptById]).
+     * One GIPHY no longer has is missing from the answer. Blocking; call on an
+     * IO dispatcher.
+     */
+    fun byIds(ids: List<String>, apiKey: String): List<GifItem> =
+        ids.map { it.removePrefix(ID_PREFIX) }.filter { it.isNotBlank() }.distinct().chunked(MAX_IDS).flatMap { chunk ->
+            val url = "${ServiceEndpoints.base(ServiceEndpoint.GIPHY)}/v1/gifs" +
+                "?api_key=${ToolHttp.encode(apiKey)}&ids=${ToolHttp.encode(chunk.joinToString(","))}"
+            parse(ToolHttp.get(url, source = NetSource.GIF, route = "/v1/gifs"))
+        }
+
+    /** What [parse] puts before GIPHY's own id. */
+    private const val ID_PREFIX = "giphy_"
+
+    /** The most ids GIPHY takes in one request. */
+    private const val MAX_IDS = 100
+
+    /**
      * Categories to browse, for the panel's default view. Blocking; call on
      * an IO dispatcher.
      *

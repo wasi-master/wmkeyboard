@@ -113,6 +113,8 @@ import coil3.disk.directory
 import coil3.gif.AnimatedImageDecoder
 import coil3.gif.GifDecoder
 import coil3.memory.MemoryCache
+import coil3.request.CachePolicy
+import coil3.request.ImageRequest
 import com.wasimaster.wmkeyboard.common.R as CommonR
 import com.wasimaster.wmkeyboard.core.settings.KeyboardSettings
 import com.wasimaster.wmkeyboard.core.settings.SearchResultTap
@@ -563,7 +565,7 @@ fun mediaImageLoader(context: Context): ImageLoader =
             // pressure — correct for content that is trivially fetched again.
             .diskCache {
                 DiskCache.Builder()
-                    .directory(context.applicationContext.cacheDir.resolve("image_cache"))
+                    .directory(context.applicationContext.cacheDir.resolve(MEDIA_DISK_CACHE_DIR))
                     .maxSizeBytes(MEDIA_DISK_CACHE_BYTES)
                     .build()
             }
@@ -587,6 +589,20 @@ fun trimMediaImageMemory() {
     sharedMediaLoader?.memoryCache?.clear()
 }
 
+/**
+ * Empties the previews' cache on the disk, through the loader when there is
+ * one, so it is not left pointing at files that are gone. Run once, for the
+ * KLIPY and GIPHY previews older versions kept there (ProviderMediaCleanup).
+ */
+fun clearMediaImageDiskCache(context: Context) {
+    val loader = sharedMediaLoader
+    if (loader != null) {
+        loader.diskCache?.clear()
+    } else {
+        context.applicationContext.cacheDir.resolve(MEDIA_DISK_CACHE_DIR).deleteRecursively()
+    }
+}
+
 /** The process-wide media loader; see [mediaImageLoader]. */
 @Composable
 fun rememberMediaImageLoader(): ImageLoader {
@@ -595,6 +611,9 @@ fun rememberMediaImageLoader(): ImageLoader {
 }
 
 private const val MEDIA_DISK_CACHE_BYTES = 64L * 1024 * 1024
+
+/** The previews' cache on the disk, under cacheDir. */
+private const val MEDIA_DISK_CACHE_DIR = "image_cache"
 
 /** The media loader's memory cache, as a share of the app's heap class; see [mediaImageLoader]. */
 private const val MEDIA_MEMORY_SHARE = 0.05
@@ -1760,6 +1779,8 @@ private fun MediaActionSheet(
                     MediaActionRow(stringResource(R.string.ime_sticker_manage_packs_action)) {
                         onOpenRoute(STICKER_PACKS_ROUTE)
                     }
+                } else if (!GifSaving.mayKeepCopy(item.source)) {
+                    // KLIPY and GIPHY let no app keep copies of their stickers.
                 } else if (packs.isEmpty()) {
                     MediaActionRow(stringResource(R.string.ime_sticker_save_new_pack_action)) {
                         onSaveToPack(item, null)
@@ -1911,6 +1932,9 @@ private fun GifGrid(
     // GIFs pair up into rows of two; squarish ones sit [perRow] across.
     val rows = remember(items, perRow) { GifSources.rows(items, perRow) }
     val ratios = remember(rows) { rows.map { row -> row.map(GifSources::cellRatio) } }
+    // A provider's last row is laid out as a last row: mixed mode and the
+    // favourites keep each provider's GIFs in rows of their own.
+    val sectionEnds = remember(rows) { rows.indices.map { GifSources.endsSection(rows, it) } }
     // First flat index of each row, for mapping the focus ring to a row.
     val rowStarts = remember(rows) {
         var start = 0
@@ -1941,7 +1965,7 @@ private fun GifGrid(
             MediaGridRow(
                 ratios = ratios[rowIndex],
                 above = ratios.getOrNull(rowIndex - 1),
-                last = rowIndex == ratios.lastIndex,
+                last = sectionEnds[rowIndex],
                 perRow = perRow,
                 spacing = spacing,
             ) {
@@ -2016,7 +2040,7 @@ private fun GifCell(
             ),
     ) {
         AsyncImage(
-            model = item.previewUrl,
+            model = previewModel(item),
             contentDescription = item.title.ifBlank { stringResource(R.string.ime_gif_item_desc) },
             imageLoader = loader,
             modifier = Modifier.matchParentSize(),
@@ -2031,6 +2055,24 @@ private fun GifCell(
         }
         if (downloadingId == item.id) MediaDownloadOverlay(progress)
         if (queuePosition > 0) MediaQueueBadge(queuePosition)
+    }
+}
+
+/**
+ * What a cell loads: the preview's address, or for a KLIPY or GIPHY GIF a
+ * request that keeps it out of the cache on the disk, since neither lets an
+ * app keep copies of its media. The memory cache still holds it while the
+ * panel is open.
+ */
+@Composable
+private fun previewModel(item: GifItem): Any {
+    if (GifSaving.mayKeepCopy(item.source)) return item.previewUrl
+    val context = LocalContext.current
+    return remember(item.previewUrl) {
+        ImageRequest.Builder(context)
+            .data(item.previewUrl)
+            .diskCachePolicy(CachePolicy.DISABLED)
+            .build()
     }
 }
 

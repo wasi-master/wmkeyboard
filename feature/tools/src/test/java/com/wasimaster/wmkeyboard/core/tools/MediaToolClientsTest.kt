@@ -343,6 +343,38 @@ class GifSourcesTest {
         assertTrue(GifSources.interleave(listOf(emptyList(), emptyList())).isEmpty())
     }
 
+    @Test
+    fun `mixed mode keeps each provider's share together`() {
+        val klipy = List(5) { item("k$it", GifSource.KLIPY) }
+        val commons = List(2) { item("c$it", GifSource.COMMONS) }
+        val cities = List(5) { item("g$it", GifSource.GIFCITIES) }
+        // The same GIFs the interleave would have kept, each provider's in a block.
+        val sections = GifSources.sections(listOf(klipy, commons, cities), limit = 8)
+        assertEquals(listOf("k0", "k1", "k2", "c0", "c1", "g0", "g1", "g2"), sections.map { it.id })
+        assertEquals(
+            GifSources.interleave(listOf(klipy, commons, cities)).take(8).map { it.id }.toSet(),
+            sections.map { it.id }.toSet(),
+        )
+        assertEquals(12, GifSources.sections(listOf(klipy, commons, cities), limit = 100).size)
+        assertTrue(GifSources.sections(listOf(emptyList(), emptyList()), limit = 8).isEmpty())
+    }
+
+    @Test
+    fun `a row never holds two providers`() {
+        val items = List(2) { item("k$it", GifSource.KLIPY) } + List(4) { item("c$it", GifSource.COMMONS) }
+        val rows = GifSources.rows(items)
+        assertEquals(listOf(listOf("k0", "k1"), listOf("c0", "c1", "c2"), listOf("c3")), rows.map { row -> row.map { it.id } })
+        assertEquals(listOf(true, false, true), rows.indices.map { GifSources.endsSection(rows, it) })
+    }
+
+    @Test
+    fun `a list of the user's own is grouped by provider, newest provider first`() {
+        val list = listOf(
+            item("g1", GifSource.GIPHY), item("k1", GifSource.KLIPY), item("g2", GifSource.GIPHY), item("c1", GifSource.COMMONS),
+        )
+        assertEquals(listOf("g1", "g2", "k1", "c1"), GifSources.bySource(list).map { it.id })
+    }
+
     private fun ratioItem(id: String, ratio: Float) =
         GifItem(id, "p", "f", "image/gif", ratio, GifSource.KLIPY)
 

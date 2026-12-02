@@ -1716,7 +1716,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
   - Two providers `uncommon` — Klipy (Tenor's replacement after Google retired that API) and GIPHY; 24 results per fetch.
     - Trending on open — An empty query returns each provider's trending feed rather than a blank grid
     - Open on: Trending, Recent GIFs or Nothing, shared with stickers. Without Trending its chip goes, no provider is asked for anything before a search, and the category chips are the built-in ones (`MediaLanding`); packs on the phone still show (#1660, #1661)
-    - Tabs or mixed — A chip per provider, or a round-robin interleave so no source dominates the top
+    - Tabs or mixed — A chip per provider, or each provider's share of the results together in rows of their own (`GifSources.sections`), so no row mixes providers, as KLIPY's and GIPHY's rules want
   - Recent searches `uncommon`: The last 3 searches of each panel as chips under the search box; off by default, shared with stickers (#1659)
     - Only a search that was used: Kept on Enter, on sending what it found, or when run again, never on the 450 ms live search; typed words only, so never a provider's
     - Private: Not kept or shown in incognito or password fields, under `noBackupFilesDir`, and deleted by turning it off
@@ -1731,18 +1731,19 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Add to offline GIFs — Saves a Wikimedia Commons GIF once, in a Saved GIFs pack in the Offline grid, with its title, author, licence and page; the same row removes it (#1640)
     - Only where copies are plainly allowed — `GifSaving` leaves out KLIPY and GIPHY, whose developer rules forbid keeping copies, and sources that don't clearly say
   - Add favourites to offline GIFs — Does the same for each new Commons favourite; off by default, waits for data saving, and never removes anything (#1640)
+  - No KLIPY or GIPHY copies: Keep favourites on the phone, Save to pack and the sent-GIF cache skip both (`GifSaving.mayKeepCopy`); a GIPHY favourite or recent GIF is kept by id and asked for again (`GiphyClient.byIds`); their previews skip the disk cache; what older versions kept is deleted once (`ProviderMediaCleanup`)
   - GIFs from videos: Share a video to `Add to My GIFs`, or pick videos with Import on the Offline GIF packs screen; each becomes a GIF in My GIFs, made on the phone in every build (#1652)
     - Part picker: Start and length with a still of the first frame, up to 10 s; says what is left out before anything is made
     - Bounded size: 10 frames a second, 480 px at most, and `VideoGifLimits.MAX_PIXELS` over all frames, so longer clips get smaller frames and no file passes about 12 MB
     - One frame at a time: `MediaCodec` planes to `YuvScaler` (averaged, turned, BT.601/709/2020, approximate HDR to SDR) to the streaming `GifEncoder`; `FramePicker` keeps the timing for any frame rate. Sources up to 4K, or 1080p where `DeviceMemory.tight`
     - Nothing half done: Runs on `BackgroundTasks`, now with `cancel`; the GIF is built in a file with no name, and `OfflineGifPacks.addGif` lists it only once it is whole. A shared video's window stays open until then, and the job stops if it goes, since the video is only lent to that window
   - Content filter `uncommon` — Off/Low/Medium/High mapped onto each provider's own rating; Medium default. Shared with stickers.
-  - 30-file media cache `uncommon` — Re-picking the same GIF skips the download; older files pruned on every write.
+  - 30-file media cache `uncommon` — Re-picking the same GIF skips the download; older files pruned on every write. KLIPY and GIPHY files are one-use and deleted after an hour.
 - **Sticker tool** — Same two providers plus a local tab for the user's own packs.
   - My stickers tab `uncommon` — Local packs are never interleaved with providers, in tabs or mixed mode.
     - Per-pack filter chips — All plus one chip per pack, shown once there is more than one pack
     - Local search — Matches a sticker's search words and its pack name together
-  - Save a searched sticker into a pack `RARE` — Long-press offers "Save to <pack>" per pack, or "Save to a new pack".
+  - Save a searched sticker into a pack `RARE` — Long-press offers "Save to <pack>" per pack, or "Save to a new pack"; not for KLIPY or GIPHY stickers.
     - Local items get a different menu — Preview, start of the pack, move, copy to another pack, title and keywords, Manage packs, Copy and Delete, each shown only where it works (#1650)
     - Full preview — As large as the panel, animated ones playing, in the keyboard's own window; a tap or Back returns to the menu
     - Pin by order — Move to the start of the pack uses the order the app already keeps, so older builds, backups, sync and shared packs need nothing new

@@ -26,6 +26,11 @@ import kotlinx.serialization.json.jsonPrimitive
  * saved among the offline GIFs ([OfflineGifPacks.saveGif], #1640) lends both
  * lists its file the same way, through [savedCopy].
  *
+ * KLIPY and GIPHY GIFs never get a copy ([GifSaving.mayKeepCopy]), and a
+ * GIPHY one is kept by its id alone ([GifSaving.storable]): the panel asks
+ * GIPHY for it again each time it shows the list. A list written before that
+ * is put right as it is read ([migrate]).
+ *
  * One process-wide instance, for the same reason as the sticker pack store:
  * the keyboard writes it and the settings app clears its copies, in one
  * process. Every method reads or writes a small file, so call them off the
@@ -87,7 +92,7 @@ class GifCollections internal constructor(
         }
         val stored = original(item)
         val wanted = saveOffline && GifSaving.allowed(stored) && savedCopy(stored) == null
-        favourites.add(0, Entry(stored, wanted = wanted))
+        favourites.add(0, Entry(GifSaving.storable(stored), wanted = wanted))
         while (favourites.size > MAX_FAVOURITES) {
             favourites.removeAt(favourites.lastIndex).local?.let { File(filesDir, it).delete() }
         }
@@ -101,7 +106,7 @@ class GifCollections internal constructor(
         load()
         val stored = original(item)
         recents.removeAll { it.item.id == stored.id }
-        recents.add(0, Entry(stored))
+        recents.add(0, Entry(GifSaving.storable(stored)))
         while (recents.size > MAX_RECENTS) recents.removeAt(recents.lastIndex)
         save()
     }
@@ -123,7 +128,10 @@ class GifCollections internal constructor(
     fun missingCopies(): List<GifItem> {
         load()
         return favourites
-            .filter { it.local == null && !it.wanted && !it.item.source.onDevice && savedCopy(it.item) == null }
+            .filter {
+                it.local == null && !it.wanted && !it.item.source.onDevice && GifSaving.mayKeepCopy(it.item.source) &&
+                    savedCopy(it.item) == null
+            }
             .map { it.item }
     }
 
@@ -203,6 +211,7 @@ class GifCollections internal constructor(
         val index = favourites.indexOfFirst { it.item.id == id }
         if (index < 0) return false
         val entry = favourites[index]
+        if (!GifSaving.mayKeepCopy(entry.item.source)) return false
         val name = fileName(entry.item)
         val target = File(filesDir, name)
         val ok = runCatching {
@@ -273,6 +282,30 @@ class GifCollections internal constructor(
         val root = runCatching { Json.parseToJsonElement(text).jsonObject }.getOrNull() ?: return
         favourites = readList(root["favourites"])
         recents = readList(root["recent"])
+        if (migrate()) save()
+    }
+
+    /**
+     * Puts right what an older version kept and this one may not: the copy
+     * of a KLIPY or GIPHY favourite is deleted, and a GIPHY GIF loses all but
+     * its id. True when anything changed, for the caller to write it down.
+     */
+    private fun migrate(): Boolean {
+        var changed = false
+        fun fixed(list: List<Entry>): ArrayList<Entry> = list.mapTo(ArrayList()) { entry ->
+            var next = entry
+            if (entry.local != null && !GifSaving.mayKeepCopy(entry.item.source)) {
+                File(filesDir, entry.local).delete()
+                next = next.copy(local = null)
+            }
+            val bare = GifSaving.storable(entry.item)
+            if (bare != entry.item) next = next.copy(item = bare)
+            if (next != entry) changed = true
+            next
+        }
+        favourites = fixed(favourites)
+        recents = fixed(recents)
+        return changed
     }
 
     private fun readList(element: kotlinx.serialization.json.JsonElement?): ArrayList<Entry> {

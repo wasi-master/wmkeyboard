@@ -7014,6 +7014,12 @@ open class WMKeyboardService : InputMethodService() {
         gifCollections = com.wasimaster.wmkeyboard.core.tools.GifCollections.get(this)
         com.wasimaster.wmkeyboard.core.tools.offlinegif.OfflineGifPacks.attach(filesDir)
         if (userUnlocked) {
+            // KLIPY and GIPHY media older versions kept, once; then the files sent last.
+            serviceScope.launch(Dispatchers.IO) {
+                ProviderMediaCleanup.runOnce(this@WMKeyboardService, gifCollections) {
+                    com.wasimaster.wmkeyboard.ime.ui.clearMediaImageDiskCache(this@WMKeyboardService)
+                }
+            }
             serviceScope.launch {
                 withContext(Dispatchers.IO) { PastedRatesStore.load(filesDir) }
                 if (PastedRatesStore.current.value != null) publishRates()
@@ -55234,14 +55240,14 @@ open class WMKeyboardService : InputMethodService() {
                         mediaError(errors.firstOrNull { it is GiphySharedKeyLimited } ?: errors.firstOrNull(), sticker)
                     }
                 } else {
-                    val merged = GifSources.interleave(successes)
                     // The limit is per fetch: in mixed mode each provider
                     // returns up to the limit, so cap the merged grid back
-                    // down to it. The user's own packs are never truncated.
+                    // down to it, each provider's results together in rows
+                    // of their own. The user's own packs are never truncated.
                     val limited = if (targets.all { it.onDevice }) {
-                        merged
+                        GifSources.interleave(successes)
                     } else {
-                        merged.take(settings.gif.resultLimit)
+                        GifSources.sections(successes, settings.gif.resultLimit)
                     }
                     MediaUi.Ready(limited, query)
                 },
@@ -55602,9 +55608,22 @@ open class WMKeyboardService : InputMethodService() {
                     return@launch
                 }
             }
-            _uiState.update { it.copy(gif = MediaUi.Ready(items, "")) }
+            val shown = withContext(Dispatchers.IO) { liveGifs(items) }
+            if (_uiState.value.panel != panel || _uiState.value.mediaCategory != term) return@launch
+            _uiState.update { it.copy(gif = MediaUi.Ready(shown, "")) }
             if (term == MediaCategories.FAVOURITES) saveFavouriteCopies()
         }
+    }
+
+    /**
+     * A favourites or recent list as the grid shows it ([LiveGifCollections]):
+     * GIPHY's GIFs asked for by id through the user's GIPHY row, and each
+     * provider's GIFs together. Blocking; call on an IO dispatcher.
+     */
+    private fun liveGifs(stored: List<GifItem>): List<GifItem> {
+        val giphy = MediaProviders.targets(_uiState.value.settings, sticker = false).firstOrNull { it.source == GifSource.GIPHY }
+        val key = giphy?.apiKey?.ifBlank { ProviderTypes.GIPHY.builtInKey }?.takeIf { InternetPermission.granted }
+        return LiveGifCollections.forGrid(stored, key, GiphyClient::byIds)
     }
 
     /** The one run of [saveFavouriteCopies] at a time. */
@@ -55634,8 +55653,8 @@ open class WMKeyboardService : InputMethodService() {
             // Point the grid at the copies, unless it has moved on.
             val state = _uiState.value
             if (saved && state.panel == PanelMode.GIF && state.mediaCategory == MediaCategories.FAVOURITES) {
-                val items = withContext(Dispatchers.IO) { gifCollections.favourites() }
-                _uiState.update { it.copy(gif = MediaUi.Ready(items, "")) }
+                val items = withContext(Dispatchers.IO) { liveGifs(gifCollections.favourites()) }
+                showGifItems(MediaCategories.FAVOURITES, items)
             }
         }
     }
@@ -55685,7 +55704,7 @@ open class WMKeyboardService : InputMethodService() {
             publishSavedGifs()
             val state = _uiState.value
             if (state.panel == PanelMode.GIF && state.mediaCategory == MediaCategories.FAVOURITES) {
-                val items = withContext(Dispatchers.IO) { gifCollections.favourites() }
+                val items = withContext(Dispatchers.IO) { liveGifs(gifCollections.favourites()) }
                 showGifItems(MediaCategories.FAVOURITES, items)
             }
         }
@@ -56108,7 +56127,7 @@ open class WMKeyboardService : InputMethodService() {
                 } else {
                     startMediaDownload(item.id)
                     val file = withContext(Dispatchers.IO) {
-                        downloadMediaFile(item.fullUrl, item.mime, trackProgress = true)
+                        downloadMediaFile(item.fullUrl, item.mime, trackProgress = true, keep = GifSaving.mayKeepCopy(item.source))
                     }
                     endMediaDownload()
                     if (file == null) {
@@ -56231,7 +56250,7 @@ open class WMKeyboardService : InputMethodService() {
         startMediaDownload(item.id)
         mediaInsertJob = serviceScope.launch {
             val file = withContext(Dispatchers.IO) {
-                downloadMediaFile(item.fullUrl, item.mime, trackProgress = true)
+                downloadMediaFile(item.fullUrl, item.mime, trackProgress = true, keep = GifSaving.mayKeepCopy(item.source))
             }
             endMediaDownload()
             if (file == null) {
@@ -56322,6 +56341,11 @@ open class WMKeyboardService : InputMethodService() {
         if (_uiState.value.mediaDownloadingId != null) return
         vibrate()
         _uiState.update { it.copy(mediaAction = null) }
+        // The menu has no row for these; this is for any other way in.
+        if (!GifSaving.mayKeepCopy(item.source)) {
+            toast(R.string.ime_service_sticker_save_not_allowed_toast)
+            return
+        }
         startMediaDownload(item.id)
         mediaInsertJob = serviceScope.launch {
             val result = withContext(Dispatchers.IO) {
@@ -56468,11 +56492,16 @@ open class WMKeyboardService : InputMethodService() {
      * [trackProgress] publishes how far the transfer has got for the cell the
      * user tapped; it belongs to whoever also published [KeyboardUiState.mediaDownloadingId],
      * so the preview fetches that spin on their own flags leave it off.
+     *
+     * Without [keep] (a KLIPY or GIPHY GIF) the file is one of its own, never
+     * used again, and deleted once it is an hour old ([ProviderMediaCleanup]);
+     * a sticker's square or GIF made from it shares its name, and goes with it.
      */
     private fun downloadMediaFile(
         url: String,
         mime: String,
         trackProgress: Boolean = false,
+        keep: Boolean = true,
     ): File? = runCatching {
         // An imported GIF pack's file is already on the device.
         if (url.startsWith("file://")) {
@@ -56482,8 +56511,12 @@ open class WMKeyboardService : InputMethodService() {
         val extension = MediaMime.extension(mime)
         val dir = File(cacheDir, "media").apply { mkdirs() }
         pruneMediaCache(dir)
-        val target = File(dir, "media_${url.hashCode().toUInt()}.$extension")
-        if (!target.exists() || target.length() == 0L) {
+        val target = if (keep) {
+            File(dir, "media_${url.hashCode().toUInt()}.$extension")
+        } else {
+            File.createTempFile(ProviderMediaCleanup.ONCE_PREFIX, ".$extension", dir)
+        }
+        if (!keep || !target.exists() || target.length() == 0L) {
             ToolHttp.download(
                 url,
                 target,
@@ -56531,8 +56564,9 @@ open class WMKeyboardService : InputMethodService() {
         _uiState.update { it.copy(mediaDownload = it.mediaDownload.copy(mediaDownloadingId = null, mediaDownloadProgress = null)) }
     }
 
-    /** Keeps the media cache bounded (newest ~30 files). */
+    /** Keeps the media cache bounded (newest ~30 files), and a KLIPY or GIPHY file no longer than its hour. */
     private fun pruneMediaCache(dir: File) {
+        ProviderMediaCleanup.sweep(dir)
         val files = dir.listFiles()?.sortedByDescending { it.lastModified() } ?: return
         files.drop(30).forEach { it.delete() }
     }
