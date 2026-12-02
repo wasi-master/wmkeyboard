@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Translations a person wrote or checked. tools/i18n/pull-play-translations.py
+     never writes these keys into strings.xml beside this file, so a Play pull
+     keeps them. A key here must not also be in that strings.xml: a resource
+     declared twice fails the build. -->
+<resources>
+    <!-- Pictures an app won't take, Clipboard > Rules and privacy (#1553). -->
+    <string name="clipboard_refused_image_paste">粘贴</string>
+    <string name="clipboard_refused_image_share">分享给应用</string>
+    <string name="clipboard_refused_image_copy">仅复制</string>
+</resources>

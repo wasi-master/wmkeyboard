@@ -1856,7 +1856,8 @@ internal fun ClipboardRulesSettings(
             ) { scope.launch { repository.setClipboardStripMediaMetadata(it) } }
         }
         // A picture the field will not take (#1472): pasted, shared or copied.
-        item(level = SettingLevel.ADVANCED) {
+        // Standard (#1553): three outcomes anyone can see, not a tuning knob.
+        item(level = SettingLevel.STANDARD) {
             ChoiceSetting(
                 title = R.string.clipboard_refused_image_title,
                 subtitle = stringResource(R.string.clipboard_refused_image_subtitle),

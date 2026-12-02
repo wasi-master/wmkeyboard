@@ -16,6 +16,19 @@ The universal APK merges every language split, so one file carries all locales.
 Keys are matched against this repo's own values/strings*.xml, so strings from
 AndroidX, Material and every other dependency are dropped automatically, and
 each key lands back in the module that declares it.
+
+Each run rewrites values-<locale>/strings.xml whole. A translation a person
+wrote or checked goes in strings_by_hand.xml in the same folder instead,
+for example app/src/main/res/values-zh-rCN/strings_by_hand.xml (#1553):
+
+    <resources>
+        <string name="clipboard_refused_image_paste">粘贴</string>
+    </resources>
+
+This script never writes those keys into strings.xml for that locale, so a
+pull neither overwrites them nor declares them twice (a duplicate resource
+fails the build). The run lists how many it left to the hand files. To hand
+a string back to Play, delete its line from strings_by_hand.xml and pull again.
 """
 
 from __future__ import annotations
@@ -49,6 +62,9 @@ PLACEHOLDER = re.compile(r"%(?:(\d+)\$)?([a-zA-Z])")
 # Gemini sometimes emits "% s", which is not a valid conversion and throws.
 MALFORMED = re.compile(r"%[ \t]+[a-zA-Z]")
 DASHES = re.compile(r"[–—]")
+# Translations a person wrote or checked, one file per values-<locale> folder.
+# The pull leaves their keys alone; see the docstring.
+HAND_FILE = "strings_by_hand.xml"
 # Characters XML 1.0 does not allow anywhere in a document, escaped or not.
 # aapt2 hands back whatever Play stored, and 0.5.12 carried four Icelandic
 # values that were nothing but U+0000, which failed every build at
@@ -142,6 +158,25 @@ def repo_keys() -> tuple[dict, set]:
     return owner, untranslatable
 
 
+def hand_keys() -> dict:
+    """-> {(module, locale): {(kind, key)}} declared in each HAND_FILE."""
+    found: dict = {}
+    for module in MODULES:
+        res = REPO / module / "src/main/res"
+        for path in sorted(res.glob(f"values-*/{HAND_FILE}")):
+            locale = path.parent.name[len("values-"):]
+            try:
+                root = ET.parse(path).getroot()
+            except ET.ParseError as exc:
+                # Unreadable, its keys cannot be protected: stop rather than
+                # write a strings.xml that may duplicate them.
+                sys.exit(f"Unparseable {path}: {exc}")
+            keys = {(node.tag, node.get("name")) for node in root
+                    if node.tag in ("string", "plurals") and node.get("name")}
+            found.setdefault((module, locale), set()).update(keys)
+    return found
+
+
 def esc(value: str) -> str:
     out = (value.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
                 .replace("'", r"\'").replace('"', r"\"")
@@ -168,6 +203,7 @@ def main() -> int:
     print(f"Reading {args.apk} …")
     table = parse_dump(dump(args.apk))
     owner, untranslatable = repo_keys()
+    by_hand = hand_keys()
     print(f"  {len(table)} resources in APK, {len(owner)} translatable keys in repo, "
           f"{len(untranslatable)} marked translatable=false")
 
@@ -176,6 +212,7 @@ def main() -> int:
     dropped: list[str] = []
     warnings: list[str] = []
     skipped_untranslatable = 0
+    kept_by_hand = 0
 
     for (kind, key), locales in table.items():
         if (kind, key) in untranslatable:
@@ -191,6 +228,9 @@ def main() -> int:
                 continue
             if args.locale and locale not in args.locale:
                 continue
+            if (kind, key) in by_hand.get((module, locale), ()):
+                kept_by_hand += 1
+                continue  # a person's translation; see HAND_FILE
             value, escaped = _escape_percent(default, value)
             if escaped:
                 warnings.append(f"{locale}/{key}: wrote a bare % as %%, as the default does")
@@ -218,6 +258,8 @@ def main() -> int:
 
     if skipped_untranslatable:
         print(f"  skipped {skipped_untranslatable} keys marked translatable=false")
+    if kept_by_hand:
+        print(f"  left {kept_by_hand} translations to the {HAND_FILE} files")
 
     total = 0
     written: list[Path] = []
@@ -398,7 +440,8 @@ def _placeholders(base, text, quantity):
 def _render(rows) -> str:
     lines = ['<?xml version="1.0" encoding="utf-8"?>',
              "<!-- Machine translated by Google Play. Do not edit by hand:",
-             "     regenerate with tools/i18n/pull-play-translations.py. -->",
+             "     regenerate with tools/i18n/pull-play-translations.py.",
+             f"     Translations a person checked go in {HAND_FILE} beside it. -->",
              "<resources>"]
     for kind, key, value in rows:
         if kind == "string":

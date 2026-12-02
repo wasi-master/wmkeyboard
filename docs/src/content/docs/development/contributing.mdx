@@ -151,6 +151,15 @@ A few things worth knowing before you start on any of these:
   from sharing a theme they built in the app, and it requires no change to this
   codebase at all. See [sharing themes](/themes/sharing/) and, for distributing
   one more widely, [addon repositories](/development/addon-repos/).
+- **Translations come from Google Play, with a few by hand.** Each
+  `values-<lang>/strings.xml` is Play's machine translation, pulled back out
+  of a Play build by `tools/i18n/pull-play-translations.py`, which rewrites
+  the file whole every time. A translation you wrote or checked goes in
+  `values-<lang>/strings_by_hand.xml` in the same module instead: the pull
+  skips the keys that file holds, so the next pull keeps your wording. Take
+  the key out of that language's `strings.xml` when you add it, since a
+  string declared twice fails the build. `config/i18n/STRINGS.md` has the
+  wording rules.
 - **Docs are this site.** Everything under `docs/src/content/docs/` is an
   Astro/Starlight site. Copy the shape of a neighbouring page in the same
   section, use the components shown in the
