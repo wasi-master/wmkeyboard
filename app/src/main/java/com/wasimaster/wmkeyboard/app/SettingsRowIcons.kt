@@ -2951,6 +2951,7 @@ internal object SettingsRowIcons {
 
         // ---- Rows & bars ----
         put(R.string.rows_clip_write_row_title) { Icons.Outlined.EditNote }
+        put(R.string.rows_app_room_title) { Icons.Outlined.UnfoldLess }
 
         // ---- Holding a key ----
         put(R.string.keypress_letters_first_title) { Icons.Outlined.HourglassEmpty }

@@ -19,7 +19,21 @@ The Rows & bars screen controls the strip of rows that stack above and below the
 
 <SettingsPath path="Rows & bars" />
 
-The screen has six groups, top to bottom: Row order, Fancy text, Recent words, Write a clip, Dictionary bar, and Symbol row. Row order is a list you drag, and the keys themselves are one of the rows in it: drag a row above **Keyboard** to draw it over the keys, or below **Keyboard** to draw it under them. The Symbol row group is one row that is both a switch and a door: the switch turns the row on, and tapping the rest of the row opens the **Symbol row** page, which holds the row's height, lines and scrolling and the Symbol sets group.
+The screen has seven groups, top to bottom: Row order, Room for the app, Fancy text, Recent words, Write a clip, Dictionary bar, and Symbol row. Row order is a list you drag, and the keys themselves are one of the rows in it: drag a row above **Keyboard** to draw it over the keys, or below **Keyboard** to draw it under them. The Symbol row group is one row that is both a switch and a door: the switch turns the row on, and tapping the rest of the row opens the **Symbol row** page, which holds the row's height, lines and scrolling and the Symbol sets group.
+
+### Room for the app
+
+<SettingsPath path="Rows & bars / Room for the app" />
+
+| Setting | Control | Default |
+|---|---|---|
+| Room for the app | Slider, Off or 30–60% of the screen in steps of 5% | Off |
+
+Some apps keep a long message box at its full height however little room the keyboard leaves them. Google Messages is one: with the emoji row, the symbol row and the arrow keys row all on, the end of a long message and the Send button can end up behind the keys, while a shorter keyboard such as Gboard leaves enough room. **Room for the app** sets how much of the screen the app keeps above the keyboard. While the app has less, the keyboard leaves out the emoji row first, then the symbol row, then the arrow keys row, until the app has that much again. On a tall phone held upright, 40% is a good place to start; if the Send button still hides, move the slider up.
+
+The rows come back by themselves once there is room, for example when you turn the phone back upright or lower the slider. A row only comes back when the app would still have a little more than the setting asks for with the row on screen, so a keyboard sitting right at the line doesn't flicker between the two. Nothing changes while a tool or panel is open, so a row never appears or disappears under it, and nothing changes on a secondary layout. The rows' own settings stay as they are: the keyboard only skips drawing them.
+
+The share is measured against the whole screen below the status bar, which is all a keyboard can see. In split screen or a pop-up window the app may have less room than that, and the setting won't know. The number row always stays, because the keys below it are laid out for it (on a tablet it is where backspace goes), and so does the toolbar. The floating keyboard, resize mode and the keyboard preview in Settings are not affected. The setting is off by default because the share that helps Google Messages on a tall phone would also take rows away from a normal phone with a tall keyboard.
 
 ### Fancy text
 

@@ -203,6 +203,10 @@
     <string name="rows_clip_write_row_subtitle">Keep the suggestion bar while you write a clip</string>
     <string name="rows_clip_write_row_info">Write a clip, on the floating button, opens a box to type a clip in. The box normally takes the place of the suggestion bar.\n\nTurn this on to give the box a row of its own. The bar stays and suggests words for the clip. A word you tap goes into the clip, not into the app. The keyboard is taller by one row until you finish. You can move the row in the row order above.\n\nWhile a tool is open, the box takes the place of the bar again.</string>
 
+    <string name="rows_app_room_title">Room for the app</string>
+    <string name="rows_app_room_subtitle">How much of the screen the app keeps above the keyboard. With less, the emoji, symbol and arrow rows step aside</string>
+    <string name="rows_app_room_info">Some apps, Google Messages among them, keep a long message box at its full height however little room the keyboard leaves, so the end of the message and the Send button go behind the keys.\n\nSet how much of the screen the app should keep above the keyboard. While it has less, the keyboard leaves out the emoji row first, then the symbol row, then the arrow keys row, until the app has that much again. They come back by themselves once there is room, for example when you turn the phone back upright. While a tool is open nothing changes, so a row never comes or goes under it.\n\nThe number row and the toolbar always stay. The keyboard can only see the whole screen, so in split screen or a pop-up window the app may have less room than this. The floating keyboard is not affected.</string>
+
     <string name="rows_row_order_title">Row order</string>
     <string name="rows_row_order_caption">The rows stack from top to bottom in this order. Rows above Keyboard sit over the keys, rows below it sit under them. A hidden row keeps its slot.</string>
     <string name="rows_move_up_desc">Move up</string>

@@ -2714,13 +2714,19 @@ private fun DockedKeyboardFrame(
     }
     val gapHoles = remember(gapCutout) { Modifier.splitGapHoles(gapCutout) }
     SplitGapReporter(gapCutout)
+    // Rows left out while the app above is short of room (#1551). Not while
+    // resizing, on a television or in a settings preview.
+    val appRoom = rememberAppRoomTrim(
+        state,
+        allowed = resize == null && !state.television && !LocalKeyboardPreviewHost.current,
+    )
     val revealingBody: @Composable ColumnScope.(KeyboardUiState) -> Unit = { bodyState ->
         CompositionLocalProvider(
             LocalRowRevealHeadroom provides revealHeadroom,
             LocalBoardBottomRoom provides boardBottomRoom,
             LocalSplitGapCutout provides gapCutout,
             LocalDrawnShift provides gapCutout,
-        ) { body(bodyState) }
+        ) { body(appRoom.trimmed(bodyState, LocalDensity.current)) }
     }
     // The empty bands, reported to the service, which keeps them out of the
     // app's insets. Watched rather than read here: the reserved band changes as
@@ -2807,6 +2813,7 @@ private fun DockedKeyboardFrame(
                     // The box the background image is cropped to; the theme
                     // editor's cropper frames the picture in this shape.
                     .onSizeChanged { KeyboardBoardShape.record(boardContext, it, landscape) }
+                    .then(appRoom.probe)
                     .then(
                         if (resize == null) Modifier else Modifier.onSizeChanged {
                             resize.latchReserved(it.height, headroomPx, maxReservedPx)

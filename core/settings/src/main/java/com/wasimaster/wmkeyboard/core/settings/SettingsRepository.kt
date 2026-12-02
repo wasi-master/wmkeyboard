@@ -9182,6 +9182,13 @@ data class RowSettings(
      * is open the box takes it either way.
      */
     val clipWriteOwnRow: Boolean = false,
+    /**
+     * The share of the screen, in percent, the app keeps above the docked
+     * keyboard (#1551). While the keyboard leaves it less, the emoji row,
+     * then the symbol row, then the arrow row are left out until it has
+     * that much again. 0, the default, is off; otherwise [AppRoomPercentRange].
+     */
+    val appRoomPercent: Int = 0,
 )
 
 /**
@@ -16953,6 +16960,7 @@ class SettingsRepository(private val context: Context) {
                 ?: defaults.rows.recentWordPlacement,
             recentWordSteady = p[RECENT_WORD_STEADY] ?: defaults.rows.recentWordSteady,
             clipWriteOwnRow = ClipWriteRowPrefs.ownRow(p) ?: defaults.rows.clipWriteOwnRow,
+            appRoomPercent = AppRoomPrefs.percent(p) ?: defaults.rows.appRoomPercent,
         )
 
     private fun readCjk(p: Preferences, defaults: KeyboardSettings) =
@@ -27798,6 +27806,10 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setClipWriteOwnRow(value: Boolean) =
         editPrefs { ClipWriteRowPrefs.setOwnRow(it, value) }
+
+    /** See [RowSettings.appRoomPercent]; under [AppRoomPercentRange] is off. */
+    suspend fun setAppRoomPercent(value: Int) =
+        editPrefs { AppRoomPrefs.setPercent(it, value) }
 
     /** The bar's language filter: a language id, or null for every language. */
     suspend fun setDictionaryBarFilter(langId: String?) =
