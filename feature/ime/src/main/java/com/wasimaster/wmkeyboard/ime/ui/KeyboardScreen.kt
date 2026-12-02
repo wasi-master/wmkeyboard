@@ -21009,6 +21009,8 @@ internal data class KeyPalette(
     val honeycomb: Boolean = false,
     /** How round a honeycomb's corners are, in dp (#1392); 0 keeps them pointed. */
     val hexCornerRadiusDp: Float = 0f,
+    /** The keys the theme keeps off the picture on its keys, and their fills (#1675); see [KbFrost.uncut]. */
+    val uncut: KbUncut? = null,
 )
 
 internal fun KbTheme.keyPalette(): KeyPalette = KeyPalette(
@@ -21036,6 +21038,7 @@ internal fun KbTheme.keyPalette(): KeyPalette = KeyPalette(
         honeycombPointed -> 0f
         else -> hexCornerRadiusFor(keyShapeKind, keyRadiusDp)
     },
+    uncut = frost?.uncut,
 )
 
 /** How round a honeycomb's corners are under [shape] at [radiusDp]; see [KeyPalette.hexCornerRadiusDp]. */
@@ -21126,6 +21129,12 @@ internal data class KeyVisual(
     val fontAxes: Map<String, Float>? = null,
     /** This key's own say on being glass (single-key styles); null follows its class. */
     val glass: Boolean? = null,
+    /**
+     * The theme keeps this key off the picture on its keys (#1675): it draws
+     * no piece of it, and wears the fill, the sheen and the glass the theme
+     * had before the picture went on. See [KeyPalette.uncut].
+     */
+    val offPicture: Boolean = false,
     /**
      * A letter on a strip board (`LayoutSpec.strip`): drawn bare, at the one
      * size every letter of the strip shares, free to reach past its narrow key.
@@ -21347,14 +21356,18 @@ internal fun keyVisual(
     val stripLetter = state.layouts.strip && action == KeyAction.Text && key.letters != null
     val faceless = stripLetter ||
         !palette.keysHaveFaces && overrideBackground == null && overrideShape == null
+    // A key the theme keeps off the picture on its keys (#1675) wears the fill
+    // it had before the picture went on them; the keys showing the picture
+    // are see-through.
+    val uncut = palette.uncut?.takeUnless { it.showsPicture(keyOverrideIds(key, page), frostSurfaceFor(action)) }
     val background = overrideBackground ?: when {
         latch == ModifierState.LOCKED -> palette.accent
         latch == ModifierState.ARMED -> palette.pressedKey
         selectLit || noSpaceLit -> palette.accent
         faceless -> Color.Transparent
         action == KeyAction.Enter -> palette.enterKey
-        action != KeyAction.Text -> palette.modifierKey
-        else -> palette.key
+        action != KeyAction.Text -> uncut?.let { it.modifierKey ?: palette.modifierKey.copy(alpha = 1f) } ?: palette.modifierKey
+        else -> uncut?.let { it.key ?: palette.key.copy(alpha = 1f) } ?: palette.key
     }
     val contentColor = override?.text?.let { Color(it.toInt()) } ?: when {
         selectLit || noSpaceLit -> palette.enterKeyText
@@ -21405,6 +21418,7 @@ internal fun keyVisual(
         bold = override?.bold,
         fontAxes = override?.fontAxes?.takeIf { it.isNotEmpty() },
         glass = override?.glass,
+        offPicture = uncut != null,
         stripLetter = stripLetter,
         shapeKind = overrideShape,
         // A single-key style's radius first, then its class's (gap list item
@@ -30911,7 +30925,9 @@ internal fun KeyButton(
                 // Sheen over letter keys only, unless the theme asks for it on
                 // every key (#1578); a press keeps its solid colour either way,
                 // so the hit stays legible.
-                val sheen = kb.keyGradient
+                // A key kept off the picture (#1675) gets back the sheen the
+                // picture took off, unless the theme has one again.
+                val sheen = (if (visual.offPicture) kb.keyGradient ?: kb.frost?.uncut?.keyGradient else kb.keyGradient)
                     ?.takeIf { faces && (kb.keyGradientEveryKey || key.action == KeyAction.Text) }
                     ?.brush()
                 // This key's own gradient face, which a theme names outright
@@ -30961,8 +30977,12 @@ internal fun KeyButton(
                 // here, so a bake landing or a relayout re-prepares the paint
                 // and the press path still only draws.
                 // A single-key style may make one key glass or keep it solid.
-                val frost = kb.frost?.takeIf { faces && (visual.glass ?: it.has(frostSurfaceFor(key.action))) }
-                val glass = frost?.let {
+                // A key kept off the picture on the keys (#1675) is a pane of
+                // the theme's own glass, rim and grain, with no piece of the
+                // picture in it, as the popups are there.
+                val keyFrost = kb.frost?.let { if (visual.offPicture) it.uncut?.glass ?: it else it }
+                val frost = keyFrost?.takeIf { faces && (visual.glass ?: it.has(frostSurfaceFor(key.action))) }
+                val glass = frost?.takeUnless { visual.offPicture }?.let {
                     val lensKind = visual.shapeKind ?: kb.keyShapeKind
                     val lensRadius = lensRadiusPx(lensKind, visual.cornerRadiusDp ?: kb.keyRadiusDp, size, this)
                     GlassPaint.of(

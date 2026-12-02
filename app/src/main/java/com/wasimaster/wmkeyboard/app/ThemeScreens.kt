@@ -6714,6 +6714,7 @@ private fun ThemeEditorContent(
     // The background picture cut across the keys (#1396): a look of its own,
     // beside the key material, rather than a row under the background image
     // where nobody styling their keys went looking.
+    val picturedKeys = look.watch { it.pictureOnKeys }
     SettingsGroup(
         stringResource(R.string.theme_key_caps_art_section_title),
         foldKey = "theme/key_caps_art",
@@ -6736,6 +6737,10 @@ private fun ThemeEditorContent(
                 enabled = hasImage || cut,
                 disabledReason = DisabledReason(stringResource(R.string.theme_picture_on_keys_no_image)),
             ) { on -> update { t -> t.withPictureOnKeys(on) } }
+        }
+        // Which keys show it (#1675); the rest stay as the theme drew them.
+        item(visible = picturedKeys, level = SettingLevel.STANDARD) {
+            PictureKeysRow(settings, look.watch { it }) { change -> update(change) }
         }
     }
 

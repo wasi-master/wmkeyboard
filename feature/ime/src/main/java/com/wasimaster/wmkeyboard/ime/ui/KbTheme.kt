@@ -182,6 +182,7 @@ import com.wasimaster.wmkeyboard.core.theme.keyTextureScaleOrDefault
 import com.wasimaster.wmkeyboard.core.theme.popupGlass
 import com.wasimaster.wmkeyboard.core.theme.popupKey
 import com.wasimaster.wmkeyboard.core.theme.popupKeyUnlessBlurred
+import com.wasimaster.wmkeyboard.core.theme.pictureKeyShows
 import com.wasimaster.wmkeyboard.core.theme.popupOnKeyOrNull
 import com.wasimaster.wmkeyboard.core.theme.safeContainerKind
 import androidx.compose.ui.layout.ContentScale
@@ -680,6 +681,8 @@ data class KbFrost(
     val popupKey: Color? = null,
     /** [popupKey] only where the app behind cannot be blurred; see `FrostSpec.popupKeyUnlessBlurred`. */
     val popupKeyUnlessBlurred: Boolean = false,
+    /** The keys kept off the picture on the keys, and how they look; null when every key shows it. */
+    val uncut: KbUncut? = null,
 ) {
     fun has(surface: FrostSurface): Boolean = surface in surfaces
 
@@ -700,6 +703,26 @@ data class KbFrost(
             else -> BackdropKind.WALLPAPER
         }
     }
+}
+
+/**
+ * The keys that keep the theme's own look while its picture is on the others
+ * (#1675; `FrostSpec.pictureKeys`), and that look: the fills, gradient and
+ * glass the theme had before the picture went on its keys (`CutoutColors`).
+ * Null fills are a theme cut by a build that kept nothing; such a key is its
+ * class's fill made opaque.
+ */
+@Immutable
+data class KbUncut(
+    val pictureKeys: List<String>,
+    val key: Color?,
+    val modifierKey: Color?,
+    val keyGradient: GradientSpec?,
+    /** The theme's own glass, for the rim and grain; null for a theme that had none. */
+    val glass: KbFrost?,
+) {
+    /** Whether the key named [ids], most specific first, of [surface] shows the picture. */
+    fun showsPicture(ids: List<String>, surface: FrostSurface): Boolean = pictureKeyShows(pictureKeys, ids, surface)
 }
 
 /** The picture a glass theme is sampling; see [KbFrost.backdropKind]. */
@@ -1526,6 +1549,17 @@ internal fun resolveFrost(spec: FrostSpec, dark: Boolean): KbFrost? {
         popupGlass = spec.popupGlass?.let { resolveFrost(it.copy(cutout = false), dark) },
         popupKey = spec.popupKey?.let(::colorOf),
         popupKeyUnlessBlurred = spec.popupKeyUnlessBlurred,
+        uncut = spec.pictureKeys?.takeIf { spec.cutout }?.let { keys ->
+            val before = spec.beforeCutout
+            KbUncut(
+                pictureKeys = keys,
+                key = before?.key?.let(::colorOf),
+                modifierKey = before?.modifierKey?.let(::colorOf),
+                keyGradient = before?.keyGradient,
+                // Not cut itself, as for the popups.
+                glass = before?.glass?.takeIf { it.enabled }?.let { resolveFrost(it.copy(cutout = false), dark) },
+            )
+        },
     )
 }
 

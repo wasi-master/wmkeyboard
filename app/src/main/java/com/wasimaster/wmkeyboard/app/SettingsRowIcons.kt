@@ -3009,6 +3009,7 @@ internal object SettingsRowIcons {
         put(R.string.theme_pressed_modifier_key_text_title) { Icons.Outlined.FormatColorText }
         put(R.string.theme_pressed_enter_key_text_title) { Icons.AutoMirrored.Outlined.KeyboardReturn }
         put(R.string.theme_key_override_pressed_text_title) { Icons.Outlined.FormatColorText }
+        put(R.string.theme_picture_keys_title) { Icons.Outlined.TouchApp }
         put(R.string.theme_motion_trigger_title) { Icons.Outlined.TouchApp }
         put(R.string.theme_motion_pattern_title) { Icons.Outlined.Timeline }
         put(R.string.theme_motion_all_keys_title) { Icons.Outlined.Keyboard }

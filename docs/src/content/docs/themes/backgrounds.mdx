@@ -100,6 +100,16 @@ From 0.6.8, picking a glass preset turns the switch off in the same way. So does
 A theme that had the switch on in 0.6.7 or the first 0.6.8 beta doesn't have its old glass saved, so the keyboard can't put it back. If the switch is still on, turn it off first. Then turn on **Glass**, and turn the switch on again if you want the picture on the keys. That also takes off the key gradient that made the letters dimmer than Shift. If key popups still don't blur the keyboard behind them, turn the switch off again. Check that **Popups** and **Menus** are selected under **Glass surfaces**, and turn **Rim** up if the popups have no edge. Then turn the switch back on.
 :::
 
+### Choosing which keys show it
+
+<SettingsPath path="Appearance / Keyboard themes / (edit a theme) / Key caps art / Keys with the picture" />
+
+While **Picture on the keys** is on, **Keys with the picture** picks which keys show it. It opens a preview of the keyboard with three choices over it: **All keys** (the default, and how it always worked), **Letter keys only**, and **No keys**. Tap a key on the preview to put the picture on it or take it off. Your taps are kept on top of the choice you started from, so you can pick **Letter keys only** and then tap the space bar to add it, or tap **Q** to leave it out. A key is picked by its name, the way [single-key styles](/themes/editor/#single-key-styles) name keys: a letter follows you to every layout that has it, and the space bar is the space bar everywhere. **Letter keys only** means every key that types text, so the digits and punctuation keys count as letter keys.
+
+A key without the picture looks as the theme drew it before you turned the switch on: its old color and the key gradient, with the theme's own glass rim and grain where the theme was glass, over the color of the board. It shows none of the picture. A theme that had the switch on in 0.6.7 or the first 0.6.8 beta has no colors saved for that, so those keys are drawn in their current color made opaque. Turning the switch off and on again saves them.
+
+The choice stays with the theme when you turn the switch off, ready for the next time, and it travels in the theme's file. The small theme previews in the theme list still show the picture on every key; the editor's preview and the keyboard show your choice. New in the next version after 0.6.8rc2.
+
 ## Separate landscape image
 
 Below the portrait image controls, **Landscape background image** lets you pick a second photo (with its own crop dialog) used only when the device is in landscape orientation. If you don't set one, the portrait image is used in landscape too. There's no picture that only shows in portrait while landscape falls back to something else.

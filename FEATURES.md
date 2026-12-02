@@ -1369,6 +1369,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Picked from Key caps art — Theme picture opens the same sources as Board's row and puts the image on the keys in one undo step; it is the theme's one image, shared with Board
     - Removing it restores the theme — Colours, key gradient and the theme's own glass go back to how they were
     - Only the keys show it — Glass bars, tools, chips and cards stand on the board colour, so a scrolling clipboard card never shows a shifting piece of the picture (#1675)
+    - Pick which keys show it `RARE` — All keys, letter keys only, none, or keys tapped on a preview of the keyboard; the rest keep the theme's own colour, sheen and glass (#1675)
   - Two orientation slots `RARE` — Portrait and landscape images; landscape falls back to portrait
     - Independent credits — Each slot carries its own PhotoAttribution
     - Separate crop per slot — Both slots get their own cropper entry

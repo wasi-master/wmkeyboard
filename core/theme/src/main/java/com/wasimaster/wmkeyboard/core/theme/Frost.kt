@@ -121,6 +121,17 @@ data class FrostSpec(
      * switched-off [FrostSpec] for as long as it has the image.
      */
     val beforeImage: BeforeImage? = null,
+    /**
+     * Which keys show the picture while it is on the keys (#1675). Null is
+     * every key, as before this existed. Otherwise only the keys it names do:
+     * a key by its single-key style name (`q`, `SHIFT`, `SPACE`), a whole
+     * class by [PICTURE_KEYS_CLASS] and its [FrostSurface] name (`*KEYS` for
+     * the letter keys), and a key taken out of a named class by
+     * [PICTURE_KEYS_EXCEPT] and its name (`-q`). See [pictureKeyShows]. The
+     * rest look as the theme drew them before the picture went on its keys.
+     * Kept while the picture is off the keys, for when it goes back on.
+     */
+    val pictureKeys: List<String>? = null,
 ) {
     val glassStyle: FrostStyle
         get() = FrostStyle.entries.firstOrNull { it.name.equals(style, ignoreCase = true) } ?: FrostStyle.FROSTED
@@ -283,6 +294,72 @@ val PICTURE_ON_KEYS_SURFACES: List<String> = listOf(
  */
 private val POPUP_SURFACES: List<String> = listOf(FrostSurface.POPUPS, FrostSurface.MENUS).map { it.name }
 
+/** Names a whole class of key in [FrostSpec.pictureKeys]: `*KEYS`, `*SPACE_BAR`. */
+const val PICTURE_KEYS_CLASS = "*"
+
+/** Names a key taken out of its class in [FrostSpec.pictureKeys]: `-q`. */
+const val PICTURE_KEYS_EXCEPT = "-"
+
+/** Every class of key, as [FrostSpec.pictureKeys] names it: what null means. */
+private val ALL_PICTURE_KEY_CLASSES: List<String> = PICTURE_ON_KEYS_SURFACES.map { PICTURE_KEYS_CLASS + it }
+
+/**
+ * Whether a key shows the picture under [pictureKeys] ([FrostSpec.pictureKeys]).
+ * [ids] are the names the key answers to, most specific first, and [surface]
+ * is its class. Null shows it on every key. A key's own name decides before
+ * its class does, and its most specific name before the others.
+ */
+fun pictureKeyShows(pictureKeys: List<String>?, ids: List<String>, surface: FrostSurface): Boolean {
+    if (pictureKeys == null) return true
+    for (id in ids) {
+        if (PICTURE_KEYS_EXCEPT + id in pictureKeys) return false
+        if (id in pictureKeys) return true
+    }
+    return PICTURE_KEYS_CLASS + surface.name in pictureKeys
+}
+
+/**
+ * [pictureKeys] with one key turned over: one that shows the picture stops,
+ * and one that does not starts. [ids] and [surface] are as in
+ * [pictureKeyShows]; only the first, most specific name is written. A list
+ * that comes out naming every class is null again, every key.
+ */
+fun withPictureKeyToggled(pictureKeys: List<String>?, ids: List<String>, surface: FrostSurface): List<String>? {
+    val id = ids.firstOrNull() ?: return pictureKeys
+    val shows = pictureKeyShows(pictureKeys, ids, surface)
+    val rest = (pictureKeys ?: ALL_PICTURE_KEY_CLASSES).filter { it != id && it != PICTURE_KEYS_EXCEPT + id }
+    val next = when {
+        pictureKeyShows(rest, ids, surface) != shows -> rest
+        shows -> rest + (PICTURE_KEYS_EXCEPT + id)
+        else -> rest + id
+    }
+    return next.takeUnless { it.toSet() == ALL_PICTURE_KEY_CLASSES.toSet() }
+}
+
+/** One-tap answers to which keys show the picture; see [FrostSpec.pictureKeys]. */
+enum class PictureKeysPreset(val keys: List<String>?) {
+    /** Every key, as before the keys could be picked. */
+    ALL(null),
+
+    /** The letter keys, every other key as the theme drew it. */
+    LETTERS(listOf(PICTURE_KEYS_CLASS + FrostSurface.KEYS.name)),
+
+    /** No key yet, to pick the few that should. */
+    NONE(emptyList()),
+    ;
+
+    companion object {
+        /** The preset [keys] is, or null for keys picked one by one. */
+        fun of(keys: List<String>?): PictureKeysPreset? = entries.firstOrNull { it.keys == keys }
+    }
+}
+
+/** The theme with [keys] showing its picture while it is on the keys; see [FrostSpec.pictureKeys]. */
+fun ThemeSpec.withPictureKeys(keys: List<String>?): ThemeSpec {
+    val current = frost ?: return this
+    return copy(frost = current.copy(pictureKeys = keys))
+}
+
 /** Whether the theme shows its background image only on the keys; see [FrostSpec.cutout]. */
 val ThemeSpec.pictureOnKeys: Boolean
     get() = frost?.let { it.enabled && it.cutout } == true
@@ -411,7 +488,7 @@ fun ThemeSpec.withPictureOnKeys(on: Boolean): ThemeSpec {
                 key = keyBackground,
                 modifierKey = modifierKeyBackground,
                 keyGradient = keyGradient,
-                glass = frost?.copy(cutout = false, beforeCutout = null, beforeImage = null),
+                glass = frost?.copy(cutout = false, beforeCutout = null, beforeImage = null, pictureKeys = null),
             )
         val popups = if (frost?.enabled == true) POPUP_SURFACES.filter { it in current.surfaces } else emptyList()
         copy(
@@ -441,8 +518,10 @@ fun ThemeSpec.withPictureOnKeys(on: Boolean): ThemeSpec {
         val hasImage = backgroundImage != null || backgroundImageLandscape != null
         copy(
             // The image can still be there, or be replaced meanwhile, so what
-            // picking it changed is not part of the glass given back.
-            frost = before?.glass?.copy(beforeImage = current.beforeImage) ?: current.withoutPictureDressing(),
+            // picking it changed is not part of the glass given back. Nor are
+            // the keys picked to show the picture, kept for the next time.
+            frost = before?.glass?.copy(beforeImage = current.beforeImage, pictureKeys = current.pictureKeys)
+                ?: current.withoutPictureDressing(),
             keyBackground = before?.key ?: keyBackground.restored(),
             modifierKeyBackground = before?.modifierKey ?: modifierKeyBackground.restored(),
             // One picked while the picture was on the keys stays.
@@ -503,6 +582,7 @@ fun ThemeSpec.dressedForGlass(preset: FrostPreset): ThemeSpec {
             blurBoard = current.blurBoard,
             accentBoard = current.accentBoard,
             beforeImage = current.beforeImage,
+            pictureKeys = current.pictureKeys,
         ),
         keyBackground = keyBackground.atMost(preset.keyAlpha),
         modifierKeyBackground = modifierKeyBackground.atMost(preset.modifierAlpha),

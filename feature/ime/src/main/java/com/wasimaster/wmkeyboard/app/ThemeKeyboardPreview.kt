@@ -87,6 +87,7 @@ import com.wasimaster.wmkeyboard.core.settings.KeyboardSettings
 import com.wasimaster.wmkeyboard.core.settings.OneHandedMode
 import com.wasimaster.wmkeyboard.core.settings.ToolbarTool
 import com.wasimaster.wmkeyboard.core.settings.keySound
+import com.wasimaster.wmkeyboard.core.theme.FrostSurface
 import com.wasimaster.wmkeyboard.core.theme.ThemeSpec
 import com.wasimaster.wmkeyboard.ime.EmojiLibraryUi
 import com.wasimaster.wmkeyboard.ime.KeyboardUiState
@@ -100,7 +101,9 @@ import com.wasimaster.wmkeyboard.ime.ui.KeyboardScreen
 import com.wasimaster.wmkeyboard.ime.ui.LocalKeyPreviewBand
 import com.wasimaster.wmkeyboard.ime.ui.LocalKeyboardPreviewHost
 import com.wasimaster.wmkeyboard.ime.ui.KeyPage
+import com.wasimaster.wmkeyboard.ime.ui.frostSurfaceFor
 import com.wasimaster.wmkeyboard.ime.ui.keyOverrideId
+import com.wasimaster.wmkeyboard.ime.ui.keyOverrideIds
 import com.wasimaster.wmkeyboard.ime.ui.keyPageOf
 import com.wasimaster.wmkeyboard.ime.ui.textEditDescription
 import com.wasimaster.wmkeyboard.ime.ui.toolLabelRes
@@ -499,10 +502,17 @@ class PreviewPicker(
  * A key picked on the preview: [id] is the single-key style entry the picker
  * writes (`keyOverrideId`, the most specific name the key answers to), and
  * [title] is the key as the user knows it — its letter, its tool, its
- * operation — for the sheet's heading.
+ * operation — for the sheet's heading. [ids] is every name the key answers
+ * to, most specific first, and [surface] its class of key: what deciding
+ * whether it shows a picture on the keys needs (#1675).
  */
 @Immutable
-data class KeyPick(val id: String, val title: String)
+data class KeyPick(
+    val id: String,
+    val title: String,
+    val ids: List<String> = listOf(id),
+    val surface: FrostSurface = FrostSurface.KEYS,
+)
 
 /** The pick for [key], or null for a key no style can name (a blank letter key). */
 private fun keyPick(key: Key, page: KeyPage, resources: Resources): KeyPick? {
@@ -516,7 +526,7 @@ private fun keyPick(key: Key, page: KeyPage, resources: Resources): KeyPick? {
             ?.let { "${humanisedOverrideId(id)} ($it)" }
             ?: humanisedOverrideId(id)
     }
-    return KeyPick(id, title)
+    return KeyPick(id, title, keyOverrideIds(key, page), frostSurfaceFor(key.action))
 }
 
 /**
