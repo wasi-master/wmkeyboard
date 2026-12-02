@@ -1065,7 +1065,7 @@ private const val KeySwatchGapDp = 2.5f
  * instead, so the row's layout never moves and nothing is cut off.
  */
 @Composable
-private fun ImageThumb(path: String?) {
+internal fun ImageThumb(path: String?) {
     val bitmap by produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, path) {
         value = withContext(Dispatchers.IO) {
             path?.let { p ->
@@ -6742,6 +6742,10 @@ private fun ThemeEditorContent(
         item(visible = picturedKeys, level = SettingLevel.STANDARD) {
             PictureKeysRow(settings, look.watch { it }) { change -> update(change) }
         }
+        // A picture of their own, the board keeping the theme picture (#1675).
+        item(visible = picturedKeys, level = SettingLevel.STANDARD) {
+            KeyPictureRow(look.watch { it }) { change -> update(change) }
+        }
     }
 
     // The picker tiles play each effect in the theme's own colours, and hold
@@ -8802,7 +8806,7 @@ private fun DecalDialog(
  * sample stops while the long edge still covers [maxPx], so the scale that
  * follows loses nothing.
  */
-private fun importScaledThemeImage(
+internal fun importScaledThemeImage(
     context: android.content.Context,
     uri: android.net.Uri,
     maxPx: Int,

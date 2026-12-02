@@ -214,7 +214,8 @@ internal fun FrostBackdropLoader(
 ) {
     val backdrop = LocalFrostBackdrop.current
     val frost = kb.frost
-    val moving = kb.backgroundAnimated && !kb.reduceMotion
+    // The keys' own picture (#1675) is a still one, whatever the board's does.
+    val moving = kb.backgroundAnimated && !kb.reduceMotion && frost?.keyPicture == null
     val cut = frost?.cutout == true && kind == BackdropKind.IMAGE
     val slicesPlay = moving && cut && animatedSlicesSupported
     // A cut picture is baked even while it plays: its first frame is what

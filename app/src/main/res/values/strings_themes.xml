@@ -325,6 +325,12 @@
     <string name="theme_picture_keys_letters">Letter keys only</string>
     <string name="theme_picture_keys_none">No keys</string>
     <string name="theme_picture_keys_picked">The keys you picked</string>
+    <!-- Row: a picture for the keys of their own, separate from the theme picture, which then stays on the board. -->
+    <string name="theme_key_picture_title">Picture for the keys</string>
+    <string name="theme_key_picture_none">The same as Theme picture. Press to give the keys a picture of their own, and the board shows Theme picture again</string>
+    <string name="theme_key_picture_set">The keys have a picture of their own, and the board shows Theme picture. Press to change or remove it</string>
+    <string name="theme_key_picture_change">Select another picture</string>
+    <string name="theme_key_picture_failed">Couldn't read that picture</string>
     <string name="theme_number_row_height_title">Number row height</string>
     <string name="theme_honeycomb_title">Honeycomb grid</string>
     <string name="theme_honeycomb_subtitle">Draw the keys of every layout as hexagons, every other row half a key over, with the rows fitted into each other</string>

@@ -1,5 +1,9 @@
 package com.wasimaster.wmkeyboard.app
 
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -8,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -17,10 +22,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -30,12 +37,17 @@ import com.wasimaster.wmkeyboard.common.R as CommonR
 import com.wasimaster.wmkeyboard.core.theme.PictureKeysPreset
 import com.wasimaster.wmkeyboard.core.theme.ThemeSpec
 import com.wasimaster.wmkeyboard.core.theme.withPictureKeyToggled
+import com.wasimaster.wmkeyboard.core.theme.withKeyPicture
 import com.wasimaster.wmkeyboard.core.theme.withPictureKeys
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /*
  * The rows of the theme editor's Key caps art that go with Picture on the
- * keys (#1675). Here rather than in ThemeScreens, whose editor composable is
- * near the size ART runs well: it calls each row in one line.
+ * keys (#1675): which keys show the picture, and a picture of their own.
+ * Here rather than in ThemeScreens, whose editor composable is near the size
+ * ART runs well: it calls each row in one line.
  */
 
 /**
@@ -144,3 +156,70 @@ private fun PictureKeysSheet(
         }
     }
 }
+
+/**
+ * A picture of the keys' own while the picture is on them (#1675): the keys
+ * show it and the board keeps the theme picture. Unset, the keys show the
+ * theme picture, as they always did. A file it replaces is left for the
+ * theme-images sweep rather than deleted here, so that undo can still bring
+ * it back.
+ */
+@Composable
+internal fun KeyPictureRow(theme: ThemeSpec, update: ((ThemeSpec) -> ThemeSpec) -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val write by rememberUpdatedState(update)
+    val themeId = theme.id
+    val path = theme.frost?.keyPicture
+    val picker = rememberLauncherForActivityResult(PickPicture()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            val stored = withContext(Dispatchers.IO) {
+                importScaledThemeImage(
+                    context = context,
+                    uri = uri,
+                    maxPx = KEY_PICTURE_IMPORT_PX,
+                    fileName = "${themeId}_keypic_${System.currentTimeMillis()}.img",
+                )
+            }
+            if (stored == null) {
+                Toast.makeText(context, R.string.theme_key_picture_failed, Toast.LENGTH_LONG).show()
+            } else {
+                write { t -> t.withKeyPicture(stored) }
+            }
+        }
+    }
+    fun choose() = picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+    var asking by rememberSaveable { mutableStateOf(false) }
+    WmRow(
+        title = stringResource(R.string.theme_key_picture_title),
+        subtitle = stringResource(if (path == null) R.string.theme_key_picture_none else R.string.theme_key_picture_set),
+        leading = { ImageThumb(path) },
+        highlightKey = R.string.theme_key_picture_title,
+        onClick = { if (path == null) choose() else asking = true },
+    )
+    if (asking) {
+        AlertDialog(
+            onDismissRequest = { asking = false },
+            title = { Text(stringResource(R.string.theme_key_picture_title)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    asking = false
+                    choose()
+                }) { Text(stringResource(R.string.theme_key_picture_change)) }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    asking = false
+                    write { t -> t.withKeyPicture(null) }
+                }) { Text(stringResource(CommonR.string.common_remove)) }
+            },
+        )
+    }
+}
+
+/**
+ * Longest edge the keys' own picture is stored at. Its pieces are cut across
+ * the whole board, so it is kept near a board's size, not a key texture's.
+ */
+private const val KEY_PICTURE_IMPORT_PX = 1600

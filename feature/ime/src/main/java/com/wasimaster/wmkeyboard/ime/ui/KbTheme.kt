@@ -683,6 +683,8 @@ data class KbFrost(
     val popupKeyUnlessBlurred: Boolean = false,
     /** The keys kept off the picture on the keys, and how they look; null when every key shows it. */
     val uncut: KbUncut? = null,
+    /** The keys' own picture while the picture is on them, or null for the background image; see `FrostSpec.keyPicture`. */
+    val keyPicture: String? = null,
 ) {
     fun has(surface: FrostSurface): Boolean = surface in surfaces
 
@@ -1560,6 +1562,7 @@ internal fun resolveFrost(spec: FrostSpec, dark: Boolean): KbFrost? {
                 glass = before?.glass?.takeIf { it.enabled }?.let { resolveFrost(it.copy(cutout = false), dark) },
             )
         },
+        keyPicture = spec.keyPicture?.takeIf { spec.cutout },
     )
 }
 
@@ -2725,8 +2728,11 @@ fun BoxScope.BoardBackground(
     // it against. Nothing is composed for a theme without glass.
     val frost = kb.frost
     val blurLive = windowFrostLive(kb)
-    val kind = frost?.backdropKind(hasImage = imagePath != null, blurLive = blurLive)
-    if (frost != null) FrostBackdropLoader(kb, imagePath, kind, targetW, targetH)
+    // The keys' own picture, where the theme gives them one (#1675): the glass
+    // samples it, and the board keeps the image above.
+    val glassImage = frost?.keyPicture ?: imagePath
+    val kind = frost?.backdropKind(hasImage = glassImage != null, blurLive = blurLive)
+    if (frost != null) FrostBackdropLoader(kb, glassImage, kind, targetW, targetH)
     // The wallpaper backdrop is the board's picture, under the tint: what a
     // theme that wanted the app blurred gets instead where it cannot be, and
     // what a theme that asked for the wallpaper gets everywhere. A theme image
@@ -2831,11 +2837,12 @@ private fun boardShowsFrostedImage(kb: KbTheme, imagePath: String?): Boolean {
  * through the glass: a still one baked, a playing one sliced from the moving
  * drawable (see FrostBackdrop.animated). Before #1394 a playing picture stayed
  * on the board, under a board colour the cut had made opaque, so neither the
- * keys nor the board showed it.
+ * keys nor the board showed it. Keys with a picture of their own (#1675)
+ * leave the board its image.
  */
 private fun boardHidesImage(kb: KbTheme, imagePath: String?): Boolean {
     val frost = kb.frost ?: return false
-    if (imagePath == null || !frost.cutout) return false
+    if (imagePath == null || !frost.cutout || frost.keyPicture != null) return false
     return frost.backdrop == com.wasimaster.wmkeyboard.core.theme.FrostBackdropSource.AUTO ||
         frost.backdrop == com.wasimaster.wmkeyboard.core.theme.FrostBackdropSource.IMAGE
 }

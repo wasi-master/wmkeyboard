@@ -382,7 +382,9 @@ private fun BoxScope.ThemePreviewBody(
     // translucency, their rim and their grain.
     val frost = theme.frost?.let { resolveFrost(it, theme.dark) }
     val backdrop = if (frost != null) remember { FrostBackdrop() } else null
-    val glassImage = (imageOverride as? String)?.takeUnless { it.startsWith("http") } ?: themeImage
+    // Keys with a picture of their own (#1675) show it, and leave the board its image.
+    val glassImage = frost?.keyPicture ?: (imageOverride as? String)?.takeUnless { it.startsWith("http") } ?: themeImage
+    val boardHides = frost?.cutout == true && frost.keyPicture == null
     val kind = frost?.backdropKind(hasImage = glassImage != null, blurLive = false)
     var backdropLoaded by remember { mutableStateOf(false) }
     if (frost != null && backdrop != null && measured) {
@@ -424,7 +426,7 @@ private fun BoxScope.ThemePreviewBody(
     val remote = imageOverride as? String
     // The board's colour, solid, under the picture, as the keyboard lays
     // it (#1222): the picture's opacity fades it into the board.
-    if ((remote ?: themeImage) != null && frost?.windowBlur != true && frost?.cutout != true) {
+    if ((remote ?: themeImage) != null && frost?.windowBlur != true && !boardHides) {
         Box(modifier = Modifier.matchParentSize().background(colorOf(theme.boardBackground).copy(alpha = 1f)))
     }
     if (remote != null && remote.startsWith("http")) {
@@ -441,7 +443,7 @@ private fun BoxScope.ThemePreviewBody(
             contentScale = ContentScale.Crop,
             colorFilter = imageBrightnessFilter(theme.backgroundImageBrightness),
         )
-    } else if (measured && !(frost?.cutout == true && kind == BackdropKind.IMAGE)) {
+    } else if (measured && !(boardHides && kind == BackdropKind.IMAGE)) {
         // A picture-on-keys theme leaves the picture to the keys' glass, a
         // moving one too: the card shows its first frame cut across the keys,
         // where it used to sit on the board under the opaque gaps (#1394).

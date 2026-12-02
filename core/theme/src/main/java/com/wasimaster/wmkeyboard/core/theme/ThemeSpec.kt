@@ -1369,6 +1369,8 @@ fun ThemeSpec.withEmbeddedImages(): ThemeSpec {
         keyTextureSpace = null,
         keyTexturePressed = null,
         popupTexture = null,
+        // The glass can name the keys' own picture (#1675); it travels in assets too.
+        frost = frost?.copy(keyPicture = null),
         decals = decals.map { it.copy(image = null) },
         keyEffectImages = emptyList(),
         keyOverrides = keyOverrides.mapValues { (_, override) ->
@@ -1410,6 +1412,7 @@ private fun ThemeSpec.assetPaths(): List<Pair<String, String?>> = listOf(
     ASSET_KEY_TEXTURE_SPACE to keyTextureSpace,
     ASSET_KEY_TEXTURE_PRESSED to keyTexturePressed,
     ASSET_POPUP_TEXTURE to popupTexture,
+    ASSET_KEY_PICTURE to frost?.keyPicture,
 )
 
 const val ASSET_KEY_TEXTURE = "keyTexture"
@@ -1418,6 +1421,9 @@ const val ASSET_KEY_TEXTURE_ENTER = "keyTextureEnter"
 const val ASSET_KEY_TEXTURE_SPACE = "keyTextureSpace"
 const val ASSET_KEY_TEXTURE_PRESSED = "keyTexturePressed"
 const val ASSET_POPUP_TEXTURE = "popupTexture"
+
+/** The keys' own picture, [FrostSpec.keyPicture] (#1675). */
+const val ASSET_KEY_PICTURE = "keyPicture"
 
 /** Prefix of a decal image's transport slot; the decal's id follows it. */
 const val ASSET_DECAL_PREFIX = "decal:"
@@ -1475,6 +1481,9 @@ fun ThemeSpec.withExtractedImages(dir: File): ThemeSpec {
             ?: keyTexturePressed,
         popupTexture = write("${id}_tex_popup.img", assets[ASSET_POPUP_TEXTURE])
             ?: popupTexture,
+        frost = frost?.let { glass ->
+            glass.copy(keyPicture = write("${id}_keypic.img", assets[ASSET_KEY_PICTURE]) ?: glass.keyPicture)
+        },
         decals = decals.map { decal ->
             decal.copy(
                 image = write("${id}_decal_${decal.id}.img", assets["$ASSET_DECAL_PREFIX${decal.id}"])

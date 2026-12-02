@@ -80,7 +80,7 @@ Turning on **High contrast keys** in accessibility settings strips background im
 
 **Picture on the keys** cuts the image up across the keys instead of laying it behind them. From 0.6.8 it has a section of its own in the theme editor, **Key caps art**, next to **Key material**; until then it sat under **Image blur**. You don't need to set a background image first: press **Theme picture** above the switch and select one, and it goes straight on the keys. The same choices are there as under **Board**, including animations, online photos and your photo collection. If the theme already has an image, just turn on the switch. Each key shows the piece of the photo that sits under it, and the board between the keys is a plain color, so the picture reads as one image seen through a grid of windows. Before this switch, getting that look meant slicing a photo into one texture per key with a script.
 
-A theme has one picture, so **Theme picture** and **Background image** under **Board** are the same one, and changing or removing it in one place changes it in both. A picture you select under **Theme picture** always goes on the keys. One you select under **Board** goes on the board, unless the switch is already on. **Landscape background image** stays under **Board**. If you set one, it's the picture on the keys in landscape. You can't have one picture on the board and a different one on the keys.
+A theme has one picture, so **Theme picture** and **Background image** under **Board** are the same one, and changing or removing it in one place changes it in both. A picture you select under **Theme picture** always goes on the keys. One you select under **Board** goes on the board, unless the switch is already on. **Landscape background image** stays under **Board**. If you set one, it's the picture on the keys in landscape. To have one picture on the board and a different one on the keys, give the keys [a picture of their own](#a-picture-of-their-own-for-the-keys).
 
 Turning it on changes a few ordinary theme settings, which you can adjust afterwards:
 
@@ -109,6 +109,14 @@ While **Picture on the keys** is on, **Keys with the picture** picks which keys 
 A key without the picture looks as the theme drew it before you turned the switch on: its old color and the key gradient, with the theme's own glass rim and grain where the theme was glass, over the color of the board. It shows none of the picture. A theme that had the switch on in 0.6.7 or the first 0.6.8 beta has no colors saved for that, so those keys are drawn in their current color made opaque. Turning the switch off and on again saves them.
 
 The choice stays with the theme when you turn the switch off, ready for the next time, and it travels in the theme's file. The small theme previews in the theme list still show the picture on every key; the editor's preview and the keyboard show your choice. New in the next version after 0.6.8rc2.
+
+### A picture of their own for the keys
+
+<SettingsPath path="Appearance / Keyboard themes / (edit a theme) / Key caps art / Picture for the keys" />
+
+While **Picture on the keys** is on, **Picture for the keys** gives the keys a picture of their own, so the board can show one picture and the keys another. Press it and select a picture. The keys then show their pieces of it, and the board shows **Theme picture** again, under the **Background** color it had before you turned the switch on. Press the row again to select another picture or to remove it. Removed, the keys show **Theme picture** again and the board goes back to the opaque color of the gaps. Unset, which is the default, the keys show **Theme picture** as they always did.
+
+The keys' picture is stored as a still picture, up to 1600 pixels on its longest side, and the same one is used in portrait and landscape. **Crop image** and **Landscape background image** are for **Theme picture** only, and the keys' picture is centered and cut to the board's shape, as an uncropped **Theme picture** is. **Image blur** and **Image brightness** reach it as they reach the pieces of **Theme picture**. The board's picture can still play if it's an animation. **Theme picture** is still needed: removing it takes the picture off the keys as before, and the keys' picture is kept for when you turn the switch on again. It travels with the theme when you export it or back up your settings. New in the next version after 0.6.8rc2.
 
 ## Separate landscape image
 

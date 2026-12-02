@@ -53,6 +53,8 @@ fun themePhotoSweepPlan(
             theme.keyTextureSpace?.let { add(it.substringAfterLast('/')) }
             theme.keyTexturePressed?.let { add(it.substringAfterLast('/')) }
             theme.popupTexture?.let { add(it.substringAfterLast('/')) }
+            // The keys' own picture (#1675), kept even while it is off the keys.
+            theme.frost?.keyPicture?.let { add(it.substringAfterLast('/')) }
             theme.decals.forEach { decal ->
                 decal.image?.let { add(it.substringAfterLast('/')) }
             }

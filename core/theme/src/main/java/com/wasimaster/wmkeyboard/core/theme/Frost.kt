@@ -132,6 +132,15 @@ data class FrostSpec(
      * Kept while the picture is off the keys, for when it goes back on.
      */
     val pictureKeys: List<String>? = null,
+    /**
+     * A picture of the keys' own while the picture is on the keys (#1675),
+     * its local path; null cuts the background image across them, as before.
+     * With one, the board keeps the background image and the keys show this.
+     * Its bytes travel in `ThemeSpec.assets` under [ASSET_KEY_PICTURE]. Here
+     * rather than on [ThemeSpec], which has no room for another field. Kept
+     * while the picture is off the keys, like [pictureKeys].
+     */
+    val keyPicture: String? = null,
 ) {
     val glassStyle: FrostStyle
         get() = FrostStyle.entries.firstOrNull { it.name.equals(style, ignoreCase = true) } ?: FrostStyle.FROSTED
@@ -488,7 +497,13 @@ fun ThemeSpec.withPictureOnKeys(on: Boolean): ThemeSpec {
                 key = keyBackground,
                 modifierKey = modifierKeyBackground,
                 keyGradient = keyGradient,
-                glass = frost?.copy(cutout = false, beforeCutout = null, beforeImage = null, pictureKeys = null),
+                glass = frost?.copy(
+                    cutout = false,
+                    beforeCutout = null,
+                    beforeImage = null,
+                    pictureKeys = null,
+                    keyPicture = null,
+                ),
             )
         val popups = if (frost?.enabled == true) POPUP_SURFACES.filter { it in current.surfaces } else emptyList()
         copy(
@@ -511,7 +526,9 @@ fun ThemeSpec.withPictureOnKeys(on: Boolean): ThemeSpec {
             keyBackground = keyBackground.clear(),
             modifierKeyBackground = modifierKeyBackground.clear(),
             keyGradient = null,
-            boardBackground = boardBackground.opaque(),
+            // With a picture of the keys' own the board keeps the background
+            // image, under its colour as it is (#1675).
+            boardBackground = if (current.keyPicture != null) boardBackground else boardBackground.opaque(),
         )
     } else {
         val before = current.beforeCutout
@@ -520,8 +537,11 @@ fun ThemeSpec.withPictureOnKeys(on: Boolean): ThemeSpec {
             // The image can still be there, or be replaced meanwhile, so what
             // picking it changed is not part of the glass given back. Nor are
             // the keys picked to show the picture, kept for the next time.
-            frost = before?.glass?.copy(beforeImage = current.beforeImage, pictureKeys = current.pictureKeys)
-                ?: current.withoutPictureDressing(),
+            frost = before?.glass?.copy(
+                beforeImage = current.beforeImage,
+                pictureKeys = current.pictureKeys,
+                keyPicture = current.keyPicture,
+            ) ?: current.withoutPictureDressing(),
             keyBackground = before?.key ?: keyBackground.restored(),
             modifierKeyBackground = before?.modifierKey ?: modifierKeyBackground.restored(),
             // One picked while the picture was on the keys stays.
@@ -529,6 +549,24 @@ fun ThemeSpec.withPictureOnKeys(on: Boolean): ThemeSpec {
             boardBackground = before?.board ?: if (hasImage) boardBackground.clear() else boardBackground,
         )
     }
+}
+
+/**
+ * The theme with [path] as the keys' own picture (#1675), or with none, so
+ * the background image is cut across them again. While the picture is on the
+ * keys, giving them one of their own puts the background image back on the
+ * board, under the board colour from before the cut, which picking the image
+ * made see-through; taking it away makes the board the opaque colour of the
+ * gaps again. Replacing one picture with another leaves the board alone.
+ */
+fun ThemeSpec.withKeyPicture(path: String?): ThemeSpec {
+    val current = frost ?: FrostSpec(enabled = false)
+    val board = when {
+        !current.cutout || (path == null) == (current.keyPicture == null) -> boardBackground
+        path == null -> boardBackground or 0xFF000000L
+        else -> current.beforeCutout?.board ?: (boardBackground and 0x00FFFFFFL)
+    }
+    return copy(frost = current.copy(keyPicture = path), boardBackground = board)
 }
 
 /**
@@ -583,6 +621,7 @@ fun ThemeSpec.dressedForGlass(preset: FrostPreset): ThemeSpec {
             accentBoard = current.accentBoard,
             beforeImage = current.beforeImage,
             pictureKeys = current.pictureKeys,
+            keyPicture = current.keyPicture,
         ),
         keyBackground = keyBackground.atMost(preset.keyAlpha),
         modifierKeyBackground = modifierKeyBackground.atMost(preset.modifierAlpha),
