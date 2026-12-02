@@ -1416,6 +1416,15 @@ private val bundledAttributions: List<Attribution> = buildList {
     )
     add(
         Attribution(
+            "Brave clean-urls list",
+            R.string.about_bundled_brave_clean_urls_used,
+            "Copyright Brave Software, Inc. and the adblock-lists contributors",
+            "MPL-2.0", "mpl-2.0.txt",
+            "https://github.com/brave/adblock-lists",
+        ),
+    )
+    add(
+        Attribution(
             "OpenCC",
             R.string.about_bundled_opencc_used,
             "Copyright Carbo Kuo and OpenCC contributors",

@@ -106,6 +106,11 @@ open class WMApplication : Application() {
         com.wasimaster.wmkeyboard.core.transliteration.VarnamSchemes.assets = { path ->
             runCatching { appAssets.open(path) }.getOrNull()
         }
+        // Brave's tracker list (#1470), which link cleaning reads on top of
+        // its own; read the first time a link is cleaned, not here.
+        com.wasimaster.wmkeyboard.core.selection.BraveCleanUrls.assets = { path ->
+            runCatching { appAssets.open(path) }.getOrNull()
+        }
         // Lets the keyboard tell whether a screen of this app is up before it
         // recycles the process the two share. One callback registration.
         com.wasimaster.wmkeyboard.core.util.StartedActivities.install(this)

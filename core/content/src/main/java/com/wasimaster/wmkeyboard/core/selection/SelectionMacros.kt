@@ -1204,15 +1204,23 @@ object SelectionMacros {
         val strict = LinkRewrite.STRICT in links.rewrites
         val thorough = strict || LinkRewrite.KNOWN_PAGES in links.rewrites
         val sites = SITE_RULES.filter { (thorough || !it.thorough) && it.matches(host, path) }
-        link = stripQuery(link, links.extra, sites, strict) ?: link
-        if (LinkRewrite.FRAGMENT_TRACKERS in links.rewrites) link = stripFragment(link, links.extra, sites) ?: link
+        link = stripQuery(link, links.extra, sites, strict, braveNames(link, everySiteOnly = false)) ?: link
+        if (LinkRewrite.FRAGMENT_TRACKERS in links.rewrites) {
+            link = stripFragment(link, links.extra, sites, braveNames(link, everySiteOnly = true)) ?: link
+        }
         for (site in sites) link = site.cleanPath(link)
         if (links.rewrites.isNotEmpty()) link = rewrite(link, links.rewrites)
         return link.takeIf { it != trimmed }
     }
 
     /** [url] without the query parameters [isTracker] names, or null when there are none. */
-    private fun stripQuery(url: String, extra: Collection<String>, sites: List<SiteRule>, strict: Boolean): String? {
+    private fun stripQuery(
+        url: String,
+        extra: Collection<String>,
+        sites: List<SiteRule>,
+        strict: Boolean,
+        brave: Set<String> = emptySet(),
+    ): String? {
         val queryStart = url.indexOf('?')
         if (queryStart < 0) return null
         // A `?` inside the fragment is not a query.
@@ -1228,7 +1236,7 @@ object SelectionMacros {
         val parts = query.split('&')
         val kept = parts.filter { part ->
             val name = part.substringBefore('=').lowercase()
-            name.isNotEmpty() && !isTracker(name, extra, sites) && !(strict && !strictKeeps(name, sites))
+            name.isNotEmpty() && !isTracker(name, extra, sites) && name !in brave && !(strict && !strictKeeps(name, sites))
         }
         // Empty pieces (`a=1&&b=2`, a trailing `?`) go too, but on their own
         // they are not trackers and do not make a link worth offering to clean.
@@ -1254,13 +1262,18 @@ object SelectionMacros {
      *   would stay and is too long to be a setting, keeps the whole fragment:
      *   `#access_token=…`, `#room=id,key`.
      */
-    private fun stripFragment(url: String, extra: Collection<String>, sites: List<SiteRule>): String? {
+    private fun stripFragment(
+        url: String,
+        extra: Collection<String>,
+        sites: List<SiteRule>,
+        brave: Set<String> = emptySet(),
+    ): String? {
         val parts = UrlParts.of(url)
         val pairs = parts.fragment?.split('&') ?: return null
         if (!pairs.all { isPlainPair(it) }) return null
         val kept = pairs.filter { pair ->
             val name = pair.substringBefore('=').lowercase()
-            if (isGlobalTracker(name) || sites.any { name in it.fragmentParams }) return@filter false
+            if (isGlobalTracker(name) || name in brave || sites.any { name in it.fragmentParams }) return@filter false
             if (mayBeSecret(name)) return null
             if (isOwnTracker(name, extra)) return@filter false
             if (pair.length - name.length - 1 > MAX_FRAGMENT_SETTING) return null
@@ -1364,6 +1377,16 @@ object SelectionMacros {
 
     private fun strictKeeps(name: String, sites: List<SiteRule>): Boolean =
         name in STRICT_KEEPS || sites.any { it.keep?.contains(name) == true }
+
+    /**
+     * The names Brave's list ([BraveCleanUrls], #1470) takes off [link], on
+     * top of the built-in ones, less [STRICT_KEEPS]: those are the page itself
+     * (Brave's list takes `keywords` off every Amazon page, which on an Amazon
+     * search is the search). With [everySiteOnly], only the names it takes on
+     * every site, the ones that may come off after the `#` too.
+     */
+    private fun braveNames(link: String, everySiteOnly: Boolean): Set<String> =
+        BraveCleanUrls.namesFor(link, everySiteOnly).filterNotTo(HashSet()) { it in STRICT_KEEPS }
 
     /**
      * Whether [host] is [domain] or under it. A domain ending in `.` is the

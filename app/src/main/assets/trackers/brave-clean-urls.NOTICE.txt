@@ -1,0 +1,22 @@
+brave-clean-urls.json
+
+This Source Code Form is subject to the terms of the Mozilla Public
+License, v. 2.0. If a copy of the MPL was not distributed with this
+file, You can obtain one at https://mozilla.org/MPL/2.0/.
+The full licence text is in licenses/mpl-2.0.txt beside this folder.
+
+Source: Brave's tracker list, brave-lists/clean-urls.json in
+https://github.com/brave/adblock-lists, at commit
+690c84a54f9a31d03f66bb5db93206a92baf5c58 (2026-11-16).
+Copyright Brave Software, Inc. and the adblock-lists contributors.
+
+Modified: the file keeps Brave's format (include, exclude, params), but
+only the parameters that at least one of ClearURLs, AdGuard's URL
+tracking filter or uBlock Origin's privacy removeparam rules also
+removes, on the same site or on every site, and without Amazon's th,
+which WM Keyboard keeps on purpose (it says which variant is shown).
+Entries left with no parameters are left out. Nothing else was changed
+or added.
+
+WM Keyboard's own code reads this file (BraveCleanUrls in
+core/content); none of Brave's code is in the app.

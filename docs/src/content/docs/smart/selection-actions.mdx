@@ -188,7 +188,7 @@ With two or more lines selected, four chips appear. **Sort** puts them in order,
 **Format** rewrites the selection in place. What it does follows what the selection is:
 
 - **A phone number** is written back in your own saved format. If you keep `+880 1XXX-XXXXXX`, then `01712345678` becomes `+880 1712-345678`. The separators come from the format you wrote, not from a shape the keyboard invented. With no format saved, the number is written the way your phone writes numbers for your country: `01712345678` becomes `01712-345678` in Bangladesh, and a foreign number comes out in its international form. Where the phone can't format it, a number that names a country code becomes E.164 (`+8801712345678`) and any other number becomes its bare digits.
-- **A link** loses its tracking parameters. `utm_*`, `fbclid`, `gclid`, `igshid` and about twenty others go; everything else in the query, the path and the fragment stay exactly as they were. A link with no scheme gains `https://`.
+- **A link** loses its tracking parameters. `utm_*`, `fbclid`, `gclid`, `igshid` and about twenty others go; everything else in the query, the path and the fragment stay exactly as they were. On top of the keyboard's own list it reads Brave's tracker list, but only the names that ClearURLs, AdGuard or uBlock Origin also remove, each on the sites Brave names it for, such as The Guardian's `CMP`. In 0.6.8rc2 and earlier, only the keyboard's own list was read. A link with no scheme gains `https://`.
 - **An address** is lower-cased.
 - **Anything else** opens the case options instead.
 
