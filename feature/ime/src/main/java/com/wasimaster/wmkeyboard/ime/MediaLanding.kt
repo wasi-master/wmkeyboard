@@ -31,7 +31,9 @@ internal object MediaLanding {
     /**
      * What the panel opens on. [kept] is what it was left on, empty when that
      * is not remembered. [staged] is the search of the chip that opened it,
-     * which wins over both.
+     * which wins over both, and alone: a category chip kept lit over it read
+     * as the wrong search, and a kept Recent or Favourites chip showed its own
+     * list in place of the search.
      */
     fun opening(
         openOn: MediaOpenOn,
@@ -40,7 +42,7 @@ internal object MediaLanding {
         kept: MediaSpot,
         staged: String?,
     ): MediaSpot = when (openOn) {
-        MediaOpenOn.TRENDING -> if (staged == null) kept else kept.copy(query = staged)
+        MediaOpenOn.TRENDING -> if (staged == null) kept else MediaSpot(staged)
         MediaOpenOn.RECENT_GIFS ->
             if (staged == null) MediaSpot(category = home(openOn, sticker, secure)) else MediaSpot(staged)
         MediaOpenOn.NOTHING -> when {
@@ -50,6 +52,14 @@ internal object MediaLanding {
             else -> kept
         }
     }
+
+    /**
+     * The chip still lit once the search box is emptied with its clear
+     * button: none, since the grid goes back to what the panel opens on, but
+     * a chip of the panel's own, which the box searches in rather than being
+     * a search (Memes), or which has no search to empty (Recent, Favourites).
+     */
+    fun litAfterClear(category: String?): String? = category?.takeIf(MediaCategories::isOwnChip)
 
     /**
      * Whether fetching [query] is held back: nothing is searched for, so a

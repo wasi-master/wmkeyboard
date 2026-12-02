@@ -37,10 +37,6 @@ class MediaLandingTest {
         assertEquals(MediaSpot(), opening(MediaOpenOn.TRENDING))
         assertEquals(search, opening(MediaOpenOn.TRENDING, kept = search))
         assertEquals(category, opening(MediaOpenOn.TRENDING, kept = category))
-        assertEquals(
-            MediaSpot(query = "birthday", category = "love"),
-            opening(MediaOpenOn.TRENDING, kept = category, staged = "birthday"),
-        )
     }
 
     @Test
@@ -79,9 +75,31 @@ class MediaLandingTest {
 
     @Test
     fun `a chip that brings a search opens on that search`() {
-        for (openOn in withoutTrending) {
+        for (openOn in MediaOpenOn.entries) {
             assertEquals(MediaSpot("birthday"), opening(openOn, kept = category, staged = "birthday"))
         }
+    }
+
+    @Test
+    fun `a remembered recent or favourites chip does not hide a chip's search`() {
+        // Lit, either one showed its own list and the search never ran.
+        for (kept in listOf(MediaCategories.RECENT, MediaCategories.FAVOURITES, MediaCategories.MEMES)) {
+            for (openOn in MediaOpenOn.entries) {
+                val spot = opening(openOn, kept = MediaSpot(category = kept), staged = "birthday")
+                assertEquals("$openOn $kept", MediaSpot("birthday"), spot)
+                assertFalse("$openOn $kept", MediaCategories.isCollection(spot.category))
+            }
+        }
+    }
+
+    @Test
+    fun `clearing a category's search puts its chip out`() {
+        assertNull(MediaLanding.litAfterClear("love"))
+        assertNull(MediaLanding.litAfterClear(null))
+        // The panel's own chips have no search of theirs in the box.
+        assertEquals(MediaCategories.MEMES, MediaLanding.litAfterClear(MediaCategories.MEMES))
+        assertEquals(MediaCategories.RECENT, MediaLanding.litAfterClear(MediaCategories.RECENT))
+        assertEquals(MediaCategories.FAVOURITES, MediaLanding.litAfterClear(MediaCategories.FAVOURITES))
     }
 
     @Test

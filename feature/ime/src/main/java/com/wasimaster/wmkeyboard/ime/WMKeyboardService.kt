@@ -54976,6 +54976,12 @@ open class WMKeyboardService : InputMethodService() {
                 mediaSearchActive = true,
                 mediaAction = null,
                 panelFocus = null,
+                // A category's chip goes out with its search.
+                mediaCategory = if (panel == PanelMode.GIF || panel == PanelMode.STICKER) {
+                    MediaLanding.litAfterClear(it.mediaCategory)
+                } else {
+                    it.mediaCategory
+                },
                 webSearch = if (panel == PanelMode.WEB_SEARCH && idle) WebSearchUi.Idle else it.webSearch,
                 imageSearch = if (panel == PanelMode.WEB_SEARCH && idle) ImageSearchUi.Idle else it.imageSearch,
             )
