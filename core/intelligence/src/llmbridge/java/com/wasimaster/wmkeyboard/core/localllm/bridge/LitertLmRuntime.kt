@@ -17,6 +17,7 @@ import com.wasimaster.wmkeyboard.core.localllm.ChatReplay
 import com.wasimaster.wmkeyboard.core.localllm.LlmRuntime
 import com.wasimaster.wmkeyboard.core.localllm.LocalLlmSampling
 import com.wasimaster.wmkeyboard.core.localllm.LocalLlmStore
+import com.wasimaster.wmkeyboard.core.localllm.NeuronMismatch
 import com.wasimaster.wmkeyboard.core.localllm.NpuRouting
 import com.wasimaster.wmkeyboard.core.localllm.NpuRuntime
 import com.wasimaster.wmkeyboard.core.localllm.NpuSupport
@@ -750,15 +751,21 @@ class LitertLmRuntime : LlmRuntime {
                         loadedKey = key
                         loadedVerdictKey = npuId
                     }
-                } catch (_: Throwable) {
+                } catch (e: Throwable) {
                     npuVerdicts.markFailed(context, npuId)
+                    // Why, in the diagnostics, and on a Dimensity whether the
+                    // Neuron versions were the reason (#1674).
+                    NeuronMismatch.recordStart(context, soc, npuFile?.name.orEmpty(), npuId, e)
                 }
             }
         }
 
         val file = standard ?: throw NpuBuildOnlyException(
             // A runtime whose fetch failed says why, not "if it is downloading".
-            soc?.takeIf { backend == LocalLlmBackend.NPU && npuRuntimeMissing }?.let { NpuRuntime.failure(context, it) } ?: context.getString(
+            soc?.takeIf { backend == LocalLlmBackend.NPU && npuRuntimeMissing }?.let { NpuRuntime.failure(context, it) }
+                // A build the phone's Neuron runtime refused says both versions (#1674).
+                ?: npuId?.takeIf { !npuRuntimeMissing }?.let { NeuronMismatch.message(context, it) }
+                ?: context.getString(
                 when {
                     backend != LocalLlmBackend.NPU || soc == null -> R.string.core_intel_llm_engine_error_npu_build_only
                     npuRuntimeMissing -> R.string.core_intel_llm_engine_error_npu_runtime_missing

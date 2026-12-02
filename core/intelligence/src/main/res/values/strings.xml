@@ -119,6 +119,11 @@
     <string name="core_intel_handwriting_inkocr_import_needed">Handwriting in this language needs the Sticker generator part (MNN), which this offline build cannot download. Get it and import it in Settings › Privacy › Feature libraries. Or install the standard build over this one from the same release page, which downloads it by itself. Your settings and learned words stay.</string>
     <string name="core_intel_handwriting_inkocr_consent_needed">Handwriting in this language needs the Sticker generator part (MNN), and feature library downloads are off. Turn them on in Settings › Privacy › Download feature libraries.</string>
     <string name="core_intel_llm_engine_error_npu_no_standard">The NPU build of this model did not start on your phone. To use the model on the GPU or the CPU, download its standard build in settings.</string>
+    <!-- MediaTek's NPU refused the model's NPU build because it was compiled
+         for another major version of MediaTek's Neuron SDK. Neuron is
+         MediaTek's name and stays in English. %1$s is the version the build
+         needs and %2$s the phone's, both like "9.2.1". -->
+    <string name="core_intel_llm_engine_error_npu_neuron">The NPU build of this model did not start on your phone. It was made for MediaTek\'s Neuron <xliff:g id="needed" example="9.2.1">%1$s</xliff:g>, and this phone\'s NPU runs Neuron <xliff:g id="phone" example="8.2.31">%2$s</xliff:g>, so it can\'t run on the NPU here. To use the model on the GPU or the CPU, download its standard build in settings.</string>
 
     <!-- ================================================================== -->
     <!-- On-device runtime delivery: Play installs fetch the AI runtime as  -->
