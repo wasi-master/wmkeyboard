@@ -3669,11 +3669,15 @@ fun ThemeEditorScreen(
 private fun KeyCapsArtGroup(
     look: OpenLook,
     settings: LiveSettings,
-    portraitImage: String?,
-    hasImage: Boolean,
     pictures: PictureChoice,
-    update: ((ThemeSpec) -> ThemeSpec) -> Unit,
+    edits: ThemeEdits,
 ) {
+    // Read and written here rather than handed in, so the call in
+    // ThemeEditorContent builds no lambda and holds no extra registers.
+    fun update(transform: (ThemeSpec) -> ThemeSpec) =
+        edits.add { family -> family.replacingMember(look.id, transform) }
+    val portraitImage = look.watch { it.backgroundImage }
+    val hasImage = portraitImage != null
     val picturedKeys = look.watch { it.pictureOnKeys }
     SettingsGroup(
         stringResource(R.string.theme_key_caps_art_section_title),
@@ -6764,7 +6768,7 @@ private fun ThemeEditorContent(
     // beside the key material, rather than a row under the background image
     // where nobody styling their keys went looking. Its own composable, so
     // this one's frame stays inside its dex budget.
-    KeyCapsArtGroup(look, settings, portraitImage, hasImage, pictures) { change -> update(change) }
+    KeyCapsArtGroup(look, settings, pictures, edits)
 
     // The picker tiles play each effect in the theme's own colours, and hold
     // still while motion is held, as the keyboard would.

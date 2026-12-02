@@ -111,15 +111,12 @@ internal fun roomRows(state: KeyboardUiState, density: Density): List<RoomRowHei
 /** These settings with [rows] switched off, for the drawing only. */
 internal fun KeyboardSettings.withoutRoomRows(rows: Set<RoomRow>): KeyboardSettings {
     if (rows.isEmpty()) return this
-    return copy(
-        emojiBarMode = if (RoomRow.EMOJI in rows && emojiBarMode == EmojiBarMode.ALWAYS) EmojiBarMode.OFF else emojiBarMode,
-        symbolRowEnabled = symbolRowEnabled && RoomRow.SYMBOL !in rows,
-        layoutBehavior = if (RoomRow.ARROW in rows && layoutBehavior.arrowRow) {
-            layoutBehavior.copy(arrowRow = false)
-        } else {
-            layoutBehavior
-        },
-    )
+    // Worked out before the one copy: computed inside its argument list, they
+    // pushed the method's frame past ART's 3072-byte limit.
+    val emoji = if (RoomRow.EMOJI in rows && emojiBarMode == EmojiBarMode.ALWAYS) EmojiBarMode.OFF else emojiBarMode
+    val symbols = symbolRowEnabled && RoomRow.SYMBOL !in rows
+    val behavior = if (RoomRow.ARROW in rows && layoutBehavior.arrowRow) layoutBehavior.copy(arrowRow = false) else layoutBehavior
+    return copy(emojiBarMode = emoji, symbolRowEnabled = symbols, layoutBehavior = behavior)
 }
 
 /**
