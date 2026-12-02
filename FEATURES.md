@@ -1889,6 +1889,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Page size 4–40 — ToolboxPageSizeRange, default 12, with page dots
     - Empty toolbox is still one page — toolboxPageCount floors at 1; out-of-range pages return empty, not a crash
     - Drag reorders within the held page — Pages don't flip under the finger
+  - Add tools cell (#1475) — While a tool is hidden from the grid (ToolboxSettings.hiddenTools; on, usable, not pinned), the grid ends in a "+" cell that opens appearance/toolbox/arrange; not in a search, a folder or a drag (toolboxAddCellShown); on the last page when paged
   - Toolbox folders `RARE` (#709) — Drop a tool on the middle of another and the two become a named folder in one cell; ToolboxSettings.folders, key toolbox_folders, in backups
     - Middle files, edges reorder — ToolboxMergeZone is the middle of a cell; its outer parts stay the slots either side
     - Opens in place — Header with back, rename through the capture field (TOOLBOX_FOLDER_NAME), pin to toolbar, ungroup; drag onto the header takes a tool out

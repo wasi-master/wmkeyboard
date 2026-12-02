@@ -853,6 +853,10 @@
     <string name="ime_toolbox_hint_drag_second">Press and hold a tool, then drag it. Drop it on the toolbar or the second toolbar to pin it there. Drop it in this grid to change the order. Drop it below the grid to remove it.</string>
     <string name="ime_toolbox_drag_scope_global">Changing the global tool order outside modes</string>
     <string name="ime_toolbox_empty">Every tool is on the toolbar.</string>
+    <!-- The "+" cell after the last tool in the toolbox (#1475). It opens
+         Arrange the toolbox in Settings, where tools left out of the grid
+         are switched back on. -->
+    <string name="ime_toolbox_add_label">Add tools</string>
     <!-- The second toolbar (#1217) with no tools on it yet. -->
     <string name="ime_second_toolbar_empty">Drag a tool here from the toolbox or the toolbar</string>
     <!-- The toolbox search (#687). Typed with the keyboard's own keys. -->

@@ -15283,7 +15283,9 @@ private fun ToolboxPanel(
                 drag.active && drag.boxMerge != null -> without
                 else -> cells
             }
-            if (display.isEmpty()) {
+            // The "+" after the last cell (#1475): while the grid leaves tools out.
+            val addCell = toolboxAddCellShown(state, busy = searching || openFolder != null || drag.active)
+            if (display.isEmpty() && !addCell) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Text(
                         when {
@@ -15335,6 +15337,7 @@ private fun ToolboxPanel(
                     orderKey = orderKey,
                     focusedSlot = focusedTool,
                     registerGeometry = true,
+                    addCell = addCell,
                     onToolTap = onToolTap,
                 )
                 return@Column
@@ -15344,7 +15347,7 @@ private fun ToolboxPanel(
             // boundary pushes the last tool onto the next page — which is what the
             // drop itself would do, so the preview stays honest.
             val pageSize = toolbox.pageSize.coerceIn(ToolboxPageSizeRange)
-            val pageCount = toolboxPageCount(display.size, pageSize)
+            val pageCount = toolboxPageCount(display.size + (if (addCell) 1 else 0), pageSize)
             val pager = rememberPagerState(pageCount = { pageCount })
             // A tool held against either side edge turns the page that way, so a
             // drag can carry it to another page (issue #536). Without this the drop
@@ -15422,6 +15425,7 @@ private fun ToolboxPanel(
                     orderKey = orderKey,
                     focusedSlot = focusedTool.takeIf { current },
                     registerGeometry = current,
+                    addCell = addCell && page == pageCount - 1,
                     onToolTap = onToolTap,
                 )
             }
@@ -15474,6 +15478,8 @@ private fun ToolboxGrid(
     focusedSlot: Int?,
     /** Whether this grid is the one a drop should be measured against. */
     registerGeometry: Boolean,
+    /** Ends the grid in the "+" that opens Arrange the toolbox (#1475). */
+    addCell: Boolean,
     onToolTap: (ToolbarTool) -> Unit,
 ) {
     // The placement anchor is this scrolling content column, NOT the keyboard
@@ -15842,6 +15848,16 @@ private fun ToolboxGrid(
                     }
                 }
             }
+        }
+        if (addCell) {
+            ToolboxAddCell(
+                pills = pills,
+                labelSize = toolboxLabelSize(state),
+                cellSpacing = state.settings.toolbox.cellSpacingDp.dp,
+                pillRadius = pillRadius(),
+                onClick = drag.toolbox.onArrange,
+                modifier = Modifier.toolboxCellWidth(columns),
+            )
         }
     }
 }
@@ -29939,6 +29955,8 @@ data class ToolboxCallbacks(
     val onSecondRowChange: (List<ToolKey>) -> Unit = {},
     /** The toolbox's own page in Settings: the toolbox button's hold by default (#1516). */
     val onToolboxSettings: () -> Unit = {},
+    /** The grid's "+" (#1475): Arrange the toolbox in Settings. */
+    val onArrange: () -> Unit = {},
 )
 
 /**

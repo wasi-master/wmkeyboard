@@ -54234,6 +54234,8 @@ open class WMKeyboardService : InputMethodService() {
         onPluginSettings = { id -> openRoute("plugin/$id") },
         onSecondRowChange = ::onSecondToolbarToolsChange,
         onToolboxSettings = { openRoute("appearance/toolbox") },
+        // The grid's "+" (#1475): the page that puts left-out tools back.
+        onArrange = { openRoute("appearance/toolbox/arrange") },
     )
 
     // ---- plugins as tools ----
