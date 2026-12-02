@@ -77,6 +77,17 @@ class NoteLineTextsTest {
     }
 
     @Test
+    fun `an incognito field is private for the clips unless they are asked for there too`() {
+        assertTrue(NoteLineTexts.privateForClips(secureField = false, incognito = true, alsoInIncognito = false))
+        assertFalse(NoteLineTexts.privateForClips(secureField = false, incognito = true, alsoInIncognito = true))
+        assertFalse(NoteLineTexts.privateForClips(secureField = false, incognito = false, alsoInIncognito = false))
+        // A password field never, whatever was asked for.
+        for (incognito in listOf(true, false)) {
+            assertTrue(NoteLineTexts.privateForClips(secureField = true, incognito = incognito, alsoInIncognito = true))
+        }
+    }
+
+    @Test
     fun `kept clips come first and then the newest`() {
         val clips = listOf(
             clip(1, timestamp = 10),

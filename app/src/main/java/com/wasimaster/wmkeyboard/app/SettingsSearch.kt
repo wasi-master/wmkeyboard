@@ -694,6 +694,7 @@ private fun SearchStrings.typingChipsRows(): List<SettingsSearchEntry> {
         row(R.string.typing_smart_note_line_join_title, R.string.typing_smart_note_line_join_subtitle),
         row(R.string.typing_smart_note_line_marks_title, R.string.typing_smart_note_line_marks_hint),
         row(R.string.typing_smart_note_line_extras_title, R.string.typing_smart_note_line_extras_subtitle),
+        row(R.string.typing_smart_note_line_clips_incognito_title, R.string.typing_smart_note_line_clips_incognito_subtitle),
         row(R.string.typing_smart_contact_message_title, R.string.typing_smart_contact_message_subtitle),
         row(R.string.typing_smart_repeats_title, R.string.typing_smart_repeats_subtitle),
         row(R.string.typing_smart_repeat_after_title, R.string.typing_smart_repeat_after_subtitle),

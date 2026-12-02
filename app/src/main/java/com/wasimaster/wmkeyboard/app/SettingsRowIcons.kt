@@ -2946,6 +2946,7 @@ internal object SettingsRowIcons {
         // ---- Smart chips ----
         put(R.string.typing_smart_two_for_sums_title) { Icons.Outlined.VerticalSplit }
         put(R.string.typing_smart_note_line_extras_title) { Icons.Outlined.FormatListNumbered }
+        put(R.string.typing_smart_note_line_clips_incognito_title) { Icons.Outlined.VisibilityOff }
 
         // ---- GIFs and stickers ----
         put(R.string.tooldetail_media_open_on_title) { Icons.Outlined.Home }

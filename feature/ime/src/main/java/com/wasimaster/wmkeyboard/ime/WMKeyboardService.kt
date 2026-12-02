@@ -32841,7 +32841,11 @@ open class WMKeyboardService : InputMethodService() {
         state.settings.smartChips.noteLines &&
             NoteLineTexts.mayReadClips(
                 state.settings.smartChips.noteLineExtras,
-                privateField = state.incognitoOn || state.secureField,
+                privateField = NoteLineTexts.privateForClips(
+                    state.secureField,
+                    state.incognitoOn,
+                    state.settings.smartChips.noteLineClipsInIncognito,
+                ),
             ) { isClipboardAccessible() && File(filesDir, "clipboard/history.json").exists() }
 
     /** The clips out of [all] that the note-line chip may read now. */

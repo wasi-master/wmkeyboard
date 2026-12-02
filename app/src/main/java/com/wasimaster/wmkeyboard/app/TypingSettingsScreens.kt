@@ -2167,6 +2167,7 @@ internal fun TypingSmartChipsSettings(
     val repeatsOn = settings.watch { it.smartChips.repeats }
     val contactsOn = settings.watch { it.smartChips.contacts }
     val noteLinesOn = settings.watch { it.smartChips.noteLines }
+    val noteLineClipsOn = settings.watch { NoteLineExtra.CLIPS in it.smartChips.noteLineExtras }
     // The keyboard gates on the usable set, so the banners ask the same one.
     val usable = settings.watch { usableTools(it) }
     SettingsGroup(stringResource(R.string.typing_group_smart_chips_title)) {
@@ -2439,6 +2440,10 @@ internal fun TypingSmartChipsSettings(
                     selected = settings.watch { it.smartChips.noteLineExtras },
                     default = SettingsDefaults.smartChips.noteLineExtras,
                 ) { scope.launch { repository.setSmartChipNoteLineExtras(it) } }
+            }
+            // #1099: Read clips too in incognito as well.
+            item(visible = noteLinesOn && noteLineClipsOn, level = SettingLevel.ADVANCED) {
+                NoteLineClipsIncognitoSetting(repository, settings)
             }
             // The same text typed a few times in a row → the Text repeat tool,
             // opened on it with the count already set.

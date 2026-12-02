@@ -7124,6 +7124,12 @@ data class SmartChipSettings(
      */
     val noteLineExtras: Set<NoteLineExtra> = emptySet(),
     /**
+     * [NoteLineExtra.CLIPS] reads clips in incognito too (#1099), still never
+     * a sensitive or expired one nor in a password field. Off by default: the
+     * chip shows a clip's text on screen.
+     */
+    val noteLineClipsInIncognito: Boolean = false,
+    /**
      * A sum gets two chips, one that adds the answer after it and one that
      * puts it in its place (#1651). Off by default, which is one chip that
      * shows the sum and does both.
@@ -18608,6 +18614,7 @@ class SettingsRepository(private val context: Context) {
                 ?.let { runCatching { NoteLineJoin.valueOf(it) }.getOrNull() }
                 ?: defaults.smartChips.noteLineJoin,
             noteLineExtras = NoteLinePrefs.extras(p) ?: defaults.smartChips.noteLineExtras,
+            noteLineClipsInIncognito = NoteLineIncognitoPrefs.clips(p) ?: defaults.smartChips.noteLineClipsInIncognito,
             twoForSums = SumChipPrefs.two(p) ?: defaults.smartChips.twoForSums,
         )
 
@@ -29908,6 +29915,10 @@ class SettingsRepository(private val context: Context) {
     /** @see SmartChipSettings.noteLineExtras */
     suspend fun setSmartChipNoteLineExtras(value: Set<NoteLineExtra>) =
         editPrefs { NoteLinePrefs.setExtras(it, value) }
+
+    /** @see SmartChipSettings.noteLineClipsInIncognito */
+    suspend fun setSmartChipNoteLineClipsInIncognito(value: Boolean) =
+        editPrefs { NoteLineIncognitoPrefs.setClips(it, value) }
 
     /** @see SmartChipSettings.twoForSums */
     suspend fun setSmartChipTwoForSums(value: Boolean) =

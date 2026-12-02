@@ -15,8 +15,9 @@ import com.wasimaster.wmkeyboard.core.tools.NoteLineText
  * Never a locked, archived or trashed note. The other notes are read in
  * incognito too, and over the lock screen once the phone has been unlocked
  * since it started. Clips are read only when the user adds them, never in
- * incognito or a password field, never before the first unlock or over the
- * lock screen, and never one marked sensitive or past its time.
+ * incognito unless the user lets them be read there too, never in a password
+ * field, never before the first unlock or over the lock screen, and never one
+ * marked sensitive or past its time.
  */
 internal object NoteLineTexts {
 
@@ -36,11 +37,19 @@ internal object NoteLineTexts {
 
     /**
      * Whether any clip may be read: the user added them ([extras]), the field
-     * is not [privateField] (incognito, or a password's), and the clipboard is
+     * is not [privateField] (a password's, or incognito's: [privateForClips]), and the clipboard is
      * [accessible], which is only asked when the rest is so.
      */
     fun mayReadClips(extras: Set<NoteLineExtra>, privateField: Boolean, accessible: () -> Boolean): Boolean =
         NoteLineExtra.CLIPS in extras && !privateField && accessible()
+
+    /**
+     * Whether a field is private for the clips: a password's always, and an
+     * [incognito] one unless the user asked for clips there too
+     * ([alsoInIncognito], #1099).
+     */
+    fun privateForClips(secureField: Boolean, incognito: Boolean, alsoInIncognito: Boolean): Boolean =
+        secureField || (incognito && !alsoInIncognito)
 
     /** Whether [clip] may be read at [now], where an unpinned clip is kept for [expiryMillis] (0 for ever). */
     fun usable(clip: ClipItem, expiryMillis: Long, now: Long): Boolean {

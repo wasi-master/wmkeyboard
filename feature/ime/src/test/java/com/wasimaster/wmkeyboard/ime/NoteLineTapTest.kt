@@ -55,6 +55,10 @@ class NoteLineTapTest {
     private fun KeyboardUiState.withExtras(extras: Set<NoteLineExtra>): KeyboardUiState =
         copy(settings = settings.copy(smartChips = settings.smartChips.copy(noteLineExtras = extras)))
 
+    /** Also in incognito (#1099) switched on. */
+    private fun KeyboardUiState.clipsInIncognito(): KeyboardUiState =
+        copy(settings = settings.copy(smartChips = settings.smartChips.copy(noteLineClipsInIncognito = true)))
+
     private fun setUp(extras: Set<NoteLineExtra>) {
         val settings = KeyboardSettings(
             learnFromTyping = false,
@@ -264,6 +268,22 @@ class NoteLineTapTest {
     fun `a clip is refused in a password field`() = refusedOnceClipIs { change { copy(secureField = true) } }
 
     @Test
+    fun `with Also in incognito a clip's line is typed in incognito and in a private field`() {
+        withClip()
+        change { clipsInIncognito() }
+        change { copy(settings = settings.copy(incognito = true), fieldIncognito = true) }
+        assertTrue(raise().noteLine!!.clip)
+        service.onSmartSuggestionTapped()
+        assertEquals(listOf("The first line of it"), editor.commits)
+    }
+
+    @Test
+    fun `with Also in incognito a clip is still refused in a password field`() = refusedOnceClipIs {
+        change { clipsInIncognito() }
+        change { copy(settings = settings.copy(incognito = true), secureField = true) }
+    }
+
+    @Test
     fun `a clip is refused once clips are not read`() = refusedOnceClipIs { change { withExtras(emptySet()) } }
 
     @Test
@@ -317,6 +337,17 @@ class NoteLineTapTest {
         change { copy(settings = settings.copy(incognito = true)) }
         settle { now.smart == null }
         assertNull(now.smart)
+    }
+
+    @Test
+    fun `with Also in incognito a clip's chip stays when incognito comes on`() {
+        withClip()
+        change { clipsInIncognito() }
+        call("watchNoteLineChip")
+        raise()
+        change { copy(settings = settings.copy(incognito = true)) }
+        settle { true }
+        assertNotNull(now.smart)
     }
 
     @Test
