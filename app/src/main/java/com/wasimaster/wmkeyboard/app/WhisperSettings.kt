@@ -54,6 +54,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.wasimaster.wmkeyboard.R
+import com.wasimaster.wmkeyboard.app.modules.offersGithubBuild
+import com.wasimaster.wmkeyboard.app.modules.openGithubReleases
 import com.wasimaster.wmkeyboard.common.R as CommonR
 import com.wasimaster.wmkeyboard.core.script.LanguageDef
 import com.wasimaster.wmkeyboard.core.settings.MeteredDecision
@@ -1107,6 +1109,14 @@ private fun WhisperModuleBanner(module: ModuleState, gateId: String, onDownload:
         // F-Droid, before the user has opted in to library downloads: a
         // retry would only stop at the same place, so say where to turn it on.
         is ModuleState.Missing if module.consent != null -> NativeConsentBanner(module.consent.orEmpty(), gateId)
+        // Play refusing the part for good (#1455): Retry would only repeat
+        // the refusal, so the button opens the GitHub build's page instead.
+        is ModuleState.Missing if offersGithubBuild(module) -> StateBanner(
+            moduleFailedText(module, R.string.models_whisper_module_failed_info),
+            action = stringResource(CommonR.string.common_module_failed_github_action),
+            tone = BannerTone.WARNING,
+            onAction = { openGithubReleases(context) },
+        )
         is ModuleState.Missing -> StateBanner(
             if (module.failed) {
                 moduleFailedText(module, R.string.models_whisper_module_failed_info)

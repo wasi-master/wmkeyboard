@@ -67,7 +67,9 @@ object ModuleFailure {
      * copies it installed itself: on GrapheneOS and on a stock Galaxy S26
      * Ultra, both on Android 17. Why is not known. Google's guide says only
      * deferred installs get it; these were all startInstall, the one call
-     * this app makes, on the newest library there is (2.1.0).
+     * this app makes, on the newest library there is (2.1.0). So the
+     * message says Play refused, that the app cannot fix it, and where the
+     * GitHub build is, rather than asking for a reinstall that may not help.
      */
     private const val PLAY_APP_NOT_OWNED = -15
 
@@ -99,6 +101,26 @@ object ModuleFailure {
     private val PLAY_RETRY_SOON = setOf(
         PLAY_ACTIVE_SESSIONS_LIMIT, PLAY_SESSION_NOT_FOUND, PLAY_NETWORK_ERROR, PLAY_SERVICE_DIED, PLAY_INTERNAL_ERROR,
     )
+
+    /**
+     * Whether [state] is Play refusing to serve its part to this install at
+     * all, which nothing in the app can change (#1455): error -15, Play not
+     * counting a copy it installed itself as owned, and -2, Play having no
+     * copy of the part for this install. A banner offers the GitHub release
+     * ([GITHUB_RELEASES_URL]) for these in place of a retry that Play would
+     * only refuse again. Only Play's gates carry an error code, so this is
+     * false on every other build, whose own downloads fail with a
+     * [LibraryFault] instead.
+     */
+    fun playRefusedHere(state: ModuleState?): Boolean {
+        val missing = state as? ModuleState.Missing ?: return false
+        return missing.failed && missing.error?.let { it in PLAY_REFUSED_HERE } == true
+    }
+
+    private val PLAY_REFUSED_HERE = setOf(PLAY_MODULE_UNAVAILABLE, PLAY_APP_NOT_OWNED)
+
+    /** Where the GitHub build is published; it downloads every part itself, without Play. */
+    const val GITHUB_RELEASES_URL = "https://github.com/wasi-master/wmkeyboard/releases"
 
     /**
      * What a feature says while [state]'s part is not here: [downloading],
