@@ -1369,8 +1369,6 @@ fun ThemeSpec.withEmbeddedImages(): ThemeSpec {
         keyTextureSpace = null,
         keyTexturePressed = null,
         popupTexture = null,
-        // The glass can name the keys' own picture (#1675); it travels in assets too.
-        frost = frost?.copy(keyPicture = null),
         decals = decals.map { it.copy(image = null) },
         keyEffectImages = emptyList(),
         keyOverrides = keyOverrides.mapValues { (_, override) ->
@@ -1384,7 +1382,19 @@ fun ThemeSpec.withEmbeddedImages(): ThemeSpec {
         // Each variant embeds its own images; the nested-variant strip keeps
         // the one-level contract even for hand-edited files.
         variants = variants.map { it.withEmbeddedImages().copy(variants = emptyList()) },
-    )
+    ).withKeyPictureAt(null)
+}
+
+/**
+ * This theme with the glass's own key picture ([FrostSpec.keyPicture], #1675)
+ * set to [path]; unchanged without glass. A step of its own so the two image
+ * methods stay inside their dex budgets: a FrostSpec copy costs a register per
+ * field.
+ */
+private fun ThemeSpec.withKeyPictureAt(path: String?): ThemeSpec {
+    val glass = frost ?: return this
+    if (glass.keyPicture == path) return this
+    return copy(frost = glass.copy(keyPicture = path))
 }
 
 /**
@@ -1481,9 +1491,6 @@ fun ThemeSpec.withExtractedImages(dir: File): ThemeSpec {
             ?: keyTexturePressed,
         popupTexture = write("${id}_tex_popup.img", assets[ASSET_POPUP_TEXTURE])
             ?: popupTexture,
-        frost = frost?.let { glass ->
-            glass.copy(keyPicture = write("${id}_keypic.img", assets[ASSET_KEY_PICTURE]) ?: glass.keyPicture)
-        },
         decals = decals.map { decal ->
             decal.copy(
                 image = write("${id}_decal_${decal.id}.img", assets["$ASSET_DECAL_PREFIX${decal.id}"])
@@ -1531,7 +1538,7 @@ fun ThemeSpec.withExtractedImages(dir: File): ThemeSpec {
         // Variant filenames key off each variant's own id, which is globally
         // unique, so a family extracts without collisions.
         variants = variants.map { it.withExtractedImages(dir) },
-    )
+    ).withKeyPictureAt(write("${id}_keypic.img", assets[ASSET_KEY_PICTURE]) ?: frost?.keyPicture)
     if (textureSlices.isEmpty()) return extracted
     // Each cut is tied to the file just written for its slot. A slot with no
     // bytes in this file keeps whatever tie it had.

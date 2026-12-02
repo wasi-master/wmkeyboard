@@ -3660,6 +3660,55 @@ fun ThemeEditorScreen(
     }
 }
 
+/**
+ * The Key caps art group of [ThemeEditorContent] (#1396, #1675): the picture
+ * cut across the keys, which keys show it, and the keys' own picture. Kept out
+ * of [ThemeEditorContent], whose frame is at its dex budget.
+ */
+@Composable
+private fun KeyCapsArtGroup(
+    look: OpenLook,
+    settings: LiveSettings,
+    portraitImage: String?,
+    hasImage: Boolean,
+    pictures: PictureChoice,
+    update: ((ThemeSpec) -> ThemeSpec) -> Unit,
+) {
+    val picturedKeys = look.watch { it.pictureOnKeys }
+    SettingsGroup(
+        stringResource(R.string.theme_key_caps_art_section_title),
+        foldKey = "theme/key_caps_art",
+        info = stringResource(R.string.theme_key_caps_art_section_body),
+    ) {
+        item { KeyCapsPictureRow(portraitImage) { pictures.choose(BackgroundSlot.PORTRAIT, onKeys = true) } }
+        item {
+            // One photo cut up across the keys: the glass samples the
+            // picture on every key and the board is a plain colour between
+            // them. Writes ordinary glass fields; see withPictureOnKeys.
+            val cut = look.watch { it.pictureOnKeys }
+            ToggleSetting(
+                R.string.theme_picture_on_keys_title,
+                stringResource(
+                    if (hasImage) R.string.theme_picture_on_keys_subtitle else R.string.theme_picture_on_keys_no_image,
+                ),
+                checked = cut,
+                info = stringResource(R.string.theme_picture_on_keys_info),
+                // Left on with no picture, it can still be turned off.
+                enabled = hasImage || cut,
+                disabledReason = DisabledReason(stringResource(R.string.theme_picture_on_keys_no_image)),
+            ) { on -> update { t -> t.withPictureOnKeys(on) } }
+        }
+        // Which keys show it (#1675); the rest stay as the theme drew them.
+        item(visible = picturedKeys, level = SettingLevel.STANDARD) {
+            PictureKeysRow(settings, look.watch { it }) { change -> update(change) }
+        }
+        // A picture of their own, the board keeping the theme picture (#1675).
+        item(visible = picturedKeys, level = SettingLevel.STANDARD) {
+            KeyPictureRow(look.watch { it }) { change -> update(change) }
+        }
+    }
+}
+
 @Composable
 private fun ThemeEditorContent(
     repository: SettingsRepository,
@@ -6713,40 +6762,9 @@ private fun ThemeEditorContent(
     }
     // The background picture cut across the keys (#1396): a look of its own,
     // beside the key material, rather than a row under the background image
-    // where nobody styling their keys went looking.
-    val picturedKeys = look.watch { it.pictureOnKeys }
-    SettingsGroup(
-        stringResource(R.string.theme_key_caps_art_section_title),
-        foldKey = "theme/key_caps_art",
-        info = stringResource(R.string.theme_key_caps_art_section_body),
-    ) {
-        item { KeyCapsPictureRow(portraitImage) { pictures.choose(BackgroundSlot.PORTRAIT, onKeys = true) } }
-        item {
-            // One photo cut up across the keys: the glass samples the
-            // picture on every key and the board is a plain colour between
-            // them. Writes ordinary glass fields; see withPictureOnKeys.
-            val cut = look.watch { it.pictureOnKeys }
-            ToggleSetting(
-                R.string.theme_picture_on_keys_title,
-                stringResource(
-                    if (hasImage) R.string.theme_picture_on_keys_subtitle else R.string.theme_picture_on_keys_no_image,
-                ),
-                checked = cut,
-                info = stringResource(R.string.theme_picture_on_keys_info),
-                // Left on with no picture, it can still be turned off.
-                enabled = hasImage || cut,
-                disabledReason = DisabledReason(stringResource(R.string.theme_picture_on_keys_no_image)),
-            ) { on -> update { t -> t.withPictureOnKeys(on) } }
-        }
-        // Which keys show it (#1675); the rest stay as the theme drew them.
-        item(visible = picturedKeys, level = SettingLevel.STANDARD) {
-            PictureKeysRow(settings, look.watch { it }) { change -> update(change) }
-        }
-        // A picture of their own, the board keeping the theme picture (#1675).
-        item(visible = picturedKeys, level = SettingLevel.STANDARD) {
-            KeyPictureRow(look.watch { it }) { change -> update(change) }
-        }
-    }
+    // where nobody styling their keys went looking. Its own composable, so
+    // this one's frame stays inside its dex budget.
+    KeyCapsArtGroup(look, settings, portraitImage, hasImage, pictures) { change -> update(change) }
 
     // The picker tiles play each effect in the theme's own colours, and hold
     // still while motion is held, as the keyboard would.
