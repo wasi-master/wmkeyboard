@@ -54,6 +54,21 @@ jobs:
       - name: Test the Rust engine
         run: cargo test --release --manifest-path native/wm-engine/Cargo.toml
 
+      # Robolectric fetches its android-all jars from Maven Central on first use
+      # and keeps them under ~/.m2. A 429 or a dropped download there failed
+      # whole runs, so they are cached, keyed by Robolectric's version (which
+      # pins the jars) and the SDK levels the tests ask for.
+      - name: Robolectric version
+        id: robolectric
+        run: echo "version=$(grep -m1 '^robolectric = ' gradle/libs.versions.toml | cut -d'"' -f2)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Robolectric's Android jars
+        uses: actions/cache@v6
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ steps.robolectric.outputs.version }}-${{ hashFiles('**/robolectric.properties') }}
+          restore-keys: robolectric-${{ steps.robolectric.outputs.version }}-
+
       - name: Run unit tests
         # `unitTests` and not a bare testIntlDebugUnitTest: :app carries the
         # `languages` flavour and the library modules do not, so no single
@@ -219,6 +234,21 @@ jobs:
       # Scoped to :app because that is where the eval suites live. An
       # unqualified task name would run the filter against every module too,
       # and a Test task whose --tests filter matches nothing fails the build.
+      # Robolectric fetches its android-all jars from Maven Central on first use
+      # and keeps them under ~/.m2. A 429 or a dropped download there failed
+      # whole runs, so they are cached, keyed by Robolectric's version (which
+      # pins the jars) and the SDK levels the tests ask for.
+      - name: Robolectric version
+        id: robolectric
+        run: echo "version=$(grep -m1 '^robolectric = ' gradle/libs.versions.toml | cut -d'"' -f2)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Robolectric's Android jars
+        uses: actions/cache@v6
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ steps.robolectric.outputs.version }}-${{ hashFiles('**/robolectric.properties') }}
+          restore-keys: robolectric-${{ steps.robolectric.outputs.version }}-
+
       - name: Run evals
         run: >
           ./gradlew :app:testIntlDebugUnitTest
