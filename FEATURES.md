@@ -3911,6 +3911,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - No clipboard API — Not behind a prompt, not behind a grant — the function does not exist
     - No network API — Deliberate: a plugin that could read text and open a socket is keyboard malware, and consent doesn't change that
     - Not prompted at use — Disclosed before install; with no egress anywhere there is nothing for a prompt to protect
+    - What a plugin can and cannot do, folded (#1676) — The Plugins screen lists it in a closed card below the installed plugins, built from PluginPermission.all; the switches and the plugins come first
   - Host API surface `RARE` — wm and ui are globals, no import; wm.api_version == 4
     - Hooks — render() returns a widget or a list; on_event(e) with e.type/e.id/e.value/e.index; transform(text, action); state in module globals via `global`
     - wm.log / print — One log, 512-char lines
