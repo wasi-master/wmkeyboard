@@ -29491,6 +29491,26 @@ class SettingsRepository(private val context: Context) {
     suspend fun setGifFavouritesToOfflineGifs(value: Boolean) =
         editPrefs { OfflineGifPrefs.setFavourites(it, value) }
 
+    /**
+     * Whether other apps' share sheets list "Add to My GIFs" ([VideoGifSharePrefs]).
+     * A flow of its own: KeyboardSettings is near its size limit. Nothing until
+     * the first unlock, so a locked start never brings back an entry that was
+     * turned off.
+     */
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    val videoGifShareEntry: Flow<Boolean> = unlocked
+        .flatMapLatest { isUnlocked ->
+            if (isUnlocked) {
+                context.dataStore.data.map { p -> VideoGifSharePrefs.on(p) ?: VideoGifSharePrefs.DEFAULT }
+            } else {
+                kotlinx.coroutines.flow.emptyFlow()
+            }
+        }
+        .distinctUntilChanged()
+
+    suspend fun setVideoGifShareEntry(value: Boolean) =
+        editPrefs { VideoGifSharePrefs.setOn(it, value) }
+
     suspend fun setGifContentFilter(value: GifContentFilter) =
         editPrefs { it[GIF_CONTENT_FILTER] = value.name }
 

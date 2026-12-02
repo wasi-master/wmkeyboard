@@ -1,6 +1,7 @@
 package com.wasimaster.wmkeyboard.app
 
 import com.wasimaster.wmkeyboard.core.util.AppName
+import com.wasimaster.wmkeyboard.core.util.VideoGifShareAlias
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -61,6 +62,11 @@ class VideoGifShareManifestTest {
         val strings = File("src/main/res/values/strings.xml").readText()
         fun text(name: String) = Regex("""<string name="$name">([^<]*)</string>""").find(strings)!!.groupValues[1]
         assertEquals("Add to " + text("offline_gifs_own_pack_name"), text("video_gif_share_label"))
+    }
+
+    @Test
+    fun `the switch under Tools, GIFs names this alias`() {
+        assertEquals(ALIAS, VideoGifShareAlias.NAME)
     }
 
     private companion object {

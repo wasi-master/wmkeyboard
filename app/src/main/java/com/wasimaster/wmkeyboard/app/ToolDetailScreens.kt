@@ -3212,6 +3212,7 @@ internal fun ToolDetailSettings(
                         }
                     }
                     favouritesToOfflineGifsRow(context, repository, settings, scope)
+                    videoGifShareRow(context, repository, scope)
                 }
             }
             // Resolved out here: the group builder lambda is not composable.

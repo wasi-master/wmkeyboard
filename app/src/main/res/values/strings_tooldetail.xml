@@ -807,6 +807,9 @@
     <string name="tooldetail_gif_favourites_to_offline_title">Add favourites to offline GIFs</string>
     <string name="tooldetail_gif_favourites_to_offline_subtitle">When you add a Wikimedia Commons GIF to favourites, also add it to your offline GIFs</string>
     <string name="tooldetail_gif_favourites_to_offline_info">The GIF then shows in the Offline grid and in its search, and the copy works without a connection. It downloads on a connection that data saving allows. Otherwise it waits until you add another favourite or open Favourites.\n\nThis adds only the GIFs you make favourites from now on. To add an older favourite, long-press it and choose Add to offline GIFs.\n\nOffline GIFs are never removed for you. They stay when you remove the favourite or turn this off. To remove one, long-press it and choose Remove from offline GIFs.\n\nThis is for GIFs from Wikimedia Commons only. GIFs from other providers become favourites as usual, and are not added.</string>
+    <string name="tooldetail_gif_share_entry_title">Add to My GIFs in other apps</string>
+    <string name="tooldetail_gif_share_entry_subtitle">List Add to My GIFs when you share a video from another app</string>
+    <string name="tooldetail_gif_share_entry_info">Sharing one video from another app and choosing Add to My GIFs makes a GIF of it in My GIFs. Turn this off to take Add to My GIFs out of the list. You can still make GIFs from videos with Import on the Offline GIF packs screen.</string>
     <string name="tooldetail_media_hide_header_info">The results get the room that the search box, the source chips and the category chips take. When you are at the top of the results, pull down to bring them back. While you type a search, the search box always shows. This applies to both tools.</string>
     <string name="tooldetail_media_keys_group">Sources and API keys</string>
     <string name="tooldetail_media_klipy_label">KLIPY API key</string>

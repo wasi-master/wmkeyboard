@@ -3033,6 +3033,7 @@ internal object SettingsRowIcons {
         put(R.string.tooldetail_brave_research_title) { Icons.Outlined.TravelExplore }
         put(R.string.tooldetail_dictcc_import_title) { Icons.Outlined.FileOpen }
         put(R.string.tooldetail_gif_favourites_to_offline_title) { SymbolIcons.GifBox }
+        put(R.string.tooldetail_gif_share_entry_title) { Icons.Outlined.Share }
         put(R.string.tooldetail_translate_word_at_caret_title) { Icons.Outlined.Translate }
 
         // ---- Companion apps ----

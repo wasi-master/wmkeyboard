@@ -2628,6 +2628,7 @@ private fun SearchStrings.toolPageRowsB(): List<SettingsSearchEntry> = listOfNot
     toolEntry(ToolbarTool.GIF, R.string.tooldetail_gif_recent_title, R.string.tooldetail_gif_recent_subtitle),
     toolEntry(ToolbarTool.GIF, R.string.tooldetail_gif_favourites_offline_title, R.string.tooldetail_gif_favourites_offline_subtitle),
     toolEntry(ToolbarTool.GIF, R.string.tooldetail_gif_favourites_to_offline_title, R.string.tooldetail_gif_favourites_to_offline_subtitle),
+    toolEntry(ToolbarTool.GIF, R.string.tooldetail_gif_share_entry_title, R.string.tooldetail_gif_share_entry_subtitle),
     // KLIPY, GIPHY, Commons, GifCities and the packs are rows of the provider list now.
     toolEntry(ToolbarTool.GIF, R.string.providers_group_title, R.string.providers_add_subtitle),
     toolEntry(ToolbarTool.STICKER, R.string.providers_group_title, R.string.providers_add_subtitle),

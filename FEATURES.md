@@ -1733,6 +1733,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
   - Add favourites to offline GIFs — Does the same for each new Commons favourite; off by default, waits for data saving, and never removes anything (#1640)
   - No KLIPY or GIPHY copies: Keep favourites on the phone, Save to pack and the sent-GIF cache skip both (`GifSaving.mayKeepCopy`); a GIPHY favourite or recent GIF is kept by id and asked for again (`GiphyClient.byIds`); their previews skip the disk cache; what older versions kept is deleted once (`ProviderMediaCleanup`)
   - GIFs from videos: Share a video to `Add to My GIFs`, or pick videos with Import on the Offline GIF packs screen; each becomes a GIF in My GIFs, made on the phone in every build (#1652)
+    - Share entry switch: Tools › GIFs › Add to My GIFs in other apps, on by default, disables `VideoGifShareAlias` when off (`VideoGifSharePrefs`, `VideoGifShareAlias.sync`); the keyboard follows a restored or synced value
     - Part picker: Start and length with a still of the first frame, up to 10 s; says what is left out before anything is made
     - Bounded size: 10 frames a second, 480 px at most, and `VideoGifLimits.MAX_PIXELS` over all frames, so longer clips get smaller frames and no file passes about 12 MB
     - One frame at a time: `MediaCodec` planes to `YuvScaler` (averaged, turned, BT.601/709/2020, approximate HDR to SDR) to the streaming `GifEncoder`; `FramePicker` keeps the timing for any frame rate. Sources up to 4K, or 1080p where `DeviceMemory.tight`

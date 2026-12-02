@@ -6040,6 +6040,13 @@ open class WMKeyboardService : InputMethodService() {
                 .distinctUntilChanged()
                 .collect { announceLayouts = it }
         }
+        // "Add to My GIFs" in other apps' share sheets follows its switch,
+        // also when a restore or a sync changed it.
+        serviceScope.launch {
+            settingsRepository.videoGifShareEntry.collect {
+                com.wasimaster.wmkeyboard.core.util.VideoGifShareAlias.sync(this@WMKeyboardService, it)
+            }
+        }
         serviceScope.launch {
             _uiState.map { it.layoutId }.distinctUntilChanged().drop(1).collect { id ->
                 if (!announceLayouts) return@collect
