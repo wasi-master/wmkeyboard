@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import com.wasimaster.wmkeyboard.core.settings.AppRoomPercentRange
 import com.wasimaster.wmkeyboard.core.settings.EmojiBarMode
 import com.wasimaster.wmkeyboard.core.settings.KeyboardSettings
+import com.wasimaster.wmkeyboard.core.settings.LayoutBehaviorSettings
 import com.wasimaster.wmkeyboard.ime.KeyboardUiState
 import com.wasimaster.wmkeyboard.ime.LayoutMode
 import com.wasimaster.wmkeyboard.ime.PanelMode
@@ -115,9 +116,15 @@ internal fun KeyboardSettings.withoutRoomRows(rows: Set<RoomRow>): KeyboardSetti
     // pushed the method's frame past ART's 3072-byte limit.
     val emoji = if (RoomRow.EMOJI in rows && emojiBarMode == EmojiBarMode.ALWAYS) EmojiBarMode.OFF else emojiBarMode
     val symbols = symbolRowEnabled && RoomRow.SYMBOL !in rows
-    val behavior = if (RoomRow.ARROW in rows && layoutBehavior.arrowRow) layoutBehavior.copy(arrowRow = false) else layoutBehavior
+    val behavior = if (RoomRow.ARROW in rows && layoutBehavior.arrowRow) layoutBehavior.withoutArrowRow() else layoutBehavior
     return copy(emojiBarMode = emoji, symbolRowEnabled = symbols, layoutBehavior = behavior)
 }
+
+/**
+ * On its own: its copy's arguments took registers of their own beside the
+ * settings copy's in [withoutRoomRows], 320 in all, past ART's frame limit.
+ */
+private fun LayoutBehaviorSettings.withoutArrowRow(): LayoutBehaviorSettings = copy(arrowRow = false)
 
 /**
  * A copy of the state on its own, so the caller's frame does not have to hold
