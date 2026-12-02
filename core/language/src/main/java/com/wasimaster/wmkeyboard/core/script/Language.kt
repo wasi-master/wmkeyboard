@@ -3889,7 +3889,7 @@ object LanguageRegistry {
         val extra = KeymanLanguages.extraLayoutIds[lang.id].orEmpty() + GboardLanguages.extraLayoutIds[lang.id].orEmpty() +
             SamsungExtraLayouts.byLanguage[lang.id].orEmpty() + RomanizedLanguages.extraLayoutIds[lang.id].orEmpty() +
             PortedLayouts.extraLayoutIds[lang.id].orEmpty() + GridLayouts.extraLayoutIds[lang.id].orEmpty() +
-            HandwritingLanguages.layoutIds(lang.id)
+            CompactLayouts.extraLayoutIds[lang.id].orEmpty() + HandwritingLanguages.layoutIds(lang.id)
         return if (extra.isEmpty()) lang else lang.copy(layoutIds = lang.layoutIds + extra)
     }
 

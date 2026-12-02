@@ -1,6 +1,6 @@
 ---
 title: "T9 & Compact QWERTY"
-description: "Layouts that let the prediction engine work out which letter you meant: T9 in 446 languages, Compact QWERTY, and One-row QWERTY with the whole alphabet on a single row, in 36 languages including Avro."
+description: "Layouts that let the prediction engine work out which letter you meant: T9 in 446 languages, Compact QWERTY in 320, and One-row QWERTY with the whole alphabet on a single row, in 36 languages including Avro."
 sidebar:
   order: 7
 ---
@@ -16,7 +16,7 @@ Two of the shipped layouts don't do that. **T9** puts the alphabet on eight keys
 
 A third, **One-row QWERTY**, puts the whole alphabet on a single row, so the keyboard takes about half its usual height. It comes in 36 languages, from German and Russian to Banglish and Avro, and is covered in [its own section](#one-row-qwerty).
 
-None of them starts enabled. Turn them on under <SettingsPath path="Languages & layouts / English" />, where they sit with English's other layouts alongside Dvorak and Colemak. T9 also comes in 315 more languages, each listed under its own language: see [T9 in other languages](#t9-in-other-languages).
+None of them starts enabled. Turn them on under <SettingsPath path="Languages & layouts / English" />, where they sit with English's other layouts alongside Dvorak and Colemak. T9 also comes in 315 more languages, each listed under its own language: see [T9 in other languages](#t9-in-other-languages). Compact QWERTY comes in 319 more, listed the same way: see [Compact QWERTY in other languages](#compact-qwerty-in-other-languages).
 
 Chinese has its own two, because their keys spell pinyin rather than words: [T9 Pinyin and 14-key Pinyin](/languages/cjk/#14-key-pinyin), which has QWERTY's letters two to a key.
 
@@ -123,6 +123,18 @@ Same idea, gentler. The rows are QWERTY's own, folded two letters to a key:
 Every letter is still where your thumb expects it, so there's nothing to relearn. Two letters per key is much less ambiguity than three or four, which means the decode is closer to certain and the suggestion strip has less work to do. Shift and delete flank the bottom row at half width, which on this grid is the width of an ordinary QWERTY key.
 
 The digits keep their QWERTY positions in the long-press alternates, so `1` and `2` are both behind the `qw` key and they still read left to right across the top row.
+
+### Compact QWERTY in other languages
+
+Since the next version after 0.6.8rc2, Compact QWERTY also comes in 319 more Latin-script languages, so the globe key takes you from one language to the next without leaving the big keys. Each board is under its own language in <SettingsPath path="Languages & layouts" />, named for the keyboard it folds with the language's own name after it, such as **Compact QWERTZ (Deutsch)** or **Compact AZERTY (Français)**. Like the English one, each starts switched off.
+
+A board folds its language's own keyboard, not English QWERTY. Czech, German, Hungarian, Slovak, Slovenian, Croatian, Bosnian, Serbian Latin, Luxembourgish and the two Sorbian languages fold QWERTZ, so the top row ends `tz` `ui` `op` and the bottom row starts with `yx`. French folds AZERTY: `az` `er` `ty` `ui` `op`, then `qs` `df` `gh` `jk` `lm`. Tamazight in Latin letters folds its own AZERTY the same way, with `ɛḥ` where French has `op`. The rest fold QWERTY.
+
+A letter that has a key of its own on the full board is paired like any other key, left to right. Swedish keeps `å` alone at the end of the top row and pairs `lö`, with `ä` alone after it; Spanish pairs `lñ` and Polish `lł`. A letter that was only on a long-press joins the set of the key that held it, so German `ü` is read from the `ui` key and `ß` from the `as` key, the way the [T9 keypads](#t9-in-other-languages) carry them. Vietnamese has every toned vowel in its vowel's set: press the plain letters and the dictionary supplies the tones. Holding a key still spells any of its letters exactly.
+
+The decoding runs on the language's word list, so a Compact QWERTY board needs that list on the phone. Adding a language offers to download it, and [Downloadable dictionaries](/languages/dictionaries/) covers getting it later.
+
+Yoruba, Guarani, Ewe, Dinka, Navajo and a few others have no Compact QWERTY: their words are spelled with combining marks, such as Yoruba's `ẹ́` and Guarani's `g̃`, and a folded QWERTY has no key that types a mark on its own. Their T9 keypads, where they have one, do. Klingon has none either, because its letters are written with several Latin ones and their case is part of the spelling.
 
 ## One-row QWERTY
 

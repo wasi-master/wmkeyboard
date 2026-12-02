@@ -259,6 +259,26 @@ class AmbiguousKeyDecodeTest {
         assertEquals("straße", decode(entries, "straße", pad = de).first())
     }
 
+    /** Every key's letters on a shipped Compact QWERTY board (#332), single-letter keys included. */
+    private fun shippedCompact(stem: String): List<String> {
+        val file = File("src/main/assets/layouts/$stem.${LayoutFile.FILE_EXTENSION}")
+        return LayoutFile.decode(file.readText())!!.layout.layer(LayoutLayer.LETTERS)!!
+            .rows.flatten()
+            .map { it.letterSet() }
+            .filter { it.isNotEmpty() }
+    }
+
+    @Test
+    fun aLanguageCompactBoardSpellsItsOwnLettersFromTheirBaseKey() {
+        // German Compact QWERTZ carries ü in the UI key's set and ß in the AS
+        // key's, so the words come out whole, as on the German keypad.
+        val de = shippedCompact("de_compact_qwertz")
+        val entries = listOf("für" to 900, "dur" to 40, "über" to 600, "straße" to 300)
+        for (word in listOf("für", "über", "straße")) {
+            assertEquals(word, decode(entries, word, pad = de).first())
+        }
+    }
+
     @Test
     fun aKeypadInAnotherScriptDecodesTheSameWay() {
         val cases = listOf(

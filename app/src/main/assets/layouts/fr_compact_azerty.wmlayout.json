@@ -1,0 +1,324 @@
+{
+  "format": "wmkeyboard-layout",
+  "version": 1,
+  "layout": {
+    "id": "asset_fr_compact_azerty",
+    "name": "Compact AZERTY (Français)",
+    "langId": "fr",
+    "layers": {
+      "letters": {
+        "rows": [
+          [
+            {
+              "label": "AZ",
+              "output": "a",
+              "longPress": [
+                "1",
+                "a",
+                "z",
+                "2",
+                "à",
+                "â",
+                "æ",
+                "á",
+                "~",
+                "%",
+                "‰",
+                "ä",
+                "\\",
+                "`"
+              ],
+              "letters": "azàâæáä"
+            },
+            {
+              "label": "ER",
+              "output": "e",
+              "longPress": [
+                "3",
+                "e",
+                "r",
+                "4",
+                "é",
+                "è",
+                "ê",
+                "ë",
+                "ē",
+                "|",
+                "="
+              ],
+              "letters": "eréèêëē"
+            },
+            {
+              "label": "TY",
+              "output": "t",
+              "longPress": [
+                "5",
+                "t",
+                "y",
+                "6",
+                "√",
+                "[",
+                "ÿ",
+                "]",
+                "π"
+              ],
+              "letters": "tyÿ"
+            },
+            {
+              "label": "UI",
+              "output": "u",
+              "longPress": [
+                "7",
+                "u",
+                "i",
+                "8",
+                "ù",
+                "ú",
+                "û",
+                "ü",
+                "<",
+                "÷",
+                "ì",
+                "í",
+                "î",
+                "ï",
+                ">",
+                "×"
+              ],
+              "letters": "uiùúûüìíîï"
+            },
+            {
+              "label": "OP",
+              "output": "o",
+              "longPress": [
+                "9",
+                "o",
+                "p",
+                "0",
+                "ô",
+                "ö",
+                "œ",
+                "ò",
+                "ó",
+                "ø",
+                "§"
+              ],
+              "letters": "opôöœòóø"
+            }
+          ],
+          [
+            {
+              "label": "QS",
+              "output": "q",
+              "longPress": [
+                "@",
+                "q",
+                "s",
+                "#",
+                "£",
+                "¥",
+                "ß"
+              ],
+              "letters": "qsß"
+            },
+            {
+              "label": "DF",
+              "output": "d",
+              "longPress": [
+                "€",
+                "d",
+                "f",
+                "_",
+                "$",
+                "%",
+                "‰"
+              ],
+              "letters": "df"
+            },
+            {
+              "label": "GH",
+              "output": "g",
+              "longPress": [
+                "&",
+                "g",
+                "h",
+                "-",
+                "^",
+                "°"
+              ],
+              "letters": "gh"
+            },
+            {
+              "label": "JK",
+              "output": "j",
+              "longPress": [
+                "+",
+                "j",
+                "k",
+                "(",
+                "±",
+                "=",
+                "≈",
+                "≠",
+                "∞",
+                "<",
+                "{",
+                "["
+              ],
+              "letters": "jk"
+            },
+            {
+              "label": "LM",
+              "output": "l",
+              "longPress": [
+                ")",
+                "l",
+                "m",
+                "/",
+                ">",
+                "}",
+                "]"
+              ],
+              "letters": "lm"
+            }
+          ],
+          [
+            {
+              "label": "⇧",
+              "action": {
+                "type": "shift"
+              },
+              "width": 0.5
+            },
+            {
+              "label": "WX",
+              "output": "w",
+              "longPress": [
+                "*",
+                "w",
+                "x",
+                "\"",
+                "\\",
+                "©"
+              ],
+              "letters": "wx"
+            },
+            {
+              "label": "CV",
+              "output": "c",
+              "longPress": [
+                "c",
+                "v",
+                ":",
+                "ç",
+                "ć",
+                "™"
+              ],
+              "letters": "cvçć"
+            },
+            {
+              "label": "BN",
+              "output": "b",
+              "longPress": [
+                ";",
+                "b",
+                "n",
+                "!",
+                "%",
+                "℅",
+                "[",
+                "ñ"
+              ],
+              "letters": "bnñ"
+            },
+            {
+              "label": "'",
+              "longPress": [
+                "?",
+                "]",
+                "‘",
+                "’",
+                "„"
+              ]
+            },
+            {
+              "label": "⌫",
+              "action": {
+                "type": "delete"
+              },
+              "width": 0.5
+            }
+          ],
+          [
+            {
+              "label": "?123",
+              "action": {
+                "type": "symbols"
+              },
+              "width": 0.75
+            },
+            {
+              "label": ",",
+              "role": "Comma",
+              "actionAlternates": [
+                {
+                  "action": {
+                    "type": "emoji"
+                  }
+                }
+              ],
+              "width": 0.5
+            },
+            {
+              "label": "🌐",
+              "action": {
+                "type": "language_switch"
+              },
+              "width": 0.5
+            },
+            {
+              "label": " ",
+              "action": {
+                "type": "space"
+              },
+              "width": 2
+            },
+            {
+              "label": ".",
+              "longPress": [
+                "@",
+                "'",
+                ":",
+                "-",
+                "\"",
+                "+",
+                "%",
+                "&",
+                "?",
+                ",",
+                "!",
+                "#",
+                ")",
+                "(",
+                "/",
+                ";",
+                "…"
+              ],
+              "role": "Period",
+              "alternateColumns": 8,
+              "width": 0.5
+            },
+            {
+              "label": "⏎",
+              "action": {
+                "type": "enter"
+              },
+              "width": 0.75
+            }
+          ]
+        ]
+      }
+    },
+    "tabletExpand": false
+  }
+}

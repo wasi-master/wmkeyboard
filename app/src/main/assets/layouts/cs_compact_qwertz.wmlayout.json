@@ -1,0 +1,289 @@
+{
+  "format": "wmkeyboard-layout",
+  "version": 1,
+  "layout": {
+    "id": "asset_cs_compact_qwertz",
+    "name": "Compact QWERTZ (Čeština)",
+    "langId": "cs",
+    "layers": {
+      "letters": {
+        "rows": [
+          [
+            {
+              "label": "QW",
+              "output": "q",
+              "longPress": [
+                "1",
+                "q",
+                "w",
+                "2"
+              ],
+              "letters": "qw"
+            },
+            {
+              "label": "ER",
+              "output": "e",
+              "longPress": [
+                "3",
+                "e",
+                "r",
+                "4",
+                "é",
+                "ě",
+                "è",
+                "ê",
+                "ë",
+                "ę",
+                "ė",
+                "ē",
+                "ř"
+              ],
+              "letters": "eréěèêëęėēř"
+            },
+            {
+              "label": "TZ",
+              "output": "t",
+              "longPress": [
+                "5",
+                "t",
+                "z",
+                "6",
+                "ť",
+                "ž",
+                "ź",
+                "ż"
+              ],
+              "letters": "tzťžźż"
+            },
+            {
+              "label": "UI",
+              "output": "u",
+              "longPress": [
+                "7",
+                "u",
+                "i",
+                "8",
+                "ú",
+                "ů",
+                "û",
+                "ü",
+                "ù",
+                "ū",
+                "í",
+                "î",
+                "ï",
+                "ì",
+                "į",
+                "ī"
+              ],
+              "letters": "uiúůûüùūíîïìįī"
+            },
+            {
+              "label": "OP",
+              "output": "o",
+              "longPress": [
+                "9",
+                "o",
+                "p",
+                "0",
+                "ó",
+                "ö",
+                "ô",
+                "ò",
+                "õ",
+                "œ",
+                "ø",
+                "ō"
+              ],
+              "letters": "opóöôòõœøō"
+            }
+          ],
+          [
+            {
+              "label": "AS",
+              "output": "a",
+              "longPress": [
+                "@",
+                "a",
+                "s",
+                "#",
+                "á",
+                "à",
+                "â",
+                "ä",
+                "æ",
+                "ã",
+                "å",
+                "ā",
+                "š",
+                "ß",
+                "ś"
+              ],
+              "letters": "asáàâäæãåāšßś"
+            },
+            {
+              "label": "DF",
+              "output": "d",
+              "longPress": [
+                "$",
+                "d",
+                "f",
+                "_",
+                "ď"
+              ],
+              "letters": "dfď"
+            },
+            {
+              "label": "GH",
+              "output": "g",
+              "longPress": [
+                "&",
+                "g",
+                "h",
+                "-"
+              ],
+              "letters": "gh"
+            },
+            {
+              "label": "JK",
+              "output": "j",
+              "longPress": [
+                "+",
+                "j",
+                "k",
+                "("
+              ],
+              "letters": "jk"
+            },
+            {
+              "label": "L",
+              "output": "l",
+              "longPress": [
+                ")",
+                "l"
+              ]
+            }
+          ],
+          [
+            {
+              "label": "⇧",
+              "action": {
+                "type": "shift"
+              },
+              "width": 0.5
+            },
+            {
+              "label": "YX",
+              "output": "y",
+              "longPress": [
+                "*",
+                "y",
+                "x",
+                "\"",
+                "ý",
+                "ÿ"
+              ],
+              "letters": "yxýÿ"
+            },
+            {
+              "label": "CV",
+              "output": "c",
+              "longPress": [
+                "'",
+                "c",
+                "v",
+                ":",
+                "č",
+                "ç",
+                "ć"
+              ],
+              "letters": "cvčçć"
+            },
+            {
+              "label": "BN",
+              "output": "b",
+              "longPress": [
+                ";",
+                "b",
+                "n",
+                "!",
+                "ň",
+                "ñ",
+                "ń"
+              ],
+              "letters": "bnňñń"
+            },
+            {
+              "label": "M",
+              "output": "m",
+              "longPress": [
+                "?",
+                "m"
+              ]
+            },
+            {
+              "label": "⌫",
+              "action": {
+                "type": "delete"
+              },
+              "width": 0.5
+            }
+          ],
+          [
+            {
+              "label": "?123",
+              "action": {
+                "type": "symbols"
+              },
+              "width": 0.75
+            },
+            {
+              "label": ",",
+              "longPress": [
+                "!",
+                "?"
+              ],
+              "role": "Comma",
+              "width": 0.5
+            },
+            {
+              "label": "🌐",
+              "action": {
+                "type": "language_switch"
+              },
+              "width": 0.5
+            },
+            {
+              "label": " ",
+              "action": {
+                "type": "space"
+              },
+              "width": 2
+            },
+            {
+              "label": ".",
+              "longPress": [
+                "…",
+                ",",
+                "?",
+                "!",
+                ":",
+                ";"
+              ],
+              "role": "Period",
+              "width": 0.5
+            },
+            {
+              "label": "⏎",
+              "action": {
+                "type": "enter"
+              },
+              "width": 0.75
+            }
+          ]
+        ]
+      }
+    },
+    "tabletExpand": false
+  }
+}

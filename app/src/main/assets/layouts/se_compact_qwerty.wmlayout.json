@@ -1,0 +1,327 @@
+{
+  "format": "wmkeyboard-layout",
+  "version": 1,
+  "layout": {
+    "id": "asset_se_compact_qwerty",
+    "name": "Compact QWERTY (Sámegiella)",
+    "langId": "se",
+    "layers": {
+      "letters": {
+        "rows": [
+          [
+            {
+              "label": "ÁŠ",
+              "output": "á",
+              "longPress": [
+                "1",
+                "á",
+                "š",
+                "2",
+                "q",
+                "w"
+              ],
+              "letters": "ášqw"
+            },
+            {
+              "label": "ER",
+              "output": "e",
+              "longPress": [
+                "3",
+                "e",
+                "r",
+                "4",
+                "ë",
+                "é",
+                "è",
+                "ê",
+                "ẽ",
+                "ē",
+                "ẹ",
+                "ė",
+                "ǝ"
+              ],
+              "letters": "erëéèêẽēẹėǝ"
+            },
+            {
+              "label": "TY",
+              "output": "t",
+              "longPress": [
+                "5",
+                "t",
+                "y",
+                "6",
+                "ț",
+                "ṱ",
+                "ṯ",
+                "ÿ",
+                "ý",
+                "ỳ",
+                "ŷ",
+                "ỹ",
+                "ȳ",
+                "ẏ",
+                "ẙ",
+                "ɏ"
+              ],
+              "letters": "tyțṱṯÿýỳŷỹȳẏẙɏ"
+            },
+            {
+              "label": "UI",
+              "output": "u",
+              "longPress": [
+                "7",
+                "u",
+                "i",
+                "8",
+                "ü",
+                "ú",
+                "ù",
+                "û",
+                "ũ",
+                "ū",
+                "ụ",
+                "ů",
+                "ï",
+                "í",
+                "ì",
+                "î",
+                "ĩ",
+                "ī",
+                "ị"
+              ],
+              "letters": "uiüúùûũūụůïíìîĩīị"
+            },
+            {
+              "label": "OP",
+              "output": "o",
+              "longPress": [
+                "9",
+                "o",
+                "p",
+                "0",
+                "ø",
+                "ö",
+                "ó",
+                "ò",
+                "ô",
+                "õ",
+                "ō",
+                "ọ",
+                "ȯ",
+                "ő",
+                "œ"
+              ],
+              "letters": "opøöóòôõōọȯőœ"
+            },
+            {
+              "label": "Ŋ",
+              "output": "ŋ",
+              "longPress": [
+                "ŋ"
+              ]
+            }
+          ],
+          [
+            {
+              "label": "AS",
+              "output": "a",
+              "longPress": [
+                "@",
+                "a",
+                "s",
+                "#",
+                "å",
+                "æ",
+                "ä",
+                "à",
+                "â",
+                "ã",
+                "ā",
+                "ạ",
+                "ŝ",
+                "ṣ",
+                "ș"
+              ],
+              "letters": "asåæäàâãāạŝṣș"
+            },
+            {
+              "label": "DF",
+              "output": "d",
+              "longPress": [
+                "$",
+                "d",
+                "f",
+                "_"
+              ],
+              "letters": "df"
+            },
+            {
+              "label": "GH",
+              "output": "g",
+              "longPress": [
+                "&",
+                "g",
+                "h",
+                "-",
+                "ǥ",
+                "ǧ",
+                "ģ"
+              ],
+              "letters": "ghǥǧģ"
+            },
+            {
+              "label": "JK",
+              "output": "j",
+              "longPress": [
+                "+",
+                "j",
+                "k",
+                "(",
+                "ǩ",
+                "ḵ",
+                "ķ"
+              ],
+              "letters": "jkǩḵķ"
+            },
+            {
+              "label": "LĐ",
+              "output": "l",
+              "longPress": [
+                ")",
+                "l",
+                "đ"
+              ],
+              "letters": "lđ"
+            },
+            {
+              "label": "Ŧ",
+              "output": "ŧ",
+              "longPress": [
+                "ŧ"
+              ]
+            }
+          ],
+          [
+            {
+              "label": "⇧",
+              "action": {
+                "type": "shift"
+              }
+            },
+            {
+              "label": "ŽZ",
+              "output": "ž",
+              "longPress": [
+                "*",
+                "ž",
+                "z",
+                "\"",
+                "ʒ",
+                "ǯ"
+              ],
+              "letters": "žzʒǯ"
+            },
+            {
+              "label": "ČC",
+              "output": "č",
+              "longPress": [
+                "'",
+                "č",
+                "c",
+                ":",
+                "x",
+                "ç",
+                "ĉ"
+              ],
+              "letters": "čcxçĉ"
+            },
+            {
+              "label": "VB",
+              "output": "v",
+              "longPress": [
+                ";",
+                "v",
+                "b",
+                "!"
+              ],
+              "letters": "vb"
+            },
+            {
+              "label": "NM",
+              "output": "n",
+              "longPress": [
+                "?",
+                "n",
+                "m",
+                "ñ",
+                "ň",
+                "ṋ",
+                "ṉ"
+              ],
+              "letters": "nmñňṋṉ"
+            },
+            {
+              "label": "⌫",
+              "action": {
+                "type": "delete"
+              }
+            }
+          ],
+          [
+            {
+              "label": "?123",
+              "action": {
+                "type": "symbols"
+              },
+              "width": 0.9
+            },
+            {
+              "label": ",",
+              "longPress": [
+                "!",
+                "?"
+              ],
+              "role": "Comma",
+              "width": 0.6
+            },
+            {
+              "label": "🌐",
+              "action": {
+                "type": "language_switch"
+              },
+              "width": 0.6
+            },
+            {
+              "label": " ",
+              "action": {
+                "type": "space"
+              },
+              "width": 2.4
+            },
+            {
+              "label": ".",
+              "longPress": [
+                "…",
+                ",",
+                "?",
+                "!",
+                ":",
+                ";"
+              ],
+              "role": "Period",
+              "width": 0.6
+            },
+            {
+              "label": "⏎",
+              "action": {
+                "type": "enter"
+              },
+              "width": 0.9
+            }
+          ]
+        ]
+      }
+    },
+    "tabletExpand": false
+  }
+}

@@ -311,6 +311,76 @@ class AmbiguousLayoutTest {
     }
 
     /**
+     * Compact QWERTY in the other Latin languages (#332), written by
+     * `scripts/gen_compact_qwerty_layouts.py`: each language's own QWERTY,
+     * QWERTZ or AZERTY two letters to a key, with its extra letters in the
+     * sets of the keys that hold them.
+     */
+    private val languageCompacts: List<LayoutSpec> =
+        File("src/main/assets/layouts")
+            .listFiles { f -> COMPACT_FILE.matches(f.name) }
+            .orEmpty()
+            .sortedBy { it.name }
+            .map { LayoutFile.decode(it.readText())!!.layout }
+
+    @Test
+    fun theLanguageCompactBoardsShip() {
+        assertEquals(319, languageCompacts.size)
+    }
+
+    @Test
+    fun everyLanguageCompactBoardKeepsTheAnchorAndSpellingRules() {
+        for (spec in languageCompacts) {
+            val keys = textKeys(spec)
+            assertTrue("${spec.id} has no two-letter key", keys.count { it.isAmbiguous() } >= 8)
+            for (key in keys.filter { it.isAmbiguous() }) {
+                val set = key.letterSet()
+                assertEquals("${spec.id}: ${key.label} anchor", set.first().toString(), key.output)
+                assertEquals("${spec.id}: ${key.label} set", key, key.withLetters(set))
+                for (letter in set) {
+                    assertTrue(
+                        "${spec.id}: ${key.label} cannot spell '$letter'",
+                        letter.toString() in key.longPress,
+                    )
+                }
+            }
+            val letters = keys.flatMap { it.letterSet().toList() }
+            assertEquals("${spec.id} puts a letter on two keys", letters.distinct(), letters)
+        }
+    }
+
+    @Test
+    fun everyLanguageCompactBoardKeepsTheEnglishOnesShape() {
+        // Rows of one width, as on builtin_compact, and no tablet widening.
+        // The generator writes widths in hundredths, so they agree to within one.
+        for (spec in languageCompacts) {
+            val widths = letterRows(spec).map { row -> row.sumOf { it.width.toDouble() } }
+            assertTrue("${spec.id} row widths $widths", widths.max() - widths.min() < 0.01)
+            assertFalse("${spec.id} asks for tablet expansion", spec.tabletExpand)
+        }
+    }
+
+    @Test
+    fun everyLanguageCompactBoardIsOfferedByItsLanguage() {
+        for (spec in languageCompacts) {
+            assertTrue(
+                "${spec.id} is not listed under ${spec.langId}",
+                spec.id in LanguageRegistry.byId(spec.langId).layoutIds,
+            )
+        }
+    }
+
+    @Test
+    fun aLanguageCompactBoardFoldsItsOwnArrangement() {
+        val byId = languageCompacts.associateBy { it.id }
+        fun sets(id: String) = textKeys(byId.getValue(id)).filter { it.isAmbiguous() }.map { it.letterSet().take(2) }
+        // German keeps z beside t, French a beside z, and the extra letters ride on their base key.
+        assertEquals(listOf("qw", "er", "tz", "ui", "op"), sets("asset_de_compact_qwertz").take(5))
+        assertEquals(listOf("az", "er", "ty", "ui", "op"), sets("asset_fr_compact_azerty").take(5))
+        assertTrue('ü' in textKeys(byId.getValue("asset_de_compact_qwertz")).first { it.label == "UI" }.letterSet())
+    }
+
+    /**
      * The keypads of scripts written with combining marks (#332) put the
      * script's signs on 1 -- candrabindu, anusvara, visarga, virama -- the way
      * the phones of the Indian market did (ETSI ES 202 130 Annex A), so 1 is a
@@ -345,5 +415,6 @@ class AmbiguousLayoutTest {
     private companion object {
         val KEYPAD_DIGITS = listOf("2", "3", "4", "5", "6", "7", "8", "9")
         val ARMENIAN = setOf("hy", "hyw")
+        val COMPACT_FILE = Regex("""[a-z0-9_]+_compact_(qwerty|qwertz|azerty)\.${LayoutFile.FILE_EXTENSION}""")
     }
 }
