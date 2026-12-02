@@ -728,6 +728,8 @@ internal fun AppearanceToolbarSettings(
                 }
             }
         }
+        // Where Fixed size packs the tools (#1654).
+        if (toolbarOn) item(level = SettingLevel.ADVANCED) { ToolbarToolsEndRow(repository, settings, scope) }
         // The two paddings replaced the height slider (#208): the height made the
         // tools float in the middle of a taller strip, and the complaint was
         // about the gap on one side of it. A height set before then still

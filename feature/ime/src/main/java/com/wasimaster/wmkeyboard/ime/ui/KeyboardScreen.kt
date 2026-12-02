@@ -11036,9 +11036,10 @@ private class ToolDragController : AppCarry {
     val rowCentres = CellCentres(vertical = false)
 
     /**
-     * Whether the bar's tools scroll (#1387). Its slots are then counted from
-     * where the tools really are, since a share of the visible width names a
-     * slot only while every tool is on screen.
+     * Whether the bar's tools scroll (#1387), or stand packed at its far end
+     * (#1654). Its slots are then counted from where the tools really are,
+     * since a share of the visible width names a slot only while every tool
+     * is on screen and they start where the bar does.
      */
     var barScrolls: Boolean = false
 
@@ -14190,7 +14191,7 @@ private const val ToolsColumnLabelWidthDp = 48
 /**
  * The toolbar itself: fixed toolbox launcher, then the user's tools —
  * spread across the free space when the greedy setting is on, packed to
- * the left otherwise.
+ * the left otherwise, or against the far end with Tools on the right (#1654).
  */
 @Composable
 private fun RowScope.ToolbarRow(
@@ -14220,6 +14221,8 @@ private fun RowScope.ToolbarRow(
     // greedy even-spread (which would keep them all on screen and shrinking).
     val scrollable = state.settings.toolbarBehavior.scrollable
     val greedy = state.settings.toolbarBehavior.greedy && !scrollable
+    // Fixed size with Tools on the right (#1654): packed against the far end.
+    val toolsAtEnd = packedToolsAtEnd(state.settings.toolbarBehavior)
     val labels = state.settings.toolbarLabels
     val labelSize = state.settings.toolbarLabelSize
     // A name cut to the tool width, when asked for (#970); null lets it set the width.
@@ -14247,7 +14250,7 @@ private fun RowScope.ToolbarRow(
     val toolsDirection = if (toolsRtl) LayoutDirection.Rtl else LayoutDirection.Ltr
     drag.barRtl = toolsRtl
     drag.barVertical = false
-    drag.barScrolls = scrollable
+    drag.barScrolls = scrollable || toolsAtEnd
     // A long bar that scrolls follows a tool or an app carried to either end
     // of it (#1387), so every slot along it can be reached in one drag.
     val barScroll = rememberScrollState()
@@ -14273,9 +14276,12 @@ private fun RowScope.ToolbarRow(
         }
     }
     // The tools hug the toolbox launcher, which sits at the enclosing bar's
-    // start. When the sub-row runs the other way that end is its own end, so
-    // the packing spacer has to lead instead of trail.
-    val toolsPackAtEnd = toolsDirection != LocalLayoutDirection.current
+    // start, or the bar's far end with Tools on the right (#1654), whichever
+    // way the sub-row itself runs. See [packedToolsHugRight].
+    val toolsHugRight = packedToolsHugRight(
+        barRtl = LocalLayoutDirection.current == LayoutDirection.Rtl,
+        atEnd = toolsAtEnd,
+    )
     // While a drag is live the bar previews the drop by MOVING the dragged
     // tool's own cell to the slot under the finger and drawing it as a ghost
     // there. Not by inserting a separate ghost entry: the dragged cell has to
@@ -14623,9 +14629,7 @@ private fun RowScope.ToolbarRow(
                         if (scrollable) {
                             Modifier.horizontalScroll(barScroll)
                         } else {
-                            Modifier.shrinkToFit(
-                                anchorRight = toolsPackAtEnd != (toolsDirection == LayoutDirection.Rtl),
-                            )
+                            Modifier.shrinkToFit(anchorRight = toolsHugRight)
                         },
                     )
                     .onGloballyPositioned { drag.toolbarBounds = it.boundsInRoot() },
@@ -14930,9 +14934,9 @@ private const val FloatedToolAlpha = 0.45f
  * carries through to hit testing, so a tap and a drag still land on the icon
  * drawn under the finger.
  *
- * [anchorRight] is which screen edge the tools hug, the toolbox launcher's: it
- * is where the free space ends while they fit, and the fixed point of the
- * scale when they don't.
+ * [anchorRight] is which screen edge the tools hug, the toolbox launcher's or,
+ * with Tools on the right (#1654), the other one: it is where the free space
+ * ends while they fit, and the fixed point of the scale when they don't.
  */
 private fun Modifier.shrinkToFit(anchorRight: Boolean): Modifier = layout { measurable, constraints ->
     val placeable = measurable.measure(constraints.copy(minWidth = 0, maxWidth = Constraints.Infinity))

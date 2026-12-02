@@ -2367,6 +2367,14 @@ data class ToolbarBehavior(
      */
     val scrollable: Boolean = false,
     /**
+     * Fixed size packs the pinned tools against the bar's far end, the right
+     * in a bar that reads left to right, instead of beside the toolbox button
+     * (#1654). Their order and the toolbox button's place stay as they are.
+     * Off by default, which packs them to the left as before. Only read
+     * while neither [greedy] nor [scrollable] is on.
+     */
+    val toolsAtEnd: Boolean = false,
+    /**
      * On the device lock screen, hide the whole top strip (suggestions +
      * toolbar) and block the clipboard panel, so copied text — one-time codes,
      * passwords — and every pinned tool stay off a screen anyone can wake. Off
@@ -17761,6 +17769,7 @@ class SettingsRepository(private val context: Context) {
             labelsFixedWidth = p[TOOLBAR_LABELS_FIXED_WIDTH] ?: defaults.toolbarBehavior.labelsFixedWidth,
             greedy = p[TOOLBAR_GREEDY] ?: defaults.toolbarBehavior.greedy,
             scrollable = p[TOOLBAR_SCROLLABLE] ?: defaults.toolbarBehavior.scrollable,
+            toolsAtEnd = ToolbarToolsEndPrefs.atEnd(p) ?: defaults.toolbarBehavior.toolsAtEnd,
             hideWhenLocked = p[TOOLBAR_HIDE_WHEN_LOCKED] ?: defaults.toolbarBehavior.hideWhenLocked,
             keepToolsAcrossApps = p[TOOLS_KEEP_ACROSS_APPS] ?: defaults.toolbarBehavior.keepToolsAcrossApps,
             keepToolsSeconds = p[TOOLS_KEEP_SECONDS]?.coerceIn(KeepToolsSecondsRange)
@@ -21116,6 +21125,10 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setToolbarScrollable(value: Boolean) =
         editPrefs { it[TOOLBAR_SCROLLABLE] = value }
+
+    /** [ToolbarBehavior.toolsAtEnd] (#1654). */
+    suspend fun setToolbarToolsAtEnd(value: Boolean) =
+        editPrefs { ToolbarToolsEndPrefs.setAtEnd(it, value) }
 
     suspend fun setToolbarHideWhenLocked(value: Boolean) =
         editPrefs { it[TOOLBAR_HIDE_WHEN_LOCKED] = value }
@@ -25926,6 +25939,7 @@ class SettingsRepository(private val context: Context) {
         it.remove(TOOLBAR_GREEDY)
         it.remove(TOOLBAR_HEIGHT)
         it.remove(TOOLBAR_SCROLLABLE)
+        ToolbarToolsEndPrefs.clear(it)
         it.remove(TOOLBAR_HIDE_WHEN_LOCKED)
         it.remove(TOOLS_KEEP_ACROSS_APPS)
         it.remove(TOOLS_KEEP_MINUTES)

@@ -147,6 +147,11 @@
     <string name="appearance_toolbar_fit_fixed_desc">The tools keep one size, packed to the left</string>
     <string name="appearance_toolbar_fit_spread_desc">The tools share the full width of the toolbar</string>
     <string name="appearance_toolbar_fit_scroll_desc">Each tool keeps a comfortable size and the bar scrolls sideways</string>
+    <!-- "Tool layout" and "Fixed size" are the names of the setting above and of its first option. -->
+    <string name="appearance_toolbar_tools_right_title">Tools on the right</string>
+    <string name="appearance_toolbar_tools_right_subtitle">With Fixed size, put the pinned tools at the right end of the toolbar</string>
+    <string name="appearance_toolbar_tools_right_info">With Tool layout set to Fixed size, the pinned tools move to the right end of the toolbar and keep their order. The toolbox button and the back arrow stay on the left, with the free space between them and the tools. If you pin more tools than fit, they get smaller together, as they do on the left. When Reverse the order for right-to-left languages mirrors the toolbar, this follows it: the toolbox button is then on the right, so the tools go to the left end. This setting is off by default, which keeps the tools on the left beside the toolbox button.</string>
+    <string name="appearance_toolbar_tools_right_needs_fixed">Only with Tool layout set to Fixed size</string>
     <string name="appearance_toolbar_padding_top_title">Toolbar top padding</string>
     <string name="appearance_toolbar_padding_top_subtitle">Space above the tools and the suggestions</string>
     <!-- dp is the Android unit for screen size. Keep the two letters. -->

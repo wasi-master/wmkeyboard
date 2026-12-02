@@ -2979,6 +2979,7 @@ internal object SettingsRowIcons {
         // ---- Toolbar ----
         put(R.string.appearance_toolbar_keep_tools_title) { Icons.Outlined.PushPin }
         put(R.string.appearance_toolbar_keep_tools_minutes_title) { Icons.Outlined.Timer }
+        put(R.string.appearance_toolbar_tools_right_title) { Icons.Outlined.AlignHorizontalRight }
 
         // ---- Clipboard ----
         put(R.string.clipboard_board_auto_title) { Icons.Outlined.Upload }

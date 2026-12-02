@@ -1912,6 +1912,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Toolbar-only with a hardware keyboard — onlyWithHardwareKeyboard drops the key rows, keeps the strip
     - RTL mirroring of pinned order — reverseForRtl on by default; toolbox grid unaffected
     - Spread vs packed vs scrollable bar — greedy on by default; scrollable forces packed
+    - Packed tools on the right (#1654) — toolbarBehavior.toolsAtEnd, off; Fixed size only; the toolbox button keeps its side, the tools keep their order, and a mirrored bar puts them on the left
     - Hide toolbar & clipboard on lock screen — hideWhenLocked, distinct from direct-boot filtering
     - Toolbar top/bottom padding 0–24dp — toolbarBehavior.paddingTopDp default 4, paddingBottomDp default 0, added around the 44dp toolbarHeightDp (#208); the height itself is only a theme override now
     - Tool labels under icons — toolbarLabels off; toolbarLabelSize default 10sp
