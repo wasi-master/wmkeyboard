@@ -17863,6 +17863,7 @@ open class WMKeyboardService : InputMethodService() {
                     state.settings.correction.onPunctuation,
                 fixApostrophes = endsWord && state.settings.autoText.apostrophe,
                 expandPatterns = endsWord,
+                listCapitals = endsWord && state.settings.correction.onPunctuation,
             )
             // Nothing of ours was composing, but the editor may still hold a
             // region the keyboard has already let go of: a word the caret
@@ -23057,6 +23058,7 @@ open class WMKeyboardService : InputMethodService() {
             autocorrect = state.settings.correction.enabledFor(state.language.id),
             fixApostrophes = state.settings.autoText.apostrophe,
             expandPatterns = true,
+            listCapitals = true,
         ) || tryUncomposedTrigger(ic, state, endedBySpace = true) || tryUncomposedPattern(ic, state)
         if (!committed) noteUncomposedRecentWord(ic, state)
         // The expansion left the caret inside itself, at its {cursor} marker.
@@ -23252,6 +23254,7 @@ open class WMKeyboardService : InputMethodService() {
                 state.settings.correction.onEnter,
             fixApostrophes = state.settings.autoText.apostrophe,
             expandPatterns = true,
+            listCapitals = state.settings.correction.onEnter,
         ) || tryUncomposedTrigger(ic, state) || tryUncomposedPattern(ic, state)
         // The word is over, however this key ends up reaching the field. What
         // follows hands the field to the app, so the caret update that comes
@@ -23458,6 +23461,7 @@ open class WMKeyboardService : InputMethodService() {
             autocorrect = settings.correction.enabledFor(state.language.id) && settings.correction.onEnter,
             fixApostrophes = settings.autoText.apostrophe,
             expandPatterns = true,
+            listCapitals = settings.correction.onEnter,
         )
         // Same as [onEnter]: the break ends the word, so the caret update it
         // causes must not re-arm it as composing (#236).
@@ -25569,6 +25573,15 @@ open class WMKeyboardService : InputMethodService() {
          * only ever consumes the composing buffer.
          */
         expandPatterns: Boolean = false,
+        /**
+         * Whether this end of a word gives a word typed in small letters the
+         * capital its word list writes it with, when [autocorrect] is false
+         * because Autocorrect is off (#1359). The callers pass it where a
+         * correction would have run with Autocorrect on: Space, and Enter and
+         * a mark as Autocorrect's own switches for them say. With Autocorrect
+         * on the correction gives the capital and this is not read.
+         */
+        listCapitals: Boolean = false,
     ): Boolean {
         // A word read off gestures is already the decoder's answer, chosen from
         // the dictionary with every tap and swipe as evidence; correcting it
@@ -25627,7 +25640,7 @@ open class WMKeyboardService : InputMethodService() {
                 if (composingHints.size == length) composingHints.removeAt(length - 1)
                 composing.setLength(length - 1)
             }
-            commitComposing(ic, autocorrect, fixApostrophes, expandPatterns)
+            commitComposing(ic, autocorrect, fixApostrophes, expandPatterns, listCapitals)
             ic.commitText(markTail, 1)
             ic.endBatchEdit()
             return true
@@ -25778,7 +25791,11 @@ open class WMKeyboardService : InputMethodService() {
         // A word holding one of the mode's own in-word characters ("%output_var",
         // gap list item 34) is a name the app defines: as typed, like an address.
         val modeName = holdsModeWordChar(typed, state.settings.autoText.wordChars)
-        val gluedToWord = inAddress || modeName || (fixApostrophes || autocorrect) && (
+        // Autocorrect off, a word typed in small letters still takes the
+        // capital its list gives it, where a correction would have (#1359).
+        val capitalsAlone = listCapitals && !autocorrect && state.settings.correction.dictionaryCapitals &&
+            state.allowsTypingIntelligence
+        val gluedToWord = inAddress || modeName || (fixApostrophes || autocorrect || capitalsAlone) && (
             behind
                 ?.let { it.subSequence((it.length - fieldText.length - ELISION_LOOKBACK).coerceAtLeast(0), it.length) }
                 ?.takeIf { it.length > fieldText.length }
@@ -25807,6 +25824,16 @@ open class WMKeyboardService : InputMethodService() {
             } else {
                 null
             }
+        // The capital only, "haus" as "Haus" (#1359): taken back by Backspace
+        // and remembered like the apostrophe above, with no undo chip, since a
+        // capital alone misspells nothing ([armUndoChip]).
+        val listCapitalized = if (capitalsAlone && apostrophized == null && !gluedToWord &&
+            !state.layouts.ambiguousKeys && !state.composer.isTransliterating
+        ) {
+            suggestionEngine?.spaceCapital(typed, apostrophes = false, corrects = true)
+        } else {
+            null
+        }
         // The async suggestion job precomputes this word's commit resolution off
         // the main thread; use it only while it still matches [typed] (a
         // mismatch means the job hasn't caught up), else compute synchronously.
@@ -25939,6 +25966,7 @@ open class WMKeyboardService : InputMethodService() {
             // stood for other letters and went in as a jumble.
             state.layouts.ambiguousKeys -> ambiguousDecode(typed, corrects = false) ?: typed
             apostrophized != null -> apostrophized
+            listCapitalized != null -> listCapitalized
             autocorrect && state.correctsWords && !gluedToWord -> {
                 val decision = if (pre != null && !pre.isPhonetic) {
                     SuggestionEngine.CorrectionDecision(
@@ -26017,8 +26045,9 @@ open class WMKeyboardService : InputMethodService() {
                 original = correctedReading ?: fieldWord,
                 committed = it,
             )
-        } ?: (apostrophized ?: ambiguousApostrophe)?.takeIf { it == output }?.let {
-            // A repaired apostrophe — or the lone "i" made "I" — is the
+        } ?: (apostrophized ?: ambiguousApostrophe ?: listCapitalized)?.takeIf { it == output }?.let {
+            // A repaired apostrophe — or the lone "i" made "I", or a list's
+            // capital with Autocorrect off (#1359) — is the
             // keyboard rewriting a word just as surely, and one backspace has
             // to take it back the same way (#402). Its undo is remembered
             // against the pair like any correction's, which is what keeps the
@@ -26113,7 +26142,8 @@ open class WMKeyboardService : InputMethodService() {
             learn(
                 output,
                 reinforcement = if (corrected != null) 0 else 1,
-                caseTrusted = composingCaseTrusted && corrected == null,
+                // A list's capital is the list's spelling, not the user's.
+                caseTrusted = composingCaseTrusted && corrected == null && listCapitalized == null,
                 origin = if (duetGestures != null) WordOrigin.DUET else WordOrigin.TYPED,
                 replaces = replaces,
                 typed = typed,
@@ -35492,7 +35522,12 @@ open class WMKeyboardService : InputMethodService() {
                     engine.spaceCapital(
                         asked,
                         apostrophes = state.settings.autoText.apostrophe && state.allowsTypingIntelligence,
-                        corrects = spaceCorrects,
+                        // Autocorrect off, the space still gives a list's capital (#1359).
+                        corrects = spaceCorrects || (
+                            !duetWord.active && state.allowsTypingIntelligence &&
+                                state.settings.correction.dictionaryCapitals &&
+                                !state.settings.correction.enabledFor(state.language.id)
+                            ),
                     )
                 } else {
                     null
@@ -40634,6 +40669,7 @@ open class WMKeyboardService : InputMethodService() {
             autocorrect = !unspaced && state.settings.correction.enabledFor(state.language.id),
             fixApostrophes = state.settings.autoText.apostrophe,
             expandPatterns = true,
+            listCapitals = !unspaced,
         )
         if (swallowTerminatorAfterCommit) {
             // An expansion left the caret at its {cursor} marker, inside the

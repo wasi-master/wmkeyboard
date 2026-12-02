@@ -107,6 +107,23 @@ class DictionaryCapitalsTest {
         assertNull(engine.shouldAutocorrect("haus"))
     }
 
+    /**
+     * #1359: with Autocorrect off, a Space asks for the capital alone, the
+     * way the strip already asks, and gets the list's. The switch still rules
+     * it, and a capital taken back is not given again straight away.
+     */
+    @Test fun aNounTakesItsCapitalAtASpaceWithAutocorrectOff() {
+        val engine = engine()
+        assertEquals("Haus", engine.spaceCapital("haus", apostrophes = false, corrects = true))
+        assertNull(engine.spaceCapital("haben", apostrophes = false, corrects = true))
+        assertNull(engine.spaceCapital("essen", apostrophes = false, corrects = true))
+        assertNull(engine.spaceCapital("Haus", apostrophes = false, corrects = true))
+        engine.rejectCorrection("haus", "Haus")
+        assertNull(engine.spaceCapital("haus", apostrophes = false, corrects = true))
+        val off = engine().apply { dictionaryCapitalsEnabled = false }
+        assertNull(off.spaceCapital("haus", apostrophes = false, corrects = true))
+    }
+
     @Test fun aSecondLanguageDoesNotCapitalizeThePrimarysWords() {
         val (_, german) = fold("Gift", "Haus")
         val english = PackedTrie.of(listOf("gift" to 100, "house" to 100))

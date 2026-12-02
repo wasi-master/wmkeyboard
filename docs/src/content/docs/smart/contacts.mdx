@@ -36,11 +36,11 @@ The Bangla phonetic (Avro) layout is the exception. While you're composing a rom
 
 ### A name typed in small letters
 
-Since 0.6.8, with **Suggest contact names** on, a contact's name that you type in small letters gets its capitals when the word is corrected: `zayd mckay` becomes "Zayd McKay". A name that is also a word in one of your word lists stays as you typed it, so a contact called Will or Mark doesn't change "will" or "mark". The spellings in Android's dictionary, the ones a spelling dictionary accepts, and a word you added in small letters also stay small, and your own capitals win when they differ from the contact's.
+Since 0.6.8, with **Suggest contact names** on, a contact's name that you type in small letters gets its capitals when you finish the word: `zayd mckay` becomes "Zayd McKay". A name that is also a word in one of your word lists stays as you typed it, so a contact called Will or Mark doesn't change "will" or "mark". The spellings in Android's dictionary, the ones a spelling dictionary accepts, and a word you added in small letters also stay small, and your own capitals win when they differ from the contact's.
 
 A name saved all in capitals or all in small letters doesn't count, because it doesn't show where the capitals go. When a name is saved in several ways, the most common spelling is used, and it doesn't change from day to day. Backspace right after puts the small letters back, and the keyboard then leaves that name alone for as long as it remembers the undo.
 
-This needs autocorrect, and follows the **Capitals from the word list** switch (see [Autocorrect](/smart/autocorrect/#options)). It's off in password fields and in incognito mode, and in every other place autocorrect doesn't run.
+It follows the **Capitals from the word list** switch (see [Autocorrect](/smart/autocorrect/#options)) and works whether autocorrect is on or off; in 0.6.8rc2 and earlier it needed autocorrect. It's off in password fields, in incognito mode, and in address, email, number and other fields that aren't plain text.
 
 ### Contact email completion
 
