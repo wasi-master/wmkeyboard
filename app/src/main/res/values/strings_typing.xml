@@ -729,6 +729,10 @@
     <string name="typing_two_thumb_pause_band_title">Show the pause on the strip</string>
     <string name="typing_two_thumb_pause_band_subtitle">A line under the suggestions shrinks until the word is typed</string>
     <string name="typing_two_thumb_pause_band_info">While your thumbs are up, a thin line along the bottom of the suggestion strip shrinks over the pause. When it is gone the word is typed with its space, and a thumb that lands before then takes the line away and carries on the word. With reduced motion on, the line stays whole until the pause is over.</string>
+    <!-- Pinyin, Double Pinyin and 14-key Pinyin are names of Chinese layouts and schemes; "All thumbs up" and "Last thumb lifts" are options of the setting above. -->
+    <string name="typing_two_thumb_pinyin_pause_title">End Pinyin words at the pause</string>
+    <string name="typing_two_thumb_pinyin_pause_subtitle">Let the pause type a Pinyin reading with its space</string>
+    <string name="typing_two_thumb_pinyin_pause_info">With All thumbs up or Last thumb lifts, the pause after your thumbs leave the keys types the word with its space. A Pinyin reading often goes on past a pause, so on Pinyin, Double Pinyin and 14-key Pinyin the pause leaves it open by default, and the reading waits for a candidate or a space. Turn this on to let the pause end it there too, as it does on other layouts. It can then type a reading you had not finished. Off by default.</string>
     <string name="typing_swipe_continues_typed_title">Swipe finishes typed letters</string>
     <string name="typing_swipe_continues_typed_subtitle">Typed letters and the swipe after them make one word</string>
     <string name="typing_swipe_continues_typed_info">Type the start of a word, then swipe the rest without a space. For example, type T O and swipe G E T H E R to get "together". When this setting is off, the typed letters are a word of their own and the swipe types the next word. Two-thumb typing always works this way.</string>

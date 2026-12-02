@@ -2986,6 +2986,10 @@ internal fun TypingGlideSettings(
                         default = SettingsDefaults.gesture.twoThumbPauseBand,
                     ) { scope.launch { repository.setGestureTwoThumbPauseBand(it) } }
                 }
+                // Whether either pause ends a Pinyin reading too (45ec65bda kept it open).
+                item(visible = twoThumb && twoThumbWordEnd != TwoThumbWordEnd.SPACE, level = SettingLevel.ADVANCED) {
+                    TwoThumbPinyinPauseRow(repository, settings, scope)
+                }
                 item(visible = !twoThumb, level = SettingLevel.ADVANCED) {
                     ToggleSetting(
                         R.string.typing_swipe_continues_typed_title,

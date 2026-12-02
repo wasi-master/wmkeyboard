@@ -10628,6 +10628,13 @@ data class GestureSettings(
      */
     val twoThumbPauseBand: Boolean = true,
     /**
+     * Whether the pause under [TwoThumbWordEnd.ALL_UP] or [TwoThumbWordEnd.LIFT]
+     * ends a word on full Pinyin, Double Pinyin and 14-key Pinyin too. Off by
+     * default: a reading there runs on until a candidate or a space takes it,
+     * so the pause leaves it open (45ec65bda).
+     */
+    val twoThumbPausePinyin: Boolean = false,
+    /**
      * Two, three or four fingers swiped together across the keys run an
      * action instead of typing (issue #647). On by default: the swipe is
      * claimed only once every finger down has moved the same way, which a
@@ -16695,6 +16702,7 @@ class SettingsRepository(private val context: Context) {
             twoThumbOneLetterPauseSet = p[GESTURE_TWO_THUMB_ONE_LETTER_PAUSE_MS] != null,
             twoThumbRetractWindowSet = p[GESTURE_TWO_THUMB_RETRACT_MS] != null,
             twoThumbPauseBand = p[GESTURE_TWO_THUMB_PAUSE_BAND] ?: defaults.gesture.twoThumbPauseBand,
+            twoThumbPausePinyin = TwoThumbPinyinPausePrefs.ends(p) ?: defaults.gesture.twoThumbPausePinyin,
             multiFingerSwipes = p[GESTURE_MULTI_FINGER] ?: defaults.gesture.multiFingerSwipes,
             fingerSwipes = p[GESTURE_FINGER_SWIPES]?.let(FingerSwipeCodec::decode)
                 ?: defaults.gesture.fingerSwipes,
@@ -26579,6 +26587,10 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setGestureTwoThumbPauseBand(value: Boolean) =
         editPrefs { it[GESTURE_TWO_THUMB_PAUSE_BAND] = value }
+
+    /** [GestureSettings.twoThumbPausePinyin]. */
+    suspend fun setGestureTwoThumbPausePinyin(value: Boolean) =
+        editPrefs { TwoThumbPinyinPausePrefs.setEnds(it, value) }
 
     suspend fun setMultiFingerSwipes(value: Boolean) =
         editPrefs { it[GESTURE_MULTI_FINGER] = value }
