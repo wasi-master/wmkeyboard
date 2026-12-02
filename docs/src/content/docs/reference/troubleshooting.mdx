@@ -62,6 +62,10 @@ On Android 15 and older, WM Keyboard catches that in Messenger. A hide the app a
 
 If another app does the same thing, [file it](#filing-a-useful-bug-report) with the app's name and what you tapped.
 
+## The keyboard goes down when you tap a misspelled word
+
+Tapping a word the app has underlined in red opens the app's own spelling suggestions, and that popup takes the focus from the text box, so Android tells the keyboard to go down as if you had pressed hide. Since 0.6.8 WM Keyboard watches for that hide just after the cursor lands in a word the app marks as misspelled, or, in a browser, which marks nothing the keyboard can read, a word that isn't in your word lists. On Android 15 and older the keyboard stays up. On Android 16, which moves the keyboard before telling it, the keyboard comes straight back. Your own hides are never held, and **Keep the keyboard on screen** doesn't need to be on.
+
 ## The settings app is slow to open screens
 
 On a slower phone, turn off <SettingsPath path="Accessibility / Settings app / Screen transitions" />. Screens then open with a plain slide instead of moving the setting's icon and name into the new screen's heading, and each one skips a second layout pass. The keyboard isn't affected. See [Faster settings screens](/accessibility/overview/#faster-settings-screens).

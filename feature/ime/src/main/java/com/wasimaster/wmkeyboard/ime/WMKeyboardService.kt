@@ -10720,11 +10720,21 @@ open class WMKeyboardService : InputMethodService() {
                 DebugLog.i("ime", "holding $app's hide for the show it sends next")
                 return
             }
+            val spelling = app != null && isInputViewShown && !ownHideRecent() && caretSettledInMisspelling()
+            // Up to Android 15 the hide reaches the keyboard before anything
+            // moves (see [HideGrace]), so it can simply be turned down.
+            if (spelling && Build.VERSION.SDK_INT <= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+                DebugLog.i("ime", "kept up over $app's spelling suggestions")
+                resultReceiver?.send(InputMethodManager.RESULT_UNCHANGED_SHOWN, null)
+                return
+            }
             // Which hide it was, for a kept-up keyboard that blinks (#1603).
             if (pinnedNow() && !ownHideRecent()) DebugLog.i("ime", "kept-up keyboard hidden by Android over $app, flags $flags")
             ownHideAt = 0L
             hideGrace.hiddenAnyway()
             super.hideSoftInput(flags, resultReceiver)
+            // From Android 16 the app has already moved by now: put it back.
+            if (spelling) reshowAfterSpellingHide()
         }
 
         override fun showSoftInput(flags: Int, resultReceiver: android.os.ResultReceiver?) {
@@ -10733,6 +10743,68 @@ open class WMKeyboardService : InputMethodService() {
             super.showSoftInput(flags, resultReceiver)
         }
     }
+
+    /**
+     * Whether an app's hide arriving now is the platform's spelling
+     * suggestions taking over the screen (#679): the caret landed a moment
+     * ago inside a word the field underlines as misspelled.
+     *
+     * A tap in such a word opens the field's own suggestions (an EditText's,
+     * or Chromium's on a web page), a window of its own that takes focus, and
+     * the keyboard went down with it as if Hide had been pressed, every time
+     * the caret went into the word. Some other keyboards do the same.
+     *
+     * An EditText hands over its marks with the text, so its
+     * [SuggestionSpan]s are read. A web page marks its misspellings itself and
+     * hands over plain text; there the word has to be one the keyboard does
+     * not know either.
+     */
+    private fun caretSettledInMisspelling(): Boolean {
+        if (!currentInputStarted || isNullField()) return false
+        if (SystemClock.uptimeMillis() - lastSelectionUpdateAt > SPELLING_HIDE_WINDOW_MS) return false
+        val caret = expectedSelStart
+        if (caret < 0 || caret != expectedSelEnd) return false
+        val ic = currentInputConnection ?: return false
+        val styles = InputConnection.GET_TEXT_WITH_STYLES
+        val before = runCatching { ic.getTextBeforeCursor(SPELLING_WORD_REACH, styles) }.getOrNull() ?: return false
+        val after = runCatching { ic.getTextAfterCursor(SPELLING_WORD_REACH, styles) }.getOrNull() ?: return false
+        if (before.lastOrNull()?.isLetter() != true && after.firstOrNull()?.isLetter() != true) return false
+        if (before is Spanned || after is Spanned) {
+            return markedMisspelled(before, before.length) || markedMisspelled(after, 0)
+        }
+        var start = before.length
+        while (start > 0 && (before[start - 1].isLetter() || before[start - 1] == '\'')) start--
+        var end = 0
+        while (end < after.length && (after[end].isLetter() || after[end] == '\'')) end++
+        val word = "${before.subSequence(start, before.length)}${after.subSequence(0, end)}"
+        if (word.length < 2) return false
+        return suggestionEngine?.isKnownWord(word) == false
+    }
+
+    /** Whether a spelling or grammar mark in [text] covers offset [at]. */
+    private fun markedMisspelled(text: CharSequence, at: Int): Boolean {
+        val spanned = text as? Spanned ?: return false
+        val marks = SuggestionSpan.FLAG_MISSPELLED or SuggestionSpan.FLAG_EASY_CORRECT or SUGGESTION_FLAG_GRAMMAR_ERROR
+        return spanned.getSpans((at - 1).coerceAtLeast(0), (at + 1).coerceAtMost(spanned.length), SuggestionSpan::class.java)
+            .any { it.flags and marks != 0 && spanned.getSpanStart(it) <= at && spanned.getSpanEnd(it) >= at }
+    }
+
+    /**
+     * The keyboard back up after a spelling hide went through, on the
+     * versions where it could not be turned down. Once per caret landing, so
+     * an app that keeps hiding it wins.
+     */
+    private fun reshowAfterSpellingHide() {
+        val landing = lastSelectionUpdateAt
+        if (landing == spellingReshownFor) return
+        spellingReshownFor = landing
+        mainHandler.postDelayed({
+            if (!isInputViewShown && currentInputStarted && !isDeviceLocked()) showSelf(0)
+        }, SPELLING_RESHOW_DELAY_MS)
+    }
+
+    /** The caret landing [reshowAfterSpellingHide] last answered. */
+    private var spellingReshownFor = 0L
 
     /**
      * Back with nothing of the keyboard's open, while pinned (#665). From
@@ -11161,6 +11233,7 @@ open class WMKeyboardService : InputMethodService() {
 
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         trace(ImeTrace.START_INPUT_VIEW) { startInputView(info, restarting) }
+        if (!restarting) revealCaretOnShow()
         // A chat app may restart its box as the message goes, with no caret to report.
         if (restarting) followLiveTranslation(expectedSelStart, expectedSelEnd)
         // A field the trackpad's mouse was left up over gets it back (#1411).
@@ -61468,8 +61541,11 @@ open class WMKeyboardService : InputMethodService() {
         // selection, and the actions it carries out itself still work on it;
         // where it has reported nothing either, there is no selection to be
         // sure of.
+        // The field is asked once more before the bar comes up for a range it
+        // will not hand over: FUTO Notes reports one with nothing selected,
+        // and Copy, Cut and Paste came up for a bare caret (#679).
         if (text.isEmpty()) {
-            return if (rangeReported) {
+            return if (rangeReported && fieldHasSelection(ic) != false) {
                 publishUnread(selStart, selEnd, settings) { publish(it) }
             } else {
                 publishCaret(settings, ::clear) { publish(it) }
@@ -61703,6 +61779,42 @@ open class WMKeyboardService : InputMethodService() {
     }
 
     /**
+     * Puts the caret in view once the keyboard has come up for a field (#679).
+     *
+     * [noteBoardGrowth] leaves the first showing to the app, and many apps do
+     * not manage it: a web page drew no caret at all until a letter was typed
+     * or an arrow key pressed, and a tall note left its line under the
+     * toolbar or the strip, which come in after the app has scrolled for the
+     * keys. So once the keyboard has settled, the caret takes [revealCaret]'s
+     * step aside and back, the one move every editor scrolls for. Not in an
+     * address bar, where an arrow key takes the inline completion, nor in a
+     * password field or a window with no editor.
+     */
+    private fun revealCaretOnShow() {
+        val info = currentInputEditorInfo ?: return
+        showRevealJob?.cancel()
+        if (isNullField() || isSecretField(info) || _uiState.value.fieldKind == FieldKind.URI) return
+        val shownAt = SystemClock.uptimeMillis()
+        showRevealJob = serviceScope.launch {
+            delay(SHOW_REVEAL_DELAY_MS)
+            if (currentInputEditorInfo !== info || !keyboardVisible || !isInputViewShown) return@launch
+            // Typing already started: the editor is following the caret by now.
+            if (lastTypedKeyAt >= shownAt || caretInMotion() || composingIsTyped()) return@launch
+            if (lastRevertible != null || lastGestureWord != null || pendingAutoSpace || pendingWordSpace) return@launch
+            val state = _uiState.value
+            if (state.clipWriteInOwnRow || state.captureTarget() != null) return@launch
+            if (state.panel != PanelMode.NONE && state.panel != PanelMode.FIND_REPLACE) return@launch
+            val start = expectedSelStart
+            if (start < 0 || start != expectedSelEnd || start == lastRevealedCaret) return@launch
+            lastRevealedCaret = start
+            revealCaret()
+        }
+    }
+
+    /** [revealCaretOnShow]'s wait; apart from [caretRevealJob], which every caret update cancels. */
+    private var showRevealJob: Job? = null
+
+    /**
      * [revealCaret] once the board has finished growing and the app has laid
      * itself out again, if the selection is still [start]..[end] by then.
      */
@@ -61849,6 +61961,23 @@ open class WMKeyboardService : InputMethodService() {
         }
         // An app that sorts the two has now lost which end moves (#665).
         if (anchor == end) backwardSelection.set(anchor, focus, standing = true)
+    }
+
+    /**
+     * Whether the field holds a selection now, asked of it rather than of the
+     * offsets it last reported; null when it cannot say. A field that will
+     * not hand over the selected text still gives its offsets from Android 12
+     * ([InputConnection.getSurroundingText]).
+     */
+    private fun fieldHasSelection(ic: InputConnection): Boolean? {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val around = runCatching { ic.getSurroundingText(0, 0, 0) }.getOrNull()
+            if (around != null && around.selectionStart >= 0 && around.selectionEnd >= 0) {
+                return around.selectionStart != around.selectionEnd
+            }
+        }
+        val selected = runCatching { ic.getSelectedText(0) }.getOrNull()
+        return if (selected.isNullOrEmpty()) null else true
     }
 
     /**
@@ -62144,6 +62273,17 @@ open class WMKeyboardService : InputMethodService() {
      */
     fun onSelectionMacro(macro: SelectionMacro) {
         val offer = _uiState.value.selectionMacros ?: return
+        // Copy and Cut take the whole field when nothing is selected, as the
+        // keys do. From this bar that is never meant: it is up for a
+        // selection, and one the field no longer has (FUTO Notes reports a
+        // range it does not hold, #679) would have Cut take the whole note.
+        if (macro in SELECTION_ONLY_MACROS && _uiState.value.captureTarget() == null) {
+            val ic = currentInputConnection ?: return
+            if (fieldHasSelection(ic) == false) {
+                refreshSelectionMacros(expectedSelStart, expectedSelStart)
+                return
+            }
+        }
         vibrate()
         val settings = _uiState.value.settings
         val masks = settings.clipboard.phoneFormats.toList()
@@ -64133,6 +64273,39 @@ open class WMKeyboardService : InputMethodService() {
             sendEditorKey(KeyEvent.KEYCODE_A, shift = false, ctrl = true)
         } else {
             ic.performContextMenuAction(android.R.id.selectAll)
+            confirmSelectAll()
+        }
+    }
+
+    /** The check [confirmSelectAll] has waiting, cancelled by the next Select all. */
+    private var selectAllCheckJob: Job? = null
+
+    /**
+     * Ctrl+A for an editor that ignored the context-menu Select all (#679).
+     *
+     * MiXplorer's code editor is a view with an input connection of its own:
+     * it takes a selection set by offsets, which is why Select word and a
+     * Copy of the whole field worked there, and Ctrl+A from another keyboard,
+     * but the platform's Select all reaches nothing in it. So a moment later
+     * the field is asked whether anything is left before or after the
+     * selection, and if so Ctrl+A goes in. A field that already selected
+     * everything says nothing is left and is not sent anything. Never in a
+     * window with no editor behind it, where Ctrl+A is a terminal's start of
+     * line.
+     */
+    private fun confirmSelectAll() {
+        if (isNullField()) return
+        val field = currentInputEditorInfo
+        selectAllCheckJob?.cancel()
+        selectAllCheckJob = serviceScope.launch {
+            delay(SELECT_ALL_CHECK_MS)
+            if (currentInputEditorInfo !== field) return@launch
+            val live = currentInputConnection ?: return@launch
+            val before = runCatching { live.getTextBeforeCursor(1, 0) }.getOrNull() ?: return@launch
+            val after = runCatching { live.getTextAfterCursor(1, 0) }.getOrNull() ?: return@launch
+            if (before.isEmpty() && after.isEmpty()) return@launch
+            DebugLog.i("ime", "Select all left text unselected; sending Ctrl+A")
+            sendEditorKey(KeyEvent.KEYCODE_A, shift = false, ctrl = true)
         }
     }
 
@@ -64184,7 +64357,9 @@ open class WMKeyboardService : InputMethodService() {
     /**
      * Selects the word straddling the cursor: walks out to the word boundaries
      * on either side of the caret and sets the selection to span them. A caret
-     * on whitespace or punctuation (no word to grab) is left untouched. The
+     * against marks with no word in reach takes the run between the spaces
+     * around it ([SelectWordPresses.first]); one between two spaces is left
+     * untouched. The
      * offsets from [getExtractedText] are used directly as document positions,
      * matching how the rest of this service treats them.
      *
@@ -64215,7 +64390,11 @@ open class WMKeyboardService : InputMethodService() {
         }
         // Anchor at the caret (selection end); clamp defensively.
         val caret = et.selectionEnd.let { if (it in 0..n) it else et.selectionStart }
-        val picked = selectWordPresses.first(text, caret, breaks, origin) ?: return
+        val picked = selectWordPresses.first(text, caret, breaks, origin)
+        // Offsets only, never the text: for the App log when a press seems to
+        // do nothing (#679).
+        DebugLog.i("ime", "Select word: caret ${origin + caret} of $n, took ${picked?.let { "${it.first}..${it.last + 1}" }}")
+        if (picked == null) return
         setWordSelection(ic, picked.first, picked.last + 1)
     }
 
@@ -74012,6 +74191,27 @@ private const val MYANMAR_ORDER_CONTEXT = 12
  * caret was before the keyboard grew, which is the thing being fixed.
  */
 private const val MACRO_ROW_REVEAL_DELAY_MS = 200L
+
+/** How long [WMKeyboardService.confirmSelectAll] gives an editor to answer Select all. */
+private const val SELECT_ALL_CHECK_MS = 150L
+
+/** How long after the keyboard shows for a field [WMKeyboardService.revealCaretOnShow] waits: the window's rise and the app's new layout. */
+private const val SHOW_REVEAL_DELAY_MS = 450L
+
+/** How soon after the caret lands an app's hide is read as its spelling suggestions opening. */
+private const val SPELLING_HIDE_WINDOW_MS = 700L
+
+/** How far each way [WMKeyboardService.caretSettledInMisspelling] reads for the word. */
+private const val SPELLING_WORD_REACH = 48
+
+/** How long after a spelling hide the keyboard comes back, from Android 16. */
+private const val SPELLING_RESHOW_DELAY_MS = 80L
+
+/** [SuggestionSpan.FLAG_GRAMMAR_ERROR], which only Android 12 names. */
+private const val SUGGESTION_FLAG_GRAMMAR_ERROR = 0x0008
+
+/** The selection bar's actions that take the whole field when nothing is selected. */
+private val SELECTION_ONLY_MACROS = setOf(SelectionMacro.COPY, SelectionMacro.CUT, SelectionMacro.DELETE)
 
 /** How many characters found by Unicode name the emoji search appends (#385). */
 private const val UNICODE_SEARCH_RESULTS = 24

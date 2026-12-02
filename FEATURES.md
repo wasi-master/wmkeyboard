@@ -2335,7 +2335,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
   - Page up `RARE` — Scrolls the caret a page up
   - Page down `RARE` — Scrolls the caret a page down
   - Select word `RARE` — Selects the word at the cursor
-    - Boundaries computed, not Ctrl+Shift+Arrow — Sets the selection directly; no-ops on whitespace or punctuation
+    - Boundaries computed, not Ctrl+Shift+Arrow — Sets the selection directly; a caret against marks with no word in reach takes the run between the spaces, only a caret between two spaces does nothing
     - Press again to grow, Shift and press to go back (#662/#679) — SelectWordPresses over SelectWordGrowth's rings; with a stop at capitals or numbers on, the parts of one word come first (#1296)
     - Word steps (Word left, Word right, Select word) — As the app decides / spaces / spaces and punctuation, plus stops at capitals and numbers; kept apart from the delete keys' stops, and the same in the keyboard's own boxes (#1296), where "As the app decides" stops at marks but takes an address whole
   - Select line `RARE` — Selects the whole line at the cursor

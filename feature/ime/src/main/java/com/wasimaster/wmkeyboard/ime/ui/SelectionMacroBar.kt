@@ -69,7 +69,7 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Pin
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Public
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.QrCode2
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Search
-import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.SelectAll
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.FormatShapes
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Share
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Bolt
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Repeat
@@ -795,7 +795,9 @@ private fun PluginChip(spec: PluginMacroSpec, busy: Boolean, reduceMotion: Boole
  */
 fun selectionMacroIcon(macro: SelectionMacro): ImageVector? = when (macro) {
     SelectionMacro.UNDO -> Icons.AutoMirrored.Outlined.Undo
-    SelectionMacro.SELECT_ALL -> Icons.Outlined.SelectAll
+    // The Select all tool's glyph. Outlined.SelectAll is the Selection mode
+    // tool's, and on this bar it read as that (#679).
+    SelectionMacro.SELECT_ALL -> Icons.Outlined.FormatShapes
     SelectionMacro.COPY -> Icons.Outlined.ContentCopy
     SelectionMacro.CUT -> Icons.Outlined.ContentCut
     SelectionMacro.PASTE -> Icons.Outlined.ContentPaste
