@@ -45,8 +45,9 @@ data class Note(
     val archived: Boolean = false,
     /**
      * Masked on the keyboard, behind the fingerprint in the app, and left out
-     * of a backup unless secrets go along. A lock on the screen, not on the
-     * bytes: the note is stored like any other.
+     * of a backup unless secrets go along and the file is encrypted. The body
+     * is stored sealed under this phone's key ([NoteSeal], [sealedBody]); the
+     * title and tags stay plain, as the lists show them.
      */
     @EncodeDefault(EncodeDefault.Mode.NEVER)
     val locked: Boolean = false,
@@ -56,9 +57,25 @@ data class Note(
     /** In the trash since this time, or null when it is not. */
     @EncodeDefault(EncodeDefault.Mode.NEVER)
     val deletedAt: Long? = null,
+    /**
+     * A locked note's body sealed by [NoteSeal] (#560). In the file a
+     * locked note with text keeps it here and "" in [body]. In memory the store
+     * opens it into [body] and leaves this "", so it holds text only for a
+     * note this phone's key can't open: [unreadable].
+     */
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val sealedBody: String = "",
 ) {
 
     val inTrash: Boolean get() = deletedAt != null
+
+    /**
+     * Sealed under a key this phone does not have: the phone was reset, or
+     * the file came from another phone outside an encrypted backup. Its body
+     * reads "" and it can't be opened or unlocked here; it can still be
+     * deleted.
+     */
+    val unreadable: Boolean get() = sealedBody.isNotEmpty()
 
     /** Whether [name] is one of this note's tags, ignoring case. */
     fun hasTag(name: String): Boolean = tags.any { it.equals(name, ignoreCase = true) }

@@ -167,7 +167,10 @@ internal fun rememberNotesState(settings: LiveSettings): NotesScreenState? {
             NoteStore(File(context.filesDir, NoteStore.FILE_PATH)).also { s ->
                 // Pictures no note shows any more (#1586), once they are a couple of days old.
                 val all = s.items(NoteFilter(NoteShelf.ACTIVE)) + s.items(NoteFilter(NoteShelf.ARCHIVED)) + s.items(NoteFilter(NoteShelf.TRASH))
-                com.wasimaster.wmkeyboard.core.notes.NoteAttachments.sweep(context.filesDir, all.asSequence().map { it.body })
+                // Not while a note can't be opened (#560): its pictures are named in text this phone can't read.
+                if (all.none { it.unreadable }) {
+                    com.wasimaster.wmkeyboard.core.notes.NoteAttachments.sweep(context.filesDir, all.asSequence().map { it.body })
+                }
             }
         }
         state = NotesScreenState(store).also { it.refresh() }
@@ -214,6 +217,8 @@ internal fun rememberLockedNoteOpener(onOpen: (Note) -> Unit, onError: (Int) -> 
         status == AppLockStatus.READY
     return { note ->
         when {
+            // Sealed under a key this phone does not have (#560): nothing to open.
+            note.unreadable -> onError(R.string.notes_unreadable_toast)
             !note.locked -> onOpen(note)
             screenGuarded -> { NoteUnlockPass.grant(note.id); onOpen(note) }
             else -> appLock.authenticate { result ->
@@ -817,7 +822,11 @@ private fun NoteListRow(
                 trailingOnTitleLine = true,
                 supporting = {
                     Column {
-                        val preview = if (note.locked) stringResource(R.string.notes_locked_preview) else note.preview(lines = 2)
+                        val preview = when {
+                            note.unreadable -> stringResource(R.string.notes_unreadable_preview)
+                            note.locked -> stringResource(R.string.notes_locked_preview)
+                            else -> note.preview(lines = 2)
+                        }
                         if (preview.isNotBlank()) {
                             Text(
                                 preview,

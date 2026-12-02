@@ -597,6 +597,8 @@ object AutoBackupRunner {
                 // the passwords and sign-ins for all of them would hand every one
                 // of them to whoever can open that one.
                 excludeKeys = setOf(SettingsBackup.AUTO_BACKUP_LOCATIONS),
+                // Locked notes ride only in an encrypted file (#560).
+                encrypted = encrypt,
             )
         }
         try {

@@ -1,6 +1,7 @@
 package com.wasimaster.wmkeyboard.ime.wmnotes
 
 import com.wasimaster.wmkeyboard.core.notes.Note
+import com.wasimaster.wmkeyboard.core.notes.NoteSeal
 import com.wasimaster.wmkeyboard.core.notes.NoteStore
 import com.wasimaster.wmkeyboard.core.notes.NoteTag
 import com.wasimaster.wmkeyboard.core.notes.NoteTagPalette
@@ -80,8 +81,12 @@ internal object NotesBridgeCore {
     /**
      * `{revision, notes, tags}`, the two lists exactly as the file holds them (a newer build's
      * fields included), or `{revision, unchanged: true}` when [since] is the revision now.
+     *
+     * A locked note's body goes opened by [seal], as WM Notes always had it: the file seals it
+     * (#560), and an app that does not know the sealed field would otherwise read the note as
+     * empty and could send it back that way.
      */
-    fun snapshot(bytes: ByteArray?, since: Long?): Snapshot {
+    fun snapshot(bytes: ByteArray?, since: Long?, seal: NoteSeal? = null): Snapshot {
         val revision = revision(bytes)
         if (since != null && since == revision) {
             return Snapshot.Values(revision, buildJsonObject { put("revision", revision); put("unchanged", true) }.toString())
@@ -89,11 +94,24 @@ internal object NotesBridgeCore {
         val obj = file(bytes) ?: return Snapshot.Failed(NotesWire.FAILED)
         val values = buildJsonObject {
             put("revision", revision)
-            put("notes", obj["notes"] as? JsonArray ?: JsonArray(emptyList()))
+            put("notes", (obj["notes"] as? JsonArray)?.let { opened(it, seal) } ?: JsonArray(emptyList()))
             put("tags", obj["tags"] as? JsonArray ?: JsonArray(emptyList()))
         }.toString()
         if (values.length > MAX_SNAPSHOT_CHARS) return Snapshot.Failed(NotesWire.TOO_LARGE)
         return Snapshot.Values(revision, values)
+    }
+
+    /** [notes] with each sealed body [seal] can open in `body`, the sealed field gone; the rest as they are. */
+    private fun opened(notes: JsonArray, seal: NoteSeal?): JsonArray {
+        if (seal == null) return notes
+        return JsonArray(
+            notes.map { e ->
+                val note = e as? JsonObject ?: return@map e
+                val sealed = (note[NoteSeal.FIELD] as? JsonPrimitive)?.takeIf { it.isString }?.content ?: return@map e
+                val text = seal.open(sealed) ?: return@map e
+                JsonObject(note - NoteSeal.FIELD + ("body" to JsonPrimitive(text)))
+            },
+        )
     }
 
     /** What an `apply` asks for, read and checked against the limits. */

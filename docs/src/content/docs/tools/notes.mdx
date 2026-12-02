@@ -136,7 +136,9 @@ The sort order, last edited by default, is <SettingsPath path="Tools / Notes / S
 
 A note can be locked, from its actions on the keyboard or from the menu in the app. A locked note shows its title and nothing else in every list, and the keyboard never shows, inserts, copies or shares its text. In the settings app it opens only after the same check the [app lock](/reference/settings/app-lock/) uses: your fingerprint or screen lock, or the PIN, password or pattern you set there, and taking the lock off asks too, whether from the note's menu or for several notes at once in select mode. Opening a locked note asks once; if the whole Notes screen is already behind the app lock, it does not ask again.
 
-This is a lock on the screen, not on the data. The note is stored like any other note, so a backup file, Android's own backup, or a computer with USB debugging still reach it. To keep a locked note out of the backup file, see [Backups](#backups) below. On a phone with no fingerprint and no screen lock set up, there is nothing to ask for, and locked notes open with a caption that says so.
+A locked note's text is stored encrypted, with a key that Android's Keystore makes on this phone and never lets out of it. There is no passphrase to remember. A backup tool, Android's own backup, or a computer with USB debugging that copies the notes file gets the title and tags, which the lists show anyway, and encrypted text for the rest. Pictures and drawings in a locked note are stored as they were, unencrypted. Taking the lock off stores the note in plain text again. Notes you locked before this version are encrypted the first time the keyboard or the app reads your notes after the update. The app holds the key, so the check before a locked note opens is still the one above. On a phone with no fingerprint and no screen lock set up, there is nothing to ask for, and locked notes open with a caption that says so.
+
+The key stays on the phone where the note was locked. If that phone is reset, or the notes file reaches another phone through Android's own backup, a locked note can't be opened there: the list says **Can't be opened on this phone** under its title, and it can't be unlocked, though you can still delete it. To take locked notes to a new phone, use an encrypted backup, as [Backups](#backups) below describes.
 
 ## Save a selection as a note
 
@@ -194,7 +196,7 @@ The vault and the capture spot belong to this phone. They aren't in backups, sin
 
 ## Backups
 
-Notes are a section of the [backup file](/privacy/backup/), on by default for the automatic backup and for sync between phones. Every note, its tags, its pictures (up to 24 MB of them) and the trash travel in it, except locked notes and their pictures, which stay out unless **Include API keys** is on: a backup file is easy to send yourself or drop in a shared folder, and a locked note is one you asked to keep from view. Restoring a backup that left locked notes out keeps the ones already on the phone.
+Notes are a section of the [backup file](/privacy/backup/), on by default for the automatic backup and for sync between phones. Every note, its tags, its pictures (up to 24 MB of them) and the trash travel in it, except locked notes and their pictures. Those go only into a file that is encrypted with your passphrase (**Protect with a passphrase**) and carries API keys (**Include API keys**, or **Sync API keys and passwords** for sync): a backup file is easy to send yourself or drop in a shared folder, and a locked note is one you asked to keep from view. Inside that encrypted file a locked note is readable to whoever has the passphrase, so another phone can open it, and restoring the file encrypts it again with that phone's own key. Restoring a backup that left locked notes out keeps the ones already on the phone.
 
 The [WM Notes](/tools/wm-notes/) app can share these notes too, through the sync files or, when you allow it, directly.
 

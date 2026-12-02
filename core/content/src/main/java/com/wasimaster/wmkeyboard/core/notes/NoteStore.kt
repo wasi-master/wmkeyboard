@@ -31,8 +31,17 @@ import java.util.Locale
  * The trash is [Note.deletedAt]. Nothing is held outside the list for an
  * Undo; restoring is clearing the stamp, and [purgeTrash] forgets what has
  * sat there longer than [trashRetentionMillis].
+ *
+ * A locked note's body is sealed by [seal] in the file and open in memory
+ * (#560): [reload] opens it, [save] seals it again, and everything between
+ * reads [Note.body] as before. A locked note the file still holds in plain
+ * text, as every one did before this, is sealed the first time the file
+ * loads. Without a seal (no Keystore, as in a JVM test) the file stays plain.
  */
-class NoteStore(private val storageFile: File?) {
+class NoteStore(
+    private val storageFile: File?,
+    private val seal: Lazy<NoteSeal?> = NoteSeal.DEFAULT,
+) {
 
     @Serializable
     private data class Snapshot(
@@ -51,6 +60,16 @@ class NoteStore(private val storageFile: File?) {
     }
     private var nextId = 1L
     private val snapshotFile = storageFile?.let(::SnapshotFile)
+    private val sealLock = storageFile?.let { NoteSeal.lockFor(it) }
+
+    /**
+     * Each locked note's body as last opened or sealed, by id, with its
+     * sealed text, so a save reuses the sealed text of a note that did not
+     * change rather than sealing every locked note again: a Keystore call
+     * each, and new text in the file each time, which WM Notes' bridge would
+     * read as a change.
+     */
+    private val sealedBodies = java.util.concurrent.ConcurrentHashMap<Long, Pair<String, String>>()
 
     /**
      * The file's modification time as this process last saw it, from its own
@@ -202,7 +221,8 @@ class NoteStore(private val storageFile: File?) {
         val contentChanged = note.title.trim() != stored.title || note.body != stored.body ||
             normalizeTags(note.tags) != stored.tags
         val next = normalize(
-            note,
+            // A note this phone can't open keeps its sealed text until its body is replaced.
+            note.copy(sealedBody = if (note.body == stored.body) stored.sealedBody else ""),
             id = stored.id,
             createdAt = stored.createdAt,
             updatedAt = if (contentChanged) now else stored.updatedAt,
@@ -232,8 +252,9 @@ class NoteStore(private val storageFile: File?) {
     @Synchronized
     fun setArchived(id: Long, archived: Boolean): Note? = change(id) { it.copy(archived = archived) }
 
+    /** Locks or unlocks the note. A note this phone can't open stays locked: unlocked, its text would be lost. */
     @Synchronized
-    fun setLocked(id: Long, locked: Boolean): Note? = change(id) { it.copy(locked = locked) }
+    fun setLocked(id: Long, locked: Boolean): Note? = change(id) { if (!locked && it.unreadable) it else it.copy(locked = locked) }
 
     @Synchronized
     fun setTags(id: Long, tags: List<String>, now: Long = System.currentTimeMillis()): Note? {
@@ -271,8 +292,12 @@ class NoteStore(private val storageFile: File?) {
      */
     @Synchronized
     fun put(note: Note): Note {
-        val stored = normalize(note, id = note.id, createdAt = note.createdAt, updatedAt = note.updatedAt, deletedAt = note.deletedAt)
         val index = notes.indexOfFirst { it.id == note.id && it.createdAt == note.createdAt }
+        // Another app that does not know the sealed field sends a note this
+        // phone can't open back with an empty body; its sealed text stays.
+        val known = notes.getOrNull(index)?.takeIf { it.unreadable && note.sealedBody.isEmpty() && note.body.isEmpty() }
+        val incoming = if (known != null) note.copy(sealedBody = known.sealedBody) else note
+        val stored = normalize(incoming, id = note.id, createdAt = note.createdAt, updatedAt = note.updatedAt, deletedAt = note.deletedAt)
         if (index >= 0) notes[index] = stored else notes.add(stored)
         if (stored.id >= nextId) nextId = stored.id + 1
         return stored
@@ -381,7 +406,8 @@ class NoteStore(private val storageFile: File?) {
     fun save() {
         val file = snapshotFile ?: return
         val (ticket, snapshot) = synchronized(this) { file.ticket() to Snapshot(1, notes.toList(), tags.toList()) }
-        if (file.write(ticket) { json.encodeToString(snapshot) }) {
+        // Sealed here, outside the lock, with the encoding.
+        if (file.write(ticket) { json.encodeToString(snapshot.copy(notes = snapshot.notes.map(::sealedForFile))) }) {
             synchronized(this) { seenStamp = file.file.lastModified() }
         }
     }
@@ -394,13 +420,14 @@ class NoteStore(private val storageFile: File?) {
         snapshotFile?.supersede()
         notes.clear()
         tags.clear()
+        sealedBodies.clear()
         val file = storageFile
         if (file != null && file.exists()) {
             runCatching {
                 val snapshot = json.decodeFromString<Snapshot>(file.readText())
                 tags.addAll(snapshot.tags.map { it.copy(colour = NoteTagPalette.clamp(it.colour)) })
                 // Tags first, so a note's names take the list's casing.
-                notes.addAll(snapshot.notes.map { it.copy(tags = canonicalTags(it.tags)) })
+                notes.addAll(snapshot.notes.map { opened(it.copy(tags = canonicalTags(it.tags))) })
             }
             seenStamp = file.lastModified()
         } else {
@@ -408,6 +435,10 @@ class NoteStore(private val storageFile: File?) {
         }
         nextId = (notes.maxOfOrNull { it.id } ?: 0L) + 1
         purgeTrash()
+        // Locked notes from before #560's sealing, or from a restore that
+        // could not seal them: written back sealed straight away, not at the
+        // next edit, which may be weeks off.
+        if (sealPlainLocked()) save()
     }
 
     /** The file's modification time, or 0 with no file. */
@@ -451,6 +482,49 @@ class NoteStore(private val storageFile: File?) {
                 .thenBy { it.displayTitle().lowercase(Locale.ROOT) }
                 .thenByDescending { it.updatedAt }
         }
+    }
+
+    /** [note] with its sealed body opened, or with an empty body and the sealed text kept when it can't be. */
+    private fun opened(note: Note): Note {
+        if (note.sealedBody.isEmpty()) return note
+        val text = seal.value?.open(note.sealedBody) ?: return note.copy(body = "")
+        sealedBodies[note.id] = text to note.sealedBody
+        return note.copy(body = text, sealedBody = "")
+    }
+
+    /** Whether [note] is locked with its body in plain text, as the file must not keep it. */
+    private fun needsSeal(note: Note): Boolean = note.locked && note.sealedBody.isEmpty() && note.body.isNotEmpty()
+
+    /**
+     * Seals, ahead of the save that writes them, the locked notes held in
+     * plain text. True when there were some and every one sealed; false
+     * without a seal or when the Keystore refused, so a phone that can't seal
+     * does not rewrite the file on every load.
+     */
+    private fun sealPlainLocked(): Boolean {
+        // Those opened from sealed text just now are in [sealedBodies] already.
+        val plain = notes.filter { needsSeal(it) && sealedBodies[it.id]?.first != it.body }
+        if (plain.isEmpty()) return false
+        val s = seal.value ?: return false
+        for (note in plain) {
+            val sealed = s.seal(note.body, sealLock) ?: return false
+            sealedBodies[note.id] = note.body to sealed
+        }
+        return true
+    }
+
+    /**
+     * [note] as the file keeps it: a locked note's body sealed, reusing the
+     * sealed text when the body has not changed. Left plain when sealing
+     * fails, which keeps the text rather than losing it, as before #560.
+     */
+    private fun sealedForFile(note: Note): Note {
+        if (!needsSeal(note)) return note
+        val s = seal.value ?: return note
+        val sealed = sealedBodies[note.id]?.takeIf { it.first == note.body }?.second
+            ?: s.seal(note.body, sealLock)?.also { sealedBodies[note.id] = note.body to it }
+            ?: return note
+        return note.copy(body = "", sealedBody = sealed)
     }
 
     private fun change(id: Long, transform: (Note) -> Note): Note? {

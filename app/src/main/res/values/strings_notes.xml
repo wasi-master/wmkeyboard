@@ -31,6 +31,8 @@
     <string name="notes_untitled">Untitled</string>
     <string name="notes_locked_preview">Locked note</string>
     <string name="notes_locked_desc">Locked</string>
+    <string name="notes_unreadable_preview">Can\'t be opened on this phone</string>
+    <string name="notes_unreadable_toast">This locked note was encrypted on another phone, or before this phone was reset, and can\'t be opened here. You can still delete it.</string>
     <string name="notes_pinned_desc">Pinned</string>
     <string name="notes_has_reminder_desc">Has a deadline or birthday ahead</string>
     <string name="notes_empty">You have no notes yet. Press the + button to write one, or select text in any app and press Save as note on the keyboard.</string>

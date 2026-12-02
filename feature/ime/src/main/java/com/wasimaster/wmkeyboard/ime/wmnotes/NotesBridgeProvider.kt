@@ -67,7 +67,7 @@ class NotesBridgeProvider : ContentProvider() {
     private fun snapshot(context: Context, extras: Bundle?): Bundle {
         val since = extras?.takeIf { it.containsKey(NotesWire.SINCE) }?.getLong(NotesWire.SINCE)
         val bytes = synchronized(LOCK) { readFile(context) }
-        return when (val s = NotesBridgeCore.snapshot(bytes, since)) {
+        return when (val s = NotesBridgeCore.snapshot(bytes, since, com.wasimaster.wmkeyboard.core.notes.NoteSeal.DEFAULT.value)) {
             is NotesBridgeCore.Snapshot.Failed -> error(s.code)
             is NotesBridgeCore.Snapshot.Values -> {
                 WmNotesLink.snapshotTaken(context, s.revision)

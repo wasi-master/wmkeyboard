@@ -286,7 +286,7 @@ object SyncRunner {
         // Read here, after the downloads rather than before them: whatever
         // changed on this phone while those ran is in it, and the gap before
         // [apply] writes is as short as it can be.
-        val local = localEntries(repository, sections, filter, me)
+        val local = localEntries(repository, sections, filter, me, encrypt)
 
         // Only what this phone would sync itself, from either side. A setting
         // that is per-device here, one the user keeps on this device, or a key
@@ -329,7 +329,7 @@ object SyncRunner {
         // a second export of everything beside the first was this pass's
         // other peak (#1508).
         val written = sections.filterTo(LinkedHashSet()) { syncId(it) in result.changes }
-        val after = if (written.isEmpty()) local else local + localEntries(repository, written, filter, me)
+        val after = if (written.isEmpty()) local else local + localEntries(repository, written, filter, me, encrypt)
         val nextState = result.remembered.mapValues { (section, entries) ->
             val now = after[section].orEmpty()
             entries.mapValues { (key, r) ->
@@ -384,9 +384,11 @@ object SyncRunner {
         sections: Set<ConfigBackup.Section>,
         filter: SyncFilter,
         me: String,
+        /** Whether the sync files are encrypted: locked notes sync only then (#560). */
+        encrypted: Boolean,
     ): Map<String, Map<String, JsonElement>> {
         val exported = sections - ConfigBackup.Section.STATISTICS
-        val parsed = repository.exportSections(exported, filter.includeSecrets)
+        val parsed = repository.exportSections(exported, filter.includeSecrets, encrypted = encrypted)
         return sections.associate { section ->
             val element = parsed[section]
             val entries = when {

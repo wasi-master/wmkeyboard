@@ -24450,9 +24450,11 @@ class SettingsRepository(private val context: Context) {
         appVersion: Int,
         appVersionName: String,
         excludeKeys: Set<String> = emptySet(),
+        /** Whether the caller encrypts the file; see [exportSections]. */
+        encrypted: Boolean = false,
     ) {
         ConfigBackup.encodeSectionsTo(out, appVersion, appVersionName, sections) { section ->
-            exportSections(setOf(section), includeSecrets, excludeKeys)[section]
+            exportSections(setOf(section), includeSecrets, excludeKeys, encrypted)[section]
         }
     }
 
@@ -24465,6 +24467,11 @@ class SettingsRepository(private val context: Context) {
         sections: Set<ConfigBackup.Section>,
         includeSecrets: Boolean,
         excludeKeys: Set<String> = emptySet(),
+        /**
+         * Whether what this returns goes into an encrypted file. Locked notes
+         * travel only then, and only with [includeSecrets] (#560).
+         */
+        encrypted: Boolean = false,
     ): Map<ConfigBackup.Section, JsonElement> {
         val prefs = context.dataStore.data.first()
         val out = LinkedHashMap<ConfigBackup.Section, JsonElement>()
@@ -24564,8 +24571,13 @@ class SettingsRepository(private val context: Context) {
         }
         if (ConfigBackup.Section.NOTES in sections) {
             // Locked notes travel only with the secrets: the same switch, for
-            // the same reason — this file is easy to send somewhere.
-            readStore(NoteStore.FILE_PATH)?.let { out[ConfigBackup.Section.NOTES] = withNoteAttachments(NotesBackup.portable(it, includeSecrets)) }
+            // the same reason — this file is easy to send somewhere. And only
+            // in an encrypted file, opened from this phone's seal so that
+            // another phone can read them (#560).
+            readStore(NoteStore.FILE_PATH)?.let {
+                val portable = NotesBackup.portable(it, includeSecrets && encrypted, com.wasimaster.wmkeyboard.core.notes.NoteSeal.DEFAULT.value)
+                out[ConfigBackup.Section.NOTES] = withNoteAttachments(portable)
+            }
         }
         if (ConfigBackup.Section.CLOCK in sections) {
             // Only when the clock was ever used: its store file is the sign.
@@ -24877,7 +24889,13 @@ class SettingsRepository(private val context: Context) {
             (obj[NotesBackup.ATTACHMENTS] as? JsonObject)?.let(::restoreNoteAttachments)
             // A bundle made without secrets left this phone's locked notes
             // out; restoring it must not delete them.
-            val merged = NotesBackup.keepingLocalLocked(JsonObject(obj - NotesBackup.ATTACHMENTS), readStore(NoteStore.FILE_PATH) as? JsonObject)
+            val kept = NotesBackup.keepingLocalLocked(JsonObject(obj - NotesBackup.ATTACHMENTS), readStore(NoteStore.FILE_PATH) as? JsonObject)
+            // The locked notes the file carries open, sealed under this phone's key (#560).
+            val merged = NotesBackup.sealLocked(
+                kept,
+                com.wasimaster.wmkeyboard.core.notes.NoteSeal.DEFAULT.value,
+                com.wasimaster.wmkeyboard.core.notes.NoteSeal.lockFor(java.io.File(context.filesDir, NoteStore.FILE_PATH)),
+            )
             if (writeStore(NoteStore.FILE_PATH, merged)) {
                 restored.add(ConfigBackup.Section.NOTES)
                 // The keyboard holds the notes in memory; without this it
