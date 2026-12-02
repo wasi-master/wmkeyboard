@@ -314,7 +314,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Evidence ramp — One classified word moves it halfway, three make it certain; unclassified words only decay
     - Never persisted — Thrown away when the field is left
 - **Suggestion filtering** `uncommon` — Independent suppression lists over every suggest path
-  - Old German spellings (#481) — 486 spellings from before 1996, each listed by itself (`daß`, `muß`, `Schluß`), never suggested, glided, predicted or written by autocorrect where German is the language; typed, one stays; one added by hand, in Android's dictionary, or a contact's or app's name is offered as usual
+  - Old German spellings (#481) — 481 spellings from before 1996, each listed by itself (`daß`, `muß`, `Schluß`), never suggested, glided, predicted or written by autocorrect where German is the language; typed, one stays; one added by hand, in Android's dictionary, or a contact's or app's name is offered as usual
   - User blacklist `uncommon` — Words never offered and never used as an autocorrect target
     - Case-insensitive, stored lowercased
     - Suppresses suggesting, not typing — The word can still be typed and committed verbatim

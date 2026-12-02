@@ -17,7 +17,8 @@ package com.wasimaster.wmkeyboard.core.prediction
  * - what is also another word: *schoß* (*Schoß*), *floß* (*Floß*);
  * - what is also a name: *Haß*, *Kuß*, *Nuß*, *Roß*, *Baß*, *Boß*, *Naß*,
  *   *Blaß*, *Kraß*, *Riß*, *Goß*, *Küß*, *Sproß*, *Troß*, *Heß*, *Voß*,
- *   *Elsaß* and names of places;
+ *   *Elsaß* and names of places, and the surnames *Schloß*, *Faß*, *Laß*,
+ *   *Paß* and *Kompaß*, which are family names today;
  * - spellings that were never right, such as `müßen` and `tschüß`.
  *
  * Swiss German writes no `ß` at all, so it has none of these.
@@ -44,7 +45,7 @@ bluterguß blutfluß butterfaß daß dienstschluß drogenmißbrauch drogenmißbr
 durchschuß einfluß einflußreich einflußreiche einflußreichste einflußreichster einlaß einläßt einschloß
 einschluß einschuß einschußlöcher einzelschuß energiefluß entläßt entriß entschloß entschluß erdnuß
 erdnußbutter erfaßt erfaßte erfaßten ergoß erguß erlaß erläßt erpreßt erpreßte erschloß erschoß exzeß
-eßbar eßbare eßbarem eßgeschirr eßlöffel eßsaal eßt eßtisch eßzimmer fairneß fallenläßt faß faßbar
+eßbar eßbare eßbarem eßgeschirr eßlöffel eßsaal eßt eßtisch eßzimmer fairneß fallenläßt faßbar
 faßbare faßbier faßt faßte faßten fitneß fitneßclub fitneßraum fitneßstudio fluß flußabwärts flußarm
 flußarme flußaufwärts flußbett flußfahrt flußkrebse flußlandschaft flußlauf flußufer freßt friß frißt
 fäßchen gebiß gefaßt gefaßten gehaßt gehißt geküßt gemußt genickschuß genoß genuß genußsucht genüßlich
@@ -53,9 +54,9 @@ gewißheit gewißlich gewußt gnadenschuß grundriß gräßlich gräßliche grä
 gräßlichsten gutenachtkuß gußeisern gußeiserner gäßchen handkuß haselnuß haßliebe haßt haßte haßten
 haßtest heilungsprozeß hexenschuß hinterläßt hißt hosteß häßlich häßliche häßlichen häßlicher häßliches
 häßlichkeit häßlichste imbiß imbißbude informationsfluß iß ißt kabelanschluß kanonenschuß
-kindesmißbrauch kindesmißbrauchs klassenbewußtsein kokosnuß koloß kompaß kompaßnadel kompromiß komteß
+kindesmißbrauch kindesmißbrauchs klassenbewußtsein kokosnuß koloß kompaßnadel kompromiß komteß
 kongreß kongreßabgeordnete kongreßabgeordneten kongreßabgeordneter kongreßmitglieder kopfschuß
-kreiselkompaß kurzschluß küßchen küßt küßte küßten küßtest ladenschluß laufpaß laß laßt losläßt läßt
+kreiselkompaß kurzschluß küßchen küßt küßte küßten küßtest ladenschluß laufpaß laßt losläßt läßt
 machtmißbrauch meßbaren meßdiener meßgerät meßgeräte meßlatte meßwein meßwerte mißachten mißachtet
 mißachtete mißachteten mißachtung mißbilligen mißbilligt mißbilligte mißbilligung mißbrauch mißbrauche
 mißbrauchen mißbrauchs mißbraucht mißbrauchte mißbrauchten mißerfolg mißerfolge mißerfolgen mißernte
@@ -64,10 +65,10 @@ mißhandeln mißhandelt mißhandlung mißhandlungen mißlichen mißlingen mißli
 mißratenen mißstände mißt mißtrauen mißtrauisch mißtrauische mißtraute mißverstanden mißverstandene
 mißverstehen mißverstehst mißversteht mißverständnis mißverständnisse mißverständnisses mordprozeß
 muskatnuß muß mußt mußte mußten mußtest mußtet müßt müßte müßten müßtest müßtet nachlaß narzißtisch
-nebenfluß paß paßbild paßfoto paßkontrolle paßt paßte paßten paßwort paßwörter pflichtbewußt
+nebenfluß paßbild paßfoto paßkontrolle paßt paßte paßten paßwort paßwörter pflichtbewußt
 pflichtbewußte pflichtbewußtsein potthäßlich preßlufthammer preßt prozeß pulverfaß ratschluß rausläßt
 rausschmiß redaktionsschluß reinläßt reisepaß reißverschluß rußland rußlands samenerguß schiß
-schlachtroß schloß schluß schlußchor schlußendlich schlußfolgerung schlußfolgerungen schlußkapitel
+schlachtroß schluß schlußchor schlußendlich schlußfolgerung schlußfolgerungen schlußkapitel
 schlußlicht schlußpfiff schlußplädoyer schlußstrich schlußwort schmiß schnappschuß schraubverschluß
 schulabschluß schulschluß schuß schußbahn schußbereit schußfeld schußlinie schußverletzung
 schußverletzungen schußwaffe schußwaffen schußwechsel schußweite schußwunde schußwunden selbstbewußt
