@@ -52,19 +52,66 @@ internal object Inflections {
         }
     }
 
+    /**
+     * The endings that make one word out of another (#679), after the list
+     * the reporter linked: nouns (*happiness*, *government*, *creation*,
+     * *friendship* aside), verbs (*soften*, *realize*, *simplify*) and
+     * adjectives (*hopeful*, *famous*, *active*, *historic*, *biggest*).
+     *
+     * Left out are the ones English also writes as words, since a word typed
+     * after another is far likelier than an ending: `able` (*not able*),
+     * `less` (*care less*), `or`, `ate`, `ant`, `ice`, `ship`, `hood`, `ward`
+     * and `er`.
+     */
+    val DERIVED_ENDINGS: Set<String> = hashSetOf(
+        // Nouns.
+        "ness", "ment", "ments", "ity", "ities", "ion", "ions", "ation", "ations", "ition", "tion", "tions",
+        "sion", "sions", "ance", "ances", "ence", "ences", "ancy", "ency", "ism", "isms", "ist", "ists", "ian", "ians",
+        "ization", "isation", "ogy", "ers", "ery",
+        // Verbs.
+        "en", "ize", "ise", "izes", "ises", "ized", "ised", "izing", "ising", "ify", "ifies", "ified", "fy",
+        // Adjectives.
+        "al", "ial", "ible", "ent", "est", "ier", "iest", "ful", "ic", "ical", "ically", "istic", "ive",
+        "ous", "ious", "ish", "ings", "ingly",
+    )
+
     /** The endings [withEnding] puts on a word, on their own after a space. */
-    val JOINED_ENDINGS: Set<String> = setOf("d", "ed", "es", "ing", "ly")
+    val JOINED_ENDINGS: Set<String> = hashSetOf("d", "ed", "es", "ing", "ly") + DERIVED_ENDINGS
 
     /**
      * [stem] with [ending], one of [JOINED_ENDINGS], on it as English spells
      * the two together, or null when [ending] is not [stem]'s own: `love d`
-     * is *loved*, `run ing` *running*, `happy ly` *happily* (#679). [count]
-     * is as in [takesEnding].
+     * is *loved*, `run ing` *running*, `happy ly` *happily*, `happy ness`
+     * *happiness* (#679). [count] is as in [takesEnding].
      */
     fun withEnding(stem: String, ending: String, count: (String) -> Int): String? = when (ending) {
         "ing" -> participleOf(stem, count)
         "ly" -> adverbOf(stem, count)
+        in DERIVED_ENDINGS -> derivedForm(stem, ending, count)
         else -> (stem + ending).takeIf { takesEnding(stem, ending, count) }
+    }
+
+    /**
+     * [stem] with one of [DERIVED_ENDINGS] on it, spelled the ways English
+     * joins the two: as they stand (*government*), the silent `e` dropped
+     * before a vowel (*creation*, *famous*), a `y` after a consonant turned
+     * to `i` (*happiness*, *beautiful*), or a short word's last consonant
+     * doubled (*biggest*). Of those, the commonest the list holds as
+     * [stem]'s own form ([isOwnForm]); null when it holds none.
+     *
+     * The list is what says the word exists, so a stem the ending does not
+     * belong to (`hop ful`) finds nothing.
+     */
+    private fun derivedForm(stem: String, ending: String, count: (String) -> Int): String? {
+        if (stem.length < MIN_STEM || !lettersOnly(stem) || stem.none { it in VOWELS }) return null
+        val last = stem.last()
+        val vowelFirst = ending[0] in PLAIN_VOWELS
+        val forms = LinkedHashSet<String>(4)
+        forms += stem + ending
+        if (vowelFirst && last == 'e') forms += stem.dropLast(1) + ending
+        if (endsConsonantY(stem) && ending[0] != 'i') forms += stem.dropLast(1) + "i" + ending
+        if (vowelFirst && mustDouble(stem)) forms += stem + last + ending
+        return forms.filter { isOwnForm(stem, it, ending, count) }.maxByOrNull(count)
     }
 
     /**
@@ -218,6 +265,11 @@ internal object Inflections {
     val WRITTEN_ENDINGS: Set<String> = hashSetOf(
         "s", "d", "ed", "es", "ers", "est", "ing", "ings", "ly", "ful", "ness", "ment", "ments", "ous", "ity",
         "ation", "ations", "ance", "ence",
+        // The rest of the list the reporter linked, less the words (#679).
+        "ities", "ition", "tion", "tions", "sion", "sions", "ances", "ences", "ancy", "ency", "ism", "isms",
+        "ist", "ists", "ian", "ians", "ization", "isation", "ogy", "ize", "izes", "ized", "izing", "ises",
+        "ised", "ising", "ify", "ifies", "ified", "ible", "ial", "ical", "ically", "istic", "ious", "ier", "iest",
+        "ingly",
     )
 
     /**

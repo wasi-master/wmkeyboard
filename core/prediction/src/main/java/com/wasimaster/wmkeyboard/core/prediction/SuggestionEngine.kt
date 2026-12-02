@@ -3841,6 +3841,9 @@ class SuggestionEngine(
         /** Language id of bundled English, the only special-cased secondary. */
         private const val EN = "en"
 
+        /** German, whose word-making endings join like English's (#679). */
+        private const val DE = "de"
+
         /** How many suffixed forms of a whole Klingon word the strip is offered. */
         private const val KLINGON_SUFFIX_OFFERS = 3
 
@@ -5778,8 +5781,8 @@ class SuggestionEngine(
      * the joined word must be reasonably common and beat the rarer part by a
      * clear margin, so "a" + "nd" doesn't offer "and" on every stumble.
      * An ending left off before the space has rules of its own: `s` below,
-     * and `d`, `ed`, `es`, `ing` and `ly` in [endingLeftOff] once nothing
-     * else joins.
+     * and the rest of English's in [endingLeftOff] once nothing else joins,
+     * or German's when German is being typed.
      */
     fun joinCandidate(previousWord: String?, composing: String): String? {
         val prev = previousWord?.lowered() ?: return null
@@ -5810,9 +5813,11 @@ class SuggestionEngine(
     /**
      * [prev] with [composing] back on it, when that is an English ending left
      * off before the space: the `d` of *loved*, the `ed` of *walked*, the
-     * `es` of *boxes*, the `ing` of *running*, the `ly` of *happily*
-     * ([Inflections.withEnding], #679). The last two can change the end of
-     * [prev]. Null for anything else.
+     * `es` of *boxes*, the `ing` of *running*, the `ly` of *happily*, the
+     * `ness` of *happiness* ([Inflections.withEnding], #679). Most of them can
+     * change the end of [prev]. With German the one language being typed, a
+     * German one instead: the `heit` of *Freiheit*, the `ung` of *Zeitung*
+     * ([GermanEndings]). Null for anything else.
      *
      * Only where English is the one language being typed. `es` is among the
      * commonest words of Spanish and German, `ed` is Italian for *and*, and
@@ -5823,10 +5828,19 @@ class SuggestionEngine(
      * scale leave most of a full list at 1.
      */
     private fun endingLeftOff(prev: String, composing: String): String? {
-        if (composing !in Inflections.JOINED_ENDINGS || !englishEndingsJoin(composing)) return null
-        val joined = Inflections.withEnding(prev, composing, activeDictionary::frequencyOf)
-            ?: Inflections.withEnding(prev, composing, customDictionary::frequencyOf)
-        return joined?.takeUnless { it.length > JOIN_MAX_LENGTH || suppressed(it) }
+        val joined = when {
+            composing in Inflections.JOINED_ENDINGS && englishEndingsJoin(composing) ->
+                Inflections.withEnding(prev, composing, activeDictionary::frequencyOf)
+                    ?: Inflections.withEnding(prev, composing, customDictionary::frequencyOf)
+            // German keeps its nouns' capitals, which the lists key in small letters.
+            composing in GermanEndings.ENDINGS && germanEndingsJoin(composing) ->
+                (
+                    GermanEndings.withEnding(prev, composing, activeDictionary::frequencyOf)
+                        ?: GermanEndings.withEnding(prev, composing, customDictionary::frequencyOf)
+                    )?.let(::displayOf)
+            else -> null
+        }
+        return joined?.takeUnless { it.length > JOIN_MAX_LENGTH || suppressed(it.lowercase()) }
     }
 
     /**
@@ -5843,7 +5857,8 @@ class SuggestionEngine(
     fun finishesWord(pick: String, rest: String): Boolean {
         val head = pick.lowered()
         val ending = rest.lowered()
-        if (ending !in Inflections.WRITTEN_ENDINGS || !englishEndingsJoin(ending)) return false
+        val english = ending in Inflections.WRITTEN_ENDINGS && englishEndingsJoin(ending)
+        if (!english && !(ending in GermanEndings.ENDINGS && germanEndingsJoin(ending))) return false
         val word = head + ending
         if (head.length < 2 || word.length > JOIN_MAX_LENGTH || !head.all(WordContext::isWordChar)) return false
         if (suppressed(word)) return false
@@ -5856,10 +5871,17 @@ class SuggestionEngine(
      * Whether [ending] can be read as an English ending here: English is the
      * one language being typed, and [ending] is no word or name of the user's.
      */
-    private fun englishEndingsJoin(ending: String): Boolean =
-        baseLanguage(primaryLanguageId) == EN && phoneticSecondaries.isEmpty() &&
-            secondaryDictionaries.all { baseLanguage(it.langId) == EN } &&
-            !userLexicon.isAddedByHand(ending) && !systemDictionary.contains(ending) && !contacts.contains(ending)
+    private fun englishEndingsJoin(ending: String): Boolean = onlyLanguageIs(EN) && endingIsNoWordOfTheUser(ending)
+
+    /** [englishEndingsJoin] for German's endings ([GermanEndings]). */
+    private fun germanEndingsJoin(ending: String): Boolean = onlyLanguageIs(DE) && endingIsNoWordOfTheUser(ending)
+
+    private fun onlyLanguageIs(language: String): Boolean =
+        baseLanguage(primaryLanguageId) == language && phoneticSecondaries.isEmpty() &&
+            secondaryDictionaries.all { baseLanguage(it.langId) == language }
+
+    private fun endingIsNoWordOfTheUser(ending: String): Boolean =
+        !userLexicon.isAddedByHand(ending) && !systemDictionary.contains(ending) && !contacts.contains(ending)
 
     /**
      * [joinCandidate] across a space that took the place of a letter (#1107):
