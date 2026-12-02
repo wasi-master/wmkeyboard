@@ -11176,11 +11176,13 @@ data class GestureSettings(
     val learnSwipeStyle: Boolean = true,
     /**
      * How many ways of drawing one word [learnSwipeStyle] keeps apart
-     * (#326). Three is what the store always kept; the ceiling is high on
-     * purpose, so a user can let it grow and see in a backup how many a hand
-     * really uses before the default is revisited. Lowering it hides the
-     * least-used extras from the decoder at once and drops them only when the
-     * word next learns a new way. Range [GlideShapesPerWordRange].
+     * (#326). Five by default; the store always kept three before. Never
+     * written until the slider moves, so a user who left it alone gets the
+     * new default with nothing to migrate. The ceiling is high on purpose,
+     * so a user can let it grow and see in a backup how many a hand really
+     * uses. Lowering it hides the least-used extras from the decoder at once
+     * and drops them only when the word next learns a new way. Range
+     * [GlideShapesPerWordRange].
      */
     val shapesPerWord: Int = GlideShapeStore.DEFAULT_SHAPES_PER_WORD,
     val shapeSeeding: Boolean = false,
@@ -24201,7 +24203,7 @@ class SettingsRepository(private val context: Context) {
      * repository never has to model a shape store's internals. Bounded without
      * a cap of its own: the shapes file is the big one, and it holds at most
      * `GlideShapeStore.MAX_WORDS` words of a few hundred bytes each at the
-     * default three shapes a word, about 2 KB at the most a user can ask for.
+     * default five shapes a word, about 2 KB at the most a user can ask for.
      */
     private fun swipeSection(): JsonElement? {
         val parts = SWIPE_SECTION_KEYS.mapNotNull { (key, path) ->

@@ -69,7 +69,7 @@ class GlideShapeSample(val layoutKey: Long, val shape: ByteArray)
  * **Accept and reject counts per shape.** A settle finds the nearest stored
  * shape of the word: within [MERGE_RADIUS] it blends in and counts an
  * acceptance, further off it is a new way of drawing the word and is added,
- * up to the user's limit ([setShapesPerWord], three unless they moved it),
+ * up to the user's limit ([setShapesPerWord], five unless they moved it),
  * the least-accepted making room. A glide the user undoes or replaces marks
  * the shape that matched it rejected, and a shape rejected as often as
  * accepted goes.
@@ -734,8 +734,13 @@ class GlideShapeStore(private val storageFile: File?) {
         /** Words kept across every layout; the longest untouched goes first. */
         const val MAX_WORDS = 10000
 
-        /** Ways of drawing one word that are kept apart, unless the user sets another number. */
-        const val DEFAULT_SHAPES_PER_WORD = 3
+        /**
+         * Ways of drawing one word that are kept apart, unless the user sets
+         * another number. Five since #326 (three before): a hand that draws a
+         * word a fourth way no longer pushes out one it still uses. Nothing is
+         * migrated: the setting is stored only once the user moves it.
+         */
+        const val DEFAULT_SHAPES_PER_WORD = 5
 
         /**
          * Most ways of drawing one word the user can ask to keep (#326). Set

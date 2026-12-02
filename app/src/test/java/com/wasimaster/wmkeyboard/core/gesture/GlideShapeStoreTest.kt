@@ -50,10 +50,15 @@ class GlideShapeStoreTest {
         // Forty units is four key widths off: another shape.
         store.learn(GlideShapeSample(layout, near(base, 40)), "hello")
         assertEquals(2, store.countFor("hello"))
-        // And a fourth distinct shape replaces the least accepted.
-        store.learn(GlideShapeSample(layout, near(base, 80)), "hello")
-        store.learn(GlideShapeSample(layout, near(base, -60)), "hello")
+        // Past the limit, a new distinct shape replaces the least accepted.
+        for (away in listOf(80, -60, -100, 110)) store.learn(GlideShapeSample(layout, near(base, away)), "hello")
         assertEquals(GlideShapeStore.DEFAULT_SHAPES_PER_WORD, store.countFor("hello"))
+    }
+
+    @Test
+    fun `five ways of drawing a word are kept unless the user moves the slider`() {
+        // #326: three before, which pushed out a way the hand still used.
+        assertEquals(5, GlideShapeStore.DEFAULT_SHAPES_PER_WORD)
     }
 
     @Test
