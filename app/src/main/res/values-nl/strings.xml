@@ -11999,7 +11999,6 @@
     <string name="tooldetail_gif_favourites_offline_info">De kopieën worden gedownload wanneer je een favoriet toevoegt of Favorieten opent, en alleen via een verbinding die gegevensbesparing toestaat. Schakel dit uit om de kopieën te verwijderen. Je favorieten blijven bewaard.</string>
     <string name="tooldetail_gif_favourites_offline_subtitle">Sla een kopie op van elke favoriet, zodat deze wordt weergegeven en verzonden zonder verbinding</string>
     <string name="tooldetail_gif_favourites_offline_title">Favorieten op de telefoon bewaren</string>
-    <string name="tooldetail_gif_recent_info">De lijst bewaart de laatste 48 GIF\'s en blijft op de telefoon staan. Incognito voegt niets toe aan de lijst. Schakel dit uit om de lijst te verwijderen.</string>
     <string name="tooldetail_gif_recent_subtitle">Toon een \'Recent\'-chip met de GIF\'s die je als laatste hebt verstuurd</string>
     <string name="tooldetail_gif_recent_title">Recente GIF\'s</string>
     <string name="tooldetail_grammar_category_all_summary">Elk type</string>

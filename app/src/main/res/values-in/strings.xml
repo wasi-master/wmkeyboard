@@ -11997,7 +11997,6 @@
     <string name="tooldetail_gif_favourites_offline_info">Salinan diunduh saat Anda menambahkan favorit atau membuka Favorit, dan hanya pada koneksi yang diizinkan oleh penghematan data. Matikan ini untuk menghapus salinan. Favorit Anda akan tetap ada.</string>
     <string name="tooldetail_gif_favourites_offline_subtitle">Simpan salinan setiap favorit agar dapat ditampilkan dan dikirim tanpa koneksi</string>
     <string name="tooldetail_gif_favourites_offline_title">Simpan favorit di ponsel</string>
-    <string name="tooldetail_gif_recent_info">Daftar ini menyimpan 48 GIF terakhir dan tetap ada di ponsel. Mode penyamaran tidak menambahkannya. Matikan ini untuk menghapus daftar.</string>
     <string name="tooldetail_gif_recent_subtitle">Tampilkan chip Terbaru dengan GIF yang terakhir Anda kirim</string>
     <string name="tooldetail_gif_recent_title">GIF Terbaru</string>
     <string name="tooldetail_grammar_category_all_summary">Semua jenis</string>

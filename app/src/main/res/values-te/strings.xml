@@ -12006,7 +12006,6 @@
     <string name="tooldetail_gif_favourites_offline_info">మీరు ఫేవరెట్‌ను జోడించినప్పుడు లేదా ఫేవరెట్‌లను తెరిచినప్పుడు కాపీలు డౌన్‌లోడ్ అవుతాయి, అది కూడా డేటా సేవింగ్ అనుమతించే కనెక్షన్‌లో మాత్రమే. కాపీలను తొలగించడానికి దీన్ని ఆఫ్ చేయండి. మీ ఫేవరెట్‌లు అలాగే ఉంటాయి.</string>
     <string name="tooldetail_gif_favourites_offline_subtitle">ప్రతి ఫేవరెట్ కాపీని సేవ్ చేయండి, తద్వారా కనెక్షన్ లేకపోయినా అది కనిపిస్తుంది మరియు పంపబడుతుంది</string>
     <string name="tooldetail_gif_favourites_offline_title">ఇష్టమైన వాటిని ఫోన్‌లో ఉంచండి</string>
-    <string name="tooldetail_gif_recent_info">ఈ జాబితా చివరి 48 GIFలను ఉంచుతుంది మరియు ఫోన్‌లోనే ఉంటుంది. ఇంకాగ్నిటో దీనికి జోడించదు. జాబితాను తొలగించడానికి దీన్ని ఆఫ్ చేయండి.</string>
     <string name="tooldetail_gif_recent_subtitle">మీరు చివరిగా పంపిన GIFలతో కూడిన రీసెంట్ చిప్‌ను చూపండి</string>
     <string name="tooldetail_gif_recent_title">ఇటీవలి GIFలు</string>
     <string name="tooldetail_grammar_category_all_summary">ప్రతి రకం</string>

@@ -12007,7 +12007,6 @@
     <string name="tooldetail_gif_favourites_offline_info">Kopije se preuzimaju kada dodate favorit ili otvorite Favorite, i to samo na vezi koja dopušta uštedu podataka. Isključite ovo za brisanje kopija. Vaši favoriti ostaju.</string>
     <string name="tooldetail_gif_favourites_offline_subtitle">Spremite kopiju svakog favorita, kako bi se prikazivao i slao bez internetske veze</string>
     <string name="tooldetail_gif_favourites_offline_title">Zadrži favorite na telefonu</string>
-    <string name="tooldetail_gif_recent_info">Popis zadržava posljednjih 48 GIF-ova i ostaje na telefonu. Anonimni način rada ne dodaje GIF-ove u njega. Isključite ovo za brisanje popisa.</string>
     <string name="tooldetail_gif_recent_subtitle">Prikaži oznaku Nedavno s GIF-ovima koje ste zadnje poslali</string>
     <string name="tooldetail_gif_recent_title">Nedavni GIF-ovi</string>
     <string name="tooldetail_grammar_category_all_summary">Sve vrste</string>

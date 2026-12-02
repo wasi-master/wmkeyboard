@@ -12000,7 +12000,6 @@
     <string name="tooldetail_gif_favourites_offline_info">Kopiene lastes ned når du legger til en favoritt eller åpner Favoritter, og kun på en tilkobling som datalagring tillater. Slå av dette for å slette kopiene. Favorittene dine forblir.</string>
     <string name="tooldetail_gif_favourites_offline_subtitle">Lagre en kopi av hver favoritt, slik at den vises og sendes uten tilkobling</string>
     <string name="tooldetail_gif_favourites_offline_title">Behold favoritter på telefonen</string>
-    <string name="tooldetail_gif_recent_info">Listen beholder de siste 48 GIF-ene og forblir på telefonen. Inkognito legger ikke til i den. Slå av dette for å slette listen.</string>
     <string name="tooldetail_gif_recent_subtitle">Vis en nylig-brikke med GIF-ene du sendte sist</string>
     <string name="tooldetail_gif_recent_title">Nylige GIF-er</string>
     <string name="tooldetail_grammar_category_all_summary">Alle typer</string>

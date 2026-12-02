@@ -12003,7 +12003,6 @@
     <string name="tooldetail_gif_favourites_offline_info">Kopijas tiek lejupielādētas, kad pievienojat izlasi vai atverat Izlasi, un tikai tad, ja savienojums atļauj datu taupīšanu. Izslēdziet šo, lai izdzēstu kopijas. Jūsu izlase paliks.</string>
     <string name="tooldetail_gif_favourites_offline_subtitle">Saglabājiet katra izlases vienuma kopiju, lai tas tiktu rādīts un nosūtīts bez savienojuma</string>
     <string name="tooldetail_gif_favourites_offline_title">Saglabāt izlasi tālrunī</string>
-    <string name="tooldetail_gif_recent_info">Sarakstā tiek saglabāti pēdējie 48 GIF attēli, un tie paliek tālrunī. Inkognito režīms tos nepievieno. Izslēdziet šo, lai izdzēstu sarakstu.</string>
     <string name="tooldetail_gif_recent_subtitle">Rādīt neseno GIF failu sadaļu ar pēdējiem nosūtītajiem GIF</string>
     <string name="tooldetail_gif_recent_title">Nesenie GIF</string>
     <string name="tooldetail_grammar_category_all_summary">Visa veida</string>

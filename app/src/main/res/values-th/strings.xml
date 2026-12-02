@@ -11992,7 +11992,6 @@
     <string name="tooldetail_gif_favourites_offline_info">สำเนาจะดาวน์โหลดเมื่อคุณเพิ่มรายการโปรดหรือเปิดรายการโปรด และเฉพาะเมื่อมีการเชื่อมต่อที่อนุญาตให้ประหยัดข้อมูลเท่านั้น ปิดการตั้งค่านี้เพื่อลบสำเนา รายการโปรดของคุณจะยังคงอยู่</string>
     <string name="tooldetail_gif_favourites_offline_subtitle">บันทึกสำเนาของรายการโปรดแต่ละรายการ เพื่อให้แสดงและส่งได้โดยไม่ต้องเชื่อมต่ออินเทอร์เน็ต</string>
     <string name="tooldetail_gif_favourites_offline_title">เก็บรายการโปรดไว้ในโทรศัพท์</string>
-    <string name="tooldetail_gif_recent_info">รายการจะเก็บ GIF ล่าสุด 48 รายการไว้บนโทรศัพท์ โหมดไม่ระบุตัวตนจะไม่เพิ่มรายการลงในนี้ ปิดการตั้งค่านี้เพื่อลบรายการ</string>
     <string name="tooldetail_gif_recent_subtitle">แสดงชิปรายการล่าสุดพร้อมกับ GIF ที่คุณส่งไปเมื่อสักครู่</string>
     <string name="tooldetail_gif_recent_title">GIF ล่าสุด</string>
     <string name="tooldetail_grammar_category_all_summary">ทุกประเภท</string>

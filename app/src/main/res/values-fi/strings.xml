@@ -11989,7 +11989,6 @@
     <string name="tooldetail_gif_favourites_offline_info">Kopiot ladataan, kun lisäät suosikin tai avaat Suosikit, ja vain yhteydellä, joka sallii tiedonsäästön. Kytke tämä pois päältä poistaaksesi kopiot. Suosikkisi säilyvät.</string>
     <string name="tooldetail_gif_favourites_offline_subtitle">Tallenna kopio jokaisesta suosikista, jotta se näkyy ja lähettää ilman yhteyttä</string>
     <string name="tooldetail_gif_favourites_offline_title">Pidä suosikit puhelimessa</string>
-    <string name="tooldetail_gif_recent_info">Luettelo säilyttää 48 viimeisintä GIF-kuvaa ja pysyy puhelimessa. Incognito-tila ei lisää niitä listaan. Kytke tämä pois päältä poistaaksesi luettelon.</string>
     <string name="tooldetail_gif_recent_subtitle">Näytä Viimeisimmät-valinta viimeksi lähettämiesi GIF-kuvien kanssa</string>
     <string name="tooldetail_gif_recent_title">Viimeisimmät GIF-kuvat</string>
     <string name="tooldetail_grammar_category_all_summary">Kaikenlaiset</string>

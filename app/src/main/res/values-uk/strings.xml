@@ -12003,7 +12003,6 @@
     <string name="tooldetail_gif_favourites_offline_info">Копії завантажуються, коли ви додаєте вибране або відкриваєте «Вибране», і лише за умови підключення, яке дозволяє збереження даних. Вимкніть це, щоб видалити копії. Ваше вибране залишиться.</string>
     <string name="tooldetail_gif_favourites_offline_subtitle">Збережіть копію кожного вибраного елемента, щоб він відображався та надсилався без підключення до мережі</string>
     <string name="tooldetail_gif_favourites_offline_title">Зберігати вибране на телефоні</string>
-    <string name="tooldetail_gif_recent_info">Список зберігає останні 48 GIF-файлів і залишається на телефоні. Режим інкогніто не додає їх до списку. Вимкніть це, щоб видалити список.</string>
     <string name="tooldetail_gif_recent_subtitle">Показувати чіп «Нещодавні» з GIF-файлами, які ви надіслали останніми</string>
     <string name="tooldetail_gif_recent_title">Нещодавні GIF</string>
     <string name="tooldetail_grammar_category_all_summary">Усі типи</string>

@@ -11992,7 +11992,6 @@
     <string name="tooldetail_gif_favourites_offline_info">Le copie vengono scaricate quando aggiungi un preferito o apri i Preferiti, e solo su una connessione consentita dal risparmio dati. Disattiva questa opzione per eliminare le copie. I tuoi preferiti rimarranno.</string>
     <string name="tooldetail_gif_favourites_offline_subtitle">Salva una copia di ogni preferito, così che venga visualizzato e inviato senza una connessione</string>
     <string name="tooldetail_gif_favourites_offline_title">Mantieni i preferiti sul telefono</string>
-    <string name="tooldetail_gif_recent_info">L\'elenco conserva le ultime 48 GIF e rimane sul telefono. La modalità in incognito non le aggiunge. Disattiva questa opzione per eliminare l\'elenco.</string>
     <string name="tooldetail_gif_recent_subtitle">Mostra un chip Recenti con le GIF inviate per ultime</string>
     <string name="tooldetail_gif_recent_title">GIF recenti</string>
     <string name="tooldetail_grammar_category_all_summary">Ogni tipo</string>

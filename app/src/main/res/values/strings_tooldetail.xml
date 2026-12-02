@@ -799,7 +799,8 @@
     <string name="tooldetail_gif_collections_info">Long-press a GIF and choose Add to favourites. A Favourites chip then leads the category chips. Long-press it again to remove it.</string>
     <string name="tooldetail_gif_recent_title">Recent GIFs</string>
     <string name="tooldetail_gif_recent_subtitle">Show a Recent chip with the GIFs you sent last</string>
-    <string name="tooldetail_gif_recent_info">The list keeps the last 48 GIFs and stays on the phone. Incognito does not add to it. Turn this off to delete the list.</string>
+    <!-- "Back up with Android" is the name of a setting under Data, Backup & restore. -->
+    <string name="tooldetail_gif_recent_info">The list keeps the last 48 GIFs on this phone. The app\'s own backups and sync leave it out, but Android\'s backup takes it along if you turned on Back up with Android. Incognito does not add to it. Turn this off to delete the list.</string>
     <string name="tooldetail_gif_favourites_offline_title">Keep favourites on the phone</string>
     <string name="tooldetail_gif_favourites_offline_subtitle">Save a copy of each favourite, so it shows and sends without a connection</string>
     <string name="tooldetail_gif_favourites_offline_info">The copies download when you add a favourite or open Favourites, and only on a connection that data saving allows. Turn this off to delete the copies. Your favourites stay.</string>

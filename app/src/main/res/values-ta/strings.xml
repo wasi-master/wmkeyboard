@@ -11998,7 +11998,6 @@
     <string name="tooldetail_gif_favourites_offline_info">நீங்கள் பிடித்தவற்றில் சேர்க்கும்போது அல்லது பிடித்தவற்றைத் திறக்கும்போது பிரதிகள் பதிவிறக்கப்படும், மேலும் தரவுச் சேமிப்பு அனுமதிக்கும் இணைப்பில் மட்டுமே இது நடக்கும். பிரதிகளை நீக்க இதை அணைக்கவும். உங்கள் பிடித்தவை அப்படியே இருக்கும்.</string>
     <string name="tooldetail_gif_favourites_offline_subtitle">ஒவ்வொரு விருப்பமானவற்றின் நகலைச் சேமிக்கவும், இதன் மூலம் இணைய இணைப்பு இல்லாமலும் அது காட்டப்படும் மற்றும் அனுப்பப்படும்</string>
     <string name="tooldetail_gif_favourites_offline_title">பிடித்தவற்றை மொபைலில் வைத்திருங்கள்</string>
-    <string name="tooldetail_gif_recent_info">இந்த பட்டியல் கடைசி 48 GIF-களை வைத்திருக்கும் மற்றும் தொலைபேசியிலேயே இருக்கும். இன்காக்னிட்டோ பயன்முறை இதில் சேர்க்காது. பட்டியலை நீக்க இதை அணைக்கவும்.</string>
     <string name="tooldetail_gif_recent_subtitle">நீங்கள் கடைசியாக அனுப்பிய GIF-களைக் கொண்ட \'சமீபத்திய\' சிப்பைக் காட்டு</string>
     <string name="tooldetail_gif_recent_title">சமீபத்திய GIF-கள்</string>
     <string name="tooldetail_grammar_category_all_summary">அனைத்து வகைகள்</string>

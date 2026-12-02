@@ -12007,7 +12007,6 @@
     <string name="tooldetail_gif_favourites_offline_info">نسخه‌ها زمانی دانلود می‌شوند که یک مورد دلخواه اضافه کنید یا «موارد دلخواه» را باز کنید، و فقط در اتصالی که ذخیره داده اجازه می‌دهد. این گزینه را خاموش کنید تا نسخه‌ها حذف شوند. موارد دلخواه شما باقی می‌مانند.</string>
     <string name="tooldetail_gif_favourites_offline_subtitle">یک نسخه از هر مورد دلخواه ذخیره کنید تا بدون اتصال به اینترنت نمایش داده و ارسال شود</string>
     <string name="tooldetail_gif_favourites_offline_title">نگهداری موارد دلخواه روی گوشی</string>
-    <string name="tooldetail_gif_recent_info">این فهرست آخرین ۴۸ گیف (GIF) استفاده‌شده را در گوشی نگه می‌دارد. حالت ناشناس (Incognito) چیزی به این فهرست اضافه نمی‌کند. برای حذف فهرست، این گزینه را خاموش کنید.</string>
     <string name="tooldetail_gif_recent_subtitle">نمایش یک تراشه «اخیر» با گیف‌هایی که اخیراً ارسال کرده‌اید</string>
     <string name="tooldetail_gif_recent_title">گیف‌های اخیر</string>
     <string name="tooldetail_grammar_category_all_summary">همه انواع</string>

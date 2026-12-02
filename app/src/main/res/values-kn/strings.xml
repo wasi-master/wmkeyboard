@@ -12016,7 +12016,6 @@
     <string name="tooldetail_gif_favourites_offline_info">ನೀವು ಮೆಚ್ಚಿನವುಗಳನ್ನು ಸೇರಿಸಿದಾಗ ಅಥವಾ ಮೆಚ್ಚಿನವುಗಳನ್ನು ತೆರೆದಾಗ, ಮತ್ತು ಡೇಟಾ ಉಳಿತಾಯವನ್ನು ಅನುಮತಿಸುವ ಸಂಪರ್ಕದಲ್ಲಿ ಮಾತ್ರ ಪ್ರತಿಗಳು ಡೌನ್‌ಲೋಡ್ ಆಗುತ್ತವೆ. ಪ್ರತಿಗಳನ್ನು ಅಳಿಸಲು ಇದನ್ನು ಆಫ್ ಮಾಡಿ. ನಿಮ್ಮ ಮೆಚ್ಚಿನವುಗಳು ಉಳಿಯುತ್ತವೆ.</string>
     <string name="tooldetail_gif_favourites_offline_subtitle">ಪ್ರತಿಯೊಂದು ಮೆಚ್ಚಿನದರ ಪ್ರತಿಯನ್ನು ಉಳಿಸಿ, ಇದರಿಂದ ಅದು ಸಂಪರ್ಕವಿಲ್ಲದೆಯೂ ತೋರಿಸುತ್ತದೆ ಮತ್ತು ಕಳುಹಿಸುತ್ತದೆ</string>
     <string name="tooldetail_gif_favourites_offline_title">ನೆಚ್ಚಿನವುಗಳನ್ನು ಫೋನ್‌ನಲ್ಲಿ ಇರಿಸಿ</string>
-    <string name="tooldetail_gif_recent_info">ಪಟ್ಟಿಯು ಕೊನೆಯ 48 GIFಗಳನ್ನು ಇರಿಸುತ್ತದೆ ಮತ್ತು ಫೋನ್‌ನಲ್ಲಿ ಉಳಿಯುತ್ತದೆ. ಇನ್‌ಕಾಗ್ನಿಟೊ ಅದನ್ನು ಸೇರಿಸುವುದಿಲ್ಲ. ಪಟ್ಟಿಯನ್ನು ಅಳಿಸಲು ಇದನ್ನು ಆಫ್ ಮಾಡಿ.</string>
     <string name="tooldetail_gif_recent_subtitle">ನೀವು ಕೊನೆಯದಾಗಿ ಕಳುಹಿಸಿದ GIF ಗಳೊಂದಿಗೆ ಇತ್ತೀಚಿನ ಚಿಪ್ ಅನ್ನು ತೋರಿಸಿ</string>
     <string name="tooldetail_gif_recent_title">ಇತ್ತೀಚಿನ GIFಗಳು</string>
     <string name="tooldetail_grammar_category_all_summary">ಎಲ್ಲಾ ವಿಧಗಳು</string>

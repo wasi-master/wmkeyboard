@@ -12000,7 +12000,6 @@
     <string name="tooldetail_gif_favourites_offline_info">Copiile se descarcă atunci când adăugați un favorit sau deschideți Favorite, și doar pe o conexiune care permite salvarea datelor. Dezactivați acest lucru pentru a șterge copiile. Favoritele dvs. rămân.</string>
     <string name="tooldetail_gif_favourites_offline_subtitle">Salvează o copie a fiecărui favorit, astfel încât să se afișeze și să se trimită fără conexiune</string>
     <string name="tooldetail_gif_favourites_offline_title">Păstrează favoritele pe telefon</string>
-    <string name="tooldetail_gif_recent_info">Lista păstrează ultimele 48 de GIF-uri și rămâne pe telefon. Modul incognito nu adaugă nimic la aceasta. Dezactivează pentru a șterge lista.</string>
     <string name="tooldetail_gif_recent_subtitle">Afișați un cip Recent cu GIF-urile trimise ultima dată</string>
     <string name="tooldetail_gif_recent_title">GIF-uri recente</string>
     <string name="tooldetail_grammar_category_all_summary">Toate tipurile</string>

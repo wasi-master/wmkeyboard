@@ -11997,7 +11997,6 @@
     <string name="tooldetail_gif_favourites_offline_info">As cópias são baixadas quando você adiciona um favorito ou abre os Favoritos, e apenas em uma conexão que a economia de dados permita. Desative isso para excluir as cópias. Seus favoritos permanecem.</string>
     <string name="tooldetail_gif_favourites_offline_subtitle">Salve uma cópia de cada favorito, para que ele seja exibido e enviado sem conexão</string>
     <string name="tooldetail_gif_favourites_offline_title">Manter favoritos no telefone</string>
-    <string name="tooldetail_gif_recent_info">A lista mantém os últimos 48 GIFs e permanece no telefone. O modo anônimo não adiciona a ela. Desative isso para excluir a lista.</string>
     <string name="tooldetail_gif_recent_subtitle">Mostrar um chip Recente com os GIFs que você enviou por último</string>
     <string name="tooldetail_gif_recent_title">GIFs recentes</string>
     <string name="tooldetail_grammar_category_all_summary">Todos os tipos</string>

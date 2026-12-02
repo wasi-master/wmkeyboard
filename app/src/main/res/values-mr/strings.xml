@@ -12002,7 +12002,6 @@
     <string name="tooldetail_gif_favourites_offline_info">जेव्हा तुम्ही एखादी गोष्ट आवडीमध्ये जोडता किंवा \'फेव्हरेट\' उघडता, तेव्हा त्याच्या प्रती डाउनलोड होतात, आणि त्या फक्त डेटा सेव्हिंगला परवानगी असलेल्या कनेक्शनवरच होतात. या प्रती हटवण्यासाठी हे बंद करा. तुमची आवडीची यादी तशीच राहील.</string>
     <string name="tooldetail_gif_favourites_offline_subtitle">प्रत्येक आवडीची एक प्रत सेव्ह करा, जेणेकरून ती कनेक्शनशिवाय दिसेल आणि पाठवता येईल</string>
     <string name="tooldetail_gif_favourites_offline_title">पसंतीचे आयटम फोनवर ठेवा</string>
-    <string name="tooldetail_gif_recent_info">ही यादी शेवटचे ४८ GIF ठेवते आणि फोनवर राहते. इनकोग्निटो मोड यात भर घालत नाही. यादी हटवण्यासाठी हे बंद करा.</string>
     <string name="tooldetail_gif_recent_subtitle">तुम्ही शेवटचे पाठवलेले GIF सह अलीकडील चिप दर्शवा</string>
     <string name="tooldetail_gif_recent_title">अलीकडील GIFs</string>
     <string name="tooldetail_grammar_category_all_summary">प्रत्येक प्रकार</string>

@@ -11999,7 +11999,6 @@
     <string name="tooldetail_gif_favourites_offline_info">Die Kopien werden heruntergeladen, wenn Sie einen Favoriten hinzufügen oder die Favoriten öffnen, und nur bei einer Verbindung, die Datenspeicherung erlaubt. Deaktivieren Sie dies, um die Kopien zu löschen. Ihre Favoriten bleiben erhalten.</string>
     <string name="tooldetail_gif_favourites_offline_subtitle">Speichern Sie eine Kopie jedes Favoriten, damit er auch ohne Verbindung angezeigt und gesendet werden kann</string>
     <string name="tooldetail_gif_favourites_offline_title">Favoriten auf dem Telefon behalten</string>
-    <string name="tooldetail_gif_recent_info">Die Liste speichert die letzten 48 GIFs und bleibt auf dem Gerät. Inkognito-Modus wird nicht hinzugefügt. Deaktivieren Sie dies, um die Liste zu löschen.</string>
     <string name="tooldetail_gif_recent_subtitle">Zeige einen „Zuletzt“-Chip mit den GIFs, die du zuletzt gesendet hast</string>
     <string name="tooldetail_gif_recent_title">Kürzliche GIFs</string>
     <string name="tooldetail_grammar_category_all_summary">Jede Art</string>

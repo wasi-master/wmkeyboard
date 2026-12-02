@@ -11999,7 +11999,6 @@
     <string name="tooldetail_gif_favourites_offline_info">Kopijos atsisiunčiamos, kai pridedate prie mėgstamiausių arba atidarote „Mėgstamiausius“, ir tik esant ryšiui, kurį leidžia duomenų taupymo režimas. Išjunkite tai, kad ištrintumėte kopijas. Jūsų mėgstamiausi išliks.</string>
     <string name="tooldetail_gif_favourites_offline_subtitle">Išsaugokite kiekvieno mėgstamiausio kopiją, kad jis būtų rodomas ir siunčiamas be ryšio</string>
     <string name="tooldetail_gif_favourites_offline_title">Išsaugoti mėgstamiausius telefone</string>
-    <string name="tooldetail_gif_recent_info">Sąraše saugomi paskutiniai 48 GIF failai, kurie lieka telefone. „Incognito“ režimas jų neprideda. Išjunkite šią funkciją, kad ištrintumėte sąrašą.</string>
     <string name="tooldetail_gif_recent_subtitle">Rodyti „Naujausių“ elementų juostą su GIF failais, kuriuos siuntėte paskutinius</string>
     <string name="tooldetail_gif_recent_title">Naujausi GIF</string>
     <string name="tooldetail_grammar_category_all_summary">Visų rūšių</string>

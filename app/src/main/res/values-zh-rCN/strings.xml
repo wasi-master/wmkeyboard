@@ -11986,7 +11986,6 @@
     <string name="tooldetail_gif_favourites_offline_info">当您添加收藏或打开“收藏夹”时，副本会下载，且仅在数据节省允许的连接下进行。关闭此项以删除副本。您的收藏将保留。</string>
     <string name="tooldetail_gif_favourites_offline_subtitle">保存每个收藏的副本，以便在没有连接时也能显示和发送</string>
     <string name="tooldetail_gif_favourites_offline_title">在手机上保留收藏</string>
-    <string name="tooldetail_gif_recent_info">该列表保留最近的 48 个 GIF 并存储在手机上。隐身模式不会添加到列表中。关闭此项以删除列表。</string>
     <string name="tooldetail_gif_recent_subtitle">显示一个包含您最近发送的 GIF 的“最近”标签页</string>
     <string name="tooldetail_gif_recent_title">最近的 GIF</string>
     <string name="tooldetail_grammar_category_all_summary">所有类型</string>

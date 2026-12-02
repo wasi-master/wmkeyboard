@@ -12001,7 +12001,6 @@
     <string name="tooldetail_gif_favourites_offline_info">Копията се изтеглят, когато добавите любим елемент или отворите „Любими“, и само при връзка, която позволява запазване на данни. Изключете това, за да изтриете копията. Любимите ви елементи ще останат.</string>
     <string name="tooldetail_gif_favourites_offline_subtitle">Запазете копие на всеки любим елемент, така че да се показва и изпраща без връзка</string>
     <string name="tooldetail_gif_favourites_offline_title">Запазване на любимите на телефона</string>
-    <string name="tooldetail_gif_recent_info">Списъкът съхранява последните 48 GIF файла и остава на телефона. Режимът „инкогнито“ не добавя към него. Изключете това, за да изтриете списъка.</string>
     <string name="tooldetail_gif_recent_subtitle">Показване на чип „Скорошни“ с GIF файловете, които сте изпратили последно</string>
     <string name="tooldetail_gif_recent_title">Скорошни GIF файлове</string>
     <string name="tooldetail_grammar_category_all_summary">Всички видове</string>

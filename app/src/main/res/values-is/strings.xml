@@ -11981,7 +11981,6 @@
     <string name="tooldetail_gif_favourites_offline_info">Afritin sækjast þegar þú bætir við uppáhaldi eða opnar Uppáhald, og aðeins á tengingu sem gagnasparnaður leyfir. Slökktu á þessu til að eyða afritunum. Uppáhöldin þín haldast.</string>
     <string name="tooldetail_gif_favourites_offline_subtitle">Vistaðu afrit af hverju uppáhaldi svo það birtist og sendist án nettengingar</string>
     <string name="tooldetail_gif_favourites_offline_title">Geyma eftirlæti í símanum</string>
-    <string name="tooldetail_gif_recent_info">Listinn geymir síðustu 48 GIF-myndirnar og helst í símanum. Huliðsgluggi bætir ekki við hann. Slökktu á þessu til að eyða listanum.</string>
     <string name="tooldetail_gif_recent_subtitle">Sýna nýlegar GIF-myndir sem þú sendir síðast</string>
     <string name="tooldetail_gif_recent_title">Nýleg GIF</string>
     <string name="tooldetail_grammar_category_all_summary">Allar tegundir</string>

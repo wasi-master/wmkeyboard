@@ -11992,7 +11992,6 @@
     <string name="tooldetail_gif_favourites_offline_info">A másolatok akkor töltődnek le, amikor hozzáad egy kedvencet vagy megnyitja a Kedvenceket, és csak olyan kapcsolaton, amelyet az adatmentés engedélyez. Kapcsolja ki ezt a másolatok törléséhez. A kedvencei megmaradnak.</string>
     <string name="tooldetail_gif_favourites_offline_subtitle">Mentsen el egy másolatot minden kedvencről, hogy kapcsolat nélkül is megjelenjenek és elküldhetők legyenek</string>
     <string name="tooldetail_gif_favourites_offline_title">Kedvencek megtartása a telefonon</string>
-    <string name="tooldetail_gif_recent_info">A lista megőrzi az utolsó 48 GIF-et, és a telefonon marad. Az inkognitó mód nem ad hozzá elemeket. Kapcsolja ki ezt a lista törléséhez.</string>
     <string name="tooldetail_gif_recent_subtitle">Legutóbbiak lap megjelenítése a legutóbb küldött GIF-ekkel</string>
     <string name="tooldetail_gif_recent_title">Legutóbbi GIF-ek</string>
     <string name="tooldetail_grammar_category_all_summary">Minden típus</string>

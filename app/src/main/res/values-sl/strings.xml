@@ -12006,7 +12006,6 @@
     <string name="tooldetail_gif_favourites_offline_info">Kopije se prenesejo, ko dodate priljubljeno ali odprete Priljubljene, in sicer samo ob povezavi, ki omogoča varčevanje s podatki. Izklopite to, če želite izbrisati kopije. Vaše priljubljene ostanejo.</string>
     <string name="tooldetail_gif_favourites_offline_subtitle">Shranite kopijo vsakega priljubljenega elementa, da se prikaže in pošlje brez povezave</string>
     <string name="tooldetail_gif_favourites_offline_title">Ohrani priljubljene v telefonu</string>
-    <string name="tooldetail_gif_recent_info">Seznam hrani zadnjih 48 GIF-ov in ostane v telefonu. Način brez beleženja zgodovine jih ne dodaja. Izklopite to, če želite izbrisati seznam.</string>
     <string name="tooldetail_gif_recent_subtitle">Prikaži zavihek Nedavno z GIF-i, ki ste jih poslali nazadnje</string>
     <string name="tooldetail_gif_recent_title">Nedavni GIF-i</string>
     <string name="tooldetail_grammar_category_all_summary">Vse vrste</string>

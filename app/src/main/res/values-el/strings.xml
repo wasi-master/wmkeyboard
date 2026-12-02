@@ -12000,7 +12000,6 @@
     <string name="tooldetail_gif_favourites_offline_info">Τα αντίγραφα λαμβάνονται όταν προσθέτετε ένα αγαπημένο ή ανοίγετε τα Αγαπημένα, και μόνο σε σύνδεση που επιτρέπει η εξοικονόμηση δεδομένων. Απενεργοποιήστε το για να διαγράψετε τα αντίγραφα. Τα αγαπημένα σας παραμένουν.</string>
     <string name="tooldetail_gif_favourites_offline_subtitle">Αποθηκεύστε ένα αντίγραφο κάθε αγαπημένου, ώστε να εμφανίζεται και να αποστέλλεται χωρίς σύνδεση</string>
     <string name="tooldetail_gif_favourites_offline_title">Διατήρηση αγαπημένων στο τηλέφωνο</string>
-    <string name="tooldetail_gif_recent_info">Η λίστα διατηρεί τα τελευταία 48 GIF και παραμένει στη συσκευή. Η ανώνυμη περιήγηση δεν προσθέτει στοιχεία σε αυτήν. Απενεργοποιήστε το για να διαγράψετε τη λίστα.</string>
     <string name="tooldetail_gif_recent_subtitle">Εμφάνιση μιας επιλογής \"Πρόσφατα\" με τα GIF που στείλατε τελευταία</string>
     <string name="tooldetail_gif_recent_title">Πρόσφατα GIF</string>
     <string name="tooldetail_grammar_category_all_summary">Κάθε είδος</string>

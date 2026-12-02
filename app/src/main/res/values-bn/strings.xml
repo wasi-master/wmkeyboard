@@ -12022,7 +12022,6 @@
     <string name="tooldetail_gif_favourites_offline_info">আপনি যখন কোনো ফেভারিট যোগ করেন বা ফেভারিট খোলেন, তখন কপিগুলো ডাউনলোড হয় এবং শুধুমাত্র এমন সংযোগে যা ডেটা সেভিংয়ের অনুমতি দেয়। কপিগুলো মুছে ফেলতে এটি বন্ধ করুন। আপনার ফেভারিটগুলো থেকে যাবে।</string>
     <string name="tooldetail_gif_favourites_offline_subtitle">প্রতিটি ফেভারিটের একটি কপি সেভ করুন, যাতে এটি সংযোগ ছাড়াই দেখা এবং পাঠানো যায়</string>
     <string name="tooldetail_gif_favourites_offline_title">ফোনে পছন্দসইগুলো রাখুন</string>
-    <string name="tooldetail_gif_recent_info">এই তালিকায় শেষ ৪৮টি জিআইএফ (GIF) থাকে এবং তা ফোনে সংরক্ষিত থাকে। ইনকগনিটো মোড এতে কিছু যোগ করে না। তালিকাটি মুছে ফেলতে এটি বন্ধ করুন।</string>
     <string name="tooldetail_gif_recent_subtitle">আপনার সর্বশেষ পাঠানো GIF-সহ একটি সাম্প্রতিক চিপ দেখান</string>
     <string name="tooldetail_gif_recent_title">সাম্প্রতিক GIF</string>
     <string name="tooldetail_grammar_category_all_summary">সব ধরনের</string>

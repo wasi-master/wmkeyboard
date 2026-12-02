@@ -11992,7 +11992,6 @@
     <string name="tooldetail_gif_favourites_offline_info">お気に入りを追加または開いたときに、データ通信が許可されている接続環境下でコピーがダウンロードされます。これをオフにするとコピーは削除されますが、お気に入りのデータは保持されます。</string>
     <string name="tooldetail_gif_favourites_offline_subtitle">お気に入りのコピーを保存して、接続なしでも表示・送信できるようにします</string>
     <string name="tooldetail_gif_favourites_offline_title">お気に入りをスマートフォンに保存する</string>
-    <string name="tooldetail_gif_recent_info">リストには最新のGIFが48個まで端末内に保存されます。シークレットモードでは追加されません。これをオフにするとリストが削除されます。</string>
     <string name="tooldetail_gif_recent_subtitle">最後に送信したGIFを含む「最近」チップを表示します</string>
     <string name="tooldetail_gif_recent_title">最近のGIF</string>
     <string name="tooldetail_grammar_category_all_summary">すべての種類</string>

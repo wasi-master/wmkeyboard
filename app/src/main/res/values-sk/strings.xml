@@ -12001,7 +12001,6 @@
     <string name="tooldetail_gif_favourites_offline_info">Kópie sa stiahnu, keď pridáte obľúbenú položku alebo otvoríte Obľúbené, a to iba pri pripojení, ktoré umožňuje šetrenie dát. Vypnutím tejto možnosti kópie odstránite. Vaše obľúbené položky zostanú zachované.</string>
     <string name="tooldetail_gif_favourites_offline_subtitle">Uložiť kópiu každého obľúbeného GIFu, aby sa zobrazil a odoslal aj bez pripojenia</string>
     <string name="tooldetail_gif_favourites_offline_title">Ponechať obľúbené v telefóne</string>
-    <string name="tooldetail_gif_recent_info">Zoznam uchováva posledných 48 GIFov a zostáva v telefóne. Režim inkognito ho nedopĺňa. Vypnite túto možnosť, ak chcete zoznam vymazať.</string>
     <string name="tooldetail_gif_recent_subtitle">Zobraziť čip Nedávne s GIFmi, ktoré ste naposledy odoslali</string>
     <string name="tooldetail_gif_recent_title">Nedávne GIFy</string>
     <string name="tooldetail_grammar_category_all_summary">Každý druh</string>

@@ -11991,7 +11991,6 @@
     <string name="tooldetail_gif_favourites_offline_info">Các bản sao sẽ tải xuống khi bạn thêm vào mục yêu thích hoặc mở Mục yêu thích, và chỉ trên kết nối cho phép tiết kiệm dữ liệu. Tắt tính năng này để xóa các bản sao. Mục yêu thích của bạn vẫn được giữ lại.</string>
     <string name="tooldetail_gif_favourites_offline_subtitle">Lưu một bản sao của mỗi mục yêu thích để nó hiển thị và gửi được mà không cần kết nối</string>
     <string name="tooldetail_gif_favourites_offline_title">Giữ mục yêu thích trên điện thoại</string>
-    <string name="tooldetail_gif_recent_info">Danh sách lưu giữ 48 ảnh GIF gần nhất và nằm trên điện thoại. Chế độ ẩn danh không thêm vào danh sách này. Tắt tính năng này để xóa danh sách.</string>
     <string name="tooldetail_gif_recent_subtitle">Hiển thị chip Gần đây với các tệp GIF bạn đã gửi gần nhất</string>
     <string name="tooldetail_gif_recent_title">GIF gần đây</string>
     <string name="tooldetail_grammar_category_all_summary">Mọi loại</string>

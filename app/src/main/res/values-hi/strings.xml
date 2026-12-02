@@ -12010,7 +12010,6 @@
     <string name="tooldetail_gif_favourites_offline_info">जब आप कोई पसंदीदा जोड़ते हैं या पसंदीदा खोलते हैं, तो प्रतियां डाउनलोड हो जाती हैं, और केवल ऐसे कनेक्शन पर जो डेटा बचत की अनुमति देता है। प्रतियों को हटाने के लिए इसे बंद करें। आपके पसंदीदा बने रहेंगे।</string>
     <string name="tooldetail_gif_favourites_offline_subtitle">प्रत्येक पसंदीदा की एक प्रति सहेजें, ताकि यह बिना कनेक्शन के दिखाई दे और भेजा जा सके</string>
     <string name="tooldetail_gif_favourites_offline_title">पसंदीदा को फोन पर रखें</string>
-    <string name="tooldetail_gif_recent_info">सूची में अंतिम 48 GIF रहते हैं और वे फ़ोन पर ही रहते हैं। इनकॉग्निटो मोड इसमें कुछ नहीं जोड़ता। सूची को हटाने के लिए इसे बंद करें।</string>
     <string name="tooldetail_gif_recent_subtitle">आपके द्वारा हाल ही में भेजे गए GIF के साथ एक \'हाल ही का\' चिप दिखाएं</string>
     <string name="tooldetail_gif_recent_title">हाल के GIFs</string>
     <string name="tooldetail_grammar_category_all_summary">हर प्रकार</string>

@@ -12005,7 +12005,6 @@
     <string name="tooldetail_gif_favourites_offline_info">يتم تنزيل النسخ عند إضافة عنصر إلى المفضلة أو فتح المفضلة، وفقط عند استخدام اتصال يسمح بحفظ البيانات. أوقف هذا الخيار لحذف النسخ. ستبقى عناصرك المفضلة موجودة.</string>
     <string name="tooldetail_gif_favourites_offline_subtitle">احفظ نسخة من كل مفضلة، حتى تظهر وتُرسل بدون اتصال</string>
     <string name="tooldetail_gif_favourites_offline_title">الاحتفاظ بالمفضلة على الهاتف</string>
-    <string name="tooldetail_gif_recent_info">تحتفظ القائمة بآخر 48 صورة GIF وتبقى على الهاتف. لا يضيف وضع التصفح المتخفي إليها. أوقف هذا الخيار لحذف القائمة.</string>
     <string name="tooldetail_gif_recent_subtitle">إظهار شريحة \"الأخيرة\" مع صور GIF التي أرسلتها مؤخراً</string>
     <string name="tooldetail_gif_recent_title">صور GIF الأخيرة</string>
     <string name="tooldetail_grammar_category_all_summary">كل الأنواع</string>

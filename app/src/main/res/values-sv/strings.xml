@@ -12007,7 +12007,6 @@
     <string name="tooldetail_gif_favourites_offline_info">Kopiorna laddas ner när du lägger till en favorit eller öppnar Favoriter, och endast på en anslutning som databesparing tillåter. Stäng av detta för att radera kopiorna. Dina favoriter finns kvar.</string>
     <string name="tooldetail_gif_favourites_offline_subtitle">Spara en kopia av varje favorit så att den visas och kan skickas utan anslutning</string>
     <string name="tooldetail_gif_favourites_offline_title">Behåll favoriter på telefonen</string>
-    <string name="tooldetail_gif_recent_info">Listan behåller de senaste 48 GIF-filerna och stannar på telefonen. Inkognitoläget lägger inte till i den. Stäng av detta för att radera listan.</string>
     <string name="tooldetail_gif_recent_subtitle">Visa ett Senaste-chip med de GIF-filer du skickade senast</string>
     <string name="tooldetail_gif_recent_title">Senaste GIF-filer</string>
     <string name="tooldetail_grammar_category_all_summary">Alla typer</string>

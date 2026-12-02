@@ -12000,7 +12000,6 @@
     <string name="tooldetail_gif_favourites_offline_info">העותקים יורדים כשאתה מוסיף מועדף או פותח את \'מועדפים\', ורק בחיבור שמאפשר שמירת נתונים. כבה זאת כדי למחוק את העותקים. המועדפים שלך יישארו.</string>
     <string name="tooldetail_gif_favourites_offline_subtitle">שמור עותק של כל מועדף, כך שיוצג ויישלח ללא חיבור</string>
     <string name="tooldetail_gif_favourites_offline_title">שמור מועדפים בטלפון</string>
-    <string name="tooldetail_gif_recent_info">הרשימה שומרת את 48 ה-GIF האחרונים ונשארת בטלפון. מצב גלישה בסתר לא מוסיף אליה. כבה זאת כדי למחוק את הרשימה.</string>
     <string name="tooldetail_gif_recent_subtitle">הצג שבב \'אחרונים\' עם ה-GIF ששלחת לאחרונה</string>
     <string name="tooldetail_gif_recent_title">GIFs אחרונים</string>
     <string name="tooldetail_grammar_category_all_summary">כל הסוגים</string>

@@ -11992,7 +11992,6 @@
     <string name="tooldetail_gif_favourites_offline_info">Kopyalar, bir favori eklediğinizde veya Favorileri açtığınızda ve yalnızca veri tasarrufunun izin verdiği bir bağlantıda indirilir. Kopyaları silmek için bunu kapatın. Favorileriniz kalacaktır.</string>
     <string name="tooldetail_gif_favourites_offline_subtitle">Her favorinin bir kopyasını kaydedin, böylece bağlantı olmadan da görünür ve gönderilir</string>
     <string name="tooldetail_gif_favourites_offline_title">Favorileri telefonda tut</string>
-    <string name="tooldetail_gif_recent_info">Liste son 48 GIF\'i tutar ve telefonda kalır. Gizli mod buna ekleme yapmaz. Listeyi silmek için bunu kapatın.</string>
     <string name="tooldetail_gif_recent_subtitle">En son gönderdiğiniz GIF\'lerle bir Son Kullanılanlar parçacığı göster</string>
     <string name="tooldetail_gif_recent_title">Son kullanılan GIF\'ler</string>
     <string name="tooldetail_grammar_category_all_summary">Her tür</string>

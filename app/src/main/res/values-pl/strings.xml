@@ -12004,7 +12004,6 @@
     <string name="tooldetail_gif_favourites_offline_info">Kopie są pobierane po dodaniu do ulubionych lub otwarciu Ulubionych, tylko przy połączeniu, które pozwala na oszczędzanie danych. Wyłącz to, aby usunąć kopie. Twoje ulubione pozostaną.</string>
     <string name="tooldetail_gif_favourites_offline_subtitle">Zapisz kopię każdego ulubionego elementu, aby wyświetlał się i wysyłał bez połączenia z internetem</string>
     <string name="tooldetail_gif_favourites_offline_title">Zachowaj ulubione w telefonie</string>
-    <string name="tooldetail_gif_recent_info">Lista przechowuje ostatnie 48 GIF-ów i pozostaje w telefonie. Tryb incognito nie dodaje do niej elementów. Wyłącz to, aby usunąć listę.</string>
     <string name="tooldetail_gif_recent_subtitle">Pokaż kartę Ostatnie z GIF-ami, które wysłano jako ostatnie</string>
     <string name="tooldetail_gif_recent_title">Ostatnie pliki GIF</string>
     <string name="tooldetail_grammar_category_all_summary">Każdy rodzaj</string>

@@ -11999,7 +11999,6 @@
     <string name="tooldetail_gif_favourites_offline_info">જ્યારે તમે કોઈ મનપસંદ ઉમેરો છો અથવા મનપસંદ ખોલો છો ત્યારે નકલો ડાઉનલોડ થાય છે, અને તે ફક્ત એવા કનેક્શન પર જે ડેટા સેવિંગને મંજૂરી આપે છે. નકલો કાઢી નાખવા માટે આ બંધ કરો. તમારા મનપસંદ રહેશે.</string>
     <string name="tooldetail_gif_favourites_offline_subtitle">દરેક મનપસંદની એક કોપી સાચવો, જેથી તે કનેક્શન વગર પણ દેખાય અને મોકલી શકાય</string>
     <string name="tooldetail_gif_favourites_offline_title">ફેવરિટ્સને ફોન પર રાખો</string>
-    <string name="tooldetail_gif_recent_info">આ સૂચિ છેલ્લા 48 GIF ને સાચવે છે અને ફોન પર રહે છે. ઇન્કોગ્નિટો મોડ તેમાં ઉમેરતું નથી. સૂચિને કાઢી નાખવા માટે આને બંધ કરો.</string>
     <string name="tooldetail_gif_recent_subtitle">તમે છેલ્લે મોકલેલા GIF સાથે તાજેતરની ચિપ બતાવો</string>
     <string name="tooldetail_gif_recent_title">તાજેતરના GIF</string>
     <string name="tooldetail_grammar_category_all_summary">દરેક પ્રકાર</string>

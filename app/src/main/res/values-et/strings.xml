@@ -12004,7 +12004,6 @@
     <string name="tooldetail_gif_favourites_offline_info">Koopiad laaditakse alla, kui lisate lemmiku või avate lemmikud, ja ainult ühenduse kaudu, mis lubab andmesäästu. Lülitage see välja, et koopiad kustutada. Teie lemmikud säilivad.</string>
     <string name="tooldetail_gif_favourites_offline_subtitle">Salvestage igast lemmikust koopia, et seda saaks vaadata ja saata ilma ühenduseta</string>
     <string name="tooldetail_gif_favourites_offline_title">Hoidke lemmikuid telefonis</string>
-    <string name="tooldetail_gif_recent_info">Loend säilitab viimased 48 GIF-i ja jääb telefoni. Inkognito režiim neid ei lisa. Lülita see välja, et loend kustutada.</string>
     <string name="tooldetail_gif_recent_subtitle">Kuva hiljutiste GIF-ide kiip, mida viimati saatsite</string>
     <string name="tooldetail_gif_recent_title">Hiljutised GIF-id</string>
     <string name="tooldetail_grammar_category_all_summary">Igat tüüpi</string>

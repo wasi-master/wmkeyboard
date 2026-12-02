@@ -11995,7 +11995,6 @@
     <string name="tooldetail_gif_favourites_offline_info">Les còpies es descarreguen quan afegeixes un favorit o obres els Favorits, i només en una connexió que permeti l\'estalvi de dades. Desactiva-ho per esborrar les còpies. Els teus favorits es mantindran.</string>
     <string name="tooldetail_gif_favourites_offline_subtitle">Guarda una còpia de cada preferit, perquè es mostri i s\'enviï sense connexió</string>
     <string name="tooldetail_gif_favourites_offline_title">Mantén els favorits al telèfon</string>
-    <string name="tooldetail_gif_recent_info">La llista conserva els últims 48 GIF i es queda al telèfon. L\'incògnit no l\'hi afegeix. Desactiva-ho per esborrar la llista.</string>
     <string name="tooldetail_gif_recent_subtitle">Mostra un xip de recents amb els GIF que has enviat darrerament</string>
     <string name="tooldetail_gif_recent_title">GIF recents</string>
     <string name="tooldetail_grammar_category_all_summary">Tota mena</string>
