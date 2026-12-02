@@ -4352,6 +4352,8 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
   - Literal matches always first (StemMatch.literalFirst), then stem-only matches in the search's own order
   - Keyboard language for a word in its script, else the word's own script (English words in a Bengali clip still stem)
   - Matches Lucene's reference output exactly on fr/de/es/pt/it/ru/sv/hu vocabularies (~260k words); candidates' stems cached (SearchStems, 1.5M-char budget)
+- **New settings after an update** `RARE` — The rows an update added wear a gold border, and a bar at the foot of every settings screen walks through them with Previous and Next (#970, #1242)
+  - List of them all — A long press on the bar, or its list button, opens every new setting in one list with its path, the open one marked and the ones already on screen ticked; a tap steps the walk there (#1673)
 - **Settings search** `RARE` — About 500 hand-written index entries plus one per supported toolbar tool
   - Index structure
     - Every entry carries title, subtitle, breadcrumb, route and the title's string resource

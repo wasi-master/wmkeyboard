@@ -38,6 +38,12 @@
     <!-- The button that goes back to the new setting before the open one. -->
     <string name="shell_new_settings_previous">Previous</string>
     <string name="shell_new_settings_dismiss_desc">Stop showing the new settings</string>
+    <!-- #1673: screen reader label of the bar's list button, and of its long press, which open a list of every new setting. -->
+    <string name="shell_new_settings_list_desc">See all the new settings</string>
+    <!-- In that list, beside the new setting the bar has open now. -->
+    <string name="shell_new_settings_list_open">Open now</string>
+    <!-- In that list, screen reader label of the tick beside a new setting that has already been on screen. -->
+    <string name="shell_new_settings_list_seen">Seen</string>
 
     <!-- The path strip under the heading, on screens more than one step below the settings home. -->
     <!-- Name of the settings home in the path strip. The screen itself is titled with the app name. -->

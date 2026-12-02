@@ -2,7 +2,8 @@ package com.wasimaster.wmkeyboard.app
 
 import android.content.Context
 import androidx.compose.animation.animateContentSize
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -51,6 +52,7 @@ import com.wasimaster.wmkeyboard.common.R as CommonR
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.ChevronLeft
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.ChevronRight
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Close
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.FormatListBulleted
 
 /**
  * The settings an update brought (#970), shown where they live: a gold border
@@ -361,6 +363,13 @@ internal object NewSettings {
     }
 
     /**
+     * Whether the new row [entry] has been on screen, or been tapped, since
+     * the update: the record its border's day is kept by (#1242). The list of
+     * them all (#1673) ticks those.
+     */
+    fun seen(entry: SettingsSearchEntry): Boolean = keyOf[entry.titleRes]?.let { it in seenAt } == true
+
+    /**
      * The bar is put away until the next update. The borders stay (#1242),
      * each until its row is tapped or has been on screen a day.
      */
@@ -416,7 +425,11 @@ internal val NewSettingGold = Color(0xFFD4A62A)
  * wrap rather than cut off: a name ending in "…" beside "3 of 7" said nothing
  * about which setting it was or where to look. The steps sit on a row of
  * their own under them for the same reason.
+ *
+ * A long press on it, or its list button, opens every new setting in one
+ * list ([NewSettingsListSheet], #1673).
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun NewSettingsBar(onOpen: (SettingsSearchEntry) -> Unit, modifier: Modifier = Modifier) {
     val entries = NewSettings.entries
@@ -425,6 +438,8 @@ internal fun NewSettingsBar(onOpen: (SettingsSearchEntry) -> Unit, modifier: Mod
     val at = NewSettings.at
     val go = { index: Int, forward: Boolean -> NewSettings.step(index, forward)?.let(onOpen) }
     val open = entries.getOrNull(at)
+    var listOpen by remember { mutableStateOf(false) }
+    if (listOpen) NewSettingsListSheet(onOpen = onOpen, onDismiss = { listOpen = false })
     // The page opened found its row hidden by a setting that is off, and the
     // walk is set to pass over those: on to the next, the same way.
     val skipAsked = NewSettings.skipAsked
@@ -458,7 +473,10 @@ internal fun NewSettingsBar(onOpen: (SettingsSearchEntry) -> Unit, modifier: Mod
                     Modifier
                         .weight(1f)
                         .clip(RoundedCornerShape(topStart = 24.dp, bottomEnd = 16.dp))
-                        .clickable { go(at.coerceAtLeast(0), true) }
+                        .combinedClickable(
+                            onLongClickLabel = stringResource(R.string.shell_new_settings_list_desc),
+                            onLongClick = { listOpen = true },
+                        ) { go(at.coerceAtLeast(0), true) }
                         .padding(start = 20.dp, top = 14.dp, end = 4.dp, bottom = 4.dp),
                 ) {
                     Text(
@@ -499,6 +517,12 @@ internal fun NewSettingsBar(onOpen: (SettingsSearchEntry) -> Unit, modifier: Mod
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
+                }
+                IconButton(onClick = { listOpen = true }, modifier = Modifier.padding(top = 4.dp)) {
+                    Icon(
+                        Icons.Outlined.FormatListBulleted,
+                        contentDescription = stringResource(R.string.shell_new_settings_list_desc),
+                    )
                 }
                 IconButton(onClick = { NewSettings.dismiss(context) }, modifier = Modifier.padding(top = 4.dp, end = 4.dp)) {
                     Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.shell_new_settings_dismiss_desc))
