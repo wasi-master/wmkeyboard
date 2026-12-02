@@ -211,6 +211,7 @@ internal fun FileManagerPanel(
                 Scrimmed(ui.clash != null, onDismiss = { act(FileAction.CancelClash) }) {
                     ui.clash?.let { ClashCard(it, Modifier.align(Alignment.Center), act) }
                 }
+                ConvertOverlay(ui.convert, act)
                 NoticeLine(ui.notice, ui.undo, Modifier.align(Alignment.TopCenter).padding(top = 8.dp), act)
             }
         }

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material.icons.Icons
 import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.ArrowForward
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Autorenew
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Code
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Preview
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Delete
@@ -719,6 +720,15 @@ private fun PluginFileTypesGroup(plugin: InstalledPlugin) {
                 )
             }
         }
+        for (converter in plugin.providers.filter(com.wasimaster.wmkeyboard.core.plugins.PluginConverters::isConverter)) {
+            item(key = "convert:${converter.providerId}") {
+                WmRow(
+                    title = converter.name.ifBlank { plugin.displayName },
+                    subtitle = stringResource(R.string.plugins_file_types_convert, types(converter.extensions, emptyList(), converter.mimes), converter.to),
+                    icon = Icons.Outlined.Autorenew,
+                )
+            }
+        }
     }
 }
 
@@ -882,9 +892,13 @@ internal fun PluginDetailScreen(
         }
     }
 
-    if (plugin.providers.isNotEmpty()) PluginProvidersGroup(plugin, repository, settings)
+    // A converter is no provider list's row: it shows under Files, with the file types.
+    val converts = plugin.providers.any(com.wasimaster.wmkeyboard.core.plugins.PluginConverters::isConverter)
+    if (plugin.providers.any { !com.wasimaster.wmkeyboard.core.plugins.PluginConverters.isConverter(it) }) {
+        PluginProvidersGroup(plugin, repository, settings)
+    }
 
-    if (plugin.previews.isNotEmpty() || plugin.syntax.isNotEmpty()) PluginFileTypesGroup(plugin)
+    if (plugin.previews.isNotEmpty() || plugin.syntax.isNotEmpty() || converts) PluginFileTypesGroup(plugin)
 
     SettingsGroup(stringResource(R.string.plugins_storage_title), level = SettingLevel.STANDARD) {
         item {

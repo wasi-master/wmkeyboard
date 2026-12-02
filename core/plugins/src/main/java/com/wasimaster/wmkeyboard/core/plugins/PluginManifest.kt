@@ -3,6 +3,8 @@ package com.wasimaster.wmkeyboard.core.plugins
 import android.content.Context
 import androidx.annotation.StringRes
 import com.wasimaster.wmkeyboard.plugins.R
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.JsonNull
@@ -137,8 +139,14 @@ data class PluginManifest(
  * One provider a plugin offers: a row for one of the keyboard's provider
  * lists (web search, translate, dictionary, …), answered by the script's
  * `@plugin.provider(tool, id)` function with a JSON request and reply.
+ *
+ * With [tool] `convert` it is a file converter for the Files tool instead
+ * (#1663), and the fields after [images] say what it takes and makes; see
+ * [PluginConverters]. They are written out only when set, so other providers
+ * keep their short JSON.
  */
 @Serializable
+@OptIn(ExperimentalSerializationApi::class)
 data class PluginProviderSpec(
     /** The list it answers for: one of [TOOLS], the provider list's own id. */
     val tool: String = "",
@@ -150,6 +158,21 @@ data class PluginProviderSpec(
     val summary: String = "",
     /** For [TOOL_SEARCH]: it answers the Images tab too. */
     val images: Boolean = false,
+    /** A converter's input by extension: lower case, no dot, as a preview's. */
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val extensions: List<String> = emptyList(),
+    /** A converter's input by MIME type: `text/csv`, or a family such as `image/` and a star. */
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val mimes: List<String> = emptyList(),
+    /** The extension of what a converter makes: `pdf`, `jpg`, `txt`. */
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val to: String = "",
+    /** A converter that takes all the picked files in one call, as pictures into one PDF. */
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val multiple: Boolean = false,
+    /** What the Files tool asks before converting: switches and choices only. */
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val options: List<PluginSettingSpec> = emptyList(),
 ) {
     /** [id], or the tool's name when blank. */
     val providerId: String get() = id.trim().ifEmpty { tool.trim() }
@@ -167,12 +190,14 @@ data class PluginProviderSpec(
          * covers it), smart home (a live connection), the image generator and
          * photo translate (files), the speed test, and background photos
          * (every source has its own credit, sizes and download rules).
+         * [PluginConverters.TOOL] is no list: the Files tool's Convert asks it.
          */
         val TOOLS = setOf(
             TOOL_SEARCH, "translate", "dictionary", "synonyms", "vocab_autofill",
             "currency_fiat", "currency_crypto", "grammar",
             "gif", "sticker",
             "ocr", "music", "voice",
+            PluginConverters.TOOL,
         )
     }
 }
@@ -584,6 +609,9 @@ object PluginManifestCodec {
             providers.map { it.key }.toSet().size != providers.size ||
             providers.any { it.tool !in PluginProviderSpec.TOOLS || !ACTION_ID.matches(it.providerId) }
         if (badProvider) out += Problem(Field.PROVIDERS, PluginText.of(R.string.core_plugins_reject_bad_provider, name))
+        if (!badProvider && !PluginConverters.convertersOk(providers)) {
+            out += Problem(Field.PROVIDERS, PluginText.of(R.string.core_plugins_reject_bad_converter, name))
+        }
         if (!PluginPreviewRules.previewsOk(manifest.previews)) {
             out += Problem(Field.PREVIEWS, PluginText.of(R.string.core_plugins_reject_bad_preview, name))
         }
@@ -743,7 +771,7 @@ object PluginManifestCodec {
         name = displayText(provider.name, MAX_NAME),
         summary = displayText(provider.summary, MAX_PROVIDER_SUMMARY),
         images = provider.images && provider.tool.trim() == PluginProviderSpec.TOOL_SEARCH,
-    )
+    ).let(PluginConverters::sanitise)
 
     /** [action] as [read] stores it: trimmed, and every displayed string cut to its length. */
     fun sanitiseAction(action: PluginActionSpec): PluginActionSpec = action.copy(

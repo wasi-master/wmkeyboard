@@ -125,15 +125,21 @@ Press and hold a file or folder to start a selection; taps then pick and unpick.
 - **Zip**, which asks for a name and packs the selection into one zip in the open folder.
 - **Delete**, which asks first. It is permanent: Android has no recycle bin for files. A folder goes with everything in it.
 
-The ⋮ menu has **Rename**, **Duplicate**, **Unzip** for a zip, **Preview**, **Open with**, **Properties**, **Copy path** and, for a folder, **Pin to Places**.
+The ⋮ menu has **Rename**, **Duplicate**, **Unzip** for a zip, **Convert…** when a plugin converts files, **Preview**, **Open with**, **Properties**, **Copy path** and, for a folder, **Pin to Places**.
 
 When a name is already taken where you copy or move to, the keyboard asks: **Skip**, **Replace** or **Keep both** (which adds a number to the new one's name). **Same answer for all of them** is on at first; turn it off to answer for each name. Replace removes the old file only once the new one has arrived whole.
 
 Unzip makes a new folder named after the zip beside it, so nothing already there is touched. An entry in a zip that would land outside that folder is skipped.
 
+### Converting files
+
+**Convert…** turns the picked files into something else with a [plugin](/plugins/overview/): pictures into a PDF, a photo into a smaller JPEG, a CSV into a table, Markdown into HTML. The keyboard has no converters of its own, so the item shows only once a plugin that converts files is installed and turned on. It lists every converter that takes all the picked files, each with the extension it makes and the plugin it comes from. A converter with settings, such as a quality or a page size, asks them first.
+
+The new files go beside the originals, or into the open folder for files in an added folder, and never replace a file already there: a name already taken gets a number. Converting runs in the background like a copy, with **Stop**, which removes what it had made so far. A converter sees only the files you picked, and it cannot reach the internet or anything else on the phone.
+
 Copies, moves, zips and deletes work between any two places, the phone to a USB drive or a network share to Downloads among them. Between two folders of the phone's own storage a move is a rename where it can be; anywhere else a move copies first and deletes the original only once the copy is whole. They run in the background, one after another: the bar shows the bytes done, the speed and the time left, with a **Stop** button and what waits next. A copy you stop takes back the part it had made.
 
-After a copy, move, rename, duplicate, new folder, zip or unzip, an **Undo** button shows for a few seconds and takes the change back. A delete has no Undo.
+After a copy, move, rename, duplicate, new folder, zip, unzip or convert, an **Undo** button shows for a few seconds and takes the change back. A delete has no Undo.
 
 Android keeps `Android/data` and `Android/obb` closed even with All files access, so those folders look empty.
 

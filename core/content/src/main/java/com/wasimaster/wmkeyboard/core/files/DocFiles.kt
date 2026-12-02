@@ -545,6 +545,49 @@ object DocFiles {
         else -> File(path).outputStream()
     }
 
+    /**
+     * A copy of [source], a finished file in the app's cache, as a new file
+     * called [name] in [dir]: a converted file going next to its original
+     * (#1663). A name already taken gets `name (1)`, or the provider's own
+     * free name; nothing is written over. The new file's path, or null, in
+     * which case nothing of it is left behind.
+     */
+    suspend fun saveNew(context: Context, source: File, dir: String, name: String, mime: String): String? {
+        val scope = currentCoroutineContext()
+        if (RemoteFiles.isRemote(dir)) {
+            return try {
+                RemoteFiles.write(
+                    context,
+                    dir,
+                    name,
+                    body = { out -> source.inputStream().use { it.copyTo(out) } },
+                    check = { scope.ensureActive() },
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                null
+            }
+        }
+        val target = makeFile(context, dir, Node("", name, false, mime, source.length())) ?: return null
+        val whole = try {
+            output(context, target)?.use { out ->
+                source.inputStream().use { it.copyTo(out, BUFFER) }
+                true
+            } ?: false
+        } catch (e: CancellationException) {
+            remove(context, target, ArrayList())
+            throw e
+        } catch (e: Exception) {
+            false
+        }
+        if (!whole) {
+            remove(context, target, ArrayList())
+            return null
+        }
+        return target
+    }
+
     // ---- Inside ------------------------------------------------------------
 
     /** One thing to copy: a file or a document, whichever [path] is. */

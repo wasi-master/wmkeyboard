@@ -1,0 +1,223 @@
+---
+title: "Converting files"
+description: "Make your plugin a file converter for the keyboard's file manager: pictures to JPEG or PDF, CSV to JSON, Markdown to HTML. Declare what it takes and makes, answer with text, bytes or a recipe, and the result is saved beside the original."
+sidebar:
+  label: "Converting files"
+  order: 5.048
+---
+
+The keyboard's [file manager](/tools/files/) has **Convert…** in the
+selection's ⋮ menu. The keyboard brings no converters of its own: every row in
+that menu comes from a plugin. A converter says which files it takes and which
+extension it makes, the user picks it, and the keyboard saves what it returns
+beside the original file.
+
+A converter is a [provider](/plugins/guides/providers/) whose `tool` is
+`convert`. It needs no permission, and a plugin can mix converters with other
+providers, up to 8 in all.
+
+## A small converter plugin
+
+```json title="plugin.json"
+{
+  "format": "wmkeyboard-plugin",
+  "id": "com.example.convert",
+  "name": "Simple converters",
+  "pluginVersion": "1.0.0",
+  "apiVersion": 5,
+  "panel": false,
+  "providers": [
+    {"tool": "convert", "id": "jpeg", "name": "Smaller JPEG", "mimes": ["image/*"], "to": "jpg",
+     "options": [{"key": "quality", "type": "choice", "label": "Quality", "options": ["60", "80", "95"], "default": "80"}]},
+    {"tool": "convert", "id": "pdf", "name": "One PDF", "mimes": ["image/*"], "to": "pdf", "multiple": true},
+    {"tool": "convert", "id": "json", "name": "JSON", "extensions": ["csv"], "to": "json"}
+  ]
+}
+```
+
+```python title="main.py"
+import json
+from wm import plugin, formats
+
+
+@plugin.provider("convert", "jpeg")
+def smaller(request):
+    quality = int(request["options"]["quality"])
+    return {"image": {"format": "jpeg", "quality": quality, "max_width": 2048, "max_height": 2048}}
+
+
+@plugin.provider("convert", "pdf")
+def one_pdf(request):
+    return {"pdf": {"page": "a4", "margin": 10}, "name": request["files"][0]["stem"]}
+
+
+@plugin.provider("convert", "json")
+def csv_to_json(request):
+    if "text" not in request:
+        raise ValueError("This converter reads CSV files of 32 KB or less")
+    rows = formats.csv(request["text"])
+    header, body = rows[0], rows[1:]
+    return json.dumps([dict(zip(header, row)) for row in body], indent=2)
+```
+
+Picking three photos and **Convert…** lists **Smaller JPEG** and **One PDF**,
+since both take pictures. A CSV file gets **JSON** instead.
+
+## Declaring a converter
+
+| Field | Required | Meaning |
+|---|---|---|
+| `tool` | yes | `"convert"`. |
+| `id` | no | Lowercase letters, digits, `-` and `_`. `convert` when left out, so give one when you have more than one converter. |
+| `name` | no | The row's name in the Convert card. Your plugin's name when left out. |
+| `extensions` | one of these | The extensions it takes, without the dot, up to 64: `["csv", "tsv"]`. |
+| `mimes` | one of these | The MIME types it takes, up to 16. A trailing `*` takes a family: `"image/*"`. |
+| `to` | yes | The extension it makes, without the dot: `"pdf"`, `"jpg"`, `"txt"`. |
+| `multiple` | no | `true` to get every picked file in one call, as for pictures into one PDF. Otherwise each file is its own call. |
+| `options` | no | Up to 6 things to ask before converting (below). |
+
+The file manager lists a converter only when it takes every picked file, by
+extension or by type, so a converter for `csv` does not show for a CSV and a
+photo picked together. It takes up to 50 files at once. Converters that name
+the file's extension come before ones that take a whole family of types.
+
+A plugin is refused at install when a converter has no `extensions` and no
+`mimes`, no `to`, or an option the card cannot ask.
+
+### Options
+
+An option is a switch or a choice, written as a [setting](/plugins/guides/saving-and-settings/)
+is:
+
+```json
+{"key": "quality", "type": "choice", "label": "Quality", "summary": "Lower is smaller", "options": ["60", "80", "95"], "default": "80"},
+{"key": "keep_date", "type": "switch", "label": "Keep the date", "default": "true"}
+```
+
+The key is lowercase letters, digits and `_`, up to 32. A choice has up to 12
+values; a switch's default is `"true"` or `"false"`. Text and number fields are
+not allowed, because the card sits over the keys and has no field to type in.
+
+When a converter has options, the card shows them, set to their defaults, with
+**Convert** under them. One without options converts as soon as it is tapped.
+Choices are not remembered between conversions.
+
+## What your function gets
+
+The request is a dict. A converter without `multiple` gets one file's facts at
+the top:
+
+```python
+{
+  "id": "jpeg", "to": "jpg",
+  "options": {"quality": "80"},               # a choice is a string, a switch True or False
+  "name": "IMG_2041.png", "stem": "IMG_2041", "extension": "png",
+  "mime": "image/png", "size": 2481123,
+  "modified": 1764000000,                     # seconds since 1970, when known
+  "image": {"width": 3000, "height": 4000},   # pictures only, the right way up
+  "text": "...",                              # or "data": "base64...", for files of 32 KB or less
+}
+```
+
+A converter with `multiple` gets the same facts for each file under `files`,
+in the order they were picked:
+
+```python
+{"id": "pdf", "to": "pdf", "options": {}, "files": [{"name": "a.jpg", "stem": "a", ...}, ...]}
+```
+
+A file of 32 KB or less comes whole: as `text` when it is UTF-8 (a byte-order
+mark dropped), otherwise as base64 `data`. A bigger file comes without either,
+and so do the last files of a `multiple` call when their contents would take
+the request past 90,000 characters. Your function never sees a path, the
+folder or any file the user did not pick.
+
+## What you return
+
+| Return | The keyboard saves |
+|---|---|
+| a string | that text, as UTF-8 |
+| `{"text": "...", "name": "notes"}` | the same, with a name of your choosing |
+| `{"data": "<base64>", "name": "..."}` | those bytes |
+| `{"image": {...}, "name": "..."}` | each picture re-encoded by the keyboard |
+| `{"pdf": {...}, "name": "..."}` | one PDF of the pictures, a page each |
+
+`name` is always optional. Without it the new file takes the original's name
+with your extension: `IMG_2041.png` becomes `IMG_2041.jpg`. The keyboard adds
+the extension when your name lacks it, keeps only a plain file name, and never
+writes over a file: a name already taken gets a number, as `IMG_2041 (1).jpg`.
+
+Returning `None`, an empty string or empty bytes tells the user the converter
+made nothing. To refuse a file, raise an exception with a message a person can
+read: `raise ValueError("This sheet has no header row")`. The file manager
+shows "Could not convert:" and your message, and stops there; the files
+already made stay, with **Undo**.
+
+### Pictures
+
+The image recipe makes the keyboard decode each picture the right way up and
+write it again with Android's own encoder, so a 12-megapixel photo never passes
+through Python:
+
+```python
+{"image": {"format": "webp", "quality": 80, "max_width": 1600, "max_height": 1600, "scale": 1.0}}
+```
+
+| | |
+|---|---|
+| `format` | `"jpeg"` (or `"jpg"`), `"png"` or `"webp"`. Required. |
+| `quality` | 1 to 100, 90 when left out. PNG ignores it. |
+| `max_width`, `max_height` | The largest the picture may be, in pixels. 0 or left out is no limit. |
+| `scale` | Above 0 and up to 1, 1 when left out. |
+
+The picture keeps its shape, never grows, and is at most 4,096 pixels on its
+longer side. JPEG has no transparency, so transparent parts turn white. The
+new file's extension follows `format`. Camera details such as the place and
+date are not copied to the new file. With `multiple`, each picture becomes its
+own file named after its original.
+
+### PDF
+
+The PDF recipe makes one PDF of the pictures, a page each, in order:
+
+```python
+{"pdf": {"page": "a4", "margin": 10}}
+```
+
+| | |
+|---|---|
+| `page` | `"a4"`, `"letter"`, or `"fit"` for a page the picture's shape. `"a4"` when left out. |
+| `margin` | Millimetres, 0 to 50, 0 when left out. |
+
+An A4 or Letter page turns sideways for a wide picture. The picture is as large
+as fits inside the margin, centred, drawn from at most 2,000 pixels on its
+longer side. Use it with `multiple` for one PDF of all the picked pictures;
+without `multiple` each picture gets a PDF of its own.
+
+A recipe works only on files Android reads as pictures (JPEG, PNG, WebP, GIF,
+BMP, and HEIF where the phone reads it). Anything else stops with "is not a
+picture the keyboard can read".
+
+## Limits
+
+Each call runs in a fresh interpreter that is thrown away afterwards, with a
+file preview's allowance: about 20 million steps and 5 seconds. Strings stop at
+100,000 characters and lists at 10,000 items. Your reply goes back as JSON,
+which has to fit in one string, so text you return can be a little under
+100,000 characters (less when it is not ASCII, which JSON escapes) and base64
+`data` about 70 KB of bytes. Big results come from the recipes, not from
+Python.
+
+A converter has no services: `http`, `ai`, `secrets`, `field`, `clipboard`,
+`share`, `files` and the other phone features raise `NotImplementedError`.
+`storage` works. Python's own modules work, among them `json`, `csv`, `re`,
+`zlib`, `gzip`, `zipfile`, `tarfile`, `base64`, `struct`, `html` and
+`xml.etree.ElementTree`, as do [`wm.formats`](/plugins/wm-package/#formats) and
+the readers in [`wm.preview`](/plugins/wm-package/#preview) on bytes you hold.
+See [Modules you can import](/plugins/wm-package/#the-python-you-get).
+
+The user sees each call in the file manager's progress bar. **Stop** ends the
+call and removes the files this conversion had made; after a finished one,
+**Undo** removes them. A call that runs past its allowance is stopped and
+earns the plugin a strike, as a selection action does: two strikes turn the
+plugin off until the user turns it back on.

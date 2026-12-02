@@ -78,6 +78,8 @@ data class FileManagerUi(
     /** A folder added through the picker, asked about before it comes off the list. */
     val confirmRemoveTree: FileTree? = null,
     val clash: ClashAsk? = null,
+    /** The Convert card: the plugin converters that take the picked files (#1663). */
+    val convert: ConvertUi? = null,
     /** The last change, which the Undo chip takes back while it shows. */
     val undo: FileUndoUi? = null,
     /** The search showing as the active list, or null for the folder. */
@@ -176,12 +178,12 @@ data class FileOpUi(
     val fraction: Float?
         get() = when {
             bytesTotal > 0 -> (bytesDone.toFloat() / bytesTotal).coerceIn(0f, 1f)
-            total > 0 && kind == FileOpKind.DELETE -> (done.toFloat() / total).coerceIn(0f, 1f)
+            total > 0 && (kind == FileOpKind.DELETE || kind == FileOpKind.CONVERT) -> (done.toFloat() / total).coerceIn(0f, 1f)
             else -> null
         }
 }
 
-enum class FileOpKind { COPY, MOVE, DELETE, ZIP, UNZIP, SEND }
+enum class FileOpKind { COPY, MOVE, DELETE, ZIP, UNZIP, CONVERT, SEND }
 
 /** Names already taken where a copy or move is going: which ones, which is being asked about, and whether one answer does for all. */
 data class ClashAsk(
@@ -191,7 +193,29 @@ data class ClashAsk(
     val sameForAll: Boolean = true,
 )
 
-enum class UndoKind { COPY, MOVE, RENAME, NEW_FOLDER, ZIP, UNZIP, DUPLICATE }
+/**
+ * The Convert card (#1663): how many files are picked, the converters that
+ * take them all, and, once one with options is picked, its options as set.
+ */
+data class ConvertUi(
+    val files: Int,
+    val choices: List<ConvertChoice>,
+    /** The row picked, for a converter that asks first; -1 while the list shows. */
+    val picked: Int = -1,
+    val values: Map<String, String> = emptyMap(),
+)
+
+/** One row of the Convert card: a plugin's converter, by its key. */
+data class ConvertChoice(
+    val key: String,
+    val name: String,
+    val plugin: String,
+    /** The extension it makes, without the dot. */
+    val to: String,
+    val options: List<com.wasimaster.wmkeyboard.core.plugins.PluginSettingSpec>,
+)
+
+enum class UndoKind { COPY, MOVE, RENAME, NEW_FOLDER, ZIP, UNZIP, CONVERT, DUPLICATE }
 
 data class FileUndoUi(val kind: UndoKind, val count: Int)
 
@@ -295,7 +319,7 @@ data class InfoUi(
 data class FileNotice(val kind: Kind, val count: Int = 0, val text: String = "") {
     enum class Kind {
         COPIED, MOVED, DELETED, FAILED, LIMIT, BAD_NAME, TREE_REMOVED, NO_APP,
-        ZIPPED, UNZIPPED, ZIP_FAILED, SKIPPED, UNDONE, UNDO_FAILED, PATH_COPIED, TEXT_COPIED, PINNED, UNPINNED,
+        ZIPPED, UNZIPPED, ZIP_FAILED, CONVERTED, CONVERT_FAILED, SKIPPED, UNDONE, UNDO_FAILED, PATH_COPIED, TEXT_COPIED, PINNED, UNPINNED,
         FIELD_REFUSED, SENT, TOO_BIG_TO_TYPE, QUEUED,
     }
 }
@@ -404,6 +428,15 @@ sealed interface FileAction {
     data object Duplicate : FileAction
     data object Zip : FileAction
     data object Unzip : FileAction
+
+    /** The Convert card for the picked files (#1663). */
+    data object Convert : FileAction
+
+    /** A row of the Convert card: converts at once, or shows the converter's options first. */
+    data class PickConverter(val index: Int) : FileAction
+    data class SetConvertOption(val key: String, val value: String) : FileAction
+    data object RunConvert : FileAction
+    data object CloseConvert : FileAction
     data object Share : FileAction
     data object CopyPath : FileAction
 

@@ -65,7 +65,7 @@ The editors complete these names as you type and show what each one does.
 | `tool` | no | Where the plugin opens from: `icon` (a Material Symbols name or `"assets/icon.svg"`, [more](/plugins/guides/pages-and-timers/#your-icon)), `color` (`"#RRGGBB"`), `tile`, `float`, `keyword`, `chip`, `height`, `fullBleed`. [More](/plugins/guides/pages-and-timers/#where-a-plugin-opens-from). |
 | `settings` | no | Rows on the plugin's settings page, up to 24. A `host` setting adds the server the user types to `hosts`. [More](/plugins/guides/saving-and-settings/#a-settings-page). |
 | `actions` | with `selection` | Buttons over selected text, up to 16. [More](/plugins/guides/text-and-selection/#buttons-over-selected-text). |
-| `providers` | no | Rows for the keyboard's provider lists, such as web search or translate, up to 8. [More](/plugins/guides/providers/). |
+| `providers` | no | Rows for the keyboard's provider lists, such as web search or translate, up to 8. [More](/plugins/guides/providers/). With `"tool": "convert"`, a file converter for the file manager's **Convert…** instead. [More](/plugins/guides/converters/). |
 | `previews` | with `previews` | File types the plugin shows in the file manager, up to 16: `id`, `name`, `extensions`, `names`, `mimes`, `maxBytes`, `thumbnails`. [More](/plugins/guides/file-previews/). |
 | `syntax` | no | Grammars that colour file types, up to 16: `id`, `name`, `extensions`, `names`, `grammar` (inline, or `"assets/name.json"`). [More](/plugins/guides/file-previews/#syntax-colours). |
 | `panel` | no | `false` for a plugin made only of selection actions, providers, previews or grammars. |
@@ -383,7 +383,7 @@ detail on the built-in modules, strings and dicts.
 | `@plugin.every(seconds=0, minutes=0, hours=0, name=None)` | again and again while the panel is open, at least one second apart |
 | `@plugin.action(id)` | for the selection action `id` with the selected text; returns the replacement, or `None` |
 | `@plugin.keyword(word)` | with the text after `@word` when the user presses your chip |
-| `@plugin.provider(tool, id=None)` | when a provider list the user added you to asks; gets the request as a dict and returns the reply. [More](/plugins/guides/providers/) |
+| `@plugin.provider(tool, id=None)` | when a provider list the user added you to asks; gets the request as a dict and returns the reply. [More](/plugins/guides/providers/) With `"convert"`, when the user converts files with it; gets the files and returns the new file. [More](/plugins/guides/converters/) |
 | `@plugin.preview(id)` | when the file manager shows a file the preview `id` reads; gets a [`PreviewFile`](#preview) and draws it with widgets. [More](/plugins/guides/file-previews/) |
 | `@plugin.thumbnail(id)` | for the grid's picture of such a file; gets the same `PreviewFile` and returns PNG, JPEG or WebP bytes, or `None` |
 | `@plugin.command(label, icon=None, id=None)` | when the user presses this button in the panel's header (three at most) |
@@ -782,4 +782,5 @@ With `then=`, every failure goes to `on_error` instead, if you gave one.
 | Steps | 9M to load, 6M an event, 1.2M a draw, 9M a selection action |
 | Time | 3 s to load, 2 s an event, 0.5 s a draw; waiting on the keyboard does not count |
 | Lists, strings, recursion | 10,000 items, 100,000 characters, 300 calls deep |
+| File converters | 20M steps and 5 s a call; files of 32 KB or less arrive whole, and a reply is 100,000 characters at most. [More](/plugins/guides/converters/#limits) |
 | File previews | 20M steps and 5 s a preview, 3M and 1.5 s a thumbnail; 4,096 widgets and 1M characters; strings of 16M characters and lists of 200,000 items. [More](/plugins/guides/file-previews/#limits) |

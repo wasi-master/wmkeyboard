@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.sp
 import com.wasimaster.wmkeyboard.core.files.Clash
 import com.wasimaster.wmkeyboard.core.files.FileSort
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Add
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Autorenew
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Check
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Close
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.ContentCopy
@@ -259,6 +260,7 @@ private fun opLabel(kind: FileOpKind): Int = when (kind) {
     FileOpKind.DELETE -> R.string.ime_files_op_delete
     FileOpKind.ZIP -> R.string.ime_files_op_zip
     FileOpKind.UNZIP -> R.string.ime_files_op_unzip
+    FileOpKind.CONVERT -> R.string.ime_files_op_convert
     FileOpKind.SEND -> R.string.ime_files_op_send
 }
 
@@ -268,6 +270,7 @@ private fun queuedLabel(kind: FileOpKind): Int = when (kind) {
     FileOpKind.DELETE -> R.string.ime_files_delete_desc
     FileOpKind.ZIP -> R.string.ime_files_zip
     FileOpKind.UNZIP -> R.string.ime_files_unzip
+    FileOpKind.CONVERT -> R.string.ime_files_convert
     FileOpKind.SEND -> R.string.ime_files_send
 }
 
@@ -329,6 +332,9 @@ internal fun SelectionMenu(ui: FileManagerUi, modifier: Modifier, pick: (FileAct
         if (one) MenuRow(Icons.Outlined.DriveFileRenameOutline, stringResource(R.string.ime_files_rename_desc)) { pick(FileAction.Rename) }
         if (ui.request == null && ui.folder != null) MenuRow(Icons.Outlined.LibraryAdd, stringResource(R.string.ime_files_duplicate)) { pick(FileAction.Duplicate) }
         if (zip && ui.request == null) MenuRow(Icons.Outlined.FolderOpen, stringResource(R.string.ime_files_unzip)) { pick(FileAction.Unzip) }
+        if (ui.request == null && ui.selectionIsFiles && LocalFilePlugins.current?.hasConverters() == true) {
+            MenuRow(Icons.Outlined.Autorenew, stringResource(R.string.ime_files_convert_menu)) { pick(FileAction.Convert) }
+        }
         if (oneFile && ui.request == null) MenuRow(Icons.Outlined.Preview, stringResource(R.string.ime_files_preview)) { pick(FileAction.PreviewPicked) }
         if (oneFile) MenuRow(Icons.Outlined.OpenInNew, stringResource(R.string.ime_files_open_with)) { pick(FileAction.OpenWith) }
         if (one) MenuRow(Icons.Outlined.Info, stringResource(R.string.ime_files_info)) { pick(FileAction.Info) }
@@ -545,6 +551,7 @@ private fun undoText(u: FileUndoUi): String = when (u.kind) {
     UndoKind.NEW_FOLDER -> stringResource(R.string.ime_files_notice_folder_made)
     UndoKind.ZIP -> stringResource(R.string.ime_files_notice_zipped_one)
     UndoKind.UNZIP -> stringResource(R.string.ime_files_notice_unzipped)
+    UndoKind.CONVERT -> pluralStringResource(R.plurals.ime_files_notice_converted, u.count, u.count)
     UndoKind.DUPLICATE -> pluralStringResource(R.plurals.ime_files_notice_duplicated, u.count, u.count)
 }
 
@@ -561,6 +568,9 @@ private fun noticeText(n: FileNotice): String = when (n.kind) {
     FileNotice.Kind.ZIPPED -> pluralStringResource(R.plurals.ime_files_notice_zipped, n.count, n.count)
     FileNotice.Kind.UNZIPPED -> stringResource(R.string.ime_files_notice_unzipped)
     FileNotice.Kind.ZIP_FAILED -> stringResource(R.string.ime_files_notice_zip_failed)
+    FileNotice.Kind.CONVERTED -> pluralStringResource(R.plurals.ime_files_notice_converted, n.count, n.count)
+    FileNotice.Kind.CONVERT_FAILED ->
+        if (n.text.isBlank()) stringResource(R.string.ime_files_notice_convert_failed) else stringResource(R.string.ime_files_notice_convert_failed_why, n.text)
     FileNotice.Kind.SKIPPED -> pluralStringResource(R.plurals.ime_files_notice_skipped, n.count, n.count)
     FileNotice.Kind.UNDONE -> stringResource(R.string.ime_files_notice_undone)
     FileNotice.Kind.UNDO_FAILED -> stringResource(R.string.ime_files_notice_undo_failed)

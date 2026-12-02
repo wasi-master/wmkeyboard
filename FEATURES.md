@@ -2367,6 +2367,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
   - Opens from the gallery's Files and Browse all, Send files' Files, the AI chat's image and file picks, KDE Connect's Files…, and the QR, text scanner and camera picture buttons; returns to the tool that asked
   - Places (Recent, volumes, shortcuts), breadcrumb, name search, sort, hidden files, multi-select across folders, filtered to what the tool takes; Android's picker a button away for Drive and the like
   - Rename, copy, move, new folder and a confirmed permanent delete; Built-in file manager under Tools turns it off; never over the lock screen
+  - Convert… (#1663) — The selection's ⋮ menu lists every enabled plugin converter that takes all the picked files, asks its switches and choices, saves results beside the originals under a fresh name, in the op queue with Stop (removes what it made) and one Undo; shown only once a converter is installed
   - Properties shows the full path of a local file or folder, selectable and copyable; documents, servers and clouds show only their location
 - **Send files** (#729) `RARE` — Files to anyone as an end-to-end encrypted link through a Send instance (the Firefox Send fork), or straight to a device nearby; links received too
   - Link mode — Pick from four sources (document picker, the Gallery tool, the clipboard, the field's text as a .txt), set expiry and download limit from the instance's own `/config`, add or generate a password, upload with one progress ring (encryption streams through the upload)
@@ -3961,6 +3962,10 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Undo for free — Results go through rewriteSelection, so the bar's Undo puts the selection back
     - Per-action off switch — Selection actions › From plugins, stored as plugin:<id>/<action> keys
     - Never on secure fields — The bar is gone there, and the tap re-checks before text reaches the script
+  - File converters (#1663) `RARE` — A provider with `"tool": "convert"` declares the extensions or MIME types it takes, the extension it makes (`to`), `multiple` for one call over all files, and up to 6 switch or choice options; validated at install, no permission
+    - Request — File facts (name, stem, extension, mime, size, modified, upright picture size) plus the whole file as `text` or base64 `data` when 32 KB or less; `files` list for `multiple`; contents dropped past 90,000 characters
+    - Reply — Text, base64 bytes, or a recipe the keyboard carries out with Android's encoders: re-encode pictures (JPEG, PNG, WebP, quality, max size, scale, 4096 px cap) or one PDF of the pictures (A4, Letter or fit, margin); an exception's message is shown to the user
+    - Sandboxed — Fresh interpreter per call, a file preview's 20M steps and 5 s, no host services (no network, field, clipboard or files), storage only; the plugin never sees a path
   - Clink actions `RARE` — .clinkext (JSON + Python transform) converted to an actions-only API 4 plugin, run on the same interpreter as every plugin, wherever plugins are read: catalogue, file picker, file manager, disclosure
     - Clink action repositories — `actions` lists in a Clink manifest become plugin entries carrying Clink's SHA-256
     - Scopes map to the selection — Clink's word/before scopes act on the selection; none gets ""; replacesInput false appends

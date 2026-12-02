@@ -6,17 +6,24 @@ import android.graphics.BitmapFactory
 import android.util.LruCache
 import com.wasimaster.wmkeyboard.core.files.DocFiles
 import com.wasimaster.wmkeyboard.core.files.FileEntry
+import com.wasimaster.wmkeyboard.core.plugins.PluginConverters
 import com.wasimaster.wmkeyboard.core.plugins.PluginPreviewRef
 import com.wasimaster.wmkeyboard.core.plugins.PluginPreviewRunner
+import com.wasimaster.wmkeyboard.core.plugins.PluginProviderRef
+import com.wasimaster.wmkeyboard.core.plugins.PluginProviderRunner
+import com.wasimaster.wmkeyboard.core.plugins.PluginServices
 import com.wasimaster.wmkeyboard.core.plugins.PluginStore
 import com.wasimaster.wmkeyboard.core.plugins.PluginSyntax
 import com.wasimaster.wmkeyboard.core.plugins.PreviewSource
+import com.wasimaster.wmkeyboard.core.plugins.resolve
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
 import java.io.IOException
 import java.util.concurrent.Semaphore
 
 /**
  * What plugins add to the file manager: previews for file types, grid
- * thumbnails, and syntax colouring. Built by the service once plugins are on;
+ * thumbnails, syntax colouring, and converters for Convert… (#1663). Built by the service once plugins are on;
  * the controller asks it which plugins fit a file and never runs one itself.
  *
  * The match tables are rebuilt when the store's [PluginStore.revision] moves,
@@ -35,12 +42,14 @@ class FilePlugins(
         val revision: Int,
         val previews: List<PluginPreviewRef>,
         val syntax: List<com.wasimaster.wmkeyboard.core.plugins.PluginSyntaxRef>,
+        val converters: List<PluginProviderRef>,
     )
 
     private fun tables(): Tables {
         val revision = store.revision.value
         tables?.takeIf { it.revision == revision }?.let { return it }
-        return Tables(revision, store.previews(), store.syntaxes()).also { tables = it }
+        val converters = store.providers().filter { it.plugin.enabled && PluginConverters.isConverter(it.provider) }
+        return Tables(revision, store.previews(), store.syntaxes(), converters).also { tables = it }
     }
 
     /** The previews that read a file called [name] of type [mime], the closest fit first. */
@@ -57,6 +66,27 @@ class FilePlugins(
     /** A plugin grammar for a code block's [language] (a file extension), or null. */
     fun grammarForLanguage(language: String): PluginSyntax.Grammar? =
         if (language.isBlank()) null else tables().syntax.firstOrNull { it.syntax.answers(language) }?.let(PluginSyntax::grammar)
+
+    /**
+     * Runs converters. No host services at all: a converter reaches no
+     * network, field, clipboard or file beyond the request it is handed.
+     */
+    private val converter by lazy {
+        PluginProviderRunner(store, services = PluginServices.NONE, limit = PluginConverters.LIMIT, words = { it.resolve(context) })
+    }
+
+    /** Whether a plugin that is on offers a converter: the selection menu shows Convert… only then. */
+    fun hasConverters(): Boolean = tables().converters.isNotEmpty()
+
+    /** The converters that take every one of [entries], the closest fit first. */
+    fun convertersFor(entries: List<FileEntry>): List<PluginProviderRef> =
+        PluginConverters.choicesFor(tables().converters, entries.map { it.name to it.mime.ifEmpty { null } })
+
+    /**
+     * Asks converter [key] with [request]. Blocking, never on the main thread.
+     * Throws [PluginProviderRunner.ProviderException] with words for the user.
+     */
+    fun convert(key: String, request: JsonObject, isActive: () -> Boolean): JsonElement = converter.call(key, request, isActive)
 
     /** The preview that draws [entry]'s grid picture, if any plugin does. */
     fun thumbnailFor(entry: FileEntry): PluginPreviewRef? =

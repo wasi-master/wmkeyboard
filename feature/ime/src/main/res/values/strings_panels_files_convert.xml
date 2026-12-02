@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Convert in the Files tool (#1663): plugin converters for the picked files. -->
+    <string name="ime_files_convert">Convert</string>
+    <string name="ime_files_convert_menu">Convert…</string>
+    <string name="ime_files_op_convert">Converting %1$d of %2$d</string>
+    <plurals name="ime_files_convert_title">
+        <item quantity="one">Convert %d file</item>
+        <item quantity="other">Convert %d files</item>
+    </plurals>
+    <string name="ime_files_convert_none">None of your plugins converts files like these. Converter plugins come from the add-on store.</string>
+    <!-- One converter: the extension it makes, then the plugin it comes from. -->
+    <string name="ime_files_convert_row">To .%1$s, from %2$s</string>
+    <string name="ime_files_convert_cancel">Cancel</string>
+    <plurals name="ime_files_notice_converted">
+        <item quantity="one">Made %d file</item>
+        <item quantity="other">Made %d files</item>
+    </plurals>
+    <string name="ime_files_notice_convert_failed">Could not convert</string>
+    <!-- What went wrong, in the converter's own words or the keyboard's. -->
+    <string name="ime_files_notice_convert_failed_why">Could not convert: %1$s</string>
+    <string name="ime_files_convert_nothing">The converter made nothing</string>
+    <string name="ime_files_convert_unreadable">The converter\'s answer could not be read</string>
+    <string name="ime_files_convert_went_wrong">Something went wrong while converting</string>
+    <string name="ime_files_convert_too_big">The file is too big to convert in the keyboard</string>
+    <string name="ime_files_convert_not_picture">%1$s is not a picture the keyboard can read</string>
+    <string name="ime_files_convert_not_saved">The result could not be saved in this folder</string>
+</resources>

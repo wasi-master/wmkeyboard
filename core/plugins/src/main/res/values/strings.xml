@@ -105,6 +105,7 @@
     <!-- %1$s is the name of the plugin. -->
     <string name="core_plugins_reject_bad_setting">“%1$s” has a setting that is missing its key or label, repeats a key, or has a type this version cannot draw.</string>
     <string name="core_plugins_reject_bad_provider">“%1$s” offers a provider for a list this version does not know, repeats one, or offers more than eight.</string>
+    <string name="core_plugins_reject_bad_converter">“%1$s” offers a file converter without the file types it takes, the extension it makes, or with options that are not switches or choices.</string>
     <string name="core_plugins_reject_bad_preview">“%1$s” lists a file preview without an id or file types, repeats one, or lists more than 16.</string>
     <string name="core_plugins_reject_previews_need_permission">“%1$s” shows file previews but does not ask for the previews permission.</string>
     <string name="core_plugins_reject_previews_permission_unused">“%1$s” asks for the previews permission but lists no file previews.</string>

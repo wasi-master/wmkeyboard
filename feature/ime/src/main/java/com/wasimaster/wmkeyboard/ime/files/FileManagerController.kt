@@ -34,6 +34,9 @@ import com.wasimaster.wmkeyboard.core.files.FileStore
 import com.wasimaster.wmkeyboard.core.files.FileTree
 import com.wasimaster.wmkeyboard.core.files.FileTrees
 import com.wasimaster.wmkeyboard.core.media.gallery.MediaPrep
+import com.wasimaster.wmkeyboard.core.plugins.PluginConverters
+import com.wasimaster.wmkeyboard.core.plugins.PluginProviderRef
+import com.wasimaster.wmkeyboard.core.plugins.displayName
 import com.wasimaster.wmkeyboard.ime.KeyboardClipboard
 import com.wasimaster.wmkeyboard.ime.PanelMode
 import com.wasimaster.wmkeyboard.ime.kdeconnect.KdeConnectHub
@@ -173,6 +176,7 @@ internal class FileManagerController(
                 confirmDelete = false,
                 confirmRemoveTree = null,
                 clash = null,
+                convert = null,
                 query = null,
                 searching = false,
                 preview = null,
@@ -215,6 +219,7 @@ internal class FileManagerController(
                 confirmDelete = false,
                 confirmRemoveTree = null,
                 clash = null,
+                convert = null,
                 query = null,
                 searching = false,
                 preview = null,
@@ -259,6 +264,7 @@ internal class FileManagerController(
             s.info != null -> closeInfo()
             s.preview != null -> closePreview()
             s.clash != null -> cancelClash()
+            s.convert != null -> closeConvert()
             s.confirmRemoveTree != null -> _state.update { it.copy(confirmRemoveTree = null) }
             s.confirmDelete -> _state.update { it.copy(confirmDelete = false) }
             s.selection.isNotEmpty() -> clearSelection()
@@ -1120,6 +1126,67 @@ internal class FileManagerController(
         }
     }
 
+    // ---- Convert (#1663) ---------------------------------------------------
+
+    /** The files the open Convert card is for, and the converters it lists, in its order. */
+    private var converting: List<FileEntry> = emptyList()
+    private var converters: List<PluginProviderRef> = emptyList()
+
+    /** The Convert card for the picked files: every plugin converter that takes them all. */
+    private fun openConvert() {
+        val plugins = host.filePlugins() ?: return
+        val files = targets()
+        if (files.isEmpty()) return
+        val refs = plugins.convertersFor(files)
+        converting = files
+        converters = refs
+        val choices = refs.map { r ->
+            ConvertChoice(r.key, r.provider.name.ifBlank { r.plugin.displayName }, r.plugin.displayName, r.provider.to, r.provider.options)
+        }
+        _state.update { it.copy(convert = ConvertUi(files.size, choices)) }
+    }
+
+    /** A converter with nothing to ask runs at once; one with options shows them first. */
+    private fun pickConverter(index: Int) {
+        val ui = _state.value.convert ?: return
+        val ref = converters.getOrNull(index) ?: return
+        if (ref.provider.options.isEmpty()) return runConvert(index, emptyMap())
+        _state.update { it.copy(convert = ui.copy(picked = index, values = PluginConverters.defaults(ref.provider))) }
+    }
+
+    private fun closeConvert() {
+        converting = emptyList()
+        converters = emptyList()
+        _state.update { it.copy(convert = null) }
+    }
+
+    /**
+     * Converter [index] over the card's files, in the op queue. Each result
+     * goes next to its original (into the open folder for a document), and
+     * one Undo takes them all back.
+     */
+    private fun runConvert(index: Int, values: Map<String, String>) {
+        val ref = converters.getOrNull(index)
+        val files = converting
+        val plugins = host.filePlugins()
+        closeConvert()
+        if (ref == null || files.isEmpty() || plugins == null) return
+        val folder = _state.value.folder
+        val dirOf: (FileEntry) -> String? = { e -> localPath(e.path)?.let { File(it).parent } ?: folder }
+        clearSelection()
+        host.haptic()
+        enqueue(FileOpKind.CONVERT, if (ref.provider.multiple) 1 else files.size) { progress ->
+            val outcome = FileConverts(app, plugins).run(ref, files, values, dirOf, progress)
+            withContext(Dispatchers.Main) {
+                val made = outcome.made
+                FilePlaces.scan(app, made.filterNot(DocFiles::isDoc))
+                val failure = outcome.failure
+                if (failure != null) notice(FileNotice.Kind.CONVERT_FAILED, made.size, failure) else notice(FileNotice.Kind.CONVERTED, made.size)
+                if (made.isNotEmpty()) offerUndo(UndoKind.CONVERT, made.size) { DocFiles.delete(app, made).failed == 0 }
+            }
+        }
+    }
+
     private fun applyRename(name: String) {
         val path = _state.value.selection.singleOrNull() ?: return
         val oldName = _state.value.panes.flatMap { it.entries }.firstOrNull { it.path == path }?.name
@@ -1607,9 +1674,9 @@ internal class FileManagerController(
         if (host.currentText() != null) host.endText()
     }
 
-    private fun notice(kind: FileNotice.Kind, count: Int = 0) {
+    private fun notice(kind: FileNotice.Kind, count: Int = 0, text: String = "") {
         noticeJob?.cancel()
-        _state.update { it.copy(notice = FileNotice(kind, count)) }
+        _state.update { it.copy(notice = FileNotice(kind, count, text)) }
         noticeJob = scope.launch {
             delay(NOTICE_MS)
             _state.update { it.copy(notice = null) }
@@ -1686,6 +1753,12 @@ internal class FileManagerController(
             FileAction.Duplicate -> duplicate()
             FileAction.Zip -> askZipName()
             FileAction.Unzip -> unzip()
+            FileAction.Convert -> openConvert()
+            is FileAction.PickConverter -> pickConverter(action.index)
+            is FileAction.SetConvertOption ->
+                _state.update { s -> s.copy(convert = s.convert?.let { it.copy(values = it.values + (action.key to action.value)) }) }
+            FileAction.RunConvert -> _state.value.convert?.let { runConvert(it.picked, it.values) }
+            FileAction.CloseConvert -> closeConvert()
             FileAction.Share -> share()
             FileAction.CopyPath -> copyPath()
             FileAction.Send -> send()
