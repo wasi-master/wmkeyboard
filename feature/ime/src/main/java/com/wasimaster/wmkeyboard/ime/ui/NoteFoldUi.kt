@@ -89,11 +89,15 @@ class NoteFoldState internal constructor(private val store: SharedPreferences?, 
     private var folded: Set<Int> = emptySet()
     private var version by mutableIntStateOf(0)
 
-    /** The folded headings of [source], the whole of the note. */
-    fun of(source: String): Set<Int> {
+    /**
+     * The folded headings of [source], the whole of the note. [lines] are its
+     * lines when the caller has them already (the long note's editor reads
+     * them by block); left out, they are read here when needed.
+     */
+    fun of(source: String, lines: List<NoteMarkup.Line>? = null): Set<Int> {
         // Read for the recomposition it asks for.
         if (version < 0) return emptySet()
-        return follow(source)
+        return follow(source, lines)
     }
 
     /** Folds the heading on [line], or opens it. */
@@ -116,13 +120,13 @@ class NoteFoldState internal constructor(private val store: SharedPreferences?, 
         change(if (fold) NoteOutline.sections(NoteMarkup.lines(source)).mapTo(HashSet()) { it.line } else emptySet())
     }
 
-    private fun follow(source: String): Set<Int> {
+    private fun follow(source: String, lines: List<NoteMarkup.Line>? = null): Set<Int> {
         val last = text
         if (last == null) {
             val keys = store?.getString(noteId.toString(), null)?.split(',')?.toSet().orEmpty()
-            folded = NoteOutline.foldedBy(source, if (keys.isEmpty()) emptyList() else NoteMarkup.lines(source), keys)
+            folded = NoteOutline.foldedBy(source, if (keys.isEmpty()) emptyList() else lines ?: NoteMarkup.lines(source), keys)
         } else if (last != source) {
-            folded = NoteOutline.carry(last, source, folded)
+            folded = NoteOutline.carry(last, source, folded, lines)
         }
         text = source
         return folded
@@ -173,6 +177,9 @@ class NoteShape private constructor(val source: String, val lines: List<NoteMark
     companion object {
         fun of(source: String, wanted: Boolean = true): NoteShape =
             NoteShape(source, if (wanted && '#' in source) NoteMarkup.lines(source) else emptyList())
+
+        /** [source] with the [lines] already read from it (#1588): all of them, or none for a shape with nothing in it. */
+        fun read(source: String, lines: List<NoteMarkup.Line>): NoteShape = NoteShape(source, lines)
     }
 }
 

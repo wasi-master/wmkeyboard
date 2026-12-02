@@ -16147,7 +16147,7 @@ open class WMKeyboardService : InputMethodService() {
                 if (before != null) {
                     if (noteRichEditing(state)) {
                         // A rich note (#1586): quotes carry on too, and an empty item ends its list.
-                        val entered = com.wasimaster.wmkeyboard.core.notes.rich.NoteRichEdits.enter(NoteRichInput.draft(before))
+                        val entered = NoteBlocks.enter(NoteRichInput.draft(before))
                         captureWrite(CaptureTarget.NOTE_BODY, before, NoteRichInput.caretText(entered), raw = true)
                     } else {
                         captureWrite(CaptureTarget.NOTE_BODY, before, NotesLogic.enter(before))
@@ -60257,6 +60257,12 @@ open class WMKeyboardService : InputMethodService() {
      */
     fun onNoteEditStart(id: Long, line: Int?) {
         val note = noteStore.item(id) ?: return
+        // Sealed under a key this phone doesn't have (#560): its body reads
+        // empty here, and typing into it would write over the sealed text.
+        if (note.unreadable) {
+            toast(R.string.ime_notes_unreadable_toast)
+            return
+        }
         if (note.locked) {
             toast(R.string.ime_notes_locked_toast)
             return

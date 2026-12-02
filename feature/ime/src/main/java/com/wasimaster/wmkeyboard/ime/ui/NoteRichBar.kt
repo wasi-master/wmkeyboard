@@ -58,6 +58,7 @@ import com.wasimaster.wmkeyboard.core.notes.rich.NoteTableOp
 import com.wasimaster.wmkeyboard.core.notes.rich.NoteUnderline
 import com.wasimaster.wmkeyboard.ime.KeyboardUiState
 import com.wasimaster.wmkeyboard.ime.NoteEdit
+import com.wasimaster.wmkeyboard.ime.NoteBlocks
 import com.wasimaster.wmkeyboard.ime.NoteEditField
 import com.wasimaster.wmkeyboard.ime.NoteRichAction
 import com.wasimaster.wmkeyboard.ime.NoteRichInput
@@ -84,14 +85,15 @@ internal fun NoteRichBar(state: KeyboardUiState, edit: NoteEdit, callbacks: Note
     val kb = LocalKbTheme.current
     var row by rememberSaveable(edit.id) { mutableStateOf(RichRow.MAIN) }
     val caretText = state.captureCaretText()?.takeIf { edit.focused == NoteEditField.BODY }
-    val draft = caretText?.let(NoteRichInput::draft)
+    // Only the caret's lines are asked about: on a long note, the blocks round it (#1588).
+    val draft = caretText?.let(NoteRichInput::draft)?.let(NoteBlocks::around)
     val marks = remember(draft) { draft?.let(NoteRichEdits::marksAt).orEmpty() } + edit.pendingMarks
     val block = remember(draft) { draft?.let(NoteRichEdits::blockAt) }
     val inTable = remember(draft) {
         draft?.let { d -> NoteMarkup.read(d.text).let { r -> r.lines[r.lineAt(d.start)].kind == NoteMarkup.LineKind.TABLE } } == true
     }
     val slash = caretText?.let(NotesLogic::slashQuery)
-    val words = remember(edit.bodyDraft) { NoteMarkup.strip(edit.bodyDraft).split(Regex("""\s+""")).count { it.isNotEmpty() } }
+    val words = rememberNoteWords(edit.bodyDraft) { body -> NoteMarkup.strip(body).split(Regex("""\s+""")).count { it.isNotEmpty() } }
     val rich: (NoteRichAction) -> Unit = callbacks.onRich
     fun on(mark: NoteMark) = mark in marks
     fun onKind(kind: NoteMarkKind) = marks.any { it.kind == kind }

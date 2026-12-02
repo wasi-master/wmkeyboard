@@ -116,9 +116,27 @@ internal fun NotesEditor(
                 .padding(horizontal = 10.dp, vertical = 6.dp),
         ) {
             val rich = NoteRichInput.rich(edit, state.settings.notes.editor == NoteEditorKind.RICH)
+            val long = rememberLongNote(edit.id, edit.bodyDraft)
             // Its folds and the heading kept in view (#1588).
-            val look = if (rich) rememberNoteFieldLook(edit.id, edit.bodyDraft, state.settings.notes) else null
-            if (look != null && edit.focused == NoteEditField.BODY) {
+            val look = if (rich && !long) rememberNoteFieldLook(edit.id, edit.bodyDraft, state.settings.notes) else null
+            if (long) {
+                // A long note (#1588): drawn a block at a time, so a key lays out the line it typed in, not the note.
+                NoteBlockBody(
+                    noteId = edit.id,
+                    source = edit.bodyDraft,
+                    focused = edit.focused == NoteEditField.BODY,
+                    rich = rich,
+                    settings = state.settings.notes,
+                    placeholder = stringResource(R.string.ime_notes_body_hint),
+                    textColor = MaterialTheme.colorScheme.onSurface,
+                    placeholderColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    dimColor = kb.secondaryText,
+                    accent = kb.accent,
+                    codeBackground = kb.chip,
+                    onFocusAt = { offset -> callbacks.onEditFocus(NoteEditField.BODY, offset) },
+                    onTaskToggle = { line -> callbacks.onTaskToggle(edit.id, line) },
+                )
+            } else if (look != null && edit.focused == NoteEditField.BODY) {
                 // The note as it will read (#1586): the keys still type into its Markdown.
                 NoteRichField(
                     source = edit.bodyDraft,
@@ -315,7 +333,7 @@ private fun MarkdownHelperRow(state: KeyboardUiState, edit: NoteEdit, callbacks:
         Triple(NoteMarkdownAction.DIVIDER, Icons.Outlined.HorizontalRule, R.string.ime_notes_md_divider_desc),
         Triple(NoteMarkdownAction.TABLE, Icons.Outlined.GridOn, R.string.ime_notes_md_table_desc),
     )
-    val words = remember(edit.bodyDraft) { edit.bodyDraft.split(Regex("""\s+""")).count { it.isNotEmpty() } }
+    val words = rememberNoteWords(edit.bodyDraft) { body -> body.split(Regex("""\s+""")).count { it.isNotEmpty() } }
     // A line that is only `/name` (#1586): the row lists the block styles
     // whose names start with what follows the slash, and a pick takes the
     // `/name` away. Nothing matching, the row stays as it is.

@@ -75,9 +75,10 @@ object NoteOutline {
      * [after]: those before it stay, those after it move by how far the note
      * grew, and one in it stays while its line is still a heading, so its
      * words can be edited folded. One with a new line right under it opens,
-     * as that line is where the writing goes on.
+     * as that line is where the writing goes on. [afterLines] are [after]'s
+     * lines when the caller has read them already.
      */
-    fun carry(before: String, after: String, folded: Set<Int>): Set<Int> {
+    fun carry(before: String, after: String, folded: Set<Int>, afterLines: List<Line>? = null): Set<Int> {
         if (folded.isEmpty() || before == after) return folded
         val a = before.split('\n')
         val b = after.split('\n')
@@ -87,7 +88,7 @@ object NoteOutline {
         while (same < max && a[same] == b[same]) same++
         var tail = 0
         while (tail < max - same && a[a.size - 1 - tail] == b[b.size - 1 - tail]) tail++
-        val lines = NoteMarkup.lines(after)
+        val lines = afterLines ?: NoteMarkup.lines(after)
         return folded.mapNotNullTo(HashSet()) { line ->
             val to = when {
                 line < same -> line.takeUnless { moved > 0 && same == line + 1 }

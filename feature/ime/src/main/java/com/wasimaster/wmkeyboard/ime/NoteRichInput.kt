@@ -88,10 +88,11 @@ object NoteRichInput {
     /**
      * An edit the keys made in a rich note, tidied ([NoteRichEdits.settle]):
      * the text to keep, and the edit with its waiting formats spent when they
-     * were used.
+     * were used. Only the blocks round the edit are read ([NoteBlocks.settle]),
+     * so a key costs the same in a long note as in a short one (#1588).
      */
     fun settle(before: CaretText, after: CaretText, edit: NoteEdit): Applied {
-        val settled = NoteRichEdits.settle(draft(before), draft(after).let { NoteDraft(it.text, after.at) }, edit.pendingMarks)
+        val settled = NoteBlocks.settle(draft(before), draft(after).let { NoteDraft(it.text, after.at) }, edit.pendingMarks)
         val out = if (settled.draft.text == after.text && settled.draft.start == after.at) after else caretText(settled.draft)
         return Applied(out, if (settled.usedPending) edit.copy(pendingMarks = emptyList()) else edit)
     }

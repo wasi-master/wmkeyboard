@@ -22,6 +22,7 @@
     <string name="ime_notes_locked_info">This note is locked. Unlock it in Settings to read it here.</string>
     <string name="ime_notes_unlock_settings_action">Open Settings</string>
     <string name="ime_notes_locked_toast">Unlock this note in Settings first</string>
+    <string name="ime_notes_unreadable_toast">This locked note was encrypted on another phone, or before this phone was reset, and can\'t be opened here. You can still delete it.</string>
     <string name="ime_notes_unlock_info">Unlock your phone to see your notes.</string>
     <string name="ime_notes_unlock_toast">Unlock your phone to save notes</string>
     <!-- Ticked boxes out of all boxes in a note, e.g. "3/5". -->
