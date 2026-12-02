@@ -41,6 +41,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.node.requireLayoutCoordinates
 import androidx.compose.ui.layout.positionOnScreen
 import androidx.compose.ui.node.DrawModifierNode
+import androidx.compose.ui.node.GlobalPositionAwareModifierNode
 import androidx.compose.ui.node.LayoutAwareModifierNode
 import androidx.compose.ui.node.ModifierNodeElement
 import androidx.compose.ui.node.ObserverModifierNode
@@ -860,18 +861,34 @@ fun Modifier.frostGlass(
     // piece of it, which would sit under its letters: it is a pane of the
     // theme's own glass, rim and grain included, as it was before the picture,
     // with the board alone behind it.
-    val overCut = frost.cutout && (surface == FrostSurface.POPUPS || surface == FrostSurface.MENUS)
+    // Nor is any other pane that is not a key (#1675). A clip card made glass
+    // under Glass surfaces showed the piece of the picture that lay under it,
+    // with nothing over it, so a scrolling list was a strip of the picture
+    // sliding behind its cards. The picture is the keys'; a bar, a tool, a
+    // chip or a card stands on the board's colour, as the gaps do.
+    val overCut = frost.cutout && surface !in KEY_SURFACES
     val dressed = when {
         // A bar runs the full width with nothing beside it, so a rim drew a
         // frame around the whole strip and a lens bent a wedge into its ends:
         // bars keep the glass and the grain, frosted, without either.
-        surface == FrostSurface.BARS -> frost.copy(rim = 0f, liquid = false)
+        surface == FrostSurface.BARS -> (if (overCut) frost.popupGlass ?: frost else frost).copy(rim = 0f, liquid = false)
         overCut -> frost.popupGlass ?: frost
         else -> frost
     }
-    val fill = if (overCut && popupPaneKey(frost) != null) kb.boardFill.copy(alone = true) else kb.boardFill
+    // Only popups and menus lay a solid pane of the board under their colour:
+    // they open over the keys, while the rest already sit on the board.
+    val popupPane = overCut && (surface == FrostSurface.POPUPS || surface == FrostSurface.MENUS)
+    val fill = if (popupPane && popupPaneKey(frost) != null) kb.boardFill.copy(alone = true) else kb.boardFill
     return frostGlass(dressed, LocalFrostBackdrop.current, shape, sampleBackdrop && !overCut, kind, radiusDp, fill)
 }
+
+/** The surfaces that are keys, the only ones a picture on the keys is cut across. */
+private val KEY_SURFACES = setOf(
+    FrostSurface.KEYS,
+    FrostSurface.MODIFIER_KEYS,
+    FrostSurface.ENTER_KEY,
+    FrostSurface.SPACE_BAR,
+)
 
 /**
  * The colour a popup or menu lays over its pane of the board while the
@@ -924,7 +941,7 @@ private class FrostGlassNode(
     private var lensKind: KeyShapeKind,
     private var lensRadiusDp: Int,
     private var boardFill: BoardFill,
-) : Modifier.Node(), DrawModifierNode, LayoutAwareModifierNode, ObserverModifierNode {
+) : Modifier.Node(), DrawModifierNode, LayoutAwareModifierNode, GlobalPositionAwareModifierNode, ObserverModifierNode {
 
     private var origin = Offset.Zero
     private var builtFor: GlassPaintKey? = null
@@ -986,6 +1003,21 @@ private class FrostGlassNode(
 
     override fun onPlaced(coordinates: LayoutCoordinates) {
         invalidateDraw()
+    }
+
+    /**
+     * A pane moved without being placed again: a card in a scrolling list,
+     * whose list moves the item it sits in and leaves the card where it is
+     * inside it (#1675). Its layer moved with the list and its draw was not
+     * run, so the slice it had drawn moved with it, a different part of the
+     * picture in every card, until something else redrew it. Redrawn here
+     * when its place on the board really changed; a preview card scrolling
+     * with its own board keeps its place and is left alone.
+     */
+    override fun onGloballyPositioned(coordinates: LayoutCoordinates) {
+        val samples = sample && (backdrop.bitmap != null || (frost.cutout && backdrop.animated != null))
+        if (!samples && !boardFill.alone) return
+        if (backdrop.toBoardRoot(coordinates.positionOnScreen()) != origin) invalidateDraw()
     }
 
     override fun ContentDrawScope.draw() {
