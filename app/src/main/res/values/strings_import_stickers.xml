@@ -626,6 +626,18 @@
     <string name="import_sticker_editor_recrop_body">A new crop removes the parts that you erased.</string>
     <string name="import_sticker_editor_save_error">The app cannot save this sticker.</string>
     <string name="import_sticker_editor_edit_action">Edit the image</string>
+    <!-- The editor's Color tab: removing a background of one flat color. -->
+    <string name="import_sticker_editor_color_action">Color</string>
+    <string name="import_sticker_editor_key_color_label">Background color</string>
+    <!-- Picks the color around the edge of each image by itself. -->
+    <string name="import_sticker_editor_key_edge_option">Auto</string>
+    <!-- Opens a color picker. -->
+    <string name="import_sticker_editor_key_other_option">Other</string>
+    <string name="import_sticker_editor_key_hint">Tap the image to remove the color under your finger. Auto uses the color around the edge of the image.</string>
+    <string name="import_sticker_editor_key_threshold_label">Threshold</string>
+    <string name="import_sticker_editor_key_threshold_info">How close to the background color a pixel must be for the app to remove it. Raise it if spots of the background stay. Lower it if parts of the sticker go too.</string>
+    <string name="import_sticker_editor_key_edges_title">Only around the edges</string>
+    <string name="import_sticker_editor_key_edges_subtitle">Keeps the same color inside the sticker, such as the white of an eye</string>
 
     <!-- ==== Choosing which stickers of a pack to import (#965), and
          selecting stickers in a pack to delete them together. ==== -->
@@ -686,6 +698,47 @@
     </plurals>
     <string name="import_stickers_delete_selected_body">The app deletes them from this pack and from your device. To keep a copy, export the pack first.</string>
     <string name="import_stickers_select_hint">Press and hold a sticker to select several and delete them together.</string>
+
+    <!-- Removing the background from many stickers of a pack at once. -->
+    <string name="import_stickers_bg_row_title">Remove backgrounds</string>
+    <string name="import_stickers_bg_row_pack">From every still sticker in this pack</string>
+    <!-- %1$d is how many stickers are selected. -->
+    <plurals name="import_stickers_bg_row_selected">
+        <item quantity="one">From the %1$d selected sticker</item>
+        <item quantity="other">From the %1$d selected stickers</item>
+    </plurals>
+    <string name="import_stickers_bg_title">Remove backgrounds</string>
+    <string name="import_stickers_bg_method_label">How to find the background</string>
+    <string name="import_stickers_bg_method_color">By color</string>
+    <string name="import_stickers_bg_method_subject">Find the subject</string>
+    <string name="import_stickers_bg_color_caption">Best for stickers on one flat color, such as a pack on white. It gives the same clean edge on every sticker.</string>
+    <string name="import_stickers_bg_edge_hint">Auto uses the color around the edge of each sticker.</string>
+    <string name="import_stickers_bg_fixed_hint">The app removes this color from every sticker.</string>
+    <string name="import_stickers_bg_subject_caption">The app finds the subject of each sticker and removes everything else, the same as Remove the background in the editor. This is slower, and the first time it can need a download.</string>
+    <string name="import_stickers_bg_note">Animated stickers stay as they are. Each sticker keeps the image it had, so Edit the image can paint parts back with Restore.</string>
+    <!-- Above a picture of the first sticker with its background removed. -->
+    <string name="import_stickers_bg_preview_label">Preview</string>
+    <string name="import_stickers_bg_start">Remove</string>
+    <string name="import_stickers_bg_task_title">Removing backgrounds</string>
+    <string name="import_stickers_bg_error">The app cannot remove the backgrounds.</string>
+    <!-- %1$d is the sticker being worked on, %2$d how many there are. -->
+    <string name="import_stickers_bg_progress" tools:ignore="PluralsCandidate">%1$d of %2$d</string>
+    <plurals name="import_stickers_bg_done">
+        <item quantity="one">The app removed the background from %1$d sticker.</item>
+        <item quantity="other">The app removed the background from %1$d stickers.</item>
+    </plurals>
+    <plurals name="import_stickers_bg_skipped_animated">
+        <item quantity="one">%1$d animated sticker stayed as it was.</item>
+        <item quantity="other">%1$d animated stickers stayed as they were.</item>
+    </plurals>
+    <plurals name="import_stickers_bg_skipped_none">
+        <item quantity="one">%1$d sticker had no background to remove, or the threshold would remove all of it.</item>
+        <item quantity="other">%1$d stickers had no background to remove, or the threshold would remove all of them.</item>
+    </plurals>
+    <plurals name="import_stickers_bg_failed">
+        <item quantity="one">The app could not change %1$d sticker.</item>
+        <item quantity="other">The app could not change %1$d stickers.</item>
+    </plurals>
 
     <!-- Opening a .wmvocab.json vocabulary pack from a file manager. -->
     <plurals name="import_vocab_title">

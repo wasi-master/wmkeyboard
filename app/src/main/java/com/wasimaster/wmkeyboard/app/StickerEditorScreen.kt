@@ -23,6 +23,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,6 +33,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -76,6 +78,7 @@ import com.wasimaster.wmkeyboard.core.media.gallery.edit.CropAspect
 import com.wasimaster.wmkeyboard.core.media.gallery.edit.CropHandle
 import com.wasimaster.wmkeyboard.core.media.gallery.edit.CropRect as CropWindow
 import com.wasimaster.wmkeyboard.core.mlkit.MlKitInit
+import com.wasimaster.wmkeyboard.core.stickers.ColorKey
 import com.wasimaster.wmkeyboard.core.stickers.OutlineSpec
 import com.wasimaster.wmkeyboard.core.stickers.ProcessedSticker
 import com.wasimaster.wmkeyboard.core.stickers.StickerAddResult
@@ -100,6 +103,7 @@ import com.wasimaster.wmkeyboard.common.R as CommonR
 import androidx.compose.material.icons.Icons
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.AutoFixNormal
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.BorderStyle
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Colorize
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Crop
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Restore
 
@@ -177,18 +181,25 @@ private const val MAX_BRUSH_PX = 96f
 private const val BRUSH_PREVIEW_MS = 1100L
 
 /** What the editor is doing to the picture right now. */
-private enum class EditorMode { CROP, ERASE, RESTORE, BORDER }
+private enum class EditorMode { CROP, ERASE, RESTORE, COLOR, BORDER }
+
+/** Which colour the Color tab takes away; see [ColorKey]. */
+private enum class KeyColor { EDGE, WHITE, BLACK, OTHER }
+
+/** How long the threshold slider has to rest before the key is worked out again. */
+private const val KEY_SETTLE_MS = 40L
 
 /**
  * The controls under the canvas, which is coarser than [EditorMode]: Erase and
  * Restore share one brush slider, and switching between them must not fade the
  * slider out and back in under the thumb that is about to use it.
  */
-private enum class ToolPanel { CROP, BRUSH, BORDER }
+private enum class ToolPanel { CROP, BRUSH, COLOR, BORDER }
 
 private fun toolPanelOf(mode: EditorMode): ToolPanel = when (mode) {
     EditorMode.CROP -> ToolPanel.CROP
     EditorMode.ERASE, EditorMode.RESTORE -> ToolPanel.BRUSH
+    EditorMode.COLOR -> ToolPanel.COLOR
     EditorMode.BORDER -> ToolPanel.BORDER
 }
 
@@ -286,6 +297,39 @@ internal fun StickerEditorScreen(request: StickerEditRequest, onDone: () -> Unit
     // The upscale under way, for its Cancel button; null when none is.
     var upscaling by remember { mutableStateOf<Job?>(null) }
 
+    // The Color tab: which colour goes, how near a pixel has to be to it, and
+    // whether only background joined to the edge goes. Kept for the whole
+    // session, so stepping out to Restore a bit and back keys the same way.
+    var keyChoice by remember(state) { mutableStateOf(KeyColor.EDGE) }
+    var customKey by remember(state) { mutableIntStateOf(AndroidColor.WHITE) }
+    var keyTolerance by remember(state) { mutableFloatStateOf(ColorKey.DEFAULT_TOLERANCE) }
+    var keyEdgesOnly by remember(state) { mutableStateOf(true) }
+    var keyPicker by remember { mutableStateOf(false) }
+    @Suppress("UNUSED_EXPRESSION")
+    state.version
+    val keyColor = when (keyChoice) {
+        KeyColor.EDGE -> state.edgeColor() ?: AndroidColor.WHITE
+        KeyColor.WHITE -> AndroidColor.WHITE
+        KeyColor.BLACK -> AndroidColor.BLACK
+        KeyColor.OTHER -> customKey
+    }
+    // The key follows every change of its controls while the tab is open, on
+    // top of whatever was erased before the tab was: a live preview, not a
+    // button to press and undo. Worked out off the main thread from a copy of
+    // the pixels; a newer change cancels an older one before it lands.
+    LaunchedEffect(state, mode == EditorMode.COLOR, keyColor, keyTolerance, keyEdgesOnly) {
+        if (mode != EditorMode.COLOR) return@LaunchedEffect
+        delay(KEY_SETTLE_MS)
+        val pixels = state.pixels()
+        val width = state.base.width
+        val height = state.base.height
+        val spec = ColorKey.Spec(keyColor, keyTolerance, keyEdgesOnly)
+        val keep = withContext(Dispatchers.Default) {
+            ColorKey.asMaskPixels(ColorKey.alpha(pixels, width, height, spec))
+        }
+        state.applyKey(keep, width, height)
+    }
+
     // Whether the one-tap cutout is even a thing in this build. False on F-Droid,
     // where the brushes are the whole story and a disabled button would only
     // raise a question the screen cannot answer.
@@ -333,6 +377,9 @@ internal fun StickerEditorScreen(request: StickerEditRequest, onDone: () -> Unit
             recropAsk = true
         } else {
             if (mode == EditorMode.CROP && next != EditorMode.CROP) state.applyCrop()
+            // What the key took is ordinary erasing from here on: Restore
+            // paints it back, and coming back to the tab keys afresh on top.
+            if (mode == EditorMode.COLOR && next != EditorMode.COLOR) state.endKey()
             mode = next
         }
     }
@@ -494,7 +541,10 @@ internal fun StickerEditorScreen(request: StickerEditRequest, onDone: () -> Unit
             if (cropping) {
                 CropCanvas(state, active = mode == EditorMode.CROP)
             } else {
-                EditorCanvas(state, mode, brushPx, showBrush, dissolve)
+                EditorCanvas(state, mode, brushPx, showBrush, dissolve) { picked ->
+                    customKey = picked
+                    keyChoice = KeyColor.OTHER
+                }
             }
         }
         if (busy != null) {
@@ -526,6 +576,7 @@ internal fun StickerEditorScreen(request: StickerEditRequest, onDone: () -> Unit
             add(EditorMode.CROP to stringResource(R.string.import_sticker_editor_crop_action))
             add(EditorMode.ERASE to stringResource(R.string.import_sticker_editor_erase_action))
             add(EditorMode.RESTORE to stringResource(R.string.import_sticker_editor_restore_action))
+            add(EditorMode.COLOR to stringResource(R.string.import_sticker_editor_color_action))
             add(EditorMode.BORDER to stringResource(R.string.import_sticker_editor_border_action))
         },
         selected = mode,
@@ -536,6 +587,7 @@ internal fun StickerEditorScreen(request: StickerEditRequest, onDone: () -> Unit
                     EditorMode.CROP -> Icons.Outlined.Crop
                     EditorMode.ERASE -> Icons.Outlined.AutoFixNormal
                     EditorMode.RESTORE -> Icons.Outlined.Restore
+                    EditorMode.COLOR -> Icons.Outlined.Colorize
                     EditorMode.BORDER -> Icons.Outlined.BorderStyle
                 },
             )
@@ -566,6 +618,51 @@ internal fun StickerEditorScreen(request: StickerEditRequest, onDone: () -> Unit
                         range = MIN_BRUSH_PX..MAX_BRUSH_PX,
                         display = { "${it.roundToInt()}" },
                     ) { brushPx = it }
+                }
+                ToolPanel.COLOR -> {
+                    ChoiceControl(
+                        options = listOf(
+                            KeyColor.EDGE to stringResource(R.string.import_sticker_editor_key_edge_option),
+                            KeyColor.WHITE to stringResource(R.string.import_sticker_editor_border_white_option),
+                            KeyColor.BLACK to stringResource(R.string.import_sticker_editor_border_black_option),
+                            KeyColor.OTHER to stringResource(R.string.import_sticker_editor_key_other_option),
+                        ),
+                        selected = keyChoice,
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                        label = stringResource(R.string.import_sticker_editor_key_color_label),
+                    ) {
+                        // Other opens the picker every time, so a second press
+                        // is how to change a colour already picked.
+                        if (it == KeyColor.OTHER) keyPicker = true else keyChoice = it
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Swatch(keyColor.toLong() and 0xFFFFFFFFL, size = 24.dp)
+                        Spacer(Modifier.width(12.dp))
+                        Text(
+                            stringResource(R.string.import_sticker_editor_key_hint),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    SliderRow(
+                        title = R.string.import_sticker_editor_key_threshold_label,
+                        value = keyTolerance * PERCENT,
+                        range = 0f..ColorKey.MAX_TOLERANCE * PERCENT,
+                        display = { "${it.roundToInt()}%" },
+                        info = stringResource(R.string.import_sticker_editor_key_threshold_info),
+                    ) { keyTolerance = it / PERCENT }
+                    SettingsGroup {
+                        item {
+                            ToggleSetting(
+                                title = R.string.import_sticker_editor_key_edges_title,
+                                subtitle = stringResource(R.string.import_sticker_editor_key_edges_subtitle),
+                                checked = keyEdgesOnly,
+                            ) { keyEdgesOnly = it }
+                        }
+                    }
                 }
                 ToolPanel.BORDER -> {
                     SliderRow(
@@ -675,6 +772,22 @@ internal fun StickerEditorScreen(request: StickerEditRequest, onDone: () -> Unit
         }
     }
 
+    if (keyPicker) {
+        ColorPickerDialog(
+            title = stringResource(R.string.import_sticker_editor_key_color_label),
+            initial = customKey.toLong() and 0xFFFFFFFFL,
+            supportsAlpha = false,
+            showReset = false,
+            onPick = {
+                customKey = it.toInt() or OPAQUE
+                keyChoice = KeyColor.OTHER
+                keyPicker = false
+            },
+            onReset = {},
+            onDismiss = { keyPicker = false },
+        )
+    }
+
     if (recropAsk) {
         AlertDialog(
             onDismissRequest = { recropAsk = false },
@@ -712,6 +825,11 @@ private fun upscaleFactorFor(width: Int, height: Int): Int {
 }
 
 private const val UPSCALE_X4_EDGE = 256
+
+/** The threshold slider shows the tolerance as a percentage. */
+private const val PERCENT = 100f
+
+private const val OPAQUE = 0xFF000000.toInt()
 private const val UPSCALE_MAX_EDGE = 640
 
 /** A frame whose edges each moved less than this, in source pixels, was not dragged. */
@@ -936,6 +1054,8 @@ private fun EditorCanvas(
     brushPx: Float,
     showBrush: Boolean,
     dissolve: CanvasDissolve,
+    /** A tap on the Color tab: the colour under the finger, to take away. */
+    onPickColor: (Int) -> Unit,
 ) {
     val erasing = mode == EditorMode.ERASE
     val painting = mode == EditorMode.ERASE || mode == EditorMode.RESTORE
@@ -944,6 +1064,22 @@ private fun EditorCanvas(
         modifier = Modifier
             .fillMaxWidth()
             .aspectRatio(1f)
+            .then(
+                if (mode != EditorMode.COLOR) {
+                    Modifier
+                } else {
+                    // A tap and not a drag, so the page still scrolls under
+                    // a finger that lands on the picture.
+                    Modifier.pointerInput(mode) {
+                        detectTapGestures { at ->
+                            val shown = fitInto(size, state.base.width, state.base.height)
+                            if (shown.width <= 0f || !shown.contains(at)) return@detectTapGestures
+                            val scale = state.base.width / shown.width
+                            state.colorAt((at - shown.topLeft) * scale)?.let(onPickColor)
+                        }
+                    }
+                },
+            )
             .then(
                 if (!painting) Modifier else Modifier.pointerInput(mode, brushPx) {
                     awaitEachGesture {
@@ -1035,6 +1171,9 @@ private fun EditorCanvas(
     }
 }
 
+/** A tap on a pixel more see-through than this picks nothing: there is no colour there to take. */
+private const val CLEAR_PICK_ALPHA = 16
+
 private fun canvasBitmap(width: Int, height: Int): Bitmap =
     Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
 
@@ -1109,6 +1248,16 @@ private class EditorState(
     private var croppedFrom: Rect = Rect(0, 0, source.width, source.height)
 
     private val undo = ArrayDeque<Bitmap>()
+
+    /** The mask as it was when the Color tab started keying; null when it is not keying. */
+    private var keyBase: Bitmap? = null
+
+    /** [base]'s pixels, read once per crop for the key; see [pixels]. */
+    private var pixelCache: IntArray? = null
+
+    /** [base]'s border colour, or null when it has none; see [edgeColor]. */
+    private var edgeCache: Int? = null
+    private var edgeKnown = false
 
     private val erasePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
@@ -1247,6 +1396,7 @@ private class EditorState(
             resetMask()
         }
         croppedFrom = src
+        forgetPixels()
         val canvas = AndroidCanvas(base)
         canvas.drawColor(AndroidColor.TRANSPARENT, PorterDuff.Mode.CLEAR)
         canvas.drawBitmap(source, src, Rect(0, 0, base.width, base.height), null)
@@ -1278,6 +1428,7 @@ private class EditorState(
 
     /** Clears every erased pixel and the undo history with it. */
     fun resetMask() {
+        endKey()
         AndroidCanvas(mask).drawColor(AndroidColor.WHITE, PorterDuff.Mode.SRC)
         masked = false
         undo.forEach { it.recycle() }
@@ -1295,6 +1446,9 @@ private class EditorState(
 
     fun undo() {
         val previous = undo.removeLastOrNull() ?: return
+        // An undo on the Color tab takes the key back off; the next change
+        // of a control starts a new one from the mask as it is now.
+        endKey()
         undoDepth = undo.size
         val canvas = AndroidCanvas(mask)
         canvas.drawColor(AndroidColor.TRANSPARENT, PorterDuff.Mode.CLEAR)
@@ -1319,6 +1473,8 @@ private class EditorState(
      * the old size.
      */
     fun adoptUpscaled(up: Bitmap) {
+        endKey()
+        forgetPixels()
         val scaledMask = Bitmap.createScaledBitmap(mask, up.width, up.height, true)
         val newMask = if (scaledMask.isMutable) scaledMask else scaledMask.copy(Bitmap.Config.ARGB_8888, true).also { scaledMask.recycle() }
         base.recycle()
@@ -1343,6 +1499,9 @@ private class EditorState(
 
     /** Replaces the mask with a segmenter's own, keeping nothing else. */
     fun applyAlphaMask(alpha: Bitmap) {
+        // A cut-out on the Color tab replaces the key too; the next change of
+        // a control keys on top of the cut-out instead of bringing it back.
+        endKey()
         val canvas = AndroidCanvas(mask)
         canvas.drawColor(AndroidColor.TRANSPARENT, PorterDuff.Mode.CLEAR)
         canvas.drawBitmap(alpha, null, Rect(0, 0, mask.width, mask.height), Paint().apply {
@@ -1350,6 +1509,62 @@ private class EditorState(
         })
         masked = true
         recompose()
+    }
+
+    /** Every pixel of [base], row by row. Read on the main thread, worked on off it. */
+    fun pixels(): IntArray = pixelCache ?: ColorKey.pixelsOf(base).also { pixelCache = it }
+
+    /** The colour most of [base]'s border is, or null when it is already see-through. */
+    fun edgeColor(): Int? {
+        if (!edgeKnown) {
+            edgeCache = ColorKey.edgeColor(pixels(), base.width, base.height)
+            edgeKnown = true
+        }
+        return edgeCache
+    }
+
+    /** The opaque colour of [base] at [at], in its pixels, or null off the picture or where it is clear. */
+    fun colorAt(at: Offset): Int? {
+        val x = at.x.toInt()
+        val y = at.y.toInt()
+        if (x !in 0 until base.width || y !in 0 until base.height) return null
+        val pixel = pixels()[y * base.width + x]
+        if ((pixel ushr 24) < CLEAR_PICK_ALPHA) return null
+        return pixel or OPAQUE
+    }
+
+    private fun forgetPixels() {
+        pixelCache = null
+        edgeCache = null
+        edgeKnown = false
+    }
+
+    /**
+     * Shows the key [keep] (white at the alpha to keep, [width] by [height])
+     * over the mask as it was when keying began, so each new threshold
+     * replaces the last one rather than eating further into the picture. The
+     * first key of a run is one step of Undo; the ones after it adjust it.
+     */
+    fun applyKey(keep: IntArray, width: Int, height: Int) {
+        if (width != mask.width || height != mask.height) return
+        val before = keyBase ?: run {
+            pushUndo()
+            mask.extractAlpha().also { keyBase = it }
+        }
+        val key = Bitmap.createBitmap(keep, width, height, Bitmap.Config.ARGB_8888)
+        val canvas = AndroidCanvas(mask)
+        canvas.drawColor(AndroidColor.TRANSPARENT, PorterDuff.Mode.CLEAR)
+        canvas.drawBitmap(before, 0f, 0f, Paint().apply { color = AndroidColor.WHITE })
+        canvas.drawBitmap(key, 0f, 0f, maskPaint)
+        key.recycle()
+        masked = true
+        recompose()
+    }
+
+    /** Makes the key so far part of the mask, ending the run [applyKey] began. */
+    fun endKey() {
+        keyBase?.recycle()
+        keyBase = null
     }
 
     fun changeBorder(spec: OutlineSpec) {
@@ -1378,6 +1593,7 @@ private class EditorState(
     }
 
     fun recycle() {
+        endKey()
         base.recycle()
         mask.recycle()
         subject.recycle()

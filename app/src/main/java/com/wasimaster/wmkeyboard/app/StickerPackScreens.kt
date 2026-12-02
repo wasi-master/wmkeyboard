@@ -639,6 +639,16 @@ internal fun StickerPackScreen(
     var sending by remember { mutableStateOf<Boolean?>(null) }
     // The stickers the AI keyword review is open for (#1158).
     var suggesting by remember { mutableStateOf<List<StickerKeywordTarget>?>(null) }
+    // The stickers the background removal dialog is open for.
+    var unbackgrounding by remember { mutableStateOf<List<CustomSticker>?>(null) }
+    val backgroundTask = rememberTaskState(stickerBackgroundTaskKey(packId))
+    if (backgroundTask is TaskState.Ended) {
+        LaunchedEffect(backgroundTask) {
+            revision++
+            message = backgroundTask.message
+            BackgroundTasks.dismiss(stickerBackgroundTaskKey(packId))
+        }
+    }
 
     val pickLauncher = rememberLauncherForActivityResult(
         PickPictures(MAX_PICK),
@@ -773,6 +783,31 @@ internal fun StickerPackScreen(
                     },
                 )
             }
+            item {
+                val running = backgroundTask as? TaskState.Running
+                if (running != null) {
+                    TaskProgressRow(
+                        stringResource(R.string.import_stickers_bg_task_title),
+                        running,
+                        icon = SettingsRowIcons[R.string.import_stickers_bg_row_title],
+                    )
+                } else {
+                    WmRow(
+                        title = stringResource(R.string.import_stickers_bg_row_title),
+                        subtitle = if (selecting) {
+                            pluralStringResource(R.plurals.import_stickers_bg_row_selected, selected.size, selected.size)
+                        } else {
+                            stringResource(R.string.import_stickers_bg_row_pack)
+                        },
+                        icon = SettingsRowIcons[R.string.import_stickers_bg_row_title],
+                        accent = routeAccent("sticker_packs"),
+                        enabled = !busy,
+                        onClick = {
+                            unbackgrounding = pack.stickers.filter { !selecting || it.id in selected }
+                        },
+                    )
+                }
+            }
         }
     }
 
@@ -894,6 +929,18 @@ internal fun StickerPackScreen(
                 TextButton(onClick = { confirmBulk = false }) {
                     Text(stringResource(CommonR.string.common_cancel))
                 }
+            },
+        )
+    }
+
+    unbackgrounding?.let { targets ->
+        StickerBackgroundBatchDialog(
+            packId = packId,
+            stickers = targets,
+            onDismiss = { unbackgrounding = null },
+            onStarted = {
+                unbackgrounding = null
+                picked = emptySet()
             },
         )
     }
