@@ -31936,6 +31936,7 @@ private fun AlternatesPopup(
             border = if (tiles) null else kb.popupSurfaceBorder(),
             shadowElevation = if (tiles) 0.dp else kb.popupSurfaceElevation(elevationFor(kb.popupShapeKind, 8.dp)),
         ) {
+            val highlightShape = LocalPopupHighlight.current
             AlternatesGrid(
                 // The key's own count wins, and 0 there means it has none of its
                 // own rather than "wrap": a key set to 5 keeps 5 whatever the
@@ -31980,16 +31981,15 @@ private fun AlternatesPopup(
                             // In the popup's own shape, as the theme editor's
                             // preview draws it (#1442): a slanted or arched
                             // popup's selection was always a rounded rectangle.
+                            // The theme may make it a square or only an outline.
                             Modifier.drawBehind {
                                 if (hold.selected.intValue >= 0) {
-                                    val at = highlight.value
-                                    if (at.width > 0f && at.height > 0f) {
-                                        val outline = kb.popupShape().createOutline(at.size, layoutDirection, this)
-                                        val origin = at.topLeft + lean.value
-                                        translate(origin.x, origin.y) {
-                                            drawOutline(outline, kb.popupSelected)
-                                        }
-                                    }
+                                    drawPopupHighlight(
+                                        highlightShape,
+                                        kb.popupShape(),
+                                        highlight.value.translate(lean.value),
+                                        kb.popupSelected,
+                                    )
                                 }
                             }
                         },
@@ -32555,7 +32555,7 @@ internal fun AlternateActionEntry(
         alternate = alternate,
         fontScale = fontScale,
         padding = padding,
-        tint = if (selected) kb.popupSelectedText else kb.popupText,
+        tint = if (selected) kb.popupLitText() else kb.popupText,
         modifier = modifier,
         onClick = onClick,
     )
@@ -32640,7 +32640,7 @@ internal fun AlternateCharacter(
         modifier = modifier,
         fontSize = fontSize,
         fontFamily = LocalBoardFonts.current.popup,
-        color = if (selected) kb.popupSelectedText else kb.popupText,
+        color = if (selected) kb.popupLitText() else kb.popupText,
     )
 }
 

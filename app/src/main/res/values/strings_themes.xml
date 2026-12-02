@@ -522,6 +522,11 @@
     <string name="theme_popup_selected_title">Selected highlight</string>
     <string name="theme_popup_selected_body">The colour behind the letter your finger is on when you hold a key, and behind the selected row of the language list.</string>
     <string name="theme_popup_selected_text_title">Selected text</string>
+    <string name="theme_popup_highlight_shape_title">Highlight shape</string>
+    <string name="theme_popup_highlight_shape_info">The shape of the highlight under the alternate your finger is on when you hold a key. Circle fills it in the popup\'s own shape, as before. Square fills it with small rounded corners. Border draws only an outline, and the letter keeps the popup text colour.</string>
+    <string name="theme_popup_highlight_shape_circle">Circle</string>
+    <string name="theme_popup_highlight_shape_square">Square</string>
+    <string name="theme_popup_highlight_shape_border">Border</string>
     <string name="theme_one_handed_title">One-handed rail</string>
     <string name="theme_one_handed_body">The strip beside the keyboard in one-handed mode. On Auto it stays clear, so the board shows through it.</string>
     <string name="theme_one_handed_icon_title">One-handed rail icons</string>

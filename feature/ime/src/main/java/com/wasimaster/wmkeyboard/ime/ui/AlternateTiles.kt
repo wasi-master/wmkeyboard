@@ -15,11 +15,13 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.addOutline
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.wasimaster.wmkeyboard.core.theme.FrostSurface
+import com.wasimaster.wmkeyboard.core.theme.PopupHighlight
 
 /**
  * The long-press alternates drawn as separate keys (#1461): no shared bubble
@@ -79,14 +81,24 @@ internal fun Modifier.alternateTile(index: Int, tiles: AlternateTiles?): Modifie
         .background(kb.popupSurfaceColor(), shape)
     val highlight = tiles.highlight ?: return dressed
     val selected = kb.popupSelected
+    val kind = LocalPopupHighlight.current
     return dressed.drawWithCache {
         val clip = Path().apply { addOutline(shape.createOutline(size, layoutDirection, this@drawWithCache)) }
         onDrawBehind {
             val at = highlight() ?: return@onDrawBehind
             val mine = tiles.rects.value.getOrNull(index) ?: return@onDrawBehind
             if (at.width <= 0f || at.height <= 0f) return@onDrawBehind
-            clipPath(clip) {
-                drawRect(selected, topLeft = at.topLeft - mine.topLeft, size = at.size)
+            if (kind == PopupHighlight.CIRCLE) {
+                clipPath(clip) {
+                    drawRect(selected, topLeft = at.topLeft - mine.topLeft, size = at.size)
+                }
+            } else {
+                // A square or an outline the size of the tile, rather than
+                // cut to its shape: clipped only to this entry's box, so the
+                // part that crosses a neighbour is the neighbour's to draw.
+                clipRect {
+                    drawPopupHighlight(kind, shape.base, at.translate(-mine.left, -mine.top).deflate(inset), selected)
+                }
             }
         }
     }

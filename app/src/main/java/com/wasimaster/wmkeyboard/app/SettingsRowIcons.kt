@@ -3019,6 +3019,7 @@ internal object SettingsRowIcons {
         put(R.string.theme_motion_settle_title) { Icons.Outlined.Timer }
         put(R.string.theme_motion_wobble_title) { Icons.Outlined.Waves }
         put(R.string.theme_motion_scale_title) { Icons.Outlined.FormatSize }
+        put(R.string.theme_popup_highlight_shape_title) { Icons.Outlined.Highlight }
 
         // ---- AI, search and reading tools ----
         put(R.string.toolai_ai_fallback_title) { Icons.Outlined.Autorenew }

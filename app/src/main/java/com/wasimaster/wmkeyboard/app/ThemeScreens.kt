@@ -119,6 +119,8 @@ import com.wasimaster.wmkeyboard.ime.ui.KeyboardThemeProvider
 import com.wasimaster.wmkeyboard.ime.ui.LocalKbTheme
 import com.wasimaster.wmkeyboard.ime.ui.popupShape
 import com.wasimaster.wmkeyboard.ime.ui.popupSurfaceBorder
+import com.wasimaster.wmkeyboard.ime.ui.LocalPopupHighlight
+import com.wasimaster.wmkeyboard.ime.ui.popupHighlightBehind
 import androidx.compose.material3.Button
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Checkbox
@@ -331,6 +333,9 @@ import com.wasimaster.wmkeyboard.core.theme.KEY_OVERRIDE_LABEL_SCALE_RANGE
 import com.wasimaster.wmkeyboard.core.theme.KeyOverride
 import com.wasimaster.wmkeyboard.core.theme.withChangesOf
 import com.wasimaster.wmkeyboard.core.theme.popupOnKeyOrNull
+import com.wasimaster.wmkeyboard.core.theme.PopupHighlight
+import com.wasimaster.wmkeyboard.core.theme.popupHighlightShape
+import com.wasimaster.wmkeyboard.core.theme.withPopupHighlight
 import com.wasimaster.wmkeyboard.core.theme.EFFECT_DURATION_RANGE
 import com.wasimaster.wmkeyboard.core.theme.EFFECT_GRAVITY_RANGE
 import com.wasimaster.wmkeyboard.core.theme.EFFECT_SIZE_RANGE
@@ -4311,6 +4316,13 @@ private fun ThemeEditorContent(
                         )
                     }
                 }
+                item(level = SettingLevel.STANDARD) {
+                    // Circle, square or only a border under the alternate the
+                    // finger is on (Telegram 11089).
+                    PopupHighlightShapeRow(look.watch { it.popupHighlightShape }) { shape ->
+                        update { t -> t.withPopupHighlight(shape) }
+                    }
+                }
                 item(level = SettingLevel.ADVANCED) {
                     // The list menus (language picker, clipboard and emoji menus)
                     // derive a safe shape from the popup shape unless named here — a
@@ -8117,6 +8129,7 @@ private fun PopupStylePreview(settings: KeyboardSettings, themeId: String, bubbl
     KeyboardThemeProvider(previewSettings) {
         val kb = LocalKbTheme.current
         val shape = kb.popupShape()
+        val highlight = LocalPopupHighlight.current
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -8153,13 +8166,12 @@ private fun PopupStylePreview(settings: KeyboardSettings, themeId: String, bubbl
                         val lit = index == PopupPreviewLit
                         Box(
                             modifier = Modifier
-                                .clip(shape)
-                                .background(if (lit) kb.popupSelected else Color.Transparent)
+                                .then(if (lit) Modifier.popupHighlightBehind(highlight, shape, kb.popupSelected) else Modifier)
                                 .padding(horizontal = 10.dp, vertical = 6.dp),
                         ) {
                             Text(
                                 text,
-                                color = if (lit) kb.popupSelectedText else kb.popupText,
+                                color = if (lit && highlight != PopupHighlight.BORDER) kb.popupSelectedText else kb.popupText,
                                 fontSize = 20.sp,
                             )
                         }

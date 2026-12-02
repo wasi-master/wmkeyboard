@@ -2088,6 +2088,8 @@ fun KeyboardThemeProvider(
     }
     // The theme the font axes come from: its own, and its per-script ones.
     val fontTheme = remember(settings, darkSlot) { settings.activeThemeSpec(darkSlot) }
+    // The long-press highlight's shape, from the same theme; see [LocalPopupHighlight].
+    val popupHighlight = remember(fontTheme) { popupHighlightOf(fontTheme) }
     val axesOf: (String, Boolean, FontRole) -> Map<String, Float> = remember(settings.fontAxes, fontTheme, scriptId) {
         { id, latinSide, role -> boardFontAxes(settings, fontTheme, scriptId, id, latinSide, role) }
     }
@@ -2305,6 +2307,7 @@ fun KeyboardThemeProvider(
             LocalEmojiShaper provides emojiShaper,
             LocalScriptLabelFont provides scriptLabelFont,
             LocalBoardFonts provides boardFonts,
+            LocalPopupHighlight provides popupHighlight,
             content = content,
         )
     }

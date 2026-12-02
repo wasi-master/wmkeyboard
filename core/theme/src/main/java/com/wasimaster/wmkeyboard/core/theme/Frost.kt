@@ -122,6 +122,13 @@ data class FrostSpec(
      */
     val beforeImage: BeforeImage? = null,
     /**
+     * The shape of the long-press popup's highlight, as a [PopupHighlight]
+     * name; null is the round fill every theme had before. Nothing to do with
+     * glass either, and here for the same reason as [beforeImage]. Read and
+     * written through [popupHighlightShape] and [withPopupHighlight].
+     */
+    val popupHighlight: String? = null,
+    /**
      * Which keys show the picture while it is on the keys (#1675). Null is
      * every key, as before this existed. Otherwise only the keys it names do:
      * a key by its single-key style name (`q`, `SHIFT`, `SPACE`), a whole
@@ -503,6 +510,7 @@ fun ThemeSpec.withPictureOnKeys(on: Boolean): ThemeSpec {
                     beforeImage = null,
                     pictureKeys = null,
                     keyPicture = null,
+                    popupHighlight = null,
                 ),
             )
         val popups = if (frost?.enabled == true) POPUP_SURFACES.filter { it in current.surfaces } else emptyList()
@@ -541,6 +549,7 @@ fun ThemeSpec.withPictureOnKeys(on: Boolean): ThemeSpec {
                 beforeImage = current.beforeImage,
                 pictureKeys = current.pictureKeys,
                 keyPicture = current.keyPicture,
+                popupHighlight = current.popupHighlight,
             ) ?: current.withoutPictureDressing(),
             keyBackground = before?.key ?: keyBackground.restored(),
             modifierKeyBackground = before?.modifierKey ?: modifierKeyBackground.restored(),
@@ -622,6 +631,7 @@ fun ThemeSpec.dressedForGlass(preset: FrostPreset): ThemeSpec {
             beforeImage = current.beforeImage,
             pictureKeys = current.pictureKeys,
             keyPicture = current.keyPicture,
+            popupHighlight = current.popupHighlight,
         ),
         keyBackground = keyBackground.atMost(preset.keyAlpha),
         modifierKeyBackground = modifierKeyBackground.atMost(preset.modifierAlpha),
