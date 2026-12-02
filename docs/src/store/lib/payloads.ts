@@ -1027,7 +1027,7 @@ const PLUGIN_ACTION_ID = /^[a-z0-9_-]{1,32}$/;
 /** The provider lists a plugin may answer for: `PluginProviderSpec.TOOLS` in the app. */
 const PLUGIN_PROVIDER_TOOLS = new Set([
 	'search', 'translate', 'dictionary', 'synonyms', 'vocab_autofill',
-	'currency_fiat', 'currency_crypto', 'grammar', 'gif', 'sticker', 'ocr', 'music', 'voice',
+	'currency_fiat', 'currency_crypto', 'grammar', 'gif', 'sticker', 'ocr', 'music', 'voice', 'convert',
 ]);
 export const PLUGIN_ID_PATTERN = /^[a-z0-9][a-z0-9._-]{2,63}$/;
 /** PluginManifestCodec's ICON: a Material Symbols name, or an SVG under assets/. */

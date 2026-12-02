@@ -126,8 +126,14 @@ pub fn permission(wire: &str) -> Option<&'static Permission> {
 /// `PluginProviderSpec.TOOLS`: the provider lists a plugin may answer for.
 pub const PROVIDER_TOOLS: &[&str] = &[
     "search", "translate", "dictionary", "synonyms", "vocab_autofill", "currency_fiat", "currency_crypto", "grammar", "gif", "sticker", "ocr", "music",
-    "voice",
+    "voice", "convert",
 ];
+
+/// `PluginConverters.TOOL`: the provider tool the Files tool's Convert asks.
+const CONVERT: &str = "convert";
+/// `PluginConverters.MAX_OPTIONS` and `MAX_CHOICES`.
+const MAX_CONVERTER_OPTIONS: usize = 6;
+const MAX_CONVERTER_CHOICES: usize = 12;
 
 /// `PluginSettingSpec.TYPES`.
 pub const SETTING_TYPES: &[&str] = &["switch", "text", "number", "choice", "host", "secret"];
@@ -245,6 +251,13 @@ pub struct Provider {
     pub name: String,
     pub summary: String,
     pub images: bool,
+    /// A converter's file types, what it makes, whether it takes every file
+    /// in one call, and what it asks first (`PluginConverters`).
+    pub extensions: Vec<String>,
+    pub mimes: Vec<String>,
+    pub to: String,
+    pub multiple: bool,
+    pub options: Vec<Setting>,
 }
 
 impl Provider {
@@ -519,12 +532,37 @@ fn decode(o: &Map<String, Value>, out: &mut Vec<Problem>) -> Manifest {
     let providers = d
         .objects(o, "providers", "providers")
         .into_iter()
-        .map(|(path, p)| Provider {
-            tool: d.string(p, "tool", &format!("{path}.tool")),
-            id: d.string(p, "id", &format!("{path}.id")),
-            name: d.string(p, "name", &format!("{path}.name")),
-            summary: d.string(p, "summary", &format!("{path}.summary")),
-            images: d.boolean(p, "images", &format!("{path}.images")).unwrap_or(false),
+        .map(|(path, p)| {
+            let mut options = Vec::new();
+            for (at, s) in d.objects(p, "options", &format!("{path}.options")) {
+                let default = match s.get("default") {
+                    Some(Value::String(t)) => t.clone(),
+                    Some(Value::Bool(b)) => b.to_string(),
+                    Some(Value::Number(n)) => n.to_string(),
+                    _ => String::new(),
+                };
+                options.push(Setting {
+                    key: d.string(s, "key", &format!("{at}.key")),
+                    kind: d.string(s, "type", &format!("{at}.type")),
+                    label: d.string(s, "label", &format!("{at}.label")),
+                    summary: d.string(s, "summary", &format!("{at}.summary")),
+                    default,
+                    default_is_text: true,
+                    options: d.strings(s, "options", &format!("{at}.options")),
+                });
+            }
+            Provider {
+                tool: d.string(p, "tool", &format!("{path}.tool")),
+                id: d.string(p, "id", &format!("{path}.id")),
+                name: d.string(p, "name", &format!("{path}.name")),
+                summary: d.string(p, "summary", &format!("{path}.summary")),
+                images: d.boolean(p, "images", &format!("{path}.images")).unwrap_or(false),
+                extensions: d.strings(p, "extensions", &format!("{path}.extensions")),
+                mimes: d.strings(p, "mimes", &format!("{path}.mimes")),
+                to: d.string(p, "to", &format!("{path}.to")),
+                multiple: d.boolean(p, "multiple", &format!("{path}.multiple")).unwrap_or(false),
+                options,
+            }
         })
         .collect();
     let previews = d
@@ -1075,7 +1113,80 @@ fn provider_rules(m: &Manifest, shown: &str, out: &mut Vec<Problem>) {
         if p.images && tool != "search" {
             out.push(warning("provider_images", format!("{path}.images"), "\"images\" is only for a search provider; the app ignores it here"));
         }
+        if tool == CONVERT {
+            converter_rules(&path, p, shown, out);
+        } else if !p.extensions.is_empty() || !p.mimes.is_empty() || !p.to.is_empty() || p.multiple || !p.options.is_empty() {
+            out.push(warning("converter_fields", path.clone(), "\"extensions\", \"mimes\", \"to\", \"multiple\" and \"options\" are only for a \"convert\" provider; the app ignores them here"));
+        }
     }
+}
+
+/// `PluginConverters.convertersOk`: file types to take, an extension to make,
+/// and options the Files tool can ask without the keys.
+fn converter_rules(path: &str, p: &Provider, shown: &str, out: &mut Vec<Problem>) {
+    let app = format!("{shown} has a file converter without file types or an extension to make, or with an option the Convert card cannot ask.");
+    let help = || docs("/plugins/guides/converters/#declaring-a-converter");
+    let mut bad = |code: &'static str, field: String, message: String| out.push(error(code, field, message).app(app.clone()).help(help()));
+    file_type_rules(path, &p.extensions, &[], MAX_PREVIEW_EXTENSIONS, &mut bad);
+    if p.extensions.is_empty() && p.mimes.is_empty() {
+        bad("converter_no_types", path.to_string(), "the converter lists no extensions or mimes, so it takes no file".into());
+    }
+    if p.mimes.len() > MAX_MIMES {
+        bad("too_many_mimes", format!("{path}.mimes"), format!("{} mimes; at most {MAX_MIMES}", p.mimes.len()));
+    }
+    for (j, mime) in p.mimes.iter().enumerate() {
+        if !is_mime(&mime.trim().to_lowercase()) {
+            bad("bad_mime", format!("{path}.mimes[{j}]"), format!("\"{}\" is not a MIME type such as \"text/csv\" or \"image/*\"", mime.trim()));
+        }
+    }
+    let to = p.to.trim().to_lowercase();
+    let to = to.strip_prefix('.').unwrap_or(&to);
+    if to.is_empty() {
+        bad("converter_no_to", format!("{path}.to"), "the converter has no \"to\": the extension it makes, such as \"pdf\"".into());
+    } else if !is_extension(to) {
+        bad("bad_extension", format!("{path}.to"), format!("\"{}\" is not an extension: lowercase, no dot, up to 16 characters, such as \"pdf\"", p.to.trim()));
+    }
+    if p.options.len() > MAX_CONVERTER_OPTIONS {
+        bad("too_many_options", format!("{path}.options"), format!("{} options; at most {MAX_CONVERTER_OPTIONS}", p.options.len()));
+    }
+    let mut keys: Vec<&str> = Vec::new();
+    for (j, o) in p.options.iter().enumerate() {
+        let at = format!("{path}.options[{j}]");
+        let key = o.key.trim();
+        if !is_option_key(key) {
+            bad("bad_option_key", format!("{at}.key"), format!("the option key \"{key}\" is not valid: a-z or _ first, then up to 31 of a-z, 0-9 and _"));
+        } else if keys.contains(&key) {
+            bad("duplicate_option", format!("{at}.key"), format!("two options have the key \"{key}\""));
+        }
+        keys.push(key);
+        if o.label.trim().is_empty() {
+            bad("option_no_label", format!("{at}.label"), format!("the option \"{key}\" has no label"));
+        }
+        let default = o.default.trim();
+        match o.kind.trim() {
+            "switch" => {
+                if !matches!(default, "" | "true" | "false") {
+                    bad("option_default", format!("{at}.default"), format!("a switch's default is true or false, not \"{default}\""));
+                }
+            }
+            "choice" => {
+                let values: Vec<&str> = o.options.iter().map(|v| v.trim()).collect();
+                if values.is_empty() || values.len() > MAX_CONVERTER_CHOICES || values.contains(&"") {
+                    bad("option_choices", format!("{at}.options"), format!("a choice needs 1 to {MAX_CONVERTER_CHOICES} values, none of them blank"));
+                } else if !default.is_empty() && !values.contains(&default) {
+                    bad("option_default", format!("{at}.default"), format!("\"{default}\" is not one of the choice's values"));
+                }
+            }
+            "" => bad("option_type", format!("{at}.type"), "an option needs a \"type\": \"switch\" or \"choice\"".into()),
+            other => bad("option_type", format!("{at}.type"), format!("an option is a \"switch\" or a \"choice\", not \"{other}\": the card over the keys has no field to type in")),
+        }
+    }
+}
+
+/// `PluginConverters.OPTION_KEY`: `^[a-z_][a-z0-9_]{0,31}$`.
+fn is_option_key(k: &str) -> bool {
+    let b = k.as_bytes();
+    (1..=32).contains(&b.len()) && (b[0].is_ascii_lowercase() || b[0] == b'_') && b.iter().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || *c == b'_')
 }
 
 fn preview_rules(m: &Manifest, shown: &str, out: &mut Vec<Problem>) {
@@ -1957,6 +2068,17 @@ mod tests {
         ]);
         assert_eq!(codes(&base(r#""apiVersion": 5, "settings": [{"key": "on", "type": "switch", "label": "On", "default": "yes"}, {"key": "n", "type": "number", "label": "N", "default": 5}]"#)), vec!["setting_default", "setting_default_not_text"]);
         assert_eq!(codes(&base(r#""apiVersion": 5, "providers": [{"tool": "serch"}, {"tool": "search"}, {"tool": "search"}]"#)), vec!["unknown_provider_tool", "duplicate_provider"]);
+        assert_eq!(codes(&base(r#""apiVersion": 5, "providers": [{"tool": "convert", "id": "a", "to": ".PDF", "mimes": ["image/*"], "multiple": true}, {"tool": "convert", "id": "b", "extensions": ["csv"], "options": [{"key": "pretty", "type": "switch", "label": "Pretty", "default": true}]}, {"tool": "convert", "id": "c", "to": "txt", "options": [{"key": "q", "type": "text", "label": "Q"}]}]"#)), vec![
+            "converter_no_to",
+            "converter_no_types",
+            "option_type"
+        ]);
+        assert_eq!(codes(&base(r#""apiVersion": 5, "providers": [{"tool": "convert", "extensions": ["csv"], "to": "json", "options": [{"key": "q", "type": "choice", "label": "Q", "options": ["1", "2"], "default": "3"}, {"key": "q", "type": "switch", "label": ""}]}]"#)), vec![
+            "option_default",
+            "duplicate_option",
+            "option_no_label"
+        ]);
+        assert_eq!(codes(&base(r#""apiVersion": 5, "providers": [{"tool": "search", "to": "pdf"}]"#)), vec!["converter_fields"]);
         assert_eq!(codes(&base(r#""apiVersion": 5, "permissions": ["previews"]"#)), vec!["previews_permission_unused"]);
         assert_eq!(codes(&base(r#""apiVersion": 5, "previews": [{"id": "csv", "extensions": [".CSV"], "mimes": ["text"]}]"#)), vec!["bad_mime", "previews_need_permission"]);
         assert_eq!(codes(&base(r#""apiVersion": 5, "tool": {"keyword": "Weather!", "icon": "assets/Icon.png"}"#)), vec!["bad_keyword", "bad_icon"]);

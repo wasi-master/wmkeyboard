@@ -149,6 +149,24 @@ pub const PROVIDER_TOOLS: &[ProviderTool] = &[
         reply: "what was said, as a string",
         body: "{i}    return \"\"",
     },
+    ProviderTool {
+        name: "convert",
+        label: "File converter",
+        request: &[
+            ("id", "the converter's id from plugin.json"),
+            ("to", "the extension to make, such as \"pdf\""),
+            ("options", "the options' values: a switch True or False, a choice its text"),
+            ("name", "the file's name; a \"multiple\" converter gets \"files\", a list of these facts"),
+            ("stem", "the file's name without its extension"),
+            ("extension", "the file's extension"),
+            ("mime", "the file's MIME type"),
+            ("size", "the file's size in bytes"),
+            ("text", "the file's text when it is 32 KB or less; other small files come as \"data\", base64"),
+        ],
+        sample: r#"{"id": "json", "to": "json", "options": {}, "name": "people.csv", "stem": "people", "extension": "csv", "mime": "text/csv", "size": 17, "text": "name,age\nAda,36\n"}"#,
+        reply: "the new file's text, or {\"text\" or \"data\" (base64) or \"image\" or \"pdf\", and \"name\"}",
+        body: "{i}    return request.get(\"text\", \"\")",
+    },
 ];
 
 pub fn provider_tool(name: &str) -> Option<&'static ProviderTool> {
@@ -213,7 +231,7 @@ pub fn values_for(path: &str, param: &str) -> Option<&'static [&'static str]> {
 
 const PROVIDER_NAMES: &[&str] = &[
     "search", "translate", "dictionary", "synonyms", "vocab_autofill", "currency_fiat", "currency_crypto", "grammar",
-    "gif", "sticker", "ocr", "music", "voice",
+    "gif", "sticker", "ocr", "music", "voice", "convert",
 ];
 
 /// Whether a value set is the open-ended icon list, which no check holds a
