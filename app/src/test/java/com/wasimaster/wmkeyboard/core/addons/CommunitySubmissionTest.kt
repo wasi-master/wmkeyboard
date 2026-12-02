@@ -4,6 +4,11 @@ import com.wasimaster.wmkeyboard.core.layout.LayoutFile
 import com.wasimaster.wmkeyboard.core.share.RemixCredit
 import com.wasimaster.wmkeyboard.core.theme.ThemeCodec
 import com.wasimaster.wmkeyboard.core.theme.ThemeSpec
+import com.wasimaster.wmkeyboard.core.vocab.VocabPack
+import com.wasimaster.wmkeyboard.core.vocab.VocabPackFile
+import com.wasimaster.wmkeyboard.core.vocab.VocabPackMeta
+import com.wasimaster.wmkeyboard.core.vocab.VocabSense
+import com.wasimaster.wmkeyboard.core.vocab.VocabWord
 import java.net.URLDecoder
 import java.util.zip.ZipInputStream
 import kotlinx.serialization.json.Json
@@ -11,6 +16,7 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -82,6 +88,49 @@ class CommunitySubmissionTest {
         // GitHub takes a .zip, and the bot knows a plugin by its plugin.json: sent as it is.
         assertTrue(plugin.contentEquals(CommunitySubmission.attachment(kind, plugin)))
         assertEquals("Cipher Tool.zip", CommunitySubmission.attachmentName(kind, "Cipher Tool!"))
+    }
+
+    @Test
+    fun `a vocabulary pack goes to its own form with its language, as the file Export writes`() {
+        val kind = CommunitySubmission.Kind.VOCABULARY
+        assertEquals(AddonType.Vocabulary, kind.type)
+        assertFalse(kind.binary)
+        assertEquals(VocabPackFile.MAX_BYTES, kind.maxBytes)
+        assertEquals(CommunitySubmission.LICENSES, CommunitySubmission.licenses(kind))
+
+        val pack = VocabPack(
+            meta = VocabPackMeta(id = "verbs", name = "Spanish verbs", langId = "es"),
+            words = listOf(
+                VocabWord(word = "hablar", senses = listOf(VocabSense(pos = "verb", definition = "to speak"))),
+                VocabWord(word = "comer", senses = listOf(VocabSense(pos = "verb", definition = "to eat"))),
+            ),
+        )
+        val file = VocabPackFile.encode(pack, 1, "1")
+        val plan = CommunitySubmission.plan(kind, CommunitySubmission.Fields("Spanish verbs", language = pack.langId), file)
+        assertEquals(CommunitySubmission.Tier.LINK, plan.tier)
+        val params = query(plan.url)
+        assertEquals("submit-vocabulary.yml", params["template"])
+        assertEquals("[Vocabulary pack] Spanish verbs", params["title"])
+        assertEquals("es", params["language"])
+        // What the bot publishes is what the app reads back, cards and language.
+        val sent = VocabPackFile.decode(checkNotNull(CommunitySubmission.decodePayload(params.getValue("payload"))))
+        assertEquals(listOf("hablar", "comer"), sent?.words?.map { it.word })
+        assertEquals("es", sent?.langId)
+
+        // Too big for a link: one `.wmvocab.json` in the zip, which the bot finds by its extension.
+        ZipInputStream(CommunitySubmission.attachment(kind, file).inputStream()).use { input ->
+            assertEquals("pack.wmvocab.json", input.nextEntry!!.name)
+            assertEquals(file, input.readBytes().decodeToString())
+            assertNull(input.nextEntry)
+        }
+    }
+
+    @Test
+    fun `a language rides in the link only when there is one`() {
+        val params = query(CommunitySubmission.issueUrl(CommunitySubmission.Kind.VOCABULARY, CommunitySubmission.Fields("Mine", language = " bn_rom "), null))
+        assertEquals("bn_rom", params["language"])
+        assertEquals(setOf("template", "title", "name", "license", "language"), params.keys)
+        assertTrue("language" !in query(CommunitySubmission.issueUrl(CommunitySubmission.Kind.THEME, CommunitySubmission.Fields("Mine"), null)))
     }
 
     @Test

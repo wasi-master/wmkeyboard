@@ -60,6 +60,8 @@ import com.wasimaster.wmkeyboard.core.theme.ThemeCodec
 import com.wasimaster.wmkeyboard.core.theme.ThemeSpec
 import com.wasimaster.wmkeyboard.core.theme.withEmbeddedImages
 import com.wasimaster.wmkeyboard.core.util.requireOutputStream
+import com.wasimaster.wmkeyboard.core.vocab.VocabPack
+import com.wasimaster.wmkeyboard.core.vocab.VocabPackFile
 import java.io.ByteArrayOutputStream
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -219,6 +221,34 @@ internal fun PublishPluginDialog(name: String, payload: () -> ByteArray, onDismi
     )
 }
 
+/**
+ * Opens the publish dialog for one vocabulary pack: the same `.wmvocab.json`
+ * Export writes. The pack's language goes in the form's Language field, which
+ * the repository's manifest entry needs; to send it as another language,
+ * change the pack's language first.
+ */
+@Composable
+internal fun PublishVocabularyPackDialog(pack: VocabPack, onDismiss: () -> Unit) {
+    CommunityPublishDialog(
+        kind = CommunitySubmission.Kind.VOCABULARY,
+        defaultName = pack.name,
+        credit = null,
+        payload = { VocabPackFile.encode(pack, BuildConfig.VERSION_CODE, BuildConfig.VERSION_NAME).toByteArray() },
+        canShrink = false,
+        onDismiss = onDismiss,
+        language = pack.langId,
+        extra = {
+            // Decks are often made from a textbook or someone else's shared
+            // deck: say whose definitions may go, and which language it lands in.
+            Text(
+                stringResource(R.string.community_publish_vocabulary_note, languageNameFor(pack.langId)),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        },
+    )
+}
+
 private enum class PublishStep { FORM, BUSY, PASTE, ATTACH, SAVED }
 
 /**
@@ -241,6 +271,8 @@ private fun CommunityPublishDialog(
     onDismiss: () -> Unit,
     /** Anything the kind asks beyond the shared fields, under the intro. */
     extra: @Composable () -> Unit = {},
+    /** A vocabulary pack's language id, for its form's Language field. */
+    language: String = "",
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -252,6 +284,7 @@ private fun CommunityPublishDialog(
             CommunitySubmission.Kind.STICKERS -> R.string.community_publish_kind_stickers
             CommunitySubmission.Kind.SNIPPETS -> R.string.community_publish_kind_snippets
             CommunitySubmission.Kind.PLUGIN -> R.string.community_publish_kind_plugin
+            CommunitySubmission.Kind.VOCABULARY -> R.string.community_publish_kind_vocabulary
         },
     )
     val licenses = CommunitySubmission.licenses(kind)
@@ -281,6 +314,7 @@ private fun CommunityPublishDialog(
         license = license,
         updates = updates,
         basedOn = credit?.key.orEmpty(),
+        language = language,
     )
 
     fun open(url: String) {

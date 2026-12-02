@@ -813,7 +813,13 @@ private suspend fun readInstalledPacks(context: Context): List<InstalledVocabPac
 
 /** What can be done with a pack that is not the catalogue's; [onLanguage] null when its language can't change. */
 @Composable
-private fun VocabPackMenu(language: String, onLanguage: (() -> Unit)?, onExport: () -> Unit, onDelete: () -> Unit) {
+private fun VocabPackMenu(
+    language: String,
+    onLanguage: (() -> Unit)?,
+    onExport: () -> Unit,
+    onShare: () -> Unit,
+    onDelete: () -> Unit,
+) {
     var open by remember { mutableStateOf(false) }
     Box {
         IconButton(onClick = { open = true }) {
@@ -834,6 +840,14 @@ private fun VocabPackMenu(language: String, onLanguage: (() -> Unit)?, onExport:
                 onClick = {
                     open = false
                     onExport()
+                },
+            )
+            // To the community repository, as the other kinds go (#1594).
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.community_publish_title)) },
+                onClick = {
+                    open = false
+                    onShare()
                 },
             )
             DropdownMenuItem(
@@ -911,6 +925,8 @@ internal fun VocabPacksScreen(
             message = context.getString(if (ok) R.string.vocab_list_exported else R.string.vocab_list_export_error)
         }
     }
+    // The pack being sent to the community repository.
+    var sharing by remember { mutableStateOf<VocabPack?>(null) }
 
     val notifyDownload = rememberDownloadNotifier()
 
@@ -967,6 +983,7 @@ internal fun VocabPacksScreen(
                                                 pendingExport = item.pack
                                                 exportLauncher.launch(VocabPackFile.fileName(item.pack.meta))
                                             },
+                                            onShare = { sharing = item.pack },
                                             onDelete = { confirmDelete = item },
                                         )
                                     } else {
@@ -1055,6 +1072,7 @@ internal fun VocabPacksScreen(
 
     Spacer(Modifier.height(16.dp))
 
+    sharing?.let { PublishVocabularyPackDialog(it) { sharing = null } }
     changingLanguage?.let { item ->
         ForeignLanguageDialog(
             selected = item.pack.langId,

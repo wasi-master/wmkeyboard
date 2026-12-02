@@ -11,7 +11,7 @@ import java.util.zip.ZipOutputStream
 /**
  * Sending an addon to the community repository: the issue the app opens for
  * it, and how the file gets into that issue. Themes, layouts, icon packs,
- * sticker packs, snippets and plugins go from the app; the repository also
+ * sticker packs, snippets, plugins and vocabulary packs go from the app; the repository also
  * takes sound packs, which the app has no way to make. `wmpy publish` and the
  * web plugin editor send plugins the same way, so all three keep to this.
  *
@@ -22,7 +22,8 @@ import java.util.zip.ZipOutputStream
  *
  * - [Tier.LINK]: the whole payload rides in the link that opens the form, so
  *   the user lands on a filled form and only presses Submit. Fits colour and
- *   gradient themes, every layout, most snippet packs and most plugins.
+ *   gradient themes, every layout, most snippet packs, most plugins and
+ *   short vocabulary packs.
  * - [Tier.PASTE]: too long for a link, short enough for the form's text box.
  *   The app copies it and the user pastes it.
  * - [Tier.ATTACH]: a theme carrying photos, and nearly every pack. The app
@@ -96,6 +97,15 @@ object CommunitySubmission {
          * plugin, [AddonType.Plugin]'s 1 MB.
          */
         PLUGIN(AddonType.Plugin, "submit-plugin.yml", "plugin.wmplugin", "[Plugin]", binary = true),
+
+        /**
+         * A `.wmvocab.json`, the file a pack's Export writes. Its form also
+         * asks for the pack's language ([Fields.language]), which the
+         * repository's manifest entry has to carry: the app installs a
+         * vocabulary addon into that language's packs, and refuses one
+         * without it.
+         */
+        VOCABULARY(AddonType.Vocabulary, "submit-vocabulary.yml", "pack.wmvocab.json", "[Vocabulary pack]"),
     }
 
     enum class Tier { LINK, PASTE, ATTACH }
@@ -134,6 +144,8 @@ object CommunitySubmission {
         val updates: String = "",
         /** `"<repoId>/<addonId>"` of the addon this one remixes. */
         val basedOn: String = "",
+        /** A vocabulary pack's language id (`es`, `bn_rom`); only [Kind.VOCABULARY]'s form has the field. */
+        val language: String = "",
     )
 
     /** One submission, ready to open. */
@@ -175,6 +187,7 @@ object CommunitySubmission {
             add("license" to fields.license)
             if (fields.updates.isNotBlank()) add("updates" to fields.updates.trim())
             if (fields.basedOn.isNotBlank()) add("based_on" to fields.basedOn.trim())
+            if (fields.language.isNotBlank()) add("language" to fields.language.trim())
             if (payload != null) add("payload" to payload)
         }
         return "$REPO_URL/issues/new?" + params.joinToString("&") { (k, v) -> "$k=${v.urlEncoded()}" }
