@@ -7422,10 +7422,24 @@ class SuggestionEngine(
         // model on sentences neither had seen.
         val model = LinkedHashSet<String>()
         if (large) largeNextWords?.let { model.addAll(it.after(sentence, prev)) }
-        contextModel?.let { for ((word, _) in it.topWords(limit)) model.add(word) }
+        var modelSure = false
+        contextModel?.let {
+            for ((word, logprob) in it.topWords(limit)) {
+                model.add(word)
+                if (logprob >= CommonEndings.SURE) modelSure = true
+            }
+        }
         // The two take turns ([NextWordOrder]). A sentence's first word has
         // nothing for a model to read, so there the habits stay in front.
-        val ordered = if (opening) habits else NextWordOrder.blend(lead, habits, model)
+        val blended = if (opening) habits else NextWordOrder.blend(lead, habits, model)
+        // An English phrase nearly everyone ends one way ("I love you" ->
+        // "too") goes first while the context model is unsure, behind the
+        // user's own strong habit ([CommonEndings]).
+        val ordered = if (opening || personal || modelSure || !englishSources) {
+            blended
+        } else {
+            CommonEndings.ahead(blended, lead, CommonEndings.after(previousWord3?.lowered(), previousWord2?.lowered(), prev))
+        }
         // The user's own gappy habits (#195): what has followed the word two
         // back one word later, then the word three back two words later —
         // "how can someone" still offers "help". Personal, so above the

@@ -50,6 +50,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Corpus pack then bundled seed pairs — 827 bundled English pairs cold-start a fresh install
     - Learned skip-gram followers (#195) — What has followed the word two back one word later, then the word three back two words later; personal, so above the corpus, gappy, so below every direct follower and any model's words
     - Habits and models take turns — One strong triple (typed twice or more, at least 30% of what follows those two words) leads, then the model's words alternate with the other habits; sentence starts keep habits first
+    - Common English endings — A built-in table of 18 phrases nearly everyone ends one way ("I love you" → "too", "thank you" → "so"/"very", "thank you so" → "much") goes first, behind that strong triple, while the context model rates no word at 50% or more; English only, and not at the Fewer amount of next words, which reads the user's own sources alone
     - A shared model follows the sentence's language — The Banglish and Hinglish models read English as English on any layout, going by the last few words
     - Skip-gram rescue on an unknown previous word — Treats an OOV prev as transparent and backfills from the word before it
     - Sentence-start sentinel — U+0001 pseudo-word learned as context only; never offered, never a follower
