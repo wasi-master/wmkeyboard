@@ -156,6 +156,12 @@ class KdeConnectEngine(
     /** True once something has been paired — the host's reason to run at all outside discovery. */
     fun hasPairedDevices(): Boolean = trust.all().isNotEmpty()
 
+    /**
+     * The paired devices as stored, running or not: what a settings screen
+     * lists without bringing the engine onto the network. Not [KdeDevice.reachable].
+     */
+    fun pairedDevices(): List<KdeDevice> = trust.all().map { it.toDevice() }
+
     fun configure(next: KdeEngineConfig) {
         val previous = config
         config = next.copy(deviceName = KdeDeviceNames.sanitize(next.deviceName).ifEmpty { KdeEngineConfig().deviceName })

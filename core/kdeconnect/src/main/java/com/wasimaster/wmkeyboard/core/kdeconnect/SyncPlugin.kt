@@ -8,16 +8,17 @@ import java.util.zip.GZIPOutputStream
 import kotlinx.serialization.json.put
 
 /**
- * Sync files between the phone and WM Keyboard on a computer, both ways
- * (`kdeconnect.wmkeyboard.sync`, `.sync.request`). The engine only carries
- * them: what a sync file means, and where it is kept, is the host's.
+ * Sync files between the phone and WM Keyboard on a computer or on another
+ * phone, both ways (`kdeconnect.wmkeyboard.sync`, `.sync.request`, and
+ * `.sync.ack` once a file is kept). The engine only carries them: what a
+ * sync file means, and where it is kept, is the host's.
  *
  * A file rides in the packet itself, gzip and base64, rather than as a
  * payload: sync files are small, and a packet needs no second socket.
  */
 class WmkSyncPlugin internal constructor(host: KdePluginHost) : KdePlugin(host) {
-    override val incoming = setOf(KdeTypes.WMK_SYNC, KdeTypes.WMK_SYNC_REQUEST)
-    override val outgoing = setOf(KdeTypes.WMK_SYNC, KdeTypes.WMK_SYNC_REQUEST)
+    override val incoming = setOf(KdeTypes.WMK_SYNC, KdeTypes.WMK_SYNC_REQUEST, KdeTypes.WMK_SYNC_ACK)
+    override val outgoing = setOf(KdeTypes.WMK_SYNC, KdeTypes.WMK_SYNC_REQUEST, KdeTypes.WMK_SYNC_ACK)
     override val key = KdePluginKeys.SYNC
 
     /** Whether [deviceId] is WM Keyboard and within reach. */
@@ -39,6 +40,22 @@ class WmkSyncPlugin internal constructor(host: KdePluginHost) : KdePlugin(host) 
     /** Asks the device for a sync pass and its file. */
     fun request(deviceId: String): Boolean =
         enabledFor(deviceId) && host.send(deviceId, kdePacket(KdeTypes.WMK_SYNC_REQUEST))
+
+    /**
+     * Tells the device its file [fileName], whose SHA-256 hex is [hash], is
+     * kept here. False when it is out of reach or predates the answer; it
+     * then sends the file again the next time the two meet, as before.
+     */
+    fun ack(deviceId: String, fileName: String, hash: String): Boolean {
+        if (!enabledFor(deviceId) || !isSyncFileName(fileName) || !HASH.matches(hash)) return false
+        return host.send(
+            deviceId,
+            kdePacket(KdeTypes.WMK_SYNC_ACK) {
+                put("name", fileName)
+                put("hash", hash)
+            },
+        )
+    }
 
     override fun onConnected(deviceId: String) {
         val device = host.device(deviceId) ?: return
@@ -76,12 +93,20 @@ class WmkSyncPlugin internal constructor(host: KdePluginHost) : KdePlugin(host) 
                 host.emit(KdeEvent.SyncFile(deviceId, deviceName, name, bytes))
             }
             KdeTypes.WMK_SYNC_REQUEST -> host.emit(KdeEvent.SyncRequested(deviceId))
+            KdeTypes.WMK_SYNC_ACK -> {
+                val name = packet.string("name")?.takeIf { isSyncFileName(it) } ?: return
+                val hash = packet.string("hash")?.lowercase()?.takeIf { HASH.matches(it) } ?: return
+                host.emit(KdeEvent.SyncDelivered(deviceId, name, hash))
+            }
         }
     }
 
     companion object {
         private const val BUFFER = 64 * 1024
         private const val MAX_FILE_BYTES = 32L * 1024 * 1024
+
+        /** A SHA-256 in hex, as an answer names a file by. */
+        private val HASH = Regex("^[0-9a-f]{64}$")
 
         /** `wmkeyboard-sync_<eight hex>…​.wmsync.json|enc`, and no path in it. */
         private val SYNC_NAME = Regex("""^wmkeyboard-sync_[0-9a-f]{8}[^/\\]*\.wmsync( \(\d+\))?\.(json|enc)$""")

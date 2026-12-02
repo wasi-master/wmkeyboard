@@ -16,6 +16,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.drop
@@ -62,6 +63,15 @@ object SyncWatcher {
                 .map { it.autoBackup }
                 .distinctUntilChanged { a, b -> a.sync == b.sync && a.locations == b.locations }
                 .collect { SyncScheduler.sync(app, it) }
+        }
+        scope.launch {
+            // The background look for devices over KDE Connect (#308), while
+            // it is switched on and one of them is ticked under Sync through.
+            combine(repository.settings, repository.phoneSyncBackground) { s, on ->
+                NearbySyncScheduler.wanted(s.autoBackup, on)
+            }
+                .distinctUntilChanged()
+                .collect { on -> NearbySyncScheduler.sync(app, on) }
         }
         scope.launch {
             // The fingerprint reads the credential-protected store, which is not

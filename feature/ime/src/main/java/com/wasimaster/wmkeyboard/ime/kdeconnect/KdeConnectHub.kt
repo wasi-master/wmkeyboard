@@ -39,6 +39,7 @@ import com.wasimaster.wmkeyboard.core.settings.BackupInstall
 import com.wasimaster.wmkeyboard.core.settings.KdeLinkLifetime
 import com.wasimaster.wmkeyboard.core.settings.SettingsRepository
 import com.wasimaster.wmkeyboard.core.settings.sink.NearbySync
+import com.wasimaster.wmkeyboard.core.settings.sink.NearbySyncQueue
 import com.wasimaster.wmkeyboard.core.settings.sync.SyncNaming
 import com.wasimaster.wmkeyboard.core.settings.sync.SyncRunner
 import com.wasimaster.wmkeyboard.ime.R
@@ -101,6 +102,12 @@ object KdeConnectHub {
 
         /** The Send files tool's Nearby mode is up: its device list, or a direct link between two phones. Always enough. */
         NEARBY,
+
+        /**
+         * The background look for devices synced over KDE Connect (#308):
+         * a short window from a job, see [PhoneSyncWindow]. Always enough.
+         */
+        SYNC,
     }
 
     private val main = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -237,6 +244,10 @@ object KdeConnectHub {
     /** True once a computer has been paired; false before the first unlock, when that cannot be known. */
     fun hasPairedDevices(): Boolean = engineOrNull()?.hasPairedDevices() == true
 
+    /** Every paired device as stored, without bringing the engine onto the network; empty before the first unlock. */
+    fun pairedDevices(): List<com.wasimaster.wmkeyboard.core.kdeconnect.KdeDevice> =
+        engineOrNull()?.pairedDevices().orEmpty()
+
     /**
      * Pairs with the computer whose pairing code was scanned
      * (`wmkeyboard://pair?...`): dials it directly and pairs without a prompt
@@ -304,7 +315,7 @@ object KdeConnectHub {
         if (!settings.enabled || !DirectBoot.isUserUnlocked(context)) return false
         // Every KDE Connect socket needs the internet permission, LAN or not (#292).
         if (!InternetPermission.granted) return false
-        if (reasons.any { it == Reason.PANEL || it == Reason.SETTINGS || it == Reason.SHARE || it == Reason.NEARBY }) return true
+        if (reasons.any { it == Reason.PANEL || it == Reason.SETTINGS || it == Reason.SHARE || it == Reason.NEARBY || it == Reason.SYNC }) return true
         val lingering = System.currentTimeMillis() - keyboardLeftAtMs < KEYBOARD_LINGER_MS
         return when (settings.lifetime) {
             KdeLinkLifetime.PANEL -> false
@@ -506,6 +517,9 @@ object KdeConnectHub {
             is KdeEvent.SyncReachable -> io.launch { syncWith(context, event.deviceId, event.deviceName, ask = true) }
             is KdeEvent.SyncRequested -> io.launch { syncWith(context, event.deviceId, null, ask = false) }
             is KdeEvent.SyncFile -> io.launch { received(context, event) }
+            is KdeEvent.SyncDelivered -> io.launch {
+                NearbySyncQueue.of(context).delivered(event.deviceId, event.hash, System.currentTimeMillis())
+            }
             is KdeEvent.Ping -> if (!keyboardUp) notifyText(
                 context,
                 context.getString(R.string.ime_kde_notify_ping_title, event.deviceName),
@@ -546,9 +560,20 @@ object KdeConnectHub {
         val dir = NearbySync.dir(context, deviceId) ?: return
         val me = BackupInstall.id(context)
         val sync = engine?.sync ?: return
+        val queue = NearbySyncQueue.of(context)
         dir.listFiles().orEmpty()
             .filter { it.isFile && SyncNaming.installId(it.name) == me }
-            .forEach { file -> runCatching { sync.send(deviceId, file.name, file.readBytes()) } }
+            .forEach { file ->
+                runCatching {
+                    val bytes = file.readBytes()
+                    val hash = NearbySyncQueue.hashOf(bytes)
+                    val now = System.currentTimeMillis()
+                    // A file from before the queue counts too (#308): it is
+                    // what waits for the device until a pass writes a newer one.
+                    queue.enqueue(deviceId, file.name, hash, file.lastModified().takeIf { it > 0L } ?: now)
+                    if (sync.send(deviceId, file.name, bytes)) queue.sent(deviceId, hash, now)
+                }
+            }
     }
 
     /** The computer's sync file: into its mailbox, its older copies out, then a pass. */
@@ -561,6 +586,9 @@ object KdeConnectHub {
             .filter { it.name != event.fileName && SyncNaming.installId(it.name) == owner }
             .forEach { it.delete() }
         runCatching { File(dir, event.fileName).writeBytes(event.bytes) }.onFailure { return }
+        // Kept: the device can stop counting it as waiting for us (#308).
+        engine?.sync?.ack(event.deviceId, event.fileName, NearbySyncQueue.hashOf(event.bytes))
+        NearbySyncQueue.of(context).received(event.deviceId, System.currentTimeMillis())
         SyncRunner.run(context, repository)
     }
 

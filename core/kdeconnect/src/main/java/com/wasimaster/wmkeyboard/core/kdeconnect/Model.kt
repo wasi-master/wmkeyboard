@@ -261,6 +261,9 @@ sealed interface KdeEvent {
     /** The device asks for a sync pass and our file. */
     data class SyncRequested(override val deviceId: String) : KdeEvent
 
+    /** The device has our sync file [fileName], whose SHA-256 is [hash], in its mailbox. */
+    data class SyncDelivered(override val deviceId: String, val fileName: String, val hash: String) : KdeEvent
+
     /** The PC pressed a transport button on the phone's media. */
     data class PhoneMediaCommand(
         override val deviceId: String,

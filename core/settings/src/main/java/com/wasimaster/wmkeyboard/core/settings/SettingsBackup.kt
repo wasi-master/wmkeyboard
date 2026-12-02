@@ -260,6 +260,7 @@ object SettingsBackup {
         SYNC_SECTIONS,
         SYNC_INCLUDE_SECRETS,
         SYNC_WITH_PAIRED_DEVICES,
+        PhoneSyncPrefs.BACKGROUND_KEY,
         SYNC_WIFI_ONLY,
         SYNC_KEEP_LOCAL,
         SYNC_LAST_RUN_AT,

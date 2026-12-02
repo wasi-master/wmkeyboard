@@ -28800,6 +28800,19 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setSyncWithPairedDevices(value: Boolean) = editPrefs { it[SYNC_WITH_PAIRED_DEVICES] = value }
 
+    /**
+     * Whether phones and computers synced over KDE Connect are looked for in
+     * the background (#308); off by default. Its own flow, like
+     * [photoRotationStates]: [KeyboardSettings] is near its argument ceiling.
+     */
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    val phoneSyncBackground: Flow<Boolean> = unlocked
+        .flatMapLatest { isUnlocked -> if (isUnlocked) context.dataStore.data else flowOf(emptyPreferences()) }
+        .map { PhoneSyncPrefs.background(it) }
+        .distinctUntilChanged()
+
+    suspend fun setPhoneSyncBackground(value: Boolean) = editPrefs { PhoneSyncPrefs.setBackground(it, value) }
+
     /** @see SyncSettings.wifiOnly */
     suspend fun setSyncWifiOnly(value: Boolean) = editPrefs { it[SYNC_WIFI_ONLY] = value }
 

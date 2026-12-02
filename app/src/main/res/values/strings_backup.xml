@@ -520,7 +520,7 @@
     <string name="backup_auto_dest_smb_desc">A shared folder on a Windows computer or a NAS</string>
     <string name="backup_auto_dest_git_desc">A private repository on GitHub, GitLab, Gitea or Forgejo. It needs a token</string>
     <string name="backup_auto_dest_imap_desc">A folder in your email account. It needs the IMAP server and a password</string>
-    <string name="backup_auto_dest_nearby_desc">A computer with WM Keyboard, over KDE Connect on the same network. Made when you pair it</string>
+    <string name="backup_auto_dest_nearby_desc">A computer or phone with WM Keyboard, over KDE Connect on the same network. Made when you pair it</string>
     <string name="backup_auto_dest_profile_desc">WM Keyboard in your private space or work profile, on this phone. For sync only</string>
     <string name="backup_auto_dest_folder">Folder</string>
     <string name="backup_auto_dest_webdav">WebDAV</string>
@@ -648,8 +648,8 @@
     <string name="backup_sync_wifi_only_title">Sync only on Wi-Fi</string>
     <string name="backup_sync_wifi_only_subtitle">On mobile data, sync waits for Wi-Fi. Sync now still runs</string>
     <string name="backup_sync_wifi_only_info">Sync waits for Wi-Fi and does not run on mobile data. A sync that you start with Sync now still runs on any connection. This setting is off by default.</string>
-    <string name="backup_sync_paired_subtitle">A computer with WM Keyboard that you pair over KDE Connect syncs with this phone</string>
-    <string name="backup_sync_paired_info">A paired computer becomes a location here, Nearby device, and is ticked. Sync this device is turned on with it. The two send each other their sync files while both are on the same network and the keyboard is open.</string>
+    <string name="backup_sync_paired_subtitle">A computer or phone with WM Keyboard that you pair over KDE Connect syncs with this phone</string>
+    <string name="backup_sync_paired_info">A paired computer or phone becomes a location here, Nearby device, and is ticked. Sync this device is turned on with it. The two send each other their sync files while both are on the same network and the keyboard is open. A change made while the other one is out of reach waits, and goes the next time they meet.</string>
     <string name="backup_auto_needs_target">Tick a location in Back up to.</string>
     <string name="backup_sync_needs_target">Tick a location in Sync through.</string>
     <string name="backup_sync_secrets_unprotected">We strongly suggest that you turn on Protect with a passphrase in Automatic backup first</string>

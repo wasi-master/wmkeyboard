@@ -359,8 +359,10 @@ object AutoBackupRunner {
                 .dir(context, location.nearbyDeviceId)
                 ?.let { dir ->
                     MailboxSink(dir, "nearby:${location.nearbyDeviceId}") { name, bytes ->
-                        com.wasimaster.wmkeyboard.core.settings.sink.NearbySync.transport
-                            ?.send(location.nearbyDeviceId, name, bytes)
+                        // Queued for the device as well as sent, so a file that
+                        // finds it out of reach counts as waiting (#308).
+                        com.wasimaster.wmkeyboard.core.settings.sink.NearbySyncQueue
+                            .push(context, location.nearbyDeviceId, name, bytes)
                     }
                 }
             BackupDestination.PROFILE -> MailboxSink(ProfileLink.mailbox(context), "profile", ProfileLink::send)

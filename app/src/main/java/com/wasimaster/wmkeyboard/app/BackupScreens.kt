@@ -2310,6 +2310,9 @@ internal fun BackupSyncSettings(repository: SettingsRepository, settings: LiveSe
         }
     }
 
+    // Straight to another phone over KDE Connect, with what waits for it (#308).
+    PhonesOverKdeConnectGroup(repository, settings)
+
     SettingsGroup(
         stringResource(R.string.backup_sync_contents_title),
         info = stringResource(R.string.backup_sync_local_note),

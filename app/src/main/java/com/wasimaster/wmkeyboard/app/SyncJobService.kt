@@ -3,7 +3,9 @@ package com.wasimaster.wmkeyboard.app
 import android.app.job.JobParameters
 import android.app.job.JobService
 import com.wasimaster.wmkeyboard.core.settings.SettingsRepository
+import com.wasimaster.wmkeyboard.core.settings.sync.NearbySyncScheduler
 import com.wasimaster.wmkeyboard.core.settings.sync.SyncRunner
+import com.wasimaster.wmkeyboard.ime.kdeconnect.PhoneSyncWindow
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -22,8 +24,15 @@ class SyncJobService : JobService() {
     private var running: Job? = null
 
     override fun onStartJob(params: JobParameters?): Boolean {
+        // The look for devices over KDE Connect (#308) shares this service:
+        // its job says so in its extras.
+        val window = params?.extras?.getBoolean(NearbySyncScheduler.EXTRA_WINDOW, false) == true
         running = scope.launch {
-            SyncRunner.run(applicationContext, SettingsRepository(applicationContext))
+            if (window) {
+                PhoneSyncWindow.run(applicationContext)
+            } else {
+                SyncRunner.run(applicationContext, SettingsRepository(applicationContext))
+            }
             jobFinished(params, false)
         }
         return true

@@ -171,6 +171,14 @@ object KdeTypes {
     const val WMK_SYNC = "kdeconnect.wmkeyboard.sync"
     const val WMK_SYNC_REQUEST = "kdeconnect.wmkeyboard.sync.request"
 
+    /**
+     * The answer to [WMK_SYNC] once the file is in the receiver's mailbox:
+     * its `name` and `hash` (SHA-256 hex of the file as sent). Lets the sender
+     * stop counting that file as waiting. A peer from before it never lists
+     * it, so it gets none and its files simply count as sent, not delivered.
+     */
+    const val WMK_SYNC_ACK = "kdeconnect.wmkeyboard.sync.ack"
+
     /** The two types every peer accepts whatever its capability lists say. */
     val PROTOCOL = setOf(IDENTITY, PAIR)
 }

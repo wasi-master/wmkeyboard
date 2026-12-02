@@ -397,6 +397,35 @@ class LoopbackTest {
         assertEquals(-5_000L, commands[2].seekByMs)
     }
 
+    @Test
+    fun `two phones swap a sync file and the receiver's answer reaches the sender`() {
+        val first = peer("Phone one")
+        val second = peer("Phone two")
+        pair(first, second)
+        await("each sees the other can sync") {
+            first.events.any { it is KdeEvent.SyncReachable && it.deviceId == second.id } &&
+                second.events.any { it is KdeEvent.SyncReachable && it.deviceId == first.id }
+        }
+
+        val name = "wmkeyboard-sync_aaaaaaaa_Phone-one.wmsync.json"
+        val bytes = "{\"format\":\"wmkeyboard-sync\"}".toByteArray()
+        assertTrue(first.engine.sync.send(second.id, name, bytes))
+        await("the file lands") { second.events.any { it is KdeEvent.SyncFile && it.fileName == name } }
+        val landed = second.events.filterIsInstance<KdeEvent.SyncFile>().first { it.fileName == name }
+        assertTrue(landed.bytes.contentEquals(bytes))
+
+        val hash = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        assertTrue(second.engine.sync.ack(first.id, name, hash))
+        await("the answer comes back") { first.events.any { it is KdeEvent.SyncDelivered } }
+        val answer = first.events.filterIsInstance<KdeEvent.SyncDelivered>().single()
+        assertEquals(second.id, answer.deviceId)
+        assertEquals(name, answer.fileName)
+        assertEquals(hash, answer.hash)
+        // Nothing that is not a sync file's name, or a hash, is answered for.
+        assertFalse(second.engine.sync.ack(first.id, "../evil.json", hash))
+        assertFalse(second.engine.sync.ack(first.id, name, "nope"))
+    }
+
     /** The code [shown] would put in its QR: its address and identity, plus [token]. */
     private fun codeFor(shown: Peer, token: String) = KdePairCode(
         host = "127.0.0.1",

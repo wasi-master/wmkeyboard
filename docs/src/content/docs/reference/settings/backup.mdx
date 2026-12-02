@@ -137,6 +137,9 @@ Sync keeps your devices the same. Each device keeps one sync file at the locatio
 | **Sync through**: Sync group | Row: a name, or none | None | always |
 | **Sync through**: Sync with paired devices | Toggle | On | always |
 | **Sync through**: Sync only on Wi-Fi | Toggle | Off | always |
+| **Phones over KDE Connect** | A tick box per phone or tablet paired over KDE Connect, with how things stand with it | None ticked | always, except in the build without internet access |
+| **Phones over KDE Connect**: Pair a phone | Row, opens the KDE Connect devices screen | | always, except in the build without internet access |
+| **Phones over KDE Connect**: Look for them in the background | Toggle | Off | a phone or tablet is paired |
 | **What syncs** | The section switches, with their own settings, all but AI memory, which never syncs | Settings, Themes, Snippets, Notes, To-do list | always |
 | **Keep on this device**: Toolbar and toolbox | Toggle | Off | Settings ticked in What syncs |
 | **Keep on this device**: Languages and layouts | Toggle | Off | Settings ticked in What syncs |
@@ -150,6 +153,8 @@ Your devices must share at least one ticked location. Tick more than one and the
 **Sync only on Wi-Fi** holds every scheduled and automatic sync back while the phone is on mobile data (any network Android counts as metered), and runs it once it's on Wi-Fi again. **Sync now** still runs at once, wherever you are. A sync whose locations are all on this phone needs no network and is never held back.
 
 With **Sync with paired devices** on, a computer running WM Keyboard that you pair over [KDE Connect](/tools/kde-connect/#pairing-with-wm-keyboard-on-a-computer) is added as a **Nearby device** location, ticked here, and sync is turned on. Backups never go to it. The files cross directly over the local network, while both devices are on it and the keyboard is open.
+
+**Phones over KDE Connect** lists the phones and tablets paired over [KDE Connect](/tools/kde-connect/#pairing-two-phones). Ticking one adds it as a **Nearby device** location, ticks it under **Sync through** and turns sync on; unticking it stops syncing through it and keeps the location. Each phone's line says how things stand: not synced yet, changes from a given time waiting for it, sent and waiting for it to confirm, up to date, or in reach now. A change made while the other phone is out of reach waits on this phone and goes the next time the two meet on the same Wi-Fi with both listening, which is while the keyboard is open on it, or during the background look. **Look for them in the background** brings the KDE Connect link up for about 45 seconds every 15 minutes while the phone is on Wi-Fi; Android decides exactly when. It is kept on this device only, like the rest of this screen. See [Sync between devices](/privacy/backup/#sync-between-devices) for what the two phones can and can't do without a third device.
 
 An **Other profile** location (see [Locations](#locations)) syncs this keyboard with its copy in your private space or work profile, on the same phone. It needs no network: the files go between the two copies over 127.0.0.1, while both are running.
 

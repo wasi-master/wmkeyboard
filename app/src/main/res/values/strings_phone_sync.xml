@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Sync devices screen: the group that syncs straight with another phone over KDE Connect (#308). -->
+    <string name="phone_sync_title">Phones over KDE Connect</string>
+    <string name="phone_sync_info">Tick a phone or tablet you paired over KDE Connect, and the two send each other their sync files directly over your Wi-Fi, with no server in between. Changes are merged by the same rules as any other location. A change waits on each phone until the other one is in reach, and then goes. Both phones have to be listening at the same moment: with the keyboard open on both, or with Look for them in the background on. Nothing in between holds the files while one of them is off or away, so it gets everything the next time the two meet. If you need changes to reach a phone that is never on the same Wi-Fi, add a location both can reach as well, such as a WebDAV folder, or a computer with WM Keyboard paired with both.</string>
+    <string name="phone_sync_pair_title">Pair a phone</string>
+    <string name="phone_sync_subtitle">Sync straight with another phone running WM Keyboard, with no server in between</string>
+    <string name="phone_sync_kde_off">KDE Connect is off. Turn the tool on to sync with a phone</string>
+    <string name="phone_sync_status_off">Not synced with this phone</string>
+    <string name="phone_sync_status_new">Not synced yet. Changes go when it is in reach</string>
+    <string name="phone_sync_status_waiting">Changes from %1$s are waiting for it</string>
+    <string name="phone_sync_status_sent">Sent %1$s, waiting for it to confirm</string>
+    <string name="phone_sync_status_done">Up to date, last synced %1$s</string>
+    <string name="phone_sync_status_reachable">In reach now, up to date</string>
+    <string name="phone_sync_background_title">Look for them in the background</string>
+    <string name="phone_sync_background_subtitle">About 45 seconds every 15 minutes on Wi-Fi, so the phones can meet with the keyboard closed</string>
+    <string name="phone_sync_background_info">Without this, the phones only meet while the keyboard is open on both, or while KDE Connect stays up in the background on one of them. With it, this phone brings its KDE Connect link up for about 45 seconds every 15 minutes while it is on Wi-Fi. Anything waiting for the other phone, or from it, crosses if that phone is listening then too, so turn it on on both. Android decides when the check really runs and stretches the gap while the phone is idle, so it makes a meeting more likely rather than certain. It costs a little battery. Off by default.</string>
+</resources>
