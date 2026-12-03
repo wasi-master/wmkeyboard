@@ -1,6 +1,7 @@
 package com.wasimaster.wmkeyboard.app
 
 import com.wasimaster.wmkeyboard.core.settings.FloatMotionRange
+import com.wasimaster.wmkeyboard.core.settings.FullBleedExtraHeightRange
 import kotlin.math.roundToInt
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -687,6 +688,8 @@ internal fun ToolsSettings(
         steps = FloatMotionRange.last / 20 - 1,
         onChange = { scope.launch { repository.setToolbarFloatMotionMs(it.roundToInt()) } },
     )
+    // How tall the tools that take the keyboard's place open (#1702).
+    ToolHeightSlider(repository, settings)
     // Each tool keeps its own height (#1381), off by default.
     val heightPerTool = settings.watch { it.layoutBehavior.heightPerTool }
     ToggleSetting(
@@ -1073,3 +1076,39 @@ private fun PluginToolsGroup(
         }
     }
 }
+
+/**
+ * The height Snippets, AI, Translate and the other tools that take the
+ * keyboard's place open at, as a slider (#1702): the same shared value the
+ * bar on top of such a tool drags, with the keyboard's own height in the
+ * middle. Before, the drag was the only way to set it, and nothing put a tool
+ * back to exactly the keyboard's height.
+ */
+@Composable
+private fun ToolHeightSlider(repository: SettingsRepository, settings: LiveSettings) {
+    val scope = rememberCoroutineScope()
+    val same = stringResource(R.string.tools_tool_height_same)
+    val taller = stringResource(R.string.tools_tool_height_taller)
+    val shorter = stringResource(R.string.tools_tool_height_shorter)
+    SliderSetting(
+        title = R.string.tools_tool_height_title,
+        subtitle = stringResource(R.string.tools_tool_height_subtitle),
+        value = settings.watch { it.layoutBehavior.fullBleedExtraHeightDp }.toFloat(),
+        range = FullBleedExtraHeightRange.first.toFloat()..FullBleedExtraHeightRange.last.toFloat(),
+        display = { value ->
+            val dp = value.roundToInt()
+            when {
+                dp > 0 -> taller.format(dp)
+                dp < 0 -> shorter.format(-dp)
+                else -> same
+            }
+        },
+        info = stringResource(R.string.tools_tool_height_info),
+        default = SettingsDefaults.layoutBehavior.fullBleedExtraHeightDp.toFloat(),
+        steps = (FullBleedExtraHeightRange.last - FullBleedExtraHeightRange.first) / TOOL_HEIGHT_STEP_DP - 1,
+        onChange = { scope.launch { repository.setFullBleedExtraHeightDp(it.roundToInt()) } },
+    )
+}
+
+/** The slider's step: [FullBleedExtraHeightRange] in twenty-dp notches, with the keyboard's height on one. */
+private const val TOOL_HEIGHT_STEP_DP = 20

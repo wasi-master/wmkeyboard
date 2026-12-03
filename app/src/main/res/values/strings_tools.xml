@@ -39,6 +39,13 @@
     <string name="tools_float_motion_info">How long the animation lasts when a tool swiped up from the toolbar rises into its floating box, and when a tap on its button brings it back. Set it to Off to open and close the box at once. Reduce motion turns the animation off too. The default is 240 ms.</string>
     <string name="tools_float_motion_off">Off</string>
     <string name="tools_float_motion_value">%1$d ms</string>
+    <!-- #1702: the shared height of the tools that take the keyboard's place. -->
+    <string name="tools_tool_height_title">Tool height</string>
+    <string name="tools_tool_height_subtitle">How tall Snippets, AI, Translate and the other tools that take the keyboard\'s place open</string>
+    <string name="tools_tool_height_info">Snippets, AI, Translate, the converters, the dictionary and the other tools that take the keyboard\'s place open at the keyboard\'s own height. Slide right to open them taller, or left to open them shorter. Dragging the bar on top of an open tool sets the same height. With Each tool keeps its own height on, this is the height of the tools you haven\'t dragged yet. The clipboard and the emoji, GIF and sticker panels have a Panel height of their own. The default is Same as the keyboard.</string>
+    <string name="tools_tool_height_same">Same as the keyboard</string>
+    <string name="tools_tool_height_taller">%1$d dp taller</string>
+    <string name="tools_tool_height_shorter">%1$d dp shorter</string>
     <string name="tools_height_per_tool_title">Each tool keeps its own height</string>
     <string name="tools_height_per_tool_subtitle">Dragging the bar on top of a tool sets that tool\'s height only</string>
     <string name="tools_height_per_tool_info">Normally, tools of one kind share a height: making the search panel taller makes the emoji panel taller too. With this on, each tool and panel remembers the height you drag its bar to. A tool you have not resized yet opens at the shared height. This setting is off by default.</string>
