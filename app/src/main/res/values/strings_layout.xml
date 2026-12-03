@@ -75,6 +75,9 @@
     <string name="layout_back_leaves_symbols_info">Press Back on either ?123 page, or on Fn, and the letters come back instead of the keyboard closing. Press Back again on the letters to close it. Off, Back closes the keyboard from any layer.</string>
     <string name="layout_symbols_return_space_title">Go back after a space</string>
     <string name="layout_symbols_return_space_subtitle">Leave ?123 when you press the spacebar</string>
+    <string name="layout_symbols_return_send_title">Go back after sending</string>
+    <string name="layout_symbols_return_send_subtitle">Leave ?123 when Enter sends or searches</string>
+    <string name="layout_symbols_return_send_info">When Enter sends a message, runs a search or finishes a box while you are on ?123, the keyboard changes back to the letters, so the next message starts with letters. A line break doesn\'t count, and neither do Next and Previous, which move to another box that picks its own keys. This works on its own, with or without Go back to the letters. It\'s on by default.</string>
     <string name="layout_symbols_return_space_info">You type a number or a symbol on ?123, press space, and the keyboard changes back to the letters for the next word. Turn this off to stay on the symbols layer, for example to type a phone number with spaces in it. This works on its own, with or without Go back to the letters.</string>
     <string name="layout_symbols_return_chars_info">Type the characters that send the keyboard back to the letters. Spaces between them are optional. An empty box uses the default characters ! ? . , ; and :. Digits are not in the default set, because you usually type more than one digit at a time.</string>
 

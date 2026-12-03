@@ -12200,6 +12200,13 @@ data class LayoutBehaviorSettings(
      */
     val symbolsReturnOnSpace: Boolean = false,
     /**
+     * Go back to the letters when Enter runs the field's action from the
+     * symbols layer (#1687): a message sent or a search run from ?123 leaves
+     * the next message starting on the letters. Next and Previous move to
+     * another field, which picks its own layer. On by default.
+     */
+    val symbolsReturnOnSend: Boolean = true,
+    /**
      * Back on ?123 (either symbols page, or Fn) goes to the letters instead of
      * hiding the keyboard (#1352); the next Back hides it. Off by default, as
      * Gboard has it: Back puts the keyboard away from any layer.
@@ -14352,6 +14359,7 @@ class SettingsRepository(private val context: Context) {
             booleanPreferencesKey("symbols_return_to_letters")
         private val SYMBOLS_RETURN_CHARS = stringPreferencesKey("symbols_return_chars")
         private val SYMBOLS_RETURN_ON_SPACE = booleanPreferencesKey("symbols_return_on_space")
+        private val SYMBOLS_RETURN_ON_SEND = booleanPreferencesKey("symbols_return_on_send")
         private val BACK_LEAVES_SYMBOLS = booleanPreferencesKey("back_leaves_symbols")
         private val AUTO_SPACE_AFTER_SUGGESTION = booleanPreferencesKey("auto_space_after_suggestion")
         private val SPACE_AFTER_SUGGESTION_OFF_LANGS =
@@ -17763,6 +17771,8 @@ class SettingsRepository(private val context: Context) {
                 ?: defaults.layoutBehavior.symbolsReturnChars,
             symbolsReturnOnSpace = p[SYMBOLS_RETURN_ON_SPACE]
                 ?: defaults.layoutBehavior.symbolsReturnOnSpace,
+            symbolsReturnOnSend = p[SYMBOLS_RETURN_ON_SEND]
+                ?: defaults.layoutBehavior.symbolsReturnOnSend,
             backLeavesSymbols = p[BACK_LEAVES_SYMBOLS] ?: defaults.layoutBehavior.backLeavesSymbols,
             // Derived from whether the key is *there*, not from its value —
             // see the fields' own docs. This is the only place that
@@ -26365,6 +26375,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setSymbolsReturnOnSpace(value: Boolean) =
         editPrefs { it[SYMBOLS_RETURN_ON_SPACE] = value }
+
+    suspend fun setSymbolsReturnOnSend(value: Boolean) =
+        editPrefs { it[SYMBOLS_RETURN_ON_SEND] = value }
 
     suspend fun setBackLeavesSymbols(value: Boolean) =
         editPrefs { it[BACK_LEAVES_SYMBOLS] = value }

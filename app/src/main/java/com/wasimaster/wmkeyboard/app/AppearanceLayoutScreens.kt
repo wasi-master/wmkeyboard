@@ -2121,6 +2121,16 @@ internal fun LayoutSymbolsSettings(repository: SettingsRepository, settings: Liv
             ) { scope.launch { repository.setSymbolsReturnOnSpace(it) } }
         }
         item(level = SettingLevel.ADVANCED) {
+            // #1687: a message sent from ?123 starts the next one on the letters.
+            ToggleSetting(
+                R.string.layout_symbols_return_send_title,
+                stringResource(R.string.layout_symbols_return_send_subtitle),
+                settings.watch { it.layoutBehavior.symbolsReturnOnSend },
+                info = stringResource(R.string.layout_symbols_return_send_info),
+                default = SettingsDefaults.layoutBehavior.symbolsReturnOnSend,
+            ) { scope.launch { repository.setSymbolsReturnOnSend(it) } }
+        }
+        item(level = SettingLevel.ADVANCED) {
             ToggleSetting(
                 R.string.layout_back_leaves_symbols_title,
                 stringResource(R.string.layout_back_leaves_symbols_subtitle),

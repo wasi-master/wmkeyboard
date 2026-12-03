@@ -15452,6 +15452,24 @@ open class WMKeyboardService : InputMethodService() {
     }
 
     /**
+     * Back to the letters once Enter has run the field's action from ?123
+     * (#1687): the message is sent or the search run, and the next message
+     * starts on the letters. Next and Previous move to another field, which
+     * picks its own layer, so they leave this one as it is.
+     */
+    private fun returnFromSymbolsAfterAction(action: Int) {
+        if (action == EditorInfo.IME_ACTION_NEXT || action == EditorInfo.IME_ACTION_PREVIOUS) return
+        val state = _uiState.value
+        if (state.layoutMode != LayoutMode.SYMBOLS &&
+            state.layoutMode != LayoutMode.SYMBOLS_SHIFTED
+        ) {
+            return
+        }
+        if (!state.settings.layoutBehavior.symbolsReturnOnSend) return
+        _uiState.update { restoreCapsLockOverSymbols(it).copy(layoutMode = LayoutMode.LETTERS) }
+    }
+
+    /**
      * True while the symbols are showing over a caps lock the user set on the
      * letters. [toggleSymbols] puts the lock down on the way in (#613), and
      * every way back to the letters from ?123 puts it up again: an apostrophe
@@ -23476,6 +23494,7 @@ open class WMKeyboardService : InputMethodService() {
         }
         if (action != null) {
             ic.performEditorAction(action)
+            returnFromSymbolsAfterAction(action)
             // Sent by hand: a dictation ending later owes no second Send.
             voiceSendArmed = false
             // The action is the app's to answer, and a message box answers it by
