@@ -122,6 +122,18 @@ class FrenchElisionTest {
         assertTrue(ta.toString(), ta.indexOf("ta") in 0 until ta.indexOf("t'a"))
     }
 
+    @Test fun aWordTypedWithoutItsAccentsIsThatWordNotAnElision() {
+        // #1520: `meme` became *M'ème*, a reading the strip never showed.
+        // The list has no `meme`, but it is *même* with the accents left off.
+        val e = french("même" to 600_000, "ème" to 2_000, "tête" to 150_000, "été" to 300_000)
+        assertNull(e.elide("meme"))
+        assertNull(e.elide("Meme"))
+        assertFalse("m'ème" in e.suggest("meme", previousWord = null))
+        // *t'été* is a real reading of `tete`, so it may be offered, but
+        // *tête* is the word, and the space bar keeps to it.
+        assertNull(e.elide("tete"))
+    }
+
     @Test fun aPronounPrefixTakesTheVerbNotThePreposition() {
         // `ta` with no list behind it: the elision is *t'a*, never *t'à*.
         // Only qu' and its kin take *à*.

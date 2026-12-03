@@ -9136,8 +9136,12 @@ class SuggestionEngine(
         // [languageSources].
         val own = languageSources(langId)
         if (own.isEmpty()) return null
-        val typed = dictionaryScore(lower)
-        val typedRank = rankedDictionaryScore(lower)
+        // The fused spelling counts as the word it is with its accents back:
+        // `meme` is *même* with the accents left off, not an unknown spelling
+        // for *m'ème*, and `tete` is *tête* before it is *t'été* (#1520). The
+        // lookup finds the typed spelling itself too, whichever scores higher.
+        val typed = accentedLookup(lower)?.second ?: Double.NEGATIVE_INFINITY
+        val typedRank = accentedLookup(lower, ranked = true)?.second ?: Double.NEGATIVE_INFINITY
         val price = ln(ELISION_SHADOW_RATIO)
         var best: ElisionReading? = null
         // A list a person put together holds the fused spelling because it is
