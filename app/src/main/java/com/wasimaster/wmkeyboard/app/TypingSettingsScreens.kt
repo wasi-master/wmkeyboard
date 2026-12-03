@@ -881,6 +881,7 @@ internal fun TypingWritingSettings(
     val recaseOn = settings.watch { it.textEditing.recapitalizeSelectionWithShift }
     val capitalizeOn = settings.watch { it.autoText.capitalize }
     val spaceAfterPickOn = settings.watch { it.suggestionStrip.autoSpaceAfterSuggestion }
+    val spaceAfterGlideOn = settings.watch { it.gesture.autoSpaceAfterGlide }
     SettingsGroup(stringResource(R.string.typing_group_capitals_title)) {
         item {
             ToggleSetting(
@@ -1125,6 +1126,10 @@ internal fun TypingWritingSettings(
         }
         // The address bar's space waits for the next key (#679).
         item(visible = spaceAfterPickOn, level = SettingLevel.ADVANCED) { AddressBarSpaceRow(repository, settings, scope) }
+        // Every word's space waits for the next key (#1682).
+        item(visible = spaceAfterPickOn || spaceAfterGlideOn, level = SettingLevel.ADVANCED) {
+            NextKeySpaceRow(repository, settings, scope)
+        }
     }
     SettingsGroup(stringResource(R.string.typing_group_brackets_title)) {
         item(level = SettingLevel.ADVANCED) {

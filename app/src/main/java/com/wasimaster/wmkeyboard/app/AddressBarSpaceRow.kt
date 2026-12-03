@@ -25,3 +25,19 @@ internal fun AddressBarSpaceRow(repository: SettingsRepository, settings: LiveSe
         default = SettingsDefaults.suggestionStrip.addressBarSpaceWaits,
     ) { scope.launch { repository.setAddressBarSpaceWaits(it) } }
 }
+
+/**
+ * "Wait for the next key before a space" (#1682): the address bar's rule in
+ * every field, for a picked word and a glided one. The space goes in when a
+ * letter, a digit or another word follows, so nothing is left trailing.
+ */
+@Composable
+internal fun NextKeySpaceRow(repository: SettingsRepository, settings: LiveSettings, scope: CoroutineScope) {
+    ToggleSetting(
+        R.string.typing_next_key_space_title,
+        stringResource(R.string.typing_next_key_space_subtitle),
+        settings.watch { it.suggestionStrip.spaceWaitsForNextKey },
+        info = stringResource(R.string.typing_next_key_space_info),
+        default = SettingsDefaults.suggestionStrip.spaceWaitsForNextKey,
+    ) { scope.launch { repository.setSpaceWaitsForNextKey(it) } }
+}

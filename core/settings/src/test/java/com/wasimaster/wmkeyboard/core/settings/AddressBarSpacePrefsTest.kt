@@ -25,4 +25,14 @@ class AddressBarSpacePrefsTest {
             assertEquals(value, prefs[booleanPreferencesKey("address_bar_space_waits")])
         }
     }
+
+    @Test
+    fun `waiting in every field is off until set and has its own key`() {
+        assertFalse(KeyboardSettings().suggestionStrip.spaceWaitsForNextKey)
+        assertNull(AddressBarSpacePrefs.waitsEverywhere(mutablePreferencesOf()))
+        val prefs = mutablePreferencesOf()
+        AddressBarSpacePrefs.setWaitsEverywhere(prefs, true)
+        assertEquals(true, prefs[booleanPreferencesKey("space_waits_for_next_key")])
+        assertNull(AddressBarSpacePrefs.waits(prefs))
+    }
 }

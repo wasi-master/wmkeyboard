@@ -13,6 +13,22 @@ package com.wasimaster.wmkeyboard.ime
 internal fun pickSpaceWaitsInAddressBar(fieldKind: FieldKind, secureField: Boolean, on: Boolean): Boolean =
     on && fieldKind == FieldKind.URI && !secureField
 
-/** [pickSpaceWaitsInAddressBar] for the field and settings in [this]. */
+/**
+ * Whether a picked or glided word's space waits for whatever comes next in
+ * every field words are typed in (#1682), with "Wait for the next key before
+ * a space" [on]: it goes in only when a letter, a digit or another word
+ * follows, so a word that ends the text leaves no space behind it and a mark
+ * typed next goes straight against the word. Text fields and address bars,
+ * never a password box.
+ */
+internal fun spaceWaitsForNextKey(fieldKind: FieldKind, secureField: Boolean, on: Boolean): Boolean =
+    on && !secureField && (fieldKind == FieldKind.TEXT || fieldKind == FieldKind.URI)
+
+/** [spaceWaitsForNextKey] for the field and settings in [this]. */
+internal fun KeyboardUiState.spaceWaitsHere(): Boolean =
+    spaceWaitsForNextKey(fieldKind, secureField, settings.suggestionStrip.spaceWaitsForNextKey)
+
+/** [pickSpaceWaitsInAddressBar] or [spaceWaitsForNextKey] for the field and settings in [this]. */
 internal fun KeyboardUiState.pickSpaceWaitsHere(): Boolean =
-    pickSpaceWaitsInAddressBar(fieldKind, secureField, settings.suggestionStrip.addressBarSpaceWaits)
+    pickSpaceWaitsInAddressBar(fieldKind, secureField, settings.suggestionStrip.addressBarSpaceWaits) ||
+        spaceWaitsHere()

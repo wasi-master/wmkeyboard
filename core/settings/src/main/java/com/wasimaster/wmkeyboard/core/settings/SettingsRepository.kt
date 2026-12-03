@@ -12872,6 +12872,14 @@ data class SuggestionStripSettings(
      */
     val addressBarSpaceWaits: Boolean = false,
     /**
+     * The space after a picked or glided word waits for what comes next in
+     * every text field (#1682), FUTO's delayed space: a letter, a digit or
+     * another word types it first, and a mark goes against the word, so no
+     * space is left at the end of the text. Off by default. Only read while
+     * [autoSpaceAfterSuggestion] or the glide's own space gives the word one.
+     */
+    val spaceWaitsForNextKey: Boolean = false,
+    /**
      * Leave the word you have already typed out of the strip, so every slot
      * offers something new.
      *
@@ -17386,6 +17394,8 @@ class SettingsRepository(private val context: Context) {
             spaceAfterSuggestionOffLangs = p[SPACE_AFTER_SUGGESTION_OFF_LANGS]
                 ?: defaults.suggestionStrip.spaceAfterSuggestionOffLangs,
             addressBarSpaceWaits = AddressBarSpacePrefs.waits(p) ?: defaults.suggestionStrip.addressBarSpaceWaits,
+            spaceWaitsForNextKey = AddressBarSpacePrefs.waitsEverywhere(p)
+                ?: defaults.suggestionStrip.spaceWaitsForNextKey,
             skipTypedWord = p[SKIP_TYPED_WORD] ?: defaults.suggestionStrip.skipTypedWord,
             typedWordFirst = p[TYPED_WORD_FIRST] ?: defaults.suggestionStrip.typedWordFirst,
             rankMarks = p[SUGGESTION_RANK_MARKS] ?: defaults.suggestionStrip.rankMarks,
@@ -25832,6 +25842,10 @@ class SettingsRepository(private val context: Context) {
     /** [SuggestionStripSettings.addressBarSpaceWaits] (#679). */
     suspend fun setAddressBarSpaceWaits(value: Boolean) =
         editPrefs { AddressBarSpacePrefs.setWaits(it, value) }
+
+    /** [SuggestionStripSettings.spaceWaitsForNextKey] (#1682). */
+    suspend fun setSpaceWaitsForNextKey(value: Boolean) =
+        editPrefs { AddressBarSpacePrefs.setWaitsEverywhere(it, value) }
 
     suspend fun setExpandUserDictShortcuts(value: Boolean) =
         editPrefs { it[EXPAND_USER_DICT_SHORTCUTS] = value }

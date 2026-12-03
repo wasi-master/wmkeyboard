@@ -24,5 +24,18 @@ class AddressBarSpaceTest {
     @Test
     fun `off by default`() {
         assertFalse(KeyboardUiState().copy(fieldKind = FieldKind.URI).pickSpaceWaitsHere())
+        assertFalse(KeyboardUiState().copy(fieldKind = FieldKind.TEXT).spaceWaitsHere())
+    }
+
+    @Test
+    fun `waiting for the next key everywhere covers text fields and address bars only`() {
+        // #1682: FUTO's delayed space, for picks and glides alike.
+        assertTrue(spaceWaitsForNextKey(FieldKind.TEXT, secureField = false, on = true))
+        assertTrue(spaceWaitsForNextKey(FieldKind.URI, secureField = false, on = true))
+        assertFalse(spaceWaitsForNextKey(FieldKind.TEXT, secureField = false, on = false))
+        assertFalse(spaceWaitsForNextKey(FieldKind.TEXT, secureField = true, on = true))
+        for (kind in FieldKind.entries.filter { it != FieldKind.TEXT && it != FieldKind.URI }) {
+            assertFalse(kind.name, spaceWaitsForNextKey(kind, secureField = false, on = true))
+        }
     }
 }

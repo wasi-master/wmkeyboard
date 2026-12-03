@@ -42080,8 +42080,9 @@ open class WMKeyboardService : InputMethodService() {
         // the field keeps its one gap, and where that "space" is the start of
         // a suggestion the page draws after the caret (Gmail's Smart Compose)
         // and not text, the next letter still gets its space, and the next
-        // glided word its leading one.
-        if (markHugsCaretWord(next) || spacedAfterCaret(next)) {
+        // glided word its leading one. And everywhere, when the user asked
+        // every word's space to wait for the next key (#1682).
+        if (markHugsCaretWord(next) || spacedAfterCaret(next) || _uiState.value.spaceWaitsHere()) {
             deferredWordSpace = true
             armRevertGuard()
             return
