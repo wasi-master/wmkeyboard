@@ -15562,6 +15562,12 @@ private fun ToolboxGrid(
     val repeatMsNow by rememberUpdatedState(state.settings.textEditing.repeatMs.toLong())
     // The bar's hold delay holds in the grid too: one wait for every hold on a tool.
     val holdDelayNow by rememberUpdatedState(state.settings.toolbarBehavior.holdDelayMs)
+    // A swipe up on a tool that floats opens it in its box, as on the toolbar
+    // (#1378, Telegram 15692). Only while the grid has nowhere to scroll (a
+    // page of a paged toolbox, or one that fits): in a grid that scrolls, a
+    // finger going up is the scroll.
+    val swipeFloatsNow by rememberUpdatedState(state.settings.toolbarBehavior.swipeUpFloats)
+    val floatingNow by rememberUpdatedState(state.appletPanel?.let(::floatingToolFor))
     val gridScroll = rememberScrollState()
     // No lazy state to scroll by index, so scroll by row: every cell reports
     // the same size, and the drag controller already collects it.
@@ -15582,6 +15588,7 @@ private fun ToolboxGrid(
             }
             .pointerInput(Unit) {
                 val dragSlop = ToolDragSlop.toPx()
+                val swipeUpPx = ToolSwipeUpDistance.toPx()
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false)
                     // Which tool was grabbed is resolved once, from where the
@@ -15623,6 +15630,12 @@ private fun ToolboxGrid(
                     // to do it; every other tool keeps it.
                     val repeatTool = tool?.tool?.takeIf { it in toolboxRepeatNow && it in HoldRepeatCursorTools }
                     val holdRepeatMs = repeatMsNow.takeIf { repeatTool != null }
+                    // The tool a swipe up would float, and whether one is under way.
+                    val floatTool = tool?.tool?.takeIf {
+                        it.floats && swipeFloatsNow && it != floatingNow && gridScroll.maxValue == 0
+                    }
+                    var swiping = false
+                    var swiped = false
                     val timer = scope.launch {
                         delay(toolHoldDelay(holdDelayNow, viewConfiguration.longPressTimeoutMillis))
                         feedback()
@@ -15649,10 +15662,26 @@ private fun ToolboxGrid(
                             }
                             rootPos = gridOrigin + change.position
                             val travel = (rootPos - downRoot).getDistance()
-                            if (!longPressed) {
+                            if (swiping) {
+                                // The swipe owns the rest of the gesture.
+                                change.consume()
+                                if (!swiped && floatTool != null && downRoot.y - rootPos.y >= swipeUpPx) {
+                                    swiped = true
+                                    feedback()
+                                    drag.swipeFloat(floatTool, drag.pastGap(cellCenter))
+                                }
+                            } else if (!longPressed) {
                                 // Drift before the hold registers is a scroll,
                                 // or a page swipe — hand the gesture back.
+                                // Unless it heads up on a tool that floats.
                                 if (travel > viewConfiguration.touchSlop) {
+                                    val lift = downRoot.y - rootPos.y
+                                    if (floatTool != null && lift > kotlin.math.abs(rootPos.x - downRoot.x)) {
+                                        swiping = true
+                                        timer.cancel()
+                                        change.consume()
+                                        continue
+                                    }
                                     scrolled = true
                                     break
                                 }
@@ -15680,6 +15709,8 @@ private fun ToolboxGrid(
                     } finally {
                         timer.cancel()
                         when {
+                            // Floated, or a swipe let go short of it: no tap either way.
+                            swiping -> drag.cancel()
                             !longPressed -> {
                                 drag.cancel()
                                 if (released && !scrolled) {
