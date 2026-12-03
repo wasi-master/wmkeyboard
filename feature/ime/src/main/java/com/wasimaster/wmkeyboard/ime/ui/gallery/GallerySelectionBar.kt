@@ -268,7 +268,7 @@ private fun PickStrip(ui: GalleryUi, act: (GalleryAction) -> Unit) {
  * original.
  */
 @Composable
-private fun PickThumb(item: GalleryItem, edit: PhotoEdit, loader: ImageLoader) {
+internal fun PickThumb(item: GalleryItem, edit: PhotoEdit, loader: ImageLoader) {
     val context = LocalContext.current
     var rendered by remember(item.id) { mutableStateOf<ImageBitmap?>(null) }
     LaunchedEffect(item.uri, edit) {

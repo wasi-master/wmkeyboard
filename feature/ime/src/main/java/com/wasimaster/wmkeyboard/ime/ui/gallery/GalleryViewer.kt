@@ -7,6 +7,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -51,6 +52,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
@@ -74,6 +77,9 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.PlayArrow
 import com.wasimaster.wmkeyboard.core.media.gallery.GalleryItem
 import com.wasimaster.wmkeyboard.core.media.gallery.GalleryKind
 import com.wasimaster.wmkeyboard.core.media.gallery.GalleryPath
+import com.wasimaster.wmkeyboard.core.media.gallery.MediaPrep
+import com.wasimaster.wmkeyboard.core.media.gallery.edit.PhotoEdit
+import com.wasimaster.wmkeyboard.core.media.gallery.edit.PhotoEditRenderer
 import com.wasimaster.wmkeyboard.ime.R
 import com.wasimaster.wmkeyboard.ime.gallery.GalleryAction
 import com.wasimaster.wmkeyboard.ime.gallery.GalleryUi
@@ -196,16 +202,22 @@ internal fun GalleryViewer(ui: GalleryUi, viewer: ViewerUi, showPath: Boolean, a
                             }
                         },
                 ) {
-                    AsyncImage(
-                        model = item.uri,
-                        contentDescription = null,
-                        imageLoader = rememberGalleryImageLoader(),
-                        contentScale = ContentScale.Fit,
-                        onSuccess = { still = stillSize(it) },
-                        modifier = Modifier.fillMaxSize(),
-                    )
+                    val edit = ui.editOf(item.id)
+                    if (edit.isEmpty) {
+                        AsyncImage(
+                            model = item.uri,
+                            contentDescription = null,
+                            imageLoader = rememberGalleryImageLoader(),
+                            contentScale = ContentScale.Fit,
+                            onSuccess = { still = stillSize(it) },
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    } else {
+                        EditedPhoto(item, edit)
+                    }
                     val shown = still
-                    if (current && zoomed && shown != null) {
+                    // The full-resolution detail is the original's: an edited photo zooms its own picture.
+                    if (current && zoomed && shown != null && edit.isEmpty) {
                         PictureDetail(item.uri, shown, scale = { scale }, pan = { offset }, version = item.modifiedSec)
                     }
                 }
@@ -346,12 +358,9 @@ private fun BottomBar(
             ) {
                 itemsIndexed(ui.selection, key = { _, it -> it.id }) { i, s ->
                     val on = s.id == item.id
-                    AsyncImage(
-                        model = MediaThumb.of(s, 144),
-                        contentDescription = null,
-                        imageLoader = loader,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier
+                    // Drawn with its edit, like the strip under the grid: a cropped pick shows cropped.
+                    Box(
+                        Modifier
                             .size(if (on) 50.dp else 42.dp)
                             .clip(RoundedCornerShape(8.dp))
                             .then(if (on) Modifier.background(kb.accent) else Modifier)
@@ -359,7 +368,7 @@ private fun BottomBar(
                                 val inList = ui.viewerItems.indexOfFirst { it.id == s.id }
                                 if (inList >= 0) jump(inList) else act(GalleryAction.OpenViewer(i, fromSelection = true))
                             },
-                    )
+                    ) { PickThumb(s, ui.editOf(s.id), loader) }
                 }
             }
             Spacer(Modifier.height(8.dp))
@@ -412,6 +421,40 @@ private fun BottomBar(
         }
     }
 }
+
+/**
+ * An edited photo as it will be sent, drawn by the renderer that draws the
+ * sent copy: the viewer showed the untouched original, so a crop made in
+ * the editor seemed not to have taken. The last drawing stays up while the
+ * next renders.
+ */
+@Composable
+private fun EditedPhoto(item: GalleryItem, edit: PhotoEdit) {
+    val context = LocalContext.current
+    var rendered by remember(item.id) { mutableStateOf<ImageBitmap?>(null) }
+    LaunchedEffect(item.uri, edit) {
+        rendered = withContext(Dispatchers.Default) {
+            val src = MediaPrep.decode(context, item.uri, EDITED_VIEW_EDGE) ?: return@withContext null
+            runCatching { PhotoEditRenderer.render(src, edit, PreviewStickers()).asImageBitmap() }.getOrNull()
+        } ?: rendered
+    }
+    val shown = rendered
+    if (shown == null) {
+        // The original until the edit is drawn, and for good if it cannot be.
+        AsyncImage(
+            model = item.uri,
+            contentDescription = null,
+            imageLoader = rememberGalleryImageLoader(),
+            contentScale = ContentScale.Fit,
+            modifier = Modifier.fillMaxSize(),
+        )
+    } else {
+        Image(shown, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize())
+    }
+}
+
+/** The longest side an edited photo is drawn at in the viewer, in px. */
+private const val EDITED_VIEW_EDGE = 2048
 
 /**
  * A video page: plays while it is the page on screen, loops, and pauses the
