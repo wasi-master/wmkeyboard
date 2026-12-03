@@ -116,7 +116,7 @@ This is a different mechanism from <KeyCap>Ctrl</KeyCap>+letter on a physical ke
   <Shot id="typing/enter-action-icons" alt="Enter drawing a field's own action icon." />
 </PhoneFrame>
 
-The key's icon and behavior follow whatever the focused field asks for: Search, Send, Go, Next, Previous or Done, each with its own icon, or a plain newline when the field doesn't specify. When an app supplies its own label instead of a standard action ("Reply", "Post"), the key draws that text directly rather than an icon.
+The key's icon and behavior follow whatever the focused field asks for: Search, Send, Go, Next, Previous or Done, each with its own icon, or a plain newline when the field doesn't specify. When an app supplies its own label instead of a standard action ("Reply", "Post"), the key draws that text directly rather than an icon. Since 0.6.8 a label that only names a standard action, such as the "Done" of MiXplorer's rename box, gets that action's icon instead, and the key still does what the app asked.
 
 A message box that asks for a line break gets one, even when the app also watches for the Enter key press itself. Discord's is the example: it declares Done and then asks the keyboard not to use it, so the key draws the newline symbol, and now it types the break straight into the box rather than pressing a key the app would have read as Send.
 

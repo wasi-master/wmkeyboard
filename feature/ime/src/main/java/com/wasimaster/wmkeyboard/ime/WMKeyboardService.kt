@@ -5015,6 +5015,25 @@ open class WMKeyboardService : InputMethodService() {
         return !(incognito && state.settings.incognitoPausesClipboard)
     }
 
+    /**
+     * The Enter key's face for [info]: [enterAction], except that an app's own
+     * wording which only names a standard action ("Done") draws that action's
+     * icon (#1430, [repeatedEnterFace]). The key still fires what the app asked.
+     */
+    private fun enterFace(info: EditorInfo?): EnterAction {
+        val face = info.enterAction()
+        if (face != EnterAction.CUSTOM) return face
+        val words = mapOf(
+            EnterAction.SEARCH to getString(R.string.ime_enter_search),
+            EnterAction.SEND to getString(R.string.ime_enter_send),
+            EnterAction.GO to getString(R.string.ime_enter_go),
+            EnterAction.NEXT to getString(R.string.ime_enter_next),
+            EnterAction.PREVIOUS to getString(R.string.ime_enter_previous),
+            EnterAction.DONE to getString(R.string.ime_enter_done),
+        )
+        return repeatedEnterFace(info?.actionLabel?.toString().orEmpty(), words) ?: face
+    }
+
     /** Whether a copy [secureCopyKept] let through is drawn masked and swept early. */
     private fun secureCopyMasked(state: KeyboardUiState): Boolean =
         state.settings.clipboard.sensitiveHandling == SensitiveClipHandling.SHORT_LIVED && secureCopyKept(state)
@@ -11857,7 +11876,7 @@ open class WMKeyboardService : InputMethodService() {
                 recentClipsOpen = false,
                 clipChipHeld = false,
                 keyFaces = it.keyFaces.copy(
-                    enterAction = info.enterAction(),
+                    enterAction = enterFace(info),
                     enterActionLabel = info?.actionLabel?.toString()?.takeIf { label -> label.isNotBlank() },
                 ),
                 handwriting = it.handwriting.copy(strokes = emptyList(), recognizing = false),
