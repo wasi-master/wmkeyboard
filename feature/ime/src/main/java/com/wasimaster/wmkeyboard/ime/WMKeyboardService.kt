@@ -48160,15 +48160,21 @@ open class WMKeyboardService : InputMethodService() {
      * the Incognito switch.
      */
     /**
-     * A character picked from a key's popup (#1096). The repository decides
-     * whether it is a punctuation key's pick to keep; the key changes once the
-     * setting comes back.
+     * A character picked from a key's popup (#1096). A punctuation key's pick
+     * to keep goes into the state at once, so the key types it from the next
+     * frame. Waiting for the setting to come back meant a disk write and a
+     * pass of the whole settings pipeline first, and a quick pick then tap
+     * still typed the old mark (Telegram 15440). A pick that changes nothing,
+     * which is every accent of a letter, writes nothing.
      */
     private fun onAlternatePicked(shown: String, picked: String) {
         val popup = _uiState.value.settings.popup
         // Counted for the order by use (#1408), only while that is on.
         if (popup.alternatesByUse) serviceScope.launch { settingsRepository.countAlternatePick(picked) }
         if (!popup.rememberPunctuationPick) return
+        val next = com.wasimaster.wmkeyboard.core.settings.rememberedPicksAfter(popup.punctuationPicks, shown, picked)
+            ?: return
+        _uiState.update { it.copy(settings = it.settings.copy(popup = it.settings.popup.copy(punctuationPicks = next))) }
         serviceScope.launch { settingsRepository.rememberPunctuationPick(shown, picked) }
     }
 
