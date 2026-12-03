@@ -48,9 +48,11 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -59,11 +61,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
@@ -76,9 +80,12 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wasimaster.wmkeyboard.R
 import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.ArrowForward
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Add
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Alarm
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.HourglassBottom
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Remove
 import com.wasimaster.wmkeyboard.core.clock.ClockActions
+import com.wasimaster.wmkeyboard.core.clock.ClockData
 import com.wasimaster.wmkeyboard.core.clock.ClockEngine
 import com.wasimaster.wmkeyboard.core.clock.ClockFormats
 import com.wasimaster.wmkeyboard.core.clock.ClockPrefs
@@ -132,9 +139,12 @@ class ClockRingActivity : ComponentActivity() {
                     RingScreen(
                         ringing = data.ringing,
                         reduceMotion = reduceMotion,
-                        snoozeDefault = ClockPrefs.get(this).snoozeMinutes,
+                        snoozeDefault = ringSnoozeStart(this, data),
                         onDismiss = { ClockEngine.dismissAll(this) },
                         onSnooze = { minutes ->
+                            if (data.ringing.firstOrNull()?.kind == RingKind.ALARM) {
+                                ClockPrefs.update(this) { it.copy(lastRingSnoozeMinutes = minutes) }
+                            }
                             val now = System.currentTimeMillis()
                             ClockEngine.update(this) { d ->
                                 d.ringing.fold(d) { acc, r -> ClockActions.snooze(acc, r, now, if (r.kind == RingKind.TIMER) 1 else minutes) }
@@ -330,36 +340,86 @@ private fun SnoozeRow(isTimer: Boolean, default: Int, onSnooze: (Int) -> Unit) {
         }
         return
     }
-    val options = remember(default) { (listOf(default) + SNOOZE_CHOICES).distinct().sorted() }
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+    SnoozeStepper(start = default, onSnooze = onSnooze)
+}
+
+/**
+ * Snooze as one button with a minus and a plus either side of it (#1703): the
+ * button snoozes for the length it names, and the two step that length
+ * through [SNOOZE_STEPS], with [start] among them, from 5 minutes to 2 hours.
+ * One row of three targets rather than a chip per length, which ran off the
+ * screen once the list grew past four.
+ */
+@Composable
+private fun SnoozeStepper(start: Int, onSnooze: (Int) -> Unit) {
+    val options = remember(start) { (SNOOZE_STEPS + start).distinct().sorted() }
+    var index by rememberSaveable(start) { mutableIntStateOf(options.indexOf(start)) }
+    val minutes = options[index.coerceIn(0, options.lastIndex)]
+    Row(
+        modifier = Modifier
+            .widthIn(max = 360.dp)
+            .fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        SnoozeStep(Icons.Outlined.Remove, stringResource(R.string.clock_ring_snooze_shorter), enabled = index > 0) {
+            index--
+        }
         FilledTonalButton(
-            onClick = { onSnooze(default) },
+            onClick = { onSnooze(minutes) },
             modifier = Modifier
-                .widthIn(max = 360.dp)
-                .fillMaxWidth()
+                .weight(1f)
                 .height(64.dp),
             shape = RoundedCornerShape(32.dp),
         ) {
             Text(
-                pluralStringResource(R.plurals.clock_ring_snooze_for, default, default),
+                snoozeLabel(minutes),
                 style = MaterialTheme.typography.titleMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
-        Spacer(Modifier.height(10.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            options.filter { it != default }.forEach { m ->
-                Text(
-                    pluralStringResource(R.plurals.clock_ring_minutes_short, m, m),
-                    color = Color.White.copy(alpha = 0.85f),
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(50))
-                        .background(Color.White.copy(alpha = 0.08f))
-                        .clickable { onSnooze(m) }
-                        .padding(horizontal = 14.dp, vertical = 8.dp),
-                )
-            }
+        SnoozeStep(Icons.Outlined.Add, stringResource(R.string.clock_ring_snooze_longer), enabled = index < options.lastIndex) {
+            index++
         }
     }
+}
+
+/** The minus or the plus of [SnoozeStepper]: a round button, dimmed at the end of the list. */
+@Composable
+private fun SnoozeStep(icon: ImageVector, description: String, enabled: Boolean, onClick: () -> Unit) {
+    Box(
+        Modifier
+            .size(56.dp)
+            .clip(CircleShape)
+            .background(Color.White.copy(alpha = if (enabled) 0.12f else 0.05f))
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = description },
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(icon, contentDescription = null, tint = Color.White.copy(alpha = if (enabled) 0.9f else 0.3f))
+    }
+}
+
+/** "Snooze for 25 minutes", or in hours once the length is a whole number of them. */
+@Composable
+private fun snoozeLabel(minutes: Int): String =
+    if (minutes >= 60 && minutes % 60 == 0) {
+        pluralStringResource(R.plurals.clock_ring_snooze_for_hours, minutes / 60, minutes / 60)
+    } else {
+        pluralStringResource(R.plurals.clock_ring_snooze_for, minutes, minutes)
+    }
+
+/**
+ * Where the ring screen's snooze starts (#1703): the ringing alarm's own
+ * snooze length when it has one, else the length last snoozed for on this
+ * screen, else the Snooze length setting.
+ */
+private fun ringSnoozeStart(context: android.content.Context, data: ClockData): Int {
+    val config = ClockPrefs.get(context)
+    val first = data.ringing.firstOrNull()
+    val own = first?.takeIf { it.kind == RingKind.ALARM }?.let { data.alarm(it.ref)?.snoozeMinutes }
+    return own?.takeIf { it > 0 } ?: config.lastRingSnoozeMinutes.takeIf { it > 0 } ?: config.snoozeMinutes
 }
 
 /**
@@ -425,7 +485,8 @@ private fun SlideToDismiss(label: String, onDismiss: () -> Unit) {
     }
 }
 
-private val SNOOZE_CHOICES = listOf(5, 10, 15, 30)
+/** The lengths the ring screen's minus and plus step through: every 5 minutes to half an hour, then wider. */
+private val SNOOZE_STEPS = listOf(5, 10, 15, 20, 25, 30, 40, 50, 60, 120)
 private const val MAX_EXTRA = 3
 private const val PULSE_MS = 2400
 private const val DISMISS_FRACTION = 0.85f

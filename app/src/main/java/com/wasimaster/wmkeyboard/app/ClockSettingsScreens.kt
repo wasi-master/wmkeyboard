@@ -179,7 +179,7 @@ internal fun ClockToolSettings(onNavigate: (String) -> Unit) {
                 display = minutes,
                 default = defaults.snoozeMinutes.toFloat(),
                 info = stringResource(R.string.clock_snooze_info),
-            ) { v -> set { it.copy(snoozeMinutes = v.roundToInt()) } }
+            ) { v -> set { it.copy(snoozeMinutes = v.roundToInt(), lastRingSnoozeMinutes = 0) } }
         }
         item(visible = service, level = SettingLevel.ADVANCED, waitsOnSetting = false) {
             SliderSetting(

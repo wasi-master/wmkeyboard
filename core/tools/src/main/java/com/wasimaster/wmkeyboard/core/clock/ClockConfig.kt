@@ -33,6 +33,12 @@ data class ClockConfig(
     val workStartMinutes: Int = 9 * 60,
     val workEndMinutes: Int = 17 * 60,
     val snoozeMinutes: Int = 10,
+    /**
+     * Minutes the ring screen last snoozed an alarm for, where its stepper
+     * starts the next time (#1703). 0 starts it at [snoozeMinutes]; changing
+     * that setting clears this, so the setting is what the next ring offers.
+     */
+    val lastRingSnoozeMinutes: Int = 0,
     val fadeInSeconds: Int = 20,
     val autoSilenceMinutes: Int = 10,
     /**

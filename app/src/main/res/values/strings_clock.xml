@@ -11,6 +11,13 @@
         <item quantity="one">Snooze for %d minute</item>
         <item quantity="other">Snooze for %d minutes</item>
     </plurals>
+    <plurals name="clock_ring_snooze_for_hours">
+        <item quantity="one">Snooze for %d hour</item>
+        <item quantity="other">Snooze for %d hours</item>
+    </plurals>
+    <!-- The minus and plus either side of the ring screen's Snooze button (#1703), for screen readers. -->
+    <string name="clock_ring_snooze_shorter">Shorter snooze</string>
+    <string name="clock_ring_snooze_longer">Longer snooze</string>
     <plurals name="clock_ring_minutes_short">
         <item quantity="one">%d min</item>
         <item quantity="other">%d min</item>
