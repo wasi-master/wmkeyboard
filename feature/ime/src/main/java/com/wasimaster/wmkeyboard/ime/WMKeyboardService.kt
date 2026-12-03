@@ -18186,8 +18186,9 @@ open class WMKeyboardService : InputMethodService() {
                 showSentenceOpeners()
             }
             // Email fields commit straight through (no composing buffer), so the
-            // contact-email strip has to be refreshed off the committed text.
-            if (emailFieldForceActive(state)) refreshEmailFieldSuggestions()
+            // contact-email strip and a trigger's chips are refreshed off the
+            // committed text.
+            refreshEmailFieldStrip(state)
         }
     }
 
@@ -26668,7 +26669,7 @@ open class WMKeyboardService : InputMethodService() {
         if (digitLedOnly && !snippetStore.hasDigitLedTriggers() && !prefixes) return false
         if (snippetStore.expandingTriggers().isEmpty() && !prefixes) return false
         val read = ic.getTextBeforeCursor(UNCOMPOSED_TRIGGER_LOOKBACK, 0)?.toString() ?: return false
-        val run = read.substring(read.indexOfLast { it.isWhitespace() } + 1)
+        val run = uncomposedRun(read, state)
         if (run.isEmpty()) return false
         // A trigger's word as the snippets index spells one, digits included,
         // so `#1` is the lead-in `#` and the word `1` (#815).
@@ -27242,7 +27243,43 @@ open class WMKeyboardService : InputMethodService() {
      * either, since asking is what holds the expansion back.
      */
     private fun snippetChipField(state: KeyboardUiState): Boolean =
-        state.allowsTypingIntelligence || (state.fieldKind == FieldKind.URI && !state.secureField)
+        state.allowsTypingIntelligence ||
+            ((state.fieldKind == FieldKind.URI || state.fieldKind == FieldKind.EMAIL) && !state.secureField && !state.nullField)
+
+    /**
+     * The chips for a trigger typed into an e-mail field (#1701). Nothing
+     * composes there, so the trigger is read back off the field the way
+     * [tryUncomposedTrigger] reads one that expands on its own, and a snippet
+     * that asks first, or has several expansions, offers its chips as it does
+     * in a text field. Null with nothing to offer; read only when some trigger
+     * asks at all.
+     */
+    private fun uncomposedSnippetOffer(state: KeyboardUiState): SnippetOfferSet? {
+        if (!snippetStore.hasConfirmTriggers()) return null
+        val read = currentInputConnection?.getTextBeforeCursor(UNCOMPOSED_TRIGGER_LOOKBACK, 0)?.toString() ?: return null
+        val run = uncomposedRun(read, state)
+        if (run.isEmpty()) return null
+        val snippet = snippetStore.matchTrigger(run)?.takeIf { snippetStore.offers(it) } ?: return null
+        return pickSet(snippet, run, consumed = run, composed = false)
+    }
+
+    /**
+     * The run of text in front of the caret a trigger typed where nothing
+     * composes is looked for in: everything since the last space. In an
+     * e-mail field a comma or semicolon ends it too, since that is what
+     * separates one address from the next there (#1701).
+     */
+    private fun uncomposedRun(read: String, state: KeyboardUiState): String {
+        val email = state.fieldKind == FieldKind.EMAIL
+        return read.substring(read.indexOfLast { it.isWhitespace() || (email && (it == ',' || it == ';')) } + 1)
+    }
+
+    /** After a keystroke in an e-mail field: the addresses on the strip, and a trigger's chips (#1701). */
+    private fun refreshEmailFieldStrip(state: KeyboardUiState) {
+        if (state.fieldKind != FieldKind.EMAIL) return
+        if (emailFieldForceActive(state)) refreshEmailFieldSuggestions()
+        refreshSnippetOffer(state)
+    }
 
     /**
      * The snippets a number, phone, date or time field can take, as chips
@@ -27329,6 +27366,11 @@ open class WMKeyboardService : InputMethodService() {
             !state.composer.isConversion
         if (!allowed) {
             publishSnippetOffer(null)
+            return
+        }
+        // An e-mail field composes nothing, so its trigger is in the field (#1701).
+        if (state.fieldKind == FieldKind.EMAIL && composing.isEmpty()) {
+            publishSnippetOffer(uncomposedSnippetOffer(state))
             return
         }
         // The word in the field, as the commit matches it.
@@ -35429,6 +35471,7 @@ open class WMKeyboardService : InputMethodService() {
         suggestionEngine?.bornoRules = state.composer === BornoPhoneticComposer
         if (emailFieldForceActive(state)) {
             refreshEmailFieldSuggestions()
+            refreshSnippetOffer(state)
             return
         }
         refreshSmartSuggestion()
