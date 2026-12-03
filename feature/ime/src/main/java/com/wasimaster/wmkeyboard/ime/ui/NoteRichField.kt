@@ -126,6 +126,10 @@ internal fun NoteRichField(
     val toApp = handle.toApp
     val switchShown = handle.onFocusSwitch != null
     val caretShown = !selecting && !toApp
+    // A selection the keys stretch out of view (Shift and an arrow, Select
+    // line) is kept in view by its moving end, as the caret is (#1588). Not
+    // Select all, which would jump to the note's end.
+    val inView = caretShown || (selecting && !toApp && handle.selectionEnd - handle.selectionStart < text.length)
     val lit = rememberCaretBlink(caret to text, LocalKbTheme.current.reduceMotion, caretShown)
     BoxWithConstraints(modifier = modifier) {
         val fieldHeight = minHeight
@@ -249,7 +253,7 @@ internal fun NoteRichField(
                     )
                 }
                 val result = layout?.takeIf { it.layoutInput.text.text == text }
-                if (caretShown && result != null) {
+                if (inView && result != null) {
                     val rect = result.getCursorRect(caret.coerceIn(0, result.layoutInput.text.length))
                     val covered = if (look.stickies.isEmpty()) 0.dp else NOTE_STICKY_HEIGHT
                     LaunchedEffect(rect.top, rect.bottom, scroll.viewportSize, scroll.maxValue) {

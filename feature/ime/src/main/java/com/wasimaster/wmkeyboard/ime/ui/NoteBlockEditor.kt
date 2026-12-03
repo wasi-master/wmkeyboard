@@ -220,7 +220,11 @@ internal fun NoteBlockBody(
     }
     if (focused) {
         val covered = if (look.stickies.isEmpty()) 0.dp else NOTE_STICKY_HEIGHT
-        KeepBlockCaretInView(listState, session, look.shown, caret, source, covered, active = caretShown)
+        // A selection the keys stretch into another block (Shift and an arrow,
+        // Select line) is followed by its moving end, as the caret is. Not
+        // Select all, which would jump to the note's end.
+        val follows = caretShown || (selecting && !toApp && handle.selectionEnd - handle.selectionStart < source.length)
+        KeepBlockCaretInView(listState, session, look.shown, caret, source, covered, active = follows)
         BlockFoldFollowsCaret(source, handle, look)
     }
 }

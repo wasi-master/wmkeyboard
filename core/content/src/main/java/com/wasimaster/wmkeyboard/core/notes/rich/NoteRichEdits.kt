@@ -194,6 +194,12 @@ object NoteRichEdits {
             }
         }
         if (re - rs == 1 && a[rs] == '\n' && direction > 0) {
+            // Delete at the end of a line joins the next one's text, without
+            // the bullet, heading or quote mark it starts with: "- a" and
+            // "- b" become "- ab", where the mark was left as text (#1588).
+            read.hidden.firstOrNull { it.role == Role.PREFIX && it.start == re }?.let { h ->
+                return NoteDraft(a.removeRange(rs, h.end), rs)
+            }
             val below = read.lines[read.lineAt(re)]
             if (below.start == re && (below.kind == LineKind.DIVIDER || below.kind == LineKind.IMAGES)) {
                 return NoteDraft(a.removeRange(rs, below.end), rs)

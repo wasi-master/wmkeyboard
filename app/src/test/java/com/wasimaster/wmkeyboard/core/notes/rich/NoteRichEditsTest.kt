@@ -63,6 +63,20 @@ class NoteRichEditsTest {
         assertEquals("one\n|two", backspace("one\n|- two"))
     }
 
+    private fun forwardDelete(before: String): String {
+        val b = d(before)
+        val raw = NoteDraft(b.text.removeRange(b.start, b.start + 1), b.start)
+        return show(NoteRichEdits.settle(b, raw).draft)
+    }
+
+    @Test
+    fun deleteAtTheEndOfALineJoinsTheNextWithoutItsMark() {
+        // #1588: the next item's bullet was left in the line as text.
+        assertEquals("- a|b", forwardDelete("- a|\n- b"))
+        assertEquals("one|Two", forwardDelete("one|\n## Two"))
+        assertEquals("one|two", forwardDelete("one|\ntwo"))
+    }
+
     @Test
     fun enterCarriesAListOnAndEndsItWhenEmpty() {
         assertEquals("- a\n- |", type("- a|", "\n"))
