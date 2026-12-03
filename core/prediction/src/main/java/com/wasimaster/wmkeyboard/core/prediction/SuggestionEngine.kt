@@ -4459,6 +4459,14 @@ class SuggestionEngine(
         /** Recency edge for words typed recently in the same app. */
         private val APP_RECENCY_BOOST = ln(1.3)
 
+        /**
+         * Handicap on a word of the Vietnamese list that is not spelled as
+         * Vietnamese is ([foreignShapeDamp]): ten thousandfold, so every
+         * Vietnamese reading leads it and it only fills a strip nothing
+         * Vietnamese would.
+         */
+        private val FOREIGN_SHAPE_DAMP = ln(10_000.0)
+
         /** Handicap on a learned-only word tagged with another language: a
          * 3x frequency disadvantage, enough to stop cross-language crowding
          * without ever hiding a genuinely strong habit. */
@@ -4860,7 +4868,7 @@ class SuggestionEngine(
         for (c in walked) {
             if (c.edits > 0 && spelled) continue
             if (contractionStub(c.word, lower)) continue
-            merged.merge(c.word, c.score, ::maxOf)
+            merged.merge(c.word, c.score - foreignShapeDamp(c, lower), ::maxOf)
         }
         if (tails.isNotEmpty()) mergeCompoundTails(lower, tails, foundedCompounds, walked, merged)
         if (accented != null) merged.merge(accented.first, accented.second, ::maxOf)
@@ -8707,6 +8715,28 @@ class SuggestionEngine(
             descend(walker.root, 0)
         }
         return bestWord?.let { it to best }
+    }
+
+    /**
+     * How far [candidate], a word the walk found for [lower], falls behind on
+     * a Vietnamese strip for not being spelled as Vietnamese is
+     * ([VietnameseForms.spellsVietnamese]): `vau` completed to *Vault*,
+     * *Vaughan* and *Vauban* ahead of every Vietnamese reading, because the
+     * downloaded list, counted from web text, holds the names and words that
+     * text quotes (#1685). They stay, behind, for the word nothing Vietnamese
+     * starts with.
+     *
+     * Not the word as typed, not one the user's own words hold, and not one
+     * another language of the mix lists: that language's words are offered at
+     * their own strength, which is how English words come back in full.
+     */
+    private fun foreignShapeDamp(candidate: FuzzyBeamSearch.ScoredCandidate, lower: String): Double {
+        if (primaryLanguageId != VietnameseForms.LANGUAGE) return 0.0
+        if (candidate.dictScore == Double.NEGATIVE_INFINITY || candidate.userScore != Double.NEGATIVE_INFINITY) return 0.0
+        val word = candidate.word.lowercase()
+        if (word == lower || VietnameseForms.spellsVietnamese(word)) return 0.0
+        if (mixLanguageIds().size > 1 && languagesOwning(word).any { it != VietnameseForms.LANGUAGE }) return 0.0
+        return FOREIGN_SHAPE_DAMP
     }
 
     /**

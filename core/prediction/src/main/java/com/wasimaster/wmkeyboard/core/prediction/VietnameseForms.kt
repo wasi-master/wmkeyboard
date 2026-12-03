@@ -78,6 +78,68 @@ object VietnameseForms {
         return found
     }
 
+    /**
+     * Whether [word] is spelled the way Vietnamese spells, each part between
+     * its spaces one syllable: an onset Vietnamese has, one run of vowels,
+     * and an ending it allows (#1685). The shape only, marks off, so `vau`
+     * passes, while `vault`, `Vaughan`, `Vauban` and `email` do not.
+     *
+     * The downloaded Vietnamese list is counted from web text and holds the
+     * names and loanwords that text quotes; this is how they are told apart
+     * from the language's own words.
+     */
+    fun spellsVietnamese(word: String): Boolean {
+        if (word.isEmpty()) return false
+        var start = 0
+        while (true) {
+            val space = word.indexOf(' ', start)
+            val end = if (space < 0) word.length else space
+            if (!isSyllableShape(word, start, end)) return false
+            if (space < 0) return true
+            start = space + 1
+        }
+    }
+
+    private fun isSyllableShape(word: String, from: Int, to: Int): Boolean {
+        if (to - from !in 1..MAX_LENGTH) return false
+        val bare = CharArray(to - from)
+        for (i in from until to) {
+            val c = Accents.bare(word[i].lowercaseChar())
+            if (c !in 'a'..'z') return false
+            bare[i - from] = c
+        }
+        val s = String(bare)
+        // Every onset that fits is tried, and none at all: `gi` is the onset
+        // of giá and the whole of gì, which is g and a vowel.
+        if (rhymeFits(s, 0)) return true
+        for (onset in ONSETS) {
+            if (s.startsWith(onset) && rhymeFits(s, onset.length)) return true
+        }
+        return false
+    }
+
+    /** Whether [s] from [at] is a run of vowels and an ending a syllable may close on. */
+    private fun rhymeFits(s: String, at: Int): Boolean {
+        var i = at
+        while (i < s.length && s[i] in SYLLABLE_VOWELS) i++
+        if (i == at || i - at > MAX_VOWEL_RUN) return false
+        return s.substring(i) in CODAS
+    }
+
+    /** The onsets, marks off (đ is d). */
+    private val ONSETS = listOf(
+        "ngh", "ng", "nh", "ch", "gh", "gi", "kh", "ph", "qu", "th", "tr",
+        "b", "c", "d", "g", "h", "k", "l", "m", "n", "p", "r", "s", "t", "v", "x",
+    )
+
+    /** The endings a syllable may close on after its vowels. */
+    private val CODAS = setOf("", "c", "ch", "m", "n", "ng", "nh", "p", "t")
+
+    private const val SYLLABLE_VOWELS = "aeiouy"
+
+    /** `uyê`, `ươi`: no syllable runs more vowels together. */
+    private const val MAX_VOWEL_RUN = 3
+
     /** The row [c] is in, or null for a consonant. */
     private fun rowOf(c: Char): String? = ROWS.firstOrNull { c in it }
 

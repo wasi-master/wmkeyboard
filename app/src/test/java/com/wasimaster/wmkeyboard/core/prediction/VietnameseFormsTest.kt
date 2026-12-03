@@ -61,6 +61,32 @@ class VietnameseFormsTest {
     }
 
     @Test
+    fun theShapeOfAVietnameseSyllable() {
+        for (word in listOf("vau", "vài", "người", "nghiêng", "khuya", "quốc", "gì", "đường", "Hà Nội", "ạ")) {
+            assertTrue(word, VietnameseForms.spellsVietnamese(word))
+        }
+        for (word in listOf("vault", "Vaughan", "Vauban", "Vaux", "email", "Facebook", "OK", "Texas", "")) {
+            assertFalse(word, VietnameseForms.spellsVietnamese(word))
+        }
+    }
+
+    @Test
+    fun theListsForeignWordsFallBehindVietnameseOnes() {
+        // #1685: the downloaded list holds the names its web text quotes, so
+        // `va` completed to Vaughan and Vauban ahead of vài.
+        val e = SuggestionEngine(PackedTrie.EMPTY, BengaliPhoneticIndex(emptyList()), UserLexicon(null)).apply {
+            customDictionary = PackedTrie.of(listOf("vaughan" to 50_000, "vauban" to 40_000, "vài" to 2_000, "vào" to 1_500))
+            primaryLanguageId = VietnameseForms.LANGUAGE
+        }
+        val strip = e.suggest("va", null, limit = 8)
+        assertTrue("$strip", "vài" in strip && "vaughan" in strip)
+        assertTrue("$strip", strip.indexOf("vài") < strip.indexOf("vaughan"))
+        assertTrue("$strip", strip.indexOf("vào") < strip.indexOf("vauban"))
+        // Typed out whole, it is what was typed.
+        assertEquals("vaughan", e.suggest("vaughan", null, limit = 3).first())
+    }
+
+    @Test
     fun anotherLanguageIsLeftAlone() {
         val e = engine(first = true).apply { primaryLanguageId = "fr" }
         assertEquals("bằng", e.suggest("ban", null, limit = 8).first())
