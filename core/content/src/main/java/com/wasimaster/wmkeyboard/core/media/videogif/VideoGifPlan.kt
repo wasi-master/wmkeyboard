@@ -101,10 +101,20 @@ data class VideoPart(
 }
 
 /**
+ * What a video becomes. A GIF plays in every app. An animated WebP stores
+ * each frame as what changed since the last, compressed like a photo, so it
+ * usually comes out several times smaller; some apps send it as a still.
+ */
+enum class VideoGifFormat(val extension: String) {
+    GIF("gif"),
+    WEBP("webp"),
+}
+
+/**
  * The GIF that will be made: [frames] pictures of [width] by [height], each
  * shown for [VideoGifLimits.FRAME_MS], from [startMs] of the video on.
  * [toTheEnd] is false when the video's length is not known, and then the GIF
- * ends where the video does.
+ * ends where the video does. [format] is the kind of file.
  */
 data class VideoGifPlan(
     val startMs: Long,
@@ -112,9 +122,11 @@ data class VideoGifPlan(
     val width: Int,
     val height: Int,
     val toTheEnd: Boolean,
+    val format: VideoGifFormat = VideoGifFormat.GIF,
 ) {
     /**
-     * More than the file can ever come to. Each pixel costs the GIF encoder
+     * More than the file can ever come to, as a GIF; an animated WebP of the
+     * same frames, lossy, comes to less. Each pixel costs the GIF encoder
      * at most one 12-bit code. The start-again codes and the length byte on
      * every 255 bytes add less than one per cent to that, and a frame's
      * palette and headers come to under 1 KB.

@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -38,6 +39,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.wasimaster.wmkeyboard.R
 import com.wasimaster.wmkeyboard.common.R as CommonR
+import com.wasimaster.wmkeyboard.core.media.AnimatedWebpEncoder
+import com.wasimaster.wmkeyboard.core.media.videogif.VideoGifFormat
 import com.wasimaster.wmkeyboard.core.media.videogif.VideoGifLimits
 import com.wasimaster.wmkeyboard.core.media.videogif.VideoGifPlan
 import com.wasimaster.wmkeyboard.core.media.videogif.VideoInfo
@@ -247,8 +250,9 @@ private fun PartDialog(
     var startMs by rememberSaveable { mutableLongStateOf(0L) }
     var wantedMs by rememberSaveable { mutableLongStateOf(VideoGifLimits.MAX_LENGTH_MS) }
     var name by rememberSaveable { mutableStateOf(video.name) }
+    var format by rememberSaveable { mutableStateOf(VideoGifFormat.GIF) }
     val part = VideoPart(video.info.durationMs, startMs, wantedMs)
-    val plan = VideoGifPlan.of(video.info, part)
+    val plan = VideoGifPlan.of(video.info, part).copy(format = format)
     AlertDialog(
         onDismissRequest = { if (enabled) onClose() },
         properties = DialogProperties(dismissOnClickOutside = false),
@@ -276,6 +280,7 @@ private fun PartDialog(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                FormatChoice(format) { format = it }
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it.take(VideoGifs.MAX_NAME) },
@@ -295,6 +300,35 @@ private fun PartDialog(
             TextButton(onClick = onClose, enabled = enabled) { Text(stringResource(CommonR.string.common_cancel)) }
         },
     )
+}
+
+/**
+ * GIF or animated WebP (Telegram 15337). Only offered where libwebp's
+ * animation encoder loaded, which is every build unless its library failed.
+ */
+@Composable
+private fun FormatChoice(format: VideoGifFormat, onFormat: (VideoGifFormat) -> Unit) {
+    if (!AnimatedWebpEncoder.available) return
+    Column {
+        Text(stringResource(R.string.video_gif_format), style = MaterialTheme.typography.labelLarge)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(
+                selected = format == VideoGifFormat.GIF,
+                onClick = { onFormat(VideoGifFormat.GIF) },
+                label = { Text(stringResource(R.string.video_gif_format_gif)) },
+            )
+            FilterChip(
+                selected = format == VideoGifFormat.WEBP,
+                onClick = { onFormat(VideoGifFormat.WEBP) },
+                label = { Text(stringResource(R.string.video_gif_format_webp)) },
+            )
+        }
+        Text(
+            stringResource(if (format == VideoGifFormat.WEBP) R.string.video_gif_format_webp_note else R.string.video_gif_format_gif_note),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
 }
 
 /** Where the part starts and how long it is, each only when there is a choice. */

@@ -7,6 +7,7 @@ import android.media.MediaCodecInfo
 import android.media.MediaCodecList
 import android.media.MediaExtractor
 import android.media.MediaFormat
+import com.wasimaster.wmkeyboard.core.media.AnimatedWebpEncoder
 import com.wasimaster.wmkeyboard.core.media.GifEncoder
 import com.wasimaster.wmkeyboard.core.media.isSoftwareCodec
 import com.wasimaster.wmkeyboard.core.media.videogif.VideoGifException.Reason
@@ -16,7 +17,7 @@ import java.util.concurrent.CancellationException
 import kotlin.math.roundToInt
 
 /**
- * Makes a GIF from part of a video (#1652), all on the phone, with Android's
+ * Makes a GIF, or an animated WebP, from part of a video (#1652), all on the phone, with Android's
  * own file reader and decoders. Nothing is downloaded, so every build and
  * every Android version the app runs on can do it. Which kinds of video play
  * is up to the phone.
@@ -70,6 +71,59 @@ object VideoGifMaker {
     }
 }
 
+/** Where the frames go, one at a time, each shown for its time, and the file they make in the scratch file. */
+private interface FrameSink : Closeable {
+    fun add(argb: IntArray, durationMs: Int)
+
+    /** Ends the file. */
+    fun finish()
+
+    companion object {
+        fun of(plan: VideoGifPlan, scratch: ScratchFile): FrameSink = when (plan.format) {
+            VideoGifFormat.GIF -> GifSink(GifEncoder(scratch.out, plan.width, plan.height))
+            VideoGifFormat.WEBP -> {
+                // In every build's base APK; only a failed load leaves it out.
+                if (!AnimatedWebpEncoder.available) throw VideoGifException(Reason.NOT_SAVED)
+                WebpSink(AnimatedWebpEncoder(plan.width, plan.height, quality = WEBP_QUALITY, minimizeSize = false), scratch)
+            }
+        }
+
+        /** libwebp's lossy quality: video is already lossy, and past this the file grows faster than the picture improves. */
+        private const val WEBP_QUALITY = 75f
+    }
+}
+
+/** A GIF, written to the scratch file a frame at a time. */
+private class GifSink(private val gif: GifEncoder) : FrameSink {
+    override fun add(argb: IntArray, durationMs: Int) = gif.addFrame(argb, durationMs)
+
+    override fun finish() = gif.finish()
+
+    override fun close() = Unit
+}
+
+/**
+ * An animated WebP. libwebp keeps each frame, encoded, as the part that
+ * changed since the one before, and puts the file together at the end, so
+ * that is when it is written. Not trying every way of storing each frame
+ * ([AnimatedWebpEncoder]'s minimizeSize) keeps a ten-second clip to seconds.
+ */
+private class WebpSink(private val webp: AnimatedWebpEncoder, private val scratch: ScratchFile) : FrameSink {
+    private var atMs = 0
+
+    override fun add(argb: IntArray, durationMs: Int) {
+        if (!webp.addFrame(argb, atMs)) throw IOException("a frame could not be encoded")
+        atMs += durationMs
+    }
+
+    override fun finish() {
+        val bytes = webp.finish(atMs) ?: throw IOException("the animation could not be put together")
+        scratch.out.write(bytes)
+    }
+
+    override fun close() = webp.close()
+}
+
 /** One decoder could not do it. Another may. */
 private class DecoderException(message: String, cause: Throwable? = null) : Exception(message, cause)
 
@@ -106,35 +160,48 @@ private class VideoTrack private constructor(
         onProgress(0, plan.frames)
         val scaler = YuvScaler(plan.width, plan.height, rotation)
         val pixels = IntArray(plan.width * plan.height)
-        val gif = GifEncoder(scratch.out, plan.width, plan.height)
-        val shown = decoding {
-            extractor.seekTo(startUs, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
-            if (extractor.sampleTrackIndex < 0) extractor.seekTo(startUs, MediaExtractor.SEEK_TO_CLOSEST_SYNC)
-            Decoder(name, format).use { decoder ->
-                var done = 0
-                val picker = FramePicker<Int>(
-                    startUs = startUs,
-                    slotUs = VideoGifLimits.FRAME_MS * US_PER_MS,
-                    slots = plan.frames,
-                    show = { slot, turns ->
-                        check()
-                        decoder.read(slot) { frame, color -> scaler.draw(frame, color, pixels) }
-                        gif.addFrame(pixels, turns * VideoGifLimits.FRAME_MS)
-                        done += turns
-                        onProgress(done, plan.frames)
-                    },
-                    release = decoder::release,
-                )
-                decoder.decode(extractor, check) { slot, timeUs ->
-                    picker.add(slot, timeUs)
-                    !picker.full
-                }
-                if (!picker.finish(plan.toTheEnd)) throw DecoderException("$name gave no frames")
-                picker.given
-            }
+        return FrameSink.of(plan, scratch).use { sink ->
+            val shown = writeFrames(name, plan, startUs, scaler, pixels, sink, check, onProgress)
+            sink.finish()
+            shown
         }
-        gif.finish()
-        return shown
+    }
+
+    @Suppress("LongParameterList")
+    private fun writeFrames(
+        name: String,
+        plan: VideoGifPlan,
+        startUs: Long,
+        scaler: YuvScaler,
+        pixels: IntArray,
+        sink: FrameSink,
+        check: () -> Unit,
+        onProgress: (Int, Int) -> Unit,
+    ): Int = decoding {
+        extractor.seekTo(startUs, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
+        if (extractor.sampleTrackIndex < 0) extractor.seekTo(startUs, MediaExtractor.SEEK_TO_CLOSEST_SYNC)
+        Decoder(name, format).use { decoder ->
+            var done = 0
+            val picker = FramePicker<Int>(
+                startUs = startUs,
+                slotUs = VideoGifLimits.FRAME_MS * US_PER_MS,
+                slots = plan.frames,
+                show = { slot, turns ->
+                    check()
+                    decoder.read(slot) { frame, color -> scaler.draw(frame, color, pixels) }
+                    sink.add(pixels, turns * VideoGifLimits.FRAME_MS)
+                    done += turns
+                    onProgress(done, plan.frames)
+                },
+                release = decoder::release,
+            )
+            decoder.decode(extractor, check) { slot, timeUs ->
+                picker.add(slot, timeUs)
+                !picker.full
+            }
+            if (!picker.finish(plan.toTheEnd)) throw DecoderException("$name gave no frames")
+            picker.given
+        }
     }
 
     override fun close() = extractor.release()

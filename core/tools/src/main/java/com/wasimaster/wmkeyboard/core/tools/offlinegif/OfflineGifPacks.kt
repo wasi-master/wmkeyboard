@@ -354,8 +354,8 @@ object OfflineGifPacks {
     }
 
     /**
-     * A finished GIF for [addGif]. [title] gives its search words, and [write]
-     * writes the whole file, which is [bytes] long.
+     * A finished GIF, or animated WebP, for [addGif]. [title] gives its search
+     * words, and [write] writes the whole file, which is [bytes] long.
      */
     class NewGif(val title: String, val bytes: Long, val durationMs: Int, val write: (OutputStream) -> Unit)
 
@@ -387,7 +387,9 @@ object OfflineGifPacks {
         var listed = false
         try {
             writeSynced(pending, gif.write)
-            if (pending.length() != gif.bytes || pictureType(pending) != "gif") return ImportResult.NoPictures
+            // A GIF, or an animated WebP made in its place (#1652), each kept under its own extension.
+            val type = pictureType(pending)
+            if (pending.length() != gif.bytes || type == null) return ImportResult.NoPictures
             val size = sizeOf(pending) ?: return ImportResult.NoPictures
             SQLiteDatabase.openOrCreateDatabase(File(dir, DATABASE).path, null, keepBroken).use { db ->
                 db.beginTransaction()
@@ -408,7 +410,7 @@ object OfflineGifPacks {
                     writeSynced(nextManifest) { it.write(JsonObject(manifest).toString().encodeToByteArray()) }
                     // An add or import cut short may have left a file here, as either type.
                     IMAGE_EXTENSIONS.forEach { fullFile(dir, gifId, it).delete() }
-                    val picture = fullFile(dir, gifId, "gif")
+                    val picture = fullFile(dir, gifId, type)
                     picture.parentFile?.mkdirs()
                     placed = picture
                     move(pending, picture)

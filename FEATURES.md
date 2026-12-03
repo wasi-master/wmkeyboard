@@ -1740,6 +1740,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Share entry switch: Tools › GIFs › Add to My GIFs in other apps, on by default, disables `VideoGifShareAlias` when off (`VideoGifSharePrefs`, `VideoGifShareAlias.sync`); the keyboard follows a restored or synced value
     - Part picker: Start and length with a still of the first frame, up to 10 s; says what is left out before anything is made
     - Bounded size: 10 frames a second, 480 px at most, and `VideoGifLimits.MAX_PIXELS` over all frames, so longer clips get smaller frames and no file passes about 12 MB
+    - GIF or animated WebP: `VideoGifFormat` chips in the part dialog (shown when libwmwebp loaded); WebP goes through `AnimatedWebpEncoder` (lossy 75, no minimize-size), kept as `.webp` in My GIFs by `OfflineGifPacks.addGif`
     - One frame at a time: `MediaCodec` planes to `YuvScaler` (averaged, turned, BT.601/709/2020, approximate HDR to SDR) to the streaming `GifEncoder`; `FramePicker` keeps the timing for any frame rate. Sources up to 4K, or 1080p where `DeviceMemory.tight`
     - Nothing half done: Runs on `BackgroundTasks`, now with `cancel`; the GIF is built in a file with no name, and `OfflineGifPacks.addGif` lists it only once it is whole. A shared video's window stays open until then, and the job stops if it goes, since the video is only lent to that window
   - Content filter `uncommon` — Off/Low/Medium/High mapped onto each provider's own rating; Medium default. Shared with stickers.

@@ -277,6 +277,11 @@
     <string name="video_gif_used_unknown">This video doesn\'t say how long it is, so the GIF can only be made from its start. Only the first %1$s s will be used. Anything after that won\'t be in the GIF.</string>
     <!-- %1$d × %2$d: width and height. %3$d: frames a second. %4$s: a file size. -->
     <string name="video_gif_result">The GIF will be %1$d × %2$d, with %3$d frames a second and no sound. Its file will be smaller than %4$s.</string>
+    <string name="video_gif_format">Make it as</string>
+    <string name="video_gif_format_gif">GIF</string>
+    <string name="video_gif_format_webp">Animated WebP</string>
+    <string name="video_gif_format_gif_note">Plays in every app.</string>
+    <string name="video_gif_format_webp_note">Usually several times smaller than a GIF, with truer colours. Some apps send it as a still picture.</string>
     <string name="video_gif_name_label">Name</string>
     <string name="video_gif_name_hint">Search finds the GIF by these words</string>
     <string name="video_gif_make">Make GIF</string>
