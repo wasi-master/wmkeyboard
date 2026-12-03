@@ -5295,7 +5295,18 @@ private fun TopBar(
                 state, onPanelChange, onToolTap, drag, toolContentAlpha,
                 sharedTools = stripToolSet(state),
                 fadeShared = emojiFadesWithTools && wantToolbar,
-                onToolboxSwipeDown = { onPinnedTools(false) },
+                // With nothing opened by hand to put away, the toolbox
+                // button's swipe down is Swipe down to hide's, as it is on
+                // the rest of the bar: its own swipe detector took the
+                // gesture and dropped it, so a swipe that set off from the
+                // button never hid the keyboard.
+                onToolboxSwipeDown = {
+                    if (!toolbarOverride && state.settings.toolbarBehavior.swipeDownHide) {
+                        onSwipeDownHide()
+                    } else {
+                        onPinnedTools(false)
+                    }
+                },
             )
             if (state.settings.emojiBarMode == EmojiBarMode.BUTTON) {
                 IconHint(stringResource(R.string.ime_emoji_row_show_desc)) {
@@ -13824,6 +13835,10 @@ private fun ToolsRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(topBarHeight(state.settings))
+                // Swipe down to hide covers this row too, not only the strip:
+                // with the strip given up for it, it was the toolbar there
+                // was, and a swipe down on it did nothing.
+                .toolbarHideSwipe(state.settings.toolbarBehavior.swipeDownHide)
                 .toolbarPadding(state.settings),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -13887,6 +13902,7 @@ private fun SecondToolbarRow(
                 // Outside the scroll, so it is the visible row: the whole of
                 // it is where a drop lands, the cells' centres say where.
                 .onGloballyPositioned { drag.secondBounds = it.boundsInRoot() }
+                .toolbarHideSwipe(behavior.swipeDownHide)
                 // The toolbar's padding, whether or not the toolbar is on: a
                 // negative one only shortened the row's height above.
                 .padding(
@@ -29565,7 +29581,7 @@ internal val KeyRowsPadHorizontal = 1.5.dp
 internal val TopBarHeight = 44.dp
 
 /** Downward travel on the strip that counts as a "hide the keyboard" flick. */
-private val ToolbarSwipeHideThreshold = 48.dp
+internal val ToolbarSwipeHideThreshold = 48.dp
 
 /**
  * Whether the pinned tools should read right-to-left: the setting is on and
