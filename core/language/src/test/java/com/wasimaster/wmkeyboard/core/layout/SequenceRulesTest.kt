@@ -218,8 +218,43 @@ class SequenceRulesTest {
     }
 
     @Test
-    fun `two thai sara e are sara ae`() {
-        assertEquals("แก", shipped("thai").run("เเก").text)
+    fun `thai sara am comes out of nikhahit and sara aa in any order (#1688)`() {
+        val thai = shipped("thai")
+        val la = "ล"
+        val target = "$la$sho$am"
+        // All six orders of ํ, า and the tone.
+        for (keys in listOf("ํา$sho", "ํ${sho}า", "${sho}ํา", "าํ$sho", "า${sho}ํ", "${sho}าํ")) {
+            assertEquals(keys, target, thai.run(la + keys).text)
+        }
+        assertEquals(target, thai.run("$la$am$sho").text)
+    }
+
+    @Test
+    fun `thai tone typed after a following vowel goes before it (#1688)`() {
+        val thai = shipped("thai")
+        assertEquals("ค${sho}า", thai.run("คา$sho").text)
+        assertEquals("จ๊ะ", thai.run("จะ๊").text)
+    }
+
+    @Test
+    fun `thai pinthu goes before thanthakhat (#1688)`() {
+        assertEquals("พุทธฺ์", shipped("thai").run("พุทธ์ฺ").text)
+    }
+
+    @Test
+    fun `thai sara aa after ru or lu is lakkhangyao (#1688)`() {
+        val thai = shipped("thai")
+        assertEquals("ฤๅษี", thai.run("ฤาษี").text)
+        assertEquals("ฦๅ", thai.run("ฦา").text)
+        assertEquals("ฤ${sho}ๅ", thai.run("ฤา$sho").text)
+        // Not after any other letter.
+        assertEquals("กา", thai.run("กา").text)
+    }
+
+    @Test
+    fun `two thai sara e stay two (#1688)`() {
+        // Doubled for emphasis in chat; แ has a key of its own.
+        assertEquals("เเบบ", shipped("thai").run("เเบบ").text)
     }
 
     @Test

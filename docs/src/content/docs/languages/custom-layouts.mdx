@@ -235,7 +235,7 @@ Everything the theme draws over the keys follows the hexagons too: key lighting,
 
 A pattern is made of characters as they are and groups. A **character group** has a name and a list of characters, and `{name}` in a pattern matches any one of them, so one rule can cover every tone mark. An item of a group may be a few characters long, and the longest one that fits is matched first. In the replacement, `{name}` writes back the character that group matched (the second `{name}` the second one, and so on), `$1` to `$9` the groups in the order the pattern has them, and `{to:from}` the character of group `to` in the place where `from` matched in its own group. That last one is what lets four rules do all of pinyin's tone numbers: a group of plain vowels, a group of the same vowels with each tone, and `{plain}1` becomes `{tone1:plain}`. `{{` and `}}` are literal braces and `$$` a literal dollar sign. In the editor's fields, `\u0E33` writes a character by its code, which is the easy way to put in a combining mark.
 
-**Backspace puts back what was typed**, on a rule, makes the Backspace right after it undo the rewrite instead of deleting a character: ā goes back to a1. The Thai and Lao ordering rules leave it off, since nobody wants a tone mark back in front of its vowel.
+**Backspace puts back what was typed**, on a rule, makes the Backspace right after it undo the rewrite instead of deleting a character: ā goes back to a1. The Thai and Lao ordering rules leave it off, since nobody wants a tone mark back in front of its vowel; Thai's ฤๅ rule has it, so ฤา is a Backspace away.
 
 **Try it**, at the top of the screen, runs whatever you type through the rules character by character and names the rule behind the last change. A rule that can't work, such as one naming a group that no longer exists, says what is wrong under it in the list and is skipped while typing until you fix it.
 
@@ -243,7 +243,7 @@ A pattern is made of characters as they are and groups. A **character group** ha
 
 | Set | What it does | Used by |
 | --- | --- | --- |
-| Thai typing order | A tone mark typed before the vowel above or below goes after it; Sara Am goes after its tone mark; ํ then า is ำ; two เ are แ | Every Thai layout |
+| Thai typing order | A tone mark typed before the vowel above or below goes after it, and one typed after ะ, า, ำ, ๅ or ํ goes before it; ํ and า make ำ in either order; า after ฤ or ฦ is ๅ, with Backspace undo; pinthu and yamakkan are covered too | Every Thai layout |
 | Lao typing order | The same for Lao, and ຫນ and ຫມ become the letters ໜ and ໝ | Every Lao layout |
 | Arabic script hamza and madda | A letter then a hamza or madda mark becomes the one letter Unicode has for the pair: ا then ٔ is أ, ی then ٔ is ئ, ے then ٔ is ۓ | Every Arabic-script layout with a hamza key |
 | Pinyin tone numbers | a then 1 is ā, v then 3 is ǚ, with Backspace undo | None; add it yourself |
