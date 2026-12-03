@@ -1,5 +1,10 @@
 package com.wasimaster.wmkeyboard.app
 
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.drawable.AdaptiveIconDrawable
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -11,6 +16,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
+import androidx.core.content.ContextCompat
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
@@ -19,6 +25,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wasimaster.wmkeyboard.core.settings.DeviceForm
 import com.wasimaster.wmkeyboard.core.settings.KeyboardSettings
 import com.wasimaster.wmkeyboard.core.settings.SettingsRepository
+import com.wasimaster.wmkeyboard.core.settings.ToolbarTool
 
 /**
  * A launcher's own "add a shortcut" list (#970): the only way a secondary
@@ -57,7 +64,7 @@ class ToolShortcutPickerActivity : ComponentActivity() {
                                 val context = this@ToolShortcutPickerActivity
                                 val shortcut = ShortcutInfoCompat.Builder(context, "panel_${tool.name}")
                                     .setShortLabel(name)
-                                    .setIcon(ToolLaunch.icon(context, tool))
+                                    .setIcon(handBackIcon(context, tool))
                                     .setIntent(ToolLaunch.intent(context, tool))
                                     .build()
                                 setResult(
@@ -73,6 +80,30 @@ class ToolShortcutPickerActivity : ComponentActivity() {
         }
     }
 
+    /**
+     * [tool]'s app-list icon drawn into a picture (#1571). A launcher that
+     * reads the shortcut the old way gets the icon as a resource of this app
+     * to load itself, and an adaptive icon, which every tool's is, comes out
+     * blank in some of them; a picture travels with the shortcut. Drawn as an
+     * adaptive one, the background and the glyph over the whole canvas, so the
+     * launchers that mask icons get their own shape.
+     */
+    private fun handBackIcon(context: Context, tool: ToolbarTool): IconCompat = runCatching {
+        val drawable = ContextCompat.getDrawable(context, ToolAppIcons[tool] ?: R.drawable.ic_shortcut_tools)!!
+        val bitmap = Bitmap.createBitmap(HAND_BACK_ICON_PX, HAND_BACK_ICON_PX, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        val layers = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && drawable is AdaptiveIconDrawable) {
+            listOfNotNull(drawable.background, drawable.foreground)
+        } else {
+            listOf(drawable)
+        }
+        for (layer in layers) {
+            layer.setBounds(0, 0, HAND_BACK_ICON_PX, HAND_BACK_ICON_PX)
+            layer.draw(canvas)
+        }
+        IconCompat.createWithAdaptiveBitmap(bitmap)
+    }.getOrElse { ToolLaunch.icon(context, tool) }
+
     /** Hands back a shortcut to [page], the same address its line in the app icon's menu opens. */
     private fun handBack(page: AppIconMenu.Page, name: String) {
         val shortcut = ShortcutInfoCompat.Builder(this, "page_${page.route}")
@@ -82,5 +113,10 @@ class ToolShortcutPickerActivity : ComponentActivity() {
             .build()
         setResult(RESULT_OK, ShortcutManagerCompat.createShortcutResultIntent(this, shortcut))
         finish()
+    }
+
+    private companion object {
+        /** An adaptive icon's 108 dp canvas at 4x, as the 0.6.7 icons were drawn. */
+        const val HAND_BACK_ICON_PX = 432
     }
 }
