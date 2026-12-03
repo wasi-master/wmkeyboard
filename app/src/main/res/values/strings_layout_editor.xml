@@ -582,6 +582,12 @@
     <string name="layout_editor_action_symbols_title">Symbols page</string>
     <!-- ?123 and =\\&lt; are printed on the two symbol keys. Do not translate them. -->
     <string name="layout_editor_action_symbols_detail">Changes between the ?123 and =\\&lt; pages</string>
+    <string name="layout_editor_action_symbols_one_title">Symbols page 1</string>
+    <!-- ?123 is printed on the key that opens this page. Do not translate it. -->
+    <string name="layout_editor_action_symbols_one_detail">Opens the first symbols page, the one ?123 shows, from any page</string>
+    <string name="layout_editor_action_symbols_two_title">Symbols page 2</string>
+    <!-- =\\&lt; is printed on the key that opens this page. Do not translate it. -->
+    <string name="layout_editor_action_symbols_two_detail">Opens the second symbols page, the one =\\&lt; shows, from any page</string>
     <string name="layout_editor_action_letters_title">Letters page</string>
     <string name="layout_editor_action_letters_detail">Goes back to the letter grid</string>
     <string name="layout_editor_action_emoji_title">Emoji panel</string>

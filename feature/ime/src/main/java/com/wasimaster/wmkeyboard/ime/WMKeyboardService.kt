@@ -23672,6 +23672,24 @@ open class WMKeyboardService : InputMethodService() {
     }
 
     private fun toggleSymbols() {
+        openSymbolsPage(
+            when (_uiState.value.layoutMode) {
+                LayoutMode.LETTERS -> LayoutMode.SYMBOLS
+                LayoutMode.SYMBOLS -> LayoutMode.SYMBOLS_SHIFTED
+                LayoutMode.SYMBOLS_SHIFTED -> LayoutMode.SYMBOLS
+                // ?123 from the Fn layer leaves it, lock and all: the user
+                // asked for a different grid, not for Fn to persist under it.
+                LayoutMode.FN -> LayoutMode.SYMBOLS
+                // Same from a secondary layout: its ?123 key is a way out.
+                LayoutMode.SECONDARY -> LayoutMode.SYMBOLS
+                // And from a Keyman layer, whose ?123 key leaves it too.
+                LayoutMode.NAMED -> LayoutMode.SYMBOLS
+            },
+        )
+    }
+
+    /** Shows [page], one of the two symbols pages, from wherever the keyboard is. */
+    private fun openSymbolsPage(page: LayoutMode) {
         // Leaving the letter layer ends the on-keyboard writing surface, and
         // the shift the user locked over the letters (#613).
         if (_uiState.value.layoutMode == LayoutMode.LETTERS) {
@@ -23680,24 +23698,7 @@ open class WMKeyboardService : InputMethodService() {
             capsLockOverSymbols = state.shiftPressedByUser && state.shiftState == ShiftState.CAPS_LOCK
             releaseUserShift()
         }
-        _uiState.update {
-            it.copy(
-                layoutMode = when (it.layoutMode) {
-                    LayoutMode.LETTERS -> LayoutMode.SYMBOLS
-                    LayoutMode.SYMBOLS -> LayoutMode.SYMBOLS_SHIFTED
-                    LayoutMode.SYMBOLS_SHIFTED -> LayoutMode.SYMBOLS
-                    // ?123 from the Fn layer leaves it, lock and all: the user
-                    // asked for a different grid, not for Fn to persist under it.
-                    LayoutMode.FN -> LayoutMode.SYMBOLS
-                    // Same from a secondary layout: its ?123 key is a way out.
-                    LayoutMode.SECONDARY -> LayoutMode.SYMBOLS
-                    // And from a Keyman layer, whose ?123 key leaves it too.
-                    LayoutMode.NAMED -> LayoutMode.SYMBOLS
-                },
-                fnLocked = false,
-                fnReturn = null,
-            )
-        }
+        _uiState.update { it.copy(layoutMode = page, fnLocked = false, fnReturn = null) }
     }
 
     /**
@@ -23756,6 +23757,12 @@ open class WMKeyboardService : InputMethodService() {
      * should inherit.
      */
     private fun openNamedLayer(name: String) {
+        // The shipped symbols pages by their layer names (Telegram 15726): a
+        // key or flick can go straight to either, Symbols 2 included.
+        when (name) {
+            LayoutLayer.SYMBOLS.key -> return openSymbolsPage(LayoutMode.SYMBOLS)
+            LayoutLayer.SYMBOLS_SHIFTED.key -> return openSymbolsPage(LayoutMode.SYMBOLS_SHIFTED)
+        }
         val state = _uiState.value
         val known = name in state.layouts.named
         // Leaving the letter layer ends the on-keyboard writing surface.

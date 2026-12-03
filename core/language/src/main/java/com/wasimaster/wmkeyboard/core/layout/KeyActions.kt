@@ -244,7 +244,10 @@ sealed interface KeyAction {
      *
      * [layer] is the layer's key, which is any string that is not one of
      * [LayoutLayer]'s — the same place a converted Keyman layout's extra pages
-     * live, and drawn by the same `LayoutMode.NAMED` path. Naming the letters
+     * live, and drawn by the same `LayoutMode.NAMED` path. The two symbols
+     * pages are the exception: [LayoutLayer.SYMBOLS] and
+     * [LayoutLayer.SYMBOLS_SHIFTED] by their keys open that page straight
+     * away, which [Symbols], a step through them, cannot. Naming the letters
      * layer, or a layer this layout does not define, goes back to the letters
      * rather than leaving the user on a page with no way off; a blank [layer]
      * — the editor's placeholder, and what a file from a newer build with the
