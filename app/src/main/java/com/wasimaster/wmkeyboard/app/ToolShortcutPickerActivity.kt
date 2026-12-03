@@ -89,7 +89,7 @@ class ToolShortcutPickerActivity : ComponentActivity() {
      * launchers that mask icons get their own shape.
      */
     private fun handBackIcon(context: Context, tool: ToolbarTool): IconCompat = runCatching {
-        val drawable = ContextCompat.getDrawable(context, ToolAppIcons[tool] ?: R.drawable.ic_shortcut_tools)!!
+        val drawable = checkNotNull(ContextCompat.getDrawable(context, ToolAppIcons[tool] ?: R.drawable.ic_shortcut_tools))
         val bitmap = Bitmap.createBitmap(HAND_BACK_ICON_PX, HAND_BACK_ICON_PX, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
         val layers = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && drawable is AdaptiveIconDrawable) {
