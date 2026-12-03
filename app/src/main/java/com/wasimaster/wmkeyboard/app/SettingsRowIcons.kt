@@ -3147,6 +3147,7 @@ internal object SettingsRowIcons {
         put(R.string.modes_time_to) { Icons.Outlined.Schedule }
         put(R.string.import_telegram_open_settings) { Icons.Outlined.Settings }
         put(R.string.import_sticker_editor_key_edges_title) { Icons.Outlined.CropFree }
+        put(R.string.import_sticker_editor_key_threshold_label) { Icons.Outlined.Tune }
         put(R.string.theme_fonts_use_font_title) { Icons.Outlined.FontDownload }
         put(R.string.theme_motion_axes_title) { Icons.Outlined.Tune }
         put(R.string.theme_key_icon_set_title) { Icons.Outlined.Interests }
