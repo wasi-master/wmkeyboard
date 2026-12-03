@@ -210,5 +210,12 @@ data class SceneElement(
     companion object {
         const val DEFAULT_FONT = "DynaPuff"
         const val ALIGN_CENTER = 2
+
+        /**
+         * Letter spacing bounds, in thousandths of an em. Tighter than this,
+         * a bold face's letters pile onto each other into one blot.
+         */
+        const val MIN_TRACKING = -50f
+        const val MAX_TRACKING = 400f
     }
 }

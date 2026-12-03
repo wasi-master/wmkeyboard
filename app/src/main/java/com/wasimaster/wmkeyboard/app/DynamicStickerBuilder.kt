@@ -19,9 +19,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -49,6 +51,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -131,6 +134,7 @@ import com.wasimaster.wmkeyboard.ime.dynstickers.DynRoutes
 import com.wasimaster.wmkeyboard.ime.ui.KeyboardFonts
 import com.wasimaster.wmkeyboard.ime.ui.rememberCentredRow
 import java.util.UUID
+import java.util.concurrent.atomic.AtomicReference
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -1033,14 +1037,36 @@ private fun SceneCanvas(
 ) {
     val context = LocalContext.current
     val lock = remember { Mutex() }
+    // The one frames may be drawn from. Read under [lock], so a frame never
+    // comes from one already closed: a closed one draws an empty picture.
+    val live = remember { AtomicReference<DynRenderer.Prepared?>(null) }
+    // Closed once no frame is being drawn from it, off the main thread.
+    fun retire(p: DynRenderer.Prepared) {
+        kotlinx.coroutines.CoroutineScope(Dispatchers.Default).launch { lock.withLock { p.close() } }
+    }
+    // The last sticker stays up until the next one is ready. Closing it as
+    // soon as the scene changed left the playing preview drawing from a closed
+    // one, blank, for as long as a slider was being dragged.
     val prepared by produceState<DynRenderer.Prepared?>(null, document, template, text) {
         val fill = if (text.isBlank()) DynFill(emptyMap()) else DynMatcher.fillFor(template, text) ?: DynFill(emptyMap())
-        val made = withContext(Dispatchers.Default) {
-            runCatching { DynAppRender.renderer(context).prepareDocument(document, template, fill) }.getOrNull()
+        var made: DynRenderer.Prepared? = null
+        var handed = false
+        try {
+            withContext(Dispatchers.Default) {
+                made = runCatching { DynAppRender.renderer(context).prepareDocument(document, template, fill) }.getOrNull()
+            }
+            val fresh = made ?: return@produceState
+            val old = live.getAndSet(fresh)
+            value = fresh
+            handed = true
+            old?.let(::retire)
+        } finally {
+            // Made, but overtaken by a newer change before it was shown.
+            if (!handed) made?.let(::retire)
         }
-        value = made
-        // Closed once no frame is being drawn from it, off the main thread.
-        awaitDispose { made?.let { p -> kotlinx.coroutines.CoroutineScope(Dispatchers.Default).launch { lock.withLock { p.close() } } } }
+    }
+    DisposableEffect(Unit) {
+        onDispose { live.getAndSet(null)?.let(::retire) }
     }
     val buffers = remember { arrayOfNulls<Bitmap>(2) }
     var shown by remember { mutableStateOf<Bitmap?>(null) }
@@ -1070,7 +1096,9 @@ private fun SceneCanvas(
         snapshotFlow { progress }.conflate().collect { at ->
             val index = frameNo % 2
             val target = buffers[index] ?: Bitmap.createBitmap(PREVIEW_PX, PREVIEW_PX, Bitmap.Config.ARGB_8888).also { buffers[index] = it }
-            val drawn = withContext(Dispatchers.Default) { lock.withLock { runCatching { p.draw(at, target) }.isSuccess } }
+            val drawn = withContext(Dispatchers.Default) {
+                lock.withLock { live.get() === p && runCatching { p.draw(at, target) }.isSuccess }
+            }
             if (drawn) {
                 shown = target
                 frameNo++
@@ -1151,6 +1179,8 @@ private fun SceneCanvas(
 }
 
 private val Checker = Color(0x14808080)
+private val SLIDER_GAP = 4.dp
+private const val RGB_MASK = 0xFFFFFFL
 private const val PREVIEW_PX = 512
 private const val FRAME_MS = 33L
 private const val MOVE_FLUSH_MS = 90L
@@ -1425,7 +1455,7 @@ private fun ElementEditor(
                     SliderLine(stringResource(R.string.dynsticker_builder_line_height), element.lineHeight, 0.6f..2f, format = { "%.2f×".format(it) }) { v ->
                         onChange { it.copy(lineHeight = v) }
                     }
-                    SliderLine(stringResource(R.string.dynsticker_builder_tracking), element.tracking, -100f..400f, format = { it.roundToInt().toString() }) { v ->
+                    SliderLine(stringResource(R.string.dynsticker_builder_tracking), element.tracking, SceneElement.MIN_TRACKING..SceneElement.MAX_TRACKING, format = { it.roundToInt().toString() }) { v ->
                         onChange { it.copy(tracking = v) }
                     }
                 }
@@ -1906,6 +1936,9 @@ private fun SliderLine(
             Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
             Text(format(value), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+        // The thumb stands taller than the track: without the gap, at either
+        // end of its range it covers the value above it.
+        Spacer(Modifier.height(SLIDER_GAP))
         Slider(value = value.coerceIn(range), onValueChange = onChange, valueRange = range, steps = steps)
     }
 }
@@ -1953,6 +1986,14 @@ private fun ColorLine(label: String, color: Long?, onClick: () -> Unit) {
         if (color == null) {
             Text(stringResource(R.string.dynsticker_builder_none), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         } else {
+            // Written out too, like the sliders' values: a dark swatch on a
+            // dark sheet reads as no colour at all.
+            Text(
+                "#%06X".format(color and RGB_MASK),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(end = 8.dp),
+            )
             Box(
                 modifier = Modifier
                     .size(26.dp)

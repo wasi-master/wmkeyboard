@@ -157,7 +157,7 @@ object SceneToLottie {
             put("t", DynText.applyCase(el.text, el.case).replace('\n', '\r'))
             put("ca", if (el.case == TextCase.UPPER) 1 else 0)
             put("j", el.align.coerceIn(0, 2))
-            put("tr", el.tracking)
+            put("tr", el.tracking.coerceIn(SceneElement.MIN_TRACKING, SceneElement.MAX_TRACKING))
             put("lh", size * el.lineHeight)
             put("ls", 0)
             put("fc", rgb(el.fill))
