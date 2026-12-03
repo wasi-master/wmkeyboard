@@ -37,6 +37,18 @@ class ClipSensitivityTest {
         assertFalse(ClipSensitivity.looksSensitive("kebab-case-file-name"))
     }
 
+    @Test fun usernamesAndNamesStayInTheHistory() {
+        // #1686: a Telegram username was kept out as a password.
+        assertFalse(ClipSensitivity.looksSecretToKeepOut("@user_name123"))
+        assertFalse(ClipSensitivity.looksSecretToKeepOut("@John_Smith99"))
+        assertFalse(ClipSensitivity.looksSecretToKeepOut("john_doe_42"))
+        assertFalse(ClipSensitivity.looksSecretToKeepOut("my-file-2024"))
+        assertFalse(ClipSensitivity.looksSecretToKeepOut("john.doe42"))
+        // A capital letter or another symbol still reads as generated.
+        assertTrue(ClipSensitivity.looksSecretToKeepOut("xK9_mQ2pLw"))
+        assertTrue(ClipSensitivity.looksSecretToKeepOut("@Tr0ub4dor&3"))
+    }
+
     @Test fun yearsAreNotCodes() {
         assertFalse(ClipSensitivity.looksSensitive("2026"))
         assertFalse(ClipSensitivity.looksSensitive("1999"))

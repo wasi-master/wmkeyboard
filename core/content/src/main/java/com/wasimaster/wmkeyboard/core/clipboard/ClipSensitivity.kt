@@ -32,6 +32,12 @@ object ClipSensitivity {
     /** A bare code of this many characters, alone in the clip, reads as an OTP. */
     private val BARE_CODE = Regex("""[A-Z0-9]{4,8}""")
 
+    /** `@name_42`: a username as Telegram, X or Instagram writes it. */
+    private val HANDLE = Regex("""@[A-Za-z0-9_.]+""")
+
+    /** The separators people type between the words of a name, not a generator's symbols. */
+    private const val NAME_SEPARATORS = "_.-"
+
     /**
      * Whether [text] should be treated as sensitive.
      *
@@ -101,11 +107,24 @@ object ClipSensitivity {
         if (token.count { it == '@' } == 1 && token.substringAfterLast('@').contains('.')) {
             return false
         }
+        if (looksLikeAName(token)) return false
         val lower = token.any { it.isLowerCase() }
         val upper = token.any { it.isUpperCase() }
         val digit = token.any { it.isDigit() }
         val symbol = token.any { !it.isLetterOrDigit() }
         val classes = listOf(lower, upper, digit, symbol).count { it }
         return classes >= REQUIRED_CLASSES
+    }
+
+    /**
+     * A username or a typed name: `@user_123` copied out of Telegram (#1686),
+     * or `john_doe42`, `my-file-2024`, `john.doe42` with no capital letter.
+     * Each scored three classes on its separator alone, so "Never save it"
+     * kept every one out of the history.
+     */
+    private fun looksLikeAName(token: String): Boolean {
+        if (HANDLE.matches(token)) return true
+        return token.none { it.isUpperCase() } &&
+            token.all { it.isLetterOrDigit() || it in NAME_SEPARATORS }
     }
 }
