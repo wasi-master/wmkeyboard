@@ -38,7 +38,14 @@ data class EmojiSpelling(val text: String, val systemFont: Boolean)
  * unjoined parts — 😶‍🌫️ as a face and a separate cloud — because Android keeps
  * the run in the requested font and finds no ligature to collapse it with.
  */
-class EmojiShaper internal constructor(source: (() -> EmojiFontCoverage?)?) {
+class EmojiShaper internal constructor(
+    source: (() -> EmojiFontCoverage?)?,
+    /**
+     * Whether a spelling of more than one character lays out as a single glyph
+     * in the font, on this phone; null where nothing can be drawn (the JVM).
+     */
+    private val joined: ((String) -> Boolean)? = null,
+) {
 
     private val cache = ConcurrentHashMap<String, EmojiSpelling>()
 
@@ -76,9 +83,28 @@ class EmojiShaper internal constructor(source: (() -> EmojiFontCoverage?)?) {
     fun spelling(emoji: String): EmojiSpelling {
         if (identity || emoji.isEmpty()) return EmojiSpelling(emoji, systemFont = false)
         return cache.getOrPut(emoji) {
-            val tables = coverage ?: return@getOrPut EmojiSpelling(emoji, systemFont = false)
-            pick(tables, emoji)
+            val tables = coverage
+            confirmed(emoji, if (tables == null) EmojiSpelling(emoji, systemFont = false) else pick(tables, emoji))
         }
+    }
+
+    /**
+     * [picked], once a sequence it hands the font is seen to come out as one
+     * picture; else [emoji] in the system font.
+     *
+     * The tables only say what the font declares. A font that joins its
+     * sequences in rules this reader does not see (`morx`, contextual
+     * substitutions) is trusted with every sequence it maps the parts of, and
+     * one whose tables could not be read at all with everything; either way a
+     * sequence newer than the font, 🙂‍↔️ in an iOS font without it, drew as a
+     * face and a separate arrow. Laying the spelling out answers for the font
+     * and this phone's shaping together, so that one is the system font's.
+     */
+    private fun confirmed(emoji: String, picked: EmojiSpelling): EmojiSpelling {
+        val check = joined ?: return picked
+        val text = picked.text
+        if (picked.systemFont || text.codePointCount(0, text.length) < 2) return picked
+        return if (check(text)) picked else EmojiSpelling(emoji, systemFont = true)
     }
 
     private fun pick(tables: EmojiFontCoverage, emoji: String): EmojiSpelling {
@@ -124,7 +150,24 @@ object EmojiFontShaping {
      */
     fun forFontFile(file: File?): EmojiShaper {
         if (file == null || !file.exists()) return Identity
-        return EmojiShaper { coverageFor(file) }
+        val check = joinCheckFor(file)
+        return EmojiShaper(source = { coverageFor(file) }, joined = check::joins)
+    }
+
+    /**
+     * One [EmojiJoinCheck] per font, shared by every shaper built over it: the
+     * theme's and the hidden-emoji sweep's make the same layouts, and the sweep
+     * runs off the main thread, so the panel finds most answers waiting.
+     */
+    private val joinChecks = HashMap<String, EmojiJoinCheck>()
+
+    private fun joinCheckFor(file: File): EmojiJoinCheck {
+        val key = "${file.path}:${file.lastModified()}:${file.length()}"
+        synchronized(joinChecks) {
+            joinChecks[key]?.let { return it }
+            if (joinChecks.size >= MAX_CACHED_FONTS) joinChecks.clear()
+            return EmojiJoinCheck(file).also { joinChecks[key] = it }
+        }
     }
 
     /**
@@ -172,7 +215,7 @@ object EmojiFontShaping {
     /** A shaper over already-read [coverage]; null gives [Identity]. */
     fun forCoverage(coverage: EmojiFontCoverage?): EmojiShaper {
         if (coverage == null) return Identity
-        return EmojiShaper { coverage }
+        return EmojiShaper(source = { coverage })
     }
 
     /**

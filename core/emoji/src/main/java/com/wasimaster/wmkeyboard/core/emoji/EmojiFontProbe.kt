@@ -6,6 +6,7 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Typeface
 import java.io.File
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Draws one emoji from a font file and says whether anything came out.
@@ -83,4 +84,26 @@ internal object EmojiFontProbe {
     private const val PROBE_INSET_PX = 4f
     private const val PROBE_BASELINE_PX = 52f
     private const val ALPHA_SHIFT = 24
+}
+
+/**
+ * Whether an emoji sequence comes out as one glyph when drawn in the font in
+ * [file], for [EmojiShaper]. [Paint.hasGlyph] on more than one character lays
+ * the string out and answers true only for a single glyph, so it reports what
+ * the panel will draw: the font's own shaping, whatever its rules are written
+ * in, and, where Android hands part of the run to the system font, that too.
+ * Answers are kept for the life of the font; a layout that cannot run answers
+ * true, so a probe that fails never takes an emoji away from the font.
+ */
+internal class EmojiJoinCheck(private val file: File) {
+    private val paint: Paint? by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
+        runCatching { Paint().apply { typeface = Typeface.createFromFile(file) } }.getOrNull()
+    }
+    private val answers = ConcurrentHashMap<String, Boolean>()
+
+    fun joins(text: String): Boolean = answers.getOrPut(text) {
+        val p = paint ?: return@getOrPut true
+        // One Paint for every thread that asks: it is not safe to share unguarded.
+        runCatching { synchronized(p) { p.hasGlyph(text) } }.getOrDefault(true)
+    }
 }
