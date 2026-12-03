@@ -1153,10 +1153,9 @@ fun KeyboardSettings.applyMode(mode: KeyboardMode?): KeyboardSettings {
         whisper = if (mode.voiceLanguages.isEmpty()) whisper else whisper.copy(languages = mode.voiceLanguages),
         // The other spaces the keyboard types by itself, under the same
         // switch: the strip's, and both of the glide's. The space in front of a
-        // glided word has no switch of its own — the global glide toggle names
-        // only the trailing one — but "every space is one you typed" has to
-        // mean it too, or two swiped words under an Off mode still came out
-        // spaced (#184).
+        // glided word has a switch of its own, apart from the trailing one, but
+        // "every space is one you typed" has to mean it too, or two swiped
+        // words under an Off mode still came out spaced (#184).
         suggestionStrip = mode.autoSpace
             ?.let { suggestionStrip.copy(autoSpaceAfterSuggestion = it) } ?: suggestionStrip,
         // Applied in turn with the two-thumb switch, as autoText's pair is.

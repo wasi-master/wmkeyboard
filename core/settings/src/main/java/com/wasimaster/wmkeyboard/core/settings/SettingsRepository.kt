@@ -10884,10 +10884,10 @@ data class GestureSettings(
     /**
      * A glided word is spaced off the text in front of it, so two swiped words
      * do not run together and a word swiped onto the end of typed text does
-     * not either. Not a setting: it has no preference key and no row, and the
-     * global [autoSpaceAfterGlide] switch deliberately leaves it alone — a user
-     * who turned the trailing space off did not ask for `helloworld`. Only a
-     * keyboard mode's auto-space override turns it off (#184), because that
+     * not either. "Space before a glided word", its own switch (Telegram
+     * 14937): [autoSpaceAfterGlide] deliberately leaves it alone, since a user
+     * who turned the trailing space off did not ask for `helloworld`. A
+     * keyboard mode's auto-space override sets both (#184), because that
      * override promises every space in the field is one the user typed.
      */
     val autoSpaceBeforeGlide: Boolean = true,
@@ -16773,6 +16773,7 @@ class SettingsRepository(private val context: Context) {
                 ?.let { runCatching { GlideApostropheKey.valueOf(it) }.getOrNull() }
                 ?: legacyPossessiveKey(p, defaults),
             autoSpaceAfterGlide = p[GESTURE_AUTO_SPACE] ?: defaults.gesture.autoSpaceAfterGlide,
+            autoSpaceBeforeGlide = GlideLeadingSpacePrefs.before(p) ?: defaults.gesture.autoSpaceBeforeGlide,
             startThresholdSlop = p[GESTURE_START_THRESHOLD_SLOP] ?: defaults.gesture.startThresholdSlop,
             postTypeCooldownMs = p[GESTURE_POST_TYPE_COOLDOWN_MS] ?: defaults.gesture.postTypeCooldownMs,
             handwriteDotCooldownMs = p[GESTURE_HANDWRITE_DOT_COOLDOWN_MS] ?: defaults.gesture.handwriteDotCooldownMs,
@@ -26922,6 +26923,10 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setGestureAutoSpace(value: Boolean) =
         editPrefs { it[GESTURE_AUTO_SPACE] = value }
+
+    /** [GestureSettings.autoSpaceBeforeGlide] (Telegram 14937). */
+    suspend fun setGestureAutoSpaceBefore(value: Boolean) =
+        editPrefs { GlideLeadingSpacePrefs.setBefore(it, value) }
 
     /** @see GestureSettings.startRadius; the bounds match the slider's. */
     suspend fun setGestureStartRadius(value: Float) =

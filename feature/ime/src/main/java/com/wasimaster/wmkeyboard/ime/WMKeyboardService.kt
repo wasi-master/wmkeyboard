@@ -42084,8 +42084,12 @@ open class WMKeyboardService : InputMethodService() {
         // a suggestion the page draws after the caret (Gmail's Smart Compose)
         // and not text, the next letter still gets its space, and the next
         // glided word its leading one. And everywhere, when the user asked
-        // every word's space to wait for the next key (#1682).
-        if (markHugsCaretWord(next) || spacedAfterCaret(next) || _uiState.value.spaceWaitsHere()) {
+        // every word's space to wait for the next key (#1682). And in front
+        // of the mark that closes a `**` pair the word was glided into, which
+        // a space would leave unclosed (Telegram 14937).
+        if (markHugsCaretWord(next) || spacedAfterCaret(next) || _uiState.value.spaceWaitsHere() ||
+            emphasisClosesAtCaret(next) { ic.getTextBeforeCursor(QUOTE_CONTEXT_CHARS, 0)?.toString().orEmpty() }
+        ) {
             deferredWordSpace = true
             armRevertGuard()
             return
@@ -42107,9 +42111,9 @@ open class WMKeyboardService : InputMethodService() {
      * it.
      *
      * Its own gate, not [GestureSettings.autoSpaceAfterGlide]'s: that switch
-     * names the space that follows a glide and only that one. This one is off
-     * only under a keyboard mode whose auto-space override says every space in
-     * the field is the user's (#184).
+     * names the space that follows a glide and only that one. This one is
+     * "Space before a glided word" (Telegram 14937), which a keyboard mode's
+     * auto-space override also sets (#184).
      */
     private fun commitGestureLeadingSpace(ic: InputConnection, state: KeyboardUiState, word: String = "") {
         // A space owed to the next letter after a closing mark (#974) is owed

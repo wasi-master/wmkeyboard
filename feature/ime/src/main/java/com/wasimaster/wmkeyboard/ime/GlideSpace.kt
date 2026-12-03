@@ -159,6 +159,20 @@ private fun emphasisOpen(line: String, mark: Char): Boolean {
 }
 
 /**
+ * Whether the text right after the caret ([after]) starts with an
+ * [EMPHASIS_MARKS] mark that closes a pair the line behind the caret
+ * ([textBefore]) has open: the caret between the two halves of `**so|**`, as a
+ * snippet leaves it. A word glided there wants no space after it, or the pair
+ * reads `**so **` and stops being bold (Telegram 14937). [textBefore] is a
+ * lambda so the read costs nothing unless such a mark follows.
+ */
+internal fun emphasisClosesAtCaret(after: CharSequence?, textBefore: () -> String): Boolean {
+    val mark = after?.firstOrNull() ?: return false
+    if (mark !in EMPHASIS_MARKS) return false
+    return emphasisOpen(textBefore().substringAfterLast('\n'), mark)
+}
+
+/**
  * Whether a glided word landing at the end of [textBefore] earns the space a
  * glide types in front of it.
  *

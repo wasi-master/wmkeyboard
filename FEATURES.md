@@ -476,6 +476,8 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
       - Leads the word: readings must begin with the letter, in the preview, the lift and the full search. Otherwise it takes the place of the drawn letters' first. Such a stroke never joins typed letters, and the check-up doesn't measure it
   - Live preview while swiping — Decoded word drawn over the keys and pushed to the strip at a 40 ms wall-clock cadence (rate-independent of digitizer Hz)
   - Auto-space after a glided word `uncommon` — Keyboard's own space: punctuation typed after takes it back, a space press is spent confirming it
+    - Held back in front of a mark that closes a `*`/`**`/`_`/`~`/backtick pair open behind the caret, so a word glided between a snippet's `**|**` stays bold
+  - Space before a glided word — Its own switch (on by default, Typing > Gestures > Glide typing, Telegram 14937); already skipped after openers, opening emphasis marks and line starts; off, a glided word always goes against the text before the caret
   - One-backspace glide undo — Backspace straight after a swipe removes the whole word plus its auto-space, then re-derives bigram context
   - Shift and caps applied to swipes — CAPS_LOCK uppercases, one-shot shift title-cases the glided word
   - Apostrophe restoration `uncommon` — 'dont' swiped commits as "don't" (English, gated on the auto-apostrophe setting)
@@ -4127,7 +4129,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Toolbox ordering — Partial list floats named tools to the front; unnamed tools keep their global rank
     - A tool a mode pins is force-enabled — Added to enabledTools so pinning can never silently do nothing
     - Typing switches — Autocorrect, automatic capitals, suggestions and automatic spaces, each Inherit / On / Off
-    - Automatic spaces is one switch over three settings — The space after punctuation, after a strip suggestion and before and after a glided word (the leading one is `autoSpaceBeforeGlide`, an applied-view flag with no key or row, #184); off means every space in the field is one the user typed
+    - Automatic spaces is one switch over three settings — The space after punctuation, after a strip suggestion and before and after a glided word (the leading one is `autoSpaceBeforeGlide`, also its own switch "Space before a glided word"; the mode sets both, #184); off means every space in the field is one the user typed
   - The six seeded modes `RARE` — Stored copies on first run; user can edit or delete any of them
     - Passwords — Emoji off, symbol row off, toolbar replaced with password generator + clipboard + settings
     - Email — Symbol row on with Email and Punctuation sets; bound to email fields only

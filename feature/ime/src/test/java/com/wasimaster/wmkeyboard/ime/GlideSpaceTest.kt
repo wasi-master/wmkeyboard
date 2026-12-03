@@ -277,6 +277,20 @@ class GlideSpaceTest {
     }
 
     @Test
+    fun `a word glided into a pair a snippet opened holds its space back`() {
+        // The caret between the halves of `**|**`, the word glided in.
+        assertTrue(emphasisClosesAtCaret("**") { "**so" })
+        assertTrue(emphasisClosesAtCaret("*") { "this is *so" })
+        assertTrue(emphasisClosesAtCaret("`") { "`code" })
+        // Nothing open behind the caret, or a different mark: spaced as before.
+        assertFalse(emphasisClosesAtCaret("*") { "price" })
+        assertFalse(emphasisClosesAtCaret("*") { "5 * 3" })
+        assertFalse(emphasisClosesAtCaret("_") { "*so" })
+        assertFalse(emphasisClosesAtCaret("") { "*so" })
+        assertFalse(emphasisClosesAtCaret(null) { "*so" })
+    }
+
+    @Test
     fun `a mark that closes emphasis takes back the keyboard's space`() {
         for (mark in listOf("*", "~", "`")) {
             assertTrue(mark, swallowsAutoSpace(mark) { "this is ${mark}so " })

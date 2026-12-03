@@ -1001,6 +1001,9 @@
     <string name="typing_group_two_thumb_backspace_summary">What Backspace and Retype do to a word typed with both thumbs</string>
     <string name="typing_space_after_glide_title">Space after a glided word</string>
     <string name="typing_space_after_glide_subtitle">Add a space when you lift your finger at the end of a glide</string>
+    <string name="typing_space_before_glide_title">Space before a glided word</string>
+    <string name="typing_space_before_glide_subtitle">Add a space between a glided word and the text in front of it</string>
+    <string name="typing_space_before_glide_info">This setting is on by default. The keyboard types a space in front of a glided word, so it does not join the word before it. It already leaves that space out at the start of a line, after a space, and after an opening bracket, an opening quote or a mark that opens bold or italics, such as * or **. Turn this off and a glided word always goes straight against the text in front of the cursor, which helps when a snippet leaves the cursor between two marks. Two words glided one after the other then join, unless Space after a glided word is on. A keyboard mode\'s Automatic spaces switch sets this one too.</string>
     <string name="typing_space_after_glide_info">This setting is on by default. The keyboard types a space after a glided word, so the next word does not join it. You can glide the next word, or type it on the keys. Type . , ? ! ; : or a closing bracket next, and the keyboard removes the space first. A press on the spacebar counts as the space that is already there. Backspace takes back the glided word and its space together. The keyboard adds no space in a password, an email address, a web address, a number pad or a phone pad.</string>
 
     <!-- One-of-five choice: which key a glide reads as an apostrophe. -->

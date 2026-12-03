@@ -3214,6 +3214,7 @@ internal fun TypingGlideSettings(
                         default = SettingsDefaults.gesture.autoSpaceAfterGlide,
                     ) { scope.launch { repository.setGestureAutoSpace(it) } }
                 }
+                item(level = SettingLevel.STANDARD) { GlideLeadingSpaceRow(repository, settings, scope) }
                 item(level = SettingLevel.STANDARD) {
                     // Two-thumb typing has its own Backspace choice (#1188);
                     // under "Current behavior" this switch still decides there.
