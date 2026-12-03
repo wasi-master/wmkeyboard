@@ -37,4 +37,43 @@ object DictionaryShortcuts {
             ),
         )
     }
+
+    /**
+     * Removes the shortcuts in this folder that offer one of [words], and says
+     * how many went (Telegram 15231). A word deleted from the personal
+     * dictionary took nothing else with it, so its shortcut went on offering
+     * it from the snippets, where nothing said it was kept. Matched on the
+     * exact spelling: `US` keeps its shortcut when `us` is deleted. A shortcut
+     * the user moved to a folder of their own is theirs and stays.
+     */
+    fun removeFor(store: SnippetStore, words: Collection<String>): Int {
+        val folder = store.folders().firstOrNull { it.name == FOLDER_NAME } ?: return 0
+        val gone = words.mapTo(HashSet()) { it.trim() }
+        val victims = store.items().filter { it.folderId == folder.id && it.text.trim() in gone }
+        for (snippet in victims) store.remove(snippet.id)
+        return victims.size
+    }
+
+    /**
+     * Points the shortcuts that offer [from] at [to] instead, for a word
+     * respelled in the personal dictionary, and says how many changed. One
+     * that would then repeat a shortcut [to] already has is removed instead.
+     */
+    fun respell(store: SnippetStore, from: String, to: String): Int {
+        val old = from.trim()
+        val spelled = to.trim()
+        if (old == spelled || spelled.isEmpty()) return 0
+        val folder = store.folders().firstOrNull { it.name == FOLDER_NAME } ?: return 0
+        val inFolder = store.items().filter { it.folderId == folder.id }
+        val kept = inFolder.filter { it.text.trim() == spelled }.mapTo(HashSet()) { it.trigger }
+        val moving = inFolder.filter { it.text.trim() == old }
+        for (snippet in moving) {
+            if (snippet.trigger in kept) {
+                store.remove(snippet.id)
+            } else {
+                store.update(snippet.copy(text = spelled, label = spelled.lineSequence().first().take(LABEL_MAX)))
+            }
+        }
+        return moving.size
+    }
 }

@@ -25,6 +25,31 @@ class DictionaryShortcutsTest {
     }
 
     @Test
+    fun `deleting a word takes its shortcuts and nothing else`() {
+        val store = SnippetStore(null)
+        DictionaryShortcuts.add(store, "asaik", "as far as I know")
+        DictionaryShortcuts.add(store, "afaik", "as far as I know")
+        DictionaryShortcuts.add(store, "us", "US")
+        // The same text outside the folder is the user's own snippet.
+        store.add(Snippet(id = 0, label = "mine", text = "as far as I know", trigger = "fk"))
+        assertEquals(2, DictionaryShortcuts.removeFor(store, setOf("as far as I know", "us")))
+        assertEquals(listOf("us", "fk"), store.items().map { it.trigger })
+        assertEquals(0, DictionaryShortcuts.removeFor(SnippetStore(null), setOf("word")))
+    }
+
+    @Test
+    fun `respelling a word moves its shortcut to the new spelling`() {
+        val store = SnippetStore(null)
+        DictionaryShortcuts.add(store, "tmrw", "tomorow")
+        DictionaryShortcuts.add(store, "tmr", "tomorow")
+        DictionaryShortcuts.add(store, "tmr", "tomorrow")
+        assertEquals(2, DictionaryShortcuts.respell(store, "tomorow", "tomorrow"))
+        // The repeat of a shortcut the new spelling had already goes.
+        assertEquals(listOf("tmrw" to "tomorrow", "tmr" to "tomorrow"), store.items().map { it.trigger to it.text })
+        assertEquals(listOf("tomorrow", "tomorrow"), store.items().map { it.label })
+    }
+
+    @Test
     fun `a shortcut that cannot be matched is refused`() {
         assertNull(DictionaryShortcuts.add(SnippetStore(null), "   ", "word"))
     }

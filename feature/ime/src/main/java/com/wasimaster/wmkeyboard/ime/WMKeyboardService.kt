@@ -66330,6 +66330,7 @@ open class WMKeyboardService : InputMethodService() {
             }
             if (removed) reloadSystemDictionary()
         }
+        dropWordShortcuts(trimmed)
         val lower = trimmed.lowercase()
         val key = WordKey.of(trimmed)
         val listLangs = stripListLanguages().filter { lang ->
@@ -66354,6 +66355,22 @@ open class WMKeyboardService : InputMethodService() {
             blacklistIfStillListed(trimmed)
             refreshSuggestions()
             onDone()
+        }
+    }
+
+    /**
+     * The shortcuts given to [word] in the personal dictionary go with it
+     * (Telegram 15231): they are snippets in their own folder, and left there
+     * they went on offering the deleted word. Saved through to the shared
+     * file, with [snippetsStamp] caught up, as a folder toggle is.
+     */
+    private fun dropWordShortcuts(word: String) {
+        if (!::snippetStore.isInitialized) return
+        if (com.wasimaster.wmkeyboard.core.snippets.DictionaryShortcuts.removeFor(snippetStore, listOf(word)) == 0) return
+        _uiState.update { it.copy(snippets = snippetStore.items()) }
+        serviceScope.launch {
+            withContext(Dispatchers.IO) { snippetStore.save() }
+            snippetsStamp = snippetsFile?.lastModified() ?: snippetsStamp
         }
     }
 

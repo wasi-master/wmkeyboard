@@ -171,6 +171,26 @@ private fun dictionaryShortcuts(context: android.content.Context): Map<String, L
         .groupBy({ it.text.trim().lowercase() }, { it.trigger.orEmpty() })
 }.getOrDefault(emptyMap())
 
+/** Removes the shortcuts that offered [words], deleted from the personal dictionary. */
+private fun dropDictionaryShortcuts(context: android.content.Context, words: Set<String>) {
+    runCatching {
+        val store = com.wasimaster.wmkeyboard.core.snippets.SnippetStore(
+            java.io.File(context.filesDir, "snippets/snippets.json"),
+        )
+        if (com.wasimaster.wmkeyboard.core.snippets.DictionaryShortcuts.removeFor(store, words) > 0) store.save()
+    }
+}
+
+/** Points the shortcuts that offered [from] at [to], its new spelling. */
+private fun respellDictionaryShortcuts(context: android.content.Context, from: String, to: String) {
+    runCatching {
+        val store = com.wasimaster.wmkeyboard.core.snippets.SnippetStore(
+            java.io.File(context.filesDir, "snippets/snippets.json"),
+        )
+        if (com.wasimaster.wmkeyboard.core.snippets.DictionaryShortcuts.respell(store, from, to) > 0) store.save()
+    }
+}
+
 @Composable
 private fun ShowMoreWordsRow(remaining: Int, onClick: () -> Unit) {
     WmRow(
@@ -366,6 +386,9 @@ internal fun DictionarySettings(repository: SettingsRepository, settings: LiveSe
                         for (word in gone) forget(word)
                         save()
                     }
+                    // And its shortcut, which lived on as a snippet offering
+                    // a word that was no longer there (Telegram 15231).
+                    dropDictionaryShortcuts(context, gone)
                 }
                 readOf(lex)
             }
@@ -683,6 +706,8 @@ internal fun DictionarySettings(repository: SettingsRepository, settings: LiveSe
                     // ends at the typed weight rather than the sum, which is
                     // the number the dialog showed as the outcome.
                     val target = if (lex.rename(word, newWord)) newWord else word
+                    // Its shortcut follows the new spelling (Telegram 15231).
+                    if (target != word) respellDictionaryShortcuts(context, word, target)
                     lex.setCount(target, newWeight)
                     // Last: a respelling pins on its own, and the switch is
                     // the user's final word on that (#100).
