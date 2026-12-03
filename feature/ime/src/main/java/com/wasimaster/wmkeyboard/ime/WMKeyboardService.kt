@@ -11558,6 +11558,8 @@ open class WMKeyboardService : InputMethodService() {
                 ManualModeDuration.UNTIL_CHANGED -> Unit
             }
         }
+        // Read before the field's identity below is overwritten with this one's.
+        val capsLockCarries = capsLockCarriesInto(info, restarting)
         // A pick still waiting to be stored belongs to the app it was made in:
         // per-app memory reads a different id in the next app, which the pending
         // one would otherwise outrank for as long as the write took to land.
@@ -11867,8 +11869,12 @@ open class WMKeyboardService : InputMethodService() {
                 deviceLocked = deviceLocked,
                 // Against the layout this field opens on: the state still holds
                 // the last field's script until this update lands.
-                shiftState = autoCapitalizeShift(fieldSpec.script(), fieldSpec.language()),
-                shiftPressedByUser = false,
+                shiftState = if (capsLockCarries) {
+                    ShiftState.CAPS_LOCK
+                } else {
+                    autoCapitalizeShift(fieldSpec.script(), fieldSpec.language())
+                },
+                shiftPressedByUser = capsLockCarries,
                 clipboardItems = if (clipboardAccessible) clipboardStore.items() else emptyList(),
                 clipboardSuggestion = if (clipboardAccessible) it.clipboardSuggestion else null,
                 // The row of recent copies is only ever up by hand, for the
@@ -15454,6 +15460,22 @@ open class WMKeyboardService : InputMethodService() {
      * A one-shot shift is not carried; that one was spent on the way in.
      */
     private var capsLockOverSymbols = false
+
+    /**
+     * Whether a caps lock the user put up stays up as [info] starts (#1687).
+     * It is a lock, put down by hand: a chat box that restarts itself after
+     * Send, or the same box coming back, is the same writing going on, and
+     * recomputing the shift from the empty box dropped the lock after every
+     * message. Another field, or one that gives no id to tell it by, starts
+     * afresh. Read before the field's identity is updated for [info].
+     */
+    private fun capsLockCarriesInto(info: EditorInfo?, restarting: Boolean): Boolean {
+        val state = _uiState.value
+        if (state.shiftState != ShiftState.CAPS_LOCK || !state.shiftPressedByUser) return false
+        if (restarting) return true
+        val fieldId = info?.fieldId ?: 0
+        return fieldId > 0 && info?.packageName == currentPackage && fieldId == currentFieldId
+    }
 
     /**
      * [state] with the caps lock [capsLockOverSymbols] kept back put up again,
