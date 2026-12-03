@@ -132,7 +132,7 @@ internal fun continuesWordAhead(c: Char): Boolean = c.isDigit() || WordContext.i
  * belongs to it, which for বাংলা is all five characters and not the ল the last
  * kar hangs off.
  */
-internal fun resumableWordAt(before: CharSequence?, after: CharSequence?): String? {
+internal fun resumableWordAt(before: CharSequence?, after: CharSequence?, slipDigits: Boolean = false): String? {
     if (before.isNullOrEmpty() || !isComposingWordChar(before.last())) return null
     if (!after.isNullOrEmpty() && continuesWordAhead(after[0])) return null
     var start = before.length
@@ -145,10 +145,13 @@ internal fun resumableWordAt(before: CharSequence?, after: CharSequence?): Strin
             // after "well-paid" resumes all of it, and the strip completes and
             // corrects the compound rather than its last half.
             c == COMPOUND_HYPHEN && start >= 2 && isComposingWordChar(before[start - 2]) -> start - 1
+            // A digit between letters, read as a number-row slip: see [slipSpan].
+            slipDigits && c.isDigit() -> start - 1
             else -> break
         }
     }
-    val run = before.subSequence(start, before.length).toString()
+    var run = before.subSequence(start, before.length).toString()
+    if (slipDigits) run = slipSpan(run, "").first
     if (run.isEmpty()) return null
     // Thai, Lao, Khmer and Burmese put no space between words, so the run is
     // a phrase or a sentence: resumed whole, the strip showed the sentence
@@ -171,6 +174,33 @@ private fun segmentStart(run: String, caret: Int, strict: Boolean): Int {
     }
     return start
 }
+
+/**
+ * The word a caret is on, as [head] (up to the caret) and [tail] (from it),
+ * with the digits it may hold as number-row slips:
+ * typed, `hel9o` composes as one word and autocorrect reads the `9` as the
+ * `o` under it, but read back out of the field the digit used to split it,
+ * so a caret put on it later offered words for `hel` or for `o` alone.
+ *
+ * Only digits with letters on both sides count, and no more than
+ * [MAX_SLIP_DIGITS] of them, the most the engine ever reads as slips: `level 2`,
+ * `4th`, `mp3` and `10am` keep their digits out of the word, the same as when
+ * the caret lands on them with slip fixing off. A digit that would sit at the
+ * caret's edge of the word is not dropped but ends the answer (an empty pair),
+ * since the caller places the word by where the caret is.
+ */
+internal fun slipSpan(head: String, tail: String): Pair<String, String> {
+    val letters = head.takeLastWhile(::isComposingWordChar) to tail.takeWhile(::isComposingWordChar)
+    var h = head.dropWhile { it.isDigit() }
+    var t = tail.dropLastWhile { it.isDigit() }
+    if (h.isEmpty() && t.firstOrNull()?.isDigit() == true) t = ""
+    if (t.isEmpty() && h.lastOrNull()?.isDigit() == true) h = ""
+    if ((h + t).count { it.isDigit() } > MAX_SLIP_DIGITS) return letters
+    return h to t
+}
+
+/** Digits a word read back out of the field may hold as slips; the engine's `EAGER_DIGIT_SLIPS`. */
+internal const val MAX_SLIP_DIGITS = 2
 
 /** The hyphen a compound is spelled with: `well-paid`, `что-то`, `e-mail`. */
 internal const val COMPOUND_HYPHEN = '-'
@@ -226,11 +256,18 @@ internal fun holdsModeWordChar(word: CharSequence, extra: String): Boolean =
  * resuming "don" exactly as it does today. This is the fallback for the caret
  * it turns down, or for an editor that refuses the composing region.
  */
-internal fun caretWordAt(before: CharSequence?, after: CharSequence?): Pair<String, String>? {
-    if (after.isNullOrEmpty() || !isComposingWordChar(after[0])) return null
-    val tail = after.toString().takeWhile { isComposingWordChar(it) }
+internal fun caretWordAt(
+    before: CharSequence?,
+    after: CharSequence?,
+    slipDigits: Boolean = false,
+): Pair<String, String>? {
+    if (after.isNullOrEmpty()) return null
+    val inWord: (Char) -> Boolean = { isComposingWordChar(it) || (slipDigits && it.isDigit()) }
+    val (head, tail) = slipSpan(
+        before?.toString()?.takeLastWhile(inWord).orEmpty(),
+        after.toString().takeWhile(inWord),
+    )
     if (tail.isEmpty()) return null
-    val head = before?.toString()?.takeLastWhile { isComposingWordChar(it) }.orEmpty()
     val run = head + tail
     if (!WordSegments.hasSegmentedScript(run)) return head to tail
     // In a script without spaces the run is several words: the one the caret

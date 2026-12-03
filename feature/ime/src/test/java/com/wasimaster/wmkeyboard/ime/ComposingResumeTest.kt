@@ -271,6 +271,32 @@ class ComposingResumeTest {
         assertEquals("कि" to "या", caretWordAt("उसने कि", "या"))
     }
 
+    // --- digits read back as number-row slips -------------------------------
+
+    @Test
+    fun `a slipped digit between letters stays in the word the caret comes back to`() {
+        assertEquals("hel9o", resumableWordAt("say hel9o", "", slipDigits = true))
+        assertEquals("y97u", resumableWordAt("y97u", null, slipDigits = true))
+        assertEquals("hel" to "9o", caretWordAt("say hel", "9o there", slipDigits = true))
+        assertEquals("hel9" to "o", caretWordAt("say hel9", "o", slipDigits = true))
+        // With slip fixing off the digit still splits it, as before.
+        assertEquals("o", resumableWordAt("say hel9o", "", slipDigits = false))
+        assertNull(caretWordAt("say hel", "9o", slipDigits = false))
+    }
+
+    @Test
+    fun `numbers keep their digits out of the word even with slips on`() {
+        assertNull(resumableWordAt("level 2", "", slipDigits = true))
+        assertNull(resumableWordAt("mp3", "", slipDigits = true))
+        assertEquals("th", resumableWordAt("4th", "", slipDigits = true))
+        assertEquals("am", resumableWordAt("10am", "", slipDigits = true))
+        assertNull(caretWordAt("level ", "2", slipDigits = true))
+        // A digit at the caret's edge of the word ends the answer.
+        assertNull(caretWordAt("say ", "9o", slipDigits = true))
+        // More digits than the engine ever reads as slips: letters only.
+        assertEquals("c", resumableWordAt("ab123c", "", slipDigits = true))
+    }
+
     // --- carrying a word across a language switch (#522) -------------------
 
     @Test

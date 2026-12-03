@@ -21760,7 +21760,10 @@ open class WMKeyboardService : InputMethodService() {
             // The word the caret is parked at the end of, or null — see
             // [resumableWordAt], which is also where "what counts as part of a
             // word" lives now that the answer is not "a letter".
-            val word = resumableWordAt(before, after.takeUnless { typingInFront })
+            // A digit between letters stays in the word where typing it would
+            // have been read as a number-row slip, so `hel9o` comes back whole.
+            val slipDigits = digitSlipsOn(state.settings) && state.correctsWords
+            val word = resumableWordAt(before, after.takeUnless { typingInFront }, slipDigits)
             if (word != null && before != null) {
                 // Mark the existing word as composing without disturbing it,
                 // then mirror it into the buffer so a keystroke extends it
@@ -21825,7 +21828,7 @@ open class WMKeyboardService : InputMethodService() {
             // moved past, a spelling the composer cannot read back. Read-only
             // too, with nothing ahead of the caret, so `word| to` still puts
             // the word on the strip instead of predicting past it (#413).
-            val touching = caretWordAt(before, after).takeUnless { typingInFront }
+            val touching = caretWordAt(before, after, slipDigits).takeUnless { typingInFront }
                 ?: word?.let { caretPart(state, it) to "" }
             if (touching != null) {
                 val (head, tail) = touching
