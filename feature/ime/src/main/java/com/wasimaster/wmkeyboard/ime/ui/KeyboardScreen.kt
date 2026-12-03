@@ -30885,6 +30885,7 @@ internal fun KeyButton(
                     setPreviewExtraStop = { previewExtraStop = it },
                     echoLanguageSwitch = languageSwitchEcho::show,
                     languageEchoTotalMs = settings.layoutBehavior.languageEchoMs,
+                    languageSwipeLoops = settings.layoutBehavior.languageSwipeLoops,
                     canDelete = canDelete,
                     canForwardDelete = canForwardDelete,
                     deleteSwipe = deleteSwipe,
@@ -34988,8 +34989,13 @@ private fun Modifier.pointerInputKey(
     setLanguagePreview: (String?) -> Unit,
     /** Keeps a just-switched-to language on screen briefly after the lift. */
     echoLanguageSwitch: (String, Long) -> Unit = { _, _ -> },
-    /** Total time a switched-to language stays up, preview included; 0 skips the echo. */
+    /**
+     * Total time a switched-to language stays up, preview included; 0 skips the
+     * echo, and the preview of a swipe too (#1698).
+     */
     languageEchoTotalMs: Int = 500,
+    /** A language swipe past either end of the ring goes on round it, with no detent (#1698). */
+    languageSwipeLoops: Boolean = true,
     canDelete: () -> Boolean,
     canForwardDelete: () -> Boolean,
     deleteSwipe: DeleteSwipeCallbacks,
@@ -35026,7 +35032,7 @@ private fun Modifier.pointerInputKey(
             hapticOnLongPress, hapticOnLongPressRelease, vibrateOnSpace, spaceCursor2d,
             spaceSwipeDownHide, textEditing, alternates, pickerIsCarousel, pickerForLongRing,
             switcherExtraStop, languageEchoTotalMs, spaceTouchpad, keyRepeat, vibrateOnRepeat, soundOnRepeat,
-            flickDistanceDp,
+            flickDistanceDp, languageSwipeLoops,
         ) {
             // The space bar's flick arms (#863), on the delete key's terms
             // (#769): an arm takes the directions it covers, and a swipe waits
@@ -35069,8 +35075,13 @@ private fun Modifier.pointerInputKey(
             // twice the slop, so a tap that rolls upward still types a space.
             val swipeUpPx = SpaceSwipeUpTouchpadDp.dp.toPx().let { if (armed) maxOf(it, flickSlopPx) else it }
             // Extra travel demanded before the language list wraps around at
-            // either end — the boundary acts like a detent, not a wall.
-            val langWrapPx = langStepPx * 2.5f
+            // either end — the boundary acts like a detent, not a wall. With
+            // the ring set to loop (#1698) the ends cost what any step does.
+            val langWrapPx = if (languageSwipeLoops) langStepPx else langStepPx * 2.5f
+            // Off on "Keep the new language on screen" hides a swipe's preview
+            // too (#1698): the spacebar shows where it landed. A hold's preview
+            // is a chooser and always shows.
+            val swipePreview = languageEchoTotalMs > 0
             // Set while a cursor drag holds the caret magnifier up, so a
             // restart of this loop mid-drag (one of the keys above changed)
             // still takes the bubble down instead of stranding it.
@@ -35606,15 +35617,17 @@ private fun Modifier.pointerInputKey(
                                     }
                                     // The movement that crossed the slop already
                                     // counts: a quick flick switches one language.
-                                    // At a list end the flick parks on the boundary
-                                    // — wrapping needs a continued drag past the
+                                    // At a list end the flick goes round to the
+                                    // other end when the ring loops (#1698), and
+                                    // otherwise parks on the boundary, wrapping
+                                    // only for a continued drag past the
                                     // langWrapPx detent below. With two languages
                                     // either direction simply toggles to the other.
                                     val dir = if (totalDx > 0) 1 else -1
-                                    val flicked = if (twoModes) {
-                                        1 - langIndex
-                                    } else {
-                                        (langIndex + dir).coerceIn(0, ring.size - 1)
+                                    val flicked = when {
+                                        twoModes -> 1 - langIndex
+                                        languageSwipeLoops -> Math.floorMod(langIndex + dir, ring.size)
+                                        else -> (langIndex + dir).coerceIn(0, ring.size - 1)
                                     }
                                     if (flicked != langIndex) {
                                         langIndex = flicked
@@ -35623,7 +35636,7 @@ private fun Modifier.pointerInputKey(
                                     runDir = dir
                                     runSwitched = true
                                     lastStepAt = change.uptimeMillis
-                                    setLanguagePreview(ring[langIndex])
+                                    if (swipePreview || holdPreviewShown) setLanguagePreview(ring[langIndex])
                                 }
                                 change.consume()
                             }
@@ -35827,7 +35840,7 @@ private fun Modifier.pointerInputKey(
                                             langIndex = 1 - langIndex
                                             runSwitched = true
                                             lastStepAt = change.uptimeMillis
-                                            setLanguagePreview(ring[langIndex])
+                                            if (swipePreview || holdPreviewShown) setLanguagePreview(ring[langIndex])
                                             onKeyPress()
                                         }
                                         // Drain the overshoot so a reversal only
@@ -35855,7 +35868,7 @@ private fun Modifier.pointerInputKey(
                                     langIndex = step.index
                                     runDir = step.dir
                                     lastStepAt = change.uptimeMillis
-                                    setLanguagePreview(ring[langIndex])
+                                    if (swipePreview || holdPreviewShown) setLanguagePreview(ring[langIndex])
                                     onKeyPress()
                                 }
                                 change.consume()

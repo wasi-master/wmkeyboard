@@ -3807,6 +3807,16 @@ internal fun TypingSpacebarSettings(
                     default = SettingsDefaults.layoutBehavior.languageEchoMs.toFloat(),
                 ) { scope.launch { repository.setLanguageEchoMs((it / 50f).roundToInt() * 50) } }
             }
+            item(level = SettingLevel.ADVANCED) {
+                // Issue #1698: past either end of the ring, on round it.
+                ToggleSetting(
+                    R.string.typing_language_swipe_loops_title,
+                    stringResource(R.string.typing_language_swipe_loops_subtitle),
+                    settings.watch { it.layoutBehavior.languageSwipeLoops },
+                    info = stringResource(R.string.typing_language_swipe_loops_info),
+                    default = SettingsDefaults.layoutBehavior.languageSwipeLoops,
+                ) { scope.launch { repository.setLanguageSwipeLoops(it) } }
+            }
         }
     }
     SettingsGroup(stringResource(R.string.typing_group_spacebar_hold_title)) {

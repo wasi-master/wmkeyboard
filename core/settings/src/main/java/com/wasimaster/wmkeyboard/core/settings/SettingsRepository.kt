@@ -11712,6 +11712,12 @@ data class LayoutBehaviorSettings(
      */
     val languageEchoMs: Int = 500,
     /**
+     * A spacebar language swipe past the last language goes on to the first,
+     * and past the first to the last, as any other step does (#1698). Off,
+     * the ends are a detent: a flick stops there and only a longer pull wraps.
+     */
+    val languageSwipeLoops: Boolean = true,
+    /**
      * Size multiplier for the small corner hint character on each key (the
      * first long-press alternate, shown when [KeyboardSettings.longPressHints]
      * is on). 1.0 keeps the default 10sp base.
@@ -14390,6 +14396,7 @@ class SettingsRepository(private val context: Context) {
         private val SPACE_HOLD_PICKER_FOR_LONG_RING = booleanPreferencesKey("space_hold_picker_for_long_ring")
         private val SWITCHER_EXTRA_STOP = stringPreferencesKey("switcher_extra_stop")
         private val LANGUAGE_ECHO_MS = intPreferencesKey("language_echo_ms")
+        private val LANGUAGE_SWIPE_LOOPS = booleanPreferencesKey("language_swipe_loops")
         private val NUMERAL_SYSTEM_BY_LANG = stringPreferencesKey("numeral_system_by_lang")
         private val NUMERAL_COMMIT_SCOPE = stringPreferencesKey("numeral_commit_scope")
         private val SHIFT_ENTER_NEWLINE = booleanPreferencesKey("shift_enter_newline")
@@ -17682,6 +17689,7 @@ class SettingsRepository(private val context: Context) {
                 ?: defaults.layoutBehavior.switcherExtraStop,
             languageEchoMs = p[LANGUAGE_ECHO_MS]?.coerceIn(LanguageEchoMsRange)
                 ?: defaults.layoutBehavior.languageEchoMs,
+            languageSwipeLoops = p[LANGUAGE_SWIPE_LOOPS] ?: defaults.layoutBehavior.languageSwipeLoops,
             numeralSystemByLang = p[NUMERAL_SYSTEM_BY_LANG]
                 ?.let { decodeNumeralSystems(it) }
                 ?: defaults.layoutBehavior.numeralSystemByLang,
@@ -27506,6 +27514,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setLanguageEchoMs(value: Int) =
         editPrefs { it[LANGUAGE_ECHO_MS] = value.coerceIn(LanguageEchoMsRange) }
+
+    suspend fun setLanguageSwipeLoops(value: Boolean) =
+        editPrefs { it[LANGUAGE_SWIPE_LOOPS] = value }
 
     suspend fun setNumeralCommitScope(value: NumeralCommitScope) =
         editPrefs { it[NUMERAL_COMMIT_SCOPE] = value.name }
