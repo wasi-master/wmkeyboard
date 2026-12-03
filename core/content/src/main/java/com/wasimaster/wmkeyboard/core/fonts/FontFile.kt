@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import com.wasimaster.wmkeyboard.content.R
 import java.io.File
 import java.io.InputStream
+import java.security.MessageDigest
 
 /**
  * The outcome of reading a font file.
@@ -14,7 +15,12 @@ import java.io.InputStream
  * user who changes the app language sees the new wording.
  */
 sealed interface FontImportResult {
-    data class Imported(val font: InstalledFont) : FontImportResult
+    /**
+     * [font] is in the store. [alreadyInstalled] when the file was byte for
+     * byte one already imported (#1677): [font] is that one, and nothing new
+     * was written, so a screen can say so rather than announce a new font.
+     */
+    data class Imported(val font: InstalledFont, val alreadyInstalled: Boolean = false) : FontImportResult
 
     /** Not a font at all, or a format Android's text stack can't load. */
     data class NotAFont(@StringRes val messageRes: Int) : FontImportResult
@@ -71,8 +77,9 @@ object FontFile {
     }
 
     /**
-     * Reads [input] in as a font named [name], registering it under a fresh id
-     * so importing the same file twice can never collide with itself.
+     * Reads [input] in as a font named [name], registering it under a fresh id,
+     * unless the very same file is already installed: then that font comes
+     * back, marked [FontImportResult.Imported.alreadyInstalled].
      */
     fun import(
         input: InputStream,
@@ -85,6 +92,13 @@ object FontFile {
         now: Long = System.currentTimeMillis(),
         loader: (File) -> Boolean = PLATFORM_LOADER,
         readVariations: (File) -> FontVariations? = FontAxesReader::read,
+        /**
+         * Hand back an installed font that is the same file instead of adding
+         * a copy (#1677). For the user's own imports only: an addon or a
+         * layout owns the fonts it brings and deletes them with itself, which
+         * must never take a font the user imported with it.
+         */
+        reuseSame: Boolean = false,
     ): FontImportResult {
         if (store.fonts().size >= FontStore.MAX_FONTS) return FontImportResult.TooManyFonts
         val staging = store.stagingDir()
@@ -116,6 +130,10 @@ object FontFile {
             if (!loader(staged)) {
                 return FontImportResult.NotAFont(R.string.core_content_font_error_load)
             }
+
+            // The same file imported again is the font already here (#1677),
+            // not a second copy of it under a "(2)" name.
+            if (reuseSame) store.sameFileAs(staged, emoji)?.let { return FontImportResult.Imported(it, alreadyInstalled = true) }
 
             // Read now, from the staged copy, so the picker knows whether to
             // offer the axes the moment the font lands.
@@ -149,6 +167,32 @@ object FontFile {
         } finally {
             staging.deleteRecursively()
         }
+    }
+
+    /**
+     * The installed font of the same kind ([emoji] or text) whose file is
+     * byte for byte [file], or null. Sizes first, so a store of fonts that all
+     * differ in length hashes nothing; SHA-256 only for those that match.
+     */
+    private fun FontStore.sameFileAs(file: File, emoji: Boolean): InstalledFont? {
+        val length = file.length()
+        val candidates = fonts().filter { it.emoji == emoji && existingFileFor(it.id)?.length() == length }
+        if (candidates.isEmpty()) return null
+        val digest = sha256(file)
+        return candidates.firstOrNull { font -> existingFileFor(font.id)?.let { sha256(it) }?.contentEquals(digest) == true }
+    }
+
+    private fun sha256(file: File): ByteArray {
+        val md = MessageDigest.getInstance("SHA-256")
+        file.inputStream().buffered().use { input ->
+            val buffer = ByteArray(64 * 1024)
+            while (true) {
+                val read = input.read(buffer)
+                if (read <= 0) break
+                md.update(buffer, 0, read)
+            }
+        }
+        return md.digest()
     }
 
     /**

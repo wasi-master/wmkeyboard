@@ -7833,21 +7833,27 @@ internal fun ThemeFontPickerDialog(
         scope.launch {
             var picked: String? = null
             var failure: FontImportResult? = null
+            var already: String? = null
             for (uri in uris) {
                 val result = withContext(Dispatchers.IO) {
                     runCatching {
                         context.contentResolver.requireInputStream(uri).use {
-                            FontFile.import(it, FontStore.get(context), name = fontFileLabel(context, uri))
+                            FontFile.import(it, FontStore.get(context), name = fontFileLabel(context, uri), reuseSame = true)
                         }
                     }.getOrElse { FontImportResult.Failed(ContentR.string.core_content_font_error_read) }
                 }
                 if (result is FontImportResult.Imported) {
                     picked = FontStore.fontIdFor(result.font.id)
+                    if (result.alreadyInstalled) already = result.font.name
                 } else if (failure == null) {
                     failure = result
                 }
                 // The library is full: the files after this one would only say so again.
                 if (result == FontImportResult.TooManyFonts) break
+            }
+            // The same file again is the font already listed (#1677).
+            if (failure == null && already != null) {
+                Toast.makeText(context, context.getString(R.string.fonts_import_already_message, already), Toast.LENGTH_LONG).show()
             }
             when (val result = failure) {
                 null, is FontImportResult.Imported -> Unit

@@ -178,7 +178,7 @@ internal fun FontPickerScreen(
                 withContext(Dispatchers.IO) {
                     runCatching {
                         context.contentResolver.requireInputStream(uri).use {
-                            FontFile.import(it, fontStore, name = fontFileLabel(context, uri))
+                            FontFile.import(it, fontStore, name = fontFileLabel(context, uri), reuseSame = true)
                         }
                     }.getOrElse {
                         FontImportResult.Failed(ContentR.string.core_content_font_error_read)
@@ -186,7 +186,13 @@ internal fun FontPickerScreen(
                 }
             }
             when (result) {
-                is FontImportResult.Imported -> apply(FontStore.fontIdFor(result.font.id))
+                is FontImportResult.Imported -> {
+                    apply(FontStore.fontIdFor(result.font.id))
+                    // The same file again is the font already listed (#1677).
+                    if (result.alreadyInstalled) {
+                        fontMessage = FontMessage(R.string.fonts_import_already_message, args = listOf(result.font.name))
+                    }
+                }
                 is FontImportResult.NotAFont -> fontMessage = FontMessage(result.messageRes)
                 FontImportResult.TooManyFonts -> fontMessage = FontMessage(
                     pluralsRes = R.plurals.fonts_import_limit_message,

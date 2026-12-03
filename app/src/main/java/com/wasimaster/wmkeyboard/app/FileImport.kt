@@ -1958,14 +1958,17 @@ private fun fontProposal(
             val result = withContext(Dispatchers.IO) {
                 runCatching {
                     context.contentResolver.requireInputStream(uri).use {
-                        FontFile.import(it, FontStore.get(context), name = name, emoji = emoji)
+                        FontFile.import(it, FontStore.get(context), name = name, emoji = emoji, reuseSame = true)
                     }
                 }.getOrElse { FontImportResult.Failed(ContentR.string.core_content_font_error_read) }
             }
             when (result) {
                 is FontImportResult.Imported -> {
                     if (emoji) repository.setInstalledEmojiFont(result.font.id)
-                    context.getString(R.string.import_done_name, result.font.name)
+                    context.getString(
+                        if (result.alreadyInstalled) R.string.fonts_import_already_message else R.string.import_done_name,
+                        result.font.name,
+                    )
                 }
                 is FontImportResult.NotAFont -> context.getString(result.messageRes)
                 FontImportResult.TooManyFonts -> context.resources.getQuantityString(
@@ -3157,7 +3160,7 @@ private fun installConvertedFont(font: ConvertedFont?, store: FontStore): String
     if (font == null) return null
     val result = runCatching {
         font.bytes.inputStream().use { input ->
-            FontFile.import(input = input, store = store, name = font.name)
+            FontFile.import(input = input, store = store, name = font.name, reuseSame = true)
         }
     }.getOrNull()
     return (result as? FontImportResult.Imported)?.font?.id?.let(FontStore::fontIdFor)

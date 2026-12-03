@@ -42,6 +42,8 @@
         <item quantity="one">You have <xliff:g id="limit" example="50">%1$d</xliff:g> font already. Delete it first.</item>
         <item quantity="other">You have <xliff:g id="limit" example="50">%1$d</xliff:g> fonts already. Delete one first.</item>
     </plurals>
+    <!-- Shown when a picked file is the very same file as a font already in the list (#1677); that font is used instead. %1$s is its name. -->
+    <string name="fonts_import_already_message">You already have this font, as <xliff:g id="font" example="Inter">%1$s</xliff:g>, so it wasn\'t added again.</string>
 
     <!-- ==================================================================== -->
     <!-- Tools: the name of a tool on its own settings screen. The keyboard    -->

@@ -798,7 +798,7 @@ private fun rememberEmojiFontImport(repository: SettingsRepository): () -> Unit 
                 val result = withContext(Dispatchers.IO) {
                     runCatching {
                         context.contentResolver.requireInputStream(uri).use {
-                            FontFile.import(it, store, name = fontFileLabel(context, uri), emoji = true)
+                            FontFile.import(it, store, name = fontFileLabel(context, uri), emoji = true, reuseSame = true)
                         }
                     }.getOrElse {
                         FontImportResult.Failed(ContentR.string.core_content_font_error_read)
@@ -807,7 +807,17 @@ private fun rememberEmojiFontImport(repository: SettingsRepository): () -> Unit 
                 when (result) {
                     // Selected straight away: importing a face and then having to
                     // find it in the list to use it is one step too many.
-                    is FontImportResult.Imported -> repository.setInstalledEmojiFont(result.font.id)
+                    is FontImportResult.Imported -> {
+                        repository.setInstalledEmojiFont(result.font.id)
+                        // The same file again is the font already listed (#1677).
+                        if (result.alreadyInstalled) {
+                            android.widget.Toast.makeText(
+                                context,
+                                context.getString(R.string.fonts_import_already_message, result.font.name),
+                                android.widget.Toast.LENGTH_LONG,
+                            ).show()
+                        }
+                    }
                     is FontImportResult.NotAFont -> importError = context.getString(result.messageRes)
                     FontImportResult.TooManyFonts -> importError = context.resources.getQuantityString(
                         R.plurals.fonts_import_limit_message,
