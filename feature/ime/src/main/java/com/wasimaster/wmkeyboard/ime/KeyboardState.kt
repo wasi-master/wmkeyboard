@@ -1668,6 +1668,8 @@ sealed interface SizingAction {
         val fullWidthBars: Boolean? = null,
         /** The toolbar handle (#1261): the bar's height apart from the keys'. */
         val toolbarHeightDp: Int? = null,
+        /** The custom theme whose own layout holds some of these sizes (#1690). */
+        val themeId: String? = null,
     ) : SizingAction
 
     /** Leave the inline resize tool without persisting anything. */

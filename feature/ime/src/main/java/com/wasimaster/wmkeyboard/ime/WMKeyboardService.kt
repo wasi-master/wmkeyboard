@@ -8567,6 +8567,7 @@ open class WMKeyboardService : InputMethodService() {
                         sidePadRightScale = action.sidePadRightScale,
                         fullWidthBars = action.fullWidthBars,
                         toolbarHeightDp = action.toolbarHeightDp,
+                        themeId = action.themeId,
                     )
                 }
                 _uiState.update { it.copy(resize = false) }

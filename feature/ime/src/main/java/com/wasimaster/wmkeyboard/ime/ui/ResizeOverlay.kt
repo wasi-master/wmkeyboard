@@ -68,6 +68,9 @@ import com.wasimaster.wmkeyboard.core.settings.ScreenVariant
 import com.wasimaster.wmkeyboard.core.settings.SettingsRepository
 import com.wasimaster.wmkeyboard.core.settings.SidePadScaleRange
 import com.wasimaster.wmkeyboard.core.settings.ToolbarHeightRange
+import com.wasimaster.wmkeyboard.core.settings.sizePins
+import com.wasimaster.wmkeyboard.core.theme.ThemeSpec
+import com.wasimaster.wmkeyboard.core.theme.findThemeFamily
 import com.wasimaster.wmkeyboard.ime.KeyboardUiState
 import com.wasimaster.wmkeyboard.ime.R
 import com.wasimaster.wmkeyboard.ime.SizingAction
@@ -254,6 +257,8 @@ internal fun resizeCommitAction(
     variant: ScreenVariant,
     entry: ResizeValues,
     result: ResizeValues?,
+    /** [resizeSizeTheme]'s answer: where the sizes its layout holds are written. */
+    themeId: String? = null,
 ): SizingAction = if (result == null) {
     SizingAction.ResizeCancel
 } else {
@@ -266,6 +271,34 @@ internal fun resizeCommitAction(
         sidePadRightScale = result.sidePadRight.takeIf { it != entry.sidePadRight },
         fullWidthBars = result.fullWidthBars.takeIf { it != entry.fullWidthBars },
         toolbarHeightDp = result.toolbarHeightDp.takeIf { it != entry.toolbarHeightDp },
+        themeId = themeId,
+    )
+}
+
+/**
+ * The custom theme whose own layout holds some of the tool's sizes on this
+ * screen (#1690), or null. Only the upright board: a screen shape of its own
+ * keeps its sizes in its own override, which beats the theme already. Only a
+ * theme in the custom store, the one kind Done can write to.
+ */
+internal fun ThemeSpec?.resizeSizeTheme(variant: ScreenVariant, customThemes: List<ThemeSpec>): ThemeSpec? =
+    this?.takeIf { spec ->
+        !variant.isOverride && spec.sizePins().any && customThemes.findThemeFamily(spec.id) != null
+    }
+
+/**
+ * [this] with the sizes [theme]'s layout holds in place of the stored ones,
+ * so the tool opens on what the board shows and a first drag starts there
+ * rather than jumping to settings the theme was covering (#1690).
+ */
+internal fun ResizeValues.heldBy(theme: ThemeSpec?): ResizeValues {
+    if (theme == null) return this
+    val pins = theme.sizePins()
+    return copy(
+        keyHeightDp = theme.keyHeightDp?.takeIf { pins.keyHeight } ?: keyHeightDp,
+        numberRowHeightDp = theme.numberRowHeightDp?.takeIf { pins.numberRow } ?: numberRowHeightDp,
+        sidePadLeft = (theme.sidePadLeftScale ?: theme.sidePadScale)?.takeIf { pins.sidePadLeft } ?: sidePadLeft,
+        sidePadRight = (theme.sidePadRightScale ?: theme.sidePadScale)?.takeIf { pins.sidePadRight } ?: sidePadRight,
     )
 }
 

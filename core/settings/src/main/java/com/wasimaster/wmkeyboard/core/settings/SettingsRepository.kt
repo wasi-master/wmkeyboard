@@ -22845,7 +22845,57 @@ class SettingsRepository(private val context: Context) {
         fullWidthBars: Boolean? = null,
         /** The resize tool's toolbar handle (#1261). */
         toolbarHeightDp: Int? = null,
+        /**
+         * The custom theme on the board (#1690). On the upright board the sizes
+         * its own layout holds go into it rather than the settings, which it
+         * would go on covering; see [ThemeSizePins].
+         */
+        themeId: String? = null,
     ) = editPrefs { prefs ->
+        val pins = themeId?.takeUnless { variant.isOverride }?.let { id ->
+            val themes = prefs[CUSTOM_THEMES]?.let { ThemeCodec.decodeList(it) }.orEmpty()
+            val family = themes.findThemeFamily(id) ?: return@let null
+            val member = family.selfAndVariants().find { it.id == id } ?: return@let null
+            val held = member.sizePins().takeIf { it.any } ?: return@let null
+            val next = family.replacingMember(id) {
+                it.withResizedSizes(
+                    keyHeightDp = keyHeightDp?.coerceIn(KEY_HEIGHT_MIN_DP, KEY_HEIGHT_MAX_DP),
+                    numberRowHeightDp = numberRowHeightDp?.coerceIn(KEY_HEIGHT_MIN_DP, KEY_HEIGHT_MAX_DP),
+                    sidePadLeftScale = sidePadLeftScale?.coerceIn(SidePadScaleRange.start, SidePadScaleRange.endInclusive),
+                    sidePadRightScale = sidePadRightScale?.coerceIn(SidePadScaleRange.start, SidePadScaleRange.endInclusive),
+                    toolbarHeightDp = toolbarHeightDp?.coerceIn(ToolbarHeightRange),
+                )
+            }
+            if (next != family) {
+                prefs[CUSTOM_THEMES] = ThemeCodec.encodeList(themes.filter { it.id != family.id } + next)
+            }
+            held
+        } ?: ThemeSizePins()
+        writeResizeSizes(
+            prefs = prefs,
+            variant = variant,
+            keyHeightDp = keyHeightDp.takeUnless { pins.keyHeight },
+            numberRowHeightDp = numberRowHeightDp.takeUnless { pins.numberRow },
+            bottomPaddingDp = bottomPaddingDp,
+            sidePadLeftScale = sidePadLeftScale.takeUnless { pins.sidePadLeft },
+            sidePadRightScale = sidePadRightScale.takeUnless { pins.sidePadRight },
+            fullWidthBars = fullWidthBars,
+            toolbarHeightDp = toolbarHeightDp.takeUnless { pins.toolbar },
+        )
+    }
+
+    /** [setVariantSizing]'s settings half, the sizes no theme holds. */
+    private fun writeResizeSizes(
+        prefs: MutablePreferences,
+        variant: ScreenVariant,
+        keyHeightDp: Int?,
+        numberRowHeightDp: Int?,
+        bottomPaddingDp: Int?,
+        sidePadLeftScale: Float?,
+        sidePadRightScale: Float?,
+        fullWidthBars: Boolean?,
+        toolbarHeightDp: Int?,
+    ) {
         toolbarHeightDp?.let {
             prefs[if (variant.isOverride) variantToolbarHeightKey(variant) else TOOLBAR_HEIGHT] = it.coerceIn(ToolbarHeightRange)
         }

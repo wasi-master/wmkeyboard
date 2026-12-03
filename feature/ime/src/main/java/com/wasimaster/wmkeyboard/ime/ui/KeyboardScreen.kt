@@ -2381,9 +2381,12 @@ private fun KeyboardScreenFrame(
     val state = remember(rawState, shown) { rawState.withSettings(shown) }
     val autoBottomPadding = autoBottomPaddingDp(gestureBarAtBottom())
     val resizeSession = if (!rawState.resize) null else {
-        remember(rawState.settings, variant, resizePreview, autoBottomPadding) {
+        remember(rawState.settings, variant, resizePreview, autoBottomPadding, activeSpec) {
             val values = rawState.settings.sizingValuesFor(variant)
             val scale = values.keyboardScale ?: 1f
+            // A custom theme's own layout holding sizes upright (#1690): the
+            // tool starts from them and Done writes them back into the theme.
+            val sizeTheme = activeSpec.resizeSizeTheme(variant, rawState.settings.customThemes)
             val entry = ResizeValues(
                 keyHeightDp = values.keyHeightDp ?: rawState.settings.keyHeightDp,
                 numberRowHeightDp = values.numberRowHeightDp
@@ -2399,7 +2402,7 @@ private fun KeyboardScreenFrame(
                 // The height the bar is drawn at, theme and screen shape folded
                 // in, so the first drag starts from what is on screen (#1261).
                 toolbarHeightDp = settings.toolbarHeightDp,
-            )
+            ).heldBy(sizeTheme)
             // How much taller the keyboard could get from here: the frame
             // reserves this on entry so nothing under the finger moves during
             // a drag (see ResizeSession.headroomDp).
@@ -2444,12 +2447,13 @@ private fun KeyboardScreenFrame(
                 headroomDp = headroomDp,
                 preview = resizePreview,
                 onCommit = { result ->
-                    onSizingAction(resizeCommitAction(variant, entry, result))
+                    onSizingAction(resizeCommitAction(variant, entry, result, sizeTheme?.id))
                 },
                 onDefaults = { onSizingAction(SizingAction.ResizeDefaults(variant)) },
                 // A theme's own toolbar height wins over the portrait value,
-                // so a drag there would be stored and never seen.
-                toolbarResizable = activeSpec?.toolbarHeightDp == null || variant.isOverride,
+                // so a drag there would be stored and never seen, unless Done
+                // can write it into the theme itself.
+                toolbarResizable = activeSpec?.toolbarHeightDp == null || variant.isOverride || sizeTheme != null,
                 barRows = barRows,
             )
         }

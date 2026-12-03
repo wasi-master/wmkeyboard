@@ -284,3 +284,53 @@ fun KeyboardSettings.themePins(sharedPanels: List<PanelLayoutSpec>): List<ThemeP
 fun KeyboardSettings.withNumberRowFollowingKeys(): KeyboardSettings =
     if (!layoutBehavior.numberRowFollowsKeys || numberRowHeightDp == keyHeightDp) this
     else copy(numberRowHeightDp = keyHeightDp)
+
+/**
+ * Which of the resize tool's sizes a theme's own layout holds (#1690). On the
+ * upright board [applyThemeOverrides] lays these over the stored settings, so
+ * a size the tool wrote to the settings came back as the theme's the moment
+ * Done closed it: they are written into the theme instead.
+ *
+ * A number row at 0 ("same as the keys") is not held: it follows whatever key
+ * height wins, which the stored number is no part of.
+ */
+data class ThemeSizePins(
+    val keyHeight: Boolean = false,
+    val numberRow: Boolean = false,
+    val sidePadLeft: Boolean = false,
+    val sidePadRight: Boolean = false,
+    val toolbar: Boolean = false,
+) {
+    val any: Boolean get() = keyHeight || numberRow || sidePadLeft || sidePadRight || toolbar
+}
+
+fun ThemeSpec.sizePins(): ThemeSizePins = ThemeSizePins(
+    keyHeight = keyHeightDp != null,
+    numberRow = (numberRowHeightDp ?: 0) > 0,
+    sidePadLeft = sidePadLeftScale != null || sidePadScale != null,
+    sidePadRight = sidePadRightScale != null || sidePadScale != null,
+    toolbar = toolbarHeightDp != null,
+)
+
+/**
+ * The theme with the resize tool's sizes in place of the ones it holds
+ * ([sizePins]); a null size, or one the theme leaves to the settings, keeps
+ * what the theme has. An edge pad lands on its own field, which beats the
+ * legacy both-sides one standing in for the other edge.
+ */
+fun ThemeSpec.withResizedSizes(
+    keyHeightDp: Int?,
+    numberRowHeightDp: Int?,
+    sidePadLeftScale: Float?,
+    sidePadRightScale: Float?,
+    toolbarHeightDp: Int?,
+): ThemeSpec {
+    val pins = sizePins()
+    return copy(
+        keyHeightDp = keyHeightDp?.takeIf { pins.keyHeight } ?: this.keyHeightDp,
+        numberRowHeightDp = numberRowHeightDp?.takeIf { pins.numberRow } ?: this.numberRowHeightDp,
+        sidePadLeftScale = sidePadLeftScale?.takeIf { pins.sidePadLeft } ?: this.sidePadLeftScale,
+        sidePadRightScale = sidePadRightScale?.takeIf { pins.sidePadRight } ?: this.sidePadRightScale,
+        toolbarHeightDp = toolbarHeightDp?.takeIf { pins.toolbar } ?: this.toolbarHeightDp,
+    )
+}
