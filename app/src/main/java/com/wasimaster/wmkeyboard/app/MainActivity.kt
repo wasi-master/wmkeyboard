@@ -4444,14 +4444,18 @@ internal fun SettingsGroup(
     // answer than the section around them.
     HighlightableRow(title, highlightKey, coarse = true, revealedAt = groupRevealedAt) {
         if (foldId != null && title != null) {
+            // Opening one can close others above it (#1678): see FoldAnchor.
+            val anchor = rememberFoldAnchor()
             FoldHeader(
                 title,
                 count = shown,
                 open = open,
                 info = info,
                 summary = if (open) null else foldSummary?.invoke(),
+                modifier = anchor.modifier,
             ) {
                 depthReveal?.letGo(foldId)
+                if (!open) anchor.arm()
                 if (closedId != null) folds?.toggle(closedId, open) else folds?.setOpen(foldId, route, !open)
             }
         } else if (title != null) {
@@ -4602,13 +4606,14 @@ private fun FoldHeader(
     open: Boolean,
     info: String? = null,
     summary: String? = null,
+    modifier: Modifier = Modifier,
     onToggle: () -> Unit,
 ) {
     val numberFormat = stringResource(R.string.values_number)
     val hold = rememberRowHold()
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .settingLinkHold(hold)
             .clickable(onClick = onToggle)
