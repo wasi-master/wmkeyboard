@@ -211,6 +211,7 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.TextIncrease
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Thermostat
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Timer
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.TimerOff
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.ToggleOn
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.TouchApp
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Translate
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.TravelExplore
@@ -476,6 +477,7 @@ object BuiltinIcons {
         "Thermostat" to { Icons.Outlined.Thermostat },
         "Timer" to { Icons.Outlined.Timer },
         "TimerOff" to { Icons.Outlined.TimerOff },
+        "ToggleOn" to { Icons.Outlined.ToggleOn },
         "ToolsLevel" to { SymbolIcons.ToolsLevel },
         "TouchApp" to { Icons.Outlined.TouchApp },
         "TrackpadInput" to { SymbolIcons.TrackpadInput },

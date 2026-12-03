@@ -48188,10 +48188,15 @@ open class WMKeyboardService : InputMethodService() {
         serviceScope.launch { settingsRepository.rememberPunctuationPick(shown, picked) }
     }
 
-    // The KeyboardSettings copy kept out of onAlternatePicked, whose frame it
-    // took past the nterp limit.
+    // The copies kept out of onAlternatePicked, whose frame they took past the
+    // nterp limit; one wide copy per function, or each still is.
     private fun withPunctuationPicks(state: KeyboardUiState, picks: Map<String, String>): KeyboardUiState =
-        state.copy(settings = state.settings.copy(popup = state.settings.popup.copy(punctuationPicks = picks)))
+        state.copy(settings = settingsWithPopup(state.settings, state.settings.popup.copy(punctuationPicks = picks)))
+
+    private fun settingsWithPopup(
+        settings: KeyboardSettings,
+        popup: com.wasimaster.wmkeyboard.core.settings.KeyPopupSettings,
+    ): KeyboardSettings = settings.copy(popup = popup)
 
     private fun onIncognitoBadge() {
         if (_uiState.value.fieldIncognito) {
