@@ -1195,6 +1195,8 @@ object SelectionMacros {
      */
     fun stripTrackers(url: String, links: LinkCleaning): String? {
         val trimmed = url.trim()
+        // A site the user leaves alone (#1470) keeps its link as written.
+        if (leftAlone(hostOf(trimmed), links.extra)) return null
         var link = trimmed
         // A wrapper can wrap another (an Outlook safe link round a Google
         // one), so unwrap until the link stands on its own, a few times at most.
@@ -1234,9 +1236,10 @@ object SelectionMacros {
         }
         val fragment = if (fragmentStart < 0) "" else url.substring(fragmentStart)
         val parts = query.split('&')
+        val host = hostOf(url)
         val kept = parts.filter { part ->
             val name = part.substringBefore('=').lowercase()
-            name.isNotEmpty() && !isTracker(name, extra, sites) && name !in brave && !(strict && !strictKeeps(name, sites))
+            name.isNotEmpty() && !isTracker(name, extra, sites, host) && name !in brave && !(strict && !strictKeeps(name, sites))
         }
         // Empty pieces (`a=1&&b=2`, a trailing `?`) go too, but on their own
         // they are not trackers and do not make a link worth offering to clean.
@@ -1271,11 +1274,12 @@ object SelectionMacros {
         val parts = UrlParts.of(url)
         val pairs = parts.fragment?.split('&') ?: return null
         if (!pairs.all { isPlainPair(it) }) return null
+        val host = parts.host.removePrefix("www.")
         val kept = pairs.filter { pair ->
             val name = pair.substringBefore('=').lowercase()
             if (isGlobalTracker(name) || name in brave || sites.any { name in it.fragmentParams }) return@filter false
             if (mayBeSecret(name)) return null
-            if (isOwnTracker(name, extra)) return@filter false
+            if (isOwnTracker(name, extra, host)) return@filter false
             if (pair.length - name.length - 1 > MAX_FRAGMENT_SETTING) return null
             true
         }
@@ -1402,27 +1406,50 @@ object SelectionMacros {
     /**
      * Whether the query parameter [name] (lower case) is a tracker: one of the
      * built-in names or families, one a matching site rule names, or one of
-     * the user's own [extra] names (#665). An extra name ending in `*` is a
-     * family: `abc_*` takes every parameter starting `abc_`.
+     * the user's own [extra] names (#665) not left on [host]. An extra name
+     * ending in `*` is a family: `abc_*` takes every parameter starting `abc_`.
      */
-    private fun isTracker(name: String, extra: Collection<String>, sites: List<SiteRule>): Boolean =
-        isGlobalTracker(name) || sites.any { it.takes(name) } || isOwnTracker(name, extra)
+    private fun isTracker(name: String, extra: Collection<String>, sites: List<SiteRule>, host: String): Boolean =
+        isGlobalTracker(name) || sites.any { it.takes(name) } || isOwnTracker(name, extra, host)
 
     private fun isGlobalTracker(name: String): Boolean =
         TRACKING_PREFIXES.any { name.startsWith(it) } || name in TRACKING_PARAMS
 
-    private fun isOwnTracker(name: String, extra: Collection<String>): Boolean {
+    private fun isOwnTracker(name: String, extra: Collection<String>, host: String): Boolean {
         for (raw in extra) {
-            val entry = raw.trim().lowercase()
-            if (entry.isEmpty()) continue
-            if (entry.endsWith('*')) {
-                if (entry.length > 1 && name.startsWith(entry.dropLast(1))) return true
-            } else if (name == entry) {
-                return true
-            }
+            val entry = ownTracker(raw)
+            val own = entry.name
+            if (own.isEmpty()) continue
+            val matches = if (own.endsWith('*')) own.length > 1 && name.startsWith(own.dropLast(1)) else name == own
+            if (matches && entry.keptOn.none { hostMatches(host, it) }) return true
         }
         return false
     }
+
+    /**
+     * One line of the user's own tracking parameters: a [name] (a family when
+     * it ends in `*`) and the sites it stays on (#1470), each written
+     * `!site.com` after it, as in `s !wordpress.com`, where `s` is the
+     * search. A line of sites alone, `!example.com`, has no name and leaves
+     * those sites' links exactly as they are. A site takes its subdomains.
+     */
+    private class OwnTracker(val name: String, val keptOn: List<String>)
+
+    private fun ownTracker(raw: String): OwnTracker {
+        val words = raw.trim().lowercase().split(' ', '\t', ',').filter { it.isNotEmpty() }
+        val name = words.firstOrNull()?.takeIf { !it.startsWith('!') }.orEmpty()
+        val sites = words.filter { it.startsWith('!') }.mapNotNull { exceptionSite(it.drop(1)) }
+        return OwnTracker(name, sites)
+    }
+
+    /** `!https://www.site.com/page` as the site it names, `site.com`; null for nothing. */
+    private fun exceptionSite(written: String): String? =
+        written.substringAfter("://").substringBefore('/').removePrefix("*.").removePrefix("www.")
+            .takeIf { it.isNotEmpty() }
+
+    /** Whether the user's [extra] leaves every link on [host] as it is ([ownTracker]). */
+    private fun leftAlone(host: String, extra: Collection<String>): Boolean = host.isNotEmpty() &&
+        extra.any { raw -> ownTracker(raw).let { it.name.isEmpty() && it.keptOn.any { site -> hostMatches(host, site) } } }
 
     /**
      * [text] with the trackers taken off every link in it, or null when no

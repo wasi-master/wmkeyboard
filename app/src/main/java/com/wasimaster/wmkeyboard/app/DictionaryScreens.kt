@@ -2320,10 +2320,7 @@ internal fun CopyRuleSettings(repository: SettingsRepository, settings: LiveSett
             confirmButton = {
                 TextButton(
                     onClick = {
-                        val names = input.split('\n', ',', ' ')
-                            .map { it.trim().removePrefix("?").removePrefix("&").substringBefore('=') }
-                            .filter { it.isNotEmpty() }
-                            .distinct()
+                        val names = LinkCleaning.parseExtra(input)
                         scope.launch { repository.setClipboardExtraTrackers(names) }
                         editingTrackers = false
                     },

@@ -436,6 +436,30 @@ class SelectionMacrosTest {
     }
 
     @Test
+    fun `the user's own names skip the sites written after them (#1470)`() {
+        val own = listOf("s !wordpress.com !example.org", "ref_*")
+        assertEquals("https://blog.net/a/", SelectionMacros.stripTrackers("https://blog.net/a/?s=x", own))
+        assertNull(SelectionMacros.stripTrackers("https://www.example.org/?s=lamp", own))
+        assertNull(SelectionMacros.stripTrackers("https://news.wordpress.com/?s=lamp", own))
+        assertEquals(
+            "https://example.org/?s=lamp",
+            SelectionMacros.stripTrackers("https://example.org/?s=lamp&ref_id=2", own),
+        )
+        // A line of sites alone leaves those sites' links as they are.
+        val alone = listOf("!example.com")
+        assertNull(SelectionMacros.stripTrackers("https://shop.example.com/p?utm_source=n", alone))
+        assertEquals("https://x.com/a", SelectionMacros.stripTrackers("https://x.com/a?utm_source=n", alone))
+    }
+
+    @Test
+    fun `the own names editor keeps a name's sites on its line (#1470)`() {
+        assertEquals(
+            listOf("s !wordpress.com !example.org", "utm_x", "zz", "!example.com"),
+            LinkCleaning.parseExtra("s !wordpress.com  !example.org\n?utm_x=1 &zz\n!example.com\n\n!"),
+        )
+    }
+
+    @Test
     fun `remove trackers unwraps redirects and knows what each site adds`() {
         assertEquals(
             "https://example.com/a?id=1",

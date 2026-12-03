@@ -80,7 +80,33 @@ enum class LinkRewrite {
 data class LinkCleaning(
     val extra: Collection<String> = emptyList(),
     val rewrites: Set<LinkRewrite> = emptySet(),
-)
+) {
+    companion object {
+        /**
+         * What the user typed into Your own tracking parameters, as the lines
+         * [extra] keeps: each name on a line of its own, without a `?`, `&` or
+         * `=value` pasted with it, and the `!site.com` words after a name kept
+         * on its line, as the sites it stays on (#1470). Sites with no name
+         * before them on their line make a line of their own, which leaves
+         * those sites alone.
+         */
+        fun parseExtra(input: String): List<String> {
+            val lines = mutableListOf<MutableList<String>>()
+            for (line in input.split('\n', ',')) {
+                var current: MutableList<String>? = null
+                for (word in line.split(' ', '\t', '\r')) {
+                    if (word.startsWith('!')) {
+                        if (word.length > 1) (current ?: mutableListOf<String>().also { current = it; lines.add(it) }).add(word)
+                    } else {
+                        val name = word.removePrefix("?").removePrefix("&").substringBefore('=')
+                        if (name.isNotEmpty()) current = mutableListOf(name).also { lines.add(it) }
+                    }
+                }
+            }
+            return lines.map { it.joinToString(" ") }.distinct()
+        }
+    }
+}
 
 /**
  * A link cut into its pieces as written, so a rewrite can change one and put
