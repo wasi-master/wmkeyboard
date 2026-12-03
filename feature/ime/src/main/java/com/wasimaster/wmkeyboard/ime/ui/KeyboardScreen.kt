@@ -1379,6 +1379,19 @@ private fun Key.withEnterHoldFor(state: KeyboardUiState): Key {
 }
 
 /**
+ * The address endings an address or email box hangs on this period key
+ * ([endings]): none on a key that keeps its popup to itself and lists an
+ * ending of its own (#1430). So `.com` in the popup, with **Only this key's
+ * own entries** on, gives an address bar `.com` and no `www.` or `https://`.
+ */
+private fun Key.addressEndings(endings: List<String>): List<String> =
+    if (holdAsLaidOut && longPress.any(::isAddressEnding)) emptyList() else endings
+
+/** `.com`, `www.`, `https://`: what the address boxes add to the period key. */
+private fun isAddressEnding(entry: String): Boolean =
+    (entry.length > 1 && entry[0] == '.' && entry[1].isLetter()) || entry == "www." || entry.endsWith("://")
+
+/**
  * What a screen reader says for one key, before it is worded.
  *
  * Held as a resource id rather than as finished text so that [keyVisual] stays
@@ -28715,7 +28728,7 @@ internal fun currentLayout(state: KeyboardUiState): KeyboardLayout {
                     flickReturn = emptyMap(),
                 )
                 domainAlternates.isNotEmpty() && role == KeyRole.Period ->
-                    key.copy(longPress = domainAlternates + key.longPress)
+                    key.copy(longPress = rowKey.addressEndings(domainAlternates) + key.longPress)
                 commaAsEmoji && role == KeyRole.Comma -> key.asEmojiKey()
                 globeAsEmoji && key.action == KeyAction.LanguageSwitch ->
                     key.asGlobeReplacement(state.settings.layoutBehavior.globeTool)
