@@ -17,6 +17,29 @@ package com.wasimaster.wmkeyboard.ime
 internal object DeleteLines {
 
     /**
+     * How many lines a finger out on a delete-line arm asks for (#1684): the
+     * first as the arm is reached, at [slopPx] from the down, and one more
+     * for each further [stepPx] of [travelPx] along the arm. Coming back
+     * gives them back, down to the first. A timer used to add them instead,
+     * a line every half second or so whatever the finger did, so the swipe
+     * sat on one line for a beat and then ran on past the one it was after.
+     */
+    fun linesForTravel(travelPx: Float, slopPx: Float, stepPx: Float): Int {
+        if (stepPx <= 0f) return 1
+        return 1 + ((travelPx - slopPx) / stepPx).toInt().coerceAtLeast(0)
+    }
+
+    /**
+     * How far ([dx], [dy]), in screen pixels from the down, reaches along an
+     * arm pointing at [compassDegrees] (up 0°, clockwise), so a diagonal arm
+     * a layout gave a line delete is measured along its own bearing.
+     */
+    fun travelAlong(compassDegrees: Float, dx: Float, dy: Float): Float {
+        val radians = Math.toRadians(compassDegrees.toDouble())
+        return (dx * kotlin.math.sin(radians) - dy * kotlin.math.cos(radians)).toFloat()
+    }
+
+    /**
      * Characters one step takes from [text]: the text before the caret when
      * going back, after it when going forward. 0 when there is nothing.
      * [wraps] are offsets into [text] where a drawn line starts.

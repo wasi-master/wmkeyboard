@@ -22101,8 +22101,8 @@ open class WMKeyboardService : InputMethodService() {
      * The delete-line arms' preview (#1248): selects the [lines] lines the arm
      * would take, counted as [deleteLine] counts them, so the lift's
      * [onDeleteSwipeCommit] deletes them and leaving the arm's
-     * [onDeleteSwipeCancel] puts the cursor back. A finger held on the arm
-     * asks for one line more each tick. Returns the lines covered, or -1 where
+     * [onDeleteSwipeCancel] puts the cursor back. A finger going further out
+     * along the arm asks for more lines, and coming back for fewer (#1684). Returns the lines covered, or -1 where
      * there is no preview to be had (a box of the keyboard's own, a selection
      * already up, an editor that will not say where its cursor is), and the
      * arm then deletes as it always did.

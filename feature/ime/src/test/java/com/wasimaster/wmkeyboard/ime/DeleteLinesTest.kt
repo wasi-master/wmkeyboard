@@ -50,4 +50,23 @@ class DeleteLinesTest {
         assertEquals(0, DeleteLines.step("", forward = true))
         assertEquals(emptyList<Int>(), DeleteLines.reach("", 2, forward = false))
     }
+
+    @Test
+    fun `an arm's lines follow the finger out and back`() {
+        // Reached at 22 px, then a line per 32 px further.
+        assertEquals(1, DeleteLines.linesForTravel(22f, slopPx = 22f, stepPx = 32f))
+        assertEquals(1, DeleteLines.linesForTravel(53f, slopPx = 22f, stepPx = 32f))
+        assertEquals(2, DeleteLines.linesForTravel(54f, slopPx = 22f, stepPx = 32f))
+        assertEquals(4, DeleteLines.linesForTravel(118f, slopPx = 22f, stepPx = 32f))
+        // Back towards the key, never below the first line.
+        assertEquals(1, DeleteLines.linesForTravel(10f, slopPx = 22f, stepPx = 32f))
+    }
+
+    @Test
+    fun `travel is measured along the arm's bearing`() {
+        // Screen y grows down: a finger 50 px up is 50 px along the up arm.
+        assertEquals(50f, DeleteLines.travelAlong(0f, 0f, -50f), 0.01f)
+        assertEquals(40f, DeleteLines.travelAlong(180f, 3f, 40f), 0.01f)
+        assertEquals(-40f, DeleteLines.travelAlong(0f, 0f, 40f), 0.01f)
+    }
 }

@@ -628,6 +628,7 @@ import com.wasimaster.wmkeyboard.ime.MoakeyDrag
 import com.wasimaster.wmkeyboard.ime.flickReturned
 import com.wasimaster.wmkeyboard.ime.readingInKeyboard
 import com.wasimaster.wmkeyboard.ime.resolveFlickDirection
+import com.wasimaster.wmkeyboard.ime.DeleteLines
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
@@ -1067,6 +1068,13 @@ private const val DELETE_LINE_PACE_WORDS = 4
 
 /** The fastest a held delete-line arm takes lines, whatever the word pace (#1399). */
 private const val DELETE_LINE_PACE_MIN_MS = 400
+
+/**
+ * How much further out along a delete-line arm the finger goes for each line
+ * past the first while the lines are shown (#1684); never less than the flick
+ * distance. About half a key row, so a swipe down still has room for a few.
+ */
+private const val DELETE_LINE_STEP_DP = 32
 
 /**
  * Whether a finger lifting under two-thumb typing was resting (#737): it never
@@ -36178,15 +36186,9 @@ private fun Modifier.pointerInputKey(
                                             while (true) {
                                                 val word = clears.takesWord(SystemClock.uptimeMillis())
                                                 if (linesShown > 0 && lineForward != null) {
-                                                    // Held out, the preview takes one more line a tick,
-                                                    // and buzzes only for a tick that took one: once
-                                                    // every line in reach was selected, the hold went
-                                                    // on buzzing with nothing changing (#1548).
-                                                    val more = deleteSwipe.onSelectLines(linesShown + 1, lineForward)
-                                                    if (more > linesShown) {
-                                                        linesShown = more
-                                                        repeatFeedback(vibrateOnRepeat, soundOnRepeat, onKeyPress, onKeySound, onKeyHaptic)
-                                                    }
+                                                    // The lines shown follow the finger's travel, not
+                                                    // this timer (#1684): a line a tick ran on past
+                                                    // the one the finger was after, whatever it did.
                                                 } else if (word) {
                                                     repeatFeedback(vibrateOnRepeat, soundOnRepeat, onKeyPress, onKeySound, onKeyHaptic)
                                                     // Words, as a held delete key takes them (#1296).
@@ -36211,6 +36213,25 @@ private fun Modifier.pointerInputKey(
                                                 }
                                                 delay(stepMs.toLong())
                                             }
+                                        }
+                                    }
+                                }
+                            }
+                            // Out on a delete-line arm that shows its lines, the
+                            // finger picks how many (#1684): one more for each
+                            // further step out along the arm, one fewer back.
+                            if (live != null && live == arm && linesShown > 0) {
+                                key.flickKey(live)?.deletesLinesForward()?.let { lineForward ->
+                                    val wanted = DeleteLines.linesForTravel(
+                                        DeleteLines.travelAlong(live.compassDegrees, offset.x, offset.y),
+                                        flickSlopPx,
+                                        maxOf(DELETE_LINE_STEP_DP.dp.toPx(), flickSlopPx),
+                                    )
+                                    if (wanted != linesShown) {
+                                        val covered = deleteSwipe.onSelectLines(wanted, lineForward)
+                                        if (covered > 0 && covered != linesShown) {
+                                            linesShown = covered
+                                            stepFeedback()
                                         }
                                     }
                                 }
