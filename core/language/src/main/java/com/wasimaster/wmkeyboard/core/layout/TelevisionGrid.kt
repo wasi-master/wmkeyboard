@@ -120,8 +120,13 @@ fun KeyboardLayout.gridForTelevision(): KeyboardLayout {
     // keyboard misses them in, so the full stop lands at the end of the home
     // row where every television board puts it rather than wherever this
     // layout's bottom row happened to list it.
+    // A letter the board row carries (Dvorak's Q and Z beside the spacebar,
+    // #1692) is a letter, not spare punctuation: it joins the last letter row
+    // below, after that row's own letters, rather than filling a gap or being
+    // left out of the grid.
+    val boardLetters = rows.filter { it.isBoardRow() }.flatten().filter { it.isText() && it.isLetterKey() }
     val spare = rows.filter { it.isBoardRow() }.flatten()
-        .filter { it.isText() }
+        .filter { it.isText() && !it.isLetterKey() }
         .sortedBy { key ->
             when (key.role) {
                 KeyRole.Period -> 0
@@ -135,6 +140,9 @@ fun KeyboardLayout.gridForTelevision(): KeyboardLayout {
     // the last row left room for the two keys that flank it.
     val flanks = listOfNotNull(shift, delete).size
     val letterRows = letterRows().map { row -> row.filter { it.isText() } }.filter { it.isNotEmpty() }
+        .let { found ->
+            if (boardLetters.isEmpty() || found.isEmpty()) found else found.dropLast(1) + listOf(found.last() + boardLetters)
+        }
     val chunked = letterRows.flatMapIndexed { index, row ->
         val limit = if (index == letterRows.lastIndex) columns - flanks else columns
         splitEvenly(row.size, limit).let { sizes ->
@@ -213,6 +221,9 @@ private fun List<Key>.isBoardRow(): Boolean = any { it.action == KeyAction.Space
 
 /** Whether this key writes text rather than running the keyboard. */
 private fun Key.isText(): Boolean = action == KeyAction.Text
+
+/** Whether this text key types a letter: one character, and a letter. */
+private fun Key.isLetterKey(): Boolean = (output ?: label).singleOrNull()?.isLetter() == true
 
 /** The same key, one column wide. */
 private fun Key.oneColumn(): Key = if (width == 1f) this else copy(width = 1f)

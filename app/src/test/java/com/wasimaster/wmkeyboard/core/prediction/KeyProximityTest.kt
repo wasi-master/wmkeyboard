@@ -25,7 +25,8 @@ class KeyProximityTest {
     private val oldTables = mapOf(
         BuiltInLayouts.QWERTY_ID to listOf("qwertyuiop", "asdfghjkl", "zxcvbnm"),
         BuiltInLayouts.AZERTY_ID to listOf("azertyuiop", "qsdfghjklm", "wxcvbn'"),
-        BuiltInLayouts.DVORAK_ID to listOf("',.pyfgcrl", "aoeuidhtns", "qjkxbmwvz"),
+        // Q and Z moved to the spacebar row (#1692), which proximity skips.
+        BuiltInLayouts.DVORAK_ID to listOf("',.pyfgcrl", "aoeuidhtns", "jkxbmwv"),
         BuiltInLayouts.GERMAN_ID to listOf("qwertzuiop", "asdfghjkl", "yxcvbnm"),
         BuiltInLayouts.SPANISH_ID to listOf("qwertyuiop", "asdfghjklñ", "zxcvbnm"),
     )

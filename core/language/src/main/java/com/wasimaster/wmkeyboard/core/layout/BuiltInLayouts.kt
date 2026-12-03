@@ -1,6 +1,7 @@
 package com.wasimaster.wmkeyboard.core.layout
 
 import com.wasimaster.wmkeyboard.core.script.ComposerType
+import com.wasimaster.wmkeyboard.core.settings.ToolbarTool
 
 /**
  * The layouts that ship with the keyboard.
@@ -122,15 +123,18 @@ object BuiltInLayouts {
 
     /**
      * Dvorak: the simplified layout with vowels on the left home row. Follows
-     * the standard Dvorak keymap adapted to the 10-column phone grid: ' , .
-     * start the top row (with " < > on shift, ANSI style) and the desktop ; key's
-     * spot is dropped — ; lives on long-press instead.
+     * the standard Dvorak keymap adapted to the 10-column phone grid the way
+     * Gboard does (#1692): ' , . start the top row (with " < > on shift, ANSI
+     * style), the desktop ; key's spot is dropped (; lives on long-press), and
+     * Q and Z move to the bottom row beside the 🌐 key and the spacebar.
      */
     val DVORAK = LayoutSpec(
         id = DVORAK_ID,
         name = "Dvorak",
         langId = "en",
-        layers = mapOf(LayoutLayer.LETTERS.key to LayerSpec(dvorakRows)),
+        // Laid out by hand: Q and Z sit in the bottom row, where a preset
+        // would read them as the comma and full stop.
+        layers = mapOf(LayoutLayer.LETTERS.key to LayerSpec(dvorakRows, bottomRowAsLaidOut = true)),
     )
 
     /**
@@ -981,15 +985,20 @@ private val spanishRows = listOf(
     bottomRow(),
 )
 
+// Gboard's Dvorak (#1692): ' , . open the top row, so the bottom row carries no
+// second comma and full stop; Q and Z take their seats beside the 🌐 key and
+// the spacebar instead, leaving a seven-letter shift row like QWERTY's. The top
+// row holds 1-0 for when the number row is off and Gboard's symbols behind them
+// for when it is on (the digits go then, see TopRowHolds.AUTO).
 private val dvorakRows = listOf(
     listOf(
-        Key("'", shiftLabel = "\"", longPress = listOf("1", "‘", "’")),
-        Key(",", shiftLabel = "<", longPress = listOf("2")),
-        Key(".", shiftLabel = ">", longPress = listOf("3", "…")),
-        Key("p", longPress = listOf("4")), Key("y", longPress = listOf("5")),
-        Key("f", longPress = listOf("6")), Key("g", longPress = listOf("7")),
-        Key("c", longPress = listOf("8", "ç", "ć")),
-        Key("r", longPress = listOf("9")), Key("l", longPress = listOf("0")),
+        Key("'", shiftLabel = "\"", longPress = listOf("1", "%", "‘", "’")),
+        Key(",", shiftLabel = "<", longPress = listOf("2", "\\")),
+        Key(".", shiftLabel = ">", longPress = listOf("3", "|", "…")),
+        Key("p", longPress = listOf("4", "=")), Key("y", longPress = listOf("5", "[")),
+        Key("f", longPress = listOf("6", "]")), Key("g", longPress = listOf("7", "<")),
+        Key("c", longPress = listOf("8", ">", "ç", "ć")),
+        Key("r", longPress = listOf("9", "{")), Key("l", longPress = listOf("0", "}")),
     ),
     listOf(
         Key("a", longPress = listOf("@", "à", "á", "â", "ä", "å")),
@@ -1002,15 +1011,30 @@ private val dvorakRows = listOf(
         Key("s", longPress = listOf("/", "ß", "ś")),
     ),
     listOf(
-        Key("⇧", action = KeyAction.Shift),
-        Key("q", longPress = listOf("*")), Key("j", longPress = listOf("\"")),
-        Key("k", longPress = listOf("'")), Key("x", longPress = listOf(":")),
-        Key("b", longPress = listOf(";")), Key("m", longPress = listOf("!")),
-        Key("w", longPress = listOf("?")), Key("v", longPress = listOf("=")),
-        Key("z", longPress = listOf("%", "ż", "ź")),
-        Key("⌫", action = KeyAction.Delete),
+        Key("⇧", action = KeyAction.Shift, width = 1.5f),
+        Key("j", longPress = listOf("*")), Key("k", longPress = listOf("\"")),
+        Key("x", longPress = listOf("'")), Key("b", longPress = listOf(":")),
+        Key("m", longPress = listOf(";")), Key("w", longPress = listOf("!")),
+        Key("v", longPress = listOf("?")),
+        Key("⌫", action = KeyAction.Delete, width = 1.5f),
     ),
-    bottomRow(),
+    listOf(
+        Key("?123", action = KeyAction.Symbols, width = 1.5f),
+        Key("q", actionAlternates = listOf(KeyAlternate(KeyAction.Tool(ToolbarTool.SETTINGS)))),
+        Key("🌐", action = KeyAction.LanguageSwitch),
+        Key(" ", action = KeyAction.Space, width = 4f),
+        // The full stop's punctuation, which the bottom row no longer has a
+        // full stop to hold, in Gboard's order.
+        Key(
+            "z",
+            longPress = listOf(
+                ",", "?", "!", "#", ")", "(", "/", ";", "'",
+                "@", ":", "-", "\"", "+", "%", "&", "ż", "ź",
+            ),
+            alternateColumns = 9,
+        ),
+        Key("⏎", action = KeyAction.Enter, width = 1.5f),
+    ),
 )
 
 // Colemak: Z X C V stay put; top row drops the desktop ; key so all 26 letters

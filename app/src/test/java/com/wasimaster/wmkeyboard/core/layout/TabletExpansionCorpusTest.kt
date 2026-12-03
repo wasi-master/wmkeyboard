@@ -166,6 +166,9 @@ class TabletExpansionCorpusTest {
                 // The honeycombs: their rows interlock half a cell apart, and
                 // keys added at the edges would knock them off their cells.
                 "en_hex_qwerty", "en_hex_abc", "en_hex_large",
+                // Dvorak as Gboard draws it (#1692): Q and Z in the bottom row
+                // and no comma or full stop there for the rebuild to move up.
+                "builtin_dvorak", "es_dvorak_no_enye",
             ) + keypads + oneRows,
             declined,
         )
