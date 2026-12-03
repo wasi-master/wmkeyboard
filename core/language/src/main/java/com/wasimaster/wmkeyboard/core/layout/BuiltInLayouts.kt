@@ -990,7 +990,11 @@ private val spanishRows = listOf(
 // the spacebar instead, leaving a seven-letter shift row like QWERTY's. The top
 // row holds 1-0 for when the number row is off and Gboard's symbols behind them
 // for when it is on (the digits go then, see TopRowHolds.AUTO).
-private val dvorakRows = listOf(
+private val dvorakRows = dvorakGrid()
+
+// Built in a function of its own so its keys stay out of this file's class
+// initializer, which sits at its dex budget.
+private fun dvorakGrid() = listOf(
     listOf(
         Key("'", shiftLabel = "\"", longPress = listOf("1", "%", "‘", "’")),
         Key(",", shiftLabel = "<", longPress = listOf("2", "\\")),

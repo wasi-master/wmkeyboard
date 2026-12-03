@@ -23767,20 +23767,21 @@ open class WMKeyboardService : InputMethodService() {
         val known = name in state.layouts.named
         // Leaving the letter layer ends the on-keyboard writing surface.
         if (state.layoutMode == LayoutMode.LETTERS) dropKeyboardHandwritingInk()
-        _uiState.update {
-            if (known) {
-                it.copy(layoutMode = LayoutMode.NAMED, namedLayer = name, fnLocked = false, fnReturn = null)
-            } else {
-                it.copy(
-                    layoutMode = LayoutMode.LETTERS,
-                    namedLayer = null,
-                    fnLocked = false,
-                    fnReturn = null,
-                    consonantPage = it.consonantPage.copy(vowelsPinned = it.vowelsPinned || pinsVowels(it)),
-                )
-            }
-        }
+        _uiState.update { if (known) it.onNamedLayer(name) else lettersInsteadOfLayer(it) }
     }
+
+    // Each KeyboardUiState.copy in a function of its own: both inlined into
+    // openNamedLayer's update lambda took it past the nterp frame limit.
+    private fun KeyboardUiState.onNamedLayer(name: String): KeyboardUiState =
+        copy(layoutMode = LayoutMode.NAMED, namedLayer = name, fnLocked = false, fnReturn = null)
+
+    private fun lettersInsteadOfLayer(state: KeyboardUiState): KeyboardUiState = state.copy(
+        layoutMode = LayoutMode.LETTERS,
+        namedLayer = null,
+        fnLocked = false,
+        fnReturn = null,
+        consonantPage = state.consonantPage.copy(vowelsPinned = state.vowelsPinned || pinsVowels(state)),
+    )
 
     /**
      * Whether a key back to the letters from [state] keeps the letters up over
@@ -48183,9 +48184,14 @@ open class WMKeyboardService : InputMethodService() {
         if (!popup.rememberPunctuationPick) return
         val next = com.wasimaster.wmkeyboard.core.settings.rememberedPicksAfter(popup.punctuationPicks, shown, picked)
             ?: return
-        _uiState.update { it.copy(settings = it.settings.copy(popup = it.settings.popup.copy(punctuationPicks = next))) }
+        _uiState.update { withPunctuationPicks(it, next) }
         serviceScope.launch { settingsRepository.rememberPunctuationPick(shown, picked) }
     }
+
+    // The KeyboardSettings copy kept out of onAlternatePicked, whose frame it
+    // took past the nterp limit.
+    private fun withPunctuationPicks(state: KeyboardUiState, picks: Map<String, String>): KeyboardUiState =
+        state.copy(settings = state.settings.copy(popup = state.settings.popup.copy(punctuationPicks = picks)))
 
     private fun onIncognitoBadge() {
         if (_uiState.value.fieldIncognito) {

@@ -39,12 +39,13 @@ data class EmojiSpelling(val text: String, val systemFont: Boolean)
  * the run in the requested font and finds no ligature to collapse it with.
  */
 class EmojiShaper internal constructor(
-    source: (() -> EmojiFontCoverage?)?,
     /**
      * Whether a spelling of more than one character lays out as a single glyph
      * in the font, on this phone; null where nothing can be drawn (the JVM).
+     * Comes first so a trailing lambda still means the source.
      */
     private val joined: ((String) -> Boolean)? = null,
+    source: (() -> EmojiFontCoverage?)?,
 ) {
 
     private val cache = ConcurrentHashMap<String, EmojiSpelling>()
@@ -136,7 +137,7 @@ object EmojiFontShaping {
     private const val VS16 = 0xFE0F
 
     /** The identity shaper: every emoji is drawn exactly as the catalog spells it. */
-    val Identity = EmojiShaper(null)
+    val Identity = EmojiShaper(source = null)
 
     /** Explicit form of "no shaping needed", for readability at call sites. */
     fun forSystemFont(): EmojiShaper = Identity

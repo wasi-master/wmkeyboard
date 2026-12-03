@@ -419,6 +419,7 @@ internal object SettingsRowIcons {
     // built (and cached by the icons library) when a row first draws it.
     private val map: Map<Int, () -> ImageVector> = buildMap {
         putMoreRows()
+        putLateRows()
 
         // ---- About ----
         put(R.string.about_version_title) { Icons.Outlined.Info }
@@ -2870,7 +2871,10 @@ internal object SettingsRowIcons {
         put(R.string.top_bar_home_title) { Icons.Outlined.Home }
         put(R.string.top_bar_force_restart_title) { Icons.Outlined.RestartAlt }
         put(R.string.top_bar_search_title) { Icons.Outlined.Search }
+    }
 
+    /** The last sections, kept out of the class initializer for the same reason. */
+    private fun MutableMap<Int, () -> ImageVector>.putLateRows() {
         // ---- Layout and keys ----
         put(R.string.layout_number_row_hints_title) { Icons.Outlined.Tag }
         put(R.string.layout_full_height_window_title) { Icons.Outlined.Height }
