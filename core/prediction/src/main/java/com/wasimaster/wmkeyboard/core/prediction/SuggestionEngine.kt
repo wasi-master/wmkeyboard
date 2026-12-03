@@ -696,7 +696,7 @@ class SuggestionEngine(
                 call.seeds?.first, call.seeds?.second, call.seeds?.third,
                 call.lm?.sessionHandle ?: 0L, if (call.lm != null) WHOLE_READING_MODEL_WEIGHT else 0.0,
                 register.ordinal, contextField.ordinal, call.lm?.let(::contextSlot) ?: 0,
-                RECHECK_MARGIN * call.scale, RECHECK_KNOWN_MARGIN * call.scale,
+                RECHECK_MARGIN * call.held, RECHECK_KNOWN_MARGIN * call.held,
                 // The fixed margins: the fitted re-check gate
                 // (`decoder::RecheckGate`, the harness's `RECHECK_GATE`) cut
                 // re-reads that trade one wrong word for another but did not
@@ -764,7 +764,7 @@ class SuggestionEngine(
                 call.seeds?.first, call.seeds?.second, call.seeds?.third,
                 call.lm?.sessionHandle ?: 0L, if (call.lm != null) WHOLE_READING_MODEL_WEIGHT else 0.0,
                 register.ordinal, contextField.ordinal, call.lm?.let(::contextSlot) ?: 0,
-                REJOIN_MARGIN * call.scale,
+                REJOIN_MARGIN * call.held,
             )
         } catch (_: UnsatisfiedLinkError) {
             return null
@@ -814,7 +814,7 @@ class SuggestionEngine(
                 call.seeds?.first, call.seeds?.second, call.seeds?.third,
                 call.lm?.sessionHandle ?: 0L, if (call.lm != null) WHOLE_READING_MODEL_WEIGHT else 0.0,
                 register.ordinal, contextField.ordinal, call.lm?.let(::contextSlot) ?: 0,
-                WHOLE_READING_MARGIN * call.scale, WHOLE_READING_KNOWN_MARGIN * call.scale,
+                WHOLE_READING_MARGIN * call.held, WHOLE_READING_KNOWN_MARGIN * call.held,
                 gateConfidence(call), DoubleArray(5),
             )
         } catch (_: UnsatisfiedLinkError) {
@@ -9741,7 +9741,7 @@ class SuggestionEngine(
             seeds?.first, seeds?.second, seeds?.third,
             lm?.sessionHandle ?: 0L, if (lm != null) WHOLE_READING_MODEL_WEIGHT else 0.0,
             register.ordinal, contextField.ordinal, lm?.let(::contextSlot) ?: 0,
-            WHOLE_READING_MARGIN * scale, WHOLE_READING_KNOWN_MARGIN * scale,
+            WHOLE_READING_MARGIN * scale, WHOLE_READING_KNOWN_MARGIN * call.held,
             gateConfidence(call), out,
         ) } catch (_: UnsatisfiedLinkError) {
             return null
@@ -9838,7 +9838,19 @@ class SuggestionEngine(
         val confidence: Double,
         val seeds: Triple<Array<String>, Array<String>, IntArray>?,
         val lm: ContextModel?,
-    )
+    ) {
+        /**
+         * [scale] never below the default slider's, for the bars a lower
+         * slider must not lower (Telegram 14840): a word a list holds,
+         * replaced at the space, and a word already committed, rewritten
+         * behind the caret. Scaled straight, a slider at its lowest end made
+         * those bars 0, so any reading a hair ahead rewrote a correctly typed
+         * word, and the previous one with it. The one-word rules never
+         * touched a listed word at any setting, and the slider's text says
+         * so; the slider still raises these bars.
+         */
+        val held: Double get() = maxOf(scale, 1.0)
+    }
 
     /**
      * The walk's sources and the bundled AOSP list as decoder handles, with

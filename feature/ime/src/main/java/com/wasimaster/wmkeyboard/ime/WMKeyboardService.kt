@@ -29351,7 +29351,9 @@ open class WMKeyboardService : InputMethodService() {
     private fun applyRecheck(found: SuggestionEngine.Revision) {
         val state = _uiState.value
         val follower = found.followers.joinToString(" ")
-        if (found.sure && state.settings.correction.enabled) {
+        // Autocorrect off for this language turns this off too, as it does
+        // every other correction (Telegram 14840).
+        if (found.sure && state.settings.correction.enabledFor(state.language.id)) {
             val (was, now) = rewriteBehind(found.wrong, follower, found.replacement, join = found.join) ?: return
             if (state.settings.suggestionStrip.undoCorrectionChip) {
                 pushUndo(UndoableCorrection(was, now))
