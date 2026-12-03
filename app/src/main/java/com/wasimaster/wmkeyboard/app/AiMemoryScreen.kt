@@ -100,6 +100,7 @@ internal fun AiMemoryScreen(repository: SettingsRepository, settings: LiveSettin
         item {
             WmRow(
                 title = stringResource(R.string.toolai_memory_add_title),
+                icon = SettingsRowIcons[R.string.toolai_memory_add_title],
                 subtitle = stringResource(R.string.toolai_memory_add_subtitle),
                 enabled = store != null,
                 onClick = { editing = Editing(null) },

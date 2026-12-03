@@ -183,6 +183,7 @@ private fun VocabLanguageQuestion(pick: VocabPick, onImport: (String) -> Unit, o
                 Spacer(Modifier.height(8.dp))
                 WmRow(
                     title = stringResource(R.string.layout_editor_foreign_language_title),
+                    icon = SettingsRowIcons[R.string.layout_editor_foreign_language_title],
                     subtitle = LanguageRegistry.byId(language).displayName,
                     onClick = { choosing = true },
                 )

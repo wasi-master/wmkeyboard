@@ -630,8 +630,19 @@ internal fun AiMcpEditor(
             val busy = signingIn || exchanging == serverId
             WmRow(
                 title = stringResource(
-                    if (signedIn != null) R.string.toolai_ai_mcp_signed_in_title else R.string.toolai_ai_mcp_sign_in_title,
+                    if (signedIn != null) {
+                        R.string.toolai_ai_mcp_signed_in_title
+                    } else {
+                        R.string.toolai_ai_mcp_sign_in_title
+                    },
                 ),
+                icon = SettingsRowIcons[
+                    if (signedIn != null) {
+                        R.string.toolai_ai_mcp_signed_in_title
+                    } else {
+                        R.string.toolai_ai_mcp_sign_in_title
+                    },
+                ],
                 supporting = {
                     Text(
                         stringResource(

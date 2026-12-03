@@ -95,6 +95,7 @@ internal fun TypingGlideCheckupSettings(repository: SettingsRepository, settings
             val r = report
             WmRow(
                 title = stringResource(R.string.typing_glide_checkup_measured_title),
+                icon = SettingsRowIcons[R.string.typing_glide_checkup_measured_title],
                 subtitle = when {
                     r == null || r.strokes == 0 -> stringResource(R.string.typing_glide_checkup_measured_none)
                     else -> stringResource(R.string.typing_glide_checkup_measured, r.strokes, r.currentRight)
@@ -109,12 +110,14 @@ internal fun TypingGlideCheckupSettings(repository: SettingsRepository, settings
             item {
                 WmRow(
                     title = stringResource(R.string.typing_glide_checkup_profile_corner_title),
+                    icon = SettingsRowIcons[R.string.typing_glide_checkup_profile_corner_title],
                     subtitle = stringResource(R.string.typing_glide_checkup_profile_corner_value, keys(profile.cornerCut)),
                 )
             }
             item {
                 WmRow(
                     title = stringResource(R.string.typing_glide_checkup_profile_offset_title),
+                    icon = SettingsRowIcons[R.string.typing_glide_checkup_profile_offset_title],
                     subtitle = stringResource(
                         R.string.typing_glide_checkup_profile_offset_value,
                         keys(abs(profile.offsetX)),
@@ -139,6 +142,7 @@ internal fun TypingGlideCheckupSettings(repository: SettingsRepository, settings
             item {
                 WmRow(
                     title = stringResource(R.string.typing_glide_checkup_profile_scale_title),
+                    icon = SettingsRowIcons[R.string.typing_glide_checkup_profile_scale_title],
                     subtitle = stringResource(
                         R.string.typing_glide_checkup_profile_scale_value,
                         (profile.scale * 100).roundToInt(),
@@ -148,12 +152,14 @@ internal fun TypingGlideCheckupSettings(repository: SettingsRepository, settings
             item {
                 WmRow(
                     title = stringResource(R.string.typing_glide_checkup_profile_start_title),
+                    icon = SettingsRowIcons[R.string.typing_glide_checkup_profile_start_title],
                     subtitle = stringResource(R.string.typing_glide_checkup_profile_start_value, keys(profile.startDrift)),
                 )
             }
             item {
                 WmRow(
                     title = stringResource(R.string.typing_glide_checkup_profile_lift_title),
+                    icon = SettingsRowIcons[R.string.typing_glide_checkup_profile_lift_title],
                     subtitle = stringResource(R.string.typing_glide_checkup_profile_lift_value, keys(profile.earlyLift)),
                 )
             }
@@ -205,6 +211,7 @@ internal fun TypingGlideCheckupSettings(repository: SettingsRepository, settings
                 val r = report
                 WmRow(
                     title = stringResource(R.string.typing_glide_checkup_no_proposal_title),
+                    icon = SettingsRowIcons[R.string.typing_glide_checkup_no_proposal_title],
                     subtitle = when {
                         r == null || r.strokes < GlideCheckup.MIN_STROKES -> stringResource(
                             R.string.typing_glide_checkup_need_more,
@@ -221,6 +228,7 @@ internal fun TypingGlideCheckupSettings(repository: SettingsRepository, settings
         item {
             WmRow(
                 title = stringResource(R.string.typing_glide_checkup_frequency_title),
+                icon = SettingsRowIcons[R.string.typing_glide_checkup_frequency_title],
                 subtitle = if (frequencyWeight > 0f) {
                     stringResource(R.string.typing_glide_checkup_frequency_fitted, decimal(frequencyWeight.toDouble()))
                 } else {

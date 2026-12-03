@@ -908,6 +908,7 @@ internal fun PluginDetailScreen(
                     usedBytes / 1024,
                     quota.maxTotal / 1024,
                 ),
+                icon = SettingsRowIcons[R.string.plugins_storage_used_label],
                 subtitle = stringResource(R.string.plugins_storage_subtitle),
             )
         }
@@ -1002,7 +1003,9 @@ private fun PluginPermissionsGroup(store: PluginStore, plugin: InstalledPlugin, 
             item { WmRow(title = stringResource(R.string.plugins_permissions_none)) }
         }
         for (permission in declared.filter { !it.isRisky }) {
-            item(key = "perm:${permission.wire}") { WmRow(title = stringResource(permission.labelRes)) }
+            item(key = "perm:${permission.wire}") {
+                WmRow(title = stringResource(permission.labelRes), icon = SettingsRowIcons[permission.labelRes])
+            }
         }
         for (permission in declared.filter { it.isRisky }) {
             item(key = "risky:${permission.wire}") {
@@ -1027,6 +1030,7 @@ private fun PluginPermissionsGroup(store: PluginStore, plugin: InstalledPlugin, 
             item {
                 WmRow(
                     title = stringResource(R.string.plugins_hosts_title),
+                    icon = SettingsRowIcons[R.string.plugins_hosts_title],
                     subtitle = (plugin.allowedHosts + plugin.localHosts).joinToString("\n"),
                 )
             }
@@ -1198,6 +1202,7 @@ private fun PluginRemindersGroup(reminders: PluginReminders) {
             item {
                 WmRow(
                     title = stringResource(R.string.plugins_reminders_blocked_title),
+                    icon = SettingsRowIcons[R.string.plugins_reminders_blocked_title],
                     subtitle = stringResource(R.string.plugins_reminders_blocked_subtitle),
                     onClick = askPermission,
                 )

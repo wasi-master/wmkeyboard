@@ -2817,11 +2817,13 @@ internal fun ModeEditor(
                 if (from != null && to != null) {
                     WmRow(
                         title = stringResource(R.string.modes_time_from),
+                        icon = SettingsRowIcons[R.string.modes_time_from],
                         subtitle = clock(from),
                         onClick = { pick(from) { save(current().copy(timeFrom = it)) } },
                     )
                     WmRow(
                         title = stringResource(R.string.modes_time_to),
+                        icon = SettingsRowIcons[R.string.modes_time_to],
                         subtitle = clock(to),
                         onClick = { pick(to) { save(current().copy(timeTo = it)) } },
                     )

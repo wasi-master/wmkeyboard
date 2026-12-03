@@ -211,6 +211,7 @@ internal fun FontAxesEditor(
             item {
                 WmRow(
                     title = stringResource(R.string.fonts_axes_follow_keys_title),
+                    icon = SettingsRowIcons[R.string.fonts_axes_follow_keys_title],
                     subtitle = stringResource(R.string.fonts_axes_follow_keys_body),
                     trailing = {
                         TextButton(onClick = { onChange(value.withRole(role, value.keys)) }) {
@@ -252,6 +253,7 @@ internal fun FontAxesEditor(
         item {
             WmRow(
                 title = stringResource(R.string.fonts_axes_reset_title),
+                icon = SettingsRowIcons[R.string.fonts_axes_reset_title],
                 enabled = current.isNotEmpty(),
                 onClick = {
                     onChange(value.withRole(role, if (role == FontRole.KEYS) emptyMap() else null))
@@ -262,6 +264,7 @@ internal fun FontAxesEditor(
             item {
                 WmRow(
                     title = stringResource(R.string.fonts_axes_follow_keys_action),
+                    icon = SettingsRowIcons[R.string.fonts_axes_follow_keys_action],
                     onClick = { onChange(value.withRole(role, null)) },
                 )
             }

@@ -23,6 +23,7 @@ internal fun LipiLibraryRow() {
     val module by Lipi.moduleState.collectAsState()
     WmRow(
         title = stringResource(R.string.lipi_library_title),
+        icon = SettingsRowIcons[R.string.lipi_library_title],
         subtitle = stringResource(
             when (module) {
                 ModuleState.Installed -> R.string.lipi_library_ready

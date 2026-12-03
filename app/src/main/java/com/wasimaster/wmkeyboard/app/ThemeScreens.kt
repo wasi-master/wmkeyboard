@@ -7592,6 +7592,7 @@ private fun ThemeKeyIconsSection(
         item(key = "icon_set") {
             WmRow(
                 title = stringResource(R.string.theme_key_icon_set_title),
+                icon = SettingsRowIcons[R.string.theme_key_icon_set_title],
                 subtitle = when {
                     keyIconPack == null -> stringResource(R.string.theme_follow_settings_label)
                     keyIconPack.isEmpty() -> stringResource(R.string.theme_key_icon_set_builtin_label)
@@ -8785,6 +8786,7 @@ private fun KeyOverrideFontAxes(theme: ThemeSpec, override: KeyOverride, onChang
     if (own.isNotEmpty()) {
         WmRow(
             title = stringResource(R.string.fonts_axes_reset_title),
+            icon = SettingsRowIcons[R.string.fonts_axes_reset_title],
             onClick = { onChange(override.copy(fontAxes = null)) },
         )
     }

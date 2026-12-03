@@ -1668,6 +1668,7 @@ internal fun LayoutImportsGroup(
                     // foreign layout file states one.
                     WmRow(
                         title = stringResource(R.string.layout_editor_foreign_language_title),
+                        icon = SettingsRowIcons[R.string.layout_editor_foreign_language_title],
                         subtitle = LanguageRegistry.byId(foreignLangId).displayName,
                         onClick = { pickingLanguage = true },
                     )
@@ -1726,6 +1727,7 @@ internal fun LayoutImportsGroup(
                     // m17n file names one; the others are guessed from the text.
                     WmRow(
                         title = stringResource(R.string.layout_editor_foreign_language_title),
+                        icon = SettingsRowIcons[R.string.layout_editor_foreign_language_title],
                         subtitle = LanguageRegistry.byId(methodLangId).displayName,
                         onClick = { pickingMethodLanguage = true },
                     )
@@ -7558,6 +7560,7 @@ private fun FlickFields(
         }
         WmRow(
             title = stringResource(R.string.layout_editor_flick_swipe_only_title),
+            icon = SettingsRowIcons[R.string.layout_editor_flick_swipe_only_title],
             subtitle = stringResource(R.string.layout_editor_flick_swipe_only_subtitle),
             trailing = { Switch(checked = swipeOnly, onCheckedChange = ::setSwipeOnly) },
             onClick = { setSwipeOnly(!swipeOnly) },

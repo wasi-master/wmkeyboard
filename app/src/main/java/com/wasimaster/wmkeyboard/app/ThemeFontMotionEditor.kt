@@ -203,6 +203,7 @@ private fun StaticThemeFont(store: FontStore, revision: Int, onUse: (String) -> 
             item(key = font.id) {
                 WmRow(
                     title = stringResource(R.string.theme_fonts_use_font_title, font.name),
+                    icon = SettingsRowIcons[R.string.theme_fonts_use_font_title],
                     subtitle = stringResource(R.string.theme_fonts_use_font_body),
                     onClick = { onUse(FontStore.fontIdFor(font.id)) },
                 )
@@ -321,6 +322,7 @@ private fun FontMotionCard(
             item {
                 WmRow(
                     title = stringResource(R.string.theme_motion_axes_title),
+                    icon = SettingsRowIcons[R.string.theme_motion_axes_title],
                     subtitle = stringResource(R.string.theme_motion_axes_body),
                     supporting = {
                         Row(

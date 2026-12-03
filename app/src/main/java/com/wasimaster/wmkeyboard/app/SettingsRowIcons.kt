@@ -382,6 +382,16 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Forum
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.PictureAsPdf
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Sms
 import com.wasimaster.wmkeyboard.common.R as CommonR
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.VerifiedUser
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.FileDownload
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.ArrowUpward
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.ArrowDownward
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.BarChart
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.MilitaryTech
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Pause
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Notes
+import com.wasimaster.wmkeyboard.plugins.R as PluginsR
+import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.ArrowForward
 
 /**
  * The glyph beside each settings row, keyed by the string resource of the row's
@@ -3048,6 +3058,97 @@ internal object SettingsRowIcons {
         put(R.string.voice_asr4all_tier_title) { Icons.Outlined.Tune }
         put(R.string.voice_vad_grace_title) { Icons.Outlined.Timer }
         put(R.string.voice_smart_turn_conservative_title) { Icons.Outlined.HourglassEmpty }
+
+        // ---- Rows that used to go without: computed titles ----
+        // Backup sections the original table missed.
+        put(R.string.backup_section_ai_memory_label) { Icons.Outlined.Psychology }
+        put(R.string.backup_section_clock_label) { Icons.Outlined.Alarm }
+        put(R.string.backup_section_kaomoji_label) { Icons.Outlined.Mood }
+        put(R.string.backup_section_notes_label) { Icons.Outlined.Notes }
+        put(R.string.backup_section_todo_label) { Icons.Outlined.Checklist }
+        put(R.string.automation_backup_pause_title) { Icons.Outlined.Pause }
+        // Import hub: each the glyph of the screen it opens (SettingsRouteIcons).
+        put(R.string.import_hub_backup_title) { Icons.Outlined.Save }
+        put(R.string.import_hub_languages_title) { Icons.Outlined.Language }
+        put(R.string.import_hub_themes_title) { Icons.Outlined.Palette }
+        put(R.string.import_hub_icons_title) { Icons.Outlined.Image }
+        put(R.string.import_hub_stickers_title) { SymbolIcons.Sticker }
+        put(R.string.import_hub_sounds_title) { Icons.Outlined.TouchApp }
+        put(R.string.import_hub_vocab_title) { Icons.Outlined.AutoStories }
+        put(R.string.import_hub_plugins_title) { Icons.Outlined.Extension }
+        // Vocabulary card fields.
+        put(R.string.tooldetail_vocab_field_forms_title) { Icons.Outlined.TextFields }
+        put(R.string.tooldetail_vocab_field_hyphenation_title) { Icons.Outlined.HorizontalRule }
+        put(R.string.tooldetail_vocab_field_mnemonic_title) { Icons.Outlined.Lightbulb }
+        put(R.string.tooldetail_vocab_field_rhymes_title) { Icons.Outlined.MusicNote }
+        put(R.string.tooldetail_vocab_field_sources_title) { Icons.AutoMirrored.Outlined.MenuBook }
+        put(R.string.tooldetail_vocab_field_translations_title) { Icons.Outlined.Translate }
+        put(R.string.tooldetail_vocab_field_wikipedia_title) { Icons.Outlined.Public }
+        // One-finger swipes, one row per direction.
+        put(R.string.typing_one_finger_up_title) { Icons.Outlined.ArrowUpward }
+        put(R.string.typing_one_finger_down_title) { Icons.Outlined.ArrowDownward }
+        put(R.string.typing_one_finger_left_title) { Icons.AutoMirrored.Outlined.ArrowBack }
+        put(R.string.typing_one_finger_right_title) { Icons.AutoMirrored.Outlined.ArrowForward }
+        // Plugin permissions, as the plugin's page lists them.
+        put(PluginsR.string.core_plugins_permission_storage_label) { Icons.Outlined.Storage }
+        put(PluginsR.string.core_plugins_permission_reminders_label) { Icons.Outlined.Alarm }
+        put(PluginsR.string.core_plugins_permission_selection_label) { Icons.Outlined.SelectAll }
+        put(PluginsR.string.core_plugins_permission_network_label) { Icons.Outlined.Public }
+        put(PluginsR.string.core_plugins_permission_network_local_label) { Icons.Outlined.Lan }
+        put(PluginsR.string.core_plugins_permission_ai_label) { Icons.Outlined.AutoAwesome }
+        put(PluginsR.string.core_plugins_permission_field_read_label) { Icons.Outlined.Visibility }
+        put(PluginsR.string.core_plugins_permission_field_write_label) { Icons.Outlined.EditNote }
+        put(PluginsR.string.core_plugins_permission_clipboard_read_label) { Icons.Outlined.ContentPaste }
+        put(PluginsR.string.core_plugins_permission_clipboard_write_label) { Icons.Outlined.ContentCopy }
+        put(PluginsR.string.core_plugins_permission_location_label) { Icons.Outlined.LocationOn }
+        put(PluginsR.string.core_plugins_permission_files_label) { Icons.Outlined.Folder }
+        put(PluginsR.string.core_plugins_permission_calendar_label) { Icons.Outlined.CalendarMonth }
+        put(PluginsR.string.core_plugins_permission_todo_label) { Icons.Outlined.Checklist }
+        put(PluginsR.string.core_plugins_permission_sensors_label) { Icons.Outlined.Sensors }
+        put(PluginsR.string.core_plugins_permission_scan_label) { Icons.Outlined.QrCodeScanner }
+        put(PluginsR.string.core_plugins_permission_device_label) { Icons.Outlined.PhoneAndroid }
+        put(PluginsR.string.core_plugins_permission_share_label) { Icons.Outlined.Share }
+        put(PluginsR.string.core_plugins_permission_notifications_label) { Icons.Outlined.Notifications }
+        put(PluginsR.string.core_plugins_permission_clock_label) { Icons.Outlined.Schedule }
+        put(PluginsR.string.core_plugins_permission_previews_label) { Icons.Outlined.Preview }
+
+        // ---- Rows that used to go without: plain WmRows with a fixed name ----
+        // These draw WmRow directly, so they pass `icon = SettingsRowIcons[...]`.
+        put(R.string.toolai_ai_mcp_sign_in_title) { Icons.Outlined.Key }
+        put(R.string.toolai_ai_mcp_signed_in_title) { Icons.Outlined.VerifiedUser }
+        put(R.string.toolai_memory_add_title) { Icons.Outlined.Add }
+        put(R.string.toolai_ai_actions_import_wmtranslate) { Icons.Outlined.FileDownload }
+        put(R.string.fonts_axes_follow_keys_title) { Icons.Outlined.Link }
+        put(R.string.fonts_axes_follow_keys_action) { Icons.Outlined.Link }
+        put(R.string.fonts_axes_reset_title) { Icons.Outlined.RestartAlt }
+        put(R.string.typing_glide_checkup_measured_title) { Icons.Outlined.QueryStats }
+        put(R.string.typing_glide_checkup_profile_corner_title) { Icons.Outlined.RoundedCorner }
+        put(R.string.typing_glide_checkup_profile_offset_title) { Icons.Outlined.OpenWith }
+        put(R.string.typing_glide_checkup_profile_scale_title) { Icons.Outlined.ZoomOutMap }
+        put(R.string.typing_glide_checkup_profile_start_title) { Icons.Outlined.TripOrigin }
+        put(R.string.typing_glide_checkup_profile_lift_title) { Icons.Outlined.ArrowUpward }
+        put(R.string.typing_glide_checkup_no_proposal_title) { Icons.Outlined.CheckCircle }
+        put(R.string.typing_glide_checkup_frequency_title) { Icons.Outlined.BarChart }
+        put(R.string.languages_kiwi_library_title) { Icons.Outlined.Extension }
+        put(R.string.languages_hunspell_tr_library_title) { Icons.Outlined.Extension }
+        put(R.string.languages_nikud_library_title) { Icons.Outlined.Extension }
+        put(R.string.lipi_library_title) { Icons.Outlined.Extension }
+        put(R.string.layout_editor_foreign_language_title) { Icons.Outlined.Language }
+        put(R.string.layout_editor_flick_swipe_only_title) { Icons.Outlined.Swipe }
+        put(R.string.layout_editor_sequence_add) { Icons.Outlined.Add }
+        put(R.string.plugins_hosts_title) { Icons.Outlined.Public }
+        put(R.string.plugins_reminders_blocked_title) { Icons.Outlined.NotificationsOff }
+        put(R.string.plugins_storage_used_label) { Icons.Outlined.Storage }
+        put(R.string.modes_time_from) { Icons.Outlined.Schedule }
+        put(R.string.modes_time_to) { Icons.Outlined.Schedule }
+        put(R.string.import_telegram_open_settings) { Icons.Outlined.Settings }
+        put(R.string.import_sticker_editor_key_edges_title) { Icons.Outlined.CropFree }
+        put(R.string.theme_fonts_use_font_title) { Icons.Outlined.FontDownload }
+        put(R.string.theme_motion_axes_title) { Icons.Outlined.Tune }
+        put(R.string.theme_key_icon_set_title) { Icons.Outlined.Interests }
+        put(R.string.toolai_typing_tests_completed_title) { Icons.Outlined.MilitaryTech }
+        put(R.string.toolai_typing_recent_average_title) { Icons.Outlined.Speed }
+        put(R.string.typing_otp_redacted_title) { Icons.Outlined.Password }
     }
 
     operator fun get(@StringRes id: Int): ImageVector? = map[id]?.invoke()

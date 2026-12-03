@@ -928,6 +928,7 @@ internal fun TextEditSequenceDialog(
                 }
                 WmRow(
                     title = stringResource(R.string.layout_editor_sequence_add),
+                    icon = SettingsRowIcons[R.string.layout_editor_sequence_add],
                     subtitle = stringResource(R.string.layout_editor_sequence_add_subtitle),
                     onClick = { adding = true },
                 )

@@ -360,6 +360,7 @@ internal fun TelegramPackScreen(
                 if (current.needsToken) {
                     WmRow(
                         title = stringResource(R.string.import_telegram_open_settings),
+                        icon = SettingsRowIcons[R.string.import_telegram_open_settings],
                         onClick = { onNavigate(TELEGRAM_STICKERS_ROUTE) },
                     )
                 } else {

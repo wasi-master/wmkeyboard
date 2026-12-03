@@ -2274,6 +2274,7 @@ private fun CjkDictPackManager(
             val module by FeatureModules.kiwi.state.collectAsState()
             WmRow(
                 title = stringResource(R.string.languages_kiwi_library_title),
+                icon = SettingsRowIcons[R.string.languages_kiwi_library_title],
                 subtitle = stringResource(
                     when (module) {
                         ModuleState.Installed -> R.string.languages_kiwi_library_ready
@@ -2308,6 +2309,7 @@ private fun CjkDictPackManager(
             val module by HunspellRuntime.moduleState.collectAsState()
             WmRow(
                 title = stringResource(R.string.languages_hunspell_tr_library_title),
+                icon = SettingsRowIcons[R.string.languages_hunspell_tr_library_title],
                 subtitle = stringResource(
                     when (module) {
                         ModuleState.Installed ->
@@ -2332,6 +2334,7 @@ private fun CjkDictPackManager(
             val module by FeatureModules.onnx.state.collectAsState()
             WmRow(
                 title = stringResource(R.string.languages_nikud_library_title),
+                icon = SettingsRowIcons[R.string.languages_nikud_library_title],
                 subtitle = stringResource(
                     when (module) {
                         ModuleState.Installed ->

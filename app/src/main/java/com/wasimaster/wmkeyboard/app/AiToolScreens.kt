@@ -1227,6 +1227,7 @@ private fun ImportFromWmTranslate(repository: SettingsRepository) {
         item {
             WmRow(
                 title = stringResource(R.string.toolai_ai_actions_import_wmtranslate),
+                icon = SettingsRowIcons[R.string.toolai_ai_actions_import_wmtranslate],
                 supporting = { Text(said ?: stringResource(R.string.toolai_ai_actions_import_wmtranslate_desc)) },
                 onClick = {
                     scope.launch {

@@ -4825,6 +4825,7 @@ private fun TypingTestToolSettings(repository: SettingsRepository, settings: Liv
             val completed = settings.watch { it.typingTest.completed }
             WmRow(
                 title = stringResource(R.string.toolai_typing_tests_completed_title),
+                icon = SettingsRowIcons[R.string.toolai_typing_tests_completed_title],
                 trailing = { Text("$completed") },
             )
         }
@@ -4832,6 +4833,7 @@ private fun TypingTestToolSettings(repository: SettingsRepository, settings: Liv
             item {
                 WmRow(
                     title = stringResource(R.string.toolai_typing_recent_average_title),
+                    icon = SettingsRowIcons[R.string.toolai_typing_recent_average_title],
                     subtitle = pluralStringResource(
                         R.plurals.toolai_typing_recent_average_subtitle,
                         history.size,

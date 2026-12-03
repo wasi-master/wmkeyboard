@@ -2536,6 +2536,7 @@ private fun RedactedCodesRow(settings: LiveSettings, onUnblocked: () -> Unit) {
     val copied = stringResource(R.string.typing_otp_redacted_copied)
     WmRow(
         title = stringResource(R.string.typing_otp_redacted_title),
+        icon = SettingsRowIcons[R.string.typing_otp_redacted_title],
         subtitle = stringResource(
             when {
                 shell -> R.string.typing_otp_redacted_subtitle_shell
