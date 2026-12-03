@@ -3,7 +3,7 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/media/banner-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset=".github/media/banner-light.svg">
-  <img alt="WM Keyboard. Type anything. Share nothing." src=".github/media/banner-dark.svg" width="1000">
+  <img alt="WM Keyboard" src=".github/media/banner-dark.svg" width="1000">
 </picture>
 
 ### Private. Offline. Yours.
