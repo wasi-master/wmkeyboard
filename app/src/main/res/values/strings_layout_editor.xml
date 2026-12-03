@@ -555,6 +555,9 @@
     <string name="layout_editor_action_enter_detail">Does the app\'s own action: send, search or done</string>
     <string name="layout_editor_action_newline_title">New line</string>
     <string name="layout_editor_action_newline_detail">Always types a line break, even where enter would send</string>
+    <!-- A key that runs the text box's own action (Send, Search, Go, Done), never a line break. -->
+    <string name="layout_editor_action_editor_action_title">Send</string>
+    <string name="layout_editor_action_editor_action_detail">Does the app\'s action, send, search or done, even with Shift up; a box with none gets a plain Enter</string>
     <!-- 小゛゜ is the name of the key on Japanese keyboards and stays as it is. -->
     <string name="layout_editor_action_kana_variant_title">Kana marks (小゛゜)</string>
     <!-- The kana are examples and stay as they are. -->

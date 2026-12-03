@@ -6361,6 +6361,15 @@ internal val KeyActionCatalog: List<KeyActionOption> = listOf(
         R.string.layout_editor_action_newline_detail,
         { KeyAction.Newline }, { it == KeyAction.Newline },
     ),
+    // Enter's other half (#1696): the box's own action whatever the shift
+    // says. Only the Enter key's hold offered it, so no key or swipe of the
+    // user's could be a dedicated Send.
+    KeyActionOption(
+        R.string.layout_editor_action_editor_action_title,
+        R.string.layout_editor_action_group_typing,
+        R.string.layout_editor_action_editor_action_detail,
+        { KeyAction.EditorAction }, { it == KeyAction.EditorAction },
+    ),
     // The Japanese flick pad's 小゛゜ key. It shipped on that pad with no entry
     // here, so the editor called it "Unknown action" and no other grid could
     // be given one.
