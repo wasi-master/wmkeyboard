@@ -25,6 +25,15 @@ emoji search and an 89-tool toolbox that all run on the phone and never phone ho
 
 <br>
 
+<a href="https://play.google.com/store/apps/details?id=com.wasimaster.wmkeyboard"><img src="https://cdn.jsdelivr.net/gh/JMcrafter26/badges@main/src/assets/available/google-play/cozy.svg" alt="Get it on Google Play" height="55"></a>
+<a href="https://f-droid.org/packages/com.wasimaster.wmkeyboard/"><img src="https://cdn.jsdelivr.net/gh/JMcrafter26/badges@main/src/assets/available/f-droid/cozy.svg" alt="Get it on F-Droid" height="55"></a>
+<a href="https://github.com/wasi-master/wmkeyboard/releases/latest"><img src="https://cdn.jsdelivr.net/gh/JMcrafter26/badges@main/src/assets/available/github/cozy.svg" alt="Get it on GitHub" height="55"></a>
+
+<a href="https://fmhy.net/mobile#keyboard-tools"><img src="https://cdn.jsdelivr.net/gh/JMcrafter26/badges@main/src/assets/available/fmhy/cozy.svg" alt="Featured on FMHY" height="55"></a>
+<a href="https://trendshift.io/repositories/241479?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-241479"><img src="https://trendshift.io/api/badge/repositories/241479" alt="wasi-master%2Fwmkeyboard | Trendshift" width="250" height="55"></a>
+
+<br>
+
 https://github.com/user-attachments/assets/3bd063a9-6701-4ccd-82ef-edd40a42b8e0
 
 </div>
