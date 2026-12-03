@@ -184,6 +184,8 @@ import com.wasimaster.wmkeyboard.core.tools.SolarCalculator
 import com.wasimaster.wmkeyboard.core.tools.LiveTypingSpeed
 import com.wasimaster.wmkeyboard.core.tools.TypingStatsMath
 import com.wasimaster.wmkeyboard.ime.ui.LiveWpmReadout
+import com.wasimaster.wmkeyboard.ime.ui.rtlMirrored
+import com.wasimaster.wmkeyboard.core.script.TextDirection
 import com.wasimaster.wmkeyboard.core.tools.ContactPhones
 import com.wasimaster.wmkeyboard.core.emoji.EmojiDefaultFace
 import com.wasimaster.wmkeyboard.core.emoji.AnimatedEmoji
@@ -18787,7 +18789,25 @@ open class WMKeyboardService : InputMethodService() {
             state.shiftState != ShiftState.OFF && shifted != null -> shifted
             else -> shiftCased(base, state.shiftCasesText())
         }
-        return applyNumerals(out, state)
+        return rtlBracket(key, state, applyNumerals(out, state))
+    }
+
+    /**
+     * On a right-to-left board a bracket key types the bracket that shows as
+     * the glyph it draws (#1683), the way AOSP and Gboard do it: right-to-left
+     * text mirrors paired brackets, so the key drawn `(` types `)`, which that
+     * text shows as `(`. The row reads `( )` as on any keyboard, and the user
+     * picks a bracket by the glyph they want to see. Only a key that types its
+     * own label (and a popup pick, which arrives as one): a layout that gave a
+     * bracket key an output of its own already chose, and a Keyman layout's
+     * rules see the characters its author wrote. Not on a number or phone
+     * pad either, whose `(555)` is left-to-right text whatever the board.
+     */
+    private fun rtlBracket(key: Key, state: KeyboardUiState, text: String): String {
+        if (state.script.direction != TextDirection.RTL || keymanSession != null) return text
+        if (state.fieldKind.isNumericPad) return text
+        if (key.action != KeyAction.Text || (key.output != null && key.output != key.label)) return text
+        return rtlMirrored(text, mirror = true)
     }
 
     /**

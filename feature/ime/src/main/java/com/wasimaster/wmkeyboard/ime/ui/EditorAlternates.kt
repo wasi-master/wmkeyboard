@@ -443,12 +443,11 @@ private fun EditorAlternate(
     onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
-    val mirrorBrackets = LocalMirrorBrackets.current
     val fade = if (faded) Modifier.alpha(EditorAlternateFade) else Modifier
     when (entry) {
         is AlternateEntry.Character -> AlternateCharacter(
             text = key.labelOf(entry.text)
-                ?: rtlMirrored(visibleAlternate(shiftCased(entry.text, shifted)), mirrorBrackets),
+                ?: visibleAlternate(shiftCased(entry.text, shifted)),
             index = index,
             hold = lit,
             fontSize = (18 * popup.alternatesFontScale).sp,

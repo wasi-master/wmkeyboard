@@ -1833,7 +1833,6 @@ fun KeyboardScreen(
             // cleared yet never outlives the reading it was for.
             LocalConversionReadings provides rememberConversionReadings(bodyState),
             LocalTransliterationPreview provides rememberTransliterationPreview(bodyState),
-            LocalMirrorBrackets provides (bodyState.script.direction == TextDirection.RTL),
             // Whether a D-pad ring can land on the toolbar and the strip. The
             // keys read the same setting through the grid itself; these two
             // surfaces are too far from it to be handed a parameter.
@@ -21403,13 +21402,10 @@ internal fun keyVisual(
     }
     return KeyVisual(
         key = key.withEnterHoldFor(state),
-        // Issue #689: on a right-to-left board a bracket key draws the glyph
-        // the text will show, the way its hint already does (#645). What it
-        // commits is unchanged, so `(` still opens and `)` still closes.
-        label = rtlMirrored(
-            displayLabel(key, state),
-            action == KeyAction.Text && state.script.direction == TextDirection.RTL,
-        ),
+        // A bracket key draws its own glyph on a right-to-left board too, and
+        // types the character that shows as that glyph there (#689, #1683):
+        // see the service's keyOutput.
+        label = displayLabel(key, state),
         spoken = spokenLabel(key, state),
         latch = latch,
         background = background,
@@ -31744,7 +31740,6 @@ private fun AlternatesPopup(
     shifted: Boolean = false,
 ) {
     val kb = LocalKbTheme.current
-    val mirrorBrackets = LocalMirrorBrackets.current
     val configuration = LocalConfiguration.current
     val classic = popup.alternatesClassic
     hold?.classic = classic
@@ -32027,7 +32022,7 @@ private fun AlternatesPopup(
                     when (entry) {
                         is AlternateEntry.Character -> AlternateCharacter(
                             text = key.labelOf(entry.text)
-                                ?: rtlMirrored(visibleAlternate(shiftCased(entry.text, shifted)), mirrorBrackets),
+                                ?: visibleAlternate(shiftCased(entry.text, shifted)),
                             index = index,
                             hold = hold,
                             fontSize = (18 * fontScale).sp,
@@ -33940,8 +33935,6 @@ private fun KeyContent(visual: KeyVisual, settings: KeyboardSettings, contentCol
             // whose global toggle is off. hideHint wins if a file sets both.
             val hintIcon = if (key.hideHint) null else KeyIcons.byName(key.iconHint)
             // Cased with the popup it previews: under shift a hold types the capital.
-            // Mirrored the way RTL text will show it (#645).
-            val mirrorBrackets = LocalMirrorBrackets.current
             // With Shift on, not the character Shift has just put on the key
             // (#1591): the corner is empty, or has the next alternate.
             val corner = key.cornerText(
@@ -33950,7 +33943,7 @@ private fun KeyContent(visual: KeyVisual, settings: KeyboardSettings, contentCol
             )
             val hint = corner?.takeUnless { it.authored }?.text?.let {
                 key.labelOf(it) ?: blankCharacterName(it)
-                    ?: rtlMirrored(shiftCased(it, visual.alternatesShifted), mirrorBrackets)
+                    ?: shiftCased(it, visual.alternatesShifted)
             }
             // Issue #769: a hint the author wrote, in place of the first
             // alternate. Not cased or mirrored, and drawn on any key the way an
@@ -34469,20 +34462,17 @@ internal class TransliterationPreview(
 }
 
 /**
- * True on a right-to-left board (Arabic, Persian, Urdu, Hebrew...). The key
- * grid itself is laid out left to right, so a lone `(` drawn on it shows as
- * `(`; typed into the right-to-left text it is for, the same character is
- * mirrored and reads as `)`. The hint and the popup preview what a hold
- * types, so on these boards they draw the glyph the text will show (issue
- * #645), and so does the key's own label ([keyVisual], #689). What is
- * committed is unchanged.
- */
-internal val LocalMirrorBrackets = staticCompositionLocalOf { false }
-
-/**
  * [text] as right-to-left text displays it: a single paired bracket swapped
- * for its mirror. Longer strings are left alone — mirroring them character by
- * character would also have to reverse their order, and a hint is one glyph.
+ * for its mirror. Longer strings are left alone, since mirroring them character
+ * by character would also have to reverse their order.
+ *
+ * The key grid is laid out left to right on every board, so a key drawn `(`
+ * sits on the left of one drawn `)`, as on any other keyboard. Right-to-left
+ * text mirrors paired brackets, so for the text to show the glyph the key
+ * draws, a bracket key on a right-to-left board types the mirror of its label
+ * (issues #645, #689, #1683, and AOSP's `keyspec_left_parenthesis` `(|)`).
+ * The user picks the glyph they want to see, and what lands in the text is
+ * the logical bracket that shows as that glyph.
  */
 internal fun rtlMirrored(text: String, mirror: Boolean): String =
     if (mirror && text.length == 1) RtlMirrorPairs[text[0]]?.toString() ?: text else text
