@@ -105,6 +105,8 @@ internal val ToolGrants: Map<ToolbarTool, List<ToolGrant>> = mapOf(
     ToolbarTool.SYSTEM_BACK to listOf(ToolGrant.SYSTEM_BUTTONS),
     ToolbarTool.SYSTEM_HOME to listOf(ToolGrant.SYSTEM_BUTTONS),
     ToolbarTool.SYSTEM_RECENTS to listOf(ToolGrant.SYSTEM_BUTTONS),
+    ToolbarTool.SYSTEM_NOTIFICATIONS to listOf(ToolGrant.SYSTEM_BUTTONS),
+    ToolbarTool.SYSTEM_QUICK_SETTINGS to listOf(ToolGrant.SYSTEM_BUTTONS),
 )
 
 /** Storage categories that belong to one tool beyond those whose manage button opens the tool's page. */

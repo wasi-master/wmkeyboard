@@ -1999,6 +1999,8 @@ private fun SearchStrings.toolPageRowsA(): List<SettingsSearchEntry> = listOfNot
     toolEntry(ToolbarTool.SYSTEM_BACK, R.string.tooldetail_screenshot_service_title),
     toolEntry(ToolbarTool.SYSTEM_HOME, R.string.tooldetail_screenshot_service_title),
     toolEntry(ToolbarTool.SYSTEM_RECENTS, R.string.tooldetail_screenshot_service_title),
+    toolEntry(ToolbarTool.SYSTEM_NOTIFICATIONS, R.string.tooldetail_screenshot_service_title),
+    toolEntry(ToolbarTool.SYSTEM_QUICK_SETTINGS, R.string.tooldetail_screenshot_service_title),
     toolEntry(ToolbarTool.PRIVACY_SHADE, R.string.tooldetail_privacy_shade_on_title, R.string.tooldetail_privacy_shade_on_subtitle),
     toolEntry(ToolbarTool.PRIVACY_SHADE, R.string.tooldetail_privacy_shade_style_title),
     toolEntry(

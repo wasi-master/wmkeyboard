@@ -4235,7 +4235,9 @@ internal fun ToolDetailSettings(
         ToolbarTool.LOCATION -> LocationToolSettings(repository, settings)
         // Its one setting is Android's: the service that presses the button
         // (#1148), and the same for Back, Home and Recent apps (#1521).
-        ToolbarTool.SCREENSHOT, ToolbarTool.SYSTEM_BACK, ToolbarTool.SYSTEM_HOME, ToolbarTool.SYSTEM_RECENTS -> {
+        ToolbarTool.SCREENSHOT, ToolbarTool.SYSTEM_BACK, ToolbarTool.SYSTEM_HOME, ToolbarTool.SYSTEM_RECENTS,
+        ToolbarTool.SYSTEM_NOTIFICATIONS, ToolbarTool.SYSTEM_QUICK_SETTINGS,
+        -> {
             val on = rememberGrantState { SystemButtonsService.isEnabled(it) }
             val ask = rememberDisclosedSpecialAccess(SpecialAccess.SYSTEM_BUTTONS)
             SettingsGroup {

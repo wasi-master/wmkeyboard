@@ -10282,13 +10282,16 @@ open class WMKeyboardService : InputMethodService() {
     }
 
     /**
-     * The `input keyevent` name [button] is pressed with through Shizuku or
-     * root; null for a button with no key of its own.
+     * The shell command [button] is pressed with through Shizuku or root: its
+     * `input keyevent`, or the status bar's own command for the notification
+     * shade and quick settings (#1694); null for a button with neither.
      */
-    private fun shellKeyFor(button: com.wasimaster.wmkeyboard.core.settings.SystemButton): String? = when (button) {
-        com.wasimaster.wmkeyboard.core.settings.SystemButton.BACK -> "KEYCODE_BACK"
-        com.wasimaster.wmkeyboard.core.settings.SystemButton.HOME -> "KEYCODE_HOME"
-        com.wasimaster.wmkeyboard.core.settings.SystemButton.RECENTS -> "KEYCODE_APP_SWITCH"
+    private fun shellCommandFor(button: com.wasimaster.wmkeyboard.core.settings.SystemButton): String? = when (button) {
+        com.wasimaster.wmkeyboard.core.settings.SystemButton.BACK -> "input keyevent KEYCODE_BACK"
+        com.wasimaster.wmkeyboard.core.settings.SystemButton.HOME -> "input keyevent KEYCODE_HOME"
+        com.wasimaster.wmkeyboard.core.settings.SystemButton.RECENTS -> "input keyevent KEYCODE_APP_SWITCH"
+        com.wasimaster.wmkeyboard.core.settings.SystemButton.NOTIFICATIONS -> "cmd statusbar expand-notifications"
+        com.wasimaster.wmkeyboard.core.settings.SystemButton.QUICK_SETTINGS -> "cmd statusbar expand-settings"
         else -> null
     }
 
@@ -10313,10 +10316,10 @@ open class WMKeyboardService : InputMethodService() {
      * caller to fall back on the service.
      */
     private fun pressSystemButtonByShell(button: com.wasimaster.wmkeyboard.core.settings.SystemButton): Boolean {
-        val key = shellKeyFor(button) ?: return false
+        val command = shellCommandFor(button) ?: return false
         if (!shellButtonsOpen()) return false
         serviceScope.launch {
-            val done = com.wasimaster.wmkeyboard.core.shell.ShellAccess.exec(this@WMKeyboardService, "input keyevent $key")?.ok == true
+            val done = com.wasimaster.wmkeyboard.core.shell.ShellAccess.exec(this@WMKeyboardService, command)?.ok == true
             if (!done) Toast.makeText(this@WMKeyboardService, R.string.ime_floating_system_failed, Toast.LENGTH_SHORT).show()
         }
         return true
@@ -10332,7 +10335,7 @@ open class WMKeyboardService : InputMethodService() {
      */
     private fun pressBackFromTool() {
         val button = com.wasimaster.wmkeyboard.core.settings.SystemButton.BACK
-        val canPress = SystemButtonsService.current != null || shellKeyFor(button)?.let { shellButtonsOpen() } == true
+        val canPress = SystemButtonsService.current != null || shellCommandFor(button)?.let { shellButtonsOpen() } == true
         if (!canPress || !windowOnScreen) {
             pressSystemButton(button)
             return
@@ -42496,6 +42499,8 @@ open class WMKeyboardService : InputMethodService() {
             ToolbarTool.SYSTEM_BACK -> pressBackFromTool()
             ToolbarTool.SYSTEM_HOME -> pressSystemButton(com.wasimaster.wmkeyboard.core.settings.SystemButton.HOME)
             ToolbarTool.SYSTEM_RECENTS -> pressSystemButton(com.wasimaster.wmkeyboard.core.settings.SystemButton.RECENTS)
+            ToolbarTool.SYSTEM_NOTIFICATIONS -> pressSystemButton(com.wasimaster.wmkeyboard.core.settings.SystemButton.NOTIFICATIONS)
+            ToolbarTool.SYSTEM_QUICK_SETTINGS -> pressSystemButton(com.wasimaster.wmkeyboard.core.settings.SystemButton.QUICK_SETTINGS)
             ToolbarTool.DEBUG_INFO -> showDebugInfo()
             ToolbarTool.HOMOPHONES -> showHomophones()
             ToolbarTool.TYPE_CLIPBOARD -> onTextEdit(TextEditAction.TYPE_CLIPBOARD)
@@ -73137,6 +73142,7 @@ open class WMKeyboardService : InputMethodService() {
         private val FloatingToolsWithoutKeyboard = setOf(
             ToolbarTool.SETTINGS, ToolbarTool.LEAVE_FIELD, ToolbarTool.SCREENSHOT, ToolbarTool.FLASHLIGHT,
             ToolbarTool.SYSTEM_BACK, ToolbarTool.SYSTEM_HOME, ToolbarTool.SYSTEM_RECENTS,
+            ToolbarTool.SYSTEM_NOTIFICATIONS, ToolbarTool.SYSTEM_QUICK_SETTINGS,
         )
 
         /**

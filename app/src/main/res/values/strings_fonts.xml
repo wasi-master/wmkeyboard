@@ -109,6 +109,8 @@
     <string name="fonts_tool_system_back_desc">Press Android\'s Back for the app, to go back a page or a menu</string>
     <string name="fonts_tool_system_home_desc">Press Android\'s Home button</string>
     <string name="fonts_tool_system_recents_desc">Open the recent apps screen to switch apps</string>
+    <string name="fonts_tool_system_notifications_desc">Pull down the notification shade</string>
+    <string name="fonts_tool_system_quick_settings_desc">Pull down the quick settings</string>
     <string name="fonts_tool_compass_desc">Live compass with a degree readout and an optional qibla</string>
     <string name="fonts_tool_level_desc">Bubble level that uses the accelerometer</string>
     <!-- Ctrl+Z is the key combination the editor listens for. -->

@@ -22,6 +22,7 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.TextSn
 import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.Undo
 import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.VolumeUp
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.BugReport
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Notifications
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.RecordVoiceOver
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Apps
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.AspectRatio
@@ -89,6 +90,7 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.LocationOn
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Mic
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.MusicNote
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Palette
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.ToggleOn
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Tv
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Password
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Pets
@@ -158,6 +160,8 @@ object IconDefaults {
         ToolbarTool.SYSTEM_BACK -> Icons.AutoMirrored.Outlined.ArrowBack
         ToolbarTool.SYSTEM_HOME -> Icons.Outlined.Home
         ToolbarTool.SYSTEM_RECENTS -> Icons.Outlined.ViewCarousel
+        ToolbarTool.SYSTEM_NOTIFICATIONS -> Icons.Outlined.Notifications
+        ToolbarTool.SYSTEM_QUICK_SETTINGS -> Icons.Outlined.ToggleOn
         ToolbarTool.PRIVACY_SHADE -> Icons.Outlined.Blinds
         ToolbarTool.QUICK_NOTE -> Icons.Outlined.EditNote
         ToolbarTool.DEBUG_INFO -> Icons.Outlined.BugReport

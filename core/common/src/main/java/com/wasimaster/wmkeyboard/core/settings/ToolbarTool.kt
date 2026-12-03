@@ -230,6 +230,10 @@ enum class ToolbarTool {
     SYSTEM_BACK,
     SYSTEM_HOME,
     SYSTEM_RECENTS,
+    // The notification shade and quick settings pulled down (#1694), the
+    // floating button's two other system buttons, pressed the same way.
+    SYSTEM_NOTIFICATIONS,
+    SYSTEM_QUICK_SETTINGS,
     // Palettes, recent colours and a pick from the screen from the separate WM
     // Chroma app, typed into the field. The colours and the colour maths stay in
     // that app; the keyboard only asks.
@@ -254,6 +258,8 @@ val SystemButtonTools: Map<ToolbarTool, SystemButton> = mapOf(
     ToolbarTool.SYSTEM_BACK to SystemButton.BACK,
     ToolbarTool.SYSTEM_HOME to SystemButton.HOME,
     ToolbarTool.SYSTEM_RECENTS to SystemButton.RECENTS,
+    ToolbarTool.SYSTEM_NOTIFICATIONS to SystemButton.NOTIFICATIONS,
+    ToolbarTool.SYSTEM_QUICK_SETTINGS to SystemButton.QUICK_SETTINGS,
 )
 
 /** The cursor tools, in the order they read on the toolbar. */
@@ -376,6 +382,7 @@ fun toolOpensScreen(tool: ToolbarTool): Boolean = when (tool) {
     ToolbarTool.RECENT_COPIES, ToolbarTool.READ_BACK, ToolbarTool.SCREENSHOT, ToolbarTool.PRIVACY_SHADE,
     ToolbarTool.CLEAR_FIELD, ToolbarTool.TIMESTAMP, ToolbarTool.HOMOPHONES, ToolbarTool.TYPE_CLIPBOARD,
     ToolbarTool.SYSTEM_BACK, ToolbarTool.SYSTEM_HOME, ToolbarTool.SYSTEM_RECENTS,
+    ToolbarTool.SYSTEM_NOTIFICATIONS, ToolbarTool.SYSTEM_QUICK_SETTINGS,
     ToolbarTool.PASSWORD_MANAGER, ToolbarTool.SUGGESTION_BAR,
     -> false
     // The cursor moves nudge the caret and nothing else, and the clipboard trio
@@ -528,6 +535,7 @@ private val RestOfToolOrder: List<ToolbarTool> = listOf(
     ToolbarTool.QR_SCAN, ToolbarTool.QR_GEN, ToolbarTool.TEXT_REPEAT, ToolbarTool.READ_BACK, ToolbarTool.DOC_SCAN, ToolbarTool.CAMERA,
     ToolbarTool.FLASHLIGHT, ToolbarTool.SCREENSHOT, ToolbarTool.COMPASS, ToolbarTool.LEVEL, ToolbarTool.MOON_PHASE,
     ToolbarTool.SYSTEM_BACK, ToolbarTool.SYSTEM_HOME, ToolbarTool.SYSTEM_RECENTS,
+    ToolbarTool.SYSTEM_NOTIFICATIONS, ToolbarTool.SYSTEM_QUICK_SETTINGS,
     // The one-tap cursor moves last: useful, but they would otherwise push
     // every other tool a full row down in the toolbox.
     ToolbarTool.CURSOR_LEFT, ToolbarTool.CURSOR_RIGHT,

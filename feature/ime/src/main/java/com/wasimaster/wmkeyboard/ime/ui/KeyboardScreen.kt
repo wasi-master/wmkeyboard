@@ -10738,6 +10738,8 @@ internal fun toolLabelRes(tool: ToolbarTool): Int = when (tool) {
     ToolbarTool.SYSTEM_BACK -> R.string.ime_tool_system_back
     ToolbarTool.SYSTEM_HOME -> R.string.ime_tool_system_home
     ToolbarTool.SYSTEM_RECENTS -> R.string.ime_tool_system_recents
+    ToolbarTool.SYSTEM_NOTIFICATIONS -> R.string.ime_tool_system_notifications
+    ToolbarTool.SYSTEM_QUICK_SETTINGS -> R.string.ime_tool_system_quick_settings
     ToolbarTool.PRIVACY_SHADE -> R.string.ime_tool_privacy_shade
     ToolbarTool.PAGE_UP -> R.string.ime_tool_page_up
     ToolbarTool.PAGE_DOWN -> R.string.ime_tool_page_down
@@ -10883,7 +10885,9 @@ private fun toolActive(tool: ToolbarTool, state: KeyboardUiState): Boolean = whe
     // Takes the picture and is done.
     ToolbarTool.SCREENSHOT -> false
     // Press Android's button and are done.
-    ToolbarTool.SYSTEM_BACK, ToolbarTool.SYSTEM_HOME, ToolbarTool.SYSTEM_RECENTS -> false
+    ToolbarTool.SYSTEM_BACK, ToolbarTool.SYSTEM_HOME, ToolbarTool.SYSTEM_RECENTS,
+    ToolbarTool.SYSTEM_NOTIFICATIONS, ToolbarTool.SYSTEM_QUICK_SETTINGS,
+    -> false
     // Takes the report and opens it in the settings app.
     ToolbarTool.DEBUG_INFO -> false
     // Puts its list on the strip and is done.

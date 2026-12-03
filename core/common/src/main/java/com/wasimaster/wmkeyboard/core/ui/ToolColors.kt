@@ -157,7 +157,9 @@ fun toolAccentColor(tool: ToolbarTool): Color = when (tool) {
     // A viewfinder's teal, apart from the camera's and the scanners'.
     ToolbarTool.SCREENSHOT -> Color(0xFF00897B)
     // Navigation's blue-grey, beside Hide keyboard's.
-    ToolbarTool.SYSTEM_BACK, ToolbarTool.SYSTEM_HOME, ToolbarTool.SYSTEM_RECENTS -> Color(0xFF546E7A)
+    ToolbarTool.SYSTEM_BACK, ToolbarTool.SYSTEM_HOME, ToolbarTool.SYSTEM_RECENTS,
+    ToolbarTool.SYSTEM_NOTIFICATIONS, ToolbarTool.SYSTEM_QUICK_SETTINGS,
+    -> Color(0xFF546E7A)
     // A blind's slate, beside incognito's grey.
     ToolbarTool.PRIVACY_SHADE -> Color(0xFF546E7A)
     // The delete keys' red.
