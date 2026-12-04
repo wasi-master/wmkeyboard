@@ -1,7 +1,7 @@
 {
 	"floor": "0.5.3",
-	"latest": "0.6.7",
-	"next": "0.6.8",
+	"latest": "0.6.8",
+	"next": "0.6.9",
 	"sinceAware": "0.5.12",
 	"modeRows": "0.5.12",
 	"routes": {
@@ -1978,6 +1978,7 @@
 		"tools_height_per_tool_title": "0.6.8",
 		"tools_split_panels_title": "0.6.2",
 		"tools_swipe_up_float_title": "0.6.8",
+		"tools_tool_height_title": "0.6.8",
 		"top_bar_force_restart_title": "0.6.8",
 		"top_bar_history_title": "0.6.8",
 		"top_bar_home_title": "0.6.8",
