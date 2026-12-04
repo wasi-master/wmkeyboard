@@ -1760,7 +1760,9 @@ internal object StorageCategories {
         "telegram_stickers", "signal_stickers", "notes", "send", "remote-restore",
         "keyman-rules", "import_preview", "link-import", "offline_import", "emotic-import",
         "upscale", "imagegen", "dynstickers",
-    ).map { File(roots.cache, it) } + childrenOf(roots.cache).filter { it.isFile }
+    ).map { File(roots.cache, it) } + childrenOf(roots.cache).filter { it.isFile } +
+        // The synthesized key sounds, kept device-protected so the lock screen plays them.
+        File(roots.deCache, "keysounds")
 
     // ---- the rest ----
 

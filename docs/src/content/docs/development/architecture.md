@@ -369,6 +369,13 @@ user's:
   theme images, contact and app-name suggestions, offline dictation, and the
   tools that fail the `isDirectBootSafeTool` test. Downstream code (toolbar,
   toolbox, shortcuts, renderer) needs no direct-boot awareness of its own.
+- **Key feedback.** The three synthesized key sounds are cached in
+  device-protected storage, so the chosen sound plays on the lock screen.
+  Installed sounds and packs live in `filesDir` and fall back to the system
+  click until the unlock. The sound and haptic calls run on their own thread
+  with nothing above it to catch a throw, so both are guarded there: a key
+  press that cannot sound must not end the keyboard, which before the first
+  unlock leaves a password nobody can type (#1509).
 
 `ACTION_USER_UNLOCKED` arrives while the keyboard is often still on screen, so
 the service re-attaches the real stores, rebuilds the suggestion engine around

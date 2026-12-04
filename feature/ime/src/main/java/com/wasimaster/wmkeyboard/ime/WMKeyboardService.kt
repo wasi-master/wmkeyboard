@@ -72554,9 +72554,15 @@ open class WMKeyboardService : InputMethodService() {
             }
         val playVolume = volume ?: settings.sound.volume
         val stream = settings.sound.stream
+        // Nothing a key sound does may end the keyboard: this thread has no
+        // handler above it, so one throw here kills the process, and before
+        // the first unlock that was a lock screen nobody could type a
+        // password into (#1509). A press that cannot sound stays silent.
         feedbackPlayer.post {
-            KeySoundPlayer.useStream(stream)
-            KeySoundPlayer.play(this, resolved, playVolume, resolvedId, target, phase)
+            runCatching {
+                KeySoundPlayer.useStream(stream)
+                KeySoundPlayer.play(this, resolved, playVolume, resolvedId, target, phase)
+            }.onFailure { DebugLog.e("feedback", "key sound failed", it) }
         }
     }
 
@@ -72674,16 +72680,19 @@ open class WMKeyboardService : InputMethodService() {
         // Off the main thread; see [feedbackPlayer]. A view detached in the
         // meantime makes the system route report false, and the player falls
         // back to the vibrator, so a press is never silent for it.
+        // Guarded for the key sound's reason, just above playKeySound's post.
         feedbackPlayer.post {
-            HapticPlayer.play(
-                this,
-                haptics.style,
-                haptics.amplitude,
-                haptics.strengthMs,
-                view,
-                respectSystemSetting = respectSystem,
-                asHardwareFeedback = asHardware,
-            )
+            runCatching {
+                HapticPlayer.play(
+                    this,
+                    haptics.style,
+                    haptics.amplitude,
+                    haptics.strengthMs,
+                    view,
+                    respectSystemSetting = respectSystem,
+                    asHardwareFeedback = asHardware,
+                )
+            }.onFailure { DebugLog.e("feedback", "haptic failed", it) }
         }
     }
 

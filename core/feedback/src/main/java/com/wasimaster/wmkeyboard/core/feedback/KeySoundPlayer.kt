@@ -9,6 +9,7 @@ import android.media.SoundPool
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import com.wasimaster.wmkeyboard.core.directboot.DirectBoot
 import com.wasimaster.wmkeyboard.core.settings.KeySoundOutput
 import com.wasimaster.wmkeyboard.core.settings.KeySoundStream
 import com.wasimaster.wmkeyboard.core.settings.KeySoundStyle
@@ -649,8 +650,14 @@ object KeySoundPlayer {
     private val SYNTHESIZED_STYLES =
         listOf(KeySoundStyle.POP, KeySoundStyle.THOCK, KeySoundStyle.CHIME)
 
+    /**
+     * Device-protected, so the chosen sound plays on the lock screen too:
+     * before the first unlock the ordinary cache does not exist, and every
+     * synthesized style fell back to the system click there. Three generated
+     * waveforms, nothing of the user's, so nothing for the credential to guard.
+     */
     private fun cacheDir(context: Context): File =
-        File(context.cacheDir, "keysounds").apply { mkdirs() }
+        File(DirectBoot.deviceContext(context).cacheDir, "keysounds").apply { mkdirs() }
 
     private fun cacheFileFor(dir: File, style: KeySoundStyle): File =
         File(dir, "${style.name.lowercase()}_v$CACHE_VERSION.wav")
