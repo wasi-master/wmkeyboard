@@ -10,9 +10,15 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.stringResource
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.decodeFromStream
+import kotlinx.serialization.json.encodeToStream
 import java.io.File
+import java.io.InputStream
+import java.io.OutputStream
 import kotlin.math.roundToInt
 
 /**
@@ -1302,6 +1308,21 @@ object ThemeCodec {
     val IMPORT_MIME_TYPES = arrayOf("application/json", "text/plain", "application/octet-stream")
 
     fun encodeList(themes: List<ThemeSpec>): String = themeJson.encodeToString(themes)
+
+    /**
+     * [encodeList] written straight to [out]. A library of imported key art
+     * runs to tens of millions of characters, and as one string it cost the
+     * string, the builder it grew in and the bytes it was saved as, all at
+     * once (#1622).
+     */
+    @OptIn(ExperimentalSerializationApi::class)
+    fun encodeListTo(themes: List<ThemeSpec>, out: OutputStream) =
+        themeJson.encodeToStream(ListSerializer(ThemeSpec.serializer()), themes, out)
+
+    /** [decodeList] read from [input]. Throws on text that does not parse, where [decodeList] answers empty. */
+    @OptIn(ExperimentalSerializationApi::class)
+    fun decodeListFrom(input: InputStream): List<ThemeSpec> =
+        themeJson.decodeFromStream(ListSerializer(ThemeSpec.serializer()), input)
 
     fun decodeList(json: String): List<ThemeSpec> {
         // A blank value is what a user with no themes of their own has stored,
