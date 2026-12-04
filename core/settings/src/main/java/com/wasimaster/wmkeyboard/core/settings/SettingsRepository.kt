@@ -13697,6 +13697,9 @@ class SettingsRepository(private val context: Context) {
      */
     private val locked = LockedSettings(context)
 
+    /** Where the custom themes are kept; the store holds a token for them (#1622). */
+    private val themeStore = CustomThemeStore.get(context)
+
     /** Undo and restore points for every setting; see [SettingsHistory]. */
     val history: SettingsHistory = SettingsHistory.get(context)
 
@@ -15954,6 +15957,7 @@ class SettingsRepository(private val context: Context) {
         }
         var changes: List<SettingsHistory.Change> = emptyList()
         context.dataStore.edit { prefs ->
+            prefs.moveCustomThemesToFile()
             val before = if (prefs[SETTINGS_HISTORY] != false) prefs.asMap().toMap() else null
             transform(prefs)
             if (before != null && prefs[SETTINGS_HISTORY] != false) {
@@ -15977,6 +15981,7 @@ class SettingsRepository(private val context: Context) {
     suspend fun clearAllPreferences() {
         editPrefs { it.clear() }
         locked.clear()
+        themeStore.clear()
     }
 
     /**
@@ -16059,8 +16064,7 @@ class SettingsRepository(private val context: Context) {
                 ?: defaults.themeMode,
             dynamicColor = p[DYNAMIC_COLOR] ?: defaults.dynamicColor,
             keyboardThemeId = p[KEYBOARD_THEME_ID] ?: defaults.keyboardThemeId,
-            customThemes = p.decoded(CUSTOM_THEMES) { ThemeCodec.decodeList(it) }
-                ?: defaults.customThemes,
+            customThemes = p.storedCustomThemes() ?: defaults.customThemes,
             autoTheme = readAutoTheme(p, defaults),
             appColors = readAppColors(p, defaults),
             photoBackground = readPhotoBackground(p, defaults),
@@ -21875,12 +21879,41 @@ class SettingsRepository(private val context: Context) {
         this[AUTO_THEME_SHUFFLED_AT_ELAPSED] = nowElapsedMs
     }
 
+    /** The custom themes [this] stores, or null when it stores none; see [CustomThemeStore]. */
+    private fun Preferences.storedCustomThemes(): List<ThemeSpec>? {
+        val stored = this[CUSTOM_THEMES] ?: return null
+        return if (CustomThemeStore.isToken(stored)) {
+            themeStore.read(stored)
+        } else {
+            DecodedPrefs.get(CUSTOM_THEMES.name, stored) { ThemeCodec.decodeList(it) }
+        }
+    }
+
+    private fun Preferences.customThemes(): List<ThemeSpec> = storedCustomThemes().orEmpty()
+
+    private fun MutablePreferences.putCustomThemes(themes: List<ThemeSpec>) {
+        this[CUSTOM_THEMES] = themeStore.save(themes)
+    }
+
+    /**
+     * Themes an older build stored inline, moved to their file by the first
+     * write of any setting: inline, every write carried them, so waiting for
+     * a theme edit would leave the store as heavy as it was (#1622). Text that
+     * does not parse stays where it is rather than becoming an empty file.
+     */
+    private fun MutablePreferences.moveCustomThemesToFile() {
+        val stored = this[CUSTOM_THEMES] ?: return
+        if (stored.isBlank() || CustomThemeStore.isToken(stored)) return
+        val themes = customThemes()
+        if (themes.isNotEmpty()) putCustomThemes(themes)
+    }
+
     /** Adds the theme or replaces the stored theme with the same id. */
     suspend fun upsertCustomTheme(theme: ThemeSpec) =
         editPrefs { prefs ->
-            val current = prefs[CUSTOM_THEMES]?.let { ThemeCodec.decodeList(it) }.orEmpty()
+            val current = prefs.customThemes()
             val next = current.filter { it.id != theme.id } + theme
-            prefs[CUSTOM_THEMES] = ThemeCodec.encodeList(next)
+            prefs.putCustomThemes(next)
         }
 
     /**
@@ -21891,18 +21924,18 @@ class SettingsRepository(private val context: Context) {
      */
     suspend fun editCustomTheme(familyId: String, transform: (ThemeSpec) -> ThemeSpec) =
         editPrefs { prefs ->
-            val current = prefs[CUSTOM_THEMES]?.let { ThemeCodec.decodeList(it) }.orEmpty()
+            val current = prefs.customThemes()
             val family = current.find { it.id == familyId } ?: return@editPrefs
             val next = transform(family)
             if (next == family) return@editPrefs
-            prefs[CUSTOM_THEMES] = ThemeCodec.encodeList(current.filter { it.id != familyId } + next)
+            prefs.putCustomThemes(current.filter { it.id != familyId } + next)
         }
 
     /** Deletes a custom theme; falls back to the default theme if it was selected. */
     suspend fun deleteCustomTheme(id: String) =
         editPrefs { prefs ->
-            val current = prefs[CUSTOM_THEMES]?.let { ThemeCodec.decodeList(it) }.orEmpty()
-            prefs[CUSTOM_THEMES] = ThemeCodec.encodeList(current.filter { it.id != id })
+            val current = prefs.customThemes()
+            prefs.putCustomThemes(current.filter { it.id != id })
             // A family takes every member's bookkeeping with it: selection and
             // the rotation entries can all point at a variant, not the parent.
             val removedIds = current.find { it.id == id }
@@ -21919,9 +21952,9 @@ class SettingsRepository(private val context: Context) {
      */
     suspend fun replaceCustomThemes(removeIds: Collection<String>, add: List<ThemeSpec>) =
         editPrefs { prefs ->
-            val current = prefs[CUSTOM_THEMES]?.let { ThemeCodec.decodeList(it) }.orEmpty()
+            val current = prefs.customThemes()
             val drop = removeIds.toSet() + add.map { it.id }
-            prefs[CUSTOM_THEMES] = ThemeCodec.encodeList(current.filter { it.id !in drop } + add)
+            prefs.putCustomThemes(current.filter { it.id !in drop } + add)
         }
 
     /**
@@ -21931,10 +21964,10 @@ class SettingsRepository(private val context: Context) {
      */
     suspend fun deleteCustomThemeVariant(parentId: String, variantId: String) =
         editPrefs { prefs ->
-            val current = prefs[CUSTOM_THEMES]?.let { ThemeCodec.decodeList(it) }.orEmpty()
+            val current = prefs.customThemes()
             val parent = current.find { it.id == parentId } ?: return@editPrefs
             val next = parent.copy(variants = parent.variants.filter { it.id != variantId })
-            prefs[CUSTOM_THEMES] = ThemeCodec.encodeList(current.filter { it.id != parentId } + next)
+            prefs.putCustomThemes(current.filter { it.id != parentId } + next)
             prefs.cleanupThemeIdRefs(listOf(variantId), fallbackThemeId = parentId)
         }
 
@@ -22016,7 +22049,7 @@ class SettingsRepository(private val context: Context) {
         var replaced: String? = null
         editPrefs { prefs ->
             val photoAlpha = prefs[PHOTO_KEY_OPACITY] ?: PHOTO_KEY_ALPHA
-            val current = prefs[CUSTOM_THEMES]?.let { ThemeCodec.decodeList(it) }.orEmpty()
+            val current = prefs.customThemes()
             // The id can name a variant; the write goes back through the
             // family that carries it.
             val family = current.findThemeFamily(themeId) ?: return@editPrefs
@@ -22028,8 +22061,7 @@ class SettingsRepository(private val context: Context) {
                 theme.withPickedImage(path, credit, photoAlpha, onKeys = onKeys)
             }
             val nextFamily = family.replacingMember(themeId) { next }
-            prefs[CUSTOM_THEMES] =
-                ThemeCodec.encodeList(current.filter { it.id != family.id } + nextFamily)
+            prefs.putCustomThemes(current.filter { it.id != family.id } + nextFamily)
         }
         return replaced?.takeIf { it != path }
     }
@@ -22041,13 +22073,12 @@ class SettingsRepository(private val context: Context) {
     suspend fun clearThemePhoto(themeId: String, landscape: Boolean): String? {
         var removed: String? = null
         editPrefs { prefs ->
-            val current = prefs[CUSTOM_THEMES]?.let { ThemeCodec.decodeList(it) }.orEmpty()
+            val current = prefs.customThemes()
             val family = current.findThemeFamily(themeId) ?: return@editPrefs
             val theme = family.selfAndVariants().find { it.id == themeId } ?: return@editPrefs
             removed = if (landscape) theme.backgroundImageLandscape else theme.backgroundImage
             val nextFamily = family.replacingMember(themeId) { theme.withoutBackgroundImage(landscape) }
-            prefs[CUSTOM_THEMES] =
-                ThemeCodec.encodeList(current.filter { it.id != family.id } + nextFamily)
+            prefs.putCustomThemes(current.filter { it.id != family.id } + nextFamily)
         }
         return removed
     }
@@ -22874,7 +22905,7 @@ class SettingsRepository(private val context: Context) {
         themeId: String? = null,
     ) = editPrefs { prefs ->
         val pins = themeId?.takeUnless { variant.isOverride }?.let { id ->
-            val themes = prefs[CUSTOM_THEMES]?.let { ThemeCodec.decodeList(it) }.orEmpty()
+            val themes = prefs.customThemes()
             val family = themes.findThemeFamily(id) ?: return@let null
             val member = family.selfAndVariants().find { it.id == id } ?: return@let null
             val held = member.sizePins().takeIf { it.any } ?: return@let null
@@ -22888,7 +22919,7 @@ class SettingsRepository(private val context: Context) {
                 )
             }
             if (next != family) {
-                prefs[CUSTOM_THEMES] = ThemeCodec.encodeList(themes.filter { it.id != family.id } + next)
+                prefs.putCustomThemes(themes.filter { it.id != family.id } + next)
             }
             held
         } ?: ThemeSizePins()
@@ -24469,8 +24500,8 @@ class SettingsRepository(private val context: Context) {
         fun size(file: File?): Long = file?.takeIf { it.isFile }?.length() ?: 0L
         val out = LinkedHashMap<ConfigBackup.Section, Long>()
         if (ConfigBackup.Section.THEMES in sections) {
-            val raw = context.dataStore.data.first()[CUSTOM_THEMES].orEmpty()
-            out[ConfigBackup.Section.THEMES] = ThemeCodec.decodeList(raw).sumOf { it.embeddedImageBytes() }
+            out[ConfigBackup.Section.THEMES] =
+                context.dataStore.data.first().customThemes().sumOf { it.embeddedImageBytes() }
         }
         if (ConfigBackup.Section.STICKERS in sections) {
             val root = File(context.filesDir, StickerPackStore.DIR_NAME)
@@ -24565,16 +24596,14 @@ class SettingsRepository(private val context: Context) {
             )
         }
         if (ConfigBackup.Section.THEMES in sections) {
-            prefs[CUSTOM_THEMES]?.takeIf { it.isNotBlank() }?.let { raw ->
-                // Embed each theme's background image as base64 so it travels with
-                // the bundle instead of a device-local path that won't resolve on
-                // another phone.
-                val themes = ThemeCodec.decodeList(raw).map { it.withEmbeddedImages() }
-                if (themes.isNotEmpty()) {
-                    runCatching { bundleJson.parseToJsonElement(ThemeCodec.encodeList(themes)) }
-                        .getOrNull()
-                        ?.let { out[ConfigBackup.Section.THEMES] = it }
-                }
+            // Embed each theme's background image as base64 so it travels with
+            // the bundle instead of a device-local path that won't resolve on
+            // another phone.
+            val themes = prefs.customThemes().map { it.withEmbeddedImages() }
+            if (themes.isNotEmpty()) {
+                runCatching { bundleJson.parseToJsonElement(ThemeCodec.encodeList(themes)) }
+                    .getOrNull()
+                    ?.let { out[ConfigBackup.Section.THEMES] = it }
             }
         }
         if (ConfigBackup.Section.DICTIONARY in sections) {
@@ -24879,7 +24908,7 @@ class SettingsRepository(private val context: Context) {
                 // strip the base64 before persisting the themes.
                 val dir = File(context.filesDir, "theme_images")
                 val extracted = themes.map { it.withExtractedImages(dir) }
-                editPrefs { it[CUSTOM_THEMES] = ThemeCodec.encodeList(extracted) }
+                editPrefs { it.putCustomThemes(extracted) }
                 restored.add(ConfigBackup.Section.THEMES)
             }
         }
