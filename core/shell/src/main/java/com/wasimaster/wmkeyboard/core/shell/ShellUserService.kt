@@ -7,7 +7,7 @@ import android.view.InputDevice
 import android.view.InputEvent
 import android.view.KeyEvent
 import android.view.MotionEvent
-import org.lsposed.hiddenapibypass.HiddenApiBypass
+import java.lang.reflect.Method
 import java.util.concurrent.TimeUnit
 import kotlin.system.exitProcess
 
@@ -61,7 +61,6 @@ class ShellUserService : IShellService.Stub() {
         downTime: Long,
         displayId: Int,
     ): Boolean = runCatching {
-        exempt()
         val now = SystemClock.uptimeMillis()
         val properties = MotionEvent.PointerProperties().apply {
             id = 0
@@ -81,7 +80,7 @@ class ShellUserService : IShellService.Stub() {
             0, buttons, 1f, 1f, 0, 0, InputDevice.SOURCE_MOUSE, 0,
         )
         try {
-            if (actionButton != 0) HiddenApiBypass.invoke(MotionEvent::class.java, event, "setActionButton", actionButton)
+            if (actionButton != 0) Hidden.setActionButton.invoke(event, actionButton)
             inject(event, displayId)
         } finally {
             event.recycle()
@@ -90,28 +89,43 @@ class ShellUserService : IShellService.Stub() {
 
     /**
      * `InputEvent.setDisplayId` and `injectInputEvent` are hidden; the shell
-     * user holds INJECT_EVENTS, so the call itself is allowed once reflection
-     * may see them. Mode 0 is INJECT_INPUT_EVENT_MODE_ASYNC: a touch stream
-     * must not wait for each event's dispatch.
+     * user holds INJECT_EVENTS, so the call itself is allowed. Mode 0 is
+     * INJECT_INPUT_EVENT_MODE_ASYNC: a touch stream must not wait for each
+     * event's dispatch.
      */
     private fun inject(event: InputEvent, displayId: Int): Boolean = runCatching {
-        exempt()
-        HiddenApiBypass.invoke(InputEvent::class.java, event, "setDisplayId", displayId)
-        val manager: Any = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            HiddenApiBypass.invoke(Class.forName("android.hardware.input.InputManagerGlobal"), null, "getInstance")
-        } else {
-            HiddenApiBypass.invoke(Class.forName("android.hardware.input.InputManager"), null, "getInstance")
-        }
-        HiddenApiBypass.invoke(manager.javaClass, manager, "injectInputEvent", event, 0) as Boolean
+        Hidden.setDisplayId.invoke(event, displayId)
+        Hidden.injectInputEvent.invoke(Hidden.inputManager, event, 0) as Boolean
     }.getOrDefault(false)
 
-    @Volatile
-    private var exempted = false
+    /**
+     * The hidden framework members injection needs, looked up once: a mouse
+     * stream calls them for every event. Plain reflection reaches them here.
+     * Shizuku starts this process with `app_process`, not from zygote, and
+     * ART only turns hidden-API checks on for processes zygote forks (see
+     * `Runtime::Init`), the same reason `am` and `input` may call them. No
+     * bypass library: Play flags those, and they poke ART internals that a
+     * runtime update can move.
+     */
+    private object Hidden {
+        private val intType = Int::class.javaPrimitiveType
 
-    private fun exempt() {
-        if (exempted) return
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) HiddenApiBypass.addHiddenApiExemptions("L")
-        exempted = true
+        val setActionButton: Method by lazy { MotionEvent::class.java.getMethod("setActionButton", intType) }
+
+        val setDisplayId: Method by lazy { InputEvent::class.java.getMethod("setDisplayId", intType) }
+
+        val inputManager: Any by lazy {
+            val name = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                "android.hardware.input.InputManagerGlobal"
+            } else {
+                "android.hardware.input.InputManager"
+            }
+            checkNotNull(Class.forName(name).getMethod("getInstance").invoke(null))
+        }
+
+        val injectInputEvent: Method by lazy {
+            inputManager.javaClass.getMethod("injectInputEvent", InputEvent::class.java, intType)
+        }
     }
 
     companion object {

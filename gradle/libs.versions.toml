@@ -214,7 +214,6 @@ turbine = "1.2.1"
 shizuku = "13.1.5"
 # Hidden framework methods (input injection, MIUI's freeform options) from
 # :core:shell, as Taskbar does.
-hiddenapibypass = "6.1"
 
 [libraries]
 desugar-jdk-libs = { group = "com.android.tools", name = "desugar_jdk_libs", version.ref = "desugarJdkLibs" }
@@ -318,7 +317,6 @@ konsist = { group = "com.lemonappdev", name = "konsist", version.ref = "konsist"
 turbine = { group = "app.cash.turbine", name = "turbine", version.ref = "turbine" }
 shizuku-api = { group = "dev.rikka.shizuku", name = "api", version.ref = "shizuku" }
 shizuku-provider = { group = "dev.rikka.shizuku", name = "provider", version.ref = "shizuku" }
-hiddenapibypass = { group = "org.lsposed.hiddenapibypass", name = "hiddenapibypass", version.ref = "hiddenapibypass" }
 
 # Static-analysis rule packs, pulled in via the detektPlugins / lintChecks
 # configurations rather than compiled into the app.

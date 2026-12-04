@@ -52,7 +52,6 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     api(libs.shizuku.api)
     implementation(libs.shizuku.provider)
-    implementation(libs.hiddenapibypass)
 
     testImplementation(libs.junit)
 }

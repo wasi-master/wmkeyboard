@@ -66,7 +66,9 @@ class LaunchExecutor(private val context: Context) {
         val ok = when (route) {
             LaunchRoute.FLOAT_SHELL -> shellFloat(target, userId, traits)
             LaunchRoute.FLOAT_EMULATED -> EmulatedWindows.open(context, target.component ?: return fallBack(target), userId)
-            else -> start(target, LaunchOptions.floating(context, route, target))
+            // No options means the route's pieces are gone (the MIUI factory
+            // hidden): open normally and say so, not full screen as if floating.
+            else -> LaunchOptions.floating(context, route, target)?.let { start(target, it) } ?: false
         }
         return if (ok) Outcome.DONE else fallBack(target)
     }

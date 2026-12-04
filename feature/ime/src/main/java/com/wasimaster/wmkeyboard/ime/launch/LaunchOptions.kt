@@ -7,7 +7,6 @@ import android.graphics.Rect
 import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
-import com.wasimaster.wmkeyboard.core.shell.HiddenApi
 
 /**
  * Options bundles and intent tweaks for the routes that need no special
@@ -96,11 +95,12 @@ object LaunchOptions {
      * `MiuiFreeFormManager.getActivityOptions(Context, String, boolean, boolean)`
      * on newer builds, `MiuiMultiWindowUtils.getActivityOptions(Context, String,
      * boolean)` on older ones. MIUI's sidebar calls the same; whether an app's
-     * uid may is what calibration finds out.
+     * uid may is what calibration finds out. Plain reflection only: where the
+     * hidden-API filter hides the factory this returns null, the route fails
+     * its probe and [LaunchRoute.FLOAT_MIUI_SCALED] is tried next.
      */
     private fun miuiFactory(context: Context, packageName: String?): Bundle? {
         packageName ?: return null
-        HiddenApi.exempt()
         val options = runCatching {
             Class.forName("miui.app.MiuiFreeFormManager").getDeclaredMethod(
                 "getActivityOptions",
