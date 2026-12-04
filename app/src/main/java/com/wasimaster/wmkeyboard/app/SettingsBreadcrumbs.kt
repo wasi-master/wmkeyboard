@@ -184,6 +184,16 @@ internal data class SettingsCrumb(
      * popping back to an entry that was never opened.
      */
     val seeded: Boolean = false,
+    /**
+     * Whether the step is a screen the user really walked through but that a
+     * jump has stepped over: the settings assistant and the pages that led to
+     * it, under a result the assistant opened. They stay on the trail, because
+     * the stack still holds them and back returns to them, but no path names
+     * them while the seeded one stands — "Home › Extensions › Settings
+     * assistant › Stickers" is where the user came from, not where Stickers
+     * lives.
+     */
+    val covered: Boolean = false,
 )
 
 /**
@@ -208,8 +218,8 @@ internal class SettingsCrumbTrail {
     private var pop: () -> Boolean = { false }
     private var openRoute: (String) -> Unit = { }
 
-    /** The whole path, outermost first. */
-    internal val path: List<SettingsCrumb> get() = steps
+    /** The whole path, outermost first, without the steps a jump stepped over. */
+    internal val path: List<SettingsCrumb> get() = steps.filterNot { it.covered }
 
     /**
      * Where the trail reaches the navigator. Left unbound by the tests.
@@ -242,9 +252,9 @@ internal class SettingsCrumbTrail {
             steps.add(SettingsCrumb(entryId, title, route))
             return
         }
-        if (steps[at].title != title) steps[at] = SettingsCrumb(entryId, title, route)
+        if (steps[at].title != title) steps[at] = steps[at].copy(title = title, route = route)
         if (topEntryId() != entryId) return
-        while (steps.size > at + 1) steps.removeAt(steps.lastIndex)
+        trimAbove(entryId)
     }
 
     /**
@@ -269,17 +279,30 @@ internal class SettingsCrumbTrail {
      *
      * The steps are appended to whatever real trail is standing, which after a
      * jump from the results list is the home screen alone. Nothing is seeded
-     * on top of a screen the user walked to, because a jump always starts from
-     * the search screen, which keeps no step of its own.
+     * on top of a screen the user walked to, because a jump from the search
+     * screen starts there, and the search screen keeps no step of its own.
+     *
+     * [cover] is for a jump made from a screen that does keep one, the
+     * settings assistant: every walked step above Home is kept for back to
+     * return to but [covered][SettingsCrumb.covered], so the screen opened
+     * wears the path it lives at and not the way to the assistant.
      */
-    fun seed(ancestors: List<SettingsCrumb>) {
+    fun seed(ancestors: List<SettingsCrumb>, cover: Boolean = false) {
         clearSeeded()
+        if (cover) {
+            for (i in 1 until steps.size) steps[i] = steps[i].copy(covered = true)
+        }
         steps.addAll(ancestors.map { it.copy(seeded = true) })
     }
 
-    /** Drops every seeded step. A walked path never wants one. */
+    /** Drops every seeded step, and shows again what a jump covered. A walked path never wants one. */
     fun clearSeeded() {
         steps.removeAll { it.seeded }
+        uncover()
+    }
+
+    private fun uncover() {
+        for (i in steps.indices) if (steps[i].covered) steps[i] = steps[i].copy(covered = false)
     }
 
     /**
@@ -303,10 +326,11 @@ internal class SettingsCrumbTrail {
      * screen below it has already trimmed the trail back). Both want the whole
      * trail as it stands, which is why that is what they get: the strip is
      * right on the first frame, and does not blink during either animation.
+     * Covered steps are left out either way.
      */
     fun ancestorsOf(entryId: String): List<SettingsCrumb> {
         val at = steps.indexOfFirst { it.entryId == entryId }
-        return if (at < 0) steps.toList() else steps.subList(0, at).toList()
+        return (if (at < 0) steps.toList() else steps.subList(0, at).toList()).filterNot { it.covered }
     }
 
     /**
@@ -343,11 +367,16 @@ internal class SettingsCrumbTrail {
         if (topEntryId() == entryId) trimAbove(entryId)
     }
 
-    /** Drops every step after [entryId]'s. */
+    /**
+     * Drops every step after [entryId]'s. Back on a step a jump covered, the
+     * jump is behind the user, so its seeded steps went with the trim and what
+     * it covered is walked path again.
+     */
     private fun trimAbove(entryId: String) {
         val at = steps.indexOfFirst { it.entryId == entryId }
         if (at < 0) return
         while (steps.size > at + 1) steps.removeAt(steps.lastIndex)
+        if (steps[at].covered) uncover()
     }
 
     /**
@@ -378,16 +407,25 @@ internal class SettingsCrumbTrail {
 
     companion object {
         /**
-         * Saved as a flat list of id, title, route, seeded, and again: a
+         * Saved as a flat list of id, title, route, kind, and again: a
          * `listSaver` writes its entries into a Bundle one by one, and a String
          * is something every Bundle can hold. A step without a route saves an
-         * empty one and a step nobody opened saves `"1"`, so every step is
-         * exactly four entries long.
+         * empty one, a step nobody opened saves `"1"` as its kind and a covered
+         * one `"c"`, so every step is exactly four entries long.
          */
         val Saver: Saver<SettingsCrumbTrail, Any> = listSaver(
             save = { trail ->
                 trail.steps.flatMap {
-                    listOf(it.entryId, it.title, it.route.orEmpty(), if (it.seeded) "1" else "")
+                    listOf(
+                        it.entryId,
+                        it.title,
+                        it.route.orEmpty(),
+                        when {
+                            it.seeded -> "1"
+                            it.covered -> "c"
+                            else -> ""
+                        },
+                    )
                 }
             },
             restore = { flat ->
@@ -397,7 +435,11 @@ internal class SettingsCrumbTrail {
                             .filter { it.size == SavedStepWidth }
                             .map {
                                 SettingsCrumb(
-                                    it[0], it[1], it[2].ifEmpty { null }, seeded = it[3].isNotEmpty(),
+                                    it[0],
+                                    it[1],
+                                    it[2].ifEmpty { null },
+                                    seeded = it[3] == "1",
+                                    covered = it[3] == "c",
                                 )
                             },
                     )
@@ -405,7 +447,7 @@ internal class SettingsCrumbTrail {
             },
         )
 
-        /** How many saved entries one step takes: id, title, route, seeded. */
+        /** How many saved entries one step takes: id, title, route, kind. */
         private const val SavedStepWidth = 4
     }
 }

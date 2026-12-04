@@ -3223,14 +3223,20 @@ private fun SettingsNavGraph(
                 }
                 return@composable
             }
+            val crumbs = LocalSettingsCrumbTrail.current
+            val homeTitle = stringResource(CommonR.string.common_settings)
             LockedRoute("ai_chat", onCancel = { navController.popBackStack() }) {
                 com.wasimaster.wmkeyboard.app.assistant.SettingsAssistantScreen(
                     settings = settings,
                     repository = repository,
                     onBack = { navController.popBackStack() },
                     onOpen = { entry ->
-                        // As a search result opens: flash the row, then go.
+                        // As a search result opens: flash the row, then go,
+                        // wearing the path the row lives at. The way here
+                        // (Extensions › Settings assistant) is covered, not
+                        // dropped: back still returns to the conversation.
                         SettingsHighlight.request(entry.titleRes)
+                        crumbs?.seed(settingsCrumbSeed(entry, NewSettings.wholeIndex, homeTitle), cover = true)
                         navController.navigate(entry.route)
                     },
                     onOpenAiSettings = { navController.navigate("tool/${ToolbarTool.AI.name}") },
