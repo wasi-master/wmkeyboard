@@ -533,11 +533,13 @@ fun mediaImageLoader(context: Context): ImageLoader =
                                 // outright by Wikimedia's image hosts, which
                                 // left every Commons preview blank. Same agent
                                 // the downloads send, so the preview and the
-                                // file it stands for are fetched alike.
+                                // file it stands for are fetched alike: the
+                                // app's own name for Wikimedia, a browser's
+                                // for the rest.
                                 .addInterceptor { chain ->
                                     chain.proceed(
                                         chain.request().newBuilder()
-                                            .header("User-Agent", ToolHttp.USER_AGENT)
+                                            .header("User-Agent", ToolHttp.userAgentFor(chain.request().url.toString()))
                                             .build(),
                                     )
                                 }

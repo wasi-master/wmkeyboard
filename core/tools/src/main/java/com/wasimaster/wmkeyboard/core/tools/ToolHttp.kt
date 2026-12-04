@@ -2,6 +2,7 @@ package com.wasimaster.wmkeyboard.core.tools
 
 import android.content.Context
 import androidx.annotation.StringRes
+import com.wasimaster.wmkeyboard.config.BuildConfig
 import com.wasimaster.wmkeyboard.core.netlog.NetCall
 import com.wasimaster.wmkeyboard.core.netlog.NetLog
 import com.wasimaster.wmkeyboard.core.netlog.NetSource
@@ -62,15 +63,41 @@ class HttpResponse(val body: String, val headers: Map<String, String>)
 object ToolHttp {
 
     /**
-     * Browser-ish UA for every request: arbitrary image hosts surfaced by
-     * Google image/GIF search often 403 the default Java agent, and the
-     * APIs don't mind either way. Public because the media image loader
-     * sends it too: Wikimedia's thumb and upload hosts answer 403 to
-     * OkHttp's default `okhttp/x.y` agent.
+     * Browser-ish UA for every request but Wikimedia's: arbitrary image hosts
+     * surfaced by Google image/GIF search often 403 the default Java agent,
+     * and the APIs don't mind either way. Public because the media image
+     * loader and the speed test send it too. Pick one with [userAgentFor].
      */
     const val USER_AGENT =
         "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) " +
             "Chrome/124.0 Mobile Safari/537.36"
+
+    /**
+     * What Wikimedia's sites are told: the app and where to read about it,
+     * nothing about the phone or the user. Their policy asks clients to name
+     * themselves and not pass for a browser, and they limit traffic that
+     * does far harder, by address and agent together. Behind a carrier's
+     * shared address, [USER_AGENT] put a user's very first Wikipedia search
+     * in the same bucket as every stranger's Chrome and got HTTP 429.
+     */
+    val WIKIMEDIA_USER_AGENT = "WMKeyboard/${BuildConfig.VERSION_NAME} (https://wmkeyboard.pages.dev)"
+
+    /** Wikimedia's own domains: the encyclopedias, their sister sites, Commons and the upload/thumb hosts. */
+    private val WIKIMEDIA_DOMAINS = setOf(
+        "wikipedia.org", "wikimedia.org", "wiktionary.org", "wikidata.org", "wikivoyage.org",
+        "wikibooks.org", "wikiquote.org", "wikinews.org", "wikisource.org", "wikiversity.org",
+        "wikifunctions.org", "mediawiki.org",
+    )
+
+    /** The agent to send to [url]: [WIKIMEDIA_USER_AGENT] for Wikimedia's hosts, [USER_AGENT] for the rest. */
+    fun userAgentFor(url: String): String = if (isWikimedia(url)) WIKIMEDIA_USER_AGENT else USER_AGENT
+
+    /** Whether [url]'s host is one of Wikimedia's domains or under one. */
+    fun isWikimedia(url: String): Boolean {
+        val host = url.substringAfter("://", "").substringBefore('/').substringBefore('?')
+            .substringAfter('@').substringBefore(':').lowercase().removeSuffix(".")
+        return WIKIMEDIA_DOMAINS.any { host == it || host.endsWith(".$it") }
+    }
 
     fun get(
         url: String,
@@ -101,7 +128,7 @@ object ToolHttp {
     ): HttpResponse = metered(url, "GET", source, route, background) { connection, call ->
         connection.connectTimeout = timeoutMs
         connection.readTimeout = timeoutMs
-        connection.setRequestProperty("User-Agent", USER_AGENT)
+        connection.setRequestProperty("User-Agent", userAgentFor(url))
         for ((name, value) in headers) connection.setRequestProperty(name, value)
         val status = connection.responseCode
         call.status = status
@@ -130,7 +157,7 @@ object ToolHttp {
     ): String = metered(url, "POST", source, route) { connection, call ->
         connection.connectTimeout = timeoutMs
         connection.readTimeout = timeoutMs
-        connection.setRequestProperty("User-Agent", USER_AGENT)
+        connection.setRequestProperty("User-Agent", userAgentFor(url))
         connection.requestMethod = "POST"
         connection.doOutput = true
         connection.setRequestProperty("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8")
@@ -158,7 +185,7 @@ object ToolHttp {
     ): String = metered(url, "POST", source, route) { connection, call ->
         connection.connectTimeout = 10_000
         connection.readTimeout = timeoutMs
-        connection.setRequestProperty("User-Agent", USER_AGENT)
+        connection.setRequestProperty("User-Agent", userAgentFor(url))
         connection.requestMethod = "POST"
         connection.doOutput = true
         connection.setRequestProperty("Content-Type", "application/json; charset=UTF-8")
@@ -193,7 +220,7 @@ object ToolHttp {
         return metered(url, "POST", source, route) { connection, call ->
             connection.connectTimeout = 10_000
             connection.readTimeout = timeoutMs
-            connection.setRequestProperty("User-Agent", USER_AGENT)
+            connection.setRequestProperty("User-Agent", userAgentFor(url))
             connection.requestMethod = "POST"
             connection.doOutput = true
             connection.setFixedLengthStreamingMode(body.size)
@@ -235,7 +262,7 @@ object ToolHttp {
             connection.connectTimeout = 10_000
             connection.readTimeout = timeoutMs
             connection.instanceFollowRedirects = false
-            connection.setRequestProperty("User-Agent", USER_AGENT)
+            connection.setRequestProperty("User-Agent", userAgentFor(url))
             connection.requestMethod = "POST"
             connection.doOutput = true
             connection.setFixedLengthStreamingMode(body.size)
@@ -308,7 +335,7 @@ object ToolHttp {
     ): Unit = metered(url, "POST", source, route) { connection, call ->
         connection.connectTimeout = 10_000
         connection.readTimeout = timeoutMs
-        connection.setRequestProperty("User-Agent", USER_AGENT)
+        connection.setRequestProperty("User-Agent", userAgentFor(url))
         connection.requestMethod = "POST"
         connection.doOutput = true
         connection.setRequestProperty("Content-Type", "application/json; charset=UTF-8")
@@ -366,7 +393,7 @@ object ToolHttp {
         connection.connectTimeout = 15_000
         connection.readTimeout = timeoutMs
         connection.instanceFollowRedirects = true
-        connection.setRequestProperty("User-Agent", USER_AGENT)
+        connection.setRequestProperty("User-Agent", userAgentFor(url))
         connection.requestMethod = method
         for ((name, value) in headers) connection.setRequestProperty(name, value)
         if (body != null) {
@@ -450,7 +477,7 @@ object ToolHttp {
     ): T = metered(url, method, source, route) { connection, call ->
         connection.connectTimeout = 10_000
         connection.readTimeout = timeoutMs
-        connection.setRequestProperty("User-Agent", USER_AGENT)
+        connection.setRequestProperty("User-Agent", userAgentFor(url))
         connection.requestMethod = method
         for ((name, value) in headers) connection.setRequestProperty(name, value)
         if (body != null) {
@@ -504,7 +531,7 @@ object ToolHttp {
     ): T = metered(url, "POST", source, route) { connection, call ->
         connection.connectTimeout = 10_000
         connection.readTimeout = timeoutMs
-        connection.setRequestProperty("User-Agent", USER_AGENT)
+        connection.setRequestProperty("User-Agent", userAgentFor(url))
         connection.requestMethod = "POST"
         connection.doOutput = true
         connection.setFixedLengthStreamingMode(body.size)
@@ -552,7 +579,7 @@ object ToolHttp {
             metered(url, "GET", source, route, background) { connection, call ->
                 connection.connectTimeout = timeoutMs
                 connection.readTimeout = timeoutMs
-                connection.setRequestProperty("User-Agent", USER_AGENT)
+                connection.setRequestProperty("User-Agent", userAgentFor(url))
                 for ((name, value) in headers) connection.setRequestProperty(name, value)
                 connection.instanceFollowRedirects = true
                 val status = connection.responseCode

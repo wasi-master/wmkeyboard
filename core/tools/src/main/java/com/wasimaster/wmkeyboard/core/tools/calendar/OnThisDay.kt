@@ -1,6 +1,5 @@
 package com.wasimaster.wmkeyboard.core.tools.calendar
 
-import com.wasimaster.wmkeyboard.config.BuildConfig
 import com.wasimaster.wmkeyboard.core.endpoints.ServiceEndpoint
 import com.wasimaster.wmkeyboard.core.endpoints.ServiceEndpoints
 import com.wasimaster.wmkeyboard.core.netlog.NetSource
@@ -65,15 +64,8 @@ object OnThisDayClient {
 
     private val json = Json { ignoreUnknownKeys = true }
 
-    /**
-     * Wikimedia's policy asks for a client to name itself, with somewhere to
-     * read about it, and not to pass for a browser as [ToolHttp.USER_AGENT]
-     * does. Clients that do are also given a far higher limit. It names the
-     * app and its site, and nothing about the phone or the user.
-     */
-    private val HEADERS = mapOf(
-        "User-Agent" to "WMKeyboard/${BuildConfig.VERSION_NAME} (https://wmkeyboard.pages.dev)",
-    )
+    /** Wikimedia's own agent, which [ToolHttp] already picks for its hosts; kept explicit for a custom feed address. */
+    private val HEADERS = mapOf("User-Agent" to ToolHttp.WIKIMEDIA_USER_AGENT)
 
     private const val RETRY_AFTER = "Retry-After"
     private const val MIN_WAIT_MS = 5_000L
