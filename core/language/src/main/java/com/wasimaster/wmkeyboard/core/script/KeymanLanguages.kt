@@ -12,7 +12,9 @@ package com.wasimaster.wmkeyboard.core.script
  *
  * englishName is the IANA language subtag registry's description of the tag,
  * qualified by its script and region subtags where it has them: "Adyghe
- * (Latin)" rather than "ady-Latn". displayName is the same string rather than
+ * (Latin)" rather than "ady-Latn". Region names take a political side in the
+ * registry ("Taiwan, Province of China" for TW); use the short CLDR name
+ * ("Taiwan") instead, as Android's own locale names do. displayName is the same string rather than
  * the endonym the hand-written entries carry, and that is an honest gap rather
  * than an oversight - there is no endonym source covering 480 minority
  * languages, and a wrong endonym is worse than an English name for someone
@@ -2315,8 +2317,8 @@ object KeymanLanguages {
         ),
         LanguageDef(
             id = "nan-Latn-TW",
-            displayName = "Min Nan Chinese (Latin, Taiwan, Province of China)",
-            englishName = "Min Nan Chinese (Latin, Taiwan, Province of China)",
+            displayName = "Min Nan Chinese (Latin, Taiwan)",
+            englishName = "Min Nan Chinese (Latin, Taiwan)",
             script = ScriptId.LATIN,
             localeTag = "nan-Latn-TW",
             layoutIds = listOf(

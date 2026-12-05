@@ -5496,8 +5496,8 @@
  },
  {
   "id": "nan-Latn-TW",
-  "name": "Min Nan Chinese (Latin, Taiwan, Province of China)",
-  "english": "Min Nan Chinese (Latin, Taiwan, Province of China)",
+  "name": "Min Nan Chinese (Latin, Taiwan)",
+  "english": "Min Nan Chinese (Latin, Taiwan)",
   "script": "Latin",
   "keyman": true
  },

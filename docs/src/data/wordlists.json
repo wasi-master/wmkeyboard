@@ -4002,8 +4002,8 @@
  {
   "id": "nan_latn_tw",
   "lang": "nan-Latn-TW",
-  "name": "Min Nan Chinese (Latin, Taiwan, Province of China)",
-  "english": "Min Nan Chinese (Latin, Taiwan, Province of China)",
+  "name": "Min Nan Chinese (Latin, Taiwan)",
+  "english": "Min Nan Chinese (Latin, Taiwan)",
   "words": 310331,
   "gzBytes": 1285434,
   "source": "Frequency",
