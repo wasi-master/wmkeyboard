@@ -57,6 +57,11 @@ open class WMApplication : Application() {
         // before anything below asks: the gates, Play services and the
         // provider lists all answer by it for the life of the process.
         com.wasimaster.wmkeyboard.core.modules.GoogleLibraries.attach(this)
+        // Language names that depend on the phone's region (Taiwan's), read
+        // only if a list that carries one is ever built.
+        com.wasimaster.wmkeyboard.core.script.ContestedRegionNames.viewerRegion = {
+            com.wasimaster.wmkeyboard.core.script.DeviceLocales.read(this).regionCodes.firstOrNull()
+        }
         // Search by meaning's own process runs the model and nothing else: no
         // sync, no alarms, no second copy of anything the keyboard's process
         // owns. It needs the log, the network log, and the gate that says

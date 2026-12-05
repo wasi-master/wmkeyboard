@@ -3881,7 +3881,9 @@ object LanguageRegistry {
      * joins the one the phonetic layouts brought.
      */
     private val generatedAll: List<LanguageDef> by lazy {
-        (KeymanLanguages.all + GboardLanguages.all + SamsungLanguages.all + RomanizedLanguages.all).map(::withOtherTables)
+        val viewer = ContestedRegionNames.viewerRegion()
+        (KeymanLanguages.all + GboardLanguages.all + SamsungLanguages.all + RomanizedLanguages.all)
+            .map { withOtherTables(ContestedRegionNames.forViewer(it, viewer)) }
     }
 
     /** [lang] with the layouts the tables of layouts by language give it. */
