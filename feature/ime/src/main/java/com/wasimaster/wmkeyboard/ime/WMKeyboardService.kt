@@ -53762,7 +53762,8 @@ open class WMKeyboardService : InputMethodService() {
                         action, shown.output, source,
                         generating = true,
                         sourceFromSelection = fromSelection,
-                        stripMarkdown = (it.ai as? AiUi.Ready)?.stripMarkdown ?: true,
+                        stripMarkdown = (it.ai as? AiUi.Ready)?.stripMarkdown
+                            ?: settings.ai.stripMarkdown,
                         diffable = aiDiffable(action, generated),
                         tools = aiToolsOf(it.ai),
                     )
@@ -53878,11 +53879,14 @@ open class WMKeyboardService : InputMethodService() {
             action.inputMode == AiInputMode.FIELD
 
     /**
-     * Carries the panel's "plain text" checkbox across runs: on by default,
-     * but a user who turned it off means it for the next result too.
+     * Carries the panel's "plain text" checkbox across runs and keyboard
+     * sessions: on by default, but a user who turned it off means it for the
+     * next result too. The result on screen wins over the stored value, which
+     * may not have been written back yet.
      */
     private fun aiStripMarkdownDefault(): Boolean =
-        (_uiState.value.ai as? AiUi.Ready)?.stripMarkdown ?: true
+        (_uiState.value.ai as? AiUi.Ready)?.stripMarkdown
+            ?: _uiState.value.settings.ai.stripMarkdown
 
     /** Panel's Result / Changes switch. */
     fun onAiSetShowDiff(show: Boolean) {
@@ -53896,7 +53900,9 @@ open class WMKeyboardService : InputMethodService() {
     fun onAiToggleStripMarkdown() {
         val ai = _uiState.value.ai as? AiUi.Ready ?: return
         vibrate()
-        _uiState.update { it.copy(ai = ai.copy(stripMarkdown = !ai.stripMarkdown)) }
+        val on = !ai.stripMarkdown
+        _uiState.update { it.copy(ai = ai.copy(stripMarkdown = on)) }
+        serviceScope.launch { settingsRepository.setAiStripMarkdown(on) }
     }
 
     /**

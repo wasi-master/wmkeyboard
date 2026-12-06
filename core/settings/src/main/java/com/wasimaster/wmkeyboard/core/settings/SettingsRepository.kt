@@ -6338,6 +6338,11 @@ data class AiSettings(
      */
     val diffOpensFirst: Boolean = false,
     /**
+     * The AI panel's "Delete markdown" checkbox, remembered between results and
+     * between keyboard sessions. On by default, as the checkbox always started.
+     */
+    val stripMarkdown: Boolean = true,
+    /**
      * "Ask AI" in other apps' text selection menus (#897). An activity alias
      * the app switches with this and with the AI tool itself, so turning
      * either off takes the entry out of every menu.
@@ -15757,6 +15762,7 @@ class SettingsRepository(private val context: Context) {
         private val AI_MCP_AUTH = stringPreferencesKey("ai_mcp_auth")
         private val AI_PROVIDER_HEADERS = stringPreferencesKey("ai_provider_headers")
         private val AI_DIFF_OPENS_FIRST = booleanPreferencesKey("ai_diff_opens_first")
+        private val AI_STRIP_MARKDOWN = booleanPreferencesKey("ai_strip_markdown")
         private val AI_SELECTION_MENU = booleanPreferencesKey("ai_selection_menu")
         private val AI_ASSISTANT = booleanPreferencesKey("ai_assistant")
         private val AI_CUSTOM_ACTIONS = stringPreferencesKey("ai_custom_actions")
@@ -18819,6 +18825,7 @@ class SettingsRepository(private val context: Context) {
             panelModelPicker = p[AI_PANEL_MODEL_PICKER] ?: defaults.ai.panelModelPicker,
             diffView = p[AI_DIFF_VIEW] ?: defaults.ai.diffView,
             diffOpensFirst = p[AI_DIFF_OPENS_FIRST] ?: defaults.ai.diffOpensFirst,
+            stripMarkdown = p[AI_STRIP_MARKDOWN] ?: defaults.ai.stripMarkdown,
             selectionMenu = p[AI_SELECTION_MENU] ?: defaults.ai.selectionMenu,
             assistant = p[AI_ASSISTANT] ?: defaults.ai.assistant,
             historyEnabled = p[AI_HISTORY_ENABLED] ?: defaults.ai.historyEnabled,
@@ -30609,6 +30616,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setAiDiffOpensFirst(value: Boolean) =
         editPrefs { it[AI_DIFF_OPENS_FIRST] = value }
+
+    suspend fun setAiStripMarkdown(value: Boolean) =
+        editPrefs { it[AI_STRIP_MARKDOWN] = value }
 
     suspend fun setAiSelectionMenu(value: Boolean) =
         editPrefs { it[AI_SELECTION_MENU] = value }
