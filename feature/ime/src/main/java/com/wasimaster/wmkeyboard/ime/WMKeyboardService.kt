@@ -6157,6 +6157,16 @@ open class WMKeyboardService : InputMethodService() {
                 ContextCompat.RECEIVER_NOT_EXPORTED,
             )
             unlockReceiverRegistered = true
+            // The unlock may already have happened since [userUnlocked] was
+            // read at the top of onCreate: a phone with no screen lock unlocks
+            // on its own while the keyboard is still starting, and the
+            // broadcast sent then reached no receiver. Missed, it left the
+            // keyboard in its locked state for the life of the process, with
+            // no downloaded word list, no learning and, for a language with no
+            // built-in list (Russian), no suggestions at all. Dispatched, so
+            // it runs after onCreate has set everything up, and not at all
+            // once the service is gone.
+            serviceScope.launch(Dispatchers.Main) { catchUpUnlock() }
         }
 
         // Tops up an upgraded install's stored mode list with modes added
@@ -7053,6 +7063,16 @@ open class WMKeyboardService : InputMethodService() {
                 if (PastedRatesStore.current.value != null) publishRates()
             }
         }
+    }
+
+    /**
+     * Runs [onUserUnlocked] when the keyboard still thinks the user is locked
+     * but the system says otherwise: ACTION_USER_UNLOCKED went out before the
+     * receiver was registered, or never reached it. Asks the system only
+     * while locked, so an unlocked keyboard pays one field read.
+     */
+    private fun catchUpUnlock() {
+        if (!userUnlocked && DirectBoot.isUserUnlocked(this)) onUserUnlocked()
     }
 
     /**
@@ -11033,6 +11053,9 @@ open class WMKeyboardService : InputMethodService() {
 
     override fun onStartInput(attribute: EditorInfo?, restarting: Boolean) {
         super.onStartInput(attribute, restarting)
+        // Before this field reads anything: a keyboard still in its locked
+        // state on an unlocked phone missed ACTION_USER_UNLOCKED.
+        catchUpUnlock()
         inputStarts++
         // Another app came up under a translation of the last one's screen (#1592).
         screenTranslationApp?.let { if (it != attribute?.packageName) closeScreenTranslation() }
