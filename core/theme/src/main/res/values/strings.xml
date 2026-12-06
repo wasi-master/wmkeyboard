@@ -37,6 +37,8 @@
     <string name="core_theme_builtin_slate_label">Slate</string>
     <!-- True black. The theme saves power on an OLED screen. -->
     <string name="core_theme_builtin_pitch_label">Pitch black</string>
+    <!-- True black, with the Enter key the same near-black as the other function keys instead of a colour. -->
+    <string name="core_theme_builtin_all_black_label">All black</string>
     <!-- Light theme, cool white. -->
     <string name="core_theme_builtin_snow_label">Snow</string>
     <!-- Light theme, soft green. -->

@@ -27,6 +27,7 @@ internal val BuiltInThemeNameRes: Map<String, Int> = mapOf(
     "builtin_crimson" to R.string.core_theme_builtin_crimson_label,
     "builtin_slate" to R.string.core_theme_builtin_slate_label,
     "builtin_pitch" to R.string.core_theme_builtin_pitch_label,
+    "builtin_all_black" to R.string.core_theme_builtin_all_black_label,
     "builtin_snow" to R.string.core_theme_builtin_snow_label,
     "builtin_mint" to R.string.core_theme_builtin_mint_label,
     "builtin_rose" to R.string.core_theme_builtin_rose_label,

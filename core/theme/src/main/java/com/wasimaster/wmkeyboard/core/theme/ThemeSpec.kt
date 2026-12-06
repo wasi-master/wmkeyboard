@@ -1854,7 +1854,8 @@ fun themeFromSeed(id: String, name: String, seed: Long, dark: Boolean): ThemeSpe
 /**
  * The Ocean family's other looks: the flat colorways, then Pitch black —
  * which is the same idea taken all the way down rather than a design of its
- * own. Every id predates the family grouping and stays stable.
+ * own — and All black, which is Pitch black with a plain Enter key. Every id
+ * but All black's predates the family grouping, and all of them stay stable.
  */
 private val OceanVariants: List<ThemeSpec> = listOf(
     themeFromSeed("builtin_forest", "Forest", 0xFF3E8E5A, dark = true),
@@ -1867,6 +1868,19 @@ private val OceanVariants: List<ThemeSpec> = listOf(
         boardBackground = 0xFF000000,
         keyBackground = 0xFF1A1C21,
         modifierKeyBackground = 0xFF101216,
+        toolCircleBackground = 0xFF1E2025,
+        chipBackground = 0xFF15171B,
+        popupBackground = 0xFF24262C,
+    ),
+    // All black: Pitch black with Enter drawn like ?123, shift and delete, so
+    // nothing on the board is coloured. The accent stays for Shift and the
+    // active tool, which have to show their state.
+    themeFromSeed("builtin_all_black", "All black", 0xFF4C8DF6, dark = true).copy(
+        boardBackground = 0xFF000000,
+        keyBackground = 0xFF1A1C21,
+        modifierKeyBackground = 0xFF101216,
+        enterKeyBackground = 0xFF101216,
+        enterKeyText = 0xFFE9E9EE,
         toolCircleBackground = 0xFF1E2025,
         chipBackground = 0xFF15171B,
         popupBackground = 0xFF24262C,
