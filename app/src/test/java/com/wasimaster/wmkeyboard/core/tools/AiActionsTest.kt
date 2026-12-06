@@ -110,12 +110,21 @@ class AiActionsTest {
     @Test
     fun `the target language is filled in wherever it is written`() {
         val translate = BuiltInAiActions.byId(BuiltInAiActions.TRANSLATE_ID)!!
-        assertTrue(AiPrompts.systemPrompt(translate, "Bengali").contains("into Bengali,"))
+        assertTrue(AiPrompts.systemPrompt(translate, "Bengali").contains("into Bengali (বাংলা, Bengali script),"))
         assertFalse(
             AiPrompts.systemPrompt(translate, "Bengali").contains(AiPrompts.TRANSLATE_TOKEN),
         )
         // A task with no token is untouched.
         assertTrue(AiPrompts.systemPrompt(spec("x"), "Bengali").contains("do a thing"))
+    }
+
+    @Test
+    fun `a language that shares its script is named so the model cannot swap it`() {
+        assertEquals("Tigrinya (ትግርኛ, Ethiopic script, not Amharic)", AiLanguageNames.forPrompt("Tigrinya"))
+        assertEquals("Amharic (አማርኛ, Ethiopic script, not Tigrinya)", AiLanguageNames.forPrompt("am"))
+        assertEquals("English", AiLanguageNames.forPrompt("English"))
+        assertEquals("Chinese (Traditional)", AiLanguageNames.forPrompt("Chinese (Traditional)"))
+        assertEquals("Klingon", AiLanguageNames.forPrompt("Klingon"))
     }
 
     @Test

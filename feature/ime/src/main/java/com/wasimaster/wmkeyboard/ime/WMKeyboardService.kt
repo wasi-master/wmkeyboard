@@ -51376,7 +51376,7 @@ open class WMKeyboardService : InputMethodService() {
         // An action that works on nothing writes from its own task instead. The
         // task becomes the user message, because several providers reject an
         // empty user turn outright.
-        val task = AiPrompts.resolvedTask(spec, _uiState.value.settings.ai.translateTo).trim()
+        val task = AiPrompts.modelTask(spec, _uiState.value.settings.ai.translateTo).trim()
         if (task.isEmpty()) {
             _uiState.update {
                 it.copy(ai = AiUi.Error(spec, getString(R.string.ime_ai_error_no_text)))

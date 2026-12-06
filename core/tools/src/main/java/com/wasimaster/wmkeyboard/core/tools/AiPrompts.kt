@@ -43,6 +43,15 @@ object AiPrompts {
         spec.task.replace(TRANSLATE_TOKEN, translateTo)
 
     /**
+     * [resolvedTask] as the model reads it: the language spelled out by
+     * [AiLanguageNames], so a target that shares its script with a bigger
+     * language (Tigrinya and Amharic) is not answered in the bigger one. The
+     * plain [resolvedTask] stays for text the user edits.
+     */
+    fun modelTask(spec: AiActionSpec, translateTo: String): String =
+        resolvedTask(spec, AiLanguageNames.forPrompt(translateTo))
+
+    /**
      * The system prompt for an action whose task is stored.
      *
      * A task the user wrote gets the same frame a shipped one does. That is the
@@ -50,7 +59,7 @@ object AiPrompts {
      * writes cannot accidentally drop the guard.
      */
     fun systemPrompt(spec: AiActionSpec, translateTo: String): String {
-        val task = resolvedTask(spec, translateTo)
+        val task = modelTask(spec, translateTo)
         if (spec.rawPrompt) return task
         return ROLE + TASK + task.trim() + GUARD + if (spec.outputOnly) OUTPUT_ONLY else ""
     }
@@ -89,7 +98,7 @@ object AiPrompts {
         val task = if (spec.askEachRun) {
             instruction.trim().ifBlank { "rewrite the input text, keeping its meaning" }
         } else {
-            resolvedTask(spec, translateTo).trim()
+            modelTask(spec, translateTo).trim()
         }
         return buildString {
             append(TASK).append(task)
@@ -277,7 +286,7 @@ object AiPrompts {
                     " Write in the same language, script and register as the conversation — " +
                         "if they wrote Bengali in Latin letters, answer the same way."
                 } else {
-                    " Write the replies in $language."
+                    " Write the replies in ${AiLanguageNames.forPrompt(language)}."
                 },
             )
             append(
