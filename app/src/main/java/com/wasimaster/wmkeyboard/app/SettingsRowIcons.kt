@@ -2882,6 +2882,7 @@ internal object SettingsRowIcons {
         put(R.string.custombuttons_add_screen_title) { Icons.Outlined.Window }
         put(R.string.layout_editor_plugin_row_title) { Icons.Outlined.Extension }
         put(R.string.typing_modifier_drag_title) { Icons.Outlined.OpenWith }
+        put(R.string.typing_layer_drag_title) { Icons.Outlined.OpenWith }
         put(R.string.languages_legacy_font_title) { Icons.Outlined.FontDownload }
         put(R.string.typing_hw_follow_layout_title) { Icons.Outlined.Keyboard }
         put(R.string.typing_rank_marks_title) { Icons.Outlined.Bookmark }

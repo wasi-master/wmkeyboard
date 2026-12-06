@@ -139,6 +139,8 @@ internal fun PanelLayoutGrid(
         if (motion) cover.animateTo(to, tween(PeekFadeMs, easing = LinearEasing)) else cover.snapTo(to)
     }
     val liveMode = rememberUpdatedState(state.layoutMode)
+    // The layer drag's off switch, read live (see KeyboardScreen's layerDragLive).
+    val layerDragLive = rememberUpdatedState(state.settings.layoutBehavior.layerDrag)
     val hapticOn = rememberUpdatedState(settings.haptics.enabled)
     val pickerHaptic = LocalHapticFeedback.current
     val gesture = settings.gesture
@@ -192,7 +194,9 @@ internal fun PanelLayoutGrid(
                     rects = { liveRects.value },
                     origin = { Offset.Zero },
                     window = { boxWindow },
-                    peekFor = { source -> panelLayerDragMode(source, liveMode.value) },
+                    peekFor = { source ->
+                        if (layerDragLive.value) panelLayerDragMode(source, liveMode.value) else null
+                    },
                     trail = trail,
                     trailMs = trailMs,
                     dwellMs = settings.longPressDelayMs.toLong(),

@@ -22589,6 +22589,10 @@ private fun KeyRows(
     // loop below still runs for Shift, whose hold types capitals under the
     // other fingers, but never starts a drag.
     val modifierDragLive = rememberUpdatedState(state.settings.layoutBehavior.modifierDrag)
+    // Whether a drag off ?123 or ABC peeks at the other layer (#108). Off, the
+    // peek names no layer, so the stroke is the key's own: a short drift is
+    // still its tap and a slide away cancels. Live, like the modifier switch.
+    val layerDragLive = rememberUpdatedState(state.settings.layoutBehavior.layerDrag)
     // Every other keyboard-owned field glides too (#161): the stroke spells a
     // word into that field's own buffer at its own caret, never into the app
     // behind the panel. `state.panel == PanelMode.NONE` used to be the whole
@@ -23560,7 +23564,9 @@ private fun KeyRows(
                     rects = { liveRects.value },
                     origin = { boxOrigin },
                     window = { boxWindow },
-                    peekFor = { source -> layerDragMode(source, liveMode.value) },
+                    peekFor = { source ->
+                        if (layerDragLive.value) layerDragMode(source, liveMode.value) else null
+                    },
                     trail = trail,
                     trailMs = trailMs,
                     dwellMs = state.settings.longPressDelayMs.toLong(),

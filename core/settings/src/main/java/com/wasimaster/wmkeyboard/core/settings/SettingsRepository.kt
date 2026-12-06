@@ -11553,6 +11553,14 @@ data class LayoutBehaviorSettings(
      */
     val modifierDrag: Boolean = true,
     /**
+     * A drag off `?123` or `ABC` shows that layer under the finger and types
+     * the key it lifts on (#108). Off, the drag does nothing, for someone who
+     * sets it off by accident: a press that drifts a little is still the tap
+     * that switches layer, and holding `?123` for its chords or the number
+     * pad still works.
+     */
+    val layerDrag: Boolean = true,
+    /**
      * The keys at the ends of a row narrower than the board take the blank
      * space beside them (#530): a tap left of QWERTY's `a` or right of its `l`
      * types that letter instead of landing on nothing, the way Gboard does.
@@ -14293,6 +14301,7 @@ class SettingsRepository(private val context: Context) {
         private val HIDE_SYSTEM_KEYBOARD_BAR = booleanPreferencesKey("hide_system_keyboard_bar")
         private val FULL_HEIGHT_IME_WINDOW = booleanPreferencesKey("full_height_ime_window")
         private val MODIFIER_DRAG = booleanPreferencesKey("modifier_drag")
+        private val LAYER_DRAG = booleanPreferencesKey("layer_drag")
         private val EXTEND_EDGE_KEYS = booleanPreferencesKey("extend_edge_keys")
         private val GLOBE_IN_ONE_PLACE = booleanPreferencesKey("globe_in_one_place")
         private val GLOBE_TOOL = stringPreferencesKey("globe_tool")
@@ -17614,6 +17623,7 @@ class SettingsRepository(private val context: Context) {
                 p[HIDE_SYSTEM_KEYBOARD_BAR] ?: defaults.layoutBehavior.hideSystemKeyboardBar,
             fullHeightWindow = p[FULL_HEIGHT_IME_WINDOW] ?: defaults.layoutBehavior.fullHeightWindow,
             modifierDrag = p[MODIFIER_DRAG] ?: defaults.layoutBehavior.modifierDrag,
+            layerDrag = p[LAYER_DRAG] ?: defaults.layoutBehavior.layerDrag,
             extendEdgeKeys = p[EXTEND_EDGE_KEYS] ?: defaults.layoutBehavior.extendEdgeKeys,
             globeInOnePlace = p[GLOBE_IN_ONE_PLACE] ?: defaults.layoutBehavior.globeInOnePlace,
             globeTool = p[GLOBE_TOOL]?.let { name -> ToolbarTool.entries.firstOrNull { it.name == name } }
@@ -27247,6 +27257,10 @@ class SettingsRepository(private val context: Context) {
     /** See [LayoutBehaviorSettings.modifierDrag]. */
     suspend fun setModifierDrag(value: Boolean) =
         editPrefs { it[MODIFIER_DRAG] = value }
+
+    /** See [LayoutBehaviorSettings.layerDrag]. */
+    suspend fun setLayerDrag(value: Boolean) =
+        editPrefs { it[LAYER_DRAG] = value }
 
     suspend fun setExtendEdgeKeys(value: Boolean) =
         editPrefs { it[EXTEND_EDGE_KEYS] = value }

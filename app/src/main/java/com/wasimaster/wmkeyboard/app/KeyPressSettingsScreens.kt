@@ -1080,6 +1080,15 @@ internal fun KeyPressDeleteSettings(
         }
         item(level = SettingLevel.ADVANCED) {
             ToggleSetting(
+                R.string.typing_layer_drag_title,
+                stringResource(R.string.typing_layer_drag_subtitle),
+                settings.watch { it.layoutBehavior.layerDrag },
+                info = stringResource(R.string.typing_layer_drag_info),
+                default = SettingsDefaults.layoutBehavior.layerDrag,
+            ) { scope.launch { repository.setLayerDrag(it) } }
+        }
+        item(level = SettingLevel.ADVANCED) {
+            ToggleSetting(
                 R.string.typing_web_backspace_key_title,
                 stringResource(R.string.typing_web_backspace_key_subtitle),
                 settings.watch { it.textEditing.webBackspaceKeyEvents },

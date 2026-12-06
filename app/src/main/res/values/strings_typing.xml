@@ -1315,6 +1315,9 @@
     <string name="typing_forward_delete_swipe_title">Swipe on forward delete</string>
     <string name="typing_modifier_drag_title">Drag from Shift and Ctrl</string>
     <string name="typing_modifier_drag_subtitle">Drag from Shift onto a letter for its capital, or from Ctrl onto a key for the shortcut</string>
+    <string name="typing_layer_drag_title">Drag from ?123 and ABC</string>
+    <string name="typing_layer_drag_subtitle">Drag off ?123 to type one symbol, or off ABC for one letter</string>
+    <string name="typing_layer_drag_info">Drag off ?123 and the symbols show under your finger. Lift on one and it types, and the letters come back. ABC does the same the other way. Turn this off if the drag starts when you meant to tap: a drag from those keys then does nothing. A tap still switches layer, and holding ?123 for its chords or the number pad keeps working.</string>
     <string name="typing_modifier_drag_info">Drag from Shift onto a letter and lift, and it types the capital. From Ctrl, Alt or Meta onto a key, it sends that shortcut, such as Ctrl+C. Turn this off if those drags get in the way of your own gestures. Tapping Shift, double-tapping it for caps lock, and holding it to type capitals with another finger all keep working.</string>
     <string name="typing_forward_delete_swipe_subtitle">Swipe right on the forward delete key to clear the text ahead</string>
     <string name="typing_web_backspace_key_title">Backspace as a key press on web pages</string>
