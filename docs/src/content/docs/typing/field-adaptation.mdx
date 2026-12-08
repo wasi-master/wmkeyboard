@@ -135,14 +135,14 @@ Two related things exist, but neither is a correction for a misreporting app:
 | Setting | Default | Path |
 | --- | --- | --- |
 | Suggestions in every field | On | <SettingsPath path="Typing / Suggestions / Suggestions in every field" /> |
-| Contact emails in email fields too | On | <SettingsPath path="Typing / Suggestions / Contact emails in email fields too" /> |
+| Contact emails in email fields | Off | <SettingsPath path="Typing / Suggestions / Contact emails in email fields" /> |
 | Password manager suggestions | On (Android 11+) | <SettingsPath path="Typing / Suggestions / Password manager suggestions" /> |
 | Popup on number pads | Off | <SettingsPath path="Key press / Key popup / Popup on number pads" /> |
 | Forget after you paste a password | Off | <SettingsPath path="Clipboard / Passwords and codes / Forget after you paste a password" /> |
 | Learn from typing | On | <SettingsPath path="Typing / Suggestions / Learning on this device / Learn from typing" /> |
 | Add words to the system dictionary | Off | <SettingsPath path="Typing / Suggestions / Learning on this device / Add words to the system dictionary" /> |
 
-**Contact emails in email fields too** only shows up once **Suggest contact emails** itself is on. When it is, a contact-email completion still appears in an email field even if the app asked for a hidden strip there, while other suggestions in that field stay hidden.
+With **Contact emails in email fields** on, a contact-email completion appears in an email field even if the app asked for a hidden strip there, while other suggestions in that field stay hidden. It doesn't depend on **Suggest contact emails**, which is about ordinary text. If you had that one on before 0.6.9, this one starts on too.
 
 ## Details and edge cases
 

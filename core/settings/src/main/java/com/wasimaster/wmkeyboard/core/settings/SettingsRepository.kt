@@ -3815,16 +3815,19 @@ data class SuggestionSourceSettings(
     /** Suggest names from the phone's contacts (needs the Contacts permission). */
     val contacts: Boolean = false,
     /**
-     * Complete a contact's email address as you type the start of it — "john"
-     * offers john.doe@gmail.com. Needs the Contacts permission.
+     * In ordinary text, complete a contact's email address as you type the
+     * start of it: "john" offers john.doe@gmail.com, behind the words. Needs
+     * the Contacts permission.
      */
     val contactEmails: Boolean = false,
     /**
-     * Show those email completions inside email fields too, even when the app
-     * has asked for no suggestion strip (which email fields normally do). Only
-     * matters while [contactEmails] is on.
+     * Complete contact addresses in email fields, even when the app has asked
+     * for no suggestion strip (which email fields normally do). Independent
+     * of [contactEmails], so addresses can be offered in email fields only.
+     * Needs the Contacts permission. Unset, it follows [contactEmails], which
+     * is what it did while it only worked under that switch.
      */
-    val contactEmailsInEmailFields: Boolean = true,
+    val contactEmailsInEmailFields: Boolean = false,
     /**
      * Remember the addresses typed into email fields and offer them in the
      * next one, before a letter is typed (issue #475). Learns only from fields
@@ -16775,6 +16778,7 @@ class SettingsRepository(private val context: Context) {
             contactEmails = p[CONTACT_EMAIL_SUGGESTIONS]
                 ?: defaults.suggestionSources.contactEmails,
             contactEmailsInEmailFields = p[CONTACT_EMAIL_SUGGESTIONS_IN_EMAIL_FIELDS]
+                ?: p[CONTACT_EMAIL_SUGGESTIONS]
                 ?: defaults.suggestionSources.contactEmailsInEmailFields,
             typedEmails = p[TYPED_EMAIL_SUGGESTIONS] ?: defaults.suggestionSources.typedEmails,
             typedNumbers = p[TYPED_NUMBER_SUGGESTIONS] ?: defaults.suggestionSources.typedNumbers,

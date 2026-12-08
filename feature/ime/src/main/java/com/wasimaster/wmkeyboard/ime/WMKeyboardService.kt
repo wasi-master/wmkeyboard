@@ -7325,7 +7325,7 @@ open class WMKeyboardService : InputMethodService() {
                 phraseList = phrases
                 sentenceOpeners = openers
                 contacts = contactNames
-                contactEmails = this@WMKeyboardService.contactEmails
+                contactEmails = engineContactEmails()
                 apps = appNames
                 passages = passageWords
                 systemWordCases = systemDictionaryWords.shapes
@@ -7786,14 +7786,21 @@ open class WMKeyboardService : InputMethodService() {
                 suggestionEngine?.contacts = ContactNames.EMPTY
             }
         }
-        if (settings.suggestionSources.contactEmails != contactEmailsEnabled) {
-            contactEmailsEnabled = settings.suggestionSources.contactEmails
-            if (settings.suggestionSources.contactEmails) {
+        // Two independent switches read the one address list: ordinary text
+        // and email fields (Telegram: "emails in email fields only"). It is
+        // loaded while either wants it; the engine, which is ordinary text,
+        // gets it only while that switch is on.
+        if (contactEmailsWanted(settings) != contactEmailsEnabled) {
+            contactEmailsEnabled = contactEmailsWanted(settings)
+            if (contactEmailsWanted(settings)) {
                 loadContactEmails()
             } else {
                 contactEmails = ContactEmails.EMPTY
-                suggestionEngine?.contactEmails = ContactEmails.EMPTY
             }
+        }
+        suggestionEngine?.let { engine ->
+            val forEngine = if (settings.suggestionSources.contactEmails) contactEmails else ContactEmails.EMPTY
+            if (engine.contactEmails !== forEngine) engine.contactEmails = forEngine
         }
         if (settings.smartChips.contacts != contactPhonesEnabled) {
             contactPhonesEnabled = settings.smartChips.contacts
@@ -11594,7 +11601,7 @@ open class WMKeyboardService : InputMethodService() {
         if (_uiState.value.settings.suggestionSources.contacts && contactNames.isEmpty) {
             loadContactNames()
         }
-        if (_uiState.value.settings.suggestionSources.contactEmails && contactEmails.isEmpty) {
+        if (contactEmailsWanted(_uiState.value.settings) && contactEmails.isEmpty) {
             loadContactEmails()
         }
         if (_uiState.value.settings.smartChips.contacts && contactPhones.isEmpty) {
@@ -31701,8 +31708,9 @@ open class WMKeyboardService : InputMethodService() {
                     ContactEmails.fromAddresses(emails)
                 }.getOrDefault(ContactEmails.EMPTY)
             }
-            contactEmails = loaded
-            suggestionEngine?.contactEmails = loaded
+            // Either switch may have gone off while the query ran.
+            contactEmails = if (contactEmailsWanted(_uiState.value.settings)) loaded else ContactEmails.EMPTY
+            suggestionEngine?.contactEmails = engineContactEmails()
         }
     }
 
@@ -34687,10 +34695,20 @@ open class WMKeyboardService : InputMethodService() {
             state.settings.suggestions &&
             (contactEmailsInEmailField(state) || typedEmailsInEmailField(state))
 
+    /**
+     * Contact addresses in an email field: their own switch, independent of
+     * "Suggest contact emails", which is about ordinary text.
+     */
     private fun contactEmailsInEmailField(state: KeyboardUiState): Boolean =
-        state.settings.suggestionSources.contactEmails &&
-            state.settings.suggestionSources.contactEmailsInEmailFields &&
-            !contactEmails.isEmpty
+        state.settings.suggestionSources.contactEmailsInEmailFields && !contactEmails.isEmpty
+
+    /** Whether either contact-email switch needs the addresses read. */
+    private fun contactEmailsWanted(settings: KeyboardSettings): Boolean =
+        settings.suggestionSources.contactEmails || settings.suggestionSources.contactEmailsInEmailFields
+
+    /** The addresses the word engine completes in ordinary text: none unless its switch is on. */
+    private fun engineContactEmails(): ContactEmails =
+        if (_uiState.value.settings.suggestionSources.contactEmails) contactEmails else ContactEmails.EMPTY
 
     /** Is [typedEmails] what the strip offers here? Its own switch is the email-field one too. */
     private fun typedEmailsInEmailField(state: KeyboardUiState): Boolean =

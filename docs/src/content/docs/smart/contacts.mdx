@@ -20,7 +20,7 @@ WM Keyboard can complete names and email addresses straight out of your contacts
 Three independent sources feed the suggestion strip, each with its own toggle in Typing settings:
 
 - **Contact names.** Every contact's display name is split into words (first name, last name, and any middle parts) and offered as a completion, the same way a dictionary word would be. After you finish typing one name, the next part of that same contact's name is offered as the next word: type "Wasi" and "Mollik" appears next, the way a learned bigram would.
-- **Contact emails.** Type the first couple of characters of an address, from the very start, the way you'd begin typing the name before the `@`. The full address is offered to complete. This works both in ordinary text and, with a second toggle, inside email input fields.
+- **Contact emails.** Type the start of an address, the way you'd begin typing the name before the `@`. The full address is offered to complete. Ordinary text and email input fields each have their own toggle, so you can have either one, or both.
 - **Call or text.** Separate from completion: with **Call or text a contact** on under Smart chips, a finished contact name offers to open the dialer or your messages app for that person. See [Calling or texting a contact](/smart/chips/#calling-or-texting-a-contact).
 - **App names.** The labels of apps that appear in your launcher complete the same way ("sign" → Signal), so you don't have to type an app's full name out to search or reference it. This needs no permission. It comes from the same package list Android uses to build your home screen and app drawer.
 
@@ -44,9 +44,9 @@ It follows the **Capitals from the word list** switch (see [Autocorrect](/smart/
 
 ### Contact email completion
 
-Turn on **Suggest contact emails** and type the start of an address anywhere in ordinary text. Two characters are enough to trigger it, and a single letter deliberately isn't, or one keystroke would dump the whole address book onto the strip. The strip offers matching full addresses from your contacts, ranked above everything else in the strip.
+Turn on **Suggest contact emails** and type the start of an address anywhere in ordinary text. It takes three characters, so a letter or two never dumps the address book onto the strip. The strip offers matching full addresses from your contacts after the two best words. A name or a word you're typing always comes first, so the space bar and autocorrect never write an address in its place, and the address is still a tap away. Before 0.6.9 it took two characters and the address ranked first, so typing a contact's name put their email ahead of the name itself.
 
-A second setting, **Contact emails in email fields too**, extends this into fields the keyboard recognizes as email inputs specifically. Those fields keep no composing buffer the way an ordinary text field does, because letters you type there commit straight to the field one at a time. That leaves the everyday word-completion engine with nothing to work with, independently of <SettingsPath path="Typing / Suggestions / Suggestions in every field" />. This setting makes an exception for contact-email completions only. It reads the address-in-progress straight from the field instead of from a composing buffer, so the one place you're most likely to want an email address offered is the one place ordinary suggestions can't reach. It only has an effect while **Suggest contact emails** itself is on, and its row only appears in the settings list once that parent toggle is on too. It also needs the master **Suggestions** switch on, and it stands down in a password field like everything else.
+**Contact emails in email fields** is a separate toggle for fields the keyboard recognizes as email inputs specifically, and it works whether **Suggest contact emails** is on or off. Turn on only this one to have contact addresses in email fields and nowhere else. Those fields keep no composing buffer the way an ordinary text field does, because letters you type there commit straight to the field one at a time. That leaves the everyday word-completion engine with nothing to work with, independently of <SettingsPath path="Typing / Suggestions / Suggestions in every field" />. This setting makes an exception for contact-email completions only. It reads the address-in-progress straight from the field instead of from a composing buffer, and offers matches once you've typed two characters. It needs the master **Suggestions** switch on, and it stands down in a password field like everything else. Before 0.6.9 it was called **Contact emails in email fields too** and only worked while **Suggest contact emails** was on; if you had that on, this one starts on too.
 
 Tapping a suggested email in an email field commits the whole address with no trailing space, since an address is usually the entire field. It also stays out of your personal dictionary, because an address isn't treated as a word to learn.
 
@@ -78,13 +78,13 @@ Clips marked as sensitive, locked notes and notes in the trash are never read. N
 | --- | --- | --- |
 | Suggest contact names | Off | Contacts permission |
 | Suggest contact emails | Off | Contacts permission |
-| Contact emails in email fields too | On (only shown while contact emails are on) | Nothing |
+| Contact emails in email fields | Off (on if you had Suggest contact emails on before 0.6.9) | Contacts permission |
 | Remember email addresses you type | Off | Nothing |
 | Suggest app names | Off | Nothing |
 | Suggest words from the clipboard | Off | Nothing |
 | Suggest words from your notes | Off | Nothing |
 
-Turning on either of the two contact toggles requests the Contacts permission the first time, if it isn't already granted. Turning a toggle back off never prompts for anything. Both toggles use the same Android permission, so granting it for one covers the other automatically. App-name suggestions need no permission at all. They're covered by the app's existing ability to list installed launcher activities.
+Turning on any of the three contact toggles requests the Contacts permission the first time, if it isn't already granted. Turning a toggle back off never prompts for anything. All three use the same Android permission, so granting it for one covers the others automatically. App-name suggestions need no permission at all. They're covered by the app's existing ability to list installed launcher activities.
 
 Turning any of these three off clears its in-memory index immediately. There's no lingering suggestion from data the keyboard is no longer supposed to be reading.
 

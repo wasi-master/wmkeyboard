@@ -4056,16 +4056,20 @@ class SuggestionEngine(
         private const val CONTACT_WEIGHT = 3000
 
         /**
-         * A matched contact email is an exact prefix of one of the user's own
-         * addresses, so it wins strongly over ordinary completions.
+         * A matched contact email is an exact prefix of one of the user's
+         * contacts' addresses. Its score only orders it among the other
+         * addresses: [emailsAfterWords] places it behind the words.
          */
         private const val CONTACT_EMAIL_WEIGHT = 4000
 
         /**
-         * Don't offer email completions for a single-letter prefix — that
-         * would list every address the moment a letter is typed.
+         * Don't offer email completions for a prefix shorter than this — two
+         * letters started half the address book and most names.
          */
-        private const val CONTACT_EMAIL_MIN_PREFIX = 2
+        private const val CONTACT_EMAIL_MIN_PREFIX = 3
+
+        /** The first strip place a contact email may take in ordinary text: after the two best words. */
+        private const val CONTACT_EMAIL_FIRST_PLACE = 2
 
         /**
          * App-label words rank below contacts: you type a friend's name far
@@ -5047,8 +5051,8 @@ class SuggestionEngine(
                 merged.merge(s.word, flatScore(s.frequency, CONTACT_WEIGHT), ::maxOf)
             }
             // Whole contact emails complete from their local part; short prefixes
-            // are ignored so a single letter doesn't dump the address book.
-            if (lower.length >= CONTACT_EMAIL_MIN_PREFIX) {
+            // are ignored so a couple of letters don't dump the address book.
+            if (lower.length >= CONTACT_EMAIL_MIN_PREFIX || '@' in lower) {
                 for (email in contactEmails.complete(lower, limit)) {
                     merged.merge(email, flatScore(1, CONTACT_EMAIL_WEIGHT), ::maxOf)
                 }
@@ -5231,7 +5235,7 @@ class SuggestionEngine(
         ).let { list ->
             // Again after the model's pass, which may have moved them.
             if (formsLead) list.partition(isForm).let { it.first + it.second } else list
-        }
+        }.let { emailsAfterWords(it, lower) }
         if (caseExact) {
             // Expanded before the slice: one key can be two words here, and a
             // key whose spellings all disagree with what was typed is none.
@@ -5657,6 +5661,23 @@ class SuggestionEngine(
             val shift = rankOffset(entry.key)
             if (shift != 0.0) entry.setValue(entry.value + shift)
         }
+    }
+
+    /**
+     * [order] with every contact email behind the best words (Telegram: a
+     * contact's address came first wherever a name was typed). A name or a
+     * word is far likelier than the address that starts with it, and the
+     * first place is what the space bar and autocorrect write, so an address
+     * never takes it while a word is there; it sits from the third place on,
+     * still in reach. Typing the `@` says it is an address, and then it keeps
+     * its own place.
+     */
+    private fun emailsAfterWords(order: List<String>, typed: String): List<String> {
+        if ('@' in typed) return order
+        val (emails, words) = order.partition { '@' in it && contactEmails.contains(it.lowercase()) }
+        if (emails.isEmpty() || words.isEmpty()) return order
+        val head = minOf(CONTACT_EMAIL_FIRST_PLACE, words.size)
+        return words.take(head) + emails + words.drop(head)
     }
 
     /** Log-space score for the flat (non-trie) sources, comparable with the

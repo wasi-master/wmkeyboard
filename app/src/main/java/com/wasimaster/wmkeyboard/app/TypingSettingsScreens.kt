@@ -1596,14 +1596,29 @@ internal fun TypingSuggestionsSettings(
                 }
             }
         }
-        item(visible = contactEmailsOn, level = SettingLevel.ADVANCED) {
+        // Its own switch, not a child of the one above (Telegram): addresses
+        // in email fields only is a choice of its own.
+        item(level = SettingLevel.STANDARD) {
+            val permissionContext = LocalContext.current
+            val emailPermission =
+                rememberDisclosedPermissionRequest(PermissionDisclosures.CONTACT_EMAILS) {
+                    scope.launch { repository.setContactEmailSuggestionsInEmailFields(true) }
+                }
             ToggleSetting(
                 R.string.typing_contact_emails_in_email_fields_title,
                 stringResource(R.string.typing_contact_emails_in_email_fields_subtitle),
                 settings.watch { it.suggestionSources.contactEmailsInEmailFields },
                 info = stringResource(R.string.typing_contact_emails_in_email_fields_info),
                 default = SettingsDefaults.suggestionSources.contactEmailsInEmailFields,
-            ) { scope.launch { repository.setContactEmailSuggestionsInEmailFields(it) } }
+            ) { enabled ->
+                when {
+                    !enabled -> scope.launch { repository.setContactEmailSuggestionsInEmailFields(false) }
+                    permissionContext.checkSelfPermission(Manifest.permission.READ_CONTACTS) ==
+                        PackageManager.PERMISSION_GRANTED ->
+                        scope.launch { repository.setContactEmailSuggestionsInEmailFields(true) }
+                    else -> emailPermission()
+                }
+            }
         }
         item(level = SettingLevel.STANDARD) {
             ToggleSetting(

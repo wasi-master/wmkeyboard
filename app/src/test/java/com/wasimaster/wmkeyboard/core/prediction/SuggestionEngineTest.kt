@@ -434,8 +434,23 @@ class SuggestionEngineTest {
             contactEmails = ContactEmails.fromAddresses(listOf("john.doe@gmail.com"))
         }
         assertTrue("john.doe@gmail.com" in e.suggest("john", previousWord = null))
-        // A single letter must not list the whole address book.
+        // A letter or two must not list the whole address book.
         assertTrue("john.doe@gmail.com" !in e.suggest("j", previousWord = null))
+        assertTrue("john.doe@gmail.com" !in e.suggest("jo", previousWord = null))
+    }
+
+    /**
+     * Telegram: a contact's address came first wherever a word or a name was
+     * typed. It now sits behind the two best words, still on the strip.
+     */
+    @Test fun contactEmailsComeAfterTheWords() {
+        val e = engine().apply {
+            contactEmails = ContactEmails.fromAddresses(listOf("hello.team@mail.com", "help.desk@work.org"))
+        }
+        val offered = e.suggest("hel", previousWord = null)
+        assertFalse(offered.take(2).any { '@' in it })
+        assertTrue("hello.team@mail.com" in offered)
+        assertTrue("help.desk@work.org" in offered)
     }
 
     @Test fun capitalizationPreserved() {

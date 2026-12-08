@@ -57,6 +57,7 @@ fun KeyboardSettings.restrictedToDirectBoot(): KeyboardSettings {
         suggestionSources = suggestionSources.copy(
             contacts = false,
             contactEmails = false,
+            contactEmailsInEmailFields = false,
             appNames = false,
         ),
         // Android's shared personal dictionary is credential-encrypted too, and
