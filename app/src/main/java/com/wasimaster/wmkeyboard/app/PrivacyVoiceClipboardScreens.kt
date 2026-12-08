@@ -840,24 +840,6 @@ internal fun VoiceSettings(repository: SettingsRepository, settings: LiveSetting
             ) { scope.launch { repository.setVoiceMicSource(it) } }
         }
         item(level = SettingLevel.ADVANCED, visible = recordsItself) {
-            ToggleSetting(
-                R.string.voice_mic_ns_title,
-                stringResource(R.string.voice_mic_ns_subtitle),
-                settings.watch { it.voiceBar.micNoiseSuppressor },
-                info = stringResource(R.string.voice_mic_ns_info),
-                default = SettingsDefaults.voiceBar.micNoiseSuppressor,
-            ) { scope.launch { repository.setVoiceMicNoiseSuppressor(it) } }
-        }
-        item(level = SettingLevel.ADVANCED, visible = recordsItself) {
-            ToggleSetting(
-                R.string.voice_mic_agc_title,
-                stringResource(R.string.voice_mic_agc_subtitle),
-                settings.watch { it.voiceBar.micAutoGain },
-                info = stringResource(R.string.voice_mic_agc_info),
-                default = SettingsDefaults.voiceBar.micAutoGain,
-            ) { scope.launch { repository.setVoiceMicAutoGain(it) } }
-        }
-        item(level = SettingLevel.ADVANCED, visible = recordsItself) {
             val gainFormat = stringResource(R.string.voice_mic_gain_value)
             SliderSetting(
                 R.string.voice_mic_gain_title,

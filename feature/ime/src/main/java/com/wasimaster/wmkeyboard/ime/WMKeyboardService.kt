@@ -46690,7 +46690,7 @@ open class WMKeyboardService : InputMethodService() {
     /** How the microphone is opened for a clip, as the voice settings say (#1722). */
     private fun micCapture(): MicCapture {
         val bar = _uiState.value.settings.voiceBar
-        return MicCapture.of(bar.micSource, bar.micNoiseSuppressor, bar.micAutoGain, bar.micGainDb)
+        return MicCapture.of(bar.micSource, bar.micGainDb)
     }
 
     /** The dictation heard from the user just now (#1767): "End dictation after silence" counts from here. */

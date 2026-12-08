@@ -360,12 +360,6 @@ This is for Whisper, Whistle, Parakeet, Sherpa and the other engines that record
     <string name="voice_mic_source_communication">Voice call</string>
     <string name="voice_mic_source_unprocessed">Unprocessed</string>
     <string name="voice_mic_source_mic">Plain microphone</string>
-    <string name="voice_mic_ns_title">Phone's noise suppressor</string>
-    <string name="voice_mic_ns_subtitle">Android's own noise suppression on the recording, where the phone has it</string>
-    <string name="voice_mic_ns_info">Turns on the noise suppressor Android offers for a recording, if this phone has one. It runs on the phone's audio hardware and costs nothing. It is separate from Reduce background noise, which is the keyboard's own; try one, then the other, as each phone's suppressor differs. Off by default.</string>
-    <string name="voice_mic_agc_title">Phone's automatic level</string>
-    <string name="voice_mic_agc_subtitle">Android's own level control on the recording, where the phone has it</string>
-    <string name="voice_mic_agc_info">Turns on the automatic gain control Android offers for a recording, if this phone has one: a quiet voice is raised and a loud one lowered. It can help a microphone that records very quietly, and can also lift background noise. Off by default.</string>
     <string name="voice_mic_gain_title">Input gain</string>
     <string name="voice_mic_gain_subtitle">Makes the recording louder or quieter before the engine hears it</string>
     <string name="voice_mic_gain_info">The keyboard's own gain on the recorded audio, from minus 10 to plus 20 dB. Raise it if the engine misses words you said quietly, lower it if Test the microphone says the recording clips. Each 6 dB doubles or halves the level. 0 dB, the default, leaves it as recorded.</string>

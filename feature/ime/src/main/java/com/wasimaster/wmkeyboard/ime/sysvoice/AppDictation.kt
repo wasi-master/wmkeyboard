@@ -377,10 +377,8 @@ class AppDictation(
             preferredDevice = VoiceMics.deviceFor(app, settings.voiceBar.mic),
             maxSeconds = maxSeconds,
             denoise = denoise,
-            // The source, effects and gain the keyboard's own dictation records with (#1722).
-            capture = settings.voiceBar.let {
-                MicCapture.of(it.micSource, it.micNoiseSuppressor, it.micAutoGain, it.micGainDb)
-            },
+            // The source and gain the keyboard's own dictation records with (#1722).
+            capture = settings.voiceBar.let { MicCapture.of(it.micSource, it.micGainDb) },
         )
         if (!rec.start()) {
             fail(Error.MIC)

@@ -5,9 +5,8 @@ import kotlin.math.pow
 
 /**
  * How [WhisperRecorder] opens the microphone (#1722): which of Android's audio
- * sources it records from, whether Android's own noise suppressor and
- * automatic gain control go on that capture, and a gain of the keyboard's own
- * on the samples. For the engines that record the audio themselves; the
+ * sources it records from, and a gain of the keyboard's own on the samples.
+ * For the engines that record the audio themselves; the
  * phone's recognizer opens its own microphone.
  *
  * A phone's microphone path differs from one maker to the next. One applies
@@ -17,10 +16,6 @@ import kotlin.math.pow
  */
 data class MicCapture(
     val source: Source = Source.RECOGNITION,
-    /** Android's [android.media.audiofx.NoiseSuppressor] on the capture, where the phone has one. */
-    val noiseSuppressor: Boolean = false,
-    /** Android's [android.media.audiofx.AutomaticGainControl] on the capture, where the phone has one. */
-    val autoGain: Boolean = false,
     /** The keyboard's own gain on every sample, in dB, from [GAIN_MIN_DB] to [GAIN_MAX_DB]; 0 for none. */
     val gainDb: Int = 0,
 ) {
@@ -50,7 +45,7 @@ data class MicCapture(
         const val GAIN_MAX_DB = 20
 
         /** The capture the voice settings describe, a gain out of range brought into it. */
-        fun of(source: String, noiseSuppressor: Boolean, autoGain: Boolean, gainDb: Int): MicCapture =
-            MicCapture(Source.byId(source), noiseSuppressor, autoGain, gainDb.coerceIn(GAIN_MIN_DB, GAIN_MAX_DB))
+        fun of(source: String, gainDb: Int): MicCapture =
+            MicCapture(Source.byId(source), gainDb.coerceIn(GAIN_MIN_DB, GAIN_MAX_DB))
     }
 }

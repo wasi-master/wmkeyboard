@@ -39,7 +39,7 @@ import kotlinx.coroutines.withContext
 
 /**
  * Test the microphone (#1722): a few seconds recorded the way dictation
- * records them, with the audio source, Android's effects and the gain set
+ * records them, with the audio source and the gain set
  * above, then how loud the speech was and whether it clipped. Nothing is
  * kept or sent; the samples are measured and dropped. A cheap way to see
  * what a change to those settings does before dictating with it.
@@ -63,7 +63,7 @@ internal fun VoiceMicTestRow(settings: LiveSettings) {
 
     fun run() {
         val bar = settings.value.voiceBar
-        val capture = MicCapture.of(bar.micSource, bar.micNoiseSuppressor, bar.micAutoGain, bar.micGainDb)
+        val capture = MicCapture.of(bar.micSource, bar.micGainDb)
         val rec = WhisperRecorder(
             onLevel = { level = it },
             onMaxReached = {},

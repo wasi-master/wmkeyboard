@@ -3077,8 +3077,6 @@ internal object SettingsRowIcons {
         put(R.string.voice_smart_turn_conservative_title) { Icons.Outlined.HourglassEmpty }
         put(R.string.voice_end_silence_title) { Icons.Outlined.TimerOff }
         put(R.string.voice_mic_source_title) { Icons.Outlined.Mic }
-        put(R.string.voice_mic_ns_title) { Icons.Outlined.GraphicEq }
-        put(R.string.voice_mic_agc_title) { Icons.Outlined.Tune }
         put(R.string.voice_mic_gain_title) { Icons.AutoMirrored.Outlined.VolumeUp }
 
         // ---- Rows that used to go without: computed titles ----
