@@ -1,6 +1,5 @@
 package com.wasimaster.wmkeyboard.core.localllm
 
-import android.app.ActivityManager
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -304,6 +303,15 @@ internal class LlamaCppRuntime : LlmRuntime {
 
     /** The [AcceleratorVerdicts.key] of the model loaded on the GPU, for blaming it. */
     private var loadedGpuKey: String? = null
+
+    /**
+     * Models whose CPU load the last process did not live through, up to the
+     * first answer (#1752). A model too big for the phone's free memory gets
+     * the keyboard killed by Android with no catch run, and the user saw the
+     * keyboard vanish on every try. The next try says so instead
+     * ([ModelMemory.diedLoading]), once; the one after loads again.
+     */
+    private val loadCrashes = AcceleratorVerdicts(CPU_CRASH_FILE, CPU_CRASH_ATTEMPT_FILE)
 
     /** Process graphics memory in KB before the first GPU model, or -1 before that. */
     @Volatile
@@ -658,7 +666,8 @@ internal class LlamaCppRuntime : LlmRuntime {
             idleRelease?.cancel(false)
             val active = obtainSession(context, modelFile, backend, contextTokens, vision)
             try {
-                return block(active)
+                // Loaded and answered: the process lived through it.
+                return block(active).also { loadCrashes.confirm() }
             } catch (e: IOException) {
                 throw e
             } catch (e: Throwable) {
@@ -714,18 +723,27 @@ internal class LlamaCppRuntime : LlmRuntime {
         }
         releaseLocked()
 
+        // The last process died loading this model on the CPU: say why once,
+        // rather than letting the keyboard vanish again.
+        loadCrashes.load(context)
+        if (gpuKey in loadCrashes) {
+            loadCrashes.forget(context, gpuKey)
+            throw ModelMemory.diedLoading(context)
+        }
         val projector = if (vision) LlamaCpp.projectorFor(modelFile) else null
-        val memory = memoryInfo(context)
+        val memory = ModelMemory.read(context)
         val fileBytes = modelFile.length() + (projector?.length() ?: 0L)
         // The weights alone have to fit before anything is worth opening.
-        if (fileBytes + OVERHEAD_BYTES > memory.ceiling) throw notEnoughMemory(context, fileBytes + OVERHEAD_BYTES, memory)
+        if (fileBytes + OVERHEAD_BYTES > memory.ceiling(MEMORY_SHARE)) {
+            throw ModelMemory.tooLarge(context, fileBytes + OVERHEAD_BYTES, memory)
+        }
 
         if (wantGpu) {
             if (gpuBaselineKb < 0) gpuBaselineKb = AcceleratorVerdicts.graphicsKb()
             gpuVerdicts.begin(context, gpuKey)
             val onGpu = try {
                 openSession(context, modelFile, wanted, memory, LlamaNative.ALL_LAYERS, key)
-            } catch (e: LowMemoryException) {
+            } catch (e: ModelMemory.RefusedException) {
                 // Not the GPU's fault: the phone has no room for it either way.
                 gpuVerdicts.confirm()
                 throw e
@@ -743,8 +761,16 @@ internal class LlamaCppRuntime : LlmRuntime {
             }
         }
         val cpuKey = key.substringBeforeLast('|') + "|cpu"
-        return openSession(context, modelFile, wanted, memory, 0, cpuKey).also {
-            if (vision) attachVision(context, modelFile, it.model)
+        // Cleared by the first answer, by an orderly unload, or by a load
+        // that failed with a catch to run.
+        loadCrashes.begin(context, gpuKey)
+        try {
+            return openSession(context, modelFile, wanted, memory, 0, cpuKey).also {
+                if (vision) attachVision(context, modelFile, it.model)
+            }
+        } catch (e: Throwable) {
+            loadCrashes.confirm()
+            throw e
         }
     }
 
@@ -781,7 +807,7 @@ internal class LlamaCppRuntime : LlmRuntime {
         context: Context,
         modelFile: File,
         wanted: Int,
-        memory: Memory,
+        memory: ModelMemory,
         gpuLayers: Int,
         key: String,
     ): LlamaSession {
@@ -798,7 +824,7 @@ internal class LlamaCppRuntime : LlmRuntime {
                 contextSize = (contextSize / 2).coerceAtLeast(MIN_CONTEXT)
             }
             val needed = fileBytes + perToken * contextSize + OVERHEAD_BYTES
-            if (needed > memory.ceiling) throw notEnoughMemory(context, needed, memory)
+            if (needed > memory.ceiling(MEMORY_SHARE)) throw ModelMemory.tooLarge(context, needed, memory)
             val created = LlamaSession(opened, contextSize, LlamaThreads.forDevice())
             model = opened
             session = created
@@ -811,7 +837,7 @@ internal class LlamaCppRuntime : LlmRuntime {
             model = null
             loadedKey = null
             // The memory check's own message says more than the generic one.
-            if (e is LowMemoryException) throw e
+            if (e is ModelMemory.RefusedException) throw e
             throw IOException(context.getString(R.string.core_intel_llm_engine_error_memory), e)
         }
     }
@@ -831,33 +857,6 @@ internal class LlamaCppRuntime : LlmRuntime {
         }
     }
 
-    /**
-     * Free memory now ([available]) and the most a model may ever take on this
-     * phone ([ceiling]). Above the ceiling a load is refused outright; between
-     * the two the context shrinks first, and what is left is Android's to
-     * find by closing cached apps.
-     */
-    private class Memory(val available: Long, val total: Long) {
-        val ceiling: Long get() = maxOf(available, total * 6 / 10)
-    }
-
-    private fun memoryInfo(context: Context): Memory {
-        val manager = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
-        val info = ActivityManager.MemoryInfo()
-        manager.getMemoryInfo(info)
-        return Memory(info.availMem, info.totalMem)
-    }
-
-    private class LowMemoryException(message: String) : IOException(message)
-
-    private fun notEnoughMemory(context: Context, needed: Long, memory: Memory) = LowMemoryException(
-        context.getString(
-            R.string.core_intel_llm_engine_error_low_memory,
-            LocalLlmDownloadManager.formatBytes(needed),
-            LocalLlmDownloadManager.formatBytes(memory.available),
-        ),
-    )
-
     private fun releaseLocked() {
         releaseWanted = false
         vision?.close()
@@ -870,6 +869,7 @@ internal class LlamaCppRuntime : LlmRuntime {
         gpuLoaded = false
         // Torn down by this code, not by a crash.
         if (loadedKey != null) gpuVerdicts.confirm()
+        loadCrashes.confirm()
         loadedKey = null
         loadedGpuKey = null
     }
@@ -886,6 +886,12 @@ internal class LlamaCppRuntime : LlmRuntime {
 
         /** Compute buffers, the logits and llama.cpp's own bookkeeping, roughly. */
         const val OVERHEAD_BYTES = 160L * 1024 * 1024
+
+        /**
+         * The share of the phone's memory a model may take even when less is
+         * free now: Android frees the rest by closing cached apps.
+         */
+        const val MEMORY_SHARE = 0.6
 
         /**
          * A loaded model that nothing has used for this long is unloaded. The
@@ -921,6 +927,10 @@ internal class LlamaCppRuntime : LlmRuntime {
         const val GPU_LIBRARY_KEY = "opencl"
         const val GPU_LIBRARY_KEY_VULKAN = "vulkan"
         const val GPU_LIBRARY_KEY_HEXAGON = "hexagon"
+
+        /** GGUF models whose CPU load the last process died in (#1752), and the one loading now. */
+        const val CPU_CRASH_FILE = "llama-cpu-died"
+        const val CPU_CRASH_ATTEMPT_FILE = "llama-cpu-attempt"
 
         /**
          * [bytes] (a JPEG or PNG) as RGB pixels for the projector, scaled so

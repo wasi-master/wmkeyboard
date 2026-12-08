@@ -112,7 +112,7 @@
     <string name="typing_large_next_words_library_installing">Downloading llama.cpp…</string>
     <string name="typing_large_next_words_library_failed">llama.cpp did not download.</string>
     <string name="typing_large_next_words_choice_title">Next-word model</string>
-    <string name="typing_large_next_words_choice_info">The first four models download from here. After them come the GGUF models that AI chat has on this phone, up to <xliff:g id="size" example="600 MB">%1$s</xliff:g> each, and any you import below. They are not copied, so a model deleted in AI chat is gone from here too. A chat model can be slower or less accurate than the first four, and some cannot predict words at all. The row below says if one cannot. A bigger model uses more memory and battery, and Android may close the keyboard if it needs too much.</string>
+    <string name="typing_large_next_words_choice_info">The first five models download from here. After them come the GGUF models that AI chat has on this phone, up to <xliff:g id="size" example="600 MB">%1$s</xliff:g> each, and any you import below. They are not copied, so a model deleted in AI chat is gone from here too. A chat model can be slower or less accurate than the first five, and some cannot predict words at all. The row below says if one cannot. A bigger model uses more memory and battery, and Android may close the keyboard if it needs too much.</string>
     <string name="typing_large_next_words_gemma3_270m_desc">Google\'s small model. In our test, the right word was in its first three guesses more often than in SmolLM2 135M\'s, but it needs over twice the memory. Under the Gemma Terms of Use.</string>
     <string name="typing_large_next_words_chat_desc">One of AI chat\'s models. Not tested for next words.</string>
     <string name="typing_large_next_words_chat_checking">Checking that this model can predict words…</string>
@@ -122,6 +122,7 @@
     <string name="typing_large_next_words_smollm2_135m_desc">The smallest model, and the one to start with. By Hugging Face.</string>
     <string name="typing_large_next_words_gpt2_desc">OpenAI\'s model from 2019. In our test its guesses were less accurate than SmolLM2 135M\'s.</string>
     <string name="typing_large_next_words_smollm2_360m_desc">A bigger model that needs more memory. On a mid-range phone its words came in time with battery saver off, but many came too late to show with it on. By Hugging Face.</string>
+    <string name="typing_large_next_words_qwen3_06b_desc">The biggest model here, by Alibaba, and the one that needs the most memory. Not measured for next words yet, so try a smaller one first on a phone with little memory. Under Apache 2.0.</string>
     <string name="typing_large_next_words_model_missing">Not downloaded, <xliff:g id="size" example="101 MB">%1$s</xliff:g></string>
     <string name="typing_large_next_words_model_downloading">Downloading: <xliff:g id="done" example="12 MB">%1$s</xliff:g> of <xliff:g id="total" example="101 MB">%2$s</xliff:g></string>
     <string name="typing_large_next_words_model_ready">Downloaded, <xliff:g id="size" example="101 MB">%1$s</xliff:g></string>

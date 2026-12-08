@@ -136,6 +136,7 @@ internal fun LargeNextWordsChoice(repository: SettingsRepository, settings: Live
                         NextWordModelChoice.GPT2 -> R.string.typing_large_next_words_gpt2_desc
                         NextWordModelChoice.GEMMA3_270M -> R.string.typing_large_next_words_gemma3_270m_desc
                         NextWordModelChoice.SMOLLM2_360M -> R.string.typing_large_next_words_smollm2_360m_desc
+                        NextWordModelChoice.QWEN3_06B -> R.string.typing_large_next_words_qwen3_06b_desc
                         null -> R.string.typing_large_next_words_chat_desc
                     },
                 ),

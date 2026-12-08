@@ -940,6 +940,7 @@ enum class NextWordModelChoice(val label: String) {
     GPT2("GPT-2"),
     GEMMA3_270M("Gemma 3 270M"),
     SMOLLM2_360M("SmolLM2 360M"),
+    QWEN3_06B("Qwen3 0.6B"),
     ;
 
     companion object {

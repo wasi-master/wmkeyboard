@@ -17,6 +17,7 @@ import com.wasimaster.wmkeyboard.core.localllm.ChatReplay
 import com.wasimaster.wmkeyboard.core.localllm.LlmRuntime
 import com.wasimaster.wmkeyboard.core.localllm.LocalLlmSampling
 import com.wasimaster.wmkeyboard.core.localllm.LocalLlmStore
+import com.wasimaster.wmkeyboard.core.localllm.ModelMemory
 import com.wasimaster.wmkeyboard.core.localllm.NeuronMismatch
 import com.wasimaster.wmkeyboard.core.localllm.NpuRouting
 import com.wasimaster.wmkeyboard.core.localllm.NpuRuntime
@@ -141,6 +142,14 @@ class LitertLmRuntime : LlmRuntime {
      */
     private val npuVerdicts = AcceleratorVerdicts(NPU_FAILED_FILE, NPU_ATTEMPT_FILE)
 
+    /**
+     * Models whose CPU engine the last process did not live through, up to
+     * its first answer (#1752). Android kills a keyboard that a model leaves
+     * without memory before any catch runs, so the user only saw it vanish,
+     * again on every try. The next try says why instead, once.
+     */
+    private val loadCrashes = AcceleratorVerdicts(CPU_CRASH_FILE, CPU_CRASH_ATTEMPT_FILE)
+
     /** The [verdictKey] of the loaded engine's file, for blaming its accelerator. */
     private var loadedVerdictKey: String? = null
 
@@ -256,6 +265,10 @@ class LitertLmRuntime : LlmRuntime {
             if (modelFile.path in visionUnsupported) throw noVision(context)
             val activeEngine = try {
                 obtainEngine(context, modelFile, backend, contextTokens, vision = true)
+            } catch (e: ModelMemory.RefusedException) {
+                // No room, or it died loading last time: no verdict on its vision.
+                releaseLocked()
+                throw e
             } catch (e: Throwable) {
                 releaseLocked()
                 visionUnsupported += modelFile.path
@@ -462,6 +475,10 @@ class LitertLmRuntime : LlmRuntime {
         obtainEngine(context, modelFile, backend, contextTokens)
     } catch (e: NpuBuildOnlyException) {
         // Already says what to do; "the file is damaged" would be wrong.
+        releaseLocked()
+        throw e
+    } catch (e: ModelMemory.RefusedException) {
+        // The same: the memory check's message, or the one after a crash.
         releaseLocked()
         throw e
     } catch (e: Throwable) {
@@ -695,6 +712,7 @@ class LitertLmRuntime : LlmRuntime {
     private fun confirmAccelerator() {
         gpuVerdicts.confirm()
         npuVerdicts.confirm()
+        loadCrashes.confirm()
     }
 
     private fun obtainEngine(
@@ -736,6 +754,14 @@ class LitertLmRuntime : LlmRuntime {
         }
         releaseLocked()
 
+        // A file that cannot fit even once Android has closed every cached app
+        // is refused with both figures, before the native code can take the
+        // keyboard down with it. Only the file: LiteRT-LM maps it rather than
+        // reading it all in, and Gemma's per-layer embeddings stay on disk.
+        val memory = ModelMemory.read(context)
+        val weights = (standard ?: npuFile ?: modelFile).length()
+        if (weights > memory.ceiling(MEMORY_SHARE)) throw ModelMemory.tooLarge(context, weights, memory)
+
         var npuRuntimeMissing = false
         if (wantNpu) {
             val runtimeDir = NpuRuntime.directory(context, soc!!)
@@ -774,6 +800,14 @@ class LitertLmRuntime : LlmRuntime {
             ),
         )
         val cpuKey = EngineKey(file.path, "cpu", contextTokens, vision)
+        // The last process died while this file loaded or answered on the
+        // CPU: say why once rather than let the keyboard vanish again.
+        loadCrashes.load(context)
+        val crashKey = verdictKey(context, file)
+        if (crashKey in loadCrashes) {
+            loadCrashes.forget(context, crashKey)
+            throw ModelMemory.diedLoading(context)
+        }
         if (wantGpu) {
             if (gpuBaselineKb < 0) gpuBaselineKb = graphicsKb()
             gpuVerdicts.begin(context, gpuId!!)
@@ -790,10 +824,18 @@ class LitertLmRuntime : LlmRuntime {
                 gpuVerdicts.markFailed(context, gpuId)
             }
         }
-        return buildEngine(context, file, Backend.CPU(), contextTokens, vision).also {
-            engine = it
-            loadedKey = cpuKey
-            loadedVerdictKey = null
+        // Cleared by the first answer or an orderly release ([confirmAccelerator]),
+        // or below by a failure that had a catch to run.
+        loadCrashes.begin(context, crashKey)
+        return try {
+            buildEngine(context, file, Backend.CPU(), contextTokens, vision).also {
+                engine = it
+                loadedKey = cpuKey
+                loadedVerdictKey = null
+            }
+        } catch (e: Throwable) {
+            loadCrashes.confirm()
+            throw e
         }
     }
 
@@ -863,6 +905,17 @@ class LitertLmRuntime : LlmRuntime {
 
         /** The [verdictKey] of an NPU engine that has not answered yet. */
         const val NPU_ATTEMPT_FILE = "litertlm-npu-attempt"
+
+        /** Files whose CPU engine the last process died in (#1752), and the one loading now. */
+        const val CPU_CRASH_FILE = "litertlm-cpu-died"
+        const val CPU_CRASH_ATTEMPT_FILE = "litertlm-cpu-attempt"
+
+        /**
+         * The share of the phone's memory a model file may take even when
+         * less is free now; a little more than llama.cpp's, whose figure also
+         * counts the context.
+         */
+        const val MEMORY_SHARE = 0.7
     }
 
     /** Closes conversations that are done. Lock held. */

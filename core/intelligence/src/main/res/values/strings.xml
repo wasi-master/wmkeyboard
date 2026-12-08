@@ -109,6 +109,7 @@
     <!-- %1$s is the memory the model needs and %2$s the memory free now,
          both formatted like "1.2 GB". -->
     <string name="core_intel_llm_engine_error_low_memory">This model needs about <xliff:g id="needed" example="1.8 GB">%1$s</xliff:g> of memory, and <xliff:g id="free" example="900 MB">%2$s</xliff:g> is free. Close other apps, or select a smaller model.</string>
+    <string name="core_intel_llm_engine_error_died_loading">Android closed the keyboard the last time it loaded this model, most likely because the phone ran out of memory. Select a smaller model, or a smaller Context size. Ask again to try this model once more.</string>
     <string name="core_intel_llm_llama_missing">This build can\'t run GGUF models: the llama.cpp part is missing.</string>
     <!-- Settings › Privacy › Download feature libraries is the switch that
          lets the F-Droid build fetch native libraries. -->

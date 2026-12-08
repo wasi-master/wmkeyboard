@@ -115,10 +115,11 @@ Turning it on downloads the model picked under **Next-word model**, unless it is
 | GPT-2 | 113 MB | about 135 MB | From OpenAI, 2019. Less accurate than SmolLM2 135M in our test. OpenAI's Modified MIT licence asks you to say clearly when content was made with GPT-2 |
 | Gemma 3 270M | 292 MB | about 325 MB | From Google. The right word was in its first three guesses more often than in SmolLM2 135M's, but it needs over twice the memory. This is the base model, not AI chat's. Under the [Gemma Terms of Use](https://ai.google.dev/gemma/terms) |
 | SmolLM2 360M | 271 MB | about 300 MB | A bigger model that needs more memory. It kept up on a mid-range phone with battery saver off, but many of its words were late with battery saver on. From Hugging Face, Apache 2.0 |
+| Qwen3 0.6B | 397 MB | not measured | The biggest, from Alibaba. The base model, not AI chat's Qwen 3. Not measured for next words yet, so start with a smaller one on a phone with little memory. Apache 2.0 |
 
 The memory figures are what each model added to a small test program on one mid-range phone, not the keyboard's whole use, so other phones may differ. An earlier llama.cpp library needed more, about 160 MB for SmolLM2 135M in the same test. The keyboard now lets go of the parts of the model file that it has already copied.
 
-On 6,365 words from sentences added to Tatoeba after late October 2026, SmolLM2 135M's first guess was right 28.8% of the time, GPT-2's 26.2% and the Large context model's 22.4%. Each model was tested alone, at full precision, with the whole sentence so far. The app uses compressed versions and reads at most the last eight words, so its results may differ. The 360M and Gemma were not in that test.
+On 6,365 words from sentences added to Tatoeba after late October 2026, SmolLM2 135M's first guess was right 28.8% of the time, GPT-2's 26.2% and the Large context model's 22.4%. Each model was tested alone, at full precision, with the whole sentence so far. The app uses compressed versions and reads at most the last eight words, so its results may differ. The 360M, Gemma and Qwen3 were not in that test.
 
 Gemma had a smaller test against SmolLM2 135M, on a phone, with the compressed files the app uses and the last eight words: 1,226 words from 180 sentences. Gemma's first guess was right 29.0% of the time and SmolLM2's 27.3%, a difference small enough to be chance. The right word was in Gemma's first three 44.0% of the time, against 40.8%, and that lead was not chance.
 

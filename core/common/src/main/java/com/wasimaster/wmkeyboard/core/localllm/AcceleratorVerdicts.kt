@@ -74,6 +74,11 @@ class AcceleratorVerdicts(
         runCatching { File(context.noBackupFilesDir, attemptFileName).delete() }
     }
 
+    /** Gives [key] another try: no longer a failure, here or on disk. */
+    fun forget(context: Context, key: String) {
+        if (failed.remove(key)) save(context)
+    }
+
     /** The engine [begin] was for has answered or was closed by this code. */
     fun confirm() {
         if (unproven == null) return

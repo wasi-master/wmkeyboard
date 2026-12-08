@@ -25,7 +25,9 @@ import kotlinx.coroutines.launch
  * The models [NextWordModel] downloads for itself: base models, not the chat
  * ones, each pinned to a commit, its size and its SHA-256. All are Q4_K_M but
  * Gemma, whose publisher has only Q8_0. SmolLM2 is Hugging Face's (Apache
- * 2.0), GPT-2 OpenAI's (Modified MIT) and Gemma Google's (Gemma Terms of Use).
+ * 2.0), GPT-2 OpenAI's (Modified MIT), Gemma Google's (Gemma Terms of Use)
+ * and Qwen3 Alibaba's (Apache 2.0). Qwen3's vocabulary is byte-level BPE
+ * with GPT-2's `Ġ` for a space, which the word search reads.
  * The word search does not read every vocabulary (word_search.h), so a new
  * model here has to be opened with it first. [NextWordModels] adds AI chat's.
  *
@@ -53,6 +55,7 @@ object NextWordModelDownloads {
         NextWordModelChoice.GPT2 -> GPT2
         NextWordModelChoice.GEMMA3_270M -> GEMMA3_270M
         NextWordModelChoice.SMOLLM2_360M -> SMOLLM2_360M
+        NextWordModelChoice.QWEN3_06B -> QWEN3_06B
     }
 
     private const val DIR = "next_word"
@@ -206,5 +209,16 @@ object NextWordModelDownloads {
         fileName = "SmolLM2-360M.Q4_K_M.gguf",
         bytes = 270_590_464L,
         sha256 = "4ac7aa712c43fe7d07ed910298b5eaab932292692954abd8e0703307724e4e04",
+    )
+
+    // The base model, as for the others (#1752): litert-community's Qwen3
+    // 0.6B is LiteRT-LM's format, which this llama.cpp slot cannot run.
+    // Pinned 2026-12-08.
+    private val QWEN3_06B = Pin(
+        repo = "mradermacher/Qwen3-0.6B-Base-GGUF",
+        revision = "b8b11a6dbbb14c739e25018f3f77abac860c28f4",
+        fileName = "Qwen3-0.6B-Base.Q4_K_M.gguf",
+        bytes = 396_704_960L,
+        sha256 = "1c728e4fe4abb28cde33b59cd66396e62b2ef755f53db44cdb54e9655b863782",
     )
 }
