@@ -165,7 +165,7 @@
     <string name="core_settings_clip_time_copied_label">Time copied</string>
     <string name="core_settings_clip_time_expires_label">Time left</string>
     <string name="core_settings_clip_swipe_pin_off_label">Both ways delete</string>
-    <string name="core_settings_clip_swipe_pin_right_label">Right pins, left deletes</string>
+    <string name="core_settings_clip_swipe_pin_right_label">Left deletes, right pins</string>
     <string name="core_settings_clip_swipe_pin_left_label">Left pins, right deletes</string>
     <string name="core_settings_clip_shortcut_edited_label">Edited mark</string>
     <string name="core_settings_clip_shortcut_none_label">Nothing</string>
