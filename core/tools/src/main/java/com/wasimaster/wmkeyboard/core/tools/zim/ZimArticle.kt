@@ -383,12 +383,29 @@ private class ZimHtmlReader(
 
     /** Notes the first picture between [from] and [to], with the caption it has there. */
     private fun pictureIn(from: Int, to: Int) {
-        var tag = html.indexOf("<img", from, ignoreCase = true)
+        if (inNotice || pictures.size >= MAX_PICTURES) return
+        var tag = nextImg(from)
         while (tag in from until to) {
             val end = minOf(tagEnd(tag + 4), to)
             if (picture(html.substring(tag + 4, end)) { captionIn(from, to) }) return
-            tag = html.indexOf("<img", end, ignoreCase = true)
+            tag = nextImg(end)
         }
+    }
+
+    /** Where the last look for a picture tag started, and what it found (-1: none after it). */
+    private var imgFrom = Int.MAX_VALUE
+    private var imgAt = -1
+
+    /**
+     * The first `<img` at or after [from]. The page is read forwards, so the
+     * last answer is reused while it still lies ahead: a page with many
+     * boxes and no pictures is looked through once, not once a box.
+     */
+    private fun nextImg(from: Int): Int {
+        if (from >= imgFrom && (imgAt < 0 || imgAt >= from)) return imgAt
+        imgFrom = from
+        imgAt = html.indexOf("<img", from, ignoreCase = true)
+        return imgAt
     }
 
     /**
