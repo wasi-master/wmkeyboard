@@ -279,6 +279,7 @@ fun ThemeKeyboardPreview(
                 val id = themeSound?.second
                     ?: if (style == KeySoundStyle.PACK) soundSettings.packId else soundSettings.customId
                 KeySoundPlayer.useStream(soundSettings.stream)
+                KeySoundPlayer.usePitchVariation(soundSettings.pitchVariation)
                 KeySoundPlayer.play(context, style, soundSettings.volume, id, target, phase)
             }
         }

@@ -80,7 +80,11 @@
 
     <string name="hardware_sound_volume_title">Sound volume</string>
     <string name="hardware_sound_volume_subtitle">Relative to the media volume of your device</string>
-    <string name="hardware_sound_volume_info">How loud key sounds are, as a part of the volume of the slider they follow. At the middle, a key sound plays at half that volume.</string>
+    <string name="hardware_sound_volume_info">How loud key sounds are, as a part of the volume of the slider they follow. At 50% a key sound plays at half that volume, and at 100% as loud as its file. Past 100%, up to 200%, it plays louder than its file, for sounds that were recorded too quietly; the loudest parts are softened rather than cut off. The default is 50%.</string>
+    <string name="hardware_sound_pitch_title">Pitch variation</string>
+    <string name="hardware_sound_pitch_subtitle">Play each key press a little higher or lower</string>
+    <string name="hardware_sound_pitch_value">±%1$d%%</string>
+    <string name="hardware_sound_pitch_info">Plays each key press at a slightly different pitch, picked at random, so the same sound heard hundreds of times in a row does not tire your ear. The slider sets how far the pitch can move up or down. Off, the default, plays every press as it was recorded.</string>
 
     <!-- ================================================================== -->
     <!-- The key sounds installed on this device.                           -->
@@ -102,8 +106,9 @@
     <!-- Sound packs: many recordings of one keyboard, one per key press.   -->
     <!-- ================================================================== -->
 
-    <string name="hardware_sound_pack_empty">You have no installed sound packs. Install packs from Add-ons, or import a .wmsoundpack file.</string>
-    <string name="hardware_sound_pack_import_action">Import a sound pack (.wmsoundpack or LeanType .zip)</string>
+    <string name="hardware_sound_pack_empty">You have no installed sound packs. Install packs from Add-ons, import a .wmsoundpack or .zip file, or import a folder of sound files.</string>
+    <string name="hardware_sound_pack_import_action">Import a sound pack (.wmsoundpack or .zip)</string>
+    <string name="hardware_sound_pack_import_folder_action">Import a folder of sound files</string>
     <!-- %1$d is how many recordings the pack holds. -->
     <plurals name="hardware_sound_pack_variants">
         <item quantity="one">%1$d recording</item>

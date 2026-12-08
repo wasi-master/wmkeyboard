@@ -1065,6 +1065,7 @@ private fun SearchStrings.keypressHapticsRows(): List<SettingsSearchEntry> {
     return listOf(
         row(R.string.hardware_sound_key_title, R.string.hardware_sound_key_subtitle, weight = EntryWeight.PRIMARY),
         row(R.string.hardware_sound_volume_title, R.string.hardware_sound_volume_subtitle),
+        row(R.string.hardware_sound_pitch_title, R.string.hardware_sound_pitch_subtitle),
         row(R.string.keypress_haptics_title, R.string.keypress_haptics_subtitle, weight = EntryWeight.PRIMARY),
         row(R.string.keypress_haptic_strength_title, R.string.keypress_haptic_strength_subtitle),
         row(R.string.keypress_haptic_intensity_title, R.string.keypress_haptic_intensity_subtitle),
@@ -3735,6 +3736,7 @@ private fun SearchStrings.sectionRows(): List<SettingsSearchEntry> {
         under(R.string.fonts_import_action, 0, R.string.tooldetail_appearance_fonts_nav_title, "fonts"),
         under(R.string.hardware_sound_import_action, 0, R.string.keypress_haptics_page_title, "keypress/haptics"),
         under(R.string.hardware_sound_pack_import_action, 0, R.string.keypress_haptics_page_title, "keypress/haptics"),
+        under(R.string.hardware_sound_pack_import_folder_action, 0, R.string.keypress_haptics_page_title, "keypress/haptics"),
         under(R.string.customdict_import_action, 0, R.string.typing_custom_dictionaries_title, "customdictionaries"),
         under(R.string.customdict_emoji_import_action, 0, R.string.typing_custom_dictionaries_title, "customdictionaries"),
         under(R.string.backup_android_import_title, R.string.backup_android_import_subtitle, R.string.typing_personal_dictionary_title, "dictionary"),

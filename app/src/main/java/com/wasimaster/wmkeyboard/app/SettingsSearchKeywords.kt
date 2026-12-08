@@ -159,6 +159,8 @@ internal val SettingsSearchKeywords: Map<Int, Int> = buildMap {
     put(R.string.langemoji_emoji_continuous_title, R.string.search_kw_langemoji_emoji_continuous)
     put(R.string.langemoji_emoji_suggested_tab_title, R.string.search_kw_langemoji_emoji_suggested_tab)
     put(R.string.langemoji_emoji_favourites_tab_title, R.string.search_kw_langemoji_emoji_favourites_tab)
+    put(R.string.hardware_sound_pitch_title, R.string.search_kw_hardware_sound_pitch)
+    put(R.string.hardware_sound_pack_import_folder_action, R.string.search_kw_hardware_sound_pack_import_folder)
     put(R.string.langemoji_panel_height_title, R.string.search_kw_langemoji_panel_height)
     put(R.string.langemoji_emoji_skin_tone_title, R.string.search_kw_langemoji_emoji_skin_tone)
     put(R.string.langemoji_emoji_gender_title, R.string.search_kw_langemoji_emoji_gender)

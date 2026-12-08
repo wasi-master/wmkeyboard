@@ -103,6 +103,7 @@ import androidx.compose.ui.unit.sp
 import com.wasimaster.wmkeyboard.core.addons.AddonType
 import com.wasimaster.wmkeyboard.core.emoji.EmojiFontShaping
 import com.wasimaster.wmkeyboard.core.emoji.EmojiShaper
+import com.wasimaster.wmkeyboard.core.feedback.KeySoundPlayer
 import com.wasimaster.wmkeyboard.core.feedback.SoundPackStore
 import com.wasimaster.wmkeyboard.core.feedback.SoundStore
 import com.wasimaster.wmkeyboard.core.fonts.FontStore
@@ -2852,7 +2853,7 @@ internal fun SoundHapticsPanel(
                     value = volume.value,
                     onValueChange = volume::onDrag,
                     onValueChangeFinished = volume::onRelease,
-                    valueRange = 0.05f..1f,
+                    valueRange = 0.05f..KeySoundPlayer.MAX_VOLUME,
                     modifier = Modifier.weight(1f).height(28.dp),
                 )
                 Text(

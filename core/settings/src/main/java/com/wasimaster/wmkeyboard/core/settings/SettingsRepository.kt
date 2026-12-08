@@ -1319,7 +1319,10 @@ data class KeySoundSettings(
     val enabled: Boolean = false,
     /** Which sound a keypress plays; see [KeySoundStyle]. */
     val style: KeySoundStyle = KeySoundStyle.CLICK,
-    /** Sound-effect volume, 0..1 of whichever slider [stream] follows. */
+    /**
+     * Sound-effect volume as a part of whichever slider [stream] follows,
+     * 0.05..2: past 1 the sound plays louder than it was recorded (#1774).
+     */
     val volume: Float = 0.5f,
     /** [com.wasimaster.wmkeyboard.core.feedback.SoundStore] id, blank if none. */
     val customId: String = "",
@@ -1346,6 +1349,11 @@ data class KeySoundSettings(
     val output: KeySoundOutput = KeySoundOutput.ANYWHERE,
     /** Which volume slider key sounds follow; see [KeySoundStream]. */
     val stream: KeySoundStream = KeySoundStream.SYSTEM,
+    /**
+     * How far each press's pitch may stray at random, as a fraction, 0..0.2
+     * (#1774). 0, the default, plays every press at its own pitch.
+     */
+    val pitchVariation: Float = 0f,
     /**
      * Sound pack per layout, keyed by layout id — the pack [KeySoundStyle.PACK]
      * plays while that layout is up, overriding [packId] (issue #520).
@@ -15156,6 +15164,7 @@ class SettingsRepository(private val context: Context) {
         private val KEY_SOUND_RELEASE = booleanPreferencesKey("key_sound_release")
         private val KEY_SOUND_OUTPUT = stringPreferencesKey("key_sound_output")
         private val KEY_SOUND_STREAM = stringPreferencesKey("key_sound_stream")
+        private val KEY_SOUND_PITCH_VARIATION = floatPreferencesKey("key_sound_pitch_variation")
         private val KEY_SOUND_PACK_BY_LAYOUT = stringPreferencesKey("key_sound_pack_by_layout")
         private val LEVEL_SHOW_ANGLES = booleanPreferencesKey("level_show_angles")
         private val REDO_USES_CTRL_Y = booleanPreferencesKey("redo_uses_ctrl_y")
@@ -16748,6 +16757,7 @@ class SettingsRepository(private val context: Context) {
                 ?: defaults.sound.output,
             stream = p[KEY_SOUND_STREAM]?.let { runCatching { KeySoundStream.valueOf(it) }.getOrNull() }
                 ?: defaults.sound.stream,
+            pitchVariation = p[KEY_SOUND_PITCH_VARIATION] ?: defaults.sound.pitchVariation,
             packByLayout = p[KEY_SOUND_PACK_BY_LAYOUT]
                 ?.let { decodeKeySoundPacksByLayout(it) }
                 ?: defaults.sound.packByLayout,
@@ -19995,7 +20005,7 @@ class SettingsRepository(private val context: Context) {
         editPrefs { it[KEY_SOUND_STYLE] = value.name }
 
     suspend fun setKeySoundVolume(value: Float) =
-        editPrefs { it[KEY_SOUND_VOLUME] = value.coerceIn(0.05f, 1f) }
+        editPrefs { it[KEY_SOUND_VOLUME] = value.coerceIn(0.05f, 2f) }
 
     /**
      * Picks an installed sound and switches the style to
@@ -20027,6 +20037,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setKeySoundStream(value: KeySoundStream) =
         editPrefs { it[KEY_SOUND_STREAM] = value.name }
+
+    suspend fun setKeySoundPitchVariation(value: Float) =
+        editPrefs { it[KEY_SOUND_PITCH_VARIATION] = value.coerceIn(0f, 0.2f) }
 
     /**
      * Points one layout at its own sound pack, or clears the override with a

@@ -6,9 +6,13 @@ import com.wasimaster.wmkeyboard.feedback.R
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.InputStream
+import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
+import java.util.zip.ZipOutputStream
 
 /**
  * Which kind of key was pressed.
@@ -360,8 +364,14 @@ object SoundPackFile {
             )
         }
 
-        val manifestText = unpacked.manifest ?: return SoundPackImportResult.NotASoundPack
-        val declared = parse(manifestText) ?: return SoundPackImportResult.NotASoundPack
+        // No pack.json: a zip (or folder) of Android's own key sound files
+        // is a pack too (#1774).
+        val manifestText = unpacked.manifest
+        val declared = if (manifestText != null) {
+            parse(manifestText) ?: return SoundPackImportResult.NotASoundPack
+        } else {
+            keypressManifest(unpacked.files.keys) ?: return SoundPackImportResult.NotASoundPack
+        }
         if (declared.format != FORMAT) return SoundPackImportResult.NotASoundPack
         if (declared.version > VERSION) {
             return SoundPackImportResult.Rejected(
@@ -488,6 +498,79 @@ object SoundPackFile {
         return SoundPackImportResult.Imported(adopted)
     }
 
+    /**
+     * A folder picked whole (#1774): its files, by name, zipped in memory and
+     * imported as one archive would be. A file past the per-sample cap is cut
+     * there (and then refused as oversized, as in an archive). The manifest
+     * and Android's named key sounds go in first, and a file that would take
+     * the pack past its byte cap is left out rather than failing the folder,
+     * so a folder with other things in it still gives its key sounds.
+     */
+    fun importFolder(
+        files: List<Pair<String, () -> InputStream?>>,
+        store: SoundPackStore,
+        fallbackName: String = "",
+    ): SoundPackImportResult {
+        val zipped = ByteArrayOutputStream()
+        var total = 0L
+        val ordered = files.filter { it.first.isNotBlank() }.sortedBy { (name, _) ->
+            val base = name.substringBeforeLast('.').lowercase()
+            when {
+                name == MANIFEST -> 0
+                base == KEYPRESS_STANDARD || base in KEYPRESS_ROLES -> 1
+                else -> 2
+            }
+        }
+        ZipOutputStream(zipped).use { zip ->
+            for ((name, open) in ordered.take(MAX_ENTRIES)) {
+                val data = runCatching { open()?.use { readCapped(it, MAX_SAMPLE_BYTES + 1) } }.getOrNull() ?: continue
+                if (total + data.size > MAX_TOTAL_BYTES) continue
+                total += data.size
+                zip.putNextEntry(ZipEntry(name))
+                zip.write(data)
+                zip.closeEntry()
+            }
+        }
+        return import(ByteArrayInputStream(zipped.toByteArray()), store, fallbackName)
+    }
+
+    /**
+     * The names Android itself gives its key sounds, as a phone's
+     * `media/audio/ui` folder and many keyboard sound sets ship them (#1774):
+     * `KeypressStandard` for every key, and `KeypressDelete`,
+     * `KeypressReturn` and `KeypressSpacebar` for those three. Any extension.
+     */
+    private val KEYPRESS_ROLES = linkedMapOf(
+        "keypressdelete" to KeySoundRole.DELETE,
+        "keypressreturn" to KeySoundRole.ENTER,
+        "keypressspacebar" to KeySoundRole.SPACE,
+    )
+    private const val KEYPRESS_STANDARD = "keypressstandard"
+
+    /**
+     * A manifest for an archive with no `pack.json` that holds Android's
+     * named key sounds, or null when it holds none of them.
+     *
+     * The standard sound plays on every key, and the three others on their
+     * own keys, so a missing one falls back to the standard sound the way a
+     * role a pack leaves out always does. Without a standard sound, the first
+     * of the others stands in for it.
+     */
+    private fun keypressManifest(names: Collection<String>): SoundPackManifest? {
+        val found = HashMap<String, String>()
+        for (entry in names.sorted()) {
+            val base = entry.substringAfterLast('/').substringAfterLast('\\').substringBeforeLast('.').lowercase()
+            if (base == KEYPRESS_STANDARD || base in KEYPRESS_ROLES) found.putIfAbsent(base, entry)
+        }
+        val standard = found[KEYPRESS_STANDARD]
+            ?: KEYPRESS_ROLES.keys.firstNotNullOfOrNull { found[it] }
+            ?: return null
+        val roles = KEYPRESS_ROLES.mapNotNull { (base, role) ->
+            found[base]?.let { role.serialName to SoundPackRoleSpec(press = listOf(it)) }
+        }.toMap()
+        return SoundPackManifest(format = FORMAT, version = VERSION, press = listOf(standard), roles = roles)
+    }
+
     /** Whether [manifest] is one [import] can read: this format's own, or LeanType's. */
     fun recognises(manifest: String): Boolean =
         manifest.contains("\"$FORMAT\"") || LeanTypeSoundPack.looksLike(manifest)
@@ -576,7 +659,7 @@ object SoundPackFile {
     }
 
     /** Reads at most [max] bytes of the current entry; a declared size is never trusted. */
-    private fun readCapped(zip: ZipInputStream, max: Int): ByteArray {
+    private fun readCapped(zip: InputStream, max: Int): ByteArray {
         val out = ByteArray(max)
         var filled = 0
         val buffer = ByteArray(16 * 1024)

@@ -73397,6 +73397,7 @@ open class WMKeyboardService : InputMethodService() {
             }
         val playVolume = volume ?: settings.sound.volume
         val stream = settings.sound.stream
+        val pitchVariation = settings.sound.pitchVariation
         // Nothing a key sound does may end the keyboard: this thread has no
         // handler above it, so one throw here kills the process, and before
         // the first unlock that was a lock screen nobody could type a
@@ -73404,6 +73405,7 @@ open class WMKeyboardService : InputMethodService() {
         feedbackPlayer.post {
             runCatching {
                 KeySoundPlayer.useStream(stream)
+                KeySoundPlayer.usePitchVariation(pitchVariation)
                 KeySoundPlayer.play(this, resolved, playVolume, resolvedId, target, phase)
             }.onFailure { DebugLog.e("feedback", "key sound failed", it) }
         }

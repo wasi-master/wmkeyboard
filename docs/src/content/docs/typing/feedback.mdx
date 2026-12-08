@@ -89,7 +89,9 @@ Click and Standard come from the device's own system sound pack, so they vary ph
 
 All seven chips are on the settings screen. On the keyboard's own Sound & haptics panel, Custom and Sound pack appear only once one of them is already selected, since neither names a fixed waveform and there's no file picker on the keyboard. Pick them from the settings screen the first time.
 
-**Sound volume** (5%–100%) is relative to the system media volume rather than an absolute level.
+**Sound volume** (5%–200%) is relative to the system media volume rather than an absolute level. At 100% a sound plays as loud as its file. Past that it plays louder than the file, for sound files that were recorded too quietly; the loudest parts are softened rather than clipped. The boosted copy of a sound is made in the background the first time it's needed, so the first press or two after you pick a sound or raise the slider past 100% play at 100%.
+
+**Pitch variation** (Off to ±20%, default Off) plays each key press at a slightly different pitch, picked at random, so the same recording heard hundreds of times in a row doesn't wear on you. A few percent is enough to hear the difference. It works with every sound style. For Click and Standard the keyboard plays the device's own click file itself, since the system won't change its pitch.
 
 ### Installing more key sounds
 
@@ -161,6 +163,8 @@ like it.
 
 Same two routes as single sounds: import a `.wmsoundpack` file here, or install one from an addon repository. A sound pack `.zip` made for [LeanType](https://github.com/LeanBitLab/LeanType-SoundPacks) imports too, and the official addon repository carries 22 of them, converted, under the names you would see in LeanType. The [Monkeytype Key Sounds](https://github.com/wasi-master/wmkeyboard-monkeytype-sounds) repository ships pre-added and carries 26 packs built from monkeytype's own sound files, including recordings of Cherry MX, Kailh, Akko, Tealios and Razer switches. Twelve of them (the mechanical switch sets, the typewriter and the two boards) have their key-up sounds cut out of the recordings, so they behave like the keyboards they came from.
 
+A `.zip` of Android's own key sound files is a pack as well, and so is a folder of them, picked with **Import a folder of sound files**. Android names them `KeypressStandard`, `KeypressDelete`, `KeypressReturn` and `KeypressSpacebar` (any of `.ogg`, `.wav` or `.mp3`, upper or lower case), and the pack plays each on its own key: the standard sound on every key, the other three on <KeyCap>⌫</KeyCap>, <KeyCap>Enter</KeyCap> and the <KeyCap>Space</KeyCap> bar. A file that's missing falls back to the standard sound. A folder that holds a `pack.json`, an unzipped `.wmsoundpack`, imports the same way as the file would.
+
 Before installing, an addon's page has a **Preview** that plays each recording in the pack separately, key-downs and key-ups on their own rows, so you can hear how much it actually varies rather than guessing from one sample.
 
 If a pack goes missing while it's selected, the key press falls back to the system click rather than going quiet, exactly as a missing single sound does.
@@ -206,6 +210,7 @@ No onboarding answer switches it on, not even "Show me everything", so if you fi
 | Key sound | Off |
 | Sound style | Click |
 | Sound volume | 50% |
+| Pitch variation | Off |
 | Key release sound (packs that have it) | On |
 | A pack per layout | None: every layout follows the selected pack |
 
