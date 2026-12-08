@@ -177,7 +177,7 @@
               "action": {
                 "type": "symbols"
               },
-              "width": 1.5
+              "width": 1.65
             },
             {
               "label": "،",
@@ -186,24 +186,27 @@
                 ",",
                 "ـ"
               ],
-              "role": "Comma"
+              "role": "Comma",
+              "width": 1.1
             },
             {
               "label": "🌐",
               "action": {
                 "type": "language_switch"
-              }
+              },
+              "width": 1.1
             },
             {
               "label": " ",
               "action": {
                 "type": "space"
               },
-              "width": 4
+              "width": 3.3
             },
             {
               "label": "◌│◌",
-              "output": "‌"
+              "output": "‌",
+              "width": 1.1
             },
             {
               "label": ".",
@@ -225,14 +228,15 @@
                 "ء",
                 "ـ"
               ],
-              "role": "Period"
+              "role": "Period",
+              "width": 1.1
             },
             {
               "label": "⏎",
               "action": {
                 "type": "enter"
               },
-              "width": 1.5
+              "width": 1.65
             }
           ]
         ]

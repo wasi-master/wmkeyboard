@@ -116,6 +116,45 @@ object KeyboardIcons {
     }
 
     /**
+     * The zero-width non-joiner, Persian's half-space: a dashed bar with a
+     * triangle either side pointing away from it, the letters held apart, the
+     * way Gboard draws the key (#1737). The layouts spell the key `◌│◌`, which
+     * drew as two stray circles. It is its own mirror image.
+     */
+    val ZeroWidthNonJoiner: ImageVector by lazy {
+        ImageVector.Builder(
+            name = "ZeroWidthNonJoiner",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = VIEWPORT,
+            viewportHeight = VIEWPORT,
+        ).apply {
+            path(fill = SolidColor(Color.Black)) {
+                moveTo(8.6f, 7.8f)
+                lineTo(3.4f, 12f)
+                lineTo(8.6f, 16.2f)
+                close()
+                moveTo(15.4f, 7.8f)
+                lineTo(20.6f, 12f)
+                lineTo(15.4f, 16.2f)
+                close()
+            }
+            path(
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 1.8f,
+                strokeLineCap = StrokeCap.Round,
+            ) {
+                moveTo(12f, 4.6f)
+                verticalLineTo(7.4f)
+                moveTo(12f, 10.6f)
+                verticalLineTo(13.4f)
+                moveTo(12f, 16.6f)
+                verticalLineTo(19.4f)
+            }
+        }.build()
+    }
+
+    /**
      * Incognito glyph (hat + glasses), for the toolbar indicator — the
      * material set has no incognito icon and the 🕶 emoji ignored theming.
      */

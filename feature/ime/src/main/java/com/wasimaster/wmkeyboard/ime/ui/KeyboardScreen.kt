@@ -5197,89 +5197,99 @@ private fun TopBar(
         // from it to the toolbox button was half the gap between the tools.
         val behavior = state.settings.toolbarBehavior
         val arrowInGrid = showToolbar && !toolsOwnRow && behavior.greedy && !behavior.scrollable
-        AnimatedVisibility(
-            modifier = if (arrowInGrid) Modifier.weight(1f).fillMaxHeight() else Modifier,
-            // No tools to bring either where the toolbar is off and only the
-            // strip was put up (#413).
-            visible = !toolsColumn && !swipeInstead && (behavior.enabled || !stripForced) && when (placement) {
-                // The row is always there; there is nothing for a chevron to do.
-                ToolbarPlacement.ALWAYS_ROW -> false
-                // The chevron *is* the way to that row, so it is always offered.
-                ToolbarPlacement.ON_DEMAND_ROW -> true
-                ToolbarPlacement.STRIP, ToolbarPlacement.ON_SWIPE -> !showToolbar ||
-                    (
-                        wantToolbar && state.panel == PanelMode.NONE &&
-                            (hasSuggestions || suggestionsFirst)
-                        )
-            },
-            enter = fadeIn(tween(motionMs)),
-            exit = ExitTransition.None,
-        ) {
-            val chevronDesc = stringResource(
-                when {
-                    toolsOwnRow && toolsRowOpen -> R.string.ime_toolbar_hide_desc
-                    toolsOwnRow -> R.string.ime_toolbar_show_desc
-                    showToolbar -> R.string.ime_suggestions_show_desc
-                    else -> R.string.ime_toolbar_show_desc
+        // In a right-to-left strip the arrow is drawn at the row's end, the
+        // left edge, when the toolbar it flips to stays left-to-right: the
+        // toolbar draws it at the left, so at the strip's start it jumped from
+        // one side of the screen to the other on every tap (#1737). A toolbar
+        // that mirrors for the script has it on the right, as the strip does.
+        val chevronAtEnd = !showToolbar && !toolsOwnRow && stripDirection == LayoutDirection.Rtl &&
+            !toolbarReadsRtl(state)
+        val chevron: @Composable RowScope.() -> Unit = {
+            AnimatedVisibility(
+                modifier = if (arrowInGrid) Modifier.weight(1f).fillMaxHeight() else Modifier,
+                // No tools to bring either where the toolbar is off and only the
+                // strip was put up (#413).
+                visible = !toolsColumn && !swipeInstead && (behavior.enabled || !stripForced) && when (placement) {
+                    // The row is always there; there is nothing for a chevron to do.
+                    ToolbarPlacement.ALWAYS_ROW -> false
+                    // The chevron *is* the way to that row, so it is always offered.
+                    ToolbarPlacement.ON_DEMAND_ROW -> true
+                    ToolbarPlacement.STRIP, ToolbarPlacement.ON_SWIPE -> !showToolbar ||
+                        (
+                            wantToolbar && state.panel == PanelMode.NONE &&
+                                (hasSuggestions || suggestionsFirst)
+                            )
                 },
-            )
-            if (!toolsOwnRow) {
-                // The shared strip's arrow is the Show tools icon slot, so a
-                // pick in Icons reaches it (Telegram 8802). Only the shipped
-                // chevron turns: an icon the user chose stays the way up they
-                // chose it.
-                //
-                // Drawn as a tool button, not a bare IconButton: the tools on
-                // either side of it wear the theme's button shape, fill, edge
-                // and icon colour, and the arrow alone was left without them
-                // (Telegram 10184, "remains naked"). Same size as the strip's
-                // own buttons.
-                val ownIcon = LocalIconSet.current.resolve(IconSlots.CHROME_SUGGESTIONS_EXPAND) != null
-                Box(
+                enter = fadeIn(tween(motionMs)),
+                exit = ExitTransition.None,
+            ) {
+                val chevronDesc = stringResource(
                     when {
-                        arrowInGrid -> Modifier.fillMaxSize()
-                        showToolbar -> Modifier.padding(horizontal = 3.dp)
-                        else -> Modifier.stripToolGap(behavior)
+                        toolsOwnRow && toolsRowOpen -> R.string.ime_toolbar_hide_desc
+                        toolsOwnRow -> R.string.ime_toolbar_show_desc
+                        showToolbar -> R.string.ime_suggestions_show_desc
+                        else -> R.string.ime_toolbar_show_desc
                     },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    ToolCircle(
-                        slot = IconSlots.CHROME_SUGGESTIONS_EXPAND,
-                        description = chevronDesc,
-                        active = false,
-                        longPressLabel = chevronDesc,
-                        wide = true,
-                        widthDp = behavior.stripToolWidthDp.takeIf { behavior.stripOwnSize },
-                        iconSizeDp = behavior.stripIconSizeDp.takeIf { behavior.stripOwnSize },
-                        glyphTurn = if (ownIcon) null else ({ chevronTurn }),
-                    ) {
-                        feedback()
-                        toolbarOverride = !toolbarOverride
-                    }
-                }
-            } else {
-                // A sideways chevron says "flip this row", which is what it
-                // does on the shared strip. With a row of their own the tools
-                // open above or below this one, so the chevron points that way
-                // and turns to face back once the row is out.
-                IconHint(chevronDesc) {
-                    IconButton(
-                        onClick = {
-                            feedback()
-                            onToolsRowToggle()
+                )
+                if (!toolsOwnRow) {
+                    // The shared strip's arrow is the Show tools icon slot, so a
+                    // pick in Icons reaches it (Telegram 8802). Only the shipped
+                    // chevron turns: an icon the user chose stays the way up they
+                    // chose it.
+                    //
+                    // Drawn as a tool button, not a bare IconButton: the tools on
+                    // either side of it wear the theme's button shape, fill, edge
+                    // and icon colour, and the arrow alone was left without them
+                    // (Telegram 10184, "remains naked"). Same size as the strip's
+                    // own buttons.
+                    val ownIcon = LocalIconSet.current.resolve(IconSlots.CHROME_SUGGESTIONS_EXPAND) != null
+                    Box(
+                        when {
+                            arrowInGrid -> Modifier.fillMaxSize()
+                            showToolbar -> Modifier.padding(horizontal = 3.dp)
+                            else -> Modifier.stripToolGap(behavior)
                         },
-                        modifier = Modifier.size(36.dp),
+                        contentAlignment = Alignment.Center,
                     ) {
-                        Icon(
-                            if (toolsRowAbove) Icons.Outlined.KeyboardArrowUp else Icons.Outlined.KeyboardArrowDown,
-                            contentDescription = chevronDesc,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.graphicsLayer { rotationZ = chevronTurn },
-                        )
+                        ToolCircle(
+                            slot = IconSlots.CHROME_SUGGESTIONS_EXPAND,
+                            description = chevronDesc,
+                            active = false,
+                            longPressLabel = chevronDesc,
+                            wide = true,
+                            widthDp = behavior.stripToolWidthDp.takeIf { behavior.stripOwnSize },
+                            iconSizeDp = behavior.stripIconSizeDp.takeIf { behavior.stripOwnSize },
+                            glyphTurn = if (ownIcon) null else ({ chevronTurn }),
+                        ) {
+                            feedback()
+                            toolbarOverride = !toolbarOverride
+                        }
+                    }
+                } else {
+                    // A sideways chevron says "flip this row", which is what it
+                    // does on the shared strip. With a row of their own the tools
+                    // open above or below this one, so the chevron points that way
+                    // and turns to face back once the row is out.
+                    IconHint(chevronDesc) {
+                        IconButton(
+                            onClick = {
+                                feedback()
+                                onToolsRowToggle()
+                            },
+                            modifier = Modifier.size(36.dp),
+                        ) {
+                            Icon(
+                                if (toolsRowAbove) Icons.Outlined.KeyboardArrowUp else Icons.Outlined.KeyboardArrowDown,
+                                contentDescription = chevronDesc,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.graphicsLayer { rotationZ = chevronTurn },
+                            )
+                        }
                     }
                 }
             }
         }
+        if (!chevronAtEnd) chevron()
         if (showToolbar) {
             // A tool the strip also keeps (the emoji, by default) never joins
             // the dissolve on the way out: it is the icon that survives the swap,
@@ -5436,6 +5446,7 @@ private fun TopBar(
             }
         }
         StripMicChip(state, atEnd = true, onVoiceToggle, onVoiceAction)
+        if (chevronAtEnd) chevron()
     }
     }
     }
@@ -33598,6 +33609,19 @@ private class LabelFit {
     }
 }
 
+/**
+ * Whether [key] is a half-space key (it types the zero-width non-joiner) spelt
+ * with the `◌│◌` stand-in the shipped layouts use, or with the invisible
+ * character itself: such a key draws [KeyboardIcons.ZeroWidthNonJoiner]. A
+ * label written in words ("ZWNJ", نیم‌فاصله) is the author's and is kept.
+ */
+private fun drawsHalfSpaceGlyph(key: Key): Boolean =
+    key.action == KeyAction.Text && (key.output ?: key.label) == HALF_SPACE &&
+        (key.label == HALF_SPACE_STAND_IN || key.label == HALF_SPACE || key.label.isBlank())
+
+private const val HALF_SPACE = "\u200C"
+private const val HALF_SPACE_STAND_IN = "◌│◌"
+
 @Composable
 private fun KeyContent(visual: KeyVisual, settings: KeyboardSettings, contentColor: Color) {
     val key = visual.key
@@ -33832,8 +33856,11 @@ private fun KeyContent(visual: KeyVisual, settings: KeyboardSettings, contentCol
         }
         else -> Box(modifier = Modifier.fillMaxSize()) {
             // A key may draw a named icon in place of its glyph; an unknown name
-            // resolves to null and falls through to the text label below.
-            val mainIcon = namedIcon
+            // resolves to null and falls through to the text label below. A
+            // half-space key spelt ◌│◌ (or not spelt at all) wears the drawn
+            // half-space instead (#1737); one labelled in words keeps them.
+            val halfSpace = namedIcon == null && drawsHalfSpaceGlyph(key)
+            val mainIcon = namedIcon ?: if (halfSpace) ResolvedIcon(vector = KeyboardIcons.ZeroWidthNonJoiner) else null
             // A tool key with no label and no icon of its own wears the icon the
             // tool wears on the toolbar — through the slot registry, so an icon
             // pack redresses the key with the tool. A label the author typed wins:
@@ -33863,8 +33890,12 @@ private fun KeyContent(visual: KeyVisual, settings: KeyboardSettings, contentCol
                 NamedKeyIcon(
                     mainIcon,
                     // A library picture's name is an id, nothing to read out.
-                    contentDescription = key.label.ifBlank {
-                        if (libraryIcon != null) visual.spoken.resolved() else key.icon.orEmpty()
+                    contentDescription = if (halfSpace) {
+                        visual.spoken.resolved()
+                    } else {
+                        key.label.ifBlank {
+                            if (libraryIcon != null) visual.spoken.resolved() else key.icon.orEmpty()
+                        }
                     },
                     tint = contentColor,
                     modifier = Modifier
