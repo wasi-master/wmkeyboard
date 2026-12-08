@@ -159,10 +159,14 @@ class ComposingResumeTest {
     }
 
     @Test
-    fun `an apostrophe ahead of the caret does not block a resume`() {
-        // Deliberately asymmetric with isComposingWordChar: "don|'t" keeps
-        // resuming "don" exactly as it did before combining marks were counted.
+    fun `an apostrophe ahead of the caret does not block a resume on its own`() {
+        // A quote or a trailing possessive mark ahead is not more of the word.
         assertFalse(continuesWordAhead('\''))
+        assertFalse(wordContinuesAhead("'"))
+        assertFalse(wordContinuesAhead("' and"))
+        // With a letter after it, it is: "don|'t" is a caret inside "don't".
+        assertTrue(wordContinuesAhead("'t"))
+        assertTrue(wordContinuesAhead("\u2019t go"))
         assertTrue(continuesWordAhead('া'))
         assertTrue(continuesWordAhead('2'))
         assertTrue(continuesWordAhead('a'))
@@ -223,7 +227,18 @@ class ComposingResumeTest {
         assertEquals("paid", resumableWordAt("well--paid", ""))
         assertEquals("paid", resumableWordAt("-paid", ""))
         assertNull(resumableWordAt("well-", ""))
-        assertEquals("don", resumableWordAt("i don", "'t"))
+        // A caret in front of the apostrophe is inside the word, not at the
+        // end of "don": resumed, a pick replaced "don" and left the "'t".
+        assertNull(resumableWordAt("i don", "'t"))
+        assertNull(resumableWordAt("i can", "\u2019t"))
+        assertEquals("dogs", resumableWordAt("the dogs", "' bowls"))
+    }
+
+    @Test
+    fun `a caret before or after a contraction's apostrophe takes the whole word`() {
+        assertEquals("don" to "'t", caretWordAt("i don", "'t know"))
+        assertEquals("can\u2019" to "t", caretWordAt("i can\u2019", "t go"))
+        assertEquals("doesn" to "\u2019t", caretWordAt("it doesn", "\u2019t"))
     }
 
     // --- the word a caret is sitting inside --------------------------------

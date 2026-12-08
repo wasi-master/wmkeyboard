@@ -117,10 +117,24 @@ internal fun isComposingWordChar(c: Char): Boolean =
  * Letters and digits, as before, and now combining marks: a caret between the
  * ল and the া of বাংলা has a word char on both sides of it, and resuming বাংল
  * there would arm a region over four fifths of a word and leave its vowel sign
- * stranded outside. The apostrophe is deliberately *not* here, so "don|'t" keeps
- * resuming "don" exactly as it does today.
+ * stranded outside. The apostrophe is not here on its own: a quote or a
+ * possessive's trailing mark ahead of the caret does not make it mid-word. One
+ * with a letter after it does, see [wordContinuesAhead].
  */
 internal fun continuesWordAhead(c: Char): Boolean = c.isDigit() || WordContext.isWordChar(c)
+
+/**
+ * [continuesWordAhead] for the text [after] the caret, which also counts an
+ * apostrophe with a letter behind it: "don|'t" and "can|’t" are a caret inside
+ * one word. Resumed as "don", that word was the composing region, and a pick
+ * off the strip went in over "don" and in front of the "'t" still standing
+ * there, so "don't" came out "don't't".
+ */
+internal fun wordContinuesAhead(after: CharSequence): Boolean =
+    after.isNotEmpty() && (
+        continuesWordAhead(after[0]) ||
+            (WordContext.isApostrophe(after[0]) && after.length > 1 && WordContext.isWordChar(after[1]))
+        )
 
 /**
  * The word a caret sitting between [before] and [after] may re-arm as the
@@ -134,7 +148,7 @@ internal fun continuesWordAhead(c: Char): Boolean = c.isDigit() || WordContext.i
  */
 internal fun resumableWordAt(before: CharSequence?, after: CharSequence?, slipDigits: Boolean = false): String? {
     if (before.isNullOrEmpty() || !isComposingWordChar(before.last())) return null
-    if (!after.isNullOrEmpty() && continuesWordAhead(after[0])) return null
+    if (!after.isNullOrEmpty() && wordContinuesAhead(after)) return null
     var start = before.length
     while (start > 0) {
         val c = before[start - 1]
@@ -251,10 +265,10 @@ internal fun holdsModeWordChar(word: CharSequence, extra: String): Boolean =
  *
  * [tail] stops at the first character that is not part of a word, so
  * "lev|el 2" gives ("lev", "el") and not the digit behind it. The apostrophe is
- * a word character on both sides here, so "don|'t" would answer ("don", "'t")
- * — but the caller asks [resumableWordAt] first and that claims the caret,
- * resuming "don" exactly as it does today. This is the fallback for the caret
- * it turns down, or for an editor that refuses the composing region.
+ * a word character on both sides here, so "don|'t" answers ("don", "'t"), and
+ * a pick replaces the whole of "don't". The caller asks [resumableWordAt]
+ * first, which turns that caret down for the same reason; this is also the
+ * fallback for an editor that refuses the composing region.
  */
 internal fun caretWordAt(
     before: CharSequence?,

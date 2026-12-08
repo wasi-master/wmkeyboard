@@ -17935,8 +17935,17 @@ open class WMKeyboardService : InputMethodService() {
         // still the letter in "don't".
         val quoteMark = text == "'" && state.settings.textEditing.autoCloseQuotes && state.allowsBracketPairs &&
             (composing.isEmpty() || ic.getTextAfterCursor(1, 0)?.firstOrNull() == '\'')
+        // A typographic apostrophe (’ off the ' key's hold) typed inside a
+        // word is its letter too: it used to end the word, so "can’t" was
+        // composed as "t" alone, and a pick off the strip went in after
+        // "can’" instead of over the whole word. Not in front of the same
+        // mark already there, the closer a pair left, which it steps over.
         val singleWordChar = text.length == 1 && (
             text[0].isLetter() || (text[0] == '\'' && !quoteMark) ||
+                (
+                    composing.isNotEmpty() && text[0] != '\'' && WordContext.isApostrophe(text[0]) &&
+                        ic.getTextAfterCursor(1, 0)?.firstOrNull() != text[0]
+                    ) ||
                 state.composer.buffersChar(text[0], composing) ||
                 (
                     state.composer.bufferDigits && text[0].isDigit() &&
@@ -18898,9 +18907,19 @@ open class WMKeyboardService : InputMethodService() {
     private fun fancyOutputStyle(state: KeyboardUiState): FancyStyle? =
         fancyStyleFor(state)?.takeIf { it.id != FancyStyles.NORMAL_ID && it.assembly != FancyAssembly.REVERSED }
 
-    /** [text] as the field holds it once committed: styled under [fancyOutputStyle]. */
-    private fun fieldForm(text: String, state: KeyboardUiState = _uiState.value): String =
-        applyFancyStyle(text, fancyOutputStyle(state))
+    /**
+     * [text] as the field holds it once committed: styled under
+     * [fancyOutputStyle], and with its in-word apostrophes curled while
+     * "Curly apostrophes" is on, the way [CurlyApostropheConnection] writes
+     * every commit. Measured without the curl, a word like "don't" was never
+     * found again behind the caret, so a strip pick over a glided contraction
+     * went in next to it instead of over it, and Backspace could not take a
+     * repaired apostrophe back.
+     */
+    private fun fieldForm(text: String, state: KeyboardUiState = _uiState.value): String {
+        val styled = applyFancyStyle(text, fancyOutputStyle(state))
+        return if (state.settings.autoText.curlyApostrophe) CurlyApostropheConnection.curl(styled) else styled
+    }
 
     /** A style chip on the fancy strip: instant in-session, persisted behind. */
     fun onFancyStyleSelect(id: String) {
