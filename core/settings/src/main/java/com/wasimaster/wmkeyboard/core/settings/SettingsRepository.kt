@@ -7785,6 +7785,12 @@ data class VoiceBarSettings(
      */
     val endAfterSilenceSeconds: Int = END_SILENCE_DEFAULT,
     /**
+     * The user's own word replacements for dictated text (#1731), a line per
+     * pair with a tab between the words heard and the words written; read
+     * and applied by `core.voice.VoiceReplacements`. Empty for none.
+     */
+    val wordReplacements: String = "",
+    /**
      * The screen stays on while the microphone is open or a clip is being
      * transcribed (#1081). A screen that times out closes the keyboard, which
      * ends the dictation; off, whatever was still being said is lost that way.
@@ -15250,6 +15256,7 @@ class SettingsRepository(private val context: Context) {
         private val VOICE_KEEP_SCREEN_ON = booleanPreferencesKey("voice_keep_screen_on")
         private val VOICE_MODEL_KEEP_MINUTES = intPreferencesKey("voice_model_keep_minutes")
         private val VOICE_END_AFTER_SILENCE_S = intPreferencesKey("voice_end_after_silence_s")
+        private val VOICE_WORD_REPLACEMENTS = stringPreferencesKey("voice_word_replacements")
         private val VOICE_HOLD_TO_TALK_MS = intPreferencesKey("voice_hold_to_talk_ms")
         private val VOICE_HOLD_PICKS_MODE = booleanPreferencesKey("voice_hold_picks_mode")
         private val VOICE_SYSTEM_INPUT = booleanPreferencesKey("voice_system_input")
@@ -18294,6 +18301,7 @@ class SettingsRepository(private val context: Context) {
             dockBias = p[VOICE_BAR_DOCK_BIAS] ?: defaults.voiceBar.dockBias,
             holdToTalkMs = p[VOICE_HOLD_TO_TALK_MS] ?: defaults.voiceBar.holdToTalkMs,
             silenceStopMs = p[VOICE_SILENCE_STOP_MS] ?: defaults.voiceBar.silenceStopMs,
+            wordReplacements = p[VOICE_WORD_REPLACEMENTS] ?: defaults.voiceBar.wordReplacements,
             endAfterSilenceSeconds = p[VOICE_END_AFTER_SILENCE_S]?.takeIf { it in VoiceBarSettings.END_SILENCE_CHOICES }
                 ?: defaults.voiceBar.endAfterSilenceSeconds,
             keepScreenOn = p[VOICE_KEEP_SCREEN_ON] ?: defaults.voiceBar.keepScreenOn,
@@ -26383,6 +26391,10 @@ class SettingsRepository(private val context: Context) {
         if (value !in VoiceBarSettings.MODEL_KEEP_CHOICES) return
         editPrefs { it[VOICE_MODEL_KEEP_MINUTES] = value }
     }
+
+    /** [VoiceBarSettings.wordReplacements], as `VoiceReplacements.format` writes it (#1731). */
+    suspend fun setVoiceWordReplacements(value: String) =
+        editPrefs { it[VOICE_WORD_REPLACEMENTS] = value }
 
     /** [VoiceBarSettings.endAfterSilenceSeconds]; a value not on offer is not stored. */
     suspend fun setVoiceEndAfterSilence(seconds: Int) {
