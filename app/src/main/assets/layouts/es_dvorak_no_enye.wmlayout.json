@@ -246,6 +246,12 @@
               "width": 1.5
             },
             {
+              "label": "🌐",
+              "action": {
+                "type": "language_switch"
+              }
+            },
+            {
               "label": "q",
               "actionAlternates": [
                 {
@@ -255,12 +261,6 @@
                   }
                 }
               ]
-            },
-            {
-              "label": "🌐",
-              "action": {
-                "type": "language_switch"
-              }
             },
             {
               "label": " ",

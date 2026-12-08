@@ -986,8 +986,8 @@ private val spanishRows = listOf(
 )
 
 // Gboard's Dvorak (#1692): ' , . open the top row, so the bottom row carries no
-// second comma and full stop; Q and Z take their seats beside the 🌐 key and
-// the spacebar instead, leaving a seven-letter shift row like QWERTY's. The top
+// second comma and full stop; Q and Z take their seats on either side of the
+// spacebar instead, leaving a seven-letter shift row like QWERTY's. The top
 // row holds 1-0 for when the number row is off and Gboard's symbols behind them
 // for when it is on (the digits go then, see TopRowHolds.AUTO).
 private val dvorakRows = dvorakGrid()
@@ -1024,8 +1024,11 @@ private fun dvorakGrid() = listOf(
     ),
     listOf(
         Key("?123", action = KeyAction.Symbols, width = 1.5f),
-        Key("q", actionAlternates = listOf(KeyAlternate(KeyAction.Tool(ToolbarTool.SETTINGS)))),
+        // The 🌐 key stays in the second seat, where every other layout's
+        // letters and its own ?123 page have it, so switching to and from
+        // Dvorak does not move it (#1764); Q takes the seat after it.
         Key("🌐", action = KeyAction.LanguageSwitch),
+        Key("q", actionAlternates = listOf(KeyAlternate(KeyAction.Tool(ToolbarTool.SETTINGS)))),
         Key(" ", action = KeyAction.Space, width = 4f),
         // The full stop's punctuation, which the bottom row no longer has a
         // full stop to hold, in Gboard's order.
