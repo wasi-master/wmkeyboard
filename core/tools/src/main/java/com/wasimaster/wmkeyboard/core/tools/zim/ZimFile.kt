@@ -178,6 +178,26 @@ class ZimFile private constructor(
         return Page(target.pathText, target.titleText, String(html, Charsets.UTF_8))
     }
 
+    /**
+     * The picture at [path], as [ZimArticle.picturePath] gives it, after any
+     * redirects (#1775). Only a picture: anything else at that path is
+     * [ZimNotFoundException], and so is a drawing in SVG, which Android
+     * cannot draw by itself.
+     */
+    @Synchronized
+    fun picture(path: String): ByteArray {
+        val entry = if (newNamespaces) {
+            find(articleNamespace, path)
+        } else {
+            val namespace = path.substringBefore('/', "")
+            if (namespace.length == 1) find(namespace[0].code, path.substringAfter('/')) else null
+        } ?: throw ZimNotFoundException("No such picture")
+        val target = resolve(entry)
+        val type = mimeTypes.getOrNull(target.mime).orEmpty()
+        if (!type.startsWith("image/") || "svg" in type) throw ZimNotFoundException("Not a picture")
+        return content(target, MAX_PICTURE)
+    }
+
     /** Whether article paths here carry their namespace in links, as `../A/Cat` does. */
     val linksNameNamespace: Boolean get() = !newNamespaces
 
@@ -579,6 +599,7 @@ class ZimFile private constructor(
         /** Clusters are made about 2 MB long, or as long as their one item. */
         private const val MAX_CLUSTER = 32 * 1024 * 1024
         private const val MAX_ARTICLE = 8 * 1024 * 1024
+        private const val MAX_PICTURE = 6 * 1024 * 1024
         private const val MAX_METADATA = 64 * 1024
         private const val MAX_LISTING = 16 * 1024 * 1024
         private const val MAX_REDIRECTS = 8

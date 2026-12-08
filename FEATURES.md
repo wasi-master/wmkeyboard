@@ -2162,6 +2162,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Back arrow returns to the results list — Not to a blank search
     - Offline files `RARE` — Reads Kiwix's ZIM files where they were saved, through a lasting read grant; nothing copied, no library needed (#1589)
       - Own reader in Kotlin — Formats 5 and 6 in all their title lists (header list, titleOrdered v0 and v1, or paths alone), zstd, xz and plain clusters, 64-bit offsets; no GPL code, so no libzim and no Xapian full-text search
+      - Pictures — An article's pictures from the same file, the first over the summary and each in its place in the full article with its caption; icons under 60 px and SVG drawings left out, cut down to 720 px as they come into view (#1775)
       - Search by the start of the title — Upper and lower case alike, by binary search; redirects shown as the article they lead to; an exact title first
       - Where to search — Wikipedia only, Wikipedia then files (default), files then Wikipedia, or files only, which never goes online; a chip runs the search in the other place
       - Read as text — Lead as the summary, headings, lists, tables as lines, typeset formulas, links to other articles of the file; scripts never run, pictures not shown

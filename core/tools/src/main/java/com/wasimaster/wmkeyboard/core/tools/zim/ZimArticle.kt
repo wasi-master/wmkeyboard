@@ -18,9 +18,19 @@ class ZimArticle(
     val links: List<Link>,
     /** The page this was made from on the web, or blank when it does not say. */
     val url: String,
+    /** The article's pictures, in page order (#1775). */
+    val pictures: List<Picture> = emptyList(),
 ) {
     /** Another article of the same file. */
     data class Link(val title: String, val path: String)
+
+    /**
+     * A picture of the article (#1775): where it is in the file, its caption
+     * (or what it shows, from its alt text; blank when neither says), and the
+     * paragraph of [text] it stands before, counted as [text] splits on blank
+     * lines. [at] is the number of paragraphs when it comes after the last.
+     */
+    data class Picture(val path: String, val caption: String, val at: Int)
 
     /** [link]'s page on the web, made the way a wiki makes its addresses; blank when this page's own is no wiki's. */
     fun urlOf(link: Link): String {
@@ -36,9 +46,11 @@ class ZimArticle(
          *
          * The page is text to read and nothing else: a script in it is
          * skipped like any other part that is not text, never run, and no
-         * picture or style it names is fetched. One pass from start to end,
-         * so a page made to be slow to read is no slower than any other its
-         * size.
+         * style it names is fetched. Its pictures are only noted, by where
+         * they are in the same file, for the panel to read when it shows
+         * them (#1775); nothing is fetched from anywhere else. One pass from
+         * start to end, so a page made to be slow to read is no slower than
+         * any other its size.
          */
         fun read(page: ZimFile.Page, namespacedLinks: Boolean, maxLinks: Int): ZimArticle =
             ZimHtmlReader(page, namespacedLinks, maxLinks).read()
@@ -49,6 +61,28 @@ class ZimArticle(
          * a page.
          */
         internal fun linkPath(from: String, href: String, namespaced: Boolean): String? {
+            val parts = pathParts(from, href, namespaced) ?: return null
+            if (namespaced && (parts.isEmpty() || parts.removeAt(0) != "A")) return null
+            val path = parts.joinToString("/")
+            val extension = path.substringAfterLast('.', "").lowercase(Locale.ROOT)
+            return path.takeIf { it.isNotEmpty() && it != from && extension !in NOT_PAGES }
+        }
+
+        /**
+         * The path in the file of the picture [src], on the page at [from]:
+         * with its namespace in front ("I/m/Cat.jpg") when [namespaced], as
+         * [ZimFile.picture] takes it. Null for one outside the file or of a
+         * kind that cannot be drawn, such as a drawing in SVG.
+         */
+        internal fun picturePath(from: String, src: String, namespaced: Boolean): String? {
+            val parts = pathParts(from, src, namespaced) ?: return null
+            if (parts.size < (if (namespaced) 2 else 1)) return null
+            val path = parts.joinToString("/")
+            return path.takeIf { it.substringAfterLast('.', "").lowercase(Locale.ROOT) in PICTURES }
+        }
+
+        /** [href] on the page at [from] as the parts of a path in the file, or null when it leads out of it. */
+        private fun pathParts(from: String, href: String, namespaced: Boolean): ArrayList<String>? {
             val target = href.trim().substringBefore('#').substringBefore('?')
             val scheme = target.substringBefore(':', "").lowercase(Locale.ROOT)
             if (target.isEmpty() || target.startsWith("//") || scheme in OUTSIDE) return null
@@ -64,10 +98,7 @@ class ZimArticle(
                     else -> parts += decodePercent(part)
                 }
             }
-            if (namespaced && (parts.isEmpty() || parts.removeAt(0) != "A")) return null
-            val path = parts.joinToString("/")
-            val extension = path.substringAfterLast('.', "").lowercase(Locale.ROOT)
-            return path.takeIf { it.isNotEmpty() && it != from && extension !in NOT_PAGES }
+            return parts
         }
 
         private fun decodePercent(text: String): String {
@@ -96,6 +127,9 @@ class ZimArticle(
         private val NOT_PAGES = setOf(
             "png", "jpg", "jpeg", "gif", "svg", "webp", "pdf", "ogg", "oga", "ogv", "webm", "mp3", "mp4", "wav", "epub",
         )
+
+        /** The kinds of picture Android draws by itself. */
+        private val PICTURES = setOf("png", "jpg", "jpeg", "gif", "webp", "bmp")
     }
 }
 
@@ -118,6 +152,7 @@ private class ZimHtmlReader(
     private var inNotice = false
 
     private val links = LinkedHashMap<String, ZimArticle.Link>()
+    private val pictures = LinkedHashMap<String, ZimArticle.Picture>()
     private var url = ""
     private var pre = 0
 
@@ -139,7 +174,11 @@ private class ZimHtmlReader(
             markup()
         }
         endParagraph()
-        val kept = withoutEmptySections()
+        val keep = keptParagraphs()
+        val kept = paragraphs.filterIndexed { index, _ -> keep[index] }
+        // A picture's place counted again without the paragraphs dropped.
+        val keptBefore = IntArray(paragraphs.size + 1)
+        for (index in paragraphs.indices) keptBefore[index + 1] = keptBefore[index] + (if (keep[index]) 1 else 0)
         val note = notice.toString().trim()
         return ZimArticle(
             title = page.title,
@@ -148,6 +187,7 @@ private class ZimHtmlReader(
             text = (if (note.isEmpty()) kept else kept + note).joinToString("\n\n"),
             links = links.values.toList(),
             url = url,
+            pictures = pictures.values.map { it.copy(at = keptBefore[it.at.coerceIn(0, paragraphs.size)]) },
         )
     }
 
@@ -164,16 +204,19 @@ private class ZimHtmlReader(
         return out.toString()
     }
 
-    /** [paragraphs] without a heading over nothing, such as References once its list is gone. */
-    private fun withoutEmptySections(): List<String> {
-        val kept = ArrayList<String>(paragraphs.size)
-        for (paragraph in paragraphs.asReversed()) {
-            val level = levelOf(paragraph)
+    /** Which of [paragraphs] stay: all but a heading over nothing, such as References once its list is gone. */
+    private fun keptParagraphs(): BooleanArray {
+        val keep = BooleanArray(paragraphs.size)
+        // The level of the next paragraph kept, or -1 at the end.
+        var next = -1
+        for (index in paragraphs.indices.reversed()) {
+            val level = levelOf(paragraphs[index])
             // Nothing under it: the end, or a heading no deeper than itself, comes next.
-            if (level > 0 && (kept.isEmpty() || levelOf(kept.last()) in 1..level)) continue
-            kept += paragraph
+            if (level > 0 && (next == -1 || next in 1..level)) continue
+            keep[index] = true
+            next = level
         }
-        return kept.asReversed()
+        return keep
     }
 
     private fun levelOf(paragraph: String): Int =
@@ -231,13 +274,19 @@ private class ZimHtmlReader(
             return
         }
         if (name in SKIPPED || isHidden(name, attributes)) {
+            val from = at
             if (!attributes.endsWith("/")) skip(name)
+            // A figure, an infobox or a gallery is passed over for its text,
+            // but its first picture is the article's (#1775).
+            if (name in PICTURE_HOLDERS) pictureIn(from, at)
             return
         }
         when (name) {
             "img" -> if (attribute(attributes, "class").orEmpty().contains("mwe-math")) {
                 if (!formulaTaken) attribute(attributes, "alt")?.let(::formula)
                 formulaTaken = false
+            } else {
+                picture(attributes) { "" }
             }
             "link" -> if (attribute(attributes, "rel").equals("canonical", ignoreCase = true)) {
                 val address = attribute(attributes, "href").orEmpty()
@@ -330,6 +379,70 @@ private class ZimHtmlReader(
             while (end < attributes.length && !attributes[end].isWhitespace()) end++
             return decode(attributes.substring(i, end))
         }
+    }
+
+    /** Notes the first picture between [from] and [to], with the caption it has there. */
+    private fun pictureIn(from: Int, to: Int) {
+        var tag = html.indexOf("<img", from, ignoreCase = true)
+        while (tag in from until to) {
+            val end = minOf(tagEnd(tag + 4), to)
+            if (picture(html.substring(tag + 4, end)) { captionIn(from, to) }) return
+            tag = html.indexOf("<img", end, ignoreCase = true)
+        }
+    }
+
+    /**
+     * Notes the picture of the `img` tag with [attributes], unless it is an
+     * icon or there are enough. True when it was noted. Its place is the
+     * paragraph being read, so it shows before that paragraph.
+     */
+    private fun picture(attributes: String, caption: () -> String): Boolean {
+        if (inNotice || pictures.size >= MAX_PICTURES) return false
+        if (attribute(attributes, "class").orEmpty().contains("mwe-math")) return false
+        // A flag, an arrow, a symbol in a navigation box: drawn small on purpose.
+        val small = listOf("width", "height").any { (attribute(attributes, it)?.toIntOrNull() ?: MIN_SIDE) < MIN_SIDE }
+        if (small) return false
+        val src = attribute(attributes, "src") ?: attribute(attributes, "data-src") ?: return false
+        val path = ZimArticle.picturePath(page.path, src, namespacedLinks) ?: return false
+        if (path in pictures) return false
+        val text = caption().ifEmpty { attribute(attributes, "alt")?.trim().orEmpty() }
+        pictures[path] = ZimArticle.Picture(path, text.take(MAX_CAPTION), paragraphs.size)
+        return true
+    }
+
+    /** The caption between [from] and [to], from a figure's own or a wiki's older thumbnail box. */
+    private fun captionIn(from: Int, to: Int): String {
+        val figure = html.indexOf("<figcaption", from, ignoreCase = true)
+        val thumb = html.indexOf("thumbcaption", from)
+        val (start, close) = when {
+            figure in from until to -> figure to "</figcaption"
+            thumb in from until to -> thumb to "</div"
+            else -> return ""
+        }
+        val open = tagEnd(start + 1) + 1
+        val found = html.indexOf(close, open, ignoreCase = true)
+        val end = if (found < 0 || found > to) to else found
+        if (open >= end) return ""
+        // The words only: the tags go first, then the entities are read,
+        // so an escaped "<" in the words is not taken for a tag.
+        val words = StringBuilder()
+        var inTag = false
+        for (c in html.substring(open, end)) {
+            when {
+                c == '<' -> inTag = true
+                c == '>' -> inTag = false
+                !inTag -> words.append(c)
+            }
+        }
+        val out = StringBuilder()
+        for (c in decode(words.toString())) {
+            if (!c.isWhitespace()) {
+                out.append(c)
+            } else if (out.isNotEmpty() && out.last() != ' ') {
+                out.append(' ')
+            }
+        }
+        return out.toString().trim()
     }
 
     private fun link(attributes: String) {
@@ -455,6 +568,14 @@ private class ZimHtmlReader(
         const val BULLET = "• "
         const val LONGEST_ENTITY = 10
         const val DISPLAY_STYLE = "{\\displaystyle"
+        const val MAX_PICTURES = 40
+        const val MAX_CAPTION = 300
+
+        /** Pictures drawn smaller than this, in pixels, are icons rather than the article's. */
+        const val MIN_SIDE = 60
+
+        /** What is skipped for its text but may hold one of the article's pictures (#1775). */
+        val PICTURE_HOLDERS = setOf("figure", "div", "table", "span", "a", "section", "aside", "ul", "dl")
 
         val BLOCKS = setOf(
             "p", "div", "section", "article", "main", "header", "footer", "aside", "nav", "blockquote", "center",

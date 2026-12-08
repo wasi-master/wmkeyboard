@@ -1988,6 +1988,13 @@ sealed interface WikiUi {
         val fullText: String? = null,
         val loadingExtra: Boolean = false,
         val canGoBack: Boolean = false,
+        /**
+         * An offline file's article's pictures (#1775), read from [pictureFile]
+         * (a [com.wasimaster.wmkeyboard.core.tools.zim.ZimLibrary] id) as they
+         * come into view. Empty for an article from the web.
+         */
+        val pictures: List<com.wasimaster.wmkeyboard.core.tools.zim.ZimArticle.Picture> = emptyList(),
+        val pictureFile: String? = null,
     ) : WikiUi
 }
 

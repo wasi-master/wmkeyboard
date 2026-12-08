@@ -289,6 +289,12 @@ object ZimLibrary {
         }
     }
 
+    /** The bytes of the picture at [path] in the file [file], for an article's pictures (#1775). */
+    fun picture(context: Context, file: String, path: String): ByteArray {
+        val known = files(context).firstOrNull { it.id == file } ?: throw UnavailableException()
+        return reading(context, Uri.parse(known.uri)) { zim, _ -> zim.picture(path) }
+    }
+
     /**
      * What to tell the user about [error], or null when it is not one of
      * this library's.

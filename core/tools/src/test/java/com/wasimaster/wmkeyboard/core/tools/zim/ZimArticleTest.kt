@@ -54,6 +54,37 @@ class ZimArticleTest {
     }
 
     @Test
+    fun `an article's pictures are noted where they stand`() {
+        val article = read(
+            """<table class="infobox"><tr><td><img src="../I/Cat.jpg.webp" width="220" alt="A cat"></td></tr></table>
+              <p>The cat.</p>
+              <h2>Pages</h2><p>Lead.</p>
+              <figure><img src="./_assets_/Kitten.png"><figcaption>A <b>kitten</b> &lt;3</figcaption></figure>
+              <p>More.</p>
+              <div class="navbox"><img src="Flag.png" width="20"></div>
+              <figure><img src="Drawing.svg"></figure>
+              <h2>Empty</h2><figure><img src="End.jpg"></figure>""",
+        )
+        assertEquals(listOf("The cat.", "== Pages ==", "Lead.", "More."), article.text.split("\n\n"))
+        assertEquals(
+            listOf(
+                ZimArticle.Picture("I/Cat.jpg.webp", "A cat", 0),
+                ZimArticle.Picture("_assets_/Kitten.png", "A kitten <3", 3),
+                // Its heading went for having no text under it, so it comes after the last paragraph.
+                ZimArticle.Picture("End.jpg", "", 4),
+            ),
+            article.pictures,
+        )
+    }
+
+    @Test
+    fun `a picture's path keeps its namespace in an older file`() {
+        assertEquals("I/m/Cat.jpg", ZimArticle.picturePath("Cat", "../I/m/Cat.jpg", namespaced = true))
+        assertEquals(null, ZimArticle.picturePath("Cat", "../I/m/Cat.svg", namespaced = true))
+        assertEquals(null, ZimArticle.picturePath("Cat", "https://example.org/Cat.jpg", namespaced = false))
+    }
+
+    @Test
     fun `a page that names no address of its own gives none to its links`() {
         val article = read("""<link rel="canonical" href="javascript:alert(1)"><a href="Dog">dog</a>""")
         assertEquals("", article.url)

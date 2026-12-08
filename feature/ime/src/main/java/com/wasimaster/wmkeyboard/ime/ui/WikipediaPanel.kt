@@ -1,7 +1,19 @@
 package com.wasimaster.wmkeyboard.ime.ui
 
+import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.net.Uri
+import android.util.LruCache
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import com.wasimaster.wmkeyboard.core.tools.zim.ZimArticle
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -481,6 +493,12 @@ private fun WikiArticle(
                         }
                     }
                 }
+                // The article's first picture, an offline file's (#1775):
+                // usually the one at the top of its box.
+                val lead = wiki.pictures.firstOrNull()
+                if (lead != null && wiki.pictureFile != null) {
+                    item { ZimPictureView(wiki.pictureFile, lead) }
+                }
                 if (wiki.summary.description.isNotBlank()) {
                     item {
                         Text(
@@ -580,8 +598,13 @@ private fun WikiArticle(
                     // paragraph is insertable on its own with a tap, and a
                     // long press selects out of it (#352).
                     val paragraphs = wiki.fullText.split("\n\n").filter { it.isNotBlank() }
+                    // An offline file's pictures, each before the paragraph
+                    // it stood before on the page (#1775).
+                    val pictureFile = wiki.pictureFile
+                    val pictures = if (pictureFile == null) emptyMap() else wiki.pictures.groupBy { it.at }
                     items(paragraphs.size) { index ->
                         val paragraph = paragraphs[index]
+                        if (pictureFile != null) pictures[index]?.forEach { ZimPictureView(pictureFile, it) }
                         // A paragraph with a formula in it is typeset, the
                         // way a chat answer's maths is (#937); what it
                         // inserts has the formula written out in Unicode.
@@ -612,10 +635,87 @@ private fun WikiArticle(
                             onTap = { onInsert(paragraph) },
                         )
                     }
+                    val after = pictures.filterKeys { it >= paragraphs.size }.values.flatten()
+                    if (pictureFile != null && after.isNotEmpty()) {
+                        item { after.forEach { ZimPictureView(pictureFile, it) } }
+                    }
                 }
             }
         }
     }
+}
+
+/**
+ * One of an offline file's pictures (#1775), with its caption under it. Read
+ * from the file off the main thread the first time it comes into view; until
+ * then, and for one that cannot be read, nothing takes its place.
+ */
+@Composable
+private fun ZimPictureView(file: String, picture: ZimArticle.Picture) {
+    val kb = LocalKbTheme.current
+    val context = LocalContext.current
+    val key = file + "\u0000" + picture.path
+    val bitmap by produceState(ZimPictures.cached(key), key) {
+        if (value == null) value = withContext(Dispatchers.IO) { ZimPictures.load(context, file, picture.path, key) }
+    }
+    val shown = bitmap ?: return
+    val image = remember(shown) { shown.asImageBitmap() }
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Image(
+            image,
+            contentDescription = picture.caption.ifEmpty { null },
+            contentScale = ContentScale.Fit,
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(max = 180.dp)
+                .clip(RoundedCornerShape(6.dp)),
+        )
+        if (picture.caption.isNotEmpty()) {
+            Text(
+                picture.caption,
+                color = kb.secondaryText,
+                fontSize = 11.sp,
+                lineHeight = 14.sp,
+                textAlign = TextAlign.Center,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(top = 3.dp, start = 8.dp, end = 8.dp),
+            )
+        }
+    }
+}
+
+/**
+ * The pictures read so far, so scrolling back up does not read them again.
+ * Each is cut down to [MAX_SIDE] pixels on its longer side as it is read: a
+ * panel this size has no use for a photo's full size, and the keyboard's
+ * memory is the app's too.
+ */
+private object ZimPictures {
+    private const val MAX_SIDE = 720
+    private const val MAX_BYTES = 12 * 1024 * 1024
+
+    private val cache = object : LruCache<String, Bitmap>(MAX_BYTES) {
+        override fun sizeOf(key: String, value: Bitmap) = value.byteCount
+    }
+
+    fun cached(key: String): Bitmap? = cache.get(key)
+
+    /** The picture, or null when it cannot be read or drawn. */
+    fun load(context: Context, file: String, path: String, key: String): Bitmap? = runCatching {
+        val bytes = ZimLibrary.picture(context, file, path)
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return@runCatching null
+        var sample = 1
+        while (maxOf(bounds.outWidth, bounds.outHeight) / sample > MAX_SIDE) sample *= 2
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sample })
+    }.getOrNull()?.also { cache.put(key, it) }
 }
 
 /** What the panel says before a search: where one will look (#1589). */

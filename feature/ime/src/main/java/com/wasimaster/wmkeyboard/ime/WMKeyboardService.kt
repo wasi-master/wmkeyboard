@@ -49521,6 +49521,8 @@ open class WMKeyboardService : InputMethodService() {
                 WikiTarget(it.title, article.urlOf(it), saved = ZimArticleRef(opened.ref.file, it.path))
             },
             fullText = article.text,
+            pictures = article.pictures,
+            pictureFile = opened.ref.file,
         )
     }
 
