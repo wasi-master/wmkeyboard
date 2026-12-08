@@ -15731,6 +15731,8 @@ private fun ToolboxGrid(
                                     // tool picks itself up from here (and a
                                     // repeating one stops repeating).
                                     timer.cancel()
+                                    // Nor will the lift open the settings now.
+                                    keyPreview?.cancel(hintToken)
                                     if (!dragEnabledNow) {
                                         wandered = true
                                     } else {
@@ -15747,6 +15749,7 @@ private fun ToolboxGrid(
                         }
                     } finally {
                         timer.cancel()
+                        keyPreview?.release(hintToken)
                         when {
                             // Floated, or a swipe let go short of it: no tap either way.
                             swiping -> drag.cancel()
