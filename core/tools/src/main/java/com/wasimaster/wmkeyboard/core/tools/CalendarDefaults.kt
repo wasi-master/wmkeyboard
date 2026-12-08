@@ -2,6 +2,7 @@ package com.wasimaster.wmkeyboard.core.tools
 
 import androidx.annotation.StringRes
 import com.wasimaster.wmkeyboard.tools.R
+import java.util.Locale
 
 /**
  * Which days the calendar tool tints as the weekend.
@@ -75,3 +76,19 @@ fun defaultAltCalendars(regionCode: String?): Pair<AltCalendar, AltCalendar> =
         -> AltCalendar.HIJRI to AltCalendar.NONE
         else -> AltCalendar.NONE to AltCalendar.NONE
     }
+
+/**
+ * The day the calendar tool's weeks start on (#1717), 0 = Sunday to
+ * 6 = Saturday as [Weekend.days] counts them: [setting] when it names a day,
+ * else the phone's own. ICU's calendar reads that from the region and from
+ * the first-day-of-week preference newer Androids keep in the locale; the
+ * plain Java one, the fallback, from the region alone. The grid was Sunday
+ * first for everyone before.
+ */
+fun weekStartDay(setting: Int, locale: Locale = Locale.getDefault()): Int {
+    if (setting in 0..6) return setting
+    val first = runCatching {
+        android.icu.util.Calendar.getInstance(android.icu.util.ULocale.forLocale(locale)).firstDayOfWeek
+    }.getOrElse { java.util.Calendar.getInstance(locale).firstDayOfWeek }
+    return (first - 1).coerceIn(0, 6)
+}

@@ -1615,6 +1615,7 @@ internal object SettingsRowIcons {
         put(R.string.tooldetail_calendar_otd_title) { Icons.Outlined.History }
         put(R.string.tooldetail_calendar_otd_language_title) { Icons.Outlined.Language }
         put(R.string.toolai_weekend_title) { Icons.Outlined.Weekend }
+        put(R.string.tooldetail_calendar_week_start_title) { Icons.Outlined.Today }
         // Gallery (#708).
         put(R.string.gallery_access_title) { Icons.Outlined.PhotoLibrary }
         put(R.string.gallery_tap_title) { Icons.Outlined.TouchApp }

@@ -156,6 +156,12 @@
     <string name="tooldetail_calendar_swipe_view_info">Out of the box, a swipe left or right across the calendar moves to the next or previous month, or the next or previous day on the Day view, and the pill at the top picks the view. With this on, a swipe across the calendar moves to the view beside it instead, in the pill\'s order. The pill gives way to two arrows that step the date: a month on Month and Agenda, a day on Day. A swipe along the month\'s name at the top steps the date too.</string>
     <string name="tooldetail_calendar_agenda_middle_title">Agenda in the middle</string>
     <string name="tooldetail_calendar_agenda_middle_subtitle">Order the views Month, Agenda, Day</string>
+    <!-- The calendar's first day of the week (#1717). -->
+    <string name="tooldetail_calendar_week_start_title">First day of the week</string>
+    <string name="tooldetail_calendar_week_start_subtitle">Where each week starts in the month grid</string>
+    <string name="tooldetail_calendar_week_start_info">Out of the box the calendar starts each week on the day your phone\'s region uses, for example Monday in most of Europe and Sunday in the US. Pick a day to start every week on it instead. It changes the month grid, the small months in the event editor and the weekday row of a repeating event.</string>
+    <!-- %1$s is a weekday, the one the phone's region starts weeks on. -->
+    <string name="tooldetail_calendar_week_start_phone">Like the phone (%1$s)</string>
     <!-- Holidays in the calendar (#1589). -->
     <string name="tooldetail_calendar_holidays_group">Holidays</string>
     <string name="tooldetail_calendar_holidays_title">Show holidays</string>

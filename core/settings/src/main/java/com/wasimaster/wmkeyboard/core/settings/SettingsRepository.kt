@@ -4005,6 +4005,12 @@ data class CalendarToolSettings(
      * the weekend is exactly the sort of thing that differs by where you are.
      */
     val weekend: Weekend = Weekend.SAT_SUN,
+    /**
+     * The day the month grid's weeks start on (#1717), 0 = Sunday to
+     * 6 = Saturday as [Weekend.days] counts them; -1, the default, is the
+     * phone's own, from its region or Android's first-day-of-week preference.
+     */
+    val weekStart: Int = -1,
     /** Day offset applied to the tabular Hijri date (moon-sighting drift). */
     val hijriAdjustDays: Int = 0,
     /** The calendar a new event goes in; -1 is the first writable one, primary first. */
@@ -15113,6 +15119,7 @@ class SettingsRepository(private val context: Context) {
         private val CALENDAR_ALT_ONE = stringPreferencesKey("calendar_alt_one")
         private val CALENDAR_ALT_TWO = stringPreferencesKey("calendar_alt_two")
         private val CALENDAR_WEEKEND = stringPreferencesKey("calendar_weekend")
+        private val CALENDAR_WEEK_START = intPreferencesKey("calendar_week_start")
         private val HIJRI_ADJUST_DAYS = intPreferencesKey("hijri_adjust_days")
         private val CALENDAR_DEFAULT_CALENDAR = longPreferencesKey("calendar_default_calendar")
         private val CALENDAR_DEFAULT_DURATION = intPreferencesKey("calendar_default_duration")
@@ -18151,6 +18158,7 @@ class SettingsRepository(private val context: Context) {
             altTwo = calendarAltFromPrefs(p, first = false),
             weekend = p[CALENDAR_WEEKEND]?.let { Weekend.fromId(it) }
                 ?: Weekend.forRegion(deviceRegion),
+            weekStart = p[CALENDAR_WEEK_START]?.takeIf { it in -1..6 } ?: defaults.calendarTool.weekStart,
             hijriAdjustDays = p[HIJRI_ADJUST_DAYS] ?: defaults.calendarTool.hijriAdjustDays,
             defaultCalendarId = p[CALENDAR_DEFAULT_CALENDAR] ?: defaults.calendarTool.defaultCalendarId,
             defaultDurationMinutes = p[CALENDAR_DEFAULT_DURATION]?.coerceIn(CalendarDurationRange)
@@ -20103,6 +20111,10 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setCalendarWeekend(value: Weekend) =
         editPrefs { it[CALENDAR_WEEKEND] = value.id }
+
+    /** 0 = Sunday to 6 = Saturday, or -1 for the phone's own first day of the week (#1717). */
+    suspend fun setCalendarWeekStart(value: Int) =
+        editPrefs { it[CALENDAR_WEEK_START] = value.coerceIn(-1, 6) }
 
     suspend fun setCalendarDefaultCalendar(value: Long) =
         editPrefs { it[CALENDAR_DEFAULT_CALENDAR] = value }

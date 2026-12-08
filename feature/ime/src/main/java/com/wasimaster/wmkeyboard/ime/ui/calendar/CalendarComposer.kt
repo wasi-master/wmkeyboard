@@ -701,12 +701,20 @@ private fun MiniMonth(selected: EventDate, today: EventDate, min: EventDate? = n
                 shown = shown.plusMonths(1)
             }
         }
+        val weekStart = LocalCalendarWeekStart.current
         Row(Modifier.fillMaxWidth()) {
-            initials.forEach {
-                Text(it, color = kb.secondaryText, fontSize = 10.sp, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
+            for (column in 0 until 7) {
+                Text(
+                    initials[(weekStart + column) % 7],
+                    color = kb.secondaryText,
+                    fontSize = 10.sp,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.weight(1f),
+                )
             }
         }
-        val firstDow = shown.dayOfWeek
+        // The column the 1st falls in, from the week's first day (#1717).
+        val firstDow = Math.floorMod(shown.dayOfWeek - weekStart, 7)
         val days = shown.monthLength
         val weeks = (firstDow + days + 6) / 7
         for (week in 0 until weeks) {
@@ -798,8 +806,10 @@ private fun RepeatEditor(d: EventDraft, today: EventDate, onChange: (Recurrence?
             }
             if (r.frequency == Frequency.WEEKLY) {
                 val letters = stringArrayResource(R.array.ime_calendar_weekday_initials)
+                val weekStart = LocalCalendarWeekStart.current
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    for (i in 0 until 7) {
+                    for (column in 0 until 7) {
+                        val i = (weekStart + column) % 7
                         val on = Recurrence.has(r.weekdays, i)
                         Box(
                             Modifier
