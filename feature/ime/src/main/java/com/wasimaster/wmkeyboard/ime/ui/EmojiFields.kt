@@ -85,6 +85,12 @@ import kotlin.math.roundToInt
  */
 internal const val SUGGESTED_TAB = "★suggested"
 
+/**
+ * Sentinel tab id for the Favourites tab (#1723): the starred emoji, in a tab
+ * of their own instead of pinned to the front of the history.
+ */
+internal const val FAVOURITES_TAB = "★favourites"
+
 /** Everything the emoji components call back into the service with. */
 @Immutable
 internal class EmojiFieldCallbacks(
@@ -128,6 +134,8 @@ internal class EmojiPanelSession(
     val history: List<String>,
     /** The Suggested tab's emoji (#1554); empty when the tab is not shown. */
     val suggested: List<String>,
+    /** The Favourites tab's emoji (#1723); empty when the tab is not shown. */
+    val favourites: List<String>,
     val historyMode: EmojiTabMode,
     /** The user-sized grid cell; never smaller than the glyph plus its padding. */
     val gridCell: Dp,
@@ -166,8 +174,17 @@ internal fun rememberEmojiPanelSession(state: KeyboardUiState, kaomoji: KaomojiU
             .groupBy({ it.first }, { it.second })
     }
     val historyMode = state.settings.emojiTabMode
+    // Their own tab (#1723), when that is on: the history then leaves them out
+    // rather than pinning them to its front.
+    val favouritesTab = state.settings.emoji.favouritesTab
+    val favourites = if (!favouritesTab) {
+        emptyList()
+    } else {
+        state.emojiFavourites.let { if (state.hiddenEmoji.isEmpty()) it else it.filterNot { e -> e in state.hiddenEmoji } }
+    }
     val history = (if (historyMode == EmojiTabMode.MOST_USED) state.emojiFrequents else state.emojiRecents)
         .let { if (state.hiddenEmoji.isEmpty()) it else it.filterNot { e -> e in state.hiddenEmoji } }
+        .let { if (favourites.isEmpty()) it else it.filterNot { e -> e in favourites } }
     val categoryOrder = state.settings.emoji.categoryOrder
     val hiddenCategories = state.settings.emoji.hiddenCategories
     val emojiOrder = state.settings.emoji.categoryEmojiOrder
@@ -186,9 +203,11 @@ internal fun rememberEmojiPanelSession(state: KeyboardUiState, kaomoji: KaomojiU
     // are the likeliest pick, so the panel opens on them.
     val suggested = if (state.settings.emoji.suggestedTab) state.emojiSuggested else emptyList()
     val hasSuggested = suggested.isNotEmpty()
-    val tabs = remember(categories, hasHistory, hasSuggested, textArtTabs, splitEmoticons) {
+    val hasFavourites = favourites.isNotEmpty()
+    val tabs = remember(categories, hasHistory, hasSuggested, hasFavourites, textArtTabs, splitEmoticons) {
         buildList {
             if (hasSuggested) add(SUGGESTED_TAB)
+            if (hasFavourites) add(FAVOURITES_TAB)
             if (hasHistory) add(RECENT_TAB)
             addAll(categories)
             if (textArtTabs) {
@@ -206,8 +225,8 @@ internal fun rememberEmojiPanelSession(state: KeyboardUiState, kaomoji: KaomojiU
     // every emoji tap emits fresh state, and this must not run per tap.
     val continuous = state.settings.emoji.continuousScroll
     val sections = if (continuous) {
-        remember(tabs, history, suggested, state.emojiCatalog, emojiOrder, state.hiddenEmoji, kaomoji.library, kaomoji.views, kaomojiSettings) {
-            EmojiSections.build(tabs, history, state.emojiCatalog, emojiOrder, state.hiddenEmoji, suggested) { tab ->
+        remember(tabs, history, suggested, favourites, state.emojiCatalog, emojiOrder, state.hiddenEmoji, kaomoji.library, kaomoji.views, kaomojiSettings) {
+            EmojiSections.build(tabs, history, state.emojiCatalog, emojiOrder, state.hiddenEmoji, suggested, favourites) { tab ->
                 kaomojiListItems(tab, kaomoji, kaomojiSettings)
             }
         }
@@ -222,9 +241,9 @@ internal fun rememberEmojiPanelSession(state: KeyboardUiState, kaomoji: KaomojiU
     // The reorder flag lives on the session object, which a new history list
     // replaces; it is held outside so the sheet survives a favourite landing.
     val reorderOpen = remember { mutableStateOf(false) }
-    return remember(tabs, pagerState, listState, sections, variantChildren, history, suggested, historyMode, gridCell, columns) {
+    return remember(tabs, pagerState, listState, sections, variantChildren, history, suggested, favourites, historyMode, gridCell, columns) {
         EmojiPanelSession(
-            tabs, pagerState, listState, sections, variantChildren, history, suggested, historyMode, gridCell, columns, reorderOpen,
+            tabs, pagerState, listState, sections, variantChildren, history, suggested, favourites, historyMode, gridCell, columns, reorderOpen,
         )
     }
 }
@@ -306,7 +325,11 @@ private fun EmojiTabsField(state: KeyboardUiState, session: EmojiPanelSession) {
         ) {
             tabs.forEachIndexed { index, tab ->
                 EmojiTab(
-                    slot = if (tab == SUGGESTED_TAB) IconSlots.EMOJI_TAB_SUGGESTED else emojiTabSlot(tab, mostUsed),
+                    slot = when (tab) {
+                        SUGGESTED_TAB -> IconSlots.EMOJI_TAB_SUGGESTED
+                        FAVOURITES_TAB -> IconSlots.EMOJI_TAB_FAVOURITES
+                        else -> emojiTabSlot(tab, mostUsed)
+                    },
                     description = emojiTabTitle(tab, mostUsed),
                     label = textArtTabLabel(tab),
                     selected = index == selected,
@@ -566,11 +589,14 @@ internal fun EmojiGridField(
                 // Both views at once (#970): the most used first, a short run of
                 // them under its own heading, then the recents under theirs.
                 val both = session.historyMode == EmojiTabMode.BOTH
-                val mostUsed = remember(both, state.emojiFrequents, state.hiddenEmoji) {
+                val favouritesApart = session.favourites
+                val mostUsed = remember(both, state.emojiFrequents, state.hiddenEmoji, favouritesApart) {
                     if (!both) {
                         emptyList()
                     } else {
-                        state.emojiFrequents.filterNot { it in state.hiddenEmoji }.take(BothMostUsedCount)
+                        state.emojiFrequents
+                            .filterNot { it in state.hiddenEmoji || it in favouritesApart }
+                            .take(BothMostUsedCount)
                     }
                 }
                 // What the focus ring walks: the cells in the order they are drawn.
@@ -646,9 +672,14 @@ internal fun EmojiGridField(
             }
         } else {
             val emojiOrder = state.settings.emoji.categoryEmojiOrder
-            // The Suggested tab (#1554) is a category page of its own list.
+            // The Suggested (#1554) and Favourites (#1723) tabs are category
+            // pages of their own lists. Favourites are exact sequences, as
+            // on the history page: no variant swap, a pick commits as it is.
+            val exact = tab == FAVOURITES_TAB
             val emojis = if (tab == SUGGESTED_TAB) {
                 session.suggested
+            } else if (exact) {
+                session.favourites
             } else {
                 remember(state.emojiCatalog, tab, state.hiddenEmoji, emojiOrder) {
                     EmojiOrder.emoji(state.emojiCatalog, tab, emojiOrder, state.hiddenEmoji)
@@ -662,7 +693,7 @@ internal fun EmojiGridField(
                     count = emojis.size,
                     columns = adaptiveColumns(categoryGrid),
                     onActivate = { index ->
-                        emojis.getOrNull(index)?.let { callbacks.onEmoji(emojiDisplay(state, it)) }
+                        emojis.getOrNull(index)?.let { callbacks.onEmoji(if (exact) it else emojiDisplay(state, it)) }
                     },
                 )
             }
@@ -680,11 +711,11 @@ internal fun EmojiGridField(
                         base = emoji,
                         // The grid honours the global default skin tone too (and
                         // the last-used variant when that override is on).
-                        display = emojiDisplay(state, emoji),
+                        display = if (exact) emoji else emojiDisplay(state, emoji),
                         state = state,
-                        genderVariants = variantChildren[emoji].orEmpty(),
+                        genderVariants = if (exact) emptyList() else variantChildren[emoji].orEmpty(),
                         onTap = callbacks.onEmoji,
-                        onPick = { variant -> callbacks.onEmojiVariant(emoji, variant) },
+                        onPick = if (exact) callbacks.onEmoji else ({ variant -> callbacks.onEmojiVariant(emoji, variant) }),
                         onFavourite = callbacks.onEmojiFavourite,
                         onReorderFavourites = onReorderFavourite,
                         onLongPress = callbacks.onLongPress,

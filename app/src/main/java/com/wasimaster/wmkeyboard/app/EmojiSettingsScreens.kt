@@ -534,6 +534,15 @@ internal fun EmojiPanelSettings(
             ) { scope.launch { repository.setEmojiSuggestedTab(it) } }
         }
         item(level = SettingLevel.STANDARD) {
+            ToggleSetting(
+                R.string.langemoji_emoji_favourites_tab_title,
+                stringResource(R.string.langemoji_emoji_favourites_tab_subtitle),
+                settings.watch { it.emoji.favouritesTab },
+                info = stringResource(R.string.langemoji_emoji_favourites_tab_info),
+                default = SettingsDefaults.emoji.favouritesTab,
+            ) { scope.launch { repository.setEmojiFavouritesTab(it) } }
+        }
+        item(level = SettingLevel.STANDARD) {
             val none = stringResource(R.string.langemoji_panel_height_none)
             val taller = stringResource(R.string.langemoji_panel_height_value)
             SliderSetting(

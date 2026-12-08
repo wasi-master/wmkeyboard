@@ -10380,6 +10380,12 @@ data class EmojiSettings(
      */
     val suggestedTab: Boolean = false,
     /**
+     * The starred emoji in a Favourites tab of their own, before the history
+     * tab (#1723), instead of pinned to the front of it. The history tab then
+     * leaves them out. Off by default: favourites stay at the front of history.
+     */
+    val favouritesTab: Boolean = false,
+    /**
      * How much taller than the keyboard the emoji, GIF and sticker panels open,
      * in dp (#537); the letters stay as compact as they are. One value for the
      * three, so switching between them never changes the height. See
@@ -15037,6 +15043,7 @@ class SettingsRepository(private val context: Context) {
         private val EMOJI_REMEMBER_MEDIA_TAB = booleanPreferencesKey("emoji_remember_media_tab")
         private val EMOJI_CONTINUOUS_SCROLL = booleanPreferencesKey("emoji_continuous_scroll")
         private val EMOJI_SUGGESTED_TAB = booleanPreferencesKey("emoji_suggested_tab")
+        private val EMOJI_FAVOURITES_TAB = booleanPreferencesKey("emoji_favourites_tab")
         private val EMOJI_PANEL_EXTRA_HEIGHT_DP = intPreferencesKey("emoji_panel_extra_height_dp")
         private val EMOJI_AUTO_DOWNLOAD_KEYWORDS =
             booleanPreferencesKey("emoji_auto_download_keywords")
@@ -18018,6 +18025,7 @@ class SettingsRepository(private val context: Context) {
             rememberMediaTab = p[EMOJI_REMEMBER_MEDIA_TAB] ?: defaults.emoji.rememberMediaTab,
             continuousScroll = p[EMOJI_CONTINUOUS_SCROLL] ?: defaults.emoji.continuousScroll,
             suggestedTab = p[EMOJI_SUGGESTED_TAB] ?: defaults.emoji.suggestedTab,
+            favouritesTab = p[EMOJI_FAVOURITES_TAB] ?: defaults.emoji.favouritesTab,
             panelExtraHeightDp = p[EMOJI_PANEL_EXTRA_HEIGHT_DP]?.coerceIn(MediaPanelExtraHeightRange)
                 ?: defaults.emoji.panelExtraHeightDp,
             kaomoji = readKaomoji(p, defaults.emoji.kaomoji),
@@ -25176,6 +25184,10 @@ class SettingsRepository(private val context: Context) {
     /** See [EmojiSettings.suggestedTab]. */
     suspend fun setEmojiSuggestedTab(value: Boolean) =
         editPrefs { it[EMOJI_SUGGESTED_TAB] = value }
+
+    /** See [EmojiSettings.favouritesTab]. */
+    suspend fun setEmojiFavouritesTab(value: Boolean) =
+        editPrefs { it[EMOJI_FAVOURITES_TAB] = value }
 
     /** See [EmojiSettings.panelExtraHeightDp]. */
     suspend fun setMediaPanelExtraHeightDp(value: Int) =

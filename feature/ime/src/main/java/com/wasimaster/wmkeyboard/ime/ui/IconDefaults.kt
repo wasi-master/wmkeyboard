@@ -113,6 +113,7 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.SentimentSatisfied
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Settings
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.SmartButton
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Speed
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Star
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.NetworkCheck
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Spellcheck
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.SportsSoccer
@@ -381,6 +382,7 @@ object IconDefaults {
         put(IconSlots.EMOJI_TAB_RECENT, Icons.Outlined.Schedule)
         put(IconSlots.EMOJI_TAB_MOST_USED, Icons.Outlined.BarChart)
         put(IconSlots.EMOJI_TAB_SUGGESTED, Icons.Outlined.AutoAwesome)
+        put(IconSlots.EMOJI_TAB_FAVOURITES, Icons.Outlined.Star)
         for (category in IconSlots.EMOJI_CATEGORIES) {
             put(IconSlots.forEmojiCategory(category), forEmojiCategory(category))
         }

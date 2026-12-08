@@ -122,6 +122,9 @@ object IconSlots {
     /** The Suggested tab (#1554): emoji for the words before the caret. */
     const val EMOJI_TAB_SUGGESTED = "emoji_tab.suggested"
 
+    /** The Favourites tab (#1723): the starred emoji, when they have a tab of their own. */
+    const val EMOJI_TAB_FAVOURITES = "emoji_tab.favourites"
+
     /**
      * `emoji_tab.<category>` for a catalog category name. Unknown categories
      * get an id too — the resolver falls back to the smiley for them, exactly
@@ -196,6 +199,7 @@ object IconSlots {
         add(IconSlot(EMOJI_TAB_RECENT, IconSlotGroup.EMOJI_TAB, R.string.core_icons_slot_emoji_recent_label))
         add(IconSlot(EMOJI_TAB_MOST_USED, IconSlotGroup.EMOJI_TAB, R.string.core_icons_slot_emoji_most_used_label))
         add(IconSlot(EMOJI_TAB_SUGGESTED, IconSlotGroup.EMOJI_TAB, R.string.core_icons_slot_emoji_suggested_label))
+        add(IconSlot(EMOJI_TAB_FAVOURITES, IconSlotGroup.EMOJI_TAB, R.string.core_icons_slot_emoji_favourites_label))
         for ((category, labelRes) in emojiCategoryLabels) {
             add(IconSlot(forEmojiCategory(category), IconSlotGroup.EMOJI_TAB, labelRes))
         }

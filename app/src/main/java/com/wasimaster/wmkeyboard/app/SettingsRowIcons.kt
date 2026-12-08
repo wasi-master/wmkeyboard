@@ -2942,6 +2942,7 @@ internal object SettingsRowIcons {
         put(R.string.tools_height_per_tool_title) { Icons.Outlined.Height }
         put(R.string.tools_box_hide_title_title) { Icons.Outlined.Title }
         put(R.string.tools_box_hide_frame_title) { Icons.Outlined.BorderStyle }
+        put(R.string.langemoji_emoji_favourites_tab_title) { Icons.Outlined.Star }
     }
 
     /** More of the same, outside the class initializer, which is near the size ART can run well. */

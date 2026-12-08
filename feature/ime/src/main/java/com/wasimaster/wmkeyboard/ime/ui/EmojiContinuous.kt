@@ -65,7 +65,7 @@ internal sealed class EmojiListItem(val key: String) {
     class SubHeader(tabId: String, val name: String) : EmojiListItem("§s\u0000$tabId\u0000$name")
 
     /** An emoji cell. [history] cells are exact sequences, as on the history page. */
-    class Emoji(tabId: String, val emoji: String, val history: Boolean) : EmojiListItem("e\u0000$tabId\u0000$emoji")
+    class Emoji(val tabId: String, val emoji: String, val history: Boolean) : EmojiListItem("e\u0000$tabId\u0000$emoji")
 
     /** A face from the kaomoji library, under [group]: the tag shown, or the heading it sits under. */
     class Art(tabId: String, group: String, val face: Kaomoji) :
@@ -113,6 +113,8 @@ internal class EmojiSections(val items: List<EmojiListItem>, val starts: IntArra
             hidden: Set<String>,
             /** The Suggested tab's emoji (#1554). */
             suggested: List<String> = emptyList(),
+            /** The Favourites tab's emoji (#1723), exact sequences like the history's. */
+            favourites: List<String> = emptyList(),
             /** A text-art tab's rows; see [kaomojiListItems]. */
             textArt: (String) -> List<EmojiListItem> = { emptyList() },
         ): EmojiSections {
@@ -126,6 +128,7 @@ internal class EmojiSections(val items: List<EmojiListItem>, val starts: IntArra
                 when (tab) {
                     RECENT_TAB -> history.distinct().forEach { items += EmojiListItem.Emoji(tab, it, history = true) }
                     SUGGESTED_TAB -> suggested.distinct().forEach { items += EmojiListItem.Emoji(tab, it, history = false) }
+                    FAVOURITES_TAB -> favourites.distinct().forEach { items += EmojiListItem.Emoji(tab, it, history = true) }
                     KAOMOJI_TAB, EMOTICON_TAB -> items += textArt(tab)
                     else -> layout[tab].orEmpty()
                         .forEach { items += EmojiListItem.Emoji(tab, it, history = false) }
@@ -247,7 +250,8 @@ internal fun ContinuousEmojiGrid(
                         onLongPressEnd = callbacks.onLongPressEnd,
                         onAnimatedSend = callbacks.onAnimatedSend,
                         onStickerSend = callbacks.onStickerSend,
-                        onRemove = callbacks.onRecentRemove,
+                        // A favourite is not a recent: nothing to remove it from.
+                        onRemove = if (item.tabId == FAVOURITES_TAB) null else callbacks.onRecentRemove,
                         focused = index == focused,
                     )
                 } else {
@@ -335,6 +339,7 @@ private val SectionHeaderHeight = 28.dp
 @Composable
 internal fun emojiTabTitle(tab: String, mostUsed: Boolean): String = when (tab) {
     SUGGESTED_TAB -> stringResource(R.string.ime_emoji_tab_suggested)
+    FAVOURITES_TAB -> stringResource(R.string.ime_emoji_tab_favourites)
     KAOMOJI_TAB -> stringResource(R.string.ime_emoji_tab_kaomoji)
     EMOTICON_TAB -> stringResource(R.string.ime_emoji_tab_emoticons)
     RECENT_TAB -> stringResource(
