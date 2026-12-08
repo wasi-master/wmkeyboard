@@ -6,6 +6,7 @@ import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
@@ -63,9 +64,12 @@ internal fun SumAnswerChips(
     canOpen: Boolean,
     modifier: Modifier,
     onOpen: () -> Unit,
+    /** A hold on either chip: the sum's chips go for this sum (#1715). */
+    onLongPress: (() -> Unit)? = null,
 ) {
     val feedback = LocalKeyPressFeedback.current
     val onSum = LocalAiSuggest.current.onSumChip
+    val hold = onLongPress?.let { held -> { feedback(); held() } }
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     // Scale-in on arrival only; another sum changes the chips in place.
     val appear = remember { Animatable(if (reduceMotion) 1f else 0.92f) }
@@ -98,6 +102,7 @@ internal fun SumAnswerChips(
                     textScale = m.textScale,
                     description = stringResource(R.string.ime_smart_sum_add_desc, sum.addMark + sum.answer),
                     modifier = Modifier.weight(1f),
+                    onLongClick = hold,
                 ) {
                     feedback()
                     onSum(sum, true)
@@ -109,6 +114,7 @@ internal fun SumAnswerChips(
                     textScale = m.textScale,
                     description = stringResource(R.string.ime_smart_sum_replace_desc, sum.answer),
                     modifier = Modifier.weight(1f),
+                    onLongClick = hold,
                 ) {
                     feedback()
                     onSum(sum, false)
@@ -152,6 +158,7 @@ private fun SumChip(
     textScale: Float,
     description: String,
     modifier: Modifier,
+    onLongClick: (() -> Unit)? = null,
     onClick: () -> Unit,
 ) {
     val kb = LocalKbTheme.current
@@ -173,7 +180,7 @@ private fun SumChip(
     Row(
         modifier = modifier
             .sumChipFace(kb)
-            .clickable(role = Role.Button, onClick = onClick)
+            .combinedClickable(role = Role.Button, onLongClick = onLongClick, onClick = onClick)
             .semantics { contentDescription = description }
             .padding(horizontal = SumChipPadding),
         horizontalArrangement = Arrangement.Center,

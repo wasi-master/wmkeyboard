@@ -48,36 +48,6 @@ object ClockActions {
         return putAlarm(data, alarm.copy(enabled = on, snoozedUntil = 0, snoozeCount = 0, skipUntil = 0, date = date))
     }
 
-    /**
-     * The alarms that share a label (#1732), for switching a set of them, an
-     * hourly reminder say, on or off at once: each label that two or more
-     * alarms carry, as first written, with its alarms in list order. Labels
-     * match whatever their case and the spaces around them; alarms with no
-     * label are no group.
-     */
-    fun labelGroups(alarms: List<Alarm>): List<Pair<String, List<Alarm>>> =
-        alarms.filter { it.label.isNotBlank() }
-            .groupBy { labelKey(it.label) }
-            .values
-            .filter { it.size >= 2 }
-            .map { group -> group.first().label.trim() to group }
-
-    /** Turns every alarm labelled [label] (#1732) on or off, each the way [setAlarmEnabled] would. */
-    fun setLabelEnabled(
-        data: ClockData,
-        label: String,
-        on: Boolean,
-        now: Long = System.currentTimeMillis(),
-        zone: TimeZone = TimeZone.getDefault(),
-    ): ClockData {
-        val key = labelKey(label)
-        if (key.isEmpty()) return data
-        return data.alarms.filter { labelKey(it.label) == key }
-            .fold(data) { acc, a -> setAlarmEnabled(acc, a.id, on, now, zone) }
-    }
-
-    private fun labelKey(label: String): String = label.trim().lowercase()
-
     fun toggleSkip(data: ClockData, id: Long, now: Long, zone: TimeZone = TimeZone.getDefault()): ClockData {
         val alarm = data.alarm(id) ?: return data
         val next = if (AlarmMath.isSkipping(alarm, now)) alarm.copy(skipUntil = 0) else AlarmMath.skipNext(alarm, now, zone)

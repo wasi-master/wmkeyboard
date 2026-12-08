@@ -83,7 +83,10 @@ internal fun SmartSuggestionChip(
     modifier: Modifier = Modifier,
     onAccept: () -> Unit,
     onOpen: () -> Unit,
-    /** A hold on the face, for a chip with a second door (the vocabulary swap). */
+    /**
+     * A hold on the face: the vocabulary swap for a chip with a second door,
+     * the next format for a date, and otherwise the chip goes (#1715).
+     */
     onLongPress: (() -> Unit)? = null,
     /**
      * False while [SmartSuggest.SmartHit.tool] is switched off. An answer chip
@@ -102,7 +105,7 @@ internal fun SmartSuggestionChip(
     }
     val sum = hit.sum
     if (sum != null) {
-        SumAnswerChips(hit, sum, reduceMotion, canOpen, modifier, onOpen)
+        SumAnswerChips(hit, sum, reduceMotion, canOpen, modifier, onOpen, onLongPress)
         return
     }
     val kb = LocalKbTheme.current

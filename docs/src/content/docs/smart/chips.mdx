@@ -88,6 +88,8 @@ Unit chips walk the same ladder. `1609.344 km` rounds to `1609.34 km` and then `
 
 Both chip types share the same wide look (`[icon] query → result [gear]`) and take the full width of the strip, since a recognized calculation or conversion is a better use of that space than word candidates. The date and weather chips further down this page are drawn the same way.
 
+To get at the words behind a chip, hold it. Since 0.6.9 a hold puts the chip away and the word candidates come back, and it stays away for that text: the same sum or conversion doesn't bring it back, while typing on to a different one does, and so does the next text box. A date or colour chip with more than one format steps to the next format on a hold instead, a vocabulary chip's hold is still its second action, and a sum in a number field keeps its chip, since the field can't show the sum.
+
 ## Grouping long numbers
 
 Type a long run of digits on its own, like `1234567`, and the strip offers it back with separators in place. Tap the chip and the grouped number replaces what you typed.

@@ -46,9 +46,10 @@ data class AiSuggestCallbacks(
     /** The AI panel's Translate language picked: saved, and a shown translation redone in it. */
     val onPickTranslateTo: (String) -> Unit = {},
     /**
-     * The smart chip held, where a hold means something to the service: a date
-     * chip steps to the user's next format (#1089). Here rather than in a
-     * bundle of its own so the keyboard's root provides nothing new.
+     * The smart chip held: a date chip steps to the user's next format
+     * (#1089), and any other chip goes for the text it answered (#1715).
+     * Here rather than in a bundle of its own so the keyboard's root provides
+     * nothing new.
      */
     val onSmartHold: () -> Unit = {},
     /** The part of a sum's chip that types its other answer (`SmartHit.other`). */

@@ -6164,11 +6164,11 @@ private fun RowScope.StripAnswerChips(
             onOpen = open,
             onLongPress = if (vocabSwap) {
                 { if (vocabTapSwaps) open() else onSmartAccept() }
-            } else if (shownSmart.moreFormats) {
-                // The next of the user's date formats (#1089).
-                LocalAiSuggest.current.onSmartHold
             } else {
-                null
+                // The next of the user's date formats (#1089); any other
+                // chip goes, for the text it answered (#1715), so the words
+                // behind a sum can be reached. The service tells them apart.
+                LocalAiSuggest.current.onSmartHold
             },
         )
     }

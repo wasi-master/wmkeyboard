@@ -74,24 +74,6 @@ class ClockLogicTest {
     }
 
     @Test
-    fun alarmsSharingALabelSwitchTogether() {
-        // #1732: an hourly reminder made of several alarms, on and off as one.
-        val alarms = listOf(
-            Alarm(id = 1, hour = 9, minute = 0, label = "Water"),
-            Alarm(id = 2, hour = 10, minute = 0, label = "water ", enabled = false),
-            Alarm(id = 3, hour = 11, minute = 0, label = "Walk"),
-            Alarm(id = 4, hour = 12, minute = 0),
-        )
-        val groups = ClockActions.labelGroups(alarms)
-        assertEquals(listOf("Water"), groups.map { it.first })
-        assertEquals(listOf(1L, 2L), groups.single().second.map { it.id })
-        val off = ClockActions.setLabelEnabled(ClockData(alarms = alarms), "Water", on = false)
-        assertEquals(listOf(false, false, true, true), off.alarms.sortedBy { it.id }.map { it.enabled })
-        val on = ClockActions.setLabelEnabled(off, "WATER", on = true)
-        assertEquals(listOf(true, true, true, true), on.alarms.sortedBy { it.id }.map { it.enabled })
-    }
-
-    @Test
     fun disabledAlarmNeverRings() {
         assertNull(AlarmMath.nextFire(Alarm(id = 1, hour = 7, minute = 0, enabled = false), 0, utc))
     }

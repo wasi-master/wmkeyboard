@@ -304,10 +304,6 @@ internal class ClockController(
                 haptic()
                 ClockEngine.update(app) { ClockActions.setAlarmEnabled(it, action.id, action.on) }
             }
-            is ClockAction.ToggleLabel -> {
-                haptic()
-                ClockEngine.update(app) { ClockActions.setLabelEnabled(it, action.label, action.on, now) }
-            }
             is ClockAction.SkipAlarm -> ClockEngine.update(app) {
                 ClockActions.toggleSkip(it, action.id, now, TimeZone.getDefault())
             }

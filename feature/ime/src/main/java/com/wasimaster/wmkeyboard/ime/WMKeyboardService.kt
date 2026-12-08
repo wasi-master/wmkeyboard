@@ -11532,6 +11532,7 @@ open class WMKeyboardService : InputMethodService() {
             intentChipsRetired.clear()
             contactChipsRetired.clear()
             repeatChipsRetired.clear()
+            smartChipsDismissed.clear()
             noteLineTaken = null
             aiSuggestSuppressed = false
         }
@@ -32589,13 +32590,37 @@ open class WMKeyboardService : InputMethodService() {
      */
     private var dateFormatStep = 0
 
-    /** The smart chip held: a date or colour chip with several formats shows the next. */
+    /**
+     * The smart chip held: a date or colour chip with several formats shows
+     * the next. Any other chip goes (#1715), so the words it covers can be
+     * reached, and stays down for what it answered: the same sum, the same
+     * conversion. Typing on to a different one brings a chip back, and so
+     * does the next field.
+     */
     fun onSmartChipHeld() {
-        if (_uiState.value.smart?.moreFormats != true) return
+        val hit = _uiState.value.smart ?: return
+        // A number field's sum lives only on its chip: the field cannot hold
+        // the operators, so there is nothing behind it to reach.
+        if (!hit.moreFormats && keypadSum != null) return
         vibrate()
-        dateFormatStep++
-        refreshSmartSuggestion()
+        if (hit.moreFormats) {
+            dateFormatStep++
+            refreshSmartSuggestion()
+            return
+        }
+        smartChipsDismissed += dismissedChipKey(hit)
+        clearSmartChip()
     }
+
+    /**
+     * Chips put away with a hold in this field (#1715), by [dismissedChipKey].
+     * Cleared with the other retired chips on a new field.
+     */
+    private val smartChipsDismissed = mutableSetOf<String>()
+
+    /** What a held chip is remembered by: its kind and the text it answered. */
+    private fun dismissedChipKey(hit: SmartSuggest.SmartHit): String =
+        hit.kind.name + "\u0000" + hit.query.trim().lowercase(Locale.ROOT)
 
     private fun clearSmartChip() {
         dateFormatStep = 0
@@ -32712,6 +32737,10 @@ open class WMKeyboardService : InputMethodService() {
             if (hit != null && (hit.kind == SmartSuggest.Kind.CONTACT || hit.kind == SmartSuggest.Kind.APP) &&
                 hit.query in contactChipsRetired
             ) {
+                hit = null
+            }
+            // One the user held away for this text stays away (#1715).
+            if (hit != null && smartChipsDismissed.isNotEmpty() && dismissedChipKey(hit) in smartChipsDismissed) {
                 hit = null
             }
             retireIntentChip(hit)
