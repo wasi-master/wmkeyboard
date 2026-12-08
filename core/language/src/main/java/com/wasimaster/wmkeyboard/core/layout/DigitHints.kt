@@ -32,6 +32,13 @@ object DigitHints {
     /** The row under that, QWERTY's order, longer for wider grids. */
     private val ThirdRow = listOf("*", "\"", "'", ":", ";", "!", "?", "~", "%", "^", "=", "/")
 
+    /**
+     * The marks an Arabic-script grid writes in its own form: Persian, Arabic,
+     * Urdu and the rest end a question with ؟, not ?, and Gboard's hints show
+     * that (#1744). The Latin marks stay on the bottom row's holds.
+     */
+    private val ArabicScriptMarks = mapOf("?" to "؟", ";" to "؛", "%" to "٪")
+
     /** Composers whose keys commit or compose letters, so a held digit just types. */
     private val PlainComposers = setOf(
         null, ComposerType.NONE, ComposerType.DEAD_KEY, ComposerType.TRANSLITERATE, ComposerType.BORNO_PHONETIC,
@@ -58,15 +65,24 @@ object DigitHints {
         if (keys.any { it.letters != null || it.offersDigit() }) return rows
         val first = rows.indexOfFirst { row -> row.count { it.takesHint() } >= MIN_ROW_KEYS }
         if (first < 0) return rows
+        val marks: (List<String>) -> List<String> = if (keys.any { it.label.isArabicScript() }) {
+            { pool -> pool.map { ArabicScriptMarks[it] ?: it } }
+        } else {
+            { pool -> pool }
+        }
         return rows.mapIndexed { index, row ->
             when (index - first) {
                 0 -> row.withAlternates(Digits)
-                1 -> row.withAlternates(SecondRow)
-                2 -> row.withAlternates(ThirdRow)
+                1 -> row.withAlternates(marks(SecondRow))
+                2 -> row.withAlternates(marks(ThirdRow))
                 else -> row
             }
         }
     }
+
+    /** Whether this label starts with a letter of the Arabic script, in any of its Unicode blocks. */
+    private fun String.isArabicScript(): Boolean =
+        isNotEmpty() && Character.UnicodeScript.of(codePointAt(0)) == Character.UnicodeScript.ARABIC
 
     private fun List<Key>.withAlternates(pool: List<String>): List<Key> {
         val left = pool.toMutableList()

@@ -28,6 +28,16 @@ class DigitHintsTest {
     }
 
     @Test
+    fun `an Arabic-script grid gets its own question mark and semicolon`() {
+        // Gboard's Persian grid (#1744).
+        val persian = listOf(row("ضصثقفغعهخحج"), row("شسیبلاتنمکگ"), row("ظطژزرذدپوچ"))
+        val rows = DigitHints.fill(persian)
+        val third = rows[2].map { it.longPress.first() }
+        assertEquals(listOf("*", "\"", "'", ":", "؛", "!", "؟", "~", "٪", "^"), third)
+        assertEquals("1", rows[0][0].longPress.first())
+    }
+
+    @Test
     fun `a grid that already offers a digit is left as authored`() {
         val rows = listOf(row("qwertyuiop", 'q' to listOf("1")), row("asdfghjkl"))
         assertSame(rows, DigitHints.fill(rows))
