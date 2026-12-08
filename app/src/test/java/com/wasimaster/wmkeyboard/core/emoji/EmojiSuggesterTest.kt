@@ -144,6 +144,28 @@ class EmojiSuggesterTest {
         }
     }
 
+    /**
+     * "on" offered 🤣 🤬 ❤️‍🔥 🍖 ⛱️ because each has "on" in its name
+     * (Telegram report). A function word fetches nothing from a name, while a
+     * real word of the same names still does.
+     */
+    @Test fun functionWordsFetchNoEmojiFromNames() {
+        for (word in listOf("on", "the", "at", "for", "with", "of", "and", "in", "from", "la", "de")) {
+            assertTrue("$word offers ${suggester.suggest(word)}", suggester.suggest(word).isEmpty())
+        }
+        assertTrue("🍖" in suggester.suggest("meat"))
+        assertTrue("🤣" in suggester.suggest("rofl"))
+        assertTrue("❤️‍🔥" in suggester.suggest("lust", limit = 10))
+        // The hand-picked table still answers its own short words.
+        assertEquals("❌", suggester.suggest("no").first())
+    }
+
+    @Test fun aFunctionWordInAPackFetchesNothing() {
+        val packed = EmojiSuggester(listOf(EmojiEntry("🚶‍➡️", "people", listOf("la", "droite"))))
+        assertTrue(packed.suggest("la").isEmpty())
+        assertEquals(listOf("🚶‍➡️"), packed.suggest("droite"))
+    }
+
     @Test fun genderVariantsDoNotFloodResults() {
         // "man" has dozens of gendered-variant entries; those collapse under
         // their base so the plain word yields at most `limit` results.

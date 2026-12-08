@@ -134,6 +134,12 @@ class EmojiSuggester(
     /** The four layers for one word, in the order they should be offered. */
     private fun addLayers(word: String, into: MutableSet<String>) {
         TRIGGERS[word]?.let { into.addAll(it) }
+        // A function word only ever reaches an emoji through a word of its
+        // name: the catalog files every word of "rolling on the floor
+        // laughing" as a keyword, so "on" offered 🤣, 🤬, ❤️‍🔥, 🍖 and ⛱️.
+        // Only the curated table above, where every trigger was chosen by
+        // hand, may answer one.
+        if (word in FUNCTION_WORDS) return
         into.addAll(triggers.of(word))
         // Exact only. A shortcode prefix is the inline `:query` search's job,
         // where the colon says the user is naming an emoji; here the word is
@@ -150,6 +156,28 @@ class EmojiSuggester(
         Character.UnicodeBlock.of(c) == Character.UnicodeBlock.KATAKANA
 
     companion object {
+
+        /**
+         * Words that never fetch an emoji from the generated layers (see
+         * [addLayers]): articles, prepositions, conjunctions and the like,
+         * which are keywords only because an emoji's name contains them. The
+         * catalog merges every language's keywords into one index, so a word
+         * here is skipped whatever language it was typed in; the non-English
+         * ones are the articles and prepositions French, Spanish and
+         * Portuguese packs file under the "walking: facing right" family, and
+         * none of them is a word that names anything in another language.
+         * Directions ("up", "down", "off", "out") stay: they are what the
+         * arrows and the switch symbols mean.
+         */
+        internal val FUNCTION_WORDS: Set<String> = hashSetOf(
+            // English
+            "an", "the", "and", "or", "but", "nor", "of", "on", "in", "into", "onto",
+            "at", "to", "for", "from", "by", "with", "without", "within", "as", "is",
+            "are", "was", "were", "be", "it", "its", "this", "that", "these", "those",
+            "than", "then", "so", "if", "via", "per", "upon",
+            // French, Spanish, Portuguese, Italian
+            "la", "le", "les", "el", "los", "las", "de", "del", "des", "et", "il", "di",
+        )
 
         /** Shortest word that may match a shortcode. See [addLayers]. */
         private const val MIN_SHORTCODE_LENGTH = 3
