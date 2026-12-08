@@ -68460,11 +68460,20 @@ open class WMKeyboardService : InputMethodService() {
         saveToGalleryIfEnabled(file, MediaMime.JPEG, enabled = true, namePrefix = "IMG", confirm = true)
     }
 
-    /** The last resort for a picture no MIME got through: the clipboard, and a toast that says so. */
+    /**
+     * The last resort for a picture no MIME got through: the clipboard, and a
+     * toast that says so. A file the keyboard cannot share at all says that
+     * too: an offline GIF pack's files once had no shared path (#1745), and
+     * every tap on one ended here with nothing to show for it.
+     */
     private fun copyRefusedImage(file: File) {
         val contentUri = runCatching {
             FileProvider.getUriForFile(this, clipboardFileProviderAuthority, file)
-        }.getOrNull() ?: return
+        }.onFailure { DebugLog.w("ime", "no content URI for ${file.name}: ${it.message}") }.getOrNull()
+        if (contentUri == null) {
+            toast(R.string.ime_service_file_copy_error_toast)
+            return
+        }
         ClipboardWriteGate.writeUri(this, contentUri, "image")
         Toast.makeText(
             this,
