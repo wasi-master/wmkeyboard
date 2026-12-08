@@ -32957,7 +32957,7 @@ open class WMKeyboardService : InputMethodService() {
         } else {
             AiContinuation.prompt(ai.stripSuggestPrompt, midWord)
         }
-        val user = if (reading != null) context + "\n" + reading else context
+        val user = if (reading != null) context + "\n" + reading else AiContinuation.userMessage(context)
         val allowed = when {
             reading != null && reasons -> AiContinuation.REASONING_TIMEOUT_MS
             composingNow -> ai.stripSuggestComposingTimeoutMs

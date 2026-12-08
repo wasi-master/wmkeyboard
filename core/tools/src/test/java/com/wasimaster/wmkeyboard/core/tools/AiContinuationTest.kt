@@ -174,6 +174,25 @@ class AiContinuationTest {
     }
 
     @Test
+    fun aReplyToTheDraftIsNotItsNextWord() {
+        // Telegram 16080: "How are you" with "you" still being typed, answered.
+        assertNull(AiContinuation.accept("I am fine thank you", "How are you", midWord = true))
+        // The rest of the word, or a word after a space, still goes.
+        assertEquals("rself", AiContinuation.accept("rself", "Look after you", midWord = true))
+        assertEquals(" doing today?", AiContinuation.accept(" doing today?", "How are you", midWord = true))
+        // A capital where the word typed so far is in capitals too.
+        assertEquals("ONALD", AiContinuation.accept("ONALD", "I saw MCD", midWord = true))
+    }
+
+    @Test
+    fun theDraftGoesUnderALabelAndThePromptForbidsAnswering() {
+        val user = AiContinuation.userMessage("How are you")
+        assertTrue(user.endsWith("\nHow are you"))
+        assertTrue("never reply to it" in AiContinuation.prompt())
+        assertTrue("never reply to it" in AiContinuation.prompt("Write like a pirate.", midWord = false))
+    }
+
+    @Test
     fun insertionAddsTheSpaceTheTextIsMissing() {
         assertEquals(" tomorrow", AiContinuation.insertion("see you", "tomorrow"))
         assertEquals("tomorrow", AiContinuation.insertion("see you ", "tomorrow"))
