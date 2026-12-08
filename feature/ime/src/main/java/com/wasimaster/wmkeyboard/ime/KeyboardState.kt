@@ -2391,6 +2391,13 @@ data class AiReplyUi(
      * instruction box until it is sent or closed.
      */
     val askTone: AiActionSpec? = null,
+    /**
+     * The chat on screen can be read: the screen-reading accessibility
+     * service is on, or the Shizuku or root route is. Set as the panel opens.
+     */
+    val canReadScreen: Boolean = false,
+    /** A read of the chat on screen is running. */
+    val readingScreen: Boolean = false,
     /** A one-line message under the header: nothing copied, no permission, nothing read. */
     @androidx.annotation.StringRes val notice: Int? = null,
 ) {

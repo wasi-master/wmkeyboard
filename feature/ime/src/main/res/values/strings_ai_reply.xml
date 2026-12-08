@@ -10,6 +10,10 @@
     <!-- Name of the tool, on the toolbar and in the toolbox. -->
     <string name="ime_tool_ai_reply">AI reply</string>
 
+    <!-- Reads the conversation on screen again, after scrolling up to older messages. -->
+    <string name="ime_reply_read_screen">Read the chat</string>
+    <!-- Shown on that chip while the screen is being read. -->
+    <string name="ime_reply_reading_screen">Reading the chat…</string>
     <!-- Adds the most recent copied text as a message. -->
     <string name="ime_reply_add_clip">Paste copied</string>
     <!-- Opens a box to type or paste a message into. -->
@@ -68,6 +72,8 @@
     <string name="ime_reply_notice_no_describer">Pick a model under Describe pictures with in the AI tool\'s settings to have screenshots written out.</string>
     <string name="ime_reply_notice_no_ocr">This version cannot read screenshots on the device. Choose a provider that reads pictures instead.</string>
     <string name="ime_reply_notice_nothing_read">No text was found in that screenshot.</string>
+    <!-- The chat on screen was read, and nothing in it looked like a message. -->
+    <string name="ime_reply_notice_screen_empty">No messages were found on the screen.</string>
     <string name="ime_reply_notice_no_context">Add their message first.</string>
     <!-- The gallery copy of a screenshot could not be removed; ours was. -->
     <string name="ime_reply_notice_reading_instead">This model can\'t see pictures, so the screenshot was read on your phone instead.</string>

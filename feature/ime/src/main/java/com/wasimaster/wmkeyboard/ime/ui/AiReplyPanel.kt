@@ -117,6 +117,8 @@ data class ReplyCallbacks(
     val onEdit: (Int) -> Unit = {},
     /** Clears every message marked as having no real words. */
     val onRemoveUnclear: () -> Unit = {},
+    /** Reads the chat on screen again, for after scrolling up to older messages. */
+    val onReadScreen: () -> Unit = {},
 )
 
 /**
@@ -267,6 +269,14 @@ private fun ReplyGather(state: KeyboardUiState, callbacks: ReplyCallbacks) {
             ToolPanelChip(stringResource(R.string.ime_reply_remove_unclear, reply.unclearCount), selected = true) {
                 callbacks.onRemoveUnclear()
             }
+        }
+        // Read as the panel opens already; again after scrolling up, and the
+        // older messages go in front of the ones read before.
+        if (reply.canReadScreen) {
+            ToolPanelChip(
+                stringResource(if (reply.readingScreen) R.string.ime_reply_reading_screen else R.string.ime_reply_read_screen),
+                selected = reply.readingScreen,
+            ) { callbacks.onReadScreen() }
         }
         ToolPanelChip(stringResource(R.string.ime_reply_add_clip)) { callbacks.onAddClip() }
         ToolPanelChip(stringResource(R.string.ime_reply_add_shot)) { callbacks.onPickShots(true) }

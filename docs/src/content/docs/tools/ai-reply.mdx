@@ -22,7 +22,9 @@ A keyboard can read the box you are typing in. It cannot read the conversation a
 - **Type** opens a box on the keyboard. Type or paste the message, press <kbd>Enter</kbd>, and it is added.
 - **Use the selection** works in the few apps that let you select the conversation text itself.
 
-With Shizuku or root there is a fifth way, in the F-Droid and GitHub builds only. Turn on <SettingsPath path="Privacy / Permissions / Shizuku or root / AI reply reads the chat" /> and the messages on screen are added as the panel opens, with bubbles on the right marked as yours and the rest as theirs. See [Shizuku or root](/reference/settings/permissions/#shizuku-or-root).
+The F-Droid and GitHub builds can also read the chat on screen. Turn on the screen reading accessibility service (**WM Keyboard AI screen reading**, under <SettingsPath path="Privacy / Permissions" />), or with Shizuku or root turn on <SettingsPath path="Privacy / Permissions / Shizuku or root / AI reply reads the chat" />. With either one, the messages on screen are added as the panel opens, with bubbles on the right marked as yours and the rest as theirs. Times, the top bar, the message box and anything that looks like a password are left out. See [Shizuku or root](/reference/settings/permissions/#shizuku-or-root) and [Permissions](/privacy/permissions/).
+
+Since 0.6.9 the panel then also has a **Read the chat** chip at the front of its row. Scroll up in the chat to older messages and tap it: the messages it finds go in front of the ones read before, since the two reads share the messages where they meet. A message that arrived in the meantime goes at the end, and nothing already in the panel is added twice. When nothing on screen reads as a message, the panel says so. The service reads only when the panel opens and when you tap the chip.
 
 ### Several messages at once
 

@@ -15,7 +15,8 @@ import androidx.annotation.RequiresApi
 
 /**
  * Reads the text on screen when the user asks the AI about it (#697),
- * taps a word to look it up (#765), or has the screen translated (#1592).
+ * taps a word to look it up (#765), has the screen translated (#1592), or
+ * opens the AI reply tool to answer the chat on screen.
  *
  * An input method sees its own field and nothing else, and the floating AI
  * button's whole point is a question about everything else: the article, the
@@ -25,13 +26,16 @@ import androidx.annotation.RequiresApi
  *  * it reads nothing on its own. The service is idle until [ScreenReader.read],
  *    [ScreenReader.textAt] or [ScreenReader.readPieces] is called: [ScreenReader.read] only from
  *    the floating button's Ask AI, [ScreenReader.textAt] only from its Look up, once the user has
- *    tapped a word, and [ScreenReader.readPieces] only from its Translate the screen;
+ *    tapped a word, and [ScreenReader.readPieces] only from its Translate the screen and from
+ *    the keyboard's AI reply tool, as its panel opens and when its Read the chat is pressed;
  *  * what [ScreenReader.read] reads is the visible text of the app in front, once, handed
  *    to the AI chat as the message's attachment, where the user sees it
  *    before anything is sent. What [ScreenReader.textAt] reads is the one piece of text
  *    under the finger, with where its characters are, for the Look up card. What
  *    [ScreenReader.readPieces] reads is the visible text with where each piece of it
- *    is, once per press, for the user's own Translate list to translate;
+ *    is, once per press, for the user's own Translate list to translate, or for the
+ *    reply tool to sort into the messages of the chat, which the panel shows before
+ *    anything is sent;
  *  * it performs no actions, injects no input and keeps no copy.
  *
  * It runs in the app's main process, beside the keyboard, so [ScreenReader.read] is a plain

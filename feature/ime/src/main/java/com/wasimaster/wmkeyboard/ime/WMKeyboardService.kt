@@ -729,6 +729,7 @@ import com.wasimaster.wmkeyboard.core.tools.ReplyStyle
 import com.wasimaster.wmkeyboard.core.reply.ReplyShots
 import com.wasimaster.wmkeyboard.ime.reply.ReplyOcr
 import com.wasimaster.wmkeyboard.core.tools.ReplyOcrLines
+import com.wasimaster.wmkeyboard.core.tools.ReplyMerge
 import com.wasimaster.wmkeyboard.core.tools.ReplyTurn
 import com.wasimaster.wmkeyboard.core.tools.AiToolActivity
 import com.wasimaster.wmkeyboard.core.tools.AiToolLoop
@@ -50888,6 +50889,7 @@ open class WMKeyboardService : InputMethodService() {
             onAllowImages = ::onReplyAllowImages,
             onEdit = ::onReplyEdit,
             onRemoveUnclear = ::onReplyRemoveUnclear,
+            onReadScreen = ::onReplyReadScreen,
             onPickModel = ::onAiPickModel,
             onSendPictures = ::onReplySendPictures,
         )
@@ -52647,6 +52649,7 @@ open class WMKeyboardService : InputMethodService() {
                     notice = null,
                     draft = draft,
                     canSendPicture = replyCanSendPicture(settings),
+                    canReadScreen = replyCanReadScreen(),
                     editing = null,
                     askTone = null,
                 ),
@@ -52697,26 +52700,117 @@ open class WMKeyboardService : InputMethodService() {
      * side of the screen is the guess at who said it. Silent when there is
      * no shell or the dump fails: the panel's other ways in are still there.
      */
-    private fun addScreenForReply() {
+    private fun addScreenForReply(manual: Boolean = false) {
         if (_uiState.value.secureField) return
-        if (!com.wasimaster.wmkeyboard.core.shell.ShellFeatures.replyReadsScreen(this)) return
-        syncShellAccess()
-        if (!com.wasimaster.wmkeyboard.core.shell.ShellAccess.available) return
+        val shell = com.wasimaster.wmkeyboard.core.shell.ShellFeatures.replyReadsScreen(this) && run {
+            syncShellAccess()
+            com.wasimaster.wmkeyboard.core.shell.ShellAccess.available
+        }
+        // The screen-reading accessibility service, where this build has it and
+        // the user turned it on: the same read, without Shizuku or root.
+        val reader = ScreenContextService.current.takeIf { com.wasimaster.wmkeyboard.app.ChannelFeatures.SCREEN_CONTEXT }
+        if (!shell && reader == null) return
+        if (_uiState.value.aiReply.readingScreen) return
+        // Only what is above the keyboard: below it is the keyboard, or nothing the user can see.
+        val metrics = resources.displayMetrics
+        val area = com.wasimaster.wmkeyboard.core.accessibility.ScreenBox(
+            0, 0, metrics.widthPixels, boardTopOnScreen() ?: metrics.heightPixels,
+        )
+        _uiState.update { it.copy(aiReply = it.aiReply.copy(readingScreen = true)) }
         serviceScope.launch {
-            val lines = com.wasimaster.wmkeyboard.core.shell.ScreenDump.read(this@WMKeyboardService) ?: return@launch
-            if (_uiState.value.panel != PanelMode.AI_REPLY) return@launch
-            val metrics = resources.displayMetrics
-            val draft = _uiState.value.aiReply.draft
-            com.wasimaster.wmkeyboard.core.shell.ScreenDump
-                .messages(lines, metrics.widthPixels, metrics.heightPixels)
-                .filter { (_, text) -> text != draft && !ClipSensitivity.looksSensitive(text) }
-                .forEach { (fromMe, text) ->
-                    addReplyEntry(
-                        ReplyEntry(text = text.take(MAX_REPLY_CHARS), fromMe = fromMe, source = ReplySource.SCREENSHOT),
-                    )
+            val lines = try {
+                withContext(Dispatchers.IO) {
+                    // The shell first where the user turned it on: it is the route they chose.
+                    (if (shell) com.wasimaster.wmkeyboard.core.shell.ScreenDump.read(this@WMKeyboardService) else null)
+                        ?: reader?.let { readChatLines(it, area) }
                 }
+            } finally {
+                _uiState.update { it.copy(aiReply = it.aiReply.copy(readingScreen = false)) }
+            }
+            if (_uiState.value.panel != PanelMode.AI_REPLY) return@launch
+            val draft = _uiState.value.aiReply.draft
+            val messages = lines?.let {
+                com.wasimaster.wmkeyboard.core.shell.ScreenDump
+                    .messages(it, metrics.widthPixels, metrics.heightPixels, max = MAX_REPLY_ENTRIES)
+            }.orEmpty().filter { (_, text) ->
+                text != draft && !ReplyOcrLines.isChrome(text) && !ClipSensitivity.looksSensitive(text)
+            }
+            if (messages.isEmpty()) {
+                if (manual) _uiState.update { it.copy(aiReply = it.aiReply.copy(notice = R.string.ime_reply_notice_screen_empty)) }
+                return@launch
+            }
+            mergeScreenForReply(messages)
         }
     }
+
+    /**
+     * The chat's text through the screen-reading accessibility service, as
+     * the lines [com.wasimaster.wmkeyboard.core.shell.ScreenDump.messages]
+     * sorts into messages: each piece of text with its box, from inside
+     * [area]. The reader leaves out password fields and what is typed in any
+     * field. Blocking; never on the main thread.
+     */
+    private fun readChatLines(
+        reader: com.wasimaster.wmkeyboard.core.accessibility.ScreenReader,
+        area: com.wasimaster.wmkeyboard.core.accessibility.ScreenBox,
+    ): List<com.wasimaster.wmkeyboard.core.shell.ScreenLine>? {
+        val until = SystemClock.uptimeMillis() + REPLY_SCREEN_READ_MS
+        val pieces = runCatching { reader.readPieces(area) { SystemClock.uptimeMillis() < until } }.getOrNull()
+            ?: return null
+        return pieces.pieces.map { piece ->
+            com.wasimaster.wmkeyboard.core.shell.ScreenLine(
+                text = piece.text,
+                className = "",
+                left = piece.box.left,
+                top = piece.box.top,
+                right = piece.box.right,
+                bottom = piece.box.bottom,
+            )
+        }
+    }
+
+    /**
+     * Folds a read of the chat on screen into the messages already gathered
+     * from earlier reads ([ReplyMerge]): after scrolling up, the older
+     * messages go in front of those, and a new one goes at the end.
+     */
+    private fun mergeScreenForReply(messages: List<Pair<Boolean, String>>) {
+        val fresh = messages.map { (_, text) -> text.take(MAX_REPLY_CHARS) }
+        _uiState.update { state ->
+            val entries = state.aiReply.entries
+            val screenAt = entries.indices.filter { entries[it].source == ReplySource.SCREEN }
+            val place = ReplyMerge.place(screenAt.map { entries[it].text }, fresh)
+            fun entry(i: Int) = ReplyEntry(
+                text = fresh[i],
+                fromMe = messages[i].first,
+                source = ReplySource.SCREEN,
+                unclear = replyLooksUnclear(fresh[i]),
+            )
+            if (place.before.isEmpty() && place.after.isEmpty()) return@update state
+            val front = screenAt.firstOrNull() ?: entries.size
+            val next = entries.subList(0, front) + place.before.map(::entry) +
+                entries.subList(front, entries.size) + place.after.map(::entry)
+            state.copy(
+                aiReply = state.aiReply.copy(
+                    // Over the cap, the oldest go: the newest messages are the ones to answer.
+                    entries = next.takeLast(MAX_REPLY_ENTRIES),
+                    notice = null,
+                    candidates = emptyList(),
+                ),
+            )
+        }
+    }
+
+    /** The reply panel's Read the chat chip: the screen again, for after scrolling up. */
+    private fun onReplyReadScreen() {
+        vibrate()
+        addScreenForReply(manual = true)
+    }
+
+    /** The chat on screen can be read for the reply tool, by the accessibility service or the shell. */
+    private fun replyCanReadScreen(): Boolean =
+        (com.wasimaster.wmkeyboard.app.ChannelFeatures.SCREEN_CONTEXT && ScreenContextService.current != null) ||
+            com.wasimaster.wmkeyboard.core.shell.ShellFeatures.replyReadsScreen(this)
 
     /**
      * The last text the keyboard saw copied, and when (#234). Kept whatever
@@ -74788,6 +74882,9 @@ open class WMKeyboardService : InputMethodService() {
          * list longer than the panel is a list nobody can relabel.
          */
         private const val MAX_REPLY_ENTRIES = 20
+
+        /** How long one read of the chat on screen through the accessibility service may take; a slow app gives what it has. */
+        private const val REPLY_SCREEN_READ_MS = 3_000L
 
         /** Longest message the reply panel's own box takes. */
         private const val MAX_REPLY_CHARS = 4_000

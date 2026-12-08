@@ -6,7 +6,9 @@
      up is used and a word tapped (ScreenContextService.textAt, which also asks
      the tapped text for its characters' boxes), or its Translate the screen is
      pressed (ScreenContextService.readPieces, #1592, which asks long texts for
-     theirs). At rest it subscribes to
+     theirs), or the keyboard's AI reply panel opens or its Read the chat is
+     pressed (readPieces again, for the chat's messages and their sides). At
+     rest it subscribes to
      no events and asks for no window list (#1462): Chromium browsers size
      their own accessibility work to what the enabled services listen to, and
      a service listening to window changes all day kept Brave's engine running

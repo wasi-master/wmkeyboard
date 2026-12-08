@@ -34,6 +34,9 @@ enum class ReplySource {
 
     /** Read off a screenshot, by the model's own eyes or by OCR. */
     SCREENSHOT,
+
+    /** Read from the app on screen, through the screen-reading accessibility service or Shizuku. */
+    SCREEN,
 }
 
 /**
