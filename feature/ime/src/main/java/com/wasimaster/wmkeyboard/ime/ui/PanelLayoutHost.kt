@@ -596,8 +596,14 @@ private fun ClipboardHistoryPage(
                                     // The clipboard switcher (#1542) needs room for a name.
                                     session.showSearch || session.shelfChoices.isNotEmpty() -> Modifier.weight(key.width)
                                     // The bin and the fragments button with no
-                                    // pill: a square for each (#612).
-                                    else -> Modifier.width(HeaderToggleWidth * clipSearchCellParts(session).size)
+                                    // pill: a square for each (#612), and room for
+                                    // the count drawn before them. Without that
+                                    // room the count took it from the squares,
+                                    // and the bin shrank to a dot (#1771).
+                                    else -> Modifier.width(
+                                        HeaderToggleWidth * clipSearchCellParts(session).size +
+                                            if (clipCountShown(state, session)) clipCountWidth(session.shownItems.size) else 0.dp,
+                                    )
                                 }
                                 Box(
                                     modifier = cell

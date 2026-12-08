@@ -1383,7 +1383,7 @@ private fun ClipboardSearchFieldCell(
         }
         // How many clips are on show (#612), where the tabs, which count
         // their own, are off.
-        if (!session.tabbed && state.clipboardItems.isNotEmpty()) ClipCountText(session.shownItems.size, Modifier.padding(end = 6.dp))
+        if (clipCountShown(state, session)) ClipCountText(session.shownItems.size, Modifier.padding(end = 6.dp))
         if (session.showClear) {
             ClipboardClearButton(
                 asking = session.confirmingClear,
@@ -1403,6 +1403,20 @@ private fun ClipboardSearchFieldCell(
         }
     }
 }
+
+/** Whether the search cell draws how many clips are on show (#612): not with the tabs, which count their own. */
+internal fun clipCountShown(state: KeyboardUiState, session: ClipboardPanelSession): Boolean =
+    !session.tabbed && state.clipboardItems.isNotEmpty()
+
+/**
+ * The room [ClipCountText] takes, its end padding included, for a cell sized
+ * to what it holds rather than given a share of the row (#1771). In sp, so it
+ * grows with the font size the count is drawn in; a digit of the 12 sp count
+ * is under 8 sp wide in any font the keyboard draws it in.
+ */
+@Composable
+internal fun clipCountWidth(count: Int): Dp =
+    with(LocalDensity.current) { (count.toString().length * 8).sp.toDp() } + 8.dp
 
 /** What the search cell holds; see [clipSearchCellParts]. */
 internal enum class ClipSearchPart { SHELF, PILL, REGEX, PATTERNS, CLEAR, FRAGMENTS }
