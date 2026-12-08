@@ -29,6 +29,9 @@ object AutoBackupScheduler {
     /** The frequent schedule's periodic job (#970), beside the main one. */
     private const val JOB_ID_FREQUENT = 20261027
 
+    /** The one-off catch-up run [syncJob] asks for when the main job had gone missing. */
+    private const val JOB_ID_CATCH_UP = 20261208
+
     /** The one-off run [runExport] asks for. */
     private const val JOB_ID_EXPORT = 20261102
 
@@ -217,5 +220,25 @@ object AutoBackupScheduler {
             }
             .build()
         runCatching { scheduler.schedule(job) }
+        // No job at all means the old one went with a restart or a force stop,
+        // and a fresh periodic job waits most of a period before its first
+        // run. A copy already overdue then waited that long again, and a phone
+        // that restarts itself every night (Samsung's auto restart) never got
+        // one (#1746). One run as soon as the conditions allow; it is not
+        // forced, so it writes only where a copy is due.
+        if (pending == null && !frequent && overdue(settings, System.currentTimeMillis())) {
+            runCatching {
+                val catchUp = JobInfo.Builder(JOB_ID_CATCH_UP, ComponentName(context.packageName, SERVICE_CLASS))
+                    .setRequiresCharging(jobRequiresCharging(settings))
+                    .setRequiredNetworkType(networkType)
+                    .setBackoffCriteria(BACKOFF_MS, JobInfo.BACKOFF_POLICY_LINEAR)
+                    .build()
+                scheduler.schedule(catchUp)
+            }
+        }
     }
+
+    /** Whether some location is due a copy now and nothing holds the backup back. */
+    internal fun overdue(settings: AutoBackupSettings, nowMs: Long): Boolean =
+        !settings.paused(nowMs) && settings.backupTargets.any { AutoBackupRunner.isDue(settings, it, nowMs) }
 }

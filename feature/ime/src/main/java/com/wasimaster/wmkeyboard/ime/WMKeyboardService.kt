@@ -7149,6 +7149,15 @@ open class WMKeyboardService : InputMethodService() {
         registeredSubtypeSig = null
         registerSubtypes(_uiState.value.settings)
         settingsRepository.onUserUnlocked()
+        // The automatic backup's job did not outlive the restart, and onCreate
+        // only puts it back for a keyboard that started unlocked. One started
+        // on the PIN screen, which after a restart is nearly every keyboard,
+        // went on for days with no job at all, until the settings app was
+        // opened (#1746, #1471). After the flip above, so the settings read
+        // are the real ones and not the lock screen's copy.
+        serviceScope.launch {
+            AutoBackupScheduler.sync(this@WMKeyboardService, settingsRepository.settings.first().autoBackup)
+        }
         _uiState.update {
             it.copy(
                 clipboardItems = clipboardStore.items(),

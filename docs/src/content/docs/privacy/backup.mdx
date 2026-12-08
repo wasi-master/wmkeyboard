@@ -313,6 +313,13 @@ unlocked the device after a restart. A backup taken before then would be
 nearly empty, and rotating that in would push out a real one, so the app
 waits.
 
+**A restart doesn't stop the schedule.** Android forgets the scheduled backup
+when the phone restarts, so the keyboard puts it back as soon as you unlock.
+If a copy came due in the meantime, it runs then, once its conditions allow,
+instead of waiting another full interval. Phones that restart themselves
+every night (Samsung's auto restart, for example) used to go days without a
+backup until the settings app was opened.
+
 **You can pause it without turning it off.** **Pause backups** on the
 Automatic backup screen stops the scheduled backups for 1 hour, 1 day, 1 week,
 or until you resume. Your locations, schedule, passphrase and the backups
