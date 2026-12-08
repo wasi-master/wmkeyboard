@@ -83,13 +83,42 @@ internal fun sentenceEndInsidePair(before: CharSequence): Boolean {
 private const val DOUBLE_SPACE_STOP_MARKS = ".!?…‽।॥։។။።།᱾꯫。！？؟۔"
 
 /**
+ * The closers the double-space full stop looks past to the mark in front of
+ * them: the pairs above, the single quotes (`'Go!'`, `‘Go!’`), the single
+ * guillemet and the CJK and full-width brackets (#1704). An apostrophe ending
+ * a word (`dogs'`) is looked past too, to a letter, so it still gets its stop.
+ */
+private const val DOUBLE_SPACE_CLOSERS = ")]}”»\"’'›」』）］｝〉》】"
+
+/**
+ * The clause marks that already end what was typed for the double-space full
+ * stop: a stop after one makes `test,.` (#1704). Latin, Arabic-script and the
+ * CJK full-width ones.
+ */
+private const val DOUBLE_SPACE_CLAUSE_MARKS = ",;:،؛、，；："
+
+/**
  * Whether [before], the text in front of the first of two spaces, already
  * ends on a sentence mark, past any closing quotes or brackets after it
- * (`test.`, `“Go!”`, `(see above.)`). A double space there must not add a
- * second stop (#1559).
+ * (`test.`, `“Go!”`, `(see above.)`, `'Go!'`). A double space there must not
+ * add a second stop (#1559).
  */
-internal fun endsWithSentenceMark(before: CharSequence): Boolean {
+internal fun endsWithSentenceMark(before: CharSequence): Boolean = markBeforeClosers(before) in DOUBLE_SPACE_STOP_MARKS
+
+/**
+ * Whether a double space after [before] must not add a full stop: it already
+ * ends on a sentence mark ([endsWithSentenceMark]) or on a comma, semicolon or
+ * colon, which a stop after would only double up (#1704). The second space is
+ * spent instead, and the one space stays.
+ */
+internal fun doubleSpaceFindsMark(before: CharSequence): Boolean {
+    val mark = markBeforeClosers(before)
+    return mark in DOUBLE_SPACE_STOP_MARKS || mark in DOUBLE_SPACE_CLAUSE_MARKS
+}
+
+/** The character in front of the closers [before] ends on, or a space when there is none. */
+private fun markBeforeClosers(before: CharSequence): Char {
     var i = before.length
-    while (i > 0 && before[i - 1] in PAIR_OPENER_OF) i--
-    return i > 0 && before[i - 1] in DOUBLE_SPACE_STOP_MARKS
+    while (i > 0 && before[i - 1] in DOUBLE_SPACE_CLOSERS) i--
+    return if (i > 0) before[i - 1] else ' '
 }

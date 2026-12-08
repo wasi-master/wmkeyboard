@@ -23390,9 +23390,10 @@ open class WMKeyboardService : InputMethodService() {
             val before = ic.getTextBeforeCursor(2, 0)?.toString().orEmpty()
             // The sentence already has its mark ("test. ", "Why? ", "“Go!” "):
             // a second stop would make "test.. ", so the second space is
-            // spent and the one space stays (#1559).
+            // spent and the one space stays (#1559). So after a comma, a
+            // semicolon or a colon, where it made "test,. " (#1704).
             if (before.length == 2 && before[1] == ' ' &&
-                endsWithSentenceMark(ic.getTextBeforeCursor(PERIOD_SLIP_LOOKBACK, 0)?.toString().orEmpty().dropLast(1))
+                doubleSpaceFindsMark(ic.getTextBeforeCursor(PERIOD_SLIP_LOOKBACK, 0)?.toString().orEmpty().dropLast(1))
             ) {
                 if (batched) ic.endBatchEdit()
                 lastSpaceTime = 0
