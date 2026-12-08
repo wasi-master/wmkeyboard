@@ -1829,7 +1829,6 @@ private fun SearchStrings.voiceRows(): List<SettingsSearchEntry> {
             R.string.voice_server_language_title, R.string.voice_server_language_subtitle,
         ),
         row(R.string.voice_bias_personal_title, R.string.voice_bias_personal_subtitle),
-        row(R.string.voice_replace_group, R.string.voice_replace_add_subtitle),
         row(R.string.voice_mic_source_title, R.string.voice_mic_source_subtitle),
         row(R.string.voice_mic_ns_title, R.string.voice_mic_ns_subtitle),
         row(R.string.voice_mic_agc_title, R.string.voice_mic_agc_subtitle),

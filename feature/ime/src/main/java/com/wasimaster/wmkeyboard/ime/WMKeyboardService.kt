@@ -505,6 +505,7 @@ import com.wasimaster.wmkeyboard.core.snippets.SnippetCandidate
 import com.wasimaster.wmkeyboard.core.snippets.SnippetMatch
 import com.wasimaster.wmkeyboard.core.snippets.SnippetMatcher
 import com.wasimaster.wmkeyboard.core.snippets.SnippetStore
+import com.wasimaster.wmkeyboard.core.snippets.SnippetWords
 import com.wasimaster.wmkeyboard.core.notes.Note
 import com.wasimaster.wmkeyboard.core.notes.NoteChecklist
 import com.wasimaster.wmkeyboard.core.notes.NoteStore
@@ -844,7 +845,6 @@ import com.wasimaster.wmkeyboard.core.voice.StrongDenoise
 import com.wasimaster.wmkeyboard.core.voice.VoiceDenoise
 import com.wasimaster.wmkeyboard.core.voice.VoiceStream
 import com.wasimaster.wmkeyboard.core.voice.VoicePunctuation
-import com.wasimaster.wmkeyboard.core.voice.VoiceReplacements
 import com.wasimaster.wmkeyboard.core.voice.MicCapture
 import com.wasimaster.wmkeyboard.core.voice.VoiceSymbols
 import com.wasimaster.wmkeyboard.core.voice.VoiceCasing
@@ -46485,7 +46485,7 @@ open class WMKeyboardService : InputMethodService() {
         val rewritten = VoiceTidy.land(
             old,
             VoiceCasing.apply(
-                VoiceReplacements.apply(romanizedVoiceText(text), _uiState.value.settings.voiceBar.wordReplacements),
+                voiceTriggersExpanded(romanizedVoiceText(text)),
                 sentenceStart = draft.sentenceStart,
                 everyWord = voiceCapsEveryWord(),
             ),
@@ -46804,10 +46804,10 @@ open class WMKeyboardService : InputMethodService() {
         // go into Latin letters (#948).
         val heard = if (!plain && settings.voiceSpokenPunctuation) VoicePunctuation.apply(raw, tag) else raw
         val romanized = romanizedVoiceText(heard)
-        // The user's own replacements (#1731), on the words as they will be
-        // written, in every mode: plain typing keeps the words as said, but
-        // these are the user's own spelling of them.
-        val processed = VoiceReplacements.apply(romanized, settings.voiceBar.wordReplacements)
+        // Snippet triggers and shortcuts said as words (#1731), in every mode:
+        // plain typing keeps the words as said, but a trigger is the user's
+        // own way of writing one.
+        val processed = voiceTriggersExpanded(romanized)
         if (voiceSessionForField) {
             commitFieldVoice(processed)
             return null
@@ -46841,6 +46841,33 @@ open class WMKeyboardService : InputMethodService() {
         // field holds it, not from wherever the session began (#182).
         refreshVoiceContext()
         return VoiceLanding(spaced, sentenceStart, heard.takeIf { romanized != it })
+    }
+
+    /**
+     * [text], a phrase just dictated, with each word that is a text-expansion
+     * trigger written out (#1731): a snippet trigger that expands on its own,
+     * or a shortcut, exactly the words a glide expands ([glidedSnippet],
+     * [glidedShortcut]). A dictated phrase lands whole, as a glided word does,
+     * with no space key behind each word to fire a trigger on, so this is how
+     * a model's spelling of a word (`yah`) becomes the user's (`ye`) without
+     * a list of its own. A snippet with a picture or fill-in boxes keeps the
+     * word: those open over the keys, and a phrase has nowhere to wait for
+     * them. Never in a password field, as typed triggers are not.
+     */
+    private fun voiceTriggersExpanded(text: String): String {
+        val state = _uiState.value
+        if (text.isBlank() || secureFieldRefusesSnippets(state)) return text
+        val context by lazy { snippetContext(currentInputConnection, withSelection = false) }
+        return SnippetWords.expandEach(text) { word ->
+            val snippet = glidedSnippet(word)
+            if (snippet != null) {
+                snippet.takeIf { it.image == null }?.let {
+                    SnippetStore.expandWithCursor(it.text, context = context, casing = SnippetStore.casingFor(it, word)).text
+                }?.takeIf { SnippetStore.asks(it).isEmpty() }
+            } else {
+                glidedShortcut(state, word)?.let { casedLikeTrigger(it, word) }
+            }
+        }
     }
 
     /**

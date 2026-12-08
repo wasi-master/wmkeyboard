@@ -903,8 +903,6 @@ internal fun VoiceSettings(repository: SettingsRepository, settings: LiveSetting
             }
         }
     }
-    // Every engine's words go through the user's replacements (#1731).
-    VoiceReplacementsGroup(repository, settings)
 }
 
 /**
