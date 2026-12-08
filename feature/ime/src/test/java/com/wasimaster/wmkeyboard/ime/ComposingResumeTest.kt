@@ -241,6 +241,19 @@ class ComposingResumeTest {
         assertEquals("doesn" to "\u2019t", caretWordAt("it doesn", "\u2019t"))
     }
 
+    @Test
+    fun `a run that fills the whole read is not a word to take up`() {
+        // A key held down, or a code: only its last stretch was read, and
+        // that slice is not a word to arm as the composing region.
+        val before = "sbsbssbsbs".repeat(10).takeLast(RESUME_LOOKBEHIND)
+        val run = resumableWordAt(before, "")!!
+        assertTrue(outrunsRead(run, before))
+        // A word with text in front of it in the same read is one.
+        assertFalse(outrunsRead("hello", ("x ".repeat(40) + "hello").takeLast(RESUME_LOOKBEHIND)))
+        // So is a short field read whole.
+        assertFalse(outrunsRead("hello", "hello"))
+    }
+
     // --- the word a caret is sitting inside --------------------------------
 
     @Test

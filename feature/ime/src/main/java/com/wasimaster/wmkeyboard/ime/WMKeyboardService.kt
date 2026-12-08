@@ -20510,6 +20510,16 @@ open class WMKeyboardService : InputMethodService() {
         // before its first reading lands, while the buffer is still empty and
         // this press would otherwise delete the text in front of it (#732).
         if (duetWord.active && duetBackspace(ic, undoGlide)) return
+        // A buffer longer than any word a caret would take up again
+        // ([outrunsRead]), a run of letters typed with no space: let go of it
+        // where it stands and delete in the field. Edited as a buffer, every
+        // press rewrote the whole run, and a web editor that dropped the region
+        // between two presses of a held Backspace had the run typed in again.
+        if (composing.length >= RESUME_LOOKBEHIND && !state.composer.isTransliterating &&
+            !state.composer.isConversion && !state.layouts.ambiguousKeys
+        ) {
+            dropComposingForSelectionEdit(ic)
+        }
         if (composing.isNotEmpty()) {
             // A correction re-armed as the composing word and backspaced is
             // being deleted all the same; the buffer path just never reaches
@@ -22031,7 +22041,7 @@ open class WMKeyboardService : InputMethodService() {
         // onUpdateSelection.
         var beforeText: CharSequence? = null
         if ((canResume || phoneticCaret) && newSelStart >= 0) {
-            val before = ic.getTextBeforeCursor(64, 0)
+            val before = ic.getTextBeforeCursor(RESUME_LOOKBEHIND, 0)
             beforeText = before
             // Enough to carry the rest of the word the caret may be sitting
             // inside; the resume test below only ever looks at the first
@@ -22050,7 +22060,10 @@ open class WMKeyboardService : InputMethodService() {
             // A digit between letters stays in the word where typing it would
             // have been read as a number-row slip, so `hel9o` comes back whole.
             val slipDigits = digitSlipsOn(state.settings) && state.correctsWords
+            // A run that fills the whole read is longer than any word, and
+            // only its last stretch would be armed ([outrunsRead]).
             val word = resumableWordAt(before, after.takeUnless { typingInFront }, slipDigits)
+                ?.takeUnless { before != null && outrunsRead(it, before) }
             if (word != null && before != null) {
                 // Mark the existing word as composing without disturbing it,
                 // then mirror it into the buffer so a keystroke extends it
@@ -22115,7 +22128,8 @@ open class WMKeyboardService : InputMethodService() {
             // moved past, a spelling the composer cannot read back. Read-only
             // too, with nothing ahead of the caret, so `word| to` still puts
             // the word on the strip instead of predicting past it (#413).
-            val touching = caretWordAt(before, after, slipDigits).takeUnless { typingInFront }
+            val touching = caretWordAt(before, after, slipDigits)
+                .takeUnless { typingInFront || (before != null && it != null && outrunsRead(it.first, before)) }
                 ?: word?.let { caretPart(state, it) to "" }
             if (touching != null) {
                 val (head, tail) = touching

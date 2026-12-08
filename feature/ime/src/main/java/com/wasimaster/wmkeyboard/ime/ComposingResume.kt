@@ -81,6 +81,25 @@ internal fun carriedRomanWord(word: String): String? {
 }
 
 /**
+ * How much of the text behind the caret is read to find the word it sits at
+ * or in. A run of word characters that fills all of it ([outrunsRead]) is
+ * longer than any word: a token, a code, a key held down.
+ */
+internal const val RESUME_LOOKBEHIND = 64
+
+/**
+ * Whether [run], read off the end of [before], may go on past the start of
+ * what was read: [before] came back as long as the [asked] read and [run]
+ * covers the whole of it. Such a run is a slice of something longer, not a
+ * word. Armed as the composing region, a slice of `sbsbsbsb…` held down with
+ * Backspace was rewritten whole on every repeat, and a web editor that let go
+ * of the region in between got the slice typed in again, so deleted text came
+ * back.
+ */
+internal fun outrunsRead(run: CharSequence, before: CharSequence, asked: Int = RESUME_LOOKBEHIND): Boolean =
+    before.length >= asked && run.length >= before.length
+
+/**
  * How long a word may be and still carry across a language switch. A run of
  * letters longer than this behind the caret is not a word someone is in the
  * middle of typing — it is a URL, a token, or an editor that handed back more
