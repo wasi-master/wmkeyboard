@@ -784,7 +784,7 @@ internal fun EmojiSearchPanel(
                 }
             }
         }
-        switch.row?.let { SearchSwitchRow(state, it, panel, onClose) }
+        switch.row?.let { SearchSwitchRow(state, it, panel, onClose, switch.gridWeight) }
     }
 }
 

@@ -772,7 +772,7 @@ internal fun KaomojiTypingPanel(
                 else -> KaomojiRenameBody(ui, act, entry.text)
             }
         }
-        switch.row?.let { SearchSwitchRow(state, it, panel, onClose) }
+        switch.row?.let { SearchSwitchRow(state, it, panel, onClose, switch.gridWeight) }
     }
 }
 

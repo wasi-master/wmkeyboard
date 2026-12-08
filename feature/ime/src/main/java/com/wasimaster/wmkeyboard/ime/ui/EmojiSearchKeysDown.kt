@@ -17,6 +17,7 @@ import com.wasimaster.wmkeyboard.core.layout.KeyAction
 import com.wasimaster.wmkeyboard.core.layout.PanelFieldKind
 import com.wasimaster.wmkeyboard.core.layout.PanelKind
 import com.wasimaster.wmkeyboard.core.layout.PanelLayoutSpec
+import com.wasimaster.wmkeyboard.core.layout.gridWeightOf
 import com.wasimaster.wmkeyboard.core.layout.rowScaledKeyHeight
 import com.wasimaster.wmkeyboard.core.settings.KeyboardSettings
 import com.wasimaster.wmkeyboard.core.settings.MediaPanelExtraHeightRange
@@ -41,6 +42,12 @@ internal data class SearchSwitch(
     val row: PanelLayoutSpec? = null,
     /** Beside the search box, where that row can't be drawn alone. */
     val pill: Boolean = false,
+    /**
+     * How wide [row] is laid out, in key units: the width of the panel it was
+     * taken from. A switch seven keys wide under ten-key rows stays seven of
+     * ten here too, rather than filling the row alone (#1730).
+     */
+    val gridWeight: Float? = null,
 )
 
 /**
@@ -55,6 +62,7 @@ internal fun searchSwitch(emoji: PanelLayoutSpec, settings: KeyboardSettings): S
     val grid = media.grid
     return SearchSwitch(
         row = media.copy(grid = grid.copy(rows = grid.rows.takeLast(1), rowHeights = grid.rowHeights?.takeLast(1))),
+        gridWeight = gridWeightOf(grid.rows).takeIf { it > 0f },
     )
 }
 
@@ -72,6 +80,7 @@ internal fun SearchSwitchRow(
     row: PanelLayoutSpec,
     callbacks: PanelLayoutCallbacks,
     onClose: () -> Unit,
+    gridWeight: Float? = null,
 ) {
     val settings = state.settings
     val height = rowScaledKeyHeight(settings.keyHeightDp, row.grid.rowHeights?.firstOrNull()).dp +
@@ -81,6 +90,7 @@ internal fun SearchSwitchRow(
         fields = { kind -> if (kind == PanelFieldKind.MEDIA_TABS) MediaTabsField(state, callbacks.onPanelChange) },
         modifier = Modifier.fillMaxWidth().height(height),
         layerPeek = false,
+        gridWeight = gridWeight,
     )
 }
 

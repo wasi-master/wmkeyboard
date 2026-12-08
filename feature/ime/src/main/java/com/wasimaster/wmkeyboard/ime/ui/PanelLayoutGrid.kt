@@ -95,6 +95,12 @@ internal fun PanelLayoutGrid(
      * layer would be drawn into that row's height.
      */
     layerPeek: Boolean = true,
+    /**
+     * The grid's width in key units, for a grid cut out of a larger one: the
+     * emoji search's switch row (#1730), which is as wide as that panel's
+     * widest rows and not as its own. Null reads it from the rows.
+     */
+    gridWeight: Float? = null,
 ) {
     // The panel's own flick arms, over the setting (#588): the Numpad is a panel.
     val settings = remember(state.settings, spec.grid.flickHints, spec.grid.shiftCornerHintMode) {
@@ -217,6 +223,7 @@ internal fun PanelLayoutGrid(
                 alpha = if (!motion) (if (peek.mode != null) 0f else 1f) else 1f - cover.value
                 compositingStrategy = CompositingStrategy.ModulateAlpha
             },
+            weightOverride = gridWeight,
         )
         if (peekSpec != null) {
             // A typing layer, whatever panel it is drawn over.
@@ -266,13 +273,15 @@ private fun PanelKeyGrid(
     page: KeyPage,
     collapsedFields: Set<PanelFieldKind> = emptySet(),
     modifier: Modifier = Modifier,
+    /** [PanelLayoutGrid]'s `gridWeight`. */
+    weightOverride: Float? = null,
 ) {
     val settings = state.settings
     val kb = LocalKbTheme.current
     val palette = remember(kb) { kb.keyPalette() }
     val rows = spec.grid.rows
     if (rows.isEmpty()) return
-    val gridWeight = gridWeightOf(rows).takeIf { it > 0f } ?: 10f
+    val gridWeight = weightOverride?.takeIf { it > 0f } ?: gridWeightOf(rows).takeIf { it > 0f } ?: 10f
     // The grid's own label size, over the layout-wide one, exactly as a typing
     // layer's is resolved.
     val fontScale = LayoutAppearance(
