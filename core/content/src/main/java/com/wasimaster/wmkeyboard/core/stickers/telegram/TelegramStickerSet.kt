@@ -8,6 +8,7 @@ import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.longOrNull
 
 /** What a Telegram sticker is made of, which decides how it is read. */
 enum class TelegramStickerFormat {
@@ -146,6 +147,16 @@ data class TelegramStickerSet(
 
         private fun JsonObject.flag(key: String): Boolean =
             runCatching { this[key]?.jsonPrimitive?.booleanOrNull }.getOrNull() ?: false
+
+        /**
+         * How many seconds a 429 answer asks the bot to wait, from its
+         * `parameters.retry_after`, or null when it names none.
+         */
+        fun retryAfterSeconds(body: String?): Long? = body?.let {
+            runCatching { JSON.parseToJsonElement(it) }.getOrNull()?.objectOrNull()
+                ?.get("parameters")?.objectOrNull()
+                ?.let { p -> runCatching { p["retry_after"]?.jsonPrimitive?.longOrNull }.getOrNull() }
+        }?.takeIf { it >= 0 }
 
         /** The Bot API's own error code in an `ok: false` answer, or null. */
         fun errorCode(body: String?): Int? = body?.let {

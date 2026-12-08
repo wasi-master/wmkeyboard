@@ -57,6 +57,17 @@ class TelegramStickerSetTest {
     }
 
     @Test
+    fun `a 429 answer says how long to wait`() {
+        val body = """{"ok":false,"error_code":429,"description":"Too Many Requests: retry after 35",""" +
+            """"parameters":{"retry_after":35}}"""
+        assertEquals(35L, TelegramStickerSet.retryAfterSeconds(body))
+        assertNull(TelegramStickerSet.retryAfterSeconds("""{"ok":false,"error_code":429}"""))
+        assertNull(TelegramStickerSet.retryAfterSeconds("""{"parameters":{"retry_after":-1}}"""))
+        assertNull(TelegramStickerSet.retryAfterSeconds("Too Many Requests"))
+        assertNull(TelegramStickerSet.retryAfterSeconds(null))
+    }
+
+    @Test
     fun `a file path stays under the bot's file root`() {
         assertEquals(
             "stickers/file_12.webp",

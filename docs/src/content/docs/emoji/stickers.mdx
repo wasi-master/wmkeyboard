@@ -231,6 +231,8 @@ Telegram has three kinds of sticker, and each becomes one you can send in every 
 
 Turning animated and video stickers into WebP is the slow part of adding a set, and the "Adding N of M" half of the progress row counts it. A sticker that cannot be converted is kept as its first frame, and the result says how many that happened to. Like animated Signal stickers, the result goes to WhatsApp as a real animated sticker and to other apps as a GIF.
 
+Telegram lets a bot fetch only so many files in a row, and a big set can run into that limit partway through. When Telegram asks for a pause, every download waits as long as it says and then carries on, so the progress row may sit still for a minute. A download that drops or times out is tried again too, up to six times. A sticker that still can't be downloaded after that is left out, and the result names it as one that could not be downloaded rather than one whose image is missing. While a pause is under way, preview cells that haven't loaded yet stay empty instead of asking again.
+
 The requests go to Telegram's Bot API, `api.telegram.org`, and carry your bot token and the name of the set. While [Data saver](/privacy/data-saver/) is on, the preview asks before its first request.
 
 ### Emotic reaction images

@@ -139,6 +139,10 @@
     <!-- %1$s is the name of the sticker, as the pack file spells it. -->
     <string name="core_content_sticker_repair_image_missing">The app dropped \"<xliff:g id="sticker" example="happy">%1$s</xliff:g>\". Its image is missing.</string>
 
+    <!-- %1$s is the name of the sticker. Said of a sticker in an online set
+         whose download still failed after the app tried it several times. -->
+    <string name="core_content_sticker_repair_not_downloaded">The app dropped \"<xliff:g id="sticker" example="happy">%1$s</xliff:g>\". It could not be downloaded.</string>
+
     <!-- %1$s is the name of the sticker, as the pack file spells it. -->
     <string name="core_content_sticker_repair_image_unreadable">The app dropped \"<xliff:g id="sticker" example="happy">%1$s</xliff:g>\". The app cannot read its image.</string>
 
