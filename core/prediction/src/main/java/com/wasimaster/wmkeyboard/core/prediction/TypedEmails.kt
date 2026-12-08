@@ -15,7 +15,11 @@ import java.io.File
  * from a field that declared itself an email field, never from ordinary text.
  *
  * Ranked by how often an address was used, then how recently, and capped at
- * [MAX_ADDRESSES] with the least recently used falling off.
+ * [MAX_ADDRESSES] with the least recently used falling off. A use is one
+ * visit to a field: the same address left again within [REUSE_GAP_MS] (the
+ * keyboard hidden and shown over the one field, an app restarting its input)
+ * only freshens it, or the first address ever typed counted every hide and
+ * outranked everything typed after it for good.
  *
  * Personal-store contract: nullable file for a locked device, dirty-flag save
  * on dismissal, [reload] for the Storage screen's delete.
@@ -50,13 +54,30 @@ class TypedEmails(private val storageFile: File? = null) {
     fun record(raw: String, now: Long = System.currentTimeMillis()): Boolean {
         val address = normalize(raw) ?: return false
         val old = entries.remove(address)
-        entries[address] = Entry(address, (old?.uses ?: 0) + 1, now)
+        val counted = old == null || now - old.lastUsed >= REUSE_GAP_MS
+        entries[address] = Entry(address, (old?.uses ?: 0) + if (counted) 1 else 0, now)
         while (entries.size > MAX_ADDRESSES) {
             val stalest = entries.values.minByOrNull { it.lastUsed } ?: break
             entries.remove(stalest.address)
         }
         dirty = true
         return true
+    }
+
+    /**
+     * Counts every address in a field's whole [text]: one address, or a
+     * recipients field's list of them split at commas, semicolons and spaces
+     * ("a@x.com, b@y.org"), which [record] alone turns down as a whole.
+     * Returns whether any was an address.
+     */
+    @Synchronized
+    fun recordField(text: String, now: Long = System.currentTimeMillis()): Boolean {
+        if (record(text, now)) return true
+        var any = false
+        for (part in text.split(',', ';', ' ', '\n', '\t')) {
+            if (record(part.trim().removePrefix("<").removeSuffix(">"), now)) any = true
+        }
+        return any
     }
 
     /** The addresses starting with [prefix] (any case), best first; every one for an empty prefix. */
@@ -119,6 +140,9 @@ class TypedEmails(private val storageFile: File? = null) {
     companion object {
         /** More than anyone signs in with; few enough that a scan is free. */
         const val MAX_ADDRESSES = 50
+
+        /** How long after a use the same address counts as the same visit. See [record]. */
+        const val REUSE_GAP_MS = 10 * 60 * 1000L
 
         /** [raw] trimmed and lowercased when it is plausibly an address, else null. */
         fun normalize(raw: String): String? {

@@ -11092,6 +11092,14 @@ open class WMKeyboardService : InputMethodService() {
 
     override fun onStartInput(attribute: EditorInfo?, restarting: Boolean) {
         super.onStartInput(attribute, restarting)
+        // The email field being left, when onFinishInputView never ran for
+        // it (Telegram: only the first address ever typed was offered). A
+        // web page or a Compose screen moves between its fields by
+        // restarting input on one view, which ends no input view, and a
+        // hardware keyboard never shows one; the address was then dropped
+        // as the next field took over. Before the field kind below changes.
+        // A restart onto an email field is the same field again, kept.
+        if (!restarting || attribute.fieldKind() != FieldKind.EMAIL) rememberTypedEmail(readLive = false)
         // Before this field reads anything: a keyboard still in its locked
         // state on an unlocked phone missed ACTION_USER_UNLOCKED.
         catchUpUnlock()
@@ -34691,7 +34699,7 @@ open class WMKeyboardService : InputMethodService() {
      * as it was finally written; [TypedEmails.record] drops anything that is
      * not a complete address.
      */
-    private fun rememberTypedEmail() {
+    private fun rememberTypedEmail(readLive: Boolean = true) {
         val seen = emailFieldText
         emailFieldText = null
         if (!remembersTypedEmail(_uiState.value)) return
@@ -34699,8 +34707,10 @@ open class WMKeyboardService : InputMethodService() {
         // a picked account) with no edit of ours after it. A field left for
         // the next one has already lost its connection, and that read comes
         // back empty: then the copy kept while typing is the field's text.
-        val live = currentInputConnection?.let(::emailFieldTextOf)
-        typedEmails.record(live?.takeIf { it.isNotBlank() } ?: seen ?: return)
+        // From onStartInput the connection is already the next field's, so
+        // only the copy counts there.
+        val live = if (readLive) currentInputConnection?.let(::emailFieldTextOf) else null
+        typedEmails.recordField(live?.takeIf { it.isNotBlank() } ?: seen ?: return)
     }
 
     /**
