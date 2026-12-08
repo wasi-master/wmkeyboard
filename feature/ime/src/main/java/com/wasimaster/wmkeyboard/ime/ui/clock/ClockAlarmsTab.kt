@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.sp
 import com.wasimaster.wmkeyboard.app.ChannelFeatures
 import com.wasimaster.wmkeyboard.core.clock.Alarm
 import com.wasimaster.wmkeyboard.core.clock.AlarmMath
+import com.wasimaster.wmkeyboard.core.clock.ClockActions
 import com.wasimaster.wmkeyboard.core.clock.ClockConfig
 import com.wasimaster.wmkeyboard.core.clock.ClockFormats
 import com.wasimaster.wmkeyboard.core.clock.LocalDay
@@ -125,6 +126,28 @@ internal fun AlarmsTab(state: KeyboardUiState, ui: ClockUi, act: (ClockAction) -
                     item(key = "notify") {
                         Banner(stringResource(R.string.ime_clock_notifications_banner), stringResource(R.string.ime_clock_open_app)) {
                             act(ClockAction.OpenApp)
+                        }
+                    }
+                }
+                // Alarms that share a label switch on and off together (#1732):
+                // a chip per label, lit while all of its alarms are on.
+                val groups = ClockActions.labelGroups(alarms)
+                if (groups.isNotEmpty()) {
+                    item(key = "groups") {
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            groups.forEach { (label, members) ->
+                                val on = members.count { it.enabled }
+                                ToolPanelChip(
+                                    stringResource(R.string.ime_clock_group_chip, label, on, members.size),
+                                    selected = on == members.size,
+                                ) { act(ClockAction.ToggleLabel(label, on < members.size)) }
+                            }
                         }
                     }
                 }
