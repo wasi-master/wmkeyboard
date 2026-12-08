@@ -186,6 +186,9 @@
     <string name="offline_import_whisper_custom_ready">Your own voice model %1$s is ready. Choose it for a language under Model per language</string>
     <!-- Whistle is the name of a voice model and is not translated. -->
     <string name="offline_import_whistle_ready">The Whistle voice model is ready</string>
+    <!-- #1748: a Whistle fine-tune the user imported, such as a Hinglish one. -->
+    <string name="offline_import_whistle_custom_ready">Your own Whistle model is ready. Dictation with Whistle uses it from now on</string>
+    <string name="offline_import_whistle_not_model">Not a Whistle model: a Cactus .cact model file starts differently</string>
     <string name="offline_import_context_model_done">Context model for %1$s is ready</string>
     <string name="offline_import_xlit_subtitle">The model\'s three files, fetched on another device</string>
     <string name="offline_import_xlit_ready">Transliteration model is ready</string>

@@ -57,6 +57,9 @@ object WhistleEngine {
 
     private var loadedModel: File? = null
 
+    /** [loadedModel]'s time stamp when it was read: an imported model replaced under the same name loads again. */
+    private var loadedStamp = 0L
+
     /**
      * Loads [modelFile] if it is not the one already loaded. Called while the
      * phrase is still being said, so the first clip does not wait for it.
@@ -64,17 +67,28 @@ object WhistleEngine {
     fun warm(modelFile: File) = synchronized(lock) {
         check(available) { "Whistle is not available on this device" }
         val canonical = modelFile.canonicalFile
-        if (loadedModel == canonical) return@synchronized
-        require(WhistleModelStore.hasValidChecksum(canonical)) { "The Whistle model is damaged. Download it again." }
+        val stamp = canonical.lastModified()
+        if (loadedModel == canonical && loadedStamp == stamp && stamp != 0L) return@synchronized
+        require(WhistleModelStore.isUsable(canonical)) {
+            if (WhistleModelStore.isCustom(canonical)) "The imported Whistle model is not a Whistle model."
+            else "The Whistle model is damaged. Download it again."
+        }
+        // The library lets go of the old model before it reads the new one, so
+        // a load that fails leaves none: the next phrase must load again.
+        loadedModel = null
         nativeLoad(canonical.readBytes())?.let { throw IllegalStateException(it) }
         loadedModel = canonical
+        loadedStamp = stamp
     }
 
     /**
      * [pcm] (16 kHz mono, in [-1, 1], at most 30 s) as text. [language] is a
      * keyboard language id; null, or one Whistle does not know, lets the model
-     * detect it among its seven. [keywords] bias recognition towards the user's
-     * own words. Blocking; call off the main thread.
+     * detect it among its seven. An imported model ([WhistleModelStore.isCustom])
+     * is told English instead (#1748): the fine-tunes, such as the Hinglish
+     * one, keep the base model's language tokens and are trained under `en`.
+     * [keywords] bias recognition towards the user's own words. Blocking;
+     * call off the main thread.
      */
     fun transcribe(
         modelFile: File,
@@ -85,7 +99,9 @@ object WhistleEngine {
         warm(modelFile)
         val clip = if (pcm.size > WhistleLanguages.MAX_SAMPLES) pcm.copyOf(WhistleLanguages.MAX_SAMPLES) else pcm
         val bias = keywords.map(String::trim).filter(String::isNotEmpty).joinToString("\n").ifEmpty { null }
-        val response = nativeTranscribe(clip, language?.let(WhistleLanguages::codeFor), bias)
+        val code = language?.let(WhistleLanguages::codeFor)
+            ?: WhistleLanguages.ENGLISH.takeIf { WhistleModelStore.isCustom(modelFile) }
+        val response = nativeTranscribe(clip, code, bias)
         val json = Json.parseToJsonElement(response).jsonObject
         json["error"]?.let { throw IllegalStateException(it.jsonPrimitive.content) }
         json["text"]?.jsonPrimitive?.content.orEmpty()
@@ -99,6 +115,9 @@ object WhistleEngine {
 /** The languages Whistle transcribes, and the keyboard language ids that map to them. */
 object WhistleLanguages {
     val codes: Set<String> = setOf("en", "de", "fr", "es", "it", "nl", "pl")
+
+    /** What an imported model is told a language it has no token for is (#1748). */
+    const val ENGLISH: String = "en"
 
     /** 30 seconds at 16 kHz: the longest clip the engine takes. */
     const val MAX_SAMPLES: Int = 16_000 * 30

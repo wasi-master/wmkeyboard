@@ -439,7 +439,13 @@ internal fun rememberProviderFacts(kinds: Set<String>, settings: LiveSettings): 
     if (ProviderTypes.WHISTLE.id in kinds) {
         val status by WhistleModelDownloadManager.status.collectAsState()
         LaunchedEffect(Unit) { withContext(Dispatchers.IO) { WhistleModelDownloadManager.refresh(filesDir) } }
-        facts[ProviderTypes.WHISTLE.id] = whistleFacts(status, WhistleModelStore.MODEL_BYTES)
+        // A model of the user's own (#1748) is the one dictation uses, named by its file.
+        val custom = remember(status) {
+            WhistleModelStore.customFile(filesDir).takeIf { it.isFile }
+                ?.let { (WhistleModelStore.customName(filesDir) ?: it.name) to it.length() }
+        }
+        facts[ProviderTypes.WHISTLE.id] = custom?.let { (name, bytes) -> ProviderFacts.Model(name, bytes, ModelState.Ready) }
+            ?: whistleFacts(status, WhistleModelStore.MODEL_BYTES)
     }
     val etKinds = kinds.mapNotNull(EtEngine::byId)
     if (etKinds.isNotEmpty()) {

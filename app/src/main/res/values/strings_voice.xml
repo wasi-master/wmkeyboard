@@ -350,6 +350,8 @@
     <!-- %1$s is the download size, for example "16.9 MB". -->
     <string name="voice_whistle_model_missing">Not downloaded · %1$s</string>
     <string name="voice_whistle_model_ready">Ready. No audio leaves your phone</string>
+    <!-- #1748: the row of a Whistle model the user imported. -->
+    <string name="voice_whistle_custom_subtitle">Imported. Whistle uses this model in place of its own, in every language, and hears a language it has no name for as English. Delete it to go back</string>
 
     <!-- ================================================================== -->
     <!-- The Offline Asr4All models (#289). Asr4All is a name.              -->

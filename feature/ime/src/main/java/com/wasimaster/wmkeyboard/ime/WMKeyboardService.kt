@@ -874,7 +874,6 @@ import com.wasimaster.wmkeyboard.core.voice.vad.VoiceVad
 import com.wasimaster.wmkeyboard.core.voice.vosk.VoskEngine
 import com.wasimaster.wmkeyboard.core.voice.vosk.VoskNative
 import com.wasimaster.wmkeyboard.core.voice.whistle.WhistleEngine
-import com.wasimaster.wmkeyboard.core.voice.whistle.WhistleLanguages
 import com.wasimaster.wmkeyboard.core.voice.whistle.WhistleModelStore
 import com.wasimaster.wmkeyboard.core.voice.whisper.WhisperScript
 import com.wasimaster.wmkeyboard.core.voice.whisper.WhisperStore
@@ -44984,7 +44983,7 @@ open class WMKeyboardService : InputMethodService() {
      * Play before its part has arrived; whisper.cpp is always in the app).
      */
     private fun fallbackOnDeviceVoice(): OnDeviceVoice? {
-        if (whistleCoversVoice() && WhistleModelStore.isDownloaded(filesDir)) return OnDeviceVoice.Whistle
+        if (whistleCoversVoice() && WhistleModelStore.isReady(filesDir)) return OnDeviceVoice.Whistle
         for (engine in EtEngine.entries) {
             if (etCoversVoice(engine)) {
                 EtStore.active(filesDir, engine, voiceLanguageIds())?.let { return OnDeviceVoice.Et(it) }
@@ -45003,10 +45002,11 @@ open class WMKeyboardService : InputMethodService() {
     /**
      * Whistle can run here and knows every language the dictation listens for
      * (#548). It takes one language or detects among its own seven, so a
-     * dictation in several (#416) is Whistle's only when all of them are.
+     * dictation in several (#416) is Whistle's only when all of them are. An
+     * imported model takes any (#1748).
      */
     private fun whistleCoversVoice(): Boolean =
-        WhistleEngine.shipped && voiceLanguageIds().all(WhistleLanguages::supports)
+        WhistleEngine.shipped && voiceLanguageIds().all { WhistleModelStore.covers(filesDir, it) }
 
     /** [engine] can run here and transcribes every language the dictation listens for. */
     private fun etCoversVoice(engine: EtEngine): Boolean =
@@ -45194,7 +45194,7 @@ open class WMKeyboardService : InputMethodService() {
      */
     private fun transcribeWithWhistle(pcm: FloatArray, languages: List<String>, keywords: List<String>): String =
         WhistleEngine.transcribe(
-            WhistleModelStore.modelFile(filesDir),
+            WhistleModelStore.activeFile(filesDir),
             pcm,
             language = languages.singleOrNull(),
             keywords = keywords,
@@ -45340,7 +45340,7 @@ open class WMKeyboardService : InputMethodService() {
                     )?.let { OnDeviceVoice.Whisper(it) }
             }
             "whistle" -> OnDeviceVoice.Whistle.takeIf {
-                whistleCoversVoice() && WhistleModelStore.isDownloaded(filesDir)
+                whistleCoversVoice() && WhistleModelStore.isReady(filesDir)
             }
             else -> EtEngine.byId(choice.engine)
                 ?.takeIf(::etCoversVoice)
@@ -45521,7 +45521,7 @@ open class WMKeyboardService : InputMethodService() {
             }
             // A damaged file throws here; transcribing says so properly.
             OnDeviceVoice.Whistle -> serviceScope.launch(Dispatchers.Default) {
-                runCatching { WhistleEngine.warm(WhistleModelStore.modelFile(filesDir)) }
+                runCatching { WhistleEngine.warm(WhistleModelStore.activeFile(filesDir)) }
             }
             is OnDeviceVoice.Et -> if (liveEngine(model.model.engine)) {
                 startAsr4AllStream(model.model, recorder, generation)

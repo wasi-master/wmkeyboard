@@ -43,6 +43,13 @@ internal fun WhistleModelManager(settings: LiveSettings) {
     val context = LocalContext.current
     val filesDir = context.filesDir
     val status by WhistleModelDownloadManager.status.collectAsState()
+    // A model of the user's own (#1748), named by the file it came in.
+    fun readCustom(): String? = if (WhistleModelStore.hasCustom(filesDir)) {
+        WhistleModelStore.customName(filesDir) ?: WhistleModelStore.CUSTOM_FILE_NAME
+    } else {
+        null
+    }
+    var custom by remember { mutableStateOf(readCustom()) }
     var meteredAsk by remember { mutableStateOf(false) }
     var meteredBlocked by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { WhistleModelDownloadManager.refresh(filesDir) }
@@ -67,8 +74,30 @@ internal fun WhistleModelManager(settings: LiveSettings) {
             OfflineImportRow(
                 subtitle = stringResource(R.string.offline_import_whistle_subtitle),
                 links = listOf(OfflineLink(title, WhistleModelStore.MODEL_URL)),
-                onImported = { WhistleModelDownloadManager.refresh(filesDir) },
+                onImported = {
+                    WhistleModelDownloadManager.refresh(filesDir)
+                    custom = readCustom()
+                },
             )
+        }
+        custom?.let { name ->
+            item {
+                val deleteDesc = stringResource(R.string.models_delete_model_desc, name)
+                fun deleteCustom() {
+                    WhistleModelStore.deleteCustom(filesDir)
+                    custom = readCustom()
+                }
+                WmRow(
+                    title = name,
+                    subtitle = stringResource(R.string.voice_whistle_custom_subtitle),
+                    swipeActions = listOf(deleteSwipeAction(deleteDesc) { deleteCustom() }),
+                    trailing = {
+                        IconButton(onClick = { deleteCustom() }) {
+                            Icon(Icons.Outlined.Delete, contentDescription = deleteDesc)
+                        }
+                    },
+                )
+            }
         }
         item {
             Column(modifier = Modifier.fillMaxWidth()) {

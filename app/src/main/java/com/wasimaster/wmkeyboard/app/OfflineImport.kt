@@ -147,6 +147,9 @@ object OfflineImport {
     /** What marks a zip as RIME schemas: librime's schema file name. */
     private const val RIME_SCHEMA_SUFFIX = ".schema.yaml"
 
+    /** A Cactus model file: Whistle's own, or a fine-tune of it (#1748). */
+    private const val WHISTLE_EXTENSION = "cact"
+
     /** Names inside a language pack that are not for this app, and are passed over without comment. */
     private val IGNORED = listOf(
         Regex("""(?i)^(readme|license|licence|notice|copying)([._-].*)?$"""),
@@ -236,7 +239,8 @@ object OfflineImport {
         val model = (size > 0 && WhisperDownloadManager.recognises(leaf, size)) ||
             // A whisper.cpp model of the user's own (#1224), by the name they come under.
             (WhisperCatalog.cppAvailable && leaf.startsWith("ggml", ignoreCase = true) && extension == "bin") ||
-            leaf == WhistleModelStore.MODEL_FILE_NAME || leaf == CutoutModel.FILE_NAME ||
+            // Whistle's model, or a fine-tune of it of the user's own (#1748).
+            leaf == WhistleModelStore.MODEL_FILE_NAME || extension == WHISTLE_EXTENSION || leaf == CutoutModel.FILE_NAME ||
             PaddleOcrModel.partOf(leaf) != null || OcrPacks.packOf(leaf) != null || InkOcrModels.partOf(leaf) != null ||
             IndicXlitModels.partOf(leaf) != null || FutoSwipe.sizeMatches(size) ||
             ModelFormat.entries.any { it.extension == extension } ||
@@ -715,13 +719,21 @@ object OfflineImport {
                 }
             }
         }
-        if (name == WhistleModelStore.MODEL_FILE_NAME) {
+        // Whistle's own model by its checksum, else any Cactus model file as
+        // the user's own (#1748): a fine-tune such as the Hinglish one, which
+        // may well be named whistle.cact too.
+        if (name == WhistleModelStore.MODEL_FILE_NAME || name.substringAfterLast('.', "").lowercase() == WHISTLE_EXTENSION) {
             return attempt(name, busy = WhistleModelDownloadManager.isBusy) {
-                if (WhistleModelStore.install(filesDir, file)) {
-                    WhistleModelDownloadManager.refresh(filesDir)
-                    Outcome(name, true, R.string.offline_import_whistle_ready)
-                } else {
-                    Outcome(name, false, R.string.offline_import_mismatch)
+                when {
+                    WhistleModelStore.install(filesDir, file) -> {
+                        WhistleModelDownloadManager.refresh(filesDir)
+                        Outcome(name, true, R.string.offline_import_whistle_ready)
+                    }
+                    WhistleModelStore.installCustom(filesDir, file, name) -> {
+                        WhistleModelDownloadManager.refresh(filesDir)
+                        Outcome(name, true, R.string.offline_import_whistle_custom_ready)
+                    }
+                    else -> Outcome(name, false, R.string.offline_import_whistle_not_model)
                 }
             }
         }

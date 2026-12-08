@@ -53,14 +53,18 @@ object VoiceChoices {
         geminiConfigured: Boolean = false,
     ): List<VoiceChoice> = forLanguage(
         languageId = languageId,
-        whistleReady = WhistleEngine.shipped && WhistleModelStore.isDownloaded(filesDir),
+        whistleReady = WhistleEngine.shipped && WhistleModelStore.isReady(filesDir),
         whisperModels = if (whisperEnabled) WhisperStore.downloadedModels(filesDir) else emptyList(),
         etModels = EtEngine.entries.filter { it.runtimeShipped }.flatMap { EtStore.downloaded(filesDir, it) },
         serverConfigured = serverConfigured,
         geminiConfigured = geminiConfigured,
+        whistleAnyLanguage = WhistleModelStore.hasCustom(filesDir),
     )
 
-    /** [choices] over an already-known set of downloads. */
+    /**
+     * [choices] over an already-known set of downloads. [whistleAnyLanguage]:
+     * an imported Whistle model takes every language (#1748).
+     */
     fun forLanguage(
         languageId: String,
         whistleReady: Boolean,
@@ -68,9 +72,10 @@ object VoiceChoices {
         etModels: List<EtModel>,
         serverConfigured: Boolean,
         geminiConfigured: Boolean = false,
+        whistleAnyLanguage: Boolean = false,
     ): List<VoiceChoice> = buildList {
         add(VoiceChoice(SYSTEM))
-        if (whistleReady && WhistleLanguages.supports(languageId)) add(VoiceChoice(WHISTLE))
+        if (whistleReady && (whistleAnyLanguage || WhistleLanguages.supports(languageId))) add(VoiceChoice(WHISTLE))
         val code = WhisperLanguages.codeForLanguage(languageId)
         if (code != null) {
             whisperModels.filter { it.covers(code) }

@@ -68,7 +68,13 @@ With the [transcription server](/tools/transcription-server/) as your engine and
 
 The model is kept in the keyboard's private storage and listed under **Storage > Voice models** beside any Whisper models, where it can be deleted too.
 
-A phone that cannot download it can import it: fetch [`whistle.cact`](https://huggingface.co/Cactus-Compute/whistle/resolve/b358ddadd89b7a713b5aa131f23032d3cca1b251/whistle.cact) on any device and import it like any other file (see [Using it without internet](/privacy/offline/#voice-models)). The download and the import both check the file's SHA-256 before it is used, so only that exact file is accepted.
+A phone that cannot download it can import it: fetch [`whistle.cact`](https://huggingface.co/Cactus-Compute/whistle/resolve/b358ddadd89b7a713b5aa131f23032d3cca1b251/whistle.cact) on any device and import it like any other file (see [Using it without internet](/privacy/offline/#voice-models)). The download and the import both check the file's SHA-256 before it is used, so that file is only taken as Whistle's own model when it is the exact one.
+
+## A model of your own
+
+Fine-tunes of Whistle, such as a [Hinglish one](https://huggingface.co/abhishekgautamm/whistle-hinglish) for Hindi and English mixed and written in Latin letters, come as `.cact` files in the same format. Import one the same way, with **Import** in the **Whistle model** group (see [Voice models](/privacy/offline/#voice-models)): any `.cact` file that is not Whistle's own model, whatever it is named, becomes your model, and a file that is not a Cactus model at all is turned down with a message saying so. Only one is kept; importing another replaces it.
+
+While it is there, Whistle uses it instead of its own model, and it shows as a row of its own in the **Whistle model** group, with a button to delete it and go back. Since nothing in the file says which languages it was trained on, Whistle then takes a dictation in any language, so put it where you want it on the **Recognition engine** list, or pick engines per language under **Engine for each language**. A language among Whistle's seven is named to the model as usual, and any other is named as English, which is how the Hinglish model expects to be used.
 
 ## Privacy and credits
 
