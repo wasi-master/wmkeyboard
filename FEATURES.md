@@ -454,7 +454,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Detour test — Travel must stay within 1.6× the direct key-to-key distance, so a real word drawn between the same two keys still decodes as the word
     - Takes the glide's own space back — The possessive lands inside it, and backspace still removes stem and ending in one press
     - Learned — The possessive enters the personal dictionary, so the next one is glidable in a single stroke
-  - Mid-stroke ambiguity picker `RARE` — Hold still (350 ms by default, 150–1000) while the decode is a close call and the top 2–5 words appear above the fingertip; slide onto one and lift
+  - Mid-stroke ambiguity picker `RARE` — Hold still (350 ms by default, 150–5000) while the decode is a close call and the top 2–5 words appear above the fingertip; slide onto one and lift
     - Frozen stroke — The picker's words are the words that commit: nothing after the open feeds the decoder, so a pick is never dropped (#96)
     - Timer-driven — The dwell fires from a timer, not the next touch report, so a finger held genuinely still (which sends no events) still opens it
     - Drift-proof stillness — Measured against where the finger stopped, not the last sample, so slow drift never counts as a hold

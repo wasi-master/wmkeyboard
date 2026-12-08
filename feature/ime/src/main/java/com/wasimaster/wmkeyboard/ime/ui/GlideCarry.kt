@@ -227,12 +227,17 @@ internal class GlideCarry {
 
         private const val MIN_PAUSE_MS = 100L
 
+        /** The longest the stop gets: half the hold's old 1 s ceiling (#1724). */
+        private const val MAX_PAUSE_MS = 500L
+
         /**
          * How long to stop on the next word's first letter: half the picker's
          * own hold, so one slider sets both, and never so short that a finger
-         * slowing into a turn has stopped.
+         * slowing into a turn has stopped. Nor longer than [MAX_PAUSE_MS]: a
+         * hold set long so a slow word is never interrupted is no reason to
+         * stand on a letter for seconds.
          */
-        fun pauseMs(dwellMs: Long): Long = maxOf(MIN_PAUSE_MS, dwellMs / 2)
+        fun pauseMs(dwellMs: Long): Long = (dwellMs / 2).coerceIn(MIN_PAUSE_MS, MAX_PAUSE_MS)
     }
 }
 

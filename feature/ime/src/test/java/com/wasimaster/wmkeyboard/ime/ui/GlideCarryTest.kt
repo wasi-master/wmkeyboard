@@ -325,6 +325,7 @@ class GlideCarryTest {
         assertEquals(175L, GlideCarry.pauseMs(350))
         assertEquals(500L, GlideCarry.pauseMs(1_000))
         assertEquals(100L, GlideCarry.pauseMs(150))
+        assertEquals(500L, GlideCarry.pauseMs(5_000))
     }
 
     // ---- a second picker, and the next touch ----

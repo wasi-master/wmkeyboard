@@ -10476,8 +10476,12 @@ val EmojiGridEmojiSizeRange = 20..36
  */
 val GlidePickerChoicesRange = 2..5
 
-/** Bounds for [GestureSettings.pickerDwellMs]; the settings slider shares them. */
-val GlidePickerDwellMsRange = 150..1000
+/**
+ * Bounds for [GestureSettings.pickerDwellMs]; the settings slider shares them.
+ * Up to five seconds since #1724: a slow swiper on a new layout stops for
+ * longer than a second in the middle of a word without asking anything.
+ */
+val GlidePickerDwellMsRange = 150..5000
 
 /**
  * Bounds for the decoder's three tolerances — [GestureSettings.startRadius],
