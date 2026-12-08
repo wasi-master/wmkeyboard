@@ -196,7 +196,17 @@ internal class ClockController(
         val field = runCatching { DateField.valueOf(entry.ref) }.getOrNull() ?: return
         val monthFirst = java.util.Locale.getDefault().country in MONTH_FIRST_COUNTRIES
         val day = LocalDay.parse(entry.text, monthFirst) ?: return
+        if (field == DateField.ALARM) {
+            setAlarmDay { day }
+            return
+        }
         _state.update { s -> s.copy(dates = setDate(s.dates, field, day)) }
+    }
+
+    /** Moves the day of the alarm being edited (#1733), from today when it has none yet. */
+    private fun setAlarmDay(change: (LocalDay) -> LocalDay) {
+        val today = today(System.currentTimeMillis())
+        _state.update { s -> s.copy(alarmEdit = s.alarmEdit?.let { e -> e.copy(date = change(e.date ?: today), days = 0) }) }
     }
 
     // ---- Actions -------------------------------------------------------
@@ -412,8 +422,16 @@ internal class ClockController(
                 endTextIfAny()
                 _state.update { it.copy(dates = it.dates.copy(mode = action.mode, newCountdown = null)) }
             }
-            is ClockAction.DateStep -> _state.update { s -> s.copy(dates = stepDate(s.dates, action, today(now))) }
-            is ClockAction.DateToday -> _state.update { s -> s.copy(dates = setDate(s.dates, action.field, null)) }
+            is ClockAction.DateStep -> if (action.field == DateField.ALARM) {
+                setAlarmDay { it.plusMonths(action.months).plusDays(action.days) }
+            } else {
+                _state.update { s -> s.copy(dates = stepDate(s.dates, action, today(now))) }
+            }
+            is ClockAction.DateToday -> if (action.field == DateField.ALARM) {
+                setAlarmDay { today(now) }
+            } else {
+                _state.update { s -> s.copy(dates = setDate(s.dates, action.field, null)) }
+            }
             is ClockAction.DateType -> startText(ClockTextEntry(ClockTextField.DATE, "", action.field.name))
             ClockAction.DatesSwap -> _state.update { s ->
                 s.copy(dates = s.dates.copy(from = s.dates.to ?: today(now), to = s.dates.from ?: today(now)))
@@ -701,6 +719,7 @@ internal class ClockController(
                 DateField.TO -> d.to
                 DateField.BASE -> d.base
                 DateField.COUNTDOWN -> d.newCountdown
+                DateField.ALARM -> null
             } ?: today
             return setDate(d, step.field, current.plusMonths(step.months).plusDays(step.days))
         }
@@ -713,6 +732,8 @@ internal class ClockController(
             DateField.TO -> d.copy(to = day)
             DateField.BASE -> d.copy(base = day)
             DateField.COUNTDOWN -> d.copy(newCountdown = day)
+            // The alarm's day is on the alarm being edited, not here; see setAlarmDay.
+            DateField.ALARM -> d
         }
     }
 }

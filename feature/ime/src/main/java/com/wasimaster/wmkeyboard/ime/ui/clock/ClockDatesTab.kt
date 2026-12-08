@@ -381,7 +381,7 @@ private fun CountdownCard(
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun DateStepper(label: String, day: LocalDay, field: DateField, act: (ClockAction) -> Unit) {
+internal fun DateStepper(label: String, day: LocalDay, field: DateField, act: (ClockAction) -> Unit) {
     val kb = LocalKbTheme.current
     val zone = TimeZone.getDefault()
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {

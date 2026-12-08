@@ -90,15 +90,20 @@ data class AlarmEdit(
     val snoozeMinutes: Int = 0,
     /** Snoozes when nobody answers (#970), as [Alarm.autoSnoozes]; -1 takes the tool's setting. */
     val autoSnoozes: Int = -1,
+    /** The one day it rings on (#1733), as [Alarm.date]; null for none. A date clears [days]. */
+    val date: LocalDay? = null,
 ) {
     fun toAlarm(base: Alarm?): Alarm =
         (base ?: Alarm(id = 0, hour = hour, minute = minute)).copy(
-            hour = hour, minute = minute, days = days, label = label.trim(),
-            vibrate = vibrate, snoozeMinutes = snoozeMinutes, autoSnoozes = autoSnoozes,
+            hour = hour, minute = minute, days = if (date != null) 0 else days, label = label.trim(),
+            vibrate = vibrate, snoozeMinutes = snoozeMinutes, autoSnoozes = autoSnoozes, date = date?.epochDay,
         )
 
     companion object {
-        fun of(a: Alarm) = AlarmEdit(a.id, a.hour, a.minute, a.days, a.label, a.vibrate, a.snoozeMinutes, a.autoSnoozes)
+        fun of(a: Alarm) = AlarmEdit(
+            a.id, a.hour, a.minute, a.days, a.label, a.vibrate, a.snoozeMinutes, a.autoSnoozes,
+            date = a.date?.let(LocalDay::ofEpochDay),
+        )
         val WEEKDAY_PRESETS = listOf(Weekdays.WORKDAYS, Weekdays.WEEKEND, Weekdays.ALL)
     }
 }
@@ -108,8 +113,8 @@ data class PlannerUi(val dayOffset: Int = 0, val slot: Int? = null)
 
 enum class DatesMode { BETWEEN, ADD, COUNTDOWNS }
 
-/** Which date a stepper row is moving. */
-enum class DateField { FROM, TO, BASE, COUNTDOWN }
+/** Which date a stepper row is moving: one of the Dates tab's, or the day of the alarm being edited (#1733). */
+enum class DateField { FROM, TO, BASE, COUNTDOWN, ALARM }
 
 data class DatesUi(
     val mode: DatesMode = DatesMode.BETWEEN,

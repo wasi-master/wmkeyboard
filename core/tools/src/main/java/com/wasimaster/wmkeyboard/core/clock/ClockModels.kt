@@ -52,8 +52,9 @@ data class ClockData(
  * One alarm.
  *
  * [days] is a bit set, Monday in bit 0 to Sunday in bit 6 (see [Weekdays]). An
- * alarm with no days rings once, at the next [hour]:[minute], and turns itself
- * off after it has rung, the way every phone's clock behaves.
+ * alarm with no days rings once, at the next [hour]:[minute], or on its
+ * [date], and turns itself off after it has rung, the way every phone's clock
+ * behaves.
  */
 @Serializable
 data class Alarm(
@@ -87,8 +88,15 @@ data class Alarm(
      * [ClockConfig.autoSnoozes] counts it. -1 takes the tool's setting.
      */
     val autoSnoozes: Int = -1,
+    /**
+     * The one calendar day this alarm rings on (#1733), as days since
+     * 1970-01-01 ([LocalDay.epochDay]); null rings on [days], or with none at
+     * the next [hour]:[minute]. A dated alarm has no [days] and turns itself
+     * off once it has rung, as any one-off does.
+     */
+    val date: Long? = null,
 ) {
-    val repeats: Boolean get() = days != 0
+    val repeats: Boolean get() = days != 0 && date == null
 }
 
 /** A duration the user keeps reaching for: tea, eggs, a plank. */

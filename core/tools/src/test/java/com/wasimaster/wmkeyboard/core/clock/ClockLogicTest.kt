@@ -47,6 +47,33 @@ class ClockLogicTest {
     }
 
     @Test
+    fun datedAlarmRingsOnItsDayOnly() {
+        // #1733: the 23rd at 5:00, set on the 5th, rings on the 23rd and nowhere before.
+        val now = at(utc, 2026, 12, 5, 9, 0)
+        val alarm = Alarm(id = 1, hour = 5, minute = 0, date = LocalDay(2026, 12, 23).epochDay)
+        assertEquals(at(utc, 2026, 12, 23, 5, 0), AlarmMath.nextFire(alarm, now, utc))
+        assertFalse(alarm.repeats)
+        assertTrue(AlarmMath.dueAt(listOf(alarm), at(utc, 2026, 12, 6, 5, 0), utc).isEmpty())
+        assertEquals(listOf(alarm), AlarmMath.dueAt(listOf(alarm), at(utc, 2026, 12, 23, 5, 0), utc))
+    }
+
+    @Test
+    fun datedAlarmPastItsDayNeverRings() {
+        val alarm = Alarm(id = 1, hour = 5, minute = 0, date = LocalDay(2026, 12, 23).epochDay)
+        assertNull(AlarmMath.nextFire(alarm, at(utc, 2026, 12, 23, 5, 1), utc))
+        assertTrue(AlarmMath.datePassed(alarm, at(utc, 2026, 12, 23, 5, 1), utc))
+    }
+
+    @Test
+    fun turningOnAPassedDatedAlarmDropsTheDate() {
+        val now = at(utc, 2026, 12, 24, 9, 0)
+        val alarm = Alarm(id = 1, hour = 5, minute = 0, enabled = false, date = LocalDay(2026, 12, 23).epochDay)
+        val data = ClockActions.setAlarmEnabled(ClockData(alarms = listOf(alarm)), 1, on = true, now = now, zone = utc)
+        assertNull(data.alarm(1)?.date)
+        assertEquals(at(utc, 2026, 12, 25, 5, 0), AlarmMath.nextFire(data.alarm(1)!!, now, utc))
+    }
+
+    @Test
     fun disabledAlarmNeverRings() {
         assertNull(AlarmMath.nextFire(Alarm(id = 1, hour = 7, minute = 0, enabled = false), 0, utc))
     }

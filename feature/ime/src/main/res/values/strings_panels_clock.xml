@@ -75,6 +75,11 @@
     <string name="ime_clock_no_alarms_title">No alarms on</string>
     <string name="ime_clock_no_alarms_body">Set one below, or tap a quick one.</string>
     <string name="ime_clock_rings_in">Rings in %1$s</string>
+    <!-- An alarm for one calendar day rather than weekdays (#1733): the editor's chip, the date row's label, a card's note (with a short date such as Tue 23 Dec) and the editor's warning. -->
+    <string name="ime_clock_on_a_date">On a date</string>
+    <string name="ime_clock_alarm_date">Date</string>
+    <string name="ime_clock_on_date">On %1$s</string>
+    <string name="ime_clock_date_passed">That day and time have passed</string>
     <string name="ime_clock_new_alarm">New alarm</string>
     <string name="ime_clock_quick_in">In %1$s</string>
     <string name="ime_clock_snoozed_until">Snoozed until %1$s</string>

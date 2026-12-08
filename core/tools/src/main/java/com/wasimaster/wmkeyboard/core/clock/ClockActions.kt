@@ -31,9 +31,21 @@ object ClockActions {
             it.kind == RingKind.ALARM && it.ref == id
         })
 
-    fun setAlarmEnabled(data: ClockData, id: Long, on: Boolean): ClockData {
+    /**
+     * Turns alarm [id] on or off. A dated alarm (#1733) whose day is over
+     * loses its date as it is turned back on, and rings at its next time
+     * like any one-off, rather than being on and never ringing.
+     */
+    fun setAlarmEnabled(
+        data: ClockData,
+        id: Long,
+        on: Boolean,
+        now: Long = System.currentTimeMillis(),
+        zone: TimeZone = TimeZone.getDefault(),
+    ): ClockData {
         val alarm = data.alarm(id) ?: return data
-        return putAlarm(data, alarm.copy(enabled = on, snoozedUntil = 0, snoozeCount = 0, skipUntil = 0))
+        val date = alarm.date.takeUnless { on && AlarmMath.datePassed(alarm, now, zone) }
+        return putAlarm(data, alarm.copy(enabled = on, snoozedUntil = 0, snoozeCount = 0, skipUntil = 0, date = date))
     }
 
     fun toggleSkip(data: ClockData, id: Long, now: Long, zone: TimeZone = TimeZone.getDefault()): ClockData {

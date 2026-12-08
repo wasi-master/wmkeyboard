@@ -45,6 +45,7 @@ import com.wasimaster.wmkeyboard.core.clock.Alarm
 import com.wasimaster.wmkeyboard.core.clock.AlarmMath
 import com.wasimaster.wmkeyboard.core.clock.ClockConfig
 import com.wasimaster.wmkeyboard.core.clock.ClockFormats
+import com.wasimaster.wmkeyboard.core.clock.LocalDay
 import com.wasimaster.wmkeyboard.core.clock.Weekdays
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Add
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Alarm as AlarmIcon
@@ -60,6 +61,7 @@ import com.wasimaster.wmkeyboard.ime.clock.AlarmEdit
 import com.wasimaster.wmkeyboard.ime.clock.ClockAction
 import com.wasimaster.wmkeyboard.ime.clock.ClockText
 import com.wasimaster.wmkeyboard.ime.clock.ClockUi
+import com.wasimaster.wmkeyboard.ime.clock.DateField
 import com.wasimaster.wmkeyboard.ime.ui.LocalKbTheme
 import com.wasimaster.wmkeyboard.ime.ui.ToolPanelChip
 import com.wasimaster.wmkeyboard.ime.ui.kit.ActionBar
@@ -243,6 +245,10 @@ private fun AlarmCard(
                 val note = when {
                     snoozed -> stringResource(R.string.ime_clock_snoozed_until, ClockFormats.time(alarm.snoozedUntil, zone, ui.hour24))
                     skipping -> stringResource(R.string.ime_clock_skipping_next)
+                    // Its day, on or off (#1733): a date is what this alarm is for.
+                    alarm.date != null -> AlarmMath.dateAt(alarm, zone)?.let {
+                        stringResource(R.string.ime_clock_on_date, ClockFormats.shortDate(it, zone))
+                    }.orEmpty()
                     !alarm.repeats && alarm.enabled -> AlarmMath.nextFire(alarm, now)?.let { onceLabel(it, now) }.orEmpty()
                     else -> ""
                 }
@@ -288,8 +294,12 @@ private fun AlarmCard(
                         height = 32.dp,
                     ) { act(ClockAction.SkipAlarm(alarm.id)) }
                 }
-                PillButton(stringResource(R.string.ime_clock_move_to_phone), icon = Icons.Outlined.AlarmIcon, height = 32.dp) {
-                    act(ClockAction.MoveAlarmToPhone(alarm.id))
+                // A phone's clock app takes a time and weekdays, never a date
+                // (#1733): handed over, a dated alarm would ring on the wrong day.
+                if (alarm.date == null) {
+                    PillButton(stringResource(R.string.ime_clock_move_to_phone), icon = Icons.Outlined.AlarmIcon, height = 32.dp) {
+                        act(ClockAction.MoveAlarmToPhone(alarm.id))
+                    }
                 }
                 PillButton(stringResource(R.string.ime_clock_delete), icon = Icons.Outlined.Delete, height = 32.dp) {
                     act(ClockAction.DeleteAlarm(alarm.id))
@@ -416,7 +426,11 @@ private fun AlarmEditor(edit: AlarmEdit, ui: ClockUi, act: (ClockAction) -> Unit
                 modifier = Modifier.fillMaxWidth(),
             )
             Text(
-                preview?.let { stringResource(R.string.ime_clock_rings_in, ClockText.duration(it - now)) }.orEmpty(),
+                when {
+                    preview != null -> stringResource(R.string.ime_clock_rings_in, ClockText.duration(preview - now))
+                    edit.date != null -> stringResource(R.string.ime_clock_date_passed)
+                    else -> ""
+                },
                 color = kb.secondaryText,
                 fontSize = 12.sp,
                 maxLines = 1,
@@ -432,12 +446,17 @@ private fun AlarmEditor(edit: AlarmEdit, ui: ClockUi, act: (ClockAction) -> Unit
                         Modifier
                             .size(32.dp)
                             .clockChip(selected = on, shape = CircleShape)
-                            .clickable { act(ClockAction.AlarmDraft(edit.copy(days = Weekdays.toggle(edit.days, i)))) },
+                            .clickable { act(ClockAction.AlarmDraft(edit.copy(days = Weekdays.toggle(edit.days, i), date = null))) },
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(letters[i], color = if (on) kb.chipActiveText else kb.chipText, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     }
                 }
+            }
+            // One day rather than days of the week (#1733): the steppers the
+            // Dates tab has, a hold on the date to type one.
+            edit.date?.let { day ->
+                DateStepper(stringResource(R.string.ime_clock_alarm_date), day, DateField.ALARM, act)
             }
             Row(
                 Modifier
@@ -446,14 +465,20 @@ private fun AlarmEditor(edit: AlarmEdit, ui: ClockUi, act: (ClockAction) -> Unit
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                ToolPanelChip(stringResource(R.string.ime_clock_on_a_date), selected = edit.date != null) {
+                    // Starts on the day the alarm would ring next anyway.
+                    val start = AlarmMath.nextFire(Alarm(id = 0, hour = edit.hour, minute = edit.minute), now)
+                        ?.let { LocalDay.of(it, TimeZone.getDefault()) }
+                    act(ClockAction.AlarmDraft(edit.copy(date = if (edit.date != null) null else start, days = 0)))
+                }
                 ToolPanelChip(stringResource(R.string.ime_clock_weekdays), selected = edit.days == Weekdays.WORKDAYS) {
-                    act(ClockAction.AlarmDraft(edit.copy(days = if (edit.days == Weekdays.WORKDAYS) 0 else Weekdays.WORKDAYS)))
+                    act(ClockAction.AlarmDraft(edit.copy(days = if (edit.days == Weekdays.WORKDAYS) 0 else Weekdays.WORKDAYS, date = null)))
                 }
                 ToolPanelChip(stringResource(R.string.ime_clock_weekends), selected = edit.days == Weekdays.WEEKEND) {
-                    act(ClockAction.AlarmDraft(edit.copy(days = if (edit.days == Weekdays.WEEKEND) 0 else Weekdays.WEEKEND)))
+                    act(ClockAction.AlarmDraft(edit.copy(days = if (edit.days == Weekdays.WEEKEND) 0 else Weekdays.WEEKEND, date = null)))
                 }
                 ToolPanelChip(stringResource(R.string.ime_clock_every_day), selected = edit.days == Weekdays.ALL) {
-                    act(ClockAction.AlarmDraft(edit.copy(days = if (edit.days == Weekdays.ALL) 0 else Weekdays.ALL)))
+                    act(ClockAction.AlarmDraft(edit.copy(days = if (edit.days == Weekdays.ALL) 0 else Weekdays.ALL, date = null)))
                 }
                 PillButton(
                     edit.label.ifEmpty { stringResource(R.string.ime_clock_add_label) },

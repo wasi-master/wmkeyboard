@@ -26,6 +26,8 @@ object AlarmMath {
         if (!alarm.enabled) return null
         if (alarm.snoozedUntil > now) return alarm.snoozedUntil
         val floor = maxOf(now, alarm.skipUntil - 1)
+        // A date of its own (#1733): that day only, and nothing once it has passed.
+        if (alarm.date != null) return dateAt(alarm, zone)?.takeIf { it > floor }
         val cal = Calendar.getInstance(zone).apply { timeInMillis = floor }
         val startDay = cal.clone() as Calendar
         repeat(SEARCH_DAYS) { offset ->
@@ -43,6 +45,24 @@ object AlarmMath {
         }
         return null
     }
+
+    /**
+     * The instant a dated alarm (#1733) rings, on or off, past or to come;
+     * null for an alarm with no date. A time the clocks skip that night rings
+     * at the first minute that exists, as [nextFire] does.
+     */
+    fun dateAt(alarm: Alarm, zone: TimeZone = TimeZone.getDefault()): Long? {
+        val epochDay = alarm.date ?: return null
+        val day = LocalDay.ofEpochDay(epochDay)
+        return Calendar.getInstance(zone).apply {
+            clear()
+            set(day.year, day.month - 1, day.day, alarm.hour, alarm.minute, 0)
+        }.timeInMillis
+    }
+
+    /** Whether [alarm] has a date and that moment is over: it can never ring again as it is. */
+    fun datePassed(alarm: Alarm, now: Long, zone: TimeZone = TimeZone.getDefault()): Boolean =
+        dateAt(alarm, zone)?.let { it <= now } == true
 
     /** The alarm that rings first, and when; null when none is on. */
     fun nextOfAll(alarms: List<Alarm>, now: Long, zone: TimeZone = TimeZone.getDefault()): Pair<Alarm, Long>? =

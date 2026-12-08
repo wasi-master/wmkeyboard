@@ -20,6 +20,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.SelectableDates
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.input.KeyboardType
 import com.wasimaster.wmkeyboard.core.clock.ClockConfig
@@ -58,6 +62,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wasimaster.wmkeyboard.R
+import com.wasimaster.wmkeyboard.common.R as CommonR
 import com.wasimaster.wmkeyboard.core.clock.Alarm
 import com.wasimaster.wmkeyboard.core.clock.AlarmMath
 import com.wasimaster.wmkeyboard.core.clock.ClockActions
@@ -297,15 +302,11 @@ private fun AlarmRow(alarm: Alarm, now: Long, hour24: Boolean, onClick: () -> Un
         set(Calendar.HOUR_OF_DAY, alarm.hour)
         set(Calendar.MINUTE, alarm.minute)
     }.timeInMillis
-    val days = when (alarm.days) {
-        0 -> stringResource(ImeR.string.ime_clock_once)
-        Weekdays.ALL -> stringResource(ImeR.string.ime_clock_every_day)
-        Weekdays.WORKDAYS -> stringResource(ImeR.string.ime_clock_weekdays)
-        Weekdays.WEEKEND -> stringResource(ImeR.string.ime_clock_weekends)
-        else -> {
-            val names = DateFormatSymbols.getInstance().shortWeekdays
-            (0 until 7).filter { Weekdays.has(alarm.days, it) }.joinToString(", ") { names[Weekdays.calendarDay(it)] }
-        }
+    val dated = AlarmMath.dateAt(alarm, zone)
+    val days = when {
+        // A day of its own (#1733).
+        dated != null -> stringResource(ImeR.string.ime_clock_on_date, ClockFormats.shortDate(dated, zone))
+        else -> weekdaysText(alarm.days)
     }
     val note = when {
         alarm.snoozedUntil > now -> stringResource(ImeR.string.ime_clock_snoozed_until, ClockFormats.time(alarm.snoozedUntil, zone, hour24))
@@ -337,6 +338,19 @@ private fun AlarmRow(alarm: Alarm, now: Long, hour24: Boolean, onClick: () -> Un
     }
 }
 
+/** The days a repeating alarm rings on, in words; "Once" for none. */
+@Composable
+private fun weekdaysText(days: Int): String = when (days) {
+    0 -> stringResource(ImeR.string.ime_clock_once)
+    Weekdays.ALL -> stringResource(ImeR.string.ime_clock_every_day)
+    Weekdays.WORKDAYS -> stringResource(ImeR.string.ime_clock_weekdays)
+    Weekdays.WEEKEND -> stringResource(ImeR.string.ime_clock_weekends)
+    else -> {
+        val names = DateFormatSymbols.getInstance().shortWeekdays
+        (0 until 7).filter { Weekdays.has(days, it) }.joinToString(", ") { names[Weekdays.calendarDay(it)] }
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun AlarmDialog(
@@ -352,6 +366,9 @@ private fun AlarmDialog(
     var label by remember { mutableStateOf(alarm.label) }
     var vibrate by remember { mutableStateOf(alarm.vibrate) }
     var autoSnoozes by remember { mutableStateOf(alarm.autoSnoozes) }
+    // One calendar day instead of weekdays (#1733), as an epoch day; null for none.
+    var date by remember { mutableStateOf(alarm.date) }
+    var pickingDate by remember { mutableStateOf(false) }
     val letters = remember {
         val names = DateFormatSymbols.getInstance().shortWeekdays
         (0 until 7).map { names[Weekdays.calendarDay(it)].take(2) }
@@ -362,8 +379,8 @@ private fun AlarmDialog(
             TextButton(onClick = {
                 onSave(
                     alarm.copy(
-                        hour = time.hour, minute = time.minute, days = days, label = label.trim(), vibrate = vibrate,
-                        autoSnoozes = autoSnoozes,
+                        hour = time.hour, minute = time.minute, days = if (date != null) 0 else days, label = label.trim(),
+                        vibrate = vibrate, autoSnoozes = autoSnoozes, date = date,
                     ),
                 )
             }) { Text(stringResource(ImeR.string.ime_clock_save)) }
@@ -392,10 +409,33 @@ private fun AlarmDialog(
                 ) {
                     for (i in 0 until 7) {
                         FilterChip(
-                            selected = Weekdays.has(days, i),
-                            onClick = { days = Weekdays.toggle(days, i) },
+                            selected = date == null && Weekdays.has(days, i),
+                            onClick = {
+                                days = Weekdays.toggle(if (date != null) 0 else days, i)
+                                date = null
+                            },
                             label = { Text(letters[i]) },
                         )
+                    }
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    val zone = TimeZone.getDefault()
+                    FilterChip(
+                        selected = date != null,
+                        onClick = { pickingDate = true },
+                        label = {
+                            Text(
+                                date?.let { d ->
+                                    val day = LocalDay.ofEpochDay(d)
+                                    stringResource(ImeR.string.ime_clock_on_date, ClockFormats.longDate(day.startMillis(zone), zone))
+                                } ?: stringResource(ImeR.string.ime_clock_on_a_date),
+                            )
+                        },
+                    )
+                    if (date != null) {
+                        IconButton(onClick = { date = null }) {
+                            Icon(Icons.Outlined.Close, contentDescription = stringResource(ImeR.string.ime_clock_cancel))
+                        }
                     }
                 }
                 OutlinedTextField(
@@ -437,6 +477,31 @@ private fun AlarmDialog(
             }
         },
     )
+    if (pickingDate) {
+        // The picker works in midnight UTC of the day picked, which is an
+        // epoch day times a day's length; days before today can't be picked.
+        val today = LocalDay.of(System.currentTimeMillis(), TimeZone.getDefault()).epochDay
+        val state = rememberDatePickerState(
+            initialSelectedDateMillis = (date ?: today) * DAY_MS,
+            selectableDates = object : SelectableDates {
+                override fun isSelectableDate(utcTimeMillis: Long): Boolean = Math.floorDiv(utcTimeMillis, DAY_MS) >= today
+            },
+        )
+        DatePickerDialog(
+            onDismissRequest = { pickingDate = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    state.selectedDateMillis?.let { date = Math.floorDiv(it, DAY_MS) }
+                    pickingDate = false
+                }) { Text(stringResource(CommonR.string.common_ok)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { pickingDate = false }) { Text(stringResource(ImeR.string.ime_clock_cancel)) }
+            },
+        ) {
+            DatePicker(state = state)
+        }
+    }
 }
 
 // ---- Timers ---------------------------------------------------------------
@@ -860,6 +925,7 @@ private fun kindLabel(kind: HistoryKind): Int = when (kind) {
 
 private const val LABEL_MAX = 60
 private const val MINUTE_MS = 60_000L
+private const val DAY_MS = 86_400_000L
 
 /** The longest timer the keypad in the keyboard can set too: 99:59:59. */
 private const val MAX_TIMER_MS = (99L * 3600 + 59 * 60 + 59) * 1000
