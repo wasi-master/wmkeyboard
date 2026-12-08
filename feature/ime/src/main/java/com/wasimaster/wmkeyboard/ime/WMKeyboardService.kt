@@ -13303,6 +13303,9 @@ open class WMKeyboardService : InputMethodService() {
         closeKeypadSum(refresh = false)
         // A speed test under way when the keyboard goes has nobody watching it.
         if (speedTestDelegate.isInitialized()) speedTest.cancel()
+        // The typing test does not come back with the keyboard (UnparkedPanels),
+        // so the layout its language chip picked goes with it (#1763).
+        restoreTypingTestLayout()
         // And a remote's connection to a TV, which the next field may never want.
         if (remoteToolDelegate.isInitialized()) remoteTool.onPanelClose()
         // Keys held for a two-thumb read were meant for the field now closing.
@@ -43626,7 +43629,10 @@ open class WMKeyboardService : InputMethodService() {
             PanelMode.SPEED_TEST -> speedTest.onOpen()
             else -> {}
         }
-        if (_uiState.value.panel != PanelMode.TYPING_TEST) stopTypingTest()
+        if (_uiState.value.panel != PanelMode.TYPING_TEST) {
+            stopTypingTest()
+            restoreTypingTestLayout()
+        }
         // Leaving the panel stops a run: nobody is watching, and it costs data.
         if (_uiState.value.panel != PanelMode.SPEED_TEST && speedTestDelegate.isInitialized()) speedTest.onClose()
         // Nor does a remote stay connected to a TV once its pad is gone.
@@ -51182,6 +51188,28 @@ open class WMKeyboardService : InputMethodService() {
     private fun typingComposed(state: KeyboardUiState, buffer: String): String =
         if (state.composer.isTransliterating) state.composer.composeBuffer(buffer) else buffer
 
+    /**
+     * The layout the keyboard was on before the typing test's language chip
+     * switched it, and the layout the chip switched to (#1763). Null when the
+     * chip has not been used since the panel opened.
+     */
+    private var typingTestHomeLayout: String? = null
+    private var typingTestPickedLayout: String? = null
+
+    /**
+     * Puts back the layout the typing test's language chip switched away
+     * from, once the panel is gone (#1763). Only while the keyboard is still
+     * on the chip's pick: a switch the user made since, with the spacebar or
+     * the globe key, is theirs and stays.
+     */
+    private fun restoreTypingTestLayout() {
+        val home = typingTestHomeLayout ?: return
+        val picked = typingTestPickedLayout
+        typingTestHomeLayout = null
+        typingTestPickedLayout = null
+        if (_uiState.value.layoutId == picked && picked != home) onLayoutSelected(home, recordRecent = false)
+    }
+
     /** Cancels the clock; used when the panel closes mid-run. */
     private fun stopTypingTest() {
         typingTestJob?.cancel()
@@ -51542,6 +51570,7 @@ open class WMKeyboardService : InputMethodService() {
         val elapsed = test.startedAtMs?.let { test.elapsedMs.coerceAtLeast(1) } ?: 0L
         if (words.isEmpty() || elapsed <= 0) {
             _uiState.update { it.copy(panel = PanelMode.NONE, typingTest = TypingTestUi()) }
+            restoreTypingTestLayout()
             return
         }
 
@@ -51610,7 +51639,17 @@ open class WMKeyboardService : InputMethodService() {
                 // The layout switch re-deals the prompt itself (see
                 // onLayoutSelected): the test follows the keyboard's
                 // language, and this is the same switch the spacebar makes.
-                onLayoutSelected(action.layoutId)
+                // It is the test's switch, though, not the user's (#1763):
+                // the layout the test opened on is remembered and comes back
+                // when the panel closes, a language whose layout that is
+                // gets that layout back rather than the first one enabled
+                // for it, and none of it lands in the recent layouts.
+                val home = typingTestHomeLayout ?: _uiState.value.layoutId.also { typingTestHomeLayout = it }
+                val settings = _uiState.value.settings
+                val picked = resolveLayout(settings.customLayouts, action.layoutId).language().id
+                val target = if (resolveLayout(settings.customLayouts, home).language().id == picked) home else action.layoutId
+                typingTestPickedLayout = target
+                onLayoutSelected(target, recordRecent = false)
                 return
             }
             else -> Unit

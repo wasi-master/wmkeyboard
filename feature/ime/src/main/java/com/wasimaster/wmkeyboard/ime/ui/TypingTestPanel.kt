@@ -992,7 +992,9 @@ private fun TypingConfigRow(
  * The language the test runs in — the keyboard's — with a popup of every
  * language the enabled layouts cover. Picking one switches the keyboard to
  * that language's first enabled layout, which is what re-deals the prompt:
- * the test cannot be in a language the keys on screen do not type.
+ * the test cannot be in a language the keys on screen do not type. The
+ * service swaps in the layout the test opened on when it types the language
+ * picked, and puts that layout back when the panel closes (#1763).
  */
 @Composable
 private fun TypingLanguageChip(state: KeyboardUiState, onAction: (TypingTestAction) -> Unit) {
