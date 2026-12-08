@@ -48,4 +48,8 @@
     <string name="app_shortcuts_menu_reset_action">Reset</string>
     <string name="app_shortcuts_list_group">App list</string>
     <string name="app_shortcuts_list_info">A tool turned on here gets an icon of its own among your apps, under the tool\'s name.</string>
+    <!-- Chips that order the App list group's tools (#1719). -->
+    <string name="app_shortcuts_list_sort_tools">As on Tools</string>
+    <string name="app_shortcuts_list_sort_name">A to Z</string>
+    <string name="app_shortcuts_list_sort_listed">In the app list first</string>
 </resources>

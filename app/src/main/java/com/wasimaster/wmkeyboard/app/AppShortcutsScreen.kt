@@ -1,28 +1,55 @@
 package com.wasimaster.wmkeyboard.app
 
+import androidx.annotation.StringRes
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.wasimaster.wmkeyboard.R
+import com.wasimaster.wmkeyboard.common.R as CommonR
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Close
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Search
 import com.wasimaster.wmkeyboard.core.settings.ToolbarTool
+import java.text.Collator
 
 /** Tools › Shortcuts to tools: every tool's home-screen icon, app-list entry and place in the icon's menu. */
 internal const val APP_SHORTCUTS_ROUTE = "app_shortcuts"
 
 /** Which picker the screen has open. */
 private enum class ShortcutPick { HOME, MENU }
+
+/**
+ * The order of the App list group's tools (#1719): the Tools screen's, by
+ * name, or the ones already in the app list first and then by name.
+ */
+private enum class AppListOrder(@StringRes val label: Int) {
+    TOOLS(R.string.app_shortcuts_list_sort_tools),
+    NAME(R.string.app_shortcuts_list_sort_name),
+    LISTED(R.string.app_shortcuts_list_sort_listed),
+}
 
 /**
  * The three ways a tool opens without a field, on one page: an icon on the
@@ -99,11 +126,70 @@ internal fun AppShortcutsScreen() {
         }
     }
 
+    // Sixty-odd switches (#1719): a field narrows them by name and chips
+    // order them. The order is worked out when it is picked, not on every
+    // switch, so a row does not jump away from the finger that turned it on.
+    var query by rememberSaveable { mutableStateOf("") }
+    var order by rememberSaveable { mutableStateOf(AppListOrder.TOOLS) }
+    val names = remember { ToolLaunch.tools.associateWith { context.getString(toolTitle(it)) } }
+    val ordered = remember(order) {
+        val byName = compareBy(Collator.getInstance()) { tool: ToolbarTool -> names[tool].orEmpty() }
+        when (order) {
+            AppListOrder.TOOLS -> ToolLaunch.tools
+            AppListOrder.NAME -> ToolLaunch.tools.sortedWith(byName)
+            AppListOrder.LISTED -> ToolLaunch.tools.sortedWith(compareBy<ToolbarTool> { it !in listed }.then(byName))
+        }
+    }
+    val tokens = remember(query) { normalizeForSearch(query).split(' ').filter { it.isNotEmpty() } }
+    val rows = remember(ordered, tokens) {
+        if (tokens.isEmpty()) {
+            ordered
+        } else {
+            ordered.filter { tool -> normalizeForSearch(names[tool].orEmpty()).let { name -> tokens.all { name.contains(it) } } }
+        }
+    }
     SettingsGroup(
         stringResource(R.string.app_shortcuts_list_group),
         info = stringResource(R.string.app_shortcuts_list_info),
     ) {
-        for (tool in ToolLaunch.tools) {
+        item(waitsOnSetting = false) {
+            Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    placeholder = { Text(stringResource(R.string.tools_search_hint)) },
+                    leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
+                    trailingIcon = {
+                        if (query.isNotEmpty()) {
+                            IconButton(onClick = { query = "" }) {
+                                Icon(Icons.Outlined.Close, contentDescription = stringResource(CommonR.string.common_clear))
+                            }
+                        }
+                    },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState())
+                        .padding(top = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    for (choice in AppListOrder.entries) {
+                        FilterChip(
+                            selected = order == choice,
+                            onClick = { order = choice },
+                            label = { Text(stringResource(choice.label)) },
+                        )
+                    }
+                }
+            }
+        }
+        if (rows.isEmpty()) {
+            item(waitsOnSetting = false) { CaptionText(stringResource(R.string.tools_search_empty, query)) }
+        }
+        for (tool in rows) {
             item {
                 ToggleSetting(
                     title = stringResource(toolTitle(tool)),
