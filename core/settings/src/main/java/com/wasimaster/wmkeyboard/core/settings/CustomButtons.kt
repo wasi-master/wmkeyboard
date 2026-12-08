@@ -13,7 +13,8 @@ import kotlinx.serialization.json.jsonPrimitive
 /**
  * A button the user made for the toolbar, the toolbox and the floating button:
  * another app's shortcut (#1213), a switch over one of the keyboard's own
- * settings, or a jump to a settings page (#1236).
+ * settings, a jump to a settings page (#1236), or a fixed text it types
+ * in one tap (#1739).
  *
  * Fixed tools are [ToolbarTool] values; these cannot be, since there is one
  * per shortcut the user picks, so what a button is lives in a list of its
@@ -33,7 +34,8 @@ data class CustomButton(
      * Shizuku or root can open, `am:<package>/<activity class>` (#1405); for
      * [CustomButtonKind.SETTING], a [CustomToggle] name; for
      * [CustomButtonKind.PAGE], a [CustomPage] name; for
-     * [CustomButtonKind.PLUGIN] (read only to migrate it), a plugin's id.
+     * [CustomButtonKind.PLUGIN] (read only to migrate it), a plugin's id;
+     * for [CustomButtonKind.TEXT], the text it types, as it was written.
      */
     val target: String,
     /** The name it shows. Blank: the catalogue's own name for a switch or a page. */
@@ -72,15 +74,17 @@ data class CustomButton(
             // A tool of its own now ([ToolKey.Plugin]); the button is only
             // read to be moved there, by SettingsRepository.migratePluginTiles.
             CustomButtonKind.PLUGIN -> false
+            CustomButtonKind.TEXT -> target.isNotEmpty()
         }
 }
 
 /**
  * [PLUGIN] was a plugin's tile, before plugins became tools of their own
  * ([ToolKey.Plugin]). Kept so a stored one still decodes and can be migrated;
- * nothing makes one any more.
+ * nothing makes one any more. [TEXT] types its [CustomButton.target] into
+ * the field, like a snippet without a trigger (#1739).
  */
-enum class CustomButtonKind { SHORTCUT, SETTING, PAGE, PLUGIN }
+enum class CustomButtonKind { SHORTCUT, SETTING, PAGE, PLUGIN, TEXT }
 
 /**
  * The settings a custom button can flip (#1236): on/off ones the keyboard
@@ -222,6 +226,9 @@ const val MAX_CUSTOM_BUTTONS = 24
 /** The longest name a button keeps. */
 const val CUSTOM_BUTTON_LABEL_MAX = 40
 
+/** The longest text a [CustomButtonKind.TEXT] button types; a longer one is a snippet's job. */
+const val CUSTOM_BUTTON_TEXT_MAX = 2000
+
 /** What a [CustomButton.icon] out of an installed icon pack starts with; the icon library's `s:` source. */
 const val CUSTOM_ICON_PACK_PREFIX = "s:"
 
@@ -275,12 +282,24 @@ fun List<CustomButton>.liveCustomToolIds(): Set<String> = mapNotNullTo(HashSet()
 private fun cleanLabel(label: String): String =
     label.replace('\n', ' ').replace('\t', ' ').trim().take(CUSTOM_BUTTON_LABEL_MAX)
 
-/** One id each, at most [MAX_CUSTOM_BUTTONS], names cleaned. */
+/**
+ * One id each, at most [MAX_CUSTOM_BUTTONS], names cleaned. A text button's
+ * text is kept as written, spaces and line breaks included, only cut to
+ * [CUSTOM_BUTTON_TEXT_MAX]; an empty one is dropped.
+ */
 fun List<CustomButton>.normalizedCustomButtons(): List<CustomButton> {
     val ids = HashSet<String>()
     return mapNotNull { button ->
-        if (button.id.isBlank() || !ids.add(button.id) || button.target.isBlank()) null
-        else button.copy(label = cleanLabel(button.label))
+        val text = button.kind == CustomButtonKind.TEXT
+        val empty = if (text) button.target.isEmpty() else button.target.isBlank()
+        if (button.id.isBlank() || !ids.add(button.id) || empty) {
+            null
+        } else {
+            button.copy(
+                label = cleanLabel(button.label),
+                target = if (text) button.target.take(CUSTOM_BUTTON_TEXT_MAX) else button.target,
+            )
+        }
     }.take(MAX_CUSTOM_BUTTONS)
 }
 

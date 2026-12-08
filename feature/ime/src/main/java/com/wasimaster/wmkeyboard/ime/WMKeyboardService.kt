@@ -32599,7 +32599,29 @@ open class WMKeyboardService : InputMethodService() {
             // Migrated to a tool of its own (SettingsRepository.migratePluginTiles);
             // one read before the migration ran still opens its plugin.
             com.wasimaster.wmkeyboard.core.settings.CustomButtonKind.PLUGIN -> openPluginById(button.target)
+            com.wasimaster.wmkeyboard.core.settings.CustomButtonKind.TEXT -> {
+                vibrate()
+                typeCustomButtonText(button.target)
+            }
         }
+    }
+
+    /**
+     * A text button's text (#1739), typed as it was written: no snippet
+     * variables expand in it. Over a selection it replaces the selection,
+     * the way a key does; a note open in the floating box takes it before
+     * the app's field does, as a tapped snippet goes there.
+     */
+    private fun typeCustomButtonText(text: String) {
+        if (text.isEmpty()) return
+        if (boxFieldHasKeys() && captureTyped(text)) return
+        val ic = currentInputConnection ?: return
+        ic.beginBatchEdit()
+        if (hasSelection(ic)) dropComposingForSelectionEdit(ic) else commitComposing(ic, autocorrect = false)
+        ic.commitText(text, 1)
+        ic.endBatchEdit()
+        invalidateExpectedSelection()
+        invalidateRecentWords()
     }
 
     /**

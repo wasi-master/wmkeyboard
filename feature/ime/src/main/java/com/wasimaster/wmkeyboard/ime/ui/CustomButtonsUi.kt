@@ -38,6 +38,7 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Home
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Keyboard
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.KeyboardCapslock
 import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.Label
+import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.ShortText
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Language
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Lightbulb
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.MotionPhotosOff
@@ -102,10 +103,25 @@ fun customButtonSlot(button: CustomButton): String = when (button.kind) {
     CustomButtonKind.SETTING -> button.toggle?.let(::customToggleSlot) ?: CUSTOM_SHORTCUT_SLOT
     CustomButtonKind.PAGE -> button.page?.let(::customPageSlot) ?: CUSTOM_SHORTCUT_SLOT
     CustomButtonKind.PLUGIN -> CUSTOM_PLUGIN_SLOT
+    CustomButtonKind.TEXT -> CUSTOM_TEXT_SLOT
 }
 
 /** A plugin's tile. */
 const val CUSTOM_PLUGIN_SLOT = "custom.plugin"
+
+/** A button that types a text (#1739). */
+const val CUSTOM_TEXT_SLOT = "custom.text"
+
+/**
+ * The name a text button goes by when it was given none: the start of its
+ * first line that is not blank, cut at [TEXT_NAME_MAX] with an ellipsis.
+ */
+fun customTextName(text: String): String {
+    val line = text.lineSequence().map { it.trim() }.firstOrNull { it.isNotEmpty() } ?: return ""
+    return if (line.length <= TEXT_NAME_MAX) line else line.take(TEXT_NAME_MAX - 1).trimEnd() + "\u2026"
+}
+
+private const val TEXT_NAME_MAX = 20
 
 fun customToggleSlot(toggle: CustomToggle): String = "custom.toggle.${toggle.name.lowercase()}"
 
@@ -141,6 +157,7 @@ internal fun customPictureOfSlot(slot: String): String? =
 internal fun customButtonSlotIcons(): Map<String, ImageVector> = buildMap {
     put(CUSTOM_SHORTCUT_SLOT, Icons.Outlined.AppShortcut)
     put(CUSTOM_PLUGIN_SLOT, Icons.Outlined.Extension)
+    put(CUSTOM_TEXT_SLOT, Icons.AutoMirrored.Outlined.ShortText)
     for (toggle in CustomToggle.entries) put(customToggleSlot(toggle), customToggleIcon(toggle))
     for (page in CustomPage.entries) put(customPageSlot(page), customPageIcon(page))
 }
@@ -275,13 +292,14 @@ object CustomButtonFaces {
     /** Where a picked shortcut's own picture is kept, under the app's files. */
     fun iconFile(context: Context, id: String): File = File(File(context.filesDir, ICON_DIR), "$id.png")
 
-    /** The button's name: the one it was given, else its switch's, its page's or its app's. */
+    /** The button's name: the one it was given, else its switch's, its page's, its app's or its text's start. */
     fun name(context: Context, button: CustomButton): String =
         button.label.takeIf { it.isNotBlank() } ?: when (button.kind) {
             CustomButtonKind.SETTING -> button.toggle?.let { context.getString(customToggleLabelRes(it)) }
             CustomButtonKind.PAGE -> button.page?.let { context.getString(customPageLabelRes(it)) }
             CustomButtonKind.PLUGIN -> com.wasimaster.wmkeyboard.core.plugins.PluginStore.get(context).plugin(button.target)?.displayName
             CustomButtonKind.SHORTCUT -> FloatingAppIcons.label(context, button.packageName)
+            CustomButtonKind.TEXT -> customTextName(button.target).ifEmpty { null }
         } ?: context.getString(R.string.ime_custom_button_label)
 
     /**

@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import com.wasimaster.wmkeyboard.R
 import com.wasimaster.wmkeyboard.common.R as CommonR
+import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.ShortText
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.AppShortcut
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Bookmarks
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Delete
@@ -60,6 +61,7 @@ import com.wasimaster.wmkeyboard.core.settings.CUSTOM_SHELL_ACTIVITY_PREFIX
 import com.wasimaster.wmkeyboard.core.shell.ShellAccess
 import com.wasimaster.wmkeyboard.core.shell.ShellFeatures
 import com.wasimaster.wmkeyboard.core.settings.CUSTOM_BUTTON_LABEL_MAX
+import com.wasimaster.wmkeyboard.core.settings.CUSTOM_BUTTON_TEXT_MAX
 import com.wasimaster.wmkeyboard.core.settings.CustomButton
 import com.wasimaster.wmkeyboard.core.settings.CustomButtonKind
 import com.wasimaster.wmkeyboard.core.settings.CustomPage
@@ -72,6 +74,7 @@ import com.wasimaster.wmkeyboard.ime.ui.CustomButtonFaces
 import com.wasimaster.wmkeyboard.ime.ui.customPageIcon
 import com.wasimaster.wmkeyboard.ime.ui.customPageLabelRes
 import com.wasimaster.wmkeyboard.ime.ui.customToggleIcon
+import com.wasimaster.wmkeyboard.ime.ui.customTextName
 import com.wasimaster.wmkeyboard.ime.ui.customToggleLabelRes
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -82,12 +85,12 @@ object CustomButtons {
     const val ROUTE = "custom_buttons"
 }
 
-private enum class CustomPick { SHORTCUT, SCREEN, SETTING, PAGE, PLUGIN }
+private enum class CustomPick { SHORTCUT, SCREEN, SETTING, PAGE, TEXT, PLUGIN }
 
 /**
  * The user's own buttons (#1213, #1236): another app's shortcut, a switch
- * over one of the keyboard's settings, a jump to a settings page, or a
- * plugin's panel. Each is a tool (#1345): on the toolbar or in the toolbox,
+ * over one of the keyboard's settings, a jump to a settings page, a text
+ * typed in one tap (#1739), or a plugin's panel. Each is a tool (#1345): on the toolbar or in the toolbox,
  * dragged between the two and around them like any other, and the floating
  * button can run any of them. A press on a button renames it and pins it to
  * the toolbar or puts it in the toolbox.
@@ -216,6 +219,17 @@ internal fun CustomButtonsScreen(
                 icon = Icons.Outlined.Bookmarks,
             ) { if (!full) picking = CustomPick.PAGE }
         }
+        // A fixed text, typed in one tap (#1739): an address, a sign-off.
+        item {
+            NavRow(
+                title = R.string.custombuttons_add_text_title,
+                subtitle = stringResource(
+                    if (full) R.string.custombuttons_full else R.string.custombuttons_add_text_subtitle,
+                    MAX_CUSTOM_BUTTONS,
+                ),
+                icon = Icons.AutoMirrored.Outlined.ShortText,
+            ) { if (!full) picking = CustomPick.TEXT }
+        }
         // A plugin is a tool of its own now, not a button: picked here, it is
         // pinned to the toolbar, and counts against nothing.
         item {
@@ -277,6 +291,10 @@ internal fun CustomButtonsScreen(
             picking = null
             add(CustomButtonKind.PAGE, page.name)
         }
+        CustomPick.TEXT -> TextButtonDialog(onDismiss = { picking = null }) { text, label ->
+            picking = null
+            add(CustomButtonKind.TEXT, text, label)
+        }
         CustomPick.PLUGIN -> PluginTilePicker(
             taken = toolPlugins,
             onDismiss = { picking = null },
@@ -294,11 +312,19 @@ internal fun CustomButtonsScreen(
             button = edited,
             onToolbar = wasOnToolbar,
             onDismiss = { editing = null },
-            onSave = { label, onToolbar, icon ->
+            onSave = { label, onToolbar, icon, text ->
                 editing = null
                 scope.launch {
                     repository.updateCustomButtons { list ->
-                        list.map { if (it.id == edited.id) it.copy(label = label, icon = icon) else it }
+                        list.map {
+                            if (it.id != edited.id) {
+                                it
+                            } else {
+                                // Only a text button's target is edited here, and never to nothing.
+                                val target = if (it.kind == CustomButtonKind.TEXT && text.isNotEmpty()) text else it.target
+                                it.copy(label = label, icon = icon, target = target)
+                            }
+                        }
                     }
                     if (onToolbar != wasOnToolbar) repository.setCustomButtonOnToolbar(edited.id, onToolbar)
                 }
@@ -326,6 +352,7 @@ private fun CustomButtonRow(
             CustomButtonKind.SETTING -> R.string.custombuttons_kind_setting
             CustomButtonKind.PAGE -> R.string.custombuttons_kind_page
             CustomButtonKind.PLUGIN -> R.string.custombuttons_kind_plugin
+            CustomButtonKind.TEXT -> R.string.custombuttons_kind_text
         },
     )
     val place = stringResource(
@@ -365,6 +392,7 @@ private fun CustomButtonGlyph(button: CustomButton) {
             CustomButtonKind.PAGE -> button.page?.let(::customPageIcon) ?: Icons.Outlined.Bookmarks
             CustomButtonKind.PLUGIN -> Icons.Outlined.Extension
             CustomButtonKind.SHORTCUT -> Icons.Outlined.AppShortcut
+            CustomButtonKind.TEXT -> Icons.AutoMirrored.Outlined.ShortText
         },
         contentDescription = null,
         tint = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -664,10 +692,13 @@ private fun EditCustomButtonDialog(
     /** Whether the button is pinned to the toolbar now, by the tool lists. */
     onToolbar: Boolean,
     onDismiss: () -> Unit,
-    onSave: (label: String, onToolbar: Boolean, icon: String) -> Unit,
+    onSave: (label: String, onToolbar: Boolean, icon: String, text: String) -> Unit,
 ) {
     val context = LocalContext.current
     var label by rememberSaveable(button.id) { mutableStateOf(button.label) }
+    // What a text button types (#1739); unused for the other kinds.
+    var text by rememberSaveable(button.id) { mutableStateOf(button.target) }
+    val isText = button.kind == CustomButtonKind.TEXT
     var pinned by rememberSaveable(button.id) { mutableStateOf(onToolbar) }
     // An icon out of an installed icon pack (#1375), or blank for its own.
     var icon by rememberSaveable(button.id) { mutableStateOf(button.icon) }
@@ -704,11 +735,21 @@ private fun EditCustomButtonDialog(
         title = { Text(stringResource(R.string.custombuttons_edit_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (isText) {
+                    OutlinedTextField(
+                        value = text,
+                        onValueChange = { text = it.take(CUSTOM_BUTTON_TEXT_MAX) },
+                        label = { Text(stringResource(R.string.custombuttons_text_field)) },
+                        minLines = 2,
+                        maxLines = 6,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
                 OutlinedTextField(
                     value = label,
                     onValueChange = { label = it.take(CUSTOM_BUTTON_LABEL_MAX) },
                     label = { Text(stringResource(R.string.custombuttons_edit_name)) },
-                    placeholder = { Text(fallback) },
+                    placeholder = { Text(if (isText) customTextName(text) else fallback) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -754,7 +795,10 @@ private fun EditCustomButtonDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = { onSave(label.trim(), pinned, icon) }) { Text(stringResource(CommonR.string.common_save)) }
+            TextButton(
+                onClick = { onSave(label.trim(), pinned, icon, text) },
+                enabled = !isText || text.isNotEmpty(),
+            ) { Text(stringResource(CommonR.string.common_save)) }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) { Text(stringResource(CommonR.string.common_cancel)) }
@@ -762,3 +806,45 @@ private fun EditCustomButtonDialog(
     )
 }
 
+/**
+ * A new text button (#1739): the text it types, kept as written with its
+ * line breaks, and a name for the toolbar, which may stay blank to show the
+ * text's own start.
+ */
+@Composable
+private fun TextButtonDialog(onDismiss: () -> Unit, onAdd: (text: String, label: String) -> Unit) {
+    var text by rememberSaveable { mutableStateOf("") }
+    var label by rememberSaveable { mutableStateOf("") }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.custombuttons_add_text_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                OutlinedTextField(
+                    value = text,
+                    onValueChange = { text = it.take(CUSTOM_BUTTON_TEXT_MAX) },
+                    label = { Text(stringResource(R.string.custombuttons_text_field)) },
+                    minLines = 2,
+                    maxLines = 6,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                OutlinedTextField(
+                    value = label,
+                    onValueChange = { label = it.take(CUSTOM_BUTTON_LABEL_MAX) },
+                    label = { Text(stringResource(R.string.custombuttons_edit_name)) },
+                    placeholder = { Text(customTextName(text)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onAdd(text, label.trim()) }, enabled = text.isNotEmpty()) {
+                Text(stringResource(CommonR.string.common_add))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(CommonR.string.common_cancel)) }
+        },
+    )
+}

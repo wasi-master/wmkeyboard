@@ -1,6 +1,6 @@
 ---
 title: "Custom buttons"
-description: "Your own one-tap buttons for the toolbar, the toolbox and the floating button: another app's shortcut, a switch over a keyboard setting, a jump to a settings page."
+description: "Your own one-tap buttons for the toolbar, the toolbox and the floating button: another app's shortcut, a switch over a keyboard setting, a jump to a settings page, a text to type."
 sidebar:
   order: 19
 ---
@@ -9,11 +9,11 @@ import SettingsPath from '@components/SettingsPath.astro';
 
 <SettingsPath path="Tools / Custom buttons" />
 
-The fixed tools cover what the keyboard does by itself. Custom buttons cover the rest: a browser's **New incognito tab**, a switch that turns the number row on and off, or a jump straight to your favourite settings. Each one is a button you make, and it sits on the toolbar or in the toolbox like a tool. The [floating button](/reference/settings/floating-button/#gestures) can run any of them as well.
+The fixed tools cover what the keyboard does by itself. Custom buttons cover the rest: a browser's **New incognito tab**, a switch that turns the number row on and off, a jump straight to your favourite settings, or your address typed in one tap. Each one is a button you make, and it sits on the toolbar or in the toolbox like a tool. The [floating button](/reference/settings/floating-button/#gestures) can run any of them as well.
 
 The same page is linked from <SettingsPath path="Appearance / Toolbar" />. You can have up to 24 buttons.
 
-## Five kinds
+## Six kinds
 
 **App shortcut** opens a shortcut another app offers. These are the actions a launcher shows when you hold an app's icon: a new incognito tab, a new note, a contact to call. The picker lists them by app, with each shortcut's own icon, and the button wears that icon on the toolbar.
 
@@ -46,6 +46,8 @@ The same page is linked from <SettingsPath path="Appearance / Toolbar" />. You c
 A tap writes the same setting its row in Settings writes, so the two always agree. If a [mode](/typing/modes/) sets one of these itself, the mode's value is what the keyboard uses, and the button shows that. Hold a switch to open its own row in Settings, with the settings that go with it.
 
 **Settings page** opens a page of these settings in one tap: **Favourites** (the screens and rows you starred, opened over whatever page is showing), the settings home, search, themes, languages, typing, dictionary, clipboard, tools, toolbar, sound and vibration, appearance, layout, size and position, autocorrect, suggestions, gestures, haptics and sound, emoji, voice typing, AI, privacy, backup and restore, accessibility, statistics, or this page itself.
+
+**Type text** (since 0.6.9) types a text you write once, in one tap: your address, an email sign-off, a reply you send often. Write the text, line breaks and all, and give the button a name if you like; without one it goes by the start of the text. A tap types the text where the cursor is, or over the selected text, exactly as written: nothing in it expands the way a [snippet](/tools/snippets/)'s variables do. Tap the button on this page to change the text later. Snippets remain the place for texts you'd rather type a short trigger for, or keep many of; a text button is for the few you want one tap away on the toolbar, in the toolbox or on the floating button.
 
 **Plugin** pins one of your [plugins](/plugins/overview/) to the toolbar. It does not make a button: a plugin is a tool of its own, with its own icon, that drags, files into folders and shows up in the toolbox search like any other. See [Plugins as tools](/tools/overview/#plugins-as-tools). Plugin buttons made before this became tools in the same place, on the toolbar or in the toolbox.
 
@@ -94,7 +96,7 @@ A [mode](/typing/modes/) with its own toolbar or toolbox order can list your but
 
 ## On the floating button
 
-Every custom button is also an action the [floating button](/reference/settings/floating-button/#gestures) can run, from a tap, a double tap, a hold or a slot in its quick menu. Look for **Your buttons** in the action list. The same **Your buttons** group is in every other place that picks a tool: a tool's **Press and hold on the toolbar**, the buttons [beside the suggestions](/reference/settings/appearance/#beside-the-suggestions), and the layout editor's keys, flicks and long-press alternates, as well as multi-finger swipes. A key or flick set to a custom button wears its icon. A switch or a page works without bringing the keyboard up, and a shortcut opens its app.
+Every custom button is also an action the [floating button](/reference/settings/floating-button/#gestures) can run, from a tap, a double tap, a hold or a slot in its quick menu. Look for **Your buttons** in the action list. The same **Your buttons** group is in every other place that picks a tool: a tool's **Press and hold on the toolbar**, the buttons [beside the suggestions](/reference/settings/appearance/#beside-the-suggestions), and the layout editor's keys, flicks and long-press alternates, as well as multi-finger swipes. A key or flick set to a custom button wears its icon. A switch or a page works without bringing the keyboard up, and a shortcut opens its app. A text button types into the field the keyboard is working in, and does nothing when there is none.
 
 ## Details
 

@@ -17,11 +17,14 @@ class CustomButtonsTest {
     private val numberRow = CustomButton("c2", CustomButtonKind.SETTING, CustomToggle.NUMBER_ROW.name, onToolbar = false)
     private val favourites = CustomButton("c3", CustomButtonKind.PAGE, CustomPage.FAVOURITES.name)
     private val weather = CustomButton("c5", CustomButtonKind.PLUGIN, "com.example.weather")
+    private val address = CustomButton("c6", CustomButtonKind.TEXT, "  12 Long Lane\nDhaka 1205 ", label = "Home")
 
     @Test
     fun `round trips through the stored form`() {
-        val list = listOf(shortcut, numberRow, favourites, weather)
+        val list = listOf(shortcut, numberRow, favourites, weather, address)
         assertEquals(list, decodeCustomButtons(encodeCustomButtons(list)))
+        // A text button's spaces and line break are part of what it types.
+        assertEquals("  12 Long Lane\nDhaka 1205 ", decodeCustomButtons(encodeCustomButtons(list)).last().target)
         // A plugin tile still decodes, to be migrated; it no longer draws.
         assertEquals(false, weather.usable)
     }
@@ -37,6 +40,17 @@ class CustomButtonsTest {
     fun `duplicate ids and blank targets are dropped`() {
         val list = listOf(shortcut, shortcut.copy(label = "again"), numberRow.copy(id = "c9", target = ""))
         assertEquals(listOf(shortcut), list.normalizedCustomButtons())
+    }
+
+    @Test
+    fun `a text button keeps a text of spaces and cuts a long one`() {
+        val spaces = address.copy(target = "   ")
+        val long = address.copy(id = "c7", target = "x".repeat(CUSTOM_BUTTON_TEXT_MAX + 5))
+        val empty = address.copy(id = "c8", target = "")
+        val kept = listOf(spaces, long, empty).normalizedCustomButtons()
+        assertEquals(listOf("c6", "c7"), kept.map { it.id })
+        assertEquals("   ", kept[0].target)
+        assertEquals(CUSTOM_BUTTON_TEXT_MAX, kept[1].target.length)
     }
 
     @Test

@@ -6,7 +6,7 @@
         <item quantity="one">%1$d button</item>
         <item quantity="other">%1$d buttons</item>
     </plurals>
-    <string name="custombuttons_nav_subtitle">Other apps\' shortcuts, setting switches and settings pages, one tap from the keys</string>
+    <string name="custombuttons_nav_subtitle">Other apps\' shortcuts, setting switches, settings pages and texts to type, one tap from the keys</string>
     <string name="custombuttons_caption">Your own buttons for the toolbar and the toolbox. Each one is a tool: hold it and drag it between the bar and the toolbox, or onto another tool to make a folder. A setting switch is lit while its setting is on. The floating button can run any of them too: pick one under Floating button › Your buttons.</string>
     <string name="custombuttons_yours_title">Your buttons</string>
     <string name="custombuttons_add_title">Add a button</string>
@@ -16,6 +16,11 @@
     <string name="custombuttons_add_setting_subtitle">Turns a setting on and off: the number row, key hints, sound and more</string>
     <string name="custombuttons_add_page_title">Settings page</string>
     <string name="custombuttons_add_page_subtitle">Opens a page of these settings, or your favourites</string>
+    <!-- #1739: a button that types a fixed text. -->
+    <string name="custombuttons_add_text_title">Type text</string>
+    <string name="custombuttons_add_text_subtitle">Types a text you write here in one tap, like your address or a sign-off</string>
+    <string name="custombuttons_kind_text">Type text</string>
+    <string name="custombuttons_text_field">Text it types</string>
     <string name="custombuttons_full">All %1$d buttons are made. Delete one to add another.</string>
     <string name="custombuttons_add_screen_title">App screen</string>
     <string name="custombuttons_add_screen_subtitle">Any screen of an installed app, the way an activity launcher opens it</string>
@@ -68,5 +73,6 @@
     <string name="floating_button_pick_custom_subtitle">One of your custom buttons</string>
 
     <string name="search_kw_custombuttons">custom button, own button, app shortcut, launcher shortcut, toggle, setting switch, bookmarks, favourites button, one tap</string>
+    <string name="search_kw_custombuttons_text">type text, insert text, fixed text, phrase, address, signature, sign-off, canned reply, text button</string>
     <string name="search_kw_custombuttons_screen">activity, activity launcher, intent, hidden settings, app screen, shizuku, root, am start</string>
 </resources>
