@@ -1,5 +1,7 @@
 package com.wasimaster.wmkeyboard.core.voice.sherpa
 
+import android.os.SystemClock
+import com.wasimaster.wmkeyboard.core.debug.DebugLog
 import com.wasimaster.wmkeyboard.core.voice.VoiceStream
 import com.wasimaster.wmkeyboard.core.voice.executorch.EtEngine
 import com.wasimaster.wmkeyboard.core.voice.executorch.EtModel
@@ -32,8 +34,10 @@ import java.util.Locale
  *
  * One model stays open between dictations, since opening one takes about as
  * long as a short phrase does to say, until another takes its place (or the
- * same one is needed with the other search). Every call here runs on
- * [SherpaNative.dispatcher].
+ * same one is needed with beam search, for words to listen for; a beam one
+ * open already serves a phrase without them too). Every load and release goes
+ * in the diagnostics log with its reason and time (#1761). Every call here
+ * runs on [SherpaNative.dispatcher].
  */
 object SherpaEngine {
 
@@ -104,6 +108,49 @@ object SherpaEngine {
     @Volatile var isOpen: Boolean = false
         private set
 
+    /** When a phrase last ran through the open model, or [wake] did; elapsed-realtime milliseconds. */
+    @Volatile private var lastUsedAt = 0L
+
+    /** The silence [wake] runs through the model: one encoder chunk and some. */
+    private const val WAKE_MS = 500
+
+    /**
+     * Runs a moment of silence through the streaming model left open, once it
+     * has sat unused for [idleMs] (#1761). A model kept loaded for hours can
+     * have been moved out of RAM by the phone (compressed into swap) while it
+     * was not used, and the first phrase after that waited for it to come
+     * back, like a model opened from scratch. Called as the keyboard comes
+     * back, so that wait is over by the time the microphone is pressed; a
+     * press sooner queues behind it on the same thread, no later than it
+     * would have been. Logs how long it took, which tells a model that was
+     * still in RAM from one that had to come back. Returns whether it ran.
+     */
+    fun wake(idleMs: Long): Boolean {
+        val rec = recognizer
+        if (rec == 0L || liveStreams > 0) return false
+        val idle = SystemClock.elapsedRealtime() - lastUsedAt
+        if (idle < idleMs) return false
+        val started = SystemClock.elapsedRealtime()
+        val stream = SherpaNative.nativeStream(rec)
+        if (stream == 0L) return false
+        try {
+            val silence = FloatArray(WAKE_MS * SAMPLES_PER_MS)
+            SherpaNative.nativeFeed(rec, stream, silence, silence.size)
+            SherpaNative.nativeFinish(rec, stream)
+        } finally {
+            SherpaNative.nativeStreamFree(stream)
+        }
+        lastUsedAt = SystemClock.elapsedRealtime()
+        DebugLog.i(
+            "sherpa",
+            "woke ${modelName()} after ${idle / 60_000} min unused in ${lastUsedAt - started} ms",
+        )
+        return true
+    }
+
+    /** The open model's folder name, for the log. */
+    private fun modelName(): String = (recognizerDir ?: offlineDir)?.let { File(it).name } ?: "nothing"
+
     /** Opens [model] ahead of a phrase. Throws when it will not load. */
     fun warm(filesDir: File, model: EtModel) {
         if (model.sherpaKind.offline) offlineFor(filesDir, model) else recognizerFor(filesDir, model)
@@ -132,7 +179,8 @@ object SherpaEngine {
             spellingFor(filesDir, model).lines(words)
         }
         val rec = recognizerFor(filesDir, model, beam = hotwords.isNotEmpty())
-        val stream = if (recognizerBeam) {
+        lastUsedAt = SystemClock.elapsedRealtime()
+        val stream = if (recognizerBeam && hotwords.isNotEmpty()) {
             SherpaNative.nativeHotwordStream(rec, hotwords.joinToString("\n").toByteArray(Charsets.UTF_8))
         } else {
             SherpaNative.nativeStream(rec)
@@ -173,6 +221,7 @@ object SherpaEngine {
         languageIds: List<String>,
     ): SherpaPhraseStream {
         val rec = offlineFor(filesDir, model)
+        lastUsedAt = SystemClock.elapsedRealtime()
         val cutter = VoiceVad.phraseCutter(
             filesDir,
             vad,
@@ -192,6 +241,7 @@ object SherpaEngine {
     /** Closes whatever is open, unless a stream still uses it. On [SherpaNative.dispatcher] only. */
     fun release() {
         if (liveStreams > 0) return
+        if (isOpen) DebugLog.i("sherpa", "released ${modelName()}")
         if (recognizer != 0L) SherpaNative.nativeRecognizerFree(recognizer)
         recognizer = 0L
         recognizerDir = null
@@ -216,6 +266,8 @@ object SherpaEngine {
             else "ONNX Runtime is still downloading"
         }
         check(liveStreams == 0) { "a Sherpa phrase is still open" }
+        val why = if (isOpen) "in place of ${modelName()}" else "none was open"
+        val started = SystemClock.elapsedRealtime()
         // Nothing else of this runtime's stays beside it: a phrase model is
         // hundreds of megabytes, and the streaming one gives way.
         release()
@@ -239,6 +291,7 @@ object SherpaEngine {
         offline = handle
         offlineDir = dir.path
         isOpen = true
+        DebugLog.i("sherpa", "loaded ${dir.name} in ${SystemClock.elapsedRealtime() - started} ms ($why)")
         return handle
     }
 
@@ -272,7 +325,10 @@ object SherpaEngine {
         require(model.engine == EtEngine.SHERPA && !model.punctuation)
         val dir = EtStore.dir(filesDir, model)
         val wanted = beam && model.hasJoiner && !bridgeMissing && beamFailedDir != dir.path
-        if (recognizer != 0L && recognizerDir == dir.path && recognizerBeam == wanted) return recognizer
+        // A beam recognizer decodes a phrase without hotwords too: opening the
+        // greedy one in its place cost a whole reload whenever the words to
+        // listen for came and went (#1761).
+        if (recognizer != 0L && recognizerDir == dir.path && (recognizerBeam == wanted || recognizerBeam)) return recognizer
         check(SherpaNative.available) {
             if (SherpaNative.moduleReady) "ONNX Runtime is not in this build"
             else "ONNX Runtime is still downloading"
@@ -280,6 +336,12 @@ object SherpaEngine {
         // Another model's phrase still open would be left pointing at a freed
         // recognizer; the service closes one before it starts the next.
         check(liveStreams == 0) { "a Sherpa phrase is still open" }
+        val why = when {
+            recognizer != 0L && recognizerDir == dir.path -> "words to listen for need beam search"
+            isOpen -> "in place of ${modelName()}"
+            else -> "none was open"
+        }
+        val started = SystemClock.elapsedRealtime()
         if (recognizer != 0L) SherpaNative.nativeRecognizerFree(recognizer)
         recognizer = 0L
         recognizerDir = null
@@ -343,6 +405,8 @@ object SherpaEngine {
         recognizerDir = dir.path
         recognizerBeam = beamed != 0L
         isOpen = true
+        val search = if (recognizerBeam) "beam search" else "greedy"
+        DebugLog.i("sherpa", "loaded ${dir.name}, $search, in ${SystemClock.elapsedRealtime() - started} ms ($why)")
         return handle
     }
 }
