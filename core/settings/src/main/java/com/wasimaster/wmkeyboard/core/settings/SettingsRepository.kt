@@ -13793,57 +13793,16 @@ class SettingsRepository(private val context: Context) {
     val history: SettingsHistory = SettingsHistory.get(context)
 
     /**
-     * Whether credential-encrypted storage is readable. Every read and write
-     * below routes on it, so a single flip moves the whole repository from the
-     * mirror back to the real store.
-     *
-     * One flag for the whole process, not one per repository. Dozens of these
-     * are alive at once, and the IME's [onUserUnlocked] used to reach only its
-     * own: the one [android.app.Application.onCreate] makes at a locked boot,
-     * which WM Translate, WM Calendar and the Files tool's server places read,
-     * stayed on the key-less lock screen copy until the process died. A
-     * repository made while locked also listens for the unlock broadcast
-     * itself, so the flip no longer depends on the keyboard being the one
-     * running.
+     * Whether credential-encrypted storage is readable. Starts as whatever the
+     * platform says at construction and only ever goes true — via
+     * [onUserUnlocked], which the IME calls when the platform broadcasts the
+     * unlock. Every read and write below routes on it, so a single flip moves
+     * the whole repository from the mirror back to the real store.
      */
-    private val unlocked: MutableStateFlow<Boolean> = processUnlocked.also {
-        if (!it.value) {
-            if (DirectBoot.isUserUnlocked(context)) it.value = true else watchUnlock(context)
-        }
-    }
+    private val unlocked = MutableStateFlow(DirectBoot.isUserUnlocked(context))
 
     companion object {
         private val Context.dataStore by preferencesDataStore(name = "keyboard_settings")
-
-        /** [unlocked] for every repository in the process. Only ever goes true. */
-        private val processUnlocked = MutableStateFlow(false)
-
-        private val unlockWatched = java.util.concurrent.atomic.AtomicBoolean(false)
-
-        /**
-         * Listens once per process for [android.content.Intent.ACTION_USER_UNLOCKED],
-         * then asks the platform again in case the unlock landed before the
-         * receiver was in place (a phone with no screen lock unlocks on its own
-         * while the process starts).
-         */
-        private fun watchUnlock(context: Context) {
-            if (!unlockWatched.compareAndSet(false, true)) return
-            val app = context.applicationContext ?: context
-            val receiver = object : android.content.BroadcastReceiver() {
-                override fun onReceive(c: Context?, intent: android.content.Intent?) {
-                    if (intent?.action != android.content.Intent.ACTION_USER_UNLOCKED) return
-                    processUnlocked.value = true
-                    runCatching { app.unregisterReceiver(this) }
-                }
-            }
-            runCatching {
-                androidx.core.content.ContextCompat.registerReceiver(
-                    app, receiver, android.content.IntentFilter(android.content.Intent.ACTION_USER_UNLOCKED),
-                    androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED,
-                )
-            }.onFailure { com.wasimaster.wmkeyboard.core.debug.DebugLog.e("settings", "unlock receiver not registered", it) }
-            if (DirectBoot.isUserUnlocked(app)) processUnlocked.value = true
-        }
 
         // input_mode and enabled_modes are kept as the compatibility mirror of
         // the two keys below: they are written alongside, never read except by
@@ -16049,8 +16008,7 @@ class SettingsRepository(private val context: Context) {
      * Called when the platform broadcasts that credential-encrypted storage has
      * become readable ([android.content.Intent.ACTION_USER_UNLOCKED]). Flips
      * every read and write back to the real store and re-emits [settings] from
-     * it, discarding whatever the locked session wrote to the mirror. Flips
-     * every other repository in the process too.
+     * it, discarding whatever the locked session wrote to the mirror.
      */
     fun onUserUnlocked() {
         unlocked.value = true

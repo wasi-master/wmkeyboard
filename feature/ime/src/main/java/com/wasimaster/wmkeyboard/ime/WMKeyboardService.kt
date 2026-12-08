@@ -48459,6 +48459,7 @@ open class WMKeyboardService : InputMethodService() {
             inkWindow.setContentView(view)
             stylusInkWindow = inkWindow
         }
+        fillScreenWithInkWindow(inkWindow)
         // Ink from the panel's canvas is in that canvas's coordinates.
         if (!hwStylusInk) dropKeyboardHandwritingInk()
         hwStylusInk = true
@@ -48466,6 +48467,33 @@ open class WMKeyboardService : InputMethodService() {
         // whole time, so a long session costs nothing.
         setStylusHandwritingSessionTimeout(java.time.Duration.ofMillis(STYLUS_SESSION_TIMEOUT_MS))
         return true
+    }
+
+    /**
+     * Makes Android's ink window cover the whole screen, as it asks to and
+     * never gets (#1750). It takes its look from the keyboard's theme, which
+     * is a floating one like every keyboard's, and a floating window's decor
+     * sets it back to wrap its content when the decor is built, after the
+     * window asked for the screen. The system then sizes it like a dialog:
+     * the preferred dialog width (580dp on a tablet, 320dp on a phone),
+     * centred. The stylus events are the screen's, so on a tablet the ink was
+     * drawn about 100dp right of the pen, and nothing was drawn in the bands
+     * either side of that column. The decor exists by now, so the screen
+     * asked for again stays asked for; the window was already added when the
+     * session was prepared, so the window manager is told as well.
+     */
+    private fun fillScreenWithInkWindow(inkWindow: android.view.Window) {
+        val match = android.view.ViewGroup.LayoutParams.MATCH_PARENT
+        val attrs = inkWindow.attributes
+        if (attrs.width == match && attrs.height == match) return
+        inkWindow.setLayout(match, match)
+        val decor = inkWindow.peekDecorView() ?: return
+        // Not added yet: Android adds it with these attributes when it shows it.
+        if (decor.parent == null) return
+        runCatching {
+            inkWindow.context.getSystemService(WindowManager::class.java)
+                .updateViewLayout(decor, inkWindow.attributes)
+        }.onFailure { DebugLog.w("ime", "stylus ink window kept its size: $it") }
     }
 
     private fun onStylusInkStroke(stroke: HwStroke, canvasSize: IntSize) {
