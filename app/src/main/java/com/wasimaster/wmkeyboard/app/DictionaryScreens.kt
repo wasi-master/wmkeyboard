@@ -171,6 +171,35 @@ private fun dictionaryShortcuts(context: android.content.Context): Map<String, L
         .groupBy({ it.text.trim().lowercase() }, { it.trigger.orEmpty() })
 }.getOrDefault(emptyMap())
 
+/**
+ * The shortcuts in Android's own personal dictionary (#1706), as shortcut to
+ * word sorted by shortcut, leaving out any that only repeat one of [own] (the
+ * app's shortcuts, by word). Empty when Android will not share the list, which
+ * it does only while this is the keyboard in use.
+ */
+private fun androidDictionaryShortcuts(
+    context: android.content.Context,
+    own: Map<String, List<String>>,
+): List<Pair<String, String>> {
+    if (!SystemUserDictionary.available(context)) return emptyList()
+    return SystemUserDictionary.shortcuts(context).entries
+        .filterNot { (cut, word) -> own[word.trim().lowercase()].orEmpty().any { it.equals(cut, ignoreCase = true) } }
+        .map { it.key to it.value }
+        .sortedBy { it.first }
+}
+
+/** Android's own personal dictionary screen, where its rows are edited. */
+private fun openAndroidDictionary(context: android.content.Context) {
+    runCatching {
+        context.startActivity(
+            android.content.Intent(android.provider.Settings.ACTION_USER_DICTIONARY_SETTINGS)
+                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
+        )
+    }.onFailure {
+        Toast.makeText(context, R.string.backup_android_dictionary_missing, Toast.LENGTH_SHORT).show()
+    }
+}
+
 /** Removes the shortcuts that offered [words], deleted from the personal dictionary. */
 private fun dropDictionaryShortcuts(context: android.content.Context, words: Set<String>) {
     runCatching {
@@ -519,8 +548,20 @@ internal fun DictionarySettings(repository: SettingsRepository, settings: LiveSe
     val shortcuts by produceState(emptyMap<String, List<String>>(), words) {
         value = withContext(Dispatchers.IO) { dictionaryShortcuts(context) }
     }
+    // And the ones kept in Android's own personal dictionary (#1706), which
+    // the keyboard offers too (Expand Android dictionary shortcuts) but which
+    // are not words of this list: counted on the chip and listed under it, so
+    // the number is every shortcut the strip knows, and Android's screen,
+    // which has no search, is not the only place to find one. Read again
+    // each time the page comes back, as an edit there is made off this page.
+    var androidShortcuts by remember { mutableStateOf(emptyList<Pair<String, String>>()) }
+    LaunchedEffect(lifecycle, shortcuts) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            androidShortcuts = withContext(Dispatchers.IO) { androidDictionaryShortcuts(context, shortcuts) }
+        }
+    }
     var onlyShortcuts by remember { mutableStateOf(false) }
-    if (words.size > DICTIONARY_SEARCH_THRESHOLD || box.typed || shortcuts.isNotEmpty()) {
+    if (words.size > DICTIONARY_SEARCH_THRESHOLD || box.typed || shortcuts.isNotEmpty() || androidShortcuts.isNotEmpty()) {
         WordSearchField(box)
     }
     // The list's order (#194): a key, and under it a button that names the
@@ -562,7 +603,9 @@ internal fun DictionarySettings(repository: SettingsRepository, settings: LiveSe
     LaunchedEffect(groups) {
         if (filter != null && groups.none { it.languageId == filter?.languageId }) filter = null
     }
-    val withShortcut = remember(words, shortcuts) { words.count { shortcuts.containsKey(it.first.lowercase()) } }
+    val withShortcut = remember(words, shortcuts, androidShortcuts) {
+        words.count { shortcuts.containsKey(it.first.lowercase()) } + androidShortcuts.size
+    }
     if (onlyShortcuts && withShortcut == 0) onlyShortcuts = false
     if (groups.size > 1 || withShortcut > 0) {
         FlowRow(
@@ -623,9 +666,18 @@ internal fun DictionarySettings(repository: SettingsRepository, settings: LiveSe
         found = FoundWords(asked, Triple(search, sort, language), matches)
     }
     val shown = found?.words.orEmpty()
-    if (words.isEmpty()) {
+    // Android's shortcuts, under the chip and the search box like the words
+    // above them; a language chip is about this list's words alone.
+    val androidShown = remember(androidShortcuts, onlyShortcuts, filter, search) {
+        if (!onlyShortcuts || filter != null) {
+            emptyList()
+        } else {
+            androidShortcuts.filter { (cut, word) -> search.matches(cut) || search.matches(word) }
+        }
+    }
+    if (words.isEmpty() && androidShown.isEmpty()) {
         CaptionText(stringResource(R.string.backup_dictionary_empty))
-    } else if (shown.isEmpty() && sortedFrom?.first === words && found?.asked === asked) {
+    } else if (shown.isEmpty() && androidShown.isEmpty() && sortedFrom?.first === words && found?.asked === asked) {
         CaptionText(stringResource(R.string.backup_dictionary_no_matches, search.query))
     }
     // Drawn in pages. The screen is not a lazy list (see WmScreen), so every
@@ -684,6 +736,24 @@ internal fun DictionarySettings(repository: SettingsRepository, settings: LiveSe
         if (shown.size > visible) {
             item { ShowMoreWordsRow(shown.size - visible) { visible += WORD_LIST_PAGE } }
         }
+    }
+    val androidExpands = settings.watch { it.suggestionStrip.expandUserDictShortcuts }
+    if (androidShown.isNotEmpty()) {
+        Spacer(Modifier.height(12.dp))
+        SettingsGroup(title = stringResource(R.string.backup_android_shortcuts_title)) {
+            for ((cut, word) in androidShown) {
+                item(key = "android:$cut") {
+                    WmRow(
+                        title = word,
+                        subtitle = stringResource(R.string.backup_android_shortcut_subtitle, cut),
+                        // Changed or deleted where it is kept, on Android's
+                        // own personal dictionary screen.
+                        onClick = { openAndroidDictionary(context) },
+                    )
+                }
+            }
+        }
+        if (!androidExpands) CaptionText(stringResource(R.string.backup_android_shortcuts_off))
     }
 
     editing?.let { (word, count) ->
