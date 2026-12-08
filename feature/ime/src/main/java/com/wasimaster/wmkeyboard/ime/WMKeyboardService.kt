@@ -841,6 +841,7 @@ import com.wasimaster.wmkeyboard.core.voice.StrongDenoise
 import com.wasimaster.wmkeyboard.core.voice.VoiceDenoise
 import com.wasimaster.wmkeyboard.core.voice.VoiceStream
 import com.wasimaster.wmkeyboard.core.voice.VoicePunctuation
+import com.wasimaster.wmkeyboard.core.voice.VoiceReplacements
 import com.wasimaster.wmkeyboard.core.voice.VoiceSymbols
 import com.wasimaster.wmkeyboard.core.voice.VoiceCasing
 import com.wasimaster.wmkeyboard.core.voice.VoiceSpacing
@@ -46351,7 +46352,11 @@ open class WMKeyboardService : InputMethodService() {
         val old = draft.text
         val rewritten = VoiceTidy.land(
             old,
-            VoiceCasing.apply(romanizedVoiceText(text), sentenceStart = draft.sentenceStart, everyWord = voiceCapsEveryWord()),
+            VoiceCasing.apply(
+                VoiceReplacements.apply(romanizedVoiceText(text), _uiState.value.settings.voiceBar.wordReplacements),
+                sentenceStart = draft.sentenceStart,
+                everyWord = voiceCapsEveryWord(),
+            ),
         )
         if (rewritten != old) {
             ic.beginBatchEdit()
@@ -46660,7 +46665,11 @@ open class WMKeyboardService : InputMethodService() {
         // Spoken punctuation is read in the language heard, before its words
         // go into Latin letters (#948).
         val heard = if (!plain && settings.voiceSpokenPunctuation) VoicePunctuation.apply(raw, tag) else raw
-        val processed = romanizedVoiceText(heard)
+        val romanized = romanizedVoiceText(heard)
+        // The user's own replacements (#1731), on the words as they will be
+        // written, in every mode: plain typing keeps the words as said, but
+        // these are the user's own spelling of them.
+        val processed = VoiceReplacements.apply(romanized, settings.voiceBar.wordReplacements)
         if (voiceSessionForField) {
             commitFieldVoice(processed)
             return null
@@ -46693,7 +46702,7 @@ open class WMKeyboardService : InputMethodService() {
         // needs in front of it — a space, a capital — is read now that the
         // field holds it, not from wherever the session began (#182).
         refreshVoiceContext()
-        return VoiceLanding(spaced, sentenceStart, heard.takeIf { processed != it })
+        return VoiceLanding(spaced, sentenceStart, heard.takeIf { romanized != it })
     }
 
     /**

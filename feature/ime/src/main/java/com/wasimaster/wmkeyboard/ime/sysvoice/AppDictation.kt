@@ -27,6 +27,7 @@ import com.wasimaster.wmkeyboard.core.voice.VoiceDenoise
 import com.wasimaster.wmkeyboard.core.voice.VoiceInputEngine
 import com.wasimaster.wmkeyboard.core.voice.VoiceMics
 import com.wasimaster.wmkeyboard.core.voice.VoicePunctuation
+import com.wasimaster.wmkeyboard.core.voice.VoiceReplacements
 import com.wasimaster.wmkeyboard.core.voice.VoiceSymbols
 import com.wasimaster.wmkeyboard.core.voice.VoiceSwearing
 import com.wasimaster.wmkeyboard.core.voice.VoiceStream
@@ -736,8 +737,10 @@ class AppDictation(
         // symbols are made.
         val heard = if (symbolsSettled) text else withoutSymbols(text)
         val spoken = if (settings.voiceSpokenPunctuation && !plain) VoicePunctuation.apply(heard, tag) else heard
+        // The user's own word replacements (#1731), as the keyboard's own dictation makes them.
+        val replaced = VoiceReplacements.apply(spoken, settings.voiceBar.wordReplacements)
         // "Mask swear words": the engines with no filter of their own get one.
-        listener.onResult(masked(spoken))
+        listener.onResult(masked(replaced))
         scope.cancel()
     }
 
