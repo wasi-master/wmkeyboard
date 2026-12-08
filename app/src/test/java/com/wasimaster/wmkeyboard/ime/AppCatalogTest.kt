@@ -191,4 +191,25 @@ class AppCatalogTest {
         assertEquals(listOf("g.one", "g.two@10"), groups["Games"])
         assertEquals(listOf("s.one"), groups["Social"])
     }
+
+    // ---- the keyboard's tools in the app list (#1757) -----------------
+
+    @Test
+    fun `a tool's app list entry is told apart and keyed by its activity`() {
+        val keyboard = LauncherApp(
+            packageName = "com.wasimaster.wmkeyboard",
+            label = "WM Keyboard",
+            activityName = "com.wasimaster.wmkeyboard.app.MainActivity",
+        )
+        val clock = LauncherApp(
+            packageName = "com.wasimaster.wmkeyboard",
+            label = "Clock",
+            activityName = "com.wasimaster.wmkeyboard.tool.CLOCK",
+            ownEntry = true,
+        )
+        assertEquals(false, AppCatalog.isToolEntry(keyboard))
+        assertEquals(true, AppCatalog.isToolEntry(clock))
+        assertEquals("com.wasimaster.wmkeyboard", keyboard.key)
+        assertEquals("com.wasimaster.wmkeyboard/com.wasimaster.wmkeyboard.tool.CLOCK", clock.key)
+    }
 }

@@ -71,6 +71,13 @@ object MainActivityContract {
     const val EXTRA_TOOL = "tool"
 
     /**
+     * The start of each tool's app-list entry, an activity alias named this
+     * plus the tool's name. Stored state: a rename drops every tool the user
+     * had in the app list. The keyboard's app launcher lists them too (#1757).
+     */
+    const val TOOL_ALIAS_PREFIX = "com.wasimaster.wmkeyboard.tool."
+
+    /**
      * Opens the tool named [toolName] the way its home screen icon does: full
      * screen, run by the keyboard. For a module that cannot see the app's
      * activity, such as the clock's "next alarm" in the shade (#1734).

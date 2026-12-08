@@ -77,7 +77,7 @@ internal object ToolLaunch {
  */
 internal object ToolAppList {
     /** Stored state: an alias renamed in the manifest drops every tool the user had in the list. */
-    const val ALIAS_PREFIX = "com.wasimaster.wmkeyboard.tool."
+    const val ALIAS_PREFIX = MainActivityContract.TOOL_ALIAS_PREFIX
 
     private fun component(context: Context, tool: ToolbarTool) = ComponentName(context.packageName, ALIAS_PREFIX + tool.name)
 

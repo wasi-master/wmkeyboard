@@ -31916,6 +31916,8 @@ open class WMKeyboardService : InputMethodService() {
         }
         val listed = launcherAppsCache ?: return false
         val changed = intent.getStringArrayExtra(Intent.EXTRA_CHANGED_COMPONENT_NAME_LIST).orEmpty().toList()
+        // A tool put in the app list or taken out (#1757) is an entry of the launcher's.
+        if (pkg == packageName && changed.any { it.startsWith(MainActivityContract.TOOL_ALIAS_PREFIX) }) return true
         return AppCatalog.entryChanged(listed, pkg, changed)
             ?: (packageManager.getLaunchIntentForPackage(pkg) != null)
     }
@@ -32002,7 +32004,8 @@ open class WMKeyboardService : InputMethodService() {
         serviceScope.launch {
             // Failure handling lives inside loadApps (empty list), so nothing
             // here swallows a coroutine cancellation by accident.
-            val apps = AppCatalog.loadAllApps(this@WMKeyboardService, otherProfiles = work)
+            // With the tools the user put in the app list (#1757).
+            val apps = AppCatalog.loadAllApps(this@WMKeyboardService, otherProfiles = work, withTools = true)
             launcherAppsCache = apps
             launcherAppsCacheWork = work
             _uiState.update { it.copy(launcherApps = apps, launcherLoading = false) }
@@ -32124,8 +32127,9 @@ open class WMKeyboardService : InputMethodService() {
     }
 
     private fun launcherIntentFor(app: LauncherApp): Intent =
-        packageManager.getLaunchIntentForPackage(app.packageName)
-            ?: Intent().setComponent(app.component)
+        // A tool's own entry (#1757) opens that tool, not the keyboard's settings.
+        (if (app.ownEntry) null else packageManager.getLaunchIntentForPackage(app.packageName))
+            ?: Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setComponent(app.component)
 
     /** The launch intent of an installed package, or null when it is gone. */
     private fun launcherIntentFor(packageName: String): Intent? =
@@ -32393,7 +32397,7 @@ open class WMKeyboardService : InputMethodService() {
     private suspend fun launcherAppByKey(key: String): LauncherApp? {
         val work = _uiState.value.settings.launcher.showWorkApps
         val apps = launcherAppsCache?.takeIf { launcherAppsCacheWork == work }
-            ?: AppCatalog.loadAllApps(this, otherProfiles = work).also {
+            ?: AppCatalog.loadAllApps(this, otherProfiles = work, withTools = true).also {
                 launcherAppsCache = it
                 launcherAppsCacheWork = work
             }

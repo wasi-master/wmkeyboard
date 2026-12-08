@@ -10,6 +10,7 @@ import android.os.Build
 import android.os.Process
 import android.os.UserHandle
 import android.os.UserManager
+import com.wasimaster.wmkeyboard.app.MainActivityContract
 import com.wasimaster.wmkeyboard.core.settings.LauncherFolder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -45,6 +46,12 @@ data class LauncherApp(
     val paused: Boolean = false,
     /** [ApplicationInfo.category], or -1 when the app names none (or before Android 8). */
     val category: Int = -1,
+    /**
+     * One of several entries of the same package, opened by its own activity
+     * rather than the package's launch intent: a keyboard tool the user put
+     * in the phone's app list (#1757), beside the keyboard's own entry.
+     */
+    val ownEntry: Boolean = false,
 ) {
     /** The entry point, for the icon and the plain launch. Plain strings are
      * stored instead so the JVM unit tests can build catalog entries. */
@@ -56,7 +63,11 @@ data class LauncherApp(
      * #924 keeps working, and `package@serial` for another profile, where the
      * same package is a second, separate app.
      */
-    val key: String get() = if (profile == null) packageName else "$packageName@$profile"
+    val key: String get() = when {
+        ownEntry -> "$packageName/$activityName"
+        profile == null -> packageName
+        else -> "$packageName@$profile"
+    }
 
     /** From another profile, which gets the briefcase. */
     val otherProfile: Boolean get() = profile != null
@@ -108,10 +119,10 @@ object AppCatalog {
      * a package-manager failure (a dying system service) — the panel shows
      * its empty state rather than crashing the keyboard.
      */
-    suspend fun loadApps(pm: PackageManager): List<LauncherApp> = withContext(Dispatchers.IO) {
+    suspend fun loadApps(pm: PackageManager, withTools: Boolean = false): List<LauncherApp> = withContext(Dispatchers.IO) {
         runCatching {
             val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-            pm.queryIntentActivities(intent, 0)
+            val all = pm.queryIntentActivities(intent, 0)
                 .mapNotNull { info ->
                     val activity = info.activityInfo ?: return@mapNotNull null
                     LauncherApp(
@@ -121,10 +132,17 @@ object AppCatalog {
                         category = categoryOf(activity.applicationInfo),
                     )
                 }
-                .distinctBy { it.packageName }
+            // The keyboard's tools in the app list (#1757) are entries of
+            // their own, listed with [withTools], and never stand in for the
+            // keyboard's own entry.
+            val tools = if (withTools) all.filter { isToolEntry(it) }.map { it.copy(ownEntry = true) } else emptyList()
+            (all.filterNot { isToolEntry(it) }.distinctBy { it.packageName } + tools)
                 .sortedBy { it.label.lowercase() }
         }.getOrDefault(emptyList())
     }
+
+    /** Whether [app] is a keyboard tool's entry in the app list (#1757), one alias per tool. */
+    fun isToolEntry(app: LauncherApp): Boolean = app.activityName.startsWith(MainActivityContract.TOOL_ALIAS_PREFIX)
 
     /**
      * [loadApps], then, with [otherProfiles], the apps of every other profile
@@ -132,8 +150,8 @@ object AppCatalog {
      * profile. A profile that fails to list is left out rather than failing
      * the whole grid.
      */
-    suspend fun loadAllApps(context: Context, otherProfiles: Boolean): List<LauncherApp> {
-        val own = loadApps(context.packageManager)
+    suspend fun loadAllApps(context: Context, otherProfiles: Boolean, withTools: Boolean = false): List<LauncherApp> {
+        val own = loadApps(context.packageManager, withTools)
         if (!otherProfiles) return own
         return own + withContext(Dispatchers.IO) { loadOtherProfileApps(context) }
     }
