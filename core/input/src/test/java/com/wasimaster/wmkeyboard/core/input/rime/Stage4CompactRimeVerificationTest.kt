@@ -258,6 +258,87 @@ class Stage4CompactRimeVerificationTest {
         return CompactPinyin.encode(keys, groups)
     }
 
+    @Test
+    fun unlearnedExactSentencesSurviveRimeReturningAnotherPhraseForTheSameReading() {
+        val inventory = setOf("wu", "zhuang", "duo", "qu", "zheng", "quan", "chan", "jie", "ji", "ling", "dao", "de")
+        withFreshCompactPinyin(inventory) {
+            val table = checkNotNull(DoublePinyin.tableFor(DoublePinyinScheme.XIAOHE))
+            val keys = DoublePinyin.keysOf(table, inventory)
+            CjkDictionaries.pinyin = ConversionDictionary.parse(sequenceOf(
+                "wuzhuang\t武装\t1000", "duoqu\t夺取\t800", "zhengquan\t政权\t900",
+                "wuchanjieji\t无产阶级\t900", "lingdao\t领导\t1500", "de\t的\t5000",
+            ))
+            CjkDictionaries.pinyinNgrams = CjkNgrams.parse(sequenceOf(
+                "武装\t1000", "夺取\t800", "政权\t900", "无产阶级\t900", "领导\t1500", "的\t5000",
+                "武装\t夺取\t300", "夺取\t政权\t300", "无产阶级\t领导\t300", "领导\t的\t300",
+            ))
+            val examples = listOf(
+                Triple("wu'zhuang'duo'qu'zheng'quan", "武装夺取政权", "武装夺取证券"),
+                Triple("wu'chan'jie'ji'ling'dao'de", "无产阶级领导的", "无产阶级零道德"),
+            )
+            val otherPhrases = examples.associate { it.first to it.third }
+            val composer = RimeComposer(
+                CompactPinyinComposer, "rime_ice", RimeMethod.PINYIN, { RimeOptions(emptyMap()) },
+                compactMenus = { _, _, inputs, _ ->
+                    inputs.mapNotNull { reading ->
+                        otherPhrases[reading]?.let { reading to RimeRuntime.Menu(listOf(it), intArrayOf(reading.length), listOf("")) }
+                    }
+                },
+            )
+            for ((spelling, expected, native) in examples) {
+                val raw = spelling.split("'").joinToString("") { keys.getValue(it) }
+                for (layout in listOf(BuiltInLayouts.COMPACT_PINYIN, BuiltInLayouts.PINYIN_13)) {
+                    val groups = layout.layers.getValue("letters").rows.flatten().mapNotNull { it.letters }
+                    val buffer = CompactPinyin.encode(raw, groups)
+                    assertEquals(expected, CompactPinyinComposer.fullCandidatesForRime(buffer).first().text)
+                    assertTrue(CjkDictionaries.pinyin.exact(spelling.replace("'", "")).isEmpty())
+                    val choices = composer.candidates(buffer, 100)
+                    assertEquals(expected, choices.first())
+                    assertTrue(native in choices)
+                    assertEquals(buffer.length, composer.consumedForIndex(buffer, 0))
+                }
+            }
+        }
+    }
+
+    @Test
+    fun personalDictionaryWordsRemainReachableWithoutOutrankingActualPicks() =
+        withFreshCompactPinyin(setOf("bu", "ni", "yong", "ya", "he", "zuo", "xie",
+            "guan", "ge", "li", "lu", "shi", "si", "yi")) {
+            data class WordPair(val keys: String, val reading: String, val word: String,
+                val personalReading: String, val personalWord: String)
+
+            val examples = listOf(
+                WordPair("buys", "buyong", "不用", "niya", "尼亚"),
+                WordPair("hezo", "hezuo", "合作", "hexie", "河蟹"),
+                WordPair("bugr", "buguan", "不管", "nige", "尼哥"),
+                WordPair("liui", "lishi", "历史", "lusi", "路斯"),
+                WordPair("yayi", "yayi", "压抑", "yayi", "雅亿"),
+            )
+            CjkConfig.fuzzyPinyin = true
+            CjkConfig.fuzzyPinyinPairs = setOf("sh-s")
+            CjkDictionaries.pinyin = ConversionDictionary.parse(examples.asSequence().map { "${it.reading}\t${it.word}\t100" })
+            CjkDictionaries.pinyinNgrams = CjkNgrams.EMPTY
+            val history = checkNotNull(CjkLearning.store)
+            history.setPersonalPinyin(examples.associate { it.personalReading to setOf(it.personalWord) })
+            val composer = RimeComposer(
+                CompactPinyinComposer, "rime_ice", RimeMethod.PINYIN, { RimeOptions(emptyMap()) },
+                compactMenus = { _, _, _, _ -> emptyList() },
+            )
+            for (example in examples) {
+                val buffer = encode14Key(example.keys)
+                assertEquals(0, history.countFor("pinyin", example.personalReading, example.personalWord))
+                history.learn("pinyin", example.reading, example.word)
+                val candidates = composer.candidates(buffer, 100)
+                assertEquals(example.word, candidates.first())
+                assertTrue("${example.personalWord} missing in $candidates", example.personalWord in candidates)
+                val personalIndex = candidates.indexOf(example.personalWord)
+                assertEquals(buffer.length, composer.consumedForIndex(buffer, personalIndex))
+                history.block("pinyin", example.personalWord)
+                assertTrue(example.personalWord !in composer.candidates(buffer, 100))
+            }
+        }
+
     private fun withFreshCompactPinyin(inventory: Set<String>, test: () -> Unit) {
         val oldScheme = CjkConfig.doublePinyin
         val oldFuzzy = CjkConfig.fuzzyPinyin
@@ -448,4 +529,63 @@ class Stage4CompactRimeVerificationTest {
             CjkConfig.doublePinyin = oldScheme
         }
     }
+
+    @Test
+    fun unattestedCompetingReadingDoesNotOutrankExactWord() =
+        withFreshCompactPinyin(setOf("bu", "ni", "ya", "yong", "xi", "tong")) {
+            CjkDictionaries.pinyin = ConversionDictionary.parse(sequenceOf(
+                "buyong\t不用\t712",
+                "xitong\t系统\t620",
+                "xiya\t西亚\t518",
+            ))
+            CjkDictionaries.pinyinNgrams = CjkNgrams.parse(sequenceOf(
+                "不用\t37676",
+                "系统\t12297",
+                "西亚\t1421",
+                "尼\t5000",
+                "亚\t5000",
+            ))
+            val composer = RimeComposer(
+                CompactPinyinComposer, "rime_ice", RimeMethod.PINYIN, { RimeOptions(emptyMap()) },
+                compactMenus = { _, _, inputs, _ ->
+                    inputs.mapNotNull { input ->
+                        val word = when (input) {
+                            "ni'ya" -> "尼亚"
+                            "bu'yong" -> "不用"
+                            "xi'ya" -> "西亚"
+                            "xi'tong" -> "系统"
+                            else -> return@mapNotNull null
+                        }
+                        input to RimeRuntime.Menu(listOf(word), intArrayOf(input.length), listOf(""))
+                    }
+                },
+            )
+            assertEquals("不用", composer.candidates(encode14Key("buys")).first())
+            assertEquals("系统", composer.candidates(encode14Key("xits")).first())
+        }
+
+    @Test
+    fun learnedSubWordBoostsLongerSentenceInCompactRime() =
+        withFreshCompactPinyin(setOf("bu", "ni", "ya", "yong", "le")) {
+            CjkDictionaries.pinyin = ConversionDictionary.parse(sequenceOf(
+                "buyong\t不用\t712",
+                "le\t了\t5000",
+            ))
+            CjkDictionaries.pinyinNgrams = CjkNgrams.EMPTY
+            CjkLearning.learn("pinyin", "buyong", "不用")
+            val composer = RimeComposer(
+                CompactPinyinComposer, "rime_ice", RimeMethod.PINYIN, { RimeOptions(emptyMap()) },
+                compactMenus = { _, _, inputs, _ ->
+                    inputs.mapNotNull { input ->
+                        val word = when (input) {
+                            "ni'ya'le" -> "尼亚了"
+                            "bu'yong'le" -> "不用了"
+                            else -> return@mapNotNull null
+                        }
+                        input to RimeRuntime.Menu(listOf(word), intArrayOf(input.length), listOf(""))
+                    }
+                },
+            )
+            assertEquals("不用了", composer.candidates(encode14Key("buysle")).first())
+        }
 }

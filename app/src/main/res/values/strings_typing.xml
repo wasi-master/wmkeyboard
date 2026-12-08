@@ -1261,9 +1261,9 @@
     <string name="typing_suggestion_tinted_title">Coloured suggestions</string>
     <string name="typing_suggestion_tinted_subtitle">Put each word on a pill of the theme\'s accent colour</string>
     <string name="typing_suggestion_tinted_info">Each suggestion sits on a rounded pill in the theme\'s accent colour, with the best word\'s pill the deepest, so the slots are told apart by colour rather than by thin dividers. With a Material You theme the colour follows your wallpaper. This setting is off by default.</string>
-    <string name="typing_suggestion_emoji_count_title">Suggested emoji</string>
-    <string name="typing_suggestion_emoji_count_subtitle">How many emoji ride after the words</string>
-    <string name="typing_suggestion_emoji_count_info">How many suggested emoji can follow the words on the strip, from one to four. Four is the default. While an emoji takes a slot, the slot holds one, whatever this says. Emoji suggestions are turned on and off under Emoji.</string>
+    <string name="typing_suggestion_emoji_count_title">Maximum suggested emoji</string>
+    <string name="typing_suggestion_emoji_count_subtitle">Limit emoji shown after word suggestions</string>
+    <string name="typing_suggestion_emoji_count_info">Show up to four suggested emoji after the words. The conversion strip shows fewer when space is limited. If an emoji takes a fixed slot, that slot holds one.</string>
     <string name="typing_suggestion_emoji_slot_info">Suggested emoji normally ride after the words, up to four of them, on top of the number of suggestions. With this setting on, the best emoji takes the last slot and the words get one fewer, so the strip never shows more than the number of suggestions. Emoji suggestions are turned on and off under Emoji. This setting is off by default.</string>
 
     <string name="typing_suggestion_scroll_title">Scroll the suggestions</string>

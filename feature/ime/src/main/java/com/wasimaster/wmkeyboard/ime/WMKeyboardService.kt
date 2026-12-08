@@ -15368,7 +15368,7 @@ open class WMKeyboardService : InputMethodService() {
         // The Latin layout can resume the CJK text behind the caret as a word.
         // Finish that region so the first Latin key starts its own word.
         if (mixedScriptSpacingEnabled(state) && !state.composer.isTransliterating &&
-            !state.layouts.ambiguousKeys && startsWithLatinLetter(text) &&
+            startsWithLatinLetter(text) &&
             resumedWord?.let { composing.toString() == it && endsWithCjkLetter(it) } == true
         ) {
             dropComposingForSelectionEdit(ic)
@@ -15570,8 +15570,9 @@ open class WMKeyboardService : InputMethodService() {
                 ic.getTextBeforeCursor(1, 0)?.lastOrNull()?.let(WordContext::isWordChar) == true ||
                 ic.getTextAfterCursor(1, 0)?.firstOrNull()?.let(::continuesWordAhead) == true
         }
+        // A Compact key's anchor is already a Latin letter before decoding.
         if (isWordChar && composingMode && !elisionBreak && composing.isEmpty() &&
-            !state.composer.isTransliterating && !state.layouts.ambiguousKeys
+            !state.composer.isTransliterating
         ) {
             insertMixedScriptSpace(ic, state, text)
         }
@@ -25336,17 +25337,20 @@ open class WMKeyboardService : InputMethodService() {
         val repairedSpan = if (corrected != null && pinyinBase(composer) === CompactPinyinComposer) {
             CompactPinyinComposer.correctedChoiceSpan(corrected, chosen)
         } else null
+        val correctionSpan = if (corrected != null && offered?.unfinishedRepairs?.contains(chosen) == true) {
+            corrected.lastIndex
+        } else repairedSpan
         val pickIndex = if (corrected == null) index else {
             composing = StringBuilder(corrected)
             composer.candidates(corrected, CANDIDATE_GRID_LIMIT).indexOf(chosen).takeIf {
-                it >= 0 && (repairedSpan == null || composer.consumedForIndex(corrected, it) == repairedSpan)
+                it >= 0 && (correctionSpan == null || composer.consumedForIndex(corrected, it) == correctionSpan)
             } ?: -1
         }
         // By strip position when the caller knows it, which is exact even where a
         // candidate's text is reachable at two different spans; by text otherwise,
         // which is what the raw-reading fallback needs since it is in no list.
         val consumed = if (corrected != null) {
-            if (pickIndex >= 0) composer.consumedForIndex(buf, pickIndex) else repairedSpan ?: buf.length
+            if (pickIndex >= 0) composer.consumedForIndex(buf, pickIndex) else correctionSpan ?: buf.length
         } else if (pickIndex >= 0) {
             composer.consumedForIndex(buf, pickIndex)
         } else {
@@ -30764,7 +30768,11 @@ open class WMKeyboardService : InputMethodService() {
                 tap != null && center != null -> {
                     val width = if (compact) pos?.width?.coerceAtLeast(1.0) ?: 1.0 else 1.0
                     val d = kotlin.math.hypot((tap.x - center.x) / width, (tap.y - center.y).toDouble())
-                    1.0 + 2.0 * d * d
+                    val pressed = group.asSequence().mapNotNull { touchCenters[it.code] }.minOfOrNull {
+                        kotlin.math.hypot((tap.x - it.x) / width, (tap.y - it.y).toDouble())
+                    }
+                    val nearBoundary = pressed != null && pressed >= 0.28 && d <= 0.75 && d <= pressed + 0.18
+                    (if (nearBoundary) 0.4 else 1.0) + 2.0 * d * d
                 }
                 else -> {
                     val d = group.mapNotNull { positions[it] }.minOfOrNull {
@@ -30782,19 +30790,77 @@ open class WMKeyboardService : InputMethodService() {
     private fun pinyinBase(composer: Composer): Composer =
         (composer as? com.wasimaster.wmkeyboard.core.input.rime.RimeComposer)?.base ?: composer
 
+    private fun pinyinCorpusMargin(leader: String?, word: String, context: String?, cost: Double): Double {
+        val ngrams = CjkDictionaries.pinyinNgrams
+        val count = ngrams.unigram(word)
+        val pair = if (context == null) 0 else ngrams.bigram(context, word)
+        if (count == 0 && pair == 0) return Double.NEGATIVE_INFINITY
+        val leaderCount = leader?.let(ngrams::unigram) ?: 0
+        val leaderPair = if (leader == null || context == null) 0 else ngrams.bigram(context, leader)
+        return kotlin.math.ln((1.0 + count) / (1.0 + leaderCount)) +
+            kotlin.math.ln((1.0 + pair) / (1.0 + leaderPair)).coerceIn(-2.0, 2.0) - 0.75 * cost
+    }
+
     private fun automaticPinyinRepair(
         composer: Composer, buffer: String, leader: String?, repair: PinyinCorrection.TapRepair?,
+        context: String?,
     ): PinyinCorrection.TapRepair? {
-        if (repair == null || repair.text == leader) return null
-        if (composer !== pinyinBase(composer) && !leader.isNullOrEmpty() &&
-            leader.codePoints().allMatch { Character.UnicodeScript.of(it) == Character.UnicodeScript.HAN } &&
-            composer.consumedForIndex(buffer, 0) == buffer.length
-        ) {
-            val ngrams = CjkDictionaries.pinyinNgrams
-            val knownLeader = !ngrams.isEmpty && ngrams.unigram(leader) > 0
-            if (knownLeader) return null
-        }
+        if (repair == null || !repair.complete || repair.text == leader ||
+            PinyinReranker.leaderIsLearned(composer, buffer)
+        ) return null
+        if (composer !== pinyinBase(composer) && leader != null &&
+            CjkContext.hanTail(leader) == leader && composer.consumedForIndex(buffer, 0) == buffer.length &&
+            CjkDictionaries.pinyinNgrams.unigram(leader) > 0 &&
+            (!repair.wholeWord || pinyinCorpusMargin(leader, repair.text, context, repair.cost) < 3.4)
+        ) return null
         return repair
+    }
+
+    private fun rimeTapRepairs(
+        composer: Composer, buffer: String, table: DoublePinyin.Table?, compact: Boolean,
+        context: String?, keyCosts: (Int, String, Char) -> Double,
+    ): PinyinCorrection.TapRepairs? {
+        val existing = composer.candidates(buffer, CANDIDATE_GRID_LIMIT)
+        val leader = existing.firstOrNull()?.takeIf {
+            CjkContext.hanTail(it) == it && composer.consumedForIndex(buffer, 0) == buffer.length
+        }
+        val knownLeader = leader != null && CjkDictionaries.pinyinNgrams.unigram(leader) > 0
+        val choices = try {
+            PinyinCorrection.tapSpellings(buffer, table, compact, keyCosts).flatMap { spelling ->
+                composer.candidates(spelling.buffer, 3).mapIndexedNotNull { index, word ->
+                    if (word in existing || word.codePointCount(0, word.length) != spelling.syllables ||
+                        CjkContext.hanTail(word) != word ||
+                        composer.consumedForIndex(spelling.buffer, index) != spelling.buffer.length
+                    ) return@mapIndexedNotNull null
+                    val margin = pinyinCorpusMargin(leader, word, context, spelling.cost) - index * 0.8
+                    // A full first result and a boundary tap can qualify for model scoring
+                    // even when the active schema has no accompanying n-gram pack.
+                    val boundary = index == 0 && spelling.cost <= 1.25
+                    val evidence = if (boundary && !margin.isFinite()) 1.25 else margin
+                    PinyinCorrection.TapRepair(word, spelling.buffer, evidence, spelling.cost,
+                        wholeWord = index == 0) to margin
+                }
+            }.sortedByDescending { it.first.scoreMargin }.distinctBy { it.first.text }.take(3)
+        } finally {
+            composer.candidates(buffer)
+        }
+        val automatic = choices.firstOrNull()?.let { (repair, margin) ->
+            val threshold = if (knownLeader) 3.4 else if (repair.cost <= 1.25) 1.5 else 2.0
+            repair.takeIf { it.wholeWord && it.cost <= 2.5 && margin >= threshold }
+        }
+        return if (choices.isEmpty()) null else PinyinCorrection.TapRepairs(choices.map { it.first }, automatic)
+    }
+
+    private fun findPinyinTapRepairs(
+        composer: Composer, buffer: String, table: DoublePinyin.Table?, compact: Boolean,
+        context: String?, keyCosts: (Int, String, Char) -> Double,
+    ): PinyinCorrection.TapRepairs? {
+        val dictionary = CjkDictionaries.pinyin
+        return if (dictionary.isEmpty && composer !== pinyinBase(composer)) {
+            rimeTapRepairs(composer, buffer, table, compact, context, keyCosts)
+        } else {
+            PinyinCorrection.tapRepairs(buffer, table, compact, dictionary, CjkDictionaries.pinyinNgrams, context, keyCosts)
+        }
     }
 
     private fun pendingPinyinTapRepair(state: KeyboardUiState, buffer: String): PinyinCorrection.TapRepair? {
@@ -30804,12 +30870,13 @@ open class WMKeyboardService : InputMethodService() {
         if ((!compact && base !== PinyinComposer) || pinyinReadingSelections.isNotEmpty() ||
             liveReadingGlideChoices(buffer, composer) != null
         ) return null
-        val repair = PinyinCorrection.tapRepairs(
-            buffer, DoublePinyin.tableFor(CjkConfig.doublePinyin), compact,
-            CjkDictionaries.pinyin, CjkDictionaries.pinyinNgrams, PinyinComposer.contextWord(),
+        if (CjkDictionaries.pinyin.isEmpty && CjkDictionaries.pinyinNgrams.isEmpty) return null
+        val context = PinyinComposer.contextWord()
+        val repair = findPinyinTapRepairs(
+            composer, buffer, DoublePinyin.tableFor(CjkConfig.doublePinyin), compact, context,
             pinyinKeyCosts(state, compact, composingTouchFrame()),
         )?.automatic ?: return null
-        return automaticPinyinRepair(composer, buffer, composer.candidates(buffer, 1).firstOrNull(), repair)
+        return automaticPinyinRepair(composer, buffer, composer.candidates(buffer, 1).firstOrNull(), repair, context)
     }
 
     private var conversionContextReading = false
@@ -30957,17 +31024,18 @@ open class WMKeyboardService : InputMethodService() {
             var readingEvidence = emptyList<Map<String, Double>>()
             var readingCorrections = emptyMap<String, PinyinReadingCorrection>()
             var repairs = emptyMap<String, String>()
+            var unfinishedRepairs = emptySet<String>()
             var automaticRepair: PinyinCorrection.TapRepair? = null
             var rankedTapRepairs = false
+            var strongTapRepairs = emptyList<String>()
+            var promotedRepair: String? = null
+            var promotedRepairAt = 0
             var movedRepairs = emptyList<Int>()
             var repairAt = 0
             var settledPinyin: String? = null
             var neuralRequest: PinyinReranker.Request? = null
             val (cands, expanded, found) = onTypingLane {
                 val cands = composer.candidates(typed)
-                if (considerModel && model != null && readingCaret < 0 && state.candidateCursor < 0) {
-                    neuralRequest = PinyinReranker.prepare(composer, typed, modelOptions)
-                }
                 if (composer.glidesPinyinReadings) {
                     // Secondary correction lookups below can replace the
                     // composer's one retained ranking for this buffer.
@@ -30975,11 +31043,23 @@ open class WMKeyboardService : InputMethodService() {
                         ?: if (tap != null) composer.composeBuffer(typed) else null
                 }
                 if (keyCosts != null) {
-                    val tapRepairs = if (checkTapRepair) PinyinCorrection.tapRepairs(
-                        typed, table, compact, CjkDictionaries.pinyin, CjkDictionaries.pinyinNgrams,
-                        correctionContext, keyCosts,
+                    val tapRepairs = if (checkTapRepair) findPinyinTapRepairs(
+                        composer, typed, table, compact, correctionContext, keyCosts,
                     ) else null
-                    automaticRepair = automaticPinyinRepair(composer, typed, cands.firstOrNull(), tapRepairs?.automatic)
+                    val modelRepairs = tapRepairs?.choices.orEmpty().filter {
+                        it.complete && it.wholeWord && it.hasStrongEvidence
+                    }
+                    val request = if (model != null && readingCaret < 0 && state.candidateCursor < 0 &&
+                        (considerModel || modelRepairs.isNotEmpty())
+                    ) {
+                        val known = if (modelRepairs.isEmpty()) emptySet() else composer.candidates(typed, CANDIDATE_GRID_LIMIT).toSet()
+                        PinyinReranker.prepare(composer, typed, modelOptions, modelRepairs.filterNot { it.text in known })
+                    } else null
+                    val contextualRepair = request?.let { PinyinReranker.promotedRepair(it) }
+                    automaticRepair = contextualRepair ?: automaticPinyinRepair(
+                        composer, typed, cands.firstOrNull(), tapRepairs?.automatic, correctionContext,
+                    )
+                    if (considerModel) neuralRequest = request
                     val slots = PinyinCorrection.slots(
                         typed, table, compact, allOptions = gridOpen, keyCost = keyCosts,
                         compactSyllables = (composer as? com.wasimaster.wmkeyboard.core.input.rime.RimeComposer)
@@ -31033,6 +31113,8 @@ open class WMKeyboardService : InputMethodService() {
                         val choices = automaticRepair?.let { listOf(it) } ?: tapRepairs.choices
                         repairs = choices.filter { it.text != cands.firstOrNull() }.associate { it.text to it.buffer }
                         rankedTapRepairs = repairs.isNotEmpty()
+                        unfinishedRepairs = choices.filterNot { it.complete }.mapTo(HashSet()) { it.text }
+                        if (compactTap) strongTapRepairs = choices.filter { it.hasStrongEvidence }.map { it.text }
                     }
                     if (automaticRepair == null && repairs.size < 3 && suggestions.isNotEmpty()) {
                         val existing = if (table != null && !compactTap) cands.take(2).toHashSet()
@@ -31041,10 +31123,9 @@ open class WMKeyboardService : InputMethodService() {
                             .take(3 - repairs.size).associate { word ->
                             word.text to word.replaceIn(typed, slots)
                         }
-                    } else if (!rankedTapRepairs && composer !== base && CjkDictionaries.pinyin.isEmpty) {
-                        // A Rime-only installation can look up nearby spellings in its active schema.
-                        val tapAlternates = if (checkTapRepair) PinyinCorrection.tapSpellings(typed, table, compact, keyCosts)
-                            else emptyList()
+                    }
+                    if (automaticRepair == null && repairs.size < 3 && composer !== base && CjkDictionaries.pinyin.isEmpty) {
+                        // Fill remaining slots with alternate readings from the active schema.
                         val slotAlternates = if (slots.size in 1..16 && PinyinCorrection.coversBuffer(typed, slots)) {
                             slots.flatMap { slot ->
                                 if (slot.locked) emptyList() else slot.options.filter {
@@ -31054,10 +31135,11 @@ open class WMKeyboardService : InputMethodService() {
                                 }
                             }
                         } else emptyList()
-                        val alternates = (tapAlternates + slotAlternates).sortedBy { it.cost }
+                        val alternates = slotAlternates.sortedBy { it.cost }
                             .distinctBy { it.buffer }.take(4)
                         val existing = composer.candidates(typed, CANDIDATE_GRID_LIMIT).toHashSet()
                         repairs = buildMap {
+                            putAll(repairs)
                             for ((corrected, syllables) in alternates) {
                                 val words = composer.candidates(corrected, 3)
                                 for ((index, word) in words.withIndex()) {
@@ -31069,9 +31151,11 @@ open class WMKeyboardService : InputMethodService() {
                                 if (size == 3) break
                             }
                         }
-                        rankedTapRepairs = repairs.isNotEmpty() && tapAlternates.any { it.buffer in repairs.values }
                         composer.candidates(typed)
                     }
+                }
+                if (keyCosts == null && considerModel && model != null && readingCaret < 0 && state.candidateCursor < 0) {
+                    neuralRequest = PinyinReranker.prepare(composer, typed, modelOptions)
                 }
                 if (compact && table != null && glideChoices != null) {
                     val leader = glideChoices.options.entries.firstOrNull { it.value == typed }
@@ -31100,16 +31184,29 @@ open class WMKeyboardService : InputMethodService() {
                     }
                 }
                 if (repairs.isNotEmpty()) {
-                    repairAt = minOf(when {
-                        rankedTapRepairs -> 1
-                        table != null -> 2
-                        else -> 3
-                    }, cands.size)
-                    if (compactTap && !rankedTapRepairs) {
-                        repairAt = minOf(2, cands.size)
-                    }
-                    movedRepairs = composer.candidates(typed, CANDIDATE_GRID_LIMIT).mapIndexedNotNull { index, word ->
-                        index.takeIf { word in repairs }
+                    val baseCandidates = composer.candidates(typed, CANDIDATE_GRID_LIMIT)
+                    if (compactTap && automaticRepair == null) {
+                        // Retain the original reading and position for words the composer already offers.
+                        repairs = repairs - baseCandidates.toSet()
+                        if (repairs.isNotEmpty()) {
+                            val full = cands.indices.take(5).takeWhile { index ->
+                                cands[index].codePoints().allMatch { Character.UnicodeScript.of(it) == Character.UnicodeScript.HAN } &&
+                                    composer.consumedForIndex(typed, index) == typed.length
+                            }.size
+                            repairAt = minOf(maxOf(3, full), cands.size)
+                            promotedRepair = strongTapRepairs.firstOrNull { it in repairs }
+                            promotedRepairAt = minOf(full.coerceIn(1, 2), cands.size)
+                        }
+                    } else {
+                        repairAt = minOf(when {
+                            automaticRepair != null -> 0
+                            rankedTapRepairs -> 1
+                            table != null -> 2
+                            else -> 3
+                        }, cands.size)
+                        movedRepairs = baseCandidates.mapIndexedNotNull { index, word ->
+                            index.takeIf { word in repairs }
+                        }
                     }
                 }
                 readings = when {
@@ -31154,7 +31251,9 @@ open class WMKeyboardService : InputMethodService() {
                 englishEmoji = emoji.filter { it.second }.mapTo(HashSet()) { it.first },
                 shortcuts = conversionShortcuts(state, typed),
                 repairs = repairs, repairAt = repairAt, movedRepairs = movedRepairs, automaticRepair = automaticRepair,
-                rankedTapRepairs = rankedTapRepairs,
+                unfinishedRepairs = unfinishedRepairs.intersect(repairs.keys),
+                promotedRepair = promotedRepair, promotedRepairAt = promotedRepairAt,
+                repairsBeforeEnglish = automaticRepair != null || !compactTap && rankedTapRepairs,
             )
             conversionExtras = extras
             pinyinCorrectionEvidence = readingEvidence
@@ -31242,38 +31341,27 @@ open class WMKeyboardService : InputMethodService() {
         /** Chips at the very end of the strip, by their text (#1029). */
         val shortcuts: Map<String, ConversionShortcut> = emptyMap(),
         val repairs: Map<String, String> = emptyMap(),
-        val repairAt: Int = 0,
-        private val movedRepairs: List<Int> = emptyList(),
+        repairAt: Int = 0,
+        movedRepairs: List<Int> = emptyList(),
         val automaticRepair: PinyinCorrection.TapRepair? = null,
-        private val rankedTapRepairs: Boolean = false,
+        val unfinishedRepairs: Set<String> = emptySet(),
+        promotedRepair: String? = null,
+        promotedRepairAt: Int = 0,
+        repairsBeforeEnglish: Boolean = false,
     ) {
+        private val candidateOrder = ConversionCandidateOrder(movedRepairs, repairs.keys, buildList {
+            val ordinaryRepairs = repairs.keys.filterNot { it == promotedRepair }
+            if (repairsBeforeEnglish) add(repairAt to ordinaryRepairs)
+            if (promotedRepair != null) add(promotedRepairAt to listOf(promotedRepair))
+            add(at to english)
+            if (!repairsBeforeEnglish) add(repairAt to ordinaryRepairs)
+        })
+
         /** [candidates] with the English words in their place and the shortcuts behind them all. */
-        fun into(candidates: List<String>): List<String> {
-            if (english.isEmpty() && repairs.isEmpty()) return candidates + shortcuts.keys
-            val remaining = if (movedRepairs.isEmpty()) candidates else candidates.filterNot { it in repairs }
-            val cut = englishPosition.coerceAtMost(remaining.size)
-            val ranked = remaining.take(cut) + english + remaining.drop(cut)
-            val insertion = repairPosition.coerceAtMost(ranked.size)
-            return ranked.take(insertion) + repairs.keys + ranked.drop(insertion) + shortcuts.keys
-        }
+        fun into(candidates: List<String>): List<String> = candidateOrder.into(candidates) + shortcuts.keys
 
         /** The composer's own index for strip position [index]; -1 for an English chip. */
-        private val englishPosition get() = at - movedRepairs.count { it < at }
-        private val repairPosition get() = if (automaticRepair != null) 0
-            else if (rankedTapRepairs) minOf(1, repairAt)
-            else repairAt - movedRepairs.count { it < repairAt } + if (at <= repairAt) english.size else 0
-
-        fun composerIndex(index: Int): Int {
-            if (index in repairPosition until repairPosition + repairs.size) return -1
-            val original = if (index >= repairPosition + repairs.size) index - repairs.size else index
-            var candidate = when {
-                english.isEmpty() || original < englishPosition -> original
-                original < englishPosition + english.size -> return -1
-                else -> original - english.size
-            }
-            for (moved in movedRepairs) if (moved <= candidate) candidate++
-            return candidate
-        }
+        fun composerIndex(index: Int): Int = candidateOrder.composerIndex(index)
     }
 
     /** What a chip at the end of a conversion strip does in place of converting (#1029). */

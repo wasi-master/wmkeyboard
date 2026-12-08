@@ -128,14 +128,6 @@ object CjkContext {
         }
     }
 
-    internal fun predictions(tail: String, fallback: Boolean, limit: Int): List<Pair<String, Double>> {
-        val handle = biasHandle()
-        if (handle == 0L) return emptyList()
-        val entries = CjkNative.contextPredictions(handle, tail, if (fallback) 1 else 0, limit)
-        if (entries.isEmpty()) return emptyList()
-        return entries.split('\u0001').chunked(2).map { (word, score) -> word to score.toDouble() }
-    }
-
     internal data class Evidence(val bonus: Double, val phrase: Boolean)
 
     internal fun evidence(words: Collection<String>): Map<String, Evidence> {

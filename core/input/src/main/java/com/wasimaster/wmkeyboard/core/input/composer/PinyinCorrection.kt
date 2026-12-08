@@ -163,7 +163,16 @@ object PinyinCorrection {
         return slots.isNotEmpty() && buffer.substring(end).all { it == '\'' }
     }
 
-    data class TapRepair(val text: String, val buffer: String)
+    data class TapRepair(
+        val text: String,
+        val buffer: String,
+        val scoreMargin: Double,
+        val cost: Double = Double.POSITIVE_INFINITY,
+        val complete: Boolean = true,
+        val wholeWord: Boolean = false,
+    ) {
+        val hasStrongEvidence: Boolean get() = scoreMargin >= 1.25
+    }
 
     data class TapRepairs(val choices: List<TapRepair>, val automatic: TapRepair?)
 
@@ -202,7 +211,9 @@ object PinyinCorrection {
         keyCost: (Int, String, Char) -> Double,
     ): TapRepairs? {
         if (dictionary.isEmpty) return null
-        val oddTail = table != null && buffer.length >= 5 && runs.findAll(buffer).lastOrNull()?.value?.length?.rem(2) == 1
+        val oddTail = table != null && buffer.length >= 5 && runs.findAll(buffer).lastOrNull()?.let {
+            it.range.last == buffer.lastIndex && it.value.length % 2 == 1
+        } == true
         val targetBuffer = if (oddTail) buffer.dropLast(1) else buffer
         val tailSuffix = if (oddTail) buffer.takeLast(1) else ""
         val arcs = tapGraph(targetBuffer, table, compact, keyCost) ?: return null
@@ -235,13 +246,22 @@ object PinyinCorrection {
                 else path.joinToString("'") { it.code }) + tailSuffix
             val text = HanVariant.localize(candidate.text)
             if (choices.any { it.text == text }) continue
-            val choice = TapRepair(text, replacement)
-            if (!oddTail && length >= 3 && choices.isEmpty() && repaired.to != finish && candidate.score >= cleanScore + 2.8 &&
-                (!ngrams.isEmpty || clean == null && candidate.text in dictionary.exact(candidate.reading)) &&
-                (clean == null || clean.text.codePointCount(0, clean.text.length) == length && clean.text !in dictionary.exact(clean.reading))
-            ) {
-                automatic = choice
-            }
+            val wholeWord = candidate.text in dictionary.exact(candidate.reading)
+            val cleanWholeWord = clean != null && clean.text in dictionary.exact(clean.reading)
+            val choice = TapRepair(text, replacement, candidate.score - cleanScore, repaired.cost,
+                complete = !oddTail, wholeWord = wholeWord)
+            val comparable = clean == null || clean.text.codePointCount(0, clean.text.length) == length
+            val closeTap = repaired.cost <= 1.25
+            val frequent = ngrams.unigram(candidate.text) > 0 ||
+                dictionary.rowsFor(candidate.reading).any {
+                    dictionary.frequency(it) >= 100 && dictionary.word(it) == candidate.text
+                }
+            val threshold = if (cleanWholeWord) 3.4 else if (closeTap) 1.5 else 2.0
+            val strongWord = wholeWord && frequent && (clean != null || closeTap) &&
+                choice.scoreMargin >= threshold
+            val strongPhrase = length >= 3 && repaired.to != finish && choice.scoreMargin >= 2.8 &&
+                !cleanWholeWord && (!ngrams.isEmpty || clean == null && wholeWord)
+            if (choices.isEmpty() && choice.complete && comparable && (strongWord || strongPhrase)) automatic = choice
             choices += choice
         }
         return if (choices.isEmpty()) null else TapRepairs(choices, automatic)

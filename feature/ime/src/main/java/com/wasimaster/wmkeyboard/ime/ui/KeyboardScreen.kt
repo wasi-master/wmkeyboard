@@ -5956,6 +5956,8 @@ private fun RowScope.StripWords(
         if ((pinyinPreview == null || pinyinPreview.settling) && caret in reading.indices)
             reading.replaceRange(caret, caret, "│") else reading
     } else ""
+    val conversionStrip = pinyinPreview != null || held.conversion || readingOnStrip.isNotEmpty() ||
+        state.hasPinyinCandidatePanel()
     if (shownInlineEmoji) {
         // A ":tada" buffer: emoji, in the emoji font, as many as fit
         // the scroll rather than the three slots words get.
@@ -5965,20 +5967,35 @@ private fun RowScope.StripWords(
             alpha = stripContentFade,
             onEmoji = onSuggestion,
         )
-    } else if (pinyinPreview != null || held.conversion || readingOnStrip.isNotEmpty() || state.hasPinyinCandidatePanel()) {
-        CandidateStrip(
-            candidates = shownSuggestions,
-            enabled = suggestionsShowing && pinyinPreview == null,
-            alpha = stripContentFade,
-            textScale = state.settings.suggestionStrip.textScale,
-            hints = if (suggestionsShowing && pinyinPreview == null) suggestionHintPlan(state) else null,
-            highlighted = if (pinyinPreview == null) state.candidateCursor else -1,
-            adjustable = state.composer.adjustsChoices,
-            reading = readingOnStrip,
-            onCandidate = onCandidate,
-            onExpand = onCandidatesExpand,
-            onAdjust = suggestionHold.onCandidateAdjust,
-        )
+    } else if (conversionStrip) {
+        val emojis = shownEmojiSuggestions.take(state.settings.suggestionStrip.emojiCount)
+        // Tools and other strip items are measured before this weighted group.
+        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+            CandidateStrip(
+                candidates = shownSuggestions,
+                enabled = suggestionsShowing && pinyinPreview == null,
+                alpha = stripContentFade,
+                textScale = state.settings.suggestionStrip.textScale,
+                hints = if (suggestionsShowing && pinyinPreview == null) suggestionHintPlan(state) else null,
+                highlighted = if (pinyinPreview == null) state.candidateCursor else -1,
+                adjustable = state.composer.adjustsChoices,
+                reading = readingOnStrip,
+                onCandidate = onCandidate,
+                onExpand = onCandidatesExpand,
+                onAdjust = suggestionHold.onCandidateAdjust,
+            )
+            if (emojis.isNotEmpty()) {
+                ConversionEmojiChips(
+                    emojis = emojis,
+                    firstCandidate = shownSuggestions.firstOrNull(),
+                    textScale = state.settings.suggestionStrip.textScale,
+                    enabled = suggestionsShowing,
+                    alpha = stripContentFade,
+                    insertMode = state.settings.emojiInsertMode,
+                    onEmoji = onEmojiSuggestion,
+                )
+            }
+        }
     } else {
         // The join chip leads the row, visually apart from the three
         // word slots: it rewrites text already in the field, which a
@@ -6161,51 +6178,15 @@ private fun RowScope.StripWords(
     // The label is resolved inside the guard, not above it: the strip
     // recomposes on every keystroke, and most of those have no emoji
     // candidates to label.
-    if (shownEmojiSuggestions.isNotEmpty()) {
-        val holdLabel = stringResource(
-            if (state.settings.emojiInsertMode == EmojiInsertMode.APPEND) {
-                R.string.ime_emoji_suggestion_hold_replace
-            } else {
-                R.string.ime_emoji_suggestion_hold_keep
-            },
-        )
+    if (shownEmojiSuggestions.isNotEmpty() && (shownInlineEmoji || !conversionStrip)) {
+        val holdLabel = emojiSuggestionHoldLabel(state.settings.emojiInsertMode)
         val emojiShown = if (emojiInSlot) 1 else state.settings.suggestionStrip.emojiCount
         for (emoji in shownEmojiSuggestions.take(emojiShown)) {
-            Box(
-                modifier = Modifier
-                    // A slot of its own, the width of a word's (#413).
-                    .then(if (emojiInSlot) Modifier.weight(1f) else Modifier)
-                    .fillMaxHeight()
-                    .graphicsLayer { alpha = stripContentFade() }
-                    .combinedClickable(
-                        enabled = suggestionsShowing,
-                        onLongClickLabel = holdLabel,
-                        onLongClick = { onEmojiSuggestion(emoji, true) },
-                        onClick = { onEmojiSuggestion(emoji, false) },
-                    )
-                    .padding(horizontal = 5.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                // A kaomoji chip ("shrug" → ¯\_(ツ)_/¯) is text, not a glyph:
-                // the text face at a text size, or it would run off the strip.
-                // It takes the words' colour too: the content colour here is
-                // not the strip's, and read black on dark themes. So does a
-                // character found by its name (#1152): ω or — is a plain glyph,
-                // drawn in the colour it is given, and came out dark grey on a
-                // dark strip, an em dash all but invisible. A colour emoji
-                // ignores the colour, and the alpha is kept at 1 so a theme's
-                // faded words never fade one.
-                val face = KaomojiLibrary.isTextArt(emoji)
-                val glyphColour = LocalKbTheme.current.suggestionText.copy(alpha = 1f)
-                CachedTextLine(
-                    text = AnnotatedString(if (face) emoji else LocalEmojiShaper.current.shape(emoji)),
-                    style = LocalTextStyle.current.merge(
-                        if (face) TextStyle(fontSize = 14.sp) else TextStyle(fontSize = 22.sp, fontFamily = emojiFamilyFor(emoji)),
-                    ),
-                    color = if (face) LocalKbTheme.current.secondarySuggestionText else glyphColour,
-                    overflow = TextOverflow.Clip,
-                )
-            }
+            EmojiSuggestionChip(
+                emoji, emojiSuggestionLabel(emoji), holdLabel, suggestionsShowing,
+                stripContentFade, onEmojiSuggestion,
+                modifier = if (emojiInSlot) Modifier.weight(1f) else Modifier,
+            )
         }
     }
     // Replies ride the tail once there are words to share with, capped
@@ -6256,6 +6237,113 @@ private fun RowScope.StripWords(
                 }
             }
         }
+    }
+}
+
+private val EmojiSuggestionPadding = 5.dp
+
+@Composable
+private fun ConversionEmojiChips(
+    emojis: List<String>,
+    firstCandidate: String?,
+    textScale: Float,
+    enabled: Boolean,
+    alpha: () -> Float,
+    insertMode: EmojiInsertMode,
+    onEmoji: (String, Boolean) -> Unit,
+) {
+    val measurer = LocalStripTextMeasurer.current ?: rememberTextMeasurer()
+    val candidateStyle = candidateLabelStyle(LocalTextStyle.current, textScale, FontWeight.SemiBold)
+    val holdLabel = emojiSuggestionHoldLabel(insertMode)
+    BoxWithConstraints {
+        val density = LocalDensity.current
+        val candidateWidth = if (firstCandidate == null) {
+            0
+        } else {
+            val labelWidth = measurer.measure(
+                text = AnnotatedString(firstCandidate), style = candidateStyle, softWrap = false, maxLines = 1,
+            ).size.width
+            val candidateChipWidth = with(density) { labelWidth.toDp() + CandidateTextPadding * 2 }
+            val singleChipWidth = CandidateChipMinWidth * 2
+            // Match the maximum candidate-chip width in CandidateStrip.
+            val viewportWidth = if (candidateChipWidth <= singleChipWidth) {
+                singleChipWidth
+            } else {
+                candidateChipWidth / CandidateChipWidthFraction
+            }
+            with(density) { viewportWidth.roundToPx() }
+        }
+        // The reading and expand button are already measured. Give the
+        // candidates enough of the remaining width before fitting the emoji.
+        val emojiBudget = constraints.maxWidth - candidateWidth
+        val horizontalPadding = with(density) { EmojiSuggestionPadding.roundToPx() * 2 }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            var remaining = emojiBudget
+            for (emoji in emojis) {
+                if (remaining <= horizontalPadding) break
+                val label = emojiSuggestionLabel(emoji)
+                val width = measurer.measure(
+                    text = label.text, style = label.style, softWrap = false, maxLines = 1,
+                ).size.width + horizontalPadding
+                if (width > remaining) break
+                remaining -= width
+                EmojiSuggestionChip(emoji, label, holdLabel, enabled, alpha, onEmoji)
+            }
+        }
+    }
+}
+
+private data class EmojiSuggestionLabel(val text: AnnotatedString, val style: TextStyle, val isTextArt: Boolean)
+
+@Composable
+private fun emojiSuggestionLabel(emoji: String): EmojiSuggestionLabel {
+    // Kaomoji use the text face and a smaller size so a full face can fit.
+    val face = KaomojiLibrary.isTextArt(emoji)
+    return EmojiSuggestionLabel(
+        text = AnnotatedString(if (face) emoji else LocalEmojiShaper.current.shape(emoji)),
+        style = LocalTextStyle.current.merge(
+            if (face) TextStyle(fontSize = 14.sp) else TextStyle(fontSize = 22.sp, fontFamily = emojiFamilyFor(emoji)),
+        ),
+        isTextArt = face,
+    )
+}
+
+@Composable
+private fun emojiSuggestionHoldLabel(insertMode: EmojiInsertMode): String = stringResource(
+    if (insertMode == EmojiInsertMode.APPEND) R.string.ime_emoji_suggestion_hold_replace
+    else R.string.ime_emoji_suggestion_hold_keep,
+)
+
+@Composable
+private fun EmojiSuggestionChip(
+    emoji: String,
+    label: EmojiSuggestionLabel,
+    holdLabel: String,
+    enabled: Boolean,
+    alpha: () -> Float,
+    onEmoji: (String, Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Box(
+        modifier = modifier
+            .fillMaxHeight()
+            .graphicsLayer { this.alpha = alpha() }
+            .combinedClickable(
+                enabled = enabled,
+                onLongClickLabel = holdLabel,
+                onLongClick = { onEmoji(emoji, true) },
+                onClick = { onEmoji(emoji, false) },
+            )
+            .padding(horizontal = EmojiSuggestionPadding),
+        contentAlignment = Alignment.Center,
+    ) {
+        val theme = LocalKbTheme.current
+        CachedTextLine(
+            text = label.text,
+            style = label.style,
+            color = if (label.isTextArt) theme.secondarySuggestionText else theme.suggestionText.copy(alpha = 1f),
+            overflow = TextOverflow.Clip,
+        )
     }
 }
 
@@ -7257,6 +7345,14 @@ internal fun fitSuggestionText(
 private fun KeyboardUiState.hasPinyinCandidatePanel(): Boolean =
     composer.glidesPinyinReadings && composingPreview.isNotEmpty()
 
+private fun candidateLabelStyle(base: TextStyle, scale: Float, weight: FontWeight): TextStyle =
+    base.merge(TextStyle(
+        fontSize = CandidateFontSize * scale,
+        fontWeight = weight,
+        textAlign = TextAlign.Center,
+        lineHeight = 1.05.em,
+    ))
+
 @Composable
 private fun RowScope.CandidateStrip(
     candidates: List<String>,
@@ -7324,8 +7420,8 @@ private fun RowScope.CandidateStrip(
         // Use the full viewport when the reading and emoji leave a narrow strip.
         val chipMinWidth = CandidateChipMinWidth.coerceAtMost(maxWidth)
         val singleChipWidth = (CandidateChipMinWidth * 2).coerceAtMost(maxWidth)
-        val chipMaxWidth = (maxWidth * 0.6f).coerceAtLeast(singleChipWidth)
-        val textPadding = (chipMaxWidth / 5).coerceAtMost(if (maxWidth < 240.dp) 7.dp else 10.dp)
+        val chipMaxWidth = (maxWidth * CandidateChipWidthFraction).coerceAtLeast(singleChipWidth)
+        val textPadding = (chipMaxWidth / 5).coerceAtMost(if (maxWidth < 240.dp) 7.dp else CandidateTextPadding)
         val measurer = LocalStripTextMeasurer.current ?: rememberTextMeasurer()
         val density = LocalDensity.current
         val baseStyle = LocalTextStyle.current
@@ -7368,12 +7464,7 @@ private fun RowScope.CandidateStrip(
                     contentAlignment = Alignment.Center,
                 ) {
                     val weight = if (index == highlighted.coerceAtLeast(0)) FontWeight.SemiBold else FontWeight.Normal
-                    val style = baseStyle.merge(TextStyle(
-                        fontSize = CandidateFontSize * textScale,
-                        fontWeight = weight,
-                        textAlign = TextAlign.Center,
-                        lineHeight = 1.05.em,
-                    ))
+                    val style = candidateLabelStyle(baseStyle, textScale, weight)
                     val label = remember(suggestion) { AnnotatedString(suggestion) }
                     val scaleX = remember(label, style, textWidthPx) {
                         val naturalWidth = measurer.measure(
@@ -7783,6 +7874,8 @@ internal fun packAdaptiveGridRows(
 
 /** Tap-target floor for a candidate chip; single Hanzi would be narrower. */
 private val CandidateChipMinWidth = 44.dp
+private const val CandidateChipWidthFraction = 0.6f
+private val CandidateTextPadding = 10.dp
 
 /** Han and kana need more size than Latin to stay legible at strip height. */
 private val CandidateFontSize = 20.sp

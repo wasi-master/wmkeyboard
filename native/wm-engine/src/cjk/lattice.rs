@@ -576,7 +576,7 @@ impl Walk<'_, '_, '_, '_> {
         for word in contextual {
             if word.chars().count() != syllables || seen.contains(word)
                 || blocked.is_some_and(|b| b.contains(word))
-                || picks.is_some_and(|p| p.get(word).is_some_and(|&count| count > 0))
+                || picks.is_some_and(|p| p.contains_key(word))
             {
                 continue;
             }
@@ -596,18 +596,21 @@ impl Walk<'_, '_, '_, '_> {
         let mut taught: Vec<(&String, &i32)> = picks.iter().collect();
         taught.sort();
         for (word, &chosen) in taught {
-            if chosen <= 0 || seen.contains(word) || blocked.is_some_and(|b| b.contains(word)) {
+            if chosen < 0 || seen.contains(word) || blocked.is_some_and(|b| b.contains(word)) {
                 continue;
             }
             if self.opts.char_per_unit && word.chars().count() != syllables {
                 continue;
             }
             let add = self.adjustments(word, Some(picks));
+            // Lexicon entries use the same baseline as context-only words. A real
+            // pick gives the word the learned-word emission and pick adjustment.
+            let lexical_cost = if chosen == 0 { -0.7 } else { 0.0 };
             self.edges.push(Edge {
                 to: end,
                 text: word.clone(),
                 reading: reading.to_string(),
-                emission: penalty + add,
+                emission: penalty + add + lexical_cost,
                 freq: USER_WORD_FREQ,
                 fallback: false,
                 correction: corrected,

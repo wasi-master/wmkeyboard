@@ -432,14 +432,21 @@ object PinyinComposer : Composer {
     private fun ranked(buffer: String): List<Cand> =
         PinyinReranker.reorder(this, buffer, rankWithoutModel(buffer))
 
-    internal fun neuralCandidates(buffer: String, options: PinyinReranker.Options): PinyinReranker.Request? {
+    internal fun leaderPersonalPriority(buffer: String, index: Int = 0): Int {
+        val candidate = ranked(buffer).getOrNull(index) ?: return 0
+        return PinyinReranker.personalPriority(NAMESPACE, candidate.reading, candidate.text, candidate.source)
+    }
+
+    internal fun neuralCandidates(
+        buffer: String, options: PinyinReranker.Options,
+        repairs: List<PinyinCorrection.TapRepair> = emptyList(),
+    ): PinyinReranker.Request? {
         if (buffer.length !in 1..96 || rowSlipsRead(buffer) != buffer || STROKE_MARK in buffer) return null
         val candidates = rankWithoutModel(buffer)
-        if (candidates.size < 2) return null
+        if (candidates.isEmpty()) return null
         val leader = candidates.first()
         if (!leader.decodedWithoutRepair || leader.consumed != buffer.length) return null
-        val keepLeader = PinyinReranker.personalPriority(NAMESPACE, leader.reading, leader.text, leader.source) > 0 ||
-            leader.source in CjkDictionaries.pinyin.exact(leader.reading)
+        val keepLeader = PinyinReranker.personalPriority(NAMESPACE, leader.reading, leader.text, leader.source) > 0
         val table = doublePinyinTable()
         val graph = if (table != null) {
             DoublePinyin.fuzzyGraph(buffer, table, PinyinSyllables.valid)
@@ -450,7 +457,7 @@ object PinyinComposer : Composer {
         if (graph.consumed.last() != buffer.length || !PinyinReranker.hasUniqueReading(graph, leader.reading, syllables)) return null
         return PinyinReranker.request(
             this, buffer, candidates, options = options,
-            decoderScore = { candidates[it].decoderScore }, keepLeader = keepLeader,
+            decoderScore = { candidates[it].decoderScore }, keepLeader = keepLeader, repairs = repairs,
         ) { index ->
             val candidate = candidates[index]
             candidate.source.takeIf {
@@ -619,7 +626,6 @@ object PinyinComposer : Composer {
         val blocked = CjkLearning.adjustFor(NAMESPACE)?.blocked.orEmpty()
         val scores = HashMap<String, Double>()
         var wordContextLength = 0
-        var hasCorpusFollowers = false
         fun offer(word: String, score: Double) {
             if (word.isEmpty() || word in blocked) return
             if (score > (scores[word] ?: Double.NEGATIVE_INFINITY)) scores[word] = score
@@ -632,7 +638,6 @@ object PinyinComposer : Composer {
             val prior = ngrams.unigram(ending)
             if (prior <= 0) continue
             val followers = ngrams.successors(ending, if (len > 1) WORD_FOLLOWER_POOL else SINGLE_CHAR_FOLLOWER_POOL)
-            hasCorpusFollowers = hasCorpusFollowers || followers.isNotEmpty()
             if (len > 1 && wordContextLength == 0 && followers.isNotEmpty()) wordContextLength = len
             val backoff = (wordContextLength - len).coerceAtLeast(0) * ln(0.24)
             for ((index, follower) in followers.withIndex()) {
@@ -662,10 +667,6 @@ object PinyinComposer : Composer {
                     offer(word.substring(ending.length), ln(n.toDouble() / maxOf(prior, n)) + COMPLETION_COST + backoff)
                 }
             }
-        }
-        if (tail == CjkContext.before) {
-            CjkContext.predictions(tail, fallback = !hasCorpusFollowers, limit = limit * 4)
-                .forEach { (word, score) -> offer(word, score) }
         }
         val byScore = compareByDescending<Map.Entry<String, Double>> { it.value }.thenBy { it.key }
         return scores.entries.sortedWith(byScore).asSequence().map { it.key }

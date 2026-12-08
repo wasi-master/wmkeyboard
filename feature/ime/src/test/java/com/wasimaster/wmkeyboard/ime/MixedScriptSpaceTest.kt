@@ -1,5 +1,8 @@
 package com.wasimaster.wmkeyboard.ime
 
+import com.wasimaster.wmkeyboard.core.layout.BuiltInLayouts
+import com.wasimaster.wmkeyboard.core.layout.LayoutLayer
+import com.wasimaster.wmkeyboard.core.layout.compile
 import com.wasimaster.wmkeyboard.core.settings.AutoTextSettings
 import com.wasimaster.wmkeyboard.core.settings.KeyboardSettings
 import org.junit.Assert.assertEquals
@@ -45,6 +48,33 @@ class MixedScriptSpaceTest {
 
         assertEquals("$chinese w", editor.text.toString())
         assertEquals("w", type.getDeclaredField("composing").apply { isAccessible = true }.get(service).toString())
+    }
+
+    @Test
+    fun startsCompactLatinCompositionWithOneSpaceBeforeCandidateSelection() {
+        val chinese = "\u4f7f\u7528"
+        val editor = RecordingEditor(initial = chinese)
+        val state = glideReadyState(
+            settings = KeyboardSettings(
+                suggestions = true,
+                learnFromTyping = false,
+                autoText = AutoTextSettings(mixedScriptAutoSpace = true),
+            ),
+            fieldNoSuggestions = false,
+        )
+        val layouts = state.layouts.copy(letters = BuiltInLayouts.COMPACT.compile(LayoutLayer.LETTERS))
+        val (service, _, _) = glideKeyboard(state.copy(layouts = layouts), editor)
+        val keys = layouts.letters.rows.flatten()
+
+        service.onKey(keys.first { it.letters == "qw" })
+
+        assertEquals("$chinese q", editor.text.toString())
+        assertEquals(listOf(" "), editor.commits)
+
+        service.onKey(keys.first { it.letters == "ui" })
+
+        assertEquals("$chinese qu", editor.text.toString())
+        assertEquals(listOf(" "), editor.commits)
     }
 
     @Test

@@ -1233,17 +1233,7 @@ internal fun TypingSuggestionsSettings(
             ) { scope.launch { repository.setSuggestionEmojiTakesSlot(it) } }
         }
         item(level = SettingLevel.ADVANCED) {
-            // Issue #509: the tail of emoji after the words.
-            SliderSetting(
-                R.string.typing_suggestion_emoji_count_title,
-                subtitle = stringResource(R.string.typing_suggestion_emoji_count_subtitle),
-                value = settings.watch { it.suggestionStrip.emojiCount }.toFloat(),
-                range = 1f..4f,
-                steps = wholeSteps(1f..4f),
-                display = { it.toInt().toString() },
-                info = stringResource(R.string.typing_suggestion_emoji_count_info),
-                default = SettingsDefaults.suggestionStrip.emojiCount.toFloat(),
-            ) { scope.launch { repository.setSuggestionEmojiCount(it.toInt()) } }
+            EmojiSuggestionLimitSetting(repository, settings)
         }
         item(level = SettingLevel.ADVANCED) {
             // Issue #513: words that stay where the eye expects them.

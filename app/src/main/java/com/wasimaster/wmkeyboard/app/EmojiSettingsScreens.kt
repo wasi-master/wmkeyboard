@@ -74,6 +74,22 @@ import kotlinx.coroutines.launch
 // ---- emoji ----
 
 @Composable
+internal fun EmojiSuggestionLimitSetting(repository: SettingsRepository, settings: LiveSettings) {
+    val scope = rememberCoroutineScope()
+    val range = 1f..4f
+    SliderSetting(
+        R.string.typing_suggestion_emoji_count_title,
+        subtitle = stringResource(R.string.typing_suggestion_emoji_count_subtitle),
+        value = settings.watch { it.suggestionStrip.emojiCount }.toFloat(),
+        range = range,
+        steps = wholeSteps(range),
+        display = { it.toInt().toString() },
+        info = stringResource(R.string.typing_suggestion_emoji_count_info),
+        default = SettingsDefaults.suggestionStrip.emojiCount.toFloat(),
+    ) { scope.launch { repository.setSuggestionEmojiCount(it.toInt()) } }
+}
+
+@Composable
 internal fun EmojiSettings(
     repository: SettingsRepository,
     settings: LiveSettings,
@@ -146,6 +162,9 @@ internal fun EmojiSettings(
                 info = stringResource(R.string.langemoji_emoji_prediction_info, birthdayWord),
                 default = SettingsDefaults.emojiPrediction,
             ) { scope.launch { repository.setEmojiPrediction(it) } }
+        }
+        item(visible = predictionOn, level = SettingLevel.STANDARD) {
+            EmojiSuggestionLimitSetting(repository, settings)
         }
         item(visible = predictionOn, level = SettingLevel.ADVANCED) {
             ChoiceSetting(

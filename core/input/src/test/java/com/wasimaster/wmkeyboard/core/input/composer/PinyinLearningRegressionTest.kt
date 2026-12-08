@@ -58,8 +58,9 @@ class PinyinLearningRegressionTest {
         CjkLearning.enabled=false
         val history=CjkLearning.store!!
         val entries=PinyinPersonalWords.entries(CjkDictionaries.pinyin,listOf("猛猛"))
-        assertTrue(entries["mengmeng"]!!.containsKey("猛猛"))
+        assertTrue("猛猛" in entries.getValue("mengmeng"))
         history.setPersonalPinyin(entries)
+        assertEquals(0, history.countFor("pinyin", "mengmeng", "猛猛"))
         assertTrue("猛猛" in PinyinComposer.candidates("mfmf",128))
         assertTrue("猛猛" in CompactPinyinComposer.candidates(CompactPinyin.encode("mfmf"),128))
         history.setPersonalPinyin(emptyMap())

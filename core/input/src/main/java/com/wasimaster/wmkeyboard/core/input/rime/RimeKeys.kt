@@ -120,7 +120,19 @@ object RimeKeys {
         fun learned(path: CompactPath, complete: Boolean): Boolean {
             if (path.abbreviated || path.reading.isEmpty() || learnedReadings.isEmpty()) return false
             val index = learnedReadings.binarySearch(path.reading)
-            return index >= 0 || !complete && learnedReadings.getOrNull(-index - 1)?.startsWith(path.reading) == true
+            if (index >= 0 || !complete && learnedReadings.getOrNull(-index - 1)?.startsWith(path.reading) == true) {
+                return true
+            }
+            val n = path.steps.size
+            if (n >= 2) {
+                for (len in 2..minOf(4, n)) {
+                    val sub = buildString {
+                        for (i in n - len until n) append(path.steps[i].edge.reading)
+                    }
+                    if (learnedReadings.binarySearch(sub) >= 0) return true
+                }
+            }
+            return false
         }
         fun preferred(at: Int): Comparator<CompactPath> {
             val complete = at == buffer.length

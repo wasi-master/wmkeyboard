@@ -334,12 +334,19 @@ object CompactPinyinComposer : Composer {
     private fun ranked(buffer: String): List<Candidate> =
         PinyinReranker.reorder(this, buffer, rankWithoutModel(buffer))
 
-    internal fun neuralCandidates(buffer: String, options: PinyinReranker.Options): PinyinReranker.Request? {
+    internal fun leaderPersonalPriority(buffer: String, index: Int = 0): Int {
+        val candidate = ranked(buffer).getOrNull(index) ?: return 0
+        return PinyinReranker.personalPriority(NAMESPACE, candidate.reading, candidate.text, candidate.source)
+    }
+
+    internal fun neuralCandidates(
+        buffer: String, options: PinyinReranker.Options,
+        repairs: List<PinyinCorrection.TapRepair> = emptyList(),
+    ): PinyinReranker.Request? {
         val candidates = rankWithoutModel(buffer)
-        if (candidates.size < 2) return null
+        if (candidates.isEmpty()) return null
         val leader = candidates.first()
-        val keepLeader = PinyinReranker.personalPriority(NAMESPACE, leader.reading, leader.text, leader.source) > 0 ||
-            (!hasAmbiguousTaps(buffer) && leader.source in CjkDictionaries.pinyin.exact(leader.reading))
+        val keepLeader = PinyinReranker.personalPriority(NAMESPACE, leader.reading, leader.text, leader.source) > 0
         val edges = graph(buffer)
         val exact = Lattice.Graph(
             IntArray(edges.size) { it },
@@ -354,7 +361,7 @@ object CompactPinyinComposer : Composer {
             this, buffer, candidates, options = options,
             alternateReading = { candidates[it].reading != leader.reading },
             decoderScore = { candidates[it].decoderScore },
-            keepLeader = keepLeader,
+            keepLeader = keepLeader, repairs = repairs,
         ) { index ->
             val candidate = candidates[index]
             candidate.source.takeIf {

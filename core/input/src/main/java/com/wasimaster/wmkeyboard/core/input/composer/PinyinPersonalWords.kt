@@ -7,7 +7,7 @@ object PinyinPersonalWords {
 
     /** Called off the UI thread; an unreadable word is omitted rather than assigned a partial reading. */
     @Synchronized
-    fun entries(dictionary: ConversionDictionary, words: List<String>): Map<String,Map<String,Int>> {
+    fun entries(dictionary: ConversionDictionary, words: List<String>): Map<String, Set<String>> {
         val han=words.filter { it.isNotEmpty() && it.codePointCount(0,it.length) in 2..32 && CjkContext.hanTail(it)==it }
         if(dictionary.isEmpty || han.isEmpty()) return emptyMap()
         if(indexed!==dictionary) {
@@ -29,12 +29,12 @@ object PinyinPersonalWords {
             indexed=dictionary
             characters=readings
         }
-        val entries=HashMap<String,MutableMap<String,Int>>()
+        val entries=HashMap<String, MutableSet<String>>()
         for(word in han) {
             val codes=word.codePoints().toArray()
             val parts=codes.map { characters[it] }
             if(parts.any { it==null }) continue
-            entries.getOrPut(parts.joinToString("") { it!! }) { HashMap() }[word]=8
+            entries.getOrPut(parts.joinToString("") { it!! }) { linkedSetOf() }.add(word)
         }
         return entries
     }

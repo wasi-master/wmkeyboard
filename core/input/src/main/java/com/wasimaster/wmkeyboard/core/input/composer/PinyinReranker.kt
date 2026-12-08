@@ -63,6 +63,7 @@ class PinyinReranker : AutoCloseable {
         internal val candidateCount: Int,
         internal val baseWeights: List<Double>,
         internal val keepLeader: Boolean,
+        internal val repairs: List<PinyinCorrection.TapRepair> = emptyList(),
     ) {
         fun isCurrent(): Boolean = generation == CjkDictionaries.generation && context == CjkContext.text &&
             contextRevision == CjkContext.revision &&
@@ -80,7 +81,9 @@ class PinyinReranker : AutoCloseable {
         private const val CONTEXT_SCORE_SCALE = 0.35
         private const val MAX_CONTEXT_ADJUSTMENT = 0.375
 
-        private data class Ranking(val request: Request, val order: List<Int>)
+        private data class Ranking(
+            val request: Request, val order: List<Int>, val repair: PinyinCorrection.TapRepair?,
+        )
 
         @Volatile
         private var ranking: Ranking? = null
@@ -89,30 +92,56 @@ class PinyinReranker : AutoCloseable {
             composer === PinyinComposer || composer === CompactPinyinComposer ||
                 (composer is RimeComposer && composer.supportsPinyinModel)
 
-        fun prepare(composer: Composer, buffer: String, options: Options): Request? = when (composer) {
-            is RimeComposer -> composer.neuralCandidates(buffer, options)
-            PinyinComposer -> PinyinComposer.neuralCandidates(buffer, options)
-            CompactPinyinComposer -> CompactPinyinComposer.neuralCandidates(buffer, options)
+        fun prepare(
+            composer: Composer, buffer: String, options: Options,
+            repairs: List<PinyinCorrection.TapRepair> = emptyList(),
+        ): Request? = when (composer) {
+            is RimeComposer -> composer.neuralCandidates(buffer, options, repairs)
+            PinyinComposer -> PinyinComposer.neuralCandidates(buffer, options, repairs)
+            CompactPinyinComposer -> CompactPinyinComposer.neuralCandidates(buffer, options, repairs)
             else -> null
         }
 
+        fun leaderIsLearned(composer: Composer, buffer: String): Boolean = when (composer) {
+            is RimeComposer -> composer.leaderPersonalPriority(buffer) > 0
+            PinyinComposer -> PinyinComposer.leaderPersonalPriority(buffer) > 0
+            CompactPinyinComposer -> CompactPinyinComposer.leaderPersonalPriority(buffer) > 0
+            else -> false
+        }
+
+        fun promotedRepair(request: Request): PinyinCorrection.TapRepair? {
+            val result = ranking ?: return null
+            return result.repair.takeIf { result.request == request && request.isCurrent() }
+        }
+
         fun accept(request: Request, scores: FloatArray): Boolean {
-            if (scores.size != request.indices.size || !request.isCurrent()) return false
-            val movable = scores.indices.filter { scores[it].isFinite() && (!request.keepLeader || it != 0) }
-            if (movable.size < 2) return false
-            // The decoder order already includes lexical, layout and learning priors.
-            // Cap the neural contribution in those units, even for an extreme model score.
-            val orderedScores = movable.map { scores[it].toDouble() }.sorted()
-            val center = (orderedScores[(movable.size - 1) / 2] + orderedScores[movable.size / 2]) / 2.0
-            val sorted = movable.sortedByDescending {
-                val contextWeight = ((scores[it].toDouble() - center) * CONTEXT_SCORE_SCALE)
-                    .coerceIn(-MAX_CONTEXT_ADJUSTMENT, MAX_CONTEXT_ADJUSTMENT)
-                request.baseWeights[it] + contextWeight
+            if (scores.size != request.texts.size || !request.isCurrent()) return false
+            val movable = request.indices.indices.filter { scores[it].isFinite() && (!request.keepLeader || it != 0) }
+            val sorted = if (movable.size < 2) movable else {
+                // Keep the usual context cap for candidates on the original reading.
+                val orderedScores = movable.map { scores[it].toDouble() }.sorted()
+                val center = (orderedScores[(movable.size - 1) / 2] + orderedScores[movable.size / 2]) / 2.0
+                movable.sortedByDescending {
+                    val contextWeight = ((scores[it].toDouble() - center) * CONTEXT_SCORE_SCALE)
+                        .coerceIn(-MAX_CONTEXT_ADJUSTMENT, MAX_CONTEXT_ADJUSTMENT)
+                    request.baseWeights[it] + contextWeight
+                }
             }
-            if (sorted == movable) return false
+            val repair = if (request.keepLeader || !scores[0].isFinite()) null else {
+                val incumbent = maxOf(scores[0], scores[sorted.firstOrNull() ?: 0]).toDouble()
+                request.repairs.mapIndexedNotNull { index, candidate ->
+                    val score = scores[request.indices.size + index]
+                    val contextGain = (score - incumbent) * CONTEXT_SCORE_SCALE
+                    val penalty = (0.65 - 0.13 * candidate.scoreMargin.coerceIn(-1.0, 3.0))
+                        .coerceIn(0.26, 0.78)
+                    candidate.takeIf { score.isFinite() && contextGain >= 0.55 && contextGain.coerceAtMost(0.90) > penalty }
+                        ?.let { it to (contextGain.coerceAtMost(0.90) - penalty) }
+                }.maxByOrNull { it.second }?.first
+            }
+            if (sorted == movable && repair == null) return false
             val order = MutableList(request.candidateCount) { it }
             movable.zip(sorted).forEach { (slot, candidate) -> order[request.indices[slot]] = request.indices[candidate] }
-            ranking = Ranking(request, order)
+            ranking = Ranking(request, order, repair)
             return true
         }
 
@@ -147,21 +176,28 @@ class PinyinReranker : AutoCloseable {
             alternateReading: ((Int) -> Boolean)? = null,
             decoderScore: ((Int) -> Double?)? = null,
             keepLeader: Boolean = false,
+            repairs: List<PinyinCorrection.TapRepair> = emptyList(),
             modelText: (Int) -> String?,
         ): Request? {
             val context = CjkContext.text
             val contextRevision = CjkContext.revision
-            if (count < 2 || !hasWrittenContext(context)) return null
+            if (count < 1 || !hasWrittenContext(context)) return null
             val leader = modelText(0)?.takeIf { it.length in 1..MAX_CANDIDATE_LENGTH } ?: return null
             val length = leader.codePointCount(0, leader.length)
             val limit = options.candidateLimit.coerceIn(2, Options.candidateLimits.last())
+            val usableRepairs = if (keepLeader || !options.includeAlternateReadings) emptyList() else repairs.filter {
+                it.complete && it.wholeWord && it.hasStrongEvidence && it.cost <= 2.5 &&
+                    it.text.codePointCount(0, it.text.length) == length && it.text.length <= MAX_CANDIDATE_LENGTH &&
+                    it.text != leader
+            }.distinctBy { it.text }.take(minOf(2, limit - 1))
+            val normalLimit = limit - usableRepairs.size
             val texts = arrayListOf(leader)
             val indices = arrayListOf(0)
             val isAlternate = alternateReading?.takeIf { options.includeAlternateReadings }
             var hasAlternate = false
             for (index in 1 until minOf(count, limit * 4)) {
-                val full = texts.size == limit
-                if (full && (isAlternate == null || hasAlternate)) break
+                val full = texts.size == normalLimit
+                if (full && (normalLimit == 1 || isAlternate == null || hasAlternate)) break
                 val alternate = isAlternate?.invoke(index) == true
                 if (full && !alternate) continue
                 val text = modelText(index) ?: continue
@@ -178,7 +214,7 @@ class PinyinReranker : AutoCloseable {
                 hasAlternate = hasAlternate || alternate
             }
             val minimum = if (keepLeader) 3 else 2
-            if (texts.size < minimum) return null
+            if (texts.size + usableRepairs.size < minimum) return null
             // Rank is comparable across sources. Only widen a gap when the decoder also
             // prefers that ordering; its raw score may disagree after dictionary/learning rules.
             var decoderPenalty = 0.0
@@ -193,8 +229,8 @@ class PinyinReranker : AutoCloseable {
                 -BASE_RANK_STEP * index - decoderPenalty
             }
             return Request(
-                composer, buffer, candidates, context, contextRevision, CjkDictionaries.generation, texts, indices, rimeGeneration,
-                count, baseWeights, keepLeader,
+                composer, buffer, candidates, context, contextRevision, CjkDictionaries.generation, texts + usableRepairs.map { it.text }, indices, rimeGeneration,
+                count, baseWeights, keepLeader, usableRepairs,
             )
         }
 

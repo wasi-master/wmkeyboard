@@ -50,12 +50,14 @@ class CjkUserHistory(private val storageFile: File?) {
     private val bias = HashMap<String, HashMap<String, Int>>()
     private val pairs = HashMap<String, HashMap<String, HashMap<String, Int>>>()
 
-    private var personalPinyin: Map<String,Map<String,Int>> = emptyMap()
+    private var personalPinyin: Map<String, Map<String, Int>> = emptyMap()
 
     @Synchronized
-    fun setPersonalPinyin(entries: Map<String,Map<String,Int>>) {
-        if(personalPinyin==entries) return
-        personalPinyin=entries
+    fun setPersonalPinyin(entries: Map<String, Set<String>>) {
+        // Zero makes a word available to the lattice without adding any pick weight.
+        val unpicked = entries.mapValues { (_, words) -> words.associateWith { 0 } }
+        if (personalPinyin == unpicked) return
+        personalPinyin = unpicked
         revision++
         CjkDictionaries.invalidate()
     }
@@ -145,13 +147,11 @@ class CjkUserHistory(private val storageFile: File?) {
     @Synchronized
     fun userData(namespace: String): Lattice.UserData? {
         snapshots[namespace]?.let { (made, data) -> if (made == revision) return data }
-        val learned=picks[namespace]
-        val entries=if(namespace=="pinyin" && personalPinyin.isNotEmpty()) {
-            val merged=learned.orEmpty().mapValues { it.value.toMap() }.toMutableMap()
-            for((reading,words) in personalPinyin) {
-                val counts=merged[reading].orEmpty().toMutableMap()
-                for((word,count) in words) counts[word]=maxOf(counts[word] ?: 0,count)
-                merged[reading]=counts
+        val learned = picks[namespace]
+        val entries = if (namespace == "pinyin" && personalPinyin.isNotEmpty()) {
+            val merged = personalPinyin.toMutableMap()
+            for ((reading, counts) in learned.orEmpty()) {
+                merged[reading] = merged[reading]?.plus(counts) ?: counts
             }
             merged
         } else learned
@@ -205,8 +205,10 @@ class CjkUserHistory(private val storageFile: File?) {
     /** How many times [word] has been chosen for [reading]. */
     @Synchronized
     fun countFor(namespace: String, reading: String, word: String): Int =
-        maxOf(picks[namespace]?.get(reading)?.get(word) ?: 0,
-            if(namespace=="pinyin") personalPinyin[reading]?.get(word) ?: 0 else 0)
+        picks[namespace]?.get(reading)?.get(word) ?: 0
+
+    @Synchronized
+    internal fun personalPinyinWords(reading: String): Set<String> = personalPinyin[reading]?.keys.orEmpty()
 
     @Synchronized
     internal fun pickedWords(namespace: String, reading: String, limit: Int): List<String> =
@@ -310,7 +312,7 @@ class CjkUserHistory(private val storageFile: File?) {
 
     /** True when nothing has ever been learned for [namespace]. */
     @Synchronized
-    fun isEmptyFor(namespace: String): Boolean = picks[namespace].isNullOrEmpty() && (namespace!="pinyin" || personalPinyin.isEmpty())
+    fun isEmptyFor(namespace: String): Boolean = picks[namespace].isNullOrEmpty()
 
     @Synchronized
     fun clear() {

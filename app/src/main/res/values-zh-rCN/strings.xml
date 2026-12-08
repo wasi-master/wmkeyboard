@@ -14023,9 +14023,9 @@
     <string name="typing_stretch_row_title">拉伸</string>
     <string name="typing_strip_look_subtitle">文本大小、间距和颜色，位于“外观 › 工具栏”下</string>
     <string name="typing_strip_look_title">工具条外观</string>
-    <string name="typing_suggestion_emoji_count_info">候选栏中单词后可跟随的表情符号数量，范围为一到四个。默认为四个。虽然一个表情符号占用一个槽位，但无论此项设置如何，该槽位始终容纳一个表情符号。表情符号建议可在“表情符号”设置下开启或关闭。</string>
-    <string name="typing_suggestion_emoji_count_subtitle">单词后显示多少个表情符号</string>
-    <string name="typing_suggestion_emoji_count_title">建议的表情符号</string>
+    <string name="typing_suggestion_emoji_count_info">候选词后最多显示四个推荐表情。拼音候选栏空间不足时会自动减少显示数量。表情单独占用候选槽位时，该槽位显示一个表情。</string>
+    <string name="typing_suggestion_emoji_count_subtitle">限制候选词后显示的表情数量</string>
+    <string name="typing_suggestion_emoji_count_title">最大表情推荐数</string>
     <string name="typing_suggestion_emoji_slot_info">建议的 Emoji 通常显示在单词之后，最多四个，且不占用建议数量。开启此设置后，最佳 Emoji 将占据最后一个位置，单词建议数量会减少一个，从而确保建议栏显示的条目总数不超过设定的建议数量。Emoji 建议可在“Emoji”设置中开启或关闭。此设置默认关闭。</string>
     <string name="typing_suggestion_emoji_slot_subtitle">将建议的 Emoji 计入建议总数中</string>
     <string name="typing_suggestion_emoji_slot_title">表情符号占用一个位置</string>

@@ -84,7 +84,6 @@ internal object CjkNative {
 
     external fun contextOpen(dict: Long, ngrams: Long, text: String): Long
     external fun contextClose(handle: Long)
-    external fun contextPredictions(handle: Long, tail: String, fallback: Int, limit: Int): String
     external fun contextScores(handle: Long, tail: String, texts: String, scores: DoubleArray)
 
     external fun preparePinyinPronunciations(dict: Long, ngrams: Long)

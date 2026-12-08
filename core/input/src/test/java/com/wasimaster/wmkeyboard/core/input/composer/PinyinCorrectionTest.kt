@@ -16,12 +16,29 @@ class PinyinCorrectionTest {
             val substitution = checkNotNull(PinyinCorrection.tapRepairs("qomen", null, false, dictionary, CjkNgrams.EMPTY, null) { index, _, letter ->
                 if (index == 0 && letter == 'w') 3.5 else 20.0
             })
-            assertEquals(PinyinCorrection.TapRepair("\u6211\u4eec", "wo'men"), substitution.choices.first())
+            assertEquals("\u6211\u4eec", substitution.choices.first().text)
+            assertEquals("wo'men", substitution.choices.first().buffer)
+            assertTrue(substitution.choices.first().hasStrongEvidence)
             assertNull(substitution.automatic)
             val transposition = checkNotNull(PinyinCorrection.tapRepairs("zhognwen", null, false, dictionary, CjkNgrams.EMPTY, null) { _, _, _ -> 20.0 })
-            assertEquals(PinyinCorrection.TapRepair("\u4e2d\u6587", "zhong'wen"), transposition.choices.first())
+            assertEquals("\u4e2d\u6587", transposition.choices.first().text)
+            assertEquals("zhong'wen", transposition.choices.first().buffer)
             assertNull(transposition.automatic)
             assertEquals("zhong'wen", PinyinCorrection.tapSpellings("zhognwen", null, false) { _, _, _ -> 20.0 }.first().buffer)
+        } finally {
+            PinyinSyllables.valid = previous
+        }
+    }
+
+    @Test fun aBoundaryTapCanRepairTheLastSyllableOfATwoCharacterWord() {
+        val previous = PinyinSyllables.valid
+        try {
+            PinyinSyllables.valid = setOf("wo", "men")
+            val dictionary = ConversionDictionary.parse(sequenceOf("women\t我们\t1000"))
+            val repairs = PinyinCorrection.tapRepairs("womdn", null, false, dictionary, CjkNgrams.EMPTY, null) { index, _, letter ->
+                if (index == 3 && letter == 'e') 0.9 else 20.0
+            }
+            assertEquals("wo'men", repairs?.automatic?.buffer)
         } finally {
             PinyinSyllables.valid = previous
         }
@@ -65,8 +82,10 @@ class PinyinCorrectionTest {
             val model = CjkNgrams.parse(sequenceOf("管理\t1000", "系统\t2000", "管理\t系统\t80"))
             val damaged = "guamlixitong"
             val cost: (Int, String, Char) -> Double = { index, _, letter -> if (index == 3 && letter == 'n') 3.5 else 20.0 }
-            val repair = PinyinCorrection.tapRepairs(damaged, null, false, dict, model, null, cost)?.automatic
-            assertEquals(PinyinCorrection.TapRepair("管理系统", "guan'li'xi'tong"), repair)
+            val repair = checkNotNull(PinyinCorrection.tapRepairs(damaged, null, false, dict, model, null, cost)?.automatic)
+            assertEquals("管理系统", repair.text)
+            assertEquals("guan'li'xi'tong", repair.buffer)
+            assertTrue(repair.hasStrongEvidence)
             assertNull(PinyinCorrection.tapRepairs("guamlixiyong", null, false, dict, model, null) { index, _, letter ->
                 if (index == 8 && letter == 't') 3.5 else cost(index, "", letter)
             })
@@ -254,6 +273,8 @@ class PinyinCorrectionTest {
             val oddTail = PinyinCorrection.tapRepairs("inhcm", table, false, dict, CjkNgrams.EMPTY, null) { _, _, _ -> 20.0 }
             assertEquals("你好", oddTail?.choices?.firstOrNull()?.text)
             assertEquals("ni'hcm", oddTail?.choices?.firstOrNull()?.buffer)
+            assertTrue(checkNotNull(oddTail).choices.first().hasStrongEvidence)
+            assertFalse(oddTail.choices.first().complete)
             assertNull(oddTail?.automatic)
         } finally {
             PinyinSyllables.valid = previous

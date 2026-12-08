@@ -104,6 +104,37 @@ class PinyinRerankerTest {
     }
 
     @Test
+    fun contextCanPromoteARepairWithoutChangingDecoderIndices() {
+        CjkContext.fromField("我想喝")
+        val composer = PinyinComposer
+        val candidates = listOf("咖里")
+        val repair = PinyinCorrection.TapRepair("咖啡", "ka'fei", 1.5, 0.9, wholeWord = true)
+        val request = requireNotNull(PinyinReranker.request(
+            composer, "kali", candidates, repairs = listOf(repair),
+        ) { candidates[it] })
+        assertEquals(listOf("咖里", "咖啡"), request.texts)
+        assertFalse(PinyinReranker.accept(request, floatArrayOf(-3f, -2f)))
+        assertTrue(PinyinReranker.accept(request, floatArrayOf(-5f, -2f)))
+        assertEquals(repair, PinyinReranker.promotedRepair(request))
+        assertEquals(candidates, PinyinReranker.reorder(composer, "kali", candidates))
+        CjkContext.fromField("换个话题")
+        assertNull(PinyinReranker.promotedRepair(request))
+    }
+
+    @Test
+    fun repairsCannotDisplaceALearnedLeaderOrCommitAnUnfinishedReading() {
+        CjkContext.fromField("前文")
+        val candidates = listOf("管理")
+        val repair = PinyinCorrection.TapRepair("惯例", "guan'li", 2.0, 0.8, wholeWord = true)
+        assertNull(PinyinReranker.request(
+            PinyinComposer, "grli", candidates, keepLeader = true, repairs = listOf(repair),
+        ) { candidates[it] })
+        assertNull(PinyinReranker.request(
+            PinyinComposer, "grlim", candidates, repairs = listOf(repair.copy(complete = false)),
+        ) { candidates[it] })
+    }
+
+    @Test
     fun comparisonLimitCanReserveOneSlotForAnAlternateReading() {
         CjkContext.fromField("上文")
         val texts = (0..20).map { "词" + ('甲'.code + it).toChar() }

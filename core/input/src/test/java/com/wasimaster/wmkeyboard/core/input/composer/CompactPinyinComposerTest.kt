@@ -86,7 +86,7 @@ class CompactPinyinComposerTest {
         }
     }
 
-    @Test fun rememberedPhraseIsAvailableThroughCompactDoublePinyinAndPredictions() {
+    @Test fun rememberedPhraseIsAvailableOnlyAfterTypingItsReading() {
         CjkConfig.doublePinyin = DoublePinyinScheme.XIAOHE
         PinyinSyllables.valid = setOf("lan", "zhou", "zi")
         CjkDictionaries.pinyin = ConversionDictionary.parse(sequenceOf(
@@ -96,9 +96,12 @@ class CompactPinyinComposerTest {
         val buffer = taps("ljvzzi")
         CjkContext.fromField("岚舟子。岚", remember = true)
         assertTrue("岚舟子" in composer.candidates(buffer, 64))
-        assertTrue("舟子" in composer.predictions("岚", 6))
+        assertTrue(composer.predictions("岚", 6).isEmpty())
+        CjkDictionaries.pinyinNgrams = CjkNgrams.parse(sequenceOf("岚\t100", "风\t100", "岚\t风\t50"))
+        val predictions = composer.predictions("岚", 6)
+        assertTrue("风" in predictions)
         CjkContext.clear()
-        assertFalse("舟子" in composer.predictions("岚", 6))
+        assertEquals(predictions, composer.predictions("岚", 6))
     }
 
     @Test fun contextModelIncludesExactAlternateReadingsOnlyWhenEnabled() {
