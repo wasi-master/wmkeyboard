@@ -1597,6 +1597,7 @@
 		"toolai_strip_suggest_composing_delay_title": "0.6.5",
 		"toolai_strip_suggest_composing_timeout_title": "0.6.5",
 		"toolai_strip_suggest_composing_title": "0.6.5",
+		"toolai_strip_suggest_display_title": "0.6.9",
 		"toolai_strip_suggest_idle_title": "0.6.5",
 		"toolai_strip_suggest_languages_title": "0.6.8",
 		"toolai_strip_suggest_only_unsure_title": "0.6.8",

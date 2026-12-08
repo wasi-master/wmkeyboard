@@ -694,6 +694,7 @@ import com.wasimaster.wmkeyboard.core.aihistory.AiHistoryStore
 import com.wasimaster.wmkeyboard.core.settings.AiProvider
 import com.wasimaster.wmkeyboard.core.settings.AiProviders
 import com.wasimaster.wmkeyboard.core.settings.AiSettings
+import com.wasimaster.wmkeyboard.core.settings.AiSuggestDisplay
 import com.wasimaster.wmkeyboard.core.settings.aiRows
 import com.wasimaster.wmkeyboard.core.settings.through
 import com.wasimaster.wmkeyboard.core.tools.AiActionSpec
@@ -1079,7 +1080,10 @@ open class WMKeyboardService : InputMethodService() {
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     /** The bubble over the caret while a drag moves it (discussion #303). */
-    private val caretMagnifier = CaretMagnifierController(serviceScope)
+    private val caretMagnifier = CaretMagnifierController(serviceScope).also { magnifier ->
+        // A drag's end must not switch off the reports the faded AI text still follows.
+        magnifier.keepUpdates = { if (aiGhostWatching) aiGhostCursorFlags(immediate = true) else 0 }
+    }
 
     /** Per-frame jank logging, off unless `log.tag.WMJank` asks for it; see [JankMonitor]. */
     private val jankMonitor = JankMonitor("keyboard")
@@ -3084,6 +3088,34 @@ open class WMKeyboardService : InputMethodService() {
 
     /** The AI chip was held down: not offered again in this field. */
     private var aiSuggestSuppressed = false
+
+    /**
+     * The text before the caret when the continuation was offered (or last
+     * shortened by typing it), for [AiContinuation.remainder].
+     */
+    private var aiSuggestFrom = ""
+
+    /** Nothing follows the caret in the field, so faded text after it covers nothing. */
+    private var aiGhostAfterEmpty = false
+
+    /** Cursor reports are on for the faded continuation. */
+    private var aiGhostWatching = false
+
+    /** The field has said where its caret is since the faded text was asked for. */
+    private var aiGhostAnchorKnown = false
+
+    /** Gives the faded text a moment to find the caret before the chip shows instead. */
+    private var aiGhostAnchorWait: Job? = null
+
+    /** Cursor-report switches for the faded text, in the order they were asked for. */
+    private val aiGhostLane = Dispatchers.Default.limitedParallelism(1, "wmkb-ai-ghost")
+
+    /** The AI continuation drawn faded after the caret, in the keyboard's own window. */
+    private val aiGhost = AiGhostOverlay(this) { window?.window?.decorView?.requestLayout() }.also { ghost ->
+        ghost.onTap = { onAiSuggestTapped() }
+        ghost.onWord = { onAiSuggestWord() }
+        ghost.onHold = { onAiSuggestSuppressed() }
+    }
 
     /**
      * Re-reads the context once a spacebar caret scrub stops moving.
@@ -8692,6 +8724,8 @@ open class WMKeyboardService : InputMethodService() {
      */
     override fun onComputeInsets(outInsets: Insets) {
         super.onComputeInsets(outInsets)
+        // Floating, a panel, the voice bar or the shade can have come since the faded text went up.
+        recheckAiGhost()
         // The collapsed voice bar wins over floating mode because it is what
         // the screen actually shows — KeyboardScreen branches to it first.
         if (voiceBarShowing()) {
@@ -8781,6 +8815,20 @@ open class WMKeyboardService : InputMethodService() {
                     for (gap in splitGapRects) {
                         outInsets.touchableRegion.op(gap, android.graphics.Region.Op.DIFFERENCE)
                     }
+                }
+            }
+            // The faded AI continuation's own box over the app is the
+            // keyboard's, for its tap, swipe and hold; the rest of the band
+            // still reaches the app.
+            aiGhost.setBoardTop(outInsets.visibleTopInsets)
+            if (aiGhost.showing && outInsets.touchableInsets != Insets.TOUCHABLE_INSETS_FRAME) {
+                val decor = window?.window?.decorView
+                if (decor != null) {
+                    if (outInsets.touchableInsets != Insets.TOUCHABLE_INSETS_REGION) {
+                        outInsets.touchableInsets = Insets.TOUCHABLE_INSETS_REGION
+                        outInsets.touchableRegion.set(0, outInsets.visibleTopInsets, decor.width, decor.height)
+                    }
+                    aiGhost.touchRegion(outInsets.touchableRegion)
                 }
             }
             boardTopOnScreen()?.let {
@@ -33194,7 +33242,131 @@ open class WMKeyboardService : InputMethodService() {
         aiSuggestSeq++
         aiSuggestJob?.cancel()
         aiSuggestJob = null
-        if (_uiState.value.aiSuggest != null) _uiState.update { it.copy(aiSuggest = null) }
+        dropShownAiSuggest()
+    }
+
+    /** Takes the chip and the faded text down, leaving any request in flight alone. */
+    private fun dropShownAiSuggest() {
+        val state = _uiState.value
+        if (state.aiSuggest != null || state.aiSuggestInline) {
+            _uiState.update { it.copy(aiSuggest = null, aiSuggestInline = false) }
+        }
+        hideAiGhost()
+    }
+
+    /** Exactly what a tap would put after the caret now, or null with nothing offered. */
+    private fun currentAiInsert(): String? {
+        val text = _uiState.value.aiSuggest ?: return null
+        return AiContinuation.insertion(aiSuggestFrom, text, aiSuggestMidWord)
+    }
+
+    /**
+     * Whether faded text can be drawn over the app right now: docked, in the
+     * window that runs the screen's full height with its band above the board
+     * ours ([fitImeWindowHeight]), and nothing else on that band or over the keys.
+     */
+    private fun aiGhostPlaceable(state: KeyboardUiState): Boolean =
+        !imeWindowPlatformSized && !isFullscreenMode && !floatingNow() && !windowBlurring &&
+            state.settings.layoutBehavior.fullHeightWindow && !voiceBarShowing() &&
+            !handwritingFullScreen(state) && !state.resize && !privacyShade.showing &&
+            state.panel == PanelMode.NONE && isInputViewShown
+
+    /**
+     * Draws the offered continuation faded after the caret, where the display
+     * setting and the window allow it, and starts following the caret; takes
+     * it down otherwise. The strip's chip stands in while it can't be drawn.
+     */
+    private fun showAiGhost() {
+        val state = _uiState.value
+        val text = currentAiInsert()
+        val win = window?.window
+        val wanted = text != null && !aiSuggestConversion && aiGhostAfterEmpty &&
+            state.settings.ai.stripSuggestDisplay != AiSuggestDisplay.STRIP && aiGhostPlaceable(state)
+        if (!wanted || win == null || !aiGhost.attach(win)) {
+            hideAiGhost()
+            if (_uiState.value.aiSuggestInline) _uiState.update { it.copy(aiSuggestInline = false) }
+            return
+        }
+        val placement = aiGhost.setText(text)
+        if (aiGhostAnchorKnown) {
+            setAiSuggestInline(placement == AiGhostOverlay.Placement.SHOWN)
+        } else {
+            // Until the field says where its caret is, the chip waits: most
+            // editors answer within a frame, and a chip that flashes up and
+            // away again moves the words a thumb is going for.
+            setAiSuggestInline(true)
+            aiGhostAnchorWait?.cancel()
+            aiGhostAnchorWait = serviceScope.launch {
+                delay(AI_GHOST_ANCHOR_WAIT_MS)
+                if (!aiGhost.showing) setAiSuggestInline(false)
+            }
+        }
+        watchCursorForAiGhost(true)
+    }
+
+    private fun setAiSuggestInline(inline: Boolean) {
+        if (_uiState.value.aiSuggestInline != inline) _uiState.update { it.copy(aiSuggestInline = inline) }
+    }
+
+    private fun hideAiGhost() {
+        aiGhostAnchorWait?.cancel()
+        aiGhostAnchorWait = null
+        aiGhost.hide()
+        aiGhostAnchorKnown = false
+        watchCursorForAiGhost(false)
+    }
+
+    /** The cursor reports the faded text needs: where the caret is and, from Android 13, where the editor ends. */
+    private fun aiGhostCursorFlags(immediate: Boolean): Int {
+        var flags = InputConnection.CURSOR_UPDATE_MONITOR
+        if (immediate) flags = flags or InputConnection.CURSOR_UPDATE_IMMEDIATE
+        // Filtered, or an Android 13 editor also sends every character's box on each keystroke.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            flags = flags or InputConnection.CURSOR_UPDATE_FILTER_INSERTION_MARKER or
+                InputConnection.CURSOR_UPDATE_FILTER_EDITOR_BOUNDS
+        }
+        return flags
+    }
+
+    /** Switches the cursor reports for the faded text on or off; a trackpad or spacebar drag owns them while it runs. */
+    private fun watchCursorForAiGhost(on: Boolean) {
+        if (on == aiGhostWatching) return
+        aiGhostWatching = on
+        if (caretMagnifier.active) return
+        val ic = currentInputConnection ?: return
+        val flags = if (on) aiGhostCursorFlags(immediate = true) else 0
+        serviceScope.launch(aiGhostLane) { runCatching { ic.requestCursorUpdates(flags) } }
+    }
+
+    /** The field said where its caret is: the faded text follows it, or gives way to the chip. */
+    private fun onAiGhostAnchor(info: CursorAnchorInfo) {
+        if (!aiGhostWatching) return
+        val placement = aiGhost.place(ghostAnchorOf(info))
+        aiGhostAnchorKnown = true
+        aiGhostAnchorWait?.cancel()
+        aiGhostAnchorWait = null
+        setAiSuggestInline(placement == AiGhostOverlay.Placement.SHOWN)
+    }
+
+    /** The keyboard changed shape or opened something over the band: faded text that no longer fits goes. */
+    private fun recheckAiGhost() {
+        if (aiGhost.showing && !aiGhostPlaceable(_uiState.value)) {
+            hideAiGhost()
+            setAiSuggestInline(false)
+        }
+    }
+
+    /**
+     * The continuation still holds after the text moved to [now] (the user
+     * typed its first letters, or a swipe took a word): what is left of it,
+     * [rest], stays up with no new request.
+     */
+    private fun keepAiSuggest(now: String, rest: String) {
+        aiSuggestFrom = now
+        // [rest] is exactly what goes in after [now], space and all.
+        aiSuggestMidWord = true
+        _uiState.update { it.copy(aiSuggest = rest) }
+        showAiGhost()
     }
 
     /** The gate for the AI continuation, read from [state] as it is now. */
@@ -33231,15 +33403,47 @@ open class WMKeyboardService : InputMethodService() {
      * has ended and the typing has rested for [AiContinuation.IDLE_MS].
      */
     private fun scheduleAiSuggest() {
-        clearAiSuggest()
+        // An offered continuation may only have been typed into: it is kept
+        // while the text is still on its way, and checked below. A conversion
+        // stands for the reading and never shortens.
+        val heldInsert = currentAiInsert()?.takeIf { !aiSuggestConversion }
+        val heldFrom = aiSuggestFrom
+        if (heldInsert == null) {
+            clearAiSuggest()
+        } else {
+            aiSuggestSeq++
+            aiSuggestJob?.cancel()
+            aiSuggestJob = null
+        }
         val state = _uiState.value
         val ai = state.settings.ai
         val composingNow = composing.isNotEmpty()
         val wanted = if (composingNow) ai.stripSuggestComposing else ai.stripSuggestAfterWord
-        if (!wanted || !AiContinuation.allowed(aiSuggestField(state)) || state.panel != PanelMode.NONE) return
-        val ic = currentInputConnection ?: return
+        if (!wanted || !AiContinuation.allowed(aiSuggestField(state)) || state.panel != PanelMode.NONE) {
+            if (heldInsert != null) dropShownAiSuggest()
+            return
+        }
+        val ic = currentInputConnection ?: run {
+            if (heldInsert != null) dropShownAiSuggest()
+            return
+        }
         val seq = aiSuggestSeq
         aiSuggestJob = serviceScope.launch {
+            if (heldInsert != null) {
+                val now = withContext(Dispatchers.Default) {
+                    ic.getTextBeforeCursor(AiContinuation.ANCHOR_CHARS + heldInsert.length + AiContinuation.READ_SLACK, 0)
+                        ?.toString()
+                }
+                if (seq != aiSuggestSeq) return@launch
+                val rest = now?.takeIf { expectedSelStart == expectedSelEnd }
+                    ?.let { AiContinuation.remainder(heldFrom, heldInsert, it) }
+                if (now != null && rest != null) {
+                    keepAiSuggest(now, rest)
+                    return@launch
+                }
+                // The text went somewhere the continuation does not: a new one is asked for.
+                dropShownAiSuggest()
+            }
             delay(if (composingNow) ai.stripSuggestComposingDelayMs else ai.stripSuggestIdleMs)
             // Re-read after the pause: a panel, a password field or incognito
             // can have arrived without a keystroke to cancel this.
@@ -33285,10 +33489,17 @@ open class WMKeyboardService : InputMethodService() {
                     requestAiContinuation(context.orEmpty(), settings, seq, composingNow, midWord, reading)
                 }.getOrNull()
             } ?: return@launch
+            // Faded text after the caret would cover whatever already follows it.
+            val afterEmpty = withContext(Dispatchers.Default) {
+                ic.getTextAfterCursor(1, 0)?.isEmpty() == true
+            }
             if (seq != aiSuggestSeq || !AiContinuation.allowed(aiSuggestField(_uiState.value))) return@launch
             aiSuggestMidWord = midWord
             aiSuggestConversion = conversion
+            aiSuggestFrom = before
+            aiGhostAfterEmpty = afterEmpty
             _uiState.update { it.copy(aiSuggest = answer) }
+            showAiGhost()
         }
     }
 
@@ -33448,6 +33659,52 @@ open class WMKeyboardService : InputMethodService() {
                 octopus = emptyMap(),
             )
         }
+        refreshSuggestions()
+    }
+
+    /**
+     * A swipe along the faded text or the chip: only the continuation's next
+     * word goes in, and the rest stays offered after it, with no new request.
+     * The last word is a tap, learned as one.
+     */
+    fun onAiSuggestWord() {
+        val insert = currentAiInsert() ?: return
+        if (aiSuggestConversion) {
+            onAiSuggestTapped()
+            return
+        }
+        val word = AiContinuation.firstWord(insert)
+        val rest = insert.substring(word.length)
+        if (rest.isBlank()) {
+            onAiSuggestTapped()
+            return
+        }
+        val ic = currentInputConnection ?: return
+        stopVoiceForManualInput()
+        vibrate()
+        // Nothing in flight may answer for the text this changes.
+        aiSuggestSeq++
+        aiSuggestJob?.cancel()
+        aiSuggestJob = null
+        ic.beginBatchEdit()
+        commitComposing(ic, autocorrect = false)
+        ic.commitText(word, 1)
+        ic.endBatchEdit()
+        revision = null
+        composing = StringBuilder()
+        lastGestureWord = null
+        aiSuggestFrom += word
+        aiSuggestMidWord = true
+        _uiState.update {
+            it.copy(
+                aiSuggest = rest,
+                composingPreview = "",
+                suggestions = emptyList(), emojiSuggestions = emptyList(),
+                octopus = emptyMap(),
+            )
+        }
+        showAiGhost()
+        // The strip asks again for the new caret, and finds the rest of this still holds.
         refreshSuggestions()
     }
 
@@ -59323,6 +59580,7 @@ open class WMKeyboardService : InputMethodService() {
             aiSuggest = com.wasimaster.wmkeyboard.ime.ui.AiSuggestCallbacks(
                 onTap = ::onAiSuggestTapped,
                 onHold = ::onAiSuggestSuppressed,
+                onWord = ::onAiSuggestWord,
                 onLoadModels = ::onAiLoadModels,
                 onPickModelName = ::onAiPickModelName,
                 onPickTranslateTo = ::onAiPickTranslateTo,
@@ -62486,6 +62744,7 @@ open class WMKeyboardService : InputMethodService() {
     override fun onUpdateCursorAnchorInfo(cursorAnchorInfo: CursorAnchorInfo) {
         super.onUpdateCursorAnchorInfo(cursorAnchorInfo)
         caretMagnifier.onCursorAnchor(cursorAnchorInfo)
+        onAiGhostAnchor(cursorAnchorInfo)
     }
 
     /**
@@ -74039,6 +74298,9 @@ open class WMKeyboardService : InputMethodService() {
         /** How far back [learnAiContinuation] reads for the word it ends on:
          * longer than any word, plus a closing mark or two. */
         private const val AI_LEARN_WINDOW = 64
+
+        /** How long faded AI text waits for the field to say where its caret is before the chip shows instead. */
+        private const val AI_GHOST_ANCHOR_WAIT_MS = 400L
 
         /** How far back a double-space full stop reads for the word it follows ([periodSlipWord]). */
         private const val PERIOD_SLIP_LOOKBACK = 32

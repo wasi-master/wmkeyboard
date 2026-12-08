@@ -4484,6 +4484,12 @@ data class KeyboardUiState(
      * setting off, in a field it may not read, or while nothing came back.
      */
     val aiSuggest: String? = null,
+    /**
+     * [aiSuggest] is drawn faded after the caret, whole, so the strip's chip
+     * can stay away where the display setting says inline. Also true for the
+     * moment the faded text waits for the field to say where its caret is.
+     */
+    val aiSuggestInline: Boolean = false,
     /** What the AI provider in use says it offers, once asked from the panel (#1038). */
     val aiModelList: List<String> = emptyList(),
     /** Stickers of the user's own that the text before the cursor asks for (#329). */

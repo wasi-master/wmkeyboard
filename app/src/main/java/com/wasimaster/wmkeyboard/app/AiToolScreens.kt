@@ -14,6 +14,7 @@ import com.wasimaster.wmkeyboard.app.assistant.SettingsAssistantGate
 import com.wasimaster.wmkeyboard.core.settings.AI_STRIP_SUGGEST_CHARS_MAX
 import com.wasimaster.wmkeyboard.core.settings.AI_STRIP_SUGGEST_CHARS_MIN
 import com.wasimaster.wmkeyboard.core.settings.AiStripComposingDelayRange
+import com.wasimaster.wmkeyboard.core.settings.AiSuggestDisplay
 import com.wasimaster.wmkeyboard.core.settings.AiStripIdleRange
 import com.wasimaster.wmkeyboard.core.settings.AiStripTemperatures
 import com.wasimaster.wmkeyboard.core.settings.AiStripTimeoutRange
@@ -397,6 +398,20 @@ internal fun AiToolSettings(
                 default = SettingsDefaults.ai.stripSuggest,
                 info = stringResource(R.string.toolai_strip_suggest_info),
             ) { scope.launch { repository.setAiStripSuggest(it) } }
+        }
+        item(visible = stripSuggest, level = SettingLevel.STANDARD) {
+            ChoiceSetting(
+                title = R.string.toolai_strip_suggest_display_title,
+                subtitle = stringResource(R.string.toolai_strip_suggest_display_subtitle),
+                options = listOf(
+                    AiSuggestDisplay.INLINE to stringResource(R.string.toolai_strip_suggest_display_inline),
+                    AiSuggestDisplay.STRIP to stringResource(R.string.toolai_strip_suggest_display_strip),
+                    AiSuggestDisplay.BOTH to stringResource(R.string.toolai_strip_suggest_display_both),
+                ),
+                selected = settings.watch { it.ai.stripSuggestDisplay },
+                default = SettingsDefaults.ai.stripSuggestDisplay,
+                info = stringResource(R.string.toolai_strip_suggest_display_info),
+            ) { scope.launch { repository.setAiStripSuggestDisplay(it) } }
         }
         item(visible = stripSuggest, level = SettingLevel.STANDARD) {
             ToggleSetting(

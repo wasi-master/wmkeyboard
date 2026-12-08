@@ -188,7 +188,13 @@
     <string name="toolai_strip_suggest_subtitle_cloud">Suggests how to continue your text, beside the word suggestions. When you pause after a word, the app sends the last %1$s characters before the cursor to the selected provider.</string>
     <string name="toolai_strip_suggest_subtitle_word">Suggests how to continue your text, beside the word suggestions. When you pause after a word, the app sends only that word to the selected provider.</string>
     <string name="toolai_strip_suggest_subtitle_on_device">Suggests how to continue your text, beside the word suggestions. The on-device model makes the suggestion, so your text stays on your device.</string>
-    <string name="toolai_strip_suggest_info">The app never asks in a password field, in a field that turns off suggestions, or in incognito. Each pause after a word is one request, and a new key press cancels it. Tap the suggestion to insert it. Hold it to hide AI suggestions until you go to a different field.</string>
+    <string name="toolai_strip_suggest_info">The app never asks in a password field, in a field that turns off suggestions, or in incognito. Each pause after a word is one request, and a new key press cancels it. Tap the suggestion to insert it, or swipe along it to insert one word at a time. Hold it to hide AI suggestions until you go to a different field.</string>
+    <string name="toolai_strip_suggest_display_title">Show suggestions</string>
+    <string name="toolai_strip_suggest_display_subtitle">Faded in the text field after the cursor, in the suggestion strip, or both</string>
+    <string name="toolai_strip_suggest_display_inline">In the text field</string>
+    <string name="toolai_strip_suggest_display_strip">In the suggestion strip</string>
+    <string name="toolai_strip_suggest_display_both">Both</string>
+    <string name="toolai_strip_suggest_display_info">In the text field, the suggestion appears as faded text right after what you typed. Tap it to insert it, or swipe along it to insert one word at a time. Typing its first letters yourself keeps the rest without a new request. Where faded text can\'t be shown, such as with a floating keyboard, a glass theme, or text after the cursor, or when it doesn\'t fit, the suggestion appears in the strip instead. The default is in the text field.</string>
     <string name="toolai_strip_suggest_word_only_title">Send only the last word</string>
     <string name="toolai_strip_suggest_word_only_subtitle">Sends less of your text. The suggestions are less accurate.</string>
     <string name="toolai_strip_suggest_word_only_info">Each request sends only the last word you typed, not the sentence before it. This sends less of your text to the provider. The model knows less about what you are writing, so its suggestions are less accurate.</string>

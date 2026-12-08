@@ -595,7 +595,21 @@ Nothing goes to a server until the model calls one of its tools, or you press Co
 
 <SettingsPath path="Tools / AI writing tools" />
 
-Off by default. Turn on **AI suggestions** and the provider you set up here offers one short continuation of what you're typing, as a chip in front of the word suggestions. The chip carries a sparkle and an accent outline, so it never passes for a dictionary word. The word suggestions stay where they are, and a [smart chip](/smart/chips/) still wins the strip when one comes up.
+Off by default. Turn on **AI suggestions** and the provider you set up here offers one short continuation of what you're typing. The chip carries a sparkle and an accent outline, so it never passes for a dictionary word. The word suggestions stay where they are, and a [smart chip](/smart/chips/) still wins the strip when one comes up.
+
+### Faded text in the field
+
+Since 0.6.9 the continuation appears by default as faded grey text right after what you typed, in the text field itself, the way a mail app's own suggestions look. The keyboard draws it in its own window, at the place and roughly the size the field reports for its cursor, so it needs no extra permission and goes away with the keyboard.
+
+A tap on the faded text inserts all of it. A swipe along it, in the direction you read, inserts the next word only and leaves the rest offered after it; a longer swipe takes one more word for each further step. Holding it hides AI suggestions until you move to a different field.
+
+You can also just keep typing. If your letters match the start of the suggestion, the rest stays, shorter, and no new request goes out. Backspacing towards where it started brings the longer rest back. A letter it didn't suggest drops it, and a new request goes after the next pause.
+
+Only the faded text's own box answers a touch. A tap anywhere else in the app above the keyboard reaches the app as usual.
+
+The faded text shows only where it can't cover anything: on a docked keyboard, with the cursor at the end of the field and nothing selected. With a floating keyboard, a glass theme, the privacy shade, a panel open, or text after the cursor, the suggestion goes to the strip as a chip instead. It also goes there when the field doesn't say where its cursor is within 0.4 seconds, or when the suggestion is too long for the room left on the line. The faded text is always one line, cut short with an ellipsis, and the chip then shows it whole.
+
+**Show suggestions** picks where it goes: **In the text field** (the default, with the strip as the fallback above), **In the suggestion strip** (the chip only, as before 0.6.9), or **Both**. The chip takes the same tap, swipe and hold as the faded text.
 
 A request goes only after a word ends (a space or a punctuation mark) and you stop typing for about 0.6 seconds. In Chinese and Japanese, which put no space between words, a committed Han or kana character counts as a word end too, so the chip can follow 你好 with nothing typed after it. On a pinyin, kana or other conversion layout it waits until the reading is committed and the candidates have left the strip. Any key you press cancels it. The answer has 1.5 seconds to arrive; after that the chip doesn't appear and nothing tells you, since a late suggestion is for text you've already moved past. A model on your phone gets at least 8 seconds, since loading it and reading your text take longer than that on a phone; a key pressed meanwhile still cancels it. The chip shows an answer only if it is one line of at most 48 characters that doesn't just repeat your text.
 

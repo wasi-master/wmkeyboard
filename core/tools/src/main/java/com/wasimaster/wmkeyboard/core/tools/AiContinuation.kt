@@ -361,4 +361,71 @@ object AiContinuation {
             (first.isLetterOrDigit() || first == '(' || first == '"' || first == '“')
         return if (needsSpace) " $continuation" else continuation
     }
+
+    /**
+     * How much of the text in front of the caret, at the time a continuation
+     * was offered, [remainder] matches on. Enough to tell this field's text
+     * from another place in it, short enough to survive the field's own edits
+     * further back.
+     */
+    const val ANCHOR_CHARS = 32
+
+    /**
+     * What is left of an offered continuation after the user typed some of it
+     * themselves, as Coreply keeps its suggestion: the faded text shrinks as
+     * the letters it showed are typed, with no new request. [from] is the text
+     * before the caret when [inserted] was offered, and [inserted] exactly the
+     * characters a tap would have put after it (see [insertion]). [now] is the
+     * text before the caret now.
+     *
+     * The rest of [inserted] when [now] is [from] followed by a start of it,
+     * case aside: backspacing back towards [from] finds the longer rest again.
+     * Null when the text went somewhere [inserted] does not, or all of it has
+     * been typed.
+     */
+    fun remainder(from: String, inserted: String, now: String): String? {
+        if (inserted.isEmpty()) return null
+        val anchor = from.takeLast(ANCHOR_CHARS)
+        for (typed in inserted.length - 1 downTo 0) {
+            val piece = inserted.substring(0, typed)
+            if (!now.endsWith(piece, ignoreCase = true)) continue
+            val head = now.substring(0, now.length - piece.length)
+            if (head.endsWith(anchor)) return inserted.substring(typed).takeIf { rest -> rest.any { !it.isWhitespace() } }
+        }
+        return null
+    }
+
+    /**
+     * The next word of [inserted], for a swipe that takes one word at a time:
+     * any space in front of it, the word, and punctuation stuck to its end.
+     * In a script that puts no spaces between words, one word as a word
+     * breaker finds it. Never empty unless [inserted] is.
+     */
+    fun firstWord(inserted: String): String {
+        val start = inserted.indexOfFirst { !it.isWhitespace() }
+        if (start < 0) return inserted
+        if (isSpacelessScript(inserted.codePointAt(start))) {
+            val words = java.text.BreakIterator.getWordInstance()
+            words.setText(inserted)
+            val end = words.following(start)
+            return inserted.substring(0, if (end == java.text.BreakIterator.DONE) inserted.length else end)
+        }
+        val end = (start until inserted.length).firstOrNull { inserted[it].isWhitespace() } ?: inserted.length
+        return inserted.substring(0, end)
+    }
+
+    /**
+     * A font size for faded text drawn beside the field's own, in px, from
+     * the height of the field's caret line ([top] to [bottom], px). A line is
+     * about 1.17 times its text size with the platform's fonts; the result is
+     * kept between [minPx] and [maxPx] so an odd report draws neither a speck
+     * nor a headline.
+     */
+    fun ghostTextSizePx(top: Float, bottom: Float, minPx: Float, maxPx: Float): Float {
+        val line = bottom - top
+        if (line.isNaN() || line <= 0f) return minPx
+        return (line / LINE_PER_TEXT_SIZE).coerceIn(minPx, maxPx)
+    }
+
+    private const val LINE_PER_TEXT_SIZE = 1.17f
 }

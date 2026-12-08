@@ -296,6 +296,12 @@ internal class CaretMagnifierController(
 
     /** Off, no anchor is asked for and the bubble stays above the keyboard, where it goes without one (#1038). */
     var followsText = true
+
+    /**
+     * The cursor-report flags to leave on when the drag ends, rather than
+     * none: the faded AI continuation follows the caret with the same reports.
+     */
+    var keepUpdates: () -> Int = { 0 }
     private var selStart = -1
     private var selEnd = -1
     // The offset of the end that is moving: the caret the bubble centres on.
@@ -371,7 +377,8 @@ internal class CaretMagnifierController(
         connection = null
         anchor = null
         _state.value = null
-        if (ic != null) scope.launch(io) { runCatching { ic.requestCursorUpdates(0) } }
+        val keep = keepUpdates()
+        if (ic != null) scope.launch(io) { runCatching { ic.requestCursorUpdates(keep) } }
     }
 
     /**

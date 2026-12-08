@@ -198,4 +198,67 @@ class AiContinuationTest {
         assertEquals("tomorrow", AiContinuation.insertion("see you ", "tomorrow"))
         assertEquals(", then", AiContinuation.insertion("see you", ", then"))
     }
+
+    @Test
+    fun typingTheSuggestionsOwnLettersShortensIt() {
+        val from = "Are we still on for"
+        val inserted = " dinner tonight?"
+        assertEquals(" dinner tonight?", AiContinuation.remainder(from, inserted, from))
+        assertEquals("dinner tonight?", AiContinuation.remainder(from, inserted, "$from "))
+        assertEquals("ner tonight?", AiContinuation.remainder(from, inserted, "$from din"))
+        // Case is the user's: a capital typed over a small letter still matches.
+        assertEquals("ner tonight?", AiContinuation.remainder(from, inserted, "$from DIN"))
+    }
+
+    @Test
+    fun backspaceFindsTheLongerRestAgain() {
+        val from = "See you"
+        val inserted = " at the station"
+        assertEquals("he station", AiContinuation.remainder(from, inserted, "See you at t"))
+        assertEquals("t the station", AiContinuation.remainder(from, inserted, "See you a"))
+    }
+
+    @Test
+    fun aDifferentLetterOrAllOfItEndsTheSuggestion() {
+        val from = "See you"
+        val inserted = " at the station"
+        assertNull(AiContinuation.remainder(from, inserted, "See you in"))
+        assertNull(AiContinuation.remainder(from, inserted, "See you at the station"))
+        assertNull(AiContinuation.remainder(from, inserted, "See yo"))
+        // Only spaces left is nothing left.
+        assertNull(AiContinuation.remainder("a", "b ", "ab"))
+    }
+
+    @Test
+    fun theAnchorIsOnlyTheTextJustBeforeTheCaret() {
+        val long = "x".repeat(200) + " see you"
+        // The field's start scrolled out of what was read: the tail still matches.
+        assertEquals("tomorrow", AiContinuation.remainder(long, " tomorrow", long.takeLast(60) + " "))
+    }
+
+    @Test
+    fun aSwipeTakesOneWordWithItsSpaceAndPunctuation() {
+        assertEquals(" dinner", AiContinuation.firstWord(" dinner tonight?"))
+        assertEquals("tonight?", AiContinuation.firstWord("tonight?"))
+        assertEquals("ner", AiContinuation.firstWord("ner tonight"))
+        assertEquals("  ", AiContinuation.firstWord("  "))
+        assertEquals("", AiContinuation.firstWord(""))
+    }
+
+    @Test
+    fun aSwipeInASpacelessScriptTakesWhatTheWordBreakerFinds() {
+        // How far one word reaches is the breaker's call (ICU's dictionary on
+        // the phone, the JDK's rules here); it is always a start of the text.
+        val word = AiContinuation.firstWord("明天见面吧")
+        assertTrue(word.isNotEmpty())
+        assertTrue("明天见面吧".startsWith(word))
+    }
+
+    @Test
+    fun ghostTextSizeFollowsTheCaretLine() {
+        assertEquals(40f, AiContinuation.ghostTextSizePx(100f, 146.8f, 20f, 80f), 0.5f)
+        assertEquals(20f, AiContinuation.ghostTextSizePx(0f, 5f, 20f, 80f), 0f)
+        assertEquals(80f, AiContinuation.ghostTextSizePx(0f, 500f, 20f, 80f), 0f)
+        assertEquals(20f, AiContinuation.ghostTextSizePx(Float.NaN, 5f, 20f, 80f), 0f)
+    }
 }

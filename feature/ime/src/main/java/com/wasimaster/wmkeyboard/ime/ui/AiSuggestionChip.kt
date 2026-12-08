@@ -6,6 +6,7 @@ import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -18,14 +19,19 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.AutoAwesome
@@ -39,6 +45,8 @@ data class AiSuggestCallbacks(
     val onTap: () -> Unit = {},
     /** The face held: the chip goes, and stays gone in this field. */
     val onHold: () -> Unit = {},
+    /** A swipe along the face, or along the faded text in the field: the next word only. */
+    val onWord: () -> Unit = {},
     /** The AI panel's model name pressed: ask the provider what it offers. */
     val onLoadModels: () -> Unit = {},
     /** One of those picked: the provider in use answers with it from now on. */
@@ -73,10 +81,14 @@ internal fun AiSuggestionChip(
     reduceMotion: Boolean,
     onAccept: () -> Unit,
     onSuppress: () -> Unit,
+    onWord: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val kb = LocalKbTheme.current
     val feedback = LocalKeyPressFeedback.current
+    val latestWord = rememberUpdatedState(onWord)
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val wordStep = with(LocalDensity.current) { WORD_STEP.toPx() }
     // Scale-in on arrival only; a new continuation replaces the text in place.
     val appear = remember { Animatable(if (reduceMotion) 1f else 0.92f) }
     LaunchedEffect(Unit) {
@@ -97,6 +109,28 @@ internal fun AiSuggestionChip(
             .clip(shape)
             .background(tint.copy(alpha = if (kb.dark) 0.14f else 0.07f))
             .border(1.dp, tint.copy(alpha = 0.45f), shape)
+            // A swipe in the reading direction takes one word, and one more
+            // for every further step; a tap still takes everything. Before
+            // the click handler, so a swipe is never also a tap.
+            .pointerInput(rtl, wordStep) {
+                var along = 0f
+                var taken = 0
+                detectHorizontalDragGestures(
+                    onDragStart = {
+                        along = 0f
+                        taken = 0
+                    },
+                    onHorizontalDrag = { change, amount ->
+                        along += if (rtl) -amount else amount
+                        val words = if (along > 0f) 1 + (along / wordStep).toInt() else 0
+                        if (words > taken) change.consume()
+                        while (taken < words) {
+                            taken++
+                            latestWord.value()
+                        }
+                    },
+                )
+            }
             .combinedClickable(
                 onClick = {
                     feedback()
@@ -123,3 +157,6 @@ internal fun AiSuggestionChip(
         )
     }
 }
+
+/** Further swipe along the chip that takes one more word. */
+private val WORD_STEP = 40.dp

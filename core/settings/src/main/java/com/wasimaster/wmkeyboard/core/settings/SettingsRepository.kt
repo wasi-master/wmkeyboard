@@ -805,6 +805,15 @@ enum class FloatingHandlePosition { TOP, BOTTOM }
 enum class FloatingDockPress { TAP, TAP_TWICE, HOLD }
 
 /**
+ * Where the AI continuation ([AiSettings.stripSuggest]) shows. [INLINE] draws
+ * it faded in the field after the caret and falls back to the strip's chip
+ * where it can't be drawn there (a floating keyboard, a field with text after
+ * the caret) or got cut short; [STRIP] is the chip only; [BOTH] always both.
+ * Stored by name.
+ */
+enum class AiSuggestDisplay { INLINE, STRIP, BOTH }
+
+/**
  * How a split keyboard's halves are set apart from each other (#1607). Both
  * at 100%, and not [floatApart], is the split keyboard as it always was: two
  * halves of one width in one piece.
@@ -6498,6 +6507,17 @@ data class AiSettings(
      * going for (#1087).
      */
     val stripSuggestAfterWords: Boolean = false,
+    /**
+     * Where [stripSuggest]'s continuation shows: faded in the field after the
+     * caret, in the strip's chip, or both. See [AiSuggestDisplay].
+     */
+    val stripSuggestDisplay: AiSuggestDisplay = AiSuggestDisplay.INLINE,
+    /**
+     * [stripSuggest] sends the conversation on screen with the draft, read
+     * through the screen-reading accessibility service. Off unless asked
+     * for, and only in builds that have that service.
+     */
+    val stripSuggestChat: Boolean = false,
     /** How long the typing rests after a word ends before a request goes, in ms. */
     val stripSuggestIdleMs: Long = 600L,
     /** The same while composing: a reading changes every 200 or 300 ms. */
@@ -15906,6 +15926,8 @@ class SettingsRepository(private val context: Context) {
         private val AI_STRIP_SUGGEST_COMPOSING = booleanPreferencesKey("ai_strip_suggest_composing")
         private val AI_STRIP_SUGGEST_AFTER_WORD = booleanPreferencesKey("ai_strip_suggest_after_word")
         private val AI_STRIP_SUGGEST_AFTER_WORDS = booleanPreferencesKey("ai_strip_suggest_after_words")
+        private val AI_STRIP_SUGGEST_DISPLAY = stringPreferencesKey("ai_strip_suggest_display")
+        private val AI_STRIP_SUGGEST_CHAT = booleanPreferencesKey("ai_strip_suggest_chat")
         private val AI_STRIP_SUGGEST_IDLE = longPreferencesKey("ai_strip_suggest_idle")
         private val AI_STRIP_SUGGEST_COMPOSING_DELAY = longPreferencesKey("ai_strip_suggest_composing_delay")
         private val AI_STRIP_SUGGEST_TIMEOUT = longPreferencesKey("ai_strip_suggest_timeout")
@@ -19028,6 +19050,10 @@ class SettingsRepository(private val context: Context) {
             stripSuggestComposing = p[AI_STRIP_SUGGEST_COMPOSING] ?: defaults.ai.stripSuggestComposing,
             stripSuggestAfterWord = p[AI_STRIP_SUGGEST_AFTER_WORD] ?: defaults.ai.stripSuggestAfterWord,
             stripSuggestAfterWords = p[AI_STRIP_SUGGEST_AFTER_WORDS] ?: defaults.ai.stripSuggestAfterWords,
+            stripSuggestDisplay = p[AI_STRIP_SUGGEST_DISPLAY]
+                ?.let { runCatching { AiSuggestDisplay.valueOf(it) }.getOrNull() }
+                ?: defaults.ai.stripSuggestDisplay,
+            stripSuggestChat = p[AI_STRIP_SUGGEST_CHAT] ?: defaults.ai.stripSuggestChat,
             stripSuggestIdleMs = p[AI_STRIP_SUGGEST_IDLE]?.coerceIn(AiStripIdleRange)
                 ?: defaults.ai.stripSuggestIdleMs,
             stripSuggestComposingDelayMs = p[AI_STRIP_SUGGEST_COMPOSING_DELAY]?.coerceIn(AiStripComposingDelayRange)
@@ -26433,6 +26459,12 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setAiStripSuggestAfterWords(value: Boolean) =
         editPrefs { it[AI_STRIP_SUGGEST_AFTER_WORDS] = value }
+
+    suspend fun setAiStripSuggestDisplay(value: AiSuggestDisplay) =
+        editPrefs { it[AI_STRIP_SUGGEST_DISPLAY] = value.name }
+
+    suspend fun setAiStripSuggestChat(value: Boolean) =
+        editPrefs { it[AI_STRIP_SUGGEST_CHAT] = value }
 
     suspend fun setAiStripSuggestIdle(value: Long) =
         editPrefs { it[AI_STRIP_SUGGEST_IDLE] = value.coerceIn(AiStripIdleRange) }

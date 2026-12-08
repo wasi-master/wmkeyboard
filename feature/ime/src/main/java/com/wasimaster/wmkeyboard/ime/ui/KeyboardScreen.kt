@@ -223,6 +223,7 @@ import androidx.compose.ui.node.ModifierNodeElement
 import androidx.compose.ui.platform.LocalConfiguration
 import com.wasimaster.wmkeyboard.core.prediction.GlideSandboxPolicy
 import com.wasimaster.wmkeyboard.core.settings.ScreenVariant
+import com.wasimaster.wmkeyboard.core.settings.AiSuggestDisplay
 import com.wasimaster.wmkeyboard.core.settings.PlainSuggestionTextScale
 import com.wasimaster.wmkeyboard.core.settings.ToolbarHeightRange
 import com.wasimaster.wmkeyboard.core.settings.holdSymbolList
@@ -5392,7 +5393,12 @@ private fun TopBar(
                     }
                     // The AI continuation sits in front of the words, never in
                     // place of them: it cost a request and may be wrong.
-                    val aiSuggest = state.aiSuggest
+                    // Drawn faded in the field instead, where the display setting says
+                    // inline and it fit there whole.
+                    val aiSuggest = state.aiSuggest?.trimStart()?.takeUnless {
+                        it.isEmpty() || state.aiSuggestInline &&
+                            state.settings.ai.stripSuggestDisplay == AiSuggestDisplay.INLINE
+                    }
                     // Or after them, kept in view at the end of the row with the
                     // words scrolling in what is left (#1087). With the chips at
                     // the far end it is one of them, so this stays out of the way.
@@ -5406,6 +5412,7 @@ private fun TopBar(
                                 reduceMotion = state.settings.reduceMotion,
                                 onAccept = actions.onTap,
                                 onSuppress = actions.onHold,
+                                onWord = actions.onWord,
                                 modifier = Modifier.padding(start = 4.dp),
                             )
                         }
