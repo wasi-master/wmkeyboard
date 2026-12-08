@@ -293,6 +293,8 @@ Since 0.6.8 a hold can take letters first. **Letters before words** (0&nbsp;ms b
 
 Word clearing gets its own speed, **Word delete interval** (140&nbsp;ms by default, adjustable 60–500&nbsp;ms), which only appears while the setting is on. It is deliberately slower than **Delete repeat interval**: at the letter speed of 50&nbsp;ms a held key would empty a paragraph before you could lift your finger.
 
+**Speed up a held delete** (off by default, 2× to 5×, under Key press / Timing) makes a long hold faster than a short one. The hold starts at its usual interval, letters or words, and gets steadily faster over its first two seconds until it repeats that many times as often. A quick hold to fix a typo is hardly touched, and a long one clears a page much sooner. A delete-line arm keeps its own pace.
+
 The words come off exactly as a swipe step takes them, so the whitespace next to the cursor goes with the word beyond it, and a run of punctuation counts as a word of its own. Holding still stops on its own once there is nothing left to delete.
 
 ## Deleting forward with ⌦
@@ -571,6 +573,7 @@ A printable table of every gesture on one page lives at [Gesture cheat sheet](/r
 | Holding delete clears words | Off |
 | Letters before words | 0&nbsp;ms (0–5000&nbsp;ms) |
 | Word delete interval | 140&nbsp;ms (60–500&nbsp;ms) |
+| Speed up a held delete | Off (2×–5×) |
 | Volume keys move the cursor | Off |
 | Release the keys while audio plays | On |
 | Multi-finger swipes | On |

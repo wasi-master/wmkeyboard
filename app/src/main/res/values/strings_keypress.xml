@@ -246,6 +246,12 @@
 
     <string name="keypress_word_delete_repeat_title">Word delete interval</string>
     <string name="keypress_word_delete_repeat_subtitle">How fast a held delete key clears words</string>
+    <string name="keypress_delete_speed_up_title">Speed up a held delete</string>
+    <string name="keypress_delete_speed_up_subtitle">A held delete key goes faster the longer you hold it</string>
+    <string name="keypress_delete_speed_up_info">With a speed set, a held delete key starts at its normal interval and gets faster over the first two seconds of the hold, until it repeats this many times as often. That goes for letters and for whole words. A short hold to fix a typo is hardly changed. It is off by default, so the pace stays the same however long you hold.</string>
+    <string name="keypress_delete_speed_up_off">Off</string>
+    <!-- %1$d is how many times faster, for example 3. The × is the multiplication sign. -->
+    <string name="keypress_delete_speed_up_value">%1$d×</string>
     <string name="keypress_word_delete_repeat_info">While you hold delete and it clears words, it takes one word at this interval. It is slower than the letter interval above on purpose, because one word is a much bigger step. Lower values clear faster.</string>
 
     <string name="keypress_space_repeat_title">Space repeat interval</string>

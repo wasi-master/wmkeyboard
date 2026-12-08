@@ -19,6 +19,7 @@ import androidx.compose.material.icons.Icons
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Check
 import com.wasimaster.wmkeyboard.core.addons.AddonType
 import com.wasimaster.wmkeyboard.core.settings.AlternateGroup
+import com.wasimaster.wmkeyboard.core.settings.DeleteSpeedUpRange
 import com.wasimaster.wmkeyboard.core.settings.KeyPreviewRadiusRange
 import com.wasimaster.wmkeyboard.core.settings.KeyPreviewWidthScaleRange
 import com.wasimaster.wmkeyboard.core.settings.PopTextCopiesRange
@@ -1380,6 +1381,21 @@ internal fun KeyPressTimingSettings(
                 info = stringResource(R.string.keypress_word_delete_repeat_info),
                 default = SettingsDefaults.keyRepeat.wordDeleteMs.toFloat(),
             ) { scope.launch { repository.setWordDeleteRepeatIntervalMs(it.toInt()) } }
+        }
+        // Letters and words both speed up, so the row shows whatever the hold takes (#1756).
+        item(level = SettingLevel.ADVANCED) {
+            val times = stringResource(R.string.keypress_delete_speed_up_value)
+            val off = stringResource(R.string.keypress_delete_speed_up_off)
+            SliderSetting(
+                R.string.keypress_delete_speed_up_title,
+                subtitle = stringResource(R.string.keypress_delete_speed_up_subtitle),
+                value = settings.watch { it.keyRepeat.deleteSpeedUp }.toFloat(),
+                range = DeleteSpeedUpRange.first.toFloat()..DeleteSpeedUpRange.last.toFloat(),
+                steps = DeleteSpeedUpRange.last - DeleteSpeedUpRange.first - 1,
+                display = { if (it.roundToInt() <= 1) off else times.format(it.roundToInt()) },
+                info = stringResource(R.string.keypress_delete_speed_up_info),
+                default = SettingsDefaults.keyRepeat.deleteSpeedUp.toFloat(),
+            ) { scope.launch { repository.setDeleteSpeedUp(it.roundToInt()) } }
         }
         item(level = SettingLevel.ADVANCED) {
             SliderSetting(

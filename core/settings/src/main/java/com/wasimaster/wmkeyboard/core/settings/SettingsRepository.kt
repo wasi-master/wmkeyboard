@@ -667,6 +667,14 @@ data class KeyRepeatSettings(
      */
     val lettersFirstMs: Int = 0,
     /**
+     * How many times faster a held delete ends up going the longer it is held
+     * (#1756), letters and words both: it starts at [deleteMs] or
+     * [wordDeleteMs] and speeds up over the first seconds of the hold until
+     * it repeats this many times as often. 1, the default, keeps the pace
+     * steady, as it always was. See [DeleteSpeedUpRange].
+     */
+    val deleteSpeedUp: Int = 1,
+    /**
      * The spacebar, at half the cadence of backspace. A held space overshoots
      * in a way a held backspace does not: the extra spaces are invisible until
      * the word after them lands in the wrong place.
@@ -17591,6 +17599,7 @@ class SettingsRepository(private val context: Context) {
                 ?: defaults.keyRepeat.deleteMs,
             wordDeleteMs = p[KEY_REPEAT_WORD_DELETE] ?: defaults.keyRepeat.wordDeleteMs,
             lettersFirstMs = KeyRepeatPrefs.lettersFirst(p) ?: defaults.keyRepeat.lettersFirstMs,
+            deleteSpeedUp = KeyRepeatPrefs.deleteSpeedUp(p) ?: defaults.keyRepeat.deleteSpeedUp,
             spaceMs = p[KEY_REPEAT_SPACE] ?: p[KEY_REPEAT_INTERVAL]
                 ?: defaults.keyRepeat.spaceMs,
             customKeyMs = p[KEY_REPEAT_CUSTOM] ?: defaults.keyRepeat.customKeyMs,
@@ -29102,6 +29111,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setDeleteLettersFirstMs(value: Int) =
         editPrefs { KeyRepeatPrefs.setLettersFirst(it, value) }
+
+    suspend fun setDeleteSpeedUp(value: Int) =
+        editPrefs { KeyRepeatPrefs.setDeleteSpeedUp(it, value) }
 
     suspend fun setSpaceRepeatIntervalMs(value: Int) =
         editPrefs { it[KEY_REPEAT_SPACE] = value.coerceIn(20, 200) }

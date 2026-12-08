@@ -39,6 +39,30 @@ class HeldDeleteTest {
     }
 
     @Test
+    fun `with no speed-up the pace stays the interval`() {
+        val held = HeldDelete(words = true, lettersMs = 0)
+        held.takesWord(1_000)
+        assertEquals(140L, held.pace(1_000, 140))
+        assertEquals(140L, held.pace(60_000, 140))
+    }
+
+    @Test
+    fun `a sped-up hold climbs to its full speed and stays there`() {
+        val held = HeldDelete(words = false, lettersMs = 0, speedUp = 4)
+        held.takesWord(10_000)
+        assertEquals("the first repeat waits the interval", 100L, held.pace(10_000, 100))
+        assertEquals("half way up the climb", 40L, held.pace(10_000 + DELETE_SPEED_UP_RAMP_MS / 2, 100))
+        assertEquals(25L, held.pace(10_000 + DELETE_SPEED_UP_RAMP_MS, 100))
+        assertEquals(25L, held.pace(10_000 + 10 * DELETE_SPEED_UP_RAMP_MS, 100))
+    }
+
+    @Test
+    fun `a sped-up hold never goes below the floor`() {
+        assertEquals(DELETE_PACE_FLOOR_MS, heldDeletePace(20, 60_000, 5))
+        assertEquals("an interval already under the floor is kept", 10L, heldDeletePace(10, 60_000, 5))
+    }
+
+    @Test
     fun `a new hold starts with letters again`() {
         val first = HeldDelete(words = true, lettersMs = 500)
         first.takesWord(0)

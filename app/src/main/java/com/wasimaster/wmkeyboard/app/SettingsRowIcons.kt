@@ -2980,6 +2980,7 @@ internal object SettingsRowIcons {
 
         // ---- Holding a key ----
         put(R.string.keypress_letters_first_title) { Icons.Outlined.HourglassEmpty }
+        put(R.string.keypress_delete_speed_up_title) { Icons.Outlined.Speed }
 
         // ---- Pop text ----
         put(R.string.keypress_pop_text_copies_title) { Icons.Outlined.Layers }
