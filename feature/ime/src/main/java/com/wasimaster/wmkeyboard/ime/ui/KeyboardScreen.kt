@@ -5366,7 +5366,13 @@ private fun TopBar(
                     // chip ("wiki" → open Wikipedia) only claims the space it needs,
                     // because the word being typed may simply be that word.
                     val smart = state.smart
-                    val keywordChip = smart != null && smart.kind in SmartSuggest.narrowKinds
+                    // A date read off a word still being spelled on a phonetic
+                    // layout (Avro) stands beside the words too (#1766): they
+                    // hold the word's spellings, and the user may want the
+                    // word without the date.
+                    val dateBeside = smart?.kind == SmartSuggest.Kind.DATE &&
+                        state.composer.isTransliterating && state.suggestions.isNotEmpty()
+                    val keywordChip = smart != null && (smart.kind in SmartSuggest.narrowKinds || dateBeside)
                     // #513: every word in a place of its own. Chips that are not
                     // words take a slot each instead of shoving the words aside.
                     val fixedStrip = state.settings.suggestionStrip.fixedSlots &&
@@ -6168,7 +6174,7 @@ private fun RowScope.StripAnswerChips(
                     // Rates it may fetch only on a tap: this is that tap.
                     shownSmart.awaitingTap -> onSmartAccept()
                     translatesInPlace -> onSmartAccept()
-                    keywordChip || shownSmart.insert == null -> open()
+                    shownSmart.kind in SmartSuggest.narrowKinds || shownSmart.insert == null -> open()
                     else -> onSmartAccept()
                 }
             },
