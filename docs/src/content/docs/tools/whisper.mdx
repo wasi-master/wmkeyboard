@@ -196,7 +196,7 @@ The NPU needs the same runtime files as [on-device AI](/tools/ai/) with Compute 
 
 **A pause can end the clip.** Set **Stop after a pause** under Voice typing (off by default, 0.5 to 4 seconds) and the clip ends by itself once you have said something and then gone quiet for that long, instead of waiting for a press or the 30-second mark. The quiet before you start talking never counts. With **Keep listening** off that ends dictation too, so the whole exchange is hands-free; with it on, the next clip starts at once on the same microphone, as described below.
 
-**An open microphone winds down.** With **Keep listening** on, a full 30-second clip with nothing in it starts the next one quietly, but only twice in a row; after that dictation goes idle. The [type-while-you-speak modes](/tools/voice/#typing-while-you-dictate) allow twelve, as they do for the system recognizer.
+**An open microphone winds down.** Once nothing has been said for as long as **End dictation after silence** says (15 seconds by default), the clip being recorded ends and dictation goes idle, with **Keep listening** on or off. A clip that has picked up speech is transcribed first, and its words start the count again. The [type-while-you-speak modes](/tools/voice/#typing-while-you-dictate) wait at least a minute and a half. See [Ending a dictation you walked away from](/tools/voice/#ending-a-dictation-you-walked-away-from).
 
 **A microphone that drops out keeps what it had.** If capture fails in the middle of a clip, because another app tore it down or the audio service restarted, what you said up to that point is transcribed as though you had pressed stop. If it fails before anything was recorded, the panel says the microphone couldn't be opened.
 

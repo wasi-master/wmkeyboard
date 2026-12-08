@@ -4668,8 +4668,19 @@ open class WMKeyboardService : InputMethodService() {
      * landed. See [endVoiceFromTool].
      */
     private var voiceToolEnding = false
-    /** Consecutive empty utterances in continuous mode; give up after a few. */
-    private var voiceSilentRetries = 0
+    /**
+     * When the dictation last heard from the user (#1767): a phrase landed,
+     * the microphone was opened, or a key was typed under it. "End dictation
+     * after silence" counts from here. Uptime milliseconds; main thread.
+     */
+    private var voiceHeardAt = 0L
+    /**
+     * The next [openVoiceSession] continues the dictation running now, so it
+     * keeps [voiceHeardAt]; any other start is the user's, and resets it.
+     */
+    private var voiceChaining = false
+    /** Ends a silent clip at "End dictation after silence"; see [watchVoiceSilence]. */
+    private var voiceSilenceJob: Job? = null
     /** Last dictated commit, so the undo chip can take it back whole. */
     private var lastVoiceCommit: String? = null
     /** Active offline-Whisper capture, when the Whisper engine is in use. */
@@ -44138,7 +44149,7 @@ open class WMKeyboardService : InputMethodService() {
         }
         serviceScope.launch { settingsRepository.setVoiceLanguages(ids) }
         if (_uiState.value.voice.status == VoiceStatus.LISTENING) {
-            voiceSilentRetries = 0
+            noteVoiceHeard()
             startVoice()
         } else if (!voiceActive()) {
             // The offline-model chip speaks for the language on the panel.
@@ -44172,7 +44183,7 @@ open class WMKeyboardService : InputMethodService() {
             }
             else -> {
                 if (voiceMeteredAsked) grantMetered(MeteredFeature.CLOUD_VOICE)
-                voiceSilentRetries = 0
+                noteVoiceHeard()
                 startVoice()
             }
         }
@@ -44260,7 +44271,7 @@ open class WMKeyboardService : InputMethodService() {
         }
         serviceScope.launch { settingsRepository.setVoiceTypingMode(mode) }
         if (voiceSessionAlive()) {
-            voiceSilentRetries = 0
+            noteVoiceHeard()
             startVoice()
         } else {
             runTool(ToolbarTool.VOICE)
@@ -44375,6 +44386,11 @@ open class WMKeyboardService : InputMethodService() {
         // The next phrase of the same dictation keeps the Send it is owed
         // ([voiceSendArmed]); a start after an error owes none.
         val armed = voiceSendArmed && _uiState.value.voice.status != VoiceStatus.ERROR
+        // A start of the user's own counts as hearing from them (#1767); the
+        // next phrase of a dictation keeps counting the silence before it.
+        val chained = voiceChaining
+        voiceChaining = false
+        if (!chained) noteVoiceHeard()
         cancelVoice()
         voiceSendArmed = armed
         // The last gate for every way in (#578): with voice typing switched
@@ -44642,7 +44658,7 @@ open class WMKeyboardService : InputMethodService() {
                     micBlockWatcher.stop()
                     val landed = commitVoiceUtterance(text, tag)
                     if (landed != null) voiceSendArmed = true
-                    voiceSilentRetries = 0
+                    noteVoiceHeard()
                     tidyVoiceThen(landed) { afterVoiceFinal() }
                 }
 
@@ -44653,7 +44669,7 @@ open class WMKeyboardService : InputMethodService() {
                     // left open for the next. [voiceSegmented] keeps the
                     // rewrites that hold the next phrase back out of these.
                     if (commitVoiceUtterance(text, tag) != null) voiceSendArmed = true
-                    voiceSilentRetries = 0
+                    noteVoiceHeard()
                     // The next phrase's listening time, for the statistics.
                     voiceListenStartedAt = SystemClock.uptimeMillis()
                     // A segment means the session is still listening, even if
@@ -44674,7 +44690,8 @@ open class WMKeyboardService : InputMethodService() {
 
                 /** The phrase is in the field, tidied or not: chain or come to rest. */
                 private fun afterVoiceFinal() {
-                    if (voiceChains() && !voiceStopRequested && voiceSessionAlive()) {
+                    // A segmented session can end on silence alone (#1767).
+                    if (voiceChains() && !voiceStopRequested && voiceSessionAlive() && !voiceSilenceRanOut()) {
                         // Continuous dictation: chain straight into the next
                         // utterance until the user stops or leaves. Deferred
                         // to the next looper tick — starting a new recognizer
@@ -44683,7 +44700,7 @@ open class WMKeyboardService : InputMethodService() {
                         // onError (ERROR_CLIENT) on some OEM builds even
                         // though this utterance already succeeded.
                         _uiState.update { it.copy(voice = it.voice.copy(partial = "", level = 0f, canUndo = true)) }
-                        serviceScope.launch(Dispatchers.Main) { startVoice() }
+                        serviceScope.launch(Dispatchers.Main) { chainVoice() }
                     } else {
                         _uiState.update {
                             it.copy(
@@ -44707,15 +44724,18 @@ open class WMKeyboardService : InputMethodService() {
                     // right now — leave it alone.
                     if (!interactiveVoice() && !voiceSessionForField) currentInputConnection?.finishComposingText()
                     // Silence in continuous mode restarts quietly — but not
-                    // forever, so an abandoned open mic winds down.
+                    // forever, so an abandoned open mic winds down: only until
+                    // "End dictation after silence" has passed (#1767).
                     if (kind == VoiceInputEngine.ErrorKind.NO_SPEECH &&
                         voiceChains() &&
                         !voiceStopRequested && voiceSessionAlive() &&
-                        voiceSilentRetries < voiceSilentRetryLimit()
+                        voiceMayListenAgain()
                     ) {
-                        voiceSilentRetries++
-                        serviceScope.launch(Dispatchers.Main) { startVoice() }
+                        serviceScope.launch(Dispatchers.Main) { chainVoice() }
                         return
+                    }
+                    if (kind == VoiceInputEngine.ErrorKind.NO_SPEECH && voiceChains() && voiceSilenceRanOut()) {
+                        DebugLog.i("voice", "dictation ended: nothing said for ${voiceSilenceLimitMs() / 1000} s")
                     }
                     val (status, message) = when (kind) {
                         VoiceInputEngine.ErrorKind.NO_SPEECH -> VoiceStatus.IDLE to null
@@ -45393,6 +45413,8 @@ open class WMKeyboardService : InputMethodService() {
         }
         whisperRecorder = recorder
         captureSetup = setup
+        // A clip that hears nothing never ends by itself (#1767).
+        watchVoiceSilence(generation, recorder)
         // Gemini's clip, and its stream when the row's model is a live one.
         dropGeminiClip()
         if (model == null && voiceEngine() == VoiceChoices.GEMINI) geminiClip = startGeminiClip(recorder, generation, languages)
@@ -46122,7 +46144,7 @@ open class WMKeyboardService : InputMethodService() {
         val resume = voiceResumeAfterClip
         voiceResumeAfterClip = false
         val chain = (resume || (!userStopped && voiceChains())) && !voiceStopRequested && voiceSessionAlive()
-        voiceSilentRetries = 0
+        noteVoiceHeard()
         val old = draft.text
         val rewritten = VoiceTidy.land(
             old,
@@ -46194,12 +46216,12 @@ open class WMKeyboardService : InputMethodService() {
             typeVoiceKeysAfterClip()
             // Nothing heard. In continuous mode keep listening — but not
             // forever, so an abandoned open mic winds down the way it does
-            // for the system recognizer; otherwise idle. A clip a key ended
-            // was the user's doing, not a silence, and is not counted.
-            if (chain && (resume || voiceSilentRetries < voiceSilentRetryLimit())) {
-                if (!resume) voiceSilentRetries++
+            // for the system recognizer: only until "End dictation after
+            // silence" has passed (#1767), the clip that filled with nothing
+            // too. A key that ended the clip was the user, and reset the count.
+            if (chain && voiceMayListenAgain()) {
                 _uiState.update { it.copy(voice = it.voice.copy(partial = "", level = 0f)) }
-                serviceScope.launch(Dispatchers.Main) { startVoice() }
+                serviceScope.launch(Dispatchers.Main) { chainVoice() }
             } else {
                 dropCarriedMic()
                 _uiState.update { it.copy(voice = it.voice.copy(status = VoiceStatus.IDLE, partial = "", level = 0f)) }
@@ -46208,7 +46230,7 @@ open class WMKeyboardService : InputMethodService() {
             }
             return
         }
-        voiceSilentRetries = 0
+        noteVoiceHeard()
         val landed = commitVoiceUtterance(text, tag, symbolsSettled)
         if (landed != null) voiceSendArmed = true
         onLanded?.invoke(landed)
@@ -46241,7 +46263,7 @@ open class WMKeyboardService : InputMethodService() {
     private fun afterWhisperCommit(chain: Boolean) {
         if (chain && !voiceStopRequested && voiceSessionAlive()) {
             _uiState.update { it.copy(voice = it.voice.copy(partial = "", level = 0f, canUndo = true)) }
-            serviceScope.launch(Dispatchers.Main) { startVoice() }
+            serviceScope.launch(Dispatchers.Main) { chainVoice() }
         } else {
             dropCarriedMic()
             _uiState.update {
@@ -46325,9 +46347,83 @@ open class WMKeyboardService : InputMethodService() {
         return !latinXlitApplies(voiceRomanizedIds())
     }
 
-    /** See [VOICE_SILENT_RETRIES]. */
-    private fun voiceSilentRetryLimit(): Int =
-        if (interactiveVoice()) VOICE_SILENT_RETRIES_INTERACTIVE else VOICE_SILENT_RETRIES
+    /** The dictation heard from the user just now (#1767): "End dictation after silence" counts from here. */
+    private fun noteVoiceHeard() {
+        voiceHeardAt = SystemClock.uptimeMillis()
+        voiceQuickEmpties = 0
+    }
+
+    /** Starts the next phrase of the dictation running now, keeping its silence count. */
+    private fun chainVoice() {
+        voiceChaining = true
+        startVoice()
+    }
+
+    /**
+     * "End dictation after silence" in milliseconds, or 0 for never (#1767).
+     * Type while you speak waits at least [VOICE_SILENCE_INTERACTIVE_MS]:
+     * there, a while of reading and fixing by hand is the normal state.
+     */
+    private fun voiceSilenceLimitMs(): Long {
+        val seconds = _uiState.value.settings.voiceBar.endAfterSilenceSeconds
+        if (seconds <= VoiceBarSettings.END_SILENCE_NEVER) return 0L
+        val ms = seconds * 1000L
+        return if (interactiveVoice()) maxOf(ms, VOICE_SILENCE_INTERACTIVE_MS) else ms
+    }
+
+    /** Nothing has been said for "End dictation after silence". */
+    private fun voiceSilenceRanOut(): Boolean {
+        val limit = voiceSilenceLimitMs()
+        return limit > 0L && SystemClock.uptimeMillis() - voiceHeardAt >= limit
+    }
+
+    /**
+     * Phrases in a row that came back empty within [VOICE_QUICK_EMPTY_MS] of
+     * the microphone opening: a recognizer failing at once rather than
+     * hearing silence, which restarting would only spin.
+     */
+    private var voiceQuickEmpties = 0
+
+    /**
+     * Whether a phrase that came back with nothing in it is followed by
+     * another: until "End dictation after silence" has passed (#1767), and
+     * never after [VOICE_QUICK_EMPTIES] that failed the moment they started.
+     */
+    private fun voiceMayListenAgain(): Boolean {
+        val quick = voiceListenStartedAt > 0L &&
+            SystemClock.uptimeMillis() - voiceListenStartedAt < VOICE_QUICK_EMPTY_MS
+        voiceQuickEmpties = if (quick) voiceQuickEmpties + 1 else 0
+        if (voiceQuickEmpties > VOICE_QUICK_EMPTIES) return false
+        return !voiceSilenceRanOut()
+    }
+
+    /**
+     * Ends the clip being recorded once nothing has been said for "End
+     * dictation after silence" (#1767). A clip engine's clip only ends by
+     * itself after speech, so a dictation left open sat on a silent clip, or
+     * one silent clip after another, until somebody pressed the microphone.
+     * Never while the clip has picked up something loud enough to be speech
+     * or an engine shows words for it: those land and count as heard.
+     */
+    private fun watchVoiceSilence(generation: Int, recorder: WhisperRecorder) {
+        voiceSilenceJob?.cancel()
+        voiceSilenceJob = null
+        if (voiceSilenceLimitMs() <= 0L) return
+        voiceSilenceJob = serviceScope.launch(Dispatchers.Main) {
+            while (isActive) {
+                delay(VOICE_SILENCE_POLL_MS)
+                if (generation != voiceGeneration || whisperRecorder !== recorder) return@launch
+                val voice = _uiState.value.voice
+                if (voice.status != VoiceStatus.LISTENING || recorder.heardSpeech || voice.partial.isNotEmpty()) continue
+                if (!voiceSilenceRanOut()) continue
+                DebugLog.i("voice", "dictation ended: nothing said for ${voiceSilenceLimitMs() / 1000} s")
+                voiceStopRequested = true
+                voiceResumeAfterClip = false
+                finishWhisper(userStopped = true)
+                return@launch
+            }
+        }
+    }
 
     /**
      * Puts one finished utterance into the field, however it was recognised.
@@ -46795,7 +46891,7 @@ open class WMKeyboardService : InputMethodService() {
         serviceScope.launch { settingsRepository.setVoiceMic(next) }
         forceMicNotice = true
         if (state.voice.status == VoiceStatus.LISTENING) {
-            voiceSilentRetries = 0
+            noteVoiceHeard()
             startVoice()
         } else {
             // Nothing is recording, so say what the next session will use.
@@ -46856,7 +46952,7 @@ open class WMKeyboardService : InputMethodService() {
         }
         serviceScope.launch { settingsRepository.setVoiceForLanguage(languageId, choice) }
         if (voiceActive()) {
-            voiceSilentRetries = 0
+            noteVoiceHeard()
             startVoice()
         } else {
             refreshVoiceEngineChoices()
@@ -46932,7 +47028,7 @@ open class WMKeyboardService : InputMethodService() {
             voiceRailKeyInFlight = false
         }
         if (voiceSessionAlive()) {
-            voiceSilentRetries = 0
+            noteVoiceHeard()
             startVoice()
         }
     }
@@ -47226,7 +47322,11 @@ open class WMKeyboardService : InputMethodService() {
         // the key that called it has been applied. A dictation into one of the
         // keyboard's own fields is the same case (#353): nothing of it is
         // anywhere until the phrase lands, at the field's caret.
-        if (interactiveVoice() || voiceSessionForField) return
+        if (interactiveVoice() || voiceSessionForField) {
+            // Typing under an open microphone is the user still there (#1767).
+            if (interactiveVoice() && voiceSessionAlive()) noteVoiceHeard()
+            return
+        }
         val status = _uiState.value.voice.status
         // A Whisper clip already off the mic and inside the decoder is not
         // something a keystroke should throw away: the audio is captured, the mic
@@ -47317,7 +47417,7 @@ open class WMKeyboardService : InputMethodService() {
             return
         }
         _uiState.update { it.copy(voice = it.voice.copy(strip = true, controlsOpen = false)) }
-        voiceSilentRetries = 0
+        noteVoiceHeard()
         startVoice()
     }
 
@@ -47369,7 +47469,7 @@ open class WMKeyboardService : InputMethodService() {
             val state = _uiState.value
             val voice = state.settings.voiceBar
             if (!keyboardVisible || state.secureField || !voice.enabled || !voice.resumeOnShow) return@launch
-            voiceSilentRetries = 0
+            noteVoiceHeard()
             when (kind) {
                 VOICE_RESUME_PANEL -> if (state.panel == PanelMode.NONE) onPanelChange(PanelMode.VOICE, haptic = false)
                 VOICE_RESUME_STRIP -> if (state.panel == PanelMode.NONE && !state.voice.strip) {
@@ -47422,7 +47522,7 @@ open class WMKeyboardService : InputMethodService() {
                 // keeps that path's cleanup; the reroute cannot recurse here
                 // because the closing panel is never VOICE.
                 onPanelChange(state.panel)
-                voiceSilentRetries = 0
+                noteVoiceHeard()
                 startVoice()
             }
             return
@@ -47438,7 +47538,7 @@ open class WMKeyboardService : InputMethodService() {
             )
         }
         serviceScope.launch { settingsRepository.setVoiceBarActive(true) }
-        voiceSilentRetries = 0
+        noteVoiceHeard()
         startVoice()
     }
 
@@ -47490,7 +47590,7 @@ open class WMKeyboardService : InputMethodService() {
                     returnMode = returnMode,
                 )
             }
-            voiceSilentRetries = 0
+            noteVoiceHeard()
             startVoice()
             return
         }
@@ -47506,7 +47606,7 @@ open class WMKeyboardService : InputMethodService() {
             _uiState.update {
                 it.copy(voice = it.voice.copy(bar = false, barInline = false, strip = true))
             }
-            voiceSilentRetries = 0
+            noteVoiceHeard()
             startVoice()
         } else {
             // The panel opens through onPanelChange so its side effects run;
@@ -47645,7 +47745,7 @@ open class WMKeyboardService : InputMethodService() {
             // The panel could have been closed while that landed, and a mic opened
             // with no dictation surface on screen is a privacy dot nobody asked for.
             if (!voiceSessionAlive()) return@launch
-            voiceSilentRetries = 0
+            noteVoiceHeard()
             startVoice()
         }
     }
@@ -47676,7 +47776,7 @@ open class WMKeyboardService : InputMethodService() {
             if (voice.partial.isNotEmpty() && !interactiveVoice() && !voiceSessionForField) {
                 currentInputConnection?.setComposingText("", 1)
             }
-            voiceSilentRetries = 0
+            noteVoiceHeard()
             startVoice()
             return
         }
@@ -73466,18 +73566,22 @@ open class WMKeyboardService : InputMethodService() {
         private const val SCREENSHOT_RETURN_MS = 900L
 
         /**
-         * How many silent recognizer sessions in a row wind an open microphone
-         * down. Block voice typing takes the low count: silence there means
-         * the user has stopped and walked away.
-         *
-         * Interactive voice typing takes the high one, because silence is the
-         * normal state of the mode. The user speaks a phrase, then types for
-         * half a minute to fix it, and the microphone has to still be there
-         * afterwards. Roughly a minute and a half of quiet, and the surface
-         * says the whole time that it is listening.
+         * The least "End dictation after silence" waits in interactive voice
+         * typing (#1767), because silence is the normal state of the mode. The
+         * user speaks a phrase, then reads it over, and the microphone has to
+         * still be there afterwards: a minute and a half, what twelve quiet
+         * restarts of the system recognizer used to come to. Typing resets it.
          */
-        private const val VOICE_SILENT_RETRIES = 2
-        private const val VOICE_SILENT_RETRIES_INTERACTIVE = 12
+        private const val VOICE_SILENCE_INTERACTIVE_MS = 90_000L
+
+        /** How often a clip engine's silent clip is checked against "End dictation after silence". */
+        private const val VOICE_SILENCE_POLL_MS = 500L
+
+        /** An empty phrase back this soon after the microphone opened was a failure, not a silence. */
+        private const val VOICE_QUICK_EMPTY_MS = 1_000L
+
+        /** How many of those in a row end the dictation rather than spin. */
+        private const val VOICE_QUICK_EMPTIES = 2
 
         /** A clip being sent or transcribed counts: the words land in a field that has to stay open. */
         private val VoiceKeepsScreenOn = setOf(VoiceStatus.LISTENING, VoiceStatus.FINISHING, VoiceStatus.TRANSCRIBING)

@@ -3068,6 +3068,7 @@ internal object SettingsRowIcons {
         put(R.string.voice_asr4all_tier_title) { Icons.Outlined.Tune }
         put(R.string.voice_vad_grace_title) { Icons.Outlined.Timer }
         put(R.string.voice_smart_turn_conservative_title) { Icons.Outlined.HourglassEmpty }
+        put(R.string.voice_end_silence_title) { Icons.Outlined.TimerOff }
 
         // ---- Rows that used to go without: computed titles ----
         // Backup sections the original table missed.

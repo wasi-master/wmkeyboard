@@ -532,6 +532,22 @@ internal fun VoiceSettings(repository: SettingsRepository, settings: LiveSetting
                 info = stringResource(R.string.voice_continuous_info),
             ) { scope.launch { repository.setVoiceContinuous(it) } }
         }
+        item(level = SettingLevel.STANDARD) {
+            ChoiceSetting(
+                R.string.voice_end_silence_title,
+                subtitle = stringResource(R.string.voice_end_silence_subtitle),
+                info = stringResource(R.string.voice_end_silence_info),
+                options = VoiceBarSettings.END_SILENCE_CHOICES.map { seconds ->
+                    seconds to if (seconds == VoiceBarSettings.END_SILENCE_NEVER) {
+                        stringResource(R.string.voice_end_silence_never)
+                    } else {
+                        pluralStringResource(R.plurals.voice_end_silence_seconds, seconds, seconds)
+                    }
+                },
+                selected = settings.watch { it.voiceBar.endAfterSilenceSeconds },
+                default = SettingsDefaults.voiceBar.endAfterSilenceSeconds,
+            ) { scope.launch { repository.setVoiceEndAfterSilence(it) } }
+        }
         item {
             ToggleSetting(
                 R.string.voice_keep_screen_on_title,

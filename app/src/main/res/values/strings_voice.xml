@@ -71,6 +71,15 @@
     <string name="voice_continuous_info">After each sentence goes into the text field, the microphone starts to listen for the next one by itself. You can dictate a long text without a tap between sentences. With this off, dictation stops after one sentence. This setting is on by default.</string>
     <!-- Long press on the greyed-out switch. "One block at a time" is the name of a Voice typing mode. -->
     <string name="voice_continuous_forced_reason">Type while you speak always starts the next sentence. Set Voice typing mode to One block at a time to choose.</string>
+    <!-- #1767: the whole dictation ends once nothing has been said for this long. -->
+    <string name="voice_end_silence_title">End dictation after silence</string>
+    <string name="voice_end_silence_subtitle">Close the microphone by itself when you have stopped talking for this long</string>
+    <string name="voice_end_silence_info">Once nothing has been said for this long, the dictation ends and the microphone closes, so one left open does not keep listening and running the model. It counts from the last phrase that went into the field, or from when the microphone opened. Every engine follows it, with Keep listening on or off. Stop after a pause still ends each phrase; this ends the whole dictation.\n\nType while you speak waits at least a minute and a half, and every key you type there starts the count again. Never leaves the microphone open until you press it. 15 seconds is the default.</string>
+    <string name="voice_end_silence_never">Never</string>
+    <plurals name="voice_end_silence_seconds">
+        <item quantity="one">%d second</item>
+        <item quantity="other">%d seconds</item>
+    </plurals>
     <string name="voice_keep_screen_on_title">Keep the screen on</string>
     <string name="voice_keep_screen_on_subtitle">While you dictate, so a screen timeout does not end it and lose what you were saying</string>
     <string name="voice_keep_screen_on_info">Keeps the screen on while you dictate. A screen that turns off would end the dictation and lose the words you were saying. This setting is on by default.</string>
