@@ -12653,6 +12653,9 @@ open class WMKeyboardService : InputMethodService() {
         // asr4all's words wait in the field while its last moment decodes.
         val asr4allFinishing = voiceStatus == VoiceStatus.TRANSCRIBING && asr4allComposed
         if ((partialInField || asr4allFinishing) && cursorOutsideCandidates) cancelVoice()
+        // Ahead of the shift refresh, which re-arms a capital where the caret
+        // landed once a re-case's caps lock has come down (#1768).
+        releaseRecaseShiftAway(newSelStart, newSelEnd)
         // The caret right behind a letter of the word being composed: no caps
         // mode asks for a capital there (TextUtils.getCapsMode answers 0 for a
         // letter before the caret, sentence and word modes alike), so the shift
@@ -14313,7 +14316,12 @@ open class WMKeyboardService : InputMethodService() {
         ) {
             return
         }
-        if (key.action.typesIntoField()) lastTypedKeyAt = SystemClock.uptimeMillis()
+        if (key.action.typesIntoField()) {
+            lastTypedKeyAt = SystemClock.uptimeMillis()
+            // Typing at the word Shift re-cased makes its case the user's own
+            // (#525): caps lock from UPPER carries on into the next words.
+            recaseSpan = null
+        }
         stopVoiceForManualInput()
         // Armed by the enter key itself, below, and spent by the caret update
         // that answers it. Cleared here so a field that reports no update at
@@ -19334,6 +19342,7 @@ open class WMKeyboardService : InputMethodService() {
         }
         // A shift pressed here is the user's own, whatever a re-case left up.
         shiftFromRecase = null
+        recaseSpan = null
         val now = System.currentTimeMillis()
         // The caps-lock double-tap window is user-tunable (A47); Fn and the
         // modifier keys keep the fixed SHIFT_DOUBLE_TAP_MS.
@@ -19438,6 +19447,7 @@ open class WMKeyboardService : InputMethodService() {
         if (end != null) ic.setSelection((end - next.length).coerceAtLeast(0), end)
         ic.endBatchEdit()
         syncShiftToCase(next)
+        if (end != null) recaseSpan = (end - next.length).coerceAtLeast(0)..end
         forgetCapitalsLowered(next)
         return true
     }
@@ -19498,6 +19508,7 @@ open class WMKeyboardService : InputMethodService() {
         ic.endBatchEdit()
         invalidateExpectedSelection()
         syncShiftToCase(next)
+        if (caret != null) recaseSpan = (caret - head.length)..(caret + tail.length)
         forgetCapitalsLowered(next)
         return true
     }
@@ -19597,6 +19608,7 @@ open class WMKeyboardService : InputMethodService() {
      * for the keys to show, so the state is left alone.
      */
     private fun syncShiftToCase(text: String) {
+        recaseSpan = null
         val next = shiftStateForCase(text, recaseOrigin.takeIf { text == recaseLast }) ?: return
         shiftFromRecase = next
         _uiState.update {
@@ -19616,6 +19628,38 @@ open class WMKeyboardService : InputMethodService() {
      * user has pressed shift themselves.
      */
     private var shiftFromRecase: ShiftState? = null
+
+    /**
+     * Where in the app's field the text the last Shift re-case wrote sits,
+     * its start to its end offset, while the shift [syncShiftToCase] put up
+     * for it still waits on what the user does next. Null when the offset was
+     * not known, and once a key types at it ([dispatchKey]) or a shift is
+     * pressed for real.
+     */
+    private var recaseSpan: IntRange? = null
+
+    /**
+     * Takes down the shift a re-case put up once the caret has left the word
+     * without typing anything there (#1768). Taking a word to UPPER puts caps
+     * lock on so typing can go on in it (#525), but a lock nobody double-tapped
+     * for stayed on after the caret was moved somewhere else, and capitalised
+     * everything typed there. Caps lock from a double tap is never touched:
+     * [onShift] and [onCapsLock] clear [shiftFromRecase].
+     */
+    private fun releaseRecaseShiftAway(selStart: Int, selEnd: Int) {
+        val span = recaseSpan ?: return
+        if (selStart >= span.first && selEnd <= span.last) return
+        recaseSpan = null
+        val left = shiftFromRecase ?: return
+        shiftFromRecase = null
+        _uiState.update {
+            if (it.shiftState == left && left != ShiftState.OFF) {
+                it.copy(shiftState = ShiftState.OFF, shiftPressedByUser = false)
+            } else {
+                it
+            }
+        }
+    }
 
     /**
      * The text a run of shift presses started from, and the form the last
