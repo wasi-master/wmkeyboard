@@ -5,6 +5,9 @@ import android.media.AudioDeviceInfo
 import android.media.AudioFormat
 import android.media.AudioRecord
 import android.media.MediaRecorder
+import android.media.audiofx.AudioEffect
+import android.media.audiofx.AutomaticGainControl
+import android.media.audiofx.NoiseSuppressor
 import android.os.Process
 import com.wasimaster.wmkeyboard.core.voice.whisper.WhisperMel
 import kotlin.math.min
@@ -78,6 +81,11 @@ class WhisperRecorder(
      * two words rather than through one. 0 runs every clip to the full window.
      */
     pauseCutSeconds: Int = 0,
+    /**
+     * The audio source, Android's effects and the gain the capture is made
+     * with (#1722). The default is the voice recognition source untouched.
+     */
+    private val capture: MicCapture = MicCapture.DEFAULT,
 ) {
     private class Listener(
         val onLevel: (Float) -> Unit,
@@ -107,6 +115,16 @@ class WhisperRecorder(
     private var quiet = 0L
     private var record: AudioRecord? = null
     private var thread: Thread? = null
+    /** Android's effects put on the capture for [capture]; released with it. */
+    private val effects = mutableListOf<AudioEffect>()
+    private val gain = capture.gain
+
+    /**
+     * The source the capture came from: [capture]'s, or the voice
+     * recognition source when the phone would not open that one.
+     */
+    var sourceUsed: MicCapture.Source = capture.source
+        private set
 
     val isRecording: Boolean get() = running
 
@@ -148,27 +166,20 @@ class WhisperRecorder(
             AudioFormat.ENCODING_PCM_16BIT,
         )
         if (minBuf <= 0) return failed()
-        val r = try {
-            AudioRecord(
-                MediaRecorder.AudioSource.VOICE_RECOGNITION,
-                WhisperMel.SAMPLE_RATE,
-                AudioFormat.CHANNEL_IN_MONO,
-                AudioFormat.ENCODING_PCM_16BIT,
-                minBuf * 4,
-            )
-        } catch (_: Throwable) {
-            return failed()
-        }
-        if (r.state != AudioRecord.STATE_INITIALIZED) {
-            runCatching { r.release() }
-            return failed()
-        }
+        // A source the phone does not offer (unprocessed audio, above all)
+        // falls back to the one dictation has always used.
+        val fallback = capture.source != MicCapture.Source.RECOGNITION
+        val r = open(capture.source, minBuf)
+            ?: (if (fallback) open(MicCapture.Source.RECOGNITION, minBuf) else null)
+            ?: return failed()
         if (preferredDevice != null) runCatching { r.setPreferredDevice(preferredDevice) }
+        attachEffects(r.audioSessionId)
         record = r
         count = 0
         running = true
         runCatching { r.startRecording() }.onFailure {
             running = false
+            releaseEffects()
             runCatching { r.release() }
             record = null
             return failed()
@@ -196,6 +207,53 @@ class WhisperRecorder(
     fun resume(onLevel: (Float) -> Unit, onMaxReached: () -> Unit, onLost: () -> Unit, onSilence: () -> Unit) {
         listener = Listener(onLevel, onMaxReached, onLost, onSilence)
         held = false
+    }
+
+    /** An initialised capture from [source], or null; sets [sourceUsed]. */
+    @SuppressLint("MissingPermission") // caller verifies RECORD_AUDIO
+    private fun open(source: MicCapture.Source, minBuf: Int): AudioRecord? {
+        val r = try {
+            AudioRecord(
+                source.android,
+                WhisperMel.SAMPLE_RATE,
+                AudioFormat.CHANNEL_IN_MONO,
+                AudioFormat.ENCODING_PCM_16BIT,
+                minBuf * 4,
+            )
+        } catch (_: Throwable) {
+            return null
+        }
+        if (r.state != AudioRecord.STATE_INITIALIZED) {
+            runCatching { r.release() }
+            return null
+        }
+        sourceUsed = source
+        return r
+    }
+
+    /**
+     * Android's noise suppressor and automatic gain control on the capture,
+     * as [capture] asks, where the phone has them. One that will not attach
+     * is passed over: the capture works without it.
+     */
+    private fun attachEffects(session: Int) {
+        if (capture.noiseSuppressor && NoiseSuppressor.isAvailable()) {
+            runCatching { NoiseSuppressor.create(session) }.getOrNull()?.let { effect ->
+                runCatching { effect.setEnabled(true) }
+                effects += effect
+            }
+        }
+        if (capture.autoGain && AutomaticGainControl.isAvailable()) {
+            runCatching { AutomaticGainControl.create(session) }.getOrNull()?.let { effect ->
+                runCatching { effect.setEnabled(true) }
+                effects += effect
+            }
+        }
+    }
+
+    private fun releaseEffects() {
+        effects.forEach { runCatching { it.release() } }
+        effects.clear()
     }
 
     /** A capture that never started: the denoiser it was handed is done with too. */
@@ -259,7 +317,8 @@ class WhisperRecorder(
             if (n == 0) continue
             var rawSq = 0.0
             for (i in 0 until n) {
-                val s = chunk[i] / 32768f
+                // The gain asked for (#1722), clipped where it would overflow.
+                val s = if (gain == 1f) chunk[i] / 32768f else (chunk[i] / 32768f * gain).coerceIn(-1f, 1f)
                 raw[i] = s
                 rawSq += (s * s).toDouble()
             }
@@ -367,6 +426,7 @@ class WhisperRecorder(
         thread = null
         record?.let {
             runCatching { it.stop() }
+            releaseEffects()
             runCatching { it.release() }
         }
         record = null

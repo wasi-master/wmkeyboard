@@ -821,6 +821,58 @@ internal fun VoiceSettings(repository: SettingsRepository, settings: LiveSetting
         if (whisperListed || whistleListed || etListed.isNotEmpty()) item {
             VoiceDenoiseSetting(repository, settings, scope)
         }
+        // How those engines open the microphone (#1722); the phone's
+        // recognizer opens its own and none of this reaches it.
+        val recordsItself = whisperListed || whistleListed || etListed.isNotEmpty()
+        item(level = SettingLevel.ADVANCED, visible = recordsItself) {
+            ChoiceSetting(
+                R.string.voice_mic_source_title,
+                subtitle = stringResource(R.string.voice_mic_source_subtitle),
+                info = stringResource(R.string.voice_mic_source_info),
+                options = listOf(
+                    com.wasimaster.wmkeyboard.core.settings.VoiceBarSettings.MIC_SOURCE_RECOGNITION to stringResource(R.string.voice_mic_source_recognition),
+                    com.wasimaster.wmkeyboard.core.settings.VoiceBarSettings.MIC_SOURCE_COMMUNICATION to stringResource(R.string.voice_mic_source_communication),
+                    com.wasimaster.wmkeyboard.core.settings.VoiceBarSettings.MIC_SOURCE_UNPROCESSED to stringResource(R.string.voice_mic_source_unprocessed),
+                    com.wasimaster.wmkeyboard.core.settings.VoiceBarSettings.MIC_SOURCE_MIC to stringResource(R.string.voice_mic_source_mic),
+                ),
+                selected = settings.watch { it.voiceBar.micSource },
+                default = SettingsDefaults.voiceBar.micSource,
+            ) { scope.launch { repository.setVoiceMicSource(it) } }
+        }
+        item(level = SettingLevel.ADVANCED, visible = recordsItself) {
+            ToggleSetting(
+                R.string.voice_mic_ns_title,
+                stringResource(R.string.voice_mic_ns_subtitle),
+                settings.watch { it.voiceBar.micNoiseSuppressor },
+                info = stringResource(R.string.voice_mic_ns_info),
+                default = SettingsDefaults.voiceBar.micNoiseSuppressor,
+            ) { scope.launch { repository.setVoiceMicNoiseSuppressor(it) } }
+        }
+        item(level = SettingLevel.ADVANCED, visible = recordsItself) {
+            ToggleSetting(
+                R.string.voice_mic_agc_title,
+                stringResource(R.string.voice_mic_agc_subtitle),
+                settings.watch { it.voiceBar.micAutoGain },
+                info = stringResource(R.string.voice_mic_agc_info),
+                default = SettingsDefaults.voiceBar.micAutoGain,
+            ) { scope.launch { repository.setVoiceMicAutoGain(it) } }
+        }
+        item(level = SettingLevel.ADVANCED, visible = recordsItself) {
+            val gainFormat = stringResource(R.string.voice_mic_gain_value)
+            SliderSetting(
+                R.string.voice_mic_gain_title,
+                subtitle = stringResource(R.string.voice_mic_gain_subtitle),
+                value = settings.watch { it.voiceBar.micGainDb }.toFloat(),
+                range = com.wasimaster.wmkeyboard.core.settings.VoiceBarSettings.MIC_GAIN_MIN_DB.toFloat()..com.wasimaster.wmkeyboard.core.settings.VoiceBarSettings.MIC_GAIN_MAX_DB.toFloat(),
+                display = { gainFormat.format(it.roundToInt()) },
+                info = stringResource(R.string.voice_mic_gain_info),
+                default = SettingsDefaults.voiceBar.micGainDb.toFloat(),
+                steps = com.wasimaster.wmkeyboard.core.settings.VoiceBarSettings.MIC_GAIN_MAX_DB - com.wasimaster.wmkeyboard.core.settings.VoiceBarSettings.MIC_GAIN_MIN_DB - 1,
+            ) { picked -> scope.launch { repository.setVoiceMicGainDb(picked.roundToInt()) } }
+        }
+        item(level = SettingLevel.ADVANCED, visible = recordsItself) {
+            VoiceMicTestRow(settings)
+        }
     }
     // The group shows for the engines that read it (#305): Whistle takes it as
     // keywords (#548), offline Whisper's whisper.cpp models as their prompt

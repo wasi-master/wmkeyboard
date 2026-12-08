@@ -1831,6 +1831,11 @@ private fun SearchStrings.voiceRows(): List<SettingsSearchEntry> {
         ),
         row(R.string.voice_bias_personal_title, R.string.voice_bias_personal_subtitle),
         row(R.string.voice_replace_group, R.string.voice_replace_add_subtitle),
+        row(R.string.voice_mic_source_title, R.string.voice_mic_source_subtitle),
+        row(R.string.voice_mic_ns_title, R.string.voice_mic_ns_subtitle),
+        row(R.string.voice_mic_agc_title, R.string.voice_mic_agc_subtitle),
+        row(R.string.voice_mic_gain_title, R.string.voice_mic_gain_subtitle),
+        row(R.string.voice_mic_test_title, R.string.voice_mic_test_subtitle),
     ) + listOfNotNull(
         // Only where this phone's chip has an NPU build of Whisper Tiny.
         providerEntry(

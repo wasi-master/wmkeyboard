@@ -7866,6 +7866,19 @@ data class VoiceBarSettings(
      */
     val mic: String = MIC_AUTO,
     /**
+     * Android's audio source the engines that record a clip themselves open
+     * the microphone with (#1722): [MIC_SOURCE_RECOGNITION], the default and
+     * what they always used, [MIC_SOURCE_COMMUNICATION], [MIC_SOURCE_UNPROCESSED]
+     * or [MIC_SOURCE_MIC]. The ids are `core.voice.MicCapture.Source`'s.
+     */
+    val micSource: String = MIC_SOURCE_RECOGNITION,
+    /** Android's noise suppressor on that capture, where the phone has one (#1722). */
+    val micNoiseSuppressor: Boolean = false,
+    /** Android's automatic gain control on that capture, where the phone has one (#1722). */
+    val micAutoGain: Boolean = false,
+    /** The keyboard's own gain on the captured audio, in dB, [MIC_GAIN_MIN_DB] to [MIC_GAIN_MAX_DB] (#1722). */
+    val micGainDb: Int = 0,
+    /**
      * The microphone switch on the voice surfaces, and the [mic] pick behind
      * it. Off, dictation listens through whatever Android picks: no headset
      * routing, no button, no "Using … mic" notice.
@@ -7947,6 +7960,17 @@ data class VoiceBarSettings(
         const val MIC_USB = "usb"
         const val MIC_BLUETOOTH = "bluetooth"
         val MICS = listOf(MIC_AUTO, MIC_PHONE, MIC_WIRED, MIC_USB, MIC_BLUETOOTH)
+
+        /** [micSource]'s choices, as `core.voice.MicCapture.Source` names them. */
+        const val MIC_SOURCE_RECOGNITION = "recognition"
+        const val MIC_SOURCE_COMMUNICATION = "communication"
+        const val MIC_SOURCE_UNPROCESSED = "unprocessed"
+        const val MIC_SOURCE_MIC = "mic"
+        val MIC_SOURCES = listOf(MIC_SOURCE_RECOGNITION, MIC_SOURCE_COMMUNICATION, MIC_SOURCE_UNPROCESSED, MIC_SOURCE_MIC)
+
+        /** [micGainDb]'s range, as `core.voice.MicCapture` clamps it. */
+        const val MIC_GAIN_MIN_DB = -10
+        const val MIC_GAIN_MAX_DB = 20
 
         /** [modelKeepMinutes]: the same wait as every other model, two minutes on most phones. */
         const val MODEL_KEEP_DEFAULT = 2
@@ -15241,6 +15265,10 @@ class SettingsRepository(private val context: Context) {
         private val VOICE_STRIP_LANGUAGE_CHIP = booleanPreferencesKey("voice_strip_language_chip")
         private val VOICE_STRIP_MIC_RIGHT = booleanPreferencesKey("voice_strip_mic_right")
         private val VOICE_MIC = stringPreferencesKey("voice_mic")
+        private val VOICE_MIC_SOURCE = stringPreferencesKey("voice_mic_source")
+        private val VOICE_MIC_NOISE_SUPPRESSOR = booleanPreferencesKey("voice_mic_noise_suppressor")
+        private val VOICE_MIC_AUTO_GAIN = booleanPreferencesKey("voice_mic_auto_gain")
+        private val VOICE_MIC_GAIN_DB = intPreferencesKey("voice_mic_gain_db")
         private val VOICE_MIC_SWITCH = booleanPreferencesKey("voice_mic_switch")
         private val VOICE_ENGINE_PICKER = booleanPreferencesKey("voice_engine_picker")
         private val VOICE_HIDDEN_ENGINES = stringPreferencesKey("voice_hidden_engines")
@@ -18287,6 +18315,12 @@ class SettingsRepository(private val context: Context) {
             stripLanguageChip = p[VOICE_STRIP_LANGUAGE_CHIP] ?: defaults.voiceBar.stripLanguageChip,
             stripMicRight = p[VOICE_STRIP_MIC_RIGHT] ?: defaults.voiceBar.stripMicRight,
             mic = p[VOICE_MIC]?.takeIf { it in VoiceBarSettings.MICS } ?: defaults.voiceBar.mic,
+            micSource = p[VOICE_MIC_SOURCE]?.takeIf { it in VoiceBarSettings.MIC_SOURCES } ?: defaults.voiceBar.micSource,
+            micNoiseSuppressor = p[VOICE_MIC_NOISE_SUPPRESSOR] ?: defaults.voiceBar.micNoiseSuppressor,
+            micAutoGain = p[VOICE_MIC_AUTO_GAIN] ?: defaults.voiceBar.micAutoGain,
+            micGainDb = p[VOICE_MIC_GAIN_DB]
+                ?.coerceIn(VoiceBarSettings.MIC_GAIN_MIN_DB, VoiceBarSettings.MIC_GAIN_MAX_DB)
+                ?: defaults.voiceBar.micGainDb,
             micSwitch = p[VOICE_MIC_SWITCH] ?: defaults.voiceBar.micSwitch,
             enginePicker = p[VOICE_ENGINE_PICKER] ?: defaults.voiceBar.enginePicker,
             hiddenEngines = p[VOICE_HIDDEN_ENGINES]?.split(',')?.filter { it.isNotBlank() }?.toSet()
@@ -20344,6 +20378,20 @@ class SettingsRepository(private val context: Context) {
     /** [VoiceBarSettings.stripMicRight]. */
     suspend fun setVoiceStripMicRight(value: Boolean) =
         editPrefs { it[VOICE_STRIP_MIC_RIGHT] = value }
+
+    /** [VoiceBarSettings.micSource]; a value not on offer is not stored (#1722). */
+    suspend fun setVoiceMicSource(value: String) {
+        if (value !in VoiceBarSettings.MIC_SOURCES) return
+        editPrefs { it[VOICE_MIC_SOURCE] = value }
+    }
+
+    suspend fun setVoiceMicNoiseSuppressor(value: Boolean) = editPrefs { it[VOICE_MIC_NOISE_SUPPRESSOR] = value }
+
+    suspend fun setVoiceMicAutoGain(value: Boolean) = editPrefs { it[VOICE_MIC_AUTO_GAIN] = value }
+
+    suspend fun setVoiceMicGainDb(value: Int) = editPrefs {
+        it[VOICE_MIC_GAIN_DB] = value.coerceIn(VoiceBarSettings.MIC_GAIN_MIN_DB, VoiceBarSettings.MIC_GAIN_MAX_DB)
+    }
 
     suspend fun setVoiceMic(value: String) {
         if (value !in VoiceBarSettings.MICS) return

@@ -842,6 +842,7 @@ import com.wasimaster.wmkeyboard.core.voice.VoiceDenoise
 import com.wasimaster.wmkeyboard.core.voice.VoiceStream
 import com.wasimaster.wmkeyboard.core.voice.VoicePunctuation
 import com.wasimaster.wmkeyboard.core.voice.VoiceReplacements
+import com.wasimaster.wmkeyboard.core.voice.MicCapture
 import com.wasimaster.wmkeyboard.core.voice.VoiceSymbols
 import com.wasimaster.wmkeyboard.core.voice.VoiceCasing
 import com.wasimaster.wmkeyboard.core.voice.VoiceSpacing
@@ -4706,6 +4707,8 @@ open class WMKeyboardService : InputMethodService() {
         val silenceStopMs: Int,
         val pauseCutSeconds: Int,
         val denoise: String,
+        /** Source, Android's effects and gain (#1722): a change opens the microphone again. */
+        val capture: MicCapture = MicCapture.DEFAULT,
     )
 
     private class CarriedMic(val recorder: WhisperRecorder, val setup: CaptureSetup?)
@@ -45528,6 +45531,7 @@ open class WMKeyboardService : InputMethodService() {
             silenceStopMs = silenceStopMs,
             pauseCutSeconds = VOICE_PAUSE_CUT_SECONDS,
             denoise = if (model != null) denoiseLevel else VoiceDenoise.OFF,
+            capture = micCapture(),
         )
         // The microphone the last clip left open, holding what was said while
         // that clip was transcribed. One that stopped meanwhile with nothing
@@ -45601,6 +45605,7 @@ open class WMKeyboardService : InputMethodService() {
             denoise = denoise,
             carryOver = true,
             pauseCutSeconds = setup.pauseCutSeconds,
+            capture = setup.capture,
         )
         if (carried == null && !recorder.start()) {
             _uiState.update {
@@ -46557,6 +46562,12 @@ open class WMKeyboardService : InputMethodService() {
         val voiceBar = _uiState.value.settings.voiceBar
         if (voiceBar.aiTidy && !voiceBar.plainTyping()) return false
         return !latinXlitApplies(voiceRomanizedIds())
+    }
+
+    /** How the microphone is opened for a clip, as the voice settings say (#1722). */
+    private fun micCapture(): MicCapture {
+        val bar = _uiState.value.settings.voiceBar
+        return MicCapture.of(bar.micSource, bar.micNoiseSuppressor, bar.micAutoGain, bar.micGainDb)
     }
 
     /** The dictation heard from the user just now (#1767): "End dictation after silence" counts from here. */

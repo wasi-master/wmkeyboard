@@ -28,6 +28,7 @@ import com.wasimaster.wmkeyboard.core.voice.VoiceInputEngine
 import com.wasimaster.wmkeyboard.core.voice.VoiceMics
 import com.wasimaster.wmkeyboard.core.voice.VoicePunctuation
 import com.wasimaster.wmkeyboard.core.voice.VoiceReplacements
+import com.wasimaster.wmkeyboard.core.voice.MicCapture
 import com.wasimaster.wmkeyboard.core.voice.VoiceSymbols
 import com.wasimaster.wmkeyboard.core.voice.VoiceSwearing
 import com.wasimaster.wmkeyboard.core.voice.VoiceStream
@@ -377,6 +378,10 @@ class AppDictation(
             preferredDevice = VoiceMics.deviceFor(app, settings.voiceBar.mic),
             maxSeconds = maxSeconds,
             denoise = denoise,
+            // The source, effects and gain the keyboard's own dictation records with (#1722).
+            capture = settings.voiceBar.let {
+                MicCapture.of(it.micSource, it.micNoiseSuppressor, it.micAutoGain, it.micGainDb)
+            },
         )
         if (!rec.start()) {
             fail(Error.MIC)
