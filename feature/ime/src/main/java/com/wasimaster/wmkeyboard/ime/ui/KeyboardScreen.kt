@@ -33644,6 +33644,7 @@ private fun ShiftKeyLabel(visual: KeyVisual, settings: KeyboardSettings, fontSca
         val fit = remember(visual.label, baseSize, fontScale) { LabelFit() }
         Text(
             text = visual.label,
+            modifier = Modifier.hiddenWhileFitting(fit),
             fontSize = (baseSize * fontScale * fit.scale).sp,
             fontFamily = keyOwnFontFamily(visual.fontAxes),
             fontWeight = if (visual.bold ?: settings.accessibility.boldLabels) FontWeight.Bold else FontWeight.Medium,
@@ -33657,20 +33658,29 @@ private fun ShiftKeyLabel(visual: KeyVisual, settings: KeyboardSettings, fontSca
 }
 
 /**
- * A key label's shrink-to-fit: one step down per layout that overflows, floored
- * so a label nothing could fit ellipsises rather than shrinking to nothing.
+ * A key label's shrink-to-fit, floored so a label nothing could fit ellipsises
+ * rather than shrinking to nothing.
  *
  * The step used to be the whole of it, and nothing ever stepped back up (#979).
  * A key laid out once in less room than it ends with (a panel growing in, the
  * board measured before its height settles) kept the label it shrank to there:
  * a `1` on the number pad at under half size, sitting off its centre. So the
  * room each step was taken for is kept, and a layout given more room than that
- * starts again from full size and steps down only as far as the new room needs.
+ * starts again from full size and shrinks only as far as the new room needs.
+ *
+ * A label too big for its key used to draw at full size first and then come
+ * down 0.08 a frame: every Persian letter on a switch from English swelled and
+ * settled (#1743). So the step is worked out from how far the text overflows,
+ * which lands in one go, and [pending] keeps the label off screen until the
+ * layout that fits; see [hiddenWhileFitting].
  * Read in the layout callback alone, so a label that fits pays nothing.
  */
 @Stable
 private class LabelFit {
     var scale by mutableFloatStateOf(1f)
+        private set
+    /** A size this label must not be drawn at is still laid out. */
+    var pending by mutableStateOf(false)
         private set
     private var shrunkForWidth = Int.MAX_VALUE
     private var shrunkForHeight = Int.MAX_VALUE
@@ -33683,13 +33693,34 @@ private class LabelFit {
             shrunkForHeight = Int.MAX_VALUE
             return
         }
-        if (result.hasVisualOverflow && scale > 0.5f) {
-            scale -= 0.08f
-            shrunkForWidth = room.maxWidth
-            shrunkForHeight = room.maxHeight
+        if (!result.hasVisualOverflow || scale <= MinLabelFitScale) {
+            if (pending) pending = false
+            return
         }
+        var ratio = 1f
+        val natural = result.multiParagraph
+        if (result.didOverflowWidth && natural.intrinsics.maxIntrinsicWidth > 0f) {
+            ratio = minOf(ratio, room.maxWidth / natural.intrinsics.maxIntrinsicWidth)
+        }
+        if (result.didOverflowHeight && natural.height > 0f) {
+            ratio = minOf(ratio, room.maxHeight / natural.height)
+        }
+        // A hair under the exact ratio, as glyph shaping does not scale quite
+        // linearly; never less than the old step, so a label always settles.
+        scale = minOf(scale * ratio * 0.98f, scale - 0.02f).coerceAtLeast(MinLabelFitScale)
+        shrunkForWidth = room.maxWidth
+        shrunkForHeight = room.maxHeight
+        // This layout is the too-big one: hidden until the next, which fits
+        // or is at the floor, clears it.
+        pending = true
     }
 }
+
+private const val MinLabelFitScale = 0.5f
+
+/** Leaves the label undrawn while [fit] is still shrinking it (#1743). */
+private fun Modifier.hiddenWhileFitting(fit: LabelFit): Modifier =
+    drawWithContent { if (!fit.pending) drawContent() }
 
 /**
  * Whether [key] is a half-space key (it types the zero-width non-joiner) spelt
@@ -34102,6 +34133,8 @@ private fun KeyContent(visual: KeyVisual, settings: KeyboardSettings, contentCol
                             horizontal = if (sideArms) FlickArmInsetDp else 0.dp,
                             vertical = if (endArms) FlickArmInsetDp else 0.dp,
                         )
+                        // Ahead of the font motion, which draws its own text.
+                        .hiddenWhileFitting(fit)
                         .then(morph),
                     fontSize = labelSize,
                     // A single-key style's own axes; null keeps the board's face.
