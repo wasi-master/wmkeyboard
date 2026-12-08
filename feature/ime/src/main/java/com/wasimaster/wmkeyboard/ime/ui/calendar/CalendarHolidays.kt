@@ -122,6 +122,46 @@ internal fun HolidayChip(mark: HolidayMark) {
 }
 
 /**
+ * One day of the month's holidays under the grid (#1716): the day number,
+ * then the names. The selected day's has a stronger outline.
+ */
+@Composable
+internal fun MonthHolidayChip(day: Int, marks: List<HolidayMark>, selected: Boolean, onClick: () -> Unit) {
+    val kb = LocalKbTheme.current
+    val shape = kb.cardShape()
+    val kind = holidayKind(marks.any { it.public })
+    Row(
+        Modifier
+            .height(26.dp)
+            .clip(shape)
+            .border(if (selected) 2.dp else 1.dp, kb.accent.copy(alpha = if (selected) 1f else OUTLINE_ALPHA), shape)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Icons.Outlined.Celebration, contentDescription = kind, tint = kb.accent, modifier = Modifier.size(14.dp))
+        Text(
+            day.toString(),
+            color = kb.accent,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            modifier = Modifier.padding(start = 6.dp),
+        )
+        Text(
+            marks.joinToString(" · ") { it.name },
+            color = kb.suggestionText,
+            fontSize = 12.sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier
+                .padding(start = 6.dp)
+                .widthIn(max = 200.dp),
+        )
+    }
+}
+
+/**
  * One holiday in the agenda, above its day's events. Only plain layouts here:
  * the agenda asks each day for its intrinsic height, which a lazy list cannot
  * answer (#1599).

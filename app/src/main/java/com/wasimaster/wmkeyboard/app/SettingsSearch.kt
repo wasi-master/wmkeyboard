@@ -2121,6 +2121,11 @@ private fun SearchStrings.toolPageRowsA(): List<SettingsSearchEntry> = listOfNot
         R.string.tooldetail_calendar_other_holidays_title,
         R.string.tooldetail_calendar_other_holidays_subtitle,
     ),
+    toolEntry(
+        ToolbarTool.CALENDAR,
+        R.string.tooldetail_calendar_month_holidays_title,
+        R.string.tooldetail_calendar_month_holidays_subtitle,
+    ),
     toolEntry(ToolbarTool.CALENDAR, R.string.tooldetail_calendar_otd_title, R.string.tooldetail_calendar_otd_subtitle),
     toolEntry(
         ToolbarTool.CALENDAR,

@@ -88,6 +88,14 @@ internal fun CalendarHolidaysGroup(repository: SettingsRepository, settings: Liv
                 default = SettingsDefaults.calendarTool.otherHolidays,
             ) { scope.launch { repository.setCalendarOtherHolidays(it) } }
         }
+        item(visible = on) {
+            ToggleSetting(
+                R.string.tooldetail_calendar_month_holidays_title,
+                stringResource(R.string.tooldetail_calendar_month_holidays_subtitle),
+                settings.watch { it.calendarTool.monthHolidays },
+                default = SettingsDefaults.calendarTool.monthHolidays,
+            ) { scope.launch { repository.setCalendarMonthHolidays(it) } }
+        }
     }
     if (choosing) {
         HolidayCountryDialog(region, onDismiss = { choosing = false }) { code ->

@@ -180,6 +180,8 @@
     <string name="tooldetail_calendar_holiday_country_until">%1$s, up to %2$d</string>
     <string name="tooldetail_calendar_other_holidays_title">Religious and optional days</string>
     <string name="tooldetail_calendar_other_holidays_subtitle">Also days that are not a public holiday for everyone</string>
+    <string name="tooldetail_calendar_month_holidays_title">List the month\'s holidays</string>
+    <string name="tooldetail_calendar_month_holidays_subtitle">A row under the month grid with each holiday of the shown month</string>
 
     <!-- Events of the past in the calendar (#1589). -->
     <string name="tooldetail_calendar_otd_title">On this day</string>

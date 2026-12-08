@@ -682,8 +682,37 @@ private fun MonthFace(state: KeyboardUiState, ui: CalendarUi, animate: Boolean, 
                 .weight(1f)
                 .calendarSwipe { act(CalendarAction.Month(it)) },
         )
+        if (tool.monthHolidays) MonthHolidays(ui, act)
         DaySummary(ui, altCalendars, hijriAdjust, onThisDayAction(state, act))
         DayCards(ui, animate, act, Modifier.fillMaxWidth())
+    }
+}
+
+/**
+ * The shown month's holidays as a row of chips under the grid (#1716), the
+ * selected day's lit; a press selects the day, so its card comes up below.
+ * Nothing at all in a month without one.
+ */
+@Composable
+private fun MonthHolidays(ui: CalendarUi, act: (CalendarAction) -> Unit) {
+    val year = ui.shownYear
+    val month = ui.shownMonth
+    val days = remember(ui.holidays, year, month) {
+        ui.holidays.entries
+            .filter { it.key.year == year && it.key.month == month }
+            .sortedBy { it.key.day }
+            .map { it.key to it.value }
+    }
+    if (days.isEmpty()) return
+    LazyRow(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 2.dp, bottom = 2.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        items(days, key = { it.first.day }) { (day, marks) ->
+            MonthHolidayChip(day.day, marks, selected = day == ui.selected) { act(CalendarAction.SelectDay(day)) }
+        }
     }
 }
 
