@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import com.wasimaster.wmkeyboard.core.directboot.DirectBoot
 import com.wasimaster.wmkeyboard.ime.suite.SuiteTrust
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -131,7 +132,15 @@ object WmChromaBridge {
         runCatching { context.startActivity(market) }.recoverCatching { context.startActivity(web) }
     }
 
-    private fun prefs(context: Context) = context.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+    /**
+     * Device-protected: [pickPending] is asked every time the keyboard comes up, the lock screen
+     * before the first unlock included, where opening a credential-protected file throws. That
+     * throw ended the keyboard on every show of the PIN screen after a restart, so the phone fell
+     * back to another keyboard or to none (#1705). A pick token is a random id and a time, nothing
+     * of the person's.
+     */
+    private fun prefs(context: Context) =
+        DirectBoot.deviceContext(context.applicationContext).getSharedPreferences(FILE, Context.MODE_PRIVATE)
 
     private fun <T> ask(context: Context, method: String, extras: Bundle?, read: (String) -> T?): ChromaAnswer<T> {
         if (!installed(context)) return ChromaAnswer.Missing

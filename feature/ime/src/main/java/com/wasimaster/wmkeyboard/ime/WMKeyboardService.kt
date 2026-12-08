@@ -11513,7 +11513,9 @@ open class WMKeyboardService : InputMethodService() {
             // Same for the vocabulary nudges — unless the cooldown is a day,
             // in which case today's already-shown words carry over.
             vocabRetired.clear()
-            if (_uiState.value.settings.vocabulary.cooldown == VocabCooldown.ONCE_PER_DAY) {
+            // Not before the first unlock: the day's list is in a
+            // credential-protected file, and opening it there throws (#1705).
+            if (userUnlocked && _uiState.value.settings.vocabulary.cooldown == VocabCooldown.ONCE_PER_DAY) {
                 vocabRetired += vocabPrefs.nudgedOn(vocabToday())
             }
             if (_uiState.value.vocabDaily != null) _uiState.update { it.copy(vocabDaily = null) }

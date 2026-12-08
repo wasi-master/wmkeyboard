@@ -376,6 +376,13 @@ user's:
   with nothing above it to catch a throw, so both are guarded there: a key
   press that cannot sound must not end the keyboard, which before the first
   unlock leaves a password nobody can type (#1509).
+- **Small state files.** Opening a credential-protected `SharedPreferences`
+  file before the first unlock throws, and anything the keyboard opens as it
+  comes up runs on the PIN screen too. Such files are either kept in
+  device-protected storage (when they hold nothing of the user's, like the
+  WM Chroma pick token) or read only once `userUnlocked` is true. A read
+  that missed this rule ended the keyboard on every show of the lock screen
+  after a restart in 0.6.8 (#1705).
 
 `ACTION_USER_UNLOCKED` arrives while the keyboard is often still on screen, so
 the service re-attaches the real stores, rebuilds the suggestion engine around

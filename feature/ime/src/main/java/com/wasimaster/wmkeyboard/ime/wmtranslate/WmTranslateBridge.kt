@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import com.wasimaster.wmkeyboard.core.directboot.DirectBoot
 import com.wasimaster.wmkeyboard.core.providers.ProviderCodec
 import com.wasimaster.wmkeyboard.core.providers.ProviderTool
 import com.wasimaster.wmkeyboard.core.providers.ProviderTypes
@@ -65,7 +66,11 @@ object WmTranslateBridge {
                 val first = snapshot == null
                 snapshot = s
                 // Keeping in step: a changed translate setup tells WM Translate to read it again.
-                if (!first && TranslateShare.mode(app) == TranslateWire.SHARE_FOLLOW) notifyConfig(app)
+                // Not before the first unlock, where the share choice's file cannot be opened
+                // and the throw would end the process the lock screen's keyboard runs in (#1705).
+                if (!first && DirectBoot.isUserUnlocked(app) && TranslateShare.mode(app) == TranslateWire.SHARE_FOLLOW) {
+                    notifyConfig(app)
+                }
             }
         }
     }
