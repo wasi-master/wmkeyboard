@@ -559,20 +559,6 @@ private fun TimersSection(data: ClockData, hour24: Boolean) {
             }
         }
     }
-    var creating by remember { mutableStateOf(false) }
-    // A timer of any length, not only a preset's (#1734): the keyboard panel's
-    // keypad had the only way to start one.
-    RegisterAddFab(stringResource(ImeR.string.ime_clock_new_timer)) { creating = true }
-    if (creating) {
-        TimerDialog(
-            onDismiss = { creating = false },
-            onStart = { label, ms ->
-                ClockEngine.update(context) { ClockActions.startTimer(it, label, ms, System.currentTimeMillis()).second }
-                creating = false
-            },
-            onSavePreset = { label, ms -> ClockStore.get(context).update { ClockActions.savePreset(it, label, ms) } },
-        )
-    }
     if (data.timers.isEmpty()) {
         CaptionText(stringResource(R.string.clock_no_timers))
         return
@@ -582,80 +568,6 @@ private fun TimersSection(data: ClockData, hour24: Boolean) {
             item(key = t.id) { TimerRow(t, now, hour24) }
         }
     }
-}
-
-/**
- * A new timer: hours, minutes and seconds as three number boxes, and a
- * label. Start runs it; Save as preset keeps the length among the chips
- * above the list, and the keyboard panel's, without starting it.
- */
-@Composable
-private fun TimerDialog(onDismiss: () -> Unit, onStart: (String, Long) -> Unit, onSavePreset: (String, Long) -> Unit) {
-    var hours by rememberSaveable { mutableStateOf("") }
-    var minutes by rememberSaveable { mutableStateOf("") }
-    var seconds by rememberSaveable { mutableStateOf("") }
-    var label by rememberSaveable { mutableStateOf("") }
-    var saved by remember { mutableStateOf(false) }
-    val ms = ((hours.toLongOrNull() ?: 0) * 3600 + (minutes.toLongOrNull() ?: 0) * 60 + (seconds.toLongOrNull() ?: 0)) * 1000
-    val valid = ms in 1..MAX_TIMER_MS
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(ImeR.string.ime_clock_new_timer)) },
-        confirmButton = {
-            TextButton(enabled = valid, onClick = { onStart(label.trim(), ms) }) { Text(stringResource(ImeR.string.ime_clock_start)) }
-        },
-        dismissButton = {
-            Row {
-                TextButton(enabled = valid && !saved, onClick = {
-                    onSavePreset(label.trim(), ms)
-                    saved = true
-                }) { Text(stringResource(ImeR.string.ime_clock_save_preset)) }
-                TextButton(onClick = onDismiss) { Text(stringResource(ImeR.string.ime_clock_cancel)) }
-            }
-        },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TimerField(hours, R.string.clock_timer_hours, Modifier.weight(1f)) {
-                        hours = it
-                        saved = false
-                    }
-                    TimerField(minutes, R.string.clock_timer_minutes, Modifier.weight(1f)) {
-                        minutes = it
-                        saved = false
-                    }
-                    TimerField(seconds, R.string.clock_timer_seconds, Modifier.weight(1f)) {
-                        seconds = it
-                        saved = false
-                    }
-                }
-                OutlinedTextField(
-                    value = label,
-                    onValueChange = {
-                        label = it.take(LABEL_MAX)
-                        saved = false
-                    },
-                    label = { Text(stringResource(ImeR.string.ime_clock_label_hint)) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-        },
-    )
-}
-
-/** One of the new timer's number boxes: digits only, two for the hours, three for the others so 90 minutes goes in as it is. */
-@Composable
-private fun TimerField(value: String, label: Int, modifier: Modifier, onChange: (String) -> Unit) {
-    OutlinedTextField(
-        value = value,
-        onValueChange = { typed -> onChange(typed.filter(Char::isDigit).take(if (label == R.string.clock_timer_hours) 2 else 3)) },
-        label = { Text(stringResource(label), maxLines = 1) },
-        placeholder = { Text("0") },
-        singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-        modifier = modifier,
-    )
 }
 
 @Composable
@@ -958,7 +870,4 @@ private fun kindLabel(kind: HistoryKind): Int = when (kind) {
 private const val LABEL_MAX = 60
 private const val MINUTE_MS = 60_000L
 private const val DAY_MS = 86_400_000L
-
-/** The longest timer the keypad in the keyboard can set too: 99:59:59. */
-private const val MAX_TIMER_MS = (99L * 3600 + 59 * 60 + 59) * 1000
 private const val HISTORY_SHOWN = 200
