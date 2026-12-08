@@ -73,7 +73,6 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Settings
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Star
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Visibility
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.VisibilityOff
-import com.wasimaster.wmkeyboard.core.settings.EmojiBarMode
 import com.wasimaster.wmkeyboard.core.settings.KaomojiRailButton
 import com.wasimaster.wmkeyboard.core.settings.KaomojiRailSide
 import com.wasimaster.wmkeyboard.core.settings.KaomojiSettings
@@ -734,7 +733,7 @@ internal fun KaomojiTypingPanel(
     val entry = state.kaomojiText ?: return
     val act = panel.emoji.kaomoji.onAction
     val fullBleed = state.settings.emojiFullBleed
-    val barCompensation = if (state.settings.emojiBarMode == EmojiBarMode.ALWAYS) EmojiBarHeight else 0.dp
+    val barCompensation = if (emojiRowHeld(state.settings)) EmojiBarHeight else 0.dp
     val strip = captureStripHeight(state)
     val hidden = if (fullBleed) {
         fullBleedHiddenRows(state, macroRowAtPanelOpen(state))

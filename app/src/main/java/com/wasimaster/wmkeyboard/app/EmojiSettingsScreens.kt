@@ -199,6 +199,15 @@ internal fun EmojiSettings(
         item(visible = emojiRowOverridden) {
             ModeRowOverrides(BarRow.EMOJI, settings, onNavigate)
         }
+        item(visible = barMode == EmojiBarMode.ALWAYS) {
+            ToggleSetting(
+                R.string.langemoji_emoji_row_toggle_title,
+                stringResource(R.string.langemoji_emoji_row_toggle_subtitle),
+                settings.watch { it.emoji.rowToggle },
+                info = stringResource(R.string.langemoji_emoji_row_toggle_info),
+                default = SettingsDefaults.emoji.rowToggle,
+            ) { scope.launch { repository.setEmojiRowToggle(it) } }
+        }
         item(visible = barMode != EmojiBarMode.OFF, level = SettingLevel.ADVANCED) {
             ChoiceSetting(
                 title = R.string.langemoji_emoji_bar_content_title,

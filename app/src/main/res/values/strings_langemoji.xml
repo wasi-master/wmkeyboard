@@ -222,6 +222,9 @@
     <string name="langemoji_emoji_bar_count_title">Emoji in the row</string>
     <string name="langemoji_emoji_bar_count_subtitle">How many fit across. A higher number packs them tighter</string>
     <string name="langemoji_emoji_bar_count_info">The row divides its width into this many slots and makes the emoji small enough to fit them. A higher number gives smaller emoji that are closer together. When scrolling is off, the row hides the emoji after the last slot. When scrolling is on, a swipe shows them.</string>
+    <string name="langemoji_emoji_row_toggle_title">Show and hide from the strip</string>
+    <string name="langemoji_emoji_row_toggle_subtitle">A button on the suggestion strip shows and hides the row</string>
+    <string name="langemoji_emoji_row_toggle_info">When this is on, the emoji row on its own row starts hidden, and an emoji button on the suggestion strip shows it and hides it again, the way the tools\' own row can sit behind the strip\'s arrow. The row stays the way you left it until you tap the button again. When it\'s off, the row is always there.</string>
     <string name="langemoji_emoji_bar_scroll_title">Scroll the emoji row</string>
     <string name="langemoji_emoji_bar_scroll_subtitle">Swipe sideways for the emoji after the visible ones</string>
     <string name="langemoji_emoji_bar_scroll_info">When this is on, and it is on by default, you can swipe the row sideways to reach the emoji after the visible ones. When this is off, the row does not move. It shows only the emoji that fit, so a sideways swipe cannot move it under your finger.</string>

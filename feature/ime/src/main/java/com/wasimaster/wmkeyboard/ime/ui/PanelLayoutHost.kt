@@ -33,7 +33,6 @@ import com.wasimaster.wmkeyboard.core.layout.PanelFieldKind
 import com.wasimaster.wmkeyboard.core.layout.PanelKind
 import com.wasimaster.wmkeyboard.core.layout.PanelLayoutSpec
 import com.wasimaster.wmkeyboard.core.settings.ClipPanelExtraHeightRange
-import com.wasimaster.wmkeyboard.core.settings.EmojiBarMode
 import com.wasimaster.wmkeyboard.core.settings.MediaPanelExtraHeightRange
 import com.wasimaster.wmkeyboard.core.settings.PanelHeightKind
 import com.wasimaster.wmkeyboard.core.settings.TextEditAction
@@ -374,7 +373,7 @@ private fun EmojiPanelPage(
             // The always-on emoji row hides while this panel is open; absorbing
             // its height keeps the keyboard from resizing on panel switches.
             val barCompensation =
-                if (state.settings.emojiBarMode == EmojiBarMode.ALWAYS) EmojiBarHeight else 0.dp
+                if (emojiRowHeld(state.settings)) EmojiBarHeight else 0.dp
             // The height bar the GIF and sticker panels carry, over the same
             // shared setting: without it, a panel grown from the GIFs could
             // not be made shorter again from the emoji (Telegram 5530).
