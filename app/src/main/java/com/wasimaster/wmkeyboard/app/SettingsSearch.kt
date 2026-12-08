@@ -196,6 +196,26 @@ private const val CRUMB_SEPARATOR = " › "
  */
 internal const val MODE_EDIT_PATTERN = "mode_edit/{modeId}"
 
+/**
+ * One key layout's editor, the pattern its per-layout rows (Add tablet keys
+ * automatically, the hex grid) name as their [SettingsSearchEntry.screenPattern].
+ * Those rows are on the editor and nowhere else, so a result opens the editor
+ * of the layout being typed on ([openRoute]) rather than the Key layouts list,
+ * where the row it named was not to be found (#1754).
+ */
+internal const val KEYMAP_EDIT_PATTERN = "keymap_edit/{layoutId}"
+
+/**
+ * Where opening this entry goes: [SettingsSearchEntry.route], except for a row
+ * on one layout's editor, which opens the editor of [activeLayoutId].
+ */
+internal fun SettingsSearchEntry.openRoute(activeLayoutId: String): String =
+    if (screenPattern == KEYMAP_EDIT_PATTERN && activeLayoutId.isNotEmpty()) {
+        keyLayoutEditRoute(activeLayoutId)
+    } else {
+        route
+    }
+
 /** The breadcrumb parts that are set, outermost first. */
 private fun SearchStrings.crumb(vararg parts: Int): List<String> =
     parts.filter { it != 0 }.map { getString(it) }
@@ -1372,12 +1392,14 @@ private fun SearchStrings.layoutRows(): List<SettingsSearchEntry> {
             R.string.layout_editor_tablet_expand_subtitle,
             R.string.home_keymaps_title,
             "keymaps",
+            screenPattern = KEYMAP_EDIT_PATTERN,
         ),
         entry(
             R.string.layout_editor_hex_grid_title,
             R.string.layout_editor_hex_grid_subtitle,
             R.string.home_keymaps_title,
             "keymaps",
+            screenPattern = KEYMAP_EDIT_PATTERN,
         ),
     )
 }

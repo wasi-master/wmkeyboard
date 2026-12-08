@@ -947,7 +947,9 @@ private fun SettingsNavHost(
         { entry ->
             SettingsHighlight.request(entry.titleRes, centre = true)
             crumbs.seed(settingsCrumbSeed(entry, NewSettings.wholeIndex, walkHomeTitle))
-            navController.navigate(routeWithExtensions(entry.route, settings.value.extensionsResolved())) {
+            navController.navigate(
+                routeWithExtensions(entry.openRoute(settings.value.activeLayoutId), settings.value.extensionsResolved()),
+            ) {
                 popUpTo(HomeRoute)
                 launchSingleTop = true
             }
@@ -1257,7 +1259,12 @@ private fun SettingsNavGraph(
                         // The search screen stays on the back stack, so backing
                         // out of a setting that was not the one lands on the
                         // same results rather than on the home list (#92).
-                        navController.navigate(routeWithExtensions(result.route, settings.value.extensionsResolved()))
+                        navController.navigate(
+                            routeWithExtensions(
+                                result.openRoute(settings.value.activeLayoutId),
+                                settings.value.extensionsResolved(),
+                            ),
+                        )
                     },
                 )
             }
@@ -3237,7 +3244,7 @@ private fun SettingsNavGraph(
                         // dropped: back still returns to the conversation.
                         SettingsHighlight.request(entry.titleRes)
                         crumbs?.seed(settingsCrumbSeed(entry, NewSettings.wholeIndex, homeTitle), cover = true)
-                        navController.navigate(entry.route)
+                        navController.navigate(entry.openRoute(settings.value.activeLayoutId))
                     },
                     onOpenAiSettings = { navController.navigate("tool/${ToolbarTool.AI.name}") },
                 )
