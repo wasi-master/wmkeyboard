@@ -21,6 +21,7 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.MenuBo
 import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.OpenInNew
 import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.Redo
 import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.Send
+import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.ShortText
 import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.StickyNote2
 import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.TextSnippet
 import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.Undo
@@ -447,6 +448,7 @@ object BuiltinIcons {
         "Share" to { Icons.Outlined.Share },
         "Shield" to { Icons.Outlined.Shield },
         "ShoppingCart" to { Icons.Outlined.ShoppingCart },
+        "ShortText" to { Icons.AutoMirrored.Outlined.ShortText },
         "SkipNext" to { Icons.Outlined.SkipNext },
         "SkipPrevious" to { Icons.Outlined.SkipPrevious },
         "SmartButton" to { Icons.Outlined.SmartButton },

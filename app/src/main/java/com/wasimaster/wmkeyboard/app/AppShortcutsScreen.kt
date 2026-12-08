@@ -152,7 +152,7 @@ internal fun AppShortcutsScreen() {
         stringResource(R.string.app_shortcuts_list_group),
         info = stringResource(R.string.app_shortcuts_list_info),
     ) {
-        item(waitsOnSetting = false) {
+        item {
             Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
                 OutlinedTextField(
                     value = query,
@@ -187,7 +187,7 @@ internal fun AppShortcutsScreen() {
             }
         }
         if (rows.isEmpty()) {
-            item(waitsOnSetting = false) { CaptionText(stringResource(R.string.tools_search_empty, query)) }
+            item { CaptionText(stringResource(R.string.tools_search_empty, query)) }
         }
         for (tool in rows) {
             item {
