@@ -7,7 +7,10 @@
      the tapped text for its characters' boxes), or its Translate the screen is
      pressed (ScreenContextService.readPieces, #1592, which asks long texts for
      theirs), or the keyboard's AI reply panel opens or its Read the chat is
-     pressed (readPieces again, for the chat's messages and their sides). At
+     pressed (readPieces again, for the chat's messages and their sides), or,
+     with AI suggestions' Use the chat on screen on, a field opens, empties
+     after a message went, or a suggestion is asked for and the last read is
+     20 s old (readPieces, for the chat a suggestion is asked with). At
      rest it subscribes to
      no events and asks for no window list (#1462): Chromium browsers size
      their own accessibility work to what the enabled services listen to, and

@@ -11664,6 +11664,16 @@ open class WMKeyboardService : InputMethodService() {
         suggestionJob?.cancel()
         smartJob?.cancel()
         clearAiSuggest()
+        if (!restarting) {
+            // The chat read for AI suggestions belongs to the field it was read in.
+            aiChatJob?.cancel()
+            aiChat = emptyList()
+            aiChatKey = null
+            aiChatSawText = false
+            // An empty field in a chat can be offered the start of a reply,
+            // once this field's state is in place.
+            if (aiChatWanted(_uiState.value)) serviceScope.launch(Dispatchers.Main) { scheduleAiSuggest() }
+        }
         gestureJob?.cancel()
         commitResolution = null
         dropSpacebarCorrection()
@@ -33462,7 +33472,12 @@ open class WMKeyboardService : InputMethodService() {
             } ?: return@launch
             // A selection is not a place to continue from.
             if (expectedSelStart != expectedSelEnd) return@launch
-            if (!composingNow && !AiContinuation.atWordBoundary(before)) return@launch
+            // The chat on screen, when the user let suggestions use it: an empty
+            // field there is the start of a reply, offered like a continuation.
+            val chatWanted = aiChatWanted(still)
+            val opener = chatWanted && !composingNow && before.isEmpty()
+            if (before.isNotEmpty()) aiChatSawText = true
+            if (!opener && !composingNow && !AiContinuation.atWordBoundary(before)) return@launch
             val conversion = composingNow && still.composer.isConversion
             // A reading is not text to go on from: it is the question (#1048). The
             // preview, since zhuyin's keys are not what the reading looks like.
@@ -33479,7 +33494,7 @@ open class WMKeyboardService : InputMethodService() {
                 settings.ai.stripSuggestWordOnly,
             )
             // What goes before a reading only helps; without it the reading still asks.
-            if (context == null && reading == null) return@launch
+            if (context == null && reading == null && !opener) return@launch
             // Only when the keyboard has little of its own to offer (#1048).
             if (settings.ai.stripSuggestOnlyUnsure &&
                 !AiContinuation.unsure(still.suggestions, composing.toString(), conversion)
@@ -33487,9 +33502,12 @@ open class WMKeyboardService : InputMethodService() {
                 return@launch
             }
             val midWord = composingNow && !conversion
+            // An opener waits for a fresh read: the message just sent is part of it.
+            val chat = if (chatWanted && reading == null) aiChatForRequest(wait = opener) else null
+            if (seq != aiSuggestSeq || opener && chat == null) return@launch
             val answer = withContext(Dispatchers.IO) {
                 runCatching {
-                    requestAiContinuation(context.orEmpty(), settings, seq, composingNow, midWord, reading)
+                    requestAiContinuation(context.orEmpty(), settings, seq, composingNow, midWord, reading, chat)
                 }.getOrNull()
             } ?: return@launch
             // Faded text after the caret would cover whatever already follows it.
@@ -33509,6 +33527,70 @@ open class WMKeyboardService : InputMethodService() {
     /** Whether the chip's text carries on the word being typed, so a tap adds no space of its own. */
     private var aiSuggestMidWord = false
 
+    /**
+     * The chat on screen for AI suggestions, with **Use the chat on screen**
+     * on: read through the screen-reading accessibility service, for the field
+     * [aiChatKey] names, at [aiChatAt]. Memory only, dropped on a new field.
+     */
+    private var aiChat: List<ReplyTurn> = emptyList()
+    private var aiChatKey: String? = null
+    private var aiChatAt = 0L
+
+    /** Text was typed since the chat was read: when the field is empty again, a message went and the chat moved on. */
+    private var aiChatSawText = false
+    private var aiChatJob: Job? = null
+
+    /** Suggestions may read the chat on screen: the build has the service, the user turned the row on and the service. */
+    private fun aiChatWanted(state: KeyboardUiState): Boolean =
+        com.wasimaster.wmkeyboard.app.ChannelFeatures.SCREEN_CONTEXT &&
+            state.settings.ai.stripSuggestChat && ScreenContextService.current != null
+
+    private fun aiChatFieldKey(): String? =
+        currentInputEditorInfo?.let { "${it.packageName}\u0000${it.fieldId}" }
+
+    /**
+     * The chat for a request now, as [AiContinuation.chatTranscript] writes
+     * it. With [wait], a read that is missing, older than
+     * [AiContinuation.CHAT_FRESH_MS] or from before a message went is made
+     * first. Without, the one kept is used and an old one is read again in
+     * the background for the next request, so a keystroke never waits on
+     * the tree walk.
+     */
+    private suspend fun aiChatForRequest(wait: Boolean): String? {
+        val key = aiChatFieldKey() ?: return null
+        val fresh = key == aiChatKey &&
+            SystemClock.uptimeMillis() - aiChatAt < AiContinuation.CHAT_FRESH_MS &&
+            !(wait && aiChatSawText)
+        if (!fresh) {
+            if (wait) {
+                aiChatJob?.cancel()
+                readAiChat(key)
+            } else if (aiChatJob?.isActive != true) {
+                aiChatJob = serviceScope.launch { readAiChat(key) }
+            }
+        }
+        if (key != aiChatKey) return null
+        return AiContinuation.chatTranscript(aiChat)
+    }
+
+    /** One read of the chat above the keyboard into [aiChat], the reply tool's way. */
+    private suspend fun readAiChat(key: String) {
+        val reader = ScreenContextService.current ?: return
+        val metrics = resources.displayMetrics
+        val area = com.wasimaster.wmkeyboard.core.accessibility.ScreenBox(
+            0, 0, metrics.widthPixels, boardTopOnScreen() ?: metrics.heightPixels,
+        )
+        val lines = withContext(Dispatchers.IO) { readChatLines(reader, area) } ?: return
+        if (aiChatFieldKey() != key) return
+        aiChat = com.wasimaster.wmkeyboard.core.shell.ScreenDump
+            .messages(lines, metrics.widthPixels, metrics.heightPixels, max = MAX_REPLY_ENTRIES)
+            .filter { (_, text) -> !ReplyOcrLines.isChrome(text) && !ClipSensitivity.looksSensitive(text) }
+            .map { (mine, text) -> ReplyTurn(fromMe = mine, text = text) }
+        aiChatKey = key
+        aiChatAt = SystemClock.uptimeMillis()
+        aiChatSawText = false
+    }
+
     /** Whether the chip's text is the composing reading's conversion, so a tap replaces the reading. */
     private var aiSuggestConversion = false
 
@@ -33525,6 +33607,7 @@ open class WMKeyboardService : InputMethodService() {
         composingNow: Boolean,
         midWord: Boolean,
         reading: String? = null,
+        chat: String? = null,
     ): String? {
         // The strip's own provider row, when it names one (#1048); the AI
         // tool's otherwise. Either carries the strip's settings.
@@ -33540,9 +33623,9 @@ open class WMKeyboardService : InputMethodService() {
         val system = if (reading != null) {
             AiContinuation.conversionPrompt()
         } else {
-            AiContinuation.prompt(ai.stripSuggestPrompt, midWord)
+            AiContinuation.prompt(ai.stripSuggestPrompt, midWord, chat = chat != null)
         }
-        val user = if (reading != null) context + "\n" + reading else AiContinuation.userMessage(context)
+        val user = if (reading != null) context + "\n" + reading else AiContinuation.userMessage(context, chat)
         val allowed = when {
             reading != null && reasons -> AiContinuation.REASONING_TIMEOUT_MS
             composingNow -> ai.stripSuggestComposingTimeoutMs

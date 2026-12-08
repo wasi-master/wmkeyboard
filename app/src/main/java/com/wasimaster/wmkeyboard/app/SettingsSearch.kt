@@ -2850,6 +2850,8 @@ private fun SearchStrings.toolPageRowsB(): List<SettingsSearchEntry> = listOfNot
     toolEntry(ToolbarTool.AI, R.string.toolai_strip_suggest_after_word_title, R.string.toolai_strip_suggest_after_word_subtitle),
     toolEntry(ToolbarTool.AI, R.string.toolai_strip_suggest_after_words_title, R.string.toolai_strip_suggest_after_words_subtitle),
     toolEntry(ToolbarTool.AI, R.string.toolai_strip_suggest_display_title, R.string.toolai_strip_suggest_display_subtitle),
+    toolEntry(ToolbarTool.AI, R.string.toolai_strip_suggest_chat_title, R.string.toolai_strip_suggest_chat_subtitle)
+        .takeIf { ChannelFeatures.SCREEN_CONTEXT },
     toolEntry(ToolbarTool.AI, R.string.toolai_strip_suggest_idle_title),
     toolEntry(ToolbarTool.AI, R.string.toolai_strip_suggest_timeout_title),
     toolEntry(ToolbarTool.AI, R.string.toolai_strip_suggest_composing_delay_title),

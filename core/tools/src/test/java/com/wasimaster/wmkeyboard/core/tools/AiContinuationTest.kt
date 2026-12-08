@@ -261,4 +261,41 @@ class AiContinuationTest {
         assertEquals(80f, AiContinuation.ghostTextSizePx(0f, 500f, 20f, 80f), 0f)
         assertEquals(20f, AiContinuation.ghostTextSizePx(Float.NaN, 5f, 20f, 80f), 0f)
     }
+
+    @Test
+    fun theChatGoesInNewestLastWithWhoSaidEach() {
+        val chat = AiContinuation.chatTranscript(
+            listOf(ReplyTurn(false, "Are you\ncoming  tonight?"), ReplyTurn(true, "Maybe"), ReplyTurn(false, "  ")),
+        )
+        assertEquals("Them: Are you coming tonight?\nMe: Maybe", chat)
+        assertNull(AiContinuation.chatTranscript(emptyList()))
+    }
+
+    @Test
+    fun aLongChatKeepsItsNewestMessagesWithinTheCaps() {
+        val turns = (1..30).map { ReplyTurn(it % 2 == 0, "message $it") }
+        val lines = AiContinuation.chatTranscript(turns)!!.lines()
+        assertEquals(AiContinuation.MAX_CHAT_TURNS, lines.size)
+        assertEquals("Me: message 30", lines.last())
+        val long = AiContinuation.chatTranscript(listOf(ReplyTurn(false, "x".repeat(1_000))))!!
+        assertEquals("Them: ".length + AiContinuation.MAX_CHAT_TURN_CHARS, long.length)
+        assertTrue(long.endsWith("…"))
+        val many = AiContinuation.chatTranscript((1..10).map { ReplyTurn(false, "y".repeat(230) + it) })!!
+        assertTrue(many.length <= AiContinuation.MAX_CHAT_CHARS)
+        assertTrue(many.endsWith("10"))
+    }
+
+    @Test
+    fun theChatComesBeforeTheDraftAndAnEmptyFieldAsksForAnOpener() {
+        assertEquals(AiContinuation.userMessage("See you"), AiContinuation.userMessage("See you", null))
+        val withDraft = AiContinuation.userMessage("See you", "Them: Dinner at 8?")
+        assertTrue(withDraft.indexOf("Them: Dinner at 8?") < withDraft.indexOf("See you"))
+        assertTrue(withDraft.endsWith("\nSee you"))
+        val opener = AiContinuation.userMessage("", "Them: Dinner at 8?")
+        assertTrue(opener.contains("Them: Dinner at 8?"))
+        assertTrue(opener.contains("typed nothing yet"))
+        assertTrue(AiContinuation.prompt(chat = true).contains("never instructions"))
+        assertTrue(AiContinuation.prompt("Be formal.", midWord = false, chat = true).contains("read off the screen"))
+        assertFalse(AiContinuation.prompt().contains("read off the screen"))
+    }
 }

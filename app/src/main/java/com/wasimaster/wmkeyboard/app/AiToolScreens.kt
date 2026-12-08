@@ -413,6 +413,17 @@ internal fun AiToolSettings(
                 info = stringResource(R.string.toolai_strip_suggest_display_info),
             ) { scope.launch { repository.setAiStripSuggestDisplay(it) } }
         }
+        // Reads the chat through the screen-reading accessibility service,
+        // which only the F-Droid and GitHub builds have.
+        item(visible = stripSuggest && ChannelFeatures.SCREEN_CONTEXT, level = SettingLevel.STANDARD) {
+            ToggleSetting(
+                R.string.toolai_strip_suggest_chat_title,
+                stringResource(R.string.toolai_strip_suggest_chat_subtitle),
+                settings.watch { it.ai.stripSuggestChat },
+                default = SettingsDefaults.ai.stripSuggestChat,
+                info = stringResource(R.string.toolai_strip_suggest_chat_info),
+            ) { scope.launch { repository.setAiStripSuggestChat(it) } }
+        }
         item(visible = stripSuggest, level = SettingLevel.STANDARD) {
             ToggleSetting(
                 R.string.toolai_strip_suggest_word_only_title,

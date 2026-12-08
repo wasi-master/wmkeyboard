@@ -2022,6 +2022,7 @@ internal object SettingsRowIcons {
         put(R.string.toolai_strip_suggest_after_word_title) { Icons.Outlined.AutoAwesome }
         put(R.string.toolai_strip_suggest_after_words_title) { Icons.Outlined.AutoAwesome }
         put(R.string.toolai_strip_suggest_display_title) { Icons.Outlined.AutoAwesome }
+        put(R.string.toolai_strip_suggest_chat_title) { Icons.Outlined.Forum }
         put(R.string.toolai_strip_suggest_idle_title) { Icons.Outlined.Timer }
         put(R.string.toolai_strip_suggest_timeout_title) { Icons.Outlined.Timer }
         put(R.string.toolai_strip_suggest_composing_delay_title) { Icons.Outlined.Timer }
