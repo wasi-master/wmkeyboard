@@ -39292,7 +39292,11 @@ open class WMKeyboardService : InputMethodService() {
         return GlideReading(
             words = declared,
             closeCall = gesture.ambiguityPicker &&
-                SuggestionEngine.glideIsAmbiguous(kept, gesture.pickerSensitivity.margin),
+                (
+                    SuggestionEngine.glideIsAmbiguous(kept, gesture.pickerSensitivity.margin) ||
+                        // "to" and "too" are one line (#1726).
+                        SuggestionEngine.glideHasDoublingTwin(kept, gesture.pickerChoices)
+                    ),
             sandboxAnswered = answered,
             scores = declared.map { byWord[it] ?: leaderScore },
             guesses = guesses,

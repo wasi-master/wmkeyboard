@@ -4702,6 +4702,50 @@ class SuggestionEngine(
         ): Boolean = decoded.size >= 2 && decoded[0].score - decoded[1].score < margin
 
         /**
+         * Whether the leader has a twin among the first [reach] readings that
+         * differs from it only by a doubled letter, "to" and "too", "god" and
+         * "good", scoring within [DOUBLING_TWIN_MARGIN] of it (#1726). A glide
+         * draws both as the same line, so however far apart the lists and the
+         * sentence put them, nothing the finger did chose between them: that
+         * is a close call whatever the score gap says, and the one a pause is
+         * most often asking about. A loop on the key is how a stroke says the
+         * letter is double; without one the commoner word leads by a margin no
+         * sensitivity tier reached.
+         */
+        fun glideHasDoublingTwin(decoded: List<GlideBeam.Candidate>, reach: Int): Boolean {
+            val leader = decoded.firstOrNull()?.takeIf { it.ahead == 0 } ?: return false
+            val single = undoubled(leader.word)
+            for (i in 1 until minOf(decoded.size, reach)) {
+                val other = decoded[i]
+                if (other.ahead != 0 || leader.score - other.score >= DOUBLING_TWIN_MARGIN) continue
+                if (!other.word.equals(leader.word, ignoreCase = true) && undoubled(other.word) == single) return true
+            }
+            return false
+        }
+
+        /** [word] lowercased, every run of one letter cut to a single letter. */
+        private fun undoubled(word: String): String {
+            val out = StringBuilder(word.length)
+            var previous = -1
+            var i = 0
+            while (i < word.length) {
+                val cp = Character.toLowerCase(word.codePointAt(i))
+                if (cp != previous) out.appendCodePoint(cp)
+                previous = cp
+                i += Character.charCount(cp)
+            }
+            return out.toString()
+        }
+
+        /**
+         * How far behind the leader a doubling twin may score and still make
+         * the stroke a close call ([glideHasDoublingTwin]): about a factor of
+         * 150, which "too" behind "to" and "off" behind "of" stay within, and
+         * a spelling the lists barely hold does not.
+         */
+        const val DOUBLING_TWIN_MARGIN = 5.0
+
+        /**
          * How deep the fuzzy walk ranks for the suggest path. The post-walk
          * context boosts can only promote candidates the walk emitted, and
          * ContextMissRateTest measured that single-error targets land in the

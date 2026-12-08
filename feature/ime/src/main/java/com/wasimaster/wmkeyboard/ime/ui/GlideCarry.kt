@@ -66,6 +66,13 @@ internal class GlideCarry {
     val choosing: Boolean
         get() = phase == Phase.CHOOSING
 
+    /**
+     * The finger has a word, or is settling on one: a move away from the
+     * words is a pick on its way, not the stroke carrying on (#1726).
+     */
+    val holding: Boolean
+        get() = phase == Phase.CHOOSING && (chosen != NONE || passing != NONE)
+
     /** Between a pick and the next word: samples belong to no word, and a lift types nothing. */
     val waiting: Boolean
         get() = phase == Phase.WALKING || phase == Phase.READY
@@ -103,6 +110,11 @@ internal class GlideCarry {
     fun reset() {
         phase = Phase.OFF
         carried = false
+    }
+
+    /** The words went away without a pick, and the stroke goes on drawing the same word (#1726). */
+    fun dismissed() {
+        if (phase == Phase.CHOOSING) phase = Phase.OFF
     }
 
     /** The picker opened under a finger at [anchorY]; not [on] leaves it to the lift alone. */

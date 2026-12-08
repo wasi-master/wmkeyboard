@@ -91,4 +91,23 @@ class GlideAmbiguityTest {
         assertTrue(SuggestionEngine.glideIsAmbiguous(pair(1.0)))
         assertFalse(SuggestionEngine.glideIsAmbiguous(pair(1.2)))
     }
+
+    @Test
+    fun `a word and its doubled twin are a close call however far apart they score`() {
+        val toToo = listOf(cand("to", 0.0), cand("tho", -2.0), cand("too", -3.5))
+        assertTrue(SuggestionEngine.glideHasDoublingTwin(toToo, reach = 3))
+        assertFalse(SuggestionEngine.glideIsAmbiguous(toToo, closeCalls))
+        val godGood = listOf(cand("good", 0.0), cand("god", -1.6))
+        assertTrue(SuggestionEngine.glideHasDoublingTwin(godGood, reach = 3))
+    }
+
+    @Test
+    fun `a twin the picker would not show, or the lists barely hold, is no close call`() {
+        val toToo = listOf(cand("to", 0.0), cand("tho", -2.0), cand("too", -3.5))
+        assertFalse(SuggestionEngine.glideHasDoublingTwin(toToo, reach = 2))
+        val farBehind = listOf(cand("will", 0.0), cand("wil", -SuggestionEngine.DOUBLING_TWIN_MARGIN - 1))
+        assertFalse(SuggestionEngine.glideHasDoublingTwin(farBehind, reach = 3))
+        assertFalse(SuggestionEngine.glideHasDoublingTwin(listOf(cand("the", 0.0), cand("then", -0.5)), reach = 3))
+        assertFalse(SuggestionEngine.glideHasDoublingTwin(listOf(cand("To", 0.0), cand("to", -0.5)), reach = 3))
+    }
 }

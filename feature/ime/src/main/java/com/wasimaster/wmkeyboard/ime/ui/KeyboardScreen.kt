@@ -19402,6 +19402,21 @@ internal class GlidePickerState {
     fun picked(): String? = words.getOrNull(hover)
 
     /**
+     * Whether this move has left the words for the keys (#1726): more than
+     * [RESUME_KEYS] key widths to the side of where the stroke stopped, below
+     * the words and over none of them, with no word held for a pick without
+     * a lift. The stroke then goes on drawing the same word. A pause to think
+     * about the next letter used to end the word under the finger, and a
+     * picker with the wrong words could only be lifted on or cancelled.
+     * Sideways only: straight down is the cancel zone, and up is the words.
+     */
+    fun movedOn(x: Float, y: Float, keyWidthPx: Float): Boolean {
+        if (hover >= 0 || carry.holding || keyWidthPx <= 0f) return false
+        val keyPx = if (anchorKeyPx > 0f) anchorKeyPx else keyWidthPx
+        return abs(x - anchorX) > keyWidthPx * RESUME_KEYS && y - anchorY > -keyPx * RESUME_RISE
+    }
+
+    /**
      * What a lift commits: nothing from the cancel zone, the hovered word from
      * a target, and otherwise the decoder's own leader — which is also the
      * answer from a picker that never opened, so the lift asks unconditionally.
@@ -19417,6 +19432,16 @@ internal class GlidePickerState {
 
         /** The setting's ceiling, so the rectangles never run out. */
         val MAX_TARGETS = GlidePickerChoicesRange.last
+
+        /** How far to the side, in key widths, a move goes on with the stroke ([movedOn]). */
+        const val RESUME_KEYS = 1f
+
+        /**
+         * How far above where the stroke stopped, in key heights, a sideways
+         * move may rise and still go on with it: the near words sit a whole
+         * key up, so half of one is still on the way to the next letter.
+         */
+        const val RESUME_RISE = 0.5f
     }
 }
 
@@ -24387,12 +24412,26 @@ private fun KeyRows(
                                     if (hapticOn.value) pickerHaptic()
                                     continue
                                 }
-                                // Frozen: the stroke is finished and the finger
-                                // is only choosing. Hover and the cancel zone
-                                // are all a move can change now.
-                                val entered = picker.track(change.position.x, change.position.y, cancelBelowPx)
-                                if (entered && hapticOn.value) pickerHaptic()
-                                continue
+                                // Off to the side, over no word (#1726): the
+                                // pause was a pause, and the stroke carries on
+                                // with the same word from here. The words go,
+                                // the trail starts again, and a later stop
+                                // asks again once a preview has read the
+                                // longer stroke.
+                                if (picker.movedOn(change.position.x, change.position.y, keyWidth.value)) {
+                                    picker.close()
+                                    carry.dismissed()
+                                    trail.begin()
+                                    dwell.reset(change.position.x, change.position.y, change.uptimeMillis)
+                                    previewedSeg = false
+                                } else {
+                                    // Frozen: the stroke is finished and the finger
+                                    // is only choosing. Hover and the cancel zone
+                                    // are all a move can change now.
+                                    val entered = picker.track(change.position.x, change.position.y, cancelBelowPx)
+                                    if (entered && hapticOn.value) pickerHaptic()
+                                    continue
+                                }
                             }
                             // The letters a pause offered (#1519). Nothing is
                             // added to the word while the finger is choosing;
