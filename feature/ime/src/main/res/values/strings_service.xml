@@ -87,6 +87,12 @@
     <string name="ime_ai_open_settings_action">Open settings</string>
     <string name="ime_ai_download_model_action">Download a model</string>
     <string name="ime_ai_run_action">Run</string>
+    <!-- Chip next to Run that opens a list of the instructions typed before. -->
+    <string name="ime_ai_recent_action">Recent</string>
+    <!-- Chip shown while that list is open: empties it. -->
+    <string name="ime_ai_recent_clear">Clear list</string>
+    <!-- Read out for the cross on one line of that list. -->
+    <string name="ime_ai_recent_forget">Remove from the list</string>
     <string name="ime_ai_report_action">Report</string>
     <!-- Checkbox that takes the markdown marks out of the result. -->
     <string name="ime_ai_strip_markdown_label">Delete markdown</string>

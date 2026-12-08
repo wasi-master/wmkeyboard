@@ -114,6 +114,8 @@ data class CaptureCallbacks(
      * chat's composer is one of the keyboard's own fields.
      */
     val onAiChat: (com.wasimaster.wmkeyboard.ime.AiChatAction) -> Unit = {},
+    /** The AI panel's own controls around its instruction box (#1758), for the same reason. */
+    val onAiPanel: (com.wasimaster.wmkeyboard.ime.AiPanelAction) -> Unit = {},
     /**
      * The KDE Connect panel (#285), here for the same reason: its "type on the
      * computer" line and its address box are keyboard-owned fields. Three

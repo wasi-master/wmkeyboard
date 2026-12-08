@@ -18933,6 +18933,7 @@ private fun KeyboardBody(
                         onSetShowDiff = onAiSetShowDiff,
                         onReport = onAiReport,
                         onOpenToolSettings = onOpenToolSettings,
+                        onPanel = capture.onAiPanel,
                         onChat = capture.onAiChat,
                     )
                 }

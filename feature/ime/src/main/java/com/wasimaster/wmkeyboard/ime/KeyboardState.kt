@@ -2022,6 +2022,8 @@ sealed interface AiUi {
     data class CustomInput(
         val action: com.wasimaster.wmkeyboard.core.tools.AiActionSpec,
         val instruction: String = "",
+        /** Instructions run with [action] before, newest first, for the Recent list (#1758). */
+        val history: List<String> = emptyList(),
     ) : AiUi
     data class Loading(
         val action: com.wasimaster.wmkeyboard.core.tools.AiActionSpec,

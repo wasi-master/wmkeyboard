@@ -50322,6 +50322,7 @@ open class WMKeyboardService : InputMethodService() {
             onSelectionAction = ::onCaptureSelectionAction,
             onSuggestion = ::onCaptureSuggestion,
             onAiChat = ::onAiChatAction,
+            onAiPanel = ::onAiPanelAction,
             onKde = ::onKdeAction,
             onKdeKey = ::onKdeSpecialKey,
             onKdeSend = ::kdeSendComposed,
@@ -51753,6 +51754,9 @@ open class WMKeyboardService : InputMethodService() {
      */
     private val aiLastInstruction = mutableMapOf<String, String>()
 
+    /** The instructions each ask-each-run action ran with, kept for its Recent list (#1758). */
+    private val aiPromptHistory by lazy { AiPromptHistory(this) }
+
     /**
      * The on-device model to run: the explicit selection, or — when nothing
      * (valid) is selected — the only model on disk. So the first download
@@ -51915,7 +51919,8 @@ open class WMKeyboardService : InputMethodService() {
                 lastInstruction = aiLastInstruction[spec.id].orEmpty(),
                 translateTo = _uiState.value.settings.ai.translateTo,
             )
-            _uiState.update { it.copy(ai = AiUi.CustomInput(spec, opening)) }
+            val history = aiPromptHistory.list(spec.id)
+            _uiState.update { it.copy(ai = AiUi.CustomInput(spec, opening, history)) }
             return
         }
         currentInputConnection?.let { commitComposing(it, autocorrect = false) }
@@ -51951,7 +51956,28 @@ open class WMKeyboardService : InputMethodService() {
     /** Backspace/character edits to the typed-instruction buffer. */
     private fun aiCustomInputEdit(transform: (String) -> String) {
         val ai = _uiState.value.ai as? AiUi.CustomInput ?: return
-        _uiState.update { it.copy(ai = AiUi.CustomInput(ai.action, transform(ai.instruction))) }
+        _uiState.update { it.copy(ai = ai.copy(instruction = transform(ai.instruction))) }
+    }
+
+    /**
+     * The instruction box's Recent list (#1758): a past instruction into the
+     * box, ready to run or to change, or one or all of them off the list.
+     */
+    fun onAiPanelAction(action: AiPanelAction) {
+        val ai = _uiState.value.ai as? AiUi.CustomInput ?: return
+        val next = when (action) {
+            is AiPanelAction.PickInstruction -> {
+                vibrate()
+                ai.copy(instruction = action.text)
+            }
+            is AiPanelAction.ForgetInstruction ->
+                ai.copy(history = aiPromptHistory.remove(ai.action.id, action.text))
+            AiPanelAction.ClearInstructions -> {
+                aiPromptHistory.clear(ai.action.id)
+                ai.copy(history = emptyList())
+            }
+        }
+        _uiState.update { if (it.ai is AiUi.CustomInput) it.copy(ai = next) else it }
     }
 
     // ---- AI reply (#234) ----
@@ -53803,6 +53829,9 @@ open class WMKeyboardService : InputMethodService() {
         val input = aiInputText(ai.action)
         val source = input.text.trim()
         aiLastInstruction[ai.action.id] = instruction
+        // Kept for the Recent list (#1758), except in incognito, where
+        // nothing typed is meant to outlast the moment.
+        if (!_uiState.value.incognitoOn) aiPromptHistory.record(ai.action.id, instruction)
         if (source.isNotEmpty()) {
             runAi(ai.action, source, instruction, fromSelection = input.fromSelection)
             return

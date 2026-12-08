@@ -27,6 +27,8 @@ import androidx.compose.foundation.verticalScroll
 import android.os.SystemClock
 import androidx.compose.material.icons.Icons
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Check
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Close
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.ExpandMore
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
@@ -55,6 +57,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
 import com.wasimaster.wmkeyboard.core.theme.FrostSurface
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -80,6 +83,7 @@ import com.wasimaster.wmkeyboard.core.tools.TextDiff
 import com.wasimaster.wmkeyboard.core.tools.TranslateClient
 import com.wasimaster.wmkeyboard.core.tools.visibleAiActions
 import com.wasimaster.wmkeyboard.ime.AiChatAction
+import com.wasimaster.wmkeyboard.ime.AiPanelAction
 import com.wasimaster.wmkeyboard.ime.AiUi
 import com.wasimaster.wmkeyboard.ime.FocusRegion
 import com.wasimaster.wmkeyboard.ime.KeyboardClipboard
@@ -110,11 +114,18 @@ internal fun AiPanel(
     onSetShowDiff: (Boolean) -> Unit,
     onReport: () -> Unit,
     onOpenToolSettings: (ToolbarTool) -> Unit,
+    /** The instruction box's Recent list (#1758). */
+    onPanel: (AiPanelAction) -> Unit,
     /** The chat's callback, which also carries the answer to a tool that asks first (#573). */
     onChat: (AiChatAction) -> Unit,
 ) {
     val kb = LocalKbTheme.current
     val ai0 = state.ai
+    // Whether the Recent list (#1758) stands over the instruction box. Here
+    // rather than in the branch, so the focus ring's chips can toggle it too;
+    // keyed on the box, so the next time it opens it opens on the box.
+    var recentShown by remember(ai0 is AiUi.CustomInput) { mutableStateOf(false) }
+    val recentOpen = recentShown && ai0 is AiUi.CustomInput && ai0.history.isNotEmpty()
     val onToolApproval = remember(onChat) { { choice: AiToolApproval -> onChat(AiChatAction.ToolApproval(choice)) } }
     val settings = state.settings
     val actions = remember(
@@ -148,6 +159,7 @@ internal fun AiPanel(
         onSetShowDiff = onSetShowDiff,
         onReport = onReport,
         onOpenToolSettings = onOpenToolSettings,
+        onToggleRecent = { recentShown = !recentShown },
     )
     val focusedResult = state.focusedIndex(FocusRegion.RESULTS)
 
@@ -278,22 +290,36 @@ internal fun AiPanel(
                         .chipBorder(kb, inputShape)
                         .padding(horizontal = 10.dp, vertical = 8.dp),
                 ) {
-                    // The shared field, whose caret shows where the keys type
-                    // (#1633). It draws the focus switch (#665) as well. Its
-                    // lines are closer together here: the box is a short one.
-                    CompositionLocalProvider(LocalTextStyle provides LocalTextStyle.current.copy(lineHeight = 18.sp)) {
-                        ClipEditText(
-                            text = ai.instruction,
-                            // The example has to match what the instruction
-                            // will actually do: with an empty field there is
-                            // no "this" to make a haiku out of.
-                            placeholder = stringResource(
-                                if (state.aiHasText) R.string.ime_ai_custom_hint_text else R.string.ime_ai_custom_hint_empty,
-                            ),
-                            textColor = kb.chipText,
-                            placeholderColor = kb.secondaryText,
-                            placeholderLines = 2,
+                    if (recentOpen) {
+                        // The instructions run before, newest first, in the
+                        // box's place (#1758): a tap puts one in the box to
+                        // run or change, the cross takes it off the list.
+                        RecentInstructions(
+                            items = ai.history,
+                            onPick = {
+                                recentShown = false
+                                onPanel(AiPanelAction.PickInstruction(it))
+                            },
+                            onForget = { onPanel(AiPanelAction.ForgetInstruction(it)) },
                         )
+                    } else {
+                        // The shared field, whose caret shows where the keys type
+                        // (#1633). It draws the focus switch (#665) as well. Its
+                        // lines are closer together here: the box is a short one.
+                        CompositionLocalProvider(LocalTextStyle provides LocalTextStyle.current.copy(lineHeight = 18.sp)) {
+                            ClipEditText(
+                                text = ai.instruction,
+                                // The example has to match what the instruction
+                                // will actually do: with an empty field there is
+                                // no "this" to make a haiku out of.
+                                placeholder = stringResource(
+                                    if (state.aiHasText) R.string.ime_ai_custom_hint_text else R.string.ime_ai_custom_hint_empty,
+                                ),
+                                textColor = kb.chipText,
+                                placeholderColor = kb.secondaryText,
+                                placeholderLines = 2,
+                            )
+                        }
                     }
                 }
                 Row(
@@ -310,6 +336,25 @@ internal fun AiPanel(
                         enabled = !blank,
                         modifier = Modifier.focusRing(focusedResult == 0),
                     ) { onRunCustom() }
+                    if (ai.history.isNotEmpty()) {
+                        // The drop-down of past instructions (#1758).
+                        Spacer(Modifier.width(6.dp))
+                        ToolPanelChip(
+                            stringResource(R.string.ime_ai_recent_action),
+                            selected = recentOpen,
+                            mark = Icons.Outlined.ExpandMore,
+                            modifier = Modifier.focusRing(focusedResult == 1),
+                        ) { recentShown = !recentShown }
+                        if (recentOpen) {
+                            Spacer(Modifier.width(6.dp))
+                            ToolPanelChip(
+                                stringResource(R.string.ime_ai_recent_clear),
+                            ) {
+                                recentShown = false
+                                onPanel(AiPanelAction.ClearInstructions)
+                            }
+                        }
+                    }
                     Spacer(Modifier.width(8.dp))
                     val provider = stringResource(state.settings.ai.provider.labelRes)
                     Text(
@@ -320,6 +365,10 @@ internal fun AiPanel(
                         },
                         color = kb.secondaryText,
                         fontSize = 11.sp,
+                        lineHeight = 13.sp,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
                     )
                 }
             }
@@ -549,6 +598,7 @@ private fun AiFocusTargets(
     onSetShowDiff: (Boolean) -> Unit,
     onReport: () -> Unit,
     onOpenToolSettings: (ToolbarTool) -> Unit,
+    onToggleRecent: () -> Unit,
 ) {
     val ai = state.ai
     val chips: List<() -> Unit> = if (ai is AiUi.Ready) {
@@ -584,7 +634,13 @@ private fun AiFocusTargets(
             emptyList()
         }
         AiUi.Idle -> actions.map { { reRun(it) } }
-        is AiUi.CustomInput -> listOf { if (ai.instruction.isNotEmpty()) onRunCustom() }
+        // Run, then Recent when there is a list (#1758). Clear, drawn while
+        // the list is open, is a tap: a ring slot for it would move under
+        // the ring as the list opens and closes.
+        is AiUi.CustomInput -> buildList {
+            add { if (ai.instruction.isNotEmpty()) onRunCustom() }
+            if (ai.history.isNotEmpty()) add(onToggleRecent)
+        }
         // The chips on screen are the label of what is in flight, not an offer.
         is AiUi.Loading -> emptyList()
         is AiUi.Error -> actions.map { { reRun(it) } } + listOf(onRetry)
@@ -1055,6 +1111,51 @@ internal fun aiActionLabel(spec: AiActionSpec): String =
     BuiltInAiActions.labelRes(spec)?.let { stringResource(it) } ?: spec.name
 
 @OptIn(ExperimentalLayoutApi::class)
+/**
+ * The Recent list (#1758): instructions run before with the action whose box
+ * is open, newest first, one per line. It scrolls in the box's own space,
+ * which is short while the key rows are up.
+ */
+@Composable
+private fun RecentInstructions(
+    items: List<String>,
+    onPick: (String) -> Unit,
+    onForget: (String) -> Unit,
+) {
+    val kb = LocalKbTheme.current
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        for (item in items) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    item,
+                    color = kb.chipText,
+                    fontSize = 12.sp,
+                    lineHeight = 15.sp,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier
+                        .weight(1f)
+                        .clickable { onPick(item) }
+                        .padding(vertical = 6.dp),
+                )
+                Icon(
+                    Icons.Outlined.Close,
+                    contentDescription = stringResource(R.string.ime_ai_recent_forget),
+                    tint = kb.secondaryText,
+                    modifier = Modifier
+                        .size(28.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .clickable { onForget(item) }
+                        .padding(6.dp),
+                )
+            }
+        }
+    }
+}
+
 @Composable
 private fun ActionChips(
     actions: List<AiActionSpec>,
