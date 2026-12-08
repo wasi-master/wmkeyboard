@@ -1,6 +1,8 @@
 package com.wasimaster.wmkeyboard.core.prediction
 
 import com.wasimaster.wmkeyboard.core.gesture.GlideShapeSample
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
 import kotlin.math.abs
 
 /**
@@ -70,9 +72,18 @@ enum class WordOrigin { TYPED, GLIDE, PICK, OCTOPUS, DUET, AI }
  * fix (the service's `WordRevision`) passes `replaces` at push instead, and
  * that exact knowledge always wins over a positional guess.
  *
- * Purely in-memory and per-field: nothing here survives the keyboard going
- * away, because the whole question it answers ("did this text settle?") is
- * answered by then. The counts it feeds live in [PendingLearn].
+ * The word pairs are learned from the run the words make in the text, not
+ * from the order they were committed in (#1729). A word fixed while
+ * proofreading is committed long after the words either side of it, so each
+ * entry also knows where its run breaks ([Entry.endsRun]) and the words that
+ * stand next to it in the text but have already left the queue
+ * ([Entry.leads] before it, [Entry.follows] after it).
+ *
+ * Per-field, and drained when the keyboard goes, because the whole question
+ * it answers ("did this text settle?") is answered by then. What is still
+ * waiting while the keyboard is up can be written down ([save]) and settled
+ * by the next process ([restore]) if this one is killed before it drains.
+ * The counts it feeds live in [PendingLearn].
  */
 class LearningBuffer(private val capacity: Int = DEFAULT_CAPACITY) {
 
@@ -165,6 +176,31 @@ class LearningBuffer(private val capacity: Int = DEFAULT_CAPACITY) {
             internal set
 
         /**
+         * Up to [LEAD_WORDS] words, oldest first, that stand right in front
+         * of this one in the text but are not the entry in front of it here:
+         * they settled already, or were never queued. The word pairs ending
+         * on this word start from them.
+         */
+        var leads: List<String> = emptyList()
+            internal set
+
+        /**
+         * Up to [FOLLOW_WORDS] words that stand right after this one in the
+         * text and have already settled: what the caret jumped over when the
+         * user went back to this word or to the one it replaced. The word
+         * pairs starting on this word end on them.
+         */
+        var follows: List<String> = emptyList()
+            internal set
+
+        /**
+         * The entry after this one here is not the word after it in the
+         * text: the pairs stop at this word (and its [follows]).
+         */
+        var endsRun: Boolean = false
+            internal set
+
+        /**
          * A word that landed in the field but teaches nothing about itself:
          * an autocorrect's own spelling, a word just added by hand, one the
          * user has asked never to see, an unknown one there is no counting.
@@ -206,6 +242,9 @@ class LearningBuffer(private val capacity: Int = DEFAULT_CAPACITY) {
     private val entries = ArrayDeque<Entry>()
     private val recent = ArrayDeque<Dropped>()
     private var pushes = 0L
+
+    /** An entry just anchored whose [Entry.leads] only the field can tell; see [takeLeadRequest]. */
+    private var leadWanted: Entry? = null
 
     val size: Int get() = entries.size
 
@@ -250,22 +289,37 @@ class LearningBuffer(private val capacity: Int = DEFAULT_CAPACITY) {
         // caret went back into, is that spelling and must not settle (#160).
         if (replaces != null) {
             val key = WordKey.of(replaces)
+            val stitch = Stitch()
             val iterator = entries.iterator()
             while (iterator.hasNext()) {
                 val old = iterator.next()
-                if (!old.suspended || WordKey.of(old.word) != key) continue
+                if (!old.suspended || WordKey.of(old.word) != key) {
+                    stitch.kept(old)
+                    continue
+                }
                 // Dated before this push: the replacement is pushed after
                 // the drop, as [pairWithDropped]'s two-word rule expects.
                 if (!old.contextOnly) {
                     remember(Dropped(old.word, old.anchor, old.origin, old.replaces, pushes - 1))
                 }
+                stitch.removed(old)
                 iterator.remove()
             }
+            stitch.kept(entry)
         }
         entries.addLast(entry)
+        if (anchor >= 0) inherit(entry, start = anchor - word.length, slack = 0, mayAsk = false)
         if (entries.size <= capacity) return emptyList()
         val overflow = ArrayList<Entry>(entries.size - capacity)
-        while (entries.size > capacity) overflow.add(entries.removeFirst())
+        while (entries.size > capacity) {
+            val gone = entries.removeFirst()
+            overflow.add(gone)
+            // Settled on its own, so the word after it carries it along as
+            // the start of its pairs: a long text used to learn none past
+            // the first [capacity] words.
+            val next = entries.firstOrNull() ?: continue
+            if (next.leads.isEmpty() && !gone.endsRun) next.leads = (gone.leads + gone.word).takeLast(LEAD_WORDS)
+        }
         return overflow
     }
 
@@ -312,11 +366,20 @@ class LearningBuffer(private val capacity: Int = DEFAULT_CAPACITY) {
             settled.add(entry)
             iterator.remove()
         }
+        if (settled.isNotEmpty()) markGap(settled)
         val dropped = ArrayList<Dropped>()
         val fresh = entries.filter { it.anchor == UNANCHORED }
-        for (entry in fresh) {
+        // Words anchored together reached the field in one echo, one after
+        // the other: the first starts where all of them together do.
+        val together = fresh.sumOf { it.word.length } + fresh.size - 1
+        for ((i, entry) in fresh.withIndex()) {
             entry.anchor = caret
             dropped += dropUnder(entry)
+            if (i == 0) {
+                inherit(entry, start = caret - together, slack = fresh.size - 1, mayAsk = true)
+            } else {
+                previousOf(entry)?.let { if (it.endsRun) handOn(it, entry) }
+            }
             pairWithDropped(entry)
         }
         return if (dropped.isEmpty() && settled.isEmpty()) {
@@ -343,12 +406,24 @@ class LearningBuffer(private val capacity: Int = DEFAULT_CAPACITY) {
         if (start < 0 || end <= start || entries.isEmpty()) return emptyList()
         val length = end - start
         val dropped = ArrayList<Dropped>()
+        val stitch = Stitch()
         val iterator = entries.iterator()
         while (iterator.hasNext()) {
             val entry = iterator.next()
-            if (entry.anchor == UNANCHORED || start >= entry.anchor) continue
+            if (entry.anchor == UNANCHORED || start >= entry.anchor) {
+                // Deleting just after a word takes the first of the words
+                // that followed it with it, or at least changes it.
+                if (entry.follows.isNotEmpty() && entry.anchor != UNANCHORED &&
+                    start - entry.anchor <= RUN_GAP + entry.follows[0].length
+                ) {
+                    entry.follows = emptyList()
+                }
+                stitch.kept(entry)
+                continue
+            }
             if (end <= entry.anchor - entry.word.length - ANCHOR_SLACK) {
                 entry.anchor -= length
+                stitch.kept(entry)
                 continue
             }
             if (!entry.contextOnly) {
@@ -356,6 +431,7 @@ class LearningBuffer(private val capacity: Int = DEFAULT_CAPACITY) {
                 dropped.add(d)
                 remember(d)
             }
+            stitch.removed(entry)
             iterator.remove()
         }
         return dropped
@@ -393,12 +469,19 @@ class LearningBuffer(private val capacity: Int = DEFAULT_CAPACITY) {
     private fun dropUnder(entry: Entry): List<Dropped> {
         val start = entry.anchor - entry.word.length
         var dropped: ArrayList<Dropped>? = null
+        val stitch = Stitch()
         val iterator = entries.iterator()
         while (iterator.hasNext()) {
             val old = iterator.next()
-            if (old === entry || !old.suspended || old.anchor == UNANCHORED) continue
+            if (old === entry || !old.suspended || old.anchor == UNANCHORED) {
+                stitch.kept(old)
+                continue
+            }
             val oldStart = old.anchor - old.word.length
-            if (start < oldStart - ANCHOR_SLACK || start >= old.anchor) continue
+            if (start < oldStart - ANCHOR_SLACK || start >= old.anchor) {
+                stitch.kept(old)
+                continue
+            }
             // Dated before the entry that landed on it was pushed, which is
             // when a drop-on-touch would have happened: the two-word rule in
             // [pairWithDropped] wants the halves pushed after the drop.
@@ -407,6 +490,7 @@ class LearningBuffer(private val capacity: Int = DEFAULT_CAPACITY) {
                 (dropped ?: ArrayList<Dropped>().also { dropped = it }).add(d)
                 remember(d)
             }
+            stitch.removed(old)
             iterator.remove()
         }
         return dropped.orEmpty()
@@ -432,12 +516,23 @@ class LearningBuffer(private val capacity: Int = DEFAULT_CAPACITY) {
      */
     fun drop(word: String) {
         val key = WordKey.of(word)
-        entries.removeAll { WordKey.of(it.word) == key }
+        val stitch = Stitch()
+        val iterator = entries.iterator()
+        while (iterator.hasNext()) {
+            val entry = iterator.next()
+            if (WordKey.of(entry.word) != key) {
+                stitch.kept(entry)
+                continue
+            }
+            stitch.removed(entry)
+            iterator.remove()
+        }
     }
 
     /** Everything still queued, emptying the buffer. */
     fun drain(): List<Entry> {
         recent.clear()
+        leadWanted = null
         if (entries.isEmpty()) return emptyList()
         val all = entries.toList()
         entries.clear()
@@ -448,6 +543,39 @@ class LearningBuffer(private val capacity: Int = DEFAULT_CAPACITY) {
     fun clear() {
         entries.clear()
         recent.clear()
+        leadWanted = null
+    }
+
+    /**
+     * The entry the last [onCaret] anchored somewhere its neighbours here
+     * cannot say what stands in front of it, taken once: the caller reads
+     * the field in front of the caret ([wordsBefore]) and answers with
+     * [lead]. Null nearly always; never while typing on at the end.
+     */
+    fun takeLeadRequest(): Entry? = leadWanted.also { leadWanted = null }
+
+    /** [words], oldest first, stand right in front of [entry] in the text. */
+    fun lead(entry: Entry, words: List<String>) {
+        if (entry.leads.isEmpty() && entries.any { it === entry }) entry.leads = words.takeLast(LEAD_WORDS)
+    }
+
+    /**
+     * What is waiting, written down for [restore], or null when nothing is.
+     * Words, how they were committed and where their runs break; never the
+     * taps or the glide strokes, and never a position in a field the next
+     * process will not be looking at.
+     */
+    fun save(): String? {
+        if (entries.isEmpty()) return null
+        val saved = entries.map { e ->
+            Saved(
+                word = e.word, lang = e.langId, weight = e.weight, caseTrusted = e.caseTrusted,
+                known = e.known, origin = e.origin.name, replaces = e.replaces,
+                replacesOrigin = e.replacesOrigin.name, revised = e.revised, suspect = e.suspect,
+                leads = e.leads, follows = e.follows, endsRun = e.endsRun,
+            )
+        }
+        return json.encodeToString(saved)
     }
 
     private fun remember(d: Dropped) {
@@ -500,6 +628,103 @@ class LearningBuffer(private val capacity: Int = DEFAULT_CAPACITY) {
         }
     }
 
+    /**
+     * The caret jumped back and [settled] the words beyond it. Whatever is
+     * typed next goes in front of them, so the word now last in the text
+     * before the gap ends its run here, and — when it stands right against
+     * the first of them — keeps them as the words that follow it.
+     */
+    private fun markGap(settled: List<Entry>) {
+        val before = entries.filter { it.anchor != UNANCHORED }.maxByOrNull { it.anchor } ?: return
+        before.endsRun = true
+        val first = settled.minByOrNull { it.anchor } ?: return
+        if (!adjacent(before, first.anchor - first.word.length, 0)) return
+        val after = ArrayList<String>(FOLLOW_WORDS)
+        for (e in settled.sortedBy { it.anchor }) {
+            after.add(e.word)
+            if (after.size >= FOLLOW_WORDS) break
+            if (e.endsRun) {
+                after.addAll(e.follows.take(FOLLOW_WORDS - after.size))
+                break
+            }
+        }
+        before.follows = after
+    }
+
+    /**
+     * [entry] was just anchored, starting at [start]. Typed straight after
+     * the word in front of it here, it takes over that word's place before a
+     * gap ([handOn]); typed anywhere else, the word in front ends its run,
+     * and what stands in front of [entry] has to be read off the field
+     * ([takeLeadRequest]) when [mayAsk].
+     */
+    private fun inherit(entry: Entry, start: Int, slack: Int, mayAsk: Boolean) {
+        val previous = previousOf(entry) ?: return
+        if (previous.anchor == UNANCHORED) return
+        if (adjacent(previous, start, slack)) {
+            if (previous.endsRun) handOn(previous, entry)
+            return
+        }
+        previous.endsRun = true
+        if (mayAsk && entry.leads.isEmpty()) leadWanted = entry
+    }
+
+    /**
+     * [to] now stands where [from]'s run ended: the gap and the words after
+     * it are [to]'s. Unless [to] is the first of those words rewritten in
+     * place ("store" made "stores"), which then follows [to] no longer.
+     */
+    private fun handOn(from: Entry, to: Entry) {
+        to.endsRun = true
+        if (to.follows.isEmpty()) {
+            val after = from.follows
+            to.follows = if (after.isNotEmpty() && rewrites(after[0], to.word)) after.drop(1) else after
+        }
+        from.endsRun = false
+        from.follows = emptyList()
+    }
+
+    private fun rewrites(old: String, word: String): Boolean =
+        WordKey.of(old) == WordKey.of(word) ||
+            old.length >= REWRITE_MIN_LENGTH &&
+            (word.startsWith(old, ignoreCase = true) || EditOps.distance(old.lowercase(), word.lowercase()) <= 1)
+
+    /**
+     * Whether a word starting at [start] follows [previous]: a space or a
+     * mark between them, and [slack] more for words that arrived in one
+     * echo. Backwards as far as [previous]'s own start, since an editor that
+     * echoes late can anchor a word a few letters into the next one; only a
+     * word starting in front of it is somewhere else.
+     */
+    private fun adjacent(previous: Entry, start: Int, slack: Int): Boolean =
+        start - previous.anchor in -(previous.word.length + ANCHOR_SLACK + slack)..(RUN_GAP + slack)
+
+    /**
+     * Keeps the runs whole while entries are taken out: a word removed at
+     * the end of a run hands the gap to the word kept in front of it, and
+     * one with [Entry.leads] hands those to the word kept after it.
+     */
+    private class Stitch {
+        private var previous: Entry? = null
+        private var leads: List<String>? = null
+
+        fun kept(entry: Entry) {
+            leads?.let { if (entry.leads.isEmpty()) entry.leads = it }
+            leads = null
+            previous = entry
+        }
+
+        fun removed(entry: Entry) {
+            if (entry.endsRun) {
+                previous?.let { p ->
+                    p.endsRun = true
+                    if (p.follows.isEmpty()) p.follows = entry.follows
+                }
+            }
+            if (entry.leads.isNotEmpty() && leads == null) leads = entry.leads
+        }
+    }
+
     private fun previousOf(entry: Entry): Entry? {
         var previous: Entry? = null
         for (e in entries) {
@@ -537,5 +762,86 @@ class LearningBuffer(private val capacity: Int = DEFAULT_CAPACITY) {
          * echoes, so one character either way is the same place.
          */
         const val ANCHOR_SLACK = 2
+
+        /**
+         * The most characters between two words that still makes them
+         * neighbours in the text: a space, or a mark and a space, or a dash
+         * with a space either side.
+         */
+        const val RUN_GAP = 3
+
+        /** Words kept in front of an entry ([Entry.leads]): as far back as a pair reaches. */
+        const val LEAD_WORDS = 3
+
+        /** Words kept after an entry ([Entry.follows]). */
+        const val FOLLOW_WORDS = 2
+
+        /** Shortest following word a word typed against it is read as rewriting ([handOn]). */
+        private const val REWRITE_MIN_LENGTH = 3
+
+        private val json = Json { ignoreUnknownKeys = true }
+
+        /**
+         * The entries [save] wrote, to be settled as they stand: nobody is
+         * proofreading text a dead process was showing. Empty for anything
+         * unreadable.
+         */
+        fun restore(text: String): List<Entry> {
+            val saved = runCatching { json.decodeFromString<List<Saved>>(text) }.getOrNull() ?: return emptyList()
+            return saved.map { s ->
+                Entry(
+                    s.word, s.lang, s.weight, s.caseTrusted, s.known, originOf(s.origin), s.replaces,
+                    replacesOrigin = originOf(s.replacesOrigin), revised = s.revised,
+                ).apply {
+                    suspect = s.suspect
+                    leads = s.leads
+                    follows = s.follows
+                    endsRun = s.endsRun
+                }
+            }
+        }
+
+        private fun originOf(name: String): WordOrigin =
+            WordOrigin.entries.firstOrNull { it.name == name } ?: WordOrigin.TYPED
+
+        /**
+         * Up to [count] words, oldest first, that stand in [text] in front of
+         * [word], which [text] ends with (a space or a mark after it allowed).
+         * Empty when it does not end with [word], or nothing learnable stands
+         * right in front of it; the words stop at anything that is not one.
+         */
+        fun wordsBefore(text: String, word: String, count: Int = LEAD_WORDS): List<String> {
+            val trimmed = text.trimEnd { !WordContext.isWordChar(it) && !it.isDigit() }
+            if (!trimmed.endsWith(word, ignoreCase = true)) return emptyList()
+            val rest = trimmed.dropLast(word.length)
+            // Glued on to something: the word was not where the caret said.
+            if (rest.isNotEmpty() && !rest.last().isWhitespace() && WordContext.isWordChar(rest.last())) return emptyList()
+            val out = ArrayList<String>(count)
+            for (token in rest.trimEnd().split(Regex("\\s+")).asReversed()) {
+                val clean = token.trim { !WordContext.isWordChar(it) && !it.isDigit() }
+                if (clean.isEmpty() || !WordContext.isLearnableWord(clean)) break
+                out.add(clean)
+                if (out.size >= count) break
+            }
+            return out.asReversed()
+        }
     }
+
+    /** One waiting word as [save] writes it. */
+    @Serializable
+    private class Saved(
+        val word: String,
+        val lang: String = "",
+        val weight: Int = 1,
+        val caseTrusted: Boolean = false,
+        val known: Boolean = false,
+        val origin: String = "TYPED",
+        val replaces: String? = null,
+        val replacesOrigin: String = "TYPED",
+        val revised: String? = null,
+        val suspect: Boolean = false,
+        val leads: List<String> = emptyList(),
+        val follows: List<String> = emptyList(),
+        val endsRun: Boolean = false,
+    )
 }

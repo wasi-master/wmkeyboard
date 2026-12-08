@@ -277,6 +277,7 @@
     <!-- learned words -->
     <string name="storage_file_lexicon_label">Words the keyboard learned</string>
     <string name="storage_file_pending_learn_label">Words it is still counting</string>
+    <string name="storage_file_learning_buffer_label">Words waiting to be learned</string>
     <string name="storage_file_corrections_label">Corrections you accepted</string>
     <string name="storage_file_phonetic_picks_label">Phonetic words you picked</string>
     <string name="storage_file_context_adapter_label">Context model record</string>

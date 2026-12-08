@@ -454,4 +454,97 @@ class LearningBufferTest {
         buffer.commit("the", 4)
         assertNull(buffer.drain().single().replaces)
     }
+
+    /**
+     * #1729: "went to tge store and", the caret back into "tge", fixed to
+     * "the", then on at the end with "milk". The fixed word keeps the words
+     * after it, and the word typed at the end asks the field what stands in
+     * front of it instead of pairing with "the".
+     */
+    @Test
+    fun aWordFixedWhileProofreadingKeepsTheWordsEitherSideOfIt() {
+        val buffer = LearningBuffer()
+        buffer.commit("went", 5)
+        buffer.commit("to", 8)
+        buffer.commit("tge", 12)
+        buffer.commit("store", 18)
+        buffer.commit("and", 22)
+        val moved = buffer.onCaret(10)
+        assertEquals(listOf("store", "and"), moved.settled.map { it.word })
+        // The three letters go, and the fix is typed in their place.
+        buffer.onDeleted(8, 11)
+        buffer.commit("the", 11)
+        assertNull("typed straight after \"to\": nothing to ask", buffer.takeLeadRequest())
+        // On at the end of the text.
+        buffer.onCaret(22)
+        buffer.commit("milk", 27)
+        val asked = buffer.takeLeadRequest()
+        assertEquals("milk", asked?.word)
+        buffer.lead(asked!!, LearningBuffer.wordsBefore("went to the store and milk ", "milk"))
+        val (went, to, the, milk) = buffer.drain()
+        assertEquals(listOf("went", "to", "the", "milk"), listOf(went, to, the, milk).map { it.word })
+        assertFalse(to.endsRun)
+        assertTrue(to.follows.isEmpty())
+        assertTrue(the.endsRun)
+        assertEquals(listOf("store", "and"), the.follows)
+        assertEquals(listOf("the", "store", "and"), milk.leads)
+    }
+
+    @Test
+    fun typingOnAtTheEndNeverAsksTheField() {
+        val buffer = LearningBuffer()
+        buffer.commit("went", 5)
+        buffer.commit("to", 8)
+        buffer.commit("the", 12)
+        assertNull(buffer.takeLeadRequest())
+        assertTrue(buffer.drain().none { it.endsRun || it.leads.isNotEmpty() || it.follows.isNotEmpty() })
+    }
+
+    /** Words committed in one echo are one stretch of text, not a jump. */
+    @Test
+    fun wordsAnchoredInOneEchoStayOneRun() {
+        val buffer = LearningBuffer()
+        buffer.commit("went", 5)
+        buffer.push("to", "en", 1)
+        buffer.push("the", "en", 1)
+        buffer.onCaret(12)
+        assertNull(buffer.takeLeadRequest())
+        assertTrue(buffer.drain().none { it.endsRun })
+    }
+
+    /** A word pushed out by the cap hands itself on to the word after it. */
+    @Test
+    fun aWordSettledByTheCapStartsTheNextOnesPairs() {
+        val buffer = LearningBuffer(capacity = 2)
+        buffer.commit("went", 5)
+        buffer.commit("to", 8)
+        buffer.push("the", "en", 1)
+        val (to, the) = buffer.drain()
+        assertEquals(listOf("went"), to.leads)
+        assertTrue(the.leads.isEmpty())
+    }
+
+    @Test
+    fun whatIsWaitingIsWrittenDownAndReadBack() {
+        val buffer = LearningBuffer()
+        assertNull(buffer.save())
+        buffer.push("wibble", "en", 2, caseTrusted = true, known = true, origin = WordOrigin.GLIDE)
+        buffer.push("wobble", "de", 1, replaces = "wobbel")
+        val restored = LearningBuffer.restore(buffer.save()!!)
+        assertEquals(listOf("wibble", "wobble"), restored.map { it.word })
+        assertEquals(listOf("en", "de"), restored.map { it.langId })
+        assertEquals(listOf(2, 1), restored.map { it.weight })
+        assertEquals(WordOrigin.GLIDE, restored[0].origin)
+        assertTrue(restored[0].caseTrusted && restored[0].known)
+        assertEquals("wobbel", restored[1].replaces)
+        assertTrue(LearningBuffer.restore("not json").isEmpty())
+    }
+
+    @Test
+    fun theWordsBeforeOneAreReadUpToAnythingThatIsNotAWord() {
+        assertEquals(listOf("the", "store", "and"), LearningBuffer.wordsBefore("went to the store, and milk ", "milk"))
+        assertEquals(listOf("and"), LearningBuffer.wordsBefore("see http://x.y and milk", "milk", 3))
+        assertTrue(LearningBuffer.wordsBefore("went to the store", "milk").isEmpty())
+        assertTrue("glued on", LearningBuffer.wordsBefore("buttermilk", "milk").isEmpty())
+    }
 }

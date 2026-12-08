@@ -331,6 +331,7 @@ import com.wasimaster.wmkeyboard.core.prediction.LanguageMixConfidence
 import com.wasimaster.wmkeyboard.core.prediction.GlideReadings
 import com.wasimaster.wmkeyboard.core.prediction.LearnedStores
 import com.wasimaster.wmkeyboard.core.prediction.LearningBuffer
+import com.wasimaster.wmkeyboard.core.prediction.GramRun
 import com.wasimaster.wmkeyboard.core.prediction.PackedTrie
 import com.wasimaster.wmkeyboard.core.prediction.topWords
 import com.wasimaster.wmkeyboard.core.prediction.PendingLearn
@@ -548,6 +549,8 @@ import com.wasimaster.wmkeyboard.core.settings.TYPED_EMAILS_FILE
 import com.wasimaster.wmkeyboard.core.settings.TYPED_NUMBERS_FILE
 import com.wasimaster.wmkeyboard.core.settings.TypingStatsOwner
 import com.wasimaster.wmkeyboard.core.settings.HAND_MODEL_FILE
+import com.wasimaster.wmkeyboard.core.settings.LEARNING_BUFFER_FILE
+import com.wasimaster.wmkeyboard.core.util.SnapshotFile
 import com.wasimaster.wmkeyboard.core.settings.LEARNED_CORRECTIONS_FILE
 import com.wasimaster.wmkeyboard.core.settings.PHONETIC_SCRIPT_CHOICES_FILE
 import com.wasimaster.wmkeyboard.core.settings.TAP_MODEL_FILE
@@ -6755,7 +6758,8 @@ open class WMKeyboardService : InputMethodService() {
                 if (!settings.learnFromTyping ||
                     (settings.incognito && settings.incognitoPausesLearning)
                 ) {
-                    learningBuffer.clear()
+                    clearLearningBuffer()
+                    restoredLearning = emptyList()
                     glideReadings.clear()
                     PinyinLearning.interrupt()
                     revision = null
@@ -6986,6 +6990,8 @@ open class WMKeyboardService : InputMethodService() {
         // settings app rewrites the lexicon wholesale when the user edits their
         // personal dictionary, and half-earned sightings must survive that.
         pendingLearn = PendingLearn(store("learning/pending_learn.json"))
+        learningBufferFile = store(LEARNING_BUFFER_FILE)?.let(::SnapshotFile)
+        restoreLearningBuffer()
         wordRanks = WordRanks(store("learning/word_ranks.json"))
         suggestionEngine?.rankOffsets = wordRanks.snapshot()
         publishWordRanks()
@@ -7869,7 +7875,8 @@ open class WMKeyboardService : InputMethodService() {
             // Words the user just deleted from their personal
             // dictionary must not be sitting in the buffer waiting to
             // be written straight back.
-            learningBuffer.clear()
+            clearLearningBuffer()
+            restoredLearning = emptyList()
         }
         lexiconVersion = settings.lexiconVersion
         // The gestures screen's "forget" for the swipe style: its own
@@ -23755,6 +23762,17 @@ open class WMKeyboardService : InputMethodService() {
             previousWord3 = null
         }
         if (action != null) {
+            // Sent, searched or gone to (#1729): the text is the user's final
+            // answer, and it is learned now, while the field still holds it
+            // for the corrections to be checked against. Waiting for the app
+            // to empty the field, or for the keyboard to go, left it to how
+            // each app answers the action.
+            if (action == EditorInfo.IME_ACTION_SEND || action == EditorInfo.IME_ACTION_SEARCH ||
+                action == EditorInfo.IME_ACTION_GO
+            ) {
+                finishRevisionOnLeave()
+                flushLearningBuffer(persistNow = false)
+            }
             ic.performEditorAction(action)
             returnFromSymbolsAfterAction(action)
             // Sent by hand: a dictation ending later owes no second Send.
@@ -28015,7 +28033,7 @@ open class WMKeyboardService : InputMethodService() {
         resumedWord = null
         lastGestureWord = null
         previousWord = null
-        learningBuffer.clear()
+        clearLearningBuffer()
         correctionWatch.clear()
         glideReadings.clear()
         undoneGlide = null
@@ -30687,6 +30705,7 @@ open class WMKeyboardService : InputMethodService() {
         previousWord2 = beforePrevious
         previousWord = lastLearned
         pushSentenceContext()
+        if (!learningBuffer.isEmpty()) saveLearningBufferSoon()
     }
 
     /**
@@ -30830,18 +30849,23 @@ open class WMKeyboardService : InputMethodService() {
             }
             return window
         }
-        var prevWord: String? = null
-        var prevWord2: String? = null
-        var prevWord3: String? = null
+        // The pairs follow the text, not the order the words were committed
+        // in: a word fixed while proofreading carries the words either side
+        // of it that already settled ([LearningBuffer.Entry.leads],
+        // [LearningBuffer.Entry.follows]), and the queue says where the text
+        // breaks ([LearningBuffer.Entry.endsRun]). Before #1729 the fixed
+        // word paired with whatever was typed after it, and never with the
+        // word that stood after it.
+        val run = GramRun(lexiconGrams)
+        fun inRun(w: String) = !settings.suggestionSources.blacklisted(w, languageId) &&
+            (isKnownWord(w) || isEmojiCandidate(w))
 
         for (entry in entries) {
             // Blacklisted since the commit: the user has just taken this word
             // out of their dictionary, and the queue must not put it back (#48).
             // Nor join the words either side of it into a pair.
             if (settings.suggestionSources.blacklisted(entry.word, languageId)) {
-                prevWord3 = null
-                prevWord2 = null
-                prevWord = null
+                run.reset()
                 continue
             }
             val word = entry.word
@@ -30880,25 +30904,26 @@ open class WMKeyboardService : InputMethodService() {
             // suggestion after that misspelling forever.
             val emoji = entry.contextOnly && isEmojiCandidate(word)
             if (known || emoji) {
-                prevWord?.let { p ->
-                    userLexicon.learnBigram(p, word)
-                    prevWord2?.let { p2 ->
-                        userLexicon.learnTrigram(p2, p, word)
-                        userLexicon.learnSkip1gram(p2, word)
-                    }
-                    prevWord3?.let { p3 ->
-                        userLexicon.learnSkip2gram(p3, word)
-                    }
-                }
-                prevWord3 = prevWord2
-                prevWord2 = prevWord
-                prevWord = word
+                if (entry.leads.isNotEmpty()) run.seed(entry.leads.takeLastWhile(::inRun))
+                run.add(word)
+                if (entry.follows.isNotEmpty()) run.follow(entry.follows.takeWhile(::inRun))
+                if (entry.endsRun) run.reset()
             } else {
-                prevWord3 = null
-                prevWord2 = null
-                prevWord = null
+                run.reset()
             }
         }
+    }
+
+    /** The personal lexicon's n-gram stores, as [GramRun] writes to them. */
+    private val lexiconGrams = object : GramRun.Sink {
+        override fun bigram(first: String, second: String) = userLexicon.learnBigram(first, second)
+
+        override fun trigram(first: String, second: String, third: String) =
+            userLexicon.learnTrigram(first, second, third)
+
+        override fun skip1(first: String, third: String) = userLexicon.learnSkip1gram(first, third)
+
+        override fun skip2(first: String, fourth: String) = userLexicon.learnSkip2gram(first, fourth)
     }
 
     /**
@@ -31007,7 +31032,15 @@ open class WMKeyboardService : InputMethodService() {
      * [persistNow] false lets the stores' save wait: see [saveLearningStoresSoon].
      */
     private fun flushLearningBuffer(verifyCorrections: Boolean = true, persistNow: Boolean = true) {
+        // What a killed process left waiting goes first, as text of its own,
+        // once the word lists are in to say which of it is words.
+        val restored = if (suggestionEngine != null) restoredLearning else emptyList()
+        if (restored.isNotEmpty()) {
+            restoredLearning = emptyList()
+            settleLearned(restored)
+        }
         val drainedLearning = learningBuffer.drain()
+        forgetSavedLearningBuffer()
         val drainedCorrections = correctionWatch.drain()
         settleLearned(drainedLearning, verify = verifyCorrections)
         judgeCorrections(drainedCorrections, verify = verifyCorrections)
@@ -31019,7 +31052,7 @@ open class WMKeyboardService : InputMethodService() {
         undoneGlide = null
 
         // Persist learning stores to disk when new items have been settled.
-        if (drainedLearning.isNotEmpty() || drainedCorrections.isNotEmpty()) {
+        if (drainedLearning.isNotEmpty() || drainedCorrections.isNotEmpty() || restored.isNotEmpty()) {
             if (persistNow) {
                 learningSaveJob?.cancel()
                 learningSaveJob = null
@@ -31032,6 +31065,80 @@ open class WMKeyboardService : InputMethodService() {
 
     /** A learning save a sent message put off; see [saveLearningStoresSoon]. */
     private var learningSaveJob: Job? = null
+
+    /**
+     * Where the words still waiting to settle are written while the keyboard
+     * is up (#1729), so a process killed or crashed before the keyboard goes
+     * does not lose them. Null on the lock screen, where nothing is written.
+     */
+    private var learningBufferFile: SnapshotFile? = null
+
+    /** The pending write of [learningBufferFile]; see [saveLearningBufferSoon]. */
+    private var learningBufferSaveJob: Job? = null
+
+    /** Whether [learningBufferFile] may hold words, so a flush with nothing written costs no disk. */
+    private var learningBufferSaved = false
+
+    /** Words a killed process left in [learningBufferFile], settled at the next flush. */
+    private var restoredLearning: List<LearningBuffer.Entry> = emptyList()
+
+    /**
+     * Writes the words waiting to settle [LEARNING_BUFFER_SAVE_DELAY_MS] from
+     * now, unless a write is already waiting. Words only: no taps, no glide
+     * strokes. Nothing is written for a field learning is off in (incognito,
+     * a password, a field that asks not to be learned from), and what was
+     * written goes at the next flush or clear.
+     */
+    private fun saveLearningBufferSoon() {
+        val file = learningBufferFile ?: return
+        if (learningBufferSaveJob?.isActive == true) return
+        learningBufferSaveJob = serviceScope.launch {
+            delay(LEARNING_BUFFER_SAVE_DELAY_MS)
+            val text = if (learningAllowed) learningBuffer.save() else null
+            if (text == null) {
+                forgetSavedLearningBuffer()
+                return@launch
+            }
+            learningBufferSaved = true
+            val ticket = file.ticket()
+            withContext(persistDispatcher) { file.write(ticket) { text } }
+        }
+    }
+
+    /** Deletes what [saveLearningBufferSoon] wrote: the words settled or were thrown away. */
+    private fun forgetSavedLearningBuffer() {
+        learningBufferSaveJob?.cancel()
+        learningBufferSaveJob = null
+        if (!learningBufferSaved) return
+        learningBufferSaved = false
+        val file = learningBufferFile ?: return
+        serviceScope.launch(persistDispatcher) { file.delete() }
+    }
+
+    /** [LearningBuffer.clear], and the copy on disk with it. */
+    private fun clearLearningBuffer() {
+        learningBuffer.clear()
+        forgetSavedLearningBuffer()
+    }
+
+    /**
+     * Reads back what a killed process left waiting and deletes it. Kept for
+     * the next flush unless learning has been switched off, or paused by
+     * incognito, since: then it goes unread.
+     */
+    private fun restoreLearningBuffer() {
+        val file = learningBufferFile ?: return
+        serviceScope.launch {
+            val text = withContext(persistDispatcher) {
+                val read = runCatching { file.file.takeIf { it.exists() }?.readText() }.getOrNull()
+                if (read != null) file.delete()
+                read
+            } ?: return@launch
+            val settings = settingsRepository.settings.first()
+            if (!settings.learnFromTyping || (settings.incognito && settings.incognitoPausesLearning)) return@launch
+            restoredLearning = restoredLearning + LearningBuffer.restore(text)
+        }
+    }
 
     /**
      * Saves the learning stores [LEARNING_SAVE_DELAY_MS] from now, unless a
@@ -31479,6 +31586,15 @@ open class WMKeyboardService : InputMethodService() {
         }
         val moved = learningBuffer.onCaret(selStart)
         if (moved.dropped.isNotEmpty()) lastDropped = moved.dropped
+        // A word committed away from the words queued in front of it (a fix
+        // while proofreading, or typing on at the end after one): what
+        // stands in front of it is read once off the field, so its pairs
+        // start from the text and not from whatever was committed last
+        // (#1729). Never while typing on at the end of the words queued.
+        learningBuffer.takeLeadRequest()?.let { entry ->
+            val before = currentInputConnection?.getTextBeforeCursor(LEAD_LOOKBACK, 0)?.toString()
+            if (before != null) learningBuffer.lead(entry, LearningBuffer.wordsBefore(before, entry.word))
+        }
         // Words the caret jumped clean over on its way back are not being
         // edited: the user has left them and is working somewhere else in the
         // same text, so they count now rather than being thrown away with the
@@ -73563,6 +73679,12 @@ open class WMKeyboardService : InputMethodService() {
 
         /** How long a sent message's learning waits to be saved, gathering the ones after it. */
         private const val LEARNING_SAVE_DELAY_MS = 30_000L
+
+        /** How long the words waiting to settle wait to be written down; see [saveLearningBufferSoon]. */
+        private const val LEARNING_BUFFER_SAVE_DELAY_MS = 5_000L
+
+        /** Characters read in front of a word to find the words before it; see [noteCaretForLearning]. */
+        private const val LEAD_LOOKBACK = 96
 
         /** How long an edit by hand waits for the next one; see [saveWordsForOpenPage]. */
         private const val PAGE_SAVE_DELAY_MS = 250L

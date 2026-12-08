@@ -6019,6 +6019,13 @@ const val GLIDE_SANDBOX_FILE = "learning/glide_sandbox.json"
 const val GLIDE_CHECKUP_FILE = "learning/glide_checkup.json"
 
 /**
+ * The words still waiting to settle (`LearningBuffer` in :core:prediction,
+ * #1729), written while the keyboard is up so a process killed before it
+ * drains them does not lose them, and deleted as they settle. Words only.
+ */
+const val LEARNING_BUFFER_FILE = "learning/learning_buffer.json"
+
+/**
  * Everything the "learn my swipe style" switch governs and its Forget deletes:
  * the stores a kept swipe teaches, apart from the word itself.
  */
@@ -6036,6 +6043,7 @@ val LEARNED_DATA_FILES = listOf(
     *GLIDE_SHAPES_FILES.toTypedArray(),
     "learning/user_lexicon.json",
     "learning/pending_learn.json",
+    LEARNING_BUFFER_FILE,
     "learning/emoji_usage.json",
     "learning/context_adapter.json",
     "learning/correction_stats.json",
@@ -7776,12 +7784,6 @@ data class VoiceBarSettings(
      * there. [silenceStopMs] still ends each phrase; this ends the session.
      */
     val endAfterSilenceSeconds: Int = END_SILENCE_DEFAULT,
-    /**
-     * The user's own word replacements for dictated text (#1731), a line per
-     * pair with a tab between the words heard and the words written; read
-     * and applied by `core.voice.VoiceReplacements`. Empty for none.
-     */
-    val wordReplacements: String = "",
     /**
      * The screen stays on while the microphone is open or a clip is being
      * transcribed (#1081). A screen that times out closes the keyboard, which
@@ -15248,7 +15250,6 @@ class SettingsRepository(private val context: Context) {
         private val VOICE_KEEP_SCREEN_ON = booleanPreferencesKey("voice_keep_screen_on")
         private val VOICE_MODEL_KEEP_MINUTES = intPreferencesKey("voice_model_keep_minutes")
         private val VOICE_END_AFTER_SILENCE_S = intPreferencesKey("voice_end_after_silence_s")
-        private val VOICE_WORD_REPLACEMENTS = stringPreferencesKey("voice_word_replacements")
         private val VOICE_HOLD_TO_TALK_MS = intPreferencesKey("voice_hold_to_talk_ms")
         private val VOICE_HOLD_PICKS_MODE = booleanPreferencesKey("voice_hold_picks_mode")
         private val VOICE_SYSTEM_INPUT = booleanPreferencesKey("voice_system_input")
@@ -18293,7 +18294,6 @@ class SettingsRepository(private val context: Context) {
             dockBias = p[VOICE_BAR_DOCK_BIAS] ?: defaults.voiceBar.dockBias,
             holdToTalkMs = p[VOICE_HOLD_TO_TALK_MS] ?: defaults.voiceBar.holdToTalkMs,
             silenceStopMs = p[VOICE_SILENCE_STOP_MS] ?: defaults.voiceBar.silenceStopMs,
-            wordReplacements = p[VOICE_WORD_REPLACEMENTS] ?: defaults.voiceBar.wordReplacements,
             endAfterSilenceSeconds = p[VOICE_END_AFTER_SILENCE_S]?.takeIf { it in VoiceBarSettings.END_SILENCE_CHOICES }
                 ?: defaults.voiceBar.endAfterSilenceSeconds,
             keepScreenOn = p[VOICE_KEEP_SCREEN_ON] ?: defaults.voiceBar.keepScreenOn,
@@ -26383,10 +26383,6 @@ class SettingsRepository(private val context: Context) {
         if (value !in VoiceBarSettings.MODEL_KEEP_CHOICES) return
         editPrefs { it[VOICE_MODEL_KEEP_MINUTES] = value }
     }
-
-    /** [VoiceBarSettings.wordReplacements], as `VoiceReplacements.format` writes it (#1731). */
-    suspend fun setVoiceWordReplacements(value: String) =
-        editPrefs { it[VOICE_WORD_REPLACEMENTS] = value }
 
     /** [VoiceBarSettings.endAfterSilenceSeconds]; a value not on offer is not stored. */
     suspend fun setVoiceEndAfterSilence(seconds: Int) {

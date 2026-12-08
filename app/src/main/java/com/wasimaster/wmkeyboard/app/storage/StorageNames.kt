@@ -62,6 +62,7 @@ internal object StorageNames {
 
         "learning/user_lexicon.json" to R.string.storage_file_lexicon_label,
         "learning/pending_learn.json" to R.string.storage_file_pending_learn_label,
+        "learning/learning_buffer.json" to R.string.storage_file_learning_buffer_label,
         "learning/context_adapter.json" to R.string.storage_file_context_adapter_label,
         "learning/correction_stats.json" to R.string.storage_file_corrections_label,
         "learning/emoji_usage.json" to R.string.storage_file_emoji_usage_label,
