@@ -5890,6 +5890,17 @@ open class WMKeyboardService : InputMethodService() {
         // below Android 15 and does not from 15, so the keyboard had to guess
         // which, and every guess broke on some phone.
         window.window?.let { WindowCompat.setDecorFitsSystemWindows(it, false) }
+        // The system never force-darkens the keyboard (#1762): its theme
+        // already says light or dark, and the platform's input method theme
+        // under it is a light one, so a phone forcing dark on apps (MIUI on
+        // Android 10) turned some labels white over light keys. The window's
+        // own theme covers its popups, the service's the floating windows,
+        // and the flag the window's views.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            theme.applyStyle(R.style.WmNoForceDark, true)
+            window.context.theme.applyStyle(R.style.WmNoForceDark, true)
+            window.window?.decorView?.isForceDarkAllowed = false
+        }
 
         userUnlocked = DirectBoot.isUserUnlocked(this)
         DebugLog.i("ime", "service created (unlocked=$userUnlocked)")

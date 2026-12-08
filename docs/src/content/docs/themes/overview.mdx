@@ -94,6 +94,8 @@ The first time the keyboard opens in an app it reads that app's colors, which ta
 
 **Mode** is a four-way switch: System, Light, Dark, or AMOLED. Like Material You colors, it controls both the settings app and the Default theme. AMOLED always renders dark, and unlike System it doesn't wait on the phone's own light/dark setting. It forces the Default theme's board to pure black, and blacks out the settings app the same way: page, rows, bars, dialogs and sheets, not just the page behind them. Keys and other surfaces stay near-black blended tones rather than literal black, so key edges and the edges of settings rows are still visible against the black behind them. Built-in and custom themes ignore Mode entirely. If you want an AMOLED look on a fixed palette, the built-in **Pitch black** theme gets you there with its own true-black board. **All black** is the same board with Enter drawn in the near-black of `?123`, Shift and delete instead of blue, for a keyboard with no colour on it at rest.
 
+The phone's own forced dark mode for apps (on MIUI, for example) is turned away from both the keyboard and the settings app, since they already draw their own light and dark colours. Left to it, it turned some dark text white over light rows and keys.
+
 <PhoneFrame caption="Mode set to AMOLED: a true-black board under the Default theme.">
   <Shot id="themes/amoled-default-theme" alt="Mode set to AMOLED: a true-black board under the Default theme." />
 </PhoneFrame>
