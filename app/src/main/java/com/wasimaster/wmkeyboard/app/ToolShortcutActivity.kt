@@ -4,7 +4,6 @@ import android.app.ActivityManager
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
-import android.net.Uri
 import android.provider.Settings
 import android.text.InputType
 import android.view.Gravity
@@ -117,9 +116,19 @@ class ToolShortcutActivity : FragmentActivity() {
             finish()
             return
         }
+        val screen = ToolScreens.session(opened)
+        // Full screen needs WM Keyboard as the keyboard in use. A tool with a
+        // screen of its own in this app opens that instead, rather than a page
+        // asking to switch keyboards: the clock from the shade's next alarm
+        // (#1734) is still the clock.
+        val page = ToolLaunch.appScreens[opened]
+        if (screen != null && page != null && !isCurrentKeyboard(this)) {
+            startActivity(ToolLaunch.pageIntent(this, page))
+            finish()
+            return
+        }
         tool = opened
         nameTask(opened)
-        val screen = ToolScreens.session(opened)
         if (screen != null) {
             session = screen
             // The keys come up only for a tool's text box, and the screen
@@ -200,18 +209,16 @@ class ToolShortcutActivity : FragmentActivity() {
     }
 
     companion object {
-        private const val EXTRA_TOOL = "tool"
+        private const val EXTRA_TOOL = MainActivityContract.EXTRA_TOOL
 
-        /** What a home screen icon for [tool] opens. */
-        fun intent(context: Context, tool: ToolbarTool): Intent =
-            Intent(context, ToolShortcutActivity::class.java)
-                .setAction(Intent.ACTION_VIEW)
-                // The address is what makes each tool its own document, and
-                // so its own task: extras play no part in telling two apart.
-                .setData(Uri.parse("$TOOL_SCHEME:${tool.name}"))
-                .putExtra(EXTRA_TOOL, tool.name)
+        /**
+         * What a home screen icon for [tool] opens. The address is what makes
+         * each tool its own document, and so its own task: extras play no
+         * part in telling two apart.
+         */
+        fun intent(context: Context, tool: ToolbarTool): Intent = MainActivityContract.toolIntent(context, tool.name)
 
-        private const val TOOL_SCHEME = "wmkeyboard-tool"
+        private const val TOOL_SCHEME = MainActivityContract.TOOL_SCHEME
 
         /**
          * Only a tool with a panel: anything else in the extra, the address or

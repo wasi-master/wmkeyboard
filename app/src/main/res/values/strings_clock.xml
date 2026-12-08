@@ -28,7 +28,11 @@
     <string name="clock_settings_title">Clock settings</string>
     <string name="clock_settings_subtitle">Sounds, snooze, Pomodoro, working hours and history</string>
     <string name="clock_no_alarms">No alarms yet. Add one with the button below.</string>
-    <string name="clock_no_timers">No timers running. Start one from a preset above, or from the keyboard\'s Clock tool.</string>
+    <string name="clock_no_timers">No timers running. Start one from a preset above, or with the add button.</string>
+    <!-- The boxes of the Clock screen's New timer dialog (#1734). -->
+    <string name="clock_timer_hours">Hours</string>
+    <string name="clock_timer_minutes">Minutes</string>
+    <string name="clock_timer_seconds">Seconds</string>
     <string name="clock_no_zones">No cities yet. Add the places of the people you talk to.</string>
     <!-- The Clock screen's section for date maths (days between two dates, a date plus some days). -->
     <string name="clock_section_date_maths">Date maths</string>

@@ -7,6 +7,7 @@ import android.content.Intent
 import android.os.Build
 import com.wasimaster.wmkeyboard.app.MainActivityContract
 import com.wasimaster.wmkeyboard.core.debug.DebugLog
+import com.wasimaster.wmkeyboard.core.settings.ToolbarTool
 import java.util.TimeZone
 import kotlin.concurrent.thread
 
@@ -157,9 +158,12 @@ object ClockEngine {
 
     private fun setAlarmClock(context: Context, am: AlarmManager, at: Long, pi: PendingIntent) {
         if (canScheduleExact(context)) {
+            // What tapping the next alarm in the shade opens, and on many
+            // phones the shade's clock too: the clock itself, full screen,
+            // rather than its page in the settings (#1734).
             val show = PendingIntent.getActivity(
                 context, REQUEST_SHOW,
-                MainActivityContract.intent(context, ROUTE),
+                MainActivityContract.toolIntent(context, ToolbarTool.CLOCK.name).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
             )
             val ok = runCatching { am.setAlarmClock(AlarmManager.AlarmClockInfo(at, show), pi) }.isSuccess
@@ -264,7 +268,7 @@ object ClockEngine {
         ClockStore.get(context).update { ClockActions.pruneHistory(it, System.currentTimeMillis(), days) }
     }
 
-    /** The settings screen the "next alarm" icon in the status bar opens. */
+    /** The settings app's Clock screen. */
     const val ROUTE = "clock"
 
     private const val REQUEST_ALARM = 1

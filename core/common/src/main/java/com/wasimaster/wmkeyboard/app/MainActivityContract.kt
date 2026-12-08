@@ -2,6 +2,7 @@ package com.wasimaster.wmkeyboard.app
 
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 
 /**
  * How library modules (the IME service in particular) launch the settings
@@ -59,4 +60,23 @@ object MainActivityContract {
             route?.takeIf { it.isNotEmpty() }?.let { putExtra(EXTRA_OPEN_ROUTE, it) }
             setting?.takeIf { it.isNotEmpty() }?.let { putExtra(EXTRA_OPEN_SETTING, it) }
         }
+
+    /** The activity that opens a keyboard tool outside the keyboard, full screen where it can. */
+    const val TOOL_CLASS_NAME = "com.wasimaster.wmkeyboard.app.ToolShortcutActivity"
+
+    /** The address scheme that makes each tool opened that way a document, and so a task, of its own. */
+    const val TOOL_SCHEME = "wmkeyboard-tool"
+
+    /** The tool's [com.wasimaster.wmkeyboard.core.settings.ToolbarTool].name, beside the address. */
+    const val EXTRA_TOOL = "tool"
+
+    /**
+     * Opens the tool named [toolName] the way its home screen icon does: full
+     * screen, run by the keyboard. For a module that cannot see the app's
+     * activity, such as the clock's "next alarm" in the shade (#1734).
+     */
+    fun toolIntent(context: Context, toolName: String): Intent =
+        Intent(Intent.ACTION_VIEW, Uri.parse("$TOOL_SCHEME:$toolName"))
+            .setClassName(context, TOOL_CLASS_NAME)
+            .putExtra(EXTRA_TOOL, toolName)
 }
