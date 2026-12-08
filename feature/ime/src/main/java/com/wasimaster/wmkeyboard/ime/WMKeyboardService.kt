@@ -6133,20 +6133,27 @@ open class WMKeyboardService : InputMethodService() {
             // fall back to the system effects on their own.
             runCatching {
                 KeySoundPlayer.warmUp(this@WMKeyboardService)
-                // A pack is up to sixty-four samples; without decoding them
-                // here the first several keystrokes after the IME opens fall
-                // back to the system click, which reads as the pack not
-                // working rather than as the pool still catching up.
-                val state = _uiState.value
-                val sound = state.settings.sound
-                if (sound.style == com.wasimaster.wmkeyboard.core.settings.KeySoundStyle.PACK) {
-                    KeySoundPlayer.preload(
-                        this@WMKeyboardService,
-                        sound.packFor(state.layoutId),
-                    )
-                }
                 HapticPlayer.warmUp(this@WMKeyboardService)
             }
+        }
+        // The sound the keys would play, decoded as soon as it is known and
+        // again whenever it changes (#1711). Read once at start, as this used
+        // to, it was read before the stored settings had loaded, so it saw
+        // the defaults and decoded nothing; and only a pack was ever decoded
+        // ahead, never a Custom sound. Either way the first presses after the
+        // keyboard's process started played the system click.
+        serviceScope.launch {
+            _uiState.map { keySoundToPrepare(it) }
+                .distinctUntilChanged()
+                .collect { next ->
+                    if (next == null) return@collect
+                    launch(Dispatchers.Default) {
+                        runCatching {
+                            KeySoundPlayer.useStream(next.third)
+                            KeySoundPlayer.prepare(this@WMKeyboardService, next.first, next.second)
+                        }
+                    }
+                }
         }
         // The default icon table, for the same reason. [IconDefaults.warm] was
         // written to be called off the main thread before the first frame, but
@@ -73180,6 +73187,27 @@ open class WMKeyboardService : InputMethodService() {
         serviceScope.launch(Dispatchers.Default) {
             runCatching { KeySoundPlayer.preload(this@WMKeyboardService, next) }
         }
+    }
+
+    /**
+     * The sound a key press would play right now (style, id, stream), as
+     * [playKeySound] resolves it, or null while key sounds are off. What the
+     * keyboard decodes ahead of the first press.
+     */
+    private fun keySoundToPrepare(
+        state: KeyboardUiState,
+    ): Triple<com.wasimaster.wmkeyboard.core.settings.KeySoundStyle, String, com.wasimaster.wmkeyboard.core.settings.KeySoundStream>? {
+        val sound = state.settings.sound
+        if (!sound.enabled) return null
+        val theme = themeKeySound(state.settings)
+        val style = theme?.first ?: sound.style
+        val id = theme?.second
+            ?: if (style == com.wasimaster.wmkeyboard.core.settings.KeySoundStyle.PACK) {
+                sound.packFor(state.layoutId)
+            } else {
+                sound.customId
+            }
+        return Triple(style, id, sound.stream)
     }
 
     /**

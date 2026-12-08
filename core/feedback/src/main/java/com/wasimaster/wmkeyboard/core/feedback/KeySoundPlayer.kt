@@ -103,6 +103,8 @@ object KeySoundPlayer {
             pool = null
             soundIds.clear()
             loadedIds.clear()
+            failedIds.clear()
+            pending.clear()
             customIds.clear()
             systemIds.clear()
             loadedPack = null
@@ -159,6 +161,30 @@ object KeySoundPlayer {
      */
     private val systemIds = mutableMapOf<Int, Int>()
     private val loadedIds = mutableSetOf<Int>()
+
+    /**
+     * Samples the pool could not decode. Only these fall back to the system
+     * click: a sample still decoding is waited for instead (see [pending]).
+     */
+    private val failedIds = mutableSetOf<Int>()
+
+    /**
+     * A press that landed while its sample was still decoding, by pool id,
+     * played the moment the decode finishes if that is within [PENDING_MS].
+     *
+     * The first presses after the keyboard's process starts (after a while
+     * unused, the system has usually ended it) used to fall back to the system
+     * click while a Custom sound or a pack decoded, or say nothing at all,
+     * which read as the wrong sound (#1711). A decode takes a few tens of
+     * milliseconds, so the press is late by that much instead. One per sample:
+     * several presses into one decode play once, not as a burst.
+     */
+    private val pending = HashMap<Int, Pending>()
+
+    private class Pending(val left: Float, val right: Float, val rate: Float, val at: Long)
+
+    /** Past this a waiting press is stale: its sound would land on a later keystroke. */
+    private const val PENDING_MS = 400L
 
     /**
      * Installed sounds, loaded on demand rather than up front — there can be
@@ -298,8 +324,10 @@ object KeySoundPlayer {
      * [customId] is the [SoundStore] id to play when [style] is
      * [KeySoundStyle.CUSTOM] and the [SoundPackStore] id when it is
      * [KeySoundStyle.PACK]; it is ignored otherwise. A sound that has been
-     * deleted, or is still decoding, falls back to a system effect rather than
+     * deleted, or will not decode, falls back to a system effect rather than
      * to silence — a keystroke that makes no sound reads as a missed keystroke.
+     * One still decoding is played the moment it is ready (#1711): the system
+     * click in its place was the wrong sound, which is worse than a late one.
      *
      * [target] only means anything for [KeySoundStyle.PACK], and only for a
      * pack that filled that role or named that key; everything else plays one
@@ -324,7 +352,7 @@ object KeySoundPlayer {
             if (style != KeySoundStyle.PACK) return
             val shot = synchronized(this) { packShot(context, customId, target, phase) } ?: return
             val packVol = vol * shot.second
-            pool?.play(shot.first, packVol, packVol, 1, 0, 1f)
+            playOrQueue(shot.first, packVol)
             return
         }
         when (style) {
@@ -336,34 +364,61 @@ object KeySoundPlayer {
                 // together must not both read the same "last played" value and
                 // both avoid it.
                 val shot = synchronized(this) { packShot(context, customId, target, phase) }
-                if (shot != null) {
-                    val packVol = vol * shot.second
-                    pool?.play(shot.first, packVol, packVol, 1, 0, 1f)
-                } else {
+                // The click only for a pack that is not there or a sample that
+                // would not decode; one still decoding is waited for.
+                if (shot == null || !playOrQueue(shot.first, vol * shot.second)) {
                     systemFx(context, AudioManager.FX_KEY_CLICK, vol)
                 }
             }
             KeySoundStyle.CUSTOM -> {
                 val id = synchronized(this) { customSampleId(context, customId) }
-                if (id != null) {
-                    pool?.play(id, vol, vol, 1, 0, 1f)
-                } else {
+                if (id == null || !playOrQueue(id, vol)) {
                     systemFx(context, AudioManager.FX_KEY_CLICK, vol)
                 }
             }
             else -> {
                 val id = synchronized(this) {
                     ensurePool(context)
-                    soundIds[style]?.takeIf { it in loadedIds }
+                    soundIds[style]
                 }
-                if (id != null) {
-                    pool?.play(id, vol, vol, 1, 0, 1f)
-                } else {
-                    // Still decoding (a press right after IME start): fall
-                    // back to the nearest system effect rather than silence.
+                if (id == null || !playOrQueue(id, vol)) {
+                    // No waveform on disk (a cache that could not be written)
+                    // or one that would not decode: the nearest system effect
+                    // rather than silence.
                     systemFx(context, AudioManager.FX_KEYPRESS_STANDARD, vol)
                 }
             }
+        }
+    }
+
+    /**
+     * Plays [sampleId] now when it is decoded, or when it finishes decoding
+     * (see [pending]). False when the pool could not decode it, which is the
+     * caller's cue to fall back.
+     */
+    private fun playOrQueue(sampleId: Int, volume: Float, rate: Float = 1f): Boolean {
+        val ready = synchronized(this) {
+            // 0 is what load() hands back for a file it could not even open.
+            if (sampleId <= 0 || sampleId in failedIds) return false
+            val loaded = sampleId in loadedIds
+            if (!loaded) pending[sampleId] = Pending(volume, volume, rate, SystemClock.uptimeMillis())
+            loaded
+        }
+        if (ready) pool?.play(sampleId, volume, volume, 1, 0, rate)
+        return true
+    }
+
+    /**
+     * Starts decoding whatever [style] with [id] plays, so the first press
+     * finds it ready (#1711). The keyboard calls it whenever the sound it would
+     * play changes, the first time as it starts; it is cheap for anything
+     * already resident and does nothing for the system's own effects.
+     */
+    fun prepare(context: Context, style: KeySoundStyle, id: String) {
+        when (style) {
+            KeySoundStyle.CUSTOM -> synchronized(this) { customSampleId(context, id) }
+            KeySoundStyle.PACK -> preload(context, id)
+            else -> ensurePool(context)
         }
     }
 
@@ -422,24 +477,23 @@ object KeySoundPlayer {
 
     /**
      * The pool's sample id for an installed sound, loading it on first use.
-     * Null while it is still decoding, and on the press that triggers the load.
+     * Null only when no such sound is installed; one still decoding has its
+     * id, and [playOrQueue] waits for it.
      */
     private fun customSampleId(context: Context, soundId: String): Int? {
         val (resolvedId, file) = resolveCustom(SoundStore.get(context), soundId) ?: return null
         val key = "$resolvedId:${file.lastModified()}"
-        customIds[key]?.let { return it.takeIf { id -> id in loadedIds } }
+        customIds[key]?.let { return it }
         val p = ensurePool(context)
-        customIds[key] = p.load(file.path, 1)
-        return null
+        return p.load(file.path, 1).also { customIds[key] = it }
     }
 
     /**
      * The pool id and gain for one keystroke of a pack, or null to fall back.
      *
-     * Null covers three cases that all sound the same to the user and are all
-     * temporary: the pack is not installed, it is still decoding, or the role's
-     * chosen variant failed to load. Only ever called under this object's
-     * monitor.
+     * Null when the pack is not installed or has nothing for this key and
+     * phase. A sample still decoding comes back all the same, for
+     * [playOrQueue] to wait on. Only ever called under this object's monitor.
      */
     private fun packShot(
         context: Context,
@@ -467,7 +521,6 @@ object KeySoundPlayer {
         }
 
         val sampleId = pack.samples[names[index]] ?: return null
-        if (sampleId !in loadedIds) return null
         return sampleId to pack.manifest.gainFor(target)
     }
 
@@ -526,6 +579,8 @@ object KeySoundPlayer {
         loadedPack?.samples?.values?.forEach { sampleId ->
             pool?.unload(sampleId)
             loadedIds.remove(sampleId)
+            failedIds.remove(sampleId)
+            pending.remove(sampleId)
         }
         loadedPack = null
     }
@@ -551,6 +606,8 @@ object KeySoundPlayer {
             customIds.remove(key)?.let { sampleId ->
                 pool?.unload(sampleId)
                 loadedIds.remove(sampleId)
+                failedIds.remove(sampleId)
+                pending.remove(sampleId)
             }
         }
     }
@@ -626,8 +683,17 @@ object KeySoundPlayer {
                     .build()
             )
             .build()
-        p.setOnLoadCompleteListener { _, sampleId, status ->
-            if (status == 0) synchronized(this) { loadedIds.add(sampleId) }
+        p.setOnLoadCompleteListener { loaded, sampleId, status ->
+            val waiting = synchronized(this) {
+                if (status == 0) loadedIds.add(sampleId) else failedIds.add(sampleId)
+                pending.remove(sampleId)
+            }
+            // The press that found it still decoding (#1711), unless it has
+            // gone stale. Played on the pool that loaded it, which is this one
+            // even if [useStream] has since dropped it from [pool].
+            if (status == 0 && waiting != null && SystemClock.uptimeMillis() - waiting.at <= PENDING_MS) {
+                loaded.play(sampleId, waiting.left, waiting.right, 1, 0, waiting.rate)
+            }
         }
         // Runs on the keystroke path, so nothing here may throw: before the
         // first unlock (direct boot) the cache directory can be missing or
