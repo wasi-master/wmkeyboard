@@ -13,6 +13,7 @@ import com.wasimaster.wmkeyboard.core.gesture.GlideToken
 import com.wasimaster.wmkeyboard.core.gesture.GlideCoverage
 import com.wasimaster.wmkeyboard.core.gesture.GlideKeyMap
 import com.wasimaster.wmkeyboard.core.gesture.GlideOverhang
+import com.wasimaster.wmkeyboard.core.gesture.GlideEndLoop
 import com.wasimaster.wmkeyboard.core.gesture.GlideWorkspace
 import com.wasimaster.wmkeyboard.core.gesture.GlideDecoder
 import com.wasimaster.wmkeyboard.core.gesture.RomanizedIndex
@@ -2417,8 +2418,16 @@ class SuggestionEngine(
         tuning: GlideBeam.Tuning? = null,
     ): List<GlideBeam.Candidate> {
         // A stroke that overshot into the number row reads as the top row it
-        // was reaching for (#970), whichever engine decodes it.
-        val stroke = GlideOverhang.fold(path, keys, keyWidth)
+        // was reaching for (#970), whichever engine decodes it. And one that
+        // ends on a circle the lift cut short reads as a circle on its last
+        // letter (#1727); not one that ends in a walk to the spacebar.
+        val folded = GlideOverhang.fold(path, keys, keyWidth)
+        val loops = tuning ?: languageTuning
+        val stroke = if (openTail == 0) {
+            GlideEndLoop.settle(folded, keyWidth, loops.loopExtent, loops.loopMinArc)
+        } else {
+            folded
+        }
         val romanization = glideRomanization
         val sources = if (romanization.isEmpty) {
             (walkSources() + glideTriggerSources() + glideContractionSources() + glideApostropheSources())
