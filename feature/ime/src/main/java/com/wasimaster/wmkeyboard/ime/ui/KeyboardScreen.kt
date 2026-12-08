@@ -5290,8 +5290,6 @@ private fun TopBar(
             }
         }
         if (!chevronAtEnd) chevron()
-        // The emoji row's own button (#1772), on the strip and the toolbar alike.
-        if (emojiRowToggleShown(state)) EmojiRowToggleButton(feedback)
         if (showToolbar) {
             // A tool the strip also keeps (the emoji, by default) never joins
             // the dissolve on the way out: it is the icon that survives the swap,
@@ -16859,7 +16857,7 @@ internal fun fullBleedHiddenRows(
                 0.dp
             }
             ) +
-        (if (emojiRowHeld(state.settings)) EmojiBarHeight else 0.dp) +
+        (if (state.settings.emojiBarMode == EmojiBarMode.ALWAYS) EmojiBarHeight else 0.dp) +
         (if (state.settings.symbolRowEnabled) symbolRowHeight(state.settings.rows) else 0.dp) +
         // The fancy style strip hides under a full-bleed panel like the rows
         // above it, so its height rides along — it depends on the active
@@ -17906,21 +17904,7 @@ private fun KeyboardBody(
                                 }
                             }
                         }
-                        // Behind the strip's button (#1772) the row comes and
-                        // goes as the tools' on-demand row does: composed while
-                        // it is out, so it can hold its band and the button
-                        // resizes nothing.
-                        BarRow.EMOJI -> if (emojiRowToggled(state.settings)) {
-                            if (!fullBleed && state.panel != PanelMode.EMOJI) {
-                                ToggledEmojiRow(state, visible = showEmojiRow) {
-                                    EmojiBarStrip(
-                                        state = state,
-                                        onEmoji = onEmoji,
-                                        onOpenPanel = { onPanelChange(PanelMode.EMOJI) },
-                                    )
-                                }
-                            }
-                        } else if (showEmojiRow) {
+                        BarRow.EMOJI -> if (showEmojiRow) {
                             EmojiBarStrip(
                                 state = state,
                                 onEmoji = onEmoji,
@@ -29985,7 +29969,7 @@ private fun toolboxSearchBleeds(state: KeyboardUiState): Boolean =
 
 internal fun emojiRowVisible(state: KeyboardUiState): Boolean =
     !barFullBleed(state) &&
-        emojiRowHeld(state.settings) &&
+        state.settings.emojiBarMode == EmojiBarMode.ALWAYS &&
         state.panel != PanelMode.EMOJI
 
 internal fun symbolRowVisible(state: KeyboardUiState): Boolean =

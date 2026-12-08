@@ -10299,13 +10299,6 @@ data class EmojiSettings(
      */
     val barScrollable: Boolean = true,
     /**
-     * With the emoji row on its own row, a button on the suggestion strip shows
-     * and hides it (#1772), the way the tools' own row can sit behind the
-     * strip's arrow. The row starts hidden. Off by default: Own row is always
-     * there.
-     */
-    val rowToggle: Boolean = false,
-    /**
      * How many emoji the row fits across its width — equally, how tightly it
      * packs them, since each glyph shrinks to its slot. Beyond this the emoji
      * are only reachable with [barScrollable] on. See [EmojiBarCountRange].
@@ -15093,7 +15086,6 @@ class SettingsRepository(private val context: Context) {
         private val EMOJI_UNICODE_SEARCH = booleanPreferencesKey("emoji_unicode_search")
         private val EMOJI_UNICODE_SUGGESTIONS = booleanPreferencesKey("emoji_unicode_suggestions")
         private val EMOJI_BAR_SCROLLABLE = booleanPreferencesKey("emoji_bar_scrollable")
-        private val EMOJI_ROW_TOGGLE = booleanPreferencesKey("emoji_row_toggle")
         private val EMOJI_BAR_COUNT = intPreferencesKey("emoji_bar_count")
         private val EMOJI_GRID_CELL_SIZE = intPreferencesKey("emoji_grid_cell_size")
         private val EMOJI_TAB_MIN_WIDTH = intPreferencesKey("emoji_tab_min_width")
@@ -18096,7 +18088,6 @@ class SettingsRepository(private val context: Context) {
             unicodeSearch = p[EMOJI_UNICODE_SEARCH] ?: defaults.emoji.unicodeSearch,
             unicodeSuggestions = p[EMOJI_UNICODE_SUGGESTIONS] ?: defaults.emoji.unicodeSuggestions,
             barScrollable = p[EMOJI_BAR_SCROLLABLE] ?: defaults.emoji.barScrollable,
-            rowToggle = p[EMOJI_ROW_TOGGLE] ?: defaults.emoji.rowToggle,
             barCount = p[EMOJI_BAR_COUNT]?.coerceIn(EmojiBarCountRange)
                 ?: defaults.emoji.barCount,
             gridCellSize = p[EMOJI_GRID_CELL_SIZE]?.coerceIn(EmojiGridCellSizeRange)
@@ -29509,10 +29500,6 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setEmojiBarScrollable(value: Boolean) =
         editPrefs { it[EMOJI_BAR_SCROLLABLE] = value }
-
-    /** See [EmojiSettings.rowToggle]. */
-    suspend fun setEmojiRowToggle(value: Boolean) =
-        editPrefs { it[EMOJI_ROW_TOGGLE] = value }
 
     suspend fun setEmojiBarCount(value: Int) =
         editPrefs { it[EMOJI_BAR_COUNT] = value.coerceIn(EmojiBarCountRange) }

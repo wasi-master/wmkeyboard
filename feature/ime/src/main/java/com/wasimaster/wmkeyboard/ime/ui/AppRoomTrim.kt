@@ -95,7 +95,7 @@ internal fun roomRows(state: KeyboardUiState, density: Density): List<RoomRowHei
     val settings = state.settings
     val rows = ArrayList<RoomRowHeight>(3)
     with(density) {
-        if (emojiRowHeld(settings)) {
+        if (settings.emojiBarMode == EmojiBarMode.ALWAYS) {
             rows += RoomRowHeight(RoomRow.EMOJI, EmojiBarHeight.roundToPx())
         }
         if (settings.symbolRowEnabled) {

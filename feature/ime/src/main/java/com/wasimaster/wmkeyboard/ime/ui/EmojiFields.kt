@@ -60,6 +60,7 @@ import androidx.compose.ui.unit.sp
 import com.wasimaster.wmkeyboard.core.emoji.EmojiOrder
 import com.wasimaster.wmkeyboard.core.icons.IconSlots
 import com.wasimaster.wmkeyboard.core.layout.PanelFieldKind
+import com.wasimaster.wmkeyboard.core.settings.EmojiBarMode
 import com.wasimaster.wmkeyboard.core.settings.EmojiTabMode
 import com.wasimaster.wmkeyboard.ime.FocusRegion
 import com.wasimaster.wmkeyboard.ime.KeyboardUiState
@@ -749,7 +750,7 @@ internal fun EmojiSearchPanel(
     // height here keeps the keyboard from resizing on panel switches. Search
     // mode hides the toolbar row too (see KeyboardBody).
     val barCompensation =
-        if (emojiRowHeld(state.settings)) EmojiBarHeight else 0.dp
+        if (state.settings.emojiBarMode == EmojiBarMode.ALWAYS) EmojiBarHeight else 0.dp
     // The suggestion strip for the query takes a row between this panel and
     // the keys (#161); it comes out of the panel, so opening search still does
     // not resize the window.

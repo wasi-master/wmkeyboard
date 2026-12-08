@@ -2946,7 +2946,6 @@ internal object SettingsRowIcons {
         put(R.string.tools_box_hide_title_title) { Icons.Outlined.Title }
         put(R.string.tools_box_hide_frame_title) { Icons.Outlined.BorderStyle }
         put(R.string.langemoji_emoji_favourites_tab_title) { Icons.Outlined.Star }
-        put(R.string.langemoji_emoji_row_toggle_title) { Icons.Outlined.EmojiEmotions }
         put(R.string.rows_snippet_offer_from_label) { Icons.Outlined.Abc }
     }
 
