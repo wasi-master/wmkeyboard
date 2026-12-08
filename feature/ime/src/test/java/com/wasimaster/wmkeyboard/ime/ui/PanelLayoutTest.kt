@@ -51,6 +51,15 @@ class PanelLayoutTest {
         assertEquals(listOf(space, delete, edit), sent)
     }
 
+    @Test
+    fun `abc on the Numpad leaves the panel and then goes to the letters`() {
+        // Issue #1765: the pad can be opened over a symbols page.
+        val log = mutableListOf<String>()
+        val abc = Key("ABC", action = KeyAction.Letters)
+        routePanelKey(abc, { log += "key" }, { log += "close" }, lettersSwitch = true)
+        assertEquals(listOf("close", "key"), log)
+    }
+
     /**
      * Issue #183: the layer keys leave the panel and then switch, so the
      * layer lands on screen; shift and the chorded keys are plain keys.

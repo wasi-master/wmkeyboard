@@ -2,8 +2,10 @@ package com.wasimaster.wmkeyboard.ime.ui
 
 import com.wasimaster.wmkeyboard.core.layout.BuiltInPanelLayouts
 import com.wasimaster.wmkeyboard.core.layout.Key
+import com.wasimaster.wmkeyboard.core.layout.KeyAction
 import com.wasimaster.wmkeyboard.core.layout.KeyboardLayout
 import com.wasimaster.wmkeyboard.core.layout.LayerSpec
+import com.wasimaster.wmkeyboard.core.layout.LayoutLayer
 import com.wasimaster.wmkeyboard.core.layout.Layouts
 import com.wasimaster.wmkeyboard.core.layout.PanelKind
 import com.wasimaster.wmkeyboard.core.layout.PanelLayoutSpec
@@ -24,13 +26,26 @@ class NumpadPanelResolutionTest {
 
     private val base = LayoutSet(Layouts.QWERTY, Layouts.SYMBOLS, Layouts.SYMBOLS_SHIFTED)
     private fun firstLabel(spec: PanelLayoutSpec) = spec.grid.rows.first().first().label
+    private fun firstDigit(spec: PanelLayoutSpec) =
+        spec.grid.rows.first().first { it.label.singleOrNull()?.isDigit() == true }.label
 
     @Test
     fun `the shipped pad follows the calculator setting`() {
         val dialer = KeyboardUiState(layouts = base, panelLayouts = resolvePanelLayouts(emptyList()))
-        assertEquals("1", firstLabel(dialer.panelLayout(PanelKind.NUMPAD)))
+        assertEquals("1", firstDigit(dialer.panelLayout(PanelKind.NUMPAD)))
         val calculator = dialer.copy(settings = KeyboardSettings(numpadCalculatorLayout = true))
-        assertEquals("7", firstLabel(calculator.panelLayout(PanelKind.NUMPAD)))
+        assertEquals("7", firstDigit(calculator.panelLayout(PanelKind.NUMPAD)))
+    }
+
+    @Test
+    fun `the shipped pad has its ways to the letters and the symbols, on rows of one width`() {
+        // Issue #1765: Gboard's pad, ABC and !?# round the 0.
+        val rows = BuiltInPanelLayouts.NUMPAD.grid.rows
+        val bottom = rows.last()
+        assertEquals(KeyAction.Letters, bottom.first().action)
+        assertEquals(KeyAction.LayerSwitch(LayoutLayer.SYMBOLS.key), bottom[1].action)
+        val widths = rows.map { row -> row.sumOf { it.width.toDouble() } }
+        widths.forEach { assertEquals(4.8, it, 0.001) }
     }
 
     @Test

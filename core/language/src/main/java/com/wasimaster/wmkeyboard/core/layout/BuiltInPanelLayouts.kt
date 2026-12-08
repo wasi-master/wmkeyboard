@@ -218,10 +218,11 @@ object BuiltInPanelLayouts {
     )
 
     /**
-     * The Numpad tool's pad as it was drawn before it became a layout: a
-     * dialer's 1 2 3 on top, the common numeric punctuation down the right,
-     * backspace and enter where the thumb finds them. Four rows of four on a
-     * grid of four, so each key is a quarter of the width.
+     * The Numpad tool's pad, Gboard's arrangement (#1765): the digits in the
+     * middle three columns, + - * down the left, % space backspace down the
+     * right, and a bottom row with the ways off the pad, ABC to the letters
+     * and !?# to the first symbols page, round the 0. The pad used to be four
+     * plain columns with no way to the letters or symbols but closing it.
      */
     val NUMPAD: PanelLayoutSpec = numpad(calculator = false)
 
@@ -230,6 +231,10 @@ object BuiltInPanelLayouts {
      * the way a desk keypad does, which is what the Numpad tool's
      * "Calculator-style layout" setting has always flipped. The setting only
      * reaches the shipped pad; a pad the user laid out is drawn as laid out.
+     *
+     * Every row is 4.8 wide: 0.75 for each side column and 1.1 for a digit,
+     * the bottom row split the way Gboard splits it, and that row a little
+     * shorter than the rest.
      */
     fun numpad(calculator: Boolean): PanelLayoutSpec {
         val digits = if (calculator) listOf(
@@ -243,23 +248,52 @@ object BuiltInPanelLayouts {
             "2",
             "3",
         ) else listOf("1", "2", "3", "4", "5", "6", "7", "8", "9")
+        fun digit(at: Int) = Key(digits[at], width = NumpadDigitWidth)
         return PanelLayoutSpec(
             panel = PanelKind.NUMPAD,
             grid = LayerSpec(
                 rows = listOf(
-                    listOf(Key(digits[0]), Key(digits[1]), Key(digits[2]), Key("⌫", action = KeyAction.Delete)),
-                    listOf(Key(digits[3]), Key(digits[4]), Key(digits[5]), Key("+", longPress = listOf("*", "/", "%", "="))),
-                    listOf(Key(digits[6]), Key(digits[7]), Key(digits[8]), Key("-", longPress = listOf("(", ")", "^"))),
                     listOf(
-                        Key(".", longPress = listOf(":")),
-                        Key("0"),
-                        Key(",", longPress = listOf(";")),
-                        Key("⏎", action = KeyAction.Enter),
+                        Key("+", width = NumpadSideWidth, longPress = listOf("(", ")")),
+                        digit(0),
+                        digit(1),
+                        digit(2),
+                        Key("%", width = NumpadSideWidth),
+                    ),
+                    listOf(
+                        Key("-", width = NumpadSideWidth, longPress = listOf("^")),
+                        digit(3),
+                        digit(4),
+                        digit(5),
+                        Key("␣", action = KeyAction.Space, width = NumpadSideWidth),
+                    ),
+                    listOf(
+                        Key("*", width = NumpadSideWidth, longPress = listOf("/", "#")),
+                        digit(6),
+                        digit(7),
+                        digit(8),
+                        Key("⌫", action = KeyAction.Delete, width = NumpadSideWidth),
+                    ),
+                    listOf(
+                        Key("ABC", action = KeyAction.Letters, width = 0.73f),
+                        // The first symbols page by name, not ?123's toggle:
+                        // the pad can be opened from a symbols page, and a
+                        // toggle from there would land on the second one.
+                        Key("!?#", action = KeyAction.LayerSwitch(LayoutLayer.SYMBOLS.key), width = 0.59f),
+                        Key(",", width = 0.44f, longPress = listOf(";")),
+                        Key("0", width = 1.28f),
+                        Key("=", width = 0.59f),
+                        Key(".", width = 0.44f, longPress = listOf(":")),
+                        Key("⏎", action = KeyAction.Enter, width = 0.73f),
                     ),
                 ),
+                rowHeights = listOf(1f, 1f, 1f, 0.9f),
             ),
         )
     }
+
+    private const val NumpadSideWidth = 0.75f
+    private const val NumpadDigitWidth = 1.1f
 
     /**
      * The handwriting panel (#568): the canvas over a row of abc / space /

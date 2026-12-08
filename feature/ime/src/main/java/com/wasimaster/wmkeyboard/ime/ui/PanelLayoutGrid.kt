@@ -110,8 +110,9 @@ internal fun PanelLayoutGrid(
 
     // One lambda for the grid's life, so every key sees the same value and a
     // recomposition of the grid does not restart every key's pointer input.
-    val onPanelKey = remember(callbacks, onClose) {
-        { key: Key -> routePanelKey(key, callbacks.onKey, onClose) }
+    val lettersSwitch = spec.panel == PanelKind.NUMPAD
+    val onPanelKey = remember(callbacks, onClose, lettersSwitch) {
+        { key: Key -> routePanelKey(key, callbacks.onKey, onClose, lettersSwitch) }
     }
 
     // Issue #210: a drag off a `?123` or `ABC` key on a panel looks through to
@@ -550,10 +551,17 @@ private class PanelSlot(
  * layout" — leave the panel too and *then* reach the service, so the layer
  * they switch to is the one on screen rather than one hidden under a panel
  * that stayed up (issue #183). A component's cell never dispatches.
+ *
+ * [lettersSwitch] is for the Numpad, which has no search under it and can be
+ * opened from a symbols page (#1765): its ABC leaves the panel and then goes
+ * to the letters, rather than back to the symbols page it was opened over.
  */
-internal fun routePanelKey(key: Key, onKey: (Key) -> Unit, onClose: () -> Unit) {
+internal fun routePanelKey(key: Key, onKey: (Key) -> Unit, onClose: () -> Unit, lettersSwitch: Boolean = false) {
     when (key.action) {
-        KeyAction.Letters -> onClose()
+        KeyAction.Letters -> {
+            onClose()
+            if (lettersSwitch) onKey(key)
+        }
         KeyAction.Symbols, KeyAction.Fn, is KeyAction.Layout, is KeyAction.LayerSwitch -> {
             onClose()
             onKey(key)

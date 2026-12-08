@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.collectAsState
@@ -693,18 +694,32 @@ internal fun TextEditPanelHost(state: KeyboardUiState, callbacks: PanelLayoutCal
 @Composable
 internal fun NumpadPanelHost(state: KeyboardUiState, callbacks: PanelLayoutCallbacks) {
     val onClose = { callbacks.onPanelChange(PanelMode.NUMPAD) }
+    val spec = state.panelLayout(PanelKind.NUMPAD)
+    // The shipped pad is five columns: across a tablet, or a phone on its
+    // side, each key came out several times a letter's width (#1765). Held to
+    // a phone's width there, in the middle. A pad the user laid out keeps the
+    // whole width, since it may have the columns to use it.
+    val shipped = spec == BuiltInPanelLayouts.numpad(calculator = state.settings.numpadCalculatorLayout)
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .height(keyRowsHeight(state)),
+        contentAlignment = Alignment.Center,
     ) {
         PanelLayoutGrid(
-            state, state.panelLayout(PanelKind.NUMPAD), callbacks, onClose,
+            state, spec, callbacks, onClose,
             fields = { _ -> },
-            modifier = Modifier.fillMaxSize(),
+            modifier = if (shipped) {
+                Modifier.fillMaxHeight().widthIn(max = ShippedNumpadMaxWidth).fillMaxWidth()
+            } else {
+                Modifier.fillMaxSize()
+            },
         )
     }
 }
+
+/** The widest the shipped Numpad is drawn: about a large phone held upright. */
+private val ShippedNumpadMaxWidth = 480.dp
 
 /**
  * The trackpad panel (issue #39): the pointing surface over whatever keys the

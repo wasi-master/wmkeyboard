@@ -151,20 +151,22 @@ This isn't a typing history WM Keyboard keeps of its own. It has no way to reach
 
 ## The numeric keypad
 
-**Numpad** opens a dedicated 4×4 number pad over whatever field you're in. Don't confuse it with the keyboard switching to a numeric layout on its own, which happens in a field already typed as a phone or number field. Numpad is a panel you open by hand, and it works over any field, numeric or not.
+**Numpad** opens a dedicated number pad over whatever field you're in. Don't confuse it with the keyboard switching to a numeric layout on its own, which happens in a field already typed as a phone or number field. Numpad is a panel you open by hand, and it works over any field, numeric or not.
 
 There are several ways to open it: the Numpad tool, a press and hold on <KeyCap>?123</KeyCap>, a spacebar swipe set to Numpad, a <KeyCap>1234</KeyCap> key on the symbol pages (**1234 key on the symbol pages** under <SettingsPath path="Layout & size / Bottom row keys" />, off by default), or a Numpad key you add to your own layout in the editor. A [keyboard mode](/typing/modes/) set to open on **Number pad** opens it by itself in every text box the mode covers.
 
-<PhoneFrame caption="The numpad panel: a 4×4 grid in phone or calculator digit order, with Backspace repeating on hold.">
-  <Shot id="tools/numpad-panel" alt="The numpad panel: a 4×4 grid in phone or calculator digit order, with Backspace repeating on hold." />
+<PhoneFrame caption="The numpad panel: the digits in phone or calculator order, operators either side, and ABC and !?# on the bottom row.">
+  <Shot id="tools/numpad-panel" alt="The numpad panel: the digits in phone or calculator order, operators either side, and ABC and !?# on the bottom row." />
 </PhoneFrame>
 
-It comes in two layouts, switched under [Options](#options):
+The pad follows Gboard's arrangement: the digits in the middle, `+ − *` down the left, `%`, space and backspace down the right, and a bottom row of `ABC !?# , 0 = . ⏎`. <KeyCap>ABC</KeyCap> closes the pad and goes to the letters, and <KeyCap>!?#</KeyCap> closes it and opens the first symbols page, wherever you opened the pad from. Press and hold <KeyCap>*</KeyCap> for `/` and `#`, <KeyCap>+</KeyCap> for brackets and <KeyCap>−</KeyCap> for `^`.
 
-- **Phone-style** (default): `1 2 3 ⌫` / `4 5 6 +` / `7 8 9 −` / `. 0 , ⏎`
-- **Calculator-style**: `7 8 9 ⌫` / `4 5 6 +` / `1 2 3 −` / `. 0 , ⏎`
+The digits come in two orders, switched under [Options](#options):
 
-Backspace repeats on hold like the rest of the keyboard, and Enter sends a normal Enter key.
+- **Phone-style** (default): `1 2 3` on top, then `4 5 6` and `7 8 9`
+- **Calculator-style**: `7 8 9` on top, then `4 5 6` and `1 2 3`
+
+Backspace repeats on hold like the rest of the keyboard, and Enter sends a normal Enter key. On a tablet, or a phone turned on its side, the shipped pad stays about as wide as on a phone held upright and sits in the middle, so its keys don't stretch across the whole screen. A pad you laid out yourself uses the full width.
 
 ## The quick alternative: spacebar cursor swipe
 
