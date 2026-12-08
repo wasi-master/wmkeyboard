@@ -24567,8 +24567,14 @@ private fun KeyRows(
                         // or tap. That one, too small to be a word, is the
                         // letter it was to start with, unless the delete key
                         // has dropped it.
-                        val fromDown = segments.isEmpty() && !carry.carried && !first.went
-                        if ((carry.carried || first.went) && segments.isEmpty() && !picker.isOpen &&
+                        // So is what is left after the delete key dropped a
+                        // word (#1710): it starts at the key, not where the
+                        // finger landed. Read as a touch from the down, the
+                        // nothing a lift on the delete key leaves was a tap,
+                        // and the key the dropped word began on was typed.
+                        val afterDrop = droppedPoints != null
+                        val fromDown = segments.isEmpty() && !carry.carried && !first.went && !afterDrop
+                        if ((carry.carried || first.went || afterDrop) && segments.isEmpty() && !picker.isOpen &&
                             carriedStrokeIsStub(seg, keyWidth.value)
                         ) {
                             trail.clear()
