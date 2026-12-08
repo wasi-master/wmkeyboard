@@ -265,6 +265,38 @@ private fun AlarmsSection(data: ClockData, hour24: Boolean) {
             }
         }
     }
+    // Alarms that share a label, on and off together (#1732).
+    val groups = ClockActions.labelGroups(data.alarms)
+    if (groups.isNotEmpty()) {
+        SettingsGroup(title = stringResource(R.string.clock_groups_title)) {
+            for ((label, members) in groups) {
+                item(key = "group:$label") {
+                    val on = members.count { it.enabled }
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text(label, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(
+                                stringResource(R.string.clock_group_subtitle, on, members.size),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        Switch(
+                            checked = on == members.size,
+                            onCheckedChange = { checked ->
+                                ClockEngine.update(context) { ClockActions.setLabelEnabled(it, label, checked) }
+                            },
+                        )
+                    }
+                }
+            }
+        }
+    }
     RegisterAddFab(stringResource(ImeR.string.ime_clock_new_alarm)) { creating = true }
     val target = editing ?: if (creating) Alarm(id = 0, hour = 7, minute = 0) else null
     if (target != null) {

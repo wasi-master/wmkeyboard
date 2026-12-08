@@ -28,6 +28,9 @@
     <string name="clock_settings_title">Clock settings</string>
     <string name="clock_settings_subtitle">Sounds, snooze, Pomodoro, working hours and history</string>
     <string name="clock_no_alarms">No alarms yet. Add one with the button below.</string>
+    <!-- #1732: the Clock screen's switches for alarms that share a label. The subtitle counts how many are on, of how many. -->
+    <string name="clock_groups_title">By label</string>
+    <string name="clock_group_subtitle">%1$d of %2$d alarms on</string>
     <string name="clock_no_timers">No timers running. Start one from a preset above, or with the add button.</string>
     <!-- The boxes of the Clock screen's New timer dialog (#1734). -->
     <string name="clock_timer_hours">Hours</string>

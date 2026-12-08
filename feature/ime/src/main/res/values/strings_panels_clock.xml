@@ -80,6 +80,8 @@
     <string name="ime_clock_alarm_date">Date</string>
     <string name="ime_clock_on_date">On %1$s</string>
     <string name="ime_clock_date_passed">That day and time have passed</string>
+    <!-- #1732: a chip for the alarms that share a label, which switches them all. %1$s is the label, then how many are on, of how many. -->
+    <string name="ime_clock_group_chip">%1$s · %2$d of %3$d on</string>
     <string name="ime_clock_new_alarm">New alarm</string>
     <string name="ime_clock_quick_in">In %1$s</string>
     <string name="ime_clock_snoozed_until">Snoozed until %1$s</string>

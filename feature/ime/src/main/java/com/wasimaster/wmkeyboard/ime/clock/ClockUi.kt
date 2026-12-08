@@ -175,6 +175,9 @@ sealed interface ClockAction {
     data object SaveAlarm : ClockAction
     data object CancelAlarmEdit : ClockAction
     data class ToggleAlarm(val id: Long, val on: Boolean) : ClockAction
+
+    /** Every alarm with this label on or off at once (#1732). */
+    data class ToggleLabel(val label: String, val on: Boolean) : ClockAction
     data class SkipAlarm(val id: Long) : ClockAction
     data class DeleteAlarm(val id: Long) : ClockAction
 
