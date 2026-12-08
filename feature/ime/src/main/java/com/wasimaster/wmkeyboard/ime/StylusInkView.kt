@@ -56,8 +56,31 @@ internal class StylusInkView(
         invalidate()
     }
 
+    private val onScreen = IntArray(2)
+
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(event: MotionEvent): Boolean {
+        // The platform hands the session's stylus events to this window
+        // itself (they are read off a window over the whole display), and
+        // their x and y need not be this view's: on a tablet with Android 16
+        // the ink was drawn about 100 px right of the pen (#1750). The raw
+        // position is the screen's however the event got here, so the
+        // view's own place on screen turns it into ours. Where the two
+        // already agree, as for an event the window dispatched, nothing moves.
+        getLocationOnScreen(onScreen)
+        val dx = event.rawX - onScreen[0] - event.x
+        val dy = event.rawY - onScreen[1] - event.y
+        if (kotlin.math.abs(dx) < 0.5f && kotlin.math.abs(dy) < 0.5f) return handleTouch(event)
+        val local = MotionEvent.obtain(event)
+        local.offsetLocation(dx, dy)
+        return try {
+            handleTouch(local)
+        } finally {
+            local.recycle()
+        }
+    }
+
+    private fun handleTouch(event: MotionEvent): Boolean {
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 active.clear()
