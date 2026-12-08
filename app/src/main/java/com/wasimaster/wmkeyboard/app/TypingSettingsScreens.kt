@@ -1178,6 +1178,8 @@ internal fun TypingWritingSettings(
             ) { scope.launch { repository.setContinueLists(it) } }
         }
     }
+    // Apps that carry their lists on by themselves (#1738).
+    if (settings.watch { it.autoText.continueLists }) ContinueListsAppsGroup(repository, settings)
     SettingsGroup(stringResource(R.string.typing_group_composing_title), level = SettingLevel.STANDARD) {
         item {
             ToggleSetting(

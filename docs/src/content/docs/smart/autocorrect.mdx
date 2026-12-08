@@ -350,6 +350,8 @@ The key is left as laid out in email and web-address fields, where its hold carr
 
 Indentation in front of the marker is kept, so a nested list stays nested. Enter on an item with nothing after its marker ends the list: the marker comes off and no new line is typed, the way a word processor lets you out of one.
 
+Some apps carry a list on by themselves, and a second marker from the keyboard would give `-  - bar`. After each Enter the keyboard looks at the new line first: if the app has already put a marker there, it types nothing more, and if the app only indented the line, it adds the marker without its own indentation. For an app where that isn't enough, **Apps that continue lists themselves**, shown under the switch while it's on, keeps Continue lists out of the apps you add. Google Keep is on that list to begin with; remove it if you'd rather have the keyboard's lists there.
+
 A number has to be three digits or fewer, so a line that opens with `2024.` is not read as a list item. The rule only runs where Enter makes a new line. In a chat box whose Enter key sends, Enter still sends; Shift+Enter there makes the line break, and that line break carries the list on. Passwords, email fields, web addresses and number pads are left alone.
 
 Bold, italic and the other inline styles are not converted. A plain text field has nowhere to draw them, and the chat apps that read `*bold*` or `**bold**` already do that themselves; select the text and the [chat formatting](/smart/selection-actions/#chat-formatting) chips wrap it in the markers that app reads.

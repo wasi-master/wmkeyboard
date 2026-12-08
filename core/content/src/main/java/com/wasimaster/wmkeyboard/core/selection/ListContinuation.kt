@@ -49,4 +49,28 @@ object ListContinuation {
         }
         return Step.Continue(indent + next + gap)
     }
+
+    /**
+     * What is left of [marker] to type once the line break is in, when the
+     * app's own editor may already have started the new line: Google Keep,
+     * and editors like it, carry a list on by themselves, and a second marker
+     * made `- - bar` (#1738). [lineStart] is what the field now has in front
+     * of the caret on the new line, [lineBefore] the line Enter was pressed on.
+     *
+     *  - Nothing there: the whole marker, as always.
+     *  - The app's own marker there: nothing.
+     *  - Only indentation there (an editor that indents by itself): the
+     *    marker without its own indentation.
+     *  - Anything else, or the line Enter was pressed on, which is a field
+     *    that has not caught up with the line break yet: the whole marker.
+     */
+    fun markerAfterApp(marker: String, lineStart: String, lineBefore: String): String {
+        if (lineStart.isEmpty() || lineStart == lineBefore) return marker
+        if (lineStart.isBlank()) {
+            val indent = marker.takeWhile { it == ' ' || it == '\t' }
+            return if (lineStart == indent) marker.substring(indent.length) else marker.trimStart()
+        }
+        val own = ITEM.find(lineStart) ?: return marker
+        return if (own.value.length == lineStart.length) "" else marker
+    }
 }

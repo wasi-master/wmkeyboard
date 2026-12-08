@@ -302,6 +302,10 @@
     <string name="typing_wrap_selection_info">When you select text and press a bracket, a brace or a quote key, the keyboard puts the pair around the selection. It does not replace the selection. Either half of the pair works. Example: select \"foo\", press ( or ) and you get \"(foo)\". The wrapped text stays selected, so you can wrap it again. Turn this off to make these keys always replace the selection, like any other character.</string>
 
     <string name="typing_continue_lists_title">Continue lists</string>
+    <string name="typing_continue_lists_apps_title">Apps that continue lists themselves</string>
+    <string name="typing_continue_lists_apps_info">Some apps carry a list on by themselves when you press Enter, and the keyboard\'s marker would be a second one, such as - - on every line. Continue lists stays out of the apps here, and their own lists work as usual. Google Keep is on the list to begin with. The keyboard also checks after every Enter: if the app has already started the new line with a marker, it does not type another.</string>
+    <string name="typing_continue_lists_apps_add">Add an app</string>
+    <string name="typing_continue_lists_apps_remove_desc">Remove</string>
     <string name="typing_continue_lists_subtitle">Enter after \"1. milk\" types \"2. \" on the next line, in any app</string>
     <string name="typing_smart_punctuation_title">Smart punctuation key</string>
     <string name="typing_smart_punctuation_subtitle">The period key shows the mark your sentence is heading for: ? after \"how are you\"</string>

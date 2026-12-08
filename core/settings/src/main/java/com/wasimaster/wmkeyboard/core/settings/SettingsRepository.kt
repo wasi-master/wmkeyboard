@@ -3729,6 +3729,13 @@ data class AutoTextSettings(
      */
     val continueLists: Boolean = false,
     /**
+     * Apps [continueLists] stays out of, by package (#1738): an editor that
+     * carries a list on by itself, where the keyboard's marker would be a
+     * second one. Google Keep is on it out of the box
+     * ([ContinueListsDefaultSkips]).
+     */
+    val continueListsSkipApps: Set<String> = ContinueListsDefaultSkips,
+    /**
      * The smart punctuation key: a small downloaded model reads the sentence
      * so far and the key beside the spacebar shows the mark it expects the
      * sentence to end with, "?" after "how are you", with the full stop a
@@ -16746,6 +16753,7 @@ class SettingsRepository(private val context: Context) {
                 ?: defaults.autoText.languagePunctuationSpacing,
             spaceMixedScripts = MixedScriptPrefs.space(p) ?: defaults.autoText.spaceMixedScripts,
             continueLists = p[CONTINUE_LISTS] ?: defaults.autoText.continueLists,
+            continueListsSkipApps = ContinueListsPrefs.skipApps(p) ?: defaults.autoText.continueListsSkipApps,
             smartPunctuation = p[SMART_PUNCTUATION] ?: defaults.autoText.smartPunctuation,
             smartPunctuationComma = p[SMART_PUNCTUATION_COMMA] ?: defaults.autoText.smartPunctuationComma,
             smartPunctuationOffLangs = p[SMART_PUNCTUATION_OFF_LANGS] ?: defaults.autoText.smartPunctuationOffLangs,
@@ -25786,6 +25794,10 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setContinueLists(value: Boolean) =
         editPrefs { it[CONTINUE_LISTS] = value }
+
+    /** Puts [pkg] on [AutoTextSettings.continueListsSkipApps] or takes it off (#1738). */
+    suspend fun setContinueListsSkipped(pkg: String, skipped: Boolean) =
+        editPrefs { ContinueListsPrefs.setSkipped(it, pkg, skipped) }
 
     suspend fun setSmartPunctuation(value: Boolean) =
         editPrefs { it[SMART_PUNCTUATION] = value }

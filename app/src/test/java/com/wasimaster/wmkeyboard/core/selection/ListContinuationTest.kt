@@ -61,4 +61,29 @@ class ListContinuationTest {
         assertNull(ListContinuation.onEnter("-", " milk"))
         assertNull(ListContinuation.onEnter("1.", " milk"))
     }
+
+    @Test
+    fun `an app that carried the list on itself gets no second marker`() {
+        assertEquals("", ListContinuation.markerAfterApp("- ", "- ", "- foo"))
+        assertEquals("", ListContinuation.markerAfterApp("2. ", "2. ", "1. foo"))
+        assertEquals("", ListContinuation.markerAfterApp("  - ", "  • ", "  - foo"))
+    }
+
+    @Test
+    fun `an empty new line gets the whole marker`() {
+        assertEquals("- ", ListContinuation.markerAfterApp("- ", "", "- foo"))
+        assertEquals("  2. ", ListContinuation.markerAfterApp("  2. ", "", "  1. foo"))
+    }
+
+    @Test
+    fun `an editor that only indents keeps its indent`() {
+        assertEquals("- ", ListContinuation.markerAfterApp("  - ", "  ", "  - foo"))
+        assertEquals("- ", ListContinuation.markerAfterApp("  - ", "\t", "  - foo"))
+    }
+
+    @Test
+    fun `a field that has not caught up still gets the marker`() {
+        assertEquals("- ", ListContinuation.markerAfterApp("- ", "- foo", "- foo"))
+        assertEquals("- ", ListContinuation.markerAfterApp("- ", "something", "- foo"))
+    }
 }

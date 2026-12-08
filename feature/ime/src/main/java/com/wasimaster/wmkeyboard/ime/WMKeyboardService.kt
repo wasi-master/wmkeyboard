@@ -23713,7 +23713,7 @@ open class WMKeyboardService : InputMethodService() {
             // raw event sent the WhatsApp message the override had just decided
             // not to send. commitText has nothing to intercept it.
             typeNewline(ic)
-            listMarker?.let { ic.commitText(it, 1) }
+            listMarker?.let { commitListMarker(ic, it) }
             // The shift deliberately survives, unlike the letter case that
             // spends it: it is being held down as a modifier for as long as the
             // user wants line breaks, so a second Enter must break the line too
@@ -23736,7 +23736,7 @@ open class WMKeyboardService : InputMethodService() {
             // every desktop chat client do — is entitled to keep telling them
             // apart.
             typeNewline(ic)
-            listMarker?.let { ic.commitText(it, 1) }
+            listMarker?.let { commitListMarker(ic, it) }
             maybeAutoCapitalize()
         } else {
             // No action declared at all: a genuinely multi-line field, a web
@@ -23755,7 +23755,7 @@ open class WMKeyboardService : InputMethodService() {
                 ic.sendKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_ENTER))
                 ic.sendKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_ENTER))
             }
-            listMarker?.let { ic.commitText(it, 1) }
+            listMarker?.let { commitListMarker(ic, it) }
             maybeAutoCapitalize()
         }
         if (action == null) showSentenceOpeners()
@@ -23789,12 +23789,37 @@ open class WMKeyboardService : InputMethodService() {
     private fun listStepAtCaret(ic: InputConnection, state: KeyboardUiState): ListContinuation.Step? {
         if (!state.settings.autoText.continueLists) return null
         if (state.secureField || state.nullField || state.fieldKind != FieldKind.TEXT) return null
+        // An app on the skip list carries its lists on by itself (#1738).
+        if (currentInputEditorInfo?.packageName?.let { it in state.settings.autoText.continueListsSkipApps } == true) return null
         if (!ic.getSelectedText(0).isNullOrEmpty()) return null
         val before = ic.getTextBeforeCursor(LIST_LINE_LOOKBACK, 0)?.toString() ?: return null
         val lineStart = before.lastIndexOf('\n')
         if (lineStart < 0 && before.length >= LIST_LINE_LOOKBACK) return null
         val after = ic.getTextAfterCursor(LIST_LINE_LOOKBACK, 0)?.toString().orEmpty()
-        return ListContinuation.onEnter(before.substring(lineStart + 1), after.substringBefore('\n'))
+        listLineBefore = before.substring(lineStart + 1)
+        return ListContinuation.onEnter(listLineBefore, after.substringBefore('\n'))
+    }
+
+    /** The line [listStepAtCaret] last read in front of the caret, for [commitListMarker]. */
+    private var listLineBefore = ""
+
+    /**
+     * Types [marker] at the start of the line Enter has just made, or what is
+     * left of it once the app has had its say ([ListContinuation.markerAfterApp]):
+     * an editor that carries the list on by itself has already put its own
+     * marker there by the time the field answers, and a second one made
+     * "-  - bar" (#1738). A field that has not caught up with the line break
+     * gets the marker as always.
+     */
+    private fun commitListMarker(ic: InputConnection, marker: String) {
+        val now = ic.getTextBeforeCursor(LIST_LINE_LOOKBACK, 0)?.toString()
+        val cut = now?.lastIndexOf('\n') ?: -1
+        val typed = if (now != null && cut >= 0 && now.substring(0, cut).endsWith(listLineBefore)) {
+            ListContinuation.markerAfterApp(marker, now.substring(cut + 1), listLineBefore)
+        } else {
+            marker
+        }
+        if (typed.isNotEmpty()) ic.commitText(typed, 1)
     }
 
     /**
