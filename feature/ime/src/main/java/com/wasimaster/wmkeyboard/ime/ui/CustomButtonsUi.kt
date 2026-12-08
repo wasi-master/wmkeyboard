@@ -166,6 +166,7 @@ fun customToggleIcon(toggle: CustomToggle): ImageVector = when (toggle) {
     CustomToggle.INCOGNITO -> Icons.Outlined.VisibilityOff
     CustomToggle.DARK_THEME -> Icons.Outlined.DarkMode
     CustomToggle.PLAIN_LETTERS -> Icons.Outlined.TextFields
+    CustomToggle.EMOJI_ROW -> Icons.Outlined.EmojiEmotions
 }
 
 fun customPageIcon(page: CustomPage): ImageVector = when (page) {
@@ -220,6 +221,7 @@ fun customToggleLabelRes(toggle: CustomToggle): Int = when (toggle) {
     CustomToggle.INCOGNITO -> R.string.ime_custom_toggle_incognito
     CustomToggle.DARK_THEME -> R.string.ime_custom_toggle_dark_theme
     CustomToggle.PLAIN_LETTERS -> R.string.ime_custom_toggle_plain_letters
+    CustomToggle.EMOJI_ROW -> R.string.ime_custom_toggle_emoji_row
 }
 
 @StringRes

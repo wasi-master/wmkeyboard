@@ -121,6 +121,11 @@ enum class CustomToggle(val settingRow: String?, val route: String) {
     DARK_THEME(null, "themes/modes"),
     // #612: off for the one copy whose letters should stay as they are.
     PLAIN_LETTERS("clipboard_plain_letters_title", "cliprules"),
+    /**
+     * The dedicated emoji row (#1772): lit while it is its own row. Off puts
+     * back Button if that is what it was before, else Off.
+     */
+    EMOJI_ROW("langemoji_emoji_row_title", "emoji"),
     ;
 
     fun isOn(s: KeyboardSettings): Boolean = when (this) {
@@ -144,6 +149,7 @@ enum class CustomToggle(val settingRow: String?, val route: String) {
         INCOGNITO -> s.incognito
         DARK_THEME -> s.themeMode == ThemeMode.DARK || s.themeMode == ThemeMode.AMOLED
         PLAIN_LETTERS -> s.clipboard.plainLetters
+        EMOJI_ROW -> s.emojiBarMode == EmojiBarMode.ALWAYS
     }
 }
 
@@ -170,6 +176,7 @@ suspend fun SettingsRepository.setCustomToggle(toggle: CustomToggle, on: Boolean
         CustomToggle.INCOGNITO -> setIncognito(on)
         CustomToggle.DARK_THEME -> setThemeMode(if (on) ThemeMode.DARK else ThemeMode.LIGHT)
         CustomToggle.PLAIN_LETTERS -> setClipboardPlainLetters(on)
+        CustomToggle.EMOJI_ROW -> setEmojiRowSwitch(on)
     }
 }
 

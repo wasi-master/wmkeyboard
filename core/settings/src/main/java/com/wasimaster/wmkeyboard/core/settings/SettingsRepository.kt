@@ -15075,6 +15075,8 @@ class SettingsRepository(private val context: Context) {
         private val EMOJI_LONG_PRESS_NAME = booleanPreferencesKey("emoji_long_press_name")
         private val EMOJI_PREDICTION = booleanPreferencesKey("emoji_prediction")
         private val EMOJI_BAR_MODE = stringPreferencesKey("emoji_bar_mode")
+        // What the emoji row was before a custom button switch made it its own row.
+        private val EMOJI_BAR_MODE_BEFORE_SWITCH = stringPreferencesKey("emoji_bar_mode_before_switch")
         private val EMOJI_BAR_CONTENT = stringPreferencesKey("emoji_bar_content")
         private val EMOJI_INSERT_MODE = stringPreferencesKey("emoji_insert_mode")
         private val EMOJI_DEFAULT_SKIN_TONE = stringPreferencesKey("emoji_default_skin_tone")
@@ -29494,6 +29496,27 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setEmojiBarMode(value: EmojiBarMode) =
         editPrefs { it[EMOJI_BAR_MODE] = value.name }
+
+    /**
+     * The Emoji row custom button switch (#1772). On makes the row its own
+     * row; off puts back what it was before the switch turned it on, so a row
+     * that was behind the toolbar button goes back there, and anything else
+     * goes to Off.
+     */
+    suspend fun setEmojiRowSwitch(on: Boolean) = editPrefs { prefs ->
+        fun mode(name: String?): EmojiBarMode? = name?.let { runCatching { EmojiBarMode.valueOf(it) }.getOrNull() }
+        val current = mode(prefs[EMOJI_BAR_MODE]) ?: SettingsDefaults.emojiBarMode
+        if (on) {
+            if (current != EmojiBarMode.ALWAYS) {
+                prefs[EMOJI_BAR_MODE_BEFORE_SWITCH] = current.name
+                prefs[EMOJI_BAR_MODE] = EmojiBarMode.ALWAYS.name
+            }
+        } else if (current == EmojiBarMode.ALWAYS) {
+            val before = mode(prefs[EMOJI_BAR_MODE_BEFORE_SWITCH])?.takeIf { it != EmojiBarMode.ALWAYS }
+            prefs[EMOJI_BAR_MODE] = (before ?: EmojiBarMode.OFF).name
+            prefs.remove(EMOJI_BAR_MODE_BEFORE_SWITCH)
+        }
+    }
 
     suspend fun setEmojiBarContent(value: EmojiBarContent) =
         editPrefs { it[EMOJI_BAR_CONTENT] = value.name }

@@ -26,6 +26,7 @@
     <string name="ime_custom_toggle_incognito">Incognito</string>
     <string name="ime_custom_toggle_dark_theme">Dark keyboard</string>
     <string name="ime_custom_toggle_plain_letters">Plain letters</string>
+    <string name="ime_custom_toggle_emoji_row">Emoji row</string>
 
     <!-- The settings pages a custom button can open. -->
     <string name="ime_custom_page_favourites">Favourites</string>
