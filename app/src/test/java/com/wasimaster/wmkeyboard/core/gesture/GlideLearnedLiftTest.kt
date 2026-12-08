@@ -1,5 +1,6 @@
 package com.wasimaster.wmkeyboard.core.gesture
 
+import com.wasimaster.wmkeyboard.core.prediction.PackedTrie
 import com.wasimaster.wmkeyboard.core.prediction.SuggestionEngine
 import com.wasimaster.wmkeyboard.core.prediction.Trie
 import com.wasimaster.wmkeyboard.core.prediction.UserLexicon
@@ -63,6 +64,27 @@ class GlideLearnedLiftTest {
         val lexicon = UserLexicon(null).apply { learnWord("very", count = 40, langId = "en") }
         val words = engine(lexicon).glide(gestureFor("very"), grid, keyWidth, limit = 4).map { it.word }
         assertEquals(words.toString(), "very", words.first())
+    }
+
+    /**
+     * A word a big list holds in its tail and the user writes all the time
+     * (Telegram, 0.6.8: "lmao" 51 times, 23 times in the 1.6M-word English
+     * list). Held to its listed score plus a nat, it lost every stroke to a
+     * common word of a similar shape; written that often it glides like a
+     * common word. The fillers give the list a word at the anchor rank, and
+     * start on q so no stroke here can read them.
+     */
+    @Test
+    fun `a word written often glides though a list holds it in its tail`() {
+        val fillers = (0 until 2_100).map { i ->
+            "q" + ('a' + i / 676) + ('a' + i / 26 % 26) + ('a' + i % 26) to 3_000
+        }
+        val dictionary = PackedTrie.of(fillers + listOf("lnao" to 2_000, "lmao" to 1))
+        val lexicon = UserLexicon(null).apply { learnWord("lmao", count = 51, langId = "en") }
+        val engine = SuggestionEngine(dictionary, BengaliPhoneticIndex(emptyList()), lexicon)
+            .apply { englishSources = true }
+        val words = engine.glide(gestureFor("lmao"), grid, keyWidth, limit = 4).map { it.word }
+        assertEquals(words.toString(), "lmao", words.first())
     }
 
     @Test

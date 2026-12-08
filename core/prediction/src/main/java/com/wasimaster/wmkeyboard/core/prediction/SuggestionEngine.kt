@@ -2759,6 +2759,13 @@ class SuggestionEngine(
      * its listed score plus a nudge that settles a near tie its way; a word
      * only the user has (a name, a snippet trigger) keeps its weight, or it
      * could not be glided at all. Look-ahead guesses are held the same way.
+     *
+     * The hold is never under what the user's own count earns
+     * ([learnedGlideStanding]): a word a big list holds in its tail,
+     * "lmao" 23 times in the 1.6M-word English list, read 0.02 nats there,
+     * so 51 uses of it were held to about one nat against "lamp"'s 7.6
+     * and the stroke could never type it (Telegram, 0.6.8). Written often
+     * enough, a word now stands like one of the lists' common words.
      */
     private fun capLearnedLift(
         decoded: List<GlideBeam.Candidate>,
@@ -2767,10 +2774,12 @@ class SuggestionEngine(
     ): List<GlideBeam.Candidate> {
         if (decoded.none { it.tier == FuzzyBeamSearch.Tier.USER }) return decoded
         var moved = false
+        val common by lazy(LazyThreadSafetyMode.NONE) { commonGlideTerm(sources, freqWeight) }
         val held = decoded.map { c ->
             if (c.tier != FuzzyBeamSearch.Tier.USER || c.score.isInfinite()) return@map c
             var learned = Double.NEGATIVE_INFINITY
             var listed = Double.NEGATIVE_INFINITY
+            var uses = 0
             for (src in sources) {
                 val frequency = wordFrequencyIn(src.walker, c.word)
                 if (frequency <= 0) continue
@@ -2778,11 +2787,13 @@ class SuggestionEngine(
                 val term = src.rankWeight + freqWeight * src.scale.ln1p(frequency)
                 if (src.tier == FuzzyBeamSearch.Tier.USER) {
                     learned = maxOf(learned, term)
+                    uses = maxOf(uses, frequency)
                 } else {
                     listed = maxOf(listed, term)
                 }
             }
-            val excess = learned - (listed + GLIDE_LEARNED_LIFT)
+            val ceiling = listed + GLIDE_LEARNED_LIFT
+            val excess = if (learned > ceiling) learned - maxOf(ceiling, learnedGlideStanding(uses, common)) else 0.0
             if (listed.isInfinite() || learned.isInfinite() || excess <= 0.0) {
                 c
             } else {
@@ -2791,6 +2802,38 @@ class SuggestionEngine(
             }
         }
         return if (moved) held.sortedByDescending { it.score } else decoded
+    }
+
+    /**
+     * The decoder's frequency term for a common word of the lists in
+     * [sources]: the best of each ranked list's word at
+     * [RankScale.ANCHOR_RANK], at the weight and scale the walk reads it.
+     * Negative infinity when no list ranks that deep (a short or imported
+     * list), and then a learned word is held as it always was.
+     */
+    private fun commonGlideTerm(sources: List<FuzzyBeamSearch.WalkSource>, freqWeight: Double): Double {
+        var best = Double.NEGATIVE_INFINITY
+        for (src in sources) {
+            if (src.tier != FuzzyBeamSearch.Tier.DICTIONARY) continue
+            val anchor = src.walker.countAtRank(RankScale.ANCHOR_RANK)
+            if (anchor > 0) best = maxOf(best, src.rankWeight + freqWeight * src.scale.ln1p(anchor))
+        }
+        return best
+    }
+
+    /**
+     * The least a learned word written [uses] times scores on a stroke
+     * ([capLearnedLift]): a share of [common], the term for a common word of
+     * the lists, that grows with the logarithm of the count and is whole at
+     * [GLIDE_COMMON_USES]. Nothing for a word written once, which may be the
+     * slip of a single stroke; each doubling after that moves the word the
+     * same distance up. A word the lists already rank higher keeps its own
+     * hold, so a common word written often gains nothing here (#1584).
+     */
+    private fun learnedGlideStanding(uses: Int, common: Double): Double {
+        if (uses < 2 || common.isInfinite() || common <= 0.0) return Double.NEGATIVE_INFINITY
+        val share = minOf(1.0, ln(uses.toDouble()) / ln(GLIDE_COMMON_USES.toDouble()))
+        return common * share
     }
 
     /** [word]'s stored frequency in [walker], 0 when it is not a word there. */
@@ -3916,6 +3959,13 @@ class SuggestionEngine(
          * stroke that fits another word clearly better.
          */
         private const val GLIDE_LEARNED_LIFT = 1.0
+
+        /**
+         * Uses after which a learned word glides like a common word of the
+         * lists, one at [RankScale.ANCHOR_RANK] ([learnedGlideStanding]),
+         * however deep in a list's tail it sits.
+         */
+        private const val GLIDE_COMMON_USES = 20
 
         /**
          * Imported word lists usually carry no frequency column, so every
