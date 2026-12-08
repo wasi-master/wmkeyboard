@@ -55871,7 +55871,12 @@ open class WMKeyboardService : InputMethodService() {
             _uiState.update { it.copy(mediaCategories = emptyList(), mediaCategory = null) }
             return
         }
-        _uiState.update { it.copy(mediaCategories = withMemesChip(MediaCategories.bundled(sticker), settings, sticker)) }
+        // Imported packs (#1747) show their own folders or nothing: the bundled
+        // words search the user's file names, which rarely hold them, so every
+        // chip led to an empty grid and read as a deleted pack's folders left behind.
+        val offline = target.source == GifSource.OFFLINE
+        val floor = if (offline) emptyList<MediaCategory>() else MediaCategories.bundled(sticker)
+        _uiState.update { it.copy(mediaCategories = withMemesChip(floor, settings, sticker)) }
         mediaCategoryJob?.cancel()
         // Not from [MediaCategoryCache] either: GIPHY's could be its trending searches.
         if (!MediaLanding.asksForCategories(settings.gif.openOn, target)) return
@@ -55894,7 +55899,13 @@ open class WMKeyboardService : InputMethodService() {
             }.getOrNull()
             if (_uiState.value.panel != panel) return@launch
             _uiState.update {
-                it.copy(mediaCategories = withMemesChip(MediaCategories.normalise(fetched.orEmpty(), sticker), settings, sticker))
+                it.copy(
+                    mediaCategories = withMemesChip(
+                        MediaCategories.normalise(fetched.orEmpty(), sticker, bundledWhenEmpty = !offline),
+                        settings,
+                        sticker,
+                    ),
+                )
             }
         }
     }

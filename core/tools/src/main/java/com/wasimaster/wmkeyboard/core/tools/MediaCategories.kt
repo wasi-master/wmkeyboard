@@ -110,8 +110,10 @@ object MediaCategories {
      * is nothing usable left. Every way the network side can disappoint —
      * an endpoint that does not exist, a shape we do not know, an empty
      * list — arrives here as an empty list and leaves with a row to show.
+     * Not with [bundledWhenEmpty] off, for the GIF packs on the device (#1747):
+     * their own folders are the row, and none means no row.
      */
-    fun normalise(raw: List<MediaCategory>, sticker: Boolean): List<MediaCategory> {
+    fun normalise(raw: List<MediaCategory>, sticker: Boolean, bundledWhenEmpty: Boolean = true): List<MediaCategory> {
         val seen = HashSet<String>()
         val clean = ArrayList<MediaCategory>(raw.size)
         for (category in raw) {
@@ -121,7 +123,7 @@ object MediaCategories {
             clean += category.copy(term = term, label = category.label.trim())
             if (clean.size == MAX_CATEGORIES) break
         }
-        return clean.ifEmpty { bundled(sticker) }
+        return if (bundledWhenEmpty) clean.ifEmpty { bundled(sticker) } else clean
     }
 
     private fun bundled(term: String, @StringRes labelRes: Int) =
