@@ -1766,6 +1766,16 @@ internal fun ToolDetailSettings(
                     info = stringResource(R.string.tooldetail_text_edit_repeat_info),
                 ) { scope.launch { repository.setTextEditRepeatMs(it.toInt()) } }
             }
+            // The panel's Copy and Cut keys answer to the same switch as the tools (#1753).
+            item {
+                ToggleSetting(
+                    R.string.tooldetail_copy_cut_whole_title,
+                    stringResource(R.string.tooldetail_copy_cut_whole_subtitle),
+                    settings.watch { it.textEditing.copyCutWholeField },
+                    info = stringResource(R.string.tooldetail_copy_cut_whole_info),
+                    default = SettingsDefaults.textEditing.copyCutWholeField,
+                ) { scope.launch { repository.setCopyCutWholeField(it) } }
+            }
             // The panel's grid is a panel layout (issue #63), edited in the
             // layout editor's own controls: rows, widths, spans, alternates.
             item {
@@ -1898,6 +1908,21 @@ internal fun ToolDetailSettings(
                         info = stringResource(R.string.tooldetail_select_mode_taps_info),
                         default = SettingsDefaults.textEditing.selectionModeMultiTap,
                     ) { scope.launch { repository.setSelectionModeMultiTap(it) } }
+                }
+            }
+        }
+        // What Copy and Cut do with nothing selected (#1753), one switch for
+        // both tools, the panel's keys and the holds on C and X.
+        ToolbarTool.COPY, ToolbarTool.CUT -> {
+            SettingsGroup(stringResource(R.string.tooldetail_options_group), level = SettingLevel.STANDARD) {
+                item {
+                    ToggleSetting(
+                        R.string.tooldetail_copy_cut_whole_title,
+                        stringResource(R.string.tooldetail_copy_cut_whole_subtitle),
+                        settings.watch { it.textEditing.copyCutWholeField },
+                        info = stringResource(R.string.tooldetail_copy_cut_whole_info),
+                        default = SettingsDefaults.textEditing.copyCutWholeField,
+                    ) { scope.launch { repository.setCopyCutWholeField(it) } }
                 }
             }
         }

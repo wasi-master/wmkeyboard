@@ -11115,6 +11115,8 @@ open class WMKeyboardService : InputMethodService() {
         trackCaretAtFieldStart(expectedSelStart, expectedSelEnd)
         // The backspace undo chip's text belongs to the field it came out of.
         clearDeletionRun()
+        // So does a whole-field Cut that Undo could put back (#1753).
+        if (!restarting) wholeCut = null
         // A drag still holding the magnifier up follows the field onto its new
         // connection; the one it was reading from is gone.
         if (caretMagnifier.active) {
@@ -64153,7 +64155,8 @@ open class WMKeyboardService : InputMethodService() {
                 flushLearningBuffer(verifyCorrections = false)
                 // With nothing selected, the whole field, the way holding C
                 // does it (#970): a copy key that copies nothing is a dead key.
-                copySelection(ic, cut = false, wholeIfEmpty = true)
+                // Unless that is switched off (#1753).
+                copySelection(ic, cut = false, wholeIfEmpty = copyCutTakesWhole())
                 _uiState.update { it.copy(textEditSelecting = false) }
             }
             TextEditAction.PASTE -> {
@@ -64191,8 +64194,8 @@ open class WMKeyboardService : InputMethodService() {
             TextEditAction.CUT -> {
                 flushLearningBuffer(verifyCorrections = false)
                 // With nothing selected, the whole field, as Copy and the hold
-                // on X do (#970).
-                copySelection(ic, cut = true, wholeIfEmpty = true)
+                // on X do (#970), unless that is switched off (#1753).
+                copySelection(ic, cut = true, wholeIfEmpty = copyCutTakesWhole())
                 _uiState.update { it.copy(textEditSelecting = false) }
                 releaseUserShift()
             }
@@ -64221,12 +64224,43 @@ open class WMKeyboardService : InputMethodService() {
                 false -> selectWholeField(ic)
             }
         }
+        // Switched off (#1753), nothing selected is nothing to copy or cut.
+        // The editor's own action is skipped too: some take the whole line.
+        if (!wholeIfEmpty && !copyCutTakesWhole() && textSelected(ic, ic.getSelectedText(0)) == false) return
+        // A whole field cut is a lot to lose to a stray tap: Undo puts it back
+        // while the field is still empty (#1753).
+        wholeCut = if (cut) whole?.text?.toString()?.takeIf { it.isNotEmpty() } else null
         if (KeyboardClipboard.isPrivate) {
             if (privateCopy(ic, cut, whole, read) && !cut) maybeToastCopied()
             return
         }
         if (!cut) toastOnNextCopy()
         ic.performContextMenuAction(if (cut) android.R.id.cut else android.R.id.copy)
+    }
+
+    /**
+     * Whether Copy and Cut with nothing selected take the whole text (#970),
+     * as [TextEditingSettings.copyCutWholeField] says (#1753).
+     */
+    private fun copyCutTakesWhole(): Boolean = _uiState.value.settings.textEditing.copyCutWholeField
+
+    /**
+     * The text the last whole-field Cut took, while Undo may still put it back
+     * (#1753); null once it cannot. Dropped when another field starts.
+     */
+    private var wholeCut: String? = null
+
+    /**
+     * Undo straight after a whole-field Cut: when the field is still empty,
+     * the text goes back, whatever the editor makes of Ctrl+Z. A field with
+     * anything in it has moved on, and the cut is forgotten.
+     */
+    private fun undoWholeCut(ic: InputConnection): Boolean {
+        val text = wholeCut ?: return false
+        wholeCut = null
+        if (!ic.getTextBeforeCursor(1, 0).isNullOrEmpty() || !ic.getTextAfterCursor(1, 0).isNullOrEmpty()) return false
+        ic.commitText(text, 1)
+        return true
     }
 
     /**
@@ -64483,8 +64517,12 @@ open class WMKeyboardService : InputMethodService() {
                 caret.selected(start, end)
             }
             TextEditAction.COPY, TextEditAction.CUT -> {
-                // Nothing selected takes the whole box, as in an app's field (#970).
-                if (_uiState.value.captureCaretText()?.hasSelection == false) captureSelect { it.selectedAll() }
+                // Nothing selected takes the whole box, as in an app's field
+                // (#970), or does nothing when that is switched off (#1753).
+                if (_uiState.value.captureCaretText()?.hasSelection == false) {
+                    if (!copyCutTakesWhole()) return true
+                    captureSelect { it.selectedAll() }
+                }
                 onCaptureSelectionAction(if (action == TextEditAction.CUT) CaptureSelectionAction.CUT else CaptureSelectionAction.COPY)
                 return true
             }
@@ -64648,6 +64686,8 @@ open class WMKeyboardService : InputMethodService() {
      * doing nothing the way every other keyboard on that machine does.
      */
     fun onClipboardKey(action: ClipboardKeyAction, selectAllIfEmpty: Boolean = true) {
+        // The holds on C and X answer to the same switch as the keys (#1753).
+        val wholeIfEmpty = selectAllIfEmpty && copyCutTakesWhole()
         if (action == ClipboardKeyAction.UNDO || action == ClipboardKeyAction.REDO) {
             onUndoRedo(redo = action == ClipboardKeyAction.REDO)
             return
@@ -64666,9 +64706,9 @@ open class WMKeyboardService : InputMethodService() {
         if (boxAction != null && _uiState.value.captureTarget() != null) {
             // Copy and cut with nothing selected take the whole box, as they
             // take the whole field.
-            if (boxAction != CaptureSelectionAction.SELECT_ALL && selectAllIfEmpty &&
-                _uiState.value.captureCaretText()?.hasSelection == false
-            ) {
+            val noSelection = _uiState.value.captureCaretText()?.hasSelection == false
+            if (boxAction != CaptureSelectionAction.SELECT_ALL && noSelection) {
+                if (!wholeIfEmpty) return
                 captureSelect { it.selectedAll() }
             }
             onCaptureSelectionAction(boxAction)
@@ -64683,11 +64723,11 @@ open class WMKeyboardService : InputMethodService() {
             ClipboardKeyAction.SELECT_ALL -> selectAllInField(ic)
             ClipboardKeyAction.COPY -> {
                 if (refuseNullFieldCopy()) return
-                copySelection(ic, cut = false, wholeIfEmpty = selectAllIfEmpty)
+                copySelection(ic, cut = false, wholeIfEmpty = wholeIfEmpty)
                 _uiState.update { it.copy(textEditSelecting = false) }
             }
             ClipboardKeyAction.CUT -> {
-                copySelection(ic, cut = true, wholeIfEmpty = selectAllIfEmpty)
+                copySelection(ic, cut = true, wholeIfEmpty = wholeIfEmpty)
                 _uiState.update { it.copy(textEditSelecting = false) }
                 releaseUserShift()
             }

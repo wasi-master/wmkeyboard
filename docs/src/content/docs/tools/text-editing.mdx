@@ -38,7 +38,7 @@ The panel's second column holds <KeyCap>Select all</KeyCap>, <KeyCap>Copy</KeyCa
 - **Copy** copies the current selection and turns selection mode back off. With nothing selected it copies the whole text, the same as holding C.
 - **Paste** inserts the clipboard content at the cursor (replacing any selection) and doesn't touch selection mode either way.
 
-All three also exist as their own toolbar tools, **Copy**, **Cut** and **Paste**, under the **Quick actions** group in <SettingsPath path="Tools" />. Pin any of them and the operation costs one tap with no panel to open first. They do exactly what the panel's keys do, including copy and cut ending selection mode. Like Copy, Cut takes the whole text when nothing is selected, the same as holding X. That goes for a layout's Cut key too, and for the keyboard's own boxes, such as a note or a search field. Copy and cut work [before you unlock the phone](/tools/overview/#which-tools-work-before-you-unlock-your-phone); paste doesn't, because the clipboard isn't readable yet.
+All three also exist as their own toolbar tools, **Copy**, **Cut** and **Paste**, under the **Quick actions** group in <SettingsPath path="Tools" />. Pin any of them and the operation costs one tap with no panel to open first. They do exactly what the panel's keys do, including copy and cut ending selection mode. Like Copy, Cut takes the whole text when nothing is selected, the same as holding X. That goes for a layout's Cut key too, and for the keyboard's own boxes, such as a note or a search field. If a stray tap on Cut could cost you a long message, turn off **Copy and Cut take everything with nothing selected** on the Copy or Cut tool's page in <SettingsPath path="Tools" /> (the Text editing tool's page has it too). Then Copy, Cut and the holds on C and X do nothing until you select something. With it on, **Undo** right after a Cut that took everything puts the text back, as long as the field is still empty. Copy and cut work [before you unlock the phone](/tools/overview/#which-tools-work-before-you-unlock-your-phone); paste doesn't, because the clipboard isn't readable yet.
 
 Copy and paste run through the target field's own handling, the same as if you'd triggered them from that app's text-selection menu. What exactly gets copied, and whether a "Copied" system toast appears, therefore follows the app you're typing into. WM Keyboard can add its own **"Copied"** confirmation on top, off by default, under <SettingsPath path="Clipboard / Panel" /> (see [Clipboard manager](/tools/clipboard/)). After a normal copy, it waits for the clipboard to change before saying so, up to three seconds.
 
@@ -239,7 +239,7 @@ Dragging the tool to move it works with either switch on: once your finger trave
 One **Hold shortcuts** row with six chips, all on by default. Each one puts its command at the end of that letter key's press-and-hold popup, after the accents:
 
 - **Select all**
-- **Copy**: copies the current selection. If nothing is selected, it selects everything first.
+- **Copy**: copies the current selection. If nothing is selected, it selects everything first, unless **Copy and Cut take everything with nothing selected** is off.
 - **Cut**: the same rule as copy, but it cuts.
 - **Paste**: pastes the clipboard at the cursor, replacing any selection.
 - **Undo**: the same shortcut as the toolbar's Undo tool.

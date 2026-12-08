@@ -2888,6 +2888,7 @@ internal object SettingsRowIcons {
         put(R.string.typing_rank_marks_title) { Icons.Outlined.Bookmark }
         put(R.string.typing_smart_contact_message_title) { Icons.Outlined.Sms }
         put(R.string.floating_button_category_pack_icon_title) { Icons.Outlined.Category }
+        put(R.string.tooldetail_copy_cut_whole_title) { Icons.Outlined.ContentCut }
 
         // ---- Immich and Paperless ----
         put(R.string.gallery_immich_check_title) { Icons.Outlined.NetworkCheck }

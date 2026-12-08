@@ -8345,6 +8345,14 @@ data class TextEditingSettings(
      */
     val selectionModeMultiTap: Boolean = true,
     /**
+     * Copy and Cut with nothing selected take the whole text (#970): the
+     * panel's keys, a layout's keys, the toolbar tools, the holds on C and X,
+     * and the keyboard's own boxes. Off, they do nothing without a selection
+     * (#1753), for someone whose Cut sits where a stray tap empties a long
+     * message. On by default, as it has been since #970.
+     */
+    val copyCutWholeField: Boolean = true,
+    /**
      * Typing a bracket, brace or quote with text selected wraps the selection
      * in the pair (foo → (foo)) instead of replacing it.
      */
@@ -18357,6 +18365,7 @@ class SettingsRepository(private val context: Context) {
                 ?: defaults.textEditing.selectionModeHold,
             selectionModeMultiTap = p[SELECTION_MODE_MULTI_TAP]
                 ?: defaults.textEditing.selectionModeMultiTap,
+            copyCutWholeField = CopyCutWholePrefs.read(p) ?: defaults.textEditing.copyCutWholeField,
             wrapSelectionWithPair =
                 p[WRAP_SELECTION_WITH_PAIR] ?: defaults.textEditing.wrapSelectionWithPair,
             autoCloseBrackets =
@@ -20521,6 +20530,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setSelectionModeMultiTap(value: Boolean) =
         editPrefs { it[SELECTION_MODE_MULTI_TAP] = value }
+
+    suspend fun setCopyCutWholeField(value: Boolean) =
+        editPrefs { CopyCutWholePrefs.set(it, value) }
 
     suspend fun setDoubleSpaceWindowMs(value: Int) =
         editPrefs { it[DOUBLE_SPACE_WINDOW_MS] = value.coerceIn(50, 800) }
