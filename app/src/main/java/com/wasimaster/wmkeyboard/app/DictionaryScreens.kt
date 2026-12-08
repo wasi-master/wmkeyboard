@@ -44,6 +44,7 @@ import com.wasimaster.wmkeyboard.core.selection.SelectionMacros
 import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.Rule
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Delete
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Edit
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Language
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Remove
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.ExpandMore
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Phone
@@ -268,6 +269,12 @@ internal fun DictionarySettings(repository: SettingsRepository, settings: LiveSe
     // Picking words to delete together (#1134): the list as searched and
     // filtered below, ticked one by one or all at once.
     var showPick by remember { mutableStateOf(false) }
+    // The same list ticked to file under another language instead (Telegram:
+    // German and English words learned under the language that happened to
+    // be on), and the words on their way there, one from a row's swipe or
+    // every ticked one.
+    var showPickMove by remember { mutableStateOf(false) }
+    var moving by remember { mutableStateOf<List<String>?>(null) }
     // The row being edited (#47): its spelling and weight, as they are now.
     var editing by remember { mutableStateOf<Pair<String, Int>?>(null) }
     var androidPicker by remember { mutableStateOf<AndroidWordPicker?>(null) }
@@ -491,6 +498,9 @@ internal fun DictionarySettings(repository: SettingsRepository, settings: LiveSe
         if (words.size > 1) {
             OutlinedButton(onClick = { showPick = true }) {
                 Text(stringResource(R.string.backup_pick_words_action))
+            }
+            OutlinedButton(onClick = { showPickMove = true }) {
+                Text(stringResource(R.string.backup_move_words_action))
             }
         }
     }
@@ -716,7 +726,12 @@ internal fun DictionarySettings(repository: SettingsRepository, settings: LiveSe
                         dictionaryLanguageName(langs[word]),
                         kept,
                     ),
+                    // Moving it to a language is also in the dialog a tap opens.
                     swipeActions = listOf(
+                        SwipeAction(
+                            Icons.Outlined.Language,
+                            stringResource(R.string.backup_move_word_desc, word),
+                        ) { moving = listOf(word) },
                         deleteSwipeAction(stringResource(R.string.backup_delete_word_desc, word)) {
                             persist { it.forget(word) }
                         },
@@ -996,6 +1011,36 @@ internal fun DictionarySettings(repository: SettingsRepository, settings: LiveSe
         }
     }
 
+    if (showPickMove) {
+        PickWordsDialog(
+            words = shown.map { it.first },
+            listed = listed.toSet(),
+            move = true,
+            onDismiss = { showPickMove = false },
+        ) { picked ->
+            showPickMove = false
+            moving = picked
+        }
+    }
+
+    moving?.let { picked ->
+        // The language they share, so the dialog can mark it; none when
+        // they are filed apart.
+        val current = remember(picked) { picked.map { langs[it] }.distinct().singleOrNull() }
+        MoveToLanguageDialog(
+            words = picked,
+            current = current,
+            languages = languageChoices(enabledLanguages.map { it.id }, current),
+            onDismiss = { moving = null },
+        ) { language ->
+            moving = null
+            // Filed by hand, so the choice is pinned: typing a word under
+            // another language later does not move it back (#930). The
+            // count, capitals and shortcut stay as they were.
+            persist { lex -> for (word in picked) lex.setLanguage(word, language) }
+        }
+    }
+
     if (showTrimListed) {
         AlertDialog(
             onDismissRequest = { showTrimListed = false },
@@ -1153,14 +1198,17 @@ private fun wordsTheListsHold(
  * all, then untick the keepers, or tick a few. Only words no list has narrows
  * it to the words the keyboard knows only from here: the slips and misglides
  * it learned, mostly. The Delete button is the confirmation, and names how
- * many go.
+ * many go. With [move] the ticked words go on to [MoveToLanguageDialog]
+ * instead, to be filed under another language.
  */
 @Composable
 private fun PickWordsDialog(
     words: List<String>,
     listed: Set<String>,
+    /** Pick words to move to a language rather than to delete. */
+    move: Boolean = false,
     onDismiss: () -> Unit,
-    onDelete: (List<String>) -> Unit,
+    onConfirm: (List<String>) -> Unit,
 ) {
     var onlyUnlisted by remember { mutableStateOf(false) }
     val offered = remember(words, listed, onlyUnlisted) {
@@ -1172,7 +1220,9 @@ private fun PickWordsDialog(
     val rail = rememberScrollRailState(list)
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.backup_pick_words_title)) },
+        title = {
+            Text(stringResource(if (move) R.string.backup_move_words_title else R.string.backup_pick_words_title))
+        },
         text = {
             Column {
                 FilterChip(
@@ -1207,8 +1257,14 @@ private fun PickWordsDialog(
             }
         },
         confirmButton = {
-            TextButton(enabled = chosen.isNotEmpty(), onClick = { onDelete(chosen) }) {
-                Text(pluralStringResource(R.plurals.backup_pick_words_delete, chosen.size, chosen.size))
+            TextButton(enabled = chosen.isNotEmpty(), onClick = { onConfirm(chosen) }) {
+                Text(
+                    pluralStringResource(
+                        if (move) R.plurals.backup_move_words_next else R.plurals.backup_pick_words_delete,
+                        chosen.size,
+                        chosen.size,
+                    ),
+                )
             }
         },
         dismissButton = {
@@ -1512,6 +1568,57 @@ private fun ExportChoice(label: String, count: Int, onClick: () -> Unit) {
     Text(
         pluralStringResource(R.plurals.backup_dictionary_export_choice, count, label, count),
         style = MaterialTheme.typography.titleMedium,
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 12.dp),
+    )
+}
+
+/**
+ * Where to file [words]: one of [languages] or every language. [current] is
+ * marked when the words all sit in one language now (null when they sit apart
+ * or under every language). A tap on a choice moves them; nothing else about
+ * the words changes.
+ */
+@Composable
+private fun MoveToLanguageDialog(
+    words: List<String>,
+    current: String?,
+    languages: List<String>,
+    onDismiss: () -> Unit,
+    onMove: (String?) -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(
+                words.singleOrNull()?.let { stringResource(R.string.backup_move_word_title, it) }
+                    ?: pluralStringResource(R.plurals.backup_move_words_dialog_title, words.size, words.size),
+            )
+        },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Text(
+                    stringResource(R.string.backup_move_words_body),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(bottom = 8.dp),
+                )
+                for (id in languages) {
+                    MoveChoice(dictionaryLanguageName(id), selected = id == current) { onMove(id) }
+                }
+                MoveChoice(dictionaryLanguageName(null), selected = false) { onMove(null) }
+            }
+        },
+        confirmButton = {},
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(CommonR.string.common_cancel)) } },
+    )
+}
+
+@Composable
+private fun MoveChoice(label: String, selected: Boolean, onClick: () -> Unit) {
+    Text(
+        label,
+        style = MaterialTheme.typography.titleMedium,
+        color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 12.dp),
     )
 }

@@ -115,6 +115,21 @@ class SuggestionEngineTest {
         assertEquals("wash", e.suggest("was", previousWord = null).first())
     }
 
+    @Test fun aWordFiledUnderAnotherLanguageByHandLeavesThisOne() {
+        // Learned while English was on, then moved to German in the personal
+        // dictionary (Telegram): English stops offering it at all, German
+        // offers it again.
+        val lexicon = UserLexicon(null)
+        lexicon.learnWord("richtig", count = 10, langId = "en")
+        val e = SuggestionEngine(Trie(), BengaliPhoneticIndex(emptyList()), lexicon)
+        e.primaryLanguageId = "en"
+        assertTrue("richtig" in e.suggest("rich", previousWord = null))
+        assertTrue(lexicon.setLanguage("richtig", "de"))
+        assertFalse("richtig" in e.suggest("rich", previousWord = null))
+        e.primaryLanguageId = "de"
+        assertTrue("richtig" in e.suggest("rich", previousWord = null))
+    }
+
     @Test fun registerPriorShiftsChatSpeak() {
         val dictionary = Trie().apply {
             insert("lol", 120)

@@ -2521,8 +2521,13 @@ class SuggestionEngine(
         return words.any { hiddenFromGlide(it.word) }
     }
 
-    /** [suppressed], or a spelling that is only drawn for a contraction that is ([standsForHidden]). */
-    private fun hiddenFromGlide(word: String): Boolean = suppressed(word) || standsForHidden(word)
+    /**
+     * [suppressed], or a spelling that is only drawn for a contraction that
+     * is ([standsForHidden]), or a learned word moved by hand to a language
+     * not in use ([filedElsewhere]).
+     */
+    private fun hiddenFromGlide(word: String): Boolean =
+        suppressed(word) || standsForHidden(word) || filedElsewhere(word)
 
     /**
      * Whether [word] is only read so that it can be written as a contraction
@@ -3370,6 +3375,11 @@ class SuggestionEngine(
      * — and only to tagged words: untagged (legacy, settings-app) words
      * belong to every language. The damp is a ranking handicap, not a ban;
      * a strong habit still surfaces when nothing else fits.
+     *
+     * A learned word the user filed under its language by hand is left out
+     * instead ([filedElsewhere]): moving "richtig" to German in the personal
+     * dictionary says it is not an English word, so the English strip stops
+     * offering it, not just offers it less.
      */
     private fun dampMismatchedLanguages(
         ranked: List<FuzzyBeamSearch.ScoredCandidate>,
@@ -3386,13 +3396,14 @@ class SuggestionEngine(
         }
         if (!anyNeedDamp) return ranked
         var changed = false
-        val damped = ranked.map { c ->
+        val damped = ranked.mapNotNull { c ->
             val pureUser = c.dictScore == Double.NEGATIVE_INFINITY &&
                 c.userScore != Double.NEGATIVE_INFINITY
-            if (!pureUser) return@map c
-            val tag = userLexicon.languageOf(c.word) ?: return@map c
-            if (tag == active) return@map c
+            if (!pureUser) return@mapNotNull c
+            val tag = userLexicon.languageOf(c.word) ?: return@mapNotNull c
+            if (tag == active) return@mapNotNull c
             changed = true
+            if (filedElsewhere(c.word)) return@mapNotNull null
             FuzzyBeamSearch.ScoredCandidate(
                 c.word, c.score - LANG_MISMATCH_DAMP, c.editCost, c.edits,
                 c.completedChars, c.tier, c.dictScore, c.userScore - LANG_MISMATCH_DAMP,
@@ -7453,6 +7464,23 @@ class SuggestionEngine(
         return !inDictionaries(word.lowercase())
     }
 
+    /**
+     * [word] is [learnedElsewhere], a word the keyboard learned from typing,
+     * under a language the user then chose for it by hand
+     * ([UserLexicon.setLanguage], the personal dictionary's Move to
+     * language). That is the user saying whose word it is, so the other
+     * languages do not offer it at all: where a word merely typed under
+     * another language is damped, this one is left out of the strip, the
+     * glide and the next-word guesses until its own language is in use.
+     *
+     * Not a word the user added: the keyboard's own Add files that under
+     * the language on screen without asking, and a name added on the
+     * English keyboard is still wanted on the German one. Those keep the
+     * damp.
+     */
+    private fun filedElsewhere(word: String): Boolean =
+        learnedElsewhere(word) && userLexicon.isLanguagePinned(word) && !userLexicon.isAddedByHand(word)
+
     private fun nextWords(
         previousWord: String?,
         previousWord2: String?,
@@ -7477,7 +7505,8 @@ class SuggestionEngine(
             // next, so the one on screen does: a sentence opener learned
             // while typing a language not in use now waits for that
             // language (#1337: "don't" and "Home" on an empty German field).
-            .filterNot { atStart && learnedElsewhere(it) }
+            // Anywhere else, only a word filed under its language by hand.
+            .filterNot { if (atStart) learnedElsewhere(it) else filedElsewhere(it) }
             .take(limit)
             .toList()
         // Formal fields: chat-speak yields its slot when anything else is
