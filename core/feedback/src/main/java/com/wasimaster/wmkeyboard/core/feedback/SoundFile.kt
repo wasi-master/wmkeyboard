@@ -40,11 +40,10 @@ sealed interface SoundImportResult {
  * file has no reason to convert first. A publisher who ships an ogg simply
  * narrows who can use their addon; nothing breaks.
  *
- * Validation is a header sniff rather than a decode. Unlike a font, there is no
- * cheap way to ask the platform "will this play?" without instantiating a
- * decoder, and the failure mode of a bad file here is a silent keystroke rather
- * than a broken keyboard — so the check is aimed at catching the obvious
- * mistake (an HTML error page, a zip, a video) and no further.
+ * Validation is a header sniff, aimed at catching the obvious mistake (an HTML
+ * error page, a zip, a video) with a message that names it. What passes is
+ * then decoded to a short WAV where the platform can ([SoundDecoder]), which is
+ * what makes a long MP3 playable at all, and kept as it came where it cannot.
  */
 object SoundFile {
 
@@ -95,8 +94,16 @@ object SoundFile {
 
             describeMagic(staged)?.let { return SoundImportResult.NotASound(it) }
 
+            // Stored as the WAV the decode makes of it where the platform can
+            // decode it (#1773): SoundPool refuses a sample whose decoded audio
+            // passes about a megabyte, and a long stereo MP3 does. Kept as it
+            // came when the decode fails, which is how every file was kept
+            // before. See [SoundDecoder].
+            val canonical = File(staging, "sound.wav")
+            val keep = if (SoundDecoder.toWav(staged, canonical)) canonical else staged
+
             val id = store.freeId(now)
-            if (!store.adoptFile(id, staged)) {
+            if (!store.adoptFile(id, keep)) {
                 return SoundImportResult.Failed(R.string.core_feedback_sound_import_save_error)
             }
             val sound = store.adopt(

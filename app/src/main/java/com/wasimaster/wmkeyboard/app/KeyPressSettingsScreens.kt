@@ -417,11 +417,18 @@ private fun InstalledSoundSection(
         }
         for (sound in sounds) key(sound.id) {
             val selected = selectedId == sound.id
+            // The file goes first and the style last (#1773). This section is
+            // only composed under Custom, so moving the style off Custom ends
+            // the scope these run in: with the style changed first, the
+            // delete after it was cancelled and the selected sound never went.
+            // Back to the default style, since the sound it played is gone.
             val deleteSound = {
                 scope.launch {
-                    if (selected) repository.setKeySoundStyle(KeySoundStyle.CLICK)
                     withContext(Dispatchers.IO) { store.delete(sound.id) }
+                    // The pool keeps its decoded copy independently of the
+                    // file, so it has to be told too.
                     KeySoundPlayer.forgetCustom(sound.id)
+                    if (selected) repository.setKeySoundStyle(SettingsDefaults.sound.style)
                 }
                 Unit
             }
@@ -446,15 +453,7 @@ private fun InstalledSoundSection(
                                     tint = MaterialTheme.colorScheme.primary,
                                 )
                             }
-                            IconButton(onClick = {
-                                scope.launch {
-                                    if (selected) repository.setKeySoundStyle(KeySoundStyle.CLICK)
-                                    withContext(Dispatchers.IO) { store.delete(sound.id) }
-                                    // The pool keeps its decoded copy independently
-                                    // of the file, so it has to be told too.
-                                    KeySoundPlayer.forgetCustom(sound.id)
-                                }
-                            }) {
+                            IconButton(onClick = deleteSound) {
                                 Icon(
                                     Icons.Outlined.Delete,
                                     contentDescription = stringResource(
@@ -586,11 +585,15 @@ private fun InstalledSoundPackSection(
         }
         for (pack in packs) key(pack.id) {
             val selected = selectedId == pack.id
+            // Files first and the style last, as for a single sound (#1773):
+            // this section goes with the Pack style, and the scope with it.
             val deletePack = {
                 scope.launch {
-                    if (selected) repository.setKeySoundStyle(KeySoundStyle.CLICK)
                     withContext(Dispatchers.IO) { store.delete(pack.id) }
+                    // The pool keeps its decoded samples independently of
+                    // the files.
                     KeySoundPlayer.forgetPack(pack.id)
+                    if (selected) repository.setKeySoundStyle(SettingsDefaults.sound.style)
                 }
                 Unit
             }
@@ -659,15 +662,7 @@ private fun InstalledSoundPackSection(
                                     tint = MaterialTheme.colorScheme.primary,
                                 )
                             }
-                            IconButton(onClick = {
-                                scope.launch {
-                                    if (selected) repository.setKeySoundStyle(KeySoundStyle.CLICK)
-                                    withContext(Dispatchers.IO) { store.delete(pack.id) }
-                                    // The pool keeps its decoded samples
-                                    // independently of the files.
-                                    KeySoundPlayer.forgetPack(pack.id)
-                                }
-                            }) {
+                            IconButton(onClick = deletePack) {
                                 Icon(
                                     Icons.Outlined.Delete,
                                     contentDescription = stringResource(
