@@ -11122,6 +11122,21 @@ open class WMKeyboardService : InputMethodService() {
         readWmPassChips(attribute)
         // Another app has the keys: a tool left open in any other is one the user left.
         markParkedToolsLeft(stayingIn = attribute?.packageName)
+        // Match app colors follows the app the keys are over (#1713). A switch
+        // that keeps the keyboard on screen (a taskbar or split screen on a
+        // tablet or a foldable, a pinned keyboard) starts input in the new
+        // app without startInputView, which is the only other place that
+        // reads the colours, so the keys kept the last app's until a field
+        // was tapped. Only while the keys are up: a hidden keyboard reads
+        // them as it comes up, and a restart is the same app.
+        if (windowOnScreen && !restarting) {
+            AppColors.onApp(
+                context = this,
+                scope = serviceScope,
+                packageName = attribute?.packageName,
+                enabled = _uiState.value.settings.appColors.enabled,
+            )
+        }
         if (!restarting) {
             // The address seen in the last field was remembered as it closed,
             // or that field was never one to remember.
