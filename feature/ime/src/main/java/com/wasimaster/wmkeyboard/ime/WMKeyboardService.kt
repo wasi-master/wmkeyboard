@@ -4306,6 +4306,15 @@ open class WMKeyboardService : InputMethodService() {
     private var deferredWordSpace = false
 
     /**
+     * The space [deferredWordSpace] holds was owed by a punctuation mark rather
+     * than a word: a mark typed in a web editor in front of a space the page
+     * reports (#1728). Read only while that flag is set; it decides which
+     * switch still has to be on for the space to go in, and lets a space press
+     * be spent on it.
+     */
+    private var deferredSpaceAfterMark = false
+
+    /**
      * No space (#851) asked for the next glided or swiped word to join the
      * one before it: it gets no leading space. Spent by that word; a space,
      * Enter, a backspace or the caret moving calls it off.
@@ -12483,6 +12492,7 @@ open class WMKeyboardService : InputMethodService() {
                 pendingPunctuationSpace = false
                 pendingWordSpace = false
                 deferredWordSpace = false
+                deferredSpaceAfterMark = false
             }
             when {
                 // A range selection is never one of our own commit echoes.
@@ -17607,6 +17617,8 @@ open class WMKeyboardService : InputMethodService() {
         pendingPunctuationSpace = false
         val spaceOwed = deferredWordSpace
         deferredWordSpace = false
+        val spaceOwedByMark = spaceOwed && deferredSpaceAfterMark
+        deferredSpaceAfterMark = false
 
         if (applyDeadKeys) {
             // Dead keys: the accent arms and waits, then fuses with the next
@@ -17626,6 +17638,7 @@ open class WMKeyboardService : InputMethodService() {
                     setPendingDeadKey(if (pressedMark in stack) stack else stack + pressedMark)
                     // Nothing typed yet; the letter the accent lands on spends it.
                     deferredWordSpace = spaceOwed
+                    deferredSpaceAfterMark = spaceOwedByMark
                     consumeShift()
                     return
                 }
@@ -17986,8 +17999,12 @@ open class WMKeyboardService : InputMethodService() {
         // the two words and still in front of the mark.
         // Only while a space is still the keyboard's to add: a mode switched
         // to automatic spaces off since the word was picked owes none (#1234).
+        // A mark's held-back space (#1728) answers to the switch that typed it.
         if (spaceOwed && composing.isEmpty() && (text.firstOrNull()?.isLetterOrDigit() == true || opensModeWord) &&
-            (state.settings.gesture.autoSpaceAfterGlide || state.settings.suggestionStrip.autoSpaceAfterSuggestion)
+            (
+                state.settings.gesture.autoSpaceAfterGlide || state.settings.suggestionStrip.autoSpaceAfterSuggestion ||
+                    spaceOwedByMark && state.settings.autoText.spaceAfterPunctuation
+                )
         ) {
             ic.commitText(" ", 1)
             invalidateExpectedSelection()
@@ -18333,6 +18350,21 @@ open class WMKeyboardService : InputMethodService() {
      */
     private fun insertPunctuationSpace(ic: InputConnection) {
         if (stepOverFollowingSpace(ic)) return
+        // A web editor's space after the caret is never stepped over (#760),
+        // and typing another in front of it gave "example,  of" for a comma
+        // added in the middle of a sentence in a browser (#1728). The space is
+        // held back for the next letter instead, the way a glided word's is
+        // there (#955): the field keeps its one gap, and where that space is
+        // Gmail's Smart Compose suggestion rather than text, the word typed
+        // next still gets its space.
+        if (isWebEditField() && spacedAfterCaret(ic.getTextAfterCursor(1, 0))) {
+            deferredWordSpace = true
+            deferredSpaceAfterMark = true
+            // A space press straight after is habit, and is spent on that gap.
+            pendingPunctuationSpace = true
+            armRevertGuard()
+            return
+        }
         mirrorTypedIntoRevision(ic, " ")
         ic.commitText(" ", 1)
         pendingAutoSpace = true
@@ -23136,7 +23168,9 @@ open class WMKeyboardService : InputMethodService() {
         val followsWordSpace = pendingWordSpace
         pendingWordSpace = false
         // A space a pick held back for the next letter (#679) is this one.
+        val markSpaceHeld = deferredWordSpace && deferredSpaceAfterMark
         deferredWordSpace = false
+        deferredSpaceAfterMark = false
         // Same as a typed character: the mid-word strip described the field
         // before this press.
         clearCaretWord()
@@ -23187,6 +23221,15 @@ open class WMKeyboardService : InputMethodService() {
         // that is already there. Pressing space again inserts a real one, since
         // the one-shot is gone by then.
         if (followsPunctuationSpace) {
+            // The mark's space was held back in front of the one a web page
+            // has after the caret (#1728): the press is spent on that gap, and
+            // the letter after it still gets its space. A second press types.
+            if (markSpaceHeld && spacedAfterCaret(ic.getTextAfterCursor(1, 0))) {
+                deferredWordSpace = true
+                deferredSpaceAfterMark = true
+                maybeAutoCapitalize()
+                return
+            }
             val before = ic.getTextBeforeCursor(2, 0)?.toString().orEmpty()
             if (before.length == 2 && before[1] == ' ' && isAutoSpacedMark(before[0])) {
                 lastSpaceTime = now
@@ -37153,8 +37196,10 @@ open class WMKeyboardService : InputMethodService() {
         pendingWordSpace = false
         // The space the pick before this one held back in an address bar
         // (#679) goes in front of this word.
-        val addressSpaceOwed = deferredWordSpace && _uiState.value.pickSpaceWaitsHere()
+        // So does the one a mark held back in a web editor (#1728).
+        val addressSpaceOwed = deferredWordSpace && (_uiState.value.pickSpaceWaitsHere() || deferredSpaceAfterMark)
         deferredWordSpace = false
+        deferredSpaceAfterMark = false
 
         // An emoji picked from inline search replaces the ":query" buffer
         // outright: no trailing space (emoji rarely start a new word) and no
@@ -42196,6 +42241,7 @@ open class WMKeyboardService : InputMethodService() {
         // no longer: this word brings its own, or joins on as asked.
         val spaceOwed = deferredWordSpace
         deferredWordSpace = false
+        deferredSpaceAfterMark = false
         glideSpentNoSpace = false
         // No space asked for this word to join the one before it (#851), or
         // was armed for whatever comes next, which this word is (#863).
