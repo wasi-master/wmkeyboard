@@ -59,6 +59,16 @@ class SnippetTextTest {
         assertEquals(rich, plan.snippets)
     }
 
+    @Test fun offeringByTheStartSurvivesTheRoundTrip() {
+        // #1714: written as `@offer: 3`, and only when it is on.
+        val snippets = listOf(Snippet(id = 1, label = "Phone", text = "9876-54321", trigger = "ph", offerFrom = 3, createdAt = 10))
+        val doc = SnippetText.encode(snippets, emptyList(), header = emptyList())
+        assertTrue(doc, "@offer: 3" in doc)
+        assertEquals(snippets, roundTrip(snippets, emptyList()).snippets)
+        assertFalse("@offer" in SnippetText.encode(rich, folders, header = emptyList()))
+        assertEquals(1, SnippetText.parse("=== a ===\n@offer: 99\ntext").problems.size)
+    }
+
     @Test fun textThatLooksLikeMarkupIsEscaped() {
         val awkward = listOf(
             "@john thanks",

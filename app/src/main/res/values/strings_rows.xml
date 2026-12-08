@@ -67,6 +67,17 @@
     <!-- One line under the "App setting" option in a snippet's expansions picker. -->
     <string name="rows_snippet_multi_expand_default_desc">This snippet follows the setting in Snippets</string>
 
+    <!-- Offers a snippet when what is typed matches the start of its text,
+         with no trigger needed. The options say how many characters first. -->
+    <string name="rows_snippet_offer_from_label">Offer it as you type its start</string>
+    <string name="rows_snippet_offer_from_info">Shows this snippet on the suggestion bar when what you type is the start of one of its expansions, no trigger needed. Type 987 and a snippet holding 9876 543 210 is offered; type #t and one holding #todo and #tomorrow offers both. Pick how many characters you type before it shows. In a number, spaces, dashes, dots and brackets don\'t count.</string>
+    <string name="rows_snippet_offer_from_off_label">Off</string>
+    <!-- %1$d is how many characters must be typed first. -->
+    <plurals name="rows_snippet_offer_from_count">
+        <item quantity="one">After %1$d character</item>
+        <item quantity="other">After %1$d characters</item>
+    </plurals>
+
     <!-- Snippets this one points at. Typing its trigger offers them too. -->
     <string name="rows_snippet_linked_label">Linked snippets</string>
     <string name="rows_snippet_linked_body">Typing this snippet\'s trigger offers these snippets as well. Use it to put every continent under \"continent\", or every address under \"address\".</string>

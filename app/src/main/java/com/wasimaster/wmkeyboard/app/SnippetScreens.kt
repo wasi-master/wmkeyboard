@@ -1927,6 +1927,7 @@ private fun SnippetEditorForm(
         mutableStateOf(initial?.uppercaseStyle ?: UppercaseStyle.CAPITALIZE)
     }
     var multiExpand by remember { mutableStateOf(initial?.multiExpand ?: MultiExpand.DEFAULT) }
+    var offerFrom by remember { mutableIntStateOf(initial?.offerFrom ?: 0) }
     var image by remember { mutableStateOf(initial?.image) }
     val context = LocalContext.current
     val pictureScope = rememberCoroutineScope()
@@ -1987,6 +1988,8 @@ private fun SnippetEditorForm(
         children = children.filter { id -> all.any { it.id == id } },
         tags = allTags,
         multiExpand = multiExpand,
+        // A picture has no text whose start could be typed (#1714).
+        offerFrom = if (image == null) offerFrom else 0,
         image = image,
     )
     // Issue #471: Save sat under every field, where nobody scrolled to it, and
@@ -2223,6 +2226,24 @@ private fun SnippetEditorForm(
                     ) { multiExpand = it }
                 }
             }
+            // #1714, #1740: offered by how its text starts, with or without a
+            // trigger. A phone number from its first digits, a set of hashtags
+            // from the hash.
+            item(visible = image == null, level = SettingLevel.STANDARD) {
+                ChoiceSetting(
+                    title = R.string.rows_snippet_offer_from_label,
+                    options = (listOf(0) + OFFER_FROM_CHOICES).map { n ->
+                        n to if (n == 0) {
+                            stringResource(R.string.rows_snippet_offer_from_off_label)
+                        } else {
+                            pluralStringResource(R.plurals.rows_snippet_offer_from_count, n, n)
+                        }
+                    },
+                    selected = offerFrom,
+                    default = 0,
+                    info = stringResource(R.string.rows_snippet_offer_from_info),
+                ) { offerFrom = it }
+            }
         }
 
         SettingsGroup(stringResource(R.string.rows_snippet_linked_label), level = SettingLevel.ADVANCED) {
@@ -2368,6 +2389,9 @@ private fun multiExpandLabel(mode: MultiExpandMode): Int = when (mode) {
 }
 /** Any run of whitespace inside a chip, which is shown and saved as one space. */
 private val CHIP_WHITESPACE = Regex("\\s+")
+
+/** How many typed characters a snippet may wait for before it is offered by its start. */
+private val OFFER_FROM_CHOICES = listOf(1, 2, 3, 4, 6)
 
 /**
  * [text] cut at every character in [separators], empty pieces kept — what

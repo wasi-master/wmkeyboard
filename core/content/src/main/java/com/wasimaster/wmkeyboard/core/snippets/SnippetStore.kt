@@ -242,6 +242,15 @@ data class Snippet(
      */
     @EncodeDefault(EncodeDefault.Mode.NEVER)
     val image: String? = null,
+    /**
+     * Offer this snippet on the strip once this many characters of one of
+     * its expansions are typed, or 0 never (#1714, #1740). Works beside the
+     * trigger rather than instead of it: `id` can still expand to an ID
+     * number while typing its first three digits offers it too. See
+     * [SnippetStarts].
+     */
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val offerFrom: Int = 0,
 ) {
 
     /**
@@ -991,6 +1000,29 @@ class SnippetStore(private val storageFile: File?) {
 
     /** The snippet whose trigger matches [word] exactly (case-insensitive), if any. */
     fun matchTrigger(word: String): Snippet? = index().matchTrigger(word)
+
+    /** [startOfferSnippets]'s last answer, and the index it was read beside. */
+    private var startOffering: Pair<SnippetIndex, List<Snippet>>? = null
+
+    /**
+     * The snippets that may fire which offer themselves by the start of an
+     * expansion ([Snippet.offerFrom]). Read again only when the index is, so
+     * asking on every keystroke costs an identity check.
+     */
+    @Synchronized
+    fun startOfferSnippets(): List<Snippet> {
+        val now = index()
+        startOffering?.let { (from, list) -> if (from === now) return list }
+        val list = if (triggersPaused) emptyList() else armed().filter { it.offerFrom > 0 && it.image == null }
+        startOffering = now to list
+        return list
+    }
+
+    /** True when some snippet offers itself by its start, the strip's gate for reading the field. */
+    fun hasStartOffers(): Boolean = startOfferSnippets().isNotEmpty()
+
+    /** The expansions [typed] is the start of. See [SnippetStarts.find]. */
+    fun matchStarts(typed: String): List<SnippetStarts.Hit> = SnippetStarts.find(startOfferSnippets(), typed)
 
     /** Plain triggers that expand without asking. See [SnippetIndex.expandingTriggers]. */
     fun expandingTriggers(): Set<String> = index().expandingTriggers

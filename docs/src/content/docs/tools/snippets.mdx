@@ -166,6 +166,14 @@ Each expansion is a row of its own in the editor, under **Expansions**. Press th
 
 The bar scrolls sideways when there are more chips than fit. Nothing is hidden behind a "more" button, because reaching for one would mean leaving the bar and losing the text you were in the middle of.
 
+## Offering a snippet as you type its start
+
+A snippet can also come up without a trigger, from the first few characters of what it inserts. In its editor, under **Behaviour**, set **Offer it as you type its start** to how many characters you type before it shows: from 1 to 6, or **Off** (the default). It works beside the snippet's trigger, not instead of it.
+
+Give a snippet holding your phone number `9876 543 210` the value 3, and typing `987` puts the number on the suggestion bar. It stays there while you type `9876` and `98765`, and a tap puts the whole number in place of the digits you typed. In a number, spaces, dashes, dots and brackets don't count when matching, so `98765` still finds it. This works in number and phone fields too, where the chip replaces the other snippets offered there. A trigger like `987` works as well, in every field, but it can only expand once you've typed exactly that.
+
+The same works as one trigger with a list that narrows. Give one snippet the [expansions](#several-expansions) `#learning`, `#todo`, `#timely` and `#tomorrow` and the value 1: typing `#` offers all four, `#t` the last three, and `#to` only `#todo` and `#tomorrow`. Matching ignores capitals. An expansion you've already typed in full isn't offered, and neither are picture snippets or expansions with a [template variable](#template-variables) in them.
+
 ## Linked snippets
 
 A snippet can also point at other snippets, and typing its trigger offers those too.
@@ -366,6 +374,7 @@ A line of exactly `---` starts another [expansion](#several-expansions) of the s
 | `@tag: post` | A [tag](#tags); one line each |
 | `@link: brb` | A [linked snippet](#linked-snippets), by its trigger; one line each |
 | `@picture: s_1a2b.png` | The picture of a [picture snippet](#picture-snippets) |
+| `@offer: 3` | [Offer it as you type its start](#offering-a-snippet-as-you-type-its-start), after this many characters |
 
 Lines that start with `#` above the first block are comments. Inside a snippet, a line of text that would read as markup gets a backslash in front: `\@john` for text that starts with `@`, `\===` and `\---` likewise, and a lone `\` for a blank line at the very start or end of a text. The editor writes these for you, so they only matter when you type one.
 

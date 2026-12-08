@@ -53,7 +53,7 @@ object SnippetText {
 
     /** The settings a block may carry, by the name written after `@`. */
     private val KNOWN = setOf(
-        "label", "alias", "pattern", "words", "case", "flags", "several", "folder", "tag", "link", "picture",
+        "label", "alias", "pattern", "words", "case", "flags", "several", "folder", "tag", "link", "picture", "offer",
     )
 
     /** One snippet read out of the document, not yet tied to anything stored. */
@@ -131,6 +131,7 @@ object SnippetText {
             for (tag in snippet.tags) setting(out, "tag", tag)
             for (child in snippet.children) keys[child]?.let { setting(out, "link", it) }
             snippet.image?.let { setting(out, "picture", it) }
+            if (snippet.offerFrom > 0) setting(out, "offer", snippet.offerFrom.toString())
             body(out, snippet.text)
             for (alternate in snippet.alternates) {
                 out.append(SEPARATOR).append('\n')
@@ -242,6 +243,7 @@ object SnippetText {
         val tags = ArrayList<String>()
         val links = ArrayList<String>()
         var picture: String? = null
+        var offer = 0
 
         fun bad(at: Int, name: String, value: String) {
             problems += Problem(at + 1, ContentText(R.string.core_content_snippet_text_bad_value, args = listOf("@$name", value)))
@@ -308,6 +310,10 @@ object SnippetText {
                 "tag" -> if (value.isNotEmpty()) tags += value
                 "link" -> if (value.isNotEmpty()) links += value
                 "picture" -> if (SnippetStore.isImageName(value)) picture = value else bad(i, name, value)
+                "offer" -> {
+                    val n = value.toIntOrNull()
+                    if (n == null || n !in 0..SnippetStarts.MAX_FROM) bad(i, name, value) else offer = n
+                }
             }
             i++
         }
@@ -352,6 +358,7 @@ object SnippetText {
                 tags = tags,
                 multiExpand = several,
                 image = picture,
+                offerFrom = offer,
             ),
             folder = folder,
             links = links,

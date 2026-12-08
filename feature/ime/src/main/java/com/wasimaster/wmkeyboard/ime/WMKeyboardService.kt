@@ -27529,6 +27529,49 @@ open class WMKeyboardService : InputMethodService() {
     }
 
     /**
+     * The snippets whose text [run] is the start of ([Snippet.offerFrom]),
+     * as chips that put the whole text in place of [run] (#1714, #1740).
+     * Null with none. On a keypad only those the field takes are offered.
+     */
+    private fun startOfferSet(run: String, state: KeyboardUiState): SnippetOfferSet? {
+        if (run.isEmpty()) return null
+        val keypad = state.fieldKind.isNumericPad
+        val chips = snippetStore.matchStarts(run).mapNotNull { hit ->
+            val expanded = SnippetStore.expandWithCursor(hit.expansion)
+            if (keypad && !snippetFitsField(expanded.text, state.fieldKind)) return@mapNotNull null
+            SnippetChip(
+                snippetId = hit.snippet.id,
+                label = hit.snippet.label.ifBlank { expanded.text },
+                text = expanded.text,
+                cursorOffset = expanded.cursorOffset,
+                drillable = false,
+            )
+        }.distinctBy { it.text }
+        if (chips.isEmpty()) return null
+        return SnippetOfferSet(
+            kind = SnippetOfferKind.PICK,
+            rootId = chips.first().snippetId,
+            rootLabel = "",
+            // Read off the field, so not the composing word alone: `#t` is a
+            // committed `#` and a composing `t`.
+            consumed = run,
+            composed = false,
+            rootChips = chips,
+        )
+    }
+
+    /**
+     * [startOfferSet] for a field where nothing composes, a keypad or an
+     * e-mail field, read off the field. Asks the app for nothing while no
+     * snippet offers itself this way.
+     */
+    private fun uncomposedStartOffer(state: KeyboardUiState): SnippetOfferSet? {
+        if (!snippetStore.hasStartOffers()) return null
+        val read = currentInputConnection?.getTextBeforeCursor(UNCOMPOSED_TRIGGER_LOOKBACK, 0)?.toString() ?: return null
+        return startOfferSet(uncomposedRun(read, state), state)
+    }
+
+    /**
      * The snippets a number, phone, date or time field can take, as chips
      * (#1020). A keypad has no way to type most triggers, so these are offered
      * outright rather than matched against anything, and only those whose text
@@ -27600,7 +27643,14 @@ open class WMKeyboardService : InputMethodService() {
         // the snippets come back once the sum is done ([closeKeypadSum]).
         if (state.fieldKind.isNumericPad && state.panel == PanelMode.NONE) {
             // A PIN box gets none, and takes down any a field before it left (#1404).
-            publishSnippetOffer(if (keypadSum != null || snippetChipsBarred(state)) null else keypadSnippetOffer(state))
+            // Digits that begin a snippet's number narrow the chips to it (#1714).
+            publishSnippetOffer(
+                if (keypadSum != null || snippetChipsBarred(state)) {
+                    null
+                } else {
+                    uncomposedStartOffer(state) ?: keypadSnippetOffer(state)
+                },
+            )
             return
         }
         // The chip needs a strip to sit on, so a field that asked for a quiet
@@ -27617,7 +27667,7 @@ open class WMKeyboardService : InputMethodService() {
         }
         // An e-mail field composes nothing, so its trigger is in the field (#1701).
         if (state.fieldKind == FieldKind.EMAIL && composing.isEmpty()) {
-            publishSnippetOffer(uncomposedSnippetOffer(state))
+            publishSnippetOffer(uncomposedSnippetOffer(state) ?: uncomposedStartOffer(state))
             return
         }
         // The word in the field, as the commit matches it.
@@ -27646,7 +27696,10 @@ open class WMKeyboardService : InputMethodService() {
         // keeps to the same fields.
         val wantPattern = state.allowsTypingIntelligence && snippetStore.hasConfirmPatterns() &&
             patternGateOpen(typed)
-        if (!wantPrefix && !wantPattern) {
+        // A snippet offered by its start (#1714, #1740) needs the field too:
+        // the run in front of the caret can reach past the composing word.
+        val wantStart = snippetStore.hasStartOffers()
+        if (!wantPrefix && !wantPattern && !wantStart) {
             publishSnippetOffer(null)
             return
         }
@@ -27734,8 +27787,10 @@ open class WMKeyboardService : InputMethodService() {
                 publishSnippetOffer(pickSet(trigger, typed, consumed = typed, composed = true))
                 return@launch
             }
+            // The word in front of the caret, as the field has it.
+            val run = if (wantStart) window.substring(window.indexOfLast(Char::isWhitespace) + 1) else ""
             if (!wantPattern) {
-                publishSnippetOffer(null)
+                publishSnippetOffer(startOfferSet(run, still))
                 return@launch
             }
             // The space that ends a word is already in the field by the time
@@ -27758,7 +27813,7 @@ open class WMKeyboardService : InputMethodService() {
                         composed = false,
                         match = it,
                     )
-                },
+                } ?: startOfferSet(run, still),
             )
         }
     }
