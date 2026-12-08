@@ -3586,12 +3586,14 @@ data class StickerOffer(
  */
 data class AllUpCountdown(val durationMs: Long, val id: Int)
 
-/** The floating box over the app (#1155): the tool it shows and whether it is tucked away. */
+/** The floating boxes over the app (#1155, #1708): the tools they show and whether the front one is tucked away. */
 data class AppletUi(
     /**
      * The tool open in the floating box over the app (#1155), as its panel,
-     * or null with none open. The keyboard never opens the same panel while
-     * the box shows it: the two share the tool's state.
+     * or null with none open. With several boxes up (#1708) this is the one
+     * in front, last touched or opened: the one the keys type into. The
+     * keyboard never opens the same panel while a box shows it: the two
+     * share the tool's state.
      */
     val appletPanel: PanelMode? = null,
     /** The floating box is tucked into the screen's edge (#1155): its text box gives the keys back meanwhile. */
@@ -3602,6 +3604,13 @@ data class AppletUi(
      * no field behind it, so what it would type goes onto the clipboard.
      */
     val onScreen: Boolean = false,
+    /**
+     * The tools of the other boxes up beside [appletPanel] (#1708), the one
+     * in front most recently first. Their tools keep their state as the
+     * front one's does, but take no keys until a touch brings them to the
+     * front. Never two of [BoxSearchPanels]: those share one search box.
+     */
+    val side: List<PanelMode> = emptyList(),
 )
 
 /** The consonant page of a paginated Indic layout: the syllable before the caret and whether the letters are pinned over it. */
@@ -4962,6 +4971,9 @@ data class KeyboardUiState(
     val smartPunctuation: String? get() = keyFaces.smartPunctuation
     val appletPanel: PanelMode? get() = applet.appletPanel
     val appletTucked: Boolean get() = applet.appletTucked
+
+    /** A floating box shows [mode], in front or beside it (#1708). */
+    fun boxShows(mode: PanelMode): Boolean = appletPanel == mode || mode in applet.side
     val consonantSyllable: String get() = consonantPage.consonantSyllable
     val vowelsPinned: Boolean get() = consonantPage.vowelsPinned
     val ocrImage: String? get() = pictures.ocrImage
@@ -5346,10 +5358,11 @@ data class KeyboardUiState(
 
     /**
      * The floating box's tool whose text box is the keyboard's shared search
-     * box (#1155, #1265): Translate, web search or Wikipedia, or null.
+     * box (#1155, #1265): Translate, web search or Wikipedia, or null. The
+     * box may be one beside the front one (#1708); there is only ever one.
      */
     val boxSearchPanel: PanelMode?
-        get() = appletPanel?.takeIf { it in BoxSearchPanels }
+        get() = appletPanel?.takeIf { it in BoxSearchPanels } ?: applet.side.firstOrNull { it in BoxSearchPanels }
 
     /**
      * The panel the search box is typing for: the keyboard's own while one is
@@ -5369,7 +5382,7 @@ data class KeyboardUiState(
      * flags stay set for when it gets them back, and type nowhere meanwhile.
      */
     fun boxHolds(mode: PanelMode): Boolean =
-        appletPanel == mode && panel != mode && !toolUp(mode)
+        boxShows(mode) && panel != mode && !toolUp(mode)
 
     private fun feedsBox(shown: PanelMode): Boolean = when (shown) {
         PanelMode.CLIPBOARD -> !clipboardSearchActive && clipEdit == null && clipCombine == null
@@ -5384,7 +5397,7 @@ data class KeyboardUiState(
      * keyboard's own search panels.
      */
     val translateShown: Boolean
-        get() = panel == PanelMode.TRANSLATE || appletPanel == PanelMode.TRANSLATE
+        get() = panel == PanelMode.TRANSLATE || boxShows(PanelMode.TRANSLATE)
 
     /**
      * Whether one of the Notes panel's fields has the keys: the editor, or the

@@ -42,7 +42,9 @@ import kotlin.math.roundToInt
  * be dragged by its title bar, resized from its corner and closed, and that
  * stays on screen when the keyboard goes.
  *
- * One box at a time; opening another tool swaps what it shows. An overlay
+ * Up to three boxes at a time, one tool each (#1708): the service keeps
+ * them, this is one. The one touched or opened last is in front and has the
+ * keys. Each [slot] keeps a place and size of its own. An overlay
  * window, through the "Display over other apps" grant the floating button
  * already holds, and never focusable: a touch on it never takes the focus
  * from the app's field, so the keyboard, when it is up, still belongs to that
@@ -76,6 +78,8 @@ import kotlin.math.roundToInt
 internal class FloatingApplet(
     private val context: Context,
     private val host: Host,
+    /** Which of the boxes this is (#1708): 0 for the first, whose place is the one kept from before. */
+    private val slot: Int = 0,
 ) {
 
     /** What the box asks of the keyboard. */
@@ -92,8 +96,14 @@ internal class FloatingApplet(
         /** The box's "open in the keyboard" button: the tool moves into the keyboard as its panel. */
         fun appletToKeyboard(panel: PanelMode)
 
-        /** The box went into the edge (true), or came back out (false). Its text box has no keys while tucked. */
-        fun appletTucked(tucked: Boolean)
+        /** The box showing [panel] went into the edge (true), or came back out (false). Its text box has no keys while tucked. */
+        fun appletTucked(panel: PanelMode, tucked: Boolean)
+
+        /** A finger came down on the box showing [panel]: it comes to the front, and its tool takes the keys (#1708). */
+        fun appletTouched(panel: PanelMode)
+
+        /** Whether ([x], [y]) on screen is on another of the boxes than [from] (#1708). */
+        fun appletOver(x: Float, y: Float, from: FloatingApplet): Boolean
     }
 
     private val box = FloatingAppletState()
@@ -104,7 +114,7 @@ internal class FloatingApplet(
     /** The docked keyboard's top edge on screen, which the box stays above; null while it is down. */
     private var ceilingPx: Int? = null
 
-    private val prefs by lazy { context.getSharedPreferences(PREFS, Context.MODE_PRIVATE) }
+    private val prefs by lazy { context.getSharedPreferences(if (slot == 0) PREFS else "${PREFS}_$slot", Context.MODE_PRIVATE) }
 
     /** As [FloatingButton]'s: a window context of the overlay type from API 30. */
     private val windowContext: Context by lazy {
@@ -129,6 +139,15 @@ internal class FloatingApplet(
 
     /** The tool's panel the box shows, or null with the box closed. */
     val panel: PanelMode? get() = box.panel.takeIf { view != null }
+
+    /** Tucked into the screen's edge. */
+    val tucked: Boolean get() = box.tuckedLeft != null
+
+    /** Whether ([x], [y]) on screen is on this box, or its tab while tucked. */
+    fun contains(x: Float, y: Float): Boolean {
+        val layout = params ?: return false
+        return x >= layout.x && x < layout.x + layout.width && y >= layout.y && y < layout.y + layout.height
+    }
 
     /**
      * Shows [panel] in the box, putting the box up where it was last left,
@@ -298,9 +317,12 @@ internal class FloatingApplet(
 
     private fun positionFromPrefs(layout: WindowManager.LayoutParams) {
         val (roomX, roomY) = room(layout)
-        layout.x = (prefs.getFloat(KEY_X, 0.5f).coerceIn(0f, 1f) * roomX).roundToInt()
+        // A second or third box first opens a step down and across from the
+        // first, so it does not land exactly over it (#1708).
+        val defaultX = if (slot == 0) 0.5f else (0.5f + if (slot % 2 == 1) -SLOT_STEP else SLOT_STEP).coerceIn(0f, 1f)
+        layout.x = (prefs.getFloat(KEY_X, defaultX).coerceIn(0f, 1f) * roomX).roundToInt()
         val floor = topFloor()
-        val rest = (prefs.getFloat(KEY_Y, DEFAULT_Y).coerceIn(0f, 1f) * roomY).roundToInt().coerceAtLeast(floor)
+        val rest = (prefs.getFloat(KEY_Y, DEFAULT_Y + slot * SLOT_STEP).coerceIn(0f, 1f) * roomY).roundToInt().coerceAtLeast(floor)
         // Lifted clear of a docked keyboard, as the floating button is, without moving where it was left.
         val ceiling = ceilingPx?.let { it - layout.height }
         layout.y = if (ceiling != null && rest > ceiling) ceiling.coerceAtLeast(floor) else rest
@@ -493,7 +515,7 @@ internal class FloatingApplet(
         current.scaleY = 1f
         current.translationX = if (onLeft) -layout.width.toFloat() else layout.width.toFloat()
         current.animate().translationX(0f).setInterpolator(DecelerateInterpolator()).setDuration(APPEAR_MS).start()
-        host.appletTucked(true)
+        box.panel?.let { host.appletTucked(it, true) }
     }
 
     /** Into the nearer edge, from outside the box: the app's tool screen, sending its tool to the side (#1571). */
@@ -519,7 +541,7 @@ internal class FloatingApplet(
         current.scaleY = 0.92f
         current.animate().alpha(1f).scaleX(1f).scaleY(1f)
             .setInterpolator(OvershootInterpolator(1.2f)).setDuration(APPEAR_MS).start()
-        host.appletTucked(false)
+        box.panel?.let { host.appletTucked(it, false) }
     }
 
     /** The tab flat against its side, kept on screen and clear of a docked keyboard. */
@@ -575,6 +597,8 @@ internal class FloatingApplet(
         if (!host.state.value.settings.boxClosesOutside(box.tool)) return
         val keys = ceilingPx
         if (keys != null && event.rawY >= keys) return
+        // A touch on another of the boxes is a touch on the keyboard's own tools (#1708).
+        if (host.appletOver(event.rawX, event.rawY, this)) return
         close()
     }
 
@@ -917,6 +941,9 @@ internal class FloatingApplet(
             rawX = ev.rawX
             rawY = ev.rawY
             time = ev.eventTime
+            // Touched, the box comes to the front (#1708), before its tool
+            // sees the touch, so a tap on its text box types there.
+            if (ev.actionMasked == MotionEvent.ACTION_DOWN) box.panel?.let(host::appletTouched)
             return super.dispatchTouchEvent(ev)
         }
 
@@ -989,6 +1016,9 @@ internal class FloatingApplet(
 
         /** A fresh box sits a little below the top of the screen. */
         const val DEFAULT_Y = 0.12f
+
+        /** How far a second or third box first opens from the first, as a share of the room (#1708). */
+        const val SLOT_STEP = 0.12f
         const val APPEAR_MS = 220L
 
         /** The tab a tucked box leaves on its edge. */

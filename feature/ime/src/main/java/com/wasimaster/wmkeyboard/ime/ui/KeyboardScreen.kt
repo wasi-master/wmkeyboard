@@ -14823,7 +14823,8 @@ private fun PinnedToolCell(
     // and while it is out there its button greys a little and a tap on it
     // brings it back into the keyboard.
     val floatTool = tool.tool?.takeIf { it.floats }
-    val floatingNow = floatTool != null && state.appletPanel?.let(::floatingToolFor) == floatTool
+    // Out in any of the boxes, the one in front or one beside it (#1708).
+    val floatingNow = floatTool != null && floatingTools(state).contains(floatTool)
     val floatedAlpha by animateFloatAsState(
         if (floatingNow) FloatedToolAlpha else 1f,
         animationSpec = if (motion) tween(ToolbarMotionMs) else snap(),
@@ -15594,7 +15595,7 @@ private fun ToolboxGrid(
     // page of a paged toolbox, or one that fits): in a grid that scrolls, a
     // finger going up is the scroll.
     val swipeFloatsNow by rememberUpdatedState(state.settings.toolbarBehavior.swipeUpFloats)
-    val floatingNow by rememberUpdatedState(state.appletPanel?.let(::floatingToolFor))
+    val floatingNow by rememberUpdatedState(floatingTools(state))
     val gridScroll = rememberScrollState()
     // A hold on a tool names what its lift opens (#1760), in a bubble over the
     // cell on the keys' preview overlay, as a bound hold on the toolbar does.
@@ -15664,7 +15665,7 @@ private fun ToolboxGrid(
                     val holdRepeatMs = repeatMsNow.takeIf { repeatTool != null }
                     // The tool a swipe up would float, and whether one is under way.
                     val floatTool = tool?.tool?.takeIf {
-                        it.floats && swipeFloatsNow && it != floatingNow && gridScroll.maxValue == 0
+                        it.floats && swipeFloatsNow && it !in floatingNow && gridScroll.maxValue == 0
                     }
                     var swiping = false
                     var swiped = false
@@ -29914,6 +29915,10 @@ internal fun keyRowsUnderPanel(state: KeyboardUiState): Boolean =
     state.panel != PanelMode.NONE &&
         // The field's keys were put down to see the panel (#961) until it is tapped.
         !state.captureKeysLowered && keyRowsUnderPanelRaised(state)
+
+/** The tools out in the floating boxes, the one in front and those beside it (#1708). */
+internal fun floatingTools(state: KeyboardUiState): List<ToolbarTool> =
+    (listOfNotNull(state.appletPanel) + state.applet.side).mapNotNull(::floatingToolFor)
 
 /**
  * The floating box's text box (#1155) has the keys with no panel open: its

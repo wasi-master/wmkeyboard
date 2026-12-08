@@ -9427,7 +9427,7 @@ open class WMKeyboardService : InputMethodService() {
     /** The docked keyboard's top moved: lift the floating button clear of it. */
     private fun liftFloatingButtons(topPx: Int?) {
         if (floatingButtonDelegate.isInitialized()) floatingButton.keepAbove(topPx)
-        if (floatingAppletDelegate.isInitialized()) floatingApplet.keepAbove(topPx)
+        floatingBoxes.forEach { it.keepAbove(topPx) }
     }
 
     /** One of the floating button's gestures, or a quick menu slot (#755). */
@@ -9732,7 +9732,9 @@ open class WMKeyboardService : InputMethodService() {
      * box thrown down (#1262), or its greyed toolbar button tapped (#1378).
      */
     private fun appletIntoKeyboard(panel: PanelMode) {
-        val tool = appletTool
+        val tool = appletTools[panel]
+        // From the toolbar the box is still up: it goes without its tool's leaving work, which follows.
+        boxOf(panel)?.dismiss()
         // A running plugin opens again in the keyboard's panel.
         if (panel == PanelMode.PLUGINS) pluginCarry = (_uiState.value.plugins as? PluginPanelUi.Running)?.plugin?.id
         // Translate's text and translation move in with it, and
@@ -9746,27 +9748,67 @@ open class WMKeyboardService : InputMethodService() {
         if (tool != null) runToolFromFloatingButton(tool)
     }
 
-    /** The floating box, created the first time a tool is opened in it. */
-    private val floatingAppletDelegate = lazy {
-        FloatingApplet(
-            context = this,
-            host = object : FloatingApplet.Host {
-                override val state: StateFlow<KeyboardUiState> get() = _uiState
-                override fun appletCallbacks() = appletCallbacks
-                override fun appletClosed(panel: PanelMode) = appletLeft(panel)
-                override fun appletToKeyboard(panel: PanelMode) = appletIntoKeyboard(panel)
-                override fun appletTucked(tucked: Boolean) {
-                    _uiState.update { it.copy(applet = it.applet.copy(appletTucked = tucked)) }
-                    // Back out of the edge, Translate's text that waited gets its translation.
-                    if (!tucked && _uiState.value.toolUp(PanelMode.TRANSLATE)) scheduleTranslate(immediate = true)
-                }
-            },
-        )
-    }
-    private val floatingApplet by floatingAppletDelegate
+    /**
+     * The floating boxes (#1155, #1708), each made the first time it is
+     * needed and kept for its slot, which is where its place and size are
+     * kept. A box whose window is down has a null [FloatingApplet.panel] and
+     * is the next one used.
+     */
+    private val floatingBoxes = ArrayList<FloatingApplet>()
 
-    /** The tool the box shows, for "open in the keyboard". */
-    private var appletTool: ToolbarTool? = null
+    /** What every box asks of the keyboard. */
+    private val appletHost by lazy {
+        object : FloatingApplet.Host {
+            override val state: StateFlow<KeyboardUiState> get() = _uiState
+            override fun appletCallbacks() = appletCallbacks
+            override fun appletClosed(panel: PanelMode) = appletLeft(panel)
+            override fun appletToKeyboard(panel: PanelMode) = appletIntoKeyboard(panel)
+            override fun appletTucked(panel: PanelMode, tucked: Boolean) {
+                // Only the front box's tuck takes its keys away; one beside it has none.
+                if (_uiState.value.appletPanel != panel) return
+                _uiState.update { it.copy(applet = it.applet.copy(appletTucked = tucked)) }
+                // Back out of the edge, Translate's text that waited gets its translation.
+                if (!tucked && _uiState.value.toolUp(PanelMode.TRANSLATE)) scheduleTranslate(immediate = true)
+            }
+            override fun appletTouched(panel: PanelMode) = promoteBox(panel)
+            override fun appletOver(x: Float, y: Float, from: FloatingApplet): Boolean =
+                floatingBoxes.any { it !== from && it.panel != null && it.contains(x, y) }
+        }
+    }
+
+    /** The box showing [panel], or null when none does. */
+    private fun boxOf(panel: PanelMode?): FloatingApplet? =
+        panel?.let { shown -> floatingBoxes.firstOrNull { it.panel == shown } }
+
+    /** A box whose window is down, made when every one is up. */
+    private fun freeBox(): FloatingApplet =
+        floatingBoxes.firstOrNull { it.panel == null }
+            ?: FloatingApplet(this, appletHost, slot = floatingBoxes.size).also { floatingBoxes += it }
+
+    /**
+     * The box showing [panel] comes to the front (#1708): touched, or its
+     * tool asked for again. Its tool takes the keys; the one that had them
+     * stays up beside it.
+     */
+    private fun promoteBox(panel: PanelMode) {
+        val now = _uiState.value.applet
+        if (now.onScreen || now.appletPanel == panel || panel !in now.side) return
+        val front = now.appletPanel
+        _uiState.update {
+            it.copy(
+                applet = it.applet.copy(
+                    appletPanel = panel,
+                    appletTucked = boxOf(panel)?.tucked == true,
+                    side = listOfNotNull(front) + (it.applet.side - panel),
+                ),
+            )
+        }
+        // Translate's text that waited beside the front box gets its translation.
+        if (_uiState.value.toolUp(PanelMode.TRANSLATE)) scheduleTranslate(immediate = true)
+    }
+
+    /** The tool each box shows, for "open in the keyboard". */
+    private val appletTools = HashMap<PanelMode, ToolbarTool>()
 
     /**
      * A plugin moving between the box and the keyboard's panel: its id, opened
@@ -9783,7 +9825,7 @@ open class WMKeyboardService : InputMethodService() {
     private fun openPluginById(id: String) {
         if (id.isBlank()) return onPanelChange(PanelMode.PLUGINS)
         if (_uiState.value.appletPanel == PanelMode.PLUGINS) {
-            if (floatingAppletDelegate.isInitialized()) floatingApplet.raise()
+            boxOf(PanelMode.PLUGINS)?.raise()
             onPluginOpen(id)
             return
         }
@@ -9794,7 +9836,7 @@ open class WMKeyboardService : InputMethodService() {
     /** A plugin's text box tapped in the box: the keys are the keyboard's, so the plugin moves there. */
     private fun pluginBoxToKeyboard() {
         pluginCarry = (_uiState.value.plugins as? PluginPanelUi.Running)?.plugin?.id
-        if (floatingAppletDelegate.isInitialized()) floatingApplet.close()
+        boxOf(PanelMode.PLUGINS)?.close()
         // On the app's tool screen, the plugin leaves it for the keyboard as it leaves the box.
         if (_uiState.value.applet.onScreen) appletLeft(PanelMode.PLUGINS)
         runToolFromFloatingButton(ToolbarTool.PLUGINS)
@@ -10006,7 +10048,7 @@ open class WMKeyboardService : InputMethodService() {
      * keyboard has opened the panel ([onScreenAgain]).
      */
     private fun clipboardIntoKeyboard(then: () -> Unit) {
-        if (floatingAppletDelegate.isInitialized()) floatingApplet.close()
+        boxOf(PanelMode.CLIPBOARD)?.close()
         if (_uiState.value.applet.onScreen) appletLeft(PanelMode.CLIPBOARD)
         if (windowOnScreen) {
             if (_uiState.value.panel != PanelMode.CLIPBOARD) onPanelChange(PanelMode.CLIPBOARD, haptic = false)
@@ -10039,10 +10081,13 @@ open class WMKeyboardService : InputMethodService() {
     }
 
     /**
-     * Opens [tool] in the floating box over the app (#1155): from the
+     * Opens [tool] in a floating box over the app (#1155): from the
      * floating button, or from the tool's press and hold. Without the overlay
      * grant, its disclosure opens instead. The tool leaves the keyboard if it
-     * was open there, and the box swaps out whatever tool it showed.
+     * was open there. It gets a box of its own (#1708), in front of the
+     * others, up to [MAX_FLOATING_BOXES]; past that, the box at the back
+     * swaps its tool for this one. Translate, web search and Wikipedia share
+     * one search box, so one of them takes the place of another.
      */
     fun openFloatingApplet(tool: ToolbarTool) {
         if (!tool.floats || !isSupportedTool(tool) || !isUsableTool(tool, _uiState.value.settings)) return
@@ -10063,9 +10108,28 @@ open class WMKeyboardService : InputMethodService() {
         val carriedPlugin = (_uiState.value.plugins as? PluginPanelUi.Running)?.plugin?.id
             ?.takeIf { panel == PanelMode.PLUGINS && _uiState.value.panel == PanelMode.PLUGINS }
         if (_uiState.value.panel == panel) onPanelChange(panel, haptic = false)
-        val previous = _uiState.value.appletPanel
-        if (previous != null && previous != panel) appletLeft(previous, closeBox = false)
-        val opened = floatingApplet.open(
+        val now = _uiState.value.applet
+        // Already in a box: that box comes to the front and says so.
+        boxOf(panel)?.let { shown ->
+            promoteBox(panel)
+            shown.raise()
+            return
+        }
+        val up = floatingBoxes.mapNotNull { it.panel }
+        // The tool that makes way: the tool screen's, the other search tool,
+        // or the one at the back once every box is up (#1708).
+        val previous = when {
+            now.onScreen -> now.appletPanel
+            panel in BoxSearchPanels && up.any { it in BoxSearchPanels } -> up.first { it in BoxSearchPanels }
+            up.size >= MAX_FLOATING_BOXES -> now.side.lastOrNull() ?: now.appletPanel
+            else -> null
+        }
+        if (previous != null && previous != panel) {
+            appletLeft(previous, closeBox = false)
+            appletTools.remove(previous)
+        }
+        val box = boxOf(previous) ?: freeBox()
+        val opened = box.open(
             panel,
             getString(com.wasimaster.wmkeyboard.ime.ui.toolLabelRes(tool)),
             com.wasimaster.wmkeyboard.ime.ui.IconDefaults.forTool(tool),
@@ -10091,13 +10155,15 @@ open class WMKeyboardService : InputMethodService() {
         fromKeyboard: TranslateCarry?,
         carriedPlugin: String?,
         onScreen: Boolean,
+        /** The boxes that stay up beside this one (#1708). */
+        side: List<PanelMode> = emptyList(),
     ) {
         toolUsage.record(tool.key)
-        appletTool = tool
+        appletTools[panel] = tool
         if (panel in BoxSearchPanels && previous != panel) openAppletSearch(panel, fromKeyboard)
         _uiState.update {
             it.copy(
-                applet = AppletUi(appletPanel = panel, onScreen = onScreen),
+                applet = AppletUi(appletPanel = panel, onScreen = onScreen, side = side),
                 converterValue = if (panel == PanelMode.UNIT_CONVERT || panel == PanelMode.CURRENCY) {
                     it.converterValue.ifEmpty { "1" }
                 } else {
@@ -10180,8 +10246,10 @@ open class WMKeyboardService : InputMethodService() {
         if (panel == PanelMode.CLIPBOARD && !isClipboardAccessible()) return false
         val now = _uiState.value
         if (now.appletPanel == panel && now.applet.onScreen) return true
-        if (floatingAppletDelegate.isInitialized() && floatingApplet.panel != null) {
-            if (now.appletPanel == panel) floatingApplet.dismiss() else floatingApplet.close()
+        // The tool screen is one tool over the whole app: every box goes,
+        // the one showing this tool handing it over (#1708).
+        for (box in floatingBoxes.filter { it.panel != null }) {
+            if (box.panel == panel) box.dismiss() else box.close()
         }
         val fromKeyboard = _uiState.value.takeIf { panel in BoxSearchPanels && it.panel == panel }
             ?.let { TranslateCarry(it.mediaQuery, it.translate, panel) }
@@ -10212,7 +10280,7 @@ open class WMKeyboardService : InputMethodService() {
         openFloatingApplet(tool)
         val now = _uiState.value
         val floating = now.appletPanel == panel && !now.applet.onScreen
-        if (floating && tucked) floatingApplet.tuckAway()
+        if (floating && tucked) boxOf(panel)?.tuckAway()
         return floating
     }
 
@@ -10269,10 +10337,29 @@ open class WMKeyboardService : InputMethodService() {
             else -> Unit
         }
         if (!closeBox) return
-        appletTool = null
-        appletTypingJob?.cancel()
-        appletTypingJob = null
-        _uiState.update { it.copy(applet = AppletUi()) }
+        appletTools.remove(panel)
+        val now = _uiState.value.applet
+        val next = now.side.firstOrNull()
+        when {
+            // A box beside the front one: the others stay as they are (#1708).
+            panel != now.appletPanel ->
+                _uiState.update { it.copy(applet = it.applet.copy(side = it.applet.side - panel)) }
+            // The front one: the box in front before it takes the keys.
+            next != null -> _uiState.update {
+                it.copy(
+                    applet = it.applet.copy(
+                        appletPanel = next,
+                        appletTucked = boxOf(next)?.tucked == true,
+                        side = it.applet.side - next,
+                    ),
+                )
+            }
+            else -> {
+                appletTypingJob?.cancel()
+                appletTypingJob = null
+                _uiState.update { it.copy(applet = AppletUi()) }
+            }
+        }
         // Nothing left watching the player once the box's controls go.
         if (panel == PanelMode.MEDIA_CONTROL) syncMediaTracking()
     }
@@ -11021,7 +11108,7 @@ open class WMKeyboardService : InputMethodService() {
         // A rotation or a fold changes the room the floating button has, and
         // may be the landscape it stays out of.
         if (floatingButtonDelegate.isInitialized()) floatingButton.relayout()
-        if (floatingAppletDelegate.isInitialized()) floatingApplet.relayout()
+        floatingBoxes.forEach { it.relayout() }
         // What was read is laid out anew, so its translations are no longer over it (#1592).
         closeScreenTranslation()
         syncSummonButton()
@@ -11962,7 +12049,7 @@ open class WMKeyboardService : InputMethodService() {
                 // The floating box's Translate is not the field's (#1155): it keeps its translation.
                 // So does the panel's over a restart, along with the box's text above: some apps
                 // restart the field for each text typed into it (#1624).
-                translate = if (it.appletPanel == PanelMode.TRANSLATE || (restarting && it.panel == PanelMode.TRANSLATE)) {
+                translate = if (it.boxShows(PanelMode.TRANSLATE) || (restarting && it.panel == PanelMode.TRANSLATE)) {
                     it.translate
                 } else {
                     TranslateUi()
@@ -13558,7 +13645,7 @@ open class WMKeyboardService : InputMethodService() {
         // So is the floating button: it is the keyboard's, and another one is
         // in charge now.
         if (floatingButtonDelegate.isInitialized()) floatingButton.hide()
-        if (floatingAppletDelegate.isInitialized()) floatingApplet.close()
+        floatingBoxes.forEach { it.close() }
         closeScreenTranslation()
         summonJob?.cancel()
         if (musicToolDelegate.isInitialized()) musicTool.release()
@@ -17251,7 +17338,7 @@ open class WMKeyboardService : InputMethodService() {
         // Nothing goes in front of the sign.
         if (atStart && keepsSign) return ""
         val signed = atStart && _uiState.value.let { state ->
-            (state.panel == PanelMode.UNIT_CONVERT || state.appletPanel == PanelMode.UNIT_CONVERT) &&
+            (state.panel == PanelMode.UNIT_CONVERT || state.boxShows(PanelMode.UNIT_CONVERT)) &&
                 // The category on screen leads the remembered ones.
                 state.settings.unitConvertLast.substringBefore('|') == UnitConvert.TEMPERATURE
         }
@@ -24168,7 +24255,7 @@ open class WMKeyboardService : InputMethodService() {
             (across || held) &&
             state.panel != PanelMode.NONE &&
             state.panel !in UnparkedPanels &&
-            state.panel != state.appletPanel &&
+            !state.boxShows(state.panel) &&
             !state.fieldIncognito &&
             !state.secureField &&
             !state.deviceLocked &&
@@ -24234,7 +24321,7 @@ open class WMKeyboardService : InputMethodService() {
             val wait = state.settings.toolbarBehavior.keepToolsSeconds * 1_000L
             if (System.currentTimeMillis() - parked.at !in 0..wait) return
         }
-        if (state.panel != PanelMode.NONE || parked.panel == state.appletPanel) return
+        if (state.panel != PanelMode.NONE || state.boxShows(parked.panel)) return
         if (parked.panel == PanelMode.CLIPBOARD && !isClipboardAccessible()) return
         reopenParkedTool(parked)
     }
@@ -42987,8 +43074,8 @@ open class WMKeyboardService : InputMethodService() {
         if (tool !in settings.enabledTools && tool !in settings.toolbarBehavior.stripShortcuts) return
         // Out in its floating box (#1378): its greyed button brings it back
         // into the keyboard, the way throwing the box down does.
-        val floating = _uiState.value.appletPanel
-        if (floating != null && appletTool == tool) {
+        val floating = appletTools.entries.firstOrNull { it.value == tool }?.key
+        if (floating != null && _uiState.value.boxShows(floating)) {
             appletIntoKeyboard(floating)
             return
         }
@@ -43271,8 +43358,9 @@ open class WMKeyboardService : InputMethodService() {
         // The tool is in the floating box (#1155): that is where it is, so the
         // box says so rather than the keyboard opening a second copy over the
         // state the two would share.
-        if (panel != PanelMode.NONE && panel == _uiState.value.appletPanel && _uiState.value.panel != panel) {
-            if (floatingAppletDelegate.isInitialized()) floatingApplet.raise()
+        if (panel != PanelMode.NONE && _uiState.value.boxShows(panel) && _uiState.value.panel != panel) {
+            promoteBox(panel)
+            boxOf(panel)?.raise()
             if (haptic) vibrate()
             return
         }
@@ -43511,14 +43599,14 @@ open class WMKeyboardService : InputMethodService() {
                 calcExpression = when {
                     next == PanelMode.CALCULATOR -> (it.toolPrefill as? ToolPrefill.Calc)?.expression.orEmpty()
                     // The floating box's calculator keeps its sum (#1155).
-                    it.appletPanel == PanelMode.CALCULATOR -> it.calcExpression
+                    it.boxShows(PanelMode.CALCULATOR) -> it.calcExpression
                     else -> ""
                 },
                 converterValue = when {
                     next == PanelMode.UNIT_CONVERT -> (it.toolPrefill as? ToolPrefill.Units)?.value ?: "1"
                     next == PanelMode.CURRENCY -> (it.toolPrefill as? ToolPrefill.Currency)?.amount ?: "1"
                     // And its converters their amount.
-                    it.appletPanel == PanelMode.UNIT_CONVERT || it.appletPanel == PanelMode.CURRENCY -> it.converterValue
+                    it.boxShows(PanelMode.UNIT_CONVERT) || it.boxShows(PanelMode.CURRENCY) -> it.converterValue
                     else -> "1"
                 },
                 toolPrefill = when (next) {
@@ -43531,7 +43619,7 @@ open class WMKeyboardService : InputMethodService() {
                 mediaCategory = restored.category,
                 // The floating box's Translate keeps its translation (#1155).
                 translate = when {
-                    it.appletPanel == PanelMode.TRANSLATE -> it.translate
+                    it.boxShows(PanelMode.TRANSLATE) -> it.translate
                     next == PanelMode.TRANSLATE && carried != null -> carried.ui
                     else -> TranslateUi()
                 },
@@ -43577,7 +43665,7 @@ open class WMKeyboardService : InputMethodService() {
         // this is where a ranking moved by earlier taps lands.
         publishEmojiHistory()
         // The floating box's translation goes on whatever the keyboard opens (#1155).
-        val boxTranslates = _uiState.value.appletPanel == PanelMode.TRANSLATE
+        val boxTranslates = _uiState.value.boxShows(PanelMode.TRANSLATE)
         if (!boxTranslates) translateJob?.cancel()
         if (_uiState.value.translateShown) watchTranslateModels() else releaseTranslateEngine()
         // Back to the bare keys: the box's text is its own again, and what was
@@ -44246,7 +44334,7 @@ open class WMKeyboardService : InputMethodService() {
             ToolbarTool.MEDIA_CONTROL in state.settings.enabledTools
         // The controls in the floating box (#1265) are on screen with the
         // keyboard down too, which is most of what they are there for.
-        val forBox = state.appletPanel == PanelMode.MEDIA_CONTROL
+        val forBox = state.boxShows(PanelMode.MEDIA_CONTROL)
         // Nothing on screen is worth a session listener, panel included: the
         // panel is not being looked at either, and onStartInputView re-syncs
         // (and so rebinds) before the keyboard is shown again.
@@ -74229,6 +74317,9 @@ open class WMKeyboardService : InputMethodService() {
 
         /** A short toast's time on screen: the next refused key shows the message again once it has gone. */
         private const val CAPTURE_FULL_TOAST_MS = 2_000L
+
+        /** How many floating boxes can be up at once (#1708): a phone screen has room for about that many. */
+        private const val MAX_FLOATING_BOXES = 3
 
         /** How long after the app is asked to copy its copy still counts as that one ([toastOnNextCopy]). */
         private const val COPIED_TOAST_WAIT_MS = 3_000L

@@ -795,6 +795,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
       - Fitted boxes — Original size where it fits, then the empty space round it, then smaller down to 10 sp; cut text opens whole on a tap; each translation's direction is its own language's
       - Cancel means cancel — Closing the bar or overlay stops the read and disconnects a request still out; nothing is kept or logged
     - Drag to move, hold to hide — Settles against the nearer side and remembers it; a long press hides it until the keyboard next opens
+    - Several tool boxes at once `RARE` — Up to three floating tool boxes, one tool each, every slot with its own place and size (#1708); the box touched or opened last is in front and takes the keys, closing it hands them to the one before; the oldest gives way to a fourth tool, and Translate, Web search and Wikipedia share one search box, so they swap into one box
     - Needs "Display over other apps" — Asked for only when the button is turned on, after a disclosure; listed on the Permissions screen
     - Fieldless windows get key events — Letters commit through the framework's fallback connection as key events; backspace sends KEYCODE_DEL on TYPE_NULL, Enter and modifier chords already did
   - Inline resize tool `uncommon` — Gboard-style drag mode over the docked keyboard
