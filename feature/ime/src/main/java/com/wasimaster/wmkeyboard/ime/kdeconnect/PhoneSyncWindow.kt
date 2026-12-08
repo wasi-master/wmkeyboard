@@ -10,7 +10,6 @@ import com.wasimaster.wmkeyboard.core.settings.sync.NearbySyncScheduler
 import com.wasimaster.wmkeyboard.core.settings.targets
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -24,8 +23,9 @@ import kotlinx.coroutines.withTimeoutOrNull
  * listens for [WINDOW_MS]. A device that is listening too, because its
  * keyboard is open or its own window is running, links up; the hub then does
  * what it always does when a device with WM Keyboard comes within reach: each
- * side sends its file and asks for the other's, and a sync pass merges them.
- * The window stays open until every device met has kept our file and sent its
+ * side sends its file, unless the other already keeps that one, and asks for
+ * the other's. Sync's next pass, on its own timing, merges what came. The
+ * window stays open until every device met has kept our file and sent its
  * own, or [EXCHANGE_MS] has passed, then lets the link go.
  *
  * Nothing crosses when the other device is not listening at that moment.
@@ -38,9 +38,6 @@ object PhoneSyncWindow {
 
     /** Once one has, how long the files have to cross both ways. */
     const val EXCHANGE_MS = 20_000L
-
-    /** After they have, for the pass that merges them to write and send this phone's answer. */
-    private const val PASS_GRACE_MS = 5_000L
 
     /** True when a device was met. */
     suspend fun run(context: Context): Boolean {
@@ -77,7 +74,6 @@ object PhoneSyncWindow {
                     met.all { id -> peers[id]?.let { !it.waiting && it.receivedAtMs >= startedAt } == true }
                 }
             }
-            delay(PASS_GRACE_MS)
             return true
         } finally {
             withContext(NonCancellable + Dispatchers.Main) { KdeConnectHub.release(KdeConnectHub.Reason.SYNC) }

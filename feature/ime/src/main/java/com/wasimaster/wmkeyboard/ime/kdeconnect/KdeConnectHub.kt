@@ -38,10 +38,12 @@ import com.wasimaster.wmkeyboard.core.settings.BackupDestination
 import com.wasimaster.wmkeyboard.core.settings.BackupInstall
 import com.wasimaster.wmkeyboard.core.settings.KdeLinkLifetime
 import com.wasimaster.wmkeyboard.core.settings.SettingsRepository
+import com.wasimaster.wmkeyboard.core.settings.SyncMode
 import com.wasimaster.wmkeyboard.core.settings.sink.NearbySync
 import com.wasimaster.wmkeyboard.core.settings.sink.NearbySyncQueue
 import com.wasimaster.wmkeyboard.core.settings.sync.SyncNaming
 import com.wasimaster.wmkeyboard.core.settings.sync.SyncRunner
+import com.wasimaster.wmkeyboard.core.settings.sync.SyncScheduler
 import com.wasimaster.wmkeyboard.ime.R
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -57,6 +59,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.io.File
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * The one KDE Connect engine of this process, and the rules for when it runs.
@@ -138,6 +141,14 @@ object KdeConnectHub {
     /** Open [batch] calls; while above zero, [reconcile] only notes that it is owed. */
     private var batchDepth = 0
     private var reconcileOwed = false
+
+    /**
+     * By device, the hash of the sync file already handed to the link that is
+     * up now, so one meeting sends a file once however many events ask for it.
+     * Cleared when the device comes within reach again: a file sent on a link
+     * that dropped before the answer came goes once more on the next one.
+     */
+    private val sentOnLink = ConcurrentHashMap<String, String>()
 
     /** What [syncShareAlias] last set the alias to, so an unchanged answer costs no binder call. */
     private var shareAliasState: Int? = null
@@ -337,8 +348,11 @@ object KdeConnectHub {
             traffic = KdeNetMeter,
         )
         engine = made
-        // A Nearby device location's writes go out through this engine.
-        NearbySync.transport = NearbySync.Transport { id, name, bytes -> made.sync.send(id, name, bytes) }
+        // A Nearby device location's writes go out through this engine, by
+        // the same rule as every other send of a sync file.
+        NearbySync.transport = NearbySync.Transport { id, name, bytes ->
+            sendSyncFile(context, made, id, name, bytes, NearbySyncQueue.hashOf(bytes))
+        }
         collectors = listOf(
             main.launch { made.state.collect { _state.value = it } },
             main.launch { made.events.collect(::onEvent) },
@@ -514,7 +528,10 @@ object KdeConnectHub {
             is KdeEvent.PairRequested -> if (Reason.PANEL !in reasons && Reason.SETTINGS !in reasons) notifyPairRequest(context, event)
             is KdeEvent.PairFailed -> WmNotifications.cancel(context, NotificationIds.CONNECT_PAIR)
             is KdeEvent.FileReceived -> if (!keyboardUp) notifyFile(context, event)
-            is KdeEvent.SyncReachable -> io.launch { syncWith(context, event.deviceId, event.deviceName, ask = true) }
+            is KdeEvent.SyncReachable -> {
+                sentOnLink.remove(event.deviceId)
+                io.launch { syncWith(context, event.deviceId, event.deviceName, ask = true) }
+            }
             is KdeEvent.SyncRequested -> io.launch { syncWith(context, event.deviceId, null, ask = false) }
             is KdeEvent.SyncFile -> io.launch { received(context, event) }
             is KdeEvent.SyncDelivered -> io.launch {
@@ -533,20 +550,25 @@ object KdeConnectHub {
     // ---- sync with a nearby computer ----
 
     /**
-     * A computer with WM Keyboard is in reach (or asked): with Sync with
-     * paired devices on it becomes a Nearby device location, our file in its
-     * mailbox goes to it, we ask for its file when [ask], and a pass runs.
+     * A computer or phone with WM Keyboard is in reach (or asked): with Sync
+     * with paired devices on it becomes a Nearby device location, our file in
+     * its mailbox goes to it unless it already has that one, and we ask for
+     * its file when [ask].
+     *
+     * No sync pass runs here. A pass reads and writes every location sync
+     * goes through, cloud ones included, and the link comes up every time the
+     * keyboard opens: a pass per meeting was a Drive upload per meeting, and
+     * each pass's new file went back to the device that set it off. Our file
+     * is kept current by the passes sync runs on its own timing, and every one
+     * of those hands it to the link. The one pass left is for a device that
+     * has no file of ours yet, the first time the two meet.
      */
     private suspend fun syncWith(context: Context, deviceId: String, deviceName: String?, ask: Boolean) {
         val repository = SettingsRepository(context)
         if (deviceName != null) repository.adoptNearbyDevice(deviceId, deviceName)
         if (!isSyncLocation(repository, deviceId)) return
-        sendOwn(context, deviceId)
+        if (!sendOwn(context, deviceId)) SyncRunner.run(context, repository)
         if (ask) engine?.sync?.request(deviceId)
-        SyncRunner.run(context, repository)
-        // A pass that found nothing new writes nothing, so nothing went out:
-        // the file already in the mailbox is the one to send.
-        sendOwn(context, deviceId)
     }
 
     private suspend fun isSyncLocation(repository: SettingsRepository, deviceId: String): Boolean {
@@ -556,40 +578,80 @@ object KdeConnectHub {
         }
     }
 
-    private fun sendOwn(context: Context, deviceId: String) {
-        val dir = NearbySync.dir(context, deviceId) ?: return
+    /** Hands our file for [deviceId] to the link. False when its mailbox holds none of ours yet. */
+    private fun sendOwn(context: Context, deviceId: String): Boolean {
+        val dir = NearbySync.dir(context, deviceId) ?: return false
         val me = BackupInstall.id(context)
-        val sync = engine?.sync ?: return
+        val own = dir.listFiles().orEmpty().filter { it.isFile && SyncNaming.installId(it.name) == me }
+        if (own.isEmpty()) return false
+        val current = engine ?: return true
         val queue = NearbySyncQueue.of(context)
-        dir.listFiles().orEmpty()
-            .filter { it.isFile && SyncNaming.installId(it.name) == me }
-            .forEach { file ->
-                runCatching {
-                    val bytes = file.readBytes()
-                    val hash = NearbySyncQueue.hashOf(bytes)
-                    val now = System.currentTimeMillis()
-                    // A file from before the queue counts too (#308): it is
-                    // what waits for the device until a pass writes a newer one.
-                    queue.enqueue(deviceId, file.name, hash, file.lastModified().takeIf { it > 0L } ?: now)
-                    if (sync.send(deviceId, file.name, bytes)) queue.sent(deviceId, hash, now)
-                }
+        own.forEach { file ->
+            runCatching {
+                val bytes = file.readBytes()
+                val hash = NearbySyncQueue.hashOf(bytes)
+                val now = System.currentTimeMillis()
+                // A file from before the queue counts too (#308): it is
+                // what waits for the device until a pass writes a newer one.
+                queue.enqueue(deviceId, file.name, hash, file.lastModified().takeIf { it > 0L } ?: now)
+                if (sendSyncFile(context, current, deviceId, file.name, bytes, hash)) queue.sent(deviceId, hash, now)
             }
+        }
+        return true
     }
 
-    /** The computer's sync file: into its mailbox, its older copies out, then a pass. */
+    /**
+     * Sends one sync file to [deviceId], unless the device has said it keeps
+     * this very file, or it already went on the link that is up now. Without
+     * that, every meeting, every request and every pass sent the whole file
+     * again, several times over, to a device that had it (#308). True when it
+     * went now.
+     */
+    private fun sendSyncFile(
+        context: Context,
+        current: KdeConnectEngine,
+        deviceId: String,
+        name: String,
+        bytes: ByteArray,
+        hash: String,
+    ): Boolean {
+        if (NearbySyncQueue.of(context).peer(deviceId).deliveredHash == hash) return false
+        if (sentOnLink.put(deviceId, hash) == hash) return false
+        val went = current.sync.send(deviceId, name, bytes)
+        if (!went) sentOnLink.remove(deviceId, hash)
+        return went
+    }
+
+    /**
+     * The device's sync file: into its mailbox, its older copies out, and
+     * kept until sync's next pass merges it. The same file again, from a
+     * device that sends it at every meeting as 0.6.8 did, is only answered.
+     */
     private suspend fun received(context: Context, event: KdeEvent.SyncFile) {
         val repository = SettingsRepository(context)
         if (!isSyncLocation(repository, event.deviceId)) return
         val dir = NearbySync.dir(context, event.deviceId) ?: return
         val owner = SyncNaming.installId(event.fileName) ?: return
-        dir.listFiles().orEmpty()
-            .filter { it.name != event.fileName && SyncNaming.installId(it.name) == owner }
-            .forEach { it.delete() }
-        runCatching { File(dir, event.fileName).writeBytes(event.bytes) }.onFailure { return }
+        val hash = NearbySyncQueue.hashOf(event.bytes)
+        val target = File(dir, event.fileName)
+        val known = target.isFile && runCatching { NearbySyncQueue.hashOf(target.readBytes()) == hash }.getOrDefault(false)
+        if (!known) {
+            dir.listFiles().orEmpty()
+                .filter { it.name != event.fileName && SyncNaming.installId(it.name) == owner }
+                .forEach { it.delete() }
+            runCatching { target.writeBytes(event.bytes) }.onFailure { return }
+        }
         // Kept: the device can stop counting it as waiting for us (#308).
-        engine?.sync?.ack(event.deviceId, event.fileName, NearbySyncQueue.hashOf(event.bytes))
+        engine?.sync?.ack(event.deviceId, event.fileName, hash)
         NearbySyncQueue.of(context).received(event.deviceId, System.currentTimeMillis())
-        SyncRunner.run(context, repository)
+        if (known) return
+        // Merged when sync would merge anything else, not at once: a pass
+        // here wrote a new file that went straight back to the sender, whose
+        // pass did the same, and each one went to every cloud location too.
+        // Soon after a change merges it a minute from now; on a schedule, at
+        // the next scheduled pass; only when asked, at the next Sync now.
+        val auto = repository.settings.first().autoBackup
+        if (auto.sync.mode == SyncMode.SOON) SyncScheduler.requestSoon(context, auto)
     }
 
     private fun notifyPairRequest(context: Context, event: KdeEvent.PairRequested) {
