@@ -26224,7 +26224,14 @@ open class WMKeyboardService : InputMethodService() {
             // nothing decodes at all, which is a word the dictionary has never
             // seen and the long-press letters exist to spell.
             state.layouts.ambiguousKeys && !gluedToWord -> {
-                val reading = (pre?.ambiguousTop ?: ambiguousDecode(typed)) ?: typed
+                // A shortcut the strip offers for the keys goes in ahead of
+                // any decode of them (#1709), also when the strip's pass has
+                // not caught up with the last key.
+                val reading = (
+                    pre?.ambiguousTop
+                        ?: shortcutExpansion(state, typed)?.takeUnless { EmojiGraphemes.isEmojiOnly(it) }
+                        ?: ambiguousDecode(typed)
+                    ) ?: typed
                 // The apostrophe and the lone "I" the other boards repair
                 // (#1572): read off the reading, since the buffer holds
                 // anchor letters no table knows.
@@ -35967,10 +35974,20 @@ open class WMKeyboardService : InputMethodService() {
                         isPhonetic = false,
                         phoneticTop = null,
                         correction = null,
-                        // The field's own rule ([ambiguousDecode]), over the
-                        // deeper list, so the space commits what it shows.
-                        ambiguousTop = keyFrame?.takeIf { it.isAmbiguous && words.isNotEmpty() }
-                            ?.let { AmbiguousReading.pick(deepAll, typed, it, ambiguousCorrects(state)) }
+                        // A shortcut typed in full leads the strip, and here the
+                        // strip's first word is what the space puts in
+                        // (#1709). The decode below reads the deep list, which
+                        // has no shortcut in it, so a shortcut that touched a
+                        // shared key ("pq" with q standing for k too) went in
+                        // as whatever two-letter word the keys could spell.
+                        // Otherwise the field's own rule ([ambiguousDecode]),
+                        // over the deeper list, so the space commits what it
+                        // shows. An imported list's word → emoji shortcut is an
+                        // offer, never the word itself (#1502).
+                        ambiguousTop = shortcut?.takeUnless { EmojiGraphemes.isEmojiOnly(it) }
+                            ?: keyFrame?.takeIf { it.isAmbiguous && words.isNotEmpty() }
+                                ?.let { AmbiguousReading.pick(deepAll, typed, it, ambiguousCorrects(state)) }
+                            ?: words.firstOrNull { it != shortcut }
                             ?: words.firstOrNull(),
                     )
                     // Worked out by [resolveCommitAhead] as the key landed,
