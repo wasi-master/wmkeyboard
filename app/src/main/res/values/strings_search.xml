@@ -164,9 +164,9 @@
     <string name="search_kw_langemoji_media_switcher">tabs jump unified media</string>
     <string name="search_kw_langemoji_media_remember">tab remember reopen unified</string>
     <string name="search_kw_langemoji_emoji_continuous">continuous vertical sections pages headers</string>
-    <string name="search_kw_langemoji_emoji_favourites_tab">starred star pinned favorite favorites saved</string>
-    <string name="search_kw_hardware_sound_pitch">pitch shift random vary variation tone leantype click sound</string>
-    <string name="search_kw_hardware_sound_pack_import_folder">keypress keypressstandard keypressdelete keypressreturn keypressspacebar ogg sound pack folder directory</string>
+    <string name="search_kw_langemoji_emoji_favourites_tab">star pinned favorite favorites saved</string>
+    <string name="search_kw_hardware_sound_pitch">shift random vary tone leantype click sound</string>
+    <string name="search_kw_hardware_sound_pack_import_folder">keypress keypressstandard keypressdelete keypressreturn keypressspacebar ogg pack directory</string>
     <string name="search_kw_langemoji_emoji_suggested_tab">suggestions predict context words matching recommended</string>
     <string name="search_kw_langemoji_panel_height">size expand bigger grow</string>
     <string name="search_kw_langemoji_emoji_skin_tone">fitzpatrick diversity complexion</string>
