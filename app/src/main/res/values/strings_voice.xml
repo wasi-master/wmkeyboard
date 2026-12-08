@@ -353,16 +353,14 @@
     <!-- #1722: how the engines that record on the phone open the microphone. -->
     <string name="voice_mic_source_title">Audio source</string>
     <string name="voice_mic_source_subtitle">How the microphone is opened for the engines that record on this phone</string>
-    <string name="voice_mic_source_info">Android offers more than one way to open the microphone, and each phone tunes them its own way. Voice recognition is the default, made for speech and lightly processed. Voice call adds the phone's echo cancelling, noise suppression and level control, the strongest processing of the four, which can help a weak or noisy microphone. Unprocessed is the microphone as it is, with nothing done to it, for a phone whose processing garbles speech; a phone that has no such source records with Voice recognition instead. Plain microphone is the general source, which some phones process less than Voice recognition.
-
-This is for Whisper, Whistle, Parakeet, Sherpa and the other engines that record the audio themselves. The phone's recognizer opens its own microphone and is not affected. Test the microphone below shows what a change does.</string>
+    <string name="voice_mic_source_info">Android offers more than one way to open the microphone, and each phone tunes them its own way. Voice recognition is the default, made for speech and lightly processed. Voice call adds the phone\'s echo cancelling, noise suppression and level control, the strongest processing of the four, which can help a weak or noisy microphone. Unprocessed is the microphone as it is, with nothing done to it, for a phone whose processing garbles speech; a phone that has no such source records with Voice recognition instead. Plain microphone is the general source, which some phones process less than Voice recognition.\n\nThis is for Whisper, Whistle, Parakeet, Sherpa and the other engines that record the audio themselves. The phone\'s recognizer opens its own microphone and is not affected. Test the microphone below shows what a change does.</string>
     <string name="voice_mic_source_recognition">Voice recognition</string>
     <string name="voice_mic_source_communication">Voice call</string>
     <string name="voice_mic_source_unprocessed">Unprocessed</string>
     <string name="voice_mic_source_mic">Plain microphone</string>
     <string name="voice_mic_gain_title">Input gain</string>
     <string name="voice_mic_gain_subtitle">Makes the recording louder or quieter before the engine hears it</string>
-    <string name="voice_mic_gain_info">The keyboard's own gain on the recorded audio, from minus 10 to plus 20 dB. Raise it if the engine misses words you said quietly, lower it if Test the microphone says the recording clips. Each 6 dB doubles or halves the level. 0 dB, the default, leaves it as recorded.</string>
+    <string name="voice_mic_gain_info">The keyboard\'s own gain on the recorded audio, from minus 10 to plus 20 dB. Raise it if the engine misses words you said quietly, lower it if Test the microphone says the recording clips. Each 6 dB doubles or halves the level. 0 dB, the default, leaves it as recorded.</string>
     <string name="voice_mic_gain_value">%1$+d dB</string>
     <string name="voice_mic_test_title">Test the microphone</string>
     <string name="voice_mic_test_subtitle">Records 5 seconds with the settings above and says how loud your speech was. Nothing is kept</string>

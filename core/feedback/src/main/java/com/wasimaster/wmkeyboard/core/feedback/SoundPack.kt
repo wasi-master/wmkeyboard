@@ -523,7 +523,7 @@ object SoundPackFile {
         }
         ZipOutputStream(zipped).use { zip ->
             for ((name, open) in ordered.take(MAX_ENTRIES)) {
-                val data = runCatching { open()?.use { readCapped(it, MAX_SAMPLE_BYTES + 1) } }.getOrNull() ?: continue
+                val data = runCatching { open()?.use { readCapped(it, (MAX_SAMPLE_BYTES + 1).toInt()) } }.getOrNull() ?: continue
                 if (total + data.size > MAX_TOTAL_BYTES) continue
                 total += data.size
                 zip.putNextEntry(ZipEntry(name))
