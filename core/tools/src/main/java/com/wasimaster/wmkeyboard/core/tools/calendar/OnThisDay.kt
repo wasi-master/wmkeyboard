@@ -65,7 +65,7 @@ object OnThisDayClient {
     private val json = Json { ignoreUnknownKeys = true }
 
     /** Wikimedia's own agent, which [ToolHttp] already picks for its hosts; kept explicit for a custom feed address. */
-    private val HEADERS = mapOf("User-Agent" to ToolHttp.WIKIMEDIA_USER_AGENT)
+    private val HEADERS get() = mapOf("User-Agent" to ToolHttp.WIKIMEDIA_USER_AGENT)
 
     private const val RETRY_AFTER = "Retry-After"
     private const val MIN_WAIT_MS = 5_000L

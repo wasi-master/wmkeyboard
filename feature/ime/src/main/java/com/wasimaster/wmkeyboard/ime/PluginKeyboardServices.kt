@@ -1,5 +1,6 @@
 package com.wasimaster.wmkeyboard.ime
 
+import com.wasimaster.wmkeyboard.core.support.Site
 import android.Manifest
 import android.content.Context
 import android.content.Intent
@@ -1231,7 +1232,7 @@ internal class PluginKeyboardServices(
         /** Headers a plugin may not set: who the request is from, and how it is routed. */
         private val FORBIDDEN_HEADERS = setOf("host", "cookie", "user-agent", "proxy-authorization", "connection", "content-length")
         private const val USER_AGENT = "WMKeyboard-Plugin"
-        private const val CONTACT = "+https://wmkeyboard.pages.dev"
+        private val CONTACT: String get() = "+${Site.url()}"
         private const val MAX_REDIRECTS = 5
         private const val MAX_REPLY = 1024 * 1024
         private const val BUFFER = 8 * 1024

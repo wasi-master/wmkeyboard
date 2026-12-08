@@ -1,6 +1,7 @@
 package com.wasimaster.wmkeyboard.app
 
 import android.net.Uri
+import com.wasimaster.wmkeyboard.core.support.Site
 import java.net.URI
 import java.net.URLDecoder
 import java.net.URLEncoder
@@ -44,13 +45,12 @@ object WebOpenLink {
     const val PATH = "/open"
 
     /**
-     * The site's hosts: [DOCS_URL]'s, and the custom domain that serves the
-     * same pages. The manifest filter names each literally.
+     * The site's hosts: the custom domain and the Pages host, which serve the
+     * same pages. Both, whichever one [DOCS_URL] is on today, so a link made
+     * before the switch still arrives after it. The manifest filter names
+     * each literally.
      */
-    private val HOSTS: Set<String> = setOfNotNull(
-        runCatching { URI(DOCS_URL).host }.getOrNull(),
-        "wmkeyboard.app",
-    )
+    private val HOSTS: Set<String> = Site.HOSTS
 
     /** Convenience for the intent's data. */
     fun appLink(uri: Uri?): String? = appLink(uri?.toString())

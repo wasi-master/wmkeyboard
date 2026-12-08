@@ -32,9 +32,11 @@ The **Feedback** group, under Community, is where a problem goes. It has three r
 
 - **Send feedback** opens a short form inside the app, described below.
 - **Report a bug** opens the project's GitHub issue tracker in your browser (`github.com/wasi-master/WMKeyboard/issues`). Start here if you can. An issue is public and searchable, so someone else may have already hit the same thing, and it can be tracked to a fix rather than sitting in an inbox.
-- **Email the developer** opens a draft to `arianmollik323@gmail.com` in your mail app, pre-filled with headings for what happened, what you expected, and how to reproduce it, plus the build, Android version, and device model at the bottom. Use this when the report has anything in it you'd rather not post publicly. Only mail apps show up in the chooser, since the row uses a `mailto:` intent rather than a generic share.
+- **Email the developer** opens a draft to `contact@wmkeyboard.app` in your mail app, pre-filled with headings for what happened, what you expected, and how to reproduce it, plus the build, Android version, and device model at the bottom. Use this when the report has anything in it you'd rather not post publicly. Only mail apps show up in the chooser, since the row uses a `mailto:` intent rather than a generic share.
 
 Either way, take **Diagnostics** along. It names the exact build and device, and it never contains anything you typed. A phone with no mail app installed shows a toast with the address instead of opening anything.
+
+Every build knows how long the wmkeyboard.app domain is paid for. From that date on, if a later version hasn't moved the date, the app switches by itself to the site's free address, `wmkeyboard.pages.dev`, and mails reports to the developer's own Gmail. An old copy that never gets updated keeps working.
 
 For a problem in one app's text field, add the [Debug info](#describing-a-text-field) report on that field.
 
@@ -44,7 +46,7 @@ For a problem in one app's text field, add the [Debug info](#describing-a-text-f
 
 - **GitHub issue** opens a new issue in your browser with the right template already filled in: a bug report for a bug, a feature request for an idea, a plain issue for a question. Your build, Android version and phone model go in the details. A picture can't travel in a link, so the screen is saved to your gallery, in Pictures › WM Keyboard, for you to attach in the issue (Android 10 and later).
 - **Telegram** sends it to the [@wmkeyboard group](https://t.me/wmkeyboard), in one of two ways, set by **Send to Telegram by**. **Telegram's share list** hands the text and the picture to Telegram, whose list shows the group's topics to pick from. **The topic's link** copies the text and opens the group's Bugs, Suggestions or Help topic, matching the kind of report, for you to paste into; the picture goes to Pictures › WM Keyboard.
-- **Email** opens a draft to `arianmollik323@gmail.com` in your mail app, with the kind of report and its first line as the subject, your text, and your build, Android version and phone model below it. The picture of the screen goes along as an attachment. Use this for anything you'd rather not post publicly. Only mail apps show up in the chooser.
+- **Email** opens a draft to `contact@wmkeyboard.app` in your mail app, with the kind of report and its first line as the subject, your text, and your build, Android version and phone model below it. The picture of the screen goes along as an attachment. Use this for anything you'd rather not post publicly. Only mail apps show up in the chooser.
 
 The form stays open after you send, so you can send the same report somewhere else too. Nothing is sent from the form itself: GitHub, Telegram or your mail app opens with the report filled in, and you send it there.
 

@@ -1,5 +1,6 @@
 package com.wasimaster.wmkeyboard.core.tools
 
+import com.wasimaster.wmkeyboard.core.support.Site
 import com.wasimaster.wmkeyboard.core.netlog.NetSource
 import java.net.URLEncoder
 import kotlinx.serialization.json.Json
@@ -22,8 +23,8 @@ import kotlinx.serialization.json.jsonObject
  */
 object WmDocs {
 
-    /** The docs site. Same host as `DOCS_URL` in the app's About screen. */
-    const val BASE_URL = "https://wmkeyboard.pages.dev"
+    /** The docs site, the same host as `DOCS_URL` in the app's About screen ([Site]). Read per use. */
+    val BASE_URL: String get() = Site.url()
 
     /** One documentation section. */
     data class Hit(val title: String, val heading: String, val url: String, val text: String) {

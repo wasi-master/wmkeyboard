@@ -971,4 +971,4 @@ private const val MIN_SHARE = 0.03f
 private const val TICK_MS = 30_000L
 private const val PULSE_MS = 700
 private const val DAY_MS = 86_400_000L
-private const val DOCS_GOOGLE_PARTS = "$DOCS_URL/privacy/network/#google-components-and-what-they-report"
+private val DOCS_GOOGLE_PARTS: String get() = "$DOCS_URL/privacy/network/#google-components-and-what-they-report"

@@ -1,5 +1,6 @@
 package com.wasimaster.wmkeyboard.core.location
 
+import com.wasimaster.wmkeyboard.core.support.Site
 import androidx.annotation.StringRes
 import com.wasimaster.wmkeyboard.tools.R
 import java.net.URLEncoder
@@ -85,7 +86,7 @@ enum class MapLink(
      * never sees it, and a button for every map on the page. For a reader whose
      * maps app is unknown; WM Keyboard reads these back.
      */
-    CARD("card", "wmkeyboard.pages.dev"),
+    CARD("card", Site.DOMAIN),
     ;
 
     companion object {
@@ -264,8 +265,11 @@ object LocationFormatter {
         }
     }
 
-    /** The docs site's shared-place page. */
-    const val CARD_BASE = "https://wmkeyboard.pages.dev/place/"
+    /** The docs site's shared-place page, on today's host ([Site]). */
+    val CARD_BASE: String get() = "${Site.url()}/place/"
+
+    /** Whether [url] is a shared-place page on either host, so a card made before the host switch still reads back. */
+    fun isCard(url: String): Boolean = Site.HOSTS.any { url.startsWith("https://$it/place/", ignoreCase = true) }
     private const val CARD_LABEL_MAX = 80
 
     /**

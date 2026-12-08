@@ -1,5 +1,6 @@
 package com.wasimaster.wmkeyboard.core.tools
 
+import com.wasimaster.wmkeyboard.core.support.Site
 import android.content.Context
 import androidx.annotation.StringRes
 import com.wasimaster.wmkeyboard.config.BuildConfig
@@ -80,7 +81,7 @@ object ToolHttp {
      * shared address, [USER_AGENT] put a user's very first Wikipedia search
      * in the same bucket as every stranger's Chrome and got HTTP 429.
      */
-    val WIKIMEDIA_USER_AGENT = "WMKeyboard/${BuildConfig.VERSION_NAME} (https://wmkeyboard.pages.dev)"
+    val WIKIMEDIA_USER_AGENT: String get() = "WMKeyboard/${BuildConfig.VERSION_NAME} (${Site.url()})"
 
     /** Wikimedia's own domains: the encyclopedias, their sister sites, Commons and the upload/thumb hosts. */
     private val WIKIMEDIA_DOMAINS = setOf(

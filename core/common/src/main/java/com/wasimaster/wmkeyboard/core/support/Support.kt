@@ -25,8 +25,12 @@ import com.wasimaster.wmkeyboard.core.debug.DebugLog
  */
 object Support {
 
-    /** The maintainer's inbox, for reports and bugs. */
-    const val EMAIL = "arianmollik323@gmail.com"
+    /**
+     * The inbox for reports and bugs: contact@wmkeyboard.app, then the
+     * maintainer's own address once that domain may have lapsed
+     * ([Site.email]). Read per use.
+     */
+    val EMAIL: String get() = Site.email()
 
     const val SOURCE_URL = "https://github.com/wasi-master/WMKeyboard"
 

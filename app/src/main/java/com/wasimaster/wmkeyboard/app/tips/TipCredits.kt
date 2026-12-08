@@ -146,7 +146,7 @@ internal class TipCredits(context: Context) {
     }
 }
 
-private const val PLAY_TIP_URL = "$DOCS_URL/api/play-tip"
+private val PLAY_TIP_URL: String get() = "$DOCS_URL/api/play-tip"
 private const val PREFS = "tips"
 private const val KEY_NAME = "name"
 private const val KEY_ANONYMOUS = "anonymous"

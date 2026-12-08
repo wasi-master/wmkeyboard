@@ -1,6 +1,8 @@
 package com.wasimaster.wmkeyboard.core.location
 
+import com.wasimaster.wmkeyboard.core.support.Site
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -36,9 +38,9 @@ class LocationShareTest {
         assertEquals("https://osmand.net/map?pin=23.780600,90.419300#18/23.780600/90.419300", LocationFormatter.link(MapLink.OSMAND, dhaka, p))
         assertEquals("https://waze.com/ul?ll=23.780600%2C90.419300", LocationFormatter.link(MapLink.WAZE, dhaka, p))
         assertEquals("geo:23.780600,90.419300?q=23.780600,90.419300", LocationFormatter.link(MapLink.GEO, dhaka, p))
-        assertEquals("https://wmkeyboard.pages.dev/place/#23.780600,90.419300", LocationFormatter.link(MapLink.CARD, dhaka, p))
+        assertEquals("${Site.url()}/place/#23.780600,90.419300", LocationFormatter.link(MapLink.CARD, dhaka, p))
         assertEquals(
-            "https://wmkeyboard.pages.dev/place/#23.780600,90.419300;n=North%20End%20Coffee%2C%20Banani%3B%201",
+            "${Site.url()}/place/#23.780600,90.419300;n=North%20End%20Coffee%2C%20Banani%3B%201",
             LocationFormatter.link(MapLink.CARD, dhaka, p, label = "North End Coffee, Banani; 1"),
         )
     }
@@ -98,5 +100,14 @@ class LocationShareTest {
         assertEquals("350 m", LocationFormatter.distance(347.0))
         assertEquals("1.2 km", LocationFormatter.distance(1_234.0))
         assertEquals("84 km", LocationFormatter.distance(84_400.0))
+    }
+
+    @Test
+    fun cardsFromEitherHostReadBack() {
+        for (host in Site.HOSTS) {
+            val parsed = LocationParser.parseUrl("https://$host/place/#23.780600,90.419300;n=Banani")
+            assertNotNull(host, parsed)
+            assertEquals("Banani", parsed!!.second)
+        }
     }
 }

@@ -142,7 +142,7 @@ object LocationParser {
     /** A single map link or `geo:` URI, or null when it names no place this can read. */
     fun parseUrl(url: String): Triple<GeoPoint, String?, ParsedLocation.Kind>? {
         if (url.startsWith("geo:", ignoreCase = true)) return parseGeo(url)?.let { Triple(it.first, it.second, ParsedLocation.Kind.GEO_URI) }
-        if (url.startsWith(LocationFormatter.CARD_BASE, ignoreCase = true)) {
+        if (LocationFormatter.isCard(url)) {
             // Matched before decoding: the name is percent-encoded and may hold a comma.
             val match = CARD.find(url) ?: return null
             val point = match.pair() ?: return null

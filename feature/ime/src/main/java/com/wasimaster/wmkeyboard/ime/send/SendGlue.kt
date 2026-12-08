@@ -1,5 +1,6 @@
 package com.wasimaster.wmkeyboard.ime.send
 
+import com.wasimaster.wmkeyboard.core.support.Site
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -144,7 +145,7 @@ object SendShareAlias {
     const val INSTANCES_ROUTE = "send/instances"
 
     /** The documentation site, whose `/open/#` page hands a `wmkeyboard://` link to the app from a camera scan. */
-    const val DOCS_BASE = "https://wmkeyboard.pages.dev"
+    val DOCS_BASE: String get() = Site.url()
 
     private var lastWanted: Boolean? = null
 

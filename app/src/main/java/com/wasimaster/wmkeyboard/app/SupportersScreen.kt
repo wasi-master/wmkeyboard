@@ -99,7 +99,7 @@ import kotlin.math.sin
  * The list here is names only. Amounts and messages come back from the API
  * too, for the website's list, and are deliberately not parsed.
  */
-private const val SUPPORTERS_URL = "$DOCS_URL/api/supporters"
+private val SUPPORTERS_URL: String get() = "$DOCS_URL/api/supporters"
 private const val SUPPORTERS_ASSET = "supporters.json"
 
 internal data class Supporter(val name: String, val member: Boolean, val at: String)

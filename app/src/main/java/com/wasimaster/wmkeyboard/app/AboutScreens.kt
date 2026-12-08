@@ -91,6 +91,7 @@ import com.wasimaster.wmkeyboard.core.settings.TelegramFeedbackRoute
 import com.wasimaster.wmkeyboard.core.settings.SettingsRepository
 import com.wasimaster.wmkeyboard.core.settings.isTelevision
 import com.wasimaster.wmkeyboard.common.R as CommonR
+import com.wasimaster.wmkeyboard.core.support.Site
 import com.wasimaster.wmkeyboard.core.support.Support
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -110,7 +111,8 @@ import kotlinx.coroutines.withContext
  */
 
 internal const val SOURCE_URL = Support.SOURCE_URL
-internal const val DOCS_URL = "https://wmkeyboard.pages.dev"
+/** The docs site: wmkeyboard.app, then the Pages host once that may have lapsed ([Site]). Read per use. */
+internal val DOCS_URL: String get() = Site.url()
 /**
  * The privacy policy for *this* build, not for the project in general.
  *
@@ -124,7 +126,7 @@ internal const val DOCS_URL = "https://wmkeyboard.pages.dev"
  * made with wmkb.enableFdroid) rather than on where the APK came from: the
  * page is about what the binary can do.
  */
-private val PRIVACY_POLICY_URL = if (!com.wasimaster.wmkeyboard.config.BuildConfig.GOOGLE_SDKS) {
+private val PRIVACY_POLICY_URL: String get() = if (!com.wasimaster.wmkeyboard.config.BuildConfig.GOOGLE_SDKS) {
     "$DOCS_URL/privacy/policy-fdroid/"
 } else {
     "$DOCS_URL/privacy/policy/"
