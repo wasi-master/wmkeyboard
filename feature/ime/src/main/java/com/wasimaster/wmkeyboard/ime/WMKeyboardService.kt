@@ -48442,6 +48442,7 @@ open class WMKeyboardService : InputMethodService() {
         commitComposing(ic, autocorrect = false)
         lastGestureWord = null
         if (!redo && unCleanPastedLink(ic)) return
+        if (!redo && undoWholeCut(ic)) return
         val settings = _uiState.value.settings
         val code = if (redo && settings.redoUsesCtrlY) KeyEvent.KEYCODE_Y else KeyEvent.KEYCODE_Z
         var meta = KeyEvent.META_CTRL_ON or KeyEvent.META_CTRL_LEFT_ON
