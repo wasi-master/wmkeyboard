@@ -13,7 +13,7 @@ import org.junit.Test
 
 /**
  * Which theme the board asks for: the open panel's own, else its layout's;
- * with no panel open, the typing grid's (issues #61, #63, #196).
+ * with no panel open, the typing grid's (issues #61, #63, #196, #1742).
  */
 class ScreenThemeIdTest {
 
@@ -61,5 +61,20 @@ class ScreenThemeIdTest {
         assertEquals("letters_only", screenThemeId(state.copy(panel = PanelMode.NONE)))
         // The panel over it does not: it falls through to the settings' theme.
         assertNull(screenThemeId(state))
+    }
+
+    @Test
+    fun `a tool panel over the keys does not wear the letters layer's theme either`() {
+        // #1742: the calculator and the unit converter, opened from the
+        // toolbox, are no layouts, and took the letters layer's theme.
+        val layerThemed = LayoutSet(
+            Layouts.QWERTY.copy(themeId = "letters_only"), Layouts.SYMBOLS, Layouts.SYMBOLS_SHIFTED,
+        )
+        val base = KeyboardUiState(layouts = layerThemed)
+        assertNull(screenThemeId(base.copy(panel = PanelMode.CALCULATOR)))
+        assertNull(screenThemeId(base.copy(panel = PanelMode.UNIT_CONVERT)))
+        assertNull(screenThemeId(base.copy(panel = PanelMode.TOOLBOX)))
+        // A layout themed as a whole still themes them.
+        assertEquals("custom_layout", screenThemeId(KeyboardUiState(layouts = set, panel = PanelMode.CALCULATOR)))
     }
 }

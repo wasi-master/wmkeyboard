@@ -196,12 +196,20 @@ private fun List<List<Key>>.positionOf(action: KeyAction): Pair<Int, Int>? {
  * that layer's and stops at its edge (issue #196). That is the rule the
  * editor's panel tab previews with, and the keyboard has to agree with it.
  *
+ * A tool's panel that is no layout (the calculator, the unit converter, the
+ * toolbox and the rest) follows the same rule while it covers the keys: it
+ * is drawn in the layout's theme, not the letters layer's (#1742). Only with
+ * the typing rows still under it, which are the layer's, does the layer's
+ * theme stay.
+ *
  * [layout] is the typing grid when the caller already has it built; without
  * it the grid is built here.
  */
 internal fun screenThemeId(state: KeyboardUiState, layout: KeyboardLayout? = null): String? {
-    val panelKind = state.panel.layoutKind ?: return (layout ?: currentLayout(state)).themeId
-    return state.panelLayout(panelKind).grid.themeId ?: state.layouts.themeId
+    val panelKind = state.panel.layoutKind
+    if (panelKind != null) return state.panelLayout(panelKind).grid.themeId ?: state.layouts.themeId
+    if (state.panel != PanelMode.NONE && !keyRowsUnderPanel(state)) return state.layouts.themeId
+    return (layout ?: currentLayout(state)).themeId
 }
 
 /**
