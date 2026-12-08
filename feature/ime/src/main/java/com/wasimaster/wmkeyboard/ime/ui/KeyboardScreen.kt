@@ -5197,99 +5197,89 @@ private fun TopBar(
         // from it to the toolbox button was half the gap between the tools.
         val behavior = state.settings.toolbarBehavior
         val arrowInGrid = showToolbar && !toolsOwnRow && behavior.greedy && !behavior.scrollable
-        // In a right-to-left strip the arrow is drawn at the row's end, the
-        // left edge, when the toolbar it flips to stays left-to-right: the
-        // toolbar draws it at the left, so at the strip's start it jumped from
-        // one side of the screen to the other on every tap (#1737). A toolbar
-        // that mirrors for the script has it on the right, as the strip does.
-        val chevronAtEnd = !showToolbar && !toolsOwnRow && stripDirection == LayoutDirection.Rtl &&
-            !toolbarReadsRtl(state)
-        val chevron: @Composable RowScope.() -> Unit = {
-            AnimatedVisibility(
-                modifier = if (arrowInGrid) Modifier.weight(1f).fillMaxHeight() else Modifier,
-                // No tools to bring either where the toolbar is off and only the
-                // strip was put up (#413).
-                visible = !toolsColumn && !swipeInstead && (behavior.enabled || !stripForced) && when (placement) {
-                    // The row is always there; there is nothing for a chevron to do.
-                    ToolbarPlacement.ALWAYS_ROW -> false
-                    // The chevron *is* the way to that row, so it is always offered.
-                    ToolbarPlacement.ON_DEMAND_ROW -> true
-                    ToolbarPlacement.STRIP, ToolbarPlacement.ON_SWIPE -> !showToolbar ||
-                        (
-                            wantToolbar && state.panel == PanelMode.NONE &&
-                                (hasSuggestions || suggestionsFirst)
-                            )
+        AnimatedVisibility(
+            modifier = if (arrowInGrid) Modifier.weight(1f).fillMaxHeight() else Modifier,
+            // No tools to bring either where the toolbar is off and only the
+            // strip was put up (#413).
+            visible = !toolsColumn && !swipeInstead && (behavior.enabled || !stripForced) && when (placement) {
+                // The row is always there; there is nothing for a chevron to do.
+                ToolbarPlacement.ALWAYS_ROW -> false
+                // The chevron *is* the way to that row, so it is always offered.
+                ToolbarPlacement.ON_DEMAND_ROW -> true
+                ToolbarPlacement.STRIP, ToolbarPlacement.ON_SWIPE -> !showToolbar ||
+                    (
+                        wantToolbar && state.panel == PanelMode.NONE &&
+                            (hasSuggestions || suggestionsFirst)
+                        )
+            },
+            enter = fadeIn(tween(motionMs)),
+            exit = ExitTransition.None,
+        ) {
+            val chevronDesc = stringResource(
+                when {
+                    toolsOwnRow && toolsRowOpen -> R.string.ime_toolbar_hide_desc
+                    toolsOwnRow -> R.string.ime_toolbar_show_desc
+                    showToolbar -> R.string.ime_suggestions_show_desc
+                    else -> R.string.ime_toolbar_show_desc
                 },
-                enter = fadeIn(tween(motionMs)),
-                exit = ExitTransition.None,
-            ) {
-                val chevronDesc = stringResource(
+            )
+            if (!toolsOwnRow) {
+                // The shared strip's arrow is the Show tools icon slot, so a
+                // pick in Icons reaches it (Telegram 8802). Only the shipped
+                // chevron turns: an icon the user chose stays the way up they
+                // chose it.
+                //
+                // Drawn as a tool button, not a bare IconButton: the tools on
+                // either side of it wear the theme's button shape, fill, edge
+                // and icon colour, and the arrow alone was left without them
+                // (Telegram 10184, "remains naked"). Same size as the strip's
+                // own buttons.
+                val ownIcon = LocalIconSet.current.resolve(IconSlots.CHROME_SUGGESTIONS_EXPAND) != null
+                Box(
                     when {
-                        toolsOwnRow && toolsRowOpen -> R.string.ime_toolbar_hide_desc
-                        toolsOwnRow -> R.string.ime_toolbar_show_desc
-                        showToolbar -> R.string.ime_suggestions_show_desc
-                        else -> R.string.ime_toolbar_show_desc
+                        arrowInGrid -> Modifier.fillMaxSize()
+                        showToolbar -> Modifier.padding(horizontal = 3.dp)
+                        else -> Modifier.stripToolGap(behavior)
                     },
-                )
-                if (!toolsOwnRow) {
-                    // The shared strip's arrow is the Show tools icon slot, so a
-                    // pick in Icons reaches it (Telegram 8802). Only the shipped
-                    // chevron turns: an icon the user chose stays the way up they
-                    // chose it.
-                    //
-                    // Drawn as a tool button, not a bare IconButton: the tools on
-                    // either side of it wear the theme's button shape, fill, edge
-                    // and icon colour, and the arrow alone was left without them
-                    // (Telegram 10184, "remains naked"). Same size as the strip's
-                    // own buttons.
-                    val ownIcon = LocalIconSet.current.resolve(IconSlots.CHROME_SUGGESTIONS_EXPAND) != null
-                    Box(
-                        when {
-                            arrowInGrid -> Modifier.fillMaxSize()
-                            showToolbar -> Modifier.padding(horizontal = 3.dp)
-                            else -> Modifier.stripToolGap(behavior)
-                        },
-                        contentAlignment = Alignment.Center,
+                    contentAlignment = Alignment.Center,
+                ) {
+                    ToolCircle(
+                        slot = IconSlots.CHROME_SUGGESTIONS_EXPAND,
+                        description = chevronDesc,
+                        active = false,
+                        longPressLabel = chevronDesc,
+                        wide = true,
+                        widthDp = behavior.stripToolWidthDp.takeIf { behavior.stripOwnSize },
+                        iconSizeDp = behavior.stripIconSizeDp.takeIf { behavior.stripOwnSize },
+                        glyphTurn = if (ownIcon) null else ({ chevronTurn }),
                     ) {
-                        ToolCircle(
-                            slot = IconSlots.CHROME_SUGGESTIONS_EXPAND,
-                            description = chevronDesc,
-                            active = false,
-                            longPressLabel = chevronDesc,
-                            wide = true,
-                            widthDp = behavior.stripToolWidthDp.takeIf { behavior.stripOwnSize },
-                            iconSizeDp = behavior.stripIconSizeDp.takeIf { behavior.stripOwnSize },
-                            glyphTurn = if (ownIcon) null else ({ chevronTurn }),
-                        ) {
-                            feedback()
-                            toolbarOverride = !toolbarOverride
-                        }
+                        feedback()
+                        toolbarOverride = !toolbarOverride
                     }
-                } else {
-                    // A sideways chevron says "flip this row", which is what it
-                    // does on the shared strip. With a row of their own the tools
-                    // open above or below this one, so the chevron points that way
-                    // and turns to face back once the row is out.
-                    IconHint(chevronDesc) {
-                        IconButton(
-                            onClick = {
-                                feedback()
-                                onToolsRowToggle()
-                            },
-                            modifier = Modifier.size(36.dp),
-                        ) {
-                            Icon(
-                                if (toolsRowAbove) Icons.Outlined.KeyboardArrowUp else Icons.Outlined.KeyboardArrowDown,
-                                contentDescription = chevronDesc,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.graphicsLayer { rotationZ = chevronTurn },
-                            )
-                        }
+                }
+            } else {
+                // A sideways chevron says "flip this row", which is what it
+                // does on the shared strip. With a row of their own the tools
+                // open above or below this one, so the chevron points that way
+                // and turns to face back once the row is out.
+                IconHint(chevronDesc) {
+                    IconButton(
+                        onClick = {
+                            feedback()
+                            onToolsRowToggle()
+                        },
+                        modifier = Modifier.size(36.dp),
+                    ) {
+                        Icon(
+                            if (toolsRowAbove) Icons.Outlined.KeyboardArrowUp else Icons.Outlined.KeyboardArrowDown,
+                            contentDescription = chevronDesc,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.graphicsLayer { rotationZ = chevronTurn },
+                        )
                     }
                 }
             }
         }
-        if (!chevronAtEnd) chevron()
         if (showToolbar) {
             // A tool the strip also keeps (the emoji, by default) never joins
             // the dissolve on the way out: it is the icon that survives the swap,
@@ -5446,7 +5436,6 @@ private fun TopBar(
             }
         }
         StripMicChip(state, atEnd = true, onVoiceToggle, onVoiceAction)
-        if (chevronAtEnd) chevron()
     }
     }
     }
