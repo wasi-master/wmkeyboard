@@ -12147,6 +12147,7 @@ private fun DraggableTool(
     val holdHintNow by rememberUpdatedState(holdHint)
     val swipeUpHintNow by rememberUpdatedState(swipeUpHint)
     val swipeDownHintNow by rememberUpdatedState(swipeDownHint)
+    val settingsHint = stringResource(R.string.ime_tool_hint_settings)
     fun showHint(label: String?) {
         val previews = keyPreview ?: return
         if (label.isNullOrEmpty()) return
@@ -12248,6 +12249,11 @@ private fun DraggableTool(
                                 drag.cancel()
                                 drag.openSettings(tool)
                             }
+                        } else if (opensSettings) {
+                            // With the toolbox open the page waits for the lift
+                            // (#1562): name it now, as the toolbox grid does,
+                            // so the hold reads as held (#1760).
+                            showHint(settingsHint)
                         }
                     }
                     try {
@@ -15584,6 +15590,11 @@ private fun ToolboxGrid(
     val swipeFloatsNow by rememberUpdatedState(state.settings.toolbarBehavior.swipeUpFloats)
     val floatingNow by rememberUpdatedState(state.appletPanel?.let(::floatingToolFor))
     val gridScroll = rememberScrollState()
+    // A hold on a tool names what its lift opens (#1760), in a bubble over the
+    // cell on the keys' preview overlay, as a bound hold on the toolbar does.
+    val keyPreview = LocalKeyPreviewState.current
+    val hintToken = remember { Any() }
+    val settingsHint = stringResource(R.string.ime_tool_hint_settings)
     // No lazy state to scroll by index, so scroll by row: every cell reports
     // the same size, and the drag controller already collects it.
     ScrollFocusIntoView(focusedSlot) { index ->
@@ -15664,6 +15675,19 @@ private fun ToolboxGrid(
                                 tapTool(repeatTool)
                                 delay(holdRepeatMs)
                             }
+                        } else if (tool != null) {
+                            // The lift opens the settings page (#1760): say so
+                            // the moment the hold counts, or a hold that shows
+                            // nothing reads as one that does nothing. A folder's
+                            // hold opens the folder, which needs no name.
+                            keyPreview?.press(
+                                KeyPreview(
+                                    hintToken,
+                                    settingsHint,
+                                    gridOrigin + Offset(across * cell.width, row * cell.height),
+                                    IntSize(cell.width.toInt(), cell.height.toInt()),
+                                ),
+                            )
                         }
                     }
                     try {
