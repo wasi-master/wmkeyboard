@@ -12,7 +12,8 @@ package com.wasimaster.wmkeyboard.core.transliteration
  * করম).
  *
  * Letters not named in either case read as their lowercase key: `K` is ক, but
- * `T` and `t` differ.
+ * `T` and `t` differ. `Z` is always the য-ফলা, as on Avro, so `oZ` is অ্য where
+ * `oz` is অয (#1749).
  */
 object BornoPhonetic {
 
@@ -84,7 +85,7 @@ object BornoPhonetic {
     }
 
     /** The other keys a token can be; the rules in [parse] say what each writes. */
-    private val RULED = setOf("r", "rr", "y", "z", "w", "x", "ng", "./", "/")
+    private val RULED = setOf("r", "rr", "y", "z", "Z", "w", "x", "ng", "./", "/")
 
     /** The longest key any table holds. */
     private const val LONGEST_KEY = 4
@@ -215,8 +216,17 @@ object BornoPhonetic {
                         consonant("রর")
                     }
                 }
-                key == "y" || key == "z" -> {
+                key == "y" || key == "z" || key == "Z" -> {
                     when {
+                        // `Z` writes the য-ফলা wherever it is, as Avro's does: after
+                        // a vowel letter that is অ্য, the start of অ্যাপ (#1749).
+                        key == "Z" && (before != Before.CONSONANT || last == null) -> {
+                            out.append(HASANT).append('য')
+                            before = Before.CONSONANT
+                            last = AFTER_PHALA
+                            joined = false
+                            raPhala = false
+                        }
                         before != Before.CONSONANT || last == null -> consonant(if (key == "y") "য়" else "য")
                         // র‍্য: a written র keeps its shape in front of the য-ফলা.
                         last == 'র' && !raPhala -> {

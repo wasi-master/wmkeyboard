@@ -77,6 +77,15 @@ class BornoPhoneticTest {
     }
 
     @Test
+    fun `capital Z is the য-ফলা anywhere, as on Avro`() {
+        assertReads("অ্য", "oZ")
+        assertReads("অ্যাপ", "oZap")
+        assertReads("অয", "oz")
+        assertReads("ক্য", "kZ")
+        assertReads("র\u200D্য", "rZ")
+    }
+
+    @Test
     fun `n is the nasal of the row it joins`() {
         assertReads("অঙ্ক", "onk")
         assertReads("অঙ্খ", "onkh")
