@@ -621,7 +621,7 @@ What each request carries:
 
 - **Text to send**: the last 120 characters before the cursor by default, cut forward to a whole word. The slider goes from 40 to 500.
 - **Send only the last word**: sends that word and nothing else. Less goes out, and the suggestions get worse.
-- A short system prompt asking for a continuation in the same language, with no explanation and no quotes. Since 0.6.9 it also says your text is a message you're writing to someone else, so a question you're typing, such as "How are you", is carried on ("doing today?") and not answered for you. When you're still typing a word, an answer that starts a new sentence on a capital, as a reply would, isn't shown.
+- A short system prompt asking for a continuation in the same language, with no explanation and no quotes.
 
 No request is made at all in a password field, in a field that turns suggestions off, in [incognito](/privacy/incognito/), when no provider is set up, or while [Data saver](/privacy/data-saver/) holds cloud AI back. With an **On-device** model the text stays on the phone. A phone model answers one request at a time, so no new request starts while one is still running, or while the AI panel is using the model. The first request also has to load the model, which can take longer than the 1.5 seconds.
 
