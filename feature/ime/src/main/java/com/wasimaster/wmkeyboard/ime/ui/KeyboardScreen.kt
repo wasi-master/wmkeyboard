@@ -603,6 +603,7 @@ import com.wasimaster.wmkeyboard.core.tools.buildHintPlan
 import com.wasimaster.wmkeyboard.core.tools.resolveSymbolSets
 import com.wasimaster.wmkeyboard.core.tools.resolvedToolLetters
 import com.wasimaster.wmkeyboard.core.tools.suggestionSlotOrder
+import com.wasimaster.wmkeyboard.core.tools.centredSuggestionSlot
 import com.wasimaster.wmkeyboard.core.tools.GifItem
 import com.wasimaster.wmkeyboard.core.tools.GifSource
 import com.wasimaster.wmkeyboard.core.tools.symbolChipLabel
@@ -5196,89 +5197,99 @@ private fun TopBar(
         // from it to the toolbox button was half the gap between the tools.
         val behavior = state.settings.toolbarBehavior
         val arrowInGrid = showToolbar && !toolsOwnRow && behavior.greedy && !behavior.scrollable
-        AnimatedVisibility(
-            modifier = if (arrowInGrid) Modifier.weight(1f).fillMaxHeight() else Modifier,
-            // No tools to bring either where the toolbar is off and only the
-            // strip was put up (#413).
-            visible = !toolsColumn && !swipeInstead && (behavior.enabled || !stripForced) && when (placement) {
-                // The row is always there; there is nothing for a chevron to do.
-                ToolbarPlacement.ALWAYS_ROW -> false
-                // The chevron *is* the way to that row, so it is always offered.
-                ToolbarPlacement.ON_DEMAND_ROW -> true
-                ToolbarPlacement.STRIP, ToolbarPlacement.ON_SWIPE -> !showToolbar ||
-                    (
-                        wantToolbar && state.panel == PanelMode.NONE &&
-                            (hasSuggestions || suggestionsFirst)
-                        )
-            },
-            enter = fadeIn(tween(motionMs)),
-            exit = ExitTransition.None,
-        ) {
-            val chevronDesc = stringResource(
-                when {
-                    toolsOwnRow && toolsRowOpen -> R.string.ime_toolbar_hide_desc
-                    toolsOwnRow -> R.string.ime_toolbar_show_desc
-                    showToolbar -> R.string.ime_suggestions_show_desc
-                    else -> R.string.ime_toolbar_show_desc
+        // In a right-to-left strip the arrow is drawn at the row's end, the
+        // left edge, when the toolbar it flips to stays left-to-right: the
+        // toolbar draws it at the left, so at the strip's start it jumped from
+        // one side of the screen to the other on every tap (#1737). A toolbar
+        // that mirrors for the script has it on the right, as the strip does.
+        val chevronAtEnd = !showToolbar && !toolsOwnRow && stripDirection == LayoutDirection.Rtl &&
+            !toolbarReadsRtl(state)
+        val chevron: @Composable RowScope.() -> Unit = {
+            AnimatedVisibility(
+                modifier = if (arrowInGrid) Modifier.weight(1f).fillMaxHeight() else Modifier,
+                // No tools to bring either where the toolbar is off and only the
+                // strip was put up (#413).
+                visible = !toolsColumn && !swipeInstead && (behavior.enabled || !stripForced) && when (placement) {
+                    // The row is always there; there is nothing for a chevron to do.
+                    ToolbarPlacement.ALWAYS_ROW -> false
+                    // The chevron *is* the way to that row, so it is always offered.
+                    ToolbarPlacement.ON_DEMAND_ROW -> true
+                    ToolbarPlacement.STRIP, ToolbarPlacement.ON_SWIPE -> !showToolbar ||
+                        (
+                            wantToolbar && state.panel == PanelMode.NONE &&
+                                (hasSuggestions || suggestionsFirst)
+                            )
                 },
-            )
-            if (!toolsOwnRow) {
-                // The shared strip's arrow is the Show tools icon slot, so a
-                // pick in Icons reaches it (Telegram 8802). Only the shipped
-                // chevron turns: an icon the user chose stays the way up they
-                // chose it.
-                //
-                // Drawn as a tool button, not a bare IconButton: the tools on
-                // either side of it wear the theme's button shape, fill, edge
-                // and icon colour, and the arrow alone was left without them
-                // (Telegram 10184, "remains naked"). Same size as the strip's
-                // own buttons.
-                val ownIcon = LocalIconSet.current.resolve(IconSlots.CHROME_SUGGESTIONS_EXPAND) != null
-                Box(
+                enter = fadeIn(tween(motionMs)),
+                exit = ExitTransition.None,
+            ) {
+                val chevronDesc = stringResource(
                     when {
-                        arrowInGrid -> Modifier.fillMaxSize()
-                        showToolbar -> Modifier.padding(horizontal = 3.dp)
-                        else -> Modifier.stripToolGap(behavior)
+                        toolsOwnRow && toolsRowOpen -> R.string.ime_toolbar_hide_desc
+                        toolsOwnRow -> R.string.ime_toolbar_show_desc
+                        showToolbar -> R.string.ime_suggestions_show_desc
+                        else -> R.string.ime_toolbar_show_desc
                     },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    ToolCircle(
-                        slot = IconSlots.CHROME_SUGGESTIONS_EXPAND,
-                        description = chevronDesc,
-                        active = false,
-                        longPressLabel = chevronDesc,
-                        wide = true,
-                        widthDp = behavior.stripToolWidthDp.takeIf { behavior.stripOwnSize },
-                        iconSizeDp = behavior.stripIconSizeDp.takeIf { behavior.stripOwnSize },
-                        glyphTurn = if (ownIcon) null else ({ chevronTurn }),
-                    ) {
-                        feedback()
-                        toolbarOverride = !toolbarOverride
-                    }
-                }
-            } else {
-                // A sideways chevron says "flip this row", which is what it
-                // does on the shared strip. With a row of their own the tools
-                // open above or below this one, so the chevron points that way
-                // and turns to face back once the row is out.
-                IconHint(chevronDesc) {
-                    IconButton(
-                        onClick = {
-                            feedback()
-                            onToolsRowToggle()
+                )
+                if (!toolsOwnRow) {
+                    // The shared strip's arrow is the Show tools icon slot, so a
+                    // pick in Icons reaches it (Telegram 8802). Only the shipped
+                    // chevron turns: an icon the user chose stays the way up they
+                    // chose it.
+                    //
+                    // Drawn as a tool button, not a bare IconButton: the tools on
+                    // either side of it wear the theme's button shape, fill, edge
+                    // and icon colour, and the arrow alone was left without them
+                    // (Telegram 10184, "remains naked"). Same size as the strip's
+                    // own buttons.
+                    val ownIcon = LocalIconSet.current.resolve(IconSlots.CHROME_SUGGESTIONS_EXPAND) != null
+                    Box(
+                        when {
+                            arrowInGrid -> Modifier.fillMaxSize()
+                            showToolbar -> Modifier.padding(horizontal = 3.dp)
+                            else -> Modifier.stripToolGap(behavior)
                         },
-                        modifier = Modifier.size(36.dp),
+                        contentAlignment = Alignment.Center,
                     ) {
-                        Icon(
-                            if (toolsRowAbove) Icons.Outlined.KeyboardArrowUp else Icons.Outlined.KeyboardArrowDown,
-                            contentDescription = chevronDesc,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.graphicsLayer { rotationZ = chevronTurn },
-                        )
+                        ToolCircle(
+                            slot = IconSlots.CHROME_SUGGESTIONS_EXPAND,
+                            description = chevronDesc,
+                            active = false,
+                            longPressLabel = chevronDesc,
+                            wide = true,
+                            widthDp = behavior.stripToolWidthDp.takeIf { behavior.stripOwnSize },
+                            iconSizeDp = behavior.stripIconSizeDp.takeIf { behavior.stripOwnSize },
+                            glyphTurn = if (ownIcon) null else ({ chevronTurn }),
+                        ) {
+                            feedback()
+                            toolbarOverride = !toolbarOverride
+                        }
+                    }
+                } else {
+                    // A sideways chevron says "flip this row", which is what it
+                    // does on the shared strip. With a row of their own the tools
+                    // open above or below this one, so the chevron points that way
+                    // and turns to face back once the row is out.
+                    IconHint(chevronDesc) {
+                        IconButton(
+                            onClick = {
+                                feedback()
+                                onToolsRowToggle()
+                            },
+                            modifier = Modifier.size(36.dp),
+                        ) {
+                            Icon(
+                                if (toolsRowAbove) Icons.Outlined.KeyboardArrowUp else Icons.Outlined.KeyboardArrowDown,
+                                contentDescription = chevronDesc,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.graphicsLayer { rotationZ = chevronTurn },
+                            )
+                        }
                     }
                 }
             }
         }
+        if (!chevronAtEnd) chevron()
         if (showToolbar) {
             // A tool the strip also keeps (the emoji, by default) never joins
             // the dissolve on the way out: it is the icon that survives the swap,
@@ -5435,6 +5446,7 @@ private fun TopBar(
             }
         }
         StripMicChip(state, atEnd = true, onVoiceToggle, onVoiceAction)
+        if (chevronAtEnd) chevron()
     }
     }
     }
@@ -6654,9 +6666,12 @@ private fun RowScope.StripWords(
                 menuItems = state.settings.suggestionStrip.wordMenuItems,
                 overflow = state.settings.suggestionStrip.overflow,
                 fixedSlots = fixedStrip,
-                // With the chips at the far end the words start the strip, so its
-                // second slot is the words' own second.
-                primarySlot = if (rewriteAtEnd) minOf(1, wordSlots - 1) else (1 - leadSlots).coerceAtLeast(0),
+                // The strip's middle slot (#1755), counted on the whole strip,
+                // so a chip in the first slot leaves the best word where it
+                // was. With the chips at the far end the words start the strip.
+                primarySlot = centredSuggestionSlot(state.settings.suggestionStrip.slotCount)
+                    .let { middle -> if (rewriteAtEnd) middle else middle - leadSlots }
+                    .coerceIn(0, wordSlots - 1),
                 tinted = state.settings.suggestionStrip.tintedSlots,
             )
         }
@@ -7208,14 +7223,15 @@ internal fun RowScope.LatinSuggestionChips(
         // a fixed one shows what fits its slots.
         val ranked = if (scrollable) candidates else candidates.take(slots)
         // Gboard convention: the primary candidate sits in the middle slot with
-        // the runner-up on its left. The commit path still uses the engine's
-        // order — this is display-only.
+        // the runner-up on its left, the true middle of five or six too
+        // (#1755). The commit path still uses the engine's order — this is
+        // display-only.
         val centerPrimary = centerPrimaryEnabled && ranked.size >= 2
         // Slots held in place only while there is room for all of them.
         val fixed = fixedSlots && !scrollable && ranked.isNotEmpty() && slots == wanted
         val arranged: List<String?> = when {
             fixed -> fixedSlotOrder(ranked, slots, if (centerPrimaryEnabled) primarySlot else 0)
-            centerPrimary -> listOf(ranked[1], ranked[0]) + ranked.drop(2)
+            centerPrimary -> suggestionSlotOrder(ranked.size, centerPrimary = true, slots = slotCount).map { ranked[it] }
             else -> ranked
         }
         // The word as typed to the front when asked for (#970); the bold
@@ -7228,8 +7244,7 @@ internal fun RowScope.LatinSuggestionChips(
         }
         val primaryIndex = when {
             primaryWord != null -> shown.indexOf(primaryWord)
-            fixed || leadAt > 0 -> shown.indexOf(ranked.first())
-            centerPrimary -> 1
+            fixed || leadAt > 0 || centerPrimary -> shown.indexOf(ranked.first())
             else -> 0
         }
         // Scroll mode floors each word at the share it would have had among
@@ -30236,7 +30251,8 @@ internal fun functionKeysPressToolbar(state: KeyboardUiState): Boolean =
 /**
  * Which engine rank each suggestion slot is drawing, left to right.
  *
- * The centre-primary setting swaps the first two chips, so slot 0 shows rank 1.
+ * The centre-primary setting moves the best word to the middle slot, so slot 0
+ * shows rank 1 on a strip of three and rank 3 on one of five.
  * The badges count slots, not ranks — a strip labelled 2 1 3 is exactly the
  * puzzle the badges exist to remove — which means the key must resolve back to
  * the rank before it commits. Shared with the service so the badge and the
@@ -30248,7 +30264,7 @@ internal fun functionKeysPressToolbar(state: KeyboardUiState): Boolean =
 internal fun suggestionDisplayOrder(state: KeyboardUiState): List<Int> {
     val reorders = !state.composer.isConversion && !state.inlineEmoji &&
         state.settings.suggestionStrip.suggestionPrimaryCenter && !state.fixedPhoneticStrip()
-    val order = suggestionSlotOrder(state.suggestions.size, reorders)
+    val order = suggestionSlotOrder(state.suggestions.size, reorders, state.settings.suggestionStrip.slotCount)
     // The word as typed drawn first (#970): its slot moves to the front here
     // too, so its badge and its key stay the first.
     val typed = state.stripTyped?.takeIf {

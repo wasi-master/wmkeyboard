@@ -22,6 +22,12 @@ class FixedSlotOrderTest {
         assertEquals(listOf("a", "b"), fixedSlotOrder(listOf("a", "b", "c"), 2, 0))
     }
 
+    @Test fun fiveSlotsPutThePrimaryInTheTrueMiddle() {
+        // #1755: the strip's middle slot, the runner-up beside it, the rest outward.
+        assertEquals(listOf("d", "b", "a", "c", "e"), fixedSlotOrder(listOf("a", "b", "c", "d", "e"), 5, 2))
+        assertEquals(listOf(null, "b", "a", null, null), fixedSlotOrder(listOf("a", "b"), 5, 2))
+    }
+
     @Test fun leftAlignedWhenThePrimaryIsNotCentred() {
         assertEquals(listOf("a", "b", null), fixedSlotOrder(listOf("a", "b"), 3, 0))
     }

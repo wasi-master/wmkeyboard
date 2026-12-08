@@ -206,6 +206,33 @@ class HardwareHintsTest {
     }
 
     @Test
+    fun `the best word takes the true middle of a longer strip`() {
+        // #1755: the third of five, the runner-up (often the word as typed)
+        // right beside it on the left, the rest outward.
+        assertEquals(listOf(3, 1, 0, 2, 4), suggestionSlotOrder(5, centerPrimary = true))
+        // Six: the right of the two middle slots, so the pair shares the centre.
+        assertEquals(listOf(5, 3, 1, 0, 2, 4), suggestionSlotOrder(6, centerPrimary = true))
+        assertEquals(listOf(1, 0), suggestionSlotOrder(2, centerPrimary = true))
+        assertEquals(listOf(3, 1, 0, 2), suggestionSlotOrder(4, centerPrimary = true))
+    }
+
+    @Test
+    fun `only the slots the strip is set to are centred`() {
+        // Eight words on a scrolling strip of three: the first three as ever.
+        assertEquals(listOf(1, 0, 2, 3, 4, 5, 6, 7), suggestionSlotOrder(8, centerPrimary = true, slots = 3))
+        assertEquals(listOf(3, 1, 0, 2, 4, 5), suggestionSlotOrder(6, centerPrimary = true, slots = 5))
+    }
+
+    @Test
+    fun `the middle slot of each count`() {
+        assertEquals(0, centredSuggestionSlot(1))
+        assertEquals(1, centredSuggestionSlot(2))
+        assertEquals(1, centredSuggestionSlot(3))
+        assertEquals(2, centredSuggestionSlot(5))
+        assertEquals(3, centredSuggestionSlot(6))
+    }
+
+    @Test
     fun `a lone candidate has nothing to swap`() {
         assertEquals(listOf(0), suggestionSlotOrder(1, centerPrimary = true))
         assertEquals(emptyList<Int>(), suggestionSlotOrder(0, centerPrimary = true))

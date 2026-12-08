@@ -123,20 +123,43 @@ val ExtendedHintKeys: List<Char> = SymbolHintKeys + EmojiHintKeys
 val ToolbarHintDigits: List<Char> = "1234567890".toList()
 
 /**
+ * The slot of [slots] the best suggestion takes with the best word in the
+ * middle (#1755): the middle one of an odd count, and of an even count the
+ * right of the two middle slots, so that it and the runner-up on its left
+ * share the centre. The second of three, as it always was; the third of five
+ * rather than the second.
+ */
+fun centredSuggestionSlot(slots: Int): Int = (slots / 2).coerceAtLeast(0)
+
+/**
  * Which engine-ranked suggestion sits in each display slot, left to right.
  *
- * The strip has a setting that puts the top candidate in the *middle* with the
- * runner-up to its left, so the second-ranked word is drawn first. The badges
+ * The strip has a setting that puts the top candidate in the *middle*
+ * ([centredSuggestionSlot]) with the runner-up to its left, the third word
+ * to its right and the rest outward from there, alternately. The badges
  * count slots the way the eye reads them, 1 2 3 from the left, which means the
  * key has to know which rank it is really committing. Mirrors the reordering in
  * `LatinSuggestionChips`; the conversion strip never reorders, so it passes
  * [centerPrimary] false.
+ *
+ * Only the first [slots] words are centred, the count the strip is set to;
+ * words past them (a scrolling strip, slots added for short words) follow in
+ * rank order.
  */
-fun suggestionSlotOrder(count: Int, centerPrimary: Boolean): List<Int> {
+fun suggestionSlotOrder(count: Int, centerPrimary: Boolean, slots: Int = count): List<Int> {
     val order = List(count) { it }
-    // Fewer than two and there is nothing to swap; the strip's own guard.
-    if (!centerPrimary || count < 2) return order
-    return listOf(1, 0) + order.drop(2)
+    val n = minOf(count, slots)
+    // Fewer than two and there is nothing to move; the strip's own guard.
+    if (!centerPrimary || n < 2) return order
+    val placed = IntArray(n)
+    val p = centredSuggestionSlot(n)
+    var next = 0
+    placed[p] = next++
+    for (d in 1 until n) {
+        if (p - d >= 0) placed[p - d] = next++
+        if (p + d < n) placed[p + d] = next++
+    }
+    return placed.toList() + order.drop(n)
 }
 
 /**
