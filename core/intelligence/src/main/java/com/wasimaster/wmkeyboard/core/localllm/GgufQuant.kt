@@ -48,6 +48,11 @@ enum class GgufQuant(val tag: String, val fileType: Int, val npu: Boolean, @Stri
     TQ1_0("TQ1_0", 36, false, null),
     TQ2_0("TQ2_0", 37, false, null),
     MXFP4("MXFP4", 38, true, null),
+    NVFP4("NVFP4", 39, false, null),
+    Q1_0("Q1_0", 40, false, null),
+    // Ternary weights in two bits each, with the Hadamard rotation llama.cpp
+    // applies to the activations from b11556 (Bonsai 2, #1712).
+    Q2_0("Q2_0", 41, false, null),
     ;
 
     /** The suffix of a catalog id for a row of this format: `gemma3-1b-q8-0` (ids keep to `[a-z0-9.-]`). */

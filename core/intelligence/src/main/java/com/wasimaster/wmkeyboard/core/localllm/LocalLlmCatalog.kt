@@ -307,6 +307,30 @@ object LocalLlmCatalog {
             descriptionRes = R.string.core_intel_llm_model_phi4_mini_subtitle,
         ),
         LocalLlmModel(
+            // Liquid AI's LFM3 1.7B, converted by litert-community for
+            // LiteRT-LM 0.18.1 (#1712). The mixed int4 file with the
+            // 4,096-token cache: the one its card names for the CPU and for
+            // long thinking. It thinks by default, but in LiteRT-LM's thought
+            // channel, which the answer never carries, so not a reasoning
+            // row. Pinned like the GGUF rows: commit and SHA-256 from
+            // huggingface.co/api, 2026-12-08. The GGUF needs llama.cpp
+            // b11960, newer than the one built here, so only this file.
+            id = "lfm3-1.7b",
+            displayName = "LFM3 1.7B",
+            params = "1.7B",
+            repo = "litert-community/LFM3-1.7B-LiteRT",
+            revision = "4c387e3895080664c3408e480b8c82fcfa425394",
+            sha256 = "662dd1c3d844081ccfaaac8ee26daf477788f08aedbc7588d52465296064de64",
+            fileName = "LFM3-1.7B_mixed_int4_ekv4096.litertlm",
+            sizeBytes = 1_441_693_696L,
+            gated = false,
+            license = "LFM Open License 1.0",
+            format = ModelFormat.LITERTLM,
+            tier = ModelTier.UNTESTED,
+            minRamMb = 6144,
+            descriptionRes = R.string.core_intel_llm_model_lfm3_17b_subtitle,
+        ),
+        LocalLlmModel(
             id = "gemma3-1b",
             displayName = "Gemma 3 1B",
             params = "1B",
@@ -484,6 +508,38 @@ object LocalLlmCatalog {
             ),
             GgufQuant.Q4_K_M,
             Version(GgufQuant.Q8_0, "Qwen3VL-4B-Instruct-Q8_0.gguf", 4_280_406_144L, "054721f478bc5fa6beffb7f38eae575d45298f88cbb8d2f83ef675a727863eb1", minRamMb = 12288),
+        ).toTypedArray(),
+        *family(
+            LocalLlmModel(
+                // Prism ML's ternary Bonsai 2 (#1712): Qwen3.5 4B with every
+                // weight one of -1, 0 or +1, so a 4B model in a 1.2 GB file.
+                // Q2_0 is the one of its three packings upstream llama.cpp
+                // runs (b11556 on; PTQ1_0 and PQ2_0 need Prism's fork). Thinks
+                // first, with the think block opened by its template. Pinned
+                // 2026-12-08.
+                id = "gguf-bonsai2-4b",
+                displayName = "Bonsai 2 4B (GGUF)",
+                params = "4B",
+                repo = "prism-ml/Ternary-Bonsai-2-4B-gguf",
+                revision = "50ebba61be85e5be07e8083db468ace0fc1bac43",
+                fileName = "Ternary-Bonsai-2-4B-Q2_0.gguf",
+                sha256 = "64a5183b44921bdb5ac4a6f5f92007821d6ebe5c66997d3c147fd214ab9433d4",
+                sizeBytes = 1_212_103_520L,
+                gated = false,
+                license = "Apache-2.0",
+                format = ModelFormat.GGUF,
+                tier = ModelTier.UNTESTED,
+                minRamMb = 6144,
+                descriptionRes = R.string.core_intel_llm_model_gguf_bonsai2_4b_subtitle,
+                reasoning = true,
+                vision = true,
+                projector = ModelProjector(
+                    fileName = "Ternary-Bonsai-2-4B-mmproj-Q8_0.gguf",
+                    sha256 = "db939d5f9b7014137810205e91d05e5f54afd72b0b3af9d33bd7d82f7906a55d",
+                    sizeBytes = 366_894_624L,
+                ),
+            ),
+            GgufQuant.Q2_0,
         ).toTypedArray(),
         *family(
             LocalLlmModel(
