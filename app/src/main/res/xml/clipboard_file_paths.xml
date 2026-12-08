@@ -5,6 +5,10 @@
     <files-path name="doc_scans" path="docscan/" />
     <!-- The user's own sticker packs, committed straight from storage. -->
     <files-path name="sticker_packs" path="stickers/" />
+    <!-- Offline GIF packs: imported packs, the user's own GIFs and those made
+         from videos, committed straight from storage (#1745). Without it a
+         GIF file had no URI to send, and a tap did nothing. -->
+    <files-path name="gif_packs" path="gif_packs/" />
     <!-- Picture snippets, committed straight from storage. -->
     <files-path name="snippet_images" path="snippets/images/" />
     <!-- Files a paired computer sent over KDE Connect, below Android 10 where
