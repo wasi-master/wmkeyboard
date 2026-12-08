@@ -10,7 +10,7 @@ import androidx.activity.compose.setContent
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
@@ -48,8 +48,10 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -92,6 +94,7 @@ import com.wasimaster.wmkeyboard.core.clock.ClockPrefs
 import com.wasimaster.wmkeyboard.core.clock.ClockStore
 import com.wasimaster.wmkeyboard.core.clock.RingKind
 import com.wasimaster.wmkeyboard.core.clock.Ringing
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.TimeZone
@@ -256,6 +259,7 @@ private fun RingScreen(
                 Spacer(Modifier.height(20.dp))
                 SlideToDismiss(
                     label = stringResource(if (isTimer) R.string.clock_ring_slide_stop else R.string.clock_ring_slide_dismiss),
+                    ring = first,
                     onDismiss = onDismiss,
                 )
             }
@@ -425,9 +429,17 @@ private fun ringSnoozeStart(context: android.content.Context, data: ClockData): 
 /**
  * A track with a thumb that has to be dragged most of the way across. Let go
  * early and it springs back. TalkBack users get a plain click action on it.
+ *
+ * The thumb's place is written straight from the drag (#1736). It used to be
+ * an Animatable moved by one launched coroutine per drag step, and the last
+ * step's coroutine could run after the finger lifted: its snap cancelled the
+ * slide's closing animation, and [onDismiss] after it, so the thumb sat at the
+ * right end and the alarm kept ringing. Now the answer is given first and the
+ * look follows. [ring] keys the state: this activity is single-instance and is
+ * reused for the next ring, which has to start with the thumb on the left.
  */
 @Composable
-private fun SlideToDismiss(label: String, onDismiss: () -> Unit) {
+private fun SlideToDismiss(label: String, ring: Ringing, onDismiss: () -> Unit) {
     val haptic = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
     BoxWithConstraints(
@@ -444,33 +456,54 @@ private fun SlideToDismiss(label: String, onDismiss: () -> Unit) {
     ) {
         val thumb = 60.dp
         val maxPx = with(LocalDensity.current) { (maxWidth - thumb - 8.dp).toPx() }.coerceAtLeast(1f)
-        val offset = remember { Animatable(0f) }
+        var position by remember(ring) { mutableFloatStateOf(0f) }
+        var answered by remember(ring) { mutableStateOf(false) }
+        var settle by remember { mutableStateOf<Job?>(null) }
+        LaunchedEffect(answered) {
+            // Still on screen a moment after the answer: something kept the
+            // ring going, so the thumb comes back for another try rather than
+            // sitting at the end looking done.
+            if (answered) {
+                delay(RETRY_MS)
+                answered = false
+                position = 0f
+            }
+        }
         Text(
             label,
             color = Color.White.copy(alpha = 0.75f),
             modifier = Modifier
                 .align(Alignment.Center)
-                .alpha(1f - (offset.value / maxPx).coerceIn(0f, 1f)),
+                .alpha(1f - (position / maxPx).coerceIn(0f, 1f)),
         )
         Box(
             Modifier
                 .padding(4.dp)
-                .offset { IntOffset(offset.value.roundToInt(), 0) }
+                .offset { IntOffset(position.coerceIn(0f, maxPx).roundToInt(), 0) }
                 .size(thumb)
                 .clip(CircleShape)
                 .background(RingAccent)
                 .draggable(
+                    enabled = !answered,
                     orientation = Orientation.Horizontal,
                     state = rememberDraggableState { delta ->
-                        scope.launch { offset.snapTo((offset.value + delta).coerceIn(0f, maxPx)) }
+                        position = (position + delta).coerceIn(0f, maxPx)
                     },
+                    onDragStarted = { settle?.cancel() },
                     onDragStopped = {
-                        if (offset.value >= maxPx * DISMISS_FRACTION) {
+                        if (position >= maxPx * DISMISS_FRACTION) {
+                            answered = true
+                            position = maxPx
                             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                            offset.animateTo(maxPx)
                             onDismiss()
                         } else {
-                            offset.animateTo(0f, spring(dampingRatio = Spring.DampingRatioMediumBouncy))
+                            settle = scope.launch {
+                                animate(
+                                    initialValue = position,
+                                    targetValue = 0f,
+                                    animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
+                                ) { value, _ -> position = value }
+                            }
                         }
                     },
                 ),
@@ -490,3 +523,4 @@ private val SNOOZE_STEPS = listOf(5, 10, 15, 20, 25, 30, 40, 50, 60, 120)
 private const val MAX_EXTRA = 3
 private const val PULSE_MS = 2400
 private const val DISMISS_FRACTION = 0.85f
+private const val RETRY_MS = 1500L
