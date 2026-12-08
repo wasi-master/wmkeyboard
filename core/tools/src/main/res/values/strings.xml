@@ -66,6 +66,7 @@
     <string name="core_tools_ai_action_explain_label">Explain</string>
     <!-- Write more text that carries on from what is already in the field. -->
     <string name="core_tools_ai_action_continue_label">Continue</string>
+    <string name="core_tools_ai_action_emoji_label">Emoji</string>
 
     <!-- ================================================================== -->
     <!-- AI reply tool: the tone a drafted reply is written in. Renaming one -->

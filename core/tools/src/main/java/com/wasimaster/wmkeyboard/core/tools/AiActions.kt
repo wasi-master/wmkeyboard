@@ -155,6 +155,7 @@ object BuiltInAiActions {
     const val FIX_GRAMMAR_ID = "builtin_fix_grammar"
     const val EXPLAIN_ID = "builtin_explain"
     const val CONTINUE_ID = "builtin_continue"
+    const val EMOJI_ID = "builtin_emoji"
     const val CUSTOM_ID = "builtin_custom"
 
     /** Prefix for an id the user's own action gets. */
@@ -226,6 +227,14 @@ object BuiltInAiActions {
             insertMode = AiInsertMode.APPEND,
         ),
         AiActionSpec(
+            // Emoji in the text, as Cactus's emoji rewrite does (#1725).
+            id = EMOJI_ID,
+            name = "Emoji",
+            task = "add a few fitting emojis to the input text, each after the word or " +
+                "sentence it suits. Keep every word, the meaning and the language exactly " +
+                "as they are.",
+        ),
+        AiActionSpec(
             id = CUSTOM_ID,
             name = "Custom",
             askEachRun = true,
@@ -258,6 +267,7 @@ object BuiltInAiActions {
         spec.id == FIX_GRAMMAR_ID -> R.string.core_tools_ai_action_fix_grammar_label
         spec.id == EXPLAIN_ID -> R.string.core_tools_ai_action_explain_label
         spec.id == CONTINUE_ID -> R.string.core_tools_ai_action_continue_label
+        spec.id == EMOJI_ID -> R.string.core_tools_ai_action_emoji_label
         spec.id == CUSTOM_ID -> CommonR.string.common_custom
         else -> null
     }

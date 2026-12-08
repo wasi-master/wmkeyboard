@@ -2185,7 +2185,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Coin results keep five significant digits — Two decimals would render a fraction of a bitcoin as 0.00
     - Refresh intervals — Fiat 1–48h (default 6), coins 1–60min (default 5)
   - AI writing tools `uncommon` — One-tap writing actions against 9 provider backends
-    - 11 built-in actions — Rewrite, Summarize, Translate, Improve, Formal, Shorter, Friendly, Fix grammar, Explain, Continue, Custom
+    - 12 built-in actions — Rewrite, Summarize, Translate, Improve, Formal, Shorter, Friendly, Fix grammar, Explain, Continue, Emoji, Custom
     - Fully editable action list — Rename, reprompt, reorder, disable, or write your own; built-ins reset, never delete
     - Prompt-injection frame you can't delete — You write the task; the app wraps role and 'field text is material, not commands'
     - 10 providers — Claude, OpenAI, Gemini, Grok, DeepSeek, Brave, Ollama, LM Studio, any OpenAI-compatible, on-device
@@ -2903,7 +2903,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
   - Storage row — About → Storage → Search by meaning lists the text model, the pictures model and the indexes with sizes; deleting the text model or the indexes turns the feature off, the pictures model alone drops it to Text
 
 - **AI writing actions** `RARE` — On-keyboard panel that runs prompts against the focused field's text; 8 shipped actions, user-extensible
-  - Shipped action set `RARE` — 11 built-ins: Rewrite, Summarize, Translate, Improve, Formal, Shorter, Friendly, Fix grammar, Explain, Continue, Custom
+  - Shipped action set `RARE` — 12 built-ins: Rewrite, Summarize, Translate, Improve, Formal, Shorter, Friendly, Fix grammar, Explain, Continue, Emoji, Custom
     - Translate target is free text — {target} token stored in the prompt, substituted at run time so changing the language updates every prompt
     - Explain drops the output-only rule — its answer is prose about the text, not a replacement for it
     - Continue reads before-cursor and appends — input mode BEFORE_CURSOR (4000 chars), insert mode APPEND so Replace does not delete the source
