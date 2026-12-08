@@ -10188,7 +10188,9 @@ open class WMKeyboardService : InputMethodService() {
         // The box is the newer overlay window, so it would sit over the
         // floating button; the button goes back on top (Telegram 10316).
         if (floatingButtonDelegate.isInitialized()) floatingButton.bringToFront()
-        appletStarted(tool, panel, previous, fromKeyboard, carriedPlugin, onScreen = false)
+        // The one that had the keys stays up beside the new one.
+        val side = if (now.onScreen) emptyList() else (listOfNotNull(now.appletPanel) + now.side).filter { it != previous }
+        appletStarted(tool, panel, previous, fromKeyboard, carriedPlugin, onScreen = false, side = side)
     }
 
     /**
