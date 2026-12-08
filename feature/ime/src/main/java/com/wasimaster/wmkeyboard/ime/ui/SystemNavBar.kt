@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.res.Resources
 import android.os.Build
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.mandatorySystemGestures
 import androidx.compose.foundation.layout.tappableElement
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -18,6 +19,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import com.wasimaster.wmkeyboard.core.settings.KeyboardSettings
 import com.wasimaster.wmkeyboard.core.settings.bottomPaddingOr
+import kotlin.math.ceil
 
 /**
  * How the keyboard asks the window it lives in to colour the system
@@ -118,7 +120,14 @@ fun SystemNavigationBarColor(kb: KbTheme) {
 fun gestureBarAtBottom(): Boolean {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) return false
     val density = LocalDensity.current
-    if (navigationBarInsets().getBottom(density) == 0) return false
+    if (navigationBarInsets().getBottom(density) == 0) {
+        // A phone that hides the gesture line reports no navigation bar, but
+        // the strip where a swipe up goes home is still along the edge, and
+        // the system still draws its keyboard bar there.
+        val gestureZone = LocalImeNavigationBars.current?.gesturesBottom
+            ?: WindowInsets.mandatorySystemGestures.getBottom(density)
+        if (gestureZone == 0) return false
+    }
     val resources = LocalContext.current.resources
     // Switching the navigation mode swaps a framework overlay, which arrives
     // as a configuration change.
@@ -177,9 +186,18 @@ private fun imeDrawsImeNavBar(resources: Resources): Boolean? = runCatching {
  * The bottom padding [settings] asks for here, the automatic one while unset
  * (#343). The automatic 32dp over a gesture handle is there to clear the
  * system's keyboard bar, so once that bar is hidden it is the small one (#681).
+ *
+ * Never less than it takes to clear that bar where the window says how tall
+ * it is ([ImeNavigationBars.keyboardBar]): the padding is counted from the
+ * navigation bar's top, and on a phone that hides the gesture line that is
+ * the screen's bottom edge, under the bar's buttons.
  */
 @Composable
 fun bottomPaddingDp(settings: KeyboardSettings): Int {
-    val barHidden = LocalImeNavigationBars.current?.keyboardBarHidden == true
-    return settings.bottomPaddingOr(!barHidden && gestureBarAtBottom())
+    val bars = LocalImeNavigationBars.current
+    val barHidden = bars?.keyboardBarHidden == true
+    val padding = settings.bottomPaddingOr(!barHidden && gestureBarAtBottom())
+    val uncovered = (bars?.keyboardBar ?: 0) - (bars?.bottom ?: 0)
+    if (uncovered <= 0) return padding
+    return maxOf(padding, ceil(uncovered / LocalDensity.current.density).toInt())
 }

@@ -64,6 +64,19 @@ class ImeNavigationBars {
         private set
 
     /**
+     * How far up from the window's bottom edge the system's keyboard bar
+     * (hide chevron and switch button) reaches while it is drawn in this
+     * window, which Android 15 and later report as a visible caption bar, or
+     * 0 where it is not. Usually no taller than the navigation bar, but on a
+     * phone that hides the gesture line the navigation bar inset is zero
+     * while the bar is still drawn, and the bottom row sat under its buttons,
+     * which took the taps (Telegram report of 2026-12-07). The keys keep
+     * clear of it whatever the bottom padding (see [bottomPaddingDp]).
+     */
+    var keyboardBar by mutableIntStateOf(0)
+        private set
+
+    /**
      * Takes the navigation bar out of [insets].
      *
      * From Android 16 the system draws its keyboard bar inside the keyboard's
@@ -84,6 +97,7 @@ class ImeNavigationBars {
         keyboardBarHidden = captionBar > 0
         val gestures = compat.getInsets(WindowInsetsCompat.Type.mandatorySystemGestures()).bottom
         gesturesBottom = gestures
+        keyboardBar = compat.getInsets(WindowInsetsCompat.Type.captionBar()).bottom
         bottom = if (captionBar > 0) {
             maxOf(bars.bottom - captionBar, gestures).coerceAtMost(bars.bottom)
         } else {

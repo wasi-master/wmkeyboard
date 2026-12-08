@@ -300,6 +300,7 @@ internal class StableMeasureFrame(
     override fun dispatchApplyWindowInsets(insets: WindowInsets): WindowInsets {
         val bottomBefore = navigationBars?.bottom
         val barHiddenBefore = navigationBars?.keyboardBarHidden
+        val keyboardBarBefore = navigationBars?.keyboardBar
         navigationBars?.update(insets, this)
         logInsets(insets)
         // The bar under the keys came or went (#1360): the keyboard is a
@@ -309,7 +310,11 @@ internal class StableMeasureFrame(
         // touches draws none, so the board sat where it was over a band of
         // the app.
         if (navigationBars != null &&
-            (navigationBars.bottom != bottomBefore || navigationBars.keyboardBarHidden != barHiddenBefore)
+            (
+                navigationBars.bottom != bottomBefore ||
+                    navigationBars.keyboardBarHidden != barHiddenBefore ||
+                    navigationBars.keyboardBar != keyboardBarBefore
+                )
         ) {
             requestLayout()
             val idle = settleFrames == 0
