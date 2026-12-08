@@ -26,6 +26,14 @@
     <string name="tools_box_close_outside_title">Close floating boxes on a tap outside</string>
     <string name="tools_box_close_outside_subtitle">A tap anywhere else on the screen closes a tool\'s floating box</string>
     <string name="tools_box_close_outside_info">A tap anywhere outside a tool\'s floating box closes the box. With this off, a box stays open until you close it with its button. This setting is off by default.</string>
+    <!-- Row on the Tools screen: brings back the permission bars told "Don't ask again" in the tools (#1718). -->
+    <string name="tools_permission_bars_title">Show permission bars again</string>
+    <string name="tools_permission_bars_none">None hidden. A tool\'s Don\'t ask again under its Allow bar hides that bar</string>
+    <string name="tools_permission_bars_action">Show again</string>
+    <plurals name="tools_permission_bars_hidden">
+        <item quantity="one">%d bar hidden with Don\'t ask again</item>
+        <item quantity="other">%d bars hidden with Don\'t ask again</item>
+    </plurals>
     <string name="tools_box_gestures_title">Floating box gestures instead of buttons</string>
     <string name="tools_box_gestures_info">Hides the buttons of a floating box and uses throws in their place. Throw the box up to close it, down to move it into the keyboard, or to a side to tuck it away. A slow drag on its title bar still moves it. The grip in its bottom right corner resizes it, and so does pinching the box with two fingers. This setting is off by default.</string>
     <string name="tools_box_hold_to_move_title">Hold a floating box to move it</string>

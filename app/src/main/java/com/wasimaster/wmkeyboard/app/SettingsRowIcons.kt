@@ -1511,6 +1511,7 @@ internal object SettingsRowIcons {
         put(R.string.tools_split_panels_title) { Icons.Outlined.ViewAgenda }
         put(R.string.tools_gradient_icons_title) { Icons.Outlined.Gradient }
         put(R.string.tools_box_close_outside_title) { Icons.Outlined.PictureInPictureAlt }
+        put(R.string.tools_permission_bars_title) { Icons.Outlined.Restore }
 
         // ---- Tool pages: shared ----
         put(CommonR.string.common_enable) { Icons.Outlined.PowerSettingsNew }

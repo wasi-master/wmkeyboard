@@ -71,6 +71,8 @@
     <string name="ime_clock_full_screen_banner">A ringing alarm shows only as a notification on the lock screen.</string>
     <string name="ime_clock_notifications_banner">Notifications are off, so a ringing alarm has no Snooze or Dismiss button.</string>
     <string name="ime_clock_allow">Allow</string>
+    <!-- Under a tool's request for a permission (#1718): hides that request for good. -->
+    <string name="ime_permission_never_ask">Don\'t ask again</string>
     <string name="ime_clock_open_app">Open</string>
     <string name="ime_clock_no_alarms_title">No alarms on</string>
     <string name="ime_clock_no_alarms_body">Set one below, or tap a quick one.</string>

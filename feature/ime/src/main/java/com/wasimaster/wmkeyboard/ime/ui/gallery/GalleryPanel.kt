@@ -70,6 +70,7 @@ import com.wasimaster.wmkeyboard.core.settings.GalleryCaption
 import com.wasimaster.wmkeyboard.ime.FocusRegion
 import com.wasimaster.wmkeyboard.ime.KeyboardUiState
 import com.wasimaster.wmkeyboard.ime.PanelMode
+import com.wasimaster.wmkeyboard.ime.PermissionBars
 import com.wasimaster.wmkeyboard.ime.R
 import com.wasimaster.wmkeyboard.ime.gallery.GalleryAction
 import com.wasimaster.wmkeyboard.ime.gallery.GalleryCallbacks
@@ -83,10 +84,11 @@ import com.wasimaster.wmkeyboard.ime.ui.PanelFocusTarget
 import com.wasimaster.wmkeyboard.ime.ui.ToolPanelChip
 import com.wasimaster.wmkeyboard.ime.ui.cardShape
 import com.wasimaster.wmkeyboard.ime.ui.chipBorder
-import com.wasimaster.wmkeyboard.ime.ui.clock.Banner
+import com.wasimaster.wmkeyboard.ime.ui.clock.PermissionBanner
 import com.wasimaster.wmkeyboard.ime.ui.clock.EmptyState
 import com.wasimaster.wmkeyboard.ime.ui.clock.PillButton
 import com.wasimaster.wmkeyboard.ime.ui.clock.clockChip
+import com.wasimaster.wmkeyboard.ime.ui.clock.permissionBarQuiet
 import com.wasimaster.wmkeyboard.ime.ui.kit.PanelField
 import com.wasimaster.wmkeyboard.ime.ui.kit.PanelHeaderButton
 import com.wasimaster.wmkeyboard.ime.ui.kit.PanelHeaderChips
@@ -160,16 +162,21 @@ internal fun GalleryPanel(
                 NoAccess(act)
             } else {
                 Column(Modifier.fillMaxSize()) {
-                    if (ui.access == GalleryStore.Access.PARTIAL) {
+                    // Either can be told "Don't ask again" (#1718).
+                    if (ui.access == GalleryStore.Access.PARTIAL && !permissionBarQuiet(PermissionBars.GALLERY_PARTIAL)) {
                         Box(Modifier.padding(horizontal = 8.dp, vertical = 4.dp)) {
-                            Banner(
+                            PermissionBanner(
+                                id = PermissionBars.GALLERY_PARTIAL,
                                 text = stringResource(R.string.ime_gallery_partial_body),
                                 action = stringResource(R.string.ime_gallery_partial_action),
                             ) { act(GalleryAction.AskPermission) }
                         }
-                    } else if (ui.videosWithheld) {
+                    } else if (ui.access != GalleryStore.Access.PARTIAL && ui.videosWithheld &&
+                        !permissionBarQuiet(PermissionBars.GALLERY_VIDEOS)
+                    ) {
                         Box(Modifier.padding(horizontal = 8.dp, vertical = 4.dp)) {
-                            Banner(
+                            PermissionBanner(
+                                id = PermissionBars.GALLERY_VIDEOS,
                                 text = stringResource(R.string.ime_gallery_videos_body),
                                 action = stringResource(R.string.ime_gallery_videos_action),
                             ) { act(GalleryAction.AskPermission) }

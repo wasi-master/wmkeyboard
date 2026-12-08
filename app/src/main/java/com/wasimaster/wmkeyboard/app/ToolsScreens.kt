@@ -51,6 +51,7 @@ import com.wasimaster.wmkeyboard.common.R as CommonR
 import androidx.annotation.StringRes
 import com.wasimaster.wmkeyboard.R
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Shortcut
+import com.wasimaster.wmkeyboard.ime.PermissionBars
 import com.wasimaster.wmkeyboard.ime.R as ImeR
 import androidx.compose.ui.unit.dp
 import com.wasimaster.wmkeyboard.core.icons.IconSlots
@@ -610,6 +611,19 @@ internal fun ToolsSettings(
             info = stringResource(R.string.tools_file_manager_info),
         )
     }
+    // "Don't ask again" on a tool's permission bar (#1718) holds until here.
+    val context = LocalContext.current
+    val quietBars = PermissionBars.quiet(context).size
+    ActionRow(
+        title = R.string.tools_permission_bars_title,
+        subtitle = if (quietBars == 0) {
+            stringResource(R.string.tools_permission_bars_none)
+        } else {
+            pluralStringResource(R.plurals.tools_permission_bars_hidden, quietBars, quietBars)
+        },
+        action = stringResource(R.string.tools_permission_bars_action),
+        enabled = quietBars > 0,
+    ) { PermissionBars.reset(context) }
     // A tool's floating box over other apps (#1155) that goes at a tap
     // elsewhere, for a quick sum. Kept with the floating button's settings.
     ToggleSetting(

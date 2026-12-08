@@ -3465,6 +3465,7 @@ private fun SearchStrings.otherRows(): List<SettingsSearchEntry> {
         entry(R.string.tools_tool_height_title, R.string.tools_tool_height_subtitle, R.string.home_tools_title, "tools"),
         entry(R.string.tools_height_per_tool_title, R.string.tools_height_per_tool_subtitle, R.string.home_tools_title, "tools"),
         entry(R.string.tools_box_close_outside_title, R.string.tools_box_close_outside_subtitle, R.string.home_tools_title, "tools"),
+        entry(R.string.tools_permission_bars_title, R.string.tools_permission_bars_none, R.string.home_tools_title, "tools"),
         entry(R.string.tools_box_gestures_title, R.string.tools_box_gestures_subtitle, R.string.home_tools_title, "tools"),
         entry(R.string.tools_box_hide_title_title, R.string.tools_box_hide_title_subtitle, R.string.home_tools_title, "tools"),
         entry(R.string.tools_box_hide_frame_title, R.string.tools_box_hide_frame_subtitle, R.string.home_tools_title, "tools"),

@@ -40,6 +40,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalContext
 import com.wasimaster.wmkeyboard.app.ChannelFeatures
 import com.wasimaster.wmkeyboard.core.clock.Alarm
 import com.wasimaster.wmkeyboard.core.clock.AlarmMath
@@ -57,6 +58,7 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Label
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.SkipNext
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Vibration
 import com.wasimaster.wmkeyboard.ime.KeyboardUiState
+import com.wasimaster.wmkeyboard.ime.PermissionBars
 import com.wasimaster.wmkeyboard.ime.R
 import com.wasimaster.wmkeyboard.ime.clock.AlarmEdit
 import com.wasimaster.wmkeyboard.ime.clock.ClockAction
@@ -94,6 +96,7 @@ internal fun AlarmsTab(state: KeyboardUiState, ui: ClockUi, act: (ClockAction) -
     val alarms = ui.data.alarms
     val next = remember(alarms, now) { AlarmMath.nextOfAll(alarms, now) }
     var menuFor by remember { mutableStateOf<Long?>(null) }
+    val quiet = PermissionBars.quiet(LocalContext.current)
     Column(Modifier.fillMaxSize()) {
         if (alarms.isEmpty()) {
             EmptyState(
@@ -110,23 +113,31 @@ internal fun AlarmsTab(state: KeyboardUiState, ui: ClockUi, act: (ClockAction) -
                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                if (!ui.exactAllowed) {
+                // One grant at a time, the first missing that was not told
+                // "Don't ask again" (#1718).
+                if (!ui.exactAllowed && PermissionBars.CLOCK_EXACT !in quiet) {
                     item(key = "exact") {
-                        Banner(stringResource(R.string.ime_clock_exact_banner), stringResource(R.string.ime_clock_allow)) {
-                            act(ClockAction.AskExact)
-                        }
+                        PermissionBanner(
+                            PermissionBars.CLOCK_EXACT,
+                            stringResource(R.string.ime_clock_exact_banner),
+                            stringResource(R.string.ime_clock_allow),
+                        ) { act(ClockAction.AskExact) }
                     }
-                } else if (!ui.fullScreenAllowed) {
+                } else if (!ui.fullScreenAllowed && PermissionBars.CLOCK_FULL_SCREEN !in quiet) {
                     item(key = "full") {
-                        Banner(stringResource(R.string.ime_clock_full_screen_banner), stringResource(R.string.ime_clock_allow)) {
-                            act(ClockAction.AskFullScreen)
-                        }
+                        PermissionBanner(
+                            PermissionBars.CLOCK_FULL_SCREEN,
+                            stringResource(R.string.ime_clock_full_screen_banner),
+                            stringResource(R.string.ime_clock_allow),
+                        ) { act(ClockAction.AskFullScreen) }
                     }
-                } else if (!ui.notificationsAllowed) {
+                } else if (!ui.notificationsAllowed && PermissionBars.CLOCK_NOTIFICATIONS !in quiet) {
                     item(key = "notify") {
-                        Banner(stringResource(R.string.ime_clock_notifications_banner), stringResource(R.string.ime_clock_open_app)) {
-                            act(ClockAction.OpenApp)
-                        }
+                        PermissionBanner(
+                            PermissionBars.CLOCK_NOTIFICATIONS,
+                            stringResource(R.string.ime_clock_notifications_banner),
+                            stringResource(R.string.ime_clock_open_app),
+                        ) { act(ClockAction.OpenApp) }
                     }
                 }
                 // Alarms that share a label switch on and off together (#1732):

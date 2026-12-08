@@ -63,6 +63,7 @@ import com.wasimaster.wmkeyboard.core.theme.FrostSurface
 import com.wasimaster.wmkeyboard.ime.FocusRegion
 import com.wasimaster.wmkeyboard.ime.KeyboardUiState
 import com.wasimaster.wmkeyboard.ime.PanelMode
+import com.wasimaster.wmkeyboard.ime.PermissionBars
 import com.wasimaster.wmkeyboard.ime.R
 import com.wasimaster.wmkeyboard.ime.clock.ClockAction
 import com.wasimaster.wmkeyboard.ime.clock.ClockCallbacks
@@ -96,6 +97,7 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.IntOffset
 import com.wasimaster.wmkeyboard.ime.ui.LocalKeyPressFeedback
 import com.wasimaster.wmkeyboard.ime.ui.kit.LocalPanelHeader
@@ -575,9 +577,29 @@ internal fun RoundButton(
     }
 }
 
-/** A one-line notice with an action, for the grants an alarm wants. */
+/**
+ * A tool's request for a permission or grant as a [Banner] with a "Don't ask
+ * again" under its action (#1718). Once that is pressed the bar [id] (one of
+ * [PermissionBars]' ids) stays away, here and everywhere else it would show,
+ * until Settings > Tools brings the bars back.
+ */
 @Composable
-internal fun Banner(text: String, action: String, onAction: () -> Unit) {
+internal fun PermissionBanner(id: String, text: String, action: String, onAction: () -> Unit) {
+    val context = LocalContext.current
+    if (id in PermissionBars.quiet(context)) return
+    Banner(text, action, onNeverAsk = { PermissionBars.silence(context, id) }, onAction = onAction)
+}
+
+/** Whether the permission bar [id] was told not to ask again (#1718). */
+@Composable
+internal fun permissionBarQuiet(id: String): Boolean = id in PermissionBars.quiet(LocalContext.current)
+
+/**
+ * A one-line notice with an action, for the grants an alarm wants. With
+ * [onNeverAsk] it also offers "Don't ask again" under the action.
+ */
+@Composable
+internal fun Banner(text: String, action: String, onNeverAsk: (() -> Unit)? = null, onAction: () -> Unit) {
     val kb = LocalKbTheme.current
     val shape = kb.cardShape()
     Row(
@@ -600,7 +622,22 @@ internal fun Banner(text: String, action: String, onAction: () -> Unit) {
             overflow = TextOverflow.Ellipsis,
         )
         Spacer(Modifier.width(8.dp))
-        Text(action, color = kb.accent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+        if (onNeverAsk == null) {
+            Text(action, color = kb.accent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+        } else {
+            Column(horizontalAlignment = Alignment.End) {
+                Text(action, color = kb.accent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                Text(
+                    stringResource(R.string.ime_permission_never_ask),
+                    color = kb.secondaryText,
+                    fontSize = 10.sp,
+                    maxLines = 1,
+                    modifier = Modifier
+                        .clickable(onClick = onNeverAsk)
+                        .padding(top = 2.dp),
+                )
+            }
+        }
     }
 }
 

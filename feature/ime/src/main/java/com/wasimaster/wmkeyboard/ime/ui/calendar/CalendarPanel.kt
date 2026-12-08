@@ -116,6 +116,7 @@ import com.wasimaster.wmkeyboard.core.tools.weekStartDay
 import com.wasimaster.wmkeyboard.ime.FocusRegion
 import com.wasimaster.wmkeyboard.ime.KeyboardUiState
 import com.wasimaster.wmkeyboard.ime.PanelMode
+import com.wasimaster.wmkeyboard.ime.PermissionBars
 import com.wasimaster.wmkeyboard.ime.R
 import com.wasimaster.wmkeyboard.ime.calendar.CalendarAction
 import com.wasimaster.wmkeyboard.ime.calendar.CalendarCallbacks
@@ -144,8 +145,10 @@ import com.wasimaster.wmkeyboard.ime.ui.chipShape
 import com.wasimaster.wmkeyboard.ime.ui.clock.Banner
 import com.wasimaster.wmkeyboard.ime.ui.clock.EmptyState
 import com.wasimaster.wmkeyboard.ime.ui.clock.PillButton
+import com.wasimaster.wmkeyboard.ime.ui.clock.PermissionBanner
 import com.wasimaster.wmkeyboard.ime.ui.clock.RoundButton
 import com.wasimaster.wmkeyboard.ime.ui.clock.clockChip
+import com.wasimaster.wmkeyboard.ime.ui.clock.permissionBarQuiet
 import com.wasimaster.wmkeyboard.ime.ui.focusRing
 import com.wasimaster.wmkeyboard.ime.ui.frostGlass
 import com.wasimaster.wmkeyboard.ime.ui.kit.ActionBar
@@ -1041,10 +1044,16 @@ private fun DayCards(ui: CalendarUi, animate: Boolean, act: (CalendarAction) -> 
     val holidays = ui.holidaysOn(ui.selected)
     Box(modifier.height(CARD_ROW_HEIGHT), contentAlignment = Alignment.CenterStart) {
         if (!ui.canRead) {
+            // "Don't ask again" (#1718) leaves the holidays and nothing else.
+            val quiet = permissionBarQuiet(PermissionBars.CALENDAR_READ)
             if (holidays.isEmpty()) {
-                Banner(stringResource(R.string.ime_calendar_permission_info), stringResource(R.string.ime_calendar_allow_action)) {
-                    act(CalendarAction.AskRead)
-                }
+                PermissionBanner(
+                    PermissionBars.CALENDAR_READ,
+                    stringResource(R.string.ime_calendar_permission_info),
+                    stringResource(R.string.ime_calendar_allow_action),
+                ) { act(CalendarAction.AskRead) }
+            } else if (quiet) {
+                HolidayCard(holidays, Modifier.width(CARD_WIDTH).height(CARD_HEIGHT))
             } else {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     HolidayCard(holidays, Modifier.weight(1f).height(CARD_HEIGHT))
@@ -1467,6 +1476,7 @@ private fun AgendaFace(state: KeyboardUiState, ui: CalendarUi, animate: Boolean,
             .fillMaxSize()
             .calendarSwipe { act(CalendarAction.Month(it)) },
     ) {
+        val readQuiet = permissionBarQuiet(PermissionBars.CALENDAR_READ)
         when {
             !ui.canRead && days.isEmpty() -> EmptyState(
                 Icons.Outlined.Event,
@@ -1490,9 +1500,10 @@ private fun AgendaFace(state: KeyboardUiState, ui: CalendarUi, animate: Boolean,
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(start = 4.dp, end = 10.dp, top = 2.dp, bottom = 44.dp),
             ) {
-                if (!ui.canRead) {
+                if (!ui.canRead && !readQuiet) {
                     item {
-                        Banner(
+                        PermissionBanner(
+                            PermissionBars.CALENDAR_READ,
                             stringResource(R.string.ime_calendar_permission_info),
                             stringResource(R.string.ime_calendar_allow_action),
                         ) { act(CalendarAction.AskRead) }

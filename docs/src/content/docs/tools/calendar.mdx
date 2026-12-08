@@ -186,6 +186,8 @@ The keyboard asks for calendar access in two steps, and never at install or firs
 
 An on-screen keyboard service can't request runtime permissions directly. So each of these opens an invisible trampoline activity that shows a short explanation of what the access is for, then the system permission dialog, then closes itself the instant you answer. The [camera tool](/tools/camera/) uses the same pattern for its own permission. If you revoke calendar access in system Settings and come back to the keyboard, the panel notices as soon as it regains focus and drops back to the Allow prompt.
 
+Rather not give calendar access? Press **Don't ask again** under **Allow** and the prompt stays away in Month and Agenda; holidays still show. **Settings › Tools › Show permission bars again** brings it back, the same row as for the other tools' permission bars.
+
 Guest suggestions ask for contacts access the same way, from the **Suggest from contacts** link under the guest box. The tool reads names and addresses only while that box is open and keeps nothing afterwards.
 
 The tool writes only what you save, change or delete yourself. Nothing is changed in the background.
