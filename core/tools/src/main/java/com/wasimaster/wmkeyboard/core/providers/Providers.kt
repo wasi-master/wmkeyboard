@@ -570,7 +570,8 @@ object ProviderTypes {
     val SEARXNG = ProviderType(
         "searxng", setOf(ProviderTool.SEARCH),
         R.string.core_tools_provider_searxng, R.string.core_tools_provider_searxng_desc,
-        CredentialSpec(url = Need.REQUIRED), multiInstance = true, freeSoftware = true, selfHosted = true,
+        // The key is for an instance behind a login: user:password, or a proxy's token.
+        CredentialSpec(url = Need.REQUIRED, key = Need.OPTIONAL), multiInstance = true, freeSoftware = true, selfHosted = true,
     )
     val TAVILY = ProviderType(
         "tavily", setOf(ProviderTool.SEARCH),

@@ -488,11 +488,12 @@ private fun KlipyMemesSettings(repository: SettingsRepository, settings: LiveSet
 private fun SearxSettings(repository: SettingsRepository, settings: LiveSettings, row: ResolvedProvider?) {
     val scope = rememberCoroutineScope()
     val instance = row?.url.orEmpty()
-    val listed by produceState<List<String>?>(null, instance) {
+    val key = row?.apiKey.orEmpty()
+    val listed by produceState<List<String>?>(null, instance, key) {
         value = if (instance.isBlank()) {
             null
         } else {
-            withContext(Dispatchers.IO) { runCatching { SearxClient.categories(instance) }.getOrNull() }
+            withContext(Dispatchers.IO) { runCatching { SearxClient.categories(instance, key) }.getOrNull() }
                 ?.takeIf { it.isNotEmpty() }
         }
     }

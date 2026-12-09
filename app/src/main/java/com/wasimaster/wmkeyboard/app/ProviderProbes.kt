@@ -193,7 +193,7 @@ internal object ProviderProbes {
                 }
             }
             ProviderTypes.SEARXNG.id -> {
-                { SearxClient.webSearch(PROBE_WORD, credential.url, 1, true) }
+                { SearxClient.webSearch(PROBE_WORD, credential.url, 1, true, key = key) }
             }
             ProviderTypes.TAVILY.id -> {
                 { TavilySearchClient.webSearch(PROBE_WORD, key, 1, true) }

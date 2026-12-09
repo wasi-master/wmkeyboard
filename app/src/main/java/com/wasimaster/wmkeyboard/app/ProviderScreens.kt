@@ -1298,6 +1298,7 @@ internal fun ProviderEditorSheet(
                         when {
                             type === ProviderTypes.LANGUAGETOOL -> R.string.providers_field_key_languagetool_hint
                             type === ProviderTypes.AUTOMATIC1111 -> R.string.providers_field_key_automatic1111_hint
+                            type === ProviderTypes.SEARXNG -> R.string.providers_field_key_searxng_hint
                             type.keyFrom != null && !another -> R.string.providers_field_key_borrowed_hint
                             another -> R.string.providers_field_key_another_hint
                             type.hasBuiltInKey -> R.string.providers_field_key_builtin_hint
