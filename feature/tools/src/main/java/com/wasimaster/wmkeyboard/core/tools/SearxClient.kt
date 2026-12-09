@@ -46,17 +46,19 @@ object SearxClient {
         source: NetSource = NetSource.WEB_SEARCH,
         page: Int = 0,
         category: String = GENERAL,
+        key: String = "",
     ): WebSearchPage {
-        val body = get(searchUrl(instance, query, categories = category, safe = safe, page = page), source)
+        val body = get(searchUrl(instance, query, categories = category, safe = safe, page = page), source, key)
         return WebSearchPage(parseWeb(body).take(count.coerceIn(1, 50)), parseAnswer(body))
     }
 
     /**
      * The categories [instance] searches in (#934), from its `/config`, in its
      * own order. Blocking; call on an IO dispatcher. Throws on failure.
+     * [key] as for [authHeaders].
      */
-    fun categories(instance: String): List<String> =
-        parseCategories(get(configUrl(instance), NetSource.WEB_SEARCH))
+    fun categories(instance: String, key: String = ""): List<String> =
+        parseCategories(get(configUrl(instance), NetSource.WEB_SEARCH, key))
 
     /**
      * The `/config` endpoint beside [searchBase]'s `/search`. It answers JSON
@@ -106,8 +108,8 @@ object SearxClient {
     }
 
     /** Blocking; call on an IO dispatcher. Throws on failure. [page] counts from 0. */
-    fun imageSearch(query: String, instance: String, count: Int, safe: Boolean, page: Int = 0): List<ImageResult> =
-        parseImages(get(searchUrl(instance, query, categories = IMAGES, safe = safe, page = page), NetSource.IMAGE_SEARCH))
+    fun imageSearch(query: String, instance: String, count: Int, safe: Boolean, page: Int = 0, key: String = ""): List<ImageResult> =
+        parseImages(get(searchUrl(instance, query, categories = IMAGES, safe = safe, page = page), NetSource.IMAGE_SEARCH, key))
             .take(count.coerceIn(1, 50))
 
     /**
@@ -124,9 +126,9 @@ object SearxClient {
      * (Anubis and the like) in front of the instance. Parsing it would only
      * surface a JSON error with the page's first bytes in it (#592).
      */
-    private fun get(url: String, source: NetSource): String {
+    private fun get(url: String, source: NetSource, key: String): String {
         val body = try {
-            ToolHttp.get(url, headers = requestHeaders(), source = source, route = NetLog.pathOf(url))
+            ToolHttp.get(url, headers = requestHeaders() + authHeaders(key), source = source, route = NetLog.pathOf(url))
         } catch (e: ToolHttpException) {
             when (e.status) {
                 HTTP_FORBIDDEN -> throw ToolHttpException(R.string.ftools_search_error_json_disabled)
@@ -139,6 +141,42 @@ object SearxClient {
     }
 
     internal fun isWebPage(body: String): Boolean = body.trimStart().startsWith('<')
+
+    /**
+     * The optional credential for an instance behind a login: SearXNG has no
+     * accounts of its own, so a private instance is usually closed off by the
+     * reverse proxy in front of it (Traefik, Caddy, nginx). `user:password` is
+     * HTTP basic auth, which all of them offer; anything else is sent as a
+     * bearer token, for a proxy that checks one. Blank sends nothing, as
+     * before. Same reading as the AUTOMATIC1111 key.
+     */
+    internal fun authHeaders(key: String): Map<String, String> {
+        val k = key.trim()
+        return when {
+            k.isEmpty() -> emptyMap()
+            ':' in k -> mapOf("Authorization" to "Basic " + base64(k.toByteArray(Charsets.UTF_8)))
+            else -> mapOf("Authorization" to "Bearer $k")
+        }
+    }
+
+    private const val BASE64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+
+    /** Standard padded base64, written out because the JDK's encoder needs Android 8 and the keyboard runs on 7. */
+    internal fun base64(bytes: ByteArray): String {
+        val out = StringBuilder((bytes.size + 2) / 3 * 4)
+        var i = 0
+        while (i < bytes.size) {
+            val b0 = bytes[i].toInt() and 0xFF
+            val b1 = if (i + 1 < bytes.size) bytes[i + 1].toInt() and 0xFF else 0
+            val b2 = if (i + 2 < bytes.size) bytes[i + 2].toInt() and 0xFF else 0
+            val n = (b0 shl 16) or (b1 shl 8) or b2
+            out.append(BASE64[n shr 18 and 63]).append(BASE64[n shr 12 and 63])
+            out.append(if (i + 1 < bytes.size) BASE64[n shr 6 and 63] else '=')
+            out.append(if (i + 2 < bytes.size) BASE64[n and 63] else '=')
+            i += 3
+        }
+        return out.toString()
+    }
 
     /**
      * The headers a browser sends, which is what SearXNG's limiter (on by
