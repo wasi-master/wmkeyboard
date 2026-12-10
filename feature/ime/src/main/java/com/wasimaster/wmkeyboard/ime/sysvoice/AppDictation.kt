@@ -359,6 +359,8 @@ class AppDictation(
         val maxSeconds = when {
             parakeet != null -> ParakeetEngine.maxClipSeconds(filesDir, parakeet)
             (voice as? Local.Whisper)?.model?.ggml == true || live != null -> WhisperCppPlan.MAX_CLIP_SECONDS
+            // The server or Gemini: no 30-second window of its own.
+            voice == null -> WhisperCppPlan.MAX_CLIP_SECONDS
             else -> WhisperMel.CHUNK_SECONDS
         }
         val denoise = settings.whisper.denoise

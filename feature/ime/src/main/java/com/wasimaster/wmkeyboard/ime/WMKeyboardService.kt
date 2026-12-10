@@ -46065,7 +46065,8 @@ open class WMKeyboardService : InputMethodService() {
     /**
      * Records audio for offline Whisper. Unlike the streaming system recognizer,
      * Whisper transcribes a whole clip, so nothing commits until recording stops
-     * (a mic tap, or the 30-second window filling). The pulse ring follows the
+     * (a mic tap, or the clip's window filling: 30 seconds for a LiteRT graph,
+     * Moonshine or Whistle, longer for the rest). The pulse ring follows the
      * mic level while recording.
      *
      * A null [model] records the clip for the transcription server instead:
@@ -46087,6 +46088,9 @@ open class WMKeyboardService : InputMethodService() {
             // reads no more than 50 seconds, unless Ultra's head cuts it (#1173).
             parakeet != null -> ParakeetEngine.maxClipSeconds(filesDir, parakeet)
             cpp -> WhisperCppPlan.MAX_CLIP_SECONDS
+            // A transcription server or Gemini has no 30-second window of its
+            // own: it gets whisper.cpp's two minutes, not the LiteRT graph's.
+            model == null -> WhisperCppPlan.MAX_CLIP_SECONDS
             else -> WhisperMel.CHUNK_SECONDS
         }
         // A clip that ends by itself leaves the microphone open for the next
@@ -46157,7 +46161,7 @@ open class WMKeyboardService : InputMethodService() {
             }
         }
         // The window filled (50 s for Parakeet, 30 for a LiteRT Whisper
-        // graph, 120 for whisper.cpp) while the user was still talking: the
+        // graph, 120 for whisper.cpp and a server) while the user was still talking: the
         // session carries on into the next clip as a key on the rail would
         // have it, and the microphone, carried over, misses nothing between
         // the two. Only a pause, with "Keep listening" off, or a stop ends it.

@@ -120,7 +120,7 @@ This is everything the keyboard sends and expects, so you can build or proxy a s
 
 | Part | Sent | Contents |
 |---|---|---|
-| `file` | always | the clip, up to 30 seconds, as `speech.ogg`, `audio/ogg`: Opus in Ogg, 16 kHz mono at about 20 kbit/s (about 75 KB for 30 seconds). As `speech.wav`, `audio/wav` (16-bit PCM, 16 kHz, mono, under 1 MB) instead while the compression library is not on the phone, to an address ending in `/inference`, and to a server that could not read the Opus file |
+| `file` | always | the clip, up to two minutes (since 0.6.9), as `speech.ogg`, `audio/ogg`: Opus in Ogg, 16 kHz mono at about 20 kbit/s (about 75 KB for 30 seconds). As `speech.wav`, `audio/wav` (16-bit PCM, 16 kHz, mono, under 4 MB) instead while the compression library is not on the phone, to an address ending in `/inference`, and to a server that could not read the Opus file |
 | `model` | when **Model** is filled in | the text of the field |
 | `language` | when **Send the keyboard language** is on and Whisper knows the language | an ISO-639-1 code such as `en`, `bn` or `de` |
 | `prompt` | when there are words to listen for, or **Prompt** is filled in | your words to listen for, then the text of **Prompt**. See [Words and the prompt](#words-and-the-prompt) |
