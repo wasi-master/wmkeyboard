@@ -419,6 +419,7 @@ android {
 
     buildTypes {
         debug {
+            applicationIdSuffix = ".tapolab"
             ndk {
                 if (!splitApks) abiFilters += setOf("arm64-v8a")
             }

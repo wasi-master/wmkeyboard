@@ -424,7 +424,7 @@ internal class PluginKeyboardServices(
 
     /**
      * One request, redirects followed by hand so each new host is checked
-     * against the plugin's list again. No cookies, the keyboard's own user
+     * against the plugin's list again. No plugin-supplied cookies, the keyboard's own user
      * agent, 1 MB at most, and a row in Network activity for each hop.
      */
     private fun http(call: PluginCall): JsonElement {
@@ -437,7 +437,7 @@ internal class PluginKeyboardServices(
             .filterKeys { it.lowercase() !in FORBIDDEN_HEADERS }
         val body = body(call)
         var currentMethod = method
-        repeat(MAX_REDIRECTS + 1) {
+        repeat(MAX_REDIRECTS + 1) { hop ->
             PluginHost.requestTarget(call.plugin, url)
             val net = NetLog.call(NetSource.PLUGINS, currentMethod, url, route = "/" + call.plugin.id, background = call.surface == "action")
             val connection = (URL(url).openConnection() as HttpURLConnection)
@@ -452,6 +452,9 @@ internal class PluginKeyboardServices(
                 // ask each app to say who it is and how to contact it.
                 connection.setRequestProperty("User-Agent", "$USER_AGENT ${call.plugin.id}/${call.plugin.version} ($CONTACT)")
                 for ((k, v) in headers) connection.setRequestProperty(k, v)
+                // Only an approved local KLAP POST, never a redirect or an arbitrary Cookie header.
+                val lamp = call.lampSession?.takeIf { currentMethod == "POST" && url == call.string("url") && hop == 0 }
+                lamp?.begin(url)?.let { connection.setRequestProperty("Cookie", it) }
                 if (body != null && currentMethod !in setOf("GET", "DELETE")) {
                     connection.doOutput = true
                     // The plugin's own type wins: a multipart form, a picture, XML.
@@ -462,8 +465,17 @@ internal class PluginKeyboardServices(
                     net.sent(body.first.size.toLong())
                 }
                 val status = connection.responseCode
+                if (status == 200 && lamp != null) {
+                    lamp.accept(url, connection.headerFields.entries
+                        .filter { it.key?.equals("Set-Cookie", ignoreCase = true) == true }
+                        .flatMap { it.value.orEmpty() })
+                }
                 val location = connection.getHeaderField("Location")
                 if (status in 300..399 && location != null) {
+                    if (lamp != null) {
+                        net.end()
+                        throw PluginCallException("ConnectionError", "lamp requests cannot redirect")
+                    }
                     url = URL(URL(url), location).toString()
                     if (status == 303 || ((status == 301 || status == 302) && currentMethod == "POST")) currentMethod = "GET"
                     net.end()
@@ -480,7 +492,9 @@ internal class PluginKeyboardServices(
                     put(
                         "headers",
                         buildJsonObject {
-                            for ((k, v) in connection.headerFields) if (k != null && v.isNotEmpty()) put(k, v.joinToString(", "))
+                            for ((k, v) in connection.headerFields) if (k != null && v.isNotEmpty() &&
+                                (lamp == null || !k.equals("Set-Cookie", ignoreCase = true))) put(k, v.joinToString(", "))
+                            if (lamp != null) put("X-WM-Klap", "1")
                         },
                     )
                     put("text", if (binary) "" else bytes.decodeToString())

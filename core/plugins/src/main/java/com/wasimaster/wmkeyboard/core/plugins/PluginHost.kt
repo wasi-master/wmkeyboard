@@ -34,6 +34,32 @@ class PluginCall(
     val isActive: () -> Boolean,
 ) {
     fun string(key: String): String? = (args[key] as? JsonPrimitive)?.contentOrNull
+    var lampSession: LampSession? = null
+        internal set
+}
+
+/** Transport state for one open lamp panel. Never accepts a cookie from plugin code. */
+class LampSession {
+    private var host = ""
+    private var cookie: String? = null
+    private val address = Regex("""http://((?:[0-9]{1,3}\.){3}[0-9]{1,3})/app/(handshake1|handshake2|request\?seq=-?[0-9]{1,10})""")
+    private val valid = Regex("""TP_SESSIONID=[A-Za-z0-9._~+/=-]{1,256}""")
+
+    @Synchronized fun begin(url: String): String? {
+        val (ip, path) = address.matchEntire(url)?.destructured ?: return null
+        if (!PluginManifestCodec.isLocalHost(ip)) return null
+        if (path == "handshake1") {
+            host = ip
+            cookie = null
+            return null
+        }
+        return cookie?.takeIf { host == ip }
+    }
+
+    @Synchronized fun accept(url: String, fields: List<String>) {
+        if (host.isEmpty() || url != "http://$host/app/handshake1") return
+        cookie = fields.map { it.substringBefore(';').trim() }.firstOrNull { valid.matches(it) }
+    }
 }
 
 /** A refusal or failure the script receives as an exception of [kind]. */
@@ -124,6 +150,7 @@ object PluginHost {
 
         internal val pending = AtomicInteger(0)
         internal val requests = ArrayDeque<Long>()
+        internal val lampSession = LampSession()
 
         /** Time spent inside blocking host calls, which no watchdog counts against the plugin. */
         private val hostNanos = java.util.concurrent.atomic.AtomicLong(0)
@@ -309,6 +336,7 @@ object PluginHost {
 
     private fun run(binding: Binding, op: String, args: JsonObject, emit: (JsonElement) -> Unit = {}): JsonElement {
         val call = PluginCall(binding.plugin, op, args, binding.surface, emit) { binding.active }
+        if (op == "http.request") call.lampSession = binding.lampSession
         val store = binding.store
         if (op == "settings.set" && store != null) return setSetting(store, binding.plugin, args)
         return binding.services.call(call)
