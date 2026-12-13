@@ -97,6 +97,7 @@ import com.wasimaster.wmkeyboard.app.StoragePermissionActivity
 import com.wasimaster.wmkeyboard.core.media.GallerySaver
 import com.wasimaster.wmkeyboard.core.media.MediaMime
 import com.wasimaster.wmkeyboard.core.media.MediaScrub
+import com.wasimaster.wmkeyboard.core.media.MetadataStrip
 import com.wasimaster.wmkeyboard.core.media.gallery.MediaPrep
 import com.wasimaster.wmkeyboard.core.modules.FeatureModules
 import com.wasimaster.wmkeyboard.core.modules.ModuleFailure
@@ -5216,7 +5217,7 @@ open class WMKeyboardService : InputMethodService() {
         if (uri != null && !webLink && imageMime == null && item.text == null) {
             val uris = (0 until clip.itemCount).mapNotNull { clip.getItemAt(it)?.uri }
             if (uris.isNotEmpty()) {
-                serviceScope.launch(Dispatchers.IO) { addFileClips(uris, source, flaggedSensitive, sourcePackage) }
+                serviceScope.launch(Dispatchers.IO) { addFileClips(uris, source, flaggedSensitive, sourcePackage, wipeable) }
                 return@OnPrimaryClipChangedListener
             }
         }
@@ -5224,42 +5225,9 @@ open class WMKeyboardService : InputMethodService() {
             // Copy the image out of the source app's content provider while the
             // clip's URI grant is valid; the store owns the file afterwards.
             serviceScope.launch(Dispatchers.IO) {
-                val copied = runCatching {
-                    val dir = File(filesDir, "clipboard/images").apply { mkdirs() }
-                    val extension = when (imageMime) {
-                        "image/png" -> "png"
-                        "image/gif" -> "gif"
-                        "image/webp" -> "webp"
-                        else -> "jpg"
-                    }
-                    val target = File(dir, "clip_${System.currentTimeMillis()}.$extension")
-                    val fits = contentResolver.openInputStream(uri)?.use { input ->
-                        copyImageCapped(input, target)
-                    } ?: return@runCatching null
-                    // Past the hard cap (#1215): nothing is kept, not even a part.
-                    if (!fits) ClipboardDiagnostics.onOversizedImage()
-                    target.takeIf { fits }
-                }.getOrNull()
-                if (copied == null) ClipboardDiagnostics.onAbortedImageCapture()
-                // The history keeps it already cleaned, when asked (#1179): a
-                // HEIF comes back a JPEG, so the clip takes the type it is now.
-                val keptMime = if (copied != null && state.settings.clipboard.stripMediaMetadata) {
-                    MediaScrub.image(this@WMKeyboardService, copied, imageMime) ?: imageMime
-                } else {
-                    imageMime
-                }
-                if (copied != null) {
-                    val added = clipboardStore.addImage(
-                        copied, keptMime, source, sensitive = flaggedSensitive, sourcePackage = sourcePackage,
-                    )
-                    clipboardStore.systemClipChanged(added, secret = wipeable)
-                    if (added != null) ClipboardDiagnostics.onStoredImage()
-                    saveClipboardSoon()
-                    _uiState.update { it.copy(clipboardItems = clipboardStore.items()) }
-                    if (added != null && state.settings.clipboard.suggestRecent) {
-                        showClipboardSuggestion(added)
-                    }
-                }
+                val mime = sniffImageMime(uri, imageMime) ?: imageMime
+                val added = storeCopiedImage(uri, mime, source, flaggedSensitive, sourcePackage)
+                if (added != null) copiedImageStored(added, secret = wipeable)
             }
             return@OnPrimaryClipChangedListener
         }
@@ -5482,6 +5450,77 @@ open class WMKeyboardService : InputMethodService() {
             _uiState.update { it.copy(clipChipHeld = true) }
         }
         if (added.kind == ClipKind.LINK) fetchLinkPreviews()
+    }
+
+    /**
+     * Copies the picture at [uri] out of its app into the history as [mime],
+     * and returns its clip; null when it could not be read or is past the cap.
+     * The caller saves the store and tells the panel. Blocking.
+     */
+    private fun storeCopiedImage(
+        uri: Uri,
+        mime: String,
+        source: String?,
+        sensitive: Boolean,
+        sourcePackage: String?,
+    ): com.wasimaster.wmkeyboard.core.clipboard.ClipItem? {
+        val copied = runCatching {
+            val dir = File(filesDir, "clipboard/images").apply { mkdirs() }
+            // Two pictures of one copy can land in the same millisecond.
+            var stamp = System.currentTimeMillis()
+            while (File(dir, "clip_$stamp.${MediaMime.extension(mime)}").exists()) stamp++
+            val target = File(dir, "clip_$stamp.${MediaMime.extension(mime)}")
+            val fits = contentResolver.openInputStream(uri)?.use { input ->
+                copyImageCapped(input, target)
+            } ?: return@runCatching null
+            // Past the hard cap (#1215): nothing is kept, not even a part.
+            if (!fits) ClipboardDiagnostics.onOversizedImage()
+            target.takeIf { fits }
+        }.getOrNull()
+        if (copied == null) {
+            ClipboardDiagnostics.onAbortedImageCapture()
+            return null
+        }
+        // The history keeps it already cleaned, when asked (#1179): a
+        // HEIF comes back a JPEG, so the clip takes the type it is now.
+        val keptMime = if (_uiState.value.settings.clipboard.stripMediaMetadata) {
+            MediaScrub.image(this, copied, mime) ?: mime
+        } else {
+            mime
+        }
+        val added = clipboardStore.addImage(copied, keptMime, source, sensitive = sensitive, sourcePackage = sourcePackage)
+        if (added != null) ClipboardDiagnostics.onStoredImage()
+        return added
+    }
+
+    /** What follows a copied picture landing in the history as [added], the one thing on the system clipboard. */
+    private fun copiedImageStored(added: com.wasimaster.wmkeyboard.core.clipboard.ClipItem, secret: Boolean) {
+        clipboardStore.systemClipChanged(added, secret = secret)
+        saveClipboardSoon()
+        _uiState.update { it.copy(clipboardItems = clipboardStore.items()) }
+        if (_uiState.value.settings.clipboard.suggestRecent) showClipboardSuggestion(added)
+    }
+
+    /**
+     * What the file at [uri] is by its first bytes, when the app that copied it
+     * would only say it is *some* file: a picture's own type, or null for
+     * anything else. Samsung's Smart Select hands its crop over as
+     * `capture_temp`, `application/octet-stream` (#1815). Blocking.
+     */
+    private fun sniffImageMime(uri: Uri, claimed: String): String? {
+        if (!MediaMime.isUnspecific(claimed)) return null
+        return runCatching {
+            contentResolver.openInputStream(uri)?.use { input ->
+                val head = ByteArray(MediaMime.SNIFF_BYTES)
+                var read = 0
+                while (read < head.size) {
+                    val n = input.read(head, read, head.size - read)
+                    if (n < 0) break
+                    read += n
+                }
+                MetadataStrip.sniff(head.copyOf(read))?.mime
+            }
+        }.getOrNull()
     }
 
     /**
@@ -5778,16 +5817,35 @@ open class WMKeyboardService : InputMethodService() {
      * Clipboard URI grants are short-lived, so we try to persist them; most
      * providers refuse, in which case inserting later falls back to putting
      * the URI back on the system clipboard.
+     *
+     * A file whose app gave it no real type and whose bytes are a picture is
+     * stored as the picture it is, copied out like any other (#1815).
      */
     private fun addFileClips(
         uris: List<Uri>,
         sourceApp: String? = null,
         sensitive: Boolean = false,
         sourcePackage: String? = null,
+        secret: Boolean = false,
     ) {
         var added = false
         for (uri in uris.take(MAX_FILE_CLIPS_PER_COPY)) {
-            val info = resolveClipFile(uri) ?: continue
+            val resolved = resolveClipFile(uri) ?: continue
+            val pictureMime = if (resolved.isDirectory) null else sniffImageMime(uri, resolved.mimeType)
+            if (pictureMime != null) {
+                val clip = storeCopiedImage(uri, pictureMime, sourceApp, sensitive, sourcePackage)
+                if (clip != null) {
+                    if (uris.size == 1) {
+                        copiedImageStored(clip, secret)
+                        return
+                    }
+                    added = true
+                    continue
+                }
+            }
+            // One that could not be copied out (past the cap, or gone) is
+            // still kept by reference, under the type it turned out to be.
+            val info = if (pictureMime != null) resolved.copy(mimeType = pictureMime) else resolved
             runCatching {
                 contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
@@ -5882,6 +5940,8 @@ open class WMKeyboardService : InputMethodService() {
         }
         val resolvedMime = mime
             ?: runCatching { contentResolver.getType(uri) }.getOrNull()
+            // A file that answers to its name is there, type or no type.
+            ?: "application/octet-stream".takeIf { name != null || size >= 0 }
             ?: return null
         val isDirectory = resolvedMime == DocumentsContract.Document.MIME_TYPE_DIR ||
             runCatching { DocumentsContract.isTreeUri(uri) }.getOrDefault(false)

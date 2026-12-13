@@ -99,6 +99,22 @@ object MediaMime {
     fun needsSquareSticker(chosen: String?, packageName: String?): Boolean =
         chosen == WHATSAPP_STICKER || (chosen == WEBP && packageName in SQUARE_STICKER_PACKAGES)
 
+    /** How much of a file [MetadataStrip.sniff] needs to name a picture. */
+    const val SNIFF_BYTES = 16
+
+    /**
+     * Whether [mimeType] says no more than "a file". Apps that hand over a
+     * picture from a cache file of no name answer with one of these, since
+     * Android works the type out from the extension (#1815).
+     */
+    fun isUnspecific(mimeType: String): Boolean =
+        mimeType.substringBefore(';').trim().lowercase() in UNSPECIFIC || mimeType.startsWith("*/")
+
+    private val UNSPECIFIC = setOf(
+        "", "application/octet-stream", "binary/octet-stream", "application/binary", "application/unknown",
+        "application/x-unknown", "unknown/unknown", "image/*",
+    )
+
     /** File extension to store [mimeType] under. */
     fun extension(mimeType: String): String = when (mimeType) {
         GIF -> "gif"

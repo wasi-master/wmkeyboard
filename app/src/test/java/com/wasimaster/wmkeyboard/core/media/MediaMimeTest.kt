@@ -19,6 +19,24 @@ import org.junit.Test
 class MediaMimeTest {
 
     @Test
+    fun `a type that only says a file is worth looking into`() {
+        for (vague in listOf("application/octet-stream", "Application/Octet-Stream; charset=binary", "*/*", "image/*", "")) {
+            assertTrue(vague, MediaMime.isUnspecific(vague))
+        }
+        for (stated in listOf("image/png", "application/pdf", "video/mp4", "text/plain")) {
+            assertFalse(stated, MediaMime.isUnspecific(stated))
+        }
+    }
+
+    @Test
+    fun `a picture is told from the few bytes that are read`() {
+        val png = byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A) + ByteArray(8)
+        assertEquals(MediaMime.SNIFF_BYTES, png.size)
+        assertEquals(MediaMime.PNG, MetadataStrip.sniff(png)?.mime)
+        assertNull(MetadataStrip.sniff(ByteArray(MediaMime.SNIFF_BYTES)))
+    }
+
+    @Test
     fun `a WebP sent as a sticker offers WhatsApp's type first and the plain one second`() {
         assertEquals(
             listOf(MediaMime.WHATSAPP_STICKER, MediaMime.WEBP),
