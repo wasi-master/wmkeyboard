@@ -153,8 +153,10 @@ class LocalSendTest {
     @Test
     fun `a certificate nobody announced is refused`() {
         val to = node("to", MemorySink(), Recorder(yes = true))
-        val from = node("from", MemorySink(), Recorder(yes = true))
-        // `from` never heard of `to`, so its certificate matches nothing.
+        // Never started, so it cannot have heard of `to`, whose certificate then
+        // matches nothing. Two started ones find each other by multicast where
+        // the machine lets them, and the certificate is a known one.
+        val from = LocalSendNode(LocalSendIdentity.create(), "from", "test", MemorySink(), client, Recorder(yes = true))
         val result = from.send(peerOf(to), listOf(SendFile("a.bin", 1) { ByteArrayInputStream(byteArrayOf(1)) }))
         assertEquals(LocalSendNode.SendResult.FAILED, result)
     }

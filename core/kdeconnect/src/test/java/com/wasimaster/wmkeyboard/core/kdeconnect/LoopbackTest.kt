@@ -468,8 +468,9 @@ class LoopbackTest {
 
         assertTrue(scanner.engine.pairByCode(codeFor(shower, "not-$token-at-all")))
         await("shower is asked") { shower.events.any { it is KdeEvent.PairRequested } }
-        assertEquals(KdePairState.REQUESTED_BY_PEER, shower.engine.state.value.device(scanner.id)!!.pairState)
-        assertEquals(KdePairState.REQUESTED, scanner.engine.state.value.device(shower.id)!!.pairState)
+        // The event goes out just before the state it is about, so the state is waited for too.
+        await("shower shows the request") { shower.engine.state.value.device(scanner.id)?.pairState == KdePairState.REQUESTED_BY_PEER }
+        await("scanner waits for the answer") { scanner.engine.state.value.device(shower.id)?.pairState == KdePairState.REQUESTED }
         assertFalse(shower.engine.hasPairedDevices())
 
         // The prompt still works the usual way.
@@ -494,7 +495,7 @@ class LoopbackTest {
         await("shower is asked about the second") {
             shower.events.any { it is KdeEvent.PairRequested && it.deviceId == second.id }
         }
-        assertEquals(KdePairState.REQUESTED_BY_PEER, shower.engine.state.value.device(second.id)!!.pairState)
+        await("shower shows the second's request") { shower.engine.state.value.device(second.id)?.pairState == KdePairState.REQUESTED_BY_PEER }
     }
 
     @Test
