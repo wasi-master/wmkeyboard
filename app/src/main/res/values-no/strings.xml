@@ -1002,7 +1002,7 @@
     <string name="backup_blacklist_language_label">Blokker i</string>
     <string name="backup_blacklist_language_word_subtitle">Bare på %1$s</string>
     <string name="backup_blacklist_no_matches">Ingen blokkerte ord samsvarer med \"%1$s\".</string>
-    <string name="backup_blacklist_pattern_backreference_error">Bakreferanser som \1 er ikke tillatt.</string>
+    <string name="backup_blacklist_pattern_backreference_error">Bakreferanser som \\1 er ikke tillatt.</string>
     <string name="backup_blacklist_pattern_body">Skjuler hvert ord mønsteret matcher fra start til slutt, uten å ta hensyn til store og små bokstaver. /lo+l/ skjuler lol og loooool, men ikke lolly.</string>
     <string name="backup_blacklist_pattern_empty_error">Skriv et mønster mellom skråstrekene.</string>
     <string name="backup_blacklist_pattern_everything_error">Dette mønsteret vil skjule alle ord.</string>
@@ -1522,7 +1522,7 @@
     <string name="backup_smb_encrypt_title">Krypter tilkoblingen</string>
     <string name="backup_smb_host_hint">Et navn eller en IP-adresse, for eksempel 192.168.1.20</string>
     <string name="backup_smb_path_hint">En mappe i delingsområdet. La feltet stå tomt for å bruke roten av delingsområdet. Appen oppretter mappen hvis den ikke finnes fra før.</string>
-    <string name="backup_smb_share_hint">Kun navnet på den delte mappen. For \nasbackups, skriv backups.</string>
+    <string name="backup_smb_share_hint">Kun navnet på den delte mappen. For \\\\nas\\backups, skriv backups.</string>
     <string name="backup_smb_share_label">Delt mappe</string>
     <string name="backup_sync_contents_title">Hva synkroniseres</string>
     <plurals name="backup_sync_done_changes">
@@ -1729,7 +1729,7 @@
     <string name="clipboard_key_row_subtitle">En rad med taster nederst på utklippstavlepanelet</string>
     <string name="clipboard_key_row_title">ABC, mellomrom- og enter-taster</string>
     <string name="clipboard_limits_group">Grenser</string>
-    <string name="clipboard_line_spacing_info">Ved 100 % sitter linjene i et utklipp så tett som skrifttypen tillater. Øk den for å spre dem ut. Standard er 130 %.</string>
+    <string name="clipboard_line_spacing_info" formatted="false">Ved 100 % sitter linjene i et utklipp så tett som skrifttypen tillater. Øk den for å spre dem ut. Standard er 130 %.</string>
     <string name="clipboard_line_spacing_subtitle">Avstanden mellom linjene i en tekstklipp</string>
     <string name="clipboard_line_spacing_title">Linjeavstand</string>
     <string name="clipboard_line_spacing_value">%1$d%%</string>
@@ -1803,8 +1803,8 @@
     <string name="clipboard_search_notes_info">Med denne innstillingen på, søker utklippstavlesøket også i notatene dine og lister opp avsnittene som stemmer overens over klippene det finner. Trykk på et avsnitt for å skrive det, eller trykk og hold det nede for å åpne notatet. Regulære uttrykk-bryteren og taggfilteret fungerer på notater også: et notat tagget med Sitat vises under Sitat-taggen som et klipp med den. Filtrene Lenker, Bilder, Filer, Festet, Ufestet og Duplikater utelater notater. Låste notater søkes aldri gjennom. Denne innstillingen er på som standard.</string>
     <string name="clipboard_search_notes_subtitle">Vis avsnitt fra notatene dine som samsvarer med søket, over klippene</string>
     <string name="clipboard_search_notes_title">Søk i notater også</string>
-    <string name="clipboard_search_regex_info">Med denne innstillingen på, er det du skriver i utklippstavlesøket et regulært uttrykk i stedet for vanlig tekst. ^https finner utklipp som starter med en nettadresse, \d{6} finner seks siffer på rad, og faktura|kvittering finner ett av ordene. Store og små bokstaver spiller ingen rolle. Et mønster som ikke er ferdig ennå, som en åpen parentes, søkes som vanlig tekst til det er ferdig, slik at listen ikke blir tom mens du skriver. Denne innstillingen er av som standard.</string>
-    <string name="clipboard_search_regex_subtitle">Les søket som et mønster, for eksempel ^https eller \d{6}</string>
+    <string name="clipboard_search_regex_info">Med denne innstillingen på, er det du skriver i utklippstavlesøket et regulært uttrykk i stedet for vanlig tekst. ^https finner utklipp som starter med en nettadresse, \\d{6} finner seks siffer på rad, og faktura|kvittering finner ett av ordene. Store og små bokstaver spiller ingen rolle. Et mønster som ikke er ferdig ennå, som en åpen parentes, søkes som vanlig tekst til det er ferdig, slik at listen ikke blir tom mens du skriver. Denne innstillingen er av som standard.</string>
+    <string name="clipboard_search_regex_subtitle">Les søket som et mønster, for eksempel ^https eller \\d{6}</string>
     <string name="clipboard_search_regex_title">Regulære uttrykk</string>
     <string name="clipboard_search_subtitle">Vis en søkelinje øverst i utklippstavlepanelet. Den filtrerer historikken mens du skriver</string>
     <string name="clipboard_search_title">Søkefelt</string>
@@ -2066,7 +2066,7 @@
     <string name="community_publish_updates_hint">ID-en til en %1$s du har publisert tidligere, for å sende en ny versjon av den</string>
     <string name="community_publish_updates_label">Erstatter din forrige (valgfritt)</string>
     <string name="copy_rules_add_action">Legg til en regel</string>
-    <string name="copy_rules_add_body">Mønsteret er et regulært uttrykk, og store/små bokstaver spiller ingen rolle. https?://(www\.)? fjerner starten på alle nettadresser. Erstatningen kan navngi en gruppe i mønsteret, som $1.</string>
+    <string name="copy_rules_add_body">Mønsteret er et regulært uttrykk, og store/små bokstaver spiller ingen rolle. https?://(www\\.)? fjerner starten på alle nettadresser. Erstatningen kan navngi en gruppe i mønsteret, som $1.</string>
     <string name="copy_rules_add_title">Legg til en regel</string>
     <string name="copy_rules_bad_pattern">Dette mønsteret er ikke et regulært uttrykk ennå</string>
     <string name="copy_rules_delete_desc">Slett regelen %1$s</string>
@@ -2396,9 +2396,9 @@
         <item quantity="other">Importer %1$d tekstsnutter fra tabellen?</item>
     </plurals>
     <string name="expander_deleted_snackbar">Slettet %1$s</string>
-    <string name="expander_escape_backslash_label">Skråstrek \</string>
+    <string name="expander_escape_backslash_label">Skråstrek \\</string>
     <string name="expander_escape_backtick_label">Backtick `</string>
-    <string name="expander_escape_info">Et tekstutvidelsessett som er satt til å utvides umiddelbart, erstatter utløseren så snart du skriver den siste bokstaven. Skriv dette tegnet rett før utløseren, så forblir utløseren som tekst. Selve tegnet fjernes. Standard er en omvendt skråstrek, så \btw gir btw. Velg Av hvis du bruker dette tegnet foran ord.</string>
+    <string name="expander_escape_info">Et tekstutvidelsessett som er satt til å utvides umiddelbart, erstatter utløseren så snart du skriver den siste bokstaven. Skriv dette tegnet rett før utløseren, så forblir utløseren som tekst. Selve tegnet fjernes. Standard er en omvendt skråstrek, så \\btw gir btw. Velg Av hvis du bruker dette tegnet foran ord.</string>
     <string name="expander_escape_off_label">Av</string>
     <string name="expander_escape_subtitle">Skriv det foran en utløser som utvides umiddelbart for å beholde utløseren som tekst</string>
     <string name="expander_escape_title">Escape-tegn</string>
@@ -2660,7 +2660,6 @@
     <string name="extension_weather_location_desc">Værmeldingen, og stedet ditt for å skrive eller dele</string>
     <string name="extension_weather_location_title">Vær og plassering</string>
     <string name="extension_web_search_desc">Nettsøk, bildesøk og Wikipedia inne i tastaturet</string>
-    <string name="extension_web_search_title">ネット検索</string>
     <string name="extensions_count_summary">%1$d av %2$d på</string>
     <string name="extensions_group_title">Funksjoner</string>
     <string name="extensions_intro">Dette er funksjoner de fleste aldri forventer at et tastatur skal ha. Hver av dem er av til du slår den på her, og av betyr borte: ingen verktøy, ingen knapp på tastaturet, ingen søkeresultater, ingen bakgrunnsarbeid. Slå den på igjen, så kommer den tilbake med innstillingene den hadde.</string>
@@ -2973,7 +2972,6 @@
     <string name="fonts_tool_floating_desc">Løsne tastaturet til et panel du kan flytte</string>
     <string name="fonts_tool_floating_title">Flytende tastatur</string>
     <string name="fonts_tool_gallery_desc">Dine bilder og videoer inne i tastaturet: album, utvalg, en visningsmeny, et redigeringsverktøy, og en sendefunksjon som bare gir appen en kopi</string>
-    <string name="fonts_tool_gif_desc">Søk etter GIF-er (Klipy, GIPHY) og send dem fra tastaturet</string>
     <string name="fonts_tool_grammar_desc">Sjekk teksten du skriver for grammatikkfeil. Harper gjør dette offline</string>
     <string name="fonts_tool_grammar_title">Grammatikkontroll</string>
     <string name="fonts_tool_handwriting_desc">Skriv ord for hånd med en finger eller en S Pen. Enheten din utfører gjenkjenningen</string>
@@ -4025,7 +4023,6 @@
         <item quantity="one">Appen importerte %1$s med %2$d klistremerke.</item>
         <item quantity="other">Appen importerte %1$s med %2$d klistremerker.</item>
     </plurals>
-    <string name="import_stickers_empty_subtitle">Legg til klistremerker fra bildene dine, eller trykk og hold på et Klipy- eller GIPHY-klistremerke på tastaturet</string>
     <string name="import_stickers_empty_title">Ingen klistremerker i denne pakken</string>
     <string name="import_stickers_move_selected">Flytt de valgte klistremerkene til en annen pakke</string>
     <plurals name="import_stickers_move_title">
@@ -4531,12 +4528,12 @@
     <string name="keypress_top_row_holds_auto_desc">Siffer uten tallraden, ingenting med den</string>
     <string name="keypress_top_row_holds_digits">Siffer</string>
     <string name="keypress_top_row_holds_digits_desc">1 til 0, selv med tallraden på</string>
-    <string name="keypress_top_row_holds_info">Bokstavene q til p inneholder tallene 1 til 0. Dette velger hva de tastene skriver, uavhengig av om tallinjen er på eller av. Auto beholder tallene når tallinjen er av, og fjerner dem når den er på, siden raden allerede har dem. Tall beholder dem selv om raden er på. Symboler setter symbolene over hvert siffer på en tallinje på deres plass: ! @ # $ % ^ &amp; * ( ). Ingen fjerner dem uansett, slik at disse tastene åpnes med aksentene sine eller ikke har noen popup. Dette gjelder alle oppsett som plasserer tall på bokstavene. For å gi én tast et annet tegn, rediger alternativene i oppsettredigeringen. Auto er standard.</string>
+    <string name="keypress_top_row_holds_info" formatted="false">Bokstavene q til p inneholder tallene 1 til 0. Dette velger hva de tastene skriver, uavhengig av om tallinjen er på eller av. Auto beholder tallene når tallinjen er av, og fjerner dem når den er på, siden raden allerede har dem. Tall beholder dem selv om raden er på. Symboler setter symbolene over hvert siffer på en tallinje på deres plass: ! @ # $ % ^ &amp; * ( ). Ingen fjerner dem uansett, slik at disse tastene åpnes med aksentene sine eller ikke har noen popup. Dette gjelder alle oppsett som plasserer tall på bokstavene. For å gi én tast et annet tegn, rediger alternativene i oppsettredigeringen. Auto er standard.</string>
     <string name="keypress_top_row_holds_none">Ingen</string>
     <string name="keypress_top_row_holds_none_desc">Ingen sifre, så tastene åpnes med sine aksenter</string>
     <string name="keypress_top_row_holds_subtitle">Hva et langt trykk på q til p skriver</string>
     <string name="keypress_top_row_holds_symbols">Symboler</string>
-    <string name="keypress_top_row_holds_symbols_desc">! @ # $ % ^ &amp; * ( ) i stedet for sifrene</string>
+    <string name="keypress_top_row_holds_symbols_desc" formatted="false">! @ # $ % ^ &amp; * ( ) i stedet for sifrene</string>
     <string name="keypress_top_row_holds_title">Trykk og hold på øverste rad</string>
     <string name="keypress_value_dp">%1$d dp</string>
     <string name="keypress_value_ms">%1$d ms</string>
@@ -4706,7 +4703,7 @@
     <string name="langemoji_emoji_insert_replace_desc">Skriv bursdag, trykk 🎂, og bare 🎂 blir stående</string>
     <string name="langemoji_emoji_insert_replace_label">Erstatt ord</string>
     <string name="langemoji_emoji_kaomoji_info">Dette legger til en Kaomoji-fane og en Emotikon-fane på slutten av fanene i emojipanelet. Kaomoji er ansikter i japansk stil, som (╯°□°）╯︵ ┻━┻. Emotikoner er de vestlige ASCII-tegnene, som :-D og &lt;3. Begge fanene grupperer dem etter humør. Hvis du trykker på en, skriver tastaturet den som ren tekst. Den legges ikke til i emojihistorikken din.</string>
-    <string name="langemoji_emoji_kaomoji_subtitle">To ekstra faner: ¯\_(ツ)_/¯ og :-)</string>
+    <string name="langemoji_emoji_kaomoji_subtitle">To ekstra faner: ¯\\_(ツ)_/¯ og :-)</string>
     <string name="langemoji_emoji_kaomoji_title">Kaomoji og uttrykksikoner</string>
     <string name="langemoji_emoji_keywords_subtitle">Last ned eller importer nøkkelord for å søke etter emoji på et annet språk</string>
     <string name="langemoji_emoji_keywords_title">Emoji-nøkkelord</string>
@@ -5656,7 +5653,7 @@
     <string name="layout_editor_action_switch_ime_title">Bytt til et spesifikt tastatur</string>
     <string name="layout_editor_action_switch_layout_detail">Bytter til det neste oppsettet du har slått på</string>
     <string name="layout_editor_action_switch_layout_title">Bytt oppsett</string>
-    <string name="layout_editor_action_symbols_detail">Bytter mellom ?123- og =\&lt;-sidene</string>
+    <string name="layout_editor_action_symbols_detail">Bytter mellom ?123- og =\\&lt;-sidene</string>
     <string name="layout_editor_action_symbols_title">Symbolside</string>
     <string name="layout_editor_action_tab_detail">Sender et ekte Tab-tastetrykk</string>
     <string name="layout_editor_action_tab_title">Tabulator</string>
@@ -5732,7 +5729,6 @@
     <string name="layout_editor_composer_inherit_desc">Språket ovenfor bestemmer metoden</string>
     <string name="layout_editor_composer_jyutping">Jyutping (粵拼)</string>
     <string name="layout_editor_composer_jyutping_desc">Skriv kantonesiske lyder med latinske bokstaver</string>
-    <string name="layout_editor_composer_khipro">Khipro (ক্ষিপ্র)</string>
     <string name="layout_editor_composer_khipro_dark">Khipro Mørk</string>
     <string name="layout_editor_composer_khipro_dark_desc">Khipro, men bokstaver slås bare sammen når du trykker / etter dem</string>
     <string name="layout_editor_composer_khipro_desc">Skriv bengali med små bokstaver, med f og / som modifikatorer</string>
@@ -6150,7 +6146,6 @@
     <string name="layout_editor_width_increase_desc">Gjør tasten bredere</string>
     <string name="layout_editor_width_percent_label">Andel av raden</string>
     <string name="layout_editor_your_layouts_title">Dine oppsett</string>
-    <string name="layout_extend_edge_keys_info">Noen rader er kortere enn tastaturet, for eksempel A til L-raden på QWERTY. De har tomrom i venstre og høyre ende. Med denne innstillingen på, vil et trykk i det tomrommet skrive tasten i den enden av raden, så et trykk til venstre for A skriver A. Tastene endrer ikke størrelse eller posisjon. Bare området du kan trykke på blir større. Denne innstillingen er på som standard.</string>
     <string name="layout_extend_edge_keys_subtitle">Et trykk i det tomme feltet på slutten av en kort rad skriver den nærmeste tasten</string>
     <string name="layout_extend_edge_keys_title">Utvid kanttaster inn i mellomrommene</string>
     <string name="layout_floating_handle_bottom_label">Under tastene</string>
@@ -6240,10 +6235,10 @@
     <string name="layout_number_row_in_symbols_subtitle">Behold sifferraden også på ?123-symbollaget</string>
     <string name="layout_number_row_in_symbols_title">Tallrad i symboler</string>
     <string name="layout_number_row_info">Tastaturet legger til en rad med siffer fra 1 til 0 over bokstavtastene, slik at du ikke trenger å trykke og holde for å få et siffer. Sifrene som er tilgjengelige ved å trykke og holde på den øverste bokstavraden, er ikke tilgjengelige når dette er aktivert. Tastaturet blir én rad høyere.</string>
-    <string name="layout_number_row_on_keypad_info">Et tall-, telefon-, dato- eller tidsfelt får et numerisk tastatur, som allerede starter med sifrene, så tallraden inneholder symboler i stedet: + * # , ; ( ) - / . i et telefonfelt, og + - * / = ( ) % : . i de andre. Dette er standard. Slå det av for å skrive på det nakne tastaturet, én rad kortere. Sifferraden over bokstavene påvirkes ikke.</string>
+    <string name="layout_number_row_on_keypad_info" formatted="false">Et tall-, telefon-, dato- eller tidsfelt får et numerisk tastatur, som allerede starter med sifrene, så tallraden inneholder symboler i stedet: + * # , ; ( ) - / . i et telefonfelt, og + - * / = ( ) % : . i de andre. Dette er standard. Slå det av for å skrive på det nakne tastaturet, én rad kortere. Sifferraden over bokstavene påvirkes ikke.</string>
     <string name="layout_number_row_on_keypad_subtitle">Behold raden over talltastaturet i tall- og telefonfelt</string>
     <string name="layout_number_row_on_keypad_title">Symbolrad på talltastaturer</string>
-    <string name="layout_number_row_shift_symbols_info">Mens du holder inne shift på bokstav-oppsettet, viser tallraden symbolraden (= \ &lt; &gt; [ ] { } | ~) i stedet for sifrene. Du når disse symbolene med ett shift-trykk, og du bytter ikke til symbol-laget. På det andre symbol-laget viser tallraden allerede flere pil- og sammenligningssymboler.</string>
+    <string name="layout_number_row_shift_symbols_info">Mens du holder inne shift på bokstav-oppsettet, viser tallraden symbolraden (= \\ &lt; &gt; [ ] { } | ~) i stedet for sifrene. Du når disse symbolene med ett shift-trykk, og du bytter ikke til symbol-laget. På det andre symbol-laget viser tallraden allerede flere pil- og sammenligningssymboler.</string>
     <string name="layout_number_row_shift_symbols_subtitle">Trykk og hold inne shift for å endre tallraden til symboler</string>
     <string name="layout_number_row_shift_symbols_title">Symboler ved skift</string>
     <string name="layout_number_row_subtitle">Vis en rad med siffer over bokstavene</string>
@@ -6466,7 +6461,7 @@
     <string name="lookup_settings_recordings_title">Innspilte uttaler</string>
     <string name="lookup_settings_selection_subtitle">Slå opp i andre appers meny for valgt tekst</string>
     <string name="lookup_settings_selection_title">Slå opp i utvalgsmenyen</string>
-    <string name="lookup_settings_site_custom_hint">Adressen med %s der ordet settes inn, for eksempel https://example.com/search?q6%s. Vises i Åpne i-menyen med navnet sitt.</string>
+    <string name="lookup_settings_site_custom_hint" formatted="false">Adressen med %s der ordet settes inn, for eksempel https://example.com/search?q6%s. Vises i Åpne i-menyen med navnet sitt.</string>
     <string name="lookup_settings_site_custom_title">Din egen nettside</string>
     <string name="lookup_settings_site_subtitle">Tilby %1$s i Ordbokens Åpne i-meny</string>
     <string name="lookup_settings_style_title">Kort for et trykket ord</string>
@@ -9097,7 +9092,6 @@
     <string name="search_kw_translate_models">frakoblet oversettelsesmodell nedlasting slett lagring ml kit google</string>
     <string name="search_kw_translate_nllb">frakoblet oversettelsesmodell nedlasting slett lagring nllb meta facebook ctranslate2 200 språk swahili amharisk yoruba ikke-kommersiell</string>
     <string name="search_kw_translate_only_downloaded">skjul filtermeny for frakoblet modellvalg kort</string>
-    <string name="search_kw_translate_server">openai kompatibel selvhostet hostet lokal llm ai modell ollama llama studio vllm localai chat completions</string>
     <string name="search_kw_typing">stavekontroll, autofullfør, prediktiv tekst, glide, sveipeskriving, bevegelser, kontakter, angre</string>
     <string name="search_kw_typing_auto_capitalize">autostor forbokstav autokapitalisering</string>
     <string name="search_kw_typing_auto_close_brackets">autolukk par parenteser klammeparenteser klammeparentes-matching fullføring</string>
@@ -9692,7 +9686,6 @@
     <string name="speech_voices_missing_languages">Ingen frakoblet stemme for %1$s. Telefonens egen stemme leser dem.</string>
     <string name="speech_voices_not_in_build">Denne byggversjonen har ikke ONNX Runtime, så frakoblede stemmer er ikke tilgjengelige. Telefonens egen stemme leser opp.</string>
     <string name="speech_voices_offline_build_info">Denne offline-versjonen kan ikke laste ned stemmer. Opplesning bruker i stedet telefonens tekst-til-tale-stemme.</string>
-    <string name="spell_checker_name">WM-tastatur (Harper)</string>
     <string name="spell_module_title">Hunspell-stavekontroll</string>
     <string name="st_sign_in_no_client">Denne versjonen har ingen SmartThings-pålogging; lim inn et personlig tilgangstoken i stedet.</string>
     <string name="st_sign_in_subtitle">Nettleseren din åpner Samsungs pålogging. SmartThings gir tastaturet en nøkkel som fornyer seg selv etter omtrent en måned uten bruk.</string>
@@ -13219,7 +13212,7 @@
     <string name="typing_flick_popup_info">Mens du holder en tast som har sveiperetninger, viser en popup over tasten midtkarakteren og alle sveipekarakterene i et 3×3-rutenett. Den fingeren din beveger seg mot er opplyst, slik at du kan sjekke før du slipper. Slå dette av hvis tastene allerede viser sveipearmene sine og du ikke vil ha en popup som dekker tastene rundt dem. På som standard.</string>
     <string name="typing_flick_popup_subtitle">Å holde inne en sveipetast viser tegnene i et kors, med tegnet under fingeren din opplyst</string>
     <string name="typing_flick_popup_title">Sveip-popup</string>
-    <string name="typing_flick_reach_info">Med sveipeskriving aktivert, vil et sveip som starter på en bokstav med sveipetegn forbli et sveip helt til det beveger seg så langt fra der fingeren landet, målt mot tastens diagonal. Utover det er sveipet et skrevet ord. Et sveip som svinger, eller som når en annen bokstav i en retning ingen sveipetegn peker, blir et ord raskere. Senk rekkevidden hvis lange sveip fra disse tastene starter sent; øk den hvis et langt sveip blir til et ord. Standardverdien er 141 %.</string>
+    <string name="typing_flick_reach_info" formatted="false">Med sveipeskriving aktivert, vil et sveip som starter på en bokstav med sveipetegn forbli et sveip helt til det beveger seg så langt fra der fingeren landet, målt mot tastens diagonal. Utover det er sveipet et skrevet ord. Et sveip som svinger, eller som når en annen bokstav i en retning ingen sveipetegn peker, blir et ord raskere. Senk rekkevidden hvis lange sveip fra disse tastene starter sent; øk den hvis et langt sveip blir til et ord. Standardverdien er 141 %.</string>
     <string name="typing_flick_reach_subtitle">Hvor langt et sveip fra en tast kan gå og fortsatt være et sveip, før glide-skriving tar over</string>
     <string name="typing_flick_reach_title">Sveiperekkevidde</string>
     <string name="typing_forward_delete_swipe_info">Trykk på fremover-slettetasten og sveip til høyre. Hvert trinn i sveipet sletter ett ord til, eller ett tegn til, foran markøren. Det er det samme som tilbakeslett-sveipet, bare i motsatt retning, og det følger de samme tre innstillingene ovenfor: hva ett trinn fjerner, om du ser det først, og hvor langt du drar for ett trinn. Fremover-slettetasten er ikke på standardtastaturet. Legg den til i en rad, eller til en tast du trykker og holder, i layoutredigereren.</string>
@@ -13576,7 +13569,7 @@
     <string name="typing_key_swipe_preset_punctuation_desc">På punktumtasten: et komma til venstre, et spørsmålstegn opp, et utropstegn til høyre</string>
     <string name="typing_key_swipe_preset_subtitle">Tall, symboler eller redigeringssnarveier i én operasjon</string>
     <string name="typing_key_swipe_preset_symbols">Symboler</string>
-    <string name="typing_key_swipe_preset_symbols_desc">! @ # $ % ^ &amp; * ( ) opp og til venstre på den øverste raden</string>
+    <string name="typing_key_swipe_preset_symbols_desc" formatted="false">! @ # $ % ^ &amp; * ( ) opp og til venstre på den øverste raden</string>
     <string name="typing_key_swipe_preset_title">Legg til et forhåndsinnstilt valg</string>
     <string name="typing_key_swipe_row_title">%1$s-tast</string>
     <string name="typing_key_swipes_info">Sett et tegn eller en handling på noen av de åtte retningene rundt en tast, og et kort sveip den veien av tasten skriver eller kjører den. Sveipene tilhører tasten, ikke et oppsett, så 1-tallet du plasserer oppe til høyre for Q er der på QWERTY, AZERTY og alle andre oppsett med en Q. Der et oppsett allerede har et sveip i den retningen, blir oppsettets eget sveip værende. Hver tast tegner sveipene sine smått på overflaten, og glide-skriving fungerer fortsatt: et sveip som svinger, eller fortsetter til en annen bokstav, glir over et ord. En tast med sveip gir opp sveip ned for hintet sitt og gli-til-å-velge. Bare bokstavsiden har dem.</string>
@@ -13654,7 +13647,7 @@
     <string name="typing_letter_swipe_select_key_label">Sveip til en tast</string>
     <string name="typing_letter_swipe_type_words_desc">Et sveip over tastene staver ett ord</string>
     <string name="typing_letter_swipe_type_words_label">Skriv ord</string>
-    <string name="typing_lm_strength_info">Mens du skriver et ord, leser kontekstmodellen setningen så langt og løfter kandidatene som passer til den, slik at «av» viker for «kjøpe» etter «vil ha». Dette setter hvor langt den kan løfte eller senke et ord. 100 % er standard, målt på tusenvis av skrevne setninger. Lavere stoler mer på tastene og ordbøkene, og 0 % holder modellen ute av rangering mens den fremdeles forutsier neste ord. Høyere lar modellen overstyre det tastene stavet oftere, noe som kan hjelpe med slurvete skriving og kan også velge et ord du ikke mente.</string>
+    <string name="typing_lm_strength_info" formatted="false">Mens du skriver et ord, leser kontekstmodellen setningen så langt og løfter kandidatene som passer til den, slik at «av» viker for «kjøpe» etter «vil ha». Dette setter hvor langt den kan løfte eller senke et ord. 100 % er standard, målt på tusenvis av skrevne setninger. Lavere stoler mer på tastene og ordbøkene, og 0 % holder modellen ute av rangering mens den fremdeles forutsier neste ord. Høyere lar modellen overstyre det tastene stavet oftere, noe som kan hjelpe med slurvete skriving og kan også velge et ord du ikke mente.</string>
     <string name="typing_lm_strength_subtitle">Hvor mye kontekstmodellen flytter ordene som tilbys for det du skriver</string>
     <string name="typing_lm_strength_title">Språkmodellstyrke</string>
     <string name="typing_magnifier_follows_subtitle">Hold forstørrelsesglasset over markøren. Hvis det er slått av, forblir det over tastaturet.</string>

@@ -176,7 +176,6 @@
     <string name="ime_ai_error_no_text">ਕੰਮ ਕਰਨ ਲਈ ਕੁਝ ਨਹੀਂ ਹੈ। ਪਹਿਲਾਂ ਕੁਝ ਟੈਕਸਟ ਟਾਈਪ ਕਰੋ।</string>
     <string name="ime_ai_error_only_reasoning">ਮਾਡਲ ਨੇ ਤਰਕ ਕਰਨ ਲਈ ਪੂਰੇ ਜਵਾਬ ਦੀ ਵਰਤੋਂ ਕੀਤੀ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ, ਜਾਂ ਸੈਟਿੰਗਾਂ ਵਿੱਚ “ਤਰਕ ਦਿਖਾਓ” (Show reasoning) ਨੂੰ ਚਾਲੂ ਕਰੋ।</string>
     <string name="ime_ai_error_request_failed">ਬੇਨਤੀ ਕੰਮ ਨਹੀਂ ਕਰ ਰਹੀ ਹੈ</string>
-    <string name="ime_ai_error_stopped_hidden">कीडीड दे सुदे कुणर वल गई है। इसुन दुबररह करन लई कुशवर करीआं।</string>
     <string name="ime_ai_idle_body">ਕਾਰਵਾਈਆਂ ਚੁਣੇ ਗਏ ਟੈਕਸਟ \'ਤੇ, ਜਾਂ ਪੂਰੇ ਖੇਤਰ \'ਤੇ ਚੱਲਦੀਆਂ ਹਨ। ਉਹ %1$s ਦੀ ਵਰਤੋਂ ਕਰਦੇ ਹਨ।</string>
     <string name="ime_ai_idle_empty_body">ਇਹਨਾਂ ਕਾਰਵਾਈਆਂ ਦੀ ਵਰਤੋਂ ਕਰਨ ਲਈ ਕੁਝ ਟੈਕਸਟ ਟਾਈਪ ਕਰੋ ਜਾਂ ਚੁਣੋ। ਨਵਾਂ ਟੈਕਸਟ ਲਿਖਣ ਲਈ %1$s ਦਬਾਓ।</string>
     <string name="ime_ai_idle_empty_no_writer_body">ਇਹਨਾਂ ਕਾਰਵਾਈਆਂ ਦੀ ਵਰਤੋਂ ਕਰਨ ਲਈ ਕੁਝ ਟੈਕਸਟ ਟਾਈਪ ਕਰੋ ਜਾਂ ਚੁਣੋ।</string>
@@ -347,7 +346,6 @@
     <string name="ime_board_status_waiting">ਬੋਰਡ ਤੱਕ ਪਹੁੰਚਣ ਦੀ ਉਡੀਕ ਕੀਤੀ ਜਾ ਰਹੀ ਹੈ</string>
     <string name="ime_board_status_waiting_offline">ਬੋਰਡ ਤੱਕ ਨਹੀਂ ਪਹੁੰਚ ਸਕਦਾ। ਜਦੋਂ ਇਹ ਹੋ ਸਕਦਾ ਹੈ ਤਾਂ ਤੁਹਾਡੀਆਂ ਤਬਦੀਲੀਆਂ ਬਾਹਰ ਚਲੀਆਂ ਜਾਂਦੀਆਂ ਹਨ</string>
     <string name="ime_board_sync_desc">ਹੁਣੇ ਬੋਰਡ ਦੀ ਜਾਂਚ ਕਰੋ</string>
-    <string name="ime_board_title">स़ैअर कीतला बोरड</string>
     <string name="ime_calc_degrees_label">ਡਿਗਰੀ</string>
     <string name="ime_calc_insert_action">ਸ਼ਾਮਲ ਕਰੋ</string>
     <string name="ime_calc_radians_label">rad</string>
@@ -899,7 +897,6 @@
     <string name="ime_clock_tab_stopwatch">ਸਟੌਪਵਾਚ</string>
     <string name="ime_clock_tab_timers">ਟਾਈਮਰ</string>
     <string name="ime_clock_tile_all_at_work">ਸਾਰੇ ਕੰਮ \'ਤੇ ਹਨ</string>
-    <string name="ime_clock_tile_at_work">कमे वेले</string>
     <string name="ime_clock_tile_day">ਦਿਨ</string>
     <string name="ime_clock_tile_days">ਦਿਨ</string>
     <string name="ime_clock_tile_focus">ਫੋਕਸ</string>
@@ -912,7 +909,6 @@
     <string name="ime_clock_tile_timed">ਸਮਾਂਬੱਧ</string>
     <string name="ime_clock_tile_week">ਹਫ਼ਤਾ</string>
     <string name="ime_clock_tile_weeks">ਹਫ਼ਤੇ</string>
-    <string name="ime_clock_tile_workdays">कमे दे दलेण</string>
     <string name="ime_clock_timer">ਟਾਈਮਰ</string>
     <string name="ime_clock_to">ਤੱਕ</string>
     <string name="ime_clock_today">ਅੱਜ</string>
@@ -986,7 +982,6 @@
     <string name="ime_custom_toggle_toolbar_labels">ਟੂਲਬਾਰ ਨਾਂ</string>
     <string name="ime_custom_toggle_vibration">ਵਾਈਬ੍ਰੇਸ਼ਨ</string>
     <string name="ime_delete_redo_chip">“%1$s” ਦੁਬਾਰਾ ਕਰੋ</string>
-    <string name="ime_delete_redo_plain">दबारा डीलीट करो</string>
     <string name="ime_delete_undo_chip">“%1$s” ਵਾਪس ਲਓ</string>
     <string name="ime_delete_undo_dismiss_desc">ਵਾਪਸ ਲਵੋ ਛੁਪਾਓ</string>
     <string name="ime_delete_undo_plain">ਹਟਾਉਣ ਨੂੰ ਅਣਡਾਹੁ ਕਰੋ</string>
@@ -1220,10 +1215,6 @@
     <string name="ime_files_search_desc">ਖੋਜੋ</string>
     <string name="ime_files_search_empty">ਕੋਈ ਨਾਮ ਮੇਲ ਨਹੀਂ ਖਾਂਦਾ</string>
     <string name="ime_files_search_hint">ਫ਼ਾਈਲ ਦੇ ਨਾਮ ਖੋਜੋ</string>
-    <plurals name="ime_files_selected">
-        <item quantity="one">%d चुणलरलर</item>
-        <item quantity="other">%d चुणलरलर</item>
-    </plurals>
     <string name="ime_files_show_hidden">ਲੁਕੀਆਂ ਫਾਈਲਾਂ ਦਿਖਾਓ</string>
     <string name="ime_files_sort_date">ਮਿਤੀ ਅਨੁਸਾਰ ਕ੍ਰਮਬੱਧ ਕਰੋ</string>
     <string name="ime_files_sort_name">ਨਾਮ ਦੁਆਰਾ ਕ੍ਰਮਬੱਧ ਕਰੋ</string>
@@ -1232,7 +1223,6 @@
     <string name="ime_files_title_many">ਫਾਈਲਾਂ ਚੁਣੋ</string>
     <string name="ime_files_title_one">ਇੱਕ ਫ਼ਾਈਲ ਚੁਣੋ</string>
     <string name="ime_files_title_picture">ਇੱਕ ਤਸਵੀਰ ਚੁਣੋ</string>
-    <string name="ime_files_two_panes_desc">दू सूचीआं दे अनु कैणे</string>
     <string name="ime_files_unreadable">ਐਂਡਰਾਇਡ ਕੀਬੋਰਡ ਨੂੰ ਇਸ ਫੋਲਡਰ ਨੂੰ ਖੋਲ੍ਹਣ ਨਹੀਂ ਦਿੰਦਾ</string>
     <string name="ime_find_case_desc">ਕੇਸ ਨਾਲ ਮੇਲ ਕਰੋ</string>
     <string name="ime_find_clear_desc">%1$s ਸਾਫ਼ ਕਰੋ</string>
@@ -1551,7 +1541,6 @@
     <string name="ime_gif_favourites_empty">ਅਜੇ ਕੋਈ ਮਨਪਸੰਦ ਨਹੀਂ ਹੈ। ਸ਼ਾਮਲ ਕਰਨ ਲਈ GIF \'ਤੇ ਲੰਬੇ ਸਮੇਂ ਤੱਕ ਦਬਾਓ।</string>
     <string name="ime_gif_favourites_label">ਮਨਪਸੰਦ</string>
     <string name="ime_gif_item_desc">GIF</string>
-    <string name="ime_gif_need_key_body">GIF ਟੂਲ ਨੂੰ Klipy ਜਾਂ GIPHY ਤੋਂ ਇੱਕ API ਕੁੰਜੀ ਦੀ ਲੋੜ ਹੈ। ਦੋਵੇਂ ਕੁੰਜੀਆਂ ਮੁਫਤ ਹਨ। ਇਸ ਟੂਲ ਲਈ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਇੱਕ ਕੁੰਜੀ ਸ਼ਾਮਲ ਕਰੋ।</string>
     <string name="ime_gif_recent_empty">ਤੁਹਾਡੇ ਦੁਆਰਾ ਭੇਜੇ ਗਏ GIF ਇੱਥੇ ਦਿਖਾਈ ਦਿੰਦੇ ਹਨ।</string>
     <string name="ime_gif_recent_label">ਹਾਲੀਆ</string>
     <string name="ime_gif_search_empty">“%1$s” ਲਈ ਕੋਈ GIF ਨਹੀਂ</string>
@@ -1828,7 +1817,6 @@
     <string name="ime_invite_made">%1$s \'ਤੇ ਬਣਾਇਆ ਗਿਆ, ਸਾਈਨ-ਅੱਪ ਅਜੇ ਖੁੱਲ੍ਹੇ ਨਹੀਂ ਹਨ</string>
     <string name="ime_invite_not_live">Pretix ਨੇ ਇਵੈਂਟ ਬਣਾਇਆ ਪਰ ਸਾਈਨ-ਅੱਪ ਨਹੀਂ ਖੋਲ੍ਹੇਗਾ। %1$s</string>
     <string name="ime_invite_not_set_up_body">ਪਹਿਲਾਂ Mobilizon ਵਿੱਚ ਸਾਈਨ ਇਨ ਕਰੋ ਜਾਂ ਕੈਲੰਡਰ ਟੂਲ ਦੀਆਂ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਇੱਕ Pretix ਸਰਵਰ ਸ਼ਾਮਲ ਕਰੋ।</string>
-    <string name="ime_invite_not_set_up_title">अभी ਕੋਈ ਇਵੈਂਟ ਸੇਵਾ ਨਹੀਂ ਹੈ</string>
     <string name="ime_invite_note_mobilizon">ਲੋਕ ਈਵੈਂਟ ਦੇ ਪੇਜ \'ਤੇ ਸਾਈਨ ਅੱਪ ਕਰਦੇ ਹਨ। ਜਦੋਂ ਉਹ ਅਜਿਹਾ ਕਰਦੇ ਹਨ ਤਾਂ ਮੋਬਿਲੀਜ਼ੋਨ ਤੁਹਾਨੂੰ ਈਮੇਲ ਭੇਜਦਾ ਹੈ।</string>
     <string name="ime_invite_note_pretix">ਇਸ ਇਵੈਂਟ ਨੂੰ ਇੱਕ ਮੁਫ਼ਤ ਟਿਕਟ ਮਿਲਦੀ ਹੈ, ਇਸ ਲਈ ਲੋਕ ਆਪਣੇ ਈਮੇਲ ਪਤੇ ਨਾਲ ਇਸ ਦੇ ਪੰਨੇ \'ਤੇ ਸਾਈਨ ਅੱപ്പ് ਕਰਦੇ ਹਨ।</string>
     <string name="ime_invite_open_page">ਪੰਨਾ ਖੋਲ੍ਹੋ</string>
@@ -2082,7 +2070,6 @@
     <string name="ime_launcher_recents_label">ਹਾਲੀਆ</string>
     <string name="ime_launcher_search_hint">ਐਪਸ ਖੋਜੋ</string>
     <string name="ime_launcher_split_fell_back">ਇਸ ਫ਼ੋਨ \'ਤੇ ਸਪਲਿਟ ਸਕ੍ਰੀਨ ਕੰਮ ਨਹੀਂ ਕਰੀ, ਇਸ ਲਈ ਇਹ ਆਮ ਤੌਰ \'ਤੇ ਖੁੱਲ੍ਹ ਗਈ</string>
-    <string name="ime_launcher_toolbar_add_action">टुलबार उॱते रॱखो</string>
     <string name="ime_launcher_toolbar_full">ਟੂਲਬਾਰ ਵਿੱਚ ਹੋਰ ਐਪਾਂ ਲਈ ਕੋਈ ਜਗ੍ਹਾ ਨਹੀਂ ਹੈ। ਪਹਿਲਾਂ ਇੱਕ ਹਟਾਓ।</string>
     <string name="ime_launcher_toolbar_remove_action">ਟੂਲਬਾਰ ਨੂੰ ਹਟਾਓ</string>
     <string name="ime_launcher_unhide_action">ਐਪ ਨੂੰ ਗਰਿੱਡ ਵਿੱਚ ਦੁਬਾਰਾ ਦਿਖਾਓ</string>
@@ -2840,7 +2827,6 @@
     <string name="ime_send_nearby_unreachable">ਪਹੁੰਚ ਵਿੱਚ ਨਹੀਂ</string>
     <string name="ime_send_nearby_wants_pair">ਪੇਅਰ ਕਰਨਾ ਚਾਹੁੰਦਾ ਹੈ</string>
     <string name="ime_send_needs_password">ਇਸ ਫ਼ਾਈਲ ਦਾ ਇੱਕ ਪਾਸਵਰਡ ਹੈ</string>
-    <string name="ime_send_new">नवरल</string>
     <string name="ime_send_notice_copied">ਕਾਪੀ ਕੀਤਾ ਗਿਆ</string>
     <string name="ime_send_notice_data_saver">ਡੇਟਾ ਸੇਵਿੰਗ ਦੁਆਰਾ ਬਲੌਕ ਕੀਤਾ ਗਿਆ</string>
     <string name="ime_send_notice_deleted">ਸਰਵਰ ਤੋਂ ਮਿਟਾ ਦਿੱਤਾ ਗਿਆ</string>
@@ -2898,7 +2884,6 @@
     <string name="ime_send_qr_body">ਇਸ \'ਤੇ ਕਿਸੇ ਹੋਰ ਫ਼ੋਨ ਦਾ ਕੈਮਰਾ ਪੁਆਇੰਟ ਕਰੋ।</string>
     <string name="ime_send_qr_title">ਡਾਊਨਲੋਡ ਕਰਨ ਲਈ ਸਕੈਨ ਕਰੋ</string>
     <string name="ime_send_radar_hint">ਇਸ ਵਾਈ-ফাই \'ਤੇ ਦੇਖ ਰਿਹਾ ਹੈ · ਭੇਜਣ ਲਈ ਕਿਸੇ ਡਿਵਾਈਸ \'ਤੇ ਟੈਪ ਕਰੋ</string>
-    <string name="ime_send_receive_chip">प्राप्त ਕਰੋ</string>
     <string name="ime_send_receive_from">%1$s ਤੋਂ</string>
     <string name="ime_send_receive_go">ਪ੍ਰਾਪਤ ਕਰੋ</string>
     <string name="ime_send_receive_title">ਤੁਹਾਡੇ ਲਈ ਇੱਕ ਫਾਈਲ</string>
@@ -3166,8 +3151,6 @@
     <string name="ime_sticker_info_untitled">ਕੋਈ ਸਿਰਲੇਖ ਨਹੀਂ</string>
     <string name="ime_sticker_local_search_empty">ਤੁਹਾਡਾ ਕੋਈ ਵੀ ਸਟਿੱਕਰ “%1$s” ਨਾਲ ਮੇਲ ਨਹੀਂ ਖਾਂਦਾ</string>
     <string name="ime_sticker_manage_packs_action">ਪੈਕ ਪ੍ਰਬੰਧਿਤ ਕਰੋ</string>
-    <string name="ime_sticker_need_key_body">ਸਟਿੱਕਰ ਟੂਲ ਨੂੰ Klipy ਜਾਂ GIPHY ਤੋਂ ਇੱਕ API ਕੁੰਜੀ ਦੀ ਲੋੜ ਹੈ। ਦੋਵੇਂ ਕੁੰਜੀਆਂ ਮੁਫ਼ਤ ਹਨ। ਇਸ ਟੂਲ ਲਈ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਇੱਕ ਕੁੰਜੀ ਸ਼ਾਮਲ ਕਰੋ।</string>
-    <string name="ime_sticker_no_packs_empty">ਅਜੇ ਤੱਕ ਕੋਈ ਸਟਿੱਕਰ ਪੈਕ ਨਹੀਂ ਹੈ। ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਇੱਕ ਪੈਕ ਬਣਾਓ। ਤੁਸੀਂ ਇਸਨੂੰ ਇੱਥੇ ਸੁਰੱਖਿਅਤ ਕਰਨ ਲਈ Klipy ਜਾਂ GIPHY ਤੋਂ ਕਿਸੇ ਸਟਿੱਕਰ ਨੂੰ ਦਬਾ ਕੇ ਵੀ ਰੱਖ ਸਕਦੇ ਹੋ।</string>
     <plurals name="ime_sticker_offer_count">
         <item quantity="one">%1$d ਸਟਿੱਕਰ</item>
         <item quantity="other">%1$d ਸਟਿੱਕਰ</item>
@@ -3257,7 +3240,6 @@
     <string name="ime_themes_tab_icons">ਆਈਕਾਨ</string>
     <string name="ime_themes_tab_themes">ਥੀਮ</string>
     <string name="ime_todo_add_action">ਇੱਕ ਕਾਰਜ ਜੋੜੋ</string>
-    <string name="ime_todo_add_hint">कमे जवरत जुडली...</string>
     <string name="ime_todo_add_step_action">ਇੱਕ ਪੜਾਅ ਸ਼ਾਮਲ ਕਰੋ</string>
     <string name="ime_todo_all_done">ਸਭ ਮੁਕੰਮਲ</string>
     <string name="ime_todo_chip_close_desc">ਬੰਦ ਕਰੋ</string>
@@ -3269,10 +3251,6 @@
     <string name="ime_todo_due_evening">ਅੱਜ ਸ਼ਾਮ</string>
     <string name="ime_todo_due_label">ਅੰਤਿਮ ਮਿਤੀ %1$s</string>
     <string name="ime_todo_due_later">ਅੱਜ ਬਾਅਦ ਵਿੱਚ</string>
-    <string name="ime_todo_due_next_week">اگਲੇ ہفتੇ</string>
-    <string name="ime_todo_due_none">कूं तरीख नहीं</string>
-    <string name="ime_todo_due_section">बरली</string>
-    <string name="ime_todo_due_tomorrow">कल्ली</string>
     <string name="ime_todo_edit_desc">ਸੰਪਾਦਿਤ ਕਰੋ</string>
     <string name="ime_todo_edit_hint">ਕਾਰਜ ਦੇ ਸ਼ਬਦ</string>
     <string name="ime_todo_empty">ਕੁਝ ਕਰਨ ਲਈ ਨਹੀਂ ਹੈ</string>
@@ -3464,7 +3442,6 @@
     <string name="ime_translate_need_models_body">ਡਿਵਾਈਸ \'ਤੇ ਅਨੁਵਾਦ ਕਰਨ ਲਈ, ਡਾਊਨਲੋਡ ਕਰੋ: %1$s। ਲਗਭਗ %2$s।</string>
     <string name="ime_translate_nllb_licence_accept_action">ਸਵੀਕਾਰ ਕਰੋ ਅਤੇ ਡਾਊਨਲੋਡ ਕਰੋ</string>
     <string name="ime_translate_nllb_licence_body">NLLB-200, Meta ਦੇ ਲਾਇਸੈਂਸ ਅਧੀਨ Hugging Face ਤੋਂ ਆਉਂਦਾ ਹੈ, Creative Commons Attribution-NonCommercial 4.0: ਸਿਰਫ਼ ਗੈਰ-ਵਪਾਰਕ ਵਰਤੋਂ ਲਈ, ਬਿਨਾਂ ਕਿਸੇ ਵਾਰੰਟੀ ਦੇ। ਇਸਨੂੰ ਸਵੀਕਾਰ ਕਰਨ ਅਤੇ ਡਾਊਨਲੋਡ ਕਰਨ ਲਈ ਦੁਬਾਰਾ ਦਬਾਓ।</string>
-    <string name="ime_translate_now_action">अनुवाद ਕਰੋ</string>
     <string name="ime_translate_offline_build_error">ਇਹ ਆਫ਼ਲਾਈਨ ਬਿਲਡ ਇਸ ਫ਼ੋਨ \'ਤੇ ਅਨੁਵਾਦ ਨਹੀਂ ਕਰ ਸਕਦਾ: ਇਸ ਦਾ ਇੱਕ ਇੰਜਣ, Firefox Translations, ਨੂੰ ਐਂਡਰਾਇਡ 9 ਜਾਂ ਇਸ ਤੋਂ ਬਾਅਦ ਵਾਲੇ 64-ਬਿੱਟ ਫ਼ੋਨ ਦੀ ਲੋੜ ਹੈ। ਅਨੁਵਾਦ ਕਰਨ ਲਈ, ਸਟੈਂਡਰਡ ਬਿਲਡ ਇੰਸਟਾਲ ਕਰੋ।</string>
     <string name="ime_translate_offline_failed_error">ਡਿਵਾਈਸ-ਤੇ ਅਨੁਵਾਦ ਸ਼ੁਰੂ ਨਹੀਂ ਹੋਇਆ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ, ਜਾਂ ਔਨਲਾਈਨ ਇੰਜਣ ਚੁਣੋ।</string>
     <string name="ime_translate_offline_import_body">ਇਹ ਆਫ਼ਲਾਈਨ ਬਿਲਡ ਡਾਊਨਲੋਡ ਨਹੀਂ ਕਰ ਸਕਦਾ। ਇਸਦਾ ਅਨੁਵਾਦ ਕਰਨ ਲਈ, ਇਹਨਾਂ ਨੂੰ ਕਿਸੇ ਹੋਰ ਡੀਵਾਈਸ \'ਤੇ ਪ੍ਰਾਪਤ ਕਰੋ ਅਤੇ ਉਹਨਾਂ ਨੂੰ ਆਯਤ ਕਰੋ: %1$s। ਸੈਟਿੰਗਾਂ › ਟੂਲ › ਅਨੁਵਾਦ › ਪ੍ਰੋਵਾਈਡਰ › ਡੀਵਾਈਸ \'ਤੇ (Firefox Translations) ਖੋਲ੍ਹੋ।</string>
@@ -3697,7 +3674,6 @@
     <string name="ime_wmpass_change_password">ਪਾਸਵਰਡ ਬਦਲੋ</string>
     <string name="ime_wmpass_changed">ਪਾਸਵਰਡ ਬਦਲਿਆ ਗਿਆ।</string>
     <string name="ime_wmpass_chip_scan_card">ਕਾਰਡ ਸਕੈਨ ਕਰੋ</string>
-    <string name="ime_wmpass_chip_wifi_code">QR कोड वीरी भरो</string>
     <string name="ime_wmpass_chip_wifi_saved">ਇਸ ਫ਼ੋਨ \'ਤੇ ਸੁਰੱਖਿਅਤ ਕੀਤਾ ਗਿਆ ਕੋਈ ਨੈੱਟਵਰਕ ਚੁਣੋ</string>
     <string name="ime_wmpass_clear_search_desc">ਖੋਜ ਸਾਫ਼ ਕਰੋ</string>
     <string name="ime_wmpass_code">ਕੋਡ</string>
@@ -3706,13 +3682,10 @@
     <string name="ime_wmpass_copy_failed">WM ਪਾਸ ਇਸ ਨੂੰ ਕਾਪੀ ਨਹੀਂ ਕਰ ਸਕਿਆ। ਵਾਲਟ ਲੌਕ ਹੋ ਸਕਦਾ ਹੈ।</string>
     <string name="ime_wmpass_done">ਹੋ ਗਿਆ</string>
     <string name="ime_wmpass_empty">ਵਾਲਟ ਵਿੱਚ ਹਾਲੇ ਕੁਝ ਨਹੀਂ ਹੈ।</string>
-    <string name="ime_wmpass_favourite_desc">पस॰दरीदा</string>
     <string name="ime_wmpass_field_name">ਨਾਮ</string>
-    <string name="ime_wmpass_field_notes">सूचनरवरलर</string>
     <string name="ime_wmpass_field_website">ਵੈੱਬਸਾਈਟ</string>
     <string name="ime_wmpass_fill">ਭਰੋ</string>
     <string name="ime_wmpass_fill_desc">ਯੂਜ਼ਰਨੇਮ ਭਰੋ, ਫਿਰ ਪਾਸਵਰਡ ਭਰੋ</string>
-    <string name="ime_wmpass_fill_next">यूज़रनाम टाइप हो गइआ है। पसवर्ड बाकस विॲच अॱगे आउंदा है।</string>
     <string name="ime_wmpass_filter_all">ਸਾਰੇ</string>
     <string name="ime_wmpass_filter_app">ਇਹ ਐਪ</string>
     <string name="ime_wmpass_filter_cards">ਕਾਰਡ</string>
@@ -3722,7 +3695,6 @@
     <string name="ime_wmpass_filter_logins">ਲਾਗਇਨ</string>
     <string name="ime_wmpass_filter_notes">ਨੋਟ</string>
     <string name="ime_wmpass_filter_other">ਹੋਰ</string>
-    <string name="ime_wmpass_fingerprint">ठलरवर</string>
     <string name="ime_wmpass_generate">ਨਵਾਂ ਪਾਸਵਰਡ</string>
     <string name="ime_wmpass_get">ਡਬਲਯੂਐਮ ਪਾਸ ਪ੍ਰਾਪਤ ਕਰੋ</string>
     <string name="ime_wmpass_gone">ਉਹ ਆਈਟਮ ਚਲੀ ਗਈ ਹੈ, ਜਾਂ ਵਾਲਟ ਲਾਕ ਹੈ।</string>
@@ -3741,13 +3713,11 @@
     <string name="ime_wmpass_kind_note">ਨੋਟ</string>
     <string name="ime_wmpass_kind_other">ਆਈਟਮ</string>
     <string name="ime_wmpass_kind_otp">ਇੱਕ ਵਾਰ ਵਰਤਣ ਵਾਲਾ ਕੋਡ</string>
-    <string name="ime_wmpass_kind_recovery">రికਵਰੀ ਕੋਡ</string>
     <string name="ime_wmpass_kind_ssh">SSH ਕੁੰਜੀ</string>
     <string name="ime_wmpass_kind_wifi">ਵਾਈ-ਫਾਈ ਨੈੱਟਵਰਕ</string>
     <string name="ime_wmpass_lock">WM ਪਾਸ ਲਾਕ ਕਰੋ</string>
     <string name="ime_wmpass_locked_body">ਇਸ ਐਪ ਨੂੰ ਛੱਡੇ ਬਿਨਾਂ, ਇਸਨੂੰ ਇੱਥੇ ਅਨਲਾਕ ਕਰੋ।</string>
     <string name="ime_wmpass_locked_body_app">ਇਸਨੂੰ ਇੱਥੇ ਅਨਲਾਕ ਕਰੋ ਅਤੇ %1$s ਵਿੱਚ ਰਹੋ।</string>
-    <string name="ime_wmpass_locked_now">लॉक कीता गइआ।</string>
     <string name="ime_wmpass_locked_title">ਡਬਲਯੂ.ਐਮ ਪਾਸ ਲਾਕ ਹੈ</string>
     <string name="ime_wmpass_master_hint">ਮਾਸਟਰ ਪਾਸਵਰਡ</string>
     <string name="ime_wmpass_master_info">ਸਿਰਫ਼ ਡਬਲਯੂ.ਐੱਮ. ਪਾਸ (WM Pass) ਨੂੰ ਜਾਂਦਾ ਹੈ। ਕੀਬੋਰਡ ਇਸ ਨੂੰ ਸਿੱਖਦਾ ਨਹੀਂ ਹੈ ਅਤੇ ਨਾ ਹੀ ਇਸ ਨੂੰ ਰੱਖਦਾ ਹੈ।</string>
@@ -3771,7 +3741,6 @@
     <string name="ime_wmpass_open">WM Pass ਖੋਲ੍ਹੋ</string>
     <string name="ime_wmpass_open_item">WM Pass ਵਿੱਚ ਖੋਲ੍ਹੋ</string>
     <string name="ime_wmpass_password">ਪਾਸਵਰਡ</string>
-    <string name="ime_wmpass_peek">यविक लई विखाउ</string>
     <string name="ime_wmpass_private_field">ਇਸ ਖੇਤਰ ਨੇ ਕੀਬੋਰਡ ਨੂੰ ਕੁਝ ਵੀ ਯਾਦ ਨਾ ਰੱਖਣ ਲਈ ਕਿਹਾ, ਜਿਵੇਂ ਕਿ ਇੱਕ ਪ੍ਰਾਈਵੇਟ ਬ੍ਰਾਊਜ਼ਰ ਟੈਬ ਕਰਦੀ ਹੈ, ਇਸਲਈ WM Pass ਤੋਂ ਕੁਝ ਵੀ ਇਸ ਵਿੱਚ ਟਾਈਪ ਜਾਂ ਕਾਪੀ ਨਹੀਂ ਕੀਤਾ ਜਾਂਦਾ ਹੈ।</string>
     <string name="ime_wmpass_prompt_failed">WM ਪਾਸ ਨੇ ਆਪਣਾ ਅਨਲੌਕ ਸ਼ੁਰੂ ਨਹੀਂ ਕੀਤਾ। WM ਪਾਸ ਨੂੰ ਅੱਪਡੇਟ ਕਰੋ, ਜਾਂ ਇਸਨੂੰ ਖੋਲ੍ਹੋ।</string>
     <string name="ime_wmpass_retry">ਦੁਬਾਰਾ ਜਾਂਚ ਕਰੋ</string>
@@ -3780,10 +3749,8 @@
     <string name="ime_wmpass_save_failed">WM ਪਾਸ ਨੇ ਇਸਨੂੰ ਸੁਰੱਖਿਅਤ ਨਹੀਂ ਕੀਤਾ। ਵਾਲਟ ਲਾਕ ਹੋ ਸਕਦਾ ਹੈ।</string>
     <string name="ime_wmpass_saved">WM ਪਾਸ ਵਿੱਚ ਸੁਰੱਖਿਅਤ ਕੀਤਾ ਗਿਆ।</string>
     <string name="ime_wmpass_saved_for">%1$s ਲਈ ਸੁਰੱਖਿਅਤ ਕੀਤਾ ਗਿਆ</string>
-    <string name="ime_wmpass_search_hint">तुळवस लुतली वर</string>
     <string name="ime_wmpass_show">ਵੇਖਾਓ</string>
     <string name="ime_wmpass_strength_0">ਬਹੁਤ ਕਮਜ਼ੋਰ</string>
-    <string name="ime_wmpass_strength_1">हैंग</string>
     <string name="ime_wmpass_strength_2">ਠੀਕ-ਠਾਕ</string>
     <string name="ime_wmpass_strength_3">ਤਗਡ਼ਾ</string>
     <string name="ime_wmpass_strength_4">ਬਹੁਤ ਮਜ਼ਬੂਤ</string>
@@ -3804,7 +3771,6 @@
     <string name="ime_wmpass_use_password">ਪਾਸਵਰਡ</string>
     <string name="ime_wmpass_username">ਉਪਭੋਗਤਾ ਨਾਮ</string>
     <string name="ime_wmpass_username_hint">ਈਮੇਲ ਜਾਂ ਯੂਜ਼ਰਨੇਮ</string>
-    <string name="ime_wmpass_wait">बहुत सारी कोशिशां। %1$s विॲक दबारा कोशिश करो।</string>
     <string name="ime_wmpass_website_hint">example.com</string>
     <string name="ime_wmpass_wrong">ਗਲਤ ਪਾਸਵਰਡ।</string>
     <string name="ime_word_card_app">ਇੱਕ ਸਥਾਪਿਤ ਐਪ ਦਾ ਨਾਮ</string>

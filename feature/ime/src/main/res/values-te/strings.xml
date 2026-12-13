@@ -323,7 +323,6 @@
     <string name="ime_autofill_dismiss_desc">ఆటోఫిల్ సూచనలను దాచు</string>
     <string name="ime_board_copy_desc">ఈ ఫోన్‌కు కాపీ చేయి</string>
     <string name="ime_board_delete_body">బోర్డ్‌ను ఉపయోగించే ప్రతి పరికరం నుండి ఇది తొలగించబడుతుంది. ఫోన్ స్వంత క్లిప్‌బోర్డ్‌లో ఇప్పటికే ఉన్న కాపీలు అలాగే ఉంటాయి.</string>
-    <string name="ime_board_delete_desc">555</string>
     <string name="ime_board_delete_no">రద్దు చేయි</string>
     <string name="ime_board_delete_title">బోర్డు నుండి ఈ క్లిప్‌ను తీసివేయాలా?</string>
     <string name="ime_board_delete_yes">తీసివేయి</string>
@@ -819,7 +818,6 @@
     <string name="ime_clock_label_hint">లేబుల్</string>
     <string name="ime_clock_lap">ల్యాప్</string>
     <string name="ime_clock_lap_line">లాప్ %1$d: %2$s</string>
-    <string name="ime_clock_lap_number">ಲ್ಯಾಪ್ %d</string>
     <string name="ime_clock_less_one_desc">ఒకటి తక్కువ</string>
     <string name="ime_clock_less_ten_desc">పది తక్కువ</string>
     <string name="ime_clock_minute_desc">నిమిషం</string>
@@ -1547,7 +1545,6 @@
     <string name="ime_gif_favourites_empty">ఇంకా ఇష్టమైనవి లేవు. GIFని జోడించడానికి దానిపై ఎక్కువసేపు నొక్కండి.</string>
     <string name="ime_gif_favourites_label">ఇష్టమైనవి</string>
     <string name="ime_gif_item_desc">GIF</string>
-    <string name="ime_gif_need_key_body">GIF టూల్‌కు Klipy లేదా GIPHY నుండి API కీ అవసరం. రెండు కీలు ఉచితం. ఈ టూల్ కోసం సెట్టింగ్‌లలో కీని జోడించండి.</string>
     <string name="ime_gif_recent_empty">మీరు పంపే GIFలు ఇక్కడ కనిపిస్తాయి.</string>
     <string name="ime_gif_recent_label">ఇటీవలివి</string>
     <string name="ime_gif_search_empty">“%1$s” కోసం ఎటువంటి GIFలు లేవు</string>
@@ -1820,7 +1817,6 @@
     <string name="ime_invite_insert_link">లింక్‌ను చొప్పించు</string>
     <string name="ime_invite_insert_message">ఆహ్వానాన్ని చొప్పించండి</string>
     <string name="ime_invite_link_only">లింక్ ఉన్న వ్యక్తులు మాత్రమే</string>
-    <string name="ime_invite_listed">જાಿರగా జాబితా చేయబడింది</string>
     <string name="ime_invite_made">%1$s న సృష్టించబడింది, సైన్-అప్‌లు ఇంకా తెరవబడలేదు</string>
     <string name="ime_invite_not_live">ప్రిటిక్స్ ఈవెంట్‌ను సృష్టించింది కానీ సైన్-అప్‌లను తెరవలేదు. %1$s</string>
     <string name="ime_invite_not_set_up_body">మొదట క్యాలెండర్ సాధనం సెట్టింగ్‌లలో మొబిలిజోన్‌కి సైన్ ఇన్ చేయండి లేదా ప్రిటిక్స్ సర్వర్‌ని జోడించండి.</string>
@@ -2319,7 +2315,6 @@
     <string name="ime_notes_assist_heading_suggestion">శీర్షిక: %1$s</string>
     <string name="ime_notes_assist_heading_use_action">ఉపయోగించండి</string>
     <string name="ime_notes_assist_related_label">సంబంధితమైనవి</string>
-    <string name="ime_notes_assist_remind_chip">मुझे याद दिलाएं: %1$s  %2$s</string>
     <string name="ime_notes_assist_reminders_label">రాబోయేవి</string>
     <string name="ime_notes_assist_summarize_action">సారాంశం</string>
     <string name="ime_notes_assist_summarize_again_action">మళ్లీ</string>
@@ -2425,7 +2420,6 @@
     <string name="ime_paperless_card_tags">ట్యాగ్‌లు</string>
     <string name="ime_paperless_card_title">పేపర్‌లెస్‌కి పంపు</string>
     <string name="ime_paperless_card_type">పత్రం రకం</string>
-    <string name="ime_paperless_queue_failed">పేపర్‌లెస్ కోసం ஸ்க్యాన్‌ని ఉంచలేకపోయింది</string>
     <plurals name="ime_paperless_queued">
         <item quantity="one">పేపర్‌లెస్‌కి వెళ్లే మార్గంలో %d పత్రం ఉంది. కనెక్షన్ రాగానే ఇది అప్‌లోడ్ అవుతుంది.</item>
         <item quantity="other">పేపర్‌లెస్‌కి వెళ్లే మార్గంలో %d పత్రాలు ఉన్నాయి. కనెక్షన్ రాగానే ఇవి అప్‌లోడ్ అవుతాయి.</item>
@@ -3162,8 +3156,6 @@
     <string name="ime_sticker_info_untitled">శీర్షిక లేదు</string>
     <string name="ime_sticker_local_search_empty">మీ స్టిక్కర్‌లేవీ “%1$s”తో సరిపోలడం లేదు</string>
     <string name="ime_sticker_manage_packs_action">ప్యాక్‌లను నిర్వహించండి</string>
-    <string name="ime_sticker_need_key_body">స్టిక్కర్ సాధనానికి Klipy లేదా GIPHY నుండి API కీ అవసరం. రెండు కీలు ఉచితం. ఈ సాధనం కోసం సెట్టింగ్‌లలో కీని జోడించండి.</string>
-    <string name="ime_sticker_no_packs_empty">ఇంకా స్టిక్కర్ ప్యాక్‌లు లేవు. సెట్టింగ్‌లలో ఒక ప్యాక్‌ని సృష్టించండి. మీరు Klipy లేదా GIPHY నుండి స్టిక్కర్‌ను నొక్కి పట్టుకోవడం ద్వారా కూడా ఇక్కడ సేవ్ చేయవచ్చు.</string>
     <plurals name="ime_sticker_offer_count">
         <item quantity="one">%1$d స్టిక్కర్</item>
         <item quantity="other">%1$d స్టిక్కర్లు</item>
@@ -3284,11 +3276,9 @@
     <string name="ime_todo_new_info">ఎంటర్ నొక్కితే టాస్క్ జోడించబడుతుంది మరియు తదుపరి దాని కోసం బాక్స్ అలాగే ఉంటుంది.</string>
     <string name="ime_todo_overdue_label">%1$s నుండి గడువు ముగిసింది</string>
     <string name="ime_todo_progress_of">%2$d లో %1$d</string>
-    <string name="ime_todo_repeat_30_min">ಪುನರಾವರ್ತನೆ: ప్రతి 30 నిమిషాలకు</string>
     <string name="ime_todo_repeat_day">పునరావృతం చేయి: ప్రతి రోజు</string>
     <string name="ime_todo_repeat_hour">పునరావృతం: ప్రతి గంటకు</string>
     <string name="ime_todo_repeat_month">పునరావృతం: ప్రతి నెల</string>
-    <string name="ime_todo_repeat_off">పునरावృత్తి: ఆపివేయబడింది</string>
     <string name="ime_todo_repeat_week">పునరావృతం: ప్రతి వారం</string>
     <string name="ime_todo_repeat_year">పునరావృతం: ప్రతి సంవత్సరం</string>
     <string name="ime_todo_settings_desc">టు-డూ జాబితా సెట్టింగ్‌లు</string>
@@ -3758,7 +3748,6 @@
     <string name="ime_wmpass_new_password_hint">కొత్త పాస్‌వర్డ్‌ను టైప్ చేయండి</string>
     <string name="ime_wmpass_new_password_info">WM పాస్‌వర్డ్ అంశం చరిత్రలో పాత పాస్‌వర్డ్‌ను ఉంచుతుంది.</string>
     <string name="ime_wmpass_next">తదుపరి</string>
-    <string name="ime_wmpass_no_match">वॉल्ट లో \"%1$s\"కి సరిపోలేది ఏదీ లేదు.</string>
     <string name="ime_wmpass_no_password">WM పాస్ పాస్‌వర్డ్‌ను సృష్టించలేదు. వాల్ట్ లాక్ చేయబడి ఉండవచ్చు.</string>
     <string name="ime_wmpass_no_username">ఈ లాగిన్ పూరించడానికి యూజర్‌నేమ్‌ని కలిగి లేదు.</string>
     <string name="ime_wmpass_no_vault">WM పాస్‌లో ఇంకా వాల్ట్ లేదు. ముందుగా అక్కడ ఒకటి సృష్టించండి.</string>

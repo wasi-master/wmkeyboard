@@ -206,10 +206,9 @@
         <item quantity="one">ਐਪ ਨੇ %1$d ਟ੍ਰਿਗਰ ਹਟਾ ਦਿੱਤਾ ਹੈ ਜਿਸਨੂੰ ਕੀਬੋਰਡ ਨਹੀਂ ਦੇਖ ਸਕਦਾ। ਇਸਦਾ ਸਨਿੱਪਟ ਸੂਚੀ ਵਿੱਚ ਰਹਿੰਦਾ ਹੈ।</item>
         <item quantity="other">ਐਪ ਨੇ %1$d ਟ੍ਰਿਗਰ ਹਟਾ ਦਿੱਤੇ ਹਨ ਜਿਨ੍ਹਾਂ ਨੂੰ ਕੀਬੋਰਡ ਨਹੀਂ ਦੇਖ ਸਕਦਾ। ਉਹਨਾਂ ਦੇ ਸਨਿੱਪਟ ਸੂਚੀ ਵਿੱਚ ਰਹਿੰਦੇ ਹਨ।</item>
     </plurals>
-    <string name="core_content_snippet_text_bad_header">=== ਨਾਲ ਸ਼ੁਰੂ ਹੁੰਦਾ ਹੈ ਪਰ ਇੱਕ ਪੂਰਾ === ਟਰਿਗਰ === ਲਾਈਨ ਨਹੀਂ ਹੈ। ਟੈਕਸਟ ਦੀ ਲਾਈਨ ਨੂੰ === ਨਾਲ ਸ਼ੁਰੂ ਕਰਨ ਲਈ, ਇਸ ਦੀ ਬਜਾਏ \=== ਲਿਖੋ</string>
+    <string name="core_content_snippet_text_bad_header">=== ਨਾਲ ਸ਼ੁਰੂ ਹੁੰਦਾ ਹੈ ਪਰ ਇੱਕ ਪੂਰਾ === ਟਰਿਗਰ === ਲਾਈਨ ਨਹੀਂ ਹੈ। ਟੈਕਸਟ ਦੀ ਲਾਈਨ ਨੂੰ === ਨਾਲ ਸ਼ੁਰੂ ਕਰਨ ਲਈ, ਇਸ ਦੀ ਬਜਾਏ \\=== ਲਿਖੋ</string>
     <string name="core_content_snippet_text_bad_pattern">ਪੈਟਰਨ ਦੀ ਵਰਤੋਂ ਨਹੀਂ ਕੀਤੀ ਜਾ ਸਕਦੀ: %1$s</string>
     <string name="core_content_snippet_text_bad_value">%1$s %2$s ਨਹੀਂ ਹੋ ਸਕਦਾ</string>
-    <string name="core_content_snippet_text_before_header">सलगर दा सरवनल संदेश</string>
     <string name="core_content_snippet_text_no_text">ਇਸ ਸਨੀਪਟ ਵਿੱਚ ਕੋਈ ਟੈਕਸਟ ਨਹੀਂ ਹੈ</string>
     <string name="core_content_snippet_text_no_trigger">=== ਨਿਸ਼ਾਨਾਂ ਵਿਚਕਾਰ ਬਿਨਾਂ ਕਿਸੇ ਚੀਜ਼ ਵਾਲੇ ਸਨਿੱਪਟ ਨੂੰ @label ਜਾਂ @pattern ਲਾਈਨ ਦੀ ਲੋੜ ਹੁੰਦੀ ਹੈ</string>
     <plurals name="core_content_snippet_text_pictures_left">
@@ -219,7 +218,7 @@
     <string name="core_content_snippet_text_skipped_line">ਲਾਈਨ %1$d \'ਤੇ ਸਨੀਪਟ ਛੱਡ ਦਿੱਤੀ ਗਈ ਹੈ, ਜਿਸ ਵਿੱਚ ਇੱਕ ਗਲਤੀ ਹੈ</string>
     <string name="core_content_snippet_text_unknown_link">\@link ਦਾ ਨਾਮ %1$s ਹੈ, ਅਤੇ ਇੱਥੇ ਕਿਸੇ ਵੀ ਸਨਿਪਟ ਕੋਈ ਟ੍ਰਿਗਰ ਨਹੀਂ ਹੈ</string>
     <string name="core_content_snippet_text_unknown_picture">\@picture ਦਾ ਨਾਮ %1$s ਹੈ, ਜਿਸਦੀ ਵਰਤੋਂ ਕੋਈ ਵੀ ਸਨਿਪਟ ਨਹੀਂ ਕਰਦੀ ਹੈ। ਸਨਿਪਟ ਦੇ ਆਪਣੇ ਸੰਪਾਦਕ ਵਿੱਚ ਤਸਵੀਰਾਂ ਸ਼ਾਮਲ ਕਰੋ</string>
-    <string name="core_content_snippet_text_unknown_setting">ਕੀਬੋਰਡ ਨੂੰ %1$s ਸੈਟਿੰਗ ਨਹੀਂ ਪਤਾ। ਕਿਸੇ ਸਨਿਪਟ ਦੇ ਟੈਕਸਟ ਨੂੰ @ ਨਾਲ ਸ਼ੁਰੂ ਕਰਨ ਲਈ, ਇਸ ਦੀ ਬਜਾਏ \@ ਲਿਖੋ</string>
+    <string name="core_content_snippet_text_unknown_setting">ਕੀਬੋਰਡ ਨੂੰ %1$s ਸੈਟਿੰਗ ਨਹੀਂ ਪਤਾ। ਕਿਸੇ ਸਨਿਪਟ ਦੇ ਟੈਕਸਟ ਨੂੰ @ ਨਾਲ ਸ਼ੁਰੂ ਕਰਨ ਲਈ, ਇਸ ਦੀ ਬਜਾਏ \\@ ਲਿਖੋ</string>
     <string name="core_content_snippet_var_app_info">ਉਸ ਐਪ ਦਾ ਨਾਮ ਜਿਸ ਵਿੱਚ ਤੁਸੀਂ ਟਾਈਪ ਕਰਦੇ ਹੋ</string>
     <string name="core_content_snippet_var_battery_info">ਬੈਟਰੀ ਚਾਰਜ, ਉਦਾਹਰਣ ਵਜੋਂ 85%</string>
     <string name="core_content_snippet_var_clip_info">ਸਭ ਤੋਂ ਨਵੀਂ ਕਲਿੱਪਬੋਰਡ ਐਂਟਰੀ</string>

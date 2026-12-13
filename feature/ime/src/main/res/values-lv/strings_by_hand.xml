@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Translations a person wrote or checked. tools/i18n/pull-play-translations.py
+     never writes these keys into strings.xml beside this file, so a Play pull
+     keeps them. A key here must not also be in that strings.xml: a resource
+     declared twice fails the build. -->
+<resources>
+    <string name="ime_gif_need_key_body">GIF rīkam ir nepieciešama API atslēga no KLIPY vai GIPHY. Abas atslēgas ir bezmaksas. Pievienojiet atslēgu šī rīka iestatījumos.</string>
+    <string name="ime_sticker_need_key_body">Uzlīmju rīkam ir nepieciešama API atslēga no KLIPY vai GIPHY. Abas atslēgas ir bezmaksas. Pievienojiet atslēgu šī rīka iestatījumos.</string>
+    <string name="ime_sticker_no_packs_empty">Pagaidām nav uzlīmju paku. Izveidojiet paku iestatījumos. Varat arī nospiest un turēt uzlīmi no KLIPY vai GIPHY, lai saglabātu to šeit.</string>
+</resources>

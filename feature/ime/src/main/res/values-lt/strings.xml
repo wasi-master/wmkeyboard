@@ -1553,7 +1553,6 @@
     <string name="ime_gif_favourites_empty">Dar nėra mėgstamiausių. Ilgai paspauskite GIF, kad jį pridėtumėte.</string>
     <string name="ime_gif_favourites_label">Mėgstamiausi</string>
     <string name="ime_gif_item_desc">GIF</string>
-    <string name="ime_gif_need_key_body">GIF įrankiui reikia API rakto iš „Klipy“ arba „GIPHY“. Abu raktai yra nemokami. Pridėkite raktą šio įrankio nustatymuose.</string>
     <string name="ime_gif_recent_empty">Čia rodomi jūsų siųsti GIF failai.</string>
     <string name="ime_gif_recent_label">Naujausi</string>
     <string name="ime_gif_search_empty">Nėra GIF „%1$s“</string>
@@ -3168,8 +3167,6 @@
     <string name="ime_sticker_info_untitled">Be pavadinimo</string>
     <string name="ime_sticker_local_search_empty">Nėra jūsų lipdukų, atitinkančių „%1$s“</string>
     <string name="ime_sticker_manage_packs_action">Tvarkyti paketus</string>
-    <string name="ime_sticker_need_key_body">Lipdukų įrankiui reikalingas API raktas iš „Klipy“ arba „GIPHY“. Abu raktai yra nemokami. Pridėkite raktą šio įrankio nustatymuose.</string>
-    <string name="ime_sticker_no_packs_empty">Dar nėra lipdukų rinkinių. Sukurkite rinkinį nustatymuose. Taip pat galite paspausti ir palaikyti lipduką iš „Klipy“ arba „GIPHY“, kad išsaugotumėte jį čia.</string>
     <string name="ime_sticker_offer_dismiss_desc">Slėpti lipdukus, skirtus %1$s</string>
     <string name="ime_sticker_offer_item_desc">Siųsti lipduką %1$s</string>
     <string name="ime_sticker_offer_item_untitled_desc">Siųsti šį lipduką</string>

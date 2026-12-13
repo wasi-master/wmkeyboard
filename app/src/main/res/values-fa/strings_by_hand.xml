@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Translations a person wrote or checked. tools/i18n/pull-play-translations.py
+     never writes these keys into strings.xml beside this file, so a Play pull
+     keeps them. A key here must not also be in that strings.xml: a resource
+     declared twice fails the build. -->
+<resources>
+    <string name="fonts_tool_gif_desc">جستجوی فایل‌های GIF (از طریق KLIPY یا GIPHY) و ارسال آن‌ها از طریق صفحه‌کلید</string>
+    <string name="import_stickers_empty_subtitle">استیکرها را از عکس‌های خود اضافه کنید، یا یک استیکر KLIPY یا GIPHY را در صفحه کلید فشار داده و نگه دارید</string>
+    <string name="layout_editor_composer_khipro">Khipro Classic (ক্ষিপ্র)</string>
+    <string name="layout_extend_edge_keys_info">برخی از ردیف‌ها کوتاه‌تر از صفحه‌کلید هستند، برای مثال ردیف A تا L در QWERTY. آن‌ها در دو طرف چپ و راست فضای خالی دارند. با روشن بودن این تنظیم، ضربه در آن فضا، کلید موجود در آن انتهای ردیف را تایپ می‌کند، بنابراین ضربه به سمت چپ A، حرف A را تایپ می‌کند. کلیدها اندازه یا موقعیت خود را تغییر نمی‌دهند. فقط ناحیه‌ای که می‌توانید ضربه بزنید بزرگ‌تر می‌شود.</string>
+    <string name="search_kw_translate_server">openai سازگار خودمیزبان میزبانی‌شده محلی llm هوش مصنوعی مدل ollama llama studio vllm localai تکمیل چت mozhi simplytranslate lingva translite libretranslate</string>
+    <string name="spell_checker_name">صفحه‌کلید WM</string>
+</resources>

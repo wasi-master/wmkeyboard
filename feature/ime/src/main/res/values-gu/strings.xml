@@ -382,10 +382,6 @@
     <string name="ime_calendar_guest_maybe">કદાચ</string>
     <string name="ime_calendar_guest_no">જવાનું નથી</string>
     <string name="ime_calendar_guest_yes">જઈ રહ્યા છીએ</string>
-    <plurals name="ime_calendar_guests_count">
-        <item quantity="one">%d ককক</item>
-        <item quantity="other">%d ককক</item>
-    </plurals>
     <string name="ime_calendar_guests_invite_note">જ્યારે તમારું કેલેન્ડર એકાઉન્ટ સિંક થાય ત્યારે તે મહેમાનોને આમંત્રણ ઇમેઇલ કરી શકે છે.</string>
     <string name="ime_calendar_hours_minutes_short">%1$d કલાક %2$d મિનિટ</string>
     <string name="ime_calendar_hours_short">%1$d કલાક</string>
@@ -973,10 +969,8 @@
     <string name="ime_custom_page_languages">ભાષાઓ</string>
     <string name="ime_custom_page_search">સેટિંગ્સ શોધો</string>
     <string name="ime_custom_page_themes">થીમ્સ</string>
-    <string name="ime_custom_page_toolbar">टुलबार সেটিংস</string>
     <string name="ime_custom_page_tools">સાધનો</string>
     <string name="ime_custom_page_typing">ટાઈપિંગ</string>
-    <string name="ime_custom_toggle_auto_caps">आतणतली तरलली</string>
     <string name="ime_custom_toggle_glide">ગ્લાઇડ ટાઇપિંગ</string>
     <string name="ime_custom_toggle_key_hints">કી સંકેતો</string>
     <string name="ime_custom_toggle_key_popup">કી પોપઅપ</string>
@@ -1096,7 +1090,6 @@
     <string name="ime_emoji_mix_pick_second">સાથે અજમાવવા માટે બીજું ઇમોજી પસંદ કરો.</string>
     <string name="ime_emoji_mix_previews_held">ડેટા સેવર આ કનેક્શન પર ચિત્રોને હોલ્ડ કરે છે.</string>
     <string name="ime_emoji_mix_save_to_gallery">ફોટામાં સાચવો</string>
-    <string name="ime_emoji_mix_search_desc">ককক</string>
     <string name="ime_emoji_mix_second_desc">બીજું ઇમોજી</string>
     <string name="ime_emoji_mix_shuffle_all">દરેક શ્રેણી</string>
     <string name="ime_emoji_mix_shuffle_desc">એક રેન્ડમ મિક્સ</string>
@@ -1147,7 +1140,6 @@
     <string name="ime_files_camera">કેમેરા</string>
     <string name="ime_files_clear_desc">પસંદગી સાફ કરો</string>
     <string name="ime_files_collapse_desc">ટૂંકું કરો</string>
-    <string name="ime_files_copy_desc">ককক</string>
     <string name="ime_files_copy_to">%1$s માં કૉપિ કરો</string>
     <string name="ime_files_delete_body">ફોલ્ડર્સ તેમની અંદરની દરેક વસ્તુ સાથે જાય છે. આ કાયમી છે: Android પાસે ફાઇલો માટે રિસાયકલ બિન નથી.</string>
     <string name="ime_files_delete_desc">ડિલીટ કરો</string>
@@ -1217,7 +1209,6 @@
     <string name="ime_files_remove_tree_title">યાદીમાંથી “%1$s” દૂર કરવું છે?</string>
     <string name="ime_files_remove_tree_yes">કાઢી નાખો</string>
     <string name="ime_files_rename_desc">નામ બદલો</string>
-    <string name="ime_files_rename_hint">ককক</string>
     <string name="ime_files_search_clear_desc">શોધ સમાપ્ત કરો</string>
     <string name="ime_files_search_desc">શોધો</string>
     <string name="ime_files_search_empty">કોઈ નામ મેચ થતા નથી</string>
@@ -1233,7 +1224,6 @@
     <string name="ime_files_system_picker_desc">ડ્રાઇવ અને અન્ય સ્થાનો માટે Android નું પીકર</string>
     <string name="ime_files_title_many">ફાઇલો પસંદ કરો</string>
     <string name="ime_files_title_one">એક ફાઇલ પસંદ કરો</string>
-    <string name="ime_files_title_picture">ওক ককক</string>
     <string name="ime_files_two_panes_desc">બે યાદીઓ બાજુ બાજુમાં</string>
     <string name="ime_files_unreadable">Android કીબોર્ડને આ ફોલ્ડર ખોલવાની મંજૂરી આપતું નથી</string>
     <string name="ime_find_case_desc">કેસ મેચ કરો</string>
@@ -1297,7 +1287,6 @@
     <string name="ime_floating_plugin_label">પ્લગઇન</string>
     <string name="ime_floating_resize_desc">કીબોર્ડનું કદ બદલો</string>
     <string name="ime_floating_ringer_ring">રિંગ</string>
-    <string name="ime_floating_ringer_silent">मूगुं</string>
     <string name="ime_floating_ringer_vibrate">વાઇબ્રેટ કરો</string>
     <string name="ime_floating_system_app_drawer">એપ ડ્રોઅર</string>
     <string name="ime_floating_system_back">પાછા જાઓ</string>
@@ -1553,7 +1542,6 @@
     <string name="ime_gif_favourites_empty">હજુ સુધી કોઈ મનપસંદ નથી. ઉમેરવા માટે GIF પર લાંબો સમય દબાવો.</string>
     <string name="ime_gif_favourites_label">મનપસંદ</string>
     <string name="ime_gif_item_desc">GIF</string>
-    <string name="ime_gif_need_key_body">GIF ટૂલને Klipy અથવા GIPHY તરફથી API કીની જરૂર છે. બંને કી મફત છે. આ ટૂલ માટે સેટિંગ્સમાં કી ઉમેરો.</string>
     <string name="ime_gif_recent_empty">તમે મોકલેલા GIF અહીં દેખાય છે.</string>
     <string name="ime_gif_recent_label">તાજેતરના</string>
     <string name="ime_gif_search_empty">“%1$s” માટે કોઈ GIF નથી</string>
@@ -1822,7 +1810,6 @@
     <string name="ime_invite_error_rejected">%1$s એ ઇવેન્ટ ફગાવી દીધી.</string>
     <string name="ime_invite_error_signed_out">%1$s એ તમને સાઇન આઉટ કર્યા છે. સેટિંગ્સમાં ફરીથી સાઇન ઇન કરો.</string>
     <string name="ime_invite_fix_in_pretix">Pretix ખોલો</string>
-    <string name="ime_invite_go_ahead">आगे वधॉ</string>
     <string name="ime_invite_insert_link">લિંક દાખલ કરો</string>
     <string name="ime_invite_insert_message">આમંત્રણ દાખલ કરો</string>
     <string name="ime_invite_link_only">ફક્ત લિંક ધરાવતા લોકો</string>
@@ -2724,7 +2711,6 @@
     <string name="ime_send_data_refuse">અત્યારે નહીં</string>
     <string name="ime_send_data_title">મોબાઇલ ડેટા પર</string>
     <string name="ime_send_delete">સર્વર પરથી કાઢી નાખો</string>
-    <string name="ime_send_dest_browser">ককক</string>
     <string name="ime_send_dest_browser_sub">આ Wi-Fi</string>
     <string name="ime_send_dest_direct">સીધું</string>
     <string name="ime_send_dest_direct_sub">ફોનથી ફોન</string>
@@ -2750,7 +2736,6 @@
     <string name="ime_send_direct_failed_wifi_off">પહેલા Wi-Fi ચાલુ કરો.</string>
     <string name="ime_send_direct_host">અહીં પ્રાપ્ત કરો</string>
     <string name="ime_send_direct_hosting_body">બીજા ફોન પર: ફાઇલો મોકલો, નજીકમાં, કોડ સ્કેન કરો.</string>
-    <string name="ime_send_direct_hosting_short">રાખ చూస్తున్న છીએ</string>
     <string name="ime_send_direct_hosting_title">બીજા ફોનની રાહ જોઈ રહ્યા છીએ</string>
     <string name="ime_send_direct_joined">%1$s જોડાયા</string>
     <string name="ime_send_direct_password">પાસવર્ડ: %1$s</string>
@@ -2760,7 +2745,6 @@
     <string name="ime_send_direct_step_finding">ફોન શોધી રહ્યા છીએ</string>
     <string name="ime_send_direct_step_linked">%1$s સાથે લિંક કરેલ</string>
     <string name="ime_send_direct_step_pairing">પેરિંગ</string>
-    <string name="ime_send_direct_step_short">ককক</string>
     <string name="ime_send_direct_step_wifi">Wi-Fi માં જોડાઈ રહ્યા છીએ</string>
     <string name="ime_send_direct_stop">ડિસ્કનેક્ટ કરો</string>
     <string name="ime_send_direct_wifi">Wi-Fi: %1$s</string>
@@ -2840,7 +2824,6 @@
     <string name="ime_send_nearby_reject">નકારો</string>
     <string name="ime_send_nearby_sent_to">%1$s ને મોકલ્યું</string>
     <string name="ime_send_nearby_unreachable">પહોંચની બહાર</string>
-    <string name="ime_send_nearby_wants_pair">ককক</string>
     <string name="ime_send_needs_password">આ ફાઇલમાં પાસવર્ડ છે</string>
     <string name="ime_send_new">નવું</string>
     <string name="ime_send_notice_copied">કોપી કર્યું</string>
@@ -2883,7 +2866,6 @@
     <string name="ime_send_open">ખોલો</string>
     <string name="ime_send_over_cap">%1$s માટે ખૂબ મોટું છે</string>
     <string name="ime_send_pairdrop_install">PairDrop ડાઉનલોડ કરો, આશરે 12 MB</string>
-    <string name="ime_send_pairdrop_installing">ককক</string>
     <string name="ime_send_pairdrop_offline">PairDrop સર્વર સુધી પહોંચી શકાતું નથી</string>
     <string name="ime_send_password">પાસવર્ડ</string>
     <string name="ime_send_password_enter">પાસવર્ડ દાખલ કરો</string>
@@ -2940,7 +2922,6 @@
     </plurals>
     <string name="ime_send_tray">ટ્રે</string>
     <string name="ime_send_tray_empty">ટ્રે ખાલી છે. ઉપરથી ઉમેરો.</string>
-    <string name="ime_send_tray_encrypted">ককক</string>
     <string name="ime_send_try_instance">%1$s અજમાવો</string>
     <string name="ime_send_upload">અપલોડ કરો</string>
     <plurals name="ime_send_uploaded_count">
@@ -3168,8 +3149,6 @@
     <string name="ime_sticker_info_untitled">કોઈ શીર્ષક નથી</string>
     <string name="ime_sticker_local_search_empty">તમારા કોઈ પણ સ્ટીકર “%1$s” સાથે મેળ ખાતા નથી</string>
     <string name="ime_sticker_manage_packs_action">પેક્સ મેનેજ કરો</string>
-    <string name="ime_sticker_need_key_body">સ્ટીકર ટૂલને Klipy અથવા GIPHY તરફથી API કીની જરૂર છે. બંને કી મફત છે. આ ટૂલ માટે સેટિંગ્સમાં કી ઉમેરો.</string>
-    <string name="ime_sticker_no_packs_empty">હજુ સુધી કોઈ સ્ટીકર પેક નથી. સેટિંગ્સમાં પેક બનાવો. તમે તેને અહીં સાચવવા માટે Klipy અથવા GIPHY માંથી સ્ટીકરને દબાવી રાખી શકો છો.</string>
     <plurals name="ime_sticker_offer_count">
         <item quantity="one">%1$d સ્ટીકર</item>
         <item quantity="other">%1$d સ્ટીકરો</item>
@@ -3293,7 +3272,6 @@
     <string name="ime_todo_repeat_30_min">પુનરાવર્તન કરો: દર 30 મિનિટ પછી</string>
     <string name="ime_todo_repeat_day">પુનરાવર્તન કરો: દરરોજ</string>
     <string name="ime_todo_repeat_hour">પુનરાવર્તન કરો: દર કલાકે</string>
-    <string name="ime_todo_repeat_month">ককক</string>
     <string name="ime_todo_repeat_off">રિપીટ: બંધ</string>
     <string name="ime_todo_repeat_week">પુનરાવર્તન કરો: દર અઠવાડિયે</string>
     <string name="ime_todo_repeat_year">પુનરાવર્તન કરો: દર વર્ષે</string>
@@ -3649,7 +3627,6 @@
     <string name="ime_weather_event_back_desc">કેલેન્ડર પર પાછા જાઓ</string>
     <string name="ime_weather_event_home_place">%1$s (તમારું હવામાન સ્થાન)</string>
     <string name="ime_weather_event_home_unnamed">તમારું હવામાન સ્થાન</string>
-    <string name="ime_weather_event_hour_desc">%1$s: %2$s, %3$s, वरसादनी शक्यता %4$s</string>
     <string name="ime_weather_event_no_hours">આગાહી હજુ સુધી આ દિવસ સુધી પહોંચતી નથી.</string>
     <string name="ime_weather_event_rain_info">વરસાદ પડવાની %1$d%% શક્યતા છે</string>
     <string name="ime_weather_feels_like_label">અનુભવાય છે</string>

@@ -207,7 +207,6 @@
         <item quantity="one">L\'aplicació ha eliminat %1$d activador que el teclat no pot vigilar. El seu fragment roman a la llista.</item>
         <item quantity="other">L\'aplicació ha eliminat %1$d activadors que el teclat no pot vigilar. Els seus fragments romanen a la llista.</item>
     </plurals>
-    <string name="core_content_snippet_text_bad_header">Comença amb 111 però no és una línia de disparador 111 sencera. Per començar una línia de text amb 111, escriviu \111 en lloc d\'això</string>
     <string name="core_content_snippet_text_bad_pattern">No es pot utilitzar el patró: %1$s</string>
     <string name="core_content_snippet_text_bad_value">%1$s no pot ser %2$s</string>
     <string name="core_content_snippet_text_before_header">Text abans de la primera línia disparadora ===. Inicieu un bloc amb un, o comenceu la línia amb #</string>
@@ -220,7 +219,7 @@
     <string name="core_content_snippet_text_skipped_line">S\'ha omès el fragment de la línia %1$d, que conté un error</string>
     <string name="core_content_snippet_text_unknown_link">El @link s\'anomena %1$s, i cap fragment d\'aquí no té aquest activador</string>
     <string name="core_content_snippet_text_unknown_picture">El @pictureomena %1$s, que no utilitza cap fragment. Afegiu imatges a l\'editor propi del fragment</string>
-    <string name="core_content_snippet_text_unknown_setting">El teclat no reconeix la configuració %1$s. Per començar el text d\'un fragment amb @, escriviu \@ en comptes d\'això</string>
+    <string name="core_content_snippet_text_unknown_setting">El teclat no reconeix la configuració %1$s. Per començar el text d\'un fragment amb @, escriviu \\@ en comptes d\'això</string>
     <string name="core_content_snippet_var_app_info">El nom de l\'aplicació on escrius</string>
     <string name="core_content_snippet_var_battery_info">La càrrega de la bateria, per exemple 85%</string>
     <string name="core_content_snippet_var_clip_info">L\'entrada més recent del porta-retalls</string>

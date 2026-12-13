@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Translations a person wrote or checked. tools/i18n/pull-play-translations.py
+     never writes these keys into strings.xml beside this file, so a Play pull
+     keeps them. A key here must not also be in that strings.xml: a resource
+     declared twice fails the build. -->
+<resources>
+    <string name="ime_gif_need_key_body">GIF-verktøyet trenger en API-nøkkel fra KLIPY eller GIPHY. Begge nøklene er gratis. Legg til en nøkkel i innstillingene for dette verktøyet.</string>
+    <string name="ime_sticker_need_key_body">Klistremerkeverktøyet trenger en API-nøkkel fra KLIPY eller GIPHY. Begge nøklene er gratis. Legg til en nøkkel i innstillingene for dette verktøyet.</string>
+    <string name="ime_sticker_no_packs_empty">Ingen klistremerkepakker ennå. Lag en pakke i innstillingene. Du kan også trykke og holde på et klistremerke fra KLIPY eller GIPHY for å lagre det her.</string>
+</resources>

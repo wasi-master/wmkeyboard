@@ -207,7 +207,7 @@
         <item quantity="one">Appen fjernede %1$d udløser, som tastaturet ikke kan overvåge. Dens snippet bliver i listen.</item>
         <item quantity="other">Appen fjernede %1$d udløsere, som tastaturet ikke kan overvåge. Deres snippets bliver i listen.</item>
     </plurals>
-    <string name="core_content_snippet_text_bad_header">Starter med ===, men er ikke en hel ===-udløserlinje. Hvis du vil starte en tekstlinje med ===, skal du skrive \=== i stedet</string>
+    <string name="core_content_snippet_text_bad_header">Starter med ===, men er ikke en hel ===-udløserlinje. Hvis du vil starte en tekstlinje med ===, skal du skrive \\=== i stedet</string>
     <string name="core_content_snippet_text_bad_pattern">Mønsteret kan ikke bruges: %1$s</string>
     <string name="core_content_snippet_text_bad_value">%1$s kan ikke være %2$s</string>
     <string name="core_content_snippet_text_before_header">Tekst før den første === udløser === linje. Start en blok med én, eller start linjen med #</string>
@@ -220,7 +220,7 @@
     <string name="core_content_snippet_text_skipped_line">Sprang uddraget over ved linje %1$d, som indeholder en fejl</string>
     <string name="core_content_snippet_text_unknown_link">\@link hedder %1$s, og intet uddrag her har den udløser</string>
     <string name="core_content_snippet_text_unknown_picture">\@picture navngiver %1$s, som intet uddrag bruger. Tilføj billeder i uddragets egen editor</string>
-    <string name="core_content_snippet_text_unknown_setting">Tastaturet kender ikke indstillingen %1$s. For at starte en tekststump med @ skal du skrive \@ i stedet</string>
+    <string name="core_content_snippet_text_unknown_setting">Tastaturet kender ikke indstillingen %1$s. For at starte en tekststump med @ skal du skrive \\@ i stedet</string>
     <string name="core_content_snippet_var_app_info">Navnet på den app, du skriver i</string>
     <string name="core_content_snippet_var_battery_info">Batteriopladningen, for eksempel 85%</string>
     <string name="core_content_snippet_var_clip_info">Den nyeste post i udklipsholderen</string>

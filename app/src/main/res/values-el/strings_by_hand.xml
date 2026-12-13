@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Translations a person wrote or checked. tools/i18n/pull-play-translations.py
+     never writes these keys into strings.xml beside this file, so a Play pull
+     keeps them. A key here must not also be in that strings.xml: a resource
+     declared twice fails the build. -->
+<resources>
+    <string name="fonts_tool_gif_desc">Αναζητήστε GIF (KLIPY, GIPHY) και στείλτε τα από το πληκτρολόγιο</string>
+    <string name="import_stickers_empty_subtitle">Προσθέστε αυτοκόλλητα από τις φωτογραφίες σας ή πατήστε παρατεταμένα ένα αυτοκόλλητο KLIPY ή GIPHY στο πληκτρολόγιο</string>
+    <string name="layout_editor_composer_khipro">Khipro Classic (ক্ষিপ্র)</string>
+    <string name="layout_extend_edge_keys_info">Ορισμένες σειρές είναι μικρότερες από το πληκτρολόγιο, για παράδειγμα η σειρά από το Α έως το L στο QWERTY. Έχουν κενό χώρο στα αριστερά και δεξιά άκρα. Με αυτή τη ρύθμιση ενεργοποιημένη, ένα πάτημα σε αυτόν τον χώρο πληκτρολογεί το πλήκτρο σε εκείνο το άκρο της σειράς, οπότε ένα πάτημα στα αριστερά του Α πληκτρολογεί το Α. Τα πλήκτρα δεν αλλάζουν μέγεθος ή θέση. Μόνο η περιοχή που μπορείτε να πατήσετε μεγαλώνει.</string>
+    <string name="search_kw_translate_server">openai συμβατό αυτοφιλοξενούμενο φιλοξενούμενο τοπικό llm ai μοντέλο ollama llama studio vllm localai chat completions mozhi simplytranslate lingva translite libretranslate</string>
+    <string name="spell_checker_name">Πληκτρολόγιο WM</string>
+    <string name="tooldetail_media_klipy_label">Κλειδί API KLIPY</string>
+</resources>

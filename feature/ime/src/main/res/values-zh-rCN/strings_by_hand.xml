@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Translations a person wrote or checked. tools/i18n/pull-play-translations.py
+     never writes these keys into strings.xml beside this file, so a Play pull
+     keeps them. A key here must not also be in that strings.xml: a resource
+     declared twice fails the build. -->
+<resources>
+    <string name="ime_gif_need_key_body">GIF 工具需要 KLIPY 或 GIPHY 的 API 密钥。这两个密钥都是免费的。请在此工具的设置中添加密钥。</string>
+    <string name="ime_sticker_need_key_body">贴纸工具需要来自 KLIPY 或 GIPHY 的 API 密钥。两个密钥都是免费的。请在此工具的设置中添加密钥。</string>
+    <string name="ime_sticker_no_packs_empty">暂无贴纸包。请在设置中创建一个。您也可以长按来自 KLIPY 或 GIPHY 的贴纸将其保存到此处。</string>
+</resources>

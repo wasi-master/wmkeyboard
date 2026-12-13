@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Translations a person wrote or checked. tools/i18n/pull-play-translations.py
+     never writes these keys into strings.xml beside this file, so a Play pull
+     keeps them. A key here must not also be in that strings.xml: a resource
+     declared twice fails the build. -->
+<resources>
+    <string name="fonts_tool_gif_desc">Etsi GIF-kuvia (KLIPY, GIPHY) ja lähetä niitä näppäimistöltä</string>
+    <string name="import_stickers_empty_subtitle">Lisää tarroja kuvistasi tai paina pitkään KLIPY- tai GIPHY-tarraa näppäimistössä</string>
+    <string name="layout_editor_composer_khipro">Khipro Classic (ক্ষিপ্র)</string>
+    <string name="layout_extend_edge_keys_info">Jotkut rivit ovat näppäimistöä lyhyempiä, esimerkiksi QWERTY-asettelun A–L-rivi. Niissä on tyhjää tilaa vasemmassa ja oikeassa päädyssä. Kun tämä asetus on päällä, napautus kyseisellä tyhjällä alueella kirjoittaa rivin päädyssä olevan näppäimen, joten A-kirjaimen vasemmalta puolelta napauttaminen kirjoittaa A:n. Näppäinten koko tai sijainti ei muutu. Vain napautettava alue suurenee.</string>
+    <string name="search_kw_translate_server">openai yhteensopiva itsehostattu paikallinen llm tekoälymalli ollama llama studio vllm localai chat completions mozhi simplytranslate lingva translite libretranslate</string>
+    <string name="spell_checker_name">WM-näppäimistö</string>
+    <string name="tooldetail_media_klipy_label">KLIPY-sovellusliittymäavain</string>
+</resources>

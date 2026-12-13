@@ -207,7 +207,6 @@
         <item quantity="one">キーボードが監視できないトリガーが%1$dつ削除されました。そのスニペットはリストに残ります。</item>
         <item quantity="other">キーボードが監視できないトリガーが%1$dつ削除されました。それらのスニペットはリストに残ります。</item>
     </plurals>
-    <string name="core_content_snippet_text_bad_header">"　　"</string>
     <string name="core_content_snippet_text_bad_pattern">このパターンは使用できません: %1$s</string>
     <string name="core_content_snippet_text_bad_value">%1$s を %2$s にすることはできません</string>
     <string name="core_content_snippet_text_before_header">最初の === トリガー === 行の前のテキスト。1つでブロックを開始するか、行を # で始めます</string>
@@ -220,7 +219,7 @@
     <string name="core_content_snippet_text_skipped_line">エラーが含まれているため、%1$d 行目のスニペットをスキップしました</string>
     <string name="core_content_snippet_text_unknown_link">\@link は %1$s という名前ですが、ここにあるスニペットにはそのトリガーがありません</string>
     <string name="core_content_snippet_text_unknown_picture">\@pictureは%1$sの名前を指定していますが、どのスニペットも使用していません。スニペットのエディタ内で画像を追加してください</string>
-    <string name="core_content_snippet_text_unknown_setting">キーボードは設定 %1$s を認識していません。スニペットのテキストを @ で始めるには、代わりに \@ と記述してください</string>
+    <string name="core_content_snippet_text_unknown_setting">キーボードは設定 %1$s を認識していません。スニペットのテキストを @ で始めるには、代わりに \\@ と記述してください</string>
     <string name="core_content_snippet_var_app_info">入力中のアプリ名</string>
     <string name="core_content_snippet_var_battery_info">バッテリー残量（例：85%）</string>
     <string name="core_content_snippet_var_clip_info">最新のクリップボードエントリ</string>

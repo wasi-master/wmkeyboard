@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Translations a person wrote or checked. tools/i18n/pull-play-translations.py
+     never writes these keys into strings.xml beside this file, so a Play pull
+     keeps them. A key here must not also be in that strings.xml: a resource
+     declared twice fails the build. -->
+<resources>
+    <string name="ime_gif_need_key_body">GIF టూల్‌కు KLIPY లేదా GIPHY నుండి API కీ అవసరం. రెండు కీలు ఉచితం. ఈ టూల్ కోసం సెట్టింగ్‌లలో కీని జోడించండి.</string>
+    <string name="ime_sticker_need_key_body">స్టిక్కర్ సాధనానికి KLIPY లేదా GIPHY నుండి API కీ అవసరం. రెండు కీలు ఉచితం. ఈ సాధనం కోసం సెట్టింగ్‌లలో కీని జోడించండి.</string>
+    <string name="ime_sticker_no_packs_empty">ఇంకా స్టిక్కర్ ప్యాక్‌లు లేవు. సెట్టింగ్‌లలో ఒక ప్యాక్‌ని సృష్టించండి. మీరు KLIPY లేదా GIPHY నుండి స్టిక్కర్‌ను నొక్కి పట్టుకోవడం ద్వారా కూడా ఇక్కడ సేవ్ చేయవచ్చు.</string>
+</resources>

@@ -207,7 +207,7 @@
         <item quantity="one">A aplicação removeu %1$d gatilho que o teclado não consegue monitorizar. O seu snippet permanece na lista.</item>
         <item quantity="other">A aplicação removeu %1$d gatilhos que o teclado não consegue monitorizar. Os seus snippets permanecem na lista.</item>
     </plurals>
-    <string name="core_content_snippet_text_bad_header">Começa com === mas não é uma linha de gatilho === completa. Para iniciar uma linha de texto com ===, escreva \=== em vez disso</string>
+    <string name="core_content_snippet_text_bad_header">Começa com === mas não é uma linha de gatilho === completa. Para iniciar uma linha de texto com ===, escreva \\=== em vez disso</string>
     <string name="core_content_snippet_text_bad_pattern">O padrão não pode ser usado: %1$s</string>
     <string name="core_content_snippet_text_bad_value">%1$s não pode ser %2$s</string>
     <string name="core_content_snippet_text_before_header">Texto antes da primeira linha de acionamento 222 222. Inicie um bloco com um ou comece a linha com #</string>
@@ -220,7 +220,7 @@
     <string name="core_content_snippet_text_skipped_line">Trecho pulado na linha %1$d, que contém um erro</string>
     <string name="core_content_snippet_text_unknown_link">O @link chama-se %1$s, e nenhum trecho aqui tem esse gatilho</string>
     <string name="core_content_snippet_text_unknown_picture">O @picture se chama %1$s, o que nenhum trecho usa. Adicione imagens no próprio editor do trecho</string>
-    <string name="core_content_snippet_text_unknown_setting">O teclado não conhece a configuração %1$s. Para iniciar o texto de um trecho com @, escreva \@ em vez disso</string>
+    <string name="core_content_snippet_text_unknown_setting">O teclado não conhece a configuração %1$s. Para iniciar o texto de um trecho com @, escreva \\@ em vez disso</string>
     <string name="core_content_snippet_var_app_info">O nome do aplicativo em que você digita</string>
     <string name="core_content_snippet_var_battery_info">A carga da bateria, por exemplo 85%</string>
     <string name="core_content_snippet_var_clip_info">A entrada mais recente da área de transferência</string>

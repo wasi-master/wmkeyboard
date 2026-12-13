@@ -1003,7 +1003,7 @@
     <string name="backup_blacklist_language_label">ব্লক করুন</string>
     <string name="backup_blacklist_language_word_subtitle">শুধুমাত্র %1$s-এ</string>
     <string name="backup_blacklist_no_matches">\"%1$s\" এর সাথে কোনো ব্লক করা শব্দের মিল নেই।</string>
-    <string name="backup_blacklist_pattern_backreference_error">\1-এর মতো ব্যাকরেফারেন্স অনুমোদিত নয়।</string>
+    <string name="backup_blacklist_pattern_backreference_error">\\1-এর মতো ব্যাকরেফারেন্স অনুমোদিত নয়।</string>
     <string name="backup_blacklist_pattern_body">অক্ষরের ছোট-বড় হাতের তফাত উপেক্ষা করে প্যাটার্নটি শুরু থেকে শেষ পর্যন্ত মেলে এমন প্রতিটি শব্দ লুকিয়ে রাখে। /lo+l/ হলো এবং loooool লুকায় কিন্তু lolly লুকায় না।</string>
     <string name="backup_blacklist_pattern_empty_error">স্ল্যাশগুলির মধ্যে একটি প্যাটার্ন লিখুন।</string>
     <string name="backup_blacklist_pattern_everything_error">এই প্যাটার্নটি প্রতিটি শব্দ লুকিয়ে ফেলবে।</string>
@@ -1523,7 +1523,7 @@
     <string name="backup_smb_encrypt_title">সংযোগ এনক্রিপ্ট করুন</string>
     <string name="backup_smb_host_hint">একটি নাম বা আইপি অ্যাড্রেস, উদাহরণস্বরূপ 192.168.1.20</string>
     <string name="backup_smb_path_hint">শেয়ারের একটি ফোল্ডার। শেয়ারের শুরুতে ব্যবহার করতে এটি খালি রাখুন। ফোল্ডারটি না থাকলে অ্যাপটি তা তৈরি করে নেবে।</string>
-    <string name="backup_smb_share_hint">শুধুমাত্র শেয়ারের নাম। \nasbackups-এর জন্য, backups টাইপ করুন।</string>
+    <string name="backup_smb_share_hint">শুধুমাত্র শেয়ারের নাম। \\\\nas\\backups-এর জন্য, backups টাইপ করুন।</string>
     <string name="backup_smb_share_label">শেয়ার</string>
     <string name="backup_sync_contents_title">যা সিঙ্ক হয়</string>
     <plurals name="backup_sync_done_changes">
@@ -1730,7 +1730,7 @@
     <string name="clipboard_key_row_subtitle">ক্লিপবোর্ড প্যানেলের নিচে কিগুলোর একটি সারি</string>
     <string name="clipboard_key_row_title">ABC, স্পেস এবং এন্টার কি</string>
     <string name="clipboard_limits_group">সীমা</string>
-    <string name="clipboard_line_spacing_info">১০০%-এ একটি ক্লিপের লাইনগুলি ফন্ট অনুযায়ী যতটা সম্ভব কাছাকাছি থাকে। সেগুলিকে ছড়িয়ে দিতে এটি বাড়ান। ডিফল্ট হলো ১৩০%।</string>
+    <string name="clipboard_line_spacing_info" formatted="false">১০০%-এ একটি ক্লিপের লাইনগুলি ফন্ট অনুযায়ী যতটা সম্ভব কাছাকাছি থাকে। সেগুলিকে ছড়িয়ে দিতে এটি বাড়ান। ডিফল্ট হলো ১৩০%।</string>
     <string name="clipboard_line_spacing_subtitle">ক্লিপের টেক্সটের লাইনগুলোর মধ্যবর্তী স্থান</string>
     <string name="clipboard_line_spacing_title">লাইনের ব্যবধান</string>
     <string name="clipboard_line_spacing_value">%1$d%%</string>
@@ -1804,8 +1804,8 @@
     <string name="clipboard_search_notes_info">এই সেটিংস চালু থাকলে, ক্লিপবোর্ড অনুসন্ধান আপনার নোটগুলোর ভেতরেও দেখবে এবং এটি পাওয়া ক্লিপগুলোর উপরে মিলে যাওয়া প্যারাগ্রাফগুলোর তালিকা তৈরি করবে। কোনো অনুচ্ছেদ টাইপ করতে তাতে ট্যাপ করুন, অথবা এর নোট খুলতে এটি চেপে ধরে রাখুন। রেগুলার এক্সপ্রেশন সুইচ এবং ট্যাগ ফিল্টার নোটগুলোতেও কাজ করে: Quotes ট্যাগযুক্ত একটি নোট এটিকে একটি ক্লিপের মতো Quotes ট্যাগের অধীনে দেখায়। Links, Images, Files, Pinned, Unpinned এবং Duplicates ফিল্টারগুলো নোট বাদ দেয়। লক করা নোটগুলো কখনই অনুসন্ধান করা হয় না। এই সেটিংসটি ডিফল্টভাবে চালু থাকে।</string>
     <string name="clipboard_search_notes_subtitle">ক্লিপগুলির উপরে, আপনার নোট থেকে অনুসন্ধানের সাথে মিলে যায় এমন অনুচ্ছেদগুলি তালিকাভুক্ত করুন</string>
     <string name="clipboard_search_notes_title">নোটও অনুসন্ধান করুন</string>
-    <string name="clipboard_search_regex_info">এই সেটিংটি চালু থাকলে, ক্লিপবোর্ড অনুসন্ধানে আপনি যা টাইপ করবেন তা সাধারণ টেক্সটের পরিবর্তে একটি রেগুলার এক্সপ্রেশন হিসেবে গণ্য হবে। ^https দিয়ে এমন ক্লিপ খুঁজে পাওয়া যায় যা ওয়েব ঠিকানা দিয়ে শুরু হয়, \d{6} দিয়ে পরপর ছয়টি সংখ্যা খুঁজে পাওয়া যায় এবং invoice|receipt দিয়ে যেকোনো একটি শব্দ খুঁজে পাওয়া যায়। বড় হাতের বা ছোট হাতের অক্ষরের পার্থক্য এখানে গুরুত্বপূর্ণ নয়। একটি অসম্পূর্ণ প্যাটার্ন, যেমন একটি খোলা ব্র্যাকেট, যতক্ষণ না সম্পূর্ণ হয় ততক্ষণ সাধারণ টেক্সট হিসেবে অনুসন্ধান করা হয়, যাতে টাইপ করার সময় তালিকাটি খালি না হয়ে যায়। এই সেটিংটি ডিফল্টভাবে বন্ধ থাকে।</string>
-    <string name="clipboard_search_regex_subtitle">সার্চটিকে একটি প্যাটার্ন হিসেবে পড়ুন, যেমন ^https বা \d{6}</string>
+    <string name="clipboard_search_regex_info">এই সেটিংটি চালু থাকলে, ক্লিপবোর্ড অনুসন্ধানে আপনি যা টাইপ করবেন তা সাধারণ টেক্সটের পরিবর্তে একটি রেগুলার এক্সপ্রেশন হিসেবে গণ্য হবে। ^https দিয়ে এমন ক্লিপ খুঁজে পাওয়া যায় যা ওয়েব ঠিকানা দিয়ে শুরু হয়, \\d{6} দিয়ে পরপর ছয়টি সংখ্যা খুঁজে পাওয়া যায় এবং invoice|receipt দিয়ে যেকোনো একটি শব্দ খুঁজে পাওয়া যায়। বড় হাতের বা ছোট হাতের অক্ষরের পার্থক্য এখানে গুরুত্বপূর্ণ নয়। একটি অসম্পূর্ণ প্যাটার্ন, যেমন একটি খোলা ব্র্যাকেট, যতক্ষণ না সম্পূর্ণ হয় ততক্ষণ সাধারণ টেক্সট হিসেবে অনুসন্ধান করা হয়, যাতে টাইপ করার সময় তালিকাটি খালি না হয়ে যায়। এই সেটিংটি ডিফল্টভাবে বন্ধ থাকে।</string>
+    <string name="clipboard_search_regex_subtitle">সার্চটিকে একটি প্যাটার্ন হিসেবে পড়ুন, যেমন ^https বা \\d{6}</string>
     <string name="clipboard_search_regex_title">রেগুলার এক্সপ্রেশন</string>
     <string name="clipboard_search_subtitle">ক্লিপবোর্ড প্যানেলের উপরে একটি সার্চ বার দেখান। আপনি টাইপ করার সাথে সাথে এটি ইতিহাস ফিল্টার করে</string>
     <string name="clipboard_search_title">সার্চ বার</string>
@@ -2067,7 +2067,7 @@
     <string name="community_publish_updates_hint">আপনার আগে প্রকাশিত একটি %1$s এর আইডি, সেটির একটি নতুন সংস্করণ পাঠানোর জন্য</string>
     <string name="community_publish_updates_label">আপনার আগেরটিকে প্রতিস্থাপন করে (ঐচ্ছিক)</string>
     <string name="copy_rules_add_action">একটি নিয়ম যোগ করুন</string>
-    <string name="copy_rules_add_body">প্যাটার্নটি একটি রেগুলার এক্সপ্রেশন এবং কেস কোনো বিষয় নয়। https?://(www\.)? প্রতিটি ওয়েব অ্যাড্রেসের সামনের অংশ সরিয়ে ফেলে। রিপ্লেসমেন্টটি প্যাটার্নের একটি গ্রুপকে নাম দিতে পারে, যেমন $1।</string>
+    <string name="copy_rules_add_body">প্যাটার্নটি একটি রেগুলার এক্সপ্রেশন এবং কেস কোনো বিষয় নয়। https?://(www\\.)? প্রতিটি ওয়েব অ্যাড্রেসের সামনের অংশ সরিয়ে ফেলে। রিপ্লেসমেন্টটি প্যাটার্নের একটি গ্রুপকে নাম দিতে পারে, যেমন $1।</string>
     <string name="copy_rules_add_title">একটি নিয়ম যোগ করুন</string>
     <string name="copy_rules_bad_pattern">এই প্যাটার্নটি এখনও একটি রেগুলার এক্সপ্রেশন নয়</string>
     <string name="copy_rules_delete_desc">%1$s নিয়মটি মুছে ফেলুন</string>
@@ -2398,9 +2398,9 @@
         <item quantity="other">টেবিল থেকে %1$d স্নিপেট ইম্পোর্ট করবেন?</item>
     </plurals>
     <string name="expander_deleted_snackbar">%1$s মুছে ফেলা হয়েছে</string>
-    <string name="expander_escape_backslash_label">ব্যাকস্ল্যাশ \</string>
+    <string name="expander_escape_backslash_label">ব্যাকস্ল্যাশ \\</string>
     <string name="expander_escape_backtick_label">ব্যাকটিক `</string>
-    <string name="expander_escape_info">একটি স্নিপেট যা তাৎক্ষণিকভাবে প্রসারিত হওয়ার জন্য সেট করা হয়েছে, তা শেষ অক্ষর টাইপ করার সাথে সাথেই তার ট্রিগারকে প্রতিস্থাপন করে। ট্রিগারের ঠিক আগে এই অক্ষরটি টাইপ করুন এবং ট্রিগারটি টেক্সট হিসেবেই থাকবে। অক্ষরটি নিজে মুছে যাবে। ডিফল্ট হলো ব্যাকস্ল্যাশ, তাই \btw লিখলে btw দেখাবে। আপনি যদি শব্দের আগে এই অক্ষরটি ব্যবহার করেন তবে \'Off\' বেছে নিন।</string>
+    <string name="expander_escape_info">একটি স্নিপেট যা তাৎক্ষণিকভাবে প্রসারিত হওয়ার জন্য সেট করা হয়েছে, তা শেষ অক্ষর টাইপ করার সাথে সাথেই তার ট্রিগারকে প্রতিস্থাপন করে। ট্রিগারের ঠিক আগে এই অক্ষরটি টাইপ করুন এবং ট্রিগারটি টেক্সট হিসেবেই থাকবে। অক্ষরটি নিজে মুছে যাবে। ডিফল্ট হলো ব্যাকস্ল্যাশ, তাই \\btw লিখলে btw দেখাবে। আপনি যদি শব্দের আগে এই অক্ষরটি ব্যবহার করেন তবে \'Off\' বেছে নিন।</string>
     <string name="expander_escape_off_label">বন্ধ</string>
     <string name="expander_escape_subtitle">ট্রিগারটিকে টেক্সট হিসেবে রাখতে অবিলম্বে প্রসারিত হয় এমন একটি ট্রিগারের সামনে এটি টাইপ করুন</string>
     <string name="expander_escape_title">এস্কেপ ক্যারেক্টার</string>
@@ -2975,7 +2975,6 @@
     <string name="fonts_tool_floating_desc">কিবোর্ডটিকে একটি প্যানেলে আলাদা করুন যা আপনি সরাতে পারবেন</string>
     <string name="fonts_tool_floating_title">ফ্লোটিং কিবোর্ড</string>
     <string name="fonts_tool_gallery_desc">কীবোর্ডের ভেতরেই আপনার ছবি এবং ভিডিও: অ্যালবাম, বাছাই, একটি ভিউয়ার এবং এডিটর, এবং এমন একটি সেন্ড অপশন যা অ্যাপকে শুধুমাত্র একটি কপি দেয়</string>
-    <string name="fonts_tool_gif_desc">GIF (Klipy, GIPHY) খুঁজুন এবং কীবোর্ড থেকে সেগুলো পাঠান</string>
     <string name="fonts_tool_grammar_desc">আপনার লেখা টেক্সটে ব্যাকরণগত সমস্যা আছে কিনা তা পরীক্ষা করুন। হার্পার এটি অফলাইনে করে</string>
     <string name="fonts_tool_grammar_title">ব্যাকরণ পরীক্ষা</string>
     <string name="fonts_tool_handwriting_desc">আঙুল বা এস পেন (S Pen) দিয়ে হাতে শব্দ লিখুন। আপনার ডিভাইস এটি শনাক্ত করবে</string>
@@ -4027,7 +4026,6 @@
         <item quantity="one">অ্যাপটি %2$d স্টিকার সহ %1$s ইম্পোর্ট করেছে।</item>
         <item quantity="other">অ্যাপটি %2$d স্টিকার সহ %1$s ইম্পোর্ট করেছে।</item>
     </plurals>
-    <string name="import_stickers_empty_subtitle">আপনার ছবি থেকে স্টিকার যোগ করুন, অথবা কীবোর্ডে একটি ক্লিপি (Klipy) বা জিআইপিএইচওয়াই (GIPHY) স্টিকার চেপে ধরে রাখুন</string>
     <string name="import_stickers_empty_title">এই প্যাকে কোনো স্টিকার নেই</string>
     <string name="import_stickers_move_selected">নির্বাচিত স্টিকারগুলো অন্য প্যাকে সরান</string>
     <plurals name="import_stickers_move_title">
@@ -4549,7 +4547,7 @@
     <string name="keypress_top_row_holds_none_desc">কোনো সংখ্যা নেই, তাই কীগুলি তাদের অ্যাকসেন্টসহ খোলে</string>
     <string name="keypress_top_row_holds_subtitle">q থেকে p কী-গুলোতে কী ধরনের হোল্ড কাজ করবে</string>
     <string name="keypress_top_row_holds_symbols">চিহ্নসমূহ</string>
-    <string name="keypress_top_row_holds_symbols_desc">সংখ্যার পরিবর্তে ! @ # $ % ^ &amp; * ( )</string>
+    <string name="keypress_top_row_holds_symbols_desc" formatted="false">সংখ্যার পরিবর্তে ! @ # $ % ^ &amp; * ( )</string>
     <string name="keypress_top_row_holds_title">উপরের সারিতে প্রেস করে ধরে রাখুন</string>
     <string name="keypress_value_dp">%1$d dp</string>
     <string name="keypress_value_ms">%1$d মি.সে.</string>
@@ -4720,7 +4718,7 @@
     <string name="langemoji_emoji_insert_replace_desc">birthday টাইপ করুন, 🎂 চাপুন, এবং শুধুমাত্র 🎂 থাকবে</string>
     <string name="langemoji_emoji_insert_replace_label">শব্দ প্রতিস্থাপন করুন</string>
     <string name="langemoji_emoji_kaomoji_info">এটি ইমোজি প্যানেলের ট্যাবের শেষে একটি কাওমোজি ট্যাব এবং একটি ইমোটিকন ট্যাব যোগ করে। কাওমোজি হলো জাপানি স্টাইলের মুখভঙ্গি, যেমন (╯°□°）╯︵ ┻━┻। ইমোটিকন হলো পশ্চিমা ASCII স্টাইল, যেমন :-D এবং &lt;3। উভয় ট্যাবই সেগুলোকে মেজাজ অনুযায়ী সাজায়। আপনি যদি একটিতে চাপ দেন, তবে কীবোর্ড এটিকে সাধারণ টেক্সট হিসেবে টাইপ করবে। এটি আপনার ইমোজি হিস্ট্রিতে যাবে না।</string>
-    <string name="langemoji_emoji_kaomoji_subtitle">দুটি অতিরিক্ত ট্যাব: ¯\_(ツ)_/¯ এবং :-)</string>
+    <string name="langemoji_emoji_kaomoji_subtitle">দুটি অতিরিক্ত ট্যাব: ¯\\_(ツ)_/¯ এবং :-)</string>
     <string name="langemoji_emoji_kaomoji_title">কাওমোজি এবং ইমোটিকন</string>
     <string name="langemoji_emoji_keywords_subtitle">অন্য ভাষায় ইমোজি খুঁজতে কিওয়ার্ড ডাউনলোড বা ইম্পোর্ট করুন</string>
     <string name="langemoji_emoji_keywords_title">ইমোজি কিওয়ার্ড</string>
@@ -5672,7 +5670,7 @@
     <string name="layout_editor_action_switch_ime_title">নির্দিষ্ট কিবোর্ডে সুইচ করুন</string>
     <string name="layout_editor_action_switch_layout_detail">আপনার চালু করা পরবর্তী লেআউটে পরিবর্তন করে</string>
     <string name="layout_editor_action_switch_layout_title">লেআউট পরিবর্তন করুন</string>
-    <string name="layout_editor_action_symbols_detail">\?123 এবং =\&lt; পেজগুলোর মধ্যে পরিবর্তন করে</string>
+    <string name="layout_editor_action_symbols_detail">\?123 এবং =\\&lt; পেজগুলোর মধ্যে পরিবর্তন করে</string>
     <string name="layout_editor_action_symbols_title">চিহ্নের পৃষ্ঠা</string>
     <string name="layout_editor_action_tab_detail">একটি আসল ট্যাব কী প্রেস পাঠায়</string>
     <string name="layout_editor_action_tab_title">ট্যাব</string>
@@ -5747,7 +5745,6 @@
     <string name="layout_editor_composer_inherit_desc">উপরের ভাষাটি পদ্ধতি নির্ধারণ করে</string>
     <string name="layout_editor_composer_jyutping">জ্যুতপিং (粵拼)</string>
     <string name="layout_editor_composer_jyutping_desc">রোমান অক্ষরে ক্যান্টোনিজ শব্দ টাইপ করুন</string>
-    <string name="layout_editor_composer_khipro">ক্ষিপ্র (Khipro)</string>
     <string name="layout_editor_composer_khipro_dark">খিপরো ডার্ক</string>
     <string name="layout_editor_composer_khipro_dark_desc">খিপরো, কিন্তু অক্ষরগুলি কেবল তখনই যুক্ত হয় যখন আপনি সেগুলোর পরে / চাপেন</string>
     <string name="layout_editor_composer_khipro_desc">ছোট হাতের অক্ষরে বাংলা টাইপ করুন, মডিফায়ার হিসেবে f এবং / ব্যবহার করে</string>
@@ -6165,7 +6162,6 @@
     <string name="layout_editor_width_increase_desc">কী-টিকে আরও চওড়া করুন</string>
     <string name="layout_editor_width_percent_label">সারির অংশ</string>
     <string name="layout_editor_your_layouts_title">আপনার লেআউটগুলি</string>
-    <string name="layout_extend_edge_keys_info">কিছু সারি কীবোর্ডের চেয়ে ছোট হয়, যেমন QWERTY-এর A থেকে L সারি। এগুলোর বাম ও ডান প্রান্তে ফাঁকা জায়গা থাকে। এই সেটিং চালু থাকলে, সেই ফাঁকা জায়গায় ট্যাপ করলে সারির প্রান্তের কি-টি টাইপ হবে, অর্থাৎ A-এর বামে ট্যাপ করলে A টাইপ হবে। কি-গুলোর আকার বা অবস্থান পরিবর্তন হয় না। শুধুমাত্র ট্যাপ করার এলাকাটি বড় হয়। এই সেটিংটি ডিফল্টভাবে চালু থাকে।</string>
     <string name="layout_extend_edge_keys_subtitle">ছোট সারির শেষে ফাঁকা জায়গায় ট্যাপ করলে নিকটতম কি টাইপ হবে</string>
     <string name="layout_extend_edge_keys_title">প্রান্তের কীগুলোকে ফাঁকা জায়গায় প্রসারিত করুন</string>
     <string name="layout_floating_handle_bottom_label">কী-এর নিচে</string>
@@ -6255,10 +6251,10 @@
     <string name="layout_number_row_in_symbols_subtitle">\?123 সিম্বল লেয়ারেও ডিজিট রো রাখুন</string>
     <string name="layout_number_row_in_symbols_title">চিহ্নের মধ্যে সংখ্যার সারি</string>
     <string name="layout_number_row_info">কীবোর্ডটি অক্ষরের সারির উপরে ১ থেকে ০ পর্যন্ত সংখ্যার একটি সারি যোগ করে, যাতে আপনাকে সংখ্যার জন্য চেপে ধরে রাখতে না হয়। এটি চালু থাকলে উপরের সারির অক্ষরের চেপে ধরে রাখা সংখ্যাগুলো আর পাওয়া যাবে না। কীবোর্ডটি এক সারি লম্বা হয়ে যাবে।</string>
-    <string name="layout_number_row_on_keypad_info">একটি নম্বর, ফোন, তারিখ বা সময়ের ফিল্ডে একটি কিপ্যাড থাকে, যা ইতিমধ্যেই সংখ্যা দিয়ে শুরু হয়, তাই নম্বর রো-তে পরিবর্তে চিহ্ন থাকে: ফোন ফিল্ডে + * # , ; ( ) - / . এবং অন্যগুলোতে + - * / = ( ) % : .। এটি ডিফল্ট। খালি কিপ্যাডে টাইপ করতে এটি বন্ধ করুন, যা এক সারি ছোট। অক্ষরের ওপরের সংখ্যার সারিটি এতে প্রভাবিত হয় না।</string>
+    <string name="layout_number_row_on_keypad_info" formatted="false">একটি নম্বর, ফোন, তারিখ বা সময়ের ফিল্ডে একটি কিপ্যাড থাকে, যা ইতিমধ্যেই সংখ্যা দিয়ে শুরু হয়, তাই নম্বর রো-তে পরিবর্তে চিহ্ন থাকে: ফোন ফিল্ডে + * # , ; ( ) - / . এবং অন্যগুলোতে + - * / = ( ) % : .। এটি ডিফল্ট। খালি কিপ্যাডে টাইপ করতে এটি বন্ধ করুন, যা এক সারি ছোট। অক্ষরের ওপরের সংখ্যার সারিটি এতে প্রভাবিত হয় না।</string>
     <string name="layout_number_row_on_keypad_subtitle">সংখ্যা এবং ফোন ফিল্ডে কিপ্যাডের উপরের সারিটি রাখুন</string>
     <string name="layout_number_row_on_keypad_title">নাম্বার প্যাডে সিম্বল সারি</string>
-    <string name="layout_number_row_shift_symbols_info">লেটার লেআউটে শিফট চেপে ধরে রাখলে, নাম্বার রো-তে ডিজিটের পরিবর্তে সিম্বল লেয়ারের পূর্ণ সারি (= \ &lt; &gt; [ ] { } | ~) দেখা যায়। আপনি একটি শিফট চাপ দিয়েই সেই সিম্বলগুলোতে পৌঁছাতে পারেন এবং আপনাকে সিম্বল লেয়ারে পরিবর্তন করতে হয় না। দ্বিতীয় সিম্বল লেয়ারে, নাম্বার রো-তে ইতিমধ্যেই আরও অ্যারো এবং কম্পারিজন সিম্বল দেখা যায়।</string>
+    <string name="layout_number_row_shift_symbols_info">লেটার লেআউটে শিফট চেপে ধরে রাখলে, নাম্বার রো-তে ডিজিটের পরিবর্তে সিম্বল লেয়ারের পূর্ণ সারি (= \\ &lt; &gt; [ ] { } | ~) দেখা যায়। আপনি একটি শিফট চাপ দিয়েই সেই সিম্বলগুলোতে পৌঁছাতে পারেন এবং আপনাকে সিম্বল লেয়ারে পরিবর্তন করতে হয় না। দ্বিতীয় সিম্বল লেয়ারে, নাম্বার রো-তে ইতিমধ্যেই আরও অ্যারো এবং কম্পারিজন সিম্বল দেখা যায়।</string>
     <string name="layout_number_row_shift_symbols_subtitle">ডিজিট সারিকে চিহ্নে পরিবর্তন করতে শিফট কী চেপে ধরে রাখুন</string>
     <string name="layout_number_row_shift_symbols_title">শিফটে চিহ্নসমূহ</string>
     <string name="layout_number_row_subtitle">অক্ষরের উপরে সংখ্যার একটি সারি দেখান</string>
@@ -6481,7 +6477,7 @@
     <string name="lookup_settings_recordings_title">রেকর্ড করা উচ্চারণ</string>
     <string name="lookup_settings_selection_subtitle">নির্বাচিত টেক্সটের জন্য অন্যান্য অ্যাপের মেনুতে শো খুঁজুন</string>
     <string name="lookup_settings_selection_title">নির্বাচন মেনুতে খুঁজুন</string>
-    <string name="lookup_settings_site_custom_hint">শব্দের জায়গায় %s সহ এর ঠিকানা, যেমন https://example.com/search?q=%s। এটি তার নাম দিয়ে খুলুন মেনুতে দেখানো হয়।</string>
+    <string name="lookup_settings_site_custom_hint" formatted="false">শব্দের জায়গায় %s সহ এর ঠিকানা, যেমন https://example.com/search?q=%s। এটি তার নাম দিয়ে খুলুন মেনুতে দেখানো হয়।</string>
     <string name="lookup_settings_site_custom_title">আপনার নিজস্ব ওয়েবসাইট</string>
     <string name="lookup_settings_site_subtitle">ডিকশনারির \'ওপেন ইন\' মেনুতে %1$s অফার করুন</string>
     <string name="lookup_settings_style_title">ট্যাপ করা শব্দের জন্য কার্ড</string>
@@ -9116,7 +9112,6 @@
     <string name="search_kw_translate_models">অফলাইন অনুবাদ মডেল ডাউনলোড ডিলিট স্টোরেজ এমএল কিট গুগল</string>
     <string name="search_kw_translate_nllb">অফলাইন অনুবাদ মডেল ডাউনলোড ডিলিট স্টোরেজ nllb মেটা ফেসবুক ctranslate2 ২০০ ভাষা সোয়াহিলি আমহারিক ইওরুবা অ-বাণিজ্যিক</string>
     <string name="search_kw_translate_only_downloaded">অফলাইন মডেল পিকার মেনু ভাষার তালিকা ছোট ফিল্টার লুকান</string>
-    <string name="search_kw_translate_server">openai compatible selfhosted hosted local llm ai model ollama llama studio vllm localai chat completions</string>
     <string name="search_kw_typing">বানান পরীক্ষা, অটোসম্পূর্ণ, প্রেডিক্টিভ টেক্সট, গ্লাইড, সোয়াইপ টাইপিং, জেসচার, পরিচিতি, পূর্বাবস্থায় ফেরানো</string>
     <string name="search_kw_typing_auto_capitalize">autocaps autocapitalize autocapitalisation</string>
     <string name="search_kw_typing_auto_close_brackets">অটোক্লোজ পেয়ার প্যারেনথেসিস ব্রেসেস প্যারেনথেসিস ম্যাচিং কমপ্লিট ক্লোজিং</string>
@@ -9712,7 +9707,6 @@
     <string name="speech_voices_missing_languages">%1$s-এর জন্য কোনো অফলাইন ভয়েস নেই। ফোনের নিজস্ব ভয়েস সেগুলো পড়ে শোনাবে।</string>
     <string name="speech_voices_not_in_build">এই বিল্ডে কোনো ONNX রানটাইম নেই, তাই অফলাইন ভয়েস উপলব্ধ নয়। ফোনের নিজস্ব ভয়েস জোরে পড়ে শোনাবে।</string>
     <string name="speech_voices_offline_build_info">এই অফলাইন বিল্ডটি ভয়েস ডাউনলোড করতে পারে না। রিড ব্যাক পরিবর্তে ফোনের টেক্সট-টু-স্পিচ ভয়েস ব্যবহার করে।</string>
-    <string name="spell_checker_name">ডাব্লিউএম কিবোর্ড (হার্পার)</string>
     <string name="spell_module_title">হানস্পেল স্পেল চেকার</string>
     <string name="st_sign_in_no_client">এই বিল্ডটিতে কোনো SmartThings সাইন-ইন নেই; পরিবর্তে একটি ব্যক্তিগত অ্যাক্সেস টোকেন পেস্ট করুন।</string>
     <string name="st_sign_in_subtitle">আপনার ব্রাউজার স্যামসাং-এর লগইন খুলবে। স্মার্টথিংস কীবোর্ডকে এমন একটি কী দেয় যা প্রায় এক মাস ব্যবহার না করলে নিজে থেকেই রিনিউ হয়ে যায়।</string>
@@ -13241,7 +13235,7 @@
     <string name="typing_flick_popup_info">ফ্লিক দিকনির্দেশনা আছে এমন কোনো কি চেপে ধরে রাখলে, কি-এর উপরে একটি পপআপ ৩×৩ গ্রিডে মাঝের অক্ষর এবং তার সব ফ্লিক অক্ষরগুলো দেখায়। আপনার আঙুল যেদিকে যাচ্ছে সেটি আলোকিত হয়, যাতে আপনি তোলার আগে চেক করতে পারেন। কিগুলোতে যদি ইতিমধ্যে ফ্লিক আর্মস দেখা যায় এবং আপনি কিগুলোর চারপাশে পপআপ ঢাকতে না চান তবে এটি বন্ধ করুন। ডিফল্টভাবে চালু থাকে।</string>
     <string name="typing_flick_popup_subtitle">একটি ফ্লিক কি চেপে ধরলে এর অক্ষরগুলো একটি ক্রসে দেখায়, আপনার আঙুলের নিচে থাকা অক্ষরটি আলোকিত হয়</string>
     <string name="typing_flick_popup_title">ফ্লিক পপআপ</string>
-    <string name="typing_flick_reach_info">গ্লাইড টাইপিং চালু থাকলে, ফ্লিক ক্যারেক্টারযুক্ত কোনো অক্ষরের ওপর শুরু হওয়া সোয়াইপ ততক্ষণ পর্যন্ত ফ্লিক হিসেবে গণ্য হয় যতক্ষণ না এটি আঙুল রাখার জায়গা থেকে কি-এর কর্ণের সাপেক্ষে এই দূরত্ব অতিক্রম করে। এর পরে, সোয়াইপটি একটি গ্লাইড করা শব্দে পরিণত হয়। যে সোয়াইপটি মোড় নেয়, অথবা এমন কোনো দিকে অন্য অক্ষরের কাছে পৌঁছায় যেখানে কোনো ফ্লিক ক্যারেক্টার নেই, তা দ্রুত শব্দে পরিণত হয়। যদি সেই কিগুলো থেকে দীর্ঘ গ্লাইড দেরিতে শুরু হয় তবে রিচ কমিয়ে দিন; আর যদি একটি দীর্ঘ ফ্লিক শব্দে পরিণত হয় তবে এটি বাড়িয়ে দিন। ডিফল্ট মান হলো ১৪১%।</string>
+    <string name="typing_flick_reach_info" formatted="false">গ্লাইড টাইপিং চালু থাকলে, ফ্লিক ক্যারেক্টারযুক্ত কোনো অক্ষরের ওপর শুরু হওয়া সোয়াইপ ততক্ষণ পর্যন্ত ফ্লিক হিসেবে গণ্য হয় যতক্ষণ না এটি আঙুল রাখার জায়গা থেকে কি-এর কর্ণের সাপেক্ষে এই দূরত্ব অতিক্রম করে। এর পরে, সোয়াইপটি একটি গ্লাইড করা শব্দে পরিণত হয়। যে সোয়াইপটি মোড় নেয়, অথবা এমন কোনো দিকে অন্য অক্ষরের কাছে পৌঁছায় যেখানে কোনো ফ্লিক ক্যারেক্টার নেই, তা দ্রুত শব্দে পরিণত হয়। যদি সেই কিগুলো থেকে দীর্ঘ গ্লাইড দেরিতে শুরু হয় তবে রিচ কমিয়ে দিন; আর যদি একটি দীর্ঘ ফ্লিক শব্দে পরিণত হয় তবে এটি বাড়িয়ে দিন। ডিফল্ট মান হলো ১৪১%।</string>
     <string name="typing_flick_reach_subtitle">গ্লাইড টাইপিং শুরু হওয়ার আগে একটি ফ্লিক কি থেকে সোয়াইপ কতদূর পর্যন্ত গেলে তা ফ্লিক হিসেবে গণ্য হবে</string>
     <string name="typing_flick_reach_title">ফ্লিক রিচ</string>
     <string name="typing_forward_delete_swipe_subtitle">সামনের টেক্সট মুছে ফেলার জন্য ফরওয়ার্ড ডিলিট কী-তে ডানদিকে সোয়াইপ করুন</string>
@@ -13602,7 +13596,7 @@
     <string name="typing_key_swipe_preset_punctuation_desc">ফুলস্টপ কীতে: বাম দিকে কমা, উপরে প্রশ্নবোধক চিহ্ন, ডান দিকে বিস্ময়সূচক চিহ্ন</string>
     <string name="typing_key_swipe_preset_subtitle">একবারে সংখ্যা, চিহ্ন বা এডিটিং শর্টকাট</string>
     <string name="typing_key_swipe_preset_symbols">চিহ্ন</string>
-    <string name="typing_key_swipe_preset_symbols_desc">! @ # $ % ^ &amp; * ( ) উপরের সারিতে বাম দিকে এবং উপরে</string>
+    <string name="typing_key_swipe_preset_symbols_desc" formatted="false">! @ # $ % ^ &amp; * ( ) উপরের সারিতে বাম দিকে এবং উপরে</string>
     <string name="typing_key_swipe_preset_title">একটি প্রিসেট যোগ করুন</string>
     <string name="typing_key_swipe_row_title">%1$s কী</string>
     <string name="typing_key_swipes_info">একটি কী-এর চারপাশে আটটি দিকের যেকোনো একটিতে একটি অক্ষর বা অ্যাকশন রাখুন, এবং কী থেকে সেই দিকে একটি ছোট সোয়াইপ করলে তা টাইপ হবে বা কাজ করবে। সোয়াইপগুলো কী-এর সাথে সম্পর্কিত, কোনো লেআউটের সাথে নয়, তাই Q-এর উপরে এবং ডানদিকে আপনি যে 1 রেখেছেন তা QWERTY, AZERTY এবং Q যুক্ত অন্য যেকোনো লেআউটে থাকবে। যেখানে কোনো লেআউটে ইতিমধ্যে সেই দিকে একটি সোয়াইপ আছে, সেখানে লেআউটের নিজস্ব সোয়াইপটি থেকে যাবে। প্রতিটি কী তার সোয়াইপগুলোকে ছোট করে তার মুখে আঁকে, এবং গ্লাইড টাইপিং এখনও কাজ করে: একটি সোয়াইপ যা বাঁক নেয়, বা অন্য অক্ষরে চলে যায়, একটি শব্দ গ্লাইড করে। সোয়াইপযুক্ত একটি কী তার হিন্ট এবং নির্বাচনের জন্য স্লাইড করার সোয়াইপ ডাউন ছেড়ে দেয়। শুধুমাত্র অক্ষরের পৃষ্ঠায় এগুলো পাওয়া যায়।</string>
@@ -13680,12 +13674,12 @@
     <string name="typing_letter_swipe_select_key_label">একটি কী-তে স্লাইড করুন</string>
     <string name="typing_letter_swipe_type_words_desc">কিগুলোর উপর দিয়ে সোয়াইপ করলে একটি শব্দ তৈরি হয়</string>
     <string name="typing_letter_swipe_type_words_label">শব্দ টাইপ করুন</string>
-    <string name="typing_lm_strength_info">আপনি যখন কোনো শব্দ টাইপ করেন, তখন কনটেক্সট মডেলটি এ পর্যন্ত লেখা বাক্যটি পড়ে এবং সেটির সাথে মানানসই বিকল্পগুলোকে সামনে নিয়ে আসে, যেমন \"want to\"-এর পরে \"buy\"-এর জায়গায় \"by\" আসতে পারে। এটি নির্ধারণ করে যে এটি কোনো শব্দকে কতটা ওপরে তুলবে বা নিচে নামাবে। হাজার হাজার টাইপ করা বাক্যের ওপর পরিমাপ করে ১০০% ডিফল্ট হিসেবে সেট করা হয়। কম মান রাখলে কি এবং অভিধানগুলোকে বেশি বিশ্বাস করা হয়, আর ০% রাখলে মডেলটি র‍্যাঙ্কিং থেকে দূরে থাকে অথচ এটি পরবর্তী শব্দের পূর্বাভাস দিতে থাকে। বেশি মান রাখলে মডেলটি কি-বোর্ডের টাইপ করা বানানকে প্রায়ই ওভাররুল করতে পারে, যা ভুল টাইপ করার ক্ষেত্রে সাহায্য করতে পারে আবার আপনি যা বোঝাতে চাননি এমন শব্দও বেছে নিতে পারে।</string>
+    <string name="typing_lm_strength_info" formatted="false">আপনি যখন কোনো শব্দ টাইপ করেন, তখন কনটেক্সট মডেলটি এ পর্যন্ত লেখা বাক্যটি পড়ে এবং সেটির সাথে মানানসই বিকল্পগুলোকে সামনে নিয়ে আসে, যেমন \"want to\"-এর পরে \"buy\"-এর জায়গায় \"by\" আসতে পারে। এটি নির্ধারণ করে যে এটি কোনো শব্দকে কতটা ওপরে তুলবে বা নিচে নামাবে। হাজার হাজার টাইপ করা বাক্যের ওপর পরিমাপ করে ১০০% ডিফল্ট হিসেবে সেট করা হয়। কম মান রাখলে কি এবং অভিধানগুলোকে বেশি বিশ্বাস করা হয়, আর ০% রাখলে মডেলটি র‍্যাঙ্কিং থেকে দূরে থাকে অথচ এটি পরবর্তী শব্দের পূর্বাভাস দিতে থাকে। বেশি মান রাখলে মডেলটি কি-বোর্ডের টাইপ করা বানানকে প্রায়ই ওভাররুল করতে পারে, যা ভুল টাইপ করার ক্ষেত্রে সাহায্য করতে পারে আবার আপনি যা বোঝাতে চাননি এমন শব্দও বেছে নিতে পারে।</string>
     <string name="typing_lm_strength_subtitle">আপনি যা টাইপ করেন তার জন্য প্রসঙ্গ মডেল প্রস্তাবিত শব্দগুলোকে কতটা সরাবে</string>
     <string name="typing_lm_strength_title">ভাষা মডেলের শক্তি</string>
     <string name="typing_magnifier_follows_subtitle">ম্যাগনিফায়ারটি কার্সারের ওপর রাখুন। বন্ধ থাকলে এটি কিবোর্ডের ওপরে থাকে</string>
     <string name="typing_magnifier_follows_title">লেখা অনুসরণ করুন</string>
-    <string name="typing_mistype_tolerance_info">প্রতিটি ট্যাপ কোথায় পড়েছে তার ভিত্তিতে পড়া হয়, শুধু কোন কি-তে আঘাত করেছে তার ভিত্তিতে নয়, তাই একটি কি-এর প্রান্তের কাছাকাছি ট্যাপকেও পাশের কি হিসেবে পড়া হতে পারে। এটি নির্ধারণ করে যে সেই রিডিং কতটা উদার হবে। ১০০%-এর উপরে, একটি প্রতিবেশী কি-এর বেশ ভেতরে ট্যাপ করাও একটি সম্ভাব্য ভুল হিসেবে গণ্য হয়, যা দ্রুত বা ব্যস্ত টাইপিং এবং বড় আঙুলের জন্য উপযুক্ত। ১০০%-এর নিচে, আপনি যে কি-তে আঘাত করেছেন সেটিকে বেশি গুরুত্ব দেওয়া হয়, যা সতর্ক টাইপিংয়ের জন্য উপযুক্ত। এটি স্ট্রিপে কোন শব্দগুলো অফার করা হবে এবং অটোকারেক্ট কী বেছে নেবে তা পরিবর্তন করে। ডিফল্ট হলো ১০০%।</string>
+    <string name="typing_mistype_tolerance_info" formatted="false">প্রতিটি ট্যাপ কোথায় পড়েছে তার ভিত্তিতে পড়া হয়, শুধু কোন কি-তে আঘাত করেছে তার ভিত্তিতে নয়, তাই একটি কি-এর প্রান্তের কাছাকাছি ট্যাপকেও পাশের কি হিসেবে পড়া হতে পারে। এটি নির্ধারণ করে যে সেই রিডিং কতটা উদার হবে। ১০০%-এর উপরে, একটি প্রতিবেশী কি-এর বেশ ভেতরে ট্যাপ করাও একটি সম্ভাব্য ভুল হিসেবে গণ্য হয়, যা দ্রুত বা ব্যস্ত টাইপিং এবং বড় আঙুলের জন্য উপযুক্ত। ১০০%-এর নিচে, আপনি যে কি-তে আঘাত করেছেন সেটিকে বেশি গুরুত্ব দেওয়া হয়, যা সতর্ক টাইপিংয়ের জন্য উপযুক্ত। এটি স্ট্রিপে কোন শব্দগুলো অফার করা হবে এবং অটোকারেক্ট কী বেছে নেবে তা পরিবর্তন করে। ডিফল্ট হলো ১০০%।</string>
     <string name="typing_mistype_tolerance_subtitle">একটি ট্যাপ পাশের কী-তে কতটা দূরে পড়লে তা ভুল হিসেবে গণ্য হবে</string>
     <string name="typing_mistype_tolerance_title">ভুল টাইপিং সহনশীলতা</string>
     <string name="typing_modifier_drag_info">Shift থেকে কোনো অক্ষরের ওপর ড্র্যাগ করে ছেড়ে দিলে এটি বড় হাতের অক্ষর টাইপ করে। Ctrl, Alt বা Meta থেকে কোনো কি-এর ওপর ড্র্যাগ করলে এটি Ctrl+C-এর মতো শর্টকাট পাঠায়। এই ড্র্যাগগুলো আপনার নিজের অঙ্গভঙ্গিতে সমস্যা করলে এটি বন্ধ করুন। Shift ট্যাপ করা, ক্যাপস লক-এর জন্য এটি ডাবল-ট্যাপ করা এবং অন্য আঙুল দিয়ে বড় হাতের অক্ষর টাইপ করতে এটি ধরে রাখা কাজ করা চালিয়ে যাবে।</string>

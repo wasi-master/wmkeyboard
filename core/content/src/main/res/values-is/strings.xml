@@ -207,7 +207,6 @@
         <item quantity="one">Forritið fjarlægði %1$d kveikju sem lyklaborðið getur ekki fylgst með. Búturinn verður áfram á listanum.</item>
         <item quantity="other">Forritið fjarlægði %1$d kveikjur sem lyklaborðið getur ekki fylgst með. Bútarnir verða áfram á listanum.</item>
     </plurals>
-    <string name="core_content_snippet_text_bad_header">Byrjar á 333 en er ekki heil 333 kveikjulína 333. Til að láta textalínu byrja á 333 skal skrifa \333 í staðinn</string>
     <string name="core_content_snippet_text_bad_pattern">Ekki er hægt að nota mynstrið: %1$s</string>
     <string name="core_content_snippet_text_bad_value">%1$s getur ekki verið %2$s</string>
     <string name="core_content_snippet_text_before_header">Texti á undan fyrstu === kveikjulínu ===. Byrjaðu blokk með einni, eða byrjaðu línuna á #</string>
@@ -220,7 +219,7 @@
     <string name="core_content_snippet_text_skipped_line">Sleppti bútnum í línu %1$d, sem er með villu í sér</string>
     <string name="core_content_snippet_text_unknown_link">\@link nefnir %1$s, og enginn bútur hérna hefur þann kveikjara</string>
     <string name="core_content_snippet_text_unknown_picture">\@picture nefnir %1$s, sem enginn bútur notar. Bættu við myndum í ritlinum fyrir bútinn sjálfan</string>
-    <string name="core_content_snippet_text_unknown_setting">Lyklaborðið þekkir ekki stillinguna %1$s. Til að byrja texta bút á @, skrifaðu \@ í staðinn</string>
+    <string name="core_content_snippet_text_unknown_setting">Lyklaborðið þekkir ekki stillinguna %1$s. Til að byrja texta bút á @, skrifaðu \\@ í staðinn</string>
     <string name="core_content_snippet_var_app_info">Nafn forritsins sem þú skrifar í</string>
     <string name="core_content_snippet_var_battery_info">Rafhlöðuhlaðan, til dæmis 85%</string>
     <string name="core_content_snippet_var_clip_info">Nýjasta færslan á klemmuspjaldinu</string>

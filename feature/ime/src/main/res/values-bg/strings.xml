@@ -1157,7 +1157,6 @@
     <string name="ime_files_done">Готово</string>
     <string name="ime_files_downloads">Изтегляния</string>
     <string name="ime_files_empty">Тук няма нищо</string>
-    <string name="ime_files_empty_filtered">Ааа</string>
     <string name="ime_files_expand_desc">Увеличаване на височината</string>
     <string name="ime_files_hide_hidden">Скриване на скритите файлове</string>
     <string name="ime_files_kde_unreadable">Файлът не можа да бъде прочетен за изпращане</string>
@@ -1549,7 +1548,6 @@
     <string name="ime_gif_favourites_empty">Все още нямате любими. Задръжте пръста си върху GIF, за да го добавите.</string>
     <string name="ime_gif_favourites_label">Любими</string>
     <string name="ime_gif_item_desc">GIF</string>
-    <string name="ime_gif_need_key_body">Инструментът за GIF файлове се нуждае от API ключ от Klipy или GIPHY. И двата ключа са безплатни. Добавете ключ в настройките за този инструмент.</string>
     <string name="ime_gif_recent_empty">GIF файловете, които изпращате, се показват тук.</string>
     <string name="ime_gif_recent_label">Скорошни</string>
     <string name="ime_gif_search_empty">Няма GIF файлове за „%1$s“</string>
@@ -3164,8 +3162,6 @@
     <string name="ime_sticker_info_untitled">Без заглавие</string>
     <string name="ime_sticker_local_search_empty">Няма ваши стикери, съответстващи на „%1$s“</string>
     <string name="ime_sticker_manage_packs_action">Управление на пакетите</string>
-    <string name="ime_sticker_need_key_body">Инструментът за стикери се нуждае от API ключ от Klipy или GIPHY. И двата ключа са безплатни. Добавете ключ в настройките за този инструмент.</string>
-    <string name="ime_sticker_no_packs_empty">Все още няма пакети със стикери. Създайте пакет в настройките. Можете също да натиснете и задържите стикер от Klipy или GIPHY, за да го запазите тук.</string>
     <plurals name="ime_sticker_offer_count">
         <item quantity="one">%1$d стикер</item>
         <item quantity="other">%1$d стикера</item>
@@ -3766,7 +3762,6 @@
     <string name="ime_wmpass_no_vault">WM Pass все още няма хранилище. Първо създайте такова там.</string>
     <string name="ime_wmpass_not_released">WM Pass все още не е излязъл. Този инструмент започва да работи, след като бъде пуснат и инсталиран.</string>
     <string name="ime_wmpass_not_set">Не е зададено</string>
-    <string name="ime_wmpass_off">Ааа</string>
     <string name="ime_wmpass_open">Отвори WM Pass</string>
     <string name="ime_wmpass_open_item">Отваряне в WM Pass</string>
     <string name="ime_wmpass_password">Парола</string>

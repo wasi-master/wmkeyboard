@@ -8,4 +8,11 @@
     <string name="clipboard_refused_image_paste">粘贴</string>
     <string name="clipboard_refused_image_share">分享给应用</string>
     <string name="clipboard_refused_image_copy">仅复制</string>
+    <string name="fonts_tool_gif_desc">搜索 GIF（KLIPY、GIPHY）并直接从键盘发送</string>
+    <string name="import_stickers_empty_subtitle">从您的照片中添加贴纸，或在键盘中长按 KLIPY 或 GIPHY 贴纸</string>
+    <string name="layout_editor_composer_khipro">Khipro Classic (ক্ষিপ্র)</string>
+    <string name="layout_extend_edge_keys_info">某些行比键盘短，例如 QWERTY 布局的 A 到 L 行。它们在左右两端有空白区域。开启此设置后，点击该区域会输入该行末尾的按键，例如点击 A 的左侧会输入 A。按键的大小或位置不会改变。只有可点击的区域变大了。</string>
+    <string name="search_kw_translate_server">openai 兼容 自托管 托管 本地 llm ai 模型 ollama llama studio vllm localai 聊天补全 mozhi simplytranslate lingva translite libretranslate</string>
+    <string name="spell_checker_name">WM 键盘</string>
+    <string name="tooldetail_media_klipy_label">KLIPY API 密钥</string>
 </resources>

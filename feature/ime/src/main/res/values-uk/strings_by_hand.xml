@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Translations a person wrote or checked. tools/i18n/pull-play-translations.py
+     never writes these keys into strings.xml beside this file, so a Play pull
+     keeps them. A key here must not also be in that strings.xml: a resource
+     declared twice fails the build. -->
+<resources>
+    <string name="ime_gif_need_key_body">Для інструменту GIF потрібен ключ API від KLIPY або GIPHY. Обидва ключі безкоштовні. Додайте ключ у налаштуваннях цього інструменту.</string>
+    <string name="ime_sticker_need_key_body">Для інструмента стікерів потрібен ключ API від KLIPY або GIPHY. Обидва ключі безкоштовні. Додайте ключ у налаштуваннях цього інструмента.</string>
+    <string name="ime_sticker_no_packs_empty">Поки що немає наборів стікерів. Створіть набір у налаштуваннях. Ви також можете натиснути й утримувати стікер з KLIPY або GIPHY, щоб зберегти його тут.</string>
+</resources>

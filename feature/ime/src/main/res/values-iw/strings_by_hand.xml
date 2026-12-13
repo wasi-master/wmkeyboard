@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Translations a person wrote or checked. tools/i18n/pull-play-translations.py
+     never writes these keys into strings.xml beside this file, so a Play pull
+     keeps them. A key here must not also be in that strings.xml: a resource
+     declared twice fails the build. -->
+<resources>
+    <string name="ime_gif_need_key_body">כלי ה-GIF זקוק למפתח API מ-KLIPY או GIPHY. שני המפתחות בחינם. הוסף מפתח בהגדרות עבור כלי זה.</string>
+    <string name="ime_sticker_need_key_body">כלי המדבקות זקוק למפתח API מ-KLIPY או GIPHY. שני המפתחות בחינם. הוסף מפתח בהגדרות עבור כלי זה.</string>
+    <string name="ime_sticker_no_packs_empty">אין עדיין חבילות מדבקות. צור חבילה בהגדרות. ניתן גם ללחוץ לחיצה ארוכה על מדבקה מ-KLIPY או GIPHY כדי לשמור אותה כאן.</string>
+</resources>

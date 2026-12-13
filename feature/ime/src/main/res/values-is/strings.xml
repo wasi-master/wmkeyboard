@@ -1552,7 +1552,6 @@
     <string name="ime_gif_favourites_empty">Engin uppáhalds ennþá. Ýttu lengi á GIF til að bæta því við.</string>
     <string name="ime_gif_favourites_label">Eftirlæti</string>
     <string name="ime_gif_item_desc">GIF</string>
-    <string name="ime_gif_need_key_body">GIF-verkfærið þarf API-lykil frá Klipy eða GIPHY. Báðir lyklar eru ókeypis. Bættu við lykli í stillingum fyrir þetta verkfæri.</string>
     <string name="ime_gif_recent_empty">GIF-myndirnar sem þú sendir birtast hér.</string>
     <string name="ime_gif_recent_label">Nýleg</string>
     <string name="ime_gif_search_empty">Engin GIF fyrir „%1$s“</string>
@@ -3168,8 +3167,6 @@
     <string name="ime_sticker_info_untitled">Enginn titill</string>
     <string name="ime_sticker_local_search_empty">Engir límmiðar hjá þér passa við „%1$s“</string>
     <string name="ime_sticker_manage_packs_action">Stjórna pökkum</string>
-    <string name="ime_sticker_need_key_body">Umsjón tækisins fyrir límmiða þarf API lykil frá Klipy eða GIPHY. Báðir lyklar eru ókeypis. Bættu við lykli í stillingum fyrir þetta tól.</string>
-    <string name="ime_sticker_no_packs_empty">Engir límmiðapakkar ennþá. Búðu til pakka í stillingunum. Þú getur líka ýtt á og haldið inni límmiða frá Klipy eða GIPHY til að vista hann hér.</string>
     <plurals name="ime_sticker_offer_count">
         <item quantity="one">%1$d límmiði</item>
         <item quantity="other">%1$d límmiðar</item>

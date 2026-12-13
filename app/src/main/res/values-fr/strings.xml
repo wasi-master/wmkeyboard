@@ -999,7 +999,7 @@
     <string name="backup_blacklist_language_label">Bloquer dans</string>
     <string name="backup_blacklist_language_word_subtitle">Uniquement dans %1$s</string>
     <string name="backup_blacklist_no_matches">Aucun mot bloqué ne correspond à \"%1$s\".</string>
-    <string name="backup_blacklist_pattern_backreference_error">Les références arrière telles que \1 ne sont pas autorisées.</string>
+    <string name="backup_blacklist_pattern_backreference_error">Les références arrière telles que \\1 ne sont pas autorisées.</string>
     <string name="backup_blacklist_pattern_body">Masque chaque mot correspondant au motif du début à la fin, en ignorant la casse. /lo+l/ masque lol et loooool mais pas lolly.</string>
     <string name="backup_blacklist_pattern_empty_error">Écrivez un motif entre les barres obliques.</string>
     <string name="backup_blacklist_pattern_everything_error">Ce motif masquerait tous les mots.</string>
@@ -1519,7 +1519,7 @@
     <string name="backup_smb_encrypt_title">Chiffrer la connexion</string>
     <string name="backup_smb_host_hint">Un nom ou une adresse IP, par exemple 192.168.1.20</string>
     <string name="backup_smb_path_hint">Un dossier dans le partage. Laissez ce champ vide pour utiliser la racine du partage. L\'application créera le dossier s\'il n\'existe pas.</string>
-    <string name="backup_smb_share_hint">Uniquement le nom du partage. Pour \nasbackups, tapez backups.</string>
+    <string name="backup_smb_share_hint">Uniquement le nom du partage. Pour \\\\nas\\backups, tapez backups.</string>
     <string name="backup_smb_share_label">Partage</string>
     <string name="backup_sync_contents_title">Ce qui est synchronisé</string>
     <plurals name="backup_sync_done_changes">
@@ -1726,7 +1726,7 @@
     <string name="clipboard_key_row_subtitle">Une rangée de touches le long du bas du panneau du presse-papiers</string>
     <string name="clipboard_key_row_title">Touches ABC, espace et entrée</string>
     <string name="clipboard_limits_group">Limites</string>
-    <string name="clipboard_line_spacing_info">À 100 %, les lignes d\'un clip sont aussi proches que la police le permet. Augmentez cette valeur pour les espacer. La valeur par défaut est 130 %.</string>
+    <string name="clipboard_line_spacing_info" formatted="false">À 100 %, les lignes d\'un clip sont aussi proches que la police le permet. Augmentez cette valeur pour les espacer. La valeur par défaut est 130 %.</string>
     <string name="clipboard_line_spacing_subtitle">L\'espace entre les lignes du texte d\'un clip</string>
     <string name="clipboard_line_spacing_title">Interligne</string>
     <string name="clipboard_line_spacing_value">%1$d%%</string>
@@ -1800,8 +1800,8 @@
     <string name="clipboard_search_notes_info">Lorsque ce paramètre est activé, la recherche dans le presse-papiers examine également vos notes et liste les paragraphes correspondants au-dessus des extraits trouvés. Appuyez sur un passage pour le taper, ou maintenez-le enfoncé pour ouvrir sa note. Le commutateur d\'expressions régulières et le filtre de balises fonctionnent également sur les notes : une note étiquetée Citations apparaît sous l\'étiquette Citations comme un extrait. Les filtres Liens, Images, Fichiers, Épinglés, Non épinglés et Doublons excluent les notes. Les notes verrouillées ne sont jamais fouillées. Ce paramètre est activé par défaut.</string>
     <string name="clipboard_search_notes_subtitle">Lister les passages de vos notes qui correspondent à la recherche, au-dessus des clips</string>
     <string name="clipboard_search_notes_title">Rechercher aussi dans les notes</string>
-    <string name="clipboard_search_regex_info">Avec ce paramètre activé, ce que vous tapez dans la recherche du presse-papiers est une expression régulière au lieu de texte brut. ^https trouve les clips qui commencent par une adresse web, \d{6} trouve six chiffres à la suite, et facture|reçu trouve l\'un ou l\'autre mot. La casse n\'a jamais d\'importance. Un motif qui n\'est pas encore terminé, comme un crochet ouvert, est recherché comme du texte brut jusqu\'à ce qu\'il le soit, afin que la liste ne devienne pas vide pendant que vous tapez. Ce paramètre est désactivé par défaut.</string>
-    <string name="clipboard_search_regex_subtitle">Lire la recherche comme un modèle, tel que ^https ou \d{6}</string>
+    <string name="clipboard_search_regex_info">Avec ce paramètre activé, ce que vous tapez dans la recherche du presse-papiers est une expression régulière au lieu de texte brut. ^https trouve les clips qui commencent par une adresse web, \\d{6} trouve six chiffres à la suite, et facture|reçu trouve l\'un ou l\'autre mot. La casse n\'a jamais d\'importance. Un motif qui n\'est pas encore terminé, comme un crochet ouvert, est recherché comme du texte brut jusqu\'à ce qu\'il le soit, afin que la liste ne devienne pas vide pendant que vous tapez. Ce paramètre est désactivé par défaut.</string>
+    <string name="clipboard_search_regex_subtitle">Lire la recherche comme un modèle, tel que ^https ou \\d{6}</string>
     <string name="clipboard_search_regex_title">Expressions régulières</string>
     <string name="clipboard_search_subtitle">Afficher une barre de recherche en haut du panneau du presse-papiers. Elle filtre l\'historique au fur et à mesure que vous tapez</string>
     <string name="clipboard_search_title">Barre de recherche</string>
@@ -2063,7 +2063,7 @@
     <string name="community_publish_updates_hint">L\'identifiant d\'un %1$s que vous avez publié précédemment, pour envoyer une nouvelle version</string>
     <string name="community_publish_updates_label">Remplace votre précédent (facultatif)</string>
     <string name="copy_rules_add_action">Ajouter une règle</string>
-    <string name="copy_rules_add_body">Le modèle est une expression régulière, et la casse n\'a pas d\'importance. https?://(www\.)? supprime le début de chaque adresse web. Le remplacement peut nommer un groupe du modèle, comme $1.</string>
+    <string name="copy_rules_add_body">Le modèle est une expression régulière, et la casse n\'a pas d\'importance. https?://(www\\.)? supprime le début de chaque adresse web. Le remplacement peut nommer un groupe du modèle, comme $1.</string>
     <string name="copy_rules_add_title">Ajouter une règle</string>
     <string name="copy_rules_bad_pattern">Ce modèle n\'est pas encore une expression régulière</string>
     <string name="copy_rules_delete_desc">Supprimer la règle %1$s</string>
@@ -2392,9 +2392,9 @@
         <item quantity="other">Importer %1$d extraits de la table ?</item>
     </plurals>
     <string name="expander_deleted_snackbar">%1$s supprimé</string>
-    <string name="expander_escape_backslash_label">Barre oblique inverse \</string>
+    <string name="expander_escape_backslash_label">Barre oblique inverse \\</string>
     <string name="expander_escape_backtick_label">Backtick `</string>
-    <string name="expander_escape_info">Un extrait défini pour se développer immédiatement remplace son déclencheur dès que vous tapez la dernière lettre. Tapez ce caractère juste avant le déclencheur pour que le déclencheur reste sous forme de texte. Le caractère lui-même est supprimé. La valeur par défaut est une barre oblique inverse, donc \btw donne btw. Choisissez Désactivé si vous utilisez ce caractère devant des mots.</string>
+    <string name="expander_escape_info">Un extrait défini pour se développer immédiatement remplace son déclencheur dès que vous tapez la dernière lettre. Tapez ce caractère juste avant le déclencheur pour que le déclencheur reste sous forme de texte. Le caractère lui-même est supprimé. La valeur par défaut est une barre oblique inverse, donc \\btw donne btw. Choisissez Désactivé si vous utilisez ce caractère devant des mots.</string>
     <string name="expander_escape_off_label">Désactivé</string>
     <string name="expander_escape_subtitle">Tapez-le devant un déclencheur qui s\'étend immédiatement pour conserver le déclencheur sous forme de texte</string>
     <string name="expander_escape_title">Caractère d\'échappement</string>
@@ -2969,7 +2969,6 @@
     <string name="fonts_tool_floating_desc">Détacher le clavier dans un panneau que vous pouvez déplacer</string>
     <string name="fonts_tool_floating_title">Clavier flottant</string>
     <string name="fonts_tool_gallery_desc">Vos photos et vidéos dans le clavier : albums, sélections, une visionneuse et un éditeur, et un envoi qui ne donne à l\'application qu\'une copie</string>
-    <string name="fonts_tool_gif_desc">Recherchez des GIF (Klipy, GIPHY) et envoyez-les depuis le clavier</string>
     <string name="fonts_tool_grammar_desc">Vérifiez les problèmes de grammaire dans vos textes. Harper effectue cette opération hors ligne.</string>
     <string name="fonts_tool_grammar_title">Vérification grammaticale</string>
     <string name="fonts_tool_handwriting_desc">Écrivez des mots à la main avec un doigt ou un stylet S Pen. Votre appareil effectue la reconnaissance</string>
@@ -4020,7 +4019,6 @@
         <item quantity="one">L\'application a importé %1$s avec %2$d autocollant.</item>
         <item quantity="other">L\'application a importé %1$s avec %2$d autocollants.</item>
     </plurals>
-    <string name="import_stickers_empty_subtitle">Ajoutez des autocollants depuis vos photos, ou appuyez longuement sur un autocollant Klipy ou GIPHY dans le clavier</string>
     <string name="import_stickers_empty_title">Aucun autocollant dans ce pack</string>
     <string name="import_stickers_move_selected">Déplacer les autocollants sélectionnés vers un autre pack</string>
     <plurals name="import_stickers_move_title">
@@ -4524,7 +4522,7 @@
     <string name="keypress_top_row_holds_none_desc">Pas de chiffres, donc les touches s\'ouvrent avec leurs accents</string>
     <string name="keypress_top_row_holds_subtitle">Ce que fait un appui prolongé sur q à p</string>
     <string name="keypress_top_row_holds_symbols">Symboles</string>
-    <string name="keypress_top_row_holds_symbols_desc">! @ # $ % ^ &amp; * ( ) à la place des chiffres</string>
+    <string name="keypress_top_row_holds_symbols_desc" formatted="false">! @ # $ % ^ &amp; * ( ) à la place des chiffres</string>
     <string name="keypress_top_row_holds_title">Appui long sur la rangée supérieure</string>
     <string name="keypress_value_dp">%1$d dp</string>
     <string name="keypress_value_ms">%1$d ms</string>
@@ -4695,7 +4693,7 @@
     <string name="langemoji_emoji_insert_replace_desc">Tapez anniversaire, appuyez sur 🎂, et seul 🎂 reste</string>
     <string name="langemoji_emoji_insert_replace_label">Remplacer le mot</string>
     <string name="langemoji_emoji_kaomoji_info">Ceci ajoute un onglet Kaomoji et un onglet Émoticônes à la fin des onglets du panneau d\'émojis. Les Kaomoji sont des visages de style japonais, tels que (╯°□°）╯︵ ┻━┻. Les émoticônes sont les versions ASCII occidentales, telles que :-D et &lt;3. Les deux onglets les regroupent par humeur. Si vous en appuyez sur un, le clavier le saisit en texte brut. Il n\'est pas ajouté à votre historique d\'émojis.</string>
-    <string name="langemoji_emoji_kaomoji_subtitle">Deux onglets supplémentaires : ¯\_(ツ)_/¯ et :-)</string>
+    <string name="langemoji_emoji_kaomoji_subtitle">Deux onglets supplémentaires : ¯\\_(ツ)_/¯ et :-)</string>
     <string name="langemoji_emoji_kaomoji_title">Kaomoji et émoticônes</string>
     <string name="langemoji_emoji_keywords_subtitle">Téléchargez ou importez des mots-clés pour rechercher des emojis dans une autre langue</string>
     <string name="langemoji_emoji_keywords_title">Mots-clés emoji</string>
@@ -5646,7 +5644,7 @@
     <string name="layout_editor_action_switch_ime_title">Passer à un clavier spécifique</string>
     <string name="layout_editor_action_switch_layout_detail">Passe à la disposition suivante que vous avez activée</string>
     <string name="layout_editor_action_switch_layout_title">Changer de disposition</string>
-    <string name="layout_editor_action_symbols_detail">Change entre les pages ?123 et =\&lt;</string>
+    <string name="layout_editor_action_symbols_detail">Change entre les pages ?123 et =\\&lt;</string>
     <string name="layout_editor_action_symbols_title">Page des symboles</string>
     <string name="layout_editor_action_tab_detail">Envoie une pression réelle sur la touche Tabulation</string>
     <string name="layout_editor_action_tab_title">Tabulation</string>
@@ -5721,7 +5719,6 @@
     <string name="layout_editor_composer_inherit_desc">La langue ci-dessus détermine la méthode</string>
     <string name="layout_editor_composer_jyutping">Jyutping (粵拼)</string>
     <string name="layout_editor_composer_jyutping_desc">Saisissez les sons cantonais en lettres romaines</string>
-    <string name="layout_editor_composer_khipro">Khipro (ক্ষিপ্র)</string>
     <string name="layout_editor_composer_khipro_dark">Khipro Sombre</string>
     <string name="layout_editor_composer_khipro_dark_desc">Khipro, mais les lettres ne se rejoignent que lorsque vous appuyez sur / après elles</string>
     <string name="layout_editor_composer_khipro_desc">Saisissez du bengali en lettres minuscules, avec f et / comme modificateurs</string>
@@ -6139,7 +6136,6 @@
     <string name="layout_editor_width_increase_desc">Élargir la touche</string>
     <string name="layout_editor_width_percent_label">Part de la rangée</string>
     <string name="layout_editor_your_layouts_title">Vos dispositions</string>
-    <string name="layout_extend_edge_keys_info">Certaines lignes sont plus courtes que le clavier, par exemple la ligne A à L du QWERTY. Elles ont un espace vide aux extrémités gauche et droite. Avec ce paramètre activé, un appui dans cet espace saisit la touche située à cette extrémité de la ligne, donc un appui à gauche de A saisit A. Les touches ne changent ni de taille ni de position. Seule la zone que vous pouvez toucher s\'agrandit. Ce paramètre est activé par défaut.</string>
     <string name="layout_extend_edge_keys_subtitle">Un appui dans l\'espace vide à la fin d\'une ligne courte saisit la touche la plus proche</string>
     <string name="layout_extend_edge_keys_title">Étendre les touches de bord dans les espaces</string>
     <string name="layout_floating_handle_bottom_label">Sous les touches</string>
@@ -6229,10 +6225,10 @@
     <string name="layout_number_row_in_symbols_subtitle">Garder la rangée de chiffres sur la couche de symboles ?123 également</string>
     <string name="layout_number_row_in_symbols_title">Ligne de chiffres dans les symboles</string>
     <string name="layout_number_row_info">Le clavier ajoute une ligne de chiffres de 1 à 0 au-dessus des touches de lettres, afin que vous n\'ayez pas à appuyer longuement pour obtenir un chiffre. Les chiffres accessibles par appui long sur la ligne de lettres supérieure ne sont pas disponibles lorsque cette option est activée. Le clavier devient plus haut d\'une ligne.</string>
-    <string name="layout_number_row_on_keypad_info">Un champ de numéro, de téléphone, de date ou d\'heure affiche un pavé numérique qui commence déjà par les chiffres, la rangée de chiffres contient donc des symboles à la place : + * # , ; ( ) - / . sur un champ de téléphone, et + - * / = ( ) % : . sur les autres. C\'est le comportement par défaut. Désactivez cette option pour taper sur le pavé numérique nu, plus court d\'une rangée. La rangée de chiffres au-dessus des lettres n\'est pas affectée.</string>
+    <string name="layout_number_row_on_keypad_info" formatted="false">Un champ de numéro, de téléphone, de date ou d\'heure affiche un pavé numérique qui commence déjà par les chiffres, la rangée de chiffres contient donc des symboles à la place : + * # , ; ( ) - / . sur un champ de téléphone, et + - * / = ( ) % : . sur les autres. C\'est le comportement par défaut. Désactivez cette option pour taper sur le pavé numérique nu, plus court d\'une rangée. La rangée de chiffres au-dessus des lettres n\'est pas affectée.</string>
     <string name="layout_number_row_on_keypad_subtitle">Conserver la ligne au-dessus du pavé numérique dans les champs de numéro et de téléphone</string>
     <string name="layout_number_row_on_keypad_title">Rangée de symboles sur les pavés numériques</string>
-    <string name="layout_number_row_shift_symbols_info">Lorsque vous maintenez la touche Maj enfoncée sur la disposition des lettres, la ligne numérique affiche la ligne complète de la couche de symboles (= \ &lt; &gt; [ ] { } | ~) au lieu des chiffres. Vous accédez à ces symboles avec une seule pression sur Maj, sans passer à la couche de symboles. Sur la deuxième couche de symboles, la ligne numérique affiche déjà plus de symboles de flèches et de comparaison.</string>
+    <string name="layout_number_row_shift_symbols_info">Lorsque vous maintenez la touche Maj enfoncée sur la disposition des lettres, la ligne numérique affiche la ligne complète de la couche de symboles (= \\ &lt; &gt; [ ] { } | ~) au lieu des chiffres. Vous accédez à ces symboles avec une seule pression sur Maj, sans passer à la couche de symboles. Sur la deuxième couche de symboles, la ligne numérique affiche déjà plus de symboles de flèches et de comparaison.</string>
     <string name="layout_number_row_shift_symbols_subtitle">Maintenez la touche Maj enfoncée pour changer la rangée de chiffres en symboles</string>
     <string name="layout_number_row_shift_symbols_title">Symboles avec Maj</string>
     <string name="layout_number_row_subtitle">Afficher une rangée de chiffres au-dessus des lettres</string>
@@ -6455,7 +6451,7 @@
     <string name="lookup_settings_recordings_title">Prononciations enregistrées</string>
     <string name="lookup_settings_selection_subtitle">Rechercher dans le menu d\'autres applications pour le texte sélectionné</string>
     <string name="lookup_settings_selection_title">Rechercher dans le menu de sélection</string>
-    <string name="lookup_settings_site_custom_hint">Son adresse avec %s où va le mot, telle que https://example.com/search?q=%s. Affiché dans le menu Ouvrir avec par son nom.</string>
+    <string name="lookup_settings_site_custom_hint" formatted="false">Son adresse avec %s où va le mot, telle que https://example.com/search?q=%s. Affiché dans le menu Ouvrir avec par son nom.</string>
     <string name="lookup_settings_site_custom_title">Votre propre site Web</string>
     <string name="lookup_settings_site_subtitle">Proposer %1$s dans le menu Ouvrir dans du dictionnaire</string>
     <string name="lookup_settings_style_title">Carte pour un mot sélectionné</string>
@@ -9090,7 +9086,6 @@
     <string name="search_kw_translate_models">téléchargement modèle traduction hors ligne supprimer stockage ml kit google</string>
     <string name="search_kw_translate_nllb">modèle de traduction hors ligne téléchargement supprimer stockage nllb meta facebook ctranslate2 200 langues swahili amharique yoruba non commercial</string>
     <string name="search_kw_translate_only_downloaded">masquer le menu de sélection du modèle hors ligne du filtre court</string>
-    <string name="search_kw_translate_server">openai compatible auto-hébergé hébergé local llm modèle ia ollama llama studio vllm localai chat completions</string>
     <string name="search_kw_typing">correction orthographique, saisie semi-automatique, texte prédictif, saisie par glissement, saisie par balayage, gestes, contacts, annuler</string>
     <string name="search_kw_typing_auto_capitalize">majuscules auto majuscule automatique</string>
     <string name="search_kw_typing_auto_close_brackets">fermeture automatique des parenthèses accolades correspondance de parenthèses complète</string>
@@ -9686,7 +9681,6 @@
     <string name="speech_voices_missing_languages">Aucune voix hors ligne pour %1$s. La voix du téléphone les lit.</string>
     <string name="speech_voices_not_in_build">Cette version ne contient pas ONNX Runtime, les voix hors ligne ne sont donc pas disponibles. La voix propre au téléphone effectue la lecture à haute voix.</string>
     <string name="speech_voices_offline_build_info">Cette version hors ligne ne peut pas télécharger de voix. La lecture utilise la voix de synthèse vocale du téléphone à la place.</string>
-    <string name="spell_checker_name">Clavier WM (Harper)</string>
     <string name="spell_module_title">Correcteur orthographique Hunspell</string>
     <string name="st_sign_in_no_client">Cette version ne prend pas en charge la connexion SmartThings ; collez plutôt un jeton d\'accès personnel.</string>
     <string name="st_sign_in_subtitle">Votre navigateur ouvre la connexion Samsung. SmartThings fournit au clavier une clé qui se renouvelle d\'elle-même après environ un mois d\'inutilisation.</string>
@@ -13211,7 +13205,7 @@
     <string name="typing_flick_popup_info">Pendant que vous maintenez une touche qui a des directions de balayage, une fenêtre contextuelle au-dessus de la touche affiche le caractère central et tous ses caractères de balayage dans une grille 3×3. Celui vers lequel votre doigt se déplace est allumé, vous pouvez donc vérifier avant de lever le doigt. Désactivez cette option si les touches affichent déjà leurs bras de balayage et que vous ne voulez pas qu\'une fenêtre contextuelle recouvre les touches autour d\'elles. Activé par défaut.</string>
     <string name="typing_flick_popup_subtitle">Maintenir une touche flick enfoncée affiche ses caractères en croix, avec celui sous votre doigt allumé</string>
     <string name="typing_flick_popup_title">Fenêtre contextuelle de flick</string>
-    <string name="typing_flick_reach_info">Lorsque la saisie par glissement est activée, un balayage commençant sur une lettre avec des caractères de type « flick » reste un « flick » jusqu\'à ce qu\'il atteigne cette distance par rapport à l\'endroit où votre doigt a atterri, mesurée par rapport à la diagonale de la touche. Au-delà, le balayage devient un mot glissé. Un balayage qui tourne ou qui atteint une autre lettre dans une direction où aucun caractère « flick » n\'est présent devient un mot plus rapidement. Réduisez la portée si les longs glissements depuis ces touches commencent tard ; augmentez-la si un long « flick » se transforme en mot. La valeur par défaut est 141 %.</string>
+    <string name="typing_flick_reach_info" formatted="false">Lorsque la saisie par glissement est activée, un balayage commençant sur une lettre avec des caractères de type « flick » reste un « flick » jusqu\'à ce qu\'il atteigne cette distance par rapport à l\'endroit où votre doigt a atterri, mesurée par rapport à la diagonale de la touche. Au-delà, le balayage devient un mot glissé. Un balayage qui tourne ou qui atteint une autre lettre dans une direction où aucun caractère « flick » n\'est présent devient un mot plus rapidement. Réduisez la portée si les longs glissements depuis ces touches commencent tard ; augmentez-la si un long « flick » se transforme en mot. La valeur par défaut est 141 %.</string>
     <string name="typing_flick_reach_subtitle">Jusqu\'où un glissement depuis une touche de mouvement peut aller tout en restant un mouvement, avant que la saisie par glissement ne prenne le relais</string>
     <string name="typing_flick_reach_title">Portée du balayage</string>
     <string name="typing_forward_delete_swipe_info">Appuyez sur la touche de suppression vers l\'avant et faites glisser vers la droite. Chaque étape du glissement supprime un mot de plus, ou un caractère de plus, devant le curseur. C\'est le glissement de retour arrière pointé dans l\'autre sens, et il suit les trois mêmes paramètres ci-dessus : ce qu\'une étape supprime, si vous le voyez en premier, et jusqu\'où vous faites glisser pour une étape. La touche de suppression vers l\'avant n\'est pas sur le clavier standard. Ajoutez-la à une ligne, ou à une touche sur laquelle vous appuyez longuement, dans l\'éditeur de disposition.</string>
@@ -13564,7 +13558,7 @@
     <string name="typing_key_swipe_preset_punctuation_desc">Sur la touche point : une virgule à gauche, un point d\'interrogation en haut, un point d\'exclamation à droite</string>
     <string name="typing_key_swipe_preset_subtitle">Nombres, symboles ou raccourcis d\'édition en un seul geste</string>
     <string name="typing_key_swipe_preset_symbols">Symboles</string>
-    <string name="typing_key_swipe_preset_symbols_desc">! @ # $ % ^ &amp; * ( ) vers le haut et vers la gauche sur la ligne supérieure</string>
+    <string name="typing_key_swipe_preset_symbols_desc" formatted="false">! @ # $ % ^ &amp; * ( ) vers le haut et vers la gauche sur la ligne supérieure</string>
     <string name="typing_key_swipe_preset_title">Ajouter un préréglage</string>
     <string name="typing_key_swipe_row_title">Touche %1$s</string>
     <string name="typing_key_swipes_info">Placez un caractère ou une action sur l\'une des huit directions autour d\'une touche, et un court balayage dans cette direction depuis la touche le tape ou l\'exécute. Les balayages appartiennent à la touche, pas à une disposition, donc le 1 que vous placez en haut à droite de Q est présent sur QWERTY, AZERTY et toute autre disposition avec un Q. Là où une disposition a déjà un balayage dans cette direction, le balayage propre à la disposition reste. Chaque touche dessine ses balayages en petit sur sa face, et la saisie par glissement fonctionne toujours : un balayage qui tourne, ou qui se poursuit dans une autre lettre, fait glisser un mot. Une touche avec des balayages renonce au balayage vers le bas pour son indice et le glissement pour sélectionner. Seule la page des lettres les reçoit.</string>
@@ -13642,12 +13636,12 @@
     <string name="typing_letter_swipe_select_key_label">Glisser vers une touche</string>
     <string name="typing_letter_swipe_type_words_desc">Un balayage sur les touches épelle un mot</string>
     <string name="typing_letter_swipe_type_words_label">Saisir des mots</string>
-    <string name="typing_lm_strength_info">Pendant que vous tapez un mot, le modèle de contexte lit la phrase jusqu\'à présent et met en valeur les candidats qui lui correspondent, de sorte que \"by\" cède la place à \"buy\" après \"want to\". Ceci définit à quel point il peut augmenter ou diminuer la pondération d\'un mot. 100 % est la valeur par défaut, mesurée sur des milliers de phrases tapées. Une valeur plus faible fait davantage confiance aux touches et aux dictionnaires, et 0 % empêche le modèle d\'influencer le classement tout en lui permettant de prédire le mot suivant. Une valeur plus élevée permet au modèle de modifier plus souvent ce que les touches ont orthographié, ce qui peut aider en cas de frappe imprécise et peut également sélectionner un mot que vous ne vouliez pas.</string>
+    <string name="typing_lm_strength_info" formatted="false">Pendant que vous tapez un mot, le modèle de contexte lit la phrase jusqu\'à présent et met en valeur les candidats qui lui correspondent, de sorte que \"by\" cède la place à \"buy\" après \"want to\". Ceci définit à quel point il peut augmenter ou diminuer la pondération d\'un mot. 100 % est la valeur par défaut, mesurée sur des milliers de phrases tapées. Une valeur plus faible fait davantage confiance aux touches et aux dictionnaires, et 0 % empêche le modèle d\'influencer le classement tout en lui permettant de prédire le mot suivant. Une valeur plus élevée permet au modèle de modifier plus souvent ce que les touches ont orthographié, ce qui peut aider en cas de frappe imprécise et peut également sélectionner un mot que vous ne vouliez pas.</string>
     <string name="typing_lm_strength_subtitle">Dans quelle mesure le modèle de contexte modifie les mots proposés pour ce que vous tapez</string>
     <string name="typing_lm_strength_title">Puissance du modèle de langue</string>
     <string name="typing_magnifier_follows_subtitle">Maintenir la loupe au-dessus du curseur. Désactivée, elle reste au-dessus du clavier</string>
     <string name="typing_magnifier_follows_title">Suivre le texte</string>
-    <string name="typing_mistype_tolerance_info">Chaque pression est lue par rapport à l\'endroit où elle a atterri, et non seulement par rapport à la touche touchée, de sorte qu\'une pression près du bord d\'une touche peut toujours être lue comme la touche adjacente. Ceci définit à quel point cette lecture est généreuse. Au-dessus de 100 %, une pression bien à l\'intérieur d\'une touche voisine est toujours une erreur probable, ce qui convient à une frappe rapide ou agitée et aux gros doigts. En dessous de 100 %, la touche que vous avez touchée est davantage prise en compte, ce qui convient à une frappe prudente. Cela modifie les mots que la barre propose et ce que la correction automatique choisit. La valeur par défaut est 100 %.</string>
+    <string name="typing_mistype_tolerance_info" formatted="false">Chaque pression est lue par rapport à l\'endroit où elle a atterri, et non seulement par rapport à la touche touchée, de sorte qu\'une pression près du bord d\'une touche peut toujours être lue comme la touche adjacente. Ceci définit à quel point cette lecture est généreuse. Au-dessus de 100 %, une pression bien à l\'intérieur d\'une touche voisine est toujours une erreur probable, ce qui convient à une frappe rapide ou agitée et aux gros doigts. En dessous de 100 %, la touche que vous avez touchée est davantage prise en compte, ce qui convient à une frappe prudente. Cela modifie les mots que la barre propose et ce que la correction automatique choisit. La valeur par défaut est 100 %.</string>
     <string name="typing_mistype_tolerance_subtitle">Distance à laquelle un appui sur une touche voisine peut encore être considéré comme une erreur de frappe</string>
     <string name="typing_mistype_tolerance_title">Tolérance aux erreurs de frappe</string>
     <string name="typing_modifier_drag_info">Faites glisser depuis Maj vers une lettre puis relâchez pour saisir la majuscule. Depuis Ctrl, Alt ou Meta vers une touche, cela envoie ce raccourci, comme Ctrl+C. Désactivez cette option si ces glissements interfèrent avec vos propres gestes. Le fait de toucher Maj, de double-toucher pour le verrouillage des majuscules et de la maintenir enfoncée pour taper des majuscules avec un autre doigt continue de fonctionner.</string>

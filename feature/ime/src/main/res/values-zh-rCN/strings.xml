@@ -1543,7 +1543,6 @@
     <string name="ime_gif_favourites_empty">暂无收藏。长按 GIF 即可添加。</string>
     <string name="ime_gif_favourites_label">收藏</string>
     <string name="ime_gif_item_desc">GIF</string>
-    <string name="ime_gif_need_key_body">GIF 工具需要 Klipy 或 GIPHY 的 API 密钥。这两个密钥都是免费的。请在此工具的设置中添加密钥。</string>
     <string name="ime_gif_recent_empty">您发送的 GIF 将显示在此处。</string>
     <string name="ime_gif_recent_label">最近使用</string>
     <string name="ime_gif_search_empty">没有找到关于“%1$s”的 GIF</string>
@@ -3158,8 +3157,6 @@
     <string name="ime_sticker_info_untitled">无标题</string>
     <string name="ime_sticker_local_search_empty">没有与“%1$s”匹配的贴纸</string>
     <string name="ime_sticker_manage_packs_action">管理表情包</string>
-    <string name="ime_sticker_need_key_body">贴纸工具需要来自 Klipy 或 GIPHY 的 API 密钥。两个密钥都是免费的。请在此工具的设置中添加密钥。</string>
-    <string name="ime_sticker_no_packs_empty">暂无贴纸包。请在设置中创建一个。您也可以长按来自 Klipy 或 GIPHY 的贴纸将其保存到此处。</string>
     <plurals name="ime_sticker_offer_count">
         <item quantity="one">%1$d 个贴纸</item>
         <item quantity="other">%1$d 个贴纸</item>

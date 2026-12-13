@@ -308,7 +308,6 @@
     <string name="ime_app_colors_off_desc">אל תשתמש בצבעים של אפליקציה זו</string>
     <string name="ime_app_colors_pick_desc">צבע אפליקציה %1$d</string>
     <string name="ime_applet_back">חזרה</string>
-    <string name="ime_applet_close">ՐՑՒ</string>
     <string name="ime_applet_copied">הועתק</string>
     <string name="ime_applet_open_in_keyboard">פתח במקלדת</string>
     <string name="ime_applet_pop_out">פתח בחלון צף</string>
@@ -1551,7 +1550,6 @@
     <string name="ime_gif_favourites_empty">אין עדיין מועדפים. לחץ לחיצה ארוכה על GIF כדי להוסיף אותו.</string>
     <string name="ime_gif_favourites_label">מועדפים</string>
     <string name="ime_gif_item_desc">GIF</string>
-    <string name="ime_gif_need_key_body">כלי ה-GIF זקוק למפתח API מ-Klipy או GIPHY. שני המפתחות בחינם. הוסף מפתח בהגדרות עבור כלי זה.</string>
     <string name="ime_gif_recent_empty">ה-GIF ששלחת יופיעו כאן.</string>
     <string name="ime_gif_recent_label">אחרונים</string>
     <string name="ime_gif_search_empty">אין קובצי GIF עבור “%1$s”</string>
@@ -3166,8 +3164,6 @@
     <string name="ime_sticker_info_untitled">ללא כותרת</string>
     <string name="ime_sticker_local_search_empty">אף מדבקה שלך לא תואמת ל-“%1$s”</string>
     <string name="ime_sticker_manage_packs_action">נהל חבילות</string>
-    <string name="ime_sticker_need_key_body">כלי המדבקות זקוק למפתח API מ-Klipy או GIPHY. שני המפתחות בחינם. הוסף מפתח בהגדרות עבור כלי זה.</string>
-    <string name="ime_sticker_no_packs_empty">אין עדיין חבילות מדבקות. צור חבילה בהגדרות. ניתן גם ללחוץ לחיצה ארוכה על מדבקה מ-Klipy או GIPHY כדי לשמור אותה כאן.</string>
     <plurals name="ime_sticker_offer_count">
         <item quantity="one">מדבקה %1$d</item>
         <item quantity="other">%1$d מדבקות</item>
@@ -3217,7 +3213,6 @@
     <string name="ime_textedit_delete_line_desc">מחיקת שורה</string>
     <string name="ime_textedit_delete_line_forward_desc">מחק שורה קדימה</string>
     <string name="ime_textedit_delete_to_end_desc">מחק עד הסוף</string>
-    <string name="ime_textedit_delete_to_start_desc">Ջնջել</string>
     <string name="ime_textedit_delete_word_desc">מחיקת מילה</string>
     <string name="ime_textedit_delete_word_forward_desc">מחק מילה קדימה</string>
     <string name="ime_textedit_doc_end_desc">עבור לסוף הטקסט</string>

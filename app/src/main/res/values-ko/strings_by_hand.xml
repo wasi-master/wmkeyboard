@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Translations a person wrote or checked. tools/i18n/pull-play-translations.py
+     never writes these keys into strings.xml beside this file, so a Play pull
+     keeps them. A key here must not also be in that strings.xml: a resource
+     declared twice fails the build. -->
+<resources>
+    <string name="fonts_tool_gif_desc">GIF(KLIPY, GIPHY)를 검색하고 키보드에서 바로 전송</string>
+    <string name="import_stickers_empty_subtitle">사진에서 스티커를 추가하거나 키보드에서 KLIPY 또는 GIPHY 스티커를 길게 누르세요</string>
+    <string name="layout_editor_composer_khipro">Khipro Classic (ক্ষিপ্র)</string>
+    <string name="layout_extend_edge_keys_info">일부 행은 QWERTY의 A~L 행처럼 키보드보다 짧습니다. 양쪽 끝에 빈 공간이 있습니다. 이 설정을 켜면 해당 공간을 탭하여 행 끝에 있는 키를 입력할 수 있습니다. 즉, A 왼쪽을 탭하면 A가 입력됩니다. 키의 크기나 위치는 변경되지 않으며 탭할 수 있는 영역만 넓어집니다.</string>
+    <string name="search_kw_translate_server">openai 호환 자체 호스팅 로컬 llm ai 모델 ollama llama studio vllm localai 채팅 완성 mozhi simplytranslate lingva translite libretranslate</string>
+    <string name="spell_checker_name">WM 키보드</string>
+    <string name="tooldetail_media_klipy_label">KLIPY API 키</string>
+</resources>

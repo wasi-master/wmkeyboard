@@ -1551,7 +1551,6 @@
     <string name="ime_gif_favourites_empty">Nessun preferito ancora. Tieni premuto a lungo una GIF per aggiungerla.</string>
     <string name="ime_gif_favourites_label">Preferiti</string>
     <string name="ime_gif_item_desc">GIF</string>
-    <string name="ime_gif_need_key_body">Lo strumento GIF necessita di una chiave API da Klipy o GIPHY. Entrambe le chiavi sono gratuite. Aggiungi una chiave nelle impostazioni di questo strumento.</string>
     <string name="ime_gif_recent_empty">Le GIF che invii verranno mostrate qui.</string>
     <string name="ime_gif_recent_label">Recenti</string>
     <string name="ime_gif_search_empty">Nessuna GIF per “%1$s”</string>
@@ -3166,8 +3165,6 @@
     <string name="ime_sticker_info_untitled">Nessun titolo</string>
     <string name="ime_sticker_local_search_empty">Nessuno dei tuoi sticker corrisponde a “%1$s”</string>
     <string name="ime_sticker_manage_packs_action">Gestisci pacchetti</string>
-    <string name="ime_sticker_need_key_body">Lo strumento adesivi necessita di una chiave API da Klipy o GIPHY. Entrambe le chiavi sono gratuite. Aggiungi una chiave nelle impostazioni per questo strumento.</string>
-    <string name="ime_sticker_no_packs_empty">Nessun pacchetto di adesivi ancora. Crea un pacchetto nelle impostazioni. Puoi anche tenere premuto un adesivo da Klipy o GIPHY per salvarlo qui.</string>
     <plurals name="ime_sticker_offer_count">
         <item quantity="one">%1$d adesivo</item>
         <item quantity="other">%1$d adesivi</item>

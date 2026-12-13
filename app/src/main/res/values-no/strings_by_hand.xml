@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Translations a person wrote or checked. tools/i18n/pull-play-translations.py
+     never writes these keys into strings.xml beside this file, so a Play pull
+     keeps them. A key here must not also be in that strings.xml: a resource
+     declared twice fails the build. -->
+<resources>
+    <string name="fonts_tool_gif_desc">Søk etter GIF-er (KLIPY, GIPHY) og send dem fra tastaturet</string>
+    <string name="import_stickers_empty_subtitle">Legg til klistremerker fra bildene dine, eller trykk og hold på et KLIPY- eller GIPHY-klistremerke på tastaturet</string>
+    <string name="layout_editor_composer_khipro">Khipro Classic (ক্ষিপ্র)</string>
+    <string name="layout_extend_edge_keys_info">Noen rader er kortere enn tastaturet, for eksempel A til L-raden på QWERTY. De har tomrom i venstre og høyre ende. Med denne innstillingen på, vil et trykk i det tomrommet skrive tasten i den enden av raden, så et trykk til venstre for A skriver A. Tastene endrer ikke størrelse eller posisjon. Bare området du kan trykke på blir større.</string>
+    <string name="search_kw_translate_server">openai kompatibel selvhostet hostet lokal llm ai modell ollama llama studio vllm localai chat completions mozhi simplytranslate lingva translite libretranslate</string>
+    <string name="spell_checker_name">WM-tastatur</string>
+    <string name="tooldetail_media_klipy_label">KLIPY API-nøkkel</string>
+</resources>

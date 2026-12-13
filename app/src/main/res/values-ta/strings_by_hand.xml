@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Translations a person wrote or checked. tools/i18n/pull-play-translations.py
+     never writes these keys into strings.xml beside this file, so a Play pull
+     keeps them. A key here must not also be in that strings.xml: a resource
+     declared twice fails the build. -->
+<resources>
+    <string name="fonts_tool_gif_desc">GIF-களை (KLIPY, GIPHY) தேடி விசைப்பலகையிலிருந்து அனுப்பவும்</string>
+    <string name="import_stickers_empty_subtitle">உங்கள் புகைப்படங்களிலிருந்து ஸ்டிக்கர்களைச் சேர்க்கவும், அல்லது விசைப்பலகையில் உள்ள கிளிப்பி (KLIPY) அல்லது ஜிஃபி (GIPHY) ஸ்டிக்கரை அழுத்திப் பிடிக்கவும்</string>
+    <string name="layout_extend_edge_keys_info">சில வரிசைகள் விசைப்பலகையை விட சிறியவை, உதாரணமாக QWERTY-ன் A முதல் L வரையிலான வரிசை. அவற்றின் இடது மற்றும் வலது முனைகளில் காலியான இடம் உள்ளது. இந்த அமைப்பை ஆன் செய்தால், அந்த இடத்தில் தட்டினால் அந்த வரிசையின் முனையில் உள்ள கீ டைப் ஆகும், எனவே A-க்கு இடதுபுறம் தட்டினால் A டைப் ஆகும். கீகளின் அளவு அல்லது நிலை மாறாது. நீங்கள் தட்டக்கூடிய பகுதி மட்டுமே பெரிதாகும்.</string>
+    <string name="search_kw_translate_server">openai இணக்கமான சுய-ஹோஸ்ட் செய்யப்பட்ட லோக்கல் llm ai மாடல் ollama llama studio vllm localai சாட் கம்ப்ளீஷன்ஸ் mozhi simplytranslate lingva translite libretranslate</string>
+    <string name="spell_checker_name">WM விசைப்பலகை</string>
+    <string name="tooldetail_media_klipy_label">KLIPY API விசை</string>
+</resources>

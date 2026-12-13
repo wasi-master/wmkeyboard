@@ -1551,7 +1551,6 @@
     <string name="ime_gif_favourites_empty">பிடித்தவை இன்னும் இல்லை. GIF-ஐச் சேர்க்க, அதை நீண்ட நேரம் அழுத்தவும்.</string>
     <string name="ime_gif_favourites_label">பிடித்தவை</string>
     <string name="ime_gif_item_desc">GIF</string>
-    <string name="ime_gif_need_key_body">GIF கருவிக்கு Klipy அல்லது GIPHY இலிருந்து API விசை தேவை. இரண்டு விசைகளும் இலவசம். இந்தக் கருவிக்கான அமைப்புகளில் விசையைச் சேர்க்கவும்.</string>
     <string name="ime_gif_recent_empty">நீங்கள் அனுப்பும் GIF-கள் இங்கே தோன்றும்.</string>
     <string name="ime_gif_recent_label">சமீபத்தியவை</string>
     <string name="ime_gif_search_empty">“%1$s”-க்கு GIF-கள் இல்லை</string>
@@ -2664,7 +2663,6 @@
     <string name="ime_screen_capture_desc">திரையைப் படம்பிடிக்கவும்</string>
     <string name="ime_screen_capture_progress">திரையைப் படம்பிடிக்கிறது…</string>
     <string name="ime_search_attribution_brave">Brave வழியாக</string>
-    <string name="ime_search_attribution_left">%1$s · %2$s 왼쪽</string>
     <string name="ime_search_attribution_mwmbl">Mwmbl மூலம்</string>
     <string name="ime_search_attribution_tavily">Tavily வழியாக</string>
     <string name="ime_search_in_browser_desc">உலாவியில் தேடு</string>
@@ -3166,8 +3164,6 @@
     <string name="ime_sticker_info_untitled">தலைப்பில்லை</string>
     <string name="ime_sticker_local_search_empty">“%1$s” என்பதற்குப் பொருந்தும் ஸ்டிக்கர்கள் எதுவும் உங்களிடம் இல்லை</string>
     <string name="ime_sticker_manage_packs_action">பேக்குகளை நிர்வகி</string>
-    <string name="ime_sticker_need_key_body">ஸ்டிக்கர் கருவிக்கு Klipy அல்லது GIPHY இலிருந்து API விசை தேவை. இரண்டு சாவிகளும் இலவசம். இந்த கருவிக்கான அமைப்புகளில் ஒரு விசையைச் சேர்க்கவும்.</string>
-    <string name="ime_sticker_no_packs_empty">ஸ்டிக்கர் பேக்குகள் இன்னும் இல்லை. அமைப்புகளில் ஒரு பேக்கை உருவாக்கவும். Klipy அல்லது GIPHY இலிருந்து ஒரு ஸ்டிக்கரை இங்கே சேமிக்க அதை அழுத்திப் பிடிக்கலாம்.</string>
     <plurals name="ime_sticker_offer_count">
         <item quantity="one">%1$d ஸ்டிக்கர்</item>
         <item quantity="other">%1$d ஸ்டிக்கர்கள்</item>
@@ -3744,7 +3740,6 @@
     <string name="ime_wmpass_kind_recovery">மீ மீட்புக் குறியீடுகள்</string>
     <string name="ime_wmpass_kind_ssh">SSH விசை</string>
     <string name="ime_wmpass_kind_wifi">Wi-Fi பிணையம்</string>
-    <string name="ime_wmpass_lock">WM Pass 잠금</string>
     <string name="ime_wmpass_locked_body">இந்த செயலியை விட்டு வெளியேறாமல், இங்கே அதைத் திறக்கவும்.</string>
     <string name="ime_wmpass_locked_body_app">இதை இங்கே திறக்கப்பட்டு %1$s-ல் இருக்கவும்.</string>
     <string name="ime_wmpass_locked_now">பூட்டப்பட்டது.</string>
@@ -3771,7 +3766,6 @@
     <string name="ime_wmpass_open">WM பாஸைத் திற</string>
     <string name="ime_wmpass_open_item">WM பாஸில் திற</string>
     <string name="ime_wmpass_password">கடவுச்சொல்</string>
-    <string name="ime_wmpass_peek">잠시 표시</string>
     <string name="ime_wmpass_private_field">தனிப்பட்ட உலாவி தாவலைப் போலவே, எதையும் நினைவில் கொள்ள வேண்டாம் என்று இந்தக் களம் விசைப்பலகையைக் கேட்டது, எனவே WM பாஸிலிருந்து எதுவும் தட்டச்சு செய்யப்படவில்லை அல்லது அதில் நகலெடுக்கப்படவில்லை.</string>
     <string name="ime_wmpass_prompt_failed">WM பாஸ் அதன் திறப்பைத் தொடங்கவில்லை. WM பாஸைப் புதுப்பிக்கவும் அல்லது அதைத் திறக்கவும்.</string>
     <string name="ime_wmpass_retry">மீண்டும் சரிபார்</string>

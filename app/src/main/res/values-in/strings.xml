@@ -1000,7 +1000,7 @@
     <string name="backup_blacklist_language_label">Blokir di</string>
     <string name="backup_blacklist_language_word_subtitle">Hanya dalam %1$s</string>
     <string name="backup_blacklist_no_matches">Tidak ada kata yang diblokir yang cocok dengan \"%1$s\".</string>
-    <string name="backup_blacklist_pattern_backreference_error">Referensi balik seperti \1 tidak diizinkan.</string>
+    <string name="backup_blacklist_pattern_backreference_error">Referensi balik seperti \\1 tidak diizinkan.</string>
     <string name="backup_blacklist_pattern_body">Menyembunyikan setiap kata yang dicocokkan oleh pola dari awal hingga akhir, mengabaikan besar kecilnya huruf. /lo+l/ menyembunyikan lol dan loooool tetapi bukan lolly.</string>
     <string name="backup_blacklist_pattern_empty_error">Tulis pola di antara garis miring.</string>
     <string name="backup_blacklist_pattern_everything_error">Pola ini akan menyembunyikan setiap kata.</string>
@@ -1520,7 +1520,7 @@
     <string name="backup_smb_encrypt_title">Enkripsi koneksi</string>
     <string name="backup_smb_host_hint">Nama atau alamat IP, contohnya 192.168.1.20</string>
     <string name="backup_smb_path_hint">Folder di share. Biarkan kosong untuk menggunakan bagian atas share. Aplikasi akan membuat folder jika belum ada.</string>
-    <string name="backup_smb_share_hint">Hanya nama share. Untuk \nasbackups, ketik backups.</string>
+    <string name="backup_smb_share_hint">Hanya nama share. Untuk \\\\nas\\backups, ketik backups.</string>
     <string name="backup_smb_share_label">Bagikan</string>
     <string name="backup_sync_contents_title">Apa yang disinkronkan</string>
     <plurals name="backup_sync_done_changes">
@@ -1727,7 +1727,7 @@
     <string name="clipboard_key_row_subtitle">Baris tombol di sepanjang bagian bawah panel papan klip</string>
     <string name="clipboard_key_row_title">Tombol ABC, spasi, dan enter</string>
     <string name="clipboard_limits_group">Batas</string>
-    <string name="clipboard_line_spacing_info">Pada 100%, baris klip berada sedekat yang diizinkan oleh font. Tingkatkan untuk merenggangkannya. Defaultnya adalah 130%.</string>
+    <string name="clipboard_line_spacing_info" formatted="false">Pada 100%, baris klip berada sedekat yang diizinkan oleh font. Tingkatkan untuk merenggangkannya. Defaultnya adalah 130%.</string>
     <string name="clipboard_line_spacing_subtitle">Jarak antar baris teks klip</string>
     <string name="clipboard_line_spacing_title">Spasi baris</string>
     <string name="clipboard_line_spacing_value">%1$d%%</string>
@@ -1801,8 +1801,8 @@
     <string name="clipboard_search_notes_info">Dengan pengaturan ini aktif, pencarian papan klip juga mencari di dalam catatan Anda dan mencantumkan paragraf yang cocok di atas klip yang ditemukannya. Ketuk kutipan untuk mengetiknya, atau tekan dan tahan untuk membuka catatannya. Tombol ekspresi reguler dan filter tag juga berfungsi pada catatan: catatan yang diberi tag Kutipan akan muncul di bawah tag Kutipan seperti klip yang memilikinya. Filter Tautan, Gambar, File, Disematkan, Tidak Disematkan, dan Duplikat mengecualikan catatan. Catatan yang dikunci tidak akan pernah dicari. Pengaturan ini aktif secara default.</string>
     <string name="clipboard_search_notes_subtitle">Cantumkan kutipan dari catatan Anda yang cocok dengan pencarian, di atas klip</string>
     <string name="clipboard_search_notes_title">Cari catatan juga</string>
-    <string name="clipboard_search_regex_info">Dengan pengaturan ini aktif, apa yang Anda ketik di pencarian papan klip adalah ekspresi reguler, bukan teks biasa. ^https menemukan klip yang dimulai dengan alamat web, \d{6} menemukan enam digit berturut-turut, dan invoice|receipt menemukan salah satu kata tersebut. Huruf besar/kecil tidak berpengaruh. Pola yang belum selesai, seperti tanda kurung buka, dicari sebagai teks biasa sampai selesai, sehingga daftar tidak kosong saat Anda mengetik. Pengaturan ini nonaktif secara default.</string>
-    <string name="clipboard_search_regex_subtitle">Baca pencarian sebagai pola, seperti ^https atau \d{6}</string>
+    <string name="clipboard_search_regex_info">Dengan pengaturan ini aktif, apa yang Anda ketik di pencarian papan klip adalah ekspresi reguler, bukan teks biasa. ^https menemukan klip yang dimulai dengan alamat web, \\d{6} menemukan enam digit berturut-turut, dan invoice|receipt menemukan salah satu kata tersebut. Huruf besar/kecil tidak berpengaruh. Pola yang belum selesai, seperti tanda kurung buka, dicari sebagai teks biasa sampai selesai, sehingga daftar tidak kosong saat Anda mengetik. Pengaturan ini nonaktif secara default.</string>
+    <string name="clipboard_search_regex_subtitle">Baca pencarian sebagai pola, seperti ^https atau \\d{6}</string>
     <string name="clipboard_search_regex_title">Ekspresi reguler</string>
     <string name="clipboard_search_subtitle">Tampilkan bilah pencarian di bagian atas panel papan klip. Ini akan memfilter riwayat saat Anda mengetik</string>
     <string name="clipboard_search_title">Bilah pencarian</string>
@@ -2064,7 +2064,7 @@
     <string name="community_publish_updates_hint">ID dari %1$s yang Anda publikasikan sebelumnya, untuk mengirim versi barunya</string>
     <string name="community_publish_updates_label">Menggantikan yang sebelumnya (opsional)</string>
     <string name="copy_rules_add_action">Tambahkan aturan</string>
-    <string name="copy_rules_add_body">Polanya adalah ekspresi reguler, dan huruf besar/kecil tidak berpengaruh. https?://(www\.)? menghapus bagian depan dari setiap alamat web. Penggantian dapat menamai grup pola, seperti $1.</string>
+    <string name="copy_rules_add_body">Polanya adalah ekspresi reguler, dan huruf besar/kecil tidak berpengaruh. https?://(www\\.)? menghapus bagian depan dari setiap alamat web. Penggantian dapat menamai grup pola, seperti $1.</string>
     <string name="copy_rules_add_title">Tambahkan aturan</string>
     <string name="copy_rules_bad_pattern">Pola ini belum merupakan ekspresi reguler</string>
     <string name="copy_rules_delete_desc">Hapus aturan %1$s</string>
@@ -2393,9 +2393,9 @@
         <item quantity="other">Impor %1$d cuplikan dari tabel?</item>
     </plurals>
     <string name="expander_deleted_snackbar">%1$s dihapus</string>
-    <string name="expander_escape_backslash_label">Garis miring terbalik \</string>
+    <string name="expander_escape_backslash_label">Garis miring terbalik \\</string>
     <string name="expander_escape_backtick_label">Tanda kutip balik `</string>
-    <string name="expander_escape_info">Cuplikan yang diatur untuk diperluas segera menggantikan pemicunya segera setelah Anda mengetik huruf terakhir. Ketik karakter ini tepat sebelum pemicu dan pemicu tetap sebagai teks. Karakter itu sendiri dihapus. Defaultnya adalah garis miring terbalik, jadi \btw memberikan btw. Pilih Nonaktif jika Anda menggunakan karakter ini di depan kata.</string>
+    <string name="expander_escape_info">Cuplikan yang diatur untuk diperluas segera menggantikan pemicunya segera setelah Anda mengetik huruf terakhir. Ketik karakter ini tepat sebelum pemicu dan pemicu tetap sebagai teks. Karakter itu sendiri dihapus. Defaultnya adalah garis miring terbalik, jadi \\btw memberikan btw. Pilih Nonaktif jika Anda menggunakan karakter ini di depan kata.</string>
     <string name="expander_escape_off_label">Mati</string>
     <string name="expander_escape_subtitle">Ketik di depan pemicu yang langsung diperluas untuk mempertahankan pemicu sebagai teks</string>
     <string name="expander_escape_title">Karakter escape</string>
@@ -2970,7 +2970,6 @@
     <string name="fonts_tool_floating_desc">Lepaskan papan ketik menjadi panel yang dapat Anda pindahkan</string>
     <string name="fonts_tool_floating_title">Papan ketik mengambang</string>
     <string name="fonts_tool_gallery_desc">Foto dan video Anda di dalam keyboard: album, pilihan, penampil dan editor, serta kiriman yang hanya memberikan salinan ke aplikasi</string>
-    <string name="fonts_tool_gif_desc">Cari GIF (Klipy, GIPHY) dan kirim dari papan ketik</string>
     <string name="fonts_tool_grammar_desc">Periksa teks yang Anda tulis untuk masalah tata bahasa. Harper melakukan ini secara offline</string>
     <string name="fonts_tool_grammar_title">Pemeriksaan tata bahasa</string>
     <string name="fonts_tool_handwriting_desc">Tulis kata dengan tangan menggunakan jari atau S Pen. Perangkat Anda yang melakukan pengenalan</string>
@@ -4020,7 +4019,6 @@
         <item quantity="one">Aplikasi mengimpor %1$s dengan %2$d stiker.</item>
         <item quantity="other">Aplikasi mengimpor %1$s dengan %2$d stiker.</item>
     </plurals>
-    <string name="import_stickers_empty_subtitle">Tambahkan stiker dari foto Anda, atau tekan dan tahan stiker Klipy atau GIPHY di papan ketik</string>
     <string name="import_stickers_empty_title">Tidak ada stiker di paket ini</string>
     <string name="import_stickers_move_selected">Pindahkan stiker yang dipilih ke paket lain</string>
     <plurals name="import_stickers_move_title">
@@ -4529,7 +4527,7 @@
     <string name="keypress_top_row_holds_none_desc">Tidak ada angka, jadi tombol terbuka dengan aksennya</string>
     <string name="keypress_top_row_holds_subtitle">Apa yang diketik saat menahan tombol q hingga p</string>
     <string name="keypress_top_row_holds_symbols">Simbol</string>
-    <string name="keypress_top_row_holds_symbols_desc">! @ # $ % ^ &amp; * ( ) sebagai pengganti angka</string>
+    <string name="keypress_top_row_holds_symbols_desc" formatted="false">! @ # $ % ^ &amp; * ( ) sebagai pengganti angka</string>
     <string name="keypress_top_row_holds_title">Tekan dan tahan baris atas</string>
     <string name="keypress_value_dp">%1$d dp</string>
     <string name="keypress_value_ms">%1$d ms</string>
@@ -4700,7 +4698,7 @@
     <string name="langemoji_emoji_insert_replace_desc">Ketik ulang tahun, tekan 🎂, dan hanya 🎂 yang tersisa</string>
     <string name="langemoji_emoji_insert_replace_label">Ganti kata</string>
     <string name="langemoji_emoji_kaomoji_info">Ini menambahkan tab Kaomoji dan tab Emotikon di akhir tab panel emoji. Kaomoji adalah wajah bergaya Jepang, seperti (╯°□°）╯︵ ┻━┻. Emotikon adalah karakter ASCII Barat, seperti :-D dan &lt;3. Kedua tab mengelompokkannya berdasarkan suasana hati. Jika Anda menekan salah satu, papan ketik akan mengetiknya sebagai teks biasa. Itu tidak akan masuk ke riwayat emoji Anda.</string>
-    <string name="langemoji_emoji_kaomoji_subtitle">Dua tab tambahan: ¯\_(ツ)_/¯ dan :-)</string>
+    <string name="langemoji_emoji_kaomoji_subtitle">Dua tab tambahan: ¯\\_(ツ)_/¯ dan :-)</string>
     <string name="langemoji_emoji_kaomoji_title">Kaomoji dan Emotikon</string>
     <string name="langemoji_emoji_keywords_subtitle">Unduh atau impor kata kunci untuk mencari emoji dalam bahasa lain</string>
     <string name="langemoji_emoji_keywords_title">Kata kunci emoji</string>
@@ -5651,7 +5649,7 @@
     <string name="layout_editor_action_switch_ime_title">Beralih ke papan ketik tertentu</string>
     <string name="layout_editor_action_switch_layout_detail">Berubah ke tata letak berikutnya yang Anda aktifkan</string>
     <string name="layout_editor_action_switch_layout_title">Ganti tata letak</string>
-    <string name="layout_editor_action_symbols_detail">Berubah antara halaman ?123 dan =\&lt;</string>
+    <string name="layout_editor_action_symbols_detail">Berubah antara halaman ?123 dan =\\&lt;</string>
     <string name="layout_editor_action_symbols_title">Halaman simbol</string>
     <string name="layout_editor_action_tab_detail">Mengirim penekanan tombol Tab yang sebenarnya</string>
     <string name="layout_editor_action_tab_title">Tab</string>
@@ -5726,7 +5724,6 @@
     <string name="layout_editor_composer_inherit_desc">Bahasa di atas menentukan metodenya</string>
     <string name="layout_editor_composer_jyutping">Jyutping (粵拼)</string>
     <string name="layout_editor_composer_jyutping_desc">Ketik suara Kanton dalam huruf romawi</string>
-    <string name="layout_editor_composer_khipro">Khipro (ক্ষিপ্র)</string>
     <string name="layout_editor_composer_khipro_dark">Khipro Gelap</string>
     <string name="layout_editor_composer_khipro_dark_desc">Khipro, tetapi huruf hanya bergabung saat Anda menekan / setelahnya</string>
     <string name="layout_editor_composer_khipro_desc">Ketik bahasa Bangla dengan huruf kecil, dengan f dan / sebagai pengubah</string>
@@ -6144,7 +6141,6 @@
     <string name="layout_editor_width_increase_desc">Buat tombol lebih lebar</string>
     <string name="layout_editor_width_percent_label">Bagian dari baris</string>
     <string name="layout_editor_your_layouts_title">Tata letak Anda</string>
-    <string name="layout_extend_edge_keys_info">Beberapa baris lebih pendek dari papan ketik, misalnya baris A sampai L pada QWERTY. Baris tersebut memiliki ruang kosong di ujung kiri dan kanan. Dengan pengaturan ini aktif, ketukan di ruang tersebut akan mengetik tombol di ujung baris itu, jadi ketukan di sebelah kiri A akan mengetik A. Tombol tidak berubah ukuran atau posisi. Hanya area yang bisa Anda ketuk yang menjadi lebih besar. Pengaturan ini aktif secara default.</string>
     <string name="layout_extend_edge_keys_subtitle">Ketukan di ruang kosong di akhir baris pendek akan mengetik tombol terdekat</string>
     <string name="layout_extend_edge_keys_title">Perluas tombol tepi ke celah</string>
     <string name="layout_floating_handle_bottom_label">Di bawah tombol</string>
@@ -6234,10 +6230,10 @@
     <string name="layout_number_row_in_symbols_subtitle">Pertahankan baris angka pada lapisan simbol ?123 juga</string>
     <string name="layout_number_row_in_symbols_title">Baris angka dalam simbol</string>
     <string name="layout_number_row_info">Papan ketik menambahkan baris angka dari 1 hingga 0 di atas tombol huruf, sehingga Anda tidak perlu menekan dan menahan untuk mendapatkan angka. Angka pada tekan dan tahan baris huruf teratas tidak tersedia saat fitur ini aktif. Papan ketik menjadi satu baris lebih tinggi.</string>
-    <string name="layout_number_row_on_keypad_info">Bidang angka, telepon, tanggal, atau waktu mendapatkan papan tombol, yang sudah diawali dengan digit, sehingga baris angka berisi simbol sebagai gantinya: + * # , ; ( ) - / . pada bidang telepon, dan + - * / = ( ) % : . pada yang lain. Ini adalah default. Matikan untuk mengetik pada papan tombol biasa, satu baris lebih pendek. Baris digit di atas huruf tidak terpengaruh.</string>
+    <string name="layout_number_row_on_keypad_info" formatted="false">Bidang angka, telepon, tanggal, atau waktu mendapatkan papan tombol, yang sudah diawali dengan digit, sehingga baris angka berisi simbol sebagai gantinya: + * # , ; ( ) - / . pada bidang telepon, dan + - * / = ( ) % : . pada yang lain. Ini adalah default. Matikan untuk mengetik pada papan tombol biasa, satu baris lebih pendek. Baris digit di atas huruf tidak terpengaruh.</string>
     <string name="layout_number_row_on_keypad_subtitle">Pertahankan baris di atas papan tombol di kolom angka dan telepon</string>
     <string name="layout_number_row_on_keypad_title">Baris simbol pada papan angka</string>
-    <string name="layout_number_row_shift_symbols_info">Saat Anda menahan shift pada tata letak huruf, baris angka menampilkan baris penuh lapisan simbol (= \ &lt; &gt; [ ] { } | ~) alih-alih angka. Anda mencapai simbol tersebut dengan satu shift, dan Anda tidak beralih ke lapisan simbol. Pada lapisan simbol kedua, baris angka sudah menampilkan lebih banyak simbol panah dan perbandingan.</string>
+    <string name="layout_number_row_shift_symbols_info">Saat Anda menahan shift pada tata letak huruf, baris angka menampilkan baris penuh lapisan simbol (= \\ &lt; &gt; [ ] { } | ~) alih-alih angka. Anda mencapai simbol tersebut dengan satu shift, dan Anda tidak beralih ke lapisan simbol. Pada lapisan simbol kedua, baris angka sudah menampilkan lebih banyak simbol panah dan perbandingan.</string>
     <string name="layout_number_row_shift_symbols_subtitle">Tekan dan tahan shift untuk mengubah baris angka menjadi simbol</string>
     <string name="layout_number_row_shift_symbols_title">Simbol pada shift</string>
     <string name="layout_number_row_subtitle">Tampilkan baris angka di atas huruf</string>
@@ -6460,7 +6456,7 @@
     <string name="lookup_settings_recordings_title">Pelafalan yang direkam</string>
     <string name="lookup_settings_selection_subtitle">Cari acara di menu aplikasi lain untuk teks yang dipilih</string>
     <string name="lookup_settings_selection_title">Cari di menu pilihan</string>
-    <string name="lookup_settings_site_custom_hint">Alamatnya dengan %s tempat kata berada, seperti https://example.com/search?q=%s. Ditampilkan di menu Buka di dengan namanya.</string>
+    <string name="lookup_settings_site_custom_hint" formatted="false">Alamatnya dengan %s tempat kata berada, seperti https://example.com/search?q=%s. Ditampilkan di menu Buka di dengan namanya.</string>
     <string name="lookup_settings_site_custom_title">Situs web Anda sendiri</string>
     <string name="lookup_settings_site_subtitle">Tawarkan %1$s di menu Buka di Kamus</string>
     <string name="lookup_settings_style_title">Kartu untuk kata yang diketuk</string>
@@ -9095,7 +9091,6 @@
     <string name="search_kw_translate_models">hapus download model terjemahan offline penyimpanan ml kit google</string>
     <string name="search_kw_translate_nllb">unduh model terjemahan offline hapus penyimpanan nllb meta facebook ctranslate2 200 bahasa swahili amharic yoruba non komersial</string>
     <string name="search_kw_translate_only_downloaded">sembunyikan filter menu pemilih model offline daftar bahasa singkat</string>
-    <string name="search_kw_translate_server">openai compatible selfhosted hosted local llm ai model ollama llama studio vllm localai chat completions</string>
     <string name="search_kw_typing">pemeriksaan ejaan, pelengkapan otomatis, teks prediktif, glide, pengetikan geser, gestur, kontak, urungkan</string>
     <string name="search_kw_typing_auto_capitalize">kapitalisasi otomatis</string>
     <string name="search_kw_typing_auto_close_brackets">tutup otomatis tanda kurung kurawal pasangan pencocokan tanda kurung penutup lengkap</string>
@@ -9691,7 +9686,6 @@
     <string name="speech_voices_missing_languages">Tidak ada suara luring untuk %1$s. Suara bawaan ponsel yang akan membacakannya.</string>
     <string name="speech_voices_not_in_build">Build ini tidak memiliki ONNX Runtime, sehingga suara offline tidak tersedia. Suara bawaan ponsel akan membacakan dengan lantang.</string>
     <string name="speech_voices_offline_build_info">Build offline ini tidak dapat mengunduh suara. Pembacaan kembali menggunakan suara text-to-speech ponsel sebagai gantinya.</string>
-    <string name="spell_checker_name">Papan Ketik WM (Harper)</string>
     <string name="spell_module_title">Pemeriksa ejaan Hunspell</string>
     <string name="st_sign_in_no_client">Build ini tidak memiliki fitur masuk SmartThings; tempel token akses pribadi sebagai gantinya.</string>
     <string name="st_sign_in_subtitle">Browser Anda membuka login Samsung. SmartThings memberikan kunci ke keyboard yang memperbarui dirinya sendiri selama sekitar satu bulan tidak digunakan.</string>
@@ -13215,7 +13209,7 @@
     <string name="typing_flick_popup_info">Saat Anda menahan tombol yang memiliki arah flick, popup di atas tombol akan menampilkan karakter tengah dan semua karakter flick-nya dalam kisi 3×3. Karakter yang dituju jari Anda akan menyala, sehingga Anda dapat memeriksanya sebelum melepas jari. Matikan ini jika tombol sudah menampilkan lengan flick-nya dan Anda tidak ingin popup menutupi tombol di sekitarnya. Aktif secara default.</string>
     <string name="typing_flick_popup_subtitle">Menahan tombol jentik akan menampilkan karakternya dalam bentuk silang, dengan karakter di bawah jari Anda menyala</string>
     <string name="typing_flick_popup_title">Munculan jentik</string>
-    <string name="typing_flick_reach_info">Dengan pengetikan luncur aktif, geseran yang dimulai pada huruf dengan karakter jentik tetap menjadi jentik sampai mencapai jarak ini dari tempat jari Anda mendarat, diukur terhadap diagonal tombol. Setelah itu, geseran menjadi kata yang diluncurkan. Geseran yang berbelok, atau yang mencapai huruf lain ke arah yang tidak ditunjuk oleh karakter jentik, akan menjadi kata lebih cepat. Turunkan jangkauan jika luncuran panjang dari tombol tersebut dimulai terlambat; naikkan jika jentikan panjang berubah menjadi kata. Standarnya adalah 141%.</string>
+    <string name="typing_flick_reach_info" formatted="false">Dengan pengetikan luncur aktif, geseran yang dimulai pada huruf dengan karakter jentik tetap menjadi jentik sampai mencapai jarak ini dari tempat jari Anda mendarat, diukur terhadap diagonal tombol. Setelah itu, geseran menjadi kata yang diluncurkan. Geseran yang berbelok, atau yang mencapai huruf lain ke arah yang tidak ditunjuk oleh karakter jentik, akan menjadi kata lebih cepat. Turunkan jangkauan jika luncuran panjang dari tombol tersebut dimulai terlambat; naikkan jika jentikan panjang berubah menjadi kata. Standarnya adalah 141%.</string>
     <string name="typing_flick_reach_subtitle">Seberapa jauh geseran dari tombol jentik dapat dilakukan dan tetap dianggap jentikan, sebelum pengetikan luncur mengambil alih</string>
     <string name="typing_flick_reach_title">Jangkauan jentikan</string>
     <string name="typing_forward_delete_swipe_subtitle">Geser ke kanan pada tombol hapus maju untuk menghapus teks di depan</string>
@@ -13567,7 +13561,7 @@
     <string name="typing_key_swipe_preset_punctuation_desc">Pada tombol titik: koma di sebelah kiri, tanda tanya di atas, tanda seru di sebelah kanan</string>
     <string name="typing_key_swipe_preset_subtitle">Angka, simbol, atau pintasan pengeditan sekaligus</string>
     <string name="typing_key_swipe_preset_symbols">Simbol</string>
-    <string name="typing_key_swipe_preset_symbols_desc">! @ # $ % ^ &amp; * ( ) ke atas dan ke kiri pada baris atas</string>
+    <string name="typing_key_swipe_preset_symbols_desc" formatted="false">! @ # $ % ^ &amp; * ( ) ke atas dan ke kiri pada baris atas</string>
     <string name="typing_key_swipe_preset_title">Tambahkan preset</string>
     <string name="typing_key_swipe_row_title">Tombol %1$s</string>
     <string name="typing_key_swipes_info">Letakkan karakter atau tindakan di salah satu dari delapan arah di sekitar tombol, dan usapan pendek ke arah tersebut dari tombol akan mengetik atau menjalankannya. Usapan tersebut milik tombol, bukan tata letak, jadi 1 yang Anda letakkan di atas dan di kanan Q ada di QWERTY, AZERTY, dan setiap tata letak lain dengan Q. Jika tata letak sudah memiliki usapan ke arah tersebut, usapan tata letak itu sendiri tetap ada. Setiap tombol menggambar usapannya dalam ukuran kecil di permukaannya, dan pengetikan luncur masih berfungsi: usapan yang berbelok, atau berlanjut ke huruf lain, meluncurkan kata. Tombol dengan usapan melepaskan usapan ke bawah untuk petunjuknya dan geser untuk memilih. Hanya halaman huruf yang mendapatkannya.</string>
@@ -13645,12 +13639,12 @@
     <string name="typing_letter_swipe_select_key_label">Geser ke tombol</string>
     <string name="typing_letter_swipe_type_words_desc">Geseran melintasi tombol mengeja satu kata</string>
     <string name="typing_letter_swipe_type_words_label">Ketik kata</string>
-    <string name="typing_lm_strength_info">Saat Anda mengetik sebuah kata, model konteks membaca kalimat sejauh ini dan mengangkat kandidat yang cocok, sehingga \"oleh\" digantikan oleh \"beli\" setelah \"ingin\". Ini menetapkan seberapa jauh ia dapat mengangkat atau menurunkan sebuah kata. 100% adalah default, diukur dari ribuan kalimat yang diketik. Lebih rendah lebih mempercayai tombol dan kamus, dan 0% menjauhkan model dari pemeringkatan sementara ia masih memprediksi kata berikutnya. Lebih tinggi memungkinkan model mengesampingkan ejaan tombol lebih sering, yang dapat membantu pengetikan yang ceroboh dan juga dapat memilih kata yang tidak Anda maksudkan.</string>
+    <string name="typing_lm_strength_info" formatted="false">Saat Anda mengetik sebuah kata, model konteks membaca kalimat sejauh ini dan mengangkat kandidat yang cocok, sehingga \"oleh\" digantikan oleh \"beli\" setelah \"ingin\". Ini menetapkan seberapa jauh ia dapat mengangkat atau menurunkan sebuah kata. 100% adalah default, diukur dari ribuan kalimat yang diketik. Lebih rendah lebih mempercayai tombol dan kamus, dan 0% menjauhkan model dari pemeringkatan sementara ia masih memprediksi kata berikutnya. Lebih tinggi memungkinkan model mengesampingkan ejaan tombol lebih sering, yang dapat membantu pengetikan yang ceroboh dan juga dapat memilih kata yang tidak Anda maksudkan.</string>
     <string name="typing_lm_strength_subtitle">Seberapa besar model konteks memindahkan kata-kata yang ditawarkan untuk apa yang Anda ketik</string>
     <string name="typing_lm_strength_title">Kekuatan model bahasa</string>
     <string name="typing_magnifier_follows_subtitle">Simpan kaca pembesar di atas kursor. Jika dimatikan, kaca pembesar tetap berada di atas keyboard</string>
     <string name="typing_magnifier_follows_title">Ikuti teks</string>
-    <string name="typing_mistype_tolerance_info">Setiap ketukan dibaca berdasarkan tempat jatuhnya, bukan hanya berdasarkan tombol yang ditekan, sehingga ketukan di dekat tepi tombol masih dapat dibaca sebagai tombol di sebelahnya. Ini mengatur seberapa toleran pembacaan tersebut. Di atas 100%, ketukan yang berada jauh di dalam tombol tetangga masih dianggap sebagai kesalahan yang mungkin terjadi, yang cocok untuk pengetikan cepat atau sibuk dan jari besar. Di bawah 100%, tombol yang Anda tekan lebih dipercaya, yang cocok untuk pengetikan yang cermat. Ini mengubah kata-kata yang ditawarkan strip dan apa yang dipilih koreksi otomatis. Standarnya adalah 100%.</string>
+    <string name="typing_mistype_tolerance_info" formatted="false">Setiap ketukan dibaca berdasarkan tempat jatuhnya, bukan hanya berdasarkan tombol yang ditekan, sehingga ketukan di dekat tepi tombol masih dapat dibaca sebagai tombol di sebelahnya. Ini mengatur seberapa toleran pembacaan tersebut. Di atas 100%, ketukan yang berada jauh di dalam tombol tetangga masih dianggap sebagai kesalahan yang mungkin terjadi, yang cocok untuk pengetikan cepat atau sibuk dan jari besar. Di bawah 100%, tombol yang Anda tekan lebih dipercaya, yang cocok untuk pengetikan yang cermat. Ini mengubah kata-kata yang ditawarkan strip dan apa yang dipilih koreksi otomatis. Standarnya adalah 100%.</string>
     <string name="typing_mistype_tolerance_subtitle">Seberapa jauh ketukan bisa mendarat di tombol tetangga dan tetap dihitung sebagai kesalahan ketik</string>
     <string name="typing_mistype_tolerance_title">Toleransi salah ketik</string>
     <string name="typing_modifier_drag_info">Seret dari Shift ke huruf lalu lepaskan, maka tombol tersebut akan diketik sebagai huruf kapital. Dari Ctrl, Alt, atau Meta ke sebuah tombol, pintasan tersebut akan dikirimkan, seperti Ctrl+C. Nonaktifkan ini jika penyeretan tersebut mengganggu gestur Anda sendiri. Mengetuk Shift, mengetuk dua kali untuk caps lock, dan menahannya untuk mengetik huruf kapital dengan jari lain akan tetap berfungsi.</string>

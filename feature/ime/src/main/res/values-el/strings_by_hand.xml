@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Translations a person wrote or checked. tools/i18n/pull-play-translations.py
+     never writes these keys into strings.xml beside this file, so a Play pull
+     keeps them. A key here must not also be in that strings.xml: a resource
+     declared twice fails the build. -->
+<resources>
+    <string name="ime_gif_need_key_body">Το εργαλείο GIF χρειάζεται ένα κλειδί API από το KLIPY ή το GIPHY. Και τα δύο κλειδιά είναι δωρεάν. Προσθέστε ένα κλειδί στις ρυθμίσεις για αυτό το εργαλείο.</string>
+    <string name="ime_sticker_need_key_body">Το εργαλείο αυτοκόλλητων χρειάζεται ένα κλειδί API από το KLIPY ή το GIPHY. Και τα δύο κλειδιά είναι δωρεάν. Προσθέστε ένα κλειδί στις ρυθμίσεις για αυτό το εργαλείο.</string>
+    <string name="ime_sticker_no_packs_empty">Δεν υπάρχουν ακόμη πακέτα αυτοκόλλητων. Δημιουργήστε ένα πακέτο στις ρυθμίσεις. Μπορείτε επίσης να πατήσετε παρατεταμένα ένα αυτοκόλλητο από το KLIPY ή το GIPHY για να το αποθηκεύσετε εδώ.</string>
+</resources>

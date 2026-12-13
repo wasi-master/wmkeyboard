@@ -1004,7 +1004,7 @@
     <string name="backup_blacklist_language_label">حظر في</string>
     <string name="backup_blacklist_language_word_subtitle">فقط في %1$s</string>
     <string name="backup_blacklist_no_matches">لا توجد كلمات محظورة تطابق \"%1$s\".</string>
-    <string name="backup_blacklist_pattern_backreference_error">المرجعية الخلفية مثل \1 غير مسموح بها.</string>
+    <string name="backup_blacklist_pattern_backreference_error">المرجعية الخلفية مثل \\1 غير مسموح بها.</string>
     <string name="backup_blacklist_pattern_body">يخفي كل كلمة تطابق النمط من البداية إلى النهاية، مع تجاهل حالة الأحرف. /lo+l/ يخفي lol و loooool ولكن ليس lolly.</string>
     <string name="backup_blacklist_pattern_empty_error">اكتب نمطاً بين الشرطات المائلة.</string>
     <string name="backup_blacklist_pattern_everything_error">هذا النمط سيخفي كل كلمة.</string>
@@ -1524,7 +1524,7 @@
     <string name="backup_smb_encrypt_title">تشفير الاتصال</string>
     <string name="backup_smb_host_hint">اسم أو عنوان IP، على سبيل المثال 192.168.1.20</string>
     <string name="backup_smb_path_hint">مجلد في المشاركة. اتركه فارغاً لاستخدام المجلد الرئيسي للمشاركة. سيقوم التطبيق بإنشاء المجلد إذا لم يكن موجوداً.</string>
-    <string name="backup_smb_share_hint">اسم المشاركة فقط. بالنسبة لـ \nasbackups، اكتب backups.</string>
+    <string name="backup_smb_share_hint">اسم المشاركة فقط. بالنسبة لـ \\\\nas\\backups، اكتب backups.</string>
     <string name="backup_smb_share_label">مشاركة</string>
     <string name="backup_sync_contents_title">ما الذي تتم مزامنته</string>
     <plurals name="backup_sync_done_changes">
@@ -1731,7 +1731,7 @@
     <string name="clipboard_key_row_subtitle">صف من المفاتيح على طول الجزء السفلي من لوحة الحافظة</string>
     <string name="clipboard_key_row_title">مفاتيح ABC، والمسافة، والإدخال</string>
     <string name="clipboard_limits_group">الحدود</string>
-    <string name="clipboard_line_spacing_info">عند 100%، تكون أسطر المقتطف قريبة من بعضها بقدر ما يسمح به الخط. ارفع النسبة لزيادة التباعد بينها. القيمة الافتراضية هي 130%.</string>
+    <string name="clipboard_line_spacing_info" formatted="false">عند 100%، تكون أسطر المقتطف قريبة من بعضها بقدر ما يسمح به الخط. ارفع النسبة لزيادة التباعد بينها. القيمة الافتراضية هي 130%.</string>
     <string name="clipboard_line_spacing_subtitle">المسافة بين أسطر نص المقطع</string>
     <string name="clipboard_line_spacing_title">تباعد الأسطر</string>
     <string name="clipboard_line_spacing_value">%1$d%%</string>
@@ -1805,8 +1805,8 @@
     <string name="clipboard_search_notes_info">عند تفعيل هذا الإعداد، يقوم بحث الحافظة أيضاً بالبحث داخل ملاحظاتك ويعرض الفقرات التي تتطابق فوق المقاطع التي يعثر عليها. انقر فوق مقطع لكتابته، أو اضغط مع الاستمرار لفتح ملاحظته. يعمل مفتاح التعبيرات النمطية وتصفية العلامات على الملاحظات أيضاً: تظهر الملاحظة التي تحمل علامة Quotes ضمن علامة Quotes تماماً مثل المقطع الذي يحتوي عليها. تتجاهل عوامل التصفية \'الروابط\' و\'الصور\' و\'الملفات\' و\'المثبتة\' و\'غير المثبتة\' و\'المكررة\' الملاحظات. لا يتم البحث في الملاحظات المقفلة أبداً. هذا الإعداد مفعل افتراضياً.</string>
     <string name="clipboard_search_notes_subtitle">عرض المقاطع من ملاحظاتك التي تطابق البحث، فوق القصاصات</string>
     <string name="clipboard_search_notes_title">البحث في الملاحظات أيضًا</string>
-    <string name="clipboard_search_regex_info">مع تفعيل هذا الإعداد، ما تكتبه في بحث الحافظة هو تعبير نمطي بدلاً من نص عادي. ^https يعثر على المقاطع التي تبدأ بعنوان ويب، \d{6} يعثر على ستة أرقام متتالية، و invoice|receipt يعثر على أي من الكلمتين. حالة الأحرف لا تهم أبداً. النمط الذي لم يكتمل بعد، مثل قوس مفتوح، يبحث كنص عادي حتى يكتمل، لذا لا تصبح القائمة فارغة أثناء الكتابة. هذا الإعداد متوقف افتراضياً.</string>
-    <string name="clipboard_search_regex_subtitle">قراءة البحث كنمط، مثل ^https أو \d{6}</string>
+    <string name="clipboard_search_regex_info">مع تفعيل هذا الإعداد، ما تكتبه في بحث الحافظة هو تعبير نمطي بدلاً من نص عادي. ^https يعثر على المقاطع التي تبدأ بعنوان ويب، \\d{6} يعثر على ستة أرقام متتالية، و invoice|receipt يعثر على أي من الكلمتين. حالة الأحرف لا تهم أبداً. النمط الذي لم يكتمل بعد، مثل قوس مفتوح، يبحث كنص عادي حتى يكتمل، لذا لا تصبح القائمة فارغة أثناء الكتابة. هذا الإعداد متوقف افتراضياً.</string>
+    <string name="clipboard_search_regex_subtitle">قراءة البحث كنمط، مثل ^https أو \\d{6}</string>
     <string name="clipboard_search_regex_title">التعبيرات النمطية</string>
     <string name="clipboard_search_subtitle">إظهار شريط بحث في أعلى لوحة الحافظة. يقوم بتصفية السجل أثناء الكتابة</string>
     <string name="clipboard_search_title">شريط البحث</string>
@@ -2068,7 +2068,7 @@
     <string name="community_publish_updates_hint">معرف %1$s قمت بنشره مسبقاً، لإرسال إصدار جديد منه</string>
     <string name="community_publish_updates_label">يستبدل نسختك السابقة (اختياري)</string>
     <string name="copy_rules_add_action">إضافة قاعدة</string>
-    <string name="copy_rules_add_body">النمط عبارة عن تعبير نمطي، وحالة الأحرف لا تهم. https?://(www\.)? تزيل البداية من كل عنوان ويب. يمكن للاستبدال تسمية مجموعة من النمط، مثل $1.</string>
+    <string name="copy_rules_add_body">النمط عبارة عن تعبير نمطي، وحالة الأحرف لا تهم. https?://(www\\.)? تزيل البداية من كل عنوان ويب. يمكن للاستبدال تسمية مجموعة من النمط، مثل $1.</string>
     <string name="copy_rules_add_title">إضافة قاعدة</string>
     <string name="copy_rules_bad_pattern">هذا النمط ليس تعبيراً نمطياً بعد</string>
     <string name="copy_rules_delete_desc">حذف القاعدة %1$s</string>
@@ -2399,9 +2399,9 @@
         <item quantity="other">استيراد %1$d مقتطفات من الجدول؟</item>
     </plurals>
     <string name="expander_deleted_snackbar">تم حذف %1$s</string>
-    <string name="expander_escape_backslash_label">شرطة مائلة عكسية \</string>
+    <string name="expander_escape_backslash_label">شرطة مائلة عكسية \\</string>
     <string name="expander_escape_backtick_label">علامة التك الحلفية `</string>
-    <string name="expander_escape_info">المقتطف الذي تم ضبطه للتوسع يستبدل مشغله فور كتابة الحرف الأخير. اكتب هذا الحرف قبل المشغل مباشرة وسيبقى المشغل كنص. يتم إزالة الحرف نفسه. الافتراضي هو الشرطة المائلة العكسية، لذا \btw تعطي btw. اختر إيقاف إذا كنت تستخدم هذا الحرف أمام الكلمات.</string>
+    <string name="expander_escape_info">المقتطف الذي تم ضبطه للتوسع يستبدل مشغله فور كتابة الحرف الأخير. اكتب هذا الحرف قبل المشغل مباشرة وسيبقى المشغل كنص. يتم إزالة الحرف نفسه. الافتراضي هو الشرطة المائلة العكسية، لذا \\btw تعطي btw. اختر إيقاف إذا كنت تستخدم هذا الحرف أمام الكلمات.</string>
     <string name="expander_escape_off_label">إيقاف</string>
     <string name="expander_escape_subtitle">اكتبه قبل كلمة مفتاحية تتوسع فوراً للإبقاء على الكلمة المفتاحية كنص</string>
     <string name="expander_escape_title">حرف الهروب</string>
@@ -2977,7 +2977,6 @@
     <string name="fonts_tool_floating_desc">فصل لوحة المفاتيح إلى لوحة يمكنك تحريكها</string>
     <string name="fonts_tool_floating_title">لوحة مفاتيح عائمة</string>
     <string name="fonts_tool_gallery_desc">صورك ومقاطع الفيديو الخاصة بك داخل لوحة المفاتيح: ألبومات، اختيارات، عارض ومحرر، وخيار إرسال يزود التطبيق بنسخة فقط</string>
-    <string name="fonts_tool_gif_desc">ابحث عن صور GIF (Klipy, GIPHY) وأرسلها من لوحة المفاتيح</string>
     <string name="fonts_tool_grammar_desc">تحقق من النص الذي تكتبه بحثاً عن مشاكل القواعد. يقوم هاربر بذلك دون اتصال بالإنترنت</string>
     <string name="fonts_tool_grammar_title">التدقيق النحوي</string>
     <string name="fonts_tool_handwriting_desc">اكتب الكلمات يدوياً بإصبعك أو بقلم S Pen. يقوم جهازك بالتعرف عليها</string>
@@ -4028,7 +4027,6 @@
         <item quantity="one">استورد التطبيق %1$s مع ملصق واحد (%2$d).</item>
         <item quantity="other">استورد التطبيق %1$s مع %2$d ملصقاً.</item>
     </plurals>
-    <string name="import_stickers_empty_subtitle">أضف ملصقات من صورك، أو اضغط مع الاستمرار على ملصق Klipy أو GIPHY في لوحة المفاتيح</string>
     <string name="import_stickers_empty_title">لا توجد ملصقات في هذه الحزمة</string>
     <string name="import_stickers_move_selected">نقل الملصقات المحددة إلى حزمة أخرى</string>
     <plurals name="import_stickers_move_title">
@@ -4533,7 +4531,7 @@
     <string name="keypress_top_row_holds_none_desc">لا توجد أرقام، لذا تفتح المفاتيح مع علامات التشكيل الخاصة بها</string>
     <string name="keypress_top_row_holds_subtitle">ما الذي يتم كتابته عند الضغط المطول على المفاتيح من q إلى p</string>
     <string name="keypress_top_row_holds_symbols">الرموز</string>
-    <string name="keypress_top_row_holds_symbols_desc">! @ # $ % ^ &amp; * ( ) بدلاً من الأرقام</string>
+    <string name="keypress_top_row_holds_symbols_desc" formatted="false">! @ # $ % ^ &amp; * ( ) بدلاً من الأرقام</string>
     <string name="keypress_top_row_holds_title">الضغط المطول على الصف العلوي</string>
     <string name="keypress_value_dp">%1$d dp</string>
     <string name="keypress_value_ms">%1$d مللي ثانية</string>
@@ -4705,7 +4703,7 @@
     <string name="langemoji_emoji_insert_replace_desc">اكتب عيد ميلاد، اضغط على 🎂، ويبقى 🎂 فقط</string>
     <string name="langemoji_emoji_insert_replace_label">استبدال الكلمة</string>
     <string name="langemoji_emoji_kaomoji_info">يؤدي هذا إلى إضافة علامة تبويب Kaomoji وعلامة تبويب الرموز التعبيرية في نهاية علامات تبويب لوحة الرموز التعبيرية. Kaomoji هي وجوه على الطريقة اليابانية، مثل (╯°□°）╯︵ ┻━┻. والرموز التعبيرية هي رموز ASCII الغربية، مثل :-D و &lt;3. تقوم كلتا علامتي التبويب بتجميعها حسب الحالة المزاجية. إذا ضغطت على أحدها، تقوم لوحة المفاتيح بكتابته كنص عادي. ولا يتم إدراجه في سجل الرموز التعبيرية الخاص بك.</string>
-    <string name="langemoji_emoji_kaomoji_subtitle">علامتا تبويب إضافيتان: ¯\_(ツ)_/¯ و :-)</string>
+    <string name="langemoji_emoji_kaomoji_subtitle">علامتا تبويب إضافيتان: ¯\\_(ツ)_/¯ و :-)</string>
     <string name="langemoji_emoji_kaomoji_title">الكاووموجي والرموز التعبيرية</string>
     <string name="langemoji_emoji_keywords_subtitle">قم بتنزيل أو استيراد كلمات رئيسية للبحث عن الرموز التعبيرية بلغة أخرى</string>
     <string name="langemoji_emoji_keywords_title">كلمات مفتاحية للرموز التعبيرية</string>
@@ -5657,7 +5655,7 @@
     <string name="layout_editor_action_switch_ime_title">التبديل إلى لوحة مفاتيح محددة</string>
     <string name="layout_editor_action_switch_layout_detail">يتم التبديل إلى التخطيط التالي الذي قمت بتفعيله</string>
     <string name="layout_editor_action_switch_layout_title">تبديل التخطيط</string>
-    <string name="layout_editor_action_symbols_detail">التغيير بين صفحات ?123 و =\&lt;</string>
+    <string name="layout_editor_action_symbols_detail">التغيير بين صفحات ?123 و =\\&lt;</string>
     <string name="layout_editor_action_symbols_title">صفحة الرموز</string>
     <string name="layout_editor_action_tab_detail">يرسل ضغطة مفتاح Tab حقيقية</string>
     <string name="layout_editor_action_tab_title">علامة تبويب</string>
@@ -5733,7 +5731,6 @@
     <string name="layout_editor_composer_inherit_desc">اللغة المحددة أعلاه هي التي تحدد الطريقة</string>
     <string name="layout_editor_composer_jyutping">Jyutping (粵拼)</string>
     <string name="layout_editor_composer_jyutping_desc">اكتب أصوات الكانتونية بأحرف لاتينية</string>
-    <string name="layout_editor_composer_khipro">Khipro (ক্ষিপ্র)</string>
     <string name="layout_editor_composer_khipro_dark">Khipro داكن</string>
     <string name="layout_editor_composer_khipro_dark_desc">Khipro، ولكن الحروف لا تتصل إلا عند الضغط على / بعدها</string>
     <string name="layout_editor_composer_khipro_desc">اكتب البنغالية بأحرف صغيرة، مع استخدام f و / كمعدلات</string>
@@ -6151,7 +6148,6 @@
     <string name="layout_editor_width_increase_desc">اجعل المفتاح أعرض</string>
     <string name="layout_editor_width_percent_label">حصة الصف</string>
     <string name="layout_editor_your_layouts_title">تخطيطاتك</string>
-    <string name="layout_extend_edge_keys_info">بعض الصفوف أقصر من لوحة المفاتيح، على سبيل المثال صف A إلى L في لوحة مفاتيح QWERTY. تحتوي هذه الصفوف على مساحة فارغة عند الطرفين الأيمن والأيسر. عند تفعيل هذا الإعداد، فإن النقر في تلك المساحة يؤدي إلى كتابة المفتاح الموجود في ذلك الطرف من الصف، لذا فإن النقر يسار A يكتب A. لا تتغير أحجام المفاتيح أو مواقعها، فقط المنطقة التي يمكنك النقر عليها تصبح أكبر. هذا الإعداد مفعل افتراضياً.</string>
     <string name="layout_extend_edge_keys_subtitle">النقر في المساحة الفارغة في نهاية صف قصير يكتب المفتاح الأقرب</string>
     <string name="layout_extend_edge_keys_title">تمديد مفاتيح الحواف إلى الفراغات</string>
     <string name="layout_floating_handle_bottom_label">تحت المفاتيح</string>
@@ -6241,10 +6237,10 @@
     <string name="layout_number_row_in_symbols_subtitle">احتفظ بصف الأرقام في طبقة الرموز ?123 أيضاً</string>
     <string name="layout_number_row_in_symbols_title">صف الأرقام في الرموز</string>
     <string name="layout_number_row_info">تضيف لوحة المفاتيح صفاً من الأرقام من 1 إلى 0 فوق مفاتيح الحروف، بحيث لا تحتاج إلى الضغط المطول للحصول على رقم. الأرقام التي تظهر عند الضغط المطول على صف الحروف العلوي لن تكون متاحة أثناء تفعيل هذا الخيار. ستصبح لوحة المفاتيح أطول بصف واحد.</string>
-    <string name="layout_number_row_on_keypad_info">يحتوي حقل الرقم أو الهاتف أو التاريخ أو الوقت على لوحة مفاتيح رقمية، والتي تبدأ بالفعل بالأرقام، لذا يحمل صف الأرقام رموزاً بدلاً من ذلك: + * # , ; ( ) - / . في حقل الهاتف، و + - * / = ( ) % : . في الحقول الأخرى. هذا هو الإعداد الافتراضي. قم بإيقافه للكتابة على لوحة المفاتيح العادية، أقصر بصف واحد. صف الأرقام فوق الحروف لا يتأثر.</string>
+    <string name="layout_number_row_on_keypad_info" formatted="false">يحتوي حقل الرقم أو الهاتف أو التاريخ أو الوقت على لوحة مفاتيح رقمية، والتي تبدأ بالفعل بالأرقام، لذا يحمل صف الأرقام رموزاً بدلاً من ذلك: + * # , ; ( ) - / . في حقل الهاتف، و + - * / = ( ) % : . في الحقول الأخرى. هذا هو الإعداد الافتراضي. قم بإيقافه للكتابة على لوحة المفاتيح العادية، أقصر بصف واحد. صف الأرقام فوق الحروف لا يتأثر.</string>
     <string name="layout_number_row_on_keypad_subtitle">إبقاء الصف الموجود فوق لوحة الأرقام في حقول الأرقام والهاتف</string>
     <string name="layout_number_row_on_keypad_title">صف الرموز على لوحات الأرقام</string>
-    <string name="layout_number_row_shift_symbols_info">أثناء الضغط على مفتاح Shift في تخطيط الحروف، يعرض صف الأرقام صف الرموز الكامل (= \ &lt; &gt; [ ] { } | ~) بدلاً من الأرقام. يمكنك الوصول إلى هذه الرموز بضغطة Shift واحدة، دون الحاجة إلى التبديل إلى طبقة الرموز. في طبقة الرموز الثانية، يعرض صف الأرقام بالفعل المزيد من رموز الأسهم والمقارنة.</string>
+    <string name="layout_number_row_shift_symbols_info">أثناء الضغط على مفتاح Shift في تخطيط الحروف، يعرض صف الأرقام صف الرموز الكامل (= \\ &lt; &gt; [ ] { } | ~) بدلاً من الأرقام. يمكنك الوصول إلى هذه الرموز بضغطة Shift واحدة، دون الحاجة إلى التبديل إلى طبقة الرموز. في طبقة الرموز الثانية، يعرض صف الأرقام بالفعل المزيد من رموز الأسهم والمقارنة.</string>
     <string name="layout_number_row_shift_symbols_subtitle">اضغط مع الاستمرار على مفتاح Shift لتغيير صف الأرقام إلى رموز</string>
     <string name="layout_number_row_shift_symbols_title">الرموز عند الضغط على Shift</string>
     <string name="layout_number_row_subtitle">إظهار صف من الأرقام فوق الحروف</string>
@@ -6467,7 +6463,7 @@
     <string name="lookup_settings_recordings_title">طريقة النطق المسجلة</string>
     <string name="lookup_settings_selection_subtitle">إظهار البحث في قائمة التطبيقات الأخرى للنص المحدد</string>
     <string name="lookup_settings_selection_title">البحث في قائمة التحديد</string>
-    <string name="lookup_settings_site_custom_hint">عنوانه مع %s حيث تذهب الكلمة، مثل https://example.com/search?q=%s. يظهر في قائمة \"فتح في\" باسمه.</string>
+    <string name="lookup_settings_site_custom_hint" formatted="false">عنوانه مع %s حيث تذهب الكلمة، مثل https://example.com/search?q=%s. يظهر في قائمة \"فتح في\" باسمه.</string>
     <string name="lookup_settings_site_custom_title">موقعك الإلكتروني الخاص</string>
     <string name="lookup_settings_site_subtitle">عرض %1$s في قائمة \"فتح في\" للقاموس</string>
     <string name="lookup_settings_style_title">بطاقة للكلمة التي تم النقر عليها</string>
@@ -9102,7 +9098,6 @@
     <string name="search_kw_translate_models">تنزيل نموذج الترجمة دون اتصال حذف التخزين مجموعة أدوات تعلم الآلة جوجل</string>
     <string name="search_kw_translate_nllb">تنزيل نموذج الترجمة دون اتصال حذف التخزين nllb meta facebook ctranslate2 200 لغة سواحيلية أمهرية يوروبية غير تجاري</string>
     <string name="search_kw_translate_only_downloaded">إخفاء قائمة اختيار النموذج غير المتصل بالإنترنت</string>
-    <string name="search_kw_translate_server">openai compatible selfhosted hosted local llm ai model ollama llama studio vllm localai chat completions</string>
     <string name="search_kw_typing">تدقيق إملائي، إكمال تلقائي، نص تنبؤي، كتابة بالإيماءات، تمرير، جهات اتصال، تراجع</string>
     <string name="search_kw_typing_auto_capitalize">تكبير تلقائي تكبير الحروف تلقائياً</string>
     <string name="search_kw_typing_auto_close_brackets">إغلاق تلقائي للأقواس المتطابقة</string>
@@ -9698,7 +9693,6 @@
     <string name="speech_voices_missing_languages">لا يوجد صوت دون اتصال بالإنترنت لـ %1$s. يقرأها صوت الهاتف نفسه.</string>
     <string name="speech_voices_not_in_build">هذا الإصدار لا يحتوي على ONNX Runtime، لذا فإن الأصوات غير المتصلة بالإنترنت غير متاحة. سيقوم صوت الهاتف نفسه بالقراءة بصوت عالٍ.</string>
     <string name="speech_voices_offline_build_info">لا مجال لتحميل الأصوات في هذا الإصدار عن بعد. يستخدم القراءة المستردة صوت النص-إلى-كلام الخاص بالهاتف بدلاً من ذلك.</string>
-    <string name="spell_checker_name">لوحة مفاتيح WM (هاربر)</string>
     <string name="spell_module_title">مدقق إملائي Hunspell</string>
     <string name="st_sign_in_no_client">هذا الإصدار لا يدعم تسجيل الدخول إلى SmartThings؛ يرجى لصق رمز وصول شخصي بدلاً من ذلك.</string>
     <string name="st_sign_in_subtitle">يفتح متصفحك صفحة تسجيل الدخول الخاصة بـ Samsung. يمنح SmartThings لوحة المفاتيح مفتاحاً يجدد نفسه لمدة شهر تقريباً من عدم الاستخدام.</string>
@@ -13225,7 +13219,7 @@
     <string name="typing_flick_popup_info">أثناء الضغط على مفتاح يحتوي على اتجاهات تمرير، تظهر نافذة منبثقة فوق المفتاح تعرض الحرف الأوسط وجميع أحرف التمرير الخاصة به في شبكة 3×3. الحرف الذي يتحرك إصبعك نحوه يكون مضاءً، لذا يمكنك التحقق قبل الرفع. أوقف هذا إذا كانت المفاتيح تظهر بالفعل أذرع التمرير الخاصة بها ولا تريد نافذة منبثقة تغطي المفاتيح حولها. مفعل افتراضياً.</string>
     <string name="typing_flick_popup_subtitle">يؤدي الضغط المطول على مفتاح الإيماءة إلى عرض أحرفه في شكل صليب، مع إضاءة الحرف الموجود تحت إصبعك</string>
     <string name="typing_flick_popup_title">نافذة منبثقة للنقر السريع</string>
-    <string name="typing_flick_reach_info">مع تفعيل الكتابة بالانزلاق، تظل السحبة التي تبدأ على حرف يحتوي على رموز النقر (flick) عبارة عن نقرة حتى تصل إلى هذه المسافة من مكان وضع إصبعك، مقاسة مقابل قطر المفتاح. بعد ذلك، تصبح السحبة كلمة منزلقة. السحبة التي تنعطف، أو التي تصل إلى حرف آخر في اتجاه لا تشير إليه أي رموز نقر، تصبح كلمة بشكل أسرع. قلل مسافة الوصول إذا كانت الانزلاقات الطويلة من تلك المفاتيح تبدأ متأخرة؛ وزدها إذا كانت النقرة الطويلة تتحول إلى كلمة. القيمة الافتراضية هي 141%.</string>
+    <string name="typing_flick_reach_info" formatted="false">مع تفعيل الكتابة بالانزلاق، تظل السحبة التي تبدأ على حرف يحتوي على رموز النقر (flick) عبارة عن نقرة حتى تصل إلى هذه المسافة من مكان وضع إصبعك، مقاسة مقابل قطر المفتاح. بعد ذلك، تصبح السحبة كلمة منزلقة. السحبة التي تنعطف، أو التي تصل إلى حرف آخر في اتجاه لا تشير إليه أي رموز نقر، تصبح كلمة بشكل أسرع. قلل مسافة الوصول إذا كانت الانزلاقات الطويلة من تلك المفاتيح تبدأ متأخرة؛ وزدها إذا كانت النقرة الطويلة تتحول إلى كلمة. القيمة الافتراضية هي 141%.</string>
     <string name="typing_flick_reach_subtitle">إلى أي مدى يمكن أن تصل السحبة من مفتاح النقر وتظل تُعتبر نقرة، قبل أن تأخذها الكتابة بالانزلاق</string>
     <string name="typing_flick_reach_title">مدى النقر</string>
     <string name="typing_forward_delete_swipe_subtitle">مرر لليمين على مفتاح الحذف الأمامي لمسح النص الموجود أمامك</string>
@@ -13583,7 +13577,7 @@
     <string name="typing_key_swipe_preset_punctuation_desc">على مفتاح النقطة: فاصلة إلى اليسار، علامة استفهام لأعلى، علامة تعجب إلى اليمين</string>
     <string name="typing_key_swipe_preset_subtitle">أرقام أو رموز أو اختصارات تحرير في حركة واحدة</string>
     <string name="typing_key_swipe_preset_symbols">الرموز</string>
-    <string name="typing_key_swipe_preset_symbols_desc">! @ # $ % ^ &amp; * ( ) لأعلى وإلى اليسار في الصف العلوي</string>
+    <string name="typing_key_swipe_preset_symbols_desc" formatted="false">! @ # $ % ^ &amp; * ( ) لأعلى وإلى اليسار في الصف العلوي</string>
     <string name="typing_key_swipe_preset_title">إضافة إعداد مسبق</string>
     <string name="typing_key_swipe_row_title">مفتاح %1$s</string>
     <string name="typing_key_swipes_info">ضع حرفاً أو إجراءً في أي من الاتجاهات الثمانية حول المفتاح، وستؤدي تمريرة قصيرة في ذلك الاتجاه بعيداً عن المفتاح إلى كتابته أو تشغيله. تنتمي التمريرات إلى المفتاح، وليس إلى التخطيط، لذا فإن الرقم 1 الذي تضعه في أعلى ويمين حرف Q سيكون موجوداً في تخطيطات QWERTY وAZERTY وأي تخطيط آخر يحتوي على حرف Q. في حال كان التخطيط يحتوي بالفعل على تمريرة في ذلك الاتجاه، فستبقى تمريرة التخطيط الخاصة به. يرسم كل مفتاح تمريراته بشكل صغير على وجهه، ولا تزال الكتابة بالانزلاق تعمل: التمريرة التي تنعطف أو تستمر إلى حرف آخر، تقوم بكتابة كلمة بالانزلاق. المفتاح الذي يحتوي على تمريرات يتخلى عن التمرير لأسفل من أجل تلميحه والانزلاق للاختيار. صفحة الحروف فقط هي التي تحصل عليها.</string>
@@ -13661,12 +13655,12 @@
     <string name="typing_letter_swipe_select_key_label">اسحب إلى مفتاح</string>
     <string name="typing_letter_swipe_type_words_desc">تمريرة عبر المفاتيح تهجئ كلمة واحدة</string>
     <string name="typing_letter_swipe_type_words_label">كتابة الكلمات</string>
-    <string name="typing_lm_strength_info">أثناء كتابة كلمة، يقرأ نموذج السياق الجملة حتى الآن ويرفع المرشح \"بواسطة\" ليحل محلها \"شراء\" بعد \"أريد أن\". يحدد هذا مدى إمكانية رفع كلمة أو خفضها. القيمة الافتراضية هي 100%، وتُقاس بناءً على آلاف الجمل المكتوبة. القيمة الأقل تعطي ثقة أكبر للمفاتيح والقواميس، بينما تحافظ القيمة 0% على عدم مشاركة النموذج في الترتيب بينما يظل يتوقع الكلمة التالية. القيمة الأعلى تسمح للنموذج بتجاوز ما كتبته المفاتيح بشكل متكرر، مما قد يساعد في حالة الكتابة العشوائية ويمكنه أيضاً اختيار كلمة لم تقصدها.</string>
+    <string name="typing_lm_strength_info" formatted="false">أثناء كتابة كلمة، يقرأ نموذج السياق الجملة حتى الآن ويرفع المرشح \"بواسطة\" ليحل محلها \"شراء\" بعد \"أريد أن\". يحدد هذا مدى إمكانية رفع كلمة أو خفضها. القيمة الافتراضية هي 100%، وتُقاس بناءً على آلاف الجمل المكتوبة. القيمة الأقل تعطي ثقة أكبر للمفاتيح والقواميس، بينما تحافظ القيمة 0% على عدم مشاركة النموذج في الترتيب بينما يظل يتوقع الكلمة التالية. القيمة الأعلى تسمح للنموذج بتجاوز ما كتبته المفاتيح بشكل متكرر، مما قد يساعد في حالة الكتابة العشوائية ويمكنه أيضاً اختيار كلمة لم تقصدها.</string>
     <string name="typing_lm_strength_subtitle">مدى تأثير نموذج السياق على الكلمات المعروضة لما تكتبه</string>
     <string name="typing_lm_strength_title">قوة نموذج اللغة</string>
     <string name="typing_magnifier_follows_subtitle">اجعل المكبر فوق مؤشر الماوس. عند إيقافه، يظل فوق لوحة المفاتيح</string>
     <string name="typing_magnifier_follows_title">تتبع النص</string>
-    <string name="typing_mistype_tolerance_info">تتم قراءة كل نقرة مقابل المكان الذي هبطت فيه، وليس فقط مقابل المفتاح الذي أصابته، لذا يمكن قراءة نقرة بالقرب من حافة مفتاح على أنها المفتاح المجاور له. يحدد هذا مدى سخاء تلك القراءة. فوق 100%، لا تزال النقرة داخل مفتاح مجاور خطأ محتملاً، وهو ما يناسب الكتابة السريعة أو المحمومة والأصابع الكبيرة. تحت 100%، يتم الوثوق بالمفتاح الذي أصبتَه أكثر، وهو ما يناسب الكتابة الدقيقة. يغير هذا الكلمات التي يقدمها الشريط وما يختاره التصحيح التلقائي. الافتراضي هو 100%.</string>
+    <string name="typing_mistype_tolerance_info" formatted="false">تتم قراءة كل نقرة مقابل المكان الذي هبطت فيه، وليس فقط مقابل المفتاح الذي أصابته، لذا يمكن قراءة نقرة بالقرب من حافة مفتاح على أنها المفتاح المجاور له. يحدد هذا مدى سخاء تلك القراءة. فوق 100%، لا تزال النقرة داخل مفتاح مجاور خطأ محتملاً، وهو ما يناسب الكتابة السريعة أو المحمومة والأصابع الكبيرة. تحت 100%، يتم الوثوق بالمفتاح الذي أصبتَه أكثر، وهو ما يناسب الكتابة الدقيقة. يغير هذا الكلمات التي يقدمها الشريط وما يختاره التصحيح التلقائي. الافتراضي هو 100%.</string>
     <string name="typing_mistype_tolerance_subtitle">إلى أي مدى يمكن أن تقع النقرة داخل مفتاح مجاور وتظل تُحسب كخطأ مطبعي</string>
     <string name="typing_mistype_tolerance_title">تسامح الأخطاء المطبعية</string>
     <string name="typing_modifier_drag_info">اسحب من زر Shift فوق حرف ثم ارفع إصبعك، ليتم كتابة الحرف الكبير. من Ctrl أو Alt أو Meta فوق مفتاح، يتم إرسال هذا الاختصار، مثل Ctrl+C. قم بإيقاف تشغيل هذا الخيار إذا كانت عمليات السحب هذه تعترض طريق إيماءاتك الخاصة. ستبقى ميزات النقر على Shift، والنقر المزدوج لتنشيط قفل الحروف الكبيرة، والضغط باستمرار عليه لكتابة حروف كبيرة بإصبع آخر تعمل بشكل طبيعي.</string>

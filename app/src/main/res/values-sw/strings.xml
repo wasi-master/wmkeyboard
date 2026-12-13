@@ -1004,7 +1004,7 @@
     <string name="backup_blacklist_language_label">Zuia katika</string>
     <string name="backup_blacklist_language_word_subtitle">Katika %1$s pekee</string>
     <string name="backup_blacklist_no_matches">Hakuna neno lililozuiwa linalolingana na \"%1$s\".</string>
-    <string name="backup_blacklist_pattern_backreference_error">Marejeleo ya nyuma kama vile \1 hayaruhusiwi.</string>
+    <string name="backup_blacklist_pattern_backreference_error">Marejeleo ya nyuma kama vile \\1 hayaruhusiwi.</string>
     <string name="backup_blacklist_pattern_body">Inaficha kila neno linalolingana na muundo tangu mwanzo hadi mwisho, ikipuuza herufi kubwa/ndogo. /lo+l/ inaficha lol na loooool lakini si lolly.</string>
     <string name="backup_blacklist_pattern_empty_error">Andika muundo kati ya mistari mlalo.</string>
     <string name="backup_blacklist_pattern_everything_error">Muundo huu ungeficha kila neno.</string>
@@ -1525,7 +1525,7 @@
     <string name="backup_smb_encrypt_title">Simba muunganisho kwa njia fiche</string>
     <string name="backup_smb_host_hint">Jina au anwani ya IP, kwa mfano 192.168.1.20</string>
     <string name="backup_smb_path_hint">Folda katika sehemu uliyoshiriki. Acha hii ikiwa wazi ili kutumia sehemu ya juu ya kushiriki. Programu hutengeneza folda ikiwa haipo.</string>
-    <string name="backup_smb_share_hint">Jina la sehemu pekee. Kwa \nasbackups, chapa backups.</string>
+    <string name="backup_smb_share_hint">Jina la sehemu pekee. Kwa \\\\nas\\backups, chapa backups.</string>
     <string name="backup_smb_share_label">Shiriki</string>
     <string name="backup_sync_contents_title">Kinacholandanishwa</string>
     <plurals name="backup_sync_done_changes">
@@ -1732,7 +1732,7 @@
     <string name="clipboard_key_row_subtitle">Safu ya funguo kando ya sehemu ya chini ya paneli ya ubao wa kunakili</string>
     <string name="clipboard_key_row_title">Funguo za ABC, nafasi na ingiza</string>
     <string name="clipboard_limits_group">Vikomo</string>
-    <string name="clipboard_line_spacing_info">Kwa 100% mistari ya klipu hukaa karibu kama fonti inavyoruhusu. Iongeze ili kuitenganisha. Chaguomsingi ni 130%.</string>
+    <string name="clipboard_line_spacing_info" formatted="false">Kwa 100% mistari ya klipu hukaa karibu kama fonti inavyoruhusu. Iongeze ili kuitenganisha. Chaguomsingi ni 130%.</string>
     <string name="clipboard_line_spacing_subtitle">Nafasi kati ya mistari ya maandishi ya klipu</string>
     <string name="clipboard_line_spacing_title">Nafasi kati ya mistari</string>
     <string name="clipboard_line_spacing_value">%1$d%%</string>
@@ -1806,8 +1806,8 @@
     <string name="clipboard_search_notes_info">Ukiwa na mpangilio huu umewashwa, utafutaji wa ubao klipu pia huangalia ndani ya vidokezo vyako na kuorodhesha aya zinazolingana juu ya klipu zinazopatikana. Gusa kifungu ili ukiandike, au bonyeza na ushikilie ili ufungue dokezo lake. Swichi ya vigezo vya kawaida na kichujio cha lebo hufanya kazi kwenye vidokezo pia: dokezo lenye lebo ya Nukuu linaonekana chini ya lebo ya Nukuu kama klipu iliyo nayo. Vichujio vya Viungo, Picha, Faili, Zilizobandikwa, Zilizobanduliwa na Nakala rudufu huacha vidokezo nje. Vidokezo vilivyofungwa havitafutwi kamwe. Mpangilio huu umewashwa kwa chaguo-msingi.</string>
     <string name="clipboard_search_notes_subtitle">Orodhesha vifungu kutoka kwenye madokezo yako vinavyolingana na utafutaji, juu ya klipu</string>
     <string name="clipboard_search_notes_title">Tafuta vidokezo pia</string>
-    <string name="clipboard_search_regex_info">Mpangilio huu ukiwa umewashwa, unachoandika kwenye utafutaji wa ubao wa kunakili ni usemi wa kawaida badala ya maandishi wazi. ^https hupata klipu zinazoanza na anwani ya wavuti, \d{6} hupata tarakimu sita mfululizo, na invoice|receipt hupata neno lolote kati ya hayo. Herufi kubwa au ndogo haijalishi. Muundo ambao haujakamilika bado, kama mabano yaliyo wazi, hutafuta kama maandishi wazi hadi ukamilike, ili orodha isipotee unapoandika. Mpangilio huu umezimwa kwa chaguo-msingi.</string>
-    <string name="clipboard_search_regex_subtitle">Soma utafutaji kama muundo, kama vile ^https au \d{6}</string>
+    <string name="clipboard_search_regex_info">Mpangilio huu ukiwa umewashwa, unachoandika kwenye utafutaji wa ubao wa kunakili ni usemi wa kawaida badala ya maandishi wazi. ^https hupata klipu zinazoanza na anwani ya wavuti, \\d{6} hupata tarakimu sita mfululizo, na invoice|receipt hupata neno lolote kati ya hayo. Herufi kubwa au ndogo haijalishi. Muundo ambao haujakamilika bado, kama mabano yaliyo wazi, hutafuta kama maandishi wazi hadi ukamilike, ili orodha isipotee unapoandika. Mpangilio huu umezimwa kwa chaguo-msingi.</string>
+    <string name="clipboard_search_regex_subtitle">Soma utafutaji kama muundo, kama vile ^https au \\d{6}</string>
     <string name="clipboard_search_regex_title">Semi za kawaida (Regular expressions)</string>
     <string name="clipboard_search_subtitle">Onyesha upau wa kutafuta juu ya paneli ya ubao klipu. Inachuja historia unapoandika</string>
     <string name="clipboard_search_title">Upau wa kutafutia</string>
@@ -2069,7 +2069,7 @@
     <string name="community_publish_updates_hint">Kitambulisho cha %1$s ulichochapisha awali, ili kutuma toleo jipya lake</string>
     <string name="community_publish_updates_label">Inachukua nafasi ya ile yako ya awali (si lazima)</string>
     <string name="copy_rules_add_action">Ongeza sheria</string>
-    <string name="copy_rules_add_body">Muundo ni usemi wa kawaida, na herufi kubwa au ndogo hazijalishi. https?://(www\.)? huondoa sehemu ya mbele ya kila anwani ya wavuti. Ubadilishaji unaweza kutaja kikundi cha muundo, kama $1.</string>
+    <string name="copy_rules_add_body">Muundo ni usemi wa kawaida, na herufi kubwa au ndogo hazijalishi. https?://(www\\.)? huondoa sehemu ya mbele ya kila anwani ya wavuti. Ubadilishaji unaweza kutaja kikundi cha muundo, kama $1.</string>
     <string name="copy_rules_add_title">Ongeza sheria</string>
     <string name="copy_rules_bad_pattern">Muundo huu si usemi wa kawaida bado</string>
     <string name="copy_rules_delete_desc">Futa sheria %1$s</string>
@@ -2399,9 +2399,9 @@
         <item quantity="other">Ingiza vijisehemu %1$d kutoka kwenye jedwali?</item>
     </plurals>
     <string name="expander_deleted_snackbar">Imefutwa %1$s</string>
-    <string name="expander_escape_backslash_label">Backslash \</string>
+    <string name="expander_escape_backslash_label">Backslash \\</string>
     <string name="expander_escape_backtick_label">Alama ya nyuma (backtick) `</string>
-    <string name="expander_escape_info">Kipande kilichowekwa kupanuka mara moja huchukua nafasi ya kichochezi chake mara tu unapoandika herufi ya mwisho. Andika herufi hii kabla ya kichochezi na kichochezi kitasalia kama maandishi. Herufi yenyewe huondolewa. Chaguo-msingi ni backslash, kwa hivyo \btw inatoa btw. Chagua Zima ikiwa unatumia herufi hii mbele ya maneno.</string>
+    <string name="expander_escape_info">Kipande kilichowekwa kupanuka mara moja huchukua nafasi ya kichochezi chake mara tu unapoandika herufi ya mwisho. Andika herufi hii kabla ya kichochezi na kichochezi kitasalia kama maandishi. Herufi yenyewe huondolewa. Chaguo-msingi ni backslash, kwa hivyo \\btw inatoa btw. Chagua Zima ikiwa unatumia herufi hii mbele ya maneno.</string>
     <string name="expander_escape_off_label">Zima</string>
     <string name="expander_escape_subtitle">Iandike mbele ya kichochezi kinachopanuka mara moja ili kuweka kichochezi kama maandishi</string>
     <string name="expander_escape_title">Kibambo cha kukwepa</string>
@@ -2976,7 +2976,6 @@
     <string name="fonts_tool_floating_desc">Tenganisha kibodi kwenye paneli unayoweza kuisogeza</string>
     <string name="fonts_tool_floating_title">Kibodi inayoelea</string>
     <string name="fonts_tool_gallery_desc">Picha na video zako ndani ya kibodi: albamu, chaguzi, mtazamaji na mhariri, na kitufe cha kutuma kinachopatia programu nakala pekee</string>
-    <string name="fonts_tool_gif_desc">Tafuta GIFs (Klipy, GIPHY) na uzitume kutoka kwa kibodi</string>
     <string name="fonts_tool_grammar_desc">Angalia maandishi unayoandika kwa matatizo ya sarufi. Harper hufanya hivi nje ya mtandao</string>
     <string name="fonts_tool_grammar_title">Kuangalia sarufi</string>
     <string name="fonts_tool_handwriting_desc">Andika maneno kwa mkono kwa kidole au S Pen. Kifaa chako hufanya utambuzi</string>
@@ -4029,7 +4028,6 @@
         <item quantity="one">Programu imeleta %1$s ikiwa na kibandiko %2$d.</item>
         <item quantity="other">Programu imeleta %1$s ikiwa na vibandiko %2$d.</item>
     </plurals>
-    <string name="import_stickers_empty_subtitle">Ongeza vibandiko kutoka kwenye picha zako, au bonyeza na ushikilie kibandiko cha Klipy au GIPHY kwenye kibodi</string>
     <string name="import_stickers_empty_title">Hakuna vibandiko katika kifurushi hiki</string>
     <string name="import_stickers_move_selected">Hamishia vibandiko vilivyochaguliwa kwenye pakiti nyingine</string>
     <plurals name="import_stickers_move_title">
@@ -4540,7 +4538,7 @@
     <string name="keypress_top_row_holds_none_desc">Hakuna tarakimu, kwa hivyo vitufe hufunguka na lafudhi zake</string>
     <string name="keypress_top_row_holds_subtitle">Kinachotokea unapobonyeza na kushikilia q hadi p</string>
     <string name="keypress_top_row_holds_symbols">Alama</string>
-    <string name="keypress_top_row_holds_symbols_desc">! @ # $ % ^ &amp; * ( ) badala ya tarakimu</string>
+    <string name="keypress_top_row_holds_symbols_desc" formatted="false">! @ # $ % ^ &amp; * ( ) badala ya tarakimu</string>
     <string name="keypress_top_row_holds_title">Bonyeza na ushikilie safu ya juu</string>
     <string name="keypress_value_dp">%1$d dp</string>
     <string name="keypress_value_ms">%1$d ms</string>
@@ -4710,7 +4708,7 @@
     <string name="langemoji_emoji_insert_replace_desc">Andika siku ya kuzaliwa, bonyeza 🎂, na 🎂 pekee ndiyo itabaki</string>
     <string name="langemoji_emoji_insert_replace_label">Badilisha neno</string>
     <string name="langemoji_emoji_kaomoji_info">Hii inaongeza kichupo cha Kaomoji na kichupo cha Emoticons mwishoni mwa vichupo vya paneli ya emoji. Kaomoji ni nyuso za mtindo wa Kijapani, kama vile (╯°□°）╯︵ ┻━┻. Emoticons ni zile za ASCII za Kimagharibi, kama vile :-D na &lt;3. Vichupo vyote viwili huviweka kulingana na hisia. Ukibonyeza moja, kibodi huiandika kama maandishi ya kawaida. Haiendi kwenye historia yako ya emoji.</string>
-    <string name="langemoji_emoji_kaomoji_subtitle">Vichupo viwili vya ziada: ¯\_(ツ)_/¯ na :-)</string>
+    <string name="langemoji_emoji_kaomoji_subtitle">Vichupo viwili vya ziada: ¯\\_(ツ)_/¯ na :-)</string>
     <string name="langemoji_emoji_kaomoji_title">Kaomoji na Vibonzo</string>
     <string name="langemoji_emoji_keywords_subtitle">Pakua au leta maneno muhimu ili kutafuta emoji katika lugha nyingine</string>
     <string name="langemoji_emoji_keywords_title">Maneno muhimu ya emoji</string>
@@ -5663,7 +5661,7 @@
     <string name="layout_editor_action_switch_ime_title">Badilisha hadi kibodi maalum</string>
     <string name="layout_editor_action_switch_layout_detail">Hubadilisha hadi mpangilio unaofuata uliowasha</string>
     <string name="layout_editor_action_switch_layout_title">Badilisha mpangilio</string>
-    <string name="layout_editor_action_symbols_detail">Mabadiliko kati ya kurasa za ?123 na =\&lt;</string>
+    <string name="layout_editor_action_symbols_detail">Mabadiliko kati ya kurasa za ?123 na =\\&lt;</string>
     <string name="layout_editor_action_symbols_title">Ukurasa wa alama</string>
     <string name="layout_editor_action_tab_detail">Hutuma kitufe halisi cha Tab</string>
     <string name="layout_editor_action_tab_title">Kichupo</string>
@@ -5738,7 +5736,6 @@
     <string name="layout_editor_composer_inherit_desc">Lugha iliyo hapo juu inaamua mbinu</string>
     <string name="layout_editor_composer_jyutping">Jyutping (粵拼)</string>
     <string name="layout_editor_composer_jyutping_desc">Andika sauti za Kikantoni kwa herufi za Kirumi</string>
-    <string name="layout_editor_composer_khipro">Khipro (ক্ষিপ্র)</string>
     <string name="layout_editor_composer_khipro_dark">Khipro Dark</string>
     <string name="layout_editor_composer_khipro_dark_desc">Khipro, lakini herufi huungana tu unapobonyeza / baada yao</string>
     <string name="layout_editor_composer_khipro_desc">Andika Bangla kwa herufi ndogo, ukiwa na f na / kama virekebishaji</string>
@@ -6156,7 +6153,6 @@
     <string name="layout_editor_width_increase_desc">Fanya ufunguo kuwa mpana zaidi</string>
     <string name="layout_editor_width_percent_label">Sehemu ya safu</string>
     <string name="layout_editor_your_layouts_title">Mipangilio yako</string>
-    <string name="layout_extend_edge_keys_info">Mistari mingine ni mifupi kuliko kibodi, kwa mfano mstari wa A hadi L wa QWERTY. Ina nafasi tupu kwenye ncha za kushoto na kulia. Kwa mpangilio huu ukiwa umewashwa, kugusa kwenye nafasi hiyo huandika ufunguo ulio kwenye ncha hiyo ya mstari, kwa hivyo kugusa upande wa kushoto wa A huandika A. Funguo hazibadilishi ukubwa au nafasi. Eneo ambalo unaweza kugusa tu ndilo linalokuwa kubwa. Mpangilio huu umewashwa kwa chaguo-msingi.</string>
     <string name="layout_extend_edge_keys_subtitle">Kugusa nafasi tupu mwishoni mwa safu fupi huchapa ufunguo wa karibu zaidi</string>
     <string name="layout_extend_edge_keys_title">Panua vitufe vya ukingo kwenye nafasi zilizo wazi</string>
     <string name="layout_floating_handle_bottom_label">Chini ya funguo</string>
@@ -6246,10 +6242,10 @@
     <string name="layout_number_row_in_symbols_subtitle">Weka safu ya tarakimu kwenye safu ya alama ?123 pia</string>
     <string name="layout_number_row_in_symbols_title">Safu ya nambari katika alama</string>
     <string name="layout_number_row_info">Kibodi huongeza safu ya tarakimu kutoka 1 hadi 0 juu ya vitufe vya herufi, ili usilazimike kubonyeza na kushikilia kwa ajili ya tarakimu. Tarakimu zilizo kwenye kubonyeza na kushikilia safu ya juu ya herufi hazipatikani wakati hii imewashwa. Kibodi inakuwa ndefu kwa safu moja.</string>
-    <string name="layout_number_row_on_keypad_info">Sehemu ya nambari, simu, tarehe au saa hupata kibodi, ambayo tayari inaongoza kwa tarakimu, kwa hivyo safu ya nambari hubeba alama badala yake: + * # , ; ( ) - / . kwenye sehemu ya simu, na + - * / = ( ) % : . kwenye zingine. Hii ndiyo chaguo-msingi. Iizime ili kuchapa kwenye kibodi tupu, safu moja fupi zaidi. Safu ya tarakimu juu ya herufi haiathiriwi.</string>
+    <string name="layout_number_row_on_keypad_info" formatted="false">Sehemu ya nambari, simu, tarehe au saa hupata kibodi, ambayo tayari inaongoza kwa tarakimu, kwa hivyo safu ya nambari hubeba alama badala yake: + * # , ; ( ) - / . kwenye sehemu ya simu, na + - * / = ( ) % : . kwenye zingine. Hii ndiyo chaguo-msingi. Iizime ili kuchapa kwenye kibodi tupu, safu moja fupi zaidi. Safu ya tarakimu juu ya herufi haiathiriwi.</string>
     <string name="layout_number_row_on_keypad_subtitle">Weka mstari juu ya vitufe vya namba katika sehemu za namba na simu</string>
     <string name="layout_number_row_on_keypad_title">Safu ya alama kwenye pedi za namba</string>
-    <string name="layout_number_row_shift_symbols_info">Unaposhikilia shift kwenye mpangilio wa herufi, safu ya nambari inaonyesha safu kamili ya alama (= \ &lt; &gt; [ ] { } | ~) badala ya tarakimu. Unafikia alama hizo kwa shift moja, na hubadilishi hadi safu ya alama. Kwenye safu ya pili ya alama, safu ya nambari tayari inaonyesha alama zaidi za mishale na kulinganisha.</string>
+    <string name="layout_number_row_shift_symbols_info">Unaposhikilia shift kwenye mpangilio wa herufi, safu ya nambari inaonyesha safu kamili ya alama (= \\ &lt; &gt; [ ] { } | ~) badala ya tarakimu. Unafikia alama hizo kwa shift moja, na hubadilishi hadi safu ya alama. Kwenye safu ya pili ya alama, safu ya nambari tayari inaonyesha alama zaidi za mishale na kulinganisha.</string>
     <string name="layout_number_row_shift_symbols_subtitle">Bonyeza na ushikilie shift ili kubadilisha safu ya tarakimu kuwa alama</string>
     <string name="layout_number_row_shift_symbols_title">Alama kwenye shift</string>
     <string name="layout_number_row_subtitle">Onyesha safu ya tarakimu juu ya herufi</string>
@@ -6472,7 +6468,7 @@
     <string name="lookup_settings_recordings_title">Matamshi yaliyorekodiwa</string>
     <string name="lookup_settings_selection_subtitle">Tafuta huonyesha kwenye menyu ya programu nyingine kwa maandishi yaliyochaguliwa</string>
     <string name="lookup_settings_selection_title">Tafuta katika menyu ya uteuzi</string>
-    <string name="lookup_settings_site_custom_hint">Anwani yake yenye %s ambapo neno linaenda, kama vile https://example.com/search?q=%s. Inaonyeshwa kwenye menyu ya Fungua kwa jina lake.</string>
+    <string name="lookup_settings_site_custom_hint" formatted="false">Anwani yake yenye %s ambapo neno linaenda, kama vile https://example.com/search?q=%s. Inaonyeshwa kwenye menyu ya Fungua kwa jina lake.</string>
     <string name="lookup_settings_site_custom_title">Tovuti yako mwenyewe</string>
     <string name="lookup_settings_site_subtitle">Toa %1$s kwenye menyu ya Fungua ya Kamusi</string>
     <string name="lookup_settings_style_title">Kadi kwa neno lililoguswa</string>
@@ -9107,7 +9103,6 @@
     <string name="search_kw_translate_models">pakua modeli ya tafsiri ya nje ya mtandao futa hifadhi ml kit google</string>
     <string name="search_kw_translate_nllb">pakua muundo wa tafsiri nje ya mtandao futa hifadhi nllb meta facebook ctranslate2 lugha 200 kiswahili kiamhari kiyoruba si kwa matumizi ya kibiashara</string>
     <string name="search_kw_translate_only_downloaded">ficha menyu ya kichujio cha kuteua modeli ya nje ya mtandao</string>
-    <string name="search_kw_translate_server">openai inayooana inayojiendesha mwenyewe inayopangishwa llm ya ndani ai modeli ollama llama studio vllm localai mazungumzo ya gumzo</string>
     <string name="search_kw_typing">kikagua tahajia, kukamilisha kiotomatiki, maandishi ya ubashiri, kutelezesha kidole, kuandika kwa kutelezesha, ishara, anwani, tengua</string>
     <string name="search_kw_typing_auto_capitalize">autocaps autocapitalize autocapitalisation</string>
     <string name="search_kw_typing_auto_close_brackets">funga kiotomatiki mabano jozi yanayoendana kikamilifu</string>
@@ -9704,7 +9699,6 @@
     <string name="speech_voices_missing_languages">Hakuna sauti ya nje ya mtandao kwa %1$s. Sauti ya simu yenyewe ndiyo inayoyasoma.</string>
     <string name="speech_voices_not_in_build">Toleo hili halina ONNX Runtime, kwa hivyo sauti za nje ya mtandao hazipatikani. Sauti ya simu yenyewe ndiyo inayosoma kwa sauti.</string>
     <string name="speech_voices_offline_build_info">Toleo hili la nje ya mtandao haliwezi kupakua sauti. Kusoma tena hutumia sauti ya simu ya kugeuza maandishi kuwa sauti badala yake.</string>
-    <string name="spell_checker_name">Kibodi ya WM (Harper)</string>
     <string name="spell_module_title">Kikagua tahajia cha Hunspell</string>
     <string name="st_sign_in_no_client">Toleo hili halina kuingia kwa SmartThings; badala yake bandika tokeni ya ufikiaji ya kibinafsi.</string>
     <string name="st_sign_in_subtitle">Kivinjari chako hufungua ukurasa wa kuingia wa Samsung. SmartThings huipa kibodi ufunguo unaojirejesha wenyewe kwa takriban mwezi mmoja wa kutotumika.</string>
@@ -13232,7 +13226,7 @@
     <string name="typing_flick_popup_info">Unaposhikilia ufunguo ulio na mwelekeo wa kutelezesha, dirisha ibukizi juu ya ufunguo linaonyesha herufi ya katikati na herufi zake zote za kutelezesha kwenye gridi ya 3×3. Ile ambayo kidole chako kinasogea kuelekea imewashwa, ili uweze kuangalia kabla ya kuinua. Zima hii ikiwa funguo tayari zinaonyesha mikono yao ya kutelezesha na hutaki dirisha ibukizi lifunike funguo zinazozizunguka. Imewashwa kwa chaguo-msingi.</string>
     <string name="typing_flick_popup_subtitle">Kushikilia kitufe cha kutelezesha huonyesha herufi zake katika umbo la msalaba, huku ile iliyo chini ya kidole chako ikiwa imewaka</string>
     <string name="typing_flick_popup_title">Flick popup</string>
-    <string name="typing_flick_reach_info">Ukiwa na uandishi wa kutelezesha umewashwa, kutelezesha kunakoanzia kwenye herufi yenye vibambo vya flick hubaki kuwa flick hadi kusafiri umbali huu kutoka mahali kidole chako kilipotua, ikipimwa dhidi ya diagonal ya ufunguo. Zaidi ya hapo, kutelezesha ni neno lililotelezezwa. Kutelezesha kunakogeuka, au kunakofikia herufi nyingine katika mwelekeo ambao hakuna kibambo cha flick kinachoelekeza, huwa neno mapema zaidi. Punguza ufikiaji ikiwa kutelezesha kwa muda mrefu kutoka kwa funguo hizo kuanza kwa kuchelewa; iongeze ikiwa flick ndefu inageuka kuwa neno. Chaguo-msingi ni 141%.</string>
+    <string name="typing_flick_reach_info" formatted="false">Ukiwa na uandishi wa kutelezesha umewashwa, kutelezesha kunakoanzia kwenye herufi yenye vibambo vya flick hubaki kuwa flick hadi kusafiri umbali huu kutoka mahali kidole chako kilipotua, ikipimwa dhidi ya diagonal ya ufunguo. Zaidi ya hapo, kutelezesha ni neno lililotelezezwa. Kutelezesha kunakogeuka, au kunakofikia herufi nyingine katika mwelekeo ambao hakuna kibambo cha flick kinachoelekeza, huwa neno mapema zaidi. Punguza ufikiaji ikiwa kutelezesha kwa muda mrefu kutoka kwa funguo hizo kuanza kwa kuchelewa; iongeze ikiwa flick ndefu inageuka kuwa neno. Chaguo-msingi ni 141%.</string>
     <string name="typing_flick_reach_subtitle">Umbali ambao kutelezesha kutoka kwa ufunguo wa flick kunaweza kwenda na bado kuwa flick, kabla ya kuandika kwa kutelezesha hakujachukua</string>
     <string name="typing_flick_reach_title">Upeo wa kutelezesha</string>
     <string name="typing_forward_delete_swipe_info">Bonyeza kitufe cha kufuta mbele na utelezeshe kidole kulia. Kila hatua ya kutelezesha kidole hufuta neno moja zaidi, au herufi moja zaidi, mbele ya kishale. Ni kutelezesha kidole kwa kufuta nyuma kuelekea upande mwingine, na hufuata mipangilio ile ile mitatu hapo juu: kile ambacho hatua moja huondoa, ikiwa unakiona kwanza, na umbali unaovuta kwa hatua moja. Kitufe cha kufuta mbele hakipo kwenye kibodi ya kawaida. Kiongeze kwenye mstari, au kwenye kitufe unachobonyeza na kushikilia, katika kihariri cha mpangilio.</string>
@@ -13585,7 +13579,7 @@
     <string name="typing_key_swipe_preset_punctuation_desc">Kwenye kitufe cha nukta: koma upande wa kushoto, alama ya kuuliza juu, alama ya mshangao upande wa kulia</string>
     <string name="typing_key_swipe_preset_subtitle">Nambari, alama au njia za mkato za kuhariri kwa mara moja</string>
     <string name="typing_key_swipe_preset_symbols">Alama</string>
-    <string name="typing_key_swipe_preset_symbols_desc">! @ # $ % ^ &amp; * ( ) juu na kuelekea kushoto kwenye safu ya juu</string>
+    <string name="typing_key_swipe_preset_symbols_desc" formatted="false">! @ # $ % ^ &amp; * ( ) juu na kuelekea kushoto kwenye safu ya juu</string>
     <string name="typing_key_swipe_preset_title">Ongeza preset</string>
     <string name="typing_key_swipe_row_title">Ufunguo wa %1$s</string>
     <string name="typing_key_swipes_info">Weka herufi au kitendo kwenye mojawapo ya maelekezo nane kuzunguka ufunguo, na kutelezesha kidole kwa haraka kuelekea huko nje ya ufunguo kutaiandika au kuiendesha. Utelezeshi huo ni wa ufunguo, si wa mpangilio, kwa hivyo 1 unayoiweka juu na kulia kwa Q ipo kwenye QWERTY, AZERTY na kila mpangilio mwingine wenye Q. Ambapo mpangilio tayari una utelezeshi katika mwelekeo huo, utelezeshi wa mpangilio huo unabaki. Kila ufunguo huchora utelezeshi wake mdogo kwenye uso wake, na kuandika kwa kutelezesha bado hufanya kazi: utelezeshi unaogeuka, au unaoendelea kwenye herufi nyingine, hutelezesha neno. Ufunguo wenye utelezeshi huacha utelezeshi wa chini kwa ajili ya dokezo lake na kutelezesha ili kuchagua. Ukurasa wa herufi pekee ndio unao.</string>
@@ -13663,12 +13657,12 @@
     <string name="typing_letter_swipe_select_key_label">Telezesha kwenye ufunguo</string>
     <string name="typing_letter_swipe_type_words_desc">Kutelezesha kidole kwenye funguo huandika neno moja</string>
     <string name="typing_letter_swipe_type_words_label">Andika maneno</string>
-    <string name="typing_lm_strength_info">Unapoandika neno, mtindo wa muktadha husoma sentensi hadi sasa na kuinua watahiniwa wanaofaa, kwa hivyo \"by\" inatoa nafasi kwa \"buy\" baada ya \"want to\". Hii inaweka jinsi inavyoweza kuinua au kushusha neno. 100% ni chaguo-msingi, linalopimwa kwa maelfu ya sentensi zilizoandikwa. Chini inaamini vitufe na kamusi zaidi, na 0% huweka mtindo nje ya upangaji wakati bado inatabiri neno linalofuata. Juu inaruhusu mtindo kupuuza kile ambacho vitufe vimeandika mara kwa mara, jambo ambalo linaweza kusaidia kwa kuandika ovyo na pia linaweza kuchagua neno ambalo hukulikusudia.</string>
+    <string name="typing_lm_strength_info" formatted="false">Unapoandika neno, mtindo wa muktadha husoma sentensi hadi sasa na kuinua watahiniwa wanaofaa, kwa hivyo \"by\" inatoa nafasi kwa \"buy\" baada ya \"want to\". Hii inaweka jinsi inavyoweza kuinua au kushusha neno. 100% ni chaguo-msingi, linalopimwa kwa maelfu ya sentensi zilizoandikwa. Chini inaamini vitufe na kamusi zaidi, na 0% huweka mtindo nje ya upangaji wakati bado inatabiri neno linalofuata. Juu inaruhusu mtindo kupuuza kile ambacho vitufe vimeandika mara kwa mara, jambo ambalo linaweza kusaidia kwa kuandika ovyo na pia linaweza kuchagua neno ambalo hukulikusudia.</string>
     <string name="typing_lm_strength_subtitle">Jinsi mfano wa muktadha unavyohamisha maneno yanayotolewa kwa kile unachoandika</string>
     <string name="typing_lm_strength_title">Nguvu ya mfano wa lugha</string>
     <string name="typing_magnifier_follows_subtitle">Weka kikuza juu ya kielekezi. Imezimwa, inakaa juu ya kibodi</string>
     <string name="typing_magnifier_follows_title">Fuata maandishi</string>
-    <string name="typing_mistype_tolerance_info">Kila mguso husomwa dhidi ya mahali ulipotua, sio tu dhidi ya ufunguo uliogonga, kwa hivyo mguso karibu na ukingo wa ufunguo bado unaweza kusomwa kama ufunguo ulio karibu nao. Hii huweka jinsi usomaji huo ulivyo mkarimu. Zaidi ya 100%, mguso ndani ya ufunguo wa jirani bado ni kuteleza kunakowezekana, ambayo inafaa kuandika haraka au kwa haraka na vidole vikubwa. Chini ya 100%, ufunguo uliogonga unaaminika zaidi, ambayo inafaa kuandika kwa uangalifu. Inabadilisha maneno ambayo utepe hutoa na kile kusahihisha kiotomatiki huchagua. Chaguo-msingi ni 100%.</string>
+    <string name="typing_mistype_tolerance_info" formatted="false">Kila mguso husomwa dhidi ya mahali ulipotua, sio tu dhidi ya ufunguo uliogonga, kwa hivyo mguso karibu na ukingo wa ufunguo bado unaweza kusomwa kama ufunguo ulio karibu nao. Hii huweka jinsi usomaji huo ulivyo mkarimu. Zaidi ya 100%, mguso ndani ya ufunguo wa jirani bado ni kuteleza kunakowezekana, ambayo inafaa kuandika haraka au kwa haraka na vidole vikubwa. Chini ya 100%, ufunguo uliogonga unaaminika zaidi, ambayo inafaa kuandika kwa uangalifu. Inabadilisha maneno ambayo utepe hutoa na kile kusahihisha kiotomatiki huchagua. Chaguo-msingi ni 100%.</string>
     <string name="typing_mistype_tolerance_subtitle">Umbali ambao mguso unaweza kutua kwenye ufunguo wa jirani na bado ukahesabiwa kama kuteleza</string>
     <string name="typing_mistype_tolerance_title">Uvumilivu wa makosa ya kuandika</string>
     <string name="typing_modifier_drag_info">Buruta kutoka Kitufe cha Shift hadi kwenye herufi kisha uinue kidole, na itaandika herufi kubwa. Kutoka kwa Ctrl, Alt au Meta hadi kwenye ufunguo, hutuma njia hiyo ya mkato, kama vile Ctrl+C. Zima hii ikiwa buruta hizo zitazuia ishara zako mwenyewe. Kugonga Shift, kugonga mara mbili kwa ajili ya herufi kubwa, na kuishikilia ili kuandika herufi kubwa kwa kidole kingine vyote vinaendelea kufanya kazi.</string>

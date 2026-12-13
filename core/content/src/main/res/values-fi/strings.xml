@@ -219,7 +219,7 @@
     <string name="core_content_snippet_text_skipped_line">Ohitettiin koodinpätkä rivillä %1$d, jossa on virhe</string>
     <string name="core_content_snippet_text_unknown_link">\@link-kohdan nimi on %1$s, eikä täällä ole katkelmaa, jolla olisi kyseinen laukaisin</string>
     <string name="core_content_snippet_text_unknown_picture">Kuva @picture nimeltä %1$s ei ole käytössä missään katkelmassa. Lisää kuvia katkelman omassa muokkausohjelmassa</string>
-    <string name="core_content_snippet_text_unknown_setting">Näppäimistö ei tunne asetusta %1$s. Jos haluat aloittaa leikkeen tekstin merkillä @, kirjoita sen sijaan \@</string>
+    <string name="core_content_snippet_text_unknown_setting">Näppäimistö ei tunne asetusta %1$s. Jos haluat aloittaa leikkeen tekstin merkillä @, kirjoita sen sijaan \\@</string>
     <string name="core_content_snippet_var_app_info">Sovelluksen nimi, johon kirjoitat</string>
     <string name="core_content_snippet_var_battery_info">Akun varaus, esimerkiksi 85 %</string>
     <string name="core_content_snippet_var_clip_info">Uusin leikepöydän kohde</string>

@@ -207,7 +207,7 @@
         <item quantity="one">অ্যাপটি %1$dটি ট্রিগার সরিয়েছে যা কীবোর্ড পর্যবেক্ষণ করতে পারে না। এর স্নিপেট তালিকায় থেকে যাবে।</item>
         <item quantity="other">অ্যাপটি %1$dটি ট্রিগার সরিয়েছে যা কীবোর্ড পর্যবেক্ষণ করতে পারে না। তাদের স্নিপেট তালিকায় থেকে যাবে।</item>
     </plurals>
-    <string name="core_content_snippet_text_bad_header">=== দিয়ে শুরু হয় কিন্তু সম্পূর্ণ === ট্রিগার === লাইন নয়। টেক্সটের একটি লাইন === দিয়ে শুরু করতে, পরিবর্তে \=== লিখুন</string>
+    <string name="core_content_snippet_text_bad_header">=== দিয়ে শুরু হয় কিন্তু সম্পূর্ণ === ট্রিগার === লাইন নয়। টেক্সটের একটি লাইন === দিয়ে শুরু করতে, পরিবর্তে \\=== লিখুন</string>
     <string name="core_content_snippet_text_bad_pattern">প্যাটার্নটি ব্যবহার করা যাবে না: %1$s</string>
     <string name="core_content_snippet_text_bad_value">%1$s, %2$s হতে পারে না</string>
     <string name="core_content_snippet_text_before_header">প্রথম === ট্রিগার === লাইনের আগের পাঠ্য। একটি দিয়ে একটি ব্লক শুরু করুন, অথবা লাইনটি # দিয়ে শুরু করুন</string>
@@ -220,7 +220,7 @@
     <string name="core_content_snippet_text_skipped_line">%1$d লাইনের স্নিপেটটি বাদ দেওয়া হয়েছে, যাতে একটি ভুল আছে</string>
     <string name="core_content_snippet_text_unknown_link">\@link এর নাম %1$s, এবং এখানে কোনো স্নিপেটের সেই ট্রিগার নেই</string>
     <string name="core_content_snippet_text_unknown_picture">\@picture %1$s এর নাম দেয়, যা কোনো স্নিপেট ব্যবহার করে না। স্নিপেটের নিজস্ব এডিটরে ছবি যোগ করুন</string>
-    <string name="core_content_snippet_text_unknown_setting">কীবোর্ডটি %1$s সেটিংটি জানে না। @ দিয়ে কোনো স্নিপেটের টেক্সট শুরু করতে, পরিবর্তে \@ লিখুন</string>
+    <string name="core_content_snippet_text_unknown_setting">কীবোর্ডটি %1$s সেটিংটি জানে না। @ দিয়ে কোনো স্নিপেটের টেক্সট শুরু করতে, পরিবর্তে \\@ লিখুন</string>
     <string name="core_content_snippet_var_app_info">আপনি যে অ্যাপটিতে টাইপ করছেন তার নাম</string>
     <string name="core_content_snippet_var_battery_info">ব্যাটারির চার্জ, উদাহরণস্বরূপ ৮৫%</string>
     <string name="core_content_snippet_var_clip_info">সবচেয়ে নতুন ক্লিপবোর্ড এন্ট্রি</string>

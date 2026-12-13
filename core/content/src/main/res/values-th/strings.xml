@@ -207,7 +207,6 @@
         <item quantity="one">แอปได้ลบตัวกระตุ้น %1$d รายการที่แป้นพิมพ์ไม่สามารถตรวจสอบได้ ข้อความสั้นของมันยังคงอยู่ในรายการ</item>
         <item quantity="other">แอปได้ลบตัวกระตุ้น %1$d รายการที่แป้นพิมพ์ไม่สามารถตรวจสอบได้ ข้อความสั้นของพวกมันยังคงอยู่ในรายการ</item>
     </plurals>
-    <string name="core_content_snippet_text_bad_header">เริ่มต้นด้วย 333 แต่ไม่ใช่บรรทัดทริกเกอร์ 333 ทั้งหมด หากต้องการเริ่มต้นบรรทัดข้อความด้วย 333 ให้เขียนเป็น \333 แทน</string>
     <string name="core_content_snippet_text_bad_pattern">ไม่สามารถใช้รูปแบบนี้ได้: %1$s</string>
     <string name="core_content_snippet_text_bad_value">%1$s ไม่สามารถเป็น %2$s ได้</string>
     <string name="core_content_snippet_text_before_header">ข้อความก่อนบรรทัดทริกเกอร์ === แรก เริ่มต้นบล็อกด้วยเครื่องหมายหนึ่ง หรือเริ่มบรรทัดด้วย #</string>
@@ -220,7 +219,7 @@
     <string name="core_content_snippet_text_skipped_line">ข้ามข้อความสัเน็ปที่บริเวณบรุท %1$d ซิ่งมีข้อผิดพลิด</string>
     <string name="core_content_snippet_text_unknown_link">\@link ตั้งชื่อว่า %1$s และไม่มีสนิปเป็ตใดที่นี่ที่มีทริกเกอร์นั้น</string>
     <string name="core_content_snippet_text_unknown_picture">\@picture มีชื่อว่า %1$s ซึ่งไม่มีข้อความสั้นใดใช้งาน เพิ่มรูปภาพในตัวแก้ไขข้อความสั้น</string>
-    <string name="core_content_snippet_text_unknown_setting">แป้นพิมพ์ไม่รู้จักการตั้งค่า %1$s หากต้องการเริ่มต้นข้อความข้อความสั้นด้วย @ ให้เขียนเป็น \@ แทน</string>
+    <string name="core_content_snippet_text_unknown_setting">แป้นพิมพ์ไม่รู้จักการตั้งค่า %1$s หากต้องการเริ่มต้นข้อความข้อความสั้นด้วย @ ให้เขียนเป็น \\@ แทน</string>
     <string name="core_content_snippet_var_app_info">ชื่อของแอปที่คุณกำลังพิมพ์อยู่</string>
     <string name="core_content_snippet_var_battery_info">ประจุแบตเตอรี่ เช่น 85%</string>
     <string name="core_content_snippet_var_clip_info">รายการคลิปบอร์ดล่าสุด</string>

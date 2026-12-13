@@ -31,7 +31,6 @@
     <string name="about_bundled_bergamot_used">ಗೂಗಲ್ ಸೇವೆಗಳಿಲ್ಲದೆ ಸಾಧನದಲ್ಲಿಯೇ ಅನುವಾದಿಸುತ್ತದೆ (ನೇಟಿವ್ ಲೈಬ್ರರಿ, 64-ಬಿಟ್ ಆಂಡ್ರಾಯ್ಡ್ 9 ಮತ್ತು ನಂತರದ ಆವೃತ್ತಿಗಳು)</string>
     <string name="about_bundled_bouncycastle_used">Android ಹೊಂದಿರದ SFTP ಮತ್ತು SMB ಬ್ಯಾಕಪ್ ಸ್ಥಳಗಳಿಗಾಗಿ ಕ್ರಿಪ್ಟೋಗ್ರಫಿ</string>
     <string name="about_bundled_bsti_used">BSTI (BDS 1738:2018) ಬಾಂಗ್ಲಾ ಲೇಔಟ್‌ನ ಕೀ ನಿಯೋಜನೆಗಳು</string>
-    <string name="about_bundled_cld3_used">ΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓ</string>
     <string name="about_bundled_cldr_zawgyi_used">Zawgyi ಮತ್ತು ಯುನಿಕೋಡ್ ಪರಿವರ್ತಕಗಳು ಅನುಸರಿಸುವ ನಿಯಮಗಳು</string>
     <string name="about_bundled_coil_used">GIF, ಸ್ಟಿಕ್ಕರ್ ಮತ್ತು ಹುಡುಕಾಟ ಫಲಕಗಳಲ್ಲಿ ಚಿತ್ರಗಳನ್ನು ಲೋಡ್ ಮಾಡುತ್ತದೆ</string>
     <string name="about_bundled_ct2_libs_used">CTranslate2 ನೇಟಿವ್ ಲೈಬ್ರರಿಯಲ್ಲಿ ನಿರ್ಮಿಸಲಾಗಿದೆ</string>
@@ -593,7 +592,6 @@
     <string name="appearance_tool_shape_title">ಟೂಲ್ ಹಿನ್ನೆಲೆ ಆಕಾರ</string>
     <string name="appearance_tool_size_over_theme_info">ನಿಮ್ಮ ಥೀಮ್ ಈ ಥೀಮ್‌ಗಾಗಿ ಲೇಔಟ್ ಅಡಿಯಲ್ಲಿ ತನ್ನದೇ ಆದ ಉಪಕರಣ ಬಟನ್ ಅಗಲವನ್ನು ಹೊಂದಿಸುತ್ತದೆ, ಮತ್ತು ಆ ಅಗಲವು ಸಾಮಾನ್ಯವಾಗಿ ಗೆಲ್ಲುತ್ತದೆ. ಯಾವ ಥೀಮ್ ಆನ್ ಆಗಿದ್ದರೂ, ಬದಲಿಗೆ ಈ ಪುಟದಲ್ಲಿರುವ ಗಾತ್ರಗಳನ್ನು ಬಳಸಲು ಇದನ್ನು ಆನ್ ಮಾಡಿ. ಥೀಮ್‌ಗೆ ಅದರ ಅಗಲವನ್ನು ಮರಳಿ ನೀಡಲು ಅದನ್ನು ಆಫ್ ಮಾಡಿ.</string>
     <string name="appearance_tool_size_over_theme_subtitle">ಇಲ್ಲಿರುವ ಅಗಲ ಮತ್ತು ಎತ್ತರವು ನಿಮ್ಮ ಥೀಮ್ ಹೊಂದಿಸುವ ಅಗಲಕ್ಕಿಂತ ಮೇಲಿರುತ್ತದೆ</string>
-    <string name="appearance_tool_size_over_theme_title">̡̠̥̦̠̠̠̀́̈̀́̀́̕̕</string>
     <string name="appearance_tool_width_info">38 ಕ್ಲಾಸಿಕ್ ವೃತ್ತವನ್ನು ಉಳಿಸಿಕೊಳ್ಳುತ್ತದೆ. ಹೆಚ್ಚಿನ ಮೌಲ್ಯಗಳು ಅದನ್ನು Gboard ನಂತೆ ಮಾತ್ರೆ ಆಕಾರಕ್ಕೆ ವಿಸ್ತರಿಸುತ್ತವೆ. ಟೂಲ್ ವೃತ್ತದ ತ್ರಿಜ್ಯವು 0 ಕ್ಕಿಂತ ಹೆಚ್ಚಿದ್ದಾಗ ಮಾತ್ರ ಹಿನ್ನೆಲೆ ಕಾಣಿಸುತ್ತದೆ. ಸ್ಕ್ರೋಲ್ ಮಾಡಬಹುದಾದ ಟೂಲ್‌ಬಾರ್‌ನೊಂದಿಗೆ ಚೆನ್ನಾಗಿ ಹೊಂದಿಕೊಳ್ಳುತ್ತದೆ.</string>
     <string name="appearance_tool_width_subtitle">ಪ್ರತಿಯೊಂದು ಟೂಲ್‌ಬಾರ್ ಟೂಲ್‌ನ ಹಿಂದಿರುವ ಆಕಾರದ ಅಗಲ</string>
     <string name="appearance_tool_width_title">ಟೂಲ್ ಹಿನ್ನೆಲೆ ಅಗಲ</string>
@@ -622,7 +620,6 @@
     <string name="appearance_toolbar_hold_delay_subtitle">ಹೋಲ್ಡ್ ಎಣಿಕೆಯಾಗುವ ಮೊದಲು ನೀವು ಟೂಲ್ ಅನ್ನು ಎಷ್ಟು ಸಮಯ ಹಿಡಿದಿಟ್ಟುಕೊಳ್ಳುತ್ತೀರಿ</string>
     <string name="appearance_toolbar_hold_delay_system">ಸಿಸ್ಟಮ್</string>
     <string name="appearance_toolbar_hold_delay_title">ಒತ್ತಿ ಹಿಡಿಯುವ ವಿಳಂಬ</string>
-    <string name="appearance_toolbar_keep_tools_info">̠̦̦̦</string>
     <string name="appearance_toolbar_keep_tools_minutes_subtitle">ನೀವು ಅಪ್ಲಿಕೇಶನ್‌ಗೆ ಹಿಂತಿರುಗಲು ಉಪಕರಣವು ಎಷ್ಟು ಸಮಯ ಕಾಯುತ್ತದೆ</string>
     <string name="appearance_toolbar_keep_tools_minutes_title">ಉಪಕರಣವು ಎಷ್ಟು ಸಮಯ ತೆರೆದಿರುತ್ತದೆ</string>
     <string name="appearance_toolbar_keep_tools_subtitle">ಅಪ್ಲಿಕೇಶನ್‌ಗೆ ಹಿಂತಿರುಗಿ ಮತ್ತು ನೀವು ಅಲ್ಲಿ ತೆರೆದಿಟ್ಟ ಉಪಕರಣವನ್ನು ಹುಡುಕಿ</string>
@@ -660,7 +657,6 @@
     <string name="appearance_toolbar_placement_strip_label">ಪಟ್ಟೆ</string>
     <string name="appearance_toolbar_placement_subtitle">ಸಲಹೆ ಪಟ್ಟಿಯನ್ನು ಹಂಚಿಕೊಳ್ಳಿ ಅಥವಾ ಅದರ ಮೇಲಿರುವ ಸಾಲನ್ನು ಬಳಸಿ</string>
     <string name="appearance_toolbar_placement_swipe_desc">ಉಪಕರಣಗಳು ಸ್ಟ್ರಿಪ್ ಅನ್ನು ಹಂಚಿಕೊಳ್ಳುತ್ತವೆ ಮತ್ತು ಅದರ ಟೂಲ್‌ಬಾಕ್ಸ್ ಬಟನ್ ಮೇಲೆ ನೀವು ಮೇಲಕ್ಕೆ स्वाइಪ್ ಮಾಡಿದಾಗ ಬರುತ್ತವೆ</string>
-    <string name="appearance_toolbar_placement_swipe_label">ಸ್ವೈಪ್ ຎາເາໂເາ໒</string>
     <string name="appearance_toolbar_placement_title">ಉಪಕರಣಗಳು ಎಲ್ಲಿ ಹೋಗುತ್ತವೆ</string>
     <string name="appearance_toolbar_reset_confirm">ಟೂಲ್‌ಬಾರ್, ಅದರ ಲೇಬಲ್‌ಗಳು, ಸೂಚನೆಗಳ ಪಟ್ಟಿ ಮತ್ತು ಟೂಲ್ ಆಕಾರವು ಅವುಗಳ ಡೀಫಾಲ್ಟ್‌ಗಳಿಗೆ ಹಿಂತಿರುಗುತ್ತವೆ. ಯಾವ ಟೂಲ್‌ಗಳನ್ನು ಪಿನ್ ಮಾಡಲಾಗಿದೆ ಎಂಬುದು ಬದಲಾಗುವುದಿಲ್ಲ.</string>
     <string name="appearance_toolbar_reset_subtitle">ಈ ಪರದೆಯಲ್ಲಿನ ಪ್ರತಿಯೊಂದು ಸೆಟ್ಟಿಂಗ್ ಅನ್ನು ಅದರ ಡೀಫಾಲ್ಟ್‌ಗೆ ಹಿಂತಿರುಗಿಸಿ</string>
@@ -1006,7 +1002,7 @@
     <string name="backup_blacklist_language_label">ಇದರಲ್ಲಿ ನಿರ್ಬಂಧಿಸಿ</string>
     <string name="backup_blacklist_language_word_subtitle">ಕೇವಲ %1$s ನಲ್ಲಿ</string>
     <string name="backup_blacklist_no_matches">\"%1$s\" ಗೆ ಯಾವುದೇ ನಿರ್ಬಂಧಿತ ಪದಗಳು ಹೊಂದಿಕೆಯಾಗುತ್ತಿಲ್ಲ.</string>
-    <string name="backup_blacklist_pattern_backreference_error">\1 ನಂತಹ ಬ್ಯಾಕ್‌ರೆಫರೆನ್ಸ್‌ಗಳನ್ನು ಅನುಮತಿಸಲಾಗುವುದಿಲ್ಲ.</string>
+    <string name="backup_blacklist_pattern_backreference_error">\\1 ನಂತಹ ಬ್ಯಾಕ್‌ರೆಫರೆನ್ಸ್‌ಗಳನ್ನು ಅನುಮತಿಸಲಾಗುವುದಿಲ್ಲ.</string>
     <string name="backup_blacklist_pattern_body">ಪ್ರಕರಣವನ್ನು ನಿರ್ಲಕ್ಷಿಸಿ, ಮಾದರಿಯು ಪ್ರಾರಂಭದಿಂದ ಕೊನೆಯವರೆಗೆ ಹೊಂದಿಕೊಳ್ಳುವ ಪ್ರತಿಯೊಂದು ಪದವನ್ನು ಮರೆಮಾಡುತ್ತದೆ. /lo+l/ ಯು lol ಮತ್ತು loooool ಅನ್ನು ಮರೆಮಾಡುತ್ತದೆ ಆದರೆ lolly ಅಲ್ಲ.</string>
     <string name="backup_blacklist_pattern_empty_error">ಸ್ಲಾಶ್‌ಗಳ ನಡುವೆ ಮಾದರಿಯನ್ನು ಬರೆಯಿರಿ.</string>
     <string name="backup_blacklist_pattern_everything_error">ಈ ಮಾದರಿಯು ಪ್ರತಿಯೊಂದು ಪದವನ್ನು ಮರೆಮಾಡುತ್ತದೆ.</string>
@@ -1035,7 +1031,6 @@
     <string name="backup_cloud_password_hint">ಆಪ್ ಪಾಸ್ವರ್ಡ್ ಅನ್ನು ಲೋಗ್ ಇನ್ ಮಾಡಲು ಮಾತ್ರ ಬಳಸುತ್ತದೆ, ಮತ್ತು ಅದನ್ನು ಉಳಿಸಿಕೊಳ್ಳುವುದಿಲ್ಲ.</string>
     <string name="backup_cloud_sign_in_failed">ಅಪ್ಲಿಕೇಶನ್‌ಗೆ ಸೈನ್ ಇನ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಇಮೇಲ್ ಮತ್ತು ಪಾಸ್‌ವರ್ಡ್ ಪರಿಶೀಲಿಸಿ, ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
     <string name="backup_cloud_signed_in_as">%1$s ಆಗಿ ಸೈನ್ ಇನ್ ಮಾಡಲಾಗಿದೆ.</string>
-    <string name="backup_contents_column_frequent">વારंવાર (Frequent)</string>
     <string name="backup_contents_column_main">ಮುಖ್ಯ</string>
     <string name="backup_delete_word_desc">%1$s ಅನ್ನು ಅಳಿಸಿ</string>
     <string name="backup_dictionary_added_subtitle">ನೀವು ಈ ಪದವನ್ನು ಸೇರಿಸಿದ್ದೀರಿ</string>
@@ -1054,7 +1049,6 @@
     <string name="backup_dictionary_export_empty">ರಫ್ತು ಮಾಡಲು ಇನ್ನೂ ಯಾವುದೇ ಪದಗಳಿಲ್ಲ</string>
     <string name="backup_dictionary_export_failed">ಫೈಲ್ ಅನ್ನು ಬರೆಯಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ</string>
     <string name="backup_dictionary_export_subtitle">ನಿಮ್ಮ ಪದಗಳು, ಅವೆಲ್ಲವೂ ಅಥವಾ ಒಂದು ಭಾಷೆಯ ಪದಗಳು, Gboard ಮತ್ತು ಈ ಪರದೆಯು ಮತ್ತೆ ಆಮದು ಮಾಡಿಕೊಳ್ಳಬಹುದಾದ .txt ಫೈಲ್‌ನಂತೆ</string>
-    <string name="backup_dictionary_export_title">̠̦̦̦</string>
     <string name="backup_dictionary_filter_everything">ಎಲ್ಲಾ ಪದಗಳು</string>
     <string name="backup_dictionary_info">ಕೀಬೋರ್ಡ್ ನೀವು ಟೈಪ್ ಮಾಡುವ ಪಠ್ಯದಿಂದ ಪದಗಳನ್ನು ಕಲಿಯುತ್ತದೆ. ನೀವು ಸ್ವತಃ ಪದಗಳನ್ನು ಸೇರಿಸಬಹುದು. ಕೀಬೋರ್ಡ್ ಈ ಪದಗಳನ್ನು ಸೂಚಿಸುತ್ತದೆ ಮತ್ತು ಅವುಗಳನ್ನು ಎಂದಿಗೂ ಸರಿಪಡಿಸುವುದಿಲ್ಲ. ಅವೆಲ್ಲವೂ ನಿಮ್ಮ ಸಾಧನದಲ್ಲಿಯೇ ಉಳಿಯುತ್ತವೆ.</string>
     <string name="backup_dictionary_language_chip">%1$s · %2$d</string>
@@ -1306,7 +1300,6 @@
     <string name="backup_nas_server_label">ವಿಳಾಸ</string>
     <string name="backup_nas_two_step_done">ಈ ಫೋನ್ ವಿಶ್ವಾಸಾರ್ಹವಾಗಿದೆ. ಕೋಡ್ ಇಲ್ಲದೆ ಬ್ಯಾಕಪ್‌ಗಳು ಸೈನ್ ಇನ್ ಆಗುತ್ತವೆ.</string>
     <string name="backup_nas_two_step_hint">ನಿಮ್ಮ ಖಾತೆಯು ಪರಿಶೀಲನಾ ಕೋಡ್ ಅನ್ನು ಬಳಸುತ್ತಿದ್ದರೆ, ಇಲ್ಲಿ ಒಮ್ಮೆ ಕೋಡ್‌ನೊಂದಿಗೆ ಸೈನ್ ಇನ್ ಮಾಡಿ. NAS ನಂತರ ಈ ಫೋನ್ ಅನ್ನು ನಂಬುತ್ತದೆ ಮತ್ತು ಬ್ಯಾಕಪ್‌ಗಳಿಗೆ ಕೋಡ್ ಅಗತ್ಯವಿರುವುದಿಲ್ಲ.</string>
-    <string name="backup_nas_two_step_title">Eradu-hantada dhreekarana</string>
     <string name="backup_nfs_export_hint">ಸರ್ವರ್‌ನಲ್ಲಿ ಎಕ್ಸ್‌ಪೋರ್ಟ್ ಮಾಡಲಾದ ಫೋಲ್ಡರ್, ಉದಾಹರಣೆಗೆ /srv/nfs/backups ಅಥವಾ /volume1/backups.</string>
     <string name="backup_nfs_export_label">ರಫ್ತು ಮಾಡಿ</string>
     <string name="backup_nfs_gid_label">ಗುಂಪು ಐಡಿ</string>
@@ -1526,7 +1519,7 @@
     <string name="backup_smb_encrypt_title">ಸಂಪರ್ಕವನ್ನು ಎನ್‌ಕ್ರಿಪ್ಟ್ ಮಾಡಿ</string>
     <string name="backup_smb_host_hint">ಹೆಸರು ಅಥವಾ IP ವಿಳಾಸ, ಉದಾಹರಣೆಗೆ 192.168.1.20</string>
     <string name="backup_smb_path_hint">ಶೇರ್‌ನಲ್ಲಿರುವ ಒಂದು ಫೋಲ್ಡರ್. ಶೇರ್‌ನ ಮೇಲ್ಭಾಗವನ್ನು ಬಳಸಲು ಇದನ್ನು ಖಾಲಿಯಾಗಿ ಬಿಡಿ. ಅದು ಇಲ್ಲದಿದ್ದರೆ ಆ್ಯಪ್ ಫೋಲ್ಡರ್ ಅನ್ನು ಸೃಷ್ಟಿಸುತ್ತದೆ.</string>
-    <string name="backup_smb_share_hint">ಹಂಚಿಕೆಯ ಹೆಸರು ಮಾತ್ರ. \nasbackups ಗಾಗಿ, backups ಎಂದು ಟೈಪ್ ಮಾಡಿ.</string>
+    <string name="backup_smb_share_hint">ಹಂಚಿಕೆಯ ಹೆಸರು ಮಾತ್ರ. \\\\nas\\backups ಗಾಗಿ, backups ಎಂದು ಟೈಪ್ ಮಾಡಿ.</string>
     <string name="backup_smb_share_label">ಹಂಚಿಕೊಳ್ಳಿ</string>
     <string name="backup_sync_contents_title">ಏನು ಸಿಂಕ್ ಆಗುತ್ತದೆ</string>
     <plurals name="backup_sync_done_changes">
@@ -1646,7 +1639,6 @@
     <string name="clink_community_untitled">ಶೀರ್ಷಿಕೆ ಇಲ್ಲದಿರುವ</string>
     <string name="clipboard_backspace_undoes_paste_info">ಈ ಸೆಟ್ಟಿಂಗ್ ಪೂರ್ವನಿಯೋಜಿತವಾಗಿ ಆನ್ ಆಗಿರುತ್ತದೆ. ನೀವು ಪೇಸ್ಟ್ ಮಾಡಿದ ತಕ್ಷಣ, ಬ್ಯಾಕ್‌ಸ್ಪೇಸ್ ನೀವು ಪೇಸ್ಟ್ ಮಾಡಿದ ಎಲ್ಲವನ್ನೂ ಅಳಿಸುತ್ತದೆ. ಇದು ಪೇಸ್ಟ್ ಕೀ ಮತ್ತು ಟೂಲ್, ಕ್ಲಿಪ್‌ಬೋರ್ಡ್ ಪ್ಯಾನಲ್ ಅಥವಾ ಸಲಹೆ ಸ್ಟ್ರಿಪ್‌ನಿಂದ ಕ್ಲಿಪ್ ಮತ್ತು ಕೀಬೋರ್ಡ್ ಪ್ಯಾನಲ್ ಇರಿಸುವ ಕಾಮೋಜಿ ಅಥವಾ ಇತರ ಪಠ್ಯಕ್ಕಾಗಿ ಕಾರ್ಯನಿರ್ವಹಿಸುತ್ತದೆ. ಒಮ್ಮೆ ನೀವು ಟೈಪ್ ಮಾಡಿದರೆ, ಕರ್ಸರ್ ಅನ್ನು ಸರಿಸಿ ಅಥವಾ ಪಠ್ಯ ಪೆಟ್ಟಿಗೆಗಳನ್ನು ಬದಲಾಯಿಸಿ, ಬ್ಯಾಕ್‌ಸ್ಪೇಸ್ ಮತ್ತೆ ಒಂದು ಅಕ್ಷರವನ್ನು ಅಳಿಸುತ್ತದೆ. ಇದು ಅಪ್ಲಿಕೇಶನ್‌ನ ಸ್ವಂತ ಮೆನುವಿನಿಂದ ಪೇಸ್ಟ್ ಮಾಡಲು ಅಥವಾ ಟರ್ಮಿನಲ್‌ನಲ್ಲಿ ಕಾರ್ಯನಿರ್ವಹಿಸುವುದಿಲ್ಲ.</string>
     <string name="clipboard_backspace_undoes_paste_subtitle">ಪೇಸ್ಟ್ ಮಾಡಿದ ನಂತರ ಒಂದು ಬ್ಯಾಕ್‌ಸ್ಪೇಸ್ ಪೇಸ್ಟ್ ಮಾಡಿದ ಎಲ್ಲಾ ಪಠ್ಯವನ್ನು ಅಳಿಸುತ್ತದೆ</string>
-    <string name="clipboard_backspace_undoes_paste_title">ಬ್ಯಾಕ್‌ಸ್ಪೇಸ್ ಅಂಟಿಸಿರುವುದನ್ನು (पेस्ट) ತೆಗೆದುಹಾಕುತ್ತದೆ</string>
     <string name="clipboard_board_group">ಹಂಚಿಕೊಳ್ಳಲಾದ ಬೋರ್ಡ್</string>
     <string name="clipboard_board_info">ನೀವು ಬೋರ್ಡ್‌ಗೆ ಕಳುಹಿಸುವ ಕ್ಲಿಪ್‌ಗಳು ನಿಮ್ಮ ಇತರ ಸಾಧನಗಳು ಅವುಗಳನ್ನು ಓದುವವರೆಗೆ ಆ ಫೋಲ್ಡರ್‌ನಲ್ಲಿ ಕಾಯುತ್ತವೆ, ಅವುಗಳು ಈಗ ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿವೆ. ಅವುಗಳಲ್ಲಿ ಯಾವುದಾದರೂ ನಮೂದನ್ನು ನಕಲಿಸಬಹುದು, ಬದಲಾಯಿಸಬಹುದು ಅಥವಾ ತೆಗೆದುಹಾಕಬಹುದು; ಇತ್ತೀಚಿನ ಬದಲಾವಣೆಯು ಗೆಲ್ಲುತ್ತದೆ. ಪಠ್ಯ ಮಾತ್ರ ಹೋಗುತ್ತದೆ: ಚಿತ್ರಗಳು, ಫೈಲ್‌ಗಳು ಮತ್ತು ಗುಪ್ತ ಕ್ಲಿಪ್‌ಗಳು ಫೋನ್‌ನಲ್ಲಿ ಉಳಿಯುತ್ತವೆ. ಬ್ಯಾಕಪ್ ಪಾಸ್‌ಫ್ರೇಸ್ ಅನ್ನು ಹೊಂದಿಸುವುದರೊಂದಿಗೆ, ಬೋರ್ಡ್ ಅನ್ನು ಅದರೊಂದಿಗೆ ಎನ್‌ಕ್ರಿಪ್ಟ್ ಮಾಡಲಾಗುತ್ತದೆ, ಆದ್ದರಿಂದ ಪ್ರತಿ ಸಾಧನಕ್ಕೂ ಒಂದೇ ಒಂದು ಅಗತ್ಯವಿರುತ್ತದೆ.</string>
     <string name="clipboard_board_link_off">ಆಫ್ ಆಗಿದೆ. ಇದು ಬಳಸುವ ಸ್ಥಳಗಳೊಂದಿಗೆ ಡೇಟಾ › ಬ್ಯಾಕ್‌ಅಪ್ ಮತ್ತು ಮರುಸ್ಥಾಪನೆಯಲ್ಲಿ ಹೊಂದಿಸಿ</string>
@@ -1733,7 +1725,7 @@
     <string name="clipboard_key_row_subtitle">ಕ್ಲಿಪ್‌ಬೋರ್ಡ್ ಪ್ಯಾನೆಲ್‌ನ ಕೆಳಭಾಗದಲ್ಲಿರುವ ಕೀಗಳ ಸಾಲು</string>
     <string name="clipboard_key_row_title">ABC, ಸ್ಪೇಸ್ ಮತ್ತು ಎಂಟರ್ ಕೀಗಳು</string>
     <string name="clipboard_limits_group">ಮಿತಿಗಳು</string>
-    <string name="clipboard_line_spacing_info">100% ನಲ್ಲಿ ಕ್ಲಿಪ್‌ನ ಸಾಲುಗಳು ಫಾಂಟ್ ಅನುಮತಿಸುವಷ್ಟು ಹತ್ತಿರದಲ್ಲಿರುತ್ತವೆ. ಅವುಗಳನ್ನು ಹರಡಲು ಅದನ್ನು ಹೆಚ್ಚಿಸಿ. ಡೀಫಾಲ್ಟ್ 130% ಆಗಿದೆ.</string>
+    <string name="clipboard_line_spacing_info" formatted="false">100% ನಲ್ಲಿ ಕ್ಲಿಪ್‌ನ ಸಾಲುಗಳು ಫಾಂಟ್ ಅನುಮತಿಸುವಷ್ಟು ಹತ್ತಿರದಲ್ಲಿರುತ್ತವೆ. ಅವುಗಳನ್ನು ಹರಡಲು ಅದನ್ನು ಹೆಚ್ಚಿಸಿ. ಡೀಫಾಲ್ಟ್ 130% ಆಗಿದೆ.</string>
     <string name="clipboard_line_spacing_subtitle">ಕ್ಲಿಪ್‌ನ ಪಠ್ಯದ ಸಾಲುಗಳ ನಡುವಿನ ಅಂತರ</string>
     <string name="clipboard_line_spacing_title">ಲೈನ್ ಸ್ಪೇಸಿಂಗ್</string>
     <string name="clipboard_line_spacing_value">%1$d%%</string>
@@ -1807,8 +1799,8 @@
     <string name="clipboard_search_notes_info">ಈ ಸೆಟ್ಿಂಗ್ ಆನ್ ಆದಾಗ, ಕ್ಲಿಪ್ಬೋರ್ಡ್ ಶೋಧನೆಯು ನಸ್ ನಿಮ್ಮ ನೋಟ್ಸ್ ಲ್ ಸಹ ನೋಡುತ್ತದೆ.</string>
     <string name="clipboard_search_notes_subtitle">ನಿಮ್ಮ ಟಿಪ್ಪಣಿಗಳಿಂದ ಹುಡುಕಾಟಕ್ಕೆ ಹೊಂದಿಕೆಯಾಗುವ ಭಾಗಗಳನ್ನು ಕ್ಲಿಪ್‌ಗಳ ಮೇಲೆ ಪಟ್ಟಿ ಮಾಡಿ</string>
     <string name="clipboard_search_notes_title">ಟಿಪ್ಪಣಿಗಳನ್ನು ಸಹ ಹುಡುಕಿ</string>
-    <string name="clipboard_search_regex_info">ಈ ಸೆಟ್ಟಿಂಗ್ ಆನ್ ಆಗಿರುವಾಗ, ಕ್ಲಿಪ್‌ಬೋರ್ಡ್ ಹುಡುಕಾಟದಲ್ಲಿ ನೀವು ಟೈಪ್ ಮಾಡುವುದು ಸಾಮಾನ್ಯ ಪಠ್ಯದ ಬದಲಿಗೆ ರೆಗ್ಯುಲರ್ ಎಕ್ಸ್‌ಪ್ರೆಶನ್ ಆಗಿರುತ್ತದೆ. ^https ವೆಬ್ ವಿಳಾಸದೊಂದಿಗೆ ಪ್ರಾರಂಭವಾಗುವ ಕ್ಲಿಪ್‌ಗಳನ್ನು ಹುಡುಕುತ್ತದೆ, \d{6} ಸತತವಾಗಿ ಆರು ಅಂಕೆಗಳನ್ನು ಹುಡುಕುತ್ತದೆ, ಮತ್ತು invoice|receipt ಎರಡೂ ಪದಗಳನ್ನು ಹುಡುಕುತ್ತದೆ. ಕೇಸ್ ಎಂದಿಗೂ ಮುಖ್ಯವಲ್ಲ. ತೆರೆದ ಬ್ರಾಕೆಟ್‌ನಂತಹ ಇನ್ನೂ ಪೂರ್ಣಗೊಳ್ಳದ ಮಾದರಿಯು, ಅದು ಪೂರ್ಣಗೊಳ್ಳುವವರೆಗೆ ಸಾಮಾನ್ಯ ಪಠ್ಯವಾಗಿ ಹುಡುಕುತ್ತದೆ, ಆದ್ದರಿಂದ ನೀವು ಟೈಪ್ ಮಾಡುವಾಗ ಪಟ್ಟಿ ಖಾಲಿಯಾಗುವುದಿಲ್ಲ. ಈ ಸೆಟ್ಟಿಂಗ್ ಡೀಫಾಲ್ಟ್ ಆಗಿ ಆಫ್ ಆಗಿರುತ್ತದೆ.</string>
-    <string name="clipboard_search_regex_subtitle">ಹುಡುಕಾಟವನ್ನು ^https ಅಥವಾ \d{6} ನಂತಹ ಪ್ಯಾಟರ್ನ್ ಆಗಿ ಓದಿ</string>
+    <string name="clipboard_search_regex_info">ಈ ಸೆಟ್ಟಿಂಗ್ ಆನ್ ಆಗಿರುವಾಗ, ಕ್ಲಿಪ್‌ಬೋರ್ಡ್ ಹುಡುಕಾಟದಲ್ಲಿ ನೀವು ಟೈಪ್ ಮಾಡುವುದು ಸಾಮಾನ್ಯ ಪಠ್ಯದ ಬದಲಿಗೆ ರೆಗ್ಯುಲರ್ ಎಕ್ಸ್‌ಪ್ರೆಶನ್ ಆಗಿರುತ್ತದೆ. ^https ವೆಬ್ ವಿಳಾಸದೊಂದಿಗೆ ಪ್ರಾರಂಭವಾಗುವ ಕ್ಲಿಪ್‌ಗಳನ್ನು ಹುಡುಕುತ್ತದೆ, \\d{6} ಸತತವಾಗಿ ಆರು ಅಂಕೆಗಳನ್ನು ಹುಡುಕುತ್ತದೆ, ಮತ್ತು invoice|receipt ಎರಡೂ ಪದಗಳನ್ನು ಹುಡುಕುತ್ತದೆ. ಕೇಸ್ ಎಂದಿಗೂ ಮುಖ್ಯವಲ್ಲ. ತೆರೆದ ಬ್ರಾಕೆಟ್‌ನಂತಹ ಇನ್ನೂ ಪೂರ್ಣಗೊಳ್ಳದ ಮಾದರಿಯು, ಅದು ಪೂರ್ಣಗೊಳ್ಳುವವರೆಗೆ ಸಾಮಾನ್ಯ ಪಠ್ಯವಾಗಿ ಹುಡುಕುತ್ತದೆ, ಆದ್ದರಿಂದ ನೀವು ಟೈಪ್ ಮಾಡುವಾಗ ಪಟ್ಟಿ ಖಾಲಿಯಾಗುವುದಿಲ್ಲ. ಈ ಸೆಟ್ಟಿಂಗ್ ಡೀಫಾಲ್ಟ್ ಆಗಿ ಆಫ್ ಆಗಿರುತ್ತದೆ.</string>
+    <string name="clipboard_search_regex_subtitle">ಹುಡುಕಾಟವನ್ನು ^https ಅಥವಾ \\d{6} ನಂತಹ ಪ್ಯಾಟರ್ನ್ ಆಗಿ ಓದಿ</string>
     <string name="clipboard_search_regex_title">ರೆಗ್ಯುಲರ್ ಎಕ್ಸ್‌ಪ್ರೆಶನ್ಸ್</string>
     <string name="clipboard_search_subtitle">ಕ್ಲಿಪ್‌ಬೋರ್ಡ್ ಪ್ಯಾನೆಲ್‌ನ ಮೇಲ್ಭಾಗದಲ್ಲಿ ಹುಡುಕಾಟ ಪಟ್ಟಿಯನ್ನು ತೋರಿಸಿ. ನೀವು ಟೈಪ್ ಮಾಡುವಾಗ ಇದು ಇತಿಹಾಸವನ್ನು ಫಿಲ್ಟರ್ ಮಾಡುತ್ತದೆ</string>
     <string name="clipboard_search_title">ಸರ್ಚ್ ಬಾರ್</string>
@@ -2070,7 +2062,7 @@
     <string name="community_publish_updates_hint">ಹೊಸ ಆವೃತ್ತಿಯನ್ನು ಕಳುಹಿಸಲು, ನೀವು ಹಿಂದೆ ಪ್ರಕಟಿಸಿದ %1$s ನ ಐಡಿ</string>
     <string name="community_publish_updates_label">ನಿಮ್ಮ ಹಿಂದಿನದನ್ನು ಬದಲಾಯಿಸುತ್ತದೆ (ಐಚ್ಛಿಕ)</string>
     <string name="copy_rules_add_action">ನಿಯಮವನ್ನು ಸೇರಿಸಿ</string>
-    <string name="copy_rules_add_body">ಮಾದರಿಯು ರೆಗ್ಯುಲರ್ ಎಕ್ಸ್‌ಪ್ರೆಶನ್ ಆಗಿದೆ, ಮತ್ತು ಕೇಸ್ ಮುಖ್ಯವಲ್ಲ. https?://(www\.)? ಪ್ರತಿ ವೆಬ್ ವಿಳಾಸದ ಮುಂಭಾಗವನ್ನು ತೆಗೆದುಹಾಕುತ್ತದೆ. ಬದಲಾವಣೆಯು ಮಾದರಿಯ ಗುಂಪನ್ನು ಹೆಸರಿಸಬಹುದು, ಉದಾಹರಣೆಗೆ $1.</string>
+    <string name="copy_rules_add_body">ಮಾದರಿಯು ರೆಗ್ಯುಲರ್ ಎಕ್ಸ್‌ಪ್ರೆಶನ್ ಆಗಿದೆ, ಮತ್ತು ಕೇಸ್ ಮುಖ್ಯವಲ್ಲ. https?://(www\\.)? ಪ್ರತಿ ವೆಬ್ ವಿಳಾಸದ ಮುಂಭಾಗವನ್ನು ತೆಗೆದುಹಾಕುತ್ತದೆ. ಬದಲಾವಣೆಯು ಮಾದರಿಯ ಗುಂಪನ್ನು ಹೆಸರಿಸಬಹುದು, ಉದಾಹರಣೆಗೆ $1.</string>
     <string name="copy_rules_add_title">ನಿಯಮವನ್ನು ಸೇರಿಸಿ</string>
     <string name="copy_rules_bad_pattern">ಈ ಮಾದರಿಯು ಇನ್ನೂ ರೆಗ್ಯುಲರ್ ಎಕ್ಸ್‌ಪ್ರೆಶನ್ ಆಗಿಲ್ಲ</string>
     <string name="copy_rules_delete_desc">%1$s ನಿಯಮವನ್ನು ಅಳಿಸಿ</string>
@@ -2400,9 +2392,9 @@
         <item quantity="other">ಟೇಬಲ್‌ನಿಂದ %1$d ಸ್ನಿಪ್ಪೆಟ್‌ಗಳನ್ನು ಆಮದು ಮಾಡಿಕೊಳ್ಳುವುದೇ?</item>
     </plurals>
     <string name="expander_deleted_snackbar">%1$s ಅಳಿಸಲಾಗಿದೆ</string>
-    <string name="expander_escape_backslash_label">ಬ್ಯಾಕ್‌ಸ್ಲಾಷ್ \</string>
+    <string name="expander_escape_backslash_label">ಬ್ಯಾಕ್‌ಸ್ಲಾಷ್ \\</string>
     <string name="expander_escape_backtick_label">ಬ್ಯಾಕ್‌ಟಿಕ್ `</string>
-    <string name="expander_escape_info">ತಕ್ಷಣವೇ ವಿಸ್ತರಿಸಲು ಹೊಂದಿಸಲಾದ ಸ್ನಿಪ್ಪೆಟ್, ನೀವು ಕೊನೆಯ ಅಕ್ಷರವನ್ನು ಟೈಪ್ ಮಾಡಿದ ತಕ್ಷಣ ಅದರ ಟ್ರಿಗರ್ ಅನ್ನು ಬದಲಾಯಿಸುತ್ತದೆ. ಟ್ರಿಗರ್‌ನ ಮೊದಲು ಈ ಅಕ್ಷರವನ್ನು ಟೈಪ್ ಮಾಡಿ, ಆಗ ಟ್ರಿಗರ್ ಪಠ್ಯವಾಗಿ ಉಳಿಯುತ್ತದೆ. ಅಕ್ಷರವನ್ನು ಸ್ವತಃ ತೆಗೆದುಹಾಕಲಾಗುತ್ತದೆ. ಡೀಫಾಲ್ಟ್ ಬ್ಯಾಕ್‌ಸ್ಲಾಶ್ ಆಗಿದೆ, ಆದ್ದರಿಂದ \btw ಎಂಬುದು btw ಆಗುತ್ತದೆ. ನೀವು ಪದಗಳ ಮುಂದೆ ಈ ಅಕ್ಷರವನ್ನು ಬಳಸಿದರೆ \'ಆಫ್\' ಆಯ್ಕೆಮಾಡಿ.</string>
+    <string name="expander_escape_info">ತಕ್ಷಣವೇ ವಿಸ್ತರಿಸಲು ಹೊಂದಿಸಲಾದ ಸ್ನಿಪ್ಪೆಟ್, ನೀವು ಕೊನೆಯ ಅಕ್ಷರವನ್ನು ಟೈಪ್ ಮಾಡಿದ ತಕ್ಷಣ ಅದರ ಟ್ರಿಗರ್ ಅನ್ನು ಬದಲಾಯಿಸುತ್ತದೆ. ಟ್ರಿಗರ್‌ನ ಮೊದಲು ಈ ಅಕ್ಷರವನ್ನು ಟೈಪ್ ಮಾಡಿ, ಆಗ ಟ್ರಿಗರ್ ಪಠ್ಯವಾಗಿ ಉಳಿಯುತ್ತದೆ. ಅಕ್ಷರವನ್ನು ಸ್ವತಃ ತೆಗೆದುಹಾಕಲಾಗುತ್ತದೆ. ಡೀಫಾಲ್ಟ್ ಬ್ಯಾಕ್‌ಸ್ಲಾಶ್ ಆಗಿದೆ, ಆದ್ದರಿಂದ \\btw ಎಂಬುದು btw ಆಗುತ್ತದೆ. ನೀವು ಪದಗಳ ಮುಂದೆ ಈ ಅಕ್ಷರವನ್ನು ಬಳಸಿದರೆ \'ಆಫ್\' ಆಯ್ಕೆಮಾಡಿ.</string>
     <string name="expander_escape_off_label">ಆಫ್</string>
     <string name="expander_escape_subtitle">ಟ್ರಿಗರ್ ಅನ್ನು ಪಠ್ಯವಾಗಿ ಉಳಿಸಿಕೊಳ್ಳಲು ತಕ್ಷಣವೇ ವಿಸ್ತರಿಸುವ ಟ್ರಿಗರ್‌ನ ಮುಂದೆ ಅದನ್ನು ಟೈಪ್ ಮಾಡಿ</string>
     <string name="expander_escape_title">ಎಸ್ಕೇಪ್ ಅಕ್ಷರ</string>
@@ -2549,7 +2541,6 @@
         <item quantity="other">%1$d ಅಳಿಸಲಾಗಿದೆ</item>
     </plurals>
     <string name="expander_text_diff_reordered">ಕ್ರಮವು ಬದಲಾಗಿದೆ.</string>
-    <string name="expander_text_diff_title">̡̠̥̦̠̠̠̀́̈̀́̀́̕̕?</string>
     <string name="expander_text_discard">ಹೊರನಡಿ</string>
     <string name="expander_text_discard_body">ಪಠ್ಯಕ್ಕೆ ನೀವು ಮಾಡಿದ ಬದಲಾವಣೆಗಳನ್ನು ಇನ್ನೂ ಉಳಿಸಲಾಗಿಲ್ಲ.</string>
     <string name="expander_text_discard_title">ಉಳಿಸದೆ ನಿರ್ಗಮಿಸುವುದೇ?</string>
@@ -2576,7 +2567,6 @@
         <item quantity="one">ಉಳಿಸುವ ಮೊದಲು %1$d ತಪ್ಪುಗಳನ್ನು ಸರಿಪಡಿಸಿ</item>
         <item quantity="other">ಉಳಿಸುವ ಮೊದಲು %1$d ತಪ್ಪುಗಳನ್ನು ಸರಿಪಡಿಸಿ</item>
     </plurals>
-    <string name="expander_text_restore">̡̠̥̦̠̠̠̀́̈̀́̀́̕̕</string>
     <string name="expander_text_restored">ಕೊನೆಯ ಉಳಿತಾಯಕ್ಕಿಂತ ಮೊದಲು ನಿಮ್ಮ ತುಣುಕುಗಳು ಹಿಂದಿನಂತೆಯೇ ಇವೆ</string>
     <string name="expander_text_saved">ಸ್ನಿಪೆಟ್‌ಗಳನ್ನು ಉಳಿಸಲಾಗಿದೆ</string>
     <plurals name="expander_text_status_count">
@@ -2696,7 +2686,6 @@
     <string name="feature_libraries_first_line">ಅದನ್ನು ಚಾಲನೆ ಮಾಡುವ ಲೈಬ್ರರಿಯನ್ನು ಸಹ ಡೌನ್‌ಲೋಡ್ ಮಾಡುತ್ತದೆ</string>
     <string name="feature_libraries_state_failed">ಡೌನ್‌ಲೋಡ್ ಪೂರ್ಣಗೊಂಡಿಲ್ಲ</string>
     <string name="feature_libraries_state_here">ಈ ಫೋನ್‌ನಲ್ಲಿ</string>
-    <string name="feature_libraries_state_missing">Ee phonalli illa</string>
     <string name="feature_libraries_step_line">ಅದನ್ನು ರನ್ ಮಾಡುವ ಲೈಬ್ರರಿಯನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ</string>
     <string name="feature_libraries_step_sized_line">ಅದನ್ನು ರನ್ ಮಾಡುವ ಲೈಬ್ರರಿಯನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ: %2$s ರಲ್ಲಿ %1$s</string>
     <string name="feature_libraries_subtitle">ಯಾವ ಲಿಬ್ರರಿಗಳು ಕಾಣೆಯ್ಶಿವೆ ಎಂದು ನರೆದು, ಅವಸ್ತೆ ಒನ್ದೆ ಸ್ಥಳದಲ್ಲಿ ಡೋನ್ಲೋಡ್ ಮಾಡಿ</string>
@@ -2761,7 +2750,6 @@
     <string name="file_editor_save_failed">ಅಪ್ಲಿಕೇಶನ್ ಆ ಫೈಲ್‌ಗೆ ಬರೆಯಲು ಸಾಧ್ಯವಿಲ್ಲ. ಬದಲಿಗೆ \"ಪ್ರತಿಯನ್ನು ಉಳಿಸಿ\" ಬಳಸಿ.</string>
     <string name="file_editor_saved">ಉಳಿಸಲಾಗಿದೆ.</string>
     <string name="file_editor_unsaved">ಉಳಿಸಲಾಗಿಲ್ಲ</string>
-    <string name="file_picker_missing">この携帯電話にはファイルを選択するためのアプリがありません。Filesアプリを有効にするかインストールしてから、もう一度お試しください。</string>
     <string name="files_tool_desc">ಉಪಕರಣವಾಗಿ ಕೀಬೋರ್ಡ್‌ನ ಫೈಲ್ ಮ್ಯಾನೇಜರ್: ಫೈಲ್‌ಗಳು ಮತ್ತು ಫೋಲ್ಡರ್‌ಗಳನ್ನು ಮರುಹೆ ಹೆಸರಿಸಿ, ನಕಲಿಸಿ, ಸರಿಸಿ ಮತ್ತು ಅಳಿಸಿ, ಒಂದು ಪಟ್ಟಿ ಅಥವಾ ಎರಡು ಪಕ್ಕಪಕ್ಕದಲ್ಲಿ, ಫೋನ್‌ನಲ್ಲಿ ಮತ್ತು ನೀವು ಸೇರಿಸುವ ಫೋಲ್ಡರ್‌ಗಳಲ್ಲಿ, ಉದಾಹರಣೆಗೆ USB ಡ್ರೈವ್ ಅಥವಾ ನೆಟ್‌ವರ್ಕ್ ಹಂಚಿಕೆ</string>
     <string name="files_tool_two_panes_subtitle">ನಕಲು ಮಾಡಿ ಮತ್ತು ಸರಿಸಿ ನೇರವಾಗಿ ಒಂದು ಪಟ್ಟಿಯಿಂದ ಇನ್ನೊಂದಕ್ಕೆ ಹೋಗುತ್ತವೆ</string>
     <string name="files_tool_two_panes_title">ಪಕ್ಕಪಕ್ಕದಲ್ಲಿ ಎರಡು ಪಟ್ಟಿಗಳು</string>
@@ -2800,13 +2788,11 @@
     <string name="floating_button_enable_title">ತೇಲುವ ಬಟನ್ ಅನ್ನು ತೋರಿಸಿ</string>
     <string name="floating_button_flick_down_left_title">ಕೆಳಗೆ ಮತ್ತು ಎಡಕ್ಕೆ ಸ್ವೈಪ್ ಮಾಡಿ</string>
     <string name="floating_button_flick_down_right_title">ಕೆಳಗೆ ಮತ್ತು ಬಲಕ್ಕೆ ಸ್ವೈಪ್ ಮಾಡಿ</string>
-    <string name="floating_button_flick_down_title">ΕΙΔΙΑΓΙΙΙΔΙΙΙ</string>
     <string name="floating_button_flick_left_title">ಎಡಕ್ಕೆ ಸ್ವೈಪ್ ಮಾಡಿ</string>
     <string name="floating_button_flick_right_title">ಬಲಕ್ಕೆ ಸ್ವೈಪ್ ಮಾಡಿ</string>
     <string name="floating_button_flick_unbound">ಯಾವುದೂ ಇಲ್ಲ</string>
     <string name="floating_button_flick_up_left_title">ಮೇಲಕ್ಕೆ ಮತ್ತು ಎಡಕ್ಕೆ ಸ್ವೈಪ್ ಮಾಡಿ</string>
     <string name="floating_button_flick_up_right_title">ಮೇಲಕ್ಕೆ ಮತ್ತು ಬಲಕ್ಕೆ ಸ್ವೈಪ್ ಮಾಡಿ</string>
-    <string name="floating_button_flick_up_title">ಮೇಲಕ್ಕೆ स्वाೈಪ್ ಮಾಡಿ</string>
     <string name="floating_button_gestures_group">ಗೆಸ್ಚರ್‌ಗಳು</string>
     <string name="floating_button_gestures_info">ಪ್ರತಿಯೊಂದು ಗೆಸ್ಚರ್ ಒಂದು ಕ್ರಿಯೆಯನ್ನು ನಿರ್ವಹಿಸುತ್ತದೆ. ಕೀಬೋರ್ಡ್‌ನಲ್ಲಿರುವ ಟೂಲ್, ಉದಾಹರಣೆಗೆ ಧ್ವನಿ ಟೈಪಿಂಗ್ ಅಥವಾ ಕ್ಲಿಪ್‌ಬೋರ್ಡ್, ಮುಚ್ಚಿದಾಗ ಕೀಬೋರ್ಡ್ ಅನ್ನು ಮೊದಲು ತೆರೆಯುತ್ತದೆ. ಡಬಲ್ ಟ್ಯಾಪ್ ಸೆಟ್ ಮಾಡಿದಾಗ, ಎರಡನೇ ಟ್ಯಾಪ್ ಬರುತ್ತಿಲ್ಲ ಎಂದು ಖಚಿತಪಡಿಸಿಕೊಳ್ಳಲು ಸಿಂಗಲ್ ಟ್ಯಾಪ್ ಸ್ವಲ್ಪ ಸಮಯ ಕಾಯುತ್ತದೆ.</string>
     <string name="floating_button_haptics_subtitle">ಟ್ಯಾಪ್ ಮಾಡಿದಾಗ ಒಂದು ಟಿಕ್, ಮೆನು ತೆರೆದಾಗ ಅಥವಾ ಕ್ರಿಯೆಯನ್ನು ಆಯ್ಕೆ ಮಾಡಿದಾಗ ಹೆಚ್ಚು ದೃಢವಾದ ಟಿಕ್</string>
@@ -2978,7 +2964,6 @@
     <string name="fonts_tool_floating_desc">ಕೀಬೋರ್ಡ್ ಅನ್ನು ನೀವು ಚಲಿಸಬಹುದಾದ ಫಲಕವಾಗಿ ಬೇರ್ಪಡಿಸಿ</string>
     <string name="fonts_tool_floating_title">ಫ್ಲೋಟಿಂಗ್ ಕೀಬೋರ್ಡ್</string>
     <string name="fonts_tool_gallery_desc">ಕೀಬೋರ್ಡ್‌ನಲ್ಲಿ ನಿಮ್ಮ ಫೋಟೋಗಳು ಮತ್ತು ವೀಡಿಯೊಗಳು: ಆಲ್ಬಮ್‌ಗಳು, ಆಯ್ಕೆಗಳು, ವೀಕ್ಷಕ ಮತ್ತು ಎಡಿಟರ್, ಮತ್ತು ಆ್ಯಪ್‌ಗೆ ಕೇವಲ ಪ್ರತಿಯನ್ನು ಮಾತ್ರ ನೀಡುವ ಕಳುಹಿಸುವ ಆಯ್ಕೆ</string>
-    <string name="fonts_tool_gif_desc">GIFಗಳನ್ನು ಹುಡುಕಿ (Klipy, GIPHY) ಮತ್ತು ಅವುಗಳನ್ನು ಕೀಬೋರ್ಡ್‌ನಿಂದ ಕಳುಹಿಸಿ</string>
     <string name="fonts_tool_grammar_desc">ನೀವು ಬರೆಯುವ ಪಠ್ಯದಲ್ಲಿನ ವ್ಯಾಕರಣದ ಸಮಸ್ಯೆಗಳನ್ನು ಪರಿಶೀಲಿಸಿ. ಹಾರ್ಪರ್ ಇದನ್ನು ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿ ಮಾಡುತ್ತದೆ</string>
     <string name="fonts_tool_grammar_title">ವ್ಯಾಕರಣ ಪರಿಶೀಲನೆ</string>
     <string name="fonts_tool_handwriting_desc">ಬೆರಳು ಅಥವಾ S ಪೆನ್ ಬಳಸಿ ಕೈಯಿಂದ ಪದಗಳನ್ನು ಬರೆಯಿರಿ. ನಿಮ್ಮ ಸಾಧನವು ಗುರುತಿಸುವಿಕೆಯನ್ನು ಮಾಡುತ್ತದೆ</string>
@@ -3401,7 +3386,6 @@
     <string name="hardware_sound_stream_notification">ಅಧಿಸೂಚನೆ ಧ್ವನಿ ಪ್ರಮಾಣ</string>
     <string name="hardware_sound_stream_subtitle">ಫೋನ್‌ನ ಯಾವ ವಾಲ್ಯೂಮ್ ಸ್ಲೈಡರ್ ಕೀ ಧ್ವನಿಗಳು ಎಷ್ಟು ಜೋರಾಗಿರಬೇಕು ಎಂಬುದನ್ನು ಹೊಂದಿಸುತ್ತದೆ</string>
     <string name="hardware_sound_stream_system">ಸಿಸ್ಟಮ್ (ಸ್ಪರ್ಶ ಶಬ್ದಗಳು)</string>
-    <string name="hardware_sound_stream_title">̡̠̥̦̠̠̠̀́̈̀́̀́̕̕</string>
     <string name="hardware_sound_style_chime_label">ಚೈಮ್</string>
     <string name="hardware_sound_style_click_label">ಕ್ಲಿಕ್</string>
     <string name="hardware_sound_style_info">ಕ್ಲಿಕ್ ಮತ್ತು ಸ್ಟ್ಯಾಂಡರ್ಡ್ ನಿಮ್ಮ ಸಾಧನದ ಸಿಸ್ಟಮ್ ಸೌಂಡ್ ಪ್ಯಾಕ್‌ನಿಂದ ಬರುತ್ತವೆ. ಅವು ಸ್ಟಾಕ್ ಕೀಬೋರ್ಡ್‌ಗೆ ಹೊಂದಿಕೆಯಾಗುತ್ತವೆ. ಕ್ಲಿಕ್ ಎಂಬುದು ಕ್ಲಾಸಿಕ್ ಕೀ ಟಿಕ್ ಆಗಿದೆ. ಸ್ಟ್ಯಾಂಡರ್ಡ್ ಎಂಬುದು ಆಂಡ್ರಾಯ್ಡ್ ಓಪನ್ ಸೋರ್ಸ್ ಪ್ರಾಜೆಕ್ಟ್‌ನ ಮೃದುವಾದ ಕೀ ಪ್ರೆಸ್ ಆಗಿದೆ. ಪಾಪ್, ಥಾಕ್ ಮತ್ತು ಚೈಮ್ WMKeyboard ನ ಶಬ್ದಗಳಾಗಿವೆ. ಪಾಪ್ ಒಂದು ಮೃದುವಾದ ಬಬಲ್ ಪಾಪ್ ಆಗಿದೆ. ಥಾಕ್ ಒಂದು ಆಳವಾದ ಮೆಕ್ಯಾನಿಕಲ್ ಶಬ್ದವಾಗಿದೆ. ಚೈಮ್ ಒಂದು ಸಣ್ಣ ಗಂಟೆಯಾಗಿದೆ. ಈ ಮೂರು ಶಬ್ದಗಳು ಪ್ರತಿ ಸಾಧನದಲ್ಲಿ ಒಂದೇ ಆಗಿರುತ್ತವೆ. ಕಸ್ಟಮ್ ಒಂದು ಸೌಂಡ್ ಫೈಲ್ ಅನ್ನು ಪ್ಲೇ ಮಾಡುತ್ತದೆ. ಆಡ್-ಆನ್‌ಗಳಿಂದ ನೀವು ಸ್ಥಾಪಿಸಿದ ಶಬ್ದಗಳನ್ನು ನೋಡಲು ಮತ್ತು ನಿಮ್ಮ ಸ್ವಂತ MP3 ಫೈಲ್ ಅನ್ನು ಆಮದು ಮಾಡಲು ಕಸ್ಟಮ್ ಆಯ್ಕೆಮಾಡಿ.</string>
@@ -4026,13 +4010,8 @@
         <item quantity="one">ಆ್ಯಪ್ %1$s ಅನ್ನು %2$d ಸ್ಟಿಕ್ಕರ್‌ನೊಂದಿಗೆ ಆಮದು ಮಾಡಿಕೊಂಡಿದೆ.</item>
         <item quantity="other">ಆ್ಯಪ್ %1$s ಅನ್ನು %2$d ಸ್ಟಿಕ್ಕರ್‌ಗಳೊಂದಿಗೆ ಆಮದು ಮಾಡಿಕೊಂಡಿದೆ.</item>
     </plurals>
-    <string name="import_stickers_empty_subtitle">ನಿಮ್ಮ ಫೋಟೋಗಳಿಂದ ಸ್ಟಿಕ್ಕರ್‌ಗಳನ್ನು ಸೇರಿಸಿ, ಅಥವಾ ಕೀಬೋರ್ಡ್‌ನಲ್ಲಿರುವ Klipy ಅಥವಾ GIPHY ಸ್ಟಿಕ್ಕರ್ ಅನ್ನು ಒತ್ತಿ ಹಿಡಿದುಕೊಳ್ಳಿ</string>
     <string name="import_stickers_empty_title">ಈ ಪ್ಯಾಕ್‌ನಲ್ಲಿ ಯಾವುದೇ ಸ್ಟಿಕ್ಕರ್‌ಗಳಿಲ್ಲ</string>
     <string name="import_stickers_move_selected">ಆಯ್ಕೆಮಾಡಿದ ಸ್ಟಿಕ್ಕರ್‌ಗಳನ್ನು ಮತ್ತೊಂದು ಪ್ಯಾಕ್‌ಗೆmoveTo ಮಾಡಿ</string>
-    <plurals name="import_stickers_move_title">
-        <item quantity="one">%1$d ಸ್ಟಿಕ್ಕರ್ ಅನ್ನು ಇದಕ್ಕೆ منتقل ಮಾಡಿ</item>
-        <item quantity="other">%1$d ಸ್ಟಿಕ್ಕರ್‌ಗಳನ್ನು ಇದಕ್ಕೆ منتقل ಮಾಡಿ</item>
-    </plurals>
     <string name="import_stickers_none_added">ಆ್ಯಪ್ ಏನನ್ನೂ ಸೇರಿಸಿಲ್ಲ.</string>
     <string name="import_stickers_none_read">ಆ ಪ್ಯಾಕ್‌ನಲ್ಲಿರುವ ಯಾವುದೇ ಸ್ಟಿಕ್ಕರ್ ಅನ್ನು ಅಪ್ಲಿಕೇಶನ್‌ಗೆ ಓದಲು ಸಾಧ್ಯವಿಲ್ಲ.</string>
     <string name="import_stickers_pick_caption">ನಿಮಗೆ ಬೇಡದ ಸ್ಟಿಕ್ಕರ್‌ಗಳನ್ನು ಅನ್‌ಟಿಕ್ ಮಾಡಿ. ಆ್ಯಪ್ ಟಿಕ್ ಮಾಡಿದ ಸ್ಟಿಕ್ಕರ್‌ಗಳನ್ನು ಮಾತ್ರ ಪರಿವರ್ತಿಸುತ್ತದೆ, ಆದ್ದರಿಂದ ಅನಿಮೇಟೆಡ್ ಸ್ಟಿಕ್ಕರ್‌ಗಳನ್ನು ಹೊರಗಿಟ್ಟರೆ ಆಮದು ವೇಗವಾಗಿ ನಡೆಯುತ್ತದೆ.</string>
@@ -4156,7 +4135,6 @@
     <string name="invite_pretix_currency_title">̡̠̥̦̠̠̠̀́̈̀́̀́̕̕</string>
     <string name="invite_pretix_organizer_hint">pretix.eu/&lt;organizer&gt;/ ನಲ್ಲಿರುವಂತೆ ಸಂಘಟಕರ ಕಿರು ಹೆಸರು</string>
     <string name="invite_pretix_organizer_title">ಸಂಘಟಕ</string>
-    <string name="invite_pretix_token_hint">ΓΓΓ</string>
     <string name="invite_pretix_token_title">API ಟೋಕನ್</string>
     <string name="invite_pretix_url_hint">pretix.eu, ಅಥವಾ ನಿಮ್ಮ ಸ್ವಂತ ಸರ್ವರ್ ವಿಳಾಸ</string>
     <string name="invite_pretix_url_title">ಪ್ರೆಟಿಕ್ಸ್ ಸರ್ವರ್</string>
@@ -4541,7 +4519,7 @@
     <string name="keypress_top_row_holds_none_desc">ಯಾವುದೇ ಅಂಕಿಗಳಿಲ್ಲ, ಆದ್ದರಿಂದ ಕೀಗಳು ಅವುಗಳ ಉಚ್ಚಾರಣಾ ಚಿಹ್ನೆಗಳೊಂದಿಗೆ ತೆರೆಯುತ್ತವೆ</string>
     <string name="keypress_top_row_holds_subtitle">q ನಿಂದ p ವರೆಗಿನ ಕೀಗಳನ್ನು ಒತ್ತಿ ಹಿಡಿದರೆ ಏನನ್ನು ಟೈಪ್ ಮಾಡುತ್ತದೆ</string>
     <string name="keypress_top_row_holds_symbols">ಚಿಹ್ನೆಗಳು</string>
-    <string name="keypress_top_row_holds_symbols_desc">ಅಂಕಿಗಳ ಬದಲಿಗೆ ! @ # $ % ^ &amp; * ( )</string>
+    <string name="keypress_top_row_holds_symbols_desc" formatted="false">ಅಂಕಿಗಳ ಬದಲಿಗೆ ! @ # $ % ^ &amp; * ( )</string>
     <string name="keypress_top_row_holds_title">ಮೇಲಿನ ಸಾಲನ್ನು ಒತ್ತಿ ಹಿಡಿಯಿರಿ</string>
     <string name="keypress_value_dp">%1$d dp</string>
     <string name="keypress_value_ms">%1$d ಮಿ.ಸೆ.</string>
@@ -4713,7 +4691,7 @@
     <string name="langemoji_emoji_insert_replace_desc">ಹುಟ್ಟುಹಬ್ಬ ಎಂದು ಟೈಪ್ ಮಾಡಿ, 🎂 ಒತ್ತಿರಿ, ಮತ್ತು ಕೇವಲ 🎂 ಉಳಿಯುತ್ತದೆ</string>
     <string name="langemoji_emoji_insert_replace_label">ಪದವನ್ನು ಬದಲಾಯಿಸಿ</string>
     <string name="langemoji_emoji_kaomoji_info">ಇದು ಎಮೋಜಿ ಪ್ಯಾನೆಲ್‌ನ ಟ್ಯಾಬ್‌ಗಳ ಕೊನೆಯಲ್ಲಿ ಕಾವೊಮೊಜಿ (Kaomoji) ಟ್ಯಾಬ್ ಮತ್ತು ಎಮೋಟಿಕಾನ್‌ಗಳ ಟ್ಯಾಬ್ ಅನ್ನು ಸೇರಿಸುತ್ತದೆ. ಕಾವೊಮೊಜಿಗಳು ಜಪಾನೀಸ್ ಶೈಲಿಯ ಮುಖಗಳಾಗಿವೆ, ಉದಾಹರಣೆಗೆ (╯°□°）╯︵ ┻━┻. ಎಮೋಟಿಕಾನ್‌ಗಳು ಪಾಶ್ಚಾತ್ಯ ASCII ಶೈಲಿಯವು, ಉದಾಹರಣೆಗೆ :-D ಮತ್ತು &lt;3. ಎರಡೂ ಟ್ಯಾಬ್‌ಗಳು ಅವುಗಳನ್ನು ಮನಸ್ಥಿತಿಯ ಆಧಾರದ ಮೇಲೆ ಗುಂಪು ಮಾಡುತ್ತವೆ. ನೀವು ಒಂದನ್ನು ಒತ್ತಿದರೆ, ಕೀಬೋರ್ಡ್ ಅದನ್ನು ಪ್ಲೇನ್ ಟೆಕ್ಸ್ಟ್ ಆಗಿ ಟೈಪ್ ಮಾಡುತ್ತದೆ. ಇದು ನಿಮ್ಮ ಎಮೋಜಿ ಇತಿಹಾಸಕ್ಕೆ ಹೋಗುವುದಿಲ್ಲ.</string>
-    <string name="langemoji_emoji_kaomoji_subtitle">ಎರಡು ಹೆಚ್ಚುವರಿ ಟ್ಯಾಬ್‌ಗಳು: ¯\_(ツ)_/¯ ಮತ್ತು :-)</string>
+    <string name="langemoji_emoji_kaomoji_subtitle">ಎರಡು ಹೆಚ್ಚುವರಿ ಟ್ಯಾಬ್‌ಗಳು: ¯\\_(ツ)_/¯ ಮತ್ತು :-)</string>
     <string name="langemoji_emoji_kaomoji_title">ಕಾವೊಮೊಜಿ ಮತ್ತು ಎಮೋಟಿಕಾನ್‌ಗಳು</string>
     <string name="langemoji_emoji_keywords_subtitle">ಮತ್ತೊಂದು ಭಾಷೆಯಲ್ಲಿ ಎಮೋಜಿಯನ್ನು ಹುಡುಕಲು ಕೀವರ್ಡ್‌ಗಳನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ ಅಥವಾ ಆಮದು ಮಾಡಿಕೊಳ್ಳಿ</string>
     <string name="langemoji_emoji_keywords_title">ಎಮೋಜಿ ಕೀವರ್ಡ್‌ಗಳು</string>
@@ -5112,7 +5090,6 @@
     <string name="languages_fancy_fonts_empty">ಇನ್ನೂ ನಿಮ್ಮ ಸ್ವಂತ ಯಾವುದೇ ಫಾಂಟ್‌ಗಳಿಲ್ಲ.</string>
     <string name="languages_fancy_fonts_full">50 ಫಾಂಟ್‌ಗಳಿಗೆ ಜಾಗವಿದೆ. ಮತ್ತೊಂದನ್ನು ಸೇರಿಸಲು ಒಂದನ್ನು ಅಳಿಸಿ.</string>
     <string name="languages_fancy_fonts_group">ನಿಮ್ಮ ಫಾಂಟ್‌ಗಳು</string>
-    <string name="languages_fancy_fonts_info">ಯಾವುದೇ ಅಕ್ಲೆರ್ಶೆನ್ನಿನಿಂದ ಒಂದು ಶಿಲಿಯನ್ನು ರ್ಯಿಸಿ: ವಿಶಿಷ್ಟ ತಲಶೆಸ್್ಟ್ ವೆಬ್ಸೈಟ್ಿನಿಂದ ಫಣ್ಠ್‌ನ ಅಸ್ರ್ಷ್ಗಳನ್ನು ಕಪ್ಯಿ ಮಾಡಿ ಮತ್ತು ಅವನ್ನು ಪೆಸ್ಟ್ ಮಾಡಿ.</string>
     <string name="languages_fancy_fonts_lower_hint">%1$d ರಲ್ಲಿ 26. a ನಿಂದ z, ಅಥವಾ a ನಿಂದ z, A ಯಿಂದ Z ಮತ್ತು 0 ಯಿಂದ 9 ಅನ್ನು ಒಮ್ಮೆಗೆ ಅಂಟಿಸಿ.</string>
     <string name="languages_fancy_fonts_lower_label">ಚಿಕ್ಕ ಅಕ್ಷರಗಳು, a ನಿಂದ z</string>
     <string name="languages_fancy_fonts_name_label">ಹೆಸರು</string>
@@ -5531,10 +5508,8 @@
     <string name="layout_board_corner_top_title">ಮೇಲಿನ ಮೂಲೆಗಳನ್ನು ದುಂಡಗಿನ ಆಕಾರಕ್ಕೆ ಬದಲಾಯಿಸಿ</string>
     <string name="layout_board_corners_subtitle">ಮೇಲಿನ ಎರಡು ಸೆಟ್ಟಿಂಗ್‌ಗಳು ದುಂಡಾಗಿಸುವ ಮೂಲೆಗಳು</string>
     <string name="layout_board_corners_title">ಯಾವ ಮೂಲೆಗಳು</string>
-    <string name="layout_board_inverse_corner_info">̡̠̥̦̠̠̠̀́̈̀́̀́̕̕</string>
     <string name="layout_board_inverse_corner_off">ಆಫ್</string>
     <string name="layout_board_inverse_corner_subtitle">ಅಪ್ಲಿಕೇಶನ್‌ನ ಕೆಳಭಾಗವನ್ನು ಕೀಬೋರ್ಡ್‌ಗೆ ವಕ್ರಗೊಳಿಸಿ</string>
-    <string name="layout_board_inverse_corner_title">̠̦̦̦</string>
     <string name="layout_bottom_padding_info">ಇಡೀ ಕೀಬೋರ್ಡ್ ಮೇಲಕ್ಕೆ ಚಲಿಸುತ್ತದೆ, ಕೆಳಗಿನ ಅಂಚು ಮತ್ತು ಗೆಸ್ಚರ್ ನ್ಯಾವಿಗೇಶನ್ ಬಾರ್‌ನಿಂದ ದೂರ ಸರಿಯುತ್ತದೆ. ಕೆಳಗಿನ ಸಾಲು ಪರದೆಯ ಅಂಚಿಗೆ ತುಂಬಾ ಹತ್ತಿರದಲ್ಲಿದ್ದರೆ ಅಥವಾ ನೀವು ತಪ್ಪಾಗಿ ಸಿಸ್ಟಮ್ ನ್ಯಾವಿಗೇಶನ್ ಅನ್ನು ಪ್ರಾರಂಭಿಸಿದರೆ, ಅದನ್ನು ಹೆಚ್ಚಿಸಿ.</string>
     <string name="layout_bottom_padding_subtitle">ಕೀಲಿಗಳ ಕೆಳಗೆ, ನ್ಯಾವಿಗೇಷನ್ ಬಾರ್‌ಗಿಂತ ಮೇಲೆ ಹೆಚ್ಚಿನ ಸ್ಥಳ</string>
     <string name="layout_bottom_padding_title">ಕೆಳಗಿನ ಪ್ಯಾಡಿಂಗ್</string>
@@ -5552,7 +5527,6 @@
     <string name="layout_bottom_row_preset_iphone_desc">\?123 · 🌐 · ಸ್ಪೇಸ್ · ಎಂಟರ್</string>
     <string name="layout_bottom_row_preset_minimal">ಕನಿಷ್ಠ</string>
     <string name="layout_bottom_row_preset_minimal_desc">\?123 · ಸ್ಪೇಸ್ · ಎಂಟರ್. ವಿರಾಮಚಿಹ್ನೆಯು ಚಿಹ್ನೆಗಳ ಪುಟದಲ್ಲಿದೆ</string>
-    <string name="layout_bottom_row_preset_subtitle">ΓΓΓ</string>
     <string name="layout_bottom_row_preset_title">ಕೆಳಗಿನ ಸಾಲು</string>
     <string name="layout_bottom_row_preset_with_emoji">ಇಮೋಜಿಯೊಂದಿಗೆ</string>
     <string name="layout_bottom_row_preset_with_emoji_desc">\?123 · ಇಮೋಜಿ · , · 🌐 · ಸ್ಪೇಸ್ · . · ಎಂಟರ್. 🌐 ಕೀಲಿಯು ಭಾಷೆಯ ಕೀಲಿಯಾಗಿಯೇ ಉಳಿಯುತ್ತದೆ</string>
@@ -5569,9 +5543,7 @@
     <string name="layout_custom_number_row_title">ಸಂಖ್ಯೆ ಸಾಲಿನ ಕೀಗಳು</string>
     <string name="layout_custom_row_builtin_subtitle">ಎಲ್ಲಾ ಲೇಔಟ್‌ಗಳಿಗೆ ಅಂತರ್ನಿರ್ಮಿತ ಸಾಲು</string>
     <string name="layout_custom_row_custom_subtitle">ನಿಮ್ಮ ಸ್ವಂತ ಸಾಲು, ತಮ್ಮದೇ ಆದ ಇಲ್ಲದ ಎಲ್ಲಾ ವಿನ್ಯಾಸಗಳಿಗೂ</string>
-    <string name="layout_custom_row_json_subtitle">レイアウトで使用される形式の、キーのリストとしての行</string>
     <string name="layout_custom_row_keys_title">ಕೀಗಳು</string>
-    <string name="layout_custom_row_reset">अंतर्निर्मित ಸಾಲನ್ನು ಬಳಸಿ</string>
     <string name="layout_custom_row_reset_subtitle">ಈ ಸಾಲಿನಿಂದ ನಿಮ್ಮ ಬದಲಾವಣೆಗಳನ್ನು ತೆಗೆದುಹಾಕಿ</string>
     <string name="layout_edge_centre_label">ಕೇಂದ್ರ</string>
     <string name="layout_edge_left_label">ಎಡ</string>
@@ -5665,7 +5637,7 @@
     <string name="layout_editor_action_switch_ime_title">ನಿರ್ದಿಷ್ಟ ಕೀಬೋರ್ಡ್‌ಗೆ ಬದಲಾಯಿಸಿ</string>
     <string name="layout_editor_action_switch_layout_detail">ನೀವು ಆನ್ ಮಾಡಿದ ಮುಂದಿನ ಲೇಔಟ್‌ಗೆ ಬದಲಾಯಿಸುತ್ತದೆ</string>
     <string name="layout_editor_action_switch_layout_title">ಲೇಔಟ್ ಬದಲಿಸಿ</string>
-    <string name="layout_editor_action_symbols_detail">\?123 ಮತ್ತು =\&lt; ಪುಟಗಳ ನಡುವೆ ಬದಲಾಯಿಸುತ್ತದೆ</string>
+    <string name="layout_editor_action_symbols_detail">\?123 ಮತ್ತು =\\&lt; ಪುಟಗಳ ನಡುವೆ ಬದಲಾಯಿಸುತ್ತದೆ</string>
     <string name="layout_editor_action_symbols_title">ಚಿಹ್ನೆಗಳ ಪುಟ</string>
     <string name="layout_editor_action_tab_detail">ನಿಜವಾದ ಟ್ಯಾಬ್ (Tab) ಕೀ ಪ್ರೆಸ್ ಅನ್ನು ಕಳುಹಿಸುತ್ತದೆ</string>
     <string name="layout_editor_action_tab_title">ಟ್ಯಾಬ್</string>
@@ -5746,7 +5718,6 @@
     <string name="layout_editor_composer_khipro_dark_desc">ಖಿಪ್ರೊ, ಆದರೆ ನೀವು ಅವುಗಳ ನಂತರ / ಒತ್ತಿದಾಗ ಮಾತ್ರ ಅಕ್ಷರಗಳು ಸೇರಿಕೊಳ್ಳುತ್ತವೆ</string>
     <string name="layout_editor_composer_khipro_desc">ಬಾಂಗ್ಲಾವನ್ನು ಚಿಕ್ಕ ಅಕ್ಷರಗಳಲ್ಲಿ ಟೈಪ್ ಮಾಡಿ, f ಮತ್ತು / ಅನ್ನು ಮಾರ್ಪಡಕಗಳಾಗಿ ಬಳಸಿ</string>
     <string name="layout_editor_composer_moakey">ಮೋಕಿ (모아키)</string>
-    <string name="layout_editor_composer_moakey_desc">Kariyan, pratiyondhu vyanjanavu adara swarakke eleyuvudu</string>
     <string name="layout_editor_composer_naratgeul">ನಾರಾಟ್‌ಗ್ಯುಲ್ (나랏글)</string>
     <string name="layout_editor_composer_naratgeul_desc">ಕೊರಿಯನ್, ㅐ ಮತ್ತು ㅔ ಅನ್ನು ㅏ ಅಥವಾ ㅓ ಎಂದು ಟೈಪ್ ಮಾಡಿ ನಂತರ ㅣ ಎಂದು ಟೈಪ್ ಮಾಡಲಾಗುತ್ತದೆ</string>
     <string name="layout_editor_composer_none">ಸರಳ ಕೀಗಳು</string>
@@ -6159,7 +6130,6 @@
     <string name="layout_editor_width_increase_desc">ಕೀಲಿಯನ್ನು ಅಗಲಗೊಳಿಸಿ</string>
     <string name="layout_editor_width_percent_label">ಸಾಲಿನ ಪಾಲು</string>
     <string name="layout_editor_your_layouts_title">ನಿಮ್ಮ ಲೇಔಟ್‌ಗಳು</string>
-    <string name="layout_extend_edge_keys_info">ಕೆಲವು ಸಾಲುಗಳು ಕೀಬೋರ್ಡ್‌ಗಿಂತ ಚಿಕ್ಕದಾಗಿರುತ್ತವೆ, ಉದಾಹರಣೆಗೆ QWERTY ಯ A ನಿಂದ L ಸಾಲು. ಅವುಗಳ ಎಡ ಮತ್ತು ಬಲ ತುದಿಗಳಲ್ಲಿ ಖಾಲಿ ಜಾಗವಿರುತ್ತದೆ. ಈ ಸೆಟ್ಟಿಂಗ್ ಆನ್ ಆಗಿದ್ದರೆ, ಆ ಜಾಗದಲ್ಲಿ ಟ್ಯಾಪ್ ಮಾಡುವುದರಿಂದ ಆ ಸಾಲಿನ ತುದಿಯಲ್ಲಿರುವ ಕೀ ಟೈಪ್ ಆಗುತ್ತದೆ, ಅಂದರೆ A ಯ ಎಡಭಾಗದಲ್ಲಿ ಟ್ಯಾಪ್ ಮಾಡಿದರೆ A ಟೈಪ್ ಆಗುತ್ತದೆ. ಕೀಗಳ ಗಾತ್ರ ಅಥವಾ ಸ್ಥಾನ ಬದಲಾಗುವುದಿಲ್ಲ. ನೀವು ಟ್ಯಾಪ್ ಮಾಡಬಹುದಾದ ಪ್ರದೇಶ ಮಾತ್ರ ದೊಡ್ಡದಾಗುತ್ತದೆ. ಈ ಸೆಟ್ಟಿಂಗ್ ಪೂರ್ವನಿಯೋಜಿತವಾಗಿ ಆನ್ ಆಗಿರುತ್ತದೆ.</string>
     <string name="layout_extend_edge_keys_subtitle">ಸಣ್ಣ ಸಾಲಿನ ಕೊನೆಯಲ್ಲಿರುವ ಖಾಲಿ ಜಾಗದಲ್ಲಿ ಟ್ಯಾಪ್ ಮಾಡುವುದು ಹತ್ತಿರದ ಕೀಯನ್ನು ಟೈಪ್ ಮಾಡುತ್ತದೆ</string>
     <string name="layout_extend_edge_keys_title">ಅಂಚಿನ ಕೀಲಿಗಳನ್ನು ಅಂತರಗಳಿಗೆ ವಿಸ್ತರಿಸಿ</string>
     <string name="layout_floating_handle_bottom_label">ಕೀಗಳ ಕೆಳಗೆ</string>
@@ -6244,15 +6214,14 @@
     <string name="layout_number_row_height_subtitle">ಅಕ್ಷರ ಕೀಲಿಗಳಿಂದ ಪ್ರತ್ಯೇಕವಾಗಿರುವ ಅಂಕಿಗಳ ಸಾಲಿನ ಎತ್ತರ</string>
     <string name="layout_number_row_height_title">ಸಂಖ್ಯೆಯ ಸಾಲಿನ ಎತ್ತರ</string>
     <string name="layout_number_row_hints_subtitle">ಅಂಕಿಯ ಕೀಲಿಗಳ ಮೂಲೆಗಳಲ್ಲಿರುವ ಸಣ್ಣ ಚಿಹ್ನೆಗಳು. ಆಫ್ ಆಯ್ಕೆಯು ಆ ಸಾಲಿನಲ್ಲಿ ಮಾತ್ರ ಅವುಗಳನ್ನು ಮರೆಮಾಚುತ್ತದೆ</string>
-    <string name="layout_number_row_hints_title">संख्या ಸಾಲಿನ ಸುಳಿವುಗಳು</string>
     <string name="layout_number_row_in_symbols_info">ನೀವು ಚಿಹ್ನೆಗಳ ಲೇಯರ್‌ಗೆ ಬದಲಾಯಿಸಿದಾಗ ಅಂಕಿಗಳ ಸಾಲು ಹಾಗೆಯೇ ಇರುತ್ತದೆ. ಇದು ಡೀಫಾಲ್ಟ್ ಆಗಿದೆ. ?123 ಲೇಯರ್‌ನಿಂದ ಸಂಖ್ಯೆಯ ಸಾಲನ್ನು ತೆಗೆದುಹಾಕಲು ಮತ್ತು ಅದನ್ನು ಅಕ್ಷರಗಳ ಮೇಲೆ ಮಾತ್ರ ಇರಿಸಲು ಇದನ್ನು ಆಫ್ ಮಾಡಿ. ಚಿಹ್ನೆಗಳ ಲೇಯರ್ ಈಗಾಗಲೇ ತನ್ನದೇ ಆದ ಮೇಲಿನ ಸಾಲನ್ನು ಹೊಂದಿದೆ. ಇದನ್ನು ಆಫ್ ಮಾಡಿದರೆ, ಚಿಹ್ನೆಗಳ ಲೇಯರ್‌ನಲ್ಲಿ ಕೀಬೋರ್ಡ್ ಒಂದು ಸಾಲು ಚಿಕ್ಕದಾಗುತ್ತದೆ.</string>
     <string name="layout_number_row_in_symbols_subtitle">\?123 ಚಿಹ್ನೆಗಳ ಲೇಯರ್‌ನಲ್ಲಿಯೂ ಸಹ ಅಂಕಿಗಳ ಸಾಲನ್ನು ಇರಿಸಿ</string>
     <string name="layout_number_row_in_symbols_title">ಚಿಹ್ನೆಗಳಲ್ಲಿ ಸಂಖ್ಯೆಯ ಸಾಲು</string>
     <string name="layout_number_row_info">ಕೀಬೋರ್ಡ್ ಅಕ್ಷರ ಕೀಲಿಗಳ ಮೇಲೆ 1 ರಿಂದ 0 ರವರೆಗಿನ ಅಂಕಿಗಳ ಸಾಲನ್ನು ಸೇರಿಸುತ್ತದೆ, ಆದ್ದರಿಂದ ನೀವು ಅಂಕಿಗಾಗಿ ಒತ್ತಿ ಹಿಡಿಯುವ ಅಗತ್ಯವಿಲ್ಲ. ಇದು ಆನ್ ಆಗಿರುವಾಗ ಮೇಲಿನ ಅಕ್ಷರದ ಸಾಲನ್ನು ಒತ್ತಿ ಹಿಡಿದರೆ ಸಿಗುವ ಅಂಕಿಗಳು ಲಭ್ಯವಿರುವುದಿಲ್ಲ. ಕೀಬೋರ್ಡ್ ಒಂದು ಸಾಲು ಎತ್ತರವಾಗುತ್ತದೆ.</string>
-    <string name="layout_number_row_on_keypad_info">ಸಂಖ್ಯೆ, ಫೋನ್, ದಿನಾಂಕ ಅಥವಾ ಸಮಯದ ಕ್ಷೇತ್ರವು ಕೀಪ್ಯಾಡ್ ಅನ್ನು ಪಡೆಯುತ್ತದೆ, ಇದು ಈಗಾಗಲೇ ಅಂಕೆಗಳೊಂದಿಗೆ ಪ್ರಾರಂಭವಾಗುತ್ತದೆ, ಆದ್ದರಿಂದ ಸಂಖ್ಯೆಯ ಸಾಲು ಚಿಹ್ನೆಗಳನ್ನು ಹೊಂದಿರುತ್ತದೆ: ಫೋನ್ ಕ್ಷೇತ್ರದಲ್ಲಿ + * # , ; ( ) - / . ಮತ್ತು ಇತರವುಗಳಲ್ಲಿ + - * / = ( ) % : . ಇದು ಡೀಫಾಲ್ಟ್ ಆಗಿದೆ. ಖಾಲಿ ಕೀಪ್ಯಾಡ್‌ನಲ್ಲಿ ಟೈಪ್ ಮಾಡಲು ಅದನ್ನು ಆಫ್ ಮಾಡಿ, ಒಂದು ಸಾಲು ಚಿಕ್ಕದಾಗಿರುತ್ತದೆ. ಅಕ್ಷರಗಳ ಮೇಲಿನ ಅಂಕೆಗಳ ಸಾಲು ಪರಿಣಾಮ ಬೀರುವುದಿಲ್ಲ.</string>
+    <string name="layout_number_row_on_keypad_info" formatted="false">ಸಂಖ್ಯೆ, ಫೋನ್, ದಿನಾಂಕ ಅಥವಾ ಸಮಯದ ಕ್ಷೇತ್ರವು ಕೀಪ್ಯಾಡ್ ಅನ್ನು ಪಡೆಯುತ್ತದೆ, ಇದು ಈಗಾಗಲೇ ಅಂಕೆಗಳೊಂದಿಗೆ ಪ್ರಾರಂಭವಾಗುತ್ತದೆ, ಆದ್ದರಿಂದ ಸಂಖ್ಯೆಯ ಸಾಲು ಚಿಹ್ನೆಗಳನ್ನು ಹೊಂದಿರುತ್ತದೆ: ಫೋನ್ ಕ್ಷೇತ್ರದಲ್ಲಿ + * # , ; ( ) - / . ಮತ್ತು ಇತರವುಗಳಲ್ಲಿ + - * / = ( ) % : . ಇದು ಡೀಫಾಲ್ಟ್ ಆಗಿದೆ. ಖಾಲಿ ಕೀಪ್ಯಾಡ್‌ನಲ್ಲಿ ಟೈಪ್ ಮಾಡಲು ಅದನ್ನು ಆಫ್ ಮಾಡಿ, ಒಂದು ಸಾಲು ಚಿಕ್ಕದಾಗಿರುತ್ತದೆ. ಅಕ್ಷರಗಳ ಮೇಲಿನ ಅಂಕೆಗಳ ಸಾಲು ಪರಿಣಾಮ ಬೀರುವುದಿಲ್ಲ.</string>
     <string name="layout_number_row_on_keypad_subtitle">ಸಂಖ್ಯೆ ಮತ್ತು ಫೋನ್ ಫೀಲ್ಡ್‌ಗಳಲ್ಲಿ ಕೀಪ್ಯಾಡ್‌ನ ಮೇಲಿನ ಸಾಲನ್ನು ಇರಿಸಿ</string>
     <string name="layout_number_row_on_keypad_title">ಸಂಖ್ಯೆಯ ಪ್ಯಾಡ್‌ಗಳಲ್ಲಿ ಚಿಹ್ನೆಗಳ ಸಾಲು</string>
-    <string name="layout_number_row_shift_symbols_info">ಅಕ್ಷರ ಲೇಔಟ್‌ನಲ್ಲಿ ನೀವು ಶಿಫ್ಟ್ ಒತ್ತಿ ಹಿಡಿದಾಗ, ಸಂಖ್ಯೆಯ ಸಾಲು ಅಂಕಿಗಳ ಬದಲಿಗೆ ಚಿಹ್ನೆಗಳ ಲೇಯರ್‌ನ ಪೂರ್ಣ ಸಾಲನ್ನು (= \ &lt; &gt; [ ] { } | ~) ತೋರಿಸುತ್ತದೆ. ನೀವು ಒಂದು ಶಿಫ್ಟ್‌ನೊಂದಿಗೆ ಆ ಚಿಹ್ನೆಗಳನ್ನು ತಲುಪುತ್ತೀರಿ ಮತ್ತು ನೀವು ಚಿಹ್ನೆಗಳ ಲೇಯರ್‌ಗೆ ಬದಲಾಯಿಸುವುದಿಲ್ಲ. ಎರಡನೇ ಚಿಹ್ನೆಗಳ ಲೇಯರ್‌ನಲ್ಲಿ, ಸಂಖ್ಯೆಯ ಸಾಲು ಈಗಾಗಲೇ ಹೆಚ್ಚಿನ ಬಾಣದ ಗುರುತು ಮತ್ತು ಹೋಲಿಕೆ ಚಿಹ್ನೆಗಳನ್ನು ತೋರಿಸುತ್ತದೆ.</string>
+    <string name="layout_number_row_shift_symbols_info">ಅಕ್ಷರ ಲೇಔಟ್‌ನಲ್ಲಿ ನೀವು ಶಿಫ್ಟ್ ಒತ್ತಿ ಹಿಡಿದಾಗ, ಸಂಖ್ಯೆಯ ಸಾಲು ಅಂಕಿಗಳ ಬದಲಿಗೆ ಚಿಹ್ನೆಗಳ ಲೇಯರ್‌ನ ಪೂರ್ಣ ಸಾಲನ್ನು (= \\ &lt; &gt; [ ] { } | ~) ತೋರಿಸುತ್ತದೆ. ನೀವು ಒಂದು ಶಿಫ್ಟ್‌ನೊಂದಿಗೆ ಆ ಚಿಹ್ನೆಗಳನ್ನು ತಲುಪುತ್ತೀರಿ ಮತ್ತು ನೀವು ಚಿಹ್ನೆಗಳ ಲೇಯರ್‌ಗೆ ಬದಲಾಯಿಸುವುದಿಲ್ಲ. ಎರಡನೇ ಚಿಹ್ನೆಗಳ ಲೇಯರ್‌ನಲ್ಲಿ, ಸಂಖ್ಯೆಯ ಸಾಲು ಈಗಾಗಲೇ ಹೆಚ್ಚಿನ ಬಾಣದ ಗುರುತು ಮತ್ತು ಹೋಲಿಕೆ ಚಿಹ್ನೆಗಳನ್ನು ತೋರಿಸುತ್ತದೆ.</string>
     <string name="layout_number_row_shift_symbols_subtitle">ಅಂಕೆಯ ಸಾಲನ್ನು ಚಿಹ್ನೆಗಳಿಗೆ ಬದಲಾಯಿಸಲು ಶಿಫ್ಟ್ ಅನ್ನು ಒತ್ತಿ ಹಿಡಿಯಿರಿ</string>
     <string name="layout_number_row_shift_symbols_title">ಶಿಫ್ಟ್‌ನಲ್ಲಿರುವ ಚಿಹ್ನೆಗಳು</string>
     <string name="layout_number_row_subtitle">ಅಕ್ಷರಗಳ ಮೇಲೆ ಅಂಕಿಗಳ ಸಾಲನ್ನು ತೋರಿಸಿ</string>
@@ -6320,7 +6289,6 @@
     <string name="layout_split_large_only_subtitle">ಪೋರ್ಟ್ರೇಟ್ ಫೋನ್‌ನಲ್ಲಿ ಪೂರ್ಣವಾಗಿ ಉಳಿಯಿರಿ, ಸ್ಥಳವಿದ್ದಾಗ ವಿಭಜಿಸಿ</string>
     <string name="layout_split_large_only_title">ಅಗಲವಾದ ಪರದೆಗಳಲ್ಲಿ ಮಾತ್ರ ವಿಭಜಿಸಿ</string>
     <string name="layout_split_see_through_info">ಇದು ಆನ್ ಆಗಿರುವಾಗ, ವಿಭಜಿತ ಕೀಬೋರ್ಡ್‌ನ ಎರಡು ಭಾಗಗಳ ನಡುವಿನ ಅಂತರವು ಕಾಣಿಸುತ್ತದೆ: ನೀವು ಅದರ ಹಿಂದೆ ಇರುವ ಅಪ್ಲಿಕೇಶನ್ ಅನ್ನು ನೋಡುತ್ತೀರಿ, ಮತ್ತು ಕೀಬೋರ್ಡ್‌ನ ಮೇಲಿರುವಂತೆ ಅಂತರದಲ್ಲಿ ಟ್ಯಾಪ್ ಮಾಡಿದರೆ ಅದು ಅಪ್ಲಿಕೇಶನ್‌ಗೆ ಹೋಗುತ್ತದೆ. ಸಲಹೆ ಪಟ್ಟಿ, ಉಪಕರಣ ಪಟ್ಟಿ ಮತ್ತು ಕೀಗಳ ಮೇಲಿನ ಇತರ ಸಾಲುಗಳು ಅಂತರದ ಸುತ್ತಲೂ ವಿಭಜಿಸಲ್ಪಡುತ್ತವೆ, ಆದ್ದರಿಂದ ಇದು ಕೀಬೋರ್ಡ್‌ನ ಮೇಲಿನಿಂದ ಕೆಳಕ್ಕೆ ಚಲಿಸುತ್ತದೆ. ತೆರೆದ ಪ್ಯಾನೆಲ್ ಇನ್ನೂ ಸಂಪೂರ್ಣ ಅಗಲವನ್ನು ತೆಗೆದುಕೊಳ್ಳುತ್ತದೆ. ಅಂತರದಾದ್ಯಂತ ಒಂದು ಕೀಯಾಗಿ ಇರಿಸಲಾದ ಸ್ಪೇಸ್‌ಬಾರ್ ಘನವಾಗಿರುತ್ತದೆ. ಇದು ಡಾಕ್ ಮಾಡಲಾದ ಕೀಬೋರ್ಡ್‌ಗೆ ಮಾತ್ರ ಕೆಲಸ ಮಾಡುತ್ತದೆ, ತೇಲುವ ಕೀಬೋರ್ಡ್‌ಗಲ್ಲ. ಈ ಸೆಟ್ಟಿಂಗ್ ಡೀಫಾಲ್ಟ್ ಆಗಿ ಆಫ್ ಆಗಿರುತ್ತದೆ.</string>
-    <string name="layout_split_see_through_subtitle">̡̠̥̦̠̠̠̀́̈̀́̀́̕̕</string>
     <string name="layout_split_see_through_title">ಕಾಣುವ ಅಂತರ</string>
     <string name="layout_split_spacebar_info">ಇದು ಆನ್ ಆಗಿರುವಾಗ, ಸ್ಪೇಸ್‌ಬಾರ್ ಅನ್ನು ಇತರ ಸಾಲುಗಳಂತೆ ಎರಡು ಭಾಗಗಳಾಗಿ ವಿಂಗಡಿಸಲಾಗುತ್ತದೆ ಮತ್ತು ಕೆಳಗಿನ ಸಾಲಿನ ಮಧ್ಯಭಾಗವು ಖಾಲಿಯಾಗಿರುತ್ತದೆ. ಇದು ಆಫ್ ಆಗಿರುವಾಗ, ಸ್ಪೇಸ್‌ಬಾರ್ ಒಂದು ಕೀಯಾಗಿ ಉಳಿಯುತ್ತದೆ ಮತ್ತು ಅಂತರವನ್ನು ತುಂಬುತ್ತದೆ, ಆದ್ದರಿಂದ ಎರಡೂ ಹೆಬ್ಬೆರಳುಗಳು ಅವು ಭೇಟಿಯಾಗುವ ಸ್ಥಳದಲ್ಲಿ ಅದನ್ನು ಒತ್ತಬಹುದು. ಕೆಳಗಿನ ಸಾಲಿನಲ್ಲಿರುವ ಇತರ ಕೀಲಿಗಳು ಅವುಗಳ ಅರ್ಧಭಾಗದಲ್ಲಿಯೇ ಉಳಿಯುತ್ತವೆ. ಈ ಸೆಟ್ಟಿಂಗ್ ಪೂರ್ವನಿಯೋಜಿತವಾಗಿ ಆನ್ ಆಗಿರುತ್ತದೆ.</string>
     <string name="layout_split_spacebar_subtitle">ಸ್ಪೇಸ್‌ಬಾರ್ ಅನ್ನು ಸಹ ವಿಭಜಿಸಿ, ಅಥವಾ ಅಂತರದಾದ್ಯಂತ ಅದನ್ನು ಒಂದೇ ಕೀಲಿಯಾಗಿ ಇರಿಸಿ</string>
@@ -6475,7 +6443,7 @@
     <string name="lookup_settings_recordings_title">ದಾಖಲಿಸಿದ ಉಚ್ಚಾರಣೆಗಳು</string>
     <string name="lookup_settings_selection_subtitle">ಆಯ್ಕೆಮಾಡಿದ ಪಠ್ಯಕ್ಕಾಗಿ ಇತರ ಅಪ್ಲಿಕೇಶನ್‌ಗಳ ಮೆನುವಿನಲ್ಲಿ ಲುಕಪ್ ತೋರಿಸುತ್ತದೆ</string>
     <string name="lookup_settings_selection_title">ಆಯ್ಕೆ ಮೆನುವಿನಲ್ಲಿ ಹುಡುಕಿ</string>
-    <string name="lookup_settings_site_custom_hint">https://example.com/search?q=%s ನಂತಹ ಪದವು ಹೋಗುವ %s ನೊಂದಿಗೆ ಅದರ ವಿಳಾಸ. \'ಇದರಲ್ಲಿ ತೆರೆಯಿರಿ\' ಮೆನುವಿನಲ್ಲಿ ಅದರ ಹೆಸರಿನೊಂದಿಗೆ ತೋರಿಸಲಾಗುತ್ತದೆ.</string>
+    <string name="lookup_settings_site_custom_hint" formatted="false">https://example.com/search?q=%s ನಂತಹ ಪದವು ಹೋಗುವ %s ನೊಂದಿಗೆ ಅದರ ವಿಳಾಸ. \'ಇದರಲ್ಲಿ ತೆರೆಯಿರಿ\' ಮೆನುವಿನಲ್ಲಿ ಅದರ ಹೆಸರಿನೊಂದಿಗೆ ತೋರಿಸಲಾಗುತ್ತದೆ.</string>
     <string name="lookup_settings_site_custom_title">ನಿಮ್ಮ ಸ್ವಂತ ವೆಬ್‌ಸೈಟ್</string>
     <string name="lookup_settings_site_subtitle">ಡಿಕ್ಷನರಿಯ \'ಓಪನ್ ಇನ್\' ಮೆನುವಿನಲ್ಲಿ %1$s ಅನ್ನು ನೀಡಿ</string>
     <string name="lookup_settings_style_title">ಟ್ಯಾಪ್ ಮಾಡಿದ ಪದಕ್ಕಾಗಿ ಕಾರ್ಡ್</string>
@@ -6686,7 +6654,6 @@
     <string name="modes_key_haptics_title">ಕೀ ಕಂಪನ</string>
     <string name="modes_key_height_title">ಕೀ ಎತ್ತರ</string>
     <string name="modes_key_preview_title">ಕೀ ಪೂರ್ವವೀಕ್ಷಣೆ</string>
-    <string name="modes_key_sound_info">Ee vidhanavu sakriyavagiruvaga kili-othuvadha shabda, jagathika suchevige yenidaru sare.</string>
     <string name="modes_key_sound_title">ಕೀ ಧ್ವನಿ</string>
     <string name="modes_key_swipes_title">ಕೀ ಸ್ವೈಪ್‌ಗಳು</string>
     <string name="modes_languages_subtitle">en ಅಥವಾ bn ನಂತಹ ಕೋಡ್ ಮೂಲಕ, ಈ ಮೋಡ್‌ನಲ್ಲಿ ನಿಮ್ಮ ಯಾವ ಭಾಷೆಗಳು ಎಣಿಕೆಗೊಳ್ಳುತ್ತವೆ</string>
@@ -6732,7 +6699,6 @@
     <string name="modes_priority_info">ಅನೇಕ ಮೋಡ್‌ಗಳು ಒಂದು ಕ್ಷೇತ್ರಕ್ಕೆ ಹೊಂದಿಕೆಯಾದಾಗ, ಅತ್ಯಧಿಕ ಆದ್ಯತೆಯು ಗೆಲ್ಲುತ್ತದೆ. ಸಮಾನವಾದವುಗಳಲ್ಲಿ, ಕ್ಷೇತ್ರ ಸುಳಿವುಗಳನ್ನು ಹೊಂದಿರುವ ಮೋಡ್ ಕ್ಷೇತ್ರ ಪ್ರಕಾರಗಳನ್ನು ಹೊಂದಿರುವ ಮೋಡ್ ಅನ್ನು ಮೀರಿಸುತ್ತದೆ, ಇದು ಅಪ್ಲಿಕೇಶನ್‌ಗಳನ್ನು ಮಾತ್ರ ಹೊಂದಿರುವ ಮೋಡ್ ಅನ್ನು ಮೀರಿಸುತ್ತದೆ, ತದನಂತರ ಪಟ್ಟಿಯಲ್ಲಿರುವ ಕ್ರಮವು ನಿರ್ಧರಿಸುತ್ತದೆ.</string>
     <string name="modes_priority_low">ಕಡಿಮೆ</string>
     <string name="modes_priority_normal">ಸಾಮಾನ್ಯ</string>
-    <string name="modes_priority_title">प्राथमिकता</string>
     <string name="modes_rearrange_group_title">ಪರಿಕರಗಳನ್ನು ಮರುಹೊಂದಿಸಿ</string>
     <string name="modes_reset_confirm_body">ಮೋಡ್ ಪಿನ್ ಮಾಡಲಾದ ಉಪಕರಣಗಳು, ಟೂಲ್‌ಬಾಕ್ಸ್ ಕ್ರಮ, ಚಿಹ್ನೆ ಸಾಲು, ಅಪ್ಲಿಕೇಶನ್‌ಗಳು ಮತ್ತು ಅದು ಬರುವ ಫೀಲ್ಡ್ ಪ್ರಕಾರಗಳಿಗೆ ಹಿಂತಿರುಗುತ್ತದೆ. ಅಪ್ಲಿಕೇಶನ್ ಮೋಡ್‌ಗೆ ನೀವು ಮಾಡಿದ ಬದಲಾವಣೆಗಳನ್ನು ಅಳಿಸುತ್ತದೆ.</string>
     <string name="modes_reset_confirm_title">%1$s ಅನ್ನು ಡೀಫಾಲ್ಟ್‌ಗೆ ಮರುಹೊಂದಿಸುವುದೇ?</string>
@@ -6778,7 +6744,6 @@
     <string name="modes_voice_languages_title">ಧ್ವನಿ ಟೈಪಿಂಗ್ ಭಾಷೆಗಳು</string>
     <string name="modes_word_chars_info">ಈ ಮೋಡ್‌ನಲ್ಲಿ ಪದದೊಳಗೆ ಇರುವ ಚಿಹ್ನೆಗಳನ್ನು ಅವುಗಳ ನಡುವೆ ಏನೂ ಇಲ್ಲದೆ ಟೈಪ್ ಮಾಡಿ. ಉದಾಹರಣೆಗೆ, %_ ಅನ್ನು ಟೈಪ್ ಮಾಡಿ ಇದರಿಂದ %output_var ನಂತಹ ಟಾಸ್ಕರ್ ವೇರಿಯೇಬಲ್ ಒಂದು ಪದವಾಗಿ ಉಳಿಯುತ್ತದೆ. ಈ ಚಿಹ್ನೆಗಳಲ್ಲಿ ಒಂದನ್ನು ಹೊಂದಿರುವ ಪದವು ನೀವು ಟೈಪ್ ಮಾಡಿದಂತೆ ಬರುತ್ತದೆ: ಅದಕ್ಕೆ ಯಾವುದೇ ಸಲಹೆಗಳಿಲ್ಲ ಮತ್ತು ಸ್ವಯಂಸರಿಪಡಿಸುವಿಕೆ ಅದನ್ನು ಬದಲಾಯಿಸುವುದಿಲ್ಲ. ಅಕ್ಷರಗಳು, ಅಂಕಿಗಳು ಮತ್ತು ಖಾಲಿ ಜಾಗಗಳನ್ನು ನಿರ್ಲಕ್ಷಿಸಲಾಗುತ್ತದೆ.</string>
     <string name="modes_word_chars_subtitle">ಯಾವುದೂ ಇಲ್ಲ. ಒಂದು ಪದವು ಪ್ರತಿ ಚಿಹ್ನೆಯಲ್ಲಿ ನಿಲ್ಲುತ್ತದೆ</string>
-    <string name="modes_word_chars_title">̡̠̥̦̠̠̠̀́̈̀́̀́̕̕</string>
     <string name="mozc_module_title">Mozc ಜಪಾನೀಸ್ ಎಂಜಿನ್</string>
     <string name="music_card_style_subtitle">ಚಿತ್ರವು ಮೊದಲು ಮಾಡುವ ಚಿತ್ರದ ಚಿಪ್. ಉಳಿದವು ಒಂದು ಟ್ಯಾಪ್ ದೂರದಲ್ಲಿವೆ.</string>
     <string name="music_card_style_title">ಚಿತ್ರದ ಶೈಲಿ</string>
@@ -7048,7 +7013,6 @@
     <string name="notes_add_action">ಹೊಸ ಟಿಪ್ಪಣಿ</string>
     <string name="notes_archive_action">ಆರ್ಕೈವ್</string>
     <string name="notes_assist_copied">ಕಾಪಿ ಮಾಡಲಾಗಿದೆ</string>
-    <string name="notes_assist_deck_action">̡̠̥̦̠̠̠̀́̈̀́̀́̕̕</string>
     <plurals name="notes_assist_deck_action_count">
         <item quantity="one">ಅಧ್ಯಯನ ನಿರ್ಮಿಸಿ (%d ಕಾರ್ಡ್)</item>
         <item quantity="other">ಅಧ್ಯಯನ ನಿರ್ಮಿಸಿ (%d ಕಾರ್ಡ್‌ಗಳು)</item>
@@ -7070,7 +7034,6 @@
     <string name="notes_assist_deck_open_action">ಶಬ್ದಕೋಶ ತೆರೆಯಿರಿ</string>
     <string name="notes_assist_deck_title">ಅಧ್ಯಯನ ಡೆಕ್</string>
     <string name="notes_assist_details_label">ಪ್ರಮುಖ ವಿವರಗಳು</string>
-    <string name="notes_assist_heading_action">̠̦̦̦</string>
     <string name="notes_assist_heading_busy">ಶೀರ್ಷಿಕೆಯ ಬಗ್ಗೆ ಯೋಚಿಸಲಾಗುತ್ತಿದೆ…</string>
     <string name="notes_assist_heading_dismiss_action">ಬೇಡ ಧನ್ಯವಾದಗಳು</string>
     <string name="notes_assist_heading_suggestion">ಶೀರ್ಷಿಕೆ: %1$s</string>
@@ -7325,7 +7288,6 @@
     <string name="offline_import_working_title">ಆಮದು ಮಾಡಲಾಗುತ್ತಿದೆ…</string>
     <string name="offline_import_xlit_ready">ಲಿಪ್ಯಂತರ ಮಾದರಿ ಸಿದ್ಧವಾಗಿದೆ</string>
     <string name="offline_import_xlit_subtitle">ಮಾದರಿಯ ಮೂರು ಫೈಲ್‌ಗಳನ್ನು ಮತ್ತೊಂದು ಸಾಧನದಿಂದ ಪಡೆಯಲಾಗಿದೆ</string>
-    <string name="offline_import_xlit_waiting">Lipyantharikarana madiri phailu sthaladallide; mathondu madiri eraadu phailugalannu kooda ayathisu</string>
     <string name="offline_import_yomichan_done">ನಿಘಂಟು %1$s, %2$s ನಮೂದುಗಳು, ನಿಘಂಟು ಸಾಧನ ಮತ್ತು ಹುಡುಕಾಟಕ್ಕಾಗಿ</string>
     <string name="offline_no_download_info">Ee offline nirmanavu idannu download madalagaladu.</string>
     <string name="oh_token_supporting">API ಟೋಕನ್ ನಿಮ್ಮ openHAB ಪ್ರೊಫೈಲ್‌ನಿಂದ ಬರುತ್ತದೆ (ಬಳಕೆದಾರ ಮೆನು, ಹೊಸ API ಟೋಕನ್ ರಚಿಸಿ). ನಿಮ್ಮ ಸರ್ವರ್ ನಿಮ್ಮ ನೆಟ್‌ವರ್ಕ್‌ನಲ್ಲಿರುವ ಸಾಧನಗಳನ್ನು ಟೋಕನ್ ಇಲ್ಲದೆ ಅನುಮತಿಸಿದರೆ ಅದನ್ನು ಖಾಲಿಯಾಗಿ ಬಿಡಿ.</string>
@@ -7481,7 +7443,6 @@
     <string name="panel_layout_row_title">ಪ್ಯಾನಲ್ ಲೇಔಟ್</string>
     <string name="panel_layout_value_custom">ನಿಮ್ಮ ಸ್ವಂತ</string>
     <string name="panel_layout_value_default">ಪ್ರಮಾಣಿತ</string>
-    <string name="panel_layouts_nav_subtitle">ΓΓΓ</string>
     <string name="panel_layouts_subtitle">ಎಮೋಜಿ, ಕ್ಲಿಪ್‌ಬೋರ್ಡ್ ಮತ್ತು ಪಠ್ಯ ಸಂಪಾದನೆ ಪ್ಯಾನಲ್‌ಗಳನ್ನು ಕೀ ಲೇಔಟ್‌ಗಳಂತೆ ಜೋಡಿಸಿ</string>
     <string name="panel_layouts_title">ಪ್ಯಾನಲ್ ಲೇಔಟ್‌ಗಳು</string>
     <string name="panel_name_clipboard">ಕ್ಲಿಪ್‌ಬೋರ್ಡ್ ಪ್ಯಾನಲ್</string>
@@ -7504,7 +7465,6 @@
     <string name="paperless_check_failed">ಸರ್ವರ್ ಅನ್ನು ತಲುಪಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ: %1$s</string>
     <string name="paperless_check_ok">ಸಂಪರ್ಕಿಸಲಾಗಿದೆ: %1$d ಟ್ಯಾಗ್‌ಗಳು, %2$d ಪ್ರತಿನಿಧಿಗಳು, %3$d ಡಾಕ್ಯುಮೆಂಟ್ ಪ್ರಕಾರಗಳು</string>
     <string name="paperless_check_refused">ಸರ್ವರ್ ಟೋಕನ್ ಅನ್ನು ತಿರಸ್ಕರಿಸಿದೆ (%1$d). ಟೋಕನ್ ಅನ್ನು ಪರಿಶೀಲಿಸಿ ಮತ್ತು ಅದರ ಬಳಕೆದಾರರು ದಾಖಲೆಗಳನ್ನು ಸೇರಿಸಬಹುದೇ ಎಂದು ಪರಿಶೀಲಿಸಿ.</string>
-    <string name="paperless_check_subtitle">̡̠̥̦̠̠̠̀́̈̀́̀́̕̕</string>
     <string name="paperless_check_title">ಸಂಪರ್ಕವನ್ನು ಪರಿಶೀಲಿಸಿ</string>
     <string name="paperless_correspondent_subtitle">ಪೇಪರ್‌ಲೆಸ್ ಅದನ್ನು ಕಂಡುಹಿಡಿಯದ ಹೊರತು, ಸ್ಕ್ಯಾನ್‌ಗಳು ಯಾರಿಂದ ಬಂದವು</string>
     <string name="paperless_correspondent_title">ಡೀಫಾಲ್ಟ್ ಪ್ರತಿನಿಧಿ</string>
@@ -8515,7 +8475,6 @@
     <string name="py_expected_less_nesting">ಕಡಿಮೆ ನೆಸ್ಟಿಂಗ್</string>
     <string name="py_expected_name">ಒಂದು ಹೆಸರು</string>
     <string name="py_expected_shorter_comparison">ಚಿಕ್ಕ ಹೋಲಿಕೆ</string>
-    <string name="py_expected_shorter_expression">ΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓΓ</string>
     <string name="py_expected_statement">ಒಂದು ಹೇಳಿಕೆ</string>
     <string name="qs_floating_button_label">ಫ್ಲೋಟಿಂಗ್ ಬಟನ್</string>
     <string name="qs_pin_keyboard_label">ಕೀಬೋರ್ಡ್ ಅನ್ನು ಪರದೆಯ ಮೇಲೆ ಇರಿಸಿ</string>
@@ -8530,7 +8489,6 @@
     <string name="resources_battery_group">ಬ್ಯಾಟರಿ</string>
     <string name="resources_battery_open">ಬ್ಯಾಟರಿ ಬಳಕೆಯನ್ನು ತೆರೆಯಿರಿ</string>
     <string name="resources_battery_share">ಫೋನ್ ಬಳಸಿದ್ದರಲ್ಲಿ %1$s</string>
-    <string name="resources_cache_app">ಅಪ್ಲಿಕೇಶನ್ 캐시</string>
     <string name="resources_cache_code">ಸಂಕಲನಗೊಂಡ ಕೋಡ್ ಕ್ಯಾಶ್</string>
     <string name="resources_cache_external">ಹಂಚಿದ ಶೇಖರಣಾ ಸಂಗ್ರಹ</string>
     <string name="resources_caches_group">ಕ್ಯಾಶ್‌ಗಳು</string>
@@ -8565,7 +8523,6 @@
     <string name="resources_model_imagegen">ಚಿತ್ರ ಜನರೇಟರ್</string>
     <string name="resources_model_llm">ಸ್ಥಳೀಯ ಭಾಷಾ ಮಾದರಿ</string>
     <string name="resources_model_ocr">ಪಠ್ಯ ಸ್ಕ್ಯಾನಿಂಗ್</string>
-    <string name="resources_model_punctuation">श्रुतलेखन ವಿರಾಮಚಿಹ್ನೆ</string>
     <string name="resources_model_read_aloud">ಜೋರಾಗಿ ಓದುವುದು</string>
     <string name="resources_model_size">%1$s ಕುರಿತು</string>
     <string name="resources_model_smart_turn">ಮಾತಿನ ಅಂತ್ಯದ ಪತ್ತೆ</string>
@@ -8586,7 +8543,6 @@
     <string name="resources_service_spell">ಕಾಗುಣಿತ ಪರಿಶೋಧಕ</string>
     <string name="resources_unload_action">ನಿರ್ಲೋಡ್ ಮಾಡಿ</string>
     <string name="resources_unload_all_action">ಎಲ್ಲವನ್ನೂ ಅನ್‌ಲೋಡ್ ಮಾಡಿ</string>
-    <string name="resources_unload_all_caption">ΕΙΔΙΑΓΙΙΙΔΙΙΙ</string>
     <plurals name="restore_batch_many">
         <item quantity="one">%1$d ಸೆಟ್ಟಿಂಗ್ ಬದಲಾಯಿಸಲಾಗಿದೆ, %2$s</item>
         <item quantity="other">%1$d ಸೆಟ್ಟಿಂಗ್‌ಗಳು ಬದಲಾಯಿಸಲ್ಪಟ್ಟಿವೆ, %2$s ಮತ್ತು ಹೆಚ್ಚಿನವು</item>
@@ -8985,7 +8941,6 @@
     <string name="search_kw_keypress_haptics_hardware">ವೈಬ್ರೇಶನ್ ಟಚ್ ಫೀಡ್‌ಬ್ಯಾಕ್ ಸಿಸ್ಟಮ್ ಸೈಲೆಂಟ್ ಕಸ್ಟಮ್ ಬೈಪಾಸ್</string>
     <string name="search_kw_keypress_long_press_delay">ಟೈಮ್‌ಔಟ್ ಅವಧಿ</string>
     <string name="search_kw_keypress_long_press_hints">ದ್ವಿತೀಯ ಲೇಬಲ್‌ಗಳ ಗುರುತುಗಳು</string>
-    <string name="search_kw_keypress_long_press_system">̡̠̥̦̠̠̠̀́̈̀́̀́̕̕</string>
     <string name="search_kw_keypress_multitap_timeout">ಮಲ್ಟಿಟಾಪ್ ಮಲ್ಟಿ ಟ್ಯಾಪ್ ಸೈಕಲ್ ಟೈಮ್‌ಔಟ್ ಚಿಯೋನ್‌ಜಿನ್ ಟಿ 9 ಕೀಪ್ಯಾಡ್ ಫೀಚರ್ ಫೋನ್</string>
     <string name="search_kw_keypress_native_letters">ಅಮ್ಲೌಟ್ ಅಕ್ಸೆಂಟ್ ಡಯಾಕ್ರಿಟಿಕ್ಸ್ ಆರ್ಡರ್ ಲಾಂಗ್ ಪ್ರೆಸ್ ನಂಬರ್ ಜರ್ಮನ್</string>
     <string name="search_kw_keypress_pop_text">ಅನಿಮೇಷನ್ ಫ್ಲೋಟ್ ರೈಸ್ ಫೇಡ್ ವರ್ಡ್ ಎಫೆಕ್ಟ್ anysoftkeyboard</string>
@@ -9111,7 +9066,6 @@
     <string name="search_kw_translate_models">ಆಫ್‌ಲೈನ್ ಅನುವಾದ ಮಾದರಿ ಡೌನ್‌ಲೋಡ್ ಅಳಿಸಿ ಸಂಗ್ರಹಣೆ ml ಕಿಟ್ ಗೂಗಲ್</string>
     <string name="search_kw_translate_nllb">ಆಫ್‌ಲೈನ್ ಅನುವಾದ ಮಾದರಿ ಡೌನ್‌ಲೋಡ್ ಡಿಲೀಟ್ ಸ್ಟೋರೇಜ್ nllb ಮೆಟಾ ಫೇಸ್‌ಬುಕ್ ctranslate2 200 ಭಾಷೆಗಳು ಸ್ವಾಹಿಲಿ ಅಮ್ಹಾರಿಕ್ ಯೊರುಬಾ ವಾಣಿಜ್ಯೇತರ</string>
     <string name="search_kw_translate_only_downloaded">ಆಫ್‌ಲೈನ್ ಮಾದರಿ ಪಿಕರ್ ಮೆನು ಭಾಷೆಯ ಪಟ್ಟಿಯ ಸಂಕ್ಷಿಪ್ತ ರೂಪವನ್ನು ಫಿಲ್ಟರ್ ಮಾಡುವುದನ್ನು ಮರೆಮಾಡಿ</string>
-    <string name="search_kw_translate_server">openai ಹೊಂದಾಣಿಕೆಯ ಸ್ವಯಂ-ಹೋಸ್ಟ್ ಮಾಡಿದ ಸ್ಥಳೀಯ llm ai ಮಾದರಿ ollama llama studio vllm localai ಚಾಟ್ ಪೂರ್ಣಗೊಳಿಸುವಿಕೆಗಳು</string>
     <string name="search_kw_typing">ಸ್ಪೆಲ್ ಚೆಕ್, ಸ್ವಯಂ ಪೂರ್ಣಗೊಳಿಸುವಿಕೆ, ಮುನ್ಸೂಚಕ ಪಠ್ಯ, ಗ್ಲೈಡ್, ಸ್ವೈಪ್ ಟೈಪಿಂಗ್, ಗೆಸ್ಚರ್‌ಗಳು, ಸಂಪರ್ಕಗಳು, ರದ್ದುಗೊಳಿಸಿ</string>
     <string name="search_kw_typing_auto_capitalize">ಆಟೋಕ್ಯಾಪ್ಸ್ ಆಟೋಕ್ಯಾಪಿಟಲೈಸ್ ಆಟೋಕ್ಯಾಪಿಟಲೈಸೇಶನ್</string>
     <string name="search_kw_typing_auto_close_brackets">ಆವರಣಗಳು, ಬ್ರೇಸ್‌ಗಳನ್ನು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಮುಚ್ಚುವುದು, ಆವರಣದ ಹೊಂದಾಣಿಕೆ ಪೂರ್ಣಗೊಂಡಿದೆ</string>
@@ -9174,7 +9128,6 @@
     <string name="search_kw_voice">ಡಿಕ್ಟೇಶನ್, ಭಾಷಣ, ಮಾತನಾಡು, ಮೈಕ್ರೊಫೋನ್, ಮೈಕ್, ಮಾತು, ಲಿಪ್ಯಂತರ, ಪಿಸುಮಾತು, ಆಫ್‌ಲೈನ್ ಭಾಷಣ</string>
     <string name="search_kw_voice_engine">ಆಫ್‌ಲೈನ್ ವಿಸ್ಪರ್ ಸಾಧನ ಮಾದರಿ</string>
     <string name="search_languages_subtitle">ನಿಮ್ಮ ಟೈಪಿಂಗ್ ಭಾಷೆಗಳನ್ನು ಸೇರಿಸಿ, ಅಳಿಸಿ ಮತ್ತು ಮರುಕ್ರಮಗೊಳಿಸಿ</string>
-    <string name="search_shortcuts_add_title">̠̦̦̦</string>
     <string name="search_shortcuts_edit_title">ಶಾರ್ಟ್‌ಕಟ್ ಬದಲಾಯಿಸಿ</string>
     <string name="search_shortcuts_group">ಹುಡುಕಾಟ ಶಾರ್ಟ್‌ಕಟ್‌ಗಳು</string>
     <string name="search_shortcuts_info">ಶಾರ್ಟ್‌ಕಟ್ ಅನ್ನು ಟೈಪ್ ಮಾಡಿ ಮತ್ತು ನಂತರ @gif happy birthday ನಂತಹ ಹುಡುಕಾಟವನ್ನು ಮಾಡಿ. ಸಲಹಾ ಪಟ್ಟಿಯಲ್ಲಿರುವ ಒಂದು ಚಿಪ್ ಹುಡುಕಾಟವನ್ನು ನೀಡುತ್ತದೆ, ಮತ್ತು ಅದರ ಮೇಲೆ ಟ್ಯಾಪ್ ಮಾಡುವುದರಿಂದ ಶಾರ್ಟ್‌ಕಟ್ ಅನ್ನು ಪಠ್ಯದಿಂದ ಹೊರತೆಗೆಯುತ್ತದೆ ಮತ್ತು ಆ ಪದಗಳಲ್ಲಿ ಉಪಕರಣವನ್ನು ತೆರೆಯುತ್ತದೆ. ಶಾರ್ಟ್‌ಕಟ್ ಪಠ್ಯದ ಆರಂಭದಲ್ಲಿ ಅಥವಾ ಸ್ಪೇಸ್ ನಂತರ ಮಾತ್ರ ಎಣಿಸಲ್ಪಡುತ್ತದೆ, ಆದ್ದರಿಂದ ಇಮೇಲ್ ವಿಳಾಸವು ಎಂದಿಗೂ ಒಂದಾಗಿ ಓದುವುದಿಲ್ಲ. ಅಕ್ಷರದಲ್ಲಿ ಕೊನೆಗೊಳ್ಳುವ ಶಾರ್ಟ್‌ಕಟ್‌ಗೆ ಪದಗಳ ಮೊದಲು ಸ್ಪೇಸ್ ಅಗತ್ಯವಿದೆ. ! ನಂತಹ ಚಿಹ್ನೆಯಲ್ಲಿ ಕೊನೆಗೊಳ್ಳುವ ಶಾರ್ಟ್‌ಕಟ್‌ಗೆ ಯಾವುದೇ ಸ್ಪೇಸ್ ಅಗತ್ಯವಿಲ್ಲ.</string>
@@ -9708,7 +9661,6 @@
     <string name="speech_voices_missing_languages">%1$s ಗಾಗಿ ಯಾವುದೇ ಆಫ್‌ಲೈನ್ ಧ್ವನಿ ಇಲ್ಲ. ಫೋನ್‌ನ ಸ್ವಂತ ಧ್ವನಿಯು ಅವುಗಳನ್ನು ಓದುತ್ತದೆ.</string>
     <string name="speech_voices_not_in_build">ಈ ಬಿಲ್ಡ್‌ನಲ್ಲಿ ONNX ರನ್‌ಟೈಮ್ ಇಲ್ಲ, ಆದ್ದರಿಂದ ಆಫ್‌ಲೈನ್ ಧ್ವನಿಗಳು ಲಭ್ಯವಿಲ್ಲ. ಫೋನ್‌ನ ಸ್ವಂತ ಧ್ವನಿಯು ಜೋರಾಗಿ ಓದುತ್ತದೆ.</string>
     <string name="speech_voices_offline_build_info">ಈ ಆಫ್‌ಲೈನ್ ಬಿಲ್ಡ್ ಧ್ವನಿಗಳನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಿಲ್ಲ. ಓದುವುದು ಬದಲಿಗೆ ಫೋನ್‌ನ ಟೆಕ್ಸ್ಟ್-ಟು-ಸ್ಪೀಚ್ ಧ್ವನಿಯನ್ನು ಬಳಸುತ್ತದೆ.</string>
-    <string name="spell_checker_name">WM ಕೀಬೋರ್ಡ್ (ಹಾರ್ಪರ್)</string>
     <string name="spell_module_title">Hunspell ಕಾಗುಣಿತ ಪರೀಕ್ಷಕ</string>
     <string name="st_sign_in_no_client">ಈ ಬಿಲ್ಡ್‌ನಲ್ಲಿ ಸ್ಮಾರ್ಟ್‌ಥಿಂಗ್ಸ್ ಸೈನ್-ಇನ್ ಇಲ್ಲ; ಬದಲಿಗೆ ವೈಯಕ್ತಿಕ ಪ್ರವೇಶ ಟೋಕನ್ ಅನ್ನು ಪೇಸ್ಟ್ ಮಾಡಿ.</string>
     <string name="st_sign_in_subtitle">ನಿಮ್ಮ ಬ್ರೌಸರ್ Samsung ನ ಲಾಗಿನ್ ಅನ್ನು ತೆರೆಯುತ್ತದೆ. SmartThings ಕೀಬೋರ್ಡ್‌ಗೆ ಒಂದು ಕೀಲಿಯನ್ನು ನೀಡುತ್ತದೆ, ಅದು ಸುಮಾರು ಒಂದು ತಿಂಗಳ ಬಳಕೆಯಿಲ್ಲದಿದ್ದರೆ ಸ್ವತಃ ನವೀಕರಿಸಿಕೊಳ್ಳುತ್ತದೆ.</string>
@@ -10557,7 +10509,6 @@
     <string name="theme_board_effect_kind_aurora_label">ಅರೋರಾ</string>
     <string name="theme_board_effect_kind_body">ಹಿಮ, ನಕ್ಷತ್ರಗಳು ಮತ್ತು ಅಲೆಗಳವರೆಗಿನ ಪರಿಣಾಮಗಳು ಎಲ್ಲಾ ಸಮಯದಲ್ಲೂ ಕೀಗಳ ಹಿಂದೆ ಚಲಿಸುತ್ತವೆ. ಪೇಂಟ್ ಸ್ಪ್ಲಾಶ್, ಇಂಕ್ ಬ್ಲಾಟ್ ಮತ್ತು ಅವುಗಳ ನಂತರದ ಪರಿಣಾಮಗಳು ನೀವು ಕೀಲಿಯನ್ನು ಒತ್ತಿದಾಗಲೆಲ್ಲಾ ಕೀಗಳ ಮೇಲೆ ಸಿಂಪಡಿಸುತ್ತವೆ ಮತ್ತು ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಹೋಗುತ್ತವೆ. ನೀವು ಬಣ್ಣವನ್ನು ಆಯ್ಕೆ ಮಾಡದಿದ್ದರೆ, ಪ್ರತಿ ಪ್ರೆಸ್‌ಗೆ ತನ್ನದೇ ಆದ ಬಣ್ಣ ಸಿಗುತ್ತದೆ.</string>
     <string name="theme_board_effect_kind_bokeh_label">ಬೊಕೆ</string>
-    <string name="theme_board_effect_kind_bubbles_label">" φυσαλίδες"</string>
     <string name="theme_board_effect_kind_code_rain_label">ಕೋಡ್ ಮಳೆ</string>
     <string name="theme_board_effect_kind_confetti_label">ಕಾನ್ಫೆಟ್ಟಿ</string>
     <string name="theme_board_effect_kind_contour_label">" ಬಾಹ್ಯರೇಖೆ ರೇಖೆಗಳು"</string>
@@ -10894,14 +10845,12 @@
     <string name="theme_key_override_effect_label">ಒತ್ತಡದ ಪರಿಣಾಮ</string>
     <string name="theme_key_override_glow_size_title">ಹೊಳಪಿನ ವ್ಯಾಪ್ತಿ</string>
     <string name="theme_key_override_glow_title">ಕಾಂತಿ</string>
-    <string name="theme_key_override_gradient_angle_title">̡̠̥̦̠̠̠̀́̈̀́̀́̕̕</string>
     <string name="theme_key_override_gradient_end_title">ಗ್ರೇಡಿಯಂಟ್ ಅಂತ್ಯ</string>
     <string name="theme_key_override_gradient_start_title">ಗ್ರೇಡಿಯಂಟ್ ಆರಂಭ</string>
     <string name="theme_key_override_gradient_title">ಗ್ರೇಡಿಯಂಟ್ ಮುಖ</string>
     <string name="theme_key_override_label_size_title">ಲೇಬಲ್ ಗಾತ್ರ</string>
     <string name="theme_key_override_letter_label">ಅಕ್ಷರ</string>
     <string name="theme_key_override_pick_action">ಕೀಬೋರ್ಡ್‌ನಲ್ಲಿ ಆಯ್ಕೆಮಾಡಿ</string>
-    <string name="theme_key_override_radius_title">̡̠̥̦̠̠̠̀́̈̀́̀́̕̕</string>
     <string name="theme_key_override_section_body">ಒಂದು ಕೀಗೆ ಅದರದೇ ಆದ ಬಣ್ಣಗಳನ್ನು ನೀಡಿ: ಅದರ ಮುಖ, ಅದರ ಲೇಬಲ್, ಅದರ ಗಡಿ ಮತ್ತು ಅದರ ಪಾಪ್‌ಅಪ್. ಅಕ್ಷರವು ಅದನ್ನು ಹೊಂದಿರುವ ಪ್ರತಿಯೊಂದು ಲೇಔಟ್‌ನಲ್ಲಿಯೂ ತನ್ನ ಶೈಲಿಯನ್ನು ಉಳಿಸಿಕೊಳ್ಳುತ್ತದೆ.</string>
     <string name="theme_key_override_section_title">ಸಿಂಗಲ್-ಕೀ ಶೈಲಿಗಳು</string>
     <string name="theme_key_override_shape_title">ಕೀಯ ಆಕಾರ</string>
@@ -10931,7 +10880,6 @@
     <string name="theme_letter_keys_title">ಅಕ್ಷರ ಕೀಲಿಗಳು</string>
     <string name="theme_lighting_color_mode_body">ಒತ್ತುವುದಕ್ಕೆ ಪ್ರತಿಕ್ರಿಯಿಸುವ ಮಾದರಿಯಲ್ಲಿ, ಪ್ರತಿ ಒತ್ತುವಿಕೆಗೂ ತನ್ನದೇ ಆದ ಬಣ್ಣವಿರುತ್ತದೆ. ಸ್ವತಃ ರನ್ ಆಗುವ ಮಾದರಿಯಲ್ಲಿ, ಪ್ರತಿ ಕೀಲಿಗೂ ತನ್ನದೇ ಆದ ಬಣ್ಣವಿರುತ್ತದೆ.</string>
     <string name="theme_lighting_color_mode_fixed_label">ಬೆಳಕಿನ ಬಣ್ಣ</string>
-    <string name="theme_lighting_color_mode_pastel_label">ΕΙΔΙΑΓΙΙΙΔΙΙΙ</string>
     <string name="theme_lighting_color_mode_random_label">ಪ್ರಕಾಶಮಾನವಾದ, ಪ್ರತಿ ಒತ್ತುವಿಕೆ</string>
     <string name="theme_lighting_color_mode_title">ಬಣ್ಣದ ಆಯ್ಕೆ</string>
     <string name="theme_lighting_color_title">ಬೆಳಕಿನ ಬಣ್ಣ</string>
@@ -10980,7 +10928,6 @@
     <string name="theme_material_edge_width_title">ಅಂಚಿನ ಅಗಲ</string>
     <string name="theme_material_gloss_title">ಹೊಳಪು</string>
     <string name="theme_material_inset_title">ಮೇಲಿನ ಮುಖದ ಇನ್ಸೆಟ್</string>
-    <string name="theme_material_iridescence_title">ឥន្ទធនូ</string>
     <string name="theme_material_kind_arcade_label">ಆರ್ಕೇಡ್ ಬಟನ್</string>
     <string name="theme_material_kind_candy_label">ಕ್ಯಾಂಡಿ</string>
     <string name="theme_material_kind_cap_label">ಕೀ ಕ್ಯಾಪ್</string>
@@ -11137,13 +11084,11 @@
     <string name="theme_rule_sheet_issue_attribute">%1$s: ಕೋಡ್, ಔಟ್‌ಪುಟ್, ಐಡಿ ಅಥವಾ ಕ್ಲಾಸ್ ನೊಂದಿಗೆ ಹೆಸರು ಕೀಗಳು.</string>
     <string name="theme_rule_sheet_issue_element">%1$s: ನಿಯಮದ ಶೀಟ್ ಸ್ಟೈಲ್‌ಗಳು ಕೀ, ಕೀ-ಹಿಂಟ್ ಮತ್ತು ಕೀ-ಪಾಪ್‌ಅಪ್ ಮಾತ್ರ.</string>
     <string name="theme_rule_sheet_issue_key">%1$s: ಇದು ಹೆಸರಿಸುವ ಕೆಲವು ಕೀಗಳು ಈ ಅಪ್ಲಿಕೇಶನ್‌ನಲ್ಲಿಲ್ಲ.</string>
-    <string name="theme_rule_sheet_issue_property">%1$s: %2$s ΓΓΓ</string>
     <string name="theme_rule_sheet_issue_state">%1$s: ಏಕೈಕ ಸ್ಥಿತಿಯು :ಪ್ರೆಸ್ಡ್ ಆಗಿದೆ.</string>
     <string name="theme_rule_sheet_issue_too_long">ಶೀಟ್ ತುಂಬಾ ಉದ್ದವಾಗಿದೆ. ಅಪ್ಲಿಕೇಶನ್ ಅದನ್ನು ಬಳಸುವುದಿಲ್ಲ.</string>
     <string name="theme_rule_sheet_issue_unreadable">ಪಠ್ಯವು ನಿಯಮ ಹಾಳೆಯಲ್ಲ. ನಿಯಮ ಹಾಳೆಯು ಒಂದು JSON ವಸ್ತುವಾಗಿದ್ದು, ಪ್ರತಿ ಗುಣಲಕ್ಷಣಗಳ ಗುಂಪಿನ ಮೊದಲು ಸೆಲೆಕ್ಟರ್ ಇರುತ್ತದೆ.</string>
     <string name="theme_rule_sheet_missing_message">ಈ ಥೀಮ್ ಇನ್ನು ಮುಂದೆ ನಿಮ್ಮ ಥೀಮ್‌ಗಳಲ್ಲಿ ಇಲ್ಲ.</string>
     <string name="theme_rule_sheet_subtitle_off">ನೀವು ಪಠ್ಯವಾಗಿ ಬರೆಯುವ ನಿಯಮಗಳೊಂದಿಗೆ ಏಕಕಾಲದಲ್ಲಿ ಅನೇಕ ಕೀಗಳನ್ನು ಶೈಲಿ ಮಾಡಿ</string>
-    <string name="theme_rule_sheet_subtitle_on">̡̠̥̦̠̠̠̀́̈̀́̀́̕̕</string>
     <string name="theme_rule_sheet_title">ನಿಯಮ ಹಾಳೆ</string>
     <string name="theme_script_font_add_body">ಮೇಲಿನ ಕೀ ಫಾಂಟ್ ಅನ್ನು ಲ್ಯಾಟಿನ್, ಸಿರಿಲಿಕ್ ಮತ್ತು ಗ್ರೀಕ್ ಭಾಷೆಗಳಿಗೆ ಬಳಸಲಾಗುತ್ತದೆ. ಥೀಮ್ ಒಂದನ್ನು ನೀಡದ ಹೊರತು ಇತರ ಸ್ಕ್ರಿಪ್ಟ್‌ಗಳು ತಮ್ಮದೇ ಆದ ಫಾಂಟ್ ಅನ್ನು ಇರಿಸಿಕೊಳ್ಳುತ್ತವೆ.</string>
     <string name="theme_script_font_add_title">ಲಿಪಿಗಾಗಿ ಫಾಂಟ್ ಸೇರಿಸಿ</string>
@@ -11677,7 +11622,6 @@
     <string name="toolai_strip_suggest_composing_timeout_title">ಪದದ ಮಧ್ಯದಲ್ಲಿ ಬಿಟ್ಟುಬಿಡಿ</string>
     <string name="toolai_strip_suggest_composing_title">ಪದವನ್ನು ಟೈಪ್ ಮಾಡುವಾಗ ಕೇಳಿ</string>
     <string name="toolai_strip_suggest_group_title">ಸಲಹೆಯ ಪಟ್ಟಿ</string>
-    <string name="toolai_strip_suggest_idle_title">Keluvumbe kathiri</string>
     <string name="toolai_strip_suggest_info">ಪಾಸ್‌ವರ್ಡ್ ಕ್ಷೇತ್ರದಲ್ಲಾಗಲಿ, ಸೂಚನೆಗಳನ್ನು ಆಫ್ ಮಾಡುವ ಕ್ಷೇತ್ರದಲ್ಲಾಗಲಿ ಅಥವಾ ಇನ್‌ಕೊಗ್ನಿಟೊದಲ್ಲಿಯಾಗಲಿ ಆಪ್ ಎಂದಿಗೂ ಕೇಳುವುದಿಲ್ಲ. ಒಂದು ಪದದ ನಂತರದ ಪ್ರತಿಯೊಂದು ವಿರಾಮವು ಒಂದು ವಿನಂತಿಯಾಗಿದೆ ಮತ್ತು ಹೊಸ ಕೀ ಒತ್ತುವಿಕೆಯು ಅದನ್ನು ರದ್ದುಗೊಳಿಸುತ್ತದೆ. ಸೂಚನೆಯನ್ನು ಸೇರಿಸಲು ಅದನ್ನು ಟ್ಯಾಪ್ ಮಾಡಿ. ನೀವು ಬೇರೆ ಕ್ಷೇತ್ರಕ್ಕೆ ಹೋಗುವವರೆಗೆ AI ಸೂಚನೆಗಳನ್ನು ಮರೆಮಾಡಲು ಅದನ್ನು ಒತ್ತಿ ಹಿಡಿಯಿರಿ.</string>
     <string name="toolai_strip_suggest_ms_value">%1$d ಮಿ.ಸೆ</string>
     <string name="toolai_strip_suggest_subtitle_cloud">ಪದಗಳ ಸಲಹೆಗಳ ಜೊತೆಗೆ, ನಿಮ್ಮ ಪಠ್ಯವನ್ನು ಹೇಗೆ ಮುಂದುವರಿಸಬೇಕೆಂದು ಸೂಚಿಸುತ್ತದೆ. ನೀವು ಪದದ ನಂತರ ವಿರಾಮಗೊಳಿಸಿದಾಗ, ಅಪ್ಲಿಕೇಶನ್ ಕರ್ಸರ್‌ನ ಮೊದಲು ಇರುವ ಕೊನೆಯ %1$s ಅಕ್ಷರಗಳನ್ನು ಆಯ್ಕೆಮಾಡಿದ ಪೂರೈಕೆದಾರರಿಗೆ ಕಳುಹಿಸುತ್ತದೆ.</string>
@@ -11800,7 +11744,6 @@
     <string name="tooldetail_calendar_second_title">ಎರಡನೇ ಕ್ಯಾಲೆಂಡರ್</string>
     <string name="tooldetail_calendar_weather_group">ಹವಾಮಾನ</string>
     <string name="tooldetail_calendar_weather_subtitle">ಪ್ರತಿ ಈವೆಂಟ್‌ನ ಸಮಯ ಮತ್ತು ಸ್ಥಳಕ್ಕಾಗಿ 16 ದಿನಗಳ ಮುಂಗಡ ಮುನ್ಸೂಚನೆ</string>
-    <string name="tooldetail_calendar_weather_title">घटनाಗಳ ಹವಾಮಾನ</string>
     <string name="tooldetail_camera_feedback_group">ಪ್ರತಿಕ್ರಿಯೆ</string>
     <string name="tooldetail_camera_front_subtitle">ಹಿಂದಿನ ಕ್ಯಾಮೆರಾದ ಬದಲಿಗೆ ಮುಂಭಾಗದ ಕ್ಯಾಮೆರಾದಲ್ಲಿ ಟೂಲ್ ಅನ್ನು ತೆರೆಯಿರಿ</string>
     <string name="tooldetail_camera_front_title">ಸೆಲ್ಫಿ ಕ್ಯಾಮೆರಾದೊಂದಿಗೆ ಪ್ರಾರಂಭಿಸಿ</string>
@@ -11816,7 +11759,6 @@
     <string name="tooldetail_camera_mirror_title">ಮಿರರ್ ಸೆಲ್ಫಿಗಳು</string>
     <string name="tooldetail_camera_mode_rail_subtitle">ವ್ಯೂಫೈಂಡರ್ ಪಕ್ಕದ ರೈಲಿನಲ್ಲಿ ಫೋಟೋ, QR ಕೋಡ್, ಪಠ್ಯ ಮತ್ತು ಡಾಕ್ಯುಮೆಂಟ್</string>
     <string name="tooldetail_camera_mode_rail_title">ಕ್ಯಾಮೆರಾದಲ್ಲಿ ಮೋಡ್‌ಗಳನ್ನು ಬದಲಾಯಿಸಿ</string>
-    <string name="tooldetail_camera_modes_group">ΓΓΓ</string>
     <string name="tooldetail_camera_modes_info">QR ಸ್ಕ್ಯಾನರ್, ಪಠ್ಯ ಸ್ಕ್ಯಾನರ್ ಮತ್ತು ಡಾಕ್ಯುಮೆಂಟ್ ಸ್ಕ್ಯಾನರ್ ಕ್ಯಾಮೆರಾದ ಮೋಡ್‌ಗಳಾಗಿ ಕಾರ್ಯನಿರ್ವಹಿಸುತ್ತವೆ. ಪ್ರತಿಯೊಂದರ ಬದಿಯಲ್ಲಿರುವ ರೈಲು ಫೋಟೋ, QR ಕೋಡ್, ಪಠ್ಯ ಮತ್ತು ಡಾಕ್ಯುಮೆಂಟ್ ನಡುವೆ ಬದಲಾಯಿಸುತ್ತದೆ, ಆದ್ದರಿಂದ ಟೂಲ್‌ಬಾರ್‌ನಲ್ಲಿರುವ ಒಂದು ಸಾಧನವು ಎಲ್ಲವನ್ನೂ ತಲುಪುತ್ತದೆ. ಪ್ರತ್ಯೇಕ ಸಾಧನಗಳು ಇನ್ನೂ ಕೆಲಸ ಮಾಡುತ್ತವೆ ಮತ್ತು ಪ್ರತಿಯೊಂದೂ ಕ್ಯಾಮೆರಾವನ್ನು ತನ್ನದೇ ಆದ ಮೋಡ್‌ನಲ್ಲಿ ತೆರೆಯುತ್ತದೆ.</string>
     <string name="tooldetail_camera_resolution_info">ದೊಡ್ಡ ಫೋಟೋಗಳು ಹೆಚ್ಚಿನ ವಿವರವನ್ನು ಹೊಂದಿರುತ್ತವೆ, ಇದು ಯಾರಾದರೂ ಓದಬೇಕಾದ ಡಾಕ್ಯುಮೆಂಟ್‌ನ ಚಿತ್ರಕ್ಕೆ ಮುಖ್ಯವಾಗಿದೆ. ಅವುಗಳನ್ನು ಸೆರೆಹಿಡಿಯಲು ಮತ್ತು ಕಳುಹಿಸಲು ಹೆಚ್ಚು ಸಮಯ ತೆಗೆದುಕೊಳ್ಳುತ್ತದೆ ಮತ್ತು ಹೆಚ್ಚಿನ ಡೇಟಾವನ್ನು ಬಳಸುತ್ತವೆ. ಕ್ಯಾಮೆರಾ ಅದರ ಸೆನ್ಸಾರ್ ನೀಡುವ ಹತ್ತಿರದ ಗಾತ್ರವನ್ನು ಆಯ್ಕೆ ಮಾಡುತ್ತದೆ.</string>
     <string name="tooldetail_camera_resolution_large_desc">ಪಠ್ಯದ ಪುಟವನ್ನು ಓದಲು ಸಾಕಷ್ಟು ವಿವರ</string>
@@ -11968,7 +11910,6 @@
     <string name="tooldetail_doc_scan_gallery_subtitle">ಸ್ಕ್ಯಾನ್ ಮಾಡಿದ ಪುಟಗಳನ್ನು Pictures/WM Keyboard ನಲ್ಲಿಯೂ ಇರಿಸಿ</string>
     <string name="tooldetail_doc_scan_gallery_title">ಗ್ಯಾಲರಿಗೆ ಉಳಿಸಿ</string>
     <string name="tooldetail_doc_scan_in_keyboard_subtitle">ಪಠ್ಯ ಸ್ಕ್ಯಾನರ್‌ನಂತೆ ಕೀಗಳ ಬದಲಿಗೆ ಅಂತರ್ನಿರ್ಮಿತ ಸ್ಕ್ಯಾನರ್ ತೆರೆಯುತ್ತದೆ. ಆಫ್: ಪೂರ್ಣ ಪರದೆ</string>
-    <string name="tooldetail_doc_scan_in_keyboard_title">̠̦̦̦</string>
     <string name="tooldetail_doc_scan_info">ಇದು ಗೂಗಲ್‌ನ ಡಾಕ್ಯುಮೆಂಟ್ ಸ್ಕ್ಯಾನರ್ ಅನ್ನು ತೆರೆಯುತ್ತದೆ, ಇದು ಗೂಗಲ್ ಪ್ಲೇ ಸೇವೆಗಳ ಭಾಗವಾಗಿದೆ, ಇದು ಎಡ್ಜ್ ಡಿಟೆಕ್ಷನ್, ಕ್ರಾಪ್ ಮತ್ತು ಶ್ಯಾಡೋ ಕ್ಲೀನಪ್ ಅನ್ನು ಹೊಂದಿದೆ. ಸ್ಕ್ಯಾನ್ ಮಾಡಿದ ಪುಟಗಳು ಚಿತ್ರಗಳಾಗಿ ಹಿಂತಿರುಗುತ್ತವೆ. ಕೀಬೋರ್ಡ್ ಮತ್ತೆ ತೆರೆದಾಗ ಅದು ಕ್ಯಾಮೆರಾ ಫೋಟೋದಂತೆ ಚಾಟ್‌ನಲ್ಲಿ ಅವುಗಳನ್ನು ಇರಿಸುತ್ತದೆ. ಪ್ರಕ್ರಿಯೆಯು ನಿಮ್ಮ ಸಾಧನದಲ್ಲಿ ನಡೆಯುತ್ತದೆ.</string>
     <string name="tooldetail_doc_scan_module_installing_info">ಬಿಲ್ಟ್-ಇನ್ ಸ್ಕ್ಯಾನರ್ ಡೌನ್‌ಲೋಡ್ ಆಗುತ್ತಿದೆ…</string>
     <string name="tooldetail_doc_scan_module_installing_sized_info">ಇನ್-ಬಿಲ್ಟ್ ಸ್ಕ್ಯಾನರ್ ಡೌನ್‌ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ: %2$s ರಲ್ಲಿ %1$s</string>
@@ -12109,7 +12050,6 @@
     <string name="tooldetail_image_search_moved_title">ಸೆಟ್ಟಿಂಗ್‌ಗಳು ವೆಬ್ ಹುಡುಕಾಟದಲ್ಲಿವೆ</string>
     <string name="tooldetail_incognito_auto_nav_subtitle">ಪ್ರೈವಸಿ ಅಡಿಯಲ್ಲಿ ಹೊಂದಿಸಲಾಗಿದೆ</string>
     <string name="tooldetail_incognito_auto_nav_title">ಸ್ವಯಂಚಾಲಿತ ಇನ್‌ಕಾಗ್ನಿಟೊ</string>
-    <string name="tooldetail_incognito_badge_subtitle">̡̠̥̦̠̠̠̀́̈̀́̀́̕̕</string>
     <string name="tooldetail_incognito_badge_title">ಟೂಲ್‌ಬಾರ್‌ನಲ್ಲಿ ಬ್ಯಾಡ್ಜ್</string>
     <string name="tooldetail_incognito_clipboard_subtitle">ನಕಲುಗಳು ಕ್ಲಿಪ್‌ಬೋರ್ಡ್ ಟೂಲ್‌ನ ಇತಿಹಾಸಕ್ಕೆ ಹೋಗುವುದಿಲ್ಲ</string>
     <string name="tooldetail_incognito_clipboard_title">ಕ್ಲಿಪ್‌ಬೋರ್ಡ್ ಸೆರೆಹಿಡಿಯುವಿಕೆಯನ್ನು ವಿರಾಮಗೊಳಿಸಿ</string>
@@ -12326,7 +12266,6 @@
     <string name="tooldetail_notes_assist_model_title">ಡೌನ್‌ಲೋಡ್ ಮಾಡಿಕೊಳ್ಳಬಹುದಾದ ಆನ್-ಡೀವ್ಸ್ ಮಾಡೆಲ್</string>
     <string name="tooldetail_notes_assist_needs_model">ಆನ್-ಡೀವೈಸ್ AI ಮಾದರಿಯ ಅಗತ್ಯವಿದೆ</string>
     <string name="tooldetail_notes_assist_related_info">ಎರಡು ಟಿಪ್ಪಣಿಗಳು ಅಸಾಮಾನ್ಯ ಪದಗಳನ್ನು, ಅಥವಾ ಒಂದೇ ಫೋನ್ ಸಂಖ್ಯೆ, ವಿಳಾಸ ಅಥವಾ ಲಿಂಕ್ ಅನ್ನು ಹಂಚಿಕೊಂಡಾಗ ಅವು ಸಂಬಂಧಿಸಿರುತ್ತವೆ. ಅರ್ಥದ ಮೂಲಕ ಹುಡುಕಾಟ ಆನ್ ಆಗಿರುವಾಗ (AI › ಅರ್ಥದ ಮೂಲಕ ಹುಡುಕು), ಬೇರೆ ಬೇರೆ ಪದಗಳಲ್ಲಿರುವ ಒಂದೇ ವಿಷಯದ ಕುರಿತಾದ ಟಿಪ್ಪಣಿಗಳು ಸಹ ಕಂಡುಬರುತ್ತವೆ.</string>
-    <string name="tooldetail_notes_assist_related_subtitle">ΓΓΓ</string>
     <string name="tooldetail_notes_assist_related_title">ಸಂಬಂಧಿತ ಟಿಪ್ಪಣಿಗಳು ಮತ್ತು ಕ್ಲಿಪ್‌ಗಳು</string>
     <string name="tooldetail_notes_assist_reminders_subtitle">ಟಿಪ್ಪಣಿಗಳು ಮತ್ತು ಪಿನ್ ಮಾಡಿದ ಕ್ಲಿಪ್‌ಗಳಲ್ಲಿ ಗಡುವುಗಳು ಮತ್ತು ಜನ್ಮದಿನಗಳಿಗಾಗಿ \"ನನಗೆ ನೆನಪಿಸು\"</string>
     <string name="tooldetail_notes_assist_reminders_title">ಜ್ಞಾಪನೆಗಳು</string>
@@ -12357,7 +12296,6 @@
     <string name="tooldetail_notes_open_title">ನಿಮ್ಮ ಟಿಪ್ಪಣಿಗಳು</string>
     <string name="tooldetail_notes_panel_layout_shelf_label">ಶೆಲ್ಫ್: ಪಿನ್ ಮಾಡಿದ ಟಿಪ್ಪಣಿಗಳು ಅಗಲವಾದ ಕಾರ್ಡ್‌ಗಳಂತೆ, ಉಳಿದವುಗಳು ಗ್ರಿಡ್‌ನಲ್ಲಿ</string>
     <string name="tooldetail_notes_panel_layout_subtitle">ಕೀಬೋರ್ಡ್‌ನಲ್ಲಿ ನೋಟ್ಸ್‌ಗಳ ಪಟ್ಟಿಯನ್ನು ಹೇಗೆ ಜೋಡಿಸಲಾಗಿದೆ</string>
-    <string name="tooldetail_notes_panel_layout_timeline_label">Samayareke: pratiyondhu guruthanige ondu sari, dinameli gumpu madalagide</string>
     <string name="tooldetail_notes_panel_layout_title">ಕೀಬೋರ್ಡ್ ಪ್ಯಾನಲ್ ಲೇಔಟ್</string>
     <string name="tooldetail_notes_panel_start_last_label">ನೀವು ಕೊನೆಯದಾಗಿ ಎಡಿಟ್ ಮಾಡಿದ ಟಿಪ್ಪಣಿ</string>
     <string name="tooldetail_notes_panel_start_list_label">ಟಿಪ್ಪಣಿಗಳ ಪಟ್ಟಿ</string>
@@ -12480,7 +12418,6 @@
     <string name="tooldetail_power_drop_trail_subtitle">ಸ್ವೈಪ್ ಮಾಡಿದ ಪದದ ಹಿಂದೆ ಜಾಡನ್ನು ಎಳೆಯುವುದನ್ನು ನಿಲ್ಲಿಸಿ</string>
     <string name="tooldetail_power_drop_trail_title">ಗ್ಲೈಡ್ ಟ್ರೈಲ್</string>
     <string name="tooldetail_power_drop_warm_models_info">ಕೀಬೋರ್ಡ್ ಅನ್ನು ಸ್ವಲ್ಪ ಸಮಯದವರೆಗೆ ಮರೆಮಾಡಿದ ನಂತರ, ಅದು ಲೋಡ್ ಮಾಡಿದ ಮಾದರಿಗಳನ್ನು ಅನ್‌ಲೋಡ್ ಮಾಡುತ್ತದೆ: ಭಾಷಾ ಮಾದರಿ, ಧ್ವನಿ ಟೈಪಿಂಗ್, ಅನುವಾದಕ, ಪಠ್ಯ ಸ್ಕ್ಯಾನಿಂಗ್ ಮತ್ತು ಉಳಿದವು. ಇದು ಕಾಯುವಿಕೆಯನ್ನು ಕಡಿಮೆ ಮಾಡುತ್ತದೆ. ಲೋಡ್ ಮಾಡಲಾದ ಮಾದರಿಯು ಬ್ಯಾಟರಿಗಿಂತ ಮೆಮೊರಿಯನ್ನು ಹೆಚ್ಚು ಬಳಸುತ್ತದೆ, ಮತ್ತು ಮುಂದಿನ ಕ್ಷೇತ್ರಕ್ಕಾಗಿ ಅದನ್ನು ಮತ್ತೆ ಲೋಡ್ ಮಾಡುವುದು ಬ್ಯಾಟರಿಯನ್ನು ಬಳಸುವ ಭಾಗವಾಗಿದೆ, ಆದ್ದರಿಂದ ನಿಮ್ಮ ಬಳಿ ಮೆಮೊರಿಯ ಕೊರತೆಯಿದ್ದರೆ ಹೊರತು ಇದು ಆಫ್ ಆಗಿರುತ್ತದೆ. \'ಕುರಿತು\' (About) ಪರದೆಯಲ್ಲಿನ ಸಂಪನ್ಮೂಲಗಳ ಪರದೆಯು ಪ್ರಸ್ತುತ ಏನು ಲೋಡ್ ಆಗಿದೆ ಎಂಬುದನ್ನು ತೋರಿಸುತ್ತದೆ.</string>
-    <string name="tooldetail_power_drop_warm_models_subtitle">ΓΓΓ</string>
     <string name="tooldetail_power_drop_warm_models_title">ಲೋಡ್ ಮಾಡಲಾದ ಮಾದರಿಗಳು</string>
     <string name="tooldetail_power_group">ಪವರ್ ಸೇವಿಂಗ್</string>
     <string name="tooldetail_power_info">ಪವರ್ ಸೇವಿಂಗ್ ಎನ್ನುವುದು ನಿಮ್ಮ ಸೆಟ್ಟಿಂಗ್‌ಗಳ ಒಂದು ನೋಟವಾಗಿದೆ ಮತ್ತು ಅವುಗಳನ್ನು ಎಂದಿಗೂ ಬದಲಾಯಿಸುವುದಿಲ್ಲ. ಇದು ಇಲ್ಲಿ ಆಫ್ ಮಾಡುವ ಎಲ್ಲವೂ ಪವರ್ ಸೇವಿಂಗ್ ಕೊನೆಗೊಂಡ ಕ್ಷಣದಲ್ಲಿ ನೀವು ಹೊಂದಿದ್ದಂತೆಯೇ ಮರಳಿ ಬರುತ್ತದೆ.</string>
@@ -13237,7 +13174,7 @@
     <string name="typing_flick_popup_info">ಫ್ಲಿಕ್ ನಿರ್ದೇಶನಗಳನ್ನು ಹೊಂದಿರುವ ಕೀಲಿಯನ್ನು ನೀವು ಹಿಡಿದಿಟ್ಟುಕೊಂಡಾಗ, ಕೀಲಿಯ ಮೇಲೆ ಪಾಪ್‌ಅಪ್ ಕೇಂದ್ರ ಅಕ್ಷರ ಮತ್ತು ಅದರ ಎಲ್ಲಾ ಫ್ಲಿಕ್ ಅಕ್ಷರಗಳನ್ನು 3×3 ಗ್ರಿಡ್‌ನಲ್ಲಿ ತೋರಿಸುತ್ತದೆ. ನಿಮ್ಮ ಬೆರಳು ಚಲಿಸುತ್ತಿರುವ ದಿಕ್ಕಿನ ಅಕ್ಷರವು ಬೆಳಗುತ್ತದೆ, ಆದ್ದರಿಂದ ನೀವು ಎತ್ತುವ ಮೊದಲು ಪರಿಶೀಲಿಸಬಹುದು. ಕೀಲಿಗಳು ಈಗಾಗಲೇ ತಮ್ಮ ಫ್ಲಿಕ್ ಆರ್ಮ್‌ಗಳನ್ನು ತೋರಿಸುತ್ತಿದ್ದರೆ ಮತ್ತು ಅವುಗಳ ಸುತ್ತಲಿನ ಕೀಲಿಗಳನ್ನು ಪಾಪ್‌ಅಪ್ ಮುಚ್ಚುವುದನ್ನು ನೀವು ಬಯಸದಿದ್ದರೆ ಇದನ್ನು ಆಫ್ ಮಾಡಿ. ಇದು ಪೂರ್ವನಿಯೋಜಿತವಾಗಿ ಆನ್ ಆಗಿರುತ್ತದೆ.</string>
     <string name="typing_flick_popup_subtitle">ಫ್ಲಿಕ್ ಕೀಲಿಯನ್ನು ಹಿಡಿದಿಟ್ಟುಕೊಂಡರೆ ಅದರ ಅಕ್ಷರಗಳು ಕ್ರಾಸ್‌ನಲ್ಲಿ ಕಾಣಿಸಿಕೊಳ್ಳುತ್ತವೆ, ನಿಮ್ಮ ಬೆರಳಿನ ಕೆಳಗಿರುವ ಅಕ್ಷರವು ಬೆಳಗುತ್ತದೆ</string>
     <string name="typing_flick_popup_title">ಫ್ಲಿಕ್ ಪಾಪ್‌ಅಪ್</string>
-    <string name="typing_flick_reach_info">ಗ್ಲೈಡ್ ಟೈಪಿಂಗ್ ಆನ್ ಆಗಿರುವಾಗ, ಫ್ಲಿಕ್ ಅಕ್ಷರಗಳನ್ನು ಹೊಂದಿರುವ ಅಕ್ಷರದ ಮೇಲೆ ಪ್ರಾರಂಭವಾಗುವ ಸ್ವೈಪ್ ನಿಮ್ಮ ಬೆರಳು ಇಳಿದ ಸ್ಥಳದಿಂದ ಕೀಲಿಯ ಕರ್ಣಕ್ಕೆ ಅಳೆಯಲಾದ ಈ ದೂರವನ್ನು ತಲುಪುವವರೆಗೆ ಫ್ಲಿಕ್ ಆಗಿ ಉಳಿಯುತ್ತದೆ. ಅದರಾಚೆಗೆ, ಸ್ವೈಪ್ ಗ್ಲೈಡ್ ಮಾಡಿದ ಪದವಾಗಿದೆ. ತಿರುಗುವ ಸ್ವೈಪ್, ಅಥವಾ ಯಾವುದೇ ಫ್ಲಿಕ್ ಅಕ್ಷರವು ಸೂಚಿಸದ ದಿಕ್ಕಿನಲ್ಲಿ ಮತ್ತೊಂದು ಅಕ್ಷರವನ್ನು ತಲುಪುವ ಸ್ವೈಪ್, ಬೇಗನೆ ಪದವಾಗುತ್ತದೆ. ಆ ಕೀಲಿಗಳಿಂದ ದೀರ್ಘ ಗ್ಲೈಡ್‌ಗಳು ತಡವಾಗಿ ಪ್ರಾರಂಭವಾದರೆ ವ್ಯಾಪ್ತಿಯನ್ನು ಕಡಿಮೆ ಮಾಡಿ; ದೀರ್ಘ ಫ್ಲಿಕ್ ಪದವಾಗಿ ಬದಲಾದರೆ ಅದನ್ನು ಹೆಚ್ಚಿಸಿ. ಡೀಫಾಲ್ಟ್ 141% ಆಗಿದೆ.</string>
+    <string name="typing_flick_reach_info" formatted="false">ಗ್ಲೈಡ್ ಟೈಪಿಂಗ್ ಆನ್ ಆಗಿರುವಾಗ, ಫ್ಲಿಕ್ ಅಕ್ಷರಗಳನ್ನು ಹೊಂದಿರುವ ಅಕ್ಷರದ ಮೇಲೆ ಪ್ರಾರಂಭವಾಗುವ ಸ್ವೈಪ್ ನಿಮ್ಮ ಬೆರಳು ಇಳಿದ ಸ್ಥಳದಿಂದ ಕೀಲಿಯ ಕರ್ಣಕ್ಕೆ ಅಳೆಯಲಾದ ಈ ದೂರವನ್ನು ತಲುಪುವವರೆಗೆ ಫ್ಲಿಕ್ ಆಗಿ ಉಳಿಯುತ್ತದೆ. ಅದರಾಚೆಗೆ, ಸ್ವೈಪ್ ಗ್ಲೈಡ್ ಮಾಡಿದ ಪದವಾಗಿದೆ. ತಿರುಗುವ ಸ್ವೈಪ್, ಅಥವಾ ಯಾವುದೇ ಫ್ಲಿಕ್ ಅಕ್ಷರವು ಸೂಚಿಸದ ದಿಕ್ಕಿನಲ್ಲಿ ಮತ್ತೊಂದು ಅಕ್ಷರವನ್ನು ತಲುಪುವ ಸ್ವೈಪ್, ಬೇಗನೆ ಪದವಾಗುತ್ತದೆ. ಆ ಕೀಲಿಗಳಿಂದ ದೀರ್ಘ ಗ್ಲೈಡ್‌ಗಳು ತಡವಾಗಿ ಪ್ರಾರಂಭವಾದರೆ ವ್ಯಾಪ್ತಿಯನ್ನು ಕಡಿಮೆ ಮಾಡಿ; ದೀರ್ಘ ಫ್ಲಿಕ್ ಪದವಾಗಿ ಬದಲಾದರೆ ಅದನ್ನು ಹೆಚ್ಚಿಸಿ. ಡೀಫಾಲ್ಟ್ 141% ಆಗಿದೆ.</string>
     <string name="typing_flick_reach_subtitle">ಗ್ಲೈಡ್ ಟೈಪಿಂಗ್ ತೆಗೆದುಕೊಳ್ಳುವ ಮೊದಲು, ಫ್ಲಿಕ್ ಕೀಯಿಂದ ಸ್ವೈಪ್ ಎಷ್ಟು ದೂರ ಹೋಗಬಹುದು ಮತ್ತು ಅದು ಫ್ಲಿಕ್ ಆಗಿ ಉಳಿಯಬಹುದು</string>
     <string name="typing_flick_reach_title">ಫ್ಲಿಕ್ ರೀಚ್</string>
     <string name="typing_forward_delete_swipe_subtitle">ಮುಂದಿನ ಟೆಕ್ಸ್ಟ್ ಅನ್ನು ಅಳಿಸಲು ಫಾರ್ವರ್ಡ್ ಡಿಲೀಟ್ ಕೀಲಿಯ ಮೇಲೆ ಬಲಕ್ಕೆ ಸ್ವೈಪ್ ಮಾಡಿ</string>
@@ -13319,7 +13256,6 @@
     <string name="typing_glide_commit_scope_title">ಬಣ್ಣವು ಎಲ್ಲಿ ಕಾಣಿಸುತ್ತದೆ</string>
     <string name="typing_glide_drawn_letters_info">ಕೀಬೋರ್ಡ್ ಈಗಾಗಲೇ ಹೊಂದಿರುವ ಪದವಾಗಿ ಮಾತ್ರ ಸ್ವೈಪ್ ಅನ್ನು ಓದಲಾಗುತ್ತದೆ, ಆದ್ದರಿಂದ ಹೆಸರು ಅಥವಾ ಬೇರೆ ಭಾಷೆಯ ಪದವು ಹೊಂದಿಕೊಳ್ಳುವಂತಹ ಬೇರೆ ಪದವಾಗಿ ಹೊರಬರುತ್ತದೆ. ಇದನ್ನು ಆನ್ ಮಾಡಿದಾಗ, ಕೀಬೋರ್ಡ್ ನಿಮ್ಮ ಸ್ಟ್ರೋಕ್ ಗುರುತಿಸಿದ ಅಕ್ಷರಗಳನ್ನು ಸಹ ಓದುತ್ತದೆ: ನೀವು ಪ್ರಾರಂಭಿಸಿದ ಕೀ, ಹಾದಿಯು ತೀವ್ರವಾಗಿ ತಿರುಗಿದ ಅಥವಾ ನೀವು ವಿರಾಮಗೊಳಿಸಿದ ಪ್ರತಿಯೊಂದು ಕೀ ಮತ್ತು ನೀವು ಎತ್ತಿದ ಕೀ. ಆ ಅಕ್ಷರಗಳನ್ನು ಸ್ಟ್ರಿಪ್‌ನಲ್ಲಿ ನೀಡಲಾಗುತ್ತದೆ, ನಿಮಗಾಗಿ ಎಂದಿಗೂ ಟೈಪ್ ಮಾಡಲಾಗುವುದಿಲ್ಲ. \"ಅನಿಶ್ಚಿತವಾಗಿರುವಾಗ\" ಸ್ವೈಪ್ ಮಾಡಿದ ತಕ್ಷಣ ಅವುಗಳನ್ನು ನೀಡುತ್ತದೆ, ಇದರ ಅತ್ಯುತ್ತಮ ಪದವು ತನ್ನದೇ ಆದ ಅಕ್ಷರಗಳಿಗಿಂತ ಹೆಚ್ಚು ಕೆಟ್ಟದಾಗಿ ಹೊಂದಿಕೊಳ್ಳುತ್ತದೆ; \"ಅನ್ಡು ಮಾಡಿದ ನಂತರ\" ಸ್ವೈಪ್ ಮಾಡಿದ ಪದವನ್ನು ಬ್ಯಾಕ್‌ಸ್ಪೇಸ್ ಮಾಡುವವರೆಗೆ ಅಥವಾ ಪ್ರೂಫ್‌ರೀಡಿಂಗ್ ಮಾಡುವಾಗ ಅದನ್ನು ಮತ್ತೆ ಹುಡುಕುವವರೆಗೆ ಕಾಯುತ್ತದೆ. ಅವುಗಳನ್ನು ಟೈಪ್ ಮಾಡಿ ಮತ್ತು ಅವು ಪದವನ್ನು ಬದಲಾಯಿಸುತ್ತವೆ, ಮತ್ತು ನೀವು ಟೈಪ್ ಮಾಡುವ ಪದದಂತೆ ಅವು ನಿಮ್ಮ ವೈಯಕ್ತಿಕ ಶಬ್ದಕೋಶಕ್ಕೆ ಎಣಿಕೆ ಮಾಡುತ್ತವೆ, ಆದ್ದರಿಂದ ಒಂದು ಅಥವಾ ಎರಡು ಆಯ್ಕೆಯ ನಂತರ ಅದೇ ಸ್ವೈಪ್ ಆ ಪದವಾಗಿ ಓದುತ್ತದೆ. ನೇರ ಸಾಲಿನಲ್ಲಿ ನೀವು ಸ್ವೈಪ್ ಮಾಡುವ ಅಕ್ಷರವನ್ನು ಗುರುತಿಸಲಾಗುವುದಿಲ್ಲ, ಆದ್ದರಿಂದ ಅದರಲ್ಲಿ ಸ್ವಲ್ಪ ಕ್ಷಣ ವಿರಾಮಗೊಳಿಸಿ, ಮತ್ತು ದ್ವಿಗುಣಗೊಂಡ ಅಕ್ಷರವು ಒಮ್ಮೆ ತೋರಿಸುತ್ತದೆ. \"ಅನಿಶ್ಚಿತವಾಗಿರುವಾಗ\" ಅಂತರ್ನಿರ್ಮಿತ ಗ್ಲೈಡ್ ಎಂಜಿನ್ ಅಗತ್ಯವಿದೆ; FUTO ಸ್ವೈಪ್ ಅಥವಾ ಗೂಗಲ್ ಲೈಬ್ರರಿ ಅಡಿಯಲ್ಲಿ ಇದು ಅನ್ಡುಗಾಗಿ ಕಾಯುತ್ತದೆ. ಸ್ವೈಪ್ ರೋಮನೈಸೇಶನ್ ಅನ್ನು ಉಚ್ಚರಿಸುವ ಅವ್ರೋದಂತಹ ಧ್ವನ್ಯಾತ್ಮಕ ವಿನ್ಯಾಸಗಳಲ್ಲಿ ಬಳಸಲಾಗುವುದಿಲ್ಲ.</string>
     <string name="typing_glide_drawn_letters_subtitle">ಕೀಬೋರ್ಡ್‌ಗೆ ತಿಳಿದಿಲ್ಲದ ಪದಗಳಿಗಾಗಿ, ಸ್ಟ್ರಿಪ್‌ನಲ್ಲಿ ನಿಮ್ಮ ಸ್ವೈಪ್ ಗುರುತಿಸಿದ ಅಕ್ಷರಗಳನ್ನು ತೋರಿಸಿ</string>
-    <string name="typing_glide_drawn_letters_title">ΓΓΓ</string>
     <string name="typing_glide_dwell_info">ಗ್ಲೈಡ್ \"good\" ಮತ್ತು \"god\" ಎರಡನ್ನೂ ಒಂದೇ ರೀತಿಯಲ್ಲಿ ಬರೆಯುತ್ತದೆ, ಏಕೆಂದರೆ \'o\' ಒಂದು ಕೀಲಿಯಾಗಿದೆ ಮತ್ತು ನಿಮ್ಮ ಬೆರಳು ಅದನ್ನು ಒಮ್ಮೆ ದಾಟುತ್ತದೆ. ಅಕ್ಷರವು ಎರಡು ಬಾರಿ ಇದೆ ಎಂದು ಹೇಳಲು ಕೀಲಿಯ ಮೇಲೆ ಸ್ವಲ್ಪ ಸಮಯ ನಿಲ್ಲಿ. ಇದರ ಮೌಲ್ಯವು ಅದೇ ಗ್ಲೈಡ್‌ನಲ್ಲಿ ನಿಮ್ಮ ಸ್ವಂತ ವೇಗದ ಗುಣಕವಾಗಿದೆ, ಸೆಕೆಂಡುಗಳ ಸಂಖ್ಯೆಯಲ್ಲ, ಆದ್ದರಿಂದ ಇದು ವೇಗದ ಗ್ಲೈಡ್ ಮತ್ತು ನಿಧಾನವಾದ ಗ್ಲೈಡ್ ಎರಡರಲ್ಲೂ ಕೆಲಸ ಮಾಡುತ್ತದೆ. ಕಡಿಮೆ ಮೌಲ್ಯವು ಸಣ್ಣ ನಿಲುಗಡೆಯನ್ನು ಸ್ವೀಕರಿಸುತ್ತದೆ, ಆದರೆ ಎಲ್ಲೆಡೆ ನಿಧಾನವಾಗುವ ಎಚ್ಚರಿಕೆಯ ಗ್ಲೈಡ್ ತಾನಾಗಿಯೇ ಅಕ್ಷರಗಳನ್ನು ಎರಡು ಬಾರಿ ಬರೆಯುತ್ತದೆ. ಹೆಚ್ಚಿನ ಮೌಲ್ಯವು ಸ್ಪಷ್ಟವಾದ ನಿಲುಗಡೆಯನ್ನು ಬಯಸುತ್ತದೆ.</string>
     <string name="typing_glide_dwell_subtitle">ಅಕ್ಷರವನ್ನು ಎರಡು ಬಾರಿ ಬರೆಯಲು ಕೀಯ ಮೇಲೆ ಎಷ್ಟು ಸಮಯ ಇರಬೇಕು</string>
     <string name="typing_glide_dwell_title">ಅಕ್ಷರವನ್ನು ದ್ವಿಗುಣಗೊಳಿಸಲು ವಿರಾಮಗೊಳಿಸಿ</string>
@@ -13593,7 +13529,7 @@
     <string name="typing_key_swipe_preset_punctuation_desc">ಪೂರ್ಣವಿರಾಮ ಕೀಳಲ್ಲಿ: ಎಡಭಾಗದಲ್ಲಿ ಅಲ್ಪವಿರಾಮ, ಮೇಲ್ಭಾಗದಲ್ಲಿ ಪ್ರಶ್ನಾರ್ಹ ಚಿಹ್ನೆ, ಬಲಭಾಗದಲ್ಲಿ ಉದ್ಗಾರ ಚಿಹ್ನೆ</string>
     <string name="typing_key_swipe_preset_subtitle">ಸಂಖ್ಯೆಗಳು, ಚಿಹ್ನೆಗಳು ಅಥವಾ ಎಡಿಟಿಂಗ್ ಶಾರ್ಟ್‌ಕಟ್‌ಗಳನ್ನು ಒಂದೇ ಬಾರಿಗೆ ಬಳಸಿ</string>
     <string name="typing_key_swipe_preset_symbols">ಚಿಹ್ನೆಗಳು</string>
-    <string name="typing_key_swipe_preset_symbols_desc">! @ # $ % ^ &amp; * ( ) ಮೇಲಿನ ಸಾಲಿನಲ್ಲಿ ಎಡಕ್ಕೆ ಮತ್ತು ಮೇಲಕ್ಕೆ</string>
+    <string name="typing_key_swipe_preset_symbols_desc" formatted="false">! @ # $ % ^ &amp; * ( ) ಮೇಲಿನ ಸಾಲಿನಲ್ಲಿ ಎಡಕ್ಕೆ ಮತ್ತು ಮೇಲಕ್ಕೆ</string>
     <string name="typing_key_swipe_preset_title">ಪ್ರೀಸೆಟ್ ಸೇರಿಸಿ</string>
     <string name="typing_key_swipe_row_title">%1$s ಕೀ</string>
     <string name="typing_key_swipes_info">ಒಂದು ಕೀಯ ಸುತ್ತಲಿನ ಎಂಟು ದಿಕ್ಕುಗಳಲ್ಲಿ ಯಾವುದಾದರೂ ಒಂದರಲ್ಲಿ ಒಂದು ಅಕ್ಷರ ಅಥವಾ ಕ್ರಿಯೆಯನ್ನು ಇರಿಸಿ, ಮತ್ತು ಕೀಯಿಂದ ಆ ದಿಕ್ಕಿಗೆ ಸಣ್ಣದಾಗಿ ಸ್ವೈಪ್ ಮಾಡುವ ಮೂಲಕ ಅದನ್ನು ಟೈಪ್ ಮಾಡಿ ಅಥವಾ ರನ್ ಮಾಡಿ. ಸ್ವೈಪ್‌ಗಳು ಕೀಗೆ ಸಂಬಂಧಿಸಿವೆಯೇ ಹೊರತು ಲೇಔಟ್‌ಗೆ ಅಲ್ಲ, ಆದ್ದರಿಂದ ನೀವು Q ನ ಮೇಲೆ ಮತ್ತು ಬಲಕ್ಕೆ ಹಾಕುವ 1 QWERTY, AZERTY ಮತ್ತು Q ಇರುವ ಇತರ ಎಲ್ಲ ಲೇಔಟ್‌ಗಳಲ್ಲಿ ಇರುತ್ತದೆ. ಲೇಔಟ್ ಈಗಾಗಲೇ ಆ ದಿಕ್ಕಿನಲ್ಲಿ ಸ್ವೈಪ್ ಹೊಂದಿದ್ದರೆ, ಲೇಔಟ್‌ನ ಸ್ವಂತ ಸ್ವೈಪ್ ಹಾಗೆಯೇ ಉಳಿಯುತ್ತದೆ. ಪ್ರತಿಯೊಂದು ಕೀ ತನ್ನ ಸ್ವೈಪ್‌ಗಳನ್ನು ತನ್ನ ಮುಖದ ಮೇಲೆ ಸಣ್ಣದಾಗಿ ಸೆಳೆಯುತ್ತದೆ ಮತ್ತು ಗ್ಲೈಡ್ ಟೈಪಿಂಗ್ ಇನ್ನೂ ಕಾರ್ಯನಿರ್ವಹಿಸುತ್ತದೆ: ತಿರುಗುವ ಅಥವಾ ಮತ್ತೊಂದು ಅಕ್ಷರಕ್ಕೆ ಮುಂದುವರಿಯುವ ಸ್ವೈಪ್ ಒಂದು ಪದವನ್ನು ಗ್ಲೈಡ್ ಮಾಡುತ್ತದೆ. ಸ್ವೈಪ್‌ಗಳನ್ನು ಹೊಂದಿರುವ ಕೀ ತನ್ನ ಸುಳಿವು ಮತ್ತು ಆಯ್ಕೆ ಮಾಡಲು ಸ್ಲೈಡ್‌ಗಾಗಿ ಕೆಳಗಿನ ಸ್ವೈಪ್ ಅನ್ನು ಬಿಟ್ಟುಕೊಡುತ್ತದೆ. ಕೇವಲ ಅಕ್ಷರಗಳ ಪುಟ ಮಾತ್ರ ಅವುಗಳನ್ನು ಪಡೆಯುತ್ತದೆ.</string>
@@ -13671,12 +13607,12 @@
     <string name="typing_letter_swipe_select_key_label">ಕೀಗೆ ಸ್ಲೈಡ್ ಮಾಡಿ</string>
     <string name="typing_letter_swipe_type_words_desc">ಕೀಲಿಗಳಾದ್ಯಂತ ಸ್ವೈಪ್ ಒಂದು ಪದವನ್ನು ಉಚ್ಚರಿಸುತ್ತದೆ</string>
     <string name="typing_letter_swipe_type_words_label">ಪದಗಳನ್ನು ಟೈಪ್ ಮಾಡಿ</string>
-    <string name="typing_lm_strength_info">ನೀವು ಪದವನ್ನು ಟೈಪ್ ಮಾಡುವಾಗ, ಸಂದರ್ಭ ಮಾದರಿಯು ಇದುವರೆಗೆ ವಾಕ್್ಯವನ್ನು ಓದುತ್ತದೆ ಮತ್ತು ಅದಕ್ಕೆ ಸರಿಹೊಂದುವ ಅಭ್ಯರ್ಥಿಗಳನ್ನು ಮೇಲಕ್ಕೆತ್ತುತ್ತದೆ, ಆದ್ದರಿಂದ \"want to\" ನಂತರ \"by\" ಎಂಬುದು \"buy\" ಗೆ ದಾರಿ ಮಾಡಿಕೊಡುತ್ತದೆ. ಇದು ಪದವನ್ನು ಎಷ್ಟು ದೂರ ಮೇಲಕ್ಕೆತ್ತಬಹುದು ಅಥವಾ ಕೆಳಕ್ಕೆ ಇಳಿಸಬಹುದು ಎಂಬುದನ್ನು ಹೊಂದಿಸುತ್ತದೆ. ಸಾವಿರಾರು ಟೈಪ್ ಮಾಡಿದ ವಾಕ್್ಯಗಳ ಮೇಲೆ ಅಳೆಯಲಾದ ಡೀಫಾಲ್ಟ್ 100% ಆಗಿದೆ. ಕಡಿಮೆ ಇರುವಾಗ ಕೀಗಳು ಮತ್ತು ನಿಘಂಟುಗಳನ್ನು ಹೆಚ್ಚು ನಂಬುತ್ತದೆ, ಮತ್ತು 0% ಮುಂದಿನ ಪದವನ್ನು ಊಹಿಸುವಾಗ ಮಾದರಿಯನ್ನು ಶ್ರೇಣೀಕರಣದಿಂದ ಹೊರಗಿಡುತ್ತದೆ. ಹೆಚ್ಚಿನದು ಕೀಗಳು ಸ್ಪೆಲ್ ಮಾಡಿದ್ದನ್ನು ಮಾದರಿಯು ಹೆಚ್ಚು ಬಾರಿ ಮೀರಲು ಅನುಮತಿಸುತ್ತದೆ, ಇದು ತಪ್ಪಾದ ಟೈಪಿಂಗ್‌ಗೆ ಸಹಾಯ ಮಾಡುತ್ತದೆ ಮತ್ತು ನೀವು ಉದ್ದೇಶಿಸದ ಪದವನ್ನು ಸಹ ಆಯ್ಕೆ ಮಾಡಬಹುದು.</string>
+    <string name="typing_lm_strength_info" formatted="false">ನೀವು ಪದವನ್ನು ಟೈಪ್ ಮಾಡುವಾಗ, ಸಂದರ್ಭ ಮಾದರಿಯು ಇದುವರೆಗೆ ವಾಕ್್ಯವನ್ನು ಓದುತ್ತದೆ ಮತ್ತು ಅದಕ್ಕೆ ಸರಿಹೊಂದುವ ಅಭ್ಯರ್ಥಿಗಳನ್ನು ಮೇಲಕ್ಕೆತ್ತುತ್ತದೆ, ಆದ್ದರಿಂದ \"want to\" ನಂತರ \"by\" ಎಂಬುದು \"buy\" ಗೆ ದಾರಿ ಮಾಡಿಕೊಡುತ್ತದೆ. ಇದು ಪದವನ್ನು ಎಷ್ಟು ದೂರ ಮೇಲಕ್ಕೆತ್ತಬಹುದು ಅಥವಾ ಕೆಳಕ್ಕೆ ಇಳಿಸಬಹುದು ಎಂಬುದನ್ನು ಹೊಂದಿಸುತ್ತದೆ. ಸಾವಿರಾರು ಟೈಪ್ ಮಾಡಿದ ವಾಕ್್ಯಗಳ ಮೇಲೆ ಅಳೆಯಲಾದ ಡೀಫಾಲ್ಟ್ 100% ಆಗಿದೆ. ಕಡಿಮೆ ಇರುವಾಗ ಕೀಗಳು ಮತ್ತು ನಿಘಂಟುಗಳನ್ನು ಹೆಚ್ಚು ನಂಬುತ್ತದೆ, ಮತ್ತು 0% ಮುಂದಿನ ಪದವನ್ನು ಊಹಿಸುವಾಗ ಮಾದರಿಯನ್ನು ಶ್ರೇಣೀಕರಣದಿಂದ ಹೊರಗಿಡುತ್ತದೆ. ಹೆಚ್ಚಿನದು ಕೀಗಳು ಸ್ಪೆಲ್ ಮಾಡಿದ್ದನ್ನು ಮಾದರಿಯು ಹೆಚ್ಚು ಬಾರಿ ಮೀರಲು ಅನುಮತಿಸುತ್ತದೆ, ಇದು ತಪ್ಪಾದ ಟೈಪಿಂಗ್‌ಗೆ ಸಹಾಯ ಮಾಡುತ್ತದೆ ಮತ್ತು ನೀವು ಉದ್ದೇಶಿಸದ ಪದವನ್ನು ಸಹ ಆಯ್ಕೆ ಮಾಡಬಹುದು.</string>
     <string name="typing_lm_strength_subtitle">ಸಂದರ್ಭ ಮಾದರಿಯು ನೀವು ಟೈಪ್ ಮಾಡುವುದಕ್ಕಾಗಿ ನೀಡಲಾದ ಪದಗಳನ್ನು ಎಷ್ಟು ಚಲಿಸುತ್ತದೆ</string>
     <string name="typing_lm_strength_title">ಭಾಷಾ ಮಾದರಿಯ ಸಾಮರ್ಥ್ಯ</string>
     <string name="typing_magnifier_follows_subtitle">ಮ್ಯಾಗ್ನಿಫೈಯರ್ ಅನ್ನು ಕರ್ಸರ್ ಮೇಲೆ ಇರಿಸಿ. ಆಫ್ ಮಾಡಿದರೆ, ಅದು ಕೀಬೋರ್ಡ್‌ನ ಮೇಲಿರುತ್ತದೆ</string>
     <string name="typing_magnifier_follows_title">ಪಠ್ಯವನ್ನು ಅನುಸರಿಸಿ</string>
-    <string name="typing_mistype_tolerance_info">ಪ್ರತಿ ಟ್ಯಾಪ್ ಅನ್ನು ಅದು ಎಲ್ಲಿ ಬಿದ್ದಿದೆ ಎಂಬುದರ ಆಧಾರದ ಮೇಲೆ ಓದಲಾಗುತ್ತದೆ, ಅದು ಹೊಡೆದ ಕೀಯ ಆಧಾರದ ಮೇಲೆ ಮಾತ್ರವಲ್ಲ, ಆದ್ದರಿಂದ ಕೀಯ ಅಂಚಿನ ಹತ್ತಿರವಿರುವ ಟ್ಯಾಪ್ ಅನ್ನು ಅದರ ಪಕ್ಕದ ಕೀ ಎಂದು ಓದಬಹುದು. ಇದು ಆ ಓದುವಿಕೆ ಎಷ್ಟು ಉದಾರವಾಗಿರಬೇಕು ಎಂಬುದನ್ನು ನಿರ್ಧರಿಸುತ್ತದೆ. 100% ಕ್ಕಿಂತ ಹೆಚ್ಚು ಇದ್ದರೆ, ಪಕ್ಕದ ಕೀಯ ಒಳಗೆ ಬಿದ್ದ ಟ್ಯಾಪ್ ಕೂಡ ಸಂಭವನೀಯ ತಪ್ಪು ಎಂದು ಪರಿಗಣಿಸಲಾಗುತ್ತದೆ, ಇದು ವೇಗದ ಅಥವಾ ಗಡಿಬಿಡಿಯ ಟೈಪಿಂಗ್ ಮತ್ತು ದೊಡ್ಡ ಬೆರಳುಗಳಿಗೆ ಸೂಕ್ತವಾಗಿದೆ. 100% ಕ್ಕಿಂತ ಕಡಿಮೆ ಇದ್ದರೆ, ನೀವು ಹೊಡೆದ ಕೀಯನ್ನು ಹೆಚ್ಚು ನಂಬಲಾಗುತ್ತದೆ, ಇದು ಎಚ್ಚರಿಕೆಯ ಟೈಪಿಂಗ್‌ಗೆ ಸೂಕ್ತವಾಗಿದೆ. ಇದು ಸ್ಟ್ರಿಪ್ ಯಾವ ಪದಗಳನ್ನು ನೀಡುತ್ತದೆ ಮತ್ತು ಆಟೋಕರೆಕ್ಟ್ ಏನು ಆಯ್ಕೆ ಮಾಡುತ್ತದೆ ಎಂಬುದನ್ನು ಬದಲಾಯಿಸುತ್ತದೆ. ಪೂರ್ವನಿಯೋಜಿತವಾಗಿ 100% ಇರುತ್ತದೆ.</string>
+    <string name="typing_mistype_tolerance_info" formatted="false">ಪ್ರತಿ ಟ್ಯಾಪ್ ಅನ್ನು ಅದು ಎಲ್ಲಿ ಬಿದ್ದಿದೆ ಎಂಬುದರ ಆಧಾರದ ಮೇಲೆ ಓದಲಾಗುತ್ತದೆ, ಅದು ಹೊಡೆದ ಕೀಯ ಆಧಾರದ ಮೇಲೆ ಮಾತ್ರವಲ್ಲ, ಆದ್ದರಿಂದ ಕೀಯ ಅಂಚಿನ ಹತ್ತಿರವಿರುವ ಟ್ಯಾಪ್ ಅನ್ನು ಅದರ ಪಕ್ಕದ ಕೀ ಎಂದು ಓದಬಹುದು. ಇದು ಆ ಓದುವಿಕೆ ಎಷ್ಟು ಉದಾರವಾಗಿರಬೇಕು ಎಂಬುದನ್ನು ನಿರ್ಧರಿಸುತ್ತದೆ. 100% ಕ್ಕಿಂತ ಹೆಚ್ಚು ಇದ್ದರೆ, ಪಕ್ಕದ ಕೀಯ ಒಳಗೆ ಬಿದ್ದ ಟ್ಯಾಪ್ ಕೂಡ ಸಂಭವನೀಯ ತಪ್ಪು ಎಂದು ಪರಿಗಣಿಸಲಾಗುತ್ತದೆ, ಇದು ವೇಗದ ಅಥವಾ ಗಡಿಬಿಡಿಯ ಟೈಪಿಂಗ್ ಮತ್ತು ದೊಡ್ಡ ಬೆರಳುಗಳಿಗೆ ಸೂಕ್ತವಾಗಿದೆ. 100% ಕ್ಕಿಂತ ಕಡಿಮೆ ಇದ್ದರೆ, ನೀವು ಹೊಡೆದ ಕೀಯನ್ನು ಹೆಚ್ಚು ನಂಬಲಾಗುತ್ತದೆ, ಇದು ಎಚ್ಚರಿಕೆಯ ಟೈಪಿಂಗ್‌ಗೆ ಸೂಕ್ತವಾಗಿದೆ. ಇದು ಸ್ಟ್ರಿಪ್ ಯಾವ ಪದಗಳನ್ನು ನೀಡುತ್ತದೆ ಮತ್ತು ಆಟೋಕರೆಕ್ಟ್ ಏನು ಆಯ್ಕೆ ಮಾಡುತ್ತದೆ ಎಂಬುದನ್ನು ಬದಲಾಯಿಸುತ್ತದೆ. ಪೂರ್ವನಿಯೋಜಿತವಾಗಿ 100% ಇರುತ್ತದೆ.</string>
     <string name="typing_mistype_tolerance_subtitle">ಪಕ್ಕದ ಕೀಯ ಮೇಲೆ ಟ್ಯಾಪ್ ಮಾಡಿದರೂ ಅದನ್ನು ತಪ್ಪು ಎಂದು ಪರಿಗಣಿಸದ ಮಿತಿ</string>
     <string name="typing_mistype_tolerance_title">ತಪ್ಪು ಟೈಪಿಂಗ್ ಸಹಿಷ್ಣುತೆ</string>
     <string name="typing_modifier_drag_info">ಶಿಫ್ಟ್‌ನಿಂದ ಅಕ್ಷರದ ಮೇಲಕ್ಕೆ ಎಳೆದು ಮೇಲಕ್ಕೆತ್ತಿ, ಮತ್ತು ಅದು ಕ್ಯಾಪಿಟಲ್ ಅಕ್ಷರವನ್ನು ಟೈಪ್ ಮಾಡುತ್ತದೆ. Ctrl, Alt ಅಥವಾ Meta ನಿಂದ ಕೀಲಿಯ ಮೇಲಕ್ಕೆ, ಇದು Ctrl+C ನಂತಹ ಶಾರ್ಟ್‌ಕಟ್ ಅನ್ನು ಕಳುಹಿಸುತ್ತದೆ. ಆ ಡ್ರಾಗ್‌ಗಳು ನಿಮ್ಮ ಸ್ವಂತ ಸನ್ನೆಗಳಿಗೆ ಅಡ್ಡಿಯಾದರೆ ಇದನ್ನು ಆಫ್ ಮಾಡಿ. ಶಿಫ್ಟ್ ಅನ್ನು ಟ್ಯಾಪ್ ಮಾಡುವುದು, ಕ್ಯಾಪ್ಸ್ ಲಾಕ್‌ಗಾಗಿ ಅದನ್ನು ಎರಡು ಬಾರಿ ಟ್ಯಾಪ್ ಮಾಡುವುದು ಮತ್ತು ಮತ್ತೊಂದು ಬೆರಳಿನಿಂದ ಕ್ಯಾಪಿಟಲ್ ಅಕ್ಷರಗಳನ್ನು ಟೈಪ್ ಮಾಡಲು ಅದನ್ನು ಹಿಡಿದಿಟ್ಟುಕೊಳ್ಳುವುದು ಎಲ್ಲವೂ ಕೆಲಸ ಮಾಡುವುದನ್ನು ಮುಂದುವರಿಸುತ್ತವೆ.</string>
@@ -13696,7 +13632,6 @@
     <string name="typing_next_word_amount_more_desc">ನೀವು ಮುಂದಿನ ಪದವನ್ನು ಟೈಪ್ ಮಾಡುವಾಗ ಊಹೆಗಳು ಸಹ ಸ್ಟ್ರಿಪ್‌ನಲ್ಲಿ ಉಳಿಯುತ್ತವೆ</string>
     <string name="typing_next_word_amount_normal">ಸಾಮಾನ್ಯ</string>
     <string name="typing_next_word_amount_normal_desc">ಮೊದಲು ನಿಮ್ಮ ಸ್ವಂತ ನುಡಿಗಟ್ಟುಗಳು, ನಂತರ ಭಾಷೆಯ ಪದ ಜೋಡಿಗಳು</string>
-    <string name="typing_next_word_amount_subtitle">̡̠̥̦̠̠̠̀́̈̀́̀́̕̕</string>
     <string name="typing_next_word_amount_title">ಮುಂದಿನ ಎಷ್ಟು ಪದಗಳು</string>
     <string name="typing_next_words_info">ನೀವು ಪದವನ್ನು ಮುಗಿಸಿದ ನಂತರ, ನಿಮ್ಮ ಸ್ವಂತ ನುಡಿಗಟ್ಟುಗಳು, ನಿಮ್ಮ ಸಂಪರ್ಕಗಳು, ಸಂದರ್ಭ ಮಾದರಿ ಮತ್ತು ಭಾಷೆಗಾಗಿ ಡೌನ್‌ಲೋಡ್ ಮಾಡಲಾದ ಯಾವುದೇ ಪದ ಜೋಡಿಗಳಿಂದ ಸ್ಟ್ರಿಪ್ ಮುಂದಿನದನ್ನು ಊಹಿಸುತ್ತದೆ. ನೀವು ಅಕ್ಷರವನ್ನು ಟೈಪ್ ಮಾಡುವವರೆಗೆ ಆಫ್ ಸ್ಟ್ರಿಪ್ ಅನ್ನು ಖಾಲಿಯಾಗಿಡುತ್ತದೆ. ಪದಗಳು ಮತ್ತು ವಿರಾಮಚಿಹ್ನೆಯು ವಿರಾಮಚಿಹ್ನೆಗಳ ಸೂಚನೆಗಳು ಆಫ್ ಆಗಿದ್ದರೂ ಸಹ, ಆ ಪದಗಳ ಪಕ್ಕದಲ್ಲಿ ವಿರಾಮಚಿಹ್ನೆಗಳನ್ನು ಇರಿಸುತ್ತದೆ, ಆದ್ದರಿಂದ ಮುಗಿದ ಪದದ ನಂತರ ಅಲ್ಪವಿರಾಮ ಅಥವಾ ಪೂರ್ಣ ನಿಲುಗಡೆ ಒಂದು ಪ್ರೆಸ್ ದೂರದಲ್ಲಿದೆ.</string>
     <string name="typing_next_words_off">ಆಫ್</string>
@@ -13706,7 +13641,6 @@
     <string name="typing_next_words_subtitle">ಸ್ಪೇಸ್ ನಂತರ, ನೀವು ಮುಂದಿನ ಪದವನ್ನು ಟೈಪ್ ಮಾಡುವ ಮೊದಲು ಸ್ಟ್ರಿಪ್ ಏನು ನೀಡುತ್ತದೆ</string>
     <string name="typing_next_words_title">ಮುಂದಿನ ಪದದ ಸಲಹೆಗಳು</string>
     <string name="typing_next_words_words">ಪದಗಳು ಮಾತ್ರ</string>
-    <string name="typing_next_words_words_desc">̡̠̥̦̠̠̠̀́̈̀́̀́̕̕</string>
     <string name="typing_number_prediction_info">ಸಂಖ್ಯೆಯ ಸಾಲು ಆಫ್ ಆಗಿರುವಾಗ, ಅಕ್ಷರಗಳ ಮೇಲಿನ ಸಾಲು ಪ್ರತಿ ಮೂಲೆಯಲ್ಲಿ ಸಣ್ಣ ಅಂಕೆಯನ್ನು ತೋರಿಸುತ್ತದೆ. ನೀವು ಟೈಪ್ ಮಾಡುತ್ತಿರುವ ಪದದ ಪ್ರತಿಯೊಂದು ಅಕ್ಷರವು ಆ ಕೀಲಿಗಳಲ್ಲಿ ಒಂದರ ಮೇಲೆ ಕುಳಿತಾಗ, ಸ್ಟ್ರಿಪ್ ಪದಗಳ ಪಕ್ಕದಲ್ಲಿರುವ ಕೊನೆಯ ಸ್ಲಾಟ್‌ನಲ್ಲಿ ಆ ಅಂಕೆಗಳು ಉಚ್ಚರಿಸುವ ಸಂಖ್ಯೆಯನ್ನು ನೀಡುತ್ತದೆ ಮತ್ತು ಒಂದು ಪ್ರೆಸ್ ಅದನ್ನು ಟೈಪ್ ಮಾಡುತ್ತದೆ. ಪದವನ್ನು ಎಂದಿಗೂ ಪ್ರೆಸ್ ಇಲ್ಲದೆ ಬದಲಾಯಿಸಲಾಗುವುದಿಲ್ಲ. ಎರಡು ಅಥವಾ ಹೆಚ್ಚಿನ ಅಕ್ಷರಗಳು ಬೇಕಾಗುತ್ತವೆ, ಆದ್ದರಿಂದ ಒಂದೇ I ಅಥವಾ ಒಂದೇ A ಪದವಾಗಿ ಉಳಿಯುತ್ತದೆ. ಐದು ಅಥವಾ ಹೆಚ್ಚಿನ ಅಂಕೆಗಳ ಸಂಖ್ಯೆಯನ್ನು \'ದೀರ್ಘ ಸಂಖ್ಯೆಗಳನ್ನು ಗುಂಪು ಮಾಡಿ\' ಆನ್ ಆಗಿರುವಾಗ ವಿಭಜಕಗಳೊಂದಿಗೆ ಗುಂಪು ಮಾಡಲಾಗುತ್ತದೆ, ಅದರ ಗುಂಪಿನ ಶೈಲಿಯನ್ನು ಬಳಸಿಕೊಂಡು. ಸಂಖ್ಯೆಯ ಸಾಲನ್ನು ತೋರಿಸುವಾಗ ಏನನ್ನೂ ನೀಡಲಾಗುವುದಿಲ್ಲ, ಏಕೆಂದರೆ ಅಂಕೆಗಳು ನಂತರ ತಮ್ಮದೇ ಆದ ಕೀಲಿಗಳಲ್ಲಿರುತ್ತವೆ. ಈ ಸೆಟ್ಟಿಂಗ್ ಪೂರ್ವನಿಯೋಜಿತವಾಗಿ ಆಫ್ ಆಗಿದೆ.</string>
     <string name="typing_number_prediction_subtitle">ಸಂಖ್ಯೆಯ ಸಾಲು ಆಫ್ ಆಗಿರುವಾಗ qwe ಎಂದು ಟೈಪ್ ಮಾಡಿ ಮತ್ತು ಸ್ಟ್ರಿಪ್ ಕೂಡ 123 ಅನ್ನು ನೀಡುತ್ತದೆ</string>
     <string name="typing_number_prediction_title">ಅಕ್ಷರದ ಕೀಗಳಿಂದ ಸಂಖ್ಯೆಗಳು</string>
@@ -13804,7 +13738,6 @@
     <string name="typing_phrase_completion_title">ಪದಗುಚ್ಛದ ಸಲಹೆಗಳು</string>
     <string name="typing_pinch_gestures_info">ಕೀಗಳ ಮೇಲೆ ಏಕಕಾಲದಲ್ಲಿ ಎರಡು ಬೆರಳುಗಳನ್ನು ಇರಿಸಿ ಮತ್ತು ಅವುಗಳನ್ನು ದೂರಕ್ಕೆ ಸರಿಸಿ (ಚಾಚುವುದು) ಅಥವಾ ಒಟ್ಟಿಗೆ ತನ್ನಿ (ಪಿಂಚ್). ಟೈಪ್ ಮಾಡುವ ಬದಲು, ಗೆಸ್ಚರ್ ನೀವು ಅದಕ್ಕಾಗಿ ಆಯ್ಕೆ ಮಾಡಿದ ಕ್ರಿಯೆಯನ್ನು ರನ್ ಮಾಡುತ್ತದೆ. ಡಿಫಾಲ್ಟ್ ಆಗಿ, ಸ್ಟ್ರೆಚ್ ಕೀಬೋರ್ಡ್ ಅನ್ನು ಎರಡಾಗಿ ವಿಭಜಿಸುತ್ತದೆ ಮತ್ತು ಪಿಂಚ್ ಅದನ್ನು ಒಟ್ಟಿಗೆ ಸೇರಿಸುತ್ತದೆ. ಯಾವುದಾದರೂ ಸಂಭವಿಸುವ ಮೊದಲು ಎರಡೂ ಬೆರಳುಗಳು ಒಟ್ಟಿಗೆ ಇಳಿಯಬೇಕು ಮತ್ತು ಅವುಗಳ ನಡುವಿನ ರೇಖೆಯ ಉದ್ದಕ್ಕೂ ನಿರ್ದಿಷ್ಟ ದೂರವನ್ನು ಚಲಿಸಬೇಕು, ಆದ್ದರಿಂದ ಎರಡು ತ್ವರಿತ ಟ್ಯಾಪ್‌ಗಳು, ಗ್ಲೈಡ್ ಅಥವಾ ಬಹು-ಬೆರಳಿನ ಸ್ವೈಪ್ ಎಂದಿನಂತೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ. ಬೆರಳನ್ನು ಮೊದಲು ಮೇಲಕೆತ್ತಿದರೆ ಎಂದಿನಂತೆ ಟೈಪ್ ಮಾಡಲು ಕೀಗಳನ್ನು ಬಿಡುತ್ತದೆ. ತೇಲುವ ಕೀಬೋರ್ಡ್‌ನಲ್ಲಿ ಅಥವಾ ಎರಡು ಹೆಬ್ಬೆರಳುಗಳ ಟೈಪ್ ಮಾಡುವಿಕೆ ಆನ್ ಆಗಿರುವಾಗ ಇದು ಯಾವುದೇ ಕೆಲಸ ಮಾಡುವುದಿಲ್ಲ.</string>
     <string name="typing_pinch_gestures_subtitle">ಕೀಗಳ ಮೇಲೆ ಎರಡು ಬೆರಳುಗಳನ್ನು ಬೇರೆ ಬೇರೆ ಮಾಡುವುದು ಅಥವಾ ಒಟ್ಟಿಗೆ ತರುವುದು ಕ್ರಿಯೆಯನ್ನು ನಿರ್ವಹಿಸುತ್ತದೆ</string>
-    <string name="typing_pinch_gestures_title">̠̦̦̦</string>
     <string name="typing_pinch_merge_value">ಕೀಬೋರ್ಡ್ ಅನ್ನು ವಿಲೀನಗೊಳಿಸಿ</string>
     <string name="typing_pinch_reset_subtitle">ಪಿಂಚ್ ಮತ್ತು ಸ್ಟ್ರೆಚ್ ಅನ್ನು ವಿಭಜಿಸುವುದು ಮತ್ತು ವಿಲೀನಗೊಳಿಸುವುದಕ್ಕೆ ಹಿಂತಿರುಗಿಸಿ</string>
     <string name="typing_pinch_reset_title">ಪಿಂಚ್ ಕ್ರಿಯೆಗಳನ್ನು ಮರುಹೊಂದಿಸಿ</string>
@@ -13889,7 +13822,6 @@
     <string name="typing_smart_chips_title">ಸ್ಮಾರ್ಟ್ ಚಿಪ್‌ಗಳು</string>
     <string name="typing_smart_contact_message_ask">ಪ್ರತಿಸಾಲಿಯೂ ಕೇಳಿ</string>
     <string name="typing_smart_contact_message_sms">ಸಂದೇಶಗಳು (SMS)</string>
-    <string name="typing_smart_contact_message_subtitle">ΓΓΓ</string>
     <string name="typing_smart_contact_message_title">ಇದರೊಂದಿಗೆ ಸಂದೇಶ</string>
     <string name="typing_smart_contacts_info">ಸಂಪರ್ಕದ ಪೂರ್ಣ ಹೆಸರನ್ನು ಯಾವುದೇ ಕೇಸ್‌ನಲ್ಲಿ ಟೈಪ್ ಮಾಡಿ, ಅಥವಾ ಬೇರೆ ಯಾವುದೇ ಸಂಪರ್ಕವು ಆ ಮೊದಲ ಹೆಸರನ್ನು ಹೊಂದಿಲ್ಲದಿದ್ದಾಗ ದೊಡ್ಡ ಅಕ್ಷರದೊಂದಿಗೆ ಮೊದಲ ಹೆಸರನ್ನು ಮಾತ್ರ ಟೈಪ್ ಮಾಡಿ. ನಂತರ ಸ್ಟ್ರಿಪ್ ಹೆಸರಿನೊಂದಿಗೆ ಚಿಪ್ ಅನ್ನು ತೋರಿಸುತ್ತದೆ. ಸಂಖ್ಯೆಯನ್ನು ಭರ್ತಿ ಮಾಡಿದ ನಿಮ್ಮ ಫೋನ್ ಅಪ್ಲಿಕೇಶನ್ ತೆರೆಯಲು ಹೆಸರನ್ನು ಟ್ಯಾಪ್ ಮಾಡಿ. ನಿಮ್ಮ ಸಂದೇಶಗಳ ಅಪ್ಲಿಕೇಶನ್ ತೆರೆಯಲು ಸಂದೇಶ ಬಟನ್ ಟ್ಯಾಪ್ ಮಾಡಿ. ಕೀಬೋರ್ಡ್ ಸ್ವತಃ ಕರೆಯನ್ನು ಮಾಡುವುದಿಲ್ಲ ಮತ್ತು ನೀವು ಟೈಪ್ ಮಾಡಿದ ಹೆಸರು ಪಠ್ಯದಲ್ಲಿ ಉಳಿಯುತ್ತದೆ. ಪ್ರತಿ ಪಠ್ಯ ಕ್ಷೇತ್ರದಲ್ಲಿ ಪ್ರತಿ ಹೆಸರನ್ನು ಒಂದು ಬಾರಿ ನೀಡಲಾಗುತ್ತದೆ. ಈ ಸೆಟ್ಟಿಂಗ್‌ಗೆ ನಿಮ್ಮ ಸಂಪರ್ಕಗಳಿಗೆ ಪ್ರವೇಶದ ಅಗತ್ಯವಿದೆ ಮತ್ತು ಇದು ಪೂರ್ವನಿಯೋಜಿತವಾಗಿ ಆಫ್ ಆಗಿರುತ್ತದೆ.</string>
     <string name="typing_smart_contacts_subtitle">ಸಂಪರ್ಕದ ಹೆಸರನ್ನು ಟೈಪ್ ಮಾಡಿ ಮತ್ತು ಆ ವ್ಯಕ್ತಿಗೆ ಕರೆ ಮಾಡಲು ಅಥವಾ ಸಂದೇಶ ಕಳುಹಿಸಲು ಸ್ಟ್ರಿಪ್ ಅವಕಾಶ ನೀಡುತ್ತದೆ</string>
@@ -13927,8 +13859,6 @@
     <string name="typing_smart_punctuation_comma_subtitle">ವಾಕ್ಯವು ಅಪೂರ್ಣವಾಗಿರುವಂತೆ ತೋರಿದಾಗ ಕೀಲಿಮೆಯು , ಅನ್ನು ತೋರಿಸುತ್ತದೆ</string>
     <string name="typing_smart_punctuation_comma_title">ಅಲ್ಪವಿರಾಮವನ್ನು ಸಹ ನೀಡಿ</string>
     <string name="typing_smart_punctuation_failed">ಮಾದರಿಯನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಲು ಸ್ವಿಚ್ ಅನ್ನು ಆಫ್ ಮಾಡಿ ಮತ್ತು ಆನ್ ಮಾಡಿ</string>
-    <string name="typing_smart_punctuation_info">ΓΓΓ</string>
-    <string name="typing_smart_punctuation_ready">ಆನ್ ಆಗಿದೆ. ನೀವು ಟೈಪ್ ಮಾಡಿದಂತೆ ಕೀಲಿಯು ವಾಕ್್ಯವನ್ನು ಓದುತ್ತದೆ; ಇತರ ಗುರುತುಗಳಿಗಾಗಿ ಅದನ್ನು ಹಿಡಿದುಕೊಳ್ಳಿ</string>
     <string name="typing_smart_punctuation_size_info">ಪ್ರಮಾಣಿತವಾದದ್ದು ಸ್ವಿಚ್ ಸ್ವತಃ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿಕೊಳ್ಳುವಂತಹದ್ದಾಗಿದೆ. ದೊಡ್ಡದು ಸರಿಸುಮಾರು ಎರಡು ಪಟ್ಟು ಗಾತ್ರ ಮತ್ತು ಆಳವಾಗಿದೆ, ಪ್ರಸ್ತುತ ತರಬೇತಿ ಪಠ್ಯದಲ್ಲಿ ಪ್ರಮಾಣಿತವಾದಷ್ಟೇ ಚೆನ್ನಾಗಿ ವಾಕ್ಯವನ್ನು ಓದುತ್ತದೆ ಮತ್ತು ಪ್ರತಿ ಕೀಸ್ಟ್ರೋಕ್‌ನಲ್ಲಿ ಸುಮಾರು ಎರಡು ಪಟ್ಟು ಹೆಚ್ಚು ಸಮಯ ತೆಗೆದುಕೊಳ್ಳುತ್ತದೆ, ಒಂದು ಅಥವಾ ಎರಡು ಮಿಲಿಸೆಕೆಂಡುಗಳು. ಇನ್ನೊಂದು ಗಾತ್ರವನ್ನು ಆಯ್ಕೆ ಮಾಡುವುದರಿಂದ ಅದನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಿಕೊಳ್ಳುತ್ತದೆ ಮತ್ತು ಫೋನ್‌ನಲ್ಲಿರುವದನ್ನು ಬದಲಾಯಿಸುತ್ತದೆ.</string>
     <string name="typing_smart_punctuation_size_large">ದೊಡ್ಡದು (%1$s)</string>
     <string name="typing_smart_punctuation_size_standard">ಪ್ರಮಾಣಿತ (%1$s)</string>
@@ -14227,13 +14157,11 @@
     <string name="typing_undone_row_probation">ಸ್ಟ್ರಿಪ್‌ನಲ್ಲಿ ನೀಡಲಾಗಿದೆ, ಎಂದಿಗೂ ಮಾಡಲಾಗಿಲ್ಲ</string>
     <string name="typing_undone_row_retired">ಪ್ರಸ್ತುತ ನಿಲ್ಲಿಸಲಾಗಿದೆ</string>
     <string name="typing_undone_standing_handicap">ತುಂಬಾ ಖಚಿತವಿದ್ದಾಗ ಮಾತ್ರ</string>
-    <string name="typing_undone_standing_handicap_desc">Kibodu innu ee badhalavane madabahudu, adhare adhu thumba nischithavagirabeku. Neenu kshamisuvantha mooru thiddupadi galu.</string>
     <string name="typing_undone_standing_label">ಕೀಬೋರ್ಡ್ ಏನು ಮಾಡುತ್ತದೆ</string>
     <string name="typing_undone_standing_never">ಯಾವಾಗಲೂ ಇಲ್ಲ</string>
     <string name="typing_undone_standing_never_desc">ಎಷ್ಟು ಸಮಯ ಕಳೆದಿದ್ದರೂ ಕೀಬೋರ್ಡ್ ಈ ಬದಲಾವಣೆಯನ್ನು ಎಂದಿಗೂ ಮಾಡುವುದಿಲ್ಲ ಅಥವಾ ನೀಡುವುದಿಲ್ಲ. ನೀವು ಇದನ್ನು ಬದಲಾಯಿಸುವವರೆಗೆ ಇದು ಹಾಗೆಯೇ ಇರುತ್ತದೆ.</string>
     <string name="typing_undone_standing_retired">ಸದ್ಯಕ್ಕೆ ನಿಲ್ಲಿಸಿ</string>
     <string name="typing_undone_standing_retired_desc">ಕೀಬೋರ್ಡ್ ಈ ಬದಲಾವಣೆಯನ್ನು ಮಾಡುವುದಿಲ್ಲ. ದೀರ್ಘ ಸಮಯದ ನಂತರ ಅದು ಬದಲಾವಣೆಯನ್ನು ಮಾಡದೆ, ಸ್ಟ್ರಿಪ್‌ನಲ್ಲಿ ಮತ್ತೆ ಬದಲಾವಣೆಯನ್ನು ನೀಡುತ್ತದೆ.</string>
-    <string name="typing_undone_title">Neenu raddhu padisida thiddupadigalu</string>
     <string name="typing_value_dp">%1$d dp</string>
     <string name="typing_value_milliseconds">%1$d ಮಿ.ಸೆ</string>
     <string name="typing_value_multiplier_prefix">×%1$s</string>
@@ -14747,7 +14675,6 @@
     <string name="voice_vad_firered">ಫೈರ್-ರೆಡ್ ವಿ.ಎ.ಡಿ</string>
     <string name="voice_vad_firered_desc">102 ಭಾಷೆಗಳಲ್ಲಿ, ಅದರ ತಯಾರಕರ ಪರೀಕ್ಷೆಗಳಲ್ಲಿ Silero ಗಿಂತ ಕಡಿಮೆ ತಪ್ಪು ಎಚ್ಚರಿಕೆಗಳು. 2.3 MB ಡೌನ್‌ಲೋಡ್ ಮಾಡುತ್ತದೆ</string>
     <string name="voice_vad_firered_model_title">FireRedVAD ಮಾದರಿ</string>
-    <string name="voice_vad_grace_info">ΓΓΓ</string>
     <string name="voice_vad_grace_off">ಆಫ್</string>
     <string name="voice_vad_grace_subtitle">ಮಾತು ಮುಗಿದ ನಂತರ ಸ್ವಲ್ಪ ಸಮಯದವರೆಗೆ ಆಲಿಸುವುದನ್ನು ಮುಂದುವರಿಸಿ</string>
     <string name="voice_vad_grace_title">ಅಂತ್ಯದ ನಂತರ ಗ್ರೇಸ್</string>
@@ -14770,7 +14697,6 @@
     <string name="voice_vad_title">ವಾಕ್ಯದ ಅಂತ್ಯ ಪತ್ತೆಕಾರಕ</string>
     <string name="voice_vosk_group">ವಾಸ್ಕ್ ಮಾದರಿಗಳು</string>
     <string name="voice_vosk_model_info">Vosk ಈ ಫೋನ್‌ನಲ್ಲಿ ಆಲ್ಫಾ ಸೆಫೆಯ ಸಣ್ಣ ಕಲ್ಡಿ ಮಾದರಿಗಳನ್ನು ರನ್ ಮಾಡುತ್ತದೆ, ಪ್ರತಿ ಭಾಷೆಗೆ ಒಂದು, ಅವುಗಳಲ್ಲಿ ಹೆಚ್ಚಿನವು ಸುಮಾರು 40 MB. ನೀವು ಮಾತನಾಡುವಾಗ ಪದಗಳು ಕ್ಷೇತ್ರಕ್ಕೆ ಹೋಗುತ್ತವೆ, ಮತ್ತು ವಿರಾಮದ ನಂತರ ನಿಲ್ಲಿಸು ಎಂಬುದರಲ್ಲಿ ಹೊಂದಿಸಲಾದ ವಿರಾಮದ ನಂತರ ನುಡಿಗಟ್ಟು ತನ್ನಷ್ಟಕ್ಕೆ ತಾನೇ ಕೊನೆಗೊಳ್ಳುತ್ತದೆ. ಅವು ಯಾವುದೇ ಗುರುತುಗಳಿಲ್ಲದ ಲೋವರ್-ಕೇಸ್ ಪದಗಳನ್ನು ಬರೆಯುತ್ತವೆ; ಅಂತಹವುಗಳಿಗೆ ವಿರಾಮಚಿಹ್ನೆ ಮತ್ತು ದೊಡ್ಡಕ್ಷರಗಳನ್ನು ಸೇರಿಸಿ ಎಂಬುದನ್ನು ಆನ್ ಮಾಡಿ. ನೀವು ಡಿಕ್ತೇಟ್ ಮಾಡುವ ಪ್ರತಿ ಭಾಷೆಗೆ ಮಾದರಿಯನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ; ಇಲ್ಲಿ ಯಾವುದೇ ಮಾದರಿ ಇಲ್ಲದ ಭಾಷೆಯು ಸಿಸ್ಟಮ್ ಗುರುತಿಸುವಿಕೆಯನ್ನು ಬಳಸುತ್ತದೆ. ಪ್ರತಿಯೊಂದೂ alphacephei.com ನಿಂದ ಜಿಪ್ ಆಗಿ ಬರುತ್ತದೆ, ಅದನ್ನು ಅನ್‍ಪ್ಯಾಕ್ ಮಾಡುವ ಮೊದಲು ಅದರ SHA-256 ನೊಂದಿಗೆ ಪರಿಶೀಲಿಸಲಾಗುತ್ತದೆ.</string>
-    <string name="voice_whistle_group">ವಿസിൽ ಮಾದರಿ</string>
     <string name="voice_whistle_model_info">ವಿಸ್ಲ್ (Whistle) ಎಂಬುದು ಕ್ಯಾಕ್ಟಸ್ ಕಂಪ್ಯೂಟ್‌ನಿಂದ ಅಭಿವೃದ್ಧಿಪಡಿಸಲಾದ ಸ್ಪೀಚ್ ರೆಕಗ್ನಿಷನ್ ಮಾಡೆಲ್ ಆಗಿದ್ದು, ಇದು ಈ ಫೋನ್‌ನಲ್ಲಿ ಕಾರ್ಯನಿರ್ವಹಿಸುತ್ತದೆ. ಇದು ಇಂಗ್ಲಿಷ್, ಜರ್ಮನ್, ಫ್ರೆಂಚ್, ಸ್ಪ್ಯಾನಿಷ್, ಇಟಾಲಿಯನ್, ಡಚ್ ಮತ್ತು ಪೋಲಿಷ್ ಭಾಷೆಗಳನ್ನು ಒಳಗೊಂಡಿದೆ. ಇದು ಚಿಕ್ಕದಾಗಿದೆ ಮತ್ತು ವೇಗವಾಗಿದೆ, ನೀವು ಮಾತನಾಡುವುದನ್ನು ನಿಲ್ಲಿಸಿದ ತಕ್ಷಣವೇ ಪದಗಳು ಟೈಪ್ ಆಗುತ್ತವೆ. ಬೇರೆ ಭಾಷೆಯ ಲೇಔಟ್ ಬಳಸುತ್ತಿರುವಾಗ, ಡಿಕ್ಟೇಶನ್ ಸಿಸ್ಟಮ್ ರೆಕಗ್ನೈಸರ್ ಅನ್ನು ಬಳಸುತ್ತದೆ. ಈ ಮಾಡೆಲ್ ಹಗ್ಗಿಂಗ್ ಫೇಸ್‌ನಿಂದ ಒಮ್ಮೆ ಡೌನ್‌ಲೋಡ್ ಆಗುತ್ತದೆ, ನಂತರ ಯಾವುದೇ ಆಡಿಯೋ ಫೋನ್‌ನಿಂದ ಹೊರಹೋಗುವುದಿಲ್ಲ.</string>
     <string name="voice_whistle_model_missing">ಡೌನ್‌ಲೋಡ್ ಮಾಡಲಾಗಿಲ್ಲ · %1$s</string>
     <string name="voice_whistle_model_ready">ಸಿದ್ಧವಾಗಿದೆ. ಯಾವುದೇ ಆಡಿಯೋ ನಿಮ್ಮ ಫೋನ್‌ನಿಂದ ಹೊರಹೋಗುವುದಿಲ್ಲ</string>

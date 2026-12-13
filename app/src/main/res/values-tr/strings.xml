@@ -1000,7 +1000,7 @@
     <string name="backup_blacklist_language_label">Şu dilde engelle</string>
     <string name="backup_blacklist_language_word_subtitle">Sadece %1$s dilinde</string>
     <string name="backup_blacklist_no_matches">\"%1$s\" ile eşleşen engellenmiş kelime yok.</string>
-    <string name="backup_blacklist_pattern_backreference_error">\1 gibi geri başvurulara izin verilmez.</string>
+    <string name="backup_blacklist_pattern_backreference_error">\\1 gibi geri başvurulara izin verilmez.</string>
     <string name="backup_blacklist_pattern_body">Desen ile eşleşen her kelimeyi büyük/küçük harf duyarlılığı olmadan baştan sona gizler. /lo+l/ deseni lol ve loooool kelimelerini gizler ancak lolly kelimesini gizlemez.</string>
     <string name="backup_blacklist_pattern_empty_error">Eğik çizgiler arasına bir desen yazın.</string>
     <string name="backup_blacklist_pattern_everything_error">Bu kalıp her kelimeyi gizler.</string>
@@ -1520,7 +1520,7 @@
     <string name="backup_smb_encrypt_title">Bağlantıyı şifrele</string>
     <string name="backup_smb_host_hint">Bir ad veya IP adresi, örneğin 192.168.1.20</string>
     <string name="backup_smb_path_hint">Paylaşılan dizindeki bir klasör. Paylaşılan alanın ana dizinini kullanmak için boş bırakın. Eğer klasör mevcut değilse uygulama kendisi oluşturacaktır.</string>
-    <string name="backup_smb_share_hint">Sadece paylaşımın adı. \nasbackups için, backups yazın.</string>
+    <string name="backup_smb_share_hint">Sadece paylaşımın adı. \\\\nas\\backups için, backups yazın.</string>
     <string name="backup_smb_share_label">Paylaşım</string>
     <string name="backup_sync_contents_title">Senkronize edilenler</string>
     <plurals name="backup_sync_done_changes">
@@ -1727,7 +1727,7 @@
     <string name="clipboard_key_row_subtitle">Pano panelinin alt kısmındaki tuş sırası</string>
     <string name="clipboard_key_row_title">ABC, boşluk ve enter tuşları</string>
     <string name="clipboard_limits_group">Sınırlar</string>
-    <string name="clipboard_line_spacing_info">%100\'de satırlar yazı tipinin izin verdiği kadar birbirine yakındır. Aralarını açmak için bu değeri artırın. Varsayılan değer %130\'dur.</string>
+    <string name="clipboard_line_spacing_info" formatted="false">%100\'de satırlar yazı tipinin izin verdiği kadar birbirine yakındır. Aralarını açmak için bu değeri artırın. Varsayılan değer %130\'dur.</string>
     <string name="clipboard_line_spacing_subtitle">Bir klibin metninin satırları arasındaki boşluk</string>
     <string name="clipboard_line_spacing_title">Satır aralığı</string>
     <string name="clipboard_line_spacing_value">%1$d%%</string>
@@ -1801,8 +1801,8 @@
     <string name="clipboard_search_notes_info">Bu ayar açıkken pano araması notlarınızın içine de bakar ve bulunan kliplerin üzerinde eşleşen paragrafları listeler. Yazmak için bir pasaj dokunun veya notunu açmak için basılı tutun. Düzenli ifadeler anahtarı ve etiket filtresi notlarda da çalışır: Alıntılar etiketli bir not, kendisiyle bir klip gibi Alıntılar etiketinin altında görünür. Bağlantılar, Resimler, Dosyalar, Sabitlenmiş, Sabitlenmemiş ve Yinelenenler filtreleri notları hariç tutar. Kilitli notlar asla aranmaz. Bu ayar varsayılan olarak açıktır.</string>
     <string name="clipboard_search_notes_subtitle">Notlarınızdan aramayla eşleşen pasajları kliplerin üzerinde listeleyin</string>
     <string name="clipboard_search_notes_title">Notlarda da ara</string>
-    <string name="clipboard_search_regex_info">Bu ayar açıkken, pano aramasında yazdığınız şey düz metin yerine düzenli bir ifade olur. ^https web adresiyle başlayan klipleri bulur, \d{6} arka arkaya altı rakamı bulur ve fatura|makbuz her iki kelimeyi de bulur. Büyük/küçük harf duyarlılığı yoktur. Henüz tamamlanmamış bir desen (açık parantez gibi), tamamlanana kadar düz metin olarak aranır, böylece siz yazarken liste boş kalmaz. Bu ayar varsayılan olarak kapalıdır.</string>
-    <string name="clipboard_search_regex_subtitle">Aramayı ^https veya \d{6} gibi bir desen olarak oku</string>
+    <string name="clipboard_search_regex_info">Bu ayar açıkken, pano aramasında yazdığınız şey düz metin yerine düzenli bir ifade olur. ^https web adresiyle başlayan klipleri bulur, \\d{6} arka arkaya altı rakamı bulur ve fatura|makbuz her iki kelimeyi de bulur. Büyük/küçük harf duyarlılığı yoktur. Henüz tamamlanmamış bir desen (açık parantez gibi), tamamlanana kadar düz metin olarak aranır, böylece siz yazarken liste boş kalmaz. Bu ayar varsayılan olarak kapalıdır.</string>
+    <string name="clipboard_search_regex_subtitle">Aramayı ^https veya \\d{6} gibi bir desen olarak oku</string>
     <string name="clipboard_search_regex_title">Düzenli ifadeler</string>
     <string name="clipboard_search_subtitle">Pano panelinin üst kısmında bir arama çubuğu göster. Yazdıkça geçmişi filtreler</string>
     <string name="clipboard_search_title">Arama çubuğu</string>
@@ -2064,7 +2064,7 @@
     <string name="community_publish_updates_hint">Daha önce yayınladığınız bir %1$s kimliği, yeni bir sürümünü göndermek için</string>
     <string name="community_publish_updates_label">Öncekinin yerini alır (isteğe bağlı)</string>
     <string name="copy_rules_add_action">Kural ekle</string>
-    <string name="copy_rules_add_body">Desen bir düzenli ifadedir ve büyük/küçük harf duyarlı değildir. https?://(www\.)? her web adresinin başını kaldırır. Değiştirme işlemi, $1 gibi desenin bir grubunu adlandırabilir.</string>
+    <string name="copy_rules_add_body">Desen bir düzenli ifadedir ve büyük/küçük harf duyarlı değildir. https?://(www\\.)? her web adresinin başını kaldırır. Değiştirme işlemi, $1 gibi desenin bir grubunu adlandırabilir.</string>
     <string name="copy_rules_add_title">Bir kural ekle</string>
     <string name="copy_rules_bad_pattern">Bu desen henüz düzenli bir ifade değil</string>
     <string name="copy_rules_delete_desc">%1$s kuralını sil</string>
@@ -2393,9 +2393,9 @@
         <item quantity="other">Tablodan %1$d kod parçacığı içe aktarılsın mı?</item>
     </plurals>
     <string name="expander_deleted_snackbar">%1$s silindi</string>
-    <string name="expander_escape_backslash_label">Ters eğik çizgi \</string>
+    <string name="expander_escape_backslash_label">Ters eğik çizgi \\</string>
     <string name="expander_escape_backtick_label">Ters tırnak `</string>
-    <string name="expander_escape_info">Hemen genişletilecek şekilde ayarlanan bir kısaltma, son harfi yazdığınız anda tetikleyicisinin yerini alır. Tetikleyiciden hemen önce bu karakteri yazarsanız tetikleyici metin olarak kalır. Karakterin kendisi kaldırılır. Varsayılan değer ters eğik çizgidir, bu nedenle \btw ifadesi btw sonucunu verir. Bu karakteri kelimelerin önünde kullanıyorsanız Kapalı seçeneğini belirleyin.</string>
+    <string name="expander_escape_info">Hemen genişletilecek şekilde ayarlanan bir kısaltma, son harfi yazdığınız anda tetikleyicisinin yerini alır. Tetikleyiciden hemen önce bu karakteri yazarsanız tetikleyici metin olarak kalır. Karakterin kendisi kaldırılır. Varsayılan değer ters eğik çizgidir, bu nedenle \\btw ifadesi btw sonucunu verir. Bu karakteri kelimelerin önünde kullanıyorsanız Kapalı seçeneğini belirleyin.</string>
     <string name="expander_escape_off_label">Kapalı</string>
     <string name="expander_escape_subtitle">Tetikleyiciyi metin olarak korumak için, anında genişleyen bir tetikleyicinin önüne yazın</string>
     <string name="expander_escape_title">Kaçış karakteri</string>
@@ -2970,7 +2970,6 @@
     <string name="fonts_tool_floating_desc">Klavyeyi taşıyabileceğiniz bir panele ayırın</string>
     <string name="fonts_tool_floating_title">Yüzen klavye</string>
     <string name="fonts_tool_gallery_desc">Klavyenizdeki fotoğraflarınız ve videolarınız: albümler, seçimler, bir görüntüleyici ve düzenleyici ve uygulamaya yalnızca bir kopya veren bir gönderim aracı</string>
-    <string name="fonts_tool_gif_desc">GIF\'leri (Klipy, GIPHY) arayın ve klavyeden gönderin</string>
     <string name="fonts_tool_grammar_desc">Yazdığınız metni dil bilgisi hataları için kontrol edin. Harper bunu çevrimdışı yapar</string>
     <string name="fonts_tool_grammar_title">Dil bilgisi denetimi</string>
     <string name="fonts_tool_handwriting_desc">Parmak veya S Pen ile el yazısıyla kelimeler yazın. Tanıma işlemini cihazınız yapar</string>
@@ -4021,7 +4020,6 @@
         <item quantity="one">Uygulama, %2$d çıkartma ile %1$s öğesini içe aktardı.</item>
         <item quantity="other">Uygulama, %2$d çıkartma ile %1$s öğesini içe aktardı.</item>
     </plurals>
-    <string name="import_stickers_empty_subtitle">Fotoğraflarınızdan çıkartmalar ekleyin veya klavyedeki bir Klipy ya da GIPHY çıkartmasına basılı tutun</string>
     <string name="import_stickers_empty_title">Bu pakette çıkartma yok</string>
     <string name="import_stickers_move_selected">Seçilen çıkartmaları başka bir pakete taşı</string>
     <plurals name="import_stickers_move_title">
@@ -4526,7 +4524,7 @@
     <string name="keypress_top_row_holds_none_desc">Rakam yok, bu yüzden tuşlar aksanlarıyla açılır</string>
     <string name="keypress_top_row_holds_subtitle">q\'dan p\'ye kadar basılı tutmanın yazdıkları</string>
     <string name="keypress_top_row_holds_symbols">Semboller</string>
-    <string name="keypress_top_row_holds_symbols_desc">Rakamlar yerine ! @ # $ % ^ &amp; * ( )</string>
+    <string name="keypress_top_row_holds_symbols_desc" formatted="false">Rakamlar yerine ! @ # $ % ^ &amp; * ( )</string>
     <string name="keypress_top_row_holds_title">Üst satıra basılı tutma</string>
     <string name="keypress_value_dp">%1$d dp</string>
     <string name="keypress_value_ms">%1$d ms</string>
@@ -4697,7 +4695,7 @@
     <string name="langemoji_emoji_insert_replace_desc">Doğum günü yazın, 🎂 tuşuna basın ve sadece 🎂 kalsın</string>
     <string name="langemoji_emoji_insert_replace_label">Kelimeyi değiştir</string>
     <string name="langemoji_emoji_kaomoji_info">Bu, emoji panelindeki sekmelerin sonuna bir Kaomoji sekmesi ve bir İfadeler sekmesi ekler. Kaomoji, (╯°□°）╯︵ ┻━┻ gibi Japon tarzı yüzlerdir. İfadeler ise :-D ve &lt;3 gibi Batılı ASCII ifadeleridir. Her iki sekme de bunları ruh haline göre gruplandırır. Birine bastığınızda, klavye bunu düz metin olarak yazar. Emoji geçmişinize gitmez.</string>
-    <string name="langemoji_emoji_kaomoji_subtitle">İki ekstra sekme: ¯\_(ツ)_/¯ ve :-)</string>
+    <string name="langemoji_emoji_kaomoji_subtitle">İki ekstra sekme: ¯\\_(ツ)_/¯ ve :-)</string>
     <string name="langemoji_emoji_kaomoji_title">Kaomoji ve İfadeler</string>
     <string name="langemoji_emoji_keywords_subtitle">Emojiyi başka bir dilde aramak için anahtar kelimeleri indirin veya içe aktarın</string>
     <string name="langemoji_emoji_keywords_title">Emoji anahtar kelimeleri</string>
@@ -5648,7 +5646,7 @@
     <string name="layout_editor_action_switch_ime_title">Belirli bir klavyeye geç</string>
     <string name="layout_editor_action_switch_layout_detail">Etkinleştirdiğiniz bir sonraki düzene geçer</string>
     <string name="layout_editor_action_switch_layout_title">Düzeni değiştir</string>
-    <string name="layout_editor_action_symbols_detail">\?123 ve =\&lt; sayfaları arasında geçiş yapar</string>
+    <string name="layout_editor_action_symbols_detail">\?123 ve =\\&lt; sayfaları arasında geçiş yapar</string>
     <string name="layout_editor_action_symbols_title">Semboller sayfası</string>
     <string name="layout_editor_action_tab_detail">Gerçek bir Tab tuşu basışı gönderir</string>
     <string name="layout_editor_action_tab_title">Sekme</string>
@@ -5723,7 +5721,6 @@
     <string name="layout_editor_composer_inherit_desc">Yöntemi yukarıdaki dil belirler</string>
     <string name="layout_editor_composer_jyutping">Jyutping (粵拼)</string>
     <string name="layout_editor_composer_jyutping_desc">Kantonca sesleri Latin harfleriyle yazın</string>
-    <string name="layout_editor_composer_khipro">Khipro (ক্ষিপ্র)</string>
     <string name="layout_editor_composer_khipro_dark">Khipro Koyu</string>
     <string name="layout_editor_composer_khipro_dark_desc">Khipro, ancak harfler yalnızca onlardan sonra / tuşuna bastığınızda birleşir</string>
     <string name="layout_editor_composer_khipro_desc">Banglaceyi küçük harflerle, f ve / değiştiricilerini kullanarak yazın</string>
@@ -6141,7 +6138,6 @@
     <string name="layout_editor_width_increase_desc">Tuşu genişlet</string>
     <string name="layout_editor_width_percent_label">Satır payı</string>
     <string name="layout_editor_your_layouts_title">Düzenleriniz</string>
-    <string name="layout_extend_edge_keys_info">Bazı satırlar klavyeden daha kısadır, örneğin QWERTY\'nin A\'dan L\'ye olan satırı. Sol ve sağ uçlarında boşluk vardır. Bu ayar açıkken, o boşluğa dokunmak o satırın ucundaki tuşu yazar, yani A\'nın soluna dokunmak A yazar. Tuşlar boyut veya konum değiştirmez. Sadece dokunabileceğiniz alan genişler. Bu ayar varsayılan olarak açıktır.</string>
     <string name="layout_extend_edge_keys_subtitle">Kısa bir satırın sonundaki boş alana dokunmak en yakın tuşu yazar</string>
     <string name="layout_extend_edge_keys_title">Kenar tuşlarını boşluklara kadar genişlet</string>
     <string name="layout_floating_handle_bottom_label">Tuşların altında</string>
@@ -6231,10 +6227,10 @@
     <string name="layout_number_row_in_symbols_subtitle">Rakam satırını ?123 sembol katmanında da tut</string>
     <string name="layout_number_row_in_symbols_title">Sembollerde sayı satırı</string>
     <string name="layout_number_row_info">Klavye, harf tuşlarının üzerine 1\'den 0\'a kadar bir rakam satırı ekler, böylece bir rakam için basılı tutmanız gerekmez. Bu açıkken üst harf satırına basılı tutulduğunda çıkan rakamlar kullanılamaz. Klavye bir satır daha uzar.</string>
-    <string name="layout_number_row_on_keypad_info">Bir sayı, telefon, tarih veya saat alanı, halihazırda rakamlarla başlayan bir tuş takımı alır, bu nedenle sayı satırı bunun yerine şu sembolleri taşır: telefon alanında + * # , ; ( ) - / . ve diğerlerinde + - * / = ( ) % : . Bu varsayılan ayardır. Bunu kapatarak bir satır daha kısa olan çıplak tuş takımında yazabilirsiniz. Harflerin üzerindeki rakam satırı bundan etkilenmez.</string>
+    <string name="layout_number_row_on_keypad_info" formatted="false">Bir sayı, telefon, tarih veya saat alanı, halihazırda rakamlarla başlayan bir tuş takımı alır, bu nedenle sayı satırı bunun yerine şu sembolleri taşır: telefon alanında + * # , ; ( ) - / . ve diğerlerinde + - * / = ( ) % : . Bu varsayılan ayardır. Bunu kapatarak bir satır daha kısa olan çıplak tuş takımında yazabilirsiniz. Harflerin üzerindeki rakam satırı bundan etkilenmez.</string>
     <string name="layout_number_row_on_keypad_subtitle">Sayı ve telefon alanlarında tuş takımının üzerindeki satırı koru</string>
     <string name="layout_number_row_on_keypad_title">Sayısal tuş takımlarında sembol satırı</string>
-    <string name="layout_number_row_shift_symbols_info">Harf düzeninde shift tuşuna basılı tuttuğunuzda, sayı satırı rakamlar yerine sembol katmanının dolu satırını (= \ &lt; &gt; [ ] { } | ~) gösterir. Bu sembollere tek bir shift ile ulaşırsınız ve semboller katmanına geçiş yapmazsınız. İkinci semboller katmanında, sayı satırı zaten daha fazla ok ve karşılaştırma sembolü gösterir.</string>
+    <string name="layout_number_row_shift_symbols_info">Harf düzeninde shift tuşuna basılı tuttuğunuzda, sayı satırı rakamlar yerine sembol katmanının dolu satırını (= \\ &lt; &gt; [ ] { } | ~) gösterir. Bu sembollere tek bir shift ile ulaşırsınız ve semboller katmanına geçiş yapmazsınız. İkinci semboller katmanında, sayı satırı zaten daha fazla ok ve karşılaştırma sembolü gösterir.</string>
     <string name="layout_number_row_shift_symbols_subtitle">Rakam satırını sembollere dönüştürmek için shift tuşuna basılı tutun</string>
     <string name="layout_number_row_shift_symbols_title">Shift tuşundaki semboller</string>
     <string name="layout_number_row_subtitle">Harflerin üzerinde bir rakam satırı göster</string>
@@ -6457,7 +6453,7 @@
     <string name="lookup_settings_recordings_title">Kaydedilen telaffuzlar</string>
     <string name="lookup_settings_selection_subtitle">Seçili metin için diğer uygulamaların menüsünde arama yap</string>
     <string name="lookup_settings_selection_title">Seçim menüsünde ara</string>
-    <string name="lookup_settings_site_custom_hint">Kelimenin geleceği yer olan https://example.com/search?q=%s gibi bir yapıyla birlikte %s adresiniz. Menüde adı ile Gösterilir.</string>
+    <string name="lookup_settings_site_custom_hint" formatted="false">Kelimenin geleceği yer olan https://example.com/search?q=%s gibi bir yapıyla birlikte %s adresiniz. Menüde adı ile Gösterilir.</string>
     <string name="lookup_settings_site_custom_title">Kendi web siteniz</string>
     <string name="lookup_settings_site_subtitle">Sözlük\'ün Şurada Aç menüsünde %1$s teklif et</string>
     <string name="lookup_settings_style_title">Dokunulan kelime için kart</string>
@@ -9091,7 +9087,6 @@
     <string name="search_kw_translate_models">çevrimdışı çeviri modeli indirme silme depolama ml kit google</string>
     <string name="search_kw_translate_nllb">çevrimdışı çeviri modeli indir sil depolama nllb meta facebook ctranslate2 200 dil svahili amharca yoruba ticari olmayan</string>
     <string name="search_kw_translate_only_downloaded">çevrimdışı model seçici menüsünü gizle</string>
-    <string name="search_kw_translate_server">openai uyumlu kendi kendine barındırılan yerel llm yapay zeka modeli ollama llama studio vllm localai sohbet tamamlamaları</string>
     <string name="search_kw_typing">yazım denetimi, otomatik tamamlama, tahmini metin, kaydırma, kaydırarak yazma, hareketler, kişiler, geri al</string>
     <string name="search_kw_typing_auto_capitalize">otomatik büyük harf otomatik büyük harfe çevirme</string>
     <string name="search_kw_typing_auto_close_brackets">otomatik kapatma parantez eşleştirme tamamlama</string>
@@ -9686,7 +9681,6 @@
     <string name="speech_voices_missing_languages">%1$s için çevrimdışı ses yok. Telefonun kendi sesi bunları okur.</string>
     <string name="speech_voices_not_in_build">Bu sürümde ONNX Runtime yoktur, bu nedenle çevrimdışı sesler kullanılamaz. Telefonun kendi sesi yüksek sesle okur.</string>
     <string name="speech_voices_offline_build_info">Bu çevrimdışı derleme sesleri indiremez. Sesli okuma bunun yerine telefonun metin okuma sesini kullanır.</string>
-    <string name="spell_checker_name">WM Klavye (Harper)</string>
     <string name="spell_module_title">Hunspell yazım denetleyicisi</string>
     <string name="st_sign_in_no_client">Bu sürüm SmartThings girişi içermez; bunun yerine kişisel bir erişim belirteci yapıştırın.</string>
     <string name="st_sign_in_subtitle">Tarayıcınız Samsung giriş sayfasını açar. SmartThings, klavyeye yaklaşık bir ay kullanılmadığında kendini yenileyen bir anahtar verir.</string>
@@ -13209,7 +13203,7 @@
     <string name="typing_flick_popup_info">Kaydırma yönleri olan bir tuşu basılı tuttuğunuzda, tuşun üzerinde 3x3\'lük bir ızgarada merkez karakteri ve tüm kaydırma karakterlerini gösteren bir açılır pencere belirir. Parmağınızın hareket ettiği yön aydınlanır, böylece kaldırmadan önce kontrol edebilirsiniz. Tuşlar zaten kaydırma kollarını gösteriyorsa ve etraflarındaki tuşları kapatan bir açılır pencere istemiyorsanız bunu kapatın. Varsayılan olarak açıktır.</string>
     <string name="typing_flick_popup_subtitle">Bir kaydırma tuşunu basılı tutmak, karakterlerini bir çarpı şeklinde gösterir ve parmağınızın altındaki karakter aydınlanır</string>
     <string name="typing_flick_popup_title">Flick açılır penceresi</string>
-    <string name="typing_flick_reach_info">Kaydırmalı yazma açıkken, hafifçe vurma karakterleri olan bir harf üzerinde başlayan bir kaydırma, parmağınızın indiği yerden tuşun köşegenine göre ölçülen bu mesafeye kadar hafifçe vurma olarak kalır. Bunun ötesinde, kaydırma kaydırılmış bir kelime olur. Dönüş yapan veya hafifçe vurma karakterinin işaret etmediği bir yönde başka bir harfe ulaşan bir kaydırma, daha çabuk bir kelimeye dönüşür. Bu tuşlardan yapılan uzun kaydırmalar geç başlıyorsa erişimi düşürün; uzun bir hafifçe vurma kelimeye dönüşüyorsa artırın. Varsayılan %141\'dir.</string>
+    <string name="typing_flick_reach_info" formatted="false">Kaydırmalı yazma açıkken, hafifçe vurma karakterleri olan bir harf üzerinde başlayan bir kaydırma, parmağınızın indiği yerden tuşun köşegenine göre ölçülen bu mesafeye kadar hafifçe vurma olarak kalır. Bunun ötesinde, kaydırma kaydırılmış bir kelime olur. Dönüş yapan veya hafifçe vurma karakterinin işaret etmediği bir yönde başka bir harfe ulaşan bir kaydırma, daha çabuk bir kelimeye dönüşür. Bu tuşlardan yapılan uzun kaydırmalar geç başlıyorsa erişimi düşürün; uzun bir hafifçe vurma kelimeye dönüşüyorsa artırın. Varsayılan %141\'dir.</string>
     <string name="typing_flick_reach_subtitle">Kaydırmalı yazma devreye girmeden önce, bir kaydırma tuşundan yapılan hareketin ne kadar uzağa gidebileceği ve hala bir kaydırma hareketi olarak kabul edileceği</string>
     <string name="typing_flick_reach_title">Flick erişimi</string>
     <string name="typing_forward_delete_swipe_subtitle">İlerideki metni temizlemek için ileri silme tuşunu sağa kaydırın</string>
@@ -13562,7 +13556,7 @@
     <string name="typing_key_swipe_preset_punctuation_desc">Nokta tuşunda: solda virgül, yukarıda soru işareti, sağda ünlem işareti</string>
     <string name="typing_key_swipe_preset_subtitle">Tek seferde sayılar, semboller veya düzenleme kısayolları</string>
     <string name="typing_key_swipe_preset_symbols">Semboller</string>
-    <string name="typing_key_swipe_preset_symbols_desc">Üst satırda ! @ # $ % ^ &amp; * ( ) sola ve yukarı</string>
+    <string name="typing_key_swipe_preset_symbols_desc" formatted="false">Üst satırda ! @ # $ % ^ &amp; * ( ) sola ve yukarı</string>
     <string name="typing_key_swipe_preset_title">Bir ön ayar ekle</string>
     <string name="typing_key_swipe_row_title">%1$s tuşu</string>
     <string name="typing_key_swipes_info">Bir tuşun etrafındaki sekiz yönden herhangi birine bir karakter veya eylem atayın; tuştan o yöne doğru kısa bir kaydırma hareketiyle bunu yazabilir veya çalıştırabilirsiniz. Kaydırma hareketleri bir düzene değil, tuşa aittir; bu nedenle Q tuşunun sağ üstüne koyduğunuz 1, QWERTY, AZERTY ve Q içeren diğer tüm düzenlerde orada olacaktır. Bir düzenin o yönde zaten bir kaydırma hareketi varsa, düzenin kendi kaydırma hareketi kalır. Her tuş, kaydırma hareketlerini üzerinde küçük bir şekilde gösterir ve kaydırarak yazma çalışmaya devam eder: dönen veya başka bir harfe devam eden bir kaydırma hareketi, bir kelimeyi kaydırır. Kaydırma hareketleri olan bir tuş, ipucu ve seçim için kaydırma hareketinden vazgeçer. Bunlar yalnızca harfler sayfasında kullanılabilir.</string>
@@ -13640,12 +13634,12 @@
     <string name="typing_letter_swipe_select_key_label">Bir tuşa kaydır</string>
     <string name="typing_letter_swipe_type_words_desc">Tuşlar üzerinde kaydırma bir kelime yazar</string>
     <string name="typing_letter_swipe_type_words_label">Kelimeleri yaz</string>
-    <string name="typing_lm_strength_info">Siz bir kelime yazarken içerik modeli cümleyi okur ve ona uyan adayları öne çıkarır; örneğin \"gitmek\" kelimesinden sonra \"istiyorum\" gelir. Bu, bir kelimenin ne kadar öne çıkarılacağını veya geride bırakılacağını belirler. Binlerce yazılmış cümle üzerinde ölçülen varsayılan değer %100\'dür. Daha düşük değer tuşlara ve sözlüklere daha çok güvenir, %0 ise sonraki kelimeyi tahmin etmeye devam ederken modelin sıralamaya karışmasını engeller. Daha yüksek değer ise modelin tuşların yazdığı kelimeyi daha sık geçersiz kılmasını sağlar; bu, kaydırmalı yazmada yardımcı olabilir ancak kastetmediğiniz bir kelimeyi de seçebilir.</string>
+    <string name="typing_lm_strength_info" formatted="false">Siz bir kelime yazarken içerik modeli cümleyi okur ve ona uyan adayları öne çıkarır; örneğin \"gitmek\" kelimesinden sonra \"istiyorum\" gelir. Bu, bir kelimenin ne kadar öne çıkarılacağını veya geride bırakılacağını belirler. Binlerce yazılmış cümle üzerinde ölçülen varsayılan değer %100\'dür. Daha düşük değer tuşlara ve sözlüklere daha çok güvenir, %0 ise sonraki kelimeyi tahmin etmeye devam ederken modelin sıralamaya karışmasını engeller. Daha yüksek değer ise modelin tuşların yazdığı kelimeyi daha sık geçersiz kılmasını sağlar; bu, kaydırmalı yazmada yardımcı olabilir ancak kastetmediğiniz bir kelimeyi de seçebilir.</string>
     <string name="typing_lm_strength_subtitle">Bağlam modelinin yazdıklarınız için önerilen kelimeleri ne ölçüde kaydırdığı</string>
     <string name="typing_lm_strength_title">Dil modeli gücü</string>
     <string name="typing_magnifier_follows_subtitle">Büyüteci imlecin üzerinde tutun. Kapalıyken klavyenin üstünde kalır</string>
     <string name="typing_magnifier_follows_title">Metni takip et</string>
-    <string name="typing_mistype_tolerance_info">Her dokunuş sadece isabet ettiği tuşa göre değil, düştüğü yere göre okunur, bu nedenle bir tuşun kenarına yakın bir dokunuş yanındaki tuş olarak okunabilir. Bu ayar, okumanın ne kadar esnek olacağını belirler. %100\'ün üzerinde, komşu bir tuşun içindeki bir dokunuş hala olası bir kayma olarak kabul edilir; bu, hızlı veya yoğun yazma ve büyük parmaklar için uygundur. %100\'ün altında, isabet ettiğiniz tuşa daha fazla güvenilir; bu, dikkatli yazma için uygundur. Şeridin hangi kelimeleri önerdiğini ve otomatik düzeltmenin neyi seçtiğini değiştirir. Varsayılan değer %100\'dür.</string>
+    <string name="typing_mistype_tolerance_info" formatted="false">Her dokunuş sadece isabet ettiği tuşa göre değil, düştüğü yere göre okunur, bu nedenle bir tuşun kenarına yakın bir dokunuş yanındaki tuş olarak okunabilir. Bu ayar, okumanın ne kadar esnek olacağını belirler. %100\'ün üzerinde, komşu bir tuşun içindeki bir dokunuş hala olası bir kayma olarak kabul edilir; bu, hızlı veya yoğun yazma ve büyük parmaklar için uygundur. %100\'ün altında, isabet ettiğiniz tuşa daha fazla güvenilir; bu, dikkatli yazma için uygundur. Şeridin hangi kelimeleri önerdiğini ve otomatik düzeltmenin neyi seçtiğini değiştirir. Varsayılan değer %100\'dür.</string>
     <string name="typing_mistype_tolerance_subtitle">Bir dokunuşun komşu bir tuşa ne kadar girebileceği ve yine de bir kayma olarak sayılacağı</string>
     <string name="typing_mistype_tolerance_title">Yazım hatası toleransı</string>
     <string name="typing_modifier_drag_info">Shift tuşundan bir harfe sürükleyip bırakın ve büyük harf yazın. Ctrl, Alt veya Meta\'dan bir tuşa sürükleyerek Ctrl+C gibi kısayollar gönderin. Bu sürükleme hareketleri kendi hareketlerinizi engelliyorsa bunu kapatın. Shift\'e dokunma, büyük harf kilidi için çift dokunma ve başka bir parmakla büyük harf yazmak için basılı tutma özellikleri çalışmaya devam eder.</string>

@@ -207,7 +207,7 @@
         <item quantity="one">Appen fjernet %1$d utløser som tastaturet ikke kan overvåke. Snippet-en blir værende i listen.</item>
         <item quantity="other">Appen fjernet %1$d utløsere som tastaturet ikke kan overvåke. Snippet-ene blir værende i listen.</item>
     </plurals>
-    <string name="core_content_snippet_text_bad_header">Starter med ===, men er ikke en hel === utløser === linje. For å starte en tekstlinje med ===, skriv \=== i stedet</string>
+    <string name="core_content_snippet_text_bad_header">Starter med ===, men er ikke en hel === utløser === linje. For å starte en tekstlinje med ===, skriv \\=== i stedet</string>
     <string name="core_content_snippet_text_bad_pattern">Mønsteret kan ikke brukes: %1$s</string>
     <string name="core_content_snippet_text_bad_value">%1$s kan ikke være %2$s</string>
     <string name="core_content_snippet_text_before_header">Tekst før den første 222-utløserlinjen 222. Start en blokk med én, eller begynn linjen med #</string>
@@ -220,7 +220,7 @@
     <string name="core_content_snippet_text_skipped_line">Hoppet over utdraget på linje %1$d, som inneholder en feil</string>
     <string name="core_content_snippet_text_unknown_link">\@link har navnet %1$s, og ingen snutt her har den utløseren</string>
     <string name="core_content_snippet_text_unknown_picture">\@picture navngir %1$s, som ingen snutt bruker. Legg til bilder i snuttens egne redigeringsverktøy</string>
-    <string name="core_content_snippet_text_unknown_setting">Tastaturet kjenner ikke innstillingen %1$s. For å starte en tekstbit med @, skriv \@ i stedet</string>
+    <string name="core_content_snippet_text_unknown_setting">Tastaturet kjenner ikke innstillingen %1$s. For å starte en tekstbit med @, skriv \\@ i stedet</string>
     <string name="core_content_snippet_var_app_info">Navnet på appen du skriver i</string>
     <string name="core_content_snippet_var_battery_info">Batteriladningen, for eksempel 85 %</string>
     <string name="core_content_snippet_var_clip_info">Den nyeste utklippstavleoppføringen</string>

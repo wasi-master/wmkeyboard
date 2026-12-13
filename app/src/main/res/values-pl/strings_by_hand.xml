@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Translations a person wrote or checked. tools/i18n/pull-play-translations.py
+     never writes these keys into strings.xml beside this file, so a Play pull
+     keeps them. A key here must not also be in that strings.xml: a resource
+     declared twice fails the build. -->
+<resources>
+    <string name="fonts_tool_gif_desc">Wyszukuj pliki GIF (KLIPY, GIPHY) i wysyłaj je bezpośrednio z klawiatury</string>
+    <string name="import_stickers_empty_subtitle">Dodaj naklejki ze swoich zdjęć lub naciśnij i przytrzymaj naklejkę KLIPY lub GIPHY na klawiaturze</string>
+    <string name="layout_editor_composer_khipro">Khipro Classic (ক্ষিপ্র)</string>
+    <string name="layout_extend_edge_keys_info">Niektóre rzędy są krótsze niż klawiatura, na przykład rząd od A do L w układzie QWERTY. Mają one puste miejsce po lewej i prawej stronie. Gdy to ustawienie jest włączone, dotknięcie w tym miejscu powoduje wpisanie znaku znajdującego się na końcu rzędu, więc dotknięcie na lewo od A wpisuje A. Klawisze nie zmieniają rozmiaru ani położenia. Powiększa się tylko obszar, który można dotknąć.</string>
+    <string name="search_kw_translate_server">openai compatible selfhosted hosted local llm ai model ollama llama studio vllm localai chat completions mozhi simplytranslate lingva translite libretranslate</string>
+    <string name="spell_checker_name">Klawiatura WM</string>
+    <string name="tooldetail_media_klipy_label">Klucz API KLIPY</string>
+</resources>

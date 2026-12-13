@@ -207,7 +207,7 @@
         <item quantity="one">Az alkalmazás eltávolított %1$d triggert, amelyet a billentyűzet nem tud figyelni. A kódrészlete a listában marad.</item>
         <item quantity="other">Az alkalmazás eltávolított %1$d triggert, amelyet a billentyűzet nem tud figyelni. A kódrészleteik a listában maradnak.</item>
     </plurals>
-    <string name="core_content_snippet_text_bad_header">===-gal kezdődik, de nem egy teljes === kioldó === sor. Ha egy szövegsort ===-gal szeretne kezdeni, írjon helyette \===-t</string>
+    <string name="core_content_snippet_text_bad_header">===-gal kezdődik, de nem egy teljes === kioldó === sor. Ha egy szövegsort ===-gal szeretne kezdeni, írjon helyette \\===-t</string>
     <string name="core_content_snippet_text_bad_pattern">A minta nem használható: %1$s</string>
     <string name="core_content_snippet_text_bad_value">A(z) %1$s nem lehet %2$s</string>
     <string name="core_content_snippet_text_before_header">Szöveg az első === trigger === sor előtt. Kezdjen egy blokkot egyessel, vagy kezdje a sort #-tel</string>
@@ -219,7 +219,7 @@
     </plurals>
     <string name="core_content_snippet_text_unknown_link">A(z) @link neve %1$s, és egyetlen részlet sem rendelkezik ilyen kiváltófeltétellel</string>
     <string name="core_content_snippet_text_unknown_picture">A @picture a %1$s nevet adja meg, amelyet egyetlen kódrészlet sem használ. Adj hozzá képeket a kódrészlet saját szerkesztőjében</string>
-    <string name="core_content_snippet_text_unknown_setting">A billentyűzet nem ismeri a(z) %1$s beállítást. Ha a kódrészlet szövegét @ jelekkel szeretné kezdeni, írjon helyette \@ jelet</string>
+    <string name="core_content_snippet_text_unknown_setting">A billentyűzet nem ismeri a(z) %1$s beállítást. Ha a kódrészlet szövegét @ jelekkel szeretné kezdeni, írjon helyette \\@ jelet</string>
     <string name="core_content_snippet_var_app_info">Annak az alkalmazásnak a neve, amelyben gépel</string>
     <string name="core_content_snippet_var_battery_info">Az akkumulátor töltöttsége, például 85%</string>
     <string name="core_content_snippet_var_clip_info">A legújabb vágólap-bejegyzés</string>

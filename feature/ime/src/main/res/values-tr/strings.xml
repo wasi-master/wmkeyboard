@@ -1551,7 +1551,6 @@
     <string name="ime_gif_favourites_empty">Henüz favori yok. Eklemek için bir GIF\'e uzun basın.</string>
     <string name="ime_gif_favourites_label">Favoriler</string>
     <string name="ime_gif_item_desc">GIF</string>
-    <string name="ime_gif_need_key_body">GIF aracı, Klipy veya GIPHY\'den bir API anahtarına ihtiyaç duyar. Her iki anahtar da ücretsizdir. Bu araç için ayarlara bir anahtar ekleyin.</string>
     <string name="ime_gif_recent_empty">Gönderdiğiniz GIF\'ler burada görünür.</string>
     <string name="ime_gif_recent_label">Son kullanılanlar</string>
     <string name="ime_gif_search_empty">“%1$s” için GIF bulunamadı</string>
@@ -3167,8 +3166,6 @@
     <string name="ime_sticker_info_untitled">Başlıksız</string>
     <string name="ime_sticker_local_search_empty">“%1$s” ile eşleşen çıkartmanız yok</string>
     <string name="ime_sticker_manage_packs_action">Paketleri yönet</string>
-    <string name="ime_sticker_need_key_body">Çıkartma aracı, Klipy veya GIPHY\'den bir API anahtarına ihtiyaç duyar. Her iki anahtar da ücretsizdir. Bu araç için ayarlara bir anahtar ekleyin.</string>
-    <string name="ime_sticker_no_packs_empty">Henüz çıkartma paketi yok. Ayarlardan bir paket oluşturun. Ayrıca buraya kaydetmek için Klipy veya GIPHY\'den bir çıkartmaya basılı tutabilirsiniz.</string>
     <plurals name="ime_sticker_offer_count">
         <item quantity="one">%1$d çıkartma</item>
         <item quantity="other">%1$d çıkartma</item>

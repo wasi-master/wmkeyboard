@@ -365,7 +365,6 @@
     <string name="addon_plugin_no_permissions_title">അതിന്റെ സ്വന്തം പാനലിന് പുറത്ത് ഒന്നുമില്ല</string>
     <string name="addon_plugin_permissions_title">ഈ പ്ലഗിന് എന്ത് ചെയ്യാൻ കഴിയും</string>
     <string name="addon_plugin_risky_title">നിങ്ങൾ ഓണാക്കുന്നത് വരെ ഓഫാണ്</string>
-    <string name="addon_plugin_sandbox_body_v5">പ്ലിഗ്ഇന്കള് ഒരു സാന്ഡ്ബോക്സില് പ്രവര്ത്തിക്കുന്നു. നിସ്സാല് ടാപ് ചെଯ്തിരിക്കുന്നത് ഒരു പ്ലിഗ്ഇന്ട്മ് കാണുന്നിଲ്. വാନ്രിମ് ചെଯ്തിରിക്കുന്ന കഴിവുകള് നിସ്സാല് നിସ്രിପ്ര്സ്രിିല് ഒന്നാമത് നിର്ദ്ദേശങ്ങ്ള് മറച്ചുവ്തിരിക്കുന്നു.</string>
     <string name="addon_preview_action">പ്രിവ്യൂ</string>
     <plurals name="addon_preview_emoji_count">
         <item quantity="one">%1$d ഇമോജിക്ക് പേരുണ്ട്</item>
@@ -1002,7 +1001,7 @@
     <string name="backup_blacklist_language_label">ഇതിൽ ബ്ലോക്ക് ചെയ്യുക</string>
     <string name="backup_blacklist_language_word_subtitle">%1$s-ൽ മാത്രം</string>
     <string name="backup_blacklist_no_matches">\"%1$s\" എന്നതിനോട് പൊരുത്തപ്പെടുന്ന തടഞ്ഞ വാക്കുകളൊന്നുമില്ല.</string>
-    <string name="backup_blacklist_pattern_backreference_error">\1 പോലെയുള്ള ബാക്ക് റഫറൻസുകൾ അനുവദനീയമല്ല.</string>
+    <string name="backup_blacklist_pattern_backreference_error">\\1 പോലെയുള്ള ബാക്ക് റഫറൻസുകൾ അനുവദനീയമല്ല.</string>
     <string name="backup_blacklist_pattern_body">കേസ് പരിഗണിക്കാതെ, പാറ്റേൺ പൊരുത്തപ്പെടുന്ന എല്ലാ വാക്കും ആദ്യം മുതൽ അവസാനം വരെ മറയ്ക്കുന്നു. /lo+l/ എന്നത് lol, loooool എന്നിവയെ മറയ്ക്കുന്നു എന്നാൽ lolly എന്നതിനെ അല്ല.</string>
     <string name="backup_blacklist_pattern_empty_error">സ്്ലാഷുകൾക്കിടയിൽ ഒരു പാറ്റേൺ എഴുതുക.</string>
     <string name="backup_blacklist_pattern_everything_error">ഈ പാറ്റേൺ എല്ലാ വാക്കും മറയ്ക്കും.</string>
@@ -1269,7 +1268,6 @@
     <string name="backup_location_own_summary">സ്വന്തം ക്രമീകരണങ്ങൾ: %1$s</string>
     <string name="backup_location_page_gone">ഈ സ്ഥലം നീക്കം ചെയ്തിരിക്കുന്നു.</string>
     <string name="backup_location_page_open">%1$s-നുള്ള ക്രമീകരണങ്ങൾ തുറക്കുക</string>
-    <string name="backup_location_page_subtitle">ഈ സ്ഥലം എത്ര തവണ ബാക്കപ്പ് ചെയ്യപ്പെടുന്നു, എന്തൊക്കെ ഉൾപ്പെടുന്നു, അല്ലെങ്കിൽ മറ്റെല്ലാ இடங்களிலும் ഉള്ളതുപോലെ</string>
     <string name="backup_location_page_title">ബാക്ക്അപ്പ് ക്രമീകരണങ്ങൾ</string>
     <string name="backup_location_paused">താൽക്കാലികമായി നിർത്തി</string>
     <string name="backup_location_remove">നീക്കം ചെയ്യുക</string>
@@ -1522,7 +1520,7 @@
     <string name="backup_smb_encrypt_title">കണക്ഷൻ എൻക്രിപ്റ്റ് ചെയ്യുക</string>
     <string name="backup_smb_host_hint">ഒരു പേര് അല്ലെങ്കിൽ ഐപി വിലാസം, ഉദാഹരണത്തിന് 192.168.1.20</string>
     <string name="backup_smb_path_hint">ഷെയറിലെ ഒരു ഫോൾഡർ. ഷെയറിന്റെ മുകൾഭാഗം ഉപയോഗിക്കാൻ ഇത് ശൂന്യമായി വിടുക. ഫോൾഡർ അവിടെ ഇല്ലെങ്കിൽ ആപ്പ് അത് നിർമ്മിക്കും.</string>
-    <string name="backup_smb_share_hint">ഷെയറിന്റെ പേര് മാത്രം. \nasbackups-ന്, backups എന്ന് ടൈപ്പ് ചെയ്യുക.</string>
+    <string name="backup_smb_share_hint">ഷെയറിന്റെ പേര് മാത്രം. \\\\nas\\backups-ന്, backups എന്ന് ടൈപ്പ് ചെയ്യുക.</string>
     <string name="backup_smb_share_label">ഷെയർ</string>
     <string name="backup_sync_contents_title">എന്തൊക്കെയാണ് സിങ്ക് ചെയ്യുന്നത്</string>
     <plurals name="backup_sync_done_changes">
@@ -1729,7 +1727,7 @@
     <string name="clipboard_key_row_subtitle">ക്ലിപ്പ്ബോർഡ് പാനലിന്റെ താഴെയായി കീകളുടെ ഒരു നിര</string>
     <string name="clipboard_key_row_title">ABC, സ്പേസ്, എൻ്റർ കീകൾ</string>
     <string name="clipboard_limits_group">പരിധികൾ</string>
-    <string name="clipboard_line_spacing_info">100%-ൽ ഒരു ക്ലിപ്പിന്റെ വരികൾ ഫോണ്ട് അനുവദിക്കുന്നത്ര അടുത്തിരിക്കും. അവ അകറ്റാൻ ഇത് വർദ്ധിപ്പിക്കുക. ഡിഫോൾട്ട് 130% ആണ്.</string>
+    <string name="clipboard_line_spacing_info" formatted="false">100%-ൽ ഒരു ക്ലിപ്പിന്റെ വരികൾ ഫോണ്ട് അനുവദിക്കുന്നത്ര അടുത്തിരിക്കും. അവ അകറ്റാൻ ഇത് വർദ്ധിപ്പിക്കുക. ഡിഫോൾട്ട് 130% ആണ്.</string>
     <string name="clipboard_line_spacing_subtitle">ഒരു ക്ലിപ്പിന്റെ വാചകത്തിലെ വരികൾക്കിടയിലുള്ള സ്ഥലം</string>
     <string name="clipboard_line_spacing_title">ലൈൻ സ്പേസിംഗ്</string>
     <string name="clipboard_line_spacing_value">%1$d%%</string>
@@ -1803,8 +1801,8 @@
     <string name="clipboard_search_notes_info">ഈ ക്രമീകരണം ഓണായിരിക്കുമ്പോൾ, ക്ലിപ്പ്ബോർഡ് തിരയൽ നിങ്ങളുടെ കുറിപ്പുകൾക്കുള്ളിലും നോക്കുകയും അത് കണ്ടെത്തുന്ന ക്ലിപ്പുകൾക്ക് മുകളിൽ പൊരുത്തപ്പെടുന്ന ഖണ്ഡികകൾ ലിസ്റ്റ് ചെയ്യുകയും ചെയ്യുന്നു. ഒരു ഭാഗം ടൈപ്പ് ചെയ്യാൻ അതിൽ ടാപ്പ് ചെയ്യുക, അല്ലെങ്കിൽ അതിന്റെ കുറിപ്പ് തുറക്കാൻ അമർത്തിപ്പിടിക്കുക. റെഗുലർ എക്സ്പ്രഷൻ സ്വിച്ചും ടാഗ് ഫിൽട്ടറും കുറിപ്പുകളിലും പ്രവർത്തിക്കുന്നു: \'Quotes\' എന്ന് ടാഗ് ചെയ്‌തിരിക്കുന്ന ഒരു കുറിപ്പ്, അതിലുള്ള ഒരു ക്ലിപ്പ് പോലെ \'Quotes\' ടാഗിന് കീഴിൽ കാണിക്കും. ലിങ്കുകൾ, ചിത്രങ്ങൾ, ഫയലുകൾ, പിൻ ചെയ്തവ, പിൻ ചെയ്യാത്തവ, ഡ്യൂപ്ലിക്കേറ്റുകൾ എന്നീ ഫിൽട്ടറുകൾ കുറിപ്പുകളെ ഒഴിവാക്കുന്നു. ലോക്ക് ചെയ്ത കുറിപ്പുകൾ ഒരിക്കലും തിരയാനാകില്ല. ഈ ക്രമീകരണം സ്ഥിരമായി ഓണാണ്.</string>
     <string name="clipboard_search_notes_subtitle">തിരച്ചിലുമായി പൊരുത്തപ്പെടുന്ന നിങ്ങളുടെ കുറിപ്പുകളിൽ നിന്നുള്ള ഭാഗങ്ങൾ ക്ലിപ്പുകൾക്ക് മുകളിലായി ലിസ്റ്റ് ചെയ്യുക</string>
     <string name="clipboard_search_notes_title">കുറിപ്പുകളും തിരയുക</string>
-    <string name="clipboard_search_regex_info">ഈ ക്രമീകരണം ഓണായിരിക്കുമ്പോൾ, ക്ലിപ്പ്ബോർഡ് തിരയലിൽ നിങ്ങൾ ടൈപ്പ് ചെയ്യുന്നത് പ്ലെയിൻ ടെക്സ്റ്റിന് പകരം ഒരു റെഗുലർ എക്സ്പ്രഷനായിരിക്കും. ^https എന്നത് വെബ് വിലാസത്തിൽ തുടങ്ങുന്ന ക്ലിപ്പുകളെ കണ്ടെത്തുന്നു, \d{6} എന്നത് തുടർച്ചയായ ആറ് അക്കങ്ങളെ കണ്ടെത്തുന്നു, കൂടാതെ invoice|receipt എന്നത് ഈ രണ്ട് വാക്കുകളിൽ ഏതെങ്കിലും ഒന്നിനെ കണ്ടെത്തുന്നു. കേസ് (വലിയക്ഷരം/ചെറിയക്ഷരം) ഇവിടെ ബാധകമല്ല. ബ്രാക്കറ്റ് തുറക്കുന്നത് പോലെയുള്ള പൂർത്തിയാകാത്ത പാറ്റേണുകൾ, അത് പൂർത്തിയാകുന്നത് വരെ പ്ലെയിൻ ടെക്സ്റ്റായി തിരയുന്നു, അതിനാൽ നിങ്ങൾ ടൈപ്പ് ചെയ്യുമ്പോൾ ലിസ്റ്റ് ശൂന്യമാകുന്നില്ല. ഈ ക്രമീകരണം ഡിഫോൾട്ടായി ഓഫാണ്.</string>
-    <string name="clipboard_search_regex_subtitle">തിരയലിനെ ഒരു പാറ്റേണായി വായിക്കുക, ഉദാഹരണത്തിന് ^https അല്ലെങ്കിൽ \d{6}</string>
+    <string name="clipboard_search_regex_info">ഈ ക്രമീകരണം ഓണായിരിക്കുമ്പോൾ, ക്ലിപ്പ്ബോർഡ് തിരയലിൽ നിങ്ങൾ ടൈപ്പ് ചെയ്യുന്നത് പ്ലെയിൻ ടെക്സ്റ്റിന് പകരം ഒരു റെഗുലർ എക്സ്പ്രഷനായിരിക്കും. ^https എന്നത് വെബ് വിലാസത്തിൽ തുടങ്ങുന്ന ക്ലിപ്പുകളെ കണ്ടെത്തുന്നു, \\d{6} എന്നത് തുടർച്ചയായ ആറ് അക്കങ്ങളെ കണ്ടെത്തുന്നു, കൂടാതെ invoice|receipt എന്നത് ഈ രണ്ട് വാക്കുകളിൽ ഏതെങ്കിലും ഒന്നിനെ കണ്ടെത്തുന്നു. കേസ് (വലിയക്ഷരം/ചെറിയക്ഷരം) ഇവിടെ ബാധകമല്ല. ബ്രാക്കറ്റ് തുറക്കുന്നത് പോലെയുള്ള പൂർത്തിയാകാത്ത പാറ്റേണുകൾ, അത് പൂർത്തിയാകുന്നത് വരെ പ്ലെയിൻ ടെക്സ്റ്റായി തിരയുന്നു, അതിനാൽ നിങ്ങൾ ടൈപ്പ് ചെയ്യുമ്പോൾ ലിസ്റ്റ് ശൂന്യമാകുന്നില്ല. ഈ ക്രമീകരണം ഡിഫോൾട്ടായി ഓഫാണ്.</string>
+    <string name="clipboard_search_regex_subtitle">തിരയലിനെ ഒരു പാറ്റേണായി വായിക്കുക, ഉദാഹരണത്തിന് ^https അല്ലെങ്കിൽ \\d{6}</string>
     <string name="clipboard_search_regex_title">റെഗുലർ എക്സ്പ്രഷനുകൾ</string>
     <string name="clipboard_search_subtitle">ക്ലിപ്പ്ബോർഡ് പാനലിന്റെ മുകളിൽ ഒരു തിരയൽ ബാർ കാണിക്കുക. നിങ്ങൾ ടൈപ്പ് ചെയ്യുമ്പോൾ ഇത് ചരിത്രം ഫിൽട്ടർ ചെയ്യുന്നു</string>
     <string name="clipboard_search_title">സെർച്ച് ബാർ</string>
@@ -1821,7 +1819,6 @@
     <string name="clipboard_storage_permission_title">ആപ്പിന് സ്റ്റോറേജ് അനുമതി ആവശ്യമാണ്</string>
     <string name="clipboard_strip_media_info">ഫോട്ടോകളിലും വീഡിയോകളിലും നിങ്ങളെ തിരിച്ചറിയാൻ കഴിയുന്ന ഡാറ്റ അടങ്ങിയിരിക്കുന്നു: GPS സ്ഥാനം, ഫോണിന്റെ നിർമ്മാണം, മോഡൽ, സീരിയൽ നമ്പർ, ഉടമയുടെ പേര്, തീയതിയും സമയവും. ഈ ക്രമീകരണം ഓൺ ചെയ്തിരിക്കുമ്പോൾ, നിങ്ങൾ ഒട്ടിക്കുന്നതിന് മുമ്പ് കീബോർഡ് ഈ ഡാറ്റ നീക്കം ചെയ്യുന്നു. കീബോർഡ് സൂക്ഷിക്കുമ്പോഴും നിങ്ങൾ ഒട്ടിക്കുമ്പോഴും ചരിത്രത്തിലെ ഒരു ചിത്രം ക്ലീൻ ചെയ്യപ്പെടും. ഒരു വീഡിയോ, അല്ലെങ്കിൽ അതിന്റെ ലിങ്ക് വഴി സൂക്ഷിച്ച ഒരു ഫയൽ, ക്ലീൻ ചെയ്ത പകർപ്പായി ഒട്ടിക്കപ്പെടുന്നു. ചിത്രവും ശബ്ദവും വീണ്ടും കംപ്രസ് ചെയ്യപ്പെടുന്നില്ല. HEIF-ഉം ക്ലീൻ ചെയ്യാൻ കഴിയാത്ത മറ്റ് ചിത്രങ്ങളും JPEG ആയി വീണ്ടും സേവ് ചെയ്യപ്പെടുന്നു. കീബോർഡിന് ഒരു വീഡിയോ ക്ലീൻ ചെയ്യാൻ കഴിയുന്നില്ലെങ്കിൽ (ഉദാഹരണത്തിന് ഒരു MKV ഫയൽ), അത് ഒട്ടിക്കില്ല. ഓറിയന്റേഷൻ അതുപോലെ തുടരും, അതിനാൽ ഒരു ഫോട്ടോ തിരിയുന്നില്ല. ഗാലറി ടൂളിന് അത് അയയ്‌ക്കുന്ന ചിത്രങ്ങൾക്കും വീഡിയോകൾക്കുമായി സ്വന്തമായി ക്രമീകരണങ്ങളുണ്ട്. ഈ ക്രമീകരണം സ്വതേ ഓഫാക്കിയിരിക്കുന്നു.</string>
     <string name="clipboard_strip_media_subtitle">നിങ്ങൾ ഒട്ടിക്കുന്ന ചിത്രങ്ങൾക്കും വീഡിയോകൾക്കും അവയുടെ സ്ഥാനവും, അവ നിർമ്മിച്ച ക്യാമറയോ ഫോണോ, അവ നിർമ്മിച്ച സമയവും നഷ്ടപ്പെടും</string>
-    <string name="clipboard_strip_media_title">̂̂̂</string>
     <string name="clipboard_suggest_codes_any_desc">മറ്റ് പകർത്തിയ വാചകങ്ങൾ പോലെ ഏത് ഫീൽഡിലും</string>
     <string name="clipboard_suggest_codes_fields_desc">അക്കങ്ങൾ ആവശ്യപ്പെടുന്ന ഫീൽഡുകളിൽ മാത്രം</string>
     <string name="clipboard_suggest_codes_info">കോപ്പി ചെയ്ത ഒരു കോഡ് രഹസ്യമായി കണക്കാക്കപ്പെടുന്നു, അതിനാൽ ഇത് സാധാരണയായി സജഷൻ സ്ട്രിപ്പിൽ കാണിക്കാറില്ല: നിങ്ങൾ ടൈപ്പ് ചെയ്യുമ്പോൾ ചിപ്പ് ദൃശ്യമായിരിക്കും, ഒരു സന്ദേശത്തിന്റെ കീകൾക്ക് മുകളിൽ ഇരിക്കുന്ന കോഡ് കാണാവുന്ന കോഡാണ്. ഒരു കോഡ് ബോക്സ് ഇതിനൊരു അപവാദമാണ്, കാരണം നിങ്ങൾ അവിടെ ടൈപ്പ് ചെയ്യാൻ ഉദ്ദേശിക്കുന്നത് ആ കോഡ് മാത്രമാണ്. ഇത് ഓൺ ചെയ്താൽ, കഴിഞ്ഞ കുറച്ച് മിനിറ്റുകൾക്കുള്ളിൽ കോപ്പി ചെയ്ത കോഡ് അക്കങ്ങൾ ആവശ്യപ്പെടുന്ന ഫീൽഡുകളിൽ മാത്രം ഒരു ചിപ്പായി കാണിക്കും.</string>
@@ -2066,7 +2063,7 @@
     <string name="community_publish_updates_hint">നിങ്ങൾ മുമ്പ് പ്രസിദ്ധീകരിച്ച ഒരു %1$s-ന്റെ ഐഡി, അതിന്റെ പുതിയ പതിപ്പ് അയക്കാൻ</string>
     <string name="community_publish_updates_label">നിങ്ങളുടെ പഴയത് മാറ്റിസ്ഥാപിക്കുന്നു (ഓപ്ഷണൽ)</string>
     <string name="copy_rules_add_action">ഒരു നിയമം ചേർക്കുക</string>
-    <string name="copy_rules_add_body">പാറ്റേൺ ഒരു റെഗുലർ എക്സ്പ്രഷനാണ്, കേസ് പ്രശ്നമല്ല. https?://(www\.)? എന്നത് എല്ലാ വെബ് വിലാസങ്ങളുടെയും മുൻഭാഗം നീക്കം ചെയ്യുന്നു. പകരമായി നൽകുന്നതിന് പാറ്റേണിന്റെ ഒരു ഗ്രൂപ്പിനെ $1 പോലെ നാമകരണം ചെയ്യാം.</string>
+    <string name="copy_rules_add_body">പാറ്റേൺ ഒരു റെഗുലർ എക്സ്പ്രഷനാണ്, കേസ് പ്രശ്നമല്ല. https?://(www\\.)? എന്നത് എല്ലാ വെബ് വിലാസങ്ങളുടെയും മുൻഭാഗം നീക്കം ചെയ്യുന്നു. പകരമായി നൽകുന്നതിന് പാറ്റേണിന്റെ ഒരു ഗ്രൂപ്പിനെ $1 പോലെ നാമകരണം ചെയ്യാം.</string>
     <string name="copy_rules_add_title">ഒരു നിയമം ചേർക്കുക</string>
     <string name="copy_rules_bad_pattern">ഈ പാറ്റേൺ ഇതുവരെ ഒരു റെഗുലർ എക്സ്പ്രഷൻ ആയിട്ടില്ല</string>
     <string name="copy_rules_delete_desc">%1$s എന്ന നിയമം ഇല്ലാതാക്കുക</string>
@@ -2395,9 +2392,9 @@
         <item quantity="other">ടേബിളിൽ നിന്ന് %1$d സ്നിപ്പറ്റുകൾ ഇറക്കുമതി ചെയ്യണോ?</item>
     </plurals>
     <string name="expander_deleted_snackbar">%1$s ഇല്ലാതാക്കി</string>
-    <string name="expander_escape_backslash_label">ബാക്ക്സ്ലാഷ് \</string>
+    <string name="expander_escape_backslash_label">ബാക്ക്സ്ലാഷ് \\</string>
     <string name="expander_escape_backtick_label">ബാക്ക്ടിക്ക് `</string>
-    <string name="expander_escape_info">ഉടനടി വികസിക്കാൻ സജ്ജമാക്കിയ ഒരു സ്നിപ്പറ്റ്, അവസാന അക്ഷരം ടൈപ്പ് ചെയ്ത ഉടൻ തന്നെ അതിന്റെ ട്രിഗറിന് പകരമായി മാറും. ട്രിഗറിന് തൊട്ടുമുമ്പ് ഈ അക്ഷരം ടൈപ്പ് ചെയ്യുക, അപ്പോൾ ട്രിഗർ ടെക്സ്റ്റായി തന്നെ നിലനിൽക്കും. അക്ഷരം തന്നെ നീക്കം ചെയ്യപ്പെടും. സ്ഥിരസ്ഥിതി ഒരു ബാക്ക്‌സ്ലാഷാണ്, അതിനാൽ \btw നൽകിയാൽ btw എന്ന് ലഭിക്കും. വാക്കുകൾക്ക് മുന്നിൽ ഈ അക്ഷരം ഉപയോഗിക്കുകയാണെങ്കിൽ ഓഫ് ചെയ്യുക.</string>
+    <string name="expander_escape_info">ഉടനടി വികസിക്കാൻ സജ്ജമാക്കിയ ഒരു സ്നിപ്പറ്റ്, അവസാന അക്ഷരം ടൈപ്പ് ചെയ്ത ഉടൻ തന്നെ അതിന്റെ ട്രിഗറിന് പകരമായി മാറും. ട്രിഗറിന് തൊട്ടുമുമ്പ് ഈ അക്ഷരം ടൈപ്പ് ചെയ്യുക, അപ്പോൾ ട്രിഗർ ടെക്സ്റ്റായി തന്നെ നിലനിൽക്കും. അക്ഷരം തന്നെ നീക്കം ചെയ്യപ്പെടും. സ്ഥിരസ്ഥിതി ഒരു ബാക്ക്‌സ്ലാഷാണ്, അതിനാൽ \\btw നൽകിയാൽ btw എന്ന് ലഭിക്കും. വാക്കുകൾക്ക് മുന്നിൽ ഈ അക്ഷരം ഉപയോഗിക്കുകയാണെങ്കിൽ ഓഫ് ചെയ്യുക.</string>
     <string name="expander_escape_off_label">ഓഫ്</string>
     <string name="expander_escape_subtitle">ഉടനടി വികസിക്കുന്ന ഒരു ട്രിഗറിന് മുന്നിൽ ഇത് ടൈപ്പ് ചെയ്താൽ ട്രിഗറിനെ ടെക്സ്റ്റായി നിലനിർത്താം</string>
     <string name="expander_escape_title">എസ്കേപ്പ് ക്യാരക്ടർ</string>
@@ -2685,7 +2682,6 @@
     <string name="feature_libraries_built_in">ഈ ബിൽഡിൽ ആപ്പിലെ എല്ലാ ഫീച്ചർ ലൈബ്രറിയും ഉണ്ട്. ഡൗൺലോഡ് ചെയ്യാൻ ഒന്നുമില്ല.</string>
     <string name="feature_libraries_caption">ഓരോ ഫീച്ചറും നിങ്ങൾ ആദ്യം ഉപയോഗിക്കുമ്പോൾ അതിന്റെ ലൈബ്രറി ഡൗൺലോഡ് ചെയ്യുന്നു. അവ തയ്യാറാക്കി വയ്ക്കാൻ ഇവിടെ ഡൗൺലോഡ് ചെയ്യുക. ഒരു ഫീച്ചറിന്റെ ക്രമീകരണങ്ങൾ തുറക്കാൻ അതിലെ വരിയിൽ അമർത്തുക.</string>
     <string name="feature_libraries_download_all">നഷ്ടമായതെല്ലാം ഡൗൺലോഡ് ചെയ്യുക</string>
-    <string name="feature_libraries_download_all_sized">누락된 모든 항목 다운로드 (%1$s)</string>
     <string name="feature_libraries_downloading">ഡൗൺലോഡ് ചെയ്യുന്നു…</string>
     <string name="feature_libraries_first_line">ഇത് പ്രവർത്തിപ്പിക്കുന്ന ലൈബ്രറിയും ഡൗൺലോഡ് ചെയ്യുന്നു</string>
     <string name="feature_libraries_state_failed">ഡൗൺലോഡ് പൂർത്തിയായില്ല</string>
@@ -2871,7 +2867,6 @@
     <string name="floating_button_pill_thickness_subtitle">വര വരച്ചിരിക്കുന്ന കട്ടി എത്രയാണെന്ന് വ്യക്തമാക്കുന്നു</string>
     <string name="floating_button_pill_thickness_title">ഗുളികയുടെ കട്ടി</string>
     <string name="floating_button_pill_title">അരികിലുള്ള കനംകുറഞ്ഞ ഗുളിക</string>
-    <string name="floating_button_pill_touch_subtitle">Ηοω φαρ ιν ζρομ θε εδγε α τουκθ στιλλ ρεακθεσ θε πιλλ</string>
     <string name="floating_button_pill_touch_title">ടച്ച് ഏരിയ</string>
     <string name="floating_button_preview_caption">ടാപ്പ്: %1$s · അമർത്തിപ്പിടിക്കുക: %2$s</string>
     <string name="floating_button_preview_off">ഓഫ് ആണ്. നിങ്ങളുടെ ആപ്പുകൾക്ക് മുകളിൽ കാണാൻ ബട്ടൺ ഓണാക്കുക.</string>
@@ -2972,7 +2967,6 @@
     <string name="fonts_tool_floating_desc">കീബോർഡിനെ നിങ്ങൾക്ക് നീക്കാൻ കഴിയുന്ന ഒരു പാനലായി വേർപെടുത്തുക</string>
     <string name="fonts_tool_floating_title">ഫ്ലോട്ടിംഗ് കീബോർഡ്</string>
     <string name="fonts_tool_gallery_desc">കീബോർഡിനുള്ളിലെ നിങ്ങളുടെ ഫോട്ടോകളും വീഡിയോകളും: ആൽബങ്ങൾ, തിരഞ്ഞെടുക്കലുകൾ, ഒരു വ്യൂവർ, എഡിറ്റർ, കൂടാതെ ആപ്പിന് ഒരു കോപ്പി മാത്രം നൽകുന്ന സെൻഡ് ഓപ്ഷൻ</string>
-    <string name="fonts_tool_gif_desc">GIF-കൾ (Klipy, GIPHY) തിരയുകയും കീബോർഡിൽ നിന്ന് അയക്കുകയും ചെയ്യുക</string>
     <string name="fonts_tool_grammar_desc">നിങ്ങൾ എഴുതുന്ന വാചകങ്ങളിലെ വ്യാകരണ പ്രശ്നങ്ങൾ പരിശോധിക്കുക. ഹാർപ്പർ ഇത് ഓഫ്‌ലൈനായി ചെയ്യുന്നു</string>
     <string name="fonts_tool_grammar_title">വ്യാകരണ പരിശോധന</string>
     <string name="fonts_tool_handwriting_desc">വിരലോ എസ് പെനോ ഉപയോഗിച്ച് കൈകൊണ്ട് വാക്കുകൾ എഴുതുക. നിങ്ങളുടെ ഉപകരണം അത് തിരിച്ചറിയും</string>
@@ -4023,7 +4017,6 @@
         <item quantity="one">ആപ്പ് %1$s-ൽ നിന്ന് %2$d സ്റ്റിക്കർ ഇറക്കുമതി ചെയ്തു.</item>
         <item quantity="other">ആപ്പ് %1$s-ൽ നിന്ന് %2$d സ്റ്റിക്കറുകൾ ഇറക്കുമതി ചെയ്തു.</item>
     </plurals>
-    <string name="import_stickers_empty_subtitle">നിങ്ങളുടെ ഫോട്ടോകളിൽ നിന്ന് സ്റ്റിക്കറുകൾ ചേർക്കുക, അല്ലെങ്കിൽ കീബോർഡിലെ ഒരു ക്ലിപ്പി (Klipy) അല്ലെങ്കിൽ ഗിഫി (GIPHY) സ്റ്റിക്കർ അമർത്തിപ്പിടിക്കുക</string>
     <string name="import_stickers_empty_title">ഈ പാക്കിൽ സ്റ്റിക്കറുകളൊന്നുമില്ല</string>
     <string name="import_stickers_move_selected">തിരഞ്ഞെടുത്ത സ്റ്റിക്കറുകൾ മറ്റൊരു പായ്ക്കിലേക്ക് നീക്കുക</string>
     <plurals name="import_stickers_move_title">
@@ -4534,12 +4527,12 @@
     <string name="keypress_top_row_holds_auto_desc">നമ്പർ റോ ഇല്ലാത്തപ്പോൾ അക്കങ്ങൾ, ഉള്ളപ്പോൾ ഒന്നുമില്ല</string>
     <string name="keypress_top_row_holds_digits">അക്കങ്ങൾ</string>
     <string name="keypress_top_row_holds_digits_desc">നമ്പർ റോ ഓണാണെങ്കിൽ പോലും 1 മുതൽ 0 വരെ</string>
-    <string name="keypress_top_row_holds_info">q മുതൽ p വരെയുള്ള അക്ഷരങ്ങളിൽ 1 മുതൽ 0 വരെയുള്ള അക്കങ്ങൾ അടങ്ങിയിരിക്കുന്നു. നമ്പർ റോ ഓണാണോ എന്നതിനനുസരിച്ച് ഇവ എന്ത് ടൈപ്പ് ചെയ്യണമെന്ന് ഇത് തീരുമാനിക്കുന്നു. നമ്പർ റോ ഓഫായിരിക്കുമ്പോൾ അക്കങ്ങൾ നിലനിർത്തുകയും ഓണായിരിക്കുമ്പോൾ അവ ഒഴിവാക്കുകയും ചെയ്യുന്നതാണ് \'ഓട്ടോ\' (Auto). നമ്പർ റോ ഓണായിരിക്കുമ്പോഴും അക്കങ്ങൾ നിലനിർത്താൻ \'ഡിജിറ്റ്സ്\' (Digits) ഉപയോഗിക്കാം. നമ്പർ റോയിലെ ഓരോ അക്കത്തിന് മുകളിലുമുള്ള ചിഹ്നങ്ങൾ (! @ # $ % ^ &amp; * ( )) ചേർക്കാൻ \'സിംബൽസ്\' (Symbols) സഹായിക്കുന്നു. \'നൺ\' (None) തിരഞ്ഞെടുക്കുകയാണെങ്കിൽ ഇവ രണ്ടും ഒഴിവാക്കപ്പെടും. അക്കങ്ങൾ ഉൾപ്പെടുന്ന എല്ലാ ലേഔട്ടുകൾക്കും ഇത് ബാധകമാണ്. ഒരു കീയിൽ വ്യത്യസ്തമായ അക്ഷരം നൽകാൻ ലേഔട്ട് എഡിറ്ററിൽ മാറ്റം വരുത്തുക. \'ഓട്ടോ\' ആണ് ഡിഫോൾട്ട് ക്രമീകരണം.</string>
+    <string name="keypress_top_row_holds_info" formatted="false">q മുതൽ p വരെയുള്ള അക്ഷരങ്ങളിൽ 1 മുതൽ 0 വരെയുള്ള അക്കങ്ങൾ അടങ്ങിയിരിക്കുന്നു. നമ്പർ റോ ഓണാണോ എന്നതിനനുസരിച്ച് ഇവ എന്ത് ടൈപ്പ് ചെയ്യണമെന്ന് ഇത് തീരുമാനിക്കുന്നു. നമ്പർ റോ ഓഫായിരിക്കുമ്പോൾ അക്കങ്ങൾ നിലനിർത്തുകയും ഓണായിരിക്കുമ്പോൾ അവ ഒഴിവാക്കുകയും ചെയ്യുന്നതാണ് \'ഓട്ടോ\' (Auto). നമ്പർ റോ ഓണായിരിക്കുമ്പോഴും അക്കങ്ങൾ നിലനിർത്താൻ \'ഡിജിറ്റ്സ്\' (Digits) ഉപയോഗിക്കാം. നമ്പർ റോയിലെ ഓരോ അക്കത്തിന് മുകളിലുമുള്ള ചിഹ്നങ്ങൾ (! @ # $ % ^ &amp; * ( )) ചേർക്കാൻ \'സിംബൽസ്\' (Symbols) സഹായിക്കുന്നു. \'നൺ\' (None) തിരഞ്ഞെടുക്കുകയാണെങ്കിൽ ഇവ രണ്ടും ഒഴിവാക്കപ്പെടും. അക്കങ്ങൾ ഉൾപ്പെടുന്ന എല്ലാ ലേഔട്ടുകൾക്കും ഇത് ബാധകമാണ്. ഒരു കീയിൽ വ്യത്യസ്തമായ അക്ഷരം നൽകാൻ ലേഔട്ട് എഡിറ്ററിൽ മാറ്റം വരുത്തുക. \'ഓട്ടോ\' ആണ് ഡിഫോൾട്ട് ക്രമീകരണം.</string>
     <string name="keypress_top_row_holds_none">ഒന്നുമില്ല</string>
     <string name="keypress_top_row_holds_none_desc">അക്കങ്ങളില്ല, അതിനാൽ കീകൾ അവയുടെ ആക്സന്റുകളോടെ തുറക്കുന്നു</string>
     <string name="keypress_top_row_holds_subtitle">q മുതൽ p വരെയുള്ള കീകളിൽ അമർത്തിപ്പിടിച്ചാൽ ടൈപ്പ് ചെയ്യുന്നത് എന്ത്</string>
     <string name="keypress_top_row_holds_symbols">ചിഹ്നങ്ങൾ</string>
-    <string name="keypress_top_row_holds_symbols_desc">അക്കങ്ങൾക്ക് പകരമായി ! @ # $ % ^ &amp; * ( ) ഉപയോഗിക്കുക</string>
+    <string name="keypress_top_row_holds_symbols_desc" formatted="false">അക്കങ്ങൾക്ക് പകരമായി ! @ # $ % ^ &amp; * ( ) ഉപയോഗിക്കുക</string>
     <string name="keypress_top_row_holds_title">ടോപ്പ് റോ അമർത്തിപ്പിടിക്കുക</string>
     <string name="keypress_value_dp">%1$d dp</string>
     <string name="keypress_value_ms">%1$d മി.സെ.</string>
@@ -4710,7 +4703,7 @@
     <string name="langemoji_emoji_insert_replace_desc">ബർത്ത്‌ഡേ എന്ന് ടൈപ്പ് ചെയ്യുക, 🎂 അമർത്തുക, അപ്പോൾ 🎂 മാത്രം അവശേഷിക്കും</string>
     <string name="langemoji_emoji_insert_replace_label">വാക്ക് മാറ്റിസ്ഥാപിക്കുക</string>
     <string name="langemoji_emoji_kaomoji_info">ഇത് ഇമോജി പാനലിന്റെ ടാബുകളുടെ അവസാനം ഒരു കാമോജി ടാബും ഒരു ഇമോട്ടിക്കോൺസ് ടാബും ചേർക്കുന്നു. കാമോജികൾ ജാപ്പനീസ് ശൈലിയിലുള്ള മുഖങ്ങളാണ്, ഉദാഹരണത്തിന് (╯°□°）╯︵ ┻━┻. ഇമോട്ടിക്കോണുകൾ പാശ്ചാത്യ ASCII ആയവയാണ്, ഉദാഹരണത്തിന് :-D, &lt;3. രണ്ട് ടാബുകളും അവയെ മാനസികാവസ്ഥ അനുസരിച്ച് ഗ്രൂപ്പുചെയ്യുന്നു. നിങ്ങൾ ഒന്ന് അമർത്തിയാൽ, കീബോർഡ് അത് സാധാരണ വാചകമായി ടൈപ്പ് ചെയ്യുന്നു. അത് നിങ്ങളുടെ ഇമോജി ചരിത്രത്തിലേക്ക് പോകുന്നില്ല.</string>
-    <string name="langemoji_emoji_kaomoji_subtitle">രണ്ട് അധിക ടാബുകൾ: ¯\_(ツ)_/¯ കൂടാതെ :-)</string>
+    <string name="langemoji_emoji_kaomoji_subtitle">രണ്ട് അധിക ടാബുകൾ: ¯\\_(ツ)_/¯ കൂടാതെ :-)</string>
     <string name="langemoji_emoji_kaomoji_title">കാവോമോജിയും ഇമോട്ടിക്കോണുകളും</string>
     <string name="langemoji_emoji_keywords_subtitle">മറ്റൊരു ഭാഷയിൽ ഇമോജി തിരയാൻ കീവേഡുകൾ ഡൗൺലോഡ് ചെയ്യുകയോ ഇമ്പോർട്ട് ചെയ്യുകയോ ചെയ്യുക</string>
     <string name="langemoji_emoji_keywords_title">ഇമോജി കീവേഡുകൾ</string>
@@ -5369,7 +5362,6 @@
     <string name="languages_secondary_info">നിങ്ങൾ %1$s ടൈപ്പ് ചെയ്യുമ്പോൾ കീബോർഡ് ഈ ഭാഷകളിൽ നിന്നുള്ള വാക്കുകൾ നൽകുന്നു. ഓട്ടോകറക്റ്റ് ഒരിക്കലും അവയെ മാറ്റില്ല.</string>
     <string name="languages_secondary_title">ഇതിൽ നിന്നും നിർദ്ദേശിക്കുക</string>
     <string name="languages_smart_punctuation_info">%1$s ടൈപ്പ് ചെയ്യുമ്പോൾ സാധാരണ പിരീഡ് കീ നിലനിർത്താൻ ഇത് ഓഫാക്കുക; മറ്റ് ഭാഷകൾ ഊഹിക്കുന്ന കീ നിലനിർത്തുന്നു. മോഡൽ വളരെ കുറച്ച് മാത്രം വായിക്കുന്ന അല്ലെങ്കിൽ പരിശീലനം ലഭിക്കാത്ത ഒരു ഭാഷയ്ക്ക് ഇത് ഓഫാക്കുന്നത് നല്ലതാണ്. ടൈപ്പിംഗിലെ സ്മാർട്ട് പങ്ച്വേഷൻ കീ സ്വിച്ച് എല്ലാ ഭാഷകൾക്കും ഇത് ഓഫാക്കുന്നു.</string>
-    <string name="languages_smart_punctuation_subtitle">ΙΔΙΔΙΔΙΑ</string>
     <string name="languages_smart_punctuation_title">സ്മാർട്ട് വിരാമചിഹ്ന കീ</string>
     <string name="languages_space_after_suggestion_info">നിർദ്ദേശ പട്ടികയിൽ നിന്ന് %1$s-ൽ നിങ്ങൾ തിരഞ്ഞെടുക്കുന്ന ഒരു വാക്ക് അതിനുശേഷം സ്പേസ് ഇല്ലാതെ ടൈപ്പ് ചെയ്യാൻ ഇത് ഓഫാക്കുക, അങ്ങനെ നിങ്ങൾക്ക് ഉടൻ തന്നെ ഒരു അന്ത്യം ചേർക്കാൻ കഴിയും. മറ്റ് ഭാഷകൾക്ക് ഇപ്പോഴും സ്പേസ് ലഭിക്കും. ടൈപ്പിംഗിലെ \'നിർദ്ദേശത്തിന് ശേഷമുള്ള സ്പേസ്\' സ്വിച്ച് എല്ലാ ഭാഷകൾക്കും സ്പേസ് ഓഫാക്കുന്നു.</string>
     <string name="languages_space_after_suggestion_subtitle">നിർദ്ദേശങ്ങളിൽ നിന്ന് ഒരു വാക്ക് തിരഞ്ഞെടുക്കുമ്പോൾ ഒരു സ്പേസ് ചേർക്കുക</string>
@@ -5662,7 +5654,7 @@
     <string name="layout_editor_action_switch_ime_title">ഒരു പ്രത്യേക കീബോർഡിലേക്ക് മാറുക</string>
     <string name="layout_editor_action_switch_layout_detail">നിങ്ങൾ ഓണാക്കിയ അടുത്ത ലേഔട്ടിലേക്ക് മാറുന്നു</string>
     <string name="layout_editor_action_switch_layout_title">ലേഔട്ട് മാറ്റുക</string>
-    <string name="layout_editor_action_symbols_detail">\?123, =\&lt; പേജുകൾക്കിടയിൽ മാറുന്നു</string>
+    <string name="layout_editor_action_symbols_detail">\?123, =\\&lt; പേജുകൾക്കിടയിൽ മാറുന്നു</string>
     <string name="layout_editor_action_symbols_title">ചിഹ്നങ്ങളുടെ പേജ്</string>
     <string name="layout_editor_action_tab_detail">ഒരു യഥാർത്ഥ ടാബ് കീ പ്രസ്സ് അയയ്ക്കുന്നു</string>
     <string name="layout_editor_action_tab_title">ടാബ്</string>
@@ -5737,7 +5729,6 @@
     <string name="layout_editor_composer_inherit_desc">മുകളിലുള്ള ഭാഷ രീതി തീരുമാനിക്കുന്നു</string>
     <string name="layout_editor_composer_jyutping">ജ്യുത്പിംഗ് (粵拼)</string>
     <string name="layout_editor_composer_jyutping_desc">കാന്റണീസ് ശബ്ദങ്ങൾ റോമൻ അക്ഷരങ്ങളിൽ ടൈപ്പ് ചെയ്യുക</string>
-    <string name="layout_editor_composer_khipro">Khipro (ক্ষিপ্র)</string>
     <string name="layout_editor_composer_khipro_dark">ഖിപ്രോ ഡാർക്ക്</string>
     <string name="layout_editor_composer_khipro_dark_desc">ഖിപ്രോ, എന്നാൽ അക്ഷരങ്ങൾ അവയ്ക്ക് ശേഷം / അമർത്തുമ്പോൾ മാത്രമേ യോജിക്കുകയുള്ളൂ</string>
     <string name="layout_editor_composer_khipro_desc">f, / എന്നിവ മോഡിഫയറുകളായി ഉപയോഗിച്ച് ചെറിയക്ഷരങ്ങളിൽ ബംഗ്ലാ ടൈപ്പ് ചെയ്യുക</string>
@@ -6155,7 +6146,6 @@
     <string name="layout_editor_width_increase_desc">കീയുടെ വീതി കൂട്ടുക</string>
     <string name="layout_editor_width_percent_label">വരിയുടെ പങ്ക്</string>
     <string name="layout_editor_your_layouts_title">നിങ്ങളുടെ ലേഔട്ടുകൾ</string>
-    <string name="layout_extend_edge_keys_info">ചില വരികൾ കീബോർഡിനേക്കാൾ ചെറുതാണ്, ഉദാഹരണത്തിന് QWERTY-യിലെ A മുതൽ L വരെയുള്ള വരി. അവയുടെ ഇടത്തും വലത്തും ശൂന്യമായ സ്ഥലമുണ്ട്. ഈ ക്രമീകരണം ഓണായിരിക്കുമ്പോൾ, ആ സ്ഥലത്ത് ടാപ്പ് ചെയ്താൽ വരിയുടെ അറ്റത്തുള്ള കീ ടൈപ്പ് ചെയ്യപ്പെടും, അതിനാൽ A-ക്ക് ഇടത് വശത്ത് ടാപ്പ് ചെയ്താൽ A ടൈപ്പ് ചെയ്യപ്പെടും. കീകൾക്ക് വലുപ്പമോ സ്ഥാനമോ മാറില്ല. നിങ്ങൾക്ക് ടാപ്പ് ചെയ്യാൻ കഴിയുന്ന പ്രദേശം മാത്രം വലുതാകുന്നു. ഈ ക്രമീകരണം ഡിഫോൾട്ടായി ഓണാണ്.</string>
     <string name="layout_extend_edge_keys_subtitle">ചെറിയ വരിയുടെ അറ്റത്തുള്ള ശൂന്യമായ സ്ഥലത്ത് ടാപ്പ് ചെയ്താൽ ഏറ്റവും അടുത്തുള്ള കീ ടൈപ്പ് ചെയ്യപ്പെടും</string>
     <string name="layout_extend_edge_keys_title">എഡ്ജ് കീകൾ വിടവുകളിലേക്ക് വ്യാപിപ്പിക്കുക</string>
     <string name="layout_floating_handle_bottom_label">കീകൾക്ക് താഴെ</string>
@@ -6198,7 +6188,6 @@
     <string name="layout_globe_recent_info">ഇത് ഓണായിരിക്കുമ്പോൾ, 🌐 കീയിൽ ഒരു തവണ ടാപ്പ് ചെയ്താൽ നിങ്ങൾ ഇതിന് മുൻപ് ഉപയോഗിച്ച ലേഔട്ടിലേക്ക് തിരികെ പോകാം, അടുത്ത ടാപ്പിൽ വീണ്ടും തിരിച്ചെത്താം. നിങ്ങൾ ഒരേസമയം രണ്ടോ മൂന്നോ ഭാഷകൾ മാത്രം ഉപയോഗിക്കുമ്പോൾ ഇത് വളരെ ഉപകാരപ്രദമാണ്. കൂടുതൽ പിന്നിലേക്ക് പോകാൻ വേഗത്തിൽ പലതവണ ടാപ്പ് ചെയ്യുക, ഏറ്റവും ഒടുവിൽ ഉപയോഗിച്ചവ ആദ്യം വരും. നിങ്ങൾ എവിടെയാണെന്ന് ഒരു ലിസ്റ്റ് കാണിക്കുന്നു. ഇത് ഓഫായിരിക്കുമ്പോൾ, ഓരോ ടാപ്പും നിങ്ങളുടെ സ്വിച്ച് ഓർഡറിലെ അടുത്ത ലേഔട്ടിലേക്ക് പോകുന്നു. ഇത് ഫിസിക്കൽ കീബോർഡിലെ ഭാഷാ കീയെയും മാറ്റുന്നു. ഈ ക്രമീകരണം ഡിഫോൾട്ടായി ഓഫാണ്.</string>
     <string name="layout_globe_recent_subtitle">പിന്നിലേക്ക് കൂടുതൽ വേഗത്തിൽ പോകാൻ ടാപ്പുചെയ്യുക</string>
     <string name="layout_globe_recent_title">🌐 അവസാനമായി ഉപയോഗിച്ച ഭാഷയിലേക്ക് പോകുന്നു</string>
-    <string name="layout_globe_tool_emoji_subtitle">̂̂̂</string>
     <string name="layout_globe_tool_emoji_value">ഇമോജി</string>
     <string name="layout_globe_tool_subtitle">🌐 കീയുള്ള സ്ഥലത്തെ കീ തുറക്കുന്നത് എന്താണെന്ന്</string>
     <string name="layout_globe_tool_title">🌐-ന് പകരമുള്ള കീ</string>
@@ -6245,10 +6234,10 @@
     <string name="layout_number_row_in_symbols_subtitle">\?123 ചിഹ്നങ്ങളുടെ ലെയറിലും അക്കങ്ങളുടെ വരി നിലനിർത്തുക</string>
     <string name="layout_number_row_in_symbols_title">ചിഹ്നങ്ങളിലെ നമ്പർ നിര</string>
     <string name="layout_number_row_info">കീബോർഡിൽ അക്ഷര കീകൾക്ക് മുകളിൽ 1 മുതൽ 0 വരെയുള്ള അക്കങ്ങളുടെ ഒരു വരി ചേർക്കുന്നു, അതിനാൽ ഒരു അക്കത്തിനായി നിങ്ങൾ അമർത്തിപ്പിടിക്കേണ്ടതില്ല. മുകളിലെ അക്ഷര വരിയിൽ അമർത്തിപ്പിടിക്കുമ്പോൾ ലഭിക്കുന്ന അക്കങ്ങൾ ഇത് ഓണായിരിക്കുമ്പോൾ ലഭ്യമല്ല. കീബോർഡ് ഒരു വരി കൂടി ഉയരമുള്ളതാകും.</string>
-    <string name="layout_number_row_on_keypad_info">നമ്പർ, ഫോൺ, തീയതി അല്ലെങ്കിൽ സമയ ഫീൽഡുകളിൽ ഒരു കീപാഡ് ലഭിക്കുന്നു, അതിൽ അക്കങ്ങൾ മുൻപന്തിയിലുള്ളതിനാൽ നമ്പർ നിരയിൽ ചിഹ്നങ്ങളാണ് വരുന്നത്: ഫോൺ ഫീൽഡിൽ + * # , ; ( ) - / . എന്നും മറ്റുള്ളവയിൽ + - * / = ( ) % : . എന്നും വരുന്നു. ഇതാണ് ഡിഫോൾട്ട്. ഇത് ഓഫാക്കിയാൽ ഒരു നിര കുറവുള്ള സാധാരണ കീപാഡിൽ ടൈപ്പ് ചെയ്യാം. അക്ഷരങ്ങൾക്ക് മുകളിലുള്ള അക്കങ്ങളുടെ നിരയെ ഇത് ബാധിക്കില്ല.</string>
+    <string name="layout_number_row_on_keypad_info" formatted="false">നമ്പർ, ഫോൺ, തീയതി അല്ലെങ്കിൽ സമയ ഫീൽഡുകളിൽ ഒരു കീപാഡ് ലഭിക്കുന്നു, അതിൽ അക്കങ്ങൾ മുൻപന്തിയിലുള്ളതിനാൽ നമ്പർ നിരയിൽ ചിഹ്നങ്ങളാണ് വരുന്നത്: ഫോൺ ഫീൽഡിൽ + * # , ; ( ) - / . എന്നും മറ്റുള്ളവയിൽ + - * / = ( ) % : . എന്നും വരുന്നു. ഇതാണ് ഡിഫോൾട്ട്. ഇത് ഓഫാക്കിയാൽ ഒരു നിര കുറവുള്ള സാധാരണ കീപാഡിൽ ടൈപ്പ് ചെയ്യാം. അക്ഷരങ്ങൾക്ക് മുകളിലുള്ള അക്കങ്ങളുടെ നിരയെ ഇത് ബാധിക്കില്ല.</string>
     <string name="layout_number_row_on_keypad_subtitle">നമ്പർ, ഫോൺ ഫീൽഡുകളിൽ കീപാഡിന് മുകളിലുള്ള വരി നിലനിർത്തുക</string>
     <string name="layout_number_row_on_keypad_title">നമ്പർ പാഡുകളിലെ ചിഹ്ന വരി</string>
-    <string name="layout_number_row_shift_symbols_info">ലെറ്റർ ലേഔട്ടിൽ ഷിഫ്റ്റ് അമർത്തിപ്പിടിക്കുമ്പോൾ, നമ്പർ റോ അക്കങ്ങൾക്ക് പകരം ചിഹ്നങ്ങളുടെ ലെയറിലെ വരി (= \ &lt; &gt; [ ] { } | ~) കാണിക്കുന്നു. ഒരു ഷിഫ്റ്റ് ഉപയോഗിച്ച് നിങ്ങൾക്ക് ആ ചിഹ്നങ്ങളിൽ എത്താം, നിങ്ങൾ ചിഹ്നങ്ങളുടെ ലെയറിലേക്ക് മാറേണ്ടതില്ല. രണ്ടാമത്തെ ചിഹ്നങ്ങളുടെ ലെയറിൽ, നമ്പർ റോയിൽ കൂടുതൽ അമ്പടയാളങ്ങളും താരതമ്യ ചിഹ്നങ്ങളും കാണിക്കുന്നു.</string>
+    <string name="layout_number_row_shift_symbols_info">ലെറ്റർ ലേഔട്ടിൽ ഷിഫ്റ്റ് അമർത്തിപ്പിടിക്കുമ്പോൾ, നമ്പർ റോ അക്കങ്ങൾക്ക് പകരം ചിഹ്നങ്ങളുടെ ലെയറിലെ വരി (= \\ &lt; &gt; [ ] { } | ~) കാണിക്കുന്നു. ഒരു ഷിഫ്റ്റ് ഉപയോഗിച്ച് നിങ്ങൾക്ക് ആ ചിഹ്നങ്ങളിൽ എത്താം, നിങ്ങൾ ചിഹ്നങ്ങളുടെ ലെയറിലേക്ക് മാറേണ്ടതില്ല. രണ്ടാമത്തെ ചിഹ്നങ്ങളുടെ ലെയറിൽ, നമ്പർ റോയിൽ കൂടുതൽ അമ്പടയാളങ്ങളും താരതമ്യ ചിഹ്നങ്ങളും കാണിക്കുന്നു.</string>
     <string name="layout_number_row_shift_symbols_subtitle">അക്കങ്ങളുടെ വരി ചിഹ്നങ്ങളാക്കി മാറ്റാൻ ഷിഫ്റ്റ് അമർത്തിപ്പിടിക്കുക</string>
     <string name="layout_number_row_shift_symbols_title">ഷിഫ്റ്റിൽ ചിഹ്നങ്ങൾ</string>
     <string name="layout_number_row_subtitle">അക്ഷരങ്ങൾക്ക് മുകളിൽ അക്കങ്ങളുടെ ഒരു വരി കാണിക്കുക</string>
@@ -6471,7 +6460,7 @@
     <string name="lookup_settings_recordings_title">റെക്കോർഡ് ചെയ്ത ഉച്ചാരണങ്ങൾ</string>
     <string name="lookup_settings_selection_subtitle">തിരഞ്ഞെടുത്ത വാചകത്തിനായി മറ്റ് ആപ്പുകളുടെ മെനുവിൽ കാണിക്കുക</string>
     <string name="lookup_settings_selection_title">സെലക്ഷൻ മെനുവിൽ തിരയുക</string>
-    <string name="lookup_settings_site_custom_hint">വാക്ക് വരുന്നിടത്ത് %s അടങ്ങിയ അതിന്റെ വിലാസം, ഉദാഹരണത്തിന് https://example.com/search?q=%s. \'ഇതിൽ തുറക്കുക\' മെനുവിൽ അതിന്റെ പേരിൽ കാണിക്കുന്നു.</string>
+    <string name="lookup_settings_site_custom_hint" formatted="false">വാക്ക് വരുന്നിടത്ത് %s അടങ്ങിയ അതിന്റെ വിലാസം, ഉദാഹരണത്തിന് https://example.com/search?q=%s. \'ഇതിൽ തുറക്കുക\' മെനുവിൽ അതിന്റെ പേരിൽ കാണിക്കുന്നു.</string>
     <string name="lookup_settings_site_custom_title">നിങ്ങളുടെ സ്വന്തം വെബ്‌സൈറ്റ്</string>
     <string name="lookup_settings_site_subtitle">ഡിക്ഷണറിയുടെ \'ഇതിൽ തുറക്കുക\' മെനുവിൽ %1$s വാഗ്ദാനം ചെയ്യുക</string>
     <string name="lookup_settings_style_title">ടാപ്പ് ചെയ്ത വാക്കിനായുള്ള കാർഡ്</string>
@@ -7527,7 +7516,6 @@
     <string name="paperless_tags_title">സ്വതവേയുള്ള ടാഗുകൾ</string>
     <string name="paperless_token_hint">Paperless-ലെ നിങ്ങളുടെ പ്രൊഫൈലിൽ നിന്നുള്ള ടോക്കൺ ഒട്ടിക്കുക</string>
     <string name="paperless_token_title">എപിഐ ടോക്കൺ</string>
-    <string name="paperless_type_subtitle">പേപ്പർലെസ്സ് അത് കണ്ടെത്തുന്നില്ലെങ്കിൽ, ഒരു സ്കാൻ ഏത് ধরণের പ്രമാണമാണ്</string>
     <string name="paperless_type_title">സ്ഥിരസ്ഥിതി പ്രമാണ തരം</string>
     <string name="paperless_url_hint">നിങ്ങൾ Paperless തുറക്കുന്ന വിലാസം, https://paperless.example.com പോലെ</string>
     <string name="paperless_url_title">സെർവർ വിലാസം</string>
@@ -8239,7 +8227,6 @@
     <string name="privacy_permissions_screen_content_title">AI ബട്ടണിനായുള്ള ആക്സസിബിലിറ്റി സേവനം</string>
     <string name="privacy_permissions_special_group_title">പ്രത്യേക ആക്സസ്</string>
     <string name="privacy_permissions_split_screen_subtitle">ആപ്പ് ലോഞ്ചറെ ആൻഡ്രോയിഡിന്റെ സ്പ്ലിറ്റ് സ്ക്രീൻ സ്വിച്ച് അമർത്താൻ അനുവദിക്കുക</string>
-    <string name="privacy_permissions_split_screen_title">സ്പ്ലിറ്റ് স্ক্রീനിനായുള്ള പ്രവേശനക്ഷമത സേവനം</string>
     <string name="privacy_permissions_status_granted">അനുവദിച്ചു</string>
     <string name="privacy_permissions_status_install">ഓട്ടോമാറ്റിക്</string>
     <string name="privacy_permissions_status_not_granted">അനുവദിച്ചിട്ടില്ല</string>
@@ -8441,7 +8428,6 @@
     <string name="providers_usage_tokens">%1$s ടോക്കണുകൾ അകത്തേക്ക്, %2$s പുറത്തേക്ക്</string>
     <string name="providers_usage_unit_credits">ക്രെഡിറ്റുകൾ</string>
     <string name="providers_usage_unit_requests">അഭ്യർത്ഥനകൾ</string>
-    <string name="providers_usage_unit_tokens">Γеκονσ</string>
     <string name="providers_usage_used">%1$s %2$s ഉപയോഗിച്ചു</string>
     <string name="providers_usage_window_minute">ഈ മിനിറ്റിൽ</string>
     <string name="providers_usage_window_month">ഈ മാസം</string>
@@ -8470,7 +8456,6 @@
     <string name="py_diag_reminders_not_declared">plugin.json-ൽ wm.reminders-ന് reminders അനുമതി ആവശ്യമാണ്.</string>
     <string name="py_diag_removed_builtin">“%1$s” പ്ലഗിന്നുകൾക്ക് ലഭ്യമല്ല: ഇതിന് പ്ലഗിന്നിന് പുറത്തേക്ക് എത്തിച്ചേരാനാകും.</string>
     <string name="py_diag_render_parameters">വാദങ്ങളൊന്നുമില്ലാതെയാണ് render() വിളിക്കുന്നത്.</string>
-    <string name="py_diag_render_returns_nothing">ΙΔΙΔΙΔΙΑ</string>
     <string name="py_diag_replaces_api">ഇത് മുഴുവൻ പ്ലഗിനുമുള്ള പ്ലഗിൻ API ആയ “%1$s”-ന് പകരമാകും.</string>
     <string name="py_diag_selection_not_declared">transform() സെലക്ഷൻ ആക്ഷനുകൾ പ്രവർത്തിപ്പിക്കുന്നു, അതിന് plugin.json-ൽ സെലക്ഷൻ അനുമതി ആവശ്യമാണ്.</string>
     <string name="py_diag_shadows_builtin">ഇത് ഇവിടെ അന്തർനിർമ്മിത “%1$s”-നെ മറയ്ക്കുന്നു.</string>
@@ -8533,7 +8518,6 @@
     <string name="resources_cpu_drawing">ഡ്രോയിംഗ്</string>
     <string name="resources_cpu_group">പ്രൊസസ്സർ സമയം</string>
     <string name="resources_cpu_info">ഒരു ആപ്പിന് സ്വന്തമായി അളക്കാൻ ആൻഡ്രോയിഡ് അനുവദിക്കുന്ന ബാറ്ററി ഉപയോഗത്തോട് ഏറ്റവും അടുത്തുള്ള കാര്യമാണ് പ്രൊസസ്സർ സമയം. ഇത് ത്രെഡ് അനുസരിച്ചാണ് കണക്കാക്കുന്നത്, ത്രെഡുകൾ അവയുടെ പേരുകൾ അനുസരിച്ച് ഗ്രൂപ്പ് ചെയ്തിരിക്കുന്നു, അതിനാൽ തങ്ങൾ പേരിട്ടിരിക്കുന്ന ത്രെഡുകളിൽ പ്രവർത്തിക്കുന്ന ഒരു മോഡൽ മോഡലുകൾക്ക് കീഴിൽ കാണിക്കുന്നു. ഇതിനകം അവസാനിച്ച ത്രെഡുകളിലെ സമയം മൊത്തത്തിൽ മാത്രമേ കണക്കാക്കൂ.</string>
-    <string name="resources_cpu_live">%1$s ΙΔΙΔ</string>
     <string name="resources_cpu_main">പ്രധാന ത്രെഡ്</string>
     <string name="resources_cpu_models">മോഡലുകൾ</string>
     <string name="resources_cpu_network">നെറ്റ്‌വർക്ക്</string>
@@ -8556,18 +8540,14 @@
     <string name="resources_model_embedding">അർത്ഥ തിരച്ചിൽ</string>
     <string name="resources_model_glide">ഗ്ലൈഡ് ടൈപ്പിംഗ് മോഡൽ</string>
     <string name="resources_model_grammar">വ്യാകരണ പരിശോധന</string>
-    <string name="resources_model_imagegen">ΙΔΙΔΙΔΙΑ</string>
-    <string name="resources_model_llm">ΙΔΙΔΙΔΙΑ</string>
     <string name="resources_model_ocr">ടെക്സ്റ്റ് സ്കാനിംഗ്</string>
     <string name="resources_model_punctuation">ഡിക്ടേഷൻ വിരാമചിഹ്നങ്ങൾ</string>
     <string name="resources_model_read_aloud">ഉച്ചത്തിൽ വായിക്കുന്നു</string>
     <string name="resources_model_size">ഏകദേശം %1$s</string>
     <string name="resources_model_smart_turn">സംഭാഷണത്തിന്റെ അവസാനം തിരിച്ചറിയൽ</string>
-    <string name="resources_model_speech">Οφφλινε βοιγε τυπινγ</string>
     <string name="resources_model_translate">ഓഫ്‌ലൈൻ വിവർത്തനം</string>
     <string name="resources_models_group">ലോഡ് ചെയ്‌ത മോഡലുകൾ</string>
     <string name="resources_models_info">നിലവിൽ മെമ്മറിയിൽ ഉള്ളത്. മോഡൽ ഫയലിന്റെ വലുപ്പമാണ് ഇതിന്റെ വലുപ്പം, ഇത് അത് വഹിക്കുന്നതിന്റെ ന്യായമായ കണക്കാക്കലാണ്, കൂടാതെ ഒരു മോഡലിന് അത് പ്രവർത്തിക്കുമ്പോൾ കൂടുതൽ ഉൾക്കൊള്ളാൻ കഴിയും. അൺലോഡ് ചെയ്യുന്നത് മെമ്മറി ഉടൻ തന്നെ സ്വതന്ത്രമാക്കുന്നു. നിങ്ങൾ അടുത്ത തവണ ഉപയോഗിക്കുമ്പോൾ മോഡൽ വീണ്ടും ലോഡ് ചെയ്യും, ഇതിന് അല്പം സമയമെടുക്കുകയും കുറച്ച് ബാറ്ററി ഉപയോഗിക്കുകയും ചെയ്യും. കീബോർഡ് മറച്ചുവെച്ച് 2 മിനിറ്റിനു ശേഷം എല്ലാം സ്വയം അൺലോഡ് ചെയ്യും.</string>
-    <string name="resources_models_none">Εκλον μοδελσ αρε λοαδεδ ριγθ νοω.</string>
     <string name="resources_open_storage">സംഭരണം തുറക്കുക</string>
     <string name="resources_power_saving_link">പവർ സേവിംഗ്</string>
     <string name="resources_power_saving_link_subtitle">ബാറ്ററി കുറവായിരിക്കുമ്പോൾ ഫീച്ചറുകൾ സ്വയമേവ കുറയ്ക്കുക</string>
@@ -9055,7 +9035,6 @@
     <string name="search_kw_layout_split">തംബ് എർഗണോമിക് ടാബ്‌ലെറ്റ്</string>
     <string name="search_kw_layout_symbols_numpad_key">നമ്പാപഡ് കീപാഡ് ഡയൽപാഡ് 1234 ജിബോർഡ്</string>
     <string name="search_kw_layout_symbols_page">സ്വിഫ്റ്റ്കീ നംപാഡ് കീപാഡ് നമ്പറുകൾ അക്കങ്ങൾ ചിഹ്നങ്ങൾ ലേഔട്ട്</string>
-    <string name="search_kw_layout_symbols_text_edit_key">dpad அம்புகள் కర్സർ തിരഞ്ഞെടുക്കുക പകർത്തുക ഒട്ടിക്കുക heliboard</string>
     <string name="search_kw_learnedcorrections">learned corrections, my fixes, typo pairs, taught fixes, autocorrect learning, slips, habits</string>
     <string name="search_kw_licenses">ഓപ്പൺ സോഴ്സ്, ആട്രിബ്യൂഷൻ, ക്രെഡിറ്റുകൾ</string>
     <string name="search_kw_modes">പ്രൊഫൈലുകൾ, പ്രീസെറ്റുകൾ, ഓരോ ആപ്പിനും</string>
@@ -9105,7 +9084,6 @@
     <string name="search_kw_translate_models">ഓഫ്‌ലൈൻ വിവർത്തന മോഡൽ ഡൗൺലോഡ് ഡിലീറ്റ് സ്റ്റോറേജ് എംഎൽ കിറ്റ് ഗൂഗിൾ</string>
     <string name="search_kw_translate_nllb">ഓഫ്‌ലൈൻ പരിഭാഷാ മോഡൽ ഡൗൺലോഡ് ഇല്ലാതാക്കുക സ്റ്റോറേജ് nllb മെറ്റാ ഫേസ്ബുക്ക് ctranslate2 200 ഭാഷകൾ സ്വാഹിലി അംഹാറിക് യൊറുബ വാണിജ്യേതര</string>
     <string name="search_kw_translate_only_downloaded">ഓഫ്‌ലൈൻ മോഡൽ പിക്കർ മെനു ഷോർട്ട് ഫിൽട്ടർ മറയ്ക്കുക</string>
-    <string name="search_kw_translate_server">openai compatible selfhosted hosted local llm ai model ollama llama studio vllm localai chat completions</string>
     <string name="search_kw_typing">സ്പെൽ ചെക്ക്, ഓട്ടോകംപ്ലീറ്റ്, പ്രെഡിക്റ്റീവ് ടെക്സ്റ്റ്, ഗ്ലൈഡ്, സ്വൈപ്പ് ടൈപ്പിംഗ്, ജെസ്റ്ററുകൾ, കോൺടാക്റ്റുകൾ, അൺഡൂ</string>
     <string name="search_kw_typing_auto_capitalize">ഓട്ടോകയാപ്സ് ഓട്ടോകയാപ്പിറ്റലൈസ് ഓട്ടോകയാപ്പിറ്റലൈസേഷൻ</string>
     <string name="search_kw_typing_auto_close_brackets">ഓട്ടോക്ലോസ് പെയർ പാരന്തസിസ് ബ്രേസസ് പാരന്തസിസ് മാച്ചിംഗ് കംപ്ലീറ്റ് ക്ലോസിംഗ്</string>
@@ -9700,7 +9678,6 @@
     <string name="speech_voices_missing_languages">%1$s ഭാഷയിൽ ഓഫ്‌ലൈൻ ശബ്ദങ്ങൾ ലഭ്യമല്ല. ഫോണിന്റെ സ്വന്തം ശബ്ദമാണ് അവ വായിക്കുന്നത്.</string>
     <string name="speech_voices_not_in_build">ഈ ബിൽഡിൽ ONNX റൺടൈം ഇല്ലാത്തതിനാൽ ഓഫ്‌ലൈൻ ശബ്‌ദങ്ങൾ ലഭ്യമല്ല. ഫോണിൻ്റെ സ്വന്തം ശബ്ദമാണ് വായിക്കുന്നത്.</string>
     <string name="speech_voices_offline_build_info">ഈ ഓഫ്‌ലൈൻ ബിൽഡിന് ശബ്ദങ്ങൾ ഡൗൺലോഡ് ചെയ്യാൻ കഴിയില്ല. വായിച്ചു കേൾക്കാൻ ഫോണിന്റെ ടെക്സ്റ്റ്-ടു-സ്പീച്ച് ശബ്ദം ഉപയോഗിക്കുന്നു.</string>
-    <string name="spell_checker_name">WM കീബോർഡ് (ഹാർപ്പർ)</string>
     <string name="spell_module_title">ഹൺസ്പെൽ (Hunspell) സ്പെൽ ചെക്കർ</string>
     <string name="st_sign_in_no_client">ഈ ബിൽഡിൽ സ്മാർട്ട്‌തിങ്‌സ് സൈൻ-ഇൻ ലഭ്യമല്ല; പകരം ഒരു പേഴ്‌സണൽ ആക്‌സസ് ടോക്കൺ ഒട്ടിക്കുക.</string>
     <string name="st_sign_in_subtitle">നിങ്ങളുടെ ബ്രൗസർ സാംസങ്ങിന്റെ ലോഗിൻ പേജ് തുറക്കുന്നു. ഏകദേശം ഒരു മാസം ഉപയോഗിക്കാതിരുന്നാൽ സ്വയം പുതുക്കുന്ന ഒരു കീ സ്മാർട്ട് തിങ്സ് കീബോർഡിന് നൽകുന്നു.</string>
@@ -11071,7 +11048,6 @@
     <string name="theme_pick_label">തിരഞ്ഞെടുക്കുക</string>
     <string name="theme_pick_several_chip">നിരവധി കീകൾ</string>
     <string name="theme_pick_several_hint">ഒരുമിച്ച് സ്റ്റൈൽ ചെയ്യാൻ കീകൾ അമർത്തുക</string>
-    <string name="theme_pick_several_style">Στυλε</string>
     <plurals name="theme_pick_several_title">
         <item quantity="one">%1$d കീ</item>
         <item quantity="other">%1$d കീകൾ</item>
@@ -12143,7 +12119,6 @@
     <string name="tooldetail_launcher_float_fallback_info">സ്വന്തമായി ഫ്ലോട്ടിംഗ് উইন্ডോ ഇല്ലാത്ത മിക്ക ഫോണുകൾക്കും അത് നൽകാനാകില്ല. Mi-FreeForm ചെയ്യുന്നതുപോലെ, എമുലേറ്റഡ് വിൻഡോ കീബോർഡിന്റെ വിൻഡോയ്ക്കുള്ളിൽ ആപ്പ് വരയ്ക്കുകയും നിങ്ങളുടെ ടച്ചുകൾ അതിലേക്ക് കടത്തിവിടുകയും ചെയ്യുന്നു. ഇതിന് ഷിസുകുവും (Shizuku) മറ്റ് ആപ്പുകൾക്ക് മുകളിൽ ഡിസ്പ്ലേ ചെയ്യാനുള്ള അനുമതിയും ആവശ്യമാണ്. ഇതിനുള്ളിൽ ടൈപ്പ് ചെയ്യുമ്പോൾ മെയിൻ സ്ക്രീനിൽ കീബോർഡ് വന്നേക്കാം അല്ലെങ്കിൽ വരാതിരിക്കാം, സ്ക്രീൻഷോട്ടുകൾ ബ്ലോക്ക് ചെയ്യുന്ന ആപ്പുകൾ കറുത്ത നിറത്തിൽ കാണിക്കുന്നു, ചില ആപ്പുകൾ ഇതിൽ തുറക്കാൻ വിസമ്മതിക്കുന്നു. വികസിപ്പിക്കുക എന്നത് ആപ്പിനെ വീണ്ടും പ്രധാന സ്ക്രീനിൽ എത്തിക്കുന്നു.</string>
     <string name="tooldetail_launcher_float_fallback_needs_overlay">എമുലേറ്റ് ചെയ്ത വിൻഡോയ്ക്ക് മറ്റ് ആപ്പുകൾക്ക് മുകളിൽ പ്രദർശിപ്പിക്കേണ്ടതുണ്ട്. അതുവരെ ആപ്പുകൾ സാധാരണ പോലെ തുറക്കുന്നു</string>
     <string name="tooldetail_launcher_float_fallback_needs_shizuku">ഇമിുലേറ്റഡ് വിൻഡോയ്ക്ക് ഷിസുകു (Shizuku) ആവശ്യമാണ്. അതുവരെ ആപ്പുകൾ സാധാരണ പോലെ തുറക്കും</string>
-    <string name="tooldetail_launcher_float_fallback_subtitle">Ωθατ θαππενσ ον α πθονε βιθθ νο φλοατινγ βινδοωσ οφ ιτσ οων</string>
     <string name="tooldetail_launcher_float_fallback_title">ഫ്ലോട്ടിംഗ് വിൻഡോ സാധ്യമല്ലാത്തപ്പോൾ</string>
     <plurals name="tooldetail_launcher_folders_count">
         <item quantity="one">%1$d ഫോൾഡർ. അത് നീക്കം ചെയ്ത് അതിലെ ആപ്പുകൾ ഗ്രിഡിലേക്ക് തിരികെ കൊണ്ടുവരാൻ ടാപ്പ് ചെയ്യുക.</item>
@@ -12154,7 +12129,6 @@
     <string name="tooldetail_launcher_freeform_builtin">ഈ ഉപകരണത്തിൽ അന്തർലീനമായി ഉള്ളത്</string>
     <string name="tooldetail_launcher_freeform_copied">കമാൻഡ് പകർത്തി. ഫോൺ adb വഴി കണക്റ്റുചെയ്‌തിരിക്കുന്ന കമ്പ്യൂട്ടറിൽ നിന്ന് ഇത് പ്രവർത്തിപ്പിക്കുക, തുടർന്ന് ഇവിടെ തിരിച്ചെത്തുക</string>
     <string name="tooldetail_launcher_freeform_needs_adb">ആദ്യം കമ്പ്യൂട്ടറിൽ നിന്നുള്ള ഒരു കമാൻഡ് ആവശ്യമാണ്. അത് പകർത്താൻ ടാപ്പ് ചെയ്യുക: %1$s</string>
-    <string name="tooldetail_launcher_freeform_off">Οφφ. Ταπ το τυρν ον; ιτ τακεσ α ρεσταρτ</string>
     <string name="tooldetail_launcher_freeform_on">ഓൺ ആണ്. ആപ്പുകൾ ഇപ്പോഴും ഫ്ലോട്ട് ചെയ്യുന്നില്ലെങ്കിൽ ഫോൺ റീസ്റ്റാർട്ട് ചെയ്യുക. ഓഫ് ചെയ്യാൻ ടാപ്പ് ചെയ്യുക</string>
     <string name="tooldetail_launcher_freeform_restart">പൂർത്തിയാക്കാൻ ഫോൺ പുനരാരംഭിക്കുക</string>
     <string name="tooldetail_launcher_freeform_title">ആൻഡ്രോയിഡ് ഫ്രീഫോം വിൻഡോകൾ</string>
@@ -12194,7 +12168,6 @@
     <string name="tooldetail_launcher_recents_title">സമീപകാല ആപ്പുകൾ</string>
     <string name="tooldetail_launcher_root_info">ഒരു ഫ്ലോട്ടിംഗ് উইൻഡോയ്ക്കോ സ്പ്ലിറ്റ് স্ক্রീനിനോ ആവശ്യമുള്ള ആദ്യ തവണ നിങ്ങളുടെ റൂട്ട് മാനേജർ ചോദിക്കുന്നു. ഷിസുകു ചെയ്യുന്ന അതേ കുറച്ച് വിൻഡോ കമാൻഡുകൾ മാത്രമാണ് റൂട്ട് പ്രവർത്തിപ്പിക്കുന്നത്. റൂട്ട് ചെയ്ത ഫോണിൽ പോലും എമുലേറ്റ് ചെയ്ത വിൻഡോയ്ക്ക് ഷിസുകു ആവശ്യമാണ്.</string>
     <string name="tooldetail_launcher_root_subtitle">റൂട്ട് ചെയ്ത ഫോണിൽ, Shizuku ഉപയോഗിക്കുന്നതിന് പകരമായി റൂട്ട് ഉപയോഗിക്കുക</string>
-    <string name="tooldetail_launcher_root_title">Υσε ροοτ</string>
     <string name="tooldetail_launcher_route_android_split">ആൻഡ്രോയിഡ് സ്പ്ലിറ്റ് സ്ക്രീൻ</string>
     <string name="tooldetail_launcher_route_coloros">ColorOS ഫ്ലോട്ടിംഗ് വിൻഡോ</string>
     <string name="tooldetail_launcher_route_desktop">ഡെസ്ക്ടോപ്പ് വിൻഡോ</string>
@@ -12213,7 +12186,6 @@
     <string name="tooldetail_launcher_route_xiaomi">ഷവോമി ചെറിയ ജാലകം</string>
     <string name="tooldetail_launcher_shizuku_allow">പ്രവർത്തിക്കുന്നു. WM കീബോർഡ് അനുവദിക്കാൻ ടാപ്പ് ചെയ്യുക</string>
     <string name="tooldetail_launcher_shizuku_denied">വീണ്ടും ചോദിക്കരുതെന്ന് ഷിസുകുവിനോട് ആവശ്യപ്പെട്ടിട്ടുണ്ട്. ഷിസുകുവിന്റെ ആപ്പുകളുടെ ലിസ്റ്റിൽ WM കീബോർഡ് അനുവദിക്കുക.</string>
-    <string name="tooldetail_launcher_shizuku_get">ΙΔΙΔΙΔΙΑ</string>
     <string name="tooldetail_launcher_shizuku_on">അനുവദിച്ചു. മറ്റൊന്നും പ്രവർത്തിക്കാത്തപ്പോൾ ഫ്ലോട്ടിംഗ് উইন্ডോകൾക്കും സ്പ്ലിറ്റ് സ്ക്രീനിനും ഇത് ഉപയോഗിക്കാം</string>
     <string name="tooldetail_launcher_shizuku_start">ഇൻസ്റ്റാൾ ചെയ്തു, പ്രവർത്തിക്കുന്നില്ല. തുറന്ന് ആരംഭിക്കാൻ ടാപ്പുചെയ്യുക</string>
     <string name="tooldetail_launcher_shizuku_title">ഷിജുകു</string>
@@ -12464,7 +12436,6 @@
     <string name="tooldetail_power_drop_sound_title">കീ ശബ്ദങ്ങൾ</string>
     <string name="tooldetail_power_drop_stats_title">ടൈപ്പിംഗ് സ്ഥിതിവിവരക്കണക്കുകൾ</string>
     <string name="tooldetail_power_drop_suggestions_info">ടൈപ്പിംഗിലെ നിർദ്ദേശങ്ങൾ ഓഫ് ചെയ്തതുപോലെ, പൂർത്തിയാക്കാനോ പ്രവചിക്കാനോ ഉള്ള വാക്കുകൾ സ്ട്രിപ്പ് നൽകുന്നത് നിർത്തുന്നു. ഈ ക്രമീകരണം സ്ഥിരമായി ഓഫ് ആണ് കൂടാതെ ഒരു ബണ്ടിലും ഇത് ഓണാക്കില്ല.</string>
-    <string name="tooldetail_power_drop_suggestions_subtitle">സ്റിପ്പില് വര്ഡ് നിର്ദ്ദേശങ്ങ്ള് മറച്ചുവെଯ്ക്കുക</string>
     <string name="tooldetail_power_drop_suggestions_title">വാക്ക് നിർദ്ദേശങ്ങൾ</string>
     <string name="tooldetail_power_drop_trail_info">ഇത് ട്രയൽ മാത്രം ഒഴിവാക്കുന്നു. ഗ്ലൈഡ് ടൈപ്പിംഗ് ഇപ്പോഴും പ്രവർത്തിക്കും. കീബോർഡ് ഓരോ ഫ്രെയിമിലും ട്രയൽ വരയ്ക്കുന്നതിനാൽ, അത് ഡീകോഡിനേക്കാൾ കൂടുതൽ ചെലവേറിയതാണ്.</string>
     <string name="tooldetail_power_drop_trail_subtitle">സ്വൈപ്പ് ചെയ്ത വാക്കിന് പിന്നിലുള്ള ട്രയൽ വരയ്ക്കുന്നത് നിർത്തുക</string>
@@ -13048,7 +13019,6 @@
     <string name="typing_auto_capitalize_info">ഒരു ടെക്സ്റ്റ് ഫീൽഡിന്റെ തുടക്കത്തിലും, വാചകം അവസാനിക്കുന്ന ചിഹ്നങ്ങൾക്ക് (. ! ? ।) ശേഷവും ഷിഫ്റ്റ് തനിയെ ഓണാകും. ഇത് വാചകത്തിന്റെ തുടക്കത്തിൽ വലിയ അക്ഷരം ആവശ്യമുള്ള ഫീൽഡുകളിൽ മാത്രം, ഇംഗ്ലീഷ് മോഡിൽ മാത്രമേ സംഭവിക്കൂ. കീബോർഡ് ഒരിക്കലും ക്യാപ്‌സ് ലോക്ക് തനിയെ മാറ്റില്ല.</string>
     <string name="typing_auto_capitalize_subtitle">ഓരോ വാക്യത്തിന്റെയും തുടക്കത്തിൽ വലിയക്ഷരം നൽകുക</string>
     <string name="typing_auto_capitalize_title">യാന്ത്രിക വലിയക്ഷരങ്ങൾ</string>
-    <string name="typing_auto_capitalize_words_info">ΙΔΙΑΙΔΙΑ</string>
     <string name="typing_auto_capitalize_words_subtitle">ഓരോ വാചകത്തിൻ്റെയും തുടക്കത്തിൽ മാത്രമല്ല, ഓരോ വാക്കിൻ്റെയും തുടക്കത്തിൽ വലിയക്ഷരം നൽകുക</string>
     <string name="typing_auto_capitalize_words_title">ഓരോ വാക്കിന്റെയും ആദ്യക്ഷരം വലിയക്ഷരമാക്കുക</string>
     <string name="typing_auto_close_brackets_info">ഈ ക്രമീകരണം സ്ഥിരമായി ഓഫാണ്. ഇത് ഓണാക്കിയാൽ, ഒരു ഓപ്പണിങ് ബ്രാക്കറ്റ് ടൈപ്പ് ചെയ്യുമ്പോൾ കർസറിന് പിന്നിലായി ക്ലോസിങ് ബ്രാക്കറ്റ് വരികയും കർസർ അവയ്ക്കിടയിൽ നിൽക്കുകയും ചെയ്യുന്നു, അതിനാൽ നിങ്ങൾക്ക് അവയ്ക്കിടയിൽ നേരിട്ട് ടൈപ്പ് ചെയ്യാം: ( ടൈപ്പ് ചെയ്താൽ (), ലഭിക്കും. ക്ലോസിങ് ബ്രാക്കറ്റ് തൊട്ടടുത്ത അക്ഷരമാണെങ്കിൽ, വീണ്ടും അത് ടൈപ്പ് ചെയ്യുന്നതിന് പകരം അത് മറികടന്ന് പോവുകയും, കാലിയായ ജോഡികളിൽ ഒരു ബാക്ക്സ്പേസ് അമർത്തിയാൽ രണ്ടും മായുകയും ചെയ്യുന്നു. സിജെകെ (CJK) ബ്രാക്കറ്റുകളും ഫുൾവിഡ്ത്ത് ബ്രാക്കറ്റുകളും ഇതിൽ ഉൾപ്പെടുന്നു. എന്നാൽ ഉദ്ധരണ ചിഹ്നങ്ങൾ (Quotes) ഇതിൽ ഉൾപ്പെടുന്നില്ല: \"don\'t\" എന്നതിലെ അപ്പോസ്ട്രോഫി ഒരേ കീയിലാണ്, അത് ക്ലോസ് ചെയ്യുന്നത് മിക്കപ്പോഴും തെറ്റാകും. &lt; ചിഹ്നവും ഇതിൽ ഉൾപ്പെടുന്നില്ല, കാരണം അത് കോഡിന് പുറത്ത് ലെസ്-ദാൻ (less-than) ചിഹ്നമാണ്. പാസ്‌വേഡുകൾ, വെബ് വിലാസങ്ങൾ, നമ്പർ പാഡുകൾ എന്നിവയിൽ ഇത് മാറ്റങ്ങൾ വരുത്തുന്നില്ല.</string>
@@ -13226,7 +13196,7 @@
     <string name="typing_flick_popup_info">ഫ്ലിക്ക് ദിശകളുള്ള ഒരു കീയിൽ അമർത്തിപ്പിടിക്കുമ്പോൾ, കീയ്ക്ക് മുകളിൽ ഒരു പോപ്പ്അപ്പ് സെന്റർ അക്ഷരവും അതിന്റെ എല്ലാ ഫ്ലിക്ക് അക്ഷരങ്ങളും 3×3 ഗ്രിഡിൽ കാണിക്കുന്നു. നിങ്ങളുടെ വിരൽ നീങ്ങുന്ന ദിശയിലുള്ളത് തെളിയും, അതിനാൽ വിരൽ ഉയർത്തുന്നതിന് മുമ്പ് നിങ്ങൾക്ക് പരിശോധിക്കാം. കീകൾ ഇതിനകം തന്നെ അവയുടെ ഫ്ലിക്ക് ആമുകൾ കാണിക്കുന്നുണ്ടെങ്കിൽ, ചുറ്റുമുള്ള കീകൾ മറയ്ക്കുന്ന പോപ്പ്അപ്പ് നിങ്ങൾക്ക് വേണ്ടെങ്കിൽ ഇത് ഓഫാക്കുക. ഡിഫോൾട്ടായി ഓണാണ്.</string>
     <string name="typing_flick_popup_subtitle">ഒരു ഫ്ലിക്ക് കീ അമർത്തിപ്പിടിക്കുമ്പോൾ അതിന്റെ അക്ഷരങ്ങൾ ഒരു ക്രോസ് രൂപത്തിൽ കാണിക്കും, നിങ്ങളുടെ വിരലിന് താഴെയുള്ളത് തെളിഞ്ഞു നിൽക്കും</string>
     <string name="typing_flick_popup_title">ഫ്ലിക്ക് പോപ്പ്അപ്പ്</string>
-    <string name="typing_flick_reach_info">ഗ്ലൈഡ് ടൈപ്പിംഗ് ഓണായിരിക്കുമ്പോൾ, ഫ്ലിക്ക് ക്യാരക്ടറുകളുള്ള ഒരു അക്ഷരത്തിൽ തുടങ്ങുന്ന സ്വൈപ്പ്, നിങ്ങളുടെ വിരൽ പതിഞ്ഞ സ്ഥലത്ത് നിന്ന് ഇത്രയും ദൂരം സഞ്ചരിക്കുന്നത് വരെ ഫ്ലിക്ക് ആയി തുടരും, ഇത് കീയുടെ ഡയഗണലിനെ അടിസ്ഥാനമാക്കിയാണ് അളക്കുന്നത്. അതിനപ്പുറം, സ്വൈപ്പ് ഒരു ഗ്ലൈഡ് ചെയ്ത വാക്കാണ്. തിരിയുന്ന അല്ലെങ്കിൽ ഫ്ലിക്ക് ക്യാരക്ടറുകൾ ഇല്ലാത്ത ദിശയിൽ മറ്റൊരു അക്ഷരത്തിൽ എത്തുന്ന സ്വൈപ്പ് വേഗത്തിൽ ഒരു വാക്കായി മാറുന്നു. ആ കീകളിൽ നിന്നുള്ള നീണ്ട ഗ്ലൈഡുകൾ വൈകിയാണെങ്കിൽ റീച്ച് കുറയ്ക്കുക; ഒരു നീണ്ട ഫ്ലിക്ക് വാക്കായി മാറുന്നുണ്ടെങ്കിൽ അത് ഉയർത്തുക. ഡിഫോൾട്ട് 141% ആണ്.</string>
+    <string name="typing_flick_reach_info" formatted="false">ഗ്ലൈഡ് ടൈപ്പിംഗ് ഓണായിരിക്കുമ്പോൾ, ഫ്ലിക്ക് ക്യാരക്ടറുകളുള്ള ഒരു അക്ഷരത്തിൽ തുടങ്ങുന്ന സ്വൈപ്പ്, നിങ്ങളുടെ വിരൽ പതിഞ്ഞ സ്ഥലത്ത് നിന്ന് ഇത്രയും ദൂരം സഞ്ചരിക്കുന്നത് വരെ ഫ്ലിക്ക് ആയി തുടരും, ഇത് കീയുടെ ഡയഗണലിനെ അടിസ്ഥാനമാക്കിയാണ് അളക്കുന്നത്. അതിനപ്പുറം, സ്വൈപ്പ് ഒരു ഗ്ലൈഡ് ചെയ്ത വാക്കാണ്. തിരിയുന്ന അല്ലെങ്കിൽ ഫ്ലിക്ക് ക്യാരക്ടറുകൾ ഇല്ലാത്ത ദിശയിൽ മറ്റൊരു അക്ഷരത്തിൽ എത്തുന്ന സ്വൈപ്പ് വേഗത്തിൽ ഒരു വാക്കായി മാറുന്നു. ആ കീകളിൽ നിന്നുള്ള നീണ്ട ഗ്ലൈഡുകൾ വൈകിയാണെങ്കിൽ റീച്ച് കുറയ്ക്കുക; ഒരു നീണ്ട ഫ്ലിക്ക് വാക്കായി മാറുന്നുണ്ടെങ്കിൽ അത് ഉയർത്തുക. ഡിഫോൾട്ട് 141% ആണ്.</string>
     <string name="typing_flick_reach_subtitle">ഒരു ഫ്ലിക്ക് കീയിൽ നിന്നുള്ള സ്വൈപ്പ് എത്ര ദൂരം വരെ പോകാം, ഗ്ലൈഡ് ടൈപ്പിംഗ് അത് എടുക്കുന്നതിന് മുമ്പ് അത് ഒരു ഫ്ലിക്ക് ആയി തുടരും</string>
     <string name="typing_flick_reach_title">ഫ്ലിക്ക് റീച്ച്</string>
     <string name="typing_forward_delete_swipe_subtitle">മുന്നിലുള്ള ടെക്സ്റ്റ് മായ്‌ക്കാൻ ഫോർവേഡ് ഡിലീറ്റ് കീയിൽ വലത്തോട്ട് സ്വൈപ്പ് ചെയ്യുക</string>
@@ -13307,7 +13277,6 @@
     <string name="typing_glide_commit_scope_subtitle">നിർദ്ദേശ സ്ട്രിപ്പ്, നിങ്ങളുടെ വിരലിന് മുകളിലുള്ള വാക്ക്, അല്ലെങ്കിൽ കീകളിലെ വാക്കുകൾ</string>
     <string name="typing_glide_commit_scope_title">നിറം കാണിക്കുന്ന സ്ഥലം</string>
     <string name="typing_glide_drawn_letters_info">ഒരു സ്വൈപ്പ് എന്നത് കീബോർഡിൽ ഇതിനകം ഉള്ള ഒരു വാക്കായി മാത്രമേ വായിക്കപ്പെടുകയുള്ളൂ, അതിനാൽ ഒരു പേരോ മറ്റൊരു ഭാഷയിലെ വാക്കോ ആകസ്മികമായി യോജിക്കുന്ന മറ്റൊരു വാക്കായി പുറത്തുവരുന്നു. ഇത് ഓണാക്കുമ്പോൾ, കീബോർഡ് നിങ്ങളുടെ സ്ട്രോക്ക് അടയാളപ്പെടുത്തിയ അക്ഷരങ്ങളും വായിക്കുന്നു: നിങ്ങൾ ആരംഭിച്ച കീ, പാത തിരിഞ്ഞതോ നിങ്ങൾ നിർത്തിയതോ ആയ എല്ലാ കീയും, നിങ്ങൾ കൈയെടുത്ത കീയും. ആ അക്ഷരങ്ങൾ സ്ട്രിപ്പിൽ വാഗ്ദാനം ചെയ്യുന്നു, നിങ്ങൾക്കായി ടൈപ്പ് ചെയ്യപ്പെടില്ല. മികച്ച വാക്ക് അതിന്റെ സ്വന്തം അക്ഷരങ്ങളേക്കാൾ വളരെ മോശമായി യോജിക്കുന്ന ഒരു സ്വൈപ്പിന് ശേഷം \"ഉറപ്പില്ലാത്തപ്പോൾ\" അവ വാഗ്ദാനം ചെയ്യുന്നു; \"ഒരു തിരിച്ചിലിന് ശേഷം\" എന്നത്, നിങ്ങൾ സ്വൈപ്പ് ചെയ്ത വാക്ക് ബാക്ക്സ്‌പേസ് ചെയ്യുകയോ പ്രൂഫ് റീഡ് ചെയ്യുമ്പോൾ വീണ്ടും തിരയുകയോ ചെയ്യുന്നത് വരെ കാത്തിരിക്കുന്നു. അവയിൽ ടാപ്പുചെയ്യുമ്പോൾ അവ വാക്കിന് പകരമാകുന്നു, കൂടാതെ നിങ്ങൾ ടൈപ്പ് ചെയ്യുന്ന ഒരു വാക്ക് ചെയ്യുന്നതുപോലെ അവ നിങ്ങളുടെ സ്വകാര്യ നിഘണ്ടുവിലേക്ക് കണക്കാക്കുകയും ചെയ്യുന്നു, അതിനാൽ ഒന്നോ രണ്ടോ തവണ തിരഞ്ഞെടുക്കുമ്പോൾ അതേ സ്വൈപ്പ് ആ വാക്കായി വായിക്കപ്പെടും. ഒരു നേർരേഖയിലൂടെ നിങ്ങൾ സ്വൈപ്പ് ചെയ്യുന്ന ഒരു അക്ഷരം അടയാളപ്പെടുത്തില്ല, അതിനാൽ അതിൽ ഒരു നിമിഷം തടസ്സപ്പെടുത്തുക, ഇരട്ട അക്ഷരം ഒരിക്കൽ കാണിക്കും. \"ഉറപ്പില്ലാത്തപ്പോൾ\" എന്നതിന് ബിൽറ്റ്-ഇൻ ഗ്ലൈഡ് എഞ്ചിൻ ആവശ്യമാണ്; FUTO സ്വൈപ്പ് അല്ലെങ്കിൽ ഗൂഗിളിന്റെ ലൈബ്രറിക്ക് കീഴിൽ ഇത് ഒരു അഞ്ചൽ തിരിച്ചുനടത്തലിനായി കാത്തിരിക്കുന്നു. അവ്രോ പോലെയുള്ള ഫോണറ്റിക് ലേഔട്ടുകളിൽ ഉപയോഗിക്കുന്നില്ല, അവിടെ ഒരു സ്വൈപ്പ് ഒരു റോമനൈസേഷൻ ഉച്ചരിക്കുന്നു.</string>
-    <string name="typing_glide_drawn_letters_subtitle">കീബോര്ഡിന് അറിଯാତ വര്ഡ്കള്ക്യായി, സ്ଵാപ് ചെଯ്ത അക്ഷരങ്ങ്ള് സ്റിପ്പില് കാണിക്കുക</string>
     <string name="typing_glide_drawn_letters_title">നിങ്ങൾ വരച്ച അക്ഷരങ്ങൾ നൽകുക</string>
     <string name="typing_glide_dwell_info">ഒരു ഗ്ലൈഡ് \"good\", \"god\" എന്നിവ ഒരേപോലെ വരയ്ക്കുന്നു, കാരണം o ഒരു കീയാണ്, നിങ്ങളുടെ വിരൽ അത് ഒരു തവണ കടന്നുപോകുന്നു. അക്ഷരം രണ്ടുതവണ ഉണ്ടെന്ന് പറയാൻ കീയിൽ അല്പനേരം നിൽക്കുക. മൂല്യം അതേ ഗ്ലൈഡിലെ നിങ്ങളുടെ സ്വന്തം വേഗതയുടെ ഗുണിതമാണ്, സെക്കൻഡുകളുടെ എണ്ണമല്ല, അതിനാൽ ഇത് വേഗത്തിലുള്ള ഗ്ലൈഡിലും സാവധാനത്തിലുള്ള ഗ്ലൈഡിലും ഒരുപോലെ പ്രവർത്തിക്കുന്നു. കുറഞ്ഞ മൂല്യം ഒരു ചെറിയ നിർത്തത്തെ സ്വീകരിക്കുന്നു, എന്നാൽ എല്ലായിടത്തും വേഗത കുറയ്ക്കുന്ന ശ്രദ്ധാപൂർവ്വമായ ഗ്ലൈഡ് സ്വയം അക്ഷരങ്ങൾ രണ്ടുതവണ എഴുതുന്നു. ഉയർന്ന മൂല്യം വ്യക്തമായ നിർത്തം ആവശ്യപ്പെടുന്നു.</string>
     <string name="typing_glide_dwell_subtitle">അക്ഷരം രണ്ടുതവണ എഴുതാൻ ഒരു കീയിൽ എത്ര സമയം നിൽക്കണം</string>
@@ -13580,7 +13549,7 @@
     <string name="typing_key_swipe_preset_punctuation_desc">പിരീഡ് കീയിൽ: ഇടത്തേക്ക് കോമ, മുകളിലേക്ക് ചോദ്യാർത്ഥം, വലത്തേക്ക് ആശ്ചര്യചിഹ്നം</string>
     <string name="typing_key_swipe_preset_subtitle">നമ്പറുകൾ, ചിഹ്നങ്ങൾ അല്ലെങ്കിൽ എഡിറ്റിംഗ് കുറുക്കുവഴികൾ ഒറ്റയടിക്ക്</string>
     <string name="typing_key_swipe_preset_symbols">ചിഹ്നങ്ങൾ</string>
-    <string name="typing_key_swipe_preset_symbols_desc">! @ # $ % ^ &amp; * ( ) മുകളിലെ വരിയിൽ ഇടത്തേക്ക് മുകളിലേക്ക്</string>
+    <string name="typing_key_swipe_preset_symbols_desc" formatted="false">! @ # $ % ^ &amp; * ( ) മുകളിലെ വരിയിൽ ഇടത്തേക്ക് മുകളിലേക്ക്</string>
     <string name="typing_key_swipe_preset_title">ഒരു പ്രീസെറ്റ് ചേർക്കുക</string>
     <string name="typing_key_swipe_row_title">%1$s കീ</string>
     <string name="typing_key_swipes_info">ഒരു കീയ്ക്ക് ചുറ്റുമുള്ള എട്ട് ദിശകളിൽ ഏതെങ്കിലും ഒന്നിൽ ഒരു അക്ഷരമോ പ്രവർത്തനമോ നൽകുക, കീയിൽ നിന്ന് ആ ദിശയിലേക്ക് ഒരു ചെറിയ സ്വൈപ്പ് ചെയ്യുന്നത് അത് ടൈപ്പ് ചെയ്യുകയോ പ്രവർത്തിപ്പിക്കുകയോ ചെയ്യും. സ്വൈപ്പുകൾ കീയുമായി ബന്ധപ്പെട്ടതാണ്, ലേഔട്ടുമായല്ല, അതിനാൽ Q-ന് മുകളിലും വലതുവശത്തും നിങ്ങൾ നൽകുന്ന 1, QWERTY, AZERTY തുടങ്ങിയ എല്ലാ ലേഔട്ടുകളിലും Q-ൽ ലഭ്യമാകും. ഒരു ലേഔട്ടിൽ ഇതിനകം ആ ദിശയിൽ ഒരു സ്വൈപ്പ് ഉണ്ടെങ്കിൽ, ലേഔട്ടിന്റെ സ്വന്തം സ്വൈപ്പ് നിലനിൽക്കും. ഓരോ കീയും അതിന്റെ സ്വൈപ്പുകൾ അതിന്റെ മുഖത്ത് ചെറുതായി വരയ്ക്കുന്നു, ഗ്ലൈഡ് ടൈപ്പിംഗ് ഇപ്പോഴും പ്രവർത്തിക്കുന്നു: തിരിയുന്ന അല്ലെങ്കിൽ മറ്റൊരു അക്ഷരത്തിലേക്ക് നീങ്ങുന്ന ഒരു സ്വൈപ്പ് ഒരു വാക്കിനെ ഗ്ലൈഡ് ചെയ്യുന്നു. സ്വൈപ്പുകളുള്ള ഒരു കീ അതിന്റെ സൂചനയ്ക്കും തിരഞ്ഞെടുക്കാനുള്ള സ്ലൈഡിനും വേണ്ടി താഴേക്കുള്ള സ്വൈപ്പ് ഉപേക്ഷിക്കുന്നു. അക്ഷരങ്ങളുടെ പേജിൽ മാത്രമേ ഇവ ലഭിക്കൂ.</string>
@@ -13658,12 +13627,12 @@
     <string name="typing_letter_swipe_select_key_label">ഒരു കീയിലേക്ക് സ്ലൈഡ് ചെയ്യുക</string>
     <string name="typing_letter_swipe_type_words_desc">കീകളിലൂടെയുള്ള ഒരു സ്വൈപ്പ് ഒരു വാക്ക് സ്പെൽ ചെയ്യുന്നു</string>
     <string name="typing_letter_swipe_type_words_label">വാക്കുകൾ ടൈപ്പ് ചെയ്യുക</string>
-    <string name="typing_lm_strength_info">നിങ്ങൾ ഒരു വാക്ക് ടൈപ്പ് ചെയ്യുമ്പോൾ, കോൺടെക്സ്റ്റ് മോഡൽ ഇതുവരെയുള്ള വാചകം വായിക്കുകയും അതിന് അനുയോജ്യമായ നിർദ്ദേശങ്ങൾ ഉയർത്തിക്കാട്ടുകയും ചെയ്യുന്നു, അങ്ങനെ \"want to\" എന്നതിന് ശേഷം \"by\" എന്നത് \"buy\" എന്നതിന് വഴിമാറുന്നു. ഇത് ഒരു വാക്കിന്റെ പ്രാധാന്യം എത്രത്തോളം കൂട്ടുകയോ കുറയ്ക്കുകയോ ചെയ്യാം എന്ന് നിശ്ചയിക്കുന്നു. ആയിരക്കണക്കിന് ടൈപ്പ് ചെയ്ത വാചകങ്ങളുടെ അടിസ്ഥാനത്തിൽ കണക്കാക്കിയ ഡിഫോൾട്ട് മൂല്യം 100% ആണ്. കുറഞ്ഞ മൂല്യം നൽകിയാൽ കീകളും നിഘണ്ടുക്കളും കൂടുതൽ വിശ്വസിക്കും, അതേസമയം 0% നൽകിയാൽ അടുത്ത വാക്ക് പ്രവചിക്കുന്നത് തുടരുമ്പോൾ മോഡലിനെ റാങ്കിംഗിൽ നിന്ന് ഒഴിവാക്കുന്നു. ഉയർന്ന മൂല്യം നൽകിയാൽ കീകൾ ടൈപ്പ് ചെയ്തതിനേക്കാൾ കൂടുതൽ തവണ മോഡൽ നിർദ്ദേശങ്ങൾ തിരുത്തിയെഴുതാൻ ഇടയാക്കും, ഇത് തെറ്റായ ടൈപ്പിംഗ് തിരുത്താനും എന്നാൽ നിങ്ങൾ ഉദ്ദേശിക്കാത്ത വാക്ക് തിരഞ്ഞെടുക്കാനും ഇടയാക്കും.</string>
+    <string name="typing_lm_strength_info" formatted="false">നിങ്ങൾ ഒരു വാക്ക് ടൈപ്പ് ചെയ്യുമ്പോൾ, കോൺടെക്സ്റ്റ് മോഡൽ ഇതുവരെയുള്ള വാചകം വായിക്കുകയും അതിന് അനുയോജ്യമായ നിർദ്ദേശങ്ങൾ ഉയർത്തിക്കാട്ടുകയും ചെയ്യുന്നു, അങ്ങനെ \"want to\" എന്നതിന് ശേഷം \"by\" എന്നത് \"buy\" എന്നതിന് വഴിമാറുന്നു. ഇത് ഒരു വാക്കിന്റെ പ്രാധാന്യം എത്രത്തോളം കൂട്ടുകയോ കുറയ്ക്കുകയോ ചെയ്യാം എന്ന് നിശ്ചയിക്കുന്നു. ആയിരക്കണക്കിന് ടൈപ്പ് ചെയ്ത വാചകങ്ങളുടെ അടിസ്ഥാനത്തിൽ കണക്കാക്കിയ ഡിഫോൾട്ട് മൂല്യം 100% ആണ്. കുറഞ്ഞ മൂല്യം നൽകിയാൽ കീകളും നിഘണ്ടുക്കളും കൂടുതൽ വിശ്വസിക്കും, അതേസമയം 0% നൽകിയാൽ അടുത്ത വാക്ക് പ്രവചിക്കുന്നത് തുടരുമ്പോൾ മോഡലിനെ റാങ്കിംഗിൽ നിന്ന് ഒഴിവാക്കുന്നു. ഉയർന്ന മൂല്യം നൽകിയാൽ കീകൾ ടൈപ്പ് ചെയ്തതിനേക്കാൾ കൂടുതൽ തവണ മോഡൽ നിർദ്ദേശങ്ങൾ തിരുത്തിയെഴുതാൻ ഇടയാക്കും, ഇത് തെറ്റായ ടൈപ്പിംഗ് തിരുത്താനും എന്നാൽ നിങ്ങൾ ഉദ്ദേശിക്കാത്ത വാക്ക് തിരഞ്ഞെടുക്കാനും ഇടയാക്കും.</string>
     <string name="typing_lm_strength_subtitle">നിങ്ങൾ ടൈപ്പ് ചെയ്യുന്നതിന് സന്ദർഭ മോഡൽ എത്രത്തോളം നിർദ്ദേശിത വാക്കുകളെ സ്വാധീനിക്കുന്നു</string>
     <string name="typing_lm_strength_title">ഭാഷാ മോഡലിന്റെ ശക്തി</string>
     <string name="typing_magnifier_follows_subtitle">മാഗ്നിഫയർ കർസറിന് മുകളിൽ സൂക്ഷിക്കുക. ഓഫ് ആണെങ്കിൽ, അത് കീബോർഡിന് മുകളിൽ നിൽക്കും</string>
     <string name="typing_magnifier_follows_title">വാചകം പിന്തുടരുക</string>
-    <string name="typing_mistype_tolerance_info">ഓരോ ടാപ്പും അത് എവിടെയാണ് വീണത് എന്നതിനെ അടിസ്ഥാനമാക്കിയാണ് വായിക്കുന്നത്, അല്ലാതെ അത് അടിച്ച കീയെ മാത്രം അടിസ്ഥാനമാക്കിയല്ല, അതിനാൽ ഒരു കീയുടെ അറ്റത്ത് തൊട്ടാൽ പോലും അത് അടുത്തുള്ള കീയായി വായിക്കാം. ഇത് ആ വായന എത്രത്തോളം ഉദാരമായിരിക്കണം എന്ന് സജ്ജമാക്കുന്നു. 100%-ന് മുകളിൽ, അടുത്തുള്ള കീയുടെ ഉള്ളിൽ വീഴുന്ന ടാപ്പ് പോലും ഒരു തെറ്റായി കണക്കാക്കപ്പെടുന്നു, ഇത് വേഗത്തിലുള്ള അല്ലെങ്കിൽ തിരക്കുള്ള ടൈപ്പിംഗിനും വലിയ വിരലുകൾക്കും അനുയോജ്യമാണ്. 100%-ന് താഴെ, നിങ്ങൾ അടിച്ച കീ കൂടുതൽ വിശ്വസിക്കപ്പെടുന്നു, ഇത് ശ്രദ്ധാപൂർവ്വമുള്ള ടൈപ്പിംഗിന് അനുയോജ്യമാണ്. ഇത് സ്ട്രിപ്പ് വാഗ്ദാനം ചെയ്യുന്ന വാക്കുകളെയും ഓട്ടോകറക്റ്റ് തിരഞ്ഞെടുക്കുന്നതിനെയും മാറ്റുന്നു. ഡിഫോൾട്ട് 100% ആണ്.</string>
+    <string name="typing_mistype_tolerance_info" formatted="false">ഓരോ ടാപ്പും അത് എവിടെയാണ് വീണത് എന്നതിനെ അടിസ്ഥാനമാക്കിയാണ് വായിക്കുന്നത്, അല്ലാതെ അത് അടിച്ച കീയെ മാത്രം അടിസ്ഥാനമാക്കിയല്ല, അതിനാൽ ഒരു കീയുടെ അറ്റത്ത് തൊട്ടാൽ പോലും അത് അടുത്തുള്ള കീയായി വായിക്കാം. ഇത് ആ വായന എത്രത്തോളം ഉദാരമായിരിക്കണം എന്ന് സജ്ജമാക്കുന്നു. 100%-ന് മുകളിൽ, അടുത്തുള്ള കീയുടെ ഉള്ളിൽ വീഴുന്ന ടാപ്പ് പോലും ഒരു തെറ്റായി കണക്കാക്കപ്പെടുന്നു, ഇത് വേഗത്തിലുള്ള അല്ലെങ്കിൽ തിരക്കുള്ള ടൈപ്പിംഗിനും വലിയ വിരലുകൾക്കും അനുയോജ്യമാണ്. 100%-ന് താഴെ, നിങ്ങൾ അടിച്ച കീ കൂടുതൽ വിശ്വസിക്കപ്പെടുന്നു, ഇത് ശ്രദ്ധാപൂർവ്വമുള്ള ടൈപ്പിംഗിന് അനുയോജ്യമാണ്. ഇത് സ്ട്രിപ്പ് വാഗ്ദാനം ചെയ്യുന്ന വാക്കുകളെയും ഓട്ടോകറക്റ്റ് തിരഞ്ഞെടുക്കുന്നതിനെയും മാറ്റുന്നു. ഡിഫോൾട്ട് 100% ആണ്.</string>
     <string name="typing_mistype_tolerance_subtitle">ഒരു ടാപ്പ് അടുത്തുള്ള കീയിലേക്ക് എത്ര ദൂരം വരെ വീഴാം, എന്നിട്ടും അത് ഒരു തെറ്റായി കണക്കാക്കപ്പെടും</string>
     <string name="typing_mistype_tolerance_title">തെറ്റായ ടൈപ്പിംഗ് സഹിഷ്ണുത</string>
     <string name="typing_modifier_drag_info">Shift-ൽ നിന്ന് ഒരു അക്ഷരത്തിലേക്ക് വലിച്ചിട്ട് ഉയർത്തുക, അത് വലിയക്ഷരം ടൈപ്പ് ചെയ്യുന്നു. Ctrl, Alt അല്ലെങ്കിൽ Meta-ൽ നിന്ന് ഒരു കീയിലേക്ക്, Ctrl+C പോലെ ആ കുറുക്കുവഴി അയയ്ക്കുന്നു. നിങ്ങളുടെ സ്വന്തം ആംഗ്യങ്ങൾക്ക് ഈ ഡ്രാഗുകൾ തടസ്സമാകുകയാണെങ്കിൽ ഇത് ഓഫ് ചെയ്യുക. Shift ടാപ്പ് ചെയ്യുക, ക്യാപ്സ് ലോക്കിനായി രണ്ടുതവണ ടാപ്പ് ചെയ്യുക, മറ്റൊരു വിരൽ ഉപയോഗിച്ച് വലിയക്ഷരങ്ങൾ ടൈപ്പ് ചെയ്യാൻ അത് പിടിച്ച് നിൽക്കുക എന്നിവയെല്ലാം തുടർന്നും പ്രവർത്തിക്കും.</string>
@@ -13833,7 +13802,6 @@
     <string name="typing_rest_words_hint">കൊമാളുകൾ ഉപയോഗിച്ച് വേർതിരിച്ചിരിക്കുന്നു. അവ ഒരു വാചകത്തിന്റെ തുടക്കത്തിൽ സാധാരണ ഓപ്പണറുകൾക്ക് പകരം വയ്ക്കുകയും ഒരു വാക്കിന് ശേഷം ശൂന്യമായ സ്ലോട്ടുകൾ நிரப்பുകയും ചെയ്യുന്നു</string>
     <string name="typing_rest_words_title">നിങ്ങൾ ടൈപ്പ് ചെയ്യുന്നതിന് മുമ്പുള്ള വാക്കുകൾ</string>
     <string name="typing_retype_button_info">നിർദ്ദേശ 스트്രിപ്പിന്റെ അവസാനത്തിലോ സമീപകാല വാക്കുകളുടെ വരിയുടെ അവസാനത്തിലോ ഒരു റീടൈപ്പ് ബട്ടൺ. അത് അമർത്തുക, കർസറിലെ വാക്ക് ഫീൽഡിൽ നിന്ന് പുറത്തുവരുന്നു, അതിനാൽ നിങ്ങൾക്ക് അത് വീണ്ടും ടൈപ്പ് ചെയ്യാം, കൂടാതെ സ്ട്രിപ്പ് അത് ആദ്യം തിരികെ വാഗ്ദാനം ചെയ്യുന്നു, തുടർന്ന് അതിന്റെ സ്വൈപ്പിന്റെ മറ്റ് വായനകളും. കീബോർഡ് ചേർത്ത ഒരു സ്പേസ് വാക്കിനൊപ്പം പോകുന്നു; നിങ്ങൾ ടൈപ്പ് ചെയ്ത ഒരു സ്പേസ് അവിടെത്തെയുണ്ടാകും. പിടിച്ചുവെച്ച നിർദ്ദേശത്തിന്റെ മെനുവിലെ അതേ റീടൈപ്പ് തന്നെയാണ് ഇത്, ബാക്ക്സ്പേസ് ചെയ്യാൻ സജ്ജീകരിച്ചിരിക്കുന്നതിനെ ഇത് ആശ്രയിക്കുന്നില്ല. ഇത് എപ്പോഴും കർസറിലെ വാക്ക് എടുക്കുന്നു, അതിന്റെ ബാറിൽ കാണിക്കുന്ന ഒരു വാക്കോ അല്ല. കർസറിന് തൊട്ടുപിന്നിൽ വാക്കില്ലെങ്കിലോ കർസർ ഒരു വാക്കിനുള്ളിലാണെങ്കിലോ, അത് ഒന്നും മാറ്റില്ലെന്നും അങ്ങനെയാണെന്നും പറയുന്നു. ഒരു അമർത്തൽ ഒരു വാക്ക് മായ്ക്കുന്നു. പാസ്‌വേഡ് ഫീൽഡിൽ ഈ ബട്ടൺ ഒരിക്കലും കാണിക്കില്ല. ഈ ക്രമീകരണം സ്വതേ ഓഫാണ്.</string>
-    <string name="typing_retype_button_needs_own_row">ΙΔΙΔΙΔΙΑ</string>
     <string name="typing_retype_button_needs_recent">അവിടെ ബട്ടൺ കാണിക്കാൻ സമീപകാല വാക്കുകൾ ഓണാക്കുക.</string>
     <string name="typing_retype_button_needs_strip">നിർദ്ദേശ 스트്രിപ്പ് മറഞ്ഞിരിക്കുന്നു, അതിനാൽ ബട്ടൺ കാണിക്കില്ല.</string>
     <string name="typing_retype_button_off">ഓഫ്</string>
@@ -14132,7 +14100,6 @@
     <string name="typing_two_thumb_backspace_needs_action">ഇത് ഉപയോഗിക്കുന്നതിന് നിലവിലെ പെരുമാറ്റത്തിന് (Current behavior) പുറമെ മറ്റ് രണ്ട് തമ്പ് ബാക്ക്‌സ്‌പേസ് പ്രവർത്തനം തിരഞ്ഞെടുക്കുക</string>
     <string name="typing_two_thumb_backspace_order">ഒരു അമർത്തലിൽ ഒരു പടി: %1$s</string>
     <string name="typing_two_thumb_backspace_retype_desc">വാക്ക് മായ്ക്കുക അതുവഴി നിങ്ങൾക്ക് ഇത് വീണ്ടും നൽകാം, കൂടാതെ സ്ട്രിപ്പിൽ അതിന്റെ പഴയ സ്പെല്ലിംഗ് വാഗ്ദാനം ചെയ്യാം. ഒരു അമർത്തൽ ഒരു വാക്ക് മായ്ക്കുന്നു. അടുത്ത അമർത്തൽ ഒരു പ്രതീകം ഇല്ലാതാക്കുന്നു.</string>
-    <string name="typing_two_thumb_backspace_retype_label">Ρετυπε βορδ</string>
     <string name="typing_two_thumb_backspace_space_first_info">ഒരു വാക്കിന് ശേഷം, ആദ്യത്തെ ബാക്ക്‌സ്പേസ് കീബോർഡ് ടൈപ്പ് ചെയ്ത സ്പേസ് മാത്രം നീക്കം ചെയ്യുന്നു. അടുത്ത അമർത്തൽ ഒരു തിരുത്തൽ പഴയപടിയാക്കുന്നു അല്ലെങ്കിൽ രണ്ട് തമ്പ് ബാക്ക്‌സ്പേസ് പ്രവർത്തനം ചെയ്യുന്നു. സ്പേസ് ബാർ ഉപയോഗിച്ച് നിങ്ങൾ ടൈപ്പ് ചെയ്ത സ്പേസ് യാന്ത്രിക-സ്പേസ് അല്ല, അതിനാൽ ഇത് ഒരിക്കലും അത് നീക്കം ചെയ്യില്ല. ഒരു അടച്ചുപൂട്ടൽ അടയാളത്തിന് മുമ്പ് കീബോർഡ് ഇപ്പോഴും പിടിച്ചിരുന്ന ഒരു സ്പേസ് റദ്ദാക്കപ്പെടുന്നു, കൂടാതെ വാചകങ്ങളൊന്നും ഇല്ലാതാക്കപ്പെടില്ല. ഇത് ഓഫായിരിക്കുമ്പോൾ, വാക്ക് വീണ്ടും ടൈപ്പ് ചെയ്യുക, ഇൻപുട്ട് ഘട്ടം പഴയപടിയാക്കുക എന്നീ പ്രവർത്തനങ്ങൾ വാക്കിനൊപ്പം യാന്ത്രിക-സ്പേസും എടുക്കുന്നു.</string>
     <string name="typing_two_thumb_backspace_space_first_subtitle">ആദ്യത്തെ അമർത്തലിൽ വാക്കിനു ശേഷം കീബോർഡ് ചേർത്ത സ്പേസ് മാത്രം നീക്കം ചെയ്യപ്പെടുന്നു</string>
     <string name="typing_two_thumb_backspace_space_first_title">ആദ്യം ഓട്ടോ-സ്പേസ് ഇല്ലാതാക്കുക</string>

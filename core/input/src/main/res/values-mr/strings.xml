@@ -33,7 +33,6 @@
     <string name="core_input_cjk_pack_pinyin_ngrams_title">चीनी शब्द जोड्या</string>
     <string name="core_input_cjk_pack_pinyin_subtitle">CC-CEDICT मधील हन्झी अक्षरे आणि वाक्प्रचार, १,२०,००० नोंदी. चिनी भाषेतील रूपांतरणासाठी कीबोर्डला या पॅकची आवश्यकता आहे.</string>
     <string name="core_input_cjk_pack_pinyin_title">चीनी पिनयिन शब्दकोश</string>
-    <string name="core_input_cjk_pack_ru_yo_subtitle">선택한 러시아어 텍스트에 ё를 다시 넣기 위해 \'복원 ё\'가 읽는 목록입니다.</string>
     <string name="core_input_cjk_pack_ru_yo_title">ё असलेले शब्द</string>
     <string name="core_input_cjk_pack_s2t_phrases_subtitle">OpenCC कडील वाक्प्रचार, ५०,००० नोंदी, सुमारे १ MB. पारंपारिक अक्षरे चालू असताना, कीबोर्ड शब्दाचे योग्य रूप लिहिण्यासाठी याचा वापर करतो, जसे की 頭髮 आणि 頭發 नाही.</string>
     <string name="core_input_cjk_pack_s2t_phrases_title">पारंपारिक वर्णांची वाक्यांश सारणी</string>

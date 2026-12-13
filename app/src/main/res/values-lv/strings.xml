@@ -1003,7 +1003,7 @@
     <string name="backup_blacklist_language_label">Bloķēt valodā</string>
     <string name="backup_blacklist_language_word_subtitle">Tikai valodā %1$s</string>
     <string name="backup_blacklist_no_matches">Neviens bloķētais vārds neatbilst \"%1$s\".</string>
-    <string name="backup_blacklist_pattern_backreference_error">Atpakaļatsauces, piemēram, \1, nav atļautas.</string>
+    <string name="backup_blacklist_pattern_backreference_error">Atpakaļatsauces, piemēram, \\1, nav atļautas.</string>
     <string name="backup_blacklist_pattern_body">Paslēpj katru vārdu, kam šisšablons atbilst no sākuma līdz beigām, neņemot vērā reģistru. /lo+l/ paslēpj lol un loooool, bet ne lolly.</string>
     <string name="backup_blacklist_pattern_empty_error">Ierakstiet modeli starp slīpsvītrām.</string>
     <string name="backup_blacklist_pattern_everything_error">Šis šablons paslēptu katru vārdu.</string>
@@ -1523,7 +1523,7 @@
     <string name="backup_smb_encrypt_title">Šifrēt savienojumu</string>
     <string name="backup_smb_host_hint">Nosaukums vai IP adrese, piemēram, 192.168.1.20</string>
     <string name="backup_smb_path_hint">Mape koplietojumā. Atstājiet šo lauku tukšu, lai izmantotu koplietojuma sakni. Lietotne izveidos mapi, ja tās tur nav.</string>
-    <string name="backup_smb_share_hint">Tikai koplietojuma nosaukums. Piemēram, \nasbackups vietā ierakstiet backups.</string>
+    <string name="backup_smb_share_hint">Tikai koplietojuma nosaukums. Piemēram, \\\\nas\\backups vietā ierakstiet backups.</string>
     <string name="backup_smb_share_label">Kopīgot</string>
     <string name="backup_sync_contents_title">Kas tiek sinhronizēts</string>
     <plurals name="backup_sync_done_changes">
@@ -1730,7 +1730,7 @@
     <string name="clipboard_key_row_subtitle">Taustiņu rinda starpliktuves paneļa apakšā</string>
     <string name="clipboard_key_row_title">ABC, atstarpes un ievades taustiņi</string>
     <string name="clipboard_limits_group">Limiti</string>
-    <string name="clipboard_line_spacing_info">Pie 100% klipa rindas atrodas tik tuvu, cik atļauj fonts. Palieliniet to, lai tās izkliedētu. Noklusējums ir 130%.</string>
+    <string name="clipboard_line_spacing_info" formatted="false">Pie 100% klipa rindas atrodas tik tuvu, cik atļauj fonts. Palieliniet to, lai tās izkliedētu. Noklusējums ir 130%.</string>
     <string name="clipboard_line_spacing_subtitle">Atstarpe starp klipa teksta rindām</string>
     <string name="clipboard_line_spacing_title">Rindu atstarpes</string>
     <string name="clipboard_line_spacing_value">%1$d%%</string>
@@ -1804,8 +1804,8 @@
     <string name="clipboard_search_notes_info">Ja šis iestatījums ir ieslēgts, starpliktuves meklēšana ieskatās arī jūsu piezīmēs un uzskaita rindkopas, kas atbilst atrastajiem klipiem. Pieskarieties fragmentam, lai to ierakstītu, vai nospiediet un turiet to, lai atvērtu tā piezīmi. Regulāro izteiksmju slēdzis un tagu filtrs darbojas arī piezīmēs: piezīme ar tagu Citāti parādās zem citātu taga tāpat kā klips ar to. Saites, attēli, faili, piespraustie, nepiespraustie un dublikātu filtri izslēdz piezīmes. Slēgtās piezīmes netiek meklētas nekad. Šis iestatījums pēc noklusējuma ir ieslēgts.</string>
     <string name="clipboard_search_notes_subtitle">Virs starpliktuves vienumiem parādīt fragmentus no piezīmēm, kas atbilst meklēšanai</string>
     <string name="clipboard_search_notes_title">Meklēt arī piezīmēs</string>
-    <string name="clipboard_search_regex_info">Kad šis iestatījums ir ieslēgts, tas, ko ierakstāt starpliktuves meklēšanā, ir regulārā izteiksme, nevis vienkāršs teksts. ^https atrod klipus, kas sākas ar tīmekļa adresi, \d{6} atrod sešus ciparus pēc kārtas, un invoice|receipt atrod jebkuru no šiem vārdiem. Reģistrs nekad nav svarīgs. Modelis, kas vēl nav pabeigts, piemēram, atvērta iekava, tiek meklēts kā vienkāršs teksts, līdz tas ir pabeigts, tāpēc saraksts nepaliek tukšs, kamēr rakstāt. Šis iestatījums pēc noklusējuma ir izslēgts.</string>
-    <string name="clipboard_search_regex_subtitle">Lasīt meklēšanu kā modeli, piemēram, ^https vai \d{6}</string>
+    <string name="clipboard_search_regex_info">Kad šis iestatījums ir ieslēgts, tas, ko ierakstāt starpliktuves meklēšanā, ir regulārā izteiksme, nevis vienkāršs teksts. ^https atrod klipus, kas sākas ar tīmekļa adresi, \\d{6} atrod sešus ciparus pēc kārtas, un invoice|receipt atrod jebkuru no šiem vārdiem. Reģistrs nekad nav svarīgs. Modelis, kas vēl nav pabeigts, piemēram, atvērta iekava, tiek meklēts kā vienkāršs teksts, līdz tas ir pabeigts, tāpēc saraksts nepaliek tukšs, kamēr rakstāt. Šis iestatījums pēc noklusējuma ir izslēgts.</string>
+    <string name="clipboard_search_regex_subtitle">Lasīt meklēšanu kā modeli, piemēram, ^https vai \\d{6}</string>
     <string name="clipboard_search_regex_title">Regulārās izteiksmes</string>
     <string name="clipboard_search_subtitle">Rādīt meklēšanas joslu starpliktuves paneļa augšpusē. Tā filtrē vēsturi, kamēr rakstāt</string>
     <string name="clipboard_search_title">Meklēšanas josla</string>
@@ -2067,7 +2067,7 @@
     <string name="community_publish_updates_hint">Iepriekš publicētā %1$s ID, lai nosūtītu tā jaunu versiju</string>
     <string name="community_publish_updates_label">Aizstāj jūsu iepriekšējo (neobligāti)</string>
     <string name="copy_rules_add_action">Pievienot kārtulu</string>
-    <string name="copy_rules_add_body">Šablons ir regulārā izteiksme, un reģistrs nav svarīgs. https?://(www\.)? noņem sākumu no katras tīmekļa adreses. Aizstājējs var nosaukt šablona grupu, piemēram, $1.</string>
+    <string name="copy_rules_add_body">Šablons ir regulārā izteiksme, un reģistrs nav svarīgs. https?://(www\\.)? noņem sākumu no katras tīmekļa adreses. Aizstājējs var nosaukt šablona grupu, piemēram, $1.</string>
     <string name="copy_rules_add_title">Pievienot kārtulu</string>
     <string name="copy_rules_bad_pattern">Šis šablons vēl nav regulārā izteiksme</string>
     <string name="copy_rules_delete_desc">Dzēst noteikumu %1$s</string>
@@ -2397,9 +2397,9 @@
         <item quantity="other">Importēt %1$d fragmentus no tabulas?</item>
     </plurals>
     <string name="expander_deleted_snackbar">Dzēsts %1$s</string>
-    <string name="expander_escape_backslash_label">Atpakaļvērstā slīpsvītra \</string>
+    <string name="expander_escape_backslash_label">Atpakaļvērstā slīpsvītra \\</string>
     <string name="expander_escape_backtick_label">Atpakaļvērstais apostrofs `</string>
-    <string name="expander_escape_info">Fragmenta iestatījums tūlītējai izvēršanai aizstāj tā izraisītāju, tiklīdz ievadāt pēdējo burtu. Ievadiet šo rakstzīmi tieši pirms izraisītāja, un izraisītājs paliks kā teksts. Pati rakstzīme tiks noņemta. Noklusējums ir atpakaļvērstā slīpsvītra, tāpēc \btw dod btw. Izvēlieties Izslēgts, ja izmantojat šo rakstzīmi vārdu priekšā.</string>
+    <string name="expander_escape_info">Fragmenta iestatījums tūlītējai izvēršanai aizstāj tā izraisītāju, tiklīdz ievadāt pēdējo burtu. Ievadiet šo rakstzīmi tieši pirms izraisītāja, un izraisītājs paliks kā teksts. Pati rakstzīme tiks noņemta. Noklusējums ir atpakaļvērstā slīpsvītra, tāpēc \\btw dod btw. Izvēlieties Izslēgts, ja izmantojat šo rakstzīmi vārdu priekšā.</string>
     <string name="expander_escape_off_label">Izslēgts</string>
     <string name="expander_escape_subtitle">Ierakstiet to pirms trigera, kas nekavējoties izvēršas, lai saglabātu trigeri kā tekstu</string>
     <string name="expander_escape_title">Atstarpes rakstzīme</string>
@@ -2975,7 +2975,6 @@
     <string name="fonts_tool_floating_desc">Atvienojiet tastatūru panelī, kuru varat pārvietot</string>
     <string name="fonts_tool_floating_title">Peldošā tastatūra</string>
     <string name="fonts_tool_gallery_desc">Jūsu fotoattēli un videoklipi tastatūrā: albumi, izlase, skatītājs un redaktors, kā arī sūtīšanas funkcija, kas lietotnei nodrošina tikai kopiju</string>
-    <string name="fonts_tool_gif_desc">Meklējiet GIF (Klipy, GIPHY) un sūtiet tos no tastatūras</string>
     <string name="fonts_tool_grammar_desc">Pārbaudiet rakstīto tekstu, vai tajā nav gramatikas kļūdu. Harper to dara bezsaistē</string>
     <string name="fonts_tool_grammar_title">Gramatikas pārbaude</string>
     <string name="fonts_tool_handwriting_desc">Rakstiet vārdus ar roku, izmantojot pirkstu vai S Pen irbuli. Jūsu ierīce veiks atpazīšanu</string>
@@ -4027,7 +4026,6 @@
         <item quantity="one">Lietotne importēja %1$s ar %2$d uzlīmi.</item>
         <item quantity="other">Lietotne importēja %1$s ar %2$d uzlīmēm.</item>
     </plurals>
-    <string name="import_stickers_empty_subtitle">Pievienojiet uzlīmes no saviem fotoattēliem vai nospiediet un turiet Klipy vai GIPHY uzlīmi tastatūrā</string>
     <string name="import_stickers_empty_title">Šajā komplektā nav uzlīmju</string>
     <string name="import_stickers_move_selected">Pārvietot atlasītās uzlīmes uz citu komplektu</string>
     <plurals name="import_stickers_move_title">
@@ -4535,7 +4533,7 @@
     <string name="keypress_top_row_holds_none_desc">Nav ciparu, tāpēc taustiņi atveras ar savām zīmēm</string>
     <string name="keypress_top_row_holds_subtitle">Ko ievada taustiņu no q līdz p turēšana</string>
     <string name="keypress_top_row_holds_symbols">Simboli</string>
-    <string name="keypress_top_row_holds_symbols_desc">! @ # $ % ^ &amp; * ( ) ciparu vietā</string>
+    <string name="keypress_top_row_holds_symbols_desc" formatted="false">! @ # $ % ^ &amp; * ( ) ciparu vietā</string>
     <string name="keypress_top_row_holds_title">Augšējās rindas nospiešana un turēšana</string>
     <string name="keypress_value_dp">%1$d dp</string>
     <string name="keypress_value_ms">%1$d ms</string>
@@ -4706,7 +4704,7 @@
     <string name="langemoji_emoji_insert_replace_desc">Ierakstiet dzimšanas diena, nospiediet 🎂, un paliek tikai 🎂</string>
     <string name="langemoji_emoji_insert_replace_label">Aizstāt vārdu</string>
     <string name="langemoji_emoji_kaomoji_info">Tas pievieno Kaomoji cilni un Emocijzīmju cilni emocijzīmju paneļa cilņu beigās. Kaomoji ir japāņu stila sejiņas, piemēram, (╯°□°）╯︵ ┻━┻. Emocijzīmes ir rietumu ASCII, piemēram, :-D un &lt;3. Abas cilnes grupē tās pēc noskaņojuma. Ja nospiežat vienu, tastatūra to ievada kā vienkāršu tekstu. Tas nenonāk jūsu emocijzīmju vēsturē.</string>
-    <string name="langemoji_emoji_kaomoji_subtitle">Divas papildu cilnes: ¯\_(ツ)_/¯ un :-)</string>
+    <string name="langemoji_emoji_kaomoji_subtitle">Divas papildu cilnes: ¯\\_(ツ)_/¯ un :-)</string>
     <string name="langemoji_emoji_kaomoji_title">Kaomoji un emocijzīmes</string>
     <string name="langemoji_emoji_keywords_subtitle">Lejupielādējiet vai importējiet atslēgvārdus, lai meklētu emocijzīmes citā valodā</string>
     <string name="langemoji_emoji_keywords_title">Emocijzīmju atslēgvārdi</string>
@@ -5658,7 +5656,7 @@
     <string name="layout_editor_action_switch_ime_title">Pārslēgties uz konkrētu tastatūru</string>
     <string name="layout_editor_action_switch_layout_detail">Pārslēdzas uz nākamo izkārtojumu, kuru esat ieslēdzis</string>
     <string name="layout_editor_action_switch_layout_title">Pārslēgt izkārtojumu</string>
-    <string name="layout_editor_action_symbols_detail">Pārslēdzas starp ?123 un =\&lt; lapām</string>
+    <string name="layout_editor_action_symbols_detail">Pārslēdzas starp ?123 un =\\&lt; lapām</string>
     <string name="layout_editor_action_symbols_title">Simbolu lapa</string>
     <string name="layout_editor_action_tab_detail">Nosūta reālu Tab taustiņa nospiedienu</string>
     <string name="layout_editor_action_tab_title">Tabulācija</string>
@@ -5733,7 +5731,6 @@
     <string name="layout_editor_composer_inherit_desc">Iepriekšējā valoda nosaka metodi</string>
     <string name="layout_editor_composer_jyutping">Jyutping (粵拼)</string>
     <string name="layout_editor_composer_jyutping_desc">Ievadiet kantoniešu skaņas ar romiešu burtiem</string>
-    <string name="layout_editor_composer_khipro">Khipro (ক্ষিপ্র)</string>
     <string name="layout_editor_composer_khipro_dark">Khipro Dark</string>
     <string name="layout_editor_composer_khipro_dark_desc">Khipro, bet burti savienojas tikai tad, kad pēc tiem nospiežat /</string>
     <string name="layout_editor_composer_khipro_desc">Ievadiet bengāļu valodu ar mazajiem burtiem, izmantojot f un / kā modifikatorus</string>
@@ -6150,7 +6147,6 @@
     <string name="layout_editor_width_increase_desc">Padarīt taustiņu platāku</string>
     <string name="layout_editor_width_percent_label">Rindas daļa</string>
     <string name="layout_editor_your_layouts_title">Jūsu izkārtojumi</string>
-    <string name="layout_extend_edge_keys_info">Dažas rindas ir īsākas par tastatūru, piemēram, QWERTY rinda no A līdz L. Tām ir tukša vieta kreisajā un labajā galā. Kad šis iestatījums ir ieslēgts, pieskāriens šajā vietā ievada taustiņu rindas galā, tāpēc pieskāriens pa kreisi no A ievada A. Taustiņi nemaina izmēru vai pozīciju. Palielinās tikai apgabals, kuram varat pieskarties. Šis iestatījums pēc noklusējuma ir ieslēgts.</string>
     <string name="layout_extend_edge_keys_subtitle">Pieskāriens tukšajā vietā īsas rindas beigās ievada tuvāko taustiņu</string>
     <string name="layout_extend_edge_keys_title">Paplašināt malu taustiņus līdz atstarpēm</string>
     <string name="layout_floating_handle_bottom_label">Zem taustiņiem</string>
@@ -6240,10 +6236,10 @@
     <string name="layout_number_row_in_symbols_subtitle">Paturēt ciparu rindu arī ?123 simbolu slānī</string>
     <string name="layout_number_row_in_symbols_title">Ciparu rinda simbolos</string>
     <string name="layout_number_row_info">Tastatūra pievieno ciparu rindu no 1 līdz 0 virs burtu taustiņiem, lai jums nebūtu jānospiež un jātur taustiņš cipara ievadīšanai. Cipari, kas pieejami, nospiežot un turot augšējo burtu rindu, nav pieejami, kamēr šī funkcija ir ieslēgta. Tastatūra kļūst par vienu rindu augstāka.</string>
-    <string name="layout_number_row_on_keypad_info">Skaitļu, tālruņa, datuma vai laika laukā tiek parādīta ciparnīca, kurā jau ir cipari, tāpēc skaitļu rinda satur simbolus: + * # , ; ( ) - / . tālruņa laukā, un + - * / = ( ) % : . pārējos. Šis ir noklusējuma iestatījums. Izslēdziet to, lai rakstītu uz tukšas ciparnīcas, kas ir par vienu rindu īsāka. Ciparu rinda virs burtiem netiek ietekmēta.</string>
+    <string name="layout_number_row_on_keypad_info" formatted="false">Skaitļu, tālruņa, datuma vai laika laukā tiek parādīta ciparnīca, kurā jau ir cipari, tāpēc skaitļu rinda satur simbolus: + * # , ; ( ) - / . tālruņa laukā, un + - * / = ( ) % : . pārējos. Šis ir noklusējuma iestatījums. Izslēdziet to, lai rakstītu uz tukšas ciparnīcas, kas ir par vienu rindu īsāka. Ciparu rinda virs burtiem netiek ietekmēta.</string>
     <string name="layout_number_row_on_keypad_subtitle">Paturēt rindu virs tastatūras skaitļu un tālruņa laukos</string>
     <string name="layout_number_row_on_keypad_title">Simbolu rinda uz ciparu tastatūrām</string>
-    <string name="layout_number_row_shift_symbols_info">Kamēr turat nospiestu Shift burtu izkārtojumā, ciparu rinda parāda simbolu slāņa pilno rindu (= \ &lt; &gt; [ ] { } | ~), nevis ciparus. Šiem simboliem varat piekļūt ar vienu Shift nospiešanu, un jūs nepārslēdzaties uz simbolu slāni. Otrajā simbolu slānī ciparu rinda jau parāda vairāk bultiņu un salīdzināšanas simbolu.</string>
+    <string name="layout_number_row_shift_symbols_info">Kamēr turat nospiestu Shift burtu izkārtojumā, ciparu rinda parāda simbolu slāņa pilno rindu (= \\ &lt; &gt; [ ] { } | ~), nevis ciparus. Šiem simboliem varat piekļūt ar vienu Shift nospiešanu, un jūs nepārslēdzaties uz simbolu slāni. Otrajā simbolu slānī ciparu rinda jau parāda vairāk bultiņu un salīdzināšanas simbolu.</string>
     <string name="layout_number_row_shift_symbols_subtitle">Nospiediet un turiet Shift, lai mainītu ciparu rindu uz simboliem</string>
     <string name="layout_number_row_shift_symbols_title">Simboli uz Shift</string>
     <string name="layout_number_row_subtitle">Rādīt ciparu rindu virs burtiem</string>
@@ -6466,7 +6462,7 @@
     <string name="lookup_settings_recordings_title">Ierakstītā izruna</string>
     <string name="lookup_settings_selection_subtitle">Uzmeklēt pārraides citu lietotņu izvēlnē atlasītajam tekstam</string>
     <string name="lookup_settings_selection_title">Meklēt atlases izvēlnē</string>
-    <string name="lookup_settings_site_custom_hint">Tās adrese ar %s, kur tiek ievietots vārds, piemēram, https://example.com/search?q=%s. Tiek rādīts izvēlnē Atvērt ar tā nosaukumu.</string>
+    <string name="lookup_settings_site_custom_hint" formatted="false">Tās adrese ar %s, kur tiek ievietots vārds, piemēram, https://example.com/search?q=%s. Tiek rādīts izvēlnē Atvērt ar tā nosaukumu.</string>
     <string name="lookup_settings_site_custom_title">Jūsu pašas vietne</string>
     <string name="lookup_settings_site_subtitle">Piedāvāt %1$s vārdnīcas izvēlnē \"Atvērt ar\"</string>
     <string name="lookup_settings_style_title">Kartīte pieskartajam vārdam</string>
@@ -9101,7 +9097,6 @@
     <string name="search_kw_translate_models">bezsaistes tulkošanas modeļa lejupielāde dzēst krātuvi ml kit google</string>
     <string name="search_kw_translate_nllb">bezsaistes tulkošanas modeļa lejupielāde dzēst krātuvi nllb meta facebook ctranslate2 200 valodas svahili amharu joruba nekomerciāls</string>
     <string name="search_kw_translate_only_downloaded">paslēpt filtra bezsaistes modeļa atlasītāja izvēlni īsi</string>
-    <string name="search_kw_translate_server">openai saderīgs pašmitināts mitināts lokāls llm ai modelis ollama llama studio vllm localai tērzēšanas pabeigšana</string>
     <string name="search_kw_typing">pareizrakstības pārbaude, automātiskā pabeigšana, paredzamais teksts, slīdēšana, vilkšanas rakstīšana, žesti, kontakti, atsaukšana</string>
     <string name="search_kw_typing_auto_capitalize">automātiskie lielie burti automātiskā lielo burtu lietošana</string>
     <string name="search_kw_typing_auto_close_brackets">automātiska iekavu aizvēršana pāra iekavu saskaņošana</string>
@@ -9697,7 +9692,6 @@
     <string name="speech_voices_missing_languages">Nav bezsaistes balss valodai %1$s. Tās nolasa tālruņa paša balss.</string>
     <string name="speech_voices_not_in_build">Šajā būvējumā nav ONNX Runtime, tāpēc bezsaistes balsis nav pieejamas. Tālruņa paša balss lasa skaļi.</string>
     <string name="speech_voices_offline_build_info">Šī bezsaistes versija nevar lejupielādēt balsis. Teksta nolasīšanai tiek izmantota tālruņa teksta pārvēršanas runā balss.</string>
-    <string name="spell_checker_name">WM tastatūra (Harper)</string>
     <string name="spell_module_title">Hunspell pareizrakstības pārbaudītājs</string>
     <string name="st_sign_in_no_client">Šajā versijā nav SmartThings pierakstīšanās; tā vietā ielīmējiet personīgo piekļuves pilnvaru.</string>
     <string name="st_sign_in_subtitle">Jūsu pārlūkprogramma atvērs Samsung pieteikšanās lapu. SmartThings nodod tastatūrai atslēgu, kas atjaunojas pēc aptuveni mēneša neizmantošanas.</string>
@@ -13224,7 +13218,7 @@
     <string name="typing_flick_popup_info">Kamēr turat taustiņu, kuram ir pārvilkšanas virzieni, uznirstošais logs virs taustiņa parāda centra rakstzīmi un visas tās pārvilkšanas rakstzīmes 3×3 režģī. Tā, uz kuru virzās jūsu pirksts, ir izgaismota, tāpēc varat pārbaudīt pirms atlaišanas. Izslēdziet šo, ja taustiņi jau rāda savas pārvilkšanas iespējas un nevēlaties, lai uznirstošais logs aizsegtu apkārtējos taustiņus. Pēc noklusējuma ieslēgts.</string>
     <string name="typing_flick_popup_subtitle">Turot nospiestu taustiņu ar pārvelkamām rakstzīmēm, tās parādās krustveidā, un zem pirksta esošā rakstzīme ir izgaismota</string>
     <string name="typing_flick_popup_title">Flick uznirstošais logs</string>
-    <string name="typing_flick_reach_info">Kad ir ieslēgta slīdošā rakstīšana, vilkšana, kas sākas uz burta ar ātrās rakstīšanas rakstzīmēm, paliek kā ātrā rakstīšana, līdz tā sasniedz šo attālumu no vietas, kur pieskārās jūsu pirksts, mērot pret taustiņa diagonāli. Pēc tam vilkšana ir slīdošs vārds. Vilkšana, kas pagriežas vai sasniedz citu burtu virzienā, kurā neviena ātrās rakstīšanas rakstzīme nenorāda, kļūst par vārdu ātrāk. Samaziniet sasniedzamību, ja gari slīdējumi no šiem taustiņiem sākas vēlu; palieliniet to, ja garš ātrais vilciens pārvēršas par vārdu. Noklusējums ir 141%.</string>
+    <string name="typing_flick_reach_info" formatted="false">Kad ir ieslēgta slīdošā rakstīšana, vilkšana, kas sākas uz burta ar ātrās rakstīšanas rakstzīmēm, paliek kā ātrā rakstīšana, līdz tā sasniedz šo attālumu no vietas, kur pieskārās jūsu pirksts, mērot pret taustiņa diagonāli. Pēc tam vilkšana ir slīdošs vārds. Vilkšana, kas pagriežas vai sasniedz citu burtu virzienā, kurā neviena ātrās rakstīšanas rakstzīme nenorāda, kļūst par vārdu ātrāk. Samaziniet sasniedzamību, ja gari slīdējumi no šiem taustiņiem sākas vēlu; palieliniet to, ja garš ātrais vilciens pārvēršas par vārdu. Noklusējums ir 141%.</string>
     <string name="typing_flick_reach_subtitle">Cik tālu var vilkt no taustiņa, lai tas joprojām tiktu uzskatīts par vilcienu, pirms slīdošā rakstīšana to pārņem</string>
     <string name="typing_flick_reach_title">Pārvelciena sniedzamība</string>
     <string name="typing_forward_delete_swipe_subtitle">Pārvelciet pa labi uz dzēšanas taustiņa, lai notīrītu tekstu uz priekšu</string>
@@ -13580,7 +13574,7 @@
     <string name="typing_key_swipe_preset_punctuation_desc">Uz punkta taustiņa: komats pa kreisi, jautājuma zīme uz augšu, izsaukuma zīme pa labi</string>
     <string name="typing_key_swipe_preset_subtitle">Cipari, simboli vai rediģēšanas saīsnes vienā piegājienā</string>
     <string name="typing_key_swipe_preset_symbols">Simboli</string>
-    <string name="typing_key_swipe_preset_symbols_desc">! @ # $ % ^ &amp; * ( ) augšup un pa kreisi augšējā rindā</string>
+    <string name="typing_key_swipe_preset_symbols_desc" formatted="false">! @ # $ % ^ &amp; * ( ) augšup un pa kreisi augšējā rindā</string>
     <string name="typing_key_swipe_preset_title">Pievienot sākotnējo iestatījumu</string>
     <string name="typing_key_swipe_row_title">%1$s taustiņš</string>
     <string name="typing_key_swipes_info">Novietojiet rakstzīmi vai darbību jebkurā no astoņiem virzieniem ap taustiņu, un īsa vilkšana šajā virzienā prom no taustiņa to ieraksta vai izpilda. Vilkšanas žesti pieder taustiņam, nevis izkārtojumam, tāpēc 1, ko novietojāt uz augšu un pa labi no Q, ir turpat QWERTY, AZERTY un jebkurā citā izkārtojumā ar Q. Ja izkārtojumā jau ir vilkšanas žests šajā virzienā, izkārtojuma paša žests paliek. Katrs taustiņš uzzīmē savus žestus mazus uz savas virsmas, un slīdošā rakstīšana joprojām darbojas: vilkšana, kas pagriežas vai turpinās uz citu burtu, veido vārdu. Taustiņš ar žestiem atsakās no vilkšanas uz leju, lai parādītu mājienu un atlasi. Tos iegūst tikai burtu lapa.</string>
@@ -13658,7 +13652,7 @@
     <string name="typing_letter_swipe_select_key_label">Pārvelciet uz taustiņu</string>
     <string name="typing_letter_swipe_type_words_desc">Pārvelkot pāri taustiņiem, tiek uzrakstīts viens vārds</string>
     <string name="typing_letter_swipe_type_words_label">Rakstīt vārdus</string>
-    <string name="typing_lm_strength_info">Kamēr jūs rakstāt vārdu, konteksta modelis nolasa līdzšinējo teikumu un paceļ kandidātus, kas tam atbilst, tāpēc “by” dod vietu “buy” pēc “want to”. Tas nosaka, cik tālu tas var pacelt vai pazemināt vārdu. 100% ir noklusējums, mērīts tūkstošiem ierakstītu teikumu. Zemāka vērtība vairāk uzticas taustiņiem un vārdnīcām, un 0% neļauj modelim piedalīties ranžēšanā, vienlaikus tas joprojām prognozē nākamo vārdu. Augstāka vērtība ļauj modelim biežāk ignorēt to, ko taustiņi ievadīja, kas var palīdzēt neuzmanīgas rakstīšanas gadījumā, kā arī var izvēlēties vārdu, kuru jūs nedomājāt.</string>
+    <string name="typing_lm_strength_info" formatted="false">Kamēr jūs rakstāt vārdu, konteksta modelis nolasa līdzšinējo teikumu un paceļ kandidātus, kas tam atbilst, tāpēc “by” dod vietu “buy” pēc “want to”. Tas nosaka, cik tālu tas var pacelt vai pazemināt vārdu. 100% ir noklusējums, mērīts tūkstošiem ierakstītu teikumu. Zemāka vērtība vairāk uzticas taustiņiem un vārdnīcām, un 0% neļauj modelim piedalīties ranžēšanā, vienlaikus tas joprojām prognozē nākamo vārdu. Augstāka vērtība ļauj modelim biežāk ignorēt to, ko taustiņi ievadīja, kas var palīdzēt neuzmanīgas rakstīšanas gadījumā, kā arī var izvēlēties vārdu, kuru jūs nedomājāt.</string>
     <string name="typing_lm_strength_subtitle">Cik lielā mērā konteksta modelis maina piedāvātos vārdus tam, ko rakstat</string>
     <string name="typing_lm_strength_title">Valodas modeļa stiprums</string>
     <string name="typing_magnifier_follows_subtitle">Turēt palielināmo stiklu virs kursora. Izslēgts, tas paliek virs tastatūras</string>
@@ -14769,7 +14763,6 @@
     <string name="wmpass_key_pick_subtitle">Šī pakalpojuma atslēgas ir vispirms.</string>
     <string name="wmpass_key_pick_title">API atslēgas programmā WM Pass</string>
     <string name="wmpass_key_save_action">Saglabāt WM Pass</string>
-    <string name="wmpass_key_save_error">WM Pass neデスク saglabāja atslēgu</string>
     <string name="wmpass_key_saved_info">Saglabāts WM Pass kā %1$s</string>
     <string name="wmpass_key_unlock_hint">Atbloķējiet WM Pass, tad atgriezieties un mēģiniet vēlreiz</string>
     <string name="wmpass_key_updated_info">Mainīts %1$s programmā WM Pass</string>

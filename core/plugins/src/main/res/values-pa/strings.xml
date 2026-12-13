@@ -6,7 +6,6 @@
     <string name="core_plugins_error_no_render">ਇਸ ਪਲੱਗਇਨ ਵਿੱਚ ਕੋਈ render() ਫੰਕਸ਼ਨ ਨਹੀਂ ਹੈ।</string>
     <string name="core_plugins_error_no_transform">ਇس ਪਲੱਗਇਨ ਵਿੱਚ ਕੋਈ transform() ਫੰਕਸ਼ਨ ਨਹੀਂ ਹੈ।</string>
     <string name="core_plugins_error_not_installed">ਉਹ ਪਲੱਗਇਨ ਸਥਾਪਿਤ ਨਹੀਂ ਹੈ।</string>
-    <string name="core_plugins_error_not_ready">पलललल</string>
     <string name="core_plugins_error_script_failed">ਸਕ੍ਰਿਪਟ ਅਸਫਲ ਰਹੀ।</string>
     <string name="core_plugins_error_script_missing">ਉਸ ਪਲੱਗਇਨ ਲਈ ਸਕ੍ਰਿਪਟ ਗੁੰਮ ਹੈ।</string>
     <string name="core_plugins_error_turned_off">ਉਹ ਪਲੱਗਇਨ ਬੰਦ ਹੈ।</string>

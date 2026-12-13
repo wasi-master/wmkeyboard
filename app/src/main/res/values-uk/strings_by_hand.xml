@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Translations a person wrote or checked. tools/i18n/pull-play-translations.py
+     never writes these keys into strings.xml beside this file, so a Play pull
+     keeps them. A key here must not also be in that strings.xml: a resource
+     declared twice fails the build. -->
+<resources>
+    <string name="fonts_tool_gif_desc">Шукайте GIF-файли (KLIPY, GIPHY) та надсилайте їх з клавіатури</string>
+    <string name="import_stickers_empty_subtitle">Додайте стікери зі своїх фотографій або натисніть і утримуйте стікер KLIPY чи GIPHY на клавіатурі</string>
+    <string name="layout_editor_composer_khipro">Khipro Classic (ক্ষিপ্র)</string>
+    <string name="layout_extend_edge_keys_info">Деякі рядки коротші за клавіатуру, наприклад, рядок від A до L у QWERTY. Вони мають порожній простір з лівого та правого країв. Якщо це налаштування ввімкнено, дотик у цьому просторі вводить клавішу на тому кінці рядка, тому дотик ліворуч від A вводить A. Клавіші не змінюють розмір або положення. Збільшується лише область, яку можна натиснути.</string>
+    <string name="search_kw_translate_server">openai сумісний selfhosted хостинг локальний llm ai модель ollama llama studio vllm localai чат завершення mozhi simplytranslate lingva translite libretranslate</string>
+    <string name="spell_checker_name">Клавіатура WM</string>
+    <string name="tooldetail_media_klipy_label">Ключ API KLIPY</string>
+</resources>

@@ -207,7 +207,7 @@
         <item quantity="one">Aplikácia odstránila %1$d spúšťač, ktorý klávesnica nedokáže sledovať. Jeho úryvok zostáva v zozname.</item>
         <item quantity="other">Aplikácia odstránila %1$d spúšťačov, ktoré klávesnica nedokáže sledovať. Ich úryvky zostávajú v zozname.</item>
     </plurals>
-    <string name="core_content_snippet_text_bad_header">Začína sa na ===, ale nie je to celý riadok spúšťača ===. Ak chcete začať riadok textu znakmi ===, napíšte namiesto toho \===</string>
+    <string name="core_content_snippet_text_bad_header">Začína sa na ===, ale nie je to celý riadok spúšťača ===. Ak chcete začať riadok textu znakmi ===, napíšte namiesto toho \\===</string>
     <string name="core_content_snippet_text_bad_pattern">Vzor sa nedá použiť: %1$s</string>
     <string name="core_content_snippet_text_bad_value">%1$s nemôže byť %2$s</string>
     <string name="core_content_snippet_text_before_header">Text pred prvým riadkom spúšťača 888. Začnite blok jedným alebo začnite riadok znakom #</string>
@@ -220,7 +220,7 @@
     <string name="core_content_snippet_text_skipped_line">Preskočený úryvok na riadku %1$d, ktorý obsahuje chybu</string>
     <string name="core_content_snippet_text_unknown_link">Odkaz @link uvádza %1$s a žiadny ústrižok tu nemá takýto spúšťač</string>
     <string name="core_content_snippet_text_unknown_picture">\@picture menuje %1$s, ktorú žiadny útržok nepoužíva. Pridajte obrázky vo vlastnom editore útržku</string>
-    <string name="core_content_snippet_text_unknown_setting">Klávesnica nepozná nastavenie %1$s. Ak chcete začať text úryvku znakom @, napíšte namiesto toho \@</string>
+    <string name="core_content_snippet_text_unknown_setting">Klávesnica nepozná nastavenie %1$s. Ak chcete začať text úryvku znakom @, napíšte namiesto toho \\@</string>
     <string name="core_content_snippet_var_app_info">Názov aplikácie, v ktorej píšete</string>
     <string name="core_content_snippet_var_battery_info">Úroveň nabitia batérie, napríklad 85%</string>
     <string name="core_content_snippet_var_clip_info">Najnovší záznam v schránke</string>

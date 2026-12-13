@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Translations a person wrote or checked. tools/i18n/pull-play-translations.py
+     never writes these keys into strings.xml beside this file, so a Play pull
+     keeps them. A key here must not also be in that strings.xml: a resource
+     declared twice fails the build. -->
+<resources>
+    <string name="fonts_tool_gif_desc">ابحث عن صور GIF (KLIPY, GIPHY) وأرسلها من لوحة المفاتيح</string>
+    <string name="import_stickers_empty_subtitle">أضف ملصقات من صورك، أو اضغط مع الاستمرار على ملصق KLIPY أو GIPHY في لوحة المفاتيح</string>
+    <string name="layout_editor_composer_khipro">Khipro Classic (ক্ষিপ্র)</string>
+    <string name="layout_extend_edge_keys_info">بعض الصفوف أقصر من لوحة المفاتيح، على سبيل المثال صف A إلى L في لوحة مفاتيح QWERTY. تحتوي هذه الصفوف على مساحة فارغة عند الطرفين الأيمن والأيسر. عند تفعيل هذا الإعداد، فإن النقر في تلك المساحة يؤدي إلى كتابة المفتاح الموجود في ذلك الطرف من الصف، لذا فإن النقر يسار A يكتب A. لا تتغير أحجام المفاتيح أو مواقعها، فقط المنطقة التي يمكنك النقر عليها تصبح أكبر.</string>
+    <string name="search_kw_translate_server">openai compatible selfhosted hosted local llm ai model ollama llama studio vllm localai chat completions mozhi simplytranslate lingva translite libretranslate</string>
+    <string name="spell_checker_name">لوحة مفاتيح WM</string>
+    <string name="tooldetail_media_klipy_label">مفتاح واجهة برمجة تطبيقات KLIPY</string>
+</resources>

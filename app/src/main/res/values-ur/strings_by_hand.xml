@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Translations a person wrote or checked. tools/i18n/pull-play-translations.py
+     never writes these keys into strings.xml beside this file, so a Play pull
+     keeps them. A key here must not also be in that strings.xml: a resource
+     declared twice fails the build. -->
+<resources>
+    <string name="fonts_tool_gif_desc">GIFs (KLIPY, GIPHY) تلاش کریں اور انہیں کی بورڈ سے بھیجیں</string>
+    <string name="import_stickers_empty_subtitle">اپنی تصاویر سے اسٹیکرز شامل کریں، یا کی بورڈ میں KLIPY یا GIPHY اسٹیکر کو دبا کر رکھیں</string>
+    <string name="layout_editor_composer_khipro">Khipro Classic (ক্ষিপ্র)</string>
+    <string name="layout_extend_edge_keys_info">کچھ قطاریں کی بورڈ سے چھوٹی ہوتی ہیں، مثال کے طور پر QWERTY کی A سے L تک کی قطار۔ ان کے بائیں اور دائیں سروں پر خالی جگہ ہوتی ہے۔ اس سیٹنگ کے آن ہونے پر، اس جگہ پر ٹیپ کرنے سے اس سرے پر موجود کی ٹائپ ہوتی ہے، لہذا A کے بائیں جانب ٹیپ کرنے سے A ٹائپ ہوتا ہے۔ کیز کا سائز یا پوزیشن تبدیل نہیں ہوتی۔ صرف وہ علاقہ جہاں آپ ٹیپ کر سکتے ہیں بڑا ہو جاتا ہے۔</string>
+    <string name="search_kw_translate_server">openai مطابقت پذیر سیلف ہوسٹڈ ہوسٹڈ لوکل llm ai ماڈل ollama llama studio vllm localai چیٹ تکمیل mozhi simplytranslate lingva translite libretranslate</string>
+    <string name="spell_checker_name">WM کی بورڈ</string>
+    <string name="tooldetail_media_klipy_label">KLIPY API کی</string>
+</resources>

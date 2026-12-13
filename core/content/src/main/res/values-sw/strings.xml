@@ -207,7 +207,7 @@
         <item quantity="one">Programu imeondoa kichochezi %1$d ambacho kibodi haiwezi kukifuatilia. Snippet yake inabaki kwenye orodha.</item>
         <item quantity="other">Programu imeondoa vichochezi %1$d ambavyo kibodi haiwezi kuvifuatilia. Snippet zake zinabaki kwenye orodha.</item>
     </plurals>
-    <string name="core_content_snippet_text_bad_header">Inaanza na === lakini sio mstari kamili wa kianzishi ===. Ili kuanzisha mstari wa maandishi na ===, andika \=== badala yake</string>
+    <string name="core_content_snippet_text_bad_header">Inaanza na === lakini sio mstari kamili wa kianzishi ===. Ili kuanzisha mstari wa maandishi na ===, andika \\=== badala yake</string>
     <string name="core_content_snippet_text_bad_pattern">Muundo hauwezi kutumika: %1$s</string>
     <string name="core_content_snippet_text_bad_value">%1$s haiwezi kuwa %2$s</string>
     <string name="core_content_snippet_text_before_header">Maandishi kabla ya mstari wa kwanza wa kichochezi cha ===. Anzisha kizuizi na moja, au anza mstari na #</string>
@@ -220,7 +220,7 @@
     <string name="core_content_snippet_text_skipped_line">Imeruka kijisehemu katika mstari %1$d, ambacho kina kosa ndani yake</string>
     <string name="core_content_snippet_text_unknown_link">\@link inataja %1$s, na hakuna kijisehemu hapa kilicho na kichochezi hicho</string>
     <string name="core_content_snippet_text_unknown_picture">Jina la @picture ni %1$s, ambalo hakuna kijisehemu kinachotumia. Ongeza picha katika kihariri cha kijisehemu chenyewe</string>
-    <string name="core_content_snippet_text_unknown_setting">Kibodi haijui mpangilio %1$s. Ili kuanzisha maandishi ya kipande kwa @, andika \@ badala yake</string>
+    <string name="core_content_snippet_text_unknown_setting">Kibodi haijui mpangilio %1$s. Ili kuanzisha maandishi ya kipande kwa @, andika \\@ badala yake</string>
     <string name="core_content_snippet_var_app_info">Jina la programu unayochapa ndani yake</string>
     <string name="core_content_snippet_var_battery_info">Chaji ya betri, kwa mfano 85%</string>
     <string name="core_content_snippet_var_clip_info">Ingizo jipya zaidi la ubao wa kunakili</string>

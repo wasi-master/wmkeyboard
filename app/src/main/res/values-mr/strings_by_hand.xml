@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Translations a person wrote or checked. tools/i18n/pull-play-translations.py
+     never writes these keys into strings.xml beside this file, so a Play pull
+     keeps them. A key here must not also be in that strings.xml: a resource
+     declared twice fails the build. -->
+<resources>
+    <string name="fonts_tool_gif_desc">GIFs (KLIPY, GIPHY) शोधा आणि कीबोर्डवरून पाठवा</string>
+    <string name="import_stickers_empty_subtitle">तुमच्या फोटोंमधून स्टिकर्स जोडा, किंवा कीबोर्डमधील KLIPY किंवा GIPHY स्टिकरवर दाबून धरा</string>
+    <string name="layout_extend_edge_keys_info">काही ओळी कीबोर्डपेक्षा लहान असतात, उदाहरणार्थ QWERTY मधील A ते L ओळ. त्यांच्या डाव्या आणि उजव्या टोकाला रिकामी जागा असते. हे सेटिंग सुरू असल्यास, त्या जागेवर टॅप केल्यास ओळीच्या टोकाची की टाईप होते, त्यामुळे A च्या डावीकडे टॅप केल्यास A टाईप होतो. कीजचा आकार किंवा जागा बदलत नाही. फक्त टॅप करता येण्याजोगा भाग मोठा होतो.</string>
+    <string name="search_kw_translate_server">openai सुसंगत सेल्फहोस्टेड होस्ट केलेले लोकल llm ai मॉडेल ollama llama studio vllm localai चॅट पूर्ण करणे mozhi simplytranslate lingva translite libretranslate</string>
+    <string name="spell_checker_name">WM कीबोर्ड</string>
+    <string name="tooldetail_media_klipy_label">KLIPY API की</string>
+</resources>

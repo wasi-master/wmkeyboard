@@ -1001,7 +1001,7 @@
     <string name="backup_blacklist_language_label">اس میں بلاک کریں</string>
     <string name="backup_blacklist_language_word_subtitle">صرف %1$s میں</string>
     <string name="backup_blacklist_no_matches">کوئی بلاک شدہ لفظ \"%1$s\" سے مماثل نہیں ہے۔</string>
-    <string name="backup_blacklist_pattern_backreference_error">بیک ریفرنسز جیسے \1 کی اجازت نہیں ہے۔</string>
+    <string name="backup_blacklist_pattern_backreference_error">بیک ریفرنسز جیسے \\1 کی اجازت نہیں ہے۔</string>
     <string name="backup_blacklist_pattern_body">شروع سے آخر تک پیٹرن سے میل کھانے والے ہر لفظ کو چھپاتا ہے، کیس کو نظر انداز کرتے ہوئے۔ /lo+l/ lol اور loooool کو چھپاتا ہے لیکن lolly کو نہیں۔</string>
     <string name="backup_blacklist_pattern_empty_error">سلیشز کے درمیان ایک پیٹرن لکھیں۔</string>
     <string name="backup_blacklist_pattern_everything_error">یہ پیٹرن ہر لفظ کو چھپا دے گا۔</string>
@@ -1304,7 +1304,6 @@
     <string name="backup_nas_two_step_title">دو مرحلاتی تصدیق</string>
     <string name="backup_nfs_export_hint">سرور پر برآمد شدہ فولڈر، مثال کے طور پر /srv/nfs/backups یا /volume1/backups۔</string>
     <string name="backup_nfs_export_label">برآمد کریں</string>
-    <string name="backup_nfs_gid_label">ग्रुप आईडी</string>
     <string name="backup_nfs_ids_hint">وہ نمبر جن کے طور پر فائلیں لکھی جاتی ہیں۔ سرور پر اپنے اکاؤنٹ کی آئی ڈیز استعمال کریں۔</string>
     <string name="backup_nfs_info">برآمد کو 1024 سے اوپر کے پورٹس سے کنکشن کی اجازت دینی چاہیے، کیونکہ اینڈرائیڈ ایپس دیگر کو استعمال نہیں کر سکتی ہیں۔ Linux پر، برآمد میں insecure شامل کریں۔ Synology NAS پر، غیر مستحق پورٹس سے کنکشن کی اجازت دیں کو آن کریں۔ NFS بغیر انکرپشن کے فائلیں بھیجتا ہے، لہذا خودکار بیک اپ میں پاس فریز کے ساتھ محفوظ کریں کو آن کریں۔</string>
     <string name="backup_nfs_mount_port_label">ماؤنٹ پورٹ</string>
@@ -1521,7 +1520,7 @@
     <string name="backup_smb_encrypt_title">کنکشن کو انکرپٹ کریں</string>
     <string name="backup_smb_host_hint">ایک نام یا IP ایڈریس، مثال کے طور پر 192.168.1.20</string>
     <string name="backup_smb_path_hint">شیئر میں ایک فولڈر۔ شیئر کے اوپری حصے کو استعمال کرنے کے لیے اسے خالی چھوڑ دیں۔ اگر یہ وہاں نہیں ہے تو ایپ خود فولڈر بنا لے گی۔</string>
-    <string name="backup_smb_share_hint">صرف شیئر کا نام۔ \nasbackups کے لیے، backups ٹائپ کریں۔</string>
+    <string name="backup_smb_share_hint">صرف شیئر کا نام۔ \\\\nas\\backups کے لیے، backups ٹائپ کریں۔</string>
     <string name="backup_smb_share_label">شیئر کریں</string>
     <string name="backup_sync_contents_title">کیا مطابقت پذیر (Sync) ہوتا ہے</string>
     <plurals name="backup_sync_done_changes">
@@ -1728,7 +1727,7 @@
     <string name="clipboard_key_row_subtitle">کلپ بورڈ پینل کے نچلے حصے میں کلیدوں کی ایک قطار</string>
     <string name="clipboard_key_row_title">ABC، اسپیس اور انٹر کیز</string>
     <string name="clipboard_limits_group">حدود</string>
-    <string name="clipboard_line_spacing_info">100% پر کلپ کی لائنیں اتنی قریب ہوتی ہیں جتنا فونٹ اجازت دیتا ہے۔ انہیں پھیلانے کے لیے اسے بڑھائیں۔ ڈیفالٹ 130% ہے۔</string>
+    <string name="clipboard_line_spacing_info" formatted="false">100% پر کلپ کی لائنیں اتنی قریب ہوتی ہیں جتنا فونٹ اجازت دیتا ہے۔ انہیں پھیلانے کے لیے اسے بڑھائیں۔ ڈیفالٹ 130% ہے۔</string>
     <string name="clipboard_line_spacing_subtitle">کلپ کے ٹیکسٹ کی لائنوں کے درمیان جگہ</string>
     <string name="clipboard_line_spacing_title">لائن اسپیسنگ</string>
     <string name="clipboard_line_spacing_value">%1$d%%</string>
@@ -1802,8 +1801,8 @@
     <string name="clipboard_search_notes_info">اس سیٹنگ کے آن ہونے پر، کلپ بورڈ کی تلاش آپ کے نوٹوں کے اندر بھی دیکھتی ہے اور ان پیراگراف کی فہرست بناتی ہے جو اسے ملنے والے کلپس کے اوپر مطابقت رکھتے ہیں۔ اسے ٹائپ کرنے کے لیے کسی اقتباس پر ٹیپ کریں، یا اس کا نوٹ کھولنے کے لیے اسے دبا کر رکھیں۔ ریگولر ایکسپریشنز سوئچ اور ٹیگ فلٹر بھی نوٹوں پر کام کرتے ہیں: کوٹس کا ٹیگ لگایا گیا نوٹ کوٹس کے ٹیگ کے تحت ظاہر ہوتا ہے جیسے کہ اس کے ساتھ کوئی کلپ ہو۔ لنکس، تصاویر، فائلیں، پِن کیے گئے، ان پِن کیے گئے اور ڈپلیکیٹس فلٹرز نوٹوں کو چھوڑ دیتے ہیں۔ مقفل نوٹوں کو کبھی نہیں تلاش کیا جاتا ہے۔ یہ ترتیب پہلے سے طے شدہ طور پر آن ہے۔</string>
     <string name="clipboard_search_notes_subtitle">اپنے نوٹس سے تلاش سے مطابقت رکھنے والے حصوں کو کلپس کے اوپر درج کریں</string>
     <string name="clipboard_search_notes_title">نوٹس میں بھی تلاش کریں</string>
-    <string name="clipboard_search_regex_info">اس ترتیب کے آن ہونے پر، کلپ بورڈ سرچ میں آپ جو ٹائپ کرتے ہیں وہ سادہ متن کے بجائے ریگولر ایکسپریشن ہوتا ہے۔ ^https ان کلپس کو تلاش کرتا ہے جو ویب ایڈریس سے شروع ہوتے ہیں، \d{6} ایک قطار میں چھ ہندسوں کو تلاش کرتا ہے، اور invoice|receipt دونوں میں سے کسی بھی لفظ کو تلاش کرتا ہے۔ کیس سے کوئی فرق نہیں پڑتا۔ ایک پیٹرن جو ابھی مکمل نہیں ہوا، جیسے کہ کھلا بریکٹ، تب تک سادہ متن کے طور پر تلاش کیا جاتا ہے جب تک وہ مکمل نہ ہو جائے، تاکہ ٹائپ کرتے وقت فہرست خالی نہ ہو۔ یہ ترتیب بائی ڈیفالٹ آف ہوتی ہے۔</string>
-    <string name="clipboard_search_regex_subtitle">تلاش کو ایک پیٹرن کے طور پر پڑھیں، جیسے ^https یا \d{6}</string>
+    <string name="clipboard_search_regex_info">اس ترتیب کے آن ہونے پر، کلپ بورڈ سرچ میں آپ جو ٹائپ کرتے ہیں وہ سادہ متن کے بجائے ریگولر ایکسپریشن ہوتا ہے۔ ^https ان کلپس کو تلاش کرتا ہے جو ویب ایڈریس سے شروع ہوتے ہیں، \\d{6} ایک قطار میں چھ ہندسوں کو تلاش کرتا ہے، اور invoice|receipt دونوں میں سے کسی بھی لفظ کو تلاش کرتا ہے۔ کیس سے کوئی فرق نہیں پڑتا۔ ایک پیٹرن جو ابھی مکمل نہیں ہوا، جیسے کہ کھلا بریکٹ، تب تک سادہ متن کے طور پر تلاش کیا جاتا ہے جب تک وہ مکمل نہ ہو جائے، تاکہ ٹائپ کرتے وقت فہرست خالی نہ ہو۔ یہ ترتیب بائی ڈیفالٹ آف ہوتی ہے۔</string>
+    <string name="clipboard_search_regex_subtitle">تلاش کو ایک پیٹرن کے طور پر پڑھیں، جیسے ^https یا \\d{6}</string>
     <string name="clipboard_search_regex_title">باقاعدہ اظہار (Regular expressions)</string>
     <string name="clipboard_search_subtitle">کلپ بورڈ پینل کے اوپر ایک سرچ بار دکھائیں۔ یہ آپ کے ٹائپ کرتے ہی ہسٹری کو فلٹر کرتا ہے</string>
     <string name="clipboard_search_title">سرچ بار</string>
@@ -2065,7 +2064,7 @@
     <string name="community_publish_updates_hint">کسی %1$s کا آئی ڈی جسے آپ نے پہلے شائع کیا تھا، اس کا نیا ورژن بھیجنے کے لیے</string>
     <string name="community_publish_updates_label">آپ کی پچھلی اپ ڈیٹ کو تبدیل کرتا ہے (اختیاری)</string>
     <string name="copy_rules_add_action">ایک اصول شامل کریں</string>
-    <string name="copy_rules_add_body">پیٹرن ایک ریگولر ایکسپریشن ہے، اور کیس سے کوئی فرق نہیں پڑتا۔ https?://(www\.)? ہر ویب ایڈریس کے شروع کا حصہ ہٹا دیتا ہے۔ تبدیلی پیٹرن کے کسی گروپ کا نام لے سکتی ہے، جیسے $1۔</string>
+    <string name="copy_rules_add_body">پیٹرن ایک ریگولر ایکسپریشن ہے، اور کیس سے کوئی فرق نہیں پڑتا۔ https?://(www\\.)? ہر ویب ایڈریس کے شروع کا حصہ ہٹا دیتا ہے۔ تبدیلی پیٹرن کے کسی گروپ کا نام لے سکتی ہے، جیسے $1۔</string>
     <string name="copy_rules_add_title">ایک اصول شامل کریں</string>
     <string name="copy_rules_bad_pattern">یہ پیٹرن ابھی تک ریگولر ایکسپریشن نہیں ہے</string>
     <string name="copy_rules_delete_desc">اصول %1$s کو حذف کریں</string>
@@ -2394,9 +2393,9 @@
         <item quantity="other">ٹیبل سے %1$d اسنیپٹس درآمد کریں؟</item>
     </plurals>
     <string name="expander_deleted_snackbar">%1$s حذف کر دیا گیا</string>
-    <string name="expander_escape_backslash_label">بیک سلیش \</string>
+    <string name="expander_escape_backslash_label">بیک سلیش \\</string>
     <string name="expander_escape_backtick_label">بیک ٹک `</string>
-    <string name="expander_escape_info">فوری طور پر پھیلنے کے لیے سیٹ کیا گیا اسنیپٹ آخری حرف ٹائپ کرتے ہی اپنے ٹرگر کی جگہ لے لیتا ہے۔ ٹرگر سے بالکل پہلے یہ حرف ٹائپ کریں تو ٹرگر ٹیکسٹ کے طور پر ہی رہے گا۔ حرف خود ہٹا دیا جائے گا۔ ڈیفالٹ بیک سلیش ہے، لہذا \btw کا مطلب btw ہے۔ اگر آپ الفاظ کے سامنے یہ حرف استعمال کرتے ہیں تو \'آف\' منتخب کریں۔</string>
+    <string name="expander_escape_info">فوری طور پر پھیلنے کے لیے سیٹ کیا گیا اسنیپٹ آخری حرف ٹائپ کرتے ہی اپنے ٹرگر کی جگہ لے لیتا ہے۔ ٹرگر سے بالکل پہلے یہ حرف ٹائپ کریں تو ٹرگر ٹیکسٹ کے طور پر ہی رہے گا۔ حرف خود ہٹا دیا جائے گا۔ ڈیفالٹ بیک سلیش ہے، لہذا \\btw کا مطلب btw ہے۔ اگر آپ الفاظ کے سامنے یہ حرف استعمال کرتے ہیں تو \'آف\' منتخب کریں۔</string>
     <string name="expander_escape_off_label">آف</string>
     <string name="expander_escape_subtitle">اسے ایک ٹرگر کے سامنے ٹائپ کریں جو فوراً پھیل جاتا ہے تاکہ ٹرگر کو متن کے طور پر برقرار رکھا جا سکے</string>
     <string name="expander_escape_title">ایسکیپ کریکٹر</string>
@@ -2971,7 +2970,6 @@
     <string name="fonts_tool_floating_desc">کی بورڈ کو ایک پینل میں الگ کریں جسے آپ منتقل کر سکتے ہیں</string>
     <string name="fonts_tool_floating_title">فلوٹنگ کی بورڈ</string>
     <string name="fonts_tool_gallery_desc">کی بورڈ کے اندر آپ کی تصاویر اور ویڈیوز: البمز، انتخاب، ایک ویور اور ایڈیٹر، اور ایک بھیجنے کا آپشن جو ایپ کو صرف ایک کاپی دیتا ہے</string>
-    <string name="fonts_tool_gif_desc">GIFs (Klipy, GIPHY) تلاش کریں اور انہیں کی بورڈ سے بھیجیں</string>
     <string name="fonts_tool_grammar_desc">اپنے لکھے ہوئے متن میں گرامر کی غلطیوں کو چیک کریں۔ ہارپر یہ کام آف لائن کرتا ہے</string>
     <string name="fonts_tool_grammar_title">گرائمر چیک</string>
     <string name="fonts_tool_handwriting_desc">انگلی یا ایس پین سے ہاتھ سے الفاظ لکھیں۔ آپ کی ڈیوائس شناخت کرتی ہے</string>
@@ -4022,7 +4020,6 @@
         <item quantity="one">ایپ نے %1$s کو %2$d اسٹیکر کے ساتھ درآمد کیا۔</item>
         <item quantity="other">ایپ نے %1$s کو %2$d اسٹیکرز کے ساتھ درآمد کیا۔</item>
     </plurals>
-    <string name="import_stickers_empty_subtitle">اپنی تصاویر سے اسٹیکرز شامل کریں، یا کی بورڈ میں Klipy یا GIPHY اسٹیکر کو دبا کر رکھیں</string>
     <string name="import_stickers_empty_title">اس پیک میں کوئی اسٹیکر نہیں ہے</string>
     <string name="import_stickers_move_selected">منتخب اسٹیکرز کو دوسرے پیک میں منتقل کریں</string>
     <plurals name="import_stickers_move_title">
@@ -4530,7 +4527,7 @@
     <string name="keypress_top_row_holds_none_desc">کوئی ہندسے نہیں، لہذا کیز اپنے ایکسنٹ کے ساتھ کھلتی ہیں</string>
     <string name="keypress_top_row_holds_subtitle">q سے p پر ہولڈ کرنے پر کیا ٹائپ ہوتا ہے</string>
     <string name="keypress_top_row_holds_symbols">علامات</string>
-    <string name="keypress_top_row_holds_symbols_desc">ہندسوں کی جگہ ! @ # $ % ^ &amp; * ( )</string>
+    <string name="keypress_top_row_holds_symbols_desc" formatted="false">ہندسوں کی جگہ ! @ # $ % ^ &amp; * ( )</string>
     <string name="keypress_top_row_holds_title">اوپری قطار کو دبائے رکھیں</string>
     <string name="keypress_value_dp">%1$d ڈی پی</string>
     <string name="keypress_value_ms">%1$d ملی سیکنڈ</string>
@@ -4701,7 +4698,7 @@
     <string name="langemoji_emoji_insert_replace_desc">برتھ ڈے ٹائپ کریں، 🎂 دبائیں، اور صرف 🎂 باقی رہے گا</string>
     <string name="langemoji_emoji_insert_replace_label">لفظ تبدیل کریں</string>
     <string name="langemoji_emoji_kaomoji_info">یہ ایموجی پینل کے ٹیبز کے آخر میں ایک Kaomoji ٹیب اور ایک Emoticons ٹیب کا اضافہ کرتا ہے۔ Kaomoji جاپانی طرز کے چہرے ہیں، جیسے (╯°□°）╯︵ ┻━┻۔ Emoticons مغربی ASCII والے ہیں، جیسے :-D اور &lt;3۔ دونوں ٹیبز انہیں موڈ کے لحاظ سے گروپ کرتے ہیں۔ اگر آپ کسی ایک کو دبائیں تو کی بورڈ اسے سادہ متن کے طور پر ٹائپ کرتا ہے۔ یہ آپ کی ایموجی ہسٹری میں نہیں جاتا۔</string>
-    <string name="langemoji_emoji_kaomoji_subtitle">دو اضافی ٹیبز: ¯\_(ツ)_/¯ اور :-)</string>
+    <string name="langemoji_emoji_kaomoji_subtitle">دو اضافی ٹیبز: ¯\\_(ツ)_/¯ اور :-)</string>
     <string name="langemoji_emoji_kaomoji_title">کاؤموجی اور جذباتی نشانات</string>
     <string name="langemoji_emoji_keywords_subtitle">کسی دوسری زبان میں ایموجی تلاش کرنے کے لیے کلیدی الفاظ ڈاؤن لوڈ یا درآمد کریں</string>
     <string name="langemoji_emoji_keywords_title">ایموجی کے کلیدی الفاظ</string>
@@ -5651,7 +5648,7 @@
     <string name="layout_editor_action_switch_ime_title">کسی مخصوص کی بورڈ پر سوئچ کریں</string>
     <string name="layout_editor_action_switch_layout_detail">اگلے لے آؤٹ پر تبدیل ہوتا ہے جسے آپ نے آن کیا ہے</string>
     <string name="layout_editor_action_switch_layout_title">لے آؤٹ تبدیل کریں</string>
-    <string name="layout_editor_action_symbols_detail">\?123 اور =\&lt; صفحات کے درمیان تبدیلیاں</string>
+    <string name="layout_editor_action_symbols_detail">\?123 اور =\\&lt; صفحات کے درمیان تبدیلیاں</string>
     <string name="layout_editor_action_symbols_title">علامات کا صفحہ</string>
     <string name="layout_editor_action_tab_detail">ایک حقیقی ٹیب کلید دبانے کا عمل بھیجتا ہے</string>
     <string name="layout_editor_action_tab_title">ٹیب</string>
@@ -5726,7 +5723,6 @@
     <string name="layout_editor_composer_inherit_desc">اوپر والی زبان طریقہ کار کا فیصلہ کرتی ہے</string>
     <string name="layout_editor_composer_jyutping">جیوتپنگ (粵拼)</string>
     <string name="layout_editor_composer_jyutping_desc">کینٹونیز آوازیں رومن حروف میں ٹائپ کریں</string>
-    <string name="layout_editor_composer_khipro">Khipro (ক্ষিপ্র)</string>
     <string name="layout_editor_composer_khipro_dark">Khipro Dark</string>
     <string name="layout_editor_composer_khipro_dark_desc">Khipro، لیکن حروف صرف تب جڑتے ہیں جب آپ ان کے بعد / دبائیں</string>
     <string name="layout_editor_composer_khipro_desc">بنگلہ کو چھوٹے حروف میں ٹائپ کریں، f اور / کو بطور موڈیفائر استعمال کرتے ہوئے</string>
@@ -6144,7 +6140,6 @@
     <string name="layout_editor_width_increase_desc">کلید کو چوڑا کریں</string>
     <string name="layout_editor_width_percent_label">قطار کا حصہ</string>
     <string name="layout_editor_your_layouts_title">آپ کے لے آؤٹس</string>
-    <string name="layout_extend_edge_keys_info">کچھ قطاریں کی بورڈ سے چھوٹی ہوتی ہیں، مثال کے طور پر QWERTY کی A سے L تک کی قطار۔ ان کے بائیں اور دائیں سروں پر خالی جگہ ہوتی ہے۔ اس سیٹنگ کے آن ہونے پر، اس جگہ پر ٹیپ کرنے سے اس سرے پر موجود کی ٹائپ ہوتی ہے، لہذا A کے بائیں جانب ٹیپ کرنے سے A ٹائپ ہوتا ہے۔ کیز کا سائز یا پوزیشن تبدیل نہیں ہوتی۔ صرف وہ علاقہ جہاں آپ ٹیپ کر سکتے ہیں بڑا ہو جاتا ہے۔ یہ سیٹنگ ڈیفالٹ طور پر آن ہے۔</string>
     <string name="layout_extend_edge_keys_subtitle">ایک چھوٹی قطار کے آخر میں خالی جگہ پر ٹیپ کرنے سے قریب ترین کلید ٹائپ ہوتی ہے</string>
     <string name="layout_extend_edge_keys_title">کنارے کی کلیدوں کو خلا میں پھیلائیں</string>
     <string name="layout_floating_handle_bottom_label">کلیدوں کے نیچے</string>
@@ -6234,10 +6229,10 @@
     <string name="layout_number_row_in_symbols_subtitle">ہندسوں کی قطار کو ?123 سمبلز لیئر پر بھی رکھیں</string>
     <string name="layout_number_row_in_symbols_title">علامات میں نمبر کی قطار</string>
     <string name="layout_number_row_info">کی بورڈ حرفی کلیدوں کے اوپر 1 سے 0 تک ہندسوں کی ایک قطار کا اضافہ کرتا ہے، لہذا آپ کو ہندسے کے لیے دبائے رکھنے کی ضرورت نہیں ہے۔ جب یہ آن ہوتا ہے تو اوپر والی حرفی قطار کو دبائے رکھنے پر ہندسے دستیاب نہیں ہوتے۔ کی بورڈ ایک قطار لمبا ہو جاتا ہے۔</string>
-    <string name="layout_number_row_on_keypad_info">نمبر، فون، تاریخ یا وقت کے فیلڈ میں ایک کی پیڈ ملتا ہے، جس میں پہلے سے ہندسے موجود ہوتے ہیں، اس لیے نمبر کی قطار میں علامتیں ہوتی ہیں: فون فیلڈ پر + * # , ; ( ) - / . اور دوسروں پر + - * / = ( ) % : . یہ ڈیفالٹ ہے۔ اسے بند کرنے کے لیے خالی کی پیڈ پر ٹائپ کریں، جو ایک قطار چھوٹا ہوتا ہے۔ حروف کے اوپر ہندسوں کی قطار متاثر نہیں ہوتی۔</string>
+    <string name="layout_number_row_on_keypad_info" formatted="false">نمبر، فون، تاریخ یا وقت کے فیلڈ میں ایک کی پیڈ ملتا ہے، جس میں پہلے سے ہندسے موجود ہوتے ہیں، اس لیے نمبر کی قطار میں علامتیں ہوتی ہیں: فون فیلڈ پر + * # , ; ( ) - / . اور دوسروں پر + - * / = ( ) % : . یہ ڈیفالٹ ہے۔ اسے بند کرنے کے لیے خالی کی پیڈ پر ٹائپ کریں، جو ایک قطار چھوٹا ہوتا ہے۔ حروف کے اوپر ہندسوں کی قطار متاثر نہیں ہوتی۔</string>
     <string name="layout_number_row_on_keypad_subtitle">نمبر اور فون فیلڈز میں کی پیڈ کے اوپر والی قطار کو برقرار رکھیں</string>
     <string name="layout_number_row_on_keypad_title">نمبر پیڈز پر علامتوں کی قطار</string>
-    <string name="layout_number_row_shift_symbols_info">جب آپ لیٹر لے آؤٹ پر شفٹ کو دباتے ہیں، تو نمبر کی قطار ہندسوں کے بجائے سمبل لیئر کی مکمل قطار (= \ &lt; &gt; [ ] { } | ~) دکھاتی ہے۔ آپ ان علامتوں تک ایک شفٹ کے ساتھ پہنچ جاتے ہیں، اور آپ سمبلز لیئر پر تبدیل نہیں ہوتے۔ دوسری سمبلز لیئر پر، نمبر کی قطار پہلے ہی مزید تیر اور موازنہ کی علامتیں دکھاتی ہے۔</string>
+    <string name="layout_number_row_shift_symbols_info">جب آپ لیٹر لے آؤٹ پر شفٹ کو دباتے ہیں، تو نمبر کی قطار ہندسوں کے بجائے سمبل لیئر کی مکمل قطار (= \\ &lt; &gt; [ ] { } | ~) دکھاتی ہے۔ آپ ان علامتوں تک ایک شفٹ کے ساتھ پہنچ جاتے ہیں، اور آپ سمبلز لیئر پر تبدیل نہیں ہوتے۔ دوسری سمبلز لیئر پر، نمبر کی قطار پہلے ہی مزید تیر اور موازنہ کی علامتیں دکھاتی ہے۔</string>
     <string name="layout_number_row_shift_symbols_subtitle">ہندسوں کی قطار کو علامتوں میں تبدیل کرنے کے لیے شفٹ کو دبائے رکھیں</string>
     <string name="layout_number_row_shift_symbols_title">شفٹ پر علامتیں</string>
     <string name="layout_number_row_subtitle">حروف کے اوپر ہندسوں کی ایک قطار دکھائیں</string>
@@ -6460,7 +6455,7 @@
     <string name="lookup_settings_recordings_title">ریکارڈ شدہ تلفظ</string>
     <string name="lookup_settings_selection_subtitle">منتخب کردہ متن کے لیے دیگر ایپس کے مینو میں تلاش کریں</string>
     <string name="lookup_settings_selection_title">سلیکشن مینو میں تلاش کریں</string>
-    <string name="lookup_settings_site_custom_hint">%s کے ساتھ اس کا پتہ جہاں لفظ جاتا ہے، جیسے https://example.com/search?q=%s۔ اس کے نام سے \'اس میں کھولیں\' مینو میں دکھایا گیا ہے۔</string>
+    <string name="lookup_settings_site_custom_hint" formatted="false">%s کے ساتھ اس کا پتہ جہاں لفظ جاتا ہے، جیسے https://example.com/search?q=%s۔ اس کے نام سے \'اس میں کھولیں\' مینو میں دکھایا گیا ہے۔</string>
     <string name="lookup_settings_site_custom_title">آپ کی اپنی ویب سائٹ</string>
     <string name="lookup_settings_site_subtitle">لغت کے \"اوپن ان\" مینو میں %1$s پیش کریں</string>
     <string name="lookup_settings_style_title">ٹیپ کیے گئے لفظ کے لیے کارڈ</string>
@@ -8550,7 +8545,6 @@
     <string name="resources_model_ocr">ٹیکسٹ اسکیننگ</string>
     <string name="resources_model_punctuation">بول کر ٹائپ کرنے کی علامتیں</string>
     <string name="resources_model_read_aloud">پڑھ کر سنانا</string>
-    <string name="resources_model_size">लगभग %1$s</string>
     <string name="resources_model_smart_turn">گفتگو کے اختتام کی تشخیص</string>
     <string name="resources_model_speech">آف لائن وائس ٹائپنگ</string>
     <string name="resources_model_translate">آف لائن ترجمہ</string>
@@ -9094,7 +9088,6 @@
     <string name="search_kw_translate_models">آف لائن ترجمہ ماڈل ڈاؤن لوڈ ڈیلیٹ اسٹوریج ایم ایل کٹ گوگل</string>
     <string name="search_kw_translate_nllb">آف لائن ترجمہ ماڈل ڈاؤن لوڈ ڈیلیٹ اسٹوریج nllb میٹا فیس بک ctranslate2 200 زبانیں سواحلی امہارک یوروبا غیر تجارتی</string>
     <string name="search_kw_translate_only_downloaded">آف لائن ماڈل پکر مینو زبان کی فہرست کو چھپائیں</string>
-    <string name="search_kw_translate_server">openai مطابقت پذیر سیلف ہوسٹڈ ہوسٹڈ لوکل llm ai ماڈل ollama llama studio vllm localai چیٹ تکمیل</string>
     <string name="search_kw_typing">اسپیل چیک، آٹو مکمل، پیش گوئی کرنے والا متن، گلائیڈ، سوائپ ٹائپنگ، اشارے، رابطے، انڈو</string>
     <string name="search_kw_typing_auto_capitalize">آٹو کیپس آٹو کیپیٹلائز آٹو کیپیٹلائزیشن</string>
     <string name="search_kw_typing_auto_close_brackets">خودکار بند ہونے والے قوسین، منحنی خطوط وحدانی، بریکٹ میچنگ، مکمل بندش</string>
@@ -9690,7 +9683,6 @@
     <string name="speech_voices_missing_languages">%1$s کے لیے کوئی آف لائن آواز نہیں ہے۔ فون کی اپنی آواز انہیں پڑھتی ہے۔</string>
     <string name="speech_voices_not_in_build">اس بلڈ میں کوئی ONNX رن ٹائم نہیں ہے، لہذا آف لائن آوازیں دستیاب نہیں ہیں۔ فون کی اپنی آواز بلند آواز میں پڑھتی ہے۔</string>
     <string name="speech_voices_offline_build_info">یہ آف لائن بلڈ آوازیں ڈاؤن لوڈ نہیں کر سکتا۔ اس کے بجائے ریڈ بیک فون کی ٹیکسٹ ٹو اسپیچ آواز استعمال کرتا ہے۔</string>
-    <string name="spell_checker_name">WM کی بورڈ (ہارپر)</string>
     <string name="spell_module_title">Hunspell اسپیل چیکر</string>
     <string name="st_sign_in_no_client">اس بلڈ میں کوئی SmartThings سائن ان نہیں ہے؛ اس کے بجائے ذاتی رسائی ٹوکن پیسٹ کریں۔</string>
     <string name="st_sign_in_subtitle">آپ کا براؤزر سام سنگ کا لاگ ان کھولتا ہے۔ اسمارٹ تھنگز کی بورڈ کو ایک ایسی کلید دیتا ہے جو تقریباً ایک ماہ تک استعمال نہ ہونے پر خود کو تجدید کر لیتی ہے۔</string>
@@ -13217,7 +13209,7 @@
     <string name="typing_flick_popup_info">جب آپ ایسی کلید کو دبا کر رکھتے ہیں جس میں فلک کی سمتیں ہوں، تو کلید کے اوپر ایک پاپ اپ 3×3 گرڈ میں مرکزی حرف اور اس کے تمام فلک حروف دکھاتا ہے۔ جس کی طرف آپ کی انگلی بڑھ رہی ہے وہ روشن ہو جاتا ہے، تاکہ آپ اٹھانے سے پہلے چیک کر سکیں۔ اگر کلیدیں پہلے ہی اپنے فلک بازو دکھا رہی ہیں اور آپ نہیں چاہتے کہ پاپ اپ ان کے ارد گرد کی کلیدوں کو ڈھانپے، تو اسے آف کر دیں۔ بائی ڈیفالٹ آن ہے۔</string>
     <string name="typing_flick_popup_subtitle">فلک کلید کو دبائے رکھنے سے اس کے حروف ایک کراس میں ظاہر ہوتے ہیں، جس میں آپ کی انگلی کے نیچے والا حرف روشن ہوتا ہے</string>
     <string name="typing_flick_popup_title">فلک پاپ اپ</string>
-    <string name="typing_flick_reach_info">گلائیڈ ٹائپنگ آن ہونے کے ساتھ، ایک سوائپ جو فلک کریکٹرز والے حرف پر شروع ہوتا ہے، تب تک فلک رہتا ہے جب تک کہ یہ آپ کی انگلی کے اترنے کی جگہ سے اتنا دور نہ چلا جائے، جس کی پیمائش کلید کے ترچھے کے مقابلے میں کی جاتی ہے۔ اس سے آگے، سوائپ ایک گلائیڈڈ لفظ ہے۔ ایک سوائپ جو مڑتا ہے، یا کسی ایسی سمت میں دوسرے حرف تک پہنچتا ہے جہاں کوئی فلک کریکٹر اشارہ نہیں کرتا، جلد ہی ایک لفظ بن جاتا ہے۔ اگر ان کلیدوں سے لمبی گلائیڈز دیر سے شروع ہوں تو پہنچ کو کم کریں؛ اگر لمبا فلک لفظ میں بدل جائے تو اسے بڑھائیں۔ ڈیفالٹ 141% ہے۔</string>
+    <string name="typing_flick_reach_info" formatted="false">گلائیڈ ٹائپنگ آن ہونے کے ساتھ، ایک سوائپ جو فلک کریکٹرز والے حرف پر شروع ہوتا ہے، تب تک فلک رہتا ہے جب تک کہ یہ آپ کی انگلی کے اترنے کی جگہ سے اتنا دور نہ چلا جائے، جس کی پیمائش کلید کے ترچھے کے مقابلے میں کی جاتی ہے۔ اس سے آگے، سوائپ ایک گلائیڈڈ لفظ ہے۔ ایک سوائپ جو مڑتا ہے، یا کسی ایسی سمت میں دوسرے حرف تک پہنچتا ہے جہاں کوئی فلک کریکٹر اشارہ نہیں کرتا، جلد ہی ایک لفظ بن جاتا ہے۔ اگر ان کلیدوں سے لمبی گلائیڈز دیر سے شروع ہوں تو پہنچ کو کم کریں؛ اگر لمبا فلک لفظ میں بدل جائے تو اسے بڑھائیں۔ ڈیفالٹ 141% ہے۔</string>
     <string name="typing_flick_reach_subtitle">فلک کی سے سوائپ کتنی دور جا سکتا ہے اور پھر بھی فلک رہ سکتا ہے، اس سے پہلے کہ گلائیڈ ٹائپنگ اسے لے لے</string>
     <string name="typing_flick_reach_title">فلک ریچ</string>
     <string name="typing_forward_delete_swipe_subtitle">آگے موجود متن کو صاف کرنے کے لیے فارورڈ ڈیلیٹ کلید پر دائیں سوائپ کریں</string>
@@ -13572,7 +13564,7 @@
     <string name="typing_key_swipe_preset_punctuation_desc">پیریڈ کلید پر: بائیں طرف کوما، اوپر سوالیہ نشان، دائیں طرف ندائیہ نشان</string>
     <string name="typing_key_swipe_preset_subtitle">ایک ہی بار میں نمبر، علامتیں یا ایڈیٹنگ شارٹ کٹس</string>
     <string name="typing_key_swipe_preset_symbols">علامات</string>
-    <string name="typing_key_swipe_preset_symbols_desc">! @ # $ % ^ &amp; * ( ) اوپر اور بائیں جانب، اوپری قطار پر</string>
+    <string name="typing_key_swipe_preset_symbols_desc" formatted="false">! @ # $ % ^ &amp; * ( ) اوپر اور بائیں جانب، اوپری قطار پر</string>
     <string name="typing_key_swipe_preset_title">ایک پیش سیٹ شامل کریں</string>
     <string name="typing_key_swipe_row_title">%1$s کلید</string>
     <string name="typing_key_swipes_info">کسی کلید کے ارد گرد آٹھ سمتوں میں سے کسی پر ایک حرف یا ایک عمل رکھیں، اور اس طرف کلید سے دور ایک مختصر سوائپ اسے ٹائپ یا چلائے گا۔ سوائپس کلید سے تعلق رکھتے ہیں، نہ کہ لے آؤٹ سے، لہذا جو 1 آپ Q کے اوپر اور دائیں طرف رکھتے ہیں، وہ QWERTY، AZERTY اور Q والے ہر دوسرے لے آؤٹ پر وہاں موجود ہوتا ہے۔ جہاں کسی لے آؤٹ میں پہلے سے ہی اس سمت میں سوائپ موجود ہو، لے آؤٹ کا اپنا سوائپ برقرار رہتا ہے۔ ہر کلید اپنے سوائپس کو اپنے چہرے پر چھوٹا دکھاتی ہے، اور گلائیڈ ٹائپنگ اب بھی کام کرتی ہے: ایک سوائپ جو مڑتا ہے، یا دوسرے حرف میں داخل ہو جاتا ہے، ایک لفظ کو گلائیڈ کرتا ہے۔ سوائپس والی کلید اپنے اشارے اور منتخب کرنے کے لیے سلائیڈ کے لیے نیچے والے سوائپ کو چھوڑ دیتی ہے۔ صرف حروف کا صفحہ ہی انہیں حاصل کرتا ہے۔</string>
@@ -13650,12 +13642,12 @@
     <string name="typing_letter_swipe_select_key_label">کسی کلید پر سلائیڈ کریں</string>
     <string name="typing_letter_swipe_type_words_desc">کیز پر سوائپ ایک لفظ بناتا ہے</string>
     <string name="typing_letter_swipe_type_words_label">الفاظ ٹائپ کریں</string>
-    <string name="typing_lm_strength_info">جب آپ کوئی لفظ ٹائپ کرتے ہیں، تو کنٹیکسٹ ماڈل اب تک کا جملہ پڑھتا ہے اور ان امیدواروں کو سامنے لاتا ہے جو اس پر پورا اترتے ہیں، لہٰذا \"want to\" کے بعد \"by\" کی جگہ \"buy\" لے لیتا ہے۔ یہ طے کرتا ہے کہ یہ کسی لفظ کو کتنا اوپر یا نیچے لے جا سکتا ہے۔ 100% طے شدہ ہے، جو ہزاروں ٹائپ کیے گئے جملوں پر ماپا جاتا ہے۔ کم فیصد کلز اور لغت پر زیادہ بھروسہ کرتا ہے، اور 0% ماڈل کو درجہ بندی سے دور رکھتا ہے جبکہ یہ اب بھی اگلے لفظ کی پیشگوئی کرتا ہے۔ زیادہ فیصد ماڈل کو اس بات کو زیادہ کثرت سے مسترد کرنے دیتا ہے جو کیز نے ہجے کیے ہیں، جو لاپرواہ ٹائپنگ میں مدد کر سکتا ہے اور ایسا لفظ بھی چن سکتا ہے جس کا آپ کا مطلب نہیں تھا۔</string>
+    <string name="typing_lm_strength_info" formatted="false">جب آپ کوئی لفظ ٹائپ کرتے ہیں، تو کنٹیکسٹ ماڈل اب تک کا جملہ پڑھتا ہے اور ان امیدواروں کو سامنے لاتا ہے جو اس پر پورا اترتے ہیں، لہٰذا \"want to\" کے بعد \"by\" کی جگہ \"buy\" لے لیتا ہے۔ یہ طے کرتا ہے کہ یہ کسی لفظ کو کتنا اوپر یا نیچے لے جا سکتا ہے۔ 100% طے شدہ ہے، جو ہزاروں ٹائپ کیے گئے جملوں پر ماپا جاتا ہے۔ کم فیصد کلز اور لغت پر زیادہ بھروسہ کرتا ہے، اور 0% ماڈل کو درجہ بندی سے دور رکھتا ہے جبکہ یہ اب بھی اگلے لفظ کی پیشگوئی کرتا ہے۔ زیادہ فیصد ماڈل کو اس بات کو زیادہ کثرت سے مسترد کرنے دیتا ہے جو کیز نے ہجے کیے ہیں، جو لاپرواہ ٹائپنگ میں مدد کر سکتا ہے اور ایسا لفظ بھی چن سکتا ہے جس کا آپ کا مطلب نہیں تھا۔</string>
     <string name="typing_lm_strength_subtitle">اس بات کا تعین کہ کانٹیکسٹ ماڈل آپ کے ٹائپ کردہ الفاظ کو کتنا آگے بڑھاتا ہے</string>
     <string name="typing_lm_strength_title">زبان کے ماڈل کی طاقت</string>
     <string name="typing_magnifier_follows_subtitle">میگنیفائر کو کرسر پر رکھیں۔ آف کرنے پر، یہ کی بورڈ کے اوپر رہتا ہے</string>
     <string name="typing_magnifier_follows_title">متن کی پیروی کریں</string>
-    <string name="typing_mistype_tolerance_info">ہر ٹیپ کو اس کے مطابق پڑھا جاتا ہے جہاں وہ اترا، نہ صرف اس کلید کے مطابق جسے اس نے ہٹ کیا، لہذا کلید کے کنارے کے قریب ٹیپ کو اب بھی اس کے ساتھ والی کلید کے طور پر پڑھا جا سکتا ہے۔ یہ سیٹ کرتا ہے کہ وہ ریڈنگ کتنی فراخ دلانہ ہے۔ 100% سے اوپر، ایک پڑوسی کلید کے اندر ایک ٹیپ اب بھی ایک ممکنہ غلطی ہے، جو تیز یا ہیکٹک ٹائپنگ اور بڑی انگلیوں کے لیے موزوں ہے۔ 100% سے نیچے، جس کلید کو آپ نے ہٹ کیا اس پر زیادہ بھروسہ کیا جاتا ہے، جو محتاط ٹائپنگ کے لیے موزوں ہے۔ یہ تبدیل کرتا ہے کہ پٹی کون سے الفاظ پیش کرتی ہے اور آٹو کریکٹ کیا منتخب کرتا ہے۔ ڈیفالٹ 100% ہے۔</string>
+    <string name="typing_mistype_tolerance_info" formatted="false">ہر ٹیپ کو اس کے مطابق پڑھا جاتا ہے جہاں وہ اترا، نہ صرف اس کلید کے مطابق جسے اس نے ہٹ کیا، لہذا کلید کے کنارے کے قریب ٹیپ کو اب بھی اس کے ساتھ والی کلید کے طور پر پڑھا جا سکتا ہے۔ یہ سیٹ کرتا ہے کہ وہ ریڈنگ کتنی فراخ دلانہ ہے۔ 100% سے اوپر، ایک پڑوسی کلید کے اندر ایک ٹیپ اب بھی ایک ممکنہ غلطی ہے، جو تیز یا ہیکٹک ٹائپنگ اور بڑی انگلیوں کے لیے موزوں ہے۔ 100% سے نیچے، جس کلید کو آپ نے ہٹ کیا اس پر زیادہ بھروسہ کیا جاتا ہے، جو محتاط ٹائپنگ کے لیے موزوں ہے۔ یہ تبدیل کرتا ہے کہ پٹی کون سے الفاظ پیش کرتی ہے اور آٹو کریکٹ کیا منتخب کرتا ہے۔ ڈیفالٹ 100% ہے۔</string>
     <string name="typing_mistype_tolerance_subtitle">ایک نل قریبی کلید میں کتنی دور تک جا سکتا ہے اور پھر بھی اسے غلطی کے طور پر شمار کیا جا سکتا ہے</string>
     <string name="typing_mistype_tolerance_title">ٹائپنگ کی غلطی کی گنجائش</string>
     <string name="typing_modifier_drag_info">Shift سے کسی حرف پر گھسیٹ کر چھوڑیں، اور یہ بڑا حرف ٹائپ کرتا ہے۔ Ctrl، Alt یا Meta سے کسی کلید پر، یہ وہ شارٹ کٹ بھیجتا ہے، جیسے Ctrl+C۔ اگر یہ گھسیٹنا آپ کے اپنے اشاروں میں حائل ہوں تو اسے بند کر دیں۔ Shift کو ٹیپ کرنا، کیپس لاک کے لیے اسے ڈبل ٹیپ کرنا، اور کسی دوسری انگلی سے بڑے حروف ٹائپ کرنے کے لیے اسے دبائے رکھنا سب کام کرتے رہتے ہیں۔</string>
@@ -13679,7 +13671,6 @@
     <string name="typing_next_word_amount_title">کتنے اگلے الفاظ</string>
     <string name="typing_next_words_info">آپ کے لفظ مکمل کرنے کے بعد، پٹی آپ کے اپنے فقروں، آپ کے رابطوں، سیاق و سباق کے ماڈل اور زبان کے لیے ڈاؤن لوڈ کردہ کسی بھی لفظ کے جوڑے سے اگلے لفظ کا اندازہ لگاتی ہے۔ آف کرنے سے پٹی اس وقت تک خالی رہتی ہے جب تک آپ کوئی حرف ٹائپ نہیں کرتے۔ الفاظ اور وقفے بھی ان الفاظ کے ساتھ وقفے کے نشانات رکھتے ہیں، یہاں تک کہ وقفے کی تجاویز بند ہونے کے باوجود بھی، لہذا مکمل لفظ کے بعد کوما یا فل اسٹاپ صرف ایک پریس کی دوری پر ہوتا ہے۔</string>
     <string name="typing_next_words_off">بند</string>
-    <string name="typing_next_words_off_desc">ٵـ ٵـ ٵـ</string>
     <string name="typing_next_words_punct">الفاظ اور رموزِ اوقاف</string>
     <string name="typing_next_words_punct_desc">ممکنہ اگلے الفاظ، ان کے ساتھ والے علاماتِ وقف کے ساتھ</string>
     <string name="typing_next_words_subtitle">اسپیس کے بعد، اس سے پہلے کہ آپ اگلا لفظ ٹائپ کریں، پٹی کیا پیش کرتی ہے</string>
@@ -14670,7 +14661,6 @@
     <string name="voice_strip_language_subtitle">بار کو چھوڑے بغیر وائس ٹائپنگ کی زبان منتخب کریں</string>
     <string name="voice_strip_language_title">کمپیکٹ بار پر زبان کا بٹن</string>
     <string name="voice_suppress_symbols_info">کچھ پہچاننے والے اپنے علامتیں لکھتے ہیں: @ کے ساتھ ای میل ایڈریس، $ کے ساتھ قیمت، \"پچاس فیصد\" کے لیے 50%، یا ایموجی۔ اس کے آن ہونے کے ساتھ، کی بورڈ ہر فقرے سے ان کو نکال دیتا ہے اور الفاظ، ہندسوں اور عام پنکچوئیشن جیسے فل اسٹاپ، کوما، سوالیہ نشان، اقتباسات اور بریکٹس کو برقرار رکھتا ہے۔ بولے گئے پنکچوئیشن کے ساتھ نام سے آپ جو علامت کہتے ہیں، جیسے \"ایٹ سائن\" یا \"ڈالر سائن\"، اب بھی اندر جاتی ہے۔ پہلے سے بند ہے۔</string>
-    <string name="voice_suppress_symbols_subtitle">ٵـ ٵـ ٵـ</string>
     <string name="voice_suppress_symbols_title">علامات کو چھپائیں</string>
     <string name="voice_system_info">شناخت آپ کے آلے کے اسپیچ ریکوگنائزر کا استعمال کرتی ہے۔ اینڈرائیڈ 12 اور بعد کے ورژنز پر، جب لینگویج ماڈل انسٹال ہوتا ہے تو یہ آپ کے آلے پر چلتا ہے۔ اگر ایسا نہیں ہے، تو آپ کے بولنے کے دوران آڈیو ریکوگنائزر سروس تک جاتی ہے۔ واکی ٹاکی اسٹائل میں بولنے کے لیے مائکروفون کو دبا کر رکھیں۔ چھوڑنے پر یہ رک جاتا ہے۔</string>
     <string name="voice_system_input_info">اینڈرائیڈ کی وائس ان پٹ ایپس میں WM کی بورڈ کی فہرستیں دیتا ہے، تاکہ براؤزر کے سرچ باکس میں مائیکروفون، نوٹس ایپ یا لانچر کی بورڈ کھلے بغیر اس سکرین پر سیٹ اپ انجنوں کا استعمال کر سکے۔ ہر زبان کا اپنا انجن استعمال ہوتا ہے، جیسا کہ یہاں ہوتا ہے۔ اسے آن کرنے سے فون کا وائس ان پٹ تبدیل نہیں ہوتا: نیچے دی گئی قطار کے تحت WM کی بورڈ کا انتخاب کریں۔ فون کے ریکگنائزر کو انجن کے طور پر استعمال کرتے ہوئے، درخواستیں اس پر جاری رہتی ہیں۔ اسے بند کریں اور WM کی بورڈ فہرست چھوڑ دیتا ہے۔</string>

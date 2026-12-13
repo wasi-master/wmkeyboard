@@ -207,7 +207,7 @@
         <item quantity="one">Aplikacija je uklonila %1$d okidač koji tipkovnica ne može pratiti. Njegov isječak ostaje na popisu.</item>
         <item quantity="other">Aplikacija je uklonila %1$d okidača koje tipkovnica ne može pratiti. Njihovi isječci ostaju na popisu.</item>
     </plurals>
-    <string name="core_content_snippet_text_bad_header">Počinje s ===, ali nije cijeli redak okidača ===. Da biste započeli redak teksta s ===, umjesto toga napišite \===</string>
+    <string name="core_content_snippet_text_bad_header">Počinje s ===, ali nije cijeli redak okidača ===. Da biste započeli redak teksta s ===, umjesto toga napišite \\===</string>
     <string name="core_content_snippet_text_bad_pattern">Predložak se ne može koristiti: %1$s</string>
     <string name="core_content_snippet_text_bad_value">%1$s ne može biti %2$s</string>
     <string name="core_content_snippet_text_before_header">Tekst prije prvog redka === okidač ===. Započnite blok s jednim ili započnite redak s #</string>
@@ -220,7 +220,7 @@
     <string name="core_content_snippet_text_skipped_line">Preskočen isječak u retku %1$d, koji sadrži pogrešku</string>
     <string name="core_content_snippet_text_unknown_link">\@link navodi %1$s, a nijedan isječak ovdje nema taj okidač</string>
     <string name="core_content_snippet_text_unknown_picture">\@picture navodi %1$s, što nijedan isječak ne koristi. Dodajte slike u uređivaču samog isječka</string>
-    <string name="core_content_snippet_text_unknown_setting">Tipkovnica ne poznaje postavku %1$s. Kako bi tekst isječka započeo s @, upišite \@</string>
+    <string name="core_content_snippet_text_unknown_setting">Tipkovnica ne poznaje postavku %1$s. Kako bi tekst isječka započeo s @, upišite \\@</string>
     <string name="core_content_snippet_var_app_info">Naziv aplikacije u kojoj tipkate</string>
     <string name="core_content_snippet_var_battery_info">Napunjenost baterije, na primjer 85%</string>
     <string name="core_content_snippet_var_clip_info">Najnoviji unos u međuspremniku</string>

@@ -207,7 +207,7 @@
         <item quantity="one">Aplicația a eliminat %1$d declanșator pe care tastatura nu îl poate monitoriza. Fragmentul său rămâne în listă.</item>
         <item quantity="other">Aplicația a eliminat %1$d declanșatoare pe care tastatura nu le poate monitoriza. Fragmentele lor rămân în listă.</item>
     </plurals>
-    <string name="core_content_snippet_text_bad_header">Începe cu === dar nu este o linie de declanșare === întreagă ===. Pentru a începe o linie de text cu ===, scrieți \=== în schimb</string>
+    <string name="core_content_snippet_text_bad_header">Începe cu === dar nu este o linie de declanșare === întreagă ===. Pentru a începe o linie de text cu ===, scrieți \\=== în schimb</string>
     <string name="core_content_snippet_text_bad_pattern">Modelul nu poate fi utilizat: %1$s</string>
     <string name="core_content_snippet_text_bad_value">%1$s nu poate fi %2$s</string>
     <string name="core_content_snippet_text_before_header">Text ánainte de prima linie declanțatoare ===. Începeți un bloc cu una sau începeți linia cu #</string>
@@ -220,7 +220,7 @@
     <string name="core_content_snippet_text_skipped_line">S-a omis fragmentul de la linia %1$d, care conține o eroare</string>
     <string name="core_content_snippet_text_unknown_link">\@link denumește %1$s, și niciun fragment de aici nu are acest declanșator</string>
     <string name="core_content_snippet_text_unknown_picture">\@picture numește %1$s, pe care niciun fragment nu îl folosește. Adăugați imagini în propriul editor al fragmentului</string>
-    <string name="core_content_snippet_text_unknown_setting">Tastatura nu cunoaște setarea %1$s. Pentru a începe textul unui fragment cu @, scrieți \@ în schimb</string>
+    <string name="core_content_snippet_text_unknown_setting">Tastatura nu cunoaște setarea %1$s. Pentru a începe textul unui fragment cu @, scrieți \\@ în schimb</string>
     <string name="core_content_snippet_var_app_info">Numele aplicației în care scrii</string>
     <string name="core_content_snippet_var_battery_info">Încărcarea bateriei, de exemplu 85%</string>
     <string name="core_content_snippet_var_clip_info">Cea mai recentă intrare din clipboard</string>

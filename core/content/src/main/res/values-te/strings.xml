@@ -207,7 +207,7 @@
         <item quantity="one">కీబోర్డ్ పర్యవేక్షించలేని %1$d ట్రిగ్గర్‌ను యాప్ తొలగించింది. దాని స్నిప్పెట్ జాబితాలోనే ఉంటుంది.</item>
         <item quantity="other">కీబోర్డ్ పర్యవేక్షించలేని %1$d ట్రిగ్గర్‌లను యాప్ తొలగించింది. వాటి స్నిప్పెట్‌లు జాబితాలోనే ఉంటాయి.</item>
     </plurals>
-    <string name="core_content_snippet_text_bad_header">=== తో ప్రారంభమవుతుంది కానీ పూర్తి === ట్రిగ్గర్ === లైన్ కాదు. === తో పాఠ్య వరుసను ప్రారంభించడానికి, బదులుగా \=== అని వ్రాయండి</string>
+    <string name="core_content_snippet_text_bad_header">=== తో ప్రారంభమవుతుంది కానీ పూర్తి === ట్రిగ్గర్ === లైన్ కాదు. === తో పాఠ్య వరుసను ప్రారంభించడానికి, బదులుగా \\=== అని వ్రాయండి</string>
     <string name="core_content_snippet_text_bad_pattern">ఈ నమూనాను ఉపయోగించలేము: %1$s</string>
     <string name="core_content_snippet_text_bad_value">%1$s %2$sగా ఉండలేదు</string>
     <string name="core_content_snippet_text_before_header">మొదటి === ట్రిగ్గర్ === పంక్తికి ముందు టెక్స్ట్. ఒకదానితో బ్లాక్‌ను ప్రారంభించండి లేదా #తో పంక్తిని ప్రారంభించండి</string>
@@ -220,7 +220,7 @@
     <string name="core_content_snippet_text_skipped_line">తప్పు ఉన్న %1$dవ పంక్తిలోని స్నిప్పెట్ దాటవేయబడింది</string>
     <string name="core_content_snippet_text_unknown_link">\@link %1$s అని పేరు పెట్టింది, మరియు ఇక్కడ ఏ స్నిప్పెట్‌కు ఆ ట్రిగ్గర్ లేదు</string>
     <string name="core_content_snippet_text_unknown_picture">\@picture పేరు %1$s, దీన్ని ఏ స్నిప్పెట్ ఉపయోగించదు. స్నిప్పెట్ స్వంత ఎడిటర్‌లో చిత్రాలను జోడించండి</string>
-    <string name="core_content_snippet_text_unknown_setting">కీబోర్డ్‌కు %1$s సెట్టింగ్ తెలుసుకోలేదు. స్నిప్పెట్ టెక్స్ట్‌ను @ తో ప్రారంభించడానికి, బదులుగా \@ అని వ్రాయండి</string>
+    <string name="core_content_snippet_text_unknown_setting">కీబోర్డ్‌కు %1$s సెట్టింగ్ తెలుసుకోలేదు. స్నిప్పెట్ టెక్స్ట్‌ను @ తో ప్రారంభించడానికి, బదులుగా \\@ అని వ్రాయండి</string>
     <string name="core_content_snippet_var_app_info">మీరు టైప్ చేస్తున్న యాప్ పేరు</string>
     <string name="core_content_snippet_var_battery_info">బ్యాటరీ ఛార్జ్, ఉదాహరణకు 85%</string>
     <string name="core_content_snippet_var_clip_info">అత్యంత కొత్త క్లిప్‌బోర్డ్ ఎంట్రీ</string>

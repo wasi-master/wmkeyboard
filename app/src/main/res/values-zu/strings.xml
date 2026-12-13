@@ -1005,7 +1005,7 @@
     <string name="backup_blacklist_language_label">Vimba ku</string>
     <string name="backup_blacklist_language_word_subtitle">Ku-%1$s kuphela</string>
     <string name="backup_blacklist_no_matches">Ayikho igama elivinjiwe elihambisana no \"%1$s\".</string>
-    <string name="backup_blacklist_pattern_backreference_error">Izikhombo ezingemuva ezinjengezinhlobo ze-\1 azivunyelwe.</string>
+    <string name="backup_blacklist_pattern_backreference_error">Izikhombo ezingemuva ezinjengezinhlobo ze-\\1 azivunyelwe.</string>
     <string name="backup_blacklist_pattern_body">Ifihla wonke amagama afana nomklamo kusuka ekuqaleni kuze kube sekugcineni, inganaki ukuthi izinhlamvu zinkulu noma zincane. /lo+l/ ifihla i-lol ne-loooool kodwa hhayi i-lolly.</string>
     <string name="backup_blacklist_pattern_empty_error">Bhala iphethini phakathi kwamadigili.</string>
     <string name="backup_blacklist_pattern_everything_error">Lesi sikhombisi sizofihla wonke amagama.</string>
@@ -1525,7 +1525,7 @@
     <string name="backup_smb_encrypt_title">Bethela ukuxhumana</string>
     <string name="backup_smb_host_hint">Igama noma ikheli le-IP, isibonelo 192.168.1.20</string>
     <string name="backup_smb_path_hint">Ifolda ekwabelanweni. Shiya le ndawo ingenalutho ukuze usebenzise phezulu kwesabelo. Uhlelo lokusebenza luzodala ifolda uma ingekho lapho.</string>
-    <string name="backup_smb_share_hint">Igama lesabelo kuphela. Ukuze uthole i-\nasbackups, thayipha i-backups.</string>
+    <string name="backup_smb_share_hint">Igama lesabelo kuphela. Ukuze uthole i-\\\\nas\\backups, thayipha i-backups.</string>
     <string name="backup_smb_share_label">Yabelana</string>
     <string name="backup_sync_contents_title">Okivumelaniswayo</string>
     <plurals name="backup_sync_done_changes">
@@ -1732,7 +1732,7 @@
     <string name="clipboard_key_row_subtitle">Ulayini wezikhiye ngezansi kwepaneli yebhodi lokunamathisela</string>
     <string name="clipboard_key_row_title">ABC, okhiye besikhala nokufaka</string>
     <string name="clipboard_limits_group">Imikhawulo</string>
-    <string name="clipboard_line_spacing_info">Ku-100% imigqa ye-clip ihlala iseduze ngangokunokwenzeka ifonti. Yiphakamise ukuze uyisabalalise. Okuzenzakalelayo ngu-130%.</string>
+    <string name="clipboard_line_spacing_info" formatted="false">Ku-100% imigqa ye-clip ihlala iseduze ngangokunokwenzeka ifonti. Yiphakamise ukuze uyisabalalise. Okuzenzakalelayo ngu-130%.</string>
     <string name="clipboard_line_spacing_subtitle">Isikhala phakathi kwemigqa yombhalo we-clip</string>
     <string name="clipboard_line_spacing_title">Isikhala phakathi kwemigqa</string>
     <string name="clipboard_line_spacing_value">%1$d%%</string>
@@ -1806,8 +1806,8 @@
     <string name="clipboard_search_notes_info">Ngalesi silungiselelo sivuliwe, ukusesha kwekliphibhodi nakho kubheka ngaphakathi kwamanothi akho futhi kubhale izigaba ezihambisanayo ngaphezulu kwama-kliphu akutholayo. Thinta indima ukuze uyithayiphe, noma cindezela bese ubamba ukuze uvule inothi layo. Izinkinshi zemithetho ejwayelekile kanye nesihlungi samathegi zisebenza nasemanothini: inothi eline-tag ethi Izicaphuno livela ngaphansi kwethegi y Izicaphuno njengekliphu nayo. Izihlungi zamaXhumano, Izithombe, Amafayela, Okuphenywe, Okungaphenywe kanye Nezimpinda zishiya amanothi ngaphandle. Amanothi akhiyiwe awakaze asehwe. Lesi silungiselelo sivuliwe ngokuzenzakalelayo.</string>
     <string name="clipboard_search_notes_subtitle">Bhala izingcezu ezivela kumanothi akho ezihambisana nosesho, ngenhla kwama-clip</string>
     <string name="clipboard_search_notes_title">Sesha amanothi nawo</string>
-    <string name="clipboard_search_regex_info">Ngalolu lungiselelo oluvuliwe, lokho okuthayiphayo ekusesheni kwebhodi lokunamathisela kuyisisho esijwayelekile esikhundleni sombhalo ocacile. ^https ithola iziqeshana eziqala ngekheli lewebhu, \d{6} ithola izinombolo eziyisithupha zilandelana, futhi invoice|receipt ithola noma yiliphi igama. Ukusetshenziswa kwezinhlamvu ezinkulu akubalulekile. Iphethini engakaqedwa, njengobakaki ovulekile, isesha njengombhalo ocacile ize iqedwe, ngakho uhlu alupheli ngenkathi uthayipha. Lolu lungiselelo luvaliwe ngokuzenzakalelayo.</string>
-    <string name="clipboard_search_regex_subtitle">Funda usesho njengephethini, njenge-^https noma \d{6}</string>
+    <string name="clipboard_search_regex_info">Ngalolu lungiselelo oluvuliwe, lokho okuthayiphayo ekusesheni kwebhodi lokunamathisela kuyisisho esijwayelekile esikhundleni sombhalo ocacile. ^https ithola iziqeshana eziqala ngekheli lewebhu, \\d{6} ithola izinombolo eziyisithupha zilandelana, futhi invoice|receipt ithola noma yiliphi igama. Ukusetshenziswa kwezinhlamvu ezinkulu akubalulekile. Iphethini engakaqedwa, njengobakaki ovulekile, isesha njengombhalo ocacile ize iqedwe, ngakho uhlu alupheli ngenkathi uthayipha. Lolu lungiselelo luvaliwe ngokuzenzakalelayo.</string>
+    <string name="clipboard_search_regex_subtitle">Funda usesho njengephethini, njenge-^https noma \\d{6}</string>
     <string name="clipboard_search_regex_title">Izinkulumo ezijwayelekile (Regular expressions)</string>
     <string name="clipboard_search_subtitle">Bonisa ibha yokusesha phezulu kuphaneli yebhodi lokunamathisela. Ihlunga umlando njengoba uthayipha</string>
     <string name="clipboard_search_title">Ibha yokusesha</string>
@@ -2069,7 +2069,7 @@
     <string name="community_publish_updates_hint">I-id ye-%1$s oyishicilele ngaphambilini, ukuze uthumele inguqulo entsha yayo</string>
     <string name="community_publish_updates_label">Kuthatha indawo yakho yangaphambilini (uyazikhethela)</string>
     <string name="copy_rules_add_action">Engeza umthetho</string>
-    <string name="copy_rules_add_body">Iphethini iyisisho esivamile, futhi ukukhulu noma ukuncane kwezinhlamvu akubalulekile. I-https?://(www\.)? isusa ingaphambili kwayo yonke ikheli lewebhu. Okufakwayo kungaqamba iqembu lephethini, njengo-$1.</string>
+    <string name="copy_rules_add_body">Iphethini iyisisho esivamile, futhi ukukhulu noma ukuncane kwezinhlamvu akubalulekile. I-https?://(www\\.)? isusa ingaphambili kwayo yonke ikheli lewebhu. Okufakwayo kungaqamba iqembu lephethini, njengo-$1.</string>
     <string name="copy_rules_add_title">Engeza umthetho</string>
     <string name="copy_rules_bad_pattern">Le patheni ayikabi isisho esivamile</string>
     <string name="copy_rules_delete_desc">Susa umthetho %1$s</string>
@@ -2398,9 +2398,9 @@
         <item quantity="other">Ngenisa iziqeshana ezingu-%1$d kusuka kuthebula?</item>
     </plurals>
     <string name="expander_deleted_snackbar">Kusulwe %1$s</string>
-    <string name="expander_escape_backslash_label">I-Backslash \</string>
+    <string name="expander_escape_backslash_label">I-Backslash \\</string>
     <string name="expander_escape_backtick_label">I-Backtick `</string>
-    <string name="expander_escape_info">Isethi yesiqeshana esisethwe ukuthi sandise ngokushesha ithatha indawo yesiqalisi sayo ngokushesha nje lapho uthayipha uhlamvu lokugcina. Thayipha lo mlingiswa ngaphambi nje kwesiqalisi futhi isiqalisi sihlala njengombhalo. Umlingiswa uqobo uyasuswa. Okuzenzakalelayo yi-backslash, ngakho-ke \btw inikeza i-btw. Khetha okuthi Valiwe uma usebenzisa lo mlingiswa phambi kwamagama.</string>
+    <string name="expander_escape_info">Isethi yesiqeshana esisethwe ukuthi sandise ngokushesha ithatha indawo yesiqalisi sayo ngokushesha nje lapho uthayipha uhlamvu lokugcina. Thayipha lo mlingiswa ngaphambi nje kwesiqalisi futhi isiqalisi sihlala njengombhalo. Umlingiswa uqobo uyasuswa. Okuzenzakalelayo yi-backslash, ngakho-ke \\btw inikeza i-btw. Khetha okuthi Valiwe uma usebenzisa lo mlingiswa phambi kwamagama.</string>
     <string name="expander_escape_off_label">Valiwe</string>
     <string name="expander_escape_subtitle">Thayipha phambi kwesishukumisi esinwebeka ngokushesha ukuze ugcine isishukumisi njengombhalo</string>
     <string name="expander_escape_title">Uhlamvu lokuphunyuka</string>
@@ -2975,7 +2975,6 @@
     <string name="fonts_tool_floating_desc">Khipha ikhibhodi ibe iphaneli ongayihambisa</string>
     <string name="fonts_tool_floating_title">Ikhibhodi entantayo</string>
     <string name="fonts_tool_gallery_desc">Izithombe namavidiyo akho ngaphakathi kwekhibhodi: ama-albhamu, okukhethiwe, isibukeli nomhleli, nokuthumela okunikeza uhlelo lokusebenza ikhophi kuphela</string>
-    <string name="fonts_tool_gif_desc">Sesha ama-GIF (Klipy, GIPHY) bese uwathumela kusuka kukhibhodi</string>
     <string name="fonts_tool_grammar_desc">Hlola umbhalo owubhalayo ngezinkinga zohlelo lolimi. U-Harper wenza lokhu ungaxhunyiwe ku-inthanethi</string>
     <string name="fonts_tool_grammar_title">Ukuhlola uhlelo lolimi</string>
     <string name="fonts_tool_handwriting_desc">Bhala amagama ngesandla ngomunwe noma nge-S Pen. Idivayisi yakho yenza ukubona</string>
@@ -4026,7 +4025,6 @@
         <item quantity="one">Uhlelo lokusebenza lungenise i-%1$s nesitikha esingu-%2$d.</item>
         <item quantity="other">Uhlelo lokusebenza lungenise i-%1$s nezitikha ezingu-%2$d.</item>
     </plurals>
-    <string name="import_stickers_empty_subtitle">Engeza izitikha ezivela ezithombeni zakho, noma cindezela ubambe isitikha se-Klipy noma se-GIPHY kukhibhodi</string>
     <string name="import_stickers_empty_title">Azikho izitika kuleli phakethe</string>
     <string name="import_stickers_move_selected">Hambisa izitika ezikhethiwe ziye kwelinye iphakethe</string>
     <plurals name="import_stickers_move_title">
@@ -4540,7 +4538,7 @@
     <string name="keypress_top_row_holds_none_desc">Azikho izinombolo, ngakho okhiye bavuleka ngama-accent abo</string>
     <string name="keypress_top_row_holds_subtitle">Okuthayiphwa uma ubambe u-q kuya ku-p</string>
     <string name="keypress_top_row_holds_symbols">Izimpawu</string>
-    <string name="keypress_top_row_holds_symbols_desc">! @ # $ % ^ &amp; * ( ) esikhundleni samadijithi</string>
+    <string name="keypress_top_row_holds_symbols_desc" formatted="false">! @ # $ % ^ &amp; * ( ) esikhundleni samadijithi</string>
     <string name="keypress_top_row_holds_title">Cindezela ubambe umugqa ongaphezulu</string>
     <string name="keypress_value_dp">%1$d dp</string>
     <string name="keypress_value_ms">%1$d ms</string>
@@ -4711,7 +4709,7 @@
     <string name="langemoji_emoji_insert_replace_desc">Thayipha usuku lokuzalwa, cindezela 🎂, bese 🎂 kuphela okusalayo</string>
     <string name="langemoji_emoji_insert_replace_label">Faka esikhundleni segama</string>
     <string name="langemoji_emoji_kaomoji_info">Lokhu kungeza ithebhu ye-Kaomoji kanye nethebhu yezithonjana ekupheleni kwamathebhu wephaneli ye-emoji. Ama-Kaomoji ubuso besitayela saseJapane, njenge (╯°□°）╯︵ ┻━┻. Izithonjana yilezo ze-ASCII zaseNtshonalanga, njenge :-D kanye ne &lt;3. Zombili izithebhu zizihlela ngokwemizwa. Uma ucindezela eyodwa, ikhibhodi iyayithayipha njengombhalo ovamile. Ayiyi emlandweni wakho we-emoji.</string>
-    <string name="langemoji_emoji_kaomoji_subtitle">Amathebhu amabili angeziwe: ¯\_(ツ)_/¯ kanye :-)</string>
+    <string name="langemoji_emoji_kaomoji_subtitle">Amathebhu amabili angeziwe: ¯\\_(ツ)_/¯ kanye :-)</string>
     <string name="langemoji_emoji_kaomoji_title">Ama-Kaomoji nezithonjana</string>
     <string name="langemoji_emoji_keywords_subtitle">Landa noma ngenisa amagama angukhiye ukuze useshe ama-emoji ngolunye ulimi</string>
     <string name="langemoji_emoji_keywords_title">Amagama angukhiye we-Emoji</string>
@@ -5661,7 +5659,7 @@
     <string name="layout_editor_action_switch_ime_title">Shintshela kukhibhodi ethile</string>
     <string name="layout_editor_action_switch_layout_detail">Ishintshela kusakhiwo esilandelayo osivulile</string>
     <string name="layout_editor_action_switch_layout_title">Shintsha isakhiwo</string>
-    <string name="layout_editor_action_symbols_detail">Ishintsha phakathi kwamakhasi ?123 kanye ne-=\&lt;</string>
+    <string name="layout_editor_action_symbols_detail">Ishintsha phakathi kwamakhasi ?123 kanye ne-=\\&lt;</string>
     <string name="layout_editor_action_symbols_title">Ikhasi lezimpawu</string>
     <string name="layout_editor_action_tab_detail">Ithumela ukucindezela kwenkinobho yangempela ye-Tab</string>
     <string name="layout_editor_action_tab_title">Ithebhu</string>
@@ -5737,7 +5735,6 @@
     <string name="layout_editor_composer_inherit_desc">Ulimi olungaphezulu lunquma indlela</string>
     <string name="layout_editor_composer_jyutping">I-Jyutping (粵拼)</string>
     <string name="layout_editor_composer_jyutping_desc">Thayipha imisindo yesiCantonese ngezinhlamvu zesiRoma</string>
-    <string name="layout_editor_composer_khipro">Khipro (ক্ষিপ্র)</string>
     <string name="layout_editor_composer_khipro_dark">I-Khipro Dark</string>
     <string name="layout_editor_composer_khipro_dark_desc">I-Khipro, kodwa izinhlamvu zihlangana kuphela uma ucindezela / ngemva kwazo</string>
     <string name="layout_editor_composer_khipro_desc">Thayipha isi-Bangla ngezinhlamvu ezincane, nge-f kanye ne-/ njengezilungisi</string>
@@ -6154,7 +6151,6 @@
     <string name="layout_editor_width_increase_desc">Yenza inkinobho ibe banzi</string>
     <string name="layout_editor_width_percent_label">Isabelo somugqa</string>
     <string name="layout_editor_your_layouts_title">Izakhiwo zakho</string>
-    <string name="layout_extend_edge_keys_info">Ezinye imigqa imifushane kune-khibhodi, isibonelo umugqa ka-A kuya ku-L we-QWERTY. Zinesikhala esingenalutho emaphethelweni angakwesobunxele nangakwesokudla. Ngalolu hlelo oluvuliwe, ukuthepha kuleso sikhala kuthayipha inkinobho esekupheleni kwalowo mugqa, ngakho ukuthepha kwesobunxele sika-A kuthayipha u-A. Izinkinobho azishintshi usayizi noma indawo. Indawo kuphela ongayithepha iba nkulu. Lolu hlelo luvuliwe ngokuzenzakalelayo.</string>
     <string name="layout_extend_edge_keys_subtitle">Ukuthepha esikhaleni esingenalutho ekupheleni komugqa omfushane kuthayipha ukhiye oseduze</string>
     <string name="layout_extend_edge_keys_title">Nweba okhiye bomphetho ezikhaleni</string>
     <string name="layout_floating_handle_bottom_label">Ngaphansi kokhiye</string>
@@ -6244,10 +6240,10 @@
     <string name="layout_number_row_in_symbols_subtitle">Gcina umugqa wezinombolo kusendlalelo sezimpawu ?123 futhi</string>
     <string name="layout_number_row_in_symbols_title">Umugqa wezinombolo ezimpawini</string>
     <string name="layout_number_row_info">Ikhibhodi yengeza umugqa wezinombolo kusuka ku-1 kuye ku-0 ngaphezu kokhiye bezinhlamvu, ukuze ungacindezeli ubambe idijithi. Izinombolo ezikucindezelweni nokubamba komugqa wezinhlamvu ophezulu azitholakali ngenkathi lokhu kuvuliwe. Ikhibhodi iba umugqa owodwa mude.</string>
-    <string name="layout_number_row_on_keypad_info">Inombolo, ifoni, usuku noma inkambu yesikhathi ithola ikhiphedi, esivele iholwa yidijithi, ngakho umugqa wezinombolo uphatha izimpawu esikhundleni salokho: + * # , ; ( ) - / . enkambini yefoni, kanye + - * / = ( ) % : . kwezinye. Lokhu kuyisimo esizenzakalelayo. Yicime ukuze uthayiphe kukhiphedi engenalutho, umugqa owodwa mfushane. Umugqa wedijithi phezu kwezinhlamvu awuthinteki.</string>
+    <string name="layout_number_row_on_keypad_info" formatted="false">Inombolo, ifoni, usuku noma inkambu yesikhathi ithola ikhiphedi, esivele iholwa yidijithi, ngakho umugqa wezinombolo uphatha izimpawu esikhundleni salokho: + * # , ; ( ) - / . enkambini yefoni, kanye + - * / = ( ) % : . kwezinye. Lokhu kuyisimo esizenzakalelayo. Yicime ukuze uthayiphe kukhiphedi engenalutho, umugqa owodwa mfushane. Umugqa wedijithi phezu kwezinhlamvu awuthinteki.</string>
     <string name="layout_number_row_on_keypad_subtitle">Gcina umugqa ongaphezu kwekhiphedi ezinkambini zezinombolo nezingcingo</string>
     <string name="layout_number_row_on_keypad_title">Umugqa wezimpawu kumaphedi ezinombolo</string>
-    <string name="layout_number_row_shift_symbols_info">Ngenkathi ubambe ushift kusakhiwo sezinhlamvu, umugqa wezinombolo ubonisa umugqa ogcwele wesendlalelo sezimpawu (= \ &lt; &gt; [ ] { } | ~) esikhundleni samadijithi. Ufinyelela lezo zimpawu ngoshift owodwa, futhi awushintsheli kusendlalelo sezimpawu. Kusendlalelo sesibili sezimpawu, umugqa wezinombolo usuvele ubonisa izimpawu eziningi zomcibisholo neziqhathaniso.</string>
+    <string name="layout_number_row_shift_symbols_info">Ngenkathi ubambe ushift kusakhiwo sezinhlamvu, umugqa wezinombolo ubonisa umugqa ogcwele wesendlalelo sezimpawu (= \\ &lt; &gt; [ ] { } | ~) esikhundleni samadijithi. Ufinyelela lezo zimpawu ngoshift owodwa, futhi awushintsheli kusendlalelo sezimpawu. Kusendlalelo sesibili sezimpawu, umugqa wezinombolo usuvele ubonisa izimpawu eziningi zomcibisholo neziqhathaniso.</string>
     <string name="layout_number_row_shift_symbols_subtitle">Cindezela ubambe u-shift ukuze ushintshe umugqa wezinombolo ube yizimpawu</string>
     <string name="layout_number_row_shift_symbols_title">Izimpawu kusishintshi</string>
     <string name="layout_number_row_subtitle">Bonisa umugqa wezinombolo ngaphezu kwezinhlamvu</string>
@@ -6470,7 +6466,7 @@
     <string name="lookup_settings_recordings_title">Ukubiza kwamagama okurekhodiwe</string>
     <string name="lookup_settings_selection_subtitle">Bheka imibukiso kumenyu yezinye izinhlelo zokusebenza zombhalo okhethiwe</string>
     <string name="lookup_settings_selection_title">Bheka kumenyu yokukhetha</string>
-    <string name="lookup_settings_site_custom_hint">Ikheli lalo elino-%s lapho igama liya khona, njenge-https://example.com/search?q=%s. Kuboniswe kumenyu ethi Vula ngegama layo.</string>
+    <string name="lookup_settings_site_custom_hint" formatted="false">Ikheli lalo elino-%s lapho igama liya khona, njenge-https://example.com/search?q=%s. Kuboniswe kumenyu ethi Vula ngegama layo.</string>
     <string name="lookup_settings_site_custom_title">Iwebhusayithi yakho siqu</string>
     <string name="lookup_settings_site_subtitle">Nikela ngo-%1$s kumenyu ethi Vula yesichazamazwi</string>
     <string name="lookup_settings_style_title">Ikhadi legama elithephiwe</string>
@@ -9102,7 +9098,6 @@
     <string name="search_kw_translate_models">ukuhumusha okungaxhunyiwe ku-inthanethi ukulanda imodeli susa isitoreji ml kit google</string>
     <string name="search_kw_translate_nllb">ukuhumusha okungaxhumekile ku-inthanethi ukulanda imodeli susa isitoreji nllb meta facebook ctranslate2 200 izilimi isiSwahili isi-Amharic isi-Yoruba okungewona okwezentengiso</string>
     <string name="search_kw_translate_only_downloaded">fihla imenyu yokukhetha imodeli engaxhunyiwe ku-inthanethi yesihlungi</string>
-    <string name="search_kw_translate_server">openai ehambisanayo ezibusingathayo ngokwakho ebusingathwe kwendawo llm ai imodeli ollama llama studio vllm localai chat completions</string>
     <string name="search_kw_typing">ukuhlola isipelingi, ukuqedela ngokuzenzakalelayo, umbhalo obikezelayo, ukuslayida, ukuthayipha ngokuslayida, ukuthinta, oxhumana nabo, hlehlisa</string>
     <string name="search_kw_typing_auto_capitalize">izinhlamvu ezinkulu ezizenzakalelayo</string>
     <string name="search_kw_typing_auto_close_brackets">ukuvala ngokuzenzakalelayo abakaki ababili abafanayo ukuvala okuphelele</string>
@@ -9698,7 +9693,6 @@
     <string name="speech_voices_missing_languages">Ayikho izwi elingaxhumekile ku-inthanethi le-%1$s. Izwi lefoni uqobo liyawafunda.</string>
     <string name="speech_voices_not_in_build">Lokhu kwakhiwe akunawo i-ONNX Runtime, ngakho-ke amazwi angaxhunyiwe ku-inthanethi awatholakali. Izwi le foni liyakufunda ngokuzwakalayo.</string>
     <string name="speech_voices_offline_build_info">Le nguqulo engaxhunyiwe ku-inthanethi ayikwazi ukulanda amazwi. Ukufunda ngokuzwakalayo kusebenzisa izwi lombhalo-kuya-enkulumweni lefoni esikhundleni salokho.</string>
-    <string name="spell_checker_name">WM Keyboard (Harper)</string>
     <string name="spell_module_title">Isihloli sokupela se-Hunspell</string>
     <string name="st_sign_in_no_client">Lokhu kwakhiwa akukuthwali ukungena ngemvume kwe-SmartThings; namathisela ithokheni yokufinyelela yomuntu siqu esikhundleni salokho.</string>
     <string name="st_sign_in_subtitle">Isiphequluli sakho sivula ukungena ngemvume kwe-Samsung. I-SmartThings inika ikhibhodi ukhiye ozivuselelayo cishe inyanga yonke uma ungasetshenziswa.</string>
@@ -13224,7 +13218,7 @@
     <string name="typing_flick_popup_info">Ngenkathi ubambe ukhiye onziqondiso zokuflick, i-popup phezu kokhiye ikhombisa uhlamvu oluphakathi nazo zonke izinhlamvu zalo zokuflick kugridi engu-3×3. Lowo umunwe wakho oqonde kuwo uyakhanya, ngakho ungabheka ngaphambi kokuba uphakamise. Cisha lokhu uma okhiye sebekhombisa izingalo zabo zokuflick futhi ungafuni i-popup emboza okhiye ababazungezile. Ivuliwe ngokuzenzakalelayo.</string>
     <string name="typing_flick_popup_subtitle">Ukubamba ukhiye we-flick kubonisa izinhlamvu zawo esiphambanweni, naleyo engaphansi komunwe wakho ikhanyisiwe</string>
     <string name="typing_flick_popup_title">I-flick popup</string>
-    <string name="typing_flick_reach_info">Uma ukuthayipha okushelelayo kuvuliwe, ukuswayipha okuqala kuhlamvu olunezinhlamvu zokuflick kuhlala kuyi-flick kuze kube yilapho kuhamba ibanga elithile ukusuka lapho umunwe wakho uhlale khona, okulinganiswa ngokumelene ne-diagonal yokhiye. Ngale kwalokho, ukuswayipha kuyigama elishelelayo. Ukuswayipha okujikayo, noma okufinyelela olunye uhlamvu ohlangothini lapho kungekho hlamvu lwe-flick olukhomba kulo, kuba yigama ngokushesha. Yehlisa ukufinyelela uma ukuswayipha okude okuvela kulezo zikhiye kuqala sekwephuzile; kukhulise uma i-flick ende iphenduka igama. Okuzenzakalelayo kungu-141%.</string>
+    <string name="typing_flick_reach_info" formatted="false">Uma ukuthayipha okushelelayo kuvuliwe, ukuswayipha okuqala kuhlamvu olunezinhlamvu zokuflick kuhlala kuyi-flick kuze kube yilapho kuhamba ibanga elithile ukusuka lapho umunwe wakho uhlale khona, okulinganiswa ngokumelene ne-diagonal yokhiye. Ngale kwalokho, ukuswayipha kuyigama elishelelayo. Ukuswayipha okujikayo, noma okufinyelela olunye uhlamvu ohlangothini lapho kungekho hlamvu lwe-flick olukhomba kulo, kuba yigama ngokushesha. Yehlisa ukufinyelela uma ukuswayipha okude okuvela kulezo zikhiye kuqala sekwephuzile; kukhulise uma i-flick ende iphenduka igama. Okuzenzakalelayo kungu-141%.</string>
     <string name="typing_flick_reach_subtitle">Ukuthi ukuswayipha okuvela kokhiye wokuflick kungahamba ibanga elingakanani futhi kusengaba ukuflick, ngaphambi kokuthi ukuthayipha ngokushelela kukuthathe</string>
     <string name="typing_flick_reach_title">Ukufinyelela kokuswayipha</string>
     <string name="typing_forward_delete_swipe_info">Cindezela ukhiye wokususa phambili bese uslayida uye kwesokudla. Isinyathelo ngasinye sokuslayida sisusa elinye igama, noma olunye uhlamvu, phambi kwekhesa. Kuyafana nokuslayida kokususa emuva okukhomba kolunye uhlangothi, futhi kulandela izilungiselelo ezintathu ezifanayo ngenhla: ukuthi isinyathelo esisodwa sisusa ini, ukuthi uyasibona yini kuqala, nokuthi uhudula kude kangakanani esinyathelweni esisodwa. Ukhiye wokususa phambili awukho kukhibhodi ejwayelekile. Wengeze emgqeni, noma okhiye ocindezela uwubambe, kumhleli wesakhiwo.</string>
@@ -13584,7 +13578,7 @@
     <string name="typing_key_swipe_preset_punctuation_desc">Esikhaleni sesikhathi: ukhefana kwesobunxele, uphawu lombuzo phezulu, uphawu lokumemeza kwesokudla</string>
     <string name="typing_key_swipe_preset_subtitle">Izinombolo, izimpawu noma izinqamuleli zokuhlela ngesikhathi esisodwa</string>
     <string name="typing_key_swipe_preset_symbols">Izimpawu</string>
-    <string name="typing_key_swipe_preset_symbols_desc">! @ # $ % ^ &amp; * ( ) phezulu nangakwesobunxele emugqeni ongaphezulu</string>
+    <string name="typing_key_swipe_preset_symbols_desc" formatted="false">! @ # $ % ^ &amp; * ( ) phezulu nangakwesobunxele emugqeni ongaphezulu</string>
     <string name="typing_key_swipe_preset_title">Engeza okusethiwe</string>
     <string name="typing_key_swipe_row_title">Ukhiye %1$s</string>
     <string name="typing_key_swipes_info">Beka uhlamvu noma isenzo kunoma yiziphi izinkomba eziyisishiyagalombili ezizungeze ukhiye, futhi ukuswayipha okufushane ngaleyo ndlela kude nokhiye kuyakuthayipha noma kukusebenzise. Ukuswayipha kungokhiye, hhayi kusakhiwo, ngakho-ke u-1 owubeka phezulu nangakwesokudla kuka-Q ukhona ku-QWERTY, AZERTY nakuso sonke esinye isakhiwo esino-Q. Lapho isakhiwo sesivele sinokuswayipha kuleyo ndlela, ukuswayipha kwesakhiwo uqobo kuyahlala. Ukhiye ngamunye udweba ukuswayipha kwawo kuncane ebusweni bawo, futhi ukuthayipha okushelelayo kusebenza: ukuswayipha okujikayo, noma okuqhubekela kwelinye uhlamvu, kushelela igama. Ukhiye onokuswayipha uyayeka ukuswayipha phansi ukuze uthole iseluleko sawo kanye nokuslayida ukuze ukhethe. Amakhasi ezinhlamvu kuphela awatholayo.</string>
@@ -13662,12 +13656,12 @@
     <string name="typing_letter_swipe_select_key_label">Slayida uye ekhiye</string>
     <string name="typing_letter_swipe_type_words_desc">Ukuswayipha phezu kokhiye kupela igama elilodwa</string>
     <string name="typing_letter_swipe_type_words_label">Thayipha amagama</string>
-    <string name="typing_lm_strength_info">Ngenkathi uthayipha igama, imodeli yokuqukethwe ifunda umusho kuze kube manje futhi ikhuphula amagama afanelekayo, ngakho \"by\" inikeza indlela \"buy\" emva \"want to\". Lokhu kubeka ukuthi ingakhuphula noma yehlise igama kangakanani. I-100% iyindinganiso, elinganiswe emishweni eyizinkulungwane ethayipiwe. Okuphansi kuthemba okhiye nezichazamazwi kakhulu, futhi u-0% ugcina imodeli ingaphandle kokuhlelwa kuyilapho isikefa igama elilandelayo. Okuphezulu kuvumela imodeli ukuthi ichithe lokho okhiye abakupela kaningi, okungasiza ngokuthayipha okungcolile futhi okungaphinde kukhethe igama obungakuhlosi.</string>
+    <string name="typing_lm_strength_info" formatted="false">Ngenkathi uthayipha igama, imodeli yokuqukethwe ifunda umusho kuze kube manje futhi ikhuphula amagama afanelekayo, ngakho \"by\" inikeza indlela \"buy\" emva \"want to\". Lokhu kubeka ukuthi ingakhuphula noma yehlise igama kangakanani. I-100% iyindinganiso, elinganiswe emishweni eyizinkulungwane ethayipiwe. Okuphansi kuthemba okhiye nezichazamazwi kakhulu, futhi u-0% ugcina imodeli ingaphandle kokuhlelwa kuyilapho isikefa igama elilandelayo. Okuphezulu kuvumela imodeli ukuthi ichithe lokho okhiye abakupela kaningi, okungasiza ngokuthayipha okungcolile futhi okungaphinde kukhethe igama obungakuhlosi.</string>
     <string name="typing_lm_strength_subtitle">Ukuthi imodeli yokuqukethwe ihambisa kanjani amagama anikelwe ngalokho okuthethayo</string>
     <string name="typing_lm_strength_title">Amandla emodeli yolimi</string>
     <string name="typing_magnifier_follows_subtitle">Gcina isikhisi phezulu kwesikhomba. Uma sicishiwe, sihlala phezulu kwekhibhodi</string>
     <string name="typing_magnifier_follows_title">Landela umbhalo</string>
-    <string name="typing_mistype_tolerance_info">Ukuthepha ngakunye kufundwa ngokumelene nalapho kuhlale khona, hhayi kuphela ngokumelene nokhiye okushaywe kuwo, ngakho ukuthepha eduze konqenqema lokhiye kungase kusafundwa njengokhiye olandelayo. Lokhu kubeka ukuthi lokho kufunda kunomusa kangakanani. Ngaphezu kuka-100%, ukuthepha ngaphakathi kokhiye onomakhelwane kusengukushelela okungenzeka, okufanele ukuthayipha okusheshayo noma okumatasa neminwe emikhulu. Ngaphansi kuka-100%, ukhiye owushayile uthenjwa kakhulu, okufanele ukuthayipha ngokucophelela. Kushintsha ukuthi yimaphi amagama umugqa owunikezayo nokuthi yini i-autocorrect ekhethayo. Okuzenzakalelayo ngu-100%.</string>
+    <string name="typing_mistype_tolerance_info" formatted="false">Ukuthepha ngakunye kufundwa ngokumelene nalapho kuhlale khona, hhayi kuphela ngokumelene nokhiye okushaywe kuwo, ngakho ukuthepha eduze konqenqema lokhiye kungase kusafundwa njengokhiye olandelayo. Lokhu kubeka ukuthi lokho kufunda kunomusa kangakanani. Ngaphezu kuka-100%, ukuthepha ngaphakathi kokhiye onomakhelwane kusengukushelela okungenzeka, okufanele ukuthayipha okusheshayo noma okumatasa neminwe emikhulu. Ngaphansi kuka-100%, ukhiye owushayile uthenjwa kakhulu, okufanele ukuthayipha ngokucophelela. Kushintsha ukuthi yimaphi amagama umugqa owunikezayo nokuthi yini i-autocorrect ekhethayo. Okuzenzakalelayo ngu-100%.</string>
     <string name="typing_mistype_tolerance_subtitle">Kude kangakanani ukhiye onomakhelwane lapho ukuthepha kungahlala khona futhi kusabalwa njengokushelela</string>
     <string name="typing_mistype_tolerance_title">Ukubekezelela ukuthayipha kabi</string>
     <string name="typing_modifier_drag_info">Hudula usuka ku-Shift uye encwadini bese uyaphakamisa, bese ithayipha osobala. Ukusuka ku-Ctrl, Alt noma i-Meta uye esikhombisini, ithumela leyo ngqikithi, njenge-Ctrl+C. Vala lokhu uma lezo zinto ziphazamisa izenzo zakho. Ukuthepha u-Shift, ukuthepha kabili ukuze ufake osonhlamvukazi, nokumbamba ukuze uthayiphe osonhlamvukazi ngomunye umunwe konke kuyaqhubeka nokusebenza.</string>

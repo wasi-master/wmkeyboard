@@ -1001,7 +1001,7 @@
     <string name="backup_blacklist_language_label">Блокувати в</string>
     <string name="backup_blacklist_language_word_subtitle">Тільки в %1$s</string>
     <string name="backup_blacklist_no_matches">Немає заблокованих слів, що відповідають \"%1$s\".</string>
-    <string name="backup_blacklist_pattern_backreference_error">Зворотні посилання, такі як \1, не дозволені.</string>
+    <string name="backup_blacklist_pattern_backreference_error">Зворотні посилання, такі як \\1, не дозволені.</string>
     <string name="backup_blacklist_pattern_body">Приховує кожне слово, яке відповідає шаблону від початку до кінця, ігноруючи регістр. /lo+l/ приховує lol та loooool, але не lolly.</string>
     <string name="backup_blacklist_pattern_empty_error">Напишіть шаблон між слешами.</string>
     <string name="backup_blacklist_pattern_everything_error">Цей шаблон приховував би кожне слово.</string>
@@ -1295,7 +1295,6 @@
     <string name="backup_nas_own_cert_subtitle">Більшість NAS-накопичувачів у домашній мережі використовують власні сертифікати. Додаток запам\'ятовує сертифікат першого підключення та відхиляє інші в майбутньому.</string>
     <string name="backup_nas_own_cert_title">Прийняти сертифікат NAS</string>
     <string name="backup_nas_path_hint_qnap">З кореня NAS, починаючи зі спільної папки, наприклад /Public/WM Keyboard. Додаток створює папки нижче спільної.</string>
-    <string name="backup_nas_path_hint_synology">Зведаеге</string>
     <string name="backup_nas_server_hint_qnap">Наприклад, nas.local або 192.168.1.20. Додаток використовує HTTPS на порт 443, якщо ви не вкажете порт. Посилання myQNAPcloud не працюють.</string>
     <string name="backup_nas_server_hint_synology">Наприклад, nas.local або 192.168.1.20:5001. Додаток використовує HTTPS на порт 5001, якщо ви не введете порт. Адреси QuickConnect не працюють.</string>
     <string name="backup_nas_server_label">Зведаеге</string>
@@ -1521,7 +1520,7 @@
     <string name="backup_smb_encrypt_title">Шифрувати з\'єднання</string>
     <string name="backup_smb_host_hint">Назва або IP-адреса, наприклад 192.168.1.20</string>
     <string name="backup_smb_path_hint">Папка в спільній мережевій папці. Залиште порожнім, щоб використовувати кореневий каталог. Програма створить папку, якщо її ще немає.</string>
-    <string name="backup_smb_share_hint">Лише назва спільного ресурсу. Наприклад, для \nasbackups введіть backups.</string>
+    <string name="backup_smb_share_hint">Лише назва спільного ресурсу. Наприклад, для \\\\nas\\backups введіть backups.</string>
     <string name="backup_smb_share_label">Спільний ресурс</string>
     <string name="backup_sync_contents_title">Що синхронізується</string>
     <plurals name="backup_sync_done_changes">
@@ -1728,7 +1727,7 @@
     <string name="clipboard_key_row_subtitle">Рядок клавіш уздовж нижньої частини панелі буфера обміну</string>
     <string name="clipboard_key_row_title">Клавіші ABC, пробіл та Enter</string>
     <string name="clipboard_limits_group">Обмеження</string>
-    <string name="clipboard_line_spacing_info">При 100% рядки кліпу розташовані так близько, як дозволяє шрифт. Збільште значення, щоб розсунути їх. Стандартне значення — 130%.</string>
+    <string name="clipboard_line_spacing_info" formatted="false">При 100% рядки кліпу розташовані так близько, як дозволяє шрифт. Збільште значення, щоб розсунути їх. Стандартне значення — 130%.</string>
     <string name="clipboard_line_spacing_subtitle">Відстань між рядками тексту в буфері обміну</string>
     <string name="clipboard_line_spacing_title">Міжрядковий інтервал</string>
     <string name="clipboard_line_spacing_value">%1$d%%</string>
@@ -1802,8 +1801,8 @@
     <string name="clipboard_search_notes_info">Якщо цей параметр увімкнено, пошук в буфері обміну також виконується всередині ваших нотаток, і збіжні абзаци відображаються вище знайдених фрагментів. Торкніться уривка, щоб ввести його, або натисніть і утримуйте, щоб відкрити відповідну нотатку. Перемикач регулярних виразів і фільтр тегів також працюють для нотаток: нотатка з тегом «Цитати» з\'явиться під тегом «Цитати» так само, як і фрагмент. Фільтри «Посилання», «Збраження», «Файли», «Закріплені», «Відкріплені» та «Дублікати» ігнорують нотатки. Заблоковані нотатки ніколи не шукаються. Цей параметр увімкнено за замовчуванням.</string>
     <string name="clipboard_search_notes_subtitle">Перелік уривків із вашої нотатки, які відповідають пошуку, над кліпами</string>
     <string name="clipboard_search_notes_title">Шукати також у нотатках</string>
-    <string name="clipboard_search_regex_info">Якщо це налаштування увімкнено, те, що ви вводите в пошуку буфера обміну, є регулярним виразом, а не звичайним текстом. ^https знаходить кліпи, що починаються з веб-адреси, \d{6} знаходить шість цифр поспіль, а invoice|receipt знаходить будь-яке з цих слів. Регістр не має значення. Незавершений шаблон, наприклад, відкрита дужка, шукається як звичайний текст, поки не буде завершений, щоб список не зникав під час введення. Це налаштування вимкнено за замовчуванням.</string>
-    <string name="clipboard_search_regex_subtitle">Зчитувати пошуковий запит як шаблон, наприклад ^https або \d{6}</string>
+    <string name="clipboard_search_regex_info">Якщо це налаштування увімкнено, те, що ви вводите в пошуку буфера обміну, є регулярним виразом, а не звичайним текстом. ^https знаходить кліпи, що починаються з веб-адреси, \\d{6} знаходить шість цифр поспіль, а invoice|receipt знаходить будь-яке з цих слів. Регістр не має значення. Незавершений шаблон, наприклад, відкрита дужка, шукається як звичайний текст, поки не буде завершений, щоб список не зникав під час введення. Це налаштування вимкнено за замовчуванням.</string>
+    <string name="clipboard_search_regex_subtitle">Зчитувати пошуковий запит як шаблон, наприклад ^https або \\d{6}</string>
     <string name="clipboard_search_regex_title">Регулярні вирази</string>
     <string name="clipboard_search_subtitle">Показувати рядок пошуку у верхній частині панелі буфера обміну. Він фільтрує історію під час введення</string>
     <string name="clipboard_search_title">Панель пошуку</string>
@@ -2065,7 +2064,7 @@
     <string name="community_publish_updates_hint">Ідентифікатор %1$s, який ви опублікували раніше, щоб надіслати його нову версію</string>
     <string name="community_publish_updates_label">Замінює попередню версію (необов\'язково)</string>
     <string name="copy_rules_add_action">Додати правило</string>
-    <string name="copy_rules_add_body">Шаблон є регулярним виразом, регістр не має значення. https?://(www\.)? видаляє початок з кожної веб-адреси. Заміна може посилатися на групу шаблону, наприклад $1.</string>
+    <string name="copy_rules_add_body">Шаблон є регулярним виразом, регістр не має значення. https?://(www\\.)? видаляє початок з кожної веб-адреси. Заміна може посилатися на групу шаблону, наприклад $1.</string>
     <string name="copy_rules_add_title">Додати правило</string>
     <string name="copy_rules_bad_pattern">Цей шаблон ще не є регулярним виразом</string>
     <string name="copy_rules_delete_desc">Видалити правило %1$s</string>
@@ -2396,9 +2395,9 @@
         <item quantity="other">Імпортувати %1$d фрагментів із таблиці?</item>
     </plurals>
     <string name="expander_deleted_snackbar">Видалено %1$s</string>
-    <string name="expander_escape_backslash_label">Зворотна скісна риска \</string>
+    <string name="expander_escape_backslash_label">Зворотна скісна риска \\</string>
     <string name="expander_escape_backtick_label">Зворотний апостроф `</string>
-    <string name="expander_escape_info">Фрагмент, налаштований на негайне розгортання, замінює свій тригер, як тільки ви вводите останню літеру. Введіть цей символ безпосередньо перед тригером, і тригер залишиться як текст. Сам символ буде видалено. За замовчуванням це зворотна скісна риска, тому \btw дає btw. Виберіть «Вимкнено», якщо ви використовуєте цей символ перед словами.</string>
+    <string name="expander_escape_info">Фрагмент, налаштований на негайне розгортання, замінює свій тригер, як тільки ви вводите останню літеру. Введіть цей символ безпосередньо перед тригером, і тригер залишиться як текст. Сам символ буде видалено. За замовчуванням це зворотна скісна риска, тому \\btw дає btw. Виберіть «Вимкнено», якщо ви використовуєте цей символ перед словами.</string>
     <string name="expander_escape_off_label">Вимкнено</string>
     <string name="expander_escape_subtitle">Введіть це перед тригером, який розгортається миттєво, щоб залишити тригер як текст</string>
     <string name="expander_escape_title">Керуючий символ</string>
@@ -2978,7 +2977,6 @@
     <string name="fonts_tool_floating_desc">Від\'єднати клавіатуру в панель, яку можна переміщувати</string>
     <string name="fonts_tool_floating_title">Плаваюча клавіатура</string>
     <string name="fonts_tool_gallery_desc">Ваші фотографії та відео в клавіатурі: альбоми, вибір, переглядач, редактор і функція надсилання, яка надає програмі лише копію</string>
-    <string name="fonts_tool_gif_desc">Шукайте GIF-файли (Klipy, GIPHY) та надсилайте їх з клавіатури</string>
     <string name="fonts_tool_grammar_desc">Перевіряйте текст, який ви пишете, на наявність граматичних помилок. Harper робить це офлайн</string>
     <string name="fonts_tool_grammar_title">Перевірка граматики</string>
     <string name="fonts_tool_handwriting_desc">Пишіть слова від руки пальцем або S Pen. Ваш пристрій виконає розпізнавання</string>
@@ -4030,7 +4028,6 @@
         <item quantity="one">Додаток імпортував %1$s з %2$d стікером.</item>
         <item quantity="other">Додаток імпортував %1$s з %2$d стікерами.</item>
     </plurals>
-    <string name="import_stickers_empty_subtitle">Додайте стікери зі своїх фотографій або натисніть і утримуйте стікер Klipy чи GIPHY на клавіатурі</string>
     <string name="import_stickers_empty_title">У цьому наборі немає стікерів</string>
     <string name="import_stickers_move_selected">Перенести вибрані стікери в інший набір</string>
     <plurals name="import_stickers_move_title">
@@ -4536,7 +4533,7 @@
     <string name="keypress_top_row_holds_none_desc">Цифри відсутні, тому клавіші відкриваються з їхніми акцентами</string>
     <string name="keypress_top_row_holds_subtitle">Що вводиться при утриманні клавіш від q до p</string>
     <string name="keypress_top_row_holds_symbols">Символи</string>
-    <string name="keypress_top_row_holds_symbols_desc">! @ # $ % ^ &amp; * ( ) замість цифр</string>
+    <string name="keypress_top_row_holds_symbols_desc" formatted="false">! @ # $ % ^ &amp; * ( ) замість цифр</string>
     <string name="keypress_top_row_holds_title">Натискання та утримання верхнього ряду</string>
     <string name="keypress_value_dp">%1$d дп</string>
     <string name="keypress_value_ms">%1$d мс</string>
@@ -4707,7 +4704,7 @@
     <string name="langemoji_emoji_insert_replace_desc">Введіть birthday, натисніть 🎂, і залишиться тільки 🎂</string>
     <string name="langemoji_emoji_insert_replace_label">Замінити слово</string>
     <string name="langemoji_emoji_kaomoji_info">Це додає вкладку Каомодзі та вкладку Емотикони в кінці панелі емодзі. Каомодзі — це японські смайлики, наприклад (╯°□°）╯︵ ┻━┻. Емотикони — це західні ASCII-символи, як-от :-D та &lt;3. Обидві вкладки групують їх за настроєм. Якщо натиснути на один із них, клавіатура введе його як звичайний текст. Він не зберігається в історії емодзі.</string>
-    <string name="langemoji_emoji_kaomoji_subtitle">Дві додаткові вкладки: ¯\_(ツ)_/¯ та :-)</string>
+    <string name="langemoji_emoji_kaomoji_subtitle">Дві додаткові вкладки: ¯\\_(ツ)_/¯ та :-)</string>
     <string name="langemoji_emoji_kaomoji_title">Каомодзі та емотикони</string>
     <string name="langemoji_emoji_keywords_subtitle">Завантажте або імпортуйте ключові слова для пошуку емодзі іншою мовою</string>
     <string name="langemoji_emoji_keywords_title">Ключові слова емодзі</string>
@@ -5105,7 +5102,6 @@
     <string name="languages_fancy_fonts_empty">Власні шрифти поки відсутні.</string>
     <string name="languages_fancy_fonts_full">Місце для 50 шрифтів. Видаліть один, щоб додати інший.</string>
     <string name="languages_fancy_fonts_group">Ваші шрифти</string>
-    <string name="languages_fancy_fonts_info">Зведаеге</string>
     <string name="languages_fancy_fonts_lower_hint">%1$d з 26. Вставте від a до z, або від a до z, від A до Z та від 0 до 9 за один раз.</string>
     <string name="languages_fancy_fonts_lower_label">Малі літери, від a до z</string>
     <string name="languages_fancy_fonts_name_label">Ім\'я</string>
@@ -5657,7 +5653,7 @@
     <string name="layout_editor_action_switch_ime_title">Перемкнути на вказану клавіатуру</string>
     <string name="layout_editor_action_switch_layout_detail">Перемикає на наступну ввімкнену розкладку</string>
     <string name="layout_editor_action_switch_layout_title">Змінити розкладку</string>
-    <string name="layout_editor_action_symbols_detail">Перемикання між сторінками ?123 та =\&lt;</string>
+    <string name="layout_editor_action_symbols_detail">Перемикання між сторінками ?123 та =\\&lt;</string>
     <string name="layout_editor_action_symbols_title">Сторінка символів</string>
     <string name="layout_editor_action_tab_detail">Надсилає натискання справжньої клавіші Tab</string>
     <string name="layout_editor_action_tab_title">Табуляція</string>
@@ -5732,7 +5728,6 @@
     <string name="layout_editor_composer_inherit_desc">Мова вище визначає метод</string>
     <string name="layout_editor_composer_jyutping">Ютпхін (粵拼)</string>
     <string name="layout_editor_composer_jyutping_desc">Вводьте кантонські звуки латинськими літерами</string>
-    <string name="layout_editor_composer_khipro">Khipro (ক্ষিপ্র)</string>
     <string name="layout_editor_composer_khipro_dark">Khipro Dark</string>
     <string name="layout_editor_composer_khipro_dark_desc">Khipro, але літери з\'єднуються лише тоді, коли ви натискаєте / після них</string>
     <string name="layout_editor_composer_khipro_desc">Вводьте бенгальські символи малими літерами з використанням клавіш f та / як модифікаторів</string>
@@ -6150,7 +6145,6 @@
     <string name="layout_editor_width_increase_desc">Зробити клавішу ширшою</string>
     <string name="layout_editor_width_percent_label">Частка рядка</string>
     <string name="layout_editor_your_layouts_title">Ваші розкладки</string>
-    <string name="layout_extend_edge_keys_info">Деякі рядки коротші за клавіатуру, наприклад, рядок від A до L у QWERTY. Вони мають порожній простір з лівого та правого країв. Якщо це налаштування ввімкнено, дотик у цьому просторі вводить клавішу на тому кінці рядка, тому дотик ліворуч від A вводить A. Клавіші не змінюють розмір або положення. Збільшується лише область, яку можна натиснути. Це налаштування ввімкнено за замовчуванням.</string>
     <string name="layout_extend_edge_keys_subtitle">Натискання на порожньому місці в кінці короткого рядка вводить найближчу клавішу</string>
     <string name="layout_extend_edge_keys_title">Розширити крайові клавіші в проміжки</string>
     <string name="layout_floating_handle_bottom_label">Під клавішами</string>
@@ -6240,10 +6234,10 @@
     <string name="layout_number_row_in_symbols_subtitle">Залишити ряд цифр також на рівні символів ?123</string>
     <string name="layout_number_row_in_symbols_title">Цифровий рядок у символах</string>
     <string name="layout_number_row_info">Клавіатура додає ряд цифр від 1 до 0 над клавішами з літерами, тому вам не потрібно натискати й утримувати клавішу для введення цифри. Цифри, що вводяться натисканням і утриманням верхнього ряду літер, недоступні, коли цей параметр увімкнено. Клавіатура стає на один ряд вищою.</string>
-    <string name="layout_number_row_on_keypad_info">Поле для введення номера, телефону, дати або часу має цифрову клавіатуру, яка вже містить цифри, тому цифровий ряд містить символи: + * # , ; ( ) - / . у полі телефону та + - * / = ( ) % : . в інших. Це налаштування за замовчуванням. Вимкніть його, щоб друкувати на звичайній клавіатурі, яка на один ряд коротша. Цифровий ряд над літерами це не зачіпає.</string>
+    <string name="layout_number_row_on_keypad_info" formatted="false">Поле для введення номера, телефону, дати або часу має цифрову клавіатуру, яка вже містить цифри, тому цифровий ряд містить символи: + * # , ; ( ) - / . у полі телефону та + - * / = ( ) % : . в інших. Це налаштування за замовчуванням. Вимкніть його, щоб друкувати на звичайній клавіатурі, яка на один ряд коротша. Цифровий ряд над літерами це не зачіпає.</string>
     <string name="layout_number_row_on_keypad_subtitle">Залишити рядок над цифровою клавіатурою в полях для введення номера та телефону</string>
     <string name="layout_number_row_on_keypad_title">Рядок символів на цифрових панелях</string>
-    <string name="layout_number_row_shift_symbols_info">Коли ви утримуєте клавішу Shift у розкладці літер, цифровий ряд відображає повний набір символів (= \ &lt; &gt; [ ] { } | ~) замість цифр. Ви отримуєте доступ до цих символів одним натисканням Shift без переходу на шар символів. На другому шарі символів цифровий ряд уже містить додаткові стрілки та символи порівняння.</string>
+    <string name="layout_number_row_shift_symbols_info">Коли ви утримуєте клавішу Shift у розкладці літер, цифровий ряд відображає повний набір символів (= \\ &lt; &gt; [ ] { } | ~) замість цифр. Ви отримуєте доступ до цих символів одним натисканням Shift без переходу на шар символів. На другому шарі символів цифровий ряд уже містить додаткові стрілки та символи порівняння.</string>
     <string name="layout_number_row_shift_symbols_subtitle">Натисніть і утримуйте Shift, щоб змінити цифровий ряд на символи</string>
     <string name="layout_number_row_shift_symbols_title">Символи при натисканні Shift</string>
     <string name="layout_number_row_subtitle">Показувати рядок цифр над літерами</string>
@@ -6466,7 +6460,7 @@
     <string name="lookup_settings_recordings_title">Записані вимови</string>
     <string name="lookup_settings_selection_subtitle">Показувати пошук у меню інших програм для виділеного тексту</string>
     <string name="lookup_settings_selection_title">Шукати в меню вибору</string>
-    <string name="lookup_settings_site_custom_hint">Її адреса з %s, куди підставляється слово, наприклад https://example.com/search?q=%s. Відображається в меню \"Відкрити\" під своєю назвою.</string>
+    <string name="lookup_settings_site_custom_hint" formatted="false">Її адреса з %s, куди підставляється слово, наприклад https://example.com/search?q=%s. Відображається в меню \"Відкрити\" під своєю назвою.</string>
     <string name="lookup_settings_site_custom_title">Власний веб-сайт</string>
     <string name="lookup_settings_site_subtitle">Пропонувати %1$s у меню \"Відкрити в\" словника</string>
     <string name="lookup_settings_style_title">Картка для натиснутого слова</string>
@@ -6677,7 +6671,6 @@
     <string name="modes_key_haptics_title">Вібрація клавіш</string>
     <string name="modes_key_height_title">Висота клавіш</string>
     <string name="modes_key_preview_title">Попередній перегляд клавіш</string>
-    <string name="modes_key_sound_info">Зведаеге</string>
     <string name="modes_key_sound_title">Звук клавіш</string>
     <string name="modes_key_swipes_title">Свайпи по клавішах</string>
     <string name="modes_languages_subtitle">Які з ваших мов враховуються в цьому режимі за кодом, наприклад en або uk</string>
@@ -9100,7 +9093,6 @@
     <string name="search_kw_translate_models">завантаження офлайн-моделі перекладу видалення сховище ml kit google</string>
     <string name="search_kw_translate_nllb">автономна модель перекладу завантаження видалення сховище nllb meta facebook ctranslate2 200 мов суахілі амхарська мова йоруба некомерційний</string>
     <string name="search_kw_translate_only_downloaded">приховати меню вибору офлайн-моделі у фільтрі</string>
-    <string name="search_kw_translate_server">openai сумісний selfhosted хостинг локальний llm ai модель ollama llama studio vllm localai чат завершення</string>
     <string name="search_kw_typing">перевірка орфографії, автозаповнення, предиктивне введення, введення ковзанням, введення свайпом, жести, контакти, скасувати</string>
     <string name="search_kw_typing_auto_capitalize">автозаголовні автокапіталізація</string>
     <string name="search_kw_typing_auto_close_brackets">автозакриття дужок парні дужки збіг дужок завершення закриття</string>
@@ -9697,7 +9689,6 @@
     <string name="speech_voices_missing_languages">Немає офлайн-голосу для %1$s. Їх читає власний голос телефону.</string>
     <string name="speech_voices_not_in_build">У цій збірці немає ONNX Runtime, тому офлайн-голоси недоступні. Використовується голос за замовчуванням вашого телефона.</string>
     <string name="speech_voices_offline_build_info">Ця офлайн-збірка не може завантажувати голоси. Функція читання вголос натомість використовує синтез мовлення телефону.</string>
-    <string name="spell_checker_name">Клавіатура WM (Harper)</string>
     <string name="spell_module_title">Перевірка орфографії Hunspell</string>
     <string name="st_sign_in_no_client">Ця версія програми не підтримує вхід у SmartThings; вставте персональний маркер доступу.</string>
     <string name="st_sign_in_subtitle">Ваш браузер відкриє сторінку входу Samsung. SmartThings надає клавіатурі ключ, який оновлюється автоматично, якщо він не використовується близько місяця.</string>
@@ -13220,7 +13211,7 @@
     <string name="typing_flick_popup_info">Коли ви утримуєте клавішу, що має напрямки гортання, спливаюче вікно над клавішею показує центральний символ і всі його символи гортання у сітці 3×3. Той, у бік якого рухається ваш палець, підсвічується, тому ви можете перевірити перед тим, як відпустити. Вимкніть це, якщо клавіші вже показують свої напрямки гортання і ви не хочете, щоб спливаюче вікно закривало клавіші навколо них. Увімкнено за замовчуванням.</string>
     <string name="typing_flick_popup_subtitle">Утримування клавіші гортання показує її символи у вигляді хрестика, причому той, що під вашим пальцем, підсвічується</string>
     <string name="typing_flick_popup_title">Спливаюче вікно гортання</string>
-    <string name="typing_flick_reach_info">Коли ввімкнено введення ковзанням, рух, що починається на літері з символами швидкого введення, залишається швидким введенням, доки він не пройде цю відстань від місця, де ви торкнулися екрана, виміряну відносно діагоналі клавіші. Після цього рух стає ковзанням по слову. Рух, який повертає або досягає іншої літери в напрямку, де немає символів швидкого введення, швидше стає словом. Зменште відстань, якщо довгі ковзання від цих клавіш починаються із запізненням; збільште її, якщо довге швидке введення перетворюється на слово. Значення за замовчуванням — 141%.</string>
+    <string name="typing_flick_reach_info" formatted="false">Коли ввімкнено введення ковзанням, рух, що починається на літері з символами швидкого введення, залишається швидким введенням, доки він не пройде цю відстань від місця, де ви торкнулися екрана, виміряну відносно діагоналі клавіші. Після цього рух стає ковзанням по слову. Рух, який повертає або досягає іншої літери в напрямку, де немає символів швидкого введення, швидше стає словом. Зменште відстань, якщо довгі ковзання від цих клавіш починаються із запізненням; збільште її, якщо довге швидке введення перетворюється на слово. Значення за замовчуванням — 141%.</string>
     <string name="typing_flick_reach_subtitle">Як далеко може зайти гортання від клавіші швидкого доступу, щоб воно все ще вважалося гортанням, перш ніж його перехопить ковзне введення</string>
     <string name="typing_flick_reach_title">Радіус гортання</string>
     <string name="typing_forward_delete_swipe_subtitle">Проведіть праворуч по клавіші видалення вперед, щоб очистити текст попереду</string>
@@ -13571,7 +13562,7 @@
     <string name="typing_key_swipe_preset_punctuation_desc">На клавіші крапки: кома ліворуч, знак питання вгору, знак оклику праворуч</string>
     <string name="typing_key_swipe_preset_subtitle">Цифри, символи або ярлики редагування за один рух</string>
     <string name="typing_key_swipe_preset_symbols">Символи</string>
-    <string name="typing_key_swipe_preset_symbols_desc">! @ # $ % ^ &amp; * ( ) вгору та вліво на верхньому ряду</string>
+    <string name="typing_key_swipe_preset_symbols_desc" formatted="false">! @ # $ % ^ &amp; * ( ) вгору та вліво на верхньому ряду</string>
     <string name="typing_key_swipe_preset_title">Додати пресет</string>
     <string name="typing_key_swipe_row_title">Клавіша %1$s</string>
     <string name="typing_key_swipes_info">Призначте символ або дію на будь-який із восьми напрямків навколо клавіші, і короткий свайп у цьому напрямку від клавіші введе його або виконає дію. Свайпи належать клавіші, а не розкладці, тому 1, яку ви поставили праворуч і вгору від Q, буде там на QWERTY, AZERTY та будь-якій іншій розкладці з Q. Якщо розкладка вже має свайп у цьому напрямку, власний свайп розкладки залишається. Кожна клавіша відображає свої свайпи маленькими на своїй поверхні, а ковзне введення все ще працює: свайп, який повертає або продовжується в іншу літеру, ковзає по слову. Клавіша зі свайпами відмовляється від свайпа вниз для підказки та ковзання для вибору. Це працює лише на сторінці літер.</string>
@@ -13649,12 +13640,12 @@
     <string name="typing_letter_swipe_select_key_label">Проведіть до клавіші</string>
     <string name="typing_letter_swipe_type_words_desc">Проведення пальцем по клавішах вводить одне слово</string>
     <string name="typing_letter_swipe_type_words_label">Вводити слова</string>
-    <string name="typing_lm_strength_info">Коли ви вводите слово, контекстна модель читає поточне речення і піднімає варіанти, які підходять до нього, тож після «хочу» замість «би» з\'явиться «купити». Тут налаштовується, наскільки сильно модель може піднімати чи опускати слово. 100% — це значення за замовчуванням, визначене на тисячах набраних речень. Нижче значення сильніше довіряють клавішам та словникам, а 0% виключає модель з ранжування, тоді як вона все ще прогнозує наступне слово. Вище значення дозволяє моделі частіше скасовувати те, що надрукували клавіші, що може допомогти при недбалому введенні, а також може вибрати слово, яке ви не мали на увазі.</string>
+    <string name="typing_lm_strength_info" formatted="false">Коли ви вводите слово, контекстна модель читає поточне речення і піднімає варіанти, які підходять до нього, тож після «хочу» замість «би» з\'явиться «купити». Тут налаштовується, наскільки сильно модель може піднімати чи опускати слово. 100% — це значення за замовчуванням, визначене на тисячах набраних речень. Нижче значення сильніше довіряють клавішам та словникам, а 0% виключає модель з ранжування, тоді як вона все ще прогнозує наступне слово. Вище значення дозволяє моделі частіше скасовувати те, що надрукували клавіші, що може допомогти при недбалому введенні, а також може вибрати слово, яке ви не мали на увазі.</string>
     <string name="typing_lm_strength_subtitle">Наскільки контекстна модель змінює слова, запропоновані для вашого введення</string>
     <string name="typing_lm_strength_title">Потужність мовної моделі</string>
     <string name="typing_magnifier_follows_subtitle">Тримати лупу над курсором. Якщо вимкнено, вона залишається над клавіатурою</string>
     <string name="typing_magnifier_follows_title">Відседжаеге</string>
-    <string name="typing_mistype_tolerance_info">Кожен дотик зчитується відносно місця, куди він потрапив, а не лише відносно клавіші, яку він зачепив, тому дотик біля краю клавіші все одно може бути розпізнаний як сусідня клавіша. Це налаштування визначає, наскільки щедрим є це зчитування. Понад 100% — дотик глибоко всередині сусідньої клавіші все ще вважається ймовірною помилкою, що підходить для швидкого або хаотичного друку та великих пальців. Нижче 100% — клавіші, яку ви натиснули, довіряють більше, що підходить для обережного друку. Це змінює слова, які пропонує стрічка, і те, що вибирає автокорекція. За замовчуванням — 100%.</string>
+    <string name="typing_mistype_tolerance_info" formatted="false">Кожен дотик зчитується відносно місця, куди він потрапив, а не лише відносно клавіші, яку він зачепив, тому дотик біля краю клавіші все одно може бути розпізнаний як сусідня клавіша. Це налаштування визначає, наскільки щедрим є це зчитування. Понад 100% — дотик глибоко всередині сусідньої клавіші все ще вважається ймовірною помилкою, що підходить для швидкого або хаотичного друку та великих пальців. Нижче 100% — клавіші, яку ви натиснули, довіряють більше, що підходить для обережного друку. Це змінює слова, які пропонує стрічка, і те, що вибирає автокорекція. За замовчуванням — 100%.</string>
     <string name="typing_mistype_tolerance_subtitle">Наскільки глибоко в сусідню клавішу може потрапити дотик, щоб все ще вважатися помилкою</string>
     <string name="typing_mistype_tolerance_title">Допуск до помилок при друці</string>
     <string name="typing_modifier_drag_info">Перетягніть з клавіші Shift на літеру та відпустіть, і вона надрукує велику літеру. З Ctrl, Alt або Meta на клавішу — і вона надішле цей комбінований скорочений запит, наприклад Ctrl+C. Вимкніть це, якщо такі перетягування заважають вашим власним жестам. Торкання Shift, подвійне торкання для Caps Lock та утримування для введення великих літер іншим пальцем продовжують працювати.</string>
@@ -13832,7 +13823,6 @@
     <string name="typing_retype_button_strip">Панель підказок</string>
     <string name="typing_retype_button_subtitle">Очистити слово під курсором, щоб ввести його знову, без клавіші Backspace чи меню слів</string>
     <string name="typing_retype_button_title">Кнопка повторного введення</string>
-    <string name="typing_rtl_words_from_right_subtitle">Зведаеге</string>
     <string name="typing_rtl_words_from_right_title">Слова справа наліво починаються справа</string>
     <string name="typing_shift_enter_subtitle">Додати розрив рядка в чаті замість надсилання повідомлення</string>
     <string name="typing_shift_enter_title">Shift + Enter для переходу на новий рядок</string>

@@ -1553,7 +1553,6 @@
     <string name="ime_gif_favourites_empty">Još nema favorita. Dugo pritisnite GIF da biste ga dodali.</string>
     <string name="ime_gif_favourites_label">Favoriti</string>
     <string name="ime_gif_item_desc">GIF</string>
-    <string name="ime_gif_need_key_body">GIF alat treba API ključ od Klipy ili GIPHY. Oba ključa su besplatna. Dodajte ključ u postavkama za ovaj alat.</string>
     <string name="ime_gif_recent_empty">GIF-ovi koje šaljete prikazuju se ovdje.</string>
     <string name="ime_gif_recent_label">Nedavno</string>
     <string name="ime_gif_search_empty">Nema GIF-ova za “%1$s”</string>
@@ -3168,8 +3167,6 @@
     <string name="ime_sticker_info_untitled">Bez naslova</string>
     <string name="ime_sticker_local_search_empty">Nijedna vaša naljepnica ne odgovara „%1$s”</string>
     <string name="ime_sticker_manage_packs_action">Upravljanje paketima</string>
-    <string name="ime_sticker_need_key_body">Alat za naljepnice treba API ključ od Klipyja ili GIPHY-ja. Oba ključa su besplatna. Dodajte ključ u postavkama za ovaj alat.</string>
-    <string name="ime_sticker_no_packs_empty">Još nema paketa naljepnica. Napravite paket u postavkama. Također možete pritisnuti i držati naljepnicu iz Klipyja ili GIPHY-ja kako biste je spremili ovdje.</string>
     <plurals name="ime_sticker_offer_count">
         <item quantity="one">%1$d naljepnica</item>
         <item quantity="other">%1$d naljepnica</item>

@@ -1003,7 +1003,7 @@
     <string name="backup_blacklist_language_label">Blokuoti</string>
     <string name="backup_blacklist_language_word_subtitle">Tik %1$s</string>
     <string name="backup_blacklist_no_matches">Nėra užblokuotų žodžių, atitinkančių „%1$s“.</string>
-    <string name="backup_blacklist_pattern_backreference_error">Atgalinės nuorodos, tokios kaip \1, neleidžiamos.</string>
+    <string name="backup_blacklist_pattern_backreference_error">Atgalinės nuorodos, tokios kaip \\1, neleidžiamos.</string>
     <string name="backup_blacklist_pattern_body">Paslepia kiekvieną žodį, kurį šablonas atitinka nuo pradžios iki pabaigos, nepaisydamas raidžių dydžio. /lo+l/ paslepia lol ir loooool, bet ne lolly.</string>
     <string name="backup_blacklist_pattern_empty_error">Parašykite šabloną tarp pasvirųjų brūkšnių.</string>
     <string name="backup_blacklist_pattern_everything_error">Šis šablonas paslėptų kiekvieną žodį.</string>
@@ -1523,7 +1523,7 @@
     <string name="backup_smb_encrypt_title">Šifruoti ryšį</string>
     <string name="backup_smb_host_hint">Pavadinimas arba IP adresas, pavyzdžiui, 192.168.1.20</string>
     <string name="backup_smb_path_hint">Aplankas bendrinamame ištekliuje. Palikite tuščią, kad naudotumėte bendrinamo ištekliaus šaknį. Programa sukuria aplanką, jei jo nėra.</string>
-    <string name="backup_smb_share_hint">Tik bendrinamo aplanko pavadinimas. Pavyzdžiui, \nasbackups atveju, įveskite backups.</string>
+    <string name="backup_smb_share_hint">Tik bendrinamo aplanko pavadinimas. Pavyzdžiui, \\\\nas\\backups atveju, įveskite backups.</string>
     <string name="backup_smb_share_label">Bendrinys</string>
     <string name="backup_sync_contents_title">Kas sinchronizuojama</string>
     <plurals name="backup_sync_done_changes">
@@ -1730,7 +1730,7 @@
     <string name="clipboard_key_row_subtitle">Klavišų eilutė išilgai iškarpinės skydelio apačios</string>
     <string name="clipboard_key_row_title">ABC, tarpo ir įvedimo klavišai</string>
     <string name="clipboard_limits_group">Limitas</string>
-    <string name="clipboard_line_spacing_info">Esant 100 %, iškarpų eilutės yra kuo arčiau viena kitos, kiek leidžia šriftas. Padidinkite, kad jas atskirtumėte. Numatytasis nustatymas yra 130 %.</string>
+    <string name="clipboard_line_spacing_info" formatted="false">Esant 100 %, iškarpų eilutės yra kuo arčiau viena kitos, kiek leidžia šriftas. Padidinkite, kad jas atskirtumėte. Numatytasis nustatymas yra 130 %.</string>
     <string name="clipboard_line_spacing_subtitle">Tarpas tarp iškarpinės teksto eilučių</string>
     <string name="clipboard_line_spacing_title">Eilučių intervalas</string>
     <string name="clipboard_line_spacing_value">%1$d%%</string>
@@ -1804,8 +1804,8 @@
     <string name="clipboard_search_notes_info">Kai šis nustatymas įjungtas, iškarpinės paieška taip pat ieško jūsų užrašuose ir išrašo atitinkančias pastraipas virš rastų iškarpų. Palieskite fragmentą, kad jį įvestumėte, arba paspauskite ir palaikykite, kad atidarytumėte jo užrašą. Reguliariųjų išraiškų jungiklis ir žymų filtras taip pat veikia užrašuose: užrašas su žyma „Citatos“ rodomas po žyma „Citatos“ kaip ir iškarpa su ja. Nuorodų, paveikslėlių, failų, prisegtų, neprisegtų ir pasikartojančių elementų filtruose užrašai neįtraukiami. Užrakintuose užrašuose niekada neieškoma. Pagal nutylėjimą šis nustatymas įjungtas.</string>
     <string name="clipboard_search_notes_subtitle">Virš iškarpų rodyti ištraukas iš jūsų užrašų, atitinkančių paiešką</string>
     <string name="clipboard_search_notes_title">Ieškoti ir užrašuose</string>
-    <string name="clipboard_search_regex_info">Kai šis nustatymas įjungtas, tai, ką įvedate iškarpinės paieškoje, yra reguliarusis reiškinys, o ne paprastas tekstas. ^https randa iškarpas, prasidedančias žiniatinklio adresu, \d{6} randa šešis skaitmenis iš eilės, o invoice|receipt randa bet kurį iš šių žodžių. Didžiosios ir mažosios raidės neturi reikšmės. Dar nebaigtas šablonas, pavyzdžiui, atviras skliaustelis, ieškomas kaip paprastas tekstas, kol jis bus baigtas, todėl sąrašas netampa tuščias, kol rašote. Šis nustatymas pagal numatytuosius nustatymus yra išjungtas.</string>
-    <string name="clipboard_search_regex_subtitle">Skaityti paiešką kaip šabloną, pvz., ^https arba \d{6}</string>
+    <string name="clipboard_search_regex_info">Kai šis nustatymas įjungtas, tai, ką įvedate iškarpinės paieškoje, yra reguliarusis reiškinys, o ne paprastas tekstas. ^https randa iškarpas, prasidedančias žiniatinklio adresu, \\d{6} randa šešis skaitmenis iš eilės, o invoice|receipt randa bet kurį iš šių žodžių. Didžiosios ir mažosios raidės neturi reikšmės. Dar nebaigtas šablonas, pavyzdžiui, atviras skliaustelis, ieškomas kaip paprastas tekstas, kol jis bus baigtas, todėl sąrašas netampa tuščias, kol rašote. Šis nustatymas pagal numatytuosius nustatymus yra išjungtas.</string>
+    <string name="clipboard_search_regex_subtitle">Skaityti paiešką kaip šabloną, pvz., ^https arba \\d{6}</string>
     <string name="clipboard_search_regex_title">Reguliarieji reiškiniai</string>
     <string name="clipboard_search_subtitle">Rodyti paieškos juostą iškarpinės skydelio viršuje. Ji filtruoja istoriją jums renkant tekstą</string>
     <string name="clipboard_search_title">Paieškos juosta</string>
@@ -2067,7 +2067,7 @@
     <string name="community_publish_updates_hint">Anksčiau paskelbto %1$s ID, kad būtų galima išsiųsti naują jo versiją</string>
     <string name="community_publish_updates_label">Pakeičia ankstesnį (neprivaloma)</string>
     <string name="copy_rules_add_action">Pridėti taisyklę</string>
-    <string name="copy_rules_add_body">Šablonas yra reguliarusis reiškinys, raidžių dydis nesvarbus. https?://(www\.)? pašalina pradžią iš kiekvieno interneto adreso. Pakeitimas gali nurodyti šablono grupę, pvz., $1.</string>
+    <string name="copy_rules_add_body">Šablonas yra reguliarusis reiškinys, raidžių dydis nesvarbus. https?://(www\\.)? pašalina pradžią iš kiekvieno interneto adreso. Pakeitimas gali nurodyti šablono grupę, pvz., $1.</string>
     <string name="copy_rules_add_title">Pridėti taisyklę</string>
     <string name="copy_rules_bad_pattern">Šis šablonas dar nėra reguliarusis reiškinys</string>
     <string name="copy_rules_delete_desc">Ištrinti taisyklę %1$s</string>
@@ -2397,9 +2397,9 @@
         <item quantity="other">Importuoti %1$d fragmentų iš lentelės?</item>
     </plurals>
     <string name="expander_deleted_snackbar">Ištrinta %1$s</string>
-    <string name="expander_escape_backslash_label">Atvirkštinis brūkšnys \</string>
+    <string name="expander_escape_backslash_label">Atvirkštinis brūkšnys \\</string>
     <string name="expander_escape_backtick_label">Kairinis kablelis `</string>
-    <string name="expander_escape_info">Išplėtimui nustatytas fragmentas pakeičia savo paleidiklį iškart, kai įvedate paskutinę raidę. Įveskite šį simbolį prieš pat paleidiklį ir paleidiklis liks kaip tekstas. Pats simbolis bus pašalintas. Numatytasis yra pasvirasis brūkšnys, todėl \btw duoda btw. Pasirinkite „Išjungta“, jei naudojate šį simbolį prieš žodžius.</string>
+    <string name="expander_escape_info">Išplėtimui nustatytas fragmentas pakeičia savo paleidiklį iškart, kai įvedate paskutinę raidę. Įveskite šį simbolį prieš pat paleidiklį ir paleidiklis liks kaip tekstas. Pats simbolis bus pašalintas. Numatytasis yra pasvirasis brūkšnys, todėl \\btw duoda btw. Pasirinkite „Išjungta“, jei naudojate šį simbolį prieš žodžius.</string>
     <string name="expander_escape_off_label">Išjungta</string>
     <string name="expander_escape_subtitle">Įveskite tai prieš paleidiklį, kuris išsiplečia iškart, kad išlaikytumėte paleidiklį kaip tekstą</string>
     <string name="expander_escape_title">Pabėgimo simbolis</string>
@@ -2974,7 +2974,6 @@
     <string name="fonts_tool_floating_desc">Atskirkite klaviatūrą į skydelį, kurį galite perkelti</string>
     <string name="fonts_tool_floating_title">Slankioji klaviatūra</string>
     <string name="fonts_tool_gallery_desc">Jūsų nuotraukos ir vaizdo įrašai klaviatūroje: albumai, pasirinkimai, peržiūros ir redagavimo priemonė bei siuntimas, kuris programai suteikia tik kopiją</string>
-    <string name="fonts_tool_gif_desc">Ieškokite GIF (Klipy, GIPHY) ir siųskite juos iš klaviatūros</string>
     <string name="fonts_tool_grammar_desc">Tikrinkite rašomą tekstą dėl gramatikos klaidų. „Harper“ tai atlieka neprisijungus</string>
     <string name="fonts_tool_grammar_title">Gramatikos tikrinimas</string>
     <string name="fonts_tool_handwriting_desc">Rašykite žodžius ranka pirštu arba „S Pen“ rašikliu. Įrenginys atliks atpažinimą</string>
@@ -4026,7 +4025,6 @@
         <item quantity="one">Programa importavo %1$s su %2$d lipduku.</item>
         <item quantity="other">Programa importavo %1$s su %2$d lipdukais.</item>
     </plurals>
-    <string name="import_stickers_empty_subtitle">Pridėkite lipdukų iš savo nuotraukų arba paspauskite ir palaikykite „Klipy“ ar „GIPHY“ lipduką klaviatūroje</string>
     <string name="import_stickers_empty_title">Šiame rinkinyje nėra lipdukų</string>
     <string name="import_stickers_move_selected">Perkelti pasirinktus lipdukus į kitą pakuotę</string>
     <plurals name="import_stickers_move_title">
@@ -4529,12 +4527,12 @@
     <string name="keypress_top_row_holds_auto_desc">Skaitmenys be skaičių eilutės, nieko su ja</string>
     <string name="keypress_top_row_holds_digits">Skaitmenys</string>
     <string name="keypress_top_row_holds_digits_desc">Nuo 1 iki 0, net jei įjungta skaičių eilutė</string>
-    <string name="keypress_top_row_holds_info">Viršutinėje raidžių eilėje (nuo q iki p) slepiami skaitmenys nuo 1 iki 0. Čia pasirenkama, kas įvedama ilgai paspaudus, nepriklausomai nuo to, ar įjungta skaičių eilutė. Automatinis režimas išlaiko skaitmenis, kol skaičių eilutė išjungta, ir pašalina juos, kai ji įjungta, nes skaičiai jau yra eilutėje. Režimas „Skaitmenys“ palieka juos ir tada, kai eilutė įjungta. Režimas „Simboliai“ virš kiekvieno skaitmens esančius simbolius (! @ # $ % ^ &amp; * ( )) įdeda į jų vietą. Režimas „Nėra“ juos pašalina abiem atvejais, todėl tie klavišai atsidaro su savo akcentais arba neturi iššokančių langų. Tai taikoma kiekvienam išdėstymui, kuriame skaitmenys yra ant raidžių. Norėdami suteikti vienam klavišui kitokį simbolį, redaguokite jo alternatyvas išdėstymo rengyklėje. „Automatinis“ yra numatytasis režimas.</string>
+    <string name="keypress_top_row_holds_info" formatted="false">Viršutinėje raidžių eilėje (nuo q iki p) slepiami skaitmenys nuo 1 iki 0. Čia pasirenkama, kas įvedama ilgai paspaudus, nepriklausomai nuo to, ar įjungta skaičių eilutė. Automatinis režimas išlaiko skaitmenis, kol skaičių eilutė išjungta, ir pašalina juos, kai ji įjungta, nes skaičiai jau yra eilutėje. Režimas „Skaitmenys“ palieka juos ir tada, kai eilutė įjungta. Režimas „Simboliai“ virš kiekvieno skaitmens esančius simbolius (! @ # $ % ^ &amp; * ( )) įdeda į jų vietą. Režimas „Nėra“ juos pašalina abiem atvejais, todėl tie klavišai atsidaro su savo akcentais arba neturi iššokančių langų. Tai taikoma kiekvienam išdėstymui, kuriame skaitmenys yra ant raidžių. Norėdami suteikti vienam klavišui kitokį simbolį, redaguokite jo alternatyvas išdėstymo rengyklėje. „Automatinis“ yra numatytasis režimas.</string>
     <string name="keypress_top_row_holds_none">Nėra</string>
     <string name="keypress_top_row_holds_none_desc">Nėra skaitmenų, todėl klavišai atsidaro su savo akcentais</string>
     <string name="keypress_top_row_holds_subtitle">Ką įveda Q–P klavišų palaikymas</string>
     <string name="keypress_top_row_holds_symbols">Simboliai</string>
-    <string name="keypress_top_row_holds_symbols_desc">! @ # $ % ^ &amp; * ( ) vietoj skaitmenų</string>
+    <string name="keypress_top_row_holds_symbols_desc" formatted="false">! @ # $ % ^ &amp; * ( ) vietoj skaitmenų</string>
     <string name="keypress_top_row_holds_title">Viršutinės eilutės paspaudimas ir palaikymas</string>
     <string name="keypress_value_dp">%1$d dp</string>
     <string name="keypress_value_ms">%1$d ms</string>
@@ -4704,7 +4702,7 @@
     <string name="langemoji_emoji_insert_replace_desc">Įveskite „birthday“, paspauskite 🎂 ir liks tik 🎂</string>
     <string name="langemoji_emoji_insert_replace_label">Pakeisti žodį</string>
     <string name="langemoji_emoji_kaomoji_info">Tai prideda „Kaomoji“ ir jaustukų skirtukus jaustukų skydelio pabaigoje. „Kaomoji“ yra japoniško stiliaus veideliai, pavyzdžiui, (╯°□°）╯︵ ┻━┻. Jaustukai yra vakarietiški ASCII simboliai, pavyzdžiui, :-D ir &lt;3. Abu skirtukai juos sugrupuoja pagal nuotaiką. Jei paspausite vieną, klaviatūra įves jį kaip paprastą tekstą. Jis nebus įtrauktas į jūsų jaustukų istoriją.</string>
-    <string name="langemoji_emoji_kaomoji_subtitle">Du papildomi skirtukai: ¯\_(ツ)_/¯ ir :-)</string>
+    <string name="langemoji_emoji_kaomoji_subtitle">Du papildomi skirtukai: ¯\\_(ツ)_/¯ ir :-)</string>
     <string name="langemoji_emoji_kaomoji_title">Kaomoji ir jaustukai</string>
     <string name="langemoji_emoji_keywords_subtitle">Atsisiųskite arba importuokite raktinius žodžius, kad galėtumėte ieškoti jaustukų kita kalba</string>
     <string name="langemoji_emoji_keywords_title">Jaustukų raktažodžiai</string>
@@ -5654,7 +5652,7 @@
     <string name="layout_editor_action_switch_ime_title">Perjungti į konkrečią klaviatūrą</string>
     <string name="layout_editor_action_switch_layout_detail">Pakeičia į kitą jūsų įjungtą išdėstymą</string>
     <string name="layout_editor_action_switch_layout_title">Perjungti išdėstymą</string>
-    <string name="layout_editor_action_symbols_detail">Keičia tarp ?123 ir =\&lt; puslapių</string>
+    <string name="layout_editor_action_symbols_detail">Keičia tarp ?123 ir =\\&lt; puslapių</string>
     <string name="layout_editor_action_symbols_title">Simbolių puslapis</string>
     <string name="layout_editor_action_tab_detail">Siunčia tikrą Tab klavišo paspaudimą</string>
     <string name="layout_editor_action_tab_title">Tabuliacija</string>
@@ -5729,7 +5727,6 @@
     <string name="layout_editor_composer_inherit_desc">Aukščiau nurodyta kalba nulemia metodą</string>
     <string name="layout_editor_composer_jyutping">Jyutping (粵拼)</string>
     <string name="layout_editor_composer_jyutping_desc">Įveskite kantoniečių kalbos garsus romėniškais rašmenimis</string>
-    <string name="layout_editor_composer_khipro">Khipro (ক্ষিপ্র)</string>
     <string name="layout_editor_composer_khipro_dark">„Khipro“ tamsi</string>
     <string name="layout_editor_composer_khipro_dark_desc">Khipro, bet raidės susijungia tik tada, kai po jų paspaudžiate /</string>
     <string name="layout_editor_composer_khipro_desc">Rašykite bengalų kalba mažosiomis raidėmis, naudodami f ir / kaip modifikatorius</string>
@@ -6147,7 +6144,6 @@
     <string name="layout_editor_width_increase_desc">Padaryti klavišą platesnį</string>
     <string name="layout_editor_width_percent_label">Eilutės dalis</string>
     <string name="layout_editor_your_layouts_title">Jūsų išdėstymai</string>
-    <string name="layout_extend_edge_keys_info">Kai kurios eilutės yra trumpesnės už klaviatūrą, pavyzdžiui, QWERTY eilutė nuo A iki L. Kairiajame ir dešiniajame galuose yra tuščios vietos. Įjungus šį nustatymą, bakstelėjus toje vietoje įvedamas tos eilutės galo klavišas, todėl bakstelėjus į kairę nuo A įvedama A. Klavišai nekeičia dydžio ar padėties. Padidėja tik sritis, kurią galite paliesti. Šis nustatymas pagal numatytuosius nustatymus yra įjungtas.</string>
     <string name="layout_extend_edge_keys_subtitle">Bakstelėjus tuščią vietą trumpos eilutės pabaigoje, įvedamas artimiausias klavišas</string>
     <string name="layout_extend_edge_keys_title">Išplėsti kraštinius klavišus į tarpus</string>
     <string name="layout_floating_handle_bottom_label">Po klavišais</string>
@@ -6237,10 +6233,10 @@
     <string name="layout_number_row_in_symbols_subtitle">Palikti skaičių eilutę ir ?123 simbolių sluoksnyje</string>
     <string name="layout_number_row_in_symbols_title">Skaičių eilutė simboliuose</string>
     <string name="layout_number_row_info">Klaviatūra prideda skaitmenų eilutę nuo 1 iki 0 virš raidžių klavišų, todėl nereikia spausti ir laikyti klavišo skaitmeniui įvesti. Skaitmenys, pasiekiami paspaudus ir palaikius viršutinę raidžių eilutę, nepasiekiami, kai ši funkcija įjungta. Klaviatūra tampa viena eilute aukštesnė.</string>
-    <string name="layout_number_row_on_keypad_info">Skaičių, telefono, datos ar laiko laukui skirta klaviatūra, kurioje jau yra skaitmenys, todėl skaičių eilutėje yra simboliai: + * # , ; ( ) - / . telefono lauke ir + - * / = ( ) % : . kituose. Tai numatytasis nustatymas. Išjunkite jį, kad galėtumėte rašyti tuščioje klaviatūroje, viena eilute trumpesnėje. Skaitmenų eilutei virš raidžių tai įtakos neturi.</string>
+    <string name="layout_number_row_on_keypad_info" formatted="false">Skaičių, telefono, datos ar laiko laukui skirta klaviatūra, kurioje jau yra skaitmenys, todėl skaičių eilutėje yra simboliai: + * # , ; ( ) - / . telefono lauke ir + - * / = ( ) % : . kituose. Tai numatytasis nustatymas. Išjunkite jį, kad galėtumėte rašyti tuščioje klaviatūroje, viena eilute trumpesnėje. Skaitmenų eilutei virš raidžių tai įtakos neturi.</string>
     <string name="layout_number_row_on_keypad_subtitle">Palikti eilutę virš skaičių klaviatūros skaičių ir telefono numerių laukuose</string>
     <string name="layout_number_row_on_keypad_title">Simbolių eilutė skaičių klaviatūrose</string>
-    <string name="layout_number_row_shift_symbols_info">Kai laikote nuspaudę „Shift“ raidžių išdėstyme, skaičių eilutėje rodoma simbolių sluoksnio eilutė (= \ &lt; &gt; [ ] { } | ~), o ne skaitmenys. Šiuos simbolius pasieksite vienu „Shift“ paspaudimu ir nereikės perjungti simbolių sluoksnio. Antrajame simbolių sluoksnyje skaičių eilutėje jau rodoma daugiau rodyklių ir palyginimo simbolių.</string>
+    <string name="layout_number_row_shift_symbols_info">Kai laikote nuspaudę „Shift“ raidžių išdėstyme, skaičių eilutėje rodoma simbolių sluoksnio eilutė (= \\ &lt; &gt; [ ] { } | ~), o ne skaitmenys. Šiuos simbolius pasieksite vienu „Shift“ paspaudimu ir nereikės perjungti simbolių sluoksnio. Antrajame simbolių sluoksnyje skaičių eilutėje jau rodoma daugiau rodyklių ir palyginimo simbolių.</string>
     <string name="layout_number_row_shift_symbols_subtitle">Paspauskite ir palaikykite „Shift“, kad skaičių eilutę pakeistumėte simboliais</string>
     <string name="layout_number_row_shift_symbols_title">Simboliai su „Shift“</string>
     <string name="layout_number_row_subtitle">Rodyti skaitmenų eilutę virš raidžių</string>
@@ -6463,7 +6459,7 @@
     <string name="lookup_settings_recordings_title">Įrašytas tarimas</string>
     <string name="lookup_settings_selection_subtitle">Rodyti paiešką kitų programų meniu pasirinktam tekstui</string>
     <string name="lookup_settings_selection_title">Ieškoti pasirinkimo meniu</string>
-    <string name="lookup_settings_site_custom_hint">Jo adresas su %s, kur įterpiamas žodis, pavyzdžiui, https://example.com/search?q=%s. Meniu „Atidaryti“ rodomas jo pavadinimu.</string>
+    <string name="lookup_settings_site_custom_hint" formatted="false">Jo adresas su %s, kur įterpiamas žodis, pavyzdžiui, https://example.com/search?q=%s. Meniu „Atidaryti“ rodomas jo pavadinimu.</string>
     <string name="lookup_settings_site_custom_title">Jūsų pačių svetainė</string>
     <string name="lookup_settings_site_subtitle">Siūlyti %1$s žodyno meniu „Atidaryti naudojant“</string>
     <string name="lookup_settings_style_title">Kortelė bakstelėtam žodžiui</string>
@@ -9097,7 +9093,6 @@
     <string name="search_kw_translate_models">vertimo neprisijungus modelio atsisiuntimas ištrynimas saugykla ml kit google</string>
     <string name="search_kw_translate_nllb">neprisijungus veikiančio vertimo modelio atsisiuntimas ištrynimas saugykla nllb meta facebook ctranslate2 200 kalbų suahilių amharų jorubų nekomercinis</string>
     <string name="search_kw_translate_only_downloaded">slėpti neprisijungus veikiančių modelių parinkiklio meniu trumpąjį filtrą</string>
-    <string name="search_kw_translate_server">openai suderinamas savarankiškai priglobtas vietinis llm ai modelis ollama llama studio vllm localai pokalbių užbaigimai</string>
     <string name="search_kw_typing">rašybos tikrinimas, automatinis užbaigimas, nuspėjamasis tekstas, braukimas, gestai, kontaktai, anuliuoti</string>
     <string name="search_kw_typing_auto_capitalize">automatinės didžiosios raidės automatinis didžiųjų raidžių rašymas</string>
     <string name="search_kw_typing_auto_close_brackets">automatinis porinių skliaustų uždarymas atitikimo užbaigimas</string>
@@ -9692,7 +9687,6 @@
     <string name="speech_voices_missing_languages">Nėra balso neprisijungus %1$s. Juos skaito paties telefono balsas.</string>
     <string name="speech_voices_not_in_build">Šioje versijoje nėra „ONNX Runtime“, todėl balsai neprisijungus nepasiekiami. Garsiai skaito paties telefono balsas.</string>
     <string name="speech_voices_offline_build_info">Šis neprisijungęs rinkinys negali atsisiųsti balsų. Skaitymui balsu naudojamas telefono teksto pavertimo kalba balsas.</string>
-    <string name="spell_checker_name">WM klaviatūra (Harper)</string>
     <string name="spell_module_title">Hunspell rašybos tikrintuvas</string>
     <string name="st_sign_in_no_client">Šioje versijoje nėra „SmartThings“ prisijungimo; vietoj to įklijuokite asmeninį prieigos raktą.</string>
     <string name="st_sign_in_subtitle">Jūsų naršyklė atidarys „Samsung“ prisijungimo puslapį. „SmartThings“ suteikia klaviatūrai raktą, kuris atsinaujina, jei nenaudojamas apie mėnesį.</string>
@@ -13216,7 +13210,7 @@
     <string name="typing_flick_popup_info">Kai laikote klavišą, turintį perbraukimo kryptis, virš klavišo esančiame iššokančiajame lange rodomas centrinis simbolis ir visi jo perbraukimo simboliai 3×3 tinklelyje. Tas, kurio link juda jūsų pirštas, yra apšviestas, todėl galite patikrinti prieš atitraukdami. Išjunkite tai, jei klavišai jau rodo savo perbraukimo kryptis ir nenorite, kad iššokantis langas uždengtų aplinkinius klavišus. Įjungta pagal numatytuosius nustatymus.</string>
     <string name="typing_flick_popup_subtitle">Palaikius brūkštelėjimo klavišą, jo simboliai rodomi kryžiumi, o po jūsų pirštu esantis simbolis yra paryškintas</string>
     <string name="typing_flick_popup_title">Brūkštelėjimo iššokantis langas</string>
-    <string name="typing_flick_reach_info">Kai įjungtas braukimo rašymas, perbraukimas, prasidedantis nuo raidės su papildomais simboliais, išlieka papildomu simboliu, kol pasiekia šį atstumą nuo vietos, kurioje palietėte ekraną, matuojant pagal klavišo įstrižainę. Viršijus šį atstumą, perbraukimas tampa braukiamu žodžiu. Perbraukimas, kuris pasuka arba pasiekia kitą raidę kryptimi, kurioje nėra papildomo simbolio, greičiau tampa žodžiu. Sumažinkite pasiekiamumą, jei ilgi braukimai nuo tų klavišų prasideda vėlai; padidinkite jį, jei ilgas perbraukimas virsta žodžiu. Numatytasis nustatymas yra 141 %.</string>
+    <string name="typing_flick_reach_info" formatted="false">Kai įjungtas braukimo rašymas, perbraukimas, prasidedantis nuo raidės su papildomais simboliais, išlieka papildomu simboliu, kol pasiekia šį atstumą nuo vietos, kurioje palietėte ekraną, matuojant pagal klavišo įstrižainę. Viršijus šį atstumą, perbraukimas tampa braukiamu žodžiu. Perbraukimas, kuris pasuka arba pasiekia kitą raidę kryptimi, kurioje nėra papildomo simbolio, greičiau tampa žodžiu. Sumažinkite pasiekiamumą, jei ilgi braukimai nuo tų klavišų prasideda vėlai; padidinkite jį, jei ilgas perbraukimas virsta žodžiu. Numatytasis nustatymas yra 141 %.</string>
     <string name="typing_flick_reach_subtitle">Kaip toli gali nueiti perbraukimas nuo greito klavišo ir vis tiek būti perbraukimas, prieš jį perimant slydimo rašymui</string>
     <string name="typing_flick_reach_title">Brūkštelėjimo pasiekiamumas</string>
     <string name="typing_forward_delete_swipe_subtitle">Braukite dešinėn per trynimo į priekį klavišą, kad ištrintumėte tekstą priekyje</string>
@@ -13569,7 +13563,7 @@
     <string name="typing_key_swipe_preset_punctuation_desc">Ant taško klavišo: kablelis kairėje, klaustukas viršuje, šauktukas dešinėje</string>
     <string name="typing_key_swipe_preset_subtitle">Skaičiai, simboliai arba redagavimo nuorodos vienu metu</string>
     <string name="typing_key_swipe_preset_symbols">Simboliai</string>
-    <string name="typing_key_swipe_preset_symbols_desc">! @ # $ % ^ &amp; * ( ) aukštyn ir į kairę viršutinėje eilutėje</string>
+    <string name="typing_key_swipe_preset_symbols_desc" formatted="false">! @ # $ % ^ &amp; * ( ) aukštyn ir į kairę viršutinėje eilutėje</string>
     <string name="typing_key_swipe_preset_title">Pridėti išankstinę nuostatą</string>
     <string name="typing_key_swipe_row_title">%1$s klavišas</string>
     <string name="typing_key_swipes_info">Priskirkite simbolį arba veiksmą bet kuria iš aštuonių krypčių aplink klavišą, ir trumpas perbraukimas nuo klavišo tą kryptimi įves jį arba įvykdys. Perbraukimai priklauso klavišui, o ne išdėstymui, todėl 1, kurį padedate į viršų ir į dešinę nuo Q, išliks QWERTY, AZERTY ir bet kuriame kitame išdėstyme, kuriame yra Q. Kai išdėstyme jau yra perbraukimas ta kryptimi, išdėstymo nustatytas perbraukimas išlieka. Kiekvienas klavišas savo paviršiuje rodo mažus savo perbraukimus, o slankusis įvedimas (glide typing) vis tiek veikia: perbraukimas, kuris pasuka arba tęsiasi į kitą raidę, įveda žodį. Klavišas su perbraukimais praranda perbraukimą žemyn užuominai ir skaidymą pasirinkimui. Jie rodomi tik raidžių puslapyje.</string>
@@ -13647,7 +13641,7 @@
     <string name="typing_letter_swipe_select_key_label">Braukti iki klavišo</string>
     <string name="typing_letter_swipe_type_words_desc">Braukimas per klavišus suformuoja vieną žodį</string>
     <string name="typing_letter_swipe_type_words_label">Rašyti žodžius</string>
-    <string name="typing_lm_strength_info">Rašant žodį, konteksto modelis perskaito iki tol parašytą sakinį ir iškelia jam tinkančius variantus, todėl po „noriu“ žodis „pirkti“ pakeičia „dėl“. Tai nustato, kiek modelis gali pakelti arba nuleisti žodį. 100% yra numatytoji reikšmė, išmatuota tūkstančiuose parašytų sakinių. Mažesnė reikšmė labiau pasitiki klavišais ir žodynais, o 0% neleidžia modeliui dalyvauti reitingavime, nors jis vis tiek numato kitą žodį. Didesnė reikšmė leidžia modeliui dažniau nustelbti tai, ką parašė klavišai, o tai gali padėti esant netvarkingam rašymui ir taip pat gali parinkti žodį, kurio neturėjote omenyje.</string>
+    <string name="typing_lm_strength_info" formatted="false">Rašant žodį, konteksto modelis perskaito iki tol parašytą sakinį ir iškelia jam tinkančius variantus, todėl po „noriu“ žodis „pirkti“ pakeičia „dėl“. Tai nustato, kiek modelis gali pakelti arba nuleisti žodį. 100% yra numatytoji reikšmė, išmatuota tūkstančiuose parašytų sakinių. Mažesnė reikšmė labiau pasitiki klavišais ir žodynais, o 0% neleidžia modeliui dalyvauti reitingavime, nors jis vis tiek numato kitą žodį. Didesnė reikšmė leidžia modeliui dažniau nustelbti tai, ką parašė klavišai, o tai gali padėti esant netvarkingam rašymui ir taip pat gali parinkti žodį, kurio neturėjote omenyje.</string>
     <string name="typing_lm_strength_subtitle">Kiek kontekstinis modelis keičia siūlomus žodžius pagal tai, ką rašote</string>
     <string name="typing_lm_strength_title">Kalbos modelio stiprumas</string>
     <string name="typing_magnifier_follows_subtitle">Laikyti didintuvą virš žymeklio. Išjungus, jis lieka virš klaviatūros</string>

@@ -1552,7 +1552,6 @@
     <string name="ime_gif_favourites_empty">Még nincsenek kedvencek. Nyomjon hosszan egy GIF-re a hozzáadáshoz.</string>
     <string name="ime_gif_favourites_label">Kedvencek</string>
     <string name="ime_gif_item_desc">GIF</string>
-    <string name="ime_gif_need_key_body">A GIF-eszközhöz API-kulcs szükséges a Klipy-től vagy a GIPHY-től. Mindkét kulcs ingyenes. Adjon meg egy kulcsot az eszköz beállításaiban.</string>
     <string name="ime_gif_recent_empty">Az elküldött GIF-ek itt jelennek meg.</string>
     <string name="ime_gif_recent_label">Legutóbbi</string>
     <string name="ime_gif_search_empty">Nincs GIF a(z) „%1$s” kifejezésre</string>
@@ -3167,8 +3166,6 @@
     <string name="ime_sticker_info_untitled">Nincs cím</string>
     <string name="ime_sticker_local_search_empty">Nincs a „%1$s” kifejezésre illeszkedő matricája</string>
     <string name="ime_sticker_manage_packs_action">Csomagok kezelése</string>
-    <string name="ime_sticker_need_key_body">A matricaeszközhöz API-kulcs szükséges a Klipy-től vagy a GIPHY-től. Mindkét kulcs ingyenes. Add meg a kulcsot az eszköz beállításaiban.</string>
-    <string name="ime_sticker_no_packs_empty">Még nincsenek matricacsomagok. Hozz létre egyet a beállításokban. A Klipy vagy GIPHY matricáit is megnyomva és nyomva tartva elmentheted őket ide.</string>
     <plurals name="ime_sticker_offer_count">
         <item quantity="one">%1$d matrica</item>
         <item quantity="other">%1$d matrica</item>

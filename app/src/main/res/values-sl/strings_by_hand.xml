@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Translations a person wrote or checked. tools/i18n/pull-play-translations.py
+     never writes these keys into strings.xml beside this file, so a Play pull
+     keeps them. A key here must not also be in that strings.xml: a resource
+     declared twice fails the build. -->
+<resources>
+    <string name="fonts_tool_gif_desc">Iščite GIF-e (KLIPY, GIPHY) in jih pošljite neposredno s tipkovnice</string>
+    <string name="import_stickers_empty_subtitle">Dodajte nalepke iz svojih fotografij ali pritisnite in pridržite nalepko KLIPY ali GIPHY na tipkovnici</string>
+    <string name="layout_editor_composer_khipro">Khipro Classic (ক্ষিপ্র)</string>
+    <string name="layout_extend_edge_keys_info">Nekatere vrstice so krajše od tipkovnice, na primer vrstica od A do L na QWERTY. Na levi in desni strani imajo prazen prostor. Če je ta nastavitev vklopljena, dotik v tem prostoru vnese tipko na tistem koncu vrstice, tako da dotik levo od A vnese A. Tipke ne spremenijo velikosti ali položaja. Poveča se le območje, ki ga lahko tapnete.</string>
+    <string name="search_kw_translate_server">openai združljiv samogostujoč lokalni llm ai model ollama llama studio vllm localai chat completions mozhi simplytranslate lingva translite libretranslate</string>
+    <string name="spell_checker_name">WM tipkovnica</string>
+    <string name="tooldetail_media_klipy_label">Ključ API za KLIPY</string>
+</resources>

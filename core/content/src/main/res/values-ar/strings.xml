@@ -118,7 +118,6 @@
     <string name="core_content_note_tag_work">عمل</string>
     <string name="core_content_selection_macro_add_contact">جهة اتصال</string>
     <string name="core_content_selection_macro_add_furigana">إضافة فوريغانا</string>
-    <string name="core_content_selection_macro_add_nikud">إضافة تشكيل (ניקוד)</string>
     <string name="core_content_selection_macro_add_tashkeel">إضافة تشكيل</string>
     <string name="core_content_selection_macro_calendar">التقويم</string>
     <string name="core_content_selection_macro_call">اتصال</string>
@@ -207,7 +206,6 @@
         <item quantity="one">أزال التطبيق %1$d من المشغلات التي لا يمكن للوحة المفاتيح مراقبتها. تبقى مقتطفاتها في القائمة.</item>
         <item quantity="other">أزال التطبيق %1$d من المشغلات التي لا يمكن للوحة المفاتيح مراقبتها. تبقى مقتطفاتها في القائمة.</item>
     </plurals>
-    <string name="core_content_snippet_text_bad_header">يبدأ بـ 111 ولكنه ليس سطر تشغيل 111 كاملاً. لبدء سطر نصي بـ 111، اكتب \111 بدلاً من ذلك</string>
     <string name="core_content_snippet_text_bad_pattern">لا يمكن استخدام النموذج: %1$s</string>
     <string name="core_content_snippet_text_bad_value">لا يمكن لـ %1$s أن يكون %2$s</string>
     <string name="core_content_snippet_text_before_header">النص قبل أول خط تشغيل ===. ابدأ كتلة بواحدة، أو ابدأ السطر بـ #</string>
@@ -220,7 +218,7 @@
     <string name="core_content_snippet_text_skipped_line">تم تخطي المقطع في السطر %1$d، والذي يحتوي على خطأ</string>
     <string name="core_content_snippet_text_unknown_link">يسمي الرابط @link %1$s، ولا توجد أي فقرة هنا بهذا المشغل</string>
     <string name="core_content_snippet_text_unknown_picture">يحتوي @picture على الأسماء %1$s، والتي لا يستخدمها أي مقتطف. أضف الصور في محرر المقتطفات نفسه</string>
-    <string name="core_content_snippet_text_unknown_setting">لوحة المفاتيح لا تعرف الإعداد %1$s. لبدء نص المقتطف بـ @، اكتب \@ بدلاً من ذلك</string>
+    <string name="core_content_snippet_text_unknown_setting">لوحة المفاتيح لا تعرف الإعداد %1$s. لبدء نص المقتطف بـ @، اكتب \\@ بدلاً من ذلك</string>
     <string name="core_content_snippet_var_app_info">اسم التطبيق الذي تكتب فيه</string>
     <string name="core_content_snippet_var_battery_info">شحن البطارية، على سبيل المثال 85%</string>
     <string name="core_content_snippet_var_clip_info">أحدث إدخال في الحافظة</string>

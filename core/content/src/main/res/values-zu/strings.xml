@@ -207,7 +207,6 @@
         <item quantity="one">Uhlelo lokusebenza lususe i-trigger engu-%1$d ikhibhodi engakwazi ukuyibheka. Isiqeshana sayo sihlala ohlwini.</item>
         <item quantity="other">Uhlelo lokusebenza lususe ama-trigger angu-%1$d ikhibhodi engakwazi ukuwabheka. Iziqeshana zazo zihlala ohlwini.</item>
     </plurals>
-    <string name="core_content_snippet_text_bad_header">Kuqala ngo-=== kodwa akuyona ulayini womculo ogcwele ka-===. Ukuqala ulayini wombhalo ngo-===, bhala u-\3 esikhundleni salokho</string>
     <string name="core_content_snippet_text_bad_pattern">Iphethini ayikwazi ukusetshenziswa: %1$s</string>
     <string name="core_content_snippet_text_bad_value">%1$s akukwazi ukuba ngu-%2$s</string>
     <string name="core_content_snippet_text_before_header">Umbhalo ngaphambi komugqa wokuqala === wenqaba ===. Qala ibhulokhi ngelilodwa, noma uqale umugqa ngo-#</string>
@@ -219,7 +218,7 @@
     </plurals>
     <string name="core_content_snippet_text_unknown_link">I-@link iqamba u-%1$s, futhi akukho snippet lapha enaleso sikhuthazo</string>
     <string name="core_content_snippet_text_unknown_picture">I-@picture igama liyi-%1$s, elingasetshenziswa i-snippet. Engeza izithombe kumhleli we-snippet</string>
-    <string name="core_content_snippet_text_unknown_setting">Ikhibhodi ayisazi isilungiselelo %1$s. Ukuze uqale umbhalo wesiqeshana ngo-@, bhala u-\@ esikhundleni salokho</string>
+    <string name="core_content_snippet_text_unknown_setting">Ikhibhodi ayisazi isilungiselelo %1$s. Ukuze uqale umbhalo wesiqeshana ngo-@, bhala u-\\@ esikhundleni salokho</string>
     <string name="core_content_snippet_var_app_info">Igama lohlelo lokusebenza oluthayiphayo</string>
     <string name="core_content_snippet_var_battery_info">Ukushajwa kwebhethri, isibonelo 85%</string>
     <string name="core_content_snippet_var_clip_info">Okufakiwe kwakamuva ebhodini lokunamathisela</string>

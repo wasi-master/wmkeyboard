@@ -1552,7 +1552,6 @@
     <string name="ime_gif_favourites_empty">Lemmikuid veel pole. GIF-i lisamiseks vajuta sellel pikalt.</string>
     <string name="ime_gif_favourites_label">Lemmikud</string>
     <string name="ime_gif_item_desc">GIF</string>
-    <string name="ime_gif_need_key_body">GIF-tööriist vajab API-võtit Klipy-lt või GIPHY-lt. Mõlemad võtmed on tasuta. Lisage selle tööriista seadetesse võti.</string>
     <string name="ime_gif_recent_empty">Siia ilmuvad teie saadetud GIF-id.</string>
     <string name="ime_gif_recent_label">Hiljutised</string>
     <string name="ime_gif_search_empty">GIF-e päringule „%1$s“ ei leitud</string>
@@ -2016,7 +2015,6 @@
     <string name="ime_key_caps_lock">Suurtähelukk</string>
     <string name="ime_key_caps_lock_on">Suurtähelukk sees</string>
     <string name="ime_key_delete">Kustuta</string>
-    <string name="ime_key_emoji">" इमोजी"</string>
     <string name="ime_key_escape">Välju</string>
     <string name="ime_key_forward_delete">Edasisuunatud kustutamine</string>
     <string name="ime_key_generic">Klahv</string>
@@ -3161,14 +3159,11 @@
     <string name="ime_sticker_add_to_pack_action">Lisa %1$s</string>
     <string name="ime_sticker_create_desc">Loo kleebis viiba põhjal</string>
     <string name="ime_sticker_edit_keywords_action">Muuda pealkirja ja märksõnu</string>
-    <string name="ime_sticker_info_emoji">" इमोजी: %1$s"</string>
     <string name="ime_sticker_info_keywords">Märksõnad: %1$s</string>
     <string name="ime_sticker_info_pack">Pakk: %1$s</string>
     <string name="ime_sticker_info_untitled">Pealkirjata</string>
     <string name="ime_sticker_local_search_empty">Ükski sinu kleebis ei vasta otsingule „%1$s“</string>
     <string name="ime_sticker_manage_packs_action">Halda pakke</string>
-    <string name="ime_sticker_need_key_body">Kleebiste tööriist vajab API-võtit Klipy või GIPHY teenusest. Mõlemad võtmed on tasuta. Lisage selle tööriista seadetesse võti.</string>
-    <string name="ime_sticker_no_packs_empty">Kleebisepakke veel pole. Loo pakk seadetes. Samuti võid siia salvestamiseks vajutada ja hoida all Klipy või GIPHY kleebist.</string>
     <plurals name="ime_sticker_offer_count">
         <item quantity="one">%1$d kleebis</item>
         <item quantity="other">%1$d kleebist</item>
@@ -3253,7 +3248,6 @@
     <string name="ime_themes_mode_locked_info">%1$s režiim määrab teema, kui see on aktiivne.</string>
     <string name="ime_themes_more_label">Rohkem teemasid</string>
     <string name="ime_themes_pick_info">Vajutage teemale selle kasutamiseks. Rohkem teemasid ja teavet selle kohta, millised siin kuvatakse, leiate seadetest.</string>
-    <string name="ime_themes_tab_emoji">" इमोजी"</string>
     <string name="ime_themes_tab_fonts">Fondid</string>
     <string name="ime_themes_tab_icons">Ikoonid</string>
     <string name="ime_themes_tab_themes">Teemad</string>
@@ -3335,7 +3329,6 @@
     <string name="ime_tool_debug_info">Silumisteave</string>
     <string name="ime_tool_dictionary">Sõnastik</string>
     <string name="ime_tool_doc_scan">Dokumendi skannimine</string>
-    <string name="ime_tool_emoji">" इमोजी"</string>
     <string name="ime_tool_emoji_mix">Emoji segud</string>
     <string name="ime_tool_fancy">Uhke tekst</string>
     <string name="ime_tool_files">Failid</string>

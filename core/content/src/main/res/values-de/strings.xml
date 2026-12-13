@@ -207,7 +207,7 @@
         <item quantity="one">Die App hat %1$d Trigger entfernt, den die Tastatur nicht überwachen kann. Das Snippet bleibt in der Liste.</item>
         <item quantity="other">Die App hat %1$d Trigger entfernt, die die Tastatur nicht überwachen kann. Die Snippets bleiben in der Liste.</item>
     </plurals>
-    <string name="core_content_snippet_text_bad_header">Beginnt mit ===, ist aber keine vollständige === Trigger-===-Zeile. Um eine Textzeile mit === zu beginnen, schreiben Sie stattdessen \===</string>
+    <string name="core_content_snippet_text_bad_header">Beginnt mit ===, ist aber keine vollständige === Trigger-===-Zeile. Um eine Textzeile mit === zu beginnen, schreiben Sie stattdessen \\===</string>
     <string name="core_content_snippet_text_bad_pattern">Das Muster kann nicht verwendet werden: %1$s</string>
     <string name="core_content_snippet_text_bad_value">%1$s kann nicht %2$s sein</string>
     <string name="core_content_snippet_text_before_header">Text vor der ersten === Trigger === Zeile. Beginnen Sie einen Block mit einem oder beginnen Sie die Zeile mit #</string>
@@ -220,7 +220,7 @@
     <string name="core_content_snippet_text_skipped_line">Snippet in Zeile %1$d übersprungen, da es einen Fehler enthält</string>
     <string name="core_content_snippet_text_unknown_link">Das @link benennt %1$s, und kein Snippet hier hat diesen Auslöser</string>
     <string name="core_content_snippet_text_unknown_picture">Das @picture heißt %1$s, was kein Snippet verwendet. Füge Bilder im eigenen Editor des Snippets hinzu</string>
-    <string name="core_content_snippet_text_unknown_setting">Die Tastatur kennt die Einstellung %1$s nicht. Um einen Snippet-Text mit @ zu beginnen, schreiben Sie stattdessen \@</string>
+    <string name="core_content_snippet_text_unknown_setting">Die Tastatur kennt die Einstellung %1$s nicht. Um einen Snippet-Text mit @ zu beginnen, schreiben Sie stattdessen \\@</string>
     <string name="core_content_snippet_var_app_info">Der Name der App, in der Sie tippen</string>
     <string name="core_content_snippet_var_battery_info">Die Batterieladung, zum Beispiel 85%</string>
     <string name="core_content_snippet_var_clip_info">Der neueste Eintrag in der Zwischenablage</string>

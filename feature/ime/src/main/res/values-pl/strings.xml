@@ -1549,7 +1549,6 @@
     <string name="ime_gif_favourites_empty">Brak ulubionych. Przytrzymaj GIF, aby go dodać.</string>
     <string name="ime_gif_favourites_label">Ulubione</string>
     <string name="ime_gif_item_desc">GIF</string>
-    <string name="ime_gif_need_key_body">Narzędzie GIF wymaga klucza API z Klipy lub GIPHY. Oba klucze są darmowe. Dodaj klucz w ustawieniach tego narzędzia.</string>
     <string name="ime_gif_recent_empty">Tutaj pojawią się wysłane przez Ciebie pliki GIF.</string>
     <string name="ime_gif_recent_label">Ostatnie</string>
     <string name="ime_gif_search_empty">Brak GIF-ów dla „%1$s”</string>
@@ -3165,8 +3164,6 @@
     <string name="ime_sticker_info_untitled">Brak tytułu</string>
     <string name="ime_sticker_local_search_empty">Brak Twoich naklejek pasujących do „%1$s”</string>
     <string name="ime_sticker_manage_packs_action">Zarządzaj pakietami</string>
-    <string name="ime_sticker_need_key_body">Narzędzie naklejek wymaga klucza API z Klipy lub GIPHY. Oba klucze są darmowe. Dodaj klucz w ustawieniach tego narzędzia.</string>
-    <string name="ime_sticker_no_packs_empty">Brak pakietów naklejek. Utwórz pakiet w ustawieniach. Możesz też nacisnąć i przytrzymać naklejkę z Klipy lub GIPHY, aby zapisać ją tutaj.</string>
     <plurals name="ime_sticker_offer_count">
         <item quantity="one">%1$d naklejka</item>
         <item quantity="other">%1$d naklejek</item>

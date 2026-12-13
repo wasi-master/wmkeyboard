@@ -207,7 +207,6 @@
         <item quantity="one">ایپ نے %1$d ٹرگر ہٹا دیا ہے جس پر کی بورڈ نظر نہیں رکھ سکتا۔ اس کا اسنیپٹ فہرست میں موجود ہے۔</item>
         <item quantity="other">ایپ نے %1$d ٹرگرز ہٹا دیے ہیں جن پر کی بورڈ نظر نہیں رکھ سکتا۔ ان کے اسنیپٹس فہرست میں موجود ہیں۔</item>
     </plurals>
-    <string name="core_content_snippet_text_bad_header">ٵـ ٵـ ٵـ</string>
     <string name="core_content_snippet_text_bad_pattern">یہ پیٹرن استعمال نہیں کیا جا سکتا: %1$s</string>
     <string name="core_content_snippet_text_bad_value">%1$s %2$s نہیں ہو سکتا</string>
     <string name="core_content_snippet_text_before_header">پہلے === ٹرिガー === لائن سے پہلے کا متن۔ ایک کے ساتھ بلاک شروع کریں، یا # کے ساتھ لائن شروع کریں</string>
@@ -220,7 +219,7 @@
     <string name="core_content_snippet_text_skipped_line">لائن %1$d پر موجود اسنیپ کو چھوڑ دیا گیا، جس میں ایک غلطی تھی</string>
     <string name="core_content_snippet_text_unknown_link">\@link کا نام %1$s ہے، اور یہاں کوئی اقتباس اس ٹرگر کا حامل نہیں ہے</string>
     <string name="core_content_snippet_text_unknown_picture">\@picture کا نام %1$s ہے، جسے کوئی بھی سنپٹ استعمال نہیں کرتا۔ سنپٹ کے اپنے ایڈیٹر میں تصاویر شامل کریں</string>
-    <string name="core_content_snippet_text_unknown_setting">کی بورڈ سیٹنگ %1$s کو نہیں جانتا۔ اقتباس کے متن کو @ سے شروع کرنے کے لیے، اس کے بجائے \@ لکھیں</string>
+    <string name="core_content_snippet_text_unknown_setting">کی بورڈ سیٹنگ %1$s کو نہیں جانتا۔ اقتباس کے متن کو @ سے شروع کرنے کے لیے، اس کے بجائے \\@ لکھیں</string>
     <string name="core_content_snippet_var_app_info">اس ایپ کا نام جس میں آپ ٹائپ کرتے ہیں</string>
     <string name="core_content_snippet_var_battery_info">بیٹری کا چارج، مثال کے طور پر 85%</string>
     <string name="core_content_snippet_var_clip_info">کلپ بورڈ کا تازہ ترین اندراج</string>

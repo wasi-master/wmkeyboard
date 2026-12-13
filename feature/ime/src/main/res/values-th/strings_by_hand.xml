@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Translations a person wrote or checked. tools/i18n/pull-play-translations.py
+     never writes these keys into strings.xml beside this file, so a Play pull
+     keeps them. A key here must not also be in that strings.xml: a resource
+     declared twice fails the build. -->
+<resources>
+    <string name="ime_gif_need_key_body">เครื่องมือ GIF จำเป็นต้องมีคีย์ API จาก KLIPY หรือ GIPHY ซึ่งทั้งสองคีย์นั้นฟรี เพิ่มคีย์ในการตั้งค่าสำหรับเครื่องมือนี้</string>
+    <string name="ime_sticker_need_key_body">เครื่องมือสติกเกอร์ต้องใช้ API key จาก KLIPY หรือ GIPHY ซึ่งทั้งสองคีย์นั้นฟรี โปรดเพิ่มคีย์ในการตั้งค่าสำหรับเครื่องมือนี้</string>
+    <string name="ime_sticker_no_packs_empty">ยังไม่มีชุดสติกเกอร์ สร้างชุดสติกเกอร์ได้ในการตั้งค่า หรือกดค้างที่สติกเกอร์จาก KLIPY หรือ GIPHY เพื่อบันทึกไว้ที่นี่</string>
+</resources>

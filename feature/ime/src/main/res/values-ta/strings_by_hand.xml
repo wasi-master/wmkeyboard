@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Translations a person wrote or checked. tools/i18n/pull-play-translations.py
+     never writes these keys into strings.xml beside this file, so a Play pull
+     keeps them. A key here must not also be in that strings.xml: a resource
+     declared twice fails the build. -->
+<resources>
+    <string name="ime_gif_need_key_body">GIF கருவிக்கு KLIPY அல்லது GIPHY இலிருந்து API விசை தேவை. இரண்டு விசைகளும் இலவசம். இந்தக் கருவிக்கான அமைப்புகளில் விசையைச் சேர்க்கவும்.</string>
+    <string name="ime_sticker_need_key_body">ஸ்டிக்கர் கருவிக்கு KLIPY அல்லது GIPHY இலிருந்து API விசை தேவை. இரண்டு சாவிகளும் இலவசம். இந்த கருவிக்கான அமைப்புகளில் ஒரு விசையைச் சேர்க்கவும்.</string>
+    <string name="ime_sticker_no_packs_empty">ஸ்டிக்கர் பேக்குகள் இன்னும் இல்லை. அமைப்புகளில் ஒரு பேக்கை உருவாக்கவும். KLIPY அல்லது GIPHY இலிருந்து ஒரு ஸ்டிக்கரை இங்கே சேமிக்க அதை அழுத்திப் பிடிக்கலாம்.</string>
+</resources>

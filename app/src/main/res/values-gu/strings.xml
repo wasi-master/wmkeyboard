@@ -153,7 +153,6 @@
     <string name="about_pack_firefox_translations_used">બર્ગામોટ એન્જિન માટેના અનુવાદ મોડલ્સ, મોઝિલા તરફથી ભાષાની દિશા મુજબ ડાઉનલોડ કરેલ</string>
     <string name="about_pack_hanja_used">કોરિયન માટે હાંજા શબ્દકોશ</string>
     <string name="about_pack_hazm_used">અડધી-જગ્યાઓ ઠીક કરો પાછળના પર્શિયન અંતરના નિયમો</string>
-    <string name="about_pack_hunspell_tr_used">ককক</string>
     <string name="about_pack_kiwi_used">કોરિયન સ્પેસિંગ સુધારણા</string>
     <string name="about_pack_llm_used">કેટલોગમાં ઓન-ડિવાઇસ AI મોડેલ્સ. દરેક મોડેલ પંક્તિ તેના પોતાના લાયસન્સનું નામ આપે છે; Gemma 3 પાસે Google ની શરતો છે, અન્ય Apache-2.0 છે</string>
     <string name="about_pack_louis_used">સંક્ષિપ્ત બ્રેઇલ: અનુવાદક રીલીઝના સ્ત્રોતમાંથી native/louis-jni દ્વારા નિર્મિત તેની પોતાની બદલી શકાય તેવી લાઇબ્રેરી તરીકે મોકલે છે અને તેના કોષ્ટકો વિનંતી પર ડાઉનલોડ થાય છે</string>
@@ -172,7 +171,6 @@
     <string name="about_pack_unihan_used">Cangjie ઇનપુટ કોડ ટેબલ (kCangjie ફીલ્ડ)</string>
     <string name="about_pack_waifu2x_used">અપસ્કેલરના નેટવર્ક્સ, જે સ્ટીકરો અને ફોટાને મોટા કદમાં ફરીથી ડ્રો કરે છે, તે માંગ પર ડાઉનલોડ કરવામાં આવ્યા</string>
     <string name="about_pack_wordlists_used">300 થી વધુ ભાષાઓ માટે અનુમાનિત શબ્દ સૂચિઓ, FrequencyWords (OpenSubtitles), Leipzig Corpora, Wikimedia, wordfreq અને અન્ય તરફથી</string>
-    <string name="about_pack_wubi_used">ককক</string>
     <string name="about_persona_depth_balanced">એક સારું સંતુલન</string>
     <string name="about_persona_depth_minimal">તેને સરળ રાખો</string>
     <string name="about_persona_depth_power">મને બધું જ બતાવો</string>
@@ -503,7 +501,6 @@
     <string name="appearance_key_hint_size_title">કી હિન્ટ ફોન્ટ સાઈઝ</string>
     <string name="appearance_key_label_case_follow">શિફ્ટને અનુસરો</string>
     <string name="appearance_key_label_case_lower">નાની અન્‍તરાક્ષરી (લોઅરકેસ)</string>
-    <string name="appearance_key_label_case_subtitle">अक्षरोने नाना के मोटा अक्षरोमां छोयो, के शिफ्ट फलो करो</string>
     <string name="appearance_key_label_case_title">કઈ પર અક્ષર કેસ</string>
     <string name="appearance_key_label_case_upper">મૂળાક્ષરો</string>
     <string name="appearance_key_label_offset_x_subtitle">દરેક કી પરના અક્ષરને એક તરફ ખસેડે છે, જે મોટા સંકેતથી દૂર હોય છે</string>
@@ -1002,7 +999,7 @@
     <string name="backup_blacklist_language_label">આમાં બ્લોક કરો</string>
     <string name="backup_blacklist_language_word_subtitle">માત્ર %1$s માં</string>
     <string name="backup_blacklist_no_matches">\"%1$s\" સાથે કોઈ અવરોધિત શબ્દ મળતો નથી.</string>
-    <string name="backup_blacklist_pattern_backreference_error">\1 જેવા બેકરેફરન્સની મંજૂરી નથી.</string>
+    <string name="backup_blacklist_pattern_backreference_error">\\1 જેવા બેકરેફરન્સની મંજૂરી નથી.</string>
     <string name="backup_blacklist_pattern_body">કેસને અવગણીને, પેટર્ન શરૂઆતથી અંત સુધી મેળ ખાતા દરેક શબ્દને છુપાવે છે. /lo+l/ એ lol અને loooool છુપાવે છે પરંતુ lolly નહીં.</string>
     <string name="backup_blacklist_pattern_empty_error">સ્લેશ વચ્ચે એક પેટર્ન લખો.</string>
     <string name="backup_blacklist_pattern_everything_error">આ પેટર્ન દરેક શબ્દ છુપાવી દેશે.</string>
@@ -1032,7 +1029,6 @@
     <string name="backup_cloud_sign_in_failed">એપ સાઇન ઇન કરી શકી નથી. ઇમેઇલ અને પાસવર્ડ તપાસો, પછી ફરી પ્રયાસ કરો.</string>
     <string name="backup_cloud_signed_in_as">%1$s તરીકે સાઇન ઇન કર્યું છે.</string>
     <string name="backup_contents_column_frequent">વારંવાર</string>
-    <string name="backup_contents_column_main">ককক</string>
     <string name="backup_delete_word_desc">%1$s કાઢી નાખો</string>
     <string name="backup_dictionary_added_subtitle">તમે આ શબ્દ ઉમેર્યો છે</string>
     <string name="backup_dictionary_empty">અહીં હજુ કંઈ નથી. જો પ્રાઇવસીમાં \"ટાઇપિંગમાંથી શીખો\" ચાલુ હોય, તો તમે ટાઇપ કરો તેમ શબ્દો દેખાય છે. તમે ઉપર એક શબ્દ પણ ઉમેરી શકો છો.</string>
@@ -1047,7 +1043,6 @@
         <item quantity="one">%1$d શબ્દ નિકાસ કર્યો</item>
         <item quantity="other">%1$d શબ્દો નિકાસ કર્યા</item>
     </plurals>
-    <string name="backup_dictionary_export_empty">निकास करवा माटे हजु কोঈ शব্দো नथी</string>
     <string name="backup_dictionary_export_failed">ફાઇલ લખી શકાઈ નથી</string>
     <string name="backup_dictionary_export_subtitle">તમારા શબ્દો, તે બધા અથવા એક ભાષાના, .txt ફાઇલ તરીકે જેને Gboard અને આ સ્ક્રીન ફરીથી આયાત કરી શકે છે</string>
     <string name="backup_dictionary_export_title">ટેક્સ્ટ ફાઇલમાં નિકાસ કરો</string>
@@ -1223,7 +1218,6 @@
     <string name="backup_location_add">લોકેશન ઉમેરો</string>
     <string name="backup_location_add_subtitle">એક ફોલ્ડર, તમારું પોતાનું સર્વર, અથવા ક્લાઉડ એકાઉન્ટ</string>
     <string name="backup_location_address">સરનામું: %1$s</string>
-    <string name="backup_location_backup_here_subtitle">स्वયંચાલિત બેકઅપ આ સ્થાન પર જાય છે</string>
     <string name="backup_location_backup_here_title">અહીં બેકઅપ લો</string>
     <string name="backup_location_contents_group">શું જાય છે</string>
     <string name="backup_location_contents_info">બંધ, આ સ્થાનને બાકીના બધાની જેમ જ ફાઇલ મળે છે. ચાલુ, તેને પોતાની ફાઇલ મળે છે, અહીં તમે ટિક કરેલા ભાગો સાથે: ઉદાહરણ તરીકે, બધું જ તમારા પોતાના સર્વર પર, અને માત્ર સેટિંગ્સ જ શેર કરેલા ફોલ્ડર પર. પાસફ્રેઝ એ ઓટોમેટિક બેકઅપ સ્ક્રીન પરનો પાસફ્રેઝ છે.</string>
@@ -1522,7 +1516,7 @@
     <string name="backup_smb_encrypt_title">કનેક્શનને એન્ક્રિપ્ટ કરો</string>
     <string name="backup_smb_host_hint">નામ અથવા IP એડ્રેસ, ઉદાહરણ તરીકે 192.168.1.20</string>
     <string name="backup_smb_path_hint">શેરમાં એક ફોલ્ડર. શેરની શરૂઆતનો ઉપયોગ કરવા માટે આને ખાલી રાખો. જો ફોલ્ડર ત્યાં ન હોય તો એપ તેને બનાવી દેશે.</string>
-    <string name="backup_smb_share_hint">ફક્ત શેરનું નામ. \nasbackups માટે, backups ટાઈપ કરો.</string>
+    <string name="backup_smb_share_hint">ફક્ત શેરનું નામ. \\\\nas\\backups માટે, backups ટાઈપ કરો.</string>
     <string name="backup_smb_share_label">શેર</string>
     <string name="backup_sync_contents_title">શું સિંક થાય છે</string>
     <plurals name="backup_sync_done_changes">
@@ -1729,7 +1723,7 @@
     <string name="clipboard_key_row_subtitle">ક્લિપબોર્ડ પેનલની નીચેની બાજુએ કીની એક હરોળ</string>
     <string name="clipboard_key_row_title">ABC, સ્પેસ અને એન્ટર કી</string>
     <string name="clipboard_limits_group">મર્યાદાઓ</string>
-    <string name="clipboard_line_spacing_info">100% પર ક્લિપની લાઈનો ફોન્ટ પરવાનગી આપે તેટલી નજીક બેસે છે. તેને ફેલાવવા માટે તેને વધારો. ડિફોલ્ટ 130% છે.</string>
+    <string name="clipboard_line_spacing_info" formatted="false">100% પર ક્લિપની લાઈનો ફોન્ટ પરવાનગી આપે તેટલી નજીક બેસે છે. તેને ફેલાવવા માટે તેને વધારો. ડિફોલ્ટ 130% છે.</string>
     <string name="clipboard_line_spacing_subtitle">ક્લિપના ટેક્સ્ટની લાઈનો વચ્ચેની જગ્યા</string>
     <string name="clipboard_line_spacing_title">લાઇન સ્પેસિંગ</string>
     <string name="clipboard_line_spacing_value">%1$d%%</string>
@@ -1803,8 +1797,8 @@
     <string name="clipboard_search_notes_info">આ સેટિંગ ચાલુ હોવાથી, ક્લિપબોર્ડ શોધ તમારી નોંધોની અંદર પણ જોવે છે અને તે ક્લિપ્સની ઉપર મળતા પેરેાગ્રાફ્સની યાદી આપે છે જે મેળ ખાય છે. તેને ટાઇપ કરવા માટે પેસેજ પર ટેપ કરો, અથવા તેની નોંધ ખોલવા માટે તેને દબાવી રાખો. રેગ્યુલર એપ્રેશન્સ સ્વિચ અને ટેગ ફિલ્ટર પણ નોંધો પર કામ કરે છે: ક્વોટ્સ ટેગ કરેલી નોંધ ક્વોટ્સ ટેગ હેઠળ તેની સાથેની ક્લિપની જેમ દેખાય છે. લિંક્સ, ઇમેજિસ, ફાઇલો, પિન કરેલ, અનપિન કરેલ અને ડુપ્લિકેટ્સ ફિલ્ટર્સ નોંધોને છોડી દે છે. લૉક કરેલી નોંધો ક્યારેય શોધવામાં આવતી નથી. આ સેટિંગ ડિફોલ્ટ રૂપે ચાલુ છે.</string>
     <string name="clipboard_search_notes_subtitle">ક્લિપ્સની ઉપર, તમારી નોંધોમાંથી શોધ સાથે મેળ ખાતા ફકરાઓની યાદી બનાવો</string>
     <string name="clipboard_search_notes_title">નોંધો પણ શોધો</string>
-    <string name="clipboard_search_regex_info">આ સેટિંગ ચાલુ હોવાથી, તમે ક્લિપબોર્ડ સર્ચમાં જે ટાઇપ કરો છો તે સાદા ટેક્સ્ટને બદલે રેગ્યુલર એક્સપ્રેશન છે. ^https વેબ સરનામાં સાથે શરૂ થતી ક્લિપ્સ શોધે છે, \d{6} એક હરોળમાં છ અંકો શોધે છે, અને invoice|receipt બંનેમાંથી કોઈ પણ શબ્દ શોધે છે. કેસ ક્યારેય મહત્વનો નથી. એક પેટર્ન જે હજુ પૂર્ણ થઈ નથી, જેમ કે ખુલ્લો કૌંસ, તે પૂર્ણ ન થાય ત્યાં સુધી સાદા ટેક્સ્ટ તરીકે શોધે છે, જેથી તમે ટાઇપ કરો ત્યારે સૂચિ ખાલી ન થઈ જાય. આ સેટિંગ ડિફોલ્ટ રૂપે બંધ છે.</string>
-    <string name="clipboard_search_regex_subtitle">શોધને એક પેટર્ન તરીકે વાંચો, જેમ કે ^https અથવા \d{6}</string>
+    <string name="clipboard_search_regex_info">આ સેટિંગ ચાલુ હોવાથી, તમે ક્લિપબોર્ડ સર્ચમાં જે ટાઇપ કરો છો તે સાદા ટેક્સ્ટને બદલે રેગ્યુલર એક્સપ્રેશન છે. ^https વેબ સરનામાં સાથે શરૂ થતી ક્લિપ્સ શોધે છે, \\d{6} એક હરોળમાં છ અંકો શોધે છે, અને invoice|receipt બંનેમાંથી કોઈ પણ શબ્દ શોધે છે. કેસ ક્યારેય મહત્વનો નથી. એક પેટર્ન જે હજુ પૂર્ણ થઈ નથી, જેમ કે ખુલ્લો કૌંસ, તે પૂર્ણ ન થાય ત્યાં સુધી સાદા ટેક્સ્ટ તરીકે શોધે છે, જેથી તમે ટાઇપ કરો ત્યારે સૂચિ ખાલી ન થઈ જાય. આ સેટિંગ ડિફોલ્ટ રૂપે બંધ છે.</string>
+    <string name="clipboard_search_regex_subtitle">શોધને એક પેટર્ન તરીકે વાંચો, જેમ કે ^https અથવા \\d{6}</string>
     <string name="clipboard_search_regex_title">રેગ્યુલર એક્સપ્રેશન</string>
     <string name="clipboard_search_subtitle">ક્લિપબોર્ડ પેનલની ટોચ પર સર્ચ બાર બતાવો. તમે ટાઇપ કરો તેમ તે હિસ્ટ્રીને ફિલ્ટર કરે છે</string>
     <string name="clipboard_search_title">સર્ચ બાર</string>
@@ -2066,7 +2060,7 @@
     <string name="community_publish_updates_hint">તમે અગાઉ પ્રકાશિત કરેલ %1$s ની ID, તેનું નવું વર્ઝન મોકલવા માટે</string>
     <string name="community_publish_updates_label">તમારા અગાઉનાને બદલે છે (વૈકલ્પિક)</string>
     <string name="copy_rules_add_action">નિયમ ઉમેરો</string>
-    <string name="copy_rules_add_body">પેટર્ન એક રેગ્યુલર એક્સપ્રેશન છે, અને કેસ મહત્વનો નથી. https?://(www\.)? દરેક વેબ એડ્રેસમાંથી આગળનો ભાગ દૂર કરે છે. રિપ્લેસમેન્ટ પેટર્નના જૂથનું નામ આપી શકે છે, જેમ કે $1.</string>
+    <string name="copy_rules_add_body">પેટર્ન એક રેગ્યુલર એક્સપ્રેશન છે, અને કેસ મહત્વનો નથી. https?://(www\\.)? દરેક વેબ એડ્રેસમાંથી આગળનો ભાગ દૂર કરે છે. રિપ્લેસમેન્ટ પેટર્નના જૂથનું નામ આપી શકે છે, જેમ કે $1.</string>
     <string name="copy_rules_add_title">નિયમ ઉમેરો</string>
     <string name="copy_rules_bad_pattern">આ પેટર્ન હજુ સુધી રેગ્યુલર એક્સપ્રેશન નથી</string>
     <string name="copy_rules_delete_desc">નિયમ %1$s કાઢી નાખો</string>
@@ -2093,7 +2087,6 @@
     <string name="custombuttons_add_shortcut_subtitle">કોઈ બીજી એપ્લિકેશન દ્વારા આપવામાં આવતો શોર્ટકટ, જેમ કે બ્રાઉઝરનું નવું ઇનકોગ્નિટો ટેબ</string>
     <string name="custombuttons_add_shortcut_title">એપ શોર્ટકટ</string>
     <string name="custombuttons_add_title">બટન ઉમેરો</string>
-    <string name="custombuttons_all_added">আমাংথী পর্যেকপর এক বটন ঝে</string>
     <string name="custombuttons_caption">ટૂલબાર અને ટૂલબોક્સ માટે તમારા પોતાના બટનો. જ્યારે તેની સેટિંગ ચાલુ હોય ત્યારે સેટિંગ સ્વિચ પ્રકાશિત થાય છે. ફ્લોટિંગ બટન તેમાંથી કોઈપણ ચલાવી શકે છે: ફ્લોટિંગ બટન › તમારા બટનો હેઠળ એક પસંદ કરો.</string>
     <plurals name="custombuttons_count">
         <item quantity="one">%1$d બટન</item>
@@ -2112,7 +2105,6 @@
     <string name="custombuttons_kind_shortcut">એપ શૉર્ટકટ</string>
     <string name="custombuttons_loading">શોર્ટકટ્સ શોધી રહ્યા છીએ…</string>
     <string name="custombuttons_maker_unsupported">તે ઍપ દ્વારા શૉર્ટકટ બનાવવામાં આવ્યો છે જેને ફક્ત હોમ સ્ક્રીન સ્વીકારી શકે છે.</string>
-    <string name="custombuttons_makers_group">শার্টকট বনাবনারा অপীস</string>
     <string name="custombuttons_nav_subtitle">બીજી એપ્સના શોર્ટકટ્સ, સેટિંગ સ્વિચ અને સેટિંગ્સ પેજ, કીઝથી એક ટેપ દૂર</string>
     <string name="custombuttons_no_plugins">ઉમેરવા માટે કોઈ પ્લગઇન નથી. પ્લગઇન્સ ચાલુ કરો અને પહેલા એક ઇન્સ્ટોલ કરો.</string>
     <string name="custombuttons_on_toolbar">ટૂલબાર પર</string>
@@ -2395,9 +2387,9 @@
         <item quantity="other">ટેબલમાંથી %1$d સ્નિપેટ્સ આયાત કરવી છે?</item>
     </plurals>
     <string name="expander_deleted_snackbar">%1$s ડિલીટ કર્યું</string>
-    <string name="expander_escape_backslash_label">બેકસ્લેશ \</string>
+    <string name="expander_escape_backslash_label">બેકસ્લેશ \\</string>
     <string name="expander_escape_backtick_label">બેકટિક `</string>
-    <string name="expander_escape_info">તરત જ વિસ્તૃત કરવા માટે સેટ કરેલ સ્નિપેટ તમે છેલ્લો અક્ષર ટાઇપ કરો કે તરત જ તેના ટ્રિગરને બદલી નાખે છે. ટ્રિગરની બરાબર પહેલા આ અક્ષર ટાઇપ કરો અને ટ્રિગર લખાણ તરીકે રહેશે. અક્ષર પોતે દૂર કરવામાં આવે છે. ડિફોલ્ટ બેકસ્લેશ છે, તેથી \btw એ btw આપે છે. જો તમે શબ્દોની સામે આ અક્ષરનો ઉપયોગ કરતા હોવ તો \'બંધ\' પસંદ કરો.</string>
+    <string name="expander_escape_info">તરત જ વિસ્તૃત કરવા માટે સેટ કરેલ સ્નિપેટ તમે છેલ્લો અક્ષર ટાઇપ કરો કે તરત જ તેના ટ્રિગરને બદલી નાખે છે. ટ્રિગરની બરાબર પહેલા આ અક્ષર ટાઇપ કરો અને ટ્રિગર લખાણ તરીકે રહેશે. અક્ષર પોતે દૂર કરવામાં આવે છે. ડિફોલ્ટ બેકસ્લેશ છે, તેથી \\btw એ btw આપે છે. જો તમે શબ્દોની સામે આ અક્ષરનો ઉપયોગ કરતા હોવ તો \'બંધ\' પસંદ કરો.</string>
     <string name="expander_escape_off_label">બંધ</string>
     <string name="expander_escape_subtitle">ટ્રિગરને ટેક્સ્ટ તરીકે રાખવા માટે તેને એવા ટ્રિગરની સામે ટાઇપ કરો જે તરત જ વિસ્તરે છે</string>
     <string name="expander_escape_title">એસ્કેપ કેરેક્ટર</string>
@@ -2678,10 +2670,6 @@
     <string name="favourites_screen_add">આ સ્ક્રીન ઉમેરો</string>
     <string name="favourites_screen_remove">આ સ્ક્રીન દૂર કરો</string>
     <string name="favourites_title">મનપસંદ</string>
-    <plurals name="feature_libraries_after_restore">
-        <item quantity="one">ককক %1$d ককক</item>
-        <item quantity="other">ককক %1$d ককক</item>
-    </plurals>
     <string name="feature_libraries_built_in">આ બિલ્ડમાં એપ્લિકેશનની દરેક ફિચર લાઇબ્રેરી છે. ડાઉનલોડ કરવા માટે કંઈ નથી.</string>
     <string name="feature_libraries_caption">દરેક ફીચર જ્યારે તમે તેનો પહેલીવાર ઉપયોગ કરો છો ત્યારે તેની લાઈબ્રેરી ડાઉનલોડ કરે છે. તેને તૈયાર રાખવા માટે અહીં ડાઉનલોડ કરો. તેના ફીચરના સેટિંગ્સ ખોલવા માટે પંક્તિ પર દબાવો.</string>
     <string name="feature_libraries_download_all">બધા ખૂટતા ડાઉનલોડ કરો</string>
@@ -2794,7 +2782,6 @@
     <string name="floating_button_enable_title">ફ્લોટિંગ બટન બતાવો</string>
     <string name="floating_button_flick_down_left_title">નીચે અને ડાબી તરફ સ્વાઇપ કરો</string>
     <string name="floating_button_flick_down_right_title">નીચે અને જમણે સ્વાઇપ કરો</string>
-    <string name="floating_button_flick_down_title">ની૎ સ್વાઇಪ કರો</string>
     <string name="floating_button_flick_left_title">ડાબે સ્વાઇપ કરો</string>
     <string name="floating_button_flick_right_title">જમણે સ્વાઇપ કરો</string>
     <string name="floating_button_flick_unbound">કંઈ નહીં</string>
@@ -2972,7 +2959,6 @@
     <string name="fonts_tool_floating_desc">કીબોર્ડને એક પેનલમાં અલગ કરો જેને તમે ખસેડી શકો છો</string>
     <string name="fonts_tool_floating_title">ફ્લોટિંગ કીબોર્ડ</string>
     <string name="fonts_tool_gallery_desc">કીબોર્ડમાં તમારા ફોટા અને વિડિયો: આલ્બમ્સ, પિક્સ, વ્યુઅર અને એડિટર, અને એવું મોકલો જે એપને ફક્ત એક નકલ આપે છે</string>
-    <string name="fonts_tool_gif_desc">GIFs (Klipy, GIPHY) શોધો અને તેમને કીબોર્ડથી મોકલો</string>
     <string name="fonts_tool_grammar_desc">તમે લખેલા લખાણમાં વ્યાકરણની સમસ્યાઓ તપાસો. હાર્પર આ કામ ઓફલાઇન કરે છે</string>
     <string name="fonts_tool_grammar_title">વ્યાકરણ તપાસ</string>
     <string name="fonts_tool_handwriting_desc">આંગળી અથવા S Pen વડે હાથથી શબ્દો લખો. તમારું ઉપકરણ તેને ઓળખશે</string>
@@ -3694,7 +3680,6 @@
     <string name="import_hub_languages_subtitle">તેઓ જે ભાષા માટે છે તેની હેઠળ</string>
     <string name="import_hub_languages_title">લેઆઉટ અને શબ્દ સૂચિઓ</string>
     <string name="import_hub_plugins_subtitle_python">પાયથોન પ્લગઈન્સ</string>
-    <string name="import_hub_plugins_title">ককক</string>
     <string name="import_hub_screens_group">તમારી પોતાની ફાઇલો</string>
     <string name="import_hub_sounds_subtitle">કી અવાજો અને સાઉન્ડ પૅક્સ</string>
     <string name="import_hub_sounds_title">અવાજો</string>
@@ -3869,7 +3854,6 @@
     <string name="import_signal_row_title">સિગ્નલ સ્ટીકર પેક</string>
     <string name="import_signal_section_title">સિગ્નલ પેક ઉમેરો</string>
     <string name="import_signal_untitled">નામ વગરનું પેક</string>
-    <string name="import_snippet_text_body">आ स्निपेट्सनुं एक लेख्य फाइल छे. एप्प तेमने तमारा मां उमेरे छे, दरेकले तेना ब्लॉक नाम वाळा फोल्डरमां, अने বाकीनुं %1$s नामना फोल्डरमा.</string>
     <string name="import_snippets_body">એપ તેમને તમારી પાસે રહેલા સ્નિપેટ્સમાં ઉમેરે છે. એપ કંઈપણ બદલતી નથી.</string>
     <plurals name="import_snippets_done">
         <item quantity="one">એપ્લિકેશને %1$d સ્નિપેટ આયાત કર્યું.</item>
@@ -4023,9 +4007,7 @@
         <item quantity="one">એપ્લિકેશને %1$s ને %2$d સ્ટીકર સાથે આયાત કર્યું.</item>
         <item quantity="other">એપ્લિકેશને %1$s ને %2$d સ્ટીકરો સાથે આયાત કર્યું.</item>
     </plurals>
-    <string name="import_stickers_empty_subtitle">તમારા ફોટામાંથી સ્ટીકરો ઉમેરો, અથવા કીબોર્ડમાં ક્લિપી (Klipy) અથવા GIPHY સ્ટીકરને દબાવી રાખો</string>
     <string name="import_stickers_empty_title">આ પેકમાં કોઈ સ્ટીકર નથી</string>
-    <string name="import_stickers_move_selected">ককক</string>
     <plurals name="import_stickers_move_title">
         <item quantity="one">%1$d સ્ટિકરમાં ખસેડો</item>
         <item quantity="other">%1$d સ્ટિકરોમાં ખસેડો</item>
@@ -4151,7 +4133,6 @@
     <string name="invite_pretix_check_title">Pretix તપાસો</string>
     <string name="invite_pretix_currency_hint">ત્રણ અક્ષરો, EUR જેવા. ખાલી જગ્યા તમારા પ્રદેશની વાપરશે. ટિકિટ કોઈપણ રીતે મફત છે.</string>
     <string name="invite_pretix_currency_title">ચલણ</string>
-    <string name="invite_pretix_organizer_hint">आयोजक का छोटा नाम, pretix.eu/&lt;organizer&gt;/ की तरह</string>
     <string name="invite_pretix_organizer_title">આયોજક</string>
     <string name="invite_pretix_token_hint">ઇવેન્ટ્સ બનાવી શકે તેવી ટીમમાંથી, આયોજકની ટીમ્સ પૃષ્ઠનો એક ટીમ API ટોકન</string>
     <string name="invite_pretix_token_title">API ટોકન</string>
@@ -4438,7 +4419,6 @@
     <string name="keypress_long_press_release_subtitle">દબાવી રાખ્યા પછી છોડતી વખતે વાઇબ્રેટ કરો</string>
     <string name="keypress_long_press_release_title">પ્રેસ અને હોલ્ડ રિલીઝ હેપ્ટિક્સ</string>
     <string name="keypress_long_press_system_info">સેટિંગ્સ → ઍક્સેસિબિલિટી હેઠળ એન્ડ્રોઇડનો પોતાનો ટચ અને હોલ્ડ વિલંબ છે. આ ચાલુ હોવાથી, કીને પકડી રાખવાથી નીચેના સ્લાઇડરને બદલે તેટલો સમય રાહ જોવી પડે છે, જેથી તમે આખા ફોન માટે સેટ કરેલો વિલંબ કીને પણ લાગુ પડે છે.</string>
-    <string name="keypress_long_press_system_reason">एन्ড्রोইडना टश अने होল্ড डিলे मुজব</string>
     <string name="keypress_long_press_system_subtitle">કી દબાવી રાખવાથી Android ના ટચ અને હોલ્ડ વિલંબ જેટલો સમય રાહ જુએ છે</string>
     <string name="keypress_long_press_system_title">Android નો હોલ્ડ વિલંબ વાપરો</string>
     <string name="keypress_multitap_timeout_info">ફરીથી ટેપ કરવા પર અક્ષરોમાંથી પસાર થતી કીઓ પર, જેમ કે કોરિયન 천지인 પેડ, T9 કીપેડ અને .,?! કી, આ સમયની અંદર બીજી ટેપ અક્ષરની અદલાબદલી કરે છે. લાંબા સમય સુધી થોભ્યા પછી આગલી ટેપ નવાસરથી શરૂ થાય છે, જે રીતે તમે સમાન અક્ષર બે વાર ટાઇપ કરો છો.</string>
@@ -4531,7 +4511,7 @@
     <string name="keypress_top_row_holds_none_desc">કોઈ અંક નથી, તેથી કી તેમના ઉચ્ચારણો સાથે ખુલે છે</string>
     <string name="keypress_top_row_holds_subtitle">q થી p સુધીના અક્ષરોને દબાવી રાખવાથી શું ટાઈપ થશે</string>
     <string name="keypress_top_row_holds_symbols">સિમ્બોલ્સ</string>
-    <string name="keypress_top_row_holds_symbols_desc">અંકોની જગ્યાએ ! @ # $ % ^ &amp; * ( )</string>
+    <string name="keypress_top_row_holds_symbols_desc" formatted="false">અંકોની જગ્યાએ ! @ # $ % ^ &amp; * ( )</string>
     <string name="keypress_top_row_holds_title">ટોચની હરોળ દબાવી રાખો</string>
     <string name="keypress_value_dp">%1$d dp</string>
     <string name="keypress_value_ms">%1$d ms</string>
@@ -4702,7 +4682,7 @@
     <string name="langemoji_emoji_insert_replace_desc">birthday ટાઈપ કરો, 🎂 દબાવો, અને ફક્ત 🎂 જ રહેશે</string>
     <string name="langemoji_emoji_insert_replace_label">શબ્દ બદલો</string>
     <string name="langemoji_emoji_kaomoji_info">આ ઇમોજી પેનલના ટેબ્સના અંતે એક કાઓમોજી ટેબ અને એક ઇમોટિકોન્સ ટેબ ઉમેરે છે. કાઓમોજી એ જાપાનીઝ સ્ટાઇલના ફેસ છે, જેમ કે (╯°□°）╯︵ ┻━┻. ઇમોટિકોન્સ એ પશ્ચિમી ASCII છે, જેમ કે :-D અને &lt;3. બંને ટેબ્સ તેમને મૂડ મુજબ ગ્રુપ કરે છે. જો તમે એક દબાવો છો, તો કીબોર્ડ તેને પ્લેન ટેક્સ્ટ તરીકે ટાઇપ કરે છે. તે તમારા ઇમોજી હિસ્ટ્રીમાં જતું નથી.</string>
-    <string name="langemoji_emoji_kaomoji_subtitle">બે વધારાના ટેબ: ¯\_(ツ)_/¯ અને :-)</string>
+    <string name="langemoji_emoji_kaomoji_subtitle">બે વધારાના ટેબ: ¯\\_(ツ)_/¯ અને :-)</string>
     <string name="langemoji_emoji_kaomoji_title">કાઓમોજી અને ઇમોટિકોન્સ</string>
     <string name="langemoji_emoji_keywords_subtitle">અન્ય ભાષામાં ઇમોજી શોધવા માટે કીવર્ડ્સ ડાઉનલોડ અથવા આયાત કરો</string>
     <string name="langemoji_emoji_keywords_title">ઇમોજી કીવર્ડ્સ</string>
@@ -4761,7 +4741,6 @@
     <string name="langemoji_emoji_unicode_search_subtitle">ઇમોજી સર્ચ તેમના નામ દ્વારા પ્રતીકો, અક્ષરો અને ચિહ્નો પણ શોધે છે</string>
     <string name="langemoji_emoji_unicode_search_title">કોઈપણ અક્ષરને તેના યુનિકોડ નામ દ્વારા શોધો</string>
     <string name="langemoji_emoji_unicode_suggestions_info">જ્યારે તમે હમણાં જ ટાઇપ કરેલા શબ્દો બરાબર કોઈ અક્ષરનું યુનિકોડ નામ હોય, ત્યારે સૂચન પટ્ટી ઇમોજીની બાજુમાં તે અક્ષર બતાવે છે. તેના પર ટૅપ કરો અને અક્ષર તેનું નામ બદલી નાખે છે. પાછળનું ચિહ્ન અથવા પ્રતીક છોડી શકાય છે, તેથી degree થી ° અને euro થી € મળે છે, અને ગ્રીક અક્ષર તેના પોતાના નામથી જાય છે, તેથી lambda થી λ અને capital omega થી Ω મળે છે. ચાર શબ્દો સુધીના નામ કામ કરે છે. આ સેટિંગ મૂળભૂત રીતે બંધ છે, કારણ કે ડિગ્રી અને સેક્શન જેવા કેટલાક નામો પણ સામાન્ય શબ્દો છે.</string>
-    <string name="langemoji_emoji_unicode_suggestions_subtitle">સ્નોમેન, எಮ್ ಡೇಶ್ அથવા டி஝ી ટාપ કರો અને સ્ಟ್ರಿસ್ கોೕર೐ક્ટರ ʒેરે કರે சે</string>
     <string name="langemoji_emoji_unicode_suggestions_title">યુનિકોડ નામ દ્વારા અક્ષરો સૂચવો</string>
     <string name="langemoji_kaomoji_add_action">ઉમેરો</string>
     <string name="langemoji_kaomoji_add_subtitle">કાઓમોજી ટાઈપ કરો અથવા પેસ્ટ કરો, પછી તેને ટેગ આપો</string>
@@ -4871,7 +4850,6 @@
     <string name="langemoji_lang_app_name_first_subtitle">લેબલ વાંચે છે \"WM કીબોર્ડ · &lt;language&gt;\"</string>
     <string name="langemoji_lang_app_name_first_title">પહેલા એપનું નામ બતાવો</string>
     <string name="langemoji_lang_app_rule_add">એપ માટે ભાષા સેટ કરો</string>
-    <string name="langemoji_lang_app_rule_info">ককক</string>
     <string name="langemoji_lang_app_rule_remember">છેલ્લું યાદ રાખો</string>
     <string name="langemoji_lang_app_rule_remove_desc">આ એપ્લિકેશનનો નિયમ દૂર કરો</string>
     <string name="langemoji_lang_auto_download_info">આ ચાલુ હોવાથી, જ્યારે તમે કોઈ ભાષા ઉમેરો છો અને જ્યારે નવી ભાષા પ્રકાશિત થાય છે ત્યારે કીબોર્ડ તેને જરૂરી નાની ફાઇલો ડાઉનલોડ કરે છે: ઇમોજી કીવર્ડ્સ, જેથી તમારી ભાષામાં ઇમોજી શોધના જવાબો મળે, અને શબ્દ-જોડીનો ડેટા, જે અનુમાનને વધુ સારું બનાવે છે. શબ્દ સૂચિઓ ક્યારેય આપમેળે ડાઉનલોડ થતી નથી. આ બંધ હોવાથી, જ્યાં સુધી તમે ભાષા સ્ક્રીન પર તેને પૂછશો નહીં ત્યાં સુધી કંઈપણ ડાઉનલોડ થશે નહીં.</string>
@@ -5087,12 +5065,10 @@
     <string name="languages_emoji_keywords_title">ઇમોજી કીવર્ડ્સ</string>
     <string name="languages_fancy_arrange_group">સ્ટ્રીપ પરની શૈલીઓ</string>
     <string name="languages_fancy_arrange_info">કીઝ ઉપરની સ્ટ્રીપ સાથે ખસેડવા માટે શૈલીને ખેંચો, અને તેને સ્ટ્રીપમાંથી દૂર કરવા માટે તેને બંધ કરો. સમાન ક્રમ અને પસંદગી પસંદગી ક્રિયાઓના ફૅન્સી રૂપાંતરણો અને સૂચન પૃષ્ઠોની ફૅન્સી પંક્તિને લાગુ પડે છે. તમે બંધ કરો છો તે શૈલી હજુ પણ ઉપરની ફૅન્સી શૈલી પંક્તિમાં પસંદ કરી શકાય છે, અને તમે જેમાં ટાઇપ કરી રહ્યા છો તે શૈલી હંમેશા સ્ટ્રીપ પર રહે છે. પાછળથી ઉમેરેલી શૈલીઓ અને તમે બનાવેલા ફૉન્ટ્સ અંતે જોડાય છે.</string>
-    <string name="languages_fancy_arrange_reset_action">રીસેಟ કರો</string>
     <string name="languages_fancy_arrange_reset_subtitle">દરેક શૈલી, જે ક્રમમાં તેઓ મોકલવામાં આવે છે</string>
     <string name="languages_fancy_arrange_reset_title">સ્ટ્રીપ રીસેટ કરો</string>
     <string name="languages_fancy_arrange_summary">%2$d માંથી %1$d બતાવેલ છે</string>
     <string name="languages_fancy_fonts_add_subtitle">એક વર્ણમાળા પેસ્ટ કરો અને સ્ટ્રીપમાંથી તેમાં ટાઇપ કરો</string>
-    <string name="languages_fancy_fonts_add_title">ককক</string>
     <string name="languages_fancy_fonts_delete_desc">%1$s કાઢી નાખો</string>
     <string name="languages_fancy_fonts_digits_hint">10 માંથી %1$d. ખાલી રાખવાથી, અંકો સાદા રહેશે.</string>
     <string name="languages_fancy_fonts_digits_label">અંકો, 0 થી 9</string>
@@ -5139,7 +5115,6 @@
     <string name="languages_hunspell_tr_download_info">તુર્કી માટે સ્પેલિંગ નિયમો ડાઉનલોડ કરો. તેઓ કોઈપણ ઉપસર્ગ સાથેના શબ્દને જાણે છે, જે કોઈ શબ્દ યાદી પકડી શકતી નથી. ડાઉનલોડ કર્યા પછી તે ઑફલાઇન કામ કરે છે.</string>
     <string name="languages_hunspell_tr_library_missing">ઉપરના નિયમો માટે આની જરૂર છે.</string>
     <string name="languages_hunspell_tr_library_ready">આ ફોન પર. ટર્કિશ ભાષા ડાઉનલોડ થયા પછી ઉપરના નિયમો દ્વારા ચકાસવામાં આવે છે.</string>
-    <string name="languages_hunspell_tr_library_title">ককক</string>
     <string name="languages_hunspell_voikko_subtitle">જ્યારે તેનું શબ્દકોશ ફોનમાં હોય ત્યારે Voikko આ ભાષાની તપાસ કરે છે.</string>
     <string name="languages_keyman_card_rules_download_desc">%1$s માટે ટાઈપિંગના નિયમો ડાઉનલોડ કરો</string>
     <string name="languages_keyman_card_rules_get">ટાઇપિંગના નિયમો મેળવો</string>
@@ -5479,7 +5454,6 @@
     <string name="launcherappicons_clear_title">પસંદ કરેલા આઇકન રીસેટ કરો</string>
     <string name="launcherappicons_no_packs">આ ફોનમાં કોઈ આઈકન પૅક ઇન્સ્ટોલ કરેલું નથી. આર્ટિકોન્સ જેવું લૉન્ચર આઈકન પૅક ઇન્સ્ટોલ કરો, અને તે અહીં દેખાશે.</string>
     <string name="launcherappicons_pack_info">કીબોર્ડ હોમ સ્ક્રીન લોન્ચર જે રીતે પેકનો ઉપયોગ કરે છે તે રીતે તેનો ઉપયોગ કરે છે: ઍપ લોન્ચર ટૂલમાં, ટૂલબાર પરની ઍપ માટે અને ફ્લોટિંગ બટનની ઍપ માટે. જે ઍપ માટે પેક પાસે કોઈ આઇકન નથી તે પોતાનું આઇકન જાળવી રાખે છે. નોવા, લોનચેર અથવા ADW જેવા લોન્ચર માટે બનાવેલ આઇકન પેક કામ કરે છે, જેમાં આર્ક્ટિકોન્સ પણ સામેલ છે.</string>
-    <string name="launcherappicons_pack_none">কোই नहीं</string>
     <string name="launcherappicons_pack_subtitle">આ ફોનમાં ઇન્સ્ટોલ કરેલા પેકમાંથી દરેક એપનું આઇકન દોરો</string>
     <string name="launcherappicons_pack_title">આઇકન પેક</string>
     <string name="launcherappicons_search_hint">ઍપ શોધો</string>
@@ -5652,7 +5626,7 @@
     <string name="layout_editor_action_switch_ime_title">ચોક્કસ કીબોર્ડ પર સ્વિચ કરો</string>
     <string name="layout_editor_action_switch_layout_detail">તમે ચાલુ કરેલા આગલા લેઆઉટમાં ફેરફાર કરે છે</string>
     <string name="layout_editor_action_switch_layout_title">લેઆઉટ બદલો</string>
-    <string name="layout_editor_action_symbols_detail">\?123 અને =\&lt; પેજ વચ્ચે બદલાય છે</string>
+    <string name="layout_editor_action_symbols_detail">\?123 અને =\\&lt; પેજ વચ્ચે બદલાય છે</string>
     <string name="layout_editor_action_symbols_title">ચિહ્નોનું પૃષ્ઠ</string>
     <string name="layout_editor_action_tab_detail">વાસ્તવિક Tab કી પ્રેસ મોકલે છે</string>
     <string name="layout_editor_action_tab_title">ટેબ</string>
@@ -5727,7 +5701,6 @@
     <string name="layout_editor_composer_inherit_desc">ઉપરની ભાષા પદ્ધતિ નક્કી કરે છે</string>
     <string name="layout_editor_composer_jyutping">Jyutping (粵拼)</string>
     <string name="layout_editor_composer_jyutping_desc">કેન્ટોનીઝ અવાજો રોમન અક્ષરોમાં ટાઇપ કરો</string>
-    <string name="layout_editor_composer_khipro">Khipro (ক্ষিপ্র)</string>
     <string name="layout_editor_composer_khipro_dark">ખિપ્રો ડાર્ક</string>
     <string name="layout_editor_composer_khipro_dark_desc">ખિપ્રો, પરંતુ અક્ષરો ત્યારે જ જોડાય છે જ્યારે તમે તેમની પછી / દબાવો છો</string>
     <string name="layout_editor_composer_khipro_desc">f અને / ને મોડિફાયર તરીકે વાપરીને નાના અક્ષરોમાં બાંગ્લા ટાઇપ કરો</string>
@@ -6145,7 +6118,6 @@
     <string name="layout_editor_width_increase_desc">કીને પહોળી કરો</string>
     <string name="layout_editor_width_percent_label">હરોળનો હિસ્સો</string>
     <string name="layout_editor_your_layouts_title">તમારા લેઆઉટ્સ</string>
-    <string name="layout_extend_edge_keys_info">કેટલીક હરોળ કીબોર્ડ કરતા ટૂંકી હોય છે, ઉદાહરણ તરીકે QWERTY ની A થી L હરોળ. તેમની ડાબી અને જમણી બાજુએ ખાલી જગ્યા હોય છે. આ સેટિંગ ચાલુ હોય ત્યારે, તે જગ્યામાં ટેપ કરવાથી હરોળના તે છેડે રહેલી કી ટાઈપ થાય છે, તેથી A ની ડાબી બાજુએ ટેપ કરવાથી A ટાઈપ થાય છે. કીનું કદ કે સ્થાન બદલાતું નથી. ફક્ત તમે જ્યાં ટેપ કરી શકો તે વિસ્તાર મોટો થાય છે. આ સેટિંગ ડિફોલ્ટ રૂપે ચાલુ હોય છે.</string>
     <string name="layout_extend_edge_keys_subtitle">ટૂંકી હરોળના અંતે ખાલી જગ્યામાં ટેપ કરવાથી નજીકની કી ટાઇપ થાય છે</string>
     <string name="layout_extend_edge_keys_title">એજ કીને ખાલી જગ્યાઓમાં વિસ્તૃત કરો</string>
     <string name="layout_floating_handle_bottom_label">કીની નીચે</string>
@@ -6235,10 +6207,10 @@
     <string name="layout_number_row_in_symbols_subtitle">અંક પંક્તિને ?123 પ્રતીકોના લેયરમાં પણ રાખો</string>
     <string name="layout_number_row_in_symbols_title">ચિહ્નોમાં નંબરની પંક્તિ</string>
     <string name="layout_number_row_info">કીબોર્ડ અક્ષર કીની ઉપર ૧ થી ૦ સુધીના અંકોની એક હરોળ ઉમેરે છે, જેથી તમારે અંક માટે દબાવી રાખવાની જરૂર નથી. જ્યારે આ ચાલુ હોય ત્યારે ટોચની અક્ષર હરોળને દબાવી રાખવા પરના અંકો ઉપલબ્ધ હોતા નથી. કીબોર્ડ એક હરોળ જેટલું ઊંચું થઈ જાય છે.</string>
-    <string name="layout_number_row_on_keypad_info">નંબર, ફોન, તારીખ અથવા સમયના ફીલ્ડમાં કીપેડ મળે છે, જે પહેલેથી જ અંકો સાથે હોય છે, તેથી નંબરની હરોળમાં તેના બદલે ચિહ્નો હોય છે: ફોન ફીલ્ડ પર + * # , ; ( ) - / . અને અન્ય પર + - * / = ( ) % : . આ ડિફોલ્ટ છે. તેને બંધ કરવા માટે ખાલી કીપેડ પર ટાઇપ કરો, જે એક હરોળ ટૂંકું છે. અક્ષરોની ઉપરની અંકની હરોળ પ્રભાવિત થતી નથી.</string>
+    <string name="layout_number_row_on_keypad_info" formatted="false">નંબર, ફોન, તારીખ અથવા સમયના ફીલ્ડમાં કીપેડ મળે છે, જે પહેલેથી જ અંકો સાથે હોય છે, તેથી નંબરની હરોળમાં તેના બદલે ચિહ્નો હોય છે: ફોન ફીલ્ડ પર + * # , ; ( ) - / . અને અન્ય પર + - * / = ( ) % : . આ ડિફોલ્ટ છે. તેને બંધ કરવા માટે ખાલી કીપેડ પર ટાઇપ કરો, જે એક હરોળ ટૂંકું છે. અક્ષરોની ઉપરની અંકની હરોળ પ્રભાવિત થતી નથી.</string>
     <string name="layout_number_row_on_keypad_subtitle">નંબર અને ફોન ફીલ્ડમાં કીપેડની ઉપરની હરોળ રાખો</string>
     <string name="layout_number_row_on_keypad_title">નંબર પેડ પર સિમ્બોલ હરોળ</string>
-    <string name="layout_number_row_shift_symbols_info">જ્યારે તમે લેટર લેઆઉટ પર શિફ્ટ દબાવી રાખો છો, ત્યારે નંબર રો અંકોને બદલે સિમ્બોલ લેયરની ફિલ રો (= \ &lt; &gt; [ ] { } | ~) બતાવે છે. તમે એક શિફ્ટ સાથે તે સિમ્બોલ્સ સુધી પહોંચો છો, અને તમે સિમ્બોલ લેયર પર બદલાતા નથી. બીજા સિમ્બોલ લેયર પર, નંબર રો પહેલેથી જ વધુ એરો અને સરખામણીના સિમ્બોલ્સ બતાવે છે.</string>
+    <string name="layout_number_row_shift_symbols_info">જ્યારે તમે લેટર લેઆઉટ પર શિફ્ટ દબાવી રાખો છો, ત્યારે નંબર રો અંકોને બદલે સિમ્બોલ લેયરની ફિલ રો (= \\ &lt; &gt; [ ] { } | ~) બતાવે છે. તમે એક શિફ્ટ સાથે તે સિમ્બોલ્સ સુધી પહોંચો છો, અને તમે સિમ્બોલ લેયર પર બદલાતા નથી. બીજા સિમ્બોલ લેયર પર, નંબર રો પહેલેથી જ વધુ એરો અને સરખામણીના સિમ્બોલ્સ બતાવે છે.</string>
     <string name="layout_number_row_shift_symbols_subtitle">અંકની હરોળને ચિહ્નોમાં બદલવા માટે શિફ્ટ કી દબાવી રાખો</string>
     <string name="layout_number_row_shift_symbols_title">શિફ્ટ પર પ્રતીકો</string>
     <string name="layout_number_row_subtitle">અક્ષરોની ઉપર અંકોની હરોળ બતાવો</string>
@@ -6461,7 +6433,7 @@
     <string name="lookup_settings_recordings_title">રેકોર્ડ કરેલા ઉચ્ચારણો</string>
     <string name="lookup_settings_selection_subtitle">પસંદ કરેલા ટેક્સ્ટ માટે અન્ય એપ્સના મેનૂમાં શો જુઓ</string>
     <string name="lookup_settings_selection_title">સિલેક્શન મેનૂમાં શોધો</string>
-    <string name="lookup_settings_site_custom_hint">%s સાથેનું તેનું સરનામું જ્યાં શબ્દ જાય છે, જેમ કે https://example.com/search?q=%s. તેના નામ દ્વારા ઓપન ઇન મેનૂમાં બતાવેલ છે.</string>
+    <string name="lookup_settings_site_custom_hint" formatted="false">%s સાથેનું તેનું સરનામું જ્યાં શબ્દ જાય છે, જેમ કે https://example.com/search?q=%s. તેના નામ દ્વારા ઓપન ઇન મેનૂમાં બતાવેલ છે.</string>
     <string name="lookup_settings_site_custom_title">તમારી પોતાની વેબસાઇટ</string>
     <string name="lookup_settings_site_subtitle">ડિક્શનરીના ઓપન ઇન મેનુમાં %1$s ઑફર કરો</string>
     <string name="lookup_settings_style_title">ટેપ કરેલા શબ્દ માટે કાર્ડ</string>
@@ -6604,7 +6576,6 @@
     <string name="modes_changes_group_title">આ મોડ શું બદલે છે</string>
     <string name="modes_clipboard_chip_title">કૉપિ કરેલ લખાણ ચિપ</string>
     <string name="modes_commit_as_typed_info">કોઈપણ શબ્દ રોક્યા વિના, તમે દબાવો તે જ ક્ષણે દરેક કીને ફીલ્ડમાં મોકલે છે. ટર્મિનલ્સ અને કોડ એડિટર્સ માટે જે મોડા શબ્દ બતાવે છે. સ્ટ્રીપ માટે પૂર્ણ કરવા અથવા ઓટોકરેક્ટ માટે સુધારવા માટે પછી કોઈ શબ્દ હોતો નથી.</string>
-    <string name="modes_commit_as_typed_title">ককক</string>
     <string name="modes_condition_any">કોઈપણ</string>
     <string name="modes_dark_mode_info">ડાર્ક મોડ એ ફોનની સેટિંગ છે, જો કે તે આ રીતે ચાલુ થાય છે: જાતે જ, શેડ્યૂલ પર અથવા સૂર્યાસ્ત સમયે. રાત્રે કીબોર્ડને શાંત રાખવા માટે, અહીં \'ચાલુ\' પસંદ કરો અને કી સાઉન્ડ અને કી વાઇબ્રેશનને \'બંધ\' પર સેટ કરો. મોડને કોઈપણ એપ્લિકેશન અથવા ફીલ્ડ પ્રકારની જરૂર નથી, અને જ્યારે પણ ડાર્ક મોડ ચાલુ કે બંધ થાય છે ત્યારે તે ફોનને અનુસરે છે.</string>
     <string name="modes_dark_mode_off">બંધ</string>
@@ -6680,7 +6651,6 @@
     <string name="modes_layout_info">જ્યારે મોડ ચાલુ હોય ત્યારે તે આ લેઆઉટનો ઉપયોગ કરે છે, પછી ભલે તમે પહેલાં ગમે તે લેઆઉટ વાપરતા હોવ. જ્યારે મોડ સમાપ્ત થાય ત્યારે તમારું પોતાનું લેઆઉટ પાછું આવે છે, અને સ્પેસબાર સ્વાઇપ ક્રમ બદલાતો નથી. અહીં ફક્ત તમે ચાલુ કરેલા લેઆઉટ જ ઓફર કરવામાં આવે છે; જો તમે પછીથી કોઈ એક બંધ કરો છો, તો જે મોડ તેનો ઉપયોગ કરતું હતું તે પાછું ઇનહેરિટિંગ પર જાય છે.</string>
     <string name="modes_layout_subtitle">આ મોડ કયા લેઆઉટ પર ટાઈપ કરે છે</string>
     <string name="modes_layout_title">લેઆઉટ</string>
-    <string name="modes_long_press_title">ককক</string>
     <string name="modes_manual_duration_app_desc">એવા મોડને અનુરૂપ છે જેનો તમે એકવાર ઉપયોગ કરો છો</string>
     <string name="modes_manual_duration_app_label">તમે એપ બદલો ત્યાં સુધી</string>
     <string name="modes_manual_duration_changed_desc">જ્યાં સુધી તમે બીજો મોડ પસંદ ન કરો અથવા તેને બંધ ન કરો ત્યાં સુધી ચાલુ રહે છે</string>
@@ -6718,7 +6688,6 @@
     <string name="modes_priority_info">જ્યારે ઘણા બધા મોડ્સ કોઈ ફીલ્ડ સાથે મેચ થાય છે, ત્યારે સૌથી વધુ પ્રાથમિકતા જીતે છે. સમાન લોકોમાં, ફીલ્ડ પ્રકારો ધરાવતા મોડને ફીલ્ડ સંકેતો ધરાવતો મોડ હરાવે છે, જે ફક્ત એપ્લિકેશનો ધરાવતા મોડને હરાવે છે, અને પછી સૂચિમાંનો ક્રમ નક્કી કરે છે.</string>
     <string name="modes_priority_low">ઓછી</string>
     <string name="modes_priority_normal">સામાન્ય</string>
-    <string name="modes_priority_title">प्राथमिकता</string>
     <string name="modes_rearrange_group_title">ટૂલ્સને ફરીથી ગોઠવો</string>
     <string name="modes_reset_confirm_body">મોડ પિન કરેલા ટૂલ્સ, ટૂલબોક્સ ઓર્ડર, સિમ્બોલ રો, એપ્સ અને ફિલ્ડ ટાઇપ્સ પર પાછો જાય છે જેની સાથે તે આવે છે. એપ મોડમાં તમારા ફેરફારોને ડિલીટ કરે છે.</string>
     <string name="modes_reset_confirm_title">%1$s ને ડિફોલ્ટ પર રીસેટ કરવું છે?</string>
@@ -6760,7 +6729,6 @@
     <string name="modes_use_info">મોડને ડિલીટ કર્યા વિના તેને રોકવા માટે આને બંધ કરો. તેની એપ્સ, ફિલ્ડ પ્રકારો, સંકેતો અને ઓવરરાઇડ્સ જાળવી રાખવામાં આવે છે, અને જ્યારે તમે તેને ફરીથી ચાલુ કરો છો ત્યારે મોડ તે જેવો હતો તેવો પાછો આવે છે.</string>
     <string name="modes_use_subtitle">બંધ, મોડ ક્યારેય ચાલુ થતો નથી અને મોડ્સ ટૂલ તેને બતાવતું નથી</string>
     <string name="modes_use_title">આ મોડનો ઉપયોગ કરો</string>
-    <string name="modes_voice_languages_subtitle">ককক</string>
     <string name="modes_voice_languages_title">વૉઇસ ટાઇપિંગ ભાષાઓ</string>
     <string name="modes_word_chars_info">આ મોડમાં શબ્દની અંદર રહેતા પ્રતીકોને વચ્ચે કંઈપણ વગર ટાઈપ કરો. ઉદાહરણ તરીકે, %_ ટાઈપ કરો જેથી Tasker ચલ જેમ કે %output_var એક શબ્દ રહે. આમાંથી કોઈ એક પ્રતીક સાથેનો શબ્દ તમે ટાઈપ કરો છો તેમ જાય છે: તેના માટે કોઈ સૂચનો નથી અને સ્વતઃસુધારણા તેને બદલતી નથી. અક્ષરો, અંક અને ખાલી જગ્યાઓ અવગણવામાં આવે છે.</string>
     <string name="modes_word_chars_subtitle">કોઈ નહીં. દરેક પ્રતીક પર એક શબ્દ અટકે છે</string>
@@ -7050,7 +7018,6 @@
         <item quantity="one">%1$d કાર્ડ સાથે \"%2$s\" બનાવ્યું. તે તમારી પોતાની યાદીઓ સાથે વૉકેબ્યુલરીમાં છે.</item>
         <item quantity="other">%1$d કાર્ડ્સ સાથે \"%2$s\" બનાવ્યું. તે તમારી પોતાની યાદીઓ સાથે વૉકેબ્યુલરીમાં છે.</item>
     </plurals>
-    <string name="notes_assist_deck_make_action">डेक बनावो</string>
     <string name="notes_assist_deck_model_action">કાર્ડ્સ માટે ઓન-ડિવાઇસ મોડેલને પૂછો</string>
     <string name="notes_assist_deck_none">આ નોંધમાં અર્થો લખેલા હોય તેવા કોઈ શબ્દો નથી, જેમ કે \"શબ્દ: અર્થ\" અથવા બે કૉલમનું કોષ્ટક.</string>
     <string name="notes_assist_deck_open_action">શબ્દભંડોળ ખોલો</string>
@@ -7716,7 +7683,6 @@
     <string name="plugin_ide_delete_draft_desc">ડ્રાફ્ટ કાઢી નાખો</string>
     <string name="plugin_ide_delete_draft_title">ડ્રાફ્ટ ડિલીટ કરો</string>
     <string name="plugin_ide_details_action">નામ અને પરવાનગીઓ</string>
-    <string name="plugin_ide_details_api5_label">API 5 वापरो (wm पेकेज)</string>
     <string name="plugin_ide_details_author_label">લેખક</string>
     <string name="plugin_ide_details_description_label">વર્ણન</string>
     <string name="plugin_ide_details_hosts_label">જે વેબસાઇટ્સ સાથે તે કનેક્ટ થઈ શકે છે, અલ્પવિરામ દ્વારા અલગ કરેલ</string>
@@ -7735,7 +7701,6 @@
     <string name="plugin_ide_drafts_title">ડ્રાફ્ટ્સ</string>
     <string name="plugin_ide_duplicate_draft_desc">ડ્રાફ્ટની નકલ બનાવો</string>
     <string name="plugin_ide_edit_error">આ પ્લગિનનો કોડ ખોલી શકાયો નથી</string>
-    <string name="plugin_ide_edit_subtitle_python">ஆ પ્લુசின்னுய் நயட்ம் પையய்யண் கોட் மாற்றி அதை சீய் செய்யுங்கள்</string>
     <string name="plugin_ide_edit_title">કોડ સંપાદિત કરો</string>
     <string name="plugin_ide_entry_subtitle_python">પ્લગઇન માટે પાઇથન કોડ લખો અને તેને ઇન્સ્ટોલ કરતા પહેલા તેનું પરીક્ષણ કરો</string>
     <string name="plugin_ide_entry_title">પ્લગિન લખો</string>
@@ -8027,7 +7992,6 @@
     <string name="plugins_retired_notice">પ્લગઇન્સ હવે Python માં લખાયેલા છે, તેથી આને દૂર કરવામાં આવ્યા છે: %1$s. તેમનો સંગ્રહિત ડેટા નીચે રાખવામાં આવ્યો છે. પ્લગઇનનું Python સંસ્કરણ ઇન્સ્ટોલ કરો અને તેનો ડેટા પાછો મળશે.</string>
     <string name="plugins_retired_title">દૂર કરાયેલ Lua પ્લગઇન્સ</string>
     <string name="plugins_risky_confirm_body">પ્લગઈન્સ અન્ય લોકો દ્વારા લખાયેલા છે. જે પ્લગઇનને તમે ઇન્ટરનેટનો ઉપયોગ કરવાની મંજૂરી આપો છો તે તમે તેને આપેલી માહિતી તે યાદી આપેલી વેબસાઇટ્સ પર મોકલી શકે છે. તમે જે લખાણ લખો છો તેને વાંચવાની મંજૂરી આપનાર પ્લગઇન જ્યારે પણ તમે તેના પેનલમાં કોઈ વસ્તુ પર ટેપ કરો ત્યારે તેને વાંચી શકે છે. ફક્ત તમે વિશ્વાસ કરતા હો તેવા પ્લગઇન્સને મંજૂરી આપો.</string>
-    <string name="plugins_risky_confirm_title">جوખમી પરવાનગીઓ મંજૂર કરવી?</string>
     <string name="plugins_risky_info">આ સ્વીચ મૂળભૂત રીતે બંધ છે. તે બંધ હોય ત્યારે, કોઈ પ્લગઇન આમાંથી કોઈપણનો ઉપયોગ કરી શકતું નથી, તમે મંજૂર કરેલ પ્લગઇન પણ નહીં. તેને ચાલુ કરવાથી પોતાનાથી કંઈ થતું નથી: તમારે તે પ્લગઇનના પૃષ્ઠ પર દરેક પ્લગઇન માટે દરેક પરવાનગી જાતે ચાલુ કરવી પડશે.</string>
     <string name="plugins_risky_subtitle">જ્યારે તમે પ્લગઇન માટે તે ચાલુ કરો છો, ત્યારે પ્લગઇન્સને ઇન્ટરનેટ, તમારા AI મોડેલ, તમે લખો છો તે ટેક્સ્ટ, તમારું ક્લિપબોર્ડ, તમારું સ્થાન અથવા ફાઇલોનો ઉપયોગ કરવા દો.</string>
     <string name="plugins_risky_title">જોખમી પરવાનગીઓ મંજૂર કરો</string>
@@ -8469,7 +8433,6 @@
     <string name="py_diag_stray_closer">આ \"%1$s\" ક્યારેય બંધ કરતું નથી.</string>
     <string name="py_diag_style_typo">“%1$s” એ શૈલી નથી. શું તમારો અર્થ “%2$s” હતો?</string>
     <string name="py_diag_syntax_at_end">આ લીટી ખૂબ વહેલી સમાપ્ત થાય છે. %1$s અપેક્ષિત છે.</string>
-    <string name="py_diag_syntax_expected">અહીં “%1$s” अपेक्षित નથી. %2$s अपेक्षित છે.</string>
     <string name="py_diag_too_many_tabs">ટેબ સ્ટ્રીપ વધુમાં વધુ 8 પૃષ્ઠો બતાવે છે.</string>
     <string name="py_diag_too_many_ui_arguments">ui.%1$s સ્થિતિ દ્વારા વધુમાં વધુ %2$s આર્ગ્યુમેન્ટ્સ લે છે.</string>
     <string name="py_diag_transform_signature">ટ્રાન્સફોર્મને ટેક્સ્ટ અને ક્રિયાની આઈડી સાથે કૉલ કરવામાં આવે છે.</string>
@@ -9096,7 +9059,6 @@
     <string name="search_kw_translate_models">ઓફલાઇન અનુવાદ મોડેલ ડાઉનલોડ ડિલીટ સ્ટોરેજ ml કિટ ગૂગલ</string>
     <string name="search_kw_translate_nllb">ઓફલાઇન અનુવાદ મોડેલ ડાઉનલોડ ડિલીટ સ્ટોરેજ nllb મેટા ફેસબુક ctranslate2 200 ભાષાઓ સ્વાહિલી અમહારિક યોરૂબા બિન-વ્યાવસાયિક</string>
     <string name="search_kw_translate_only_downloaded">ઓફલાઇન મોડેલ પીકર મેનૂ ફિલ્ટર છુપાવો</string>
-    <string name="search_kw_translate_server">openai સુસંગત સેલ્ફહોસ્ટેડ હોસ્ટેડ લોકલ llm ai મોડેલ ollama llama studio vllm localai ચેટ પૂર્ણતા</string>
     <string name="search_kw_typing">સ્પેલ ચેક, ઓટોકમ્પલીટ, અનુમાનિત ટેક્સ્ટ, ગ્લાઈડ, સ્વાઈપ ટાઈપિંગ, હાવભાવ, સંપર્કો, પૂર્વવત્ કરો</string>
     <string name="search_kw_typing_auto_capitalize">ઓટોકેપ્સ ઓટોકેપિટલાઇઝ ઓટોકેપિટલાઇઝેશન</string>
     <string name="search_kw_typing_auto_close_brackets">ઓટોક્લોઝ પેર પેરેન્થેસિસ બ્રેસિસ પેરેન્થેસિસ મેચિંગ કમ્પ્લીટ</string>
@@ -9159,7 +9121,6 @@
     <string name="search_kw_voice">ડિક્ટેશન, સ્પીચ, બોલવું, માઇક્રોફોન, માઇક, વાત કરવી, ટ્રાન્સક્રાઇબ, વ્હીસ્પર, ઓફલાઇન સ્પીચ</string>
     <string name="search_kw_voice_engine">ઓફલાઇન વ્હિસ્પર ડિવાઇસ મોડેલ</string>
     <string name="search_languages_subtitle">તમારી ટાઇપિંગ ભાષાઓ ઉમેરો, કાઢી નાખો અને ફરીથી ગોઠવો</string>
-    <string name="search_shortcuts_add_title">শার্টকট উমেরো</string>
     <string name="search_shortcuts_edit_title">શોર્ટકાટ બદલો</string>
     <string name="search_shortcuts_group">શોધ શૉર્ટકટ્સ</string>
     <string name="search_shortcuts_info">શોર્ટકટ લખો અને પછી શું શોધવું છે તે લખો, જેમ કે @gif happy birthday. સુઝાવ પટ્ટી પરનું એક ચિપ શોધની ઓફર કરે છે, અને તેના પર ટેપ કરવાથી ટેક્સ્ટમાંથી શોર્ટકટ દૂર થાય છે અને તે શબ્દો પર ટૂલ ખુલે છે. શોર્ટકટ માત્ર ટેક્સ્ટની શરૂઆતમાં અથવા સ્પેસ પછી જ ગણાય છે, જેથી ઈમેલ સરનામું ક્યારેય તેવું વંચાતું નથી. જે શોર્ટકટ અક્ષર પર સમાપ્ત થાય છે તેને શબ્દો પહેલાં સ્પેસની જરૂર હોય છે. પ્રતીક પર સમાપ્ત થનાર, જેમ કે !, કોઈની જરૂર નથી.</string>
@@ -9691,7 +9652,6 @@
     <string name="speech_voices_missing_languages">%1$s માટે કોઈ ઑફલાઇન વૉઇસ નથી. ફોનનો પોતાનો અવાજ તેમને વાંચે છે.</string>
     <string name="speech_voices_not_in_build">આ બિલ્ડમાં ONNX રનટાઇમ નથી, તેથી ઓફલાઇન અવાજો ઉપલબ્ધ નથી. ફોનનો પોતાનો અવાજ મોટેથી વાંચે છે.</string>
     <string name="speech_voices_offline_build_info">આ ઑફલાઇન બિલ્ડ અવાજો ડાઉનલોડ કરી શકતું નથી. રીડ બેક તેના બદલે ફોનના ટેક્સ્ટ-ટુ-સ્પીચ વૉઇસનો ઉપયોગ કરે છે.</string>
-    <string name="spell_checker_name">WM કીબોર્ડ (Harper)</string>
     <string name="spell_module_title">Hunspell સ્પેલ ચેકર</string>
     <string name="st_sign_in_no_client">આ બિલ્ડમાં SmartThings સાઇન-ઇન નથી; તેના બદલે પર્સનલ એક્સેસ ટોકન પેસ્ટ કરો.</string>
     <string name="st_sign_in_subtitle">તમારું બ્રાઉઝર Samsung નું લોગિન ખોલે છે. SmartThings કીબોર્ડને એક કી આપે છે જે લગભગ એક મહિના સુધી ઉપયોગ ન કરવા પર પોતાની મેળે રિન્યુ થાય છે.</string>
@@ -10625,7 +10585,6 @@
     <string name="theme_color_hue_label">હ્યુ (Hue)</string>
     <string name="theme_color_opacity_label">અપારદર્શકતા</string>
     <string name="theme_color_palette_neutral">તટસ્થ</string>
-    <string name="theme_color_palette_neutral_variant">ককক</string>
     <string name="theme_color_palette_primary">પ્રાથમિક</string>
     <string name="theme_color_palette_secondary">ગૌણ</string>
     <string name="theme_color_palette_tab">પૅલેટ</string>
@@ -10747,7 +10706,6 @@
     <string name="theme_font_sound_section_body">થીમ તેનો પોતાનો કી ફોન્ટ અને કી સાઉન્ડ લાવી શકે છે. જો ઉપકરણમાં તે ન હોય, તો કીબોર્ડ તમારી વૈશ્વિક પસંદગીઓનો ઉપયોગ કરે છે. ફોન્ટ્સ અને સાઉન્ડ્સ એડ-ઓન તરીકે ઇન્સ્ટોલ થાય છે, તેથી તમે તેનો ઉપયોગ અન્ય થીમ્સ સાથે પણ કરી શકો છો.</string>
     <string name="theme_font_sound_section_title">ફોન્ટ અને સાઉન્ડ</string>
     <string name="theme_font_title">કી ફોન્ટ</string>
-    <string name="theme_gallery_auto_on_picks_body">ऑटो थीम चालू छे, जेथी तमे एक वखत यहां पसंद करो छो ते प्रकाश के अंधारी थीम बनी जाय छे, जे हवे दरशावि रह्युं छे.</string>
     <string name="theme_gallery_section_title">થીમ્સ</string>
     <string name="theme_gallery_style_auto_desc">સેટઅપ પ્રશ્નોમાં તમે આપેલા જવાબને અનુસરે છે</string>
     <string name="theme_gallery_style_auto_label">ઓટો</string>
@@ -11110,7 +11068,6 @@
     <string name="theme_preview_keyboard_hide_desc">કીબોર્ડ છુપાવો</string>
     <string name="theme_preview_keyboard_show_desc">કીબોર્ડને પૂર્ણ કદમાં બતાવો</string>
     <string name="theme_primary_suggestion_pill_body">મુખ્ય સૂચન પાછળની પિલ, જે શબ્દ સ્પેસ ઉમેરે છે. ઑટો પર તે સૂચન પિલનો રંગ બે વાર ગોઠવાયેલો હોય છે, જેથી તે થોડો વધુ ગાઢ દેખાય છે.</string>
-    <string name="theme_primary_suggestion_pill_title">મુખ્ય સૂચન गोली</string>
     <string name="theme_radius_same_as_letters">અક્ષરો જેવા જ</string>
     <plurals name="theme_rule_sheet_applied_status">
         <item quantity="one">%1$d નિયમ થીમ બદલે છે</item>
@@ -11892,7 +11849,6 @@
     <string name="tooldetail_cursor_repeat_toolbox_info">ટૂલબોક્સમાં દબાવી રાખવાથી કીબોર્ડ પરથી ટૂલનું પેજ ખુલે છે, તેથી જ્યારે આ ચાલુ હોય ત્યારે આ ટૂલ તે સુવિધા છોડી દે છે. તેનું પેજ ટૂલ્સની અંદર રહે છે. તેને ફક્ત તે જ મૂવ્સ માટે ચાલુ કરો જે તમે ખરેખર દબાવી રાખો છો.</string>
     <string name="tooldetail_cursor_repeat_toolbox_subtitle">ટૂલબોક્સ ગ્રીડમાં પણ આવું જ કરો. ફક્ત આ ટૂલ માટે, અને ડિફોલ્ટ રૂપે બંધ</string>
     <string name="tooldetail_cursor_repeat_toolbox_title">ટૂલબોક્સમાં રિપીટ કરવા માટે દબાવી રાખો</string>
-    <string name="tooldetail_custom_layout_board_detail">अगली प्रेस तक, अपने खुद के शब्दकोश के साथ, कीबोर्ड बन जाता है</string>
     <string name="tooldetail_custom_layout_first">પ્રથમ ગૌણ લેઆઉટ</string>
     <string name="tooldetail_custom_layout_info">ગૌણ લેઆઉટ એ તમારી પોતાની ગ્રીડ છે, જેમ કે પ્રતીકોનું પેજ અથવા મેક્રો પેડ. તે કોઈ ભાષા નથી. તે તમે જે લેઆઉટ સાથે ટાઈપ કરો છો તેનો શબ્દકોશ જાળવી રાખે છે.</string>
     <string name="tooldetail_custom_layout_keymaps_nav_subtitle">ગૌણ લેઆઉટ બનાવો અને સંપાદિત કરો</string>
@@ -12017,7 +11973,6 @@
     <string name="tooldetail_grammar_engagement_info">સુધારાઓને બદલે સૂચનો, જે સમાન વાત કહેવાની મજબૂત રીત આપે છે. જો તમે ફક્ત ભૂલો વિશે જ જાણવા માંગતા હોવ તો આ જૂથને બંધ કરો.</string>
     <string name="tooldetail_grammar_engagement_title">જોડાણની સમસ્યાઓ</string>
     <string name="tooldetail_grammar_giella_delete_desc">વ્યાકરણ તપાસનાર કાઢી નાખો</string>
-    <string name="tooldetail_grammar_giella_failed">व्याकरण तपासક ડાઉનલોડ થયો નથી. કનેક્શન અને ખાલી સ્ટોરેજ તપાસો.</string>
     <string name="tooldetail_grammar_giella_group">GiellaLT વ્યાકરણ તપાસણીકર્તાઓ</string>
     <string name="tooldetail_grammar_giella_info">GiellaLT વ્યાકરણ તપાસણીકર્તાઓ ઉત્તર, લુલે, દક્ષિણ અને ઇનારી સામી તેમજ ફેરોઝ માટે લખે છે. તે ફોન પર ચાલે છે, અને જ્યારે કીબોર્ડ આમાંથી કોઈ એક ભાષામાં હોય છે, ત્યારે તમે ડાઉનલોડ કરેલ ભાષા ઉપરની સૂચિ પહેલાં તપાસ કરે છે. દરેક એક મોટું ડાઉનલોડ છે: આખો તપાસણીકર્તા, તેના નિયમો અને તેનો શબ્દકોશ, એક જ ફાઇલમાં. જ્યારે તે તપાસે છે ત્યારે તે મેમરી પણ લે છે, તેના ડાઉનલોડના લગભગ અડધા ભાગ જેટલી. કીબોર્ડનો જે ભાગ તેમને ચલાવે છે તે તેનું પોતાનું અલગ ડાઉનલોડ છે, જે GiellaLT ના ટૂલ્સની જેમ GPL-3.0 હેઠળ લાઇસન્સ પ્રાપ્ત છે.</string>
     <string name="tooldetail_grammar_giella_installed">સંસ્કરણ %1$s, %2$s. કીબોર્ડ આ ભાષામાં હોય ત્યારે પહેલા તપાસે છે.</string>
@@ -12203,7 +12158,6 @@
     <string name="tooldetail_launcher_route_untested">તપાસેલ નથી</string>
     <string name="tooldetail_launcher_route_vivo">vivo નાની વિન્ડો</string>
     <string name="tooldetail_launcher_route_xiaomi">Xiaomi નાની વિન્ડો</string>
-    <string name="tooldetail_launcher_shizuku_allow">চালू है. WM કીબોર્ડને મંજૂરી આપવા માટે ટૅપ કરો</string>
     <string name="tooldetail_launcher_shizuku_denied">શિઝુકુને ફરીથી ન પૂછવા માટે કહેવામાં આવ્યું હતું. શિઝુકુની એપ્સની યાદીમાં WM કીબોર્ડને મંજૂરી આપો.</string>
     <string name="tooldetail_launcher_shizuku_get">જે ફોન તેને મંજૂરી આપતા નથી તેમાં એપ્સને ફ્લોટિંગ અથવા સ્પ્લિટ ખોલવા દે છે. શિઝુકુ મેળવવા માટે ટેપ કરો</string>
     <string name="tooldetail_launcher_shizuku_on">મંજૂર કરેલ. ફ્લોટિંગ વિન્ડોઝ અને સ્પ્લિટ સ્ક્રીન તેનો ઉપયોગ કરી શકે છે જ્યાં બીજું કંઈ કામ કરતું નથી</string>
@@ -12297,7 +12251,6 @@
     <string name="tooldetail_moon_southern_subtitle">વિષુવવૃત્તની દક્ષિણે ચંદ્ર જેવો દેખાય છે તે બતાવો</string>
     <string name="tooldetail_moon_southern_title">દક્ષિણ ગોળાર્ધ</string>
     <string name="tooldetail_notes_assist_decks_subtitle">શબ્દો અને અર્થોની નોંધને શબ્દભંડોળ ફ્લેશકાર્ડ્સમાં રૂપાંતરિત કરો</string>
-    <string name="tooldetail_notes_assist_decks_title">अधैयन डेक</string>
     <string name="tooldetail_notes_assist_group">ડિવાઈસ પરનું સહાયક</string>
     <string name="tooldetail_notes_assist_headings_subtitle">જે નોંધનું કોઈ શીર્ષક નથી તેના માટેનું શીર્ષક, તમારા ઉપયોગ માટે અથવા હટાવવા માટે</string>
     <string name="tooldetail_notes_assist_headings_title">શીર્ષકો સૂચવો</string>
@@ -12466,7 +12419,6 @@
     <string name="tooldetail_power_drop_warm_models_title">લોડ કરેલા મોડેલો</string>
     <string name="tooldetail_power_group">પાવર સેવિંગ</string>
     <string name="tooldetail_power_info">પાવર સેવિંગ એ તમારા સેટિંગ્સનું એક દૃશ્ય છે અને તે ક્યારેય તેને ફરીથી લખતું નથી. અહીં જે કંઈ પણ બંધ કરવામાં આવે છે, તે પાવર સેવિંગ સમાપ્ત થતાં જ તમે જે રીતે રાખ્યું હતું તે રીતે પાછું આવે છે.</string>
-    <string name="tooldetail_power_load_group">যারे ফোন বেজি হোয়</string>
     <string name="tooldetail_power_now_info">આ જ્યાં સુધી તમે તેને ફરીથી બંધ ન કરો ત્યાં સુધી નીચેની સુવિધાઓને ઘટાડે છે. તે રીસ્ટાર્ટ પછી અને કોઈપણ બેટરી લેવલ પર ચાલુ રહે છે. સંપૂર્ણ બેટરી તેને બંધ કરતી નથી. કંઈપણ ખોવાતું નથી. સુવિધાઓ તમે જે રીતે રાખી હતી તે રીતે પાછી આવે છે, કારણ કે પાવર સેવિંગ ક્યારેય તમારી સેટિંગ્સને ફરીથી લખતું નથી. તે ચાલુ હોય ત્યારે તે ફક્ત તેમને છુપાવે છે.</string>
     <string name="tooldetail_power_now_subtitle">તે જ સ્વિચ જેનો ઉપયોગ ટૂલબાર ટૂલ કરે છે</string>
     <string name="tooldetail_power_now_title">પાવર સેવિંગ અત્યારે</string>
@@ -12489,7 +12441,6 @@
     <string name="tooldetail_power_trigger_title">આપમેળે ચાલુ કરો</string>
     <string name="tooldetail_privacy_shade_apps_add">એપ ઉમેરો</string>
     <string name="tooldetail_privacy_shade_apps_info">આ એપ્લિકેશન્સમાં જ્યારે કીબોર્ડ ખુલે છે ત્યારે શેડ પહેલેથી જ ઉપર હોય છે, જેમાં દબાવવા માટે કંઈ હોતું નથી. તેનું ક્લોઝ બટન અથવા ટૂલ, જ્યાં સુધી કીબોર્ડ બીજી એપ્લિકેશનમાં ન ખુલે ત્યાં સુધી તેને નીચે રાખે છે.</string>
-    <string name="tooldetail_privacy_shade_apps_remove_desc">অপ ণ শামিল করলো</string>
     <string name="tooldetail_privacy_shade_apps_title">આ એપ્સમાં ચાલુ કરો</string>
     <string name="tooldetail_privacy_shade_group">ગોપનીયતા શેડ</string>
     <string name="tooldetail_privacy_shade_on_subtitle">કીબોર્ડ ઉપરની એપ્લિકેશનને આવરી લે છે. છેલ્લી લીટીઓ જોવા માટે તેના હેન્ડલને ઉપર ખેંચો, અને તેને ફરીથી આવરી લેવા માટે હેન્ડલ પર ટેપ કરો.</string>
@@ -13219,7 +13170,7 @@
     <string name="typing_flick_popup_info">જ્યારે તમે ફ્લિક દિશાઓ ધરાવતી કી દબાવી રાખો છો, ત્યારે કીની ઉપરનું પૉપઅપ કેન્દ્રના અક્ષર અને તેના તમામ ફ્લિક અક્ષરોને 3×3 ગ્રીડમાં બતાવે છે. તમારી આંગળી જે તરફ જઈ રહી છે તે પ્રકાશિત થાય છે, જેથી તમે છોડતા પહેલા તપાસી શકો. જો કી પહેલેથી જ તેમના ફ્લિક આર્મ્સ બતાવતી હોય અને તમે તેમની આસપાસની કીને આવરી લેતું પૉપઅપ ન ઇચ્છતા હોવ તો આને બંધ કરો. ડિફૉલ્ટ રૂપે ચાલુ.</string>
     <string name="typing_flick_popup_subtitle">ફ્લિક કીને પકડી રાખવાથી તેના અક્ષરો ક્રોસમાં દેખાય છે, જેમાં તમારી આંગળી નીચેનો અક્ષર પ્રકાશિત થાય છે</string>
     <string name="typing_flick_popup_title">ફ્લિક પૉપઅપ</string>
-    <string name="typing_flick_reach_info">ગ્લાઈડ ટાઈપિંગ ચાલુ હોય ત્યારે, ફ્લિક કેરેક્ટર ધરાવતા અક્ષર પર શરૂ થતો સ્વાઈપ ત્યાં સુધી ફ્લિક રહે છે જ્યાં સુધી તે તમારી આંગળી જ્યાં પડી હતી ત્યાંથી આટલે દૂર સુધી મુસાફરી ન કરે, જે કીના વિકર્ણની સામે માપવામાં આવે છે. તે પછી, સ્વાઈપ એક ગ્લાઈડ કરેલો શબ્દ છે. જે સ્વાઈપ વળે છે, અથવા એવી દિશામાં બીજા અક્ષર સુધી પહોંચે છે જ્યાં કોઈ ફ્લિક કેરેક્ટર નિર્દેશ કરતું નથી, તે વહેલો શબ્દ બની જાય છે. જો તે કીઝથી લાંબા ગ્લાઈડ્સ મોડા શરૂ થાય તો રીચ ઓછી કરો; જો લાંબો ફ્લિક શબ્દમાં ફેરવાઈ જાય તો તેને વધારો. ડિફોલ્ટ 141% છે.</string>
+    <string name="typing_flick_reach_info" formatted="false">ગ્લાઈડ ટાઈપિંગ ચાલુ હોય ત્યારે, ફ્લિક કેરેક્ટર ધરાવતા અક્ષર પર શરૂ થતો સ્વાઈપ ત્યાં સુધી ફ્લિક રહે છે જ્યાં સુધી તે તમારી આંગળી જ્યાં પડી હતી ત્યાંથી આટલે દૂર સુધી મુસાફરી ન કરે, જે કીના વિકર્ણની સામે માપવામાં આવે છે. તે પછી, સ્વાઈપ એક ગ્લાઈડ કરેલો શબ્દ છે. જે સ્વાઈપ વળે છે, અથવા એવી દિશામાં બીજા અક્ષર સુધી પહોંચે છે જ્યાં કોઈ ફ્લિક કેરેક્ટર નિર્દેશ કરતું નથી, તે વહેલો શબ્દ બની જાય છે. જો તે કીઝથી લાંબા ગ્લાઈડ્સ મોડા શરૂ થાય તો રીચ ઓછી કરો; જો લાંબો ફ્લિક શબ્દમાં ફેરવાઈ જાય તો તેને વધારો. ડિફોલ્ટ 141% છે.</string>
     <string name="typing_flick_reach_subtitle">ફ્લિક કીથી સ્વાઇપ કેટલું દૂર જઈ શકે છે અને હજુ પણ ફ્લિક ગણાય છે, તે પહેલાં કે ગ્લાઇડ ટાઇપિંગ તેને લઈ લે</string>
     <string name="typing_flick_reach_title">ફ્લિક રીચ</string>
     <string name="typing_forward_delete_swipe_subtitle">આગળનું લખાણ ભૂંસવા માટે ફોરવર્ડ ડિલીટ કી પર જમણી તરફ સ્વાઇપ કરો</string>
@@ -13515,7 +13466,6 @@
     <string name="typing_hw_esc_subtitle">એસ્કેપ કી એપ પર જવાને બદલે ખુલ્લા ટૂલને બંધ કરે છે</string>
     <string name="typing_hw_esc_title">Esc ટૂલ બંધ કરે છે</string>
     <string name="typing_hw_follow_layout_info">ભૌતિક કીબોર્ડ પરની દરેક અક્ષર કી કીબોર્ડના વર્તમાન લેઆઉટ પર સમાન જગ્યાએ અક્ષર ટાઈપ કરે છે: Q ટોચની પંક્તિનો પ્રથમ અક્ષર ટાઈપ કરે છે, A મધ્ય પંક્તિનો પહેલો અક્ષર, અને તેથી વધુ. Ctrl+Space અથવા Ctrl+Shift વડે ભાષા બદલો અને તેની સાથે કીઓ બદલાય છે. ટેબ્લેટ્સ માટે કે જેનું કીબોર્ડ ફક્ત ફોનની સિસ્ટમ ભાષા ટાઈપ કરે છે, જેમ કે Huawei MatePad કીબોર્ડ્સ. Ctrl અથવા Alt સાથેના અંક, પ્રતીકો અને શોર્ટકટ્સ ફોનનું પોતાનું લેઆઉટ રાખે છે. મૂળભૂત રીતે બંધ.</string>
-    <string name="typing_hw_follow_layout_subtitle">भौतिक कुञ्जीओ तमे जे भाषामां स्विच करो छो तेना अक्षरो टापे छे</string>
     <string name="typing_hw_follow_layout_title">અક્ષર કી ઓન-સ્ક્રીન લેઆઉટને અનુસરે છે</string>
     <string name="typing_hw_function_keys_subtitle">F1 બધા ટૂલ્સ ખોલે છે અને F2 થી F10 ટૂલબાર બટનો દબાવે છે</string>
     <string name="typing_hw_function_keys_title">F-કીઝ ટૂલબારને પ્રેસ કરે છે</string>
@@ -13574,7 +13524,7 @@
     <string name="typing_key_swipe_preset_punctuation_desc">પૂર્ણવિરામ કી પર: ડાબી બાજુ અલ્પવિરામ, ઉપર પ્રશ્નાર્થ ચિહ્ન, જમણી બાજુ ઉદ્ગાર ચિહ્ન</string>
     <string name="typing_key_swipe_preset_subtitle">એક જ વારમાં નંબરો, પ્રતીકો અથવા એડિટિંગ શોર્ટકટ્સ</string>
     <string name="typing_key_swipe_preset_symbols">પ્રતીકો</string>
-    <string name="typing_key_swipe_preset_symbols_desc">! @ # $ % ^ &amp; * ( ) ઉપરની હરોળમાં ડાબી બાજુ ઉપર</string>
+    <string name="typing_key_swipe_preset_symbols_desc" formatted="false">! @ # $ % ^ &amp; * ( ) ઉપરની હરોળમાં ડાબી બાજુ ઉપર</string>
     <string name="typing_key_swipe_preset_title">પ્રીસેટ ઉમેરો</string>
     <string name="typing_key_swipe_row_title">%1$s કી</string>
     <string name="typing_key_swipes_info">કીની આસપાસની આઠ દિશાઓમાંથી કોઈપણ પર એક અક્ષર અથવા ક્રિયા મૂકો, અને કી પરથી તે દિશામાં ટૂંકો સ્વાઇપ તેને ટાઈપ કરે છે અથવા ચલાવે છે. સ્વાઇપ્સ કીના છે, લેઆઉટના નથી, તેથી તમે Q ની ઉપર અને જમણી બાજુએ જે 1 મૂક્યો છે તે QWERTY, AZERTY અને Q વાળા દરેક અન્ય લેઆઉટ પર ત્યાં જ રહેશે. જ્યાં લેઆઉટમાં પહેલેથી જ તે દિશામાં સ્વાઇપ હોય, ત્યાં લેઆઉટનું પોતાનું સ્વાઇપ રહે છે. દરેક કી તેના સ્વાઇપ્સને તેના ફેસ પર નાના દોરે છે, અને ગ્લાઈડ ટાઈપિંગ હજુ પણ કામ કરે છે: એક સ્વાઇપ જે વળે છે, અથવા બીજા અક્ષરમાં આગળ વધે છે, તે શબ્દને ગ્લાઈડ કરે છે. સ્વાઇપ્સવાળી કી તેના સંકેત માટે નીચે સ્વાઇપ કરવાનું અને પસંદ કરવા માટે સ્લાઇડ કરવાનું છોડી દે છે. માત્ર અક્ષરોનું પેજ જ તેમને મેળવે છે.</string>
@@ -13652,12 +13602,12 @@
     <string name="typing_letter_swipe_select_key_label">કી પર સ્લાઇડ કરો</string>
     <string name="typing_letter_swipe_type_words_desc">કી પર સ્વાઇપ કરવાથી એક શબ્દ બને છે</string>
     <string name="typing_letter_swipe_type_words_label">શબ્દો ટાઇપ કરો</string>
-    <string name="typing_lm_strength_info">જ્યારે તમે કોઈ શબ્દ ટાઈપ કરો છો, ત્યારે કન્ટેક્સ્ટ મોડેલ અત્યાર સુધીનું વાક્ય વાંચે છે અને તેને અનુરૂપ વિકલ્પો આગળ લાવે છે, જેથી \"want to\" પછી \"by\" ની જગ્યાએ \"buy\" આવે છે. આ સેટ કરે છે કે તે કેટલા અંશે કોઈ શબ્દને આગળ કે પાછળ કરી શકે છે. 100% એ ડિફોલ્ટ છે, જે હજારો ટાઈપ કરેલા વાક્યો પર માપવામાં આવે છે. ઓછું કરવાથી કીઝ અને ડિક્શનરી પર વધુ વિશ્વાસ મૂકાય છે, અને 0% રૅન્કિંગમાંથી મોડેલને દૂર રાખે છે જ્યારે તે હજુ પણ આગામી શબ્દની આગાહી કરે છે. વધુ કરવાથી મોડેલ કીઝ દ્વારા ટાઈપ થયેલી વિગતોને વધુ વખત ઓવરરાઈડ કરી શકે છે, જે અસ્પષ્ટ ટાઈપિંગમાં મદદરૂપ થઈ શકે છે અને એવો શબ્દ પણ પસંદ કરી શકે છે જેનો તમારો અર્થ ન હોય.</string>
+    <string name="typing_lm_strength_info" formatted="false">જ્યારે તમે કોઈ શબ્દ ટાઈપ કરો છો, ત્યારે કન્ટેક્સ્ટ મોડેલ અત્યાર સુધીનું વાક્ય વાંચે છે અને તેને અનુરૂપ વિકલ્પો આગળ લાવે છે, જેથી \"want to\" પછી \"by\" ની જગ્યાએ \"buy\" આવે છે. આ સેટ કરે છે કે તે કેટલા અંશે કોઈ શબ્દને આગળ કે પાછળ કરી શકે છે. 100% એ ડિફોલ્ટ છે, જે હજારો ટાઈપ કરેલા વાક્યો પર માપવામાં આવે છે. ઓછું કરવાથી કીઝ અને ડિક્શનરી પર વધુ વિશ્વાસ મૂકાય છે, અને 0% રૅન્કિંગમાંથી મોડેલને દૂર રાખે છે જ્યારે તે હજુ પણ આગામી શબ્દની આગાહી કરે છે. વધુ કરવાથી મોડેલ કીઝ દ્વારા ટાઈપ થયેલી વિગતોને વધુ વખત ઓવરરાઈડ કરી શકે છે, જે અસ્પષ્ટ ટાઈપિંગમાં મદદરૂપ થઈ શકે છે અને એવો શબ્દ પણ પસંદ કરી શકે છે જેનો તમારો અર્થ ન હોય.</string>
     <string name="typing_lm_strength_subtitle">સંદર્ભ મૉડેલ તમે જે ટાઇપ કરો છો તેના માટે ઓફર કરેલા શબ્દોને કેટલું ખસેડે છે</string>
     <string name="typing_lm_strength_title">ભાષા મોડેલ શક્તિ</string>
     <string name="typing_magnifier_follows_subtitle">કર્સર પર મેગ્નિફાયર રાખો. બંધ હોય તો તે કીબોર્ડની ઉપર રહે છે</string>
     <string name="typing_magnifier_follows_title">લખાણને અનુસરો</string>
-    <string name="typing_mistype_tolerance_info">દરેક ટેપ તે ક્યાં પડી તે મુજબ વાંચવામાં આવે છે, માત્ર તેણે કઈ કીને સ્પર્શ કર્યો તે મુજબ નહીં, તેથી કીની ધાર પાસેની ટેપને પણ તેની બાજુની કી તરીકે વાંચી શકાય છે. આ સેટિંગ નક્કી કરે છે કે તે વાંચન કેટલું ઉદાર છે. 100% થી ઉપર, પાડોશી કીની અંદરની ટેપ પણ એક સંભવિત ભૂલ છે, જે ઝડપી અથવા વ્યસ્ત ટાઈપિંગ અને મોટા આંગળા માટે યોગ્ય છે. 100% થી નીચે, તમે જે કી દબાવી છે તેના પર વધુ વિશ્વાસ કરવામાં આવે છે, જે સાવચેતીપૂર્વક ટાઈપિંગ માટે યોગ્ય છે. તે બદલે છે કે પટ્ટી કયા શબ્દો ઓફર કરે છે અને ઓટોકરેક્ટ શું પસંદ કરે છે. ડિફોલ્ટ 100% છે.</string>
+    <string name="typing_mistype_tolerance_info" formatted="false">દરેક ટેપ તે ક્યાં પડી તે મુજબ વાંચવામાં આવે છે, માત્ર તેણે કઈ કીને સ્પર્શ કર્યો તે મુજબ નહીં, તેથી કીની ધાર પાસેની ટેપને પણ તેની બાજુની કી તરીકે વાંચી શકાય છે. આ સેટિંગ નક્કી કરે છે કે તે વાંચન કેટલું ઉદાર છે. 100% થી ઉપર, પાડોશી કીની અંદરની ટેપ પણ એક સંભવિત ભૂલ છે, જે ઝડપી અથવા વ્યસ્ત ટાઈપિંગ અને મોટા આંગળા માટે યોગ્ય છે. 100% થી નીચે, તમે જે કી દબાવી છે તેના પર વધુ વિશ્વાસ કરવામાં આવે છે, જે સાવચેતીપૂર્વક ટાઈપિંગ માટે યોગ્ય છે. તે બદલે છે કે પટ્ટી કયા શબ્દો ઓફર કરે છે અને ઓટોકરેક્ટ શું પસંદ કરે છે. ડિફોલ્ટ 100% છે.</string>
     <string name="typing_mistype_tolerance_subtitle">પાસેની કી પર ટેપ કેટલે દૂર સુધી જઈ શકે છે અને તેને હજુ પણ ભૂલ તરીકે ગણી શકાય છે</string>
     <string name="typing_mistype_tolerance_title">ટાઇપિંગ ભૂલ સહનશીલતા</string>
     <string name="typing_modifier_drag_info">Shift પરથી અક્ષર પર ખેંચો અને છોડો, એટલે તે કેપિટલ ટાઈપ કરશે. Ctrl, Alt અથવા Meta પરથી કી પર ખેંચો, એટલે તે Ctrl+C જેવો શૉર્ટકટ મોકલશે. જો આ ખેંચવાની ક્રિયા તમારા પોતાના જેસ્ચરમાં દખલ કરતી હોય તો આ બંધ કરો. શિફ્ટ પર ટેપ કરવું, કેપ્સ લૉક માટે ડબલ-ટેપ કરવું અને બીજા આંગળી સાથે કેપિટલ ટાઈપ કરવા માટે તેને હોલ્ડ કરવું તે બધું કામ કરતું રહેશે.</string>
@@ -13759,7 +13709,6 @@
     <string name="typing_otp_dismiss_title">નોટિફિકેશન સાફ કરો</string>
     <string name="typing_otp_expiry_subtitle">આનાથી જૂનો કોડ ઓફર કરવાનું બંધ થઈ જાય છે</string>
     <string name="typing_otp_expiry_title">આના માટે કોડ ઓફર કરો</string>
-    <string name="typing_otp_keywords_hint">ককক</string>
     <string name="typing_otp_keywords_title">તમારા પોતાના કોડ શબ્દો</string>
     <string name="typing_otp_per_digit_info">ઘણી એપ્સ અને વેબસાઇટ્સ કોડને નાના બોક્સની હરોળમાં વિભાજિત કરે છે, દરેક એક અક્ષર માટે, અને તમારા માટે આગલા બોક્સ પર જાય છે. એકસાથે મોકલેલ આખો કોડ પહેલા બોક્સમાં જાય છે, જે એક અક્ષર રાખે છે અને બાકીનાને છોડી દે છે. આ ચાલુ હોવાથી, કીબોર્ડ કોડને અક્ષર-દર-અક્ષર ટાઈપ કરે છે, જેથી દરેક બોક્સને પોતાનો અક્ષર મળે. આ સૂચનાઓમાંથી મળેલા કોડ અને ક્લિપબોર્ડમાંથી પેસ્ટ કરેલા કોડને લાગુ પડે છે.</string>
     <string name="typing_otp_per_digit_subtitle">તે ફોર્મ્સ માટે જે કોડના દરેક અક્ષરને પોતાનું બોક્સ આપે છે</string>
@@ -14004,7 +13953,6 @@
     <string name="typing_space_swipe_secondary_desc">સેકન્ડરી લેઆઉટ ટૂલ માટે પસંદ કરેલા લેઆઉટ પર સ્વિચ કરો અને આગલા સ્વાઇપ પર પાછા ફરો. દબાવી રાખવાની સેટિંગ પર, માત્ર હોલ્ડ કરવાથી સ્વિચ થાય છે. ટૂલના પૃષ્ઠ પર કોઈ લેઆઉટ પસંદ ન થાય અથવા સેકન્ડરી લેઆઉટ અસ્તિત્વમાં ન હોય ત્યાં સુધી કંઈ કરતું નથી.</string>
     <string name="typing_space_swipe_up_info">ઉપર તરફ સ્વાઇપ કરવા માટે પહેલા થોડું ઉપર જવું પડે છે, જેથી થોડું સરકતું ટેપ પણ સ્પેસ ટાઈપ કરે છે. બાજુના સ્વાઇપ ઉપરોક્ત સેટ કરેલી ક્રિયાઓને જાળવી રાખે છે, જેથી ઝડપી સ્વાઇપ હજી પણ ભાષા બદલી શકે છે. \"ટચપેડ\": સ્વાઇપ કર્યા પછી તમારી આંગળી નીચે રાખો અને તેને ખસેડો, અને જ્યાં સુધી તમે ઉપર ન ઉઠાવો ત્યાં સુધી 2-D કીર્સર ટચપેડની જેમ કર્સર ડાબે, જમણે, ઉપર અને નીચે અનુસરે છે. જ્યારે પકડી રાખતી વખતે ચાલુ રાખો અને સંપૂર્ણ કીબોર્ડ ટચપેડ બંને ચાલુ હોય, ત્યારે કીબોર્ડની કોઈપણ ધાર પર તમારી આંગળી પહોંચે ત્યારે કર્સર ચાલુ રહે છે. \"નંબર પેડ\" સ્વિફ્ટકીની જેમ એક જ વારમાં નંબર પેડ ખોલે છે. \"બીજી ક્રિયા\" જ્યારે તમે તમારી આંગળી ઉઠાવો ત્યારે તમે પસંદ કરો છો તે ક્રિયા ચલાવે છે. આ સેટિંગ ડિફૉલ્ટ રૂપે કંઈ નથી.</string>
     <string name="typing_space_swipe_up_none_desc">ઉપર સ્વાઇપ કરવાથી કંઈ થતું નથી</string>
-    <string name="typing_space_swipe_up_numpad_desc">&amp;#xE0;&amp;#x అలాగే open the number pad</string>
     <string name="typing_space_swipe_up_subtitle">સ્પેસબાર પરથી ઉપર તરફ સ્વાઇપ કરવાથી શું થાય છે</string>
     <string name="typing_space_swipe_up_title">સ્પેસબાર પર ઉપર સ્વાઇપ કરો</string>
     <string name="typing_space_swipe_up_touchpad_desc">તમે જ્યાં સુધી ન ઉઠાવો ત્યાં સુધી કર્સરને દરેક દિશામાં ખસેડો</string>
@@ -14549,7 +14497,6 @@
     <string name="voice_hold_picks_title">મોડ પસંદ કરવા માટે ટૂલને પકડી રાખો</string>
     <string name="voice_hold_subtitle">પ્રેસ-એન્ડ-હોલ્ડ બને તે પહેલાં તમે માઇક્રોફોનને કેટલો સમય પકડી રાખો છો</string>
     <string name="voice_hold_title">વાત કરવા માટે દબાવી રાખો</string>
-    <string name="voice_input_error_busy">સીચ રેકોગ્નાધર બયી சે. થોડી વારમાં சોર ન્યાસ કರો.</string>
     <string name="voice_input_error_mic">માઈક્રોફોન ખોલી શકાયું નહીં</string>
     <string name="voice_input_error_network">સર્વર સુધી પહોંચી શકાયું નહીં</string>
     <string name="voice_input_error_no_engine">આ ભાષા માટે કોઈ વૉઇસ એન્જિન તૈયાર નથી. વૉઇસ ટાઇપિંગ હેઠળ મોડેલ ડાઉનલોડ કરો અથવા સર્વર સેટઅપ કરો.</string>
@@ -14687,7 +14634,6 @@
     <string name="voice_system_on_device_title">ઓન-ડિવાઇસ ઓળખને પ્રાધાન્ય આપો</string>
     <string name="voice_system_service_default">ફોનનું મૂળભૂત</string>
     <string name="voice_system_service_info">ફોન પરની કોઈપણ એપ્લિકેશન જે અન્ય એપ્લિકેશનોને વાણી ઓળખ પ્રદાન કરે છે તે અહીં કરી શકે છે: Marmalade, Transcribro, FUTO Voice Input અને તેના જેવા, તેમજ ફોનની પોતાની. ફોનનું ડિફોલ્ટ એ છે કે એન્ડ્રોઇડે તેની પોતાની વૉઇસ ઇનપુટ સેટિંગ્સમાં જે પણ સેટ કર્યું છે. ઑન-ડિવાઇસ ઓળખ પસંદ કરો માત્ર તે ડિફોલ્ટને લાગુ પડે છે.</string>
-    <string name="voice_system_service_missing">ককক</string>
     <string name="voice_system_service_subtitle">કઈ એપ્લિકેશન ઓળખ કરે છે</string>
     <string name="voice_system_service_title">ઓળખ સેવા</string>
     <string name="voice_translate_subtitle">કોઈપણ ભાષામાં બોલો અને તેનું અંગ્રેજી ભાષાંતર ટાઈપ કરો</string>
@@ -14762,7 +14708,6 @@
     <string name="wmpass_key_empty">WM Pass પાસે હજુ સુધી કોઈ API કી નથી</string>
     <string name="wmpass_key_fill_action">WM Pass થી ભરો</string>
     <string name="wmpass_key_menu_desc">ડબલ્યુએમ પાસ</string>
-    <string name="wmpass_key_no_value_error">ককক</string>
     <string name="wmpass_key_pick_subtitle">આ સેવા માટેની ચાવીઓ પ્રથમ છે.</string>
     <string name="wmpass_key_pick_title">WM Pass માં API કી</string>
     <string name="wmpass_key_save_action">WM Pass માં સાચવો</string>

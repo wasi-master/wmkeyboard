@@ -1002,7 +1002,7 @@
     <string name="backup_blacklist_language_label">Blokiraj v</string>
     <string name="backup_blacklist_language_word_subtitle">Samo v %1$s</string>
     <string name="backup_blacklist_no_matches">Nobena blokirana beseda se ne ujema z \"%1$s\".</string>
-    <string name="backup_blacklist_pattern_backreference_error">Povratne sklicevanja, kot je \1, niso dovoljena.</string>
+    <string name="backup_blacklist_pattern_backreference_error">Povratne sklicevanja, kot je \\1, niso dovoljena.</string>
     <string name="backup_blacklist_pattern_body">Skrije vsako besedo, ki se ujema z vzorcem od začetka do konca, ne glede na velikost črk. /lo+l/ skrije lol in loooool, ne pa tudi lolly.</string>
     <string name="backup_blacklist_pattern_empty_error">Napišite vzorec med poševnici.</string>
     <string name="backup_blacklist_pattern_everything_error">Ta vzorec bi skril vsako besedo.</string>
@@ -1522,7 +1522,7 @@
     <string name="backup_smb_encrypt_title">Šifriraj povezavo</string>
     <string name="backup_smb_host_hint">Ime ali naslov IP, na primer 192.168.1.20</string>
     <string name="backup_smb_path_hint">Mapa v skupni rabi. Pustite prazno, če želite uporabiti korensko mapo skupne rabe. Aplikacija bo ustvarila mapo, če ta ne obstaja.</string>
-    <string name="backup_smb_share_hint">Samo ime skupne rabe. Za \nasbackups vnesite backups.</string>
+    <string name="backup_smb_share_hint">Samo ime skupne rabe. Za \\\\nas\\backups vnesite backups.</string>
     <string name="backup_smb_share_label">Skupna raba</string>
     <string name="backup_sync_contents_title">Kaj se sinhronizira</string>
     <plurals name="backup_sync_done_changes">
@@ -1729,7 +1729,7 @@
     <string name="clipboard_key_row_subtitle">Vrstica tipk vzdolž dna plošče odložišča</string>
     <string name="clipboard_key_row_title">Tipke ABC, presledek in vnos</string>
     <string name="clipboard_limits_group">Omejitve</string>
-    <string name="clipboard_line_spacing_info">Pri 100 % so vrstice izrezka tako blizu, kot dovoljuje pisava. Povečajte vrednost, da jih razmaknete. Privzeta vrednost je 130 %.</string>
+    <string name="clipboard_line_spacing_info" formatted="false">Pri 100 % so vrstice izrezka tako blizu, kot dovoljuje pisava. Povečajte vrednost, da jih razmaknete. Privzeta vrednost je 130 %.</string>
     <string name="clipboard_line_spacing_subtitle">Razmik med vrsticami besedila izrezka</string>
     <string name="clipboard_line_spacing_title">Razmik med vrsticami</string>
     <string name="clipboard_line_spacing_value">%1$d%%</string>
@@ -1803,8 +1803,8 @@
     <string name="clipboard_search_notes_info">Ko je ta nastavitev vklopljena, iskanje po odložišču išče tudi v vaših opombah in navede odstavke, ki ustrezajo najdenim izrezkom. Tapnite prehod, da ga vnesete, ali ga pridržite, da odprete njegovo opombo. Stikalo za logične izraze in filter oznak delujeta tudi na opombah: opomba z oznako Citat se prikaže pod oznako Citat tako kot izrezek z njo. Filtri Povezave, Slike, Datoteke, Pripeto, Nepripeto in Dvojniki izločijo opombe. Zaklenjene opombe se nikoli ne iščejo. Ta nastavitev je privzeto vklopljena.</string>
     <string name="clipboard_search_notes_subtitle">Navedite odlomke iz svojih zapiskov, ki ustrezajo iskanju, nad izrezki</string>
     <string name="clipboard_search_notes_title">Išči tudi po opombah</string>
-    <string name="clipboard_search_regex_info">Ko je ta nastavitev vklopljena, je to, kar vnesete v iskanje odložišča, regularni izraz namesto navadnega besedila. ^https najde izrezke, ki se začnejo s spletnim naslovom, \d{6} najde šest števk v vrsti, invoice|receipt pa najde katero koli od teh besed. Velikost črk ni pomembna. Vzorec, ki še ni dokončan, na primer odprt oklepaj, se išče kot navadno besedilo, dokler ni dokončan, tako da seznam med tipkanjem ne ostane prazen. Ta nastavitev je privzeto izklopljena.</string>
-    <string name="clipboard_search_regex_subtitle">Preberi iskanje kot vzorec, na primer ^https ali \d{6}</string>
+    <string name="clipboard_search_regex_info">Ko je ta nastavitev vklopljena, je to, kar vnesete v iskanje odložišča, regularni izraz namesto navadnega besedila. ^https najde izrezke, ki se začnejo s spletnim naslovom, \\d{6} najde šest števk v vrsti, invoice|receipt pa najde katero koli od teh besed. Velikost črk ni pomembna. Vzorec, ki še ni dokončan, na primer odprt oklepaj, se išče kot navadno besedilo, dokler ni dokončan, tako da seznam med tipkanjem ne ostane prazen. Ta nastavitev je privzeto izklopljena.</string>
+    <string name="clipboard_search_regex_subtitle">Preberi iskanje kot vzorec, na primer ^https ali \\d{6}</string>
     <string name="clipboard_search_regex_title">Logični izrazi</string>
     <string name="clipboard_search_subtitle">Prikaži iskalno vrstico na vrhu plošče odložišča. Med tipkanjem filtrira zgodovino</string>
     <string name="clipboard_search_title">Iskalna vrstica</string>
@@ -2066,7 +2066,7 @@
     <string name="community_publish_updates_hint">ID predhodno objavljenega %1$s za pošiljanje njegove nove različice</string>
     <string name="community_publish_updates_label">Nadomesti vašega prejšnjega (izbirno)</string>
     <string name="copy_rules_add_action">Dodaj pravilo</string>
-    <string name="copy_rules_add_body">Vzorec je regularni izraz, velikost črk ni pomembna. https?://(www\.)? odstrani začetek vsakega spletnega naslova. Zamenjava lahko poimenuje skupino vzorca, kot je $1.</string>
+    <string name="copy_rules_add_body">Vzorec je regularni izraz, velikost črk ni pomembna. https?://(www\\.)? odstrani začetek vsakega spletnega naslova. Zamenjava lahko poimenuje skupino vzorca, kot je $1.</string>
     <string name="copy_rules_add_title">Dodaj pravilo</string>
     <string name="copy_rules_bad_pattern">Ta vzorec še ni regularni izraz</string>
     <string name="copy_rules_delete_desc">Izbriši pravilo %1$s</string>
@@ -2396,9 +2396,9 @@
         <item quantity="other">Uvozi %1$d izrezkov iz tabele?</item>
     </plurals>
     <string name="expander_deleted_snackbar">Izbrisano: %1$s</string>
-    <string name="expander_escape_backslash_label">Poševnica nazaj \</string>
+    <string name="expander_escape_backslash_label">Poševnica nazaj \\</string>
     <string name="expander_escape_backtick_label">Obrnjeni apostrof `</string>
-    <string name="expander_escape_info">Niz, ki se takoj razširi, nadomesti svoj sprožilec takoj, ko vtipkate zadnjo črko. Vtipkajte ta znak tik pred sprožilcem in sprožilec bo ostal kot besedilo. Sam znak se odstrani. Privzeta vrednost je poševnica, zato \btw da btw. Izberite Izklopljeno, če ta znak uporabljate pred besedami.</string>
+    <string name="expander_escape_info">Niz, ki se takoj razširi, nadomesti svoj sprožilec takoj, ko vtipkate zadnjo črko. Vtipkajte ta znak tik pred sprožilcem in sprožilec bo ostal kot besedilo. Sam znak se odstrani. Privzeta vrednost je poševnica, zato \\btw da btw. Izberite Izklopljeno, če ta znak uporabljate pred besedami.</string>
     <string name="expander_escape_off_label">Izklopljeno</string>
     <string name="expander_escape_subtitle">Vnesite ga pred sprožilec, ki se takoj razširi, da ohranite sprožilec kot besedilo</string>
     <string name="expander_escape_title">Ubežni znak</string>
@@ -2973,7 +2973,6 @@
     <string name="fonts_tool_floating_desc">Odlepite tipkovnico v ploščo, ki jo lahko premikate</string>
     <string name="fonts_tool_floating_title">Plavajoča tipkovnica</string>
     <string name="fonts_tool_gallery_desc">Vaše fotografije in videoposnetki v tipkovnici: albumi, izbire, pregledovalnik in urejevalnik ter pošiljanje, ki aplikaciji posreduje le kopijo</string>
-    <string name="fonts_tool_gif_desc">Iščite GIF-e (Klipy, GIPHY) in jih pošljite neposredno s tipkovnice</string>
     <string name="fonts_tool_grammar_desc">Preverite besedilo, ki ga pišete, za slovnične napake. Harper to počne brez povezave</string>
     <string name="fonts_tool_grammar_title">Preverjanje slovnice</string>
     <string name="fonts_tool_handwriting_desc">Pišite besede ročno s prstom ali pisalom S Pen. Vaša naprava opravi prepoznavo</string>
@@ -4025,7 +4024,6 @@
         <item quantity="one">Aplikacija je uvozila %1$s z %2$d nalepko.</item>
         <item quantity="other">Aplikacija je uvozila %1$s z %2$d nalepkami.</item>
     </plurals>
-    <string name="import_stickers_empty_subtitle">Dodajte nalepke iz svojih fotografij ali pritisnite in pridržite nalepko Klipy ali GIPHY na tipkovnici</string>
     <string name="import_stickers_empty_title">V tem paketu ni nalepk</string>
     <string name="import_stickers_move_selected">Premakni izbrane nalepke v drug paket</string>
     <plurals name="import_stickers_move_title">
@@ -4534,12 +4532,12 @@
     <string name="keypress_top_row_holds_auto_desc">Številke brez vrstice s številkami, z njo nič</string>
     <string name="keypress_top_row_holds_digits">Številke</string>
     <string name="keypress_top_row_holds_digits_desc">1 do 0, tudi če je številska vrstica vklopljena</string>
-    <string name="keypress_top_row_holds_info">Črke od q do p vsebujejo številke od 1 do 0. To določa, kaj ti dolgi pritiski vnesejo, ne glede na to, ali je številčna vrstica vklopljena ali ne. Samodejno (Auto) ohrani številke, ko je številčna vrstica izklopljena, in jih opusti, ko je vklopljena, saj jih vrstica že vsebuje. Številke (Digits) jih ohrani tudi, ko je vrstica vklopljena. Simboli (Symbols) namestijo simbole nad vsako številko v številčni vrstici na njihovo mesto: ! @ # $ % ^ &amp; * ( ). Brez (None) jih opusti v obeh primerih, zato se te tipke odprejo s svojimi naglasi ali pa nimajo pojavnega okna. To velja za vsako razporeditev, ki postavi številke na svoje črke. Če želite eni tipki dodeliti drugačen znak, uredite njene alternative v urejevalniku razporeditev. Privzeta nastavitev je Samodejno.</string>
+    <string name="keypress_top_row_holds_info" formatted="false">Črke od q do p vsebujejo številke od 1 do 0. To določa, kaj ti dolgi pritiski vnesejo, ne glede na to, ali je številčna vrstica vklopljena ali ne. Samodejno (Auto) ohrani številke, ko je številčna vrstica izklopljena, in jih opusti, ko je vklopljena, saj jih vrstica že vsebuje. Številke (Digits) jih ohrani tudi, ko je vrstica vklopljena. Simboli (Symbols) namestijo simbole nad vsako številko v številčni vrstici na njihovo mesto: ! @ # $ % ^ &amp; * ( ). Brez (None) jih opusti v obeh primerih, zato se te tipke odprejo s svojimi naglasi ali pa nimajo pojavnega okna. To velja za vsako razporeditev, ki postavi številke na svoje črke. Če želite eni tipki dodeliti drugačen znak, uredite njene alternative v urejevalniku razporeditev. Privzeta nastavitev je Samodejno.</string>
     <string name="keypress_top_row_holds_none">Brez</string>
     <string name="keypress_top_row_holds_none_desc">Ni števk, zato se tipke odprejo s svojimi naglasi</string>
     <string name="keypress_top_row_holds_subtitle">Kaj vtipka dolg pritisk na tipke od q do p</string>
     <string name="keypress_top_row_holds_symbols">Simboli</string>
-    <string name="keypress_top_row_holds_symbols_desc">! @ # $ % ^ &amp; * ( ) namesto številk</string>
+    <string name="keypress_top_row_holds_symbols_desc" formatted="false">! @ # $ % ^ &amp; * ( ) namesto številk</string>
     <string name="keypress_top_row_holds_title">Pritisnite in držite zgornjo vrstico</string>
     <string name="keypress_value_dp">%1$d dp</string>
     <string name="keypress_value_ms">%1$d ms</string>
@@ -4709,7 +4707,7 @@
     <string name="langemoji_emoji_insert_replace_desc">Vtipkajte rojstni dan, pritisnite 🎂 in ostane samo 🎂</string>
     <string name="langemoji_emoji_insert_replace_label">Zamenjaj besedo</string>
     <string name="langemoji_emoji_kaomoji_info">To doda zavihek Kaomoji in zavihek Emotikoni na konec zavihkov plošče z emojiji. Kaomoji so japonski slog obrazov, kot je (╯°□°）╯︵ ┻━┻. Emotikoni so zahodni ASCII znaki, kot sta :-D in &lt;3. Oba zavihka jih razvrščata po razpoloženju. Če pritisnete enega, ga tipkovnica vnese kot navadno besedilo. Ne shrani se v vašo zgodovino emojijev.</string>
-    <string name="langemoji_emoji_kaomoji_subtitle">Dva dodatna zavihka: ¯\_(ツ)_/¯ in :-)</string>
+    <string name="langemoji_emoji_kaomoji_subtitle">Dva dodatna zavihka: ¯\\_(ツ)_/¯ in :-)</string>
     <string name="langemoji_emoji_kaomoji_title">Kaomoji in emotikoni</string>
     <string name="langemoji_emoji_keywords_subtitle">Prenesite ali uvozite ključne besede za iskanje emojijev v drugem jeziku</string>
     <string name="langemoji_emoji_keywords_title">Ključne besede za emojije</string>
@@ -5659,7 +5657,7 @@
     <string name="layout_editor_action_switch_ime_title">Preklopi na določeno tipkovnico</string>
     <string name="layout_editor_action_switch_layout_detail">Preklopi na naslednjo postavitev, ki ste jo vklopili</string>
     <string name="layout_editor_action_switch_layout_title">Preklopi postavitev</string>
-    <string name="layout_editor_action_symbols_detail">Spreminja med stranema ?123 in =\&lt;</string>
+    <string name="layout_editor_action_symbols_detail">Spreminja med stranema ?123 in =\\&lt;</string>
     <string name="layout_editor_action_symbols_title">Stran s simboli</string>
     <string name="layout_editor_action_tab_detail">Pošlje dejanski pritisk tipke Tab</string>
     <string name="layout_editor_action_tab_title">Tabulator</string>
@@ -5734,7 +5732,6 @@
     <string name="layout_editor_composer_inherit_desc">Jezik zgoraj določa metodo</string>
     <string name="layout_editor_composer_jyutping">Jyutping (粵拼)</string>
     <string name="layout_editor_composer_jyutping_desc">Vnesite kantonščino z rimskimi črkami</string>
-    <string name="layout_editor_composer_khipro">Khipro (ক্ষিপ্র)</string>
     <string name="layout_editor_composer_khipro_dark">Khipro Dark</string>
     <string name="layout_editor_composer_khipro_dark_desc">Khipro, vendar se črke povežejo le, če za njimi pritisnete /</string>
     <string name="layout_editor_composer_khipro_desc">Tipkajte bengalščino z malimi črkami, s f in / kot modifikatorjema</string>
@@ -6152,7 +6149,6 @@
     <string name="layout_editor_width_increase_desc">Povečaj širino tipke</string>
     <string name="layout_editor_width_percent_label">Delež vrstice</string>
     <string name="layout_editor_your_layouts_title">Vaše razporeditve</string>
-    <string name="layout_extend_edge_keys_info">Nekatere vrstice so krajše od tipkovnice, na primer vrstica od A do L na QWERTY. Na levi in desni strani imajo prazen prostor. Če je ta nastavitev vklopljena, dotik v tem prostoru vnese tipko na tistem koncu vrstice, tako da dotik levo od A vnese A. Tipke ne spremenijo velikosti ali položaja. Poveča se le območje, ki ga lahko tapnete. Ta nastavitev je privzeto vklopljena.</string>
     <string name="layout_extend_edge_keys_subtitle">Tap v praznem prostoru na koncu kratke vrstice vnese najbližjo tipko</string>
     <string name="layout_extend_edge_keys_title">Razširi robne tipke v vrzeli</string>
     <string name="layout_floating_handle_bottom_label">Pod tipkami</string>
@@ -6242,10 +6238,10 @@
     <string name="layout_number_row_in_symbols_subtitle">Ohrani vrstico s številkami tudi na plasti simbolov ?123</string>
     <string name="layout_number_row_in_symbols_title">Številčna vrstica v simbolih</string>
     <string name="layout_number_row_info">Tipkovnica doda vrstico števk od 1 do 0 nad črkovnimi tipkami, tako da vam jih ni treba pridržati za vnos števke. Števke, ki so na voljo s pridržanjem zgornje črkovne vrstice, niso na voljo, ko je ta možnost vklopljena. Tipkovnica postane za eno vrstico višja.</string>
-    <string name="layout_number_row_on_keypad_info">Polje za številko, telefon, datum ali čas dobi tipkovnico, ki že vodi s števkami, zato številčna vrstica vsebuje simbole: + * # , ; ( ) - / . v polju za telefon in + - * / = ( ) % : . v ostalih. To je privzeto. Izklopite, da tipkate na goli tipkovnici, eno vrstico krajši. Številčna vrstica nad črkami ni prizadeta.</string>
+    <string name="layout_number_row_on_keypad_info" formatted="false">Polje za številko, telefon, datum ali čas dobi tipkovnico, ki že vodi s števkami, zato številčna vrstica vsebuje simbole: + * # , ; ( ) - / . v polju za telefon in + - * / = ( ) % : . v ostalih. To je privzeto. Izklopite, da tipkate na goli tipkovnici, eno vrstico krajši. Številčna vrstica nad črkami ni prizadeta.</string>
     <string name="layout_number_row_on_keypad_subtitle">Ohranite vrstico nad številsko tipkovnico v številskih in telefonskih poljih</string>
     <string name="layout_number_row_on_keypad_title">Vrstica s simboli na številskih tipkovnicah</string>
-    <string name="layout_number_row_shift_symbols_info">Ko držite tipko shift na razporeditvi črk, številčna vrstica prikaže polno vrstico simbolov (= \ &lt; &gt; [ ] { } | ~) namesto števk. Do teh simbolov dostopate z enim pritiskom tipke shift in ne preklopite na plast simbolov. Na drugi plasti simbolov številčna vrstica že prikazuje več puščic in simbolov za primerjavo.</string>
+    <string name="layout_number_row_shift_symbols_info">Ko držite tipko shift na razporeditvi črk, številčna vrstica prikaže polno vrstico simbolov (= \\ &lt; &gt; [ ] { } | ~) namesto števk. Do teh simbolov dostopate z enim pritiskom tipke shift in ne preklopite na plast simbolov. Na drugi plasti simbolov številčna vrstica že prikazuje več puščic in simbolov za primerjavo.</string>
     <string name="layout_number_row_shift_symbols_subtitle">Pritisnite in pridržite tipko shift, da spremenite vrstico številk v simbole</string>
     <string name="layout_number_row_shift_symbols_title">Simboli s tipko shift</string>
     <string name="layout_number_row_subtitle">Prikaži vrstico s številkami nad črkami</string>
@@ -6468,7 +6464,7 @@
     <string name="lookup_settings_recordings_title">Posnete izgovorjave</string>
     <string name="lookup_settings_selection_subtitle">Iskanje prikaže v meniju drugih aplikacij za izbrano besedilo</string>
     <string name="lookup_settings_selection_title">Poišči v izbirnem meniju</string>
-    <string name="lookup_settings_site_custom_hint">Njen naslov s %s, kamor spada beseda, na primer https://example.com/search?q=%s. V meniju »Odpri v« je prikazan pod svojim imenom.</string>
+    <string name="lookup_settings_site_custom_hint" formatted="false">Njen naslov s %s, kamor spada beseda, na primer https://example.com/search?q=%s. V meniju »Odpri v« je prikazan pod svojim imenom.</string>
     <string name="lookup_settings_site_custom_title">Vaše lastno spletno mesto</string>
     <string name="lookup_settings_site_subtitle">Ponudi %1$s v meniju Odpri v slovarju</string>
     <string name="lookup_settings_style_title">Kartica za tapnjeno besedo</string>
@@ -9102,7 +9098,6 @@
     <string name="search_kw_translate_models">prenos modela za prevajanje brez povezave izbris shramba ml kit google</string>
     <string name="search_kw_translate_nllb">prenos modela za prevajanje brez povezave izbris shrambe nllb meta facebook ctranslate2 200 jezikov svahili amharščina jorubščina nekomercialno</string>
     <string name="search_kw_translate_only_downloaded">skrij filter meni za izbiro modela brez povezave seznam jezikov kratek</string>
-    <string name="search_kw_translate_server">openai združljiv samogostujoč lokalni llm ai model ollama llama studio vllm localai chat completions</string>
     <string name="search_kw_typing">preverjanje črkovanja, samodejno dokončanje, predvidevanje besedila, drsenje, drsno tipkanje, kretnje, stiki, razveljavi</string>
     <string name="search_kw_typing_auto_capitalize">samodejna velika začetnica samodejno pisanje z veliko začetnico</string>
     <string name="search_kw_typing_auto_close_brackets">samodejno zapiranje parov oklepajev ujemanje oklepajev dokončanje zapiranja</string>
@@ -9698,7 +9693,6 @@
     <string name="speech_voices_missing_languages">Za jezik %1$s ni na voljo glasu brez povezave. Branje izvaja privzeti glas telefona.</string>
     <string name="speech_voices_not_in_build">Ta gradnja nima okolja ONNX Runtime, zato glasovi brez povezave niso na voljo. Telefon uporablja lastne sistemske glasove.</string>
     <string name="speech_voices_offline_build_info">Ta gradnja brez povezave ne more prenesti glasov. Branje nazaj namesto tega uporablja telefonski glas za pretvorbo besedila v govor.</string>
-    <string name="spell_checker_name">WM tipkovnica (Harper)</string>
     <string name="spell_module_title">Preverjanje črkovanja Hunspell</string>
     <string name="st_sign_in_no_client">Ta različica ne podpira prijave v SmartThings; namesto tega prilepite osebni dostopni žeton.</string>
     <string name="st_sign_in_subtitle">Vaš brskalnik odpre Samsungovo prijavo. SmartThings tipkovnici posreduje ključ, ki se samodejno obnovi po približno mesecu dni neuporabe.</string>
@@ -13225,7 +13219,7 @@
     <string name="typing_flick_popup_info">Medtem ko držite tipko, ki ima smeri za poteg, se nad tipko prikaže pojavno okno s sredinskim znakom in vsemi njegovimi znaki za poteg v mreži 3×3. Tisti, proti kateremu premikate prst, je osvetljen, tako da lahko preverite, preden dvignete prst. To izklopite, če tipke že prikazujejo svoje smeri potega in ne želite, da pojavno okno prekriva tipke okoli njih. Privzeto vklopljeno.</string>
     <string name="typing_flick_popup_subtitle">Držanje tipke za potezo prikaže njene znake v obliki križa, pri čemer je tisti pod vašim prstom osvetljen</string>
     <string name="typing_flick_popup_title">Pojavno okno za drsenje</string>
-    <string name="typing_flick_reach_info">Ko je vklopljeno drsno tipkanje, ostane poteg, ki se začne na črki z znaki za hitre poteze, hitra poteza, dokler se ne premakne za to razdaljo od mesta, kjer ste se dotaknili zaslona (merjeno glede na diagonalo tipke). Za to točko naprej je poteg obravnavan kot drsna beseda. Poteg, ki se obrne ali doseže drugo črko v smeri, kamor ne kaže noben znak za hitre poteze, prej postane beseda. Zmanjšajte doseg, če se dolgi drsni premiki iz teh tipk začnejo prepozno; povečajte ga, če se dolga hitra poteza spremeni v besedo. Privzeta vrednost je 141 %.</string>
+    <string name="typing_flick_reach_info" formatted="false">Ko je vklopljeno drsno tipkanje, ostane poteg, ki se začne na črki z znaki za hitre poteze, hitra poteza, dokler se ne premakne za to razdaljo od mesta, kjer ste se dotaknili zaslona (merjeno glede na diagonalo tipke). Za to točko naprej je poteg obravnavan kot drsna beseda. Poteg, ki se obrne ali doseže drugo črko v smeri, kamor ne kaže noben znak za hitre poteze, prej postane beseda. Zmanjšajte doseg, če se dolgi drsni premiki iz teh tipk začnejo prepozno; povečajte ga, če se dolga hitra poteza spremeni v besedo. Privzeta vrednost je 141 %.</string>
     <string name="typing_flick_reach_subtitle">Kako daleč lahko seže poteza s tipke s hitrim dotikom in še vedno velja za hitri dotik, preden jo prevzame drsno tipkanje</string>
     <string name="typing_flick_reach_title">Doseg potega</string>
     <string name="typing_forward_delete_swipe_info">Pritisnite tipko za brisanje naprej in povlecite v desno. Vsak korak vlečenja izbriše še eno besedo ali še en znak pred kazalko. To je vlečenje za brisanje v nasprotni smeri in sledi istim trem nastavitvam zgoraj: kaj izbriše en korak, ali ga najprej vidite in kako daleč povlečete za en korak. Tipka za brisanje naprej ni na standardni tipkovnici. Dodajte jo v vrstico ali na tipko, ki jo pritisnete in držite, v urejevalniku postavitev.</string>
@@ -13583,7 +13577,7 @@
     <string name="typing_key_swipe_preset_punctuation_desc">Na tipki s piko: veja na levi, vprašaj navzgor, klicaj na desni</string>
     <string name="typing_key_swipe_preset_subtitle">Številke, simboli ali bližnjice za urejanje v enem potezu</string>
     <string name="typing_key_swipe_preset_symbols">Simboli</string>
-    <string name="typing_key_swipe_preset_symbols_desc">! @ # $ % ^ &amp; * ( ) gor in levo v zgornji vrstici</string>
+    <string name="typing_key_swipe_preset_symbols_desc" formatted="false">! @ # $ % ^ &amp; * ( ) gor in levo v zgornji vrstici</string>
     <string name="typing_key_swipe_preset_title">Dodaj prednastavitev</string>
     <string name="typing_key_swipe_row_title">Tipka %1$s</string>
     <string name="typing_key_swipes_info">Na eno od osmih smeri okoli tipke postavite znak ali dejanje in kratek poteg v tisti smeri stran od tipke ga vpiše oziroma zažene. Potegi pripadajo tipki in ne razporeditvi, zato bo tipka 1, ki ste jo postavili nad in desno od Q, tam na razporeditvah QWERTY, AZERTY in vseh drugih z znakom Q. Če ima razporeditev že nastavljen poteg v tej smeri, bo obstal prvotni poteg razporeditve. Vsaka tipka na svoji površini majhno nariše svoje potege, drsenje za vnašanje pa še vedno deluje: poteg, ki zavije ali se nadaljuje v drugo črko, zdrsi besedo. Tipka s potegi opusti poteg navzdol za namig in drsenje za izbiro. To velja le za stran s črkami.</string>
@@ -13661,7 +13655,7 @@
     <string name="typing_letter_swipe_select_key_label">Podrsajte do tipke</string>
     <string name="typing_letter_swipe_type_words_desc">Poteg čez tipke napiše eno besedo</string>
     <string name="typing_letter_swipe_type_words_label">Vtipkaj besede</string>
-    <string name="typing_lm_strength_info">Med tipkanjem besede kontekstni model prebere dosedanji stavek in dvigne kandidate, ki se ujemajo z njim, tako da na primer beseda \"hočem\" po \"želim si\" da prednost besedi \"kupiti\". S tem nastavite, koliko lahko model dvigne ali spusti besedo. Privzeta vrednost je 100 %, izmerjena na tisoče vtipkanih stavkih. Nižja vrednost bolj zaupa tipkam in slovarjem, 0 % pa preprečuje modelu uvrščanje, medtem ko še vedno napoveduje naslednjo besedo. Višja vrednost omogoča, da model pogosteje preglasi to, kar so tipke črkovale, kar lahko pomaga pri površnem tipkanju in lahko izbere tudi besedo, ki je niste imeli v mislih.</string>
+    <string name="typing_lm_strength_info" formatted="false">Med tipkanjem besede kontekstni model prebere dosedanji stavek in dvigne kandidate, ki se ujemajo z njim, tako da na primer beseda \"hočem\" po \"želim si\" da prednost besedi \"kupiti\". S tem nastavite, koliko lahko model dvigne ali spusti besedo. Privzeta vrednost je 100 %, izmerjena na tisoče vtipkanih stavkih. Nižja vrednost bolj zaupa tipkam in slovarjem, 0 % pa preprečuje modelu uvrščanje, medtem ko še vedno napoveduje naslednjo besedo. Višja vrednost omogoča, da model pogosteje preglasi to, kar so tipke črkovale, kar lahko pomaga pri površnem tipkanju in lahko izbere tudi besedo, ki je niste imeli v mislih.</string>
     <string name="typing_lm_strength_subtitle">Koliko kontekstni model premakne ponujene besede za tisto, kar tipkate</string>
     <string name="typing_lm_strength_title">Moč jezikovnega modela</string>
     <string name="typing_magnifier_follows_subtitle">Obdržite lupo nad kazalcem. Ko je izklopljena, ostane nad tipkovnico</string>

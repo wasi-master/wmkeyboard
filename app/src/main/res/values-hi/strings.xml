@@ -1004,7 +1004,7 @@
     <string name="backup_blacklist_language_label">इसमें ब्लॉक करें</string>
     <string name="backup_blacklist_language_word_subtitle">केवल %1$s में</string>
     <string name="backup_blacklist_no_matches">\"%1$s\" से कोई अवरुद्ध शब्द मेल नहीं खाता।</string>
-    <string name="backup_blacklist_pattern_backreference_error">\1 जैसे बैकसंदर्भ की अनुमति नहीं है।</string>
+    <string name="backup_blacklist_pattern_backreference_error">\\1 जैसे बैकसंदर्भ की अनुमति नहीं है।</string>
     <string name="backup_blacklist_pattern_body">पैटर्न द्वारा शुरू से अंत तक मिलान किए जाने वाले प्रत्येक शब्द को केस को अनदेखा करते हुए छिपा देता है। /lo+l/ lol और loooool को छुपाता है लेकिन lolly को नहीं।</string>
     <string name="backup_blacklist_pattern_empty_error">स्लैश के बीच एक पैटर्न लिखें।</string>
     <string name="backup_blacklist_pattern_everything_error">यह पैटर्न हर शब्द को छिपा देगा।</string>
@@ -1524,7 +1524,7 @@
     <string name="backup_smb_encrypt_title">कनेक्शन को एन्क्रिप्ट करें</string>
     <string name="backup_smb_host_hint">एक नाम या IP पता, उदाहरण के लिए 192.168.1.20</string>
     <string name="backup_smb_path_hint">शेयर में एक फ़ोल्डर। शेयर के शीर्ष का उपयोग करने के लिए इसे खाली छोड़ दें। यदि फ़ोल्डर वहाँ नहीं है तो ऐप उसे बना देता है।</string>
-    <string name="backup_smb_share_hint">केवल शेयर का नाम। \nasbackups के लिए, backups टाइप करें।</string>
+    <string name="backup_smb_share_hint">केवल शेयर का नाम। \\\\nas\\backups के लिए, backups टाइप करें।</string>
     <string name="backup_smb_share_label">शेयर</string>
     <string name="backup_sync_contents_title">क्या सिंक होता है</string>
     <plurals name="backup_sync_done_changes">
@@ -1731,7 +1731,7 @@
     <string name="clipboard_key_row_subtitle">क्लिपबोर्ड पैनल के नीचे कुंजियों की एक पंक्ति</string>
     <string name="clipboard_key_row_title">ABC, स्पेस और एंटर कुंजियाँ</string>
     <string name="clipboard_limits_group">सीमाएं</string>
-    <string name="clipboard_line_spacing_info">100% पर क्लिप की लाइनें उतनी ही करीब होती हैं जितनी फ़ॉन्ट अनुमति देता है। उन्हें फैलाने के लिए इसे बढ़ाएं। डिफ़ॉल्ट 130% है।</string>
+    <string name="clipboard_line_spacing_info" formatted="false">100% पर क्लिप की लाइनें उतनी ही करीब होती हैं जितनी फ़ॉन्ट अनुमति देता है। उन्हें फैलाने के लिए इसे बढ़ाएं। डिफ़ॉल्ट 130% है।</string>
     <string name="clipboard_line_spacing_subtitle">क्लिप के टेक्स्ट की लाइनों के बीच की जगह</string>
     <string name="clipboard_line_spacing_title">लाइन स्पेसिंग</string>
     <string name="clipboard_line_spacing_value">%1$d%%</string>
@@ -1805,8 +1805,8 @@
     <string name="clipboard_search_notes_info">इस सेटिंग के चालू होने पर, क्लिपबोर्ड खोज आपके नोट्स के अंदर भी देखती है और उन पैराग्राफ को सूचीबद्ध करती है जो इसके द्वारा खोजी गई क्लिप के ऊपर मेल खाते हैं। इसे टाइप करने के लिए किसी पैसेज पर टैप करें, या इसके नोट को खोलने के लिए दबाकर रखें। नियमित biểu thức (regular expressions) स्विच और टैग फ़िल्टर नोट्स पर भी काम करते हैं: \'Quotes\' टैग किया गया नोट इसके साथ एक क्लिप की तरह \'Quotes\' टैग के तहत दिखाई देता है। \'Links\', \'Images\', \'Files\', \'Pinned\', \'Unpinned\' और \'Duplicates\' फ़िल्टर नोट्स को छोड़ देते हैं। लॉक किए गए नोट्स की कभी खोज नहीं की जाती है। यह सेटिंग डिफ़ॉल्ट रूप से चालू होती है।</string>
     <string name="clipboard_search_notes_subtitle">क्लिप्स के ऊपर, खोज से मेल खाने वाले आपके नोट्स के अंशों की सूची बनाएं</string>
     <string name="clipboard_search_notes_title">नोट्स भी खोजें</string>
-    <string name="clipboard_search_regex_info">इस सेटिंग के चालू होने पर, आप क्लिपबोर्ड खोज में जो टाइप करते हैं वह सादे टेक्स्ट के बजाय एक रेगुलर एक्सप्रेशन होता है। ^https उन क्लिप को ढूंढता है जो वेब पते से शुरू होते हैं, \d{6} लगातार छह अंक ढूंढता है, और invoice|receipt दोनों में से कोई भी शब्द ढूंढता है। केस कभी मायने नहीं रखता। एक पैटर्न जो अभी पूरा नहीं हुआ है, जैसे कि एक खुला ब्रैकेट, तब तक सादे टेक्स्ट के रूप में खोजा जाता है जब तक कि वह पूरा न हो जाए, ताकि आपके टाइप करते समय सूची खाली न हो जाए। यह सेटिंग डिफ़ॉल्ट रूप से बंद है।</string>
-    <string name="clipboard_search_regex_subtitle">खोज को एक पैटर्न के रूप में पढ़ें, जैसे ^https या \d{6}</string>
+    <string name="clipboard_search_regex_info">इस सेटिंग के चालू होने पर, आप क्लिपबोर्ड खोज में जो टाइप करते हैं वह सादे टेक्स्ट के बजाय एक रेगुलर एक्सप्रेशन होता है। ^https उन क्लिप को ढूंढता है जो वेब पते से शुरू होते हैं, \\d{6} लगातार छह अंक ढूंढता है, और invoice|receipt दोनों में से कोई भी शब्द ढूंढता है। केस कभी मायने नहीं रखता। एक पैटर्न जो अभी पूरा नहीं हुआ है, जैसे कि एक खुला ब्रैकेट, तब तक सादे टेक्स्ट के रूप में खोजा जाता है जब तक कि वह पूरा न हो जाए, ताकि आपके टाइप करते समय सूची खाली न हो जाए। यह सेटिंग डिफ़ॉल्ट रूप से बंद है।</string>
+    <string name="clipboard_search_regex_subtitle">खोज को एक पैटर्न के रूप में पढ़ें, जैसे ^https या \\d{6}</string>
     <string name="clipboard_search_regex_title">रेगुलर एक्सप्रेशन</string>
     <string name="clipboard_search_subtitle">क्लिपबोर्ड पैनल के शीर्ष पर एक खोज पट्टी दिखाएं। यह आपके टाइप करते ही इतिहास को फ़िल्टर करता है</string>
     <string name="clipboard_search_title">खोज पट्टी</string>
@@ -2068,7 +2068,7 @@
     <string name="community_publish_updates_hint">आपके द्वारा पहले प्रकाशित किए गए %1$s की आईडी, ताकि उसका नया वर्शन भेजा जा सके</string>
     <string name="community_publish_updates_label">आपके पिछले वाले को बदलता है (वैकल्पिक)</string>
     <string name="copy_rules_add_action">नियम जोड़ें</string>
-    <string name="copy_rules_add_body">पैटर्न एक रेगुलर एक्सप्रेशन है, और केस मायने नहीं रखता। https?://(www\.)? हर वेब पते के सामने से हटा देता है। रिप्लेसमेंट पैटर्न के एक समूह का नाम दे सकता है, जैसे $1।</string>
+    <string name="copy_rules_add_body">पैटर्न एक रेगुलर एक्सप्रेशन है, और केस मायने नहीं रखता। https?://(www\\.)? हर वेब पते के सामने से हटा देता है। रिप्लेसमेंट पैटर्न के एक समूह का नाम दे सकता है, जैसे $1।</string>
     <string name="copy_rules_add_title">नियम जोड़ें</string>
     <string name="copy_rules_bad_pattern">यह पैटर्न अभी तक रेगुलर एक्सप्रेशन नहीं है</string>
     <string name="copy_rules_delete_desc">नियम %1$s को हटाएं</string>
@@ -2397,9 +2397,9 @@
         <item quantity="other">क्या टेबल से %1$d स्निपेट आयात करें?</item>
     </plurals>
     <string name="expander_deleted_snackbar">%1$s हटाया गया</string>
-    <string name="expander_escape_backslash_label">बैकस्लैश \</string>
+    <string name="expander_escape_backslash_label">बैकस्लैश \\</string>
     <string name="expander_escape_backtick_label">बैकटिक `</string>
-    <string name="expander_escape_info">तुरंत विस्तार के लिए सेट किया गया स्निपेट आखिरी अक्षर टाइप करते ही ट्रिगर की जगह ले लेता है। ट्रिगर के ठीक पहले यह वर्ण टाइप करें और ट्रिगर टेक्स्ट के रूप में ही बना रहेगा। वह वर्ण खुद हट जाएगा। डिफ़ॉल्ट एक बैकस्लैश है, इसलिए \btw लिखने पर btw दिखाई देता है। यदि आप शब्दों के सामने इस वर्ण का उपयोग करते हैं तो \'बंद करें\' (Off) चुनें।</string>
+    <string name="expander_escape_info">तुरंत विस्तार के लिए सेट किया गया स्निपेट आखिरी अक्षर टाइप करते ही ट्रिगर की जगह ले लेता है। ट्रिगर के ठीक पहले यह वर्ण टाइप करें और ट्रिगर टेक्स्ट के रूप में ही बना रहेगा। वह वर्ण खुद हट जाएगा। डिफ़ॉल्ट एक बैकस्लैश है, इसलिए \\btw लिखने पर btw दिखाई देता है। यदि आप शब्दों के सामने इस वर्ण का उपयोग करते हैं तो \'बंद करें\' (Off) चुनें।</string>
     <string name="expander_escape_off_label">बंद</string>
     <string name="expander_escape_subtitle">इसे तुरंत फैलने वाले ट्रिगर के सामने टाइप करें ताकि ट्रिगर को टेक्स्ट के रूप में रखा जा सके</string>
     <string name="expander_escape_title">एस्केप कैरेक्टर</string>
@@ -2974,7 +2974,6 @@
     <string name="fonts_tool_floating_desc">कीबोर्ड को एक ऐसे पैनल में अलग करें जिसे आप स्थानांतरित कर सकते हैं</string>
     <string name="fonts_tool_floating_title">फ्लोटिंग कीबोर्ड</string>
     <string name="fonts_tool_gallery_desc">कीबोर्ड के अंदर आपकी फ़ोटो और वीडियो: एल्बम, चयन, एक व्यूअर और एक एडिटर, और एक सेंड विकल्प जो ऐप को केवल एक कॉपी देता है</string>
-    <string name="fonts_tool_gif_desc">GIFs (Klipy, GIPHY) खोजें और उन्हें कीबोर्ड से भेजें</string>
     <string name="fonts_tool_grammar_desc">व्याकरण संबंधी समस्याओं के लिए अपने लिखे गए टेक्स्ट की जाँच करें। हार्पर इसे ऑफ़लाइन करता है</string>
     <string name="fonts_tool_grammar_title">व्याकरण जांच</string>
     <string name="fonts_tool_handwriting_desc">उंगली या एस पेन से हाथ से शब्द लिखें। आपका डिवाइस पहचान करता है</string>
@@ -4021,7 +4020,6 @@
         <item quantity="one">ऐप ने %2$d स्टिकर के साथ %1$s आयात किया।</item>
         <item quantity="other">ऐप ने %2$d स्टिकर के साथ %1$s आयात किया।</item>
     </plurals>
-    <string name="import_stickers_empty_subtitle">अपनी तस्वीरों से स्टिकर जोड़ें, या कीबोर्ड में Klipy या GIPHY स्टिकर को दबाकर रखें</string>
     <string name="import_stickers_empty_title">इस पैक में कोई स्टिकर नहीं है</string>
     <string name="import_stickers_move_selected">चयनित स्टिकर को दूसरे पैक में ले जाएं</string>
     <plurals name="import_stickers_move_title">
@@ -4539,7 +4537,7 @@
     <string name="keypress_top_row_holds_none_desc">कोई अंक नहीं, इसलिए कुंजियाँ अपने एक्सेंट के साथ खुलती हैं</string>
     <string name="keypress_top_row_holds_subtitle">q से p तक दबाकर रखने पर क्या टाइप होता है</string>
     <string name="keypress_top_row_holds_symbols">प्रतीक</string>
-    <string name="keypress_top_row_holds_symbols_desc">अंकों के स्थान पर ! @ # $ % ^ &amp; * ( )</string>
+    <string name="keypress_top_row_holds_symbols_desc" formatted="false">अंकों के स्थान पर ! @ # $ % ^ &amp; * ( )</string>
     <string name="keypress_top_row_holds_title">ऊपरी पंक्ति को दबाकर रखें</string>
     <string name="keypress_value_dp">%1$d dp</string>
     <string name="keypress_value_ms">%1$d मिलीसेकंड</string>
@@ -4710,7 +4708,7 @@
     <string name="langemoji_emoji_insert_replace_desc">birthday टाइप करें, 🎂 दबाएं, और केवल 🎂 ही रहेगा</string>
     <string name="langemoji_emoji_insert_replace_label">शब्द बदलें</string>
     <string name="langemoji_emoji_kaomoji_info">यह इमोजी पैनल के टैब के अंत में एक काओमोजी टैब और एक इमोटिकॉन्स टैब जोड़ता है। काओमोजी जापानी शैली के चेहरे हैं, जैसे (╯°□°）╯︵ ┻━┻। इमोटिकॉन्स पश्चिमी ASCII वाले हैं, जैसे :-D और &lt;3। दोनों टैब उन्हें मूड के अनुसार समूहित करते हैं। यदि आप किसी एक को दबाते हैं, तो कीबोर्ड इसे सादे टेक्स्ट के रूप में टाइप करता है। यह आपके इमोजी इतिहास में नहीं जाता है।</string>
-    <string name="langemoji_emoji_kaomoji_subtitle">दो अतिरिक्त टैब: ¯\_(ツ)_/¯ और :-)</string>
+    <string name="langemoji_emoji_kaomoji_subtitle">दो अतिरिक्त टैब: ¯\\_(ツ)_/¯ और :-)</string>
     <string name="langemoji_emoji_kaomoji_title">काओमोजी और इमोटिकॉन्स</string>
     <string name="langemoji_emoji_keywords_subtitle">किसी अन्य भाषा में इमोजी खोजने के लिए कीवर्ड डाउनलोड या आयात करें</string>
     <string name="langemoji_emoji_keywords_title">इमोजी कीवर्ड</string>
@@ -5661,7 +5659,7 @@
     <string name="layout_editor_action_switch_ime_title">किसी विशिष्ट कीबोर्ड पर स्विच करें</string>
     <string name="layout_editor_action_switch_layout_detail">अगले लेआउट पर बदलता है जिसे आपने चालू किया है</string>
     <string name="layout_editor_action_switch_layout_title">लेआउट बदलें</string>
-    <string name="layout_editor_action_symbols_detail">\?123 और =\&lt; पेजों के बीच बदलता है</string>
+    <string name="layout_editor_action_symbols_detail">\?123 और =\\&lt; पेजों के बीच बदलता है</string>
     <string name="layout_editor_action_symbols_title">प्रतीक पृष्ठ</string>
     <string name="layout_editor_action_tab_detail">एक वास्तविक टैब की प्रेस भेजता है</string>
     <string name="layout_editor_action_tab_title">टैब</string>
@@ -5736,7 +5734,6 @@
     <string name="layout_editor_composer_inherit_desc">ऊपर दी गई भाषा विधि तय करती है</string>
     <string name="layout_editor_composer_jyutping">Jyutping (粵拼)</string>
     <string name="layout_editor_composer_jyutping_desc">कैंटोनीज़ ध्वनियों को रोमन अक्षरों में टाइप करें</string>
-    <string name="layout_editor_composer_khipro">Khipro (ক্ষিপ্র)</string>
     <string name="layout_editor_composer_khipro_dark">खिप्रो डार्क</string>
     <string name="layout_editor_composer_khipro_dark_desc">खिप्रो, लेकिन अक्षर तभी जुड़ते हैं जब आप उनके बाद / दबाते हैं</string>
     <string name="layout_editor_composer_khipro_desc">बांग्ला अक्षरों को छोटे अक्षरों में टाइप करें, साथ में f और / को संशोधक (modifier) के रूप में उपयोग करें</string>
@@ -6154,7 +6151,6 @@
     <string name="layout_editor_width_increase_desc">कुंजी को चौड़ा करें</string>
     <string name="layout_editor_width_percent_label">पंक्ति का हिस्सा</string>
     <string name="layout_editor_your_layouts_title">आपके लेआउट</string>
-    <string name="layout_extend_edge_keys_info">कुछ पंक्तियाँ कीबोर्ड से छोटी होती हैं, उदाहरण के लिए QWERTY की A से L पंक्ति। उनके बाएं और दाएं सिरों पर खाली जगह होती है। इस सेटिंग के चालू होने पर, उस जगह में टैप करने से उस पंक्ति के अंत वाली कुंजी टाइप होती है, इसलिए A के बाईं ओर टैप करने से A टाइप होता है। कुंजियों का आकार या स्थिति नहीं बदलती है। केवल वह क्षेत्र जिसे आप टैप कर सकते हैं, बड़ा हो जाता है। यह सेटिंग डिफ़ॉल्ट रूप से चालू रहती है।</string>
     <string name="layout_extend_edge_keys_subtitle">एक छोटी पंक्ति के अंत में खाली जगह में टैप करने पर निकटतम कुंजी टाइप होती है</string>
     <string name="layout_extend_edge_keys_title">एज कीज़ (edge keys) को अंतराल तक बढ़ाएं</string>
     <string name="layout_floating_handle_bottom_label">कुंजियों के नीचे</string>
@@ -6244,10 +6240,10 @@
     <string name="layout_number_row_in_symbols_subtitle">\?123 प्रतीक परत पर भी अंक पंक्ति रखें</string>
     <string name="layout_number_row_in_symbols_title">सिंबल में नंबर रो</string>
     <string name="layout_number_row_info">कीबोर्ड अक्षर कुंजियों के ऊपर 1 से 0 तक अंकों की एक पंक्ति जोड़ता है, ताकि आपको अंक के लिए दबाकर न रखना पड़े। जब यह चालू होता है तो शीर्ष अक्षर पंक्ति को दबाकर रखने पर अंक उपलब्ध नहीं होते हैं। कीबोर्ड एक पंक्ति और लंबा हो जाता है।</string>
-    <string name="layout_number_row_on_keypad_info">एक नंबर, फ़ोन, तारीख या समय फ़ील्ड में एक कीपैड मिलता है, जो पहले से ही अंकों के साथ होता है, इसलिए नंबर पंक्ति में इसके बजाय प्रतीक होते हैं: फ़ोन फ़ील्ड पर + * # , ; ( ) - / . और दूसरों पर + - * / = ( ) % : .। यह डिफ़ॉल्ट है। इसे बंद करने के लिए खाली कीपैड पर टाइप करें, एक पंक्ति छोटी। अक्षरों के ऊपर की अंक पंक्ति प्रभावित नहीं होती है।</string>
+    <string name="layout_number_row_on_keypad_info" formatted="false">एक नंबर, फ़ोन, तारीख या समय फ़ील्ड में एक कीपैड मिलता है, जो पहले से ही अंकों के साथ होता है, इसलिए नंबर पंक्ति में इसके बजाय प्रतीक होते हैं: फ़ोन फ़ील्ड पर + * # , ; ( ) - / . और दूसरों पर + - * / = ( ) % : .। यह डिफ़ॉल्ट है। इसे बंद करने के लिए खाली कीपैड पर टाइप करें, एक पंक्ति छोटी। अक्षरों के ऊपर की अंक पंक्ति प्रभावित नहीं होती है।</string>
     <string name="layout_number_row_on_keypad_subtitle">नंबर और फोन फ़ील्ड में कीपैड के ऊपर पंक्ति रखें</string>
     <string name="layout_number_row_on_keypad_title">नंबर पैड पर सिंबल रो</string>
-    <string name="layout_number_row_shift_symbols_info">जब आप अक्षर लेआउट पर शिफ्ट दबाए रखते हैं, तो नंबर पंक्ति अंकों के बजाय प्रतीक परत (= \ &lt; &gt; [ ] { } | ~) की पूरी पंक्ति दिखाती है। आप एक शिफ्ट के साथ उन प्रतीकों तक पहुँच जाते हैं, और आपको प्रतीक परत पर बदलने की आवश्यकता नहीं होती है। दूसरी प्रतीक परत पर, नंबर पंक्ति पहले से ही अधिक तीर और तुलना प्रतीक दिखाती है।</string>
+    <string name="layout_number_row_shift_symbols_info">जब आप अक्षर लेआउट पर शिफ्ट दबाए रखते हैं, तो नंबर पंक्ति अंकों के बजाय प्रतीक परत (= \\ &lt; &gt; [ ] { } | ~) की पूरी पंक्ति दिखाती है। आप एक शिफ्ट के साथ उन प्रतीकों तक पहुँच जाते हैं, और आपको प्रतीक परत पर बदलने की आवश्यकता नहीं होती है। दूसरी प्रतीक परत पर, नंबर पंक्ति पहले से ही अधिक तीर और तुलना प्रतीक दिखाती है।</string>
     <string name="layout_number_row_shift_symbols_subtitle">अंक पंक्ति को प्रतीकों में बदलने के लिए शिफ्ट को दबाकर रखें</string>
     <string name="layout_number_row_shift_symbols_title">शिफ्ट पर प्रतीक</string>
     <string name="layout_number_row_subtitle">अक्षरों के ऊपर अंकों की एक पंक्ति दिखाएं</string>
@@ -6470,7 +6466,7 @@
     <string name="lookup_settings_recordings_title">रिकॉर्ड किए गए उच्चारण</string>
     <string name="lookup_settings_selection_subtitle">चुने गए टेक्स्ट के लिए अन्य ऐप्स के मेनू में शो देखें</string>
     <string name="lookup_settings_selection_title">चयन मेनू में देखें</string>
-    <string name="lookup_settings_site_custom_hint">%s के साथ इसका पता जहाँ शब्द जाता है, जैसे कि https://example.com/search?q=%s। \'इसमें खोलें\' मेनू में इसके नाम से दिखाया जाता है।</string>
+    <string name="lookup_settings_site_custom_hint" formatted="false">%s के साथ इसका पता जहाँ शब्द जाता है, जैसे कि https://example.com/search?q=%s। \'इसमें खोलें\' मेनू में इसके नाम से दिखाया जाता है।</string>
     <string name="lookup_settings_site_custom_title">आपकी अपनी वेबसाइट</string>
     <string name="lookup_settings_site_subtitle">शब्दकोश के \'इस रूप में खोलें\' मेनू में %1$s ऑफ़र करें</string>
     <string name="lookup_settings_style_title">टैप किए गए शब्द के लिए कार्ड</string>
@@ -9106,7 +9102,6 @@
     <string name="search_kw_translate_models">ऑफ़लाइन अनुवाद मॉडल डाउनलोड हटाएं स्टोरेज ml kit google</string>
     <string name="search_kw_translate_nllb">ऑफ़लाइन अनुवाद मॉडल डाउनलोड हटाएं स्टोरेज nllb मेटा फेसबुक ctranslate2 200 भाषाएं स्वाहिली अम्हारिक योरूबा गैर व्यावसायिक</string>
     <string name="search_kw_translate_only_downloaded">ऑफ़लाइन मॉडल पिकर मेनू शॉर्ट फ़िल्टर छिपाएं</string>
-    <string name="search_kw_translate_server">openai संगत selfhosted hosted local llm ai model ollama llama studio vllm localai chat completions</string>
     <string name="search_kw_typing">स्पेल चेक, ऑटो-कंप्लीट, प्रेडिक्टिव टेक्स्ट, ग्लाइड, स्वाइप टाइपिंग, जेस्चर, संपर्क, पूर्ववत करें</string>
     <string name="search_kw_typing_auto_capitalize">ऑटो-कैप्स ऑटो-कैपिटलाइज़ ऑटो-कैपिटलाइज़ेशन</string>
     <string name="search_kw_typing_auto_close_brackets">ऑटोक्लोज़ पेयर कोष्ठक ब्रेसिज़ कोष्ठक मिलान पूर्ण समापन</string>
@@ -9702,7 +9697,6 @@
     <string name="speech_voices_missing_languages">%1$s के लिए कोई ऑफ़लाइन आवाज़ नहीं है। फ़ोन की अपनी आवाज़ उन्हें पढ़ती है।</string>
     <string name="speech_voices_not_in_build">इस बिल्ड में ONNX रनटाइम नहीं है, इसलिए ऑफ़लाइन आवाज़ें उपलब्ध नहीं हैं। फ़ोन की अपनी आवाज़ ज़ोर से पढ़ती है।</string>
     <string name="speech_voices_offline_build_info">यह ऑफ़लाइन बिल्ड आवाज़ें डाउनलोड नहीं कर सकता। इसके बजाय वापस पढ़ने के लिए फ़ोन की टेक्स्ट-टू-स्पीच आवाज़ का उपयोग किया जाता है।</string>
-    <string name="spell_checker_name">WM कीबोर्ड (हार्पर)</string>
     <string name="spell_module_title">Hunspell स्पेल चेकर</string>
     <string name="st_sign_in_no_client">इस बिल्ड में कोई SmartThings साइन-इन नहीं है; इसके बजाय एक व्यक्तिगत एक्सेस टोकन पेस्ट करें।</string>
     <string name="st_sign_in_subtitle">आपका ब्राउज़र Samsung का लॉगिन खोलता है। SmartThings कीबोर्ड को एक ऐसी कुंजी देता है जो लगभग एक महीने तक उपयोग न करने पर खुद को नवीनीकृत कर लेती है।</string>
@@ -13230,7 +13224,7 @@
     <string name="typing_flick_popup_info">जब आप ऐसी की (key) को दबाए रखते हैं जिसमें फ्लिक दिशाएं होती हैं, तो की के ऊपर एक पॉपअप केंद्र के अक्षर और उसके सभी फ्लिक अक्षरों को 3×3 ग्रिड में दिखाता है। जिस ओर आपकी उंगली बढ़ रही है वह प्रकाशित होता है, ताकि आप उठाने से पहले जांच सकें। यदि कीज़ पहले से ही अपने फ्लिक आर्म्स दिखा रही हैं और आप नहीं चाहते कि पॉपअप उनके आसपास की कीज़ को कवर करे, तो इसे बंद कर दें। डिफ़ॉल्ट रूप से चालू।</string>
     <string name="typing_flick_popup_subtitle">फ्लिक कुंजी को दबाए रखने पर उसके अक्षर एक क्रॉस में दिखाई देते हैं, जिसमें आपकी उंगली के नीचे वाला अक्षर हाइलाइट होता है</string>
     <string name="typing_flick_popup_title">फ्लिक पॉपअप</string>
-    <string name="typing_flick_reach_info">ग्लाइड टाइपिंग चालू होने पर, फ़्लिक वर्णों वाले अक्षर से शुरू होने वाला स्वाइप तब तक फ़्लिक रहता है जब तक वह आपकी उंगली के उतरने के स्थान से इतनी दूर नहीं चला जाता, जिसे कुंजी के विकर्ण के विरुद्ध मापा जाता है। उसके बाद, स्वाइप एक ग्लाइड किया हुआ शब्द बन जाता है। एक स्वाइप जो मुड़ता है, या जो किसी ऐसी दिशा में दूसरे अक्षर तक पहुँचता है जहाँ कोई फ़्लिक वर्ण इंगित नहीं करता है, वह जल्दी ही एक शब्द बन जाता है। यदि उन कुंजियों से लंबे ग्लाइड देर से शुरू होते हैं तो पहुँच को कम करें; यदि कोई लंबा फ़्लिक शब्द में बदल जाता है तो इसे बढ़ाएँ। डिफ़ॉल्ट 141% है।</string>
+    <string name="typing_flick_reach_info" formatted="false">ग्लाइड टाइपिंग चालू होने पर, फ़्लिक वर्णों वाले अक्षर से शुरू होने वाला स्वाइप तब तक फ़्लिक रहता है जब तक वह आपकी उंगली के उतरने के स्थान से इतनी दूर नहीं चला जाता, जिसे कुंजी के विकर्ण के विरुद्ध मापा जाता है। उसके बाद, स्वाइप एक ग्लाइड किया हुआ शब्द बन जाता है। एक स्वाइप जो मुड़ता है, या जो किसी ऐसी दिशा में दूसरे अक्षर तक पहुँचता है जहाँ कोई फ़्लिक वर्ण इंगित नहीं करता है, वह जल्दी ही एक शब्द बन जाता है। यदि उन कुंजियों से लंबे ग्लाइड देर से शुरू होते हैं तो पहुँच को कम करें; यदि कोई लंबा फ़्लिक शब्द में बदल जाता है तो इसे बढ़ाएँ। डिफ़ॉल्ट 141% है।</string>
     <string name="typing_flick_reach_subtitle">फ़्लिक की से स्वाइप कितनी दूर तक जा सकता है और फिर भी फ़्लिक बना रह सकता है, इससे पहले कि ग्लाइड टाइपिंग उसे ले ले</string>
     <string name="typing_flick_reach_title">फ्लिक रीच</string>
     <string name="typing_forward_delete_swipe_info">फॉरवर्ड डिलीट कुंजी दबाएं और दाईं ओर स्वाइप करें। स्वाइप का प्रत्येक चरण कर्सर के आगे एक और शब्द, या एक और अक्षर हटा देता है। यह बैकस्पेस स्वाइप है जो दूसरी दिशा में इंगित है, और यह ऊपर दी गई तीन सेटिंग्स का पालन करता है: एक चरण क्या हटाता है, क्या आप इसे पहले देखते हैं, और एक चरण के लिए आप कितना खींचते हैं। फॉरवर्ड डिलीट कुंजी मानक कीबोर्ड पर नहीं है। इसे लेआउट संपादक में एक पंक्ति में, या किसी ऐसी कुंजी पर जोड़ें जिसे आप दबाकर रखते हैं।</string>
@@ -13590,7 +13584,7 @@
     <string name="typing_key_swipe_preset_punctuation_desc">पूर्ण विराम कुंजी पर: बाईं ओर एक अल्पविराम, ऊपर एक प्रश्न चिह्न, दाईं ओर एक विस्मयकारी चिह्न</string>
     <string name="typing_key_swipe_preset_subtitle">एक बार में संख्याएँ, प्रतीक या संपादन शॉर्टकट</string>
     <string name="typing_key_swipe_preset_symbols">प्रतीक</string>
-    <string name="typing_key_swipe_preset_symbols_desc">! @ # $ % ^ &amp; * ( ) ऊपर और बाईं ओर शीर्ष पंक्ति पर</string>
+    <string name="typing_key_swipe_preset_symbols_desc" formatted="false">! @ # $ % ^ &amp; * ( ) ऊपर और बाईं ओर शीर्ष पंक्ति पर</string>
     <string name="typing_key_swipe_preset_title">प्रीसेट जोड़ें</string>
     <string name="typing_key_swipe_row_title">%1$s कुंजी</string>
     <string name="typing_key_swipes_info">एक कुंजी के चारों ओर आठ दिशाओं में से किसी भी दिशा में एक अक्षर या कार्रवाई रखें, और कुंजी से उस दिशा में एक छोटा स्वाइप उसे टाइप करता है या चलाता है। स्वाइप कुंजी से संबंधित होते हैं, लेआउट से नहीं, इसलिए Q के ऊपर और दाईं ओर जो 1 आप रखते हैं, वह QWERTY, AZERTY और Q वाले अन्य सभी लेआउट पर वहां मौजूद होता है। जहाँ किसी लेआउट में पहले से ही उस दिशा में स्वाइप है, वहां लेआउट का अपना स्वाइप ही रहता है। प्रत्येक कुंजी अपने स्वाइप को अपने चेहरे पर छोटा दिखाती है, और ग्लाइड टाइपिंग अभी भी काम करती है: एक स्वाइप जो मुड़ता है, या किसी दूसरे अक्षर में जारी रहता है, एक शब्द को ग्लाइड करता है। स्वाइप वाली कुंजी अपने संकेत और चयन करने के लिए स्लाइड के लिए स्वाइप डाउन को छोड़ देती है। केवल अक्षर पृष्ठ ही इन्हें प्राप्त करता है।</string>
@@ -13668,12 +13662,12 @@
     <string name="typing_letter_swipe_select_key_label">किसी कुंजी पर स्लाइड करें</string>
     <string name="typing_letter_swipe_type_words_desc">कीज़ पर स्वाइप करने से एक शब्द बनता है</string>
     <string name="typing_letter_swipe_type_words_label">शब्द टाइप करें</string>
-    <string name="typing_lm_strength_info">जब आप कोई शब्द टाइप करते हैं, तो संदर्भ मॉडल अब तक के वाक्य को पढ़ता है और उससे मेल खाने वाले विकल्पों को ऊपर लाता है, इसलिए \"want to\" के बाद \"by\" की जगह \"buy\" आ जाता है। यह तय करता है कि यह किसी शब्द को कितना ऊपर या नीचे ला सकता है। डिफ़ॉल्ट रूप से 100% होता है, जिसकी गणना हज़ारों टाइप किए गए वाक्यों पर की जाती है। कम करने पर यह कुंजियों और डिक्शनरी पर ज़्यादा भरोसा करता है, और 0% करने पर मॉडल रैंकिंग से बाहर रहता है जबकि यह अभी भी अगले शब्द का अनुमान लगाता है। ज़्यादा करने पर मॉडल अक्सर इस बात को ओवररूल कर सकता है कि कुंजियों ने क्या टाइप किया था, जिससे बेतरतीब टाइपिंग में मदद मिल सकती है और ऐसा शब्द भी चुना जा सकता है जिसका मतलब आपका न हो।</string>
+    <string name="typing_lm_strength_info" formatted="false">जब आप कोई शब्द टाइप करते हैं, तो संदर्भ मॉडल अब तक के वाक्य को पढ़ता है और उससे मेल खाने वाले विकल्पों को ऊपर लाता है, इसलिए \"want to\" के बाद \"by\" की जगह \"buy\" आ जाता है। यह तय करता है कि यह किसी शब्द को कितना ऊपर या नीचे ला सकता है। डिफ़ॉल्ट रूप से 100% होता है, जिसकी गणना हज़ारों टाइप किए गए वाक्यों पर की जाती है। कम करने पर यह कुंजियों और डिक्शनरी पर ज़्यादा भरोसा करता है, और 0% करने पर मॉडल रैंकिंग से बाहर रहता है जबकि यह अभी भी अगले शब्द का अनुमान लगाता है। ज़्यादा करने पर मॉडल अक्सर इस बात को ओवररूल कर सकता है कि कुंजियों ने क्या टाइप किया था, जिससे बेतरतीब टाइपिंग में मदद मिल सकती है और ऐसा शब्द भी चुना जा सकता है जिसका मतलब आपका न हो।</string>
     <string name="typing_lm_strength_subtitle">संदर्भ मॉडल आपके टाइप करने के लिए सुझाए गए शब्दों को कितना प्रभावित करता है</string>
     <string name="typing_lm_strength_title">भाषा मॉडल क्षमता</string>
     <string name="typing_magnifier_follows_subtitle">मैग्निफायर को कर्सर के ऊपर रखें। बंद होने पर, यह कीबोर्ड के ऊपर रहता है</string>
     <string name="typing_magnifier_follows_title">पाठ का अनुसरण करें</string>
-    <string name="typing_mistype_tolerance_info">हर टैप को केवल उस कुंजी के आधार पर नहीं पढ़ा जाता जिसे वह छूता है, बल्कि यह भी देखा जाता है कि वह कहाँ गिरा है, इसलिए किसी कुंजी के किनारे के पास का टैप उसके बगल वाली कुंजी के रूप में पढ़ा जा सकता है। यह निर्धारित करता है कि वह रीडिंग कितनी उदार है। 100% से ऊपर, किसी पड़ोसी कुंजी के अंदर का टैप अभी भी एक संभावित चूक है, जो तेज़ या व्यस्त टाइपिंग और बड़ी उंगलियों के लिए उपयुक्त है। 100% से नीचे, जिस कुंजी को आप दबाते हैं उस पर अधिक भरोसा किया जाता है, जो सावधानीपूर्वक टाइपिंग के लिए उपयुक्त है। यह बदलता है कि पट्टी कौन से शब्द प्रदान करती है और ऑटोकरेक्ट क्या चुनता है। डिफ़ॉल्ट 100% है।</string>
+    <string name="typing_mistype_tolerance_info" formatted="false">हर टैप को केवल उस कुंजी के आधार पर नहीं पढ़ा जाता जिसे वह छूता है, बल्कि यह भी देखा जाता है कि वह कहाँ गिरा है, इसलिए किसी कुंजी के किनारे के पास का टैप उसके बगल वाली कुंजी के रूप में पढ़ा जा सकता है। यह निर्धारित करता है कि वह रीडिंग कितनी उदार है। 100% से ऊपर, किसी पड़ोसी कुंजी के अंदर का टैप अभी भी एक संभावित चूक है, जो तेज़ या व्यस्त टाइपिंग और बड़ी उंगलियों के लिए उपयुक्त है। 100% से नीचे, जिस कुंजी को आप दबाते हैं उस पर अधिक भरोसा किया जाता है, जो सावधानीपूर्वक टाइपिंग के लिए उपयुक्त है। यह बदलता है कि पट्टी कौन से शब्द प्रदान करती है और ऑटोकरेक्ट क्या चुनता है। डिफ़ॉल्ट 100% है।</string>
     <string name="typing_mistype_tolerance_subtitle">एक टैप पड़ोसी कुंजी पर कितनी दूर तक जा सकता है और फिर भी उसे स्लिप माना जा सकता है</string>
     <string name="typing_mistype_tolerance_title">टाइपिंग त्रुटि सहनशीलता</string>
     <string name="typing_modifier_drag_info">Shift से किसी अक्षर पर खींचें और छोड़ें, और यह कैपिटल टाइप करता है। Ctrl, Alt या Meta से किसी कुंजी पर, यह वह शॉर्टकट भेजता है, जैसे Ctrl+C। यदि वे ड्रैग आपके अपने इशारों में बाधा डालते हैं तो इसे बंद कर दें। Shift पर टैप करना, कैप्स लॉक के लिए इसे दो बार टैप करना, और किसी अन्य उंगली से कैपिटल टाइप करने के लिए इसे दबाए रखना काम करता रहता है।</string>

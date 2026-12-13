@@ -207,7 +207,6 @@
         <item quantity="one">L\'application a supprimé %1$d déclencheur que le clavier ne peut pas surveiller. Son extrait reste dans la liste.</item>
         <item quantity="other">L\'application a supprimé %1$d déclencheurs que le clavier ne peut pas surveiller. Leurs extraits restent dans la liste.</item>
     </plurals>
-    <string name="core_content_snippet_text_bad_header">Commence par 555 mais n\'est pas une ligne de déclenchement entière 555. Pour commencer une ligne de texte avec 555, écrivez \555 à la place</string>
     <string name="core_content_snippet_text_bad_pattern">Le motif ne peut pas être utilisé : %1$s</string>
     <string name="core_content_snippet_text_bad_value">%1$s ne peut pas être %2$s</string>
     <string name="core_content_snippet_text_before_header">Texte avant la première ligne de déclenchement ===. Commencez un bloc avec un seul, ou commencez la ligne par #</string>
@@ -220,7 +219,7 @@
     <string name="core_content_snippet_text_skipped_line">L\'extrait à la ligne %1$d a été ignoré car il contient une erreur</string>
     <string name="core_content_snippet_text_unknown_link">Le @link se nomme %1$s, et aucun extrait ici n\'a ce déclencheur</string>
     <string name="core_content_snippet_text_unknown_picture">Le @picture nomme %1$s, qu\'aucun extrait n\'utilise. Ajoutez des images dans l\'éditeur propre de l\'extrait</string>
-    <string name="core_content_snippet_text_unknown_setting">Le clavier ne connaît pas le paramètre %1$s. Pour commencer le texte d\'un extrait par @, écrivez \@ à la place</string>
+    <string name="core_content_snippet_text_unknown_setting">Le clavier ne connaît pas le paramètre %1$s. Pour commencer le texte d\'un extrait par @, écrivez \\@ à la place</string>
     <string name="core_content_snippet_var_app_info">Le nom de l\'application dans laquelle vous tapez</string>
     <string name="core_content_snippet_var_battery_info">La charge de la batterie, par exemple 85%</string>
     <string name="core_content_snippet_var_clip_info">La nouvelle entrée du presse-papiers</string>

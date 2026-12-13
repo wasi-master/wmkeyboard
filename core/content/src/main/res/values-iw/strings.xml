@@ -207,7 +207,7 @@
         <item quantity="one">האפליקציה הסירה %1$d טריגר שהמקלדת אינה יכולה לנטר. הקטע שלו נשאר ברשימה.</item>
         <item quantity="other">האפליקציה הסירה %1$d טריגרים שהמקלדת אינה יכולה לנטר. הקטעים שלהם נשארים ברשימה.</item>
     </plurals>
-    <string name="core_content_snippet_text_bad_header">מתחיל ב-=== אך אינו שורת טריגר === מלאה. כדי להתחיל שורת טריגר עם ===, יש לכתוב \=== במקום זאת</string>
+    <string name="core_content_snippet_text_bad_header">מתחיל ב-=== אך אינו שורת טריגר === מלאה. כדי להתחיל שורת טריגר עם ===, יש לכתוב \\=== במקום זאת</string>
     <string name="core_content_snippet_text_bad_pattern">לא ניתן להשתמש בתבנית: %1$s</string>
     <string name="core_content_snippet_text_bad_value">%1$s לא יכול להיות %2$s</string>
     <string name="core_content_snippet_text_before_header">טקסט לפני טריגר ראשון === שורה ===. התחל בלוק עם אחד, או התחל את השורה עם #</string>
@@ -220,7 +220,7 @@
     <string name="core_content_snippet_text_skipped_line">הקטע בשורה %1$d דולג, מכיוון שיש בו שגיאה</string>
     <string name="core_content_snippet_text_unknown_link">הקישור @link נקרא %1$s, ולאף קטע כאן אין את הטריגר הזה</string>
     <string name="core_content_snippet_text_unknown_picture">ה-@picture מציין את %1$s, ששום קטע טקסט אינו משתמש בו. הוסף תמונות בעורך של קטע הטקסט עצמו</string>
-    <string name="core_content_snippet_text_unknown_setting">המקלדת אינה מזהה את ההגדרה %1$s. כדי להתחיל טקסט של קטע עם @, כתוב \@ במקום זאת</string>
+    <string name="core_content_snippet_text_unknown_setting">המקלדת אינה מזהה את ההגדרה %1$s. כדי להתחיל טקסט של קטע עם @, כתוב \\@ במקום זאת</string>
     <string name="core_content_snippet_var_app_info">שם האפליקציה שבה אתה מקליד</string>
     <string name="core_content_snippet_var_battery_info">טעינת הסוללה, לדוגמה 85%</string>
     <string name="core_content_snippet_var_clip_info">הפריט החדש ביותר בלוח הגזירים</string>

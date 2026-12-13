@@ -207,7 +207,7 @@
         <item quantity="one">એપ્લિકેશને %1$d ટ્રિગર દૂર કર્યું છે જે કીબોર્ડ જોઈ શકતું નથી. તેનો સ્નિપેટ સૂચિમાં રહે છે.</item>
         <item quantity="other">એપ્લિકેશને %1$d ટ્રિગર્સ દૂર કર્યા છે જે કીબોર્ડ જોઈ શકતું નથી. તેમના સ્નિપેટ્સ સૂચિમાં રહે છે.</item>
     </plurals>
-    <string name="core_content_snippet_text_bad_header">=== થી શરૂ થાય છે પરંતુ આખો === ટ્રિગર === લાઇન નથી. લખાણની લાઇન === થી શરૂ કરવા માટે, તેના બદલે \=== લખો</string>
+    <string name="core_content_snippet_text_bad_header">=== થી શરૂ થાય છે પરંતુ આખો === ટ્રિગર === લાઇન નથી. લખાણની લાઇન === થી શરૂ કરવા માટે, તેના બદલે \\=== લખો</string>
     <string name="core_content_snippet_text_bad_pattern">આ પૅટર્નનો ઉપયોગ કરી શકાતો નથી: %1$s</string>
     <string name="core_content_snippet_text_bad_value">%1$s %2$s હોઈ શકે નહીં</string>
     <string name="core_content_snippet_text_before_header">પ્રથમ 111 ટ્રિગર 111 લાઇન પહેલાંનું લખાણ. એક સાથે બ્લોક શરૂ કરો, અથવા # થી લાઇન શરૂ કરો</string>
@@ -220,7 +220,7 @@
     <string name="core_content_snippet_text_skipped_line">લાઈન %1$d પરનો સ્નિપેટ છોડી દીધો, જેમાં ભૂલ છે</string>
     <string name="core_content_snippet_text_unknown_link">\@link %1$s નામ આપે છે, અને અહીં કોઈ સ્નિપેટમાં તે ટ્રીગર નથી</string>
     <string name="core_content_snippet_text_unknown_picture">\@picture %1$s ના નામ આપે છે, જેનો કોઈ સ્નિપેટ ઉપયોગ કરતો નથી. સ્નિપેટના પોતાના સંપાદકમાં ચિત્રો ઉમેરો</string>
-    <string name="core_content_snippet_text_unknown_setting">કીબોર્ડ સેટિંગ %1$s ઓળખતું નથી. સ્નિપેટના ટેક્સ્ટની શરૂઆત @ થી કરવા માટે, તેના બદલે \@ લખો</string>
+    <string name="core_content_snippet_text_unknown_setting">કીબોર્ડ સેટિંગ %1$s ઓળખતું નથી. સ્નિપેટના ટેક્સ્ટની શરૂઆત @ થી કરવા માટે, તેના બદલે \\@ લખો</string>
     <string name="core_content_snippet_var_app_info">તમે જે એપમાં ટાઈપ કરો છો તેનું નામ</string>
     <string name="core_content_snippet_var_battery_info">બેટરી ચાર્જ, ઉદાહરણ તરીકે 85%</string>
     <string name="core_content_snippet_var_clip_info">સૌથી નવી ક્લિપબોર્ડ એન્ટ્રી</string>

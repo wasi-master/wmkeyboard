@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Translations a person wrote or checked. tools/i18n/pull-play-translations.py
+     never writes these keys into strings.xml beside this file, so a Play pull
+     keeps them. A key here must not also be in that strings.xml: a resource
+     declared twice fails the build. -->
+<resources>
+    <string name="fonts_tool_gif_desc">GIFల కోసం (KLIPY, GIPHY) వెతకండి మరియు వాటిని కీబోర్డ్ నుండి పంపండి</string>
+    <string name="import_stickers_empty_subtitle">మీ ఫోటోల నుండి స్టిక్కర్లను జోడించండి, లేదా కీబోర్డ్‌లోని క్లిపీ (KLIPY) లేదా గిఫీ (GIPHY) స్టిక్కర్‌ను నొక్కి పట్టుకోండి</string>
+    <string name="layout_extend_edge_keys_info">కొన్ని వరుసలు కీబోర్డ్ కంటే చిన్నవిగా ఉంటాయి, ఉదాహరణకు QWERTYలోని A నుండి L వరుస. వాటికి ఎడమ మరియు కుడి చివరలలో ఖాళీ స్థలం ఉంటుంది. ఈ సెట్టింగ్ ఆన్‌లో ఉన్నప్పుడు, ఆ స్థలంలో నొక్కితే ఆ వరుస చివర ఉన్న కీ టైప్ అవుతుంది, కాబట్టి Aకి ఎడమవైపు నొక్కితే A టైప్ అవుతుంది. కీలు పరిమాణం లేదా స్థానాన్ని మార్చుకోవు. మీరు నొక్కగలిగే ప్రాంతం మాత్రమే పెద్దదిగా మారుతుంది.</string>
+    <string name="search_kw_translate_server">openai అనుకూల స్వీయ-హోస్ట్ చేసిన లోకల్ llm ai మోడల్ ollama llama studio vllm localai చాట్ కంప్లీషన్స్ mozhi simplytranslate lingva translite libretranslate</string>
+    <string name="spell_checker_name">WM కీబోర్డ్</string>
+    <string name="tooldetail_media_klipy_label">KLIPY API కీ</string>
+</resources>

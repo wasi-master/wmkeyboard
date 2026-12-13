@@ -322,7 +322,6 @@
     <string name="ime_ask_ai_label_wiki">ವಿಕಿಪೀಡಿಯಾ: %1$s</string>
     <string name="ime_autofill_dismiss_desc">ಸ್ವಯಂ ಭರ್ತಿ ಸಲಹೆಗಳನ್ನು ಮರೆಮಾಡಿ</string>
     <string name="ime_board_copy_desc">ಈ ಫೋನ್‌ಗೆ ನಕಲಿಸಿ</string>
-    <string name="ime_board_delete_body">̠̦̦̦</string>
     <string name="ime_board_delete_desc">ಬೋರ್ಡ್ ತೆಗೆದುಹಾಕಿ</string>
     <string name="ime_board_delete_no">ರದ್ದುಮಾಡು</string>
     <string name="ime_board_delete_title">ಈ ಕ್ಲಿಪ್ ಅನ್ನು ಬೋರ್ಡ್‌ನಿಂದ ತೆಗೆದುಹಾಕಬೇಕೇ?</string>
@@ -338,7 +337,6 @@
     <string name="ime_board_send_done">ಮುಗಿದಿದೆ</string>
     <string name="ime_board_send_empty">ಕಳುಹಿಸಲು ಯಾವುದೇ ಪಠ್ಯ ಕ್ಲಿಪ್‌ಗಳಿಲ್ಲ. ಚಿತ್ರಗಳು, ಫೈಲ್‌ಗಳು ಮತ್ತು ಗುಪ್ತ ಕ್ಲಿಪ್‌ಗಳು ಈ ಫೋನ್‌ನಲ್ಲಿ ಉಳಿಯುತ್ತವೆ.</string>
     <string name="ime_board_send_one_desc">ಕಳುಹಿಸು</string>
-    <string name="ime_board_send_title">̡̠̥̦̠̠̠̀́̈̀́̀́̕̕</string>
     <string name="ime_board_sent_desc">ಕಳುಹಿಸಲಾಗಿದೆ</string>
     <string name="ime_board_status_failed">ಬೋರ್ಡ್ ತಲುಪಲು ಸಾಧ್ಯವಿಲ್ಲ</string>
     <string name="ime_board_status_never">ಇನ್ನೂ ಪರಿಶೀಲಿಸಲಾಗಿಲ್ಲ</string>
@@ -1148,7 +1146,6 @@
     <string name="ime_files_clear_desc">ಆಯ್ಕೆಯನ್ನು ತೆರವುಗೊಳಿಸಿ</string>
     <string name="ime_files_collapse_desc">ಚಿಕ್ಕದಾಗಿಸಿ</string>
     <string name="ime_files_copy_desc">ಕಾಪಿ ಮಾಡಿ</string>
-    <string name="ime_files_copy_to">%1$s ΓΓΓ</string>
     <string name="ime_files_delete_body">ಫೋಲ್ಡರ್‌ಗಳು ತಮ್ಮಲ್ಲಿರುವ ಎಲ್ಲದರೊಂದಿಗೆ ಹೋಗುತ್ತವೆ. ಇದು ಶಾಶ್ವತವಾಗಿದೆ: ಆಂಡ್ರಾಯ್ಡ್‌ ಫೈಲ್‌ಗಳಿಗೆ ಯಾವುದೇ ರೀಸೈಕಲ್ ಬಿನ್ ಹೊಂದಿಲ್ಲ.</string>
     <string name="ime_files_delete_desc">ಅಳಿಸಿ</string>
     <string name="ime_files_delete_no">ರದ್ದುಮಾಡಿ</string>
@@ -1169,7 +1166,6 @@
     <string name="ime_files_locked_title">ನಿಮ್ಮ ಕಡತಗಳನ್ನು ನೋಡಲು ಅನ್‌ಲಾಕ್ ಮಾಡಿ</string>
     <string name="ime_files_more_desc">ಇನ್ನಷ್ಟು</string>
     <string name="ime_files_move_desc">ಸ್ಥಳಾಂತರಿಸಿ</string>
-    <string name="ime_files_move_to">%1$s ಗೆ منتقل ಮಾಡಿ</string>
     <string name="ime_files_movies">ಚಲನಚಿತ್ರಗಳು</string>
     <string name="ime_files_music">ಸಂಗೀತ</string>
     <string name="ime_files_new_folder">ಹೊಸ ಫೋಲ್ಡರ್</string>
@@ -1205,10 +1201,6 @@
     <plurals name="ime_files_paste_copy">
         <item quantity="one">%d ಐಟಂ ಅನ್ನು ಇಲ್ಲಿಗೆ ನಕಲಿಸಿ</item>
         <item quantity="other">%d ಐಟಂಗಳನ್ನು ಇಲ್ಲಿಗೆ ನಕಲಿಸಿ</item>
-    </plurals>
-    <plurals name="ime_files_paste_move">
-        <item quantity="one">%d ಅಂಶವನ್ನು ಇಲ್ಲಿಗೆ переместить</item>
-        <item quantity="other">%d ಅಂಶಗಳನ್ನು ಇಲ್ಲಿಗೆ переместить</item>
     </plurals>
     <string name="ime_files_pictures">ಚಿತ್ರಗಳು</string>
     <string name="ime_files_places">ಸ್ಥಳಗಳು</string>
@@ -1553,7 +1545,6 @@
     <string name="ime_gif_favourites_empty">ಇನ್ನೂ ಯಾವುದೇ ಮೆಚ್ಚಿನವುಗಳಿಲ್ಲ. GIF ಅನ್ನು ಸೇರಿಸಲು ಅದನ್ನು ದೀರ್ಘಕಾಲ ಒತ್ತಿರಿ.</string>
     <string name="ime_gif_favourites_label">ಮೆಚ್ಚಿನವುಗಳು</string>
     <string name="ime_gif_item_desc">GIF</string>
-    <string name="ime_gif_need_key_body">GIF ಟೂಲ್‌ಗೆ Klipy ಅಥವಾ GIPHY ನಿಂದ API ಕೀ ಅಗತ್ಯವಿದೆ. ಎರಡೂ ಕೀಗಳು ಉಚಿತವಾಗಿವೆ. ಈ ಟೂಲ್‌ಗಾಗಿ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಕೀಯನ್ನು ಸೇರಿಸಿ.</string>
     <string name="ime_gif_recent_empty">ನೀವು ಕಳುಹಿಸುವ GIFಗಳು ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ.</string>
     <string name="ime_gif_recent_label">ಇತ್ತೀಚಿನವು</string>
     <string name="ime_gif_search_empty">“%1$s” ಗಾಗಿ ಯಾವುದೇ GIFಗಳಿಲ್ಲ</string>
@@ -1809,7 +1800,6 @@
     <string name="ime_image_search_need_key_body">ಇಮೇಜ್ ಹುಡುಕಾಟಕ್ಕೆ Brave Search ನಿಂದ API ಕೀ ಅಗತ್ಯವಿದೆ. ಈ ಟೂಲ್‌ನ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಕೀಯನ್ನು ಸೇರಿಸಿ.</string>
     <string name="ime_incognito_on_desc">ಇನ್‌ಕಾಗ್ನಿಟೋ ಆನ್ ಆಗಿದೆ</string>
     <string name="ime_insert_action">ಸೇರಿಸಿ</string>
-    <string name="ime_invite_about_hint">̢̠̠̇̀ ̡̠̥̦̠̠̀́̕̕ ̠̈̀́̀́</string>
     <string name="ime_invite_action">ಆನ್‌ಲೈನ್‌ನಲ್ಲಿ ಆಹ್ವಾನಿಸಿ</string>
     <string name="ime_invite_add_title">ಶೀರ್ಷಿಕೆಯನ್ನು ಸೇರಿಸಿ</string>
     <string name="ime_invite_error_address">ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿರುವ %1$s ವಿಳಾಸವು ವೆಬ್ ವಿಳಾಸವಲ್ಲ.</string>
@@ -2413,8 +2403,6 @@
     <string name="ime_otp_chip_dismiss_desc">ಕೋಡ್ ಅನ್ನು ಮರೆಮಾಡಿ</string>
     <string name="ime_panel_back_desc">ಕೀಬೋರ್ಡ್‌ಗೆ ಹಿಂತಿರುಗಿ</string>
     <string name="ime_panel_over_keys_height_desc">ಕೀಗಳ ಮೇಲೆ ಪ್ಯಾನಲ್ ಎತ್ತರ. ಮೇಲಕ್ಕೆ ಅಥವಾ ಕೆಳಕ್ಕೆ ಎಳೆಯಿರಿ</string>
-    <string name="ime_paperless_card_also_field">ಪುಟಗಳನ್ನು ಪಠ್ಯ বাক્સದಲ್ಲಿಯೂ ಹಾಕಿ</string>
-    <string name="ime_paperless_card_correspondent">̡̠̥̦̠̠̠̀́̈̀́̀́̕̕</string>
     <string name="ime_paperless_card_field_only">ಪಠ್ಯಪೆಟ್ಟಿಗೆ ಮಾತ್ರ</string>
     <string name="ime_paperless_card_loading">ಸರ್ವರ್‌ನಿಂದ ನಿಮ್ಮ ಟ್ಯಾಗ್‌ಗಳನ್ನು ಪಡೆಯಲಾಗುತ್ತಿದೆ…</string>
     <string name="ime_paperless_card_name">ಶೀರ್ಷಿಕೆ</string>
@@ -2457,7 +2445,6 @@
     <string name="ime_plugin_access_mark">ಈ ಪ್ಲಗಿನ್ ಇಂಟರ್ನೆಟ್ ಬಳಸಬಹುದು ಅಥವಾ ನೀವು ಬರೆಯುವುದನ್ನು ಓದಬಹುದು</string>
     <string name="ime_plugin_action_settings">ಸೆಟ್ಸಿಂಗ್ಸ್ ಮತ್ತು ಅನುಮತಿಗಳು</string>
     <string name="ime_plugin_action_toolbar_add">toolbarಗೆ ಸೇರಿಸಿ</string>
-    <string name="ime_plugin_action_toolbar_remove">ΓΓΓ</string>
     <string name="ime_plugin_action_toolbox_add">ಟೂಲ್ಬಾಕ್ಸ್ರ್ಗೆ ಸ໅ರ್ಲಿ</string>
     <string name="ime_plugin_action_toolbox_remove">ಟೂಲ್‌ಬಾಕ್ಸ್‌ನಿಂದ ತೆಗೆದುಹಾಕಿ</string>
     <string name="ime_plugin_action_turn_off">ಆಫ್ ಮಾಡಿ</string>
@@ -2467,7 +2454,6 @@
     <string name="ime_plugin_empty_body">ಪ್ಲಗಿನ್ ಎನ್ನುವುದು ಸ್ಯಾಂಡ್‌ಬಾಕ್ಸ್‌ನಲ್ಲಿರುವ ಒಂದು ಸಣ್ಣ ಸಾಧನವಾಗಿದೆ. ನೀವು ಆಡ್-ಆನ್ ರೆಪೊಸಿಟರಿಯಿಂದ ಅಥವಾ .wmplugin ಫೈಲ್‌ನಿಂದ ಪ್ಲಗಿನ್‌ಗಳನ್ನು ಸೇರಿಸಬಹುದು. ಪ್ಲಗಿನ್ ನೀವು ಏನು ಟೈಪ್ ಮಾಡುತ್ತಿದ್ದೀರಿ ಎಂಬುದನ್ನು ನೋಡಲು ಸಾಧ್ಯವಿಲ್ಲ.</string>
     <string name="ime_plugin_empty_title">ಇನ್ನೂ ಯಾವುದೇ ಪ್ಲಗಿನ್‌ಗಳಿಲ್ಲ</string>
     <string name="ime_plugin_manage_action">ಪ್ಲಗಿನ್‌ಗಳನ್ನು ನಿರ್ವಹಿಸಿ</string>
-    <string name="ime_plugin_more">%1$s ̡̠̥̦̠̠̠̀́̈̀́̀́̕̕</string>
     <string name="ime_plugin_permission_allow">ಅನುಮತಿಸು</string>
     <string name="ime_plugin_permission_deny">ಅನುಮತಿಸಬೇಡಿ</string>
     <string name="ime_plugin_permission_risky_note">ಇದು ಪ್ಲಗಿನ್‌ಗಳಿಗಾಗಿ ಅಪಾಯಕಾರಿ ಅನುಮತಿಗಳನ್ನು ಸಹ ಆನ್ ಮಾಡುತ್ತದೆ. ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಪ್ಲಗಿನ್‌ನ ಪುಟದಲ್ಲಿ ನೀವು ಯಾವುದನ್ನಾದರೂ ಮತ್ತೆ ಆಫ್ ಮಾಡಬಹುದು.</string>
@@ -3073,7 +3059,6 @@
     <string name="ime_smart_weather_tap">ಮುನ್ಸೂಚನೆಯನ್ನು ಪಡೆಯಿರಿ</string>
     <string name="ime_smart_wiki_word">ವಿಕಿಪೀಡಿಯಾದಲ್ಲಿ “%1$s”</string>
     <string name="ime_snippet_ask_cancel_desc">ತುಣುಕನ್ನು ರದ್ದುಗೊಳಿಸಿ</string>
-    <string name="ime_snippet_ask_done_desc">̡̠̥̦̠̠̠̀́̈̀́̀́̕̕</string>
     <string name="ime_snippet_ask_hint">%1$s ಅನ್ನು ಟೈಪ್ ಮಾಡಿ</string>
     <string name="ime_snippet_ask_next_desc">ಮುಂದಿನ ಕ್ಷೇತ್ರ</string>
     <string name="ime_snippet_ask_step_label">%1$s %2$d/%3$d</string>
@@ -3168,8 +3153,6 @@
     <string name="ime_sticker_info_untitled">ಶೀರ್ಷಿಕೆ ಇಲ್ಲ</string>
     <string name="ime_sticker_local_search_empty">ನಿಮ್ಮ ಯಾವುದೇ ಸ್ಟಿಕ್ಕರ್‌ಗಳು “%1$s” ಗೆ ಹೊಂದಿಕೆಯಾಗುತ್ತಿಲ್ಲ</string>
     <string name="ime_sticker_manage_packs_action">ಪ್ಯಾಕ್‌ಗಳನ್ನು ನಿರ್ವಹಿಸಿ</string>
-    <string name="ime_sticker_need_key_body">ಸ್ಟಿಕ್ಕರ್ ಟೂಲ್‌ಗೆ Klipy ಅಥವಾ GIPHY ನಿಂದ API ಕೀ ಅಗತ್ಯವಿದೆ. ಎರಡೂ ಕೀಗಳು ಉಚಿತವಾಗಿವೆ. ಈ ಟೂಲ್‌ನ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಕೀಯನ್ನು ಸೇರಿಸಿ.</string>
-    <string name="ime_sticker_no_packs_empty">ಇನ್ನೂ ಯಾವುದೇ ಸ್ಟಿಕ್ಕರ್ ಪ್ಯಾಕ್‌ಗಳಿಲ್ಲ. ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಪ್ಯಾಕ್ ಮಾಡಿ. ಕ್ಲಿಪಿ (Klipy) ಅಥವಾ GIPHY ನಿಂದ ಸ್ಟಿಕ್ಕರ್ ಅನ್ನು ಇಲ್ಲಿ ಉಳಿಸಲು ನೀವು ಅದನ್ನು ಒತ್ತಿ ಹಿಡಿಯಬಹುದು.</string>
     <plurals name="ime_sticker_offer_count">
         <item quantity="one">%1$d ಸ್ಟಿಕರ್</item>
         <item quantity="other">%1$d ಸ್ಟಿಕರ್‌ಗಳು</item>
@@ -3604,7 +3587,6 @@
     <string name="ime_voice_permission_action">ಮೈಕ್ರೊಫೋನ್‌ಗೆ ಅನುಮತಿ ನೀಡಿ</string>
     <string name="ime_voice_permission_body">ಧ್ವನಿ ಟೈಪಿಂಗ್‌ಗೆ ಮೈಕ್ರೊಫೋನ್ ಬಳಸಲು ಅನುಮತಿ ಬೇಕು. ನೀವು ಮಾತನಾಡುವಾಗ ಮಾತ್ರ ಆ್ಯಪ್ ಆಡಿಯೊವನ್ನು ರೆಕಾರ್ಡ್ ಮಾಡುತ್ತದೆ.</string>
     <string name="ime_voice_prompt_fix_custom">ಧ್ವನಿ ಟೈಪಿಂಗ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಕೇಳಲು ಕೆಲವು ಹೆಚ್ಚಿನ ಪದಗಳನ್ನು ತೆಗೆದುಹಾಕಿ ಅಥವಾ ಪ್ರಾಂಪ್ಟ್ ಅನ್ನು ಕಡಿಮೆ ಮಾಡಿ.</string>
-    <string name="ime_voice_prompt_fix_personal">̡̠̥̦̠̠̠̀́̈̀́̀́̕̕</string>
     <string name="ime_voice_prompt_fix_prompt">ಧ್ವನಿ ಟೈಪಿಂಗ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಸರ್ವರ್ ಪರದೆಯ ಮೇಲಿನ ಪ್ರಾಂಪ್ಟ್ ಅನ್ನು %1$d ಅಕ್ಷರಗಳಿಗಿಂತ ಕಡಿಮೆಗೆ ಸಣ್ಣದಾಗಿಸಿ.</string>
     <string name="ime_voice_prompt_too_long">ಈ ಸರ್ವರ್ ಗರಿಷ್ಠ %2$d ಅಕ್ಷರಗಳ ಪ್ರಾಂಪ್ಟ್ ಅನ್ನು ತೆಗೆದುಕೊಳ್ಳುತ್ತದೆ, ಮತ್ತು ಇದು %1$d ಆಗಿದೆ: ಪ್ರಾಂಪ್ಟ್ %3$d, ಕೇಳಲು ಹೆಚ್ಚಿನ ಪದಗಳು %4$d, ನನ್ನ ಪದಗಳಿಗಾಗಿ ಆಲಿಸಿ %5$d.</string>
     <string name="ime_voice_secure_field_notice">ಪಾಸ್‌ವರ್ಡ್ ಕ್ಷೇತ್ರಗಳಲ್ಲಿ ಧ್ವನಿ ಟೈಪಿಂಗ್ ಕಾರ್ಯನಿರ್ವಹಿಸುವುದಿಲ್ಲ.</string>
@@ -3718,7 +3700,6 @@
     <string name="ime_wmpass_filter_all">ಎಲ್ಲಾ</string>
     <string name="ime_wmpass_filter_app">ಈ ಅಪ್ಲಿಕೇಶನ್</string>
     <string name="ime_wmpass_filter_cards">ಕಾರ್ಡ್‌ಗಳು</string>
-    <string name="ime_wmpass_filter_codes">ΓΓΓ</string>
     <string name="ime_wmpass_filter_empty">ಇಲ್ಲಿ ಏನೂ ಇಲ್ಲ.</string>
     <string name="ime_wmpass_filter_favourites">ಮೆಚ್ಚಿನವುಗಳು</string>
     <string name="ime_wmpass_filter_logins">ಲಾಗ್-ಇನ್ಸ್</string>

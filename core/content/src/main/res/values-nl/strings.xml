@@ -207,7 +207,7 @@
         <item quantity="one">De app heeft %1$d trigger verwijderd die het toetsenbord niet kan controleren. Het fragment blijft in de lijst staan.</item>
         <item quantity="other">De app heeft %1$d triggers verwijderd die het toetsenbord niet kan controleren. De fragmenten blijven in de lijst staan.</item>
     </plurals>
-    <string name="core_content_snippet_text_bad_header">Begint met === maar is geen volledige === trigger === regel. Om een tekstregel te beginnen met ===, schrijf je in plaats daarvan \===</string>
+    <string name="core_content_snippet_text_bad_header">Begint met === maar is geen volledige === trigger === regel. Om een tekstregel te beginnen met ===, schrijf je in plaats daarvan \\===</string>
     <string name="core_content_snippet_text_bad_pattern">Het patroon kan niet worden gebruikt: %1$s</string>
     <string name="core_content_snippet_text_bad_value">%1$s kan niet %2$s zijn</string>
     <string name="core_content_snippet_text_before_header">Tekst vóór de eerste === trigger === regel. Start een blok met één, of begin de regel met #</string>
@@ -220,7 +220,7 @@
     <string name="core_content_snippet_text_skipped_line">Fragment overgeslagen op regel %1$d, waarin een fout zit</string>
     <string name="core_content_snippet_text_unknown_link">De @link heet %1$s, en geen enkel fragment hier heeft die trigger</string>
     <string name="core_content_snippet_text_unknown_picture">De @picture benoemt %1$s, die geen enkele snippet gebruikt. Voeg foto\'s toe in de eigen editor van de snippet</string>
-    <string name="core_content_snippet_text_unknown_setting">Het toetsenbord kent de instelling %1$s niet. Om de tekst van een fragment met @ te beginnen, schrijf je in plaats daarvan \@</string>
+    <string name="core_content_snippet_text_unknown_setting">Het toetsenbord kent de instelling %1$s niet. Om de tekst van een fragment met @ te beginnen, schrijf je in plaats daarvan \\@</string>
     <string name="core_content_snippet_var_app_info">De naam van de app waarin je typt</string>
     <string name="core_content_snippet_var_battery_info">Het batterijpercentage, bijvoorbeeld 85%</string>
     <string name="core_content_snippet_var_clip_info">Het nieuwste klemborditem</string>

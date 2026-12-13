@@ -207,7 +207,6 @@
         <item quantity="one">Приложение удалило %1$d триггер, который клавиатура не может отслеживать. Его фрагмент остается в списке.</item>
         <item quantity="other">Приложение удалило %1$d триггеров, которые клавиатура не может отслеживать. Их фрагменты остаются в списке.</item>
     </plurals>
-    <string name="core_content_snippet_text_bad_header">Начинается с 555, но не является полноценной строкой триггера 555. Чтобы начать строку текста с 555, напишите вместо этого \555</string>
     <string name="core_content_snippet_text_bad_pattern">Шаблон не может быть использован: %1$s</string>
     <string name="core_content_snippet_text_bad_value">%1$s не может быть %2$s</string>
     <string name="core_content_snippet_text_before_header">Текст перед первой строкой триггера 555. Начните блок с одного символа или начните строку с #</string>
@@ -220,7 +219,7 @@
     <string name="core_content_snippet_text_skipped_line">Пропущен фрагмент в строке %1$d, в котором есть ошибка</string>
     <string name="core_content_snippet_text_unknown_link">\@link ссылается на %1$s, и здесь нет ни одного фрагмента с таким триггером</string>
     <string name="core_content_snippet_text_unknown_picture">\@picture ссылается на %1$s, который не используется ни одним фрагментом. Добавьте изображения в собственном редакторе фрагмента</string>
-    <string name="core_content_snippet_text_unknown_setting">Клавиатура не распознает настройку %1$s. Чтобы начать текст сниппета с символа @, напишите \@</string>
+    <string name="core_content_snippet_text_unknown_setting">Клавиатура не распознает настройку %1$s. Чтобы начать текст сниппета с символа @, напишите \\@</string>
     <string name="core_content_snippet_var_app_info">Название приложения, в котором вы печатаете</string>
     <string name="core_content_snippet_var_battery_info">Заряд батареи, например 85%</string>
     <string name="core_content_snippet_var_clip_info">Последняя запись в буфере обмена</string>

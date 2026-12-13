@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Translations a person wrote or checked. tools/i18n/pull-play-translations.py
+     never writes these keys into strings.xml beside this file, so a Play pull
+     keeps them. A key here must not also be in that strings.xml: a resource
+     declared twice fails the build. -->
+<resources>
+    <string name="ime_gif_need_key_body">GIF টুলের জন্য KLIPY বা GIPHY থেকে একটি API কী প্রয়োজন। উভয় কী-ই বিনামূল্যে পাওয়া যায়। এই টুলের সেটিংসে একটি কী যোগ করুন।</string>
+    <string name="ime_sticker_need_key_body">স্টিকার টুলের জন্য KLIPY বা GIPHY থেকে একটি API কী প্রয়োজন। উভয় কী-ই বিনামূল্যে পাওয়া যায়। এই টুলের সেটিংসে একটি কী যোগ করুন।</string>
+    <string name="ime_sticker_no_packs_empty">এখনও কোনো স্টিকার প্যাক নেই। সেটিংসে একটি প্যাক তৈরি করুন। এছাড়াও আপনি KLIPY বা GIPHY থেকে কোনো স্টিকার এখানে সেভ করতে চাইলে সেটি চেপে ধরে রাখতে পারেন।</string>
+</resources>

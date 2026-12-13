@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Translations a person wrote or checked. tools/i18n/pull-play-translations.py
+     never writes these keys into strings.xml beside this file, so a Play pull
+     keeps them. A key here must not also be in that strings.xml: a resource
+     declared twice fails the build. -->
+<resources>
+    <string name="clipboard_storage_permission_subtitle">Opnaðu kerfisstillingar til að veita heimildina</string>
+    <string name="layout_editor_composer_khipro">Khipro Classic (ক্ষিপ্র)</string>
+    <string name="layout_extend_edge_keys_info">Sumar raðir eru styttri en lyklaborðið, til dæmis A til L röðin á QWERTY. Þær hafa autt pláss á vinstri og hægri enda. Með þessa stillingu virka, bankarðu á það pláss til að slá inn lykilinn á þeim enda raðarinnar, svo bank til vinstri við A slær inn A. Lyklarnir breyta ekki stærð eða staðsetningu. Aðeins svæðið sem þú getur bankað á verður stærra.</string>
+    <string name="passthrough_service_summary">Heldur bendingum WM lyklaborðsins virkum með skjálesara</string>
+    <string name="search_kw_translate_server">openai samhæft sjálfýst hýst staðbundið llm gervigreindargerð ollama llama studio vllm localai spjall mozhi simplytranslate lingva translite libretranslate</string>
+    <string name="spell_checker_name">WM lyklaborð</string>
+</resources>

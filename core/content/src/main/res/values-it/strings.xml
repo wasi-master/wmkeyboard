@@ -207,7 +207,6 @@
         <item quantity="one">L\'app ha rimosso %1$d trigger che la tastiera non può monitorare. Il suo snippet rimane nell\'elenco.</item>
         <item quantity="other">L\'app ha rimosso %1$d trigger che la tastiera non può monitorare. I loro snippet rimangono nell\'elenco.</item>
     </plurals>
-    <string name="core_content_snippet_text_bad_header">Inizia con 111 ma non è una riga di attivazione 111 completa 111. Per iniziare una riga di testo con 111, scrivi invece \111</string>
     <string name="core_content_snippet_text_bad_pattern">Impossibile utilizzare il criterio: %1$s</string>
     <string name="core_content_snippet_text_bad_value">%1$s non può essere %2$s</string>
     <string name="core_content_snippet_text_before_header">Testo prima della prima riga di attivazione 333. Inizia un blocco con uno o inizia la riga con #</string>
@@ -220,7 +219,7 @@
     <string name="core_content_snippet_text_skipped_line">Saltato il frammento alla riga %1$d, che contiene un errore</string>
     <string name="core_content_snippet_text_unknown_link">Il @link nomina %1$s, e nessun frammento qui ha quel trigger</string>
     <string name="core_content_snippet_text_unknown_picture">Il @picture nomina %1$s, che nessuno snippet utilizza. Aggiungi immagini nell\'editor dello snippet</string>
-    <string name="core_content_snippet_text_unknown_setting">La tastiera non riconosce l\'impostazione %1$s. Per iniziare il testo di un frammento con @, scrivi invece \@</string>
+    <string name="core_content_snippet_text_unknown_setting">La tastiera non riconosce l\'impostazione %1$s. Per iniziare il testo di un frammento con @, scrivi invece \\@</string>
     <string name="core_content_snippet_var_app_info">Il nome dell\'app in cui stai scrivendo</string>
     <string name="core_content_snippet_var_battery_info">La carica della batteria, ad esempio 85%</string>
     <string name="core_content_snippet_var_clip_info">L\'elemento più recente negli appunti</string>

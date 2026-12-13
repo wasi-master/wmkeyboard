@@ -983,7 +983,7 @@
     <!-- SMB -->
     <string name="backup_smb_host_hint">A name or an IP address, for example 192.168.1.20</string>
     <string name="backup_smb_share_label">Share</string>
-    <string name="backup_smb_share_hint">Only the name of the share. For \\nas\backups, type backups.</string>
+    <string name="backup_smb_share_hint">Only the name of the share. For \\\\nas\\backups, type backups.</string>
     <string name="backup_smb_path_hint">A folder in the share. Leave this empty to use the top of the share. The app makes the folder if it is not there.</string>
     <string name="backup_smb_domain_label">Domain</string>
     <string name="backup_smb_domain_hint">Usually empty. Only for a computer in a Windows domain.</string>

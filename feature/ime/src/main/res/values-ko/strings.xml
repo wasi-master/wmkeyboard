@@ -335,7 +335,6 @@
     <string name="ime_board_notice_refused">숨겨지지 않은 텍스트 클립만 보드에 추가할 수 있습니다.</string>
     <string name="ime_board_notice_sent">보드로 전송됨</string>
     <string name="ime_board_send_desc">클립 보내기</string>
-    <string name="ime_board_send_done">ሠረሀረ</string>
     <string name="ime_board_send_empty">보낼 텍스트 클립이 없습니다. 사진, 파일 및 숨겨진 클립은 이 휴대폰에 유지됩니다.</string>
     <string name="ime_board_send_one_desc">보내기</string>
     <string name="ime_board_send_title">보드에 보내기</string>
@@ -656,7 +655,6 @@
     <string name="ime_clip_order_newest">최신순</string>
     <string name="ime_clip_order_oldest">오래된 순</string>
     <string name="ime_clip_paste_next">다음 항목 붙여넣기</string>
-    <string name="ime_clip_paste_next_toast">geigi</string>
     <string name="ime_clip_picked_desc">선택됨</string>
     <string name="ime_clip_pin">고정</string>
     <string name="ime_clip_pinned_notice">고정되었습니다. 이제 고정 탭에서 확인할 수 있습니다</string>
@@ -1147,7 +1145,6 @@
         <item quantity="other">항목 %d개를 삭제하시겠습니까?</item>
     </plurals>
     <string name="ime_files_delete_yes">삭제</string>
-    <string name="ime_files_documents">ᡠᢃ ᢅᢘᡦ</string>
     <string name="ime_files_done">완료</string>
     <string name="ime_files_downloads">다운로드</string>
     <string name="ime_files_empty">항목 없음</string>
@@ -1161,7 +1158,6 @@
     <string name="ime_files_move_desc">이동</string>
     <string name="ime_files_move_to">%1$s(으)로 이동</string>
     <string name="ime_files_movies">동영상</string>
-    <string name="ime_files_music">ᡠᢃ ᢅᢘᡦ</string>
     <string name="ime_files_new_folder">새 폴더</string>
     <string name="ime_files_new_folder_hint">폴더 이름</string>
     <string name="ime_files_notice_bad_name">이미 사용 중이거나 사용할 수 없는 이름입니다.</string>
@@ -1543,7 +1539,6 @@
     <string name="ime_gif_favourites_empty">아직 즐겨찾기가 없습니다. GIF를 길게 눌러 추가하세요.</string>
     <string name="ime_gif_favourites_label">즐겨찾기</string>
     <string name="ime_gif_item_desc">GIF</string>
-    <string name="ime_gif_need_key_body">GIF 도구를 사용하려면 Klipy 또는 GIPHY의 API 키가 필요합니다. 두 키 모두 무료입니다. 이 도구의 설정에서 키를 추가하세요.</string>
     <string name="ime_gif_recent_empty">보낸 GIF가 여기에 표시됩니다.</string>
     <string name="ime_gif_recent_label">최근</string>
     <string name="ime_gif_search_empty">“%1$s”에 대한 GIF가 없습니다</string>
@@ -2972,7 +2967,6 @@
     <string name="ime_service_media_fetch_error">키보드가 결과를 가져올 수 없습니다</string>
     <string name="ime_service_mode_tool_order_toast">키보드가 %1$s 모드의 도구 순서를 저장했습니다. 다른 앱은 각자의 순서를 유지합니다.</string>
     <string name="ime_service_no_email_app_toast">이 기기에 이메일 앱이 없습니다. %1$s로 보고서를 보내주세요.</string>
-    <string name="ime_service_null_field_copy_toast">ᡠᢃ ᢅᢘᡦ</string>
     <string name="ime_service_one_handed_portrait_only_toast">한 손 모드가 세로 모드로만 설정되었습니다.</string>
     <string name="ime_service_one_handed_screen_off_toast">이 화면에서는 한 손 모드가 꺼져 있습니다</string>
     <string name="ime_service_phonetic_english_needs_layout_toast">Avro 및 힌디어 음성 입력 전용</string>
@@ -3158,8 +3152,6 @@
     <string name="ime_sticker_info_untitled">제목 없음</string>
     <string name="ime_sticker_local_search_empty">“%1$s”와 일치하는 스티커가 없습니다</string>
     <string name="ime_sticker_manage_packs_action">팩 관리</string>
-    <string name="ime_sticker_need_key_body">스티커 도구를 사용하려면 Klipy 또는 GIPHY의 API 키가 필요합니다. 두 키 모두 무료입니다. 이 도구의 설정에서 키를 추가하세요.</string>
-    <string name="ime_sticker_no_packs_empty">아직 스티커 팩이 없습니다. 설정에서 팩을 만드세요. Klipy 또는 GIPHY의 스티커를 길게 눌러 여기에 저장할 수도 있습니다.</string>
     <plurals name="ime_sticker_offer_count">
         <item quantity="one">스티커 %1$d개</item>
         <item quantity="other">스티커 %1$d개</item>
@@ -3195,7 +3187,6 @@
     <string name="ime_symbols_unicode_label">유니코드</string>
     <string name="ime_symbols_unicode_search">검색</string>
     <string name="ime_symbols_unicode_search_close">검색 닫기</string>
-    <string name="ime_symbols_unicode_search_hint">ᡠᢃ ᢅᢘᡦ</string>
     <string name="ime_synonyms_close_desc">유의어 닫기</string>
     <string name="ime_synonyms_failed">유의어 소스에 연결할 수 없습니다. 연결 상태를 확인하고 다시 시도하세요.</string>
     <string name="ime_synonyms_from">%1$s에서 가져오기</string>
@@ -3459,7 +3450,6 @@
     <string name="ime_translate_now_action">번역</string>
     <string name="ime_translate_offline_build_error">이 오프라인 빌드는 이 휴대폰에서 번역할 수 없습니다. 유일한 엔진인 Firefox Translations에는 Android 9 이상을 지원하는 64비트 휴대폰이 필요합니다. 번역하려면 표준 빌드를 설치하세요.</string>
     <string name="ime_translate_offline_failed_error">기기 내 번역을 시작하지 못했습니다. 다시 시도하거나 온라인 엔진을 선택하세요.</string>
-    <string name="ime_translate_offline_import_body">ᡠᢃ ᢅᢘᡦ</string>
     <string name="ime_translate_offline_romanized_error">기기에서 로마자 표기 %1$s(을)를 지원하지 않습니다. 이 텍스트에는 온라인 엔진을 선택하세요.</string>
     <string name="ime_translate_offline_standin_label">기기 내, 오프라인</string>
     <string name="ime_translate_offline_undetermined_error">이 텍스트의 언어를 명확히 알 수 없습니다. 첫 번째 칩에서 언어를 선택하세요.</string>
@@ -3682,7 +3672,6 @@
     <string name="ime_wiki_tab_full_label">전체 문서</string>
     <string name="ime_wiki_tab_links_label">링크</string>
     <string name="ime_wiki_tab_summary_label">요약</string>
-    <string name="ime_wmpass_add">ᡠᢃ ᢅᢘᡦ</string>
     <string name="ime_wmpass_another">기타</string>
     <string name="ime_wmpass_back">모든 항목</string>
     <string name="ime_wmpass_change_failed">WM Pass가 변경하지 못했습니다. 볼트가 잠겨 있을 수 있습니다.</string>
@@ -3718,7 +3707,6 @@
     <string name="ime_wmpass_generate">새 비밀번호</string>
     <string name="ime_wmpass_get">WM 패스 가져오기</string>
     <string name="ime_wmpass_gone">해당 항목이 사라졌거나 볼트가 잠겼습니다.</string>
-    <string name="ime_wmpass_hide">ᡠᢃ ᢅᢘᡦ</string>
     <plurals name="ime_wmpass_item_count">
         <item quantity="one">%1$s · 항목 %2$d개</item>
         <item quantity="other">%1$s · 항목 %2$d개</item>
@@ -3798,7 +3786,6 @@
     <string name="ime_wmpass_username_hint">이메일 또는 사용자 이름</string>
     <string name="ime_wmpass_wait">시도가 너무 많습니다. %1$s 후에 다시 시도하세요.</string>
     <string name="ime_wmpass_website_hint">example.com</string>
-    <string name="ime_wmpass_wrong">geigi</string>
     <string name="ime_word_card_app">설치된 앱 이름</string>
     <string name="ime_word_card_blacklisted">추천 안 함 목록에 있음</string>
     <string name="ime_word_card_case_pinned">입력한 대로 대문자 유지</string>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Translations a person wrote or checked. tools/i18n/pull-play-translations.py
+     never writes these keys into strings.xml beside this file, so a Play pull
+     keeps them. A key here must not also be in that strings.xml: a resource
+     declared twice fails the build. -->
+<resources>
+    <string name="ime_gif_need_key_body">Nástroj GIF vyžaduje klíč API od KLIPY nebo GIPHY. Oba klíče jsou zdarma. Přidejte klíč v nastavení tohoto nástroje.</string>
+    <string name="ime_sticker_need_key_body">Nástroj pro nálepky vyžaduje klíč API od KLIPY nebo GIPHY. Oba klíče jsou zdarma. Přidejte klíč v nastavení tohoto nástroje.</string>
+    <string name="ime_sticker_no_packs_empty">Zatím žádné balíčky nálepek. Vytvořte balíček v nastavení. Můžete také stisknout a podržet nálepku z KLIPY nebo GIPHY a uložit ji sem.</string>
+</resources>

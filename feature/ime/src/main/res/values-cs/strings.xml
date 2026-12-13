@@ -1552,7 +1552,6 @@
     <string name="ime_gif_favourites_empty">Zatím žádné oblíbené. Dlouhým stisknutím GIFu jej přidáte.</string>
     <string name="ime_gif_favourites_label">Oblíbené</string>
     <string name="ime_gif_item_desc">GIF</string>
-    <string name="ime_gif_need_key_body">Nástroj GIF vyžaduje klíč API od Klipy nebo GIPHY. Oba klíče jsou zdarma. Přidejte klíč v nastavení tohoto nástroje.</string>
     <string name="ime_gif_recent_empty">Zde se zobrazují GIFy, které pošlete.</string>
     <string name="ime_gif_recent_label">Nedávné</string>
     <string name="ime_gif_search_empty">Žádné GIFy pro „%1$s“</string>
@@ -3167,8 +3166,6 @@
     <string name="ime_sticker_info_untitled">Bez názvu</string>
     <string name="ime_sticker_local_search_empty">Žádné vaše nálepky neodpovídají „%1$s“</string>
     <string name="ime_sticker_manage_packs_action">Spravovat balíčky</string>
-    <string name="ime_sticker_need_key_body">Nástroj pro nálepky vyžaduje klíč API od Klipy nebo GIPHY. Oba klíče jsou zdarma. Přidejte klíč v nastavení tohoto nástroje.</string>
-    <string name="ime_sticker_no_packs_empty">Zatím žádné balíčky nálepek. Vytvořte balíček v nastavení. Můžete také stisknout a podržet nálepku z Klipy nebo GIPHY a uložit ji sem.</string>
     <plurals name="ime_sticker_offer_count">
         <item quantity="one">%1$d nálepka</item>
         <item quantity="other">%1$d nálepek</item>

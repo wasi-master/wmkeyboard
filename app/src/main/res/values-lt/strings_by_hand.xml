@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Translations a person wrote or checked. tools/i18n/pull-play-translations.py
+     never writes these keys into strings.xml beside this file, so a Play pull
+     keeps them. A key here must not also be in that strings.xml: a resource
+     declared twice fails the build. -->
+<resources>
+    <string name="fonts_tool_gif_desc">Ieškokite GIF (KLIPY, GIPHY) ir siųskite juos iš klaviatūros</string>
+    <string name="import_stickers_empty_subtitle">Pridėkite lipdukų iš savo nuotraukų arba paspauskite ir palaikykite „KLIPY“ ar „GIPHY“ lipduką klaviatūroje</string>
+    <string name="layout_editor_composer_khipro">Khipro Classic (ক্ষিপ্র)</string>
+    <string name="layout_extend_edge_keys_info">Kai kurios eilutės yra trumpesnės už klaviatūrą, pavyzdžiui, QWERTY eilutė nuo A iki L. Kairiajame ir dešiniajame galuose yra tuščios vietos. Įjungus šį nustatymą, bakstelėjus toje vietoje įvedamas tos eilutės galo klavišas, todėl bakstelėjus į kairę nuo A įvedama A. Klavišai nekeičia dydžio ar padėties. Padidėja tik sritis, kurią galite paliesti.</string>
+    <string name="search_kw_translate_server">openai suderinamas savarankiškai priglobtas vietinis llm ai modelis ollama llama studio vllm localai pokalbių užbaigimai mozhi simplytranslate lingva translite libretranslate</string>
+    <string name="spell_checker_name">WM klaviatūra</string>
+    <string name="tooldetail_media_klipy_label">„KLIPY“ API raktas</string>
+</resources>

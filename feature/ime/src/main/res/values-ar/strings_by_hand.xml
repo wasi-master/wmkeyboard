@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Translations a person wrote or checked. tools/i18n/pull-play-translations.py
+     never writes these keys into strings.xml beside this file, so a Play pull
+     keeps them. A key here must not also be in that strings.xml: a resource
+     declared twice fails the build. -->
+<resources>
+    <string name="ime_gif_need_key_body">تحتاج أداة GIF إلى مفتاح API من KLIPY أو GIPHY. كلا المفتاحين مجانيان. أضف مفتاحاً في إعدادات هذه الأداة.</string>
+    <string name="ime_sticker_need_key_body">تحتاج أداة الملصقات إلى مفتاح API من KLIPY أو GIPHY. كلا المفتاحين مجانيان. أضف مفتاحاً في إعدادات هذه الأداة.</string>
+    <string name="ime_sticker_no_packs_empty">لا توجد حزم ملصقات بعد. قم بإنشاء حزمة في الإعدادات. يمكنك أيضاً الضغط مع الاستمرار على ملصق من KLIPY أو GIPHY لحفظه هنا.</string>
+</resources>

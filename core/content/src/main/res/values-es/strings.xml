@@ -207,7 +207,6 @@
         <item quantity="one">La aplicación eliminó %1$d desencadenante que el teclado no puede supervisar. Su fragmento permanece en la lista.</item>
         <item quantity="other">La aplicación eliminó %1$d desencadenantes que el teclado no puede supervisar. Sus fragmentos permanecen en la lista.</item>
     </plurals>
-    <string name="core_content_snippet_text_bad_header">Empieza con 222 pero no es una línea de activación 222 completa 222. Para empezar una línea de texto con 222, escribe \222 en su lugar</string>
     <string name="core_content_snippet_text_bad_pattern">El patrón no se puede utilizar: %1$s</string>
     <string name="core_content_snippet_text_bad_value">%1$s no puede ser %2$s</string>
     <string name="core_content_snippet_text_before_header">Texto antes de la primera línea activadora === ===. Comienza un bloque con uno, o empieza la línea con #</string>
@@ -220,7 +219,7 @@
     <string name="core_content_snippet_text_skipped_line">Se omitió el fragmento en la línea %1$d, que contiene un error</string>
     <string name="core_content_snippet_text_unknown_link">El @link nombra %1$s, y ningún fragmento aquí tiene ese activador</string>
     <string name="core_content_snippet_text_unknown_picture">El @picture nombra a %1$s, que ningún fragmento utiliza. Añade imágenes en el propio editor del fragmento</string>
-    <string name="core_content_snippet_text_unknown_setting">El teclado no conoce el ajuste %1$s. Para empezar el texto de un fragmento con @, escribe \@ en su lugar</string>
+    <string name="core_content_snippet_text_unknown_setting">El teclado no conoce el ajuste %1$s. Para empezar el texto de un fragmento con @, escribe \\@ en su lugar</string>
     <string name="core_content_snippet_var_app_info">El nombre de la aplicación en la que escribes</string>
     <string name="core_content_snippet_var_battery_info">La carga de la batería, por ejemplo, 85%</string>
     <string name="core_content_snippet_var_clip_info">La entrada del portapapeles más reciente</string>

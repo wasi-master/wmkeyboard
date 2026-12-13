@@ -769,7 +769,6 @@
     <string name="automation_export_log_none">अद्याप कोणतीही निर्यात नाही</string>
     <string name="automation_export_log_written">%2$s साठी %1$s लिहिले</string>
     <string name="automation_export_sender_unknown">ज्याने नाव दिले नाही असे ॲप</string>
-    <string name="automation_export_subtitle">사전, 설정 등을 선택한 폴더의 파일에 기록합니다. API 키나 클립보드는 절대 기록되지 않습니다.</string>
     <string name="automation_export_title">डेटा निर्यात करा</string>
     <string name="automation_feedback_subtitle">की साऊंड आणि व्हायब्रेशन सुरू किंवा बंद करा</string>
     <string name="automation_feedback_title">ध्वनी आणि हॅप्टिक्स</string>
@@ -845,7 +844,6 @@
     <string name="backup_auto_dest_mega_desc">तुमच्या MEGA मधील एक फोल्डर, या फोनवर एन्क्रिप्ट केलेले. तुमच्या ईमेल आणि पासवर्डसह साइन इन करा</string>
     <string name="backup_auto_dest_nearby">जवळील डिव्हाइस</string>
     <string name="backup_auto_dest_nearby_desc">WM कीबोर्ड असलेला संगणक, त्याच नेटवर्कवर KDE Connect द्वारे. तुम्ही ते पेअर करता तेव्हा तयार केले जाते</string>
-    <string name="backup_auto_dest_nfs_desc">네트워크의 NFS 내보내기에 있는 폴더입니다. 서버와 내보내기 경로가 필요합니다.</string>
     <string name="backup_auto_dest_onedrive">OneDrive</string>
     <string name="backup_auto_dest_onedrive_desc">तुमचे मायक्रोसॉफ्ट खाते, ॲप फोल्डरमध्ये</string>
     <string name="backup_auto_dest_pcloud_desc">तुमच्या pCloud मधील एक फोल्डर. तुमच्या ईमेल आणि पासवर्डसह साइन इन करा</string>
@@ -1002,7 +1000,7 @@
     <string name="backup_blacklist_language_label">यामध्ये ब्लॉक करा</string>
     <string name="backup_blacklist_language_word_subtitle">फक्त %1$s मध्ये</string>
     <string name="backup_blacklist_no_matches">\"%1$s\" शी जुळणारा कोणताही ब्लॉक केलेला शब्द नाही.</string>
-    <string name="backup_blacklist_pattern_backreference_error">\1 सारखे बॅकरेफरन्स अनुमती नाही.</string>
+    <string name="backup_blacklist_pattern_backreference_error">\\1 सारखे बॅकरेफरन्स अनुमती नाही.</string>
     <string name="backup_blacklist_pattern_body">केसकडे दुर्लक्ष करून, पॅटर्न जुळणारे प्रत्येक शब्द सुरुवातीपासून शेवटपर्यंत लपवतो. /lo+l/ हे lol आणि loooool लपवते पण lolly नाही.</string>
     <string name="backup_blacklist_pattern_empty_error">स्लॅशच्यामध्ये एक पॅटर्न लिहा.</string>
     <string name="backup_blacklist_pattern_everything_error">ही रचना प्रत्येक शब्द लपवेल.</string>
@@ -1080,7 +1078,6 @@
         <item quantity="other">%1$d फाइल्स जतन केल्या.</item>
     </plurals>
     <string name="backup_downloads_failed">पूर्ण करता आले नाही. पुरेशी मोकळी जागा असल्याची खात्री करा आणि पुन्हा प्रयत्न करा.</string>
-    <string name="backup_downloads_import_action">열기</string>
     <string name="backup_downloads_import_subtitle">येथे जतन केलेल्या झिपमधून. त्यानंतर कीबोर्ड रीस्टार्ट करा</string>
     <string name="backup_downloads_import_title">डाउनलोड केलेल्या फाइल्स पुनर्संचयित करा</string>
     <plurals name="backup_downloads_imported">
@@ -1522,7 +1519,7 @@
     <string name="backup_smb_encrypt_title">कनेक्शन एन्क्रिप्ट करा</string>
     <string name="backup_smb_host_hint">नाव किंवा आयपी पत्ता, उदाहरणार्थ 192.168.1.20</string>
     <string name="backup_smb_path_hint">शेअरमधील एक फोल्डर. शेअरच्या सुरुवातीला वापरण्यासाठी हे रिकामे सोडा. जर फोल्डर नसेल तर ॲप ते तयार करते.</string>
-    <string name="backup_smb_share_hint">केवळ शेअरचे नाव. \nasbackups साठी, backups टाइप करा.</string>
+    <string name="backup_smb_share_hint">केवळ शेअरचे नाव. \\\\nas\\backups साठी, backups टाइप करा.</string>
     <string name="backup_smb_share_label">शेअर</string>
     <string name="backup_sync_contents_title">काय सिंक होते</string>
     <plurals name="backup_sync_done_changes">
@@ -1729,7 +1726,7 @@
     <string name="clipboard_key_row_subtitle">क्लिपबोर्ड पॅनेलच्या तळाशी असलेल्या कीची एक ओळ</string>
     <string name="clipboard_key_row_title">ABC, स्पेस आणि एंटर कीज</string>
     <string name="clipboard_limits_group">मर्यादा</string>
-    <string name="clipboard_line_spacing_info">१००% वर क्लिपच्या ओळी फॉन्टला शक्य तितक्या जवळ असतात. त्यांना पसरवण्यासाठी हे वाढवा. डीफॉल्ट १३०% आहे.</string>
+    <string name="clipboard_line_spacing_info" formatted="false">१००% वर क्लिपच्या ओळी फॉन्टला शक्य तितक्या जवळ असतात. त्यांना पसरवण्यासाठी हे वाढवा. डीफॉल्ट १३०% आहे.</string>
     <string name="clipboard_line_spacing_subtitle">क्लिपच्या मजकुरातील ओळींमधील अंतर</string>
     <string name="clipboard_line_spacing_title">ओळींमधील अंतर</string>
     <string name="clipboard_line_spacing_value">%1$d%%</string>
@@ -1800,11 +1797,10 @@
     <string name="clipboard_rules_group">नियम</string>
     <string name="clipboard_screenshots_subtitle">तुमचे स्क्रीनशॉट्स क्लिपबोर्डमध्ये कॉपी केलेल्या मजकूर आणि प्रतिमांच्या शेजारी दाखवा</string>
     <string name="clipboard_screenshots_title">तुमचे स्क्रीनशॉट्स</string>
-    <string name="clipboard_search_notes_info">이 설정이 켜져 있으면 클립보드 검색 시 메모 내부도 검색하여 찾은 클립 위에 일치하는 단락을 나열합니다. 구절을 탭하여 입력하거나 길게 눌러 메모를 엽니다. 정규 표현식 스위치와 태그 필터는 메모에도 작동합니다. 예를 들어 \'견적\' 태그가 지정된 메모는 해당 태그가 있는 클립처럼 \'견적\' 태그 아래에 표시됩니다. 링크, 이미지, 파일, 고정됨, 고정 해제됨 및 중복 필터는 메모를 제외합니다. 잠긴 메모는 검색되지 않습니다. 이 설정은 기본적으로 켜져 있습니다.</string>
     <string name="clipboard_search_notes_subtitle">क्लिपच्या वर, शोधाशी जुळणाऱ्या तुमच्या नोट्समधील उतारे सूचीबद्ध करा</string>
     <string name="clipboard_search_notes_title">नोंदी (नोट्स) देखील शोधा</string>
-    <string name="clipboard_search_regex_info">ही सेटिंग चालू केल्यावर, तुम्ही क्लिपबोर्ड सर्चमध्ये जे टाईप करता ते साध्या मजकुराऐवजी रेग्युलर एक्सप्रेशन (regular expression) असते. ^https वेब ॲड्रेसने सुरू होणाऱ्या क्लिप्स शोधते, \d{6} सलग सहा अंक शोधते आणि invoice|receipt यापैकी कोणताही शब्द शोधते. अक्षरांच्या केसचा (लहान किंवा मोठी लिपी) फरक पडत नाही. जो पॅटर्न अजून पूर्ण झालेला नाही, जसे की उघडा ब्रॅकेट, तो पूर्ण होईपर्यंत साध्या मजकुराप्रमाणे शोधला जातो, जेणेकरून तुम्ही टाईप करत असताना यादी रिकामी होणार नाही. ही सेटिंग डीफॉल्टनुसार बंद असते.</string>
-    <string name="clipboard_search_regex_subtitle">शोध एका पॅटर्नप्रमाणे वाचा, जसे की ^https किंवा \d{6}</string>
+    <string name="clipboard_search_regex_info">ही सेटिंग चालू केल्यावर, तुम्ही क्लिपबोर्ड सर्चमध्ये जे टाईप करता ते साध्या मजकुराऐवजी रेग्युलर एक्सप्रेशन (regular expression) असते. ^https वेब ॲड्रेसने सुरू होणाऱ्या क्लिप्स शोधते, \\d{6} सलग सहा अंक शोधते आणि invoice|receipt यापैकी कोणताही शब्द शोधते. अक्षरांच्या केसचा (लहान किंवा मोठी लिपी) फरक पडत नाही. जो पॅटर्न अजून पूर्ण झालेला नाही, जसे की उघडा ब्रॅकेट, तो पूर्ण होईपर्यंत साध्या मजकुराप्रमाणे शोधला जातो, जेणेकरून तुम्ही टाईप करत असताना यादी रिकामी होणार नाही. ही सेटिंग डीफॉल्टनुसार बंद असते.</string>
+    <string name="clipboard_search_regex_subtitle">शोध एका पॅटर्नप्रमाणे वाचा, जसे की ^https किंवा \\d{6}</string>
     <string name="clipboard_search_regex_title">रेग्युलर एक्स्प्रेशन्स</string>
     <string name="clipboard_search_subtitle">क्लिपबोर्ड पॅनेलच्या वर सर्च बार दाखवा. तुम्ही टाईप करता तसे ते इतिहास फिल्टर करते</string>
     <string name="clipboard_search_title">शोध बार</string>
@@ -1862,7 +1858,6 @@
     <string name="clipboard_view_subtitle">दोन स्तंभांमध्ये कार्डे, किंवा प्रति ओळ एक क्लिप</string>
     <string name="clipboard_view_title">इतिहास लेआउट</string>
     <string name="clock_alarm_auto_snooze_default">सेटिंग्जप्रमाणे</string>
-    <string name="clock_alarm_auto_snooze_label">아무도 응답하지 않을 때 다시 알림</string>
     <string name="clock_alarm_sound_title">अलार्मचा आवाज</string>
     <string name="clock_alarms_group">अलार्म आणि टायमर</string>
     <string name="clock_alarms_info">हे प्रत्येक अलार्मला लागू होतात. अलार्म त्याच्या स्वतःच्या एडिटरमध्ये सेट केलेला स्वतःचा स्नूझ कालावधी आणि व्हायब्रेशन ठेवू शकतो.</string>
@@ -2066,7 +2061,7 @@
     <string name="community_publish_updates_hint">तुम्ही आधी प्रकाशित केलेल्या %1$s चा आयडी, त्याची नवीन आवृत्ती पाठवण्यासाठी</string>
     <string name="community_publish_updates_label">तुमच्या आधीच्या आवृत्तीची जागा घेते (पर्यायी)</string>
     <string name="copy_rules_add_action">नियम जोडा</string>
-    <string name="copy_rules_add_body">पॅटर्न हे एक रेग्युलर एक्सप्रेशन आहे आणि केसचा फरक पडत नाही. https?://(www\.)? प्रत्येक वेब ॲड्रेसचा पुढचा भाग काढून टाकते. रिप्लेसमेंट पॅटर्नच्या गटाचे नाव देऊ शकते, जसे की $1.</string>
+    <string name="copy_rules_add_body">पॅटर्न हे एक रेग्युलर एक्सप्रेशन आहे आणि केसचा फरक पडत नाही. https?://(www\\.)? प्रत्येक वेब ॲड्रेसचा पुढचा भाग काढून टाकते. रिप्लेसमेंट पॅटर्नच्या गटाचे नाव देऊ शकते, जसे की $1.</string>
     <string name="copy_rules_add_title">नियम जोडा</string>
     <string name="copy_rules_bad_pattern">हा पॅटर्न अजून रेग्युलर एक्सप्रेशन नाही</string>
     <string name="copy_rules_delete_desc">नियम %1$s हटवा</string>
@@ -2395,9 +2390,9 @@
         <item quantity="other">टेबलमधून %1$d स्निपेट्स आयात करायचे?</item>
     </plurals>
     <string name="expander_deleted_snackbar">%1$s हटवले</string>
-    <string name="expander_escape_backslash_label">बॅकस्लॅश \</string>
+    <string name="expander_escape_backslash_label">बॅकस्लॅश \\</string>
     <string name="expander_escape_backtick_label">बॅकटीक `</string>
-    <string name="expander_escape_info">त्वरीत विस्तारण्यासाठी सेट केलेला स्निपेट तुम्ही शेवटचे अक्षर टाईप करताच त्याच्या ट्रिगरची जागा घेतो. ट्रिगरच्या अगदी आधी हे अक्षर टाईप करा आणि ट्रिगर मजकूर म्हणून राहील. अक्षर स्वतः काढून टाकले जाते. डीफॉल्ट बॅकस्लॅश आहे, म्हणून \btw हे btw देते. जर तुम्ही शब्दांच्या समोर हे अक्षर वापरत असाल तर \'बंद\' (Off) निवडा.</string>
+    <string name="expander_escape_info">त्वरीत विस्तारण्यासाठी सेट केलेला स्निपेट तुम्ही शेवटचे अक्षर टाईप करताच त्याच्या ट्रिगरची जागा घेतो. ट्रिगरच्या अगदी आधी हे अक्षर टाईप करा आणि ट्रिगर मजकूर म्हणून राहील. अक्षर स्वतः काढून टाकले जाते. डीफॉल्ट बॅकस्लॅश आहे, म्हणून \\btw हे btw देते. जर तुम्ही शब्दांच्या समोर हे अक्षर वापरत असाल तर \'बंद\' (Off) निवडा.</string>
     <string name="expander_escape_off_label">बंद</string>
     <string name="expander_escape_subtitle">ट्रिगर मजकूर म्हणून ठेवण्यासाठी त्वरित विस्तारणाऱ्या ट्रिगरच्या समोर ते टाईप करा</string>
     <string name="expander_escape_title">एस्केप कॅरेक्टर</string>
@@ -2865,7 +2860,6 @@
     <string name="floating_button_pick_plugin_subtitle">हा प्लगइन कीबोर्डमध्ये उघडतो</string>
     <string name="floating_button_pick_same_subtitle">कीबोर्ड बंद असताना जे काम करते तेच करते</string>
     <string name="floating_button_pick_title">%1$s करते</string>
-    <string name="floating_button_pill_length_subtitle">선의 높이와 터치를 인식하는 영역의 높이</string>
     <string name="floating_button_pill_length_title">पिलची उंची</string>
     <string name="floating_button_pill_subtitle">गोल बटणाऐवजी स्क्रीनच्या बाजूला एक पातळ ओळ</string>
     <string name="floating_button_pill_thickness_subtitle">रेषा किती जाड काढली जाते</string>
@@ -2972,7 +2966,6 @@
     <string name="fonts_tool_floating_desc">कीबोर्डला एका पॅनेलमध्ये वेगळे करा जे तुम्ही हलवू शकता</string>
     <string name="fonts_tool_floating_title">फ्लोटिंग कीबोर्ड</string>
     <string name="fonts_tool_gallery_desc">कीबोर्डमधील तुमचे फोटो आणि व्हिडिओ: अल्बम, पिक्स, एक व्ह्यूअर आणि एडिटर, आणि एक सेंड बटण जे ॲपला फक्त एक प्रत देते</string>
-    <string name="fonts_tool_gif_desc">GIFs (Klipy, GIPHY) शोधा आणि कीबोर्डवरून पाठवा</string>
     <string name="fonts_tool_grammar_desc">तुम्ही लिहिलेल्या मजकुरातील व्याकरणाच्या समस्या तपासा. हार्पर हे ऑफलाइन करते</string>
     <string name="fonts_tool_grammar_title">व्याकरण तपासणी</string>
     <string name="fonts_tool_handwriting_desc">बोटाने किंवा S Pen ने हाताने शब्द लिहा. तुमचे डिव्हाइस ओळखण्याचे काम करते</string>
@@ -3686,11 +3679,9 @@
     <string name="import_heli_paste_action">पेस्ट करा</string>
     <string name="import_heli_title">HeliBoard कडून थीम</string>
     <string name="import_heli_unreadable_body">ॲप हे HeliBoard थीम म्हणून वाचू शकत नाही. HeliBoard किंवा LeanType मधील रंगांच्या स्क्रीनच्या वरच्या मेनूमधून मजकुराची संपूर्ण ओळ कॉपी करा.</string>
-    <string name="import_hub_backup_subtitle">이 앱이나 다른 키보드에서 한 번에 모두 가져오기</string>
     <string name="import_hub_backup_title">बॅकअप</string>
     <string name="import_hub_files_group">डाउनलोड केलेल्या फायली</string>
     <string name="import_hub_icons_subtitle">किज आणि टूल्ससाठी चिन्हे</string>
-    <string name="import_hub_icons_title">아이콘 팩</string>
     <string name="import_hub_languages_subtitle">त्यांच्या भाषेशी संबंधित</string>
     <string name="import_hub_languages_title">लेआउट्स आणि शब्द सूची</string>
     <string name="import_hub_plugins_subtitle_python">पायथन प्लगइन</string>
@@ -4023,7 +4014,6 @@
         <item quantity="one">ॲपने %2$d स्टिकरसह %1$s आयात केले.</item>
         <item quantity="other">ॲपने %2$d स्टिकर्ससह %1$s आयात केले.</item>
     </plurals>
-    <string name="import_stickers_empty_subtitle">तुमच्या फोटोंमधून स्टिकर्स जोडा, किंवा कीबोर्डमधील Klipy किंवा GIPHY स्टिकरवर दाबून धरा</string>
     <string name="import_stickers_empty_title">या पॅकमध्ये कोणतेही स्टिकर नाही</string>
     <string name="import_stickers_move_selected">निवडलेले स्टिकर्स दुसऱ्या पॅक,मध्ये हलवा</string>
     <plurals name="import_stickers_move_title">
@@ -4493,7 +4483,6 @@
     <string name="keypress_popup_window_band_subtitle">त्याच्या बुडबुड्यांसाठी वरच्या ओळीच्या वर एक स्पष्ट पट्टा ठेवा</string>
     <string name="keypress_popup_window_band_title">कीबोर्डच्या वरील जागा</string>
     <string name="keypress_preview_radius_follow">पॉपअप्स प्रमाणेच</string>
-    <string name="keypress_preview_radius_info">केलरे केलरे केलरे.</string>
     <string name="keypress_preview_radius_subtitle">इतर पॉपअप व्यतिरिक्त, वर्ण बबल किती गोल आहे</string>
     <string name="keypress_preview_radius_title">पूर्वावलोकन बुडबुडा कोपरा त्रिज्या</string>
     <string name="keypress_preview_width_info">×1.00 वर बबल नेहमीइतकाच रुंद असतो: जेव्हा तो की झाकतो तेव्हा की पेक्षा थोडा रुंद असतो आणि जेव्हा तो तरंगतो तेव्हा पात्रासाठी पुरσa रुंद असतो. मोठे मूल्य की च्या प्रमाणात ते रुंद करते. लहान मूल्य ते अरुंद करते आणि वर्णावरील प्रत्येक बाजूची जागा काढून टाकते.</string>
@@ -4533,7 +4522,7 @@
     <string name="keypress_top_row_holds_none_desc">अंक नाहीत, त्यामुळे की त्यांच्या ॲक्सेंटसह उघडतात</string>
     <string name="keypress_top_row_holds_subtitle">q ते p वर होल्ड केल्यावर काय टाइप होते</string>
     <string name="keypress_top_row_holds_symbols">चिन्हे</string>
-    <string name="keypress_top_row_holds_symbols_desc">अंकांच्या जागी ! @ # $ % ^ &amp; * ( )</string>
+    <string name="keypress_top_row_holds_symbols_desc" formatted="false">अंकांच्या जागी ! @ # $ % ^ &amp; * ( )</string>
     <string name="keypress_top_row_holds_title">वरची ओळ दाबा आणि धरून ठेवा</string>
     <string name="keypress_value_dp">%1$d dp</string>
     <string name="keypress_value_ms">%1$d मिसे</string>
@@ -4704,7 +4693,7 @@
     <string name="langemoji_emoji_insert_replace_desc">बर्थडे टाईप करा, 🎂 दाबा आणि फक्त 🎂 राहील</string>
     <string name="langemoji_emoji_insert_replace_label">शब्द बदला</string>
     <string name="langemoji_emoji_kaomoji_info">हे इमोजी पॅनेलच्या टॅबच्या शेवटी एक काओमोजी टॅब आणि एक इमोटिकॉन्स टॅब जोडते. काओमोजी हे जपानी शैलीतील चेहरे आहेत, जसे की (╯°□°）╯︵ ┻━┻. इमोटिकॉन्स हे पाश्चात्य ASCII आहेत, जसे की :-D आणि &lt;3. दोन्ही टॅब त्यांना मूडनुसार गटबद्ध करतात. जर तुम्ही एक दाबले, तर कीबोर्ड ते साध्या मजकुराप्रमाणे टाइप करतो. ते तुमच्या इमोजी इतिहासात जात नाही.</string>
-    <string name="langemoji_emoji_kaomoji_subtitle">दोन अतिरिक्त टॅब: ¯\_(ツ)_/¯ आणि :-)</string>
+    <string name="langemoji_emoji_kaomoji_subtitle">दोन अतिरिक्त टॅब: ¯\\_(ツ)_/¯ आणि :-)</string>
     <string name="langemoji_emoji_kaomoji_title">काओमोजी आणि इमोटिकॉन्स</string>
     <string name="langemoji_emoji_keywords_subtitle">दुसऱ्या भाषेत इमोजी शोधण्यासाठी कीवर्ड डाउनलोड किंवा आयात करा</string>
     <string name="langemoji_emoji_keywords_title">इमोजी कीवर्ड्स</string>
@@ -4988,7 +4977,6 @@
     <string name="languages_cjk_flex_import_title">FlorisBoard वरून आयात करा</string>
     <string name="languages_cjk_flex_import_unreadable">ॲप ती फाईल फ्लोरिसबोर्ड लँग्वेज पॅक म्हणून वाचू शकत नाही.</string>
     <string name="languages_cjk_flex_import_unusable">या पॅकमध्ये %1$s आहे. हा कीबोर्ड कॅंगजी आणि स्ट्रोक टाईप करतो, त्यामुळे यात वापरण्यासारखे काहीही नाही.</string>
-    <string name="languages_cjk_flick_only_info">केलरे केलरे केलरे.</string>
     <string name="languages_cjk_flick_only_subtitle">फ्लिक पॅडवर, एखादी कि पुन्हा टॅप केल्यास पुढील कानावर जाण्याऐवजी ती पुन्हा टाईप होते</string>
     <string name="languages_cjk_flick_only_title">फक्त फ्लिक करा</string>
     <string name="languages_cjk_full_width_space_info">जपानी आणि चिनी मजकूर आयडिओग्राफिक स्पेस (U+3000) ने स्पेस केला जातो, जो एका अक्षराएवढा रुंद असतो. हे चालू केल्यावर, स्पेस बार इतर भाषांमधील शब्दांमधील अरुंद स्पेसऐवजी हे टाइप करतो. तुम्ही रीडिंग टाइप करत असताना स्पेस दाबल्यास नेहमीप्रमाणे उमेदवार निवडला जातो आणि काहीही रूपांतरित होण्यासाठी प्रलंबित नसताना दाबल्यास स्पेस टाइप होतो.</string>
@@ -5062,7 +5050,6 @@
     <string name="languages_context_model_downloaded_variant">वाक्य-जागरूक अंदाज, %1$s मॉडेल, %2$s</string>
     <string name="languages_context_model_failed">डाउनलोड अयशस्वी झाले. पुन्हा प्रयत्न करा.</string>
     <string name="languages_context_model_imported">वाक्याची जाणीव ठेवणारे अंदाज, तुमचे स्वतःचे मॉडेल, %1$s</string>
-    <string name="languages_context_model_offline">이 전화기에 없습니다. 이 빌드에는 인터넷이 연결되어 있지 않습니다. 언어 팩 행 목록에서 파일을 가져오고 거기서 가져오기를 수행하세요.</string>
     <string name="languages_context_model_switch">%1$s मॉडेलवर स्विच करा (%2$s)</string>
     <string name="languages_context_model_title">संदर्भ मॉडेल</string>
     <string name="languages_context_model_variant_large">मोठे</string>
@@ -5139,7 +5126,6 @@
     <string name="languages_hunspell_not_in_build_subtitle">ॲपच्या या बिल्डमध्ये हनस्पेल (Hunspell) लायब्ररी नाही. सूचना केवळ शब्दसूचीवरून येतात.</string>
     <string name="languages_hunspell_subtitle">तुमच्या हनस्पेल (Hunspell) शब्दकोशाद्वारे स्वीकारले जाणारे शब्द, ज्यामध्ये संयुक्त शब्दांचाही समावेश आहे, ते कधीही ऑटोकरेक्ट केले जात नाहीत आणि त्यांचे स्पेलिंग सूचनांमध्ये समाविष्ट केले जाते.</string>
     <string name="languages_hunspell_title">Hunspell स्पेल चेकिंग</string>
-    <string name="languages_hunspell_tr_download_info">튀르키예어 맞춤법 규칙을 다운로드합니다. 어떤 단어 목록으로도 담을 수 없는 접미사가 있는 단어도 처리할 수 있습니다. 다운로드 후 오프라인에서 작동합니다.</string>
     <string name="languages_hunspell_tr_library_missing">वरील नियमांसाठी याची गरज आहे.</string>
     <string name="languages_hunspell_tr_library_ready">या फोनवर. तुर्की भाषा डाउनलोड झाल्यानंतर वरील नियमांनुसार तपासली जाईल.</string>
     <string name="languages_hunspell_tr_library_title">स्पेलिंग लायब्ररी</string>
@@ -5655,7 +5641,7 @@
     <string name="layout_editor_action_switch_ime_title">विशिष्ट कीबोर्डवर स्विच करा</string>
     <string name="layout_editor_action_switch_layout_detail">तुम्ही चालू केलेल्या पुढील लेआउटवर बदलते</string>
     <string name="layout_editor_action_switch_layout_title">लेआउट स्विच करा</string>
-    <string name="layout_editor_action_symbols_detail">\?123 आणि =\&lt; पेजेस दरम्यान बदल</string>
+    <string name="layout_editor_action_symbols_detail">\?123 आणि =\\&lt; पेजेस दरम्यान बदल</string>
     <string name="layout_editor_action_symbols_title">चिन्हांचे पान</string>
     <string name="layout_editor_action_tab_detail">एक रिअल टॅब (Tab) की प्रेस पाठवते</string>
     <string name="layout_editor_action_tab_title">टॅब</string>
@@ -6148,7 +6134,6 @@
     <string name="layout_editor_width_increase_desc">की अधिक रुंद करा</string>
     <string name="layout_editor_width_percent_label">ओळीचा वाटा</string>
     <string name="layout_editor_your_layouts_title">तुमचे लेआउट्स</string>
-    <string name="layout_extend_edge_keys_info">काही ओळी कीबोर्डपेक्षा लहान असतात, उदाहरणार्थ QWERTY मधील A ते L ओळ. त्यांच्या डाव्या आणि उजव्या टोकाला रिकामी जागा असते. हे सेटिंग सुरू असल्यास, त्या जागेवर टॅप केल्यास ओळीच्या टोकाची की टाईप होते, त्यामुळे A च्या डावीकडे टॅप केल्यास A टाईप होतो. कीजचा आकार किंवा जागा बदलत नाही. फक्त टॅप करता येण्याजोगा भाग मोठा होतो. हे सेटिंग डीफॉल्टनुसार सुरू असते.</string>
     <string name="layout_extend_edge_keys_subtitle">लहान ओळीच्या शेवटी रिकाम्या जागेत टॅप केल्यास जवळची की टाईप होते</string>
     <string name="layout_extend_edge_keys_title">एज कीज रिकाम्या जागेत वाढवा</string>
     <string name="layout_floating_handle_bottom_label">कीजच्या खाली</string>
@@ -6238,10 +6223,10 @@
     <string name="layout_number_row_in_symbols_subtitle">\?123 चिन्हांच्या लेयरवरही अंकांची ओळ ठेवा</string>
     <string name="layout_number_row_in_symbols_title">चिन्हांमध्ये अंकांची ओळ</string>
     <string name="layout_number_row_info">कीबोर्ड अक्षरांच्या कीजच्या वर 1 ते 0 अंकांची ओळ जोडतो, जेणेकरून तुम्हाला अंकांसाठी की दाबून धरण्याची गरज पडत नाही. हे चालू असताना वरच्या अक्षरांच्या ओळीवर दाबून धरलेले अंक उपलब्ध नसतात. कीबोर्ड एक ओळ उंच होतो.</string>
-    <string name="layout_number_row_on_keypad_info">नंबर, फोन, तारीख किंवा वेळेच्या फील्डमध्ये कीपॅड येतो, ज्यामध्ये आधीच अंक असतात, त्यामुळे नंबर रोमध्ये चिन्हे असतात: फोन फील्डवर + * # , ; ( ) - / . आणि इतरांवर + - * / = ( ) % : . हे डीफॉल्ट आहे. हे बंद केल्यास कीपॅड एक ओळ लहान होईल. अक्षरांवरील अंकांच्या ओळीवर याचा परिणाम होत नाही.</string>
+    <string name="layout_number_row_on_keypad_info" formatted="false">नंबर, फोन, तारीख किंवा वेळेच्या फील्डमध्ये कीपॅड येतो, ज्यामध्ये आधीच अंक असतात, त्यामुळे नंबर रोमध्ये चिन्हे असतात: फोन फील्डवर + * # , ; ( ) - / . आणि इतरांवर + - * / = ( ) % : . हे डीफॉल्ट आहे. हे बंद केल्यास कीपॅड एक ओळ लहान होईल. अक्षरांवरील अंकांच्या ओळीवर याचा परिणाम होत नाही.</string>
     <string name="layout_number_row_on_keypad_subtitle">नंबर आणि फोन फील्डमध्ये कीपॅडच्या वरची ओळ ठेवा</string>
     <string name="layout_number_row_on_keypad_title">नंबर पॅडवर चिन्हांची ओळ</string>
-    <string name="layout_number_row_shift_symbols_info">जेव्हा तुम्ही अक्षर लेआउटवर शिफ्ट धरून ठेवता, तेव्हा नंबर रो अंकांऐवजी चिन्हांच्या लेयरची पूर्ण ओळ (= \ &lt; &gt; [ ] { } | ~) दर्शवते. तुम्ही एका शिफ्टसह त्या चिन्हांपर्यंत पोहोचता आणि तुम्ही चिन्हांच्या लेयरवर बदलत नाही. दुसऱ्या चिन्हांच्या लेयरवर, नंबर रो आधीच अधिक बाण आणि तुलना चिन्हे दर्शवते.</string>
+    <string name="layout_number_row_shift_symbols_info">जेव्हा तुम्ही अक्षर लेआउटवर शिफ्ट धरून ठेवता, तेव्हा नंबर रो अंकांऐवजी चिन्हांच्या लेयरची पूर्ण ओळ (= \\ &lt; &gt; [ ] { } | ~) दर्शवते. तुम्ही एका शिफ्टसह त्या चिन्हांपर्यंत पोहोचता आणि तुम्ही चिन्हांच्या लेयरवर बदलत नाही. दुसऱ्या चिन्हांच्या लेयरवर, नंबर रो आधीच अधिक बाण आणि तुलना चिन्हे दर्शवते.</string>
     <string name="layout_number_row_shift_symbols_subtitle">अंकांच्या ओळीला चिन्हांमध्ये बदलण्यासाठी शिफ्ट दाबून धरा</string>
     <string name="layout_number_row_shift_symbols_title">शिफ्टवर चिन्हे</string>
     <string name="layout_number_row_subtitle">अक्षरांच्या वर अंकांची ओळ दाखवा</string>
@@ -6464,7 +6449,7 @@
     <string name="lookup_settings_recordings_title">रेकॉर्ड केलेले उच्चार</string>
     <string name="lookup_settings_selection_subtitle">निवडलेल्या मजकुरासाठी इतर ॲप्सच्या मेनूमध्ये शोधा</string>
     <string name="lookup_settings_selection_title">निवड मेनूमध्ये शोधा</string>
-    <string name="lookup_settings_site_custom_hint">शब्द जाणाऱ्या %s सह त्याचा पत्ता, जसे की https://example.com/search?q=%s. \'यात उघडा\' मेनूमध्ये त्याच्या नावाशी दर्शविला जातो.</string>
+    <string name="lookup_settings_site_custom_hint" formatted="false">शब्द जाणाऱ्या %s सह त्याचा पत्ता, जसे की https://example.com/search?q=%s. \'यात उघडा\' मेनूमध्ये त्याच्या नावाशी दर्शविला जातो.</string>
     <string name="lookup_settings_site_custom_title">तुमची स्वतःची वेबसाइट</string>
     <string name="lookup_settings_site_subtitle">शब्दकोशाच्या \'यात उघडा\' मेनूमध्ये %1$s ऑफर करा</string>
     <string name="lookup_settings_style_title">टॅप केलेल्या शब्दासाठी कार्ड</string>
@@ -6642,7 +6627,6 @@
     <string name="modes_exclude_app_title">या अॅप्समध्ये नाही</string>
     <string name="modes_field_empty_off">रिकामे नाही</string>
     <string name="modes_field_empty_on">रिकामे</string>
-    <string name="modes_field_empty_title">필드의 텍스트</string>
     <string name="modes_field_hints_body">फील्डच्या राखाडी प्लेसहोल्डर मजकुरात या शब्दांपैकी एक शब्द असणे आवश्यक आहे. ॲप्स हा मजकूर त्यांच्या स्वतःच्या भाषेत लिहितात, त्यामुळे तुम्ही एका भाषेत जोडलेली सूचना दुसऱ्या भाषेत जुळत नाही.</string>
     <string name="modes_field_hints_title">फील्ड हिंट्स</string>
     <string name="modes_field_languages_subtitle">फक्त अशा क्षेत्रात ज्यासाठी ja किंवा de सारख्या भाषा को पैकी एकाची आवश्यकता असते</string>
@@ -6654,7 +6638,6 @@
     <string name="modes_glide_title">ग्लाइड टायपिंग</string>
     <string name="modes_group_browser">कोणताही ब्राउझर</string>
     <string name="modes_group_mail">कोणतेही मेल ॲप</string>
-    <string name="modes_group_messenger">모든 메신저 또는 소셜 앱</string>
     <string name="modes_group_subtitle">यादीतील ॲपसारखे मोजले जाते, नंतर इन्स्टॉल केलेले ॲप्स समाविष्ट आहेत</string>
     <string name="modes_group_terminal">कोणताही टर्मिनल</string>
     <string name="modes_group_title">मोड्स</string>
@@ -6743,7 +6726,6 @@
     <string name="modes_symbol_set_order_body">रो क्रमाने पहिल्या सेटवर उघडते.</string>
     <string name="modes_symbol_sets_subtitle">जेव्हा हा मोड सक्रिय असतो तेव्हा चिन्हांची ओळ फक्त या मोडचे संच दाखवते</string>
     <string name="modes_symbol_sets_title">कस्टम सिम्बॉल सेट्स</string>
-    <string name="modes_text_starts_subtitle">필드가 /, $ 또는 &gt;와 같은 문자로 시작하는 동안에만</string>
     <string name="modes_text_starts_title">मजकूर याद्वारे सुरू होतो</string>
     <string name="modes_theme_inherit_subtitle">सेट केलेली थीम इनहेरिट करा</string>
     <string name="modes_theme_override_body">हा मोड सक्रिय असताना, कीबोर्ड ही थीम वापरतो. हे तुम्ही इतरत्र सेट केलेल्या थीमची जागा घेते आणि मोड सुरू असेपर्यंत स्वयंचलित लाइट आणि डार्क जोडीचीही जागा घेते. हा मोड तुमची स्वतःची निवड बदलत नाही. मोड संपल्यावर तुमची थीम परत येते.</string>
@@ -8723,9 +8705,7 @@
     <string name="rows_mode_field_phone_label">फोन</string>
     <string name="rows_mode_field_phone_lowercase_label">फोन</string>
     <string name="rows_mode_field_search_key_label">शोध की</string>
-    <string name="rows_mode_field_search_key_lowercase_label">검색 키</string>
     <string name="rows_mode_field_send_key_label">की पाठवा</string>
-    <string name="rows_mode_field_send_key_lowercase_label">보내기 키</string>
     <string name="rows_mode_field_single_line_label">सिंगल-लाइन मजकूर</string>
     <string name="rows_mode_field_single_line_lowercase_label">सिंगल-लाइन मजकूर</string>
     <string name="rows_mode_field_text_label">मजकूर</string>
@@ -9099,7 +9079,6 @@
     <string name="search_kw_translate_models">ऑफलाइन भाषांतर मॉडेल डाउनलोड हटवा स्टोरेज ml kit google</string>
     <string name="search_kw_translate_nllb">ऑफलाइन भाषांतर मॉडेल डाउनलोड डिलीट स्टोरेज nllb मेटा फेसबुक ctranslate2 200 भाषा स्वाहिली अम्हारिक योरूबा गैर-व्यावसायिक</string>
     <string name="search_kw_translate_only_downloaded">ऑफलाइन मॉडेल पिकर मेनू शॉर्ट फिल्टर लपवा</string>
-    <string name="search_kw_translate_server">openai सुसंगत सेल्फहोस्टेड होस्ट केलेले लोकल llm ai मॉडेल ollama llama studio vllm localai चॅट पूर्ण करणे</string>
     <string name="search_kw_typing">स्पेल चेक, ऑटो-कम्प्लीट, प्रेडिक्टिव टेक्स्ट, ग्लाइड, स्वाइप टायपिंग, जेश्चर, कॉन्टॅक्ट्स, अनडू</string>
     <string name="search_kw_typing_auto_capitalize">ऑटो-कॅप्स ऑटो-कॅपिटलाईज ऑटो-कॅपिटलाईझेशन</string>
     <string name="search_kw_typing_auto_close_brackets">ऑटोक्लोज पेअर कंस ब्रेसेस कंस जुळणी पूर्ण करा</string>
@@ -9694,7 +9673,6 @@
     <string name="speech_voices_missing_languages">%1$s साठी कोणताही ऑफलाइन आवाज नाही. फोनचा स्वतःचा आवाज ते वाचतो.</string>
     <string name="speech_voices_not_in_build">या बिल्डमध्ये ONNX रनटाइम नाही, त्यामुळे ऑफलाइन आवाज उपलब्ध नाहीत. फोनचा स्वतःचा आवाज मोठ्याने वाचतो.</string>
     <string name="speech_voices_offline_build_info">ही ऑफलाइन आवृत्ती आवाज डाउनलोड करू शकत नाही. त्याऐवजी रीड बॅक फोनच्या टेक्स्ट-टू-स्पीच आवाजाचा वापर करतो.</string>
-    <string name="spell_checker_name">WM कीबोर्ड (हार्पर)</string>
     <string name="spell_module_title">Hunspell स्पेल चेकर</string>
     <string name="st_sign_in_no_client">या बिल्डमध्ये स्मार्टथिंग्स साइन-इन नाही; त्याऐवजी वैयक्तिक ॲक्सेस टोकन पेस्ट करा.</string>
     <string name="st_sign_in_subtitle">तुमचा ब्राउझर सॅमसंगचे लॉगिन उघडतो. स्मार्टथिंग्स कीबोर्डला एक की देते जी सुमारे एक महिना न वापरल्यास स्वतःहून नूतनीकरण होते.</string>
@@ -10628,7 +10606,6 @@
     <string name="theme_color_opacity_label">अपारदर्शकता</string>
     <string name="theme_color_palette_neutral">तटस्थ</string>
     <string name="theme_color_palette_neutral_variant">तटस्थ प्रकार</string>
-    <string name="theme_color_palette_primary">기본</string>
     <string name="theme_color_palette_secondary">दुय्यम</string>
     <string name="theme_color_palette_tab">रंगसंगती</string>
     <string name="theme_color_palette_tertiary">तृतीयक</string>
@@ -13044,7 +13021,6 @@
     <string name="typing_auto_capitalize_subtitle">प्रत्येक वाक्याच्या सुरुवातीला मोठे अक्षर ठेवा</string>
     <string name="typing_auto_capitalize_title">स्वयंचलित कॅपिटल अक्षरे</string>
     <string name="typing_auto_capitalize_words_info">प्रत्येक रिकाम्या जागेनंतर शिफ्ट आपोआप चालू होतो, त्यामुळे \"new york city\" हे \"New York City\" असे दिसते. शब्द लहान अक्षरांमध्ये टाईप करण्यासाठी त्यापूर्वी शिफ्ट दाबा. हे फक्त मोठ्या अक्षरांची मागणी करणाऱ्या फील्डमध्ये कार्य करते, त्यामुळे ईमेल पत्ते, वेब पत्ते आणि पासवर्ड त्यांची लहान अक्षरे कायम ठेवतात.</string>
-    <string name="typing_auto_capitalize_words_subtitle">문장의 첫 글자뿐만 아니라 각 단어의 첫 글자도 대문자로 표시</string>
     <string name="typing_auto_capitalize_words_title">प्रत्येक शब्द कॅपिटल करा</string>
     <string name="typing_auto_close_brackets_info">हे सेटिंग डीफॉल्टनुसार बंद असते. ते चालू असताना, ओपनिंग ब्रॅकेट दाबल्यास कर्सरच्या मागे क्लोजिंग ब्रॅकेट टाइप होते आणि कर्सर दोघांच्या मध्ये राहतो, त्यामुळे तुम्ही थेट जोडीच्या आत टाइप करता: ( दाबा आणि तुम्हाला () मिळेल, जे त्यात जाणार आहे त्यासाठी तयार. क्लोजिंग ब्रॅकेट आधीच पुढचे अक्षर असताना ते दाबल्यास दुसरे टाइप करण्याऐवजी ते ओलांडले जाते आणि रिकाम्या जोडीवर एक बॅकस्पेस दोन्ही भाग काढून टाकतो. CJK ब्रॅकेट समाविष्ट आहेत, आणि फुलविड्थ ब्रॅकेट देखील आहेत. कोट्स नाहीत: \"don\'t\" मधील ॲपोस्ट्रोफी ती की शेअर करते आणि ते बंद करणे चुकीचे असण्याची शक्यता जास्त असते. &lt; देखील नाही, जे कोडच्या बाहेर लेस-दॅन चिन्ह आहे. पासवर्ड, वेब पत्ते आणि नंबर पॅड तसेच सोडले जातात.</string>
     <string name="typing_auto_close_brackets_subtitle">( [ { दाबा आणि कीबोर्ड बंद होणारा अर्धा भाग टाइप करेल, ज्यामध्ये कर्सर त्यांच्या दरम्यान असेल</string>
@@ -13221,7 +13197,7 @@
     <string name="typing_flick_popup_info">जेव्हा तुम्ही फ्लिक दिशा असलेली की दाबून धरता, तेव्हा की वर एक पॉपअप मध्यवर्ती अक्षर आणि त्याची सर्व फ्लिक अक्षरे ३×३ ग्रिडमध्ये दाखवते. तुमचे बोट ज्या दिशेला जात आहे ती उजळलेली असते, जेणेकरून तुम्ही उचलण्यापूर्वी तपासू शकता. जर की आधीच त्यांचे फ्लिक आर्म्स दाखवत असतील आणि तुम्हाला त्यांच्या आजूबाजूच्या की कव्हर करणारा पॉपअप नको असेल तर हे बंद करा. डीफॉल्टनुसार चालू.</string>
     <string name="typing_flick_popup_subtitle">फ्लिक की दाबून धरल्यास तिची अक्षरे क्रॉसमध्ये दिसतात, ज्यावर तुमचे बोट आहे ते उजळलेले असते</string>
     <string name="typing_flick_popup_title">फ्लिक पॉपअप</string>
-    <string name="typing_flick_reach_info">ग्लाइड टायपिंग सुरू असताना, फ्लिक अक्षरे असलेल्या की वरून सुरू होणारा स्वाइप, तुमच्या बोटाने स्पर्श केलेल्या ठिकाणापासून की च्या कर्णाच्या तुलनेत इतक्या अंतरापर्यंत जाईपर्यंत फ्लिकच राहतो. त्यापुढे, स्वाइप एक ग्लाइड केलेला शब्द बनतो. जो स्वाइप वळतो किंवा ज्या दिशेला कोणतेही फ्लिक अक्षर निर्देशित करत नाही अशा दिशेला दुसऱ्या की पर्यंत पोहोचतो, तो लवकर शब्द बनतो. जर त्या कीजवरून लांब ग्लाइड्स उशिरा सुरू होत असतील तर रीच कमी करा; जर लांब फ्लिक शब्दांत बदलत असेल तर ते वाढवा. डीफॉल्ट १४१% आहे.</string>
+    <string name="typing_flick_reach_info" formatted="false">ग्लाइड टायपिंग सुरू असताना, फ्लिक अक्षरे असलेल्या की वरून सुरू होणारा स्वाइप, तुमच्या बोटाने स्पर्श केलेल्या ठिकाणापासून की च्या कर्णाच्या तुलनेत इतक्या अंतरापर्यंत जाईपर्यंत फ्लिकच राहतो. त्यापुढे, स्वाइप एक ग्लाइड केलेला शब्द बनतो. जो स्वाइप वळतो किंवा ज्या दिशेला कोणतेही फ्लिक अक्षर निर्देशित करत नाही अशा दिशेला दुसऱ्या की पर्यंत पोहोचतो, तो लवकर शब्द बनतो. जर त्या कीजवरून लांब ग्लाइड्स उशिरा सुरू होत असतील तर रीच कमी करा; जर लांब फ्लिक शब्दांत बदलत असेल तर ते वाढवा. डीफॉल्ट १४१% आहे.</string>
     <string name="typing_flick_reach_subtitle">फ्लिक की पासून स्वाइप किती दूर जाऊ शकतो आणि तरीही तो फ्लिक राहू शकतो, ग्लाइड टायपिंग ते घेण्यापूर्वी</string>
     <string name="typing_flick_reach_title">फ्लिक रीच</string>
     <string name="typing_forward_delete_swipe_subtitle">पुढील मजकूर पुसण्यासाठी फॉरवर्ड डिलीट की वर उजवीकडे स्वाइप करा</string>
@@ -13473,7 +13449,6 @@
     <string name="typing_group_writing_subtitle">कॅपिटल्स, दुहेरी स्पेस, ब्रॅकेट्स, याद्या</string>
     <string name="typing_group_writing_title">कॅपिटल, विरामचिन्हे आणि स्पेसिंग</string>
     <string name="typing_habit_count_label">पाहिले गेलेले वेळा</string>
-    <string name="typing_habit_delete_desc">실수를 잊으세요: %1$s</string>
     <string name="typing_habit_edit">स्लिप संपादित करा</string>
     <string name="typing_habit_missed_space">सोडलेली एक जागा</string>
     <string name="typing_habit_missing">%1$s वगळले</string>
@@ -13575,7 +13550,7 @@
     <string name="typing_key_swipe_preset_punctuation_desc">पूर्ण विराम की वर: डावीकडे स्वल्पविराम, वर प्रश्नचिन्ह, उजवीकडे उद्गार चिन्ह</string>
     <string name="typing_key_swipe_preset_subtitle">एकाच वेळी अंक, चिन्हे किंवा संपादन शॉर्टकट</string>
     <string name="typing_key_swipe_preset_symbols">चिन्हे</string>
-    <string name="typing_key_swipe_preset_symbols_desc">! @ # $ % ^ &amp; * ( ) वरच्या ओळीवर वर आणि डावीकडे</string>
+    <string name="typing_key_swipe_preset_symbols_desc" formatted="false">! @ # $ % ^ &amp; * ( ) वरच्या ओळीवर वर आणि डावीकडे</string>
     <string name="typing_key_swipe_preset_title">एक प्रीसेट जोडा</string>
     <string name="typing_key_swipe_row_title">%1$s की</string>
     <string name="typing_key_swipes_info">कीच्या सभोवतालच्या आठ दिशांपैकी कोणत्याही एका दिशेला अक्षर किंवा कृती ठेवा आणि की वरून त्या दिशेला एक छोटा स्वाइप केल्यास ते टाइप होते किंवा कार्यान्वित होते. स्वाइप की शी संबंधित असतात, लेआउटशी नाही, त्यामुळे तुम्ही Q च्या वर आणि उजवीकडे ठेवलेला 1 QWERTY, AZERTY आणि Q असलेल्या इतर सर्व लेआउटवर तिथेच असतो. जिथे लेआउटमध्ये आधीच त्या दिशेला स्वाइप आहे, तिथे लेआउटचा स्वतःचा स्वाइप राहतो. प्रत्येक की तिचे स्वाइप तिच्या चेहऱ्यावर लहान स्वरूपात काढते आणि ग्लाइड टायपिंग अजूनही काम करते: वळणारा किंवा दुसऱ्या अक्षरात जाणारा स्वाइप शब्द ग्लाइड करतो. स्वाइप असलेली की तिच्या हिंटसाठी खाली स्वाइप आणि निवडण्यासाठी स्लाइड करणे सोडून देते. फक्त अक्षरांच्या पेजवरच ते मिळतात.</string>
@@ -13653,12 +13628,12 @@
     <string name="typing_letter_swipe_select_key_label">की वर स्लाइड करा</string>
     <string name="typing_letter_swipe_type_words_desc">कीजवर स्वाइप केल्याने एक शब्द तयार होतो</string>
     <string name="typing_letter_swipe_type_words_label">शब्द टाईप करा</string>
-    <string name="typing_lm_strength_info">जेव्हा तुम्ही एखादा शब्द टाईप करता, तेव्हा संदर्भ मॉडेल आतापर्यंतचे वाक्य वाचते आणि त्यास अनुरूप असलेले शब्द सुचवते, जसे की \"want to\" नंतर \"by\" ची जागा \"buy\" घेते. हे ठरवते की ते एखाद्या शब्दाचे वजन किती वाढवू किंवा कमी करू शकते. हजारो टाईप केलेल्या वाक्यांवर मोजलेले 100% हे डीफॉल्ट आहे. कमी मूल्य की आणि शब्दकोषांवर अधिक विश्वास ठेवते, आणि 0% मॉडेलला रँकिंगमधून दूर ठेवते तरीही तेपुढील शब्दाचा अंदाज लावते. उच्च मूल्य मॉडेलला की ने नेमके काय स्पेल केले होते यावर अधिक वेळा वरचढ ठरू देते, ज्यामुळे चुकीच्या टाईपिंगमध्ये मदत होऊ शकते आणि तुम्ही अभिप्रेत नसलेला शब्द देखील निवडला जाऊ शकतो.</string>
+    <string name="typing_lm_strength_info" formatted="false">जेव्हा तुम्ही एखादा शब्द टाईप करता, तेव्हा संदर्भ मॉडेल आतापर्यंतचे वाक्य वाचते आणि त्यास अनुरूप असलेले शब्द सुचवते, जसे की \"want to\" नंतर \"by\" ची जागा \"buy\" घेते. हे ठरवते की ते एखाद्या शब्दाचे वजन किती वाढवू किंवा कमी करू शकते. हजारो टाईप केलेल्या वाक्यांवर मोजलेले 100% हे डीफॉल्ट आहे. कमी मूल्य की आणि शब्दकोषांवर अधिक विश्वास ठेवते, आणि 0% मॉडेलला रँकिंगमधून दूर ठेवते तरीही तेपुढील शब्दाचा अंदाज लावते. उच्च मूल्य मॉडेलला की ने नेमके काय स्पेल केले होते यावर अधिक वेळा वरचढ ठरू देते, ज्यामुळे चुकीच्या टाईपिंगमध्ये मदत होऊ शकते आणि तुम्ही अभिप्रेत नसलेला शब्द देखील निवडला जाऊ शकतो.</string>
     <string name="typing_lm_strength_subtitle">तुम्ही काय टाइप करता यासाठी संदर्भ मॉडेल सुचवलेले शब्द किती हलवते</string>
     <string name="typing_lm_strength_title">भाषा मॉडेल ताकद</string>
     <string name="typing_magnifier_follows_subtitle">कर्सरवर भिंग ठेवा. बंद केल्यावर, ते कीबोर्डच्या वर राहते</string>
     <string name="typing_magnifier_follows_title">मजकुराचे अनुसरण करा</string>
-    <string name="typing_mistype_tolerance_info">प्रत्येक टॅप केवळ त्याने हिट केलेल्या की विरुद्धच नाही, तर तो कुठे पडला त्याविरुद्ध वाचला जातो, त्यामुळे की च्या कडेजवळील टॅप त्याच्या शेजारील की म्हणून वाचला जाऊ शकतो. हे वाचन किती उदार असावे हे ठरवते. १००% च्या वर, शेजारील की च्या आत असलेला टॅप अजूनही एक संभाव्य चूक आहे, जे जलद किंवा धावपळीच्या टायपिंगसाठी आणि मोठ्या बोटांसाठी योग्य आहे. १००% च्या खाली, तुम्ही हिट केलेल्या की वर जास्त विश्वास ठेवला जातो, जे काळजीपूर्वक टायपिंगसाठी योग्य आहे. हे पट्टी कोणते शब्द सुचवते आणि ऑटोकरेक्ट काय निवडते हे बदलते. डीफॉल्ट १००% आहे.</string>
+    <string name="typing_mistype_tolerance_info" formatted="false">प्रत्येक टॅप केवळ त्याने हिट केलेल्या की विरुद्धच नाही, तर तो कुठे पडला त्याविरुद्ध वाचला जातो, त्यामुळे की च्या कडेजवळील टॅप त्याच्या शेजारील की म्हणून वाचला जाऊ शकतो. हे वाचन किती उदार असावे हे ठरवते. १००% च्या वर, शेजारील की च्या आत असलेला टॅप अजूनही एक संभाव्य चूक आहे, जे जलद किंवा धावपळीच्या टायपिंगसाठी आणि मोठ्या बोटांसाठी योग्य आहे. १००% च्या खाली, तुम्ही हिट केलेल्या की वर जास्त विश्वास ठेवला जातो, जे काळजीपूर्वक टायपिंगसाठी योग्य आहे. हे पट्टी कोणते शब्द सुचवते आणि ऑटोकरेक्ट काय निवडते हे बदलते. डीफॉल्ट १००% आहे.</string>
     <string name="typing_mistype_tolerance_subtitle">शेजारच्या की वर टॅप किती दूर जाऊ शकतो आणि तरीही तो चुकीचा टॅप मानला जाऊ शकतो</string>
     <string name="typing_mistype_tolerance_title">चुकीच्या टायपिंगची सहनशीलता</string>
     <string name="typing_modifier_drag_info">शिफ्टवरून अक्षरावर ओढा आणि सोडा, आणि ते कॅपिटल टाईप करते. Ctrl, Alt किंवा Meta मधून की वर, ते तो शॉर्टकट पाठवते, जसे की Ctrl+C. जर ते ड्रॅग तुमच्या स्वतःच्या जेश्चरच्या मार्गात येत असतील तर हे बंद करा. शिफ्ट टॅप करणे, कॅप्स लॉकसाठी ते दोनदा टॅप करणे आणि दुसऱ्या बोटाने कॅपिटल्स टाईप करण्यासाठी ते दाबून ठेवणे हे सर्व काम करत राहते.</string>
@@ -14136,7 +14111,6 @@
     <string name="typing_two_thumb_backspace_step_join">जोडलेली जागा पुनर्संचयित करा</string>
     <string name="typing_two_thumb_backspace_step_retype">शब्द पुन्हा टाईप करा</string>
     <string name="typing_two_thumb_backspace_step_space">स्वयंचलित-स्पेस काढा</string>
-    <string name="typing_two_thumb_backspace_step_trim">শব্দটির শেষ ছাঁটাই করুন</string>
     <string name="typing_two_thumb_backspace_step_undo">शेवटचा टॅप किंवा स्वाइप पूर्ववत करा</string>
     <string name="typing_two_thumb_backspace_title">दोन-अंगठ्यांचा बॅकस्पेस</string>
     <string name="typing_two_thumb_backspace_trim_desc">तुमच्या शेवटच्या टॅप किंवा स्वापने शब्दाच्या शेवटी जोडलेली अक्षरे जशीच्या तशी काढा आणि बाकीचे तुम्ही पाहता तसे अगदी तसेच ठेवा, टाईप केलेल्या अक्षरांप्रमाणे. काहीही पुन्हा वाचले जात नाही, त्यामुळे शब्द कधीही दुसऱ्या शब्दा बदलत नाही.</string>
@@ -14200,7 +14174,6 @@
     <string name="typing_undone_add">सुधारणा थांबवा</string>
     <string name="typing_undone_add_subtitle">कीबोर्डला एका शब्दाचे दुसऱ्या शब्दात बदलण्यापासून रोखा</string>
     <string name="typing_undone_capitals_title">%1$s → कॅपिटल अक्षरे</string>
-    <string name="typing_undone_edit">수정 취소</string>
     <string name="typing_undone_fixed_label">यात बदल करू नका</string>
     <string name="typing_undone_forgive_desc">हा बदल माफ करा: %1$s</string>
     <string name="typing_undone_info">तुम्ही पूर्ववत केलेल्या सुधारणा, आणि कीबोर्ड आता प्रत्येkaशी कसा व्यवहार करतो. एक बदला, किंवा कीबोर्डला नेहमीप्रमाणे ते करू देण्यासाठी माफ करा. माझ्या पूर्ववत कृती कीबोर्ड पुढच्या वेळी तुम्ही पूर्ववत केलेल्या गोष्टीशी कसा व्यवहार करतो ते ठरवतात.</string>
@@ -14603,7 +14576,6 @@
     <string name="voice_punctuation_choice_english">फक्त इंग्रजी, लहान एक</string>
     <string name="voice_punctuation_choice_english_missing">शेर्पाच्या मॉडेल सूचीमधून विरामचिन्ह (इंग्रजी) डाउनलोड करा. इतर भाषा जशा इंजिनने लिहिल्या आहेत तशाच राहतील</string>
     <string name="voice_punctuation_choice_multilingual">केवळ बहुभाषिक</string>
-    <string name="voice_punctuation_choice_subtitle">대형 모델은 88개 언어를 읽습니다. 영도의 경우 소형 모델로도 충분합니다.</string>
     <string name="voice_punctuation_choice_title">कोणता विरामचिन्हे मॉडेल</string>
     <string name="voice_punctuation_custom_add_subtitle">शेर्पा-ऑन्क्स ऑनलाइन विरामचिन्ह मॉडेल आणि त्याचे bpe.vocab. तुम्ही दिलेल्या भाषांसाठी हे प्रथम काम करते</string>
     <string name="voice_punctuation_custom_add_title">विरामचिन्ह मॉडेल आयात करा</string>
@@ -14646,7 +14618,6 @@
     <string name="voice_sherpa_custom_failed">आयात पूर्ण झाली नाही. मॉडेलसाठी फोनमध्ये जागा आहे का ते तपासा.</string>
     <string name="voice_sherpa_custom_group">तुमचे स्वतःचे मॉडेल्स</string>
     <string name="voice_sherpa_custom_info">शेर्पा-ऑन्क्स (sherpa-onnx) साठी बनवलेले कोणतेही स्ट्रीमिंग ट्रान्सड्यूसर किंवा पॅराफॉर्मर मॉडेल. यासाठी एन्कोडर, डिकोडर आणि tokens.txt आवश्यक आहे आणि ट्रान्सड्यूसरसाठी त्याचे जॉइनर देखील आवश्यक आहे. तुम्ही दिलेली भाषांसाठी, तुम्ही आणलेले मॉडेल वर सूचीबद्ध केलेल्या मॉडेलच्या आधी वापरले जाते. त्यावर परत जाण्यासाठी ते हटवा.</string>
-    <string name="voice_sherpa_custom_languages">tr, en, de와 같은 언어 코드</string>
     <string name="voice_sherpa_custom_name">नाव</string>
     <string name="voice_sherpa_custom_needs_vad">तसेच silero_vad.onnx निवडा किंवा वरील मॉडेलपैकी एक डाउनलोड करा. हे वाक्यांश कुठे संपते ते ऐकते.</string>
     <string name="voice_sherpa_custom_not_streaming">हे मॉडेल संपूर्ण फाइल्स डीकोड करते, तुम्ही बोलत असताना नाही. शेर्पा (Sherpa) ला स्ट्रीमिंग मॉडेलची आवश्यकता आहे.</string>

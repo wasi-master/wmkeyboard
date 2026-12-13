@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Translations a person wrote or checked. tools/i18n/pull-play-translations.py
+     never writes these keys into strings.xml beside this file, so a Play pull
+     keeps them. A key here must not also be in that strings.xml: a resource
+     declared twice fails the build. -->
+<resources>
+    <string name="fonts_tool_gif_desc">GIF\'leri (KLIPY, GIPHY) arayın ve klavyeden gönderin</string>
+    <string name="import_stickers_empty_subtitle">Fotoğraflarınızdan çıkartmalar ekleyin veya klavyedeki bir KLIPY ya da GIPHY çıkartmasına basılı tutun</string>
+    <string name="layout_editor_composer_khipro">Khipro Classic (ক্ষিপ্র)</string>
+    <string name="layout_extend_edge_keys_info">Bazı satırlar klavyeden daha kısadır, örneğin QWERTY\'nin A\'dan L\'ye olan satırı. Sol ve sağ uçlarında boşluk vardır. Bu ayar açıkken, o boşluğa dokunmak o satırın ucundaki tuşu yazar, yani A\'nın soluna dokunmak A yazar. Tuşlar boyut veya konum değiştirmez. Sadece dokunabileceğiniz alan genişler.</string>
+    <string name="search_kw_translate_server">openai uyumlu kendi kendine barındırılan yerel llm yapay zeka modeli ollama llama studio vllm localai sohbet tamamlamaları mozhi simplytranslate lingva translite libretranslate</string>
+    <string name="spell_checker_name">WM Klavye</string>
+    <string name="tooldetail_media_klipy_label">KLIPY API anahtarı</string>
+</resources>

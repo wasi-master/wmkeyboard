@@ -1002,7 +1002,7 @@
     <string name="backup_blacklist_language_label">Bloqueja a</string>
     <string name="backup_blacklist_language_word_subtitle">Només en %1$s</string>
     <string name="backup_blacklist_no_matches">No hi ha cap paraula bloquejada que coincideixi amb \"%1$s\".</string>
-    <string name="backup_blacklist_pattern_backreference_error">No es permeten referències anteriors com ara \1.</string>
+    <string name="backup_blacklist_pattern_backreference_error">No es permeten referències anteriors com ara \\1.</string>
     <string name="backup_blacklist_pattern_body">Amaga totes les paraules que coincideixen amb el patró des del principi fins al final, sense distingir majúscules de minúscules. /lo+l/ amaga lol i loooool però no lolly.</string>
     <string name="backup_blacklist_pattern_empty_error">Escriviu un patró entre les barres inclinades.</string>
     <string name="backup_blacklist_pattern_everything_error">Aquest patró amagaria totes les paraules.</string>
@@ -1522,7 +1522,7 @@
     <string name="backup_smb_encrypt_title">Encripta la connexió</string>
     <string name="backup_smb_host_hint">Un nom o una adreça IP, per exemple 192.168.1.20</string>
     <string name="backup_smb_path_hint">Una carpeta a la unitat compartida. Deixa-ho buit per utilitzar l\'arrel de la unitat compartida. L\'aplicació crea la carpeta si no existeix.</string>
-    <string name="backup_smb_share_hint">Només el nom de la unitat compartida. Per a \nasbackups, escriu backups.</string>
+    <string name="backup_smb_share_hint">Només el nom de la unitat compartida. Per a \\\\nas\\backups, escriu backups.</string>
     <string name="backup_smb_share_label">Compartició</string>
     <string name="backup_sync_contents_title">Què se sincronitza</string>
     <plurals name="backup_sync_done_changes">
@@ -1729,7 +1729,7 @@
     <string name="clipboard_key_row_subtitle">Una fila de tecles al llarg de la part inferior del tauler del porta-retalls</string>
     <string name="clipboard_key_row_title">Tecles ABC, espai i retorn</string>
     <string name="clipboard_limits_group">Límits</string>
-    <string name="clipboard_line_spacing_info">Al 100%, les línies d\'un clip estan tan juntes com permet el tipus de lletra. Augmenteu-ho per separar-les. El valor predeterminat és el 130%.</string>
+    <string name="clipboard_line_spacing_info" formatted="false">Al 100%, les línies d\'un clip estan tan juntes com permet el tipus de lletra. Augmenteu-ho per separar-les. El valor predeterminat és el 130%.</string>
     <string name="clipboard_line_spacing_subtitle">L\'espai entre les línies del text d\'un clip</string>
     <string name="clipboard_line_spacing_title">Interlineat</string>
     <string name="clipboard_line_spacing_value">%1$d%%</string>
@@ -1803,8 +1803,8 @@
     <string name="clipboard_search_notes_info">Amb aquesta configuració activada, la cerca del porta-retalls també busca dins de les vostres notes i llista els paràgrafs que coincideixen a sobre dels clips que troba. Toqueu un passatge per escriure\'l, o manteniu-lo premut per obrir la seva nota. L\'interruptor d\'expressions regulars i el filtre d\'etiquetes també funcionen a les notes: una nota amb l\'etiqueta Quotes apareix sota l\'etiqueta Quotes igual que un clip amb ella. Els filtres Enllaços, Imatges, Fitxers, Fixats, Desfixats i Duplicats deixen de banda les notes. Mai es busquen notes bloquejades. Aquesta configuració està activada per defecte.</string>
     <string name="clipboard_search_notes_subtitle">Llista passatges de les vostres notes que coincideixin amb la cerca, a sobre dels clips</string>
     <string name="clipboard_search_notes_title">Cerca també a les notes</string>
-    <string name="clipboard_search_regex_info">Amb aquesta configuració activada, el que escrius a la cerca del porta-retalls és una expressió regular en lloc de text pla. ^https troba clips que comencen amb una adreça web, \d{6} troba sis dígits seguits, i invoice|receipt troba qualsevol de les dues paraules. Les majúscules i minúscules no importen. Un patró que encara no s\'ha acabat, com un parèntesi obert, es cerca com a text pla fins que s\'acaba, de manera que la llista no es queda en blanc mentre escrius. Aquesta configuració està desactivada per defecte.</string>
-    <string name="clipboard_search_regex_subtitle">Llegeix la cerca com un patró, com ara ^https o \d{6}</string>
+    <string name="clipboard_search_regex_info">Amb aquesta configuració activada, el que escrius a la cerca del porta-retalls és una expressió regular en lloc de text pla. ^https troba clips que comencen amb una adreça web, \\d{6} troba sis dígits seguits, i invoice|receipt troba qualsevol de les dues paraules. Les majúscules i minúscules no importen. Un patró que encara no s\'ha acabat, com un parèntesi obert, es cerca com a text pla fins que s\'acaba, de manera que la llista no es queda en blanc mentre escrius. Aquesta configuració està desactivada per defecte.</string>
+    <string name="clipboard_search_regex_subtitle">Llegeix la cerca com un patró, com ara ^https o \\d{6}</string>
     <string name="clipboard_search_regex_title">Expressions regulars</string>
     <string name="clipboard_search_subtitle">Mostra una barra de cerca a la part superior del tauler del porta-retalls. Filtra l\'historial mentre escrius</string>
     <string name="clipboard_search_title">Barra de cerca</string>
@@ -2066,7 +2066,7 @@
     <string name="community_publish_updates_hint">L\'identificador d\'un %1$s que heu publicat anteriorment, per enviar-ne una versió nova</string>
     <string name="community_publish_updates_label">Reemplaça l\'anterior (opcional)</string>
     <string name="copy_rules_add_action">Afegeix una regla</string>
-    <string name="copy_rules_add_body">El patró és una expressió regular i les majúscules i minúscules no importen. https?://(www\.)? treu la part inicial de cada adreça web. La substitució pot anomenar un grup del patró, com $1.</string>
+    <string name="copy_rules_add_body">El patró és una expressió regular i les majúscules i minúscules no importen. https?://(www\\.)? treu la part inicial de cada adreça web. La substitució pot anomenar un grup del patró, com $1.</string>
     <string name="copy_rules_add_title">Afegir una regla</string>
     <string name="copy_rules_bad_pattern">Aquest patró encara no és una expressió regular</string>
     <string name="copy_rules_delete_desc">Suprimeix la regla %1$s</string>
@@ -2396,9 +2396,9 @@
         <item quantity="other">Vols importar %1$d fragments de la taula?</item>
     </plurals>
     <string name="expander_deleted_snackbar">S\'ha suprimit %1$s</string>
-    <string name="expander_escape_backslash_label">Barra invertida \</string>
+    <string name="expander_escape_backslash_label">Barra invertida \\</string>
     <string name="expander_escape_backtick_label">Accent obert `</string>
-    <string name="expander_escape_info">Un fragment configurat per expandir-se immediatament substitueix el seu activador tan bon punt escriviu l\'última lletra. Escriviu aquest caràcter just abans de l\'activador i l\'activador es mantindrà com a text. El caràcter en si s\'elimina. El valor predeterminat és una barra invertida, de manera que \btw dóna btw. Trieu Desactivat si utilitzeu aquest caràcter davant de les paraules.</string>
+    <string name="expander_escape_info">Un fragment configurat per expandir-se immediatament substitueix el seu activador tan bon punt escriviu l\'última lletra. Escriviu aquest caràcter just abans de l\'activador i l\'activador es mantindrà com a text. El caràcter en si s\'elimina. El valor predeterminat és una barra invertida, de manera que \\btw dóna btw. Trieu Desactivat si utilitzeu aquest caràcter davant de les paraules.</string>
     <string name="expander_escape_off_label">Desactivat</string>
     <string name="expander_escape_subtitle">Escriu-ho davant d\'un activador que s\'expandeix immediatament per mantenir l\'activador com a text</string>
     <string name="expander_escape_title">Caràcter d\'escapament</string>
@@ -2973,7 +2973,6 @@
     <string name="fonts_tool_floating_desc">Desacobla el teclat en un panell que pots moure</string>
     <string name="fonts_tool_floating_title">Teclat flotant</string>
     <string name="fonts_tool_gallery_desc">Les teves fotos i vídeos dins del teclat: àlbums, seleccions, un visor i un editor, i un enviament que només dóna a l\'aplicació una còpia</string>
-    <string name="fonts_tool_gif_desc">Cerca GIFs (Klipy, GIPHY) i envia\'ls des del teclat</string>
     <string name="fonts_tool_grammar_desc">Comproveu si el text que escriviu té problemes gramaticals. Harper ho fa fora de línia</string>
     <string name="fonts_tool_grammar_title">Corrector gramatical</string>
     <string name="fonts_tool_handwriting_desc">Escriu paraules a mà amb un dit o amb un S Pen. El teu dispositiu fa el reconeixement</string>
@@ -4025,7 +4024,6 @@
         <item quantity="one">L\'aplicació ha importat %1$s amb %2$d adhesiu.</item>
         <item quantity="other">L\'aplicació ha importat %1$s amb %2$d adhesius.</item>
     </plurals>
-    <string name="import_stickers_empty_subtitle">Afegeix adhesius de les teves fotos, o prem i mantén premut un adhesiu de Klipy o GIPHY al teclat</string>
     <string name="import_stickers_empty_title">No hi ha adhesius en aquest paquet</string>
     <string name="import_stickers_move_selected">Mou els adhesius seleccionats a un altre paquet</string>
     <plurals name="import_stickers_move_title">
@@ -4531,7 +4529,7 @@
     <string name="keypress_top_row_holds_none_desc">Sense dígits, de manera que les tecles s\'obren amb els seus accents</string>
     <string name="keypress_top_row_holds_subtitle">Què escriuen les tecles mantingudes de la q a la p</string>
     <string name="keypress_top_row_holds_symbols">Símbols</string>
-    <string name="keypress_top_row_holds_symbols_desc">! @ # $ % ^ &amp; * ( ) en lloc dels dígits</string>
+    <string name="keypress_top_row_holds_symbols_desc" formatted="false">! @ # $ % ^ &amp; * ( ) en lloc dels dígits</string>
     <string name="keypress_top_row_holds_title">Premeu i mantingueu premuda la fila superior</string>
     <string name="keypress_value_dp">%1$d dp</string>
     <string name="keypress_value_ms">%1$d ms</string>
@@ -4701,7 +4699,7 @@
     <string name="langemoji_emoji_insert_replace_desc">Escriu aniversari, prem 🎂, i només quedarà 🎂</string>
     <string name="langemoji_emoji_insert_replace_label">Substitueix la paraula</string>
     <string name="langemoji_emoji_kaomoji_info">Això afegeix una pestanya de Kaomoji i una pestanya d\'emoticones al final de les pestanyes del tauler d\'emojis. Els Kaomoji són cares d\'estil japonès, com ara (╯°□°）╯︵ ┻━┻. Les emoticones són les ASCII occidentals, com ara :-D i &lt;3. Ambdues pestanyes els agrupen per estat d\'ànim. Si en prems un, el teclat l\'escriu com a text pla. No va a l\'historial d\'emojis.</string>
-    <string name="langemoji_emoji_kaomoji_subtitle">Dues pestanyes addicionals: ¯\_(ツ)_/¯ i :-)</string>
+    <string name="langemoji_emoji_kaomoji_subtitle">Dues pestanyes addicionals: ¯\\_(ツ)_/¯ i :-)</string>
     <string name="langemoji_emoji_kaomoji_title">Kaomoji i emoticones</string>
     <string name="langemoji_emoji_keywords_subtitle">Baixeu o importeu paraules clau per cercar emojis en un altre idioma</string>
     <string name="langemoji_emoji_keywords_title">Paraules clau d\'emoji</string>
@@ -5651,7 +5649,7 @@
     <string name="layout_editor_action_switch_ime_title">Canvia a un teclat específic</string>
     <string name="layout_editor_action_switch_layout_detail">Canvia al següent disseny que heu activat</string>
     <string name="layout_editor_action_switch_layout_title">Canvia la disposició</string>
-    <string name="layout_editor_action_symbols_detail">Canvia entre les pàgines ?123 i =\&lt;</string>
+    <string name="layout_editor_action_symbols_detail">Canvia entre les pàgines ?123 i =\\&lt;</string>
     <string name="layout_editor_action_symbols_title">Pàgina de símbols</string>
     <string name="layout_editor_action_tab_detail">Envia una pulsació real de la tecla Tabulador</string>
     <string name="layout_editor_action_tab_title">Tabulació</string>
@@ -5726,7 +5724,6 @@
     <string name="layout_editor_composer_inherit_desc">L\'idioma de dalt decideix el mètode</string>
     <string name="layout_editor_composer_jyutping">Jyutping (粵拼)</string>
     <string name="layout_editor_composer_jyutping_desc">Escriu sons del cantonès amb lletres romanes</string>
-    <string name="layout_editor_composer_khipro">Khipro (ক্ষিপ্র)</string>
     <string name="layout_editor_composer_khipro_dark">Khipro Fosc</string>
     <string name="layout_editor_composer_khipro_dark_desc">Khipro, però les lletres només s\'uneixen quan prems / després d\'elles</string>
     <string name="layout_editor_composer_khipro_desc">Escriu en bengalí amb lletres minúscules, amb f i / com a modificadors</string>
@@ -6144,7 +6141,6 @@
     <string name="layout_editor_width_increase_desc">Fes la tecla més ampla</string>
     <string name="layout_editor_width_percent_label">Part de la fila</string>
     <string name="layout_editor_your_layouts_title">Els vostres dissenys</string>
-    <string name="layout_extend_edge_keys_info">Algunes files són més curtes que el teclat, per exemple la fila de la A a la L del QWERTY. Tenen espai en blanc als extrems esquerre i dret. Amb aquesta configuració activada, un toc en aquest espai escriu la tecla d\'aquest extrem de la fila, de manera que un toc a l\'esquerra de la A escriu la A. Les tecles no canvien de mida ni de posició. Només l\'àrea que pots tocar es fa més gran. Aquesta configuració està activada per defecte.</string>
     <string name="layout_extend_edge_keys_subtitle">Un toc a l\'espai en blanc al final d\'una fila curta escriu la tecla més propera</string>
     <string name="layout_extend_edge_keys_title">Estén les tecles de les vores cap als espais buits</string>
     <string name="layout_floating_handle_bottom_label">Sota les tecles</string>
@@ -6234,10 +6230,10 @@
     <string name="layout_number_row_in_symbols_subtitle">Mantén la fila de dígits també a la capa de símbols ?123</string>
     <string name="layout_number_row_in_symbols_title">Fila de números en símbols</string>
     <string name="layout_number_row_info">El teclat afegeix una fila de dígits de l\'1 al 0 a sobre de les tecles de lletres, de manera que no cal prémer i mantenir premut per obtenir un dígit. Els dígits que s\'obtenen en prémer i mantenir premuda la fila superior de lletres no estan disponibles mentre això estigui activat. El teclat es fa una fila més alt.</string>
-    <string name="layout_number_row_on_keypad_info">Un camp de número, telèfon, data o hora obté un teclat numèric, que ja comença amb els dígits, de manera que la fila de números conté símbols: + * # , ; ( ) - / . en un camp de telèfon, i + - * / = ( ) % : . en els altres. Aquesta és l\'opció predeterminada. Desactiva-ho per escriure al teclat numèric bàsic, una fila més curt. La fila de dígits sobre les lletres no es veu afectada.</string>
+    <string name="layout_number_row_on_keypad_info" formatted="false">Un camp de número, telèfon, data o hora obté un teclat numèric, que ja comença amb els dígits, de manera que la fila de números conté símbols: + * # , ; ( ) - / . en un camp de telèfon, i + - * / = ( ) % : . en els altres. Aquesta és l\'opció predeterminada. Desactiva-ho per escriure al teclat numèric bàsic, una fila més curt. La fila de dígits sobre les lletres no es veu afectada.</string>
     <string name="layout_number_row_on_keypad_subtitle">Mantén la fila sobre el teclat en els camps de número i telèfon</string>
     <string name="layout_number_row_on_keypad_title">Fila de símbols als teclats numèrics</string>
-    <string name="layout_number_row_shift_symbols_info">Mentre manteniu premuda la tecla de majúscules en la disposició de lletres, la fila de números mostra la fila completa de la capa de símbols (= \ &lt; &gt; [ ] { } | ~) en lloc dels dígits. Aconseguiu aquests símbols amb una majúscula, i no canvieu a la capa de símbols. A la segona capa de símbols, la fila de números ja mostra més símbols de fletxa i comparació.</string>
+    <string name="layout_number_row_shift_symbols_info">Mentre manteniu premuda la tecla de majúscules en la disposició de lletres, la fila de números mostra la fila completa de la capa de símbols (= \\ &lt; &gt; [ ] { } | ~) en lloc dels dígits. Aconseguiu aquests símbols amb una majúscula, i no canvieu a la capa de símbols. A la segona capa de símbols, la fila de números ja mostra més símbols de fletxa i comparació.</string>
     <string name="layout_number_row_shift_symbols_subtitle">Manteniu premuda la tecla de majúscules per canviar la fila de dígits a símbols</string>
     <string name="layout_number_row_shift_symbols_title">Símbols amb majúscules</string>
     <string name="layout_number_row_subtitle">Mostra una fila de dígits a sobre de les lletres</string>
@@ -6460,7 +6456,7 @@
     <string name="lookup_settings_recordings_title">Pronunciacions gravades</string>
     <string name="lookup_settings_selection_subtitle">La consulta es mostra al menú d\'altres aplicacions per al text seleccionat</string>
     <string name="lookup_settings_selection_title">Cerca al menú de selecció</string>
-    <string name="lookup_settings_site_custom_hint">La seva adreça amb %s on va la paraula, com ara https://example.com/search?q=%s. Es mostra al menú Obrir amb el seu nom.</string>
+    <string name="lookup_settings_site_custom_hint" formatted="false">La seva adreça amb %s on va la paraula, com ara https://example.com/search?q=%s. Es mostra al menú Obrir amb el seu nom.</string>
     <string name="lookup_settings_site_custom_title">El vostre propi lloc web</string>
     <string name="lookup_settings_site_subtitle">Ofereix %1$s al menú Obre amb del diccionari</string>
     <string name="lookup_settings_style_title">Targeta per a una paraula tocada</string>
@@ -9094,7 +9090,6 @@
     <string name="search_kw_translate_models">descàrrega eliminació emmagatzematge model traducció fora de línia ml kit google</string>
     <string name="search_kw_translate_nllb">traducció fora de línia model descàrrega esborra emmagatzematge nllb meta facebook ctranslate2 200 idiomes suahili amhàric ioruba no comercial</string>
     <string name="search_kw_translate_only_downloaded">amaga el menú del selector de models fora de línia de la llista d\'idiomes curt</string>
-    <string name="search_kw_translate_server">openai compatible selfhosted hosted local llm ai model ollama llama studio vllm localai chat completions</string>
     <string name="search_kw_typing">corrector ortogràfic, autocompleció, text predictiu, lliscament, escriptura per lliscament, gestos, contactes, desfer</string>
     <string name="search_kw_typing_auto_capitalize">majúscules automàtiques capitalització automàtica</string>
     <string name="search_kw_typing_auto_close_brackets">tancament automàtic parèntesis claus concordança completa de parèntesis</string>
@@ -9691,7 +9686,6 @@
     <string name="speech_voices_missing_languages">No hi ha veu fora de línia per a %1$s. La veu pròpia del telèfon les llegeix.</string>
     <string name="speech_voices_not_in_build">Aquesta compilació no té ONNX Runtime, per la qual cosa les veus fora de línia no estan disponibles. La veu pròpia del telèfon llegeix en veu alta.</string>
     <string name="speech_voices_offline_build_info">Aquesta versió fora de línia no pot baixar veus. La lectura en veu alta utilitza la veu de text a veu del telèfon.</string>
-    <string name="spell_checker_name">Teclat WM (Harper)</string>
     <string name="spell_module_title">Corrector ortogràfic Hunspell</string>
     <string name="st_sign_in_no_client">Aquesta versió no inclou l\'inici de sessió de SmartThings; enganxa un testimoni d\'accés personal.</string>
     <string name="st_sign_in_subtitle">El teu navegador obrirà l\'inici de sessió de Samsung. SmartThings lliura al teclat una clau que es renova sola després d\'un mes sense ús.</string>
@@ -13213,7 +13207,7 @@
     <string name="typing_flick_popup_info">Mentre manteniu premuda una tecla que té direccions de lliscament, una finestra emergent sobre la tecla mostra el caràcter central i tots els seus caràcters de lliscament en una graella de 3×3. El caràcter cap al qual es mou el dit s\'il·lumina, de manera que podeu comprovar-ho abans d\'aixecar el dit. Desactiveu-ho si les tecles ja mostren els seus braços de lliscament i no voleu una finestra emergent que cobreixi les tecles del voltant. Activat per defecte.</string>
     <string name="typing_flick_popup_subtitle">Mantenir premuda una tecla de lliscament mostra els seus caràcters en una creu, amb el que hi ha sota el dit il·luminat</string>
     <string name="typing_flick_popup_title">Finestra emergent de lliscament</string>
-    <string name="typing_flick_reach_info">Amb l\'escriptura lliscant activada, un lliscament que comença en una lletra amb caràcters de gest es manté com a gest fins que arriba a aquesta distància des d\'on va aterrar el dit, mesurat respecte a la diagonal de la tecla. Més enllà d\'això, el lliscament és una paraula lliscada. Un lliscament que gira, o que arriba a una altra lletra en una direcció on no apunta cap caràcter de gest, es converteix en una paraula abans. Reduïu l\'abast si els lliscaments llargs des d\'aquestes tecles comencen tard; augmenteu-lo si un gest llarg es converteix en una paraula. El valor predeterminat és 141%.</string>
+    <string name="typing_flick_reach_info" formatted="false">Amb l\'escriptura lliscant activada, un lliscament que comença en una lletra amb caràcters de gest es manté com a gest fins que arriba a aquesta distància des d\'on va aterrar el dit, mesurat respecte a la diagonal de la tecla. Més enllà d\'això, el lliscament és una paraula lliscada. Un lliscament que gira, o que arriba a una altra lletra en una direcció on no apunta cap caràcter de gest, es converteix en una paraula abans. Reduïu l\'abast si els lliscaments llargs des d\'aquestes tecles comencen tard; augmenteu-lo si un gest llarg es converteix en una paraula. El valor predeterminat és 141%.</string>
     <string name="typing_flick_reach_subtitle">Fins a on pot arribar un lliscament des d\'una tecla de gest i encara ser considerat un gest, abans que l\'escriptura lliscant se n\'ocupi</string>
     <string name="typing_flick_reach_title">Abast del lliscament</string>
     <string name="typing_forward_delete_swipe_subtitle">Llisqueu cap a la dreta sobre la tecla de supressió cap endavant per esborrar el text següent</string>
@@ -13565,7 +13559,7 @@
     <string name="typing_key_swipe_preset_punctuation_desc">A la tecla del punt: una coma a l\'esquerra, un signe d\'interrogació amunt, un signe d\'exclamació a la dreta</string>
     <string name="typing_key_swipe_preset_subtitle">Nombres, símbols o dreceres d\'edició d\'una sola vegada</string>
     <string name="typing_key_swipe_preset_symbols">Símbols</string>
-    <string name="typing_key_swipe_preset_symbols_desc">! @ # $ % ^ &amp; * ( ) amunt i a l\'esquerra a la fila superior</string>
+    <string name="typing_key_swipe_preset_symbols_desc" formatted="false">! @ # $ % ^ &amp; * ( ) amunt i a l\'esquerra a la fila superior</string>
     <string name="typing_key_swipe_preset_title">Afegeix un preajust</string>
     <string name="typing_key_swipe_row_title">Tecla %1$s</string>
     <string name="typing_key_swipes_info">Posa un caràcter o una acció en qualsevol de les vuit direccions al voltant d\'una tecla, i un lliscament curt en aquesta direcció fora de la tecla l\'escriurà o l\'executarà. Els lliscaments pertanyen a la tecla, no a una disposició, així que l\'1 que poses a dalt i a la dreta de la Q hi és al QWERTY, AZERTY i qualsevol altra disposició amb una Q. Quan una disposició ja té un lliscament en aquesta direcció, es manté el lliscament propi de la disposició. Cada tecla dibuixa els seus lliscaments petits a la seva cara, i l\'escriptura lliscant encara funciona: un lliscament que gira, o continua cap a una altra lletra, llisca una paraula. Una tecla amb lliscaments renuncia al lliscament cap avall per al seu suggeriment i al lliscament per seleccionar. Només la pàgina de lletres els té.</string>
@@ -13643,12 +13637,12 @@
     <string name="typing_letter_swipe_select_key_label">Llisca fins a una tecla</string>
     <string name="typing_letter_swipe_type_words_desc">Lliscar per les tecles lletreja una paraula</string>
     <string name="typing_letter_swipe_type_words_label">Escriu paraules</string>
-    <string name="typing_lm_strength_info">Mentre escrius una paraula, el model de context llegeix la frase fins al moment i promou els candidats que hi encaixen, de manera que \"per\" deixa pas a \"comprar\" després de \"vull\". Això estableix fins a quin punt pot pujar o baixar una paraula. El 100% és el valor predeterminat, mesurat en milers de frases escrites. Un valor més baix confia més en les tecles i els diccionaris, i el 0% exclou el model de la jerarquització alhora que continua predir la paraula següent. Un valor més alt permet que el model anul·li més sovint el que les tecles han escrit, la qual cosa pot ajudar a corregir una escriptura descuidada i també pot triar una paraula que no volies dir.</string>
+    <string name="typing_lm_strength_info" formatted="false">Mentre escrius una paraula, el model de context llegeix la frase fins al moment i promou els candidats que hi encaixen, de manera que \"per\" deixa pas a \"comprar\" després de \"vull\". Això estableix fins a quin punt pot pujar o baixar una paraula. El 100% és el valor predeterminat, mesurat en milers de frases escrites. Un valor més baix confia més en les tecles i els diccionaris, i el 0% exclou el model de la jerarquització alhora que continua predir la paraula següent. Un valor més alt permet que el model anul·li més sovint el que les tecles han escrit, la qual cosa pot ajudar a corregir una escriptura descuidada i també pot triar una paraula que no volies dir.</string>
     <string name="typing_lm_strength_subtitle">Quant mou el model de context les paraules que s\'ofereixen per al que escriviu</string>
     <string name="typing_lm_strength_title">Força del model de llenguatge</string>
     <string name="typing_magnifier_follows_subtitle">Manteniu la lupa sobre el cursor. Si està desactivada, es queda a sobre del teclat</string>
     <string name="typing_magnifier_follows_title">Segueix el text</string>
-    <string name="typing_mistype_tolerance_info">Cada toc es llegeix segons on ha caigut, no només segons la tecla que ha tocat, de manera que un toc a prop de la vora d\'una tecla encara es pot llegir com la tecla del costat. Això estableix com de generosa és aquesta lectura. Per sobre del 100%, un toc ben endins d\'una tecla veïna encara és un error probable, la qual cosa s\'adapta a l\'escriptura ràpida o frenètica i als dits grans. Per sota del 100%, es confia més en la tecla que has tocat, la qual cosa s\'adapta a l\'escriptura acurada. Canvia quines paraules ofereix la barra i què tria l\'autocorrecció. El valor predeterminat és el 100%.</string>
+    <string name="typing_mistype_tolerance_info" formatted="false">Cada toc es llegeix segons on ha caigut, no només segons la tecla que ha tocat, de manera que un toc a prop de la vora d\'una tecla encara es pot llegir com la tecla del costat. Això estableix com de generosa és aquesta lectura. Per sobre del 100%, un toc ben endins d\'una tecla veïna encara és un error probable, la qual cosa s\'adapta a l\'escriptura ràpida o frenètica i als dits grans. Per sota del 100%, es confia més en la tecla que has tocat, la qual cosa s\'adapta a l\'escriptura acurada. Canvia quines paraules ofereix la barra i què tria l\'autocorrecció. El valor predeterminat és el 100%.</string>
     <string name="typing_mistype_tolerance_subtitle">Fins a quin punt dins d\'una tecla veïna pot caure un toc i encara comptar com una relliscada</string>
     <string name="typing_mistype_tolerance_title">Tolerància a errors d\'escriptura</string>
     <string name="typing_modifier_drag_info">Arrossegueu des de Majús a una lletra i ameceu, i escriurà la majúscula. Des de Ctrl, Alt o Meta a una tecla, envia aquesta drecera, com ara Ctrl+C. Desactiveu això si aquests arrossegaments interfereixen amb els vostres gestos. Tocar Majús, tocar-la dues vegades per a majúscules fixes i mantenir-la premuda per escriure majúscules amb un altre dit continuen funcionant.</string>

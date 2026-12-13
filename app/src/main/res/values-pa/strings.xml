@@ -83,7 +83,6 @@
     <string name="about_bundled_parakeet_used">ਔਫਲਾਈਨ ਪੈਰਾਕੀਟ ਸਪੀਚ ਰਿਕੋਗਨੀਸ਼ਨ ਮਾਡਲ, ਬੇਨਤੀ ਕਰਨ \'ਤੇ ਡਾਊਨਲੋਡ ਕੀਤਾ ਗਿਆ</string>
     <string name="about_bundled_play_update_used">ਇਸ ਐਪ ਦਾ ਨਵਾਂ ਸੰਸਕਰਣ ਪੇਸ਼ ਕਰਦਾ ਹੈ, ਅਤੇ ਇਸਨੂੰ ਡਾਊਨਲੋਡ ਕਰਦਾ ਹੈ (ਸਿਰਫ਼ ਪਲੇ ਸਟੋਰ ਬਿਲਡ)</string>
     <string name="about_bundled_punctuation_used">ਔਫਲਾਈਨ ਡਿਕਟੇਸ਼ਨ ਲਈ ਵਿਰਾਮ ਚਿੰਨ੍ਹ ਅਤੇ ਵੱਡੇ ਅੱਖਰ ਸ਼ਾਮਲ ਕਰੋ, ਇੱਕ ਮਾਡਲ ਜੋ ਫ਼ੋਨ ਬੇਨਤੀ ਕਰਨ \'ਤੇ ਡਾਊਨਲੋਡ ਕਰਦਾ ਹੈ</string>
-    <string name="about_bundled_pymini_plugins">Python इंटरप्रिटर, जो Rust विॲच बणिआ है, जेहफ़ा प्ल॰गइन ते Clink करावाईआं चलाउंदा है</string>
     <string name="about_bundled_rime_used">LevelDB, yaml-cpp, marisa-trie, OpenCC ਅਤੇ Boost ਦੇ ਨਾਲ ਚੀਨੀ ਅਤੇ ਕੈਨਟੋਨੀਜ਼ ਲਈ ਵਿਕਲਪਿਕ RIME ਇੰਜਣ</string>
     <string name="about_bundled_rnnoise_used">ਆਫਲਾਈਨ ਵੌਇਸ ਇੰਜਣਾਂ ਦੇ ਸਾਹਮਣੇ, ਲਾਈਟ \'ਤੇ ਬੈਕਗ੍ਰਾਊਂਡ ਸ਼ੋਰ ਨੂੰ ਘਟਾਓ</string>
     <string name="about_bundled_rust_crates_used">ਉਹ ਲਾਇਬ੍ਰੇਰੀਆਂ ਜਿਨ੍ਹਾਂ \'ਤੇ ਵਿਆਕਰਣ ਲਾਇਬ੍ਰੇਰੀ ਨਿਰਭਰ ਕਰਦੀ ਹੈ</string>
@@ -281,7 +280,6 @@
     <string name="accessibility_long_press_title">ਦਬਾ ਕੇ ਰੱਖਣ ਵਿੱਚ ਦੇਰੀ</string>
     <string name="accessibility_motion_title">ਗਤੀ</string>
     <string name="accessibility_open_folds_any">ਕੋਈ ਸੀਮਾ ਨਹੀਂ</string>
-    <string name="accessibility_open_folds_info">कुझ सकरीना, जीवा ठीम ईडीटर, वाली की तू खुल जान हन्ड वहीसीत हन्ड वहवा के कलीस क्रेंसद्दतदान सिरी तु खल रहेकत हसन्ड कीर तुस कठीसि कदम हन्ड कलीस क्रेसद्ददान्नदाल करे खोलीहन्ड क्रेसद्ददानात हन्ड क्रेसद्ददाननवलबस वहि रहेदल कोललीहन्डवहि रहेदल कोलरोहन्ड तिहन्ड वहि रहेदल कोलरोहन्ड</string>
     <string name="accessibility_open_folds_subtitle">ਸਕ੍ਰੀਨ \'ਤੇ ਇੱਕ ਹੋਰ ਭਾਗ ਖੋਲ੍ਹਣ ਨਾਲ ਉਹ ਭਾਗ ਬੰਦ ਹੋ ਜਾਂਦਾ ਹੈ ਜਿਸ ਨੂੰ ਤੁਸੀਂ ਸਭ ਤੋਂ ਘੱਟ ਵਾਰ ਵਰਤਿਆ ਸੀ</string>
     <string name="accessibility_open_folds_title">ਭਾਗ ਇੱਕ ਵਾਰ ਵਿੱਚ ਖੁੱਲ੍ਹਦੇ ਹਨ</string>
     <string name="accessibility_panel_motion_info">ਜਦੋਂ ਤੁਸੀਂ ਕੋਈ ਪੈਨਲ ਖੋਲ੍ਹਦੇ ਹੋ ਜਿਵੇਂ ਕਿ ਕਲਿੱਪਬੋਰਡ, ਇਮੋਜੀ ਜਾਂ ਕੋਈ ਟੂਲ, ਤਾਂ ਇਹ ਟੂਲਬਾਰ ਬਟਨ ਜਾਂ ਟੂਲ ਦੇ ਨਾਮ ਤੋਂ ਬਾਹਰ ਨਿਕਲਦਾ ਹੈ ਜਿਸਨੂੰ ਤੁਸੀਂ ਟੈਪ ਕੀਤਾ ਹੈ, ਅਤੇ ਜਦੋਂ ਤੁਸੀਂ ਇਸਨੂੰ ਬੰਦ ਕਰਦੇ ਹੋ ਤਾਂ ਇਹ ਵਾਪਸ ਉਸ ਵਿੱਚ ਫੋਲਡ ਹੋ ਜਾਂਦਾ ਹੈ। ਐਨੀਮੇਸ਼ਨ ਛੋਟੀ ਹੈ, ਇਸ ਲਈ ਇਹ ਤੁਹਾਨੂੰ ਹੌਲੀ ਨਹੀਂ ਕਰਦੀ। ਇਸਨੂੰ ਬੰਦ ਕਰੋ ਅਤੇ ਪੈਨਲ ਤੁਰੰਤ ਦਿਖਾਈ ਦਿੰਦੇ ਹਨ ਅਤੇ ਗਾਇਬ ਹੋ ਜਾਂਦੇ ਹਨ। ਮੋਸ਼ਨ ਨੂੰ ਘਟਾਉਣਾ ਵੀ ਇਸਨੂੰ ਬੰਦ ਕਰ ਦਿੰਦਾ ਹੈ।</string>
@@ -505,7 +503,6 @@
     <string name="appearance_key_hint_size_title">ਕੁੰਜੀ ਸੰਕੇਤ ਫੌਂਟ ਦਾ ਆਕਾਰ</string>
     <string name="appearance_key_label_case_follow">Shift ਦੀ ਪਾਲਣਾ ਕਰੋ</string>
     <string name="appearance_key_label_case_lower">ਛੋਟੇ ਅੱਖਰ</string>
-    <string name="appearance_key_label_case_subtitle">अക്ഷर ਛੋਟੇ ਜਾਂ ਵੱਡੇ ਅੱਖਰਾਂ ਵਿੱਚ ਲਿਖੋ, ਜਾਂ Shift ਦੀ ਪਾਲਣਾ ਕਰੋ</string>
     <string name="appearance_key_label_case_title">ਕੁੰਜੀਆਂ \'ਤੇ ਅੱਖਰ ਕੇਸ</string>
     <string name="appearance_key_label_case_upper">ਵੱਡੇ ਅੱਖਰ</string>
     <string name="appearance_key_label_offset_x_subtitle">ਹਰੇਕ ਕੁੰਜੀ \'ਤੇ ਅੱਖਰ ਨੂੰ ਪਾਸੇ ਵੱਲ, ਇੱਕ ਵੱਡੇ ਸੰਕੇਤ ਤੋਂ ਦੂਰ ਲੈ ਜਾਂਦਾ ਹੈ</string>
@@ -743,7 +740,6 @@
     <string name="ask_ai_label">AI ਨੂੰ ਪੁੱਛੋ</string>
     <string name="ask_ai_screen_off_action">ਚਾਲੂ ਕਰੋ</string>
     <string name="assist_ask_screen">ਇਸ ਸਕ੍ਰੀਨ ਬਾਰੇ ਪੁੱਛੋ</string>
-    <string name="assist_ask_voice">आवाज ਰਾਹੀਂ پੁੱਛੋ</string>
     <string name="assist_explain_draft">ਸਮਝਾਓ ਕਿ ਇਸ ਸਕ੍ਰੀਨ ਉੱਤੇ ਕੀ ਹੈ।</string>
     <string name="assist_explain_screen">ਇਸ ਸਕ੍ਰੀਨ ਬਾਰੇ ਸਮਝਾਓ</string>
     <string name="assist_label">WM ਕੀਬੋਰਡ ਸਹਾਇਕ</string>
@@ -984,7 +980,6 @@
     <string name="backup_blacklist_export_failed">ਫਾਇਲ ਨਹੀਂ ਲਿਖੀ ਜਾ ਸਕੀ।</string>
     <string name="backup_blacklist_export_subtitle">ਕਾਲ-ਸੂਚੀ ਨੂੰ ਇੱਕ ਟੈਕਸਟ ਫਾਈਲ ਵਜੋਂ ਸੇਵ ਕਰੋ ਜਿਸਨੂੰ ਤੁਸੀਂ ਸੰਪਾਦਿਤ ਜਾਂ ਸਾਂਝਾ ਕਰ ਸਕਦੇ ਹੋ</string>
     <string name="backup_blacklist_export_title">ਕਿਸੇ ਫ਼ਾਈਲ ਵਿੱਚ ਐਕਸਪੋਰਟ ਕਰੋ</string>
-    <string name="backup_blacklist_exported">असररर सूची सुरवली गई है।</string>
     <plurals name="backup_blacklist_import_added_toast">
         <item quantity="one">%d ਐਂਟਰੀ ਸ਼ਾਮਲ ਕੀਤੀ ਗਈ।</item>
         <item quantity="other">%d ਐਂਟਰੀਆਂ ਸ਼ਾਮਲ ਕੀਤੀਆਂ ਗਈਆਂ।</item>
@@ -1004,7 +999,7 @@
     <string name="backup_blacklist_language_label">ਇਸ ਵਿੱਚ ਬਲਾਕ ਕਰੋ</string>
     <string name="backup_blacklist_language_word_subtitle">ਸਿਰਫ਼ %1$s ਵਿੱਚ</string>
     <string name="backup_blacklist_no_matches">ਕੋਈ ਵੀ ਬਲੌਕ ਕੀਤਾ ਸ਼ਬਦ \"%1$s\" ਨਾਲ ਮੇਲ ਨਹੀਂ ਖਾਂਦਾ।</string>
-    <string name="backup_blacklist_pattern_backreference_error">\1 ਵਰਗੇ ਬੈਕ-ਰੈਫ਼ਰੰਸ ਦੀ ਇਜਾਜ਼ਤ ਨਹੀਂ ਹੈ।</string>
+    <string name="backup_blacklist_pattern_backreference_error">\\1 ਵਰਗੇ ਬੈਕ-ਰੈਫ਼ਰੰਸ ਦੀ ਇਜਾਜ਼ਤ ਨਹੀਂ ਹੈ।</string>
     <string name="backup_blacklist_pattern_body">ਕੇਸ ਨੂੰ ਨਜ਼ਰਅੰਦਾਜ਼ ਕਰਦੇ ਹੋਏ, ਸ਼ੁਰੂ ਤੋਂ ਅੰਤ ਤੱਕ ਪੈਟਰਨ ਨਾਲ ਮੇਲ ਖਾਂਦੇ ਹਰ ਸ਼ਬਦ ਨੂੰ ਛੁਪਾਉਂਦਾ ਹੈ। /lo+l/ lol ਅਤੇ loooool ਨੂੰ ਛੁਪਾਉਂਦਾ ਹੈ ਪਰ lolly ਨੂੰ ਨਹੀਂ।</string>
     <string name="backup_blacklist_pattern_empty_error">ਸਲੈਸ਼ਾਂ ਵਿਚਕਾਰ ਇੱਕ ਪੈਟਰਨ ਲਿਖੋ।</string>
     <string name="backup_blacklist_pattern_everything_error">ਇਹ ਪੈਟਰਨ ਹਰ ਸ਼ਬਦ ਨੂੰ ਛੁਪਾ ਦੇਵੇਗਾ।</string>
@@ -1028,8 +1023,6 @@
     <string name="backup_cloud_code_hint">ਤੁਹਾਡੀ ਪ੍ਰਮਾਣਕ ਐਪ ਤੋਂ 6-ਅੰਕਾਂ ਦਾ ਕੋਡ।</string>
     <string name="backup_cloud_code_label">ਤਸਦੀਕ ਕੋਡ</string>
     <string name="backup_cloud_code_submit">ਜਾਰੀ ਰੱਖੋ</string>
-    <string name="backup_cloud_email_label">ईमेल</string>
-    <string name="backup_cloud_folder_hint">तुहरे खररी वरची जुवरतरली।</string>
     <string name="backup_cloud_password_hint">ਐਪ ਸਿਰਫ਼ ਸਾਈਨ ਇਨ ਕਰਨ ਲਈ ਪਾਸਵਰਡ ਵਰਤਦੀ ਹੈ ਅਤੇ ਇਸਨੂੰ ਆਪਣੇ ਕੋਲ ਨਹੀਂ ਰੱਖਦੀ।</string>
     <string name="backup_cloud_sign_in_failed">ਐਪ ਸਾਈਨ ਇਨ ਨਹੀਂ ਕਰ ਸਕੀ। ਈਮੇਲ ਅਤੇ ਪਾਸਵਰਡ ਦੀ ਜਾਂਚ ਕਰੋ, ਫਿਰ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
     <string name="backup_cloud_signed_in_as">%1$s ਵਜੋਂ ਸਾਈਨ ਇਨ ਕੀਤਾ ਗਿਆ ਹੈ।</string>
@@ -1089,7 +1082,6 @@
         <item quantity="one">%1$d ਫ਼ਾਈਲ ਬਹਾਲ ਕੀਤੀ ਗਈ, %2$d ਛੱਡ ਦਿੱਤੀ ਗਈ। ਉਹਨਾਂ ਦੀ ਵਰਤੋਂ ਕਰਨ ਲਈ ਕੀਬੋਰਡ ਨੂੰ ਮੁੜ ਚਾਲੂ ਕਰੋ।</item>
         <item quantity="other">%1$d ਫ਼ਾਈਲਾਂ ਬਹਾਲ ਕੀਤੀਆਂ ਗਈਆਂ, %2$d ਛੱਡ ਦਿੱਤੀਆਂ ਗਈਆਂ। ਉਹਨਾਂ ਦੀ ਵਰਤੋਂ ਕਰਨ ਲਈ ਕੀਬੋਰਡ ਨੂੰ ਮੁੜ ਚਾਲੂ ਕਰੋ।</item>
     </plurals>
-    <string name="backup_downloads_info">शबद सूचीआं, RIME दीआं पैकस, आवरव अते AI नमूने अते सुवलीत फरवलरीआं।</string>
     <string name="backup_downloads_title">ਡਾਊਨਲੋਡ ਕੀਤੀਆਂ ਫ਼ਾਈਲਾਂ</string>
     <string name="backup_drive_folder_hint">ਐਪ ਇਹ ਫੋਲਡਰ ਬਣਾਉਂਦੀ ਹੈ। ਫੋਲਡਰ ਦੇ ਅੰਦਰ ਫੋਲਡਰ ਲਈ / ਦੀ ਵਰਤੋਂ ਕਰੋ।</string>
     <string name="backup_drive_folder_info">ਬੈਕਅੱਪ ਇਸ ਫੋਲਡਰ ਵਿੱਚ ਜਾਂਦੇ ਹਨ, ਅਤੇ ਤੁਸੀਂ ਉਹਨਾਂ ਨੂੰ ਡਰਾਈਵ ਐਪ ਵਿੱਚ ਖੋਲ੍ਹ ਸਕਦੇ ਹੋ। ਐਪ ਸਿਰਫ਼ ਉਹ ਫ਼ਾਈਲਾਂ ਦੇਖ ਸਕਦੀ ਹੈ ਜੋ ਇਸਨੇ ਬਣਾਈਆਂ ਹਨ, ਅਤੇ ਤੁਹਾਡੀਆਂ ਕੋਈ ਹੋਰ ਫ਼ਾਈਲਾਂ ਨਹੀਂ। ਐਪ ਇਸ ਨਾਮ ਦਾ ਕੋਈ ਫੋਲਡਰ ਨਹੀਂ ਦੇਖ ਸਕਦੀ ਜੋ ਤੁਸੀਂ ਖੁਦ ਬਣਾਇਆ ਹੈ, ਇਸ ਲਈ ਇਹ ਆਪਣਾ ਖੁਦ ਦਾ ਬਣਾਉਂਦੀ ਹੈ। ਇਸ ਇਜਾਜ਼ਤ ਨੂੰ ਵਾਪਸ ਲੈਣ ਲਈ, ਆਪਣੇ Google ਖਾਤੇ \'ਤੇ ਜਾਓ ਅਤੇ ਖਾਤਾ ਪਹੁੰਚ ਵਾਲੀਆਂ ਐਪਾਂ ਦੀ ਸੂਚੀ ਖੋਲ੍ਹੋ।</string>
@@ -1334,10 +1326,6 @@
     <string name="backup_pcloud_region_title">ਡਾਟਾ ਖੇਤਰ</string>
     <string name="backup_pcloud_region_us">ਸੰਯੁਕਤ ਰਾਜ</string>
     <string name="backup_pick_words_action">ਮਿਟਾਉਣ ਲਈ ਸ਼ਬਦ ਚੁਣੋ</string>
-    <plurals name="backup_pick_words_delete">
-        <item quantity="one">%1$d शब्द मिटाएँ</item>
-        <item quantity="other">%1$d शब्द मिटाएँ</item>
-    </plurals>
     <string name="backup_pick_words_title">ਸ਼ਬਦ ਮਿਟਾਓ</string>
     <string name="backup_pick_words_unlisted">ਸਿਰਫ਼ ਉਹ ਸ਼ਬਦ ਜਿਨ੍ਹਾਂ ਦੀ ਕੋਈ ਸੂਚੀ ਨਹੀਂ ਹੈ</string>
     <string name="backup_profile_code_hint">ਦੋਵਾਂ ਪ੍ਰੋਫਾਈਲਾਂ ਵਿੱਚ ਇੱਕੋ ਕੋਡ ਦੀ ਵਰਤੋਂ ਕਰੋ। ਇਸਨੂੰ ਦੂਜੇ ਪ੍ਰੋਫਾਈਲ ਵਿੱਚ ਕਾਪੀ ਕਰੋ, ਜਾਂ ਉੱਥੋਂ ਕੋਡ ਪੇਸਟ ਕਰੋ।</string>
@@ -1355,7 +1343,6 @@
     <string name="backup_proton_captcha">Proton ਇਹ ਜਾਂਚ ਕਰਨਾ ਚਾਹੁੰਦਾ ਹੈ ਕਿ ਤੁਸੀਂ ਇੱਕ ਵਿਅਕਤੀ ਹੋ। ਇਸ ਨੈੱਟਵਰਕ \'ਤੇ ਕਿਸੇ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ proton.me \'ਤੇ ਇੱਕ ਵਾਰ ਸਾਈਨ ਇਨ ਕਰੋ, ਫਿਰ ਇੱਥੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
     <string name="backup_proton_info">Proton Drive ਇਸ ਫ਼ੋਨ \'ਤੇ ਹਰ ਫ਼ਾਈਲ ਨੂੰ ਐਨਕ੍ਰਿਪਟ ਕਰਦਾ ਹੈ, ਜਿਵੇਂ ਕਿ Proton ਐਪਸ ਕਰਦੇ ਹਨ। Proton ਕੋල් ਅਜੇ ਤੱਕ ਇਸ ਤਰ੍ਹਾਂ ਦੀਆਂ ਐਪਸ ਲਈ ਕੋਈ ਜਨਤਕ ਇੰਟਰਫੇਸ ਨਹੀਂ ਹੈ, ਇਸਲਈ Proton ਇਸਨੂੰ ਬਦਲ ਸਕਦਾ ਹੈ, ਅਤੇ ਐਪ ਅੱਪਡੇਟ ਹੋਣ ਤੱਕ ਬੈਕਅਪ ਫਿਰ ਬੰਦ ਹੋ ਸਕਦੇ ਹਨ। ਐਪ ਸਾਈਨ-ਇਨ ਸੈਸ਼ਨ ਅਤੇ ਤੁਹਾਡੀ ਕੁੰਜੀ ਪਾਸਵਰਡ ਨੂੰ ਇੱਕ ਸੁਰੱਖਿਅਤ ਰੂਪ ਵਿੱਚ ਰੱਖਦਾ ਹੈ, ਤੁਹਾਡਾ ਪਾਸਵਰਡ ਨਹੀਂ।</string>
     <string name="backup_proton_mailbox_hint">ਤੁਹਾਡੇ ਖਾਤੇ ਵਿੱਚ ਦੂਜਾ ਪਾਸਵਰਡ ਹੈ। ਇਸਨੂੰ ਇੱਥੇ ਟਾਈਪ ਕਰੋ।</string>
-    <string name="backup_proton_mailbox_label">मेलबॅकस परलीवड</string>
     <string name="backup_proton_user_label">ਪ੍ਰੋਟੋਨ ਖਾਤਾ</string>
     <string name="backup_rank_adjustment_down_subtitle">%1$d ਹੇਠਾਂ ਭੇਜਿਆ ਗਿਆ</string>
     <string name="backup_rank_adjustment_up_subtitle">%1$d ਉੱਪਰ ਲਿਜਾਇਆ ਗਿਆ</string>
@@ -1524,7 +1511,7 @@
     <string name="backup_smb_encrypt_title">ਕਨੈਕਸ਼ਨ ਨੂੰ ਐਨਕ੍ਰਿਪਟ ਕਰੋ</string>
     <string name="backup_smb_host_hint">ਇੱਕ ਨਾਮ ਜਾਂ ਇੱਕ IP ਪਤਾ, ਉਦਾਹਰਣ ਵਜੋਂ 192.168.1.20</string>
     <string name="backup_smb_path_hint">ਸ਼ੇਅਰ ਵਿੱਚ ਇੱਕ ਫੋਲਡਰ। ਸ਼ੇਅਰ ਦੇ ਸਿਖਰ ਦੀ ਵਰਤੋਂ ਕਰਨ ਲਈ ਇਸਨੂੰ ਖਾਲੀ ਛੱਡੋ। ਜੇਕਰ ਫੋਲਡਰ ਉੱਥੇ ਨਹੀਂ ਹੈ ਤਾਂ ਐਪ ਇਸਨੂੰ ਬਣਾ ਦੇਵੇਗੀ।</string>
-    <string name="backup_smb_share_hint">ਸਿਰਫ ਸ਼ੇਅਰ ਦਾ ਨਾਮ। \nasbackups ਲਈ, backups ਟਾਈਪ ਕਰੋ।</string>
+    <string name="backup_smb_share_hint">ਸਿਰਫ ਸ਼ੇਅਰ ਦਾ ਨਾਮ। \\\\nas\\backups ਲਈ, backups ਟਾਈਪ ਕਰੋ।</string>
     <string name="backup_smb_share_label">ਸਾਂਝਾ ਕਰੋ</string>
     <string name="backup_sync_contents_title">ਕੀ ਸਿੰਕ ਹੁੰਦਾ ਹੈ</string>
     <plurals name="backup_sync_done_changes">
@@ -1534,7 +1521,6 @@
     <string name="backup_sync_done_nothing">ਸਿੰਕ ਕੀਤਾ ਗਿਆ। ਕੁਝ ਵੀ ਨਵਾਂ ਨਹੀਂ ਸੀ।</string>
     <string name="backup_sync_enabled_subtitle">ਬਦਲਾਅ ਆਪਣੇ ਦੂਜੇ ਡਿਵਾਈਸਾਂ ਨਾਲ ਸਾਂਝਾ ਕਰੋ</string>
     <string name="backup_sync_enabled_title">ਇਸ ਡਿਵਾਈਸ ਨੂੰ ਸਿੰਕ ਕਰੋ</string>
-    <string name="backup_sync_error_newer">Dॅइस दा WM Keyboard दा नवां सॱसखरण चलाउंदा है, ते इस दे बदलाउ इस तरांह सील हन जेहफ़ा इस सॱसखरण णाल खुॱल नहीं सकदे। इस डवाइस उॱते app अपडेट करो।</string>
     <string name="backup_sync_error_passphrase">ਇੱਕ ਹੋਰ ਡਿਵਾਈਸ ਇੱਕ ਵੱਖਰੇ ਪਾਸਫਰੇਜ਼ ਦੀ ਵਰਤੋਂ ਕਰਦੀ ਹੈ। ਹਰ ਡਿਵਾਈਸ \'ਤੇ ਇੱਕੋ ਪਾਸਫਰੇਜ਼ ਦੀ ਵਰਤੋਂ ਕਰੋ।</string>
     <string name="backup_sync_first_note">ਹਰੇਕ ਡਿਵਾਈਸ ਇੱਕ ਸਥਾਨ \'ਤੇ ਇੱਕ ਸਿੰਕ ਫਾਈਲ ਰੱਖਦੀ ਹੈ। ਹਰ ਡਿਵਾਈਸ ਦੂਜਿਆਂ ਦੀਆਂ ਫਾਈਲਾਂ ਨੂੰ ਪੜ੍ਹਦੀ ਹੈ, ਅਤੇ ਹਰੇਕ ਸੈਟਿੰਗ ਵਿੱਚ ਕੀਤਾ ਗਿਆ ਸਭ ਤੋਂ ਨਵਾਂ ਬਦਲਾਅ ਲਾਗੂ ਹੁੰਦਾ ਹੈ। ਜਦੋਂ ਕੋਈ ਡਿਵਾਈਸ ਪਹਿਲੀ ਵਾਰ ਸਿੰਕ ਕਰਦੀ ਹੈ, ਤਾਂ ਤੁਹਾਡੀਆਂ ਹੋਰ ਡਿਵਾਈਸਾਂ ਦੀਆਂ ਸੈਟਿੰਗਾਂ ਲਾਗੂ ਹੋ ਜਾਂਦੀਆਂ ਹਨ, ਅਤੇ ਜੋ ਵੀ ਸਿਰਫ਼ ਇਸ ਡਿਵਾਈਸ ਕੋਲ ਹੈ ਉਹ ਦੂਜਿਆਂ ਕੋਲ ਚਲਾ ਜਾਂਦਾ ਹੈ।</string>
     <string name="backup_sync_group_change_note">ਇੱਕ ਨਵੇਂ ਗਰੁੱਪ ਵਿੱਚ, ਇਹ ਡਿਵਾਈਸ ਪਹਿਲੀ ਵਾਰ ਵਾਂਗ ਸਿੰਕ ਹੁੰਦੀ ਹੈ: ਗਰੁੱਪ ਦੀਆਂ ਸੈਟਿੰਗਾਂ ਲਾਗੂ ਹੁੰਦੀਆਂ ਹਨ, ਅਤੇ ਜੋ ਕੁਝ ਸਿਰਫ ਇਸ ਡਿਵਾਈਸ ਕੋਲ ਹੈ ਉਹ ਗਰੁੱਪ ਵਿੱਚ ਚਲਾ ਜਾਂਦਾ ਹੈ।</string>
@@ -1647,7 +1633,6 @@
     <string name="clipboard_backspace_undoes_paste_title">ਬੈਕਸਪੇਸ ਪੇਸਟ ਨੂੰ ਹਟਾ ਦਿੰਦਾ ਹੈ</string>
     <string name="clipboard_board_group">ਸਾਂਝਾ ਬੋਰਡ</string>
     <string name="clipboard_board_info">ਕਲਿੱਪਾਂ ਜੋ ਤੁਸੀਂ ਬੋਰਡ \'ਤੇ ਭੇਜਦੇ ਹੋ ਉਸ ਫੋਲਡਰ ਵਿੱਚ ਉਦੋਂ ਤੱਕ ਉਡੀਕ ਕਰਦੀਆਂ ਹਨ ਜਦੋਂ ਤੱਕ ਤੁਹਾਡੀਆਂ ਹੋਰ ਡਿਵਾਈਸਾਂ ਇਸਨੂੰ ਪੜ੍ਹ ਨਹੀਂ ਲੈਂਦੀਆਂ, ਭਾਵੇਂ ਉਹ ਹੁਣ ਔਫਲਾਈਨ ਹੋਣ। ਉਹਨਾਂ ਵਿੱਚੋਂ ਕੋਈ ਵੀ ਐਂਟਰੀ ਨੂੰ ਕਾਪੀ, ਬਦਲ ਜਾਂ ਹਟਾ ਸਕਦਾ ਹੈ; ਨਵੀਨਤਮ ਬਦਲਾਅ ਜਿੱਤਦਾ ਹੈ। ਸਿਰਫ਼ ਟੈਕਸਟ ਜਾਂਦਾ ਹੈ: ਤਸਵੀਰਾਂ, ਫਾਈਲਾਂ ਅਤੇ ਲੁਕੀਆਂ ਹੋਈਆਂ ਕਲਿੱਪਾਂ ਫੋਨ \'ਤੇ ਹੀ ਰਹਿੰਦੀਆਂ ਹਨ। ਇੱਕ ਬੈਕਅੱਪ ਪਾਸਫ੍ਰੇਜ਼ ਸੈੱਟ ਹੋਣ ਨਾਲ, ਬੋਰਡ ਇਸ ਨਾਲ ਏਨਕ੍ਰਿਪਟ ਕੀਤਾ ਜਾਂਦਾ ਹੈ, ਇਸਲਈ ਹਰ ਡਿਵਾਈਸ ਨੂੰ ਉਹੀ ਇੱਕ ਚਾਹੀਦੀ ਹੈ।</string>
-    <string name="clipboard_board_link_off">बंद है। इसे डेटा › बैकअप और रिस्टोर में, इसके उपयोग वाले स्थानों के साथ सेट करें</string>
     <string name="clipboard_board_link_on">ਚਾਲੂ ਹੈ। ਡਾਟਾ › ਬੈਕਅੱਪ ਅਤੇ ਰੀਸਟੋਰ \'ਤੇ ਸੈੱਟ ਕੀਤਾ ਗਿਆ ਹੈ, ਇਸਦੇ ਵਰਤੇ ਜਾਣ ਵਾਲੇ ਸਥਾਨਾਂ ਸਮੇਤ</string>
     <string name="clipboard_board_none_subtitle">ਪਹਿਲਾਂ \'ਸਥਾਨ\' (Locations) ਦੇ ਅਧੀਨ ਇੱਕ WebDAV ਥਾਂ ਸ਼ਾਮਲ ਕਰੋ</string>
     <string name="clipboard_board_off">ਬੰਦ</string>
@@ -1731,7 +1716,7 @@
     <string name="clipboard_key_row_subtitle">ਕਲਿੱਪਬੋਰਡ ਪੈਨਲ ਦੇ ਹੇਠਾਂ ਕੁੰਜੀਆਂ ਦੀ ਇੱਕ ਕਤਾਰ</string>
     <string name="clipboard_key_row_title">ABC, ਸਪੇਸ ਅਤੇ ਐਂਟਰ ਕੁੰਜੀਆਂ</string>
     <string name="clipboard_limits_group">ਸੀਮਾਵਾਂ</string>
-    <string name="clipboard_line_spacing_info">100% \'ਤੇ ਇੱਕ ਕਲਿੱਪ ਦੀਆਂ ਲਾਈਨਾਂ ਓਨੀਆਂ ਹੀ ਨੇੜੇ ਹੁੰਦੀਆਂ ਹਨ ਜਿੰਨੀਆਂ ਫੌਂਟ ਇਜਾਜ਼ਤ ਦਿੰਦਾ ਹੈ। ਉਹਨਾਂ ਨੂੰ ਫੈਲਾਉਣ ਲਈ ਇਸਨੂੰ ਵਧਾਓ। ਡਿਫੌਲਟ 130% ਹੈ।</string>
+    <string name="clipboard_line_spacing_info" formatted="false">100% \'ਤੇ ਇੱਕ ਕਲਿੱਪ ਦੀਆਂ ਲਾਈਨਾਂ ਓਨੀਆਂ ਹੀ ਨੇੜੇ ਹੁੰਦੀਆਂ ਹਨ ਜਿੰਨੀਆਂ ਫੌਂਟ ਇਜਾਜ਼ਤ ਦਿੰਦਾ ਹੈ। ਉਹਨਾਂ ਨੂੰ ਫੈਲਾਉਣ ਲਈ ਇਸਨੂੰ ਵਧਾਓ। ਡਿਫੌਲਟ 130% ਹੈ।</string>
     <string name="clipboard_line_spacing_subtitle">ਕਲਿੱਪ ਦੇ ਟੈਕਸਟ ਦੀਆਂ ਲਾਈਨਾਂ ਵਿਚਕਾਰ ਖਾਲੀ ਥਾਂ</string>
     <string name="clipboard_line_spacing_title">ਲਾਈਨ ਸਪੇਸਿੰਗ</string>
     <string name="clipboard_line_spacing_value">%1$d%%</string>
@@ -1805,8 +1790,8 @@
     <string name="clipboard_search_notes_info">ਇਸ ਸੈਟਿੰਗ ਦੇ ਚਾਲੂ ਹੋਣ ਨਾਲ, ਕਲਿੱਪਬੋਰਡ ਖੋਜ ਤੁਹਾਡੀਆਂ ਨੋਟਸ ਦੇ ਅੰਦਰ ਵੀ ਦੇਖਦੀ ਹੈ ਅਤੇ ਉਹਨਾਂ ਪੈਰਾਗ੍ਰਾਫਾਂ ਨੂੰ ਸੂਚੀਬੱਧ ਕਰਦੀ ਹੈ ਜੋ ਇਸ ਦੁਆਰਾ ਲੱਭੀਆਂ ਗਈਆਂ ਕਲਿੱਪਾਂ ਤੋਂ ਉੱਪਰ ਮੇਲ ਖਾਂਦੇ ਹਨ। ਇਸਨੂੰ ਟਾਈਪ ਕਰਨ ਲਈ ਕਿਸੇ ਅੰਸ਼ \'ਤੇ ਟੈਪ ਕਰੋ, ਜਾਂ ਇਸਦਾ ਨੋਟ ਖੋਲ੍ਹਣ ਲਈ ਇਸਨੂੰ ਦਬਾ ਕੇ ਰੱਖੋ। ਰੈਗੂਲਰ ਐਕਸਪ੍ਰੈਸ਼ਨ ਸਵਿੱਚ ਅਤੇ ਟੈਗ ਫਿਲਟਰ ਵੀ ਨੋਟਸ \'ਤੇ ਕੰਮ ਕਰਦੇ ਹਨ: ਹਵਾਲੇ ਵਜੋਂ ਟੈਗ ਕੀਤਾ ਗਿਆ ਨੋਟ ਇਸਦੇ ਨਾਲ ਇੱਕ ਕਲਿੱਪ ਵਾਂਗ ਹਵਾਲੇ ਟੈਗ ਦੇ ਹੇਠਾਂ ਦਿਖਾਈ ਦਿੰਦਾ ਹੈ। ਲਿੰਕ, ਚਿੱਤਰ, ਫਾਈਲਾਂ, ਪਿੰਨ ਕੀਤੇ, ਅਨਪਿੰਨ ਕੀਤੇ ਅਤੇ ਡੁਪਲੀਕੇਟ ਫਿਲਟਰ ਨੋਟਸ ਨੂੰ ਛੱਡ ਦਿੰਦੇ ਹਨ। ਲਾਕ ਕੀਤੇ ਨੋਟਸ ਦੀ ਕਦੇ ਖੋਜ ਨਹੀਂ ਕੀਤੀ ਜਾਂਦੀ। ਇਹ ਸੈਟਿੰਗ ਡਿਫਾਲਟ ਤੌਰ \'ਤੇ ਚਾਲੂ ਹੁੰਦੀ ਹੈ।</string>
     <string name="clipboard_search_notes_subtitle">ਕਲਿੱਪਾਂ ਦੇ ਉੱਪਰ, ਤੁਹਾਡੇ ਨੋਟਸ ਵਿੱਚੋਂ ਖੋਜ ਨਾਲ ਮੇਲ ਖਾਂਦੇ ਹਿੱਸੇ ਸੂਚੀਬੱਧ ਕਰੋ</string>
     <string name="clipboard_search_notes_title">ਨੋਟਸ ਵਿੱਚ ਵੀ ਖੋਜੋ</string>
-    <string name="clipboard_search_regex_info">ਇਸ ਸੈਟਿੰਗ ਦੇ ਚਾਲੂ ਹੋਣ ਨਾਲ, ਕਲਿੱਪਬੋਰਡ ਖੋਜ ਵਿੱਚ ਜੋ ਤੁਸੀਂ ਟਾਈਪ ਕਰਦੇ ਹੋ ਉਹ ਸਾਦੇ ਟੈਕਸਟ ਦੀ ਬਜਾਏ ਇੱਕ ਰੈਗੂਲਰ ਐਕਸਪ੍ਰੈਸ਼ਨ ਹੁੰਦਾ ਹੈ। ^https ਉਹਨਾਂ ਕਲਿੱਪਾਂ ਨੂੰ ਲੱਭਦਾ ਹੈ ਜੋ ਵੈੱਬ ਪਤੇ ਨਾਲ ਸ਼ੁਰੂ ਹੁੰਦੇ ਹਨ, \d{6} ਲਗਾਤਾਰ ਛੇ ਅੰਕ ਲੱਭਦਾ ਹੈ, ਅਤੇ invoice|receipt ਦੋਵਾਂ ਵਿੱਚੋਂ ਕੋਈ ਵੀ ਸ਼ਬਦ ਲੱਭਦਾ ਹੈ। ਕੇਸ ਕਦੇ ਮਾਇਨੇ ਨਹੀਂ ਰੱਖਦਾ। ਇੱਕ ਪੈਟਰਨ ਜੋ ਅਜੇ ਪੂਰਾ ਨਹੀਂ ਹੋਇਆ ਹੈ, ਜਿਵੇਂ ਕਿ ਇੱਕ ਖੁੱਲਾ ਬਰੈਕਟ, ਉਦੋਂ ਤੱਕ ਸਾਦੇ ਟੈਕਸਟ ਵਜੋਂ ਖੋਜਿਆ ਜਾਂਦਾ ਹੈ ਜਦੋਂ ਤੱਕ ਇਹ ਪੂਰਾ ਨਹੀਂ ਹੋ ਜਾਂਦਾ, ਇਸ ਲਈ ਤੁਹਾਡੇ ਟਾਈਪ ਕਰਨ ਦੌਰਾਨ ਸੂਚੀ ਖਾਲੀ ਨਹੀਂ ਹੁੰਦੀ। ਇਹ ਸੈਟਿੰਗ ਡਿਫੌਲਟ ਰੂਪ ਵਿੱਚ ਬੰਦ ਹੁੰਦੀ ਹੈ।</string>
-    <string name="clipboard_search_regex_subtitle">ਖੋਜ ਨੂੰ ਇੱਕ ਪੈਟਰਨ ਵਜੋਂ ਪੜ੍ਹੋ, ਜਿਵੇਂ ਕਿ ^https ਜਾਂ \d{6}</string>
+    <string name="clipboard_search_regex_info">ਇਸ ਸੈਟਿੰਗ ਦੇ ਚਾਲੂ ਹੋਣ ਨਾਲ, ਕਲਿੱਪਬੋਰਡ ਖੋਜ ਵਿੱਚ ਜੋ ਤੁਸੀਂ ਟਾਈਪ ਕਰਦੇ ਹੋ ਉਹ ਸਾਦੇ ਟੈਕਸਟ ਦੀ ਬਜਾਏ ਇੱਕ ਰੈਗੂਲਰ ਐਕਸਪ੍ਰੈਸ਼ਨ ਹੁੰਦਾ ਹੈ। ^https ਉਹਨਾਂ ਕਲਿੱਪਾਂ ਨੂੰ ਲੱਭਦਾ ਹੈ ਜੋ ਵੈੱਬ ਪਤੇ ਨਾਲ ਸ਼ੁਰੂ ਹੁੰਦੇ ਹਨ, \\d{6} ਲਗਾਤਾਰ ਛੇ ਅੰਕ ਲੱਭਦਾ ਹੈ, ਅਤੇ invoice|receipt ਦੋਵਾਂ ਵਿੱਚੋਂ ਕੋਈ ਵੀ ਸ਼ਬਦ ਲੱਭਦਾ ਹੈ। ਕੇਸ ਕਦੇ ਮਾਇਨੇ ਨਹੀਂ ਰੱਖਦਾ। ਇੱਕ ਪੈਟਰਨ ਜੋ ਅਜੇ ਪੂਰਾ ਨਹੀਂ ਹੋਇਆ ਹੈ, ਜਿਵੇਂ ਕਿ ਇੱਕ ਖੁੱਲਾ ਬਰੈਕਟ, ਉਦੋਂ ਤੱਕ ਸਾਦੇ ਟੈਕਸਟ ਵਜੋਂ ਖੋਜਿਆ ਜਾਂਦਾ ਹੈ ਜਦੋਂ ਤੱਕ ਇਹ ਪੂਰਾ ਨਹੀਂ ਹੋ ਜਾਂਦਾ, ਇਸ ਲਈ ਤੁਹਾਡੇ ਟਾਈਪ ਕਰਨ ਦੌਰਾਨ ਸੂਚੀ ਖਾਲੀ ਨਹੀਂ ਹੁੰਦੀ। ਇਹ ਸੈਟਿੰਗ ਡਿਫੌਲਟ ਰੂਪ ਵਿੱਚ ਬੰਦ ਹੁੰਦੀ ਹੈ।</string>
+    <string name="clipboard_search_regex_subtitle">ਖੋਜ ਨੂੰ ਇੱਕ ਪੈਟਰਨ ਵਜੋਂ ਪੜ੍ਹੋ, ਜਿਵੇਂ ਕਿ ^https ਜਾਂ \\d{6}</string>
     <string name="clipboard_search_regex_title">ਰੈਗੂਲਰ ਐਕਸਪ੍ਰੈਸ਼ਨ</string>
     <string name="clipboard_search_subtitle">ਕਲਿੱਪਬੋਰਡ ਪੈਨਲ ਦੇ ਸਿਖਰ \'ਤੇ ਇੱਕ ਖੋਜ ਪੱਟੀ ਦਿਖਾਓ। ਜਿਵੇਂ ਤੁਸੀਂ ਟਾਈਪ ਕਰਦੇ ਹੋ ਇਹ ਇਤਿਹਾਸ ਨੂੰ ਫਿਲਟਰ ਕਰਦੀ ਹੈ</string>
     <string name="clipboard_search_title">ਖੋਜ ਪੱਟੀ</string>
@@ -1870,7 +1855,6 @@
     <string name="clock_alarms_info">ਇਹ ਹਰ ਅਲਾਰਮ \'ਤੇ ਲਾਗੂ ਹੁੰਦੇ ਹਨ। ਇੱਕ ਅਲਾਰਮ ਆਪਣੀ ਖੁਦ ਦੀ ਸਨੂਜ਼ ਲੰਬਾਈ ਅਤੇ ਵਾਈਬ੍ਰੇਸ਼ਨ ਰੱਖ ਸਕਦਾ ਹੈ, ਜੋ ਇਸਦੇ ਸੰਪਾਦਕ ਵਿੱਚ ਸੈੱਟ ਕੀਤੀ ਜਾਂਦੀ ਹੈ।</string>
     <string name="clock_auto_silence_subtitle">ਇੱਕ ਅਲਾਰਮ ਜਿਸਦਾ ਕੋਈ ਜਵਾਬ ਨਹੀਂ ਦਿੰਦਾ, ਉਹ ਆਪਣੇ ਆਪ ਬੰਦ ਹੋ ਜਾਂਦਾ ਹੈ ਅਤੇ ਇਤਿਹਾਸ ਵਿੱਚ ਖੁੰਝੇ ਹੋਏ ਵਜੋਂ ਦਿਖਾਈ ਦਿੰਦਾ ਹੈ</string>
     <string name="clock_auto_silence_title">ਇਸ ਤੋਂ ਬਾਅਦ ਵੱਜਣਾ ਬੰਦ ਕਰੋ</string>
-    <string name="clock_auto_snooze_forever">जदुं तक जुवरत नहीं दलेण</string>
     <string name="clock_auto_snooze_subtitle">ਇੱਕ ਅਲਾਰਮ ਜੋ ਆਪਣੇ ਆਪ ਵੱਜਣਾ ਬੰਦ ਕਰ ਦਿੰਦਾ ਹੈ, ਉਹ ਇਸ ਤੋਂ ਪਹਿਲਾਂ ਕਿ ਖੁੰਝਿਆ ਹੋਇਆ ਮੰਨਿਆ ਜਾਵੇ, ਇੰਨੀ ਵਾਰ ਸਨੂਜ਼ ਹੁੰਦਾ ਹੈ</string>
     <string name="clock_auto_snooze_title">ਜਦੋਂ ਕੋਈ ਜਵਾਬ ਨਾ ਦੇਵੇ ਤਾਂ ਸਨੂਜ਼ ਕਰੋ</string>
     <string name="clock_channel_sound_subtitle">ਅਲਾਰਮ ਅਤੇ ਟਾਈਮਰ ਐਂਡਰਾਇਡ ਦੇ ਅਲਾਰਮ ਨੋਟੀਫਿਕੇਸ਼ਨ ਰਾਹੀਂ ਵੱਜਦੇ ਹਨ। ਇਸਦੇ ਲਈ ਐਂਡਰਾਇਡ ਦੇ ਸੈਟਿੰਗ ਪੇਜ \'ਤੇ ਇਸਦੀ ਆਵਾਜ਼ ਅਤੇ ਵਾਈਬ੍ਰੇਸ਼ਨ ਚੁਣੋ।</string>
@@ -1940,7 +1924,6 @@
     <string name="clock_ring_timer_done">ਸਮਾਂ ਸਮਾਪਤ ਹੋ ਗਿਆ ਹੈ</string>
     <string name="clock_ringing_now_alarm">ਇੱਕ ਅਲਾਰਮ। ਇਸਦਾ ਜਵਾਬ ਦੇਣ ਲਈ ਟੈਪ ਕਰੋ</string>
     <string name="clock_ringing_now_timer">ਇੱਕ ਟਾਈਮਰ। ਇਸਦਾ ਜਵਾਬ ਦੇਣ ਲਈ ਟੈਪ ਕਰੋ</string>
-    <string name="clock_ringing_now_title">अब बज रहा है</string>
     <plurals name="clock_seconds_value">
         <item quantity="one">%d ਸਕਿੰਟ</item>
         <item quantity="other">%d ਸਕਿੰਟ</item>
@@ -2053,11 +2036,6 @@
     <string name="community_publish_saved_title">ਸੇਵ ਕੀਤੀਆਂ</string>
     <string name="community_publish_shrink">ਛੋਟਾ ਕਰੋ</string>
     <string name="community_publish_snippets_all">ਸਾਰੇ ਸਨਿਪਟ</string>
-    <plurals name="community_publish_snippets_check">
-        <item quantity="one">1 सनवलण डसररहलवलणलै।</item>
-        <item quantity="other">%d सनवलण डसररहलवलणलै।</item>
-    </plurals>
-    <string name="community_publish_snippets_folder_label">सहलवण लई डसर</string>
     <string name="community_publish_sticker_pack_desc">ਹਰ ਕਿਸੇ ਨਾਲ %1$s ਸਾਂਝਾ ਕਰੋ</string>
     <string name="community_publish_tags_hint">ਕੌਮਿਆਂ ਦੁਆਰਾ ਵੱਖ ਕੀਤਾ ਗਿਆ: ਡਾਰਕ, ਪੇਸਟਲ, ਮਿਨੀਮਲ</string>
     <string name="community_publish_tags_label">ਟੈਗ</string>
@@ -2068,7 +2046,7 @@
     <string name="community_publish_updates_hint">ਤੁਹਾਡੇ ਦੁਆਰਾ ਪਹਿਲਾਂ ਪ੍ਰਕਾਸ਼ਿਤ ਕੀਤੇ ਗਏ %1$s ਦੀ ਆਈਡੀ, ਤਾਂ ਜੋ ਇਸਦਾ ਨਵਾਂ ਸੰਸਕਰਣ ਭੇਜਿਆ ਜਾ ਸਕੇ</string>
     <string name="community_publish_updates_label">ਤੁਹਾਡੀ ਪਿਛਲੀ ਫਾਈਲ ਨੂੰ ਬਦਲਦਾ ਹੈ (ਵਿਕਲਪਿਕ)</string>
     <string name="copy_rules_add_action">ਇੱਕ ਨਿਯਮ ਸ਼ਾਮਲ ਕਰੋ</string>
-    <string name="copy_rules_add_body">ਪੈਟਰਨ ਇੱਕ ਨਿਯਮਤ ਸਮੀਕਰਨ ਹੈ, ਅਤੇ ਕੇਸ ਮਾਇਨੇ ਨਹੀਂ ਰੱਖਦਾ। https?://(www\.)? ਹਰ ਵੈੱਬ ਪਤੇ ਦੇ ਅੱਗੋਂ ਹਟਾ ਦਿੰਦਾ ਹੈ। ਬਦਲਵਾਂ ਪੈਟਰਨ ਦੇ ਇੱਕ ਸਮੂਹ ਦਾ ਨਾਮ ਦੇ ਸਕਦਾ ਹੈ, ਜਿਵੇਂ ਕਿ $1।</string>
+    <string name="copy_rules_add_body">ਪੈਟਰਨ ਇੱਕ ਨਿਯਮਤ ਸਮੀਕਰਨ ਹੈ, ਅਤੇ ਕੇਸ ਮਾਇਨੇ ਨਹੀਂ ਰੱਖਦਾ। https?://(www\\.)? ਹਰ ਵੈੱਬ ਪਤੇ ਦੇ ਅੱਗੋਂ ਹਟਾ ਦਿੰਦਾ ਹੈ। ਬਦਲਵਾਂ ਪੈਟਰਨ ਦੇ ਇੱਕ ਸਮੂਹ ਦਾ ਨਾਮ ਦੇ ਸਕਦਾ ਹੈ, ਜਿਵੇਂ ਕਿ $1।</string>
     <string name="copy_rules_add_title">ਇੱਕ ਨਿਯਮ ਸ਼ਾਮਲ ਕਰੋ</string>
     <string name="copy_rules_bad_pattern">ਇਹ ਪੈਟਰਨ ਅਜੇ ਇੱਕ ਰੈਗੂਲਰ ਐਕਸਪ੍ਰੈਸ਼ਨ ਨਹੀਂ ਹੈ</string>
     <string name="copy_rules_delete_desc">ਨਿਯਮ %1$s ਨੂੰ ਮਿਟਾਓ</string>
@@ -2117,7 +2095,6 @@
     <string name="custombuttons_makers_group">ਸ਼ਾਰਟਕੱਟ ਬਣਾਉਣ ਵਾਲੀਆਂ ਐਪਾਂ</string>
     <string name="custombuttons_nav_subtitle">ਹੋਰ ਐਪਾਂ ਦੇ ਸ਼ਾਰਟਕੱਟ, ਸੈਟਿੰਗ ਸਵਿੱਚਾਂ ਅਤੇ ਸੈਟਿੰਗ ਪੰਨੇ, ਕੁੰਜੀਆਂ ਤੋਂ ਇੱਕ ਟੈਪ ਨਾਲ</string>
     <string name="custombuttons_no_plugins">ਸ਼ਾਮਲ ਕਰਨ ਲਈ ਕੋਈ ਪਲੱਗਇਨ ਨਹੀਂ ਹੈ। ਪਹਿਲਾਂ ਪਲੱਗਇਨ ਚਾਲੂ ਕਰੋ ਅਤੇ ਇੱਕ ਸਥਾਪਿਤ ਕਰੋ।</string>
-    <string name="custombuttons_on_toolbar">टूलबल उते</string>
     <string name="custombuttons_page_favourites_subtitle">ਸਕ੍ਰੀਨਾਂ ਅਤੇ ਸੈਟਿੰਗਾਂ ਜਿਨ੍ਹਾਂ ਨੂੰ ਤੁਸੀਂ ਸਟਾਰ ਕੀਤਾ ਹੈ</string>
     <string name="custombuttons_row_subtitle">%1$s, %2$s</string>
     <string name="custombuttons_setting_row_subtitle">ਜਦੋਂ ਬਟਨ ਚਾਲੂ ਹੁੰਦਾ ਹੈ ਤਾਂ ਇਹ ਜਗਦਾ ਹੈ</string>
@@ -2397,9 +2374,9 @@
         <item quantity="other">ਟੇਬਲ ਤੋਂ %1$d ਸਨਿੱਪਟ ਆਯਾਤ ਕਰੀਏ?</item>
     </plurals>
     <string name="expander_deleted_snackbar">%1$s ਮਿਟਾਇਆ ਗਿਆ</string>
-    <string name="expander_escape_backslash_label">ਬੈਕਸਲੈਸ਼ \</string>
+    <string name="expander_escape_backslash_label">ਬੈਕਸਲੈਸ਼ \\</string>
     <string name="expander_escape_backtick_label">ਬੈਕਟਿਕ `</string>
-    <string name="expander_escape_info">ਤੁਰੰਤ ਫੈਲਣ ਲਈ ਸੈੱਟ ਕੀਤਾ ਗਿਆ ਇੱਕ ਸਨਿੱਪਟ ਜਿਵੇਂ ਹੀ ਤੁਸੀਂ ਆਖਰੀ ਅੱਖਰ ਟਾਈਪ ਕਰਦੇ ਹੋ, ਇਸਦੇ ਟ੍ਰਿਗਰ ਨੂੰ ਬਦਲ ਦਿੰਦਾ ਹੈ। ਟ੍ਰਿਗਰ ਤੋਂ ਬਿਲਕੁਲ ਪਹਿਲਾਂ ਇਹ ਅੱਖਰ ਟਾਈਪ ਕਰੋ ਅਤੇ ਟ੍ਰਿਗਰ ਟੈਕਸਟ ਵਜੋਂ ਰਹਿੰਦਾ ਹੈ। ਅੱਖਰ ਖੁਦ ਹਟਾ ਦਿੱਤਾ ਜਾਂਦਾ ਹੈ। ਡਿਫੌਲਟ ਇੱਕ ਬੈਕਸਲੈਸ਼ ਹੈ, ਇਸ ਲਈ \btw, btw ਦਿੰਦਾ ਹੈ। ਜੇਕਰ ਤੁਸੀਂ ਸ਼ਬਦਾਂ ਦੇ ਸਾਹਮਣੇ ਇਸ ਅੱਖਰ ਦੀ ਵਰਤੋਂ ਕਰਦੇ ਹੋ ਤਾਂ \'ਬੰਦ\' ਚੁਣੋ।</string>
+    <string name="expander_escape_info">ਤੁਰੰਤ ਫੈਲਣ ਲਈ ਸੈੱਟ ਕੀਤਾ ਗਿਆ ਇੱਕ ਸਨਿੱਪਟ ਜਿਵੇਂ ਹੀ ਤੁਸੀਂ ਆਖਰੀ ਅੱਖਰ ਟਾਈਪ ਕਰਦੇ ਹੋ, ਇਸਦੇ ਟ੍ਰਿਗਰ ਨੂੰ ਬਦਲ ਦਿੰਦਾ ਹੈ। ਟ੍ਰਿਗਰ ਤੋਂ ਬਿਲਕੁਲ ਪਹਿਲਾਂ ਇਹ ਅੱਖਰ ਟਾਈਪ ਕਰੋ ਅਤੇ ਟ੍ਰਿਗਰ ਟੈਕਸਟ ਵਜੋਂ ਰਹਿੰਦਾ ਹੈ। ਅੱਖਰ ਖੁਦ ਹਟਾ ਦਿੱਤਾ ਜਾਂਦਾ ਹੈ। ਡਿਫੌਲਟ ਇੱਕ ਬੈਕਸਲੈਸ਼ ਹੈ, ਇਸ ਲਈ \\btw, btw ਦਿੰਦਾ ਹੈ। ਜੇਕਰ ਤੁਸੀਂ ਸ਼ਬਦਾਂ ਦੇ ਸਾਹਮਣੇ ਇਸ ਅੱਖਰ ਦੀ ਵਰਤੋਂ ਕਰਦੇ ਹੋ ਤਾਂ \'ਬੰਦ\' ਚੁਣੋ।</string>
     <string name="expander_escape_off_label">ਬੰਦ</string>
     <string name="expander_escape_subtitle">ਇਸਨੂੰ ਇੱਕ ਟ੍ਰਿਗਰ ਦੇ ਸਾਹਮਣੇ ਟਾਈਪ ਕਰੋ ਜੋ ਤੁਰੰਤ ਫੈਲ ਜਾਂਦਾ ਹੈ ਤਾਂ ਜੋ ਟ੍ਰਿਗਰ ਨੂੰ ਟੈਕਸਟ ਵਜੋਂ ਰੱਖਿਆ ਜਾ ਸਕੇ</string>
     <string name="expander_escape_title">Escape ਅੱਖਰ</string>
@@ -2418,7 +2395,6 @@
     <string name="expander_export_notes_title">ਜੋ Espanso ਨਹੀਂ ਲੈ ਜਾ ਸਕਦਾ</string>
     <string name="expander_export_target_title">ਸਨਿੱਪਟਾਂ ਨੂੰ ਇਸ ਤਰ੍ਹਾਂ ਐਕਸਪੋਰਟ ਕਰੋ</string>
     <string name="expander_folder_bulk_apply">ਲਾਗੂ ਕਰੋ</string>
-    <string name="expander_folder_bulk_done_snackbar">%1$s विच</string>
     <string name="expander_folder_bulk_leave">ਜਿਵੇਂ ਹੈ ਉਵੇਂ ਛੱਡੋ</string>
     <string name="expander_folder_bulk_note">ਪੈਟਰਨ ਟਰਿਗਰ ਵਾਲਾ ਸਨਿਪਟ ਆਪਣੇ ਖੁਦ ਦੇ ਵੱਡੇ ਅੱਖਰਾਂ ਅਤੇ ਵਿਸਤਾਰ ਨੂੰ ਬਰਕਰਾਰ ਰੱਖਦਾ ਹੈ। ਵਿਸਤਾਰ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ ਪੁੱਛਣ ਵਾਲਾ ਸਨਿਪਟ ਤੁਰੰਤ ਵਿਸਤਾਰ ਨਹੀਂ ਕਰਦਾ ਹੈ।</string>
     <string name="expander_folder_bulk_off">ਬੰਦ</string>
@@ -2526,7 +2502,6 @@
     <string name="expander_target_native_body">ਸਭ ਕੁਝ ਰੱਖਦਾ ਹੈ, ਜਿਸ ਵਿੱਚ ਫੋਲਡਰ ਅਤੇ ਕਿਹੜੇ ਸਨਿੱਪਟ ਪਹਿਲਾਂ ਪੁੱਛਦੇ ਹਨ, ਸ਼ਾਮਲ ਹਨ।</string>
     <string name="expander_target_package">ਇੱਕ Espanso ਪੈਕੇਜ</string>
     <string name="expander_target_package_body">ਇੱਕ .zip ਫਾਈਲ ਜਿਸਨੂੰ ਤੁਸੀਂ ਕੰਪਿਊਟਰ \'ਤੇ ਇੰਸਟਾਲ ਕਰ ਸਕਦੇ ਹੋ ਜਾਂ ਦੂਜਿਆਂ ਨਾਲ ਸਾਂਝਾ ਕਰ ਸਕਦੇ ਹੋ।</string>
-    <string name="expander_target_text">ਇੱਕ ਟੈਕਸਟ ਫ਼ाइल</string>
     <string name="expander_target_text_body">ਇੱਕ .txt ਫ਼ਾਈਲ ਵਿੱਚ ਹਰ ਇੱਕ ਸਨਿੱਪਟ === ਟਰਿੱਗਰ === ਬਲੌਕ ਵਜੋਂ। ਤਸਵੀਰ ਸਨਿੱਪਟ ਵਿੱਚ ਸਿਰਫ਼ ਤਸਵੀਰ ਦਾ ਫ਼ਾਈਲ ਨਾਮ ਰਹਿੰਦਾ ਹੈ।</string>
     <string name="expander_text_action">ਪਾਠ ਵਜੋਂ ਸੰਪਾਦਿਤ ਕਰੋ</string>
     <plurals name="expander_text_diff_added">
@@ -2685,7 +2660,6 @@
         <item quantity="other">ਬੈਕਅੱਪ ਵਿੱਚ ਡਾਊਨਲੋਡ ਸ਼امل ਨਹੀਂ ਹੁੰਦੇ ਹਨ। %1$d ਫੀਚਰ ਲਾਇਬ੍ਰੇਰੀਆਂ ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਨਹੀਂ ਹਨ।</item>
     </plurals>
     <string name="feature_libraries_built_in">ਇਸ ਬਿਲਡ ਵਿੱਚ ਐਪ ਵਿੱਚ ਹਰ ਫੀਚਰ ਲਾਇਬ੍ਰੇਰੀ ਹੈ। ਡਾਊਨਲੋਡ ਕਰਨ ਲਈ ਕੁਝ ਵੀ ਨਹੀਂ ਹੈ।</string>
-    <string name="feature_libraries_caption">हर सुवलीत अठी वरतती वेले आणण आपणी भरली दलेण वरतलली वनी इनुं इथे दलेण भरली जलैत रखो।</string>
     <string name="feature_libraries_download_all">ਸਾਰੀਆਂ ਗੁੰਮਸ਼ੁਦਾ ਡਾਊਨਲੋਡ ਕਰੋ</string>
     <string name="feature_libraries_download_all_sized">ਸਾਰੀਆਂ ਗਾਇਬ ਡਾਊਨਲੋਡ ਕਰੋ (%1$s)</string>
     <string name="feature_libraries_downloading">ਡਾਊਨਲੋਡ ਕੀਤਾ ਜਾ ਰਿਹਾ ਹੈ…</string>
@@ -2767,7 +2741,6 @@
     <string name="floating_button_app_picker_empty">ਕੋਈ ਐਪ ਨਹੀਂ ਮਿਲੀ</string>
     <string name="floating_button_app_picker_group">ਐਪਸ</string>
     <string name="floating_button_app_picker_title">ਇੱਕ ਐਪ ਚੁਣੋ</string>
-    <string name="floating_button_app_picker_work_group">वर्क ऐप्स</string>
     <string name="floating_button_behaviour_group">ਵਿਵਹਾਰ</string>
     <string name="floating_button_category_add_pick_title">%1$s ਵਿੱਚ ਸ਼ਾਮਲ ਕਰੋ</string>
     <string name="floating_button_category_add_title">ਕੋਈ ਕਾਰਵਾਈ ਸ਼ਾਮਲ ਕਰੋ</string>
@@ -2797,7 +2770,6 @@
     <string name="floating_button_flick_down_left_title">ਹੇਠਾਂ ਅਤੇ ਖੱਬੇ ਸਵਾਈਪ ਕਰੋ</string>
     <string name="floating_button_flick_down_right_title">ਹੇਠਾਂ ਅਤੇ ਸੱਜੇ ਪਾਸੇ ਸਵਾਈਪ ਕਰੋ</string>
     <string name="floating_button_flick_down_title">ਹੇਠਾਂ ਵੱਲ ਸਵਾਈਪ ਕਰੋ</string>
-    <string name="floating_button_flick_left_title">बाएँ स्वाइप करें</string>
     <string name="floating_button_flick_right_title">ਸੱਜੇ ਪਾਸੇ ਸਵਾਈਪ ਕਰੋ</string>
     <string name="floating_button_flick_unbound">ਕੁਝ ਨਹੀਂ</string>
     <string name="floating_button_flick_up_left_title">ਉੱਪਰ ਅਤੇ ਖੱبੇ ਪਾਸੇ ਸਵਾਈਪ ਕਰੋ</string>
@@ -2974,14 +2946,12 @@
     <string name="fonts_tool_floating_desc">ਕੀਬੋਰਡ ਨੂੰ ਇੱਕ ਪੈਨਲ ਵਿੱਚ ਵੱਖ ਕਰੋ ਜਿਸਨੂੰ ਤੁਸੀਂ ਹਿਲਾ ਸਕਦੇ ਹੋ</string>
     <string name="fonts_tool_floating_title">ਫਲੋਟਿੰਗ ਕੀਬੋਰਡ</string>
     <string name="fonts_tool_gallery_desc">ਕੀਬੋਰਡ ਦੇ ਅੰਦਰ ਤੁਹਾਡੀਆਂ ਫੋਟੋਆਂ ਅਤੇ ਵੀਡੀਓ: ਐਲਬਮਾਂ, ਚੋਣਾਂ, ਇੱਕ ਵਿਊਅਰ ਅਤੇ ਇੱਕ ਐਡੀਟਰ, ਅਤੇ ਇੱਕ ਭੇਜਣ ਦਾ ਵਿਕਲਪ ਜੋ ਐਪ ਨੂੰ ਸਿਰਫ਼ ਇੱਕ ਕਾਪੀ ਦਿੰਦਾ ਹੈ</string>
-    <string name="fonts_tool_gif_desc">GIFs (Klipy, GIPHY) ਖੋਜੋ ਅਤੇ ਉਹਨਾਂ ਨੂੰ ਕੀਬੋਰਡ ਤੋਂ ਭੇਜੋ</string>
     <string name="fonts_tool_grammar_desc">ਵਿਆਕਰਣ ਦੀਆਂ ਸਮੱਸਿਆਵਾਂ ਲਈ ਤੁਹਾਡੇ ਦੁਆਰਾ ਲਿਖੇ ਟੈਕਸਟ ਦੀ ਜਾਂਚ ਕਰੋ। ਹਾਰਪਰ ਇਹ ਔਫਲਾਈਨ ਕਰਦਾ ਹੈ</string>
     <string name="fonts_tool_grammar_title">ਵਿਆਕਰਣ ਜਾਂਚ</string>
     <string name="fonts_tool_handwriting_desc">ਉਂਗਲ ਜਾਂ S Pen ਨਾਲ ਹੱਥ ਨਾਲ ਸ਼ਬਦ ਲਿਖੋ। ਤੁਹਾਡੀ ਡਿਵਾਈਸ ਇਸਨੂੰ ਪਛਾਣ ਲਵੇਗੀ</string>
     <string name="fonts_tool_hide_keyboard_desc">ਇੱਕ ਵਾਰ ਦਬਾ ਕੇ ਕੀਬੋਰਡ ਨੂੰ ਲੁਕਾਓ</string>
     <string name="fonts_tool_hide_keyboard_title">ਕੀਬੋਰਡ ਲੁਕਾਓ</string>
     <string name="fonts_tool_home_assistant_desc">ਕੀਬੋਰਡ ਤੋਂ ਤੁਹਾਡਾ ਘਰ: Home Assistant, Google Home, SmartThings, Hue, openHAB, Smart Life ਜਾਂ SwitchBot ਲਾਈਟਾਂ, ਸਵਿੱਚਾਂ, ਬਲਾਇੰਡਸ, ਥਰਮੋਸਟੈਟਸ, ਮੀਡੀਆ ਅਤੇ ਸੈਂਸਰਾਂ ਦੇ ਕਮਰਿਆਂ ਵਜੋਂ, ਲਾਈਵ</string>
-    <string name="fonts_tool_homophones_desc">कीरक्टर दी सूची</string>
     <string name="fonts_tool_image_search_desc">ਕੀਬੋਰਡ ਤੋਂ ਚਿੱਤਰਾਂ ਦੀ ਖੋਜ ਕਰੋ। ਭੇਜਣ ਲਈ ਕਿਸੇ ਚਿੱਤਰ ਨੂੰ ਦਬਾਓ</string>
     <string name="fonts_tool_image_search_title">ਚਿੱਤਰ ਖੋਜ</string>
     <string name="fonts_tool_incognito_desc">ਇੱਕ ਵਾਰ ਦਬਾਉਣ ਨਾਲ ਸਿੱਖਣ ਅਤੇ ਕਲਿੱਪਬੋਰਡ ਕੈਪਚਰ ਰੁਕ ਜਾਂਦਾ ਹੈ</string>
@@ -3111,8 +3081,6 @@
     <string name="foreign_backup_languages_note">ਐਪ ਇਹਨਾਂ ਭਾਸ਼ਾਵਾਂ ਨੂੰ ਤੁਹਾਡੀਆਂ ਮੌਜੂਦਾ ਭਾਸ਼ਾਵਾਂ ਵਿੱਚ ਜੋੜਦੀ ਹੈ, ਅਤੇ ਉਹਨਾਂ ਦੇ ਸ਼ਬਦਕੋਸ਼ ਡਾਊਨਲੋਡ ਕਰਦੀ ਹੈ।</string>
     <string name="foreign_backup_learned_title">ਤੁਹਾਡੀ ਟਾਈਪਿੰਗ ਤੋਂ ਸਿੱਖੇ ਗਏ ਸ਼ਬਦ (%1$s)</string>
     <string name="foreign_backup_left_backgrounds">ਬੈਕਗ੍ਰਾਊਂਡ ਤਸਵੀਰਾਂ</string>
-    <string name="foreign_backup_left_base_dictionaries">ĩűűđĩ</string>
-    <string name="foreign_backup_left_chords">ĩűűđĩ</string>
     <string name="foreign_backup_left_clipboard">ਕਲਿੱਪਬੋਰਡ ਇਤਿਹਾਸ</string>
     <string name="foreign_backup_left_fonts">ਕਸਟਮ ਫੌਂਟ</string>
     <string name="foreign_backup_left_models">ਭਾਸ਼ਾ ਮਾਡਲ ਅਤੇ ਹੋਰ ਵੱਡੀਆਂ ਫਾਈਲਾਂ</string>
@@ -3132,7 +3100,6 @@
         <item quantity="one">%1$d ĩűűđĩ</item>
         <item quantity="other">%1$d ĩűűđĩ</item>
     </plurals>
-    <string name="foreign_backup_snippets_title">ĩűűđĩ</string>
     <string name="foreign_backup_theme_active">ਦੂਜੇ ਕੀਬੋਰਡ \'ਤੇ ਵਰਤੋਂ ਵਿੱਚ ਹੈ। ਐਪ ਇਸਨੂੰ ਇੱਥੇ ਵੀ ਵਰਤਦੀ ਹੈ।</string>
     <string name="foreign_backup_theme_saved">ਐਪ ਇਸਨੂੰ ਤੁਹਾਡੇ ਥੀਮ ਵਿੱਚ ਜੋੜਦੀ ਹੈ।</string>
     <string name="foreign_backup_title">%1$s ਤੋਂ ਆਯਾਤ ਕਰੋ</string>
@@ -3362,7 +3329,6 @@
         <item quantity="other">ਤੁਹਾਡੇ ਕੋਲ ਪਹਿਲਾਂ ਹੀ %1$d ਆਵਾਜ਼ਾਂ ਹਨ। ਪਹਿਲਾਂ ਇੱਕ ਨੂੰ ਮਿਟਾਓ।</item>
     </plurals>
     <string name="hardware_sound_output_anywhere">ਕਿਤੇ ਵੀ</string>
-    <string name="hardware_sound_output_headphones">केवल सरसणवरलवर हठली</string>
     <string name="hardware_sound_output_speaker">ਸਿਰਫ਼ ਫ਼ੋਨ ਦੇ ਸਪੀਕਰ \'ਤੇ</string>
     <string name="hardware_sound_output_subtitle">ਹੈੱਡਫੋਨ ਦਾ ਮਤਲਬ ਵਾਇਰਡ, USB ਜਾਂ ਬਲੂਟੁੱਥ ਹੈ</string>
     <string name="hardware_sound_output_title">ਆਵਾਜ਼ਾਂ ਕਿੱਥੇ ਚੱਲਦੀਆਂ ਹਨ</string>
@@ -3572,7 +3538,6 @@
     <string name="import_encrypted_body">ਇੱਕ ਪਾਸਫਰੇਜ਼ ਇਸ ਬੈਕਅੱਪ ਨੂੰ ਸੁਰੱਖਿਅਤ ਕਰਦਾ ਹੈ। ਐਪ ਤੁਹਾਨੂੰ ਉਦੋਂ ਤੱਕ ਨਹੀਂ ਦਿਖਾ ਸਕਦੀ ਕਿ ਅੰਦਰ ਕੀ ਹੈ ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ ਇਸਨੂੰ ਖੋਲ੍ਹਦੇ ਨਹੀਂ ਹੋ। ਇਸਦੇ ਖੁੱਲ੍ਹਣ ਤੋਂ ਬਾਅਦ, ਐਪ ਕੁਝ ਵੀ ਬਦਲਣ ਤੋਂ ਪਹਿਲਾਂ ਤੁਹਾਨੂੰ ਦੁਬਾਰਾ ਪੁੱਛਦੀ ਹੈ।</string>
     <string name="import_encrypted_failed">ਐਪ ਬੈਕਅੱਪ ਨਹੀਂ ਖੋਲ੍ਹ ਸਕੀ। ਪਾਸਫ੍ਰੇਜ਼ ਗਲਤ ਹੈ, ਜਾਂ ਫਾਈਲ ਖਰਾਬ ਹੈ। ਤੁਹਾਡੀ ਡਿਵਾਈਸ \'ਤੇ ਕੁਝ ਵੀ ਨਹੀਂ ਬਦਲਿਆ।</string>
     <string name="import_encrypted_label">ਪਾਸਫਰੇਜ਼</string>
-    <string name="import_encrypted_newer">Jेहा बैकअॱप WM Keyboard दे कसे नवें सॱसखरण णाल बणिआ सी, जेहडा इसै सॱसखरण णाल खुॱल नहीं सकदा। App अपडेट करो, फिर इस नू॰ दबारा इमपोर्ट करो। तुहाडे डवाइस उॱते कुह बदलिआ नहीं है।</string>
     <string name="import_encrypted_title">ਬੈਕਅੱਪ ਖੋਲ੍ਹਣਾ ਹੈ?</string>
     <string name="import_espanso_body">ਇਹ ਇੱਕ Espanso ਫਾਈਲ ਹੈ। ਐਪ ਇਸਦੇ ਸਨਿੱਪਟਾਂ ਨੂੰ ਤੁਹਾਡੇ ਵਿੱਚ ਸ਼ਾਮਲ ਕਰਦੀ ਹੈ, %1$s ਨਾਮਕ ਇੱਕ ਫੋਲਡਰ ਵਿੱਚ, ਤਾਂ ਜੋ ਤੁਸੀਂ ਉਹਨਾਂ ਸਾਰਿਆਂ ਨੂੰ ਇੱਕੋ ਵਾਰ ਬੰਦ ਕਰ ਸਕੋ।</string>
     <string name="import_espanso_folder_fallback">Espanso</string>
@@ -3696,7 +3661,6 @@
     <string name="import_hub_icons_title">ਆਈਕਾਨ ਪੈਕ</string>
     <string name="import_hub_languages_subtitle">ਉਸ ਭਾਸ਼ਾ ਦੇ ਅਧੀਨ ਜਿਸ ਲਈ ਉਹ ਹਨ</string>
     <string name="import_hub_languages_title">ਖਾਕੇ ਅਤੇ ਸ਼ਬਦ ਸੂਚੀਆਂ</string>
-    <string name="import_hub_plugins_subtitle_python">पललललल</string>
     <string name="import_hub_plugins_title">ਪਲੱਗਇਨ</string>
     <string name="import_hub_screens_group">ਤੁਹਾਡੀਆਂ ਆਪਣੀਆਂ ਫਾਈਲਾਂ</string>
     <string name="import_hub_sounds_subtitle">ਕੁੰਜੀ ਦੀਆਂ ਆਵਾਜ਼ਾਂ ਅਤੇ ਆਵਾਜ਼ ਪੈਕ</string>
@@ -3705,7 +3669,6 @@
     <string name="import_hub_stickers_title">ਸਟਿੱਕਰ</string>
     <string name="import_hub_subtitle">ਇੰਸਟਾਲ ਕਰਨ ਤੋਂ ਬਾਅਦ ਸੈੱਟਅੱਪ ਕਰਨ ਲਈ, ਸਾਰੀਆਂ ਆਯਾਤ ਇੱਕੋ ਥਾਂ \'ਤੇ</string>
     <string name="import_hub_themes_subtitle">ਤੁਹਾਡੀਆਂ ਆਪਣੀਆਂ ਫ਼ਾਈਲਾਂ, ਅਤੇ ਹੋਰ ਕੀਬੋਰਡਾਂ ਤੋਂ ਥੀਮ</string>
-    <string name="import_hub_themes_title">वरूप</string>
     <string name="import_hub_title">ਆਯਤ ਕਰੋ</string>
     <string name="import_hub_vocab_subtitle">ਪੜ੍ਹਨ ਲਈ ਸ਼ਬਦ ਸੂਚੀਆਂ</string>
     <string name="import_hub_vocab_title">ਸ਼ਬਦਾਵਲੀ</string>
@@ -3724,9 +3687,6 @@
     <string name="import_keyman_no_grid_body">ਇਸ Keyman ਪੈਕੇਜ ਵਿੱਚ ਕੋਈ ਆਨ-ਸਕ੍ਰੀਨ ਕੀਬੋਰਡ ਨਹੀਂ ਹੈ, ਇਸ ਲਈ ਜੋੜਨ ਲਈ ਕੋਈ ਲੇਆਉਟ ਨਹੀਂ ਹੈ। ਡੈਸਕਟੌਪ ਕੰਪਿਊਟਰਾਂ ਲਈ ਬਣਾਏ ਗਏ ਪੈਕੇਜ ਸਿਰਫ਼ ਇਸ ਤਰ੍ਹਾਂ ਦੇ ਹੁੰਦੇ ਹਨ।</string>
     <string name="import_keyscafe_body">ਇਹ Keys Cafe ਵਿੱਚ ਬਣਾਇਆ ਗਿਆ ਇੱਕ Samsung ਕੀਬੋਰਡ ਲੇਆਉਟ ਹੈ। ਐਪ ਇਸਨੂੰ ਤੁਹਾਡੇ ਲੇਆਉਟ ਵਜੋਂ ਜੋੜਦੀ ਹੈ, ਜਿਵੇਂ ਕਿ ਇਹ ਉੱਥੇ ਸੀ, ਹੇਠਲੀ ਕਤਾਰ ਸਮੇਤ; ਸਿੰਬਲ ਕੁੰਜੀਆਂ ਉਹੀ ਰਹਿੰਦੀਆਂ ਹਨ ਜੋ ਤੁਹਾਡੇ ਕੋਲ ਹਨ। ਲੇਆਉਟ ਬੰਦ ਰਹਿੰਦਾ ਹੈ। ਇਸ ਨਾਲ ਟਾਈਪ ਕਰਨ ਲਈ, ਇਸਨੂੰ ਭਾਸ਼ਾਵਾਂ ਵਿੱਚ ਚਾਲੂ ਕਰੋ।</string>
     <string name="import_kinetica_done">ĩűűđĩ %1$s ĩűűđĩ</string>
-    <string name="import_kinetica_dropped_lit_keys">Đĩņāʉģĩā</string>
-    <string name="import_kinetica_dropped_rainbow">Đĩņāʉģĩā ĩűűđĩ</string>
-    <string name="import_kinetica_unreadable_body">Đĩņāʉģĩā</string>
     <string name="import_language_model_body">ਇਹ ਇੱਕ ਸ਼ਬਦ ਭਾਸ਼ਾ ਮਾਡਲ ਹੈ, ਉਸ ਕਿਸਮ ਦੀ ਫਾਈਲ ਜਿਸ ਨੂੰ ਕੀਬੋਰਡ ਭਾਸ਼ਾ ਦੇ ਸੰਦਰਭ ਮਾਡਲ ਵਜੋਂ ਡਾਊਨਲੋਡ ਕਰਦਾ ਹੈ। ਉਹ ਭਾਸ਼ਾ ਚੁਣੋ ਜਿਸ ਦੀ ਇਹ ਭਵਿੱਖਬਾਣੀ ਕਰਦਾ ਹੈ: ਇਹ ਉਸ ਭਾਸ਼ਾ ਦੇ ਸੰਦਰਭ ਮਾਡਲ ਨੂੰ ਬਦਲ ਦਿੰਦਾ ਹੈ, ਅਤੇ ਭਾਸ਼ਾ ਦੀ ਸਕ੍ਰੀਨ ਇਸਨੂੰ ਤੁਹਾਡੀ ਆਪਣੀ ਵਜੋਂ ਦਿਖਾਉਂਦੀ ਹੈ। ਇਹ ਉਦੋਂ ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ ਜਦੋਂ ਸੰਦਰਭ ਮਾਡਲ ਚਾਲੂ ਹੁੰਦਾ ਹੈ, ਟਾਈਪਿੰਗ, ਸਵੈਚਲਿਤ ਸੁਧਾਰਾਂ ਦੇ ਅਧੀਨ।</string>
     <string name="import_language_model_done">%1$s ਲਈ ਸੰਦਰਭ ਮਾਡਲ ਆਯਾਤ ਕੀਤਾ ਗਿਆ</string>
     <string name="import_language_model_error">ਕੀਬੋਰਡ ਇਸ ਮਾਡਲ ਨੂੰ ਨਹੀਂ ਪੜ੍ਹ ਸਕਦਾ। ਇਹ ਕੀਬੋਰਡ ਦੇ ਕਿਸੇ ਨਵੇਂ ਸੰਸਕਰਣ ਤੋਂ ਹੋ ਸਕਦਾ ਹੈ ਜਾਂ ਖਰਾਬ ਹੋ ਸਕਦਾ ਹੈ।</string>
@@ -3906,7 +3866,6 @@
         <item quantity="one">ਤੁਹਾਡੇ ਚੁਣੇ ਗਏ %1$d ਸਟਿੱਕਰ ਲਈ</item>
         <item quantity="other">ਤੁਹਾਡੇ ਚੁਣੇ ਗਏ %1$d ਸਟਿੱਕਰਾਂ ਲਈ</item>
     </plurals>
-    <string name="import_sticker_ai_row_title">AI के साथ कीवर्ड सुझाएँ</string>
     <plurals name="import_sticker_ai_save">
         <item quantity="one">%1$d ਸਟੀਕਰ ਲਈ ਸੁਰੱਖਿਅਤ ਕਰੋ</item>
         <item quantity="other">%1$d ਸਟੀਕਰਾਂ ਲਈ ਸੁਰੱਖਿਅਤ ਕਰੋ</item>
@@ -3917,7 +3876,6 @@
     </plurals>
     <string name="import_sticker_ai_start">ਸ਼ੁਰੂ ਕਰੋ</string>
     <string name="import_sticker_ai_stop">ਰੋਕੋ</string>
-    <string name="import_sticker_ai_title">कुंजी-शबद सुझाओ</string>
     <plurals name="import_sticker_count">
         <item quantity="one">%1$d ਸਟਿੱਕਰ</item>
         <item quantity="other">%1$d ਸਟਿੱਕਰ</item>
@@ -4026,7 +3984,6 @@
         <item quantity="one">ਐਪ ਨੇ %2$d ਸਟਿੱਕਰ ਨਾਲ %1$s ਨੂੰ ਇੰਪੋਰਟ ਕੀਤਾ।</item>
         <item quantity="other">ਐਪ ਨੇ %2$d ਸਟਿੱਕਰਾਂ ਨਾਲ %1$s ਨੂੰ ਇੰਪੋਰਟ ਕੀਤਾ।</item>
     </plurals>
-    <string name="import_stickers_empty_subtitle">ਆਪਣੀਆਂ ਫੋਟੋਆਂ ਤੋਂ ਸਟਿੱਕਰ ਸ਼ਾਮਲ ਕਰੋ, ਜਾਂ ਕੀਬੋਰਡ ਵਿੱਚ Klipy ਜਾਂ GIPHY ਸਟਿੱਕਰ ਨੂੰ ਦਬਾ ਕੇ ਰੱਖੋ</string>
     <string name="import_stickers_empty_title">ਇਸ ਪੈਕ ਵਿੱਚ ਕੋਈ ਸਟਿੱਕਰ ਨਹੀਂ ਹੈ</string>
     <string name="import_stickers_move_selected">ਚੁਣੇ ਗਏ ਸਟਿੱਕਰਾਂ ਨੂੰ ਕਿਸੇ ਹੋਰ ਪੈਕ ਵਿੱਚ ਭੇਜੋ</string>
     <plurals name="import_stickers_move_title">
@@ -4140,7 +4097,6 @@
     <string name="invite_fail_refused">%1$s ਕਹਿੰਦਾ ਹੈ ਕਿ ਇਹ ਟੋਕਨ ਉਸ ਪ੍ਰਬੰਧਕ ਤੱਕ ਨਹੀਂ ਪਹੁੰਚ ਸਕਦਾ।</string>
     <string name="invite_group">ਆਨਲਾਈਨ ਸੱਦਾ ਦਿਓ</string>
     <string name="invite_info">ਆਪਣੇ ਖੁਦ ਦੇ Mobilizon ਇੰਸਟੈਂਸ ਜਾਂ Pretix ਸਰਵਰ \'ਤੇ, ਕੈਲੰਡਰ ਇਵੈਂਟ ਨੂੰ ਇੱਕ ਪੰਨੇ ਵਿੱਚ ਬਦਲੋ ਜਿੱਥੇ ਲੋਕ ਸਾਈਨ ਅੱਪ ਕਰਦੇ ਹਨ। ਕੈਲੰਡਰ ਟੂਲ ਵਿੱਚ ਇੱਕ ਇਵੈਂਟ ਖੋਲ੍ਹੋ ਅਤੇ ਆਨਲਾਈਨ ਸੱਦਾ ਦਿਓ ਦਬਾਓ। ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ ਸਾਈਨ ਇਨ, ਚੈੱਕ ਜਾਂ ਪ੍ਰਕਾਸ਼ਿਤ ਕਰੋ ਨਹੀਂ ਦਬਾਉਂਦੇ, ਕੁਝ ਨਹੀਂ ਭੇਜਿਆ ਜਾਂਦਾ।</string>
-    <string name="invite_mobilizon_email_title">ईमेल</string>
     <string name="invite_mobilizon_password_hint">ਸਾਈਨ ਇਨ ਕਰਨ ਲਈ ਇੱਕ ਵਾਰ ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ, ਫਿਰ ਭੁੱਲ ਜਾਂਦਾ ਹੈ। ਸਿਰਫ਼ ਸਾਈਨ-ਇਨ ਟੋਕਨ ਰੱਖੇ ਜਾਂਦੇ ਹਨ।</string>
     <string name="invite_mobilizon_password_title">ਪਾਸਵਰਡ</string>
     <string name="invite_mobilizon_sign_in_subtitle">ਇਸ ਇੰਸਟਾਂਸ \'ਤੇ ਤੁਹਾਡੇ ਖਾਤੇ ਦੇ ਈਮੇਲ ਅਤੇ ਪਾਸਵਰਡ ਨਾਲ</string>
@@ -4458,7 +4414,6 @@
     <string name="keypress_no_accents_subtitle">ਹਰੇਕ ਅੱਖਰ ਦੇ ਪੌਪਅੱਪ ਵਿੱਚੋਂ ਲਹਿਜੇ ਵਾਲੇ ਅੱਖਰਾਂ ਨੂੰ ਹਟਾਓ</string>
     <string name="keypress_no_accents_title">ਦਬਾ ਕੇ ਰੱਖਣ \'ਤੇ ਕੋਈ ਐਕਸੈਂਟ ਨਹੀਂ</string>
     <string name="keypress_pop_text_corrections">ਸੁਧਾਰ</string>
-    <string name="keypress_pop_text_every_key">हर ਕੁੰਜੀ</string>
     <string name="keypress_pop_text_group_title">ਪੌਪ ਟੈਕਸਟ</string>
     <string name="keypress_pop_text_never">ਕਦੇ ਨਹੀਂ</string>
     <string name="keypress_pop_text_still_subtitle">ਮੋਸ਼ਨ ਘਟਾਓ ਜਾਂ ਪਾਵਰ ਸੇਵਿੰਗ ਐਨੀਮੇਸ਼ਨ ਚਾਲੂ ਹੋਣ ਦੌਰਾਨ ਬੰਦ</string>
@@ -4508,7 +4463,6 @@
     <string name="keypress_preview_width_info">×1.00 \'ਤੇ ਬਬਲ ਉਨਾ ਹੀ ਚੌੜਾ ਹੈ ਜਿਨ੍ਹਾਂ ਹਮੇਸ਼ਾ ਰਿਹਾ ਹੈ: ਕੁੰਜੀ ਨੂੰ ਕਵਰ ਕਰਨ ਵੇਲੇ ਕੁੰਜੀ ਨਾਲੋਂ ਥੋੜ੍ਹਾ ਚੌੜਾ, ਅਤੇ ਫਲੋਟ ਹੋਣ \'ਤੇ ਅੱਖਰ ਲਈ ਸਿਰਫ਼ ਕਾਫ਼ੀ ਚੌੜਾ। ਇੱਕ ਵੱਡਾ ਮੁੱਲ ਇਸਨੂੰ ਕੁੰਜੀ ਦੇ ਅਨੁਪਾਤ ਵਿੱਚ ਚੌੜਾ ਬਣਾਉਂਦਾ ਹੈ। ਇੱਕ ਛੋਟਾ ਮੁੱਲ ਇਸਨੂੰ ਤੰਗ ਬਣਾਉਂਦਾ ਹੈ ਅਤੇ ਪਹਿਲਾਂ ਅੱਖਰ ਦੇ ਹਰ ਪਾਸੇ ਦੀ ਸਪੇਸ ਨੂੰ ਹਟਾ ਦਿੰਦਾ ਹੈ।</string>
     <string name="keypress_preview_width_subtitle">ਅੱਖਰ ਦਾ ਬੁਲਬੁਲਾ ਇਸਦੀ ਆਮ चौੜਾਈ ਦੇ ਮੁਕਾਬਲੇ ਕਿੰਨਾ ਚੌੜਾ ਹੈ</string>
     <string name="keypress_preview_width_title">ਪ੍ਰੀਵਿਊ ਬਬਲ ਦੀ ਚੌੜਾਈ</string>
-    <string name="keypress_remember_punctuation_subtitle">कळस अते डसत कुंगीआं वही कसण दलेण जेहडळी असीं इनुं अखली वरतररल सी</string>
     <string name="keypress_remember_punctuation_title">ਵਿਰਾਮ ਚਿੰਨ੍ਹ ਕੁੰਜੀ ਦੀ ਚੋਣ ਨੂੰ ਯਾਦ ਰੱਖੋ</string>
     <string name="keypress_repeat_start_info">ਬੈਕਸਪੇਸ ਜਾਂ ਸਪੇਸ ਨੂੰ ਦਬਾ ਕੇ ਰੱਖਣ ਨਾਲ ਇੰਨੀ ਦੇਰ ਬਾਅਦ ਦੁਹਰਾਉਣਾ ਸ਼ੁਰੂ ਹੋ ਜਾਂਦਾ ਹੈ। ਇਹ ਪਹਿਲਾਂ ਲੰਬੇ ਪ੍ਰੈਸ ਡਿਲੇਅ ਨੂੰ ਸਾਂਝਾ ਕਰਦਾ ਸੀ, ਜਿਸਦਾ ਮਤਲਬ ਸੀ ਕਿ ਐਕਸੈਂਟ ਪੌਪਅੱਪ ਨੂੰ ਹੌਲੀ ਕਰਨ ਨਾਲ ਬੈਕਸਪੇਸ ਵੀ ਹੌਲੀ ਹੋ ਜਾਂਦਾ ਸੀ। ਉਹ ਹੁਣ ਵੱਖਰੇ ਹਨ। ਇਹ ਸੈਟਿੰਗ ਡਿਫੌਲਟ ਰੂਪ ਵਿੱਚ 300 ms ਹੈ।</string>
     <string name="keypress_repeat_start_subtitle">ਬੈਕਸਪੇਸ ਜਾਂ ਸਪੇਸ ਨੂੰ ਦੁਹਰਾਉਣਾ ਸ਼ੁਰੂ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ ਤੁਸੀਂ ਕਿੰਨੀ ਦੇਰ ਤੱਕ ਦਬਾ ਕੇ ਰੱਖਦੇ ਹੋ</string>
@@ -4543,7 +4497,7 @@
     <string name="keypress_top_row_holds_none_desc">ਕੋਈ ਅੰਕ ਨਹੀਂ, ਇਸ ਲਈ ਕੁੰਜੀਆਂ ਆਪਣੇ ਐਕਸੈਂਟ ਨਾਲ ਖੁੱਲ੍ਹਦੀਆਂ ਹਨ</string>
     <string name="keypress_top_row_holds_subtitle">q ਤੋਂ p ਤੱਕ ਹੋਲਡ ਕਰਨ \'ਤੇ ਕੀ ਟਾਈਪ ਹੁੰਦਾ ਹੈ</string>
     <string name="keypress_top_row_holds_symbols">ਚਿੰਨ੍ਹ</string>
-    <string name="keypress_top_row_holds_symbols_desc">ਅੰਕਾਂ ਦੀ ਜਗ੍ਹਾ \'ਤੇ ! @ # $ % ^ &amp; * ( )</string>
+    <string name="keypress_top_row_holds_symbols_desc" formatted="false">ਅੰਕਾਂ ਦੀ ਜਗ੍ਹਾ \'ਤੇ ! @ # $ % ^ &amp; * ( )</string>
     <string name="keypress_top_row_holds_title">ਸਿਖਰਲੀ ਕਤਾਰ ਨੂੰ ਦਬਾ ਕੇ ਰੱਖਣਾ</string>
     <string name="keypress_value_dp">%1$d dp</string>
     <string name="keypress_value_ms">%1$d ms</string>
@@ -4714,7 +4668,7 @@
     <string name="langemoji_emoji_insert_replace_desc">ਜਨਮਦਿਨ ਟਾਈਪ ਕਰੋ, 🎂 ਦਬਾਓ, ਅਤੇ ਸਿਰਫ਼ 🎂 ਰਹਿੰਦਾ ਹੈ</string>
     <string name="langemoji_emoji_insert_replace_label">ਸ਼ਬਦ ਬਦਲੋ</string>
     <string name="langemoji_emoji_kaomoji_info">ਇਹ ਇਮੋਜੀ ਪੈਨਲ ਦੇ ਟੈਬਾਂ ਦੇ ਅੰਤ ਵਿੱਚ ਇੱਕ ਕਾਓਮੋਜੀ (Kaomoji) ਟੈਬ ਅਤੇ ਇੱਕ ਇਮੋਸ਼ਨ ਟੈਬ ਜੋੜਦਾ ਹੈ। ਕਾਓਮੋਜੀ ਜਾਪਾਨੀ ਸ਼ੈਲੀ ਦੇ ਚਿਹਰੇ ਹਨ, ਜਿਵੇਂ ਕਿ (╯°□°）╯︵ ┻━┻। ਇਮੋਸ਼ਨ ਪੱਛਮੀ ASCII ਵਾਲੇ ਹਨ, ਜਿਵੇਂ ਕਿ :-D ਅਤੇ &lt;3। ਦੋਵੇਂ ਟੈਬਾਂ ਉਹਨਾਂ ਨੂੰ ਮੂਡ ਦੇ ਅਨੁਸਾਰ ਸਮੂਹਬੱਧ ਕਰਦੀਆਂ ਹਨ। ਜੇਕਰ ਤੁਸੀਂ ਕਿਸੇ ਇੱਕ ਨੂੰ ਦਬਾਉਂਦੇ ਹੋ, ਤਾਂ ਕੀਬੋਰਡ ਇਸਨੂੰ ਸਾਦੇ ਟੈਕਸਟ ਵਜੋਂ ਟਾਈਪ ਕਰਦਾ ਹੈ। ਇਹ ਤੁਹਾਡੇ ਇਮੋਜੀ ਇਤਿਹਾਸ ਵਿੱਚ ਨਹੀਂ ਜਾਂਦਾ ਹੈ।</string>
-    <string name="langemoji_emoji_kaomoji_subtitle">ਦੋ ਵਾਧੂ ਟੈਬਾਂ: ¯\_(ツ)_/¯ ਅਤੇ :-)</string>
+    <string name="langemoji_emoji_kaomoji_subtitle">ਦੋ ਵਾਧੂ ਟੈਬਾਂ: ¯\\_(ツ)_/¯ ਅਤੇ :-)</string>
     <string name="langemoji_emoji_kaomoji_title">ਕਾਓਮੋਜੀ ਅਤੇ ਇਮੋਸ਼ਨਸ</string>
     <string name="langemoji_emoji_keywords_subtitle">ਕਿਸੇ ਹੋਰ ਭਾਸ਼ਾ ਵਿੱਚ ਇਮੋਜੀ ਖੋਜਣ ਲਈ ਕੀਵਰਡ ਡਾਊਨਲੋਡ ਜਾਂ ਇੰਪੋਰਟ ਕਰੋ</string>
     <string name="langemoji_emoji_keywords_title">ਇਮੋਜੀ ਕੀਵਰਡਸ</string>
@@ -5071,7 +5025,6 @@
     <string name="languages_context_model_downloaded">ਵਾਕ-ਜਾਗਰੂਕ ਅਨੁਮਾਨ, %1$s</string>
     <string name="languages_context_model_downloaded_variant">ਵਾਕ-ਜਾਗਰੂਕ ਅਨੁਮਾਨ, %1$s ਮਾਡਲ, %2$s</string>
     <string name="languages_context_model_failed">ਡਾਊਨਲੋਡ ਅਸਫ਼ਲ ਰਿਹਾ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
-    <string name="languages_context_model_imported">नीली वीवी</string>
     <string name="languages_context_model_offline">ਇਸ ਫ਼ੋਨ \'ਤੇ ਨਹੀਂ ਹੈ। ਇਸ ਬਿਲਡ ਵਿੱਚ ਕੋਈ ਇੰਟਰਨੈਟ ਨਹੀਂ ਹੈ: ਭਾਸ਼ਾ ਪੈਕ ਕਤਾਰ ਸੂਚੀਆਂ ਵਿੱਚ ਫ਼ਾਈਲਾਂ ਪ੍ਰਾਪਤ ਕਰੋ, ਅਤੇ ਉੱਥੇ ਆਯੁਤ (Import) ਇਸਨੂੰ ਲੈਂਦਾ ਹੈ।</string>
     <string name="languages_context_model_switch">%1$s ਮਾਡਲ (%2$s) \'ਤੇ ਸਵਿਚ ਕਰੋ</string>
     <string name="languages_context_model_title">ਸੰਦਰਭ ਮਾਡਲ</string>
@@ -5101,15 +5054,12 @@
     <string name="languages_fancy_arrange_group">ਸਟ੍ਰਿਪ \'ਤੇ ਸਟਾਈਲ</string>
     <string name="languages_fancy_arrange_info">ਕੁੰਜੀਆਂ ਉੱਪਰਲੀ ਪੱਟੀ ਦੇ ਨਾਲ ਸਟਾਈਲ ਨੂੰ ਹਿਲਾਉਣ ਲਈ ਇਸਨੂੰ ਖਿੱਚੋ, ਅਤੇ ਪੱਟੀ ਤੋਂ ਹਟਾਉਣ ਲਈ ਇਸਨੂੰ ਬੰਦ ਕਰੋ। ਉਹੀ ਤਰਜੀਹ ਅਤੇ ਚੋਣ ਚੋਣ ਕਾਰਵਾਈਆਂ ਦੀਆਂ ਸ਼ਾਨਦਾਰ ਤਬਦੀਲੀਆਂ ਅਤੇ ਸੁਝਾਅ ਪੰਨਿਆਂ ਦੀ ਸ਼ਾਨਦਾਰ ਕਤਾਰ \'ਤੇ ਲਾਗੂ ਹੁੰਦੀ ਹੈ। ਤੁਹਾਡੇ ਵੱਲੋਂ ਬੰਦ ਕੀਤੀ ਗਈ ਸ਼ੈਲੀ ਅਜੇ ਵੀ ਉੱਪਰਲੀ ਸ਼ਾਨਦਾਰ ਸ਼ੈਲੀ ਕਤਾਰ ਵਿੱਚ ਚੁਣੀ ਜਾ ਸਕਦੀ ਹੈ, ਅਤੇ ਜਿਸ ਸ਼ੈਲੀ ਵਿੱਚ ਤੁਸੀਂ ਟਾਈਪ ਕਰ ਰਹੇ ਹੋ ਉਹ ਹਮੇਸ਼ਾ ਪੱਟੀ \'ਤੇ ਰਹਿੰਦੀ ਹੈ। ਬਾਅਦ ਵਿੱਚ ਜੋੜੀਆਂ ਗਈਆਂ ਸ਼ੈਲੀਆਂ, ਅਤੇ ਤੁਹਾਡੇ ਵੱਲੋਂ ਬਣਾਏ ਫੌਂਟ, ਅੰਤ ਵਿੱਚ ਜੁੜ ਜਾਂਦੇ ਹਨ।</string>
     <string name="languages_fancy_arrange_reset_action">ਰੀਸੈੱਟ ਕਰੋ</string>
-    <string name="languages_fancy_arrange_reset_subtitle">हर सैली, ओस नमबर वहि क्रम वही</string>
     <string name="languages_fancy_arrange_reset_title">ਪੱਟੀ ਰੀਸੈਟ ਕਰੋ</string>
     <string name="languages_fancy_arrange_summary">%2$d ਵਿੱਚੋਂ %1$d ਦਿਖਾਏ ਗਏ ਹਨ</string>
     <string name="languages_fancy_fonts_add_subtitle">ਇੱਕ ਵਰਣਮਾਲਾ ਪੇਸਟ ਕਰੋ ਅਤੇ ਪੱਟੀ ਵਿੱਚੋਂ ਇਸ ਵਿੱਚ ਟਾਈਪ ਕਰੋ</string>
     <string name="languages_fancy_fonts_add_title">ਇੱਕ ਫੋਂਟ ਸ਼ਾਮਲ ਕਰੋ</string>
     <string name="languages_fancy_fonts_delete_desc">%1$s ਹਟਾਓ</string>
-    <string name="languages_fancy_fonts_digits_hint">10 वरको हती %1$d। खलली रखण वेले अंक सवरे रहलणी।</string>
     <string name="languages_fancy_fonts_digits_label">ਅੰਕ, 0 ਤੋਂ 9</string>
-    <string name="languages_fancy_fonts_edit_title">फॉणट सोदली</string>
     <string name="languages_fancy_fonts_empty">ਅਜੇ ਤੱਕ ਤੁਹਾਡੇ ਆਪਣੇ ਕੋਈ ਫੋਂਟ ਨਹੀਂ ਹਨ।</string>
     <string name="languages_fancy_fonts_full">50 ਫੌਂਟਾਂ ਲਈ ਜਗ੍ਹਾ। ਦੂਜਾ ਜੋੜਨ ਲਈ ਇੱਕ ਮਿਟਾਓ।</string>
     <string name="languages_fancy_fonts_group">ਤੁਹਾਡੇ ਫੋਂਟ</string>
@@ -5152,7 +5102,6 @@
     <string name="languages_hunspell_tr_download_info">ਤੁਰਕੀ ਲਈ ਸਪੈਲਿੰਗ ਨਿਯਮ ਡਾਊਨਲੋਡ ਕਰੋ। ਉਹ ਕਿਸੇ ਵੀ ਪਿਛਤਰ ਵਾਲਾ ਸ਼ਬਦ ਜਾਣਦੇ ਹਨ, ਜਿਸ ਨੂੰ ਕੋਈ ਵੀ ਸ਼ਬਦ ਸੂਚੀ ਨਹੀਂ ਰੱਖ ਸਕਦੀ। ਉਹ ਡਾਊਨਲੋਡ ਕਰਨ ਤੋਂ ਬਾਅਦ ਔਫਲਾਈਨ ਕੰਮ ਕਰਦੇ ਹਨ।</string>
     <string name="languages_hunspell_tr_library_missing">ਉਪਰੋਕਤ ਨਿਯਮਾਂ ਨੂੰ ਇਸਦੀ ਲੋੜ ਹੈ।</string>
     <string name="languages_hunspell_tr_library_ready">ਇਸ ਫ਼ੋਨ \'ਤੇ। ਤੁਰਕੀ ਨੂੰ ਉਪਰੋਕਤ ਨਿਯਮਾਂ ਦੁਆਰਾ ਚੈੱਕ ਕੀਤਾ ਜਾਂਦਾ ਹੈ ਜਦੋਂ ਉਹ ਡਾਊਨਲੋਡ ਹੋ ਜਾਂਦੇ ਹਨ।</string>
-    <string name="languages_hunspell_tr_library_title">वर्तनी لائبریਰੀ</string>
     <string name="languages_hunspell_voikko_subtitle">ਜਦੋਂ ਇਸਦੀ ਡਿਕਸ਼ਨਰੀ ਫੋਨ \'ਤੇ ਹੁੰਦੀ ਹੈ, ਤਾਂ Voikko ਇਸ ਭਾਸ਼ਾ ਦੀ ਜਾਂਚ ਕਰਦਾ ਹੈ।</string>
     <string name="languages_keyman_card_rules_download_desc">%1$s ਲਈ ਟਾਈਪਿੰਗ ਨਿਯਮ ਡਾਊਨਲੋਡ ਕਰੋ</string>
     <string name="languages_keyman_card_rules_get">ਟਾਈਪਿੰਗ ਨਿਯਮ ਪ੍ਰਾਪਤ ਕਰੋ</string>
@@ -5219,7 +5168,6 @@
     <string name="languages_layouts_gallery_open">ਸਾਰੇ ਲੇਆਉਟ ਦਿਖਾਓ</string>
     <string name="languages_layouts_info">ਹਰੇਕ ਕਾਰਡ ਕੀਬੋਰਡ ਨੂੰ ਦਿਖਾਉਂਦਾ ਹੈ ਕਿ ਇਹ ਤੁਹਾਡੀ ਥੀਮ ਅਤੇ ਸੈਟਿੰਗਾਂ ਨਾਲ ਕਿਹੋ ਜਿਹਾ ਦਿਖਦਾ ਹੈ। ਉਸ ਲੇਆਉਟ ਨੂੰ ਚਾਲੂ ਜਾਂ ਬੰਦ ਕਰਨ ਲਈ ਇੱਕ ਕਾਰਡ \'ਤੇ ਟੈਪ ਕਰੋ। ਸਾਰੇ ਲੇਆਉਟ ਦੇਖਣ ਲਈ ਕਤਾਰ ਨੂੰ ਪਾਸੇ ਵੱਲ ਸਕ੍ਰੋਲ ਕਰੋ।</string>
     <string name="languages_layouts_title">ਲੇਆਉਟ</string>
-    <string name="languages_legacy_font_group">레거시 폰트 출력</string>
     <string name="languages_legacy_font_off">ਬੰਦ</string>
     <string name="languages_legacy_font_subtitle">ਸਟ੍ਰਿਪ \'ਤੇ ਇੱਕ ਬਟਨ ਪ੍ਰੀ-ਯੂਨੀਕੋਡ ਫੌਂਟ ਲਈ ਟੈਕਸਟ ਲਿਖਦਾ ਹੈ, ਇਸ ਲਈ ਕ੍ਰੁਤੀ ਦੇਵ ਵਿੱਚ हिन्दी fgUnh ਵਜੋਂ ਆਉਂਦੀ ਹੈ</string>
     <string name="languages_legacy_font_title">ਪੁਰਾਣੇ ਫ਼ੌਂਟ ਲਈ ਲਿਖੋ</string>
@@ -5371,7 +5319,6 @@
     </plurals>
     <string name="languages_secondary_info">ਜਦੋਂ ਤੁਸੀਂ %1$s ਟਾਈਪ ਕਰਦੇ ਹੋ ਤਾਂ ਕੀਬੋਰਡ ਇਹਨਾਂ ਭਾਸ਼ਾਵਾਂ ਦੇ ਸ਼ਬਦ ਪੇਸ਼ ਕਰਦਾ ਹੈ। ਆਟੋਕਰੈਕਟ ਉਹਨਾਂ ਨੂੰ ਕਦੇ ਨਹੀਂ ਬਦਲਦਾ।</string>
     <string name="languages_secondary_title">ਇੱਥੋਂ ਵੀ ਸੁਝਾਅ ਦਿਓ</string>
-    <string name="languages_smart_punctuation_info">बलल</string>
     <string name="languages_smart_punctuation_subtitle">ਡਾਟ ਕੁੰਜੀ ਉਹ ਨਿਸ਼ਾਨ ਦਿਖਾਉਂਦੀ ਹੈ ਜਿਸ ਵੱਲ ਵਾਕ ਇਸ ਭਾਸ਼ਾ ਵਿੱਚ ਜਾ ਰਿਹਾ ਹੈ</string>
     <string name="languages_smart_punctuation_title">ਸਮਾਰਟ ਵਿਰਾਮ-ਚਿੰਨ੍ਹ ਕੁੰਜੀ</string>
     <string name="languages_space_after_suggestion_info">ਜੇ ਤੁਸੀਂ ਚਾਹੁੰਦੇ ਹੋ ਕਿ ਸੁਝਾਅ ਪੱਟੀ ਵਿੱਚੋਂ ਚੁਣੇ ਗਏ ਕਿਸੇ ਸ਼ਬਦ ਤੋਂ ਬਾਅਦ %1$s ਵਿੱਚ ਸਪੇਸ ਨਾ ਪਵੇ, ਤਾਂ ਇਸਨੂੰ ਬੰਦ ਕਰੋ, ਤਾਂ ਜੋ ਤੁਸੀਂ ਤੁਰੰਤ ਅੰਤ ਜੋੜ ਸਕੋ। ਹੋਰ ਭਾਸ਼ਾਵਾਂ ਵਿੱਚ ਅਜੇ ਵੀ ਸਪੇਸ ਮਿਲੇਗੀ। ਟਾਈਪਿੰਗ ਵਿੱਚ \'ਸੁਝਾਅ ਤੋਂ ਬਾਅਦ ਸਪੇਸ\' ਸਵਿੱਚ ਸਾਰੀਆਂ ਭਾਸ਼ਾਵਾਂ ਲਈ ਸਪੇਸ ਨੂੰ ਬੰਦ ਕਰ ਦਿੰਦਾ ਹੈ।</string>
@@ -5563,7 +5510,6 @@
     <string name="layout_community_title">ਕਮਿਊਨਿਟੀ ਲੇਆਉਟ</string>
     <string name="layout_custom_arrow_row_caption">ਉਹ ਸਾਰੇ ਖਾਕੇ ਜਿਨ੍ਹਾਂ ਦੀ ਆਪਣੀ ਤੀਰ ਕੁੰਜੀਆਂ ਦੀ ਕਤਾਰ ਨਹੀਂ ਹੈ, ਤੁਹਾਡੀਆਂ ਸਾਰੀਆਂ ਭਾਸ਼ਾਵਾਂ ਵਿੱਚ ਇਹ ਕਤਾਰ ਦਿਖਾਉਂਦੇ ਹਨ। ਕਿਸੇ ਖਾਕੇ ਦੇ ਸੰਪਾਦਕ ਵਿੱਚ ਜੋ ਕਤਾਰ ਤੁਸੀਂ ਸੈੱਟ ਕਰਦੇ ਹੋ, ਉਹ ਪਹਿਲਾਂ ਆਉਂਦੀ ਹੈ। ਤੁਸੀਂ ਕੋਈ ਵੀ ਕੁੰਜੀ ਜੋੜ ਸਕਦੇ ਹੋ, ਜਿਵੇਂ ਕਿ ਸ਼ਬਦ ਖੱਬੇ ਜਾਂ ਦੂਜੀ ਸ਼ਿਫਟ। ਇਸਨੂੰ ਬਦਲਣ ਲਈ ਕਿਸੇ ਕੁੰਜੀ ਨੂੰ ਦਬਾਓ। ਇਸਨੂੰ ਮੂਵ ਕਰਨ ਲਈ ਕਿਸੇ ਕੁੰਜੀ ਨੂੰ ਦਬਾ ਕੇ ਰੱਖੋ, ਫਿਰ ਖਿੱਚੋ।</string>
     <string name="layout_custom_arrow_row_json_title">ਤੀਰ ਕੁੰਜੀਆਂ ਦੀ ਕਤਾਰ JSON</string>
-    <string name="layout_custom_arrow_row_title">तीर कलीआं लहर कलीआं</string>
     <string name="layout_custom_number_row_caption">ਸਾਰੇ ਖਾਕੇ ਜਿਨ੍ਹਾਂ ਦੀ ਆਪਣੀ ਨੰਬਰ ਕਤਾਰ ਨਹੀਂ ਹੈ, ਉਹ ਤੁਹਾਡੀਆਂ ਸਾਰੀਆਂ ਭਾਸ਼ਾਵਾਂ ਵਿੱਚ ਇਹ ਕਤਾਰ ਦਿਖਾਉਂਦੇ ਹਨ। ਇਹ ਅੱਖਰਾਂ, ਚਿੰਨ੍ਹਾਂ ਅਤੇ Fn ਲੇਅਰ ਦੇ ਉੱਪਰ ਦਿਖਾਈ ਦਿੰਦਾ ਹੈ। ਦੂਜੇ ਚਿੰਨ੍ਹਾਂ ਵਾਲਾ ਪੰਨਾ ਆਪਣੀ ਕਤਾਰ ਨੂੰ ਬਰਕਰਾਰ ਰੱਖਦਾ ਹੈ। ਖਾਕੇ ਦੇ ਐਡੀਟਰ ਵਿੱਚ ਜੋ ਕਤਾਰ ਤੁਸੀਂ ਸੈੱਟ ਕੀਤੀ ਹੈ, ਉਹ ਪਹਿਲਾਂ ਆਉਂਦੀ ਹੈ। ਇਸਨੂੰ ਬਦਲਣ ਲਈ ਕਿਸੇ ਕੁੰਜੀ ਨੂੰ ਦਬਾਓ। ਇਸਨੂੰ ਮੂਵ ਕਰਨ ਲਈ ਕਿਸੇ ਕੁੰਜੀ ਨੂੰ ਦਬਾ ਕੇ ਰੱਖੋ ਅਤੇ ਫਿਰ ਖਿੱਚੋ।</string>
     <string name="layout_custom_number_row_json_title">ਨੰਬਰ ਕਤਾਰ JSON</string>
     <string name="layout_custom_number_row_title">ਨੰਬਰ ਕਤਾਰ ਕੁੰਜੀਆਂ</string>
@@ -5665,7 +5611,7 @@
     <string name="layout_editor_action_switch_ime_title">ਕਿਸੇ ਖਾਸ ਕੀਬੋਰਡ \'ਤੇ ਸਵਿਚ ਕਰੋ</string>
     <string name="layout_editor_action_switch_layout_detail">ਅਗਲੇ ਲੇਆਉਟ ਵਿੱਚ ਬਦਲਦਾ ਹੈ ਜਿਸਨੂੰ ਤੁਸੀਂ ਚਾਲੂ ਕੀਤਾ ਹੈ</string>
     <string name="layout_editor_action_switch_layout_title">ਲੇਆਉਟ ਬਦਲੋ</string>
-    <string name="layout_editor_action_symbols_detail">\?123 ਅਤੇ =\&lt; ਪੰਨਿਆਂ ਦੇ ਵਿਚਕਾਰ ਬਦਲਦਾ ਹੈ</string>
+    <string name="layout_editor_action_symbols_detail">\?123 ਅਤੇ =\\&lt; ਪੰਨਿਆਂ ਦੇ ਵਿਚਕਾਰ ਬਦਲਦਾ ਹੈ</string>
     <string name="layout_editor_action_symbols_title">ਚਿੰਨ੍ਹ ਪੰਨਾ</string>
     <string name="layout_editor_action_tab_detail">ਇੱਕ ਅਸਲੀ ਟੈਬ (Tab) ਕੁੰਜੀ ਦਬਾਉਂਦਾ ਹੈ</string>
     <string name="layout_editor_action_tab_title">ਟੈਬ</string>
@@ -5740,7 +5686,6 @@
     <string name="layout_editor_composer_inherit_desc">ਉੱਪਰ ਦਿੱਤੀ ਭਾਸ਼ਾ ਵਿਧੀ ਦਾ ਫੈਸਲਾ ਕਰਦੀ ਹੈ</string>
     <string name="layout_editor_composer_jyutping">Jyutping (粵拼)</string>
     <string name="layout_editor_composer_jyutping_desc">ਕੈਂਟੋਨੀਜ਼ ਆਵਾਜ਼ਾਂ ਨੂੰ ਰੋਮਨ ਅੱਖਰਾਂ ਵਿੱਚ ਟਾਈਪ ਕਰੋ</string>
-    <string name="layout_editor_composer_khipro">Khipro (ক্ষিপ্র)</string>
     <string name="layout_editor_composer_khipro_dark">ਖਿਪਰੋ ਡਾਰਕ</string>
     <string name="layout_editor_composer_khipro_dark_desc">ਖਿਪਰੋ, ਪਰ ਅੱਖਰ ਸਿਰਫ਼ ਉਦੋਂ ਜੁੜਦੇ ਹਨ ਜਦੋਂ ਤੁਸੀਂ ਉਹਨਾਂ ਤੋਂ ਬਾਅਦ / ਦਬਾਉਂਦੇ ਹੋ</string>
     <string name="layout_editor_composer_khipro_desc">ਬੰਗਲਾ ਨੂੰ ਛੋਟੇ ਅੱਖਰਾਂ ਵਿੱਚ ਟਾਈਪ ਕਰੋ, f ਅਤੇ / ਨੂੰ ਮੋਡੀਫਾਇਰ ਵਜੋਂ ਵਰਤਦੇ ਹੋਏ</string>
@@ -5936,7 +5881,6 @@
     </plurals>
     <string name="layout_editor_key_fallback_label">ਕੁੰਜੀ</string>
     <string name="layout_editor_key_flick_inset_hint">ਇਸ ਕੁੰਜੀ ਉੱਤੇ ਸਵਾਈਪ ਲੇਬਲਾਂ ਨੂੰ ਇਸ ਦੇ ਕਿਨਾਰਿਆਂ ਤੋਂ ਅੰਦਰ ਵੱਲ, ਜਾਂ ਉਹਨਾਂ ਵੱਲ ਬਾਹਰ ਵੱਲ ਲੈ ਜਾਂਦਾ ਹੈ, ਪ੍ਰਤੀ ਦਬਾਅ ਇੱਕ dp</string>
-    <string name="layout_editor_key_flick_inset_in">अंदर</string>
     <string name="layout_editor_key_flick_inset_label">ਫਲਿੱਕ ਲੇਬਲ: %1$d dp ਹੋਰ ਅੰਦਰ</string>
     <string name="layout_editor_key_flick_inset_out">ਬਾਹਰ</string>
     <string name="layout_editor_key_flick_scale_auto_label">ਫਲਿੱਕ ਲੇਬਲ: ਆਮ ਆਕਾਰ</string>
@@ -6158,7 +6102,6 @@
     <string name="layout_editor_width_increase_desc">ਕੁੰਜੀ ਨੂੰ ਚੌੜਾ ਕਰੋ</string>
     <string name="layout_editor_width_percent_label">ਕਤਾਰ ਦਾ ਹਿੱਸਾ</string>
     <string name="layout_editor_your_layouts_title">ਤੁਹਾਡੇ ਲੇਆਉਟ</string>
-    <string name="layout_extend_edge_keys_info">ਕੁਝ ਕਤਾਰਾਂ ਕੀਬੋਰਡ ਨਾਲੋਂ ਛੋਟੀਆਂ ਹੁੰਦੀਆਂ ਹਨ, ਉਦਾਹਰਨ ਲਈ QWERTY ਦੀ A ਤੋਂ L ਕਤਾਰ। ਉਹਨਾਂ ਦੇ ਖੱਬੇ ਅਤੇ ਸੱਜੇ ਸਿਰਿਆਂ \'ਤੇ ਖਾਲੀ ਥਾਂ ਹੁੰਦੀ ਹੈ। ਇਸ ਸੈਟਿੰਗ ਦੇ ਚਾਲੂ ਹੋਣ ਨਾਲ, ਉਸ ਥਾਂ \'ਤੇ ਟੈਪ ਕਰਨ ਨਾਲ ਕਤਾਰ ਦੇ ਉਸ ਸਿਰੇ \'ਤੇ ਮੌਜੂਦ ਕੁੰਜੀ ਟਾਈਪ ਹੁੰਦੀ ਹੈ, ਇਸ ਲਈ A ਦੇ ਖੱਬੇ ਪਾਸੇ ਟੈਪ ਕਰਨ ਨਾਲ A ਟਾਈਪ ਹੁੰਦਾ ਹੈ। ਕੁੰਜੀਆਂ ਦਾ ਆਕਾਰ ਜਾਂ ਸਥਿਤੀ ਨਹੀਂ ਬਦਲਦੀ। ਸਿਰਫ਼ ਉਹ ਖੇਤਰ ਜਿੱਥੇ ਤੁਸੀਂ ਟੈਪ ਕਰ ਸਕਦੇ ਹੋ, ਵੱਡਾ ਹੋ ਜਾਂਦਾ ਹੈ। ਇਹ ਸੈਟਿੰਗ ਡਿਫੌਲਟ ਰੂਪ ਵਿੱਚ ਚਾਲੂ ਹੁੰਦੀ ਹੈ।</string>
     <string name="layout_extend_edge_keys_subtitle">ਇੱਕ ਛੋਟੀ ਕਤਾਰ ਦੇ ਅੰਤ ਵਿੱਚ ਖਾਲੀ ਥਾਂ \'ਤੇ ਟੈਪ ਕਰਨ ਨਾਲ ਨਜ਼ਦੀਕੀ ਕੁੰਜੀ ਟਾਈਪ ਹੁੰਦੀ ਹੈ</string>
     <string name="layout_extend_edge_keys_title">ਕਿਨਾਰੇ ਵਾਲੀਆਂ ਕੁੰਜੀਆਂ ਨੂੰ ਖਾਲੀ ਥਾਂਵਾਂ ਤੱਕ ਵਧਾਓ</string>
     <string name="layout_floating_handle_bottom_label">ਕੁੰਜੀਆਂ ਦੇ ਹੇਠਾਂ</string>
@@ -6248,10 +6191,10 @@
     <string name="layout_number_row_in_symbols_subtitle">\?123 ਚਿੰਨ੍ਹਾਂ ਦੀ ਪਰਤ \'ਤੇ ਵੀ ਅੰਕਾਂ ਵਾਲੀ ਕਤਾਰ ਰੱਖੋ</string>
     <string name="layout_number_row_in_symbols_title">ਚਿੰਨ੍ਹਾਂ ਵਿੱਚ ਨੰਬਰ ਕਤਾਰ</string>
     <string name="layout_number_row_info">ਕੀਬੋਰਡ ਅੱਖਰ ਕੁੰਜੀਆਂ ਦੇ ਉੱਪਰ 1 ਤੋਂ 0 ਤੱਕ ਅੰਕਾਂ ਦੀ ਇੱਕ ਕਤਾਰ ਜੋੜਦਾ ਹੈ, ਤਾਂ ਜੋ ਤੁਹਾਨੂੰ ਕਿਸੇ ਅੰਕ ਲਈ ਦਬਾ ਕੇ ਨਾ ਰੱਖਣਾ ਪਵੇ। ਚੋਟੀ ਦੀ ਅੱਖਰ ਕਤਾਰ ਨੂੰ ਦਬਾ ਕੇ ਰੱਖਣ \'ਤੇ ਅੰਕ ਉਪਲਬਧ ਨਹੀਂ ਹੁੰਦੇ ਜਦੋਂ ਇਹ ਚਾਲੂ ਹੁੰਦਾ ਹੈ। ਕੀਬੋਰਡ ਇੱਕ ਕਤਾਰ ਉੱਚਾ ਹੋ ਜਾਂਦਾ ਹੈ।</string>
-    <string name="layout_number_row_on_keypad_info">ਇੱਕ ਨੰਬਰ, ਫ਼ੋਨ, ਮਿਤੀ ਜਾਂ ਸਮਾਂ ਫੀਲਡ ਇੱਕ ਕੀਪੈਡ ਪ੍ਰਾਪਤ ਕਰਦਾ ਹੈ, ਜੋ ਪਹਿਲਾਂ ਹੀ ਅੰਕਾਂ ਨਾਲ ਸ਼ੁਰੂ ਹੁੰਦਾ ਹੈ, ਇਸ ਲਈ ਨੰਬਰ ਕਤਾਰ ਵਿੱਚ ਇਸ ਦੀ ਬਜਾਏ ਚਿੰਨ੍ਹ ਹੁੰਦੇ ਹਨ: ਫ਼ੋਨ ਫੀਲਡ \'ਤੇ + * # , ; ( ) - / . ਅਤੇ ਦੂਜਿਆਂ \'ਤੇ + - * / = ( ) % : .। ਇਹ ਡਿਫੌਲਟ ਹੈ। ਇਸਨੂੰ ਬੰਦ ਕਰਨ ਲਈ ਖਾਲੀ ਕੀਪੈਡ \'ਤੇ ਟਾਈਪ ਕਰੋ, ਇੱਕ ਕਤਾਰ ਛੋਟੀ। ਅੱਖਰਾਂ ਦੇ ਉੱਪਰ ਅੰਕਾਂ ਦੀ ਕਤਾਰ ਪ੍ਰਭਾਵਿਤ ਨਹੀਂ ਹੁੰਦੀ ਹੈ।</string>
+    <string name="layout_number_row_on_keypad_info" formatted="false">ਇੱਕ ਨੰਬਰ, ਫ਼ੋਨ, ਮਿਤੀ ਜਾਂ ਸਮਾਂ ਫੀਲਡ ਇੱਕ ਕੀਪੈਡ ਪ੍ਰਾਪਤ ਕਰਦਾ ਹੈ, ਜੋ ਪਹਿਲਾਂ ਹੀ ਅੰਕਾਂ ਨਾਲ ਸ਼ੁਰੂ ਹੁੰਦਾ ਹੈ, ਇਸ ਲਈ ਨੰਬਰ ਕਤਾਰ ਵਿੱਚ ਇਸ ਦੀ ਬਜਾਏ ਚਿੰਨ੍ਹ ਹੁੰਦੇ ਹਨ: ਫ਼ੋਨ ਫੀਲਡ \'ਤੇ + * # , ; ( ) - / . ਅਤੇ ਦੂਜਿਆਂ \'ਤੇ + - * / = ( ) % : .। ਇਹ ਡਿਫੌਲਟ ਹੈ। ਇਸਨੂੰ ਬੰਦ ਕਰਨ ਲਈ ਖਾਲੀ ਕੀਪੈਡ \'ਤੇ ਟਾਈਪ ਕਰੋ, ਇੱਕ ਕਤਾਰ ਛੋਟੀ। ਅੱਖਰਾਂ ਦੇ ਉੱਪਰ ਅੰਕਾਂ ਦੀ ਕਤਾਰ ਪ੍ਰਭਾਵਿਤ ਨਹੀਂ ਹੁੰਦੀ ਹੈ।</string>
     <string name="layout_number_row_on_keypad_subtitle">ਨੰਬਰ ਅਤੇ ਫ਼ੋਨ ਖੇਤਰਾਂ ਵਿੱਚ ਕੀਪੈਡ ਦੇ ਉੱਪਰ ਵਾਲੀ ਕਤਾਰ ਰੱਖੋ</string>
     <string name="layout_number_row_on_keypad_title">ਨੰਬਰ ਪੈਡਾਂ \'ਤੇ ਚਿੰਨ੍ਹ ਕਤਾਰ</string>
-    <string name="layout_number_row_shift_symbols_info">ਜਦੋਂ ਤੁਸੀਂ ਅੱਖਰ ਲੇਆਉਟ \'ਤੇ ਸ਼ਿਫਟ ਨੂੰ ਦਬਾ ਕੇ ਰੱਖਦੇ ਹੋ, ਤਾਂ ਨੰਬਰ ਕਤਾਰ ਅੰਕਾਂ ਦੀ ਬਜਾਏ ਚਿੰਨ੍ਹ ਪਰਤ ਦੀ ਪੂਰੀ ਕਤਾਰ (= \ &lt; &gt; [ ] { } | ~) ਦਿਖਾਉਂਦੀ ਹੈ। ਤੁਸੀਂ ਇੱਕ ਸ਼ਿਫਟ ਨਾਲ ਉਹਨਾਂ ਚਿੰਨ੍ਹਾਂ ਤੱਕ ਪਹੁੰਚਦੇ ਹੋ, ਅਤੇ ਤੁਸੀਂ ਚਿੰਨ੍ਹ ਪਰਤ \'ਤੇ ਨਹੀਂ ਬਦਲਦੇ। ਦੂਜੀ ਚਿੰਨ੍ਹ ਪਰਤ \'ਤੇ, ਨੰਬਰ ਕਤਾਰ ਪਹਿਲਾਂ ਹੀ ਹੋਰ ਤੀਰ ਅਤੇ ਤੁਲਨਾ ਚਿੰਨ੍ਹ ਦਿਖਾਉਂਦੀ ਹੈ।</string>
+    <string name="layout_number_row_shift_symbols_info">ਜਦੋਂ ਤੁਸੀਂ ਅੱਖਰ ਲੇਆਉਟ \'ਤੇ ਸ਼ਿਫਟ ਨੂੰ ਦਬਾ ਕੇ ਰੱਖਦੇ ਹੋ, ਤਾਂ ਨੰਬਰ ਕਤਾਰ ਅੰਕਾਂ ਦੀ ਬਜਾਏ ਚਿੰਨ੍ਹ ਪਰਤ ਦੀ ਪੂਰੀ ਕਤਾਰ (= \\ &lt; &gt; [ ] { } | ~) ਦਿਖਾਉਂਦੀ ਹੈ। ਤੁਸੀਂ ਇੱਕ ਸ਼ਿਫਟ ਨਾਲ ਉਹਨਾਂ ਚਿੰਨ੍ਹਾਂ ਤੱਕ ਪਹੁੰਚਦੇ ਹੋ, ਅਤੇ ਤੁਸੀਂ ਚਿੰਨ੍ਹ ਪਰਤ \'ਤੇ ਨਹੀਂ ਬਦਲਦੇ। ਦੂਜੀ ਚਿੰਨ੍ਹ ਪਰਤ \'ਤੇ, ਨੰਬਰ ਕਤਾਰ ਪਹਿਲਾਂ ਹੀ ਹੋਰ ਤੀਰ ਅਤੇ ਤੁਲਨਾ ਚਿੰਨ੍ਹ ਦਿਖਾਉਂਦੀ ਹੈ।</string>
     <string name="layout_number_row_shift_symbols_subtitle">ਅੰਕਾਂ ਵਾਲੀ ਕਤਾਰ ਨੂੰ ਚਿੰਨ੍ਹਾਂ ਵਿੱਚ ਬਦਲਣ ਲਈ ਸ਼ਿਫਟ (shift) ਨੂੰ ਦਬਾ ਕੇ ਰੱਖੋ</string>
     <string name="layout_number_row_shift_symbols_title">ਸ਼ਿਫਟ \'ਤੇ ਚਿੰਨ੍ਹ</string>
     <string name="layout_number_row_subtitle">ਅੱਖਰਾਂ ਦੇ ਉੱਪਰ ਅੰਕਾਂ ਦੀ ਇੱਕ ਕਤਾਰ ਦਿਖਾਓ</string>
@@ -6335,7 +6278,6 @@
     <string name="layout_symbols_numpad_key_subtitle">ABC ਤੋਂ ਬਾਅਦ ਇੱਕ ਕੁੰਜੀ ਜੋ ਨੰਬਰ ਪੈਡ ਖੋਲ੍ਹਦੀ ਹੈ</string>
     <string name="layout_symbols_numpad_key_title">ਸਿੰਬਲ ਪੰਨਿਆਂ \'ਤੇ 1234 ਕੁੰਜੀ</string>
     <string name="layout_symbols_page_info">ਸਟੈਂਡਰਡ ਪ੍ਰਤੀਕਾਂ ਦੀਆਂ ਦੋ ਕਤਾਰਾਂ ਉੱਤੇ ਅੰਕਾਂ ਦੀ ਇੱਕ ਕਤਾਰ ਰੱਖਦਾ ਹੈ। ਨੰਬਰ ਪੈਡ ਫ਼ੋਨ ਕੀਪੈਡ ਵਾਂਗ ਸੱਜੇ ਪਾਸੇ ਅੰਕ ਰੱਖਦਾ ਹੈ, ਜਿਸ ਵਿੱਚ ਉਹਨਾਂ ਦੇ ਨਾਲ ਤੰਗ ਕਾਲਮਾਂ ਵਿੱਚ ਆਮ ਪ੍ਰਤੀਕ ਹੁੰਦੇ ਹਨ, ਜਿਵੇਂ ਕਿ SwiftKey ਆਪਣੇ ਪ੍ਰਤੀਕ ਪੰਨੇ ਨੂੰ ਵਿਵਸਥਿਤ ਕਰਦਾ ਹੈ। ਨੰਬਰ ਪੈਡ ਪੰਨੇ \'ਤੇ, {&amp;= ਕੁੰਜੀ ਦੂਜਾ ਪ੍ਰਤੀਕ ਪੰਨਾ ਖੋਲ੍ਹਦੀ ਹੈ। ਜਿਸ ਖਾਕੇ ਦਾ ਆਪਣਾ ਪ੍ਰਤੀਕ ਪੰਨਾ ਹੈ, ਉਹ ਇਸਨੂੰ ਰੱਖਦਾ ਹੈ। ਨੰਬਰ ਕਤਾਰ ਅਤੇ 1234 ਕੁੰਜੀ ਨੰਬਰ ਪੈਡ ਪੰਨੇ ਉੱਤੇ ਨਹੀਂ ਦਿਖਾਈ ਦਿੰਦੀ, ਕਿਉਂਕਿ ਇਸ ਵਿੱਚ ਪਹਿਲਾਂ ਹੀ ਹَر ਅੰਕ ਮੌਜੂਦ ਹੈ।</string>
-    <string name="layout_symbols_page_number_pad_label">संख्या पैड</string>
     <string name="layout_symbols_page_standard_label">ਮਿਆਰੀ</string>
     <string name="layout_symbols_page_subtitle">ਉਹ ਪੰਨਾ ਜੋ ?123 ਕੁੰਜੀ ਖੋਲ੍ਹਦੀ ਹੈ</string>
     <string name="layout_symbols_page_title">ਚਿੰਨ੍ਹ ਪੰਨਾ</string>
@@ -6351,7 +6293,6 @@
     <string name="layout_symbols_text_edit_key_subtitle">ABC ਤੋਂ ਬਾਅਦ, ਜਾਂ 1234 ਤੋਂ ਬਾਅਦ ਇੱਕ ਕੁੰਜੀ, ਜੋ ਟੈਕਸਟ ਸੰਪਾਦਨ ਪੈਨਲ ਨੂੰ ਖੋਲ੍ਹਦੀ ਹੈ</string>
     <string name="layout_symbols_text_edit_key_title">ਸਿੰਬਲ ਪੰਨਿਆਂ ਉੱਤੇ ਟੈਕਸਟ ਸੰਪਾਦਨ ਕੁੰਜੀ</string>
     <string name="layout_symbols_title">ਚਿੰਨ੍ਹ ਲੇਅਰ</string>
-    <string name="layout_toolbar_height_info">सैॱ करॉ कलीआं ते सुझवरह दी लहर किन्नी ऊची है। निववी लहर अपसर लई घणे थां रहिनदी है, ते ऊइं लहर कलीआं नू॰ दवाउण विच सौखी करदी है।</string>
     <string name="layout_toolbar_height_subtitle">ਕੁੰਜੀਆਂ ਦੇ ਉੱਪਰ ਟੂਲਬਾਰ ਅਤੇ ਸੁਝਾਅ ਕਤਾਰ ਦੀ ਉਚਾਈ</string>
     <string name="layout_toolbar_height_title">ਟੂਲਬਾਰ ਦੀ ਉਚਾਈ</string>
     <string name="layout_variant_allow_one_handed_subtitle">ਜਦੋਂ ਬੰਦ ਹੁੰਦਾ ਹੈ, ਤਾਂ ਕੀਬੋਰਡ ਇੱਥੇ ਪੂਰੀ ਚੌੜਾਈ ਵਿੱਚ ਰਹਿੰਦਾ ਹੈ, ਭਾਵੇਂ ਇੱਕ-ਹੱਥੀ ਮੋਡ ਚਾਲੂ ਹੋਵੇ</string>
@@ -6467,14 +6408,12 @@
     <string name="lookup_settings_forvo_title">Forvo API ਕੁੰਜੀ</string>
     <string name="lookup_settings_group">ਹੋਰ ਐਪਾਂ ਵਿੱਚ ਦੇਖੋ</string>
     <string name="lookup_settings_info">ਕਿਸੇ ਵੀ ਐਪ ਵਿੱਚ, ਉਸ ਐਪ ਦੇ ਉੱਪਰ ਇੱਕ ਕਾਰਡ \'ਤੇ ਸ਼ਬਦ ਲੱਭੋ। ਸ਼ਬਦ ਚੁਣੋ ਅਤੇ ਮੀਨੂ ਵਿੱਚ \'Look up\' \'ਤੇ ਟੈਪ ਕਰੋ, ਜਾਂ ਫਲੋਟਿੰਗ ਬਟਨ \'ਤੇ \'Look up\' \'ਤੇ ਟੈਪ ਕਰੋ ਅਤੇ ਫਿਰ ਸ਼ਬਦ \'ਤੇ ਟੈਪ ਕਰੋ। ਕਾਰਡ ਉੱਪਰ ਦਿੱਤੇ ਡਿਕਸ਼ਨਰੀ ਸਰੋਤਾਂ ਨੂੰ ਉਹਨਾਂ ਦੇ ਕ੍ਰਮ ਵਿੱਚ ਪੁੱਛਦਾ ਹੈ। ਕਾਰਡ ਤੋਂ ਤੁਸੀਂ ਸ਼ਬਦ ਸੁਣ ਸਕਦੇ ਹੋ, ਇਸਨੂੰ ਕਾਪੀ ਕਰ ਸਕਦੇ ਹੋ, ਇਸਨੂੰ \'My words\' ਵਿੱਚ ਜੋੜ ਸਕਦੇ ਹੋ, ਇਸ ਬਾਰੇ AI ਨੂੰ ਪੁੱਛ ਸਕਦੇ ਹੋ, ਜਾਂ ਇਸਨੂੰ ਫਲੈਸ਼ਕਾਰਡ ਵਜੋਂ AnkiDroid ਨੂੰ ਭੇਜ ਸਕਦੇ ਹੋ।</string>
-    <string name="lookup_settings_keep_recordings_subtitle">कररर वरकरर तरकर वरर तरकर वरर</string>
     <string name="lookup_settings_keep_recordings_title">ਆਫ਼ਲਾਈਨ ਵਰਤੋਂ ਲਈ ਰਿਕਾਰਡਿੰਗਾਂ ਰੱਖੋ</string>
     <string name="lookup_settings_recordings_info">ਜਦੋਂ ਤੁਸੀਂ ਕਿਸੇ ਸ਼ਬਦ ਦੇ ਨਾਲ ਵਾਲੇ ਸਪੀਕਰ \'ਤੇ ਟੈਪ ਕਰਦੇ ਹੋ, ਤਾਂ ਕੀਬੋਰਡ ਇਸ ਨੂੰ ਬੋਲਣ ਵਾਲੇ ਅਸਲ ਲੋਕਾਂ ਦੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਦੀ ਭਾਲ ਕਰਦਾ ਹੈ: ਸ਼ਬਦ ਦੀ ਭਾਸ਼ਾ ਵਿੱਚ, ਵਿਕਸ਼ਨਰੀ, ਵਿਕੀਮੀਡੀਆ ਕਾਮਨਜ਼ ਅਤੇ ਲਿੰਗੁਆ ਲਿਬਰੇ \'ਤੇ ਆਡੀਓ ਫਾਈਲਾਂ। ਜਦੋਂ ਤੁਸੀਂ ਆਪਣੀ ਖੁਦ ਦੀ ਫੋਰਵੋ ਕੁੰਜੀ ਜੋੜਦੇ ਹੋ ਤਾਂ ਫੋਰਵੋ ਨੂੰ ਵੀ ਪੁੱਛਿਆ ਜਾਂਦਾ ਹੈ। ਹਰ ਆਵਾਜ਼ ਨੂੰ ਸ਼ਬਦ ਦੇ ਹੇਠਾਂ ਇੱਕ ਚਿੱਪ ਮਿਲਦੀ ਹੈ, ਜਿਸ ਦਾ ਨਾਮ ਇਸ ਦੇ ਲਹਿਜ਼ੇ ਜਾਂ ਇਸ ਦੇ ਬੋਲਣ ਵਾਲੇ ਦੁਆਰਾ ਰੱਖਿਆ ਜਾਂਦਾ ਹੈ, ਤਾਂ ਜੋ ਤੁਸੀਂ ਕਿਸੇ ਹੋਰ ਨੂੰ ਚੁਣ ਸਕੋ। ਜਦੋਂ ਕਿਸੇ ਨੇ ਸ਼ਬਦ ਨੂੰ ਰਿਕਾਰਡ ਨਹੀਂ ਕੀਤਾ ਹੈ, ਤਾਂ ਫ਼ੋਨ ਦੀ ਆਪਣੀ ਆਵਾਜ਼ ਇਸ ਨੂੰ ਪਹਿਲਾਂ ਵਾਂਗ ਪੜ੍ਹਦੀ ਹੈ।</string>
     <string name="lookup_settings_recordings_subtitle">ਸਪੀਕਰ Wiktionary ਅਤੇ Forvo ਤੋਂ ਲੋਕਾਂ ਨੂੰ ਸ਼ਬਦ ਬੋਲਦੇ ਹੋਏ ਸੁਣਾਉਂਦਾ ਹੈ</string>
     <string name="lookup_settings_recordings_title">ਰਿਕਾਰਡ ਕੀਤੇ ਉਚਾਰਨ</string>
     <string name="lookup_settings_selection_subtitle">ਚੁਣੇ ਗਏ ਟੈਕਸਟ ਲਈ ਹੋਰ ਐਪਸ ਦੇ ਮੀਨੂ ਵਿੱਚ ਖੋਜੋ</string>
     <string name="lookup_settings_selection_title">ਚੋਣ ਮੀਨੂ ਵਿੱਚ ਲੱਭੋ</string>
-    <string name="lookup_settings_site_custom_hint">इसा अदरेस वाली वहि %s जिठे शबद जाना हन्ड जीवा https://example.com/search?q=%s. शोवन वहि ओपन इन मीनू वहि नमबर</string>
     <string name="lookup_settings_site_custom_title">ਤੁਹਾਡੀ ਆਪਣੀ ਵੈੱਬਸਾਈਟ</string>
     <string name="lookup_settings_site_subtitle">ਡਿਕਸ਼ਨਰੀ ਦੇ ਖੋਲ੍ਹੋ ਮੀਨੂ ਵਿੱਚ %1$s ਪੇਸ਼ ਕਰੋ</string>
     <string name="lookup_settings_style_title">ਟੈਪ ਕੀਤੇ ਸ਼ਬਦ ਲਈ ਕਾਰਡ</string>
@@ -6677,7 +6616,6 @@
     <string name="modes_icon_subtitle">ਮੋਡ ਟੂਲ ਨਾਮ ਦੇ ਨਾਲ ਇਹ ਆਈਕਨ ਦਿਖਾਉਂਦਾ ਹੈ</string>
     <string name="modes_icon_title">ਆਈਕਨ</string>
     <string name="modes_incognito_info">ਜਦੋਂ ਇਹ ਮੋਡ ਕਿਰਿਆਸ਼ੀਲ ਹੁੰਦਾ ਹੈ ਤਾਂ ਇਹ ਇਨਕੋਗਨਿਟੋ ਨੂੰ ਚਾਲੂ ਕਰ ਦਿੰਦਾ ਹੈ, ਜੋ ਵੀ ਤੁਸੀਂ ਇਸਨੂੰ ਰੋਕਣ ਲਈ ਸੈੱਟ ਕੀਤਾ ਹੈ। ਇਹ ਤੁਹਾਡੇ ਆਪਣੇ ਆਪ ਚਾਲੂ ਕੀਤੇ ਇਨਕੋਗਨਿਟੋ ਨੂੰ ਬੰਦ ਨਹੀਂ ਕਰ ਸਕਦਾ।</string>
-    <string name="modes_incognito_title">ਗੁਪਤ (ਇנקੌਗਨਿਟੋ)</string>
     <string name="modes_inherit_desc">ਉਸ ਸੈਟਿੰਗ ਨੂੰ ਬਰਕਰਾਰ ਰੱਖਦਾ ਹੈ ਜੋ ਇਸ ਮੋਡ ਤੋਂ ਬਾਹਰ ਲਾਗੂ ਹੁੰਦੀ ਹੈ</string>
     <string name="modes_inherit_label">Inherit</string>
     <string name="modes_intro_body">ਇੱਕ ਮੋਡ ਓਵਰਰਾਈਡਾਂ ਦਾ ਇੱਕ ਸਮੂਹ ਹੈ: ਇਮੋਜੀ ਕਤਾਰ, ਪਿੰਨ ਕੀਤੇ ਟੂਲ ਅਤੇ ਚਿੰਨ੍ਹ ਸੈੱਟ। ਇੱਕ ਮੋਡ ਉਹਨਾਂ ਐਪਾਂ ਜਾਂ ਫੀਲਡ ਕਿਸਮਾਂ ਲਈ ਆਪਣੇ ਆਪ ਚਾਲੂ ਹੋ ਜਾਂਦਾ ਹੈ ਜੋ ਤੁਸੀਂ ਚੁਣਦੇ ਹੋ, ਉਦਾਹਰਨ ਲਈ ਪਾਸਵਰਡ ਬਾਕਸ ਅਤੇ ਈਮੇਲ ਬਾਕਸ। ਤੁਸੀਂ ਕੀਬੋਰਡ \'ਤੇ ਮੋਡਸ ਟੂਲ ਤੋਂ ਹੱਥੀਂ ਵੀ ਇੱਕ ਮੋਡ ਚਾਲੂ ਕਰ ਸਕਦੇ ਹੋ।</string>
@@ -6729,7 +6667,6 @@
     <string name="modes_pinned_tools_title">ਕਸਟਮ ਪਿੰਨ ਕੀਤੇ ਟੂਲ</string>
     <string name="modes_priority_high">ਉੱਚ</string>
     <string name="modes_priority_info">ਜਦੋਂ ਕਈ ਮੋਡ ਕਿਸੇ ਖੇਤਰ ਨਾਲ ਮੇਲ ਖਾਂਦੇ ਹਨ, ਤਾਂ ਸਭ ਤੋਂ ਵੱਧ ਤਰਜੀਹ ਵਾਲਾ ਜਿੱਤਦਾ ਹੈ। ਬਰਾਬਰ ਵਾਲਿਆਂ ਵਿੱਚੋਂ, ਖੇਤਰ ਦੇ ਸੰਕੇਤਾਂ (hints) ਵਾਲਾ ਮੋਡ ਖੇਤਰ ਦੀਆਂ ਕਿਸਮਾਂ (types) ਵਾਲੇ ਨਾਲੋਂ ਅੱਗੇ ਹੁੰਦਾ ਹੈ, ਜੋ ਕਿ ਸਿਰਫ਼ ਐਪਸ ਵਾਲੇ ਨਾਲੋਂ ਅੱਗੇ ਹੁੰਦਾ ਹੈ, ਅਤੇ ਫਿਰ ਸੂਚੀ ਵਿੱਚ ਕ੍ਰਮ ਫੈਸਲਾ ਕਰਦਾ ਹੈ।</string>
-    <string name="modes_priority_low">घट</string>
     <string name="modes_priority_normal">ਸਧਾਰਨ</string>
     <string name="modes_priority_title">ਪ੍ਰਾਥਮਿਕਤਾ</string>
     <string name="modes_rearrange_group_title">ਟੂਲਾਂ ਨੂੰ ਮੁੜ ਵਿਵਸਥਿਤ ਕਰੋ</string>
@@ -6747,7 +6684,6 @@
     <string name="modes_screen_size_tablet">ਟੈਬਲੇਟ</string>
     <string name="modes_screen_size_title">ਸਕ੍ਰੀਨ ਦਾ ਆਕਾਰ</string>
     <string name="modes_snippets_info">ਬੰਦ, ਇਸ ਮੋਡ ਵਿੱਚ ਟ੍ਰਿਗਰ ਟਾਈਪ ਕਰਨ ਨਾਲ ਕੁਝ ਵੀ ਨਹੀਂ ਫੈਲਦਾ। ਸਨਿਪਟ ਟੂਲ ਫਿਰ ਵੀ ਉਹਨਾਂ ਨੂੰ ਦਾਖਲ ਕਰਦਾ ਹੈ।</string>
-    <string name="modes_snippets_title">ओलेख करवरल</string>
     <string name="modes_suggestions_title">ਸੁਝਾਅ</string>
     <string name="modes_symbol_row_title">ਸਿੰਬਲ ਰੋਅ</string>
     <string name="modes_symbol_set_order_body">ਕਤਾਰ ਕ੍ਰਮ ਵਿੱਚ ਪਹਿਲੇ ਸੈੱਟ \'ਤੇ ਖੁੱਲ੍ਹਦੀ ਹੈ।</string>
@@ -6777,7 +6713,6 @@
     <string name="modes_voice_languages_title">ਬੋਲ ਕੇ ਟਾਈਪ ਕਰਨ ਦੀਆਂ ਭਾਸ਼ਾਵਾਂ</string>
     <string name="modes_word_chars_info">ਇਸ ਮੋਡ ਵਿੱਚ ਇੱਕ ਸ਼ਬਦ ਦੇ ਅੰਦਰ ਰਹਿਣ ਵਾਲੇ ਪ੍ਰਤੀਕਾਂ ਨੂੰ ਟਾਈਪ ਕਰੋ, ਉਹਨਾਂ ਦੇ ਵਿਚਕਾਰ ਕੁਝ ਵੀ ਨਾ ਹੋਵੇ। ਉਦਾਹਰਨ ਲਈ, %_ ਟਾਈਪ ਕਰੋ ਤਾਂ ਜੋ Tasker ਵੇਰੀਏਬਲ ਜਿਵੇਂ ਕਿ %output_var ਇੱਕ ਸ਼ਬਦ ਰਹੇ। ਇਨ੍ਹਾਂ ਵਿੱਚੋਂ ਕਿਸੇ ਇੱਕ ਪ੍ਰਤੀਕ ਵਾਲਾ ਸ਼ਬਦ ਉਸ ਤਰ੍ਹਾਂ ਹੀ ਦਰਜ ਹੋ ਜਾਂਦਾ ਹੈ ਜਿਵੇਂ ਤੁਸੀਂ ਇਸਨੂੰ ਟਾਈਪ ਕਰਦੇ ਹੋ: ਇਸਦੇ ਲਈ ਕੋਈ ਸੁਝਾਅ ਨਹੀਂ ਹਨ ਅਤੇ ਆਟോകੋਰੈਕਟ ਇਸਨੂੰ ਨਹੀਂ ਬਦਲਦਾ। ਅੱਖਰ, ਅੰਕ ਅਤੇ ਖਾਲੀ ਥਾਵਾਂ ਨੂੰ ਨਜ਼ਰਅੰਦਾਜ਼ ਕੀਤਾ ਜਾਂਦਾ ਹੈ।</string>
     <string name="modes_word_chars_subtitle">ਕੋਈ ਨਹੀਂ। ਹਰ ਨਿਸ਼ਾਨ \'ਤੇ ਇੱਕ ਸ਼ਬਦ ਰੁਕ ਜਾਂਦਾ ਹੈ</string>
-    <string name="modes_word_chars_title">शबदले विचले अॱर</string>
     <string name="mozc_module_title">Mozc ਜਾਪਾਨੀ ਇੰਜਣ</string>
     <string name="music_card_style_subtitle">ਤਸਵੀਰ ਚਿੱਪ ਸਭ ਤੋਂ ਪਹਿਲਾਂ ਬਣਾਉਂਦੀ ਹੈ। ਹੋਰ ਚਿੱਪਾਂ ਇੱਕ ਟੈਪ ਹੋਰ ਦੂਰ ਹਨ।</string>
     <string name="music_card_style_title">ਤਸਵੀਰ ਸ਼ੈਲੀ</string>
@@ -7453,7 +7388,6 @@
     <string name="onboarding_try_hint_toolbox">ਆਪਣੇ ਟੂਲ ਦੇਖਣ ਲਈ ਟੂਲਬਾਰ \'ਤੇ ਟੂਲਬਾਕਸ ਕੁੰਜੀ ਨੂੰ ਟੈਪ ਕਰੋ</string>
     <string name="onboarding_try_hints_title">ਇਹਨਾਂ ਵਿੱਚੋਂ ਇੱਕ ਅਜ਼ਮਾਓ</string>
     <string name="onboarding_try_not_ready_body">ਪਹਿਲਾਂ ਕੀਬੋਰਡ ਚਾਲੂ ਕਰੋ। ਇਸ ਪੰਨੇ \'ਤੇ ਖੇਤਰ ਉਸ ਕੀਬੋਰਡ ਨਾਲ ਟਾਈਪ ਕਰਦਾ ਹੈ ਜੋ ਕਿ ਕਿਰਿਆਸ਼ੀਲ ਹੈ।</string>
-    <string name="onboarding_try_resize">कीबोरड बहुत वड्डा है? इसदले अकर दलेण बदलो</string>
     <string name="onboarding_try_subtitle">ਤੁਹਾਡੇ ਦੁਆਰਾ ਚੁਣੀ ਗਈ ਹਰ ਚੀਜ਼ ਲਾਈਵ ਹੈ। ਥੋੜ੍ਹਾ ਟਾਈਪ ਕਰੋ ਅਤੇ ਦੇਖੋ ਕਿ ਇਹ ਕਿਵੇਂ ਮਹਿਸੂਸ ਹੁੰਦਾ ਹੈ।</string>
     <string name="onboarding_try_success">ਸਭ ਠੀਕ ਲੱਗ ਰਿਹਾ ਹੈ। ਤੁਸੀਂ ਸੈੱਟ ਹੋ।</string>
     <string name="onboarding_try_title">ਆਪਣੇ ਕੀਬੋਰਡ ਨੂੰ ਅਜ਼ਮਾਓ</string>
@@ -7514,7 +7448,6 @@
     <string name="paperless_queue_clear_confirm">ਪੇਪਰਲੈੱਸ ਲਈ ਉਡੀਕ ਕਰ ਰਹੇ ਸਕੈਨ ਮਿਟਾਉਣੇ ਹਨ? ਉਹ ਅੱਪਲੋਡ ਨਹੀਂ ਕੀਤੇ ਗਏ ਹਨ।</string>
     <string name="paperless_queue_clear_subtitle">ਉਹ ਭੇਜੇ ਨਹੀਂ ਗਏ ਹਨ, ਅਤੇ ਫ਼ੋਨ \'ਤੇ ਕਾਪੀਆਂ ਚਲੀਆਂ ਜਾਂਦੀਆਂ ਹਨ</string>
     <string name="paperless_queue_clear_title">ਉਡੀਕ ਕਰ ਰਹੇ ਸਕੈਨ ਮਿਟਾਓ</string>
-    <string name="paperless_queue_error">रीवल</string>
     <string name="paperless_queue_retry">ਹੁਣੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ</string>
     <string name="paperless_queue_title">ਅੱਪਲੋਡ ਹੋਣ ਦੀ ਉਡੀਕ ਕੀਤੀ ਜਾ ਰਹੀ ਹੈ</string>
     <plurals name="paperless_queue_waiting">
@@ -7526,13 +7459,11 @@
         <item quantity="other">%d ਟੈਗ</item>
     </plurals>
     <string name="paperless_tags_empty">ਇਸ ਸਰਵਰ ਤੇ ਅਜੇ ਕੋਈ ਟੈਗ ਨਹੀਂ ਹਨ।</string>
-    <string name="paperless_tags_subtitle">ਹਰ ਸਕੈਨ ਇਨ੍ਹਾਂ ਨਾਲ ਸ਼ੁਰੂ ਹੁੰਦੀ ہے; ਸਕੈਨ ਕਾਰਡ ਉਨ੍ਹਾਂ ਨੂੰ ਬਦਲ ਸਕਦਾ ہے</string>
     <string name="paperless_tags_title">ਮੂਲ ਟੈਗ</string>
     <string name="paperless_token_hint">Paperless ਵਿੱਚ ਆਪਣੇ ਪ੍ਰੋਫਾਈਲ ਤੋਂ ਟੋਕਨ ਪੇਸਟ ਕਰੋ</string>
     <string name="paperless_token_title">API ਟੋਕਨ</string>
     <string name="paperless_type_subtitle">ਸਕੈਨ ਕਿਸ ਕਿਸਮ ਦਾ ਦਸਤਾਵੇਜ਼ ਹੈ, ਜਦੋਂ ਤੱਕ ਕਿ Paperless ਇਸਦਾ ਪਤਾ ਨਹੀਂ ਲਗਾਉਂਦਾ</string>
     <string name="paperless_type_title">ਡਿਫਾਲਟ ਦਸਤਾਵੇਜ਼ ਦੀ ਕਿਸਮ</string>
-    <string name="paperless_url_hint">डेसलेस दलल</string>
     <string name="paperless_url_title">ਸਰਵਰ ਪਤਾ</string>
     <string name="paperless_wifi_only_subtitle">ਸਕੈਨ ਅਜਿਹੇ ਨੈੱਟਵਰਕ ਦੀ ਉਡੀਕ ਕਰਦੇ ਹਨ ਜੋ ਮੀਟਰਡ ਨਹੀਂ ਹੈ</string>
     <string name="paperless_wifi_only_title">ਸਿਰਫ਼ Wi-Fi \'ਤੇ ਅੱਪਲੋਡ ਕਰੋ</string>
@@ -7693,10 +7624,6 @@
     <string name="photo_use_slot_title">ਇਸ ਲਈ ਵਰਤੋ</string>
     <string name="photo_value_megabytes">%1$d MB</string>
     <string name="photo_view_source_action">ਫੋਟੋ ਦਾ ਪੰਨਾ ਖੋਲ੍ਹੋ</string>
-    <plurals name="pick_count">
-        <item quantity="one">%1$d चुणिआ गइआ</item>
-        <item quantity="other">%1$d चुणे गइआ</item>
-    </plurals>
     <string name="pick_delete_message">ਇਹਨਾਂ ਨੂੰ ਇਸ ਫ਼ੋਨ ਵਿੱਚੋਂ ਹਟਾ ਦਿੱਤਾ ਗਿਆ ਹੈ। ਇਸ ਨੂੰ ਵਾਪਸ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਦਾ।</string>
     <plurals name="pick_delete_title">
         <item quantity="one">%1$d ਆਈਟਮ ਮਿਟਾਓ?</item>
@@ -7707,11 +7634,6 @@
     <plurals name="pick_exported_message">
         <item quantity="one">%1$d ਨੂੰ ਇੱਕ ਫ਼ਾਈਲ ਵਿੱਚ ਸੰਭਾਲਿਆ ਗਿਆ।</item>
         <item quantity="other">%1$d ਨੂੰ ਇੱਕ ਫ਼ਾਈਲ ਵਿੱਚ ਸੰਭਾਲਿਆ ਗਿਆ।</item>
-    </plurals>
-    <string name="pick_import_failed_files">पढ़ नहीं सका: %1$s</string>
-    <plurals name="pick_import_summary">
-        <item quantity="one">आमपोर्ट करद के कद %1$d.</item>
-        <item quantity="other">आमपोर्ट करद के कद %1$d.</item>
     </plurals>
     <string name="pick_select_label">ਚੁਣੋ</string>
     <string name="plugin_ide_auto_run_label">ਟਾਈਪ ਕਰਦੇ ਸਮੇਂ ਚਲਾਓ</string>
@@ -7929,7 +7851,6 @@
     </plurals>
     <string name="plugins_icons_intro_info">ਤੁਸੀਂ ਕਿਸੇ ਵੀ ਕੀਬੋਰਡ ਆਈਕਨ ਨੂੰ ਇੱਕ ਵੱਖਰੇ ਬਿਲਟ-ਇਨ ਆਈਕਨ ਨਾਲ ਜਾਂ ਆਪਣੇ ਖੁਦ ਦੇ SVG ਨਾਲ ਬਦਲ ਸਕਦੇ ਹੋ। ਬਿਲਟ-ਇਨ ਸੈੱਟ ਗੂਗਲ ਤੋਂ ਮਟੀਰੀਅਲ ਸਿੰਬਲਜ਼ ਹੈ, ਆਊਟਲਾਈਨ ਸਟਾਈਲ ਵਿੱਚ। ਇੱਕ ਆਈਕਨ ਜੋ ਆਪਣੇ ਖੁਦ ਦੇ ਰੰਗ ਸੈੱਟ ਨਹੀਂ ਕਰਦਾ ਹੈ, ਉਹ ਥੀਮ ਅਤੇ ਟੂਲ ਦੇ ਐਕਸੈਂਟ ਰੰਗ ਦੀ ਪਾਲਣਾ ਕਰਦਾ ਹੈ। ਇੱਕ ਆਈਕਨ ਜੋ ਆਪਣੇ ਖੁਦ ਦੇ ਰੰਗ ਸੈੱਟ ਕਰਦਾ ਹੈ, ਉਹ ਉਹਨਾਂ ਨੂੰ ਬਰਕਰਾਰ ਰੱਖਦਾ ਹੈ।</string>
     <string name="plugins_icons_library_add">ਸ਼ਾਮਲ ਕਰੋ</string>
-    <string name="plugins_icons_library_colours_auto">स्वर</string>
     <string name="plugins_icons_library_colours_auto_body">ਇੱਕ ਰੰਗ ਵਿੱਚ ਇੱਕ ਤਸਵੀਰ ਥੀਮ ਦੀ ਪਾਲਣਾ ਕਰਦੀ ਹੈ। ਇੱਕ ਤੋਂ ਵੱਧ ਰੰਗਾਂ ਵਿੱਚ ਇੱਕ ਤਸਵੀਰ ਉਹਨਾਂ ਨੂੰ ਬਰਕਰਾਰ ਰੱਖਦੀ ਹੈ।</string>
     <string name="plugins_icons_library_colours_keep">ਆਪਣੇ ਖੁਦ ਦੇ ਰੰਗ ਰੱਖੋ</string>
     <string name="plugins_icons_library_colours_tint">ਥੀਮ ਦੀ ਪਾਲਣਾ ਕਰੋ</string>
@@ -8014,7 +7935,6 @@
     <string name="plugins_log_info">ਲੌਗ ਦਿਖਾਉਂਦਾ ਹੈ ਕਿ ਪਲੱਗਇਨ ਨੇ ਕੀ ਪ੍ਰਿੰਟ ਕੀਤਾ, ਅਤੇ ਇਸ ਦੀਆਂ ਗਲਤੀਆਂ। ਇਹ ਉਦੋਂ ਮਦਦ ਕਰਦਾ ਹੈ ਜਦੋਂ ਤੁਸੀਂ ਕੋਈ ਪਲੱਗਇਨ ਲਿਖਦੇ ਹੋ।</string>
     <string name="plugins_log_title">ਲੌਗ</string>
     <string name="plugins_module_title">ਪਲੱਗਇਨ</string>
-    <string name="plugins_new_since_update">आखरी अडडेड ने जॉऑके कीतल: %1$s। इह तद तक आँढर हन जदूं तुसली इनुं ओन नहीं करदे।</string>
     <string name="plugins_not_a_plugin_error">ਉਹ ਫਾਈਲ WM ਕੀਬੋਰਡ ਪਲੱਗਇਨ ਨਹੀਂ ਹੈ।</string>
     <string name="plugins_parked_delete">%1$s ਵੱਲੋਂ ਰੱਖਿਆ ਗਿਆ ਡਾਟਾ ਮਿਟਾਓ</string>
     <string name="plugins_parked_delete_confirm_body">ਇਸਨੂੰ ਅਣਕੀਤਾ ਨਹੀਂ ਜਾ ਸਕਦਾ। ਪਲੱਗਇਨ ਨੂੰ ਦੁਬਾਰਾ ਇੰਸਟਾਲ ਕਰਨ ਨਾਲ ਇਹ ਖਾਲੀ ਸ਼ੁਰੂ ਹੋਵੇਗਾ।</string>
@@ -8034,11 +7954,9 @@
     <string name="plugins_reminders_empty">ਕੋਈ ਰੀਮਾਈਂਡਰ ਸੈੱਟ ਨਹੀਂ ਹੈ।</string>
     <string name="plugins_reminders_info">ਪਲੱਗਇਨ ਐਪ ਨੂੰ ਇੱਕ ਸਮਾਂ ਅਤੇ ਟੈਕਸਟ ਦੀ ਇੱਕ ਲਾਈਨ ਦਿੰਦਾ ਹੈ। ਉਸ ਸਮੇਂ ਐਪ ਇੱਕ ਨੋਟੀਫਿਕੇਸ਼ਨ ਵਿੱਚ ਟੈਕਸਟ ਦਿਖਾਉਂਦਾ ਹੈ, ਜਿਸਦਾ ਸਿਰਲੇਖ ਪਲੱਗਇਨ ਦਾ ਨਾਮ ਹੁੰਦਾ ਹੈ। ਅਜਿਹਾ ਕਰਨ ਲਈ ਪਲੱਗਇਨ ਨਹੀਂ ਚੱਲਦਾ। ਜਦੋਂ ਤੁਸੀਂ ਪਲੱਗਇਨ ਬੰਦ ਕਰਦੇ ਹੋ, ਤਾਂ ਇਸਦੇ ਰੀਮਾਈਂਡਰ ਰੁਕ ਜਾਂਦੇ ਹਨ।</string>
     <string name="plugins_reminders_title">ਰਿਮਾਈਂਡਰ</string>
-    <string name="plugins_retired_dismiss">سمجھ گیا</string>
     <string name="plugins_retired_notice">ਪਲੱਗਇਨ ਹੁਣ ਪਾਈਥਨ ਵਿੱਚ ਲਿਖੇ ਜਾਂਦੇ ਹਨ, ਇਸ ਲਈ ਇਹ ਹਟਾ ਦਿੱਤੇ ਗਏ ਹਨ: %1$s। ਉਹਨਾਂ ਦਾ ਸੁਰੱਖਿਅਤ ਕੀਤਾ ਡੇਟਾ ਹੇਠਾਂ ਰੱਖਿਆ ਗਿਆ ਹੈ। ਕਿਸੇ ਪਲੱਗਇਨ ਦਾ ਪਾਈਥਨ ਸੰਸਕਰਣ ਸਥਾਪਿਤ ਕਰੋ ਅਤੇ ਇਸਦਾ ਡੇਟਾ ਵਾਪस ਮਿਲ ਜਾਂਦਾ ਹੈ।</string>
     <string name="plugins_retired_title">ਹਟਾਏ ਗਏ Lua ਪਲੱਗਇਨ</string>
     <string name="plugins_risky_confirm_body">ਪਲੱਗਇਨ ਦੂਜੇ ਲੋਕਾਂ ਦੁਆਰਾ ਲਿਖੇ ਗਏ ਹਨ। ਇੱਕ ਪਲੱਗਇਨ ਜਿਸਨੂੰ ਤੁਸੀਂ ਇੰਟਰਨੈਟ ਦੀ ਵਰਤੋਂ ਕਰਨ ਦੀ ਇਜਾਜ਼ਤ ਦਿੰਦੇ ਹੋ, ਉਹ ਵੈੱਬਸਾਈਟਾਂ ਨੂੰ ਭੇਜ ਸਕਦਾ ਹੈ ਜੋ ਤੁਸੀਂ ਇਸਨੂੰ ਸੂਚੀਬੱਧ ਕਰਦੇ ਹੋ। ਜਿਸ ਨੂੰ ਤੁਸੀਂ ਆਪਣੇ ਲਿਖੇ ਟੈਕਸਟ ਨੂੰ ਪੜ੍ਹਨ ਦੀ ਇਜਾਜ਼ਤ ਦਿੰਦੇ ਹੋ, ਉਹ ਹਰ ਵਾਰ ਜਦੋਂ ਤੁਸੀਂ ਇਸਦੇ ਪੈਨਲ ਵਿੱਚ ਕਿਸੇ ਚੀਜ਼ \'ਤੇ ਟੈਪ ਕਰਦੇ ਹੋ ਤਾਂ ਇਸਨੂੰ ਪੜ੍ਹ ਸਕਦਾ ਹੈ। ਸਿਰਫ਼ ਉਹਨਾਂ ਪਲੱਗਇਨਾਂ ਨੂੰ ਇਜਾਜ਼ਤ ਦਿਓ ਜਿਨ੍ਹਾਂ \'ਤੇ ਤੁਸੀਂ ਭਰੋਸਾ ਕਰਦੇ ਹੋ।</string>
-    <string name="plugins_risky_confirm_title">جوਖਮ ਵਾਲੀਆਂ ਇਜਾਜ਼ਤਾਂ ਦੀ ਆਗਿਆ ਦੇਣੀ ਹੈ?</string>
     <string name="plugins_risky_info">ਇਹ ਸਵਿੱਚ ਡਿਫੌਲਟ ਰੂਪ ਵਿੱਚ ਬੰਦ ਹੈ। ਜਦੋਂ ਇਹ ਬੰਦ ਹੁੰਦਾ ਹੈ, ਤਾਂ ਕੋਈ ਵੀ ਪਲੱਗਇਨ ਇਨ੍ਹਾਂ ਵਿੱਚੋਂ ਕਿਸੇ ਦੀ ਵੀ ਵਰਤੋਂ ਨਹੀਂ ਕਰ ਸਕਦਾ, ਇੱਥੇ ਤੱਕ ਕਿ ਉਸਦੀ ਵੀ ਨਹੀਂ ਜਿਸਦੀ ਤੁਸੀਂ ਇਜਾਜ਼ਤ ਦਿੱਤੀ ਹੈ। ਇਸਨੂੰ ਚਾਲੂ ਕਰਨ ਨਾਲ ਆਪਣੇ ਆਪ ਕੁਝ ਨਹੀਂ ਹੁੰਦਾ: ਤੁਹਾਨੂੰ ਅਜੇ ਵੀ ਉਸ ਪਲੱਗਇਨ ਦੇ ਪੰਨੇ \'ਤੇ ਜਾ ਕੇ ਹਰੇਕ ਪਲੱਗਇਨ ਲਈ ਹਰੇਕ ਇਜਾਜ਼ਤ ਨੂੰ ਚਾਲੂ ਕਰਨਾ ਪਵੇਗਾ।</string>
     <string name="plugins_risky_subtitle">ਪਲੱਗਇਨਾਂ ਨੂੰ ਇੰਟਰਨੈਟ, ਤੁਹਾਡੇ AI ਮਾਡਲ, ਤੁਹਾਡੇ ਦੁਆਰਾ ਲਿਖੇ ਟੈਬਸ, ਤੁਹਾਡੇ ਕਲਿੱਪਬੋਰਡ, ਤੁਹਾਡੇ ਟਿਕਾਣੇ ਜਾਂ ਫਾਈਲਾਂ ਦੀ ਵਰਤੋਂ ਕਰਨ ਦਿਓ, ਜਦੋਂ ਤੁਸੀਂ ਕਿਸੇ ਪਲੱਗਇਨ ਲਈ ਇਸਨੂੰ ਚਾਲੂ ਕਰਦੇ ਹੋ</string>
     <string name="plugins_risky_title">ਜੋਖਮ ਭਰੀਆਂ ਇਜਾਜ਼ਤਾਂ ਦੀ ਆਗਿਆ ਦਿਓ</string>
@@ -8314,7 +8232,6 @@
     <string name="providers_field_secret">ਗੁਪਤ ਐਕਸੈਸ</string>
     <string name="providers_field_secret_hint">ACRCloud ਕੰਸੋਲ ਤੋਂ ਪ੍ਰੋਜੈਕਟ ਦਾ ਐਕਸੈਸ ਰਾਜ਼ (ਸਿਕਰੇਟ)। ਕੁੰਜੀ ਦੇ ਨਾਲ ਹਰ ਬੇਨਤੀ \'ਤੇ ਦਸਤਖਤ ਕਰਦਾ ਹੈ।</string>
     <string name="providers_field_url">ਸਰਵਰ ਪਤਾ</string>
-    <string name="providers_field_url_has_space">ĩűűđĩ ĩņā ıā ĩűűđĩ ĩņā</string>
     <string name="providers_field_url_hint">ਉਦਾਹਰਨ ਲਈ https://translate.example.org</string>
     <string name="providers_field_url_languagetool_hint">ਵਿਕਲਪਿਕ। ਪਬਲਿਕ ਸਰਵਰ, api.languagetool.org ਲਈ ਇਸਨੂੰ ਖਾਲੀ ਛੱਡੋ, ਜਾਂ ਆਪਣੇ LanguageTool ਸਰਵਰ ਦਾ ਪਤਾ ਦਰਜ ਕਰੋ, ਜਿਵੇਂ ਕਿ http://192.168.1.20:8081।</string>
     <string name="providers_field_url_optional_hint">ਵਿਕਲਪਿਕ। ਡਿਫੌਲਟ ਲਈ ਇਸਨੂੰ ਖਾਲੀ ਛੱਡੋ।</string>
@@ -8427,7 +8344,6 @@
     </plurals>
     <string name="providers_usage_left">%1$s %2$s ਬਾਕੀ ਹਨ</string>
     <string name="providers_usage_left_of">%2$s %3$s ਵਿੱਚੋਂ %1$s ਬਾਕੀ ਹੈ</string>
-    <string name="providers_usage_month_title">इस फ़ोन पर इस महीने</string>
     <string name="providers_usage_none">ਅਜੇ ਤੱਕ ਕੁਝ ਨਹੀਂ ਭੇਜਿਆ ਗਿਆ</string>
     <string name="providers_usage_reported_title">ਸੇਵਾ ਕੀ ਰਿਪੋਰਟ ਕਰਦੀ ਹੈ</string>
     <plurals name="providers_usage_requests">
@@ -8487,7 +8403,6 @@
     <string name="py_diag_ui_argument_typo">ਇੱਥੇ ਕੋਈ ਆਰਗੂਮੈਂਟ “%1$s” ਨਹੀਂ ਹੈ। ਕੀ ਤੁਹਾਡਾ ਮਤਲਬ “%2$s” ਸੀ?</string>
     <string name="py_diag_ui_missing_argument">ui.%1$s ਨੂੰ %2$s ਦੀ ਲੋੜ ਹੈ।</string>
     <string name="py_diag_unclosed_bracket">ਇਹ “%1$s” ਕਦੇ ਵੀ ਬੰਦ ਨਹੀਂ ਹੁੰਦਾ।</string>
-    <string name="py_diag_unclosed_string">यह स्ट्रिंग लाइन के अंत से पहले कभी बंद नहीं होती है।</string>
     <string name="py_diag_unclosed_triple_string">ਇਹ ਤਿੰਨ ਵਾਰ ਹਵਾਲਾ ਦਿੱਤੀ ਗਈ ਸਟਰਿੰਗ ਕਦੇ ਵੀ ਬੰਦ ਨਹੀਂ ਹੁੰਦੀ।</string>
     <string name="py_diag_undefined_name">“%1$s” ਪਰਿਭਾਸ਼ਿਤ ਨਹੀਂ ਹੈ।</string>
     <string name="py_diag_unexpected_indent">ਇਹ ਲਾਈਨ ਉਸ ਬਲਾਕ ਨਾਲੋਂ ਜ਼ਿਆਦਾ ਇੰਡੈਂਟ ਕੀਤੀ ਗਈ ਹੈ ਜਿਸ ਵਿੱਚ ਇਹ ਹੈ।</string>
@@ -8497,7 +8412,6 @@
     <string name="py_diag_unknown_event_id">ਕਿਸੇ ਵੀ ਵਿਜੇਟ ਕੋਲ “%1$s” ਆਈਡੀ ਨਹੀਂ ਹੈ।</string>
     <string name="py_diag_unknown_event_type">ਕਿਸੇ ਵੀ ਈਵੈਂਟ ਕੋਲ “%1$s” ਕਿਸਮ ਨਹੀਂ ਹੈ।</string>
     <string name="py_diag_unknown_member">“%1$s” ਮੌਜੂਦ ਨਹੀਂ ਹੈ।</string>
-    <string name="py_diag_unknown_style">‘%1$s’ ui.%2$s दा स्उइल नहीं है।</string>
     <string name="py_diag_unknown_ui_argument">ui.%2$s ਵਿੱਚ ਕੋਈ ਆਰਗੂਮੈਂਟ “%1$s” ਨਹੀਂ ਹੈ।</string>
     <string name="py_diag_unreachable">ਇਹ ਕੋਡ ਕਦੇ ਨਹੀਂ ਚੱਲਦਾ: ਇਹ return, raise, break ਜਾਂ continue ਤੋਂ ਬਾਅਦ ਆਉਂਦਾ ਹੈ।</string>
     <string name="py_diag_unsupported">WM ਕੀਬੋਰਡ ਪਲੱਗਇਨ %1$s ਦੀ ਵਰਤੋਂ ਨਹੀਂ ਕਰ ਸਕਦੇ।</string>
@@ -8530,12 +8444,9 @@
     <string name="resources_cache_code">ਕਮਪਾਇਲ ਕਰੀ ਗਈ ਕੋਡ ਕੈਸ਼</string>
     <string name="resources_cache_external">ਸਾਂਝੀ ਸਟੋਰੇਜ ਕੈਸ਼</string>
     <string name="resources_caches_group">ਕੈਚ</string>
-    <string name="resources_caches_info">वे फ़ाइलें जिन्हें कीबोर्ड तेजी से काम करने के लिए रखता है और जिन्हें हमेशा दोबारा बनाया जा सकता है। स्टोरेज कम होने पर Android इन्हें अपने आप साफ़ कर सकता है।</string>
     <string name="resources_cpu_background">ਬੈਕਗ੍ਰਾਊਂਡ ਕੰਮ</string>
     <string name="resources_cpu_drawing">ਡਰਾਇੰਗ</string>
-    <string name="resources_cpu_group">प्रोसीसर टाइम</string>
     <string name="resources_cpu_info">ਪ੍ਰੋਸੈਸਰ ਸਮਾਂ ਬੈਟਰੀ ਦੀ ਵਰਤੋਂ ਦੇ ਸਭ ਤੋਂ ਕਰੀਬ ਹੈ ਜਿਸਨੂੰ ਐਂਡਰਾਇਡ ਕਿਸੇ ਐਪ ਨੂੰ ਆਪਣੇ ਲਈ ਮਾਪਣ ਦਿੰਦਾ ਹੈ। ਇਸਦੀ ਗਣਨਾ ਪ੍ਰਤੀ ਥ੍ਰੇਡ ਕੀਤੀ ਜਾਂਦੀ ਹੈ, ਅਤੇ ਥ੍ਰੇਡਾਂ ਨੂੰ ਉਹਨਾਂ ਦੇ ਨਾਵਾਂ ਦੁਆਰਾ ਸਮੂਹਬੱਧ ਕੀਤਾ ਜਾਂਦਾ ਹੈ, ਇਸ ਲਈ ਜਿਹੜਾ ਮਾਡਲ ਉਹਨਾਂ ਥ੍ਰੇਡਾਂ \'ਤੇ ਚੱਲਦਾ ਹੈ ਜਿਨ੍ਹਾਂ ਦਾ ਉਸਨੇ ਨਾਮ ਦਿੱਤਾ ਹੈ, ਉਹ ਮਾਡਲ ਦੇ ਅਧੀਨ ਦਿਖਾਈ ਦਿੰਦਾ ਹੈ। ਪਹਿਲਾਂ ਹੀ ਖ਼ਤਮ ਹੋ ਚੁੱਕੇ ਥ੍ਰੇਡਾਂ ਦਾ ਸਮਾਂ ਸਿਰਫ਼ ਕੁਲ ਵਿੱਚ ਗਿਣਿਆ ਜਾਂਦਾ ਹੈ।</string>
-    <string name="resources_cpu_live">हुण इक कोर दा %1$s</string>
     <string name="resources_cpu_main">ਮੁੱਖ ਧਾਗਾ</string>
     <string name="resources_cpu_models">ਮਾਡਲ</string>
     <string name="resources_cpu_network">ਨੈੱਟਵਰਕ</string>
@@ -8548,7 +8459,6 @@
     <string name="resources_memory_group">ਹੁਣੇ ਮੈਮੋਰੀ</string>
     <string name="resources_memory_info">ਇਹ ਉਹ ਮੈਮੋਰੀ ਹੈ ਜੋ ਪੂਰਾ ਕੀਬੋਰਡ ਇਸ ਸਮੇਂ ਵਰਤਦਾ ਹੈ, ਜਿਵੇਂ ਕਿ ਐਂਡਰਾਇਡ ਇਸਨੂੰ ਐਪ ਜਾਣਕਾਰੀ ਪੰਨੇ ਲਈ ਗਿਣਦਾ ਹੈ। ਐਂਡਰਾਇਡ ਇਸਨੂੰ ਵਿਸ਼ੇਸ਼ਤਾ ਦੁਆਰਾ ਵੰਡਦਾ ਨਹੀਂ ਹੈ। ਹੇਠਾਂ ਦਿੱਤੇ ਹਿੱਸੇ ਮੈਮੋਰੀ ਦੀਆਂ ਕਿਸਮਾਂ ਹਨ, ਅਤੇ ਇੱਕ ਲੋਡ ਕੀਤਾ ਮਾਡਲ ਮੁੱਖ ਤੌਰ \'ਤੇ ਨੇਟਿਵ ਮੈਮੋਰੀ ਜਾਂ ਗ੍ਰਾਫਿਕਸ ਵਜੋਂ ਦਿਖਾਈ ਦਿੰਦਾ ਹੈ।</string>
     <string name="resources_memory_java">ਐਪ ਕੋਡ ਦੀਆਂ ਵਸਤੂਆਂ</string>
-    <string name="resources_memory_java_detail">इजासत %2$s दा %1$s</string>
     <string name="resources_memory_native">ਨੇਟਿਵ (ਮਾਡਲ, ਇੰਜਣ)</string>
     <string name="resources_memory_native_detail">ਇਸ ਸਮੇਂ ਨੇਟਿਵ ਕੋਡ ਦੁਆਰਾ %1$s ਅਲਾਟ ਕੀਤਾ ਗਿਆ ਹੈ</string>
     <string name="resources_memory_other">ਹੋਰ</string>
@@ -8568,7 +8478,6 @@
     <string name="resources_model_speech">ਆਫ਼ਲਾਈਨ ਵੌਇਸ ਟਾਈਪਿੰਗ</string>
     <string name="resources_model_translate">ਆਫਲਾਈਨ ਅਨੁਵਾਦ</string>
     <string name="resources_models_group">ਲੋਡ ਕੀਤੇ ਮਾਡਲ</string>
-    <string name="resources_models_info">हुण मेमरी विॲच किआ है। आकर मॉडल फाइल दा आकर है, जेहफ़ा इस दा अनुमान है कि इस विॲच किआ है, ते मॉडल कम करदे समें होर वी रॱख सकदा है। मेमरी खाली करन नाल मेमरी झटट खाली हो जांदी है। जदों तुसीं इस नू॰ दबारा वरतोगे, ते मॉडल दबारा लोड हो जांदा है, जेहफ़ा कुझ समं लैंदा है ते बैटरी वरतंदा है। कीबोरड खुॱद वी लुकण दे 2 मिनट बाद सब कुंजिआं खाली कर दिंदा है।</string>
     <string name="resources_models_none">ਇਸ ਸਮੇਂ ਕੋਈ ਵੀ ਮਾਡਲ ਲੋਡ ਨਹੀਂ ਕੀਤਾ ਗਿਆ ਹੈ।</string>
     <string name="resources_open_storage">ਸਟੋਰੇਜ ਖੋਲ੍ਹੋ</string>
     <string name="resources_power_saving_link">ਪਾਵਰ ਸੇਵਿੰਗ</string>
@@ -8593,8 +8502,6 @@
         <item quantity="one">ਵਾਪस ਲਓ: %d ਸੈਟਿੰਗ ਵਾਪਸ ਰੱਖੀ ਗਈ</item>
         <item quantity="other">ਵਾਪਸ ਲਓ: %d ਸੈਟਿੰਗਾਂ ਵਾਪस ਰੱਖੀਆਂ ਗਈਆਂ</item>
     </plurals>
-    <string name="restore_batch_undone">%1$s, अणकीता</string>
-    <string name="restore_batch_undone_note">रीवल</string>
     <string name="restore_change_line">%1$s → %2$s</string>
     <string name="restore_history_clear_action">ਸਾਫ਼ ਕਰੋ</string>
     <string name="restore_history_clear_body">ਬਦਲਾਵਾਂ ਦੀ ਸੂਚੀ ਮਿਟਾ ਦਿੱਤੀ ਜਾਂਦੀ ਹੈ, ਅਤੇ ਉਹਨਾਂ ਨੂੰ ਇੱਥੋਂ ਦੁਬਾਰਾ ਵਾਪਸ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਦਾ ਹੈ। ਤੁਹਾਡੀਆਂ ਸੈਟਿੰਗਾਂ ਅਤੇ ਰੀਸਟੋਰ ਪੁਆਇੰਟ ਨਹੀਂ ਬਦਲਦੇ ਹਨ।</string>
@@ -8607,7 +8514,6 @@
         <item quantity="one">%d ਹੋਰ ਦਿਖਾਓ</item>
         <item quantity="other">%d ਹੋਰ ਦਿਖਾਓ</item>
     </plurals>
-    <string name="restore_history_off_note">डरेकररेड इतहल ठनी है, इसलई रदी करन लई कुङ वी नहीं</string>
     <string name="restore_nav_subtitle">ਹਾਲ ਹੀ ਵਿੱਚ ਕੀਤੀਆਂ ਤਬਦੀਲੀਆਂ ਨੂੰ ਵਾਪਸ ਲਓ, ਜਾਂ ਬਾਅਦ ਵਿੱਚ ਵਾپس ਜਾਣ ਲਈ ਆਪਣੀਆਂ ਸੈਟਿੰਗਾਂ ਨੂੰ ਸੁਰੱਖਿਅਤ ਕਰੋ</string>
     <string name="restore_nothing_to_undo">ਅਣਕੀਤਾ ਕਰਨ ਲਈ ਕੁਝ ਨਹੀਂ ਹੈ।</string>
     <string name="restore_point_before_restore">“%1$s” ਨੂੰ ਰੀਸਟੋਰ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ</string>
@@ -8640,7 +8546,6 @@
         <item quantity="other">%d ਸੈਟਿੰਗਾਂ ਨਾਲ ਰੀਸਟੋਰ ਪੁਆਇੰਟ ਸੁਰੱਖਿਅਤ ਕੀਤਾ ਗਿਆ।</item>
     </plurals>
     <string name="restore_point_subtitle">%1$s · %2$s</string>
-    <string name="restore_points_empty">अभी ਕੋਈ ਰੀਸਟੋਰ ਪੁਆਇੰਟ ਨਹੀਂ ਹੈ।</string>
     <string name="restore_points_group">ਰੀਸਟੋਰ ਪੁਆਇੰਟ</string>
     <string name="restore_points_info">ਰੀਸਟੋਰ ਪੁਆਇੰਟ ਤੁਹਾਡੀਆਂ ਸਾਰੀਆਂ ਸੈਟਿੰਗਾਂ ਦੀ ਇੱਕ ਕਾਪੀ ਹੁੰਦਾ ਹੈ, ਜੋ ਇਸ ਫ਼ੋਨ \'ਤੇ ਰੱਖੀ ਜਾਂਦੀ ਹੈ। ਕੁਝ ਨਵਾਂ ਅਜ਼ਮਾਉਣ ਤੋਂ ਪਹਿਲਾਂ ਇੱਕ ਸੇਵ ਕਰੋ, ਅਤੇ ਜੇਕਰ ਤੁਹਾਨੂੰ ਨਤੀਜਾ ਪਸੰਦ ਨਾ ਆਵੇ ਤਾਂ ਇਸ \'ਤੇ ਵਾਪਸ ਜਾਓ। ਰੀਸਟੋਰ ਕਰਨ ਨਾਲ ਸਿਰਫ਼ ਸੈਟਿੰਗਾਂ ਬਦਲਦੀਆਂ ਹਨ, ਤੁਹਾਡੇ ਸ਼ਬਦ, ਕਲਿੱਪਬੋਰਡ, ਸਨਿਪਟ ਜਾਂ ਥੀਮ ਸੂਚੀ ਵਿੱਚ ਥੀਮ ਨਹੀਂ। API ਕੁੰਜੀਆਂ ਅਤੇ ਬੈਕਅੱਪ ਅਤੇ ਐਪ ਲੌਕ ਸੈਟਿੰਗਾਂ ਰੀਸਟੋਰ ਪੁਆਇੰਟ ਦਾ ਹਿੱਸਾ ਨਹੀਂ ਹਨ।</string>
     <string name="restore_redo_action">ਮੁੜ ਕਰੋ</string>
@@ -8663,10 +8568,6 @@
     <string name="restore_undo_ten_minutes_title">ਪਿਛਲੇ 10 ਮਿੰਟਾਂ ਨੂੰ ਅਣਡਿੱਠਾ ਕਰੋ</string>
     <string name="restore_value_default">ਡਿਫੌਲਟ</string>
     <string name="restore_value_empty">ਖਾਲੀ</string>
-    <plurals name="restore_value_items">
-        <item quantity="one">%d आईटम</item>
-        <item quantity="other">%d आईटमं</item>
-    </plurals>
     <string name="restore_value_off">ਬੰਦ</string>
     <string name="restore_value_on">ਚਾਲੂ</string>
     <plurals name="restore_value_text">
@@ -9088,7 +8989,6 @@
     <string name="search_kw_sticker_suggest">ਸੁਝਾਅ ਸੁਝਾਅ ਟ੍ਰੇ ਪੂਰਵ ਅਨੁਮਾਨ ਆਟੋਮੈਟਿਕ ਸੰਪੂਰਨ</string>
     <string name="search_kw_sticker_suggest_magnify">ਵੱਡਾ ਕਰਨਾ ਜ਼ੂਮ ਵਧਾਉਣਾ ਪੂਰਵਦਰਸ਼ਨ ਝਲਕ ਵੱਡਾ ਲੰਬਾ ਦਬਾਓ</string>
     <string name="search_kw_storage">ਸਪੇਸ, ਕੈਸ਼, ਡੇਟਾ ਸਾਫ਼ ਕਰੋ, ਡਾਊਨਲੋਡ, ਖਾਲੀ ਕਰੋ</string>
-    <string name="search_kw_strip_camera">इगैकसस डललल</string>
     <string name="search_kw_strip_location">exif geotag coordinates metadata privacy strip picture</string>
     <string name="search_kw_strip_media">exif gps geotag xmp iptc ਸੀਰੀਅਲ ਨੰਬਰ ਗੋਪਨੀਯਤਾ ਸਟ੍ਰਿਪ ਤਸਵੀਰ</string>
     <string name="search_kw_supporters">ਦਾਨ, ਟਿਪ, ਟਿਪ ਜਾਰ, ਸਪਾਂਸਰ, ਸਹਾਇਤਾ, ਧੰਨਵਾਦ, ਕ੍ਰੈਡਿਟ, ਸਪੋਰਟਕੋਰੀ, ਗੂਗਲ ਪਲੇ</string>
@@ -9107,7 +9007,6 @@
     <string name="search_kw_translate_models">ਔਫਲਾਈਨ ਅਨੁਵਾਦ ਮਾਡਲ ਡਾਊਨਲੋਡ ਮਿਟਾਓ ਸਟੋਰੇਜ ml ਕਿੱਟ google</string>
     <string name="search_kw_translate_nllb">ਔਫਲਾਈਨ ਅਨੁਵਾਦ ਮਾਡਲ ਡਾਊਨਲੋਡ ਮਿਟਾਓ ਸਟੋਰੇਜ nllb meta facebook ctranslate2 200 ਭਾਸ਼ਾਵਾਂ ਸਵਾਹਿਲੀ ਅਮਹਾਰਿਕ ਯੋਰੂਬਾ ਗੈਰ-ਵਪਾਰਕ</string>
     <string name="search_kw_translate_only_downloaded">ਔਫਲਾਈਨ ਮਾਡਲ ਪਿਕਰ ਮੀਨੂ ਸ਼ਾਰਟ ਫਿਲਟਰ ਲੁਕਾਓ</string>
-    <string name="search_kw_translate_server">openai ਅਨੁਕੂਲ ਸੈਲਫ-ਹੋਸਟਡ ਹੋਸਟਡ ਲੋਕਲ llm ai ਮਾਡਲ ollama llama studio vllm localai ਚੈਟ ਸੰਪੂਰਨਤਾਵਾਂ</string>
     <string name="search_kw_typing">ਸਪੈਲ ਚੈੱਕ, ਆਟੋਕੰਪਲੀਟ, ਅਨੁਮਾਨਿਤ ਟੈਕਸਟ, ਗਲਾਈਡ, ਸਵਾਈਪ ਟਾਈਪਿੰਗ, ਇਸ਼ਾਰੇ, ਸੰਪਰਕ, ਅਨਡੂ</string>
     <string name="search_kw_typing_auto_capitalize">ਆਟੋਕੈਪਸ ਆਟੋਕੈਪੀਟਲਾਈਜ਼ ਆਟੋਕੈਪੀਟਲਾਈਜ਼ੇਸ਼ਨ</string>
     <string name="search_kw_typing_auto_close_brackets">ਆਟੋਕਲੋਜ਼ ਜੋੜੀ ਬਰੈਕਟਾਂ ਕਰਲੀ ਬਰੈਕਟਾਂ ਬਰੈਕਟ ਮਿਲਾਨ ਮੁਕੰਮਲ</string>
@@ -9127,7 +9026,6 @@
     <string name="search_kw_typing_flick_reach">ਗਲਾਈਡ ਸਵਾਈਪ ਟਾਈਪਿੰਗ ਸੀਮਾ ਲੰਬੀ ਛੋਟੀ ਫਲਿੱਕ ਕੋਨਾ ਅਚਾਨਕ ਕੀਬੋਰਡ</string>
     <string name="search_kw_typing_glide_dwell">ਠਹਿਰਨਾ ਝਿਜਕਣਾ ਲਟਕਣਾ ਉਡੀਕਣਾ ਦੁਹਰਾਉਣਾ</string>
     <string name="search_kw_typing_glide_end_radius">ਸਹਿਣਸ਼ੀਲਤਾ ਸ਼ੁੱਧਤਾ ਲਾਪਰਵਾਹੀ ਸਟੀਕਤਾ ਐਂਕਰ ਲਿਫਟ</string>
-    <string name="search_kw_typing_glide_language_radii">सटीकता सहिष्णुता जापानी काना jis प्रति अलग</string>
     <string name="search_kw_typing_glide_loop">ਚੱਕਰ ਰਿੰਗ ਗੋਲ ਡਬਲਿੰਗ</string>
     <string name="search_kw_typing_glide_near_radius">ਸਹਿਣਸ਼ੀਲਤਾ ਸ਼ੁੱਧਤਾ ਲਾਪਰਵਾਹੀ ਸਟੀਕਤਾ ਕੋਨਾ ਕੱਟਣਾ ਮਾਰਗ</string>
     <string name="search_kw_typing_glide_start_radius">ਸਹਿਣਸ਼ੀਲਤਾ ਸ਼ੁੱਧਤਾ ਲਾਪਰਵਾਹੀ ਸਟੀਕਤਾ ਐਂਕਰ ਟੱਚਡਾਊਨ</string>
@@ -9272,7 +9170,6 @@
     <string name="selection_macros_group_lines_title">ਲਾਈਨਾਂ</string>
     <string name="selection_macros_group_lookup_title">ਖੋਜੋ</string>
     <string name="selection_macros_group_open_in_title">ਇਸ ਵਿੱਚ ਖੋਲ੍ਹੋ</string>
-    <string name="selection_macros_icon_size_subtitle">ਕਿ اקਲੇ ਬਣਾਏ ਗਏ ਆਈਕਾਨ ਕਿੰਨੇ ਵੱਡੇ ਹਨ</string>
     <string name="selection_macros_icon_size_title">ਆਈਕਾਨ ਦਾ ਆਕਾਰ</string>
     <string name="selection_macros_icon_size_value">%1$d dp</string>
     <string name="selection_macros_icons_empty">ਆਈਕਨ ਵਾਲੀ ਕੋਈ ਵੀ ਕਾਰਵਾਈ ਚਾਲੂ ਨਹੀਂ ਹੈ। ਪਹਿਲਾਂ \'ਕਾਰਵਾਈਆਂ\' ਦੇ ਅਧੀਨ ਕੁਝ ਚਾਲੂ ਕਰੋ।</string>
@@ -9703,7 +9600,6 @@
     <string name="speech_voices_missing_languages">%1$s ਲਈ ਕੋਈ ਔਫਲਾਈਨ ਆਵਾਜ਼ ਨਹੀਂ ਹੈ। ਫ਼ੋਨ ਦੀ ਆਪਣੀ ਆਵਾਜ਼ ਉਹਨਾਂ ਨੂੰ ਪੜ੍ਹਦੀ ਹੈ।</string>
     <string name="speech_voices_not_in_build">ਇਸ ਬਿਲਡ ਵਿੱਚ ਕੋਈ ONNX ਰਨਟਾਈਮ ਨਹੀਂ ਹੈ, ਇਸ ਲਈ ਔਫਲਾਈਨ ਆਵਾਜ਼ਾਂ ਉਪਲਬਧ ਨਹੀਂ ਹਨ। ਫ਼ੋਨ ਦੀ ਆਪਣੀ ਆਵਾਜ਼ ਉੱਚੀ ਪੜ੍ਹਦੀ ਹੈ।</string>
     <string name="speech_voices_offline_build_info">ਇਹ ਆਫ਼ਲਾਈਨ ਬਿਲਡ ਆਵਾਜ਼ਾਂ ਡਾਊਨਲੋਡ ਨਹੀਂ ਕਰ ਸਕਦਾ। ਵਾਪਸ ਪੜ੍ਹਨ ਲਈ ਇਸ ਦੀ ਬਜਾਏ ਫ਼ੋਨ ਦੀ ਟੈਕਸਟ-ਟੂ-ਸਪੀਚ ਆਵਾਜ਼ ਦੀ ਵਰਤੋਂ ਕੀਤੀ ਜਾਂਦੀ ਹੈ।</string>
-    <string name="spell_checker_name">WM ਕੀਬੋਰਡ (ਹਾਰਪਰ)</string>
     <string name="spell_module_title">ਹਨਸਪੈੱਲ ਸਪੈੱਲ ਚੈਕਰ</string>
     <string name="st_sign_in_no_client">ਇਸ ਬਿਲਡ ਵਿੱਚ ਕੋਈ SmartThings ਸਾਈਨ-ਇਨ ਨਹੀਂ ਹੈ; ਇਸਦੀ ਬਜਾਏ ਇੱਕ ਨਿੱਜੀ ਐਕਸੈਸ ਟੋਕਨ ਪੇਸਟ ਕਰੋ।</string>
     <string name="st_sign_in_subtitle">ਤੁਹਾਡਾ ਬ੍ਰਾਊਜ਼ਰ Samsung ਦਾ ਲੌਗਇਨ ਖੋਲ੍ਹਦਾ ਹੈ। SmartThings ਕੀਬੋਰਡ ਨੂੰ ਇੱਕ ਅਜਿਹੀ ਕੁੰਜੀ ਦਿੰਦਾ ਹੈ ਜੋ ਲਗਭਗ ਇੱਕ ਮਹੀਨੇ ਤੱਕ ਵਰਤੋਂ ਨਾ ਹੋਣ \'ਤੇ ਆਪਣੇ ਆਪ ਨਵੀਨੀਕਰਨ ਹੋ ਜਾਂਦੀ ਹੈ।</string>
@@ -10416,7 +10312,6 @@
     <string name="textedit_action_select_all">ਸਭ ਚੁਣੋ</string>
     <string name="textedit_action_select_line">ਲਾਈਨ ਚੁਣੋ</string>
     <string name="textedit_action_select_word">ਸ਼ਬਦ ਚੁਣੋ</string>
-    <string name="textedit_action_type_clipboard">कलिपबोरड टाइप करो (उन लीडे जेहडे लेपे जा पेसेट नहीं करन देण)</string>
     <string name="textedit_action_up">ਉੱਪਰ</string>
     <string name="textedit_action_word_left">ਸ਼ਬਦ ਖੱਬੇ</string>
     <string name="textedit_action_word_right">ਸ਼ਬਦ ਸੱਜੇ</string>
@@ -10560,7 +10455,6 @@
     <string name="theme_board_effect_kind_embers_label">ਅੰਗਿਆਰੇ</string>
     <string name="theme_board_effect_kind_equalizer_label">ਇਕੁਆਇਜ਼ਰ</string>
     <string name="theme_board_effect_kind_fireflies_label">ਜੁਗਨੂੰ</string>
-    <string name="theme_board_effect_kind_fireworks_label">आतसनतल</string>
     <string name="theme_board_effect_kind_flood_label">ਕਲਰ ਫਲੱਡ</string>
     <string name="theme_board_effect_kind_glint_label">ਝਲਕ</string>
     <string name="theme_board_effect_kind_ink_label">ਸਿਆਹੀ ਦਾ ਧੱਬਾ</string>
@@ -10574,9 +10468,7 @@
     <string name="theme_board_effect_kind_pop_label">ਪੌਪ</string>
     <string name="theme_board_effect_kind_puff_label">ਧੂੰਏਂ ਦਾ ਗੁਬਾਰਾ</string>
     <string name="theme_board_effect_kind_rain_label">ਮੀਂਹ</string>
-    <string name="theme_board_effect_kind_ripples_label">लहरररहलवीआं</string>
     <string name="theme_board_effect_kind_scan_label">ਸਕੈਨਰ</string>
-    <string name="theme_board_effect_kind_sheen_label">कलश</string>
     <string name="theme_board_effect_kind_smoke_label">ਧੂੰਆਂ</string>
     <string name="theme_board_effect_kind_snow_label">ਬਰਫ਼</string>
     <string name="theme_board_effect_kind_specks_label">ਧੱਬੇ</string>
@@ -10595,21 +10487,15 @@
     <string name="theme_board_effect_section_body">ਕੁੰਜੀਆਂ ਦੇ ਪਿੱਛੇ ਬੋਰਡ ਉੱਤੇ ਹਿੱਲਣ ਵਾਲੀ ਕੋਈ ਚੀਜ਼, ਜਿਵੇਂ ਕਿ ਬਰਫ਼, ਤਾਰੇ, ਬੁਲਬੁਲੇ ਜਾਂ ਅਰੋਰਾ। ਘਟਾਓ ਗਤੀ ਜਾਂ ਪਾਵਰ ਸੇਵਿੰਗ ਚਾਲੂ ਹੋਣ \'ਤੇ ਇਹ ਬੰਦ ਹੋ ਜਾਂਦਾ ਹੈ।</string>
     <string name="theme_board_effect_section_title">ਚਲਦਾ ਪਿਛੋਕੜ</string>
     <string name="theme_board_effect_speed_title">ਗਤੀ</string>
-    <string name="theme_board_effect_title">नतीकर</string>
     <string name="theme_board_gradient_subtitle">ਕੀਬੋਰਡ ਠੋਸ ਬੈਕਗ੍ਰਾਉਂਡ ਰੰਗ ਦੀ ਬਜਾਏ ਇਸਨੂੰ ਪੇਂਟ ਕਰਦਾ ਹੈ</string>
     <string name="theme_board_gradient_title">ਗਰੇਡੀਐਂਟ ਬੈਕਗ੍ਰਾਊਂਡ</string>
     <string name="theme_board_section_title">ਬੋਰਡ</string>
     <string name="theme_bold_labels_title">ਬੋਲਡ ਕੀ ਲੇਬਲ</string>
     <string name="theme_border_width_title">ਬਾਰਡਰ ਦੀ ਚੌੜਾਈ</string>
     <string name="theme_builtin_section_title">ਬਿਲਟ-ਇਨ</string>
-    <string name="theme_bulk_delete_message">अतलीकेन कलेकशन नूं तली रद करे के कर रहली है।</string>
     <plurals name="theme_bulk_delete_title">
         <item quantity="one">%1$d ਥੀਮ ਮਿਟਾਉਣਾ ਹੈ?</item>
         <item quantity="other">%1$d ਥੀਮ ਮਿਟਾਉਣੇ ਹਨ?</item>
-    </plurals>
-    <plurals name="theme_bulk_deleted_snackbar">
-        <item quantity="one">कलश %1$d तली</item>
-        <item quantity="other">कलश %1$d तली</item>
     </plurals>
     <string name="theme_card_elevation_title">ਕਾਰਡ ਪਰਛਾਵਾਂ</string>
     <string name="theme_card_shape_title">ਕਾਰਡ ਦਾ ਆਕਾਰ</string>
@@ -10925,8 +10811,6 @@
     <string name="theme_layout_section_title">ਲੇਆਉਟ</string>
     <string name="theme_letter_keys_title">ਅੱਖਰ ਕੁੰਜੀਆਂ</string>
     <string name="theme_lighting_color_mode_body">ਇੱਕ ਪੈਟਰਨ ਉੱਤੇ ਜੋ ਦਬਾਉਣ ਦਾ ਜਵਾਬ ਦਿੰਦਾ ਹੈ, ਹਰ ਇੱਕ ਦਬਾਅ ਨੂੰ ਆਪਣਾ ਰੰਗ ਮਿਲਦਾ ਹੈ। ਇੱਕ ਪੈਟਰਨ ਉੱਤੇ ਜੋ ਆਪਣੇ ਆਪ ਚੱਲਦਾ ਹੈ, ਹਰ ਇੱਕ ਕੁੰਜੀ ਨੂੰ ਆਪਣਾ ਰੰਗ ਮਿਲਦਾ ਹੈ।</string>
-    <string name="theme_lighting_color_mode_fixed_label">हलका रॱंग</string>
-    <string name="theme_lighting_color_mode_pastel_label">पसेल, हर प्रेस</string>
     <string name="theme_lighting_color_mode_random_label">ਚਮਕਦਾਰ, ਹਰ ਵਾਰ ਦਬਾਉਣ \'ਤੇ</string>
     <string name="theme_lighting_color_mode_title">ਰੰਗ ਦੀ ਚੋਣ</string>
     <string name="theme_lighting_color_title">ਹਲਕਾ ਰੰਗ</string>
@@ -10961,7 +10845,6 @@
     <string name="theme_match_letter_keys_subtitle">Shift, ?123, ਇਮੋਜੀ ਅਤੇ ਟੂਲ ਕੁੰਜੀਆਂ ਅਤੇ Enter ਅੱਖਰ ਕੁੰਜੀਆਂ ਦੇ ਰੰਗ ਲੈਂਦੇ ਹਨ। ਤੁਸੀਂ ਬਾਅਦ ਵਿੱਚ ਹਰ ਇੱਕ ਨੂੰ ਬਦਲ ਸਕਦੇ ਹੋ।</string>
     <string name="theme_match_letter_keys_title">ਹਰ ਕੁੰਜੀ ਨੂੰ ਅੱਖਰਾਂ ਵਾਲੀਆਂ ਕੁੰਜੀਆਂ ਨਾਲ ਮੇਲ ਖਾਂਦਾ ਬਣਾਓ</string>
     <string name="theme_material_bevel_title">ਕੀ ਕੈਪ ਦੀ ਉਚਾਈ</string>
-    <string name="theme_material_edge_bevel_label">डहली तरकीत</string>
     <string name="theme_material_edge_color_title">ਕਿਨਾਰੇ ਦਾ ਰੰਗ</string>
     <string name="theme_material_edge_dotted_label">ਬਿੰਦੀਦਾਰ</string>
     <string name="theme_material_edge_double_label">ਡਬਲ ਰਿੰਗ</string>
@@ -11076,10 +10959,6 @@
     <string name="theme_pick_several_chip">ਕਈ ਕੁੰਜੀਆਂ</string>
     <string name="theme_pick_several_hint">ਇੱਖਿੱਤੇ ਸੈਲੱਆ ਕਰਨ ਲਈ ਕੱਇਆਂ ਦੱਬ੉ ਕਰੋ</string>
     <string name="theme_pick_several_style">ਸ਼ੈਲੀ</string>
-    <plurals name="theme_pick_several_title">
-        <item quantity="one">%1$d कुंजी</item>
-        <item quantity="other">%1$d कुंजियाँ</item>
-    </plurals>
     <string name="theme_pick_start_label">ਇਸ ਨੂੰ ਸਟਾਈਲ ਕਰਨ ਲਈ ਕਿਸੇ ਹਿੱਸੇ \'ਤੇ ਟੈਪ ਕਰੋ</string>
     <string name="theme_pick_start_subtitle">ਇਸਨੂੰ ਸਟਾਈਲ ਕਰਨ ਲਈ ਪ੍ਰੀਵਿਊ \'ਤੇ ਕਿਸੇ ਕੁੰਜੀ, ਟੂਲ ਜਾਂ ਸੁਝਾਅ ਪੱਟੀ ਨੂੰ ਦਬਾਓ</string>
     <string name="theme_pick_start_title">ਕੀਬੋਰਡ \'ਤੇ ਚੁਣੋ</string>
@@ -11120,7 +10999,6 @@
     <string name="theme_pressed_key_title">ਦਬਾਈ ਗਈ ਕੁੰਜੀ</string>
     <string name="theme_preview_keyboard_hide_desc">ਕੀਬੋਰਡ ਲੁਕਾਓ</string>
     <string name="theme_preview_keyboard_show_desc">ਕੀਬੋਰਡ ਨੂੰ ਪੂਰੇ ਆਕਾਰ ਵਿੱਚ ਦਿਖਾਓ</string>
-    <string name="theme_primary_suggestion_pill_body">मुॱली सुझवरह, शबद इक स्थान विच रहिंदिआ है। स्वॅ-चालित इह सुझवरह लहर र॰ग डौबल हुंदिआ है, जेहडा की कुह गहरा लगदा है।</string>
     <string name="theme_primary_suggestion_pill_title">ਮੁੱਖ ਸੁਝਾਅ ਪਿੱਲ</string>
     <string name="theme_radius_same_as_letters">अੱਖਰਾਂ ਵਰਗਾ ਹੀ</string>
     <plurals name="theme_rule_sheet_applied_status">
@@ -11162,7 +11040,6 @@
     <string name="theme_skin_load_title">ਕਿਸੇ ਫ਼ਾਈਲ ਤੋਂ ਕੁੰਜੀ ਕਲਾ ਲੋਡ ਕਰੋ</string>
     <string name="theme_skin_loaded_label">ਵਰਤੋਂ ਵਿੱਚ ਹੈ</string>
     <string name="theme_skin_remove_action">ਕੁੰਜੀ ਕਲਾ ਹਟਾਓ</string>
-    <string name="theme_skin_section_body">नलण नूं तली रद करे के कर रहली है।</string>
     <string name="theme_skin_section_title">ਕੁੰਜੀ ਕਲਾ</string>
     <string name="theme_skin_unreadable">ਇਸ ਫ਼ਾਈਲ ਵਿੱਚ ਕੋਈ ਕੁੰਜੀ ਆਰਟ ਨਹੀਂ ਹੈ ਜਿਸਨੂੰ WM ਕੀਬੋਰਡ ਪੜ੍ਹ ਸਕੇ।</string>
     <string name="theme_sound_title">ਕੀ ਸਾਊਂਡ</string>
@@ -11544,7 +11421,6 @@
     <string name="toolai_api_key_yours_hint">ਐਪ ਤੁਹਾਡੀ ਕੁੰਜੀ ਦੀ ਵਰਤੋਂ ਕਰਦੀ ਹੈ</string>
     <string name="toolai_assistant_info">Android ਦੇ ਡਿਜੀਟਲ ਅਸਿਸਟੈਂਟ ਐਪਾਂ ਵਿੱਚ WM ਕੀਬੋਰਡ ਦੀ ਸੂਚੀ ਦਿੰਦਾ ਹੈ। ਉੱਥੇ ਚੁਣਿਆ ਗਿਆ, ਘਰ ਜਾਂ ਪਾਵਰ ਬਟਨ \'ਤੇ ਲੰਮੀ ਦੇਰ ਤੱਕ ਦਬਾਉਣਾ, ਜਾਂ ਹੇਠਲੇ ਕੋਨੇ ਤੋਂ ਉੱਪਰ ਵੱਲ ਸਵਾਈਪ ਕਰਨਾ, ਤੁਹਾਡੀ ਮੌਜੂਦਾ ਐਪ ਉੱਤੇ ਇੱਕ ਛੋਟਾ ਮੀਨੂ ਖੋਲ੍ਹਦਾ ਹੈ: ਸਕ੍ਰੀਨ ਬਾਰੇ ਪੁੱਛੋ, ਇਸਨੂੰ ਸਮਝਾਓ, ਇਸ ਦਾ ਅਨੁਵਾਦ ਕਰੋ, ਆਵਾਜ਼ ਦੁਆਰਾ ਪੁੱਛੋ, ਜਾਂ ਚੈਟ ਸ਼ੁਰੂ ਕਰੋ। ਹਰ ਇੱਕ ਏਆਈ ਟੂల్ ਦੇ ਮਾਡਲਾਂ ਅਤੇ ਟੂਲਸ ਨਾਲ ਏਆਈ ਚੈਟ ਖੋਲ੍ਹਦਾ ਹੈ, ਅਤੇ ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ ਇਸਨੂੰ ਭੇਜਦੇ ਨਹੀਂ ਹੋ, ਉਦੋਂ ਤੱਕ ਕੁਝ ਵੀ ਨਹੀਂ ਭੇਜਿਆ ਜਾਂਦਾ ਹੈ। ਸਕ੍ਰੀਨ ਦਾ ਟੈਕਸਟ ਉਦੋਂ ਹੀ ਨਾਲ ਆਉਂਦਾ ਹੈ ਜਦੋਂ ਐਂਡਰਾਇਡ ਦੀਆਂ ਅਸਿਸਟੈਂਟ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਸਕ੍ਰੀਨ ਤੋਂ ਟੈਕਸਟ ਵਰਤੋਂ ਚਾਲੂ ਹੁੰਦਾ ਹੈ। ਜਦੋਂ WM ਕੀਬੋਰਡ ਅਸਿਸਟੈਂਟ ਹੁੰਦਾ ਹੈ, ਤਾਂ ਇਹ ਵੌਇਸ ਟਾਈਪਿੰਗ ਸਕ੍ਰੀਨ \'ਤੇ ਇੰਜਣਾਂ ਦੀ ਵਰਤੋਂ ਕਰਦੇ हुए, ਫੋਨ ਦਾ ਸਪੀਚ ਪਛਾਣਕਰਤਾ ਵੀ ਹੁੰਦਾ ਹੈ। ਇਸ ਨੂੰ ਚਾਲੂ ਕਰਨ ਨਾਲ ਅਸਿਸਟੈਂਟ ਨਹੀਂ ਬਦਲਦਾ: ਹੇਠਾਂ ਦਿੱਤੀ ਕਤਾਰ ਦੇ ਹੇਠਾਂ WM ਕੀਬੋਰਡ ਚੁਣੋ।</string>
     <string name="toolai_assistant_pick_hint">ਇਸ ਪੰਨੇ \'ਤੇ ਡਿਜੀਟਲ ਅਸਿਸਟੈਂਟ ਐਪ ਨੂੰ ਟੈਪ ਕਰੋ ਅਤੇ WM ਕੀਬੋਰਡ ਚੁਣੋ</string>
-    <string name="toolai_assistant_pick_subtitle">Android की सेटिंग खोलता है, जहाँ WM कीबोर्ड चुना जा सकता है</string>
     <string name="toolai_assistant_pick_title">ਫੋਨ ਦਾ ਸਹਾਇਕ ਚੁਣੋ</string>
     <string name="toolai_assistant_subtitle">ਸਹਾਇਕ ਇਸ਼ਾਰਾ AI ਚੈਟ ਕਾਰਵਾਈਆਂ ਦਾ ਇੱਕ ਮੀਨੂ ਖੋਲ੍ਹਦਾ ਹੈ</string>
     <string name="toolai_assistant_title">ਫੋਨ ਦੇ ਸਹਾਇਕ ਵਜੋਂ ਵਰਤੋਂ</string>
@@ -12079,7 +11955,6 @@
     <string name="tooldetail_handwriting_zinnia_title">ਚੀਨੀ ਅਤੇ ਜਾਪਾਨੀ ਲਈ ਔਫਲਾਈਨ ਮਾਨਤਾ</string>
     <string name="tooldetail_hold_default_pairing_subtitle">%1$s ਚਲਾਉਂਦਾ ਹੈ, ਉਹੀ ਜੋੜਾ ਜੋ HeliBoard ਦਾ ਹੈ</string>
     <string name="tooldetail_hold_default_title">ਡਿਫੌਲਟ</string>
-    <string name="tooldetail_hold_floating_subtitle">ऐतेल नूं इक डली वह अनदर करेद के रहेगर</string>
     <string name="tooldetail_hold_floating_title">ਇੱਕ ਤੈਰਦੇ ਡੱਬੇ ਵਿੱਚ</string>
     <string name="tooldetail_hold_nothing_subtitle">ਹੋਲਡ ਸਿਰਫ਼ ਵਾਈਬ੍ਰੇਟ ਕਰਦਾ ਹੈ। ਕੁਝ ਵੀ ਨਹੀਂ ਖੁੱਲ੍ਹਦਾ ਅਤੇ ਕੁਝ ਵੀ ਨਹੀਂ ਚੱਲਦਾ।</string>
     <string name="tooldetail_hold_nothing_value">ਕੁਝ ਨਹੀਂ ਕਰਦਾ</string>
@@ -12113,7 +11988,6 @@
     <string name="tooldetail_incognito_private_clipboard_info">ਜਦੋਂ ਇਨਕੋਗਨਿਟੋ ਮੋਡ ਚਾਲੂ ਹੁੰਦਾ ਹੈ, ਤਾਂ ਤੁਹਾਡੇ ਵੱਲੋਂ ਕੀਬੋਰਡ ਨਾਲ ਕਾਪੀ ਜਾਂ ਕੱਟ ਕੀਤਾ ਗਿਆ ਟੈਕਸਟ ਕੀਬੋਰਡ ਦੇ ਅੰਦਰ ਹੀ ਰਹਿੰਦਾ ਹੈ। ਕੀਬੋਰਡ ਦੀਆਂ ਪੇਸਟ ਕੁੰਜੀਆਂ ਇਸਨੂੰ ਵਾਪਸ ਪੇਸਟ ਕਰਦੀਆਂ ਹਨ। ਜਦੋਂ ਇਨਕੋਗਨਿਟੋ ਬੰਦ ਹੁੰਦਾ ਹੈ, ਤਾਂ ਕੀਬੋਰਡ ਇਸਨੂੰ ਭੁੱਲ ਜਾਂਦਾ ਹੈ। ਜੇਕਰ ਤੁਸੀਂ ਅਜੇ ਤੱਕ ਕੀਬੋਰਡ ਨਾਲ ਕਾਪੀ ਨਹੀਂ ਕੀਤਾ ਹੈ, ਤਾਂ ਪੇਸਟ ਹਮੇਸ਼ਾ ਦੀ ਤਰ੍ਹਾਂ ਸਿਸਟਮ ਕਲਿੱਪਬੋਰਡ \'ਤੇ ਮੌਜੂਦ ਚੀਜ਼ ਨੂੰ ਹੀ ਪੇਸਟ ਕਰੇਗਾ। ਐਪ ਦਾ ਆਪਣਾ ਕਾਪੀ ਅਤੇ ਪੇਸਟ ਮੀਨੂ ਅਜੇ ਵੀ ਸਿਸਟਮ ਕਲਿੱਪਬੋਰਡ ਦੀ ਵਰਤੋਂ ਕਰਦਾ ਹੈ।</string>
     <string name="tooldetail_incognito_private_clipboard_subtitle">ਕੀਬੋਰਡ ਤੋਂ ਕਾਪੀ ਅਤੇ ਕੱਟ ਸਿਸਟਮ ਕਲਿੱਪਬੋਰਡ \'ਤੇ ਨਹੀਂ ਜਾਂਦੇ, ਇਸ ਲਈ ਹੋਰ ਐਪਸ ਉਹਨਾਂ ਨੂੰ ਪੜ੍ਹ ਨਹੀਂ ਸਕਦੀਆਂ</string>
     <string name="tooldetail_incognito_private_clipboard_title">ਕੀਬੋਰਡ ਵਿੱਚ ਕਾਪੀਆਂ ਰੱਖੋ</string>
-    <string name="tooldetail_incognito_watermark_subtitle">कुंजीज़ के पीछे एक बड़ा, हल्का इनकॉग्निटो साइन</string>
     <string name="tooldetail_incognito_watermark_title">ਕੀਬੋਰਡ ਉੱਤੇ ਨਿਸ਼ਾਨ</string>
     <string name="tooldetail_keypress_nav_subtitle">ਹੈਪਟਿਕ ਸ਼ੈਲੀ ਅਤੇ ਤਾਕਤ, ਕੁੰਜੀ ਪੂਰਵਦਰਸ਼ਨ, ਦਬਾ ਕੇ ਰੱਖੋ</string>
     <string name="tooldetail_keypress_nav_title">ਸਾਰੀਆਂ ਕੀ-ਪ੍ਰੈੱਸ ਸੈਟਿੰਗਾਂ</string>
@@ -12123,11 +11997,9 @@
     <string name="tooldetail_klipy_memes_title">ਮੀਮਜ਼ ਚਿੱਪ</string>
     <string name="tooldetail_launcher_app_icons_none_subtitle">ਇਸ ਫ਼ੋਨ \'ਤੇ ਸਥਾਪਿਤ ਕੀਤੇ ਆਈਕਨ ਪੈਕ ਦੀ ਵਰਤੋਂ ਕਰੋ, ਜਿਵੇਂ ਕਿ Arcticons</string>
     <string name="tooldetail_launcher_app_icons_pack_subtitle">ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਸਥਾਪਤ ਇੱਕ ਆਈਕਨ ਪੈਕ ਤੋਂ ਲਿਆ ਗਿਆ ਹੈ</string>
-    <string name="tooldetail_launcher_app_icons_title">अनील</string>
     <string name="tooldetail_launcher_check_copied">ਨਤੀਜ਼ਾ ਕਾਪੀ ਹੋ ਗਇਆ ਹੈ੪ ਜੇ ਕੁੱਜ ਕੱਮ ਨਹੀੰ ਕਰਰਹਾ, ਤਾਂ ਇਸਨੂੰ ਇੱਕ ਬੱਗ ਰਿਪੋਰਟ ਵਿੱਚ ਪੇਸ਼ ਕਰੋ</string>
     <string name="tooldetail_launcher_check_never">ਅਜੇ ਜਾਂਚ ਨਹੀਂ ਕੀਤੀ ਗਈ। ਜਦੋਂ ਤੁਸੀਂ ਪਹਿਲੀ ਵਾਰ ਕਿਸੇ ਐਪ ਨੂੰ ਫਲੋਟਿੰਗ ਜਾਂ ਸਪਲਿਟ ਸਕ੍ਰੀਨ ਵਿੱਚ ਖੋਲ੍ਹਦੇ ਹੋ ਤਾਂ ਇਹ ਆਪਣੇ ਆਪ ਜਾਂਚ ਕਰਦਾ ਹੈ</string>
     <string name="tooldetail_launcher_check_result">ਫਲੋਟਿੰਗ: %1$s। ਸਪਲਿਟ ਸਕ੍ਰੀਨ: %2$s</string>
-    <string name="tooldetail_launcher_check_running">जाँच हो रही है… एक टेस्ट विंडो कई बार खुलती और बंद होती है</string>
     <string name="tooldetail_launcher_check_title">ਜਾਂਚ ਕਰੋ ਕਿ ਇਸ ਫ਼ੋਨ \'ਤੇ ਕੀ ਕੰਮ ਕਰਦਾ ਹੈ</string>
     <string name="tooldetail_launcher_columns_auto_label">ਆਟੋ</string>
     <string name="tooldetail_launcher_columns_info">ਆਟੋ ਕੀਬੋਰਡ ਦੀ ਚੌੜਾਈ ਦੇ ਅਨੁਸਾਰ ਵੱਧ ਤੋਂ ਵੱਧ ਐਪਸ ਨੂੰ ਫਿੱਟ ਕਰਦਾ ਹੈ, ਜ਼ਿਆਦਾਤਰ ਫੋਨਾਂ \'ਤੇ ਤਿੰਨ ਤੋਂ ਛੇ। ਵੱਡੇ ਟਾਰਗੇਟ ਜਾਂ ਸਕ੍ਰੀਨ \'ਤੇ ਹੋਰ ਐਪਸ ਪ੍ਰਾਪਤ ਕਰਨ ਲਈ ਇੱਕ ਨੰਬਰ ਸੈੱਟ ਕਰੋ। ਜੇਕਰ ਆਈਕਨ ਇੱਕ ਕਤਾਰ ਵਿੱਚ ਫਿੱਟ ਨਹੀਂ ਹੁੰਦੇ ਹਨ, ਤਾਂ ਉਹ ਛੋਟੇ ਹੋ ਜਾਂਦੇ ਹਨ।</string>
@@ -12145,7 +12017,6 @@
     <string name="tooldetail_launcher_float_fallback_emulated_label">ਇਮੂਲੇਟਿਡ ਵਿੰਡੋ (ਪ੍ਰਯੋਗਿਕ)</string>
     <string name="tooldetail_launcher_float_fallback_explain_label">ਆਮ ਤੌਰ \'ਤੇ ਖੋਲ੍ਹੋ ਅਤੇ ਦੱਸੋ ਕਿ ਕਿਉਂ</string>
     <string name="tooldetail_launcher_float_fallback_info">ਆਪਣੀ ਫਲੋਟਿੰਗ ਵਿੰਡੋ ਤੋਂ ਬਿਨਾਂ ਜ਼ਿਆਦਾਤਰ ਫ਼ੋਨਾਂ ਨੂੰ ਇਹ ਨਹੀਂ ਦਿੱਤੀ ਜਾ ਸਕਦੀ। ਐਮੂਲੇਟਿਡ ਵਿੰਡੋ ਐਪ ਨੂੰ ਕੀਬੋਰਡ ਦੀ ਵਿੰਡੋ ਦੇ ਅੰਦਰ ਖਿੱਚਦੀ ਹੈ, ਜਿਵੇਂ ਕਿ Mi-FreeForm ਕਰਦਾ ਹੈ, ਅਤੇ ਤੁਹਾਡੇ ਛੋਹਾਂ ਨੂੰ ਇਸ ਵਿੱਚੋਂ ਲੰਘਾਉਂਦਾ ਹੈ। ਇਸ ਨੂੰ ਹੋਰ ਐਪਾਂ ਉੱਤੇ ਸ਼ਿਜ਼ੁਕੂ ਅਤੇ ਡਿਸਪਲੇ ਦੀ ਲੋੜ ਹੁੰਦੀ ਹੈ। ਇਸ ਦੇ ਅੰਦਰ ਟਾਈਪ ਕਰਨ ਨਾਲ ਮੁੱਖ ਸਕ੍ਰੀਨ \'ਤੇ ਕੀਬੋਰਡ ਆ ਸਕਦਾ ਹੈ ਜਾਂ ਬਿਲਕੁਲ ਨਹੀਂ ਆ ਸਕਦਾ, ਸਕ੍ਰੀਨਸ਼ਾਟ ਨੂੰ ਬਲੌਕ ਕਰਨ ਵਾਲੀਆਂ ਐਪਾਂ ਕਾਲੀਆਂ ਦਿਖਾਈ ਦਿੰਦੀਆਂ ਹਨ, ਅਤੇ ਕੁਝ ਐਪਾਂ ਇਸ ਵਿੱਚ ਖੁੱਲ੍ਹਣ ਤੋਂ ਇਨਕਾਰ ਕਰਦੀਆਂ ਹਨ। \'ਵਿਸਤਾਰ ਕਰੋ\' (Expand) ਐਪ ਨੂੰ ਵਾਪਸ ਮੁੱਖ ਸਕ੍ਰੀਨ \'ਤੇ ਰੱਖਦਾ ਹੈ।</string>
-    <string name="tooldetail_launcher_float_fallback_needs_overlay">इम्यूलेटेड विंडो को अन्य ऐप्स पर प्रदर्शित करने की आवश्यकता है। तब तक ऐप्स सामान्य रूप से खुलते हैं</string>
     <string name="tooldetail_launcher_float_fallback_needs_shizuku">ਐਮੂਲੇਟਿਡ ਵਿੰਡੋ ਨੂੰ ਸ਼ਿਜ਼ੂਕੂ ਦੀ ਲੋੜ ਹੈ। ਉਦੋਂ ਤੱਕ ਐਪਸ ਆਮ ਵਾਂਗ ਖੁੱਲ੍ਹਦੀਆਂ ਹਨ</string>
     <string name="tooldetail_launcher_float_fallback_subtitle">ਉਸ ਫ਼ੋਨ \'ਤੇ ਕੀ ਹੁੰਦਾ ਹੈ ਜਿਸ ਦੀਆਂ ਆਪਣੀਆਂ ਕੋਈ ਫ਼ਲੋਟਿੰਗ ਵਿੰਡੋਜ਼ ਨਹੀਂ ਹਨ</string>
     <string name="tooldetail_launcher_float_fallback_title">ਜਦੋਂ ਫਲੋਟਿੰਗ ਵਿੰਡੋ ਸੰਭਵ ਨਾ ਹੋਵੇ</string>
@@ -12156,7 +12027,6 @@
     <string name="tooldetail_launcher_folders_none_subtitle">ਅਜੇ ਕੋਈ ਫੋਲਡਰ ਨਹੀਂ ਹੈ। ਪੈਨਲ ਵਿੱਚ ਇੱਕ ਐਪ ਨੂੰ ਦਬਾ ਕੇ ਰੱਖੋ ਅਤੇ ਫੋਲਡਰ ਵਿੱਚ ਸ਼ਾਮਲ ਕਰੋ ਚੁਣੋ।</string>
     <string name="tooldetail_launcher_folders_title">ਐਪ ਫੋਲਡਰ</string>
     <string name="tooldetail_launcher_freeform_builtin">ਇਸ ਡਿਵਾਈਸ ਵਿੱਚ ਬਿਲਟ-ਇਨ ਹੈ</string>
-    <string name="tooldetail_launcher_freeform_copied">कमांड कॉपी हो गई है। adb के ज़रिए कनेक्ट किए गए फ़ोन से इसे किसी कंप्यूटर पर चलाएं, फिर यहां वापस आएं</string>
     <string name="tooldetail_launcher_freeform_needs_adb">ਪਹਿਲਾਂ ਕੰਪਿਊਟਰ ਤੋਂ ਇੱਕ ਕਮਾਂਡ ਦੀ ਲੋੜ ਹੈ। ਇਸਨੂੰ ਕਾਪੀ ਕਰਨ ਲਈ ਟੈਪ ਕਰੋ: %1$s</string>
     <string name="tooldetail_launcher_freeform_off">ਬੰਦ ਹੈ। ਚਾਲੂ ਕਰਨ ਲਈ ਟੈਪ ਕਰੋ; ਇਸ ਲਈ ਰੀਸਟਾਰਟ ਦੀ ਲੋੜ ਹੈ</string>
     <string name="tooldetail_launcher_freeform_on">ਚਾਲੂ ਹੈ। ਜੇਕਰ ਐਪਾਂ ਅਜੇ ਵੀ ਫਲੋਟ ਨਹੀਂ ਕਰਦੀਆਂ ਤਾਂ ਫ਼ੋਨ ਨੂੰ ਰੀਸਟਾਰਟ ਕਰੋ। ਬੰਦ ਕਰਨ ਲਈ ਟੈਪ ਕਰੋ</string>
@@ -12205,7 +12075,6 @@
     <string name="tooldetail_launcher_route_emulated">ਏਮੂਲੇਟ ਕੀਤੀ ਵਿੰਡੋ (ਪ੍ਰਯੋਗਾਤਮਕ)</string>
     <string name="tooldetail_launcher_route_flyme">Flyme ਫਲੋਟਿੰਗ ਵਿੰਡੋ</string>
     <string name="tooldetail_launcher_route_freeform">ਐਂਡਰਾਇਡ ਫ੍ਰੀਫਾਰਮ ਵਿੰਡੋ</string>
-    <string name="tooldetail_launcher_route_helper">स्डलललल</string>
     <string name="tooldetail_launcher_route_huawei_float">ਹੂਵੇਈ ਫਲੋਟਿੰਗ ਵਿੰਡੋ</string>
     <string name="tooldetail_launcher_route_huawei_split">ਹੁਆਵੇਈ ਸਪਲਿਟ ਸਕ੍ਰੀਨ</string>
     <string name="tooldetail_launcher_route_motorola">ਮੋਟੋਰੋਲਾ ਫਲੋਟਿੰਗ ਵਿੰਡੋ</string>
@@ -12222,7 +12091,6 @@
     <string name="tooldetail_launcher_shizuku_start">ਇੰਸਟਾਲ ਹੈ, ਚੱਲ ਨਹੀਂ ਰਿਹਾ ਹੈ। ਇਸਨੂੰ ਖੋਲ੍ਹਣ ਅਤੇ ਸ਼ੁਰੂ ਕਰਨ ਲਈ ਟੈਪ ਕਰੋ</string>
     <string name="tooldetail_launcher_shizuku_title">Shizuku</string>
     <string name="tooldetail_launcher_sole_subtitle">ਜਦੋਂ ਕੋਈ ਖੋਜ ਇੱਕ ਐਪ ਨੂੰ ਛੱਡਦੀ ਹੈ, ਤਾਂ ਟਾਈਪ ਕਰਨਾ ਬੰਦ ਕਰਦਿਆਂ ਹੀ ਇਸਨੂੰ ਖੋਲ੍ਹੋ</string>
-    <string name="tooldetail_launcher_sole_title">केवल मेल खॉलो</string>
     <string name="tooldetail_launcher_sort_alpha_label">A ਤੋਂ Z</string>
     <string name="tooldetail_launcher_sort_recent_label">ਹਾਲੀਆ ਪਹਿਲਾਂ</string>
     <string name="tooldetail_launcher_sort_subtitle">ਐਪ ਗਰਿੱਡ ਐਪਾਂ ਨੂੰ ਕਿਵੇਂ ਕ੍ਰਮਬੱਧ ਕਰਦਾ ਹੈ</string>
@@ -12314,7 +12182,6 @@
     <string name="tooldetail_notes_assist_headings_subtitle">ਕਿਸੇ ਨੋਟ ਲਈ ਸਿਰਲੇਖ ਜਿਸਦਾ ਕੋਈ ਨਹੀਂ ਹੈ, ਤੁਹਾਡੇ ਵਰਤਣ ਜਾਂ ਹਟਾਉਣ ਲਈ</string>
     <string name="tooldetail_notes_assist_headings_title">ਸੁਰਖੀਆਂ ਸੁਝਾਓ</string>
     <string name="tooldetail_notes_assist_highlights_subtitle">ਨੋਟ ਵਿੱਚੋਂ ਚੁਣੀਆਂ ਗਈਆਂ ਅੰਤਿਮ ਤਾਰੀਖਾਂ, ਤਾਰੀਖਾਂ, ਰਕਮਾਂ, ਨੰਬਰ ਅਤੇ ਲਿੰਕ</string>
-    <string name="tooldetail_notes_assist_highlights_title">मुॱलरी विरवला</string>
     <string name="tooldetail_notes_assist_info">ਸਹਾਇਕ ਜੋ ਵੀ ਕਰਦਾ ਹੈ ਉਹ ਇਸ ਫ਼ੋਨ \'ਤੇ ਹੁੰਦਾ ਹੈ ਅਤੇ ਇਸਨੂੰ ਇੰਟਰਨੈਟ ਦੀ ਲੋੜ ਨਹੀਂ ਹੁੰਦੀ ਹੈ। ਮੁੱਖ ਵੇਰਵੇ, ਰੀਮਾਈਂਡਰ, ਸੰਬੰਧਿਤ ਆਈਟਮਾਂ ਅਤੇ ਨੋਟਸ ਤੋਂ ਸਟੱਡੀ ਡੇਕ ਜੋ ਉਹਨਾਂ ਦੀਆਂ ਸ਼ਰਤਾਂ ਨੂੰ ਸਪੱਸ਼ਟ ਕਰਦੇ ਹਨ, ਨਿਯਮਾਂ ਦੀ ਵਰਤੋਂ ਕਰਦੇ ہیں ਅਤੇ ਬਿਨਾਂ ਕੁਝ ਡਾਊਨਲੋਡ ਕੀਤੇ ਕੰਮ ਕਰਦੇ ਹਨ। ਸਿਰਲੇਖ ਅਤੇ ਸਾਰਾਂਸ਼ AI › On-device models ਤੋਂ ਡਿਵਾਈਸ \'ਤੇ ਮੌਜੂਦ AI ਮਾਡਲ ਦੀ ਵਰਤੋਂ ਕਰਦੇ ਹਨ, ਕਦੇ ਵੀ ਕਲਾਉਡ ਪ੍ਰਦਾਤਾ ਤੋਂ ਨਹੀਂ, ਭਾਵੇਂ AI ਟੂਲ ਨੂੰ ਕਿਸੇ ਇੱਕ \'ਤੇ ਸੈੱਟ ਕੀਤਾ ਗਿਆ ਹੋਵੇ। ਲੌਕ ਕੀਤੇ ਨੋਟਸ ਕਦੇ ਨਹੀਂ ਪੜ੍ਹੇ ਜਾਂਦੇ। ਇਸਨੂੰ ਬੰਦ ਕਰਨ ਨਾਲ ਇਸ ਦੁਆਰਾ ਰੱਖੇ ਗਏ ਹਰ ਸਿਰਲੇਖ ਅਤੇ ਸਾਰਾਂਸ਼ ਨੂੰ ਹਟਾ ਦਿੱਤਾ ਜਾਂਦਾ ਹੈ।</string>
     <string name="tooldetail_notes_assist_model_subtitle">ਸੁਰਖੀਆਂ ਅਤੇ ਸਾਰਾਂਸ਼ਾਂ ਲਈ ਇੱਕ ਦੀ ਲੋੜ ਹੁੰਦੀ ਹੈ; ਬਾਕੀ ਬਿਨਾਂ ਕੰਮ ਕਰਦਾ ਹੈ</string>
     <string name="tooldetail_notes_assist_model_title">ਇੱਕ ਡਿਵਾਈਸ-ਅਧਾਰਿਤ ਮਾਡਲ ਡਾਊਨਲੋਡ ਕਰੋ</string>
@@ -12429,7 +12296,6 @@
     <string name="tooldetail_power_charging_subtitle">ਚਾਰਜਰ ਲੱਗੇ ਹੋਣ \'ਤੇ ਆਟੋਮੈਟਿਕ ਟ੍ਰਿਗਰਾਂ ਨੂੰ ਨਜ਼ਰਅੰਦਾਜ਼ ਕਰੋ</string>
     <string name="tooldetail_power_charging_title">ਚਾਰਜ ਹੋਣ ਦੌਰਾਨ ਬੰਦ</string>
     <string name="tooldetail_power_dark_theme_info">ਕਾਲੇ ਪਿਛੋਕੜ \'ਤੇ ਕਾਲੀਆਂ ਕੁੰਜੀਆਂ OLED ਸਕ੍ਰੀਨ \'ਤੇ ਸਭ ਤੋਂ ਘੱਟ ਪਾਵਰ ਦੀ ਵਰਤੋਂ ਕਰਦੀਆਂ ਹਨ, ਅਤੇ ਇਸ ਥੀਮ ਵਿੱਚ ਖਿੱਚਣ ਲਈ ਕੋਈ ਚਿੱਤਰ, ਧੁੰਦਲਾਪਨ ਜਾਂ ਗਤੀ ਨਹੀਂ ਹੈ। ਤੁਹਾਡਾ ਆਪਣਾ ਥੀਮ ਅਤੇ ਤੁਹਾਡੀ ਹਲਕੀ ਅਤੇ ਗੂੜ੍ਹੀ ਜੋੜੀ ਨਹੀਂ ਬਦਲੀ ਗਈ ਹੈ। ਪਾਵਰ ਬਚਤ ਬੰਦ ਹੋਣ \'ਤੇ ਉਹ ਵਾਪਸ ਆ ਜਾਂਦੇ ਹਨ। ਇੱਕ ਕੀਬੋਰਡ ਮੋਡ ਜਿਸਦੀ ਆਪਣੀ ਥੀਮ ਹੈ, ਉਸ ਥੀਮ ਨੂੰ ਬਣਾਈ ਰੱਖਦਾ ਹੈ। ਇਹ ਸੈਟਿੰਗ ਮੂਲ ਰੂਪ ਵਿੱਚ ਬੰਦ ਹੈ ਅਤੇ ਕੋਈ ਬੰਡਲ ਇਸਨੂੰ ਚਾਲੂ ਨਹੀਂ ਕਰਦਾ ਹੈ।</string>
-    <string name="tooldetail_power_dark_theme_subtitle">डळी नेवली शरीक करीव गहरी है</string>
     <string name="tooldetail_power_dark_theme_title">ਗੂੜ੍ਹਾ ਥੀਮ</string>
     <string name="tooldetail_power_drop_anim_subtitle">ਟਰਾਂਜ਼ੀਸ਼ਨ ਅਤੇ ਮੋਸ਼ਨ ਨੂੰ ਰੋਕੋ, ਜਿਵੇਂ ਕਿ ਘੱਟ ਮੋਸ਼ਨ ਕਰਦਾ ਹੈ</string>
     <string name="tooldetail_power_drop_anim_title">ਐਨੀਮੇਸ਼ਨ</string>
@@ -12456,7 +12322,6 @@
     <string name="tooldetail_power_drop_models_subtitle">ਵੌਇਸ ਟਾਈਪਿੰਗ ਲਈ ਸਿਸਟਮ ਰਿਕੋਗਨਾਈਜ਼ਰ ਦੀ ਵਰਤੋਂ ਕਰੋ, ਅਤੇ ਕਿਸੇ ਸ਼ਬਦ ਨੂੰ ਲਿਖਣ ਦੀ ਬਜਾਏ ਉਸ ਉੱਤੇ ਗਲਾਈਡ ਕਰੋ</string>
     <string name="tooldetail_power_drop_models_title">ਡਿਵਾਈਸ-ਤੇ ਮਾਡਲ</string>
     <string name="tooldetail_power_drop_moving_themes_info">ਇੱਕ ਥੀਮ ਜੋ ਹਿਲਦਾ ਹੈ, ਖੁੱਲ੍ਹਣ ਵੇਲੇ ਹਰ ਫ੍ਰੇਮ \'ਤੇ ਪੂਰੇ ਕੀਬੋਰਡ ਨੂੰ ਦੁਬਾਰਾ ਡਰਾਅ ਕਰਦਾ ਹੈ। ਇਹ ਥੀਮ ਦੇ ਰੰਗਾਂ, ਤਸਵੀਰਾਂ ਅਤੇ ਕੁੰਜੀ ਦੀ ਸਮਾਪਤੀ ਨੂੰ ਬਣਾਈ ਰੱਖਦਾ ਹੈ, ਇੱਕ ਐਨੀਮੇਟਡ ਬੈਕਗ੍ਰਾਊਂਡ ਨੂੰ ਸਟਿਲ ਤਸਵੀਰ ਵਜੋਂ ਦਿਖਾਉਂਦਾ ਹੈ, ਇੱਕ ਫ੍ਰੇਮ \'ਤੇ ਬੋਰਡ ਪ੍ਰਭਾਵ ਰੱਖਦਾ ਹੈ, ਅਤੇ ਉਹਨਾਂ ਪ੍ਰਭਾਵਾਂ ਨੂੰ ਹਟਾ ਦਿੰਦਾ ਹੈ ਜੋ ਸਿਰਫ਼ ਗਤੀ ਹਨ: ਕੀ ਲਾਈਟਿੰਗ, ਤੁਹਾਡੀ ਉਂਗਲ ਦੇ ਹੇਠਾਂ ਚਮਕ ਅਤੇ ਦਬਾਉਣ ਵਾਲੇ ਕਣ। ਪੈਨਲ ਅਜੇ ਵੀ ਆਪਣੇ ਆਮ ਐਨੀਮੇਸ਼ਨ ਨਾਲ ਖੁੱਲ੍ਹਦੇ ਹਨ ਜਦੋਂ ਤੱਕ ਐਨੀਮੇਸ਼ਨ ਵੀ ਚਾਲੂ ਨਹੀਂ ਹੁੰਦਾ।</string>
-    <string name="tooldetail_power_drop_moving_themes_subtitle">एनीमेटेड बैकग्राउंड ते बोररड अफेकटी रुको</string>
     <string name="tooldetail_power_drop_moving_themes_title">ਚਲਦੇ ਥੀਮ</string>
     <string name="tooldetail_power_drop_network_info">ਇਹ ਉਹਨਾਂ ਬੇਨਤੀਆਂ ਨੂੰ ਰੋਕਦਾ ਹੈ ਜੋ ਤੁਹਾਡੇ ਪੁੱਛੇ ਬਿਨਾਂ ਹੁੰਦੀਆਂ ਹਨ: ਕਾਪੀ ਕੀਤੇ ਲਿੰਕਾਂ ਅਤੇ ਸਕੈਨ ਕੀਤੇ QR ਕੋਡਾਂ ਲਈ ਪੂਰਵਦਰਸ਼ਨ, ਅਤੇ ਜਦੋਂ ਤੁਸੀਂ ਕੋਈ ਸ਼ਬਦ ਚੁਣਦੇ ਹੋ ਤਾਂ ਡਿਕਸ਼ਨਰੀ ਦੀ ਖੋਜ। ਉਹ ਟੂਲ ਜੋ ਤੁਸੀਂ ਖੁਦ ਖੋਲ੍ਹਦੇ ਹੋ ਉਹ ਅਜੇ ਵੀ ਕੰਮ ਕਰਦੇ ਹਨ, ਜਿਵੇਂ ਕਿ ਅਨੁਵਾਦ, ਖੋਜ ਅਤੇ GIFs।</string>
     <string name="tooldetail_power_drop_network_subtitle">ਕੋਈ ਲਿੰਕ ਪ੍ਰੀਵਿਊ ਨਹੀਂ ਅਤੇ ਕੋਈ ਆਟੋਮੈਟਿਕ ਲੁੱਕ-ਅੱਪ ਨਹੀਂ</string>
@@ -12474,11 +12339,9 @@
     <string name="tooldetail_power_drop_trail_subtitle">ਸਵਾਈਪ ਕੀਤੇ ਸ਼ਬਦ ਦੇ ਪਿੱਛੇ ਲਕੀਰ ਖਿੱਚਣਾ ਬੰਦ ਕਰੋ</string>
     <string name="tooldetail_power_drop_trail_title">ਗਲਾਈਡ ਟ੍ਰੇਲ</string>
     <string name="tooldetail_power_drop_warm_models_info">ਕੀਬੋਰਡ ਕੁਝ ਦੇਰ ਲਈ ਲੁਕਿਆ ਰਹਿਣ ਤੋਂ ਬਾਅਦ, ਇਹ ਉਹਨਾਂ ਮਾਡਲਾਂ ਨੂੰ ਅਨਲੋਡ ਕਰ ਦਿੰਦਾ ਹੈ ਜੋ ਇਸਨੇ ਲੋਡ ਕੀਤੇ ਸਨ: ਭਾਸ਼ਾ ਮਾਡਲ, ਵੌਇਸ ਟਾਈਪਿੰਗ, ਅਨੁਵਾਦਕ, ਟੈਕਸਟ ਸਕੈਨਿੰਗ ਅਤੇ ਬਾਕੀ। ਇਹ ਉਸ ਉਡੀਕ ਨੂੰ ਘਟਾਉਂਦਾ ਹੈ। ਇੱਕ ਲੋਡ ਕੀਤਾ ਮਾਡਲ ਬੈਟਰੀ ਨਾਲੋਂ ਮੈਮੋਰੀ ਦੀ ਜ਼ਿਆਦਾ ਖਪਤ ਕਰਦਾ ਹੈ, ਅਤੇ ਅਗਲੇ ਖੇਤਰ ਲਈ ਇਸਨੂੰ ਦੁਬਾਰਾ ਲੋਡ ਕਰਨਾ ਉਹ ਹਿੱਸਾ ਹੈ ਜੋ ਬੈਟਰੀ ਦੀ ਵਰਤੋਂ ਕਰਦਾ ਹੈ, ਇਸ ਲਈ ਇਹ ਬੰਦ ਹੈ ਜਦੋਂ ਤੱਕ ਤੁਹਾਡੇ ਕੋਲ ਮੈਮੋਰੀ ਦੀ ਘਾਟ ਨਹੀਂ ਹੁੰਦੀ। \'ਇਸ ਬਾਰੇ\' ਵਿੱਚ ਸਰੋਤ ਸਕ੍ਰੀਨ ਦਿਖਾਉਂਦੀ ਹੈ ਕਿ ਹੁਣ ਕੀ ਲੋਡ ਕੀਤਾ ਗਿਆ ਹੈ।</string>
-    <string name="tooldetail_power_drop_warm_models_subtitle">कीबोर्ड छिपने के 15 सेकंड बाद उन्हें अनलोड करें, 2 मिनट बाद नहीं</string>
     <string name="tooldetail_power_drop_warm_models_title">ਲੋਡ ਕੀਤੇ ਮਾਡਲ</string>
     <string name="tooldetail_power_group">ਪਾਵਰ ਸੇਵਿੰਗ</string>
     <string name="tooldetail_power_info">ਪਾਵਰ ਸੇਵਿੰਗ ਤੁਹਾਡੀਆਂ ਸੈਟਿੰਗਾਂ ਦਾ ਇੱਕ ਦ੍ਰਿਸ਼ ਹੈ ਅਤੇ ਉਹਨਾਂ ਨੂੰ ਕਦੇ ਵੀ ਦੁਬਾਰਾ ਨਹੀਂ ਲਿਖਦਾ। ਜੋ ਕੁਝ ਵੀ ਇਹ ਇੱਥੇ ਬੰਦ ਕਰਦਾ ਹੈ, ਪਾਵਰ ਸੇਵਿੰਗ ਖਤਮ ਹੁੰਦੇ ਹੀ ਉਹ ਬਿਲਕੁਲ ਉਸੇ ਤਰ੍ਹਾਂ ਵਾਪਸ ਆ ਜਾਂਦਾ ਹੈ ਜਿਵੇਂ ਤੁਹਾਡੇ ਕੋਲ ਸੀ।</string>
-    <string name="tooldetail_power_load_group">रीवल</string>
     <string name="tooldetail_power_now_info">ਇਹ ਹੇਠਾਂ ਦਿੱਤੀਆਂ ਵਿਸ਼ੇਸ਼ਤਾਵਾਂ ਨੂੰ ਉਦੋਂ ਤੱਕ ਬੰਦ ਕਰ ਦਿੰਦਾ ਹੈ ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ ਇਸਨੂੰ ਦੁਬਾਰਾ ਚਾਲੂ ਨਹੀਂ ਕਰਦੇ। ਇਹ ਰੀਸਟਾਰਟ ਤੋਂ ਬਾਅਦ ਅਤੇ ਕਿਸੇ ਵੀ ਬੈਟਰੀ ਪੱਧਰ \'ਤੇ ਚਾਲੂ ਰਹਿੰਦਾ ਹੈ। ਪੂਰੀ ਬੈਟਰੀ ਇਸਨੂੰ ਬੰਦ ਨਹੀਂ ਕਰਦੀ। ਕੁਝ ਵੀ ਗੁੰਮ ਨਹੀਂ ਹੁੰਦਾ। ਵਿਸ਼ੇਸ਼ਤਾਵਾਂ ਬਿਲਕੁਲ ਉਸੇ ਤਰ੍ਹਾਂ ਵਾਪਸ ਆ ਜਾਂਦੀਆਂ ਹਨ ਜਿਵੇਂ ਤੁਹਾਡੇ ਕੋਲ ਸਨ, ਕਿਉਂਕਿ ਪਾਵਰ ਸੇਵਿੰਗ ਕਦੇ ਵੀ ਤੁਹਾਡੀਆਂ ਸੈਟਿੰਗਾਂ ਨੂੰ ਨਹੀਂ ਬਦਲਦੀ। ਇਹ ਉਹਨਾਂ ਨੂੰ ਸਿਰਫ਼ ਉਦੋਂ ਲੁਕਾਉਂਦੀ ਹੈ ਜਦੋਂ ਇਹ ਚਾਲੂ ਹੁੰਦੀ ਹੈ।</string>
     <string name="tooldetail_power_now_subtitle">ਉਹੀ ਸਵਿੱਚ ਜੋ ਟੂਲਬਾਰ ਟੂਲ ਵਰਤਦਾ ਹੈ</string>
     <string name="tooldetail_power_now_title">ਹੁਣੇ ਪਾਵਰ ਸੇਵਿੰਗ</string>
@@ -12808,7 +12671,6 @@
     <string name="tooldetail_translate_hint_replaces_subtitle">ਸਪੈਨਿਸ਼ ਵਿੱਚ ਗੁੱਡ ਮਾਰਨਿੰਗ ਲਈ ਚਿੱਪ \'ਤੇ ਟੈਪ ਕਰਨ ਨਾਲ ਅਨੁਵਾਦ ਖੋਲ੍ਹੇ ਬਿਨਾਂ ਸ਼ਬਦਾਂ ਦੀ ਥਾਂ ਸਪੈਨਿਸ਼ ਆ ਜਾਂਦੀ ਹੈ। ਚਿੱਪ ਦਾ ਅਨੁਵਾਦ ਬਟਨ ਇਸਨੂੰ ਅਜੇ ਵੀ ਖੋਲ੍ਹਦਾ ਹੈ</string>
     <string name="tooldetail_translate_hint_replaces_title">… ਜਿੱਥੇ ਇਹ ਖੜ੍ਹਾ ਹੈ ਉੱਥੇ ਅਨੁਵਾਦ ਕਰੋ</string>
     <string name="tooldetail_translate_live_delay_subtitle">ਆਖਰੀ ਕੁੰਜੀ ਤੋਂ ਕਿੰਨਾ ਸਮਾਂ ਬਾਅਦ ਅਨੁਵਾਦ ਟਾਈਪਿੰਗ ਦਾ ਪਾਲਣ ਕਰਦਾ ਹੈ</string>
-    <string name="tooldetail_translate_live_delay_title">अनुवाद ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ प्रतीक्षा ਕਰੋ</string>
     <string name="tooldetail_translate_manual_info">ਬੇਨਤੀ ਸੀਮਾ ਜਾਂ ਪ੍ਰਤੀ ਬੇਨਤੀ ਲਾਗਤ ਵਾਲੇ ਪ੍ਰਦਾਤਾ ਲਈ, ਜਿਵੇਂ ਕਿ ਮੁਫ਼ਤ ਪਲਾਨ \'ਤੇ AI ਸੇਵਾ। ਟੈਕਸਟ ਨੂੰ ਸੰਪਾਦਿਤ ਕਰਨਾ, ਜਾਂ ਇਸਦੀ ਭਾਸ਼ਾ ਜਾਂ ਪ੍ਰਦਾਤਾ ਨੂੰ ਬਦਲਣਾ, ਅਨੁਵਾਦ ਨੂੰ ਦੁਬਾਰਾ ਭੇਜਣ ਦੀ ਬਜਾਏ ਧੁੰਦਲਾ ਕਰ ਦਿੰਦਾ ਹੈ; ਇਹ ਅਜੇ ਵੀ ਸ਼ਾਮਲ ਕੀਤਾ ਜਾ ਸਕਦਾ ਹੈ।</string>
     <string name="tooldetail_translate_manual_subtitle">ਟਾਈਪ ਕਰਨ ਸਮੇਂ ਕੁਝ ਵੀ ਨਹੀਂ ਭੇਜਿਆ ਜਾਂਦਾ। ਟੈਕਸਟ ਦਾ ਇੱਕ ਵਾਰ ਅਨੁਵਾਦ ਕਰਨ ਲਈ \'ਅਨੁਵਾਦ ਕਰੋ\' \'ਤੇ ਟੈਪ ਕਰੋ</string>
     <string name="tooldetail_translate_manual_title">ਸਿਰਫ਼ ਪੁੱਛੇ ਜਾਣ \'ਤੇ ਅਨੁਵਾਦ ਕਰੋ</string>
@@ -13054,13 +12916,11 @@
     <string name="typing_auto_capitalize_subtitle">ਹਰੇਕ ਵਾਕ ਦੀ ਸ਼ੁਰੂਆਤ ਵਿੱਚ ਇੱਕ ਵੱਡਾ ਅੱਖਰ ਪਾਓ</string>
     <string name="typing_auto_capitalize_title">ਆਟੋਮੈਟਿਕ ਵੱਡੇ ਅੱਖਰ</string>
     <string name="typing_auto_capitalize_words_info">ਹਰ ਸਪੇਸ ਤੋਂ ਬਾਅਦ ਸ਼ਿਫਟ ਆਪਣੇ ਆਪ ਚਾਲੂ ਹੋ ਜਾਂਦਾ ਹੈ, ਇਸ ਲਈ \"ਨਿਊ ਯਾਰਕ ਸਿਟੀ\" \"New York City\" ਵਜੋਂ ਆਉਂਦਾ ਹੈ। ਛੋਟੇ ਅੱਖਰਾਂ ਵਿੱਚ ਟਾਈਪ ਕਰਨ ਲਈ ਕਿਸੇ ਸ਼ਬਦ ਤੋਂ ਪਹਿਲਾਂ ਸ਼ਿਫਟ ਦਬਾਓ। ਇਹ ਸਿਰਫ਼ ਉਹਨਾਂ ਖੇਤਰਾਂ ਵਿੱਚ ਕੰਮ ਕਰਦਾ ਹੈ ਜਿਹੜੇ ਵੱਡੇ ਅੱਖਰਾਂ ਦੀ ਮੰਗ ਕਰਦੇ ਹਨ, ਇਸ ਲਈ ਈਮੇਲ ਪਤੇ, ਵੈੱਬ ਪਤੇ ਅਤੇ ਪਾਸਵਰਡ ਆਪਣੇ ਛੋਟੇ ਅੱਖਰਾਂ ਵਿੱਚ ਹੀ ਰਹਿੰਦੇ ਹਨ।</string>
-    <string name="typing_auto_capitalize_words_subtitle">हर शबद दे स्वर</string>
     <string name="typing_auto_capitalize_words_title">ਹਰ ਸ઼ਬਦ ਨੂੰ ਵੱਡੇ ਅੱਖਰੀਂ ਵਿੱਚ ਲਿਖੋ</string>
     <string name="typing_auto_close_brackets_info">ਇਹ ਸੈਟਿੰਗ ਡਿਫੌਲਟ ਰੂਪ ਵਿੱਚ ਬੰਦ ਹੈ। ਇਸਦੇ ਚਾਲੂ ਹੋਣ ਨਾਲ, ਇੱਕ ਸ਼ੁਰੂਆਤੀ ਬਰੈਕਟ ਦਬਾਉਣ ਨਾਲ ਕਰਸਰ ਦੇ ਪਿੱਛੇ ਬੰਦ ਹੋਣ ਵਾਲਾ ਬਰੈਕਟ ਟਾਈਪ ਹੋ ਜਾਂਦਾ ਹੈ ਅਤੇ ਕਰਸਰ ਨੂੰ ਦੋਵਾਂ ਦੇ ਵਿਚਕਾਰ ਛੱਡ ਦਿੰਦਾ ਹੈ, ਤਾਂ ਜੋ ਤੁਸੀਂ ਜੋੜੇ ਦੇ ਅੰਦਰ ਸਿੱਧਾ ਟਾਈਪ ਕਰੋ: ( ਦਬਾਓ ਅਤੇ ਤੁਹਾਨੂੰ () ਮਿਲਦਾ ਹੈ, ਜੋ ਇਸ ਵਿੱਚ ਜਾਣ ਲਈ ਤਿਆਰ ਹੈ। ਜਦੋਂ ਇਹ ਪਹਿਲਾਂ ਹੀ ਅਗਲਾ ਅੱਖਰ ਹੁੰਦਾ ਹੈ ਤਾਂ ਬੰਦ ਹੋਣ ਵਾਲੇ ਬਰੈਕਟ ਨੂੰ ਦਬਾਉਣ ਨਾਲ ਦੂਜਾ ਟਾਈਪ ਕਰਨ ਦੀ ਬਜਾਏ ਇਸਦੇ ਉੱਪਰੋਂ ਲੰਘ ਜਾਂਦਾ ਹੈ, ਅਤੇ ਇੱਕ ਖਾਲੀ ਜੋੜੇ \'ਤੇ ਇੱਕ ਬੈਕਸਪੇਸ ਦੋਵਾਂ ਅੱਧਿਆਂ ਨੂੰ ਬਾਹਰ ਕੱਢ ਦਿੰਦਾ ਹੈ। CJK ਬਰੈਕਟ ਸ਼ਾਮਲ ਕੀਤੇ ਗਏ ਹਨ, ਅਤੇ ਫੁੱਲਵਿਡਥ ਵਾਲੇ ਵੀ। ਹਵਾਲੇ ਨਹੀਂ ਹਨ: \"don\'t\" ਵਿੱਚ ਅਪੋਸਟ੍ਰੋਫੀ ਉਸ ਕੁੰਜੀ ਨੂੰ ਸਾਂਝਾ ਕਰਦਾ ਹੈ, ਅਤੇ ਇਸਨੂੰ ਬੰਦ ਕਰਨਾ ਸਹੀ ਨਾਲੋਂ ਜ਼ਿਆਦਾ ਗਲਤ ਹੋਵੇਗਾ। ਨਾ ਹੀ &lt; ਹੈ, ਜੋ ਕੋਡ ਤੋਂ ਬਾਹਰ ਇੱਕ ਤੋਂ ਘੱਟ ਦਾ ਚਿੰਨ੍ਹ ਹੈ। ਪਾਸਵਰਡ, ਵੈੱਬ ਪਤੇ ਅਤੇ ਨੰਬਰ ਪੈਡ ਨੂੰ ਇਕੱਲਾ ਛੱਡ ਦਿੱਤਾ ਗਿਆ ਹੈ।</string>
     <string name="typing_auto_close_brackets_subtitle">( [ { ਦਬਾਓ ਅਤੇ ਕੀਬੋਰਡ ਬੰਦ ਕਰਨ ਵਾਲਾ ਹਿੱਸਾ ਟਾਈਪ ਕਰਦਾ ਹੈ, ਜਿਸ ਵਿੱਚ ਕਰਸਰ ਉਨ੍ਹਾਂ ਦੇ ਵਿਚਕਾਰ ਹੁੰਦਾ ਹੈ</string>
     <string name="typing_auto_close_brackets_title">ਮੇਰੇ ਲਈ ਬਰੈਕਟਾਂ ਬੰਦ ਕਰੋ</string>
     <string name="typing_auto_close_quotes_subtitle">\" ਜਾਂ \' ਦਬਾਓ ਅਤੇ ਕੀਬੋਰਡ ਬੰਦ ਕਰਨ ਵਾਲਾ ਨਿਸ਼ਾਨ ਵੀ ਟਾਈਪ ਕਰ ਦਿੰਦਾ ਹੈ, ਜਦੋਂ ਤੱਕ ਕਿ ਇਹ ਕਿਸੇ ਅੱਖਰ ਜਾਂ ਨੰਬਰ ਦੇ ਤੁਰੰਤ ਬਾਅਦ ਨਾ ਆਵੇ</string>
-    <string name="typing_auto_close_quotes_title">मेरे लई वुणे कूंगल बहेव</string>
     <string name="typing_auto_space_punctuation_info">ਤੁਹਾਨੂੰ ਇੱਕ ਕਲਾਜ਼ ਦੇ ਅੰਤ ਵਿੱਚ ਸਪੇਸ ਦਬਾਉਣ ਦੀ ਲੋੜ ਨਹੀਂ ਹੈ: \"hello,\" ਆਪਣੇ ਆਪ \"hello, \" ਬਣ ਜਾਂਦਾ ਹੈ। ਨਿਸ਼ਾਨਾਂ ਦਾ ਇੱਕ ਸਮੂਹ (\"...\", \"?!\") ਇਕੱਠੇ ਰਹਿੰਦਾ ਹੈ। ਜੇਕਰ ਤੁਸੀਂ ਖੁਦ ਸਪੇਸ ਦਬਾਉਂਦੇ ਹੋ, ਤਾਂ ਕੀਬੋਰਡ ਦੂਜੀ ਸਪੇਸ ਨਹੀਂ ਜੋੜਦਾ। ਸਪੇਸ ਤੋਂ ਤੁਰੰਤ ਬਾਅਦ ਸ਼ਿਫਟ (Shift) ਇਸਨੂੰ ਹਟਾ ਦਿੰਦਾ ਹੈ। ਕੀਬੋਰਡ ਸਟ੍ਰਕਚਰਡ ਫੀਲਡਾਂ ਨੂੰ ਨਹੀਂ ਛੇੜਦਾ: ਪਾਸਵਰਡ, ਈਮੇਲ ਪਤੇ, ਵੈੱਬ ਪਤੇ, ਨੰਬਰ ਪੈਡ ਅਤੇ ਫ਼ੋਨ ਪੈਡ। ਇਹਨਾਂ ਫੀਲਡਾਂ ਵਿੱਚ ਸਪੇਸ ਇੱਕ ਗਲਤੀ ਹੈ।</string>
     <string name="typing_auto_space_punctuation_marks_hint">ਹਰ ਇੱਕ ਨਿਸ਼ਾਨ ਲਈ ਇੱਕ ਅੱਖਰ, ਉਹਨਾਂ ਵਿੱਚ ਕੋਈ ਖਾਲੀ ਥਾਂ ਨਹੀਂ</string>
     <string name="typing_auto_space_punctuation_marks_title">ਚਿੰਨ੍ਹਾਂ ਤੋਂ ਬਾਅਦ ਸਪੇਸ ਆਵੇਗੀ</string>
@@ -13112,7 +12972,6 @@
     <string name="typing_backspace_lines_down_title">ਹੇਠਾਂ ਸਵਾਈਪ ਕਰਨ ਨਾਲ ਲਾਈਨਾਂ ਮਿਟ ਜਾਂਦੀਆਂ ਹਨ</string>
     <string name="typing_backspace_lines_info">ਹਟਾਓ ਕੁੰਜੀ \'ਤੇ ਉੱਪਰ ਵੱਲ ਸਵਾਈਪ ਕਰਨ ਨਾਲ ਲਾਈਨ ਦੀ ਸ਼ੁਰੂਆਤ ਤੱਕ ਪਿੱਛੇ ਵੱਲ ਹਟ ਜਾਂਦਾ ਹੈ। ਕਰਸਰ ਪਹਿਲਾਂ ਹੀ ਲਾਈਨ ਦੀ ਸ਼ੁਰੂਆਤ \'ਤੇ ਹੋਣ ਨਾਲ, ਇਹ ਉੱਪਰ ਵਾਲੀ ਪੂਰੀ ਲਾਈਨ ਨੂੰ ਹਟਾ ਦਿੰਦਾ ਹੈ। ਹੇਠਾਂ ਵੱਲ ਸਵਾਈਪ ਕਰਨ ਨਾਲ ਲਾਈਨ ਦੇ ਅੰਤ ਤੱਕ, ਫਿਰ ਹੇਠਾਂ ਵਾਲੀ ਲਾਈਨ ਨੂੰ ਹਟਾ ਦਿੱਤਾ ਜਾਂਦਾ ਹੈ। ਸਵਾਈਪ ਕਰਨ ਤੋਂ ਬਾਅਦ ਆਪਣੀ ਉਂਗਲ ਨੂੰ ਬਾਹਰ ਰੱਖੋ ਅਤੇ ਇਹ ਇੱਕ ਵਾਰ ਵਿੱਚ ਇੱਕ ਲਾਈਨ ਅੱਗੇ ਵਧਦਾ ਹੈ। ਸਾਰੀਆਂ ਲਾਈਨਾਂ ਸਾਫ਼ ਕਰਨ ਲਈ ਉੱਪਰ ਸਵਾਈਪ ਚਾਲੂ ਹੋਣ ਨਾਲ, ਉੱਪਰ ਵੱਲ ਸਵਾਈਪ ਸਭ ਕੁਝ ਸਾਫ਼ ਕਰ ਦਿੰਦਾ ਹੈ ਅਤੇ ਸਿਰਫ਼ ਹੇਠਾਂ ਵੱਲ ਸਵਾਈਪ ਲਾਈਨਾਂ ਨੂੰ ਹਟਾਉਂਦਾ ਹੈ। ਜਿਸ ਹਟਾਓ ਕੁੰਜੀ ਲਈ ਤੁਹਾਡੇ ਲੇਆਉਟ ਨੇ ਪਹਿਲਾਂ ਹੀ ਉੱਪਰ ਜਾਂ ਹੇਠਾਂ ਸਵਾਈਪ ਦਿੱਤਾ ਹੈ, ਉਹ ਉਸਨੂੰ ਬਣਾਈ ਰੱਖਦਾ ਹੈ। ਮੂਲ ਰੂਪ ਵਿੱਚ ਬੰਦ।</string>
     <string name="typing_backspace_lines_subtitle">ਉੱਪਰਲਾ ਕਰਸਰ ਤੋਂ ਪਹਿਲਾਂ ਦੀਆਂ ਲਾਈਨਾਂ ਮਿਟਾਉਂਦਾ ਹੈ, ਹੇਠਲਾ ਇਸ ਤੋਂ ਬਾਅਦ ਦੀਆਂ</string>
-    <string name="typing_backspace_lines_title">सविप अप ओर डाउन करेद लाइना</string>
     <string name="typing_backspace_lines_up_cleared_subtitle">ਸਾਰਿਆਂ ਨੂੰ ਸਾਫ਼ ਕਰਨ ਲਈ ਉੱਪਰ ਵੱਲ ਸਵਾਈਪ ਕਰੋ ਜਦੋਂ ਇਹ ਚਾਲੂ ਹੋਵੇ ਤਾਂ ਉੱਪਰ ਵੱਲ ਸਵਾਈਪ ਕਰਦਾ ਹੈ</string>
     <string name="typing_backspace_lines_up_subtitle">ਲਾਈਨ ਦੀ ਸ਼ੁਰੂਆਤ ਵੱਲ ਵਾਪਸ, ਫਿਰ ਉਸਤੋਂ ਉੱਪਰ ਵਾਲੀ ਲਾਈਨ ਵੱਲ</string>
     <string name="typing_backspace_lines_up_title">ਉੱਪਰ ਵੱਲ ਸਵਾਈਪ ਕਰਨ ਨਾਲ ਲਾਈਨਾਂ ਮਿਟ ਜਾਂਦੀਆਂ ਹਨ</string>
@@ -13231,7 +13090,7 @@
     <string name="typing_flick_popup_info">ਜਦੋਂ ਤੁਸੀਂ ਇੱਕ ਅਜਿਹੀ ਕੁੰਜੀ ਨੂੰ ਦਬਾ ਕੇ ਰੱਖਦੇ ਹੋ ਜਿਸ ਵਿੱਚ ਫਲਿੱਕ ਦਿਸ਼ਾਵਾਂ ਹਨ, ਤਾਂ ਕੁੰਜੀ ਦੇ ਉੱਪਰ ਇੱਕ ਪੌਪਅੱਪ ਕੇਂਦਰ ਅੱਖਰ ਅਤੇ ਇਸਦੇ ਸਾਰੇ ਫਲਿੱਕ ਅੱਖਰਾਂ ਨੂੰ 3×3 ਗਰਿੱਡ ਵਿੱਚ ਦਿਖਾਉਂਦਾ ਹੈ। ਜਿਸ ਵੱਲ ਤੁਹਾਡੀ ਉਂਗਲ ਜਾ ਰਹੀ ਹੈ ਉਹ ਰੋਸ਼ਨ ਹੁੰਦਾ ਹੈ, ਤਾਂ ਜੋ ਤੁਸੀਂ ਉਂਗਲ ਚੁੱਕਣ ਤੋਂ ਪਹਿਲਾਂ ਜਾਂਚ ਸਕੋ। ਜੇਕਰ ਕੁੰਜੀਆਂ ਪਹਿਲਾਂ ਹੀ ਆਪਣੇ ਫਲਿੱਕ ਆਰਮਜ਼ ਦਿਖਾਉਂਦੀਆਂ ਹਨ ਅਤੇ ਤੁਸੀਂ ਨਹੀਂ ਚਾਹੁੰਦੇ ਕਿ ਕੋਈ ਪੌਪਅੱਪ ਉਹਨਾਂ ਦੇ ਆਲੇ-ਦੁਆਲੇ ਦੀਆਂ ਕੁੰਜੀਆਂ ਨੂੰ ਕਵਰ ਕਰੇ, ਤਾਂ ਇਸਨੂੰ ਬੰਦ ਕਰੋ। ਡਿਫੌਲਟ ਰੂਪ ਵਿੱਚ ਚਾਲੂ ਹੈ।</string>
     <string name="typing_flick_popup_subtitle">ਫਲਿੱਕ ਕੁੰਜੀ ਨੂੰ ਫੜ ਕੇ ਰੱਖਣ ਨਾਲ ਇਸਦੇ ਅੱਖਰ ਇੱਕ ਕਰਾਸ ਵਿੱਚ ਦਿਖਾਈ ਦਿੰਦੇ ਹਨ, ਜਿਸ ਵਿੱਚ ਤੁਹਾਡੀ ਉਂਗਲ ਦੇ ਹੇਠਾਂ ਵਾਲਾ ਅੱਖਰ ਰੋਸ਼ਨ ਹੁੰਦਾ ਹੈ</string>
     <string name="typing_flick_popup_title">ਫਲਿੱਕ ਪੌਪਅੱਪ</string>
-    <string name="typing_flick_reach_info">ਗਲਾਈਡ ਟਾਈਪਿੰਗ ਚਾਲੂ ਹੋਣ \'ਤੇ, ਇੱਕ ਸਵਾਈਪ ਜੋ ਫਲਿੱਕ ਅੱਖਰਾਂ ਵਾਲੇ ਅੱਖਰ ਤੋਂ ਸ਼ੁਰੂ ਹੁੰਦਾ ਹੈ, ਉਦੋਂ ਤੱਕ ਫਲਿੱਕ ਰਹਿੰਦਾ ਹੈ ਜਦੋਂ ਤੱਕ ਇਹ ਤੁਹਾਡੀ ਉਂਗਲ ਦੇ ਉਤਰਨ ਵਾਲੀ ਥਾਂ ਤੋਂ ਇੰਨੀ ਦੂਰ ਨਹੀਂ ਜਾਂਦਾ, ਜਿਸਨੂੰ ਕੁੰਜੀ ਦੇ ਵਿਕਰਣ ਦੇ ਮੁਕਾਬਲੇ ਮਾਪਿਆ ਜਾਂਦਾ ਹੈ। ਉਸ ਤੋਂ ਅੱਗੇ, ਸਵਾਈਪ ਇੱਕ ਗਲਾਈਡ ਕੀਤਾ ਸ਼ਬਦ ਹੈ। ਇੱਕ ਸਵਾਈਪ ਜੋ ਮੁੜਦਾ ਹੈ, ਜਾਂ ਜੋ ਕਿਸੇ ਅਜਿਹੀ ਦਿਸ਼ਾ ਵਿੱਚ ਕਿਸੇ ਹੋਰ ਅੱਖਰ ਤੱਕ ਪਹੁੰਚਦਾ ਹੈ ਜਿੱਥੇ ਕੋਈ ਫਲਿੱਕ ਅੱਖਰ ਇਸ਼ਾਰਾ ਨਹੀਂ ਕਰਦਾ, ਜਲਦੀ ਹੀ ਇੱਕ ਸ਼ਬਦ ਬਣ ਜਾਂਦਾ ਹੈ। ਜੇਕਰ ਉਨ੍ਹਾਂ ਕੁੰਜੀਆਂ ਤੋਂ ਲੰਬੀਆਂ ਗਲਾਈਡਾਂ ਦੇਰ ਨਾਲ ਸ਼ੁਰੂ ਹੁੰਦੀਆਂ ਹਨ ਤਾਂ ਪਹੁੰਚ ਨੂੰ ਘਟਾਓ; ਜੇਕਰ ਇੱਕ ਲੰਬਾ ਫਲਿੱਕ ਇੱਕ ਸ਼ਬਦ ਵਿੱਚ ਬਦਲ ਜਾਂਦਾ ਹੈ ਤਾਂ ਇਸਨੂੰ ਵਧਾਓ। ਡਿਫੌਲਟ 141% ਹੈ।</string>
+    <string name="typing_flick_reach_info" formatted="false">ਗਲਾਈਡ ਟਾਈਪਿੰਗ ਚਾਲੂ ਹੋਣ \'ਤੇ, ਇੱਕ ਸਵਾਈਪ ਜੋ ਫਲਿੱਕ ਅੱਖਰਾਂ ਵਾਲੇ ਅੱਖਰ ਤੋਂ ਸ਼ੁਰੂ ਹੁੰਦਾ ਹੈ, ਉਦੋਂ ਤੱਕ ਫਲਿੱਕ ਰਹਿੰਦਾ ਹੈ ਜਦੋਂ ਤੱਕ ਇਹ ਤੁਹਾਡੀ ਉਂਗਲ ਦੇ ਉਤਰਨ ਵਾਲੀ ਥਾਂ ਤੋਂ ਇੰਨੀ ਦੂਰ ਨਹੀਂ ਜਾਂਦਾ, ਜਿਸਨੂੰ ਕੁੰਜੀ ਦੇ ਵਿਕਰਣ ਦੇ ਮੁਕਾਬਲੇ ਮਾਪਿਆ ਜਾਂਦਾ ਹੈ। ਉਸ ਤੋਂ ਅੱਗੇ, ਸਵਾਈਪ ਇੱਕ ਗਲਾਈਡ ਕੀਤਾ ਸ਼ਬਦ ਹੈ। ਇੱਕ ਸਵਾਈਪ ਜੋ ਮੁੜਦਾ ਹੈ, ਜਾਂ ਜੋ ਕਿਸੇ ਅਜਿਹੀ ਦਿਸ਼ਾ ਵਿੱਚ ਕਿਸੇ ਹੋਰ ਅੱਖਰ ਤੱਕ ਪਹੁੰਚਦਾ ਹੈ ਜਿੱਥੇ ਕੋਈ ਫਲਿੱਕ ਅੱਖਰ ਇਸ਼ਾਰਾ ਨਹੀਂ ਕਰਦਾ, ਜਲਦੀ ਹੀ ਇੱਕ ਸ਼ਬਦ ਬਣ ਜਾਂਦਾ ਹੈ। ਜੇਕਰ ਉਨ੍ਹਾਂ ਕੁੰਜੀਆਂ ਤੋਂ ਲੰਬੀਆਂ ਗਲਾਈਡਾਂ ਦੇਰ ਨਾਲ ਸ਼ੁਰੂ ਹੁੰਦੀਆਂ ਹਨ ਤਾਂ ਪਹੁੰਚ ਨੂੰ ਘਟਾਓ; ਜੇਕਰ ਇੱਕ ਲੰਬਾ ਫਲਿੱਕ ਇੱਕ ਸ਼ਬਦ ਵਿੱਚ ਬਦਲ ਜਾਂਦਾ ਹੈ ਤਾਂ ਇਸਨੂੰ ਵਧਾਓ। ਡਿਫੌਲਟ 141% ਹੈ।</string>
     <string name="typing_flick_reach_subtitle">ਇੱਕ ਫਲਿਕ ਕੁੰਜੀ ਤੋਂ ਸਵਾਈਪ ਕਿੰਨੀ ਦੂਰ ਜਾ ਸਕਦਾ ਹੈ ਅਤੇ ਫਿਰ ਵੀ ਇੱਕ ਫਲਿਕ ਬਣਿਆ ਰਹਿ ਸਕਦਾ ਹੈ, ਇਸ ਤੋਂ ਪਹਿਲਾਂ ਕਿ ਗਲਾਈਡ ਟਾਈਪਿੰਗ ਇਸਨੂੰ ਲੈ ਲਵੇ</string>
     <string name="typing_flick_reach_title">ਫਲਿੱਕ ਪਹੁੰਚ</string>
     <string name="typing_forward_delete_swipe_info">ਫਾਰਵਰਡ ਡਿਲੀਟ ਕੁੰਜੀ ਨੂੰ ਦਬਾਓ ਅਤੇ ਸੱਜੇ ਪਾਸੇ ਸਵਾਈਪ ਕਰੋ। ਸਵਾਈਪ ਦਾ ਹਰ ਕਦਮ ਕਰਸਰ ਦੇ ਅੱਗੇ ਇੱਕ ਹੋਰ ਸ਼ਬਦ, ਜਾਂ ਇੱਕ ਹੋਰ ਅੱਖਰ ਮਿਟਾਉਂਦਾ ਹੈ। ਇਹ ਬੈਕਸਪੇਸ ਸਵਾਈਪ ਹੈ ਜੋ ਦੂਜੇ ਪਾਸੇ ਵੱਲ ਇਸ਼ਾਰਾ ਕਰਦਾ ਹੈ, ਅਤੇ ਇਹ ਉੱਪਰ ਦਿੱਤੀਆਂ ਤਿੰਨ ਸੈਟਿੰਗਾਂ ਦੀ ਪਾਲਣਾ ਕਰਦਾ ਹੈ: ਇੱਕ ਕਦਮ ਕੀ ਹਟਾਉਂਦਾ ਹੈ, ਕੀ ਤੁਸੀਂ ਇਸਨੂੰ ਪਹਿਲਾਂ ਦੇਖਦੇ ਹੋ, ਅਤੇ ਇੱਕ ਕਦਮ ਲਈ ਤੁਸੀਂ ਕਿੰਨੀ ਦੂਰ ਖਿੱਚਦੇ ਹੋ। ਫਾਰਵਰਡ ਡਿਲੀਟ ਕੁੰਜੀ ਸਟੈਂਡਰਡ ਕੀਬੋਰਡ \'ਤੇ ਨਹੀਂ ਹੈ। ਇਸਨੂੰ ਲੇਆਉਟ ਐਡੀਟਰ ਵਿੱਚ ਇੱਕ ਕਤਾਰ ਵਿੱਚ, ਜਾਂ ਇੱਕ ਕੁੰਜੀ ਵਿੱਚ ਜੋ ਤੁਸੀਂ ਦਬਾ ਕੇ ਰੱਖਦੇ ਹੋ, ਸ਼ਾਮਲ ਕਰੋ।</string>
@@ -13488,7 +13347,6 @@
     <string name="typing_group_writing_title">ਅੱਖਰ, ਵਿਰਾਮ ਚਿੰਨ੍ਹ ਅਤੇ ਸਪੇਸਿੰਗ</string>
     <string name="typing_habit_count_label">ਦੇਖਣ ਦੀ ਗਿਣਤੀ</string>
     <string name="typing_habit_delete_desc">ਗਲਤੀ ਭੁੱਲ ਜਾਓ: %1$s</string>
-    <string name="typing_habit_edit">सीट सोदली</string>
     <string name="typing_habit_missed_space">ਇੱਕ ਖਾਲੀ ਥਾਂ ਛੱਡ ਦਿੱਤੀ ਗਈ</string>
     <string name="typing_habit_missing">%1$s ਛੱਡ ਦਿੱਤਾ ਗਿਆ</string>
     <string name="typing_habit_row_subtitle">%1$s · %2$s</string>
@@ -13508,7 +13366,6 @@
     <string name="typing_hardware_input_info">ਇੱਕ ਭੌਤਿਕ ਕੀਬੋਰਡ ਕਨੈਕਟ ਹੋਣ ਦੇ ਨਾਲ, ਕੀਜ਼ ਉਸੇ ਇੰਜਣ ਰਾਹੀਂ ਜਾਂਦੀਆਂ ਹਨ ਜਿਵੇਂ ਕਿ ਆਨ-ਸਕ੍ਰੀਨ ਕੀਬੋਰਡ। ਫੋਨੇਟਿਕ ਲੇਆਉਟ ਲਿਪੀਅੰਤਰਨ ਕਰਦੇ ਹਨ, ਇਸ ਲਈ \"ami\" ਦਾ ਮਤਲਬ \"আমি\" ਹੁੰਦਾ ਹੈ। ਸ਼ਬਦ ਸੁਝਾਵਾਂ ਲਈ ਬਣਦੇ ਹਨ, ਅਤੇ ਜਦੋਂ ਤੁਸੀਂ ਸਪੇਸ ਦਬਾਉਂਦੇ ਹੋ ਤਾਂ ਆਟੋਕਰੈਕਟ ਚੱਲਦਾ ਹੈ। ਤੁਹਾਡੇ ਦੁਆਰਾ ਟਾਈਪ ਕੀਤਾ ਗਿਆ ਸ਼ਬਦ ਖੇਤਰ ਵਿੱਚ ਇੱਕ ਅੰਡਰਲਾਈਨ ਦੇ ਨਾਲ ਦਿਖਾਈ ਦਿੰਦਾ ਹੈ ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ ਇਸਨੂੰ ਪੂਰਾ ਨਹੀਂ ਕਰ ਲੈਂਦੇ। ਸ਼ਾਰਟਕੱਟ (Ctrl+C, Ctrl+Z), ਐਰੋ ਕੀਜ਼, ਫੰਕਸ਼ਨ ਕੀਜ਼ ਅਤੇ ਪਾਸਵਰਡ ਖੇਤਰਾਂ ਵਿੱਚ ਸਭ ਕੁਝ ਹਮੇਸ਼ਾ ਸਿੱਧਾ ਐਪ ਵਿੱਚ ਜਾਂਦਾ ਹੈ, ਕਿਸੇ ਵੀ ਸੈਟਿੰਗ \'ਤੇ। ਕੱਚੇ ਅੱਖਰਾਂ ਨੂੰ ਸਿੱਧਾ ਖੇਤਰ ਵਿੱਚ ਟਾਈਪ ਕਰਨ ਲਈ ਇਸਨੂੰ ਬੰਦ ਕਰੋ। ਭੌਤਿਕ ਕੀਬੋਰਡ ਦਾ ਲੇਆਉਟ ਫਿਰ ਇਨਪੁਟ ਨੂੰ ਨਿਯੰਤਰਿਤ ਕਰਦਾ ਹੈ।</string>
     <string name="typing_hardware_input_subtitle">ਭੌਤਿਕ ਕੀਬੋਰਡ \'ਤੇ ਟਾਈਪ ਕਰਦੇ ਸਮੇਂ ਲਿਪੀਅੰਤਰਨ, ਸੁਧਾਰ ਅਤੇ ਸੁਝਾਅ ਦਿਓ</string>
     <string name="typing_hardware_input_title">ਭੌਤਿਕ ਕੁੰਜੀਆਂ ਨੂੰ ਪ੍ਰੋਸੈਸ ਕਰੋ</string>
-    <string name="typing_hide_composing_underline_info">इह सैटि॰ग आम तॉर तें बंद हु॰दी है।</string>
     <string name="typing_hide_composing_underline_subtitle">ਜਿਹੜਾ ਸ਼ਬਦ ਤੁਸੀਂ ਟਾਈਪ ਕਰ ਰਹੇ ਹੋ ਉਹ ਸਾਦੇ ਟੈਕਸਟ ਵਜੋਂ ਦਿਖਾਈ ਦਿੰਦਾ ਹੈ, ਜਿਵੇਂ Gboard ਇਸਨੂੰ ਦਿਖਾਉਂਦਾ ਹੈ</string>
     <string name="typing_hide_composing_underline_title">ਟਾਈਪ ਕੀਤੇ ਜਾ ਰਹੇ ਸ਼ਬਦ ਹੇਠਾਂ ਅੰਡਰਲਾਈਨ ਲੁਕਾਓ</string>
     <string name="typing_hint_flick_info">ਹਰੇਕ ਕੁੰਜੀ ਕੋਨੇ ਵਿੱਚ ਆਪਣਾ ਪਹਿਲਾ ਪ੍ਰੈਸ-ਐਂਡ-ਹੋਲਡ ਅੱਖਰ ਦਿਖਾਉਂਦੀ ਹੈ, ਜਿਵੇਂ ਕਿ q \'ਤੇ 1। ਕੁੰਜੀ \'ਤੇ ਇੱਕ ਛੋਟਾ, ਤੇਜ਼ ਸਵਾਈਪ ਸਿੱਧਾ ਹੇਠਾਂ ਉਸ ਅੱਖਰ ਨੂੰ ਬਿਨਾਂ ਹੋਲਡ ਕੀਤੇ ਟਾਈਪ ਕਰਦਾ ਹੈ। ਇਹ ਕਿਸੇ ਵੀ ਕੁੰਜੀ \'ਤੇ ਕੰਮ ਕਰਦਾ ਹੈ ਜਿਸ ਵਿੱਚ ਪ੍ਰੈਸ-ਐਂਡ-ਹੋਲਡ ਅੱਖਰ ਹਨ, ਹਰ ਲੇਅਰ \'ਤੇ। ਸਪੇਸਬਾਰ, ਬੈਕਸਪੇਸ ਅਤੇ ਸ਼ਿਫਟ ਅਤੇ ਮੋਡੀਫਾਇਰ ਕੁੰਜੀਆਂ ਆਪਣੇ ਖੁਦ ਦੇ ਸਵਾਈਪ ਰੱਖਦੀਆਂ ਹਨ। ਸਵਾਈਪ ਛੋਟਾ, ਸਿੱਧਾ ਹੇਠਾਂ ਅਤੇ ਤੇਜ਼ ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ। ਇੱਕ ਲੰਬਾ ਜਾਂ ਹੌਲੀ ਡਰੈਗ ਇੱਕ ਗਲਾਈਡ ਹੈ, ਜਿਵੇਂ ਪਹਿਲਾਂ ਸੀ। ਗਲਾਈਡ ਟਾਈਪਿੰਗ ਚਾਲੂ ਹੋਣ ਦੇ ਨਾਲ, ਇੱਕ ਛੋਟੇ ਸ਼ਬਦ ਦੀ ਬਹੁਤ ਤੇਜ਼ ਗਲਾਈਡ ਜੋ ਸਿੱਧੀ ਹੇਠਾਂ ਜਾਂਦੀ ਹੈ, ਜਿਵੇਂ ਕਿ \"ed\", ਇਸਦੀ ਬਜਾਏ ਸੰਕੇਤ ਟਾਈਪ ਕਰ ਸਕਦੀ ਹੈ। ਇਹ ਸੈਟਿੰਗ ਡਿਫੌਲਟ ਰੂਪ ਵਿੱਚ ਬੰਦ ਹੈ।</string>
@@ -13589,7 +13446,7 @@
     <string name="typing_key_swipe_preset_punctuation_desc">ਪੀਰੀਅਡ ਕੁੰਜੀ \'ਤੇ: ਖੱਬੇ ਪਾਸੇ ਇੱਕ ਕਾਮਾ, ਉੱਪਰ ਵੱਲ ਪ੍ਰਸ਼ਨ ਚਿੰਨ੍ਹ, ਸੱਜੇ ਪਾਸੇ ਵਿਸਮਿਕ ਚਿੰਨ੍ਹ</string>
     <string name="typing_key_swipe_preset_subtitle">ਇੱਕੋ ਵਾਰ ਵਿੱਚ ਨੰਬਰ, ਚਿੰਨ੍ਹ ਜਾਂ ਐਡੀਟਿੰਗ ਸ਼ਾਰਟਕੱਟ</string>
     <string name="typing_key_swipe_preset_symbols">ਚਿੰਨ੍ਹ</string>
-    <string name="typing_key_swipe_preset_symbols_desc">! @ # $ % ^ &amp; * ( ) ਉੱਪਰਲੀ ਕਤਾਰ ਵਿੱਚ ਖੱਬੇ ਪਾਸੇ</string>
+    <string name="typing_key_swipe_preset_symbols_desc" formatted="false">! @ # $ % ^ &amp; * ( ) ਉੱਪਰਲੀ ਕਤਾਰ ਵਿੱਚ ਖੱਬੇ ਪਾਸੇ</string>
     <string name="typing_key_swipe_preset_title">ਇੱਕ ਪ੍ਰੀਸੈਟ ਸ਼ਾਮਲ ਕਰੋ</string>
     <string name="typing_key_swipe_row_title">%1$s ਕੁੰਜੀ</string>
     <string name="typing_key_swipes_info">ਇੱਕ ਕੁੰਜੀ ਦੇ ਆਲੇ-ਦੁਆਲੇ ਅੱਠ ਦਿਸ਼ਾਵਾਂ ਵਿੱਚੋਂ ਕਿਸੇ ਵੀ ਦਿਸ਼ਾ ਵਿੱਚ ਇੱਕ ਅੱਖਰ ਜਾਂ ਕਾਰਵਾਈ ਰੱਖੋ, ਅਤੇ ਕੁੰਜੀ ਤੋਂ ਦੂਰ ਇੱਕ ਛੋਟਾ ਸਵਾਈਪ ਇਸਨੂੰ ਟਾਈਪ ਕਰਦਾ ਹੈ ਜਾਂ ਚਲਾਉਂਦਾ ਹੈ। ਸਵਾਈਪ ਕੁੰਜੀ ਨਾਲ ਸਬੰਧਤ ਹਨ, ਨਾ ਕਿ ਲੇਆਉਟ ਨਾਲ, ਇਸ ਲਈ Q ਦੇ ਉੱਪਰ ਅਤੇ ਸੱਜੇ ਪਾਸੇ ਜੋ 1 ਤੁਸੀਂ ਰੱਖਿਆ ਹੈ ਉਹ QWERTY, AZERTY ਅਤੇ Q ਵਾਲੇ ਹਰ ਦੂਜੇ ਲੇਆਉਟ \'ਤੇ ਉੱਥੇ ਹੀ ਰਹੇਗਾ। ਜਿੱਥੇ ਕਿਸੇ ਲੇਆਉਟ ਵਿੱਚ ਪਹਿਲਾਂ ਹੀ ਉਸ ਦਿਸ਼ਾ ਵਿੱਚ ਕੋਈ ਸਵਾਈਪ ਹੈ, ਉੱਥੇ ਲੇਆਉਟ ਦਾ ਆਪਣਾ ਸਵਾਈਪ ਰਹਿੰਦਾ ਹੈ। ਹਰ ਕੁੰਜੀ ਆਪਣੇ ਸਵਾਈਪਾਂ ਨੂੰ ਛੋਟਾ ਕਰਕੇ ਦਿਖਾਉਂਦੀ ਹੈ, ਅਤੇ ਗਲਾਈਡ ਟਾਈਪਿੰਗ ਅਜੇ ਵੀ ਕੰਮ ਕਰਦੀ ਹੈ: ਇੱਕ ਸਵਾਈਪ ਜੋ ਮੁੜਦਾ ਹੈ, ਜਾਂ ਕਿਸੇ ਹੋਰ ਅੱਖਰ ਵਿੱਚ ਜਾਰੀ ਰਹਿੰਦਾ ਹੈ, ਇੱਕ ਸ਼ਬਦ ਨੂੰ ਗਲਾਈਡ ਕਰਦਾ ਹੈ। ਸਵਾਈਪ ਵਾਲੀ ਇੱਕ ਕੁੰਜੀ ਆਪਣੇ ਸੰਕੇਤ ਅਤੇ ਚੁਣਨ ਲਈ ਸਲਾਈਡ ਲਈ ਹੇਠਾਂ ਵੱਲ ਸਵਾਈਪ ਨੂੰ ਛੱਡ ਦਿੰਦੀ ਹੈ। ਸਿਰਫ਼ ਅੱਖਰਾਂ ਵਾਲਾ ਪੰਨਾ ਹੀ ਇਹਨਾਂ ਨੂੰ ਪ੍ਰਾਪਤ ਕਰਦਾ ਹੈ।</string>
@@ -13647,7 +13504,6 @@
     <string name="typing_learned_corrections_title">ਸਿੱਖੀਆਂ ਗਈਆਂ ਸੁਧਾਈਆਂ</string>
     <string name="typing_learned_fix_add">ਇੱਕ ਸੁਧਾਰ ਸ਼ਾਮਲ ਕਰੋ</string>
     <string name="typing_learned_fix_by_hand_subtitle">ਤੁਹਾਡੇ ਦੁਆਰਾ ਸੈੱਟ ਕੀਤਾ ਗਿਆ · %1$s</string>
-    <string name="typing_learned_fix_count_info">जदुं कीबोरड सुधर दलेण दीणी।</string>
     <string name="typing_learned_fix_count_label">ਵਾਰ ਠੀਕ ਕੀਤਾ ਗਿਆ</string>
     <string name="typing_learned_fix_edit">ਸੁਧਾਰ ਸੋਧੋ</string>
     <string name="typing_learned_fix_fixed_label">ਇਸ ਵਿੱਚ ਬਦਲੋ</string>
@@ -13667,12 +13523,12 @@
     <string name="typing_letter_swipe_select_key_label">ਇੱਕ ਕੁੰਜੀ ਵੱਲ ਸਲਾਈਡ ਕਰੋ</string>
     <string name="typing_letter_swipe_type_words_desc">ਕੁੰਜੀਆਂ ਉੱਤੇ ਇੱਕ ਸਵਾਈਪ ਇੱਕ ਸ਼ਬਦ ਲਿਖਦਾ ਹੈ</string>
     <string name="typing_letter_swipe_type_words_label">ਸ਼ਬਦ ਟਾਈਪ ਕਰੋ</string>
-    <string name="typing_lm_strength_info">ਜਦੋਂ ਤੁਸੀਂ ਕੋਈ ਸ਼ਬਦ ਟਾਈਪ ਕਰਦੇ ਹੋ, ਤਾਂ ਕੰਟੈਕਸਟ ਮਾਡਲ ਹੁਣ ਤੱਕ ਦੇ ਵਾਕ ਨੂੰ ਪੜ੍ਹਦਾ ਹੈ ਅਤੇ ਇਸਦੇ ਅਨੁਕੂਲ ਉਮੀਦਵਾਰਾਂ ਨੂੰ ਚੁੱਕਦਾ ਹੈ, ਇਸ ਲਈ \"want to\" ਤੋਂ ਬਾਅਦ \"by\" ਦੀ ਥਾਂ \"buy\" ਆ ਜਾਂਦਾ ਹੈ। ਇਹ ਸੈੱਟ ਕਰਦਾ ਹੈ ਕਿ ਇਹ ਕਿਸੇ ਸ਼ਬਦ ਨੂੰ ਕਿੰਨਾ ਉੱਪਰ ਚੁੱਕ ਸਕਦਾ ਹੈ ਜਾਂ ਹੇਠਾਂ ਸੁੱਟ ਸਕਦਾ ਹੈ। 100% ਡਿਫੌਲਟ ਹੈ, ਜਿਸਨੂੰ ਹਜ਼ਾਰਾਂ ਟਾਈਪ ਕੀਤੇ ਵਾਕਾਂ \'ਤੇ ਮਾਪਿਆ ਜਾਂਦਾ ਹੈ। ਘੱਟ ਕੁੰਜੀਆਂ ਅਤੇ ਸ਼ਬਦਕੋਸ਼ਾਂ \'ਤੇ ਵਧੇਰੇ ਭਰੋਸਾ ਕਰਦਾ ਹੈ, ਅਤੇ 0% ਮਾਡਲ ਨੂੰ ਰੈਂਕਿੰਗ ਤੋਂ ਬਾਹਰ ਰੱਖਦਾ ਹੈ ਜਦੋਂ ਕਿ ਇਹ ਅਜੇ ਵੀ ਅਗਲੇ ਸ਼ਬਦ ਦੀ ਭਵਿੱਖਬਾਣੀ ਕਰਦਾ ਹੈ। ਉੱਚਾ ਮਾਡਲ ਨੂੰ ਇਸ ਗੱਲ ਨੂੰ ਓਵਰਰੂਲ ਕਰਨ ਦਿੰਦਾ ਹੈ ਕਿ ਕੁੰਜੀਆਂ ਨੇ ਕਿੰਨੀ ਵਾਰ ਸਪੈਲ ਕੀਤਾ ਹੈ, ਜੋ ਕਿ ਗਲਤ ਟਾਈਪਿੰਗ ਵਿੱਚ ਮਦਦ ਕਰ ਸਕਦਾ ਹੈ ਅਤੇ ਅਜਿਹਾ ਸ਼ਬਦ ਵੀ ਚੁਣ ਸਕਦਾ ਹੈ ਜਿਸਦਾ ਤੁਹਾਡਾ ਮਤਲਬ ਨਹੀਂ ਸੀ।</string>
+    <string name="typing_lm_strength_info" formatted="false">ਜਦੋਂ ਤੁਸੀਂ ਕੋਈ ਸ਼ਬਦ ਟਾਈਪ ਕਰਦੇ ਹੋ, ਤਾਂ ਕੰਟੈਕਸਟ ਮਾਡਲ ਹੁਣ ਤੱਕ ਦੇ ਵਾਕ ਨੂੰ ਪੜ੍ਹਦਾ ਹੈ ਅਤੇ ਇਸਦੇ ਅਨੁਕੂਲ ਉਮੀਦਵਾਰਾਂ ਨੂੰ ਚੁੱਕਦਾ ਹੈ, ਇਸ ਲਈ \"want to\" ਤੋਂ ਬਾਅਦ \"by\" ਦੀ ਥਾਂ \"buy\" ਆ ਜਾਂਦਾ ਹੈ। ਇਹ ਸੈੱਟ ਕਰਦਾ ਹੈ ਕਿ ਇਹ ਕਿਸੇ ਸ਼ਬਦ ਨੂੰ ਕਿੰਨਾ ਉੱਪਰ ਚੁੱਕ ਸਕਦਾ ਹੈ ਜਾਂ ਹੇਠਾਂ ਸੁੱਟ ਸਕਦਾ ਹੈ। 100% ਡਿਫੌਲਟ ਹੈ, ਜਿਸਨੂੰ ਹਜ਼ਾਰਾਂ ਟਾਈਪ ਕੀਤੇ ਵਾਕਾਂ \'ਤੇ ਮਾਪਿਆ ਜਾਂਦਾ ਹੈ। ਘੱਟ ਕੁੰਜੀਆਂ ਅਤੇ ਸ਼ਬਦਕੋਸ਼ਾਂ \'ਤੇ ਵਧੇਰੇ ਭਰੋਸਾ ਕਰਦਾ ਹੈ, ਅਤੇ 0% ਮਾਡਲ ਨੂੰ ਰੈਂਕਿੰਗ ਤੋਂ ਬਾਹਰ ਰੱਖਦਾ ਹੈ ਜਦੋਂ ਕਿ ਇਹ ਅਜੇ ਵੀ ਅਗਲੇ ਸ਼ਬਦ ਦੀ ਭਵਿੱਖਬਾਣੀ ਕਰਦਾ ਹੈ। ਉੱਚਾ ਮਾਡਲ ਨੂੰ ਇਸ ਗੱਲ ਨੂੰ ਓਵਰਰੂਲ ਕਰਨ ਦਿੰਦਾ ਹੈ ਕਿ ਕੁੰਜੀਆਂ ਨੇ ਕਿੰਨੀ ਵਾਰ ਸਪੈਲ ਕੀਤਾ ਹੈ, ਜੋ ਕਿ ਗਲਤ ਟਾਈਪਿੰਗ ਵਿੱਚ ਮਦਦ ਕਰ ਸਕਦਾ ਹੈ ਅਤੇ ਅਜਿਹਾ ਸ਼ਬਦ ਵੀ ਚੁਣ ਸਕਦਾ ਹੈ ਜਿਸਦਾ ਤੁਹਾਡਾ ਮਤਲਬ ਨਹੀਂ ਸੀ।</string>
     <string name="typing_lm_strength_subtitle">ਕੀਬੋਰਡ \'ਤੇ ਜੋ ਤੁਸੀਂ ਟਾਈਪ ਕਰਦੇ ਹੋ, ਸੰਦਰਭ ਮਾਡਲ ਉਨ੍ਹਾਂ ਸ਼ਬਦਾਂ ਨੂੰ ਕਿੰਨੀ ਹੱਦ ਤੱਕ ਪ੍ਰਭਾਵਿਤ ਕਰਦਾ ਹੈ</string>
     <string name="typing_lm_strength_title">ਭਾਸ਼ਾ ਮਾਡਲ ਦੀ ਤਾਕਤ</string>
     <string name="typing_magnifier_follows_subtitle">ਵਿਵਰਧਕ (ਮੈਗਨੀਫ਼ਾਇਰ) ਨੂੰ ਕਰਸਰ ਉੱਤੇ ਰੱਖੋ। ਬੰਦ ਹੋਣ \'ਤੇ, ਇਹ ਕੀਬੋਰਡ ਤੋਂ ਉੱਪਰ ਰਹਿੰਦਾ ਹੈ</string>
     <string name="typing_magnifier_follows_title">ਟੈਕਸਟ ਦਾ ਪਾਲਣ ਕਰੋ</string>
-    <string name="typing_mistype_tolerance_info">ਹਰ ਟੈਪ ਨੂੰ ਇਹ ਪੜ੍ਹਿਆ ਜਾਂਦਾ ਹੈ ਕਿ ਉਹ ਕਿੱਥੇ ਉਤਰਿਆ ਹੈ, ਨਾ ਕਿ ਸਿਰਫ਼ ਉਸ ਕੁੰਜੀ ਦੇ ਵਿਰੁੱਧ ਜਿਸ ਨੂੰ ਇਸਨੇ ਹਿੱਟ ਕੀਤਾ ਹੈ, ਇਸ ਲਈ ਇੱਕ ਕੁੰਜੀ ਦੇ ਕਿਨਾਰੇ ਦੇ ਨੇੜੇ ਇੱਕ ਟੈਪ ਨੂੰ ਅਜੇ ਵੀ ਇਸਦੇ ਨਾਲ ਵਾਲੀ ਕੁੰਜੀ ਵਜੋਂ ਪੜ੍ਹਿਆ ਜਾ ਸਕਦਾ ਹੈ। ਇਹ ਸੈੱਟ ਕਰਦਾ ਹੈ ਕਿ ਉਹ ਰੀਡਿੰਗ ਕਿੰਨੀ ਉਦਾਰ ਹੈ। 100% ਤੋਂ ਉੱਪਰ, ਇੱਕ ਗੁਆਂਢੀ ਕੁੰਜੀ ਦੇ ਅੰਦਰ ਇੱਕ ਟੈਪ ਅਜੇ ਵੀ ਇੱਕ ਸੰਭਾਵਿਤ ਗਲਤੀ ਹੈ, ਜੋ ਤੇਜ਼ ਜਾਂ ਕਾਹਲੀ ਵਿੱਚ ਟਾਈਪਿੰਗ ਅਤੇ ਵੱਡੀਆਂ ਉਂਗਲਾਂ ਲਈ ਅਨੁਕੂਲ ਹੈ। 100% ਤੋਂ ਹੇਠਾਂ, ਜਿਸ ਕੁੰਜੀ ਨੂੰ ਤੁਸੀਂ ਹਿੱਟ ਕਰਦੇ ਹੋ ਉਸ \'ਤੇ ਜ਼ਿਆਦਾ ਭਰੋਸਾ ਕੀਤਾ ਜਾਂਦਾ ਹੈ, ਜੋ ਸਾਵਧਾਨੀ ਨਾਲ ਟਾਈਪਿੰਗ ਲਈ ਅਨੁਕੂਲ ਹੈ। ਇਹ ਬਦਲਦਾ ਹੈ ਕਿ ਸਟ੍ਰਿਪ ਕਿਹੜੇ ਸ਼ਬਦਾਂ ਦੀ ਪੇਸ਼ਕਸ਼ ਕਰਦੀ ਹੈ ਅਤੇ ਆਟੋਕਰੈਕਟ ਕੀ ਚੁਣਦਾ ਹੈ। ਡਿਫੌਲਟ 100% ਹੈ।</string>
+    <string name="typing_mistype_tolerance_info" formatted="false">ਹਰ ਟੈਪ ਨੂੰ ਇਹ ਪੜ੍ਹਿਆ ਜਾਂਦਾ ਹੈ ਕਿ ਉਹ ਕਿੱਥੇ ਉਤਰਿਆ ਹੈ, ਨਾ ਕਿ ਸਿਰਫ਼ ਉਸ ਕੁੰਜੀ ਦੇ ਵਿਰੁੱਧ ਜਿਸ ਨੂੰ ਇਸਨੇ ਹਿੱਟ ਕੀਤਾ ਹੈ, ਇਸ ਲਈ ਇੱਕ ਕੁੰਜੀ ਦੇ ਕਿਨਾਰੇ ਦੇ ਨੇੜੇ ਇੱਕ ਟੈਪ ਨੂੰ ਅਜੇ ਵੀ ਇਸਦੇ ਨਾਲ ਵਾਲੀ ਕੁੰਜੀ ਵਜੋਂ ਪੜ੍ਹਿਆ ਜਾ ਸਕਦਾ ਹੈ। ਇਹ ਸੈੱਟ ਕਰਦਾ ਹੈ ਕਿ ਉਹ ਰੀਡਿੰਗ ਕਿੰਨੀ ਉਦਾਰ ਹੈ। 100% ਤੋਂ ਉੱਪਰ, ਇੱਕ ਗੁਆਂਢੀ ਕੁੰਜੀ ਦੇ ਅੰਦਰ ਇੱਕ ਟੈਪ ਅਜੇ ਵੀ ਇੱਕ ਸੰਭਾਵਿਤ ਗਲਤੀ ਹੈ, ਜੋ ਤੇਜ਼ ਜਾਂ ਕਾਹਲੀ ਵਿੱਚ ਟਾਈਪਿੰਗ ਅਤੇ ਵੱਡੀਆਂ ਉਂਗਲਾਂ ਲਈ ਅਨੁਕੂਲ ਹੈ। 100% ਤੋਂ ਹੇਠਾਂ, ਜਿਸ ਕੁੰਜੀ ਨੂੰ ਤੁਸੀਂ ਹਿੱਟ ਕਰਦੇ ਹੋ ਉਸ \'ਤੇ ਜ਼ਿਆਦਾ ਭਰੋਸਾ ਕੀਤਾ ਜਾਂਦਾ ਹੈ, ਜੋ ਸਾਵਧਾਨੀ ਨਾਲ ਟਾਈਪਿੰਗ ਲਈ ਅਨੁਕੂਲ ਹੈ। ਇਹ ਬਦਲਦਾ ਹੈ ਕਿ ਸਟ੍ਰਿਪ ਕਿਹੜੇ ਸ਼ਬਦਾਂ ਦੀ ਪੇਸ਼ਕਸ਼ ਕਰਦੀ ਹੈ ਅਤੇ ਆਟੋਕਰੈਕਟ ਕੀ ਚੁਣਦਾ ਹੈ। ਡਿਫੌਲਟ 100% ਹੈ।</string>
     <string name="typing_mistype_tolerance_subtitle">ਇੱਕ ਟੈਪ ਗੁਆਂਢੀ ਕੁੰਜੀ ਵਿੱਚ ਕਿੰਨੀ ਦੂਰ ਤੱਕ ਜਾ ਸਕਦਾ ਹੈ ਅਤੇ ਫਿਰ ਵੀ ਗਲਤੀ ਵਜੋਂ ਗਿਣਿਆ ਜਾ ਸਕਦਾ ਹੈ</string>
     <string name="typing_mistype_tolerance_title">ਗਲਤ ਟਾਈਪਿੰਗ ਸਹਿਣਸ਼ੀਲਤਾ</string>
     <string name="typing_modifier_drag_info">ਸ਼ਿਫਟ ਤੋਂ ਕਿਸੇ ਅੱਖਰ ਉੱਤੇ ਖਿੱਚੋ ਅਤੇ ਛੱਡੋ, ਅਤੇ ਇਹ ਵੱਡੇ ਅੱਖਰ ਨੂੰ ਟਾਈਪ ਕਰਦਾ ਹੈ। Ctrl, Alt ਜਾਂ Meta ਤੋਂ ਕਿਸੇ ਕੁੰਜੀ ਉੱਤੇ, ਇਹ ਉਹ ਸ਼ਾਰਟਕੱਟ ਭੇਜਦਾ ਹੈ, ਜਿਵੇਂ ਕਿ Ctrl+C। ਇਸਨੂੰ ਬੰਦ ਕਰੋ ਜੇਕਰ ਉਹ ਖਿੱਚਣਾ ਤੁਹਾਡੇ ਆਪਣੇ ਇਸ਼ਾਰਿਆਂ ਵਿੱਚ ਰੁਕਾਵਟ ਪਾਉਂਦਾ ਹੈ। ਸ਼ਿਫਟ ਨੂੰ ਟੈਪ ਕਰਨਾ, ਕੈਪਸ ਲਾਕ ਲਈ ਇਸਨੂੰ ਡਬਲ-ਟੈਪ ਕਰਨਾ, ਅਤੇ ਕਿਸੇ ਹੋਰ ਉਂਗਲੀ ਨਾਲ ਵੱਡੇ ਅੱਖਰਾਂ ਨੂੰ ਟਾਈਪ ਕਰਨ ਲਈ ਇਸਨੂੰ ਫੜ ਕੇ ਰੱਖਣਾ ਕੰਮ ਕਰਦੇ ਰਹਿੰਦੇ ਹਨ।</string>
@@ -13754,7 +13610,6 @@
     <string name="typing_offer_near_miss_title">ਉਹ ਸੁਧਾਰ ਪੇਸ਼ ਕਰੋ ਜਿਨ੍ਹਾਂ ਬਾਰੇ ਇਹ ਯਕੀਨੀ ਨਹੀਂ ਹੈ</string>
     <string name="typing_one_finger_down_title">ਹੇਠਾਂ ਵੱਲ ਸਵਾਈਪ ਕਰੋ</string>
     <string name="typing_one_finger_glide_subtitle">ਸਿਰਫ਼ ਉਦੋਂ ਕੰਮ ਕਰਦਾ ਹੈ ਜਦੋਂ ਗਲਾਈਡ ਟਾਈਪਿੰਗ ਬੰਦ ਹੁੰਦੀ ਹੈ</string>
-    <string name="typing_one_finger_left_title">ਖੱبے ਪਾਸੇ ਸਵਾਈਪ ਕਰੋ</string>
     <string name="typing_one_finger_reset_subtitle">ਹਰ ਇੱਕ ਉਂਗਲ ਦੇ ਸਵਾਈਪ ਨੂੰ ਇਸਦੇ ਮੂਲ ਰੂਪ ਵਿੱਚ ਵਾਪਸ ਲਿਆਓ</string>
     <string name="typing_one_finger_reset_title">ਇੱਕ ਉਂਗਲ ਨਾਲ ਸਵਾਈਪ ਰੀਸੈਟ ਕਰੋ</string>
     <string name="typing_one_finger_right_title">ਸੱّजे ਪਾਸੇ ਸਵਾਈਪ ਕਰੋ</string>
@@ -13779,7 +13634,6 @@
     <string name="typing_otp_per_digit_info">ਬਹੁਤ ਸਾਰੀਆਂ ਐਪਾਂ ਅਤੇ ਵੈੱਬਸਾਈਟਾਂ ਇੱਕ ਕੋਡ ਨੂੰ ਛੋਟੇ ਬਕਸਿਆਂ ਦੀ ਇੱਕ ਕਤਾਰ ਵਿੱਚ ਵੰਡਦੀਆਂ ਹਨ, ਹਰ ਇੱਕ ਵਿੱਚ ਇੱਕ ਅੱਖਰ, ਅਤੇ ਤੁਹਾਡੇ ਲਈ ਅਗਲੇ ਬਾਕਸ ਵਿੱਚ ਚਲੀਆਂ ਜਾਂਦੀਆਂ ਹਨ। ਇੱਕ ਵਾਰ ਵਿੱਚ ਭੇਜਿਆ ਗਿਆ ਪੂਰਾ ਕੋਡ ਪਹਿਲੇ ਬਾਕਸ ਵਿੱਚ ਜਾਂਦਾ ਹੈ, ਜੋ ਇੱਕ ਅੱਖਰ ਰੱਖਦਾ ਹੈ ਅਤੇ ਬਾਕੀ ਨੂੰ ਛੱਡ ਦਿੰਦਾ ਹੈ। ਇਸਦੇ ਚਾਲੂ ਹੋਣ ਨਾਲ, ਕੀਬੋਰਡ ਕੋਡ ਨੂੰ ਅੱਖਰ-ਦਰ-ਅੱਖਰ ਟਾਈਪ ਕਰਦਾ ਹੈ, ਤਾਂ ਜੋ ਹਰ ਬਾਕਸ ਨੂੰ ਆਪਣਾ ਅੱਖਰ ਮਿਲ ਸਕੇ। ਇਹ ਨੋਟੀਫਿਕੇਸ਼ਨਾਂ ਤੋਂ ਪ੍ਰਾਪਤ ਕੋਡਾਂ ਅਤੇ ਕਲਿੱਪਬੋਰਡ ਤੋਂ ਪੇਸਟ ਕੀਤੇ ਕੋਡਾਂ \'ਤੇ ਲਾਗੂ ਹੁੰਦਾ ਹੈ।</string>
     <string name="typing_otp_per_digit_subtitle">ਉਹਨਾਂ ਫਾਰਮਾਂ ਲਈ ਜੋ ਕੋਡ ਦੇ ਹਰੇਕ ਅੱਖਰ ਨੂੰ ਆਪਣਾ ਵੱਖਰਾ ਬਾਕਸ ਦਿੰਦੇ ਹਨ</string>
     <string name="typing_otp_per_digit_title">ਕੋਡ ਇੱਕ ਵਾਰ ਵਿੱਚ ਇੱਕ ਅੱਖਰ ਟਾਈਪ ਕਰੋ</string>
-    <string name="typing_otp_redacted_copied">adb कमांड कापीद. जीवा की फेल वहि MANAGE_APP_OPS_MODES, टरण ओन डिसबल परमिशन मानीटरिंग इन डवलपर ओपशन, रिसटारट ओर रन इट अगेन</string>
     <string name="typing_otp_redacted_subtitle">Android 15 ਅਤੇ ਬਾਅਦ ਦੇ ਸੰਸਕਰਣ ਇਸ ਵਰਗੀਆਂ ਐਪਾਂ ਦੀਆਂ ਸੂਚਨਾਵਾਂ ਵਿੱਚ ਕੋਡ ਲੁਕਾ ਸਕਦੇ ਹਨ, ਤਾਂ ਜੋ ਕੋਈ ਚਿੱਪ ਦਿਖਾਈ ਨਾ ਦੇਵੇ। ਕੁਝ ਫ਼ੋਨਾਂ ਵਿੱਚ ਡਿਵੈਲਪਰ ਵਿਕਲਪਾਂ ਵਿੱਚ ਇਸਦੇ ਲਈ ਇੱਕ ਸਵਿੱਚ ਹੁੰਦਾ ਹੈ। ਨਹੀਂ ਤਾਂ, ਕੋਡ ਨੂੰ ਕਾਪੀ ਕਰੋ ਅਤੇ ਕੀਬੋਰਡ ਉੱਥੋਂ ਇਸਦੀ ਪੇਸ਼ਕਸ਼ ਕਰਦਾ ਹੈ</string>
     <string name="typing_otp_redacted_title">ਐਂਡਰਾਇਡ ਨੇ ਕੀਬੋਰਡ ਤੋਂ ਇੱਕ ਕੋਡ ਛੁਪਾ ਲਿਆ ਹੈ</string>
     <string name="typing_page_flicks_subtitle">ਕੁੰਜੀਆਂ \'ਤੇ ਛੋਟੀਆਂ ਫਲਿੱਕਾਂ, ਉਂਗਲਾਂ ਦੇ ਸਵਾਈਪ ਅਤੇ ਕੋਰਡਸ</string>
@@ -13803,10 +13657,8 @@
     <string name="typing_pinch_gestures_title">ਚੂੰਡੀ ਅਤੇ ਖਿੱਚੋ</string>
     <string name="typing_pinch_merge_value">ਕੀਬੋਰਡ ਨੂੰ ਮਰਜ ਕਰੋ</string>
     <string name="typing_pinch_reset_subtitle">ਪਿੰਚ ਅਤੇ ਸਟ੍ਰੈਚ ਨੂੰ ਵੰਡਣ ਅਤੇ ਮਿਲਾਉਣ \'ਤੇ ਵਾਪਸ ਰੱਖੋ</string>
-    <string name="typing_pinch_reset_title">रीवल</string>
     <string name="typing_pinch_row_title">ਚੂੰਡੀ ਭਰੋ</string>
     <string name="typing_pinch_split_value">ਕੀਬੋਰਡ ਨੂੰ ਵੰਡੋ</string>
-    <string name="typing_pinch_two_thumb_subtitle">कलली की ललर</string>
     <string name="typing_possessive_swipe_comma_desc">ਕੌਮਾ ਕੁੰਜੀ ਤੋਂ s ਤੱਕ ਸਵਾਈਪ ਕਰੋ। ਇੱਕ ਪ੍ਰੈਸ ਅਜੇ ਵੀ ਇੱਕ ਕੌਮਾ ਟਾਈਪ ਕਰਦੀ ਹੈ</string>
     <string name="typing_possessive_swipe_info">ਇੱਥੇ ਇੱਕ ਕੁੰਜੀ ਚੁਣੋ। ਉਸ ਕੁੰਜੀ ਤੋਂ s ਕੁੰਜੀ ਤੱਕ ਇੱਕ ਛੋਟਾ, ਸਿੱਧਾ ਸਵਾਈਪ ਕਰਸਰ ਤੋਂ ਪਹਿਲਾਂ ਵਾਲੇ ਸ਼ਬਦ ਵਿੱਚ \'s ਜੋੜਦਾ ਹੈ, ਇਸ ਲਈ \"developer\" ਬਣ ਜਾਂਦਾ ਹੈ \"developer\'s\"। ਇਹ ਉਦੋਂ ਕੰਮ ਕਰਦਾ ਹੈ ਜਦੋਂ ਤੁਸੀਂ ਕੋਈ ਸ਼ਬਦ ਟਾਈਪ ਕਰਦੇ ਹੋ ਅਤੇ ਜਦੋਂ ਤੁਸੀਂ ਇੱਕ ਗਲਾਈਡ ਕਰਦੇ ਹੋ, ਗਲਾਈਡ ਟਾਈਪਿੰਗ ਚਾਲੂ ਜਾਂ ਬੰਦ ਹੋਣ ਦੇ ਨਾਲ। ਸ਼ਬਦ ਤੋਂ ਬਾਅਦ ਇੱਕ ਸਪੇਸ \'s ਦੇ ਪਿੱਛੇ ਚਲੀ ਜਾਂਦੀ ਹੈ। ਜਦੋਂ ਤੁਸੀਂ ਇਸਨੂੰ ਦਬਾਉਂਦੇ ਹੋ ਤਾਂ ਕੁੰਜੀ ਅਜੇ ਵੀ ਆਪਣਾ ਅੱਖਰ ਟਾਈਪ ਕਰਦੀ ਹੈ। ਸਵਾਈਪ ਛੋਟਾ ਅਤੇ ਸਿੱਧਾ ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ। ਉਸੇ ਕੁੰਜੀ ਤੋਂ s ਤੱਕ ਇੱਕ ਲੰਬਾ ਰਸਤਾ ਪਹਿਲਾਂ ਵਾਂਗ ਇੱਕ ਗਲਾਈਡ ਹੈ। ਇਹ ਸਿਰਫ਼ ਅੰਗਰੇਜ਼ੀ ਨਾਲ ਕੰਮ ਕਰਦਾ ਹੈ। ਸਪੇਸਬਾਰ ਇਸ ਸਵਾਈਪ ਨੂੰ ਸ਼ੁਰੂ ਨਹੀਂ ਕਰ ਸਕਦਾ।</string>
     <string name="typing_possessive_swipe_key_desc">ਅਪੋਸਟ੍ਰੋਫੀ ਕੁੰਜੀ ਤੋਂ s ਤੱਕ ਸਵਾਈਪ ਕਰੋ, ਜਿੱਥੇ ਲੇਆਉਟ ਵਿੱਚ ਇੱਕ ਹੈ</string>
@@ -13844,7 +13696,6 @@
     <string name="typing_retype_button_info">ਸੁਝਾਅ ਪੱਟੀ ਦੇ ਅੰਤ ਵਿੱਚ ਜਾਂ ਹਾਲੀਆ ਸ਼ਬਦਾਂ ਦੀ ਕਤਾਰ ਵਿੱਚ ਮੁੜ-ਟਾਈਪ ਬਟਨ। ਇਸ ਨੂੰ ਦਬਾਓ ਅਤੇ ਕਾਰਸਰ \'ਤੇ ਮੌਜੂਦ ਸ਼ਬਦ ਖੇਤਰ ਵਿੱਚੋਂ ਬਾਹਰ ਆ ਜਾਂਦਾ ਹੈ ਤਾਂ ਜੋ ਤੁਸੀਂ ਇਸ ਨੂੰ ਦੁਬਾਰਾ ਟਾਈਪ ਕਰ ਸਕੋ, ਅਤੇ ਪੱਟੀ ਇਸ ਨੂੰ ਪਹਿਲਾਂ ਵਾਪਸ ਪੇਸ਼ ਕਰਦੀ ਹੈ, ਉਸ ਤੋਂ ਬਾਅਦ ਇਸਦੇ ਸਵਾਈਪ ਦੇ ਹੋਰ ਪੜ੍ਹਨ ਆਉਂਦੇ ਹਨ। ਕੀਬੋਰਡ ਦੁਆਰਾ ਜੋੜਿਆ ਗਿਆ ਸਪੇਸ ਸ਼ਬਦ ਦੇ ਨਾਲ ਜਾਂਦਾ ਹੈ; ਤੁਹਾਡੇ ਦੁਆਰਾ ਟਾਈਪ ਕੀਤਾ ਗਿਆ ਸਪੇਸ ਉੱਥੇ ਹੀ ਰਹਿੰਦਾ ਹੈ। ਇਹ ਫੜੇ ਗਏ ਸੁਝਾਅ ਦੇ ਮੀਨੂ ਵਿੱਚ ਰੀਟਾਈਪ ਵਾਂਗ ਹੀ ਹੈ, ਅਤੇ ਇਹ ਇਸ ਗੱਲ \'ਤੇ ਨਿਰਭਰ ਨਹੀਂ ਕਰਦਾ ਕਿ ਬੈਕਸਪੇਸ ਕੀ ਕਰਨ ਲਈ ਸੈੱਟ ਕੀਤਾ ਗਿਆ ਹੈ। ਇਹ ਹਮੇਸ਼ਾ ਕਾਰਸਰ \'ਤੇ ਸ਼ਬਦ ਲੈਂਦਾ ਹੈ, ਕਦੇ ਵੀ ਇਸਦੀ ਬਾਰ \'ਤੇ ਦਿਖਾਇਆ ਗਿਆ ਸ਼ਬਦ ਨਹੀਂ। ਕਾਰਸਰ ਦੇ ਬਿਲਕੁਲ ਪਿੱਛੇ ਕੋਈ ਸ਼ਬਦ ਨਾ ਹੋਣ \'ਤੇ, ਜਾਂ ਕਿਸੇ ਸ਼ਬਦ ਦੇ ਅੰਦਰ ਕਾਰਸਰ ਹੋਣ \'ਤੇ, ਇਹ ਕੁਝ ਨਹੀਂ ਬਦਲਦਾ ਅਤੇ ਅਜਿਹਾ ਹੀ ਦੱਸਦਾ ਹੈ। ਇੱਕ ਦਬਾਉਣ ਨਾਲ ਇੱਕ ਸ਼ਬਦ ਸਾਫ਼ ਹੋ ਜਾਂਦਾ ਹੈ। ਬਟਨ ਕਦੇ ਵੀ ਪਾਸਵਰਡ ਖੇਤਰ ਵਿੱਚ ਨਹੀਂ ਦਿਖਾਇਆ ਜਾਂਦਾ ਹੈ। ਇਹ ਸੈਟਿੰਗ ਮੂਲ ਰੂਪ ਵਿੱਚ ਬੰਦ ਹੈ।</string>
     <string name="typing_retype_button_needs_own_row">ਹਾਲ ਹੀ ਦੇ ਸ਼ਬਦ ਪੱਟੀ ਦੀ ਸ਼ੁਰੂਆਤ ਵਿੱਚ ਹਨ: ਬਟਨ ਨੂੰ ਉੱਥੇ ਦਿਖਾਉਣ ਲਈ \"पंक्तੀਆਂ ਅਤੇ ਪੱਟੀਆਂ\" ਤਹਿਤ ਆਪਣੀ ਖੁਦ ਦੀ ਇੱਕ ਪੰਕਤੀ ਚੁਣੋ।</string>
     <string name="typing_retype_button_needs_recent">ਉੱਥੇ ਬਟਨ ਦਿਖਾਉਣ ਲਈ ਹਾਲੀਆ ਸ਼ਬਦ ਚਾਲੂ ਕਰੋ।</string>
-    <string name="typing_retype_button_needs_strip">सुझाइए पट्टी लुकी हुई है, इसलिए बटन नहीं दिखाया गया है।</string>
     <string name="typing_retype_button_off">ਬੰਦ</string>
     <string name="typing_retype_button_recent">ਪਿਛਲੇ-ਸ਼ਬਦਾਂ ਦੀ ਪੱਟੀ</string>
     <string name="typing_retype_button_strip">ਸੁਝਾਅ ਪੱਟੀ</string>
@@ -13926,7 +13777,6 @@
     <string name="typing_smart_punctuation_comma_title">ਕਾਮਾ ਵੀ ਪੇਸ਼ ਕਰੋ</string>
     <string name="typing_smart_punctuation_failed">ਮਾਡਲ ਨੂੰ ਡਾਊਨਲੋਡ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਿਆ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰਨ ਲਈ ਸਵਿੱਚ ਨੂੰ ਬੰਦ ਅਤੇ ਚਾਲੂ ਕਰੋ</string>
     <string name="typing_smart_punctuation_info">ਇੱਕ ਛੋਟਾ ਮਾਡਲ, ਇੱਕ ਵਾਰ ਡਾਊਨਲੋਡ ਕੀਤਾ ਗਿਆ (ਕੁਝ MB) ਅਤੇ ਇਸ ਫ਼ੋਨ \'ਤੇ ਚਲਾਇਆ ਗਿਆ, ਤੁਹਾਡੇ ਵੱਲੋਂ ਹੁਣ ਤੱਕ ਟਾਈਪ ਕੀਤੇ ਵਾਕ ਨੂੰ ਪੜ੍ਹਦਾ ਹੈ ਅਤੇ ਅੰਦਾਜ਼ਾ ਲਗਾਉਂਦਾ ਹੈ ਕਿ ਇਹ ਕਿਸ ਚਿੰਨ੍ਹ ਨਾਲ ਸਮਾਪਤ ਹੋਵੇਗਾ: ਇੱਕ ਡੰਡੀ, ਇੱਕ ਪ੍ਰਸ਼ਨ ਚਿੰਨ੍ਹ ਜਾਂ ਇੱਕ ਵਿਸਮਕ ਚਿੰਨ੍ਹ। ਸਪੇਸਬਾਰ ਦੇ ਨਾਲ ਵਾਲੀ ਕੁੰਜੀ ਉਸ ਚਿੰਨ੍ਹ ਨੂੰ ਦਿਖਾਉਂਦੀ ਹੈ ਅਤੇ ਇਸਨੂੰ ਟਾਈਪ ਕਰਦੀ ਹੈ; ਡੰਡੀ ਕੁੰਜੀ ਦੇ ਹੋਲਡ ਦੇ ਅੱਗੇ ਜਾਂਦੀ ਹੈ, ਇਸ ਲਈ ਹੋਲਡ ਕਰਨ ਨਾਲ ਅਜੇ ਵੀ ਇਹ ਟਾਈਪ ਹੁੰਦਾ ਹੈ। ਤੁਹਾਡੇ ਵੱਲੋਂ ਟਾਈਪ ਕੀਤੀ ਕੋਈ ਵੀ ਚੀਜ਼ ਫ਼ੋਨ ਤੋਂ ਬਾਹਰ ਨਹੀਂ ਜਾਂਦੀ। ਅੰਦਾਜ਼ਾ ਸਿਰਫ਼ ਇੱਕ ਅੰਦਾਜ਼ਾ ਹੁੰਦਾ ਹੈ: ਮਾਡਲ ਨੇ 58 ਭਾਸ਼ਾਵਾਂ ਵਿੱਚ ਲੱਖਾਂ ਵਾਕ ਦੇਖੇ ਹਨ, ਪਰ ਬਿਨਾਂ ਕਿਸੇ ਪ੍ਰਸ਼ਨ ਸ਼ਬਦ ਵਾਲਾ ਪ੍ਰਸ਼ਨ ਇੱਕ ਬਿਆਨ ਵਾਂਗ ਪੜ੍ਹਿਆ ਜਾ ਸਕਦਾ ਹੈ, ਅਤੇ ਇਹ ਘੱਟ ਹੀ ਕਿਸੇ ਵਿਸਮਕ ਚਿੰਨ੍ਹ ਦਾ ਅੰਦਾਜ਼ਾ ਲਗਾਉਂਦਾ ਹੈ। ਕੁੰਜੀ ਨੂੰ ਈਮੇਲ ਅਤੇ ਵੈੱబ్-ਪਤਾ ਫੀਲਡਾਂ, ਪਾਸਵਰਡ ਫੀਲਡਾਂ ਵਿੱਚ, ਅਤੇ ਚਿੰਨ੍ਹ ਪੰਨਿਆਂ \'ਤੇ ਉਸੇ ਤਰ੍ਹਾਂ ਛੱਡ ਦਿੱਤਾ ਜਾਂਦਾ ਹੈ ਜਿਵੇਂ ਕਿ ਇਹ ਤਿਆਰ ਕੀਤੀ ਗਈ ਹੈ। ਭਾਸ਼ਾਵਾਂ ਅਤੇ ਖਾਕੇ (Languages &amp; layouts) ਦੇ ਤਹਿਤ ਇਸਦੇ ਪੰਨੇ \'ਤੇ ਹਰੇਕ ਭਾਸ਼ਾ ਦਾ ਆਪਣਾ ਸਵਿੱਚ ਵੀ ਹੁੰਦਾ ਹੈ।</string>
-    <string name="typing_smart_punctuation_ready">ऑन. की रीड वहि सेंटेंस वहि यू टाइप; होलद इट फर द अदर मारकस</string>
     <string name="typing_smart_punctuation_size_info">ਸਟੈਂਡਰਡ ਉਹ ਹੈ ਜੋ ਸਵਿੱਚ ਆਪਣੇ ਆਪ ਡਾਊਨਲੋਡ ਕਰਦਾ ਹੈ। ਲਾਰਜ ਲਗਭਗ ਦੁਗਣੇ ਆਕਾਰ ਦਾ ਅਤੇ ਡੂੰਘਾ ਹੁੰਦਾ ਹੈ, ਮੌਜੂਦਾ ਸਿਖਲਾਈ ਟੈਕਸਟ \'ਤੇ ਸਟੈਂਡਰਡ ਵਾਂਗ ਹੀ ਵਾਕ ਨੂੰ ਪੜ੍ਹਦਾ ਹੈ, ਅਤੇ ਹਰੇਕ ਕੀਸਟ੍ਰੋਕ \'ਤੇ ਲਗਭਗ ਦੁਗਣਾ ਸਮਾਂ ਲੈਂਦਾ ਹੈ, ਇੱਕ ਜਾਂ ਦੋ ਮਿਲੀਸਕਿੰਡ। ਦੂਜਾ ਆਕਾਰ ਚੁਣਨ ਨਾਲ ਇਹ ਡਾਊਨਲੋਡ ਹੋ ਜਾਂਦਾ ਹੈ ਅਤੇ ਫ਼ੋਨ \'ਤੇ ਮੌਜੂਦ ਆਕਾਰ ਦੀ ਥਾਂ ਲੈ ਲੈਂਦਾ ਹੈ।</string>
     <string name="typing_smart_punctuation_size_large">ਵੱਡਾ (%1$s)</string>
     <string name="typing_smart_punctuation_size_standard">ਮਿਆਰੀ (%1$s)</string>
@@ -14151,11 +14001,9 @@
     <string name="typing_two_thumb_backspace_step_join">ਜੁੜੀ ਹੋਈ ਸਪੇਸ ਨੂੰ ਬਹਾਲ ਕਰੋ</string>
     <string name="typing_two_thumb_backspace_step_retype">ਸ਼ਬਦ ਨੂੰ ਦੁਬਾਰਾ ਲਿਖੋ</string>
     <string name="typing_two_thumb_backspace_step_space">ਆਟੋ-ਸਪੇਸ ਨੂੰ ਹਟਾਓ</string>
-    <string name="typing_two_thumb_backspace_step_trim">শব্দ ਦਾ ਅੰਤ ਕੱਟੋ</string>
     <string name="typing_two_thumb_backspace_step_undo">ਆਖਰੀ ਟੈਪ ਜਾਂ ਸਵਾਈਪ ਨੂੰ ਅਣਡੋ ਕਰੋ</string>
     <string name="typing_two_thumb_backspace_title">ਦੋ-ਅੰਗੂਠੇ ਬੈਕਸਪੇਸ</string>
     <string name="typing_two_thumb_backspace_trim_desc">ਉਹਨਾਂ ਅੱਖਰਾਂ ਨੂੰ ਹਟਾਓ ਜੋ ਤੁਹਾਡੇ ਆਖਰੀ ਟੈਪ ਜਾਂ ਸਵਾਈਪ ਨੇ ਸ਼ਬਦ ਦੇ ਦਿਖਾਈ ਦੇਣ \'ਤੇ ਉਸਦੇ ਅੰਤ ਵਿੱਚ ਜੋੜੇ ਸਨ, ਅਤੇ ਬਾਕੀ ਨੂੰ ਬਿਲਕੁਲ ਉਸੇ ਤਰ੍ਹਾਂ ਰੱਖੋ ਜਿਵੇਂ ਤੁਸੀਂ ਇਸਨੂੰ ਟਾਈਪ ਕੀਤੇ ਅੱਖਰਾਂ ਵਜੋਂ ਦੇਖਦੇ ਹੋ। ਕੁਝ ਵੀ ਦੁਬਾਰਾ ਨਹੀਂ ਪੜ੍ਹਿਆ ਜਾਂਦਾ, ਇਸ ਲਈ ਸ਼ਬਦ ਕਦੇ ਵੀ ਵੱਖਰੇ ਵਿੱਚ ਨਹੀਂ ਬਦਲਦਾ।</string>
-    <string name="typing_two_thumb_backspace_trim_label">रीवल</string>
     <string name="typing_two_thumb_backspace_undo_desc">ਆਖਰੀ ਟੈਪ ਜਾਂ ਸਵਾਈਪ ਨੂੰ ਹਟਾਓ ਅਤੇ ਪਹਿਲਾਂ ਵਾਲੀ ਰੀਡਿੰਗ ਨੂੰ ਦੁਬਾਰਾ ਦਿਖਾਓ। ਇਹ ਖੁੱਲ੍ਹੇ ਸ਼ਬਦ \'ਤੇ ਅਤੇ ਉਸ ਸ਼ਬਦ \'ਤੇ ਕੰਮ ਕਰਦਾ છે ਜਿਸਨੂੰ ਸਾਰੇ ਅੰਗੂਠੇ ਉੱਪਰ ਵਿਰਾਮ ਨੇ ਹੁਣੇ ਟਾਈਪ ਕੀਤਾ ਹੈ।</string>
     <string name="typing_two_thumb_backspace_undo_label">ਇਨਪੁਟ ਪੜਾਅ ਨੂੰ ਅਡੂ ਕਰੋ</string>
     <string name="typing_two_thumb_info">ਦੋਵੇਂ ਅੰਗੂਠਿਆਂ ਦੀ ਵਰਤੋਂ ਇਕੱਠੇ ਕਰੋ। ਹਰ ਅੰਗੂਠਾ ਦੂਜੇ ਦੇ ਨਾਲ ਹੀ ਟੈਪ ਜਾਂ ਸਵਾਈਪ ਕਰ ਸਕਦਾ ਹੈ, ਅਤੇ ਹਰ ਟੈਪ ਅਤੇ ਸਵਾਈਪ ਇੱਕੋ ਸ਼ਬਦ ਵਿੱਚ ਜੁੜ ਜਾਂਦਾ ਹੈ। ਉਦਾਹਰਨ ਲਈ, ਖੱਬੇ ਅੰਗੂਠੇ ਨਾਲ S ਨੂੰ ਟੈਪ ਕਰੋ, ਸੱਜੇ ਨਾਲ O ਤੋਂ M ਤੱਕ ਸਵਾਈਪ ਕਰੋ, ਖੱਬੇ ਨਾਲ E ਨੂੰ ਟੈਪ ਕਰੋ, ਫਿਰ ਸੱਜੇ ਨਾਲ T H I N G ਨੂੰ ਸਵਾਈਪ ਕਰੋ, ਅਤੇ ਤੁਹਾਨੂੰ ਕੁਝ ਮਿਲ ਜਾਵੇਗਾ। ਇੱਕ ਟੈਪ ਜੋ ਉਦੋਂ ਹੁੰਦਾ ਹੈ ਜਦੋਂ ਦੂਜਾ ਅੰਗੂਠਾ ਅਜੇ ਵੀ ਸਵਾਈਪ ਕਰ ਰਿਹਾ ਹੁੰਦਾ ਹੈ, ਉਸ ਬਿੰਦੂ \'ਤੇ ਸ਼ਬਦ ਵਿੱਚ ਚਲਾ ਜਾਂਦਾ ਹੈ, ਇਸ ਲਈ H E L O ਉੱਤੇ ਇੱਕ ਸਵਾਈਪ ਅਤੇ L ਉੱਤੇ ਇੱਕ ਟੈਪ \'hello\' ਦਿੰਦਾ ਹੈ। ਬੈਕਸਪੇਸ ਸ਼ਬਦ ਵਿੱਚੋਂ ਆਖਰੀ ਟੈਪ ਜਾਂ ਸਵਾਈਪ ਨੂੰ ਹਟਾ ਦਿੰਦਾ ਹੈ।</string>
@@ -14223,7 +14071,6 @@
     <string name="typing_undone_row_handicap">ਸਿਰਫ਼ ਉਦੋਂ ਜਦੋਂ ਪੂਰਾ ਯਕੀਨ ਹੋਵੇ</string>
     <string name="typing_undone_row_never">ਕਦੇ ਨਹੀਂ</string>
     <string name="typing_undone_row_probation">ਸਟ੍ਰਿਪ \'ਤੇ ਪੇਸ਼ਕਸ਼ ਕੀਤੀ ਗਈ, ਕਦੇ ਨਹੀਂ ਬਣਾਈ ਗਈ</string>
-    <string name="typing_undone_row_retired">हले लई रोकलर</string>
     <string name="typing_undone_standing_handicap">ਸਿਰਫ਼ ਉਦੋਂ ਜਦੋਂ ਪੂਰਾ ਯਕੀਨ ਹੋਵੇ</string>
     <string name="typing_undone_standing_handicap_desc">ਕੀਬੋਰਡ ਅਜੇ ਵੀ ਇਹ ਤਬਦੀਲੀ ਕਰ ਸਕਦਾ है, ਪਰ ਇਸਨੂੰ ਬਹੁਤ ਜ਼ਿਆਦਾ ਯਕੀਨ ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ। ਤਿੰਨ ਸੁਧਾਰ ਜੋ ਤੁਸੀਂ ਰੱਖਦੇ ਹੋ ਇਸਨੂੰ ਮਾਫ਼ ਕਰ ਦਿੰਦੇ ਹਨ।</string>
     <string name="typing_undone_standing_label">ਕੀਬੋਰਡ ਕੀ ਕਰਦਾ ਹੈ</string>
@@ -14572,7 +14419,6 @@
     <string name="voice_input_error_permission">WM ਕੀਬੋਰਡ ਨੂੰ ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਦੀ ਇਜਾਜ਼ਤ ਚਾਹੀਦੀ ਹੈ</string>
     <string name="voice_input_label">WM ਕੀਬোর্ਡ ਆਵਾਜ਼ ਇਨਪੁੱਟ</string>
     <string name="voice_input_listening">ਸੁਣ ਰਿਹਾ ਹੈ…</string>
-    <string name="voice_input_mic">ਮ이크੍ਰੋਫੋਨ। ਸਮਾਪਤ ਕਰਨ ਲਈ ਟੈਪ ਕਰੋ</string>
     <string name="voice_input_retry">ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ</string>
     <string name="voice_input_set_up">ਸੈੱਟਅੱਪ ਕਰੋ</string>
     <string name="voice_input_speak_now">ਹੁਣੇ ਬੋਲੋ</string>
@@ -14654,7 +14500,6 @@
     <string name="voice_server_test_title">ਸਰਵਰ ਦੀ ਜਾਂਚ ਕਰੋ</string>
     <string name="voice_server_url_label">ਸਰਵਰ ਪਤਾ</string>
     <string name="voice_sherpa_custom_add_subtitle">ਇਸ ਦੀਆਂ ਸਾਰੀਆਂ ਫ਼ਾਈਲਾਂ ਇੱਕੋ ਵਾਰ ਚੁਣੋ</string>
-    <string name="voice_sherpa_custom_add_title">नमूनरव आणण</string>
     <string name="voice_sherpa_custom_failed">ਇੰਪੋਰਟ ਪੂਰਾ ਨਹੀਂ ਹੋਇਆ। ਜਾਂਚ ਕਰੋ ਕਿ ਮਾਡਲ ਲਈ ਫ਼ੋਨ ਵਿੱਚ ਜਗ੍ਹਾ ਹੈ।</string>
     <string name="voice_sherpa_custom_group">ਤੁਹਾਡੇ ਆਪਣੇ ਮਾਡਲ</string>
     <string name="voice_sherpa_custom_info">sherpa-onnx ਲਈ ਬਣਾਇਆ ਕੋਈ ਵੀ ਸਟ੍ਰੀਮਿੰਗ ਟਰਾਂਸਡਿਊਸਰ ਜਾਂ ਪੈਰਾਫਾਰਮਰ ਮਾਡਲ। ਇਸ ਨੂੰ ਇੱਕ ਇੰਕੋਡਰ, ਇੱਕ ਡੀਕੋਡਰ ਅਤੇ tokens.txt ਦੀ ਲੋੜ ਹੁੰਦੀ ہے, ਅਤੇ ਇੱਕ ਟਰਾਂਸਡਿਊਸਰ ਨੂੰ ਆਪਣੇ ਜੁਆਇਨਰ ਦੀ ਵੀ ਲੋੜ ਹੁੰਦੀ ਹੈ। ਤੁਹਾਡੇ ਵੱਲੋਂ ਲਿਆਂਦਾ ਗਿਆ ਮਾਡਲ ਤੁਹਾਡੀਆਂ ਭਾਸ਼ਾਵਾਂ ਲਈ, ਉੱਪਰ ਸੂਚੀਬੱਧ ਕੀਤੇ ਗਏ ਮਾਡਲਾਂ ਤੋਂ ਪਹਿਲਾਂ ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ। ਉਹਨਾਂ \'ਤੇ ਵਾਪਸ ਜਾਣ ਲਈ ਇਸਨੂੰ ਮਿਟਾਓ।</string>
@@ -14673,7 +14518,6 @@
     <string name="voice_silence_stop_title">ਵਿਰਾਮ ਤੋਂ ਬਾਅਦ ਰੁਕੋ</string>
     <string name="voice_smart_turn_conservative_info">ਕਿਸੇ ਵਾਕ ਨੂੰ ਬਹੁਤ ਜਲਦੀ ਖਤਮ ਕਰਨ ਨਾਲ ਤੁਹਾਡੇ ਆਖਰੀ ਸ਼ਬਦ ਕੱਟ ਜਾਂਦੇ ਹਨ, ਜਦੋਂ ਕਿ ਇਸਨੂੰ ਦੇਰ ਨਾਲ ਖਤਮ ਕਰਨ ਨਾਲ ਸਿਰਫ਼ ਇੱਕ ਪਲ ਦਾ ਖਰਚਾ ਆਉਂਦਾ ਹੈ। ਇਸ ਦੇ ਚਾਲੂ ਹੋਣ ਨਾਲ, ਸਮਾਰਟ ਟਰਨ ਸਿਰਫ਼ ਉਡੀਕ ਨੂੰ ਲੰਮਾ ਕਰ ਸਕਦਾ ਹੈ: ਜਦੋਂ ਤੁਸੀਂ ਪੂਰਾ ਬੋਲ ਲੈਂਦੇ ਹੋ, ਤਾਂ ਵੀ ਵਾਕ \'ਇੱਕ ਵਿਰਾਮ ਤੋਂ ਬਾਅਦ ਰੁکو\' ਵਿੱਚ ਸੈੱਟ ਕੀਤੇ ਪੂਰੇ ਵਿਰਾਮ ਦੀ ਉਡੀਕ ਕਰਦਾ ਹੈ, ਅਤੇ ਜਦੋਂ ਤੁਸੀਂ ਅੱਧੇ ਵਿਚਾਰ ਵਿੱਚ ਲੱਗਦੇ ਹੋ, ਤਾਂ ਇਹ ਉਸ ਵਿਰਾਮ ਤੋਂ ਦੁੱਗਣੀ ਉਡੀਕ ਕਰਦਾ ਹੈ। ਮੂਲ ਰੂਪ ਵਿੱਚ ਬੰਦ ਹੈ, ਜੋ ਸਮਾਰਟ ਟਰਨ ਨੂੰ ਇੱਕ ਛੋਟੇ ਵਿਰਾਮ ਤੋਂ ਬਾਅਦ ਪੂਰੇ ਹੋਏ ਵਾਕ ਨੂੰ ਖਤਮ ਕਰਨ ਦੀ ਇਜਾਜ਼ਤ ਦਿੰਦਾ ਹੈ।</string>
     <string name="voice_smart_turn_conservative_subtitle">ਕਦੇ ਵੀ ਵਿਰਾਮ ਤੋਂ ਪਹਿਲਾਂ ਸਮਾਪਤ ਨਾ ਕਰੋ; ਜਦੋਂ ਤੁਹਾਡੀ ਆਵਾਜ਼ ਅਧੂਰੀ ਲੱਗੇ ਤਾਂ ਵਿਰਾਮ ਤੋਂ ਦੁੱਗਣਾ ਸਮਾਂ ਉਡੀਕੋ</string>
-    <string name="voice_smart_turn_conservative_title">ਸਿਰਫ਼ ਹਮੇਸ਼ਾ ਲੰਬਾ इंतज़ार ਕਰੋ</string>
     <string name="voice_smart_turn_info">ਹਰ ਵਿਰਾਮ \'ਤੇ, ਸਮਾਰਟ ਟਰਨ v3.2 ਪਿਛਲੇ 8 ਸਕਿੰਟਾਂ ਨੂੰ ਸੁਣਦਾ ਹੈ ਅਤੇ ਇਹ ਨਿਰਣਾ ਕਰਦਾ ਹੈ ਕਿ ਕੀ ਤੁਸੀਂ ਆਪਣੀ ਗੱਲ ਪੂਰੀ ਕਰ ਲਈ ਹੈ ਜਾਂ ਵਿਚਕਾਰ ਹੀ ਰੁਕ ਗਏ ਹੋ, ਇਹ ਤੁਹਾਡੇ ਬੋਲਣ ਦੇ ਤਰੀਕੇ ਤੋਂ ਪਤਾ ਲੱਗਦਾ ਹੈ: ਵਾਕ ਦੇ ਅੰਤ ਵਿੱਚ ਡਿੱਗਦੀ ਆਵਾਜ਼, ਅਧੂਰਾ ਛੱਡਿਆ ਸ਼ਬਦ, ਇੱਕ \"ਅਮ\"। ਜਦੋਂ ਤੁਸੀਂ ਪੂਰਾ ਬੋਲ ਲੈਂਦੇ ਹੋ, ਤਾਂ ਵਾਕ ਇੱਕ ਛੋਟੇ ਵਿਰਾਮ ਤੋਂ ਬਾਅਦ ਖਤਮ ਹੋ ਜਾਂਦਾ ਹੈ; ਜਦੋਂ ਤੁਸੀਂ ਨਹੀਂ ਕਰਦੇ, ਤਾਂ ਇਹ \'ਵਿਰਾਮ ਤੋਂ ਬਾਅਦ ਰੁਕੋ\' ਵਿੱਚ ਨਿਰਧਾਰਤ ਪੂਰੇ ਵਿਰਾਮ ਤੱਕ ਉਡੀਕ ਕਰਦਾ ਹੈ। ਇਸ ਲਈ ਤੁਸੀਂ ਇੱਕ ਲੰਬਾ ਵਿਰਾਮ ਸੈੱਟ ਕਰ ਸਕਦੇ ਹੋ ਅਤੇ ਫਿਰ ਵੀ ਹਰ ਵਾਕ ਦੇ ਅੰਤ ਵਿੱਚ ਉਡੀਕ ਨਹੀਂ ਕਰਨੀ ਪਵੇਗੀ। ਇਸਨੂੰ 23 ਭਾਸ਼ਾਵਾਂ \'ਤੇ ਸਿਖਲਾਈ ਦਿੱਤੀ ਗਈ ਸੀ ਅਤੇ ਇਹ 8.7 MB ਦੀ ਡਾਉਨਲੋਡ ਹੈ ਜੋ ONNX ਰਨਟਾਈਮ \'ਤੇ ਚੱਲਦੀ ਹੈ। ਡਿਫੌਲਟ ਰੂਪ ਵਿੱਚ ਬੰਦ ਹੈ।</string>
     <string name="voice_smart_turn_model_missing">ਡਾਊਨਲੋਡ ਕਰਨ ਲਈ %1$s। ਉਦੋਂ ਤੱਕ ਹਰ ਵਿਰਾਮ ਦੀ ਉਡੀਕ ਕੀਤੀ ਜਾਂਦੀ ਹੈ</string>
     <string name="voice_smart_turn_model_title">ਸਮਾਰਟ ਟਰਨ ਮਾਡਲ</string>

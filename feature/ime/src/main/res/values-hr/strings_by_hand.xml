@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Translations a person wrote or checked. tools/i18n/pull-play-translations.py
+     never writes these keys into strings.xml beside this file, so a Play pull
+     keeps them. A key here must not also be in that strings.xml: a resource
+     declared twice fails the build. -->
+<resources>
+    <string name="ime_gif_need_key_body">GIF alat treba API ključ od KLIPY ili GIPHY. Oba ključa su besplatna. Dodajte ključ u postavkama za ovaj alat.</string>
+    <string name="ime_sticker_need_key_body">Alat za naljepnice treba API ključ od KLIPY-ja ili GIPHY-ja. Oba ključa su besplatna. Dodajte ključ u postavkama za ovaj alat.</string>
+    <string name="ime_sticker_no_packs_empty">Još nema paketa naljepnica. Napravite paket u postavkama. Također možete pritisnuti i držati naljepnicu iz KLIPY-ja ili GIPHY-ja kako biste je spremili ovdje.</string>
+</resources>

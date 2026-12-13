@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Translations a person wrote or checked. tools/i18n/pull-play-translations.py
+     never writes these keys into strings.xml beside this file, so a Play pull
+     keeps them. A key here must not also be in that strings.xml: a resource
+     declared twice fails the build. -->
+<resources>
+    <string name="fonts_tool_gif_desc">Cerca GIFs (KLIPY, GIPHY) i envia\'ls des del teclat</string>
+    <string name="import_stickers_empty_subtitle">Afegeix adhesius de les teves fotos, o prem i mantén premut un adhesiu de KLIPY o GIPHY al teclat</string>
+    <string name="layout_editor_composer_khipro">Khipro Classic (ক্ষিপ্র)</string>
+    <string name="layout_extend_edge_keys_info">Algunes files són més curtes que el teclat, per exemple la fila de la A a la L del QWERTY. Tenen espai en blanc als extrems esquerre i dret. Amb aquesta configuració activada, un toc en aquest espai escriu la tecla d\'aquest extrem de la fila, de manera que un toc a l\'esquerra de la A escriu la A. Les tecles no canvien de mida ni de posició. Només l\'àrea que pots tocar es fa més gran.</string>
+    <string name="search_kw_translate_server">openai compatible selfhosted hosted local llm ai model ollama llama studio vllm localai chat completions mozhi simplytranslate lingva translite libretranslate</string>
+    <string name="spell_checker_name">Teclat WM</string>
+    <string name="tooldetail_media_klipy_label">Clau API de KLIPY</string>
+</resources>

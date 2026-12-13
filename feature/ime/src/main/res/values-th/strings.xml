@@ -1545,7 +1545,6 @@
     <string name="ime_gif_favourites_empty">ยังไม่มีรายการโปรด กดค้างที่ GIF เพื่อเพิ่ม</string>
     <string name="ime_gif_favourites_label">รายการโปรด</string>
     <string name="ime_gif_item_desc">GIF</string>
-    <string name="ime_gif_need_key_body">เครื่องมือ GIF จำเป็นต้องมีคีย์ API จาก Klipy หรือ GIPHY ซึ่งทั้งสองคีย์นั้นฟรี เพิ่มคีย์ในการตั้งค่าสำหรับเครื่องมือนี้</string>
     <string name="ime_gif_recent_empty">GIF ที่คุณส่งจะแสดงที่นี่</string>
     <string name="ime_gif_recent_label">ล่าสุด</string>
     <string name="ime_gif_search_empty">ไม่พบ GIF สำหรับ “%1$s”</string>
@@ -3160,8 +3159,6 @@
     <string name="ime_sticker_info_untitled">ไม่มีชื่อ</string>
     <string name="ime_sticker_local_search_empty">ไม่มีสติกเกอร์ของคุณที่ตรงกับ “%1$s”</string>
     <string name="ime_sticker_manage_packs_action">จัดการชุดสติกเกอร์</string>
-    <string name="ime_sticker_need_key_body">เครื่องมือสติกเกอร์ต้องใช้ API key จาก Klipy หรือ GIPHY ซึ่งทั้งสองคีย์นั้นฟรี โปรดเพิ่มคีย์ในการตั้งค่าสำหรับเครื่องมือนี้</string>
-    <string name="ime_sticker_no_packs_empty">ยังไม่มีชุดสติกเกอร์ สร้างชุดสติกเกอร์ได้ในการตั้งค่า หรือกดค้างที่สติกเกอร์จาก Klipy หรือ GIPHY เพื่อบันทึกไว้ที่นี่</string>
     <plurals name="ime_sticker_offer_count">
         <item quantity="one">%1$d สติกเกอร์</item>
         <item quantity="other">%1$d สติกเกอร์</item>

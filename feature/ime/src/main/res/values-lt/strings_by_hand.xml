@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Translations a person wrote or checked. tools/i18n/pull-play-translations.py
+     never writes these keys into strings.xml beside this file, so a Play pull
+     keeps them. A key here must not also be in that strings.xml: a resource
+     declared twice fails the build. -->
+<resources>
+    <string name="ime_gif_need_key_body">GIF įrankiui reikia API rakto iš „KLIPY“ arba „GIPHY“. Abu raktai yra nemokami. Pridėkite raktą šio įrankio nustatymuose.</string>
+    <string name="ime_sticker_need_key_body">Lipdukų įrankiui reikalingas API raktas iš „KLIPY“ arba „GIPHY“. Abu raktai yra nemokami. Pridėkite raktą šio įrankio nustatymuose.</string>
+    <string name="ime_sticker_no_packs_empty">Dar nėra lipdukų rinkinių. Sukurkite rinkinį nustatymuose. Taip pat galite paspausti ir palaikyti lipduką iš „KLIPY“ arba „GIPHY“, kad išsaugotumėte jį čia.</string>
+</resources>

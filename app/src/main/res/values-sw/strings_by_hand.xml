@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Translations a person wrote or checked. tools/i18n/pull-play-translations.py
+     never writes these keys into strings.xml beside this file, so a Play pull
+     keeps them. A key here must not also be in that strings.xml: a resource
+     declared twice fails the build. -->
+<resources>
+    <string name="fonts_tool_gif_desc">Tafuta GIFs (KLIPY, GIPHY) na uzitume kutoka kwa kibodi</string>
+    <string name="import_stickers_empty_subtitle">Ongeza vibandiko kutoka kwenye picha zako, au bonyeza na ushikilie kibandiko cha KLIPY au GIPHY kwenye kibodi</string>
+    <string name="layout_editor_composer_khipro">Khipro Classic (ক্ষিপ্র)</string>
+    <string name="layout_extend_edge_keys_info">Mistari mingine ni mifupi kuliko kibodi, kwa mfano mstari wa A hadi L wa QWERTY. Ina nafasi tupu kwenye ncha za kushoto na kulia. Kwa mpangilio huu ukiwa umewashwa, kugusa kwenye nafasi hiyo huandika ufunguo ulio kwenye ncha hiyo ya mstari, kwa hivyo kugusa upande wa kushoto wa A huandika A. Funguo hazibadilishi ukubwa au nafasi. Eneo ambalo unaweza kugusa tu ndilo linalokuwa kubwa.</string>
+    <string name="search_kw_translate_server">openai inayooana inayojiendesha mwenyewe inayopangishwa llm ya ndani ai modeli ollama llama studio vllm localai mazungumzo ya gumzo mozhi simplytranslate lingva translite libretranslate</string>
+    <string name="spell_checker_name">Kibodi ya WM</string>
+    <string name="tooldetail_media_klipy_label">Ufunguo wa API wa KLIPY</string>
+</resources>

@@ -1543,7 +1543,6 @@
     <string name="ime_gif_favourites_empty">お気に入りはまだありません。GIFを長押しして追加してください。</string>
     <string name="ime_gif_favourites_label">お気に入り</string>
     <string name="ime_gif_item_desc">GIF</string>
-    <string name="ime_gif_need_key_body">GIFツールにはKlipyまたはGIPHYのAPIキーが必要です。どちらのキーも無料で取得できます。このツールの設定でキーを追加してください。</string>
     <string name="ime_gif_recent_empty">送信したGIFがここに表示されます。</string>
     <string name="ime_gif_recent_label">最近</string>
     <string name="ime_gif_search_empty">「%1$s」のGIFは見つかりませんでした</string>
@@ -3158,8 +3157,6 @@
     <string name="ime_sticker_info_untitled">タイトルなし</string>
     <string name="ime_sticker_local_search_empty">「%1$s」に一致するステッカーはありません</string>
     <string name="ime_sticker_manage_packs_action">パックを管理</string>
-    <string name="ime_sticker_need_key_body">ステッカーツールを使用するには、KlipyまたはGIPHYのAPIキーが必要です。どちらのキーも無料で取得できます。このツールの設定でキーを追加してください。</string>
-    <string name="ime_sticker_no_packs_empty">ステッカーパックがまだありません。設定からパックを作成してください。KlipyやGIPHYのステッカーを長押しして、ここに保存することもできます。</string>
     <plurals name="ime_sticker_offer_count">
         <item quantity="one">%1$d個のステッカー</item>
         <item quantity="other">%1$d個のステッカー</item>

@@ -1001,7 +1001,7 @@
     <string name="backup_blacklist_language_label">Blocca in</string>
     <string name="backup_blacklist_language_word_subtitle">Solo in %1$s</string>
     <string name="backup_blacklist_no_matches">Nessuna parola bloccata corrisponde a \"%1$s\".</string>
-    <string name="backup_blacklist_pattern_backreference_error">I riferimenti indietro come \1 non sono consentiti.</string>
+    <string name="backup_blacklist_pattern_backreference_error">I riferimenti indietro come \\1 non sono consentiti.</string>
     <string name="backup_blacklist_pattern_body">Nasconde ogni parola corrispondente al criterio dall\'inizio alla fine, ignorando maiuscole e minuscole. /lo+l/ nasconde lol e loooool ma non lolly.</string>
     <string name="backup_blacklist_pattern_empty_error">Scrivi un pattern tra le barre.</string>
     <string name="backup_blacklist_pattern_everything_error">Questo modello nasconderebbe ogni parola.</string>
@@ -1521,7 +1521,7 @@
     <string name="backup_smb_encrypt_title">Cripta la connessione</string>
     <string name="backup_smb_host_hint">Un nome o un indirizzo IP, ad esempio 192.168.1.20</string>
     <string name="backup_smb_path_hint">Una cartella nella condivisione. Lascia vuoto per usare la radice della condivisione. L\'app crea la cartella se non esiste.</string>
-    <string name="backup_smb_share_hint">Solo il nome della condivisione. Per \nasbackups, digita backups.</string>
+    <string name="backup_smb_share_hint">Solo il nome della condivisione. Per \\\\nas\\backups, digita backups.</string>
     <string name="backup_smb_share_label">Condivisione</string>
     <string name="backup_sync_contents_title">Cosa viene sincronizzato</string>
     <plurals name="backup_sync_done_changes">
@@ -1728,7 +1728,7 @@
     <string name="clipboard_key_row_subtitle">Una riga di tasti lungo la parte inferiore del pannello degli appunti</string>
     <string name="clipboard_key_row_title">Tasti ABC, spazio e invio</string>
     <string name="clipboard_limits_group">Limiti</string>
-    <string name="clipboard_line_spacing_info">Al 100% le righe di una clip sono vicine quanto il carattere consente. Aumentalo per distanziarle. Il valore predefinito è 130%.</string>
+    <string name="clipboard_line_spacing_info" formatted="false">Al 100% le righe di una clip sono vicine quanto il carattere consente. Aumentalo per distanziarle. Il valore predefinito è 130%.</string>
     <string name="clipboard_line_spacing_subtitle">Lo spazio tra le righe del testo di una clip</string>
     <string name="clipboard_line_spacing_title">Interlinea</string>
     <string name="clipboard_line_spacing_value">%1$d%%</string>
@@ -1802,8 +1802,8 @@
     <string name="clipboard_search_notes_info">Con questa impostazione attivata, la ricerca negli appunti cerca anche all\'interno delle tue note e elenca i paragrafi corrispondenti sopra i clip trovati. Tocca un passaggio per digitarlo, oppure tieni premuto per aprire la sua nota. L\'interruttore delle espressioni regolari e il filtro dei tag funzionano anche sulle note: una nota con il tag Citazioni viene visualizzata sotto il tag Citazioni come un clip con lo stesso tag. I filtri Collegamenti, Immagini, File, Aggiunti, Non aggiunti e Duplicati escludono le note. Le note bloccate non vengono mai cercate. Questa impostazione e attiva per impostazione predefinita.</string>
     <string name="clipboard_search_notes_subtitle">Mostra i passaggi delle note che corrispondono alla ricerca, sopra gli elementi copiati</string>
     <string name="clipboard_search_notes_title">Cerca anche nelle note</string>
-    <string name="clipboard_search_regex_info">Con questa impostazione attiva, ciò che digiti nella ricerca degli appunti è un\'espressione regolare anziché testo normale. ^https trova clip che iniziano con un indirizzo web, \d{6} trova sei cifre di fila e fattura|ricevuta trova una delle due parole. Le maiuscole non contano mai. Un pattern non ancora completato, come una parentesi aperta, viene cercato come testo normale finché non viene completato, in modo che l\'elenco non diventi vuoto mentre digiti. Questa impostazione è disattivata per impostazione predefinita.</string>
-    <string name="clipboard_search_regex_subtitle">Leggi la ricerca come un modello, come ^https o \d{6}</string>
+    <string name="clipboard_search_regex_info">Con questa impostazione attiva, ciò che digiti nella ricerca degli appunti è un\'espressione regolare anziché testo normale. ^https trova clip che iniziano con un indirizzo web, \\d{6} trova sei cifre di fila e fattura|ricevuta trova una delle due parole. Le maiuscole non contano mai. Un pattern non ancora completato, come una parentesi aperta, viene cercato come testo normale finché non viene completato, in modo che l\'elenco non diventi vuoto mentre digiti. Questa impostazione è disattivata per impostazione predefinita.</string>
+    <string name="clipboard_search_regex_subtitle">Leggi la ricerca come un modello, come ^https o \\d{6}</string>
     <string name="clipboard_search_regex_title">Espressioni regolari</string>
     <string name="clipboard_search_subtitle">Mostra una barra di ricerca nella parte superiore del pannello degli appunti. Filtra la cronologia mentre scrivi</string>
     <string name="clipboard_search_title">Barra di ricerca</string>
@@ -2065,7 +2065,7 @@
     <string name="community_publish_updates_hint">L\'id di un %1$s che hai pubblicato in precedenza, per inviarne una nuova versione</string>
     <string name="community_publish_updates_label">Sostituisce quella precedente (opzionale)</string>
     <string name="copy_rules_add_action">Aggiungi una regola</string>
-    <string name="copy_rules_add_body">Il pattern è un\'espressione regolare e le maiuscole/minuscole non contano. https?://(www\.)? rimuove la parte iniziale di ogni indirizzo web. La sostituzione può nominare un gruppo del pattern, come $1.</string>
+    <string name="copy_rules_add_body">Il pattern è un\'espressione regolare e le maiuscole/minuscole non contano. https?://(www\\.)? rimuove la parte iniziale di ogni indirizzo web. La sostituzione può nominare un gruppo del pattern, come $1.</string>
     <string name="copy_rules_add_title">Aggiungi una regola</string>
     <string name="copy_rules_bad_pattern">Questo pattern non è ancora un\'espressione regolare</string>
     <string name="copy_rules_delete_desc">Elimina la regola %1$s</string>
@@ -2394,9 +2394,9 @@
         <item quantity="other">Importare %1$d snippet dalla tabella?</item>
     </plurals>
     <string name="expander_deleted_snackbar">Eliminato %1$s</string>
-    <string name="expander_escape_backslash_label">Backslash \</string>
+    <string name="expander_escape_backslash_label">Backslash \\</string>
     <string name="expander_escape_backtick_label">Apice inverso `</string>
-    <string name="expander_escape_info">Uno snippet impostato per espandersi immediatamente sostituisce il suo trigger non appena digiti l\'ultima lettera. Digita questo carattere appena prima del trigger e il trigger rimarrà come testo. Il carattere stesso viene rimosso. L\'impostazione predefinita è una barra rovesciata, quindi \btw diventa btw. Scegli Disattivato se usi questo carattere davanti alle parole.</string>
+    <string name="expander_escape_info">Uno snippet impostato per espandersi immediatamente sostituisce il suo trigger non appena digiti l\'ultima lettera. Digita questo carattere appena prima del trigger e il trigger rimarrà come testo. Il carattere stesso viene rimosso. L\'impostazione predefinita è una barra rovesciata, quindi \\btw diventa btw. Scegli Disattivato se usi questo carattere davanti alle parole.</string>
     <string name="expander_escape_off_label">Disattivato</string>
     <string name="expander_escape_subtitle">Digitalo davanti a un trigger che si espande immediatamente per mantenere il trigger come testo</string>
     <string name="expander_escape_title">Carattere di escape</string>
@@ -2971,7 +2971,6 @@
     <string name="fonts_tool_floating_desc">Stacca la tastiera in un pannello che puoi spostare</string>
     <string name="fonts_tool_floating_title">Tastiera mobile</string>
     <string name="fonts_tool_gallery_desc">Le tue foto e i tuoi video all\'interno della tastiera: album, selezioni, un visualizzatore e un editor, e un invio che fornisce all\'app solo una copia</string>
-    <string name="fonts_tool_gif_desc">Cerca GIF (Klipy, GIPHY) e inviale dalla tastiera</string>
     <string name="fonts_tool_grammar_desc">Controlla il testo che scrivi per problemi grammaticali. Harper lo fa offline</string>
     <string name="fonts_tool_grammar_title">Controllo grammaticale</string>
     <string name="fonts_tool_handwriting_desc">Scrivi le parole a mano con un dito o con una S Pen. Il tuo dispositivo eseguirà il riconoscimento</string>
@@ -4022,7 +4021,6 @@
         <item quantity="one">L\'app ha importato %1$s con %2$d adesivo.</item>
         <item quantity="other">L\'app ha importato %1$s con %2$d adesivi.</item>
     </plurals>
-    <string name="import_stickers_empty_subtitle">Aggiungi adesivi dalle tue foto, oppure tieni premuto un adesivo Klipy o GIPHY nella tastiera</string>
     <string name="import_stickers_empty_title">Nessun adesivo in questo pacchetto</string>
     <string name="import_stickers_move_selected">Sposta gli adesivi selezionati in un altro pacchetto</string>
     <plurals name="import_stickers_move_title">
@@ -4525,7 +4523,7 @@
     <string name="keypress_top_row_holds_none_desc">Nessuna cifra, quindi i tasti si aprono con i loro accenti</string>
     <string name="keypress_top_row_holds_subtitle">Cosa digitano i tasti da q a p se tenuti premuti</string>
     <string name="keypress_top_row_holds_symbols">Simboli</string>
-    <string name="keypress_top_row_holds_symbols_desc">! @ # $ % ^ &amp; * ( ) al posto delle cifre</string>
+    <string name="keypress_top_row_holds_symbols_desc" formatted="false">! @ # $ % ^ &amp; * ( ) al posto delle cifre</string>
     <string name="keypress_top_row_holds_title">Pressione prolungata riga superiore</string>
     <string name="keypress_value_dp">%1$d dp</string>
     <string name="keypress_value_ms">%1$d ms</string>
@@ -4696,7 +4694,7 @@
     <string name="langemoji_emoji_insert_replace_desc">Digita compleanno, premi 🎂, e solo 🎂 rimane</string>
     <string name="langemoji_emoji_insert_replace_label">Sostituisci parola</string>
     <string name="langemoji_emoji_kaomoji_info">Questo aggiunge una scheda Kaomoji e una scheda Emoticon alla fine delle schede del pannello emoji. I Kaomoji sono volti in stile giapponese, come (╯°□°）╯︵ ┻━┻. Le emoticon sono quelle ASCII occidentali, come :-D e &lt;3. Entrambe le schede li raggruppano per umore. Se ne premi uno, la tastiera lo digita come testo semplice. Non viene salvato nella cronologia delle emoji.</string>
-    <string name="langemoji_emoji_kaomoji_subtitle">Due schede extra: ¯\_(ツ)_/¯ e :-)</string>
+    <string name="langemoji_emoji_kaomoji_subtitle">Due schede extra: ¯\\_(ツ)_/¯ e :-)</string>
     <string name="langemoji_emoji_kaomoji_title">Kaomoji ed emoticon</string>
     <string name="langemoji_emoji_keywords_subtitle">Scarica o importa parole chiave per cercare emoji in un\'altra lingua</string>
     <string name="langemoji_emoji_keywords_title">Parole chiave emoji</string>
@@ -5647,7 +5645,7 @@
     <string name="layout_editor_action_switch_ime_title">Passa a una tastiera specifica</string>
     <string name="layout_editor_action_switch_layout_detail">Passa al layout successivo che hai attivato</string>
     <string name="layout_editor_action_switch_layout_title">Cambia layout</string>
-    <string name="layout_editor_action_symbols_detail">Passa tra le pagine ?123 e =\&lt;</string>
+    <string name="layout_editor_action_symbols_detail">Passa tra le pagine ?123 e =\\&lt;</string>
     <string name="layout_editor_action_symbols_title">Pagina dei simboli</string>
     <string name="layout_editor_action_tab_detail">Invia una pressione reale del tasto Tab</string>
     <string name="layout_editor_action_tab_title">Tab</string>
@@ -5722,7 +5720,6 @@
     <string name="layout_editor_composer_inherit_desc">La lingua sopra decide il metodo</string>
     <string name="layout_editor_composer_jyutping">Jyutping (粵拼)</string>
     <string name="layout_editor_composer_jyutping_desc">Digita i suoni del cantonese in lettere latine</string>
-    <string name="layout_editor_composer_khipro">Khipro (ক্ষিপ্র)</string>
     <string name="layout_editor_composer_khipro_dark">Khipro Dark</string>
     <string name="layout_editor_composer_khipro_dark_desc">Khipro, ma le lettere si uniscono solo quando premi / dopo di esse</string>
     <string name="layout_editor_composer_khipro_desc">Digita il bengalese in lettere minuscole, usando f e / come modificatori</string>
@@ -6140,7 +6137,6 @@
     <string name="layout_editor_width_increase_desc">Rendi il tasto più largo</string>
     <string name="layout_editor_width_percent_label">Quota della riga</string>
     <string name="layout_editor_your_layouts_title">I tuoi layout</string>
-    <string name="layout_extend_edge_keys_info">Alcune righe sono più corte della tastiera, ad esempio la riga dalla A alla L di QWERTY. Hanno spazio vuoto alle estremità sinistra e destra. Con questa impostazione attiva, un tocco in quello spazio digita il tasto all\'estremità della riga, quindi un tocco a sinistra della A digita A. I tasti non cambiano dimensione o posizione. Solo l\'area che puoi toccare diventa più grande. Questa impostazione è attiva per impostazione predefinita.</string>
     <string name="layout_extend_edge_keys_subtitle">Un tocco nello spazio vuoto alla fine di una riga corta digita il tasto più vicino</string>
     <string name="layout_extend_edge_keys_title">Estendi i tasti laterali negli spazi vuoti</string>
     <string name="layout_floating_handle_bottom_label">Sotto i tasti</string>
@@ -6230,10 +6226,10 @@
     <string name="layout_number_row_in_symbols_subtitle">Mantieni la riga dei numeri anche nel livello dei simboli ?123</string>
     <string name="layout_number_row_in_symbols_title">Riga numerica nei simboli</string>
     <string name="layout_number_row_info">La tastiera aggiunge una riga di cifre da 1 a 0 sopra i tasti delle lettere, così non dovrai premere a lungo per una cifra. Le cifre sulla pressione prolungata della riga superiore delle lettere non sono disponibili quando questa opzione è attiva. La tastiera diventa più alta di una riga.</string>
-    <string name="layout_number_row_on_keypad_info">Un campo numerico, telefonico, di data o ora ottiene un tastierino che inizia già con le cifre, quindi la riga numerica contiene invece simboli: + * # , ; ( ) - / . su un campo telefonico, e + - * / = ( ) % : . sugli altri. Questa è l\'impostazione predefinita. Disattivala per digitare sul tastierino nudo, una riga più corto. La riga delle cifre sopra le lettere non viene influenzata.</string>
+    <string name="layout_number_row_on_keypad_info" formatted="false">Un campo numerico, telefonico, di data o ora ottiene un tastierino che inizia già con le cifre, quindi la riga numerica contiene invece simboli: + * # , ; ( ) - / . su un campo telefonico, e + - * / = ( ) % : . sugli altri. Questa è l\'impostazione predefinita. Disattivala per digitare sul tastierino nudo, una riga più corto. La riga delle cifre sopra le lettere non viene influenzata.</string>
     <string name="layout_number_row_on_keypad_subtitle">Mantieni la riga sopra il tastierino nei campi numerici e telefonici</string>
     <string name="layout_number_row_on_keypad_title">Riga dei simboli sui tastierini numerici</string>
-    <string name="layout_number_row_shift_symbols_info">Mentre tieni premuto Maiusc sul layout delle lettere, la riga numerica mostra la riga completa del livello dei simboli (= \ &lt; &gt; [ ] { } | ~) invece delle cifre. Raggiungi quei simboli con un solo Maiusc, senza passare al livello dei simboli. Sul secondo livello dei simboli, la riga numerica mostra già più simboli di freccia e confronto.</string>
+    <string name="layout_number_row_shift_symbols_info">Mentre tieni premuto Maiusc sul layout delle lettere, la riga numerica mostra la riga completa del livello dei simboli (= \\ &lt; &gt; [ ] { } | ~) invece delle cifre. Raggiungi quei simboli con un solo Maiusc, senza passare al livello dei simboli. Sul secondo livello dei simboli, la riga numerica mostra già più simboli di freccia e confronto.</string>
     <string name="layout_number_row_shift_symbols_subtitle">Tieni premuto Maiusc per cambiare la riga dei numeri in simboli</string>
     <string name="layout_number_row_shift_symbols_title">Simboli con Maiusc</string>
     <string name="layout_number_row_subtitle">Mostra una riga di cifre sopra le lettere</string>
@@ -6456,7 +6452,7 @@
     <string name="lookup_settings_recordings_title">Pronunce registrate</string>
     <string name="lookup_settings_selection_subtitle">Mostra la ricerca nel menu di altre app per il testo selezionato</string>
     <string name="lookup_settings_selection_title">Cerca nel menu di selezione</string>
-    <string name="lookup_settings_site_custom_hint">Il suo indirizzo con %s dove va la parola, ad esempio https://example.com/search?q=%s. Mostrato nel menu Apri con dal suo nome.</string>
+    <string name="lookup_settings_site_custom_hint" formatted="false">Il suo indirizzo con %s dove va la parola, ad esempio https://example.com/search?q=%s. Mostrato nel menu Apri con dal suo nome.</string>
     <string name="lookup_settings_site_custom_title">Il tuo sito web</string>
     <string name="lookup_settings_site_subtitle">Offri %1$s nel menu Apri in del Dizionario</string>
     <string name="lookup_settings_style_title">Scheda per una parola selezionata</string>
@@ -9091,7 +9087,6 @@
     <string name="search_kw_translate_models">modello traduzione offline download elimina archiviazione ml kit google</string>
     <string name="search_kw_translate_nllb">download modello traduzione offline elimina archiviazione nllb meta facebook ctranslate2 200 lingue swahili amarico yoruba non commerciale</string>
     <string name="search_kw_translate_only_downloaded">nascondi filtro menu selezione modello offline elenco lingue breve</string>
-    <string name="search_kw_translate_server">openai compatibile selfhosted ospitato locale llm ai modello ollama llama studio vllm localai chat completamenti</string>
     <string name="search_kw_typing">controllo ortografico, completamento automatico, testo predittivo, glide, digitazione a scorrimento, gesti, contatti, annulla</string>
     <string name="search_kw_typing_auto_capitalize">maiuscole automatiche autocapitalizzazione</string>
     <string name="search_kw_typing_auto_close_brackets">chiusura automatica coppie parentesi graffe corrispondenza parentesi completamento</string>
@@ -9686,7 +9681,6 @@
     <string name="speech_voices_missing_languages">Nessuna voce offline per %1$s. Verrà utilizzata la voce predefinita del telefono.</string>
     <string name="speech_voices_not_in_build">Questa build non dispone di ONNX Runtime, quindi le voci offline non sono disponibili. Verrà utilizzata la voce predefinita del telefono.</string>
     <string name="speech_voices_offline_build_info">Questa build offline non può scaricare le voci. La lettura usa invece la voce di sintesi vocale del telefono.</string>
-    <string name="spell_checker_name">Tastiera WM (Harper)</string>
     <string name="spell_module_title">Controllo ortografico Hunspell</string>
     <string name="st_sign_in_no_client">Questa build non supporta l\'accesso a SmartThings; incolla invece un token di accesso personale.</string>
     <string name="st_sign_in_subtitle">Il tuo browser apre l\'accesso Samsung. SmartThings fornisce alla tastiera una chiave che si rinnova da sola per circa un mese di inutilizzo.</string>
@@ -13210,7 +13204,7 @@
     <string name="typing_flick_popup_info">Mentre tieni premuto un tasto che ha direzioni flick, un popup sopra il tasto mostra il carattere centrale e tutti i suoi caratteri flick in una griglia 3×3. Quello verso cui si sta muovendo il dito è illuminato, così puoi controllare prima di sollevare il dito. Disattiva questa opzione se i tasti mostrano già i loro suggerimenti flick e non vuoi un popup che copra i tasti circostanti. Attivo per impostazione predefinita.</string>
     <string name="typing_flick_popup_subtitle">Tenere premuto un tasto flick mostra i suoi caratteri in una croce, con quello sotto il dito illuminato</string>
     <string name="typing_flick_popup_title">Popup flick</string>
-    <string name="typing_flick_reach_info">Con la digitazione a scorrimento attiva, uno swipe che inizia su una lettera con caratteri flick rimane un flick finché non percorre questa distanza dal punto in cui è atterrato il dito, misurata rispetto alla diagonale del tasto. Oltre tale distanza, lo swipe diventa una parola scorrevole. Uno swipe che cambia direzione o che raggiunge un\'altra lettera in una direzione in cui non punta alcun carattere flick, diventa una parola prima. Riduci la portata se gli scorrimenti lunghi da quei tasti iniziano in ritardo; aumentala se un flick lungo si trasforma in una parola. Il valore predefinito è 141%.</string>
+    <string name="typing_flick_reach_info" formatted="false">Con la digitazione a scorrimento attiva, uno swipe che inizia su una lettera con caratteri flick rimane un flick finché non percorre questa distanza dal punto in cui è atterrato il dito, misurata rispetto alla diagonale del tasto. Oltre tale distanza, lo swipe diventa una parola scorrevole. Uno swipe che cambia direzione o che raggiunge un\'altra lettera in una direzione in cui non punta alcun carattere flick, diventa una parola prima. Riduci la portata se gli scorrimenti lunghi da quei tasti iniziano in ritardo; aumentala se un flick lungo si trasforma in una parola. Il valore predefinito è 141%.</string>
     <string name="typing_flick_reach_subtitle">Quanto lontano può arrivare uno swipe da un tasto flick ed essere ancora considerato un flick, prima che la digitazione glide prenda il sopravvento</string>
     <string name="typing_flick_reach_title">Portata del flick</string>
     <string name="typing_forward_delete_swipe_subtitle">Scorri verso destra sul tasto di eliminazione in avanti per cancellare il testo successivo</string>
@@ -13562,7 +13556,7 @@
     <string name="typing_key_swipe_preset_punctuation_desc">Sul tasto punto: una virgola a sinistra, un punto interrogativo in alto, un punto esclamativo a destra</string>
     <string name="typing_key_swipe_preset_subtitle">Numeri, simboli o scorciatoie di modifica in un colpo solo</string>
     <string name="typing_key_swipe_preset_symbols">Simboli</string>
-    <string name="typing_key_swipe_preset_symbols_desc">! @ # $ % ^ &amp; * ( ) in alto e a sinistra sulla riga superiore</string>
+    <string name="typing_key_swipe_preset_symbols_desc" formatted="false">! @ # $ % ^ &amp; * ( ) in alto e a sinistra sulla riga superiore</string>
     <string name="typing_key_swipe_preset_title">Aggiungi una preimpostazione</string>
     <string name="typing_key_swipe_row_title">Tasto %1$s</string>
     <string name="typing_key_swipes_info">Inserisci un carattere o un\'azione in una delle otto direzioni attorno a un tasto; un breve scorrimento in quella direzione fuori dal tasto lo digiterà o lo eseguirà. Gli scorrimenti appartengono al tasto, non a un layout, quindi l\'1 che metti in alto a destra di Q sarà presente su QWERTY, AZERTY e ogni altro layout con una Q. Laddove un layout ha già uno scorrimento in quella direzione, rimane quello del layout stesso. Ogni tasto disegna i suoi scorrimenti in piccolo sulla sua superficie e la digitazione a scorrimento funziona ancora: uno scorrimento che gira o prosegue su un\'altra lettera compone una parola. Un tasto con scorrimenti rinuncia allo scorrimento verso il basso per il suo suggerimento e allo scorrimento per selezionare. Solo la pagina delle lettere li riceve.</string>
@@ -13640,12 +13634,12 @@
     <string name="typing_letter_swipe_select_key_label">Scorri su un tasto</string>
     <string name="typing_letter_swipe_type_words_desc">Uno scorrimento sui tasti compone una parola</string>
     <string name="typing_letter_swipe_type_words_label">Digita parole</string>
-    <string name="typing_lm_strength_info">Mentre digiti una parola, il modello di contesto legge la frase fino a quel momento e mette in evidenza i candidati adatti, così \"di\" lascia il posto a \"comprare\" dopo \"voglio\". Questo imposta quanto può far salire o scendere una parola. Il valore predefinito è 100%, misurato su migliaia di frasi digitate. Valori più bassi danno più fiducia ai tasti e ai dizionari, mentre 0% esclude il modello dalla classificazione pur continuando a prevedere la parola successiva. Valori più alti consentono al modello di ignorare più spesso ciò che i tasti hanno digitato, il che può aiutare in caso di battitura imprecisa ma può anche selezionare una parola che non intendevi scrivere.</string>
+    <string name="typing_lm_strength_info" formatted="false">Mentre digiti una parola, il modello di contesto legge la frase fino a quel momento e mette in evidenza i candidati adatti, così \"di\" lascia il posto a \"comprare\" dopo \"voglio\". Questo imposta quanto può far salire o scendere una parola. Il valore predefinito è 100%, misurato su migliaia di frasi digitate. Valori più bassi danno più fiducia ai tasti e ai dizionari, mentre 0% esclude il modello dalla classificazione pur continuando a prevedere la parola successiva. Valori più alti consentono al modello di ignorare più spesso ciò che i tasti hanno digitato, il che può aiutare in caso di battitura imprecisa ma può anche selezionare una parola che non intendevi scrivere.</string>
     <string name="typing_lm_strength_subtitle">Quanto il modello di contesto sposta le parole offerte per ciò che digiti</string>
     <string name="typing_lm_strength_title">Intensità del modello linguistico</string>
     <string name="typing_magnifier_follows_subtitle">Mantieni la lente d\'ingrandimento sopra il cursore. Se disattivata, rimane sopra la tastiera</string>
     <string name="typing_magnifier_follows_title">Segui il testo</string>
-    <string name="typing_mistype_tolerance_info">Ogni tocco viene letto in base a dove è atterrato, non solo in base al tasto colpito, quindi un tocco vicino al bordo di un tasto può ancora essere letto come il tasto accanto. Questo imposta quanto è generosa tale lettura. Sopra il 100%, un tocco ben all\'interno di un tasto vicino è ancora un probabile errore, il che si adatta a una digitazione veloce o frenetica e a dita grandi. Sotto il 100%, il tasto colpito è più affidabile, il che si adatta a una digitazione attenta. Cambia le parole che la striscia offre e ciò che l\'autocorrezione sceglie. Il valore predefinito è 100%.</string>
+    <string name="typing_mistype_tolerance_info" formatted="false">Ogni tocco viene letto in base a dove è atterrato, non solo in base al tasto colpito, quindi un tocco vicino al bordo di un tasto può ancora essere letto come il tasto accanto. Questo imposta quanto è generosa tale lettura. Sopra il 100%, un tocco ben all\'interno di un tasto vicino è ancora un probabile errore, il che si adatta a una digitazione veloce o frenetica e a dita grandi. Sotto il 100%, il tasto colpito è più affidabile, il che si adatta a una digitazione attenta. Cambia le parole che la striscia offre e ciò che l\'autocorrezione sceglie. Il valore predefinito è 100%.</string>
     <string name="typing_mistype_tolerance_subtitle">Quanto lontano in un tasto adiacente può cadere un tocco ed essere comunque considerato un errore</string>
     <string name="typing_mistype_tolerance_title">Tolleranza agli errori di battitura</string>
     <string name="typing_modifier_drag_info">Trascina da Maiusc su una lettera e solleva, e digiterà la maiuscola. Da Ctrl, Alt o Meta su un tasto, invia quella scorciatoia, come Ctrl+C. Disattiva questa opzione se questi trascinamenti interferiscono con i tuoi gesti. Toccare Maiusc, toccarlo due volte per il blocco maiuscole e tenerlo premuto per digitare le maiuscole con un altro dito continuano a funzionare.</string>

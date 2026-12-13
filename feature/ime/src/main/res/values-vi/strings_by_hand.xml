@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Translations a person wrote or checked. tools/i18n/pull-play-translations.py
+     never writes these keys into strings.xml beside this file, so a Play pull
+     keeps them. A key here must not also be in that strings.xml: a resource
+     declared twice fails the build. -->
+<resources>
+    <string name="ime_gif_need_key_body">Công cụ GIF cần khóa API từ KLIPY hoặc GIPHY. Cả hai khóa đều miễn phí. Hãy thêm khóa trong phần cài đặt cho công cụ này.</string>
+    <string name="ime_sticker_need_key_body">Công cụ nhãn dán cần khóa API từ KLIPY hoặc GIPHY. Cả hai khóa đều miễn phí. Hãy thêm khóa trong phần cài đặt cho công cụ này.</string>
+    <string name="ime_sticker_no_packs_empty">Chưa có gói nhãn dán nào. Hãy tạo một gói trong phần cài đặt. Bạn cũng có thể nhấn và giữ một nhãn dán từ KLIPY hoặc GIPHY để lưu nó tại đây.</string>
+</resources>

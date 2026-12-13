@@ -219,7 +219,7 @@
     <string name="core_content_snippet_text_skipped_line">已跳过第 %1$d 行的片段，该行包含错误</string>
     <string name="core_content_snippet_text_unknown_link">\@link 命名为 %1$s，且此处没有任何片段具有该触发器</string>
     <string name="core_content_snippet_text_unknown_picture">\@picture 命名了 %1$s，但没有任何代码片段使用它。请在代码片段自己的编辑器中添加图片</string>
-    <string name="core_content_snippet_text_unknown_setting">键盘不识别设置 %1$s。要以 @ 开头编写代码段文本，请改写为 \@</string>
+    <string name="core_content_snippet_text_unknown_setting">键盘不识别设置 %1$s。要以 @ 开头编写代码段文本，请改写为 \\@</string>
     <string name="core_content_snippet_var_app_info">您正在输入的应用名称</string>
     <string name="core_content_snippet_var_battery_info">电池电量，例如 85%</string>
     <string name="core_content_snippet_var_clip_info">最新的剪贴板条目</string>

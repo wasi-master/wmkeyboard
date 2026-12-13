@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Translations a person wrote or checked. tools/i18n/pull-play-translations.py
+     never writes these keys into strings.xml beside this file, so a Play pull
+     keeps them. A key here must not also be in that strings.xml: a resource
+     declared twice fails the build. -->
+<resources>
+    <string name="core_content_snippet_text_bad_header">Empieza con === pero no es una línea de activación === completa. Para empezar una línea de texto con ===, escribe \\=== en su lugar</string>
+</resources>

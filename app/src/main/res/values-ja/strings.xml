@@ -1000,7 +1000,7 @@
     <string name="backup_blacklist_language_label">ブロック対象の言語</string>
     <string name="backup_blacklist_language_word_subtitle">%1$sのみ</string>
     <string name="backup_blacklist_no_matches">\"%1$s\" に一致するブロックされた単語はありません。</string>
-    <string name="backup_blacklist_pattern_backreference_error">\1 などの後方参照は許可されていません。</string>
+    <string name="backup_blacklist_pattern_backreference_error">\\1 などの後方参照は許可されていません。</string>
     <string name="backup_blacklist_pattern_body">大文字と小文字を区別せず、パターンに一致するすべての単語を最初から最後まで非表示にします。/lo+l/ は lol や loooool を非表示にしますが、lolly は非表示にしません。</string>
     <string name="backup_blacklist_pattern_empty_error">スラッシュの間にパターンを入力してください。</string>
     <string name="backup_blacklist_pattern_everything_error">このパターンですべての単語が非表示になります。</string>
@@ -1520,7 +1520,7 @@
     <string name="backup_smb_encrypt_title">接続を暗号化する</string>
     <string name="backup_smb_host_hint">名前またはIPアドレス（例: 192.168.1.20）</string>
     <string name="backup_smb_path_hint">共有内のフォルダーです。空のままにすると共有のルートが使用されます。存在しない場合、アプリがフォルダーを作成します。</string>
-    <string name="backup_smb_share_hint">共有名のみ入力してください。\nasbackupsの場合は、backupsと入力します。</string>
+    <string name="backup_smb_share_hint">共有名のみ入力してください。\\\\nas\\backupsの場合は、backupsと入力します。</string>
     <string name="backup_smb_share_label">共有</string>
     <string name="backup_sync_contents_title">同期されるもの</string>
     <plurals name="backup_sync_done_changes">
@@ -1727,7 +1727,7 @@
     <string name="clipboard_key_row_subtitle">クリップボードパネルの下部に沿ったキーの列</string>
     <string name="clipboard_key_row_title">ABC、スペース、Enterキー</string>
     <string name="clipboard_limits_group">制限</string>
-    <string name="clipboard_line_spacing_info">100%に設定すると、クリップの行間はフォントが許容する最小の間隔になります。数値を上げると行間が広がります。デフォルトは130%です。</string>
+    <string name="clipboard_line_spacing_info" formatted="false">100%に設定すると、クリップの行間はフォントが許容する最小の間隔になります。数値を上げると行間が広がります。デフォルトは130%です。</string>
     <string name="clipboard_line_spacing_subtitle">クリップのテキストの行間</string>
     <string name="clipboard_line_spacing_title">行間</string>
     <string name="clipboard_line_spacing_value">%1$d%%</string>
@@ -1801,8 +1801,8 @@
     <string name="clipboard_search_notes_info">この設定をオンにすると、クリップボード検索はノート内も検索し、見つかったクリップの上に一致する段落をリスト表示します。パッセージをタップして入力するか、長押ししてノートを開きます。正規表現スイッチとタグフィルターもノートに対して機能します。「引用」タグの付いたノートは、クリップと同様に「引用」タグの下に表示されます。「リンク」、「画像」、「ファイル」、「ピン留め済み」、「ピン留め解除済み」、「重複」フィルターはノートを除外します。ロックされたノートは検索されません。この設定はデフォルトでオンになっています。</string>
     <string name="clipboard_search_notes_subtitle">クリップの上に、メモ内で検索に一致するパッセージのリストを表示します</string>
     <string name="clipboard_search_notes_title">メモも検索する</string>
-    <string name="clipboard_search_regex_info">この設定をオンにすると、クリップボード検索に入力した内容はプレーンテキストではなく正規表現として扱われます。^https はウェブアドレスで始まるクリップを検索し、\d{6} は連続する6桁の数字を検索し、invoice|receipt はどちらかの単語を検索します。大文字と小文字は区別されません。開き括弧のように未完成のパターンは、完成するまでプレーンテキストとして検索されるため、入力中にリストが空白になることはありません。この設定はデフォルトでオフになっています。</string>
-    <string name="clipboard_search_regex_subtitle">^https や \d{6} のようなパターンとして検索を読み取ります</string>
+    <string name="clipboard_search_regex_info">この設定をオンにすると、クリップボード検索に入力した内容はプレーンテキストではなく正規表現として扱われます。^https はウェブアドレスで始まるクリップを検索し、\\d{6} は連続する6桁の数字を検索し、invoice|receipt はどちらかの単語を検索します。大文字と小文字は区別されません。開き括弧のように未完成のパターンは、完成するまでプレーンテキストとして検索されるため、入力中にリストが空白になることはありません。この設定はデフォルトでオフになっています。</string>
+    <string name="clipboard_search_regex_subtitle">^https や \\d{6} のようなパターンとして検索を読み取ります</string>
     <string name="clipboard_search_regex_title">正規表現</string>
     <string name="clipboard_search_subtitle">クリップボードパネルの上部に検索バーを表示します。入力に合わせて履歴をフィルタリングします</string>
     <string name="clipboard_search_title">検索バー</string>
@@ -2064,7 +2064,7 @@
     <string name="community_publish_updates_hint">以前に公開した %1$s のIDを入力すると、新しいバージョンを送信できます</string>
     <string name="community_publish_updates_label">以前のものを置き換えます (オプション)</string>
     <string name="copy_rules_add_action">ルールを追加</string>
-    <string name="copy_rules_add_body">パターンは正規表現で、大文字と小文字は区別されません。https?://(www\.)? はすべてのウェブアドレスの先頭を取り除きます。置換には $1 のようにパターンのグループを指定できます。</string>
+    <string name="copy_rules_add_body">パターンは正規表現で、大文字と小文字は区別されません。https?://(www\\.)? はすべてのウェブアドレスの先頭を取り除きます。置換には $1 のようにパターンのグループを指定できます。</string>
     <string name="copy_rules_add_title">ルールを追加</string>
     <string name="copy_rules_bad_pattern">このパターンはまだ正規表現ではありません。</string>
     <string name="copy_rules_delete_desc">ルール %1$s を削除</string>
@@ -2393,9 +2393,9 @@
         <item quantity="other">テーブルから %1$d 個の定型文をインポートしますか？</item>
     </plurals>
     <string name="expander_deleted_snackbar">%1$s を削除しました</string>
-    <string name="expander_escape_backslash_label">バックスラッシュ \</string>
+    <string name="expander_escape_backslash_label">バックスラッシュ \\</string>
     <string name="expander_escape_backtick_label">バッククォート `</string>
-    <string name="expander_escape_info">即座に展開するように設定されたスニペットは、最後の文字を入力するとすぐにトリガーを置き換えます。トリガーの直前にこの文字を入力すると、トリガーはテキストとして残ります。文字自体は削除されます。デフォルトはバックスラッシュなので、\btwと入力するとbtwになります。単語の先頭でこの文字を使用する場合は「オフ」を選択してください。</string>
+    <string name="expander_escape_info">即座に展開するように設定されたスニペットは、最後の文字を入力するとすぐにトリガーを置き換えます。トリガーの直前にこの文字を入力すると、トリガーはテキストとして残ります。文字自体は削除されます。デフォルトはバックスラッシュなので、\\btwと入力するとbtwになります。単語の先頭でこの文字を使用する場合は「オフ」を選択してください。</string>
     <string name="expander_escape_off_label">オフ</string>
     <string name="expander_escape_subtitle">即座に展開されるトリガーの前にこれを入力すると、トリガーをテキストとして保持できます</string>
     <string name="expander_escape_title">エスケープ文字</string>
@@ -2970,7 +2970,6 @@
     <string name="fonts_tool_floating_desc">キーボードを移動可能なパネルとして分離します</string>
     <string name="fonts_tool_floating_title">フローティングキーボード</string>
     <string name="fonts_tool_gallery_desc">キーボード内で写真や動画を管理：アルバム、選択、ビューアー、編集機能に加え、アプリにはコピーのみを送信します</string>
-    <string name="fonts_tool_gif_desc">GIF（Klipy、GIPHY）を検索し、キーボードから送信します</string>
     <string name="fonts_tool_grammar_desc">入力したテキストの文法上の問題をチェックします。Harperはオフラインで動作します。</string>
     <string name="fonts_tool_grammar_title">文法チェック</string>
     <string name="fonts_tool_handwriting_desc">指やSペンで手書き入力します。デバイスが文字を認識します</string>
@@ -4021,7 +4020,6 @@
         <item quantity="one">%1$s をインポートしました（ステッカー %2$d 個）。</item>
         <item quantity="other">%1$s をインポートしました（ステッカー %2$d 個）。</item>
     </plurals>
-    <string name="import_stickers_empty_subtitle">写真からステッカーを追加するか、キーボード上のKlipyまたはGIPHYステッカーを長押ししてください</string>
     <string name="import_stickers_empty_title">このパックにはステッカーがありません</string>
     <string name="import_stickers_move_selected">選択したステッカーを別のパックへ移動</string>
     <plurals name="import_stickers_move_title">
@@ -4528,7 +4526,7 @@
     <string name="keypress_top_row_holds_none_desc">数字なし。キーを長押しするとアクセント記号が表示されます</string>
     <string name="keypress_top_row_holds_subtitle">qからpのキーを長押ししたときに入力される文字</string>
     <string name="keypress_top_row_holds_symbols">記号</string>
-    <string name="keypress_top_row_holds_symbols_desc">数字の代わりに ! @ # $ % ^ &amp; * ( ) を配置</string>
+    <string name="keypress_top_row_holds_symbols_desc" formatted="false">数字の代わりに ! @ # $ % ^ &amp; * ( ) を配置</string>
     <string name="keypress_top_row_holds_title">上段キーの長押し</string>
     <string name="keypress_value_dp">%1$d dp</string>
     <string name="keypress_value_ms">%1$d ミリ秒</string>
@@ -4699,7 +4697,7 @@
     <string name="langemoji_emoji_insert_replace_desc">「誕生日」と入力して 🎂 を押すと、🎂 だけが残ります</string>
     <string name="langemoji_emoji_insert_replace_label">単語を置換</string>
     <string name="langemoji_emoji_kaomoji_info">絵文字パネルのタブの最後に顔文字タブとエモーティコンタブを追加します。顔文字は(╯°□°）╯︵ ┻━┻のような日本スタイルの顔文字です。エモーティコンは:-Dや&lt;3のような西洋のASCII文字です。どちらのタブも気分ごとに分類されています。押すとキーボードがプレーンテキストとして入力します。絵文字履歴には保存されません。</string>
-    <string name="langemoji_emoji_kaomoji_subtitle">2つの追加タブ：¯\_(ツ)_/¯ と :-)</string>
+    <string name="langemoji_emoji_kaomoji_subtitle">2つの追加タブ：¯\\_(ツ)_/¯ と :-)</string>
     <string name="langemoji_emoji_kaomoji_title">顔文字と絵文字</string>
     <string name="langemoji_emoji_keywords_subtitle">キーワードをダウンロードまたはインポートして、他の言語で絵文字を検索できるようにします</string>
     <string name="langemoji_emoji_keywords_title">絵文字キーワード</string>
@@ -5649,7 +5647,7 @@
     <string name="layout_editor_action_switch_ime_title">特定のキーボードに切り替える</string>
     <string name="layout_editor_action_switch_layout_detail">有効にした次のレイアウトに切り替えます</string>
     <string name="layout_editor_action_switch_layout_title">レイアウトを切り替え</string>
-    <string name="layout_editor_action_symbols_detail">\?123 ページと =\&lt; ページの間で切り替わります</string>
+    <string name="layout_editor_action_symbols_detail">\?123 ページと =\\&lt; ページの間で切り替わります</string>
     <string name="layout_editor_action_symbols_title">記号ページ</string>
     <string name="layout_editor_action_tab_detail">実際のTabキー入力を送信します</string>
     <string name="layout_editor_action_tab_title">タブ</string>
@@ -5724,7 +5722,6 @@
     <string name="layout_editor_composer_inherit_desc">上の言語がメソッドを決定します</string>
     <string name="layout_editor_composer_jyutping">粤拼 (Jyutping)</string>
     <string name="layout_editor_composer_jyutping_desc">広東語の音をローマ字で入力</string>
-    <string name="layout_editor_composer_khipro">Khipro (ক্ষিপ্র)</string>
     <string name="layout_editor_composer_khipro_dark">Khipro ダーク</string>
     <string name="layout_editor_composer_khipro_dark_desc">Khiproですが、文字の後に / を押したときのみ文字が結合されます</string>
     <string name="layout_editor_composer_khipro_desc">小文字のアルファベットでバングラ語を入力します（fキーと/キーを修飾子として使用）</string>
@@ -6142,7 +6139,6 @@
     <string name="layout_editor_width_increase_desc">キーの幅を広げる</string>
     <string name="layout_editor_width_percent_label">行の割合</string>
     <string name="layout_editor_your_layouts_title">自分のレイアウト</string>
-    <string name="layout_extend_edge_keys_info">QWERTY配列のAからLの行のように、キーボードより短い行があります。これらの行の左右の端には空白スペースがあります。この設定をオンにすると、そのスペースをタップしたときに端のキーが入力されます（例：Aの左側をタップするとAが入力される）。キーのサイズや位置は変わりません。タップ可能な領域のみが広がります。この設定はデフォルトでオンになっています。</string>
     <string name="layout_extend_edge_keys_subtitle">短い行の端にある空白スペースをタップすると、最も近いキーが入力されます</string>
     <string name="layout_extend_edge_keys_title">端のキーを隙間まで拡張する</string>
     <string name="layout_floating_handle_bottom_label">キーの下</string>
@@ -6232,10 +6228,10 @@
     <string name="layout_number_row_in_symbols_subtitle">\?123記号レイヤーでも数字行を表示する</string>
     <string name="layout_number_row_in_symbols_title">記号レイアウトの数字行</string>
     <string name="layout_number_row_info">キーボードの文字キーの上に1から0までの数字の列を追加します。これにより、長押しで数字を入力する必要がなくなります。この設定がオンの間、一番上の文字キーの長押しによる数字入力は利用できません。キーボードの高さが1列分高くなります。</string>
-    <string name="layout_number_row_on_keypad_info">数字、電話番号、日付、または時刻のフィールドにはテンキーが表示されます。テンキーにはすでに数字が配置されているため、数字行には記号（電話番号フィールドでは + * # , ; ( ) - / . 、その他では + - * / = ( ) % : .）が割り当てられます。これがデフォルトです。オフにすると、1行短いテンキーで入力できます。文字の上の数字行には影響しません。</string>
+    <string name="layout_number_row_on_keypad_info" formatted="false">数字、電話番号、日付、または時刻のフィールドにはテンキーが表示されます。テンキーにはすでに数字が配置されているため、数字行には記号（電話番号フィールドでは + * # , ; ( ) - / . 、その他では + - * / = ( ) % : .）が割り当てられます。これがデフォルトです。オフにすると、1行短いテンキーで入力できます。文字の上の数字行には影響しません。</string>
     <string name="layout_number_row_on_keypad_subtitle">数字および電話番号フィールドで、キーパッドの上の行を維持する</string>
     <string name="layout_number_row_on_keypad_title">テンキーの記号行</string>
-    <string name="layout_number_row_shift_symbols_info">文字レイアウトでShiftキーを押している間、数字の行には数字の代わりに記号レイヤーの記号行 (= \ &lt; &gt; [ ] { } | ~) が表示されます。Shiftキーを1回押すだけでこれらの記号にアクセスでき、記号レイヤーに切り替える必要はありません。2番目の記号レイヤーでは、数字の行にさらに多くの矢印記号や比較記号が表示されます。</string>
+    <string name="layout_number_row_shift_symbols_info">文字レイアウトでShiftキーを押している間、数字の行には数字の代わりに記号レイヤーの記号行 (= \\ &lt; &gt; [ ] { } | ~) が表示されます。Shiftキーを1回押すだけでこれらの記号にアクセスでき、記号レイヤーに切り替える必要はありません。2番目の記号レイヤーでは、数字の行にさらに多くの矢印記号や比較記号が表示されます。</string>
     <string name="layout_number_row_shift_symbols_subtitle">Shiftキーを長押しして数字行を記号に切り替える</string>
     <string name="layout_number_row_shift_symbols_title">Shiftで記号を入力</string>
     <string name="layout_number_row_subtitle">文字の上に数字の列を表示する</string>
@@ -6458,7 +6454,7 @@
     <string name="lookup_settings_recordings_title">録音された発音</string>
     <string name="lookup_settings_selection_subtitle">選択したテキストに対して他のアプリのメニューで検索を表示</string>
     <string name="lookup_settings_selection_title">選択メニューで検索</string>
-    <string name="lookup_settings_site_custom_hint">https://example.com/search?q=%s のように、単語が入る場所を %s で指定したアドレス。名前とともに「開く」メニューに表示されます。</string>
+    <string name="lookup_settings_site_custom_hint" formatted="false">https://example.com/search?q=%s のように、単語が入る場所を %s で指定したアドレス。名前とともに「開く」メニューに表示されます。</string>
     <string name="lookup_settings_site_custom_title">独自のウェブサイト</string>
     <string name="lookup_settings_site_subtitle">辞書の「開く」メニューに %1$s を提供します</string>
     <string name="lookup_settings_style_title">タップした単語のカード</string>
@@ -9091,7 +9087,6 @@
     <string name="search_kw_translate_models">オフライン翻訳モデル ダウンロード 削除 ストレージ ML Kit Google</string>
     <string name="search_kw_translate_nllb">オフライン翻訳モデル ダウンロード 削除 ストレージ nllb meta facebook ctranslate2 200言語 スワヒリ語 アムハラ語 ヨルバ語 非商用</string>
     <string name="search_kw_translate_only_downloaded">オフラインモデル選択メニューのフィルターを非表示にする</string>
-    <string name="search_kw_translate_server">openai 互換 セルフホスト ホスト型 ローカル llm ai モデル ollama llama studio vllm localai チャット補完</string>
     <string name="search_kw_typing">スペルチェック, 自動補完, 予測入力, グライド入力, スワイプ入力, ジェスチャー, 連絡先, 取り消し</string>
     <string name="search_kw_typing_auto_capitalize">自動大文字 自動キャピタライズ</string>
     <string name="search_kw_typing_auto_close_brackets">自動閉じ括弧 ペア 括弧 補完</string>
@@ -9686,7 +9681,6 @@
     <string name="speech_voices_missing_languages">%1$sのオフライン音声データがありません。端末の標準音声で読み上げます。</string>
     <string name="speech_voices_not_in_build">このビルドにはONNX Runtimeが含まれていないため、オフライン音声は利用できません。端末自身の音声読み上げ機能が使用されます。</string>
     <string name="speech_voices_offline_build_info">このオフラインビルドでは音声をダウンロードできません。代わりに電話のテキスト読み上げ音声が使用されます。</string>
-    <string name="spell_checker_name">WM Keyboard (Harper)</string>
     <string name="spell_module_title">Hunspellスペルチェッカー</string>
     <string name="st_sign_in_no_client">このビルドにはSmartThingsのサインイン機能がありません。代わりに個人アクセストークンを貼り付けてください。</string>
     <string name="st_sign_in_subtitle">ブラウザでSamsungのログイン画面が開きます。SmartThingsは、約1ヶ月間使用されないと自動的に更新されるキーをキーボードに渡します。</string>
@@ -13211,7 +13205,7 @@
     <string name="typing_flick_popup_info">フリック方向があるキーを長押しすると、キーの上にポップアップが表示され、中央の文字とすべてのフリック文字が3×3のグリッドで表示されます。指を向けている方向が強調表示されるため、指を離す前に確認できます。キーにフリックのガイドがすでに表示されており、周囲のキーを覆うポップアップを表示したくない場合は、これをオフにしてください。デフォルトでオンです。</string>
     <string name="typing_flick_popup_subtitle">フリックキーを長押しすると十字に文字が表示され、指の下にある文字が点灯します</string>
     <string name="typing_flick_popup_title">フリックポップアップ</string>
-    <string name="typing_flick_reach_info">フリック入力が有効な場合、フリック文字が割り当てられたキーから始まるスワイプは、指が着地した場所からキーの対角線を基準とした一定の距離に達するまでフリックとして扱われます。それを超えると、スワイプはグライド入力（なぞり入力）として認識されます。方向転換したり、フリック文字が割り当てられていない方向に別のキーに到達したりした場合は、より早く単語として認識されます。特定のキーからの長いグライド入力が遅れて認識される場合はこの値を下げ、長いフリックが単語に変換されてしまう場合はこの値を上げてください。デフォルトは141%です。</string>
+    <string name="typing_flick_reach_info" formatted="false">フリック入力が有効な場合、フリック文字が割り当てられたキーから始まるスワイプは、指が着地した場所からキーの対角線を基準とした一定の距離に達するまでフリックとして扱われます。それを超えると、スワイプはグライド入力（なぞり入力）として認識されます。方向転換したり、フリック文字が割り当てられていない方向に別のキーに到達したりした場合は、より早く単語として認識されます。特定のキーからの長いグライド入力が遅れて認識される場合はこの値を下げ、長いフリックが単語に変換されてしまう場合はこの値を上げてください。デフォルトは141%です。</string>
     <string name="typing_flick_reach_subtitle">フリックキーからのスワイプが、グライド入力として認識される前に、どこまでフリックとして判定されるかの距離</string>
     <string name="typing_flick_reach_title">フリックの範囲</string>
     <string name="typing_forward_delete_swipe_subtitle">前方削除キーを右にスワイプして、前方のテキストを消去します</string>
@@ -13564,7 +13558,7 @@
     <string name="typing_key_swipe_preset_punctuation_desc">ピリオドキー: 左にカンマ、上にクエスチョンマーク、右にエクスクラメーションマーク</string>
     <string name="typing_key_swipe_preset_subtitle">数字、記号、編集ショートカットを一度に操作</string>
     <string name="typing_key_swipe_preset_symbols">記号</string>
-    <string name="typing_key_swipe_preset_symbols_desc">最上段を左上にスワイプで ! @ # $ % ^ &amp; * ( )</string>
+    <string name="typing_key_swipe_preset_symbols_desc" formatted="false">最上段を左上にスワイプで ! @ # $ % ^ &amp; * ( )</string>
     <string name="typing_key_swipe_preset_title">プリセットを追加</string>
     <string name="typing_key_swipe_row_title">%1$sキー</string>
     <string name="typing_key_swipes_info">キーの周囲8方向に文字やアクションを配置し、キーからその方向へ短くスワイプすることで、入力や実行ができます。スワイプはレイアウトではなくキーに紐付いているため、Qの右上と右に配置した「1」は、QWERTY、AZERTYなどQを含むすべてのレイアウトで利用可能です。レイアウトですでにその方向にスワイプが設定されている場合、そのレイアウト独自のスワイプが優先されます。各キーにはスワイプが小さく表示され、グライド入力も可能です。方向転換したり、次の文字へ続けたりするスワイプで単語を入力できます。スワイプが設定されたキーでは、ヒント表示やスライド選択のための下方向へのスワイプは無効になります。文字入力ページでのみ利用可能です。</string>
@@ -13642,12 +13636,12 @@
     <string name="typing_letter_swipe_select_key_label">キーまでスライド</string>
     <string name="typing_letter_swipe_type_words_desc">キーをスワイプして1単語を入力</string>
     <string name="typing_letter_swipe_type_words_label">単語を入力</string>
-    <string name="typing_lm_strength_info">単語の入力中、コンテキストモデルがこれまでの文章を読み取り、それに合う候補を提案します（「want to」の後では、「by」が「buy」に変わるなど）。これは、単語の優先順位を上げたり下げたりする度合いを設定するものです。100% がデフォルトであり、数千の入力された文章に基づいて測定されています。値を低くすると、キーボードと辞書の信頼度が高くなり、0% では、次の単語の予測は行いつつ、モデルによるランキングへの介入をなくします。値を高くすると、キーの入力内容よりもモデルの予測が優先される頻度が高くなり、タイポの修正に役立つ一方で、意図しない単語が選ばれる可能性もあります。</string>
+    <string name="typing_lm_strength_info" formatted="false">単語の入力中、コンテキストモデルがこれまでの文章を読み取り、それに合う候補を提案します（「want to」の後では、「by」が「buy」に変わるなど）。これは、単語の優先順位を上げたり下げたりする度合いを設定するものです。100% がデフォルトであり、数千の入力された文章に基づいて測定されています。値を低くすると、キーボードと辞書の信頼度が高くなり、0% では、次の単語の予測は行いつつ、モデルによるランキングへの介入をなくします。値を高くすると、キーの入力内容よりもモデルの予測が優先される頻度が高くなり、タイポの修正に役立つ一方で、意図しない単語が選ばれる可能性もあります。</string>
     <string name="typing_lm_strength_subtitle">コンテキストモデルが、入力内容に対して提示される単語にどの程度影響を与えるか</string>
     <string name="typing_lm_strength_title">言語モデルの強度</string>
     <string name="typing_magnifier_follows_subtitle">拡大鏡をカーソルの上に表示します。オフにすると、キーボードの上に留まります</string>
     <string name="typing_magnifier_follows_title">テキストに追従する</string>
-    <string name="typing_mistype_tolerance_info">タップ位置は、押したキーだけでなく、その周囲のキーとの関係でも判定されるため、キーの端をタップしても隣のキーとして認識されることがあります。この設定で、その判定の許容範囲を調整します。100%より大きくすると、隣接するキーの内側をタップしても誤入力とみなされやすくなり、素早い入力や大きな指での入力に適しています。100%より小さくすると、実際に押したキーがより重視され、慎重な入力に適しています。この設定は、候補バーに表示される単語や自動修正の選択に影響します。デフォルトは100%です。</string>
+    <string name="typing_mistype_tolerance_info" formatted="false">タップ位置は、押したキーだけでなく、その周囲のキーとの関係でも判定されるため、キーの端をタップしても隣のキーとして認識されることがあります。この設定で、その判定の許容範囲を調整します。100%より大きくすると、隣接するキーの内側をタップしても誤入力とみなされやすくなり、素早い入力や大きな指での入力に適しています。100%より小さくすると、実際に押したキーがより重視され、慎重な入力に適しています。この設定は、候補バーに表示される単語や自動修正の選択に影響します。デフォルトは100%です。</string>
     <string name="typing_mistype_tolerance_subtitle">隣接するキーをタップした際、どの程度までなら誤入力として許容するか</string>
     <string name="typing_mistype_tolerance_title">打ち間違いの許容範囲</string>
     <string name="typing_modifier_drag_info">Shiftキーから文字キーまでドラッグして離すと、大文字が入力されます。Ctrl、Alt、またはMetaキーからキーまでドラッグすると、Ctrl+Cなどのショートカットが送信されます。これらのドラッグ操作が独自のジェスチャーの邪魔になる場合は、これをオフにしてください。Shiftキーのタップ、ダブルタップによるCaps Lock、長押ししながら別の指で大文字を入力する操作は引き続き機能します。</string>

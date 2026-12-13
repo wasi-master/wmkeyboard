@@ -1002,7 +1002,7 @@
     <string name="backup_blacklist_language_label">Blockera i</string>
     <string name="backup_blacklist_language_word_subtitle">Endast på %1$s</string>
     <string name="backup_blacklist_no_matches">Inga blockerade ord matchar \"%1$s\".</string>
-    <string name="backup_blacklist_pattern_backreference_error">Tillbakareferenser som \1 är inte tillåtna.</string>
+    <string name="backup_blacklist_pattern_backreference_error">Tillbakareferenser som \\1 är inte tillåtna.</string>
     <string name="backup_blacklist_pattern_body">Döljer alla ord som mönstret matchar från början till slut, oavsett skiftläge. /lo+l/ döljer lol och loooool men inte lolly.</string>
     <string name="backup_blacklist_pattern_empty_error">Skriv ett mönster mellan snedstrecken.</string>
     <string name="backup_blacklist_pattern_everything_error">Det här mönstret skulle dölja varje ord.</string>
@@ -1522,7 +1522,7 @@
     <string name="backup_smb_encrypt_title">Kryptera anslutningen</string>
     <string name="backup_smb_host_hint">Ett namn eller en IP-adress, till exempel 192.168.1.20</string>
     <string name="backup_smb_path_hint">En mapp i delningen. Lämna detta tomt för att använda roten av delningen. Appen skapar mappen om den inte finns.</string>
-    <string name="backup_smb_share_hint">Endast namnet på resursen. För \nasbackups, skriv backups.</string>
+    <string name="backup_smb_share_hint">Endast namnet på resursen. För \\\\nas\\backups, skriv backups.</string>
     <string name="backup_smb_share_label">Resurs</string>
     <string name="backup_sync_contents_title">Vad som synkroniseras</string>
     <plurals name="backup_sync_done_changes">
@@ -1729,7 +1729,7 @@
     <string name="clipboard_key_row_subtitle">En rad tangenter längs nederkanten av urklippspanelen</string>
     <string name="clipboard_key_row_title">ABC-, mellanslags- och returtangenter</string>
     <string name="clipboard_limits_group">Gränser</string>
-    <string name="clipboard_line_spacing_info">Vid 100 % sitter raderna i ett klipp så tätt som teckensnittet tillåter. Höj värdet för att sprida ut dem. Standardvärdet är 130 %.</string>
+    <string name="clipboard_line_spacing_info" formatted="false">Vid 100 % sitter raderna i ett klipp så tätt som teckensnittet tillåter. Höj värdet för att sprida ut dem. Standardvärdet är 130 %.</string>
     <string name="clipboard_line_spacing_subtitle">Avståndet mellan raderna i en urklippstext</string>
     <string name="clipboard_line_spacing_title">Radavstånd</string>
     <string name="clipboard_line_spacing_value">%1$d%%</string>
@@ -1803,8 +1803,8 @@
     <string name="clipboard_search_notes_info">Med den här inställningen aktiverad söker urklippssökningen även igenom dina anteckningar och listar de stycken som matchar ovanför de klipp den hittar. Tryck på ett stycke för att skriva det, eller tryck och håll kvar för att öppna dess anteckning. Reguljära uttryck och taggfiltret fungerar även på anteckningar: en anteckning taggad med Citat visas under Citat-taggen precis som ett klipp med den. Filtren Länkar, Bilder, Filer, Nålade, Ej nålade och Duplikat exkluderar anteckningar. Låsta anteckningar söks aldrig igenom. Denna inställning är aktiverad som standard.</string>
     <string name="clipboard_search_notes_subtitle">Lista avsnitt från dina anteckningar som matchar sökningen, ovanför klippen</string>
     <string name="clipboard_search_notes_title">Sök i anteckningar också</string>
-    <string name="clipboard_search_regex_info">Med denna inställning aktiverad är det du skriver i urklippssökningen ett reguljärt uttryck istället för vanlig text. ^https hittar urklipp som börjar med en webbadress, \d{6} hittar sex siffror i rad, och invoice|receipt hittar något av orden. Skiftläge spelar ingen roll. Ett mönster som inte är färdigt ännu, som en öppen parentes, söker som vanlig text tills det är det, så att listan inte blir tom medan du skriver. Denna inställning är avstängd som standard.</string>
-    <string name="clipboard_search_regex_subtitle">Läs sökningen som ett mönster, till exempel ^https eller \d{6}</string>
+    <string name="clipboard_search_regex_info">Med denna inställning aktiverad är det du skriver i urklippssökningen ett reguljärt uttryck istället för vanlig text. ^https hittar urklipp som börjar med en webbadress, \\d{6} hittar sex siffror i rad, och invoice|receipt hittar något av orden. Skiftläge spelar ingen roll. Ett mönster som inte är färdigt ännu, som en öppen parentes, söker som vanlig text tills det är det, så att listan inte blir tom medan du skriver. Denna inställning är avstängd som standard.</string>
+    <string name="clipboard_search_regex_subtitle">Läs sökningen som ett mönster, till exempel ^https eller \\d{6}</string>
     <string name="clipboard_search_regex_title">Reguljära uttryck</string>
     <string name="clipboard_search_subtitle">Visa ett sökfält högst upp i urklippspanelen. Det filtrerar historiken medan du skriver</string>
     <string name="clipboard_search_title">Sökfält</string>
@@ -2066,7 +2066,7 @@
     <string name="community_publish_updates_hint">ID för en %1$s du publicerat tidigare, för att skicka en ny version av den</string>
     <string name="community_publish_updates_label">Ersätter din tidigare (valfritt)</string>
     <string name="copy_rules_add_action">Lägg till en regel</string>
-    <string name="copy_rules_add_body">Mönstret är ett reguljärt uttryck, och skiftlägeskänslighet spelar ingen roll. https?://(www\.)? tar bort början på varje webbadress. Ersättningen kan namnge en grupp i mönstret, som $1.</string>
+    <string name="copy_rules_add_body">Mönstret är ett reguljärt uttryck, och skiftlägeskänslighet spelar ingen roll. https?://(www\\.)? tar bort början på varje webbadress. Ersättningen kan namnge en grupp i mönstret, som $1.</string>
     <string name="copy_rules_add_title">Lägg till en regel</string>
     <string name="copy_rules_bad_pattern">Detta mönster är ännu inte ett reguljärt uttryck</string>
     <string name="copy_rules_delete_desc">Ta bort regeln %1$s</string>
@@ -2396,9 +2396,9 @@
         <item quantity="other">Importera %1$d textfragment från tabellen?</item>
     </plurals>
     <string name="expander_deleted_snackbar">Tog bort %1$s</string>
-    <string name="expander_escape_backslash_label">Omvänt snedstreck \</string>
+    <string name="expander_escape_backslash_label">Omvänt snedstreck \\</string>
     <string name="expander_escape_backtick_label">Backtick `</string>
-    <string name="expander_escape_info">Ett textutvidgnings-snippet ersätter sin trigger så fort du skriver den sista bokstaven. Skriv detta tecken precis före triggern så förblir triggern som text. Själva tecknet tas bort. Standard är ett omvänt snedstreck, så \btw ger btw. Välj Av om du använder detta tecken framför ord.</string>
+    <string name="expander_escape_info">Ett textutvidgnings-snippet ersätter sin trigger så fort du skriver den sista bokstaven. Skriv detta tecken precis före triggern så förblir triggern som text. Själva tecknet tas bort. Standard är ett omvänt snedstreck, så \\btw ger btw. Välj Av om du använder detta tecken framför ord.</string>
     <string name="expander_escape_off_label">Av</string>
     <string name="expander_escape_subtitle">Skriv det framför en utlösare som expanderar omedelbart för att behålla utlösaren som text</string>
     <string name="expander_escape_title">Escape-tecken</string>
@@ -2973,7 +2973,6 @@
     <string name="fonts_tool_floating_desc">Lösgör tangentbordet till en panel som du kan flytta</string>
     <string name="fonts_tool_floating_title">Flytande tangentbord</string>
     <string name="fonts_tool_gallery_desc">Dina foton och videor i tangentbordet: album, val, en visningsvy, ett redigeringsverktyg och en funktion för att skicka en kopia till appen</string>
-    <string name="fonts_tool_gif_desc">Sök efter GIF-filer (Klipy, GIPHY) och skicka dem från tangentbordet</string>
     <string name="fonts_tool_grammar_desc">Kontrollera texten du skriver för grammatikproblem. Harper gör detta offline</string>
     <string name="fonts_tool_grammar_title">Grammatikkontroll</string>
     <string name="fonts_tool_handwriting_desc">Skriv ord för hand med ett finger eller en S Pen. Din enhet sköter igenkänningen</string>
@@ -4025,7 +4024,6 @@
         <item quantity="one">Appen importerade %1$s med %2$d klistermärke.</item>
         <item quantity="other">Appen importerade %1$s med %2$d klistermärken.</item>
     </plurals>
-    <string name="import_stickers_empty_subtitle">Lägg till klistermärken från dina foton, eller tryck och håll ned ett Klipy- eller GIPHY-klistermärke på tangentbordet</string>
     <string name="import_stickers_empty_title">Inga klistermärken i detta paket</string>
     <string name="import_stickers_move_selected">Flytta de valda klistermärkena till ett annat paket</string>
     <plurals name="import_stickers_move_title">
@@ -4536,7 +4534,7 @@
     <string name="keypress_top_row_holds_none_desc">Inga siffror, så tangenterna öppnas med sina accenter</string>
     <string name="keypress_top_row_holds_subtitle">Vad ett långtryck på q till p skriver</string>
     <string name="keypress_top_row_holds_symbols">Symboler</string>
-    <string name="keypress_top_row_holds_symbols_desc">! @ # $ % ^ &amp; * ( ) istället för siffrorna</string>
+    <string name="keypress_top_row_holds_symbols_desc" formatted="false">! @ # $ % ^ &amp; * ( ) istället för siffrorna</string>
     <string name="keypress_top_row_holds_title">Tryck och håll på översta raden</string>
     <string name="keypress_value_dp">%1$d dp</string>
     <string name="keypress_value_ms">%1$d ms</string>
@@ -4707,7 +4705,7 @@
     <string name="langemoji_emoji_insert_replace_desc">Skriv födelsedag, tryck på 🎂, och endast 🎂 stannar kvar</string>
     <string name="langemoji_emoji_insert_replace_label">Ersätt ord</string>
     <string name="langemoji_emoji_kaomoji_info">Detta lägger till en Kaomoji-flik och en Emoticon-flik i slutet av flikarna i emojipanelen. Kaomoji är ansikten i japansk stil, såsom (╯°□°）╯︵ ┻━┻. Emoticons är de västerländska ASCII-varianterna, såsom :-D och &lt;3. Båda flikarna grupperar dem efter humör. Om du trycker på en, skriver tangentbordet det som vanlig text. Det hamnar inte i din emojihistorik.</string>
-    <string name="langemoji_emoji_kaomoji_subtitle">Två extra flikar: ¯\_(ツ)_/¯ och :-)</string>
+    <string name="langemoji_emoji_kaomoji_subtitle">Två extra flikar: ¯\\_(ツ)_/¯ och :-)</string>
     <string name="langemoji_emoji_kaomoji_title">Kaomoji och uttryckssymboler</string>
     <string name="langemoji_emoji_keywords_subtitle">Ladda ner eller importera nyckelord för att söka efter emoji på ett annat språk</string>
     <string name="langemoji_emoji_keywords_title">Emoji-nyckelord</string>
@@ -5657,7 +5655,7 @@
     <string name="layout_editor_action_switch_ime_title">Växla till ett specifikt tangentbord</string>
     <string name="layout_editor_action_switch_layout_detail">Ändrar till nästa layout som du har aktiverat</string>
     <string name="layout_editor_action_switch_layout_title">Byt layout</string>
-    <string name="layout_editor_action_symbols_detail">Växlar mellan sidorna ?123 och =\&lt;</string>
+    <string name="layout_editor_action_symbols_detail">Växlar mellan sidorna ?123 och =\\&lt;</string>
     <string name="layout_editor_action_symbols_title">Symboler-sida</string>
     <string name="layout_editor_action_tab_detail">Skickar en riktig Tab-tangenttryckning</string>
     <string name="layout_editor_action_tab_title">Tab</string>
@@ -5732,7 +5730,6 @@
     <string name="layout_editor_composer_inherit_desc">Språket ovan avgör metoden</string>
     <string name="layout_editor_composer_jyutping">Jyutping (粵拼)</string>
     <string name="layout_editor_composer_jyutping_desc">Skriv kantonesiska ljud med latinska bokstäver</string>
-    <string name="layout_editor_composer_khipro">Khipro (ক্ষিপ্র)</string>
     <string name="layout_editor_composer_khipro_dark">Khipro Mörk</string>
     <string name="layout_editor_composer_khipro_dark_desc">Khipro, men bokstäver kopplas bara ihop när du trycker på / efter dem</string>
     <string name="layout_editor_composer_khipro_desc">Skriv bengali med små bokstäver, med f och / som modifierare</string>
@@ -6150,7 +6147,6 @@
     <string name="layout_editor_width_increase_desc">Gör tangenten bredare</string>
     <string name="layout_editor_width_percent_label">Andel av raden</string>
     <string name="layout_editor_your_layouts_title">Dina layouter</string>
-    <string name="layout_extend_edge_keys_info">Vissa rader är kortare än tangentbordet, till exempel A till L-raden på QWERTY. De har tomt utrymme i vänster och höger ände. Med denna inställning aktiverad skriver ett tryck i det utrymmet tangenten i den änden av raden, så ett tryck till vänster om A skriver A. Tangenterna ändrar inte storlek eller position. Endast området du kan trycka på blir större. Denna inställning är aktiverad som standard.</string>
     <string name="layout_extend_edge_keys_subtitle">Ett tryck i det tomma utrymmet i slutet av en kort rad skriver den närmaste tangenten</string>
     <string name="layout_extend_edge_keys_title">Utöka kanttangenter till mellanrummen</string>
     <string name="layout_floating_handle_bottom_label">Under tangenterna</string>
@@ -6240,10 +6236,10 @@
     <string name="layout_number_row_in_symbols_subtitle">Behåll sifferraden även på lagret för ?123-symboler</string>
     <string name="layout_number_row_in_symbols_title">Sifferrad i symboler</string>
     <string name="layout_number_row_info">Tangentbordet lägger till en sifferrad från 1 till 0 ovanför bokstavstangenterna, så att du inte behöver trycka och hålla för att skriva en siffra. Siffrorna som nås genom att trycka och hålla på den översta bokstavsraden är inte tillgängliga när detta är aktiverat. Tangentbordet blir en rad högre.</string>
-    <string name="layout_number_row_on_keypad_info">Ett fält för nummer, telefon, datum eller tid får en knappsats som redan börjar med siffror, så sifferraden innehåller symboler istället: + * # , ; ( ) - / . på ett telefonfält, och + - * / = ( ) % : . på de andra. Detta är standard. Stäng av det för att skriva på den nakna knappsatsen, en rad kortare. Sifferraden ovanför bokstäverna påverkas inte.</string>
+    <string name="layout_number_row_on_keypad_info" formatted="false">Ett fält för nummer, telefon, datum eller tid får en knappsats som redan börjar med siffror, så sifferraden innehåller symboler istället: + * # , ; ( ) - / . på ett telefonfält, och + - * / = ( ) % : . på de andra. Detta är standard. Stäng av det för att skriva på den nakna knappsatsen, en rad kortare. Sifferraden ovanför bokstäverna påverkas inte.</string>
     <string name="layout_number_row_on_keypad_subtitle">Behåll raden ovanför knappsatsen i nummer- och telefonfält</string>
     <string name="layout_number_row_on_keypad_title">Symbolrad på siffertangentbord</string>
-    <string name="layout_number_row_shift_symbols_info">Medan du håller skift på bokstavslayouten visar sifferraden symbolraden (= \ &lt; &gt; [ ] { } | ~) istället för siffrorna. Du når dessa symboler med ett skift, och du byter inte till symbollagret. På det andra symbollagret visar sifferraden redan fler pil- och jämförelsesymboler.</string>
+    <string name="layout_number_row_shift_symbols_info">Medan du håller skift på bokstavslayouten visar sifferraden symbolraden (= \\ &lt; &gt; [ ] { } | ~) istället för siffrorna. Du når dessa symboler med ett skift, och du byter inte till symbollagret. På det andra symbollagret visar sifferraden redan fler pil- och jämförelsesymboler.</string>
     <string name="layout_number_row_shift_symbols_subtitle">Tryck och håll ned skift för att ändra sifferraden till symboler</string>
     <string name="layout_number_row_shift_symbols_title">Symboler vid skift</string>
     <string name="layout_number_row_subtitle">Visa en rad med siffror ovanför bokstäverna</string>
@@ -6466,7 +6462,7 @@
     <string name="lookup_settings_recordings_title">Inspelade uttal</string>
     <string name="lookup_settings_selection_subtitle">Visa uppslag i andra appars meny för markerad text</string>
     <string name="lookup_settings_selection_title">Sök i markeringsmenyn</string>
-    <string name="lookup_settings_site_custom_hint">Dess adress med %s där ordet placeras, som https://example.com/search?q=%s. Visas i menyn Öppna i med sitt namn.</string>
+    <string name="lookup_settings_site_custom_hint" formatted="false">Dess adress med %s där ordet placeras, som https://example.com/search?q=%s. Visas i menyn Öppna i med sitt namn.</string>
     <string name="lookup_settings_site_custom_title">Din egen webbplats</string>
     <string name="lookup_settings_site_subtitle">Erbjud %1$s på Ordbokens meny Öppna i</string>
     <string name="lookup_settings_style_title">Kort för ett tryckt ord</string>
@@ -9101,7 +9097,6 @@
     <string name="search_kw_translate_models">offline översättningsmodell ladda ner ta bort lagring ml kit google</string>
     <string name="search_kw_translate_nllb">nedladdning av offlinetransleringsmodell radera lagring nllb meta facebook ctranslate2 200 språk swahili amhariska yoruba icke-kommersiell</string>
     <string name="search_kw_translate_only_downloaded">dölj filter för offline-modellväljare menyspråklista kort</string>
-    <string name="search_kw_translate_server">openai kompatibel självhostad hostad lokal llm ai modell ollama llama studio vllm localai chattkompletteringar</string>
     <string name="search_kw_typing">stavningskontroll, autokomplettering, förutseende text, glidskrift, svepskrift, gester, kontakter, ångra</string>
     <string name="search_kw_typing_auto_capitalize">autokapitalisering autostor bokstav</string>
     <string name="search_kw_typing_auto_close_brackets">autostäng par parenteser klammerparenteser parentesmatchning komplett stängning</string>
@@ -9699,7 +9694,6 @@
     <string name="speech_voices_missing_languages">Ingen offline-röst för %1$s. Telefonens egen röst läser upp dem.</string>
     <string name="speech_voices_not_in_build">Denna version saknar ONNX Runtime, så offline-röster är inte tillgängliga. Telefonens egna röst läser upp.</string>
     <string name="speech_voices_offline_build_info">Den här offlinetjänsten kan inte ladda ner röster. Utskrift till tal använder telefonens text-till-tal-röst i stället.</string>
-    <string name="spell_checker_name">WM-tangentbord (Harper)</string>
     <string name="spell_module_title">Hunspell stavningskontroll</string>
     <string name="st_sign_in_no_client">Denna version har ingen SmartThings-inloggning; klistra in en personlig åtkomsttoken istället.</string>
     <string name="st_sign_in_subtitle">Din webbläsare öppnar Samsungs inloggning. SmartThings ger tangentbordet en nyckel som förnyas automatiskt i ungefär en månad vid inaktivitet.</string>
@@ -13227,7 +13221,7 @@
     <string name="typing_flick_popup_info">Medan du håller en tangent som har svepriktningar visar en popup över tangenten mitttecknet och alla dess sveptecken i ett 3×3-rutnät. Det tecken som ditt finger rör sig mot är upplyst, så att du kan kontrollera innan du lyfter. Stäng av detta om tangenterna redan visar sina sveparmar och du inte vill att en popup ska täcka tangenterna runt dem. På som standard.</string>
     <string name="typing_flick_popup_subtitle">Att hålla in en sveptangent visar dess tecken i ett kors, med det under ditt finger upplyst</string>
     <string name="typing_flick_popup_title">Flick-popup</string>
-    <string name="typing_flick_reach_info">Med svepskrivning aktiverat förblir ett svep som börjar på en bokstav med flick-tecken ett flick-tecken tills det färdas så här långt från där fingret landade, mätt mot tangentens diagonal. Efter det blir svepet ett svept ord. Ett svep som svänger, eller som når en annan bokstav i en riktning där inget flick-tecken pekar, blir ett ord tidigare. Sänk räckvidden om långa svep från dessa tangenter startar sent; höj den om ett långt flick-tecken förvandlas till ett ord. Standardvärdet är 141%.</string>
+    <string name="typing_flick_reach_info" formatted="false">Med svepskrivning aktiverat förblir ett svep som börjar på en bokstav med flick-tecken ett flick-tecken tills det färdas så här långt från där fingret landade, mätt mot tangentens diagonal. Efter det blir svepet ett svept ord. Ett svep som svänger, eller som når en annan bokstav i en riktning där inget flick-tecken pekar, blir ett ord tidigare. Sänk räckvidden om långa svep från dessa tangenter startar sent; höj den om ett långt flick-tecken förvandlas till ett ord. Standardvärdet är 141%.</string>
     <string name="typing_flick_reach_subtitle">Hur långt ett svep från en flick-tangent kan gå och fortfarande räknas som en flick, innan glidskrivning tar över</string>
     <string name="typing_flick_reach_title">Svepräckvidd</string>
     <string name="typing_forward_delete_swipe_info">Tryck på tangenten för framåt-borttagning och svep åt höger. Varje steg i svepet tar bort ett ord till, eller ett tecken till, framför markören. Det är backstegssvepet riktat åt andra hållet, och det följer samma tre inställningar ovan: vad ett steg tar bort, om du ser det först, och hur långt du drar för ett steg. Tangenten för framåt-borttagning finns inte på standardtangentbordet. Lägg till den på en rad, eller på en tangent du trycker och håller ned, i layoutredigeraren.</string>
@@ -13585,7 +13579,7 @@
     <string name="typing_key_swipe_preset_punctuation_desc">På punkt-tangenten: ett kommatecken till vänster, ett frågetecken uppåt, ett utropstecken till höger</string>
     <string name="typing_key_swipe_preset_subtitle">Siffror, symboler eller redigeringsgenvägar på en gång</string>
     <string name="typing_key_swipe_preset_symbols">Symboler</string>
-    <string name="typing_key_swipe_preset_symbols_desc">! @ # $ % ^ &amp; * ( ) upp och till vänster på den översta raden</string>
+    <string name="typing_key_swipe_preset_symbols_desc" formatted="false">! @ # $ % ^ &amp; * ( ) upp och till vänster på den översta raden</string>
     <string name="typing_key_swipe_preset_title">Lägg till en förinställning</string>
     <string name="typing_key_swipe_row_title">%1$s-tangent</string>
     <string name="typing_key_swipes_info">Placera ett tecken eller en åtgärd i någon av de åtta riktningarna runt en tangent, och ett kort svep i den riktningen från tangenten skriver det eller kör det. Svepen tillhör tangenten, inte en layout, så 1:an du placerar uppe till höger om Q finns där på QWERTY, AZERTY och varje annan layout med ett Q. Där en layout redan har ett svep i den riktningen, stannar layoutens eget svep kvar. Varje tangent ritar sina svep smått på sin yta, och glidskrivning fungerar fortfarande: ett svep som svänger, eller fortsätter in i en annan bokstav, glider ett ord. En tangent med svep ger upp svep nedåt för sitt tips och glid för att välja. Endast bokstavssidan får dem.</string>
@@ -13663,7 +13657,7 @@
     <string name="typing_letter_swipe_select_key_label">Svep till en tangent</string>
     <string name="typing_letter_swipe_type_words_desc">Ett svep över tangenterna stavar ett ord</string>
     <string name="typing_letter_swipe_type_words_label">Skriv ord</string>
-    <string name="typing_lm_strength_info">När du skriver ett ord läser kontextmodellen meningen hittills och lyfter fram de kandidater som passar, så \"av\" ger vika för \"att\" efter \"vill\". Detta anger hur mycket den kan lyfta eller sänka ett ord. 100 % är standard, mätt på tusentals skrivna meningar. Lägre litar mer på tangenterna och ordböckerna, och 0 % håller modellen borta från rangordning samtidigt som den fortfarande förutspår nästa ord. Högre låter modellen åsidosätta det tangenterna stavade oftare, vilket kan hjälpa till med slarvig skrivning och kan också välja ett ord du inte menade.</string>
+    <string name="typing_lm_strength_info" formatted="false">När du skriver ett ord läser kontextmodellen meningen hittills och lyfter fram de kandidater som passar, så \"av\" ger vika för \"att\" efter \"vill\". Detta anger hur mycket den kan lyfta eller sänka ett ord. 100 % är standard, mätt på tusentals skrivna meningar. Lägre litar mer på tangenterna och ordböckerna, och 0 % håller modellen borta från rangordning samtidigt som den fortfarande förutspår nästa ord. Högre låter modellen åsidosätta det tangenterna stavade oftare, vilket kan hjälpa till med slarvig skrivning och kan också välja ett ord du inte menade.</string>
     <string name="typing_lm_strength_subtitle">Hur mycket kontextmodellen påverkar orden som föreslås för det du skriver</string>
     <string name="typing_lm_strength_title">Språkmodellens styrka</string>
     <string name="typing_magnifier_follows_subtitle">Håll förstoringsglaset över markören. Av, det stannar ovanför tangentbordet</string>

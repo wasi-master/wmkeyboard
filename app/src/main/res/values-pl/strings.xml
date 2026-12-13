@@ -1001,7 +1001,7 @@
     <string name="backup_blacklist_language_label">Zablokuj w</string>
     <string name="backup_blacklist_language_word_subtitle">Tylko w %1$s</string>
     <string name="backup_blacklist_no_matches">Brak dopasowań zablokowanego słowa \"%1$s\".</string>
-    <string name="backup_blacklist_pattern_backreference_error">Odniesienia wsteczne, takie jak \1, nie są dozwolone.</string>
+    <string name="backup_blacklist_pattern_backreference_error">Odniesienia wsteczne, takie jak \\1, nie są dozwolone.</string>
     <string name="backup_blacklist_pattern_body">Ukrywa każde słowo pasujące do wzorca od początku do końca, bez uwzględniania wielkości liter. /lo+l/ ukrywa lol i loooool, ale nie lolly.</string>
     <string name="backup_blacklist_pattern_empty_error">Wpisz wzorzec między ukośnikami.</string>
     <string name="backup_blacklist_pattern_everything_error">Ten wzorzec ukryłby każde słowo.</string>
@@ -1521,7 +1521,7 @@
     <string name="backup_smb_encrypt_title">Szyfruj połączenie</string>
     <string name="backup_smb_host_hint">Nazwa lub adres IP, na przykład 192.168.1.20</string>
     <string name="backup_smb_path_hint">Folder w udziale. Pozostaw puste, aby użyć głównego katalogu udziału. Aplikacja utworzy folder, jeśli go nie ma.</string>
-    <string name="backup_smb_share_hint">Tylko nazwa udziału. Dla \nasbackups wpisz backups.</string>
+    <string name="backup_smb_share_hint">Tylko nazwa udziału. Dla \\\\nas\\backups wpisz backups.</string>
     <string name="backup_smb_share_label">Udostępnienie</string>
     <string name="backup_sync_contents_title">Co jest synchronizowane</string>
     <plurals name="backup_sync_done_changes">
@@ -1728,7 +1728,7 @@
     <string name="clipboard_key_row_subtitle">Rząd klawiszy wzdłuż dolnej części panelu schowka</string>
     <string name="clipboard_key_row_title">Klawisze ABC, spacji i entera</string>
     <string name="clipboard_limits_group">Limity</string>
-    <string name="clipboard_line_spacing_info">Przy 100% linie klipu znajdują się tak blisko, jak pozwala na to czcionka. Zwiększ tę wartość, aby je rozsunąć. Domyślna wartość to 130%.</string>
+    <string name="clipboard_line_spacing_info" formatted="false">Przy 100% linie klipu znajdują się tak blisko, jak pozwala na to czcionka. Zwiększ tę wartość, aby je rozsunąć. Domyślna wartość to 130%.</string>
     <string name="clipboard_line_spacing_subtitle">Odstęp między liniami tekstu klipu</string>
     <string name="clipboard_line_spacing_title">Odstępy między wierszami</string>
     <string name="clipboard_line_spacing_value">%1$d%%</string>
@@ -1802,8 +1802,8 @@
     <string name="clipboard_search_notes_info">Gdy to ustawienie jest włączone, wyszukiwanie w schowku przeszukuje również Twoje notatki i wyświetla pasujące akapity nad znalezionymi wycinkami. Stuknij fragment, aby go wpisać, lub naciśnij i przytrzymaj, aby otworzyć jego notatkę. Przełącznik wyrażeń regularnych i filtr etykiet działają również w notatkach: notatka z etykietą Cytaty pojawia się pod etykietą Cytaty podobnie jak wycinek. Filtry Linki, Obrazy, Pliki, Przypięte, Odpięte i Duplikaty pomijają notatki. Zablokowane notatki nigdy nie są przeszukiwane. To ustawienie jest domyślnie włączone.</string>
     <string name="clipboard_search_notes_subtitle">Wyświetlaj fragmenty z notatek pasujące do wyszukiwania nad wycinkami</string>
     <string name="clipboard_search_notes_title">Przeszukuj także notatki</string>
-    <string name="clipboard_search_regex_info">Po włączeniu tego ustawienia to, co wpisujesz w wyszukiwaniu schowka, jest wyrażeniem regularnym zamiast zwykłego tekstu. ^https znajduje klipy zaczynające się od adresu internetowego, \d{6} znajduje sześć cyfr z rzędu, a faktura|paragon znajduje dowolne z tych słów. Wielkość liter nie ma znaczenia. Wzorzec, który nie jest jeszcze ukończony, jak otwarty nawias, jest wyszukiwany jako zwykły tekst, dopóki nie zostanie ukończony, więc lista nie znika podczas pisania. To ustawienie jest domyślnie wyłączone.</string>
-    <string name="clipboard_search_regex_subtitle">Odczytuj wyszukiwanie jako wzorzec, np. ^https lub \d{6}</string>
+    <string name="clipboard_search_regex_info">Po włączeniu tego ustawienia to, co wpisujesz w wyszukiwaniu schowka, jest wyrażeniem regularnym zamiast zwykłego tekstu. ^https znajduje klipy zaczynające się od adresu internetowego, \\d{6} znajduje sześć cyfr z rzędu, a faktura|paragon znajduje dowolne z tych słów. Wielkość liter nie ma znaczenia. Wzorzec, który nie jest jeszcze ukończony, jak otwarty nawias, jest wyszukiwany jako zwykły tekst, dopóki nie zostanie ukończony, więc lista nie znika podczas pisania. To ustawienie jest domyślnie wyłączone.</string>
+    <string name="clipboard_search_regex_subtitle">Odczytuj wyszukiwanie jako wzorzec, np. ^https lub \\d{6}</string>
     <string name="clipboard_search_regex_title">Wyrażenia regularne</string>
     <string name="clipboard_search_subtitle">Pokaż pasek wyszukiwania na górze panelu schowka. Filtruje historię podczas pisania</string>
     <string name="clipboard_search_title">Pasek wyszukiwania</string>
@@ -2065,7 +2065,7 @@
     <string name="community_publish_updates_hint">Identyfikator %1$s opublikowanego wcześniej, aby wysłać jego nową wersję</string>
     <string name="community_publish_updates_label">Zastępuje poprzednią wersję (opcjonalnie)</string>
     <string name="copy_rules_add_action">Dodaj regułę</string>
-    <string name="copy_rules_add_body">Wzorzec jest wyrażeniem regularnym, a wielkość liter nie ma znaczenia. https?://(www\.)? usuwa początek każdego adresu internetowego. Zamiennik może nazwać grupę wzorca, np. $1.</string>
+    <string name="copy_rules_add_body">Wzorzec jest wyrażeniem regularnym, a wielkość liter nie ma znaczenia. https?://(www\\.)? usuwa początek każdego adresu internetowego. Zamiennik może nazwać grupę wzorca, np. $1.</string>
     <string name="copy_rules_add_title">Dodaj regułę</string>
     <string name="copy_rules_bad_pattern">Ten wzorzec nie jest jeszcze wyrażeniem regularnym</string>
     <string name="copy_rules_delete_desc">Usuń regułę %1$s</string>
@@ -2395,9 +2395,9 @@
         <item quantity="other">Zaimportować %1$d fragmentów z tabeli?</item>
     </plurals>
     <string name="expander_deleted_snackbar">Usunięto %1$s</string>
-    <string name="expander_escape_backslash_label">Backslash \</string>
+    <string name="expander_escape_backslash_label">Backslash \\</string>
     <string name="expander_escape_backtick_label">Grawis `</string>
-    <string name="expander_escape_info">Skrót ustawiony na natychmiastowe rozwijanie zastępuje swój wyzwalacz, gdy tylko wpiszesz ostatnią literę. Wpisz ten znak tuż przed wyzwalaczem, a wyzwalacz pozostanie jako tekst. Sam znak zostanie usunięty. Domyślnie jest to odwrotny ukośnik, więc \btw daje btw. Wybierz Wył., jeśli używasz tego znaku przed słowami.</string>
+    <string name="expander_escape_info">Skrót ustawiony na natychmiastowe rozwijanie zastępuje swój wyzwalacz, gdy tylko wpiszesz ostatnią literę. Wpisz ten znak tuż przed wyzwalaczem, a wyzwalacz pozostanie jako tekst. Sam znak zostanie usunięty. Domyślnie jest to odwrotny ukośnik, więc \\btw daje btw. Wybierz Wył., jeśli używasz tego znaku przed słowami.</string>
     <string name="expander_escape_off_label">Wyłączone</string>
     <string name="expander_escape_subtitle">Wpisz go przed skrótem, który rozwija się natychmiast, aby zachować skrót jako tekst</string>
     <string name="expander_escape_title">Znak ucieczki</string>
@@ -2973,7 +2973,6 @@
     <string name="fonts_tool_floating_desc">Odłącz klawiaturę do panelu, który można przesuwać</string>
     <string name="fonts_tool_floating_title">Pływająca klawiatura</string>
     <string name="fonts_tool_gallery_desc">Twoje zdjęcia i filmy wewnątrz klawiatury: albumy, wybory, przeglądarka i edytor oraz wysyłanie, które przekazuje aplikacji tylko kopię</string>
-    <string name="fonts_tool_gif_desc">Wyszukuj pliki GIF (Klipy, GIPHY) i wysyłaj je bezpośrednio z klawiatury</string>
     <string name="fonts_tool_grammar_desc">Sprawdź pisany tekst pod kątem błędów gramatycznych. Harper robi to offline</string>
     <string name="fonts_tool_grammar_title">Sprawdzanie gramatyki</string>
     <string name="fonts_tool_handwriting_desc">Pisz słowa ręcznie palcem lub rysikiem S Pen. Twoje urządzenie zajmie się rozpoznawaniem pisma</string>
@@ -4025,7 +4024,6 @@
         <item quantity="one">Aplikacja zaimportowała %1$s z %2$d naklejką.</item>
         <item quantity="other">Aplikacja zaimportowała %1$s z %2$d naklejkami.</item>
     </plurals>
-    <string name="import_stickers_empty_subtitle">Dodaj naklejki ze swoich zdjęć lub naciśnij i przytrzymaj naklejkę Klipy lub GIPHY na klawiaturze</string>
     <string name="import_stickers_empty_title">Brak naklejek w tym pakiecie</string>
     <string name="import_stickers_move_selected">Przenieś zaznaczone naklejki do innego pakietu</string>
     <plurals name="import_stickers_move_title">
@@ -4534,7 +4532,7 @@
     <string name="keypress_top_row_holds_none_desc">Brak cyfr, więc klawisze otwierają się z akcentami</string>
     <string name="keypress_top_row_holds_subtitle">Co oznaczają przytrzymania klawiszy od q do p</string>
     <string name="keypress_top_row_holds_symbols">Symbole</string>
-    <string name="keypress_top_row_holds_symbols_desc">! @ # $ % ^ &amp; * ( ) zamiast cyfr</string>
+    <string name="keypress_top_row_holds_symbols_desc" formatted="false">! @ # $ % ^ &amp; * ( ) zamiast cyfr</string>
     <string name="keypress_top_row_holds_title">Naciśnięcie i przytrzymanie górnego rzędu</string>
     <string name="keypress_value_dp">%1$d dp</string>
     <string name="keypress_value_ms">%1$d ms</string>
@@ -4705,7 +4703,7 @@
     <string name="langemoji_emoji_insert_replace_desc">Wpisz urodziny, naciśnij 🎂, a zostanie tylko 🎂</string>
     <string name="langemoji_emoji_insert_replace_label">Zastąp słowo</string>
     <string name="langemoji_emoji_kaomoji_info">Dodaje kartę Kaomoji i kartę Emotikonów na końcu kart panelu emoji. Kaomoji to japońskie buźki, takie jak (╯°□°）╯︵ ┻━┻. Emotikony to zachodnie znaki ASCII, takie jak :-D i &lt;3. Obie karty grupują je według nastroju. Jeśli naciśniesz jedną, klawiatura wpisze ją jako zwykły tekst. Nie trafia ona do historii emoji.</string>
-    <string name="langemoji_emoji_kaomoji_subtitle">Dwie dodatkowe karty: ¯\_(ツ)_/¯ i :-)</string>
+    <string name="langemoji_emoji_kaomoji_subtitle">Dwie dodatkowe karty: ¯\\_(ツ)_/¯ i :-)</string>
     <string name="langemoji_emoji_kaomoji_title">Kaomoji i emotikony</string>
     <string name="langemoji_emoji_keywords_subtitle">Pobierz lub zaimportuj słowa kluczowe, aby wyszukiwać emoji w innym języku</string>
     <string name="langemoji_emoji_keywords_title">Słowa kluczowe emoji</string>
@@ -5655,7 +5653,7 @@
     <string name="layout_editor_action_switch_ime_title">Przełącz na określoną klawiaturę</string>
     <string name="layout_editor_action_switch_layout_detail">Zmienia na następny włączony układ</string>
     <string name="layout_editor_action_switch_layout_title">Przełącz układ</string>
-    <string name="layout_editor_action_symbols_detail">Przełącza między stronami ?123 i =\&lt;</string>
+    <string name="layout_editor_action_symbols_detail">Przełącza między stronami ?123 i =\\&lt;</string>
     <string name="layout_editor_action_symbols_title">Strona symboli</string>
     <string name="layout_editor_action_tab_detail">Wysyła naciśnięcie klawisza Tab</string>
     <string name="layout_editor_action_tab_title">Tabulator</string>
@@ -5730,7 +5728,6 @@
     <string name="layout_editor_composer_inherit_desc">Język powyżej decyduje o metodzie</string>
     <string name="layout_editor_composer_jyutping">Jyutping (粵拼)</string>
     <string name="layout_editor_composer_jyutping_desc">Wpisuj dźwięki kantońskie za pomocą liter alfabetu łacińskiego</string>
-    <string name="layout_editor_composer_khipro">Khipro (ক্ষিপ্র)</string>
     <string name="layout_editor_composer_khipro_dark">Khipro Ciemny</string>
     <string name="layout_editor_composer_khipro_dark_desc">Khipro, ale litery łączą się tylko po wpisaniu znaku / po nich</string>
     <string name="layout_editor_composer_khipro_desc">Wpisuj bengalski małymi literami, używając f i / jako modyfikatorów</string>
@@ -6148,7 +6145,6 @@
     <string name="layout_editor_width_increase_desc">Zwiększ szerokość klawisza</string>
     <string name="layout_editor_width_percent_label">Udział w wierszu</string>
     <string name="layout_editor_your_layouts_title">Twoje układy</string>
-    <string name="layout_extend_edge_keys_info">Niektóre rzędy są krótsze niż klawiatura, na przykład rząd od A do L w układzie QWERTY. Mają one puste miejsce po lewej i prawej stronie. Gdy to ustawienie jest włączone, dotknięcie w tym miejscu powoduje wpisanie znaku znajdującego się na końcu rzędu, więc dotknięcie na lewo od A wpisuje A. Klawisze nie zmieniają rozmiaru ani położenia. Powiększa się tylko obszar, który można dotknąć. To ustawienie jest domyślnie włączone.</string>
     <string name="layout_extend_edge_keys_subtitle">Stuknięcie w puste miejsce na końcu krótkiego rzędu wpisuje najbliższy klawisz</string>
     <string name="layout_extend_edge_keys_title">Rozszerz klawisze krawędziowe na puste miejsca</string>
     <string name="layout_floating_handle_bottom_label">Pod klawiszami</string>
@@ -6238,10 +6234,10 @@
     <string name="layout_number_row_in_symbols_subtitle">Zachowaj wiersz cyfr również na warstwie symboli ?123</string>
     <string name="layout_number_row_in_symbols_title">Wiersz liczb w symbolach</string>
     <string name="layout_number_row_info">Klawiatura dodaje rząd cyfr od 1 do 0 nad klawiszami liter, więc nie trzeba ich przytrzymywać, aby wpisać cyfrę. Cyfry dostępne po przytrzymaniu górnego rzędu liter nie są dostępne, gdy ta opcja jest włączona. Klawiatura staje się o jeden rząd wyższa.</string>
-    <string name="layout_number_row_on_keypad_info">Pole numeryczne, telefoniczne, daty lub czasu otrzymuje klawiaturę numeryczną, która domyślnie wyświetla cyfry, więc rząd liczb zawiera symbole: + * # , ; ( ) - / . w polu telefonu oraz + - * / = ( ) % : . w pozostałych. Jest to ustawienie domyślne. Wyłącz je, aby pisać na zwykłej klawiaturze, o jeden rząd krótszej. Rząd cyfr nad literami pozostaje bez zmian.</string>
+    <string name="layout_number_row_on_keypad_info" formatted="false">Pole numeryczne, telefoniczne, daty lub czasu otrzymuje klawiaturę numeryczną, która domyślnie wyświetla cyfry, więc rząd liczb zawiera symbole: + * # , ; ( ) - / . w polu telefonu oraz + - * / = ( ) % : . w pozostałych. Jest to ustawienie domyślne. Wyłącz je, aby pisać na zwykłej klawiaturze, o jeden rząd krótszej. Rząd cyfr nad literami pozostaje bez zmian.</string>
     <string name="layout_number_row_on_keypad_subtitle">Zachowaj wiersz nad klawiaturą numeryczną w polach numeru i telefonu</string>
     <string name="layout_number_row_on_keypad_title">Wiersz symboli na klawiaturach numerycznych</string>
-    <string name="layout_number_row_shift_symbols_info">Gdy przytrzymasz klawisz Shift w układzie liter, rząd cyfr pokazuje pełny rząd warstwy symboli (= \ &lt; &gt; [ ] { } | ~) zamiast cyfr. Dostęp do tych symboli uzyskasz jednym naciśnięciem Shift bez przełączania się na warstwę symboli. Na drugiej warstwie symboli rząd cyfr pokazuje już więcej symboli strzałek i porównań.</string>
+    <string name="layout_number_row_shift_symbols_info">Gdy przytrzymasz klawisz Shift w układzie liter, rząd cyfr pokazuje pełny rząd warstwy symboli (= \\ &lt; &gt; [ ] { } | ~) zamiast cyfr. Dostęp do tych symboli uzyskasz jednym naciśnięciem Shift bez przełączania się na warstwę symboli. Na drugiej warstwie symboli rząd cyfr pokazuje już więcej symboli strzałek i porównań.</string>
     <string name="layout_number_row_shift_symbols_subtitle">Naciśnij i przytrzymaj Shift, aby zmienić rząd cyfr na symbole</string>
     <string name="layout_number_row_shift_symbols_title">Symbole przy użyciu klawisza Shift</string>
     <string name="layout_number_row_subtitle">Pokaż rząd cyfr nad literami</string>
@@ -6464,7 +6460,7 @@
     <string name="lookup_settings_recordings_title">Nagrane wymowy</string>
     <string name="lookup_settings_selection_subtitle">Wyszukiwanie pokazuje się w menu innych aplikacji dla zaznaczonego tekstu</string>
     <string name="lookup_settings_selection_title">Wyszukaj w menu zaznaczania</string>
-    <string name="lookup_settings_site_custom_hint">Jej adres z %s w miejscu, gdzie ma znajdować się słowo, np. https://example.com/search?q=%s. Pokazywane w menu Otwórz za pomocą pod swoją nazwą.</string>
+    <string name="lookup_settings_site_custom_hint" formatted="false">Jej adres z %s w miejscu, gdzie ma znajdować się słowo, np. https://example.com/search?q=%s. Pokazywane w menu Otwórz za pomocą pod swoją nazwą.</string>
     <string name="lookup_settings_site_custom_title">Twoja własna strona internetowa</string>
     <string name="lookup_settings_site_subtitle">Zaoferuj %1$s w menu Otwórz w słownika</string>
     <string name="lookup_settings_style_title">Karta dla dotkniętego słowa</string>
@@ -9101,7 +9097,6 @@
     <string name="search_kw_translate_models">pobieranie modelu tłumaczenia offline usuwanie pamięć masowa ml kit google</string>
     <string name="search_kw_translate_nllb">tłumaczenie offline model pobieranie usuwanie pamięć nllb meta facebook ctranslate2 200 języków suahili amharski joruba niekomercyjne</string>
     <string name="search_kw_translate_only_downloaded">ukryj filtr menu wyboru modelu offline krótkie</string>
-    <string name="search_kw_translate_server">openai compatible selfhosted hosted local llm ai model ollama llama studio vllm localai chat completions</string>
     <string name="search_kw_typing">sprawdzanie pisowni, autouzupełnianie, tekst predykcyjny, pisanie ślizgowe, pisanie gestami, kontakty, cofanie</string>
     <string name="search_kw_typing_auto_capitalize">autowielkie litery autokapitalizacja</string>
     <string name="search_kw_typing_auto_close_brackets">automatyczne domykanie nawiasów klamrowych i okrągłych dopasowywanie par</string>
@@ -9696,7 +9691,6 @@
     <string name="speech_voices_missing_languages">Brak głosu offline dla %1$s. Używany jest głos systemowy telefonu.</string>
     <string name="speech_voices_not_in_build">Ta kompilacja nie zawiera ONNX Runtime, więc głosy offline nie są dostępne. Czyta własny głos telefonu.</string>
     <string name="speech_voices_offline_build_info">Ta wersja offline nie może pobierać głosów. Czytanie na głos używa zamiast tego głosu zamiany tekstu na mowę w telefonie.</string>
-    <string name="spell_checker_name">Klawiatura WM (Harper)</string>
     <string name="spell_module_title">Sprawdzanie pisowni Hunspell</string>
     <string name="st_sign_in_no_client">Ta wersja nie obsługuje logowania SmartThings; wklej zamiast tego osobisty token dostępu.</string>
     <string name="st_sign_in_subtitle">Twoja przeglądarka otworzy stronę logowania Samsung. SmartThings przekaże klawiaturze klucz, który odnawia się po około miesiącu nieużywania.</string>
@@ -12202,7 +12196,6 @@
     <string name="tooldetail_launcher_route_huawei_split">Podzielony ekran Huawei</string>
     <string name="tooldetail_launcher_route_motorola">Pływające okno Motorola</string>
     <string name="tooldetail_launcher_route_none">tutaj nie działa</string>
-    <string name="tooldetail_launcher_route_nubia">Wплыwające okno Nubia</string>
     <string name="tooldetail_launcher_route_shell">poprzez Shizuku lub root</string>
     <string name="tooldetail_launcher_route_untested">niesprawdzone</string>
     <string name="tooldetail_launcher_route_vivo">małe okno vivo</string>
@@ -13223,7 +13216,7 @@
     <string name="typing_flick_popup_info">Podczas przytrzymywania klawisza z kierunkami szybkiego ruchu (flick), wyskakujące okienko nad klawiszem pokazuje znak środkowy i wszystkie jego znaki flick w siatce 3×3. Ten, w stronę którego przesuwasz palec, jest podświetlony, więc możesz sprawdzić przed puszczeniem. Wyłącz to, jeśli klawisze już pokazują swoje ramiona flick i nie chcesz, aby wyskakujące okienko zasłaniało klawisze wokół nich. Domyślnie włączone.</string>
     <string name="typing_flick_popup_subtitle">Przytrzymanie klawisza szybkiego ruchu pokazuje jego znaki w krzyżyku, z podświetlonym znakiem pod palcem</string>
     <string name="typing_flick_popup_title">Wyskakujące okienko Flick</string>
-    <string name="typing_flick_reach_info">Przy włączonym pisaniu gestami, przesunięcie rozpoczynające się na literze ze znakami szybkiego wyboru pozostaje szybkim wyborem, dopóki nie przemieści się na taką odległość od miejsca dotknięcia palcem, mierzoną względem przekątnej klawisza. Poza tym punktem przesunięcie staje się słowem pisanym gestem. Przesunięcie, które zmienia kierunek lub dociera do innej litery w kierunku, w którym nie wskazuje żaden znak szybkiego wyboru, szybciej staje się słowem. Zmniejsz zasięg, jeśli długie gesty z tych klawiszy zaczynają się późno; zwiększ go, jeśli długi szybki wybór zamienia się w słowo. Wartość domyślna to 141%.</string>
+    <string name="typing_flick_reach_info" formatted="false">Przy włączonym pisaniu gestami, przesunięcie rozpoczynające się na literze ze znakami szybkiego wyboru pozostaje szybkim wyborem, dopóki nie przemieści się na taką odległość od miejsca dotknięcia palcem, mierzoną względem przekątnej klawisza. Poza tym punktem przesunięcie staje się słowem pisanym gestem. Przesunięcie, które zmienia kierunek lub dociera do innej litery w kierunku, w którym nie wskazuje żaden znak szybkiego wyboru, szybciej staje się słowem. Zmniejsz zasięg, jeśli długie gesty z tych klawiszy zaczynają się późno; zwiększ go, jeśli długi szybki wybór zamienia się w słowo. Wartość domyślna to 141%.</string>
     <string name="typing_flick_reach_subtitle">Jak daleko może sięgnąć przesunięcie z klawisza szybkiego ruchu, aby nadal było uznawane za szybki ruch, zanim przejmie je pisanie gestami</string>
     <string name="typing_flick_reach_title">Zasięg gestu</string>
     <string name="typing_forward_delete_swipe_info">Naciśnij klawisz usuwania do przodu i przesuń w prawo. Każdy krok przesunięcia usuwa kolejne słowo lub kolejny znak przed kursorem. Jest to przesunięcie backspace skierowane w drugą stronę i podlega tym samym trzem ustawieniom powyżej: co usuwa jeden krok, czy widzisz to najpierw i jak daleko przeciągasz dla jednego kroku. Klawisz usuwania do przodu nie znajduje się na standardowej klawiaturze. Dodaj go do rzędu lub do klawisza, który naciskasz i przytrzymujesz, w edytorze układu.</string>
@@ -13575,7 +13568,7 @@
     <string name="typing_key_swipe_preset_punctuation_desc">Na klawiszu kropki: przecinek w lewo, znak zapytania w górę, wykrzyknik w prawo</string>
     <string name="typing_key_swipe_preset_subtitle">Cyfry, symbole lub skróty edycji za jednym razem</string>
     <string name="typing_key_swipe_preset_symbols">Symbole</string>
-    <string name="typing_key_swipe_preset_symbols_desc">! @ # $ % ^ &amp; * ( ) w górę i w lewo w górnym rzędzie</string>
+    <string name="typing_key_swipe_preset_symbols_desc" formatted="false">! @ # $ % ^ &amp; * ( ) w górę i w lewo w górnym rzędzie</string>
     <string name="typing_key_swipe_preset_title">Dodaj ustawienie wstępne</string>
     <string name="typing_key_swipe_row_title">Klawisz %1$s</string>
     <string name="typing_key_swipes_info">Przypisz znak lub akcję do jednego z ośmiu kierunków wokół klawisza, a krótkie przesunięcie w tym kierunku poza klawisz wpisze go lub uruchomi. Gesty są przypisane do klawisza, a nie do układu, więc „1” umieszczona w górę i w prawo od „Q” będzie tam w układzie QWERTY, AZERTY i każdym innym z „Q”. Jeśli układ ma już gest w tym kierunku, pozostaje gest układu. Każdy klawisz ma swoje gesty narysowane małą czcionką na swojej powierzchni, a pisanie ślizgowe nadal działa: gest, który skręca lub przechodzi w inną literę, tworzy słowo. Klawisz z gestami rezygnuje z gestu w dół dla podpowiedzi i przesuwania w celu zaznaczenia. Działa to tylko na stronie z literami.</string>
@@ -13653,7 +13646,7 @@
     <string name="typing_letter_swipe_select_key_label">Przesuń do klawisza</string>
     <string name="typing_letter_swipe_type_words_desc">Przeciągnięcie palcem po klawiszach tworzy jedno słowo</string>
     <string name="typing_letter_swipe_type_words_label">Wpisuj słowa</string>
-    <string name="typing_lm_strength_info">Podczas pisania słowa model kontekstowy odczytuje dotychczasowe zdanie i podnosi pasujące kandydatury, dzięki czemu „by” ustępuje miejsca „buy” po „want to”. Ustawia to, jak mocno może on podnieść lub obniżyć słowo. Wartość domyślna to 100%, zmierzona na tysiącach wpisanych zdań. Niższa wartość bardziej ufa klawiszom i słownikom, a 0% utrzymuje model poza rankingiem, podczas gdy nadal przewiduje on następne słowo. Wyższa pozwala modelowi częściej unieważniać to, co wyklepały klawisze, co może pomóc przy niedbałym pisaniu, a także może wybrać słowo, którego nie miałeś na myśli.</string>
+    <string name="typing_lm_strength_info" formatted="false">Podczas pisania słowa model kontekstowy odczytuje dotychczasowe zdanie i podnosi pasujące kandydatury, dzięki czemu „by” ustępuje miejsca „buy” po „want to”. Ustawia to, jak mocno może on podnieść lub obniżyć słowo. Wartość domyślna to 100%, zmierzona na tysiącach wpisanych zdań. Niższa wartość bardziej ufa klawiszom i słownikom, a 0% utrzymuje model poza rankingiem, podczas gdy nadal przewiduje on następne słowo. Wyższa pozwala modelowi częściej unieważniać to, co wyklepały klawisze, co może pomóc przy niedbałym pisaniu, a także może wybrać słowo, którego nie miałeś na myśli.</string>
     <string name="typing_lm_strength_subtitle">W jakim stopniu model kontekstowy wpływa na słowa oferowane dla tego, co piszesz</string>
     <string name="typing_lm_strength_title">Siła modelu językowego</string>
     <string name="typing_magnifier_follows_subtitle">Trzymaj lupę nad kursor. Po wyłączeniu pozostaje nad klawiaturą</string>

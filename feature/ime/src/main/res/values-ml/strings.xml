@@ -1159,7 +1159,6 @@
     <string name="ime_files_empty">ഇവിടെ ഒന്നുമില്ല</string>
     <string name="ime_files_empty_filtered">ഈ ടൂൾ സ്വീകരിക്കുന്ന തരത്തിലുള്ള ഫ്ളുകൾ ഇല്ല</string>
     <string name="ime_files_expand_desc">ഉയരം കൂട്ടുക</string>
-    <string name="ime_files_hide_hidden">숨김 파일 숨기기 (ചില മലയാളം ഡിവൈസുകൾക്കായി ഇത് ഉപയോഗിക്കുന്നു: മറഞ്ഞിരിക്കുന്ന ഫയലുകൾ മറയ്ക്കുക)</string>
     <string name="ime_files_kde_unreadable">അയയ്ക്കാൻ ആ ഫയൽ വായിക്കാനായില്ല</string>
     <string name="ime_files_locked_body">ലോക്ക് സ്ക്രീനിന് മുകളിൽ ഫയൽ മാനേജർ തുറക്കില്ല.</string>
     <string name="ime_files_locked_title">നിങ്ങളുടെ ഫയലുകൾ കാണാൻ അൺലോക്ക് ചെയ്യുക</string>
@@ -1167,7 +1166,6 @@
     <string name="ime_files_move_desc">നീക്കുക</string>
     <string name="ime_files_move_to">%1$s-ലേക്ക് നീക്കുക</string>
     <string name="ime_files_movies">ചിത്രങ്ങൾ</string>
-    <string name="ime_files_music">संगीत</string>
     <string name="ime_files_new_folder">പുതിയ ഫോൾഡർ</string>
     <string name="ime_files_new_folder_hint">ഫോൾഡറിന്റെ പേര്</string>
     <string name="ime_files_notice_bad_name">ആ പേര് എടുത്തതാണ് അല്ലെങ്കിൽ ഉപയോഗിക്കാൻ കഴിയില്ല</string>
@@ -1483,10 +1481,6 @@
         <item quantity="one">%d ചിത്രം അപ്‌ലോഡ് ചെയ്തില്ല</item>
         <item quantity="other">%d ചിത്രങ്ങൾ അപ്‌ലോഡ് ചെയ്തില്ല</item>
     </plurals>
-    <plurals name="ime_gallery_notice_uploaded">
-        <item quantity="one">ഇമ്മിச்சിലേക്ക് %d ചിത്രം അപ്‌ലോഡ് ചെയ്തു</item>
-        <item quantity="other">ഇമ്മിச்சിലേക്ക് %d ചിത്രങ്ങൾ അപ്‌ലോഡ് ചെയ്തു</item>
-    </plurals>
     <string name="ime_gallery_partial_action">കൂടുതൽ തിരഞ്ഞെടുക്കുക</string>
     <string name="ime_gallery_partial_body">ചില ഫോട്ടോകൾക്ക് മാത്രമാണ് നിങ്ങൾ അനുമതി നൽകിയത്.</string>
     <string name="ime_gallery_pause">താൽക്കാലികമായി നിർത്തുക</string>
@@ -1529,7 +1523,6 @@
     <string name="ime_gallery_tool_stickers">സ്റ്റിക്കറുകൾ</string>
     <string name="ime_gallery_tool_text">ടെക്സ്റ്റ്</string>
     <string name="ime_gallery_tool_upscale">അപ്‌സ്‌കെയിൽ</string>
-    <string name="ime_gallery_upload_immich">ഇമ്മിச்சിലേക്ക് അപ്‌ലോഡ് ചെയ്യുക</string>
     <string name="ime_gallery_upscale_art">ഡ്രോയിംഗ് അല്ലെങ്കിൽ ടെക്സ്റ്റ്</string>
     <string name="ime_gallery_upscale_done">അപ്‌സ്‌കെയിൽ ചെയ്തു ×%1$d: %2$d × %3$d</string>
     <string name="ime_gallery_upscale_downloading">ആപ്പ് അപ്‌സ്‌കെയിലർ ഡൗൺലോഡ് ചെയ്യുന്നു…</string>
@@ -1549,7 +1542,6 @@
     <string name="ime_gif_favourites_empty">പ്രിയപ്പെട്ടവ ഒന്നുമില്ല. ഒരു GIF ചേർക്കാൻ അതിൽ ദീർഘനേരം അമർത്തുക.</string>
     <string name="ime_gif_favourites_label">പ്രിയപ്പെട്ടവ</string>
     <string name="ime_gif_item_desc">GIF</string>
-    <string name="ime_gif_need_key_body">GIF ടൂളിന് Klipy അല്ലെങ്കിൽ GIPHY-ൽ നിന്ന് ഒരു API കീ ആവശ്യമാണ്. രണ്ട് കീകളും സൗജന്യമാണ്. ഈ ടൂളിനായുള്ള ക്രമീകരണങ്ങളിൽ ഒരു കീ ചേർക്കുക.</string>
     <string name="ime_gif_recent_empty">നിങ്ങൾ അയക്കുന്ന GIF-കൾ ഇവിടെ കാണിക്കും.</string>
     <string name="ime_gif_recent_label">സമീപകാലത്തുള്ളവ</string>
     <string name="ime_gif_search_empty">“%1$s”-നായി GIF-കൾ ഒന്നുമില്ല</string>
@@ -2079,7 +2071,6 @@
     <string name="ime_launcher_pinned_label">പിൻ ചെയ്തത്</string>
     <string name="ime_launcher_recents_label">സമീപകാലത്തുള്ളവ</string>
     <string name="ime_launcher_search_hint">ആപ്പുകൾക്കായി തിരയുക</string>
-    <string name="ime_launcher_split_fell_back">ΙΔΙΔΙΔΙΑ</string>
     <string name="ime_launcher_toolbar_add_action">ടൂൾബാറിൽ ഇടുക</string>
     <string name="ime_launcher_toolbar_full">ടൂൾബാറിൽ കൂടുതൽ ആപ്പുകൾക്ക് സ്ഥലമില്ല. ആദ്യം ഒന്ന് നീക്കം ചെയ്യുക.</string>
     <string name="ime_launcher_toolbar_remove_action">ടൂൾബാർ എടുത്തുമാറ്റുക</string>
@@ -2900,7 +2891,6 @@
     <string name="ime_send_receive_from">%1$s-ൽ നിന്ന്</string>
     <string name="ime_send_receive_go">സ്വീകരിക്കുക</string>
     <string name="ime_send_receive_title">നിങ്ങൾക്കായി ഒരു ഫയൽ</string>
-    <string name="ime_send_recent">לטസയമമായ</string>
     <string name="ime_send_recent_gone">ഇല്ലാതായി</string>
     <string name="ime_send_remove">നീക്കം ചെയ്യുക</string>
     <string name="ime_send_retry">വീണ്ടും ശ്രമിക്കുക</string>
@@ -3164,8 +3154,6 @@
     <string name="ime_sticker_info_untitled">തലക്കെട്ടില്ല</string>
     <string name="ime_sticker_local_search_empty">നിങ്ങളുടെ സ്റ്റിക്കറുകളൊന്നും “%1$s” എന്നതിനോട് യോജിക്കുന്നില്ല</string>
     <string name="ime_sticker_manage_packs_action">പാക്കുകൾ നിയന്ത്രിക്കുക</string>
-    <string name="ime_sticker_need_key_body">സ്റ്റിക്കർ ടൂളിന് Klipy അല്ലെങ്കിൽ GIPHY-ൽ നിന്നുള്ള ഒരു API കീ ആവശ്യമാണ്. രണ്ട് കീകളും സൗജന്യമാണ്. ഈ ടൂളിന്റെ ക്രമീകരണങ്ങളിൽ ഒരു കീ ചേർക്കുക.</string>
-    <string name="ime_sticker_no_packs_empty">സ്റ്റിക്കർ പാക്കുകളൊന്നുമില്ല. ക്രമീകരണങ്ങളിൽ ഒരു പാക്ക് ഉണ്ടാക്കുക. Klipy അല്ലെങ്കിൽ GIPHY-ൽ നിന്നുള്ള ഒരു സ്റ്റിക്കർ അമർത്തിപ്പിടിച്ച് ഇവിടെ സേവ് ചെയ്യാനും സാധിക്കും.</string>
     <plurals name="ime_sticker_offer_count">
         <item quantity="one">%1$d സ്റ്റിക്കർ</item>
         <item quantity="other">%1$d സ്റ്റിക്കറുകൾ</item>
@@ -3214,7 +3202,6 @@
     <string name="ime_synonyms_title">\"%1$s\" എന്നതിനായുള്ള പര്യായങ്ങൾ</string>
     <string name="ime_textedit_delete_line_desc">വരി ഇല്ലാതാക്കുക</string>
     <string name="ime_textedit_delete_line_forward_desc">മുന്നോട്ടുള്ള വരി ഇല്ലാതാക്കുക</string>
-    <string name="ime_textedit_delete_to_end_desc">അവസാനം வரை ഇല്ലാതാക്കുക</string>
     <string name="ime_textedit_delete_to_start_desc">തുടക്കത്തിലേക്ക് ഇല്ലാതാക്കുക</string>
     <string name="ime_textedit_delete_word_desc">വാക്ക് ഇല്ലാതാക്കുക</string>
     <string name="ime_textedit_delete_word_forward_desc">മുന്നിലുള്ള വാക്ക് ഇല്ലാതാക്കുക</string>
@@ -3769,7 +3756,6 @@
     <string name="ime_wmpass_open">WM പാസ് തുറക്കുക</string>
     <string name="ime_wmpass_open_item">ഡബ്ല്യു.എം പാസിൽ തുറക്കുക</string>
     <string name="ime_wmpass_password">പാസ്‌വേഡ്</string>
-    <string name="ime_wmpass_peek">잠시 표시</string>
     <string name="ime_wmpass_private_field">സ്വകാര്യ ബ്രൗസർ ടാബ് ചെയ്യുന്നതുപോലെ, ഒന്നും ഓർമ്മരുതെന്ന് ഈ ഫീൽഡ് കീബോർഡിനോട് ആവശ്യപ്പെടുന്നു, അതിനാൽ WM Pass-ൽ നിന്നുള്ള ഒന്നും അതിലേക്ക് ടൈപ്പ് ചെയ്യപ്പെടുകയോ പകർത്തപ്പെടുകയോ ഇല്ല.</string>
     <string name="ime_wmpass_prompt_failed">WM പാസ് അൺലോക്ക് ആരംഭിച്ചില്ല. WM പാസ് അപ്ഡേറ്റ് ചെയ്യുക അല്ലെങ്കിൽ തുറക്കുക.</string>
     <string name="ime_wmpass_retry">വീണ്ടും പരിശോധിക്കുക</string>
@@ -3789,7 +3775,6 @@
     <string name="ime_wmpass_type">ടൈപ്പ് ചെയ്യുക</string>
     <string name="ime_wmpass_type_code">കോഡ് ടൈപ്പ് ചെയ്യുക</string>
     <string name="ime_wmpass_type_failed">WM പാസ് ഇത് അയച്ചില്ല. നിലവറ ലോക്ക് ചെയ്തിട്ടുണ്ടാകാം.</string>
-    <string name="ime_wmpass_type_it">Τυπε ιτ</string>
     <string name="ime_wmpass_type_master">പാസ്‌വേഡ് ടൈപ്പ് ചെയ്യുക</string>
     <string name="ime_wmpass_type_password">പാസ്‌വേഡ് ടൈപ്പ് ചെയ്യുക</string>
     <string name="ime_wmpass_type_username">ഉപയോക്തൃനാമം ടൈപ്പ് ചെയ്യുക</string>
@@ -3863,7 +3848,6 @@
     <string name="ime_word_spell_apply_desc">ഈ സ്പെല്ലിംഗ് ഉപയോഗിക്കുക</string>
     <string name="ime_word_spell_cancel_desc">സ്പെല്ലിംഗ് മാറ്റമില്ലാതെ തുടരുക</string>
     <string name="ime_word_spell_hint">\"%1$s\" എന്നതിനായി പുതിയൊരു അക്ഷരവിന്യാസം ടൈപ്പ് ചെയ്യുക</string>
-    <string name="ime_word_spell_paste_desc">ΙΔΙΔΙΔΙΑ</string>
     <string name="ime_zawgyi_field_offer">ഈ വാചകം Zawgyi-ലാണ്. Zawgyi ഇവിടെ എഴുതുക</string>
     <string name="ime_zawgyi_field_toast">ഈ ടെക്സ്റ്റ് ബോക്സിൽ സോഗ്യി (Zawgyi) ഉപയോഗിച്ച് എഴുതുന്നു</string>
     <string name="ime_zawgyi_offer_dismiss_desc">അത് അങ്ങനെ തന്നെ വിടുക</string>

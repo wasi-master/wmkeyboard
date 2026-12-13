@@ -1553,7 +1553,6 @@
     <string name="ime_gif_favourites_empty">لا توجد مفضلات بعد. اضغط مطولاً على صورة GIF لإضافتها.</string>
     <string name="ime_gif_favourites_label">المفضلة</string>
     <string name="ime_gif_item_desc">GIF</string>
-    <string name="ime_gif_need_key_body">تحتاج أداة GIF إلى مفتاح API من Klipy أو GIPHY. كلا المفتاحين مجانيان. أضف مفتاحاً في إعدادات هذه الأداة.</string>
     <string name="ime_gif_recent_empty">تظهر صور GIF التي ترسلها هنا.</string>
     <string name="ime_gif_recent_label">الأخيرة</string>
     <string name="ime_gif_search_empty">لا توجد صور GIF لـ “%1$s”</string>
@@ -3168,8 +3167,6 @@
     <string name="ime_sticker_info_untitled">بدون عنوان</string>
     <string name="ime_sticker_local_search_empty">لا توجد ملصقات خاصة بك تطابق \"%1$s\"</string>
     <string name="ime_sticker_manage_packs_action">إدارة الحزم</string>
-    <string name="ime_sticker_need_key_body">تحتاج أداة الملصقات إلى مفتاح API من Klipy أو GIPHY. كلا المفتاحين مجانيان. أضف مفتاحاً في إعدادات هذه الأداة.</string>
-    <string name="ime_sticker_no_packs_empty">لا توجد حزم ملصقات بعد. قم بإنشاء حزمة في الإعدادات. يمكنك أيضاً الضغط مع الاستمرار على ملصق من Klipy أو GIPHY لحفظه هنا.</string>
     <plurals name="ime_sticker_offer_count">
         <item quantity="one">%1$d ملصق</item>
         <item quantity="other">%1$d ملصقات</item>

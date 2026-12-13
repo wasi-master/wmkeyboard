@@ -1002,7 +1002,7 @@
     <string name="backup_blacklist_language_label">Blochează în</string>
     <string name="backup_blacklist_language_word_subtitle">Doar în %1$s</string>
     <string name="backup_blacklist_no_matches">Niciun cuvânt blocat nu se potrivește cu „%1$s”.</string>
-    <string name="backup_blacklist_pattern_backreference_error">Referințele inverse precum \1 nu sunt permise.</string>
+    <string name="backup_blacklist_pattern_backreference_error">Referințele inverse precum \\1 nu sunt permise.</string>
     <string name="backup_blacklist_pattern_body">Ascunde fiecare cuvânt pe care modelul îl potrivește de la început până la sfârșit, ignorând majusculele/minusculele. /lo+l/ ascunde lol și loooool, dar nu lolly.</string>
     <string name="backup_blacklist_pattern_empty_error">Scrie un șablon între slash-uri.</string>
     <string name="backup_blacklist_pattern_everything_error">Acest șablon ar ascunde fiecare cuvânt.</string>
@@ -1522,7 +1522,7 @@
     <string name="backup_smb_encrypt_title">Criptarea conexiunii</string>
     <string name="backup_smb_host_hint">Un nume sau o adresă IP, de exemplu 192.168.1.20</string>
     <string name="backup_smb_path_hint">Un folder din partajare. Lasă gol pentru a folosi rădăcina partajării. Aplicația va crea folderul dacă nu există.</string>
-    <string name="backup_smb_share_hint">Doar numele partajării. Pentru \nasbackups, scrie backups.</string>
+    <string name="backup_smb_share_hint">Doar numele partajării. Pentru \\\\nas\\backups, scrie backups.</string>
     <string name="backup_smb_share_label">Partajare</string>
     <string name="backup_sync_contents_title">Ce se sincronizează</string>
     <plurals name="backup_sync_done_changes">
@@ -1729,7 +1729,7 @@
     <string name="clipboard_key_row_subtitle">Un rând de taste de-a lungul părții inferioare a panoului clipboard</string>
     <string name="clipboard_key_row_title">Tastele ABC, spațiu și enter</string>
     <string name="clipboard_limits_group">Limite</string>
-    <string name="clipboard_line_spacing_info">La 100%, liniile unui clip stau cât mai aproape posibil de cum permite fontul. Măriți valoarea pentru a le distanța. Valoarea implicită este 130%.</string>
+    <string name="clipboard_line_spacing_info" formatted="false">La 100%, liniile unui clip stau cât mai aproape posibil de cum permite fontul. Măriți valoarea pentru a le distanța. Valoarea implicită este 130%.</string>
     <string name="clipboard_line_spacing_subtitle">Spațiul dintre liniile textului dintr-un clip</string>
     <string name="clipboard_line_spacing_title">Spațiere între linii</string>
     <string name="clipboard_line_spacing_value">%1$d%%</string>
@@ -1803,8 +1803,8 @@
     <string name="clipboard_search_notes_info">Cu această setare activată, căutarea în clipboard caută și în notele dvs. și listează paragrafele care se potrivesc deasupra clipurilor pe care le găsește. Atingeți un pasaj pentru a-l tasta sau țineți apăsat pentru a-i deschide nota. Comutatorul de expresii regulate și filtrul de etichete funcționează și pe note: o notă etichetată Citate apare sub eticheta Citate ca un clip cu aceasta. Filtrele Linkuri, Imagini, Fișiere, Fixate, Nefixate și Duplicate omit notele. Notele blocate nu sunt căutate niciodată. Această setare este activată în mod implicit.</string>
     <string name="clipboard_search_notes_subtitle">Listează pasajele din notele care se potrivesc cu căutarea, deasupra clipurilor</string>
     <string name="clipboard_search_notes_title">Caută și în note</string>
-    <string name="clipboard_search_regex_info">Cu această setare activată, ceea ce tastați în căutarea din clipboard este o expresie regulată în loc de text simplu. ^https găsește fragmente care încep cu o adresă web, \d{6} găsește șase cifre la rând, iar factură|chitanță găsește oricare dintre cuvinte. Majusculele nu contează niciodată. Un model care nu este încă finalizat, cum ar fi o paranteză deschisă, caută ca text simplu până când este finalizat, astfel încât lista să nu rămână goală în timp ce tastați. Această setare este dezactivată în mod implicit.</string>
-    <string name="clipboard_search_regex_subtitle">Citește căutarea ca pe un model, cum ar fi ^https sau \d{6}</string>
+    <string name="clipboard_search_regex_info">Cu această setare activată, ceea ce tastați în căutarea din clipboard este o expresie regulată în loc de text simplu. ^https găsește fragmente care încep cu o adresă web, \\d{6} găsește șase cifre la rând, iar factură|chitanță găsește oricare dintre cuvinte. Majusculele nu contează niciodată. Un model care nu este încă finalizat, cum ar fi o paranteză deschisă, caută ca text simplu până când este finalizat, astfel încât lista să nu rămână goală în timp ce tastați. Această setare este dezactivată în mod implicit.</string>
+    <string name="clipboard_search_regex_subtitle">Citește căutarea ca pe un model, cum ar fi ^https sau \\d{6}</string>
     <string name="clipboard_search_regex_title">Expresii regulate</string>
     <string name="clipboard_search_subtitle">Afișați o bară de căutare în partea de sus a panoului clipboard. Aceasta filtrează istoricul pe măsură ce tastați</string>
     <string name="clipboard_search_title">Bară de căutare</string>
@@ -2066,7 +2066,7 @@
     <string name="community_publish_updates_hint">ID-ul unui %1$s publicat anterior, pentru a trimite o versiune nouă a acestuia</string>
     <string name="community_publish_updates_label">Îl înlocuiește pe cel anterior (opțional)</string>
     <string name="copy_rules_add_action">Adaugă o regulă</string>
-    <string name="copy_rules_add_body">Modelul este o expresie regulată, iar majusculele nu contează. https?://(www\.)? elimină începutul oricărei adrese web. Înlocuirea poate denumi un grup al modelului, cum ar fi $1.</string>
+    <string name="copy_rules_add_body">Modelul este o expresie regulată, iar majusculele nu contează. https?://(www\\.)? elimină începutul oricărei adrese web. Înlocuirea poate denumi un grup al modelului, cum ar fi $1.</string>
     <string name="copy_rules_add_title">Adaugă o regulă</string>
     <string name="copy_rules_bad_pattern">Acest model nu este încă o expresie regulată</string>
     <string name="copy_rules_delete_desc">Ștergeți regula %1$s</string>
@@ -2396,9 +2396,9 @@
         <item quantity="other">Importați %1$d fragmente din tabel?</item>
     </plurals>
     <string name="expander_deleted_snackbar">Șters %1$s</string>
-    <string name="expander_escape_backslash_label">Backslash \</string>
+    <string name="expander_escape_backslash_label">Backslash \\</string>
     <string name="expander_escape_backtick_label">Accent grav `</string>
-    <string name="expander_escape_info">Un fragment setat să se extindă imediat înlocuiește declanșatorul de îndată ce tastați ultima literă. Tastați acest caracter chiar înainte de declanșator și declanșatorul rămâne ca text. Caracterul în sine este eliminat. Valoarea implicită este un backslash, deci \btw oferă btw. Alegeți Oprit dacă utilizați acest caracter în fața cuvintelor.</string>
+    <string name="expander_escape_info">Un fragment setat să se extindă imediat înlocuiește declanșatorul de îndată ce tastați ultima literă. Tastați acest caracter chiar înainte de declanșator și declanșatorul rămâne ca text. Caracterul în sine este eliminat. Valoarea implicită este un backslash, deci \\btw oferă btw. Alegeți Oprit dacă utilizați acest caracter în fața cuvintelor.</string>
     <string name="expander_escape_off_label">Oprit</string>
     <string name="expander_escape_subtitle">Tastează în fața unui declanșator care se extinde imediat pentru a păstra declanșatorul ca text</string>
     <string name="expander_escape_title">Caracter de evadare</string>
@@ -2973,7 +2973,6 @@
     <string name="fonts_tool_floating_desc">Detașează tastatura într-un panou pe care îl poți muta</string>
     <string name="fonts_tool_floating_title">Tastatură plutitoare</string>
     <string name="fonts_tool_gallery_desc">Fotografiile și videoclipurile tale din interiorul tastaturii: albume, selecții, un vizualizator și un editor, și o funcție de trimitere care oferă aplicației doar o copie</string>
-    <string name="fonts_tool_gif_desc">Caută GIF-uri (Klipy, GIPHY) și trimite-le direct de pe tastatură</string>
     <string name="fonts_tool_grammar_desc">Verificați textul pe care îl scrieți pentru probleme gramaticale. Harper face acest lucru offline</string>
     <string name="fonts_tool_grammar_title">Verificare gramaticală</string>
     <string name="fonts_tool_handwriting_desc">Scrie cuvinte de mână cu un deget sau cu un S Pen. Dispozitivul tău face recunoașterea</string>
@@ -4025,7 +4024,6 @@
         <item quantity="one">Aplicația a importat %1$s cu %2$d autocolant.</item>
         <item quantity="other">Aplicația a importat %1$s cu %2$d autocolante.</item>
     </plurals>
-    <string name="import_stickers_empty_subtitle">Adaugă stickere din fotografiile tale sau apasă lung pe un sticker Klipy sau GIPHY în tastatură</string>
     <string name="import_stickers_empty_title">Nu există stickere în acest pachet</string>
     <string name="import_stickers_move_selected">Mutați autocolantele selectate în alt pachet</string>
     <plurals name="import_stickers_move_title">
@@ -4535,7 +4533,7 @@
     <string name="keypress_top_row_holds_none_desc">Fără cifre, deci tastele se deschid cu accentele lor</string>
     <string name="keypress_top_row_holds_subtitle">Ce tastează o apăsare lungă pe q până la p</string>
     <string name="keypress_top_row_holds_symbols">Simboluri</string>
-    <string name="keypress_top_row_holds_symbols_desc">! @ # $ % ^ &amp; * ( ) în locul cifrelor</string>
+    <string name="keypress_top_row_holds_symbols_desc" formatted="false">! @ # $ % ^ &amp; * ( ) în locul cifrelor</string>
     <string name="keypress_top_row_holds_title">Apasare și menținere pe rândul de sus</string>
     <string name="keypress_value_dp">%1$d dp</string>
     <string name="keypress_value_ms">%1$d ms</string>
@@ -4705,7 +4703,7 @@
     <string name="langemoji_emoji_insert_replace_desc">Scrie ziua de naștere, apasă 🎂 și doar 🎂 rămâne</string>
     <string name="langemoji_emoji_insert_replace_label">Înlocuiește cuvântul</string>
     <string name="langemoji_emoji_kaomoji_info">Aceasta adaugă o filă Kaomoji și o filă Emoticoane la sfârșitul filelor panoului emoji. Kaomoji sunt fețe în stil japonez, cum ar fi (╯°□°）╯︵ ┻━┻. Emoticoanele sunt cele occidentale ASCII, cum ar fi :-D și &lt;3. Ambele file le grupează după stare. Dacă apeși pe una, tastatura o scrie ca text simplu. Nu intră în istoricul tău de emoji.</string>
-    <string name="langemoji_emoji_kaomoji_subtitle">Două file suplimentare: ¯\_(ツ)_/¯ și :-)</string>
+    <string name="langemoji_emoji_kaomoji_subtitle">Două file suplimentare: ¯\\_(ツ)_/¯ și :-)</string>
     <string name="langemoji_emoji_kaomoji_title">Kaomoji și emoticoane</string>
     <string name="langemoji_emoji_keywords_subtitle">Descărcați sau importați cuvinte cheie pentru a căuta emoji-uri în altă limbă</string>
     <string name="langemoji_emoji_keywords_title">Cuvinte cheie emoji</string>
@@ -5657,7 +5655,7 @@
     <string name="layout_editor_action_switch_ime_title">Comută la o tastatură specifică</string>
     <string name="layout_editor_action_switch_layout_detail">Schimbă la următorul aspect pe care l-ai activat</string>
     <string name="layout_editor_action_switch_layout_title">Schimbă aspectul</string>
-    <string name="layout_editor_action_symbols_detail">Comută între paginile ?123 și =\&lt;</string>
+    <string name="layout_editor_action_symbols_detail">Comută între paginile ?123 și =\\&lt;</string>
     <string name="layout_editor_action_symbols_title">Pagina de simboluri</string>
     <string name="layout_editor_action_tab_detail">Trimite o apăsare reală a tastei Tab</string>
     <string name="layout_editor_action_tab_title">Tab</string>
@@ -5732,7 +5730,6 @@
     <string name="layout_editor_composer_inherit_desc">Limba de mai sus decide metoda</string>
     <string name="layout_editor_composer_jyutping">Jyutping (粵拼)</string>
     <string name="layout_editor_composer_jyutping_desc">Scrie sunete cantoneze cu litere romane</string>
-    <string name="layout_editor_composer_khipro">Khipro (ক্ষিপ্র)</string>
     <string name="layout_editor_composer_khipro_dark">Khipro Dark</string>
     <string name="layout_editor_composer_khipro_dark_desc">Khipro, dar literele se unesc doar când apeși / după ele</string>
     <string name="layout_editor_composer_khipro_desc">Tastează bangla cu litere mici, folosind f și / ca modificatori</string>
@@ -6150,7 +6147,6 @@
     <string name="layout_editor_width_increase_desc">Fă tasta mai lată</string>
     <string name="layout_editor_width_percent_label">Ponderea rândului</string>
     <string name="layout_editor_your_layouts_title">Layout-urile tale</string>
-    <string name="layout_extend_edge_keys_info">Unele rânduri sunt mai scurte decât tastatura, de exemplu rândul de la A la L pe QWERTY. Acestea au spațiu gol la capetele din stânga și din dreapta. Cu această setare activată, o atingere în acel spațiu scrie tasta de la capătul respectiv al rândului, deci o atingere la stânga tastei A scrie A. Tastele nu își schimbă dimensiunea sau poziția. Doar zona pe care o poți atinge devine mai mare. Această setare este activată implicit.</string>
     <string name="layout_extend_edge_keys_subtitle">O atingere în spațiul gol de la capătul unui rând scurt tastează cea mai apropiată tastă</string>
     <string name="layout_extend_edge_keys_title">Extinde tastele de margine în spațiile libere</string>
     <string name="layout_floating_handle_bottom_label">Sub taste</string>
@@ -6240,10 +6236,10 @@
     <string name="layout_number_row_in_symbols_subtitle">Păstrează rândul de cifre și pe stratul de simboluri ?123</string>
     <string name="layout_number_row_in_symbols_title">Rând de numere în simboluri</string>
     <string name="layout_number_row_info">Tastatura adaugă un rând de cifre de la 1 la 0 deasupra tastelor cu litere, astfel încât să nu fie nevoie să apeși lung pentru o cifră. Cifrele de la apăsarea lungă a rândului de sus de litere nu sunt disponibile cât timp această opțiune este activată. Tastatura devine cu un rând mai înaltă.</string>
-    <string name="layout_number_row_on_keypad_info">Un câmp pentru numere, telefon, dată sau oră primește o tastatură numerică, care începe deja cu cifre, astfel încât rândul de numere conține simboluri: + * # , ; ( ) - / . pe un câmp de telefon și + - * / = ( ) % : . pe celelalte. Aceasta este setarea implicită. Dezactivați-o pentru a scrie pe tastatura numerică simplă, cu un rând mai scurtă. Rândul de cifre de deasupra literelor nu este afectat.</string>
+    <string name="layout_number_row_on_keypad_info" formatted="false">Un câmp pentru numere, telefon, dată sau oră primește o tastatură numerică, care începe deja cu cifre, astfel încât rândul de numere conține simboluri: + * # , ; ( ) - / . pe un câmp de telefon și + - * / = ( ) % : . pe celelalte. Aceasta este setarea implicită. Dezactivați-o pentru a scrie pe tastatura numerică simplă, cu un rând mai scurtă. Rândul de cifre de deasupra literelor nu este afectat.</string>
     <string name="layout_number_row_on_keypad_subtitle">Păstrați rândul de deasupra tastaturii în câmpurile pentru numere și telefon</string>
     <string name="layout_number_row_on_keypad_title">Rând de simboluri pe tastatura numerică</string>
-    <string name="layout_number_row_shift_symbols_info">În timp ce ții apăsat Shift pe aspectul de litere, rândul de numere afișează rândul complet al stratului de simboluri (= \ &lt; &gt; [ ] { } | ~) în loc de cifre. Accesezi acele simboluri cu o singură apăsare Shift, fără a schimba stratul de simboluri. Pe al doilea strat de simboluri, rândul de numere afișează deja mai multe săgeți și simboluri de comparație.</string>
+    <string name="layout_number_row_shift_symbols_info">În timp ce ții apăsat Shift pe aspectul de litere, rândul de numere afișează rândul complet al stratului de simboluri (= \\ &lt; &gt; [ ] { } | ~) în loc de cifre. Accesezi acele simboluri cu o singură apăsare Shift, fără a schimba stratul de simboluri. Pe al doilea strat de simboluri, rândul de numere afișează deja mai multe săgeți și simboluri de comparație.</string>
     <string name="layout_number_row_shift_symbols_subtitle">Apăsați și mențineți apăsat Shift pentru a schimba rândul de cifre în simboluri</string>
     <string name="layout_number_row_shift_symbols_title">Simboluri la apăsarea Shift</string>
     <string name="layout_number_row_subtitle">Afișează un rând de cifre deasupra literelor</string>
@@ -6466,7 +6462,7 @@
     <string name="lookup_settings_recordings_title">Pronunții înregistrate</string>
     <string name="lookup_settings_selection_subtitle">Caută în meniul altor aplicații pentru textul selectat</string>
     <string name="lookup_settings_selection_title">Caută în meniul de selecție</string>
-    <string name="lookup_settings_site_custom_hint">Adresa sa cu %s unde apare cuvântul, cum ar fi https://example.com/search?q=%s. Afișată în meniul Deschidere în după numele său.</string>
+    <string name="lookup_settings_site_custom_hint" formatted="false">Adresa sa cu %s unde apare cuvântul, cum ar fi https://example.com/search?q=%s. Afișată în meniul Deschidere în după numele său.</string>
     <string name="lookup_settings_site_custom_title">Propriul tău site web</string>
     <string name="lookup_settings_site_subtitle">Oferă %1$s în meniul Deschidere în al Dicționarului</string>
     <string name="lookup_settings_style_title">Card pentru un cuvânt atins</string>
@@ -9100,7 +9096,6 @@
     <string name="search_kw_translate_models">descărcare model traducere offline ștergere stocare ml kit google</string>
     <string name="search_kw_translate_nllb">descărcare model traducere offline nllb meta facebook ctranslate2 200 limbi swahili amharică yoruba non comercial</string>
     <string name="search_kw_translate_only_downloaded">ascunde meniul de selectare a modelului offline din filtru lista de limbi scurt</string>
-    <string name="search_kw_translate_server">openai compatibil găzduit local llm ai model ollama llama studio vllm localai chat completions</string>
     <string name="search_kw_typing">verificare ortografică, completare automată, text predictiv, scriere prin glisare, tastare prin glisare, gesturi, contacte, anulare</string>
     <string name="search_kw_typing_auto_capitalize">autocaps autocapitalizare autocapitalizare</string>
     <string name="search_kw_typing_auto_close_brackets">închidere automată pereche paranteze rotunde acolade potrivire paranteze completare</string>
@@ -9695,7 +9690,6 @@
     <string name="speech_voices_missing_languages">Nu există nicio voce offline pentru %1$s. Vocea proprie a telefonului le citește.</string>
     <string name="speech_voices_not_in_build">Această versiune nu are ONNX Runtime, deci vocile offline nu sunt disponibile. Vocea proprie a telefonului citește cu voce tare.</string>
     <string name="speech_voices_offline_build_info">Această versiune offline nu poate descărca voci. Redarea folosește în schimb vocea text-to-speech a telefonului.</string>
-    <string name="spell_checker_name">Tastatură WM (Harper)</string>
     <string name="spell_module_title">Verificator ortografic Hunspell</string>
     <string name="st_sign_in_no_client">Această versiune nu conține autentificare SmartThings; lipește un token de acces personal în schimb.</string>
     <string name="st_sign_in_subtitle">Browserul dvs. deschide pagina de autentificare Samsung. SmartThings oferă tastaturii o cheie care se reînnoiește automat după aproximativ o lună de neutilizare.</string>
@@ -13219,7 +13213,7 @@
     <string name="typing_flick_popup_info">În timp ce ții apăsată o tastă care are direcții de glisare, un pop-up deasupra tastei arată caracterul central și toate caracterele sale de glisare într-o grilă 3×3. Cel spre care se mișcă degetul este iluminat, astfel încât să poți verifica înainte de a ridica degetul. Dezactivează această opțiune dacă tastele arată deja brațele de glisare și nu dorești ca un pop-up să acopere tastele din jurul lor. Activat implicit.</string>
     <string name="typing_flick_popup_subtitle">Menținerea unei taste flick afișează caracterele sale într-o cruce, cu cel de sub degetul dumneavoastră evidențiat</string>
     <string name="typing_flick_popup_title">Fereastră pop-up pentru glisare</string>
-    <string name="typing_flick_reach_info">Cu tastarea prin glisare activată, o glisare care începe pe o literă cu caractere flick rămâne un flick până când parcurge această distanță de unde a aterizat degetul, măsurată față de diagonala tastei. Dincolo de aceasta, glisarea este un cuvânt glisat. O glisare care se întoarce sau care ajunge la o altă literă într-o direcție în care nu indică niciun caracter flick devine un cuvânt mai devreme. Reduceți distanța dacă glisările lungi de pe acele taste încep târziu; măriți-o dacă un flick lung se transformă într-un cuvânt. Valoarea implicită este 141%.</string>
+    <string name="typing_flick_reach_info" formatted="false">Cu tastarea prin glisare activată, o glisare care începe pe o literă cu caractere flick rămâne un flick până când parcurge această distanță de unde a aterizat degetul, măsurată față de diagonala tastei. Dincolo de aceasta, glisarea este un cuvânt glisat. O glisare care se întoarce sau care ajunge la o altă literă într-o direcție în care nu indică niciun caracter flick devine un cuvânt mai devreme. Reduceți distanța dacă glisările lungi de pe acele taste încep târziu; măriți-o dacă un flick lung se transformă într-un cuvânt. Valoarea implicită este 141%.</string>
     <string name="typing_flick_reach_subtitle">Cât de departe poate merge o glisare de pe o tastă cu flick și să fie în continuare un flick, înainte ca tastarea prin glisare să o preia</string>
     <string name="typing_flick_reach_title">Raza de acțiune a glisării</string>
     <string name="typing_forward_delete_swipe_info">Apăsați tasta de ștergere înainte și glisați spre dreapta. Fiecare pas al glisării șterge încă un cuvânt sau încă un caracter din fața cursorului. Este glisarea de backspace orientată în sens invers și urmează aceleași trei setări de mai sus: ce elimină un pas, dacă îl vedeți mai întâi și cât de mult trageți pentru un pas. Tasta de ștergere înainte nu se află pe tastatura standard. Adăugați-o pe un rând sau pe o tastă pe care o apăsați și o mențineți apăsată, în editorul de layout.</string>
@@ -13571,7 +13565,7 @@
     <string name="typing_key_swipe_preset_punctuation_desc">Pe tasta de punct: o virgulă în stânga, un semn de întrebare în sus, un semn de exclamare în dreapta</string>
     <string name="typing_key_swipe_preset_subtitle">Numere, simboluri sau comenzi rapide de editare dintr-o singură mișcare</string>
     <string name="typing_key_swipe_preset_symbols">Simboluri</string>
-    <string name="typing_key_swipe_preset_symbols_desc">! @ # $ % ^ &amp; * ( ) sus și la stânga pe rândul de sus</string>
+    <string name="typing_key_swipe_preset_symbols_desc" formatted="false">! @ # $ % ^ &amp; * ( ) sus și la stânga pe rândul de sus</string>
     <string name="typing_key_swipe_preset_title">Adaugă o presetare</string>
     <string name="typing_key_swipe_row_title">Tasta %1$s</string>
     <string name="typing_key_swipes_info">Plasați un caracter sau o acțiune pe oricare dintre cele opt direcții din jurul unei taste, iar o glisare scurtă în acea direcție de pe tastă îl va scrie sau îl va executa. Glisările aparțin tastei, nu unui layout, deci cifra 1 pe care o plasați sus și la dreapta tastei Q va fi acolo pe QWERTY, AZERTY și orice alt layout cu un Q. Acolo unde un layout are deja o glisare în acea direcție, glisarea proprie a layout-ului rămâne. Fiecare tastă își desenează glisările mic pe fața sa, iar scrierea prin glisare funcționează în continuare: o glisare care se întoarce sau continuă spre o altă literă glisează un cuvânt. O tastă cu glisări renunță la glisarea în jos pentru sugestii și la glisarea pentru selectare. Doar pagina cu litere le primește.</string>
@@ -13649,12 +13643,12 @@
     <string name="typing_letter_swipe_select_key_label">Glisează către o tastă</string>
     <string name="typing_letter_swipe_type_words_desc">O glisare peste taste scrie un cuvânt</string>
     <string name="typing_letter_swipe_type_words_label">Scrie cuvinte</string>
-    <string name="typing_lm_strength_info">Această setare determină cât de mult poate modelul să influenționeze ordinea cuvintelor. 100% este valoarea implicită.</string>
+    <string name="typing_lm_strength_info" formatted="false">Această setare determină cât de mult poate modelul să influenționeze ordinea cuvintelor. 100% este valoarea implicită.</string>
     <string name="typing_lm_strength_subtitle">Át de mult influențiază modelul de context cuvintele oferite pentru ceea ce tastațiva</string>
     <string name="typing_lm_strength_title">Puterea modelului de limbaj</string>
     <string name="typing_magnifier_follows_subtitle">Menține lupa deasupra cursorului. Dacă este dezactivat, rămâne deasupra tastaturii</string>
     <string name="typing_magnifier_follows_title">Urmează textul</string>
-    <string name="typing_mistype_tolerance_info">Fiecare atingere este citită în funcție de locul unde a aterizat, nu doar în funcție de tasta pe care a lovit-o, deci o atingere lângă marginea unei taste poate fi citită în continuare ca tasta de lângă ea. Aceasta setează cât de generoasă este acea citire. Peste 100%, o atingere bine în interiorul unei taste vecine este încă o eroare probabilă, ceea ce se potrivește tastării rapide sau agitate și degetelor mari. Sub 100%, tasta pe care ai lovit-o este mai de încredere, ceea ce se potrivește tastării atente. Aceasta schimbă cuvintele pe care le oferă banda și ce alege autocorecția. Valoarea implicită este 100%.</string>
+    <string name="typing_mistype_tolerance_info" formatted="false">Fiecare atingere este citită în funcție de locul unde a aterizat, nu doar în funcție de tasta pe care a lovit-o, deci o atingere lângă marginea unei taste poate fi citită în continuare ca tasta de lângă ea. Aceasta setează cât de generoasă este acea citire. Peste 100%, o atingere bine în interiorul unei taste vecine este încă o eroare probabilă, ceea ce se potrivește tastării rapide sau agitate și degetelor mari. Sub 100%, tasta pe care ai lovit-o este mai de încredere, ceea ce se potrivește tastării atente. Aceasta schimbă cuvintele pe care le oferă banda și ce alege autocorecția. Valoarea implicită este 100%.</string>
     <string name="typing_mistype_tolerance_subtitle">Cât de departe într-o tastă vecină poate ateriza o apăsare și să fie considerată totuși o greșeală</string>
     <string name="typing_mistype_tolerance_title">Toleranță la greșeli de tastare</string>
     <string name="typing_modifier_drag_info">Glisați de pe tasta Shift pe o literă și ridicați degetul pentru a tasta majuscula. De pe Ctrl, Alt sau Meta pe o tastă, se trimite acea scurtătură, cum ar fi Ctrl+C. Dezactivați această opțiune dacă aceste glisări vă încurcă propriile gesturi. Atingerea tastei Shift, atingerea dublă pentru caps lock și menținerea apăsată pentru a tasta majuscule cu un alt deget vor continua să funcționeze.</string>

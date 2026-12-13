@@ -998,7 +998,7 @@
     <string name="backup_blacklist_language_label">屏蔽于</string>
     <string name="backup_blacklist_language_word_subtitle">仅在 %1$s 中</string>
     <string name="backup_blacklist_no_matches">没有与“%1$s”匹配的屏蔽词。</string>
-    <string name="backup_blacklist_pattern_backreference_error">不允许使用诸如 \1 的反向引用。</string>
+    <string name="backup_blacklist_pattern_backreference_error">不允许使用诸如 \\1 的反向引用。</string>
     <string name="backup_blacklist_pattern_body">隐藏该模式从头到尾匹配的所有单词，不区分大小写。例如 /lo+l/ 会隐藏 lol 和 loooool，但不会隐藏 lolly。</string>
     <string name="backup_blacklist_pattern_empty_error">在斜杠之间编写模式。</string>
     <string name="backup_blacklist_pattern_everything_error">此模式会隐藏所有字词。</string>
@@ -1518,7 +1518,7 @@
     <string name="backup_smb_encrypt_title">加密连接</string>
     <string name="backup_smb_host_hint">名称或 IP 地址，例如 192.168.1.20</string>
     <string name="backup_smb_path_hint">共享中的文件夹。留空则使用共享的根目录。如果文件夹不存在，应用会自动创建。</string>
-    <string name="backup_smb_share_hint">仅输入共享名称。例如对于 \nasbackups，请输入 backups。</string>
+    <string name="backup_smb_share_hint">仅输入共享名称。例如对于 \\\\nas\\backups，请输入 backups。</string>
     <string name="backup_smb_share_label">共享</string>
     <string name="backup_sync_contents_title">同步内容</string>
     <plurals name="backup_sync_done_changes">
@@ -1725,7 +1725,7 @@
     <string name="clipboard_key_row_subtitle">剪贴板面板底部的一排按键</string>
     <string name="clipboard_key_row_title">ABC、空格和回车键</string>
     <string name="clipboard_limits_group">限制</string>
-    <string name="clipboard_line_spacing_info">在 100% 时，剪贴板条目的行间距尽可能紧凑。调高该值可增加行间距。默认值为 130%。</string>
+    <string name="clipboard_line_spacing_info" formatted="false">在 100% 时，剪贴板条目的行间距尽可能紧凑。调高该值可增加行间距。默认值为 130%。</string>
     <string name="clipboard_line_spacing_subtitle">剪贴板文本的行间距</string>
     <string name="clipboard_line_spacing_title">行间距</string>
     <string name="clipboard_line_spacing_value">%1$d%%</string>
@@ -1799,8 +1799,8 @@
     <string name="clipboard_search_notes_info">开启此设置后，剪贴板搜索还会在您的笔记中查找，并在找到的剪贴片段上方列出匹配的段落。点击某段文字即可输入，或按住它以打开其对应的笔记。正则表达式开关和标签过滤器也适用于笔记：标有“引言”标签的笔记会像带有该标签的剪贴片段一样显示在“引言”标签下。“链接”、“图片”、“文件”、“已固定”、“未固定”和“重复”过滤器会忽略笔记。加锁的笔记绝不会被搜索。此设置默认开启。</string>
     <string name="clipboard_search_notes_subtitle">在剪贴板上方列出笔记中与搜索匹配的段落</string>
     <string name="clipboard_search_notes_title">同时搜索便签</string>
-    <string name="clipboard_search_regex_info">开启此设置后，您在剪贴板搜索中输入的内容将被视为正则表达式而非纯文本。例如，^https 可查找以网址开头的剪贴内容，\d{6} 可查找连续的六位数字，invoice|receipt 可查找这两个词中的任意一个。不区分大小写。尚未完成的模式（如未闭合的括号）会作为纯文本进行搜索，因此在您输入时列表不会变为空白。此设置默认关闭。</string>
-    <string name="clipboard_search_regex_subtitle">将搜索内容读取为模式，例如 ^https 或 \d{6}</string>
+    <string name="clipboard_search_regex_info">开启此设置后，您在剪贴板搜索中输入的内容将被视为正则表达式而非纯文本。例如，^https 可查找以网址开头的剪贴内容，\\d{6} 可查找连续的六位数字，invoice|receipt 可查找这两个词中的任意一个。不区分大小写。尚未完成的模式（如未闭合的括号）会作为纯文本进行搜索，因此在您输入时列表不会变为空白。此设置默认关闭。</string>
+    <string name="clipboard_search_regex_subtitle">将搜索内容读取为模式，例如 ^https 或 \\d{6}</string>
     <string name="clipboard_search_regex_title">正则表达式</string>
     <string name="clipboard_search_subtitle">在剪贴板面板顶部显示搜索栏。它会在您输入时过滤历史记录</string>
     <string name="clipboard_search_title">搜索栏</string>
@@ -2062,7 +2062,7 @@
     <string name="community_publish_updates_hint">您之前发布的 %1$s 的 ID，用于发送其新版本</string>
     <string name="community_publish_updates_label">替换您之前的内容（可选）</string>
     <string name="copy_rules_add_action">添加规则</string>
-    <string name="copy_rules_add_body">该模式为正则表达式，且不区分大小写。https?://(www\.)? 可去除每个网址的前缀。替换内容可以引用模式中的分组，例如 $1。</string>
+    <string name="copy_rules_add_body">该模式为正则表达式，且不区分大小写。https?://(www\\.)? 可去除每个网址的前缀。替换内容可以引用模式中的分组，例如 $1。</string>
     <string name="copy_rules_add_title">添加规则</string>
     <string name="copy_rules_bad_pattern">此模式尚不是正则表达式</string>
     <string name="copy_rules_delete_desc">删除规则 %1$s</string>
@@ -2391,9 +2391,9 @@
         <item quantity="other">从表格中导入 %1$d 个片段？</item>
     </plurals>
     <string name="expander_deleted_snackbar">已删除 %1$s</string>
-    <string name="expander_escape_backslash_label">反斜杠 \</string>
+    <string name="expander_escape_backslash_label">反斜杠 \\</string>
     <string name="expander_escape_backtick_label">反引号 `</string>
-    <string name="expander_escape_info">设置为立即展开的片段会在您输入最后一个字母时立即替换其触发词。在触发词前输入此字符，触发词将作为文本保留，且该字符本身会被移除。默认字符为反斜杠，因此 \btw 会显示为 btw。如果您在单词前使用此字符，请选择“关闭”。</string>
+    <string name="expander_escape_info">设置为立即展开的片段会在您输入最后一个字母时立即替换其触发词。在触发词前输入此字符，触发词将作为文本保留，且该字符本身会被移除。默认字符为反斜杠，因此 \\btw 会显示为 btw。如果您在单词前使用此字符，请选择“关闭”。</string>
     <string name="expander_escape_off_label">关闭</string>
     <string name="expander_escape_subtitle">在立即展开的触发词前输入此字符，可将触发词保留为文本</string>
     <string name="expander_escape_title">转义字符</string>
@@ -2968,7 +2968,6 @@
     <string name="fonts_tool_floating_desc">将键盘分离为一个可移动的面板</string>
     <string name="fonts_tool_floating_title">悬浮键盘</string>
     <string name="fonts_tool_gallery_desc">键盘内的照片和视频：相册、精选、查看器和编辑器，以及仅向应用提供副本的发送功能</string>
-    <string name="fonts_tool_gif_desc">搜索 GIF（Klipy、GIPHY）并直接从键盘发送</string>
     <string name="fonts_tool_grammar_desc">检查您输入的文本是否存在语法问题。Harper 可离线执行此操作</string>
     <string name="fonts_tool_grammar_title">语法检查</string>
     <string name="fonts_tool_handwriting_desc">用手指或 S Pen 手写文字。您的设备将进行识别</string>
@@ -4019,7 +4018,6 @@
         <item quantity="one">应用已导入 %1$s，包含 %2$d 个贴纸。</item>
         <item quantity="other">应用已导入 %1$s，包含 %2$d 个贴纸。</item>
     </plurals>
-    <string name="import_stickers_empty_subtitle">从您的照片中添加贴纸，或在键盘中长按 Klipy 或 GIPHY 贴纸</string>
     <string name="import_stickers_empty_title">此表情包中没有贴纸</string>
     <string name="import_stickers_move_selected">将选定的贴纸移动到另一个数据包</string>
     <plurals name="import_stickers_move_title">
@@ -4522,7 +4520,7 @@
     <string name="keypress_top_row_holds_none_desc">没有数字，因此按键将显示其变音符号</string>
     <string name="keypress_top_row_holds_subtitle">长按 Q 到 P 键输入的内容</string>
     <string name="keypress_top_row_holds_symbols">符号</string>
-    <string name="keypress_top_row_holds_symbols_desc">用 ! @ # $ % ^ &amp; * ( ) 代替数字</string>
+    <string name="keypress_top_row_holds_symbols_desc" formatted="false">用 ! @ # $ % ^ &amp; * ( ) 代替数字</string>
     <string name="keypress_top_row_holds_title">顶行长按</string>
     <string name="keypress_value_dp">%1$d dp</string>
     <string name="keypress_value_ms">%1$d 毫秒</string>
@@ -4693,7 +4691,7 @@
     <string name="langemoji_emoji_insert_replace_desc">输入 birthday，按下 🎂，仅保留 🎂</string>
     <string name="langemoji_emoji_insert_replace_label">替换单词</string>
     <string name="langemoji_emoji_kaomoji_info">这会在表情符号面板的标签页末尾添加一个颜文字标签页和一个表情符号标签页。颜文字是日式表情，例如 (╯°□°）╯︵ ┻━┻。表情符号是西方的 ASCII 字符，例如 :-D 和 &lt;3。两个标签页都按心情对它们进行了分组。如果您按下其中一个，键盘会将其作为纯文本输入。它不会进入您的表情符号历史记录。</string>
-    <string name="langemoji_emoji_kaomoji_subtitle">两个额外标签页：¯\_(ツ)_/¯ 和 :-)</string>
+    <string name="langemoji_emoji_kaomoji_subtitle">两个额外标签页：¯\\_(ツ)_/¯ 和 :-)</string>
     <string name="langemoji_emoji_kaomoji_title">颜文字和表情符号</string>
     <string name="langemoji_emoji_keywords_subtitle">下载或导入关键字以使用其他语言搜索 Emoji</string>
     <string name="langemoji_emoji_keywords_title">Emoji 关键词</string>
@@ -5642,7 +5640,7 @@
     <string name="layout_editor_action_switch_ime_title">切换到特定键盘</string>
     <string name="layout_editor_action_switch_layout_detail">切换到您启用的下一个布局</string>
     <string name="layout_editor_action_switch_layout_title">切换布局</string>
-    <string name="layout_editor_action_symbols_detail">在 ?123 和 =\&lt; 页面之间切换</string>
+    <string name="layout_editor_action_symbols_detail">在 ?123 和 =\\&lt; 页面之间切换</string>
     <string name="layout_editor_action_symbols_title">符号页面</string>
     <string name="layout_editor_action_tab_detail">发送真实的 Tab 键按键</string>
     <string name="layout_editor_action_tab_title">制表符</string>
@@ -5717,7 +5715,6 @@
     <string name="layout_editor_composer_inherit_desc">上方的语言决定了输入法</string>
     <string name="layout_editor_composer_jyutping">粤拼 (Jyutping)</string>
     <string name="layout_editor_composer_jyutping_desc">用罗马字母输入粤语发音</string>
-    <string name="layout_editor_composer_khipro">Khipro (ক্ষিপ্র)</string>
     <string name="layout_editor_composer_khipro_dark">Khipro 深色</string>
     <string name="layout_editor_composer_khipro_dark_desc">Khipro 布局，但仅在字母后按下 / 时才会连接</string>
     <string name="layout_editor_composer_khipro_desc">使用小写字母输入孟加拉语，并以 f 和 / 作为修饰符</string>
@@ -6135,7 +6132,6 @@
     <string name="layout_editor_width_increase_desc">加宽按键</string>
     <string name="layout_editor_width_percent_label">行占比</string>
     <string name="layout_editor_your_layouts_title">您的布局</string>
-    <string name="layout_extend_edge_keys_info">某些行比键盘短，例如 QWERTY 布局的 A 到 L 行。它们在左右两端有空白区域。开启此设置后，点击该区域会输入该行末尾的按键，例如点击 A 的左侧会输入 A。按键的大小或位置不会改变。只有可点击的区域变大了。此设置默认开启。</string>
     <string name="layout_extend_edge_keys_subtitle">点击短行末尾的空白区域可输入最近的按键</string>
     <string name="layout_extend_edge_keys_title">将边缘按键延伸至间隙中</string>
     <string name="layout_floating_handle_bottom_label">按键下方</string>
@@ -6225,10 +6221,10 @@
     <string name="layout_number_row_in_symbols_subtitle">在 ?123 符号层也保留数字行</string>
     <string name="layout_number_row_in_symbols_title">符号界面中的数字行</string>
     <string name="layout_number_row_info">键盘会在字母键上方添加一行 1 到 0 的数字，因此您无需长按即可输入数字。开启此功能后，顶行字母的长按数字功能将不可用。键盘高度会增加一行。</string>
-    <string name="layout_number_row_on_keypad_info">数字、电话、日期或时间字段会显示小键盘，其中已包含数字，因此数字行改为显示符号：电话字段显示 + * # , ; ( ) - / .，其他字段显示 + - * / = ( ) % : .。这是默认设置。关闭此项可在精简的小键盘上输入，高度会减少一行。字母上方的数字行不受影响。</string>
+    <string name="layout_number_row_on_keypad_info" formatted="false">数字、电话、日期或时间字段会显示小键盘，其中已包含数字，因此数字行改为显示符号：电话字段显示 + * # , ; ( ) - / .，其他字段显示 + - * / = ( ) % : .。这是默认设置。关闭此项可在精简的小键盘上输入，高度会减少一行。字母上方的数字行不受影响。</string>
     <string name="layout_number_row_on_keypad_subtitle">在数字和电话输入框中保留小键盘上方的数字行</string>
     <string name="layout_number_row_on_keypad_title">数字键盘上的符号行</string>
-    <string name="layout_number_row_shift_symbols_info">当您在字母布局上按住 Shift 键时，数字行会显示符号层的完整行 (= \ &lt; &gt; [ ] { } | ~) 而不是数字。您只需按一次 Shift 即可触及这些符号，无需切换到符号层。在第二个符号层上，数字行已经显示了更多的箭头和比较符号。</string>
+    <string name="layout_number_row_shift_symbols_info">当您在字母布局上按住 Shift 键时，数字行会显示符号层的完整行 (= \\ &lt; &gt; [ ] { } | ~) 而不是数字。您只需按一次 Shift 即可触及这些符号，无需切换到符号层。在第二个符号层上，数字行已经显示了更多的箭头和比较符号。</string>
     <string name="layout_number_row_shift_symbols_subtitle">按住 Shift 键可将数字行切换为符号</string>
     <string name="layout_number_row_shift_symbols_title">上档键符号</string>
     <string name="layout_number_row_subtitle">在字母上方显示数字行</string>
@@ -6451,7 +6447,7 @@
     <string name="lookup_settings_recordings_title">录制的发音</string>
     <string name="lookup_settings_selection_subtitle">在其他应用的菜单中查找所选文本</string>
     <string name="lookup_settings_selection_title">在选择菜单中查找</string>
-    <string name="lookup_settings_site_custom_hint">带有 %s 的网址，其中包含搜索词，例如 https://example.com/search?q=%s。在“打开方式”菜单中将显示其名称。</string>
+    <string name="lookup_settings_site_custom_hint" formatted="false">带有 %s 的网址，其中包含搜索词，例如 https://example.com/search?q=%s。在“打开方式”菜单中将显示其名称。</string>
     <string name="lookup_settings_site_custom_title">您自己的网站</string>
     <string name="lookup_settings_site_subtitle">在词典的“打开方式”菜单中提供 %1$s</string>
     <string name="lookup_settings_style_title">点击单词的卡片</string>
@@ -9085,7 +9081,6 @@
     <string name="search_kw_translate_models">离线翻译模型下载删除存储 ml kit google</string>
     <string name="search_kw_translate_nllb">离线翻译模型下载删除存储 nllb meta facebook ctranslate2 200 种语言 斯瓦希里语 阿姆哈拉语 约鲁巴语 非商业</string>
     <string name="search_kw_translate_only_downloaded">隐藏过滤离线模型选择器菜单短名称</string>
-    <string name="search_kw_translate_server">openai 兼容 自托管 托管 本地 llm ai 模型 ollama llama studio vllm localai 聊天补全</string>
     <string name="search_kw_typing">拼写检查, 自动完成, 预测文本, 滑动输入, 手势, 联系人, 撤销</string>
     <string name="search_kw_typing_auto_capitalize">自动大写 自动首字母大写</string>
     <string name="search_kw_typing_auto_close_brackets">自动关闭括号 配对括号 圆括号 大括号 自动补全</string>
@@ -9680,7 +9675,6 @@
     <string name="speech_voices_missing_languages">%1$s 没有离线语音。将使用手机自带的语音进行朗读。</string>
     <string name="speech_voices_not_in_build">此构建版本不包含 ONNX Runtime，因此无法使用离线语音。将使用手机自带的语音进行朗读。</string>
     <string name="speech_voices_offline_build_info">此离线版本无法下载语音。朗读功能将改用手机的文本转语音发音。</string>
-    <string name="spell_checker_name">WM 键盘 (Harper)</string>
     <string name="spell_module_title">Hunspell 拼写检查器</string>
     <string name="st_sign_in_no_client">此版本不包含 SmartThings 登录功能；请改为粘贴个人访问令牌。</string>
     <string name="st_sign_in_subtitle">您的浏览器将打开三星登录页面。SmartThings 会向键盘提供一个密钥，该密钥在约一个月不使用后会自动更新。</string>
@@ -13203,7 +13197,7 @@
     <string name="typing_flick_popup_info">当您按住具有滑动方向的按键时，按键上方会弹出一个 3×3 的网格，显示中心字符及其所有滑动字符。您手指移动方向对应的字符会高亮显示，以便您在松开前进行确认。如果按键已经显示了滑动方向，且您不希望弹出窗口遮挡周围的按键，请关闭此项。默认开启。</string>
     <string name="typing_flick_popup_subtitle">按住轻拂键会以十字形显示其字符，手指下方的字符会高亮显示</string>
     <string name="typing_flick_popup_title">轻拂弹出窗口</string>
-    <string name="typing_flick_reach_info">开启滑动输入时，从带有轻拂字符的字母开始的滑动，在距离手指落点达到此距离（相对于按键对角线测量）之前，保持为轻拂操作。超过该距离，滑动即变为滑动输入单词。转弯或向没有轻拂字符指向的方向触及另一个字母的滑动，会更快地变为单词。如果从这些按键开始的长滑动启动较晚，请降低触及距离；如果长轻拂变成了单词，请提高它。默认值为 141%。</string>
+    <string name="typing_flick_reach_info" formatted="false">开启滑动输入时，从带有轻拂字符的字母开始的滑动，在距离手指落点达到此距离（相对于按键对角线测量）之前，保持为轻拂操作。超过该距离，滑动即变为滑动输入单词。转弯或向没有轻拂字符指向的方向触及另一个字母的滑动，会更快地变为单词。如果从这些按键开始的长滑动启动较晚，请降低触及距离；如果长轻拂变成了单词，请提高它。默认值为 141%。</string>
     <string name="typing_flick_reach_subtitle">从轻拂键滑动的距离，在滑动输入接管之前，该距离仍被视为轻拂</string>
     <string name="typing_flick_reach_title">轻拂范围</string>
     <string name="typing_forward_delete_swipe_subtitle">在向前删除键上向右滑动以清除后面的文本</string>
@@ -13554,7 +13548,7 @@
     <string name="typing_key_swipe_preset_punctuation_desc">在句号键上：向左滑为逗号，向上滑为问号，向右滑为感叹号</string>
     <string name="typing_key_swipe_preset_subtitle">一次性输入数字、符号或编辑快捷方式</string>
     <string name="typing_key_swipe_preset_symbols">符号</string>
-    <string name="typing_key_swipe_preset_symbols_desc">! @ # $ % ^ &amp; * ( ) 在顶行向左上方滑动</string>
+    <string name="typing_key_swipe_preset_symbols_desc" formatted="false">! @ # $ % ^ &amp; * ( ) 在顶行向左上方滑动</string>
     <string name="typing_key_swipe_preset_title">添加预设</string>
     <string name="typing_key_swipe_row_title">%1$s 键</string>
     <string name="typing_key_swipes_info">在按键周围的八个方向上设置字符或操作，从按键向该方向短距离滑动即可输入或执行。滑动操作属于按键本身，而非布局，因此您在 Q 键右上方设置的“1”在 QWERTY、AZERTY 及任何其他包含 Q 的布局中均有效。如果布局已在该方向设有滑动操作，则保留布局原有的操作。每个按键会在其表面以小图标显示其滑动操作，且滑行输入功能依然有效：转弯或延伸至另一个字母的滑动操作可滑行输入单词。带有滑动操作的按键将放弃向下滑动以显示提示和滑动选择的功能。此功能仅在字母页面生效。</string>
@@ -13632,12 +13626,12 @@
     <string name="typing_letter_swipe_select_key_label">滑动到按键</string>
     <string name="typing_letter_swipe_type_words_desc">在按键上滑动即可拼写一个单词</string>
     <string name="typing_letter_swipe_type_words_label">输入单词</string>
-    <string name="typing_lm_strength_info">当您键入单词时，上下文模型会读取之前的句子并提升符合该语境的候选词，因此在“want to”之后，“by”会变成“buy”。此设置用于决定模型提升或降低单词权重的幅度。以数千个键入的句子为基准，100% 为默认值。数值较低时，系统会更信任按键和字典；0% 时，模型不参与排序，但仍会预测下一个单词。数值较高时，模型更常覆盖按键所拼写的单词，这有助于纠正随意的拼写错误，但也可能会选错您本意并非如此的单词。</string>
+    <string name="typing_lm_strength_info" formatted="false">当您键入单词时，上下文模型会读取之前的句子并提升符合该语境的候选词，因此在“want to”之后，“by”会变成“buy”。此设置用于决定模型提升或降低单词权重的幅度。以数千个键入的句子为基准，100% 为默认值。数值较低时，系统会更信任按键和字典；0% 时，模型不参与排序，但仍会预测下一个单词。数值较高时，模型更常覆盖按键所拼写的单词，这有助于纠正随意的拼写错误，但也可能会选错您本意并非如此的单词。</string>
     <string name="typing_lm_strength_subtitle">上下文模型在您输入的内容中移动推荐词的程度</string>
     <string name="typing_lm_strength_title">语言模型强度</string>
     <string name="typing_magnifier_follows_subtitle">将放大镜保持在光标上方。关闭时，它将固定在键盘上方</string>
     <string name="typing_magnifier_follows_title">跟随文本</string>
-    <string name="typing_mistype_tolerance_info">系统会根据点击位置而非仅根据击中的按键来读取输入，因此点击按键边缘时仍可能被识别为相邻按键。此设置用于调整该读取的宽容度。超过 100% 时，即使点击在相邻按键内部较深处，仍可能被视为误触，适合快速或忙乱的打字以及手指较大的用户。低于 100% 时，系统更信任您击中的按键，适合细致的打字。这会改变候选词栏提供的词汇以及自动更正的选择。默认值为 100%。</string>
+    <string name="typing_mistype_tolerance_info" formatted="false">系统会根据点击位置而非仅根据击中的按键来读取输入，因此点击按键边缘时仍可能被识别为相邻按键。此设置用于调整该读取的宽容度。超过 100% 时，即使点击在相邻按键内部较深处，仍可能被视为误触，适合快速或忙乱的打字以及手指较大的用户。低于 100% 时，系统更信任您击中的按键，适合细致的打字。这会改变候选词栏提供的词汇以及自动更正的选择。默认值为 100%。</string>
     <string name="typing_mistype_tolerance_subtitle">点击落入相邻按键多远距离仍可计为误触</string>
     <string name="typing_mistype_tolerance_title">误触容错度</string>
     <string name="typing_modifier_drag_info">从 Shift 拖动到某个字母并松开，即可输入大写字母。从 Ctrl、Alt 或 Meta 拖动到某个按键上，即可发送该快捷键（例如 Ctrl+C）。如果这些拖动操作妨碍了你自己的手势，请将其关闭。点击 Shift、双击开启大写锁定，以及按住 Shift 并用另一根手指输入大写字母的操作将继续有效。</string>

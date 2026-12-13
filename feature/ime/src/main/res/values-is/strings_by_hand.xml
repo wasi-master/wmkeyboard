@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Translations a person wrote or checked. tools/i18n/pull-play-translations.py
+     never writes these keys into strings.xml beside this file, so a Play pull
+     keeps them. A key here must not also be in that strings.xml: a resource
+     declared twice fails the build. -->
+<resources>
+    <string name="ime_gif_need_key_body">GIF-verkfærið þarf API-lykil frá KLIPY eða GIPHY. Báðir lyklar eru ókeypis. Bættu við lykli í stillingum fyrir þetta verkfæri.</string>
+    <string name="ime_sticker_need_key_body">Umsjón tækisins fyrir límmiða þarf API lykil frá KLIPY eða GIPHY. Báðir lyklar eru ókeypis. Bættu við lykli í stillingum fyrir þetta tól.</string>
+    <string name="ime_sticker_no_packs_empty">Engir límmiðapakkar ennþá. Búðu til pakka í stillingunum. Þú getur líka ýtt á og haldið inni límmiða frá KLIPY eða GIPHY til að vista hann hér.</string>
+</resources>

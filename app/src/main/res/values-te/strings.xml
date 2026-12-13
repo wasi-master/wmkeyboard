@@ -1001,7 +1001,7 @@
     <string name="backup_blacklist_language_label">దీనిలో బ్లాక్ చేయండి</string>
     <string name="backup_blacklist_language_word_subtitle">%1$s లో మాత్రమే</string>
     <string name="backup_blacklist_no_matches">\"%1$s\"కి సరిపోయే బ్లాక్ చేయబడిన పదాలు లేవు.</string>
-    <string name="backup_blacklist_pattern_backreference_error">\1 వంటి బ్యాక్‌రిఫరెన్స్‌లు అనుమతించబడవు.</string>
+    <string name="backup_blacklist_pattern_backreference_error">\\1 వంటి బ్యాక్‌రిఫరెన్స్‌లు అనుమతించబడవు.</string>
     <string name="backup_blacklist_pattern_body">కేస్‌ను పట్టించుకోకుండా, ప్రారంభం నుండి ముగింపు వరకు నమూనా సరిపోలే ప్రతి పదాన్ని దాచిపెడుతుంది. /lo+l/ అనేది lol మరియు loooool ను దాచిపెడుతుంది కానీ lolly ని కాదు.</string>
     <string name="backup_blacklist_pattern_empty_error">స్లాష్‌ల మధ్య ఒక నమూనాను రాయండి.</string>
     <string name="backup_blacklist_pattern_everything_error">ఈ నమూనా ప్రతి పదాన్ని దాచిపెడుతుంది.</string>
@@ -1264,8 +1264,6 @@
     <string name="backup_location_own_contents_title">స్వంత విషయాలు</string>
     <string name="backup_location_own_schedule_off">స్వయంచాలక బ్యాకప్ వలెనే: %1$s</string>
     <string name="backup_location_own_schedule_on">ఈ స్థానం కోసం మాత్రమే, ఇక్కడ సెట్ చేయండి</string>
-    <string name="backup_location_own_schedule_title">സ്വంత షెడ్యూల్</string>
-    <string name="backup_location_own_summary">സ്വంత సెట్టింగ్‌లు: %1$s</string>
     <string name="backup_location_page_gone">ఈ స్థానం తీసివేయబడింది.</string>
     <string name="backup_location_page_open">%1$s కోసం సెట్టింగ్‌లను తెరవండి</string>
     <string name="backup_location_page_subtitle">ఈ ప్రదేశం ఎంత తరచుగా బ్యాకప్ పొందబడుతుంది మరియు ఏమి లోపలికి వెళుతుంది, లేదా ప్రతిచోటా ఉన్నట్లుగానే ఉంటుంది</string>
@@ -1521,7 +1519,7 @@
     <string name="backup_smb_encrypt_title">కనెక్షన్‌ను ఎన్‌క్రిప్ట్ చేయండి</string>
     <string name="backup_smb_host_hint">ఒక పేరు లేదా IP చిరునామా, ఉదాహరణకు 192.168.1.20</string>
     <string name="backup_smb_path_hint">షేర్‌లోని ఒక ఫోల్డర్. షేర్ ప్రారంభాన్ని ఉపయోగించడానికి దీన్ని ఖాళీగా వదిలేయండి. ఫోల్డర్ లేకపోతే యాప్ దాన్ని సృష్టిస్తుంది.</string>
-    <string name="backup_smb_share_hint">షేర్ పేరు మాత్రమే. \nasbackups కోసం, backups అని టైప్ చేయండి.</string>
+    <string name="backup_smb_share_hint">షేర్ పేరు మాత్రమే. \\\\nas\\backups కోసం, backups అని టైప్ చేయండి.</string>
     <string name="backup_smb_share_label">షేర్</string>
     <string name="backup_sync_contents_title">ఏమి సింక్ అవుతుంది</string>
     <plurals name="backup_sync_done_changes">
@@ -1728,7 +1726,7 @@
     <string name="clipboard_key_row_subtitle">క్లిప్‌బోర్డ్ ప్యానెల్ దిగువన కీలు ఉండే వరుస</string>
     <string name="clipboard_key_row_title">ABC, స్పేస్ మరియు ఎంటర్ కీలు</string>
     <string name="clipboard_limits_group">పరిమితులు</string>
-    <string name="clipboard_line_spacing_info">100% వద్ద క్లిప్ లైన్లు ఫాంట్ అనుమతించినంత దగ్గరగా ఉంటాయి. వాటిని విస్తరించడానికి దీనిని పెంచండి. డిఫాల్ట్ విలువ 130%.</string>
+    <string name="clipboard_line_spacing_info" formatted="false">100% వద్ద క్లిప్ లైన్లు ఫాంట్ అనుమతించినంత దగ్గరగా ఉంటాయి. వాటిని విస్తరించడానికి దీనిని పెంచండి. డిఫాల్ట్ విలువ 130%.</string>
     <string name="clipboard_line_spacing_subtitle">క్లిప్ టెక్స్ట్ లైన్ల మధ్య ఖాళీ</string>
     <string name="clipboard_line_spacing_title">లైన్ స్పేసింగ్</string>
     <string name="clipboard_line_spacing_value">%1$d%%</string>
@@ -1802,8 +1800,8 @@
     <string name="clipboard_search_notes_info">ఈ సెట్టింగ్ ఆన్ చేసి ఉన్నప్పుడు, క్లిప్‌బోర్డ్ శోధన మీ నోట్లను కూడా పరిశీలిస్తుంది మరియు అది కనుగొన్న క్లిప్‌ల పైన సరిపోలే పేరాలను జాబితా చేస్తుంది. దాన్ని టైప్ చేయడానికి ఒక పేరాను నొక్కండి లేదా దాని నోట్‌ను తెరవడానికి దాన్ని నొக்கி పట్టుకోండి. రెగ్యులర్ ఎక్స్‌ప్రెషన్స్ స్విచ్ మరియు ట్యాగ్ ఫిల్టర్ నోట్ల మీద కూడా పనిచేస్తాయి: \'కోట్స్\' ట్యాగ్ చేయబడిన నోట్ దానితో ఉన్న క్లిప్ లాగా కోట్స్ ట్యాగ్ కింద కనిపిస్తుంది. లింక్స్, ఇమేజ్‌లు, ఫైల్స్, పిన్ చేయబడినవి, అన్ పిన్ చేయబడినవి మరియు డూప్లికేట్స్ ఫిల్టర్‌లు నోట్లను వదిలివేస్తాయి. లాక్ చేయబడిన నోట్లు ఎప్పటికీ శోధించబడవు. ఈ సెట్టింగ్ డిఫాల్ట్‌గా ఆన్‌లో ఉంటుంది.</string>
     <string name="clipboard_search_notes_subtitle">క్లిప్‌ల పైన, శోధనకు సరిపోలే మీ నోట్స్‌లోని భాగాలను జాబితా చేయండి</string>
     <string name="clipboard_search_notes_title">గమనికలను కూడా శోధించండి</string>
-    <string name="clipboard_search_regex_info">ఈ సెట్టింగ్ ఆన్‌లో ఉన్నప్పుడు, మీరు క్లిప్‌బోర్డ్ సెర్చ్‌లో టైప్ చేసేది సాధారణ టెక్స్ట్‌కు బదులుగా రెగ్యులర్ ఎక్స్‌ప్రెషన్ అవుతుంది. ^https వెబ్ అడ్రస్‌తో ప్రారంభమయ్యే క్లిప్‌లను కనుగొంటుంది, \d{6} వరుసగా ఆరు అంకెలను కనుగొంటుంది, మరియు invoice|receipt ఏదైనా పదాన్ని కనుగొంటుంది. అక్షరాల కేస్ (పెద్దవి/చిన్నవి) ముఖ్యం కాదు. ఇంకా పూర్తికాని ప్యాటర్న్, ఉదాహరణకు ఓపెన్ బ్రాకెట్, అది పూర్తయ్యే వరకు సాధారణ టెక్స్ట్‌గా సెర్చ్ చేయబడుతుంది, కాబట్టి మీరు టైప్ చేస్తున్నప్పుడు జాబితా ఖాళీగా ఉండదు. ఈ సెట్టింగ్ డిఫాల్ట్‌గా ఆఫ్ చేయబడి ఉంటుంది.</string>
-    <string name="clipboard_search_regex_subtitle">సెర్చ్‌ను ఒక పద్ధతిగా చదవండి, ఉదాహరణకు ^https లేదా \d{6}</string>
+    <string name="clipboard_search_regex_info">ఈ సెట్టింగ్ ఆన్‌లో ఉన్నప్పుడు, మీరు క్లిప్‌బోర్డ్ సెర్చ్‌లో టైప్ చేసేది సాధారణ టెక్స్ట్‌కు బదులుగా రెగ్యులర్ ఎక్స్‌ప్రెషన్ అవుతుంది. ^https వెబ్ అడ్రస్‌తో ప్రారంభమయ్యే క్లిప్‌లను కనుగొంటుంది, \\d{6} వరుసగా ఆరు అంకెలను కనుగొంటుంది, మరియు invoice|receipt ఏదైనా పదాన్ని కనుగొంటుంది. అక్షరాల కేస్ (పెద్దవి/చిన్నవి) ముఖ్యం కాదు. ఇంకా పూర్తికాని ప్యాటర్న్, ఉదాహరణకు ఓపెన్ బ్రాకెట్, అది పూర్తయ్యే వరకు సాధారణ టెక్స్ట్‌గా సెర్చ్ చేయబడుతుంది, కాబట్టి మీరు టైప్ చేస్తున్నప్పుడు జాబితా ఖాళీగా ఉండదు. ఈ సెట్టింగ్ డిఫాల్ట్‌గా ఆఫ్ చేయబడి ఉంటుంది.</string>
+    <string name="clipboard_search_regex_subtitle">సెర్చ్‌ను ఒక పద్ధతిగా చదవండి, ఉదాహరణకు ^https లేదా \\d{6}</string>
     <string name="clipboard_search_regex_title">రెగ్యులర్ ఎక్స్‌ప్రెషన్స్</string>
     <string name="clipboard_search_subtitle">క్లిప్‌బోర్డ్ ప్యానెల్ పైన సెర్చ్ బార్‌ను చూపండి. మీరు టైప్ చేస్తున్నప్పుడు ఇది హిస్టరీని ఫిల్టర్ చేస్తుంది</string>
     <string name="clipboard_search_title">సెర్చ్ బార్</string>
@@ -2065,7 +2063,7 @@
     <string name="community_publish_updates_hint">మీరు గతంలో ప్రచురించిన %1$s యొక్క ఐడి, దాని కొత్త వెర్షన్‌ను పంపడానికి</string>
     <string name="community_publish_updates_label">మీ మునుపటి దానిని భర్తీ చేస్తుంది (ఐచ్ఛికం)</string>
     <string name="copy_rules_add_action">నియమాన్ని జోడించండి</string>
-    <string name="copy_rules_add_body">ప్యాటర్న్ అనేది రెగ్యులర్ ఎక్స్‌ప్రెషన్, మరియు కేస్ ముఖ్యం కాదు. https?://(www\.)? ప్రతి వెబ్ చిరునామా నుండి ముందు భాగాన్ని తొలగిస్తుంది. రీప్లేస్‌మెంట్ $1 వంటి ప్యాటర్న్ సమూహాన్ని పేర్కొనవచ్చు.</string>
+    <string name="copy_rules_add_body">ప్యాటర్న్ అనేది రెగ్యులర్ ఎక్స్‌ప్రెషన్, మరియు కేస్ ముఖ్యం కాదు. https?://(www\\.)? ప్రతి వెబ్ చిరునామా నుండి ముందు భాగాన్ని తొలగిస్తుంది. రీప్లేస్‌మెంట్ $1 వంటి ప్యాటర్న్ సమూహాన్ని పేర్కొనవచ్చు.</string>
     <string name="copy_rules_add_title">నియమాన్ని జోడించు</string>
     <string name="copy_rules_bad_pattern">ఈ ప్యాటర్న్ ఇంకా రెగ్యులర్ ఎక్స్‌ప్రెషన్ కాదు</string>
     <string name="copy_rules_delete_desc">%1$s నియమాన్ని తొలగించండి</string>
@@ -2328,7 +2326,6 @@
     <string name="egg_game_score_label">స్కోరు: %1$d</string>
     <string name="egg_game_start_action">ప్లే</string>
     <string name="egg_game_title">కీక్యాప్ క్యాచర్</string>
-    <string name="egg_game_word_desc">वर्तनी के लिए शब्द: %1$s</string>
     <plurals name="egg_version_taps_body">
         <item quantity="one">మీరు ఏదో ఒక దాని నుండి %1$d ట్యాప్ దూరంలో ఉన్నారు.</item>
         <item quantity="other">మీరు ఏదో ఒక దాని నుండి %1$d ట్యాప్‌ల దూరంలో ఉన్నారు.</item>
@@ -2395,9 +2392,9 @@
         <item quantity="other">టేబుల్ నుండి %1$d స్నిప్పెట్‌లను దిగుమతి చేయాలా?</item>
     </plurals>
     <string name="expander_deleted_snackbar">%1$s తొలగించబడింది</string>
-    <string name="expander_escape_backslash_label">బ్యాక్‌స్లాష్ \</string>
+    <string name="expander_escape_backslash_label">బ్యాక్‌స్లాష్ \\</string>
     <string name="expander_escape_backtick_label">బ్యాక్‌టిక్ `</string>
-    <string name="expander_escape_info">ఒక స్నిప్పెట్ సెట్, ట్రిగ్గర్ క్యారెక్టర్ టైప్ చేయగానే ఆటోమేటిక్‌గా విస్తరిస్తుంది. ట్రిగ్గర్‌ను యథాతథంగా టెక్స్ట్ రూపంలో ఉంచడానికి, దాని ముందు ఒక నిర్దిష్ట క్యారెక్టర్‌ను టైప్ చేయండి. ఆ క్యారెక్టర్ అప్పుడు తొలగించబడుతుంది. డిఫాల్ట్‌గా బ్యాక్‌స్లాష్ (\) ఉంటుంది, అంటే \btw అని టైప్ చేస్తే btw అని కనిపిస్తుంది. మీరు పదాల ముందు ఇలాంటి క్యారెక్టర్లను ఉపయోగిస్తుంటే \'Off\' ఆప్షన్‌ను ఎంచుకోండి.</string>
+    <string name="expander_escape_info">ఒక స్నిప్పెట్ సెట్, ట్రిగ్గర్ క్యారెక్టర్ టైప్ చేయగానే ఆటోమేటిక్‌గా విస్తరిస్తుంది. ట్రిగ్గర్‌ను యథాతథంగా టెక్స్ట్ రూపంలో ఉంచడానికి, దాని ముందు ఒక నిర్దిష్ట క్యారెక్టర్‌ను టైప్ చేయండి. ఆ క్యారెక్టర్ అప్పుడు తొలగించబడుతుంది. డిఫాల్ట్‌గా బ్యాక్‌స్లాష్ (\) ఉంటుంది, అంటే \\btw అని టైప్ చేస్తే btw అని కనిపిస్తుంది. మీరు పదాల ముందు ఇలాంటి క్యారెక్టర్లను ఉపయోగిస్తుంటే \'Off\' ఆప్షన్‌ను ఎంచుకోండి.</string>
     <string name="expander_escape_off_label">ఆఫ్</string>
     <string name="expander_escape_subtitle">ట్రిగ్గర్‌ను టెక్స్ట్‌గానే ఉంచడానికి, వెంటనే విస్తరించే ట్రిగ్గర్ ముందు దీన్ని టైప్ చేయండి</string>
     <string name="expander_escape_title">ఎస్కేప్ క్యారెక్టర్</string>
@@ -2685,7 +2682,6 @@
     </plurals>
     <string name="feature_libraries_built_in">ఈ బిల్డ్‌లో యాప్‌లోని ప్రతి ఫీచర్ లైబ్రరీ ఉంది. డౌన్‌లోడ్ చేయడానికి ఏమీ లేదు.</string>
     <string name="feature_libraries_caption">ప్రతి ఫీచర్ మీరు మొదటిసారి ఉపయోగించినప్పుడు దాని లైబ్రరీని డౌన్‌లోడ్ చేసుకుంటుంది. వాటిని సిద్ధంగా ఉంచడానికి ఇక్కడ డౌన్‌లోడ్ చేయండి. దాని ఫీచర్ సెట్టింగ్‌లను తెరవడానికి ఒక వరుసను నొక్కండి.</string>
-    <string name="feature_libraries_download_all">חסిత్తినవన్నీ డౌన్‌లోడ్ చేయి</string>
     <string name="feature_libraries_download_all_sized">తప్పిపోయిన అన్నీ డౌన్‌లోడ్ చేయండి (%1$s)</string>
     <string name="feature_libraries_downloading">డౌన్‌లోడ్ చేస్తోంది…</string>
     <string name="feature_libraries_first_line">దాన్ని రన్ చేసే లైబ్రరీని కూడా డౌన్‌లోడ్ చేస్తుంది</string>
@@ -2706,7 +2702,6 @@
     <string name="feedback_open_subtitle">GitHub సమస్యగా లేదా టెలిగ్రామ్ సమూహంలో బగ్‌ని నివేదించండి, ఆలోచనను సూచించండి లేదా ప్రశ్న అడగండి</string>
     <string name="feedback_open_title">అభిప్రాయాన్ని పంపండి</string>
     <string name="feedback_screenshot_desc">నివేదికకు సంబంధించిన స్క్రీన్</string>
-    <string name="feedback_screenshot_needs_14">555</string>
     <string name="feedback_screenshot_not_saved">ఈ ఆండ్రాయిడ్ వెర్షన్‌లో స్క్రీన్ సేవ్ చేయబడలేదు. దీన్ని మీరే అటాచ్ చేయడానికి స్క్రీన్‌షాట్ తీయండి.</string>
     <string name="feedback_screenshot_saved">స్క్రీన్ మీ గ్యాలరీలో, Pictures › WM Keyboardలో సేవ్ చేయబడింది. అక్కడి నుండి సమస్యకు దాన్ని జోడించండి.</string>
     <string name="feedback_screenshot_subtitle">ఈ యాప్ యొక్క స్క్రీన్‌షాట్ తీయడం వలన ఆ స్క్రీన్‌తో అభిప్రాయ ఫారమ్ తెరవబడుతుంది</string>
@@ -2973,7 +2968,6 @@
     <string name="fonts_tool_floating_desc">కీబోర్డ్‌ను మీరు తరలించగల ప్యానెల్‌గా విడదీయండి</string>
     <string name="fonts_tool_floating_title">ఫ్లోటింగ్ కీబోర్డ్</string>
     <string name="fonts_tool_gallery_desc">కీబోర్డ్‌లో మీ ఫోటోలు మరియు వీడియోలు: ఆల్బమ్‌లు, ఎంపికలు, వ్యూయర్ మరియు ఎడిటర్, మరియు యాప్‌కు కేవలం కాపీని మాత్రమే ఇచ్చే సెండ్ ఆప్షన్</string>
-    <string name="fonts_tool_gif_desc">GIFల కోసం (Klipy, GIPHY) వెతకండి మరియు వాటిని కీబోర్డ్ నుండి పంపండి</string>
     <string name="fonts_tool_grammar_desc">మీరు రాసే టెక్స్ట్‌లో వ్యాకరణ సమస్యలను తనిఖీ చేయండి. హార్పర్ దీన్ని ఆఫ్‌లైన్‌లో చేస్తుంది</string>
     <string name="fonts_tool_grammar_title">వ్యాకరణ తనిఖీ</string>
     <string name="fonts_tool_handwriting_desc">వేలితో లేదా S పెన్‌తో చేతితో పదాలు రాయండి. మీ పరికరం గుర్తింపును చేస్తుంది</string>
@@ -4024,7 +4018,6 @@
         <item quantity="one">యాప్ %1$sని %2$d స్టిక్కర్‌తో దిగుమతి చేసుకుంది.</item>
         <item quantity="other">యాప్ %1$sని %2$d స్టిక్కర్‌లతో దిగుమతి చేసుకుంది.</item>
     </plurals>
-    <string name="import_stickers_empty_subtitle">మీ ఫోటోల నుండి స్టిక్కర్లను జోడించండి, లేదా కీబోర్డ్‌లోని క్లిపీ (Klipy) లేదా గిఫీ (GIPHY) స్టిక్కర్‌ను నొక్కి పట్టుకోండి</string>
     <string name="import_stickers_empty_title">ఈ ప్యాక్‌లో స్టిక్కర్లు లేవు</string>
     <string name="import_stickers_move_selected">ఎంచుకున్న స్టిక్కర్‌లను వేరే ప్యాక్‌కి తరలించు</string>
     <plurals name="import_stickers_move_title">
@@ -4152,7 +4145,6 @@
     <string name="invite_pretix_check_title">Pretix‌ని తనిఖీ చేయండి</string>
     <string name="invite_pretix_currency_hint">EUR వలె మూడు అక్షరాలు. ఖాళీగా ఉంటే మీ ప్రాంతం దానిని ఉపయోగిస్తుంది. టికెట్ ఏ విధంగానైనా ఉచితం.</string>
     <string name="invite_pretix_currency_title">కరెన్సీ</string>
-    <string name="invite_pretix_organizer_hint">555</string>
     <string name="invite_pretix_organizer_title">నిర్వాహకుడు</string>
     <string name="invite_pretix_token_hint">ఈవెంట్‌లను సృష్టించగల బృందం నుండి, నిర్వాహకుని టీమ్స్ పేజీ నుండి వచ్చిన టీమ్ API టోకెన్</string>
     <string name="invite_pretix_token_title">API టోకెన్</string>
@@ -4537,7 +4529,7 @@
     <string name="keypress_top_row_holds_none_desc">అంకెలు లేవు, కాబట్టి కీలు వాటి యాసలతో తెరుచుకుంటాయి</string>
     <string name="keypress_top_row_holds_subtitle">q నుండి p వరకు నొక్కి పట్టుకుంటే టైప్ అయ్యేవి</string>
     <string name="keypress_top_row_holds_symbols">చిహ్నాలు</string>
-    <string name="keypress_top_row_holds_symbols_desc">అంకెల స్థానంలో ! @ # $ % ^ &amp; * ( )</string>
+    <string name="keypress_top_row_holds_symbols_desc" formatted="false">అంకెల స్థానంలో ! @ # $ % ^ &amp; * ( )</string>
     <string name="keypress_top_row_holds_title">పై వరుసను నొక్కి పట్టుకోండి</string>
     <string name="keypress_value_dp">%1$d dp</string>
     <string name="keypress_value_ms">%1$d మిసె</string>
@@ -4708,7 +4700,7 @@
     <string name="langemoji_emoji_insert_replace_desc">birthday అని టైప్ చేసి, 🎂 నొక్కండి, అప్పుడు 🎂 మాత్రమే ఉంటుంది</string>
     <string name="langemoji_emoji_insert_replace_label">పదాన్ని భర్తీ చేయండి</string>
     <string name="langemoji_emoji_kaomoji_info">ఇది ఎమోజి ప్యానెల్ ట్యాబ్‌ల చివరన ఒక కామోజి ట్యాబ్ మరియు ఎమోటికాన్ల ట్యాబ్‌ను జోడిస్తుంది. కామోజిలు జపనీస్ శైలి ముఖాలు, ఉదాహరణకు (╯°□°）╯︵ ┻━┻. ఎమోటికాన్లు పాశ్చాత్య ASCII చిహ్నాలు, ఉదాహరణకు :-D మరియు &lt;3. రెండు ట్యాబ్‌లు వాటిని మూడ్ ఆధారంగా వర్గీకరిస్తాయి. మీరు ఒకదానిని నొక్కితే, కీబోర్డ్ దానిని సాధారణ టెక్స్ట్‌గా టైప్ చేస్తుంది. ఇది మీ ఎమోజి హిస్టరీలోకి వెళ్లదు.</string>
-    <string name="langemoji_emoji_kaomoji_subtitle">రెండు అదనపు ట్యాబ్‌లు: ¯\_(ツ)_/¯ మరియు :-)</string>
+    <string name="langemoji_emoji_kaomoji_subtitle">రెండు అదనపు ట్యాబ్‌లు: ¯\\_(ツ)_/¯ మరియు :-)</string>
     <string name="langemoji_emoji_kaomoji_title">కామోజీ మరియు ఎమోటికాన్‌లు</string>
     <string name="langemoji_emoji_keywords_subtitle">మరో భాషలో ఎమోజీని శోధించడానికి కీవర్డ్‌లను డౌన్‌లోడ్ చేయండి లేదా దిగుమతి చేసుకోండి</string>
     <string name="langemoji_emoji_keywords_title">ఎమోజి కీవర్డ్‌లు</string>
@@ -5658,7 +5650,7 @@
     <string name="layout_editor_action_switch_ime_title">నిర్దిష్ట కీబోర్డ్‌కు మారండి</string>
     <string name="layout_editor_action_switch_layout_detail">మీరు ఆన్ చేసిన తదుపరి లేఅవుట్‌కు మారుస్తుంది</string>
     <string name="layout_editor_action_switch_layout_title">లేఅవుట్‌ను మార్చండి</string>
-    <string name="layout_editor_action_symbols_detail">\?123 మరియు =\&lt; పేజీల మధ్య మారుస్తుంది</string>
+    <string name="layout_editor_action_symbols_detail">\?123 మరియు =\\&lt; పేజీల మధ్య మారుస్తుంది</string>
     <string name="layout_editor_action_symbols_title">చిహ్నాల పేజీ</string>
     <string name="layout_editor_action_tab_detail">నిజమైన ట్యాబ్ (Tab) కీ ప్రెస్‌ను పంపుతుంది</string>
     <string name="layout_editor_action_tab_title">ట్యాబ్</string>
@@ -6151,7 +6143,6 @@
     <string name="layout_editor_width_increase_desc">కీని వెడల్పుగా చేయండి</string>
     <string name="layout_editor_width_percent_label">అడ్డ వరుసలో వాటా</string>
     <string name="layout_editor_your_layouts_title">మీ లేఅవుట్‌లు</string>
-    <string name="layout_extend_edge_keys_info">కొన్ని వరుసలు కీబోర్డ్ కంటే చిన్నవిగా ఉంటాయి, ఉదాహరణకు QWERTYలోని A నుండి L వరుస. వాటికి ఎడమ మరియు కుడి చివరలలో ఖాళీ స్థలం ఉంటుంది. ఈ సెట్టింగ్ ఆన్‌లో ఉన్నప్పుడు, ఆ స్థలంలో నొక్కితే ఆ వరుస చివర ఉన్న కీ టైప్ అవుతుంది, కాబట్టి Aకి ఎడమవైపు నొక్కితే A టైప్ అవుతుంది. కీలు పరిమాణం లేదా స్థానాన్ని మార్చుకోవు. మీరు నొక్కగలిగే ప్రాంతం మాత్రమే పెద్దదిగా మారుతుంది. ఈ సెట్టింగ్ డిఫాల్ట్‌గా ఆన్‌లో ఉంటుంది.</string>
     <string name="layout_extend_edge_keys_subtitle">చిన్న వరుస చివర ఖాళీ స్థలంలో నొక్కితే సమీపంలోని కీ టైప్ అవుతుంది</string>
     <string name="layout_extend_edge_keys_title">అంచు కీలను ఖాళీలలోకి విస్తరించండి</string>
     <string name="layout_floating_handle_bottom_label">కీల కింద</string>
@@ -6241,10 +6232,10 @@
     <string name="layout_number_row_in_symbols_subtitle">\?123 సింబల్స్ లేయర్‌లో కూడా అంకెల వరుసను ఉంచండి</string>
     <string name="layout_number_row_in_symbols_title">చిహ్నాలలో నంబర్ వరుస</string>
     <string name="layout_number_row_info">కీబోర్డ్ అక్షరాల కీలకు పైన 1 నుండి 0 వరకు అంకెల వరుసను జోడిస్తుంది, కాబట్టి మీరు అంకె కోసం నొక్కి పట్టుకోవాల్సిన అవసరం లేదు. ఇది ఆన్‌లో ఉన్నప్పుడు టాప్ లెటర్ వరుసను నొక్కి పట్టుకోవడం ద్వారా వచ్చే అంకెలు అందుబాటులో ఉండవు. కీబోర్డ్ ఒక వరుస ఎత్తు పెరుగుతుంది.</string>
-    <string name="layout_number_row_on_keypad_info">సంఖ్య, ఫోన్, తేదీ లేదా సమయం ఫీల్డ్ కీప్యాడ్‌ను పొందుతుంది, ఇది ఇప్పటికే అంకెలతో ప్రారంభమవుతుంది, కాబట్టి సంఖ్య వరుస చిహ్నాలను కలిగి ఉంటుంది: ఫోన్ ఫీల్డ్‌లో + * # , ; ( ) - / . మరియు ఇతర వాటిలో + - * / = ( ) % : . ఇది డిఫాల్ట్. దీన్ని ఆపివేస్తే కీప్యాడ్ ఒక వరుస తక్కువగా ఉంటుంది. అక్షరాల పైన ఉన్న అంకెల వరుస ప్రభావితం కాదు.</string>
+    <string name="layout_number_row_on_keypad_info" formatted="false">సంఖ్య, ఫోన్, తేదీ లేదా సమయం ఫీల్డ్ కీప్యాడ్‌ను పొందుతుంది, ఇది ఇప్పటికే అంకెలతో ప్రారంభమవుతుంది, కాబట్టి సంఖ్య వరుస చిహ్నాలను కలిగి ఉంటుంది: ఫోన్ ఫీల్డ్‌లో + * # , ; ( ) - / . మరియు ఇతర వాటిలో + - * / = ( ) % : . ఇది డిఫాల్ట్. దీన్ని ఆపివేస్తే కీప్యాడ్ ఒక వరుస తక్కువగా ఉంటుంది. అక్షరాల పైన ఉన్న అంకెల వరుస ప్రభావితం కాదు.</string>
     <string name="layout_number_row_on_keypad_subtitle">నంబర్ మరియు ఫోన్ ఫీల్డ్‌లలో కీప్యాడ్ పైన ఉన్న అడ్డు వరుసను ఉంచండి</string>
     <string name="layout_number_row_on_keypad_title">నంబర్ ప్యాడ్‌లపై సింబల్ వరుస</string>
-    <string name="layout_number_row_shift_symbols_info">మీరు లెటర్ లేఅవుట్‌లో షిఫ్ట్‌ని పట్టుకున్నప్పుడు, నంబర్ వరుస అంకెల బదులుగా సింబల్ లేయర్ యొక్క పూర్తి వరుసను (= \ &lt; &gt; [ ] { } | ~) చూపుతుంది. మీరు ఒక షిఫ్ట్‌తో ఆ చిహ్నాలను చేరుకోవచ్చు మరియు మీరు చిహ్నాల లేయర్‌కు మారాల్సిన అవసరం లేదు. రెండవ చిహ్నాల లేయర్‌లో, నంబర్ వరుస ఇప్పటికే మరిన్ని బాణం మరియు పోలిక చిహ్నాలను చూపుతుంది.</string>
+    <string name="layout_number_row_shift_symbols_info">మీరు లెటర్ లేఅవుట్‌లో షిఫ్ట్‌ని పట్టుకున్నప్పుడు, నంబర్ వరుస అంకెల బదులుగా సింబల్ లేయర్ యొక్క పూర్తి వరుసను (= \\ &lt; &gt; [ ] { } | ~) చూపుతుంది. మీరు ఒక షిఫ్ట్‌తో ఆ చిహ్నాలను చేరుకోవచ్చు మరియు మీరు చిహ్నాల లేయర్‌కు మారాల్సిన అవసరం లేదు. రెండవ చిహ్నాల లేయర్‌లో, నంబర్ వరుస ఇప్పటికే మరిన్ని బాణం మరియు పోలిక చిహ్నాలను చూపుతుంది.</string>
     <string name="layout_number_row_shift_symbols_subtitle">అంకెల వరుసను చిహ్నాలుగా మార్చడానికి షిఫ్ట్‌ను నొక్కి పట్టుకోండి</string>
     <string name="layout_number_row_shift_symbols_title">షిఫ్ట్‌లో చిహ్నాలు</string>
     <string name="layout_number_row_subtitle">అక్షరాల పైన అంకెల వరుసను చూపండి</string>
@@ -6467,7 +6458,7 @@
     <string name="lookup_settings_recordings_title">రికార్డ్ చేయబడిన ఉచ్ఛారణలు</string>
     <string name="lookup_settings_selection_subtitle">ఎంచుకున్న వచనం కోసం ఇతర యాప్‌ల మెనులో షోలను వెతకండి</string>
     <string name="lookup_settings_selection_title">ఎంపిక మెనూలో వెతకండి</string>
-    <string name="lookup_settings_site_custom_hint">https://example.com/search?q=%s వంటి పదం వెళ్ళే చోట %s తో దాని చిరునామా. దాని పేరు ద్వారా ఓపెన్ ఇన్ మెనులో చూపబడుతుంది.</string>
+    <string name="lookup_settings_site_custom_hint" formatted="false">https://example.com/search?q=%s వంటి పదం వెళ్ళే చోట %s తో దాని చిరునామా. దాని పేరు ద్వారా ఓపెన్ ఇన్ మెనులో చూపబడుతుంది.</string>
     <string name="lookup_settings_site_custom_title">మీ స్వంత వెబ్‌సైట్</string>
     <string name="lookup_settings_site_subtitle">నిఘంటువు యొక్క ఓపెన్ ఇన్ మెనులో %1$sని ఆఫర్ చేయండి</string>
     <string name="lookup_settings_style_title">ట్యాప్ చేసిన పదం కోసం కార్డ్</string>
@@ -7528,7 +7519,6 @@
     <string name="paperless_url_hint">మీరు Paperlessని తెరిచే చిరునామా, ఉదాహరణకు https://paperless.example.com</string>
     <string name="paperless_url_title">సర్వర్ చిరునామా</string>
     <string name="paperless_wifi_only_subtitle">మీటర్ చేయని నెట్‌వర్క్ కోసం స్కాన్‌లు వేచి ఉంటాయి</string>
-    <string name="paperless_wifi_only_title">555</string>
     <string name="passthrough_service_label">WM కీబోర్డ్ సంజ్ఞలు</string>
     <string name="phoneformats_add_action">ఫార్మాట్‌ను జోడించండి</string>
     <string name="phoneformats_add_body">మీరు తరచుగా కాపీ చేసే ఫోన్ నంబర్‌ను టైప్ చేయండి. కీబోర్డ్ దాని నుండి ఒక ఫార్మాట్‌ను తయారు చేస్తుంది. మీరు మీరే ఒక ఫార్మాట్‌ను కూడా వ్రాయవచ్చు: X అనేది ఏదైనా అంకె, మరియు మీరు టైప్ చేసే అంకె సరిపోలాలి.</string>
@@ -8522,9 +8512,7 @@
     <string name="resources_battery_open">బ్యాటరీ వినియోగాన్ని తెరిచండి</string>
     <string name="resources_battery_share">ఫోన్ ఉపయోగించిన దాంట్లో %1$s</string>
     <string name="resources_cache_app">యాప్ కాష్</string>
-    <string name="resources_cache_code">2c373028</string>
     <string name="resources_cache_external">షేర్డ్ స్టోరేజ్ క్యాష్</string>
-    <string name="resources_caches_group">ქეშები</string>
     <string name="resources_caches_info">కీబోర్డ్ వేగంగా పని చేయడానికి ఉంచుకునే మరియు ఎప్పుడైనా మళ్లీ సృష్టించగల ఫైల్‌లు. నిల్వ తక్కువగా ఉన్నప్పుడు ఆండ్రాయిడ్ స్వయంచాలకంగా వాటిని క్లియర్ చేయవచ్చు.</string>
     <string name="resources_cpu_background">నేపథ్య పని</string>
     <string name="resources_cpu_drawing">డ్రాయింగ్</string>
@@ -8602,7 +8590,6 @@
         <item quantity="one">మరో %d చూపించు</item>
         <item quantity="other">మరో %d చూపించు</item>
     </plurals>
-    <string name="restore_history_off_note">555</string>
     <string name="restore_nav_subtitle">ఇటీవలి మార్పులను రద్దు చేయండి లేదా త후వుకు వెళ్లడానికి మీ సెట్టింగ్‌లను సేవ్ చేయండి</string>
     <string name="restore_nothing_to_undo">రద్దు చేయడానికి ఏమీ లేదు.</string>
     <string name="restore_point_before_restore">“%1$s” పునరుద్ధరించే ముందు</string>
@@ -8614,7 +8601,6 @@
     <string name="restore_point_delete_body">\"%1$s\" తొలగించబడింది. మీ సెట్టింగ్‌లు మారవు.</string>
     <string name="restore_point_delete_title">పునరుద్ధరణ పాయింట్‌ను తొలగించాలా?</string>
     <string name="restore_point_missing">ఈ పునరుద్ధరణ పాయింట్‌ను ఇక చదవలేము.</string>
-    <string name="restore_point_name_hint">555</string>
     <string name="restore_point_name_label">పేరు</string>
     <string name="restore_point_rename_action">పేరు మార్చు</string>
     <string name="restore_point_restore_action">పునరుద్ధరించు</string>
@@ -9102,7 +9088,6 @@
     <string name="search_kw_translate_models">ఆఫ్‌లైన్ అనువాద మోడల్ డౌన్‌లోడ్ తొలగింపు స్టోరేజ్ ml కిట్ గూగుల్</string>
     <string name="search_kw_translate_nllb">ఆఫ్‌లైన్ అనువాద మోడల్ డౌన్‌లోడ్ తొలగింపు స్టోరేజ్ nllb మెటా ఫేస్‌బుక్ ctranslate2 200 భాషలు స్వాహిలి అమ్హారిక్ యోరుబా వాణిజ్యేతర</string>
     <string name="search_kw_translate_only_downloaded">ఆఫ్‌లైన్ మోడల్ పికర్ మెనూ భాషా జాబితా షార్ట్‌ను ఫిల్టర్ చేయి దాచు</string>
-    <string name="search_kw_translate_server">openai అనుకూల స్వీయ-హోస్ట్ చేసిన లోకల్ llm ai మోడల్ ollama llama studio vllm localai చాట్ కంప్లీషన్స్</string>
     <string name="search_kw_typing">స్పెల్ చెక్, ఆటోకంప్లీట్, ప్రిడిక్టివ్ టెక్స్ట్, గ్లైడ్, స్వైప్ టైపింగ్, సంజ్ఞలు, పరిచయాలు, అన్‌డూ</string>
     <string name="search_kw_typing_auto_capitalize">ఆటోక్యాప్స్ ఆటోక్యాపిటలైజ్ ఆటోక్యాపిటలైజేషన్</string>
     <string name="search_kw_typing_auto_close_brackets">బ్రాకెట్లను స్వయంచాలకంగా మూసివేయి</string>
@@ -9698,7 +9683,6 @@
     <string name="speech_voices_missing_languages">%1$s కోసం ఆఫ్‌లైన్ వాయిస్ లేదు. ఫోన్ సొంత వాయిస్ వాటిని చదువుతుంది.</string>
     <string name="speech_voices_not_in_build">ఈ బిల్డ్‌లో ONNX రన్‌టైమ్ లేదు, కాబట్టి ఆఫ్‌లైన్ వాయిస్‌లు అందుబాటులో లేవు. ఫోన్ యొక్క స్వంత వాయిస్ బిగ్గరగా చదువుతుంది.</string>
     <string name="speech_voices_offline_build_info">ఈ ఆఫ్‌లైన్ బిల్డ్ వాయిస్‌లను డౌన్‌లోడ్ చేయలేదు. దీని బదులుగా ఫోన్ టెక్స్ట్-టు-స్పీచ్ వాయిస్‌ని ఉపయోగిస్తుంది.</string>
-    <string name="spell_checker_name">WM కీబోర్డ్ (హార్పర్)</string>
     <string name="spell_module_title">Hunspell స్పెల్ చెకర్</string>
     <string name="st_sign_in_no_client">ఈ బిల్డ్‌లో SmartThings సైన్-ఇన్ లేదు; దానికి బదులుగా వ్యక్తిగత యాక్సెస్ టోకెన్‌ను పేస్ట్ చేయండి.</string>
     <string name="st_sign_in_subtitle">మీ బ్రౌజర్ Samsung లాగిన్‌ను తెరుస్తుంది. SmartThings కీబోర్డ్‌కు ఒక కీని అందిస్తుంది, ఇది సుమారు ఒక నెల పాటు ఉపయోగించకపోతే మళ్ళీ కొత్తగా మారుతుంది.</string>
@@ -10351,7 +10335,6 @@
     <string name="sync_pause_title">సింక్ ని నిలిపివేయండి</string>
     <string name="sync_paused_title">సింక్ నిలిపివేయబడింది</string>
     <string name="systempacks_loading">పాక్‌ను చదువుతోంది…</string>
-    <string name="systempacks_none">555</string>
     <string name="systempacks_pack_empty">ఈ ప్యాక్ ఏ ఐకాన్‌లను జాబితా చేయలేదు.</string>
     <string name="text_actions_already_in">ఇప్పటికే %1$sలో ఉంది</string>
     <string name="text_actions_back_desc">చర్యలకు వెనక్కి వెళ్ళండి</string>
@@ -10632,7 +10615,6 @@
     <string name="theme_color_opacity_label">ఒపాసిటీ</string>
     <string name="theme_color_palette_neutral">తటస్థ</string>
     <string name="theme_color_palette_neutral_variant">తటస్థ వేరియంట్</string>
-    <string name="theme_color_palette_primary">प्राथमिक</string>
     <string name="theme_color_palette_secondary">ద్వితీయ</string>
     <string name="theme_color_palette_tab">పాలెట్</string>
     <string name="theme_color_palette_tertiary">మూడవది</string>
@@ -10875,9 +10857,7 @@
     <string name="theme_key_height_title">కీ ఎత్తు</string>
     <string name="theme_key_icons_from_theme_label">ఈ థీమ్ నుండి</string>
     <string name="theme_key_icons_hidden_label">మీ ఐకాన్ ప్యాక్ లేదా ఐకాన్‌ల స్క్రీన్ ద్వారా దాచబడింది</string>
-    <string name="theme_key_icons_remove_action">2c3730 2c373020 2c373024 2c373025</string>
     <string name="theme_key_icons_section_body">థీమ్ తొలగింపు, షిఫ్ట్, ఎంటర్ మరియు ఇతర కీలపై దాని స్వంత ఐకాన్‌ను గీయగలదు. మీ ఐకాన్‌ల నుండి చిత్రాన్ని ఎంచుకోండి. థీమ్ దాని స్వంత కాపీని ఉంచుకుంటుంది, కాబట్టి మీరు దాన్ని ఎగుమతి చేసినప్పుడు ఐకాన్ థీమ్‌తో వెళ్తుంది. ఐకాన్ ప్యాక్ లేదా మీరు ప్రదర్శన కింద ఎంచుకున్న ఐకాన్, ఆపై ఐకాన్‌లు మొదట వస్తాయి.</string>
-    <string name="theme_key_icons_section_title">मुख्य చిహ్నాలు</string>
     <string name="theme_key_override_add_action">ఒక కీని జోడించు</string>
     <string name="theme_key_override_add_body">ఒక అక్షరాన్ని టైప్ చేయండి లేదా ప్రత్యేక కీలలో ఒకదాన్ని ఎంచుకోండి.</string>
     <string name="theme_key_override_bold_label">బోల్డ్ లేబుల్</string>
@@ -11958,7 +11938,6 @@
     <string name="tooldetail_doc_scan_gallery_subtitle">స్కాన్ చేసిన పేజీలను Pictures/WM Keyboardలో కూడా ఉంచండి</string>
     <string name="tooldetail_doc_scan_gallery_title">గ్యాలరీకి సేవ్ చేయండి</string>
     <string name="tooldetail_doc_scan_in_keyboard_subtitle">టెక్స్ట్ స్కానర్ వలె కీస్ స్థానంలో అంతర్నిర్మిత స్కానర్ తెరుచుకుంటుంది. ఆఫ్: పూర్తి స్క్రీన్</string>
-    <string name="tooldetail_doc_scan_in_keyboard_title">555</string>
     <string name="tooldetail_doc_scan_info">ఇది గూగుల్ ప్లే సర్వీసెస్‌లో భాగంగా ఉన్న గూగుల్ డాక్యుమెంట్ స్కానర్‌ను తెరుస్తుంది, ఇందులో ఎడ్జ్ డిటెక్షన్, క్రాప్ మరియు షాడో క్లీనప్ ఉంటాయి. స్కాన్ చేసిన పేజీలు చిత్రాలుగా తిరిగి వస్తాయి. కీబోర్డ్ మళ్లీ తెరిచినప్పుడు వాటిని కెమెరా ఫోటోలాగే చాట్‌లో ఉంచుతుంది. ప్రాసెసింగ్ మీ పరికరంలోనే జరుగుతుంది.</string>
     <string name="tooldetail_doc_scan_module_installing_info">ఇన్‌బిల్ట్ స్కానర్‌ను డౌన్‌లోడ్ చేస్తోంది…</string>
     <string name="tooldetail_doc_scan_module_installing_sized_info">ఇన్‌బిల్ట్ స్కానర్‌ను డౌన్‌లోడ్ చేస్తోంది: %1$s / %2$s</string>
@@ -12317,7 +12296,6 @@
     <string name="tooldetail_notes_assist_needs_model">ఆన్-డివైస్ AI మోడల్ అవసరం</string>
     <string name="tooldetail_notes_assist_related_info">రెండు గమనికలు వాటి అసాధారణ పదాలను, లేదా అదే ఫోన్ నంబర్, చిరునామా లేదా లింక్‌ను పంచుకున్నప్పుడు వాటికి సంబంధం ఉంటుంది. అర్థం ద్వారా శోధన ఆన్‌లో ఉన్నప్పుడు (AI › అర్థం ద్వారా శోధన), విభిన్న పదాలలో ఒకే విషయం గురించిన గమనికలు కూడా కనుగొనబడతాయి.</string>
     <string name="tooldetail_notes_assist_related_subtitle">జాబితాలో అవి ఎక్కడ ఉన్నప్పటికీ, అదే విషయం గురించిన గమనికలు మరియు పిన్ చేసిన క్లిప్‌లు</string>
-    <string name="tooldetail_notes_assist_related_title">555</string>
     <string name="tooldetail_notes_assist_reminders_subtitle">నోట్‌లు మరియు పిన్ చేసిన క్లిప్‌లలో గడువులు మరియు పుట్టినరోజుల కోసం \"నాకు గుర్తు చేయి\"</string>
     <string name="tooldetail_notes_assist_reminders_title">రిమైండర్‌లు</string>
     <string name="tooldetail_notes_assist_subtitle">మీ నోట్‌లు మరియు పిన్ చేసిన క్లిప్‌ల కోసం శీర్షికలు, సారాంశాలు, కీలక వివరాలు మరియు రిమైండర్‌లు, ఈ ఫోన్‌లోనే ప్రాసెస్ చేయబడ్డాయి</string>
@@ -12436,7 +12414,6 @@
     <string name="tooldetail_power_drop_emoji_title">ఎమోజి సూచనలు</string>
     <string name="tooldetail_power_drop_floating_button_info">ఫ్లోటింగ్ బటన్ అనేది ఆండ్రాయిడ్ ప్రతి యాప్ పైన గీసే ఒక చిన్న విండో. పవర్ సేవింగ్ ముగిసినప్పుడు మీరు ఎక్కడ వదిలేశారో అక్కడికి తిరిగి వస్తుంది. ఇది ఆఫ్‌లో ఉన్నప్పుడు, బటన్ అలాగే ఉంటుంది మరియు యానిమేషన్స్ ఇంకా దాని త్వరిత మెనూ యానిమేట్ చేయకుండా ఆపుతుంది.</string>
     <string name="tooldetail_power_drop_floating_button_subtitle">ఇతర యాప్‌లపై గీసిన బటన్‌ను దాచండి</string>
-    <string name="tooldetail_power_drop_floating_button_title">फ्लोटिंग बटन</string>
     <string name="tooldetail_power_drop_glass_blur_subtitle">కీబోర్డ్ మరియు దాని పాపప్‌ల వెనుక ఉన్న యాప్‌ను గ్లాస్ థీమ్‌లు బ్లర్ చేయకుండా ఆపండి</string>
     <string name="tooldetail_power_drop_glass_blur_title">గ్లాస్ బ్లర్</string>
     <string name="tooldetail_power_drop_glide_info">స్వైప్ డీకోడ్ అనేది కీబోర్డ్ చేసే అత్యంత ఖరీదైన పని. చాలా మంది కీబోర్డ్‌ను ఉపయోగించడానికి ఇది కూడా ఒక కారణం, కాబట్టి ఈ సెట్టింగ్ డిఫాల్ట్‌గా ఆఫ్‌లో ఉంటుంది మరియు కేవలం ట్రైల్ మాత్రమే డ్రాప్ చేయబడుతుంది.</string>
@@ -13227,7 +13204,7 @@
     <string name="typing_flick_popup_info">ఫ్లిక్ దిశలు ఉన్న కీని మీరు నొక్కి పట్టుకున్నప్పుడు, కీ పైన ఒక పాపప్ కనిపిస్తుంది, అది మధ్య అక్షరాన్ని మరియు దాని అన్ని ఫ్లిక్ అక్షరాలను 3×3 గ్రిడ్‌లో చూపుతుంది. మీ వేలు ఏ దిశలో కదులుతుందో అది వెలుగుతుంది, కాబట్టి మీరు వేలు తీసే ముందు సరిచూసుకోవచ్చు. కీలు ఇప్పటికే వాటి ఫ్లిక్ ఆర్మ్‌లను చూపిస్తుంటే మరియు వాటి చుట్టూ ఉన్న కీలను పాపప్ కవర్ చేయకూడదనుకుంటే దీన్ని ఆఫ్ చేయండి. ఇది డిఫాల్ట్‌గా ఆన్‌లో ఉంటుంది.</string>
     <string name="typing_flick_popup_subtitle">ఫ్లిక్ కీని నొక్కి పట్టుకున్నప్పుడు దాని అక్షరాలు క్రాస్ ఆకారంలో కనిపిస్తాయి, మీ వేలి కింద ఉన్న అక్షరం వెలుగుతుంది</string>
     <string name="typing_flick_popup_title">ఫ్లిక్ పాపప్</string>
-    <string name="typing_flick_reach_info">గ్లైడ్ టైపింగ్ ఆన్‌లో ఉన్నప్పుడు, ఫ్లిక్ అక్షరాలు ఉన్న కీపై ప్రారంభమయ్యే స్వైప్, కీ యొక్క వికర్ణంతో కొలిచినప్పుడు మీ వేలు దిగిన చోటు నుండి ఈ దూరం వరకు ప్రయాణించే వరకు ఫ్లిక్‌గానే ఉంటుంది. ఆ తర్వాత, స్వైప్ గ్లైడ్ చేసిన పదంగా మారుతుంది. మలుపు తిరిగే స్వైప్ లేదా ఫ్లిక్ అక్షరం లేని దిశలో మరొక అక్షరాన్ని చేరుకునే స్వైప్ త్వరగా పదంగా మారుతుంది. ఆ కీలనుండి సుదీర్ఘ గ్లైడ్‌లు ఆలస్యంగా ప్రారంభమైతే రీచ్‌ను తగ్గించండి; సుదీర్ఘ ఫ్లిక్ పదంగా మారితే దాన్ని పెంచండి. డిఫాల్ట్ 141%.</string>
+    <string name="typing_flick_reach_info" formatted="false">గ్లైడ్ టైపింగ్ ఆన్‌లో ఉన్నప్పుడు, ఫ్లిక్ అక్షరాలు ఉన్న కీపై ప్రారంభమయ్యే స్వైప్, కీ యొక్క వికర్ణంతో కొలిచినప్పుడు మీ వేలు దిగిన చోటు నుండి ఈ దూరం వరకు ప్రయాణించే వరకు ఫ్లిక్‌గానే ఉంటుంది. ఆ తర్వాత, స్వైప్ గ్లైడ్ చేసిన పదంగా మారుతుంది. మలుపు తిరిగే స్వైప్ లేదా ఫ్లిక్ అక్షరం లేని దిశలో మరొక అక్షరాన్ని చేరుకునే స్వైప్ త్వరగా పదంగా మారుతుంది. ఆ కీలనుండి సుదీర్ఘ గ్లైడ్‌లు ఆలస్యంగా ప్రారంభమైతే రీచ్‌ను తగ్గించండి; సుదీర్ఘ ఫ్లిక్ పదంగా మారితే దాన్ని పెంచండి. డిఫాల్ట్ 141%.</string>
     <string name="typing_flick_reach_subtitle">గ్లైడ్ టైపింగ్ తీసుకునే ముందు, ఫ్లిక్ కీ నుండి స్వైప్ ఎంత దూరం వెళ్లగలదు మరియు అది ఫ్లిక్‌గా పరిగణించబడుతుంది</string>
     <string name="typing_flick_reach_title">ఫ్లిక్ రీచ్</string>
     <string name="typing_forward_delete_swipe_info">ఫార్వర్డ్ డిలీట్ కీని నొక్కి కుడివైపుకు స్వైప్ చేయండి. స్వైప్ యొక్క ప్రతి దశ కర్సర్ ముందు ఉన్న మరో పదాన్ని లేదా మరో అక్షరాన్ని తొలగిస్తుంది. ఇది బ్యాక్‌స్పేస్ స్వైప్ ఇతర వైపుకు చూపబడింది మరియు ఇది పైన పేర్కొన్న అదే మూడు సెట్టింగ్‌లను అనుసరిస్తుంది: ఒక దశ ఏమి తీసుకుంటుంది, మీరు దాన్ని మొదట చూస్తారా మరియు ఒక దశ కోసం మీరు ఎంత దూరం లాగుతారు. ఫార్వర్డ్ డిలీట్ కీ ప్రామాణిక కీబోర్డ్‌లో లేదు. లేఅవుట్ ఎడిటర్‌లో దీన్ని ఒక వరుసకు లేదా మీరు నొక్కి పట్టుకునే కీకి జోడించండి.</string>
@@ -13582,7 +13559,7 @@
     <string name="typing_key_swipe_preset_punctuation_desc">పీరియడ్ కీపై: ఎడమవైపు కామా, పైకి ప్రశ్న గుర్తు, కుడివైపు ఆశ్చర్యార్థకం</string>
     <string name="typing_key_swipe_preset_subtitle">సంఖ్యలు, చిహ్నాలు లేదా ఎడిటింగ్ షార్ట్‌కట్‌లు ఒకేసారి</string>
     <string name="typing_key_swipe_preset_symbols">చిహ్నాలు</string>
-    <string name="typing_key_swipe_preset_symbols_desc">టాప్ వరుసలో పైకి మరియు ఎడమవైపుకు ! @ # $ % ^ &amp; * ( )</string>
+    <string name="typing_key_swipe_preset_symbols_desc" formatted="false">టాప్ వరుసలో పైకి మరియు ఎడమవైపుకు ! @ # $ % ^ &amp; * ( )</string>
     <string name="typing_key_swipe_preset_title">ప్రీసెట్‌ను జోడించండి</string>
     <string name="typing_key_swipe_row_title">%1$s కీ</string>
     <string name="typing_key_swipes_info">ఒక కీ చుట్టూ ఉన్న ఎనిమిది దిశలలో దేనిపైనైనా ఒక అక్షరాన్ని లేదా చర్యను ఉంచండి, మరియు కీ నుండి ఆ దిశలో ఒక చిన్న స్వైప్ దాన్ని టైప్ చేస్తుంది లేదా రన్ చేస్తుంది. స్వైప్‌లు కీకి చెందినవి, లేఅవుట్‌కు కాదు, కాబట్టి మీరు Qకి కుడివైపున పైన ఉంచిన 1 QWERTY, AZERTY మరియు Q ఉన్న ప్రతి ఇతర లేఅవుట్‌లో ఉంటుంది. లేఅవుట్ ఇప్పటికే ఆ దిశలో స్వైప్‌ను కలిగి ఉన్న చోట, లేఅవుట్ యొక్క స్వంత స్వైప్ అలాగే ఉంటుంది. ప్రతి కీ దాని స్వైప్‌లను దాని ముఖంపై చిన్నగా గీస్తుంది, మరియు గ్లైడ్ టైపింగ్ ఇప్పటికీ పనిచేస్తుంది: తిరిగే స్వైప్, లేదా మరొక అక్షరంలోకి కొనసాగే స్వైప్, ఒక పదాన్ని గ్లైడ్ చేస్తుంది. స్వైప్‌లు ఉన్న కీ దాని సూచన కోసం స్వైప్ డౌన్‌ను మరియు ఎంచుకోవడానికి స్లైడ్‌ను వదులుకుంటుంది. అక్షరాల పేజీకి మాత్రమే అవి లభిస్తాయి.</string>
@@ -13660,12 +13637,12 @@
     <string name="typing_letter_swipe_select_key_label">కీకి స్లైడ్ చేయండి</string>
     <string name="typing_letter_swipe_type_words_desc">కీలపై స్వైప్ చేయడం ద్వారా ఒక పదాన్ని టైప్ చేయవచ్చు</string>
     <string name="typing_letter_swipe_type_words_label">పదాలను టైప్ చేయండి</string>
-    <string name="typing_lm_strength_info">మీరు పదాన్ని టైప్ చేస్తున్నప్పుడు, సందర్భ మోడల్ ఇప్పటివరకు ఉన్న వాక్యాన్ని చదువుతుంది మరియు దానికి సరిపోయే అభ్యర్థులను పైకి తెస్తుంది, ఉదాహరణకు \"want to\" తర్వాత \"by\" స్థానంలో \"buy\" వస్తుంది. ఇది ఒక పదాన్ని ఎంతవరకు పైకి లేదా క్రిందికి తీసుకురావాలో నిర్దేశిస్తుంది. వేలాది టైప్ చేసిన వాక్యాలపై కొలవబడిన డిఫాల్ట్ విలువ 100%. తక్కువ విలువ ఇస్తే కీలు మరియు నిఘంటువులపై ఎక్కువ నమ్మకం ఉంచుతుంది, మరియు 0% మోడల్‌ను ర్యాంకింగ్ నుండి దూరంగా ఉంచుతుంది, అదే సమయంలో ఇది తదుపరి పదాన్ని అంచనా వేస్తూనే ఉంటుంది. ఎక్కువ విలువ ఇస్తే మోడల్ కీలు టైప్ చేసిన వాటిని తరచుగా భర్తీ చేయడానికి అనుమతిస్తుంది, ఇది అజాగ్రత్తగా టైప్ చేయడంలో సహాయపడుతుంది మరియు మీరు ఉద్దేశించని పదాన్ని కూడా ఎంచుకోవచ్చు.</string>
+    <string name="typing_lm_strength_info" formatted="false">మీరు పదాన్ని టైప్ చేస్తున్నప్పుడు, సందర్భ మోడల్ ఇప్పటివరకు ఉన్న వాక్యాన్ని చదువుతుంది మరియు దానికి సరిపోయే అభ్యర్థులను పైకి తెస్తుంది, ఉదాహరణకు \"want to\" తర్వాత \"by\" స్థానంలో \"buy\" వస్తుంది. ఇది ఒక పదాన్ని ఎంతవరకు పైకి లేదా క్రిందికి తీసుకురావాలో నిర్దేశిస్తుంది. వేలాది టైప్ చేసిన వాక్యాలపై కొలవబడిన డిఫాల్ట్ విలువ 100%. తక్కువ విలువ ఇస్తే కీలు మరియు నిఘంటువులపై ఎక్కువ నమ్మకం ఉంచుతుంది, మరియు 0% మోడల్‌ను ర్యాంకింగ్ నుండి దూరంగా ఉంచుతుంది, అదే సమయంలో ఇది తదుపరి పదాన్ని అంచనా వేస్తూనే ఉంటుంది. ఎక్కువ విలువ ఇస్తే మోడల్ కీలు టైప్ చేసిన వాటిని తరచుగా భర్తీ చేయడానికి అనుమతిస్తుంది, ఇది అజాగ్రత్తగా టైప్ చేయడంలో సహాయపడుతుంది మరియు మీరు ఉద్దేశించని పదాన్ని కూడా ఎంచుకోవచ్చు.</string>
     <string name="typing_lm_strength_subtitle">కాంటెక్స్ట్ మోడల్ మీరు టైప్ చేసేదాని కోసం అందించే పదాలను ఎంతవరకు మారుస్తుంది</string>
     <string name="typing_lm_strength_title">భాషా నమూనా బలం</string>
     <string name="typing_magnifier_follows_subtitle">మాగ్నిఫైయర్‌ను కర్సర్ పై ఉంచండి. ఆఫ్‌లో ఉంటే, ఇది కీబోర్డ్ పైన ఉంటుంది</string>
     <string name="typing_magnifier_follows_title">టెక్స్ట్‌ను అనుసరించండి</string>
-    <string name="typing_mistype_tolerance_info">ప్రతి ట్యాప్ అది ఎక్కడ పడిందో దాని ఆధారంగా చదవబడుతుంది, అది తాకిన కీ ఆధారంగా మాత్రమే కాదు, కాబట్టి కీ అంచు దగ్గర ఉన్న ట్యాప్‌ను దాని పక్కన ఉన్న కీగా కూడా చదవవచ్చు. ఇది ఆ పఠనం ఎంత ఉదారంగా ఉండాలో సెట్ చేస్తుంది. 100% కంటే ఎక్కువ ఉంటే, పక్కనే ఉన్న కీ లోపల పడే ట్యాప్ కూడా పొరపాటుగా పరిగణించబడుతుంది, ఇది వేగవంతమైన లేదా హడావిడి టైపింగ్‌కు మరియు పెద్ద వేళ్లకు సరిపోతుంది. 100% కంటే తక్కువ ఉంటే, మీరు నొక్కిన కీని ఎక్కువగా నమ్ముతారు, ఇది జాగ్రత్తగా టైపింగ్ చేయడానికి సరిపోతుంది. ఇది స్ట్రిప్ ఏ పదాలను అందిస్తుందో మరియు ఆటోకరెక్ట్ దేనిని ఎంచుకుంటుందో మారుస్తుంది. డిఫాల్ట్ 100%.</string>
+    <string name="typing_mistype_tolerance_info" formatted="false">ప్రతి ట్యాప్ అది ఎక్కడ పడిందో దాని ఆధారంగా చదవబడుతుంది, అది తాకిన కీ ఆధారంగా మాత్రమే కాదు, కాబట్టి కీ అంచు దగ్గర ఉన్న ట్యాప్‌ను దాని పక్కన ఉన్న కీగా కూడా చదవవచ్చు. ఇది ఆ పఠనం ఎంత ఉదారంగా ఉండాలో సెట్ చేస్తుంది. 100% కంటే ఎక్కువ ఉంటే, పక్కనే ఉన్న కీ లోపల పడే ట్యాప్ కూడా పొరపాటుగా పరిగణించబడుతుంది, ఇది వేగవంతమైన లేదా హడావిడి టైపింగ్‌కు మరియు పెద్ద వేళ్లకు సరిపోతుంది. 100% కంటే తక్కువ ఉంటే, మీరు నొక్కిన కీని ఎక్కువగా నమ్ముతారు, ఇది జాగ్రత్తగా టైపింగ్ చేయడానికి సరిపోతుంది. ఇది స్ట్రిప్ ఏ పదాలను అందిస్తుందో మరియు ఆటోకరెక్ట్ దేనిని ఎంచుకుంటుందో మారుస్తుంది. డిఫాల్ట్ 100%.</string>
     <string name="typing_mistype_tolerance_subtitle">పక్కనే ఉన్న కీపై ట్యాప్ ఎంత దూరం పడినా అది తప్పుగా పరిగణించబడుతుంది</string>
     <string name="typing_mistype_tolerance_title">మిస్టైప్ టాలరెన్స్</string>
     <string name="typing_modifier_drag_info">Shift నుండి ఒక అక్షరంపైకి లాగి వదలండి, అది క్యాపిటల్ టైప్ చేస్తుంది. Ctrl, Alt లేదా Meta నుండి ఒక కీపైకి లాగితే, Ctrl+C వంటి ఆ షార్ట్‌కట్‌ను పంపుతుంది. మీ స్వంత సంజ్ఞలకు ఆ డ్రాగ్‌లు అడ్డు వస్తే దీన్ని ఆపివేయండి. Shiftని ట్యాప్ చేయడం, క్యాప్స్ లాక్ కోసం డబుల్ ట్యాప్ చేయడం మరియు వేరే వేలితో క్యాపిటల్స్ టైప్ చేయడానికి దాన్ని పట్టుకోవడం అన్నీ పని చేస్తూనే ఉంటాయి.</string>
@@ -14682,7 +14659,6 @@
     <string name="voice_system_input_pick_hint">ఈ పేజీలో వాయిస్ ఇన్‌పుట్‌ను ట్యాప్ చేసి WM కీబోర్డ్‌ను ఎంచుకోండి</string>
     <string name="voice_system_input_pick_subtitle">Android సెట్టింగ్‌లను తెరుస్తుంది, ఇక్కడ WM కీబోర్డ్‌ను ఎంచుకోవచ్చు</string>
     <string name="voice_system_input_pick_title">ఫోన్ వాయిస్ ఇన్‌పుట్‌ని ఎంచుకోండి</string>
-    <string name="voice_system_input_subtitle">2c373026 2c373027</string>
     <string name="voice_system_input_title">ఇతర యాప్‌ల కోసం వాయిస్ ఇన్‌పుట్</string>
     <string name="voice_system_on_device_subtitle">భాష కోసం అందుబాటులో ఉన్నప్పుడు మీ ఫోన్‌లోని స్పీచ్ మోడల్‌ను ఉపయోగించండి</string>
     <string name="voice_system_on_device_title">ఆన్-డివైస్ గుర్తింపుకు ప్రాధాన్యత ఇవ్వండి</string>
@@ -14751,7 +14727,6 @@
     <string name="voice_vad_threshold_value">%1$d%%</string>
     <string name="voice_vad_title">వాక్య ముగింపు డిటెక్టర్</string>
     <string name="voice_vosk_group">Vosk నమూనాలు</string>
-    <string name="voice_vosk_model_info">Vosk इस फ़ोन पर Alpha Cephei के छोटे Kaldi मॉडल चलाता है, प्रत्येक भाषा के लिए एक, उनमें से अधिकांश लगभग 40 MB के हैं। जब आप बोलते हैं, तो शब्द फ़ील्ड में चले जाते हैं, और वाक्यांश \"विराम के बाद रोकें\" में सेट विराम के बाद अपने आप समाप्त हो जाता है। वे बिना किसी चिह्न के छोटे अक्षरों में शब्द लिखते हैं; उनके लिए \"विराम चिह्न और बड़े अक्षर जोड़ें\" चालू करें। आप जिस भी भाषा में बोलकर टाइप करते हैं, उसके लिए मॉडल डाउनलोड करें; यहाँ बिना मॉडल वाली भाषा सिस्टम पहचानकर्ता का उपयोग करती है। प्रत्येक alphacephei.com से एक ज़िप के रूप में आता है, अनपैक होने से पहले इसके SHA-256 के विरुद्ध जाँच की जाती है।</string>
     <string name="voice_whistle_group">విజిల్ మోడల్</string>
     <string name="voice_whistle_model_info">విజిల్ అనేది కాక్టస్ కంప్యూట్ ద్వారా రూపొందించబడిన స్పీచ్ రికగ్నిషన్ మోడల్, ఇది ఈ ఫోన్‌లో రన్ అవుతుంది. ఇది ఇంగ్లీష్, జర్మన్, ఫ్రెంచ్, స్పానిష్, ఇటాలియన్, డచ్ మరియు పోలిష్ భాషలను కవర్ చేస్తుంది. ఇది చాలా చిన్నది మరియు వేగవంతమైనది, మీరు మాట్లాడటం ఆపిన వెంటనే ఒక పదబంధం టైప్ చేయబడుతుంది. మరొక భాషా లేఅవుట్ వాడుకలో ఉన్నప్పుడు, డిక్టేషన్ సిస్టమ్ రికగ్నైజర్‌ను ఉపయోగిస్తుంది. ఈ మోడల్ హగ్గింగ్ ఫేస్ నుండి ఒకసారి డౌన్‌లోడ్ అవుతుంది, ఆ తర్వాత ఎటువంటి ఆడియో ఫోన్ నుండి బయటకు వెళ్లదు.</string>
     <string name="voice_whistle_model_missing">డౌన్‌లోడ్ చేయబడలేదు · %1$s</string>

@@ -118,7 +118,6 @@
     <string name="core_content_note_tag_work">업무</string>
     <string name="core_content_selection_macro_add_contact">연락처</string>
     <string name="core_content_selection_macro_add_furigana">후리가나 추가</string>
-    <string name="core_content_selection_macro_add_nikud">ᡠᢃ ᢅᢘᡦ</string>
     <string name="core_content_selection_macro_add_tashkeel">타슈킬 추가</string>
     <string name="core_content_selection_macro_calendar">캘린더</string>
     <string name="core_content_selection_macro_call">통화</string>
@@ -207,7 +206,6 @@
         <item quantity="one">앱이 키보드에서 감시할 수 없는 트리거 %1$d개를 제거했습니다. 스니펫은 목록에 유지됩니다.</item>
         <item quantity="other">앱이 키보드에서 감시할 수 없는 트리거 %1$d개를 제거했습니다. 스니펫은 목록에 유지됩니다.</item>
     </plurals>
-    <string name="core_content_snippet_text_bad_header">===2로 시작하지만 전체 === 트리거 === 줄이 아닙니다. ===로 텍스트 줄을 시작하려면 대신 \2===2을(를) 작성하세요</string>
     <string name="core_content_snippet_text_bad_pattern">이 패턴을 사용할 수 없습니다: %1$s</string>
     <string name="core_content_snippet_text_bad_value">%1$s은(는) %2$s일 수 없습니다</string>
     <string name="core_content_snippet_text_before_header">첫 번째 === 트리거 === 줄 앞의 텍스트입니다. 블록을 하나로 시작하거나 줄을 #으로 시작하세요.</string>
@@ -220,7 +218,7 @@
     <string name="core_content_snippet_text_skipped_line">오류가 있는 %1$d행의 스니펫을 건너뛰었습니다</string>
     <string name="core_content_snippet_text_unknown_link">\@link의 이름은 %1$s이며, 여기에 해당 트리거가 있는 스니펫이 없습니다</string>
     <string name="core_content_snippet_text_unknown_picture">\@picture은(는) 스니펫에서 사용하지 않는 %1$s을(를) 참조합니다. 스니펫 자체 편집기에서 사진을 추가하세요.</string>
-    <string name="core_content_snippet_text_unknown_setting">키보드가 %1$s 설정을 알지 못합니다. 스니펫 텍스트를 @로 시작하려면 대신 \@를 입력하세요.</string>
+    <string name="core_content_snippet_text_unknown_setting">키보드가 %1$s 설정을 알지 못합니다. 스니펫 텍스트를 @로 시작하려면 대신 \\@를 입력하세요.</string>
     <string name="core_content_snippet_var_app_info">입력 중인 앱 이름</string>
     <string name="core_content_snippet_var_battery_info">배터리 잔량 (예: 85%)</string>
     <string name="core_content_snippet_var_clip_info">가장 최근 클립보드 항목</string>
@@ -228,7 +226,6 @@
     <string name="core_content_snippet_var_date_info">오늘 날짜</string>
     <string name="core_content_snippet_var_datetime_info">날짜와 시간</string>
     <string name="core_content_snippet_var_day_info">일(날짜)</string>
-    <string name="core_content_snippet_var_greeting_info">ሀረሀረሀረ ሀረሀረሀረ ሀረሀረሀረ</string>
     <string name="core_content_snippet_var_isodate_info">ISO 형식의 날짜(예: 2026-07-19)</string>
     <string name="core_content_snippet_var_isotime_info">ISO 형식의 날짜 및 시간</string>
     <string name="core_content_snippet_var_language_info">입력하는 키보드 언어</string>

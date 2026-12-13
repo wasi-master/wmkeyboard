@@ -207,7 +207,7 @@
         <item quantity="one">Aplikacija je odstranila %1$d sprožilec, ki ga tipkovnica ne more spremljati. Njegov izrez ostane na seznamu.</item>
         <item quantity="other">Aplikacija je odstranila %1$d sprožilcev, ki jih tipkovnica ne more spremljati. Njihovi izrezki ostanejo na seznamu.</item>
     </plurals>
-    <string name="core_content_snippet_text_bad_header">Se začne z ===, vendar ni celotna sprožilna vrstica ===. Če želite začeti vrstico besedila z ===, namesto tega napišite \===</string>
+    <string name="core_content_snippet_text_bad_header">Se začne z ===, vendar ni celotna sprožilna vrstica ===. Če želite začeti vrstico besedila z ===, namesto tega napišite \\===</string>
     <string name="core_content_snippet_text_bad_pattern">Vzorca ni mogoče uporabiti: %1$s</string>
     <string name="core_content_snippet_text_bad_value">%1$s ne more biti %2$s</string>
     <string name="core_content_snippet_text_before_header">Besedilo pred prvo vrstico sprožilca 222 222. Začnite blok z enim ali začnite vrstico z #</string>
@@ -220,7 +220,7 @@
     <string name="core_content_snippet_text_skipped_line">Preskočen izrezek v vrstici %1$d, ki vsebuje napako</string>
     <string name="core_content_snippet_text_unknown_link">Povezava @link imenuje %1$s in noben izrez tukaj nima tega sprožilca</string>
     <string name="core_content_snippet_text_unknown_picture">Slika @picture ima ime %1$s, ki je ne uporablja noben izrezek. Dodajte slike v lastnem urejevalniku izrezka</string>
-    <string name="core_content_snippet_text_unknown_setting">Tipkovnica ne pozna nastavitve %1$s. Če želite besedilo izrezka začeti z znakiem @, namesto tega napišite \@</string>
+    <string name="core_content_snippet_text_unknown_setting">Tipkovnica ne pozna nastavitve %1$s. Če želite besedilo izrezka začeti z znakiem @, namesto tega napišite \\@</string>
     <string name="core_content_snippet_var_app_info">Ime aplikacije, v kateri tipkate</string>
     <string name="core_content_snippet_var_battery_info">Stanje napolnjenosti baterije, na primer 85 %</string>
     <string name="core_content_snippet_var_clip_info">Najnovejši vnos v odložišču</string>

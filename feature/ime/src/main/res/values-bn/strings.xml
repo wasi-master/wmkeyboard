@@ -977,7 +977,6 @@
     <string name="ime_custom_toggle_auto_caps">স্বয়ংক্রিয় বড় হাতের অক্ষর</string>
     <string name="ime_custom_toggle_glide">গ্লাইড টাইপিং</string>
     <string name="ime_custom_toggle_key_hints">কী ইঙ্গিত</string>
-    <string name="ime_custom_toggle_key_popup">ਕੀ ਪੌਪਅੱਪ</string>
     <string name="ime_custom_toggle_number_row">নম্বর সারি</string>
     <string name="ime_custom_toggle_reduce_motion">মোশন কমান</string>
     <string name="ime_custom_toggle_sound">কী সাউন্ড</string>
@@ -988,7 +987,6 @@
     <string name="ime_delete_redo_chip">‘%1$s’ আবার করুন</string>
     <string name="ime_delete_redo_plain">আবার মুছুন</string>
     <string name="ime_delete_undo_chip">“%1$s” পূর্বাবস্থায় ফেরান</string>
-    <string name="ime_delete_undo_dismiss_desc">পূর্বাবस्थায় ফেরানো লুকান</string>
     <string name="ime_delete_undo_plain">মুছে ফেলা পূর্বাবস্থায় ফেরান</string>
     <string name="ime_dict_add_vocab_action">শব্দভাণ্ডারে যোগ করুন</string>
     <string name="ime_dict_antonyms_label">বিপরীত শব্দ</string>
@@ -1551,7 +1549,6 @@
     <string name="ime_gif_favourites_empty">এখনও কোনো প্রিয় GIF নেই। যোগ করতে একটি GIF-এ দীর্ঘক্ষণ চাপ দিন।</string>
     <string name="ime_gif_favourites_label">পছন্দসই</string>
     <string name="ime_gif_item_desc">GIF</string>
-    <string name="ime_gif_need_key_body">GIF টুলের জন্য Klipy বা GIPHY থেকে একটি API কী প্রয়োজন। উভয় কী-ই বিনামূল্যে পাওয়া যায়। এই টুলের সেটিংসে একটি কী যোগ করুন।</string>
     <string name="ime_gif_recent_empty">আপনার পাঠানো জিআইএফ (GIF) এখানে দেখা যাবে।</string>
     <string name="ime_gif_recent_label">সাম্প্রতিক</string>
     <string name="ime_gif_search_empty">“%1$s”-এর জন্য কোনো জিআইএফ (GIF) নেই</string>
@@ -3167,8 +3164,6 @@
     <string name="ime_sticker_info_untitled">কোনো শিরোনাম নেই</string>
     <string name="ime_sticker_local_search_empty">আপনার কোনো স্টিকার “%1$s”-এর সাথে মেলে না</string>
     <string name="ime_sticker_manage_packs_action">প্যাক ম্যানেজ করুন</string>
-    <string name="ime_sticker_need_key_body">স্টিকার টুলের জন্য Klipy বা GIPHY থেকে একটি API কী প্রয়োজন। উভয় কী-ই বিনামূল্যে পাওয়া যায়। এই টুলের সেটিংসে একটি কী যোগ করুন।</string>
-    <string name="ime_sticker_no_packs_empty">এখনও কোনো স্টিকার প্যাক নেই। সেটিংসে একটি প্যাক তৈরি করুন। এছাড়াও আপনি Klipy বা GIPHY থেকে কোনো স্টিকার এখানে সেভ করতে চাইলে সেটি চেপে ধরে রাখতে পারেন।</string>
     <plurals name="ime_sticker_offer_count">
         <item quantity="one">%1$dটি স্টিকার</item>
         <item quantity="other">%1$dটি স্টিকার</item>

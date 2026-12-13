@@ -14,7 +14,6 @@
     <string name="core_input_cjk_pack_furigana_subtitle">선택한 일본어 텍스트에 후리가나를 추가하기 위해 한자가 포함된 단어의 읽는 법을 표시합니다.</string>
     <string name="core_input_cjk_pack_furigana_title">후리가나 읽기</string>
     <string name="core_input_cjk_pack_hanja_subtitle">한글 단어와 한자 30만 개가 포함되어 있습니다. 추천 바에서 한자를 표시하려면 이 팩이 필요합니다.</string>
-    <string name="core_input_cjk_pack_hanja_title">ᡠᢃ ᢅᢘᡦ</string>
     <string name="core_input_cjk_pack_hunspell_ar_subtitle">Ayaspell을 사용하여 접두사 및 접미사가 포함된 단어를 인식하고 오탈자를 교정합니다.</string>
     <string name="core_input_cjk_pack_hunspell_ar_title">아랍어 맞춤법 사전</string>
     <string name="core_input_cjk_pack_hunspell_tr_subtitle">hunspell-tr을 사용하여 접미사가 있는 단어를 인식하고 오탈자를 수정합니다.</string>
@@ -26,9 +25,7 @@
     <string name="core_input_cjk_pack_kiwi_subtitle">띄어쓰기 교정이 한국어를 읽는 방식입니다. 압축 해제 시 약 100MB가 소요됩니다.</string>
     <string name="core_input_cjk_pack_kiwi_title">간격 보정 모델</string>
     <string name="core_input_cjk_pack_louis_subtitle">점자 약자 입력을 위한 Liblouis 번역 테이블입니다.</string>
-    <string name="core_input_cjk_pack_louis_title">ᡠᢃ ᢅᢘᡦ</string>
     <string name="core_input_cjk_pack_nikud_subtitle">Phonikud, 선택한 히브리어 텍스트에 모음 부호(니쿠드)를 추가하기 위한 기능.</string>
-    <string name="core_input_cjk_pack_nikud_title">ᡠᢃ ᢅᢘᡦ</string>
     <string name="core_input_cjk_pack_pinyin_ngrams_subtitle">중국어 웹 및 뉴스 텍스트를 기반으로 계산된 단어 연결 순서입니다. 병음 사전과 함께 제공됩니다. 이 기능을 사용하면 \'wbxh\'와 같은 이니셜 입력 시 관련 없는 두 단어가 아닌 \'我不喜欢(나는 좋아하지 않는다)\'이 먼저 표시됩니다.</string>
     <string name="core_input_cjk_pack_pinyin_ngrams_title">중국어 단어 쌍</string>
     <string name="core_input_cjk_pack_pinyin_subtitle">CC-CEDICT 기반의 한자 및 구문, 120,000개 항목. 키보드에서 중국어 변환을 위해 이 팩이 필요합니다.</string>

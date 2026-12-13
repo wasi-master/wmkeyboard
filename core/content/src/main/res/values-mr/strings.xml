@@ -207,7 +207,7 @@
         <item quantity="one">ॲपने %1$d ट्रिगर काढला आहे ज्यावर कीबोर्ड लक्ष ठेवू शकत नाही. त्याचे स्निपेट लिस्टमध्येच राहील.</item>
         <item quantity="other">ॲपने %1$d ट्रिगर्स काढले आहेत ज्यावर कीबोर्ड लक्ष ठेवू शकत नाही. त्यांची स्निपेट्स लिस्टमध्येच राहतील.</item>
     </plurals>
-    <string name="core_content_snippet_text_bad_header">=== ने सुरू होते पण संपूर्ण === ट्रिगर === ओळ नाही. मजकुराची ओळ === ने सुरू करण्यासाठी, त्याऐवजी \=== लिहा</string>
+    <string name="core_content_snippet_text_bad_header">=== ने सुरू होते पण संपूर्ण === ट्रिगर === ओळ नाही. मजकुराची ओळ === ने सुरू करण्यासाठी, त्याऐवजी \\=== लिहा</string>
     <string name="core_content_snippet_text_bad_pattern">हा पॅटर्न वापरता येत नाही: %1$s</string>
     <string name="core_content_snippet_text_bad_value">%1$s %2$s असू शकत नाही</string>
     <string name="core_content_snippet_text_before_header">पहिल्या === ट्रिगर === ओळीपूर्वीचा मजकूर. एकाने ब्लॉक सुरू करा किंवा ओळ # ने सुरू करा</string>
@@ -220,7 +220,7 @@
     <string name="core_content_snippet_text_skipped_line">ओळ %1$d वरील स्निपेट वगळले, ज्यामध्ये चूक आहे</string>
     <string name="core_content_snippet_text_unknown_link">\@link चे नाव %1$s आहे, आणि येथे कोणत्याही स्निपेटमध्ये तो ट्रिगर नाही</string>
     <string name="core_content_snippet_text_unknown_picture">%1$s नावाची @picture, जी कोणतीही स्निपेट वापरत नाही. स्निपेटच्या स्वतःच्या एडिटरमध्ये चित्रे जोडा</string>
-    <string name="core_content_snippet_text_unknown_setting">कीबोर्डला %1$s सेटिंग माहित नाही. @ ने स्निपेटचा मजकूर सुरू करण्यासाठी, त्याऐवजी \@ लिहा</string>
+    <string name="core_content_snippet_text_unknown_setting">कीबोर्डला %1$s सेटिंग माहित नाही. @ ने स्निपेटचा मजकूर सुरू करण्यासाठी, त्याऐवजी \\@ लिहा</string>
     <string name="core_content_snippet_var_app_info">तुम्ही ज्या ॲपमध्ये टाईप करत आहात त्याचे नाव</string>
     <string name="core_content_snippet_var_battery_info">बॅटरी चार्ज, उदाहरणार्थ 85%</string>
     <string name="core_content_snippet_var_clip_info">क्लिपबोर्डवरील सर्वात नवीन एन्ट्री</string>

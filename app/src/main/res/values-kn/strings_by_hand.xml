@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Translations a person wrote or checked. tools/i18n/pull-play-translations.py
+     never writes these keys into strings.xml beside this file, so a Play pull
+     keeps them. A key here must not also be in that strings.xml: a resource
+     declared twice fails the build. -->
+<resources>
+    <string name="fonts_tool_gif_desc">GIFಗಳನ್ನು ಹುಡುಕಿ (KLIPY, GIPHY) ಮತ್ತು ಅವುಗಳನ್ನು ಕೀಬೋರ್ಡ್‌ನಿಂದ ಕಳುಹಿಸಿ</string>
+    <string name="import_stickers_empty_subtitle">ನಿಮ್ಮ ಫೋಟೋಗಳಿಂದ ಸ್ಟಿಕ್ಕರ್‌ಗಳನ್ನು ಸೇರಿಸಿ, ಅಥವಾ ಕೀಬೋರ್ಡ್‌ನಲ್ಲಿರುವ KLIPY ಅಥವಾ GIPHY ಸ್ಟಿಕ್ಕರ್ ಅನ್ನು ಒತ್ತಿ ಹಿಡಿದುಕೊಳ್ಳಿ</string>
+    <string name="languages_fancy_fonts_info">ಯಾವುದೇ ವರ್ಣಮಾಲೆಯಿಂದ ಒಂದು ಶೈಲಿಯನ್ನು ರಚಿಸಿ: ಫ್ಯಾನ್ಸಿ-ಟೆಕ್ಸ್ಟ್ ವೆಬ್‌ಸೈಟ್‌ನಿಂದ ಫಾಂಟ್‌ನ ಅಕ್ಷರಗಳನ್ನು ನಕಲಿಸಿ ಇಲ್ಲಿ ಅಂಟಿಸಿ. ನಿಮ್ಮ ಫಾಂಟ್‌ಗಳು ಅಂತರ್ನಿರ್ಮಿತ ಶೈಲಿಗಳ ನಂತರ ಕೀಲಿಗಳ ಮೇಲಿನ ಪಟ್ಟಿಯಲ್ಲಿ ಸೇರುತ್ತವೆ. ನೀವು ಬಿಟ್ಟ ಅಕ್ಷರಗಳು ಸಾಮಾನ್ಯವಾಗಿಯೇ ಟೈಪ್ ಆಗುತ್ತವೆ. ಒಂದು ಅಕ್ಷರಕ್ಕೆ ಹಲವು ಚಿಹ್ನೆಗಳನ್ನು ನೀಡಲು ಅಕ್ಷರಗಳನ್ನು ಸ್ಪೇಸ್‌ಗಳಿಂದ ಬೇರ್ಪಡಿಸಿ, ಉದಾಹರಣೆಗೆ (a) (b) (c).</string>
+    <string name="layout_extend_edge_keys_info">ಕೆಲವು ಸಾಲುಗಳು ಕೀಬೋರ್ಡ್‌ಗಿಂತ ಚಿಕ್ಕದಾಗಿರುತ್ತವೆ, ಉದಾಹರಣೆಗೆ QWERTY ಯ A ನಿಂದ L ಸಾಲು. ಅವುಗಳ ಎಡ ಮತ್ತು ಬಲ ತುದಿಗಳಲ್ಲಿ ಖಾಲಿ ಜಾಗವಿರುತ್ತದೆ. ಈ ಸೆಟ್ಟಿಂಗ್ ಆನ್ ಆಗಿದ್ದರೆ, ಆ ಜಾಗದಲ್ಲಿ ಟ್ಯಾಪ್ ಮಾಡುವುದರಿಂದ ಆ ಸಾಲಿನ ತುದಿಯಲ್ಲಿರುವ ಕೀ ಟೈಪ್ ಆಗುತ್ತದೆ, ಅಂದರೆ A ಯ ಎಡಭಾಗದಲ್ಲಿ ಟ್ಯಾಪ್ ಮಾಡಿದರೆ A ಟೈಪ್ ಆಗುತ್ತದೆ. ಕೀಗಳ ಗಾತ್ರ ಅಥವಾ ಸ್ಥಾನ ಬದಲಾಗುವುದಿಲ್ಲ. ನೀವು ಟ್ಯಾಪ್ ಮಾಡಬಹುದಾದ ಪ್ರದೇಶ ಮಾತ್ರ ದೊಡ್ಡದಾಗುತ್ತದೆ.</string>
+    <string name="search_kw_translate_server">openai ಹೊಂದಾಣಿಕೆಯ ಸ್ವಯಂ-ಹೋಸ್ಟ್ ಮಾಡಿದ ಸ್ಥಳೀಯ llm ai ಮಾದರಿ ollama llama studio vllm localai ಚಾಟ್ ಪೂರ್ಣಗೊಳಿಸುವಿಕೆಗಳು mozhi simplytranslate lingva translite libretranslate</string>
+    <string name="spell_checker_name">WM ಕೀಬೋರ್ಡ್</string>
+    <string name="tooldetail_media_klipy_label">KLIPY API ಕೀ</string>
+    <string name="typing_smart_punctuation_ready">ಆನ್ ಆಗಿದೆ. ನೀವು ಟೈಪ್ ಮಾಡಿದಂತೆ ಕೀಲಿಯು ವಾಕ್ಯವನ್ನು ಓದುತ್ತದೆ; ಇತರ ಗುರುತುಗಳಿಗಾಗಿ ಅದನ್ನು ಹಿಡಿದುಕೊಳ್ಳಿ</string>
+</resources>

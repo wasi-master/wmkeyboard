@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Translations a person wrote or checked. tools/i18n/pull-play-translations.py
+     never writes these keys into strings.xml beside this file, so a Play pull
+     keeps them. A key here must not also be in that strings.xml: a resource
+     declared twice fails the build. -->
+<resources>
+    <string name="fonts_tool_gif_desc">GIF-കൾ (KLIPY, GIPHY) തിരയുകയും കീബോർഡിൽ നിന്ന് അയക്കുകയും ചെയ്യുക</string>
+    <string name="import_stickers_empty_subtitle">നിങ്ങളുടെ ഫോട്ടോകളിൽ നിന്ന് സ്റ്റിക്കറുകൾ ചേർക്കുക, അല്ലെങ്കിൽ കീബോർഡിലെ ഒരു ക്ലിപ്പി (KLIPY) അല്ലെങ്കിൽ ഗിഫി (GIPHY) സ്റ്റിക്കർ അമർത്തിപ്പിടിക്കുക</string>
+    <string name="layout_editor_composer_khipro">Khipro Classic (ক্ষিপ্র)</string>
+    <string name="layout_extend_edge_keys_info">ചില വരികൾ കീബോർഡിനേക്കാൾ ചെറുതാണ്, ഉദാഹരണത്തിന് QWERTY-യിലെ A മുതൽ L വരെയുള്ള വരി. അവയുടെ ഇടത്തും വലത്തും ശൂന്യമായ സ്ഥലമുണ്ട്. ഈ ക്രമീകരണം ഓണായിരിക്കുമ്പോൾ, ആ സ്ഥലത്ത് ടാപ്പ് ചെയ്താൽ വരിയുടെ അറ്റത്തുള്ള കീ ടൈപ്പ് ചെയ്യപ്പെടും, അതിനാൽ A-ക്ക് ഇടത് വശത്ത് ടാപ്പ് ചെയ്താൽ A ടൈപ്പ് ചെയ്യപ്പെടും. കീകൾക്ക് വലുപ്പമോ സ്ഥാനമോ മാറില്ല. നിങ്ങൾക്ക് ടാപ്പ് ചെയ്യാൻ കഴിയുന്ന പ്രദേശം മാത്രം വലുതാകുന്നു.</string>
+    <string name="search_kw_translate_server">openai compatible selfhosted hosted local llm ai model ollama llama studio vllm localai chat completions mozhi simplytranslate lingva translite libretranslate</string>
+    <string name="spell_checker_name">WM കീബോർഡ്</string>
+    <string name="tooldetail_media_klipy_label">KLIPY API കീ</string>
+</resources>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Translations a person wrote or checked. tools/i18n/pull-play-translations.py
+     never writes these keys into strings.xml beside this file, so a Play pull
+     keeps them. A key here must not also be in that strings.xml: a resource
+     declared twice fails the build. -->
+<resources>
+    <string name="fonts_tool_gif_desc">Pesquise GIFs (KLIPY, GIPHY) e envie-os pelo teclado</string>
+    <string name="import_stickers_empty_subtitle">Adicione figurinhas das suas fotos ou pressione e segure uma figurinha do KLIPY ou GIPHY no teclado</string>
+    <string name="layout_editor_composer_khipro">Khipro Classic (ক্ষিপ্র)</string>
+    <string name="layout_extend_edge_keys_info">Algumas linhas são mais curtas que o teclado, por exemplo, a linha de A a L do QWERTY. Elas têm espaço em branco nas extremidades esquerda e direita. Com esta configuração ativada, um toque nesse espaço digita a tecla na extremidade da linha, então um toque à esquerda de A digita A. As teclas não mudam de tamanho ou posição. Apenas a área que você pode tocar fica maior.</string>
+    <string name="search_kw_translate_server">openai compatível auto-hospedado hospedado local llm modelo ia ollama llama studio vllm localai conclusões de chat mozhi simplytranslate lingva translite libretranslate</string>
+    <string name="spell_checker_name">Teclado WM</string>
+    <string name="tooldetail_media_klipy_label">Chave da API KLIPY</string>
+</resources>

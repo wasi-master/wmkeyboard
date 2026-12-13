@@ -93,7 +93,6 @@
     <string name="core_plugins_ui_insert_action">ಸೇರಿಸು (Insert)</string>
     <string name="core_plugins_ui_list_empty">ಇಲ್ಲಿಯವರೆಗೆ ಏನೂ ಇಲ್ಲ</string>
     <string name="core_plugins_ui_repair_bad_image">ಚಿತ್ರವನ್ನು ಸೆಳೆಯಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಚಿತ್ರಗಳು ಪ್ಲಗಿನ್‌ನ ಸ್ವಂತ ಫೈಲ್‌ಗಳು, https ವಿಳಾಸಗಳು ಅಥವಾ ಬೈಟ್‌ಗಳಿಂದ ಬರುತ್ತವೆ.</string>
-    <string name="core_plugins_ui_repair_bad_shape">ಒಂದು ರೇಖಾಚಿತ್ರವು ಅಪ್ಲಿಕೇಶನ್ ಸೆಳೆಯ முடியாத ಆಕಾರವನ್ನು ಹೊಂದಿದೆ.</string>
     <string name="core_plugins_ui_repair_no_type">ವಿಜೆಟ್ ಅದು ಯಾವ ರೀತಿಯದ್ದು ಎಂದು ಹೇಳಿಲ್ಲ.</string>
     <string name="core_plugins_ui_repair_not_a_widget">ವಿಜೆಟ್ ಪಟ್ಟಿಯು ವಿಜೆಟ್ ಅಲ್ಲದ ಯಾವುದನ್ನೋ ಒಳಗೊಂಡಿದೆ.</string>
     <string name="core_plugins_ui_repair_tabs_no_pages">ಟ್ಯಾಬ್ ಸ್ಟ್ರಿಪ್‌ನಲ್ಲಿ ಯಾವುದೇ ಪುಟಗಳಿಲ್ಲ.</string>

@@ -134,7 +134,6 @@
     <string name="about_licences_subtitle">הספריות והנתונים בתוך גרסה זו</string>
     <string name="about_licences_title">רישיונות קוד פתוח</string>
     <string name="about_link_copied">הקישור הועתק</string>
-    <string name="about_new_settings_none">ԑԑԑԑԑ</string>
     <plurals name="about_new_settings_subtitle">
         <item quantity="one">סקור את ההגדרה ה-%d שנוספה בעדכון האחרון</item>
         <item quantity="other">סקור את %d ההגדרות שנוספו בעדכון האחרון</item>
@@ -744,7 +743,6 @@
     <string name="assist_explain_screen">הסבר מסך זה</string>
     <string name="assist_label">עוזר מקלדת WM</string>
     <string name="assist_new_chat">צ\'אט חדש</string>
-    <string name="assist_no_screen">ԃԄԅԆ</string>
     <string name="assist_no_screen_action">הגדרות</string>
     <string name="assist_translate_draft">תרגם זאת ל-%1$s.</string>
     <string name="assist_translate_screen">תרגם מסך זה</string>
@@ -1000,7 +998,7 @@
     <string name="backup_blacklist_language_label">חסום ב-</string>
     <string name="backup_blacklist_language_word_subtitle">רק ב-%1$s</string>
     <string name="backup_blacklist_no_matches">אין התאמות של מילים חסומות ל-\"%1$s\".</string>
-    <string name="backup_blacklist_pattern_backreference_error">הפניות אחורה כגון \1 אסורות.</string>
+    <string name="backup_blacklist_pattern_backreference_error">הפניות אחורה כגון \\1 אסורות.</string>
     <string name="backup_blacklist_pattern_body">מסתיר כל מילה שתואמת את הדפוס מתחילתו ועד סופו, תוך התעלמות מהרישיות. /lo+l/ מסתיר את lol ו-loooool אבל לא את lolly.</string>
     <string name="backup_blacklist_pattern_empty_error">כתוב תבנית בין הסלאשים.</string>
     <string name="backup_blacklist_pattern_everything_error">תבנית זו תסתיר כל מילה.</string>
@@ -1009,7 +1007,6 @@
     <string name="backup_blacklist_pattern_language_subtitle">דפוס, רק ב-%1$s</string>
     <string name="backup_blacklist_pattern_nested_error">קבוצה חוזרת אינה יכולה לחזור על עצמה בתוך עצמה, כמו ב-(a+)+. תבניות כאלה עלולות לקחת זמן רב מדי לבדיקה.</string>
     <string name="backup_blacklist_pattern_runaway_error">דפוס זה לוקח זמן רב מדי כדי לבדוק מילה.</string>
-    <string name="backup_blacklist_pattern_subtitle">հայերեն</string>
     <string name="backup_blacklist_pattern_syntax_error">היישום אינו יכול לקרוא תבנית זו.</string>
     <string name="backup_blacklist_pattern_too_long_error">תבנית יכולה להכיל עד %1$d תווים.</string>
     <string name="backup_blacklist_scope_all_desc">המילה לעולם לא תוצע, ללא קשר לשפה שבה אתה מקליד.</string>
@@ -1046,7 +1043,6 @@
         <item quantity="other">יוצאו %1$d מילים</item>
     </plurals>
     <string name="backup_dictionary_export_empty">אין עדיין מילים לייצוא</string>
-    <string name="backup_dictionary_export_failed">Ձիջողություն</string>
     <string name="backup_dictionary_export_subtitle">המילים שלך, כולן או של שפה אחת, כקובץ txt. ש-Gboard ומסך זה יכולים לייבא שוב</string>
     <string name="backup_dictionary_export_title">ייצוא לקובץ טקסט</string>
     <string name="backup_dictionary_filter_everything">כל המילים</string>
@@ -1520,7 +1516,7 @@
     <string name="backup_smb_encrypt_title">הצפנת החיבור</string>
     <string name="backup_smb_host_hint">שם או כתובת IP, לדוגמה 192.168.1.20</string>
     <string name="backup_smb_path_hint">תיקייה בשיתוף. השאר ריק כדי להשתמש בתיקיית השורש של השיתוף. האפליקציה תיצור את התיקייה אם היא לא קיימת.</string>
-    <string name="backup_smb_share_hint">רק שם השיתוף. עבור \nasbackups, הקלד backups.</string>
+    <string name="backup_smb_share_hint">רק שם השיתוף. עבור \\\\nas\\backups, הקלד backups.</string>
     <string name="backup_smb_share_label">שיתוף</string>
     <string name="backup_sync_contents_title">מה מסתנכרן</string>
     <plurals name="backup_sync_done_changes">
@@ -1631,7 +1627,6 @@
     <string name="clink_community_kind_plugin">תוסף</string>
     <string name="clink_community_kind_sound">חבילת צלילים</string>
     <string name="clink_community_kind_theme">ערכת נושא</string>
-    <string name="clink_community_loading">ԑԑԑԑԑ</string>
     <string name="clink_community_not_found">פריט זה אינו נמצא עוד בדף הקהילה של Clink, או שהוא רחוק מדי במורד הרשימה מכדי למצוא אותו.</string>
     <string name="clink_community_not_importable">WM Keyboard מייבא ערכות נושא ופריסות של Clink. לסוג פריט זה אין מקביל כאן, ולכן הקובץ שלו לא ייובא.</string>
     <string name="clink_community_open_page">פתח את דף הקהילה של Clink</string>
@@ -1648,7 +1643,6 @@
     <string name="clipboard_board_none_subtitle">הוסף תחילה מיקום WebDAV תחת מיקומים</string>
     <string name="clipboard_board_off">כבוי</string>
     <string name="clipboard_board_subtitle">מיקום WebDAV שהמכשירים האחרים שלך גם בוחרים. הלוח הוא תצוגה בחלונית הלוח</string>
-    <string name="clipboard_board_title">Աղյուսակ</string>
     <string name="clipboard_bump_on_paste_subtitle">קטע שאתה מדביק מההיסטוריה עובר לראש הרשימה, וחוזר ללוח המערכת</string>
     <string name="clipboard_bump_on_paste_title">העבר קטע שהודבק לראש הרשימה</string>
     <string name="clipboard_card_buttons_info">כשהגדרה זו כבויה, יש ללחוץ לחיצה ממושכת על קטע כדי לנעץ או למחוק אותו מהתפריט הקופץ. כמו כן, הכרטיס יאבד את השורה שבה הופיעו הכפתורים, אלא אם כן השורה עדיין מציגה את מספר הקטע, הזמן שלו או תג טקסט עשיר, כדי שייכנסו יותר קטעים בחלונית. הגדרה זו מופעלת כברירת מחדל.</string>
@@ -1727,7 +1721,7 @@
     <string name="clipboard_key_row_subtitle">שורה של מקשים לאורך החלק התחתון של לוח הלוח</string>
     <string name="clipboard_key_row_title">מקשי ABC, רווח ו-Enter</string>
     <string name="clipboard_limits_group">מגבלות</string>
-    <string name="clipboard_line_spacing_info">ב-100% השורות של קטע ממוקמות קרוב ככל שהגופן מאפשר. הגדל את הערך כדי לרווח אותן. ברירת המחדל היא 130%.</string>
+    <string name="clipboard_line_spacing_info" formatted="false">ב-100% השורות של קטע ממוקמות קרוב ככל שהגופן מאפשר. הגדל את הערך כדי לרווח אותן. ברירת המחדל היא 130%.</string>
     <string name="clipboard_line_spacing_subtitle">המרווח בין שורות הטקסט של קטע</string>
     <string name="clipboard_line_spacing_title">מרווח בין שורות</string>
     <string name="clipboard_line_spacing_value">%1$d%%</string>
@@ -1801,8 +1795,8 @@
     <string name="clipboard_search_notes_info">כאשר הגדרה זו מופעלת, החיפוש בלוח הגזירים מחפש גם בתוך ההערות שלך ומציג את הפסקאות התואמות מעל הגזירים שהוא מוצא. הקש על קטע כדי להקליד אותו, או לחץ לחיצה ארוכה עליו כדי לפתוח את ההערה שלו. מתג הביטויים הרגילים ומסנן התגיות פועלים גם על הערות: הערה שתויגה כ-Quotes מוצגת תחת התג Quotes כמו גזיר עימה. מסנני הקישורים, התמונות, הקבצים, המוצמדים, הלא מוצמדים והכפולים משירים הערות החוצה. הערות נעולות לעולם אינן נחיپسות. הגדרה זו מופעלת כברירת מחדל.</string>
     <string name="clipboard_search_notes_subtitle">הצג קטעים מההערות שלך התואמים לחיפוש, מעל גזרי התוכן</string>
     <string name="clipboard_search_notes_title">חפש גם בהערות</string>
-    <string name="clipboard_search_regex_info">כשהגדרה זו מופעלת, מה שאתה מקליד בחיפוש בלוח הגזירים הוא ביטוי רגולרי במקום טקסט רגיל. ^https מוצא גזירים שמתחילים בכתובת אינטרנט, \d{6} מוצא שש ספרות ברצף, ו-invoice|receipt מוצא את אחת המילים. אותיות גדולות/קטנות לא משנות. תבנית שטרם הושלמה, כמו סוגריים פתוחים, מחפשת כטקסט רגיל עד להשלמתה, כך שהרשימה לא מתרוקנת בזמן ההקלדה. הגדרה זו כבויה כברירת מחדל.</string>
-    <string name="clipboard_search_regex_subtitle">קרא את החיפוש כתבנית, כגון ^https או \d{6}</string>
+    <string name="clipboard_search_regex_info">כשהגדרה זו מופעלת, מה שאתה מקליד בחיפוש בלוח הגזירים הוא ביטוי רגולרי במקום טקסט רגיל. ^https מוצא גזירים שמתחילים בכתובת אינטרנט, \\d{6} מוצא שש ספרות ברצף, ו-invoice|receipt מוצא את אחת המילים. אותיות גדולות/קטנות לא משנות. תבנית שטרם הושלמה, כמו סוגריים פתוחים, מחפשת כטקסט רגיל עד להשלמתה, כך שהרשימה לא מתרוקנת בזמן ההקלדה. הגדרה זו כבויה כברירת מחדל.</string>
+    <string name="clipboard_search_regex_subtitle">קרא את החיפוש כתבנית, כגון ^https או \\d{6}</string>
     <string name="clipboard_search_regex_title">ביטויים רגולריים</string>
     <string name="clipboard_search_subtitle">הצג סרגל חיפוש בחלק העליון של לוח הלוח. הוא מסנן את ההיסטוריה בזמן ההקלדה</string>
     <string name="clipboard_search_title">סרגל חיפוש</string>
@@ -2036,7 +2030,6 @@
     <string name="community_publish_license_cc_by">כל אחד יכול להשתמש ולשנות אותו אם ייתן לך קרדיט.</string>
     <string name="community_publish_license_cc_by_sa">כל אחד יכול להשתמש ולשנות זאת אם ייתן לך קרדיט וישתף את השינויים שלו באותו אופן.</string>
     <string name="community_publish_license_label">רישיון</string>
-    <string name="community_publish_locked_warning">հայերեն</string>
     <string name="community_publish_name_label">שם</string>
     <string name="community_publish_open">פתח את GitHub</string>
     <string name="community_publish_paste_body">ה-%1$s שלך ארוך מדי מכדי להיכנס לקישור, לכן הוא הועתק. ב-GitHub, הדבק אותו בתיבת ה-Addon, ולאחר מכן לחץ על Submit.</string>
@@ -2064,7 +2057,7 @@
     <string name="community_publish_updates_hint">המזהה של %1$s שפרסמת בעבר, כדי לשלוח גרסה חדשה שלו</string>
     <string name="community_publish_updates_label">מחליף את הקודם שלך (אופציונלי)</string>
     <string name="copy_rules_add_action">הוסף כלל</string>
-    <string name="copy_rules_add_body">התבנית היא ביטוי רגולרי, ואין חשיבות לאותיות גדולות או קטנות. https?://(www\.)? מסיר את תחילת הכתובת מכל כתובת אינטרנט. ההחלפה יכולה לציין קבוצה מהתבנית, כמו $1.</string>
+    <string name="copy_rules_add_body">התבנית היא ביטוי רגולרי, ואין חשיבות לאותיות גדולות או קטנות. https?://(www\\.)? מסיר את תחילת הכתובת מכל כתובת אינטרנט. ההחלפה יכולה לציין קבוצה מהתבנית, כמו $1.</string>
     <string name="copy_rules_add_title">הוסף כלל</string>
     <string name="copy_rules_bad_pattern">תבנית זו אינה ביטוי רגולרי עדיין</string>
     <string name="copy_rules_delete_desc">מחק את הכלל %1$s</string>
@@ -2097,7 +2090,6 @@
         <item quantity="one">כפתור %1$d</item>
         <item quantity="other">%1$d כפתורים</item>
     </plurals>
-    <string name="custombuttons_edit_name">Անուն</string>
     <string name="custombuttons_edit_title">עריכת כפתור</string>
     <string name="custombuttons_edit_toolbar">בסרגל הכלים</string>
     <string name="custombuttons_edit_toolbar_off">מוצג בשורה בראש סרגל הכלים</string>
@@ -2394,9 +2386,9 @@
         <item quantity="other">לייבא %1$d קטעים מהטבלה?</item>
     </plurals>
     <string name="expander_deleted_snackbar">%1$s נמחק</string>
-    <string name="expander_escape_backslash_label">לוכסן אחורי \</string>
+    <string name="expander_escape_backslash_label">לוכסן אחורי \\</string>
     <string name="expander_escape_backtick_label">גרש הפוך `</string>
-    <string name="expander_escape_info">קטע שהוגדר להרחבה מיידית מחליף את הטריגר שלו ברגע שאתה מקליד את האות האחרונה. הקלד תו זה ממש לפני הטריגר והטריגר יישאר כטקסט. התו עצמו יוסר. ברירת המחדל היא לוכסן אחורי, כך ש-\btw נותן btw. בחר \'כבוי\' אם אתה משתמש בתו זה לפני מילים.</string>
+    <string name="expander_escape_info">קטע שהוגדר להרחבה מיידית מחליף את הטריגר שלו ברגע שאתה מקליד את האות האחרונה. הקלד תו זה ממש לפני הטריגר והטריגר יישאר כטקסט. התו עצמו יוסר. ברירת המחדל היא לוכסן אחורי, כך ש-\\btw נותן btw. בחר \'כבוי\' אם אתה משתמש בתו זה לפני מילים.</string>
     <string name="expander_escape_off_label">כבוי</string>
     <string name="expander_escape_subtitle">הקלד זאת לפני מילת טריגר שמתרחבת מיד כדי לשמור על הטריגר כטקסט</string>
     <string name="expander_escape_title">תו בריחה</string>
@@ -2526,10 +2518,6 @@
     <string name="expander_target_text">קובץ טקסט</string>
     <string name="expander_target_text_body">כל קטע טקסט הוא בלוק ברצף === trigger === בקובץ txt אחד. קטעי תמונה שומרים רק את שם קובץ התמונה.</string>
     <string name="expander_text_action">ערוך כטקסט</string>
-    <plurals name="expander_text_diff_added">
-        <item quantity="one">հայերեն</item>
-        <item quantity="other">հայերեն</item>
-    </plurals>
     <plurals name="expander_text_diff_changed">
         <item quantity="one">שינוי %1$d</item>
         <item quantity="other">%1$d שינויים</item>
@@ -2709,7 +2697,6 @@
     <string name="feedback_screenshot_not_saved">לא ניתן היה לשמור את מסך זה בגרסת אנדרואיד זו. צלם צילום מסך כדי לצרף אותו בעצמך.</string>
     <string name="feedback_screenshot_saved">המסך נשמר בגלריה שלך, תחת Pictures › WM Keyboard. צרף אותו לבעיה משם.</string>
     <string name="feedback_screenshot_subtitle">צילום מסך של אפליקציה זו פותח את טופס המשוב עם מסך זה</string>
-    <string name="feedback_screenshot_title">Տեղեկություն</string>
     <string name="feedback_send_email">אימייל</string>
     <string name="feedback_send_github">בעיית GitHub</string>
     <string name="feedback_send_note">שום דבר לא נשלח מכאן. GitHub, Telegram או אפליקציית הדוא\"ל שלך נפתחות עם הדו\"ח מוכן, ואתה שולח אותו משם. גירסת האפליקציה שלך, גירסת Android ודגם הטלפון נלווים אליו.</string>
@@ -2721,7 +2708,6 @@
     <string name="feedback_telegram_route_title">שלח לטלגרם דרך</string>
     <string name="feedback_telegram_route_topic">הקישור לנושא</string>
     <string name="feedback_text_hint_bug">מה קרה, ומה ציפית שיקרה?</string>
-    <string name="feedback_text_hint_idea">ՎինչՊեւ կուզայիք՛ ռոր ստեղնաշարը աշխատի</string>
     <string name="feedback_text_hint_question">מה ברצונך לדעת?</string>
     <string name="feedback_text_label">מה ברצונך לומר לנו?</string>
     <string name="feedback_title">שלח משוב</string>
@@ -2972,7 +2958,6 @@
     <string name="fonts_tool_floating_desc">נתק את המקלדת לפאנל שניתן להזיז</string>
     <string name="fonts_tool_floating_title">מקלדת צפה</string>
     <string name="fonts_tool_gallery_desc">התמונות והסרטונים שלך בתוך המקלדת: אלבומים, בחירות, מציג ועורך, ושליחה שנותנת לאפליקציה רק עותק</string>
-    <string name="fonts_tool_gif_desc">חפש קובצי GIF (Klipy, GIPHY) ושלח אותם מהמקלדת</string>
     <string name="fonts_tool_grammar_desc">בדוק את הטקסט שכתבת עבור בעיות דקדוק. Harper עושה זאת במצב לא מקוון</string>
     <string name="fonts_tool_grammar_title">בדיקת דקדוק</string>
     <string name="fonts_tool_handwriting_desc">כתוב מילים בכתב יד עם אצבע או עם S Pen. המכשיר שלך מבצע את הזיהוי</string>
@@ -4025,7 +4010,6 @@
         <item quantity="one">האפליקציה ייבאה את %1$s עם מדבקה אחת (%2$d).</item>
         <item quantity="other">האפליקציה ייבאה את %1$s עם %2$d מדבקות.</item>
     </plurals>
-    <string name="import_stickers_empty_subtitle">הוסף מדבקות מהתמונות שלך, או לחץ לחיצה ארוכה על מדבקת Klipy או GIPHY במקלדת</string>
     <string name="import_stickers_empty_title">אין מדבקות בחבילה זו</string>
     <string name="import_stickers_move_selected">העבר את מדבקות שנבחרו לחבילה אחרת</string>
     <plurals name="import_stickers_move_title">
@@ -4494,7 +4478,6 @@
     <string name="keypress_preview_radius_follow">זהה לחלונות קופצים</string>
     <string name="keypress_preview_radius_subtitle">עד כמה בועת התווים עגולה, מלבד החלונות הקופצים האחרים</string>
     <string name="keypress_preview_radius_title">רדיוס פינות של בועת התצוגה המקדימה</string>
-    <string name="keypress_preview_width_info">Բարձր նորներ</string>
     <string name="keypress_preview_width_subtitle">כמה רחבה בועת התווים, ביחס רוחבה הרגיל</string>
     <string name="keypress_preview_width_title">רוחב בועית התצוגה המקדימה</string>
     <string name="keypress_remember_punctuation_subtitle">מקשי הפסיק והנקודה מקלידים את מה שבחרת מהם לאחרונה</string>
@@ -4532,7 +4515,7 @@
     <string name="keypress_top_row_holds_none_desc">אין ספרות, לכן המקשים נפתחים עם סימני הדיאקריטיים שלהם</string>
     <string name="keypress_top_row_holds_subtitle">מה מקלידה לחיצה ארוכה על המקשים q עד p</string>
     <string name="keypress_top_row_holds_symbols">סמלים</string>
-    <string name="keypress_top_row_holds_symbols_desc">! @ # $ % ^ &amp; * ( ) במקום הספרות</string>
+    <string name="keypress_top_row_holds_symbols_desc" formatted="false">! @ # $ % ^ &amp; * ( ) במקום הספרות</string>
     <string name="keypress_top_row_holds_title">לחיצה ממושכת בשורה העליונה</string>
     <string name="keypress_value_dp">%1$d dp</string>
     <string name="keypress_value_ms">%1$d מילישניות</string>
@@ -4702,7 +4685,7 @@
     <string name="langemoji_emoji_insert_replace_desc">הקלד יום הולדת, לחץ על 🎂, ורק 🎂 יישאר</string>
     <string name="langemoji_emoji_insert_replace_label">החלף מילה</string>
     <string name="langemoji_emoji_kaomoji_info">זה מוסיף כרטיסיית Kaomoji וכרטיסיית סמלי הבעה בסוף הכרטיסיות של לוח האימוג\'י. Kaomoji הם פרצופים בסגנון יפני, כגון (╯°□°）╯︵ ┻━┻. סמלי הבעה הם סמלי ASCII מערביים, כגון :-D ו-&lt;3. שתי הכרטיסיות מקבצות אותם לפי מצב רוח. אם תלחץ על אחד, המקלדת תקליד אותו כטקסט רגיל. הוא לא נכנס להיסטוריית האימוג\'י שלך.</string>
-    <string name="langemoji_emoji_kaomoji_subtitle">שתי כרטיסיות נוספות: ¯\_(ツ)_/¯ ו-:-)</string>
+    <string name="langemoji_emoji_kaomoji_subtitle">שתי כרטיסיות נוספות: ¯\\_(ツ)_/¯ ו-:-)</string>
     <string name="langemoji_emoji_kaomoji_title">קאומוג\'י ואמוטיקונים</string>
     <string name="langemoji_emoji_keywords_subtitle">הורד או ייבא מילות מפתח כדי לחפש אימוג\'י בשפה אחרת</string>
     <string name="langemoji_emoji_keywords_title">מילות מפתח לאימוג\'י</string>
@@ -5653,7 +5636,7 @@
     <string name="layout_editor_action_switch_ime_title">עבור למקלדת ספציפית</string>
     <string name="layout_editor_action_switch_layout_detail">משנה לפריסה הבאה שהפעלת</string>
     <string name="layout_editor_action_switch_layout_title">החלף פריסה</string>
-    <string name="layout_editor_action_symbols_detail">מעבר בין דפי ?123 ו-=\&lt;</string>
+    <string name="layout_editor_action_symbols_detail">מעבר בין דפי ?123 ו-=\\&lt;</string>
     <string name="layout_editor_action_symbols_title">דף סמלים</string>
     <string name="layout_editor_action_tab_detail">שולח לחיצה על מקש Tab אמיתי</string>
     <string name="layout_editor_action_tab_title">טאב</string>
@@ -5728,7 +5711,6 @@
     <string name="layout_editor_composer_inherit_desc">השפה שלמעלה קובעת את השיטה</string>
     <string name="layout_editor_composer_jyutping">Jyutping (粵拼)</string>
     <string name="layout_editor_composer_jyutping_desc">הקלד צלילים קנטונזיים באותיות לטיניות</string>
-    <string name="layout_editor_composer_khipro">Khipro (ক্ষিপ্র)</string>
     <string name="layout_editor_composer_khipro_dark">Khipro Dark</string>
     <string name="layout_editor_composer_khipro_dark_desc">Khipro, אך אותיות מתחברות רק כשלוחצים על / אחריהן</string>
     <string name="layout_editor_composer_khipro_desc">הקלדת בנגלית באותיות קטנות, עם f ו-/ כמקשי צירוף</string>
@@ -6146,7 +6128,6 @@
     <string name="layout_editor_width_increase_desc">הגדל את רוחב המקש</string>
     <string name="layout_editor_width_percent_label">חלק מהשורה</string>
     <string name="layout_editor_your_layouts_title">הפריסות שלך</string>
-    <string name="layout_extend_edge_keys_info">חלק מהשורות קצרות יותר מהמקלדת, למשל שורת A עד L ב-QWERTY. יש להן שטח ריק בקצוות השמאלי והימני. כאשר הגדרה זו מופעלת, הקשה בשטח זה מקלידה את המקש בקצה השורה, כך שהקשה משמאל ל-A מקלידה A. המקשים אינם משנים גודל או מיקום. רק האזור שניתן להקיש עליו גדל. הגדרה זו מופעלת כברירת מחדל.</string>
     <string name="layout_extend_edge_keys_subtitle">הקשה בחלל הריק בסוף שורה קצרה מקלידה את המקש הקרוב ביותר</string>
     <string name="layout_extend_edge_keys_title">הרחב מקשי קצה לתוך הרווחים</string>
     <string name="layout_floating_handle_bottom_label">מתחת למקשים</string>
@@ -6236,10 +6217,10 @@
     <string name="layout_number_row_in_symbols_subtitle">שמור את שורת הספרות גם בשכבת הסמלים ?123</string>
     <string name="layout_number_row_in_symbols_title">שורת מספרים בסמלים</string>
     <string name="layout_number_row_info">המקלדת מוסיפה שורת ספרות מ-1 עד 0 מעל שורת האותיות, כך שלא צריך ללחוץ לחיצה ארוכה כדי להקליד ספרה. הספרות בלחיצה ארוכה על שורת האותיות העליונה אינן זמינות כשהגדרה זו מופעלת. המקלדת הופכת לגבוהה בשורה אחת.</string>
-    <string name="layout_number_row_on_keypad_info">שדה מספר, טלפון, תאריך או שעה מקבל לוח מקשים, שכבר מוביל עם הספרות, לכן שורת המספרים נושאת סמלים במקום: + * # , ; ( ) - / . בשדה טלפון, ו-+ - * / = ( ) % : . באחרים. זוהי ברירת המחדל. כבה זאת כדי להקליד על לוח המקשים החשוף, שורה אחת קצרה יותר. שורת הספרות מעל האותיות אינה מושפעת.</string>
+    <string name="layout_number_row_on_keypad_info" formatted="false">שדה מספר, טלפון, תאריך או שעה מקבל לוח מקשים, שכבר מוביל עם הספרות, לכן שורת המספרים נושאת סמלים במקום: + * # , ; ( ) - / . בשדה טלפון, ו-+ - * / = ( ) % : . באחרים. זוהי ברירת המחדל. כבה זאת כדי להקליד על לוח המקשים החשוף, שורה אחת קצרה יותר. שורת הספרות מעל האותיות אינה מושפעת.</string>
     <string name="layout_number_row_on_keypad_subtitle">שמור על השורה מעל לוח המקשים בשדות מספרים וטלפון</string>
     <string name="layout_number_row_on_keypad_title">שורת סמלים בלוחות מספרים</string>
-    <string name="layout_number_row_shift_symbols_info">בזמן שאתה מחזיק את מקש ה-Shift בפריסת האותיות, שורת המספרים מציגה את שורת הסמלים (= \ &lt; &gt; [ ] { } | ~) במקום את הספרות. אתה מגיע לסמלים האלה בלחיצת Shift אחת, מבלי לעבור לשכבת הסמלים. בשכבת הסמלים השנייה, שורת המספרים כבר מציגה יותר סמלי חצים והשוואה.</string>
+    <string name="layout_number_row_shift_symbols_info">בזמן שאתה מחזיק את מקש ה-Shift בפריסת האותיות, שורת המספרים מציגה את שורת הסמלים (= \\ &lt; &gt; [ ] { } | ~) במקום את הספרות. אתה מגיע לסמלים האלה בלחיצת Shift אחת, מבלי לעבור לשכבת הסמלים. בשכבת הסמלים השנייה, שורת המספרים כבר מציגה יותר סמלי חצים והשוואה.</string>
     <string name="layout_number_row_shift_symbols_subtitle">לחץ והחזק את מקש ה-Shift כדי להחליף את שורת הספרות לסמלים</string>
     <string name="layout_number_row_shift_symbols_title">סמלים ב-Shift</string>
     <string name="layout_number_row_subtitle">הצג שורת ספרות מעל האותיות</string>
@@ -6462,7 +6443,7 @@
     <string name="lookup_settings_recordings_title">הגייה מוקלטת</string>
     <string name="lookup_settings_selection_subtitle">חפש מופעים בתפריט של אפליקציות אחרות עבור הטקסט שנבחר</string>
     <string name="lookup_settings_selection_title">חיפוש בתפריט הבחירה</string>
-    <string name="lookup_settings_site_custom_hint">הכתובת שלה עם %s במקום שבו המילה מופיעה, כגון https://example.com/search?q=%s. מוצגת בתפריט \'פתח ב-\' לפי שמה.</string>
+    <string name="lookup_settings_site_custom_hint" formatted="false">הכתובת שלה עם %s במקום שבו המילה מופיעה, כגון https://example.com/search?q=%s. מוצגת בתפריט \'פתח ב-\' לפי שמה.</string>
     <string name="lookup_settings_site_custom_title">אתר האינטרנט שלך</string>
     <string name="lookup_settings_site_subtitle">הצע את %1$s בתפריט \'פתח ב\' של המילון</string>
     <string name="lookup_settings_style_title">כרטיס עבור מילה שהוקשה</string>
@@ -7034,7 +7015,6 @@
     <string name="netlog_typing_offline">הקלדה, חיזוי והקלדת החלקה אינם מבצעים בקשות. אין להם קוד רשת.</string>
     <string name="notes_add_action">פתק חדש</string>
     <string name="notes_archive_action">ארכיון</string>
-    <string name="notes_assist_copied">Մոցյաչ</string>
     <string name="notes_assist_deck_action">צור חפיסת לימוד</string>
     <plurals name="notes_assist_deck_action_count">
         <item quantity="one">צור חפיסת לימוד (כרטיס %d)</item>
@@ -7051,7 +7031,6 @@
         <item quantity="one">נוצר \"%2$s\" עם כרטיס %1$d. הוא נמצא באוצר מילים עם הרשימות שלך.</item>
         <item quantity="other">נוצר \"%2$s\" עם %1$d כרטיסים. הוא נמצא באוצר מילים עם הרשימות שלך.</item>
     </plurals>
-    <string name="notes_assist_deck_make_action">հայերեն</string>
     <string name="notes_assist_deck_model_action">בקש מהמודל שבמכשיר כרטיסיות</string>
     <string name="notes_assist_deck_none">להערה זו אין מונחים עם משמעויות כתובות, כמו \"מונח: משמעות\" או טבלה דו-טורית.</string>
     <string name="notes_assist_deck_open_action">פתח אוצר מילים</string>
@@ -7063,7 +7042,6 @@
     <string name="notes_assist_heading_suggestion">כותרת: %1$s</string>
     <string name="notes_assist_heading_use_action">השתמש</string>
     <string name="notes_assist_needs_model">סיכומים וכותרות דורשים מודל בינה מלאכותית על המכשיר. הורד אחד תחת בינה מלאכותית › מודלים על המכשיר.</string>
-    <string name="notes_assist_no_app">հայերեն</string>
     <string name="notes_assist_related_label">פתקים קשורים וקטעים נעוצים</string>
     <string name="notes_assist_remind_chip">הזכר לי: %1$s · %2$s</string>
     <string name="notes_assist_reminders_label">בקרוב</string>
@@ -7892,7 +7870,6 @@
     <string name="plugins_fact_never_background">פועל בזמן שאין אף אחד מהלוחות שלו פתוח, מלבד הרגע שבו אתה מקיש על אחת מהפעולות שלו</string>
     <string name="plugins_fact_never_code">הורד קוד חדש והרץ אותו, או גש לשאר הטלפון שלך מעבר לדברים המפורטים לעיל</string>
     <string name="plugins_fact_never_private">קריאה או שינוי של שדה סיסמה, טקסט גלישה בסתר או קטע פרטי</string>
-    <string name="plugins_fact_never_typing">հայերեն</string>
     <string name="plugins_fact_never_watch">קריאת הטקסט שאתה כותב או לוח השנה שלך מעצמו: רק כאשר אתה מקיש על משהו בלוח שלו</string>
     <string name="plugins_facts_granted_title">רק לאחר שתפעיל אותו עבור התוסף הזה</string>
     <string name="plugins_facts_info_v5">תוסף מפרט את יכולותיו לפני ההתקנה. חלק מהדברים, כמו אינטרנט או קריאת הטקסט שאתה כותב, נשארים כבויים עד שתפעיל אותם עבור אותו תוסף, בעמוד שלו. שום דבר לא מופעל מעצמו.</string>
@@ -8793,7 +8770,6 @@
     <string name="rows_snippet_picture_change">שנה</string>
     <string name="rows_snippet_picture_desc">התמונה של קטע הטקסט</string>
     <string name="rows_snippet_picture_failed">לא ניתן להשתמש בתמונה זו. בחר תמונה ששוקלת פחות מ-8 מגה-בייט בפורמט PNG,‏ JPEG,‏ GIF או WebP.</string>
-    <string name="rows_snippet_picture_label">հայերեն</string>
     <string name="rows_snippet_picture_pick">בחר תמונה</string>
     <string name="rows_snippet_picture_remove">הסרה</string>
     <string name="rows_snippet_preview_app_name">אפליקציה זו</string>
@@ -8861,7 +8837,6 @@
     <string name="search_kw_about_launcher_name">שינוי שם תווית משגר במגירה</string>
     <string name="search_kw_about_launcher_shown">הסתר סמל מגירת משגר מסך הבית</string>
     <string name="search_kw_about_licences">קרדיטים ייחוס צד שלישי</string>
-    <string name="search_kw_about_new_settings">ԑԑԑԑԑ</string>
     <string name="search_kw_about_replay_onboarding">אשף הצטרפות סיור קבלת פנים</string>
     <string name="search_kw_about_report_bug">קריסה קפיאה משוב בעיה</string>
     <string name="search_kw_about_resources">זיכרון ראם מעבד סוללה צג תהליכים מנהל משימות פריקת מודל</string>
@@ -9097,7 +9072,6 @@
     <string name="search_kw_translate_models">הורדת מודל תרגום לא מקוון מחיקת אחסון ml kit google</string>
     <string name="search_kw_translate_nllb">תרגום לא מקוון הורדת מודל מחיקה אחסון nllb מטא פייסבוק ctranslate2 200 שפות סוואהילית אמהרית יורובה לא מסחרי</string>
     <string name="search_kw_translate_only_downloaded">הסתר מסנן בתפריט בחירת מודל לא מקוון קצר</string>
-    <string name="search_kw_translate_server">openai תואם אירוח עצמי מאוחסן מקומי llm מודל בינה מלאכותית ollama llama studio vllm localai השלמות צ\'אט</string>
     <string name="search_kw_typing">בדיקת איות, השלמה אוטומטית, טקסט חזוי, הקלדת החלקה, מחוות, אנשי קשר, ביטול</string>
     <string name="search_kw_typing_auto_capitalize">אותיות גדולות אוטומטיות</string>
     <string name="search_kw_typing_auto_close_brackets">סגירה אוטומטית של סוגריים, זוגות סוגריים, התאמת סוגריים, השלמת סגירה</string>
@@ -9167,7 +9141,6 @@
     <string name="search_shortcuts_prefix_help">ללא רווחים. שני קיצורי דרך יכולים להוביל לאותו מקום.</string>
     <string name="search_shortcuts_prefix_hint">\@gif או !</string>
     <string name="search_shortcuts_prefix_label">קיצור דרך</string>
-    <string name="search_shortcuts_prefix_taken">հայերեն</string>
     <string name="search_shortcuts_reset_action">אפס</string>
     <string name="search_shortcuts_reset_title">חזרה לקיצורי הדרך הסטנדרטיים</string>
     <string name="search_shortcuts_row_subtitle">מחפש %1$s</string>
@@ -9692,7 +9665,6 @@
     <string name="speech_voices_missing_languages">אין קול לא מקוון עבור %1$s. הקול של הטלפון עצמו מקריא אותם.</string>
     <string name="speech_voices_not_in_build">בגרסה זו אין ONNX Runtime, לכן קולות לא מקוונים אינם זמינים. הקול של הטלפון עצמו יקריא את הטקסט.</string>
     <string name="speech_voices_offline_build_info">גרסה לא מקוונת זו אינה יכולה להוריד קולות. הקראה משתמשת בקול טקסט-לדיבור של הטלפון במקום זאת.</string>
-    <string name="spell_checker_name">מקלדת WM (הארפר)</string>
     <string name="spell_module_title">בודק איות Hunspell</string>
     <string name="st_sign_in_no_client">גרסה זו אינה כוללת כניסה ל-SmartThings; הדבק אסימון גישה אישי במקום.</string>
     <string name="st_sign_in_subtitle">הדפדפן שלך פותח את ההתחברות של סמסונג. SmartThings נותן למקלדת מפתח שמתחדש מעצמו למשך כחודש של חוסר שימוש.</string>
@@ -10550,7 +10522,6 @@
     <string name="theme_board_effect_kind_equalizer_label">אקולייזר</string>
     <string name="theme_board_effect_kind_fireflies_label">גחליליות</string>
     <string name="theme_board_effect_kind_fireworks_label">זיקוקים</string>
-    <string name="theme_board_effect_kind_flood_label">ՂՃՄ</string>
     <string name="theme_board_effect_kind_glint_label">נצנוץ</string>
     <string name="theme_board_effect_kind_ink_label">כתם דיו</string>
     <string name="theme_board_effect_kind_lava_label">מנורת לבה</string>
@@ -10932,14 +10903,12 @@
     <string name="theme_lighting_pattern_ripple_label">אדווה</string>
     <string name="theme_lighting_pattern_splash_label">התזה</string>
     <string name="theme_lighting_pattern_steady_label">קבוע</string>
-    <string name="theme_lighting_pattern_sweep_label">ԑԑԑԑԑ</string>
     <string name="theme_lighting_pattern_twinkle_label">נצנוץ</string>
     <string name="theme_lighting_pattern_wave_label">גל</string>
     <string name="theme_lighting_section_body">תאורה על גבי המקשים, בדומה למקלדת מוארת מאחור. חלק מהדפוסים פועלים מעצמם. אחרים נדלקים מהמקש שעליו אתה לוחץ ודועכים כאשר אתה מפסיק להקליד. הפעולה מפסיקה כאשר מוגדרת האפשרות \'הפחתת תנועה\' או חיסכון בחשמל.</string>
     <string name="theme_lighting_section_title">תאורת מקשים</string>
     <string name="theme_lighting_size_title">גודל זוהר</string>
     <string name="theme_lighting_speed_title">מהירות</string>
-    <string name="theme_lighting_target_edge_label">ԑԑԑԑԑ</string>
     <string name="theme_lighting_target_face_label">פנים עיקריות</string>
     <string name="theme_lighting_target_fill_label">מפתח מלא</string>
     <string name="theme_lighting_target_glitter_label">נצנצים</string>
@@ -11149,7 +11118,6 @@
     <string name="theme_side_padding_left_title">ריווח שמאלי</string>
     <string name="theme_side_padding_right_title">ריווח ימני</string>
     <string name="theme_skin_load_title">טעינת גרפיקת מקשים מקובץ</string>
-    <string name="theme_skin_loaded_label">ԑԑԑԑԑ</string>
     <string name="theme_skin_remove_action">הסר אמנות מפתח</string>
     <string name="theme_skin_section_body">מקשים מצוירים ביד מקובץ: כל סוג של מקש מצויר כשכבות של צורות וקטוריות, צבועים בצבעים של ערכת הנושא עצמה. פריסת הקובץ תואמת למסמכי המעטפת של מקלדת Kyng. אמנות המקשים מחליפה את צבעי המקשים, החומר והמסגרת.</string>
     <string name="theme_skin_section_title">אמנות מפתח</string>
@@ -12495,7 +12463,6 @@
     <string name="tooldetail_privacy_shade_on_subtitle">מכסה את האפליקציה מעל המקלדת. גרור את הידית שלה כל מעלה כדי לראות את השורות האחרונות, והקש על הידית כדי לכסות אותן שוב.</string>
     <string name="tooldetail_privacy_shade_on_title">הצג את הצללית</string>
     <string name="tooldetail_privacy_shade_opacity_subtitle">ערך נמוך יותר מאפשר לך לראות את ההודעות שלך מקרוב, בעוד שמישהו במרחק מושב אחד אינו יכול</string>
-    <string name="tooldetail_privacy_shade_opacity_title">յետաքացություն</string>
     <string name="tooldetail_privacy_shade_style_dark">כהה</string>
     <string name="tooldetail_privacy_shade_style_grey">אפור</string>
     <string name="tooldetail_privacy_shade_style_light">בהיר</string>
@@ -13218,7 +13185,7 @@
     <string name="typing_flick_popup_info">בזמן שאתה מחזיק מקש שיש לו כיווני החלקה, חלונית קופצת מעל המקש מציגה את התו המרכזי ואת כל תווי ההחלקה שלו ברשת של 3×3. זה שהאצבע שלך נעה לעברו מואר, כך שתוכל לבדוק לפני שאתה מרים את האצבע. כבה זאת אם המקשים כבר מציגים את זרועות ההחלקה שלהם ואתה לא רוצה חלונית קופצת שתכסה את המקשים סביבם. מופעל כברירת מחדל.</string>
     <string name="typing_flick_popup_subtitle">לחיצה ממושכת על מקש החלקה מציגה את התווים שלו בצורת צלב, כשהתו שמתחת לאצבע מואר</string>
     <string name="typing_flick_popup_title">חלון קופץ להחלקה</string>
-    <string name="typing_flick_reach_info">כשהקלדה בהחלקה מופעלת, החלקה שמתחילה על אות עם תווים מהירים נשארת פעולת החלקה עד שהיא מגיעה למרחק מסוים מהמקום שבו הונחה האצבע, בהשוואה לאלכסון המקש. מעבר למרחק זה, ההחלקה הופכת למילה מוקלדת. החלקה שפונה, או שמגיעה לאות אחרת לכיוון שאליו לא מכוון תו מהיר, הופכת למילה מהר יותר. הנמך את ערך טווח ההגעה אם החלקות ארוכות מהמקשים האלה מתחילות מאוחר; העלה אותו אם החלקה ארוכה הופכת בטעות למילה. ברירת המחדל היא 141%.</string>
+    <string name="typing_flick_reach_info" formatted="false">כשהקלדה בהחלקה מופעלת, החלקה שמתחילה על אות עם תווים מהירים נשארת פעולת החלקה עד שהיא מגיעה למרחק מסוים מהמקום שבו הונחה האצבע, בהשוואה לאלכסון המקש. מעבר למרחק זה, ההחלקה הופכת למילה מוקלדת. החלקה שפונה, או שמגיעה לאות אחרת לכיוון שאליו לא מכוון תו מהיר, הופכת למילה מהר יותר. הנמך את ערך טווח ההגעה אם החלקות ארוכות מהמקשים האלה מתחילות מאוחר; העלה אותו אם החלקה ארוכה הופכת בטעות למילה. ברירת המחדל היא 141%.</string>
     <string name="typing_flick_reach_subtitle">עד כמה רחוק יכולה להגיע החלקה ממקש \'פליק\' ועדיין להיחשב כ\'פליק\', לפני שהקלדה בהחלקה משתלטת עליה</string>
     <string name="typing_flick_reach_title">טווח הקלדה</string>
     <string name="typing_forward_delete_swipe_subtitle">החלק ימינה על מקש המחיקה קדימה כדי לנקות את הטקסט שלפניך</string>
@@ -13570,7 +13537,7 @@
     <string name="typing_key_swipe_preset_punctuation_desc">על מקש הנקודה: פסיק משמאל, סימן שאלה למעלה, סימן קריאה מימין</string>
     <string name="typing_key_swipe_preset_subtitle">מספרים, סמלים או קיצורי עריכה במשיכה אחת</string>
     <string name="typing_key_swipe_preset_symbols">סמלים</string>
-    <string name="typing_key_swipe_preset_symbols_desc">! @ # $ % ^ &amp; * ( ) למעלה ושמאלה בשורה העליונה</string>
+    <string name="typing_key_swipe_preset_symbols_desc" formatted="false">! @ # $ % ^ &amp; * ( ) למעלה ושמאלה בשורה העליונה</string>
     <string name="typing_key_swipe_preset_title">הוסף הגדרה קבועה מראש</string>
     <string name="typing_key_swipe_row_title">מקש %1$s</string>
     <string name="typing_key_swipes_info">שים תו או פעולה בכל אחד משמונת הכיוונים סביב מקש, ומשיכה קצרה לכיוון ההוא מחוץ למקש תקליד אותו או תפעיל אותו. המשיכות שייכות למקש, לא לפריסה, כך שה-1 ששמת למעלה ומימין ל-Q נמצא שם ב-QWERTY, AZERTY ובכל פריסה אחרת עם Q. במקום שבו לפריסה כבר יש משיכה בכיוון ההוא, המשיכה של הפריסה עצמה נשארת. כל מקש מצייר את המשיכות שלו קטנות על פניו, והקלדה בהחלקה עדיין עובדת: משיכה שמסתובבת, או ממשיכה לאות אחרת, מחליקה מילה. מקש עם משיכות מוותר על המשיכה למטה עבור הרמז שלו וההחלקה לבחירה. רק דף האותיות מקבל אותן.</string>
@@ -13648,12 +13615,11 @@
     <string name="typing_letter_swipe_select_key_label">החלק למקש</string>
     <string name="typing_letter_swipe_type_words_desc">החלקה על פני המקשים מאייתת מילה אחת</string>
     <string name="typing_letter_swipe_type_words_label">הקלד מילים</string>
-    <string name="typing_lm_strength_info">Ինչպեւ ռոր ծառայությունը</string>
     <string name="typing_lm_strength_subtitle">באיזו מידה מודל ההקשר משפיע על המילים המוצעות עבור מה שאתה מקליד</string>
     <string name="typing_lm_strength_title">עוצמת מודל שפה</string>
     <string name="typing_magnifier_follows_subtitle">שמור את הזכוכית המადלת מעל הסמן. כשהיא כבויה, היא נשארת מעל המקלדת</string>
     <string name="typing_magnifier_follows_title">עקוב אחר הטקסט</string>
-    <string name="typing_mistype_tolerance_info">כל הקשה נבדקת מול המקום שבו היא נחתה, לא רק מול המקש שבו פגעה, כך שהקשה ליד קצה של מקש עדיין יכולה להיקרא כמקש שלידו. הגדרה זו קובעת עד כמה הקריאה הזו נדיבה. מעל 100%, הקשה בתוך מקש שכן עדיין נחשבת כהחלקה סבירה, מה שמתאים להקלדה מהירה או קדחתנית ולאצבעות גדולות. מתחת ל-100%, המקש שבו פגעת מקבל יותר אמון, מה שמתאים להקלדה זהירה. זה משנה אילו מילים הסרגל מציע ומה התיקון האוטומטי בוחר. ברירת המחדל היא 100%.</string>
+    <string name="typing_mistype_tolerance_info" formatted="false">כל הקשה נבדקת מול המקום שבו היא נחתה, לא רק מול המקש שבו פגעה, כך שהקשה ליד קצה של מקש עדיין יכולה להיקרא כמקש שלידו. הגדרה זו קובעת עד כמה הקריאה הזו נדיבה. מעל 100%, הקשה בתוך מקש שכן עדיין נחשבת כהחלקה סבירה, מה שמתאים להקלדה מהירה או קדחתנית ולאצבעות גדולות. מתחת ל-100%, המקש שבו פגעת מקבל יותר אמון, מה שמתאים להקלדה זהירה. זה משנה אילו מילים הסרגל מציע ומה התיקון האוטומטי בוחר. ברירת המחדל היא 100%.</string>
     <string name="typing_mistype_tolerance_subtitle">עד כמה עמוק לתוך מקש שכן הקשה יכולה לנחות ועדיין להיחשב כהחלקה</string>
     <string name="typing_mistype_tolerance_title">סובלנות לשגיאות הקלדה</string>
     <string name="typing_modifier_drag_info">גרור מ־Shift אל אות והרם, והיא תקליד את האות הגדולה. מ־Ctrl, Alt או Meta אל מקש, זה שולח את קיצור הדרך הזה, כגון Ctrl+C. כבה זאת אם הגרירות הללו מפריעות למחוות שלך. הקשה על Shift, הקשה כפולה עליו עבור נעילת אותיות רישיות, והחזקתו כדי להקליד אותיות רישיות עם אצבע אחרת ממשיכות לעבוד כולן.</string>
@@ -13667,7 +13633,6 @@
     <string name="typing_new_word_sightings_subtitle">כמה פעמים אתה מקליד מילה שהמערכת לא מזהה לפני שהיא נשמרת</string>
     <string name="typing_new_word_sightings_title">זכור מילה חדשה לאחר</string>
     <string name="typing_next_word_amount_fewer">פחות</string>
-    <string name="typing_next_word_amount_fewer_desc">հայերեն</string>
     <string name="typing_next_word_amount_info">פחות ניחושים רק ממה שהקלדת קודם, אנשי הקשר שלך ומודל ההקשר, כך שהסרגל נשאר שקט עד שהוא למד את הביטויים שלך. רגיל מוסיף את זוגות המילים שהורדו עבור השפה ואת זוגות האנגלית המובנים. יותר גם שומר את הניחושים האלה על הסרגל ברגע שאתה מתחיל להקליד את המילה הבאה, כך שמילה סבירה נשארת במרחק לחיצה אחת אחרי האות הראשונה שלה.</string>
     <string name="typing_next_word_amount_more">עוד</string>
     <string name="typing_next_word_amount_more_desc">ניחושים נשארים גם הם בפס בזמן שאתה מקליד את המילה הבאה</string>
@@ -13779,7 +13744,6 @@
     <string name="typing_phrase_completion_info">אחרי רווח, הסרגל יכול להציע שתיים או שלוש מילים בבת אחת, כאשר מודל ההקשר בטוח לגבי כל אחת מהן. הקש על הצ\'יפ כדי להקליד את כולן. דורש את מודל ההקשר.</string>
     <string name="typing_phrase_completion_subtitle">הצע את המילים הבאות כשבב אחד</string>
     <string name="typing_phrase_completion_title">הצעות לביטויים</string>
-    <string name="typing_pinch_gestures_info">հայերեն</string>
     <string name="typing_pinch_gestures_subtitle">שתי אצבעות שזזו זו מזו או זו אל זו על גבי המקשים מפעילות פעולה</string>
     <string name="typing_pinch_gestures_title">צביטה ומתיחה</string>
     <string name="typing_pinch_merge_value">מזג את המקלדת</string>
@@ -14566,7 +14530,6 @@
     <string name="voice_languages_subtitle">השפה שההכתבה מאזינה לה, או כמה בבת אחת</string>
     <string name="voice_languages_title">שפת הקלדה קולית</string>
     <string name="voice_mask_swearing_info">כבוי, המקלדת מבקשת ממנגנון זיהוי הדיבור של Google שלא להסוות מילות גנאי, מה שהוא עושה כברירת מחדל באנדרואיד 13 ואילך. מנועי זיהוי אחרים מתעלמים מהבקשה. מופעל, מילות גנאי וכינויי גנאי שומרים על האות הראשונה שלהם ושאר המילים הופכות לכוכביות, באיזה מנוע ששמע אותן. Whisper, מנועי מכשיר אחרים ושרתי תמלול אין להם מסנן משל עצמם, ולכן המקלדת משתמשת ברשימה קצרה משל עצמה עבורם, באנגלית, ספרדית, צרפתית, גרמנית, איטלקית ופורטוגזית. הכתבה בשפה אחרת מוסתרת רק כשהיא עוברת דרך Google.</string>
-    <string name="voice_mask_swearing_subtitle">קללות מוכתبات מומרות ל-f***</string>
     <string name="voice_mask_swearing_title">הסתר מילים גסות</string>
     <string name="voice_mic_auto">אוטומטי</string>
     <string name="voice_mic_bluetooth">אוזניות בלוטות\'</string>
@@ -14666,7 +14629,6 @@
     <string name="voice_strip_language_subtitle">בחר את שפת ההקלדה הקולית מבלי לעזוב את הסרגל</string>
     <string name="voice_strip_language_title">כפתור שפה בסרגל הקומפקטי</string>
     <string name="voice_suppress_symbols_info">חלק ממנגנוני הזיהוי כותבים סמלים משלהם: כתובת אימייל עם @, מחיר עם $, 50% עבור \"חמישים אחוז\", או אימוג\'י. כאשר אפשרות זו מופעלת, המקלדת מוציאה אותם מכל משפט ושומרת על המילים, הספרות וסימני הפיסוק הרגילים כגון נקודות, פסיקים, סימני שאלה, מרכאות וסוגריים. סמל שאתה אומר בשמו באמצעות פיסוק קולי, כגון \"שטרודל\" או \"סימן דולר\", עדיין נכנס. כברירת מחדל, כבוי.</string>
-    <string name="voice_suppress_symbols_subtitle">Ճոխել</string>
     <string name="voice_suppress_symbols_title">הסתר סמלים</string>
     <string name="voice_system_info">הזיהוי משתמש במזהה הדיבור של המכשיר שלך. ב-Android 12 ומעלה הוא פועל על המכשיר שלך כאשר מודל השפה מותקן. אם לא, האודיו עובר לשירות הזיהוי בזמן שאתה מדבר. לחץ והחזק את המיקרופון כדי לדבר בסגנון מכשיר קשר. הוא מפסיק כשאתה עוזב.</string>
     <string name="voice_system_input_info">מציג את מקלדת WM בין אפליקציות קלט הקול של אנדרואיד, כך שהמיקרופון בתיבת חיפוש של דפדפן, באפליקציית פתקים או במשגר יכול להשתמש במנועים המוגדרים במסך זה מבלי שהמקלדת פתוחה. כל שפה משתמשת במנוע משלה, בדיוק כמו כאן. הפעלת אפשרות זו אינה משנה את קלט הקול של הטלפון: בחר את מקלדת WM בשורה למטה. עם מזהה הדיבור של הטלפון כמנוע, הבקשות מועברות אליו. כבה זאת ومקלדת WM תצא מהרשימה.</string>
@@ -14722,7 +14684,6 @@
     <string name="voice_vad_firered_model_title">מודל FireRedVAD</string>
     <string name="voice_vad_grace_info">ברגע שמזהה סיום המשפט (ו-Smart Turn, אם הוא מופעל) מחליט שהפסקת לדבר, המיקרופון נשאר פתוח זמן רב יותר לפני שההכתבה מסתיימת. המנוע מקבל זמן לקלוט את הצליל האחרון שלך, ואם תדבר שוב בתוך פרק זמן זה, המשפט יימשך כאילו ההפסקה הייתה קצרה יותר. זה מתווסף לכל סיום, ללא קשר לאופן שבו נקבע. כבוי כברירת מחדל; עד 3 שניות.</string>
     <string name="voice_vad_grace_off">כבוי</string>
-    <string name="voice_vad_grace_subtitle">Շարունակել</string>
     <string name="voice_vad_grace_title">חסד לאחר הסיום</string>
     <string name="voice_vad_info">Asr4All, Sherpa ו-Omnilingual כותבים בזמן שאתה מדבר, כך שהם מקשיבים לסוף מה שאתה אומר בעצמם: זה הזמן שבו \'עצור אחרי הפסקה\' נחשב, ואיפה ש-Omnilingual חותך את הביטויים שלו. Silero VAD היא רשת קטנה שמבדילה דיבור מצלילים אחרים; כל מודל של Sherpa ו-Omnilingual נושא עותק, ו-Asr4All יכול להוריד אחד. FireRedVAD היא רשת חדשה יותר שהיוצרים שלה מדדו לפני Silero ב-102 שפות, עם הרבה פחות התראות שווא; הורדה של 2.3 MB. \'עוצמת קול בלבד\' לא משתמשת במודל כלל: כל דבר חזק מספיק נחשב לדיבור, הדרך שבה עצירת הפסקה עובדת עבור Whisper והשרת, כך שחדר רועש יכול להשאיר אותו מקשיב. המודל שלך משתמש בקובץ Silero או TEN VAD. גלאי שלא יכול לרוץ עדיין חוזר ל-Auto, שזה Silero איפה שהוא יכול לרוץ ועוצמת קול בכל מקום אחר.</string>
     <string name="voice_vad_loudness">עוצמת קול בלבד</string>

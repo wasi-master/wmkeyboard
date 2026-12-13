@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Translations a person wrote or checked. tools/i18n/pull-play-translations.py
+     never writes these keys into strings.xml beside this file, so a Play pull
+     keeps them. A key here must not also be in that strings.xml: a resource
+     declared twice fails the build. -->
+<resources>
+    <string name="fonts_tool_gif_desc">Vyhledávejte GIFy (KLIPY, GIPHY) a posílejte je přímo z klávesnice</string>
+    <string name="import_stickers_empty_subtitle">Přidejte nálepky ze svých fotografií nebo stiskněte a podržte nálepku KLIPY nebo GIPHY na klávesnici</string>
+    <string name="layout_editor_composer_khipro">Khipro Classic (ক্ষিপ্র)</string>
+    <string name="layout_extend_edge_keys_info">Některé řady jsou kratší než klávesnice, například řada A až L u QWERTY. Na levém a pravém konci mají prázdné místo. Se zapnutým tímto nastavením klepnutí do tohoto prostoru napíše klávesu na konci řady, takže klepnutí vlevo od A napíše A. Klávesy nemění svou velikost ani pozici. Zvětší se pouze oblast, na kterou lze klepnout.</string>
+    <string name="search_kw_translate_server">openai kompatibilní selfhosted hostovaný lokální llm ai model ollama llama studio vllm localai chat completions mozhi simplytranslate lingva translite libretranslate</string>
+    <string name="spell_checker_name">Klávesnice WM</string>
+    <string name="tooldetail_media_klipy_label">KLIPY API klíč</string>
+</resources>

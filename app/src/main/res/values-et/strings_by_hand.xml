@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Translations a person wrote or checked. tools/i18n/pull-play-translations.py
+     never writes these keys into strings.xml beside this file, so a Play pull
+     keeps them. A key here must not also be in that strings.xml: a resource
+     declared twice fails the build. -->
+<resources>
+    <string name="fonts_tool_gif_desc">Otsige GIF-e (KLIPY, GIPHY) ja saatke neid klaviatuurilt</string>
+    <string name="import_stickers_empty_subtitle">Lisage kleebiseid oma fotodest või vajutage ja hoidke klaviatuuril KLIPY või GIPHY kleebist</string>
+    <string name="layout_editor_composer_khipro">Khipro Classic (ক্ষিপ্র)</string>
+    <string name="layout_extend_edge_keys_info">Mõned read on klaviatuurist lühemad, näiteks QWERTY A kuni L rida. Neil on vasakus ja paremas otsas tühi ruum. Kui see säte on sisse lülitatud, sisestab puudutus selles ruumis selle rea otsas oleva klahvi, nii et puudutus A-st vasakul sisestab A. Klahvid ei muuda suurust ega asukohta. Ainult puudutatav ala muutub suuremaks.</string>
+    <string name="search_kw_translate_server">openai ühilduv isehostitav hostitud kohalik llm ai mudel ollama llama studio vllm localai vestluse lõpetamised mozhi simplytranslate lingva translite libretranslate</string>
+    <string name="spell_checker_name">WM-klaviatuur</string>
+    <string name="tooldetail_media_klipy_label">KLIPY API võti</string>
+</resources>

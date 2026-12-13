@@ -207,7 +207,7 @@
         <item quantity="one">Aplikasi menghapus %1$d pemicu yang tidak dapat dipantau oleh keyboard. Cuplikannya tetap ada di daftar.</item>
         <item quantity="other">Aplikasi menghapus %1$d pemicu yang tidak dapat dipantau oleh keyboard. Cuplikannya tetap ada di daftar.</item>
     </plurals>
-    <string name="core_content_snippet_text_bad_header">Dimulai dengan === tetapi bukan baris pemicu === penuh ===. Untuk memulai baris teks dengan ===, tulis \=== sebagai gantinya</string>
+    <string name="core_content_snippet_text_bad_header">Dimulai dengan === tetapi bukan baris pemicu === penuh ===. Untuk memulai baris teks dengan ===, tulis \\=== sebagai gantinya</string>
     <string name="core_content_snippet_text_bad_pattern">Pola tidak dapat digunakan: %1$s</string>
     <string name="core_content_snippet_text_bad_value">%1$s tidak boleh berupa %2$s</string>
     <string name="core_content_snippet_text_before_header">Teks sebelum baris pemicu pertama 999. Mulai blok dengan satu, atau mulai baris dengan #</string>
@@ -220,7 +220,7 @@
     <string name="core_content_snippet_text_skipped_line">Melewati cuplikan pada baris %1$d yang memiliki kesalahan di dalamnya</string>
     <string name="core_content_snippet_text_unknown_link">\@link menyebutkan %1$s, dan tidak ada cuplikan di sini yang memiliki pemicu tersebut</string>
     <string name="core_content_snippet_text_unknown_picture">\@picture menamai %1$s, yang tidak digunakan oleh cuplikan apa pun. Tambahkan gambar di editor cuplikan itu sendiri</string>
-    <string name="core_content_snippet_text_unknown_setting">Papan tombol tidak mengenali pengaturan %1$s. Untuk memulai teks cuplikan dengan @, tulis \@ sebagai gantinya</string>
+    <string name="core_content_snippet_text_unknown_setting">Papan tombol tidak mengenali pengaturan %1$s. Untuk memulai teks cuplikan dengan @, tulis \\@ sebagai gantinya</string>
     <string name="core_content_snippet_var_app_info">Nama aplikasi tempat Anda mengetik</string>
     <string name="core_content_snippet_var_battery_info">Pengisian daya baterai, misalnya 85%</string>
     <string name="core_content_snippet_var_clip_info">Entri papan klip terbaru</string>

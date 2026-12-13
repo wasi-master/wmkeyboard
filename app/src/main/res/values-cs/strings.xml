@@ -999,7 +999,7 @@
     <string name="backup_blacklist_language_label">Blokovat v</string>
     <string name="backup_blacklist_language_word_subtitle">Pouze v %1$s</string>
     <string name="backup_blacklist_no_matches">Žádné blokované slovo neodpovídá \"%1$s\".</string>
-    <string name="backup_blacklist_pattern_backreference_error">Zpětné odkazy jako \1 nejsou povoleny.</string>
+    <string name="backup_blacklist_pattern_backreference_error">Zpětné odkazy jako \\1 nejsou povoleny.</string>
     <string name="backup_blacklist_pattern_body">Skryje každé slovo, které vzor odpovídá od začátku do konce, bez ohledu na velikost písmen. /lo+l/ skryje lol a loooool, ale ne lolly.</string>
     <string name="backup_blacklist_pattern_empty_error">Napište vzor mezi lomítka.</string>
     <string name="backup_blacklist_pattern_everything_error">Tento vzor by skryl každé slovo.</string>
@@ -1519,7 +1519,7 @@
     <string name="backup_smb_encrypt_title">Šifrovat připojení</string>
     <string name="backup_smb_host_hint">Název nebo IP adresa, například 192.168.1.20</string>
     <string name="backup_smb_path_hint">Složka ve sdíleném umístění. Ponechte prázdné pro použití kořenového adresáře sdílené složky. Aplikace složku vytvoří, pokud neexistuje.</string>
-    <string name="backup_smb_share_hint">Pouze název sdílené složky. Pro \nasbackups zadejte backups.</string>
+    <string name="backup_smb_share_hint">Pouze název sdílené složky. Pro \\\\nas\\backups zadejte backups.</string>
     <string name="backup_smb_share_label">Sdílení</string>
     <string name="backup_sync_contents_title">Co se synchronizuje</string>
     <plurals name="backup_sync_done_changes">
@@ -1726,7 +1726,7 @@
     <string name="clipboard_key_row_subtitle">Řada kláves podél spodní části panelu schránky</string>
     <string name="clipboard_key_row_title">Klávesy ABC, mezerník a enter</string>
     <string name="clipboard_limits_group">Limity</string>
-    <string name="clipboard_line_spacing_info">Při 100 % jsou řádky klipu u sebe tak blízko, jak to písmo dovoluje. Zvyšte hodnotu pro jejich rozestoupení. Výchozí hodnota je 130 %.</string>
+    <string name="clipboard_line_spacing_info" formatted="false">Při 100 % jsou řádky klipu u sebe tak blízko, jak to písmo dovoluje. Zvyšte hodnotu pro jejich rozestoupení. Výchozí hodnota je 130 %.</string>
     <string name="clipboard_line_spacing_subtitle">Mezera mezi řádky textu výstřižku</string>
     <string name="clipboard_line_spacing_title">Řádkování</string>
     <string name="clipboard_line_spacing_value">%1$d%%</string>
@@ -1800,8 +1800,8 @@
     <string name="clipboard_search_notes_info">Pokud je toto nastavení zapnuté, vyhledávání ve schránce prohledává také vaše poznámky a vypisuje odpovídající odstavce nad nalezenými výstřižky. Klepnutím na pasáž ji napíšete, nebo ji stisknutím a podržením otevřete v poznámce. Přepínač regulárních výrazů a filtr štítků fungují i na poznámky: poznámka označená štítkem Citace se zobrazí pod štítkem Citace stejně jako výstřižek s ním. Filtry Odkazy, Obrázky, Soubory, Pripnuté, Nepripnuté a Duplikáty poznámky vynechávají. Uzamčené poznámky se nikdy neprohledávají. Toto nastavení je ve výchozím nastavení zapnuté.</string>
     <string name="clipboard_search_notes_subtitle">Vypsat pasáže z vašich poznámek, které odpovídají vyhledávání, nad útržky</string>
     <string name="clipboard_search_notes_title">Hledat také v poznámkách</string>
-    <string name="clipboard_search_regex_info">S tímto zapnutým nastavením je to, co napíšete do vyhledávání ve schránce, regulární výraz namísto prostého textu. ^https najde klipy začínající webovou adresou, \d{6} najde šest číslic za sebou a faktura|účtenka najde jedno z těchto slov. Na velikosti písmen nezáleží. Vzor, který ještě není dokončen, jako například otevřená závorka, se vyhledává jako prostý text, dokud není dokončen, takže seznam během psaní nezmizí. Toto nastavení je ve výchozím stavu vypnuto.</string>
-    <string name="clipboard_search_regex_subtitle">Číst vyhledávání jako vzor, například ^https nebo \d{6}</string>
+    <string name="clipboard_search_regex_info">S tímto zapnutým nastavením je to, co napíšete do vyhledávání ve schránce, regulární výraz namísto prostého textu. ^https najde klipy začínající webovou adresou, \\d{6} najde šest číslic za sebou a faktura|účtenka najde jedno z těchto slov. Na velikosti písmen nezáleží. Vzor, který ještě není dokončen, jako například otevřená závorka, se vyhledává jako prostý text, dokud není dokončen, takže seznam během psaní nezmizí. Toto nastavení je ve výchozím stavu vypnuto.</string>
+    <string name="clipboard_search_regex_subtitle">Číst vyhledávání jako vzor, například ^https nebo \\d{6}</string>
     <string name="clipboard_search_regex_title">Regulární výrazy</string>
     <string name="clipboard_search_subtitle">Zobrazit vyhledávací lištu v horní části panelu schránky. Filtruje historii podle toho, co píšete</string>
     <string name="clipboard_search_title">Vyhledávací lišta</string>
@@ -2063,7 +2063,7 @@
     <string name="community_publish_updates_hint">ID dříve publikovaného %1$s, pro odeslání jeho nové verze</string>
     <string name="community_publish_updates_label">Nahradí vaši předchozí verzi (volitelné)</string>
     <string name="copy_rules_add_action">Přidat pravidlo</string>
-    <string name="copy_rules_add_body">Vzor je regulární výraz a na velikosti písmen nezáleží. https?://(www\.)? odstraní začátek z každé webové adresy. Nahrazení může pojmenovat skupinu vzoru, například $1.</string>
+    <string name="copy_rules_add_body">Vzor je regulární výraz a na velikosti písmen nezáleží. https?://(www\\.)? odstraní začátek z každé webové adresy. Nahrazení může pojmenovat skupinu vzoru, například $1.</string>
     <string name="copy_rules_add_title">Přidat pravidlo</string>
     <string name="copy_rules_bad_pattern">Tento vzor zatím není regulární výraz</string>
     <string name="copy_rules_delete_desc">Smazat pravidlo %1$s</string>
@@ -2393,9 +2393,9 @@
         <item quantity="other">Importovat %1$d úryvků z tabulky?</item>
     </plurals>
     <string name="expander_deleted_snackbar">Odstraněno %1$s</string>
-    <string name="expander_escape_backslash_label">Zpětné lomítko \</string>
+    <string name="expander_escape_backslash_label">Zpětné lomítko \\</string>
     <string name="expander_escape_backtick_label">Zpětný apostrof `</string>
-    <string name="expander_escape_info">Fragment nastavený na okamžité rozšíření nahradí svůj spouštěč, jakmile napíšete poslední písmeno. Napište tento znak těsně před spouštěč a spouštěč zůstane jako text. Samotný znak bude odstraněn. Výchozí je zpětné lomítko, takže \btw vytvoří btw. Pokud tento znak používáte před slovy, zvolte Vypnuto.</string>
+    <string name="expander_escape_info">Fragment nastavený na okamžité rozšíření nahradí svůj spouštěč, jakmile napíšete poslední písmeno. Napište tento znak těsně před spouštěč a spouštěč zůstane jako text. Samotný znak bude odstraněn. Výchozí je zpětné lomítko, takže \\btw vytvoří btw. Pokud tento znak používáte před slovy, zvolte Vypnuto.</string>
     <string name="expander_escape_off_label">Vypnuto</string>
     <string name="expander_escape_subtitle">Napište před spouštěč, který se okamžitě rozbalí, aby spouštěč zůstal jako text</string>
     <string name="expander_escape_title">Escape znak</string>
@@ -2970,7 +2970,6 @@
     <string name="fonts_tool_floating_desc">Odpojte klávesnici do panelu, který můžete přesouvat</string>
     <string name="fonts_tool_floating_title">Plovoucí klávesnice</string>
     <string name="fonts_tool_gallery_desc">Vaše fotky a videa přímo v klávesnici: alba, výběry, prohlížeč a editor a odesílání, které aplikaci předá pouze kopii</string>
-    <string name="fonts_tool_gif_desc">Vyhledávejte GIFy (Klipy, GIPHY) a posílejte je přímo z klávesnice</string>
     <string name="fonts_tool_grammar_desc">Kontrolujte text, který píšete, na gramatické problémy. Harper to dělá offline</string>
     <string name="fonts_tool_grammar_title">Kontrola gramatiky</string>
     <string name="fonts_tool_handwriting_desc">Pište slova rukou prstem nebo perem S Pen. Vaše zařízení provede rozpoznání</string>
@@ -4023,7 +4022,6 @@
         <item quantity="one">Aplikace importovala %1$s s %2$d nálepkou.</item>
         <item quantity="other">Aplikace importovala %1$s s %2$d nálepkami.</item>
     </plurals>
-    <string name="import_stickers_empty_subtitle">Přidejte nálepky ze svých fotografií nebo stiskněte a podržte nálepku Klipy nebo GIPHY na klávesnici</string>
     <string name="import_stickers_empty_title">V tomto balíčku nejsou žádné nálepky</string>
     <string name="import_stickers_move_selected">Přesunout vybrané samolepky do jiného balíčku</string>
     <plurals name="import_stickers_move_title">
@@ -4528,7 +4526,7 @@
     <string name="keypress_top_row_holds_none_desc">Žádné číslice, takže klávesy se otevírají se svými akcenty</string>
     <string name="keypress_top_row_holds_subtitle">Co se napíše při podržení klávesy od q do p</string>
     <string name="keypress_top_row_holds_symbols">Symboly</string>
-    <string name="keypress_top_row_holds_symbols_desc">! @ # $ % ^ &amp; * ( ) namísto číslic</string>
+    <string name="keypress_top_row_holds_symbols_desc" formatted="false">! @ # $ % ^ &amp; * ( ) namísto číslic</string>
     <string name="keypress_top_row_holds_title">Stisknutí a podržení horní řady</string>
     <string name="keypress_value_dp">%1$d dp</string>
     <string name="keypress_value_ms">%1$d ms</string>
@@ -4698,7 +4696,7 @@
     <string name="langemoji_emoji_insert_replace_desc">Napište narozeniny, stiskněte 🎂 a zůstane pouze 🎂</string>
     <string name="langemoji_emoji_insert_replace_label">Nahradit slovo</string>
     <string name="langemoji_emoji_kaomoji_info">Tím se na konec karet panelu emoji přidá karta Kaomoji a karta Emotikony. Kaomoji jsou obličeje v japonském stylu, jako (╯°□°）╯︵ ┻━┻. Emotikony jsou západní ASCII znaky, jako :-D a &lt;3. Obě karty je seskupují podle nálady. Pokud na některou stisknete, klávesnice ji napíše jako prostý text. Neuloží se do historie emoji.</string>
-    <string name="langemoji_emoji_kaomoji_subtitle">Dvě karty navíc: ¯\_(ツ)_/¯ a :-)</string>
+    <string name="langemoji_emoji_kaomoji_subtitle">Dvě karty navíc: ¯\\_(ツ)_/¯ a :-)</string>
     <string name="langemoji_emoji_kaomoji_title">Kaomoji a emotikony</string>
     <string name="langemoji_emoji_keywords_subtitle">Stáhněte nebo importujte klíčová slova pro vyhledávání emoji v jiném jazyce</string>
     <string name="langemoji_emoji_keywords_title">Klíčová slova emoji</string>
@@ -5299,7 +5297,6 @@
     <string name="languages_picker_hidden_subtitle">Ponechat tento jazyk pouze pro jeho návrhy</string>
     <string name="languages_picker_hidden_title">Nezobrazovat v přepínači jazyků</string>
     <string name="languages_punctuation_group">Interpunkce</string>
-    <string name="languages_raw_keys_chip_subtitle">prshn/ vedle प्रश्न na proužku</string>
     <string name="languages_raw_keys_chip_title">Zobrazit stisknuté klávesy</string>
     <string name="languages_remove_action">Odebrat %1$s</string>
     <string name="languages_resume_action">Obnovit</string>
@@ -5648,7 +5645,7 @@
     <string name="layout_editor_action_switch_ime_title">Přepnout na konkrétní klávesnici</string>
     <string name="layout_editor_action_switch_layout_detail">Přepne na další rozložení, které jste zapnuli</string>
     <string name="layout_editor_action_switch_layout_title">Přepnout rozvržení</string>
-    <string name="layout_editor_action_symbols_detail">Přepíná mezi stránkami ?123 a =\&lt;</string>
+    <string name="layout_editor_action_symbols_detail">Přepíná mezi stránkami ?123 a =\\&lt;</string>
     <string name="layout_editor_action_symbols_title">Stránka se symboly</string>
     <string name="layout_editor_action_tab_detail">Odešle skutečné stisknutí klávesy Tab</string>
     <string name="layout_editor_action_tab_title">Tabulátor</string>
@@ -5723,7 +5720,6 @@
     <string name="layout_editor_composer_inherit_desc">Metodu určuje jazyk výše</string>
     <string name="layout_editor_composer_jyutping">Jyutping (粵拼)</string>
     <string name="layout_editor_composer_jyutping_desc">Pište kantonské zvuky latinkou</string>
-    <string name="layout_editor_composer_khipro">Khipro (ক্ষিপ্র)</string>
     <string name="layout_editor_composer_khipro_dark">Khipro Dark</string>
     <string name="layout_editor_composer_khipro_dark_desc">Khipro, ale písmena se spojují pouze tehdy, když po nich stisknete /</string>
     <string name="layout_editor_composer_khipro_desc">Pište bengálsky malými písmeny, s f a / jako modifikátory</string>
@@ -6141,7 +6137,6 @@
     <string name="layout_editor_width_increase_desc">Zvětšit šířku klávesy</string>
     <string name="layout_editor_width_percent_label">Podíl řádku</string>
     <string name="layout_editor_your_layouts_title">Vaše rozvržení</string>
-    <string name="layout_extend_edge_keys_info">Některé řady jsou kratší než klávesnice, například řada A až L u QWERTY. Na levém a pravém konci mají prázdné místo. Se zapnutým tímto nastavením klepnutí do tohoto prostoru napíše klávesu na konci řady, takže klepnutí vlevo od A napíše A. Klávesy nemění svou velikost ani pozici. Zvětší se pouze oblast, na kterou lze klepnout. Toto nastavení je ve výchozím stavu zapnuto.</string>
     <string name="layout_extend_edge_keys_subtitle">Klepnutí do prázdného místa na konci krátké řady napíše nejbližší klávesu</string>
     <string name="layout_extend_edge_keys_title">Rozšířit okrajové klávesy do mezer</string>
     <string name="layout_floating_handle_bottom_label">Pod klávesami</string>
@@ -6231,10 +6226,10 @@
     <string name="layout_number_row_in_symbols_subtitle">Ponechat řadu číslic i ve vrstvě symbolů ?123</string>
     <string name="layout_number_row_in_symbols_title">Číselná řada v symbolech</string>
     <string name="layout_number_row_info">Klávesnice přidá řadu číslic od 1 do 0 nad řadu písmen, takže je nemusíte psát dlouhým stisknutím. Číslice dostupné při dlouhém stisknutí horní řady písmen nejsou při zapnuté funkci k dispozici. Klávesnice bude o jednu řadu vyšší.</string>
-    <string name="layout_number_row_on_keypad_info">Pole pro číslo, telefon, datum nebo čas získá číselník, který již obsahuje číslice, takže číselná řada obsahuje symboly: + * # , ; ( ) - / . u telefonního pole a + - * / = ( ) % : . u ostatních. Toto je výchozí nastavení. Vypněte jej, chcete-li psát na prázdném číselníku, který je o řádek kratší. Číselná řada nad písmeny není ovlivněna.</string>
+    <string name="layout_number_row_on_keypad_info" formatted="false">Pole pro číslo, telefon, datum nebo čas získá číselník, který již obsahuje číslice, takže číselná řada obsahuje symboly: + * # , ; ( ) - / . u telefonního pole a + - * / = ( ) % : . u ostatních. Toto je výchozí nastavení. Vypněte jej, chcete-li psát na prázdném číselníku, který je o řádek kratší. Číselná řada nad písmeny není ovlivněna.</string>
     <string name="layout_number_row_on_keypad_subtitle">Ponechat řádek nad klávesnicí v číselných a telefonních polích</string>
     <string name="layout_number_row_on_keypad_title">Řada symbolů na číselných klávesnicích</string>
-    <string name="layout_number_row_shift_symbols_info">Když podržíte klávesu Shift v rozložení písmen, číselná řada zobrazí řadu symbolů (= \ &lt; &gt; [ ] { } | ~) namísto číslic. K těmto symbolům se dostanete jedním stisknutím Shiftu a nemusíte přepínat na vrstvu symbolů. Ve druhé vrstvě symbolů číselná řada již zobrazuje více šipek a symbolů pro porovnávání.</string>
+    <string name="layout_number_row_shift_symbols_info">Když podržíte klávesu Shift v rozložení písmen, číselná řada zobrazí řadu symbolů (= \\ &lt; &gt; [ ] { } | ~) namísto číslic. K těmto symbolům se dostanete jedním stisknutím Shiftu a nemusíte přepínat na vrstvu symbolů. Ve druhé vrstvě symbolů číselná řada již zobrazuje více šipek a symbolů pro porovnávání.</string>
     <string name="layout_number_row_shift_symbols_subtitle">Stisknutím a podržením klávesy Shift změníte řadu číslic na symboly</string>
     <string name="layout_number_row_shift_symbols_title">Symboly při stisknutém Shiftu</string>
     <string name="layout_number_row_subtitle">Zobrazit řádek s číslicemi nad písmeny</string>
@@ -6457,7 +6452,7 @@
     <string name="lookup_settings_recordings_title">Zaznamenané výslovnosti</string>
     <string name="lookup_settings_selection_subtitle">Vyhledat vybraný text v nabídce jiných aplikací</string>
     <string name="lookup_settings_selection_title">Vyhledat v nabídce výběru</string>
-    <string name="lookup_settings_site_custom_hint">Její adresa s %s, kam se vloží slovo, například https://example.com/search?q=%s. V nabídce Otevřít v se zobrazuje pod svým názvem.</string>
+    <string name="lookup_settings_site_custom_hint" formatted="false">Její adresa s %s, kam se vloží slovo, například https://example.com/search?q=%s. V nabídce Otevřít v se zobrazuje pod svým názvem.</string>
     <string name="lookup_settings_site_custom_title">Vaše vlastní webová stránka</string>
     <string name="lookup_settings_site_subtitle">Nabídnout %1$s v nabídce Otevřít ve slovníku</string>
     <string name="lookup_settings_style_title">Karta pro klepnuté slovo</string>
@@ -9091,7 +9086,6 @@
     <string name="search_kw_translate_models">offline překladový model stáhnout odstranit úložiště ml kit google</string>
     <string name="search_kw_translate_nllb">offline překladový model stáhnout smazat úložiště nllb meta facebook ctranslate2 200 jazyků svahilština amharština jorubština nekomerční</string>
     <string name="search_kw_translate_only_downloaded">skrýt krátkou nabídku výběru offline modelu pro filtr</string>
-    <string name="search_kw_translate_server">openai kompatibilní selfhosted hostovaný lokální llm ai model ollama llama studio vllm localai chat completions</string>
     <string name="search_kw_typing">kontrola pravopisu, automatické doplňování, prediktivní text, psaní tahem, psaní přejetím, gesta, kontakty, zpět</string>
     <string name="search_kw_typing_auto_capitalize">automatická velká písmena automatické psaní velkých písmen</string>
     <string name="search_kw_typing_auto_close_brackets">automatické zavírání párů závorky složené závorky shoda závorek doplnění</string>
@@ -9687,7 +9681,6 @@
     <string name="speech_voices_missing_languages">Žádný offline hlas pro %1$s. Čte je vlastní hlas telefonu.</string>
     <string name="speech_voices_not_in_build">Tato verze neobsahuje ONNX Runtime, takže offline hlasy nejsou k dispozici. Předčítání zajišťuje vlastní hlas telefonu.</string>
     <string name="speech_voices_offline_build_info">Tato offline sestava nemůže stahovat hlasy. Čtení zpět místo toho používá hlas převodu textu na řeč v telefonu.</string>
-    <string name="spell_checker_name">Klávesnice WM (Harper)</string>
     <string name="spell_module_title">Kontrola pravopisu Hunspell</string>
     <string name="st_sign_in_no_client">Tato verze neobsahuje přihlášení ke SmartThings; místo toho vložte osobní přístupový token.</string>
     <string name="st_sign_in_subtitle">Váš prohlížeč otevře přihlášení Samsung. SmartThings předá klávesnici klíč, který se obnoví přibližně po měsíci nečinnosti.</string>
@@ -13213,7 +13206,7 @@
     <string name="typing_flick_popup_info">Když podržíte klávesu, která má směry švihnutí, vyskakovací okno nad klávesou zobrazí středový znak a všechny jeho znaky švihnutí v mřížce 3×3. Ten, ke kterému se váš prst pohybuje, je zvýrazněn, takže si to můžete zkontrolovat, než prst zvednete. Vypněte toto, pokud klávesy již zobrazují svá ramena švihnutí a nechcete, aby vyskakovací okno zakrývalo klávesy kolem nich. Ve výchozím stavu zapnuto.</string>
     <string name="typing_flick_popup_subtitle">Podržení švihací klávesy zobrazí její znaky v kříži, přičemž ten pod vaším prstem je zvýrazněn</string>
     <string name="typing_flick_popup_title">Vyskakovací okno švihnutí</string>
-    <string name="typing_flick_reach_info">Při zapnutém psaní přejetím zůstane přejetí, které začíná na písmenu se znaky švihnutí, švihnutím, dokud nedosáhne této vzdálenosti od místa, kam prst dopadl, měřeno vůči úhlopříčce klávesy. Za touto hranicí se přejetí změní na slovo. Přejetí, které se otočí nebo dosáhne jiného písmene směrem, kam neukazuje žádný znak švihnutí, se změní ve slovo dříve. Snižte dosah, pokud dlouhé přejetí z těchto kláves začíná pozdě; zvyšte jej, pokud se dlouhé švihnutí změní ve slovo. Výchozí hodnota je 141 %.</string>
+    <string name="typing_flick_reach_info" formatted="false">Při zapnutém psaní přejetím zůstane přejetí, které začíná na písmenu se znaky švihnutí, švihnutím, dokud nedosáhne této vzdálenosti od místa, kam prst dopadl, měřeno vůči úhlopříčce klávesy. Za touto hranicí se přejetí změní na slovo. Přejetí, které se otočí nebo dosáhne jiného písmene směrem, kam neukazuje žádný znak švihnutí, se změní ve slovo dříve. Snižte dosah, pokud dlouhé přejetí z těchto kláves začíná pozdě; zvyšte jej, pokud se dlouhé švihnutí změní ve slovo. Výchozí hodnota je 141 %.</string>
     <string name="typing_flick_reach_subtitle">Jak daleko může sahat přejetí z klávesy pro rychlé psaní, aby bylo stále považováno za rychlé psaní, než jej převezme psaní tahem</string>
     <string name="typing_flick_reach_title">Dosah švihnutí</string>
     <string name="typing_forward_delete_swipe_subtitle">Přejetím doprava po klávese pro smazání vpřed vymažete text před sebou</string>
@@ -13566,7 +13559,7 @@
     <string name="typing_key_swipe_preset_punctuation_desc">Na klávese tečky: čárka vlevo, otazník nahoru, vykřičník vpravo</string>
     <string name="typing_key_swipe_preset_subtitle">Čísla, symboly nebo editační zkratky jedním tahem</string>
     <string name="typing_key_swipe_preset_symbols">Symboly</string>
-    <string name="typing_key_swipe_preset_symbols_desc">! @ # $ % ^ &amp; * ( ) nahoru a doleva v horní řadě</string>
+    <string name="typing_key_swipe_preset_symbols_desc" formatted="false">! @ # $ % ^ &amp; * ( ) nahoru a doleva v horní řadě</string>
     <string name="typing_key_swipe_preset_title">Přidat předvolbu</string>
     <string name="typing_key_swipe_row_title">Klávesa %1$s</string>
     <string name="typing_key_swipes_info">Umístěte znak nebo akci do jednoho z osmi směrů kolem klávesy a krátkým přejetím tímto směrem mimo klávesu jej napíšete nebo spustíte. Přejetí patří ke klávese, nikoli k rozvržení, takže 1, kterou umístíte vpravo nahoře od Q, tam bude na QWERTY, AZERTY a každém jiném rozvržení s Q. Pokud již rozvržení má přejetí v tomto směru, zůstane zachováno vlastní přejetí rozvržení. Každá klávesa vykresluje svá přejetí malá na své ploše a psaní tahem stále funguje: přejetí, které se otočí nebo pokračuje do jiného písmene, vytvoří slovo tahem. Klávesa s přejetími se vzdává přejetí dolů pro svou nápovědu a posunutí pro výběr. Mají je pouze stránky s písmeny.</string>
@@ -13644,7 +13637,7 @@
     <string name="typing_letter_swipe_select_key_label">Posuňte na klávesu</string>
     <string name="typing_letter_swipe_type_words_desc">Přejetí prstem po klávesách napíše jedno slovo</string>
     <string name="typing_letter_swipe_type_words_label">Psát slova</string>
-    <string name="typing_lm_strength_info">Při psaní slova kontextový model přečte dosavadní větu a upřednostní kandidáty, kteří se do ní hodí, takže po „chci“ dává „koupit“ přednost před „koupel“. Tímto se nastavuje, jak moc může model slovo posunout nahoru nebo dolů. 100 % je výchozí hodnota, měřená na tisících napsaných vět. Nižší hodnota více důvěřuje klávesám a slovníkům a 0 % drží model mimo řazení, přičemž stále předpovídá další slovo. Vyšší hodnota umožňuje modelu častěji přebírat to, co vypsaly klávesy, což může pomoci při nepřesném psaní a také může vybrat slovo, které jste neměli v úmyslu.</string>
+    <string name="typing_lm_strength_info" formatted="false">Při psaní slova kontextový model přečte dosavadní větu a upřednostní kandidáty, kteří se do ní hodí, takže po „chci“ dává „koupit“ přednost před „koupel“. Tímto se nastavuje, jak moc může model slovo posunout nahoru nebo dolů. 100 % je výchozí hodnota, měřená na tisících napsaných vět. Nižší hodnota více důvěřuje klávesám a slovníkům a 0 % drží model mimo řazení, přičemž stále předpovídá další slovo. Vyšší hodnota umožňuje modelu častěji přebírat to, co vypsaly klávesy, což může pomoci při nepřesném psaní a také může vybrat slovo, které jste neměli v úmyslu.</string>
     <string name="typing_lm_strength_subtitle">Do jaké míry kontextový model ovlivňuje slova nabízená pro to, co píšete</string>
     <string name="typing_lm_strength_title">Síla jazykového modelu</string>
     <string name="typing_magnifier_follows_subtitle">Udržovat lupu nad kurzorem. Při vypnutí zůstává nad klávesnicí</string>

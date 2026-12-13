@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Translations a person wrote or checked. tools/i18n/pull-play-translations.py
+     never writes these keys into strings.xml beside this file, so a Play pull
+     keeps them. A key here must not also be in that strings.xml: a resource
+     declared twice fails the build. -->
+<resources>
+    <string name="fonts_tool_gif_desc">Caută GIF-uri (KLIPY, GIPHY) și trimite-le direct de pe tastatură</string>
+    <string name="import_stickers_empty_subtitle">Adaugă stickere din fotografiile tale sau apasă lung pe un sticker KLIPY sau GIPHY în tastatură</string>
+    <string name="layout_editor_composer_khipro">Khipro Classic (ক্ষিপ্র)</string>
+    <string name="layout_extend_edge_keys_info">Unele rânduri sunt mai scurte decât tastatura, de exemplu rândul de la A la L pe QWERTY. Acestea au spațiu gol la capetele din stânga și din dreapta. Cu această setare activată, o atingere în acel spațiu scrie tasta de la capătul respectiv al rândului, deci o atingere la stânga tastei A scrie A. Tastele nu își schimbă dimensiunea sau poziția. Doar zona pe care o poți atinge devine mai mare.</string>
+    <string name="search_kw_translate_server">openai compatibil găzduit local llm ai model ollama llama studio vllm localai chat completions mozhi simplytranslate lingva translite libretranslate</string>
+    <string name="spell_checker_name">Tastatură WM</string>
+    <string name="tooldetail_media_klipy_label">Cheie API KLIPY</string>
+</resources>

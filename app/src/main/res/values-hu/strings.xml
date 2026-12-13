@@ -999,7 +999,7 @@
     <string name="backup_blacklist_language_label">Blokkolás ebben a nyelvben</string>
     <string name="backup_blacklist_language_word_subtitle">Csak itt: %1$s</string>
     <string name="backup_blacklist_no_matches">Nincs a \"%1$s\" kifejezésre illeszkedő letiltott szó.</string>
-    <string name="backup_blacklist_pattern_backreference_error">A visszahivatkozások, mint például a \1, nem engedélyezettek.</string>
+    <string name="backup_blacklist_pattern_backreference_error">A visszahivatkozások, mint például a \\1, nem engedélyezettek.</string>
     <string name="backup_blacklist_pattern_body">Elrejti a minta által illesztett minden szót az elejétől a végéig, figyelmen kívül hagyva a kis- és nagybetűket. A /lo+l/ elrejti a lol és loooool szavakat, de a lolly szót nem.</string>
     <string name="backup_blacklist_pattern_empty_error">Írjon be egy mintát a perjelek közé.</string>
     <string name="backup_blacklist_pattern_everything_error">Ez a minta minden szót elrejtene.</string>
@@ -1519,7 +1519,7 @@
     <string name="backup_smb_encrypt_title">Kapcsolat titkosítása</string>
     <string name="backup_smb_host_hint">Egy név vagy egy IP-cím, például 192.168.1.20</string>
     <string name="backup_smb_path_hint">Egy mappa a megosztásban. Hagyja üresen a megosztás gyökerének használatához. Az alkalmazás létrehozza a mappát, ha nem létezik.</string>
-    <string name="backup_smb_share_hint">Csak a megosztás neve. Például az \nasbackups esetén írja be a backups-t.</string>
+    <string name="backup_smb_share_hint">Csak a megosztás neve. Például az \\\\nas\\backups esetén írja be a backups-t.</string>
     <string name="backup_smb_share_label">Megosztás</string>
     <string name="backup_sync_contents_title">Mi szinkronizálódik</string>
     <plurals name="backup_sync_done_changes">
@@ -1726,7 +1726,7 @@
     <string name="clipboard_key_row_subtitle">Egy billentyűsor a vágólap panel alján</string>
     <string name="clipboard_key_row_title">ABC, szóköz és enter billentyűk</string>
     <string name="clipboard_limits_group">Korlátok</string>
-    <string name="clipboard_line_spacing_info">100%-on a vágólap-elem sorai olyan közel vannak egymáshoz, amennyire a betűtípus engedi. Növelje az értékét a széthúzásukhoz. Az alapértelmezett 130%.</string>
+    <string name="clipboard_line_spacing_info" formatted="false">100%-on a vágólap-elem sorai olyan közel vannak egymáshoz, amennyire a betűtípus engedi. Növelje az értékét a széthúzásukhoz. Az alapértelmezett 130%.</string>
     <string name="clipboard_line_spacing_subtitle">A vágólapi szöveg sorai közötti távolság</string>
     <string name="clipboard_line_spacing_title">Sorköz</string>
     <string name="clipboard_line_spacing_value">%1$d%%</string>
@@ -1800,8 +1800,8 @@
     <string name="clipboard_search_notes_info">Ha ez a beállítás be van kapcsolva, a vágólap keresése a jegyzeteiben is keres, és felsorolja a megtalált vágatok felett egyező bekezdéseket. Koppintson egy részletre a begépeléséhez, vagy nyomja meg hosszan a jegyzet megnyitásához. A reguláris kifejezések kapcsolója és a címkeszűrő a jegyzetekre is vonatkozik: a Idézetek címkével ellátott jegyzet a hozzá tartozó címke alatt jelenik meg, mint egy vágat. A Linkek, Képek, Fájlok, Rögzített, Nem rögzített és Duplikált szűrők kihagyják a jegyzeteket. A zárolt jegyzetekben soha nem történik keresés. Ez a beállítás alapértelmezés szerint be van kapcsolva.</string>
     <string name="clipboard_search_notes_subtitle">A vágólap felett jelenítse meg a jegyzetekből a keresésnek megfelelő részleteket</string>
     <string name="clipboard_search_notes_title">Keresés a jegyzetek között is</string>
-    <string name="clipboard_search_regex_info">Ha ez a beállítás be van kapcsolva, a vágólap keresőjébe beírt szöveg reguláris kifejezésként lesz értelmezve, nem egyszerű szövegként. A ^https webcímmel kezdődő klipeket talál, a \d{6} hat egymást követő számjegyet, az invoice|receipt pedig bármelyik szót megtalálja. A kis- és nagybetűk nem számítanak. A még be nem fejezett minták, mint például egy nyitó zárójel, egyszerű szövegként keresnek, amíg be nem fejeződnek, így a lista nem ürül ki gépelés közben. Ez a beállítás alapértelmezés szerint ki van kapcsolva.</string>
-    <string name="clipboard_search_regex_subtitle">A keresés olvasása mintaként, például ^https vagy \d{6}</string>
+    <string name="clipboard_search_regex_info">Ha ez a beállítás be van kapcsolva, a vágólap keresőjébe beírt szöveg reguláris kifejezésként lesz értelmezve, nem egyszerű szövegként. A ^https webcímmel kezdődő klipeket talál, a \\d{6} hat egymást követő számjegyet, az invoice|receipt pedig bármelyik szót megtalálja. A kis- és nagybetűk nem számítanak. A még be nem fejezett minták, mint például egy nyitó zárójel, egyszerű szövegként keresnek, amíg be nem fejeződnek, így a lista nem ürül ki gépelés közben. Ez a beállítás alapértelmezés szerint ki van kapcsolva.</string>
+    <string name="clipboard_search_regex_subtitle">A keresés olvasása mintaként, például ^https vagy \\d{6}</string>
     <string name="clipboard_search_regex_title">Reguláris kifejezések</string>
     <string name="clipboard_search_subtitle">Keresősáv megjelenítése a vágólap panel tetején. Gépelés közben szűri az előzményeket</string>
     <string name="clipboard_search_title">Keresősáv</string>
@@ -2063,7 +2063,7 @@
     <string name="community_publish_updates_hint">Egy korábban közzétett %1$s azonosítója, egy új verzió elküldéséhez</string>
     <string name="community_publish_updates_label">Felülírja a korábbit (opcionális)</string>
     <string name="copy_rules_add_action">Szabály hozzáadása</string>
-    <string name="copy_rules_add_body">A minta egy reguláris kifejezés, és a kis- és nagybetűk nem számítanak. A https?://(www\.)? eltávolítja az elejét minden webcímnek. A csere megnevezhet egy csoportot a mintából, például $1.</string>
+    <string name="copy_rules_add_body">A minta egy reguláris kifejezés, és a kis- és nagybetűk nem számítanak. A https?://(www\\.)? eltávolítja az elejét minden webcímnek. A csere megnevezhet egy csoportot a mintából, például $1.</string>
     <string name="copy_rules_add_title">Szabály hozzáadása</string>
     <string name="copy_rules_bad_pattern">Ez a minta még nem reguláris kifejezés</string>
     <string name="copy_rules_delete_desc">%1$s szabály törlése</string>
@@ -2393,9 +2393,9 @@
         <item quantity="other">Importálja az %1$d kódrészletet a táblázatból?</item>
     </plurals>
     <string name="expander_deleted_snackbar">%1$s törölve</string>
-    <string name="expander_escape_backslash_label">Fordított törtvonal \</string>
+    <string name="expander_escape_backslash_label">Fordított törtvonal \\</string>
     <string name="expander_escape_backtick_label">Backtick `</string>
-    <string name="expander_escape_info">Azonnali kibontásra beállított kódkiegészítés az utolsó betű begépelésekor azonnal felülírja a vezérszöveget. Gépelje ezt a karaktert közvetlenül a vezérszöveg elé, és a vezérszöveg szövegként marad. Maga a karakter törlésre kerül. Az alapértelmezett a fordított törtjel (backslash), így a \btw eredménye btw lesz. Válassza az Off lehetőséget, ha ezt a karaktert szavak előtt is használja.</string>
+    <string name="expander_escape_info">Azonnali kibontásra beállított kódkiegészítés az utolsó betű begépelésekor azonnal felülírja a vezérszöveget. Gépelje ezt a karaktert közvetlenül a vezérszöveg elé, és a vezérszöveg szövegként marad. Maga a karakter törlésre kerül. Az alapértelmezett a fordított törtjel (backslash), így a \\btw eredménye btw lesz. Válassza az Off lehetőséget, ha ezt a karaktert szavak előtt is használja.</string>
     <string name="expander_escape_off_label">Ki</string>
     <string name="expander_escape_subtitle">Írd be egy olyan trigger elé, amely azonnal kibővül, hogy a triggert szövegként tartsd meg</string>
     <string name="expander_escape_title">Escape karakter</string>
@@ -2970,7 +2970,6 @@
     <string name="fonts_tool_floating_desc">Válassza le a billentyűzetet egy mozgatható panelre</string>
     <string name="fonts_tool_floating_title">Lebegő billentyűzet</string>
     <string name="fonts_tool_gallery_desc">Fényképei és videói a billentyűzeten belül: albumok, válogatások, nézegető és szerkesztő, valamint küldés funkció, amely csak egy másolatot ad át az alkalmazásnak</string>
-    <string name="fonts_tool_gif_desc">Keressen GIF-eket (Klipy, GIPHY) és küldje el őket a billentyűzetről</string>
     <string name="fonts_tool_grammar_desc">Ellenőrizd az írott szöveged nyelvtani hibáit. A Harper ezt offline módon végzi</string>
     <string name="fonts_tool_grammar_title">Nyelvhelyesség-ellenőrzés</string>
     <string name="fonts_tool_handwriting_desc">Írjon szavakat kézzel, ujjal vagy S Pennel. Az eszköz elvégzi a felismerést</string>
@@ -4022,7 +4021,6 @@
         <item quantity="one">Az alkalmazás importálta a(z) %1$s elemet %2$d matricával.</item>
         <item quantity="other">Az alkalmazás importálta a(z) %1$s elemet %2$d matricával.</item>
     </plurals>
-    <string name="import_stickers_empty_subtitle">Adjon hozzá matricákat a fényképeiből, vagy tartson lenyomva egy Klipy vagy GIPHY matricát a billentyűzeten</string>
     <string name="import_stickers_empty_title">Nincsenek matricák ebben a csomagban</string>
     <string name="import_stickers_move_selected">A kijelölt matricák áthelyezése másik csomagba</string>
     <plurals name="import_stickers_move_title">
@@ -4526,7 +4524,7 @@
     <string name="keypress_top_row_holds_none_desc">Nincsenek számjegyek, így a billentyűk az ékezetes karaktereikkel nyílnak meg</string>
     <string name="keypress_top_row_holds_subtitle">Mit ír a Q–P billentyűk hosszan nyomva tartása</string>
     <string name="keypress_top_row_holds_symbols">Szimbólumok</string>
-    <string name="keypress_top_row_holds_symbols_desc">! @ # $ % ^ &amp; * ( ) a számjegyek helyett</string>
+    <string name="keypress_top_row_holds_symbols_desc" formatted="false">! @ # $ % ^ &amp; * ( ) a számjegyek helyett</string>
     <string name="keypress_top_row_holds_title">Felső sor megnyomása és nyomva tartása</string>
     <string name="keypress_value_dp">%1$d dp</string>
     <string name="keypress_value_ms">%1$d ms</string>
@@ -4697,7 +4695,7 @@
     <string name="langemoji_emoji_insert_replace_desc">Írd be, hogy születésnap, nyomd meg a 🎂 gombot, és csak a 🎂 marad</string>
     <string name="langemoji_emoji_insert_replace_label">Szó cseréje</string>
     <string name="langemoji_emoji_kaomoji_info">Ez hozzáad egy Kaomoji és egy Hangulatjel lapot az emoji panel lapjainak végéhez. A Kaomoji japán stílusú arcok, mint például (╯°□°）╯︵ ┻━┻. A hangulatjelek a nyugati ASCII karakterek, mint például :-D és &lt;3. Mindkét lap hangulat szerint csoportosítja őket. Ha megnyomsz egyet, a billentyűzet egyszerű szövegként írja be. Nem kerül be az emoji-előzményeid közé.</string>
-    <string name="langemoji_emoji_kaomoji_subtitle">Két extra fül: ¯\_(ツ)_/¯ és :-)</string>
+    <string name="langemoji_emoji_kaomoji_subtitle">Két extra fül: ¯\\_(ツ)_/¯ és :-)</string>
     <string name="langemoji_emoji_kaomoji_title">Kaomoji és hangulatjelek</string>
     <string name="langemoji_emoji_keywords_subtitle">Töltsön le vagy importáljon kulcsszavakat az emojik más nyelvű kereséséhez</string>
     <string name="langemoji_emoji_keywords_title">Emoji kulcsszavak</string>
@@ -5647,7 +5645,7 @@
     <string name="layout_editor_action_switch_ime_title">Váltás egy adott billentyűzetre</string>
     <string name="layout_editor_action_switch_layout_detail">Váltás a következő bekapcsolt elrendezésre</string>
     <string name="layout_editor_action_switch_layout_title">Elrendezés váltása</string>
-    <string name="layout_editor_action_symbols_detail">Váltás a ?123 és =\&lt; oldalak között</string>
+    <string name="layout_editor_action_symbols_detail">Váltás a ?123 és =\\&lt; oldalak között</string>
     <string name="layout_editor_action_symbols_title">Szimbólumok oldal</string>
     <string name="layout_editor_action_tab_detail">Valódi Tab billentyűleütést küld</string>
     <string name="layout_editor_action_tab_title">Tabulátor</string>
@@ -5722,7 +5720,6 @@
     <string name="layout_editor_composer_inherit_desc">A fenti nyelv határozza meg a módszert</string>
     <string name="layout_editor_composer_jyutping">Jyutping (粵拼)</string>
     <string name="layout_editor_composer_jyutping_desc">Kantoni hangok gépelése latin betűkkel</string>
-    <string name="layout_editor_composer_khipro">Khipro (ক্ষিপ্র)</string>
     <string name="layout_editor_composer_khipro_dark">Khipro Sötét</string>
     <string name="layout_editor_composer_khipro_dark_desc">Khipro, de a betűk csak akkor kapcsolódnak össze, ha / jelet nyomsz utánuk</string>
     <string name="layout_editor_composer_khipro_desc">Írj bangla nyelven kisbetűkkel, az f és / módosítókkal</string>
@@ -6140,7 +6137,6 @@
     <string name="layout_editor_width_increase_desc">Billentyű szélesítése</string>
     <string name="layout_editor_width_percent_label">A sor része</string>
     <string name="layout_editor_your_layouts_title">Saját elrendezések</string>
-    <string name="layout_extend_edge_keys_info">Egyes sorok rövidebbek, mint a billentyűzet, például a QWERTY A-tól L-ig tartó sora. A bal és jobb végükön üres hely van. Ha ez a beállítás be van kapcsolva, az üres területen történő koppintás a sor végén lévő billentyűt írja be, így az A-tól balra történő koppintás az A-t írja be. A billentyűk mérete vagy pozíciója nem változik. Csak az érinthető terület lesz nagyobb. Ez a beállítás alapértelmezés szerint be van kapcsolva.</string>
     <string name="layout_extend_edge_keys_subtitle">A rövid sor végén lévő üres hely megérintése a legközelebbi billentyűt gépeli</string>
     <string name="layout_extend_edge_keys_title">Szélbillentyűk kiterjesztése a résekbe</string>
     <string name="layout_floating_handle_bottom_label">A billentyűk alatt</string>
@@ -6230,10 +6226,10 @@
     <string name="layout_number_row_in_symbols_subtitle">Tartsd meg a számjegysort a ?123 szimbólumrétegen is</string>
     <string name="layout_number_row_in_symbols_title">Számsor a szimbólumoknál</string>
     <string name="layout_number_row_info">A billentyűzet egy számsort ad hozzá 1-től 0-ig a betűbillentyűk felett, így nem kell hosszan nyomva tartani a gombokat a számjegyekhez. A felső betűsor hosszan nyomva tartásával elérhető számjegyek nem érhetők el, amíg ez be van kapcsolva. A billentyűzet egy sorral magasabb lesz.</string>
-    <string name="layout_number_row_on_keypad_info">A szám-, telefon-, dátum- vagy időmezők numerikus billentyűzetet kapnak, amely már eleve számjegyekkel kezdődik, így a számsor szimbólumokat tartalmaz: telefonmezőn + * # , ; ( ) - / ., a többieknél pedig + - * / = ( ) % : .. Ez az alapértelmezett beállítás. Kapcsolja ki, ha a csupasz billentyűzeten szeretne gépelni, amely egy sorral rövidebb. A betűk feletti számjegy sorra nincs hatással.</string>
+    <string name="layout_number_row_on_keypad_info" formatted="false">A szám-, telefon-, dátum- vagy időmezők numerikus billentyűzetet kapnak, amely már eleve számjegyekkel kezdődik, így a számsor szimbólumokat tartalmaz: telefonmezőn + * # , ; ( ) - / ., a többieknél pedig + - * / = ( ) % : .. Ez az alapértelmezett beállítás. Kapcsolja ki, ha a csupasz billentyűzeten szeretne gépelni, amely egy sorral rövidebb. A betűk feletti számjegy sorra nincs hatással.</string>
     <string name="layout_number_row_on_keypad_subtitle">A számbillentyűzet feletti sor megtartása a szám- és telefonszámmezőkben</string>
     <string name="layout_number_row_on_keypad_title">Szimbólumsor a számbillentyűzeteken</string>
-    <string name="layout_number_row_shift_symbols_info">Amíg lenyomva tartja a Shiftet a betűkiosztáson, a számsor a szimbólumréteg kitöltő sorát (= \ &lt; &gt; [ ] { } | ~) mutatja a számjegyek helyett. Ezeket a szimbólumokat egy Shift-nyomással érheti el, anélkül, hogy átváltana a szimbólumrétegre. A második szimbólumrétegen a számsor már több nyíl- és összehasonlító szimbólumot mutat.</string>
+    <string name="layout_number_row_shift_symbols_info">Amíg lenyomva tartja a Shiftet a betűkiosztáson, a számsor a szimbólumréteg kitöltő sorát (= \\ &lt; &gt; [ ] { } | ~) mutatja a számjegyek helyett. Ezeket a szimbólumokat egy Shift-nyomással érheti el, anélkül, hogy átváltana a szimbólumrétegre. A második szimbólumrétegen a számsor már több nyíl- és összehasonlító szimbólumot mutat.</string>
     <string name="layout_number_row_shift_symbols_subtitle">Tartsa lenyomva a shiftet a számok sorának szimbólumokra váltásához</string>
     <string name="layout_number_row_shift_symbols_title">Szimbólumok a Shift billentyűn</string>
     <string name="layout_number_row_subtitle">Számok sorának megjelenítése a betűk felett</string>
@@ -6456,7 +6452,7 @@
     <string name="lookup_settings_recordings_title">Rögzített kiejtések</string>
     <string name="lookup_settings_selection_subtitle">Keresés a kijelölt szövegre más alkalmazások menüjében</string>
     <string name="lookup_settings_selection_title">Keresés a kijelölési menüben</string>
-    <string name="lookup_settings_site_custom_hint">A webcíme a %s részlettel, ahová a keresőszó kerül, például https://example.com/search?q=%s. A név alapján jelenik meg a Megnyitás itt menüben.</string>
+    <string name="lookup_settings_site_custom_hint" formatted="false">A webcíme a %s részlettel, ahová a keresőszó kerül, például https://example.com/search?q=%s. A név alapján jelenik meg a Megnyitás itt menüben.</string>
     <string name="lookup_settings_site_custom_title">Saját webhely</string>
     <string name="lookup_settings_site_subtitle">A %1$s felajánlása a Szótár Megnyitás itt menüjében</string>
     <string name="lookup_settings_style_title">Kártya a megkoppintott szóhoz</string>
@@ -9090,7 +9086,6 @@
     <string name="search_kw_translate_models">offline fordítómodell letöltés törlés tárhely ml kit google</string>
     <string name="search_kw_translate_nllb">offline fordítási modell letöltés törlés tárhely nllb meta facebook ctranslate2 200 nyelv szuahéli amhara joruba nem kereskedelmi</string>
     <string name="search_kw_translate_only_downloaded">szűrő elrejtése offline modellválasztó menü nyelvi lista rövid</string>
-    <string name="search_kw_translate_server">openai kompatibilis saját üzemeltetésű helyi llm ai modell ollama llama studio vllm localai chat completions</string>
     <string name="search_kw_typing">helyesírás-ellenőrzés, automatikus kiegészítés, prediktív szövegbevitel, csúsztatás, gesztusok, névjegyek, visszavonás</string>
     <string name="search_kw_typing_auto_capitalize">automatikus nagybetűs írás automatikus nagybetűsítés</string>
     <string name="search_kw_typing_auto_close_brackets">zárójelek automatikus bezárása párosítás kiegészítése</string>
@@ -9685,7 +9680,6 @@
     <string name="speech_voices_missing_languages">Nincs offline hang %1$s nyelvhez. A telefon saját hangja olvassa fel őket.</string>
     <string name="speech_voices_not_in_build">Ez a build nem tartalmaz ONNX Runtime-ot, így az offline hangok nem érhetők el. A telefon saját hangja olvas fel.</string>
     <string name="speech_voices_offline_build_info">Ez az offline verzió nem tud hangokat letölteni. A felolvasás helyette a telefon szövegfelolvasó hangját használja.</string>
-    <string name="spell_checker_name">WM Billentyűzet (Harper)</string>
     <string name="spell_module_title">Hunspell helyesírás-ellenőrző</string>
     <string name="st_sign_in_no_client">Ez a build nem tartalmaz SmartThings bejelentkezést; helyette illesszen be egy személyes hozzáférési tokent.</string>
     <string name="st_sign_in_subtitle">A böngészője megnyitja a Samsung bejelentkezési oldalát. A SmartThings egy olyan kulcsot ad a billentyűzetnek, amely körülbelül egy hónapnyi használaton kívüli állapot után megújul.</string>
@@ -13210,7 +13204,7 @@
     <string name="typing_flick_popup_info">Amikor lenyomva tartasz egy billentyűt, amely rendelkezik pöccintési irányokkal, egy felugró ablak jelenik meg a billentyű felett, amely egy 3×3-as rácsban mutatja a középső karaktert és az összes pöccintési karaktert. Az az irány, amely felé az ujjad mozog, kiemelt lesz, így ellenőrizheted, mielőtt felemeled az ujjad. Kapcsold ki ezt, ha a billentyűk már mutatják a pöccintési lehetőségeiket, és nem szeretnéd, hogy egy felugró ablak takarja a környező billentyűket. Alapértelmezés szerint bekapcsolva.</string>
     <string name="typing_flick_popup_subtitle">Egy pöccintő billentyű nyomva tartása kereszt alakban mutatja a karaktereket, az ujj alatti pedig kiemelve jelenik meg</string>
     <string name="typing_flick_popup_title">Flick felugró ablak</string>
-    <string name="typing_flick_reach_info">Bekapcsolt csúsztatásos gépelésnél a pöccintős karaktereket tartalmazó betűn kezdődő csúsztatás mindaddig pöccintés marad, amíg el nem éri ezt a távolságot az ujj érintési pontjától, a billentyű átlójához viszonyítva. Ezen túl a csúsztatás már egy begépelt szó. A kanyarodó vagy olyan irányú másik betűhöz érkező csúsztatás, amerre nem mutat pöccintős karakter, előbb lesz szó. Csökkentse a távolságot, ha az ezekről a billentyűkről indított hosszú csúsztatások késve kezdődnek; növelje, ha a hosszú pöccintés szóra vált. Az alapértelmezett érték 141%.</string>
+    <string name="typing_flick_reach_info" formatted="false">Bekapcsolt csúsztatásos gépelésnél a pöccintős karaktereket tartalmazó betűn kezdődő csúsztatás mindaddig pöccintés marad, amíg el nem éri ezt a távolságot az ujj érintési pontjától, a billentyű átlójához viszonyítva. Ezen túl a csúsztatás már egy begépelt szó. A kanyarodó vagy olyan irányú másik betűhöz érkező csúsztatás, amerre nem mutat pöccintős karakter, előbb lesz szó. Csökkentse a távolságot, ha az ezekről a billentyűkről indított hosszú csúsztatások késve kezdődnek; növelje, ha a hosszú pöccintés szóra vált. Az alapértelmezett érték 141%.</string>
     <string name="typing_flick_reach_subtitle">Milyen messzire nyúlhat egy pöccintés egy pöccintő gombról, hogy még pöccintésnek számítson, mielőtt a csúsztatott gépelés átvenné</string>
     <string name="typing_flick_reach_title">Pöccintési távolság</string>
     <string name="typing_forward_delete_swipe_subtitle">Húzza jobbra az előre törlés billentyűt a szöveg törléséhez</string>
@@ -13560,7 +13554,7 @@
     <string name="typing_key_swipe_preset_punctuation_desc">A pont gombon: vessző balra, kérdőjel felfelé, felkiáltójel jobbra</string>
     <string name="typing_key_swipe_preset_subtitle">Számok, szimbólumok vagy szerkesztési parancsikonok egyetlen mozdulattal</string>
     <string name="typing_key_swipe_preset_symbols">Szimbólumok</string>
-    <string name="typing_key_swipe_preset_symbols_desc">! @ # $ % ^ &amp; * ( ) felfelé és balra a felső sorban</string>
+    <string name="typing_key_swipe_preset_symbols_desc" formatted="false">! @ # $ % ^ &amp; * ( ) felfelé és balra a felső sorban</string>
     <string name="typing_key_swipe_preset_title">Előbeállítás hozzáadása</string>
     <string name="typing_key_swipe_row_title">%1$s billentyű</string>
     <string name="typing_key_swipes_info">Helyezzen egy karaktert vagy műveletet a billentyű körüli nyolc irány bármelyikére, és egy rövid, a billentyűről induló húzás beírja vagy végrehajtja azt. A húzások a billentyűhöz tartoznak, nem egy elrendezéshez, így az 1-es, amelyet a Q-tól jobbra és felfelé helyezett el, ott lesz a QWERTY, AZERTY és minden más Q-t tartalmazó elrendezésen. Ahol egy elrendezés már rendelkezik húzással abban az irányban, ott az elrendezés saját húzása marad. Minden billentyű kicsiben rajzolja a húzásait a felületén, és az elhúzással történő gépelés továbbra is működik: egy húzás, amely elfordul vagy átmegy egy másik betűbe, elhúz egy szót. A húzásokkal rendelkező billentyű feladja a lefelé húzást a súgó és a kiválasztáshoz való csúsztatás érdekében. Csak a betűk oldalán érhetőek el.</string>
@@ -13638,7 +13632,7 @@
     <string name="typing_letter_swipe_select_key_label">Csúsztasd egy billentyűre</string>
     <string name="typing_letter_swipe_type_words_desc">A billentyűkön végighúzott ujj egy szót ír le</string>
     <string name="typing_letter_swipe_type_words_label">Szavak gépelése</string>
-    <string name="typing_lm_strength_info">Amikor beírsz egy szót, a kontextusmodell elolvassa az eddigi mondatot, és kiemeli a hozzá illő jelölteket, így a „szeretnék” után az „akarok” helyett a „veszek” jön elő. Ez állítja be, hogy mennyire emelhet vagy süllyeszthet meg egy szót. A 100% az alapértelmezett, amelyet ezer beírt mondaton mértek. Az alacsonyabb jobban megbízik a billentyűkben és a szótárakban, a 0% pedig kizárja a modellt a rangsorolásból, miközben továbbra is előre jelzi a következő szót. A magasabb lehetővé teszi, hogy a modell gyakrabban felülírja a billentyűk által leírtakat, ami segíthet a pontatlan gépelésnél, de olyan szót is választhat, amelyet nem is szerettél volna.</string>
+    <string name="typing_lm_strength_info" formatted="false">Amikor beírsz egy szót, a kontextusmodell elolvassa az eddigi mondatot, és kiemeli a hozzá illő jelölteket, így a „szeretnék” után az „akarok” helyett a „veszek” jön elő. Ez állítja be, hogy mennyire emelhet vagy süllyeszthet meg egy szót. A 100% az alapértelmezett, amelyet ezer beírt mondaton mértek. Az alacsonyabb jobban megbízik a billentyűkben és a szótárakban, a 0% pedig kizárja a modellt a rangsorolásból, miközben továbbra is előre jelzi a következő szót. A magasabb lehetővé teszi, hogy a modell gyakrabban felülírja a billentyűk által leírtakat, ami segíthet a pontatlan gépelésnél, de olyan szót is választhat, amelyet nem is szerettél volna.</string>
     <string name="typing_lm_strength_subtitle">Milyen mértékben módosítja a kontextusmodell az Ön által beírt szöveghez ajánlott szavakat</string>
     <string name="typing_lm_strength_title">Nyelvmodell erőssége</string>
     <string name="typing_magnifier_follows_subtitle">A nagyító a kurzoron marad. Kikapcsolva a billentyűzet felett marad</string>

@@ -207,7 +207,7 @@
         <item quantity="one">Programa pašalino %1$d paleidiklį, kurio klaviatūra negali stebėti. Jo fragmentas lieka sąraše.</item>
         <item quantity="other">Programa pašalino %1$d paleidiklių, kurių klaviatūra negali stebėti. Jų fragmentai lieka sąraše.</item>
     </plurals>
-    <string name="core_content_snippet_text_bad_header">Prasideda nuo ===, bet nėra visa === paleidiklio === eilutė. Norėdami pradėti teksto eilutę nuo ===, parašykite \===</string>
+    <string name="core_content_snippet_text_bad_header">Prasideda nuo ===, bet nėra visa === paleidiklio === eilutė. Norėdami pradėti teksto eilutę nuo ===, parašykite \\===</string>
     <string name="core_content_snippet_text_bad_pattern">Šio šablono naudoti negalima: %1$s</string>
     <string name="core_content_snippet_text_bad_value">%1$s negali būti %2$s</string>
     <string name="core_content_snippet_text_before_header">Tekstas prieš pirmąją „===“ paleidiklio „===“ eilutę. Pradėkite bloką viena arba pradėkite eilutę su #</string>
@@ -220,7 +220,7 @@
     <string name="core_content_snippet_text_skipped_line">Praleistas iškarpos fragmentas %1$d eilutėje, kurioje yra klaida</string>
     <string name="core_content_snippet_text_unknown_link">\@link pavadinimai %1$s, ir čia nėra ištraukos su tokiu paleidikliu</string>
     <string name="core_content_snippet_text_unknown_picture">\@picture nurodo %1$s, kurio nenaudoja jokia iškarpa. Pridėkite nuotraukas iškarpos redaktoriuje</string>
-    <string name="core_content_snippet_text_unknown_setting">Klaviatūra nežino nustatymo %1$s. Norėdami pradėti ištraukos tekstą simboliu @, įrašykite \@</string>
+    <string name="core_content_snippet_text_unknown_setting">Klaviatūra nežino nustatymo %1$s. Norėdami pradėti ištraukos tekstą simboliu @, įrašykite \\@</string>
     <string name="core_content_snippet_var_app_info">Programos, kurioje rašote, pavadinimas</string>
     <string name="core_content_snippet_var_battery_info">Baterijos įkrova, pavyzdžiui, 85%</string>
     <string name="core_content_snippet_var_clip_info">Naujausias iškarpinės įrašas</string>

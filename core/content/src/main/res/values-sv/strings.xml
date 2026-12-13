@@ -207,7 +207,7 @@
         <item quantity="one">Appen tog bort %1$d utlösare som tangentbordet inte kan bevaka. Dess utdrag stannar kvar i listan.</item>
         <item quantity="other">Appen tog bort %1$d utlösare som tangentbordet inte kan bevaka. Deras utdrag stannar kvar i listan.</item>
     </plurals>
-    <string name="core_content_snippet_text_bad_header">Börjar med === men är inte en hel === utlösare === rad. För att starta en rad text med ===, skriv \=== istället</string>
+    <string name="core_content_snippet_text_bad_header">Börjar med === men är inte en hel === utlösare === rad. För att starta en rad text med ===, skriv \\=== istället</string>
     <string name="core_content_snippet_text_bad_pattern">Mönstret kan inte användas: %1$s</string>
     <string name="core_content_snippet_text_bad_value">%1$s kan inte vara %2$s</string>
     <string name="core_content_snippet_text_before_header">Text före den första 3d3d3d-utlösarlinjen 3d3d3d. Starta ett block med en, eller börja raden med #</string>
@@ -220,7 +220,7 @@
     <string name="core_content_snippet_text_skipped_line">Hoppade över textsnutten på rad %1$d, som innehåller ett fel</string>
     <string name="core_content_snippet_text_unknown_link">\@link heter %1$s, och ingen textsnutt här har den utlösaren</string>
     <string name="core_content_snippet_text_unknown_picture">\@picture heter %1$s, vilket ingen snutt använder. Lägg till bilder i snuttens egna redigerare</string>
-    <string name="core_content_snippet_text_unknown_setting">Tangentbordet känner inte till inställningen %1$s. För att börja en textsnutt med @, skriv \@ istället</string>
+    <string name="core_content_snippet_text_unknown_setting">Tangentbordet känner inte till inställningen %1$s. För att börja en textsnutt med @, skriv \\@ istället</string>
     <string name="core_content_snippet_var_app_info">Namnet på appen du skriver i</string>
     <string name="core_content_snippet_var_battery_info">Batteriladdningen, till exempel 85%</string>
     <string name="core_content_snippet_var_clip_info">Det senaste urklippet</string>

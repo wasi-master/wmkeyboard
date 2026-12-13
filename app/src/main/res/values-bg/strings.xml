@@ -846,7 +846,6 @@
     <string name="backup_auto_dest_mega_desc">Папка във вашия MEGA, криптирана на този телефон. Влезте с вашия имейл и парола</string>
     <string name="backup_auto_dest_nearby">Устройство наблизо</string>
     <string name="backup_auto_dest_nearby_desc">Компютър с WM Keyboard чрез KDE Connect в същата мрежа. Създава се при сдвояване</string>
-    <string name="backup_auto_dest_nfs_desc">Ааа</string>
     <string name="backup_auto_dest_onedrive">OneDrive</string>
     <string name="backup_auto_dest_onedrive_desc">Вашият акаунт в Microsoft, в папката на приложението</string>
     <string name="backup_auto_dest_pcloud_desc">Папка във вашия pCloud. Влезте с имейл и парола</string>
@@ -1003,7 +1002,7 @@
     <string name="backup_blacklist_language_label">Блокиране в</string>
     <string name="backup_blacklist_language_word_subtitle">Само в %1$s</string>
     <string name="backup_blacklist_no_matches">Няма блокирани думи, съвпадащи с \"%1$s\".</string>
-    <string name="backup_blacklist_pattern_backreference_error">Обратните препратки като \1 не са разрешени.</string>
+    <string name="backup_blacklist_pattern_backreference_error">Обратните препратки като \\1 не са разрешени.</string>
     <string name="backup_blacklist_pattern_body">Скрива всяка дума, която шаблонът съвпада от началото до края, като игнорира главни и малки букви. /lo+l/ скрива lol и loooool, но не и lolly.</string>
     <string name="backup_blacklist_pattern_empty_error">Напишете шаблон между наклонените черти.</string>
     <string name="backup_blacklist_pattern_everything_error">Този шаблон би скрил всяка дума.</string>
@@ -1024,7 +1023,6 @@
     <string name="backup_blacklist_scope_title">Блокирани от клавиатурата</string>
     <string name="backup_box_info">Приложението вижда цялата ви Box папка, тъй като Box няма папка само за приложения. То пише само в папката по-долу. За да оттеглите това разрешение, отворете списъка с приложения в настройките на вашия Box акаунт.</string>
     <string name="backup_cloud_code_failed">Кодът не беше приет. Опитайте отново с нов код.</string>
-    <string name="backup_cloud_code_hint">Ааа</string>
     <string name="backup_cloud_code_label">Код за потвърждение</string>
     <string name="backup_cloud_code_submit">Продължи</string>
     <string name="backup_cloud_email_label">Имейл</string>
@@ -1161,7 +1159,6 @@
     <string name="backup_hub_syncing">Синхронизиране…</string>
     <string name="backup_icloud_apple_id_label">Apple акаунт</string>
     <string name="backup_icloud_code_hint_device">Apple изпрати код до вашите устройства Apple. Въведете го тук.</string>
-    <string name="backup_icloud_code_hint_sms">Ааа</string>
     <string name="backup_icloud_info">iCloud няма публичен интерфейс за Android. Приложението използва същия като iCloud.com, така че Apple може да го промени без предизвестие. Apple изисква нов код около веднъж месечно и тогава местоположението показва, че трябва да влязете отново.</string>
     <string name="backup_icloud_needs_approval">Вашият акаунт използва разширена защита на данните. Одобрете заявката на вашето Apple устройство, след което изберете Вход отново. Също така включете достъпа до iCloud данни в мрежата в настройките на iCloud на вашето Apple устройство.</string>
     <string name="backup_icloud_password_hint">Приложението запазва тази парола, тъй като iCloud я изисква отново около веднъж на ден.</string>
@@ -1523,7 +1520,7 @@
     <string name="backup_smb_encrypt_title">Криптиране на връзката</string>
     <string name="backup_smb_host_hint">Име или IP адрес, например 192.168.1.20</string>
     <string name="backup_smb_path_hint">Папка в споделения ресурс. Оставете празно, за да използвате корена на споделения ресурс. Приложението създава папката, ако тя не съществува.</string>
-    <string name="backup_smb_share_hint">Само името на споделения ресурс. За \nasbackups, въведете backups.</string>
+    <string name="backup_smb_share_hint">Само името на споделения ресурс. За \\\\nas\\backups, въведете backups.</string>
     <string name="backup_smb_share_label">Споделяне</string>
     <string name="backup_sync_contents_title">Какво се синхронизира</string>
     <plurals name="backup_sync_done_changes">
@@ -1730,7 +1727,7 @@
     <string name="clipboard_key_row_subtitle">Ред с клавиши в долната част на панела на клипборда</string>
     <string name="clipboard_key_row_title">Клавиши ABC, интервал и въвеждане</string>
     <string name="clipboard_limits_group">Ограничения</string>
-    <string name="clipboard_line_spacing_info">При 100% редовете на клипа са възможно най-близо, колкото позволява шрифтът. Увеличете го, за да ги раздалечите. Стойността по подразбиране е 130%.</string>
+    <string name="clipboard_line_spacing_info" formatted="false">При 100% редовете на клипа са възможно най-близо, колкото позволява шрифтът. Увеличете го, за да ги раздалечите. Стойността по подразбиране е 130%.</string>
     <string name="clipboard_line_spacing_subtitle">Разстоянието между редовете на текста в клипа</string>
     <string name="clipboard_line_spacing_title">Междуредие</string>
     <string name="clipboard_line_spacing_value">%1$d%%</string>
@@ -1804,8 +1801,8 @@
     <string name="clipboard_search_notes_info">Когато тази настройка е включена, търсенето в клипборда проверява и вашите бележки и показва съвпадащите абзаци над намерените клипове. Докоснете пасаж, за да го въведете, или го натиснете и задръжте, за да отворите съответната бележка. Превключвателят за регулярни изрази и филтърът по етикети работят и за бележки: бележка с етикет „Цитати“ се появява под етикета „Цитати“ точно като клип с него. Филтрите за връзки, изображения, файлове, закачени, незакачени и дубликати изключват бележките. Заключените бележки никога не се търсят. Тази настройка е включена по подразбиране.</string>
     <string name="clipboard_search_notes_subtitle">Показване на откъси от вашите бележки, които отговарят на търсенето, над клиповете</string>
     <string name="clipboard_search_notes_title">Търсене и в бележките</string>
-    <string name="clipboard_search_regex_info">Когато тази настройка е включена, това, което пишете в търсенето в клипборда, е регулярен израз, а не обикновен текст. ^https намира клипове, които започват с уеб адрес, \d{6} намира шест цифри подред, а invoice|receipt намира някоя от двете думи. Регистърът няма значение. Модел, който все още не е завършен, като отворена скоба, се търси като обикновен текст, докато не бъде завършен, така че списъкът да не остава празен, докато пишете. Тази настройка е изключена по подразбиране.</string>
-    <string name="clipboard_search_regex_subtitle">Тълкуване на търсенето като шаблон, например ^https или \d{6}</string>
+    <string name="clipboard_search_regex_info">Когато тази настройка е включена, това, което пишете в търсенето в клипборда, е регулярен израз, а не обикновен текст. ^https намира клипове, които започват с уеб адрес, \\d{6} намира шест цифри подред, а invoice|receipt намира някоя от двете думи. Регистърът няма значение. Модел, който все още не е завършен, като отворена скоба, се търси като обикновен текст, докато не бъде завършен, така че списъкът да не остава празен, докато пишете. Тази настройка е изключена по подразбиране.</string>
+    <string name="clipboard_search_regex_subtitle">Тълкуване на търсенето като шаблон, например ^https или \\d{6}</string>
     <string name="clipboard_search_regex_title">Регулярни изрази</string>
     <string name="clipboard_search_subtitle">Показване на лента за търсене в горната част на панела на клипборда. Тя филтрира историята, докато пишете</string>
     <string name="clipboard_search_title">Лента за търсене</string>
@@ -2067,7 +2064,7 @@
     <string name="community_publish_updates_hint">Идентификаторът на %1$s, който сте публикували преди, за да изпратите нова негова версия</string>
     <string name="community_publish_updates_label">Заменя предишната ви (по избор)</string>
     <string name="copy_rules_add_action">Добавяне на правило</string>
-    <string name="copy_rules_add_body">Моделът е регулярен израз, като малките и главните букви не се различават. https?://(www\.)? премахва началото на всеки уеб адрес. Заместването може да назове група от модела, например $1.</string>
+    <string name="copy_rules_add_body">Моделът е регулярен израз, като малките и главните букви не се различават. https?://(www\\.)? премахва началото на всеки уеб адрес. Заместването може да назове група от модела, например $1.</string>
     <string name="copy_rules_add_title">Добавяне на правило</string>
     <string name="copy_rules_bad_pattern">Този шаблон все още не е регулярен израз</string>
     <string name="copy_rules_delete_desc">Изтриване на правилото %1$s</string>
@@ -2397,9 +2394,9 @@
         <item quantity="other">Импортиране на %1$d фрагмента от таблицата?</item>
     </plurals>
     <string name="expander_deleted_snackbar">Изтрито %1$s</string>
-    <string name="expander_escape_backslash_label">Обратна наклонена черта \</string>
+    <string name="expander_escape_backslash_label">Обратна наклонена черта \\</string>
     <string name="expander_escape_backtick_label">Апостроф `</string>
-    <string name="expander_escape_info">Комплект от фрази, зададен да се разширява незабавно, заменя активатора си веднага щом напишете последната буква. Въведете този знак точно преди активатора и активаторът ще остане като текст. Самият знак се премахва. По подразбиране е наклонена черта, така че \btw дава btw. Изберете Изключено, ако използвате този знак пред думи.</string>
+    <string name="expander_escape_info">Комплект от фрази, зададен да се разширява незабавно, заменя активатора си веднага щом напишете последната буква. Въведете този знак точно преди активатора и активаторът ще остане като текст. Самият знак се премахва. По подразбиране е наклонена черта, така че \\btw дава btw. Изберете Изключено, ако използвате този знак пред думи.</string>
     <string name="expander_escape_off_label">Изключено</string>
     <string name="expander_escape_subtitle">Въведете го пред активатор, който се разгръща незабавно, за да запазите активатора като текст</string>
     <string name="expander_escape_title">Екраниращ знак</string>
@@ -2975,7 +2972,6 @@
     <string name="fonts_tool_floating_desc">Отделете клавиатурата в панел, който можете да местите</string>
     <string name="fonts_tool_floating_title">Плаваща клавиатура</string>
     <string name="fonts_tool_gallery_desc">Вашите снимки и видеоклипове в клавиатурата: албуми, селекции, преглед и редактор, както и изпращане, което дава на приложението само копие</string>
-    <string name="fonts_tool_gif_desc">Търсете GIF файлове (Klipy, GIPHY) и ги изпращайте от клавиатурата</string>
     <string name="fonts_tool_grammar_desc">Проверявайте текста, който пишете, за граматически грешки. Harper прави това офлайн</string>
     <string name="fonts_tool_grammar_title">Проверка на граматиката</string>
     <string name="fonts_tool_handwriting_desc">Пишете думи на ръка с пръст или S Pen. Вашето устройство извършва разпознаването</string>
@@ -4027,7 +4023,6 @@
         <item quantity="one">Приложението импортира %1$s с %2$d стикер.</item>
         <item quantity="other">Приложението импортира %1$s с %2$d стикера.</item>
     </plurals>
-    <string name="import_stickers_empty_subtitle">Добавете стикери от снимките си или натиснете и задръжте стикер от Klipy или GIPHY в клавиатурата</string>
     <string name="import_stickers_empty_title">В този пакет няма стикери</string>
     <string name="import_stickers_move_selected">Преместване на избраните стикери в друг пакет</string>
     <plurals name="import_stickers_move_title">
@@ -4535,7 +4530,7 @@
     <string name="keypress_top_row_holds_none_desc">Без цифри, така че клавишите се отварят с техните акценти</string>
     <string name="keypress_top_row_holds_subtitle">Какво въвежда задържане на клавиш от q до p</string>
     <string name="keypress_top_row_holds_symbols">Символи</string>
-    <string name="keypress_top_row_holds_symbols_desc">! @ # $ % ^ &amp; * ( ) вместо цифрите</string>
+    <string name="keypress_top_row_holds_symbols_desc" formatted="false">! @ # $ % ^ &amp; * ( ) вместо цифрите</string>
     <string name="keypress_top_row_holds_title">Натискане и задържане на горния ред</string>
     <string name="keypress_value_dp">%1$d dp</string>
     <string name="keypress_value_ms">%1$d мс</string>
@@ -4705,7 +4700,7 @@
     <string name="langemoji_emoji_insert_replace_desc">Напишете „рожден ден“, натиснете 🎂 и само 🎂 ще остане</string>
     <string name="langemoji_emoji_insert_replace_label">Замяна на дума</string>
     <string name="langemoji_emoji_kaomoji_info">Това добавя раздел за Kaomoji и раздел за емотикони в края на разделите на панела с емоджита. Kaomoji са лица в японски стил, като (╯°□°）╯︵ ┻━┻. Емотиконите са западните ASCII символи, като :-D и &lt;3. И двата раздела ги групират по настроение. Ако натиснете един, клавиатурата го изписва като обикновен текст. Той не влиза в историята на вашите емоджита.</string>
-    <string name="langemoji_emoji_kaomoji_subtitle">Два допълнителни раздела: ¯\_(ツ)_/¯ и :-)</string>
+    <string name="langemoji_emoji_kaomoji_subtitle">Два допълнителни раздела: ¯\\_(ツ)_/¯ и :-)</string>
     <string name="langemoji_emoji_kaomoji_title">Каомоджи и емотикони</string>
     <string name="langemoji_emoji_keywords_subtitle">Изтеглете или импортирайте ключови думи за търсене на емоджи на друг език</string>
     <string name="langemoji_emoji_keywords_title">Ключови думи за емоджита</string>
@@ -4873,7 +4868,6 @@
     <string name="langemoji_lang_app_name_first_info">Това поставя името на приложението пред езика в етикета на превключвателя. Android решава как да стилизира етикета и името на приложението, например кое да бъде удебелено или сиво. Тази настройка променя само текста на етикета, а не стилизирането.</string>
     <string name="langemoji_lang_app_name_first_subtitle">Етикетът гласи „WM Keyboard · &lt;language&gt;“</string>
     <string name="langemoji_lang_app_name_first_title">Показване на името на приложението първо</string>
-    <string name="langemoji_lang_app_rule_add">Ааа</string>
     <string name="langemoji_lang_app_rule_info">Изберете приложение и езика, на който да се отваря, или „Запомняне на последния“. Правилото за приложение е с предимство пред общото запомняне на езика за това приложение. Все още можете да променяте езика, докато пишете там, и правилото ще се приложи отново следващия път, когато се върнете от друго приложение.</string>
     <string name="langemoji_lang_app_rule_remember">Запомняне на последния</string>
     <string name="langemoji_lang_app_rule_remove_desc">Премахване на правилото на това приложение</string>
@@ -5655,7 +5649,7 @@
     <string name="layout_editor_action_switch_ime_title">Превключване към конкретна клавиатура</string>
     <string name="layout_editor_action_switch_layout_detail">Превключва към следващото оформление, което сте включили</string>
     <string name="layout_editor_action_switch_layout_title">Превключване на оформлението</string>
-    <string name="layout_editor_action_symbols_detail">Превключва между страници ?123 и =\&lt;</string>
+    <string name="layout_editor_action_symbols_detail">Превключва между страници ?123 и =\\&lt;</string>
     <string name="layout_editor_action_symbols_title">Страница със символи</string>
     <string name="layout_editor_action_tab_detail">Изпраща натискане на реален клавиш Tab</string>
     <string name="layout_editor_action_tab_title">Табулация</string>
@@ -5730,7 +5724,6 @@
     <string name="layout_editor_composer_inherit_desc">Езикът по-горе определя метода</string>
     <string name="layout_editor_composer_jyutping">Jyutping (粵拼)</string>
     <string name="layout_editor_composer_jyutping_desc">Въвеждане на кантонски звуци с латински букви</string>
-    <string name="layout_editor_composer_khipro">Khipro (ক্ষিপ্র)</string>
     <string name="layout_editor_composer_khipro_dark">Khipro Dark</string>
     <string name="layout_editor_composer_khipro_dark_desc">Khipro, но буквите се съединяват само когато натиснете / след тях</string>
     <string name="layout_editor_composer_khipro_desc">Пишете на бангла с малки букви, като използвате f и / като модификатори</string>
@@ -6148,7 +6141,6 @@
     <string name="layout_editor_width_increase_desc">Направете клавиша по-широк</string>
     <string name="layout_editor_width_percent_label">Дял от реда</string>
     <string name="layout_editor_your_layouts_title">Вашите оформления</string>
-    <string name="layout_extend_edge_keys_info">Някои редове са по-къси от клавиатурата, например редът от A до L при QWERTY. Те имат празно място в левия и десния край. Когато тази настройка е включена, докосване в това празно място въвежда клавиша в края на реда, така че докосване вляво от A въвежда A. Клавишите не променят размера или позицията си. Увеличава се само зоната, която можете да докоснете. Тази настройка е включена по подразбиране.</string>
     <string name="layout_extend_edge_keys_subtitle">Докосване в празното пространство в края на кратък ред въвежда най-близкия клавиш</string>
     <string name="layout_extend_edge_keys_title">Разширяване на крайните клавиши в празните пространства</string>
     <string name="layout_floating_handle_bottom_label">Под клавишите</string>
@@ -6238,10 +6230,10 @@
     <string name="layout_number_row_in_symbols_subtitle">Запазете реда с цифри и в слоя със символи ?123</string>
     <string name="layout_number_row_in_symbols_title">Ред с цифри в символите</string>
     <string name="layout_number_row_info">Клавиатурата добавя ред с цифри от 1 до 0 над клавишите с букви, така че да не се налага да задържате за цифра. Цифрите при задържане на горния ред с букви не са налични, докато това е включено. Клавиатурата става с един ред по-висока.</string>
-    <string name="layout_number_row_on_keypad_info">Полетата за число, телефон, дата или час използват цифрова клавиатура, която вече започва с цифри, така че редът с числа съдържа символи: + * # , ; ( ) - / . при телефонно поле и + - * / = ( ) % : . при останалите. Това е настройката по подразбиране. Изключете я, за да пишете на стандартната клавиатура, която е с един ред по-къса. Редът с цифри над буквите не се засяга.</string>
+    <string name="layout_number_row_on_keypad_info" formatted="false">Полетата за число, телефон, дата или час използват цифрова клавиатура, която вече започва с цифри, така че редът с числа съдържа символи: + * # , ; ( ) - / . при телефонно поле и + - * / = ( ) % : . при останалите. Това е настройката по подразбиране. Изключете я, за да пишете на стандартната клавиатура, която е с един ред по-къса. Редът с цифри над буквите не се засяга.</string>
     <string name="layout_number_row_on_keypad_subtitle">Запазване на реда над клавиатурата в полетата за числа и телефон</string>
     <string name="layout_number_row_on_keypad_title">Ред със символи върху цифровата клавиатура</string>
-    <string name="layout_number_row_shift_symbols_info">Докато държите Shift в оформлението с букви, редът с числа показва пълния ред на слоя със символи (= \ &lt; &gt; [ ] { } | ~) вместо цифрите. Достигате до тези символи с едно натискане на Shift, без да превключвате към слоя със символи. На втория слой със символи редът с числа вече показва повече стрелки и символи за сравнение.</string>
+    <string name="layout_number_row_shift_symbols_info">Докато държите Shift в оформлението с букви, редът с числа показва пълния ред на слоя със символи (= \\ &lt; &gt; [ ] { } | ~) вместо цифрите. Достигате до тези символи с едно натискане на Shift, без да превключвате към слоя със символи. На втория слой със символи редът с числа вече показва повече стрелки и символи за сравнение.</string>
     <string name="layout_number_row_shift_symbols_subtitle">Натиснете и задръжте Shift, за да промените реда с цифри на символи</string>
     <string name="layout_number_row_shift_symbols_title">Символи при Shift</string>
     <string name="layout_number_row_subtitle">Показване на ред с цифри над буквите</string>
@@ -6464,7 +6456,7 @@
     <string name="lookup_settings_recordings_title">Записани произношения</string>
     <string name="lookup_settings_selection_subtitle">Търсене на избрания текст в менюто на други приложения</string>
     <string name="lookup_settings_selection_title">Търсене в менюто за избор</string>
-    <string name="lookup_settings_site_custom_hint">Неговият адрес с %s на мястото на думата, например https://example.com/search?q=%s. Показва се в менюто „Отваряне в“ с името си.</string>
+    <string name="lookup_settings_site_custom_hint" formatted="false">Неговият адрес с %s на мястото на думата, например https://example.com/search?q=%s. Показва се в менюто „Отваряне в“ с името си.</string>
     <string name="lookup_settings_site_custom_title">Вашият собствен уебсайт</string>
     <string name="lookup_settings_site_subtitle">Предлагай %1$s в менюто „Отваряне в“ на речника</string>
     <string name="lookup_settings_style_title">Карта за докосната дума</string>
@@ -9098,7 +9090,6 @@
     <string name="search_kw_translate_models">изтегляне на офлайн модел за превод изтриване съхранение ml kit google</string>
     <string name="search_kw_translate_nllb">офлайн модел за превод изтегляне изтриване хранилище nllb meta facebook ctranslate2 200 езика суахили амхарски йоруба нетърговски</string>
     <string name="search_kw_translate_only_downloaded">скриване на филтър меню за избор на офлайн модел кратко</string>
-    <string name="search_kw_translate_server">openai съвместим хостван локален llm ai модел ollama llama studio vllm localai чат завършвания</string>
     <string name="search_kw_typing">проверка на правописа, автоматично довършване, предвиждане на текст, плъзгане, писане с плъзгане, жестове, контакти, отмяна</string>
     <string name="search_kw_typing_auto_capitalize">автоматично главни букви автоматично капитализиране</string>
     <string name="search_kw_typing_auto_close_brackets">автоматично затваряне на двойки скоби съответствие на скоби завършване</string>
@@ -9216,7 +9207,6 @@
     <string name="selection_macros_desc_format">Подреждане на число, връзка или адрес; опции за регистър на текста</string>
     <string name="selection_macros_desc_grammar">Коригирайте селекцията с проверката на граматиката</string>
     <string name="selection_macros_desc_json">Форматиране или минифициране на JSON</string>
-    <string name="selection_macros_desc_korean_spacing">Ааа</string>
     <string name="selection_macros_desc_lines_bullet">Добавяне на булети към редовете или премахването им</string>
     <string name="selection_macros_desc_lines_checkbox">Поставете квадратче за отметка пред всеки ред или премахнете квадратчетата</string>
     <string name="selection_macros_desc_lines_dedupe">Премахване на повтарящи се редове</string>
@@ -9570,7 +9560,6 @@
     <string name="settings_depth_reveal_page_body">Вие сте на %1$s, което пропуска някои от тези неща. Можете да ги видите, защото дойдохте направо тук, и те се скриват отново, след като напуснете. Можете да промените това по всяко време в „Относно“ › „Приложение“.</string>
     <string name="settings_depth_reveal_page_title">Тази страница показва допълнителни настройки</string>
     <string name="settings_depth_reveal_row_body">Принадлежи към настройките за %1$s, а вие сте на %2$s. Виждате го, защото дойдохте направо тук, и ще се скрие отново, когато напуснете. Можете да промените това по всяко време в Относно › Приложение.</string>
-    <string name="settings_depth_reveal_row_title">Ааа</string>
     <string name="settings_depth_simple">Обикновено</string>
     <string name="settings_depth_simple_desc">Основните функции, подобно на други клавиатури</string>
     <string name="settings_depth_standard">Стандартно</string>
@@ -9693,7 +9682,6 @@
     <string name="speech_voices_missing_languages">Няма офлайн глас за %1$s. Използва се гласът на телефона.</string>
     <string name="speech_voices_not_in_build">Тази компилация няма ONNX Runtime, затова офлайн гласовете не са налични. Използва се собственият глас на телефона.</string>
     <string name="speech_voices_offline_build_info">Тази офлайн сборка не може да изтегля гласове. Вместо това функцията за четене на глас използва гласа за текст към реч на телефона.</string>
-    <string name="spell_checker_name">WM Keyboard (Harper)</string>
     <string name="spell_module_title">Hunspell проверка на правописа</string>
     <string name="st_sign_in_no_client">Тази версия не поддържа вход в SmartThings; поставете личен токен за достъп вместо това.</string>
     <string name="st_sign_in_subtitle">Браузърът ви отваря страницата за вход на Samsung. SmartThings предоставя на клавиатурата ключ, който се подновява сам при около месец неизползване.</string>
@@ -10237,7 +10225,6 @@
     <string name="storage_lib_mozc">Двигателят Mozc за японски</string>
     <string name="storage_lib_nikud">Добавяне на никуд за иврит</string>
     <string name="storage_lib_npu">Изкуствен интелект на устройството в NPU на телефона</string>
-    <string name="storage_lib_ocr">Ааа</string>
     <string name="storage_lib_onnx">Гласово въвеждане Sherpa и гласовете, които четат текст на глас</string>
     <string name="storage_lib_opus">Намалява размера на аудиото за диктовка преди изпращането му към сървър за транскрипция</string>
     <string name="storage_lib_plugins">Приставките за интерпретатор на Python се изпълняват и проверките на редактора на приставки</string>
@@ -11660,7 +11647,6 @@
     <string name="toolai_strip_suggest_chars_title">Текст за изпращане</string>
     <string name="toolai_strip_suggest_composing_delay_title">Изчакване преди запитване по време на дума</string>
     <string name="toolai_strip_suggest_composing_subtitle">Също така пита по средата на думата и за конвертиране на китайско или японско четене. Това изпраща много повече заявки. Модел, който мисли първо, се пропуска по средата на думата.</string>
-    <string name="toolai_strip_suggest_composing_timeout_title">Ааа</string>
     <string name="toolai_strip_suggest_composing_title">Питайте по време на писане на дума</string>
     <string name="toolai_strip_suggest_group_title">Лента с предложения</string>
     <string name="toolai_strip_suggest_idle_title">Изчакайте преди запитване</string>
@@ -12048,7 +12034,6 @@
     <string name="tooldetail_handwriting_ink_fade_rise">Покачване</string>
     <string name="tooldetail_handwriting_ink_fade_shrink">Свиване</string>
     <string name="tooldetail_handwriting_ink_fade_subtitle">Как щрихите изчезват от платното</string>
-    <string name="tooldetail_handwriting_ink_fade_title">Ааа</string>
     <string name="tooldetail_handwriting_input_group">Вход</string>
     <string name="tooldetail_handwriting_languages_subtitle">Добавете език, за да получите модел за ръкописно въвеждане тук</string>
     <string name="tooldetail_handwriting_languages_title">Езици и оформления</string>
@@ -12340,7 +12325,6 @@
     <string name="tooldetail_notes_open_title">Вашите бележки</string>
     <string name="tooldetail_notes_panel_layout_shelf_label">Рафт: закачени бележки като широки карти, а останалите в мрежа</string>
     <string name="tooldetail_notes_panel_layout_subtitle">Как е подреден списъкът с бележки в клавиатурата</string>
-    <string name="tooldetail_notes_panel_layout_timeline_label">Ааа</string>
     <string name="tooldetail_notes_panel_layout_title">Оформление на клавиатурния панел</string>
     <string name="tooldetail_notes_panel_start_last_label">Бележката, която редактирахте последна</string>
     <string name="tooldetail_notes_panel_start_list_label">Списъкът с бележки</string>
@@ -12719,7 +12703,6 @@
     <string name="tooldetail_todo_clear_subtitle">Всяка задача и стъпка на този телефон. При включена синхронизация приложението за задачи запазва своите собствени задачи, а следващата синхронизация ги връща обратно.</string>
     <string name="tooldetail_todo_clear_title">Изтриване на всички задачи</string>
     <string name="tooldetail_todo_due_chip_subtitle">Задача с настъпил срок чака там, докато не я отметнете, отложите или затворите</string>
-    <string name="tooldetail_todo_due_chip_title">Ааа</string>
     <string name="tooldetail_todo_group">Списък със задачи</string>
     <string name="tooldetail_todo_hide_done_subtitle">Списъкът на клавиатурата се отваря със скрити изпълнени задачи. Чипът „Скриване на изпълнените“ ги показва отново за съответното посещение.</string>
     <string name="tooldetail_todo_hide_done_title">Скриване на завършените задачи в клавиатурата</string>
@@ -13219,7 +13202,7 @@
     <string name="typing_flick_popup_info">Докато държите клавиш, който има посоки за flick, изскачащ прозорец над клавиша показва централния символ и всичките му flick символи в мрежа 3×3. Този, към който се движи пръстът ви, е осветен, така че можете да проверите, преди да вдигнете пръста си. Изключете това, ако клавишите вече показват своите flick рамена и не искате изскачащ прозорец да покрива клавишите около тях. Включено по подразбиране.</string>
     <string name="typing_flick_popup_subtitle">Задържането на клавиш за бързо плъзгане показва знаците му в кръст, като този под пръста ви е осветен</string>
     <string name="typing_flick_popup_title">Изскачащ прозорец при плъзгане</string>
-    <string name="typing_flick_reach_info">При включено плъзгащо писане, плъзгане, което започва от клавиш с бързи символи, остава такова, докато не измине това разстояние от мястото, където е попаднал пръстът ви, измерено спрямо диагонала на клавиша. След това плъзгането се превръща в плъзгаща се дума. Плъзгане, което завива или достига друг клавиш в посока, в която няма бърз символ, става дума по-рано. Намалете обхвата, ако дългите плъзгания от тези клавиши започват късно; увеличете го, ако дълго плъзгане се превръща в дума. Стойността по подразбиране е 141%.</string>
+    <string name="typing_flick_reach_info" formatted="false">При включено плъзгащо писане, плъзгане, което започва от клавиш с бързи символи, остава такова, докато не измине това разстояние от мястото, където е попаднал пръстът ви, измерено спрямо диагонала на клавиша. След това плъзгането се превръща в плъзгаща се дума. Плъзгане, което завива или достига друг клавиш в посока, в която няма бърз символ, става дума по-рано. Намалете обхвата, ако дългите плъзгания от тези клавиши започват късно; увеличете го, ако дълго плъзгане се превръща в дума. Стойността по подразбиране е 141%.</string>
     <string name="typing_flick_reach_subtitle">Колко далеч може да стигне плъзгане от клавиш за бързо движение и все още да се счита за такова, преди плъзгащото писане да го поеме</string>
     <string name="typing_flick_reach_title">Обхват на плъзгане</string>
     <string name="typing_forward_delete_swipe_info">Натиснете клавиша за изтриване напред и плъзнете надясно. Всяка стъпка от плъзгането изтрива още една дума или още един знак пред курсора. Това е плъзгане за изтриване назад, насочено в другата посока, и следва същите три настройки по-горе: какво премахва една стъпка, дали го виждате първо и колко далеч плъзгате за една стъпка. Клавишът за изтриване напред не е на стандартната клавиатура. Добавете го към ред или към клавиш, който натискате и задържате, в редактора на оформлението.</string>
@@ -13574,7 +13557,7 @@
     <string name="typing_key_swipe_preset_punctuation_desc">На клавиша за точка: запетая наляво, въпросителен знак нагоре, удивителен знак надясно</string>
     <string name="typing_key_swipe_preset_subtitle">Цифри, символи или преки пътища за редактиране с едно движение</string>
     <string name="typing_key_swipe_preset_symbols">Символи</string>
-    <string name="typing_key_swipe_preset_symbols_desc">! @ # $ % ^ &amp; * ( ) нагоре и наляво на горния ред</string>
+    <string name="typing_key_swipe_preset_symbols_desc" formatted="false">! @ # $ % ^ &amp; * ( ) нагоре и наляво на горния ред</string>
     <string name="typing_key_swipe_preset_title">Добавяне на предварителна настройка</string>
     <string name="typing_key_swipe_row_title">Клавиш %1$s</string>
     <string name="typing_key_swipes_info">Поставете символ или действие в някоя от осемте посоки около клавиш и кратко плъзгане в тази посока от клавиша го изписва или изпълнява. Плъзганията принадлежат на клавиша, а не на оформлението, така че това, което поставите горе и вдясно от Q, ще бъде там за QWERTY, AZERTY и всяко друго оформление с Q. Когато оформлението вече има плъзгане в тази посока, собственото плъзгане на оформлението се запазва. Всеки клавиш изчертава плъзганията си малки върху повърхността си и плъзгащото писане все още работи: плъзгане, което завива или продължава към друга буква, плъзга дума. Клавиш с плъзгания се отказва от плъзгането надолу за своята подсказка и плъзгането за избор. Само страницата с букви ги има.</string>
@@ -13652,12 +13635,12 @@
     <string name="typing_letter_swipe_select_key_label">Плъзнете до клавиш</string>
     <string name="typing_letter_swipe_type_words_desc">Плъзгане през клавишите изписва една дума</string>
     <string name="typing_letter_swipe_type_words_label">Въвеждане на думи</string>
-    <string name="typing_lm_strength_info">Докато пиша дума, контекстният модел прочита изречението до момента и извежда кандидатите, които пасват на него, така че „от“ отстъпва на „до“ след „искам да“. Това задава доколко той може да извежда или понижава дума. 100% е стойността по подразбиране, измерена на хиляди въведени изречения. По-ниската стойност се доверява повече на клавишите и речниците, а 0% изключва модела от подреждането, докато той все пак предсказва следващата дума. По-високата стойност позволява на модела да отменя по-често това, което клавишите са изписали, което може да помогне при небрежно писане, но също така може да избере дума, която не сте имали предвид.</string>
+    <string name="typing_lm_strength_info" formatted="false">Докато пиша дума, контекстният модел прочита изречението до момента и извежда кандидатите, които пасват на него, така че „от“ отстъпва на „до“ след „искам да“. Това задава доколко той може да извежда или понижава дума. 100% е стойността по подразбиране, измерена на хиляди въведени изречения. По-ниската стойност се доверява повече на клавишите и речниците, а 0% изключва модела от подреждането, докато той все пак предсказва следващата дума. По-високата стойност позволява на модела да отменя по-често това, което клавишите са изписали, което може да помогне при небрежно писане, но също така може да избере дума, която не сте имали предвид.</string>
     <string name="typing_lm_strength_subtitle">Доколко контекстният модел променя думите, предлагани за това, което пишете</string>
     <string name="typing_lm_strength_title">Сила на езиковия модел</string>
     <string name="typing_magnifier_follows_subtitle">Запазете лупата върху курсора. Когато е изключена, тя остава над клавиатурата</string>
     <string name="typing_magnifier_follows_title">Следване на текста</string>
-    <string name="typing_mistype_tolerance_info">Всяко докосване се отчита спрямо мястото, където е попаднало, а не само спрямо клавиша, който е ударен, така че докосване близо до ръба на клавиш все още може да се разчете като съседния клавиш. Това задава колко щедро е това отчитане. Над 100% докосване дълбоко в съседен клавиш все още се счита за вероятна грешка, което е подходящо за бързо или хаотично писане и големи пръсти. Под 100% клавишът, който сте ударили, се счита за по-вероятен, което е подходящо за внимателно писане. Това променя кои думи предлага лентата и какво избира автоматичната корекция. Стойността по подразбиране е 100%.</string>
+    <string name="typing_mistype_tolerance_info" formatted="false">Всяко докосване се отчита спрямо мястото, където е попаднало, а не само спрямо клавиша, който е ударен, така че докосване близо до ръба на клавиш все още може да се разчете като съседния клавиш. Това задава колко щедро е това отчитане. Над 100% докосване дълбоко в съседен клавиш все още се счита за вероятна грешка, което е подходящо за бързо или хаотично писане и големи пръсти. Под 100% клавишът, който сте ударили, се счита за по-вероятен, което е подходящо за внимателно писане. Това променя кои думи предлага лентата и какво избира автоматичната корекция. Стойността по подразбиране е 100%.</string>
     <string name="typing_mistype_tolerance_subtitle">Колко далеч в съседен клавиш може да попадне докосване и все още да се брои за грешка</string>
     <string name="typing_mistype_tolerance_title">Толерантност към грешки при писане</string>
     <string name="typing_modifier_drag_info">Плъзнете от Shift към буква и я вдигнете, и тя се изписва като главна. От Ctrl, Alt или Meta към клавиш – това изпраща съответната клавишна комбинация, например Ctrl+C. Изключете тази функция, ако тези плъзгания ви пречат на собствените жестове. Докосването на Shift, двойното докосване за заключване на главни букви и задържането му за писане на главни букви с друг пръст продължават да работят.</string>
@@ -14638,7 +14621,6 @@
     <string name="voice_sherpa_custom_add_title">Импортиране на модел</string>
     <string name="voice_sherpa_custom_failed">Импортирането не завърши. Проверете дали телефонът има място за модела.</string>
     <string name="voice_sherpa_custom_group">Вашите собствени модели</string>
-    <string name="voice_sherpa_custom_info">Ааа</string>
     <string name="voice_sherpa_custom_languages">Кодове на езици, като tr, en или de</string>
     <string name="voice_sherpa_custom_name">Име</string>
     <string name="voice_sherpa_custom_needs_vad">Също така изберете silero_vad.onnx или първо изтеглете един от моделите по-горе. Това открива къде свършва фразата.</string>
@@ -14767,10 +14749,8 @@
     <string name="wmpass_key_unlock_hint">Отключете WM Pass, след това се върнете и опитайте отново</string>
     <string name="wmpass_key_updated_info">Променено %1$s в WM Pass</string>
     <string name="wmpass_place_from_missing">Актуализирайте WM Pass, за да споделите неговите места</string>
-    <string name="wmpass_place_from_subtitle">Ааа</string>
     <string name="wmpass_place_from_title">Използване на място от WM Pass</string>
     <string name="wmpass_place_from_unavailable">Тази версия не може да осъществи връзка с %1$s</string>
-    <string name="wmpass_place_from_unknown">Ааа</string>
     <string name="wmpass_place_share_body">WM Pass получава собствено копие на мястото, което докосвате, с неговото влизане. Акаунтът, в който влизате (Google Drive, Dropbox, OneDrive, Box, pCloud, MEGA, iCloud, Proton Drive), остава без влизането, а папка на този телефон остава без папката: WM Pass ще ги поиска отново.</string>
     <string name="wmpass_place_share_empty">Все още няма места за копия тук. Първо добавете такова в „Архивиране и възстановяване“.</string>
     <string name="wmpass_place_share_title">Задайте място за WM Pass</string>

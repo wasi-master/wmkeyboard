@@ -999,7 +999,7 @@
     <string name="backup_blacklist_language_label">บล็อกใน</string>
     <string name="backup_blacklist_language_word_subtitle">เฉพาะใน %1$s</string>
     <string name="backup_blacklist_no_matches">ไม่มีคำที่ถูกบล็อกตรงกับ \"%1$s\"</string>
-    <string name="backup_blacklist_pattern_backreference_error">ไม่อนุญาตให้ใช้การอ้างอิงย้อนกลับ เช่น \1</string>
+    <string name="backup_blacklist_pattern_backreference_error">ไม่อนุญาตให้ใช้การอ้างอิงย้อนกลับ เช่น \\1</string>
     <string name="backup_blacklist_pattern_body">ซ่อนทุกคำที่ตรงกับแพตเทิร์นตั้งแต่ต้นจนจบโดยไม่สนใจตัวพิมพ์เล็กพิมพ์ใหญ่ เช่น /lo+l/ จะซ่อน lol และ loooool แต่จะไม่ซ่อน lolly</string>
     <string name="backup_blacklist_pattern_empty_error">เขียนรูปแบบระหว่างเครื่องหมายทับ</string>
     <string name="backup_blacklist_pattern_everything_error">รูปแบบนี้จะซ่อนทุกคำ</string>
@@ -1070,7 +1070,6 @@
     <string name="backup_dictionary_sort_weight">น้ำหนัก</string>
     <string name="backup_dictionary_sort_z_to_a">Z ถึง A ตัวพิมพ์ใหญ่ก่อน</string>
     <string name="backup_downloads_export_action">บันทึก</string>
-    <string name="backup_downloads_export_subtitle">รวมเป็นไฟล์ซิปเดียวสำหรับเก็บไว้เปิดบนโทรศัพท์เครื่องถัดไป</string>
     <string name="backup_downloads_export_title">บันทึกไฟล์ที่ดาวน์โหลด</string>
     <plurals name="backup_downloads_exported">
         <item quantity="one">บันทึกแล้ว %1$d ไฟล์</item>
@@ -1078,14 +1077,11 @@
     </plurals>
     <string name="backup_downloads_failed">ไม่สามารถดำเนินการให้เสร็จสิ้นได้ ตรวจสอบว่ามีพื้นที่ว่างเพียงพอแล้วลองอีกครั้ง</string>
     <string name="backup_downloads_import_action">เปิด</string>
-    <string name="backup_downloads_import_subtitle">จากไฟล์ซิปที่บันทึกไว้ (ควรรีสตาร์ทแป้นพิมพ์หลังจากกู้คืนเสร็จ)</string>
     <string name="backup_downloads_import_title">คืนค่าไฟล์ที่ดาวน์โหลด</string>
     <plurals name="backup_downloads_imported">
         <item quantity="one">กู้คืนแล้ว %1$d ไฟล์ ไม่รวม %2$d ไฟล์ รีสตาร์ทคีย์บอร์ดเพื่อใช้งาน</item>
         <item quantity="other">กู้คืนแล้ว %1$d ไฟล์ ไม่รวม %2$d ไฟล์ รีสตาร์ทคีย์บอร์ดเพื่อใช้งาน</item>
     </plurals>
-    <string name="backup_downloads_info">รายการคำศัพท์ ชุดข้อมูล RIME โมเดลเสียงและ AI รวมถึงไลบรารีฟีเจอร์ต่างๆ จะไม่ถูกรวมอยู่ในการสำรองข้อมูลปกติ เนื่องจากสามารถดาวน์โหลดใหม่ได้และอาจมีขนาดใหญ่ถึงหลายร้อยเมกะไบต์ ควรสำรองไฟล์ส่วนนี้แยกไว้เผื่อกรณีที่โทรศัพท์เครื่องใหม่ของคุณไม่สามารถเชื่อมต่อเพื่อดาวน์โหลดได้ ทั้งนี้ ไลบรารีจะถูกนำกลับมาใช้งานได้ก็ต่อเมื่อเป็นเวอร์ชันที่ตรงกับความต้องการของแป้นพิมพ์รุ่นนี้เท่านั้น</string>
-    <string name="backup_downloads_title">ไฟล์ที่ดาวน์โหลดแล้ว</string>
     <string name="backup_drive_folder_hint">แอปจะสร้างโฟลเดอร์นี้ ใช้ / สำหรับโฟลเดอร์ย่อย</string>
     <string name="backup_drive_folder_info">ข้อมูลสำรองจะถูกเก็บไว้ในโฟลเดอร์นี้ และคุณสามารถเปิดดูได้ในแอป Drive แอปจะเห็นเฉพาะไฟล์ที่สร้างขึ้นเองเท่านั้น และจะไม่เห็นไฟล์อื่นๆ ของคุณ แอปจะไม่สามารถเห็นโฟลเดอร์ที่ชื่อเดียวกันนี้ที่คุณสร้างขึ้นเอง จึงต้องสร้างโฟลเดอร์ของตนเองขึ้นมา หากต้องการเพิกถอนสิทธิ์นี้ ให้ไปที่บัญชี Google ของคุณและเปิดรายการแอปที่เข้าถึงบัญชีได้</string>
     <string name="backup_drive_folder_label">โฟลเดอร์ใน My Drive</string>
@@ -1519,7 +1515,7 @@
     <string name="backup_smb_encrypt_title">เข้ารหัสการเชื่อมต่อ</string>
     <string name="backup_smb_host_hint">ชื่อหรือที่อยู่ IP เช่น 192.168.1.20</string>
     <string name="backup_smb_path_hint">โฟลเดอร์ในส่วนที่แชร์ เว้นว่างไว้เพื่อใช้ส่วนบนสุดของส่วนที่แชร์ แอปจะสร้างโฟลเดอร์ให้หากยังไม่มี</string>
-    <string name="backup_smb_share_hint">เฉพาะชื่อของแชร์เท่านั้น ตัวอย่างเช่น สำหรับ \nasbackups ให้พิมพ์ backups</string>
+    <string name="backup_smb_share_hint">เฉพาะชื่อของแชร์เท่านั้น ตัวอย่างเช่น สำหรับ \\\\nas\\backups ให้พิมพ์ backups</string>
     <string name="backup_smb_share_label">แชร์</string>
     <string name="backup_sync_contents_title">สิ่งที่ซิงค์</string>
     <plurals name="backup_sync_done_changes">
@@ -1726,7 +1722,7 @@
     <string name="clipboard_key_row_subtitle">แถวของปุ่มกดที่ด้านล่างของแผงคลิปบอร์ด</string>
     <string name="clipboard_key_row_title">ปุ่ม ABC, เว้นวรรค และ Enter</string>
     <string name="clipboard_limits_group">ขีดจำกัด</string>
-    <string name="clipboard_line_spacing_info">ที่ 100% บรรทัดของคลิปจะชิดกันมากที่สุดเท่าที่แบบอักษรจะอนุญาต เพิ่มค่านี้เพื่อขยายระยะห่าง ค่าเริ่มต้นคือ 130%</string>
+    <string name="clipboard_line_spacing_info" formatted="false">ที่ 100% บรรทัดของคลิปจะชิดกันมากที่สุดเท่าที่แบบอักษรจะอนุญาต เพิ่มค่านี้เพื่อขยายระยะห่าง ค่าเริ่มต้นคือ 130%</string>
     <string name="clipboard_line_spacing_subtitle">ระยะห่างระหว่างบรรทัดของข้อความในคลิป</string>
     <string name="clipboard_line_spacing_title">ระยะห่างระหว่างบรรทัด</string>
     <string name="clipboard_line_spacing_value">%1$d%%</string>
@@ -1800,8 +1796,8 @@
     <string name="clipboard_search_notes_info">เมื่อเปิดการตั้งค่านี้ การค้นหาคลิปบอร์ดจะค้นหาภายในบันทึกของคุณด้วยและแสดงรายการย่อหน้าที่ตรงกันเหนือคลิปที่พบ แตะข้อความเพื่อพิมพ์ หรือกดค้างไว้เพื่อเปิดบันทึก สวิตช์นิพจน์ทั่วไปและตัวกรองแท็กใช้งานได้กับบันทึกเช่นกัน: บันทึกที่มีแท็ก Quotes จะปรากฏใต้แท็ก Quotes เช่นเดียวกับคลิปที่มีแท็กนั้น ตัวกรองลิงก์ รูปภาพ ไฟล์ ปักหมุด เลิกปักหมุด และรายการที่ซ้ำกันจะไม่รวมบันทึก บันทึกที่ล็อกไว้จะไม่ถูกค้นหา การตั้งค่านี้เปิดอยู่โดยค่าเริ่มต้น</string>
     <string name="clipboard_search_notes_subtitle">แสดงข้อความจากบันทึกย่อของคุณที่ตรงกับการค้นหา เหนือคลิป</string>
     <string name="clipboard_search_notes_title">ค้นหาในบันทึกด้วย</string>
-    <string name="clipboard_search_regex_info">เมื่อเปิดการตั้งค่านี้ สิ่งที่คุณพิมพ์ในการค้นหาคลิปบอร์ดจะเป็นนิพจน์ทั่วไปแทนที่จะเป็นข้อความธรรมดา ^https จะค้นหาคลิปที่ขึ้นต้นด้วยที่อยู่เว็บ, \d{6} จะค้นหาตัวเลขหกหลักติดต่อกัน และ invoice|receipt จะค้นหาคำใดคำหนึ่ง ตัวพิมพ์เล็กและใหญ่ไม่มีผล รูปแบบที่ยังไม่เสร็จสมบูรณ์ เช่น วงเล็บเปิด จะถูกค้นหาเป็นข้อความธรรมดาจนกว่าจะเสร็จสมบูรณ์ เพื่อไม่ให้รายการว่างเปล่าในขณะที่คุณพิมพ์ การตั้งค่านี้ปิดอยู่โดยค่าเริ่มต้น</string>
-    <string name="clipboard_search_regex_subtitle">อ่านการค้นหาเป็นรูปแบบ เช่น ^https หรือ \d{6}</string>
+    <string name="clipboard_search_regex_info">เมื่อเปิดการตั้งค่านี้ สิ่งที่คุณพิมพ์ในการค้นหาคลิปบอร์ดจะเป็นนิพจน์ทั่วไปแทนที่จะเป็นข้อความธรรมดา ^https จะค้นหาคลิปที่ขึ้นต้นด้วยที่อยู่เว็บ, \\d{6} จะค้นหาตัวเลขหกหลักติดต่อกัน และ invoice|receipt จะค้นหาคำใดคำหนึ่ง ตัวพิมพ์เล็กและใหญ่ไม่มีผล รูปแบบที่ยังไม่เสร็จสมบูรณ์ เช่น วงเล็บเปิด จะถูกค้นหาเป็นข้อความธรรมดาจนกว่าจะเสร็จสมบูรณ์ เพื่อไม่ให้รายการว่างเปล่าในขณะที่คุณพิมพ์ การตั้งค่านี้ปิดอยู่โดยค่าเริ่มต้น</string>
+    <string name="clipboard_search_regex_subtitle">อ่านการค้นหาเป็นรูปแบบ เช่น ^https หรือ \\d{6}</string>
     <string name="clipboard_search_regex_title">นิพจน์ทั่วไป (Regular expressions)</string>
     <string name="clipboard_search_subtitle">แสดงแถบค้นหาที่ด้านบนของแผงคลิปบอร์ด ซึ่งจะกรองประวัติขณะที่คุณพิมพ์</string>
     <string name="clipboard_search_title">แถบค้นหา</string>
@@ -2063,7 +2059,7 @@
     <string name="community_publish_updates_hint">ID ของ %1$s ที่คุณเคยเผยแพร่ไปก่อนหน้านี้ เพื่อส่งเวอร์ชันใหม่ของสิ่งนั้น</string>
     <string name="community_publish_updates_label">แทนที่อันเดิมของคุณ (ไม่บังคับ)</string>
     <string name="copy_rules_add_action">เพิ่มกฎ</string>
-    <string name="copy_rules_add_body">รูปแบบเป็นนิพจน์ทั่วไป (Regular Expression) และไม่คำนึงถึงตัวพิมพ์เล็ก-ใหญ่ https?://(www\.)? จะตัดส่วนหน้าของที่อยู่เว็บทุกแห่งออก การแทนที่สามารถตั้งชื่อกลุ่มของรูปแบบได้ เช่น $1</string>
+    <string name="copy_rules_add_body">รูปแบบเป็นนิพจน์ทั่วไป (Regular Expression) และไม่คำนึงถึงตัวพิมพ์เล็ก-ใหญ่ https?://(www\\.)? จะตัดส่วนหน้าของที่อยู่เว็บทุกแห่งออก การแทนที่สามารถตั้งชื่อกลุ่มของรูปแบบได้ เช่น $1</string>
     <string name="copy_rules_add_title">เพิ่มกฎ</string>
     <string name="copy_rules_bad_pattern">รูปแบบนี้ยังไม่ใช่เรกูลาร์เอ็กซ์เพรสชัน</string>
     <string name="copy_rules_delete_desc">ลบกฎ %1$s</string>
@@ -2392,9 +2388,9 @@
         <item quantity="other">นำเข้าข้อความสั้น %1$d รายการจากตารางหรือไม่</item>
     </plurals>
     <string name="expander_deleted_snackbar">ลบ %1$s แล้ว</string>
-    <string name="expander_escape_backslash_label">แบ็กสแลช \</string>
+    <string name="expander_escape_backslash_label">แบ็กสแลช \\</string>
     <string name="expander_escape_backtick_label">แบ็คทิก `</string>
-    <string name="expander_escape_info">ข้อมูลสั้นที่ตั้งค่าให้ขยายทันทีจะแทนที่ทริกเกอร์ของคุณทันทีที่คุณพิมพ์ตัวอักษรตัวสุดท้าย พิมพ์อักขระนี้ก่อนหน้าทริกเกอร์และทริกเกอร์นั้นจะยังคงเป็นข้อความอยู่ โดยอักขระตัวนี้จะถูกลบออก ค่าเริ่มต้นคือแบ็กสแลช ดังนั้น \btw จึงให้ผลลัพธ์เป็น btw เลือก ปิด หากคุณใช้อักขระนี้หน้าคำต่างๆ</string>
+    <string name="expander_escape_info">ข้อมูลสั้นที่ตั้งค่าให้ขยายทันทีจะแทนที่ทริกเกอร์ของคุณทันทีที่คุณพิมพ์ตัวอักษรตัวสุดท้าย พิมพ์อักขระนี้ก่อนหน้าทริกเกอร์และทริกเกอร์นั้นจะยังคงเป็นข้อความอยู่ โดยอักขระตัวนี้จะถูกลบออก ค่าเริ่มต้นคือแบ็กสแลช ดังนั้น \\btw จึงให้ผลลัพธ์เป็น btw เลือก ปิด หากคุณใช้อักขระนี้หน้าคำต่างๆ</string>
     <string name="expander_escape_off_label">ปิด</string>
     <string name="expander_escape_subtitle">พิมพ์ไว้หน้าคำกระตุ้นที่ขยายทันทีเพื่อคงคำกระตุ้นไว้เป็นข้อความ</string>
     <string name="expander_escape_title">อักขระหลีก (Escape character)</string>
@@ -2970,7 +2966,6 @@
     <string name="fonts_tool_floating_desc">แยกแป้นพิมพ์ออกเป็นแผงที่คุณสามารถเคลื่อนย้ายได้</string>
     <string name="fonts_tool_floating_title">แป้นพิมพ์แบบลอย</string>
     <string name="fonts_tool_gallery_desc">รูปภาพและวิดีโอของคุณในคีย์บอร์ด ได้แก่ อัลบั้ม สิ่งที่เลือก ตัวแสดงและโปรแกรมแก้ไข และตัวส่งที่อนุญาตให้แอปเข้าถึงได้เพียงสำเนาเท่านั้น</string>
-    <string name="fonts_tool_gif_desc">ค้นหา GIF (Klipy, GIPHY) และส่งจากแป้นพิมพ์</string>
     <string name="fonts_tool_grammar_desc">ตรวจสอบข้อความที่คุณเขียนเพื่อหาปัญหาทางไวยากรณ์ Harper ทำสิ่งนี้แบบออฟไลน์</string>
     <string name="fonts_tool_grammar_title">ตรวจสอบไวยากรณ์</string>
     <string name="fonts_tool_handwriting_desc">เขียนคำด้วยมือโดยใช้นิ้วหรือ S Pen อุปกรณ์ของคุณจะทำการจดจำ</string>
@@ -3720,7 +3715,6 @@
     <string name="import_keyscafe_body">นี่คือเลย์เอาต์แป้นพิมพ์ Samsung ที่สร้างใน Keys Cafe แอปจะเพิ่มเป็นเลย์เอาต์ของคุณ โดยจัดวางตามเดิมรวมถึงแถวล่างสุด ปุ่มสัญลักษณ์ยังคงเป็นปุ่มที่คุณมี เลย์เอาต์จะยังคงปิดอยู่ หากต้องการพิมพ์ด้วยเลย์เอาต์นี้ ให้เปิดใช้งานในภาษา</string>
     <string name="import_kinetica_done">แอพบันทิก %1$s แล้ว เพียรมูรหนัลเยือดเพื่อดู</string>
     <string name="import_kinetica_dropped_lit_keys">Kinetica จะไฟติดตมปุ่มที่รอยการลากผินไป แป้นพิมช์นี่จะแสดงเขนัดรอยการลากเป็นหลัค</string>
-    <string name="import_kinetica_dropped_rainbow">รอยการลากจะเปลียนสีไปเรือยๆ ตามปัเกศใน Kinetica ຜຽ຋ ຕອນນີ້ກັນຈະເປຮ່ນສ້ຂອງຄຸດຕາກຜຽ຋ ຄົຓສານລືິລາຊອີກສີຫຳ່ນນອດຮັນຕອນດີຄ່ອງນຮັນ</string>
     <string name="import_kinetica_unreadable_body">แอพนี่อานไฟล์เป็นการสำรองขอมูล Kinetica ไม่ได้ ใน Kinetica ให้เปิดการสำรองขอมูลในตั้งคำตอนะนำ แล้วแตะ ສ่งออกการสำรองขอมูล และเลือกไฟล์ที่บันทิค</string>
     <string name="import_language_model_body">นี่คือโมเดลภาษาคำ ซึ่งเป็นไฟล์ประเภทที่แป้นพิมพ์ดาวน์โหลดมาเป็นโมเดลบริบทของภาษา เลือกภาษาที่โมเดลนี้คาดการณ์: ไฟล์นี้จะแทนที่โมเดลบริบทของภาษานั้น และหน้าจอของภาษาจะแสดงว่าเป็นของคุณเอง ไฟล์นี้จะถูกใช้เมื่อเปิดใช้โมเดลบริบท ภายใต้ การพิมพ์, การแก้ไขอัตโนมัติ</string>
     <string name="import_language_model_done">นำเข้าโมเดลบริบทสำหรับ %1$s แล้ว</string>
@@ -4021,7 +4015,6 @@
         <item quantity="one">แอปนำเข้า %1$s พร้อมสติกเกอร์ %2$d รายการแล้ว</item>
         <item quantity="other">แอปนำเข้า %1$s พร้อมสติกเกอร์ %2$d รายการแล้ว</item>
     </plurals>
-    <string name="import_stickers_empty_subtitle">เพิ่มสติกเกอร์จากรูปภาพของคุณ หรือกดค้างที่สติกเกอร์ Klipy หรือ GIPHY ในคีย์บอร์ด</string>
     <string name="import_stickers_empty_title">ไม่มีสติกเกอร์ในชุดนี้</string>
     <string name="import_stickers_move_selected">ย้ายสติกเกอร์ที่เลือกไปยังชุดอื่น</string>
     <plurals name="import_stickers_move_title">
@@ -4525,7 +4518,7 @@
     <string name="keypress_top_row_holds_none_desc">ไม่มีตัวเลข ดังนั้นปุ่มจะเปิดด้วยตัวอักษรที่มีเครื่องหมายกำกับ</string>
     <string name="keypress_top_row_holds_subtitle">สิ่งที่พิมพ์เมื่อกดค้างที่ปุ่ม q ถึง p</string>
     <string name="keypress_top_row_holds_symbols">สัญลักษณ์</string>
-    <string name="keypress_top_row_holds_symbols_desc">! @ # $ % ^ &amp; * ( ) แทนตัวเลข</string>
+    <string name="keypress_top_row_holds_symbols_desc" formatted="false">! @ # $ % ^ &amp; * ( ) แทนตัวเลข</string>
     <string name="keypress_top_row_holds_title">กดค้างที่แถวบนสุด</string>
     <string name="keypress_value_dp">%1$d dp</string>
     <string name="keypress_value_ms">%1$d มิลลิวินาที</string>
@@ -4696,7 +4689,7 @@
     <string name="langemoji_emoji_insert_replace_desc">พิมพ์ birthday แล้วกด 🎂 โดยให้เหลือแค่ 🎂 เท่านั้น</string>
     <string name="langemoji_emoji_insert_replace_label">แทนที่คำ</string>
     <string name="langemoji_emoji_kaomoji_info">การตั้งค่านี้จะเพิ่มแท็บ Kaomoji และแท็บ Emoticons ไว้ที่ท้ายแท็บของแผงอีโมจิ Kaomoji คือใบหน้าสไตล์ญี่ปุ่น เช่น (╯°□°）╯︵ ┻━┻ ส่วน Emoticons คือแบบ ASCII ของตะวันตก เช่น :-D และ &lt;3 ทั้งสองแท็บจะจัดกลุ่มตามอารมณ์ หากคุณกดเลือก แป้นพิมพ์จะพิมพ์ออกมาเป็นข้อความธรรมดา โดยจะไม่ถูกบันทึกลงในประวัติอีโมจิของคุณ</string>
-    <string name="langemoji_emoji_kaomoji_subtitle">แท็บพิเศษสองแท็บ: ¯\_(ツ)_/¯ และ :-)</string>
+    <string name="langemoji_emoji_kaomoji_subtitle">แท็บพิเศษสองแท็บ: ¯\\_(ツ)_/¯ และ :-)</string>
     <string name="langemoji_emoji_kaomoji_title">คาโอโมจิและอีโมติคอน</string>
     <string name="langemoji_emoji_keywords_subtitle">ดาวน์โหลดหรือนำเข้าคำหลักเพื่อค้นหาอิโมจิในภาษาอื่น</string>
     <string name="langemoji_emoji_keywords_title">คำหลักสำหรับอีโมจิ</string>
@@ -5721,7 +5714,6 @@
     <string name="layout_editor_composer_inherit_desc">ภาษาด้านบนจะเป็นตัวกำหนดวิธีการ</string>
     <string name="layout_editor_composer_jyutping">Jyutping (粵拼)</string>
     <string name="layout_editor_composer_jyutping_desc">พิมพ์เสียงกวางตุ้งด้วยตัวอักษรโรมัน</string>
-    <string name="layout_editor_composer_khipro">Khipro (ক্ষিপ্র)</string>
     <string name="layout_editor_composer_khipro_dark">Khipro Dark</string>
     <string name="layout_editor_composer_khipro_dark_desc">Khipro แต่ตัวอักษรจะเชื่อมกันก็ต่อเมื่อคุณกด / ต่อท้ายเท่านั้น</string>
     <string name="layout_editor_composer_khipro_desc">พิมพ์ภาษาเบงกาลีด้วยตัวอักษรพิมพ์เล็ก โดยใช้ f และ / เป็นตัวปรับแต่ง</string>
@@ -6139,7 +6131,6 @@
     <string name="layout_editor_width_increase_desc">ขยายปุ่มให้กว้างขึ้น</string>
     <string name="layout_editor_width_percent_label">ส่วนแบ่งของแถว</string>
     <string name="layout_editor_your_layouts_title">เค้าโครงของคุณ</string>
-    <string name="layout_extend_edge_keys_info">บางแถวสั้นกว่าแป้นพิมพ์ เช่น แถว A ถึง L ของ QWERTY ซึ่งจะมีพื้นที่ว่างที่ปลายด้านซ้ายและขวา เมื่อเปิดการตั้งค่านี้ การแตะในพื้นที่ว่างนั้นจะเป็นการพิมพ์ปุ่มที่ปลายแถวนั้น เช่น การแตะทางด้านซ้ายของ A จะเป็นการพิมพ์ A ปุ่มต่างๆ จะไม่มีการเปลี่ยนขนาดหรือตำแหน่ง แต่เฉพาะพื้นที่ที่คุณสามารถแตะได้จะใหญ่ขึ้น การตั้งค่านี้เปิดใช้งานโดยค่าเริ่มต้น</string>
     <string name="layout_extend_edge_keys_subtitle">การแตะในพื้นที่ว่างที่ส่วนท้ายของแถวสั้นจะเป็นการพิมพ์ปุ่มที่ใกล้ที่สุด</string>
     <string name="layout_extend_edge_keys_title">ขยายปุ่มขอบให้เต็มช่องว่าง</string>
     <string name="layout_floating_handle_bottom_label">ใต้ปุ่ม</string>
@@ -6229,10 +6220,10 @@
     <string name="layout_number_row_in_symbols_subtitle">คงแถวตัวเลขไว้บนเลเยอร์สัญลักษณ์ ?123 ด้วย</string>
     <string name="layout_number_row_in_symbols_title">แถวตัวเลขในสัญลักษณ์</string>
     <string name="layout_number_row_info">แป้นพิมพ์จะเพิ่มแถวตัวเลขตั้งแต่ 1 ถึง 0 ไว้เหนือแถวตัวอักษร เพื่อให้คุณไม่ต้องกดค้างเพื่อพิมพ์ตัวเลข ตัวเลขที่ได้จากการกดค้างที่แถวตัวอักษรบนสุดจะไม่สามารถใช้งานได้ในขณะที่เปิดโหมดนี้ แป้นพิมพ์จะมีความสูงเพิ่มขึ้นหนึ่งแถว</string>
-    <string name="layout_number_row_on_keypad_info">ช่องตัวเลข โทรศัพท์ วันที่ หรือเวลา จะได้รับแผงปุ่มกดซึ่งขึ้นต้นด้วยตัวเลขอยู่แล้ว ดังนั้นแถวตัวเลขจึงมีสัญลักษณ์แทน ได้แก่ + * # , ; ( ) - / . ในช่องโทรศัพท์ และ + - * / = ( ) % : . ในช่องอื่นๆ นี่คือค่าเริ่มต้น ให้ปิดเพื่อพิมพ์บนแผงปุ่มกดเปล่าๆ ซึ่งจะสั้นลงหนึ่งแถว แถวตัวเลขเหนือตัวอักษรจะไม่ได้รับผลกระทบ</string>
+    <string name="layout_number_row_on_keypad_info" formatted="false">ช่องตัวเลข โทรศัพท์ วันที่ หรือเวลา จะได้รับแผงปุ่มกดซึ่งขึ้นต้นด้วยตัวเลขอยู่แล้ว ดังนั้นแถวตัวเลขจึงมีสัญลักษณ์แทน ได้แก่ + * # , ; ( ) - / . ในช่องโทรศัพท์ และ + - * / = ( ) % : . ในช่องอื่นๆ นี่คือค่าเริ่มต้น ให้ปิดเพื่อพิมพ์บนแผงปุ่มกดเปล่าๆ ซึ่งจะสั้นลงหนึ่งแถว แถวตัวเลขเหนือตัวอักษรจะไม่ได้รับผลกระทบ</string>
     <string name="layout_number_row_on_keypad_subtitle">คงแถวเหนือปุ่มกดไว้ในช่องตัวเลขและโทรศัพท์</string>
     <string name="layout_number_row_on_keypad_title">แถวสัญลักษณ์บนแป้นตัวเลข</string>
-    <string name="layout_number_row_shift_symbols_info">ในขณะที่คุณกดปุ่ม Shift ค้างไว้บนเลย์เอาต์ตัวอักษร แถวตัวเลขจะแสดงแถวสัญลักษณ์ (= \ &lt; &gt; [ ] { } | ~) แทนตัวเลข คุณสามารถเข้าถึงสัญลักษณ์เหล่านั้นได้ด้วยการกด Shift เพียงครั้งเดียวโดยไม่ต้องเปลี่ยนไปที่เลเยอร์สัญลักษณ์ ในเลเยอร์สัญลักษณ์ที่สอง แถวตัวเลขจะแสดงสัญลักษณ์ลูกศรและสัญลักษณ์เปรียบเทียบเพิ่มเติมอยู่แล้ว</string>
+    <string name="layout_number_row_shift_symbols_info">ในขณะที่คุณกดปุ่ม Shift ค้างไว้บนเลย์เอาต์ตัวอักษร แถวตัวเลขจะแสดงแถวสัญลักษณ์ (= \\ &lt; &gt; [ ] { } | ~) แทนตัวเลข คุณสามารถเข้าถึงสัญลักษณ์เหล่านั้นได้ด้วยการกด Shift เพียงครั้งเดียวโดยไม่ต้องเปลี่ยนไปที่เลเยอร์สัญลักษณ์ ในเลเยอร์สัญลักษณ์ที่สอง แถวตัวเลขจะแสดงสัญลักษณ์ลูกศรและสัญลักษณ์เปรียบเทียบเพิ่มเติมอยู่แล้ว</string>
     <string name="layout_number_row_shift_symbols_subtitle">กดปุ่ม Shift ค้างไว้เพื่อเปลี่ยนแถวตัวเลขเป็นสัญลักษณ์</string>
     <string name="layout_number_row_shift_symbols_title">สัญลักษณ์เมื่อกด Shift</string>
     <string name="layout_number_row_subtitle">แสดงแถวตัวเลขเหนือตัวอักษร</string>
@@ -6455,7 +6446,7 @@
     <string name="lookup_settings_recordings_title">การออกเสียงที่บันทึกไว้</string>
     <string name="lookup_settings_selection_subtitle">ค้นหาการแสดงในเมนูของแอปอื่นสำหรับข้อความที่เลือก</string>
     <string name="lookup_settings_selection_title">ค้นหาในเมนูที่เลือก</string>
-    <string name="lookup_settings_site_custom_hint">ที่อยู่ที่มี %s แทนที่คำค้นหา เช่น https://example.com/search?q=%s จะแสดงในเมนูเปิดด้วยชื่อ</string>
+    <string name="lookup_settings_site_custom_hint" formatted="false">ที่อยู่ที่มี %s แทนที่คำค้นหา เช่น https://example.com/search?q=%s จะแสดงในเมนูเปิดด้วยชื่อ</string>
     <string name="lookup_settings_site_custom_title">เว็บไซต์ของคุณเอง</string>
     <string name="lookup_settings_site_subtitle">เสนอ %1$s ในเมนูเปิดด้วยของพจนานุกรม</string>
     <string name="lookup_settings_style_title">การ์ดสำหรับคำที่แตะ</string>
@@ -9090,7 +9081,6 @@
     <string name="search_kw_translate_models">ดาวน์โหลดโมเดลแปลภาษาออฟไลน์ ลบพื้นที่จัดเก็บ ml kit google</string>
     <string name="search_kw_translate_nllb">ดาวน์โหลดโมเดลแปลภาษาออฟไลน์ ลบพื้นที่เก็บข้อมูล nllb meta facebook ctranslate2 200 ภาษา สวาฮิลี อัมฮารา โยรูบา ไม่ใช่เชิงพาณิชย์</string>
     <string name="search_kw_translate_only_downloaded">ซ่อนเมนูตัวเลือกโมเดลออฟไลน์ในตัวกรอง</string>
-    <string name="search_kw_translate_server">openai compatible selfhosted hosted local llm ai model ollama llama studio vllm localai chat completions</string>
     <string name="search_kw_typing">ตรวจสอบการสะกด, เติมคำอัตโนมัติ, ข้อความคาดเดา, การพิมพ์แบบลาก, การพิมพ์แบบปัด, ท่าทาง, รายชื่อติดต่อ, เลิกทำ</string>
     <string name="search_kw_typing_auto_capitalize">ตัวพิมพ์ใหญ่อัตโนมัติ</string>
     <string name="search_kw_typing_auto_close_brackets">ปิดวงเล็บอัตโนมัติ จับคู่วงเล็บ</string>
@@ -9685,7 +9675,6 @@
     <string name="speech_voices_missing_languages">ไม่มีเสียงออฟไลน์สำหรับ %1$s โทรศัพท์จะใช้เสียงของระบบอ่านแทน</string>
     <string name="speech_voices_not_in_build">บิลด์นี้ไม่มี ONNX Runtime จึงไม่สามารถใช้เสียงแบบออฟไลน์ได้ โดยจะใช้เสียงของโทรศัพท์ในการอ่านออกเสียงแทน</string>
     <string name="speech_voices_offline_build_info">รุ่นออฟไลน์นี้ไม่สามารถดาวน์โหลดเสียงได้ การอ่านออกเสียงจะใช้เสียงแปลงข้อความ เป็นคำพูดของโทรศัพท์แทน</string>
-    <string name="spell_checker_name">WM Keyboard (Harper)</string>
     <string name="spell_module_title">ตัวตรวจตัวสะกด Hunspell</string>
     <string name="st_sign_in_no_client">บิลด์นี้ไม่มีการลงชื่อเข้าใช้ SmartThings โปรดวางโทเค็นการเข้าถึงส่วนบุคคลแทน</string>
     <string name="st_sign_in_subtitle">เบราว์เซอร์ของคุณจะเปิดหน้าเข้าสู่ระบบของ Samsung SmartThings จะส่งคีย์ให้กับคีย์บอร์ดซึ่งจะต่ออายุตัวเองโดยอัตโนมัติหากไม่มีการใช้งานประมาณหนึ่งเดือน</string>
@@ -13211,7 +13200,7 @@
     <string name="typing_flick_popup_info">ในขณะที่คุณกดปุ่มที่มีทิศทางการปัดค้างไว้ ป๊อปอัปเหนือปุ่มจะแสดงอักขระตรงกลางและอักขระที่ปัดได้ทั้งหมดในตาราง 3×3 ปุ่มที่คุณกำลังเลื่อนนิ้วไปหาจะสว่างขึ้น เพื่อให้คุณตรวจสอบได้ก่อนที่จะยกนิ้วขึ้น ให้ปิดตัวเลือกนี้หากปุ่มแสดงทิศทางการปัดอยู่แล้วและคุณไม่ต้องการให้ป๊อปอัปบังปุ่มรอบๆ เปิดใช้งานโดยค่าเริ่มต้น</string>
     <string name="typing_flick_popup_subtitle">การกดปุ่มปัดค้างไว้จะแสดงอักขระเป็นรูปกากบาท โดยตัวที่อยู่ใต้นิ้วของคุณจะสว่างขึ้น</string>
     <string name="typing_flick_popup_title">ป๊อปอัปการปัด</string>
-    <string name="typing_flick_reach_info">เมื่อเปิดการพิมพ์แบบลากนิ้ว การปัดที่เริ่มบนตัวอักษรที่มีอักขระแบบสะบัดจะยังคงเป็นการสะบัดจนกว่าจะเคลื่อนที่ไปไกลจากจุดที่นิ้วของคุณแตะตามระยะที่กำหนด โดยวัดเทียบกับเส้นทแยงมุมของปุ่ม หลังจากนั้นการปัดจะเป็นการพิมพ์แบบลากคำ การปัดที่เปลี่ยนทิศทางหรือไปถึงตัวอักษรอื่นในทิศทางที่ไม่มีอักขระสะบัดชี้ไปจะกลายเป็นคำเร็วกว่าเดิม ให้ลดระยะการเข้าถึงหากการลากนิ้วยาวๆ จากปุ่มเหล่านั้นเริ่มช้า หรือเพิ่มระยะหากการสะบัดยาวๆ กลายเป็นคำ ค่าเริ่มต้นคือ 141%</string>
+    <string name="typing_flick_reach_info" formatted="false">เมื่อเปิดการพิมพ์แบบลากนิ้ว การปัดที่เริ่มบนตัวอักษรที่มีอักขระแบบสะบัดจะยังคงเป็นการสะบัดจนกว่าจะเคลื่อนที่ไปไกลจากจุดที่นิ้วของคุณแตะตามระยะที่กำหนด โดยวัดเทียบกับเส้นทแยงมุมของปุ่ม หลังจากนั้นการปัดจะเป็นการพิมพ์แบบลากคำ การปัดที่เปลี่ยนทิศทางหรือไปถึงตัวอักษรอื่นในทิศทางที่ไม่มีอักขระสะบัดชี้ไปจะกลายเป็นคำเร็วกว่าเดิม ให้ลดระยะการเข้าถึงหากการลากนิ้วยาวๆ จากปุ่มเหล่านั้นเริ่มช้า หรือเพิ่มระยะหากการสะบัดยาวๆ กลายเป็นคำ ค่าเริ่มต้นคือ 141%</string>
     <string name="typing_flick_reach_subtitle">ระยะการปัดจากปุ่มสะบัดที่ยังคงถือว่าเป็นการสะบัด ก่อนที่การพิมพ์แบบลากจะเข้ามาแทนที่</string>
     <string name="typing_flick_reach_title">ระยะการปัด</string>
     <string name="typing_forward_delete_swipe_subtitle">ปัดขวาบนปุ่มลบไปข้างหน้าเพื่อล้างข้อความข้างหน้า</string>
@@ -13561,7 +13550,7 @@
     <string name="typing_key_swipe_preset_punctuation_desc">บนปุ่มมหัพภาค: เครื่องหมายจุลภาคอยู่ทางซ้าย เครื่องหมายปรัศนีอยู่ด้านบน เครื่องหมายอัศเจรีย์อยู่ทางขวา</string>
     <string name="typing_key_swipe_preset_subtitle">ตัวเลข สัญลักษณ์ หรือทางลัดการแก้ไขในคราวเดียว</string>
     <string name="typing_key_swipe_preset_symbols">สัญลักษณ์</string>
-    <string name="typing_key_swipe_preset_symbols_desc">! @ # $ % ^ &amp; * ( ) ปัดขึ้นและไปทางซ้ายบนแถวบนสุด</string>
+    <string name="typing_key_swipe_preset_symbols_desc" formatted="false">! @ # $ % ^ &amp; * ( ) ปัดขึ้นและไปทางซ้ายบนแถวบนสุด</string>
     <string name="typing_key_swipe_preset_title">เพิ่มค่าที่ตั้งไว้</string>
     <string name="typing_key_swipe_row_title">ปุ่ม %1$s</string>
     <string name="typing_key_swipes_info">คุณสามารถตั้งค่าตัวอักษรหรือคำสั่งในแปดทิศทางรอบๆ ปุ่ม และเมื่อปัดนิ้วผ่านปุ่มไปในทิศทางนั้นสั้นๆ เครื่องจะพิมพ์ตัวอักษรหรือเรียกคำสั่งดังกล่าวให้ทันที การปัดนี้จะติดอยู่กับตัวปุ่มไม่ใช่ผังแป้นพิมพ์ ดังนั้นตัวอักษร 1 ที่คุณวางไว้ทิศตะวันออกเฉียงเหนือของปุ่ม Q จะมีผลกับทุกผังแป้นพิมพ์ที่มีปุ่ม Q ทั้ง QWERTY, AZERTY หรือผังอื่นๆ ในกรณีที่ผังแป้นพิมพ์มีคำสั่งปัดอยู่เดิมแล้ว ระบบจะให้คำสั่งเดิมนั้นคงอยู่ แต่ละปุ่มจะแสดงคำสั่งการปัดขนาดเล็กไว้บนหน้าปุ่ม และการพิมพ์แบบเลื่อน (Glide Typing) ยังคงทำงานได้ตามปกติ: หากการปัดมีการเลี้ยวหรือลากต่อเนื่องไปยังตัวอักษรถัดไป ระบบจะเข้าใจว่าเป็นการลากเพื่อพิมพ์คำ สำหรับปุ่มที่มีคำสั่งปัดนิ้ว จะไม่สามารถใช้การปัดลงเพื่อเรียกดูคำใบ้และการสไลด์เพื่อเลือกตัวอักษรได้ โดยฟีเจอร์นี้จะใช้งานได้เฉพาะบนหน้าตัวอักษรเท่านั้น</string>
@@ -13639,12 +13628,12 @@
     <string name="typing_letter_swipe_select_key_label">เลื่อนไปยังปุ่ม</string>
     <string name="typing_letter_swipe_type_words_desc">การปัดนิ้วผ่านแป้นพิมพ์เพื่อสะกดหนึ่งคำ</string>
     <string name="typing_letter_swipe_type_words_label">พิมพ์คำ</string>
-    <string name="typing_lm_strength_info">ในขณะที่คุณพิมพ์คำ โมเดลบริบทจะอ่านประโยคที่พิมพ์ไปแล้วและดึงคำศัพท์ที่เหมาะสมขึ้นมา เช่น \"by\" จะเปลี่ยนเป็น \"buy\" หลังจาก \"want to\" การตั้งค่านี้กำหนดระดับที่โมเดลสามารถดึงหรือลดลำดับคำ ค่าเริ่มต้นคือ 100% ซึ่งวัดจากประโยคที่พิมพ์นับพันประโยค หากตั้งค่าต่ำลง ระบบจะเชื่อถือปุ่มและพจนานุกรมมากขึ้น และที่ 0% จะทำให้โมเดลไม่เข้ามามีส่วนร่วมในการจัดอันดับ แต่ยังคงทำนายคำถัดไปอยู่ หากตั้งค่าสูงขึ้น โมเดลจะสามารถลบล้างคำที่พิมพ์จากแป้นพิมพ์ได้บ่อยขึ้น ซึ่งอาจช่วยในการพิมพ์ที่สะเพร่าและอาจเลือกคำที่คุณไม่ได้ตั้งใจพิมพ์ด้วย</string>
+    <string name="typing_lm_strength_info" formatted="false">ในขณะที่คุณพิมพ์คำ โมเดลบริบทจะอ่านประโยคที่พิมพ์ไปแล้วและดึงคำศัพท์ที่เหมาะสมขึ้นมา เช่น \"by\" จะเปลี่ยนเป็น \"buy\" หลังจาก \"want to\" การตั้งค่านี้กำหนดระดับที่โมเดลสามารถดึงหรือลดลำดับคำ ค่าเริ่มต้นคือ 100% ซึ่งวัดจากประโยคที่พิมพ์นับพันประโยค หากตั้งค่าต่ำลง ระบบจะเชื่อถือปุ่มและพจนานุกรมมากขึ้น และที่ 0% จะทำให้โมเดลไม่เข้ามามีส่วนร่วมในการจัดอันดับ แต่ยังคงทำนายคำถัดไปอยู่ หากตั้งค่าสูงขึ้น โมเดลจะสามารถลบล้างคำที่พิมพ์จากแป้นพิมพ์ได้บ่อยขึ้น ซึ่งอาจช่วยในการพิมพ์ที่สะเพร่าและอาจเลือกคำที่คุณไม่ได้ตั้งใจพิมพ์ด้วย</string>
     <string name="typing_lm_strength_subtitle">ระดับที่แบบจำลองบริบทปรับเปลี่ยนคำที่แนะนำตามสิ่งที่คุณพิมพ์</string>
     <string name="typing_lm_strength_title">ความแม่นยำของโมเดลภาษา</string>
     <string name="typing_magnifier_follows_subtitle">วางแว่นขยายไว้เหนือเคอร์เซอร์ หากปิด แว่นขยายจะอยู่เหนือคีย์บอร์ด</string>
     <string name="typing_magnifier_follows_title">ติดตามข้อความ</string>
-    <string name="typing_mistype_tolerance_info">การแตะทุกครั้งจะถูกอ่านตามตำแหน่งที่แตะ ไม่ใช่แค่ปุ่มที่กด ดังนั้นการแตะใกล้ขอบปุ่มอาจถูกอ่านเป็นปุ่มข้างเคียงได้ การตั้งค่านี้กำหนดระดับความแม่นยำในการอ่าน หากสูงกว่า 100% การแตะที่อยู่ลึกเข้าไปในปุ่มข้างเคียงยังคงถือว่าเป็นการพิมพ์ผิด ซึ่งเหมาะสำหรับการพิมพ์ที่รวดเร็วหรือเร่งรีบและผู้ที่มีนิ้วใหญ่ หากต่ำกว่า 100% ระบบจะเชื่อถือปุ่มที่คุณกดมากขึ้น ซึ่งเหมาะสำหรับการพิมพ์อย่างระมัดระวัง การตั้งค่านี้จะเปลี่ยนคำที่แถบคำแนะนำเสนอและสิ่งที่ระบบแก้ไขอัตโนมัติเลือก โดยค่าเริ่มต้นคือ 100%</string>
+    <string name="typing_mistype_tolerance_info" formatted="false">การแตะทุกครั้งจะถูกอ่านตามตำแหน่งที่แตะ ไม่ใช่แค่ปุ่มที่กด ดังนั้นการแตะใกล้ขอบปุ่มอาจถูกอ่านเป็นปุ่มข้างเคียงได้ การตั้งค่านี้กำหนดระดับความแม่นยำในการอ่าน หากสูงกว่า 100% การแตะที่อยู่ลึกเข้าไปในปุ่มข้างเคียงยังคงถือว่าเป็นการพิมพ์ผิด ซึ่งเหมาะสำหรับการพิมพ์ที่รวดเร็วหรือเร่งรีบและผู้ที่มีนิ้วใหญ่ หากต่ำกว่า 100% ระบบจะเชื่อถือปุ่มที่คุณกดมากขึ้น ซึ่งเหมาะสำหรับการพิมพ์อย่างระมัดระวัง การตั้งค่านี้จะเปลี่ยนคำที่แถบคำแนะนำเสนอและสิ่งที่ระบบแก้ไขอัตโนมัติเลือก โดยค่าเริ่มต้นคือ 100%</string>
     <string name="typing_mistype_tolerance_subtitle">ระยะที่นิ้วแตะลงบนปุ่มข้างเคียงแล้วยังนับว่าเป็นการพิมพ์ผิด</string>
     <string name="typing_mistype_tolerance_title">ความทนทานต่อการพิมพ์ผิด</string>
     <string name="typing_modifier_drag_info">ลากจาก Shift ไปยังตัวอักษรแล้วปล่อยเพื่อพิมพ์ตัวพิมพ์ใหญ่ ลากจาก Ctrl, Alt หรือ Meta ไปยังปุ่มเพื่อส่งคำสั่งลัดนั้น เช่น Ctrl+C ปิดใช้งานนี้หากการลากดังกล่าวรบกวนท่าทางสัมผัสของคุณ การแตะ Shift การแตะสองครั้งเพื่อล็อกตัวพิมพ์ใหญ่ และการกดค้างเพื่อพิมพ์ตัวพิมพ์ใหญ่ด้วยนิ้วอื่นจะยังคงทำงานได้ปกติ</string>

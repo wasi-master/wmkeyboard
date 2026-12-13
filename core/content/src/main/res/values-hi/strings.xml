@@ -207,7 +207,7 @@
         <item quantity="one">ऐप ने %1$d ट्रिगर हटा दिया है जिसे कीबोर्ड ट्रैक नहीं कर सकता। इसका स्निपेट सूची में बना रहेगा।</item>
         <item quantity="other">ऐप ने %1$d ट्रिगर हटा दिए हैं जिन्हें कीबोर्ड ट्रैक नहीं कर सकता। उनके स्निपेट सूची में बने रहेंगे।</item>
     </plurals>
-    <string name="core_content_snippet_text_bad_header">=== से शुरू होता है लेकिन पूरी तरह से === ट्रिगर === लाइन नहीं है। पाठ की एक पंक्ति को === से शुरू करने के लिए, इसके बजाय \=== लिखें</string>
+    <string name="core_content_snippet_text_bad_header">=== से शुरू होता है लेकिन पूरी तरह से === ट्रिगर === लाइन नहीं है। पाठ की एक पंक्ति को === से शुरू करने के लिए, इसके बजाय \\=== लिखें</string>
     <string name="core_content_snippet_text_bad_pattern">पैटर्न का उपयोग नहीं किया जा सकता है: %1$s</string>
     <string name="core_content_snippet_text_bad_value">%1$s %2$s नहीं हो सकता</string>
     <string name="core_content_snippet_text_before_header">पहला === ट्रिगर === लाइन से पहले का पाठ। एक से ब्लॉक शुरू करें, या लाइन को # से शुरू करें</string>
@@ -220,7 +220,7 @@
     <string name="core_content_snippet_text_skipped_line">पंक्ति %1$d पर स्निपेट छोड़ दिया गया, जिसमें कोई गलती है</string>
     <string name="core_content_snippet_text_unknown_link">\@link का नाम %1$s है, और यहाँ किसी भी स्निपेट में वह ट्रिगर नहीं है</string>
     <string name="core_content_snippet_text_unknown_picture">\@picture का नाम %1$s है, जिसका उपयोग कोई स्निपेट नहीं करता है। स्निपेट के अपने एडिटर में तस्वीरें जोड़ें</string>
-    <string name="core_content_snippet_text_unknown_setting">कीबोर्ड सेटिंग %1$s नहीं जानता है। @ से स्निपेट के पाठ को शुरू करने के लिए, इसके बजाय \@ लिखें</string>
+    <string name="core_content_snippet_text_unknown_setting">कीबोर्ड सेटिंग %1$s नहीं जानता है। @ से स्निपेट के पाठ को शुरू करने के लिए, इसके बजाय \\@ लिखें</string>
     <string name="core_content_snippet_var_app_info">उस ऐप का नाम जिसमें आप टाइप करते हैं</string>
     <string name="core_content_snippet_var_battery_info">बैटरी चार्ज, उदाहरण के लिए 85%</string>
     <string name="core_content_snippet_var_clip_info">सबसे नई क्लिपबोर्ड प्रविष्टि</string>

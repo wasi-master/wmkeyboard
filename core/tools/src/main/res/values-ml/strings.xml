@@ -175,7 +175,6 @@
     <string name="core_tools_photo_topic_wallpapers">വാൾപേപ്പറുകൾ</string>
     <string name="core_tools_provider_acrcloud_desc">രണ്ടാഴ്ചത്തെ ട്രയൽ ഉള്ള ഒരു സംഗീത തിരിച്ചറിയൽ സേവനം, അതിനുശേഷം പണമടയ്ക്കണം. console.acrcloud.com-ൽ നിന്നുള്ള ഒരു പ്രോജക്റ്റിന്റെ ഹോസ്റ്റ്, ആക്‌സസ് കീ, ആക്‌സസ് സീക്രട്ട് എന്നിവ ആവശ്യമാണ്. ഓരോ ക്ലിപ്പും ACRCloud-ലേക്ക് അയയ്ക്കുന്നു.</string>
     <string name="core_tools_provider_ai_horde_desc">സന്നദ്ധപ്രവർത്തകരുടെ കമ്പ്യൂട്ടറുകളിൽ സൗജന്യ സ്റ്റേബിൾ ഡിഫ്യൂഷൻ. കീ ഇല്ലാതെ പ്രവർത്തിക്കും, പക്ഷേ ക്യൂവിൽ കാത്തിരിക്കേണ്ടി വരും; aihorde.net-ൽ നിന്നുള്ള സൗജന്യ കീ ഉപയോഗിച്ചാൽ നിങ്ങൾക്ക് മുൻഗണന ലഭിക്കും.</string>
-    <string name="core_tools_provider_allratestoday_desc">சுமார் 30 கറൻസிகளுக்கான ஐரோப்பிய மத்திய வங்கியின் குறிப்பு விகிதங்கள். முக்கியமில்லை.</string>
     <string name="core_tools_provider_anthropic_desc">Anthropic-ന്റെ API വഴി ക്ലോഡ് മോഡലുകൾ, നിങ്ങളുടെ സ്വന്തം കീ ഉപയോഗിച്ച്.</string>
     <string name="core_tools_provider_asr4all_desc">ഫോണിൽ ഇംഗ്ലീഷ് ഡിക്റ്റേഷൻ, നിങ്ങൾ സംസാരിക്കുമ്പോൾ വാക്കുകൾ ദൃശ്യമാകും.</string>
     <string name="core_tools_provider_audd_desc">കുറച്ച് സെക്കൻഡ് ശബ്ദത്തിൽ നിന്ന് പുറത്തിറങ്ങിയ മിക്ക ഗാനങ്ങളും തിരിച്ചറിയുന്നു. dashboard.audd.io-ൽ നിന്ന് ഒരു ടോക്കൺ ആവശ്യമാണ്; കുറച്ച് നൂറ് തിരിച്ചറിയലുകൾ സൗജന്യമാണ്, അതിനുശേഷം പണം നൽകണം. ഓരോ ക്ലിപ്പും AudD-ലേക്ക് അയക്കുന്നു.</string>

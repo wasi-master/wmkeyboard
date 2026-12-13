@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Translations a person wrote or checked. tools/i18n/pull-play-translations.py
+     never writes these keys into strings.xml beside this file, so a Play pull
+     keeps them. A key here must not also be in that strings.xml: a resource
+     declared twice fails the build. -->
+<resources>
+    <string name="ime_gif_need_key_body">A GIF-eszközhöz API-kulcs szükséges a KLIPY-től vagy a GIPHY-től. Mindkét kulcs ingyenes. Adjon meg egy kulcsot az eszköz beállításaiban.</string>
+    <string name="ime_sticker_need_key_body">A matricaeszközhöz API-kulcs szükséges a KLIPY-től vagy a GIPHY-től. Mindkét kulcs ingyenes. Add meg a kulcsot az eszköz beállításaiban.</string>
+    <string name="ime_sticker_no_packs_empty">Még nincsenek matricacsomagok. Hozz létre egyet a beállításokban. A KLIPY vagy GIPHY matricáit is megnyomva és nyomva tartva elmentheted őket ide.</string>
+</resources>

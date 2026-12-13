@@ -999,7 +999,7 @@
     <string name="backup_blacklist_language_label">Chặn trong</string>
     <string name="backup_blacklist_language_word_subtitle">Chỉ trong %1$s</string>
     <string name="backup_blacklist_no_matches">Không có từ bị chặn nào khớp với \"%1$s\".</string>
-    <string name="backup_blacklist_pattern_backreference_error">Không cho phép các tham chiếu ngược như \1.</string>
+    <string name="backup_blacklist_pattern_backreference_error">Không cho phép các tham chiếu ngược như \\1.</string>
     <string name="backup_blacklist_pattern_body">Ẩn mọi từ khớp với mẫu từ đầu đến cuối, không phân biệt chữ hoa chữ thường. /lo+l/ ẩn lol và loooool nhưng không ẩn lolly.</string>
     <string name="backup_blacklist_pattern_empty_error">Viết một mẫu giữa các dấu gạch chéo.</string>
     <string name="backup_blacklist_pattern_everything_error">Mẫu này sẽ ẩn mọi từ.</string>
@@ -1519,7 +1519,7 @@
     <string name="backup_smb_encrypt_title">Mã hóa kết nối</string>
     <string name="backup_smb_host_hint">Một tên hoặc địa chỉ IP, ví dụ: 192.168.1.20</string>
     <string name="backup_smb_path_hint">Một thư mục trong phần chia sẻ. Hãy để trống để sử dụng phần đầu của phần chia sẻ. Ứng dụng sẽ tạo thư mục nếu nó chưa tồn tại.</string>
-    <string name="backup_smb_share_hint">Chỉ tên của phần chia sẻ. Đối với \nasbackups, hãy nhập backups.</string>
+    <string name="backup_smb_share_hint">Chỉ tên của phần chia sẻ. Đối với \\\\nas\\backups, hãy nhập backups.</string>
     <string name="backup_smb_share_label">Chia sẻ</string>
     <string name="backup_sync_contents_title">Nội dung đồng bộ</string>
     <plurals name="backup_sync_done_changes">
@@ -1726,7 +1726,7 @@
     <string name="clipboard_key_row_subtitle">Một hàng phím dọc theo phía dưới của bảng tạm</string>
     <string name="clipboard_key_row_title">Các phím ABC, dấu cách và enter</string>
     <string name="clipboard_limits_group">Giới hạn</string>
-    <string name="clipboard_line_spacing_info">Ở mức 100%, các dòng của một đoạn clip nằm sát nhau nhất có thể theo phông chữ. Tăng mức này để giãn cách chúng. Mặc định là 130%.</string>
+    <string name="clipboard_line_spacing_info" formatted="false">Ở mức 100%, các dòng của một đoạn clip nằm sát nhau nhất có thể theo phông chữ. Tăng mức này để giãn cách chúng. Mặc định là 130%.</string>
     <string name="clipboard_line_spacing_subtitle">Khoảng cách giữa các dòng văn bản của đoạn clip</string>
     <string name="clipboard_line_spacing_title">Khoảng cách dòng</string>
     <string name="clipboard_line_spacing_value">%1$d%%</string>
@@ -1800,8 +1800,8 @@
     <string name="clipboard_search_notes_info">Khi bật cài đặt này, tính năng tìm kiếm bộ nhớ tạm cũng sẽ tìm bên trong ghi chú của bạn và liệt kê các đoạn văn khớp ở trên các đoạn được tìm thấy. Nhấn vào một đoạn để nhập hoặc nhấn giữ để mở ghi chú đó. Công tắc biểu thức chính quy và bộ lọc thẻ cũng hoạt động trên ghi chú: ghi chú có thẻ Trích dẫn sẽ xuất hiện dưới thẻ Trích dẫn giống như đoạn văn bản có thẻ đó. Các bộ lọc Liên kết, Hình ảnh, Tệp, Đã ghim, Bỏ ghim và Trùng lặp sẽ bỏ qua ghi chú. Không bao giờ tìm kiếm trong ghi chú đã khóa. Cài đặt này được bật theo mặc định.</string>
     <string name="clipboard_search_notes_subtitle">Liệt kê các đoạn từ ghi chú của bạn khớp với tìm kiếm, ở phía trên các đoạn clip</string>
     <string name="clipboard_search_notes_title">Tìm kiếm cả ghi chú</string>
-    <string name="clipboard_search_regex_info">Khi cài đặt này được bật, những gì bạn nhập vào phần tìm kiếm khay nhớ tạm sẽ là biểu thức chính quy thay vì văn bản thuần túy. ^https tìm các đoạn clip bắt đầu bằng địa chỉ web, \d{6} tìm sáu chữ số liên tiếp và invoice|receipt tìm một trong hai từ. Chữ hoa chữ thường không quan trọng. Một mẫu chưa hoàn thiện, chẳng hạn như dấu ngoặc mở, sẽ được tìm kiếm dưới dạng văn bản thuần túy cho đến khi hoàn tất, vì vậy danh sách sẽ không bị trống trong khi bạn nhập. Cài đặt này bị tắt theo mặc định.</string>
-    <string name="clipboard_search_regex_subtitle">Đọc tìm kiếm dưới dạng mẫu, chẳng hạn như ^https hoặc \d{6}</string>
+    <string name="clipboard_search_regex_info">Khi cài đặt này được bật, những gì bạn nhập vào phần tìm kiếm khay nhớ tạm sẽ là biểu thức chính quy thay vì văn bản thuần túy. ^https tìm các đoạn clip bắt đầu bằng địa chỉ web, \\d{6} tìm sáu chữ số liên tiếp và invoice|receipt tìm một trong hai từ. Chữ hoa chữ thường không quan trọng. Một mẫu chưa hoàn thiện, chẳng hạn như dấu ngoặc mở, sẽ được tìm kiếm dưới dạng văn bản thuần túy cho đến khi hoàn tất, vì vậy danh sách sẽ không bị trống trong khi bạn nhập. Cài đặt này bị tắt theo mặc định.</string>
+    <string name="clipboard_search_regex_subtitle">Đọc tìm kiếm dưới dạng mẫu, chẳng hạn như ^https hoặc \\d{6}</string>
     <string name="clipboard_search_regex_title">Biểu thức chính quy</string>
     <string name="clipboard_search_subtitle">Hiển thị thanh tìm kiếm ở đầu bảng khay nhớ tạm. Nó lọc lịch sử khi bạn nhập</string>
     <string name="clipboard_search_title">Thanh tìm kiếm</string>
@@ -2063,7 +2063,7 @@
     <string name="community_publish_updates_hint">ID của %1$s bạn đã xuất bản trước đó, để gửi phiên bản mới của nó</string>
     <string name="community_publish_updates_label">Thay thế bản trước đó của bạn (tùy chọn)</string>
     <string name="copy_rules_add_action">Thêm quy tắc</string>
-    <string name="copy_rules_add_body">Mẫu là một biểu thức chính quy và không phân biệt chữ hoa chữ thường. https?://(www\.)? sẽ loại bỏ phần đầu của mọi địa chỉ web. Phần thay thế có thể đặt tên cho một nhóm của mẫu, ví dụ như $1.</string>
+    <string name="copy_rules_add_body">Mẫu là một biểu thức chính quy và không phân biệt chữ hoa chữ thường. https?://(www\\.)? sẽ loại bỏ phần đầu của mọi địa chỉ web. Phần thay thế có thể đặt tên cho một nhóm của mẫu, ví dụ như $1.</string>
     <string name="copy_rules_add_title">Thêm quy tắc</string>
     <string name="copy_rules_bad_pattern">Mẫu này chưa phải là một biểu thức chính quy</string>
     <string name="copy_rules_delete_desc">Xóa quy tắc %1$s</string>
@@ -2392,9 +2392,9 @@
         <item quantity="other">Nhập %1$d đoạn mã từ bảng?</item>
     </plurals>
     <string name="expander_deleted_snackbar">Đã xóa %1$s</string>
-    <string name="expander_escape_backslash_label">Dấu gạch chéo ngược \</string>
+    <string name="expander_escape_backslash_label">Dấu gạch chéo ngược \\</string>
     <string name="expander_escape_backtick_label">Dấu huyền `</string>
-    <string name="expander_escape_info">Một đoạn mã được thiết lập để mở rộng ngay lập tức sẽ thay thế từ kích hoạt ngay khi bạn gõ xong ký tự cuối cùng. Hãy gõ ký tự này ngay trước từ kích hoạt và từ kích hoạt sẽ giữ nguyên là văn bản. Bản thân ký tự đó sẽ bị xóa. Mặc định là dấu gạch chéo ngược, vì vậy \btw sẽ hiển thị là btw. Hãy chọn Tắt nếu bạn thường dùng ký tự này trước các từ.</string>
+    <string name="expander_escape_info">Một đoạn mã được thiết lập để mở rộng ngay lập tức sẽ thay thế từ kích hoạt ngay khi bạn gõ xong ký tự cuối cùng. Hãy gõ ký tự này ngay trước từ kích hoạt và từ kích hoạt sẽ giữ nguyên là văn bản. Bản thân ký tự đó sẽ bị xóa. Mặc định là dấu gạch chéo ngược, vì vậy \\btw sẽ hiển thị là btw. Hãy chọn Tắt nếu bạn thường dùng ký tự này trước các từ.</string>
     <string name="expander_escape_off_label">Tắt</string>
     <string name="expander_escape_subtitle">Nhập vào phía trước một từ kích hoạt để mở rộng ngay lập tức và giữ nguyên từ kích hoạt dưới dạng văn bản</string>
     <string name="expander_escape_title">Ký tự thoát</string>
@@ -2969,7 +2969,6 @@
     <string name="fonts_tool_floating_desc">Tách bàn phím thành một bảng điều khiển mà bạn có thể di chuyển</string>
     <string name="fonts_tool_floating_title">Bàn phím nổi</string>
     <string name="fonts_tool_gallery_desc">Ảnh và video của bạn bên trong bàn phím: album, lựa chọn, trình xem và trình chỉnh sửa, và tính năng gửi chỉ cung cấp cho ứng dụng một bản sao</string>
-    <string name="fonts_tool_gif_desc">Tìm kiếm ảnh GIF (Klipy, GIPHY) và gửi chúng từ bàn phím</string>
     <string name="fonts_tool_grammar_desc">Kiểm tra các vấn đề ngữ pháp trong văn bản bạn viết. Harper thực hiện việc này ngoại tuyến</string>
     <string name="fonts_tool_grammar_title">Kiểm tra ngữ pháp</string>
     <string name="fonts_tool_handwriting_desc">Viết chữ bằng tay với ngón tay hoặc bút S Pen. Thiết bị của bạn sẽ thực hiện nhận dạng</string>
@@ -4020,7 +4019,6 @@
         <item quantity="one">Ứng dụng đã nhập %1$s với %2$d nhãn dán.</item>
         <item quantity="other">Ứng dụng đã nhập %1$s với %2$d nhãn dán.</item>
     </plurals>
-    <string name="import_stickers_empty_subtitle">Thêm nhãn dán từ ảnh của bạn, hoặc nhấn và giữ nhãn dán Klipy hoặc GIPHY trên bàn phím</string>
     <string name="import_stickers_empty_title">Không có nhãn dán nào trong gói này</string>
     <string name="import_stickers_move_selected">Di chuyển các nhãn dán đã chọn sang gói khác</string>
     <plurals name="import_stickers_move_title">
@@ -4521,12 +4519,12 @@
     <string name="keypress_top_row_holds_auto_desc">Chữ số khi không có hàng phím số, không có gì khi hàng phím số đang bật</string>
     <string name="keypress_top_row_holds_digits">Chữ số</string>
     <string name="keypress_top_row_holds_digits_desc">Từ 1 đến 0, ngay cả khi hàng phím số đang bật</string>
-    <string name="keypress_top_row_holds_info">Các chữ cái từ q đến p giữ các chữ số từ 1 đến 0. Cài đặt này chọn những gì mà thao tác nhấn giữ sẽ nhập, bất kể hàng phím số có đang bật hay không. Tự động giữ các chữ số khi hàng phím số đang tắt và bỏ chúng khi đang bật, vì hàng phím đã có sẵn chúng. Chữ số giữ chúng ngay cả khi hàng phím đang bật. Ký hiệu đặt các ký hiệu nằm trên mỗi chữ số trên hàng phím số vào vị trí của chúng: ! @ # $ % ^ &amp; * ( ). Không giữ gì cả sẽ bỏ chúng theo bất kỳ cách nào, vì vậy các phím đó sẽ mở với các dấu trọng âm hoặc không có cửa sổ bật lên. Cài đặt này áp dụng cho mọi bố cục đặt các chữ số trên các chữ cái. Để gán cho một phím một ký tự khác, hãy chỉnh sửa các phím thay thế của nó trong trình chỉnh sửa bố cục. Tự động là mặc định.</string>
+    <string name="keypress_top_row_holds_info" formatted="false">Các chữ cái từ q đến p giữ các chữ số từ 1 đến 0. Cài đặt này chọn những gì mà thao tác nhấn giữ sẽ nhập, bất kể hàng phím số có đang bật hay không. Tự động giữ các chữ số khi hàng phím số đang tắt và bỏ chúng khi đang bật, vì hàng phím đã có sẵn chúng. Chữ số giữ chúng ngay cả khi hàng phím đang bật. Ký hiệu đặt các ký hiệu nằm trên mỗi chữ số trên hàng phím số vào vị trí của chúng: ! @ # $ % ^ &amp; * ( ). Không giữ gì cả sẽ bỏ chúng theo bất kỳ cách nào, vì vậy các phím đó sẽ mở với các dấu trọng âm hoặc không có cửa sổ bật lên. Cài đặt này áp dụng cho mọi bố cục đặt các chữ số trên các chữ cái. Để gán cho một phím một ký tự khác, hãy chỉnh sửa các phím thay thế của nó trong trình chỉnh sửa bố cục. Tự động là mặc định.</string>
     <string name="keypress_top_row_holds_none">Không có</string>
     <string name="keypress_top_row_holds_none_desc">Không có chữ số, vì vậy các phím sẽ mở ra với các dấu của chúng</string>
     <string name="keypress_top_row_holds_subtitle">Kết quả khi nhấn giữ các phím từ q đến p</string>
     <string name="keypress_top_row_holds_symbols">Ký hiệu</string>
-    <string name="keypress_top_row_holds_symbols_desc">! @ # $ % ^ &amp; * ( ) thay cho các chữ số</string>
+    <string name="keypress_top_row_holds_symbols_desc" formatted="false">! @ # $ % ^ &amp; * ( ) thay cho các chữ số</string>
     <string name="keypress_top_row_holds_title">Nhấn và giữ hàng trên cùng</string>
     <string name="keypress_value_dp">%1$d dp</string>
     <string name="keypress_value_ms">%1$d ms</string>
@@ -4697,7 +4695,7 @@
     <string name="langemoji_emoji_insert_replace_desc">Nhập birthday, nhấn 🎂, và chỉ 🎂 được giữ lại</string>
     <string name="langemoji_emoji_insert_replace_label">Thay thế từ</string>
     <string name="langemoji_emoji_kaomoji_info">Tính năng này thêm một tab Kaomoji và một tab Biểu tượng cảm xúc vào cuối các tab của bảng biểu tượng cảm xúc. Kaomoji là các khuôn mặt theo phong cách Nhật Bản, chẳng hạn như (╯°□°）╯︵ ┻━┻. Biểu tượng cảm xúc là các ký tự ASCII phương Tây, chẳng hạn như :-D và &lt;3. Cả hai tab đều nhóm chúng theo tâm trạng. Nếu bạn nhấn vào một biểu tượng, bàn phím sẽ nhập nó dưới dạng văn bản thuần túy. Nó không được lưu vào lịch sử biểu tượng cảm xúc của bạn.</string>
-    <string name="langemoji_emoji_kaomoji_subtitle">Hai tab bổ sung: ¯\_(ツ)_/¯ và :-)</string>
+    <string name="langemoji_emoji_kaomoji_subtitle">Hai tab bổ sung: ¯\\_(ツ)_/¯ và :-)</string>
     <string name="langemoji_emoji_kaomoji_title">Kaomoji và biểu tượng cảm xúc</string>
     <string name="langemoji_emoji_keywords_subtitle">Tải xuống hoặc nhập từ khóa để tìm kiếm biểu tượng cảm xúc bằng ngôn ngữ khác</string>
     <string name="langemoji_emoji_keywords_title">Từ khóa biểu tượng cảm xúc</string>
@@ -5647,7 +5645,7 @@
     <string name="layout_editor_action_switch_ime_title">Chuyển sang bàn phím cụ thể</string>
     <string name="layout_editor_action_switch_layout_detail">Chuyển sang bố cục tiếp theo mà bạn đã bật</string>
     <string name="layout_editor_action_switch_layout_title">Chuyển đổi bố cục</string>
-    <string name="layout_editor_action_symbols_detail">Thay đổi giữa các trang ?123 và =\&lt;</string>
+    <string name="layout_editor_action_symbols_detail">Thay đổi giữa các trang ?123 và =\\&lt;</string>
     <string name="layout_editor_action_symbols_title">Trang ký hiệu</string>
     <string name="layout_editor_action_tab_detail">Gửi một lần nhấn phím Tab thực</string>
     <string name="layout_editor_action_tab_title">Tab</string>
@@ -5722,7 +5720,6 @@
     <string name="layout_editor_composer_inherit_desc">Ngôn ngữ ở trên quyết định phương thức</string>
     <string name="layout_editor_composer_jyutping">Jyutping (粵拼)</string>
     <string name="layout_editor_composer_jyutping_desc">Nhập âm tiếng Quảng Đông bằng chữ cái La-tinh</string>
-    <string name="layout_editor_composer_khipro">Khipro (ক্ষিপ্র)</string>
     <string name="layout_editor_composer_khipro_dark">Khipro Tối</string>
     <string name="layout_editor_composer_khipro_dark_desc">Khipro, nhưng các chữ cái chỉ nối với nhau khi bạn nhấn / sau chúng</string>
     <string name="layout_editor_composer_khipro_desc">Nhập tiếng Bengal bằng chữ thường, với f và / làm phím bổ trợ</string>
@@ -6140,7 +6137,6 @@
     <string name="layout_editor_width_increase_desc">Làm cho phím rộng hơn</string>
     <string name="layout_editor_width_percent_label">Tỷ lệ của hàng</string>
     <string name="layout_editor_your_layouts_title">Bố cục của bạn</string>
-    <string name="layout_extend_edge_keys_info">Một số hàng ngắn hơn bàn phím, ví dụ như hàng từ A đến L của QWERTY. Chúng có khoảng trống ở hai đầu trái và phải. Khi cài đặt này được bật, chạm vào khoảng trống đó sẽ nhập phím ở đầu hàng đó, vì vậy chạm vào bên trái của A sẽ nhập A. Các phím không thay đổi kích thước hoặc vị trí. Chỉ khu vực bạn có thể chạm vào được mở rộng. Cài đặt này được bật theo mặc định.</string>
     <string name="layout_extend_edge_keys_subtitle">Chạm vào khoảng trống ở cuối hàng ngắn sẽ gõ phím gần nhất</string>
     <string name="layout_extend_edge_keys_title">Mở rộng các phím cạnh vào khoảng trống</string>
     <string name="layout_floating_handle_bottom_label">Bên dưới các phím</string>
@@ -6230,10 +6226,10 @@
     <string name="layout_number_row_in_symbols_subtitle">Giữ hàng số trên lớp ký hiệu ?123</string>
     <string name="layout_number_row_in_symbols_title">Hàng số trong các ký hiệu</string>
     <string name="layout_number_row_info">Bàn phím thêm một hàng chữ số từ 1 đến 0 phía trên các phím chữ cái, vì vậy bạn không cần nhấn và giữ để nhập chữ số. Các chữ số khi nhấn và giữ hàng chữ cái trên cùng sẽ không khả dụng khi tính năng này được bật. Bàn phím sẽ cao thêm một hàng.</string>
-    <string name="layout_number_row_on_keypad_info">Một trường số, điện thoại, ngày hoặc giờ sẽ nhận được bàn phím số, vốn đã bắt đầu bằng các chữ số, vì vậy hàng số sẽ mang các ký hiệu thay thế: + * # , ; ( ) - / . trên trường điện thoại, và + - * / = ( ) % : . trên các trường khác. Đây là mặc định. Tắt nó đi để gõ trên bàn phím số trống, ngắn hơn một hàng. Hàng chữ số phía trên các chữ cái không bị ảnh hưởng.</string>
+    <string name="layout_number_row_on_keypad_info" formatted="false">Một trường số, điện thoại, ngày hoặc giờ sẽ nhận được bàn phím số, vốn đã bắt đầu bằng các chữ số, vì vậy hàng số sẽ mang các ký hiệu thay thế: + * # , ; ( ) - / . trên trường điện thoại, và + - * / = ( ) % : . trên các trường khác. Đây là mặc định. Tắt nó đi để gõ trên bàn phím số trống, ngắn hơn một hàng. Hàng chữ số phía trên các chữ cái không bị ảnh hưởng.</string>
     <string name="layout_number_row_on_keypad_subtitle">Giữ hàng phím phía trên bàn phím số trong các trường nhập số và điện thoại</string>
     <string name="layout_number_row_on_keypad_title">Hàng ký hiệu trên bàn phím số</string>
-    <string name="layout_number_row_shift_symbols_info">Khi bạn giữ phím shift trên bố cục chữ cái, hàng số sẽ hiển thị hàng đầy đủ của lớp ký hiệu (= \ &lt; &gt; [ ] { } | ~) thay vì các chữ số. Bạn có thể truy cập các ký hiệu đó chỉ với một lần nhấn shift mà không cần chuyển sang lớp ký hiệu. Trên lớp ký hiệu thứ hai, hàng số đã hiển thị thêm các ký hiệu mũi tên và so sánh.</string>
+    <string name="layout_number_row_shift_symbols_info">Khi bạn giữ phím shift trên bố cục chữ cái, hàng số sẽ hiển thị hàng đầy đủ của lớp ký hiệu (= \\ &lt; &gt; [ ] { } | ~) thay vì các chữ số. Bạn có thể truy cập các ký hiệu đó chỉ với một lần nhấn shift mà không cần chuyển sang lớp ký hiệu. Trên lớp ký hiệu thứ hai, hàng số đã hiển thị thêm các ký hiệu mũi tên và so sánh.</string>
     <string name="layout_number_row_shift_symbols_subtitle">Nhấn và giữ phím shift để đổi hàng chữ số thành ký hiệu</string>
     <string name="layout_number_row_shift_symbols_title">Ký hiệu khi nhấn Shift</string>
     <string name="layout_number_row_subtitle">Hiển thị một hàng chữ số phía trên các chữ cái</string>
@@ -6456,7 +6452,7 @@
     <string name="lookup_settings_recordings_title">Phát âm đã ghi</string>
     <string name="lookup_settings_selection_subtitle">Hiển thị tra cứu trong menu của các ứng dụng khác cho văn bản đã chọn</string>
     <string name="lookup_settings_selection_title">Tra cứu trong menu lựa chọn</string>
-    <string name="lookup_settings_site_custom_hint">Địa chỉ của trang web với %s tại vị trí đặt từ khóa, ví dụ như https://example.com/search?q=%%. Hiển thị trong menu Mở bằng theo tên.</string>
+    <string name="lookup_settings_site_custom_hint" formatted="false">Địa chỉ của trang web với %s tại vị trí đặt từ khóa, ví dụ như https://example.com/search?q=%%. Hiển thị trong menu Mở bằng theo tên.</string>
     <string name="lookup_settings_site_custom_title">Trang web của riêng bạn</string>
     <string name="lookup_settings_site_subtitle">Cung cấp %1$s trong menu Mở trong của Từ điển</string>
     <string name="lookup_settings_style_title">Thẻ cho từ đã nhấn</string>
@@ -9090,7 +9086,6 @@
     <string name="search_kw_translate_models">tải xuống mô hình dịch ngoại tuyến xóa bộ nhớ ml kit google</string>
     <string name="search_kw_translate_nllb">tải xuống mô hình dịch ngoại tuyến xóa bộ nhớ nllb meta facebook ctranslate2 200 ngôn ngữ swahili amharic yoruba phi thương mại</string>
     <string name="search_kw_translate_only_downloaded">ẩn bộ lọc menu chọn mô hình ngoại tuyến danh sách ngôn ngữ ngắn</string>
-    <string name="search_kw_translate_server">openai tương thích tự lưu trữ lưu trữ cục bộ llm ai mô hình ollama llama studio vllm localai chat completions</string>
     <string name="search_kw_typing">kiểm tra chính tả, tự động hoàn thành, văn bản dự đoán, lướt, nhập bằng cách vuốt, cử chỉ, danh bạ, hoàn tác</string>
     <string name="search_kw_typing_auto_capitalize">tự động viết hoa</string>
     <string name="search_kw_typing_auto_close_brackets">tự động đóng dấu ngoặc đơn dấu ngoặc nhọn khớp dấu ngoặc hoàn tất việc đóng</string>
@@ -9685,7 +9680,6 @@
     <string name="speech_voices_missing_languages">Không có giọng nói ngoại tuyến cho %1$s. Giọng nói mặc định của điện thoại sẽ đọc chúng.</string>
     <string name="speech_voices_not_in_build">Bản dựng này không có ONNX Runtime, vì vậy các giọng nói ngoại tuyến không khả dụng. Giọng nói mặc định của điện thoại sẽ đọc to.</string>
     <string name="speech_voices_offline_build_info">Bản dựng ngoại tuyến này không thể tải xuống giọng nói. Tính năng đọc lại thay vào đó sẽ sử dụng giọng nói chuyển văn bản thành giọng nói của điện thoại.</string>
-    <string name="spell_checker_name">Bàn phím WM (Harper)</string>
     <string name="spell_module_title">Trình kiểm tra chính tả Hunspell</string>
     <string name="st_sign_in_no_client">Bản dựng này không hỗ trợ đăng nhập SmartThings; hãy dán mã truy cập cá nhân thay thế.</string>
     <string name="st_sign_in_subtitle">Trình duyệt của bạn sẽ mở trang đăng nhập của Samsung. SmartThings cung cấp cho bàn phím một khóa tự làm mới sau khoảng một tháng không sử dụng.</string>
@@ -13209,7 +13203,7 @@
     <string name="typing_flick_popup_info">Khi bạn giữ một phím có hướng vuốt, một cửa sổ bật lên phía trên phím sẽ hiển thị ký tự trung tâm và tất cả các ký tự vuốt của nó trong lưới 3×3. Ký tự mà ngón tay bạn đang di chuyển tới sẽ sáng lên để bạn có thể kiểm tra trước khi nhấc tay. Hãy tắt tính năng này nếu các phím đã hiển thị các hướng vuốt và bạn không muốn cửa sổ bật lên che mất các phím xung quanh. Mặc định là bật.</string>
     <string name="typing_flick_popup_subtitle">Giữ một phím vuốt sẽ hiển thị các ký tự của nó theo hình chữ thập, với ký tự dưới ngón tay của bạn được làm sáng</string>
     <string name="typing_flick_popup_title">Cửa sổ bật lên khi vuốt</string>
-    <string name="typing_flick_reach_info">Khi bật tính năng nhập bằng cách lướt, một thao tác vuốt bắt đầu trên một chữ cái có ký tự flick sẽ vẫn là flick cho đến khi nó di chuyển xa khỏi vị trí ngón tay bạn đặt, được đo theo đường chéo của phím. Sau đó, thao tác vuốt sẽ là một từ được lướt. Một thao tác vuốt rẽ hướng, hoặc chạm đến một chữ cái khác theo hướng không có ký tự flick nào chỉ vào, sẽ trở thành một từ sớm hơn. Hãy giảm phạm vi nếu các thao tác lướt dài từ các phím đó bắt đầu muộn; tăng phạm vi nếu một thao tác flick dài biến thành một từ. Mặc định là 141%.</string>
+    <string name="typing_flick_reach_info" formatted="false">Khi bật tính năng nhập bằng cách lướt, một thao tác vuốt bắt đầu trên một chữ cái có ký tự flick sẽ vẫn là flick cho đến khi nó di chuyển xa khỏi vị trí ngón tay bạn đặt, được đo theo đường chéo của phím. Sau đó, thao tác vuốt sẽ là một từ được lướt. Một thao tác vuốt rẽ hướng, hoặc chạm đến một chữ cái khác theo hướng không có ký tự flick nào chỉ vào, sẽ trở thành một từ sớm hơn. Hãy giảm phạm vi nếu các thao tác lướt dài từ các phím đó bắt đầu muộn; tăng phạm vi nếu một thao tác flick dài biến thành một từ. Mặc định là 141%.</string>
     <string name="typing_flick_reach_subtitle">Khoảng cách vuốt từ một phím flick có thể đi được và vẫn được tính là một thao tác flick, trước khi tính năng nhập liệu lướt tiếp quản</string>
     <string name="typing_flick_reach_title">Phạm vi vuốt</string>
     <string name="typing_forward_delete_swipe_subtitle">Vuốt sang phải trên phím xóa tiến để xóa văn bản phía trước</string>
@@ -13559,7 +13553,7 @@
     <string name="typing_key_swipe_preset_punctuation_desc">Trên phím dấu chấm: dấu phẩy ở bên trái, dấu hỏi ở phía trên, dấu chấm than ở bên phải</string>
     <string name="typing_key_swipe_preset_subtitle">Nhập số, ký hiệu hoặc phím tắt chỉnh sửa trong một thao tác</string>
     <string name="typing_key_swipe_preset_symbols">Ký hiệu</string>
-    <string name="typing_key_swipe_preset_symbols_desc">! @ # $ % ^ &amp; * ( ) lên và sang trái ở hàng trên cùng</string>
+    <string name="typing_key_swipe_preset_symbols_desc" formatted="false">! @ # $ % ^ &amp; * ( ) lên và sang trái ở hàng trên cùng</string>
     <string name="typing_key_swipe_preset_title">Thêm một cài đặt sẵn</string>
     <string name="typing_key_swipe_row_title">Phím %1$s</string>
     <string name="typing_key_swipes_info">Đặt một ký tự hoặc hành động vào bất kỳ hướng nào trong tám hướng xung quanh một phím, và một thao tác vuốt ngắn theo hướng đó ra khỏi phím sẽ nhập hoặc thực hiện hành động đó. Các thao tác vuốt thuộc về phím, không phải bố cục, vì vậy phím 1 bạn đặt ở phía trên bên phải của phím Q sẽ xuất hiện trên QWERTY, AZERTY và mọi bố cục khác có phím Q. Khi một bố cục đã có thao tác vuốt theo hướng đó, thao tác vuốt của chính bố cục đó sẽ được giữ lại. Mỗi phím hiển thị các thao tác vuốt của nó một cách nhỏ trên bề mặt phím, và tính năng nhập bằng cách lướt vẫn hoạt động: một thao tác vuốt chuyển hướng hoặc tiếp tục sang chữ cái khác sẽ lướt thành một từ. Một phím có các thao tác vuốt sẽ từ bỏ thao tác vuốt xuống để hiển thị gợi ý và trượt để chọn. Chỉ trang chữ cái mới có các tính năng này.</string>
@@ -13637,12 +13631,12 @@
     <string name="typing_letter_swipe_select_key_label">Trượt đến một phím</string>
     <string name="typing_letter_swipe_type_words_desc">Một lần vuốt qua các phím sẽ đánh vần một từ</string>
     <string name="typing_letter_swipe_type_words_label">Gõ từ</string>
-    <string name="typing_lm_strength_info">Khi bạn gõ một từ, mô hình ngữ cảnh sẽ đọc câu cho đến thời điểm đó và đưa lên các từ ứng viên phù hợp với nó, do đó \"by\" có thể nhường chỗ cho \"buy\" sau \"want to\". Tính năng này thiết lập mức độ mô hình có thể nâng lên hoặc hạ xuống một từ. 100% là mặc định, được đo trên hàng nghìn câu đã gõ. Giá trị thấp hơn sẽ tin tưởng các phím và từ điển nhiều hơn, và 0% sẽ giữ mô hình không tham gia xếp hạng trong khi vẫn dự đoán từ tiếp theo. Giá trị cao hơn cho phép mô hình ghi đè thường xuyên hơn những gì các phím đã đánh vần, điều này có thể hữu ích khi gõ cẩu thả và cũng có thể chọn nhầm từ bạn không có ý định gõ.</string>
+    <string name="typing_lm_strength_info" formatted="false">Khi bạn gõ một từ, mô hình ngữ cảnh sẽ đọc câu cho đến thời điểm đó và đưa lên các từ ứng viên phù hợp với nó, do đó \"by\" có thể nhường chỗ cho \"buy\" sau \"want to\". Tính năng này thiết lập mức độ mô hình có thể nâng lên hoặc hạ xuống một từ. 100% là mặc định, được đo trên hàng nghìn câu đã gõ. Giá trị thấp hơn sẽ tin tưởng các phím và từ điển nhiều hơn, và 0% sẽ giữ mô hình không tham gia xếp hạng trong khi vẫn dự đoán từ tiếp theo. Giá trị cao hơn cho phép mô hình ghi đè thường xuyên hơn những gì các phím đã đánh vần, điều này có thể hữu ích khi gõ cẩu thả và cũng có thể chọn nhầm từ bạn không có ý định gõ.</string>
     <string name="typing_lm_strength_subtitle">Mức độ mô hình ngữ cảnh di chuyển các từ được đề xuất cho những gì bạn gõ</string>
     <string name="typing_lm_strength_title">Độ mạnh của mô hình ngôn ngữ</string>
     <string name="typing_magnifier_follows_subtitle">Giữ kính lúp trên con trỏ. Khi tắt, nó nằm phía trên bàn phím</string>
     <string name="typing_magnifier_follows_title">Theo dõi văn bản</string>
-    <string name="typing_mistype_tolerance_info">Mỗi lần chạm được đọc dựa trên vị trí nó rơi xuống, không chỉ dựa trên phím nó chạm vào, vì vậy một lần chạm gần cạnh phím vẫn có thể được đọc là phím bên cạnh. Điều này thiết lập mức độ rộng rãi của việc đọc đó. Trên 100%, một lần chạm sâu vào phím lân cận vẫn được coi là một lỗi trượt, phù hợp với việc gõ nhanh hoặc bận rộn và ngón tay lớn. Dưới 100%, phím bạn chạm vào được tin tưởng hơn, phù hợp với việc gõ cẩn thận. Nó thay đổi các từ mà thanh gợi ý cung cấp và những gì tính năng tự động sửa lỗi chọn. Mặc định là 100%.</string>
+    <string name="typing_mistype_tolerance_info" formatted="false">Mỗi lần chạm được đọc dựa trên vị trí nó rơi xuống, không chỉ dựa trên phím nó chạm vào, vì vậy một lần chạm gần cạnh phím vẫn có thể được đọc là phím bên cạnh. Điều này thiết lập mức độ rộng rãi của việc đọc đó. Trên 100%, một lần chạm sâu vào phím lân cận vẫn được coi là một lỗi trượt, phù hợp với việc gõ nhanh hoặc bận rộn và ngón tay lớn. Dưới 100%, phím bạn chạm vào được tin tưởng hơn, phù hợp với việc gõ cẩn thận. Nó thay đổi các từ mà thanh gợi ý cung cấp và những gì tính năng tự động sửa lỗi chọn. Mặc định là 100%.</string>
     <string name="typing_mistype_tolerance_subtitle">Khoảng cách chạm vào phím lân cận vẫn được tính là một lần gõ nhầm</string>
     <string name="typing_mistype_tolerance_title">Độ dung sai khi gõ sai</string>
     <string name="typing_modifier_drag_info">Kéo từ phím Shift sang một chữ cái rồi nhả ra, thao tác đó sẽ nhập chữ hoa. Kéo từ Ctrl, Alt hoặc Meta sang một phím, thao tác đó sẽ gửi phím tắt đó, chẳng hạn như Ctrl+C. Hãy tắt tính năng này nếu các thao tác kéo đó cản trở các cử động của riêng bạn. Việc nhấn phím Shift, nhấn đúp để khóa chữ hoa và giữ phím để nhập chữ hoa bằng ngón tay khác vẫn hoạt động bình thường.</string>

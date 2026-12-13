@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Translations a person wrote or checked. tools/i18n/pull-play-translations.py
+     never writes these keys into strings.xml beside this file, so a Play pull
+     keeps them. A key here must not also be in that strings.xml: a resource
+     declared twice fails the build. -->
+<resources>
+    <string name="core_content_snippet_text_bad_header">Bắt đầu bằng === nhưng không phải là một dòng kích hoạt === hoàn chỉnh. Để bắt đầu một dòng văn bản bằng ===, hãy viết \\=== thay thế</string>
+</resources>

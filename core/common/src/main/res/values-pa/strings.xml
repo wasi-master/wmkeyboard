@@ -77,7 +77,6 @@
     <string name="common_notify_download_voice">%1$s ਆਫਲਾਈਨ ਆਵਾਜ਼</string>
     <string name="common_off">ਬੰਦ</string>
     <string name="common_offline_build_download">ਇਹ ਆਫ਼ਲਾਈਨ ਬਿਲਡ ਹੈ, ਇਸ ਲਈ ਇਹ ਇਸਨੂੰ ਡਾਊਨਲੋਡ ਨਹੀਂ ਕਰ ਸਕਦਾ। ਕਿਸੇ ਹੋਰ ਡਿਵਾਈਸ ਉੱਤੇ ਫ਼ਾਈਲ ਪ੍ਰਾਪਤ ਕਰੋ ਅਤੇ ਇਸਨੂੰ ਆਯਾਤ ਕਰੋ: ਸੈਟਿੰਗਾਂ › ਬਾਰੇ › ਸਟੋਰੇਜ › ਡਾਊਨਲੋਡ ਕੀਤੀਆਂ ਫ਼ਾਈਲਾਂ ਆਯਾਤ ਕਰੋ ਇਸਨੂੰ ਲੈਂਦਾ ਹੈ, ਜਾਂ ਇਸ ਸਕ੍ਰੀਨ ਦੀ ਆਪਣੀ ਆਯਾਤ ਕਤਾਰ ਜਿੱਥੇ ਇਸ ਕੋਲ ਇੱਕ ਹੈ। ਜਾਂ ਇਸ ਉੱਤੇ ਉਸੇ ਰਿਲੀਜ਼ ਪੇਜ ਤੋਂ ਮਿਆਰੀ ਬਿਲਡ ਨੂੰ ਇੰਸਟਾਲ ਕਰੋ, ਅਤੇ ਇਹ ਆਪਣੇ ਆਪ ਡਾਊਨਲੋਡ ਹੋ ਜਾਂਦਾ ਹੈ। ਤੁਹਾਡੀਆਂ ਸੈਟਿੰਗਾਂ ਅਤੇ ਸਿੱਖੇ ਗਏ ਸ਼ਬਦ ਰਹਿ ਜਾਂਦੇ ਹਨ।</string>
-    <string name="common_offline_build_library">अहललरहलनीणवव कलेकशन नूं तली रद करे के कर रहली है।</string>
     <string name="common_ok">ਠੀਕ ਹੈ</string>
     <string name="common_on">ਚਾਲੂ</string>
     <string name="common_open_system_settings">ਸਿਸਟਮ ਸੈਟਿੰਗਾਂ ਖੋਲ੍ਹੋ</string>

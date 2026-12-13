@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Translations a person wrote or checked. tools/i18n/pull-play-translations.py
+     never writes these keys into strings.xml beside this file, so a Play pull
+     keeps them. A key here must not also be in that strings.xml: a resource
+     declared twice fails the build. -->
+<resources>
+    <string name="fonts_tool_gif_desc">GIF (KLIPY, GIPHY) খুঁজুন এবং কীবোর্ড থেকে সেগুলো পাঠান</string>
+    <string name="import_stickers_empty_subtitle">আপনার ছবি থেকে স্টিকার যোগ করুন, অথবা কীবোর্ডে একটি ক্লিপি (KLIPY) বা জিআইপিএইচওয়াই (GIPHY) স্টিকার চেপে ধরে রাখুন</string>
+    <string name="layout_editor_composer_khipro">ক্ষিপ্র (Khipro Classic)</string>
+    <string name="layout_extend_edge_keys_info">কিছু সারি কীবোর্ডের চেয়ে ছোট হয়, যেমন QWERTY-এর A থেকে L সারি। এগুলোর বাম ও ডান প্রান্তে ফাঁকা জায়গা থাকে। এই সেটিং চালু থাকলে, সেই ফাঁকা জায়গায় ট্যাপ করলে সারির প্রান্তের কি-টি টাইপ হবে, অর্থাৎ A-এর বামে ট্যাপ করলে A টাইপ হবে। কি-গুলোর আকার বা অবস্থান পরিবর্তন হয় না। শুধুমাত্র ট্যাপ করার এলাকাটি বড় হয়।</string>
+    <string name="search_kw_translate_server">openai compatible selfhosted hosted local llm ai model ollama llama studio vllm localai chat completions mozhi simplytranslate lingva translite libretranslate</string>
+    <string name="spell_checker_name">ডাব্লিউএম কিবোর্ড</string>
+    <string name="tooldetail_media_klipy_label">KLIPY API কী</string>
+</resources>

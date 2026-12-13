@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Translations a person wrote or checked. tools/i18n/pull-play-translations.py
+     never writes these keys into strings.xml beside this file, so a Play pull
+     keeps them. A key here must not also be in that strings.xml: a resource
+     declared twice fails the build. -->
+<resources>
+    <string name="ime_gif_need_key_body">Narzędzie GIF wymaga klucza API z KLIPY lub GIPHY. Oba klucze są darmowe. Dodaj klucz w ustawieniach tego narzędzia.</string>
+    <string name="ime_sticker_need_key_body">Narzędzie naklejek wymaga klucza API z KLIPY lub GIPHY. Oba klucze są darmowe. Dodaj klucz w ustawieniach tego narzędzia.</string>
+    <string name="ime_sticker_no_packs_empty">Brak pakietów naklejek. Utwórz pakiet w ustawieniach. Możesz też nacisnąć i przytrzymać naklejkę z KLIPY lub GIPHY, aby zapisać ją tutaj.</string>
+</resources>

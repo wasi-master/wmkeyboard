@@ -1553,7 +1553,6 @@
     <string name="ime_gif_favourites_empty">Vēl nav izlases. Turiet nospiestu GIF, lai to pievienotu.</string>
     <string name="ime_gif_favourites_label">Izlase</string>
     <string name="ime_gif_item_desc">GIF</string>
-    <string name="ime_gif_need_key_body">GIF rīkam ir nepieciešama API atslēga no Klipy vai GIPHY. Abas atslēgas ir bezmaksas. Pievienojiet atslēgu šī rīka iestatījumos.</string>
     <string name="ime_gif_recent_empty">Šeit tiek rādīti jūsu nosūtītie GIF attēli.</string>
     <string name="ime_gif_recent_label">Nesenie</string>
     <string name="ime_gif_search_empty">Nav GIF failu priekš “%1$s”</string>
@@ -3169,8 +3168,6 @@
     <string name="ime_sticker_info_untitled">Bez nosaukuma</string>
     <string name="ime_sticker_local_search_empty">Neviena jūsu uzlīme neatbilst “%1$s”</string>
     <string name="ime_sticker_manage_packs_action">Pārvaldīt pakas</string>
-    <string name="ime_sticker_need_key_body">Uzlīmju rīkam ir nepieciešama API atslēga no Klipy vai GIPHY. Abas atslēgas ir bezmaksas. Pievienojiet atslēgu šī rīka iestatījumos.</string>
-    <string name="ime_sticker_no_packs_empty">Pagaidām nav uzlīmju paku. Izveidojiet paku iestatījumos. Varat arī nospiest un turēt uzlīmi no Klipy vai GIPHY, lai saglabātu to šeit.</string>
     <plurals name="ime_sticker_offer_count">
         <item quantity="one">%1$d uzlīme</item>
         <item quantity="other">%1$d uzlīmes</item>
