@@ -3085,6 +3085,8 @@ internal object SettingsRowIcons {
         put(R.string.tooldetail_wmnotes_share_title) { Icons.Outlined.Share }
         put(R.string.tooldetail_wmtranslate_share_title) { Icons.Outlined.Share }
 
+        put(R.string.typing_auto_capitalize_word_parts_title) { Icons.Outlined.KeyboardCapslock }
+
         // ---- Voice typing ----
         put(R.string.voice_asr4all_tier_title) { Icons.Outlined.Tune }
         put(R.string.voice_vad_grace_title) { Icons.Outlined.Timer }

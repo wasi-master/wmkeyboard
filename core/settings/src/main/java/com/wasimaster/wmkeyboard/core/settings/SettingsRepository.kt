@@ -3673,6 +3673,12 @@ data class AutoTextSettings(
      */
     val capitalizeWords: Boolean = false,
     /**
+     * With [capitalizeWords], the letter after a mark inside a word gets a
+     * capital too, "Well-Known" and "And/Or" (#1621). Off by default: many
+     * titles keep the second part small.
+     */
+    val capitalizeWordParts: Boolean = false,
+    /**
      * Sentence capitals in a text field that asks for none (#1341): many
      * apps never set the flag, and their fields started in lower case. Not
      * in an email address, a web address, a password or a list filter.
@@ -14282,6 +14288,7 @@ class SettingsRepository(private val context: Context) {
         private val DICTIONARY_CAPITALS = booleanPreferencesKey("dictionary_capitals")
         private val AUTO_CAPITALIZE = booleanPreferencesKey("auto_capitalize")
         private val AUTO_CAPITALIZE_WORDS = booleanPreferencesKey("auto_capitalize_words")
+        private val AUTO_CAPITALIZE_WORD_PARTS = booleanPreferencesKey("auto_capitalize_word_parts")
         private val AUTO_CAPITALIZE_ANY_FIELD = booleanPreferencesKey("auto_capitalize_any_field")
         private val CAPITALS_BY_APP = stringSetPreferencesKey("capitals_by_app")
         private val DOUBLE_SPACE_PERIOD = booleanPreferencesKey("double_space_period")
@@ -16942,6 +16949,7 @@ class SettingsRepository(private val context: Context) {
             curlyApostrophe = p[CURLY_APOSTROPHE] ?: defaults.autoText.curlyApostrophe,
             capitalize = p[AUTO_CAPITALIZE] ?: defaults.autoText.capitalize,
             capitalizeWords = p[AUTO_CAPITALIZE_WORDS] ?: defaults.autoText.capitalizeWords,
+            capitalizeWordParts = p[AUTO_CAPITALIZE_WORD_PARTS] ?: defaults.autoText.capitalizeWordParts,
             capitalizeAnyField = p[AUTO_CAPITALIZE_ANY_FIELD] ?: defaults.autoText.capitalizeAnyField,
             // "1:com.example" is sentence capitals only, "0:com.example" none.
             capitalsByApp = p[CAPITALS_BY_APP]?.mapNotNull { entry ->
@@ -26050,6 +26058,8 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setAutoCapitalizeWords(value: Boolean) =
         editPrefs { it[AUTO_CAPITALIZE_WORDS] = value }
+    suspend fun setAutoCapitalizeWordParts(value: Boolean) =
+        editPrefs { it[AUTO_CAPITALIZE_WORD_PARTS] = value }
     suspend fun setAutoCapitalizeAnyField(value: Boolean) =
         editPrefs { it[AUTO_CAPITALIZE_ANY_FIELD] = value }
 

@@ -1,6 +1,7 @@
 package com.wasimaster.wmkeyboard.core.voice
 
 import com.wasimaster.wmkeyboard.core.script.ScriptRegistry
+import com.wasimaster.wmkeyboard.core.script.WordParts
 
 /**
  * The capital the recognizer puts on every utterance, judged against where
@@ -51,8 +52,18 @@ object VoiceCasing {
      * nothing hand over lower case, and the phrase after a dictated full stop
      * then went in as "Done. and then".
      */
-    fun apply(text: String, sentenceStart: Boolean, raise: Boolean = true, everyWord: Boolean = false): String =
-        if (everyWord) raisedWords(text) else capitalizeInnerSentences(openingCase(text, sentenceStart, raise))
+    fun apply(
+        text: String,
+        sentenceStart: Boolean,
+        raise: Boolean = true,
+        everyWord: Boolean = false,
+        /** With [everyWord]: the parts of a hyphenated word and the like open with a capital too ([WordParts]). */
+        wordParts: Boolean = false,
+    ): String = if (everyWord) {
+        raisedWords(text, wordParts)
+    } else {
+        capitalizeInnerSentences(openingCase(text, sentenceStart, raise))
+    }
 
     /**
      * [text] with every word opened with a capital, for Capitalize every word
@@ -60,18 +71,19 @@ object VoiceCasing {
      * dictated "new york city" lands as "New York City" too. Only a small first
      * letter is raised, behind any opening quote or bracket, and not in a word
      * spelled with a capital further in (iPhone); the rest of each word is the
-     * recognizer's to case.
+     * recognizer's to case. With [parts], so is the letter after a mark
+     * inside a word: "well-known" lands as "Well-Known" (#1621).
      */
-    private fun raisedWords(text: String): String {
+    private fun raisedWords(text: String, parts: Boolean): String {
         var out: StringBuilder? = null
         var atStart = true
         for (i in text.indices) {
             val c = text[i]
             when {
-                c.isWhitespace() -> atStart = true
+                c.isWhitespace() || (parts && WordParts.opensPart(text, i + 1)) -> atStart = true
                 atStart && c in OPENERS -> Unit
                 else -> {
-                    if (atStart && c.isLowerCase() && !innerCapital(text, i)) {
+                    if (atStart && c.isLowerCase() && !innerCapital(text, i, parts)) {
                         val sb = out ?: StringBuilder(text).also { out = it }
                         sb.setCharAt(i, c.titlecaseChar())
                     }
@@ -82,10 +94,10 @@ object VoiceCasing {
         return out?.toString() ?: text
     }
 
-    /** Whether the word starting at [start] has a capital after its first letter. */
-    private fun innerCapital(text: String, start: Int): Boolean {
+    /** Whether the word starting at [start], or with [parts] the part of one, has a capital after its first letter. */
+    private fun innerCapital(text: String, start: Int, parts: Boolean): Boolean {
         var i = start + 1
-        while (i < text.length && !text[i].isWhitespace()) {
+        while (i < text.length && !text[i].isWhitespace() && !(parts && WordParts.opensPart(text, i + 1))) {
             if (text[i].isUpperCase()) return true
             i++
         }

@@ -163,4 +163,23 @@ class VoiceCasingTest {
             VoiceCasing.apply("\"hello\" (world) iPhone", sentenceStart = true, everyWord = true),
         )
     }
+
+    @Test
+    fun `the parts of a joined word get capitals only when asked for`() {
+        val text = "a well-known and/or file_name - done"
+        assertEquals(
+            "A Well-known And/or File_name - Done",
+            VoiceCasing.apply(text, sentenceStart = false, everyWord = true),
+        )
+        assertEquals(
+            "A Well-Known And/Or File_Name - Done",
+            VoiceCasing.apply(text, sentenceStart = false, everyWord = true, wordParts = true),
+        )
+        assertEquals(
+            "iPhone-Case",
+            VoiceCasing.apply("iPhone-case", sentenceStart = false, everyWord = true, wordParts = true),
+        )
+        // Without every word capitalized it means nothing.
+        assertEquals("well-known", VoiceCasing.apply("well-known", sentenceStart = false, wordParts = true))
+    }
 }

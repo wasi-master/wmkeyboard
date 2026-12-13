@@ -903,6 +903,15 @@ internal fun TypingWritingSettings(
                 default = SettingsDefaults.autoText.capitalizeWords,
             ) { scope.launch { repository.setAutoCapitalizeWords(it) } }
         }
+        item(visible = capitalizeOn && settings.watch { it.autoText.capitalizeWords }, level = SettingLevel.STANDARD) {
+            ToggleSetting(
+                R.string.typing_auto_capitalize_word_parts_title,
+                stringResource(R.string.typing_auto_capitalize_word_parts_subtitle),
+                settings.watch { it.autoText.capitalizeWordParts },
+                info = stringResource(R.string.typing_auto_capitalize_word_parts_info),
+                default = SettingsDefaults.autoText.capitalizeWordParts,
+            ) { scope.launch { repository.setAutoCapitalizeWordParts(it) } }
+        }
         // Capitals where the app never asked for any (#1341).
         item(visible = capitalizeOn, level = SettingLevel.STANDARD) {
             ToggleSetting(

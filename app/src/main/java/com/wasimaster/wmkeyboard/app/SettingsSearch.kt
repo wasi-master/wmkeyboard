@@ -505,6 +505,7 @@ private fun SearchStrings.typingWritingRows(): List<SettingsSearchEntry> {
     return listOf(
         row(R.string.typing_auto_capitalize_title, R.string.typing_auto_capitalize_subtitle, weight = EntryWeight.PRIMARY),
         row(R.string.typing_auto_capitalize_words_title, R.string.typing_auto_capitalize_words_subtitle),
+        row(R.string.typing_auto_capitalize_word_parts_title, R.string.typing_auto_capitalize_word_parts_subtitle),
         row(R.string.typing_auto_capitalize_any_field_title, R.string.typing_auto_capitalize_any_field_subtitle),
         row(R.string.typing_capitals_apps_title, R.string.typing_capitals_apps_add),
         row(R.string.typing_caps_lock_after_send_title, R.string.typing_caps_lock_after_send_subtitle),
