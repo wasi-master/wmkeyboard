@@ -452,10 +452,32 @@ class SelectionMacrosTest {
     }
 
     @Test
+    fun `an own name with at-signs goes only on those sites (#1470)`() {
+        val own = listOf("s @example.org !blog.example.org", "ref_*")
+        assertEquals("https://www.example.org/a", SelectionMacros.stripTrackers("https://www.example.org/a?s=x", own))
+        assertNull(SelectionMacros.stripTrackers("https://blog.example.org/?s=lamp", own))
+        assertNull(SelectionMacros.stripTrackers("https://other.net/?s=lamp", own))
+        // Only its own line is limited: the other names and the built-in list go everywhere.
+        assertEquals(
+            "https://other.net/?s=lamp",
+            SelectionMacros.stripTrackers("https://other.net/?s=lamp&ref_id=2&utm_source=n", own),
+        )
+        // A line of sites alone limits the whole cleaning to them.
+        val alone = listOf("@example.com", "@example.org")
+        assertEquals("https://shop.example.com/p", SelectionMacros.stripTrackers("https://shop.example.com/p?utm_source=n", alone))
+        assertEquals("https://example.org/p", SelectionMacros.stripTrackers("https://example.org/p?utm_source=n", alone))
+        assertNull(SelectionMacros.stripTrackers("https://x.com/a?utm_source=n", alone))
+    }
+
+    @Test
     fun `the own names editor keeps a name's sites on its line (#1470)`() {
         assertEquals(
             listOf("s !wordpress.com !example.org", "utm_x", "zz", "!example.com"),
             LinkCleaning.parseExtra("s !wordpress.com  !example.org\n?utm_x=1 &zz\n!example.com\n\n!"),
+        )
+        assertEquals(
+            listOf("s @example.org !blog.example.org", "@example.com"),
+            LinkCleaning.parseExtra("s @example.org !blog.example.org\n@example.com\n@"),
         )
     }
 

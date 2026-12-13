@@ -1421,7 +1421,7 @@ object SelectionMacros {
             val own = entry.name
             if (own.isEmpty()) continue
             val matches = if (own.endsWith('*')) own.length > 1 && name.startsWith(own.dropLast(1)) else name == own
-            if (matches && entry.keptOn.none { hostMatches(host, it) }) return true
+            if (matches && entry.appliesOn(host)) return true
         }
         return false
     }
@@ -1430,26 +1430,42 @@ object SelectionMacros {
      * One line of the user's own tracking parameters: a [name] (a family when
      * it ends in `*`) and the sites it stays on (#1470), each written
      * `!site.com` after it, as in `s !wordpress.com`, where `s` is the
-     * search. A line of sites alone, `!example.com`, has no name and leaves
-     * those sites' links exactly as they are. A site takes its subdomains.
+     * search. `@site.com` is the reverse ([onlyOn]): the name goes on those
+     * sites and stays everywhere else, as in `s @x.com`; with both, a `!`
+     * site is an exception inside the `@` ones. A line of sites alone has no
+     * name and is about the whole cleaning: `!example.com` leaves that site's
+     * links exactly as they are, `@example.com` leaves every other site's.
+     * A site takes its subdomains.
      */
-    private class OwnTracker(val name: String, val keptOn: List<String>)
+    private class OwnTracker(val name: String, val keptOn: List<String>, val onlyOn: List<String>) {
+        fun appliesOn(host: String): Boolean =
+            keptOn.none { hostMatches(host, it) } && (onlyOn.isEmpty() || onlyOn.any { hostMatches(host, it) })
+    }
 
     private fun ownTracker(raw: String): OwnTracker {
         val words = raw.trim().lowercase().split(' ', '\t', ',').filter { it.isNotEmpty() }
-        val name = words.firstOrNull()?.takeIf { !it.startsWith('!') }.orEmpty()
-        val sites = words.filter { it.startsWith('!') }.mapNotNull { exceptionSite(it.drop(1)) }
-        return OwnTracker(name, sites)
+        val name = words.firstOrNull()?.takeIf { !LinkCleaning.isSiteWord(it) }.orEmpty()
+        fun sites(mark: Char) = words.filter { it.startsWith(mark) }.mapNotNull { namedSite(it.drop(1)) }
+        return OwnTracker(name, keptOn = sites(LinkCleaning.NOT_ON), onlyOn = sites(LinkCleaning.ONLY_ON))
     }
 
-    /** `!https://www.site.com/page` as the site it names, `site.com`; null for nothing. */
-    private fun exceptionSite(written: String): String? =
+    /** `https://www.site.com/page`, as written after a mark, as the site it names, `site.com`; null for nothing. */
+    private fun namedSite(written: String): String? =
         written.substringAfter("://").substringBefore('/').removePrefix("*.").removePrefix("www.")
             .takeIf { it.isNotEmpty() }
 
-    /** Whether the user's [extra] leaves every link on [host] as it is ([ownTracker]). */
-    private fun leftAlone(host: String, extra: Collection<String>): Boolean = host.isNotEmpty() &&
-        extra.any { raw -> ownTracker(raw).let { it.name.isEmpty() && it.keptOn.any { site -> hostMatches(host, site) } } }
+    /**
+     * Whether the user's [extra] leaves every link on [host] as it is
+     * ([ownTracker]): a line of sites alone names it with a `!`, or such
+     * lines name sites with an `@` and it is none of them.
+     */
+    private fun leftAlone(host: String, extra: Collection<String>): Boolean {
+        if (host.isEmpty() || extra.isEmpty()) return false
+        val siteLines = extra.map { ownTracker(it) }.filter { it.name.isEmpty() }
+        if (siteLines.any { line -> line.keptOn.any { hostMatches(host, it) } }) return true
+        val only = siteLines.flatMap { it.onlyOn }
+        return only.isNotEmpty() && only.none { hostMatches(host, it) }
+    }
 
     /**
      * [text] with the trackers taken off every link in it, or null when no

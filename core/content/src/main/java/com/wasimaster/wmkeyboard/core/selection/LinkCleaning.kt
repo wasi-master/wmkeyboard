@@ -82,20 +82,29 @@ data class LinkCleaning(
     val rewrites: Set<LinkRewrite> = emptySet(),
 ) {
     companion object {
+        /** Before a site the name is left on, `s !wordpress.com`. */
+        const val NOT_ON = '!'
+
+        /** Before the only sites the name is taken on, `s @x.com`. */
+        const val ONLY_ON = '@'
+
+        /** Whether [word] of a line names a site rather than a parameter. */
+        internal fun isSiteWord(word: String): Boolean = word.startsWith(NOT_ON) || word.startsWith(ONLY_ON)
+
         /**
          * What the user typed into Your own tracking parameters, as the lines
          * [extra] keeps: each name on a line of its own, without a `?`, `&` or
-         * `=value` pasted with it, and the `!site.com` words after a name kept
-         * on its line, as the sites it stays on (#1470). Sites with no name
-         * before them on their line make a line of their own, which leaves
-         * those sites alone.
+         * `=value` pasted with it, and the `!site.com` and `@site.com` words
+         * after a name kept on its line, as the sites it stays on and the only
+         * ones it goes on (#1470). Sites with no name before them on their
+         * line make a line of their own, about every link on those sites.
          */
         fun parseExtra(input: String): List<String> {
             val lines = mutableListOf<MutableList<String>>()
             for (line in input.split('\n', ',')) {
                 var current: MutableList<String>? = null
                 for (word in line.split(' ', '\t', '\r')) {
-                    if (word.startsWith('!')) {
+                    if (isSiteWord(word)) {
                         if (word.length > 1) (current ?: mutableListOf<String>().also { current = it; lines.add(it) }).add(word)
                     } else {
                         val name = word.removePrefix("?").removePrefix("&").substringBefore('=')
