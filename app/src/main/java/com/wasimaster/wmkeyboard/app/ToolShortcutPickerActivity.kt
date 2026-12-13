@@ -13,6 +13,11 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
@@ -26,6 +31,7 @@ import com.wasimaster.wmkeyboard.core.settings.DeviceForm
 import com.wasimaster.wmkeyboard.core.settings.KeyboardSettings
 import com.wasimaster.wmkeyboard.core.settings.SettingsRepository
 import com.wasimaster.wmkeyboard.core.settings.ToolbarTool
+import java.text.Collator
 
 /**
  * A launcher's own "add a shortcut" list (#970): the only way a secondary
@@ -37,6 +43,9 @@ import com.wasimaster.wmkeyboard.core.settings.ToolbarTool
  * so one it copied from that menu opened the app on its home page instead.
  * Handed back from here, the shortcut is a plain intent the launcher starts
  * itself, and lands on the page it names.
+ *
+ * Sixty-odd rows to scroll, so a search field and an A to Z order sit above
+ * them (#1719), as over the App list switches of Tools › Shortcuts to tools.
  */
 class ToolShortcutPickerActivity : ComponentActivity() {
 
@@ -50,17 +59,42 @@ class ToolShortcutPickerActivity : ComponentActivity() {
             val deviceForm = DeviceForm.of(LocalConfiguration.current.smallestScreenWidthDp)
             val settings = rememberLiveSettings(stored, deviceForm) ?: return@setContent
             AppTheme(settings) {
+                var query by rememberSaveable { mutableStateOf("") }
+                var byName by rememberSaveable { mutableStateOf(false) }
+                val pageNames = AppIconMenu.Page.entries.associateWith { stringResource(it.shortLabel) }
+                val toolNames = tools.associateWith { stringResource(toolTitle(it)) }
+                val pages = remember(query, byName, pageNames) { pageNames.shown(query, byName) }
+                val shown = remember(query, byName, toolNames) { toolNames.shown(query, byName) }
                 Surface(Modifier.fillMaxSize()) {
                     LazyColumn(Modifier.safeDrawingPadding()) {
-                        item(key = "pages_header") { SectionHeader(stringResource(R.string.home_shortcut_picker_pages)) }
-                        items(AppIconMenu.Page.entries, key = { "page_${it.route}" }) { page ->
-                            val name = stringResource(page.shortLabel)
-                            WmRow(title = name, onClick = { handBack(page, name) })
+                        item(key = "filter") {
+                            ToolListFilter(
+                                query = query,
+                                onQuery = { query = it },
+                                orders = listOf(
+                                    false to stringResource(R.string.app_shortcuts_list_sort_tools),
+                                    true to stringResource(R.string.app_shortcuts_list_sort_name),
+                                ),
+                                order = byName,
+                                onOrder = { byName = it },
+                            )
                         }
-                        item(key = "tools_header") { SectionHeader(stringResource(R.string.shortcut_tools_long)) }
-                        items(tools, key = { it.name }) { tool ->
+                        if (pages.isEmpty() && shown.isEmpty()) {
+                            item(key = "empty") { CaptionText(stringResource(R.string.tools_search_empty, query)) }
+                        }
+                        if (pages.isNotEmpty()) {
+                            item(key = "pages_header") { SectionHeader(stringResource(R.string.home_shortcut_picker_pages)) }
+                        }
+                        items(pages, key = { "page_${it.route}" }) { page ->
+                            val name = stringResource(page.shortLabel)
+                            WmRow(title = name, icon = SettingsRouteIcons[page.route], onClick = { handBack(page, name) })
+                        }
+                        if (shown.isNotEmpty()) {
+                            item(key = "tools_header") { SectionHeader(stringResource(R.string.shortcut_tools_long)) }
+                        }
+                        items(shown, key = { it.name }) { tool ->
                             val name = stringResource(toolTitle(tool))
-                            WmRow(title = name, onClick = {
+                            WmRow(title = name, icon = toolIconFor(tool), onClick = {
                                 val context = this@ToolShortcutPickerActivity
                                 val shortcut = ShortcutInfoCompat.Builder(context, "panel_${tool.name}")
                                     .setShortLabel(name)
@@ -113,6 +147,13 @@ class ToolShortcutPickerActivity : ComponentActivity() {
             .build()
         setResult(RESULT_OK, ShortcutManagerCompat.createShortcutResultIntent(this, shortcut))
         finish()
+    }
+
+    /** The keys whose name [query] finds, in their own order or [byName]. */
+    private fun <T> Map<T, String>.shown(query: String, byName: Boolean): List<T> {
+        val found = entries.filter { matchesToolSearch(it.value, query) }
+        val ordered = if (byName) found.sortedWith(compareBy(Collator.getInstance()) { row: Map.Entry<T, String> -> row.value }) else found
+        return ordered.map { it.key }
     }
 
     private companion object {

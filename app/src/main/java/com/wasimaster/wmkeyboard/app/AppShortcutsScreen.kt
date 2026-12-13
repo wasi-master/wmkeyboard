@@ -1,22 +1,11 @@
 package com.wasimaster.wmkeyboard.app
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -29,9 +18,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.wasimaster.wmkeyboard.R
-import com.wasimaster.wmkeyboard.common.R as CommonR
-import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Close
-import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Search
 import com.wasimaster.wmkeyboard.core.settings.ToolbarTool
 import java.text.Collator
 
@@ -140,51 +126,19 @@ internal fun AppShortcutsScreen() {
             AppListOrder.LISTED -> ToolLaunch.tools.sortedWith(compareBy<ToolbarTool> { it !in listed }.then(byName))
         }
     }
-    val tokens = remember(query) { normalizeForSearch(query).split(' ').filter { it.isNotEmpty() } }
-    val rows = remember(ordered, tokens) {
-        if (tokens.isEmpty()) {
-            ordered
-        } else {
-            ordered.filter { tool -> normalizeForSearch(names[tool].orEmpty()).let { name -> tokens.all { name.contains(it) } } }
-        }
-    }
+    val rows = remember(ordered, query) { ordered.filter { matchesToolSearch(names[it].orEmpty(), query) } }
     SettingsGroup(
         stringResource(R.string.app_shortcuts_list_group),
         info = stringResource(R.string.app_shortcuts_list_info),
     ) {
         item {
-            Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
-                OutlinedTextField(
-                    value = query,
-                    onValueChange = { query = it },
-                    placeholder = { Text(stringResource(R.string.tools_search_hint)) },
-                    leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
-                    trailingIcon = {
-                        if (query.isNotEmpty()) {
-                            IconButton(onClick = { query = "" }) {
-                                Icon(Icons.Outlined.Close, contentDescription = stringResource(CommonR.string.common_clear))
-                            }
-                        }
-                    },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState())
-                        .padding(top = 4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    for (choice in AppListOrder.entries) {
-                        FilterChip(
-                            selected = order == choice,
-                            onClick = { order = choice },
-                            label = { Text(stringResource(choice.label)) },
-                        )
-                    }
-                }
-            }
+            ToolListFilter(
+                query = query,
+                onQuery = { query = it },
+                orders = AppListOrder.entries.map { it to stringResource(it.label) },
+                order = order,
+                onOrder = { order = it },
+            )
         }
         if (rows.isEmpty()) {
             item { CaptionText(stringResource(R.string.tools_search_empty, query)) }
