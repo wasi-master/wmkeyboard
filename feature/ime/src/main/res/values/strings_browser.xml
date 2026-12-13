@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Browser tool's panel (#1783). -->
+<resources>
+    <string name="ime_tool_browser">Browser</string>
+
+    <!-- Address bar -->
+    <string name="ime_browser_address_hint">Address or search</string>
+    <string name="ime_browser_not_secure">Not secure</string>
+    <string name="ime_browser_reload">Reload</string>
+    <string name="ime_browser_stop">Stop loading</string>
+    <string name="ime_browser_done">Done</string>
+
+    <!-- Bottom bar -->
+    <string name="ime_browser_back">Previous page</string>
+    <string name="ime_browser_forward">Next page</string>
+    <plurals name="ime_browser_tabs_desc">
+        <item quantity="one">%d tab</item>
+        <item quantity="other">%d tabs</item>
+    </plurals>
+    <string name="ime_browser_taller">Taller panel</string>
+    <string name="ime_browser_shorter">Keyboard height</string>
+    <string name="ime_browser_more">More</string>
+
+    <!-- Menu -->
+    <string name="ime_browser_bookmark_add">Bookmark this page</string>
+    <string name="ime_browser_bookmark_remove">Remove bookmark</string>
+    <string name="ime_browser_new_tab">New tab</string>
+    <string name="ime_browser_new_incognito">New incognito tab</string>
+    <string name="ime_browser_bookmarks">Bookmarks</string>
+    <string name="ime_browser_history">History</string>
+    <string name="ime_browser_find">Find in page</string>
+    <string name="ime_browser_text_size">Text size</string>
+    <string name="ime_browser_desktop">Desktop site</string>
+    <string name="ime_browser_insert_address">Insert address</string>
+    <string name="ime_browser_copy_address">Copy address</string>
+    <string name="ime_browser_share">Share</string>
+    <string name="ime_browser_open_outside">Open in browser</string>
+    <string name="ime_browser_clear_data">Clear browsing data</string>
+    <string name="ime_browser_settings">Browser settings</string>
+
+    <!-- Tabs -->
+    <string name="ime_browser_tabs">Tabs</string>
+    <string name="ime_browser_tab_untitled">New tab</string>
+    <string name="ime_browser_tab_close">Close tab</string>
+    <string name="ime_browser_tabs_close_all">Close all tabs</string>
+    <string name="ime_browser_incognito">Incognito</string>
+
+    <!-- Lists -->
+    <string name="ime_browser_history_search">Search history</string>
+    <string name="ime_browser_history_empty_title">No pages yet</string>
+    <string name="ime_browser_history_empty_body">Pages you open are listed here.</string>
+    <string name="ime_browser_history_none">Nothing found.</string>
+    <string name="ime_browser_bookmarks_empty_title">No bookmarks yet</string>
+    <string name="ime_browser_bookmarks_empty_body">Bookmark this page in the menu keeps a page here.</string>
+    <string name="ime_browser_forget_page">Remove from history</string>
+    <string name="ime_browser_start_title">Where to?</string>
+    <string name="ime_browser_start_body">Type an address, or words to search for.</string>
+    <string name="ime_browser_incognito_body">Pages opened in this tab are not kept in the history, and their cookies and site data go when the last incognito tab closes.</string>
+
+    <!-- Find and text size -->
+    <string name="ime_browser_find_hint">Find in page</string>
+    <string name="ime_browser_find_count">%1$d of %2$d</string>
+    <string name="ime_browser_find_none">None</string>
+    <string name="ime_browser_find_previous">Previous match</string>
+    <string name="ime_browser_find_next">Next match</string>
+    <string name="ime_browser_close">Close</string>
+    <string name="ime_browser_smaller_text">Smaller text</string>
+    <string name="ime_browser_larger_text">Larger text</string>
+    <string name="ime_browser_zoom_value">%d%%</string>
+
+    <!-- Selected text -->
+    <string name="ime_browser_copy">Copy</string>
+    <string name="ime_browser_insert">Insert</string>
+
+    <!-- A link held down -->
+    <string name="ime_browser_link_new_tab">Open in new tab</string>
+    <string name="ime_browser_link_incognito">Open in incognito tab</string>
+    <string name="ime_browser_link_copy">Copy link</string>
+    <string name="ime_browser_link_insert">Insert link</string>
+
+    <!-- Questions -->
+    <string name="ime_browser_cancel">Cancel</string>
+    <string name="ime_browser_ok">OK</string>
+    <string name="ime_browser_leave_title">Leave the keyboard?</string>
+    <string name="ime_browser_leave_body_app">This page wants to open %1$s.</string>
+    <string name="ime_browser_leave_body">This page wants to open another app.</string>
+    <string name="ime_browser_leave_yes">Open</string>
+    <string name="ime_browser_download_title">Download in your browser?</string>
+    <string name="ime_browser_download_body">Files are downloaded by the phone\'s browser, not here. A site you signed in to in this panel may ask you to sign in again there.</string>
+    <string name="ime_browser_says">%1$s says</string>
+    <string name="ime_browser_asks">%1$s asks</string>
+    <string name="ime_browser_page">This page</string>
+    <string name="ime_browser_pick_one">Pick one</string>
+    <string name="ime_browser_pick_several">Pick any</string>
+    <string name="ime_browser_date_title">Date</string>
+    <string name="ime_browser_date_hint">2026-12-31</string>
+    <string name="ime_browser_time_title">Time</string>
+    <string name="ime_browser_time_hint">18:30</string>
+    <string name="ime_browser_date_time_title">Date and time</string>
+    <string name="ime_browser_date_time_hint">2026-12-31T18:30</string>
+    <string name="ime_browser_month_title">Month</string>
+    <string name="ime_browser_month_hint">2026-12</string>
+    <string name="ime_browser_week_title">Week</string>
+    <string name="ime_browser_week_hint">2026-W53</string>
+    <string name="ime_browser_color_title">Colour</string>
+    <string name="ime_browser_color_hint">#336699</string>
+    <string name="ime_browser_clear_title">Clear browsing data?</string>
+    <string name="ime_browser_clear_body">This clears the history, cookies, site data and cached files, and closes all tabs. You will be signed out of sites. Bookmarks are kept.</string>
+    <string name="ime_browser_clear_yes">Clear</string>
+    <string name="ime_browser_close_all_title">Close all tabs?</string>
+    <string name="ime_browser_close_all_yes">Close all</string>
+
+    <!-- No page -->
+    <string name="ime_browser_retry">Try again</string>
+    <string name="ime_browser_go_back">Go back</string>
+    <string name="ime_browser_fail_offline_title">No connection</string>
+    <string name="ime_browser_fail_offline_body">The phone is not connected to the internet.</string>
+    <string name="ime_browser_fail_permission_title">No internet access</string>
+    <string name="ime_browser_fail_permission_body">The phone does not let WM Keyboard use the network.</string>
+    <string name="ime_browser_fail_not_found_title">Site not found</string>
+    <string name="ime_browser_fail_not_found_body">There is no site at %1$s. Check the address.</string>
+    <string name="ime_browser_fail_no_answer_title">No answer</string>
+    <string name="ime_browser_fail_no_answer_body">%1$s did not answer.</string>
+    <string name="ime_browser_fail_certificate_title">This site is not secure</string>
+    <string name="ime_browser_fail_certificate_body">The certificate of %1$s is not valid, so it cannot be told who runs the page. It was not opened.</string>
+    <string name="ime_browser_fail_unsafe_title">Dangerous site</string>
+    <string name="ime_browser_fail_unsafe_body">Google Safe Browsing lists %1$s as dangerous. It was not opened.</string>
+    <string name="ime_browser_fail_crashed_title">The page closed</string>
+    <string name="ime_browser_fail_crashed_body">The page stopped working, or the phone needed its memory.</string>
+    <string name="ime_browser_fail_other_title">The page did not open</string>
+    <string name="ime_browser_block_webview_title">No WebView on this phone</string>
+    <string name="ime_browser_block_webview_body">The browser shows pages with Android System WebView, which is missing or switched off here. Install or enable it, then open the browser again.</string>
+    <string name="ime_browser_block_password_title">Password field</string>
+    <string name="ime_browser_block_password_body">The browser stays closed while you type a password in an app.</string>
+    <string name="ime_browser_block_data_title">Metered connection</string>
+
+    <!-- Notices -->
+    <string name="ime_browser_notice_link_copied">Address copied</string>
+    <string name="ime_browser_notice_text_copied">Copied</string>
+    <string name="ime_browser_notice_bookmarked">Bookmarked</string>
+    <string name="ime_browser_notice_bookmark_removed">Bookmark removed</string>
+    <string name="ime_browser_notice_tab_limit">Too many tabs. Close one first.</string>
+    <string name="ime_browser_notice_no_app">No app can open this</string>
+    <string name="ime_browser_notice_link_refused">This kind of address is not opened here</string>
+    <string name="ime_browser_notice_permission">The page asked for the camera or microphone. Refused.</string>
+    <string name="ime_browser_notice_location">The page asked for your location. Refused.</string>
+    <string name="ime_browser_notice_no_uploads">Files cannot be uploaded from here</string>
+    <string name="ime_browser_notice_no_file_link">This file can only be saved in your browser</string>
+    <string name="ime_browser_notice_login_refused">This site asks for a sign-in the panel cannot show</string>
+    <string name="ime_browser_notice_no_incognito">Incognito tabs need a newer Android System WebView</string>
+    <string name="ime_browser_notice_frame_text">This text cannot be read from the page</string>
+    <string name="ime_browser_notice_cleared">Browsing data cleared</string>
+    <string name="ime_browser_notice_bad_value">The page did not take that</string>
+</resources>

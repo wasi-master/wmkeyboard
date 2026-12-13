@@ -1,6 +1,6 @@
 ---
 title: "Tools"
-description: "The master tool list: how to enable, disable, recolour, and open each of the 86 tools' own settings, plus what each tool's in-panel manager does."
+description: "The master tool list: how to enable, disable, recolour, and open each of the 116 tools' own settings, plus what each tool's in-panel manager does."
 sidebar:
   order: 15
 ---
@@ -58,7 +58,7 @@ Tools are grouped by what they do, in this order. Each group starts folded shut,
 |---|---|
 | Panels | Emoji, Clipboard, Snippets, Notes, To-do list, Text editing, Trackpad, Numpad, Handwriting, Voice typing, Camera, Gallery, Dictionary, Vocabulary, Learn from text, Find & replace, Grammar check, App launcher, Media controls, KDE Connect, Smart home, Send files, Files, Music ID, WM Chroma, Remote |
 | Scanners | Text scan (OCR), QR & barcode scanner, Document scanner |
-| Online tools | Translate, GIFs, Stickers, Web search, Image search, Wikipedia, Currency converter, Internet speed test, AI writing tools, AI reply |
+| Online tools | Translate, GIFs, Stickers, Web search, Image search, Browser, Wikipedia, Currency converter, Internet speed test, AI writing tools, AI reply |
 | Create and convert | Special symbols, Calculator, Unit converter, QR code generator, Password generator, Text repeat, Read back, Typing speed test |
 | Keyboard modes | Keyboard modes, One-handed mode, Split keyboard, Floating keyboard, Keep on screen, Resize |
 | Cursor | The twelve one-tap cursor moves, Selection mode, plus Hide keyboard |
@@ -116,6 +116,7 @@ A handful of tools carry something bigger than a row of toggles: a model downloa
 | Send files | The Send instance (a list of public ones and your own), the default expiry, download count and password of a new link, what happens to the link once it is ready, the chip that offers to receive a pasted or copied link, opening a received file, Nearby and the direct link between two phones, the share sheet entry, and the history | See [Send files](/tools/send/). |
 | Files | **Two lists side by side**, **Show files as a grid**, **Tap a file to preview it**, **Thumbnails**, **Folders first** and **Show hidden files**; the first two and the last are also buttons in the panel | See [File manager](/tools/files/). |
 | Typing speed test | The default test's mode and length, its Punctuation and Numbers switches, a Typing aids group (Glide typing, Suggestions), a Records group (tests completed, recent average, best score per test length and language, and a "Clear records" row once there's something to clear), then an Achievements group | See [Utility tools](/tools/utilities/). |
+| Browser | Open at full height, Page text size, Open web search results here, Search engine, Keep history, and the two clear buttons | See [Browser](/tools/browser/). |
 | Internet speed test | The run (seconds per direction, connections at once, Measure upload, Unit), the Result card (Style, Size, Layout, how a sticker-sized card is sent, Save sent cards to the gallery, Show my IP address), then the Servers list | See [Internet speed test](/tools/speed-test/). |
 | Plugins | A "Manage plugins" row | **This one opens a separate screen.** <SettingsPath path="Tools / Plugins" /> is an entry point into [Plugins overview](/plugins/overview/), not an inline manager. |
 | Stickers | A "Sticker packs" row alongside the tool's own settings, and a **Suggest while typing** group: **Offer your stickers as you type** (on by default), **Where they show** (Tray, On the strip or One chip, default **Tray**; the tray's place is set under Rows & bars) and **After you send one** (Remove the typed text or Keep the typed text, default **Remove**) and **Hold to see them bigger** (on by default: hold a sticker in the tray to see it large, slide to see the others). The same group has **Wait before they appear** (Automatic, or 100 ms to 5 seconds of not typing, default **Automatic**) and **Keep the tray's height** (off by default: the tray's space stays while it's empty, so only the tray changes when stickers come up) | **Also a separate screen.** See [Stickers](/emoji/stickers/) and [Stickers as you type](/emoji/stickers/#stickers-as-you-type). Under Sticker packs, **Create stickers** has its own **Engines** list (On this phone, and online image services, Pollinations and AI Horde starting off) and an engine chooser above the prompt; see [Engines](/emoji/sticker-generator/#engines). |
@@ -152,6 +153,7 @@ Every tool is documented somewhere outside this reference page, so use this tabl
 | [Scanner](/tools/scanner/) | Text scan (OCR), QR & barcode scanner, Document scanner |
 | [Translate](/tools/translate/) | Translate |
 | [Search & Wikipedia](/tools/search/) | Web search, Image search, Wikipedia, Dictionary |
+| [Browser](/tools/browser/) | Browser |
 | [Vocabulary](/tools/vocabulary/) | Vocabulary |
 | [Notes](/tools/notes/) | Notes |
 | [To-do list](/tools/todo/) | To-do list |
@@ -190,7 +192,7 @@ Every tool is documented somewhere outside this reference page, so use this tabl
 
 ## Details & edge cases
 
-- **Setup decides what starts enabled, not the shipped default.** The shipped default is all 87 tools on, but you only ever see it after a settings reset. The [setup wizard](/start/setup/) overwrites it the moment you answer its "how much keyboard do you want" question: 8 tools for "keep it simple", 22 for the middle answer, 43 for "show me everything", or all 87 if you tap **Everything** on its Tools page. Answering "extra strict" on privacy adds Incognito. A set that loses tools this build or device can't run (grammar, handwriting, the scanners) gets Wikipedia and Power saving in their place, so the exact count moves a little. The wizard only writes over an untouched default, so a reinstall with your settings intact keeps your selection.
+- **Setup decides what starts enabled, not the shipped default.** The shipped default is all 116 tools on, but you only ever see it after a settings reset. The [setup wizard](/start/setup/) overwrites it the moment you answer its "how much keyboard do you want" question: 8 tools for "keep it simple", 22 for the middle answer, 43 for "show me everything", or all 116 if you tap **Everything** on its Tools page. Answering "extra strict" on privacy adds Incognito. A set that loses tools this build or device can't run (grammar, handwriting, the scanners) gets Wikipedia and Power saving in their place, so the exact count moves a little. The wizard only writes over an untouched default, so a reinstall with your settings intact keeps your selection.
 - **Disabling a tool is one switch, not three.** The tool disappears from the toolbar, the toolbox, and its hardware leader-key letter at the same moment. The one piece you can drop on its own is the toolbox: **Show in toolbox** on the tool's own screen takes it out of the grid and leaves it working everywhere else.
 - **Folders and the toolbox search live on the keyboard.** Neither has a switch here. You make a folder by dropping one tool on the middle of another in the toolbox, and the magnifier at the top of the toolbox searches it by name. See [Folders](/tools/overview/#folders) and [Searching the toolbox](/tools/overview/#searching-the-toolbox). Folders are part of a settings backup.
 - **A tool hidden from the toolbox can still be pinned.** If it is already on the toolbar it stays there. Drag it off the bar and it unpins without landing in the grid, since the grid no longer takes it; turn **Show in toolbox** back on to see it there again.

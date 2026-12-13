@@ -2519,6 +2519,7 @@ object SmartSuggest {
         ToolbarTool.WM_CHROMA to listOf("wm chroma", "wmchroma", "colour picker", "color picker", "palette"),
         // Not "remote" alone: "remote work" is everyday prose.
         ToolbarTool.REMOTE to listOf("tv remote", "tvremote", "remote control"),
+        ToolbarTool.BROWSER to listOf("browser", "webbrowser", "浏览器", "瀏覽器", "ブラウザ", "브라우저"),
         ToolbarTool.TODO to listOf("todo", "todos", "tasks", "待办", "待辦", "待办事项", "待辦事項", "やること", "할일"),
         ToolbarTool.TRACKPAD to listOf("trackpad", "触控板", "觸控板", "トラックパッド", "트랙패드"),
         // Not "send" alone: it is the commonest verb in a chat. The compound forms are meant.

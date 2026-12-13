@@ -203,6 +203,13 @@ data class DataSaverSettings(
     val speedTest: MeteredPolicy = MeteredPolicy.ASK,
 
     /**
+     * Pages in the Browser tool (#1783): a few megabytes each, and far more
+     * with a video in one. Asks by default, once for as long as the grant
+     * lasts and not for each page.
+     */
+    val browser: MeteredPolicy = MeteredPolicy.ASK,
+
+    /**
      * With no connection, or with the server not answering, dictation, the AI
      * actions and the Translate tool use the on-device model instead of the
      * server they are set to (#452), where one is downloaded. Not a data-saving
@@ -231,7 +238,7 @@ data class DataSaverSettings(
             linkPreviews, dictionaryLookup, photoBackgrounds, weatherChip,
             currencyRates, addonRefresh, mediaSearch, webSearch, animatedEmoji,
             downloads, cloudAi, cloudVoice, fileSend, cloudGrammar, cloudMusic,
-            vocabAudio, speedTest,
+            vocabAudio, speedTest, browser,
         ).any { it != MeteredPolicy.ALLOW }
 }
 
@@ -273,6 +280,9 @@ enum class MeteredFeature {
     CLOUD_MUSIC,
     /** A run of the speed test: tens to hundreds of megabytes, on purpose. */
     SPEED_TEST,
+
+    /** Pages in the Browser tool (#1783). */
+    BROWSER,
 }
 
 /** What may happen to one [MeteredFeature] right now. */
@@ -316,6 +326,7 @@ data class DataSaverStatus(
         MeteredFeature.CLOUD_GRAMMAR -> settings.cloudGrammar
         MeteredFeature.CLOUD_MUSIC -> settings.cloudMusic
         MeteredFeature.SPEED_TEST -> settings.speedTest
+        MeteredFeature.BROWSER -> settings.browser
     }
 
     fun decide(feature: MeteredFeature): MeteredDecision = when {

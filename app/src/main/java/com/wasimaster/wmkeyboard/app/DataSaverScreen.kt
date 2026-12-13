@@ -232,6 +232,14 @@ internal fun DataSaverSettingsScreen(
                     SettingsDefaults.dataSaver.fileSend,
                 ) { scope.launch { repository.setDataSaverFileSend(it) } }
             }
+            item {
+                policyRow(
+                    R.string.datasaver_browser_title,
+                    R.string.datasaver_browser_subtitle,
+                    settings.watch { it.dataSaver.browser },
+                    SettingsDefaults.dataSaver.browser,
+                ) { scope.launch { repository.setDataSaverBrowser(it) } }
+            }
         }
     }
 

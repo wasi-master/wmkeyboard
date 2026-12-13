@@ -89,6 +89,7 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Language
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.LocationOn
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Mic
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.MusicNote
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.OpenInBrowser
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Palette
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.ToggleOn
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Tv
@@ -234,6 +235,7 @@ object IconDefaults {
         ToolbarTool.WM_PASS -> Icons.Outlined.Key
         ToolbarTool.WM_CHROMA -> Icons.Outlined.Palette
         ToolbarTool.REMOTE -> Icons.Outlined.Tv
+        ToolbarTool.BROWSER -> Icons.Outlined.OpenInBrowser
         ToolbarTool.PASSWORD_MANAGER -> Icons.Outlined.VpnKey
         ToolbarTool.SUGGESTION_BAR -> Icons.Outlined.Subtitles
         ToolbarTool.LOCATION -> Icons.Outlined.LocationOn

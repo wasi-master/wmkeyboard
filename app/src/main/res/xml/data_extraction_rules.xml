@@ -71,6 +71,9 @@
            phone never made.
         -->
         <exclude domain="file" path="netlog" />
+        <!-- The Browser tool's history and open tabs, and what the WebView keeps of sites: cookies, logins, site data. -->
+        <exclude domain="file" path="browser" />
+        <exclude domain="root" path="app_webview" />
         <!-- The learned shapes' previous generation, a damaged copy and a cut-short
              write (#1130): recovery files for this phone, which would double the
              shapes' share of the backup quota. The live file is still backed up. -->
@@ -117,6 +120,9 @@
            phone never made.
         -->
         <exclude domain="file" path="netlog" />
+        <!-- The Browser tool's history and open tabs, and what the WebView keeps of sites: cookies, logins, site data. -->
+        <exclude domain="file" path="browser" />
+        <exclude domain="root" path="app_webview" />
         <!-- The learned shapes' previous generation, a damaged copy and a cut-short
              write (#1130): recovery files for this phone, which would double the
              shapes' share of the backup quota. The live file is still backed up. -->

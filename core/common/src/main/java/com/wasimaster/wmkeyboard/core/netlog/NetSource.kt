@@ -204,6 +204,14 @@ enum class NetSource(
     REMOTE("remote", ToolbarTool.REMOTE),
 
     /**
+     * A page opened in the Browser tool (#1783): the page's own address, once
+     * each time it is loaded. What the page then fetches for itself goes
+     * through Android's WebView and is not seen here, and a page in an
+     * incognito tab is not written down at all.
+     */
+    BROWSER("browser", ToolbarTool.BROWSER),
+
+    /**
      * The user's own Immich server, from the gallery (#1205): its timeline and
      * albums, their thumbnails, an original fetched to send, an upload.
      */

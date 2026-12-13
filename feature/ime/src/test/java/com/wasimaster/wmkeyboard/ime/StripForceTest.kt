@@ -182,6 +182,7 @@ class StripForceTest {
             CaptureTarget.SEND_PASSWORD, CaptureTarget.SEND_LINK, CaptureTarget.SEND_INSTANCE,
             CaptureTarget.WMPASS_TEXT, CaptureTarget.KDE_HOST, CaptureTarget.CALC,
             CaptureTarget.CALC_SHEET, CaptureTarget.CONVERTER, CaptureTarget.TYPING_TEST,
+            CaptureTarget.BROWSER_PLAIN, CaptureTarget.BROWSER_PROMPT,
         )
         for (target in never) {
             assertFalse(target.name, target.wordsOnRequest)

@@ -291,6 +291,7 @@ internal fun panelForTool(tool: ToolbarTool): PanelMode? = when (tool) {
     ToolbarTool.WM_PASS -> PanelMode.WM_PASS
     ToolbarTool.WM_CHROMA -> PanelMode.WM_CHROMA
     ToolbarTool.REMOTE -> PanelMode.REMOTE
+    ToolbarTool.BROWSER -> PanelMode.BROWSER
     ToolbarTool.LOCATION -> PanelMode.LOCATION
     ToolbarTool.CLOCK -> PanelMode.CLOCK
     ToolbarTool.HOME_ASSISTANT -> PanelMode.HOME_ASSISTANT

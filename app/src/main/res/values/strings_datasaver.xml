@@ -90,4 +90,6 @@
     <string name="datasaver_blocked_open_action">Open Data saver</string>
     <string name="datasaver_speed_test_title">Speed test</string>
     <string name="datasaver_speed_test_subtitle">A run of the internet speed test moves tens to hundreds of megabytes on purpose. The panel says how much before it starts.</string>
+    <string name="datasaver_browser_title">Browser</string>
+    <string name="datasaver_browser_subtitle">Pages opened in the Browser tool, with their pictures and video</string>
 </resources>

@@ -171,6 +171,11 @@ enum class Extension(
     REMOTE(
         tools = setOf(ToolbarTool.REMOTE),
     ),
+
+    /** Web pages in the keyboard, on Android's WebView (#1783). */
+    BROWSER(
+        tools = setOf(ToolbarTool.BROWSER),
+    ),
     ;
 
     companion object {

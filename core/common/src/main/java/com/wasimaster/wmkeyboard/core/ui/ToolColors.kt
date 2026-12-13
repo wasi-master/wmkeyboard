@@ -58,6 +58,8 @@ fun toolAccentColor(tool: ToolbarTool): Color = when (tool) {
     // Online / search — blues/cyans
     ToolbarTool.WEB_SEARCH -> Color(0xFF42A5F5)
     ToolbarTool.IMAGE_SEARCH -> Color(0xFF26C6DA)
+    // A compass-rose teal, apart from the searches' blues.
+    ToolbarTool.BROWSER -> Color(0xFF00897B)
     ToolbarTool.WIKIPEDIA -> Color(0xFF78909C)
     ToolbarTool.AI -> Color(0xFFAB47BC)
 

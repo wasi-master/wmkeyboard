@@ -33,6 +33,18 @@ internal object BrowserSearch {
     }
 
     /**
+     * Opens [url] in the phone's browser, the default one first: a link whose
+     * site has an app would go there instead, and this was asked for the page.
+     * False when nothing could take it.
+     */
+    fun openPage(context: Context, url: String): Boolean {
+        val view = Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        val browser = defaultBrowser(context)
+        if (browser != null && runCatching { context.startActivity(Intent(view).setPackage(browser)) }.isSuccess) return true
+        return runCatching { context.startActivity(view) }.isSuccess
+    }
+
+    /**
      * The package that opens web links by default, or null when the user
      * never picked one (the system's chooser, package `android`, answers then).
      */

@@ -251,6 +251,10 @@ enum class ToolbarTool {
     // is up, in the field or tool in use (#413). A second press goes back to
     // what the settings say. Nothing is stored.
     SUGGESTION_BAR,
+    // Web pages in the keyboard (#1783), on Android's WebView: an address bar,
+    // tabs, bookmarks and history, with the keys typing into the page. Web
+    // search lists results; this opens them.
+    BROWSER,
 }
 
 /** The tools that press one of Android's own buttons (#1521), each with its button. */
@@ -404,7 +408,7 @@ fun toolOpensScreen(tool: ToolbarTool): Boolean = when (tool) {
 val NetworkOnlyTools: Set<ToolbarTool> = setOf(
     ToolbarTool.WEATHER, ToolbarTool.WEB_SEARCH, ToolbarTool.IMAGE_SEARCH,
     ToolbarTool.HOME_ASSISTANT, ToolbarTool.KDE_CONNECT, ToolbarTool.SEND_FILES,
-    ToolbarTool.MUSIC_ID, ToolbarTool.SPEED_TEST,
+    ToolbarTool.MUSIC_ID, ToolbarTool.SPEED_TEST, ToolbarTool.BROWSER,
 )
 
 // Handwriting is in every build: where ML Kit's recogniser is not
@@ -525,7 +529,7 @@ val ToolTopUps: Set<ToolbarTool> = setOf(ToolbarTool.WIKIPEDIA, ToolbarTool.POWE
  * and the sensors.
  */
 private val RestOfToolOrder: List<ToolbarTool> = listOf(
-    ToolbarTool.WEB_SEARCH, ToolbarTool.IMAGE_SEARCH, ToolbarTool.AI_REPLY,
+    ToolbarTool.WEB_SEARCH, ToolbarTool.IMAGE_SEARCH, ToolbarTool.BROWSER, ToolbarTool.AI_REPLY,
     ToolbarTool.LEARN_FROM_TEXT, ToolbarTool.FIND_REPLACE, ToolbarTool.TYPING_TEST, ToolbarTool.SPEED_TEST, ToolbarTool.STATISTICS, ToolbarTool.RESOURCES, ToolbarTool.PLUGINS,
     ToolbarTool.CUSTOM_LAYOUT, ToolbarTool.LANGUAGE,
     ToolbarTool.FLOATING, ToolbarTool.PERSISTENT, ToolbarTool.RESIZE, ToolbarTool.INCOGNITO, ToolbarTool.PRIVACY_SHADE,

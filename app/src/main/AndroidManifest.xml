@@ -513,6 +513,19 @@
             android:value="ocr,barcode" />
 
         <!--
+             The Browser tool's pages (#1783) run on Android's WebView. No
+             usage statistics about this app go to Google from it, and it
+             checks addresses against Safe Browsing's list of dangerous
+             sites, which is its default, said here so that it stays so.
+        -->
+        <meta-data
+            android:name="android.webkit.WebView.MetricsOptOut"
+            android:value="true" />
+        <meta-data
+            android:name="android.webkit.WebView.EnableSafeBrowsing"
+            android:value="true" />
+
+        <!--
              Lets the documentation site ask Chrome whether this app is
              installed (navigator.getInstalledRelatedApps), so its settings
              chips only become wmkeyboard:// links on a phone that can open
@@ -2183,6 +2196,19 @@
             android:icon="@mipmap/ic_tool_app_remote"
             android:label="@string/ime_tool_remote"
             android:roundIcon="@mipmap/ic_tool_app_remote"
+            android:targetActivity="com.wasimaster.wmkeyboard.app.ToolShortcutActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.wasimaster.wmkeyboard.tool.BROWSER"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_tool_app_browser"
+            android:label="@string/ime_tool_browser"
+            android:roundIcon="@mipmap/ic_tool_app_browser"
             android:targetActivity="com.wasimaster.wmkeyboard.app.ToolShortcutActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

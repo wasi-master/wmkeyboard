@@ -903,6 +903,13 @@ enum class PanelMode {
     REMOTE,
 
     /**
+     * The Browser tool (#1783): web pages on Android's WebView. Its state is
+     * `ime.browser.BrowserController`'s; its address bar, and the fields
+     * inside its pages, take the keys through the `BROWSER_*` capture targets.
+     */
+    BROWSER,
+
+    /**
      * The Home Assistant tool: the house's entities as tiles, live from the
      * server, and a typed Assist bar. Its state is the controller's, see
      * `ime.homeassistant.HaUi`; its search, Assist and code boxes take the keys
@@ -1154,6 +1161,8 @@ fun panelFocusRegions(panel: PanelMode): List<FocusRegion> = when (panel) {
     PanelMode.WM_CHROMA -> emptyList()
     // The pad's keys are touch targets with no [PanelFocusTarget] yet.
     PanelMode.REMOTE -> emptyList()
+    // The page is touched; typing reaches the address bar and the page's fields.
+    PanelMode.BROWSER -> emptyList()
     // The room tabs, the tiles, then the open tile's controls.
     PanelMode.HOME_ASSISTANT -> listOf(FocusRegion.CHIPS, FocusRegion.RESULTS, FocusRegion.ACTIONS)
     // The album and filter chips, the grid, then the send bar.
@@ -5519,6 +5528,17 @@ data class KeyboardUiState(
     val wmPassTypingActive: Boolean
         get() = panel == PanelMode.WM_PASS && wmPassText != null
 
+    /** Whether the Browser tool's address bar, or a field of its page, has the keys: in the keyboard or in a box. */
+    val browserTypingActive: Boolean
+        get() = toolText.browser != null && toolUp(PanelMode.BROWSER)
+
+    /**
+     * No page is shown over an app's password field (#1783). On the tool's
+     * own screen the password box is the page's, and the app's is not there.
+     */
+    val browserShut: Boolean
+        get() = secureField && !(applet.onScreen && appletPanel == PanelMode.BROWSER)
+
     /**
      * Whether keystrokes belong to the clipboard panel's clip editor. Panel
      * *and* an open edit, like [learnEditActive], so an edit left behind by a
@@ -5636,6 +5656,7 @@ data class KeyboardUiState(
             }
         sendTypingActive -> (sendText?.field ?: com.wasimaster.wmkeyboard.ime.send.SendTextField.LINK).captureTarget
         wmPassTypingActive -> (wmPassText?.field ?: com.wasimaster.wmkeyboard.ime.wmpass.WmPassTextField.SEARCH).captureTarget
+        browserTypingActive -> (toolText.browser?.field ?: com.wasimaster.wmkeyboard.ime.browser.BrowserTextField.ADDRESS).captureTarget
         calcTypingActive -> if (toolText.calcSheet != null) CaptureTarget.CALC_SHEET else CaptureTarget.CALC
         converterTypingActive -> CaptureTarget.CONVERTER
         wordSpellActive -> CaptureTarget.WORD_SPELL
@@ -5683,6 +5704,8 @@ data class KeyboardUiState(
         CaptureTarget.CLIP_BASE -> "CLIP_BASE:${clipCombine?.focused}"
         // Each line of the equation page is a field of its own, and so is a formula's name.
         CaptureTarget.CALC_SHEET -> "CALC_SHEET:${toolText.calcSheet?.fieldId}"
+        // Every box of a page is a field of its own.
+        CaptureTarget.BROWSER_PAGE, CaptureTarget.BROWSER_PLAIN -> "${target.name}:${toolText.browser?.id}"
         else -> target.name
     }
 
@@ -5752,6 +5775,9 @@ data class KeyboardUiState(
         -> calendarText?.text.orEmpty()
         CaptureTarget.SEND_PASSWORD, CaptureTarget.SEND_LINK, CaptureTarget.SEND_INSTANCE -> sendText?.text.orEmpty()
         CaptureTarget.WMPASS_SEARCH, CaptureTarget.WMPASS_TEXT -> wmPassText?.text.orEmpty()
+        CaptureTarget.BROWSER_URL, CaptureTarget.BROWSER_FIND, CaptureTarget.BROWSER_PAGE,
+        CaptureTarget.BROWSER_PLAIN, CaptureTarget.BROWSER_PROMPT,
+        -> toolText.browser?.text.orEmpty()
         CaptureTarget.TOOLBOX_SEARCH -> toolboxView.query
         CaptureTarget.TOOLBOX_FOLDER_NAME -> toolboxView.nameDraft.orEmpty()
         CaptureTarget.LAUNCHER_FOLDER_NAME -> launcherView.nameDraft.orEmpty()
@@ -6109,6 +6135,16 @@ val com.wasimaster.wmkeyboard.ime.send.SendTextField.captureTarget: CaptureTarge
 val com.wasimaster.wmkeyboard.ime.wmpass.WmPassTextField.captureTarget: CaptureTarget
     get() = if (this == com.wasimaster.wmkeyboard.ime.wmpass.WmPassTextField.SEARCH) CaptureTarget.WMPASS_SEARCH else CaptureTarget.WMPASS_TEXT
 
+/** Which keyboard-owned buffer a box of the Browser tool is (#1783). */
+val com.wasimaster.wmkeyboard.ime.browser.BrowserTextField.captureTarget: CaptureTarget
+    get() = when (this) {
+        com.wasimaster.wmkeyboard.ime.browser.BrowserTextField.ADDRESS -> CaptureTarget.BROWSER_URL
+        com.wasimaster.wmkeyboard.ime.browser.BrowserTextField.FIND -> CaptureTarget.BROWSER_FIND
+        com.wasimaster.wmkeyboard.ime.browser.BrowserTextField.PAGE -> CaptureTarget.BROWSER_PAGE
+        com.wasimaster.wmkeyboard.ime.browser.BrowserTextField.PLAIN -> CaptureTarget.BROWSER_PLAIN
+        com.wasimaster.wmkeyboard.ime.browser.BrowserTextField.PROMPT -> CaptureTarget.BROWSER_PROMPT
+    }
+
 /** A task on the suggestion strip: its words, and which task the chip's buttons act on. */
 data class TodoDueChip(val id: Long, val text: String)
 
@@ -6181,4 +6217,10 @@ data class ToolTextEntries(
     val clipWrite: String? = null,
     /** The calculator's equation page while it is open (#1574): its lines, and which one the keys are on. */
     val calcSheet: com.wasimaster.wmkeyboard.ime.calc.CalcSheetEntry? = null,
+    /**
+     * The Browser tool's box while it has the keys (#1783): the address bar,
+     * find in page, an answer, or the keyboard's copy of a field of the page.
+     * The rest of the tool's state is the controller's.
+     */
+    val browser: com.wasimaster.wmkeyboard.ime.browser.BrowserTextEntry? = null,
 )

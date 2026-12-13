@@ -2947,6 +2947,14 @@ internal object SettingsRowIcons {
         put(R.string.tooldetail_translate_manual_title) { Icons.Outlined.Translate }
         put(R.string.tooldetail_translate_live_delay_title) { Icons.Outlined.Timer }
         put(R.string.files_tool_two_panes_title) { Icons.Outlined.VerticalSplit }
+        put(R.string.tooldetail_browser_tall_title) { Icons.Outlined.Height }
+        put(R.string.tooldetail_browser_text_size_title) { Icons.Outlined.FormatSize }
+        put(R.string.tooldetail_browser_results_title) { Icons.Outlined.OpenInBrowser }
+        put(R.string.tooldetail_browser_engine_title) { Icons.Outlined.TravelExplore }
+        put(R.string.tooldetail_browser_keep_history_title) { Icons.Outlined.History }
+        put(R.string.tooldetail_browser_clear_history_title) { Icons.Outlined.DeleteSweep }
+        put(R.string.tooldetail_browser_clear_data_title) { Icons.Outlined.DeleteSweep }
+        put(R.string.datasaver_browser_title) { Icons.Outlined.OpenInBrowser }
         put(R.string.files_tool_grid_title) { Icons.Outlined.GridView }
         put(R.string.files_tool_tap_previews_title) { Icons.Outlined.Preview }
         put(R.string.files_tool_thumbnails_title) { Icons.Outlined.PhotoLibrary }

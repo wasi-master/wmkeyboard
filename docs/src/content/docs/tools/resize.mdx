@@ -19,7 +19,7 @@ import Shot from '@components/Shot.astro';
 
 <SettingsPath path="Tools / Resize" />
 
-Resize is one of the 72 toolbar tools, filed under **Keyboard modes** on the Tools screen next to Modes, One-handed, Split and Floating. Its row is just a switch: everything it changes already has a slider on the <SettingsPath path="Layout & size" /> screen, and the tool is only the in-place way to drag them.
+Resize is one of the 116 toolbar tools, filed under **Keyboard modes** on the Tools screen next to Modes, One-handed, Split and Floating. Its row is just a switch: everything it changes already has a slider on the <SettingsPath path="Layout & size" /> screen, and the tool is only the in-place way to drag them.
 
 You don't need the tool switched on to use resize mode once: **Resize by dragging** at the top of <SettingsPath path="Layout & size / Size and position" /> opens the test field with the keyboard already in resize mode.
 
@@ -63,7 +63,7 @@ Only the values you actually moved get written, and the **Full-width toolbar** c
 - **It only works docked.** With the [floating keyboard](/typing/size-position/) on, the tool refuses and says "Dock the keyboard to resize it": floating has its own drag grip on the frame, and these handles are laid out against the docked shape.
 - **One-handed mode switches off when you enter.** So does any open panel, which closes through the normal path rather than just vanishing, so nothing is left behind it.
 - **It does nothing while the voice bar is up.** Finish or dismiss the dictation strip first.
-- **It works before you unlock.** Resize is one of the 45 tools available during [direct boot](/tools/overview/#which-tools-work-before-you-unlock-your-phone), since it only touches the keyboard's own geometry.
+- **It works before you unlock.** Resize is one of the 55 tools available during [direct boot](/tools/overview/#which-tools-work-before-you-unlock-your-phone), since it only touches the keyboard's own geometry.
 - **A theme with its own layout keeps what you drag.** A theme of yours with **Layout for this theme** switched on in the theme editor holds its own key height, number row height, side gaps and toolbar height, and in portrait those win over the Settings values. So in portrait, Done writes those sizes into the theme itself, the same numbers its **Layout** group in the editor shows, and the bottom padding and full-width toolbar still go to Settings. Before 0.6.8 they went to Settings, where the theme covered them, and the keyboard sprang back to the theme's sizes the moment you pressed Done. Landscape and unfolded have their own override, which beats the theme already.
 - **No hardware shortcut letter by default.** About two dozen tools have a default leader-key letter and Resize isn't one of them, but you can bind one under <SettingsPath path="Typing / Physical keyboard" />. See [Hardware keyboards](/typing/hardware-keyboard/).
 - **The pill toolbox draws no arrow on it.** Resize doesn't open a panel or an activity, so it reads as an action rather than a destination, alongside Undo and Flashlight.
@@ -72,4 +72,4 @@ Only the values you actually moved get written, and the **Full-width toolbar** c
 
 - [Size, position & one-handed use](/typing/size-position/): every sizing slider the tool drags, plus per-screen overrides, split and floating.
 - [The toolbar](/tools/overview/): pinning, the toolbox, and direct boot.
-- [Tools](/reference/settings/tools/): the master list of all 77 tools and what each row on the Tools screen does.
+- [Tools](/reference/settings/tools/): the master list of all 116 tools and what each row on the Tools screen does.

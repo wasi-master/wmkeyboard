@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The Browser tool (#1783): its row on the Tools list, its page, its extension, its network log source and its storage. -->
+    <string name="fonts_tool_browser_desc">Open web pages in the keyboard and type into them, with tabs, bookmarks and a history kept on this phone</string>
+    <string name="extension_browser_title">Browser</string>
+    <string name="extension_browser_desc">Web pages in the keyboard\'s panel or a floating box</string>
+    <string name="netlog_source_browser">Browser</string>
+    <string name="netlog_sent_browser">The address of the page you opened, or the words you searched for. Pictures, scripts and other parts a page loads by itself are the page\'s own traffic and have no rows here. Pages in incognito tabs are not listed.</string>
+
+    <string name="tooldetail_browser_pages_group">Pages</string>
+    <string name="tooldetail_browser_tall_title">Open at full height</string>
+    <string name="tooldetail_browser_tall_subtitle">The panel takes the whole screen instead of the keyboard\'s height</string>
+    <string name="tooldetail_browser_tall_info">A page is hard to read in the height of a keyboard, so the browser opens over the whole screen. The arrows in its bottom bar switch between the two, and the last choice is kept here.</string>
+    <string name="tooldetail_browser_text_size_title">Page text size</string>
+    <string name="tooldetail_browser_text_size_subtitle">How large pages write, next to their own size</string>
+    <string name="tooldetail_browser_text_size_info">Makes the text of every page larger or smaller and leaves pictures as they are. Text size in the browser\'s menu changes the same setting.</string>
+    <string name="tooldetail_browser_results_title">Open web search results here</string>
+    <string name="tooldetail_browser_results_subtitle">A result of the Web search tool opens in this browser, not in the phone\'s</string>
+    <string name="tooldetail_browser_results_info">Opening a result of the Web search tool normally leaves the app you are in for the phone\'s browser. With this on, the page opens in a new tab of the Browser tool and the app stays where it was.</string>
+    <string name="tooldetail_browser_engine_title">Search engine</string>
+    <string name="tooldetail_browser_engine_subtitle">Words typed in the address bar go to the first provider of Web search that has a page of its own, or to DuckDuckGo</string>
+
+    <string name="tooldetail_browser_privacy_group">History and site data</string>
+    <string name="tooldetail_browser_privacy_info">The history, the bookmarks, cookies and what sites store are kept on this phone, inside the app. Bookmarks are part of a settings backup; the rest never is. Cookies of other sites inside a page are always refused, and an incognito tab keeps nothing.</string>
+    <string name="tooldetail_browser_keep_history_title">Keep history</string>
+    <string name="tooldetail_browser_keep_history_subtitle">Remember the pages you open, to find them again from the address bar</string>
+    <string name="tooldetail_browser_keep_history_info">Pages opened in an incognito tab, or while the keyboard is in incognito, are never remembered. Turning this off stops new pages from being added and leaves the ones already there.</string>
+    <string name="tooldetail_browser_clear_history_title">Clear browser history</string>
+    <string name="tooldetail_browser_clear_history_subtitle">The list of pages you opened. Sites keep you signed in</string>
+    <string name="tooldetail_browser_clear_history_confirm">Remove every page from the browser\'s history? This cannot be undone.</string>
+    <string name="tooldetail_browser_clear_data_title">Clear browsing data</string>
+    <string name="tooldetail_browser_clear_data_subtitle">History, open tabs, cookies, site data and cached files</string>
+    <string name="tooldetail_browser_clear_data_confirm">Clear the history, cookies, site data and cached files, and close all tabs? You will be signed out of every site. Bookmarks are kept.</string>
+    <string name="tooldetail_browser_cleared_toast">Browsing data cleared</string>
+
+    <string name="storage_browser_title">Browser</string>
+    <string name="storage_browser_subtitle">Pages you opened, open tabs, and the cookies and data of sites</string>
+    <string name="storage_file_browser_history_label">Page history</string>
+    <string name="storage_file_browser_tabs_label">Open tabs</string>
+</resources>

@@ -4987,6 +4987,8 @@ data class KeyboardSettings(
     val builtInFileManager: Boolean = true,
     /** The Files tool's own settings (#1267): two lists, grid, tap, thumbnails, hidden files, folders first. */
     val filesTool: FilesToolSettings = FilesToolSettings(),
+    /** The Browser tool's own settings, and its bookmarks (#1783). */
+    val browser: BrowserSettings = BrowserSettings(),
     /** Which glyph each customisable icon draws (see [IconSettings]). */
     val icons: IconSettings = IconSettings(),
     val incognito: Boolean = false,
@@ -14808,6 +14810,7 @@ class SettingsRepository(private val context: Context) {
         private val DS_CLOUD_GRAMMAR = stringPreferencesKey("data_saver_cloud_grammar")
         private val DS_CLOUD_MUSIC = stringPreferencesKey("data_saver_cloud_music")
         private val DS_SPEED_TEST = stringPreferencesKey("data_saver_speed_test")
+        private val DS_BROWSER = stringPreferencesKey("data_saver_browser")
         private val OFFLINE_FALLBACK = booleanPreferencesKey("offline_fallback")
         private val BACKSPACE_SWIPE_DELETE = booleanPreferencesKey("backspace_swipe_delete")
         private val HARDWARE_KEYBOARD_INPUT = booleanPreferencesKey("hardware_keyboard_input")
@@ -15173,6 +15176,11 @@ class SettingsRepository(private val context: Context) {
         private val FILES_THUMBNAILS = booleanPreferencesKey("files_thumbnails")
         private val FILES_SHOW_HIDDEN = booleanPreferencesKey("files_show_hidden")
         private val FILES_FOLDERS_FIRST = booleanPreferencesKey("files_folders_first")
+        private val BROWSER_KEEP_HISTORY = booleanPreferencesKey("browser_keep_history")
+        private val BROWSER_TALL = booleanPreferencesKey("browser_tall")
+        private val BROWSER_TEXT_ZOOM = intPreferencesKey("browser_text_zoom")
+        private val BROWSER_OPEN_RESULTS = booleanPreferencesKey("browser_open_search_results")
+        private val BROWSER_BOOKMARKS = stringPreferencesKey("browser_bookmarks")
         private val TOOL_COLOR_OVERRIDES = stringPreferencesKey("tool_color_overrides")
         private val TOOL_ICON_GRADIENTS = booleanPreferencesKey("tool_icon_gradients")
         private val TOOL_COLOR_END_OVERRIDES = stringPreferencesKey("tool_color_end_overrides")
@@ -16566,6 +16574,7 @@ class SettingsRepository(private val context: Context) {
                 showHidden = p[FILES_SHOW_HIDDEN] ?: defaults.filesTool.showHidden,
                 foldersFirst = p[FILES_FOLDERS_FIRST] ?: defaults.filesTool.foldersFirst,
             ),
+            browser = readBrowser(p, defaults.browser),
             icons = readIcons(p, defaults),
             incognito = p[INCOGNITO] ?: defaults.incognito,
             // Empty stored string is a valid state (everything in the toolbox),
@@ -19161,6 +19170,14 @@ class SettingsRepository(private val context: Context) {
             completed = p[TT_COMPLETED] ?: defaults.typingTest.completed,
             achievements = p[TT_ACHIEVEMENTS] ?: defaults.typingTest.achievements,
         )
+
+    private fun readBrowser(p: Preferences, defaults: BrowserSettings) = BrowserSettings(
+        keepHistory = p[BROWSER_KEEP_HISTORY] ?: defaults.keepHistory,
+        tall = p[BROWSER_TALL] ?: defaults.tall,
+        textZoom = (p[BROWSER_TEXT_ZOOM] ?: defaults.textZoom).coerceIn(BrowserSettings.MIN_ZOOM, BrowserSettings.MAX_ZOOM),
+        openSearchResults = p[BROWSER_OPEN_RESULTS] ?: defaults.openSearchResults,
+        bookmarks = BrowserBookmarks.decode(p[BROWSER_BOOKMARKS]),
+    )
 
     private fun readSpeedTest(p: Preferences, defaults: KeyboardSettings): SpeedTestSettings {
         val d = defaults.speedTest
@@ -23785,6 +23802,7 @@ class SettingsRepository(private val context: Context) {
             cloudGrammar = p.policy(DS_CLOUD_GRAMMAR, d.cloudGrammar),
             cloudMusic = p.policy(DS_CLOUD_MUSIC, d.cloudMusic),
             speedTest = p.policy(DS_SPEED_TEST, d.speedTest),
+            browser = p.policy(DS_BROWSER, d.browser),
             offlineFallback = p[OFFLINE_FALLBACK] ?: d.offlineFallback,
         )
     }
@@ -28273,6 +28291,9 @@ class SettingsRepository(private val context: Context) {
     suspend fun setDataSaverSpeedTest(value: MeteredPolicy) =
         editPrefs { it[DS_SPEED_TEST] = value.name }
 
+    suspend fun setDataSaverBrowser(value: MeteredPolicy) =
+        editPrefs { it[DS_BROWSER] = value.name }
+
     suspend fun setDataSaverFileSend(value: MeteredPolicy) =
         editPrefs { it[DS_FILE_SEND] = value.name }
 
@@ -29800,6 +29821,21 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setFilesFoldersFirst(value: Boolean) =
         editPrefs { it[FILES_FOLDERS_FIRST] = value }
+
+    suspend fun setBrowserKeepHistory(value: Boolean) =
+        editPrefs { it[BROWSER_KEEP_HISTORY] = value }
+
+    suspend fun setBrowserTall(value: Boolean) =
+        editPrefs { it[BROWSER_TALL] = value }
+
+    suspend fun setBrowserTextZoom(value: Int) =
+        editPrefs { it[BROWSER_TEXT_ZOOM] = value.coerceIn(BrowserSettings.MIN_ZOOM, BrowserSettings.MAX_ZOOM) }
+
+    suspend fun setBrowserOpenSearchResults(value: Boolean) =
+        editPrefs { it[BROWSER_OPEN_RESULTS] = value }
+
+    suspend fun setBrowserBookmarks(value: List<BrowserBookmark>) =
+        editPrefs { it[BROWSER_BOOKMARKS] = BrowserBookmarks.encode(value) }
 
     suspend fun setToolIconGradients(value: Boolean) =
         editPrefs { it[TOOL_ICON_GRADIENTS] = value }

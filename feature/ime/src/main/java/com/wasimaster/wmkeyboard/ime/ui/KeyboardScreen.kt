@@ -10879,6 +10879,7 @@ internal fun toolLabelRes(tool: ToolbarTool): Int = when (tool) {
     ToolbarTool.WM_PASS -> R.string.ime_tool_wm_pass
     ToolbarTool.WM_CHROMA -> R.string.ime_tool_wm_chroma
     ToolbarTool.REMOTE -> R.string.ime_tool_remote
+    ToolbarTool.BROWSER -> R.string.ime_tool_browser
     ToolbarTool.PASSWORD_MANAGER -> R.string.ime_tool_password_manager
     ToolbarTool.SUGGESTION_BAR -> R.string.ime_tool_suggestion_bar
     ToolbarTool.LOCATION -> R.string.ime_tool_location
@@ -10998,6 +10999,7 @@ private fun toolActive(tool: ToolbarTool, state: KeyboardUiState): Boolean = whe
     ToolbarTool.WM_PASS -> state.panel == PanelMode.WM_PASS
     ToolbarTool.WM_CHROMA -> state.panel == PanelMode.WM_CHROMA
     ToolbarTool.REMOTE -> state.panel == PanelMode.REMOTE
+    ToolbarTool.BROWSER -> state.panel == PanelMode.BROWSER
     // Lit while the field is treated as a password field because of it.
     ToolbarTool.PASSWORD_MANAGER -> state.passwordManager.asked
     // Lit while the bar is up or down because of it, rather than the settings.
@@ -16953,6 +16955,7 @@ private val FullBleedPanels = setOf(
     PanelMode.GALLERY, PanelMode.HOME_ASSISTANT, PanelMode.MUSIC_ID,
     PanelMode.GALLERY, PanelMode.SEND_FILES, PanelMode.SHARE, PanelMode.FILES,
     PanelMode.SPEED_TEST, PanelMode.NOTES_VAULT, PanelMode.WM_CHROMA, PanelMode.REMOTE,
+    PanelMode.BROWSER,
 )
 
 /**
@@ -17232,6 +17235,7 @@ internal fun floatingToolFor(panel: PanelMode): ToolbarTool? = when (panel) {
     PanelMode.DICTIONARY -> ToolbarTool.DICTIONARY
     PanelMode.WIKIPEDIA -> ToolbarTool.WIKIPEDIA
     PanelMode.WEB_SEARCH -> ToolbarTool.WEB_SEARCH
+    PanelMode.BROWSER -> ToolbarTool.BROWSER
     else -> null
 }
 
@@ -18463,6 +18467,11 @@ private fun KeyboardBody(
                     state = state,
                     callbacks = toolHold.remote,
                     onClose = { onPanelChange(PanelMode.REMOTE) },
+                )
+                PanelMode.BROWSER -> com.wasimaster.wmkeyboard.ime.ui.browser.BrowserPanel(
+                    state = state,
+                    callbacks = toolHold.browser,
+                    onClose = { onPanelChange(PanelMode.BROWSER) },
                 )
                 PanelMode.HOME_ASSISTANT -> com.wasimaster.wmkeyboard.ime.ui.homeassistant.HaPanel(
                     state = state,
@@ -38755,6 +38764,8 @@ data class ToolHoldCallbacks(
     val chroma: com.wasimaster.wmkeyboard.ime.wmchroma.ChromaCallbacks = com.wasimaster.wmkeyboard.ime.wmchroma.ChromaCallbacks(),
     /** The Remote tool (#1576); its state is the controller's, like [chroma]. */
     val remote: com.wasimaster.wmkeyboard.ime.remote.RemoteCallbacks = com.wasimaster.wmkeyboard.ime.remote.RemoteCallbacks(),
+    /** The Browser tool (#1783); its state is the controller's, like [remote]. */
+    val browser: com.wasimaster.wmkeyboard.ime.browser.BrowserCallbacks = com.wasimaster.wmkeyboard.ime.browser.BrowserCallbacks(),
     /** The strip's AI continuation chip (#944); here for the same reason as [dictionaryBar]. */
     val aiSuggest: AiSuggestCallbacks = AiSuggestCallbacks(),
     val gallery: com.wasimaster.wmkeyboard.ime.gallery.GalleryCallbacks = com.wasimaster.wmkeyboard.ime.gallery.GalleryCallbacks(),

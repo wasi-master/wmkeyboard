@@ -34,6 +34,7 @@ serializationJson = "1.12.0"
 coroutines = "1.11.0"
 emoji2 = "1.7.0"
 autofill = "1.3.0"
+webkit = "1.15.0"
 navigationCompose = "2.10.2"
 # material3-adaptive, for the settings app's two-pane layout on a tablet.
 # Keep it on a line whose compose-ui does not exceed the BOM's, or Gradle
@@ -250,6 +251,8 @@ androidx-datastore-preferences = { group = "androidx.datastore", name = "datasto
 androidx-emoji2 = { group = "androidx.emoji2", name = "emoji2", version.ref = "emoji2" }
 # Inline autofill: UiVersions / InlineSuggestionUi for the presentation spec.
 androidx-autofill = { group = "androidx.autofill", name = "autofill", version.ref = "autofill" }
+# The Browser tool: a WebView profile of its own for incognito tabs, and the engine's feature checks.
+androidx-webkit = { group = "androidx.webkit", name = "webkit", version.ref = "webkit" }
 androidx-navigation-compose = { group = "androidx.navigation", name = "navigation-compose", version.ref = "navigationCompose" }
 androidx-compose-adaptive = { group = "androidx.compose.material3.adaptive", name = "adaptive", version.ref = "composeAdaptive" }
 androidx-compose-adaptive-layout = { group = "androidx.compose.material3.adaptive", name = "adaptive-layout", version.ref = "composeAdaptive" }

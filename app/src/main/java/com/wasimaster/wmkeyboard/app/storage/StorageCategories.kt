@@ -43,6 +43,7 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Inventory2
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Mic
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.MoreHoriz
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.NetworkCheck
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.OpenInBrowser
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Palette
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.PhotoCamera
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Psychology
@@ -107,9 +108,13 @@ import com.wasimaster.wmkeyboard.core.voice.whisper.WhisperStore
 import com.wasimaster.wmkeyboard.core.voice.whistle.WhistleModelDownloadManager
 import com.wasimaster.wmkeyboard.core.voice.whistle.WhistleModelStore
 import com.wasimaster.wmkeyboard.core.xlit.IndicXlitLatinDownloads
+import com.wasimaster.wmkeyboard.ime.browser.BrowserData
+import com.wasimaster.wmkeyboard.ime.browser.BrowserStore
 import com.wasimaster.wmkeyboard.ime.ui.mediaImageLoader
 import java.io.File
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
 
 /**
  * Everything the app keeps on disk, named in words a user recognises.
@@ -263,6 +268,9 @@ internal object StorageCategories {
     const val OTHER_CACHE = "other_cache"
     const val OTHER_DATA = "other_data"
     const val UPDATES = "updates"
+
+    /** Where Android's WebView keeps what sites left in the Browser tool: its own name, next to files/. */
+    private const val WEBVIEW_DIR = "app_webview"
 
     /**
      * The kept sticker sources, listed beside the packs in the sticker
@@ -1532,6 +1540,35 @@ internal object StorageCategories {
             // Through the log, not a raw delete: it holds the rows in memory
             // and would write them straight back.
             clearOf = { NetLog.clear() },
+        ),
+        StorageCategory(
+            id = "browser",
+            title = R.string.storage_browser_title,
+            subtitle = R.string.storage_browser_subtitle,
+            icon = Icons.Outlined.OpenInBrowser,
+            accent = Color(0xFF00897B),
+            group = StorageGroup.PERSONAL,
+            danger = Danger.PERSONAL,
+            manageRoute = "tool/BROWSER",
+            pathsOf = { listOf(File(it.files, BrowserStore.DIR), File(it.dataDir, WEBVIEW_DIR)) },
+            itemsOf = { env ->
+                (childrenOf(File(env.roots.files, BrowserStore.DIR)) + File(env.roots.dataDir, WEBVIEW_DIR))
+                    .filter(File::exists)
+                    .map { env.namedItem(it) }
+            },
+            // Through the browser, not a raw delete: an open page would write
+            // its site's data straight back, and the WebView holds its files open.
+            deleteOne = { env, item ->
+                val name = item.files.firstOrNull()?.name
+                withContext(Dispatchers.Main) {
+                    when (name) {
+                        WEBVIEW_DIR -> BrowserData.clear(env.context)
+                        BrowserStore.TABS_FILE -> BrowserStore.saveTabs(env.context, emptyList())
+                        else -> BrowserStore.clearHistory(env.context)
+                    }
+                }
+            },
+            clearOf = { env -> withContext(Dispatchers.Main) { BrowserData.clear(env.context) } },
         ),
         StorageCategory(
             id = "clipboard",

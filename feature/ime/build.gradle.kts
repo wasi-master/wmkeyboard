@@ -185,6 +185,7 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.savedstate)
     implementation(libs.androidx.autofill)
+    implementation(libs.androidx.webkit)
     implementation(libs.androidx.compose.ui.text.google.fonts)
     implementation(libs.androidx.camera.core)
     implementation(libs.androidx.camera.camera2)

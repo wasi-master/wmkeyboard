@@ -1,0 +1,92 @@
+---
+title: "Browser"
+description: "Open web pages inside the keyboard: an address bar that also searches, tabs, incognito tabs, bookmarks, history, find in page, and typing straight into a page's own boxes."
+sidebar:
+  order: 9.5
+---
+
+import SettingsPath from '@components/SettingsPath.astro';
+import KeyCap from '@components/KeyCap.astro';
+
+The **Browser** tool opens web pages in the keyboard's panel, so you can look something up without leaving the app you are writing in. The app's text box keeps its text and its place. Pages are drawn by Android System WebView, the browser engine that comes with the phone. The tool is new after 0.6.8.
+
+Browser is an [extension](/reference/settings/extensions/). On a new install, switch on **Browser** under <SettingsPath path="Extensions" />. It's in the toolbox from then on; drag it to the toolbar to pin it.
+
+## Opening a page
+
+Open the tool and the keys type into its address bar. Type an address (`example.com`, `192.168.1.1`, `localhost:3000`) or a few words to search for, then press <KeyCap>Enter</KeyCap>. While you type, the panel lists your bookmarks and the pages you visited that match.
+
+Words go to the search engine of your [Web search](/tools/search/) providers: the first one on that list with a results page of its own, or DuckDuckGo when none has one. <SettingsPath path="Tools / Browser / Search engine" /> opens the list.
+
+An address typed without `https://` opens over HTTPS. Only addresses on your own network, such as a router or a printer, open over plain HTTP. A page that came over HTTP has **Not secure** in front of its address.
+
+The bar along the bottom has back, forward, the tab list, the panel's height and the **More** menu:
+
+- **Bookmark this page**, **Bookmarks** and **History**.
+- **New tab** and **New incognito tab**.
+- **Find in page**, **Text size** and **Desktop site**.
+- **Insert address** types the page's address into the app. **Copy address** and **Share** are beside it.
+- **Open in browser** hands the page to the phone's own browser.
+- **Clear browsing data** and **Browser settings**.
+
+Android's Back button closes what is open inside the tool first, then goes back a page, and closes the tool when there is no page left to go back to.
+
+## Typing into a page
+
+Tap a search box or a form on the page and the keys come up under it, typing into the page. **Done** gives them back to the app. Suggestions and autocorrect work in a page's text boxes; in its password, number, email and address boxes nothing is suggested, learned or kept for Undo.
+
+Hold a finger on a page's text to select it. **Insert** puts the selection in the app's text box and **Copy** puts it on the clipboard. Hold a link to open it in a new tab or an incognito tab, or to copy or insert its address.
+
+A keyboard can't open the pop-up windows a page normally uses, so the tool draws its own: drop-down lists, date and time boxes, and the questions a page asks appear as cards in the panel. Three things can't be done here, and the panel says so when a page asks for them: uploading a file, a site that asks for a name and password in a browser window, and the camera, microphone or location, which are always refused.
+
+## Size, and other places to open it
+
+The panel opens at the full height of the screen. The arrow in the bottom bar takes it down to the keyboard's height and back, and the tool remembers the last choice. <SettingsPath path="Tools / Browser / Open at full height" /> is the same switch.
+
+The browser also works in a [floating box](/tools/overview/#tools-in-a-floating-box), and full screen on its own from its icon or **Open outside the keyboard** on its page. In the full-screen version there is no app to type into, so **Insert** copies to the clipboard instead.
+
+## Tabs
+
+You can have 20 tabs. Only a few pages are held in memory at a time, fewer on a phone with little memory or while [power saving](/typing/power-saving/) is on. The others are loaded again when you go back to them. Sound and video stop when the panel closes. Three minutes later the pages are let go as well, and sooner if the phone needs the memory. Your tabs are still there the next time you open the tool.
+
+An **incognito tab** leaves nothing behind. Its pages aren't in the history, it isn't reopened later, and its cookies are kept apart from the other tabs' and deleted when the last incognito tab closes. Incognito tabs need an Android System WebView from 2023 or later. While the keyboard is in [incognito](/privacy/incognito/), every new tab is an incognito one; with an older WebView it is an ordinary tab that isn't saved.
+
+## Web search results
+
+**Open web search results here**, under <SettingsPath path="Tools / Browser" />, makes the [Web search](/tools/search/) tool open its results in this browser instead of the phone's. It's off by default.
+
+## What it won't do
+
+- It never opens files on the phone, and a page can't reach them.
+- It never opens a page whose certificate is wrong. There is no button to continue anyway.
+- It asks before a link opens another app, such as a phone number, a mail address or a store page.
+- It doesn't download. A file you tap is handed to the phone's browser, after a question.
+- It stays closed while the app's text box is a password box.
+
+There is no ad blocker and there are no extensions. For anything long, **Open in browser** takes the page to a real one.
+
+## Settings
+
+<SettingsPath path="Tools / Browser" />
+
+| Setting | Default | What it does |
+|---|---|---|
+| **Open at full height** | On | The panel takes the whole screen, not the keyboard's height |
+| **Page text size** | 100% | How large pages write, from 50% to 200% |
+| **Open web search results here** | Off | Web search's results open in this tool |
+| **Search engine** | | Opens Web search's provider list |
+| **Keep history** | On | Remembers the pages you open, up to 1,000 |
+| **Clear browser history** | | Empties that list. You stay signed in to sites |
+| **Clear browsing data** | | Clears the history, cookies, site data and cached files, and closes all tabs. Bookmarks stay |
+
+## Privacy and the network
+
+The history, the open tabs, cookies and what sites store are in the app's private storage on this phone. None of that goes into a [settings backup](/reference/settings/backup/) or Android's own backup. Bookmarks do travel in a settings backup. The same data has a **Browser** row under <SettingsPath path="About / Storage" />.
+
+Each page you open has a row under **Browser** in the [network activity log](/privacy/network-activity/), with the site's name and never the rest of the address. What a page then loads by itself (pictures, scripts, adverts, trackers) is fetched by the WebView and has no rows there. Pages in incognito tabs aren't logged at all.
+
+Cookies of other sites inside a page are refused. The WebView checks addresses with Google Safe Browsing, which keeps its list of dangerous sites on the phone and may ask Google about part of a scrambled form of an address that looks like one on the list. A listed page isn't opened, and no report of it is sent. The WebView's usage statistics are switched off for this app.
+
+On mobile data with [Data saver](/privacy/data-saver/) on, the tool asks before it loads anything. The [offline build](/privacy/offline/) doesn't have it.
+
+If the panel says there is **No WebView on this phone**, install or enable Android System WebView (on some phones, Google Chrome does this job) and open the tool again.

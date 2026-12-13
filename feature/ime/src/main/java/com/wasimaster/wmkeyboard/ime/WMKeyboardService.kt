@@ -10204,6 +10204,7 @@ open class WMKeyboardService : InputMethodService() {
                 ),
                 // Only built once the box shows the calendar.
                 calendar = lazy { calendarTool.callbacks },
+                browser = lazy { browserTool.callbacks },
                 onMediaPlayPause = ::onMediaPlayPause,
                 onMediaNext = ::onMediaNext,
                 onMediaPrevious = ::onMediaPrevious,
@@ -10357,6 +10358,7 @@ open class WMKeyboardService : InputMethodService() {
         ToolbarTool.DICTIONARY -> PanelMode.DICTIONARY
         ToolbarTool.WIKIPEDIA -> PanelMode.WIKIPEDIA
         ToolbarTool.WEB_SEARCH -> PanelMode.WEB_SEARCH
+        ToolbarTool.BROWSER -> PanelMode.BROWSER
         else -> null
     }
 
@@ -10475,6 +10477,7 @@ open class WMKeyboardService : InputMethodService() {
                 fetchLinkPreviews()
             }
             PanelMode.CALENDAR -> calendarTool.onPanelOpen(null)
+            PanelMode.BROWSER -> browserTool.onPanelOpen()
             PanelMode.PLUGINS -> {
                 openPluginList()
                 carriedPlugin?.let(::onPluginOpen)
@@ -10628,6 +10631,7 @@ open class WMKeyboardService : InputMethodService() {
                 calendarTool.onPanelClose()
                 _uiState.update { it.copy(toolText = it.toolText.copy(calendar = null)) }
             }
+            PanelMode.BROWSER -> browserTool.onPanelClose()
             PanelMode.DICTIONARY -> _uiState.update { it.copy(dictionarySearchActive = false) }
             // The box was the plugin's only surface: its session ends, as leaving the panel ends it.
             PanelMode.PLUGINS -> if (_uiState.value.panel != PanelMode.PLUGINS) {
@@ -14107,6 +14111,8 @@ open class WMKeyboardService : InputMethodService() {
         // open, and nothing closes the panel of a service that just ends.
         if (calendarToolDelegate.isInitialized()) calendarTool.onDestroy()
         if (galleryToolDelegate.isInitialized()) galleryTool.onDestroy()
+        // Its pages are views of this service's, and a clear from the settings is answered by it.
+        if (browserToolDelegate.isInitialized()) browserTool.destroy()
         // The sensor service holds its listener the same way (#1429).
         shakeDetector?.setListening(false)
         // So is the floating button: it is the keyboard's, and another one is
@@ -14438,6 +14444,8 @@ open class WMKeyboardService : InputMethodService() {
         // menus and the sticker prompt load the same engines in this process,
         // NLLB alone 620 MB. A no-op for an engine with nothing loaded.
         OfflineTranslation.release()
+        // The browser's pages (#1783), all but one that is being looked at.
+        if (browserToolDelegate.isInitialized()) browserTool.release()
         // Vocabulary cards: read back from the pack files on demand.
         if (panel != PanelMode.VOCABULARY) vocabIndex?.releaseRecords()
         // Decoded app icons: megabytes of ARGB the package manager can hand back.
@@ -17112,6 +17120,14 @@ open class WMKeyboardService : InputMethodService() {
                 val entry = state.vaultText
                 if (entry == null || !vaultTool.onTextEnter(entry)) captureTyped("\n")
             }
+            // An address opens, a search finds the next one, an answer is given;
+            // in a page, Enter does what the page's box asks for, or is a line break.
+            CaptureTarget.BROWSER_URL, CaptureTarget.BROWSER_FIND, CaptureTarget.BROWSER_PAGE,
+            CaptureTarget.BROWSER_PLAIN, CaptureTarget.BROWSER_PROMPT,
+            -> {
+                val entry = state.toolText.browser
+                if (entry == null || !browserTool.onTextEnter(entry)) captureTyped("\n")
+            }
             // A title moves on to the place, a guest is added, a place is kept;
             // notes are free text, so Enter is a line break in them.
             CaptureTarget.CALENDAR_TITLE, CaptureTarget.CALENDAR_LOCATION, CaptureTarget.CALENDAR_GUEST ->
@@ -17547,6 +17563,7 @@ open class WMKeyboardService : InputMethodService() {
                 notes = if (waiting != null) it.notes.copy(editing = it.notes.editing?.copy(pendingMarks = emptyList())) else it.notes,
             )
         }
+        if (state.captureTarget() in BrowserPageTargets) browserTool.onPageEdit(state.captureCaretText() ?: caret, caret)
     }
 
     /**
@@ -17579,7 +17596,7 @@ open class WMKeyboardService : InputMethodService() {
         if (after.text != before.text && key != null &&
             target != CaptureTarget.TYPING_TEST && target != CaptureTarget.WORD_SPELL &&
             // A password's earlier states are not kept around for an undo (#1077).
-            target != CaptureTarget.WMPASS_TEXT
+            target != CaptureTarget.WMPASS_TEXT && target != CaptureTarget.BROWSER_PLAIN
         ) {
             recordCaptureEdit(key, before, after)
         }
@@ -17608,6 +17625,8 @@ open class WMKeyboardService : InputMethodService() {
         _uiState.update {
             it.copy(captureCaret = key?.let { k -> CaptureCaret(k, at, written, anchor) }, captureUndo = undo)
         }
+        // The same edit, made in the page's own box (#1783).
+        if (target in BrowserPageTargets) browserTool.onPageEdit(before, CaretText(written, at, anchor))
         // The run was just let go, so the 小゛゜ key goes back to what it was
         // (#527). The callers that set a new run straight afterwards say so and
         // publish once themselves, rather than flipping the flag twice — and
@@ -17859,8 +17878,19 @@ open class WMKeyboardService : InputMethodService() {
                 editToolText { it.copy(kaomoji = entry) }
                 entry?.let(kaomojiTool::onText)
             }
+            CaptureTarget.BROWSER_URL, CaptureTarget.BROWSER_FIND, CaptureTarget.BROWSER_PAGE,
+            CaptureTarget.BROWSER_PLAIN, CaptureTarget.BROWSER_PROMPT,
+            -> captureWriteBrowser(text)
             else -> Unit
         }
+    }
+
+    /** The Browser tool's boxes (#1783): one line each, but for a page's own box that takes more. */
+    private fun captureWriteBrowser(text: String) {
+        val now = _uiState.value.toolText.browser ?: return
+        val entry = now.copy(text = if (now.multiline) text else text.replace("\n", ""))
+        editToolText { it.copy(browser = entry) }
+        browserTool.onText(entry)
     }
 
     /**
@@ -23686,6 +23716,7 @@ open class WMKeyboardService : InputMethodService() {
         val state = _uiState.value
         val target = state.captureTarget()
         if (target == CaptureTarget.WMPASS_TEXT || target == CaptureTarget.WORD_SPELL) return null
+        if (target == CaptureTarget.BROWSER_PLAIN) return null
         if (target == null && state.secureField) return null
         state.captureCaretText()?.let { box ->
             val from = (box.selectionStart - DeletionUndo.WINDOW).coerceAtLeast(0)
@@ -44467,6 +44498,7 @@ open class WMKeyboardService : InputMethodService() {
             ToolbarTool.WM_PASS -> onPanelChange(PanelMode.WM_PASS)
             ToolbarTool.WM_CHROMA -> onPanelChange(PanelMode.WM_CHROMA)
             ToolbarTool.REMOTE -> onPanelChange(PanelMode.REMOTE)
+            ToolbarTool.BROWSER -> onPanelChange(PanelMode.BROWSER)
             ToolbarTool.PASSWORD_MANAGER -> onPasswordManagerTool()
             ToolbarTool.SUGGESTION_BAR -> onSuggestionBarTool()
             ToolbarTool.LOCATION -> onPanelChange(PanelMode.LOCATION)
@@ -44670,6 +44702,8 @@ open class WMKeyboardService : InputMethodService() {
             wmPassTool.onPanelClose()
             forgetWmPassText()
         }
+        // Leaving the browser: its box gives the keys back, the pages rest (#1783).
+        if (_uiState.value.panel == PanelMode.BROWSER) browserTool.onPanelClose()
         // Leaving the reply panel, by closing it or opening another: the
         // screenshot watcher goes back to what the clipboard setting says (#234).
         if (_uiState.value.panel == PanelMode.AI_REPLY) {
@@ -44894,6 +44928,7 @@ open class WMKeyboardService : InputMethodService() {
             PanelMode.WM_PASS -> wmPassTool.onPanelOpen()
             PanelMode.WM_CHROMA -> chromaTool.onPanelOpen()
             PanelMode.REMOTE -> remoteTool.onPanelOpen()
+            PanelMode.BROWSER -> browserTool.onPanelOpen()
             // A "next friday" chip lands on its day; "Add to calendar" on a
             // selection opens the composer filled in.
             PanelMode.CALENDAR -> {
@@ -59276,6 +59311,7 @@ open class WMKeyboardService : InputMethodService() {
 
     /** Opens [url] in the browser, from the search panel (leaves the keyboard). */
     private fun openSearchLink(url: String) {
+        if (openSearchLinkHere(url)) return
         vibrate()
         runCatching {
             startActivity(
@@ -61001,6 +61037,7 @@ open class WMKeyboardService : InputMethodService() {
             wmPass = wmPassTool.callbacks,
             chroma = chromaTool.callbacks,
             remote = remoteTool.callbacks,
+            browser = browserTool.callbacks,
             aiSuggest = com.wasimaster.wmkeyboard.ime.ui.AiSuggestCallbacks(
                 onTap = ::onAiSuggestTapped,
                 onHold = ::onAiSuggestSuppressed,
@@ -61272,6 +61309,96 @@ open class WMKeyboardService : InputMethodService() {
         )
     }
     private val remoteTool by remoteToolDelegate
+
+    // ---- Browser (#1783) ----
+
+    /** The Browser tool. Built on first use, like [remoteTool]; its pages are made later still, when one is looked at. */
+    private val browserToolDelegate = lazy {
+        com.wasimaster.wmkeyboard.ime.browser.BrowserController(this, serviceScope, BrowserHost())
+    }
+    private val browserTool by browserToolDelegate
+
+    private inner class BrowserHost : com.wasimaster.wmkeyboard.ime.browser.BrowserController.Host {
+        override fun haptic() = vibrate()
+        override fun settings() = _uiState.value.settings.browser
+        override fun searchUrl(query: String) = SearchProviders.browserUrl(_uiState.value.settings, query)
+        override fun incognito() = _uiState.value.let { state ->
+            // On the tool's own screen the field may be the page's, which has no say in it.
+            if (state.applet.onScreen) state.settings.incognito else state.incognitoOn
+        }
+        override fun secureField() = _uiState.value.browserShut
+        override fun metered() = dataSaverStatus.decide(MeteredFeature.BROWSER)
+        override fun grantMetered() = this@WMKeyboardService.grantMetered(MeteredFeature.BROWSER)
+        override fun livePages() = _uiState.value.let { state ->
+            val saving = state.powerSavingOn && state.settings.powerSaving.dropWarmModels
+            if (saving || deviceLoad.deviceClass == DeviceClass.LOW) 1 else BROWSER_LIVE_PAGES
+        }
+
+        override fun beginText(entry: com.wasimaster.wmkeyboard.ime.browser.BrowserTextEntry, caret: CaretText) {
+            _uiState.update {
+                val typing = it.copy(toolText = it.toolText.copy(browser = entry), panelFocus = null)
+                typing.copy(
+                    captureCaret = typing.panelFieldKey()?.let { key -> CaptureCaret(key, caret.at, entry.text, caret.anchorAt) },
+                )
+            }
+        }
+
+        override fun moveCaret(caret: CaretText) {
+            val state = _uiState.value
+            val key = state.panelFieldKey() ?: return
+            val moved = CaptureCaret(key, caret.at, caret.text, caret.anchorAt)
+            if (state.captureCaret != moved) _uiState.update { it.copy(captureCaret = moved) }
+        }
+
+        override fun endText() {
+            if (_uiState.value.toolText.browser != null) editToolText { it.copy(browser = null) }
+        }
+
+        override fun currentText() = _uiState.value.toolText.browser
+
+        // A box with no field behind it copies; the panel has the app's field.
+        override fun insertText(text: String) =
+            if (_uiState.value.panel == PanelMode.BROWSER) onToolTextInsert(text) else onAppletInsert(text)
+
+        override fun share(send: Intent) = shareVia(send)
+        override fun openToolSettings() = this@WMKeyboardService.openToolSettings(ToolbarTool.BROWSER)
+        override fun setTextZoom(percent: Int) {
+            serviceScope.launch { settingsRepository.setBrowserTextZoom(percent) }
+        }
+
+        override fun setTall(on: Boolean) {
+            serviceScope.launch { settingsRepository.setBrowserTall(on) }
+        }
+
+        override fun setBookmarks(list: List<com.wasimaster.wmkeyboard.core.settings.BrowserBookmark>) {
+            serviceScope.launch { settingsRepository.setBrowserBookmarks(list) }
+        }
+    }
+
+    /**
+     * A search result opened in the Browser tool, for someone who asked for
+     * that (#1783): where the search is, in the keyboard, in a box, or on the
+     * app's own screen. False leaves it to the phone's browser.
+     */
+    private fun openSearchLinkHere(url: String): Boolean {
+        val state = _uiState.value
+        if (!state.settings.browser.openSearchResults || state.browserShut) return false
+        if (!isSupportedTool(ToolbarTool.BROWSER) || !isUsableTool(ToolbarTool.BROWSER, state.settings)) return false
+        if (com.wasimaster.wmkeyboard.ime.browser.BrowserAddress.hostOf(url).isEmpty()) return false
+        val fromBox = state.boxSearchPanel != null && state.panel !in BoxSearchPanels
+        browserTool.openWhenUp(url)
+        when {
+            fromBox && state.applet.onScreen -> runCatching {
+                startActivity(
+                    MainActivityContract.toolIntent(this, ToolbarTool.BROWSER.name).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                )
+            }
+            fromBox -> openFloatingApplet(ToolbarTool.BROWSER)
+            // In a box already, the tab opens there and the box comes to the front.
+            state.panel != PanelMode.BROWSER -> onPanelChange(PanelMode.BROWSER)
+        }
+        return true
+    }
 
     /**
      * A fill typed the username: on to the password box, by the field's own
@@ -72639,6 +72766,9 @@ open class WMKeyboardService : InputMethodService() {
             // the floating box too while its keys are up.
             (state.panel == PanelMode.CLOCK || state.clockTypingActive) && clockTool.backHasLayer ->
                 clockTool::onBack
+            // The browser's cards, boxes and pages, back through the page's own history (#1783).
+            (state.panel == PanelMode.BROWSER || state.browserTypingActive) && browserTool.backHasLayer ->
+                browserTool::onBack
             // The gallery's search (#1638): its box, then what it found.
             state.panel == PanelMode.GALLERY && galleryTool.searchUp -> galleryTool::onSearchBack
             // Inner layers close before their panel, like the media sheet: a
@@ -76061,6 +76191,12 @@ open class WMKeyboardService : InputMethodService() {
 
         /** Apps whose open tool is remembered at once, in memory. */
         private const val PARKED_TOOLS_MAX = 4
+
+        /** Boxes of a page (#1783): an edit to the keyboard's copy of one is made in the page as well. */
+        private val BrowserPageTargets = setOf(CaptureTarget.BROWSER_PAGE, CaptureTarget.BROWSER_PLAIN)
+
+        /** Pages the Browser tool holds at once on a phone with memory to spare; the rest are loaded again when looked at. */
+        private const val BROWSER_LIVE_PAGES = 3
 
         /**
          * Tools that never come back by themselves on a return to the app: a

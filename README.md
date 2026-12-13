@@ -142,7 +142,7 @@ The features the keyboard has
 
 ### The toolbox
 
-89 tools sit one tap behind the toolbar, and you drag the ones you use onto it. Most of them
+116 tools sit one tap behind the toolbar, and you drag the ones you use onto it. Most of them
 work in airplane mode.
 
 | | |

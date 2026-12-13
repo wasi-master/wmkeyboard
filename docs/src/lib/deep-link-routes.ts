@@ -508,8 +508,8 @@ export const TOOL_NAMES = [
 	'HOME_ASSISTANT', 'GALLERY', 'LANGUAGE', 'CLIPBOARD_SEARCH', 'RECENT_COPIES', 'TEXT_REPEAT', 'SEND_FILES',
 	'LEAVE_FIELD', 'READ_BACK', 'QUICK_NOTE', 'DEBUG_INFO', 'HOMOPHONES', 'TYPE_CLIPBOARD', 'TODO', 'WM_PASS',
 	'EMOJI_MIX', 'MUSIC_ID', 'SPEED_TEST', 'SCREENSHOT', 'PRIVACY_SHADE', 'CLEAR_FIELD', 'FILES', 'TIMESTAMP',
-	'SYSTEM_BACK', 'SYSTEM_HOME', 'SYSTEM_RECENTS', 'WM_CHROMA', 'PASSWORD_MANAGER',
-	'SUGGESTION_BAR',
+	'SYSTEM_BACK', 'SYSTEM_HOME', 'SYSTEM_RECENTS', 'SYSTEM_NOTIFICATIONS', 'SYSTEM_QUICK_SETTINGS',
+	'WM_CHROMA', 'REMOTE', 'PASSWORD_MANAGER', 'SUGGESTION_BAR', 'BROWSER',
 ];
 
 /**
@@ -548,7 +548,7 @@ export const STORAGE_IDS = [
 	'glide_models', 'ai_models', 'punct_model', 'punct', 'neural_phonetic', 'xlit', 'romanized_dictation',
 	'meaning_models', 'sticker_models', 'ocr_packs', 'gif_packs', 'yomichan', 'addon_index', 'language_packs',
 	'help_pictures', 'feature_libraries', 'themes', 'stickers', 'dynamic_stickers', 'icon_packs', 'fonts',
-	'key_sounds', 'plugins', 'learned', 'typing_stats', 'netlog', 'clipboard', 'snippets', 'ai_history',
+	'key_sounds', 'plugins', 'learned', 'typing_stats', 'netlog', 'browser', 'clipboard', 'snippets', 'ai_history',
 	'custom_wordlists', 'captures', 'settings_data', 'cache_images', 'cache_media', 'cache_llm', 'cache_addons',
 	'cache_temp', 'logs',
 ];

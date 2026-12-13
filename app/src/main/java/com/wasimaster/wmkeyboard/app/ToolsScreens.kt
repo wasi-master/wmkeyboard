@@ -204,6 +204,7 @@ internal fun toolTitle(tool: ToolbarTool): Int = when (tool) {
     ToolbarTool.WM_PASS -> ImeR.string.ime_tool_wm_pass
     ToolbarTool.WM_CHROMA -> ImeR.string.ime_tool_wm_chroma
     ToolbarTool.REMOTE -> ImeR.string.ime_tool_remote
+    ToolbarTool.BROWSER -> ImeR.string.ime_tool_browser
     ToolbarTool.PASSWORD_MANAGER -> ImeR.string.ime_tool_password_manager
     ToolbarTool.SUGGESTION_BAR -> ImeR.string.ime_tool_suggestion_bar
     ToolbarTool.PLUGINS -> ImeR.string.ime_tool_plugins
@@ -321,6 +322,7 @@ internal fun toolDescription(tool: ToolbarTool): Int = when (tool) {
     ToolbarTool.WM_PASS -> R.string.fonts_tool_wm_pass_desc
     ToolbarTool.WM_CHROMA -> R.string.fonts_tool_wm_chroma_desc
     ToolbarTool.REMOTE -> R.string.fonts_tool_remote_desc
+    ToolbarTool.BROWSER -> R.string.fonts_tool_browser_desc
     ToolbarTool.PASSWORD_MANAGER -> R.string.fonts_tool_password_manager_desc
     ToolbarTool.SUGGESTION_BAR -> R.string.fonts_tool_suggestion_bar_desc
     ToolbarTool.PLUGINS -> R.string.fonts_tool_plugins_desc
@@ -936,7 +938,7 @@ private fun buildToolGroups(splitPanels: Boolean): List<Pair<Int, List<ToolbarTo
     add(
         R.string.tools_group_online_title to listOf(
             ToolbarTool.TRANSLATE, ToolbarTool.GIF, ToolbarTool.STICKER,
-            ToolbarTool.WEB_SEARCH, ToolbarTool.IMAGE_SEARCH,
+            ToolbarTool.WEB_SEARCH, ToolbarTool.IMAGE_SEARCH, ToolbarTool.BROWSER,
             ToolbarTool.WIKIPEDIA, ToolbarTool.CURRENCY, ToolbarTool.SPEED_TEST, ToolbarTool.AI, ToolbarTool.AI_REPLY,
         ),
     )

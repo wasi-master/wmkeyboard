@@ -157,12 +157,13 @@ internal class AppletPluginCallbacks(
  * The clipboard's, the calendar's, the media controls', the dictionary's and
  * the two searches' callbacks for the box (#1265): the keyboard's own, with
  * the ones that type into the app's field copying instead while the keyboard
- * is down. [calendar] is built only once the box shows the calendar.
+ * is down. [calendar] and [browser] are built only once the box shows them.
  */
 @Immutable
 internal class AppletToolCallbacks(
     val clipboard: ClipboardFieldCallbacks,
     val calendar: Lazy<CalendarCallbacks>,
+    val browser: Lazy<com.wasimaster.wmkeyboard.ime.browser.BrowserCallbacks>,
     val onMediaPlayPause: () -> Unit,
     val onMediaNext: () -> Unit,
     val onMediaPrevious: () -> Unit,
@@ -692,6 +693,11 @@ internal fun AppletPanel(panel: PanelMode, state: KeyboardUiState, callbacks: Ap
                 }
             }
         }
+        PanelMode.BROWSER -> com.wasimaster.wmkeyboard.ime.ui.browser.BrowserPanel(
+            state = state,
+            callbacks = callbacks.box.browser.value,
+            onClose = onClose,
+        )
         PanelMode.PLUGINS -> Column(Modifier.fillMaxSize()) {
             val running = state.plugins as? com.wasimaster.wmkeyboard.ime.PluginPanelUi.Running
             if (running != null) {

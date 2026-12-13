@@ -2865,6 +2865,14 @@ private fun SearchStrings.toolPageRowsB(): List<SettingsSearchEntry> = listOfNot
     toolEntry(ToolbarTool.REMOTE, R.string.tooldetail_remote_import_title, R.string.tooldetail_remote_import_subtitle),
     toolEntry(ToolbarTool.REMOTE, R.string.tooldetail_remote_find_title, R.string.tooldetail_remote_find_subtitle),
     toolEntry(ToolbarTool.REMOTE, R.string.tooldetail_remote_address_title, R.string.tooldetail_remote_address_subtitle),
+    // The browser (#1783).
+    toolEntry(ToolbarTool.BROWSER, R.string.tooldetail_browser_tall_title, R.string.tooldetail_browser_tall_subtitle),
+    toolEntry(ToolbarTool.BROWSER, R.string.tooldetail_browser_text_size_title, R.string.tooldetail_browser_text_size_subtitle),
+    toolEntry(ToolbarTool.BROWSER, R.string.tooldetail_browser_results_title, R.string.tooldetail_browser_results_subtitle),
+    toolEntry(ToolbarTool.BROWSER, R.string.tooldetail_browser_engine_title, R.string.tooldetail_browser_engine_subtitle),
+    toolEntry(ToolbarTool.BROWSER, R.string.tooldetail_browser_keep_history_title, R.string.tooldetail_browser_keep_history_subtitle),
+    toolEntry(ToolbarTool.BROWSER, R.string.tooldetail_browser_clear_history_title, R.string.tooldetail_browser_clear_history_subtitle),
+    toolEntry(ToolbarTool.BROWSER, R.string.tooldetail_browser_clear_data_title, R.string.tooldetail_browser_clear_data_subtitle),
     // The services, their keys, addresses and models are rows of the AI provider list now.
     toolEntry(
         ToolbarTool.AI,
@@ -3254,6 +3262,7 @@ private fun SearchStrings.otherRows(): List<SettingsSearchEntry> {
         dataSaver(R.string.datasaver_addons_title, R.string.datasaver_addons_subtitle),
         dataSaver(R.string.datasaver_media_title, R.string.datasaver_media_subtitle),
         dataSaver(R.string.datasaver_search_title, R.string.datasaver_search_subtitle),
+        dataSaver(R.string.datasaver_browser_title, R.string.datasaver_browser_subtitle),
         dataSaver(
             R.string.datasaver_animated_emoji_title,
             R.string.datasaver_animated_emoji_subtitle,

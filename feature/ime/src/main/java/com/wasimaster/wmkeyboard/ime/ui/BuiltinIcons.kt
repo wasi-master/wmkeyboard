@@ -150,6 +150,7 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.MusicNote
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.NetworkCheck
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Notifications
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Numbers
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.OpenInBrowser
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.OpenWith
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Palette
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Password
@@ -408,6 +409,7 @@ object BuiltinIcons {
         "NetworkCheck" to { Icons.Outlined.NetworkCheck },
         "Notifications" to { Icons.Outlined.Notifications },
         "Numbers" to { Icons.Outlined.Numbers },
+        "OpenInBrowser" to { Icons.Outlined.OpenInBrowser },
         "OpenInNew" to { Icons.AutoMirrored.Outlined.OpenInNew },
         "OpenWith" to { Icons.Outlined.OpenWith },
         "Palette" to { Icons.Outlined.Palette },

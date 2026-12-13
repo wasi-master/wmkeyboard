@@ -21,7 +21,8 @@ class CaptureTargetPairsTest {
         listOf(
             CaptureTarget.CLIPBOARD_SEARCH, CaptureTarget.EMOJI_SEARCH, CaptureTarget.CALC,
             CaptureTarget.CALC_SHEET, CaptureTarget.CONVERTER, CaptureTarget.KDE_REMOTE, CaptureTarget.WORD_SPELL,
-            CaptureTarget.SEND_PASSWORD, CaptureTarget.TYPING_TEST,
+            CaptureTarget.SEND_PASSWORD, CaptureTarget.TYPING_TEST, CaptureTarget.BROWSER_URL, CaptureTarget.BROWSER_PAGE,
+            CaptureTarget.BROWSER_PLAIN,
         ).forEach { assertFalse(it.name, it.closesPairs) }
     }
 }

@@ -92,6 +92,7 @@ internal val SettingsSearchKeywords: Map<Int, Int> = buildMap {
     put(R.string.home_datasaver_title, R.string.search_kw_home_datasaver)
     put(R.string.home_modes_title, R.string.search_kw_home_modes)
     put(R.string.home_privacy_title, R.string.search_kw_home_privacy)
+    put(ImeR.string.ime_tool_browser, R.string.search_kw_ime_tool_browser)
     put(ImeR.string.ime_tool_dictionary, R.string.search_kw_ime_tool_dictionary)
     put(ImeR.string.ime_tool_fancy, R.string.search_kw_ime_tool_fancy)
     put(ImeR.string.ime_tool_gif, R.string.search_kw_ime_tool_gif)

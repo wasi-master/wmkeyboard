@@ -88,6 +88,8 @@ internal object StorageNames {
         "stats/typing_stats_owner.json" to R.string.storage_file_typing_stats_owner_label,
         "netlog/rows.jsonl" to R.string.storage_file_netlog_rows_label,
         "netlog/days.json" to R.string.storage_file_netlog_days_label,
+        "browser/history.tsv" to R.string.storage_file_browser_history_label,
+        "browser/tabs.tsv" to R.string.storage_file_browser_tabs_label,
         "clipboard/history.json" to R.string.storage_file_clip_history_label,
         "clipboard/images" to R.string.storage_file_clip_images_label,
         "snippets/snippets.json" to R.string.storage_file_snippets_label,

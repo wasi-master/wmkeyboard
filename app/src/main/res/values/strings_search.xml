@@ -477,6 +477,7 @@
     <string name="search_kw_send_history">uploads, downloads used, expiry, received files</string>
     <string name="search_kw_ime_tool_send_files">upload expire transfer wifi direct hotspot shareit wetransfer firefox</string>
     <string name="search_kw_ime_tool_kde_connect">gsconnect valent pc laptop desktop linux remote touchpad sync share presentation slides</string>
+    <string name="search_kw_ime_tool_browser">web page website internet url chrome firefox webview tabs bookmarks surf bing swiftkey</string>
     <string name="search_kw_customdictionaries">word lists, import words, wordlist</string>
     <string name="search_kw_emojikeywords">shortcodes, emoji names, emoji search</string>
     <string name="search_kw_emojicategories">emoji order, category order, reorder emoji, hide emoji tabs, rearrange emoji</string>

@@ -181,6 +181,7 @@ private fun texts(source: NetSource): Pair<Int, Int> = when (source) {
     NetSource.TUYA -> R.string.netlog_source_tuya to R.string.netlog_sent_tuya
     NetSource.SWITCHBOT -> R.string.netlog_source_switchbot to R.string.netlog_sent_switchbot
     NetSource.REMOTE -> R.string.netlog_source_remote to R.string.netlog_sent_remote
+    NetSource.BROWSER -> R.string.netlog_source_browser to R.string.netlog_sent_browser
     NetSource.IMMICH -> R.string.netlog_source_immich to R.string.netlog_sent_immich
     NetSource.PAPERLESS -> R.string.netlog_source_paperless to R.string.netlog_sent_paperless
     NetSource.INVITES -> R.string.netlog_source_invites to R.string.netlog_sent_invites

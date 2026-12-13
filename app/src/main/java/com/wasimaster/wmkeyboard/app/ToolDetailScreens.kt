@@ -4325,6 +4325,7 @@ internal fun ToolDetailSettings(
         ToolbarTool.TYPING_TEST -> TypingTestToolSettings(repository, settings)
         ToolbarTool.SPEED_TEST -> SpeedTestToolSettings(repository, settings)
         ToolbarTool.REMOTE -> RemoteToolSettings()
+        ToolbarTool.BROWSER -> BrowserToolSettings(repository, settings, onNavigate)
         ToolbarTool.AI -> AiToolSettings(repository, settings, onNavigate)
         ToolbarTool.AI_REPLY -> AiReplyToolSettings(repository, settings, onNavigate)
         ToolbarTool.VOCABULARY -> VocabularyToolSettings(repository, settings, onNavigate)

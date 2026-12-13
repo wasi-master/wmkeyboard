@@ -8,7 +8,7 @@ package com.wasimaster.wmkeyboard.core.clipboard
  * readily as `x.com`; see [ClipLinks.isBareHost] for the endings that are
  * also file names. Refresh from https://data.iana.org/TLD/tlds-alpha-by-domain.txt.
  */
-internal object ClipTlds {
+object ClipTlds {
     val ALL: Set<String> = (
         "aaa aarp abb abbott abbvie abc able abogado abudhabi ac academy accenture accountant accountants " +
         "aco actor ad ads adult ae aeg aero aetna af afl africa ag agakhan agency ai aig airbus airforce " +

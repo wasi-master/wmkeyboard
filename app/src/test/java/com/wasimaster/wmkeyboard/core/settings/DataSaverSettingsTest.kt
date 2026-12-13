@@ -92,6 +92,7 @@ class DataSaverSettingsTest {
                 cloudMusic = MeteredPolicy.ALLOW,
                 vocabAudio = MeteredPolicy.ALLOW,
                 speedTest = MeteredPolicy.ALLOW,
+                browser = MeteredPolicy.ALLOW,
             ).restrictsAnything,
         )
     }

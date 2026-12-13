@@ -105,7 +105,8 @@ enum class SettingGroup(val id: String, private vararg val starts: String) {
     /** The options of the single tools. */
     TOOLS(
         "tools",
-        "built_in_file_manager", "calc_", "calendar_", "camera_", "compass_", "crypto_", "currency_", "deepl_",
+        "browser_", "built_in_file_manager", "calc_", "calendar_", "camera_", "compass_", "crypto_", "currency_",
+        "deepl_",
         "doc_scan_", "extensions_enabled", "fancy_", "fiat_rate_providers", "files_", "flashlight_", "gallery_", "ha_",
         "handwriting_", "hijri_", "invite_", "kde_", "launcher_", "level_", "location_", "lookup_", "magnifier_", "moon_",
         "music_", "notes_", "ocr_", "offline_fallback", "paperless_", "pin_", "pp_", "provider_chains", "pw_", "qr_",

@@ -41,6 +41,8 @@ Everything below lives under the app's private storage. No other app can read th
 | What you sent the AI tool and what it answered | `ai/history.json` | Only if you turn [AI history](/tools/ai/#history) on; it's off by default |
 | Your saved AI chat conversations | `ai/chats.json` | Kept automatically while [Keep your conversations](/tools/ai-chat/#whats-kept-and-where) is on; unlike the row above, it's on by default |
 | What the AI remembers about you | `ai/memory.json` | Short facts a chat saves while [AI memory](/tools/ai-memory/) is on, or that you add yourself. Never from incognito or a private chat, and every one is on <SettingsPath path="AI / Memory" /> to edit or delete |
+| Pages you opened in the [Browser](/tools/browser/) tool, and its open tabs | `browser/history.tsv` and `browser/tabs.tsv` | While **Keep history** is on, and never from an incognito tab. Left out of every backup |
+| Cookies and what sites store in the Browser tool | Android WebView's own folder, `app_webview/` | Left by the sites you open there. Left out of every backup |
 | Every keyboard setting | A DataStore file, `keyboard_settings.preferences_pb` | You choose these yourself |
 | Downloaded wordlists, CJK dictionaries and emoji-keyword packs | `dict/`, `cjk_dicts/`, `emoji_dict/` | You download these yourself, per language |
 | Downloaded offline AI and speech models <Flavor edition="google" /> | `models/`, `whisper/` | You download these yourself |
@@ -90,7 +92,7 @@ Beyond that one bulk action, clearing works two ways: per-item where the data li
 
 <SettingsPath path="About / Storage" />
 
-The storage screen lists everything above as its own row, shows what it costs you in megabytes, and gives every row a clear action. That includes the rows the panels give you no bulk control over: **Learned words** (the whole `learning/` folder, language-mix tracker included), **Clipboard**, **Typing statistics**, **AI history**, each download category, and your own themes, sticker packs and icon packs. Personal rows confirm once before deleting.
+The storage screen lists everything above as its own row, shows what it costs you in megabytes, and gives every row a clear action. That includes the rows the panels give you no bulk control over: **Learned words** (the whole `learning/` folder, language-mix tracker included), **Clipboard**, **Typing statistics**, **AI history**, **Browser**, each download category, and your own themes, sticker packs and icon packs. Personal rows confirm once before deleting.
 
 **Feature libraries** lists each library the keyboard downloaded for a feature, with a line saying what it's for. Press one to open that feature's settings. Deleting one is safe: it downloads again the next time the feature needs it.
 
