@@ -5,7 +5,9 @@ package com.wasimaster.wmkeyboard.core.selection
  * marker, the way the Notes editor already does it (`NotesLogic.enter` in the
  * IME). `- `, `* `, `+ ` and `• ` carry on as they are, `1. ` and `1) ` count
  * on, a Markdown task box (`- [x] `) carries on as an empty one, and so does
- * a `☐ ` box.
+ * a `☐ ` box. A number counts on in the digits it is written in, whatever the
+ * keyboard's language: `১. ` is followed by `২. ` (#1831), and `১। ` by `২। `,
+ * the danda being how Bangla and Hindi often number.
  *
  * Enter on an item with nothing in it ends the list instead: the marker goes
  * and no line break is typed, which is how every editor lets you out of one.
@@ -25,7 +27,26 @@ object ListContinuation {
 
     // Built on first use: each compiled Regex holds native ICU sets for the
     // life of the process, about 17 KB across this file's patterns.
-    private val ITEM by lazy { Regex("""^([ \t]*)(?:([-*+•])([ \t]+\[[ xX]])?|(\d{1,3})([.)])|([☐☑☒]))([ \t]+)""") }
+    private val ITEM by lazy { Regex("""^([ \t]*)(?:([-*+•])([ \t]+\[[ xX]])?|(\p{Nd}{1,3})([.)।])|([☐☑☒]))([ \t]+)""") }
+
+    /**
+     * The number after [number], in the digits its last one is written in. One
+     * digit script is ten code points in a row, so a digit less its value is
+     * that script's zero; outside the BMP too (Warang Citi).
+     */
+    fun nextNumber(number: String): String {
+        var value = 0
+        var zero = '0'.code
+        var i = 0
+        while (i < number.length) {
+            val digit = number.codePointAt(i)
+            val amount = Character.digit(digit, 10).coerceAtLeast(0)
+            value = value * 10 + amount
+            zero = digit - amount
+            i += Character.charCount(digit)
+        }
+        return buildString { for (c in (value + 1).toString()) appendCodePoint(zero + (c - '0')) }
+    }
 
     /**
      * What Enter does with the caret after [lineBefore] and in front of
@@ -44,7 +65,7 @@ object ListContinuation {
         val next = when {
             g[2].isNotEmpty() && g[3].isNotEmpty() -> "${g[2]} [ ]"
             g[2].isNotEmpty() -> g[2]
-            g[4].isNotEmpty() -> "${g[4].toInt() + 1}${g[5]}"
+            g[4].isNotEmpty() -> nextNumber(g[4]) + g[5]
             else -> "☐"
         }
         return Step.Continue(indent + next + gap)

@@ -40,6 +40,7 @@ class NotesLogicTest {
         assertEquals("- a\n- ", NotesLogic.enter(caret("- a")).text)
         assertEquals("- [x] a\n- [ ] ", NotesLogic.enter(caret("- [x] a")).text)
         assertEquals("2. b\n3. ", NotesLogic.enter(caret("2. b")).text)
+        assertEquals("৯. খ\n১০. ", NotesLogic.enter(caret("৯. খ")).text)
         assertEquals("  * a\n  * ", NotesLogic.enter(caret("  * a")).text)
         val ended = NotesLogic.enter(caret("- a\n- "))
         assertEquals("- a\n\n", ended.text)

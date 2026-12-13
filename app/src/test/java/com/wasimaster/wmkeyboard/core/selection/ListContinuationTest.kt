@@ -22,6 +22,19 @@ class ListContinuationTest {
     }
 
     @Test
+    fun `a number counts on in its own digits`() {
+        assertEquals(Step.Continue("২. "), ListContinuation.onEnter("১. দুধ", ""))
+        assertEquals(Step.Continue("১০) "), ListContinuation.onEnter("৯) দুধ", ""))
+        assertEquals(Step.Continue("২। "), ListContinuation.onEnter("১। দুধ", ""))
+        assertEquals(Step.Continue("۲. "), ListContinuation.onEnter("۱. شیر", ""))
+        assertEquals(Step.Continue("१००. "), ListContinuation.onEnter("९९. दूध", ""))
+        // Outside the BMP, two chars a digit.
+        assertEquals("\uD806\uDCE1\uD806\uDCE0", ListContinuation.nextNumber("\uD806\uDCE9"))
+        assertEquals(Step.End(3), ListContinuation.onEnter("৩. ", ""))
+        assertEquals("", ListContinuation.markerAfterApp("২. ", "২. ", "১. দুধ"))
+    }
+
+    @Test
     fun `indentation and the gap are kept`() {
         assertEquals(Step.Continue("  - "), ListContinuation.onEnter("  - milk", ""))
         assertEquals(Step.Continue("3.  "), ListContinuation.onEnter("2.  milk", ""))

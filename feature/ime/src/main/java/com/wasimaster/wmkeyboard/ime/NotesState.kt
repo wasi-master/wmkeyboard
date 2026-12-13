@@ -9,6 +9,7 @@ import com.wasimaster.wmkeyboard.core.notes.NoteShelf
 import com.wasimaster.wmkeyboard.core.notes.NoteSort
 import com.wasimaster.wmkeyboard.core.notes.NoteStore
 import com.wasimaster.wmkeyboard.core.notes.NoteTag
+import com.wasimaster.wmkeyboard.core.selection.ListContinuation
 import com.wasimaster.wmkeyboard.core.tools.AiMarkdownBlocks
 
 /**
@@ -365,10 +366,9 @@ object NotesLogic {
         val indent = marker.groupValues[1]
         val next = when {
             marker.groupValues[3].isNotEmpty() -> "$indent${marker.groupValues[2]} [ ] "
-            marker.groupValues[4].isNotEmpty() -> {
-                val n = marker.groupValues[4].toIntOrNull() ?: 0
-                "$indent${n + 1}${marker.groupValues[5]} "
-            }
+            // In the digits the line is written in (#1831).
+            marker.groupValues[4].isNotEmpty() ->
+                "$indent${ListContinuation.nextNumber(marker.groupValues[4])}${marker.groupValues[5]} "
             else -> "$indent${marker.groupValues[2]} "
         }
         return base.typed("\n$next")
@@ -586,6 +586,6 @@ object NotesLogic {
     // Built on first use: each compiled Regex holds native ICU sets for the
     // life of the process, about 15 KB across this file's patterns.
     /** Indent, marker, optional task box, optional number, and the number's punctuation. */
-    private val LIST_MARKER by lazy { Regex("""^( *)(?:([-*+]) (\[[ xX]\] )?|(\d{1,3})([.)]) )""") }
-    private val ORDERED by lazy { Regex("""^ *\d{1,3}[.)] """) }
+    private val LIST_MARKER by lazy { Regex("""^( *)(?:([-*+]) (\[[ xX]\] )?|(\p{Nd}{1,3})([.)।]) )""") }
+    private val ORDERED by lazy { Regex("""^ *\p{Nd}{1,3}[.)।] """) }
 }
