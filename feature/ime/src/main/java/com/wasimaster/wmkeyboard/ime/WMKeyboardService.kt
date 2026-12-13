@@ -58208,14 +58208,16 @@ open class WMKeyboardService : InputMethodService() {
         trackProgress: Boolean = false,
         keep: Boolean = true,
     ): File? = runCatching {
-        // An imported GIF pack's file is already on the device.
-        if (url.startsWith("file://")) {
-            return@runCatching File(java.net.URI(url)).takeIf { it.isFile }
-                ?: throw java.io.FileNotFoundException(url)
-        }
-        val extension = MediaMime.extension(mime)
         val dir = File(cacheDir, "media").apply { mkdirs() }
         pruneMediaCache(dir)
+        // An imported GIF pack's file is already on the device. It goes out as
+        // a copy with a name of its own: packs number their files alike, and
+        // one imported again under the same name has the old one's addresses (#1842).
+        if (url.startsWith("file://")) {
+            val file = File(java.net.URI(url)).takeIf { it.isFile } ?: throw java.io.FileNotFoundException(url)
+            return@runCatching SentMediaFiles.copyOf(file, dir)
+        }
+        val extension = MediaMime.extension(mime)
         val target = if (keep) {
             File(dir, "media_${url.hashCode().toUInt()}.$extension")
         } else {
@@ -69564,8 +69566,8 @@ open class WMKeyboardService : InputMethodService() {
      * The conversion costs a palette and a compression pass per frame, so it
      * runs off the main thread and its result is kept in the media cache under
      * the sticker's name: the second send of the same sticker is immediate.
-     * (An edited sticker gets a new file name, so a stale GIF is never found,
-     * and the size is in the name so that changing it retires the old ones.)
+     * (The name tells two files apart, so a stale GIF or another picture's is
+     * never found ([SentMediaFiles]), and the size is in the name so that changing it retires the old ones.)
      * By the time a first conversion is done the user may have moved to
      * another field, and a sticker landing in a field it was not sent to is
      * worse than one not landing, so the field is checked again before the
@@ -69584,7 +69586,7 @@ open class WMKeyboardService : InputMethodService() {
     ): Boolean {
         if (editorInfo == null || !isAnimatedWebp(file)) return false
         val side = com.wasimaster.wmkeyboard.core.media.AnimatedWebpToGif.MAX_SIDE
-        val gif = File(File(cacheDir, "media").apply { mkdirs() }, "${file.nameWithoutExtension}_$side.gif")
+        val gif = File(File(cacheDir, "media").apply { mkdirs() }, "${SentMediaFiles.stem(file)}_$side.gif")
 
         fun sendAsItIs() {
             if (otherwise == null || !tryCommit(file, otherwise)) refused(file)
@@ -69628,7 +69630,7 @@ open class WMKeyboardService : InputMethodService() {
     private fun commitUpscaledSquare(file: File, chosen: String, editorInfo: EditorInfo?): Boolean {
         if (editorInfo == null) return false
         val media = File(cacheDir, "media").apply { mkdirs() }
-        val target = File(media, "${file.nameWithoutExtension}_square_sr.webp")
+        val target = File(media, "${SentMediaFiles.stem(file)}_square_sr.webp")
         if (target.isFile && target.length() > 0L) return tryCommit(target, chosen)
         if (!Upscaler.ready(this, UpscaleKind.ART) || isAnimatedWebp(file)) return false
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
@@ -69640,7 +69642,7 @@ open class WMKeyboardService : InputMethodService() {
         val sentToField = editorInfo.fieldId
         serviceScope.launch {
             val square = withContext(Dispatchers.IO) {
-                val enlarged = File(Upscaler.workDir(this@WMKeyboardService), "${file.nameWithoutExtension}_x$factor.png")
+                val enlarged = File(Upscaler.workDir(this@WMKeyboardService), "${SentMediaFiles.stem(file)}_x$factor.png")
                 try {
                     var done = false
                     withTimeoutOrNull(UPSCALE_SEND_TIMEOUT_MS) {
@@ -69679,7 +69681,7 @@ open class WMKeyboardService : InputMethodService() {
      * copy is never found). Null when [file] already is one, or is animated.
      */
     private fun squareStickerCopy(file: File): File? = runCatching {
-        val target = File(File(cacheDir, "media").apply { mkdirs() }, "${file.nameWithoutExtension}_square.webp")
+        val target = File(File(cacheDir, "media").apply { mkdirs() }, "${SentMediaFiles.stem(file)}_square.webp")
         if (target.isFile && target.length() > 0L) return@runCatching target
         val bytes = StickerImage.squareCopy(file.readBytes())
             ?: return@runCatching null
@@ -69746,7 +69748,7 @@ open class WMKeyboardService : InputMethodService() {
         }
         val bitmap = android.graphics.BitmapFactory.decodeFile(file.absolutePath) ?: return null
         val dir = File(cacheDir, "media").apply { mkdirs() }
-        val target = File(dir, "${file.nameWithoutExtension}_png.png")
+        val target = File(dir, "${SentMediaFiles.stem(file)}_png.png")
         target.outputStream().use {
             bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
         }
