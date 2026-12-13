@@ -23216,6 +23216,7 @@ private fun KeyRows(
         !state.typingTestActive && !state.layouts.handwriting && state.layoutMode == LayoutMode.LETTERS &&
         (state.panel == PanelMode.NONE || keysInBox || state.captureHandedToApp)
     val oneFingerMap = rememberUpdatedState(gesture.oneFingerBindings)
+    val letterDelete = rememberLetterDeleteSwipe(state.settings)
     // Row pages: on whenever the grid has a row with more of them, outside a
     // typing test, whose taps are the score. With glide in any form on, a row
     // swipe has to be a fling no word looks like.
@@ -23545,6 +23546,7 @@ private fun KeyRows(
                     )
                     val claimDp = maxOf(OneFingerSwipeClaimDp, glideSettings.value.oneFingerDistanceDp.toFloat())
                     val tracker = OneFingerSwipeTracker(claimDp * dpPx, OneFingerSwipeWindowMs, claims)
+                    letterDelete.reset()
                     tracker.track(first.id.value, first.position.x, first.position.y, pressed = true, uptimeMs = first.uptimeMillis)
                     while (true) {
                         val event = awaitPointerEvent(PointerEventPass.Initial)
@@ -23556,12 +23558,19 @@ private fun KeyRows(
                             val claimedNow = tracker.track(
                                 change.id.value, change.position.x, change.position.y, change.pressed, change.uptimeMillis,
                             )
-                            if (claimedNow) fingerGate.claimed = true
+                            if (claimedNow) {
+                                fingerGate.claimed = true
+                                letterDelete.begin(tracker.claimedAs, change.position.x, dpPx)
+                            } else if (change.id == first.id) {
+                                letterDelete.move(change.position.x)
+                            }
                         }
                         if (tracker.abandoned) return@awaitEachGesture
                         if (tracker.claimed) event.changes.forEach { it.consume() }
                         if (event.changes.none { it.pressed }) break
                     }
+                    // The text followed the finger (#1822); nothing is left to run.
+                    if (letterDelete.active) return@awaitEachGesture
                     val direction = tracker.result() ?: return@awaitEachGesture
                     val binding = oneFingerMap.value.oneFingerActionOf(direction) ?: return@awaitEachGesture
                     val inBox = boxSelection.value?.let { onBox -> binding.action.inCaptureBox()?.let { onBox to it } }
@@ -35260,7 +35269,7 @@ private fun brailleRelease(key: Key): Key {
  * gives back the 56/6/28 dp the curve used to hard-code, and a user who
  * retunes the first pull moves the rest of the curve with it.
  */
-private const val NEXT_WORD_STEP_RATIO = 56f / 72f
+internal const val NEXT_WORD_STEP_RATIO = 56f / 72f
 private const val WORD_STEP_SHRINK_RATIO = 6f / 72f
 private const val MIN_WORD_STEP_RATIO = 28f / 72f
 

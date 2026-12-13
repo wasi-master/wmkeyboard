@@ -15,6 +15,7 @@ import com.wasimaster.wmkeyboard.common.R as CommonR
 import com.wasimaster.wmkeyboard.core.layout.SwipeDirection
 import com.wasimaster.wmkeyboard.core.layout.oneFingerActionOf
 import com.wasimaster.wmkeyboard.core.layout.secondaryLayouts
+import com.wasimaster.wmkeyboard.core.settings.OneFingerDelete
 import com.wasimaster.wmkeyboard.core.settings.OneFingerDistanceRange
 import com.wasimaster.wmkeyboard.core.settings.SettingsDefaults
 import com.wasimaster.wmkeyboard.core.settings.SettingsRepository
@@ -23,9 +24,10 @@ import kotlin.math.roundToInt
 
 /**
  * The one-finger swipe group of the gestures page (gap list item 44): the
- * switch, then one row per direction, opening the same action picker the
- * multi-finger swipes use, then how far a swipe goes (#1666). The swipes only work while glide typing is off,
- * so turning them on with it on asks to turn it off first (#1613), and the
+ * switch, then whether a swipe left deletes as it goes (#1822), then one row
+ * per direction, opening the same action picker the multi-finger swipes use,
+ * then how far a swipe goes (#1666). While left deletes as it goes, left and
+ * right have no action to pick. The swipes only work while glide typing is off, so turning them on with it on asks to turn it off first (#1613), and the
  * switch says so when both are on some other way.
  */
 @Composable
@@ -39,6 +41,7 @@ internal fun OneFingerSwipeSettings(
     val bound = settings.watch { it.gesture.oneFingerBindings }
     val layouts = secondaryLayouts(settings.watch { it.customLayouts })
     val modes = settings.watch { it.keyboardModes }
+    val deletes = settings.watch { it.gesture.oneFingerDelete }
     var picking by remember { mutableStateOf<SwipeDirection?>(null) }
     var askingGlideOff by remember { mutableStateOf(false) }
     SettingsGroup(stringResource(R.string.typing_group_one_finger_title)) {
@@ -53,8 +56,23 @@ internal fun OneFingerSwipeSettings(
                 default = SettingsDefaults.gesture.oneFingerSwipes,
             ) { if (it && glideOn) askingGlideOff = true else scope.launch { repository.setOneFingerSwipes(it) } }
         }
+        item(visible = on) {
+            ChoiceSetting(
+                R.string.typing_one_finger_delete_title,
+                subtitle = stringResource(R.string.typing_one_finger_delete_subtitle),
+                info = stringResource(R.string.typing_one_finger_delete_info),
+                options = listOf(
+                    OneFingerDelete.OFF to stringResource(CommonR.string.common_off),
+                    OneFingerDelete.LETTERS to stringResource(R.string.typing_backspace_unit_character),
+                    OneFingerDelete.WORDS to stringResource(R.string.typing_backspace_unit_word),
+                ),
+                selected = deletes,
+                default = SettingsDefaults.gesture.oneFingerDelete,
+            ) { scope.launch { repository.setOneFingerDelete(it) } }
+        }
         for (direction in SwipeDirection.entries) {
-            item(visible = on, key = "one-finger-${direction.token}") {
+            val sideways = direction == SwipeDirection.LEFT || direction == SwipeDirection.RIGHT
+            item(visible = on && !(sideways && deletes != OneFingerDelete.OFF), key = "one-finger-${direction.token}") {
                 val binding = bound.oneFingerActionOf(direction)
                 NavRow(
                     when (direction) {

@@ -4,6 +4,7 @@ import com.wasimaster.wmkeyboard.core.layout.SwipeDirection
 import com.wasimaster.wmkeyboard.core.layout.oneFingerActionOf
 import com.wasimaster.wmkeyboard.core.settings.GestureSettings
 import com.wasimaster.wmkeyboard.core.settings.LayoutBehaviorSettings
+import com.wasimaster.wmkeyboard.core.settings.OneFingerDelete
 import com.wasimaster.wmkeyboard.ime.HALF_KEY_FLICK_DISTANCE_DP
 import com.wasimaster.wmkeyboard.ime.flickMinTravelPx
 
@@ -45,7 +46,8 @@ internal fun oneFingerClaimPx(
 /**
  * [oneFingerClaimPx] for a finger that landed on a key [keyHeightPx] tall, on
  * a screen where a dp is [dpPx] px. [flickFloorPx] is the least travel of a
- * flick off it.
+ * flick off it. Left and right are always swipes while they delete and put
+ * back as they go ([GestureSettings.oneFingerDelete]), whatever they are bound to.
  */
 internal fun oneFingerClaims(
     gesture: GestureSettings,
@@ -68,7 +70,8 @@ internal fun oneFingerClaims(
             direction = direction,
             distancePx = gesture.oneFingerDistanceDp * dpPx,
             usualPx = OneFingerSwipeClaimDp * dpPx,
-            bound = gesture.oneFingerBindings.oneFingerActionOf(direction) != null,
+            bound = (gesture.oneFingerDelete != OneFingerDelete.OFF && direction.isSideways()) ||
+                gesture.oneFingerBindings.oneFingerActionOf(direction) != null,
             flickExtraPx = extraPx.takeIf { flickOn },
             rowPages = rowPages,
         )

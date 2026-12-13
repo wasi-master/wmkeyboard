@@ -72,6 +72,18 @@ class DeleteSwipeCallbacks(
      * and that shift is then spent on it. False leaves the press a backspace.
      */
     val onShiftForward: () -> Boolean = { false },
+    /**
+     * One step of a one-finger swipe left across the letters (#1822): deletes
+     * a word when [byWord], otherwise one character, and holds on to it. False
+     * when there was nothing in front of the cursor to take.
+     */
+    val onLetterDelete: (byWord: Boolean) -> Boolean = { _ -> false },
+    /**
+     * One step of that swipe going right: puts back the last piece
+     * [onLetterDelete] took. False when there is none, or the text has changed
+     * since.
+     */
+    val onLetterRestore: () -> Boolean = { false },
 ) {
     /**
      * The Shift key a finger is holding down, if one is (#367). Kept here, where

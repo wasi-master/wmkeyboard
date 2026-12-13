@@ -11478,6 +11478,8 @@ open class WMKeyboardService : InputMethodService() {
         trackCaretAtFieldStart(expectedSelStart, expectedSelEnd)
         // The backspace undo chip's text belongs to the field it came out of.
         clearDeletionRun()
+        // And what a swipe across the letters deleted (#1822).
+        if (!restarting) letterCuts.clear()
         // So does a whole-field Cut that Undo could put back (#1753).
         if (!restarting) wholeCut = null
         // A drag still holding the magnifier up follows the field onto its new
@@ -14668,6 +14670,8 @@ open class WMKeyboardService : InputMethodService() {
     // No vibrate() here: press-time haptics fire from the UI's pointer-down
     // callback (onKeyPressed) so feedback lands on touch, not on release.
     fun onKey(key: Key) = trace(ImeTrace.KEY) {
+        // What a swipe across the letters deleted can be put back until a key is pressed (#1822).
+        letterCuts.clear()
         // The first key of a burst warns the system that the strip's passes
         // are coming, before the first one has a chance to run late.
         if (typingCadence.noteKey(SystemClock.uptimeMillis())) typingLane.loadUp()
@@ -23407,6 +23411,93 @@ open class WMKeyboardService : InputMethodService() {
         lastGestureWord = null
         lastRevertible = null
         trackDeletion(::onDelete)
+    }
+
+    /** What the letter-deleting swipe took, for the swipe back to put in again (#1822). */
+    private val letterCuts = LetterCuts()
+
+    /**
+     * One step of a one-finger swipe left across the letters: a step of the
+     * Backspace swipe, with what it took held for the way back. What went is
+     * read off the text either side of the step, as the undo chip reads it
+     * ([DeletionUndo]), so every path a delete can take is covered. One whose
+     * text cannot be read, or changed in some other way, deletes all the same
+     * and has nothing to put back.
+     */
+    private fun onLetterSwipeDelete(byWord: Boolean): Boolean {
+        // The word being typed becomes ordinary text first, so each step
+        // takes what the field shows and not a key of the spelling behind it.
+        // A reading still being converted is the exception: it is keys.
+        val state = _uiState.value
+        val ic = currentInputConnection
+        if (ic != null && !backspaceEditsBuffer() && !isNullField() &&
+            !(state.composer.isConversion && composing.isNotEmpty())
+        ) {
+            dropComposingForSelectionEdit(ic)
+        }
+        val was = letterSwipeText()
+        if (was != null && was.hasSelection.not() && was.at == 0) return false
+        onDeleteSwipeUnit(byWord, forward = false)
+        val now = if (was == null) null else letterSwipeText()
+        if (was == null || now == null) return true
+        val cut = DeletionUndo.deleted(was.text.substring(0, was.selectionStart), was.selectedText, now.text.substring(0, now.at))
+        if (cut == null) letterCuts.clear() else letterCuts.push(_uiState.value.captureKey(), cut, now.text.substring(0, now.at))
+        return cut == null || cut.isNotEmpty()
+    }
+
+    /** One step of that swipe going right: the last piece taken goes back in at the caret. */
+    private fun onLetterSwipeRestore(): Boolean {
+        if (letterCuts.isEmpty) return false
+        val state = _uiState.value
+        val target = state.captureTarget()
+        val box = state.captureCaretText()
+        if (target != null && box != null) {
+            if (box.hasSelection) return false
+            val text = letterCuts.take(state.captureKey(), box.text.substring(0, box.at).takeLast(DeletionUndo.WINDOW))
+                ?: return false
+            return captureWrite(target, box, box.typed(text), raw = true)
+        }
+        val ic = currentInputConnection ?: return false
+        dropComposingForSelectionEdit(ic)
+        val now = letterSwipeText() ?: return false
+        if (now.hasSelection) return false
+        val text = letterCuts.take(null, now.text) ?: return false
+        clearDeletionRun()
+        invalidateExpectedSelection()
+        // Under any legacy encoding the edits go through, as it was read.
+        rawFieldConnection()?.commitText(text, 1)
+        lastGestureWord = null
+        lastRevertible = null
+        clearSwapOffer()
+        syncPreviousWordFromField(ic)
+        refreshSuggestions()
+        return true
+    }
+
+    /**
+     * The text up to the caret, and the selection after it, wherever the keys
+     * type: one of the keyboard's own boxes, or the field as it really is.
+     * Null where it cannot be read, in a password, which is not kept around
+     * for anything (#1077), and in the word card's speller, which edits itself.
+     */
+    private fun letterSwipeText(): CaretText? {
+        val state = _uiState.value
+        val target = state.captureTarget()
+        if (target == CaptureTarget.WMPASS_TEXT || target == CaptureTarget.WORD_SPELL) return null
+        if (target == null && state.secureField) return null
+        state.captureCaretText()?.let { box ->
+            val from = (box.selectionStart - DeletionUndo.WINDOW).coerceAtLeast(0)
+            return CaretText(
+                box.text.substring(from, box.selectionEnd),
+                caret = box.selectionEnd - from,
+                anchor = box.selectionStart - from,
+            )
+        }
+        if (backspaceEditsBuffer() || keypadSum != null || isNullField()) return null
+        val ic = rawFieldConnection() ?: return null
+        val before = ic.getTextBeforeCursor(DeletionUndo.WINDOW, 0)?.toString() ?: return null
+        val selected = ic.getSelectedText(0)?.toString().orEmpty()
+        return CaretText(before + selected, caret = before.length + selected.length, anchor = before.length)
     }
 
     /**
@@ -51557,6 +51648,8 @@ open class WMKeyboardService : InputMethodService() {
             onKeep = ::onDeleteSwipeKeep,
             onCancel = ::onDeleteSwipeCancel,
             onShiftForward = ::onDeleteShiftForward,
+            onLetterDelete = ::onLetterSwipeDelete,
+            onLetterRestore = ::onLetterSwipeRestore,
         )
     }
 

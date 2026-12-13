@@ -10903,6 +10903,11 @@ data class GestureSettings(
      */
     val oneFingerDistanceDp: Int = 64,
     /**
+     * A [oneFingerSwipes] swipe left deletes as the finger goes and one right
+     * puts the text back, in place of the two directions' actions (#1822).
+     */
+    val oneFingerDelete: OneFingerDelete = OneFingerDelete.OFF,
+    /**
      * Holding `?123` still and tapping a key runs the action bound to that key
      * instead of typing it (issue #754). On by default: a tap that lands while
      * `?123` is down has typed a letter off the wrong layer until now, and a
@@ -17054,6 +17059,7 @@ class SettingsRepository(private val context: Context) {
             oneFingerBindings = p[GESTURE_ONE_FINGER_BINDINGS]?.let(OneFingerSwipeCodec::decode)
                 ?: defaults.gesture.oneFingerBindings,
             oneFingerDistanceDp = OneFingerSwipePrefs.distanceDp(p) ?: defaults.gesture.oneFingerDistanceDp,
+            oneFingerDelete = OneFingerSwipePrefs.delete(p) ?: defaults.gesture.oneFingerDelete,
             symbolChords = p[GESTURE_SYMBOL_CHORDS] ?: defaults.gesture.symbolChords,
             chords = p[GESTURE_CHORDS]?.let(SymbolChordCodec::decode) ?: defaults.gesture.chords,
             shakeAction = p[GESTURE_SHAKE_ACTION]?.let(ShakeActionCodec::decode) ?: defaults.gesture.shakeAction,
@@ -27222,6 +27228,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setOneFingerDistanceDp(value: Int) =
         editPrefs { OneFingerSwipePrefs.setDistanceDp(it, value) }
+
+    suspend fun setOneFingerDelete(value: OneFingerDelete) =
+        editPrefs { OneFingerSwipePrefs.setDelete(it, value) }
 
     suspend fun setSymbolChords(value: Boolean) =
         editPrefs { it[GESTURE_SYMBOL_CHORDS] = value }

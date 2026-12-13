@@ -50,7 +50,8 @@ internal class OneFingerSwipeTracker(
     private var lifted = false
 
     /** The direction it was claimed in. */
-    private var claimedAs: SwipeDirection? = null
+    var claimedAs: SwipeDirection? = null
+        private set
 
     /** The finger is a swipe; from here every change belongs to it. */
     var claimed = false

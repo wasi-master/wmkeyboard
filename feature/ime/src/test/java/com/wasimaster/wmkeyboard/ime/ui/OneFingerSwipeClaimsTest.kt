@@ -7,6 +7,7 @@ import com.wasimaster.wmkeyboard.core.layout.SwipeDirection
 import com.wasimaster.wmkeyboard.core.settings.FlickDistanceRange
 import com.wasimaster.wmkeyboard.core.settings.GestureSettings
 import com.wasimaster.wmkeyboard.core.settings.LayoutBehaviorSettings
+import com.wasimaster.wmkeyboard.core.settings.OneFingerDelete
 import com.wasimaster.wmkeyboard.core.settings.OneFingerDistanceRange
 import com.wasimaster.wmkeyboard.ime.FlickLimits
 import com.wasimaster.wmkeyboard.ime.KeyFlickDirection
@@ -185,6 +186,26 @@ class OneFingerSwipeClaimsTest {
         val off = mapOf(SwipeDirection.UP to KeyAlternate(KeyAction.None))
         assertEquals(Is.FLICK to SwipeDirection.UP, read(120f, 0f, bindings = off))
         assertEquals(Is.SWIPE to SwipeDirection.LEFT, read(120f, 270f, bindings = off))
+    }
+
+    /** #1822: deleting as the finger goes needs no action on either side, and leaves up and down alone. */
+    @Test
+    fun `left and right are swipes while they delete and put back, whatever they are bound to`() {
+        val nothing = SwipeDirection.entries.associateWith { KeyAlternate(KeyAction.None) }
+        for (unit in OneFingerDelete.entries) {
+            val claim = oneFingerClaims(
+                gesture = GestureSettings(oneFingerBindings = nothing, oneFingerDelete = unit),
+                behavior = LayoutBehaviorSettings(),
+                dpPx = 1f,
+                keyHeightPx = keyHeight,
+                flickFloorPx = flickFloor,
+                rowPages = false,
+            )
+            val sideways = if (unit == OneFingerDelete.OFF) Float.POSITIVE_INFINITY else 64f
+            assertEquals(sideways, claim(SwipeDirection.LEFT), 0f)
+            assertEquals(sideways, claim(SwipeDirection.RIGHT), 0f)
+            assertEquals(Float.POSITIVE_INFINITY, claim(SwipeDirection.UP), 0f)
+        }
     }
 
     // ---- taps that slide ----
