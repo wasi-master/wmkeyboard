@@ -417,6 +417,24 @@ class ClockLogicTest {
     }
 
     @Test
+    fun distanceFromTheEndOfALongMonthKeepsItsDays() {
+        // 31 January plus one month is 28 February, so 1 March is a month and a day on.
+        val d = DateMath.between(LocalDay(2026, 1, 31), LocalDay(2026, 3, 1))
+        assertEquals(0, d.years)
+        assertEquals(1, d.months)
+        assertEquals(1, d.restDays)
+        // 31 March plus one month is 30 April.
+        val e = DateMath.between(LocalDay(2026, 3, 31), LocalDay(2026, 5, 1))
+        assertEquals(1, e.months)
+        assertEquals(1, e.restDays)
+        // The same distance read backwards.
+        val back = DateMath.between(LocalDay(2026, 3, 1), LocalDay(2026, 1, 31))
+        assertEquals(-29L, back.days)
+        assertEquals(1, back.months)
+        assertEquals(1, back.restDays)
+    }
+
+    @Test
     fun workdaysSkipWeekends() {
         // Mon 2026-10-12 to Mon 2026-10-19: five workdays.
         assertEquals(5L, DateMath.workdays(LocalDay(2026, 10, 12), LocalDay(2026, 10, 19)))

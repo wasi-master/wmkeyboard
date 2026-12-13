@@ -137,15 +137,16 @@ object DateMath {
         var years = b.year - a.year
         var months = b.month - a.month
         var rest = b.day - a.day
-        if (rest < 0) {
-            months -= 1
-            // Borrow the length of the month before b.
-            val prev = b.plusMonths(-1)
-            rest += LocalDay.lengthOfMonth(prev.year, prev.month)
-        }
+        if (rest < 0) months -= 1
         if (months < 0) {
             years -= 1
             months += 12
+        }
+        if (rest < 0) {
+            // Count the days on from a moved by the whole years and months, the
+            // way plusMonths clamps it: 31 January + 1 month is 28 February, so
+            // 1 March is one more day, not the length of February short of it.
+            rest = (b.epochDay - a.plusMonths(years * 12L + months).epochDay).toInt()
         }
         val sign = if (days < 0) -1 else 1
         return DayDistance(
