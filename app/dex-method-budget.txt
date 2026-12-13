@@ -51,10 +51,10 @@ com.wasimaster.wmkeyboard.app.ThemeScreensKt.ThemeEditorContent  14100  1728  # 
 com.wasimaster.wmkeyboard.ime.ui.CameraToolPanelKt.CameraContent  9400  1600  # camera tool panel, composed when the tool opens
 com.wasimaster.wmkeyboard.ime.ui.KeyboardScreenKt.KeyboardScreen  15300  4480  # outer keyboard composable: collects the state without reading it, so it recomposes only when the service recomposes the root (see its opening comment)
 com.wasimaster.wmkeyboard.ime.WMKeyboardService.restorePersistentSurface  1500  4288  # once per show
-com.wasimaster.wmkeyboard.core.settings.KeyboardModesKt.applyMode  4100  3712  # once per settings or mode change: one register per KeyboardSettings field, like its copy
+com.wasimaster.wmkeyboard.core.settings.KeyboardModesKt.applyMode  4100  3776  # once per settings or mode change: one register per KeyboardSettings field, like its copy
 com.wasimaster.wmkeyboard.core.settings.ProviderSettingsKt.withProviderChoices  2800  4800  # once per settings read: copies KeyboardSettings and its provider sections
 com.wasimaster.wmkeyboard.ime.WMKeyboardService.cycleVoiceMic  900  3200  # a tap on the mic key's mode cycle: writes a KeyboardSettings copy
-com.wasimaster.wmkeyboard.ime.WMKeyboardService.onVoiceModePick  960  3264  # a pick in the voice mode menu: the same
+com.wasimaster.wmkeyboard.ime.WMKeyboardService.onVoiceModePick  960  3328  # a pick in the voice mode menu: the same
 com.wasimaster.wmkeyboard.ime.WMKeyboardService.onVoiceEnginePick  900  3264  # a pick in the voice engine menu: the same
 com.wasimaster.wmkeyboard.core.settings.PowerSavingSettingsKt.underPowerSaving  2200  3520  # once per settings or power change: a few KeyboardSettings copies
 com.wasimaster.wmkeyboard.ime.WMKeyboardService.onAiPickTranslateTo  1400  3776  # a pick in the AI panel: a copy of the state and one of the settings in it
