@@ -18564,6 +18564,7 @@ private fun KeyboardBody(
                         onInsert = onScannedInsert,
                         onShare = onScannedShare,
                         onOpenUrl = onScannedUrlOpen,
+                        scans = toolHold.scans,
                         onRequestPermission = onCameraPermissionRequest,
                         onClose = { onPanelChange(PanelMode.QR_SCAN) },
                     )
@@ -38778,6 +38779,8 @@ data class ToolHoldCallbacks(
     val trackpadMouse: TrackpadMouseSeam = TrackpadMouseSeam(),
     /** The camera's and the text scanner's copy, save and translate (#807); same reason as [dictionaryBar]. */
     val photo: PhotoCallbacks = PhotoCallbacks(),
+    /** The codes the QR scanner read before (#1820); here for the same reason as [dictionaryBar]. */
+    val scans: ScanHistoryCallbacks = ScanHistoryCallbacks(),
     /**
      * The GIF and sticker panels' height bar let go: how many dp taller than
      * the keyboard the emoji, GIF and sticker panels open. Here for the same

@@ -956,6 +956,11 @@
     <string name="tooldetail_qr_scan_auto_title">Insert automatically</string>
     <string name="tooldetail_qr_scan_auto_subtitle">Type the text of the code as soon as the keyboard finds one, with no confirm press</string>
     <string name="tooldetail_qr_scan_auto_info">The text of a code is typed as soon as the keyboard finds the code, without a press to confirm. Use this to scan many codes quickly. Leave it off to check each code before it is typed. This setting is off by default.</string>
+    <!-- Keeps every scanned code as a clip in the clipboard history (#1820). -->
+    <string name="tooldetail_qr_scan_keep_title">Keep scans in clipboard history</string>
+    <string name="tooldetail_qr_scan_keep_subtitle">Each code you scan is saved as a clip with the tag scan, so you can find it later</string>
+    <string name="tooldetail_qr_scan_keep_info">The text of each code you scan is saved in the clipboard history with the tag \"scan\". The history button in the scanner opens the clipboard with only your scans. A scan is kept as long as your other clips: the time set in Clipboard expiry. Pin a scan to keep it for good. Nothing is saved while incognito pauses the clipboard. This setting is off by default.</string>
+    <string name="tooldetail_qr_scan_keep_off_reason">Scans are kept in the clipboard history, and the clipboard history is off</string>
     <string name="tooldetail_qr_scan_haptics_title">Vibrate on detection</string>
     <string name="tooldetail_qr_scan_haptics_subtitle">A short buzz when the keyboard finds a code</string>
     <string name="tooldetail_qr_scan_haptics_info">The phone gives a short buzz when the keyboard finds a code. This setting is on by default.</string>

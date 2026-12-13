@@ -3559,6 +3559,21 @@ internal fun ToolDetailSettings(
                         info = stringResource(R.string.tooldetail_qr_scan_auto_info),
                     ) { scope.launch { repository.setQrScanAutoInsert(it) } }
                 }
+                item {
+                    // The scans are clips, so there is nowhere to keep them with the history off.
+                    ToggleSetting(
+                        R.string.tooldetail_qr_scan_keep_title,
+                        stringResource(R.string.tooldetail_qr_scan_keep_subtitle),
+                        settings.watch { it.scanner.qrScanKeep },
+                        enabled = settings.watch { it.clipboard.history },
+                        disabledReason = rememberDisabledReason(
+                            stringResource(R.string.tooldetail_qr_scan_keep_off_reason),
+                            R.string.clipboard_history_title,
+                        ),
+                        default = SettingsDefaults.scanner.qrScanKeep,
+                        info = stringResource(R.string.tooldetail_qr_scan_keep_info),
+                    ) { scope.launch { repository.setQrScanKeep(it) } }
+                }
                 item(level = SettingLevel.ADVANCED) {
                     ToggleSetting(
                         R.string.tooldetail_qr_scan_haptics_title,

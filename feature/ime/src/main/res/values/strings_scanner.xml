@@ -53,6 +53,12 @@
     <!-- QR code and barcode scanner panel. -->
     <string name="ime_scanner_qr_hint">Point the camera at a QR code or a barcode</string>
     <string name="ime_scanner_qr_picture_desc">Scan a code from a picture</string>
+    <!-- The button that opens the clipboard with only the codes scanned before (#1820). -->
+    <string name="ime_scanner_qr_history_desc">Codes you scanned before</string>
+    <!-- The tag a scanned code gets in the clipboard history, shown as #scan. One short word. -->
+    <string name="ime_clip_tag_scan">scan</string>
+    <!-- Where a clip came from, on its card: a code read by the QR and barcode scanner. -->
+    <string name="ime_clip_from_scan">Scanned code</string>
     <string name="ime_scanner_ocr_picture_desc">Read text from a picture</string>
     <string name="ime_scanner_qr_picture_none">No QR code or barcode found in that picture</string>
     <string name="ime_scanner_qr_permission_body">The scanner needs the camera to read QR codes and barcodes. Your device does all of the decoding.</string>

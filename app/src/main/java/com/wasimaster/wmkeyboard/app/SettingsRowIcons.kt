@@ -2970,6 +2970,9 @@ internal object SettingsRowIcons {
         put(R.string.typing_trail_color_title) { Icons.Outlined.Palette }
         put(R.string.typing_two_thumb_pinyin_pause_title) { Icons.Outlined.Translate }
 
+        // ---- QR and barcode scanner ----
+        put(R.string.tooldetail_qr_scan_keep_title) { Icons.Outlined.History }
+
         // ---- Spaces ----
         put(R.string.typing_space_mixed_scripts_title) { Icons.Outlined.SpaceBar }
         put(R.string.typing_spacebar_preview_title) { Icons.Outlined.Preview }

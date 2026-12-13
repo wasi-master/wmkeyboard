@@ -78,6 +78,12 @@ The first code it decodes freezes into a result card: the code on the left, and 
 
 To read a code that's already on your phone, such as a screenshot of a QR code, tap the picture button in the bottom-left corner of the camera view. The keyboard's [file manager](/tools/files/) opens, or Android's photo picker in the Play Store build, and the photo you choose is read the same way, on-device, landing on the same result card. When the picture holds no code, a short message says so and the camera view stays up.
 
+### Codes you scanned before
+
+From the next version after 0.6.9rc1, **Keep scans in clipboard history** saves the text of every code you scan as a clip, whether you insert it or not. It's off by default, and it needs [clipboard history](/tools/clipboard/) on. Each scan gets the tag `#scan`. A history button then appears next to the picture button in the camera view, and it opens the clipboard with only your scans in it; tap one to type it. The same list is a tap on the **#scan** chip in the clipboard's [filter row](/tools/clipboard/#filtering-and-sorting).
+
+A scan is a clip like any other, so it goes when your [clipboard expiry](/tools/clipboard/#expiry-and-the-entry-cap) says, 24 hours unless you changed it. Pin the ones to keep, or set a longer expiry. Scanning the same code again moves it to the top rather than adding it twice. The setup code of an authenticator app holds a secret, so it follows what the clipboard does with [passwords](/tools/clipboard/#passwords-are-handled-deliberately) and by default isn't kept. Nothing is kept where the clipboard itself is paused, in incognito for example.
+
 ### Which reader decodes codes
 
 Two readers can decode what the camera sees, and the result card is the same with either.
@@ -103,6 +109,7 @@ All three scanners have their own settings screen, and all three start with the 
 
 - **Read codes with zxing-cpp**: off by default, and shown only where ML Kit's reader can run. Decodes with the open-source reader instead; see [which reader decodes codes](#which-reader-decodes-codes). The caption above the rows names the reader in use.
 - **Insert automatically**: off by default. With it on, the scanned code's text types into your field the instant it's spotted, with no confirm tap.
+- **Keep scans in clipboard history** (from the next version after 0.6.9rc1): off by default. Saves each scanned code as a clip tagged `#scan`; see [codes you scanned before](#codes-you-scanned-before).
 - **Vibrate on detection**: on by default. A short buzz when a code is spotted.
 - **Load link details**: off by default. When a scanned value is a web link, it fetches the page's title and description to show above the result. That needs a network connection. [Power Saving mode](/typing/power-saving/) force-disables this row while its background-network toggle is on.
 

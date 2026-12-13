@@ -568,6 +568,17 @@ private object ClipPanelMemory {
     var oldest: Boolean = false
 }
 
+/**
+ * The tag the panel opens filtered to, asked for from outside it: the
+ * scanner's history button opens it on the codes read before (#1820). Read
+ * once by the next panel to open, so a plain open after it is unfiltered.
+ */
+internal object ClipOpenOn {
+    var tag: String? = null
+
+    fun take(): String? = tag.also { tag = null }
+}
+
 /** The space under each item of the history grid; see the grid's own note. */
 private val ClipItemGap = 6.dp
 
@@ -939,7 +950,9 @@ internal fun rememberClipboardPanelSession(state: KeyboardUiState): ClipboardPan
     val stemMatcher = remember(query, regexSearch, clipLanguage) {
         com.wasimaster.wmkeyboard.core.clipboard.clipStemMatcher(query, regexSearch, clipLanguage)
     }
-    val filters = remember { mutableStateOf(ClipPanelMemory.filters) }
+    val filters = remember {
+        mutableStateOf(ClipOpenOn.take()?.let { ClipFilters(tags = listOf(it)) } ?: ClipPanelMemory.filters)
+    }
     val oldest = remember { mutableStateOf(ClipPanelMemory.oldest) }
     val tagOrder = state.settings.clipboard.tagOrder
     val clipTags = remember(clipItems, tagOrder) { clipTagsIn(clipItems, tagOrder) }

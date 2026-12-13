@@ -57121,6 +57121,39 @@ open class WMKeyboardService : InputMethodService() {
         ic.commitText(text, 1)
     }
 
+    /**
+     * The scanner read [text] off a code (#1820): into the clipboard history
+     * as it is, tagged as a scan, when the user asked for that. The history's
+     * own rules say when nothing is kept. A sign-in app's setup code holds
+     * the secret its codes are made from, so it goes by what the clipboard
+     * does with passwords; anything else on a code is what was asked for.
+     */
+    private fun onCodeScanned(text: String) {
+        val state = _uiState.value
+        if (!state.settings.scanner.qrScanKeep || !state.settings.clipboard.history) return
+        if (!isClipboardAccessible() || clipCapturePaused(state)) return
+        val handling = state.settings.clipboard.sensitiveHandling
+        val secret = text.startsWith("otpauth", ignoreCase = true) && handling != SensitiveClipHandling.KEEP
+        if (secret && handling == SensitiveClipHandling.NEVER_SAVE) return
+        val added = clipboardStore.add(text, sourceApp = getString(R.string.ime_clip_from_scan), sensitive = secret) ?: return
+        val tag = getString(R.string.ime_clip_tag_scan)
+        if (added.tags.none { it.equals(tag, ignoreCase = true) }) clipboardStore.setTags(added.id, added.tags + tag)
+        saveClipboardSoon()
+        _uiState.update { it.copy(clipboardItems = clipboardStore.items()) }
+        if (added.kind == ClipKind.LINK) fetchLinkPreviews()
+    }
+
+    /** The scanner's history button (#1820): the clipboard, showing only the codes read before. */
+    private fun onScanHistoryOpen() {
+        if (!isClipboardAccessible()) return
+        // Scans go into the main clipboard, so a named one left open has none of them.
+        if (_uiState.value.settings.clipboard.activeClipboard.isNotEmpty()) {
+            serviceScope.launch { settingsRepository.setActiveClipboard("") }
+        }
+        com.wasimaster.wmkeyboard.ime.ui.ClipOpenOn.tag = getString(R.string.ime_clip_tag_scan)
+        onPanelChange(PanelMode.CLIPBOARD, haptic = false)
+    }
+
     /** Hand a scanned QR/barcode's text to another app (#987). */
     fun onScannedTextShare(text: String) {
         vibrate()
@@ -60564,6 +60597,10 @@ open class WMKeyboardService : InputMethodService() {
                 onCopy = ::onPhotoCopy,
                 onSave = ::onPhotoSave,
                 onTranslateText = { openMacroSearch(PanelMode.TRANSLATE, it) },
+            ),
+            scans = com.wasimaster.wmkeyboard.ime.ui.ScanHistoryCallbacks(
+                onRead = ::onCodeScanned,
+                onOpen = ::onScanHistoryOpen,
             ),
             onMediaPanelHeight = ::onMediaPanelHeight,
             onPanelOverKeysHeight = ::onPanelOverKeysHeight,

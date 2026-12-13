@@ -4211,6 +4211,8 @@ data class ScannerSettings(
     val qrScanHaptics: Boolean = true,
     /** Insert a scanned code into the field the moment it is spotted. */
     val qrScanAutoInsert: Boolean = false,
+    /** Keep every code read in the clipboard history, tagged as a scan (#1820). Needs the history on. */
+    val qrScanKeep: Boolean = false,
     /**
      * Read codes with zxing-cpp even where ML Kit's barcode reader can run.
      * ML Kit stays the default there; everywhere else zxing-cpp is the only
@@ -15631,6 +15633,7 @@ class SettingsRepository(private val context: Context) {
         private val OCR_ONLINE_KEY = stringPreferencesKey("ocr_online_key")
         private val QR_SCAN_HAPTICS = booleanPreferencesKey("qr_scan_haptics")
         private val QR_SCAN_AUTO_INSERT = booleanPreferencesKey("qr_scan_auto_insert")
+        private val QR_SCAN_KEEP = booleanPreferencesKey("qr_scan_keep")
         private val QR_SCAN_ZXING = booleanPreferencesKey("qr_scan_zxing")
         private val QR_SCAN_LINK_PREVIEWS = booleanPreferencesKey("qr_scan_link_previews")
         private val CURRENCY_DECIMALS = intPreferencesKey("currency_decimals")
@@ -18594,6 +18597,7 @@ class SettingsRepository(private val context: Context) {
             ocrOnlineKey = p[OCR_ONLINE_KEY] ?: defaults.scanner.ocrOnlineKey,
             qrScanHaptics = p[QR_SCAN_HAPTICS] ?: defaults.scanner.qrScanHaptics,
             qrScanAutoInsert = p[QR_SCAN_AUTO_INSERT] ?: defaults.scanner.qrScanAutoInsert,
+            qrScanKeep = p[QR_SCAN_KEEP] ?: defaults.scanner.qrScanKeep,
             qrZxing = p[QR_SCAN_ZXING] ?: defaults.scanner.qrZxing,
             qrScanLinkPreviews = p[QR_SCAN_LINK_PREVIEWS]
                 ?: defaults.scanner.qrScanLinkPreviews,
@@ -21324,6 +21328,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setQrScanAutoInsert(value: Boolean) =
         editPrefs { it[QR_SCAN_AUTO_INSERT] = value }
+
+    suspend fun setQrScanKeep(value: Boolean) =
+        editPrefs { it[QR_SCAN_KEEP] = value }
 
     suspend fun setQrScanZxing(value: Boolean) =
         editPrefs { it[QR_SCAN_ZXING] = value }
