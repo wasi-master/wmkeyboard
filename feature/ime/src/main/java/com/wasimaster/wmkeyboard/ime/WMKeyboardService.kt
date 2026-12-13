@@ -2767,7 +2767,9 @@ open class WMKeyboardService : InputMethodService() {
             // they opened a sentence with was learned with its capital, then
             // offered that way mid-sentence: "Toolbar" for "toolb" (#679).
             val opensSentence = previousWord == WordContext.SENTENCE_START
-            composingCaseTrusted = state.shiftState == ShiftState.OFF ||
+            // Small letters say nothing where every word is written in them:
+            // an app set to no automatic capitals (#1341).
+            composingCaseTrusted = (state.shiftState == ShiftState.OFF && suggestionEngine?.automaticCapitals != false) ||
                 (state.shiftState == ShiftState.ON && state.shiftPressedByUser && !opensSentence)
         }
         val caret = readingCaret
@@ -4918,6 +4920,25 @@ open class WMKeyboardService : InputMethodService() {
     }
 
     /**
+     * Whether the user ruled automatic capitals out here: the app is on
+     * Capitals by app as No automatic capitals, or the mode in use turns them
+     * off (#1341). Not the Automatic capital letters switch itself: with that
+     * off everywhere, Capitals from the word list is a choice of its own.
+     */
+    private fun capitalsRuledOut(): Boolean {
+        val state = _uiState.value
+        val base = baseSettings ?: state.settings
+        if (base.autoText.capitalize && currentPackage?.let { base.autoText.capitalsByApp[it] } == false) return true
+        val mode = state.activeModes.activeModeId ?: return false
+        return base.keyboardModes.any { it.id == mode && it.autoCapitalize == false }
+    }
+
+    /** Takes [capitalsRuledOut] to the strip and the corrections, which no field flag reaches. */
+    private fun syncAutomaticCapitals() {
+        suggestionEngine?.automaticCapitals = !capitalsRuledOut()
+    }
+
+    /**
      * Where a word the keyboard itself blocks lands: the language being typed
      * when the user chose that, or the global list (#136).
      */
@@ -6729,6 +6750,7 @@ open class WMKeyboardService : InputMethodService() {
                     settings.suggestionStrip.blockOffensiveWords
                 suggestionEngine?.skipAllCapsAutocorrect = settings.correction.skipAllCaps
                 suggestionEngine?.dictionaryCapitalsEnabled = settings.correction.dictionaryCapitals
+                syncAutomaticCapitals()
                 suggestionEngine?.learnedWordMinCount =
                     settings.suggestionStrip.learnedWordMinCount
                 suggestionEngine?.nextWordReach = settings.suggestionStrip.nextWordReach()
@@ -7408,6 +7430,7 @@ open class WMKeyboardService : InputMethodService() {
                 skipAllCapsAutocorrect = _uiState.value.settings.correction.skipAllCaps
                 dictionaryCapitalsEnabled = _uiState.value.settings.correction.dictionaryCapitals
                 contactCapitalsEnabled = !_uiState.value.incognitoOn
+                automaticCapitals = !capitalsRuledOut()
                 dictionaryCapitals = loadDictionaryCapitals()
                 dictionarySpellings = loadDictionarySpellings()
                 bundledCapitals = loadBundledCapitals()
@@ -12194,6 +12217,8 @@ open class WMKeyboardService : InputMethodService() {
                 restorePersistentSurface()
             }
         }
+        // Ahead of the first suggestions below, which offer a sentence's openers.
+        syncAutomaticCapitals()
         // Register follows the field: a chat composer and an email body want
         // differently-ranked strips (no-op unless the setting is on).
         pushRegister(_uiState.value.settings)
@@ -29977,7 +30002,11 @@ open class WMKeyboardService : InputMethodService() {
         val head = ic.getTextBeforeCursor(was.length + 1 + EDGE_CAPS_LOOKBACK, 0)?.toString()
             ?.dropLast(was.length + 1)?.trimEnd().orEmpty()
         val opensSentence = head.isEmpty() || head.last() in SENTENCE_ENDERS
-        val display = if (opensSentence) fixed.replaceFirstChar { it.uppercaseChar() } else fixed
+        val display = if (opensSentence && engine.automaticCapitals) {
+            fixed.replaceFirstChar { it.uppercaseChar() }
+        } else {
+            fixed
+        }
         val original = "$was "
         val committed = "$display "
         ic.beginBatchEdit()
@@ -30969,6 +30998,9 @@ open class WMKeyboardService : InputMethodService() {
         if (contactNames.contains(lower)) return true
         val engine = suggestionEngine ?: return true
         if (!engine.isKnownWord(lower)) return true
+        // Nothing is shown with a capital where the app is to get none (#1341),
+        // which makes a name no less of one.
+        if (!engine.automaticCapitals) return !engine.spellsInLowerCase(lower)
         val listed = engine.displayOf(lower)
         return listed.isNotEmpty() && Character.isUpperCase(listed.codePointAt(0))
     }
@@ -50665,6 +50697,7 @@ open class WMKeyboardService : InputMethodService() {
                 ),
             )
         }
+        syncAutomaticCapitals()
         // A space held back for the next letter (#679) is not owed under a
         // mode whose every space is the user's (#1234).
         if (!settings.gesture.autoSpaceAfterGlide && !settings.suggestionStrip.autoSpaceAfterSuggestion) {

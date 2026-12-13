@@ -102,6 +102,29 @@ class DictionaryCapitalsTest {
         assertEquals("frühstück", engine.shouldAutocorrect("fruhstuck"))
     }
 
+    /** #1341: an app on No automatic capitals gets none from the strip or the space bar either. */
+    @Test fun anAppWithoutAutomaticCapitalsGetsNone() {
+        val engine = engine().apply { automaticCapitals = false }
+        assertEquals("haus", engine.displayOf("haus"))
+        assertEquals("haus", engine.displayOf("Haus"))
+        assertNull(engine.spaceCapital("haus", apostrophes = true, corrects = true))
+        assertNull(engine.shouldAutocorrect("haus"))
+        assertEquals("an address is stored text", "Haus@Zeit.de", engine.displayOf("Haus@Zeit.de"))
+        engine.automaticCapitals = true
+        assertEquals("Haus", engine.displayOf("haus"))
+    }
+
+    @Test fun aSpellingKeptOnPurposeOutlivesAnAppWithoutCapitals() {
+        val words = UserLexicon(null)
+        words.addWord("Haus")
+        words.pinCase("haus", true)
+        val engine = SuggestionEngine(PackedTrie.EMPTY, BengaliPhoneticIndex(emptyList()), words).apply {
+            primaryLanguageId = "de"
+            automaticCapitals = false
+        }
+        assertEquals("Haus", engine.displayOf("haus"))
+    }
+
     @Test fun theSwitchTurnsItOff() {
         val engine = engine().apply { dictionaryCapitalsEnabled = false }
         assertNull(engine.shouldAutocorrect("haus"))

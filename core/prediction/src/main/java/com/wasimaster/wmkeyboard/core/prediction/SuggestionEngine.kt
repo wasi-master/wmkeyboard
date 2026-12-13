@@ -1419,6 +1419,17 @@ class SuggestionEngine(
     var contactCapitalsEnabled: Boolean = true
 
     /**
+     * Off while typing in an app, or under a mode, set to no automatic
+     * capitals (#1341): every word is then offered, glided and corrected to in
+     * small letters, whoever spells it with a capital, the lists, the openers
+     * of a sentence, a contact and the user's own memory alike. Two things
+     * still give one: a capital typed in the word itself ([matchCase]), and a
+     * spelling the user pinned. The IME sets it per field.
+     */
+    @Volatile
+    var automaticCapitals: Boolean = true
+
+    /**
      * Every cased spelling of the loaded word lists whose language writes its
      * capitals as letters of their own, by language id
      * ([DictionaryCapitals.spellingsOf]). Klingon's `qaH` and `QaH` are two
@@ -7997,6 +8008,8 @@ class SuggestionEngine(
             spelling?.takeIf { it == listed || !inDictionaries(lower, includePlatform = false) }
         val spelling = when {
             userLexicon.isCasePinned(lower) -> asked(own)
+            // No automatic capitals in this app (#1341).
+            !automaticCapitals -> null
             // A word learned in small letters is the word as typed, not a
             // choice of case: it is how a lone "i" got learned the one time
             // its capital was held back, and from then on it outvoted the
@@ -9436,8 +9449,12 @@ class SuggestionEngine(
     fun elide(word: String): String? {
         val reading = apostropheReading(word.lowered()) ?: return null
         if (!reading.shadowed) return null
-        return matchCase(word, reading.spelling).takeIf { it != word }
+        return matchCase(word, apostropheCase(reading.spelling)).takeIf { it != word }
     }
+
+    /** An apostrophe [spelling] as this field wants it: `i'm` where [automaticCapitals] are off. */
+    private fun apostropheCase(spelling: String): String =
+        if (automaticCapitals || caseExact) spelling else spelling.lowered()
 
     /**
      * The apostrophe spelling [word] may have been meant as, when it is a
@@ -9448,7 +9465,7 @@ class SuggestionEngine(
     fun apostropheOffer(word: String): String? {
         val reading = apostropheReading(word.lowered()) ?: return null
         if (reading.shadowed) return null
-        return matchCase(word, reading.spelling).takeIf { it != word }
+        return matchCase(word, apostropheCase(reading.spelling)).takeIf { it != word }
     }
 
     /**
@@ -9467,11 +9484,11 @@ class SuggestionEngine(
 
     /** [Apostrophes.fixExplicit] for a glided [word], less a contraction the user has hidden (#1669). */
     fun declaredContraction(word: String): String? =
-        Apostrophes.fixExplicit(word)?.takeUnless { hidesRepair(word.lowered(), it) }
+        Apostrophes.fixExplicit(word)?.takeUnless { hidesRepair(word.lowered(), it) }?.let(::apostropheCase)
 
     /** [Apostrophes.leadsAfter] for a glided [word], less a contraction the user has hidden (#1669). */
     fun leadingContraction(word: String, previousWord: String?): String? =
-        Apostrophes.leadsAfter(word, previousWord)?.takeUnless { hidesRepair(word.lowered(), it) }
+        Apostrophes.leadsAfter(word, previousWord)?.takeUnless { hidesRepair(word.lowered(), it) }?.let(::apostropheCase)
 
     /**
      * The engine's own verdict on [word], from the dictionaries and the walk
@@ -9944,7 +9961,7 @@ class SuggestionEngine(
             val shown = displayForm(key)
             when {
                 shown != key -> shown
-                inDictionaries(key) || userLexicon.contains(key) -> key
+                !automaticCapitals || inDictionaries(key) || userLexicon.contains(key) -> key
                 else -> word
             }
         }
@@ -10348,6 +10365,7 @@ class SuggestionEngine(
      */
     fun displayOf(word: String): String {
         if (word.isEmpty()) return word
+        if (!automaticCapitals && !caseExact) return withoutCapitals(word)
         val key = word.lowercase()
         if (key != word) return word
         // The list's commonest spelling, before anything the user's own case
@@ -10367,6 +10385,16 @@ class SuggestionEngine(
         if (userLexicon.isCasePinned(key)) return word
         val listed = listSpelling(key)
         return platformCapital(key, listed) ?: listed ?: word
+    }
+
+    /**
+     * [word] as [automaticCapitals] off leaves it: in small letters, unless the
+     * user pinned a spelling for it. An address is stored text, not a word.
+     */
+    private fun withoutCapitals(word: String): String {
+        if ('@' in word) return word
+        val lower = word.lowered()
+        return userLexicon.displayOf(lower)?.takeIf { userLexicon.isCasePinned(lower) } ?: lower
     }
 
     /**
