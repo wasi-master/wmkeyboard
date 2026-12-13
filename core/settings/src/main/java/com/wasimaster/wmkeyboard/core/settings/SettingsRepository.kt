@@ -2425,6 +2425,13 @@ data class ToolbarBehavior(
      */
     val keepToolsSeconds: Int = 180,
     /**
+     * The tool also comes back when the keyboard hid and returned inside the
+     * same app (#1795): after a message is sent, or a swipe down. Within the
+     * same [keepToolsSeconds], and only with [keepToolsAcrossApps]. Off by
+     * default: the next chat then opens on the keys (#1406).
+     */
+    val keepToolsInApp: Boolean = false,
+    /**
      * Width of each pinned tool's background on the bar. 38 is the classic
      * circle; wider stretches it into a pill (pairs best with a low corner
      * radius and the scrollable bar for a Gboard-style strip). The background
@@ -15106,6 +15113,7 @@ class SettingsRepository(private val context: Context) {
         private val TOOLS_KEEP_ACROSS_APPS = booleanPreferencesKey("tools_keep_across_apps")
         private val TOOLS_KEEP_MINUTES = intPreferencesKey("tools_keep_minutes")
         private val TOOLS_KEEP_SECONDS = intPreferencesKey("tools_keep_seconds")
+        private val TOOLS_KEEP_IN_APP = booleanPreferencesKey("tools_keep_in_app")
         private val TOOLBAR_LABELS = booleanPreferencesKey("toolbar_labels")
         private val TOOLBAR_LABEL_SIZE = intPreferencesKey("toolbar_label_size")
         private val TOOL_CIRCLE_RADIUS = intPreferencesKey("tool_circle_radius")
@@ -18115,6 +18123,7 @@ class SettingsRepository(private val context: Context) {
             keepToolsSeconds = p[TOOLS_KEEP_SECONDS]?.coerceIn(KeepToolsSecondsRange)
                 ?: p[TOOLS_KEEP_MINUTES]?.let { (it * 60).coerceIn(KeepToolsSecondsRange) }
                 ?: defaults.toolbarBehavior.keepToolsSeconds,
+            keepToolsInApp = p[TOOLS_KEEP_IN_APP] ?: defaults.toolbarBehavior.keepToolsInApp,
             toolWidthDp = p[TOOLBAR_TOOL_WIDTH] ?: defaults.toolbarBehavior.toolWidthDp,
             iconSizeDp = p[TOOLBAR_ICON_SIZE] ?: defaults.toolbarBehavior.iconSizeDp,
             toolHeightDp = p[TOOLBAR_TOOL_HEIGHT] ?: defaults.toolbarBehavior.toolHeightDp,
@@ -21535,6 +21544,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setKeepToolsAcrossApps(value: Boolean) =
         editPrefs { it[TOOLS_KEEP_ACROSS_APPS] = value }
+
+    suspend fun setKeepToolsInApp(value: Boolean) =
+        editPrefs { it[TOOLS_KEEP_IN_APP] = value }
 
     suspend fun setKeepToolsSeconds(value: Int) =
         editPrefs {
@@ -26476,6 +26488,7 @@ class SettingsRepository(private val context: Context) {
         it.remove(TOOLS_KEEP_ACROSS_APPS)
         it.remove(TOOLS_KEEP_MINUTES)
         it.remove(TOOLS_KEEP_SECONDS)
+        it.remove(TOOLS_KEEP_IN_APP)
         it.remove(TOOLBAR_LABELS)
         it.remove(TOOLBAR_LABEL_SIZE)
         it.remove(SUGGESTION_TEXT_SCALE)

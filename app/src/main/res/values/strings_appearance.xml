@@ -188,6 +188,9 @@
     <string name="appearance_toolbar_keep_tools_minutes_title">How long a tool stays open</string>
     <string name="appearance_toolbar_keep_tools_minutes_subtitle">How long the tool waits for you to come back to the app</string>
     <string name="appearance_toolbar_keep_tools_minutes_info">When you leave an app with a tool open, the keyboard remembers the tool for this long, from 10 seconds to an hour. If you come back in time, the tool is still open. After that, the keyboard opens on its keys. The default is 3 minutes.</string>
+    <string name="appearance_toolbar_keep_tools_in_app_title">Keep a tool open inside the same app too</string>
+    <string name="appearance_toolbar_keep_tools_in_app_subtitle">The tool also comes back after you send a message or put the keyboard away</string>
+    <string name="appearance_toolbar_keep_tools_in_app_info">Normally a tool comes back only after you went to another app. With this on, it also comes back each time the keyboard goes down and up again in the same app: after you send a message, swipe the keyboard away, or open another chat. It comes back for as long as the time above allows. Close the tool yourself and it stays closed. Moving to another text box while the keyboard is up still closes it. This setting is off by default.</string>
     <string name="appearance_toolbar_labels_title">Tool labels</string>
     <string name="appearance_toolbar_labels_subtitle">Show the name of each tool below its icon on the toolbar</string>
     <string name="appearance_toolbar_labels_info">The keyboard draws a small name below every pinned tool. Increase the toolbar height to give the labels space.</string>

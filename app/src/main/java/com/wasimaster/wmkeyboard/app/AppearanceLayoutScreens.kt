@@ -854,6 +854,15 @@ internal fun AppearanceToolbarSettings(
                 info = stringResource(R.string.appearance_toolbar_keep_tools_minutes_info),
             ) { index -> scope.launch { repository.setKeepToolsSeconds(stopAt(index)) } }
         }
+        item(visible = keepTools) {
+            ToggleSetting(
+                R.string.appearance_toolbar_keep_tools_in_app_title,
+                stringResource(R.string.appearance_toolbar_keep_tools_in_app_subtitle),
+                settings.watch { it.toolbarBehavior.keepToolsInApp },
+                info = stringResource(R.string.appearance_toolbar_keep_tools_in_app_info),
+                default = SettingsDefaults.toolbarBehavior.keepToolsInApp,
+            ) { scope.launch { repository.setKeepToolsInApp(it) } }
+        }
         if (toolbarOn) item {
             ToggleSetting(
                 R.string.appearance_toolbar_labels_title,

@@ -13642,6 +13642,8 @@ open class WMKeyboardService : InputMethodService() {
         // left here brought emoji or the clipboard back over the next chat. A
         // tool is left when another app takes the keys, which every app does,
         // a home screen or the shade included: onStartInput marks it there.
+        // Someone who wants it back inside the app as well says so (#1795).
+        for (parked in parkedTools.values) parked.hidden = true
     }
 
     override fun onFinishInput() {
@@ -24559,7 +24561,16 @@ open class WMKeyboardService : InputMethodService() {
          * Ends when another app takes the keys.
          */
         var held: Boolean = false,
-    )
+        /** The field it was open over, for [sameField]. */
+        val fieldId: Int = 0,
+        val inputType: Int = 0,
+        /** The keyboard went off screen since ([ToolbarBehavior.keepToolsInApp], #1795). */
+        var hidden: Boolean = false,
+    ) {
+        /** Whether [info] is the field the tool was open over, made anew: some chats do that for every message sent. */
+        fun sameField(info: EditorInfo): Boolean =
+            fieldId != 0 && fieldId != View.NO_ID && info.fieldId == fieldId && info.inputType == inputType
+    }
 
     /**
      * The parked tools by app, oldest first; [PARKED_TOOLS_MAX] at most. Seeded
@@ -24582,9 +24593,12 @@ open class WMKeyboardService : InputMethodService() {
      * microphone, hold WM Pass's words, or work on the field's own text.
      */
     private fun parkTool() {
-        val pkg = currentInputEditorInfo?.packageName ?: return
+        val field = currentInputEditorInfo ?: return
+        val pkg = field.packageName ?: return
         val state = _uiState.value
-        val userHid = userHidTool
+        // Put away by hand counts as closing the tool, unless it is to come
+        // back whenever the keyboard does.
+        val userHid = userHidTool && !state.settings.toolbarBehavior.keepToolsInApp
         userHidTool = false
         val across = state.settings.toolbarBehavior.keepToolsAcrossApps
         val held = pinnedNow() && isNullField()
@@ -24607,7 +24621,10 @@ open class WMKeyboardService : InputMethodService() {
         val pluginId = (parked.plugins as? PluginPanelUi.Running)?.plugin?.id?.takeIf { parked.panel == PanelMode.PLUGINS }
         val now = System.currentTimeMillis()
         parkedTools.remove(pkg)
-        parkedTools[pkg] = ParkedTool(parked.panel, pluginId, parked, now, held = held)
+        parkedTools[pkg] = ParkedTool(
+            parked.panel, pluginId, parked, now,
+            held = held, fieldId = field.fieldId, inputType = field.inputType,
+        )
         while (parkedTools.size > PARKED_TOOLS_MAX) parkedTools.remove(parkedTools.keys.first())
         if (across) persistentSurface.saveParkedTool(PersistentSurfacePrefs.ParkedTool(pkg, parked.panel.name, pluginId, now))
     }
@@ -24640,6 +24657,10 @@ open class WMKeyboardService : InputMethodService() {
      * password or incognito one ([blocked]), and nothing else already holds
      * the panel. Taken either way: a tool comes back once.
      *
+     * Asked for inside one app too (#1795), the keyboard having been off
+     * screen is enough, or this being the same field again. Another text box
+     * with the keyboard still up closes the tool even then.
+     *
      * One set aside by a hide a kept-up keyboard is undoing
      * ([ParkedTool.held]) comes back to the same app's screen with no field
      * whatever the setting says and however long the keyboard was away: to
@@ -24654,8 +24675,10 @@ open class WMKeyboardService : InputMethodService() {
         val state = _uiState.value
         if (blocked || floatingToolArriving) return
         if (!(parked.held && pinnedNow() && info.isNullClass())) {
-            if (!parked.left || !state.settings.toolbarBehavior.keepToolsAcrossApps) return
-            val wait = state.settings.toolbarBehavior.keepToolsSeconds * 1_000L
+            val keep = state.settings.toolbarBehavior
+            val back = parked.left || (keep.keepToolsInApp && (parked.hidden || parked.sameField(info)))
+            if (!back || !keep.keepToolsAcrossApps) return
+            val wait = keep.keepToolsSeconds * 1_000L
             if (System.currentTimeMillis() - parked.at !in 0..wait) return
         }
         if (state.panel != PanelMode.NONE || state.boxShows(parked.panel)) return
