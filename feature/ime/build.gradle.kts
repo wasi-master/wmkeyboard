@@ -206,6 +206,10 @@ dependencies {
             // AndroidX Core already supplies the legacy ResultReceiver bridge.
             exclude(group = "com.android.support", module = "support-compat")
         }
+        // Lifts the hidden-API filter the Onyx SDK's reflection runs into.
+        // Only here: Play blocks apps that carry this library, and the BOOX
+        // build never goes to Play.
+        implementation("org.lsposed.hiddenapibypass:hiddenapibypass:6.1")
     }
     implementation(libs.androidx.autofill)
     implementation(libs.androidx.webkit)

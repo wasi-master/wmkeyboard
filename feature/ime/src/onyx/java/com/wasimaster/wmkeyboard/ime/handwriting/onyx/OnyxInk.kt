@@ -22,8 +22,8 @@ import com.onyx.android.sdk.rx.RxBaseAction
 import com.onyx.android.sdk.utils.ResManager
 import com.wasimaster.wmkeyboard.core.handwriting.HwPoint
 import com.wasimaster.wmkeyboard.core.handwriting.HwStroke
-import com.wasimaster.wmkeyboard.core.shell.HiddenApi
 import com.wasimaster.wmkeyboard.ime.HandwritingUi
+import org.lsposed.hiddenapibypass.HiddenApiBypass
 
 object OnyxInkSupport {
     /** Raw mode stays opt-in even on devices that identify themselves as BOOX. */
@@ -83,7 +83,9 @@ private object OnyxSdkInitialization {
         if (ready) return
         val app = context.applicationContext
         // The pen/base SDKs reflect into framework APIs on Android 11+.
-        HiddenApi.exempt()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            runCatching { HiddenApiBypass.addHiddenApiExemptions("L") }
+        }
         ResManager.init(app)
         RxBaseAction.init(app)
         ready = true
