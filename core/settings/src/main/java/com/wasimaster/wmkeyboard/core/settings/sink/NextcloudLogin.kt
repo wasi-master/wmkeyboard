@@ -3,6 +3,7 @@ package com.wasimaster.wmkeyboard.core.settings.sink
 import com.wasimaster.wmkeyboard.core.net.InternetGate
 import com.wasimaster.wmkeyboard.core.net.NetLogInterceptor
 import com.wasimaster.wmkeyboard.core.netlog.NetSource
+import com.wasimaster.wmkeyboard.core.settings.sink.BackupHttp.trustOnly
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -28,7 +29,13 @@ import okhttp3.RequestBody.Companion.toRequestBody
 object NextcloudLogin {
 
     /** What [start] got: the page to open, and where to wait for the answer. */
-    class Started(val loginUrl: String, val pollUrl: String, val token: String)
+    class Started(
+        val loginUrl: String,
+        val pollUrl: String,
+        val token: String,
+        /** The certificate the server was trusted with, for the polling too. */
+        val certPin: String = "",
+    )
 
     class Credentials(val server: String, val loginName: String, val appPassword: String)
 
@@ -49,16 +56,31 @@ object NextcloudLogin {
             .build()
     }
 
-    /** Null when the server does not answer like a Nextcloud, or is not https. */
-    suspend fun start(server: String): Started? = withContext(Dispatchers.IO) {
-        val base = "https://" + server.trim().removePrefix("https://").removePrefix("http://").trimEnd('/')
+    private fun clientFor(certPin: String): OkHttpClient =
+        if (certPin.isEmpty()) client else client.newBuilder().trustOnly(certPin).build()
+
+    /** Where a typed server name is reached. */
+    fun address(server: String): String =
+        "https://" + server.trim().removePrefix("https://").removePrefix("http://").trimEnd('/')
+
+    /**
+     * Null when the server does not answer like a Nextcloud, or is not https.
+     * [onUntrusted] is called first when that was its certificate; [certPin]
+     * is the one the user trusted for it, if any.
+     */
+    suspend fun start(
+        server: String,
+        certPin: String = "",
+        onUntrusted: () -> Unit = {},
+    ): Started? = withContext(Dispatchers.IO) {
+        val base = address(server)
         val request = Request.Builder()
             .url("$base/index.php/login/v2")
             .header("User-Agent", USER_AGENT)
             .post(ByteArray(0).toRequestBody())
             .build()
         runCatching {
-            client.newCall(request).execute().use { response ->
+            clientFor(certPin).newCall(request).execute().use { response ->
                 if (!response.isSuccessful) return@use null
                 val root = json.parseToJsonElement(response.body?.string().orEmpty()).jsonObject
                 val poll = root["poll"]?.jsonObject ?: return@use null
@@ -66,9 +88,12 @@ object NextcloudLogin {
                 val endpoint = poll["endpoint"]?.jsonPrimitive?.contentOrNull ?: return@use null
                 val token = poll["token"]?.jsonPrimitive?.contentOrNull ?: return@use null
                 if (!login.startsWith("https://") || !endpoint.startsWith("https://")) return@use null
-                Started(login, endpoint, token)
+                Started(login, endpoint, token, certPin)
             }
-        }.onFailure { BackupLog.w("nextcloud login start failed", it) }.getOrNull()
+        }.onFailure {
+            BackupLog.w("nextcloud login start failed", it)
+            if (BackupHttp.isUntrusted(it)) onUntrusted()
+        }.getOrNull()
     }
 
     /**
@@ -77,6 +102,7 @@ object NextcloudLogin {
      * the server stops answering like it should.
      */
     suspend fun await(started: Started): Credentials? = withContext(Dispatchers.IO) {
+        val client = clientFor(started.certPin)
         val deadline = System.currentTimeMillis() + GIVE_UP_MS
         while (System.currentTimeMillis() < deadline) {
             val request = Request.Builder()

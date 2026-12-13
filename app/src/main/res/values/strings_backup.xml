@@ -557,7 +557,7 @@
     <string name="backup_auto_webdav_user_label">User name</string>
     <string name="backup_auto_webdav_password_label">Password</string>
     <string name="backup_auto_webdav_password_hint">If your server can make app passwords, use one here instead of your account password.</string>
-    <string name="backup_auto_webdav_needs_https">This address is not https. The app sends your user name and password with every upload, and on a plain http address anyone on the network can read them, so the app does not use it. Addresses on your Tailscale network are the exception.</string>
+    <string name="backup_auto_webdav_needs_https">This address is not https. The app sends your user name and password with every upload, and on a plain http address anyone on the network can read them, so the app does not use it. Addresses on your Tailscale network and on this phone are the exceptions. On your own server, use https. A certificate that the server made itself is enough: the app shows it, and you select to trust it.</string>
     <string name="backup_auto_webdav_user_hint">Leave empty for a server that does not ask you to sign in</string>
     <string name="backup_webdav_taildrive_share_label">Share</string>
     <string name="backup_webdav_taildrive_share_hint">As Tailscale shows it: your tailnet, the computer, and the share name, for example example.ts.net/laptop/wmkeyboard</string>
@@ -1097,5 +1097,24 @@
     <string name="backup_proton_mailbox_hint">Your account has a second password. Type it here.</string>
     <string name="backup_proton_captcha">Proton wants to check that you are a person. Sign in once on proton.me in a browser on this network, then try again here.</string>
     <string name="backup_proton_info">Proton Drive encrypts every file on this phone, as the Proton apps do. Proton has no public interface for apps like this one yet, so Proton can change it, and backups can then stop until the app is updated. The app keeps the sign-in session and your key password in a protected form, not your password.</string>
+    <!-- The certificate a WebDAV server on somebody's own network made itself (#1834). -->
+    <string name="backup_auto_error_unsafe_webdav">The certificate of the server is not trusted, or it is not the one that you trusted before. Open this location and select Test the connection to look at the certificate.</string>
+    <string name="backup_cert_title">Trust this certificate?</string>
+    <string name="backup_cert_body">Android cannot confirm this server, because no known authority signed its certificate for this address. That is usual for a server of your own. Compare the fingerprint with the one on your server before you trust it. The app has not sent your password. If you trust it, the app accepts only this certificate, and only for this location.</string>
+    <string name="backup_cert_changed_title">The certificate changed</string>
+    <string name="backup_cert_changed_body">The server shows a different certificate from the one that you trusted. A server that renewed its certificate does this, and so does a device that intercepts your connection. Compare the new fingerprint with the one on your server before you trust it.</string>
+    <string name="backup_cert_server">Server</string>
+    <string name="backup_cert_issued_to">Issued to</string>
+    <string name="backup_cert_issued_by">Issued by</string>
+    <string name="backup_cert_valid">Valid</string>
+    <!-- %1$s and %2$s are dates. -->
+    <string name="backup_cert_dates">%1$s to %2$s</string>
+    <string name="backup_cert_dates_out">%1$s to %2$s. Today is not in these dates.</string>
+    <string name="backup_cert_fingerprint">SHA-256 fingerprint</string>
+    <string name="backup_cert_fingerprint_before">Fingerprint that you trusted before</string>
+    <string name="backup_cert_trust">Trust this certificate</string>
+    <string name="backup_cert_trusted_title">Trusted certificate</string>
+    <!-- %1$s is the SHA-256 fingerprint. -->
+    <string name="backup_cert_trusted_value">The app accepts only this certificate from the server. Fingerprint: %1$s</string>
     <string name="backup_auto_error_unsafe_proton">Proton did not prove that it knows your password. The sign-in stopped, because a device between you and Proton can cause this.</string>
 </resources>

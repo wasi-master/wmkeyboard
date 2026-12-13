@@ -302,8 +302,13 @@ internal fun autoBackupErrorText(
             BackupDestination.SMB -> R.string.backup_auto_error_unsafe_smb
             BackupDestination.SYNOLOGY, BackupDestination.QNAP -> R.string.backup_auto_error_unsafe_nas
             BackupDestination.PROTON -> R.string.backup_auto_error_unsafe_proton
+            BackupDestination.WEBDAV -> R.string.backup_auto_error_unsafe_webdav
             else -> R.string.backup_auto_error_unsafe
         },
+    )
+    // The only thing a WebDAV address with everything filled in can lack.
+    SinkError.NOT_CONFIGURED.name -> context.getString(
+        if (destination == BackupDestination.WEBDAV) R.string.backup_auto_webdav_needs_https else R.string.backup_auto_error_io,
     )
     else -> context.getString(R.string.backup_auto_error_io)
 }

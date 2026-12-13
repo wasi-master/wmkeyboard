@@ -26,7 +26,8 @@ import kotlinx.serialization.json.put
  * reads as empty, or as the kind's own default:
  *
  * - `name`: what the person called it.
- * - `webdav`: `url`, `user`, `password`.
+ * - `webdav`: `url`, `user`, `password`, and `certPin` where the person
+ *   trusted the server's own certificate (SHA-256 of it, base64).
  * - `s3`: `endpoint`, `region`, `bucket`, `prefix`, `accessKeyId`,
  *   `secretAccessKey`, `pathStyle`.
  * - `sftp`: `host`, `port`, `user`, `password`, `privateKey`,
@@ -89,6 +90,7 @@ object PlaceWire {
                     put("url", l.webDavUrl)
                     put("user", l.webDavUser)
                     put("password", l.webDavPassword)
+                    if (l.webDavCertPin.isNotEmpty()) put("certPin", l.webDavCertPin)
                 }
                 BackupDestination.S3 -> with(l.s3) {
                     put("endpoint", endpoint)
@@ -211,6 +213,7 @@ object PlaceWire {
                 webDavUrl = o.str("url"),
                 webDavUser = o.str("user"),
                 webDavPassword = o.str("password"),
+                webDavCertPin = o.str("certPin"),
             )
             BackupDestination.S3 -> base.copy(
                 s3 = S3Config(

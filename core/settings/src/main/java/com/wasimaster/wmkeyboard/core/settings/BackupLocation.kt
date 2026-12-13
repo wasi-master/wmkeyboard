@@ -56,6 +56,14 @@ data class BackupLocation(
     val webDavServer: String = "",
     /** The preset's `{folder}` part. */
     val webDavFolder: String = "",
+    /**
+     * The one certificate the user trusted for this server, as
+     * [com.wasimaster.wmkeyboard.core.settings.sink.CertPin.of] writes it, or
+     * empty for a server Android already trusts. Only the user puts one here,
+     * after seeing its fingerprint. With one set, no other certificate is
+     * accepted, so a changed one is asked about again (#1834).
+     */
+    val webDavCertPin: String = "",
     val s3: S3Config = S3Config(),
     val ftp: FtpConfig = FtpConfig(),
     val sftp: SftpConfig = SftpConfig(),
@@ -202,6 +210,7 @@ data class BackupLocation(
                 webDavPreset = o.str("webDavPreset"),
                 webDavServer = o.str("webDavServer"),
                 webDavFolder = o.str("webDavFolder"),
+                webDavCertPin = o.str("webDavCertPin"),
                 s3 = if (s3 == null) {
                     S3Config()
                 } else {
@@ -353,6 +362,7 @@ data class BackupLocation(
                         put("webDavServer", JsonPrimitive(l.webDavServer))
                         put("webDavFolder", JsonPrimitive(l.webDavFolder))
                     }
+                    if (l.webDavCertPin.isNotEmpty()) put("webDavCertPin", JsonPrimitive(l.webDavCertPin))
                 }
                 BackupDestination.S3 -> put(
                     "s3",

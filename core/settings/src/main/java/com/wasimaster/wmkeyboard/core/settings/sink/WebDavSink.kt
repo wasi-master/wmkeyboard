@@ -4,6 +4,7 @@ import com.wasimaster.wmkeyboard.core.net.BackupTraffic
 import com.wasimaster.wmkeyboard.core.net.InternetGate
 import com.wasimaster.wmkeyboard.core.net.NetLogInterceptor
 import com.wasimaster.wmkeyboard.core.netlog.NetSource
+import com.wasimaster.wmkeyboard.core.settings.sink.BackupHttp.trustOnly
 import com.wasimaster.wmkeyboard.core.util.runCancellable
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
@@ -36,7 +37,11 @@ import okhttp3.Response
  * more. The app permits cleartext traffic for the local-model tools, so the
  * platform will not stop this; [readiness] does. The exception is an address
  * on a Tailscale network ([isTailnet]), where the plain HTTP travels inside
- * Tailscale's WireGuard tunnel and Taildrive offers nothing else.
+ * Tailscale's WireGuard tunnel and Taildrive offers nothing else. An address
+ * on this phone itself ([isLoopback]) is the other: it never leaves it.
+ *
+ * A certificate Android would not accept is refused here too, unless it is
+ * the one the user looked at and trusted for this place: [certPin] (#1834).
  *
  * No user name and no password sends no `Authorization` at all, for a server
  * that asks for none. Taildrive is one: being on the tailnet is the permission.
@@ -52,6 +57,8 @@ class WebDavSink(
     baseUrl: String,
     private val user: String,
     private val password: String,
+    /** See [com.wasimaster.wmkeyboard.core.settings.BackupLocation.webDavCertPin]. */
+    private val certPin: String = "",
 ) : BackupSink {
 
     /** Always ends in a slash, so a file name can simply be appended. */
@@ -66,6 +73,7 @@ class WebDavSink(
             .connectTimeout(CONNECT_TIMEOUT_S, TimeUnit.SECONDS)
             .readTimeout(READ_TIMEOUT_S, TimeUnit.SECONDS)
             .writeTimeout(WRITE_TIMEOUT_S, TimeUnit.SECONDS)
+            .trustOnly(certPin)
             .build()
     }
 
@@ -83,7 +91,7 @@ class WebDavSink(
 
     override suspend fun readiness(): Result<Unit> = withContext(Dispatchers.IO) {
         runCancellable {
-            if (!base.startsWith("https://", ignoreCase = true) && !isTailnet(base)) {
+            if (!base.startsWith("https://", ignoreCase = true) && !isPlainAllowed(base)) {
                 // Basic auth over cleartext is the password in plain sight on
                 // every hop. Refused here rather than warned about.
                 throw BackupSinkException(SinkError.NOT_CONFIGURED)
@@ -120,7 +128,7 @@ class WebDavSink(
         val response = try {
             client.newCall(request(url).method("MKCOL", null).build()).execute()
         } catch (failure: Throwable) {
-            throw BackupSinkException(SinkError.IO, failure)
+            throw BackupSinkException(connectionError(failure), failure)
         }
         val code = response.use { it.code }
         if (code !in 200..299) BackupLog.d("webdav MKCOL: HTTP $code")
@@ -234,7 +242,7 @@ class WebDavSink(
         ) {
             href
         } else {
-            val origin = Regex("^https://[^/]+").find(base)?.value ?: return href
+            val origin = Regex("^https?://[^/]+", RegexOption.IGNORE_CASE).find(base)?.value ?: return href
             origin + href
         }
 
@@ -252,7 +260,7 @@ class WebDavSink(
         val response = try {
             client.newCall(request).execute()
         } catch (failure: Throwable) {
-            throw BackupSinkException(SinkError.IO, failure)
+            throw BackupSinkException(connectionError(failure), failure)
         }
         response.use {
             if (it.isSuccessful) return read(it)
@@ -263,6 +271,9 @@ class WebDavSink(
             throw BackupSinkException(statusError(it.code))
         }
     }
+
+    private fun connectionError(failure: Throwable): SinkError =
+        if (BackupHttp.isUntrusted(failure)) SinkError.UNSAFE else SinkError.IO
 
     private fun statusError(code: Int): SinkError = when (code) {
         HTTP_UNAUTHORIZED, HTTP_FORBIDDEN -> SinkError.PERMISSION_LOST
@@ -296,6 +307,17 @@ class WebDavSink(
             if (octets.size != 4 || host.count { it == '.' } != 3) return false
             return octets[0] == 100 && octets[1] in 64..127
         }
+
+        /** Whether [url] is an `http` address on this phone, such as a server app's or Termux's. */
+        fun isLoopback(url: String): Boolean {
+            val parsed = url.trim().toHttpUrlOrNull() ?: return false
+            return parsed.scheme == "http" && parsed.host in LOOPBACK
+        }
+
+        /** Whether a plain `http` [url] may carry the password: only where no network carries it in the clear. */
+        fun isPlainAllowed(url: String): Boolean = isTailnet(url) || isLoopback(url)
+
+        private val LOOPBACK = setOf("127.0.0.1", "localhost", "::1")
 
         private const val USER_AGENT = "WMKeyboard"
 

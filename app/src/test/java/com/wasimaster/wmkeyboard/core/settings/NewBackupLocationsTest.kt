@@ -44,6 +44,7 @@ class NewBackupLocationsTest {
             BackupLocation(
                 id = "ffffffff", type = BackupDestination.WEBDAV, webDavUrl = "https://c/remote.php/dav/files/u/WM/",
                 webDavUser = "u", webDavPassword = "p", webDavPreset = "nextcloud", webDavServer = "c", webDavFolder = "WM",
+                webDavCertPin = "pin",
             ),
             BackupLocation(
                 id = "11111111", type = BackupDestination.S3,

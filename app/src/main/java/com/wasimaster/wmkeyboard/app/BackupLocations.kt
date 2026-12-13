@@ -103,6 +103,7 @@ import com.wasimaster.wmkeyboard.core.settings.sink.DriveSink
 import com.wasimaster.wmkeyboard.core.settings.sink.GitSink
 import com.wasimaster.wmkeyboard.core.settings.sink.NextcloudLogin
 import com.wasimaster.wmkeyboard.core.settings.sink.S3Sink
+import com.wasimaster.wmkeyboard.core.settings.sink.ServerCertificate
 import com.wasimaster.wmkeyboard.core.settings.sink.SftpSink
 import com.wasimaster.wmkeyboard.core.settings.sink.QnapSink
 import com.wasimaster.wmkeyboard.core.settings.sink.SynologySink
@@ -688,6 +689,9 @@ private fun LocationEditorSheet(
     var keyForgotten by remember { mutableStateOf(false) }
     // The same for a NAS certificate, with Forget the certificate.
     var certForgotten by remember { mutableStateOf(false) }
+    // A WebDAV server's certificate the test met and Android refused, waiting
+    // for a yes or no. The yes goes in the draft, and Save keeps it.
+    var certificate by remember { mutableStateOf<ServerCertificate?>(null) }
     // The stored token wins over the draft's: it is what the sign-in wrote.
     // An SFTP host key the draft lacks comes from the stored copy the same way,
     // since a backup that ran meanwhile may have recorded it.
@@ -731,6 +735,69 @@ draft.icloud.copy(cookies = live.icloud.cookies, trustToken = live.icloud.trustT
         val before = live?.folderUri.orEmpty()
         if (before != current.folderUri) releaseFolderUri(context, before, others + current)
         then()
+    }
+
+    // The readiness call a backup makes first, with [tried] as it stands.
+    fun test(tried: BackupLocation) {
+        testing = true
+        testResult = null
+        scope.launch {
+            // Not a place to write to: the question is
+            // whether the other copy answers.
+            if (tried.type == BackupDestination.PROFILE) {
+                val answered = ProfileCode.normalize(tried.profileCode)
+                    ?.let { ProfileLink.probe(it) } == true
+                testing = false
+                testResult = answered to context.getString(
+                    if (answered) R.string.backup_profile_test_ok else R.string.backup_profile_test_failed,
+                )
+                return@launch
+            }
+            // SFTP records the server key here, into the
+            // draft, so Save keeps what this test saw.
+            val pinned = { pin: String ->
+                draft = draft.copy(nas = draft.nas.copy(certPin = pin))
+                certForgotten = false
+            }
+            val sink = when (tried.type) {
+                BackupDestination.SFTP -> SftpSink(tried.sftp) { key ->
+                    draft = draft.copy(sftp = draft.sftp.copy(hostKey = key))
+                    keyForgotten = false
+                }
+                // As SFTP: the certificate this test saw goes into the draft.
+                BackupDestination.SYNOLOGY -> SynologySink(tried.nas, pinned)
+                BackupDestination.QNAP -> QnapSink(tried.nas, pinned)
+                else -> AutoBackupRunner.sinkFor(context, tried)
+            }
+            val failure = sink?.readiness()?.exceptionOrNull()
+                ?: if (sink == null) BackupSinkException(SinkError.NOT_CONFIGURED) else null
+            val reason = failure?.let { (it as? BackupSinkException)?.reason ?: SinkError.IO }
+            if (tried.type == BackupDestination.WEBDAV && reason == SinkError.UNSAFE) {
+                certificate = ServerCertificate.ask(tried.webDavUrl)
+            }
+            testing = false
+            testResult = if (reason == null) {
+                true to context.getString(R.string.backup_location_test_ok)
+            } else {
+                false to (
+                    autoBackupErrorText(context, reason.name, tried.type)
+                        ?: context.getString(R.string.backup_auto_error_io)
+                    )
+            }
+        }
+    }
+
+    certificate?.let { shown ->
+        ServerCertificateDialog(
+            certificate = shown,
+            trusted = draft.webDavCertPin,
+            onTrust = {
+                certificate = null
+                draft = draft.copy(webDavCertPin = shown.pin)
+                test(current.copy(webDavCertPin = shown.pin))
+            },
+            onDismiss = { certificate = null },
+        )
     }
 
     ModalBottomSheet(
@@ -854,51 +921,7 @@ draft.icloud.copy(cookies = live.icloud.cookies, trustToken = live.icloud.trustT
                 ) {
                     OutlinedButton(
                         enabled = !testing,
-                        onClick = {
-                            testing = true
-                            testResult = null
-                            scope.launch {
-                                // Not a place to write to: the question is
-                                // whether the other copy answers.
-                                if (current.type == BackupDestination.PROFILE) {
-                                    val answered = ProfileCode.normalize(current.profileCode)
-                                        ?.let { ProfileLink.probe(it) } == true
-                                    testing = false
-                                    testResult = answered to context.getString(
-                                        if (answered) R.string.backup_profile_test_ok else R.string.backup_profile_test_failed,
-                                    )
-                                    return@launch
-                                }
-                                // SFTP records the server key here, into the
-                                // draft, so Save keeps what this test saw.
-                                val pinned = { pin: String ->
-                                    draft = draft.copy(nas = draft.nas.copy(certPin = pin))
-                                    certForgotten = false
-                                }
-                                val sink = when (current.type) {
-                                    BackupDestination.SFTP -> SftpSink(current.sftp) { key ->
-                                        draft = draft.copy(sftp = draft.sftp.copy(hostKey = key))
-                                        keyForgotten = false
-                                    }
-                                    // As SFTP: the certificate this test saw goes into the draft.
-                                    BackupDestination.SYNOLOGY -> SynologySink(current.nas, pinned)
-                                    BackupDestination.QNAP -> QnapSink(current.nas, pinned)
-                                    else -> AutoBackupRunner.sinkFor(context, current)
-                                }
-                                val failure = sink?.readiness()?.exceptionOrNull()
-                                    ?: if (sink == null) BackupSinkException(SinkError.NOT_CONFIGURED) else null
-                                testing = false
-                                testResult = if (failure == null) {
-                                    true to context.getString(R.string.backup_location_test_ok)
-                                } else {
-                                    val reason = (failure as? BackupSinkException)?.reason ?: SinkError.IO
-                                    false to (
-                                        autoBackupErrorText(context, reason.name, current.type)
-                                            ?: context.getString(R.string.backup_auto_error_io)
-                                        )
-                                }
-                            }
-                        },
+                        onClick = { test(current) },
                     ) {
                         if (testing) {
                             CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
@@ -1092,10 +1115,15 @@ private fun FolderPart(draft: BackupLocation, onPicked: (String) -> Unit) {
 /**
  * WebDAV: a service from the list, which turns a server name and a folder into
  * the address, or the whole address typed by hand. Nextcloud can also sign in
- * through the browser and hand back an app password.
+ * through the browser and hand back an app password. A certificate trusted for
+ * the server goes when the address becomes another server's.
  */
 @Composable
-private fun WebDavPart(draft: BackupLocation, onChange: (BackupLocation) -> Unit) {
+private fun WebDavPart(draft: BackupLocation, onEdit: (BackupLocation) -> Unit) {
+    val onChange = { next: BackupLocation ->
+        val keeps = next.webDavCertPin.isEmpty() || ServerCertificate.sameServer(draft.webDavUrl, next.webDavUrl)
+        onEdit(if (keeps) next else next.copy(webDavCertPin = ""))
+    }
     val preset = WebDavPreset.of(draft.webDavPreset)
     val other = stringResource(R.string.backup_webdav_preset_other)
     // Rebuilds the address from the parts whenever one of them changes.
@@ -1146,7 +1174,9 @@ private fun WebDavPart(draft: BackupLocation, onChange: (BackupLocation) -> Unit
             keyboardType = KeyboardType.Uri,
         ) { onChange(withParts(draft.copy(webDavServer = it))) }
     }
-    if (preset == WebDavPreset.NEXTCLOUD) NextcloudSignIn(draft) { onChange(withParts(it)) }
+    // Past the check above: the server itself may name a different address, and
+    // the certificate trusted to sign in is still its own.
+    if (preset == WebDavPreset.NEXTCLOUD) NextcloudSignIn(draft) { onEdit(withParts(it)) }
     if (preset.signsIn) {
         StoredTextField(
             label = stringResource(R.string.backup_auto_webdav_user_label),
@@ -1179,15 +1209,28 @@ private fun WebDavPart(draft: BackupLocation, onChange: (BackupLocation) -> Unit
     if (draft.webDavUrl.isNotEmpty() && !https) {
         if (WebDavSink.isTailnet(draft.webDavUrl)) {
             StateBanner(stringResource(R.string.backup_webdav_tailnet_note), tone = BannerTone.INFO)
-        } else {
+        } else if (!WebDavSink.isLoopback(draft.webDavUrl)) {
             StateBanner(stringResource(R.string.backup_auto_webdav_needs_https), tone = BannerTone.WARNING)
         }
+    }
+    if (draft.webDavCertPin.isNotEmpty()) {
+        WmRow(
+            title = stringResource(R.string.backup_cert_trusted_title),
+            subtitle = stringResource(R.string.backup_cert_trusted_value, ServerCertificate.fingerprintOf(draft.webDavCertPin)),
+            icon = SettingsRowIcons[R.string.backup_sftp_host_key_title],
+        )
+        OutlinedButton(
+            onClick = { onEdit(draft.copy(webDavCertPin = "")) },
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+        ) { Text(stringResource(R.string.backup_nas_cert_forget)) }
     }
 }
 
 /**
  * Nextcloud's browser sign-in: opens the server's own login page, waits for
- * the approval, and fills in the user name and a new app password.
+ * the approval, and fills in the user name and a new app password. A server
+ * whose certificate Android refuses is asked about first, and the sign-in
+ * goes on once the user trusts it.
  */
 @Composable
 private fun NextcloudSignIn(draft: BackupLocation, onChange: (BackupLocation) -> Unit) {
@@ -1195,40 +1238,61 @@ private fun NextcloudSignIn(draft: BackupLocation, onChange: (BackupLocation) ->
     val scope = rememberCoroutineScope()
     var waiting by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
+    var certificate by remember { mutableStateOf<ServerCertificate?>(null) }
+    fun signIn(from: BackupLocation) {
+        waiting = true
+        failed = false
+        scope.launch {
+            var untrusted = false
+            val started = NextcloudLogin.start(from.webDavServer, from.webDavCertPin) { untrusted = true }
+            if (untrusted) certificate = ServerCertificate.ask(NextcloudLogin.address(from.webDavServer))
+            val opened = started?.takeIf {
+                runCatching {
+                    context.startActivity(
+                        Intent(Intent.ACTION_VIEW, Uri.parse(it.loginUrl)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                    )
+                }.isSuccess
+            }
+            val got = opened?.let { NextcloudLogin.await(it) }
+            waiting = false
+            if (got == null) {
+                // The certificate's question stands in for the failure.
+                failed = certificate == null
+            } else {
+                val host = got.server.removePrefix("https://").removePrefix("http://").trimEnd('/')
+                onChange(
+                    from.copy(
+                        webDavServer = host.ifEmpty { from.webDavServer },
+                        webDavUser = got.loginName,
+                        webDavPassword = got.appPassword,
+                    ),
+                )
+            }
+        }
+    }
+    certificate?.let { shown ->
+        ServerCertificateDialog(
+            certificate = shown,
+            trusted = draft.webDavCertPin,
+            onTrust = {
+                certificate = null
+                val trusting = draft.copy(webDavCertPin = shown.pin)
+                onChange(trusting)
+                signIn(trusting)
+            },
+            onDismiss = {
+                certificate = null
+                failed = true
+            },
+        )
+    }
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
     ) {
         FilledTonalButton(
             enabled = !waiting && draft.webDavServer.isNotBlank(),
-            onClick = {
-                waiting = true
-                failed = false
-                scope.launch {
-                    val started = NextcloudLogin.start(draft.webDavServer)
-                    val opened = started?.takeIf {
-                        runCatching {
-                            context.startActivity(
-                                Intent(Intent.ACTION_VIEW, Uri.parse(it.loginUrl)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                            )
-                        }.isSuccess
-                    }
-                    val got = opened?.let { NextcloudLogin.await(it) }
-                    waiting = false
-                    if (got == null) {
-                        failed = true
-                    } else {
-                        val host = got.server.removePrefix("https://").removePrefix("http://").trimEnd('/')
-                        onChange(
-                            draft.copy(
-                                webDavServer = host.ifEmpty { draft.webDavServer },
-                                webDavUser = got.loginName,
-                                webDavPassword = got.appPassword,
-                            ),
-                        )
-                    }
-                }
-            },
+            onClick = { signIn(draft) },
         ) { Text(stringResource(R.string.backup_webdav_nextcloud_sign_in)) }
         if (waiting) {
             Spacer(Modifier.size(12.dp))

@@ -5,12 +5,14 @@ import com.wasimaster.wmkeyboard.core.net.InternetGate
 import com.wasimaster.wmkeyboard.core.net.NetLogInterceptor
 import com.wasimaster.wmkeyboard.core.netlog.NetSource
 import java.security.MessageDigest
+import java.security.cert.CertPathValidatorException
 import java.security.cert.CertificateException
 import java.security.cert.X509Certificate
 import kotlin.io.encoding.Base64
 import java.util.concurrent.TimeUnit
 import javax.net.ssl.SSLContext
 import javax.net.ssl.SSLHandshakeException
+import javax.net.ssl.SSLPeerUnverifiedException
 import javax.net.ssl.X509TrustManager
 import okhttp3.OkHttpClient
 
@@ -34,15 +36,25 @@ internal object BackupHttp {
             .writeTimeout(WRITE_TIMEOUT_S, TimeUnit.SECONDS)
             .followRedirects(followRedirects)
             .followSslRedirects(followRedirects)
-        if (pin != null) {
-            val trust = PinningTrustManager(pin)
-            val tls = SSLContext.getInstance("TLS").apply { init(null, arrayOf(trust), null) }
-            // The pin is the whole certificate, so the name on it adds
-            // nothing: a NAS's own certificate names whatever the NAS was
-            // called the day it made it, rarely the address typed here.
-            builder.sslSocketFactory(tls.socketFactory, trust).hostnameVerifier { _, _ -> true }
-        }
+        if (pin != null) builder.pinned(pin)
         return builder.build()
+    }
+
+    /**
+     * Has the client accept exactly the certificate [pin] (a [CertPin.of])
+     * and no other, whoever signed the other. An empty one changes nothing:
+     * Android's own check decides, as for any site.
+     */
+    fun OkHttpClient.Builder.trustOnly(pin: String): OkHttpClient.Builder =
+        if (pin.isEmpty()) this else pinned(CertPin(pin) { })
+
+    private fun OkHttpClient.Builder.pinned(pin: CertPin): OkHttpClient.Builder {
+        val trust = PinningTrustManager(pin)
+        val tls = SSLContext.getInstance("TLS").apply { init(null, arrayOf(trust), null) }
+        // The pin is the whole certificate, so the name on it adds
+        // nothing: a NAS's own certificate names whatever the NAS was
+        // called the day it made it, rarely the address typed here.
+        return sslSocketFactory(tls.socketFactory, trust).hostnameVerifier { _, _ -> true }
     }
 
     /**
@@ -58,6 +70,19 @@ internal object BackupHttp {
         }
         return false
     }
+
+    /**
+     * Whether [failure] is about the certificate itself: nobody vouches for
+     * it, it names another server, or it is not the trusted one. Narrower
+     * than [isCertificateRefusal], which also counts a handshake that broke
+     * off for any other reason.
+     */
+    fun isUntrusted(failure: Throwable): Boolean =
+        generateSequence(failure) { it.cause }.take(MAX_CAUSES).any {
+            it is CertificateException || it is CertPathValidatorException || it is SSLPeerUnverifiedException
+        }
+
+    private const val MAX_CAUSES = 10
 }
 
 /**
@@ -73,7 +98,8 @@ class CertPin(val expected: String, val onFirstSeen: (String) -> Unit) {
     }
 }
 
-private class PinningTrustManager(private val pin: CertPin) : X509TrustManager {
+/** Accepts the [pin]ned certificate and no other. Public for the tests. */
+class PinningTrustManager(private val pin: CertPin) : X509TrustManager {
 
     @Volatile
     private var seen: String? = null

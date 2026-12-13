@@ -280,7 +280,12 @@ could read the keys. It doesn't refuse.
 
 **Some locations send a credential with every upload.** WebDAV sends your
 password on every request, so a WebDAV address on plain `http` is refused
-outright. A Git server typed as `http://` gets a warning, because the token
+outright, also on your home network, where anything on the same Wi-Fi could
+read it. Only an address on your Tailscale network or on the phone itself may
+be plain `http`. A WebDAV server whose certificate no authority signed is
+refused as well, until you have looked at that certificate and trusted it; see
+[A server with its own certificate](#a-server-with-its-own-certificate).
+A Git server typed as `http://` gets a warning, because the token
 crosses in the clear, and so does IMAP with security set to None. SFTP is
 always encrypted, and remembers the server's key from the first connection:
 a server that later shows a different key is refused, because that is what a
@@ -328,6 +333,29 @@ paused. A timed pause ends by itself. On resume, a backup that came due during
 the pause runs at the next scheduled check. **Back up now** still works while
 paused. The pause belongs to this phone: it never goes into an export, a
 backup or a sync file.
+
+#### A server with its own certificate
+
+A server you run at home usually made its own certificate, and Android refuses
+one like that. For a WebDAV location, select **Test the connection** while you
+set it up. The app fetches the certificate, before it sends your user name or
+password, and shows the server's address, who the certificate was issued to
+and by, its dates and its SHA-256 fingerprint. Compare that fingerprint with
+the one on your server. On the server itself,
+`openssl x509 -in certificate.pem -noout -fingerprint -sha256` prints it. Then
+select **Trust this certificate** and save the location.
+
+From then on the location accepts that certificate and no other, for automatic
+backups, sync, the shared clipboard board, restoring and the Files tool. Other
+locations don't share it. When the server gets a new certificate, the location
+stops and says so, and the same test shows the new one beside the fingerprint
+you trusted before, so you can decide again. **Forget the certificate** on the
+location goes back to Android's own check, and so does changing the server's
+address. Since 0.6.9.
+
+There is no switch that skips the check for every certificate. With one, any
+device on the way could answer in the server's place and collect your
+password.
 
 ### Restoring from a location
 

@@ -27,6 +27,8 @@
     <string name="ime_files_empty">Nothing here</string>
     <string name="ime_files_empty_filtered">No files of the kind this tool takes</string>
     <string name="ime_files_unreadable">Android does not let the keyboard open this folder</string>
+    <!-- A folder on a server or cloud account that did not answer. Test the connection is a button in settings. -->
+    <string name="ime_files_unreadable_remote">The server did not open this folder. In settings, open the server and select Test the connection to find out why.</string>
     <string name="ime_files_search_empty">No names match</string>
 
     <string name="ime_files_sort_name">Sort by name</string>

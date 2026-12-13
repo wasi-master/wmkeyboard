@@ -63,6 +63,16 @@ class PlaceWireTest {
     }
 
     @Test
+    fun `a trusted certificate crosses with its WebDAV server`() {
+        val dav = BackupLocation(
+            id = "1", type = BackupDestination.WEBDAV, webDavUrl = "https://nas.lan/dav/",
+            webDavUser = "me", webDavPassword = "pw", webDavCertPin = "pin",
+        )
+        assertEquals(dav.copy(id = "cafe0001"), roundTrip(dav))
+        assertFalse(PlaceWire.encode(dav.copy(webDavCertPin = ""))!!.contains("certPin"))
+    }
+
+    @Test
     fun `no sign-in ever crosses`() {
         val places = listOf(
             BackupLocation(id = "1", type = BackupDestination.DROPBOX, refreshToken = "SECRET-dropbox"),

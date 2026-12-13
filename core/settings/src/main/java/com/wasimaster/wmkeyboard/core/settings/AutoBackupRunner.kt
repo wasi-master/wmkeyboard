@@ -335,6 +335,7 @@ object AutoBackupRunner {
                 baseUrl = location.webDavUrl,
                 user = location.webDavUser,
                 password = location.webDavPassword,
+                certPin = location.webDavCertPin,
             )
             BackupDestination.DRIVE -> DriveAuth.provider?.let {
                 DriveSink(it, location.driveSpace, location.driveFolder)

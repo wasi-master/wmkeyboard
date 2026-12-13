@@ -65,6 +65,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wasimaster.wmkeyboard.core.files.DocFiles
 import com.wasimaster.wmkeyboard.core.files.FileEntry
+import com.wasimaster.wmkeyboard.core.files.RemoteFiles
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Check
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.ChevronRight
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Close
@@ -221,10 +222,12 @@ internal fun Listing(
                 }
             pane.entries.isEmpty() -> Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
                 val filtered = ui.request?.mimes?.isNotEmpty() == true
+                val remote = (pane.view as? FileView.Folder)?.let { RemoteFiles.isRemote(it.path) } == true
                 Text(
                     stringResource(
                         when {
                             query != null -> R.string.ime_files_search_empty
+                            pane.unreadable && remote -> R.string.ime_files_unreadable_remote
                             pane.unreadable -> R.string.ime_files_unreadable
                             filtered -> R.string.ime_files_empty_filtered
                             else -> R.string.ime_files_empty

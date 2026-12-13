@@ -7,6 +7,7 @@ import com.wasimaster.wmkeyboard.core.net.InternetGate
 import com.wasimaster.wmkeyboard.core.net.NetLogInterceptor
 import com.wasimaster.wmkeyboard.core.netlog.NetSource
 import com.wasimaster.wmkeyboard.core.settings.BackupLocation
+import com.wasimaster.wmkeyboard.core.settings.sink.BackupHttp.trustOnly
 import com.wasimaster.wmkeyboard.core.settings.sink.WebDavListing
 import com.wasimaster.wmkeyboard.core.settings.sink.WebDavSink
 import java.io.File
@@ -36,7 +37,8 @@ import okio.source
  *
  * Nothing here can write over a file: uploads say `If-None-Match: *`, and
  * `MOVE` says `Overwrite: F`, so a server that finds the name taken refuses
- * rather than replacing. HTTPS only, as for the backup, except on a tailnet.
+ * rather than replacing. HTTPS only, as for the backup, except on a tailnet
+ * and on the phone itself, and with the same trusted certificate.
  */
 class WebDavFs(context: Context, location: BackupLocation) : RemoteFs {
 
@@ -53,13 +55,13 @@ class WebDavFs(context: Context, location: BackupLocation) : RemoteFs {
             .writeTimeout(120, TimeUnit.SECONDS)
             // A redirect would carry the password elsewhere, and turn a MOVE into a GET.
             .followRedirects(false)
+            .trustOnly(location.webDavCertPin)
             .build()
     }
 
     init {
-        // Loopback never leaves the phone (a server app on it, Termux's rclone), so plain HTTP is fine there too.
-        val loopback = root.host == "127.0.0.1" || root.host == "localhost" || root.host == "::1"
-        if (root.scheme != "https" && !WebDavSink.isTailnet(root.toString()) && !loopback) {
+        // As for a backup: plain HTTP only where no network carries it in the clear.
+        if (root.scheme != "https" && !WebDavSink.isPlainAllowed(root.toString())) {
             throw IOException("WebDAV over plain HTTP sends the password in the clear")
         }
     }
