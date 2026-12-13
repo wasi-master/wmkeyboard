@@ -8652,10 +8652,14 @@ open class WMKeyboardService : InputMethodService() {
     /** The compact bar's rectangle in IME-window pixels, for the touchable region. */
     private var hwFullScreenBarBounds: android.graphics.Rect? = null
 
+    /** Where the app ends while that bar rests at the bottom of the screen (#1814), or null while it floats. */
+    private var hwFullScreenBarTop: Int? = null
+
     private val hwFullScreenControls = HandwritingFullScreenControls(
         onToggle = ::onHandwritingFullScreenToggle,
         onInkToggle = ::onHandwritingInkToggle,
         onBarBounds = ::onHandwritingFullScreenBarBounds,
+        onBarMoved = { x, y -> serviceScope.launch { settingsRepository.setHandwritingFullScreenBar(x, y) } },
     )
 
     /**
@@ -8667,6 +8671,7 @@ open class WMKeyboardService : InputMethodService() {
         vibrate()
         dropKeyboardHandwritingInk()
         hwFullScreenBarBounds = null
+        hwFullScreenBarTop = null
         _uiState.update {
             it.copy(
                 handwriting = it.handwriting.copy(
@@ -8690,10 +8695,11 @@ open class WMKeyboardService : InputMethodService() {
         window?.window?.decorView?.requestLayout()
     }
 
-    private fun onHandwritingFullScreenBarBounds(bounds: IntRect) {
+    private fun onHandwritingFullScreenBarBounds(bounds: IntRect, dockedTop: Int?) {
         val rect = android.graphics.Rect(bounds.left, bounds.top, bounds.right, bounds.bottom)
-        if (rect != hwFullScreenBarBounds) {
+        if (rect != hwFullScreenBarBounds || dockedTop != hwFullScreenBarTop) {
             hwFullScreenBarBounds = rect
+            hwFullScreenBarTop = dockedTop
             window?.window?.decorView?.requestLayout()
         }
     }
@@ -8860,15 +8866,18 @@ open class WMKeyboardService : InputMethodService() {
         }
         if (handwritingFullScreen(_uiState.value)) {
             // Full-screen handwriting: the app keeps its whole height under
-            // the see-through canvas. The window takes every touch while the
+            // the see-through canvas, less the bar while that rests at the
+            // bottom, where it would lie over a chat's own text field
+            // (#1814). The window takes every touch while the
             // pen-button canvas is catching ink, and only the bar's otherwise
             // — the stylus mode never catches here at all, Android's own
             // stylus window does. Until the bar has published a rectangle
             // the whole window stays touchable, so the bar is never dead.
             val state = _uiState.value
             val decorHeight = window?.window?.decorView?.height ?: return
-            outInsets.contentTopInsets = decorHeight
-            outInsets.visibleTopInsets = decorHeight
+            val appEnd = hwFullScreenBarTop?.coerceIn(0, decorHeight) ?: decorHeight
+            outInsets.contentTopInsets = appEnd
+            outInsets.visibleTopInsets = appEnd
             val catching = handwritingFullScreenManual(state) &&
                 state.handwriting.fullScreenInk &&
                 state.handwriting.status == HandwritingStatus.READY

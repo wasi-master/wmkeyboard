@@ -4445,6 +4445,13 @@ data class HandwritingBehaviorSettings(
     val handwritingAutoSpace: Boolean = true,
     /** How full-screen handwriting separates ink from app touches (see [HandwritingFullScreenMode]). */
     val handwritingFullScreenMode: HandwritingFullScreenMode = HandwritingFullScreenMode.MANUAL,
+    /**
+     * Where the small bar of full-screen handwriting was dragged to (#1814),
+     * as shares of its travel: 0 is the left or the top, 1 the right or the
+     * bottom. At the bottom, its default, the app makes room for it.
+     */
+    val fullScreenBarX: Float = 0.5f,
+    val fullScreenBarY: Float = 1f,
     /** The pen, its ink's way out and the panel's height, grouped (see [HandwritingInkSettings]). */
     val handwritingInk: HandwritingInkSettings = HandwritingInkSettings(),
     /**
@@ -15284,6 +15291,8 @@ class SettingsRepository(private val context: Context) {
         private val HANDWRITING_COMMIT_DELAY = intPreferencesKey("handwriting_commit_delay")
         private val HANDWRITING_AUTO_SPACE = booleanPreferencesKey("handwriting_auto_space")
         private val HANDWRITING_FULL_SCREEN_MODE = stringPreferencesKey("handwriting_full_screen_mode")
+        private val HANDWRITING_FULL_SCREEN_BAR_X = floatPreferencesKey("handwriting_full_screen_bar_x")
+        private val HANDWRITING_FULL_SCREEN_BAR_Y = floatPreferencesKey("handwriting_full_screen_bar_y")
         private val HANDWRITING_ZINNIA = booleanPreferencesKey("handwriting_zinnia")
         private val HANDWRITING_PEN_WIDTH = floatPreferencesKey("handwriting_pen_width")
         private val HANDWRITING_PEN_COLOR = longPreferencesKey("handwriting_pen_color")
@@ -16522,6 +16531,10 @@ class SettingsRepository(private val context: Context) {
                 handwritingFullScreenMode = p[HANDWRITING_FULL_SCREEN_MODE]
                     ?.let { runCatching { HandwritingFullScreenMode.valueOf(it) }.getOrNull() }
                     ?: defaults.handwritingFullScreenMode,
+                fullScreenBarX = p[HANDWRITING_FULL_SCREEN_BAR_X]?.coerceIn(0f, 1f)
+                    ?: defaults.handwritingBehavior.fullScreenBarX,
+                fullScreenBarY = p[HANDWRITING_FULL_SCREEN_BAR_Y]?.coerceIn(0f, 1f)
+                    ?: defaults.handwritingBehavior.fullScreenBarY,
             ),
             voiceBar = readVoiceBar(p, defaults),
             voiceContinuous = p[VOICE_CONTINUOUS] ?: defaults.voiceContinuous,
@@ -20386,6 +20399,12 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setHandwritingZinnia(value: Boolean) =
         editPrefs { it[HANDWRITING_ZINNIA] = value }
+
+    /** See [HandwritingBehaviorSettings.fullScreenBarX]. */
+    suspend fun setHandwritingFullScreenBar(x: Float, y: Float) = editPrefs {
+        it[HANDWRITING_FULL_SCREEN_BAR_X] = x.coerceIn(0f, 1f)
+        it[HANDWRITING_FULL_SCREEN_BAR_Y] = y.coerceIn(0f, 1f)
+    }
 
     suspend fun setHandwritingCommitDelayMs(value: Int) =
         editPrefs { it[HANDWRITING_COMMIT_DELAY] = value.coerceIn(300, 2000) }

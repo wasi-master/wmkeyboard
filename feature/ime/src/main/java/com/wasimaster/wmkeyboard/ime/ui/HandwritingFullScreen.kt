@@ -4,34 +4,60 @@ import android.os.Build
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
@@ -70,8 +96,14 @@ class HandwritingFullScreenControls(
     val onToggle: () -> Unit = {},
     /** Pen-button mode: catch touches as ink, or let them through to the app. */
     val onInkToggle: () -> Unit = {},
-    /** The compact bar's rectangle in window pixels, for the touchable region. */
-    val onBarBounds: (IntRect) -> Unit = {},
+    /**
+     * The compact bar's rectangle in window pixels, for the touchable region,
+     * and the line the app should end at while the bar rests at the bottom of
+     * the screen, or null while it floats over the app.
+     */
+    val onBarBounds: (IntRect, Int?) -> Unit = { _, _ -> },
+    /** The bar was let go somewhere else: where, as shares of its travel. */
+    val onBarMoved: (Float, Float) -> Unit = { _, _ -> },
 )
 
 val LocalHandwritingFullScreen = staticCompositionLocalOf { HandwritingFullScreenControls() }
@@ -94,8 +126,13 @@ internal fun handwritingFullScreenManual(state: KeyboardUiState): Boolean =
 /**
  * Full-screen handwriting, Samsung Keyboard style (issue #386): the canvas
  * leaves the keyboard and covers the whole window, see-through so the app
- * shows under the ink, and the keyboard shrinks to a small bar at the bottom
- * with the recogniser's candidates, delete, space and enter.
+ * shows under the ink, and the keyboard shrinks to a small bar with the
+ * recogniser's candidates, delete, space and enter.
+ *
+ * The bar starts at the bottom, where the app makes room for it as it does
+ * for a keyboard, so a chat's own text field stays in view above it (#1814).
+ * Its handle drags it anywhere, floating over an app that then has its whole
+ * height, and a tap on the handle sends it to the other end of the screen.
  *
  * The window itself is the switch between ink and app: the service hands
  * the system a touchable region of the whole window while the canvas is
@@ -133,27 +170,10 @@ internal fun HandwritingFullScreen(
             }
         }
 
-        val barShape = RoundedCornerShape(18.dp)
-        Box(
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(start = 12.dp, end = 12.dp, bottom = 24.dp)
-                .widthIn(max = 440.dp)
-                .fillMaxWidth()
-                .onGloballyPositioned { coords ->
-                    val position = coords.positionInWindow()
-                    controls.onBarBounds(
-                        IntRect(
-                            offset = IntOffset(position.x.roundToInt(), position.y.roundToInt()),
-                            size = coords.size,
-                        ),
-                    )
-                }
-                .shadow(10.dp, barShape)
-                .clip(barShape),
-        ) {
+        MovableBar(state) { handle ->
             BoardBackground(kb)
-            Column(modifier = Modifier.padding(4.dp)) {
+            Column(modifier = Modifier.padding(start = 4.dp, end = 4.dp, bottom = 4.dp)) {
+                handle()
                 if (!ready) {
                     // The model check, the download or the offer to download:
                     // nothing can be written until it is through.
@@ -245,6 +265,170 @@ internal fun HandwritingFullScreen(
         }
     }
 }
+
+/**
+ * The bar's place on the screen: at rest where it was last let go, under the
+ * finger while its handle is dragged, and always inside the screen, clear of
+ * the status bar and the navigation bar. The place is kept as shares of the
+ * travel, so it holds through a rotation and as the bar grows a row.
+ */
+@Composable
+private fun MovableBar(
+    state: KeyboardUiState,
+    content: @Composable BoxScope.(handle: @Composable () -> Unit) -> Unit,
+) {
+    val controls = LocalHandwritingFullScreen.current
+    val feedback = LocalKeyPressFeedback.current
+    val density = LocalDensity.current
+    BoxWithConstraints(
+        modifier = Modifier
+            .fillMaxSize()
+            .statusBarsPadding()
+            .windowInsetsPadding(floatingPanelInsets())
+            .padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 8.dp),
+    ) {
+        val boxWidth = constraints.maxWidth
+        val boxHeight = constraints.maxHeight
+        // Seeded from the settings and then local, as the voice bar's place
+        // is: read live, the bar would spring back while the write is on its way.
+        val place = remember {
+            val saved = state.settings.handwritingBehavior
+            BarPlace(saved.fullScreenBarX, saved.fullScreenBarY)
+        }
+        val barShape = RoundedCornerShape(18.dp)
+        // Where the app ends with the bar at rest at the bottom: above its
+        // keys and the row of words that comes and goes over them, so the app
+        // is not laid out again with every word.
+        val dockedRoomPx = with(density) { BarDockedHeight.roundToPx() }
+        val placeholder = place.size == IntSize.Zero
+        Box(
+            modifier = Modifier
+                .offset {
+                    IntOffset(
+                        (place.x * (boxWidth - place.size.width).coerceAtLeast(0)).roundToInt(),
+                        (place.y * (boxHeight - place.size.height).coerceAtLeast(0)).roundToInt(),
+                    )
+                }
+                // Not drawn at the top for the frame it has no size yet.
+                .alpha(if (placeholder) 0f else 1f)
+                .widthIn(max = 440.dp)
+                .fillMaxWidth()
+                .onSizeChanged { place.size = it }
+                .onGloballyPositioned { coords ->
+                    place.bounds(coords, dockedRoomPx)
+                    if (!place.dragging) place.publish(controls)
+                }
+                .shadow(10.dp, barShape)
+                .clip(barShape),
+        ) {
+            content {
+                BarHandle(
+                    onTap = {
+                        feedback()
+                        place.y = if (place.y > 0.5f) 0f else 1f
+                        controls.onBarMoved(place.x, place.y)
+                    },
+                    onDragStart = { place.dragging = true },
+                    onDrag = { delta ->
+                        val slackX = (boxWidth - place.size.width).toFloat()
+                        val slackY = (boxHeight - place.size.height).toFloat()
+                        if (slackX > 0f) place.x = (place.x + delta.x / slackX).coerceIn(0f, 1f)
+                        if (slackY > 0f) place.y = (place.y + delta.y / slackY).coerceIn(0f, 1f)
+                    },
+                    onDragEnd = {
+                        place.dragging = false
+                        // Let go near the bottom is at the bottom, where the app makes room.
+                        val slackY = (boxHeight - place.size.height).toFloat()
+                        if ((1f - place.y) * slackY <= with(density) { BarDockSlop.toPx() }) place.y = 1f
+                        place.publish(controls)
+                        controls.onBarMoved(place.x, place.y)
+                    },
+                )
+            }
+        }
+    }
+}
+
+/** Where the bar is, and what was last measured of it. */
+private class BarPlace(x: Float, y: Float) {
+    var x by mutableFloatStateOf(x.coerceIn(0f, 1f))
+    var y by mutableFloatStateOf(y.coerceIn(0f, 1f))
+    var size by mutableStateOf(IntSize.Zero)
+
+    /** Not state: only the callbacks read it. The touch is captured meanwhile, so nothing needs the rectangle. */
+    var dragging = false
+    private var rect = IntRect.Zero
+    private var dockedTop = 0
+
+    fun bounds(coords: LayoutCoordinates, dockedRoomPx: Int) {
+        val position = coords.positionInWindow()
+        rect = IntRect(
+            offset = IntOffset(position.x.roundToInt(), position.y.roundToInt()),
+            size = coords.size,
+        )
+        dockedTop = rect.bottom - dockedRoomPx
+    }
+
+    fun publish(controls: HandwritingFullScreenControls) {
+        if (rect == IntRect.Zero) return
+        controls.onBarBounds(rect, dockedTop.takeIf { y >= 1f })
+    }
+}
+
+/** The strip along the bar's top edge that moves it. */
+@Composable
+private fun BarHandle(
+    onTap: () -> Unit,
+    onDragStart: () -> Unit,
+    onDrag: (Offset) -> Unit,
+    onDragEnd: () -> Unit,
+) {
+    val kb = LocalKbTheme.current
+    val tap by rememberUpdatedState(onTap)
+    val start by rememberUpdatedState(onDragStart)
+    val move by rememberUpdatedState(onDrag)
+    val end by rememberUpdatedState(onDragEnd)
+    val label = stringResource(R.string.ime_handwriting_bar_handle_desc)
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(BarHandleHeight)
+            .semantics {
+                contentDescription = label
+                role = Role.Button
+                onClick {
+                    tap()
+                    true
+                }
+            }
+            .pointerInput(Unit) { detectTapGestures { tap() } }
+            .pointerInput(Unit) {
+                detectDragGestures(
+                    onDragStart = { start() },
+                    onDragEnd = { end() },
+                    onDragCancel = { end() },
+                ) { change, delta ->
+                    change.consume()
+                    move(delta)
+                }
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(width = 36.dp, height = 4.dp)
+                .clip(CircleShape)
+                .background(kb.secondaryText.copy(alpha = 0.6f)),
+        )
+    }
+}
+
+private val BarHandleHeight = 22.dp
+
+/** The handle, the row of words, the keys and the padding around them. */
+private val BarDockedHeight = 120.dp
+
+private val BarDockSlop = 32.dp
 
 /** The recogniser's readings of the last word; a tap swaps it in. */
 @Composable

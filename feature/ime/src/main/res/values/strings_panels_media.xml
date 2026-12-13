@@ -184,6 +184,7 @@
     <string name="ime_handwriting_undo_stroke_desc">Undo the last stroke</string>
     <string name="ime_handwriting_full_screen_desc">Write over the whole screen</string>
     <string name="ime_handwriting_exit_full_screen_desc">Back to the handwriting panel</string>
+    <string name="ime_handwriting_bar_handle_desc">Move the bar: drag it, or tap to send it to the other end of the screen</string>
     <string name="ime_handwriting_ink_on_desc">Writing. Tap to use the app instead</string>
     <string name="ime_handwriting_ink_off_desc">Using the app. Tap to write</string>
     <string name="ime_handwriting_stylus_hint">Write with your stylus over a text field</string>
