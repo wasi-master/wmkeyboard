@@ -3015,6 +3015,12 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Reasoning models get 4x the ceiling — capped at 131072; guessed from 15 model-id substrings (thinking, reason, -r1, qwq, magistral, gpt-5, gpt-6, o1-, o3, o4-, qwen3, qwen-3, grok-4, deepseek-v4, deepseek-flash)
     - Anthropic over-ceiling auto-retry — Anthropic requires max_tokens and hard-rejects an oversize value; the app reads the real limit out of the error and retries once
   - Conversation normalisation before send `RARE` — blank turns dropped, leading/trailing assistant turns removed, same-role runs merged — Anthropic rejects all three
+- **Settings assistant** `RARE` — A chat about the keyboard itself, from settings search, a setting's "?" or the AI page, on any model the AI chat can use
+  - Proposes changes to about 1,000 settings — Read out of the settings screens by `scripts/build_assistant_settings.py`; each is a card with the value now and the new one, and only Apply writes it. Keys, accounts, locks, backup, sync, plugins and rows that ask for a permission stay out
+    - Several at once — "more compact and no vibration" gives a card each, with Apply all, Undo all and Dismiss all
+    - Undo refuses once the setting has been changed by hand
+  - Ready-made requests — Simplify the keyboard, Maximise privacy, Set up for one-handed use, Optimise for coding; they work with no AI set up
+  - Knows the page it was opened from — A chip names it, and the answer offers questions about the settings beside the one it named
 - **On-device LLM (LiteRT-LM)** `RARE` — A full LLM running locally with no network; 8-model curated catalog
   - Curated model catalog `RARE` — 8 models, quality-ordered: Gemma 4 E2B/E4B, Gemma 3 1B, Qwen 2.5 1.5B, Qwen 3 0.6B, Qwen 2.5 0.5B, Gemma 3 270M, SmolLM2 135M
     - Tier badges — Recommended / Standard / Untested / Experimental

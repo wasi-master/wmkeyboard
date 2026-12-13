@@ -4,7 +4,7 @@
     <string name="settings_assistant_title">Settings assistant</string>
     <string name="settings_assistant_nav_subtitle">Ask about the keyboard in your own words; it finds the settings and suggests changes</string>
     <string name="settings_assistant_ask">Ask the settings assistant</string>
-    <string name="settings_assistant_intro">Say what you want from the keyboard, such as \"I keep triggering long presses\" or \"set up a mode for typing codes\". The assistant finds the settings, explains them and shows you where they are. For a few common settings it can propose a change, which happens only when you press Apply.</string>
+    <string name="settings_assistant_intro">Say what you want from the keyboard, such as \"I keep triggering long presses\" or \"set up a mode for typing codes\". The assistant finds the settings, explains them and shows you where they are. It can also suggest changes, several at a time, and nothing changes until you press Apply.</string>
     <string name="settings_assistant_set_up_ai">Set up an AI provider</string>
     <string name="settings_assistant_no_provider">The assistant needs an AI provider: a cloud or self-hosted one with its key or address, or an on-device model you have downloaded.</string>
     <!-- %1$s is the error the provider gave. -->
@@ -108,9 +108,33 @@
     <!-- Heading over the three starter questions. -->
     <string name="settings_assistant_try">Try asking</string>
     <string name="settings_assistant_shuffle">Show other questions</string>
+    <!-- Heading over the ready-made requests below, each a chip that asks for several changes at once. -->
+    <string name="settings_assistant_presets">Set it up for me</string>
+    <string name="settings_assistant_preset_simplify">Simplify the keyboard</string>
+    <string name="settings_assistant_preset_privacy">Maximise privacy</string>
+    <string name="settings_assistant_preset_one_handed">Set up for one-handed use</string>
+    <string name="settings_assistant_preset_coding">Optimise for coding</string>
+    <!-- The answer to a ready-made request when no AI model could give one; the suggested changes follow as cards. -->
+    <string name="settings_assistant_preset_cards">These are the settings that usually make the difference. Apply the ones you want.</string>
+    <string name="settings_assistant_preset_done">Your keyboard is already set up that way, so there is nothing to change.</string>
+    <!-- Under several suggested changes in a row. %1$d is how many are still open. -->
+    <string name="settings_assistant_apply_all">Apply all <xliff:g id="count" example="4">%1$d</xliff:g></string>
+    <string name="settings_assistant_undo_all">Undo all</string>
+    <string name="settings_assistant_dismiss_all">Dismiss all</string>
+    <!-- A question offered after an answer, and the one a setting's help asks. %1$s is the setting, such as Number row. -->
+    <string name="settings_assistant_ask_about">What does “<xliff:g id="setting" example="Number row">%1$s</xliff:g>” do?</string>
+    <!-- %1$s is a settings page, such as Key press. -->
+    <string name="settings_assistant_ask_more">What else can I change in <xliff:g id="page" example="Key press">%1$s</xliff:g>?</string>
+    <!-- Button in a setting's help, beside OK: opens the Settings assistant with a question about that setting. -->
+    <string name="settings_assistant_ask_short">Ask the assistant</string>
+    <!-- Chip over the question box: the settings page the assistant was opened from. %1$s is its path or the setting. -->
+    <string name="settings_assistant_page">About <xliff:g id="page" example="Typing › Corrections">%1$s</xliff:g></string>
+    <string name="settings_assistant_page_drop">Ask about the whole keyboard instead</string>
+    <!-- Name of the setting for which tools are pinned to the toolbar, over a suggested change to them. -->
+    <string name="settings_assistant_pinned_tools">Tools pinned to the toolbar</string>
     <string name="settings_assistant_invalid">Not applied: that value isn\'t one the setting takes.</string>
     <string name="settings_assistant_metered_ask">Data saver is on. Ask again to send this over mobile data.</string>
     <string name="settings_assistant_write_failed">The setting couldn\'t be saved. Try again.</string>
     <!-- Shown on an empty conversation when a cloud or self-hosted provider answers. %1$s is its name, such as Claude. -->
-    <string name="settings_assistant_cloud_notice">Your questions, the recent conversation and the values of the settings it reads go to <xliff:g id="provider" example="Claude">%1$s</xliff:g>.</string>
+    <string name="settings_assistant_cloud_notice">Your questions, the recent conversation, the settings page you came from and the values of the settings it reads go to <xliff:g id="provider" example="Claude">%1$s</xliff:g>.</string>
 </resources>

@@ -49,6 +49,7 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.InputChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
@@ -88,6 +89,7 @@ import com.wasimaster.wmkeyboard.app.SettingsSearchEntry
 import com.wasimaster.wmkeyboard.app.WmIconTile
 import com.wasimaster.wmkeyboard.app.listItemMotion
 import com.wasimaster.wmkeyboard.app.settingsSearchIndex
+import com.wasimaster.wmkeyboard.app.themePin
 import com.wasimaster.wmkeyboard.common.R as CommonR
 import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.ArrowBack
 import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.Send
@@ -95,6 +97,7 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Add
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Assistant
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.AutoAwesome
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Check
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Close
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.DeleteSweep
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.ExpandMore
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Shuffle
@@ -116,11 +119,16 @@ import kotlinx.coroutines.launch
  * The Settings assistant (#788): ask about the keyboard in your own words, and
  * it finds the rows that matter, shows them, and proposes changes you apply.
  *
- * Opened from the search screen. Nothing here leaves the conversation on the
- * model's say: a row it shows is a card with where it lives and Open, a row it
- * names in its answer is a link that brings up the same card in a sheet, and a
- * change it proposes is a card with the current and proposed value and Apply.
- * See [SettingsAssistantSession] for the rules.
+ * Opened from the search screen and from a row's "?" ([AssistantDoor]); the
+ * page it was opened from is shown over the box, with a way to drop it, since
+ * the model is told it.
+ *
+ * Nothing here leaves the conversation on the model's say: a row it shows is a
+ * card with where it lives and Open, a row it names in its answer is a link
+ * that brings up the same card in a sheet, and a change it proposes is a card
+ * with the current and proposed value and Apply. Several changes in a row can
+ * be applied, or put back, together. See [SettingsAssistantSession] for the
+ * rules.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -143,7 +151,7 @@ internal fun SettingsAssistantScreen(
     val scope = rememberCoroutineScope()
     val reduceMotion = settings.watch { it.reduceMotion }
     var draft by rememberSaveable {
-        mutableStateOf(SettingsAssistantSession.pendingQuestion.also { SettingsAssistantSession.pendingQuestion = "" })
+        mutableStateOf(SettingsAssistantSession.opened())
     }
     // Everything already in the conversation when the screen opened is drawn
     // where it is; only what arrives while it is open comes in moving.
@@ -165,7 +173,15 @@ internal fun SettingsAssistantScreen(
     val title = stringResource(R.string.settings_assistant_title)
     RegisterSettingsCrumb(title)
 
-    fun send(text: String = draft) {
+    val from by SettingsAssistantSession.page.collectAsState()
+    val page = remember(from, index) { from?.on(index) }
+    // Where each run of changes ends, with the cards in it: what "all" means under it.
+    val runs = remember(items) { changeRuns(items) }
+    val followUps = remember(items, index, busy) {
+        if (busy) null else AssistantFollowUps.to(items, index) { SettingsAssistantSession.linkedKey(it) }
+    }
+
+    fun send(text: String = draft, preset: AssistantPreset? = null) {
         SettingsAssistantSession.send(
             context = context,
             text = text,
@@ -173,13 +189,15 @@ internal fun SettingsAssistantScreen(
             index = index,
             noProvider = noProvider,
             failure = { reason -> context.getString(R.string.settings_assistant_failed, reason) },
+            preset = preset,
         )
-        draft = ""
+        // What was being typed stays there when something else was tapped.
+        if (text == draft) draft = ""
     }
 
     val listState = rememberLazyListState()
-    LaunchedEffect(items.size, partial.length) {
-        val last = items.size + (if (busy) 1 else 0) - 1
+    LaunchedEffect(items.size, partial.length, followUps) {
+        val last = items.size + (if (busy || followUps != null) 1 else 0) - 1
         if (last >= 0) listState.animateScrollToItem(last)
     }
 
@@ -256,6 +274,7 @@ internal fun SettingsAssistantScreen(
                             cloud = choice?.takeIf { it.provider != AiProvider.ON_DEVICE }?.let { choiceLabel(it) },
                             reduceMotion = reduceMotion,
                             onOpenAiSettings = onOpenAiSettings,
+                            onPreset = { preset -> if (!busy) send(context.getString(preset.titleRes), preset) },
                             onStarter = { starter -> if (choice != null && !busy) send(starter) else draft = starter },
                             modifier = listItemMotion(reduceMotion),
                         )
@@ -298,17 +317,38 @@ internal fun SettingsAssistantScreen(
                                 )
                             }
                         }
-                        is SettingsAssistantSession.Item.Change -> ChangeCard(
-                            item,
-                            entry = remember(item.proposal.setting) {
-                                index.firstOrNull { it.titleRes == item.proposal.setting.titleRes }
-                            },
-                            settings = settings,
-                            onApply = { scope.launch { SettingsAssistantSession.apply(item.id, repository) } },
-                            onUndo = { scope.launch { SettingsAssistantSession.undo(item.id, repository) } },
-                            onDismiss = { SettingsAssistantSession.dismiss(item.id) },
+                        is SettingsAssistantSession.Item.Change -> Column(
                             modifier = arrive,
-                        )
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            ChangeCard(
+                                item,
+                                entry = remember(item.proposal.setting, index) {
+                                    index.firstOrNull { it.titleRes == item.proposal.setting.titleRes }
+                                },
+                                settings = settings,
+                                onApply = { scope.launch { SettingsAssistantSession.apply(item.id, repository) } },
+                                onUndo = { scope.launch { SettingsAssistantSession.undo(item.id, repository) } },
+                                onDismiss = { SettingsAssistantSession.dismiss(item.id) },
+                            )
+                            // Only once the answer is whole: a card still to
+                            // come would move the buttons from under a finger.
+                            runs[item.id]?.takeUnless { busy }?.let { run ->
+                                ChangeAllBar(
+                                    run,
+                                    onApplyAll = { ids -> scope.launch { SettingsAssistantSession.applyAll(ids, repository) } },
+                                    onUndoAll = { ids -> scope.launch { SettingsAssistantSession.undoAll(ids, repository) } },
+                                    onDismissAll = { ids -> ids.forEach(SettingsAssistantSession::dismiss) },
+                                )
+                            }
+                        }
+                    }
+                }
+                if (followUps != null) {
+                    item(key = "followUps") {
+                        FollowUps(followUps, modifier = listItemMotion(reduceMotion)) { question ->
+                            if (choice != null && !busy) send(question) else draft = question
+                        }
                     }
                 }
                 if (busy) {
@@ -337,6 +377,7 @@ internal fun SettingsAssistantScreen(
                     }
                 }
             }
+            if (page != null) PageChip(page.row?.title ?: page.name, onDrop = SettingsAssistantSession::dropPage)
             Composer(
                 draft = draft,
                 onDraft = { draft = it },
@@ -521,9 +562,10 @@ private fun choiceLabel(choice: ModelChoice): String =
     }
 
 /**
- * The first thing on an empty conversation: what the assistant does, and
- * three questions to start from, drawn at random from the FAQ list each time
- * the screen opens. Shuffle deals three more.
+ * The first thing on an empty conversation: what the assistant does, the
+ * ready-made requests ([AssistantPreset]), which need no model, and three
+ * questions to start from, drawn at random from the FAQ list each time the
+ * screen opens. Shuffle deals three more.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -533,6 +575,7 @@ private fun Intro(
     cloud: String?,
     reduceMotion: Boolean,
     onOpenAiSettings: () -> Unit,
+    onPreset: (AssistantPreset) -> Unit,
     onStarter: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -551,6 +594,22 @@ private fun Intro(
                 style = MaterialTheme.typography.bodySmall,
                 color = colors.onSurfaceVariant,
             )
+        }
+        Column {
+            Text(
+                stringResource(R.string.settings_assistant_presets),
+                style = MaterialTheme.typography.labelLarge,
+                color = colors.primary,
+                modifier = Modifier.padding(bottom = 4.dp),
+            )
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                for (preset in AssistantPreset.entries) {
+                    AssistChip(onClick = { onPreset(preset) }, label = { Text(stringResource(preset.titleRes)) })
+                }
+            }
         }
         if (!hasProvider) {
             FilledTonalButton(onClick = onOpenAiSettings) {
@@ -595,6 +654,98 @@ private fun Intro(
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+/**
+ * What to ask after an answer: the rows next to the ones it was about, and
+ * what else their page holds. See [AssistantFollowUps].
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun FollowUps(next: AssistantFollowUps, modifier: Modifier = Modifier, onAsk: (String) -> Unit) {
+    FlowRow(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        val questions = next.rows.map { stringResource(R.string.settings_assistant_ask_about, it.title) } +
+            stringResource(R.string.settings_assistant_ask_more, next.page)
+        for (question in questions) {
+            AssistChip(onClick = { onAsk(question) }, label = { Text(question) })
+        }
+    }
+}
+
+/** The settings page, or the row on it, that questions are about, and a way to say they are not. */
+@Composable
+private fun PageChip(name: String, onDrop: () -> Unit) {
+    InputChip(
+        selected = false,
+        onClick = onDrop,
+        label = {
+            Text(
+                stringResource(R.string.settings_assistant_page, name),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        },
+        trailingIcon = {
+            Icon(
+                Icons.Outlined.Close,
+                contentDescription = stringResource(R.string.settings_assistant_page_drop),
+                modifier = Modifier.size(18.dp),
+            )
+        },
+        modifier = Modifier.padding(horizontal = 16.dp),
+    )
+}
+
+/** Each run of two or more changes proposed one after another, by the id of its last card. */
+private fun changeRuns(items: List<SettingsAssistantSession.Item>): Map<Int, List<SettingsAssistantSession.Item.Change>> {
+    val runs = HashMap<Int, List<SettingsAssistantSession.Item.Change>>()
+    val run = ArrayList<SettingsAssistantSession.Item.Change>()
+    for (item in items + null) {
+        if (item is SettingsAssistantSession.Item.Change) {
+            run += item
+        } else {
+            if (run.size > 1) runs[run.last().id] = run.toList()
+            run.clear()
+        }
+    }
+    return runs
+}
+
+/**
+ * Under several changes in a row: apply or dismiss the ones still open, or put
+ * back the ones applied. Each card keeps its own buttons and its own say; this
+ * only presses them all.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ChangeAllBar(
+    run: List<SettingsAssistantSession.Item.Change>,
+    onApplyAll: (List<Int>) -> Unit,
+    onUndoAll: (List<Int>) -> Unit,
+    onDismissAll: (List<Int>) -> Unit,
+) {
+    val open = run.filter { it.proposal.state == AssistantProposal.State.PROPOSED }.map { it.id }
+    val applied = run.filter { it.proposal.state == AssistantProposal.State.APPLIED }.map { it.id }
+    if (open.size < 2 && applied.size < 2) return
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.End),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (applied.size > 1) {
+            TextButton(onClick = { onUndoAll(applied) }) { Text(stringResource(R.string.settings_assistant_undo_all)) }
+        }
+        if (open.size > 1) {
+            TextButton(onClick = { onDismissAll(open) }) { Text(stringResource(R.string.settings_assistant_dismiss_all)) }
+            FilledTonalButton(onClick = { onApplyAll(open) }) {
+                Text(stringResource(R.string.settings_assistant_apply_all, open.size))
             }
         }
     }
@@ -708,6 +859,11 @@ private fun ChangeCard(
                 }
             }
             ChangeValues(shown(proposal.setting, proposal.from), shown(proposal.setting, proposal.to))
+            // While the active theme sets this itself, the change is kept and
+            // changes nothing to look at; the row says the same.
+            proposal.setting.pinned?.let { pinned -> themePin(settings, pinned) }?.let { pin ->
+                Text(pin.text, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+            }
             val status = when {
                 item.note == AssistantRefusal.WRITE_FAILED -> R.string.settings_assistant_write_failed
                 item.note == AssistantRefusal.CHANGED_SINCE && proposal.state == AssistantProposal.State.APPLIED ->

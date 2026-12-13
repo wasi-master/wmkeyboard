@@ -265,6 +265,112 @@ class SettingsAssistantSessionTest {
         assertEquals(State.APPLIED, card(id).proposal.state)
     }
 
+    /** A store that takes the long-press delay and the autocorrect switch. */
+    private class TwoStore(var settings: KeyboardSettings = KeyboardSettings()) : SettingsAssistantSession.Store {
+        override suspend fun stored() = settings
+
+        override suspend fun write(setting: AssistantSetting, value: String) {
+            settings = when (setting.name) {
+                "long_press_delay" -> settings.copy(longPressDelayMs = value.toInt())
+                "autocorrect" -> settings.copy(correction = settings.correction.copy(enabled = value == "true"))
+                else -> error("not written here: ${setting.name}")
+            }
+        }
+    }
+
+    @Test
+    fun `apply all writes each change and undo all puts each back`() = runTest {
+        val store = TwoStore()
+        val ids = listOf(
+            session.propose(longPress, "300", "450"),
+            session.propose(AssistantSetting.byName("autocorrect")!!, "true", "false"),
+        )
+        session.applyAll(ids, store)
+        assertEquals(listOf(State.APPLIED, State.APPLIED), ids.map { card(it).proposal.state })
+        assertEquals(450, store.settings.longPressDelayMs)
+        assertFalse(store.settings.correction.enabled)
+        session.undoAll(ids, store)
+        assertEquals(listOf(State.UNDONE, State.UNDONE), ids.map { card(it).proposal.state })
+        assertEquals(KeyboardSettings(), store.settings)
+    }
+
+    @Test
+    fun `apply all leaves a change made since alone and does the rest`() = runTest {
+        val store = TwoStore(KeyboardSettings().copy(longPressDelayMs = 350))
+        val ids = listOf(
+            session.propose(longPress, "300", "450"),
+            session.propose(AssistantSetting.byName("autocorrect")!!, "true", "false"),
+        )
+        session.applyAll(ids, store)
+        assertEquals(listOf(State.STALE, State.APPLIED), ids.map { card(it).proposal.state })
+        assertEquals(350, store.settings.longPressDelayMs)
+    }
+
+    // --- Ready-made requests (#1798) -------------------------------------------
+
+    private fun askPreset(outside: FakeOutside, preset: AssistantPreset) = session.send(
+        outside = outside,
+        text = "Maximise privacy",
+        settings = { KeyboardSettings() },
+        index = listOf(entry),
+        noProvider = "No provider",
+        failure = { "Failed: $it" },
+        preset = preset,
+    )
+
+    private fun proposedNames() = items().filterIsInstance<Item.Change>().map { it.proposal.setting.name }
+
+    private val privacy = AssistantPreset.PRIVACY.wanting(KeyboardSettings()).map { it.first.name }
+
+    @Test
+    fun `a ready-made request is answered with cards when no model can be asked`() = runTest {
+        onTestScheduler()
+        askPreset(FakeOutside(cloud).apply { rows = emptyList() }, AssistantPreset.PRIVACY)
+        advanceUntilIdle()
+        assertEquals("reply: text:${R.string.settings_assistant_preset_cards}", texts()[1])
+        assertEquals(privacy, proposedNames())
+    }
+
+    @Test
+    fun `a ready-made request falls back to its cards when the model fails or only talks`() = runTest {
+        onTestScheduler()
+        val outside = FakeOutside(cloud)
+        outside.answers.addLast { throw IOException("down") }
+        askPreset(outside, AssistantPreset.PRIVACY)
+        advanceUntilIdle()
+        assertFalse(items().filterIsInstance<Item.Reply>().single().failed)
+        assertEquals(privacy, proposedNames())
+        session.clear()
+        outside.answers.addLast { "Here is what I would do." }
+        askPreset(outside, AssistantPreset.PRIVACY)
+        advanceUntilIdle()
+        assertEquals("reply: Here is what I would do.", texts()[1])
+        assertEquals(privacy, proposedNames())
+    }
+
+    @Test
+    fun `a ready-made request adds nothing to what the model proposed`() = runTest {
+        onTestScheduler()
+        val outside = FakeOutside(cloud)
+        outside.answers.addLast { seq ->
+            session.host(seq).propose(longPress, "300", "450")
+            "Try this."
+        }
+        askPreset(outside, AssistantPreset.PRIVACY)
+        advanceUntilIdle()
+        assertEquals(listOf("long_press_delay"), proposedNames())
+    }
+
+    @Test
+    fun `what search and a page leave for the screen is taken once`() {
+        val page = AssistantPage("keypress")
+        session.hand("why", page)
+        assertEquals("why", session.opened())
+        assertEquals(page, session.page.value)
+        assertEquals("", session.opened())
+        assertNull(session.page.value)
+    }
+
     // --- Stop and Clear retire a run -------------------------------------------
 
     @Test

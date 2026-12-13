@@ -1,7 +1,10 @@
 package com.wasimaster.wmkeyboard.app.assistant
 
+import com.wasimaster.wmkeyboard.app.SearchBoost
 import com.wasimaster.wmkeyboard.app.SettingsSearchEntry
+import com.wasimaster.wmkeyboard.app.SettingsSearchVocabulary
 import com.wasimaster.wmkeyboard.app.searchSettings
+import com.wasimaster.wmkeyboard.app.searchTokens
 import com.wasimaster.wmkeyboard.core.netlog.NetSource
 import com.wasimaster.wmkeyboard.core.settings.KeyboardSettings
 import com.wasimaster.wmkeyboard.core.tools.AiToolCall
@@ -9,10 +12,12 @@ import com.wasimaster.wmkeyboard.core.tools.AiToolLoop
 import com.wasimaster.wmkeyboard.core.tools.AiToolResult
 import com.wasimaster.wmkeyboard.core.tools.AiToolSpec
 import com.wasimaster.wmkeyboard.core.tools.WmDocs
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonObject
 
@@ -25,7 +30,10 @@ import kotlinx.serialization.json.putJsonObject
  *   card with where it lives and an Open button, by the id the search gave.
  *   It never leaves the conversation: opening is the user's tap. An id the
  *   index does not hold is refused, so a made-up route goes nowhere.
- * * `get_setting` and `propose_change` are about [AssistantSetting]s only. A
+ * * `get_setting` and `propose_change` are about [AssistantSetting]s only, by
+ *   the names a search gave. There are about a thousand, so no prompt lists
+ *   them: a search says which of its rows can be changed, what they hold and
+ *   what they take. One call proposes any number of changes (#1798). A
  *   proposal is not a change: it is put in front of the user with the current
  *   and the proposed value, and only their Apply writes it.
  * * `search_docs` searches the documentation site ([WmDocs]), for what no
@@ -40,6 +48,10 @@ internal class AssistantTools(
     private val settings: () -> KeyboardSettings,
     private val host: Host,
     private val refs: SettingRefs = SettingRefs(),
+    /** Synonyms and filler words, so a request in a whole sentence still finds rows. */
+    private val vocabulary: SettingsSearchVocabulary = SettingsSearchVocabulary.NONE,
+    /** The settings page the assistant was opened from, whose rows a search prefers; blank for none. */
+    private val page: String = "",
 ) : AiToolLoop.Executor {
 
     /** What the tools ask of the screen. Called on the tool's own thread. */
@@ -55,8 +67,9 @@ internal class AssistantTools(
         AiToolSpec(
             SEARCH,
             "Find settings rows by what they do. Returns up to $MAX_RESULTS rows, each with an id, its title, " +
-                "where it lives and what it says. Search before you name or open a setting.",
-            schema("query" to "Words describing the setting, in the user's language or English."),
+                "where it lives and what it says, and for a row you can change its name, its value now and what " +
+                "it takes. Search before you name, open or change a setting.",
+            schema("query" to "Words describing one setting, in the user's language or English. Search once per setting."),
         ),
         AiToolSpec(
             SHOW,
@@ -66,16 +79,17 @@ internal class AssistantTools(
         ),
         AiToolSpec(
             GET,
-            "Read the current value of a setting you can change. Names: ${AssistantSetting.all.joinToString { it.name }}.",
-            schema("name" to "One of the names listed."),
+            "Read what settings you can change hold now, and what they take.",
+            schema("name" to "A name $SEARCH gave after \"changeable as\", or several with commas between."),
         ),
         AiToolSpec(
             PROPOSE,
-            "Propose changing a setting. The user sees the current and the new value and decides; " +
-                "nothing changes until they press Apply. Only the names $GET lists can be proposed.",
+            "Propose changing one or more settings. The user sees the current and the new values and decides; " +
+                "nothing changes until they press Apply. Put every change of one request in one call.",
             schema(
-                "name" to "One of the names $GET lists.",
-                "value" to "The new value, in the form $GET describes.",
+                "changes" to "One change a line, as name=value, such as key_vibration=false. A name is one " +
+                    "$SEARCH gave after \"changeable as\", or $TOOLBAR for the tools pinned to the toolbar, " +
+                    "such as $TOOLBAR=CLIPBOARD, VOICE ($GET lists the tools there are).",
             ),
         ),
         AiToolSpec(
@@ -111,17 +125,79 @@ internal class AssistantTools(
         return AiToolResult(call, describe(hits))
     }
 
-    /** The rows a search for [query] finds, best first, as [search] ranks them. */
-    fun lookup(query: String): List<SettingsSearchEntry> =
-        if (query.isBlank()) emptyList() else searchSettings(query, index).take(MAX_RESULTS)
+    /**
+     * The rows a search for [query] finds, best first, as [search] ranks them.
+     *
+     * The ranking wants most words of a query on one row, which is right for
+     * the search box and wrong for "make it more compact and turn off key
+     * vibration": no row holds both halves, so the whole finds nothing much.
+     * The halves are looked up apart too, and a half that still finds nothing
+     * word by word. Their results take turns, so each half has its best row
+     * near the top. A row on the page the assistant was opened from wins a
+     * near tie.
+     */
+    fun lookup(query: String, limit: Int = MAX_RESULTS): List<SettingsSearchEntry> {
+        if (query.isBlank()) return emptyList()
+        val parts = query.split(CLAUSES).map { it.trim() }.filter { it.isNotEmpty() }
+        val whole = ranked(query)
+        if (parts.size < 2 && whole.isNotEmpty()) return whole.take(limit)
+        val found = listOf(whole) + parts.flatMap { part ->
+            val hits = ranked(part)
+            if (hits.isNotEmpty()) listOf(hits) else searchTokens(part, vocabulary).filter(::says).map(::ranked)
+        }
+        return (0 until limit)
+            .flatMap { place -> found.mapNotNull { it.getOrNull(place) } }
+            .distinctBy { it.key }
+            .take(limit)
+    }
 
-    /** [hits] the way a search answers the model: one line each, with the short id a link names. */
-    fun describe(hits: List<SettingsSearchEntry>): String = hits.joinToString("\n") { entry ->
-        buildString {
-            append("id=").append(refs.idFor(entry.key)).append(" | ").append(entry.title)
-            if (entry.screen.isNotEmpty()) append(" | in ").append(entry.screen)
-            if (entry.subtitle.isNotEmpty()) append(" | ").append(entry.subtitle)
-            changeable(entry)?.let { append(" | changeable as ").append(it.name) }
+    private val onPage: SearchBoost =
+        if (page.isBlank()) SearchBoost.NONE else SearchBoost { key, _ -> if (key.substringBefore('#') == page) PAGE_BOOST else 0 }
+
+    private fun ranked(query: String): List<SettingsSearchEntry> = searchSettings(query, index, vocabulary, onPage)
+
+    /** Whether one [word] of a request is worth a search of its own. */
+    private fun says(word: String) = word.length > 2 && word !in FILLER
+
+    /**
+     * [hits] the way a search answers the model: one line each, with the short
+     * id a link names, and for a row it can change the name to change it by,
+     * the value now and what it takes, so no second call has to ask.
+     */
+    fun describe(hits: List<SettingsSearchEntry>): String {
+        val now = settings()
+        return hits.joinToString("\n") { entry ->
+            buildString {
+                append("id=").append(refs.idFor(entry.key)).append(" | ").append(entry.title)
+                if (entry.screen.isNotEmpty()) append(" | in ").append(entry.screen)
+                if (entry.subtitle.isNotEmpty()) append(" | ").append(entry.subtitle)
+                AssistantSetting.byTitle(entry.titleRes)?.let {
+                    append(" | changeable as ").append(it.name)
+                    append(", now ").append(it.read(now)).append(", takes ").append(it.accepts)
+                }
+            }
+        }
+    }
+
+    /** [rows] by id and title alone: what is on a page, without reading the user's values out of it. */
+    fun named(rows: List<SettingsSearchEntry>): String =
+        rows.joinToString("\n") { "id=${refs.idFor(it.key)} | ${it.title}" }
+
+    /**
+     * What a ready-made request usually comes down to ([AssistantPreset]), as
+     * the model reads it: each setting, what it holds and what would suit.
+     * Settings already there are left out, so it has nothing to propose twice.
+     */
+    fun describe(preset: AssistantPreset): String {
+        val now = settings()
+        val titles = index.filter { it.titleRes != 0 }.associateBy { it.titleRes }
+        return preset.wanting(now).joinToString("\n") { (setting, value) ->
+            val title = titles[setting.titleRes]
+            buildString {
+                append(setting.name)
+                if (title != null) append(" | ").append(title.title).append(" | id=").append(refs.idFor(title.key))
+                append(" | now ").append(setting.read(now)).append(" | suggested ").append(value)
+            }
         }
     }
 
@@ -144,44 +220,63 @@ internal class AssistantTools(
     }
 
     private fun get(call: AiToolCall): AiToolResult {
-        val setting = setting(call) ?: return unknown(call)
-        return AiToolResult(
-            call,
-            "${setting.name} is ${setting.read(settings())}; it accepts ${setting.accepts}.",
-        )
+        val names = call.argument("name")?.split(',', '\n', ' ')?.filter { it.isNotBlank() }.orEmpty()
+        val now = settings()
+        val known = names.mapNotNull { AssistantSetting.byName(it) }
+        if (known.isEmpty()) return unknown(call)
+        return AiToolResult(call, known.joinToString("\n") { "${it.name} is ${it.read(now)}; it takes ${it.accepts}." })
     }
 
     private fun propose(call: AiToolCall): AiToolResult {
-        val setting = setting(call) ?: return unknown(call)
-        val raw = call.argument("value") ?: return AiToolResult(call, "", error = "No value given.")
-        val to = setting.parse(raw)
-            ?: return AiToolResult(call, "", error = "${setting.name} accepts ${setting.accepts}, not \"$raw\".")
-        val from = setting.read(settings())
-        if (from == to) return AiToolResult(call, "${setting.name} is already $to. Nothing to propose.")
-        host.propose(setting, from, to)
-        return AiToolResult(
-            call,
-            "Proposed ${setting.name}: $from -> $to. The user decides with Apply; do not say it is changed.",
-        )
+        val asked = changesIn(call)
+        if (asked.isEmpty()) return AiToolResult(call, "", error = "No changes given. Write them as name=value, one a line.")
+        val now = settings()
+        val said = ArrayList<String>()
+        val wrong = ArrayList<String>()
+        for ((name, raw) in asked.take(MAX_CHANGES)) {
+            val setting = AssistantSetting.byName(name)
+            val to = setting?.parse(raw)
+            val from = setting?.read(now)
+            when {
+                setting == null || from == null -> wrong += "$name cannot be changed here: $UNKNOWN"
+                to == null -> wrong += "${setting.name} takes ${setting.accepts}, not \"$raw\"."
+                from == to -> said += "${setting.name} is already $to. Nothing to propose."
+                else -> {
+                    host.propose(setting, from, to)
+                    said += "Proposed ${setting.name}: $from -> $to."
+                }
+            }
+        }
+        if (said.isEmpty()) return AiToolResult(call, "", error = wrong.joinToString("\n"))
+        return AiToolResult(call, (said + wrong).joinToString("\n") + "\nThe user decides with Apply; do not say anything is changed.")
     }
+
+    /**
+     * The changes a call asks for, as names and raw values. A small model
+     * writes the list its own way, so lines, semicolons and commas between
+     * changes all count, a colon counts as an equals sign, and a lone name and
+     * value under those names is a change too.
+     */
+    private fun changesIn(call: AiToolCall): List<Pair<String, String>> {
+        val listed = written(call)?.let { text ->
+            CHANGE.findAll(text).map { it.groupValues[1] to it.groupValues[2].trim().trim('"', '\'', '.') }.toList()
+        }
+        if (!listed.isNullOrEmpty()) return listed
+        val name = call.argument("name") ?: return emptyList()
+        return listOf(name to (call.argument("value") ?: return emptyList()))
+    }
+
+    /** The changes as one string: as asked for, or read out of a list or an object some models write instead. */
+    private fun written(call: AiToolCall): String? = call.argument("changes") ?: runCatching {
+        Json.parseToJsonElement(call.arguments).jsonObject["changes"]?.toString()?.filterNot { it in "[]{}\"" }
+    }.getOrNull()
 
     private fun docs(call: AiToolCall): AiToolResult {
         val query = call.argument("query") ?: return AiToolResult(call, "", error = "No query given.")
         return AiToolResult(call, WmDocs.format(query, WmDocs.search(query, source = NetSource.AI_CHAT)))
     }
 
-    private fun setting(call: AiToolCall): AssistantSetting? =
-        call.argument("name")?.let(AssistantSetting::byName)
-
-    private fun unknown(call: AiToolCall) = AiToolResult(
-        call, "",
-        error = "Not a setting that can be changed here. Names: ${AssistantSetting.all.joinToString { it.name }}. " +
-            "Open the row instead and let the user change it.",
-    )
-
-    /** The changeable setting a row is, when it is one. */
-    private fun changeable(entry: SettingsSearchEntry): AssistantSetting? =
-        AssistantSetting.all.firstOrNull { it.titleRes != 0 && it.titleRes == entry.titleRes }
+    private fun unknown(call: AiToolCall) = AiToolResult(call, "", error = UNKNOWN)
 
     private fun schema(vararg properties: Pair<String, String>): JsonObject = buildJsonObject {
         put("type", "object")
@@ -203,6 +298,36 @@ internal class AssistantTools(
         const val PROPOSE = "propose_change"
         const val DOCS = "search_docs"
         const val MAX_RESULTS = 8
+
+        /** The toolbar's pinned tools, which no settings row stands for, so a search cannot name it. */
+        const val TOOLBAR = "toolbar_tools"
+
+        /** More than this from one call is a model that has lost count. */
+        private const val MAX_CHANGES = 20
+
+        private const val UNKNOWN = "not a setting you can change. Use a name $SEARCH gave after \"changeable as\"; " +
+            "for any other row, show it and let the user change it."
+
+        /** Enough to settle a near tie for a row on the page the user came from, not to outrank a better match. */
+        private const val PAGE_BOOST = 20
+
+        /**
+         * `name = value`, up to the next such pair or the end. A pinned
+         * plugin, button or folder is written `plugin:…` inside a toolbar
+         * list, which is not the start of another pair.
+         */
+        private val CHANGE =
+            Regex("""(\w+)\s*(?:=|:|->)\s*(.*?)\s*(?=[\n;,]\s*(?!(?:plugin|custom|folder):)\w+\s*(?:=|:|->)|;|\n|$)""")
+
+        /** Where one wish in a sentence ends and the next begins. */
+        private val CLAUSES = Regex("""[,;.!?\n]+|\s(?:and|then|but|also|plus)\s""", RegexOption.IGNORE_CASE)
+
+        /** Words of a request that say nothing about which setting it means. */
+        private val FILLER = setOf(
+            "turn", "make", "set", "keep", "keeps", "want", "would", "like", "please", "more", "less", "most", "only",
+            "use", "can", "you", "how", "what", "does", "this", "that", "page", "row", "setting", "settings", "keyboard",
+            "change", "the", "and", "not", "off", "all", "some", "when", "while", "have", "get", "need", "should",
+        )
     }
 }
 

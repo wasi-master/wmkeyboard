@@ -5,6 +5,10 @@ import com.wasimaster.wmkeyboard.R
 import com.wasimaster.wmkeyboard.core.settings.GlideVocabulary
 import com.wasimaster.wmkeyboard.core.settings.KeyboardSettings
 import com.wasimaster.wmkeyboard.core.settings.SettingsRepository
+import com.wasimaster.wmkeyboard.core.settings.ToolKey
+import com.wasimaster.wmkeyboard.core.settings.ToolbarTool
+import com.wasimaster.wmkeyboard.core.theme.ThemeSpec
+import java.util.Locale
 import kotlin.math.roundToInt
 
 /**
@@ -17,9 +21,14 @@ import kotlin.math.roundToInt
  * settings screen itself calls. A raw preference write or a backup import
  * would skip the setter's own rules, so neither is a way in.
  *
- * Deliberately small, and deliberately free of anything secret: no keys, no
- * addresses, no account, no lock. Those screens can still be opened; their
- * values never reach the model, because nothing here can read them.
+ * A dozen are written out below. The rest, about a thousand (#1798), are in
+ * [AssistantSettingsTable], which `scripts/build_assistant_settings.py` reads
+ * out of the settings screens. That script also says what stays out: anything
+ * secret or about who may reach the keyboard (no keys, no addresses, no
+ * account, no lock, no backup), and any row whose switch does more than write
+ * its value, such as asking for a permission or downloading something. Those
+ * rows can still be opened; their values never reach the model, because
+ * nothing here can read them.
  *
  * [name] is what the model names a setting by. It is stable across languages
  * and builds, unlike the title, which is translated.
@@ -39,6 +48,13 @@ internal sealed class AssistantSetting(
 
     /** What the model is told the setting accepts. */
     abstract val accepts: String
+
+    /**
+     * The field of a theme that stands in for this setting while it is set,
+     * as [com.wasimaster.wmkeyboard.app.themePin] says on the setting's own
+     * row, or null for a setting no theme replaces.
+     */
+    internal var pinned: ((ThemeSpec) -> Any?)? = null
 
     class Switch(
         name: String,
@@ -67,19 +83,62 @@ internal sealed class AssistantSetting(
         private val unit: String,
         private val get: (KeyboardSettings) -> Int,
         private val set: suspend SettingsRepository.(Int) -> Unit,
+        /** What 0 is called where 0 is not an amount: the row's word for it, and that word for the model. */
+        val zero: Pair<Int, String>? = null,
     ) : AssistantSetting(name, titleRes) {
         override fun read(settings: KeyboardSettings) = get(settings).toString()
 
-        override fun parse(raw: String): String? =
-            raw.trim().removeSuffix(unit).trim().toIntOrNull()?.takeIf { it in range }?.toString()
+        override fun parse(raw: String): String? {
+            if (zero != null && raw.trim().equals(zero.second, ignoreCase = true)) return "0"
+            return raw.trim().removeSuffix(unit).trim().toIntOrNull()?.takeIf { it in range }?.toString()
+        }
 
         override suspend fun write(repository: SettingsRepository, value: String) =
             repository.set(value.toInt())
 
-        override val accepts = "a whole number of $unit from ${range.first} to ${range.last}"
+        override val accepts = buildString {
+            append("a whole number from ").append(withUnit(range.first.toString()))
+            append(" to ").append(withUnit(range.last.toString()))
+            if (zero != null) append(", 0 for ").append(zero.second)
+        }
 
         /** [value] with its unit, the way a card shows it: `300 ms`. */
-        fun withUnit(value: String) = "$value $unit"
+        fun withUnit(value: String) = measured(value, unit)
+    }
+
+    /** A number with a fraction, such as a ×1.25 size: read and written to two places. */
+    class Decimal(
+        name: String,
+        @StringRes titleRes: Int,
+        val range: ClosedFloatingPointRange<Float>,
+        private val unit: String,
+        private val get: (KeyboardSettings) -> Float,
+        private val set: suspend SettingsRepository.(Float) -> Unit,
+        val zero: Pair<Int, String>? = null,
+    ) : AssistantSetting(name, titleRes) {
+        override fun read(settings: KeyboardSettings) = plain(get(settings))
+
+        override fun parse(raw: String): String? {
+            if (zero != null && raw.trim().equals(zero.second, ignoreCase = true)) return "0"
+            return raw.trim().removePrefix("×").removeSuffix(unit).trim().toFloatOrNull()?.takeIf { it in range }?.let { plain(it) }
+        }
+
+        override suspend fun write(repository: SettingsRepository, value: String) =
+            repository.set(value.toFloat())
+
+        override val accepts = buildString {
+            append("a number from ").append(withUnit(plain(range.start)))
+            append(" to ").append(withUnit(plain(range.endInclusive)))
+            if (zero != null) append(", 0 for ").append(zero.second)
+        }
+
+        fun withUnit(value: String) = measured(value, unit)
+
+        private companion object {
+            /** `1.25`, `1.5`, `2`: two places at most, and no zeros that say nothing. */
+            fun plain(value: Float): String =
+                String.format(Locale.ROOT, "%.2f", value).trimEnd('0').removeSuffix(".").let { if (it == "-0") "0" else it }
+        }
     }
 
     /**
@@ -109,11 +168,51 @@ internal sealed class AssistantSetting(
         fun labelOf(value: String): Int = options.firstOrNull { it.first == value }?.second ?: 0
     }
 
+    /**
+     * The tools pinned to the toolbar, in order, as their names with commas
+     * between: "hide most of the toolbar, keep only clipboard and voice"
+     * (#1798). A plugin, a custom button or a folder on the bar is written the
+     * way it is stored, so a proposal that keeps one can name it.
+     */
+    class Tools(
+        name: String,
+        @StringRes titleRes: Int,
+        private val get: (KeyboardSettings) -> List<ToolKey>,
+        private val set: suspend SettingsRepository.(List<ToolKey>) -> Unit,
+    ) : AssistantSetting(name, titleRes) {
+        override fun read(settings: KeyboardSettings) = written(get(settings))
+
+        override fun parse(raw: String): String? {
+            val keys = raw.split(',').map { it.trim() }.filter { it.isNotEmpty() }.map { word ->
+                ToolKey.of(word) ?: ToolKey.of(word.uppercase(Locale.ROOT).replace(' ', '_')) ?: return null
+            }
+            return if (keys.isEmpty()) null else written(keys.distinct())
+        }
+
+        override suspend fun write(repository: SettingsRepository, value: String) = repository.set(keysOf(value))
+
+        override val accepts: String
+            get() = "tools in order, with commas between, from: " + ToolbarTool.entries.joinToString { it.name }
+
+        /** The tools [value] names, in its order. */
+        fun keysOf(value: String): List<ToolKey> = value.split(',').mapNotNull { ToolKey.of(it) }
+
+        private fun written(keys: List<ToolKey>) = keys.joinToString(", ") { it.token }
+    }
+
     companion object {
         /** [GestureSettings.frequencyWeight] as the assistant reads it: a percentage, 0 for the language's own. */
         internal fun frequencyPercent(weight: Float): Int = (weight * 100f).roundToInt()
 
-        val all: List<AssistantSetting> = listOf(
+        /** [value] with [unit] after it: `300 ms`, `50%`, `2` for a plain count. */
+        private fun measured(value: String, unit: String): String = when (unit) {
+            "" -> value
+            "%", "×" -> value + unit
+            else -> "$value $unit"
+        }
+
+        /** The ones written out here, under names that predate the table. */
+        val byHand: List<AssistantSetting> = listOf(
             Switch("autocorrect", R.string.typing_autocorrect_title, { it.correction.enabled }, { setAutocorrect(it) }),
             Switch("suggestions", R.string.typing_suggestions_title, { it.suggestions }, { setSuggestions(it) }),
             Switch(
@@ -158,9 +257,90 @@ internal sealed class AssistantSetting(
                 { frequencyPercent(it.gesture.frequencyWeight) },
                 { setGestureFrequencyWeight(it / 100f) },
             ),
+            Tools(
+                "toolbar_tools", R.string.settings_assistant_pinned_tools,
+                { it.toolbarTools }, { setToolbarTools(it) },
+            ),
         )
 
-        fun byName(name: String): AssistantSetting? = all.firstOrNull { it.name == name.trim().lowercase() }
+        val all: List<AssistantSetting> by lazy { byHand + AssistantSettingsTable.all }
+
+        private val names: Map<String, AssistantSetting> by lazy { all.associateBy { it.name } }
+
+        private val titles: Map<Int, AssistantSetting> by lazy {
+            all.filter { it.titleRes != 0 }.associateBy { it.titleRes }
+        }
+
+        fun byName(name: String): AssistantSetting? = names[name.trim().lowercase()]
+
+        /** The changeable setting a row titled by [titleRes] is, or null for one that can only be opened. */
+        fun byTitle(@StringRes titleRes: Int): AssistantSetting? = titles[titleRes]
+    }
+}
+
+/**
+ * A stretch of [AssistantSettingsTable]: up to fifty settings whose values are
+ * read and written by their place in it. One `when` each way rather than two
+ * lambdas a setting, which for a thousand settings would be two thousand
+ * classes in the app.
+ */
+internal abstract class AssistantRows {
+    abstract fun settings(): List<AssistantSetting>
+
+    /** Setting [row]'s value, in the type its setter takes; a [choice]'s as its option's name. */
+    abstract fun read(row: Int, s: KeyboardSettings): Any
+
+    abstract suspend fun write(row: Int, r: SettingsRepository, v: Any)
+
+    /** What [theme] puts in place of setting [row], or null when it leaves it alone. */
+    open fun pin(row: Int, theme: ThemeSpec): Any? = null
+
+    protected fun switch(row: Int, name: String, @StringRes titleRes: Int): AssistantSetting =
+        AssistantSetting.Switch(name, titleRes, { read(row, it) as Boolean }, { write(row, this, it) }).pinnable(row)
+
+    protected fun number(
+        row: Int,
+        name: String,
+        @StringRes titleRes: Int,
+        range: IntRange,
+        unit: String,
+        zero: Pair<Int, String>? = null,
+    ): AssistantSetting =
+        AssistantSetting.Number(name, titleRes, range, unit, { read(row, it) as Int }, { write(row, this, it) }, zero)
+            .pinnable(row)
+
+    /** A fraction the app shows as a percentage: 0.5 is 50. */
+    protected fun percent(
+        row: Int,
+        name: String,
+        @StringRes titleRes: Int,
+        range: IntRange,
+        zero: Pair<Int, String>? = null,
+    ): AssistantSetting = AssistantSetting.Number(
+        name, titleRes, range, "%",
+        { (read(row, it) as Float).times(PERCENT).roundToInt() },
+        { write(row, this, it / PERCENT) },
+        zero,
+    ).pinnable(row)
+
+    protected fun decimal(
+        row: Int,
+        name: String,
+        @StringRes titleRes: Int,
+        range: ClosedFloatingPointRange<Float>,
+        unit: String,
+        zero: Pair<Int, String>? = null,
+    ): AssistantSetting =
+        AssistantSetting.Decimal(name, titleRes, range, unit, { read(row, it) as Float }, { write(row, this, it) }, zero)
+            .pinnable(row)
+
+    protected fun choice(row: Int, name: String, @StringRes titleRes: Int, options: List<Pair<String, Int>>): AssistantSetting =
+        AssistantSetting.Choice(name, titleRes, options, { read(row, it) as String }, { write(row, this, it) }).pinnable(row)
+
+    private fun AssistantSetting.pinnable(row: Int): AssistantSetting = also { it.pinned = { theme -> pin(row, theme) } }
+
+    private companion object {
+        const val PERCENT = 100f
     }
 }
 

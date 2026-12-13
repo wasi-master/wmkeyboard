@@ -58,6 +58,7 @@ import com.wasimaster.wmkeyboard.app.LiveSettings
 import com.wasimaster.wmkeyboard.app.ResultIcon
 import com.wasimaster.wmkeyboard.app.SettingsSearchEntry
 import com.wasimaster.wmkeyboard.app.takeOffKey
+import com.wasimaster.wmkeyboard.app.toolTitle
 import com.wasimaster.wmkeyboard.app.wmSharedElement
 import com.wasimaster.wmkeyboard.common.R as CommonR
 import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.ArrowForward
@@ -256,6 +257,7 @@ internal fun ValuePill(text: String, modifier: Modifier = Modifier) {
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.onSecondaryContainer,
         maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
         modifier = modifier
             .clip(CircleShape)
             .background(MaterialTheme.colorScheme.secondaryContainer)
@@ -273,18 +275,30 @@ internal fun ChangeValues(from: String, to: String, modifier: Modifier = Modifie
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
-            .clip(CircleShape)
+            .clip(ValuesShape)
             .background(colors.surfaceContainerHighest)
             .padding(horizontal = 12.dp, vertical = 6.dp),
     ) {
-        Text(from, style = MaterialTheme.typography.labelLarge, color = colors.onSurfaceVariant)
+        // Both may wrap: a toolbar's worth of tools is longer than a line.
+        Text(
+            from,
+            style = MaterialTheme.typography.labelLarge,
+            color = colors.onSurfaceVariant,
+            modifier = Modifier.weight(1f, fill = false),
+        )
         Icon(
             Icons.AutoMirrored.Outlined.ArrowForward,
             contentDescription = null,
             tint = colors.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 8.dp).size(16.dp),
         )
-        Text(to, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = colors.primary)
+        Text(
+            to,
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.SemiBold,
+            color = colors.primary,
+            modifier = Modifier.weight(1f, fill = false),
+        )
     }
 }
 
@@ -334,21 +348,28 @@ internal fun TypingDots(reduceMotion: Boolean, modifier: Modifier = Modifier) {
 /** The live value of [entry] when it is one of the [AssistantSetting]s, as the card shows it. */
 @Composable
 private fun currentValue(entry: SettingsSearchEntry, settings: LiveSettings): String? {
-    val setting = AssistantSetting.all.firstOrNull { it.titleRes != 0 && it.titleRes == entry.titleRes } ?: return null
+    val setting = AssistantSetting.byTitle(entry.titleRes) ?: return null
     val value = settings.watch { setting.read(it) }
     return shown(setting, value)
 }
 
-/** A value the way the cards show it: On and Off for a switch, the number and its unit otherwise. */
+/** A value the way the cards show it: On and Off for a switch, an option's label, a number with its unit. */
 @Composable
 internal fun shown(setting: AssistantSetting, value: String): String = when (setting) {
     is AssistantSetting.Switch ->
         stringResource(if (value == "true") CommonR.string.common_on else CommonR.string.common_off)
-    is AssistantSetting.Number -> setting.withUnit(value)
+    is AssistantSetting.Number -> setting.zero?.takeIf { value == "0" }?.let { stringResource(it.first) } ?: setting.withUnit(value)
+    is AssistantSetting.Decimal -> setting.zero?.takeIf { value == "0" }?.let { stringResource(it.first) } ?: setting.withUnit(value)
+    is AssistantSetting.Tools -> setting.keysOf(value)
+        .map { key -> key.tool?.let { stringResource(toolTitle(it)) } ?: key.token }
+        .joinToString(", ")
     is AssistantSetting.Choice -> setting.labelOf(value).let { if (it == 0) value else stringResource(it) }
 }
 
 internal val CardShape = RoundedCornerShape(20.dp)
+
+/** Round ends on one line, and still a tidy box on three. */
+private val ValuesShape = RoundedCornerShape(16.dp)
 
 private const val PRESSED_SCALE = 0.98f
 private const val CRUMB_STAGGER_MS = 70L

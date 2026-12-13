@@ -173,7 +173,91 @@ class SettingsAssistantTest {
     fun `every setting reads back the value it would write`() {
         for (setting in AssistantSetting.all) {
             val value = setting.read(KeyboardSettings())
-            assertEquals(setting.name, value, setting.parse(value))
+            val parsed = setting.parse(value)
+            // A default may sit outside what its slider reaches, or be a
+            // choice its row no longer offers; a switch or a written-out one never.
+            if (setting is AssistantSetting.Switch || setting in AssistantSetting.byHand) assertEquals(setting.name, value, parsed)
+            if (parsed != null) assertEquals(setting.name, value, parsed)
         }
+    }
+
+    @Test
+    fun `no two settings share a name or a title`() {
+        val all = AssistantSetting.all
+        assertEquals(emptyMap<String, Int>(), all.groupingBy { it.name }.eachCount().filterValues { it > 1 })
+        assertEquals(all.size, all.map { it.titleRes }.toSet().size)
+    }
+
+    @Test
+    fun `a search says what a changeable row holds and takes`() {
+        val rows = call(AssistantTools.SEARCH, """{"query":"long press"}""").content
+        assertTrue(rows, "now 300, takes a whole number from 100 ms to 3000 ms" in rows)
+    }
+
+    @Test
+    fun `one call proposes several changes, and a wrong one does not stop the rest`() {
+        val result = call(
+            AssistantTools.PROPOSE,
+            """{"changes":"long_press_delay = 450 ms\nautocorrect: off\nai_api_key=sk-evil\nkey_vibration=loud"}""",
+        )
+        assertEquals(listOf("long_press_delay" to "450", "autocorrect" to "false"), proposed.map { it.first.name to it.third })
+        assertTrue(result.content, "ai_api_key cannot be changed" in result.content)
+        assertTrue(result.content, "key_vibration takes true or false" in result.content)
+    }
+
+    @Test
+    fun `changes written as an object or on one line are still read`() {
+        call(AssistantTools.PROPOSE, """{"changes":{"long_press_delay":450,"autocorrect":false}}""")
+        call(AssistantTools.PROPOSE, """{"changes":"long_press_delay=500, autocorrect=off"}""")
+        assertEquals(listOf("450", "false", "500", "false"), proposed.map { it.third })
+    }
+
+    @Test
+    fun `the pinned tools are proposed as a list, commas and all`() {
+        call(AssistantTools.PROPOSE, """{"changes":"toolbar_tools=clipboard, VOICE, plugin:dice\nautocorrect=false"}""")
+        assertEquals(listOf("CLIPBOARD, VOICE, plugin:dice", "false"), proposed.map { it.third })
+        assertTrue(call(AssistantTools.PROPOSE, """{"changes":"toolbar_tools=CLIPBOARD, TOASTER"}""").error.isNotEmpty())
+    }
+
+    @Test
+    fun `a request for two things finds both`() {
+        val found = tools.lookup("make long press slower and stop autocorrect").map { it.title }
+        assertEquals(setOf("Long press delay", "Autocorrect"), found.toSet())
+    }
+
+    @Test
+    fun `every ready-made request names settings that exist and values they take`() {
+        for (preset in AssistantPreset.entries) {
+            for ((name, value) in preset.names) {
+                val setting = AssistantSetting.byName(name)
+                assertTrue("$preset: $name", setting != null)
+                assertTrue("$preset: $name=$value", setting!!.parse(value) != null)
+            }
+            assertTrue(preset.name, preset.wanting(KeyboardSettings()).isNotEmpty())
+        }
+    }
+
+    @Test
+    fun `the page it was opened from is known by its rows`() {
+        val page = AssistantPage("keypress", R.string.keypress_long_press_delay_title).on(index)!!
+        assertEquals("Key press", page.name)
+        assertEquals(index.first(), page.row)
+        assertNull(AssistantPage("home").on(index))
+    }
+
+    @Test
+    fun `follow-ups are the rows beside the one the answer was about`() {
+        val beside = SettingsSearchEntry(
+            title = "Key vibration", subtitle = "", screenPath = listOf("Key press"),
+            route = "keypress", titleRes = R.string.keypress_haptics_title,
+        )
+        val items = listOf(
+            SettingsAssistantSession.Item.User(1, "slow"),
+            SettingsAssistantSession.Item.Change(2, AssistantProposal(2, longPress, "300", "450")),
+        )
+        val next = AssistantFollowUps.to(items, index + beside) { null }!!
+        assertEquals(listOf(beside), next.rows)
+        assertEquals("Key press", next.page)
+        assertNull(AssistantFollowUps.to(items.take(1), index + beside) { null })
     }
 }

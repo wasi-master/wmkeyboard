@@ -933,6 +933,11 @@ private fun SettingsNavHost(
     val navigate: (String) -> Unit = remember(navController) {
         { route -> navController.navigate(routeWithExtensions(route, settings.value.extensionsResolved())) }
     }
+    val assistantDoor = remember(navController, context) {
+        com.wasimaster.wmkeyboard.app.assistant.AssistantDoor(context, settings) {
+            navController.navigate("settings_assistant") { launchSingleTop = true }
+        }
+    }
     // The rows an update brought (#970), worked out once per launch. Off the
     // main thread: it builds the whole search index.
     LaunchedEffect(Unit) { kotlinx.coroutines.withContext(Dispatchers.Default) { NewSettings.load(context) } }
@@ -980,6 +985,8 @@ private fun SettingsNavHost(
             LocalAiChatFab provides openChat.takeIf {
                 settings.watch { it.appUi.aiChatButtonEverywhere }
             },
+            // "Ask the assistant" in a row's "?" (#1798).
+            com.wasimaster.wmkeyboard.app.assistant.LocalAssistantDoor provides assistantDoor,
             // About › Documentation › Setting links (#646): how a row hands
             // out a link to itself, read by every row and heading.
             LocalSettingLinks provides rememberSettingLinks(settings.watch { it.appUi.settingLinks }),
@@ -1249,7 +1256,13 @@ private fun SettingsNavGraph(
                     settings = settings,
                     onBack = { navController.popBackStack() },
                     onAsk = { question ->
-                        com.wasimaster.wmkeyboard.app.assistant.SettingsAssistantSession.pendingQuestion = question
+                        // The page search was opened over, so "this page"
+                        // means something in the question (#1798).
+                        com.wasimaster.wmkeyboard.app.assistant.SettingsAssistantSession.hand(
+                            question,
+                            navController.previousBackStackEntry
+                                ?.let { com.wasimaster.wmkeyboard.app.assistant.AssistantPage.of(it) },
+                        )
                         navController.navigate("settings_assistant")
                     },
                     onOpen = { result ->
@@ -4844,6 +4857,8 @@ internal fun InfoButton(title: String, detail: String) {
  * and OK. A setting that has a picture, a clip or an off/on comparison shows
  * it above the words ([HelpVisualSlot]); [pictureKey] is the title resource
  * the picture is filed under, the row's own unless the caller says otherwise.
+ * Where the Settings assistant is offered and has a model, a second button
+ * takes the question on to it (#1798).
  */
 @Composable
 internal fun InfoDialog(
@@ -4852,6 +4867,7 @@ internal fun InfoDialog(
     @StringRes pictureKey: Int = LocalRowLinkKey.current?.key ?: 0,
     onDismiss: () -> Unit,
 ) {
+    val ask = com.wasimaster.wmkeyboard.app.assistant.rememberAskAbout(title)
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
@@ -4866,6 +4882,16 @@ internal fun InfoDialog(
         confirmButton = {
             TextButton(onClick = onDismiss) {
                 Text(stringResource(CommonR.string.common_ok))
+            }
+        },
+        dismissButton = if (ask == null) null else {
+            {
+                TextButton(
+                    onClick = {
+                        onDismiss()
+                        ask()
+                    },
+                ) { Text(stringResource(R.string.settings_assistant_ask_short)) }
             }
         },
     )
