@@ -64,6 +64,10 @@ class TwoThumbTapStrokeTest {
     fun `tap-sized strokes are the short or few-sampled ones`() {
         assertTrue(isTapSizedStroke(drift('a'), GLIDE_KEY_WIDTH))
         assertTrue(isTapSizedStroke(drift('a').take(1), GLIDE_KEY_WIDTH))
+        // And no further than a skid goes (#1808), which is a little more.
+        assertTrue(isSkidSizedStroke(drift('a'), GLIDE_KEY_WIDTH))
+        assertTrue(isSkidSizedStroke(drift('a').let { it + it.first().copy(x = it.first().x + GLIDE_KEY_WIDTH) }, GLIDE_KEY_WIDTH))
+        assertFalse(isSkidSizedStroke(drift('a').let { it + it.first().copy(x = it.first().x + 2 * GLIDE_KEY_WIDTH) }, GLIDE_KEY_WIDTH))
         assertFalse(isTapSizedStroke(straightStroke(0), GLIDE_KEY_WIDTH))
         // Enough samples, but all inside half a key.
         val key = grid.first { it.codePoint == 'a'.code }

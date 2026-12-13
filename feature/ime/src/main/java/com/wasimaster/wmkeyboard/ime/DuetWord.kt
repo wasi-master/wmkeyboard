@@ -5,6 +5,7 @@ import com.wasimaster.wmkeyboard.core.gesture.GlideKeyMap
 import com.wasimaster.wmkeyboard.core.gesture.GlideToken
 import com.wasimaster.wmkeyboard.core.gesture.KeyCenter
 import com.wasimaster.wmkeyboard.core.prediction.TouchPoint
+import com.wasimaster.wmkeyboard.ime.ui.GLIDE_SLIP_REACH_WIDTHS
 
 /**
  * The two-thumb loop's signals to the service, each sent as a preview with no
@@ -47,6 +48,17 @@ internal fun isTapSizedStroke(points: List<GesturePoint>, keyWidthPx: Float): Bo
         if (length >= keyWidthPx * DUET_STROKE_MIN_KEYS) return false
     }
     return true
+}
+
+/**
+ * Whether a stroke never got further from where it landed than a tap skids
+ * ([GLIDE_SLIP_REACH_WIDTHS], a key and a quarter). Only asked of one the
+ * decoder found no word in (#1808): the shortest real words are as short.
+ */
+internal fun isSkidSizedStroke(points: List<GesturePoint>, keyWidthPx: Float): Boolean {
+    val down = points.firstOrNull() ?: return false
+    val reach = keyWidthPx * GLIDE_SLIP_REACH_WIDTHS
+    return points.all { kotlin.math.hypot(it.x - down.x, it.y - down.y) < reach }
 }
 
 /** The two-thumb loop's commit floor: a stroke with fewer samples never decodes as one (#738). */

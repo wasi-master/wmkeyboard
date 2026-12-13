@@ -37221,7 +37221,7 @@ private fun Modifier.pointerInputKey(
             // handles one gesture at a time per key: a second finger landing
             // on the same key before the first lifts (burst double-taps) was
             // swallowed. Here every pointer gets its own press lifecycle.
-            class Press {
+            class Press(val downAt: Long) {
                 var longPressFired = false
                 var job: Job? = null
                 /**
@@ -37255,7 +37255,7 @@ private fun Modifier.pointerInputKey(
                             val press = presses[change.id]
                             when {
                                 press == null && change.changedToDown() -> {
-                                    val p = Press()
+                                    val p = Press(change.uptimeMillis)
                                     presses[change.id] = p
                                     setPressed(true)
                                     // Space press buzz is gated on its own toggle;
@@ -37533,11 +37533,13 @@ private fun Modifier.pointerInputKey(
                                     // slightly off the cell still commits; a deliberate
                                     // slide well away (≥ half a key beyond the edge)
                                     // cancels, preserving slide-off-to-cancel.
-                                    val inBounds =
-                                        change.position.x > -size.width * 0.5f &&
-                                            change.position.x < size.width * 1.5f &&
-                                            change.position.y > -size.height * 0.5f &&
-                                            change.position.y < size.height * 1.5f
+                                    // A skid too quick to be one types (#1808).
+                                    val inBounds = liftTypesKey(
+                                        change.position.x, change.position.y,
+                                        size.width.toFloat(), size.height.toFloat(),
+                                        heldMs = change.uptimeMillis - press.downAt,
+                                        types = key.action == KeyAction.Text,
+                                    )
                                     when {
                                         chorded -> Unit
                                         // Smart key-hit may swap in a likelier

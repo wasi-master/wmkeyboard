@@ -41874,7 +41874,12 @@ open class WMKeyboardService : InputMethodService() {
     ): Boolean {
         if (!state.settings.gesture.twoThumbGlide || !swipeJoinsWord(state)) return false
         if (!isTapSizedStroke(points, keyWidthPx)) return false
-        val down = points.first()
+        return typeLandedKey(points, keys)
+    }
+
+    /** Types the letter of the key a stroke that was really a tap landed on. False where there is none. */
+    private fun typeLandedKey(points: List<GesturePoint>, keys: List<KeyCenter>): Boolean {
+        val down = points.firstOrNull() ?: return false
         val key = keys.minByOrNull { (it.x - down.x) * (it.x - down.x) + (it.y - down.y) * (it.y - down.y) }
             ?: return false
         if (!Character.isLetter(key.codePoint)) return false
@@ -43105,7 +43110,14 @@ open class WMKeyboardService : InputMethodService() {
             // An explicit pick survives an empty decode: the picker showed the
             // word, and the finger lifted on it.
             val chosen = (verdict as? GlideVerdict.Word)?.word
-            if (candidates.isEmpty() && chosen == null) return@launch
+            if (candidates.isEmpty() && chosen == null) {
+                // No word in it, and it barely left its key: a tap that slid,
+                // whose key has clicked already (#1808).
+                if (verdict is GlideVerdict.Leader && !verdict.carried && isSkidSizedStroke(points, keyWidthPx)) {
+                    typeLandedKey(points, keys)
+                }
+                return@launch
+            }
             val ic = currentInputConnection ?: return@launch
             // A word swiped over a highlighted one replaces it where it stands,
             // so what follows it is the field's own text (#955).
