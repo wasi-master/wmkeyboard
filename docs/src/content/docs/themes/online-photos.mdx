@@ -69,7 +69,7 @@ If the keys end up hard to read over a busy or bright photo, the page says so an
 
 Anything that becomes a background joins the collection, whether it came from a service or from your gallery. Two buttons at the top add more: **Find photos online** and **Add from this device**.
 
-Photos are copied into the collection rather than referenced. The file a theme holds is deleted the moment that theme takes a different picture, and a gallery URI stops working once the picker's permission lapses, so a reference would rot either way. A service photo is stored under its own id, so using one photo on two themes keeps one copy.
+Photos are copied into the collection rather than referenced. The file a theme holds is deleted about a day after that theme takes a different picture, and a gallery URI stops working once the picker's permission lapses, so a reference would rot either way. A service photo is stored under its own id, so using one photo on two themes keeps one copy in the collection. From the next version after 0.6.9rc1, a photo used from the collection is copied to the theme too, so deleting it from the collection leaves the theme its background.
 
 Each tile's menu can use the photo as the current theme's background, match the theme colors to it, or delete it. A line at the top shows how much storage the collection is using.
 
@@ -77,7 +77,7 @@ Each tile's menu can use the photo as the current theme's background, match the 
 
 <SettingsPath path="Appearance / Keyboard themes / (edit a theme) / Board / Rotating background" />
 
-Turned off, this screen is one explanation and one button. Turned on, it fills in, and the first row is **Rotate the background**, the same switch the button turned on. Turn it off there to stop the rotation and keep whichever photo is up.
+Turned off, this screen is one explanation and one button. Turned on, it fills in, and the first row is **Rotate the background**, the same switch the button turned on. Turn it off there to stop the rotation, and every theme shows its own picture again. To keep the photo that is up, put it on the theme from your [photo collection](#the-photo-collection).
 
 **In use now** shows how many photos are ready, or the progress of the first fetch, plus **Change the photo now**.
 

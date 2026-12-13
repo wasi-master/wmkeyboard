@@ -2117,6 +2117,7 @@ private fun SettingsNavGraph(
                 repository = repository,
                 settings = settings,
                 themeId = entry.arguments?.getString("theme").orEmpty(),
+                slot = BackgroundSlot.of(entry.arguments?.getString("slot")),
                 onKeys = entry.arguments?.getBoolean("keys") == true,
                 onNavigate = { route -> navController.navigate(route) },
                 onBack = { navController.popBackStack() },

@@ -22276,7 +22276,8 @@ class SettingsRepository(private val context: Context) {
 
     /**
      * Puts a downloaded photo on a theme, with the credit that has to travel
-     * with it, and hands back the file it replaced so the caller can delete it.
+     * with it. The file it replaced is left for the sweep: a copy of the theme
+     * can share it, and it can be a photo of the collection (#1817).
      *
      * Zeroing the board colour's alpha on the portrait slot is what the device
      * photo picker already does: the fresh photo shows at full strength, and
@@ -22291,8 +22292,7 @@ class SettingsRepository(private val context: Context) {
         credit: PhotoAttribution?,
         landscape: Boolean,
         onKeys: Boolean = false,
-    ): String? {
-        var replaced: String? = null
+    ) {
         editPrefs { prefs ->
             val photoAlpha = prefs[PHOTO_KEY_OPACITY] ?: PHOTO_KEY_ALPHA
             val current = prefs.customThemes()
@@ -22300,7 +22300,6 @@ class SettingsRepository(private val context: Context) {
             // family that carries it.
             val family = current.findThemeFamily(themeId) ?: return@editPrefs
             val theme = family.selfAndVariants().find { it.id == themeId } ?: return@editPrefs
-            replaced = if (landscape) theme.backgroundImageLandscape else theme.backgroundImage
             val next = if (landscape) {
                 theme.copy(backgroundImageLandscape = path, backgroundPhotoLandscape = credit)
             } else {
@@ -22308,25 +22307,46 @@ class SettingsRepository(private val context: Context) {
             }
             val nextFamily = family.replacingMember(themeId) { next }
             prefs.putCustomThemes(current.filter { it.id != family.id } + nextFamily)
+            prefs.showOwnThemePhoto(themeId)
         }
-        return replaced?.takeIf { it != path }
     }
 
     /**
      * Takes a photo off a theme and puts back what applying it changed; see
-     * [withoutBackgroundImage].
+     * [withoutBackgroundImage]. Its file is left for the sweep, as in
+     * [applyThemePhoto].
      */
-    suspend fun clearThemePhoto(themeId: String, landscape: Boolean): String? {
-        var removed: String? = null
+    suspend fun clearThemePhoto(themeId: String, landscape: Boolean) {
         editPrefs { prefs ->
             val current = prefs.customThemes()
             val family = current.findThemeFamily(themeId) ?: return@editPrefs
             val theme = family.selfAndVariants().find { it.id == themeId } ?: return@editPrefs
-            removed = if (landscape) theme.backgroundImageLandscape else theme.backgroundImage
             val nextFamily = family.replacingMember(themeId) { theme.withoutBackgroundImage(landscape) }
             prefs.putCustomThemes(current.filter { it.id != family.id } + nextFamily)
+            prefs.showOwnThemePhoto(themeId)
         }
-        return removed
+    }
+
+    /**
+     * Takes the rotation's photo off [themeId] until its next change is due,
+     * for when the user has just picked, cropped or removed the theme's own.
+     */
+    suspend fun showOwnThemePhoto(themeId: String) = editPrefs { it.showOwnThemePhoto(themeId) }
+
+    /**
+     * A rotation lays its photo over the theme's own, so a picture picked by
+     * hand never showed: the keyboard went on with one from the collection,
+     * which is every picture picked for any theme (#1817). An entry with no
+     * photo draws the theme as it is, and its time restarts the schedule.
+     */
+    private fun MutablePreferences.showOwnThemePhoto(themeId: String) {
+        val states = this[PHOTO_ROTATION_STATE]?.let { RotationStateCodec.decode(it) }.orEmpty()
+        if (themeId !in states && this[PHOTO_ROTATE_ENABLED] != true) return
+        val own = RotationState(
+            rotatedAtEpochMs = System.currentTimeMillis(),
+            rotatedAtElapsedMs = SystemClock.elapsedRealtime(),
+        )
+        this[PHOTO_ROTATION_STATE] = RotationStateCodec.encode(states + (themeId to own))
     }
 
     /**

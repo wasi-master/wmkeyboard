@@ -255,8 +255,8 @@ import com.wasimaster.wmkeyboard.core.settings.SidePadScaleRange
 import com.wasimaster.wmkeyboard.core.settings.ThemeGalleryStyle
 import com.wasimaster.wmkeyboard.core.settings.ThemeMode
 import com.wasimaster.wmkeyboard.core.settings.PoolEntry
+import com.wasimaster.wmkeyboard.core.settings.rotates
 import com.wasimaster.wmkeyboard.core.settings.withPickedImage
-import com.wasimaster.wmkeyboard.core.settings.withoutBackgroundImage
 import com.wasimaster.wmkeyboard.core.settings.themeGalleryGrouped
 import com.wasimaster.wmkeyboard.core.tools.PhotoBackgroundManager
 import com.wasimaster.wmkeyboard.core.theme.BuiltInThemes
@@ -3495,9 +3495,8 @@ private class OpenLook(
  * A family this history wrote back itself (an undo or a redo) is recognised
  * and not recorded as a new edit. Session-scoped, as the layout editor's is.
  *
- * A photo is a file the theme points at, and picking a new one deletes the
- * old file, so undoing a photo change brings back the path but not always the
- * picture.
+ * A photo is a file the theme points at. Picking a new one leaves the old
+ * file for the daily sweep, so undoing a photo change finds its picture.
  */
 @Stable
 private class ThemeEditHistory {
@@ -4726,23 +4725,10 @@ private fun ThemeEditorContent(
             ) { onNavigate(themeAssetsRoute(look.id)) }
         }
         item {
-            val image = look.watch { it.backgroundImage }
-            WmRow(
-                title = stringResource(R.string.theme_background_image_title),
-                subtitle = stringResource(
-                    if (image == null) R.string.theme_background_image_none
-                    else R.string.theme_background_image_replace,
-                ),
-                leading = { ImageThumb(image) },
-                trailing = {
-                    val existingImage = image
-                    if (existingImage != null) {
-                        TextButton(onClick = {
-                            File(existingImage).delete()
-                            update { t -> t.withoutBackgroundImage(landscape = false) }
-                        }) { Text(stringResource(CommonR.string.common_delete)) }
-                    }
-                },
+            BackgroundImageRow(
+                settings = settings,
+                look = look,
+                onDelete = { scope.launch { repository.clearThemePhoto(look.id, landscape = false) } },
                 onClick = { pictures.choose(BackgroundSlot.PORTRAIT) },
             )
         }
@@ -4825,8 +4811,7 @@ private fun ThemeEditorContent(
                     val existingLandscapeImage = landscapeImage
                     if (existingLandscapeImage != null) {
                         TextButton(onClick = {
-                            File(existingLandscapeImage).delete()
-                            update { t -> t.withoutBackgroundImage(landscape = true) }
+                            scope.launch { repository.clearThemePhoto(look.id, landscape = true) }
                         }) { Text(stringResource(CommonR.string.common_delete)) }
                     }
                 },
@@ -4879,7 +4864,6 @@ private fun ThemeEditorContent(
             landscape = false,
             onCropped = { newPath ->
                 scope.launch {
-                    deleteWithCropSidecars(cropSource)
                     val (family, theme) = look.now() ?: return@launch
                     // The crop decodes one frame and writes it back, so an
                     // animation does not survive it. Whether the theme still
@@ -4895,6 +4879,7 @@ private fun ThemeEditorContent(
                             )
                         },
                     )
+                    repository.showOwnThemePhoto(theme.id)
                 }
                 cropOpen = false
             },
@@ -4908,7 +4893,6 @@ private fun ThemeEditorContent(
             landscape = true,
             onCropped = { newPath ->
                 scope.launch {
-                    deleteWithCropSidecars(cropLandscapeSource)
                     val (family, theme) = look.now() ?: return@launch
                     // As above: the cropped landscape image is a still now, so
                     // only the portrait one can keep the flag on.
@@ -4923,6 +4907,7 @@ private fun ThemeEditorContent(
                             )
                         },
                     )
+                    repository.showOwnThemePhoto(theme.id)
                 }
                 cropLandscapeOpen = false
             },
@@ -5247,7 +5232,6 @@ private fun ThemeEditorContent(
                 runCancellable {
                     val path = importKeyTexture(context, theme.id, slot, uri)
                     if (path != null) {
-                        slot.pathIn(theme)?.let { File(it).delete() }
                         repository.upsertCustomTheme(
                             family.replacingMember(theme.id) { slot.withPath(theme, path) },
                         )
@@ -5286,7 +5270,6 @@ private fun ThemeEditorContent(
                         listOf(
                             deleteSwipeAction(stringResource(CommonR.string.common_remove)) {
                                 update { t ->
-                                    slot.pathIn(t)?.let { File(it).delete() }
                                     slot.withPath(t, null)
                                 }
                             },
@@ -5299,7 +5282,6 @@ private fun ThemeEditorContent(
                             IconButton(
                                 onClick = {
                                     update { t ->
-                                        slot.pathIn(t)?.let { File(it).delete() }
                                         slot.withPath(t, null)
                                     }
                                 },
@@ -5475,7 +5457,6 @@ private fun ThemeEditorContent(
                         },
                         deleteSwipeAction(stringResource(CommonR.string.common_remove)) {
                             update { t ->
-                                decal.image?.let { File(it).delete() }
                                 t.copy(decals = t.decals.filterNot { it.id == decal.id })
                             }
                         },
@@ -5484,7 +5465,6 @@ private fun ThemeEditorContent(
                         IconButton(
                             onClick = {
                                 update { t ->
-                                    decal.image?.let { File(it).delete() }
                                     t.copy(decals = t.decals.filterNot { it.id == decal.id })
                                 }
                             },
@@ -6187,7 +6167,6 @@ private fun ThemeEditorContent(
                             swipeActions = listOf(
                                 deleteSwipeAction(stringResource(CommonR.string.common_remove)) {
                                     update { t ->
-                                        File(path).delete()
                                         t.copy(keyEffectImages = t.keyEffectImages.filterIndexed { i, _ -> i != index })
                                     }
                                 },
@@ -6196,7 +6175,6 @@ private fun ThemeEditorContent(
                                 IconButton(
                                     onClick = {
                                         update { t ->
-                                            File(path).delete()
                                             t.copy(
                                                 keyEffectImages =
                                                     t.keyEffectImages.filterIndexed { i, _ ->
@@ -8463,7 +8441,6 @@ private fun KeyOverrideDialog(
                 runCancellable {
                     val path = importKeyOverrideTexture(context, theme.id, id, uri)
                     if (path != null) {
-                        override.texture?.let { File(it).delete() }
                         onChange(override.copy(texture = path))
                     }
                 }
@@ -8635,7 +8612,6 @@ private fun KeyOverrideDialog(
                     if (override.texture != null) {
                         IconButton(
                             onClick = {
-                                override.texture?.let { File(it).delete() }
                                 onChange(override.copy(texture = null))
                             },
                         ) {
@@ -9088,13 +9064,6 @@ private fun cropOriginalOf(path: String): File = File(path + CROP_ORIGINAL_SUFFI
 
 /** Where the last crop's frame sat in [cropOriginalOf], kept beside it. */
 private fun cropFrameOf(path: String): File = File(path + CROP_FRAME_SUFFIX)
-
-/** Deletes a background image together with what its crop kept beside it. */
-private fun deleteWithCropSidecars(path: String) {
-    File(path).delete()
-    cropOriginalOf(path).delete()
-    cropFrameOf(path).delete()
-}
 
 /**
  * The last crop: the ratio option it was made with and its rectangle, as
@@ -9561,6 +9530,41 @@ private class PictureChoice {
 }
 
 /**
+ * Board's own picture. Where the keyboard shows another one than this, the
+ * row says which and why (#1817): the keys have a picture of their own, or a
+ * rotating background changes it.
+ */
+@Composable
+private fun BackgroundImageRow(
+    settings: LiveSettings,
+    look: OpenLook,
+    onDelete: () -> Unit,
+    onClick: () -> Unit,
+) {
+    val image = look.watch { it.backgroundImage }
+    val keysOwn = look.watch { it.pictureOnKeys && it.frost?.keyPicture != null }
+    val photosRotate = settings.watch { it.photoBackground.rotates(look.id, it.keyboardThemeId) }
+    WmRow(
+        title = stringResource(R.string.theme_background_image_title),
+        subtitle = stringResource(
+            when {
+                photosRotate -> R.string.theme_background_image_rotates
+                image == null -> R.string.theme_background_image_none
+                keysOwn -> R.string.theme_background_image_keys_own
+                else -> R.string.theme_background_image_replace
+            },
+        ),
+        leading = { ImageThumb(image) },
+        trailing = {
+            if (image != null) {
+                TextButton(onClick = onDelete) { Text(stringResource(CommonR.string.common_delete)) }
+            }
+        },
+        onClick = onClick,
+    )
+}
+
+/**
  * Asks where a picture comes from while [pictures] has one to choose, and puts
  * the one picked on the open look. Always composed, dialog or not: the
  * system's picker answers here after the dialog has gone.
@@ -9596,7 +9600,6 @@ private fun ThemePictureDialog(
                     context.contentResolver.requireInputStream(uri).use { input ->
                         file.outputStream().use { input.copyTo(it) }
                     }
-                    theme.backgroundImage?.let { File(it).delete() }
                     // Picked as an animation, a GIF or animated WebP plays at
                     // once, without the user having to find a switch, and its
                     // blur goes, since the two exclude each other. Picked as a
@@ -9614,6 +9617,7 @@ private fun ThemePictureDialog(
                             )
                         },
                     )
+                    repository.showOwnThemePhoto(theme.id)
                     // A photo the user picked is worth keeping: it can then go
                     // on another theme, or into the rotation, without being
                     // hunted down in the gallery again.
@@ -9639,7 +9643,6 @@ private fun ThemePictureDialog(
                     context.contentResolver.requireInputStream(uri).use { input ->
                         file.outputStream().use { input.copyTo(it) }
                     }
-                    theme.backgroundImageLandscape?.let { File(it).delete() }
                     // Same as the portrait picker, except that the flag is one
                     // per theme: a landscape GIF turns it on, and a still one
                     // leaves whatever the portrait image asked for alone rather
@@ -9657,6 +9660,7 @@ private fun ThemePictureDialog(
                             )
                         },
                     )
+                    repository.showOwnThemePhoto(theme.id)
                     PhotoBackgroundManager.addToCollection(context, file)
                 }
             }
@@ -9686,7 +9690,7 @@ private fun ThemePictureDialog(
                 pictures.close()
                 scope.launch {
                     // The same removal as the row's own Delete.
-                    repository.clearThemePhoto(look.id, landscape)?.let { File(it).delete() }
+                    repository.clearThemePhoto(look.id, landscape)
                 }
             },
             onDismiss = { pictures.close() },

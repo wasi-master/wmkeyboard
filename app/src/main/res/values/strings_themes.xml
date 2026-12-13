@@ -308,6 +308,8 @@
     <string name="theme_background_image_title">Background image</string>
     <string name="theme_background_image_none">None. Press to select a photo</string>
     <string name="theme_background_image_replace">Press to change the image</string>
+    <string name="theme_background_image_rotates">Rotating background is on, so this picture changes by itself. One you select here shows until the next change</string>
+    <string name="theme_background_image_keys_own">On the board only. The keys have a picture of their own, under Key caps art</string>
     <string name="theme_image_opacity_title">Image opacity</string>
     <string name="theme_image_blur_title">Image blur</string>
     <!-- Slider: how bright the background photo is drawn; lower is darker. -->

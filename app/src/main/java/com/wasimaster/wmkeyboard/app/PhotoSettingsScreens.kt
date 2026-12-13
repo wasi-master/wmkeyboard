@@ -519,6 +519,8 @@ fun PhotoLibraryScreen(
     repository: SettingsRepository,
     settings: LiveSettings,
     themeId: String,
+    /** Which of the theme's two pictures the one used becomes. */
+    slot: BackgroundSlot,
     onKeys: Boolean,
     onNavigate: (String) -> Unit,
     onBack: () -> Unit,
@@ -635,14 +637,12 @@ fun PhotoLibraryScreen(
                         onApply = {
                             val target = themeId.takeIf { it.isNotBlank() } ?: settings.value.keyboardThemeId
                             scope.launch {
-                                repository.applyThemePhoto(
+                                PhotoBackgroundManager.applySaved(
+                                    context = context,
+                                    repository = repository,
+                                    entry = entry,
                                     themeId = target,
-                                    path = File(
-                                        PhotoBackgroundManager.poolDir(context),
-                                        entry.fileName,
-                                    ).absolutePath,
-                                    credit = entry.credit,
-                                    landscape = false,
+                                    landscape = slot == BackgroundSlot.LANDSCAPE,
                                     onKeys = onKeys,
                                 )
                                 onBack()

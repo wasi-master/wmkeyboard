@@ -116,8 +116,8 @@
     <string name="photo_rotation_intro_body">The keyboard keeps some photos ready and changes the background on a schedule. Your saved themes do not change.</string>
     <string name="photo_rotation_start_action">Turn on the rotation</string>
     <string name="photo_rotation_on_title">Rotate the background</string>
-    <string name="photo_rotation_on_subtitle">Turn it off to keep the photo that is up now</string>
-    <string name="photo_rotation_on_info">The keyboard changes its background photo by itself. Turn this off to keep the photo that shows now.</string>
+    <string name="photo_rotation_on_subtitle">Turn it off to show the theme\'s own picture again</string>
+    <string name="photo_rotation_on_info">The keyboard changes its background photo by itself. Turn this off to show each theme\'s own picture again. To keep the photo that shows now, put it on the theme from your photo collection.</string>
     <string name="photo_rotation_schedule_section_title">Schedule</string>
     <string name="photo_rotation_interval_title">How frequently</string>
     <string name="photo_rotation_shuffle_title">Change the photo now</string>

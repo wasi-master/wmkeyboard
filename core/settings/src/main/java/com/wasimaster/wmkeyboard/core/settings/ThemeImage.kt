@@ -5,6 +5,7 @@ import com.wasimaster.wmkeyboard.core.theme.FrostSpec
 import com.wasimaster.wmkeyboard.core.theme.PhotoAttribution
 import com.wasimaster.wmkeyboard.core.theme.ThemeSpec
 import com.wasimaster.wmkeyboard.core.theme.pictureOnKeys
+import com.wasimaster.wmkeyboard.core.theme.withKeyPicture
 import com.wasimaster.wmkeyboard.core.theme.withPictureOnKeys
 
 /*
@@ -33,10 +34,15 @@ private fun Long.withAlpha(alpha: Int): Long =
  *
  * With the picture on the keys, only the picture changes. The board is the
  * colour of the gaps there, with no picture under it, so see-through gaps
- * showed the app behind the keyboard.
+ * showed the app behind the keyboard. Keys with a picture of their own are
+ * different: there the board is what shows this one, so a solid board is
+ * cleared for it as usual, or the new picture sat unseen under it (#1817).
  */
 fun ThemeSpec.withBackgroundImage(path: String, credit: PhotoAttribution?, keyOpacity: Float): ThemeSpec {
-    if (pictureOnKeys) return withOnlyImage(path, credit)
+    if (pictureOnKeys) {
+        val swapped = withOnlyImage(path, credit)
+        return if (frost?.keyPicture != null) swapped.withBoardClearedForPhoto() else swapped
+    }
     val replaces = backgroundImage != null
     val kept = frost?.beforeImage?.takeIf { replaces }
     val key = keyBackground.softenedForPhoto(keyOpacity)
@@ -67,6 +73,10 @@ fun ThemeSpec.withBackgroundImage(path: String, credit: PhotoAttribution?, keyOp
 private fun ThemeSpec.withOnlyImage(path: String, credit: PhotoAttribution?): ThemeSpec =
     copy(backgroundImage = path, backgroundPhoto = credit)
 
+/** A solid board made see-through; one that is already a tint stays. On its own for the same reason as [withOnlyImage]. */
+private fun ThemeSpec.withBoardClearedForPhoto(): ThemeSpec =
+    copy(boardBackground = boardBackground.softenedForPhoto(0f))
+
 /**
  * [withBackgroundImage] for a picture that has just been picked, all in one
  * change, so that it undoes as one. [animated] says whether it plays, which
@@ -75,6 +85,8 @@ private fun ThemeSpec.withOnlyImage(path: String, credit: PhotoAttribution?): Th
  * With [onKeys] the picture goes on the keys as well (#1396). That comes last,
  * so the keys take the blur it ends up with. A theme that has its picture
  * there already keeps its glass, which putting it there again would reset.
+ * A picture the keys had of their own gives way to it: it stayed on them, and
+ * the one just picked was nowhere to be seen (#1817).
  */
 fun ThemeSpec.withPickedImage(
     path: String,
@@ -85,7 +97,9 @@ fun ThemeSpec.withPickedImage(
 ): ThemeSpec {
     val picked = withBackgroundImage(path, credit, keyOpacity)
     val played = if (animated == null) picked else picked.withImagePlaying(animated)
-    return if (onKeys && !played.pictureOnKeys) played.withPictureOnKeys(true) else played
+    if (!onKeys) return played
+    val freed = if (played.frost?.keyPicture != null) played.withKeyPicture(null) else played
+    return if (freed.pictureOnKeys) freed else freed.withPictureOnKeys(true)
 }
 
 /** On its own for the same reason as [withOnlyImage]. */

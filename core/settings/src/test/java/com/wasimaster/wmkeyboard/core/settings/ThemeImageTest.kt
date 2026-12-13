@@ -7,6 +7,7 @@ import com.wasimaster.wmkeyboard.core.theme.PhotoAttribution
 import com.wasimaster.wmkeyboard.core.theme.ThemeCodec
 import com.wasimaster.wmkeyboard.core.theme.ThemeSpec
 import com.wasimaster.wmkeyboard.core.theme.pictureOnKeys
+import com.wasimaster.wmkeyboard.core.theme.withKeyPicture
 import com.wasimaster.wmkeyboard.core.theme.withPictureOnKeys
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -53,6 +54,32 @@ class ThemeImageTest {
         // A glass theme's see-through board too, which came back opaque and hid its blur.
         val glass = plain.copy(boardBackground = 0x50243653L, frost = FrostSpec(windowBlur = true))
         assertEquals(glass, glass.pick().withoutBackgroundImage(landscape = false))
+    }
+
+    @Test
+    fun `a picture picked for the keys replaces the one they had of their own`() {
+        val own = plain.pickForKeys().withKeyPicture("/keys.img")
+        val picked = own.pickForKeys("/b.img")
+        assertEquals("/b.img", picked.backgroundImage)
+        assertNull(picked.frost!!.keyPicture)
+        assertTrue(picked.pictureOnKeys)
+        assertEquals(0xFF17181CL, picked.boardBackground)
+        // Kept while the picture is off the keys, it gives way as well.
+        val off = own.withPictureOnKeys(false)
+        assertEquals("/keys.img", off.frost!!.keyPicture)
+        assertNull(off.pickForKeys("/b.img").frost!!.keyPicture)
+    }
+
+    @Test
+    fun `a board picture shows under keys with a picture of their own`() {
+        // Both glass and the keys' picture came first, so the board is solid.
+        val own = plain.withPictureOnKeys(true).withKeyPicture("/keys.img").copy(boardBackground = 0xFF17181CL)
+        val picked = own.pick("/b.img")
+        assertEquals("/b.img", picked.backgroundImage)
+        assertEquals("/keys.img", picked.frost!!.keyPicture)
+        assertEquals(0x0017181CL, picked.boardBackground)
+        // A tint the user gave the board is theirs.
+        assertEquals(0x8017181CL, own.copy(boardBackground = 0x8017181CL).pick("/b.img").boardBackground)
     }
 
     @Test

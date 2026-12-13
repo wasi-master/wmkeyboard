@@ -178,17 +178,15 @@ object PhotoBackgroundManager {
             withContext(Dispatchers.IO) { download(context, photo, target, file) }
             _status.update { it + (key to PhotoApplyStatus.Applying) }
             val measured = withContext(Dispatchers.IO) { measure(file) }
-            val replaced = repository.applyThemePhoto(
+            repository.applyThemePhoto(
                 themeId = themeId,
                 path = file.absolutePath,
                 credit = photo.toAttribution(),
                 landscape = landscape,
                 onKeys = onKeys,
             )
-            // The photo this one replaced is now referenced by nothing. Deleted
-            // after the write rather than before it, so a failure part-way
-            // leaves the old background in place instead of none at all.
-            replaced?.let { old -> withContext(Dispatchers.IO) { runCatching { File(old).delete() } } }
+            // The photo this one replaced is left for the sweep: a copy of the
+            // theme can still show it, and undo can bring it back (#1817).
             addToCollection(context, file, photo.toAttribution(), nowMs)
             trackDownload(photo, apiKey, nowMs)
             _status.update { it + (key to PhotoApplyStatus.Done) }
@@ -258,6 +256,42 @@ object PhotoBackgroundManager {
         // be reported as "the photo could not be added".
         addLocalToPool(context, file, RotationSourceKind.SAVED, measured, nowMs)
         true
+    }
+
+    /**
+     * Puts the collection's photo [entry] on a theme, as a copy of its own:
+     * pointed at the collection's file, the theme lost its background when the
+     * photo was deleted from the collection, and every theme using it lost it
+     * when one of them changed theirs (#1817). False when it cannot be copied.
+     */
+    suspend fun applySaved(
+        context: Context,
+        repository: SettingsRepository,
+        entry: PoolEntry,
+        themeId: String,
+        landscape: Boolean,
+        onKeys: Boolean = false,
+        nowMs: Long = System.currentTimeMillis(),
+    ): Boolean {
+        val suffix = if (landscape) "_land" else ""
+        val copy = withContext(Dispatchers.IO) {
+            val target = File(themeImagesDir(context), "$themeId${suffix}_$nowMs.img")
+            try {
+                File(poolDir(context), entry.fileName).copyTo(target, overwrite = true)
+            } catch (failed: IOException) {
+                DebugLog.e(LOG_TAG, "cannot copy a photo out of the collection", failed)
+                target.delete()
+                null
+            }
+        } ?: return false
+        repository.applyThemePhoto(
+            themeId = themeId,
+            path = copy.absolutePath,
+            credit = entry.credit,
+            landscape = landscape,
+            onKeys = onKeys,
+        )
+        return true
     }
 
     /**
