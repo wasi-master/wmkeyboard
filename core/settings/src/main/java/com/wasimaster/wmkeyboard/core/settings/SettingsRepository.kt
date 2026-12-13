@@ -11701,6 +11701,14 @@ data class LayoutBehaviorSettings(
      */
     val symbolsPage: SymbolsPage = SymbolsPage.STANDARD,
     /**
+     * Both symbols pages show the bottom row of the letters in place of their
+     * own, and the number row a layout wrote for its letters (#1430). For
+     * someone who arranged those rows once, on the Letters tab of the layout
+     * editor, and wants them under every page. Off by default: a page keeps
+     * the rows it has.
+     */
+    val lettersRowsOnSymbols: Boolean = false,
+    /**
      * Key holds wait for Android's own "touch and hold delay" (Settings →
      * Accessibility) instead of the keyboard's own slider, so someone who
      * slowed it down system-wide for motor reasons gets the same wait on the
@@ -14583,6 +14591,7 @@ class SettingsRepository(private val context: Context) {
         private val SYMBOLS_NUMPAD_KEY = booleanPreferencesKey("symbols_numpad_key")
         private val SYMBOLS_TEXT_EDIT_KEY = booleanPreferencesKey("symbols_text_edit_key")
         private val SYMBOLS_PAGE = stringPreferencesKey("symbols_page")
+        private val LETTERS_ROWS_ON_SYMBOLS = booleanPreferencesKey("letters_rows_on_symbols")
         private val LONG_PRESS_FOLLOWS_SYSTEM = booleanPreferencesKey("long_press_follows_system")
         private val MULTITAP_TIMEOUT = intPreferencesKey("multitap_timeout_ms")
         private val ENTER_LONGPRESS_EMOJI = booleanPreferencesKey("enter_longpress_emoji")
@@ -17953,6 +17962,7 @@ class SettingsRepository(private val context: Context) {
             symbolsPage = p[SYMBOLS_PAGE]
                 ?.let { runCatching { SymbolsPage.valueOf(it) }.getOrNull() }
                 ?: defaults.layoutBehavior.symbolsPage,
+            lettersRowsOnSymbols = p[LETTERS_ROWS_ON_SYMBOLS] ?: defaults.layoutBehavior.lettersRowsOnSymbols,
             longPressFollowsSystem =
                 p[LONG_PRESS_FOLLOWS_SYSTEM] ?: defaults.layoutBehavior.longPressFollowsSystem,
             multitapTimeoutMs = p[MULTITAP_TIMEOUT] ?: defaults.layoutBehavior.multitapTimeoutMs,
@@ -27686,6 +27696,10 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setSymbolsPage(value: SymbolsPage) =
         editPrefs { it[SYMBOLS_PAGE] = value.name }
+
+    /** See [LayoutBehaviorSettings.lettersRowsOnSymbols]. */
+    suspend fun setLettersRowsOnSymbols(value: Boolean) =
+        editPrefs { it[LETTERS_ROWS_ON_SYMBOLS] = value }
 
     suspend fun setLongPressFollowsSystem(value: Boolean) =
         editPrefs { it[LONG_PRESS_FOLLOWS_SYSTEM] = value }

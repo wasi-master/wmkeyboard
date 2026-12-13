@@ -27,6 +27,7 @@ import com.wasimaster.wmkeyboard.core.layout.repair
 import com.wasimaster.wmkeyboard.core.layout.secondaryLayouts
 import com.wasimaster.wmkeyboard.core.layout.tabletGridWidth
 import com.wasimaster.wmkeyboard.core.layout.televisionGridColumns
+import com.wasimaster.wmkeyboard.core.layout.withBottomRowOf
 import com.wasimaster.wmkeyboard.core.layout.withQwertyHolds
 import com.wasimaster.wmkeyboard.core.settings.DeviceForm
 
@@ -53,6 +54,8 @@ fun compileLayoutSet(
     landscape: Boolean = false,
     /** The page `?123` opens when [spec] has no symbols page of its own. */
     symbolsPage: SymbolsPage = SymbolsPage.STANDARD,
+    /** The symbols pages show the letters' bottom row and number row; see [withLettersRowsOnSymbols]. */
+    lettersRowsOnSymbols: Boolean = false,
 ): LayoutSet {
     val safe = spec.repair().spec
     val compiled = safe.compile(LayoutLayer.LETTERS).forScreen(landscape)
@@ -75,7 +78,7 @@ fun compileLayoutSet(
     // page it names is one of the pages compiled below.
     val consonantLayer = safe.layer(LayoutLayer.LETTERS)?.afterConsonant
         ?.takeIf { it.isAnExtraGrid() && it in safe.layers }
-    return LayoutSet(
+    val set = LayoutSet(
         letters = when {
             reflow -> letters.gridForTelevision()
             gridWidth != null -> letters.expandForTablet(form, numberRowShown)
@@ -136,6 +139,25 @@ fun compileLayoutSet(
         strip = safe.strip,
         authoredHolds = authored,
         sequenceRules = safe.compiledSequenceRules(),
+    )
+    return if (lettersRowsOnSymbols) set.withLettersRowsOnSymbols() else set
+}
+
+/**
+ * This set with the letters' bottom row under both symbols pages, and the
+ * number row this layout wrote for its letters over the first of them (#1430):
+ * the "Bottom row and number row from Letters" setting.
+ *
+ * The second page's slot never had the digits: it shows the arrows and
+ * comparison signs there are no keys for anywhere else, and keeps them. A
+ * layout with no number row of its own changes nothing in that slot.
+ */
+fun LayoutSet.withLettersRowsOnSymbols(): LayoutSet {
+    val digits = numberRows[LayoutMode.LETTERS]
+    return copy(
+        symbols = symbols.withBottomRowOf(letters, gridWidth),
+        symbolsShifted = symbolsShifted.withBottomRowOf(letters, gridWidth),
+        numberRows = if (digits == null) numberRows else numberRows + (LayoutMode.SYMBOLS to digits),
     )
 }
 

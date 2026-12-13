@@ -6748,6 +6748,7 @@ open class WMKeyboardService : InputMethodService() {
                             form,
                             modeSettings.numberRow,
                             modeSettings.layoutBehavior.symbolsPage,
+                            modeSettings.layoutBehavior.lettersRowsOnSymbols,
                             modeSettings.customLayouts,
                         ),
                         activeModes = it.activeModes.copy(
@@ -11341,6 +11342,7 @@ open class WMKeyboardService : InputMethodService() {
                     deviceForm.value,
                     it.settings.numberRow,
                     it.settings.layoutBehavior.symbolsPage,
+                    it.settings.layoutBehavior.lettersRowsOnSymbols,
                     it.settings.customLayouts,
                 ),
             )
@@ -12223,6 +12225,7 @@ open class WMKeyboardService : InputMethodService() {
                     deviceForm.value,
                     modeSettings.numberRow,
                     modeSettings.layoutBehavior.symbolsPage,
+                    modeSettings.layoutBehavior.lettersRowsOnSymbols,
                     modeSettings.customLayouts,
                 ),
                 activeModes = ActiveModesUi(
@@ -25215,10 +25218,11 @@ open class WMKeyboardService : InputMethodService() {
         form: DeviceForm,
         numberRowShown: Boolean,
         symbolsPage: SymbolsPage,
+        lettersRowsOnSymbols: Boolean,
         customs: List<LayoutSpec>,
     ): LayoutSet {
         val landscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
-        val key = LayoutSetKey(spec.id, fieldKind, form, numberRowShown, symbolsPage, landscape)
+        val key = LayoutSetKey(spec.id, fieldKind, form, numberRowShown, symbolsPage, lettersRowsOnSymbols, landscape)
         // The secondary grids ride along by reference, so an edit to one of
         // them — which re-decodes the custom list — misses the cache too.
         val secondaries = secondaryGrids(customs)
@@ -25230,7 +25234,9 @@ open class WMKeyboardService : InputMethodService() {
         val drawn = spec.landscapeLayoutId?.takeIf { landscape }
             ?.let { id -> resolveLayout(customs, id).takeIf { it.id == id } }
             ?: spec
-        val set = compileLayoutSet(drawn, fieldKind, form, numberRowShown, secondaries, television, landscape, symbolsPage)
+        val set = compileLayoutSet(
+            drawn, fieldKind, form, numberRowShown, secondaries, television, landscape, symbolsPage, lettersRowsOnSymbols,
+        )
         layoutSetCache[key] = spec to set
         return set
     }
@@ -25250,6 +25256,8 @@ open class WMKeyboardService : InputMethodService() {
         val numberRowShown: Boolean,
         /** Which page a layout without its own symbols page borrows. */
         val symbolsPage: SymbolsPage,
+        /** The symbols pages take the letters' bottom row and number row. */
+        val lettersRowsOnSymbols: Boolean,
         val landscape: Boolean,
     )
 
@@ -25806,6 +25814,7 @@ open class WMKeyboardService : InputMethodService() {
                     deviceForm.value,
                     it.settings.numberRow,
                     it.settings.layoutBehavior.symbolsPage,
+                    it.settings.layoutBehavior.lettersRowsOnSymbols,
                     it.settings.customLayouts,
                 ),
                 layoutMode = LayoutMode.LETTERS,

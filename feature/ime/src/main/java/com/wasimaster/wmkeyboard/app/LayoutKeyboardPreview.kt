@@ -65,6 +65,7 @@ import com.wasimaster.wmkeyboard.core.layout.script
 import com.wasimaster.wmkeyboard.core.settings.DeviceForm
 import com.wasimaster.wmkeyboard.core.settings.KeyboardSettings
 import com.wasimaster.wmkeyboard.core.settings.OneHandedMode
+import com.wasimaster.wmkeyboard.core.settings.shownLayout
 import com.wasimaster.wmkeyboard.ime.FieldKind
 import com.wasimaster.wmkeyboard.ime.KeyboardUiState
 import com.wasimaster.wmkeyboard.ime.LayoutSet
@@ -526,7 +527,7 @@ private fun layoutPreviewShown(
     settings: KeyboardSettings,
     layoutId: String,
 ): Pair<LayoutSpec, KeyboardSettings> {
-    val spec = resolveLayout(settings.customLayouts, layoutId)
+    val spec = settings.shownLayout(layoutId)
     val enabled = if (spec.id in settings.enabledLayoutIds) {
         settings.enabledLayoutIds
     } else {
@@ -556,7 +557,8 @@ private fun layoutPreviewState(
         layoutId = spec.id,
         layoutName = spec.name,
         layouts = PreviewLayoutSets.get(
-            spec, form, shown.numberRow, shown.layoutBehavior.symbolsPage, shown.customLayouts, television,
+            spec, form, shown.numberRow, shown.layoutBehavior.symbolsPage, shown.layoutBehavior.lettersRowsOnSymbols,
+            shown.customLayouts, television,
         ),
     )
 }
@@ -578,6 +580,7 @@ private object PreviewLayoutSets {
         val form: DeviceForm,
         val numberRow: Boolean,
         val symbolsPage: SymbolsPage,
+        val lettersRows: Boolean,
         val television: Boolean,
     )
 
@@ -631,14 +634,18 @@ private object PreviewLayoutSets {
         form: DeviceForm,
         numberRow: Boolean,
         symbolsPage: SymbolsPage,
+        lettersRows: Boolean,
         customs: List<LayoutSpec>,
         television: Boolean,
     ): LayoutSet {
         val secondaries = secondaryCache?.takeIf { it.first === customs }?.second
             ?: compileSecondaryGrids(customs).also { secondaryCache = customs to it }
-        val key = Key(spec, form, numberRow, symbolsPage, television)
+        val key = Key(spec, form, numberRow, symbolsPage, lettersRows, television)
         sets[key]?.let { (grids, set) -> if (grids === secondaries) return set }
-        val set = compileLayoutSet(spec, FieldKind.TEXT, form, numberRow, secondaries, television, symbolsPage = symbolsPage)
+        val set = compileLayoutSet(
+            spec, FieldKind.TEXT, form, numberRow, secondaries, television,
+            symbolsPage = symbolsPage, lettersRowsOnSymbols = lettersRows,
+        )
         weight -= weights.remove(key) ?: 0
         sets[key] = secondaries to set
         weights[key] = keyCount(spec).also { weight += it }

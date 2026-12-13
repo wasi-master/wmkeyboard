@@ -716,6 +716,7 @@ import com.wasimaster.wmkeyboard.core.layout.owns
 import com.wasimaster.wmkeyboard.core.layout.isSwipeOnly
 import com.wasimaster.wmkeyboard.core.layout.takesFlickActions
 import com.wasimaster.wmkeyboard.core.layout.arrangedBy
+import com.wasimaster.wmkeyboard.core.layout.withBottomRowOf
 import com.wasimaster.wmkeyboard.core.layout.asEmojiKey
 import com.wasimaster.wmkeyboard.core.layout.asGlobeReplacement
 import com.wasimaster.wmkeyboard.core.layout.holdingCurrency
@@ -28591,6 +28592,21 @@ internal fun KeyboardLayout.withMatraPager(state: KeyboardUiState): KeyboardLayo
     return if (changed) copy(rows = paged) else this
 }
 
+/**
+ * This symbols page with the row the Bottom row preset draws on the letters,
+ * when the symbols pages take the letters' rows (#1430). The set already
+ * carries the row the layout wrote; the preset is a setting, so it lands here.
+ */
+private fun KeyboardLayout.withLettersPreset(state: KeyboardUiState): KeyboardLayout {
+    val preset = state.settings.bottomRow.preset
+    val wanted = state.settings.layoutBehavior.lettersRowsOnSymbols &&
+        preset != BottomRowPreset.AS_LAID_OUT && state.layouts.gridWidth == null
+    if (!wanted) return this
+    val letters = state.layouts.letters
+    if (letters.bottomRowAsLaidOut) return this
+    return withBottomRowOf(letters.arrangedBy(BottomRowRules(preset = preset)).layout)
+}
+
 /** A page key's label: `1/4`. */
 private val PageKeyLabel = Regex("""\d+/\d+""")
 
@@ -28603,8 +28619,8 @@ internal fun currentLayout(state: KeyboardUiState): KeyboardLayout {
         }
     }
     val grid = when (state.layoutMode) {
-        LayoutMode.SYMBOLS -> state.layouts.symbols
-        LayoutMode.SYMBOLS_SHIFTED -> state.layouts.symbolsShifted
+        LayoutMode.SYMBOLS -> state.layouts.symbols.withLettersPreset(state)
+        LayoutMode.SYMBOLS_SHIFTED -> state.layouts.symbolsShifted.withLettersPreset(state)
         // Falls back to the letters when the layout has no Fn layer: a stored
         // Fn key can outlive the layer it points at, and onFn already refuses to
         // switch, so this only ever fires on a state built out of order.
@@ -28641,8 +28657,9 @@ internal fun currentLayout(state: KeyboardUiState): KeyboardLayout {
     //
     // The Bottom row preset (competitor gap list item 15) draws a whole row in
     // place of the letters page's own before any of that, and only there: the
-    // symbols pages keep their ABC row, and a secondary layout and the tablet
-    // grid are exempt for the reasons above.
+    // symbols pages keep their ABC row unless they take the letters' (#1430,
+    // see [withLettersPreset]), and a secondary layout and the tablet grid are
+    // exempt for the reasons above.
     val secondaryGrid = state.layoutMode == LayoutMode.SECONDARY
     val laidOut = grid.bottomRowAsLaidOut
     val presetHere = state.layoutMode == LayoutMode.LETTERS && state.layouts.gridWidth == null

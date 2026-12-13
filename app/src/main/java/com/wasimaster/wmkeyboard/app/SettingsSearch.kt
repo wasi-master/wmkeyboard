@@ -1363,6 +1363,7 @@ private fun SearchStrings.layoutRows(): List<SettingsSearchEntry> {
         numberRow(R.string.layout_custom_number_row_title, R.string.layout_custom_number_row_caption),
         arrowRow(R.string.layout_custom_arrow_row_title, R.string.layout_custom_arrow_row_caption),
         symbols(R.string.layout_symbols_page_title, R.string.layout_symbols_page_subtitle),
+        symbols(R.string.layout_letters_rows_title, R.string.layout_letters_rows_subtitle),
         symbols(R.string.layout_symbols_return_title, R.string.layout_symbols_return_subtitle),
         symbols(R.string.layout_symbols_return_chars_title),
         symbols(R.string.layout_symbols_return_space_title, R.string.layout_symbols_return_space_subtitle),
@@ -1592,6 +1593,7 @@ private fun SearchStrings.languageRows(): List<SettingsSearchEntry> {
         row(R.string.languages_translit_hints_row_title),
         row(R.string.languages_phonetic_strip_fixed_title),
         row(R.string.languages_raw_keys_chip_title, R.string.languages_raw_keys_chip_subtitle),
+        row(R.string.languages_khipro_semicolon_title, R.string.languages_khipro_semicolon_subtitle),
         row(R.string.languages_phonetic_strip_source_title, R.string.languages_phonetic_strip_source_subtitle),
         row(R.string.languages_phonetic_candidates_title, R.string.languages_phonetic_candidates_subtitle),
         // The subtitle is a format string (the download size); the title carries the search.

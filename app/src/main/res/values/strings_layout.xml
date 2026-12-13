@@ -293,6 +293,10 @@
          that page. Keep both as they are. -->
     <string name="layout_symbols_page_title">Symbols page</string>
     <string name="layout_symbols_page_subtitle">The page the ?123 key opens</string>
+    <string name="layout_letters_rows_title">Bottom row and number row from Letters</string>
+    <string name="layout_letters_rows_subtitle">The symbols pages show the rows your layout has on its letters</string>
+    <string name="layout_letters_rows_info">If you changed the bottom row or the number row of a layout on the Letters tab of its editor, the symbols pages still show their own. With this on, both symbols pages show the bottom row of the letters, with a key back to the letters where the ?123 key was, and the first one shows the number row you made for the letters. The second page keeps its own row of arrows and signs at the top. Any bottom row or number row you made on a symbols page is not shown while this is on, and comes back when you turn it off. The number pad page keeps its own bottom row, because it has digits in it. Off by default.</string>
+    <string name="layout_editor_letters_rows_caption">The keyboard shows the bottom row from Letters here, because %1$s is on in Layout &amp; size, Symbols layer. Changes to the bottom row on this tab show once it is off.</string>
     <string name="layout_symbols_page_standard_label">Standard</string>
     <string name="layout_symbols_page_number_pad_label">Number pad</string>
     <string name="layout_symbols_page_info">Standard puts a row of digits over two rows of symbols. Number pad puts the digits on the right like a phone keypad, with the common symbols in narrow columns beside them, the way SwiftKey arranges its symbols page. On the number pad page, the {&amp;= key opens the second symbols page. A layout that has its own symbols page keeps it. The number row and the 1234 key do not appear over the number pad page, because it already has every digit.</string>

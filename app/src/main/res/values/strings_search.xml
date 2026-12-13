@@ -201,6 +201,7 @@
     <string name="search_kw_languages_translit_hints_row">transliteration phonetic romanized</string>
     <string name="search_kw_languages_phonetic_strip_fixed">avro ridmik suggestion strip order fixed pinned english typed word</string>
     <string name="search_kw_languages_raw_keys_chip">khipro raw input typed roman latin modifier suggestion</string>
+    <string name="search_kw_languages_khipro_semicolon">khipro semicolon dari danda separator spacebar move swap position left right bangla</string>
     <string name="search_kw_languages_phonetic_candidates">candidates dropdown suffix bar row suggestions bangla</string>
     <string name="search_kw_languages_neural_phonetic">ai model network indicxlit ai4bharat transliteration machine learning onnx banglish hinglish</string>
     <string name="search_kw_languages_romanized_dictation">voice speech hinglish banglish tanglish latin letters indicxlit ai4bharat</string>
@@ -294,6 +295,7 @@
     <string name="search_kw_typing_flick_onto_letter">glide typing overshoot two neighbour corner</string>
     <string name="search_kw_typing_possessive_swipe">possessive apostrophe contraction gesture flick comma full stop dont ill were youve</string>
     <string name="search_kw_typing_smart_currency">exchange rate forex dollar euro</string>
+    <string name="search_kw_layout_letters_rows">same bottom row everywhere symbols layer custom digits arrangement spacebar enter</string>
     <string name="search_kw_layout_fill_rows">uniform key size width sizing stretch justify fill full width equal rows gap</string>
     <string name="search_kw_layout_extend_edge_keys">hitbox hit box touch area target gap margin</string>
     <string name="search_kw_typing_large_next_words">smollm gpt gemma llm ai neural gguf</string>

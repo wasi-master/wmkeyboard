@@ -268,6 +268,7 @@ import com.wasimaster.wmkeyboard.core.layout.opensAlternatesPopup
 import com.wasimaster.wmkeyboard.core.layout.script
 import com.wasimaster.wmkeyboard.core.layout.secondaryLayouts
 import com.wasimaster.wmkeyboard.core.settings.applyLayoutTheme
+import com.wasimaster.wmkeyboard.core.settings.findShownLayout
 import com.wasimaster.wmkeyboard.core.layout.fitRowToGrid
 import com.wasimaster.wmkeyboard.core.layout.gridWeightOf
 import com.wasimaster.wmkeyboard.core.layout.hasRowSpans
@@ -287,6 +288,7 @@ import com.wasimaster.wmkeyboard.core.layout.shiftDrawn
 import com.wasimaster.wmkeyboard.core.layout.resolveLayout
 import com.wasimaster.wmkeyboard.core.layout.composerType
 import com.wasimaster.wmkeyboard.core.layout.findLayout
+import com.wasimaster.wmkeyboard.core.layout.withKhiproSemicolon
 import com.wasimaster.wmkeyboard.core.layout.isShippedLayoutId
 import com.wasimaster.wmkeyboard.core.layout.shippedLayoutRank
 import com.wasimaster.wmkeyboard.core.layout.sidePadFor
@@ -698,6 +700,7 @@ internal fun KeyLayoutsScreen(
     // have made and every shipped one you have on is the sort of small tax that
     // makes an editor tiring to use.
     val returnTo = remember { ReturnAnchor.take(KEYMAPS_ANCHOR) }
+    val semicolon = settings.watch { it.layoutBehavior.khiproSemicolon }
     // What this screen lists and nothing more: the shipped layouts that are
     // switched on, in shipped order, then the user's own grids. Not the whole
     // catalogue — that is over sixteen hundred layouts, and the JSON ones are
@@ -713,7 +716,7 @@ internal fun KeyLayoutsScreen(
         .filter(::isShippedLayoutId)
         .distinct()
         .sortedBy(::shippedLayoutRank)
-        .mapNotNull { findLayout(customLayouts, it) } +
+        .mapNotNull { findLayout(customLayouts, it)?.withKhiproSemicolon(semicolon) } +
         customLayouts.filter { !isShippedLayoutId(it.id) }
     val customIds = customLayouts.map { it.id }.toSet()
     // "Shipped" is both the compiled built-ins and the JSON asset layouts.
@@ -1200,6 +1203,7 @@ internal fun LayoutImportsGroup(
     var pickingMethodLanguage by remember { mutableStateOf(false) }
     var methodBusy by remember { mutableStateOf(false) }
 
+    val semicolon = settings.watch { it.layoutBehavior.khiproSemicolon }
     // What Export layouts in use writes: the shipped layouts that are on, in
     // shipped order, then every grid of the user's own — Key layouts' list.
     val enabledIds = settings.watch { it.enabledLayoutIds }
@@ -1208,7 +1212,7 @@ internal fun LayoutImportsGroup(
         .filter(::isShippedLayoutId)
         .distinct()
         .sortedBy(::shippedLayoutRank)
-        .mapNotNull { findLayout(customLayouts, it) } +
+        .mapNotNull { findLayout(customLayouts, it)?.withKhiproSemicolon(semicolon) } +
         customLayouts.filter { !isShippedLayoutId(it.id) }
 
     // Every layout in use, in one file (#970), parked here between launching
@@ -2284,12 +2288,12 @@ private class OpenLayout(
         if (page != null && page in layers) withLettersSwappedFor(page) else this
 
     /** The layout as stored now, for a write or an undo step; null once deleted. */
-    fun now(): LayoutSpec? = findLayout(settings.value.customLayouts, id)?.asEdited()
+    fun now(): LayoutSpec? = settings.value.findShownLayout(id)?.asEdited()
 
     /** [pick] of the layout, recomposing the caller only when that changes. */
     @Composable
     fun <R> watch(pick: (LayoutSpec) -> R): R =
-        settings.watch { pick((findLayout(it.customLayouts, id) ?: GoneLayout).asEdited()) }
+        settings.watch { pick((it.findShownLayout(id) ?: GoneLayout).asEdited()) }
 }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -3579,6 +3583,20 @@ internal fun KeyLayoutEditorScreen(
                 )
             }
         }
+    }
+
+    // The symbols pages can take the letters' rows (#1430): the tab goes on
+    // showing the ones stored here, so it says which the keyboard draws.
+    val lettersRows = settings.watch { it.layoutBehavior.lettersRowsOnSymbols }
+    val symbolsTab = panelKind == null && pageKey == null &&
+        (layer == LayoutLayer.SYMBOLS || layer == LayoutLayer.SYMBOLS_SHIFTED)
+    if (lettersRows && symbolsTab) {
+        CaptionText(
+            stringResource(
+                R.string.layout_editor_letters_rows_caption,
+                stringResource(R.string.layout_letters_rows_title),
+            ),
+        )
     }
 
     // Issue #420: say so when the keyboard draws this layer's bottom row other
@@ -9976,7 +9994,7 @@ internal fun KeyLayoutJsonScreen(
     val title = stringResource(R.string.home_screen_layout_json_title)
     // The whole layout: whether it is there decides the screen, and the editor
     // opens on its text.
-    val layout = settings.watch { findLayout(it.customLayouts, layoutId) }
+    val layout = settings.watch { it.findShownLayout(layoutId) }
     if (layout == null) {
         MissingJsonDocument(title, stringResource(R.string.layout_editor_missing_layout_message), onDone)
         return

@@ -2087,6 +2087,15 @@ internal fun LayoutSymbolsSettings(repository: SettingsRepository, settings: Liv
                 default = SettingsDefaults.layoutBehavior.symbolsPage,
             ) { scope.launch { repository.setSymbolsPage(it) } }
         }
+        item(level = SettingLevel.STANDARD) {
+            ToggleSetting(
+                R.string.layout_letters_rows_title,
+                stringResource(R.string.layout_letters_rows_subtitle),
+                settings.watch { it.layoutBehavior.lettersRowsOnSymbols },
+                info = stringResource(R.string.layout_letters_rows_info),
+                default = SettingsDefaults.layoutBehavior.lettersRowsOnSymbols,
+            ) { scope.launch { repository.setLettersRowsOnSymbols(it) } }
+        }
         item(level = SettingLevel.ADVANCED) {
             ToggleSetting(
                 R.string.layout_symbols_return_title,
