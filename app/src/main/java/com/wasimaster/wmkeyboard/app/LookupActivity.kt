@@ -16,6 +16,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -35,9 +36,14 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.DisableSelection
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.text.selection.rememberSelectionState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -50,10 +56,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -61,10 +70,13 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -73,14 +85,21 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wasimaster.wmkeyboard.R
 import com.wasimaster.wmkeyboard.common.R as CommonR
+import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.ArrowBack
 import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.VolumeUp
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.ArrowDropDown
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Check
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Search
 import com.wasimaster.wmkeyboard.core.netlog.OfflineBuild
+import com.wasimaster.wmkeyboard.core.providers.ProviderTool
 import com.wasimaster.wmkeyboard.core.settings.AnkiMode
 import com.wasimaster.wmkeyboard.core.settings.DeviceForm
 import com.wasimaster.wmkeyboard.core.settings.KeyboardSettings
 import com.wasimaster.wmkeyboard.core.settings.LookupCardStyle
+import com.wasimaster.wmkeyboard.core.settings.ResolvedProvider
 import com.wasimaster.wmkeyboard.core.settings.SettingsRepository
 import com.wasimaster.wmkeyboard.core.settings.ToolbarTool
+import com.wasimaster.wmkeyboard.core.settings.providerChoices
 import com.wasimaster.wmkeyboard.core.settings.usableTools
 import com.wasimaster.wmkeyboard.core.tools.DictEntry
 import com.wasimaster.wmkeyboard.core.tools.DictionarySource
@@ -97,7 +116,9 @@ import com.wasimaster.wmkeyboard.core.tools.pronounce.PronunciationPlayer
 import com.wasimaster.wmkeyboard.core.tools.pronounce.PronunciationSource
 import com.wasimaster.wmkeyboard.core.tools.pronounce.Recording
 import com.wasimaster.wmkeyboard.core.vocab.spokenLocale
+import com.wasimaster.wmkeyboard.ime.ProviderPicks
 import com.wasimaster.wmkeyboard.ime.aichat.AskAiContext
+import com.wasimaster.wmkeyboard.ime.lookup.CaretWord
 import com.wasimaster.wmkeyboard.ime.lookup.LookupLaunch
 import com.wasimaster.wmkeyboard.ime.lookup.WordLookup
 import com.wasimaster.wmkeyboard.tools.R as ToolsR
@@ -121,7 +142,8 @@ import kotlinx.coroutines.withContext
  * from the same sources in the same order. Japanese and other text written
  * without spaces is scanned Yomichan's way against the imported dictionaries
  * ([LookupScanner]). From the card the word can be heard, copied, kept in My
- * words, asked about, or sent to AnkiDroid.
+ * words, asked about, or sent to AnkiDroid, and any word of its definitions
+ * opened in its place, as in the keyboard's panel (#1827).
  */
 class LookupActivity : ComponentActivity() {
 
@@ -199,6 +221,12 @@ private sealed interface CardState {
 /** How sending the word to AnkiDroid went. */
 private enum class AnkiState { IDLE, BUSY, ADDED, ALREADY, FAILED }
 
+/** One thing looked up: the word at [offset] of [text], or the [whole] of it for a selected phrase. */
+private class Look(val text: String, val offset: Int, val whole: Boolean = false, val followed: Boolean = false)
+
+/** A look the card went on from, as it was left: going back asks nothing again. */
+private class CardPage(val look: Look, val scan: LookupScanner.Scan?, val state: CardState)
+
 @Composable
 private fun LookupScreen(request: LookupRequest, settings: LiveSettings, onClose: () -> Unit) {
     val context = LocalContext.current
@@ -206,59 +234,109 @@ private fun LookupScreen(request: LookupRequest, settings: LiveSettings, onClose
     val text = request.text
     // A tap is one word; a selection longer than one word gets a chip per word.
     val words = remember(text) { if (request.offset >= 0 || text.isBlank()) emptyList() else LookupScanner.words(text) }
+    var look by remember { mutableStateOf(Look(text, request.offset)) }
     var scan by remember { mutableStateOf<LookupScanner.Scan?>(null) }
     var state by remember { mutableStateOf<CardState>(CardState.Idle) }
     var job by remember { mutableStateOf<Job?>(null) }
+    val trail = remember { mutableStateListOf<CardPage>() }
 
-    fun lookAt(offset: Int) {
+    /** Adds Wiktionary's translations to a card whose own source had none. */
+    suspend fun translate(card: CardState.Done) {
+        val outcome = card.outcome as? WordLookup.Outcome.Found ?: return
+        if (!outcome.translationsPending) return
+        val translations = WordLookup.translationsFor(outcome.entries.first(), settings.value)
+        state = CardState.Done(card.word, outcome.copy(translations = translations, translationsPending = false))
+    }
+
+    /** Asks the sources for the word [scan] is on. */
+    fun load() {
+        val found = scan ?: return
+        val word = found.span.of(look.text)
         job?.cancel()
         job = scope.launch {
-            val found = withContext(Dispatchers.IO) {
-                YomichanDictionaries.attach(context.filesDir)
-                LookupScanner.scan(text, offset)
-            }
-            scan = found
-            if (found == null) {
-                state = CardState.NoWord
-                return@launch
-            }
-            val word = found.span.of(text)
             state = CardState.Loading(word)
             val current = settings.value
-            val outcome = if (found.entries.isNotEmpty()) {
+            // The keyboard panel's choice, for a list that is asked one picked source at a time.
+            val pick = ProviderPicks.of(ProviderTool.DICTIONARY)
+            val choosing = current.providerChoices(ProviderTool.DICTIONARY, pick) != null
+            val imported = found.entries.isNotEmpty() &&
+                (!choosing || WordLookup.sources(current, pick).any { it.source == DictionarySource.IMPORTED })
+            val outcome = if (imported) {
                 WordLookup.found(found.entries, DictionarySource.IMPORTED, current)
             } else {
-                WordLookup.lookUp(word, current, context.filesDir, unlocked = isUnlocked(context))
+                WordLookup.lookUp(word, current, context.filesDir, unlocked = isUnlocked(context), pick = pick)
             }
-            state = CardState.Done(word, outcome)
-            if (outcome is WordLookup.Outcome.Found && outcome.translationsPending) {
-                val translations = WordLookup.translationsFor(outcome.entries.first(), current)
-                state = CardState.Done(word, outcome.copy(translations = translations, translationsPending = false))
+            val done = CardState.Done(word, outcome)
+            state = done
+            translate(done)
+        }
+    }
+
+    fun show(next: Look) {
+        scope.launch {
+            val found = withContext(Dispatchers.IO) {
+                YomichanDictionaries.attach(context.filesDir)
+                if (next.whole) {
+                    LookupScanner.Scan(LookupScanner.Span(0, next.text.length))
+                } else {
+                    LookupScanner.scan(next.text, next.offset)
+                }
+            }
+            // A tap on no word of a definition leaves the card as it is.
+            if (found == null && next.followed) return@launch
+            if (next.followed && state is CardState.Done) trail += CardPage(look, scan, state)
+            look = next
+            scan = found
+            if (found == null) {
+                job?.cancel()
+                state = CardState.NoWord
+            } else {
+                load()
             }
         }
+    }
+
+    fun back() {
+        val page = trail.removeLastOrNull() ?: return
+        job?.cancel()
+        look = page.look
+        scan = page.scan
+        state = page.state
+        // Left before its translations came: they are asked for again.
+        (page.state as? CardState.Done)?.let { job = scope.launch { translate(it) } }
     }
 
     LaunchedEffect(Unit) {
         if (!request.screenMissing && text.isNotBlank()) {
-            lookAt(if (request.offset >= 0) request.offset else words.firstOrNull()?.start ?: 0)
+            show(Look(text, if (request.offset >= 0) request.offset else words.firstOrNull()?.start ?: 0))
         }
     }
 
     val style = settings.watch { it.lookup.cardStyle }
-    val marked = scan?.span?.let(request::rectsOf).orEmpty()
+    // The word in the app stays marked while the card goes on from it.
+    val inApp = if (look.followed) trail.firstOrNull()?.scan else scan
+    val marked = inApp?.span?.let(request::rectsOf).orEmpty()
     val anchor = anchorOf(marked) ?: request.bounds?.takeIf { it.size == 4 }
     val card: @Composable () -> Unit = {
         LookupCard(
             request = request,
             settings = settings,
-            words = words,
-            scan = scan,
+            words = if (look.followed) emptyList() else words,
+            scan = scan.takeUnless { look.followed },
             state = state,
-            onWord = ::lookAt,
+            page = look,
+            backTo = (trail.lastOrNull()?.state as? CardState.Done)?.word,
+            onWord = { show(Look(text, it)) },
+            onFollow = ::show,
+            onBack = ::back,
+            onPick = {
+                ProviderPicks.choose(ProviderTool.DICTIONARY, it)
+                load()
+            },
             onClose = onClose,
         )
     }
-    BackHandler(onBack = onClose)
+    BackHandler { if (trail.isEmpty()) onClose() else back() }
     if (style == LookupCardStyle.POPUP && request.fromTap && anchor != null) {
         LookupPopup(anchor, marked, onClose, card)
     } else {
@@ -365,57 +443,195 @@ private fun LookupCard(
     request: LookupRequest,
     settings: LiveSettings,
     words: List<LookupScanner.Span>,
+    /** The word's place in the text the card was opened with; null for a word opened from a definition. */
     scan: LookupScanner.Scan?,
     state: CardState,
+    /** What is on the card: another one starts at its top, with nothing selected. */
+    page: Look,
+    /** The word the back arrow returns to, or null on the first one. */
+    backTo: String?,
     onWord: (Int) -> Unit,
+    onFollow: (Look) -> Unit,
+    onBack: () -> Unit,
+    onPick: (String) -> Unit,
     onClose: () -> Unit,
 ) {
-    Column(
-        modifier = Modifier
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 16.dp),
-    ) {
+    val selection = key(page) { rememberSelectionState() }
+    val scroll = key(page) { rememberScrollState() }
+    val unselect = { if (selection.selectedTexts.isNotEmpty()) selection.clear() }
+    Column(Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
         if (request.screenMissing) {
             ScreenReadingOff()
             return@Column
         }
-        if (words.size > 1) {
-            Row(
-                modifier = Modifier.horizontalScroll(rememberScrollState()).padding(bottom = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                for (span in words) {
-                    FilterChip(
-                        selected = scan?.span?.let { span.start >= it.start && span.start < it.end } == true,
-                        onClick = { onWord(span.start) },
-                        label = { Text(span.of(request.text), maxLines = 1) },
+        LookupHeader(settings, backTo, onBack) {
+            unselect()
+            onPick(it)
+        }
+        Column(Modifier.weight(1f, fill = false).verticalScroll(scroll)) {
+            if (words.size > 1) {
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()).padding(bottom = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    for (span in words) {
+                        FilterChip(
+                            selected = scan?.span?.let { span.start >= it.start && span.start < it.end } == true,
+                            onClick = { onWord(span.start) },
+                            label = { Text(span.of(request.text), maxLines = 1) },
+                        )
+                    }
+                }
+            }
+            when (state) {
+                CardState.Idle -> Unit
+                is CardState.Loading -> {
+                    Text(
+                        stringResource(R.string.lookup_loading, state.word),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 8.dp))
+                }
+                CardState.NoWord -> Message(stringResource(R.string.lookup_no_word))
+                is CardState.Done -> when (val outcome = state.outcome) {
+                    is WordLookup.Outcome.Found -> {
+                        key(page) {
+                            SelectionContainer(state = selection) {
+                                Column {
+                                    LookupEntries(outcome, settings) { text, offset ->
+                                        // A tap with something selected only lets go of it.
+                                        if (selection.selectedTexts.isNotEmpty()) {
+                                            selection.clear()
+                                        } else {
+                                            onFollow(Look(text, offset, followed = true))
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        LookupActions(request, settings, scan, state.word, outcome, onClose)
+                    }
+                    WordLookup.Outcome.NotFound -> Message(stringResource(R.string.lookup_not_found, state.word))
+                    WordLookup.Outcome.NotOnDevice -> Message(stringResource(R.string.lookup_not_on_device, state.word))
+                    WordLookup.Outcome.Failed -> Message(stringResource(OfflineBuild.network(R.string.lookup_failed)))
+                    WordLookup.Outcome.NoSources -> Message(stringResource(R.string.lookup_no_sources))
                 }
             }
         }
-        when (state) {
-            CardState.Idle -> Unit
-            is CardState.Loading -> {
-                Text(
-                    stringResource(R.string.lookup_loading, state.word),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 8.dp))
+        // What is selected in the definitions, a word or a short phrase, looked up in its turn.
+        val phrase = CaretWord.clean(selection.selectedTexts.joinToString(" ") { it.text }.replace('\n', ' '))
+        if (phrase != null && state is CardState.Done) {
+            AssistChip(
+                onClick = {
+                    unselect()
+                    onFollow(Look(phrase, 0, whole = true, followed = true))
+                },
+                leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null, modifier = Modifier.size(18.dp)) },
+                label = { Text(stringResource(R.string.lookup_selection, phrase), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                modifier = Modifier.padding(top = 8.dp),
+            )
+        }
+    }
+}
+
+/**
+ * Over the card: the way back to the word before, and which dictionary
+ * answers when the list is set to Choose in the panel. That choice is the
+ * keyboard panel's own ([ProviderPicks]). Nothing with neither.
+ */
+@Composable
+private fun LookupHeader(settings: LiveSettings, backTo: String?, onBack: () -> Unit, onPick: (String) -> Unit) {
+    val rows = settings.watch { it.providerChoices(ProviderTool.DICTIONARY, null)?.takeIf { choices -> choices.shown }?.rows }
+    if (backTo == null && rows == null) return
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (backTo != null) {
+            IconButton(onClick = onBack) {
+                Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.lookup_back_desc, backTo))
             }
-            CardState.NoWord -> Message(stringResource(R.string.lookup_no_word))
-            is CardState.Done -> when (val outcome = state.outcome) {
-                is WordLookup.Outcome.Found -> {
-                    LookupEntries(outcome, settings)
-                    LookupActions(request, settings, scan, state.word, outcome, onClose)
-                }
-                WordLookup.Outcome.NotFound -> Message(stringResource(R.string.lookup_not_found, state.word))
-                WordLookup.Outcome.NotOnDevice -> Message(stringResource(R.string.lookup_not_on_device, state.word))
-                WordLookup.Outcome.Failed -> Message(stringResource(OfflineBuild.network(R.string.lookup_failed)))
-                WordLookup.Outcome.NoSources -> Message(stringResource(R.string.lookup_no_sources))
+            Text(
+                backTo,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+        } else {
+            Spacer(Modifier.weight(1f))
+        }
+        if (rows != null) SourceChooser(rows, onPick)
+    }
+}
+
+@Composable
+private fun SourceChooser(rows: List<ResolvedProvider>, onPick: (String) -> Unit) {
+    val context = LocalContext.current
+    val picks by ProviderPicks.picks.collectAsStateWithLifecycle()
+    val chosen = rows.firstOrNull { it.key == picks[ProviderTool.DICTIONARY] } ?: rows.first()
+    var open by remember { mutableStateOf(false) }
+    Box(Modifier.padding(start = 8.dp)) {
+        AssistChip(
+            onClick = { open = true },
+            label = {
+                Text(
+                    providerTitle(context, chosen),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.widthIn(max = 180.dp),
+                )
+            },
+            trailingIcon = {
+                Icon(Icons.Outlined.ArrowDropDown, stringResource(R.string.lookup_choose_source_desc), Modifier.size(18.dp))
+            },
+        )
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            for (row in rows) {
+                DropdownMenuItem(
+                    text = { Text(providerTitle(context, row)) },
+                    onClick = {
+                        open = false
+                        if (row.key != chosen.key) onPick(row.key)
+                    },
+                    trailingIcon = if (row.key == chosen.key) {
+                        { Icon(Icons.Outlined.Check, contentDescription = null, modifier = Modifier.size(18.dp)) }
+                    } else {
+                        null
+                    },
+                )
             }
         }
     }
+}
+
+/** A text whose words can be tapped: [onTap] gets the text and the place in it. */
+@Composable
+private fun WordsText(
+    text: String,
+    onTap: (String, Int) -> Unit,
+    style: TextStyle,
+    modifier: Modifier = Modifier,
+    color: Color = Color.Unspecified,
+    fontStyle: FontStyle? = null,
+) {
+    var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
+    val tapped by rememberUpdatedState(onTap)
+    Text(
+        text,
+        style = style,
+        color = color,
+        fontStyle = fontStyle,
+        onTextLayout = { layout = it },
+        modifier = modifier.pointerInput(text) {
+            detectTapGestures { position ->
+                val shown = layout?.takeIf { it.layoutInput.text.text == text } ?: return@detectTapGestures
+                tapped(text, shown.getOffsetForPosition(position))
+            }
+        },
+    )
 }
 
 @Composable
@@ -443,7 +659,7 @@ private fun ScreenReadingOff() {
 }
 
 @Composable
-private fun LookupEntries(found: WordLookup.Outcome.Found, settings: LiveSettings) {
+private fun LookupEntries(found: WordLookup.Outcome.Found, settings: LiveSettings, onWordTap: (String, Int) -> Unit) {
     val context = LocalContext.current
     val speaker = remember { lazy { VocabSpeaker(context) } }
     DisposableEffect(Unit) {
@@ -505,25 +721,27 @@ private fun LookupEntries(found: WordLookup.Outcome.Found, settings: LiveSetting
         }
         // One chip per recorded voice (#1146), once the speaker found any.
         voices[index]?.takeIf { it.isNotEmpty() }?.let { recorded ->
-            Row(
-                modifier = Modifier.horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                recorded.forEachIndexed { voice, recording ->
-                    FilterChip(
-                        selected = voice == (picked[index] ?: 0),
-                        onClick = { playVoice(index, entry, voice) },
-                        label = {
-                            Text(
-                                if (recording.source == PronunciationSource.FORVO) {
-                                    stringResource(R.string.lookup_voice_forvo, recording.label)
-                                } else {
-                                    recording.label
-                                },
-                                maxLines = 1,
-                            )
-                        },
-                    )
+            DisableSelection {
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    recorded.forEachIndexed { voice, recording ->
+                        FilterChip(
+                            selected = voice == (picked[index] ?: 0),
+                            onClick = { playVoice(index, entry, voice) },
+                            label = {
+                                Text(
+                                    if (recording.source == PronunciationSource.FORVO) {
+                                        stringResource(R.string.lookup_voice_forvo, recording.label)
+                                    } else {
+                                        recording.label
+                                    },
+                                    maxLines = 1,
+                                )
+                            },
+                        )
+                    }
                 }
             }
         }
@@ -548,12 +766,15 @@ private fun LookupEntries(found: WordLookup.Outcome.Found, settings: LiveSetting
             }
             meaning.definitions.forEachIndexed { number, definition ->
                 Row(Modifier.padding(top = 3.dp)) {
-                    Text("${number + 1}.", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.width(22.dp))
+                    DisableSelection {
+                        Text("${number + 1}.", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.width(22.dp))
+                    }
                     Column {
-                        Text(definition.text, style = MaterialTheme.typography.bodyMedium)
+                        WordsText(definition.text, onWordTap, style = MaterialTheme.typography.bodyMedium)
                         definition.example?.let {
-                            Text(
+                            WordsText(
                                 "“$it”",
+                                onWordTap,
                                 style = MaterialTheme.typography.bodySmall,
                                 fontStyle = FontStyle.Italic,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,

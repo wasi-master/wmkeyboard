@@ -11,6 +11,9 @@
     <string name="lookup_no_sources">Every dictionary source is off. Turn one on in the Dictionary tool\'s settings.</string>
     <string name="lookup_screen_off">Turn on screen reading to look up words on the screen</string>
     <string name="lookup_play_desc">Say <xliff:g id="word" example="house">%1$s</xliff:g></string>
+    <string name="lookup_back_desc">Back to <xliff:g id="word" example="house">%1$s</xliff:g></string>
+    <string name="lookup_choose_source_desc">Choose the dictionary</string>
+    <string name="lookup_selection">Look up “<xliff:g id="words" example="set off">%1$s</xliff:g>”</string>
     <string name="lookup_voice_forvo">Forvo: <xliff:g id="speaker" example="jsmith (United States)">%1$s</xliff:g></string>
     <string name="lookup_frequency">Frequency <xliff:g id="value" example="1234">%1$s</xliff:g></string>
     <string name="lookup_translations">Translations</string>

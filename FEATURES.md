@@ -2061,6 +2061,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - 1600×1600 cap — JPEG to private storage; only 4 most recent scratch files kept
     - commitContent send with clipboard fallback — Toast explains when the field accepts no image type
   - Dictionary `uncommon` — English definitions from dictionaryapi.dev, keyless
+    - Look up card goes on from its own text — A tap on a word of a definition, or a selected phrase, opens on the same card with a way back; the dictionary chooser shows there too when the list is in pick mode (#1827)
     - Auto-lookup of selection or word at cursor — Latin-script only, ≤40 chars, quotes and hyphens trimmed
     - IPA and pronunciation audio — Play button when the API has a recording
     - Synonym/antonym chips — Up to 12 per row; tapping one looks it up in turn
