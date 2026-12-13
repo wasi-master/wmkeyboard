@@ -512,7 +512,8 @@ internal object VietnameseEngine {
      * what they typed. A word with no Vietnamese mark in it is left alone
      * entirely, which is what keeps the repeated-key cancellation: `hass` is
      * `has` and stays `has`, because there is no mark there for the keyboard to
-     * have made.
+     * have made. A key doubled to be typed as a letter keeps that answer when a
+     * later key brings the raw keys back ([keysMeant]).
      */
     fun transduce(raw: String, vni: Boolean): String {
         val composed = compose(raw, vni).first
@@ -533,7 +534,35 @@ internal object VietnameseEngine {
         ) {
             return composed
         }
-        return raw
+        return keysMeant(raw, vni)
+    }
+
+    /**
+     * [raw] as the keys the user meant by it: a key pressed twice, the second
+     * press taking the first one's mark back and typing the letter, stands once.
+     * `Russt` is `Rust` on screen, and the `w` after it, which only says the
+     * word is not Vietnamese, must not bring the second `s` back as `Russtw`
+     * (#1785); `Surrface` and the `w` of `View` are the same.
+     *
+     * Only where a consonant has been typed behind the pair. English doubles a
+     * letter in front of a vowel or at the end (`coffee`, `pass`), and there
+     * the pair may be the word's own, so the keys come back as they were typed;
+     * in front of a consonant it was pressed twice for the letter alone.
+     */
+    private fun keysMeant(raw: String, vni: Boolean): String {
+        // shown[n] is what the first n keys write.
+        val shown = List(raw.length + 1) { n -> compose(raw.substring(0, n), vni).first }
+        val keys = StringBuilder(raw)
+        for (second in raw.length - 2 downTo 1) {
+            val first = second - 1
+            val next = raw[second + 1]
+            if (raw[first].lowercaseChar() != raw[second].lowercaseChar()) continue
+            if (!next.isLetter() || isVowel(next.lowercaseChar())) continue
+            val marked = shown[second] != shown[first] + raw[first]
+            val takenBack = shown[second + 1] == shown[first] + raw[second]
+            if (marked && takenBack && shown[second + 2] == shown[second + 1] + next) keys.deleteCharAt(first)
+        }
+        return keys.toString()
     }
 
     /**
