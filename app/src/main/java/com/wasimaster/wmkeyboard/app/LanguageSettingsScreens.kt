@@ -93,6 +93,7 @@ import com.wasimaster.wmkeyboard.core.layout.AssetLayouts
 import com.wasimaster.wmkeyboard.core.layout.BuiltInLayouts
 import com.wasimaster.wmkeyboard.core.layout.InputMethodKind
 import com.wasimaster.wmkeyboard.core.layout.KeymanBinding
+import com.wasimaster.wmkeyboard.core.layout.KhiproSemicolon
 import com.wasimaster.wmkeyboard.core.layout.composerType
 import com.wasimaster.wmkeyboard.core.layout.language
 import com.wasimaster.wmkeyboard.core.layout.resolveLayout
@@ -1599,6 +1600,13 @@ internal fun LanguageDetailScreen(
                     ) { scope.launch { repository.setRawKeysChip(langId, it) } }
                 }
             }
+            // The `;` key moves on the two layouts as they ship. A layout of
+            // the user's own that types through Khipro has its keys where the
+            // editor put them, so alone it gets no row.
+            val khiproGrid = settings.watch { s ->
+                BuiltInLayouts.KHIPRO_ID in s.enabledLayoutIds || BuiltInLayouts.KHIPRO_DARK_ID in s.enabledLayoutIds
+            }
+            if (khiproGrid) KhiproKeysGroup(settings, repository, scope)
             KhiproSpecsGroup()
         }
     }
@@ -2779,6 +2787,30 @@ private fun AvroDictionaryRow() {
     }
     NavRow(R.string.languages_avro_dictionary_title, subtitle = value) {
         if (status !is AvroDictionaryDownloads.Status.Downloaded) AvroDictionaryDownloads.start(filesDir)
+    }
+}
+
+/** Where the `;` key sits on Khipro Classic and Khipro Dark (#1794), one setting for both. */
+@Composable
+private fun KhiproKeysGroup(settings: LiveSettings, repository: SettingsRepository, scope: CoroutineScope) {
+    SettingsGroup(stringResource(R.string.languages_khipro_keys_group)) {
+        item(level = SettingLevel.STANDARD) {
+            ChoiceSetting(
+                R.string.languages_khipro_semicolon_title,
+                subtitle = stringResource(R.string.languages_khipro_semicolon_subtitle),
+                info = stringResource(R.string.languages_khipro_semicolon_info),
+                options = listOf(
+                    KhiproSemicolon.RIGHT_OF_SPACE to
+                        stringResource(R.string.languages_khipro_semicolon_right_label),
+                    KhiproSemicolon.LEFT_OF_SPACE to
+                        stringResource(R.string.languages_khipro_semicolon_left_label),
+                    KhiproSemicolon.SWAPPED_WITH_DARI to
+                        stringResource(R.string.languages_khipro_semicolon_dari_label),
+                ),
+                selected = settings.watch { it.layoutBehavior.khiproSemicolon },
+                default = SettingsDefaults.layoutBehavior.khiproSemicolon,
+            ) { scope.launch { repository.setKhiproSemicolon(it) } }
+        }
     }
 }
 

@@ -92,6 +92,7 @@ import com.wasimaster.wmkeyboard.core.feedback.KeySoundPlayer
 import com.wasimaster.wmkeyboard.core.icons.IconSlots
 import com.wasimaster.wmkeyboard.core.layout.LayoutSpec
 import com.wasimaster.wmkeyboard.core.layout.resolveLayout
+import com.wasimaster.wmkeyboard.core.layout.withKhiproSemicolon
 import com.wasimaster.wmkeyboard.core.layout.resolveLayoutLanguage
 import com.wasimaster.wmkeyboard.core.layout.resolveLayoutName
 import com.wasimaster.wmkeyboard.core.script.LanguageDef
@@ -333,10 +334,11 @@ private fun AddLanguageSection(repository: SettingsRepository, settings: LiveSet
     layoutChoice?.let { langId ->
         val language = LanguageRegistry.byId(langId)
         val customLayouts = settings.watch { it.customLayouts }
+        val semicolon = settings.watch { it.layoutBehavior.khiproSemicolon }
         LayoutPickerDialog(
             language = language,
             layoutName = { resolveLayoutName(customLayouts, it) },
-            layoutSpec = { resolveLayout(customLayouts, it) },
+            layoutSpec = { resolveLayout(customLayouts, it).withKhiproSemicolon(semicolon) },
             onConfirm = { chosen ->
                 layoutChoice = null
                 query = ""

@@ -530,6 +530,7 @@ private fun seatsWithGlobeInPlace(rows: List<List<Seat>>, outer: Boolean): List<
     val space = others.indexOfFirst { it.key.action == KeyAction.Space }
     if (space < 0) return null
     val lastRow = rows.lastIndex
+    inSlotBesideOtherKeys(bottom, lastRow, outer)?.let { return it }
     val before = others.subList(0, space)
     val after = others.subList(space + 1, others.size)
     // Under the swap the comma is the key that follows the globe, so it leaves
@@ -567,6 +568,34 @@ private fun seatsWithGlobeInPlace(rows: List<List<Seat>>, outer: Boolean): List<
     // Already there, give or take float rounding: hand back the row itself, so
     // an unchanged layout stays the same object and nothing downstream redraws.
     return if (sameSeats(row, bottom)) bottom else row
+}
+
+/**
+ * [bottom] when its 🌐 key is in the slot already and there are other keys
+ * between it and the spacebar, as in `?123 , 🌐 ; ␣ . ⏎`, Khipro with its `;`
+ * on the left (#1794): the same row, or, with [outer], the 🌐 key and the comma
+ * before it traded. Null for any other row.
+ *
+ * Fitting everything before the spacebar in front of the slot would squeeze
+ * those keys and carry them to the other side of a 🌐 key that has nowhere to
+ * go.
+ */
+private fun inSlotBesideOtherKeys(bottom: List<Seat>, lastRow: Int, outer: Boolean): List<Seat>? {
+    val globe = bottom.indexOfFirst { it.key.action == KeyAction.LanguageSwitch }
+    val space = bottom.indexOfFirst { it.key.action == KeyAction.Space }
+    if (space <= globe + 1) return null
+    val total = bottom.sumOf { it.key.width.toDouble() }.toFloat()
+    val start = bottom.take(globe).sumOf { it.key.width.toDouble() }.toFloat()
+    val slotWidth = total * GLOBE_SLOT_WIDTH
+    fun fillsSlot(seat: Seat) = abs(seat.key.width - slotWidth) < GLOBE_WIDTH_EPSILON
+    if (abs(start - total * GLOBE_SLOT_INNER) >= GLOBE_WIDTH_EPSILON || !fillsSlot(bottom[globe])) return null
+    if (!outer) return bottom
+    val comma = bottom.getOrNull(globe - 1)
+        ?.takeIf { it.key.roleIn(lastRow, lastRow) == KeyRole.Comma && fillsSlot(it) } ?: return null
+    return bottom.toMutableList().also {
+        it[globe - 1] = bottom[globe]
+        it[globe] = comma
+    }
 }
 
 /** Whether two rows hold the same keys in the same order, widths give or take float noise. */

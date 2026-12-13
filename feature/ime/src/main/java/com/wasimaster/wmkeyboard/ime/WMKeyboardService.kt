@@ -112,6 +112,7 @@ import com.wasimaster.wmkeyboard.core.netlog.NetSource
 import com.wasimaster.wmkeyboard.core.settings.ClipTypeOutMaxChars
 import com.wasimaster.wmkeyboard.core.settings.CursorWordSteps
 import com.wasimaster.wmkeyboard.core.settings.switchLayoutIds
+import com.wasimaster.wmkeyboard.core.settings.shownLayout
 import com.wasimaster.wmkeyboard.core.settings.pinnedBoardId
 import com.wasimaster.wmkeyboard.core.settings.oneHandedLayoutFor
 import com.wasimaster.wmkeyboard.core.settings.MediaSendMode
@@ -914,6 +915,8 @@ import com.wasimaster.wmkeyboard.core.layout.keyUppercase
 import com.wasimaster.wmkeyboard.core.layout.KeyAction
 import com.wasimaster.wmkeyboard.core.layout.KeymanTarget
 import com.wasimaster.wmkeyboard.core.layout.SymbolsPage
+import com.wasimaster.wmkeyboard.core.layout.KhiproSemicolon
+import com.wasimaster.wmkeyboard.core.layout.withKhiproSemicolon
 import com.wasimaster.wmkeyboard.core.layout.arrowRowFor
 import com.wasimaster.wmkeyboard.core.layout.hasDigitRowOfItsOwn
 import com.wasimaster.wmkeyboard.core.layout.isRowOfDigits
@@ -6750,6 +6753,7 @@ open class WMKeyboardService : InputMethodService() {
                             modeSettings.layoutBehavior.symbolsPage,
                             modeSettings.layoutBehavior.lettersRowsOnSymbols,
                             modeSettings.customLayouts,
+                            modeSettings.layoutBehavior.khiproSemicolon,
                         ),
                         activeModes = it.activeModes.copy(
                             activeModeId = mode?.id,
@@ -11337,13 +11341,14 @@ open class WMKeyboardService : InputMethodService() {
         _uiState.update {
             it.copy(
                 layouts = resolveLayoutSet(
-                    resolveLayout(it.settings.customLayouts, it.layoutId),
+                    it.settings.shownLayout(it.layoutId),
                     it.fieldKind,
                     deviceForm.value,
                     it.settings.numberRow,
                     it.settings.layoutBehavior.symbolsPage,
                     it.settings.layoutBehavior.lettersRowsOnSymbols,
                     it.settings.customLayouts,
+                    it.settings.layoutBehavior.khiproSemicolon,
                 ),
             )
         }
@@ -12227,6 +12232,7 @@ open class WMKeyboardService : InputMethodService() {
                     modeSettings.layoutBehavior.symbolsPage,
                     modeSettings.layoutBehavior.lettersRowsOnSymbols,
                     modeSettings.customLayouts,
+                    modeSettings.layoutBehavior.khiproSemicolon,
                 ),
                 activeModes = ActiveModesUi(
                     activeModeId = activeMode?.id,
@@ -25039,7 +25045,7 @@ open class WMKeyboardService : InputMethodService() {
      */
     private fun activeLayoutSpec(settings: KeyboardSettings): LayoutSpec {
         val base = baseLayoutId(settings)
-        return resolveLayout(settings.customLayouts, fieldLayoutOverride ?: oneHandedLayoutOver(settings, base) ?: base)
+        return settings.shownLayout(fieldLayoutOverride ?: oneHandedLayoutOver(settings, base) ?: base)
     }
 
     /**
@@ -25220,24 +25226,27 @@ open class WMKeyboardService : InputMethodService() {
         symbolsPage: SymbolsPage,
         lettersRowsOnSymbols: Boolean,
         customs: List<LayoutSpec>,
+        semicolon: KhiproSemicolon,
     ): LayoutSet {
         val landscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
         val key = LayoutSetKey(spec.id, fieldKind, form, numberRowShown, symbolsPage, lettersRowsOnSymbols, landscape)
         // The secondary grids ride along by reference, so an edit to one of
         // them — which re-decodes the custom list — misses the cache too.
         val secondaries = secondaryGrids(customs)
-        layoutSetCache[key]?.let { (cached, set) ->
-            if (cached == spec && set.secondaries === secondaries) return set
-        }
         // The grid of the layout's landscape stand-in, if it has one and it is
         // still around. Everything else about the board stays this layout's.
+        // The cache is checked against this one, the layout that is compiled,
+        // so a change to the stand-in itself misses it too.
         val drawn = spec.landscapeLayoutId?.takeIf { landscape }
-            ?.let { id -> resolveLayout(customs, id).takeIf { it.id == id } }
+            ?.let { id -> resolveLayout(customs, id).takeIf { it.id == id }?.withKhiproSemicolon(semicolon) }
             ?: spec
+        layoutSetCache[key]?.let { (cached, set) ->
+            if (cached == drawn && set.secondaries === secondaries) return set
+        }
         val set = compileLayoutSet(
             drawn, fieldKind, form, numberRowShown, secondaries, television, landscape, symbolsPage, lettersRowsOnSymbols,
         )
-        layoutSetCache[key] = spec to set
+        layoutSetCache[key] = drawn to set
         return set
     }
 
@@ -25763,7 +25772,7 @@ open class WMKeyboardService : InputMethodService() {
      */
     fun onLayoutSelected(layoutId: String, recordRecent: Boolean = true) {
         val from = _uiState.value.layoutId
-        val spec = resolveLayout(_uiState.value.settings.customLayouts, layoutId)
+        val spec = _uiState.value.settings.shownLayout(layoutId)
         // One-handed mode's own layout (#1230). A switch to it, while it
         // applies, puts it back up over the normal layout, which stays stored
         // as it was, so one-handed off still returns there. A switch anywhere
@@ -25816,6 +25825,7 @@ open class WMKeyboardService : InputMethodService() {
                     it.settings.layoutBehavior.symbolsPage,
                     it.settings.layoutBehavior.lettersRowsOnSymbols,
                     it.settings.customLayouts,
+                    it.settings.layoutBehavior.khiproSemicolon,
                 ),
                 layoutMode = LayoutMode.LETTERS,
                 // Words floating over the old layout's keys stop meaning anything

@@ -91,6 +91,8 @@ import com.wasimaster.wmkeyboard.core.layout.KeymanLayoutPack
 import com.wasimaster.wmkeyboard.core.layout.Key as LayoutKey
 import com.wasimaster.wmkeyboard.core.layout.KeyRowCodec
 import com.wasimaster.wmkeyboard.core.layout.SymbolsPage
+import com.wasimaster.wmkeyboard.core.layout.KhiproSemicolon
+import com.wasimaster.wmkeyboard.core.layout.withKhiproSemicolon
 import com.wasimaster.wmkeyboard.core.layout.isShippedLayoutId
 import com.wasimaster.wmkeyboard.core.layout.BuiltInLayouts
 import com.wasimaster.wmkeyboard.core.layout.DefaultFingerSwipes
@@ -12047,6 +12049,12 @@ data class LayoutBehaviorSettings(
      */
     val transliterationHints: TransliterationHintMode = TransliterationHintMode.OFF,
     /**
+     * Where the `;` key of Khipro Classic and Khipro Dark sits (#1794). Read
+     * through [shownLayout] and [findShownLayout]: it moves the key on the
+     * layouts as they ship and never on an edit of the user's own.
+     */
+    val khiproSemicolon: KhiproSemicolon = KhiproSemicolon.RIGHT_OF_SPACE,
+    /**
      * When on, holding shift on the letters layer swaps the extra number row's
      * digits for the symbol layer's bracket/math fill row (`=\<>[]{}|~`), so
      * those symbols are reachable without leaving the letters. Only has an
@@ -14636,6 +14644,7 @@ class SettingsRepository(private val context: Context) {
         private val FLICK_ONTO_LETTER_GLIDES = booleanPreferencesKey("flick_onto_letter_glides")
         private val SWIPE_ONLY_TAP_SHOWS_ARMS = booleanPreferencesKey("swipe_only_tap_shows_arms")
         private val TRANSLITERATION_HINTS = stringPreferencesKey("transliteration_hints")
+        private val KHIPRO_SEMICOLON = stringPreferencesKey("khipro_semicolon")
         private val FANCY_STYLE = stringPreferencesKey("fancy_style")
         private val FANCY_TOOL_STYLE = stringPreferencesKey("fancy_tool_style")
         private val FANCY_TOOL_KEEPS_LANGUAGE =
@@ -17949,6 +17958,11 @@ class SettingsRepository(private val context: Context) {
     private fun systemLongPressTimeoutMs(): Int? =
         runCatching { ViewConfiguration.getLongPressTimeout() }.getOrNull()?.takeIf { it in 100..3000 }
 
+    private fun khiproSemicolonIn(p: Preferences, defaults: KeyboardSettings): KhiproSemicolon =
+        p[KHIPRO_SEMICOLON]
+            ?.let { runCatching { KhiproSemicolon.valueOf(it) }.getOrNull() }
+            ?: defaults.layoutBehavior.khiproSemicolon
+
     private fun readLayoutBehavior(p: Preferences, defaults: KeyboardSettings) =
         LayoutBehaviorSettings(
             incognitoWatermark = p[INCOGNITO_WATERMARK] ?: defaults.layoutBehavior.incognitoWatermark,
@@ -18033,6 +18047,7 @@ class SettingsRepository(private val context: Context) {
             transliterationHints = p[TRANSLITERATION_HINTS]
                 ?.let { runCatching { TransliterationHintMode.valueOf(it) }.getOrNull() }
                 ?: defaults.layoutBehavior.transliterationHints,
+            khiproSemicolon = khiproSemicolonIn(p, defaults),
             fancyStyleId = p[FANCY_STYLE] ?: legacyFancyStyle(p)
                 ?: defaults.layoutBehavior.fancyStyleId,
             // An empty string is how "no pinned style" is stored, so the
@@ -22146,12 +22161,15 @@ class SettingsRepository(private val context: Context) {
      *
      * An id with no stored layout resolves to the built-in of that id, so the
      * first edit to an inherited built-in writes the override rather than
-     * silently doing nothing.
+     * silently doing nothing. That built-in has Khipro's `;` key where the
+     * user put it ([KhiproSemicolon]), as the editor shows it: the setting
+     * stops at an edit, so the edit has to hold the key's place itself.
      */
     suspend fun updateCustomLayout(id: String, transform: (LayoutSpec) -> LayoutSpec) =
         editPrefs { prefs ->
             val current = prefs[CUSTOM_LAYOUTS]?.let { LayoutCodec.decodeList(it) }.orEmpty()
-            val next = transform(resolveLayout(current, id))
+            val base = resolveLayout(current, id).withKhiproSemicolon(khiproSemicolonIn(prefs, storedDefaults))
+            val next = transform(base)
             prefs[CUSTOM_LAYOUTS] =
                 LayoutCodec.encodeList(current.filter { it.id != next.id } + next)
         }
@@ -27855,6 +27873,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setTransliterationHints(value: TransliterationHintMode) =
         editPrefs { it[TRANSLITERATION_HINTS] = value.name }
+
+    suspend fun setKhiproSemicolon(value: KhiproSemicolon) =
+        editPrefs { it[KHIPRO_SEMICOLON] = value.name }
 
     suspend fun setNumberRowShiftSymbols(value: Boolean) =
         editPrefs { it[NUMBER_ROW_SHIFT_SYMBOLS] = value }

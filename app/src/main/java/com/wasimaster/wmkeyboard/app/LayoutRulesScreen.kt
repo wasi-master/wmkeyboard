@@ -49,12 +49,12 @@ import com.wasimaster.wmkeyboard.core.layout.SequenceRuleSet
 import com.wasimaster.wmkeyboard.core.layout.SequenceRuleSets
 import com.wasimaster.wmkeyboard.core.layout.compiledSequenceRules
 import com.wasimaster.wmkeyboard.core.layout.copySequenceRuleSet
-import com.wasimaster.wmkeyboard.core.layout.findLayout
 import com.wasimaster.wmkeyboard.core.layout.isSequenceGroupName
 import com.wasimaster.wmkeyboard.core.layout.renameSequenceGroups
 import com.wasimaster.wmkeyboard.core.layout.unescapeSequenceText
 import com.wasimaster.wmkeyboard.core.layout.usesGroup
 import com.wasimaster.wmkeyboard.core.settings.SettingsRepository
+import com.wasimaster.wmkeyboard.core.settings.findShownLayout
 import kotlinx.coroutines.launch
 
 /** The route of [LayoutRulesScreen] for one layout. */
@@ -73,7 +73,7 @@ internal fun layoutRulesRoute(layoutId: String): String = "keymap_rules/$layoutI
  */
 @Composable
 internal fun LayoutRulesScreen(repository: SettingsRepository, settings: LiveSettings, layoutId: String) {
-    val layout = settings.watch { findLayout(it.customLayouts, layoutId) }
+    val layout = settings.watch { it.findShownLayout(layoutId) }
     if (layout == null) {
         CaptionText(stringResource(R.string.layout_rules_missing))
         return

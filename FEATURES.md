@@ -1024,6 +1024,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Deterministic — space commits exactly the composed text; no spelling map, no phonetic fold, no autocorrect
     - Completion strip — composed word first, then bundled/downloaded Bangla words and learned words that start with it
     - Touch grid per the Khipro guideline — / slicer where shift sits, ; separator beside the spacebar, danda key kept
+    - Place of the ; key (#1794) — right of the spacebar, left of it, or swapped with the danda key; one setting for Classic and Dark, without turning either into an edited copy
     - Hardware keyboard uses the desktop spec — digits to ০-৯, . to ।, $ to ৳, chosen per word by the key that starts it
     - Khipro Dark (#631) — second layout on the same grid running the Dark specs; consonants join only on /, one press per extra consonant (ntrz/// → ন্ত্র্য); interpreter gained m17n markers, comparisons and macros for it; no glide yet
   - Lenient Banglish matching `RARE` — Both input and every dictionary word fold to a phonetic key where confusable sounds collapse

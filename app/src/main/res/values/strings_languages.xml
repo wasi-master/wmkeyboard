@@ -325,6 +325,14 @@
     <string name="languages_raw_keys_chip_title">Show the keys you pressed</string>
     <string name="languages_raw_keys_chip_subtitle">prshn/ next to প্রশ্ন on the strip</string>
     <string name="languages_raw_keys_chip_info">Khipro keys such as f and / change the letters before them, so the word on the strip does not always show which keys you pressed.\n\nWith this on, the second word on the strip is the keys exactly as you pressed them, modifiers included. Tap it to write those keys as they are, in English letters. The space bar does not change: it writes the Bengali word.\n\nWith this off, the keys show only when they are all letters and English is mixed in on the layout, for English words that the dictionary does not know.</string>
+    <!-- Khipro layouts: where the ; key sits (#1794). The "dari" is the Bangla full stop, the key that types ।. -->
+    <string name="languages_khipro_keys_group">Khipro\'s keys</string>
+    <string name="languages_khipro_semicolon_title">Place of the ; key</string>
+    <string name="languages_khipro_semicolon_subtitle">On Khipro Classic and Khipro Dark</string>
+    <string name="languages_khipro_semicolon_info">The ; key sits right after the spacebar, where a thumb going for a space can press it by mistake.\n\nMove it to the left of the spacebar, or let it trade places with the । key, so that । is next to the spacebar and ; comes after it.\n\nThe setting is for Khipro Classic and Khipro Dark as they came. A layout you changed in the layout editor keeps its keys where you put them.</string>
+    <string name="languages_khipro_semicolon_right_label">Right of space</string>
+    <string name="languages_khipro_semicolon_left_label">Left of space</string>
+    <string name="languages_khipro_semicolon_dari_label">Swap with ।</string>
     <string name="languages_phonetic_strip_source_title">Suggestions after them</string>
     <string name="languages_phonetic_strip_source_subtitle">Which language fills the rest of the strip</string>
     <string name="languages_phonetic_strip_source_info">After the phonetic readings of what you typed, the rest of the suggestion strip is filled with words. This sets where those words come from. English only offers English words. The other choice offers words of the layout\'s own language only. Smart offers both and puts first the language of the text around the cursor.</string>
