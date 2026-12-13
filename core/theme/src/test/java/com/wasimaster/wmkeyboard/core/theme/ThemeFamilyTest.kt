@@ -113,6 +113,32 @@ class ThemeFamilyTest {
         assertEquals(entry, decoded)
     }
 
+    private fun fileText(theme: ThemeSpec, openLook: Int): String =
+        java.io.ByteArrayOutputStream().also { ThemeCodec.encodeFileTo(theme, it, openLook) }.toString("UTF-8")
+
+    @Test
+    fun `a family file names the look it was exported from`() {
+        val entry = family("p", "v1", "v2").copy(familyName = "Mine")
+        val text = fileText(entry, openLook = 2)
+        assertEquals(entry, ThemeCodec.decode(text))
+        assertEquals(2, ThemeCodec.openLook(text))
+    }
+
+    @Test
+    fun `a theme file says nothing about its look when the first one was shown`() {
+        val entry = family("p", "v1")
+        assertEquals(ThemeCodec.encode(entry), fileText(entry, openLook = 0))
+        // A look the family does not have is no look at all.
+        assertEquals(ThemeCodec.encode(entry), fileText(entry, openLook = 5))
+        assertEquals(0, ThemeCodec.openLook(ThemeCodec.encode(entry)))
+    }
+
+    @Test
+    fun `a theme that only has a name is blank`() {
+        assertTrue(ThemeCodec.isBlank(ThemeCodec.decode("""{"id":"a","name":"Notes","rows":[1,2]}""")!!))
+        assertTrue(!ThemeCodec.isBlank(ThemeCodec.decode("""{"id":"a","name":"Mine","accent":1}""")!!))
+    }
+
     @Test
     fun `an old build's codec reads a family file as the base theme`() {
         // Stands in for a build shipped before variants existed: same Json

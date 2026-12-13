@@ -41,6 +41,7 @@ import com.wasimaster.wmkeyboard.core.snippets.Snippet
 import com.wasimaster.wmkeyboard.core.theme.FlexResult
 import com.wasimaster.wmkeyboard.core.theme.GboardResult
 import com.wasimaster.wmkeyboard.core.theme.ThemeSpec
+import com.wasimaster.wmkeyboard.core.theme.selfAndVariants
 import com.wasimaster.wmkeyboard.core.theme.withExtractedImages
 import com.wasimaster.wmkeyboard.core.util.requireInputStream
 import com.wasimaster.wmkeyboard.core.vocab.VocabPack
@@ -71,7 +72,9 @@ import kotlinx.coroutines.withContext
 @Composable
 internal fun ImportFilePreview(state: WMFileTypes.Opened, uri: Uri) {
     when (state) {
-        is WMFileTypes.Opened.Theme -> ThemeFilePreview(state.theme)
+        // The look the import switches to, which need not be the first.
+        is WMFileTypes.Opened.Theme ->
+            ThemeFilePreview(state.theme.selfAndVariants().getOrNull(state.openLook) ?: state.theme)
 
         is WMFileTypes.Opened.FlorisTheme -> {
             val converted = state.result as? FlexResult.Converted

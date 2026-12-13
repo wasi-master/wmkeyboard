@@ -406,8 +406,8 @@ import com.wasimaster.wmkeyboard.core.theme.themeFamilyName
 import com.wasimaster.wmkeyboard.core.theme.themeFromSeed
 import com.wasimaster.wmkeyboard.core.theme.themeName
 import com.wasimaster.wmkeyboard.core.theme.withFreshIds
-import com.wasimaster.wmkeyboard.core.theme.withEmbeddedImages
-import com.wasimaster.wmkeyboard.core.theme.withExtractedImages
+import com.wasimaster.wmkeyboard.core.util.MAX_THEME_BYTES
+import com.wasimaster.wmkeyboard.core.util.firstJsonDocument
 import com.wasimaster.wmkeyboard.core.util.readTextCapped
 import com.wasimaster.wmkeyboard.core.util.requireInputStream
 import com.wasimaster.wmkeyboard.core.util.runCancellable
@@ -1319,7 +1319,7 @@ internal fun themeEditTitle(settings: LiveSettings, themeId: String): String? =
  * it could not be read, and what a one-file import says about it. A null
  * [message] means a dialog of the importer's own takes it from there.
  */
-private class ThemeFileOutcome(val saved: Int, val message: String?) {
+private class ThemeFileOutcome(val saved: Int, val message: String?, val lostPictures: Int = 0) {
     companion object {
         fun failed(message: String) = ThemeFileOutcome(0, message)
     }
@@ -1329,7 +1329,12 @@ private class ThemeFileOutcome(val saved: Int, val message: String?) {
  * The one message a batch import ends on: how many themes came in, then the
  * files that did not, by name, so the user knows which to look at.
  */
-private fun themeBatchSummary(context: android.content.Context, saved: Int, failed: List<String>): String =
+private fun themeBatchSummary(
+    context: android.content.Context,
+    saved: Int,
+    failed: List<String>,
+    lostPictures: Int = 0,
+): String =
     buildString {
         append(context.resources.getQuantityString(R.plurals.theme_import_batch_saved, saved, saved))
         if (failed.isNotEmpty()) {
@@ -1342,7 +1347,40 @@ private fun themeBatchSummary(context: android.content.Context, saved: Int, fail
                 ),
             )
         }
+        appendLostPictures(context, lostPictures, R.plurals.theme_import_lost_pictures)
     }
+
+/** A picked theme file as read, before it is stored: the theme, or what to say instead. */
+private class ReadThemeFile(val unpacked: UnpackedTheme?, val openLook: Int, val error: Int)
+
+/**
+ * Reads the theme file at [uri] under [id], its pictures written out. Blocking.
+ *
+ * A file this app wrote decodes as itself. Anything else is read for the
+ * colours it names before the plain decoder is tried: that one takes any JSON
+ * object at all, and turned a chat assistant's theme into the default grey with
+ * the file's name on it. The plain decoder's answer only counts when it sets
+ * something, for the same reason.
+ */
+private fun readThemeFile(context: android.content.Context, uri: android.net.Uri, id: String): ReadThemeFile {
+    val text = runCatching { context.contentResolver.readTextCapped(uri, MAX_THEME_BYTES) }.getOrNull()
+        ?.firstJsonDocument()
+        ?: return ReadThemeFile(null, 0, R.string.theme_import_unreadable_error)
+    val ours = WMFileTypes.looksLikeThemeExport(text)
+    val parsed = if (ours) {
+        ThemeCodec.decode(text)
+    } else {
+        LooseTheme.read(text) ?: ThemeCodec.decode(text)?.takeUnless(ThemeCodec::isBlank)
+    }
+    // A theme of the app's own that does not parse is a damaged file, not the
+    // wrong one, and saying "not a theme" sent people looking for another.
+    parsed ?: return ReadThemeFile(
+        null,
+        0,
+        if (ours) R.string.theme_import_damaged_error else R.string.theme_import_wrong_file_error,
+    )
+    return ReadThemeFile(UnpackedTheme.of(context, parsed, id), ThemeCodec.openLook(text), 0)
+}
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -1357,26 +1395,22 @@ fun ThemesScreen(
     val snackbar = LocalSettingsSnackbar.current
 
     // Export: pick a destination file, then write the pending theme's JSON
-    // (with the background image embedded as base64) into it.
-    var pendingExport by remember { mutableStateOf<ThemeSpec?>(null) }
+    // (with the background image embedded as base64) into it. The number is the look the card shows, for the import to open.
+    var pendingExport by remember { mutableStateOf<Pair<ThemeSpec, Int>?>(null) }
+    var message by remember { mutableStateOf<String?>(null) }
     val exportLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument(ThemeCodec.MIME_TYPE)
     ) { uri ->
-        val theme = pendingExport
+        val (theme, openLook) = pendingExport ?: return@rememberLauncherForActivityResult
         pendingExport = null
-        if (uri != null && theme != null) {
-            scope.launch(Dispatchers.IO) {
-                runCatching {
-                    context.contentResolver.requireOutputStream(uri).use { out ->
-                        out.write(ThemeCodec.encode(theme.withEmbeddedImages()).toByteArray())
-                    }
-                }
+        if (uri != null) {
+            scope.launch {
+                withContext(Dispatchers.IO) { ThemeExport.toFile(context, uri, theme, openLook) }?.let { message = it }
             }
         }
     }
     // Picked themes, all in one zip of theme files, parked like [pendingExport].
     var pendingBulkExport by remember { mutableStateOf<List<ThemeSpec>?>(null) }
-    var message by remember { mutableStateOf<String?>(null) }
     // How many themes a zip of theme files has given so far, while one is
     // being read; null the rest of the time.
     var bundleRead by remember { mutableStateOf<Int?>(null) }
@@ -1387,6 +1421,7 @@ fun ThemesScreen(
         pendingBulkExport = null
         if (uri == null || themes == null) return@rememberLauncherForActivityResult
         scope.launch {
+            var lost = 0
             val ok = withContext(Dispatchers.IO) {
                 runCatching {
                     context.contentResolver.requireOutputStream(uri).use { out ->
@@ -1394,7 +1429,7 @@ fun ThemesScreen(
                             out,
                             themes.map { theme ->
                                 "${theme.name.ifBlank { "theme" }}.${ThemeCodec.FILE_EXTENSION}" to { stream: java.io.OutputStream ->
-                                    stream.write(ThemeCodec.encode(theme.withEmbeddedImages()).toByteArray())
+                                    lost += ThemeExport.write(theme, openLook = 0, out = stream)
                                 }
                             },
                         )
@@ -1402,7 +1437,10 @@ fun ThemesScreen(
                 }.isSuccess
             }
             message = if (ok) {
-                context.resources.getQuantityString(R.plurals.pick_exported_message, themes.size, themes.size)
+                buildString {
+                    append(context.resources.getQuantityString(R.plurals.pick_exported_message, themes.size, themes.size))
+                    appendLostPictures(context, lost, R.plurals.theme_export_lost_pictures)
+                }
             } else {
                 context.getString(R.string.pick_export_error)
             }
@@ -1467,53 +1505,35 @@ fun ThemesScreen(
             } finally {
                 if (into == null) bundleRead = null
             }
-            if (read.isEmpty()) {
+            if (read.themes.isEmpty()) {
                 return ThemeFileOutcome.failed(context.getString(R.string.theme_import_wrong_file_error))
             }
             if (into != null) {
-                into += read
-                return ThemeFileOutcome(read.size, null)
+                into += read.themes
+                return ThemeFileOutcome(read.themes.size, null, read.lostPictures)
             }
             // One write for the whole zip, never one per theme: see ThemeBundles.
             // The ids are fresh, so nothing is replaced.
-            repository.replaceCustomThemes(emptyList(), read)
+            repository.replaceCustomThemes(emptyList(), read.themes)
             return ThemeFileOutcome(
-                read.size,
-                context.resources.getQuantityString(R.plurals.pick_import_summary, read.size, read.size),
+                read.themes.size,
+                themeBatchSummary(context, read.themes.size, read.failed, read.lostPictures),
             )
         }
-        val text = withContext(Dispatchers.IO) {
-            runCatching {
-                context.contentResolver.readTextCapped(uri)
-            }.getOrNull()
-        }
-        // A file this app wrote decodes as itself. Anything else is read for
-        // the colours it names before the plain decoder is tried: that one
-        // takes any JSON object at all, and turned a chat assistant's theme
-        // into the default grey with the file's name on it.
-        val parsed = text?.let {
-            if (WMFileTypes.looksLikeThemeExport(it)) {
-                ThemeCodec.decode(it)
-            } else {
-                LooseTheme.read(it) ?: ThemeCodec.decode(it)
-            }
-        } ?: return ThemeFileOutcome.failed(context.getString(R.string.theme_import_wrong_file_error))
-        // Set the fresh ids first — the parent's and every variant's — so
-        // the extracted image filenames key off them and stay unique
-        // against existing themes.
-        val stored = withContext(Dispatchers.IO) {
-            parsed.withFreshIds(id).withExtractedImages(themeImagesDir(context))
-        }
+        val file = withContext(Dispatchers.IO) { readThemeFile(context, uri, id) }
+        val unpacked = file.unpacked ?: return ThemeFileOutcome.failed(context.getString(file.error))
+        val stored = unpacked.theme
         if (into != null) {
             into += stored
-            return ThemeFileOutcome(1, null)
+            return ThemeFileOutcome(1, null, unpacked.lostPictures)
         }
         repository.upsertCustomTheme(stored)
         // One file is applied, as it always was. A batch is not: switching to
         // each in turn would land on whichever file came last, which is not a
-        // choice the user made.
-        if (alone) repository.setKeyboardThemeId(id)
-        return ThemeFileOutcome(1, context.getString(R.string.theme_import_done_message, stored.name))
+        // choice the user made. A family opens on the look it was exported
+        // from, not always on its first one (#1825).
+        if (alone) repository.setKeyboardThemeId(unpacked.lookId(file.openLook))
+        return ThemeFileOutcome(1, themeImportedMessage(context, stored.name, unpacked), unpacked.lostPictures)
     }
     /**
      * Theme files picked together, zips of them included: read one at a time
@@ -1531,11 +1551,12 @@ fun ThemesScreen(
             val stamp = System.currentTimeMillis()
             val gathered = ArrayList<ThemeSpec>()
             val failed = ArrayList<String>()
+            var lost = 0
             bundleRead = 0
             try {
                 uris.forEachIndexed { index, uri ->
                     val before = gathered.size
-                    importWmTheme(uri, "custom_${stamp}_b$index", alone = false, into = gathered)
+                    lost += importWmTheme(uri, "custom_${stamp}_b$index", alone = false, into = gathered).lostPictures
                     if (gathered.size == before) {
                         failed += withContext(Dispatchers.IO) { WMFileTypes.displayName(context, uri) }
                     }
@@ -1545,7 +1566,7 @@ fun ThemesScreen(
             } finally {
                 bundleRead = null
             }
-            message = themeBatchSummary(context, gathered.size, failed)
+            message = themeBatchSummary(context, gathered.size, failed, lost)
         }
     }
     val importLauncher = rememberLauncherForActivityResult(
@@ -1846,8 +1867,8 @@ fun ThemesScreen(
     // The custom theme the community publish dialog is open for.
     var publishing by remember { mutableStateOf<ThemeSpec?>(null) }
     publishing?.let { PublishThemeDialog(it) { publishing = null } }
-    fun export(theme: ThemeSpec) {
-        pendingExport = theme
+    fun export(theme: ThemeSpec, shownId: String) {
+        pendingExport = theme to theme.selfAndVariants().indexOfFirst { it.id == shownId }.coerceAtLeast(0)
         exportLauncher.launchPicker(context, "${theme.name.ifBlank { "theme" }}.${ThemeCodec.FILE_EXTENSION}")
     }
     fun duplicateAndEdit(base: ThemeSpec) {
@@ -2287,6 +2308,7 @@ fun ThemesScreen(
                                         export(
                                             if (grouped) entry
                                             else entry.copy(variants = emptyList(), familyName = null),
+                                            shownId,
                                         )
                                     },
                                     // Shared the way it exports: the family, or the one look.
@@ -2366,6 +2388,7 @@ fun ThemesScreen(
                                     export(
                                         if (grouped) entry
                                         else entry.copy(variants = emptyList(), familyName = null),
+                                        shownId,
                                     )
                                 },
                                 onDelete = null,

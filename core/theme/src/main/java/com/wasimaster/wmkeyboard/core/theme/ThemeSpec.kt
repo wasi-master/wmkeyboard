@@ -1339,6 +1339,58 @@ object ThemeCodec {
         if (json.isBlank()) return null
         return runCatching { themeJson.decodeFromString<ThemeSpec>(json) }.getOrNull()
     }
+
+    /**
+     * Writes [theme] as a theme file. [openLook] is the look of the family an
+     * import should switch to, counted as [selfAndVariants] lists them. The
+     * file names it ahead of the theme's own fields, only when it is not the
+     * first one, and a build that does not know the key reads past it.
+     *
+     * Without it an import always switched to the family's first look (#1825):
+     * somebody who had dressed the second one saw a plain keyboard come back.
+     */
+    @OptIn(ExperimentalSerializationApi::class)
+    fun encodeFileTo(theme: ThemeSpec, out: OutputStream, openLook: Int = 0) {
+        if (openLook !in 1..theme.variants.size) {
+            themeJson.encodeToStream(theme, out)
+            return
+        }
+        out.write("{\"$OPEN_LOOK\":$openLook,".toByteArray())
+        themeJson.encodeToStream(theme, WithoutFirstByte(out))
+    }
+
+    /** The look [encodeFileTo] named in the theme file [json]; 0, the first, when it names none. */
+    fun openLook(json: String): Int =
+        OPEN_LOOK_START.find(json.take(OPEN_LOOK_HEAD_CHARS))?.groupValues?.get(1)?.toIntOrNull() ?: 0
+
+    /**
+     * Whether [theme] says nothing but its name. The decoder takes any JSON
+     * object with an `id` and a `name`, so a file that was never a theme comes
+     * out as this: the default colours under the file's own name.
+     */
+    fun isBlank(theme: ThemeSpec): Boolean = theme == ThemeSpec(id = theme.id, name = theme.name)
+
+    private const val OPEN_LOOK = "openLook"
+    private const val OPEN_LOOK_HEAD_CHARS = 64
+    private val OPEN_LOOK_START = Regex("^\\s*\\{\\s*\"$OPEN_LOOK\"\\s*:\\s*(\\d{1,3})\\s*,")
+
+    /** Passes everything on but the very first byte: the theme's own opening brace. */
+    private class WithoutFirstByte(private val out: OutputStream) : OutputStream() {
+        private var dropped = false
+
+        override fun write(b: Int) {
+            if (dropped) out.write(b) else dropped = true
+        }
+
+        override fun write(b: ByteArray, off: Int, len: Int) {
+            if (len <= 0) return
+            val skip = if (dropped) 0 else 1
+            dropped = true
+            out.write(b, off + skip, len - skip)
+        }
+
+        override fun flush() = out.flush()
+    }
 }
 
 /**
@@ -1464,17 +1516,29 @@ private fun ThemeSpec.withKeyPictureAt(path: String?): ThemeSpec {
  * reading any of them: what a caller checks before it builds the payload,
  * so a theme library too big for the heap is turned away first (#1508).
  */
-fun ThemeSpec.embeddedImageBytes(): Long {
-    fun size(path: String?): Long = path?.let { runCatching { File(it).length() }.getOrNull() } ?: 0L
-    var total = size(backgroundImage) + size(backgroundImageLandscape)
-    for ((_, path) in assetPaths()) total += size(path)
-    for (decal in decals) total += size(decal.image)
-    for (path in keyEffectImages) total += size(path)
-    for ((_, override) in keyOverrides) total += size(override.texture) + size(override.pressedTexture)
-    for ((_, path) in keyIcons) total += size(path)
-    for (variant in variants) total += variant.embeddedImageBytes()
-    return total
+fun ThemeSpec.embeddedImageBytes(): Long =
+    localImagePaths().sumOf { path -> runCatching { File(path).length() }.getOrDefault(0L) }
+
+/** Every picture file this theme and its looks point at, as [withEmbeddedImages] reads them. */
+fun ThemeSpec.localImagePaths(): List<String> = buildList {
+    addAll(listOfNotNull(backgroundImage, backgroundImageLandscape))
+    for ((_, path) in assetPaths()) path?.let(::add)
+    for (decal in decals) decal.image?.let(::add)
+    addAll(keyEffectImages)
+    for (override in keyOverrides.values) addAll(listOfNotNull(override.texture, override.pressedTexture))
+    addAll(keyIcons.values)
+    for (variant in variants) addAll(variant.localImagePaths())
 }
+
+/**
+ * How many pictures travel inside this theme and its looks. Both image steps
+ * pass over a picture they cannot read or write rather than losing the whole
+ * theme to it, so this against [localImagePaths] is how a caller knows that
+ * one was left out, and can say so.
+ */
+fun ThemeSpec.embeddedImageCount(): Int =
+    listOfNotNull(backgroundImageBase64, backgroundImageLandscapeBase64).size + assets.size +
+        variants.sumOf { it.embeddedImageCount() }
 
 /** Slot name → local path, for every auxiliary image field. */
 private fun ThemeSpec.assetPaths(): List<Pair<String, String?>> = listOf(

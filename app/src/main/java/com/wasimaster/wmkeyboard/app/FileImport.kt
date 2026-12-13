@@ -170,6 +170,7 @@ import com.wasimaster.wmkeyboard.core.util.MultilingExport
 import com.wasimaster.wmkeyboard.core.util.firstJsonDocument
 import com.wasimaster.wmkeyboard.core.util.MAX_BACKUP_BYTES
 import com.wasimaster.wmkeyboard.core.util.MAX_IMPORT_BYTES
+import com.wasimaster.wmkeyboard.core.util.MAX_THEME_BYTES
 import com.wasimaster.wmkeyboard.core.util.readCapped
 import com.wasimaster.wmkeyboard.core.util.requireInputStream
 import com.wasimaster.wmkeyboard.core.util.runCancellable
@@ -304,7 +305,8 @@ object WMFileTypes {
 
     /** What a file at [uri] turned out to be. */
     sealed interface Opened {
-        data class Theme(val theme: ThemeSpec) : Opened
+        /** [openLook] is the look the file says to switch to; see [ThemeCodec.encodeFileTo]. */
+        data class Theme(val theme: ThemeSpec, val openLook: Int = 0) : Opened
         data class Layout(val layout: ImportedLayout) : Opened
         data class Config(val text: String, val parsed: ConfigBackup.Parsed) : Opened
 
@@ -639,8 +641,14 @@ object WMFileTypes {
                 // Capped on what comes *out*: a few megabytes of gzip inflate
                 // to far more, and this is the one read where the file's own
                 // size says nothing about what it costs to hold. One of our own
-                // backups gets their ceiling, since the export has none (#1078).
-                input.readCapped(if (looksLikeOwnBackup(head, name)) MAX_BACKUP_BYTES else MAX_IMPORT_BYTES)
+                // backups gets their ceiling, since the export has none (#1078),
+                // and a theme its own, since its pictures travel inside (#1825).
+                val cap = when {
+                    looksLikeOwnBackup(head, name) -> MAX_BACKUP_BYTES
+                    looksLikeOwnTheme(head, name) -> MAX_THEME_BYTES
+                    else -> MAX_IMPORT_BYTES
+                }
+                input.readCapped(cap)
             }
         }.getOrNull() ?: return Opened.Unreadable
         // UTF-16 is read as such: MSKLC saves every `.klc` that way.
@@ -670,6 +678,11 @@ object WMFileTypes {
     private fun looksLikeOwnBackup(head: ByteArray, name: String): Boolean =
         name.endsWith(ConfigBackup.FILE_EXTENSION, ignoreCase = true) ||
             head.decodeToString().contains(ConfigBackup.FORMAT)
+
+    /** A theme file by its name, or by the board colour an export writes among its first fields. */
+    private fun looksLikeOwnTheme(head: ByteArray, name: String): Boolean =
+        name.endsWith(".${ThemeCodec.FILE_EXTENSION}", ignoreCase = true) ||
+            head.decodeToString().contains("\"boardBackground\"")
 
     private fun readHead(input: java.io.InputStream): ByteArray {
         val buffer = ByteArray(FileSniff.HEAD_BYTES)
@@ -791,8 +804,12 @@ object WMFileTypes {
         if (ClinkLayouts.looksLikeClinkLayout(text)) {
             ClinkLayouts.read(text)?.let { return Opened.ForeignLayout(it) }
         }
-        if (name.endsWith(".${ThemeCodec.FILE_EXTENSION}", ignoreCase = true) || looksLikeThemeExport(text)) {
-            ThemeCodec.decode(text)?.let { return Opened.Theme(it) }
+        val export = looksLikeThemeExport(text)
+        if (export || name.endsWith(".${ThemeCodec.FILE_EXTENSION}", ignoreCase = true)) {
+            // By its name alone it also has to set something: decoding to the
+            // default look is what any other JSON object does here.
+            ThemeCodec.decode(text)?.takeIf { export || !ThemeCodec.isBlank(it) }
+                ?.let { return Opened.Theme(it, ThemeCodec.openLook(text)) }
         }
 
         // Untagged JSON from other keyboards, each told by structure the theme
@@ -2126,18 +2143,12 @@ private fun proposalFor(
                 titleArg = themeName,
                 body = context.getString(R.string.import_theme_body),
                 apply = {
-                    val id = "custom_${System.currentTimeMillis()}"
-                    // Fresh ids first — the theme's and every variant's — so
-                    // extracted image filenames key off them and stay unique
-                    // against the themes already saved.
-                    repository.upsertCustomTheme(
-                        state.theme.withFreshIds(id)
-                            .withExtractedImages(
-                                File(context.filesDir, "theme_images").apply { mkdirs() },
-                            ),
-                    )
-                    repository.setKeyboardThemeId(id)
-                    context.getString(R.string.import_done_name, themeName)
+                    val unpacked = withContext(Dispatchers.IO) {
+                        UnpackedTheme.of(context, state.theme, "custom_${System.currentTimeMillis()}")
+                    }
+                    repository.upsertCustomTheme(unpacked.theme)
+                    repository.setKeyboardThemeId(unpacked.lookId(state.openLook))
+                    themeImportedMessage(context, themeName, unpacked)
                 },
             )
         }
@@ -2648,13 +2659,17 @@ private fun proposalFor(
                 val read = withContext(Dispatchers.IO) {
                     ThemeBundles.read(context, uri, "custom_${System.currentTimeMillis()}")
                 }
-                if (read.isEmpty()) {
+                val themes = read.themes
+                if (themes.isEmpty()) {
                     context.getString(R.string.theme_import_wrong_file_error)
                 } else {
                     // One write for the whole zip, as the theme screen's import
                     // does; none of them is switched to.
-                    repository.replaceCustomThemes(emptyList(), read)
-                    context.resources.getQuantityString(R.plurals.pick_import_summary, read.size, read.size)
+                    repository.replaceCustomThemes(emptyList(), themes)
+                    buildString {
+                        append(context.resources.getQuantityString(R.plurals.pick_import_summary, themes.size, themes.size))
+                        appendLostPictures(context, read.lostPictures, R.plurals.theme_import_lost_pictures)
+                    }
                 }
             },
         )

@@ -233,6 +233,27 @@
     <string name="theme_import_wrong_file_error">That file is not a WM Keyboard theme.</string>
     <!-- Shown after a theme is imported. %1$s is the name of the theme. -->
     <string name="theme_import_done_message">The app imported <xliff:g id="theme_name" example="Midnight">%1$s</xliff:g>.</string>
+    <!-- Follows theme_import_done_message when the file holds a family of looks and only one of them is put on the keyboard. %d is how many looks. -->
+    <plurals name="theme_import_looks">
+        <item quantity="one">It has %d look.</item>
+        <item quantity="other">It has %d looks. Pick another one in Your themes.</item>
+    </plurals>
+    <!-- Follows an import message when pictures inside the theme file could not be read or saved. %d is how many. -->
+    <plurals name="theme_import_lost_pictures">
+        <item quantity="one">%d picture of the theme could not be saved, so that part looks plain. Check that the phone has free space, then import the file again.</item>
+        <item quantity="other">%d pictures of the theme could not be saved, so those parts look plain. Check that the phone has free space, then import the file again.</item>
+    </plurals>
+    <!-- Follows an export message when pictures the theme uses could not be put into the file. %d is how many. -->
+    <plurals name="theme_export_lost_pictures">
+        <item quantity="one">%d picture is not in the file, because the app could not read it. Pick that picture again in the theme, then export once more.</item>
+        <item quantity="other">%d pictures are not in the file, because the app could not read them. Pick them again in the theme, then export once more.</item>
+    </plurals>
+    <!-- Follows an export message. %d is the largest theme file the app can import, in megabytes. -->
+    <string name="theme_export_too_large">The file is larger than %d MB, the most the app can import. Use a smaller picture or a shorter GIF in the theme, then export it again.</string>
+    <!-- Shown when the picked theme file could not be opened, or is larger than the app reads. -->
+    <string name="theme_import_unreadable_error">The app could not read that file. It may be larger than 64 MB, or no longer there.</string>
+    <!-- Shown when the file is a theme from this app but is cut short or damaged. -->
+    <string name="theme_import_damaged_error">That is a WM Keyboard theme, but the file is damaged or incomplete. Export it again, then send the file itself rather than its text.</string>
     <!-- Shown after the user picks several theme files at once. %d is how many
          themes the app added. The keyboard does not switch to any of them. -->
     <plurals name="theme_import_batch_saved">

@@ -50,6 +50,14 @@ const val MAX_IMPORT_BYTES = 32L * 1024 * 1024
 const val MAX_BACKUP_BYTES = 256L * 1024 * 1024
 
 /**
+ * The most a theme file may be. Its pictures travel inside it as text, a third
+ * larger than they are on disk, so a theme with an animated background passed
+ * [MAX_IMPORT_BYTES] with a file the app had just exported (#1825). The same
+ * ceiling a theme in a zip of them has.
+ */
+const val MAX_THEME_BYTES = 64L * 1024 * 1024
+
+/**
  * At most [maxBytes] of this stream, or null when it holds more.
  *
  * Counts as it reads rather than trusting a reported length: a content
