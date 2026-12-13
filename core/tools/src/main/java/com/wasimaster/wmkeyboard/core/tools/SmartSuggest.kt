@@ -544,7 +544,11 @@ object SmartSuggest {
     private fun noteLineHit(hit: NoteLines.Hit): SmartHit {
         val shown = hit.typed.ifEmpty { hit.source }
         val short = if (shown.length > NOTE_LINE_SHOWN) shown.take(NOTE_LINE_SHOWN).trimEnd() + "…" else shown
-        val face = if (hit.line.length > NOTE_LINE_FACE) hit.line.take(NOTE_LINE_FACE) + "…" else hit.line
+        // Words found far into a line would be past the end of the strip, so
+        // the face starts at them instead.
+        val at = if (hit.typed.isEmpty()) -1 else hit.line.indexOf(hit.typed, ignoreCase = true)
+        val shownLine = if (at > NOTE_LINE_LEAD) "…" + hit.line.substring(at) else hit.line
+        val face = if (shownLine.length > NOTE_LINE_FACE) shownLine.take(NOTE_LINE_FACE) + "…" else shownLine
         return SmartHit(
             kind = Kind.NOTE_LINE,
             query = shown,
@@ -560,6 +564,9 @@ object SmartSuggest {
 
     /** How much of the typed words or the note's name a note-line chip keeps once the line needs the room. */
     private const val NOTE_LINE_SHOWN = 12
+
+    /** How far into a line the typed words may be before the chip's face starts at them. */
+    private const val NOTE_LINE_LEAD = 24
 
     /** How much of a line its chip's face is handed: more than the widest strip can show. */
     private const val NOTE_LINE_FACE = 400

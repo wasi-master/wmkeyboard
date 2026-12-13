@@ -152,6 +152,7 @@ import com.wasimaster.wmkeyboard.core.clipboard.ClipCopyRules
 import com.wasimaster.wmkeyboard.core.clipboard.ClipPlainLetters
 import com.wasimaster.wmkeyboard.core.clipboard.CopyTidy
 import com.wasimaster.wmkeyboard.core.clipboard.ClipKind
+import com.wasimaster.wmkeyboard.core.clipboard.shelfAmong
 import com.wasimaster.wmkeyboard.core.semantic.MeaningRank
 import com.wasimaster.wmkeyboard.core.xlit.IndicXlit
 import com.wasimaster.wmkeyboard.core.xlit.IndicXlitLatinDownloads
@@ -34674,7 +34675,7 @@ open class WMKeyboardService : InputMethodService() {
                 }
                 val lines = withContext(Dispatchers.Default) {
                     com.wasimaster.wmkeyboard.core.tools.NoteLines.build(
-                        NoteLineTexts.ofNotes(saved) + clips?.let { NoteLineTexts.ofClips(it.readable, key.marks) }.orEmpty(),
+                        NoteLineTexts.ofNotes(saved) + clips?.let { NoteLineTexts.ofClips(it.readable) }.orEmpty(),
                         marks = key.marks,
                         join = key.join,
                         extras = key.extras,
@@ -34959,6 +34960,7 @@ open class WMKeyboardService : InputMethodService() {
         }
         if (hit.kind == SmartSuggest.Kind.VOCAB) retireVocabNudge(hit.query)
         if (hit.kind == SmartSuggest.Kind.REPEAT) repeatChipsRetired += hit.query.lowercase(Locale.ROOT)
+        hit.noteLine?.let(::askClipboardFor)
         chipOpenRestore = null
         val ic = currentInputConnection
         if (ic != null) {
@@ -57178,11 +57180,31 @@ open class WMKeyboardService : InputMethodService() {
     private fun onScanHistoryOpen() {
         if (!isClipboardAccessible()) return
         // Scans go into the main clipboard, so a named one left open has none of them.
-        if (_uiState.value.settings.clipboard.activeClipboard.isNotEmpty()) {
-            serviceScope.launch { settingsRepository.setActiveClipboard("") }
-        }
-        com.wasimaster.wmkeyboard.ime.ui.ClipOpenOn.tag = getString(R.string.ime_clip_tag_scan)
+        openClipShelf("")
+        com.wasimaster.wmkeyboard.ime.ui.ClipOpenOn.ask(
+            com.wasimaster.wmkeyboard.ime.ui.ClipOpenOn.Place(tag = getString(R.string.ime_clip_tag_scan)),
+        )
         onPanelChange(PanelMode.CLIPBOARD, haptic = false)
+    }
+
+    /** The clipboard the panel shows is [shelf] (#1542), "" for the main one, before it opens on something in it. */
+    private fun openClipShelf(shelf: String) {
+        if (_uiState.value.settings.clipboard.activeClipboard == shelf) return
+        serviceScope.launch { settingsRepository.setActiveClipboard(shelf) }
+    }
+
+    /**
+     * Show in history on a chip with a line from a clip (#1099): the
+     * clipboard, which the chip's button opens next, opens on that clip, in
+     * the named clipboard it is in. Gone since, and it opens as it always does.
+     */
+    private fun askClipboardFor(spot: com.wasimaster.wmkeyboard.core.tools.NoteLines.Spot) {
+        if (!spot.clip || !isClipboardAccessible()) return
+        val clip = clipboardStore.items().firstOrNull { it.id == spot.id } ?: return
+        openClipShelf(clip.shelfAmong(_uiState.value.settings.clipboard.clipboards.map { it.id }))
+        com.wasimaster.wmkeyboard.ime.ui.ClipOpenOn.ask(
+            com.wasimaster.wmkeyboard.ime.ui.ClipOpenOn.Place(clip = clip.id),
+        )
     }
 
     /** Hand a scanned QR/barcode's text to another app (#987). */

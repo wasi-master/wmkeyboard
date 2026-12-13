@@ -279,13 +279,51 @@ class NoteLinesTest {
         assertNull(build(names).match("Oh", truncated = false, taken = spot))
     }
 
-    @Test fun aClipOfOneLineIsLeftOut() {
+    @Test fun wordsInsideALineFindItToo() {
+        val lines = build(
+            listOf(
+                "Dump" to "== unexpected stops ==\nsuggestible_text_like_this\nI don't think so, no",
+                "Plan" to "unexpected guests came by",
+            ),
+            extras = setOf(NoteLineExtra.ONE_WORD, NoteLineExtra.SHORT_START),
+        )
+        fun found(text: String) = lines.match(text, truncated = false)?.insert
+        // A line that starts with the words goes first, wherever it is.
+        assertEquals("unexpected guests came by", found("unexpected"))
+        assertEquals("== unexpected stops ==", found("unexpected st"))
+        assertEquals("== unexpected stops ==", found("== unexp"))
+        assertEquals("suggestible_text_like_this", found("suggestible"))
+        assertEquals("suggestible_text_like_this", found("text_like"))
+        assertEquals("suggestible_text_like_this", found("like_this"))
+        val hit = lines.match("Look:\nText_Like", truncated = false)!!
+        assertEquals("Text_Like", hit.typed)
+        assertEquals("Text_Like".length, hit.replaceSpan)
+        // Only from where a word, or a part of one, starts.
+        assertNull(found("expected stops"))
+        assertNull(found("ext_like_this"))
+        assertNull(found("t think so"))
+    }
+
+    @Test fun wordsInsideALineTakeAsMuchAsItsFirstOnes() {
+        val lines = build(listOf("Dump" to "== unexpected stops ==\nsuggestible_text_like_this"))
+        assertNull(lines.match("unexpected", truncated = false))
+        assertNull(lines.match("text_like_this", truncated = false))
+        assertEquals("== unexpected stops ==", lines.match("unexpected s", truncated = false)!!.insert)
+    }
+
+    @Test fun aWordStartsAfterAMarkButNotInsideAWord() {
+        fun starts(key: String) = key.indices.filter { NoteLines.startsPart(key, it) }
+        assertEquals(listOf(0, 5, 10), starts("text_like-this"))
+        assertEquals(listOf(0, 6, 7), starts("don't (go"))
+        // Bengali vowel signs are part of the word.
+        assertEquals(listOf(0), starts("\u0995\u09BF\u09A4\u09BE\u09AC"))
+    }
+
+    @Test fun aClipOfOneLineCounts() {
         fun clip(body: String, marks: String = "") =
             NoteLines.build(listOf(NoteLineText("Clip", body, id = 1, clip = true)), marks = marks)
-        assertTrue(clip("Only one long line here").isEmpty)
-        assertTrue(clip("Only one long line here\n\n  ").isEmpty)
-        assertTrue(clip("First part here. Second part here.").isEmpty)
-        assertFalse(build(listOf("Note" to "Only one long line here")).isEmpty)
+        assertTrue(clip("\n  \n").isEmpty)
+        assertEquals("Only one long line here", clip("Only one long line here").match("only one l", truncated = false)!!.insert)
         // Two once a mark cuts it.
         val hit = clip("First part here. Second part here.", marks = ".").match("first part", truncated = false)!!
         assertEquals("First part here", hit.insert)

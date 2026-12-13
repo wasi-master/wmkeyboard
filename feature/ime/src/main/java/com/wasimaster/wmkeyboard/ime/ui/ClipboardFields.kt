@@ -569,15 +569,34 @@ private object ClipPanelMemory {
 }
 
 /**
- * The tag the panel opens filtered to, asked for from outside it: the
- * scanner's history button opens it on the codes read before (#1820). Read
- * once by the next panel to open, so a plain open after it is unfiltered.
+ * Where the panel opens, asked for from outside it: on a tag, for the
+ * scanner's history button (#1820), or on a clip, for the Show in history
+ * button of a chip with a line from it (#1099). Read once by the next panel
+ * to open, and only by one that opens right after, so a plain open is plain.
  */
 internal object ClipOpenOn {
-    var tag: String? = null
+    class Place(val tag: String? = null, val clip: Long? = null)
 
-    fun take(): String? = tag.also { tag = null }
+    private var place: Place? = null
+    private var askedAt = 0L
+
+    fun ask(place: Place) {
+        this.place = place
+        askedAt = android.os.SystemClock.elapsedRealtime()
+    }
+
+    fun take(): Place? {
+        val asked = place?.takeIf { android.os.SystemClock.elapsedRealtime() - askedAt < ASK_LASTS_MS }
+        place = null
+        return asked
+    }
+
+    private const val ASK_LASTS_MS = 2_000L
 }
+
+/** The filters that show [clip]: none, or the folder it is filed in when pinned clips are in folders (#768). */
+private fun filtersFor(clip: ClipItem, pinnedFolders: Boolean): ClipFilters =
+    ClipFilters(tags = if (pinnedFolders && clip.pinned) clip.tags.take(1) else emptyList())
 
 /** The space under each item of the history grid; see the grid's own note. */
 private val ClipItemGap = 6.dp
@@ -929,7 +948,9 @@ internal fun rememberClipboardPanelSession(state: KeyboardUiState): ClipboardPan
     val shelfEmpty = named.isNotEmpty() && !everyShelf && clipItems.isEmpty()
     val showSearch = state.settings.clipboard.search && clipItems.isNotEmpty()
     val query = state.clipboardQuery.trim()
-    val tab = remember { mutableStateOf(ClipTab.UNPINNED) }
+    val asked = remember { ClipOpenOn.take() }
+    val askedClip = remember { asked?.clip?.let { id -> state.clipboardItems.firstOrNull { it.id == id } } }
+    val tab = remember { mutableStateOf(if (askedClip?.pinned == true) ClipTab.PINNED else ClipTab.UNPINNED) }
     val pinsInPlace = state.settings.clipboard.pinnedInPlace
     val tabbed = state.settings.clipboard.pinnedTabs && !state.clipboardSearchActive &&
         !pinsInPlace && clipItems.isNotEmpty()
@@ -951,9 +972,15 @@ internal fun rememberClipboardPanelSession(state: KeyboardUiState): ClipboardPan
         com.wasimaster.wmkeyboard.core.clipboard.clipStemMatcher(query, regexSearch, clipLanguage)
     }
     val filters = remember {
-        mutableStateOf(ClipOpenOn.take()?.let { ClipFilters(tags = listOf(it)) } ?: ClipPanelMemory.filters)
+        mutableStateOf(
+            when {
+                askedClip != null -> filtersFor(askedClip, state.settings.clipboard.pinnedFolders)
+                asked?.tag != null -> ClipFilters(tags = listOf(asked.tag))
+                else -> ClipPanelMemory.filters
+            },
+        )
     }
-    val oldest = remember { mutableStateOf(ClipPanelMemory.oldest) }
+    val oldest = remember { mutableStateOf(askedClip == null && ClipPanelMemory.oldest) }
     val tagOrder = state.settings.clipboard.tagOrder
     val clipTags = remember(clipItems, tagOrder) { clipTagsIn(clipItems, tagOrder) }
     // The search looks inside the notes too (#1104), so their tags join the
@@ -977,7 +1004,7 @@ internal fun rememberClipboardPanelSession(state: KeyboardUiState): ClipboardPan
         ClipPanelMemory.filters = filters.value.withoutTags()
         ClipPanelMemory.oldest = oldest.value
     }
-    val jumpTo = remember { mutableStateOf<Long?>(null) }
+    val jumpTo = remember { mutableStateOf(askedClip?.id) }
     val filtersOpen = remember { mutableStateOf(false) }
     val patternsOpen = remember { mutableStateOf(false) }
     val selection = remember { mutableStateOf<List<Long>?>(null) }

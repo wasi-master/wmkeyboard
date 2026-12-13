@@ -10,7 +10,7 @@ enum class NoteLineJoin { OWN_LINE, SAME_LINE, AS_IN_NOTE }
 
 /** What else the note-line chip (#1099) does, each only once the user picks it. */
 enum class NoteLineExtra {
-    /** Reads the clipboard's clips too, the ones of two lines or more. */
+    /** Reads the clipboard's clips too. */
     CLIPS,
 
     /** A button on the chip lists the lines of the note or clip, to take any of them. */
@@ -32,8 +32,8 @@ class NoteLineText(val name: String, val body: String, val id: Long, val clip: B
 
 /**
  * The lines of the user's notes, for the chip that types a quote from them
- * line by line (#1099). Type the first words of a line in a note and the chip
- * offers the whole line; take it, or type the line out, and the chip offers
+ * line by line (#1099). Type some words of a line in a note, its first ones
+ * or any further in, and the chip offers the whole line; take it, or type the line out, and the chip offers
  * the line after it, and so on down the note. Any line will do, not only the
  * note's first. The lines of clips join them when the user asks
  * ([NoteLineExtra.CLIPS]).
@@ -53,8 +53,14 @@ class NoteLineText(val name: String, val body: String, val id: Long, val clip: B
  * "wmkeyboard.pages" and "tl;dr" stay whole. The mark is left off the line it
  * ends and goes in with the next one; the last line of a note keeps its own.
  *
+ * Words from inside a line count from where a word starts, or a part of one:
+ * "unexpected" finds "== unexpected stops ==", and "text_like" finds
+ * "suggestible_text_like_this". A line that starts with them goes before one
+ * that only has them.
+ *
  * Built off the main thread whenever the notes or clips change; [match] is a
- * binary search, cheap enough for every keystroke.
+ * binary search, and after it one pass over the lines for the words inside
+ * them, cheap enough for every keystroke.
  */
 class NoteLines private constructor(
     private val sources: List<Source>,
@@ -166,7 +172,7 @@ class NoteLines private constructor(
         return start(before, cut, truncated)
     }
 
-    /** The line that the line of [before] after its last break, at [cut], is the first words of. */
+    /** The line that starts with the line of [before] after its last break, at [cut], or else one that has it further in. */
     private fun start(before: String, cut: Int, truncated: Boolean): Hit? {
         val current = before.substring(cut + 1)
         val from = cut + 1 + lineStart(current, 0, current.length)
@@ -187,8 +193,25 @@ class NoteLines private constructor(
             index++
             scanned++
         }
-        val found = best ?: return null
+        val found = best ?: inner(key) ?: return null
         return hit(found.source, found.line, typed = typed, replaceSpan = typed.length, short = !enough(key, loose = false))
+    }
+
+    /** The first line that has [key] further in than its start, from where a word or a part of one starts. */
+    private fun inner(key: String): Entry? {
+        var read = 0
+        for ((index, source) in sources.withIndex()) {
+            for ((at, line) in source.lines.withIndex()) {
+                read += line.key.length
+                if (read > MAX_INNER_CHARS) return null
+                var found = line.key.indexOf(key, startIndex = 1)
+                while (found > 0) {
+                    if (startsPart(line.key, found)) return Entry(line.key, index, at)
+                    found = line.key.indexOf(key, startIndex = found + 1)
+                }
+            }
+        }
+        return null
     }
 
     /** Line [line] of the source at [source] as a hit, which goes in after [lead]. */
@@ -361,12 +384,33 @@ class NoteLines private constructor(
         /** Lines starting with the same words looked at before the first note's is taken. */
         private const val MAX_SCAN = 256
 
+        /** Characters of the lines looked through for words further in, the first lines first. */
+        private const val MAX_INNER_CHARS = 2_000_000
+
+        /**
+         * Whether a word of [key] starts at [at], or a part of one: the first
+         * letter or digit after anything that is neither, such as the `_` in
+         * `text_like`. Not the t in "don't".
+         */
+        internal fun startsPart(key: String, at: Int): Boolean {
+            if (at <= 0 || key[at - 1] == ' ') return true
+            if (!inWord(key[at]) || inWord(key[at - 1])) return false
+            return !(key[at - 1] in "'\u2019" && at > 1 && key[at - 2].isLetter())
+        }
+
+        /** A letter or digit, or what rides on one: a vowel sign or a joiner is the middle of a word. */
+        private fun inWord(ch: Char): Boolean = ch.isLetterOrDigit() || when (ch.category) {
+            CharCategory.NON_SPACING_MARK, CharCategory.COMBINING_SPACING_MARK,
+            CharCategory.ENCLOSING_MARK, CharCategory.FORMAT,
+            -> true
+            else -> false
+        }
+
         /**
          * The lines of [texts], in the order they should win a tie. Each
          * character of [marks] but a space ends a line as a line break does,
          * [join] says where the next one goes, and [extras] what else the
-         * chip does. A clip of one line is left out: there is nothing in it
-         * to take a line at a time, and a paste types it whole.
+         * chip does.
          */
         fun build(
             texts: List<NoteLineText>,
@@ -380,7 +424,7 @@ class NoteLines private constructor(
             for (text in texts) {
                 if (entries.size >= MAX_LINES) break
                 val lines = linesOf(text.body, ends)
-                if (lines.size < (if (text.clip) 2 else 1)) continue
+                if (lines.isEmpty()) continue
                 val source = sources.size
                 sources += Source(text.name, text.id, text.clip, text.body.takeIf { text.clip }, lines)
                 lines.forEachIndexed { index, line ->

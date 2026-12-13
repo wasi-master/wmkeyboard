@@ -96,26 +96,21 @@ class NoteLineTextsTest {
             clip(4, timestamp = 7).copy(shelf = "work"),
             clip(5, timestamp = 20),
         )
-        val texts = NoteLineTexts.ofClips(clips, marks = "")
+        val texts = NoteLineTexts.ofClips(clips)
         assertEquals(listOf(4L, 3L, 2L, 5L, 1L), texts.map { it.id })
         assertTrue(texts.all { it.clip })
     }
 
     @Test
-    fun `a clip needs a line break or a mark`() {
-        val clips = listOf(clip(1, text = "one; two"), clip(2, text = "just one"))
-        fun read(marks: String) = NoteLineTexts.ofClips(clips, marks).map { it.id }
-        assertEquals(emptyList<Long>(), read(""))
-        assertEquals(listOf(1L), read(";"))
-        // A space typed between the marks is not one.
-        assertEquals(listOf(1L), read(". ;"))
-        assertEquals(emptyList<Long>(), read(" "))
+    fun `a clip of one line is read too`() {
+        val clips = listOf(clip(1, text = "just one", timestamp = 2), clip(2, timestamp = 1))
+        assertEquals(listOf(1L, 2L), NoteLineTexts.ofClips(clips).map { it.id })
     }
 
     @Test
     fun `no more than so many clips are read`() {
         val clips = (1L..NoteLineTexts.MAX_CLIPS + 5L).map { clip(it, timestamp = it) }
-        val texts = NoteLineTexts.ofClips(clips, marks = "")
+        val texts = NoteLineTexts.ofClips(clips)
         assertEquals(NoteLineTexts.MAX_CLIPS, texts.size)
         assertEquals(NoteLineTexts.MAX_CLIPS + 5L, texts.first().id)
         assertEquals(6L, texts.last().id)
@@ -131,14 +126,14 @@ class NoteLineTextsTest {
             clip(3, text = long(100), timestamp = 2),
             clip(4, timestamp = 1),
         )
-        val texts = NoteLineTexts.ofClips(clips, marks = "")
+        val texts = NoteLineTexts.ofClips(clips)
         assertEquals(listOf(1L, 3L), texts.map { it.id })
         assertEquals(most, texts.sumOf { it.body.length })
     }
 
     @Test
     fun `a clip goes by its name, or the start of its first line`() {
-        fun name(clip: ClipItem) = NoteLineTexts.ofClips(listOf(clip), marks = "").single().name
+        fun name(clip: ClipItem) = NoteLineTexts.ofClips(listOf(clip)).single().name
         assertEquals("Address", name(clip(1).copy(name = "Address")))
         assertEquals("Line one 1", name(clip(1)))
         assertEquals("First", name(clip(1, text = "\n  First\nSecond")))

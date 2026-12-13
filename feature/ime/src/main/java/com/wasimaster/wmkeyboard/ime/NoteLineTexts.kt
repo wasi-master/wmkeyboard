@@ -22,7 +22,7 @@ import com.wasimaster.wmkeyboard.core.tools.NoteLineText
 internal object NoteLineTexts {
 
     /** The most clips read for the chip. */
-    const val MAX_CLIPS = 200
+    const val MAX_CLIPS = 1_000
 
     /** The most characters read of them together. A clip that would go past it is left out whole. */
     const val MAX_CLIP_CHARS = 500_000
@@ -92,16 +92,14 @@ internal object NoteLineTexts {
     /**
      * [clips], all of them [usable], as texts: those the user chose to keep
      * first (pinned, or in a clipboard of their own) and then the newest, up
-     * to [MAX_CLIPS] of them and [MAX_CLIP_CHARS]. Only the ones that can have
-     * a second line: with a line break in them, or one of [marks].
+     * to [MAX_CLIPS] of them and [MAX_CLIP_CHARS].
      */
-    fun ofClips(clips: List<ClipItem>, marks: String): List<NoteLineText> {
-        val ends = marks.filterNot { it.isWhitespace() } + "\n"
+    fun ofClips(clips: List<ClipItem>): List<NoteLineText> {
         var room = MAX_CLIP_CHARS
         val out = ArrayList<NoteLineText>()
         for (clip in clips.sortedWith(compareByDescending<ClipItem> { kept(it) }.thenByDescending { it.timestamp })) {
             if (out.size == MAX_CLIPS) break
-            if (clip.text.length > room || clip.text.none { it in ends }) continue
+            if (clip.text.length > room) continue
             room -= clip.text.length
             out += NoteLineText(nameOf(clip), clip.text, clip.id, clip = true)
         }
