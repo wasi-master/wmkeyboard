@@ -915,6 +915,7 @@
     <!-- An example of a word an app puts on the Enter key. Drawn on the key, so keep it short. -->
     <string name="layout_editor_preview_enter_sample">Post</string>
     <string name="layout_editor_preview_field_email_caption">In an email address field the keyboard changes two keys on this layer. The comma key types @, keeping the actions on its press and hold, and the press and hold of the full stop starts with .com and the other endings. To keep a key as you made it, open the key and set Field adaptation, under More, to Exactly as laid out.</string>
+    <string name="layout_editor_preview_field_edit_caption">To change the entries themselves, press the comma or full stop here. They show only in this type of field.</string>
     <string name="layout_editor_preview_field_web_caption">In a web address field, such as the address bar of a browser, the keyboard changes keys on this layer. The comma key keeps its comma but its press and hold, and its corner hint, start with /, ahead of the ones you gave it. The full stop gets .com and the other endings, and enter shows Go. To keep a key as you made it, open the key and set Field adaptation, under More, to Exactly as laid out.</string>
     <!-- Heading of the group of settings for the layer on screen. %1$s is the layer's name. -->
     <string name="layout_editor_layer_section_title">This layer: <xliff:g id="layer" example="Letters">%1$s</xliff:g></string>
@@ -946,6 +947,7 @@
     <string name="layout_editor_popup_caption_empty">This key has no popup yet. Press Add, or type its alternates below.</string>
     <string name="layout_editor_popup_caption_added">Faded entries are not in this layout. The keyboard adds them, and you can have some of them without changing a setting: the shortcuts on A, C, V, X, Z and Y, the letters of your other languages, and the marks on the full stop. If you move one or take it out, this key keeps the entries you see here and the keyboard adds no more.</string>
     <string name="layout_editor_popup_caption_field">This is the popup in the type of field you selected above the grid, with the entries that field adds. To change it, select Ordinary text there.</string>
+    <string name="layout_editor_popup_caption_address">This is the popup in the type of field you selected above the grid. The keyboard starts you off with entries for it, such as .com, and what you change here shows in that type of field and nowhere else. Faded entries are the ones the key has in any text. If you move one or take it out, the popup keeps the entries you see here.</string>
     <string name="layout_editor_popup_caption_enter">This is the popup of Enter with the type of field and the Enter key you selected above the letters. The keyboard can add entries to it there that are not in this layout, so you cannot change the popup here. To change it, select Ordinary text and then Auto there.</string>
     <string name="layout_editor_popup_caption_fixed">The keyboard shows the popup like this. Its entries are keys of a Keyman layout, so you cannot change them here.</string>
     <!-- The popup's own buttons. "Add" turns into "Remove" while an entry is being dragged. -->
@@ -965,6 +967,8 @@
     <string name="layout_editor_entries_title">Entries one by one</string>
     <string name="layout_editor_entries_subtitle">Drag them into order, remove them, or press a character to change what it shows and types</string>
     <string name="layout_editor_entry_added">Added by the keyboard</string>
+    <!-- Beside an entry of a key's popup in an address field that the key also has in ordinary text. -->
+    <string name="layout_editor_entry_usual">In any text</string>
     <string name="layout_editor_entry_text_label">This entry types</string>
     <string name="layout_editor_entry_text_hint">One character or more. It can have spaces in it.</string>
     <string name="layout_editor_entry_label_label">This entry shows</string>
@@ -973,6 +977,9 @@
     <string name="layout_editor_add_alternate_hint">All the text becomes one entry, spaces included.</string>
     <string name="layout_editor_hold_as_laid_out_title">Only this key\'s own entries</string>
     <string name="layout_editor_hold_as_laid_out_subtitle">The keyboard adds nothing to this popup and keeps its order</string>
+    <string name="layout_editor_hold_as_laid_out_address_subtitle">The entries this key has in any text are left out in this type of field</string>
+    <string name="layout_editor_address_reset_title">Use the keyboard\'s entries</string>
+    <string name="layout_editor_address_reset_subtitle">Puts back what this key started with in this type of field</string>
     <string name="layout_editor_hold_as_laid_out_info">The keyboard usually adds entries to a popup: the press and hold shortcuts, accents, the letters of your other languages, your own hold symbols, and the marks on the full stop. Some settings also sort the entries. When this is on, the popup has only the entries you gave this key, in your order.\n\nThis turns on when you move or remove an entry that the keyboard added. Turn it off to let the keyboard add its entries again. The entries you kept stay in the key.\n\nAn email address or web address field still adds its own entries, such as .com, unless you put an ending such as .com in this popup yourself: then the popup keeps only the endings you gave it. To stop all of them, set Field adaptation to \"Exactly as laid out\". If the comma key opens emoji, the comma also stays in its popup.</string>
     <!-- Chip beside undo and redo that turns on picking several keys at once. -->
     <string name="layout_editor_multi_chip">Select several</string>

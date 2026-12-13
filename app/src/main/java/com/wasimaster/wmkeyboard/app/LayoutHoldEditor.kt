@@ -119,9 +119,12 @@ private fun popupActions(shown: Key, onAdd: () -> Unit, onChange: ((Key) -> Key)
     onAdd = onAdd,
 )
 
-/** What there is to know about a popup shown as [shown] for the key stored as [key]. */
+/**
+ * What there is to know about a popup shown as [shown] for the key stored as
+ * [key], or, with [address], for what the layout hangs on it in an address field.
+ */
 @Composable
-private fun popupCaption(key: Key, shown: Key, editable: Boolean): String {
+private fun popupCaption(key: Key, shown: Key, editable: Boolean, address: Boolean): String {
     val edits = editable && key.canEditHold()
     val how = when {
         !editable && key.action == KeyAction.Enter -> stringResource(R.string.layout_editor_popup_caption_enter)
@@ -131,7 +134,13 @@ private fun popupCaption(key: Key, shown: Key, editable: Boolean): String {
         else -> stringResource(R.string.layout_editor_popup_caption)
     }
     val added = remember(key, shown) { key.holdAdditions(shown).any { it } }
-    return if (added && edits) how + "\n\n" + stringResource(R.string.layout_editor_popup_caption_added) else how
+    val why = when {
+        !edits -> null
+        address -> stringResource(R.string.layout_editor_popup_caption_address)
+        added -> stringResource(R.string.layout_editor_popup_caption_added)
+        else -> null
+    }
+    return if (why == null) how else how + "\n\n" + why
 }
 
 /**
@@ -147,6 +156,8 @@ internal fun KeyPopupSheet(
     settings: LiveSettings,
     themeId: String?,
     editsPopup: Boolean,
+    /** The popup is the one this key has in an address field; see [PopupTarget.address]. */
+    address: PopupTarget? = null,
     addAlternateFocus: FocusRequester?,
     secondaryLayouts: List<LayoutSpec>,
     keyboardModes: List<KeyboardMode>,
@@ -158,7 +169,7 @@ internal fun KeyPopupSheet(
         CaptionText(stringResource(R.string.layout_editor_popups_none_caption))
         return
     }
-    CaptionText(popupCaption(key, shown, editsPopup))
+    CaptionText(popupCaption(key, shown, editsPopup, address != null))
     SettingsGroup(stringResource(R.string.layout_editor_key_section_hold)) {
         holdEntryRows(
             key = key,
@@ -168,6 +179,7 @@ internal fun KeyPopupSheet(
             themeId = themeId,
             popupOpen = true,
             editsPopup = editsPopup,
+            address = address,
             addAlternateFocus = addAlternateFocus,
             secondaryLayouts = secondaryLayouts,
             keyboardModes = keyboardModes,
@@ -190,6 +202,8 @@ internal fun SettingsGroupScope.holdEntryRows(
     /** The popup is open over the grid, so it is not drawn here as well. */
     popupOpen: Boolean,
     editsPopup: Boolean,
+    /** [key] is what the layout hangs on this key in an address field; see [PopupTarget.address]. */
+    address: PopupTarget? = null,
     addAlternateFocus: FocusRequester?,
     secondaryLayouts: List<LayoutSpec>,
     keyboardModes: List<KeyboardMode>,
@@ -203,10 +217,20 @@ internal fun SettingsGroupScope.holdEntryRows(
         item { CaptionText(stringResource(R.string.layout_editor_select_hold_notice)) }
     }
     if (!popupOpen && shown.opensAlternatesPopup()) item {
-        KeyPopupInPage(key, shown, settings, themeId, editsPopup, addAlternateFocus, onChange)
+        KeyPopupInPage(key, shown, settings, themeId, editsPopup, address != null, addAlternateFocus, onChange)
     }
     if (edits && shown.opensAlternatesPopup()) item {
-        HoldEntryList(key, shown, ref, startOpen = popupOpen, secondaryLayouts, keyboardModes, onChange)
+        HoldEntryList(key, shown, ref, startOpen = popupOpen, address != null, secondaryLayouts, keyboardModes, onChange)
+    }
+    address?.reset?.let { reset ->
+        item {
+            WmRow(
+                title = stringResource(R.string.layout_editor_address_reset_title),
+                icon = SettingsRowIcons[R.string.layout_editor_address_reset_title],
+                subtitle = stringResource(R.string.layout_editor_address_reset_subtitle),
+                onClick = reset,
+            )
+        }
     }
     if (key.canEditHold()) item {
         AddAlternateField(addAlternateFocus) { text -> onChange { it.withHoldText(text) } }
@@ -232,7 +256,13 @@ internal fun SettingsGroupScope.holdEntryRows(
     if (key.canEditHold()) item(level = SettingLevel.STANDARD) {
         ToggleSetting(
             R.string.layout_editor_hold_as_laid_out_title,
-            stringResource(R.string.layout_editor_hold_as_laid_out_subtitle),
+            stringResource(
+                if (address == null) {
+                    R.string.layout_editor_hold_as_laid_out_subtitle
+                } else {
+                    R.string.layout_editor_hold_as_laid_out_address_subtitle
+                },
+            ),
             key.holdAsLaidOut,
             info = stringResource(R.string.layout_editor_hold_as_laid_out_info),
         ) { on -> onChange { it.copy(holdAsLaidOut = on) } }
@@ -250,12 +280,13 @@ private fun KeyPopupInPage(
     settings: LiveSettings,
     themeId: String?,
     editsPopup: Boolean,
+    address: Boolean,
     addAlternateFocus: FocusRequester?,
     onChange: ((Key) -> Key) -> Unit,
 ) {
     ControlSetting(
         R.string.layout_editor_popup_preview_title,
-        subtitle = popupCaption(key, shown, editsPopup),
+        subtitle = popupCaption(key, shown, editsPopup, address),
     ) {
         KeyboardThemeProvider(settings.watch { it.applyLayoutTheme(themeId) }) {
             // The keyboard lays a popup out left to right in every language.
@@ -293,6 +324,7 @@ private fun HoldEntryList(
     shown: Key,
     ref: KeyRef,
     startOpen: Boolean,
+    address: Boolean,
     secondaryLayouts: List<LayoutSpec>,
     keyboardModes: List<KeyboardMode>,
     onChange: ((Key) -> Key) -> Unit,
@@ -308,7 +340,7 @@ private fun HoldEntryList(
             },
             onClick = { open = !open },
         )
-        if (open) HoldEntryListRows(key, shown, ref, secondaryLayouts, keyboardModes, onChange)
+        if (open) HoldEntryListRows(key, shown, ref, address, secondaryLayouts, keyboardModes, onChange)
     }
 }
 
@@ -318,6 +350,7 @@ private fun HoldEntryListRows(
     key: Key,
     shown: Key,
     ref: KeyRef,
+    address: Boolean,
     secondaryLayouts: List<LayoutSpec>,
     keyboardModes: List<KeyboardMode>,
     onChange: ((Key) -> Key) -> Unit,
@@ -374,7 +407,7 @@ private fun HoldEntryListRows(
                 )
                 if (isAdded) {
                     Text(
-                        stringResource(R.string.layout_editor_entry_added),
+                        stringResource(if (address) R.string.layout_editor_entry_usual else R.string.layout_editor_entry_added),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

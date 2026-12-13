@@ -10,6 +10,7 @@ import com.wasimaster.wmkeyboard.core.gesture.GlideCase
 import com.wasimaster.wmkeyboard.core.gesture.KeyCenter
 import com.wasimaster.wmkeyboard.core.emoji.EmojiEntry
 import com.wasimaster.wmkeyboard.core.emoji.EmojiVariantIndex
+import com.wasimaster.wmkeyboard.core.layout.AddressHolds
 import com.wasimaster.wmkeyboard.core.layout.CompiledSequenceRules
 import com.wasimaster.wmkeyboard.core.layout.BuiltInLayouts
 import com.wasimaster.wmkeyboard.core.layout.BuiltInPanelLayouts
@@ -463,6 +464,11 @@ data class LayoutSet(
      * with none, which is the test the keypress path makes first.
      */
     val sequenceRules: CompiledSequenceRules? = null,
+    /**
+     * What this layout hangs on its comma and full stop in an address field
+     * (`LayoutSpec.addressHolds`, #1430); null for the keyboard's own.
+     */
+    val addressHolds: AddressHolds? = null,
 ) {
     /**
      * Rows the key grid reserves.

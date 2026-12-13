@@ -716,6 +716,9 @@ import com.wasimaster.wmkeyboard.core.layout.isSwipeOnly
 import com.wasimaster.wmkeyboard.core.layout.takesFlickActions
 import com.wasimaster.wmkeyboard.core.layout.arrangedBy
 import com.wasimaster.wmkeyboard.core.layout.withBottomRowOf
+import com.wasimaster.wmkeyboard.core.layout.AddressField
+import com.wasimaster.wmkeyboard.core.layout.defaultAddressHold
+import com.wasimaster.wmkeyboard.core.layout.withAddressHold
 import com.wasimaster.wmkeyboard.core.layout.asEmojiKey
 import com.wasimaster.wmkeyboard.core.layout.asGlobeReplacement
 import com.wasimaster.wmkeyboard.core.layout.holdingCurrency
@@ -1389,17 +1392,31 @@ private fun Key.withEnterHoldFor(state: KeyboardUiState): Key {
 }
 
 /**
- * The address endings an address or email box hangs on this period key
- * ([endings]): none on a key that keeps its popup to itself and lists an
- * ending of its own (#1430). So `.com` in the popup, with **Only this key's
- * own entries** on, gives an address bar `.com` and no `www.` or `https://`.
+ * This comma key as an address field of kind [field] has it, before what the
+ * field adds to its popup (see [com.wasimaster.wmkeyboard.core.layout.withAddressHold]).
+ *
+ * Everything the slot decides about itself (width, span, label scale)
+ * survives; everything about the character it used to type is replaced, icons
+ * and flicks included. A fresh Key here reset the width, and the bottom row
+ * jumped on the way into a URL field (issue #25). The actions the user put on
+ * its hold (Clipboard, Emoji, Switch layout) are not about the character and
+ * stay; a web address field, whose key still types a comma, keeps the user's
+ * own hold characters after the address ones too.
  */
-private fun Key.addressEndings(endings: List<String>): List<String> =
-    if (holdAsLaidOut && longPress.any(::isAddressEnding)) emptyList() else endings
-
-/** `.com`, `www.`, `https://`: what the address boxes add to the period key. */
-private fun isAddressEnding(entry: String): Boolean =
-    (entry.length > 1 && entry[0] == '.' && entry[1].isLetter()) || entry == "www." || entry.endsWith("://")
+private fun Key.asAddressComma(field: AddressField): Key = copy(
+    label = if (field == AddressField.EMAIL) "@" else ",",
+    output = null,
+    shiftLabel = null,
+    shiftText = null,
+    longPress = if (field == AddressField.EMAIL) emptyList() else longPress.filterNot { it == "," },
+    icon = null,
+    iconHint = null,
+    hint = null,
+    flick = emptyMap(),
+    flickShift = emptyMap(),
+    flickActions = emptyMap(),
+    flickReturn = emptyMap(),
+)
 
 /**
  * What a screen reader says for one key, before it is worded.
@@ -28685,22 +28702,13 @@ internal fun currentLayout(state: KeyboardUiState): KeyboardLayout {
     // takes the key outright; a browser's address bar is its search box too,
     // so there the comma stays and "/" leads its popup instead.
     val lettersLayer = state.layoutMode == LayoutMode.LETTERS
-    // The character and its popup, not a finished key: the key is built by
-    // copying the slot it replaces, so a comma the layout drew wide stays wide.
-    // A fresh Key here reset the width, and the bottom row jumped on the way
-    // into a URL field (issue #25) — the same trap `commaAsEmoji` fell into.
-    val fieldKey: Pair<String, List<String>>? = when {
+    // What those popups start with is the layout's to change; see
+    // [LayoutSpec.addressHolds].
+    val addressField = when {
         !lettersLayer -> null
-        state.fieldKind == FieldKind.EMAIL -> "@" to emptyList()
-        state.fieldKind == FieldKind.URI -> "," to listOf("/", "?", "#", "&", "=")
+        state.fieldKind == FieldKind.EMAIL -> AddressField.EMAIL
+        state.fieldKind == FieldKind.URI -> AddressField.WEB
         else -> null
-    }
-    val domainAlternates = when {
-        !lettersLayer -> emptyList()
-        state.fieldKind == FieldKind.EMAIL -> listOf(".com", ".net", ".org", ".edu", ".co")
-        state.fieldKind == FieldKind.URI ->
-            listOf(".com", ".org", ".net", "www.", "https://", "/")
-        else -> emptyList()
     }
     // Bengali (and any other script that ends a sentence with something other
     // than a full stop) types its own mark from the key next to the spacebar,
@@ -28930,10 +28938,10 @@ internal fun currentLayout(state: KeyboardUiState): KeyboardLayout {
     // The smart punctuation key: the mark the model expects the sentence to
     // end with takes the period key's face on the letters page. Not in an
     // address field, whose period key is spoken for by domain endings.
-    val smartMark = state.smartPunctuation?.takeIf { lettersLayer && fieldKey == null && domainAlternates.isEmpty() }
+    val smartMark = state.smartPunctuation?.takeIf { lettersLayer && addressField == null }
     if (!commaAsEmoji && !globeAsEmoji && !stripDigits && !digitSymbols && holdSymbols.isEmpty() &&
         punctuationPicks.isEmpty() && smartMark == null &&
-        clipboardKeys.isEmpty() && fieldKey == null && domainAlternates.isEmpty() &&
+        clipboardKeys.isEmpty() && addressField == null &&
         currencyKeys.isEmpty() && !allAccents && !noAccents && !shiftedKeys && fullStop == null &&
         !newlineAlternate && !emojiAlternate && holdActions.isEmpty() && spaceHoldKeys.isEmpty() &&
         punctuationAlternates.isEmpty() && !kanaVariantKeys && nativeLetters.isEmpty() && !scriptLettersFirst &&
@@ -29030,36 +29038,17 @@ internal fun currentLayout(state: KeyboardUiState): KeyboardLayout {
             } else {
                 stopped
             }
+            // What an address field puts on this key's popup, if it is one of
+            // the two such a field changes: the layout's own entries for it, or
+            // the keyboard's.
+            val addressHold = addressField?.takeIf { role == KeyRole.Comma || role == KeyRole.Period }?.let { field ->
+                state.layouts.addressHolds?.hold(field, role) ?: rowKey.defaultAddressHold(field, requireNotNull(role))
+            }
             var mapped = when {
                 // Field adaptation outranks the emoji-key preference: an
                 // email box needs its @ more than a shortcut to emoji.
-                // Everything the slot decides about itself — width, span, label
-                // scale — survives; everything about the character it used to
-                // type is replaced, icons and flicks included. The actions the
-                // user put on its hold (Clipboard, Emoji, Switch layout) are not
-                // about the character and stay; a web address field, whose key
-                // still types a comma, keeps the user's own hold characters
-                // after the address ones too.
-                fieldKey != null && role == KeyRole.Comma -> key.copy(
-                    label = fieldKey.first,
-                    output = null,
-                    shiftLabel = null,
-                    shiftText = null,
-                    longPress = if (fieldKey.first == ",") {
-                        (fieldKey.second + key.longPress.filterNot { it == "," }).distinct()
-                    } else {
-                        fieldKey.second
-                    },
-                    icon = null,
-                    iconHint = null,
-                    hint = null,
-                    flick = emptyMap(),
-                    flickShift = emptyMap(),
-                    flickActions = emptyMap(),
-                    flickReturn = emptyMap(),
-                )
-                domainAlternates.isNotEmpty() && role == KeyRole.Period ->
-                    key.copy(longPress = rowKey.addressEndings(domainAlternates) + key.longPress)
+                addressField != null && addressHold != null ->
+                    (if (role == KeyRole.Comma) key.asAddressComma(addressField) else key).withAddressHold(addressHold)
                 commaAsEmoji && role == KeyRole.Comma -> key.asEmojiKey()
                 globeAsEmoji && key.action == KeyAction.LanguageSwitch ->
                     key.asGlobeReplacement(state.settings.layoutBehavior.globeTool)
@@ -29089,7 +29078,7 @@ internal fun currentLayout(state: KeyboardUiState): KeyboardLayout {
             // Everything below that touches the hold is undone for a popup the
             // key keeps to itself (#1612): one place, where a check in each
             // pass would be one to forget in the next.
-            val keptHold = if (rowKey.holdAsLaidOut) mapped else null
+            val keptHold = if (rowKey.holdAsLaidOut || addressHold?.holdAsLaidOut == true) mapped else null
             if (currencyOnHolds != null && mapped.action == KeyAction.Text && rowKey !in state.layouts.authoredHolds) {
                 mapped = mapped.holdingCurrency(currencyOnHolds)
             }

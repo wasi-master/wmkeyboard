@@ -618,7 +618,8 @@ fun LayoutSpec.repair(): RepairedLayout {
         }
     }
 
-    return RepairedLayout(copy(layers = layers).withRepairedSequenceRules(repairs), repairs)
+    val holds = addressHolds?.repaired { it.repairKey("addressHolds", repairs) }
+    return RepairedLayout(copy(layers = layers, addressHolds = holds).withRepairedSequenceRules(repairs), repairs)
 }
 
 /**

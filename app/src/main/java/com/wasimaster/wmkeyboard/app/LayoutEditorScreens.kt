@@ -75,6 +75,12 @@ import androidx.compose.material3.RadioButton
 import com.wasimaster.wmkeyboard.core.layout.BottomRowRule
 import com.wasimaster.wmkeyboard.core.layout.BottomRowRules
 import com.wasimaster.wmkeyboard.core.layout.KeyRole
+import com.wasimaster.wmkeyboard.core.layout.AddressField
+import com.wasimaster.wmkeyboard.core.layout.AddressHolds
+import com.wasimaster.wmkeyboard.core.layout.ArrangedGrid
+import com.wasimaster.wmkeyboard.core.layout.defaultAddressHold
+import com.wasimaster.wmkeyboard.core.layout.roleIn
+import com.wasimaster.wmkeyboard.core.layout.withAddressHold
 import com.wasimaster.wmkeyboard.core.layout.FlickArm
 import com.wasimaster.wmkeyboard.core.layout.SymbolsPage
 import com.wasimaster.wmkeyboard.core.layout.borrowsSymbolsPage
@@ -2813,10 +2819,19 @@ internal fun KeyLayoutEditorScreen(
     // the key that changes can be found and told to stay put. The chips ride
     // with the grid, above it; their caption is here.
     val fieldPreview = panelKind == null && !secondary && layer == LayoutLayer.LETTERS
-    // An address field's own entries are not the key's to rearrange, so there
-    // the popups are only shown. An enter key's are too while the preview has
-    // it do something for the field; see [previewsPopupOf].
+    // In an address field the comma and the full stop have entries for that
+    // type of field alone, kept on the layout (#1430), and those are what an
+    // edit there changes. Any other key's popup is only shown. An enter key's
+    // is too while the preview has it do something for the field; see
+    // [previewsPopupOf].
     val editsPopups = !fieldPreview || previewAs.field == EditorPreviewField.TEXT
+    val addressTarget = selection?.takeIf { fieldPreview }?.let { ref ->
+        addressPopupTarget(
+            previewAs.field, arranged, ref, boardKey(ref), specNow.addressHolds,
+            edit = { transform -> editCoalesced(transform) },
+            editOnce = { transform -> edit(transform) },
+        )
+    }
     val popupTarget: PopupTarget? = when {
         !popups -> null
         panelKind != null && sharedPanelGrid != null -> panelSelection?.let { ref ->
@@ -2828,6 +2843,7 @@ internal fun KeyLayoutEditorScreen(
             val drawn = drawnNumberRow?.takeIf { shownExtraSel.band == ExtraBand.NUMBER }?.getOrNull(shownExtraSel.col)
             PopupTarget(key, drawn ?: key) { change -> changeExtraKey(shownExtraSel, change) }
         }
+        addressTarget != null -> addressTarget
         else -> selection?.let { ref ->
             selectedKey?.let { key -> PopupTarget(key, boardKey(ref) ?: key) { change -> changeKey(ref, change) } }
         }
@@ -3134,7 +3150,7 @@ internal fun KeyLayoutEditorScreen(
                                         target = target,
                                         settings = settings,
                                         showShift = showShift && panelKind == null,
-                                        editable = editsPopups && !board.previewsPopupOf(target.key),
+                                        editable = target.address || (editsPopups && !board.previewsPopupOf(target.key)),
                                         // Each change made in the popup is an undo step of its own.
                                         onStep = { stepPushed = false },
                                         onAdd = { addAlternateFocus.ask() },
@@ -3236,6 +3252,7 @@ internal fun KeyLayoutEditorScreen(
             enter = board?.enter ?: EditorEnterFace.Plain,
             popupOnly = popups,
             editsPopup = editsPopups && !board.previewsPopupOf(selectedKey),
+            addressTarget = addressTarget,
             addAlternateFocus = addAlternateFocus,
             onChange = { change -> changeKey(ref, change) },
             onMove = { delta ->
@@ -4347,7 +4364,54 @@ internal class PendingSelect(val before: LayoutSpec, val onLanded: () -> Unit)
  * The key whose popup the Popups view shows (issue #1612): as it is stored,
  * [shown] as the keyboard draws it, and [change], which edits the stored one.
  */
-internal class PopupTarget(val key: Key, val shown: Key, val change: ((Key) -> Key) -> Unit)
+internal class PopupTarget(
+    val key: Key,
+    val shown: Key,
+    /**
+     * [key] is what the layout hangs on the key in an address field (#1430)
+     * and not the key itself, whose usual entries are then the added ones.
+     */
+    val address: Boolean = false,
+    /** Gives the popup back to the keyboard, where this layout has changed it. */
+    val reset: (() -> Unit)? = null,
+    val change: ((Key) -> Key) -> Unit,
+)
+
+/**
+ * What the key drawn at [ref] holds in the address field [field] previews, to
+ * be edited through [edit], or null for a key such a field leaves alone.
+ * [editOnce] makes a change that is an undo step of its own.
+ */
+private fun addressPopupTarget(
+    field: EditorPreviewField,
+    arranged: ArrangedGrid,
+    ref: KeyRef,
+    shown: Key?,
+    holds: AddressHolds?,
+    edit: ((LayoutSpec) -> LayoutSpec) -> Unit,
+    editOnce: ((LayoutSpec) -> LayoutSpec) -> Unit,
+): PopupTarget? {
+    val address = when (field) {
+        EditorPreviewField.TEXT -> return null
+        EditorPreviewField.EMAIL -> AddressField.EMAIL
+        EditorPreviewField.WEB_ADDRESS -> AddressField.WEB
+    }
+    val drawn = arranged.layout.rows.getOrNull(ref.row)?.getOrNull(ref.col) ?: return null
+    // A comma key that opens emoji is the comma key again in an address field,
+    // and only the key as laid out still says so.
+    val stored = arranged.sourceColumn(ref.row, ref.col)?.let { arranged.source.rows.getOrNull(ref.row)?.getOrNull(it) }
+    val key = stored ?: drawn
+    val role = key.roleIn(ref.row, arranged.layout.rows.lastIndex)
+        ?.takeIf { it == KeyRole.Comma || it == KeyRole.Period } ?: return null
+    val default = key.defaultAddressHold(address, role)
+    val written = holds?.hold(address, role)
+    return PopupTarget(
+        key = written ?: default,
+        shown = shown ?: drawn,
+        address = true,
+        reset = if (written == null) null else ({ editOnce { spec -> spec.withAddressHold(address, role, default) { default } } }),
+    ) { change -> edit { spec -> spec.withAddressHold(address, role, default, change) } }
+}
 
 /** How long a [PendingSelect] waits for an edit that may never change anything. */
 private const val PendingSelectTimeoutMs = 1000L
@@ -6895,6 +6959,11 @@ internal fun KeyEditSheet(
      * adds entries of its own, and not an enter key's that has any.
      */
     editsPopup: Boolean = true,
+    /**
+     * In an address field, what the layout hangs on this key there: the popup
+     * to show and edit in place of the key's own.
+     */
+    addressTarget: PopupTarget? = null,
     /** Takes the focus to the field a new alternate is typed in. */
     addAlternateFocus: FocusRequester? = null,
 ) {
@@ -6921,18 +6990,19 @@ internal fun KeyEditSheet(
 
     if (popupOnly) {
         KeyPopupSheet(
-            key = key,
+            key = addressTarget?.key ?: key,
             ref = ref,
-            shown = boardKey ?: key,
+            shown = addressTarget?.shown ?: boardKey ?: key,
             title = title,
             settings = settings,
             themeId = themeId,
-            editsPopup = editsPopup,
+            editsPopup = addressTarget != null || editsPopup,
+            address = addressTarget,
             addAlternateFocus = addAlternateFocus,
             secondaryLayouts = secondaryLayouts,
             keyboardModes = keyboardModes,
             onDismiss = onDismiss,
-            onChange = onChange,
+            onChange = addressTarget?.change ?: onChange,
         )
         return
     }
@@ -7182,13 +7252,14 @@ internal fun KeyEditSheet(
         // popup would never open — see [Key.canHoldAlternates].
         if (key.canHoldAlternates()) {
             holdEntryRows(
-                key = key,
+                key = addressTarget?.key ?: key,
                 ref = ref,
-                shown = shown,
+                shown = addressTarget?.shown ?: shown,
                 settings = settings,
                 themeId = themeId,
                 popupOpen = false,
-                editsPopup = editsPopup,
+                editsPopup = addressTarget != null || editsPopup,
+                address = addressTarget,
                 addAlternateFocus = addAlternateFocus,
                 secondaryLayouts = secondaryLayouts,
                 keyboardModes = keyboardModes,

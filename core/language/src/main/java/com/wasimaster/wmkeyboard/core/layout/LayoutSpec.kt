@@ -509,6 +509,15 @@ data class LayoutSpec(
      * [tabletExpand] gives.
      */
     val shiftCornerHintMode: ShiftHintMode? = null,
+    /**
+     * What the comma and full stop hold in email and web address fields, in
+     * place of the keyboard's own `.com`, `/` and the rest (#1430). Null, every
+     * layout nobody changed them on, keeps the keyboard's own.
+     *
+     * Additive and defaulted, so no format-version bump, for the reason
+     * [tabletExpand] gives.
+     */
+    val addressHolds: AddressHolds? = null,
     /** Format revision, bumped by [LayoutCodec] migrations. */
     val version: Int = CurrentLayoutSpecVersion,
 ) {

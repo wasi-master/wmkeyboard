@@ -2676,6 +2676,7 @@ internal object SettingsRowIcons {
         put(R.string.layout_editor_popup_preview_title) { Icons.Outlined.Preview }
         put(R.string.layout_editor_entries_title) { Icons.Outlined.FormatListNumbered }
         put(R.string.layout_editor_hold_as_laid_out_title) { Icons.Outlined.Lock }
+        put(R.string.layout_editor_address_reset_title) { Icons.Outlined.RestartAlt }
         put(R.string.layout_bottom_row_keys_title) { Icons.Outlined.SpaceBar }
         // The Symbols layer page's row on Layout & size (#1432).
         put(R.string.layout_symbols_title) { Icons.Outlined.Tag }

@@ -4267,6 +4267,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
   - Email and URL bottom-row key swaps — Letters layer only, so a Dvorak layout's real . and , keys elsewhere stay untouched
     - Email: comma becomes @, period long-press gains .com .net .org .edu .co
     - URL: comma stays (address bar is a search box too), / ? # & = on its hold; period long-press gains .com .org .net www. https:// /
+    - Entries a layout can change — in the layout editor with Show as in on Email address or Web address; kept per field type as `addressHolds`, so they never show in ordinary text (`AddressHolds.kt`)
     - Field adaptation outranks the comma-as-emoji preference
   - secureField as a separate flag from FieldKind `uncommon` — A masked box reports TEXT; a PIN box is NUMBER and secure at once
     - Covers text, visible-password, web-password and numeric-PIN variations

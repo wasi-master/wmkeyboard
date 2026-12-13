@@ -1,5 +1,6 @@
 package com.wasimaster.wmkeyboard.ime.ui
 
+import com.wasimaster.wmkeyboard.core.layout.AddressHolds
 import com.wasimaster.wmkeyboard.core.layout.AlternateEntry
 import com.wasimaster.wmkeyboard.core.layout.BuiltInLayouts
 import com.wasimaster.wmkeyboard.core.layout.Key
@@ -40,6 +41,7 @@ class HoldAsLaidOutTest {
                 letters = spec.compile(LayoutLayer.LETTERS),
                 symbols = spec.compile(LayoutLayer.SYMBOLS),
                 symbolsShifted = spec.compile(LayoutLayer.SYMBOLS_SHIFTED),
+                addressHolds = spec.addressHolds,
             ),
             fieldKind = field,
         )
@@ -67,6 +69,36 @@ class HoldAsLaidOutTest {
         assertTrue(held.contains(".com"))
         assertEquals("…", held.last())
         assertEquals(listOf("…"), drawn(state(spec(stop))).longPress)
+    }
+
+    @Test
+    fun `a layout's own endings show in their field and nowhere else`() {
+        val stop = Key(".", role = KeyRole.Period, longPress = listOf("…"))
+        val edited = spec(stop).copy(addressHolds = AddressHolds(webPeriod = Key(".", longPress = listOf(".io", "//"))))
+        assertEquals(listOf(".io", "//", "…"), drawn(state(edited, FieldKind.URI)).longPress.take(3))
+        assertEquals(".com", drawn(state(edited, FieldKind.EMAIL)).longPress.first())
+        assertFalse(".io" in drawn(state(edited)).longPress)
+    }
+
+    @Test
+    fun `endings that keep the popup to themselves are all of it, in that field`() {
+        val stop = Key(".", role = KeyRole.Period, longPress = listOf("…"))
+        val own = Key(".", longPress = listOf(".io"), holdAsLaidOut = true)
+        val edited = spec(stop).copy(addressHolds = AddressHolds(webPeriod = own))
+        val held = drawn(state(edited, FieldKind.URI))
+        assertEquals(listOf(AlternateEntry.Character(".io")), held.alternateEntries())
+        assertTrue("…" in drawn(state(edited)).longPress)
+    }
+
+    @Test
+    fun `the at sign of an email field takes the entries written for it`() {
+        val comma = Key(",", role = KeyRole.Comma, width = 1.5f, longPress = listOf("!"))
+        val edited = spec(comma).copy(addressHolds = AddressHolds(emailComma = Key("@", longPress = listOf("_", "-"))))
+        val key = drawn(state(edited, FieldKind.EMAIL))
+        assertEquals("@", key.label)
+        assertEquals(1.5f, key.width)
+        assertEquals(listOf("_", "-"), key.longPress)
+        assertEquals(emptyList<String>(), drawn(state(spec(comma), FieldKind.EMAIL)).longPress)
     }
 
     @Test

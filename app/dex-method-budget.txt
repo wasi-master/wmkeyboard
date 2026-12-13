@@ -17,7 +17,7 @@
 # ART never compiles the method, unless it is a class initialiser.
 
 # ---- Run once, at class initialisation or on load ----
-com.wasimaster.wmkeyboard.core.layout.BuiltInLayoutsKt.<clinit>  34700  1344  # class init: the built-in layouts table, once per process
+com.wasimaster.wmkeyboard.core.layout.BuiltInLayoutsKt.<clinit>  34800  1408  # class init: the built-in layouts table, once per process
 com.wasimaster.wmkeyboard.app.SettingsRowIcons.<clinit>  33200  256  # class init: icon builders (lambdas), settings app only
 com.wasimaster.wmkeyboard.core.script.LanguageRegistry.<clinit>  17200  768  # class init: language table, once per process
 com.wasimaster.wmkeyboard.core.settings.SettingsRepository.<clinit>  14400  320  # class init: the DataStore keys, once per process

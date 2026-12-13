@@ -92,6 +92,21 @@ object LayoutJsonDocs {
         "LayoutSpec.ruleSets" to
             "Shared rule sets that ship with the app, by id, such as \"thai\" or \"arabic_hamza\". They run after this " +
             "layout's own rules.",
+        "LayoutSpec.addressHolds" to
+            "What the comma and full stop hold in email and web address fields, in place of the keyboard's own .com, / and the " +
+            "rest. Leave it out, or leave out one of its keys, for the keyboard's own.",
+        "AddressHolds.emailComma" to
+            "The press and hold of the @ key in an email address field, as a key. Only its popup is read: longPress, " +
+            "actionAlternates, alternateColumns and holdAsLaidOut.",
+        "AddressHolds.emailPeriod" to
+            "The press and hold of the full stop in an email address field, as a key such as {\"label\": \".\", \"longPress\": " +
+            "[\".com\", \".org\"]}. Only its popup is read. The key's usual entries follow, unless holdAsLaidOut is true.",
+        "AddressHolds.webComma" to
+            "The press and hold of the comma in a web address field, as a key. Only its popup is read. The key's usual " +
+            "entries follow, unless holdAsLaidOut is true.",
+        "AddressHolds.webPeriod" to
+            "The press and hold of the full stop in a web address field, as a key. Only its popup is read. The key's usual " +
+            "entries follow, unless holdAsLaidOut is true.",
         "SequenceRule.pattern" to
             "What the text before the cursor has to end in, the key just typed included. Characters as they are, {group} for " +
             "any one item of a character group, {{ and }} for a brace.",

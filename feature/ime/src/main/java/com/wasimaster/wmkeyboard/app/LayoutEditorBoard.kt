@@ -160,6 +160,7 @@ fun editorBoardView(
         fn = grid.takeIf { layer == LayoutLayer.FN },
         secondaries = if (spec.secondary) mapOf(spec.id to grid) else emptyMap(),
         authoredHolds = authored,
+        addressHolds = spec.addressHolds,
     )
     val state = KeyboardUiState(
         settings = settings,

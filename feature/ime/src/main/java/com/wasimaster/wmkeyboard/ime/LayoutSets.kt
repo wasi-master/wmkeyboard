@@ -139,6 +139,7 @@ fun compileLayoutSet(
         strip = safe.strip,
         authoredHolds = authored,
         sequenceRules = safe.compiledSequenceRules(),
+        addressHolds = safe.addressHolds,
     )
     return if (lettersRowsOnSymbols) set.withLettersRowsOnSymbols() else set
 }
