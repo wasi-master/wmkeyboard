@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
     The keyboard as Android's spell checker (#511). One subtype per language
-    that has a downloadable word list, so the system offers each of them;
-    a language without its list on the phone answers "no opinion" per word.
+    that has a downloadable word list or a GiellaLT speller, so the system
+    offers each of them; a language with neither on the phone answers "no
+    opinion" per word.
 -->
 <spell-checker xmlns:android="http://schemas.android.com/apk/res/android"
     android:label="@string/spell_checker_name">
@@ -52,6 +53,7 @@
     <subtype android:label="@string/subtype_plain_label" android:languageTag="bho" android:subtypeLocale="bho" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="bi" android:subtypeLocale="bi" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="bjn" android:subtypeLocale="bjn" />
+    <subtype android:label="@string/subtype_plain_label" android:languageTag="bla-Latn" android:subtypeLocale="bla_Latn" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="blk" android:subtypeLocale="blk" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="blo" android:subtypeLocale="blo" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="bm" android:subtypeLocale="bm" />
@@ -72,12 +74,15 @@
     <subtype android:label="@string/subtype_plain_label" android:languageTag="ceb" android:subtypeLocale="ceb" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="ch" android:subtypeLocale="ch" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="chm" android:subtypeLocale="chm" />
+    <subtype android:label="@string/subtype_plain_label" android:languageTag="cho" android:subtypeLocale="cho" />
+    <subtype android:label="@string/subtype_plain_label" android:languageTag="chp" android:subtypeLocale="chp" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="chr" android:subtypeLocale="chr" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="chy" android:subtypeLocale="chy" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="ckb" android:subtypeLocale="ckb" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="ckt" android:subtypeLocale="ckt" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="co" android:subtypeLocale="co" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="crh" android:subtypeLocale="crh" />
+    <subtype android:label="@string/subtype_plain_label" android:languageTag="crk" android:subtypeLocale="crk" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="cs" android:subtypeLocale="cs" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="csb" android:subtypeLocale="csb" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="cu" android:subtypeLocale="cu" />
@@ -88,6 +93,7 @@
     <subtype android:label="@string/subtype_plain_label" android:languageTag="dar" android:subtypeLocale="dar" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="de" android:subtypeLocale="de" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="dga" android:subtypeLocale="dga" />
+    <subtype android:label="@string/subtype_plain_label" android:languageTag="dgr" android:subtypeLocale="dgr" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="din" android:subtypeLocale="din" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="diq" android:subtypeLocale="diq" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="doi" android:subtypeLocale="doi" />
@@ -106,6 +112,7 @@
     <subtype android:label="@string/subtype_plain_label" android:languageTag="es" android:subtypeLocale="es" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="et" android:subtypeLocale="et" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="eu" android:subtypeLocale="eu" />
+    <subtype android:label="@string/subtype_plain_label" android:languageTag="evn" android:subtypeLocale="evn" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="ext" android:subtypeLocale="ext" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="fa" android:subtypeLocale="fa" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="fat" android:subtypeLocale="fat" />
@@ -116,6 +123,7 @@
     <subtype android:label="@string/subtype_plain_label" android:languageTag="fo" android:subtypeLocale="fo" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="fon" android:subtypeLocale="fon" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="fr" android:subtypeLocale="fr" />
+    <subtype android:label="@string/subtype_plain_label" android:languageTag="fro" android:subtypeLocale="fro" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="frp" android:subtypeLocale="frp" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="frr" android:subtypeLocale="frr" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="fur" android:subtypeLocale="fur" />
@@ -142,9 +150,11 @@
     <subtype android:label="@string/subtype_plain_label" android:languageTag="ha" android:subtypeLocale="ha" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="haw" android:subtypeLocale="haw" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="hbo" android:subtypeLocale="hbo" />
+    <subtype android:label="@string/subtype_plain_label" android:languageTag="hdn" android:subtypeLocale="hdn" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="he" android:subtypeLocale="he" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="hi" android:subtypeLocale="hi" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="hif" android:subtypeLocale="hif" />
+    <subtype android:label="@string/subtype_plain_label" android:languageTag="hil" android:subtypeLocale="hil" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="hr" android:subtypeLocale="hr" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="hrx" android:subtypeLocale="hrx" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="hsb" android:subtypeLocale="hsb" />
@@ -165,6 +175,7 @@
     <subtype android:label="@string/subtype_plain_label" android:languageTag="is" android:subtypeLocale="is" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="it" android:subtypeLocale="it" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="iu" android:subtypeLocale="iu" />
+    <subtype android:label="@string/subtype_plain_label" android:languageTag="izh" android:subtypeLocale="izh" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="ja" android:subtypeLocale="ja" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="jam" android:subtypeLocale="jam" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="jbo" android:subtypeLocale="jbo" />
@@ -183,6 +194,7 @@
     <subtype android:label="@string/subtype_plain_label" android:languageTag="kg" android:subtypeLocale="kg" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="kge" android:subtypeLocale="kge" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="kha" android:subtypeLocale="kha" />
+    <subtype android:label="@string/subtype_plain_label" android:languageTag="khk-Cyrl" android:subtypeLocale="khk_Cyrl" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="ki" android:subtypeLocale="ki" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="kjh" android:subtypeLocale="kjh" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="kk" android:subtypeLocale="kk" />
@@ -195,6 +207,7 @@
     <subtype android:label="@string/subtype_plain_label" android:languageTag="koi" android:subtypeLocale="koi" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="kok" android:subtypeLocale="kok" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="krc" android:subtypeLocale="krc" />
+    <subtype android:label="@string/subtype_plain_label" android:languageTag="krl" android:subtypeLocale="krl" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="ksh" android:subtypeLocale="ksh" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="ku" android:subtypeLocale="ku" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="kus" android:subtypeLocale="kus" />
@@ -211,12 +224,14 @@
     <subtype android:label="@string/subtype_plain_label" android:languageTag="lg" android:subtypeLocale="lg" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="li" android:subtypeLocale="li" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="lij" android:subtypeLocale="lij" />
+    <subtype android:label="@string/subtype_plain_label" android:languageTag="liv" android:subtypeLocale="liv" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="lld" android:subtypeLocale="lld" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="lmo" android:subtypeLocale="lmo" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="ln" android:subtypeLocale="ln" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="lo" android:subtypeLocale="lo" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="lt" android:subtypeLocale="lt" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="ltg" android:subtypeLocale="ltg" />
+    <subtype android:label="@string/subtype_plain_label" android:languageTag="lut-Latn" android:subtypeLocale="lut_Latn" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="lv" android:subtypeLocale="lv" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="mad" android:subtypeLocale="mad" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="mai" android:subtypeLocale="mai" />
@@ -228,7 +243,9 @@
     <subtype android:label="@string/subtype_plain_label" android:languageTag="ml" android:subtypeLocale="ml" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="mn" android:subtypeLocale="mn" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="mni" android:subtypeLocale="mni" />
+    <subtype android:label="@string/subtype_plain_label" android:languageTag="mns" android:subtypeLocale="mns" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="mnw" android:subtypeLocale="mnw" />
+    <subtype android:label="@string/subtype_plain_label" android:languageTag="moh-Latn" android:subtypeLocale="moh_Latn" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="mos" android:subtypeLocale="mos" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="mr" android:subtypeLocale="mr" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="mrj" android:subtypeLocale="mrj" />
@@ -249,9 +266,11 @@
     <subtype android:label="@string/subtype_plain_label" android:languageTag="new" android:subtypeLocale="new" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="ngu" android:subtypeLocale="ngu" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="nia" android:subtypeLocale="nia" />
+    <subtype android:label="@string/subtype_plain_label" android:languageTag="nio" android:subtypeLocale="nio" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="nl" android:subtypeLocale="nl" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="nn" android:subtypeLocale="nn" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="nnb" android:subtypeLocale="nnb" />
+    <subtype android:label="@string/subtype_plain_label" android:languageTag="non" android:subtypeLocale="non" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="nop" android:subtypeLocale="nop" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="nov" android:subtypeLocale="nov" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="nqo" android:subtypeLocale="nqo" />
@@ -263,6 +282,8 @@
     <subtype android:label="@string/subtype_plain_label" android:languageTag="nv" android:subtypeLocale="nv" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="ny" android:subtypeLocale="ny" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="oc" android:subtypeLocale="oc" />
+    <subtype android:label="@string/subtype_plain_label" android:languageTag="oj" android:subtypeLocale="oj" />
+    <subtype android:label="@string/subtype_plain_label" android:languageTag="olo" android:subtypeLocale="olo" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="om" android:subtypeLocale="om" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="or" android:subtypeLocale="or" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="orv" android:subtypeLocale="orv" />
@@ -317,17 +338,25 @@
     <subtype android:label="@string/subtype_plain_label" android:languageTag="shi" android:subtypeLocale="shi" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="shn" android:subtypeLocale="shn" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="si" android:subtypeLocale="si" />
+    <subtype android:label="@string/subtype_plain_label" android:languageTag="sje" android:subtypeLocale="sje" />
+    <subtype android:label="@string/subtype_plain_label" android:languageTag="sju" android:subtypeLocale="sju" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="sk" android:subtypeLocale="sk" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="skr" android:subtypeLocale="skr" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="sl" android:subtypeLocale="sl" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="sm" android:subtypeLocale="sm" />
+    <subtype android:label="@string/subtype_plain_label" android:languageTag="sma" android:subtypeLocale="sma" />
+    <subtype android:label="@string/subtype_plain_label" android:languageTag="smj" android:subtypeLocale="smj" />
+    <subtype android:label="@string/subtype_plain_label" android:languageTag="smn" android:subtypeLocale="smn" />
+    <subtype android:label="@string/subtype_plain_label" android:languageTag="sms" android:subtypeLocale="sms" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="sn" android:subtypeLocale="sn" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="so" android:subtypeLocale="so" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="sq" android:subtypeLocale="sq" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="sr" android:subtypeLocale="sr" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="srn" android:subtypeLocale="srn" />
+    <subtype android:label="@string/subtype_plain_label" android:languageTag="srs-Latn" android:subtypeLocale="srs_Latn" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="ss" android:subtypeLocale="ss" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="st" android:subtypeLocale="st" />
+    <subtype android:label="@string/subtype_plain_label" android:languageTag="sto-Latn" android:subtypeLocale="sto_Latn" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="stq" android:subtypeLocale="stq" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="su" android:subtypeLocale="su" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="sv" android:subtypeLocale="sv" />
@@ -339,6 +368,7 @@
     <subtype android:label="@string/subtype_plain_label" android:languageTag="szl" android:subtypeLocale="szl" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="szy" android:subtypeLocale="szy" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="ta" android:subtypeLocale="ta" />
+    <subtype android:label="@string/subtype_plain_label" android:languageTag="tau-Latn" android:subtypeLocale="tau_Latn" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="tay" android:subtypeLocale="tay" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="tcy" android:subtypeLocale="tcy" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="tdd" android:subtypeLocale="tdd" />
@@ -351,6 +381,7 @@
     <subtype android:label="@string/subtype_plain_label" android:languageTag="ti" android:subtypeLocale="ti" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="tig" android:subtypeLocale="tig" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="tk" android:subtypeLocale="tk" />
+    <subtype android:label="@string/subtype_plain_label" android:languageTag="tkl" android:subtypeLocale="tkl" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="tl" android:subtypeLocale="tl" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="tlh" android:subtypeLocale="tlh" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="tly" android:subtypeLocale="tly" />
@@ -378,6 +409,7 @@
     <subtype android:label="@string/subtype_plain_label" android:languageTag="vi" android:subtypeLocale="vi" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="vls" android:subtypeLocale="vls" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="vo" android:subtypeLocale="vo" />
+    <subtype android:label="@string/subtype_plain_label" android:languageTag="vot" android:subtypeLocale="vot" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="vro" android:subtypeLocale="vro" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="wa" android:subtypeLocale="wa" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="war" android:subtypeLocale="war" />
@@ -387,6 +419,7 @@
     <subtype android:label="@string/subtype_plain_label" android:languageTag="xmf" android:subtypeLocale="xmf" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="yi" android:subtypeLocale="yi" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="yo" android:subtypeLocale="yo" />
+    <subtype android:label="@string/subtype_plain_label" android:languageTag="yrk" android:subtypeLocale="yrk" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="za" android:subtypeLocale="za" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="zea" android:subtypeLocale="zea" />
     <subtype android:label="@string/subtype_plain_label" android:languageTag="zgh" android:subtypeLocale="zgh" />

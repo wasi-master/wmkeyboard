@@ -49,6 +49,18 @@ class HunspellChecker(
         if (!askable(word)) return false
         accepted.get(word)?.let { return it }
         if (!lock.tryLock(SPELL_WAIT_MS, TimeUnit.MILLISECONDS)) return false
+        return spellAndUnlock(word)
+    }
+
+    override fun acceptsWaiting(word: String): Boolean {
+        if (!askable(word)) return false
+        accepted.get(word)?.let { return it }
+        lock.lock()
+        return spellAndUnlock(word)
+    }
+
+    /** The answer for [word], remembered. The caller holds [lock], which this lets go of. */
+    private fun spellAndUnlock(word: String): Boolean {
         val result = try {
             !closed && dictionaries.any { d -> encode(d, word)?.let { backend.spell(d.handle, it) } == true }
         } finally {
@@ -198,15 +210,21 @@ object HunspellRuntime {
     /** Whether this build has the library at all, fetched or not. */
     val shipped: Boolean get() = HunspellNative.shipped
 
+    private val shared = SharedCheckers<HunspellChecker>()
+
     /**
      * A checker over [files], or null when there are none, the library is
      * missing, or none of them opened. Reads both files whole: call it off the
-     * main thread.
+     * main thread. Whoever else has these files open gets the same checker
+     * ([SharedCheckers]), so give it back with [release] and never close it.
      */
     fun open(files: List<CustomDictionaries.HunspellFiles>): HunspellChecker? {
         if (files.isEmpty() || !moduleReady || !available) return null
-        return HunspellChecker.open(HunspellNative, files)
+        return shared.acquire(signatureOf(files)) { HunspellChecker.open(HunspellNative, files) }
     }
+
+    /** Gives a checker from [open] back; the last one to do so frees it. */
+    fun release(checker: HunspellChecker) = shared.release(checker)
 
     /** What [open] would read, so a caller can tell whether a checker it holds is still current. */
     fun signatureOf(files: List<CustomDictionaries.HunspellFiles>): String =

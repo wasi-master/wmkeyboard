@@ -2767,6 +2767,21 @@ private fun SearchStrings.toolPageRowsB(): List<SettingsSearchEntry> = listOfNot
         R.string.tooldetail_grammar_no_suggestions_title,
         R.string.tooldetail_grammar_no_suggestions_subtitle,
     ),
+    toolEntry(
+        ToolbarTool.GRAMMAR,
+        R.string.tooldetail_spell_all_languages_title,
+        R.string.tooldetail_spell_all_languages_subtitle,
+    ),
+    toolEntry(
+        ToolbarTool.GRAMMAR,
+        R.string.tooldetail_spell_engines_first_title,
+        R.string.tooldetail_spell_engines_first_subtitle,
+    ),
+    toolEntry(
+        ToolbarTool.GRAMMAR,
+        R.string.tooldetail_spell_min_length_title,
+        R.string.tooldetail_spell_min_length_subtitle,
+    ),
     toolEntry(ToolbarTool.WIKIPEDIA, R.string.tooldetail_wiki_source_title, R.string.tooldetail_wiki_source_subtitle),
     toolEntry(ToolbarTool.WIKIPEDIA, R.string.tooldetail_wiki_files_add_title, R.string.tooldetail_wiki_files_add_subtitle),
     toolEntry(ToolbarTool.WIKIPEDIA, R.string.tooldetail_wiki_language_label, R.string.tooldetail_wiki_language_hint),

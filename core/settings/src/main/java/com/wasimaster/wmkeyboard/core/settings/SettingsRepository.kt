@@ -3834,6 +3834,28 @@ data class AutoTextSettings(
 }
 
 /**
+ * WM Keyboard as Android's spell checker, the red underline in other apps:
+ * which languages it asks and what it goes by. It works whatever keyboard is
+ * in use. The first switch of its group, `spellCheckerNoSuggestions`, was a
+ * flat setting before there were more of them.
+ */
+data class SpellCheckerSettings(
+    /**
+     * Check each word in every language of the keyboard rather than the one
+     * the field is in: a word any of them knows is not marked (#1833).
+     */
+    val allLanguages: Boolean = false,
+    /**
+     * Where a language has a Hunspell, GiellaLT or Voikko speller, let it
+     * decide alone: a word only the word list knows is marked. Counted lists
+     * hold misspellings, a speller's rules do not.
+     */
+    val enginesFirst: Boolean = false,
+    /** The fewest letters a word is checked with; 1 checks every word. */
+    val minWordLength: Int = 1,
+)
+
+/**
  * Where the suggestion strip's contents come from, and which fields it is
  * allowed to appear in. How the strip *looks*, and what the primary slot does,
  * is [SuggestionStripSettings].
@@ -5211,6 +5233,8 @@ data class KeyboardSettings(
      * framework honours the "mark but don't show suggestions UI" flag.
      */
     val spellCheckerNoSuggestions: Boolean = false,
+    /** What the system spell checker checks, and by what (see [SpellCheckerSettings]). */
+    val spellChecker: SpellCheckerSettings = SpellCheckerSettings(),
     /**
      * User-supplied API key for the translate tool, overriding any key baked
      * into the build. Blank means "use the built-in key" (which may itself be
@@ -15712,6 +15736,15 @@ class SettingsRepository(private val context: Context) {
         private val GRAMMAR_HIDDEN_KINDS = stringSetPreferencesKey("grammar_hidden_kinds")
         private val SPELL_CHECKER_NO_SUGGESTIONS =
             booleanPreferencesKey("spell_checker_no_suggestions")
+        private val SPELL_CHECKER_ALL_LANGUAGES =
+            booleanPreferencesKey("spell_checker_all_languages")
+        private val SPELL_CHECKER_ENGINES_FIRST =
+            booleanPreferencesKey("spell_checker_engines_first")
+        private val SPELL_CHECKER_MIN_WORD_LENGTH =
+            intPreferencesKey("spell_checker_min_word_length")
+
+        /** What the system spell checker's shortest word can be set to. */
+        val SPELL_CHECKER_MIN_LENGTHS = 1..8
         private val TRANSLATE_API_KEY = stringPreferencesKey("translate_api_key")
         private val KLIPY_API_KEY = stringPreferencesKey("klipy_api_key")
         private val BRAVE_API_KEY = stringPreferencesKey("brave_api_key")
@@ -16670,6 +16703,7 @@ class SettingsRepository(private val context: Context) {
             grammarHiddenKinds = readGrammarHiddenKinds(p, defaults),
             spellCheckerNoSuggestions = p[SPELL_CHECKER_NO_SUGGESTIONS]
                 ?: defaults.spellCheckerNoSuggestions,
+            spellChecker = readSpellChecker(p, defaults),
             translateApiKey = p[TRANSLATE_API_KEY] ?: defaults.translateApiKey,
             webSearch = readWebSearch(p, defaults),
             symbolRecents = p[SYMBOL_RECENTS]?.split('\t')?.filter { it.isNotEmpty() }
@@ -18876,6 +18910,14 @@ class SettingsRepository(private val context: Context) {
             cryptoTickers = p[CRYPTO_TICKERS] ?: defaults.rateSources.cryptoTickers,
             cryptoDecimals = p[CRYPTO_DECIMALS] ?: defaults.rateSources.cryptoDecimals,
             autoFetch = p[CURRENCY_AUTO_FETCH] ?: defaults.rateSources.autoFetch,
+        )
+
+    private fun readSpellChecker(p: Preferences, defaults: KeyboardSettings) =
+        SpellCheckerSettings(
+            allLanguages = p[SPELL_CHECKER_ALL_LANGUAGES] ?: defaults.spellChecker.allLanguages,
+            enginesFirst = p[SPELL_CHECKER_ENGINES_FIRST] ?: defaults.spellChecker.enginesFirst,
+            minWordLength = p[SPELL_CHECKER_MIN_WORD_LENGTH]?.coerceIn(SPELL_CHECKER_MIN_LENGTHS)
+                ?: defaults.spellChecker.minWordLength,
         )
 
     private fun readTranslate(p: Preferences, defaults: KeyboardSettings) =
@@ -30012,6 +30054,15 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setSpellCheckerNoSuggestions(value: Boolean) =
         editPrefs { it[SPELL_CHECKER_NO_SUGGESTIONS] = value }
+
+    suspend fun setSpellCheckerAllLanguages(value: Boolean) =
+        editPrefs { it[SPELL_CHECKER_ALL_LANGUAGES] = value }
+
+    suspend fun setSpellCheckerEnginesFirst(value: Boolean) =
+        editPrefs { it[SPELL_CHECKER_ENGINES_FIRST] = value }
+
+    suspend fun setSpellCheckerMinWordLength(value: Int) =
+        editPrefs { it[SPELL_CHECKER_MIN_WORD_LENGTH] = value.coerceIn(SPELL_CHECKER_MIN_LENGTHS) }
 
     suspend fun setTranslateApiKey(value: String) =
         editPrefs { it[TRANSLATE_API_KEY] = value.trim() }

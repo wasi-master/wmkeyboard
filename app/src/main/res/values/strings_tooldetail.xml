@@ -1015,6 +1015,15 @@
     <string name="tooldetail_grammar_no_suggestions_title">Underline only, no fix popup</string>
     <string name="tooldetail_grammar_no_suggestions_subtitle">Mark the spelling mistakes but offer no corrections</string>
     <string name="tooldetail_grammar_no_suggestions_info">Spelling mistakes are underlined, and a tap on one shows no popup with corrections. Use this if you only want to see the mistakes and fix them yourself. This setting is off by default.</string>
+    <string name="tooldetail_spell_all_languages_title">Check in all my languages</string>
+    <string name="tooldetail_spell_all_languages_subtitle">A word of any language on your keyboard is not marked</string>
+    <string name="tooldetail_spell_all_languages_info">Off, Android\'s spell checker looks words up in one language, the one the keyboard is in. On, it asks every language you added to the keyboard, so you can mix Hungarian and English in one message and neither is underlined. The corrections come from all of them too. Each language needs a word list, a Hunspell dictionary or a GiellaLT speller on the phone. The more languages you have, the more misspellings happen to be a word in one of them. This setting is off by default.</string>
+    <string name="tooldetail_spell_engines_first_title">Trust Hunspell and GiellaLT over word lists</string>
+    <string name="tooldetail_spell_engines_first_subtitle">Mark a word they reject, even when a word list has it</string>
+    <string name="tooldetail_spell_engines_first_info">Off, a word is right when a word list or a speller knows it. Word lists are counted from real text, so they hold common misspellings as well. On, the speller decides alone in every language that has one: a Hunspell dictionary you imported, a GiellaLT speller, or Voikko for Finnish. Words you taught the keyboard still count as right. A language with no speller is checked as before. This setting is off by default.</string>
+    <string name="tooldetail_spell_min_length_title">Shortest word to check</string>
+    <string name="tooldetail_spell_min_length_subtitle">Never mark a word with fewer letters</string>
+    <string name="tooldetail_spell_min_length_info">At 1 every word is checked. Set it higher to leave short words alone, such as abbreviations and unit names.</string>
     <string name="tooldetail_grammar_providers_group">Checkers</string>
     <string name="tooldetail_grammar_giella_group">GiellaLT grammar checkers</string>
     <string name="tooldetail_grammar_giella_info">Grammar checkers GiellaLT writes for North, Lule, South and Inari Sámi and for Faroese. They run on the phone, and when the keyboard is in one of these languages, the one you downloaded checks first, before the list above. Each is a large download: the whole checker, its rules and its dictionary, in one file. While it checks it also takes memory, about half its download. The part of the keyboard that runs them is a separate download of its own, licensed under the GPL-3.0 like GiellaLT\'s tools.</string>

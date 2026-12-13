@@ -23,6 +23,14 @@ interface WordChecker {
     fun accepts(word: String): Boolean
 
     /**
+     * [accepts] with all the time it takes: the checker's real answer, where
+     * [accepts] gives up after a few milliseconds and says no. Never asked on
+     * the main thread. The system spell checker asks this one, since a no
+     * there puts a red line under the word.
+     */
+    fun acceptsWaiting(word: String): Boolean = accepts(word)
+
+    /**
      * Spellings of [word], best first, at most [limit]. May take a quarter of
      * a second, so the engine asks only on its background pass.
      */
@@ -46,6 +54,8 @@ interface WordChecker {
             1 -> checkers[0]
             else -> object : WordChecker {
                 override fun accepts(word: String): Boolean = checkers.any { it.accepts(word) }
+
+                override fun acceptsWaiting(word: String): Boolean = checkers.any { it.acceptsWaiting(word) }
 
                 override fun suggestions(word: String, limit: Int): List<String> {
                     val each = checkers.map { it.suggestions(word, limit) }

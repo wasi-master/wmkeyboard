@@ -13915,11 +13915,11 @@ open class WMKeyboardService : InputMethodService() {
         summonJob?.cancel()
         if (musicToolDelegate.isInitialized()) musicTool.release()
         // Hunspell's dictionaries are native memory the process keeps otherwise.
-        hunspellChecker?.second?.close()
+        hunspellChecker?.let { HunspellRuntime.release(it.second) }
         hunspellChecker = null
-        divvunChecker?.second?.close()
+        divvunChecker?.let { DivvunRuntime.release(it.second) }
         divvunChecker = null
-        voikkoChecker?.second?.close()
+        voikkoChecker?.let { VoikkoRuntime.release(it.second) }
         voikkoChecker = null
         indicXlit?.shutdown()
         indicXlit = null
@@ -25504,11 +25504,12 @@ open class WMKeyboardService : InputMethodService() {
                 engine.wordChecker = WordChecker.NONE
                 engineWordChecker = null
             }
-            // Closed after the engine lets go of them; a call already inside
-            // finishes first, since closing takes the same lock.
-            if (heldHunspell != null && heldHunspell !== nextHunspell) heldHunspell.second.close()
-            if (heldDivvun != null && heldDivvun !== nextDivvun) heldDivvun.second.close()
-            if (heldVoikko != null && heldVoikko !== nextVoikko) heldVoikko.second.close()
+            // Given back after the engine lets go of them, and closed then
+            // unless the system spell checker has them too. A call already
+            // inside finishes first, since closing takes the same lock.
+            if (heldHunspell != null && heldHunspell !== nextHunspell) HunspellRuntime.release(heldHunspell.second)
+            if (heldDivvun != null && heldDivvun !== nextDivvun) DivvunRuntime.release(heldDivvun.second)
+            if (heldVoikko != null && heldVoikko !== nextVoikko) VoikkoRuntime.release(heldVoikko.second)
         }
     }
 

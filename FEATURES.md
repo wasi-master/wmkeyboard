@@ -366,6 +366,11 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
   - Contact awareness `RARE` — Loads contacts in its own process, independent of the active IME
     - A contact name or known address is never flagged
     - Close contact names lead the correction menu — Prefix completions plus one Norvig edit, kept in source capitalization
+  - Hunspell, GiellaLT and Voikko in the system spell checker `RARE` — The imported or downloaded speller of each language decides beside the word list, so inflected forms and compounds pass in every app
+    - Several languages at once — Opt-in: a word any keyboard language knows is not marked, and the fixes take turns
+    - Speller over word list — Opt-in: a word only the counted list knows is marked
+    - Shortest word to check, 1 to 8 letters
+    - One native copy per dictionary for the keyboard and all sessions, closed after a minute idle
   - Squiggle-only mode `RARE` — Flags the typo but suppresses the correction popup
     - Uses the DONT_SHOW_UI_FOR_SUGGESTIONS result attribute — Android 12+ only; the flag is meaningless below that
   - Warm-up on the first settings value `uncommon` — Harper's rule set takes about 100ms to build, so the first underline isn't late

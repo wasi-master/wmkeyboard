@@ -73,6 +73,13 @@ class DivvunChecker(
         }
     }
 
+    override fun acceptsWaiting(word: String): Boolean {
+        if (!askable(word)) return false
+        // The speller takes several readers at once, so this walks beside the
+        // worker rather than behind it.
+        return accepted.get(word) ?: check(word)
+    }
+
     private fun check(word: String): Boolean {
         val result = try {
             lock.read { !closed && backend.isCorrect(handle, word) }
@@ -178,17 +185,26 @@ object DivvunRuntime {
     fun spellerFile(filesDir: File, langId: String): File? =
         NAMES.map { File(languageDir(filesDir, langId), it) }.firstOrNull { it.isFile }
 
+    private val shared = SharedCheckers<DivvunChecker>()
+
     /**
      * A checker over [langId]'s speller, or null when it has none, the
      * library is missing, or the archive does not open. Maps the archive
-     * rather than reading it: cheap, but call it off the main thread.
+     * rather than reading it: cheap, but call it off the main thread. Shared
+     * with whoever else has it open ([SharedCheckers]): give it back with
+     * [release] and never close it.
      */
     fun open(filesDir: File, cacheDir: File, langId: String): DivvunChecker? {
         val file = spellerFile(filesDir, langId) ?: return null
         if (!moduleReady || !available) return null
-        val handle = DivvunNative.open(file.path, cacheDir.path)
-        return if (handle == 0L) null else DivvunChecker(DivvunNative, handle)
+        return shared.acquire(signatureOf(filesDir, langId)) {
+            val handle = DivvunNative.open(file.path, cacheDir.path)
+            if (handle == 0L) null else DivvunChecker(DivvunNative, handle)
+        }
     }
+
+    /** Gives a checker from [open] back; the last one to do so frees it. */
+    fun release(checker: DivvunChecker) = shared.release(checker)
 
     /** What [open] would read, so a caller can tell whether a checker it holds is still current. */
     fun signatureOf(filesDir: File, langId: String): String =

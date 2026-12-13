@@ -42,6 +42,18 @@ class VoikkoChecker(
         if (!askable(word)) return false
         accepted.get(word)?.let { return it }
         if (!lock.tryLock(SPELL_WAIT_MS, TimeUnit.MILLISECONDS)) return false
+        return spellAndUnlock(word)
+    }
+
+    override fun acceptsWaiting(word: String): Boolean {
+        if (!askable(word)) return false
+        accepted.get(word)?.let { return it }
+        lock.lock()
+        return spellAndUnlock(word)
+    }
+
+    /** The answer for [word], remembered. The caller holds [lock], which this lets go of. */
+    private fun spellAndUnlock(word: String): Boolean {
         val result = try {
             !closed && backend.spell(handle, word.toByteArray(Charsets.UTF_8))
         } finally {
@@ -193,18 +205,26 @@ object VoikkoRuntime {
     fun hasDictionary(filesDir: File, langId: String): Boolean =
         supports(langId) && dictionaryFiles(dictionaryDir(filesDir, langId)).isNotEmpty()
 
+    private val shared = SharedCheckers<VoikkoChecker>()
+
     /**
      * A checker over [langId]'s dictionary, or null when it has none, the
      * library is missing, or the dictionary does not load. Maps the
      * transducers rather than reading them: cheap, but call it off the main
-     * thread.
+     * thread. Shared with whoever else has it open ([SharedCheckers]): give
+     * it back with [release] and never close it.
      */
     fun open(filesDir: File, langId: String): VoikkoChecker? {
         val tag = TAGS[langId] ?: return null
         if (!hasDictionary(filesDir, langId) || !moduleReady || !available) return null
-        val handle = VoikkoNative.open(tag, dictionaryDir(filesDir, langId).path)
-        return if (handle == 0L) null else VoikkoChecker(VoikkoNative, handle)
+        return shared.acquire(signatureOf(filesDir, langId)) {
+            val handle = VoikkoNative.open(tag, dictionaryDir(filesDir, langId).path)
+            if (handle == 0L) null else VoikkoChecker(VoikkoNative, handle)
+        }
     }
+
+    /** Gives a checker from [open] back; the last one to do so frees it. */
+    fun release(checker: VoikkoChecker) = shared.release(checker)
 
     /** Opens the dictionary under [dir] for [langId] and closes it again: whether it loads. */
     internal fun opens(backend: VoikkoBackend, dir: File, langId: String): Boolean {

@@ -3737,6 +3737,38 @@ internal fun ToolDetailSettings(
                             onClick = { openSpellCheckerSettings(context) },
                         )
                     }
+                    item {
+                        ToggleSetting(
+                            R.string.tooldetail_spell_all_languages_title,
+                            stringResource(R.string.tooldetail_spell_all_languages_subtitle),
+                            settings.watch { it.spellChecker.allLanguages },
+                            default = SettingsDefaults.spellChecker.allLanguages,
+                            info = stringResource(R.string.tooldetail_spell_all_languages_info),
+                        ) { scope.launch { repository.setSpellCheckerAllLanguages(it) } }
+                    }
+                    item(level = SettingLevel.ADVANCED) {
+                        ToggleSetting(
+                            R.string.tooldetail_spell_engines_first_title,
+                            stringResource(R.string.tooldetail_spell_engines_first_subtitle),
+                            settings.watch { it.spellChecker.enginesFirst },
+                            default = SettingsDefaults.spellChecker.enginesFirst,
+                            info = stringResource(R.string.tooldetail_spell_engines_first_info),
+                        ) { scope.launch { repository.setSpellCheckerEnginesFirst(it) } }
+                    }
+                    item(level = SettingLevel.ADVANCED) {
+                        val lengths = SettingsRepository.SPELL_CHECKER_MIN_LENGTHS
+                        val lettersFormat = stringResource(R.string.values_number)
+                        SliderSetting(
+                            R.string.tooldetail_spell_min_length_title,
+                            subtitle = stringResource(R.string.tooldetail_spell_min_length_subtitle),
+                            value = settings.watch { it.spellChecker.minWordLength }.toFloat(),
+                            range = lengths.first.toFloat()..lengths.last.toFloat(),
+                            display = { lettersFormat.format(it.roundToInt()) },
+                            info = stringResource(R.string.tooldetail_spell_min_length_info),
+                            default = SettingsDefaults.spellChecker.minWordLength.toFloat(),
+                            steps = lengths.last - lengths.first - 1,
+                        ) { scope.launch { repository.setSpellCheckerMinWordLength(it.roundToInt()) } }
+                    }
                     item(visible = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S, level = SettingLevel.ADVANCED, waitsOnSetting = false) {
                         ToggleSetting(
                             R.string.tooldetail_grammar_no_suggestions_title,
