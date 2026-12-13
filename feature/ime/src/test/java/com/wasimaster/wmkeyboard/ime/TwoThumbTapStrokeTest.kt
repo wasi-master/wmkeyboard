@@ -53,11 +53,11 @@ class TwoThumbTapStrokeTest {
     }
 
     @Test
-    fun `control - with two-thumb typing off a short stroke is not turned into a tap`() {
+    fun `with two-thumb typing off a short stroke no word fits is the tap too`() {
         val (service, editor) = keyboard(settings(twoThumb = false))
         stroke(service, drift('a'))
         drain(service)
-        assertEquals("", editor.text.toString())
+        assertEquals("a", editor.text.toString())
     }
 
     @Test
