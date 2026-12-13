@@ -65239,6 +65239,7 @@ open class WMKeyboardService : InputMethodService() {
                 republishSelectionMacros(entry.before.substring(entry.selStart, entry.selEnd))
             }
         }
+        return true
     }
 
     /**
