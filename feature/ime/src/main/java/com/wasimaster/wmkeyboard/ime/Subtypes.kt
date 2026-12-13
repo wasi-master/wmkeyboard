@@ -63,6 +63,33 @@ internal fun subtypeNameOverride(languageId: String, displayName: String): Strin
 private const val ROMANIZED_ID_SUFFIX = "_rom"
 
 /**
+ * The language tag a subtype claims for a language whose own tag is
+ * [localeTag]: "en-AU" while its word list is the Australian one ([region]),
+ * and plain "en" with no such list.
+ *
+ * The region in [localeTag] is the one its voice, numbers and grammar checks
+ * default to, not one the user picked, and Android writes it into the layout's
+ * name: an Australian, or anyone typing Dvorak in London, read "English
+ * (United States)" (#1832), and a Zhuyin layout "Chinese (China)". The script
+ * stays, since "Serbian" and "Serbian (Latin)" are two languages here. A
+ * language with the region in its own id ([languageId], `kk-CN`) is that
+ * region's, so its tag is left whole.
+ */
+internal fun subtypeLanguageTag(languageId: String, localeTag: String, region: String?): String {
+    if (languageId.split('-').drop(1).any(::isRegionSubtag)) return localeTag
+    val subtags = localeTag.split('-')
+    val plain = subtags.filterIndexed { i, subtag -> i == 0 || !isRegionSubtag(subtag) }.joinToString("-")
+    return if (region.isNullOrEmpty()) plain else "$plain-$region"
+}
+
+/** A region as our tags write one: two capitals ("AU") or three digits ("001"). */
+private fun isRegionSubtag(subtag: String): Boolean = when (subtag.length) {
+    2 -> subtag.all { it in 'A'..'Z' }
+    3 -> subtag.all { it in '0'..'9' }
+    else -> false
+}
+
+/**
  * A 31-bit id derived only from the layout id, so a layout keeps the same
  * subtype identity across process restarts and app updates. Android persists the
  * user's enabled-subtype choice by this int — a value that shifted when, say, a
@@ -110,17 +137,22 @@ internal fun layoutIdFromExtraValue(extraValue: String?): String? {
  * "WM Keyboard · %s" resource yields an app-name-first label. A romanized
  * language puts its own name in that `%s` instead ([subtypeNameOverride]), so
  * with no resource asked for it still needs one, the bare "%s".
+ *
+ * [region] is the region of the language's chosen word list, if it has one
+ * ([subtypeLanguageTag]). It is no part of the id, so a language ticked in the
+ * system's list stays ticked when the region changes.
  */
-fun subtypeFor(spec: LayoutSpec, nameResId: Int = 0): InputMethodSubtype {
+fun subtypeFor(spec: LayoutSpec, nameResId: Int = 0, region: String? = null): InputMethodSubtype {
     val lang = spec.language()
+    val tag = subtypeLanguageTag(lang.id, lang.localeTag, region)
     val asciiCapable = spec.script().id == ScriptId.LATIN
     val nameOverride = subtypeNameOverride(lang.id, lang.displayName)
     val resId = if (nameOverride != null && nameResId == 0) R.string.subtype_plain_label else nameResId
     return InputMethodSubtypeBuilder()
         .setSubtypeMode("keyboard")
         .setSubtypeNameResId(resId)
-        .setSubtypeLocale(lang.localeTag.replace('-', '_'))
-        .setLanguageTag(lang.localeTag)
+        .setSubtypeLocale(tag.replace('-', '_'))
+        .setLanguageTag(tag)
         .setSubtypeExtraValue(subtypeExtraValue(spec.id, nameOverride))
         .setIsAsciiCapable(asciiCapable)
         .setOverridesImplicitlyEnabledSubtype(false)
@@ -140,10 +172,12 @@ fun subtypeFor(spec: LayoutSpec, nameResId: Int = 0): InputMethodSubtype {
  * `%s` is shown as it stands.
  *
  * No layout id in the extra value, so [layoutIdOf] reads it as not ours and a
- * selection of it is never followed back into the keyboard.
+ * selection of it is never followed back into the keyboard. [region] as in
+ * [subtypeFor], which is what a spell checker picks its English by.
  */
-fun languageOnlySubtype(spec: LayoutSpec, labelResId: Int): InputMethodSubtype {
-    val tag = spec.language().localeTag
+fun languageOnlySubtype(spec: LayoutSpec, labelResId: Int, region: String? = null): InputMethodSubtype {
+    val lang = spec.language()
+    val tag = subtypeLanguageTag(lang.id, lang.localeTag, region)
     return InputMethodSubtypeBuilder()
         .setSubtypeMode("keyboard")
         .setSubtypeNameResId(labelResId)

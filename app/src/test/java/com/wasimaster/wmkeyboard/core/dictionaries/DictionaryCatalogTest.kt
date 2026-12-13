@@ -25,6 +25,17 @@ class DictionaryCatalogTest {
         }
     }
 
+    /** The system's language list names a layout after its list's region (#1832). */
+    @Test
+    fun aListForOneRegionNamesIt() {
+        for (entry in DictionaryCatalog.entries) {
+            assertEquals("variant and region of ${entry.id}", entry.variantRes != null, entry.region != null)
+        }
+        assertEquals("AU", DictionaryCatalog.byId("en_au_aosp")?.region)
+        assertEquals("BR", DictionaryCatalog.byId("pt_br")?.region)
+        assertEquals(setOf("en", "pt"), DictionaryCatalog.regionalLanguageIds)
+    }
+
     @Test
     fun idsAreUniqueAndFilesystemSafe() {
         assertEquals(

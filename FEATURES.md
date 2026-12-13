@@ -1211,6 +1211,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Layout id carried in the extra value — layoutId=<id>, so a system-sheet selection maps back to a layout
     - Both locale spellings set — Legacy underscore subtypeLocale plus modern languageTag, because some OEM switchers still read the former
     - ASCII-capable flag from the script — True only for Latin-script layouts
+    - Region only from the word list — "en" by itself, "en-AU" with the Australian list downloaded; a language's default region (en-US, zh-CN) is never claimed, and the id does not depend on it
     - Explicit enabling on Android 14+ — setExplicitlyEnabledInputMethodSubtypes; below that the user must tick them in system settings
     - App-name-first label option — A %s string resource formats "WM Keyboard - <language>"
   - Per-app language memory `uncommon` — Remembers the layout you explicitly switched to in each package and restores it

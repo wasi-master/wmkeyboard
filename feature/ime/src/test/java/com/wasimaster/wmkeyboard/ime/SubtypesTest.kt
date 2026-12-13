@@ -66,6 +66,23 @@ class SubtypesTest {
     }
 
     @Test
+    fun `a subtype claims only the region of its word list`() {
+        assertEquals("en", subtypeLanguageTag("en", "en-US", null))
+        assertEquals("en-AU", subtypeLanguageTag("en", "en-US", "AU"))
+        assertEquals("pt-PT", subtypeLanguageTag("pt", "pt-BR", "PT"))
+        assertEquals("de", subtypeLanguageTag("de", "de-DE", null))
+        assertEquals("ast", subtypeLanguageTag("ast", "ast", null))
+    }
+
+    @Test
+    fun `a subtype keeps its script, and a region that is the language's own`() {
+        assertEquals("sr-Latn", subtypeLanguageTag("sr-Latn", "sr-Latn-RS", null))
+        assertEquals("hi-Latn", subtypeLanguageTag("hi_rom", "hi-Latn", null))
+        assertEquals("kk-CN", subtypeLanguageTag("kk-CN", "kk-CN", null))
+        assertEquals("cdo-Latn-030", subtypeLanguageTag("cdo-Latn-030", "cdo-Latn-030", null))
+    }
+
+    @Test
     fun `subtype id is stable, non-negative and layout-specific`() {
         assertEquals(stableSubtypeId("qwerty"), stableSubtypeId("qwerty"))
         assertTrue(stableSubtypeId("qwerty") >= 0)

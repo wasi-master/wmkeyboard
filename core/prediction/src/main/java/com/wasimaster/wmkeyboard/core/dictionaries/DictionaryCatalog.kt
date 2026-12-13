@@ -79,6 +79,12 @@ data class DictionaryEntry(
      * were shifted up by 2 so they survive the noise cut).
      */
     val unseenCount: Int? = null,
+    /**
+     * The region whose spelling this list writes, as a BCP-47 region ("AU"),
+     * for an entry that stands beside others of its language ([variantRes]).
+     * Null where the language has one list for every region.
+     */
+    val region: String? = null,
 ) {
     /** The list's file name in the data repo, and in a language pack. */
     val fileName: String get() = "${fileStem ?: "${repoCode}_$suffix"}.txt.gz"
@@ -155,9 +161,10 @@ object DictionaryCatalog {
         fileStem: String? = null,
         legacyFileNames: List<String> = emptyList(),
         unseenCount: Int? = null,
+        region: String? = null,
     ) = DictionaryEntry(
         id, languageId, repoCode, totalWordCount, approxGzBytes, variantRes, suffix, fileStem,
-        legacyFileNames = legacyFileNames, unseenCount = unseenCount,
+        legacyFileNames = legacyFileNames, unseenCount = unseenCount, region = region,
     )
 
     /**
@@ -186,10 +193,11 @@ object DictionaryCatalog {
         @StringRes variantRes: Int? = null,
         fileStem: String? = null,
         legacyFileNames: List<String> = emptyList(),
+        region: String? = null,
     ) = DictionaryEntry(
         id, languageId, repoCode, totalWordCount, approxGzBytes, variantRes,
         suffix = "aosp", fileStem = fileStem, source = WordlistSource.AOSP,
-        legacyFileNames = legacyFileNames,
+        legacyFileNames = legacyFileNames, region = region,
     )
 
     val entries: List<DictionaryEntry> = listOf(
@@ -323,11 +331,11 @@ object DictionaryCatalog {
         entry("ps", "ps", "ps", 161_407, 806_118L, fileStem = "ps_full_v2", legacyFileNames = listOf("ps_full.txt.gz")),
         entry(
             "pt", "pt", "pt", 763_183, 3_138_081L,
-            variantRes = R.string.core_pred_wordlist_variant_europe_label,
+            variantRes = R.string.core_pred_wordlist_variant_europe_label, region = "PT",
         ),
         entry(
             "pt_br", "pt", "pt_br", 847_162, 3_384_245L,
-            variantRes = R.string.core_pred_wordlist_variant_brazil_label,
+            variantRes = R.string.core_pred_wordlist_variant_brazil_label, region = "BR",
         ),
         entry("qu", "qu", "qu", 265_657, 1_195_633L, fileStem = "qu_full_v2", legacyFileNames = listOf("qu_full.txt.gz")),
         entry("rm", "rm", "rm", 83_269, 415_308L, fileStem = "rm_full_v2", legacyFileNames = listOf("rm_full.txt.gz")),
@@ -744,11 +752,11 @@ object DictionaryCatalog {
         aosp("el_aosp", "el", "el", 184_303, 981_672L),
         aosp(
             "en_aosp", "en", "en", 160_668, 748_505L,
-            variantRes = R.string.core_pred_wordlist_variant_us_label,
+            variantRes = R.string.core_pred_wordlist_variant_us_label, region = "US",
         ),
         aosp(
             "en_gb_aosp", "en", "en", 157_423, 734_107L,
-            variantRes = R.string.core_pred_wordlist_variant_uk_label, fileStem = "en_gb_aosp",
+            variantRes = R.string.core_pred_wordlist_variant_uk_label, fileStem = "en_gb_aosp", region = "GB",
         ),
         // AOSP has no Canadian or Australian list. These are its en_US and
         // LineageOS's en_GB-based en_AU, respelled with the English Speller
@@ -756,11 +764,12 @@ object DictionaryCatalog {
         // (wmkeyboard-data scripts/import_aosp_regional_en.py).
         aosp(
             "en_ca_aosp", "en", "en", 160_541, 748_592L,
-            variantRes = R.string.core_pred_wordlist_variant_canada_label, fileStem = "en_ca_aosp",
+            variantRes = R.string.core_pred_wordlist_variant_canada_label, fileStem = "en_ca_aosp", region = "CA",
         ),
         aosp(
             "en_au_aosp", "en", "en", 157_418, 732_940L,
             variantRes = R.string.core_pred_wordlist_variant_australia_label, fileStem = "en_au_aosp",
+            region = "AU",
         ),
         aosp("es_aosp", "es", "es", 236_193, 977_769L),
         aosp("fi_aosp", "fi", "fi", 223_363, 1_093_376L),
@@ -775,11 +784,11 @@ object DictionaryCatalog {
         aosp("pl_aosp", "pl", "pl", 195_099, 934_477L),
         aosp(
             "pt_aosp", "pt", "pt", 218_456, 952_642L,
-            variantRes = R.string.core_pred_wordlist_variant_europe_label,
+            variantRes = R.string.core_pred_wordlist_variant_europe_label, region = "PT",
         ),
         aosp(
             "pt_br_aosp", "pt", "pt_br", 170_043, 756_696L,
-            variantRes = R.string.core_pred_wordlist_variant_brazil_label,
+            variantRes = R.string.core_pred_wordlist_variant_brazil_label, region = "BR",
         ),
         aosp("ro_aosp", "ro", "ro", 1_125_199, 3_229_694L),
         // Spoken Russian lifted out of the counted list, as German's was: AOSP
@@ -800,6 +809,10 @@ object DictionaryCatalog {
     }
 
     fun byId(id: String): DictionaryEntry? = entries.firstOrNull { it.id == id }
+
+    /** The languages with a list per region, English and Portuguese today. */
+    val regionalLanguageIds: Set<String> =
+        entries.filter { it.region != null }.mapTo(LinkedHashSet()) { it.languageId }
 
     /**
      * The entry whose list is called [name], gzip or not (`de_full.txt.gz`,

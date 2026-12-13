@@ -25721,16 +25721,23 @@ open class WMKeyboardService : InputMethodService() {
             .filter { it in listed || it == settings.activeLayoutId }
             .ifEmpty { listOf(BuiltInLayouts.DEFAULT_ID) }
         val nameResId = subtypeNameResId(settings)
+        val regions = dictionaryRegions()
         val languageOnly = if (settings.osLanguageSwitcher || imeLabelRes == 0) {
             null
         } else {
-            languageOnlySubtype(resolveLayout(settings.customLayouts, settings.activeLayoutId), imeLabelRes)
+            val spec = resolveLayout(settings.customLayouts, settings.activeLayoutId)
+            languageOnlySubtype(spec, imeLabelRes, regions[spec.language().id])
         }
+        // The regions are in it because they are in the names: another word
+        // list is another name for the same layouts.
         val sig = if (!settings.osLanguageSwitcher) "off#${languageOnly?.languageTag.orEmpty()}"
-        else "${ids.joinToString(",")}#$nameResId"
+        else "${ids.joinToString(",")}#$nameResId#$regions"
         if (sig == registeredSubtypeSig) return
         val subtypes = if (settings.osLanguageSwitcher) {
-            ids.map { subtypeFor(resolveLayout(settings.customLayouts, it), nameResId) }.toTypedArray()
+            ids.map { id ->
+                val spec = resolveLayout(settings.customLayouts, id)
+                subtypeFor(spec, nameResId, regions[spec.language().id])
+            }.toTypedArray()
         } else {
             listOfNotNull(languageOnly).toTypedArray()
         }
@@ -25745,6 +25752,27 @@ open class WMKeyboardService : InputMethodService() {
                     runCatching { switchToSubtype(imeId, languageOnly) }
                 }
             }
+    }
+
+    /** [dictionaryRegions], read once and again when a download comes or goes. */
+    @Volatile
+    private var knownDictionaryRegions: Map<String, String>? = null
+
+    /**
+     * The region of each language's downloaded word list, where it has lists
+     * for several: "en" to "AU" with the Australian one. Empty while the phone
+     * is locked, when no download can be read; [onUserUnlocked] asks again.
+     */
+    private fun dictionaryRegions(): Map<String, String> {
+        if (!userUnlocked) return emptyMap()
+        return knownDictionaryRegions ?: readDictionaryRegions().also { knownDictionaryRegions = it }
+    }
+
+    private fun readDictionaryRegions(): Map<String, String> = buildMap {
+        for (langId in DictionaryCatalog.regionalLanguageIds) {
+            val entryId = DictionaryStore.sourceEntryId(filesDir, langId) ?: continue
+            DictionaryCatalog.byId(entryId)?.region?.let { put(langId, it) }
+        }
     }
 
     /**
@@ -25785,7 +25813,8 @@ open class WMKeyboardService : InputMethodService() {
     private fun mirrorSubtypeToOs(spec: LayoutSpec) {
         val settings = _uiState.value.settings
         if (!settings.osLanguageSwitcher) return
-        runCatching { switchToSubtype(imeId, subtypeFor(spec, subtypeNameResId(settings))) }
+        val region = dictionaryRegions()[spec.language().id]
+        runCatching { switchToSubtype(imeId, subtypeFor(spec, subtypeNameResId(settings), region)) }
     }
 
     /**
@@ -73835,6 +73864,12 @@ open class WMKeyboardService : InputMethodService() {
         val token = DictionaryStore.stateToken(filesDir)
         if (token == loadedDictToken || suggestionEngine == null) return@withContext
         loadedDictToken = token
+        // The system's list names a language by its word list's region (#1832).
+        val regions = readDictionaryRegions()
+        if (regions != knownDictionaryRegions) {
+            knownDictionaryRegions = regions
+            serviceScope.launch { registerSubtypes(_uiState.value.settings) }
+        }
         // First, as in [loadDictionariesAndEmoji]: what they give decides
         // whether the language's own list is opened.
         customDictionaries = loadCustomDictionaries()
