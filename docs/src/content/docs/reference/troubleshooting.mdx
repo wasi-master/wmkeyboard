@@ -62,6 +62,10 @@ On Android 15 and older, WM Keyboard catches that in Messenger. A hide the app a
 
 If another app does the same thing, [file it](#filing-a-useful-bug-report) with the app's name and what you tapped.
 
+## An app's text field stays behind the keyboard
+
+The keyboard tells Android how tall it is and the app moves its own field above it. Instagram's comment sheet could miss that while the keyboard was sliding in, and left the field behind the keys until something opened over the keyboard, such as the language menu. From 0.6.9 the keyboard reports its full height from the first frame, and in Instagram, or wherever its height changed on the way in, it reports it once more after the slide. If another app does the same, [file it](#filing-a-useful-bug-report) with the app's name and a diagnostics report shared right after it happens.
+
 ## The keyboard goes down when you tap a misspelled word
 
 Tapping a word the app has underlined in red opens the app's own spelling suggestions, and that popup takes the focus from the text box, so Android tells the keyboard to go down as if you had pressed hide. Since 0.6.8 WM Keyboard watches for that hide just after the cursor lands in a word the app marks as misspelled, or, in a browser, which marks nothing the keyboard can read, a word that isn't in your word lists. On Android 15 and older the keyboard stays up. On Android 16, which moves the keyboard before telling it, the keyboard comes straight back. Your own hides are never held, and **Keep the keyboard on screen** doesn't need to be on.

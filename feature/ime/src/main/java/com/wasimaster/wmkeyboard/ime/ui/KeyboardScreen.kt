@@ -2764,11 +2764,14 @@ private fun DockedKeyboardFrame(
     // sees the write from the layout pass that made it and delivers after the
     // frame, which is also where the service's requestLayout belongs. Resize
     // mode's frame holds its own band in place of the rows' (issue #643).
-    LaunchedEffect(revealHeadroom, previewBand, earBand, onWindowHeadroom, resize) {
-        snapshotFlow {
-            previewBand.heldPx + earBand.heldPx + (resize?.windowBandPx() ?: revealHeadroom.windowPx)
-        }.collect { onWindowHeadroom(it) }
+    val heldBandPx: () -> Int = remember(revealHeadroom, previewBand, earBand, resize) {
+        { previewBand.heldPx + earBand.heldPx + (resize?.windowBandPx() ?: revealHeadroom.windowPx) }
     }
+    LaunchedEffect(heldBandPx, onWindowHeadroom) {
+        snapshotFlow(heldBandPx).collect { onWindowHeadroom(it) }
+    }
+    val currentHeldBandPx by rememberUpdatedState(heldBandPx)
+    val currentOnWindowHeadroom by rememberUpdatedState(onWindowHeadroom)
     // Two boxes: the frame proper under its band, and the bubbles over the
     // lot. The band is on the inner one so the outer one's size, which the
     // overlay matches, takes it in; the position is read on the outer one,
@@ -2791,6 +2794,13 @@ private fun DockedKeyboardFrame(
                 frameOrigin = it.positionInRoot()
                 frameWindow = it.positionInWindow()
                 frameSize = it.size
+                // Told from inside the layout pass too, not only by the flow
+                // above, which delivers a frame later: the window's insets are
+                // worked out at the end of this very pass, and the first ones
+                // of a showing used to count the band as keyboard, so the app
+                // was handed a height that changed while the keyboard was
+                // still sliding in (#1801).
+                currentOnWindowHeadroom(currentHeldBandPx())
             }
     }
     val innerFrameModifier = remember(previewHeadroomPx, previewBand, resize, revealHeadroom, earPx, earBand) {

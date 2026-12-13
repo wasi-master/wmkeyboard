@@ -8571,8 +8571,79 @@ open class WMKeyboardService : InputMethodService() {
     fun onWindowHeadroom(px: Int) {
         if (px == windowHeadroomPx) return
         windowHeadroomPx = px
-        // Insets are only re-queried on a window layout pass; force one.
-        window?.window?.decorView?.requestLayout()
+        // Insets are only re-queried on a window layout pass; force one,
+        // unless this is one, which asks for them as it ends.
+        val decor = window?.window?.decorView ?: return
+        if (!decor.isInLayout) decor.requestLayout()
+    }
+
+    // ---- the app's view of the keyboard's height as it arrives (#1801) ----
+
+    /** The board's top as first reported in this showing, or -1 before that. */
+    private var arrivalTop = -1
+
+    /** The board's top was reported differently while the keyboard was still sliding in. */
+    private var arrivalMoved = false
+
+    /** The showing is recent enough for [noteArrivalTop] to watch. */
+    private var arrivalWatched = false
+
+    /** Added to the height the app is told, for the moment [settleArrivalInsets] takes. */
+    private var insetsNudgePx = 0
+
+    private var settleInsetsJob: Job? = null
+
+    /**
+     * Tells the app the keyboard's height once more after it has slid in,
+     * where the app may have missed it (#1801).
+     *
+     * An app that animates with the keyboard takes the height it is handed as
+     * the slide begins, and some never look at one that changes during it.
+     * Instagram's comment sheet went on drawing its text field at the bottom
+     * of the screen, behind the keys, until something made the system hand
+     * the insets out again; a popup opened over the keyboard did. The system
+     * hands them out only when they differ, so the height is reported one
+     * pixel taller and then put right, after the slide has ended. Only when
+     * the height did change on the way in, or in an app known to miss it.
+     */
+    private fun settleArrivalInsets() {
+        settleInsetsJob?.cancel()
+        insetsNudgePx = 0
+        arrivalTop = -1
+        arrivalMoved = false
+        arrivalWatched = true
+        settleInsetsJob = serviceScope.launch(Dispatchers.Main) {
+            delay(ARRIVAL_SETTLE_MS)
+            arrivalWatched = false
+            if (!arrivalMoved && currentInputEditorInfo?.packageName !in APPS_MISSING_INSETS) return@launch
+            if (!windowOnScreen || floatingNow() || voiceBarShowing() || handwritingFullScreen(_uiState.value)) return@launch
+            val decor = window?.window?.decorView ?: return@launch
+            insetsNudgePx = 1
+            decor.requestLayout()
+            delay(ARRIVAL_NUDGE_MS)
+            insetsNudgePx = 0
+            decor.requestLayout()
+        }
+    }
+
+    /** The keyboard went away: nothing is left to settle. */
+    private fun dropArrivalInsets() {
+        settleInsetsJob?.cancel()
+        settleInsetsJob = null
+        insetsNudgePx = 0
+        arrivalWatched = false
+    }
+
+    private fun noteArrivalTop(top: Int) {
+        if (!arrivalWatched || top <= 0) return
+        when {
+            arrivalTop < 0 -> arrivalTop = top
+            top != arrivalTop -> {
+                DebugLog.i("window", "board top ${arrivalTop}px, then ${top}px while the keyboard slid in")
+                arrivalTop = top
+                arrivalMoved = true
+            }
+        }
     }
 
     // ---- full-screen handwriting (issue #386) ----
@@ -8876,6 +8947,12 @@ open class WMKeyboardService : InputMethodService() {
             // entered sits in it: the whole window stays ours (issue #643).
             if (_uiState.value.resize) {
                 outInsets.touchableInsets = Insets.TOUCHABLE_INSETS_FRAME
+            }
+            noteArrivalTop(outInsets.contentTopInsets)
+            // Last, so nothing of the keyboard's own sees the moved edge.
+            if (insetsNudgePx > 0) {
+                outInsets.contentTopInsets = (outInsets.contentTopInsets - insetsNudgePx).coerceAtLeast(0)
+                outInsets.visibleTopInsets = (outInsets.visibleTopInsets - insetsNudgePx).coerceAtLeast(0)
             }
             return
         }
@@ -13353,6 +13430,7 @@ open class WMKeyboardService : InputMethodService() {
         if (arriving) floatingButtonDismissed = false
         // The keys now cover part of what was read (#1592).
         if (arriving) closeScreenTranslation()
+        if (arriving) settleArrivalInsets()
         windowOnScreen = true
         KeyboardPassthrough.setKeyboardShown(true)
         KeyboardControls.setWindowShown(true)
@@ -13458,6 +13536,7 @@ open class WMKeyboardService : InputMethodService() {
         // callback left registered would still be ahead of the app's own
         // (#1352). The next show registers it again if it is wanted.
         updatePanelBackCallback(false)
+        dropArrivalInsets()
         // Off screen: a screenshot from now on has no keyboard in it (#234).
         noteBoardTop(0)
         // The mouse pointer is drawn on this window; it goes with it (#1411).
@@ -74818,6 +74897,17 @@ open class WMKeyboardService : InputMethodService() {
 
         /** See [voiceBarDockSlopPx]. */
         private const val VOICE_BAR_DOCK_SLOP_DP = 72
+
+        /**
+         * See [settleArrivalInsets]: long enough for Android's slide-in
+         * (285 ms, and a slow start before it) to be over, and then long
+         * enough for the app to have been handed the one-pixel change.
+         */
+        private const val ARRIVAL_SETTLE_MS = 600L
+        private const val ARRIVAL_NUDGE_MS = 64L
+
+        /** Apps seen to keep their text field behind the keyboard until insets are handed out again (#1801). */
+        private val APPS_MISSING_INSETS = setOf("com.instagram.android")
 
         /**
          * See [reshowPinned]. The delay outlasts the hide animation and the
