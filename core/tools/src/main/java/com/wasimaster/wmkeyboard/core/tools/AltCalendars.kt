@@ -153,11 +153,7 @@ object AltCalendars {
             AltCalendar.HIJRI -> {
                 val a = CalendarSystems.toHijri(year, month, 1, hijriAdjustDays)
                 val b = CalendarSystems.toHijri(year, month, last, hijriAdjustDays)
-                span(
-                    CalendarSystems.hijriMonths[a.month - 1].substringBefore(' '),
-                    CalendarSystems.hijriMonths[b.month - 1].substringBefore(' '),
-                    b.year.toString(),
-                )
+                span(HIJRI_SHORT_MONTHS[a.month - 1], HIJRI_SHORT_MONTHS[b.month - 1], b.year.toString())
             }
             AltCalendar.CHINESE -> {
                 val a = chinese(year, month, 1)
@@ -192,6 +188,17 @@ object AltCalendars {
 
     private fun span(first: String, last: String, year: String): String =
         if (first == last) "$first $year" else "$first–$last $year"
+
+    /**
+     * The Hijri months as the header names them: short, but never two alike.
+     * Cutting each name at its first space made Rabi' al-Awwal and Rabi'
+     * al-Thani both "Rabi'" (likewise Jumada, and "Dhu" for the last two), so
+     * a Gregorian month straddling such a pair read as lying inside one month.
+     */
+    private val HIJRI_SHORT_MONTHS = listOf(
+        "Muharram", "Safar", "Rabi' I", "Rabi' II", "Jumada I", "Jumada II",
+        "Rajab", "Sha'ban", "Ramadan", "Shawwal", "Dhu al-Qi'dah", "Dhu al-Hijjah",
+    )
 
     // ---- Hebrew ----
 
