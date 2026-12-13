@@ -359,6 +359,8 @@ private fun TranslateSideways(
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val stacked = maxHeight >= translateSidewaysControlsHeight() && maxWidth >= TranslateSidewaysStackWidth
         val singleLine = maxHeight < TranslateSidewaysLinesHeight
+        // A row of them would take the place of the translation itself.
+        val suggestions = maxHeight >= TranslateSidewaysSuggestionsHeight
         Row(
             modifier = Modifier
                 .fillMaxSize()
@@ -388,8 +390,7 @@ private fun TranslateSideways(
                 state,
                 Modifier.weight(1f).fillMaxHeight(),
                 callbacks,
-                // A row of them would take the place of the translation itself.
-                suggestions = maxHeight >= TranslateSidewaysSuggestionsHeight,
+                suggestions = suggestions,
             )
             if (stacked) {
                 val width = if (state.settings.translate.manual) TranslateAskingWidth else TranslateControlsWidth

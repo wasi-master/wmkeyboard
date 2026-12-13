@@ -1138,9 +1138,9 @@ internal fun rememberClipboardPanelSession(state: KeyboardUiState): ClipboardPan
     val confirmPinned = state.settings.clipboard.confirmPinnedDelete
     val deleteAsking = remember { mutableStateOf<ClipItem?>(null) }
     // The clip asked about went some other way, or lost its pin: nothing left to ask.
-    val asked = deleteAsking.value
-    LaunchedEffect(asked, state.clipboardItems, confirmPinned) {
-        if (asked != null && (!confirmPinned || state.clipboardItems.none { it.id == asked.id && it.pinned })) {
+    val deleting = deleteAsking.value
+    LaunchedEffect(deleting, state.clipboardItems, confirmPinned) {
+        if (deleting != null && (!confirmPinned || state.clipboardItems.none { it.id == deleting.id && it.pinned })) {
             deleteAsking.value = null
         }
     }

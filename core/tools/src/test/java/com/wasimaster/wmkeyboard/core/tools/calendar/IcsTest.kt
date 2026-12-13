@@ -39,7 +39,7 @@ class IcsTest {
     }
 
     @Test fun textIsUnescapedAndItsFoldsJoinedEvenInsideALetter() {
-        val summary = "SUMMARY:Café\\, tea\; cake\\nand a \\\\".toByteArray()
+        val summary = "SUMMARY:Café\\, tea\\; cake\\nand a \\\\".toByteArray()
         // Cut between the two bytes of é.
         val cut = summary.indexOf(0xC3.toByte()) + 1
         val bytes = file("@@").let { whole ->
