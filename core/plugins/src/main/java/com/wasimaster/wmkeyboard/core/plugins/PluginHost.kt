@@ -28,6 +28,8 @@ class PluginCall(
     val args: JsonObject,
     /** "panel", "float" or "action". */
     val surface: String,
+    /** What servers on the local network told this session to bring back. */
+    val cookies: PluginCookieJar,
     /** For a streaming op: hands one piece to the script. */
     val emit: (JsonElement) -> Unit,
     /** False once the session that made the call is gone: a long call should stop. */
@@ -91,7 +93,9 @@ interface PluginServices {
  *    covers, never an IP address, never with Data saver on, and at most
  *    [MAX_REQUESTS_PER_MINUTE] a minute. The one exception is a server on the
  *    local network that the user typed into a host setting, with
- *    `network.local` granted: http or https there ([requestTarget]).
+ *    `network.local` granted: http or https there ([requestTarget]), and the
+ *    only place cookies are kept, for as long as the session is open
+ *    ([PluginCookieJar]).
  *
  * A call that carries `"async": token` runs on the host's pool and answers as
  * the event `{"type": "result", "token", "value"}` (`stream` for each piece),
@@ -125,6 +129,9 @@ object PluginHost {
         internal val pending = AtomicInteger(0)
         internal val requests = ArrayDeque<Long>()
 
+        /** This session's own, gone with it. */
+        internal val cookies = PluginCookieJar()
+
         /** Time spent inside blocking host calls, which no watchdog counts against the plugin. */
         private val hostNanos = java.util.concurrent.atomic.AtomicLong(0)
 
@@ -139,6 +146,12 @@ object PluginHost {
                 hostNanos.addAndGet(System.nanoTime() - callStarted)
                 callStarted = 0L
             }
+        }
+
+        /** The session is over: nothing it left running is answered, and its cookies go. */
+        internal fun close() {
+            active = false
+            cookies.close()
         }
 
         /** How far a watchdog should push the deadline out: every host call so far, and the one in flight. */
@@ -163,7 +176,7 @@ object PluginHost {
     }
 
     fun unbind(handle: Long) {
-        bindings.remove(handle)?.active = false
+        bindings.remove(handle)?.close()
     }
 
     fun binding(handle: Long): Binding? = bindings[handle]
@@ -308,7 +321,7 @@ object PluginHost {
     }
 
     private fun run(binding: Binding, op: String, args: JsonObject, emit: (JsonElement) -> Unit = {}): JsonElement {
-        val call = PluginCall(binding.plugin, op, args, binding.surface, emit) { binding.active }
+        val call = PluginCall(binding.plugin, op, args, binding.surface, binding.cookies, emit) { binding.active }
         val store = binding.store
         if (op == "settings.set" && store != null) return setSetting(store, binding.plugin, args)
         return binding.services.call(call)

@@ -36,9 +36,11 @@ user granted.
    lists, or the server you typed into its settings, nothing else: no IP
    addresses, no `localhost`. The one exception is a server on your local
    network that you typed in yourself, which also needs `network.local` turned
-   on and may then use plain http. You see the hosts before install and again
-   when you grant it. Data saver stops it, and every request shows in Network
-   activity under the plugin's name.
+   on and may then use plain http. Only that server can set cookies: the
+   keyboard keeps them in memory, sends them back to that server alone, never
+   shows them to the plugin, and drops them when the panel closes. You see the
+   hosts before install and again when you grant it. Data saver stops it, and
+   every request shows in Network activity under the plugin's name.
 5. **Every risky permission is off until you turn it on.** `network`, `network.local`, `ai`,
    `field.read`, `clipboard.read`, `location` and `files` each need a switch on
    the plugin's page, behind a warning, and the global

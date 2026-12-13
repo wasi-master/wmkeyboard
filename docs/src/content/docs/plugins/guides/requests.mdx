@@ -99,7 +99,7 @@ computer.
 | Reply size | no limit | 1 MB. A larger reply raises `ConnectionError` |
 | Requests a minute | no limit | 60 for each plugin |
 | Redirects | `allow_redirects=`, `r.history` | the keyboard follows up to 5 itself. `allow_redirects=False` changes nothing, `r.history` is empty, and a sixth raises `TooManyRedirects` |
-| Cookies | a `Session` sends them back | kept in `r.cookies` and `s.cookies` for reading, but never sent. Use a token in a header to stay signed in |
+| Cookies | a `Session` sends them back | never sent to a site on the internet: `r.cookies` and `s.cookies` are for reading. Use a token in a header to stay signed in. For a server on the local network the keyboard [keeps and sends them itself](/plugins/guides/internet-and-ai/#cookies-from-a-local-server), with or without a `Session`, and `r.cookies` is empty |
 | Headers | any | the keyboard sets `User-Agent` (naming your plugin), `Cookie`, `Host`, `Connection`, `Content-Length` and `Proxy-Authorization`; yours are left out |
 | Methods | any | GET, POST, PUT, PATCH, DELETE and HEAD. `options()` raises `ValueError`. GET, DELETE and HEAD go without a body |
 | `verify=`, `cert=` | turn checks off, send a client certificate | ignored. Certificates are always checked |

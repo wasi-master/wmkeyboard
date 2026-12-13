@@ -3970,6 +3970,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - wm.log / print — One log, 512-char lines
     - wm.ui.set_input — Writes into one of the plugin's own text boxes, 8 KB cap; applied after the handler returns; panel only
     - wm.storage — get(key, default), set (strings only, ValueError on quota), remove, keys; 128 keys, 64-char keys, 8 KB per value, 64 KB per plugin
+    - Cookies for a local server (#1838) — session cookies from a server the user typed, on the local network only, matched on host, port and path, kept in memory while the panel is open and never shown to the script
     - wm.reminders — set(id, seconds, text) raises ValueError, cancel returns a bool, list gives [{id, time, text}]; 64 pending, 200 chars
     - wm.timestamp — year, month, day, hour=12, minute=0, second=0 in local time with lenient rollover
     - Dict attribute reads — d.key reads a key when present, else a dict method, so e.type works on an event

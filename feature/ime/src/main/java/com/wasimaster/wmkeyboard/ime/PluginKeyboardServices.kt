@@ -32,6 +32,7 @@ import com.wasimaster.wmkeyboard.core.netlog.NetLog
 import com.wasimaster.wmkeyboard.core.netlog.NetSource
 import com.wasimaster.wmkeyboard.core.plugins.PluginCall
 import com.wasimaster.wmkeyboard.core.plugins.PluginCallException
+import com.wasimaster.wmkeyboard.core.plugins.PluginCookieJar
 import com.wasimaster.wmkeyboard.core.plugins.PluginHost
 import com.wasimaster.wmkeyboard.core.plugins.PluginReminderAlarms
 import com.wasimaster.wmkeyboard.core.plugins.PluginSecrets
@@ -424,8 +425,10 @@ internal class PluginKeyboardServices(
 
     /**
      * One request, redirects followed by hand so each new host is checked
-     * against the plugin's list again. No cookies, the keyboard's own user
-     * agent, 1 MB at most, and a row in Network activity for each hop.
+     * against the plugin's list again. The keyboard's own user agent, 1 MB at
+     * most, and a row in Network activity for each hop. Cookies only for a
+     * server on the local network, and only while this session is open
+     * ([PluginCookieJar]): the script can neither set nor read them.
      */
     private fun http(call: PluginCall): JsonElement {
         val method = call.string("method")?.uppercase()?.takeIf { it in METHODS } ?: "GET"
@@ -434,7 +437,7 @@ internal class PluginKeyboardServices(
         var url = withParams(call.string("url").orEmpty(), call.args["params"] as? JsonObject)
         val headers = (call.args["headers"] as? JsonObject).orEmpty()
             .mapValues { (it.value as? JsonPrimitive)?.contentOrNull.orEmpty() }
-            .filterKeys { it.lowercase() !in FORBIDDEN_HEADERS }
+            .filterKeys { it.trim().lowercase() !in FORBIDDEN_HEADERS }
         val body = body(call)
         var currentMethod = method
         repeat(MAX_REDIRECTS + 1) {
@@ -452,6 +455,7 @@ internal class PluginKeyboardServices(
                 // ask each app to say who it is and how to contact it.
                 connection.setRequestProperty("User-Agent", "$USER_AGENT ${call.plugin.id}/${call.plugin.version} ($CONTACT)")
                 for ((k, v) in headers) connection.setRequestProperty(k, v)
+                call.cookies.header(url)?.let { connection.setRequestProperty("Cookie", it) }
                 if (body != null && currentMethod !in setOf("GET", "DELETE")) {
                     connection.doOutput = true
                     // The plugin's own type wins: a multipart form, a picture, XML.
@@ -462,9 +466,12 @@ internal class PluginKeyboardServices(
                     net.sent(body.first.size.toLong())
                 }
                 val status = connection.responseCode
+                call.cookies.accept(url, setCookies(connection))
                 val location = connection.getHeaderField("Location")
                 if (status in 300..399 && location != null) {
-                    url = URL(URL(url), location).toString()
+                    val next = URL(URL(url), location).toString()
+                    call.cookies.redirected(url, next)
+                    url = next
                     if (status == 303 || ((status == 301 || status == 302) && currentMethod == "POST")) currentMethod = "GET"
                     net.end()
                     return@repeat
@@ -473,6 +480,7 @@ internal class PluginKeyboardServices(
                 val bytes = stream?.use { readCapped(it, MAX_REPLY) } ?: ByteArray(0)
                 net.received(bytes.size.toLong())
                 net.end()
+                val hidden = if (call.cookies.hides(url)) COOKIE_REPLY_HEADERS else emptySet()
                 return buildJsonObject {
                     put("status", status)
                     put("reason", connection.responseMessage.orEmpty())
@@ -480,7 +488,9 @@ internal class PluginKeyboardServices(
                     put(
                         "headers",
                         buildJsonObject {
-                            for ((k, v) in connection.headerFields) if (k != null && v.isNotEmpty()) put(k, v.joinToString(", "))
+                            for ((k, v) in connection.headerFields) {
+                                if (k != null && v.isNotEmpty() && k.lowercase() !in hidden) put(k, v.joinToString(", "))
+                            }
                         },
                     )
                     put("text", if (binary) "" else bytes.decodeToString())
@@ -499,6 +509,12 @@ internal class PluginKeyboardServices(
         }
         throw PluginCallException("ConnectionError", "too many redirects")
     }
+
+    /** The reply's `Set-Cookie` lines, one for each cookie: joined, their dates' commas would split them. */
+    private fun setCookies(connection: HttpURLConnection): List<String> =
+        connection.headerFields.entries
+            .filter { (name, _) -> name.equals("Set-Cookie", ignoreCase = true) }
+            .flatMap { it.value }
 
     private class PluginTooLarge : IOException("too large")
 
@@ -1230,7 +1246,11 @@ internal class PluginKeyboardServices(
         private val IMAGE_TYPES = setOf("image/png", "image/jpeg", "image/gif", "image/webp")
 
         /** Headers a plugin may not set: who the request is from, and how it is routed. */
-        private val FORBIDDEN_HEADERS = setOf("host", "cookie", "user-agent", "proxy-authorization", "connection", "content-length")
+        private val FORBIDDEN_HEADERS =
+            setOf("host", "cookie", "cookie2", "user-agent", "proxy-authorization", "connection", "content-length")
+
+        /** What a reply from the local network keeps from the script: its cookies are the jar's. */
+        private val COOKIE_REPLY_HEADERS = setOf("set-cookie", "set-cookie2")
         private const val USER_AGENT = "WMKeyboard-Plugin"
         private val CONTACT: String get() = "+${Site.url()}"
         private const val MAX_REDIRECTS = 5

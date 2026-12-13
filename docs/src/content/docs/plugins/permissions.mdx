@@ -210,6 +210,11 @@ may use http or https. `localhost`, `127.0.0.1` and every public IP address
 stay refused, with or without the grant, and plain http to anywhere else is
 still refused.
 
+A local server can also set cookies, which routers and smart plugs use to keep
+a client signed in. The keyboard holds them in memory while the plugin's panel
+is open and sends them back to that server only. The plugin can't read them
+([Cookies from a local server](/plugins/guides/internet-and-ai/#cookies-from-a-local-server)).
+
 Without the grant, a request to the typed server raises `PermissionError` and
 the keyboard asks for it over the panel, as for any risky permission.
 

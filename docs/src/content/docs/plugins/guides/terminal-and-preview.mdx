@@ -23,7 +23,7 @@ counts as allowed, as in the plugin editor.
 
 | Calls | On your computer |
 |---|---|
-| `http` | Real https requests, only to the `hosts` in `plugin.json` (and a server typed into a `host` setting). The keyboard's limits apply: 60 requests a minute, 15 seconds, 1 MB replies, redirects checked again at each hop, no cookies |
+| `http` | Real https requests, only to the `hosts` in `plugin.json` (and a server typed into a `host` setting). The keyboard's limits apply: 60 requests a minute, 15 seconds, 1 MB replies, redirects checked again at each hop. No cookies, not even for a server on the local network, where [the phone keeps them](/plugins/guides/internet-and-ai/#cookies-from-a-local-server) |
 | `wm.storage`, `plugin.state(persist=True)`, `wm.reminders` | Real, kept in `.wmpy/` in the plugin folder |
 | `wm.secrets`, secret settings | Kept in `.wmpy/secrets.json` |
 | `plugin.settings` | The defaults in `plugin.json`, then what the plugin saved in `.wmpy/settings.json`, then `--set` |

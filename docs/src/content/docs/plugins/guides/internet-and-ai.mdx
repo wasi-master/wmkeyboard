@@ -153,7 +153,8 @@ builds this step by step.
 - Nothing is sent while Data saver is on.
 - Each request shows in the keyboard's Network activity under your plugin's
   name, so the user can see what you sent and where.
-- No cookies are kept between requests.
+- No cookies are kept between requests, except for the user's own server on
+  the local network ([below](#cookies-from-a-local-server)).
 - The User-Agent is `WMKeyboard-Plugin`, your plugin's id and version, and
   the keyboard's website, such as
   `WMKeyboard-Plugin com.example.weather/1.0.0 (+https://wmkeyboard.pages.dev)`.
@@ -266,6 +267,29 @@ turns it on, a request to that server raises `PermissionError`.
 The web editor cannot reach local servers, because browsers block a page
 from doing so; a request there raises `ConnectionError`. Test those on the
 phone, or with mock answers in [automatic tests](/plugins/guides/testing/#automatic-tests).
+
+#### Cookies from a local server
+
+Routers, smart plugs and lamps often sign you in with a session cookie: the
+first reply sets it, and every request after that has to bring it back. For a
+server on the local network the keyboard does this for you, whichever of
+`http`, `requests` and `httpx` you use. Make the request that signs in, then
+the next one. There is nothing to read or set.
+
+- A cookie goes back only to the host and port that set it, on the paths it
+  covers. `Path`, `Max-Age`, `Expires` and `Secure` work as in a browser.
+- Cookies last while your panel is open. Close it and they are gone, so sign in
+  again when a server answers 401 or 403. An action, and each other run of your
+  plugin, starts with none. They are never saved and never shared with another
+  plugin.
+- A redirect to a different host drops them all.
+- The keyboard keeps up to 32, each of 4 KB at most and 16 KB together, and
+  drops the oldest first.
+- Your script never sees them. `Set-Cookie` is missing from the reply's headers,
+  and a `Cookie` header of your own is left out, as it is everywhere.
+
+Sites on the internet get no cookies, whatever they set. `wmpy` on a computer
+sends none to a local server either, so test such a sign-in on the phone.
 
 ## The AI model
 

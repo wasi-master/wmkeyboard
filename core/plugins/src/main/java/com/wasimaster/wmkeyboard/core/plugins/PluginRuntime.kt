@@ -609,7 +609,7 @@ class PluginRuntime(
     private fun abandon(current: Session) {
         current.revoked = true
         current.watch?.cancel(false)
-        current.binding?.active = false
+        current.binding?.close()
         synchronized(this) {
             current.timers.values.forEach { it.cancel(false) }
             current.timers.clear()
