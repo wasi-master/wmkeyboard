@@ -104,6 +104,10 @@ class HandwritingFullScreenControls(
     val onBarBounds: (IntRect, Int?) -> Unit = { _, _ -> },
     /** The bar was let go somewhere else: where, as shares of its travel. */
     val onBarMoved: (Float, Float) -> Unit = { _, _ -> },
+    /** Hold recognition while a stylus or finger stroke is actively down. */
+    val onStrokeStart: () -> Unit = {},
+    /** Re-arm pending recognition when a started gesture finishes empty. */
+    val onStrokeCancel: () -> Unit = {},
 )
 
 val LocalHandwritingFullScreen = staticCompositionLocalOf { HandwritingFullScreenControls() }

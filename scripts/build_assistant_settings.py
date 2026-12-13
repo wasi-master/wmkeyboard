@@ -44,7 +44,7 @@ BLOCKED_SETTERS = re.compile(
     r"Lock(?!s?Key)|Password|Passphrase|Credential|Secret|Token|ApiKey|Biometric|Encrypt|Certificate"
     r"|Backup|Sync|Automation|Shizuku|Root|Shell|Remote|Server|Url|Endpoint|Account|Plugin"
     r"|Share[A-Z]?\w*Activity|Debug|Update(?:Check|s)|Delete(?:Originals|After)|AiMcp|AiToolsAllow"
-    r"|SettingsHistory|EditsImported|SecureFields|CatchScreenshots|TrackpadMouse|SettingsAssistant|Kde|WmPass|Vault|HomeAssistant|SmartHome|DirectBoot|VerifyChecksums",
+    r"|SettingsHistory|EditsImported|SecureFields|CatchScreenshots|TrackpadMouse|SettingsAssistant|Kde|WmPass|Vault|HomeAssistant|SmartHome|DirectBoot|VerifyChecksums|OnyxPen",
 )
 # Setters of the settings AssistantSettings.kt lists by hand, under names of their own.
 HAND = "assistant/AssistantSettings.kt"
