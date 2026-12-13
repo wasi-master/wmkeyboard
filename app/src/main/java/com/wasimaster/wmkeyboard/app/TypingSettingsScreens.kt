@@ -882,6 +882,7 @@ internal fun TypingWritingSettings(
     val smartPunctuationOn = settings.watch { it.autoText.smartPunctuation }
     val recaseOn = settings.watch { it.textEditing.recapitalizeSelectionWithShift }
     val capitalizeOn = settings.watch { it.autoText.capitalize }
+    val capitalizeWordsOn = settings.watch { it.autoText.capitalizeWords }
     val spaceAfterPickOn = settings.watch { it.suggestionStrip.autoSpaceAfterSuggestion }
     val spaceAfterGlideOn = settings.watch { it.gesture.autoSpaceAfterGlide }
     SettingsGroup(stringResource(R.string.typing_group_capitals_title)) {
@@ -903,7 +904,7 @@ internal fun TypingWritingSettings(
                 default = SettingsDefaults.autoText.capitalizeWords,
             ) { scope.launch { repository.setAutoCapitalizeWords(it) } }
         }
-        item(visible = capitalizeOn && settings.watch { it.autoText.capitalizeWords }, level = SettingLevel.STANDARD) {
+        item(visible = capitalizeOn && capitalizeWordsOn, level = SettingLevel.STANDARD) {
             ToggleSetting(
                 R.string.typing_auto_capitalize_word_parts_title,
                 stringResource(R.string.typing_auto_capitalize_word_parts_subtitle),
