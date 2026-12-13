@@ -80,6 +80,7 @@ import kotlinx.coroutines.withContext
 import com.wasimaster.wmkeyboard.BuildConfig
 import com.wasimaster.wmkeyboard.core.settings.BackupCrypto
 import com.wasimaster.wmkeyboard.core.settings.ConfigBackup
+import com.wasimaster.wmkeyboard.core.settings.SelectiveRestore
 import com.wasimaster.wmkeyboard.core.settings.SettingsBackup
 import com.wasimaster.wmkeyboard.core.settings.AutoBackupIntervals
 import com.wasimaster.wmkeyboard.core.settings.AutoBackupKeepRange
@@ -240,6 +241,8 @@ private sealed interface PendingImport {
      */
     data class Config(
         val summary: ConfigBackup.Summary,
+        /** The same file, for restoring some of it (#1796). */
+        val source: RestoreSource,
         val restore: suspend () -> SettingsRepository.ConfigImportResult,
     ) : PendingImport
     data class Legacy(val text: String) : PendingImport
@@ -1326,7 +1329,13 @@ internal fun BackupSettings(
             val open = { context.contentResolver.requireInputStream(uri) }
             val summary = withContext(Dispatchers.IO) { repository.summarizeConfig(open) }
             if (summary != null) {
-                confirmImport = PendingImport.Config(summary) { repository.importConfig(open) }
+                confirmImport = PendingImport.Config(
+                    summary,
+                    source = RestoreSource { read ->
+                        read(open)
+                        null
+                    },
+                ) { repository.importConfig(open) }
                 return@launch
             }
             val text = withContext(Dispatchers.IO) {
@@ -1347,6 +1356,10 @@ internal fun BackupSettings(
                         repository.describeConfig(parsed),
                         repository.configContainsSecrets(parsed),
                     ),
+                    source = RestoreSource { read ->
+                        read { text.byteInputStream() }
+                        null
+                    },
                 ) { repository.importConfig(text) }
                 SettingsBackup.decode(text) != null -> PendingImport.Legacy(text)
                 else -> {
@@ -1542,6 +1555,65 @@ internal fun BackupSettings(
 
     foreignUri?.let { uri -> ImportFileDialog(repository, uri) { foreignUri = null } }
 
+    val showImported: (SettingsRepository.ConfigImportResult?, SelectiveRestore.Choice?) -> Unit = { result, choice ->
+        message = when (result) {
+            // The file went away or stopped reading
+            // between the summary and the restore.
+            null -> context.getString(R.string.backup_import_read_error)
+            is SettingsRepository.ConfigImportResult.Applied -> buildString {
+                if (result.restored.isEmpty()) {
+                    append(context.getString(R.string.backup_restore_nothing))
+                } else {
+                    append(
+                        context.getString(
+                            R.string.backup_restore_done,
+                            restoredNames(context, result.restored, choice),
+                        ),
+                    )
+                    append("\n\n")
+                    append(context.getString(R.string.backup_restore_permissions_note))
+                    offerPermissions = true
+                    val missing = FeatureLibraryList.missingCount()
+                    if (missing > 0) {
+                        append("\n\n")
+                        append(
+                            context.resources.getQuantityString(
+                                R.plurals.feature_libraries_after_restore,
+                                missing,
+                                missing,
+                            ),
+                        )
+                        offerLibraries = true
+                    }
+                }
+                if (result.settingsFailed) {
+                    append("\n\n")
+                    append(context.getString(R.string.backup_restore_settings_failed))
+                }
+            }
+            SettingsRepository.ConfigImportResult.NotABackup ->
+                context.getString(R.string.backup_not_a_backup)
+        }
+    }
+
+    // Only some of the file: the same file, as a list to tick (#1796).
+    var choosing by remember { mutableStateOf<RestoreSource?>(null) }
+    choosing?.let { source ->
+        RestoreChooserDialog(
+            source = source,
+            repository = repository,
+            onDone = { done ->
+                choosing = null
+                showImported(done.result, done.choice)
+            },
+            onFailed = { problem ->
+                choosing = null
+                message = problem
+            },
+            onDismiss = { choosing = null },
+        )
+    }
+
     when (val pending = confirmImport) {
         is PendingImport.Config -> {
             val counts = pending.summary.counts
@@ -1590,52 +1662,15 @@ internal fun BackupSettings(
                     TextButton(onClick = {
                         confirmImport = null
                         scope.launch {
-                            message = when (val result = runCancellable { pending.restore() }.getOrNull()) {
-                                // The file went away or stopped reading
-                                // between the summary and the restore.
-                                null -> context.getString(R.string.backup_import_read_error)
-                                is SettingsRepository.ConfigImportResult.Applied -> buildString {
-                                    if (result.restored.isEmpty()) {
-                                        append(context.getString(R.string.backup_restore_nothing))
-                                    } else {
-                                        append(
-                                            context.getString(
-                                                R.string.backup_restore_done,
-                                                result.restored.joinToString {
-                                                    sectionLabelLowercase(context, it)
-                                                },
-                                            ),
-                                        )
-                                        append("\n\n")
-                                        append(context.getString(R.string.backup_restore_permissions_note))
-                                        offerPermissions = true
-                                        val missing = FeatureLibraryList.missingCount()
-                                        if (missing > 0) {
-                                            append("\n\n")
-                                            append(
-                                                context.resources.getQuantityString(
-                                                    R.plurals.feature_libraries_after_restore,
-                                                    missing,
-                                                    missing,
-                                                ),
-                                            )
-                                            offerLibraries = true
-                                        }
-                                    }
-                                    if (result.settingsFailed) {
-                                        append("\n\n")
-                                        append(
-                                            context.getString(R.string.backup_restore_settings_failed),
-                                        )
-                                    }
-                                }
-                                SettingsRepository.ConfigImportResult.NotABackup ->
-                                    context.getString(R.string.backup_not_a_backup)
-                            }
+                            showImported(runCancellable { pending.restore() }.getOrNull(), null)
                         }
                     }) { Text(stringResource(CommonR.string.common_import)) }
                 },
                 dismissButton = {
+                    TextButton(onClick = {
+                        confirmImport = null
+                        choosing = pending.source
+                    }) { Text(stringResource(R.string.restore_choose_button)) }
                     TextButton(onClick = { confirmImport = null }) {
                         Text(stringResource(CommonR.string.common_cancel))
                     }
@@ -1696,6 +1731,10 @@ internal fun BackupSettings(
                     }) { Text(stringResource(CommonR.string.common_import)) }
                 },
                 dismissButton = {
+                    TextButton(onClick = {
+                        confirmImport = null
+                        choosing = settingsFileSource(context, pending.text)
+                    }) { Text(stringResource(R.string.restore_choose_button)) }
                     TextButton(onClick = { confirmImport = null }) {
                         Text(stringResource(CommonR.string.common_cancel))
                     }

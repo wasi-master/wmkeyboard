@@ -268,7 +268,9 @@ The size limit scales with how much memory Android gives the app, at twice the r
 
 Below the parts the file holds, the dialog names the parts it doesn't, which stay as they are on this phone. A file holds only what was picked when it was made, and **Export to a file**, the automatic backup and sync each keep their own list: the automatic backup leaves the clipboard and your typed words out unless you tick them, whatever the export list says.
 
-Confirming a current-format import applies each section independently and merges or replaces depending on which one it is:
+**Choose…**, beside **Import**, opens the file as a full-screen list instead (since 0.6.9). Every part has a check box, and most open to show the items inside, each with its own. The buttons along the top tick many at once: **Everything**, **Nothing**, **Only what is new**, **Only settings** and **Everything but settings**. A ticked part that can do both has **Add to what is here**, which is selected to start with, and **Replace what is here**. **Restore** writes what is ticked and leaves the rest of the device as it was. It is there for the older settings-only file and for an encrypted backup too, once the passphrase is typed. See [Restoring only some of it](/privacy/backup/#restoring-only-some-of-it).
+
+Confirming a current-format import with **Import** applies each section independently and merges or replaces depending on which one it is:
 
 | Section | On import |
 |---|---|

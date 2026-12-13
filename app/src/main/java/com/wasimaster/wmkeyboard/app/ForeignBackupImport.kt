@@ -349,13 +349,19 @@ private fun themeSpecOf(theme: ForeignTheme): ThemeSpec? = when (theme) {
 }
 
 @Composable
-private fun ForeignSectionHeader(title: String, state: ToggleableState, onToggle: (Boolean) -> Unit) {
+internal fun ForeignSectionHeader(
+    title: String,
+    state: ToggleableState,
+    onToggle: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val description = stringResource(R.string.foreign_backup_section_toggle_desc, title)
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onToggle(state != ToggleableState.On) }
+            .then(modifier)
             .padding(start = 4.dp, end = 16.dp, top = 12.dp),
     ) {
         TriStateCheckbox(
@@ -370,6 +376,18 @@ private fun ForeignSectionHeader(title: String, state: ToggleableState, onToggle
 @Composable
 private fun ForeignItemRow(row: ForeignRow, checked: Boolean, onChecked: (Boolean) -> Unit) {
     val context = LocalContext.current
+    PickItemRow(row.title(context), row.subtitle(context), row.swatch, checked, onChecked)
+}
+
+/** One thing to tick in a list of what a file holds. */
+@Composable
+internal fun PickItemRow(
+    title: String,
+    subtitle: String?,
+    swatch: List<Long>,
+    checked: Boolean,
+    onChecked: (Boolean) -> Unit,
+) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
@@ -379,15 +397,15 @@ private fun ForeignItemRow(row: ForeignRow, checked: Boolean, onChecked: (Boolea
     ) {
         Checkbox(checked = checked, onCheckedChange = onChecked)
         Column(Modifier.weight(1f)) {
-            Text(row.title(context), style = MaterialTheme.typography.bodyLarge)
-            row.subtitle(context)?.let {
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+            subtitle?.let {
                 Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-        if (row.swatch.isNotEmpty()) {
+        if (swatch.isNotEmpty()) {
             Spacer(Modifier.size(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                for (colour in row.swatch) {
+                for (colour in swatch) {
                     Box(
                         Modifier
                             .size(20.dp)

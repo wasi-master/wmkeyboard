@@ -16,6 +16,8 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.text.KeyboardOptions
@@ -25,7 +27,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
@@ -121,6 +122,7 @@ import com.wasimaster.wmkeyboard.core.plugins.PluginStore
 import com.wasimaster.wmkeyboard.core.plugins.resolve
 import com.wasimaster.wmkeyboard.core.settings.BackupCrypto
 import com.wasimaster.wmkeyboard.core.settings.ConfigBackup
+import com.wasimaster.wmkeyboard.core.settings.SelectiveRestore
 import com.wasimaster.wmkeyboard.core.settings.DeviceForm
 import com.wasimaster.wmkeyboard.core.settings.KeyboardSettings
 import com.wasimaster.wmkeyboard.core.settings.SettingsBackup
@@ -1294,6 +1296,12 @@ private data class ImportProposal(
     val language: String? = null,
     /** Set instead of [apply] by a proposal that has a [language] to settle. */
     val applyWithLanguage: (suspend (String) -> String)? = null,
+    /**
+     * Set by a backup of ours, beside its [apply] or [applyWithPassphrase]:
+     * the same file as a list to tick, for restoring some of it (#1796).
+     * Takes the passphrase that was typed, empty where none is asked for.
+     */
+    val choose: ((String) -> RestoreSource)? = null,
 ) {
     /** Whether there is anything to press the confirm button for. */
     val actionable: Boolean
@@ -1351,6 +1359,8 @@ internal fun ImportFileDialog(
     var opened by remember(uri) { mutableStateOf<WMFileTypes.Opened?>(null) }
     var message by remember { mutableStateOf<String?>(null) }
     var working by remember { mutableStateOf(false) }
+    var choosing by remember(uri) { mutableStateOf<RestoreSource?>(null) }
+    var passphrase by remember { mutableStateOf("") }
 
     LaunchedEffect(uri) {
         if (uri == null) return@LaunchedEffect
@@ -1393,6 +1403,25 @@ internal fun ImportFileDialog(
             OfflineFilesDialog(uri, state.kind, onClose)
             return
         }
+
+        // A backup of ours being picked from (#1796). Closing the list goes
+        // back to the question it was opened from.
+        choosing?.let { source ->
+            RestoreChooserDialog(
+                source = source,
+                repository = repository,
+                onDone = { done ->
+                    message = restoredMessage(context, done.result, done.choice, onImported)
+                    choosing = null
+                },
+                onFailed = { problem ->
+                    message = problem
+                    choosing = null
+                },
+                onDismiss = { choosing = null },
+            )
+            return
+        }
     }
 
     // A plugin is checked before there is anything to offer.
@@ -1412,7 +1441,6 @@ internal fun ImportFileDialog(
     } else {
         null
     }
-    var passphrase by remember { mutableStateOf("") }
     var language by remember(proposal) { mutableStateOf(proposal?.language.orEmpty()) }
     var pickingLanguage by remember { mutableStateOf(false) }
     val needsPassphrase = proposal?.applyWithPassphrase != null
@@ -1537,6 +1565,13 @@ internal fun ImportFileDialog(
             }
         },
         dismissButton = {
+            val choose = proposal?.choose
+            if (choose != null && messageText == null) {
+                TextButton(
+                    onClick = { choosing = choose(passphrase) },
+                    enabled = !working && (!needsPassphrase || passphrase.isNotEmpty()),
+                ) { Text(stringResource(R.string.restore_choose_button)) }
+            }
             if (unreadable || checking || proposal?.actionable == true) {
                 TextButton(onClick = onClose, enabled = !working) {
                     Text(stringResource(CommonR.string.common_cancel))
@@ -1570,6 +1605,7 @@ internal fun ImportFileDialog(
  * The look is the Material alert dialog's: same shape, colour, padding and
  * type.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ImportShell(
     onDismissRequest: () -> Unit,
@@ -1627,11 +1663,11 @@ private fun ImportShell(
                             ) { text() }
                         }
                     }
-                    if (showButtons) Row(
+                    if (showButtons) FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-                        verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier.fillMaxWidth().padding(top = 24.dp),
                     ) {
+                        // Onto a second line where three buttons are too long for one.
                         dismissButton()
                         confirmButton()
                     }
@@ -2477,6 +2513,10 @@ private fun proposalFor(
             counts = repository.describeConfig(state.parsed),
             hasSecrets = repository.configContainsSecrets(state.parsed),
             onImported = onImported,
+            source = RestoreSource { read ->
+                read { state.text.byteInputStream() }
+                null
+            },
         ) { repository.importConfig(state.text) }
 
         is WMFileTypes.Opened.ConfigFile -> configProposal(
@@ -2484,6 +2524,10 @@ private fun proposalFor(
             counts = state.summary.counts,
             hasSecrets = state.summary.hasSecrets,
             onImported = onImported,
+            source = RestoreSource { read ->
+                read { context.contentResolver.requireInputStream(uri) }
+                null
+            },
         ) { repository.importConfig { context.contentResolver.requireInputStream(uri) } }
 
         WMFileTypes.Opened.EncryptedConfig -> ImportProposal(
@@ -2493,56 +2537,13 @@ private fun proposalFor(
             // usual "this file contains…" summary is not available here. The
             // ordinary confirmation appears afterwards, on the decrypted text.
             applyWithPassphrase = { entered ->
-                // Into a file in the cache a piece at a time, every tag
-                // checked, and restored from there a section at a time: the
-                // bundle is never held whole (#1080). Nothing is restored
-                // from a file that failed a tag anywhere.
-                val plain = File(context.cacheDir, "restore-decrypted.wmconfig.json")
-                try {
-                    val decrypted = withContext(Dispatchers.IO) {
-                        runCancellable {
-                            context.contentResolver.requireInputStream(uri).use { input ->
-                                plain.outputStream().buffered().use { out ->
-                                    BackupCrypto.decryptTo(input, entered.toCharArray(), out)
-                                }
-                            }
-                        }.getOrElse { BackupCrypto.DecryptResult.BadPassphraseOrCorrupt }
-                    }
-                    // The tag cannot tell a wrong passphrase from a damaged
-                    // file, and pretending otherwise would be a lie in one of
-                    // the two cases. Say both.
-                    if (decrypted == BackupCrypto.DecryptResult.UnsupportedVersion) {
-                        // Not the passphrase: a later build wrote this file in a
-                        // way this one cannot read yet.
-                        context.getString(R.string.import_encrypted_newer)
-                    } else if (decrypted != null) {
-                        context.getString(R.string.import_encrypted_failed)
-                    } else {
-                        when (
-                            val result = runCancellable { repository.importConfig { plain.inputStream() } }.getOrNull()
-                        ) {
-                            is SettingsRepository.ConfigImportResult.Applied ->
-                                if (result.restored.isEmpty()) {
-                                    context.getString(R.string.import_backup_nothing)
-                                } else {
-                                    if (!result.settingsFailed) onImported()
-                                    context.getString(
-                                        R.string.import_backup_restored,
-                                        result.restored.joinToString {
-                                            sectionLabelLowercase(context, it)
-                                        },
-                                    )
-                                }
-                            SettingsRepository.ConfigImportResult.NotABackup ->
-                                context.getString(R.string.import_not_a_backup)
-                            null -> context.getString(R.string.import_encrypted_failed)
-                        }
-                    }
-                } finally {
-                    // Plaintext of a backup the user protected: never left behind.
-                    withContext(NonCancellable + Dispatchers.IO) { plain.delete() }
+                var result: SettingsRepository.ConfigImportResult? = null
+                val problem = encryptedBackupSource(context, uri, entered).read { open ->
+                    result = runCancellable { repository.importConfig(open) }.getOrNull()
                 }
+                problem ?: restoredMessage(context, result, null, onImported)
             },
+            choose = { entered -> encryptedBackupSource(context, uri, entered) },
         )
 
         is WMFileTypes.Opened.Settings -> ImportProposal(
@@ -2585,6 +2586,7 @@ private fun proposalFor(
                         context.getString(R.string.import_not_a_settings_backup)
                 }
             },
+            choose = { settingsFileSource(context, state.text) },
         )
 
         is WMFileTypes.Opened.Snippets -> ImportProposal(
@@ -3386,6 +3388,7 @@ private fun configProposal(
     counts: Map<ConfigBackup.Section, Int>,
     hasSecrets: Boolean,
     onImported: () -> Unit,
+    source: RestoreSource,
     restore: suspend () -> SettingsRepository.ConfigImportResult,
 ): ImportProposal = ImportProposal(
     titleRes = R.string.import_backup_title,
@@ -3407,36 +3410,84 @@ private fun configProposal(
             append("\n\n").append(context.getString(R.string.import_api_keys_note))
         }
     },
-    apply = {
-        when (val result = runCancellable { restore() }.getOrNull()) {
-            is SettingsRepository.ConfigImportResult.Applied -> buildString {
-                if (result.restored.isNotEmpty() && !result.settingsFailed) onImported()
-                if (result.restored.isEmpty()) {
-                    append(context.getString(R.string.import_backup_nothing))
-                } else {
-                    append(
-                        context.getString(
-                            R.string.import_backup_restored,
-                            // Each name carries its own mid-sentence form. A
-                            // translated name cannot be put into lower case in
-                            // code.
-                            result.restored.joinToString {
-                                sectionLabelLowercase(context, it)
-                            },
-                        ),
-                    )
-                }
-                if (result.settingsFailed) {
-                    append("\n\n")
-                    append(context.getString(R.string.import_backup_settings_failed))
-                }
-            }
-            SettingsRepository.ConfigImportResult.NotABackup ->
-                context.getString(R.string.import_not_a_backup)
-            null -> context.getString(R.string.import_file_unreadable)
-        }
-    },
+    apply = { restoredMessage(context, runCancellable { restore() }.getOrNull(), null, onImported) },
+    choose = { source },
 )
+
+/**
+ * What a restore of one of our bundles did, for the dialog's last page.
+ * [choice] is what was picked of it, or null for a restore of everything.
+ */
+private fun restoredMessage(
+    context: android.content.Context,
+    result: SettingsRepository.ConfigImportResult?,
+    choice: SelectiveRestore.Choice?,
+    onImported: () -> Unit,
+): String = when (result) {
+    is SettingsRepository.ConfigImportResult.Applied -> buildString {
+        if (result.restored.isNotEmpty() && !result.settingsFailed) onImported()
+        if (result.restored.isEmpty()) {
+            append(context.getString(R.string.import_backup_nothing))
+        } else {
+            append(context.getString(R.string.import_backup_restored, restoredNames(context, result.restored, choice)))
+        }
+        if (result.settingsFailed) {
+            append("\n\n")
+            append(context.getString(R.string.import_backup_settings_failed))
+        }
+    }
+    SettingsRepository.ConfigImportResult.NotABackup -> context.getString(R.string.import_not_a_backup)
+    null -> context.getString(R.string.import_file_unreadable)
+}
+
+private const val DECRYPTED_PREFIX = "restore-decrypted"
+
+/**
+ * A passphrase-protected bundle, opened with [passphrase] each time it is read.
+ *
+ * Into a file in the cache a piece at a time, every tag checked, and read from
+ * there a section at a time: the bundle is never held whole (#1080). Nothing is
+ * read from a file that failed a tag anywhere.
+ */
+private fun encryptedBackupSource(
+    context: android.content.Context,
+    uri: Uri,
+    passphrase: String,
+): RestoreSource = RestoreSource { read ->
+    // Its own name each time: a list closed while it was still being decrypted
+    // deletes its file late, and must not take the next one's. What a killed
+    // process left goes first.
+    val plain = withContext(Dispatchers.IO) {
+        context.cacheDir.listFiles { file -> file.name.startsWith(DECRYPTED_PREFIX) }?.forEach { it.delete() }
+        File(context.cacheDir, "$DECRYPTED_PREFIX-${java.util.UUID.randomUUID()}.wmconfig.json")
+    }
+    try {
+        val decrypted = withContext(Dispatchers.IO) {
+            runCancellable {
+                context.contentResolver.requireInputStream(uri).use { input ->
+                    plain.outputStream().buffered().use { out ->
+                        BackupCrypto.decryptTo(input, passphrase.toCharArray(), out)
+                    }
+                }
+            }.getOrElse { BackupCrypto.DecryptResult.BadPassphraseOrCorrupt }
+        }
+        // The tag cannot tell a wrong passphrase from a damaged file, and
+        // pretending otherwise would be a lie in one of the two cases. Say both.
+        if (decrypted == BackupCrypto.DecryptResult.UnsupportedVersion) {
+            // Not the passphrase: a later build wrote this file in a way this
+            // one cannot read yet.
+            context.getString(R.string.import_encrypted_newer)
+        } else if (decrypted != null) {
+            context.getString(R.string.import_encrypted_failed)
+        } else {
+            read { plain.inputStream() }
+            null
+        }
+    } finally {
+        // Plaintext of a backup the user protected: never left behind.
+        withContext(NonCancellable + Dispatchers.IO) { plain.delete() }
+    }
+}
 
 /**
  * What the Files tool's preview shows for a file this app imports: the

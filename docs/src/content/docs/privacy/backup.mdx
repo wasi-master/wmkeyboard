@@ -100,6 +100,9 @@ confirmation once it opens.
 Opening a `.wmconfig.json` file from a file manager works the same way. It
 launches the same confirmation dialog rather than importing silently.
 
+**Import** restores everything in the file. To take only some of it, see
+[Restoring only some of it](#restoring-only-some-of-it).
+
 Each section behaves differently once you confirm, and the difference matters
 more than the in-app dialog's one-line summary suggests:
 
@@ -117,6 +120,43 @@ more than the in-app dialog's one-line summary suggests:
 | Notes | **Replaces,** keeping the locked notes already on the phone when the file was made without them. A keyboard already running reloads the file rather than saving its own list over it. |
 | AI memory | **Replaces.** The saved facts on the phone are swapped for the ones in the file, and the chats pick them up at once. |
 | To-do list | **Replaces.** The list comes from the file, and a keyboard already running reloads it rather than saving its own over it. A task-app sync that is set up keeps its own record on the phone. |
+
+### Restoring only some of it
+
+Since 0.6.9, the confirmation has a **Choose…** button beside **Import**. It
+opens the file as a list of its parts, with a check box on each. A part you
+untick is left alone on this device.
+
+Tap a part to see what is in it. Themes, custom layouts, snippets, notes, to-do
+items, alarms, word lists, sticker packs, icon packs and saved AI facts can be
+ticked one by one. Snippets sit under their folders, and a folder's box ticks
+everything in it. Settings are ticked by group, such as **Typing**,
+**Appearance** or **Voice typing**, and each group says how many of its settings
+are set differently here. API keys and passwords are a group of their own. The
+dictionary, the clipboard history, emoji history, kaomoji, vocabulary, typing
+statistics and the swipe style come back whole or not at all.
+
+An item that this device already has is marked **Already on this device**. Leave
+it ticked and it takes the copy from the backup; a sticker or icon pack ends up
+with what either copy has. **Only what is new**, one of the
+buttons at the top, unticks all of those at once.
+
+Most parts then ask how they should go back:
+
+- **Add to what is here** keeps everything on this device and puts the ticked
+  items beside it. Learned words and emoji counts keep the larger number of the
+  two. This is what is selected to start with.
+- **Replace what is here** removes what this device has in that part, then
+  restores the ticked items.
+
+Settings, repositories and dynamic sticker packs are always added. The swipe
+style always replaces, because it is a set of averages that cannot be added
+together. Typing statistics go back the way the table above says.
+
+Tap **Restore** to write it. This works the same for a passphrase-protected
+backup: type the passphrase, then tap **Choose…**. It also works for a backup
+opened from a file manager or restored from a backup location. Plugins are not
+in any backup, so there are none to choose.
 
 If the file includes API keys, the dialog warns you before you confirm; see
 [Secrets stay out by default](#secrets-stay-out-by-default) below.

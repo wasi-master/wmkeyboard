@@ -1,6 +1,7 @@
 package com.wasimaster.wmkeyboard.core.clock
 
 import android.content.Context
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -29,6 +30,18 @@ object ClockBackup {
             ClockPrefs.raw(context)?.let { put("config", JsonPrimitive(it)) }
         }
     }
+
+    /**
+     * What is here now in [portable]'s shape, with nothing reset and every
+     * default spelled out: what a bundle's alarms are merged into (#1796).
+     * The built-in presets are a default, and left out they would look gone.
+     */
+    fun here(context: Context): JsonElement = buildJsonObject {
+        put("data", full.encodeToJsonElement(ClockData.serializer(), ClockStore.get(context).data))
+        ClockPrefs.raw(context)?.let { put("config", JsonPrimitive(it)) }
+    }
+
+    private val full = Json(ClockStore.json) { encodeDefaults = true }
 
     /** Alarms in a bundle, for the restore dialog. */
     fun count(element: JsonElement): Int =

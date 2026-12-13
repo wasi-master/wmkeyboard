@@ -230,6 +230,7 @@ import com.wasimaster.wmkeyboard.core.input.rime.RimeStore
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
@@ -24321,13 +24322,16 @@ class SettingsRepository(private val context: Context) {
         }
     }
 
-    /** Replaces the sticker directory with the bundle's packs and images. */
-    private fun restoreStickers(section: JsonObject): Boolean {
+    /**
+     * Replaces the sticker directory with the bundle's packs and images, or
+     * with [merged] puts the bundle's images beside the ones here.
+     */
+    private fun restoreStickers(section: JsonObject, merged: Boolean): Boolean {
         val manifest = section["manifest"] as? JsonObject ?: return false
         val files = section["files"] as? JsonObject ?: JsonObject(emptyMap())
         val root = File(context.filesDir, StickerPackStore.DIR_NAME)
         return runCatching {
-            root.deleteRecursively()
+            if (!merged) root.deleteRecursively()
             root.mkdirs()
             val rootPath = root.canonicalPath
             for ((path, value) in files) {
@@ -24635,12 +24639,12 @@ class SettingsRepository(private val context: Context) {
      * under the name its own bytes hash to, whatever the bundle called it, so a
      * name in the file can never become a path.
      */
-    private fun restoreIconLibrary(section: JsonObject): Boolean {
+    private fun restoreIconLibrary(section: JsonObject, merged: Boolean): Boolean {
         val manifest = section["manifest"] as? JsonObject ?: return false
         val files = section["files"] as? JsonObject ?: JsonObject(emptyMap())
         val root = File(context.filesDir, IconLibrary.DIR_NAME)
         return runCatching {
-            root.deleteRecursively()
+            if (!merged) root.deleteRecursively()
             root.mkdirs()
             for ((_, value) in files) {
                 val bytes = (value as? JsonPrimitive)?.contentOrNull
@@ -24656,14 +24660,17 @@ class SettingsRepository(private val context: Context) {
         }.getOrDefault(false)
     }
 
-    /** Replaces the icon-pack directory with the bundle's packs and SVGs. */
-    private fun restoreIcons(section: JsonObject): Boolean {
-        val libraryRestored = (section["library"] as? JsonObject)?.let { restoreIconLibrary(it) } == true
+    /**
+     * Replaces the icon-pack directory with the bundle's packs and SVGs, or
+     * with [merged] puts the bundle's icons in beside the ones here.
+     */
+    private fun restoreIcons(section: JsonObject, merged: Boolean): Boolean {
+        val libraryRestored = (section["library"] as? JsonObject)?.let { restoreIconLibrary(it, merged) } == true
         val manifest = section["manifest"] as? JsonObject ?: return libraryRestored
         val files = section["files"] as? JsonObject ?: JsonObject(emptyMap())
         val root = File(context.filesDir, IconPackStore.DIR_NAME)
         return runCatching {
-            root.deleteRecursively()
+            if (!merged) root.deleteRecursively()
             root.mkdirs()
             val rootPath = root.canonicalPath
             for ((path, value) in files) {
@@ -24690,6 +24697,12 @@ class SettingsRepository(private val context: Context) {
                 val target = File(packDir, fileName)
                 if (packDir.canonicalPath != "$rootPath${File.separator}$packId") continue
                 if (target.canonicalPath != "${packDir.canonicalPath}${File.separator}$fileName") continue
+                // One picture per slot: the one here may be of another kind.
+                if (merged) {
+                    packDir.listFiles().orEmpty()
+                        .filter { it.name != fileName && it.nameWithoutExtension == target.nameWithoutExtension }
+                        .forEach { it.delete() }
+                }
                 target.parentFile?.mkdirs()
                 target.writeBytes(bytes)
             }
@@ -24724,11 +24737,11 @@ class SettingsRepository(private val context: Context) {
         return files
     }
 
-    /** Replaces the custom-word-list directory with the bundle's lists. */
-    private fun restoreWordlists(section: JsonObject): Boolean {
+    /** Replaces the custom-word-list directory with the bundle's lists; [merged] leaves the others there. */
+    private fun restoreWordlists(section: JsonObject, merged: Boolean): Boolean {
         val root = CustomDictionaries.root(context.filesDir)
         return runCatching {
-            root.deleteRecursively()
+            if (!merged) root.deleteRecursively()
             root.mkdirs()
             val rootPath = root.canonicalPath
             for ((path, value) in section) {
@@ -24789,15 +24802,16 @@ class SettingsRepository(private val context: Context) {
     /**
      * Restores the vocabulary section. Only the user's own files are replaced —
      * a downloaded catalogue pack on this device stays, since the bundle never
-     * carried it — and the learning record is written whole.
+     * carried it — and the learning record is written whole. [merged] leaves
+     * the user's own files there too, but for one of the same name.
      */
-    private fun restoreVocab(section: JsonObject): Boolean = runCatching {
+    private fun restoreVocab(section: JsonObject, merged: Boolean): Boolean = runCatching {
         val root = VocabPacks.root(context.filesDir)
         root.mkdirs()
         val rootPath = root.canonicalPath
         for (langId in VocabPacks.languages(context.filesDir)) {
             for (file in VocabPacks.files(context.filesDir, langId)) {
-                if (!VocabPacks.isCatalogPack(file)) VocabPacks.remove(file)
+                if (!merged && !VocabPacks.isCatalogPack(file)) VocabPacks.remove(file)
             }
         }
         val packs = section["packs"]?.jsonObject.orEmpty()
@@ -25299,7 +25313,10 @@ class SettingsRepository(private val context: Context) {
      * of before the next one is, so the heap holds about two sections at
      * most, never the bundle.
      */
-    suspend fun importConfig(open: () -> java.io.InputStream): ConfigImportResult =
+    suspend fun importConfig(open: () -> java.io.InputStream): ConfigImportResult = importConfig(null, open)
+
+    /** [importConfig] for only what [choice] names (#1796), or for everything when it is null. */
+    suspend fun importConfig(choice: SelectiveRestore.Choice?, open: () -> java.io.InputStream): ConfigImportResult =
         withContext(Dispatchers.IO) {
             if (!open().buffered().use(ConfigBackup::isComplete)) return@withContext ConfigImportResult.NotABackup
             val restored = ArrayList<ConfigBackup.Section>()
@@ -25322,7 +25339,11 @@ class SettingsRepository(private val context: Context) {
                 }
                 try {
                     for ((section, element) in parsed) {
-                        val applied = importSections(mapOf(section to element))
+                        val applied = if (choice == null) {
+                            importSections(mapOf(section to element))
+                        } else {
+                            importChosen(section, element, choice) ?: continue
+                        }
                         restored += applied.restored
                         settingsFailed = settingsFailed || applied.settingsFailed
                     }
@@ -25339,6 +25360,105 @@ class SettingsRepository(private val context: Context) {
                 ConfigImportResult.Applied(restored, settingsFailed)
             }
         }
+
+    /**
+     * The items of the bundle in [open] and which of them are on this device,
+     * for choosing what comes back (#1796). Read a section at a time like the
+     * summary, so only the names stay in memory. Null when the file stopped
+     * reading.
+     */
+    suspend fun listConfig(open: () -> java.io.InputStream): List<SelectiveRestore.Listed>? =
+        withContext(Dispatchers.IO) {
+            val prefs = context.dataStore.data.first()
+            val listed = ArrayList<SelectiveRestore.Listed>()
+            runCancellable {
+                open().buffered().use { input ->
+                    ConfigBackup.readSections(input) { section, element ->
+                        val count = describeConfig(ConfigBackup.Parsed(0, mapOf(section to element)))[section] ?: 0
+                        val here = runCatching { hereForMerge(section, prefs) }.getOrNull()
+                        listed += SelectiveRestore.list(section, element, count, here)
+                    }
+                }
+            }.getOrNull()?.let { listed.sortedBy { it.part } }
+        }
+
+    /** One section of a bundle as [choice] wants it, or null when it wants nothing of it. */
+    private suspend fun importChosen(
+        section: ConfigBackup.Section,
+        element: JsonElement,
+        choice: SelectiveRestore.Choice,
+    ): ConfigImportResult.Applied? {
+        val prefs = context.dataStore.data.first()
+        val ready = SelectiveRestore.ready(section, element, choice) { hereForMerge(section, prefs) } ?: return null
+        return importSections(mapOf(section to ready.element), alreadyMerged = ready.merged)
+    }
+
+    /**
+     * What this device has of [section], in the bundle's shape but with no
+     * files in it: enough to tell what is here already and to merge into.
+     * Unlike an export it leaves nothing out (locked notes, clips that are
+     * pictures), because what a merge is not given it would delete.
+     */
+    private fun hereForMerge(section: ConfigBackup.Section, prefs: Preferences): JsonElement? {
+        fun manifestOf(path: String) = readStore(path)?.let { JsonObject(mapOf("manifest" to it)) }
+        // Names with nothing under them, where a section is a map of files.
+        fun names(paths: List<String>) = JsonObject(paths.associateWith { JsonNull })
+        return when (section) {
+            ConfigBackup.Section.SETTINGS -> SettingsBackup.encodeSettings(prefs, includeSecrets = true)
+            ConfigBackup.Section.THEMES -> bundleJson.parseToJsonElement(ThemeCodec.encodeList(prefs.customThemes()))
+            ConfigBackup.Section.DICTIONARY -> dictionaryForMerge()
+            ConfigBackup.Section.CLIPBOARD -> readStore("clipboard/history.json")
+            ConfigBackup.Section.SNIPPETS -> readStore("snippets/snippets.json")
+            ConfigBackup.Section.STICKERS -> manifestOf(stickerManifestPath)
+            ConfigBackup.Section.ICONS -> {
+                val library = manifestOf("${IconLibrary.DIR_NAME}/${IconLibrary.MANIFEST}")
+                val packs = manifestOf(iconManifestPath)
+                JsonObject(packs.orEmpty() + listOfNotNull(library?.let { SelectiveRestore.ICON_LIBRARY to it }))
+            }
+            ConfigBackup.Section.WORDLISTS -> names(
+                CustomDictionaries.root(context.filesDir).listFiles().orEmpty().filter { it.isDirectory }
+                    .flatMap { dir -> CustomDictionaries.lists(context.filesDir, dir.name).map { "${dir.name}/${it.name}" } },
+            )
+            ConfigBackup.Section.EMOJI -> readStore("learning/emoji_usage.json")
+            ConfigBackup.Section.VOCAB -> readStore(VocabProgress.FILE_PATH)?.let { JsonObject(mapOf("progress" to it)) }
+            ConfigBackup.Section.ADDONS -> readStore("addons/repos.json")
+            ConfigBackup.Section.NOTES -> readStore(NoteStore.FILE_PATH)
+            ConfigBackup.Section.CLOCK ->
+                if (com.wasimaster.wmkeyboard.core.clock.ClockStore.exists(context)) {
+                    com.wasimaster.wmkeyboard.core.clock.ClockBackup.here(context)
+                } else {
+                    null
+                }
+            ConfigBackup.Section.KAOMOJI -> readStore(KAOMOJI_FILE)
+            ConfigBackup.Section.AI_MEMORY -> readStore(AiMemoryStore.FILE_PATH)
+            ConfigBackup.Section.TODO -> readStore(TodoStore.FILE_PATH)
+            ConfigBackup.Section.DYNAMIC_STICKERS -> {
+                val state = readStore("${com.wasimaster.wmkeyboard.core.stickers.dynamic.DynStickerStore.DIR_NAME}/state.json")
+                JsonObject(
+                    mapOf<String, JsonElement>("files" to names(ownDynStickerPackDirs().map { it.name })) +
+                        listOfNotNull(state?.let { "state" to it }),
+                )
+            }
+            // Never merged, and nothing in them to mark as being here.
+            ConfigBackup.Section.STATISTICS, ConfigBackup.Section.SWIPE -> null
+        }
+    }
+
+    /** The learned words and what rides along with them, as the export puts them together. */
+    private fun dictionaryForMerge(): JsonObject? {
+        val parts = listOfNotNull(
+            (readStore("learning/word_ranks.json") as? JsonObject)?.let { WORD_RANKS_KEY to it },
+            (readStore(LEARNED_CORRECTIONS_FILE) as? JsonObject)?.let { LEARNED_CORRECTIONS_KEY to it },
+            (readStore(TAP_MODEL_FILE) as? JsonObject)?.let { TAP_MODEL_KEY to it },
+            rimeLayerSection()?.let { RIME_LAYER_KEY to it },
+            ChewingRuntime.exportLearned(context.filesDir)
+                ?.let { CHEWING_LEARNED_KEY to JsonPrimitive(Base64.encodeToString(it, Base64.NO_WRAP)) },
+            (readStore(CJK_HISTORY_FILE) as? JsonObject)?.let { CJK_HISTORY_KEY to it },
+        )
+        val words = readStore("learning/user_lexicon.json") as? JsonObject
+        if (words == null && parts.isEmpty()) return null
+        return JsonObject(words.orEmpty() + parts)
+    }
 
     /**
      * What a bundle read from [open] holds, for the confirmation dialog,
@@ -25369,9 +25489,14 @@ class SettingsRepository(private val context: Context) {
      * Restores [sections], as [importConfig] does once it has them: the
      * settings first, checked and rolled back on their own, then each
      * file-backed store.
+     *
+     * [alreadyMerged] says the sections hold what this device had as well,
+     * with only the new files beside it (see [SelectiveRestore.merge]): the
+     * ones here then stay instead of being cleared first.
      */
     suspend fun importSections(
         sections: Map<ConfigBackup.Section, JsonElement>,
+        alreadyMerged: Boolean = false,
     ): ConfigImportResult.Applied {
         val parsed = ConfigBackup.Parsed(0, sections)
         val restored = ArrayList<ConfigBackup.Section>()
@@ -25442,7 +25567,8 @@ class SettingsRepository(private val context: Context) {
         }
         (parsed.sections[ConfigBackup.Section.CLIPBOARD] as? JsonObject)?.let { obj ->
             // Checked item by item first (#1215): a backup file is not trusted.
-            if (writeStore("clipboard/history.json", portableClipboard(obj))) {
+            // A merge checked the file's, and the rest are this device's own.
+            if (writeStore("clipboard/history.json", if (alreadyMerged) obj else portableClipboard(obj))) {
                 restored.add(ConfigBackup.Section.CLIPBOARD)
             }
         }
@@ -25454,13 +25580,13 @@ class SettingsRepository(private val context: Context) {
             }
         }
         (parsed.sections[ConfigBackup.Section.STICKERS] as? JsonObject)?.let { obj ->
-            if (restoreStickers(obj)) restored.add(ConfigBackup.Section.STICKERS)
+            if (restoreStickers(obj, alreadyMerged)) restored.add(ConfigBackup.Section.STICKERS)
         }
         (parsed.sections[ConfigBackup.Section.ICONS] as? JsonObject)?.let { obj ->
-            if (restoreIcons(obj)) restored.add(ConfigBackup.Section.ICONS)
+            if (restoreIcons(obj, alreadyMerged)) restored.add(ConfigBackup.Section.ICONS)
         }
         (parsed.sections[ConfigBackup.Section.WORDLISTS] as? JsonObject)?.let { obj ->
-            if (restoreWordlists(obj)) {
+            if (restoreWordlists(obj, alreadyMerged)) {
                 restored.add(ConfigBackup.Section.WORDLISTS)
                 bumpCustomDictVersion()
             }
@@ -25487,7 +25613,7 @@ class SettingsRepository(private val context: Context) {
         }
 
         (parsed.sections[ConfigBackup.Section.VOCAB] as? JsonObject)?.let { obj ->
-            if (restoreVocab(obj)) restored.add(ConfigBackup.Section.VOCAB)
+            if (restoreVocab(obj, alreadyMerged)) restored.add(ConfigBackup.Section.VOCAB)
         }
         (parsed.sections[ConfigBackup.Section.SWIPE] as? JsonObject)?.let { obj ->
             if (restoreSwipeStyle(obj)) {

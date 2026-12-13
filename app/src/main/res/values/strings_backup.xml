@@ -12,7 +12,8 @@
   puts the name in the middle of a sentence, so each name has a second value in
   lower case. A translation cannot make a lower-case form on its own.
 -->
-<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+<resources xmlns:tools="http://schemas.android.com/tools"
+    xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
 
     <!-- ================================================================== -->
     <!-- Dictionary: the words the keyboard learned.                        -->
@@ -422,6 +423,79 @@
     <string name="backup_restore_permissions_note">Permissions are not part of a backup. A feature that needs one, such as the microphone or contacts, asks again on this phone the first time you use it, or you can grant them all now on the Permissions page.</string>
     <string name="backup_restore_nothing">The file has nothing to restore.</string>
     <string name="backup_restore_settings_failed">The app could not apply the settings. Your settings did not change.</string>
+
+    <!-- ================================================================== -->
+    <!-- Choosing what to restore from a backup file (#1796): a full-screen -->
+    <!-- list of its parts, each with the items inside and a check box.     -->
+    <!-- ================================================================== -->
+
+    <!-- The button on the import dialog that opens the list. -->
+    <string name="restore_choose_button">Choose…</string>
+    <string name="restore_choose_title">Choose what to restore</string>
+    <string name="restore_choose_intro">What you leave out stays as it is on this device. An item that is already here takes the copy from the backup.</string>
+    <!-- The button that restores what is selected. -->
+    <string name="restore_choose_action">Restore</string>
+    <!-- Buttons that select many items at once. "Only what is new" leaves out
+         everything that is already on this device. -->
+    <string name="restore_choose_preset_everything">Everything</string>
+    <string name="restore_choose_preset_nothing">Nothing</string>
+    <string name="restore_choose_preset_new">Only what is new</string>
+    <string name="restore_choose_preset_settings">Only settings</string>
+    <string name="restore_choose_preset_content">Everything but settings</string>
+    <!-- How a part goes back: beside what is on this device, or in its place. -->
+    <string name="restore_choose_merge">Add to what is here</string>
+    <string name="restore_choose_replace">Replace what is here</string>
+    <string name="restore_choose_replace_note">What this device has in this part now is removed.</string>
+    <!-- Read by TalkBack. %1$s is a part of the backup, such as "Snippets". -->
+    <string name="restore_choose_show_desc">Show what is in <xliff:g id="part">%1$s</xliff:g></string>
+    <string name="restore_choose_hide_desc">Hide what is in <xliff:g id="part">%1$s</xliff:g></string>
+    <!-- The custom layouts, which a backup keeps among the settings. -->
+    <string name="restore_choose_layouts">Custom layouts</string>
+    <string name="restore_choose_layouts_lowercase">custom layouts</string>
+    <plurals name="restore_choose_layouts_count">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> layout</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> layouts</item>
+    </plurals>
+    <!-- Beside an item that is also on this device. -->
+    <string name="restore_choose_here">Already on this device</string>
+    <!-- Beside a part. %1$d is how many of its items are also on this device. -->
+    <string name="restore_choose_here_count" tools:ignore="PluralsCandidate"><xliff:g id="count">%1$d</xliff:g> already here</string>
+    <!-- %1$d of the %2$d items in a part are selected. -->
+    <string name="restore_choose_ticked_count" tools:ignore="PluralsCandidate"><xliff:g id="selected">%1$d</xliff:g> of <xliff:g id="total">%2$d</xliff:g> selected</string>
+    <!-- Beside a group of settings. -->
+    <string name="restore_choose_settings_same">Same as here</string>
+    <string name="restore_choose_settings_different" tools:ignore="PluralsCandidate"><xliff:g id="count">%1$d</xliff:g> set differently here</string>
+    <!-- An item with no name or text of its own. -->
+    <string name="restore_choose_unnamed">No name</string>
+    <string name="restore_choose_clock_options">Clock settings</string>
+    <string name="restore_choose_own_icons">Your own icons</string>
+    <plurals name="restore_choose_steps_count">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> step</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> steps</item>
+    </plurals>
+    <plurals name="restore_choose_stickers_count">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> sticker</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> stickers</item>
+    </plurals>
+    <plurals name="restore_choose_icons_count">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> icon</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> icons</item>
+    </plurals>
+    <!-- Headings over the items of a part. -->
+    <string name="restore_choose_shelf_archived">Archived</string>
+    <string name="restore_choose_shelf_trash">Trash</string>
+    <string name="restore_choose_shelf_done">Done</string>
+    <string name="restore_choose_shelf_alarms">Alarms</string>
+    <string name="restore_choose_shelf_presets">Timer presets</string>
+    <string name="restore_choose_shelf_countdowns">Countdowns</string>
+    <!-- Groups of settings that are not one page of the settings. -->
+    <string name="restore_choose_group_toolbar">Toolbar, toolbox and modes</string>
+    <string name="restore_choose_group_emoji">Emoji, stickers and GIFs</string>
+    <string name="restore_choose_group_clipboard">Clipboard and text expansion</string>
+    <string name="restore_choose_group_privacy">Privacy and data saver</string>
+    <string name="restore_choose_group_app">Backup and this app</string>
+    <string name="restore_choose_group_accounts">API keys and passwords</string>
+    <string name="restore_choose_group_other">Other settings</string>
 
     <!-- ================================================================== -->
     <!-- The import dialog for the older settings-only file.                -->

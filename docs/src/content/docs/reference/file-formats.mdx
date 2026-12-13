@@ -84,7 +84,7 @@ Behind that dialog, the app has to figure out what kind of file it's looking at:
 
 Layout files are deliberately tolerant past their format tag. A hand-edited `.wmlayout.json` with a typo doesn't get refused, it gets repaired, and the confirm dialog lists what changed under "The app changed these items during the import". Plugins take the opposite approach. Nothing about a plugin is auto-repaired, and any problem is a refusal with a reason, because a plugin is code running on assumptions nobody checked.
 
-Importing a `.wmsettings.json` or `.wmconfig.json` backup is rollback-safe. The app re-reads the settings it just wrote, and if they don't come back correctly it reverts the whole settings section rather than leaving you half-migrated.
+Importing a `.wmsettings.json` or `.wmconfig.json` backup is rollback-safe. The app re-reads the settings it just wrote, and if they don't come back correctly it reverts the whole settings section rather than leaving you half-migrated. Either file can also be restored in part: **Choose…** on the import dialog lists what is inside with check boxes (since 0.6.9). See [Restoring only some of it](/privacy/backup/#restoring-only-some-of-it).
 
 ## Exporting a file
 
