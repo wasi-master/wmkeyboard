@@ -3486,7 +3486,6 @@
     <string name="home_shortcut_add_action">添加</string>
     <string name="home_shortcut_add_subtitle">将 %1$s 放置在主屏幕上，无需进入设置即可打开</string>
     <string name="home_shortcut_add_title">添加到主屏幕</string>
-    <string name="home_shortcut_clock_label">时钟</string>
     <string name="home_shortcut_notes_label">笔记</string>
     <string name="home_shortcut_picker_pages">设置页面</string>
     <string name="home_shortcut_picker_title">WM 键盘工具</string>

@@ -3493,7 +3493,6 @@
     <string name="home_shortcut_add_action">Añadir</string>
     <string name="home_shortcut_add_subtitle">Coloca %1$s en tu pantalla de inicio para abrirlo sin pasar por la configuración</string>
     <string name="home_shortcut_add_title">Añadir a la pantalla de inicio</string>
-    <string name="home_shortcut_clock_label">Reloj</string>
     <string name="home_shortcut_notes_label">Notas</string>
     <string name="home_shortcut_picker_pages">Páginas de ajustes</string>
     <string name="home_shortcut_picker_title">Herramienta de teclado WM</string>

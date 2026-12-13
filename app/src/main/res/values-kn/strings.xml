@@ -3497,7 +3497,6 @@
     <string name="home_shortcut_add_action">ಸೇರಿಸಿ</string>
     <string name="home_shortcut_add_subtitle">ಸೆಟ್ಟಿಂಗ್‌ಗಳಿಗೆ ಹೋಗದೆ ತೆರೆಯಲು, %1$s ಅನ್ನು ನಿಮ್ಮ ಹೋಮ್ ಸ್ಕ್ರೀನ್‌ನಲ್ಲಿ ಇರಿಸಿ</string>
     <string name="home_shortcut_add_title">ಹೋಮ್ ಸ್ಕ್ರೀನ್‌ಗೆ ಸೇರಿಸಿ</string>
-    <string name="home_shortcut_clock_label">ಗಡಿಯಾರ</string>
     <string name="home_shortcut_notes_label">ಟಿಪ್ಪಣಿಗಳು</string>
     <string name="home_shortcut_picker_pages">ಸೆಟ್ಟಿಂಗ್‌ಗಳ ಪುಟಗಳು</string>
     <string name="home_shortcut_picker_title">WM ಕೀಬೋರ್ಡ್ ಟೂಲ್</string>

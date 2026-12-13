@@ -21,6 +21,7 @@ import com.wasimaster.wmkeyboard.core.clock.ClockEngine
 import com.wasimaster.wmkeyboard.core.clock.ClockNotifications
 import com.wasimaster.wmkeyboard.core.clock.ClockPrefs
 import com.wasimaster.wmkeyboard.core.clock.InsertFormat
+import com.wasimaster.wmkeyboard.core.settings.ToolbarTool
 import com.wasimaster.wmkeyboard.core.notify.WmNotifications
 import kotlin.math.roundToInt
 import com.wasimaster.wmkeyboard.ime.R as ImeR
@@ -50,7 +51,7 @@ internal fun ClockToolSettings(onNavigate: (String) -> Unit) {
                 route = ClockEngine.ROUTE,
             ) { onNavigate(ClockEngine.ROUTE) }
         }
-        item(level = SettingLevel.STANDARD) { HomeScreenShortcutRow(R.string.home_shortcut_clock_label, ClockEngine.ROUTE) }
+        item(level = SettingLevel.STANDARD) { ToolHomeScreenShortcutRow(ToolbarTool.CLOCK) }
     }
 
     ClockGrantsGroup()

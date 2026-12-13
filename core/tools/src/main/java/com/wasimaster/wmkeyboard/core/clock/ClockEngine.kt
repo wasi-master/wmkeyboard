@@ -137,6 +137,7 @@ object ClockEngine {
     fun rearmOnStart(context: Context) {
         val app = context.applicationContext
         if (!ClockStore.exists(app)) return
+        ClockAppEntry.sync(app)
         thread(name = "clock-rearm", isDaemon = true) {
             runCatching {
                 val store = ClockStore.get(app)

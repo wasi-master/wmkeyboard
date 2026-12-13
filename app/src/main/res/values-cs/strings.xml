@@ -3490,7 +3490,6 @@
     <string name="home_shortcut_add_action">Přidat</string>
     <string name="home_shortcut_add_subtitle">Umístit %1$s na domovskou obrazovku pro otevření bez nutnosti procházet nastavení</string>
     <string name="home_shortcut_add_title">Přidat na domovskou obrazovku</string>
-    <string name="home_shortcut_clock_label">Hodiny</string>
     <string name="home_shortcut_notes_label">Poznámky</string>
     <string name="home_shortcut_picker_pages">Stránky nastavení</string>
     <string name="home_shortcut_picker_title">Nástroj klávesnice WM</string>

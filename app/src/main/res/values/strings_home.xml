@@ -189,7 +189,6 @@
     <string name="home_shortcut_add_subtitle">Put %1$s on your home screen, to open without going through the settings</string>
     <string name="home_shortcut_add_action">Add</string>
     <string name="home_shortcut_unsupported">Your launcher does not take shortcuts</string>
-    <string name="home_shortcut_clock_label">Clock</string>
     <string name="home_shortcut_notes_label">Notes</string>
     <string name="home_shortcut_todo_label">To-do list</string>
     <string name="home_shortcut_tool_subtitle">Put %1$s on your home screen. It opens the keyboard with the tool on it, over a text box of its own</string>

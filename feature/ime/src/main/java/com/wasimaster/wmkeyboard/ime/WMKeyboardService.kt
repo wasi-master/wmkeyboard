@@ -32254,6 +32254,8 @@ open class WMKeyboardService : InputMethodService() {
 
     private val packageChangeReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
+            // A clock app installed, removed or switched off: whose the shade's clock is (#1797).
+            if (intent.data?.schemeSpecificPart != packageName) com.wasimaster.wmkeyboard.core.clock.ClockAppEntry.sync(context)
             if (intent.action == Intent.ACTION_PACKAGE_CHANGED && !appListChanged(intent)) return
             com.wasimaster.wmkeyboard.ime.floating.FloatingAppIcons.clear()
             // An icon pack installed, updated or removed reads afresh (#1275).

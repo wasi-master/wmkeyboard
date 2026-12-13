@@ -600,7 +600,7 @@ private fun WordStepsGroup(repository: SettingsRepository, settings: LiveSetting
     }
 }
 
-/** The tools whose Add to home screen opens their screen in this app, not the keyboard. */
+/** The tools whose own settings carry their Add to home screen, further down the page. */
 private val ScreenShortcutTools = setOf(ToolbarTool.CLOCK, ToolbarTool.NOTES, ToolbarTool.TODO)
 
 @Composable
@@ -670,7 +670,7 @@ internal fun ToolDetailSettings(
                 R.string.tool_open_title,
                 subtitle = stringResource(
                     when {
-                        tool in ToolLaunch.appScreens -> R.string.tool_open_page_subtitle
+                        ToolLaunch.screenRoute(tool) != null -> R.string.tool_open_page_subtitle
                         ToolScreens.runs(tool) -> R.string.tool_open_screen_subtitle
                         else -> R.string.tool_open_box_subtitle
                     },
@@ -679,7 +679,7 @@ internal fun ToolDetailSettings(
             ) { runCatching { context.startActivity(ToolLaunch.intent(context, tool)) } }
         }
         // Any tool with a panel can go on the home screen (#970). The clock,
-        // notes and to-do list pin their own screens instead, further down.
+        // notes and to-do list have the row further down, beside their screens.
         item(visible = launchable && tool !in ScreenShortcutTools, level = SettingLevel.STANDARD, waitsOnSetting = false) {
             ToolHomeScreenShortcutRow(tool)
         }

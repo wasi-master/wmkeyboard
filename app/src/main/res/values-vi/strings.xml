@@ -3487,7 +3487,6 @@
     <string name="home_shortcut_add_action">Thêm</string>
     <string name="home_shortcut_add_subtitle">Thêm %1$s vào màn hình chính của bạn để mở mà không cần phải vào cài đặt</string>
     <string name="home_shortcut_add_title">Thêm vào màn hình chính</string>
-    <string name="home_shortcut_clock_label">Đồng hồ</string>
     <string name="home_shortcut_notes_label">Ghi chú</string>
     <string name="home_shortcut_picker_pages">Trang cài đặt</string>
     <string name="home_shortcut_picker_title">Công cụ WM Keyboard</string>

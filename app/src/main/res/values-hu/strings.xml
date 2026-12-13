@@ -3489,7 +3489,6 @@
     <string name="home_shortcut_add_action">Hozzáadás</string>
     <string name="home_shortcut_add_subtitle">Helyezze a %1$s elemet a kezdőképernyőre, hogy a beállítások megkerülése nélkül nyithassa meg</string>
     <string name="home_shortcut_add_title">Hozzáadás a kezdőképernyőhöz</string>
-    <string name="home_shortcut_clock_label">Óra</string>
     <string name="home_shortcut_notes_label">Jegyzetek</string>
     <string name="home_shortcut_picker_pages">Beállítási oldalak</string>
     <string name="home_shortcut_picker_title">WM Billentyűzet eszköz</string>

@@ -16,7 +16,7 @@ import com.wasimaster.wmkeyboard.ime.floating.ToolScreens
 
 /**
  * "Add to home screen" for a tool with a screen of its own in this app (#970):
- * the clock, the notes, the to-do list. Asks the launcher to pin a shortcut
+ * the notes, the to-do list. Asks the launcher to pin a shortcut
  * that opens [route] straight away, the way the app icon's menu does for the
  * pages in it.
  *

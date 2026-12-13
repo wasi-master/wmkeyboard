@@ -7,6 +7,7 @@ import com.wasimaster.wmkeyboard.app.SpecialAccess
 import com.wasimaster.wmkeyboard.app.SpecialAccessActivity
 import com.wasimaster.wmkeyboard.core.clock.AlarmMath
 import com.wasimaster.wmkeyboard.core.clock.ClockActions
+import com.wasimaster.wmkeyboard.core.clock.ClockAppEntry
 import com.wasimaster.wmkeyboard.core.clock.ClockEngine
 import com.wasimaster.wmkeyboard.core.clock.ClockFormats
 import com.wasimaster.wmkeyboard.core.clock.ClockNotifications
@@ -83,6 +84,8 @@ internal class ClockController(
             }
         }
         ClockEngine.prune(app)
+        // The shade's clock opens this one while no other app answers it (#1797).
+        ClockAppEntry.sync(app)
         val config = ClockPrefs.get(app)
         _state.update {
             it.copy(

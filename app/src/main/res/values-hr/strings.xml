@@ -3493,7 +3493,6 @@
     <string name="home_shortcut_add_action">Dodaj</string>
     <string name="home_shortcut_add_subtitle">Postavi %1$s na početni zaslon da ga otvoriš bez ulaska u postavke</string>
     <string name="home_shortcut_add_title">Dodaj na početni zaslon</string>
-    <string name="home_shortcut_clock_label">Sat</string>
     <string name="home_shortcut_notes_label">Bilješke</string>
     <string name="home_shortcut_picker_pages">Stranice postavki</string>
     <string name="home_shortcut_picker_title">Alat WM Tipkovnice</string>

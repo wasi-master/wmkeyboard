@@ -29,16 +29,16 @@ import com.wasimaster.wmkeyboard.ime.KeyboardAutomation
  * press and hold on the WM Keyboard icon opens. Each is the user's to choose,
  * tool by tool, on the tool's page and on Tools › Shortcuts to tools.
  *
- * All three open the same thing ([ToolLaunch.intent]): the clock, the notes and
- * the to-do list open their screens in this app; a tool the keyboard can run
- * full screen opens full screen ([ToolShortcutActivity]); any other tool with
+ * All three open the same thing ([ToolLaunch.intent]): the notes and the to-do
+ * list open their screens in this app; a tool the keyboard can run full
+ * screen, the clock with them, opens full screen ([ToolShortcutActivity]); any other tool with
  * a panel opens over a text box of its own, with the keyboard up and the
  * tool's panel open.
  */
 
 /** What opens a tool from outside the keyboard, and which tools can be opened so. */
 internal object ToolLaunch {
-    /** Tools with a screen of their own in this app, which every way in lands on. */
+    /** Tools with a screen of their own in this app. */
     val appScreens: Map<ToolbarTool, String> = mapOf(
         ToolbarTool.CLOCK to ClockEngine.ROUTE,
         ToolbarTool.NOTES to NOTES_ROUTE,
@@ -53,9 +53,18 @@ internal object ToolLaunch {
         ToolGroups.flatMap { it.second }.distinct().filter(::launchable)
     }
 
+    /**
+     * The app screen an icon for [tool] opens, or null when it opens in
+     * [ToolShortcutActivity]. Not the clock's (#1757): its page sits among the
+     * settings, with Back going through them, and looked like the wrong place
+     * to land. [ToolShortcutActivity] goes to it by itself when the keyboard
+     * is not the one in use.
+     */
+    fun screenRoute(tool: ToolbarTool): String? = appScreens[tool]?.takeIf { tool != ToolbarTool.CLOCK }
+
     /** What an icon for [tool] starts: its screen in this app, or [ToolShortcutActivity]. */
     fun intent(context: Context, tool: ToolbarTool): Intent =
-        appScreens[tool]?.let { pageIntent(context, it) } ?: ToolShortcutActivity.intent(context, tool)
+        screenRoute(tool)?.let { pageIntent(context, it) } ?: ToolShortcutActivity.intent(context, tool)
 
     /** A settings page by its route, the address the long-press entries and links carry. */
     fun pageIntent(context: Context, route: String): Intent =

@@ -3488,7 +3488,6 @@
     <string name="home_shortcut_add_action">추가</string>
     <string name="home_shortcut_add_subtitle">설정을 거치지 않고 바로 열 수 있도록 홈 화면에 %1$s을(를) 추가하세요</string>
     <string name="home_shortcut_add_title">홈 화면에 추가</string>
-    <string name="home_shortcut_clock_label">시계</string>
     <string name="home_shortcut_notes_label">메모</string>
     <string name="home_shortcut_picker_pages">설정 페이지</string>
     <string name="home_shortcut_picker_title">WM 키보드 도구</string>

@@ -3494,7 +3494,6 @@
     <string name="home_shortcut_add_action">Добавяне</string>
     <string name="home_shortcut_add_subtitle">Поставете %1$s на началния си екран, за да го отваряте, без да влизате в настройките</string>
     <string name="home_shortcut_add_title">Добавяне към началния екран</string>
-    <string name="home_shortcut_clock_label">Часовник</string>
     <string name="home_shortcut_notes_label">Бележки</string>
     <string name="home_shortcut_picker_pages">Страници с настройки</string>
     <string name="home_shortcut_picker_title">Инструмент за клавиатура WM</string>

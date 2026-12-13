@@ -3492,7 +3492,6 @@
     <string name="home_shortcut_add_action">Lägg till</string>
     <string name="home_shortcut_add_subtitle">Lägg till %1$s på startskärmen för att öppna utan att gå via inställningarna</string>
     <string name="home_shortcut_add_title">Lägg till på hemskärmen</string>
-    <string name="home_shortcut_clock_label">Klocka</string>
     <string name="home_shortcut_notes_label">Anteckningar</string>
     <string name="home_shortcut_picker_pages">Inställningssidor</string>
     <string name="home_shortcut_picker_title">WM Tangentbordsverktyg</string>

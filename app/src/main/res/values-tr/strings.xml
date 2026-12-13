@@ -3488,7 +3488,6 @@
     <string name="home_shortcut_add_action">Ekle</string>
     <string name="home_shortcut_add_subtitle">Ayarlara girmeden açmak için %1$s öğesini ana ekranınıza ekleyin</string>
     <string name="home_shortcut_add_title">Ana ekrana ekle</string>
-    <string name="home_shortcut_clock_label">Saat</string>
     <string name="home_shortcut_notes_label">Notlar</string>
     <string name="home_shortcut_picker_pages">Ayarlar sayfaları</string>
     <string name="home_shortcut_picker_title">WM Klavye aracı</string>

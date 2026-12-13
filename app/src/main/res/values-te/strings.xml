@@ -3491,7 +3491,6 @@
     <string name="home_shortcut_add_action">జతచేయి</string>
     <string name="home_shortcut_add_subtitle">సెట్టింగ్‌లకు వెళ్లకుండానే తెరవడానికి, మీ హోమ్ స్క్రీన్‌పై %1$sని ఉంచండి</string>
     <string name="home_shortcut_add_title">హోమ్ స్క్రీన్‌కు జోడించు</string>
-    <string name="home_shortcut_clock_label">గడియారం</string>
     <string name="home_shortcut_notes_label">గమనికలు</string>
     <string name="home_shortcut_picker_pages">సెట్టింగ్‌ల పేజీలు</string>
     <string name="home_shortcut_picker_title">WM కీబోర్డ్ టూల్</string>

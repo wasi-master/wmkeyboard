@@ -3491,7 +3491,6 @@
     <string name="home_shortcut_add_action">Hinzufügen</string>
     <string name="home_shortcut_add_subtitle">Fügen Sie %1$s zu Ihrem Startbildschirm hinzu, um sie direkt zu öffnen, ohne die Einstellungen aufzurufen</string>
     <string name="home_shortcut_add_title">Zum Startbildschirm hinzufügen</string>
-    <string name="home_shortcut_clock_label">Uhr</string>
     <string name="home_shortcut_notes_label">Notizen</string>
     <string name="home_shortcut_picker_pages">Einstellungsseiten</string>
     <string name="home_shortcut_picker_title">WM-Tastatur-Tool</string>

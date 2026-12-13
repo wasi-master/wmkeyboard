@@ -3492,7 +3492,6 @@
     <string name="home_shortcut_add_action">Dodaj</string>
     <string name="home_shortcut_add_subtitle">Postavite %1$s na začetni zaslon, da ga odprete brez obiska nastavitev</string>
     <string name="home_shortcut_add_title">Dodaj na začetni zaslon</string>
-    <string name="home_shortcut_clock_label">Ura</string>
     <string name="home_shortcut_notes_label">Beležke</string>
     <string name="home_shortcut_picker_pages">Strani z nastavitvami</string>
     <string name="home_shortcut_picker_title">Orodje za tipkovnico WM</string>

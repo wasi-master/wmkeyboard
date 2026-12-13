@@ -6,6 +6,7 @@ import android.content.Intent
 import android.provider.AlarmClock
 import android.widget.Toast
 import com.wasimaster.wmkeyboard.core.clock.Alarm
+import com.wasimaster.wmkeyboard.core.clock.ClockAppEntry
 import com.wasimaster.wmkeyboard.core.clock.Weekdays
 import com.wasimaster.wmkeyboard.ime.R
 
@@ -35,8 +36,9 @@ internal object PhoneClock {
         return start(context, intent)
     }
 
-    /** Opens the phone's clock app on its list of alarms. False when there is none. */
-    fun showAlarms(context: Context): Boolean = start(context, Intent(AlarmClock.ACTION_SHOW_ALARMS))
+    /** Opens the phone's clock app on its list of alarms. False when there is none: the answer must not be this tool's own ([ClockAppEntry]). */
+    fun showAlarms(context: Context): Boolean =
+        ClockAppEntry.hasOtherClockApp(context) && start(context, Intent(AlarmClock.ACTION_SHOW_ALARMS))
 
     /** Says that no clock app answered. */
     fun missing(context: Context) {

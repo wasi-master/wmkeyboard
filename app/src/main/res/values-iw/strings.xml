@@ -3492,7 +3492,6 @@
     <string name="home_shortcut_add_action">הוסף</string>
     <string name="home_shortcut_add_subtitle">שים את %1$s על מסך הבית שלך, כדי לפתוח מבלי לעבור דרך ההגדרות</string>
     <string name="home_shortcut_add_title">הוסף למסך הבית</string>
-    <string name="home_shortcut_clock_label">שעון</string>
     <string name="home_shortcut_notes_label">הערות</string>
     <string name="home_shortcut_picker_pages">דפי הגדרות</string>
     <string name="home_shortcut_picker_title">כלי מקלדת WM</string>

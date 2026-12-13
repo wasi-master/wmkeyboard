@@ -3494,7 +3494,6 @@
     <string name="home_shortcut_add_action">যোগ করুন</string>
     <string name="home_shortcut_add_subtitle">সেটিংসে না গিয়ে সরাসরি খুলতে আপনার হোম স্ক্রিনে %1$s রাখুন</string>
     <string name="home_shortcut_add_title">হোম স্ক্রিনে যোগ করুন</string>
-    <string name="home_shortcut_clock_label">ঘড়ি</string>
     <string name="home_shortcut_notes_label">নোট</string>
     <string name="home_shortcut_picker_pages">সেটিংস পেজসমূহ</string>
     <string name="home_shortcut_picker_title">WM কীবোর্ড টুল</string>

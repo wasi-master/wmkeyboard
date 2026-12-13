@@ -3489,7 +3489,6 @@
     <string name="home_shortcut_add_action">Adicionar</string>
     <string name="home_shortcut_add_subtitle">Coloque %1$s na sua tela inicial, para abrir sem passar pelas configurações</string>
     <string name="home_shortcut_add_title">Adicionar à tela inicial</string>
-    <string name="home_shortcut_clock_label">Relógio</string>
     <string name="home_shortcut_notes_label">Notas</string>
     <string name="home_shortcut_picker_pages">Páginas de definições</string>
     <string name="home_shortcut_picker_title">Ferramenta do Teclado WM</string>

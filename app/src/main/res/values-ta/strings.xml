@@ -3491,7 +3491,6 @@
     <string name="home_shortcut_add_action">சேர்</string>
     <string name="home_shortcut_add_subtitle">%1$s-ஐ உங்கள் முகப்புத் திரையில் வைக்கவும், அமைப்புகளுக்குச் செல்லாமலேயே அதைத் திறக்கலாம்</string>
     <string name="home_shortcut_add_title">முகப்புத் திரையில் சேர்</string>
-    <string name="home_shortcut_clock_label">கடிகாரம்</string>
     <string name="home_shortcut_notes_label">குறிப்புகள்</string>
     <string name="home_shortcut_picker_pages">அமைப்புகள் பக்கங்கள்</string>
     <string name="home_shortcut_picker_title">WM விசைப்பலகை கருவி</string>

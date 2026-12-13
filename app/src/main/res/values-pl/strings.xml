@@ -3492,7 +3492,6 @@
     <string name="home_shortcut_add_action">Dodaj</string>
     <string name="home_shortcut_add_subtitle">Umieść %1$s na ekranie głównym, aby otwierać bez przechodzenia przez ustawienia</string>
     <string name="home_shortcut_add_title">Dodaj do ekranu głównego</string>
-    <string name="home_shortcut_clock_label">Zegar</string>
     <string name="home_shortcut_notes_label">Notatki</string>
     <string name="home_shortcut_picker_pages">Strony ustawień</string>
     <string name="home_shortcut_picker_title">Narzędzie klawiatury WM</string>

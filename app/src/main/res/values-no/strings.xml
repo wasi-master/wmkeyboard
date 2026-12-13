@@ -3493,7 +3493,6 @@
     <string name="home_shortcut_add_action">Legg til</string>
     <string name="home_shortcut_add_subtitle">Legg %1$s på startskjermen for å åpne uten å gå gjennom innstillingene</string>
     <string name="home_shortcut_add_title">Legg til på startskjermen</string>
-    <string name="home_shortcut_clock_label">Klokke</string>
     <string name="home_shortcut_notes_label">Notater</string>
     <string name="home_shortcut_picker_pages">Innstillingssider</string>
     <string name="home_shortcut_picker_title">WM Keyboard-verktøy</string>

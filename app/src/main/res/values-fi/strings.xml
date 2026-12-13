@@ -3492,7 +3492,6 @@
     <string name="home_shortcut_add_action">Lisää</string>
     <string name="home_shortcut_add_subtitle">Lisää %1$s aloitusnäytölle, jotta voit avata sen ilman asetusten kautta kulkemista</string>
     <string name="home_shortcut_add_title">Lisää aloitusnäyttöön</string>
-    <string name="home_shortcut_clock_label">Kello</string>
     <string name="home_shortcut_notes_label">Muistiinpanot</string>
     <string name="home_shortcut_picker_pages">Asetussivut</string>
     <string name="home_shortcut_picker_title">WM-näppäimistötyökalu</string>

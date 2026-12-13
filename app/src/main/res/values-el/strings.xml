@@ -3491,7 +3491,6 @@
     <string name="home_shortcut_add_action">Προσθήκη</string>
     <string name="home_shortcut_add_subtitle">Τοποθετήστε το %1$s στην αρχική οθόνη σας, για να το ανοίγετε χωρίς να μεταβαίνετε στις ρυθμίσεις</string>
     <string name="home_shortcut_add_title">Προσθήκη στην αρχική οθόνη</string>
-    <string name="home_shortcut_clock_label">Ρολόι</string>
     <string name="home_shortcut_notes_label">Σημειώσεις</string>
     <string name="home_shortcut_picker_pages">Σελίδες ρυθμίσεων</string>
     <string name="home_shortcut_picker_title">Εργαλείο WM Keyboard</string>

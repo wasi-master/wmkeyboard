@@ -3496,7 +3496,6 @@
     <string name="home_shortcut_add_action">Ongeza</string>
     <string name="home_shortcut_add_subtitle">Weka %1$s kwenye skrini yako ya nyumbani, ili kufungua bila kupitia mipangilio</string>
     <string name="home_shortcut_add_title">Ongeza kwenye skrini ya nyumbani</string>
-    <string name="home_shortcut_clock_label">Saa</string>
     <string name="home_shortcut_notes_label">Vidokezo</string>
     <string name="home_shortcut_picker_pages">Kurasa za mipangilio</string>
     <string name="home_shortcut_picker_title">Zana ya Kibodi ya WM</string>

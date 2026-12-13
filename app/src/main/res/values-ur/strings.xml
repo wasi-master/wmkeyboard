@@ -3489,7 +3489,6 @@
     <string name="home_shortcut_add_action">شامل کریں</string>
     <string name="home_shortcut_add_subtitle">سیٹنگز میں جائے بغیر کھولنے کے لیے %1$s کو اپنی ہوم اسکرین پر رکھیں</string>
     <string name="home_shortcut_add_title">ہوم اسکرین میں شامل کریں</string>
-    <string name="home_shortcut_clock_label">گھڑی</string>
     <string name="home_shortcut_notes_label">نوٹس</string>
     <string name="home_shortcut_picker_pages">ترتیبات کے صفحات</string>
     <string name="home_shortcut_picker_title">WM کی بورڈ ٹول</string>

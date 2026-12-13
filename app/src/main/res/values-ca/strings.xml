@@ -3492,7 +3492,6 @@
     <string name="home_shortcut_add_action">Afegeix</string>
     <string name="home_shortcut_add_subtitle">Posa %1$s a la pantalla d\'inici per obrir-lo sense haver d\'anar a la configuració</string>
     <string name="home_shortcut_add_title">Afegeix a la pantalla d\'inici</string>
-    <string name="home_shortcut_clock_label">Rellotge</string>
     <string name="home_shortcut_notes_label">Notes</string>
     <string name="home_shortcut_picker_pages">Pàgines de configuració</string>
     <string name="home_shortcut_picker_title">Eina de teclat WM</string>

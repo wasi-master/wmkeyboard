@@ -1396,6 +1396,26 @@
             android:theme="@style/Theme.WMKeyboard"
             android:windowSoftInputMode="stateAlwaysVisible|adjustResize" />
         <!--
+             The clock as the phone's clock app (#1797): what a tap on the
+             shade's clock starts with no alarm set. Off here, and switched on
+             only while no other app answers, so nobody with a clock app gets
+             a chooser (ClockAppEntry).
+        -->
+        <activity-alias
+            android:name="com.wasimaster.wmkeyboard.app.ClockAppEntry"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_tool_app_clock"
+            android:label="@string/ime_tool_clock"
+            android:roundIcon="@mipmap/ic_tool_app_clock"
+            android:targetActivity="com.wasimaster.wmkeyboard.app.ToolShortcutActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.SHOW_ALARMS" />
+                <action android:name="android.intent.action.SHOW_TIMERS" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity-alias>
+        <!--
              A tool's own entry in the app list, one per tool with a panel,
              each off until its switch on the tool's page (or on Tools ›
              Shortcuts to tools) turns it on. The component state is the

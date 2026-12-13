@@ -4,6 +4,7 @@ import android.app.ActivityManager
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.provider.AlarmClock
 import android.provider.Settings
 import android.text.InputType
 import android.view.Gravity
@@ -54,6 +55,9 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.wasimaster.wmkeyboard.R
 import com.wasimaster.wmkeyboard.common.R as CommonR
+import com.wasimaster.wmkeyboard.core.clock.ClockAppEntry
+import com.wasimaster.wmkeyboard.core.clock.ClockPrefs
+import com.wasimaster.wmkeyboard.core.clock.ClockTab
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Close
 import com.wasimaster.wmkeyboard.core.settings.DeviceForm
 import com.wasimaster.wmkeyboard.core.settings.KeyboardSettings
@@ -88,8 +92,13 @@ import kotlinx.coroutines.launch
  * then works like an app, and whatever a tool types (a sum, a translation, a
  * generated password) lands in the box, to copy or share.
  *
- * The clock, the notes and the to-do list have screens of their own in this
- * app, which their app-list entries open instead.
+ * The notes and the to-do list have screens of their own in this app, which
+ * their app-list entries open instead. The clock has one too, and opens here
+ * all the same, as it does from the notification shade (#1757): its screen in
+ * the app is only for a phone where WM Keyboard is not the keyboard in use.
+ *
+ * Also what Android's "show the alarms" opens while no clock app on the phone
+ * answers it ([ClockAppEntry], #1797).
  */
 class ToolShortcutActivity : FragmentActivity() {
 
@@ -110,8 +119,10 @@ class ToolShortcutActivity : FragmentActivity() {
         // Left as it is, Android would take a second tool's entry for the task
         // the first one opened and bring that back. Handed on to the address
         // a home-screen icon carries, each tool is its own document again, and
-        // the clock, notes and to-do list open their own screens.
-        if (intent?.data == null && ToolAppList.toolOf(intent?.component?.className) != null) {
+        // the notes and to-do list open their own screens.
+        val showsClock = intent?.component?.className == ClockAppEntry.ALIAS
+        if (showsClock) openClockOn(intent?.action)
+        if (showsClock || (intent?.data == null && ToolAppList.toolOf(intent?.component?.className) != null)) {
             startActivity(ToolLaunch.intent(this, opened))
             finish()
             return
@@ -174,6 +185,12 @@ class ToolShortcutActivity : FragmentActivity() {
         nameTask(next)
     }
 
+    /** Android asked for the alarms, or for the timers: the clock opens on that tab. */
+    private fun openClockOn(action: String?) {
+        val tab = if (action == AlarmClock.ACTION_SHOW_ALARMS) ClockTab.ALARMS else ClockTab.TIMERS
+        ClockPrefs.update(this) { it.copy(lastTab = tab.id) }
+    }
+
     /** Recents shows the tool's name on this task, not the app's. */
     @Suppress("DEPRECATION")
     private fun nameTask(tool: ToolbarTool) {
@@ -225,7 +242,7 @@ class ToolShortcutActivity : FragmentActivity() {
          * the app-list entry that started this is ignored.
          */
         private fun toolOf(intent: Intent?): ToolbarTool? =
-            (
+            if (intent?.component?.className == ClockAppEntry.ALIAS) KeyboardAutomation.panelTool(ToolbarTool.CLOCK.name) else (
                 intent?.getStringExtra(EXTRA_TOOL)
                     ?: intent?.data?.takeIf { it.scheme == TOOL_SCHEME }?.schemeSpecificPart
                 )?.let(KeyboardAutomation::panelTool)

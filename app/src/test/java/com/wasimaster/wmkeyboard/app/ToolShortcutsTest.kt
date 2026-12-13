@@ -1,5 +1,6 @@
 package com.wasimaster.wmkeyboard.app
 
+import com.wasimaster.wmkeyboard.core.clock.ClockAppEntry
 import com.wasimaster.wmkeyboard.core.settings.ToolbarTool
 import java.io.File
 import org.junit.Assert.assertEquals
@@ -70,6 +71,30 @@ class ToolShortcutsTest {
             assertTrue("$name has no LAUNCHER category", "android.intent.category.LAUNCHER" in body)
             assertTrue("$name is declared above its target", target < manifest.indexOf("""android:name="$name""""))
         }
+    }
+
+    @Test
+    fun `the clock answers Android's show alarms, off until it is the only one that does`() {
+        val alias = Regex("""<activity-alias\s([^>]*)>(.*?)</activity-alias>""", RegexOption.DOT_MATCHES_ALL)
+            .findAll(manifest)
+            .singleOrNull { attribute(it.groupValues[1], "name") == ClockAppEntry.ALIAS }
+        val (attributes, body) = checkNotNull(alias) { "ClockAppEntry is not declared" }.destructured
+        assertEquals(ToolShortcutActivity::class.java.name, attribute(attributes, "targetActivity"))
+        // On by default it would put a chooser in front of everyone's own clock app (#1797).
+        assertEquals("false", attribute(attributes, "enabled"))
+        assertEquals("true", attribute(attributes, "exported"))
+        assertTrue("android.intent.action.SHOW_ALARMS" in body)
+        assertTrue("android.intent.category.DEFAULT" in body)
+        // Not one of the app-list entries, whose switches would then turn it on and off.
+        assertNull(ToolAppList.toolOf(ClockAppEntry.ALIAS))
+    }
+
+    @Test
+    fun `the clock opens full screen, the notes and the to-do list on their screens`() {
+        assertNull(ToolLaunch.screenRoute(ToolbarTool.CLOCK))
+        assertEquals(ToolLaunch.appScreens[ToolbarTool.NOTES], ToolLaunch.screenRoute(ToolbarTool.NOTES))
+        assertEquals(ToolLaunch.appScreens[ToolbarTool.TODO], ToolLaunch.screenRoute(ToolbarTool.TODO))
+        assertNull(ToolLaunch.screenRoute(ToolbarTool.CALCULATOR))
     }
 
     @Test

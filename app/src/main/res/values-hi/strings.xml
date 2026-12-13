@@ -3492,7 +3492,6 @@
     <string name="home_shortcut_add_action">जोड़ें</string>
     <string name="home_shortcut_add_subtitle">%1$s को अपनी होम स्क्रीन पर रखें, ताकि सेटिंग्स में जाए बिना इसे खोला जा सके</string>
     <string name="home_shortcut_add_title">होम स्क्रीन पर जोड़ें</string>
-    <string name="home_shortcut_clock_label">घड़ी</string>
     <string name="home_shortcut_notes_label">नोट्स</string>
     <string name="home_shortcut_picker_pages">Settings pages</string>
     <string name="home_shortcut_picker_title">WM कीबोर्ड टूल</string>

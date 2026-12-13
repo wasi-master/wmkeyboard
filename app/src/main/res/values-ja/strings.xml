@@ -3488,7 +3488,6 @@
     <string name="home_shortcut_add_action">追加</string>
     <string name="home_shortcut_add_subtitle">%1$s をホーム画面に追加すると、設定を開かずに直接起動できます</string>
     <string name="home_shortcut_add_title">ホーム画面に追加</string>
-    <string name="home_shortcut_clock_label">時計</string>
     <string name="home_shortcut_notes_label">メモ</string>
     <string name="home_shortcut_picker_pages">設定ページ</string>
     <string name="home_shortcut_picker_title">WM Keyboardツール</string>

@@ -3487,7 +3487,6 @@
     <string name="home_shortcut_add_action">Ajouter</string>
     <string name="home_shortcut_add_subtitle">Ajoutez %1$s sur votre écran d\'accueil pour l\'ouvrir sans passer par les paramètres</string>
     <string name="home_shortcut_add_title">Ajouter à l\'écran d\'accueil</string>
-    <string name="home_shortcut_clock_label">Horloge</string>
     <string name="home_shortcut_notes_label">Notes</string>
     <string name="home_shortcut_picker_pages">Pages de paramètres</string>
     <string name="home_shortcut_picker_title">Outil Clavier WM</string>

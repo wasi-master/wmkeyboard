@@ -3490,7 +3490,6 @@
     <string name="home_shortcut_add_action">Lisa</string>
     <string name="home_shortcut_add_subtitle">Lisa %1$s avaekraanile, et avada seda otse ilma sätete menüüd läbimata</string>
     <string name="home_shortcut_add_title">Lisa avakuvale</string>
-    <string name="home_shortcut_clock_label">Kell</string>
     <string name="home_shortcut_notes_label">Märkmed</string>
     <string name="home_shortcut_picker_pages">Seadete lehed</string>
     <string name="home_shortcut_picker_title">WM klaviatuuri tööriist</string>

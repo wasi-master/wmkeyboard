@@ -3490,7 +3490,6 @@
     <string name="home_shortcut_add_action">ചേർക്കുക</string>
     <string name="home_shortcut_add_subtitle">ക്രമീകരണങ്ങളിലൂടെ പോകാതെ തന്നെ തുറക്കാൻ, %1$s നിങ്ങളുടെ ഹോം സ്ക്രീനിൽ ചേർക്കുക</string>
     <string name="home_shortcut_add_title">ഹോം സ്‌ക്രീനിലേക്ക് ചേർക്കുക</string>
-    <string name="home_shortcut_clock_label">ക്ലോക്ക്</string>
     <string name="home_shortcut_notes_label">കുറിപ്പുകൾ</string>
     <string name="home_shortcut_picker_pages">ക്രമീകരണ പേജുകൾ</string>
     <string name="home_shortcut_picker_title">WM കീബോർഡ് ടൂൾ</string>

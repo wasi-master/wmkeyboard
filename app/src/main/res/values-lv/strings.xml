@@ -3494,7 +3494,6 @@
     <string name="home_shortcut_add_action">Pievienot</string>
     <string name="home_shortcut_add_subtitle">Ievietojiet %1$s savā sākuma ekrānā, lai atvērtu bez iešanas cauri iestatījumiem</string>
     <string name="home_shortcut_add_title">Pievienot sākuma ekrānam</string>
-    <string name="home_shortcut_clock_label">Pulkstenis</string>
     <string name="home_shortcut_notes_label">Piezīmes</string>
     <string name="home_shortcut_picker_pages">Iestatģumu lapas</string>
     <string name="home_shortcut_picker_title">WM tastatūras rīks</string>

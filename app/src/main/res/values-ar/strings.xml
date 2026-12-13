@@ -3495,7 +3495,6 @@
     <string name="home_shortcut_add_action">إضافة</string>
     <string name="home_shortcut_add_subtitle">ضع %1$s على شاشتك الرئيسية، لفتحه دون الحاجة إلى الدخول عبر الإعدادات</string>
     <string name="home_shortcut_add_title">إضافة إلى الشاشة الرئيسية</string>
-    <string name="home_shortcut_clock_label">ساعة</string>
     <string name="home_shortcut_notes_label">ملاحظات</string>
     <string name="home_shortcut_picker_pages">صفحات الإعدادات</string>
     <string name="home_shortcut_picker_title">أداة لوحة مفاتيح WM</string>

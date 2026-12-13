@@ -3488,7 +3488,6 @@
     <string name="home_shortcut_add_action">Tambahkan</string>
     <string name="home_shortcut_add_subtitle">Letakkan %1$s di layar utama Anda, untuk membuka tanpa melalui pengaturan</string>
     <string name="home_shortcut_add_title">Tambahkan ke layar utama</string>
-    <string name="home_shortcut_clock_label">Jam</string>
     <string name="home_shortcut_notes_label">Catatan</string>
     <string name="home_shortcut_picker_pages">Halaman pengaturan</string>
     <string name="home_shortcut_picker_title">Alat Keyboard WM</string>

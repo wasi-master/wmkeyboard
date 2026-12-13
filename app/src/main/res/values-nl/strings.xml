@@ -3492,7 +3492,6 @@
     <string name="home_shortcut_add_action">Toevoegen</string>
     <string name="home_shortcut_add_subtitle">Plaats %1$s op je startscherm om het te openen zonder via de instellingen te gaan</string>
     <string name="home_shortcut_add_title">Toevoegen aan startscherm</string>
-    <string name="home_shortcut_clock_label">Klok</string>
     <string name="home_shortcut_notes_label">Notities</string>
     <string name="home_shortcut_picker_pages">Instellingenpagina\'s</string>
     <string name="home_shortcut_picker_title">WM Keyboard-tool</string>

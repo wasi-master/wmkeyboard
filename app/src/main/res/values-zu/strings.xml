@@ -3493,7 +3493,6 @@
     <string name="home_shortcut_add_action">Engeza</string>
     <string name="home_shortcut_add_subtitle">Beka %1$s esikrinini sakho sasekhaya, ukuze uvule ngaphandle kokudlula kuzilungiselelo</string>
     <string name="home_shortcut_add_title">Engeza esikrinini sasekhaya</string>
-    <string name="home_shortcut_clock_label">Iwashi</string>
     <string name="home_shortcut_notes_label">Amanothi</string>
     <string name="home_shortcut_picker_pages">Amakhasi ezilungiselelo</string>
     <string name="home_shortcut_picker_title">Ithuluzi lekhibhodi le-WM</string>

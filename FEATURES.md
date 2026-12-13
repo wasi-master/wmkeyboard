@@ -2410,6 +2410,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Play build has no ring service — systemExempted FGS removed by the play manifest; rings through the insistent alarm channel with a timeout, stale rings logged as missed at the next wake-up
     - Ring screen — Over the lock screen, slide to dismiss, big snooze with 5/10/15/30 chips, volume keys snooze, several rings stacked
     - Rings before first unlock — Alarms and settings in device-protected storage, receiver and service direct-boot aware
+    - Opens from the shade's clock — Through the next alarm, and with none set as the phone's clock app (SHOW_ALARMS), while no other clock app is enabled
     - No boot permission — Re-armed at process start (the keyboard starts at boot), on time or zone change, on app update
   - Timers — Microwave-style keypad, presets (save, hold to delete), several at once with draining rings, pause, +1 min, reset
     - Chronometer notifications — Count down in the shade by themselves with Pause, +1 min, Stop; no service

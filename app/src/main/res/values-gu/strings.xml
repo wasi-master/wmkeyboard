@@ -3490,7 +3490,6 @@
     <string name="home_shortcut_add_action">ઉમેરો</string>
     <string name="home_shortcut_add_subtitle">સેટિંગ્સમાં ગયા વિના ખોલવા માટે, તમારી હોમ સ્ક્રીન પર %1$s મૂકો</string>
     <string name="home_shortcut_add_title">હોમ સ્ક્રીન પર ઉમેરો</string>
-    <string name="home_shortcut_clock_label">ઘડિયાળ</string>
     <string name="home_shortcut_notes_label">નોંધો</string>
     <string name="home_shortcut_picker_pages">સેટિંગ્સ પૃષ્ઠો</string>
     <string name="home_shortcut_picker_title">WM કીબોર્ડ ટૂલ</string>

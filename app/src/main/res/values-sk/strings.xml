@@ -3492,7 +3492,6 @@
     <string name="home_shortcut_add_action">Pridať</string>
     <string name="home_shortcut_add_subtitle">Pridajte %1$s na domovskú obrazovku pre otvorenie bez nutnosti prechádzať nastavenia</string>
     <string name="home_shortcut_add_title">Pridať na plochu</string>
-    <string name="home_shortcut_clock_label">Hodiny</string>
     <string name="home_shortcut_notes_label">Poznámky</string>
     <string name="home_shortcut_picker_pages">Stránky nastavení</string>
     <string name="home_shortcut_picker_title">Nástroj WM Keyboard</string>

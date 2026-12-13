@@ -3492,7 +3492,6 @@
     <string name="home_shortcut_add_action">Adaugă</string>
     <string name="home_shortcut_add_subtitle">Puneți %1$s pe ecranul de pornire, pentru a-l deschide fără a trece prin setări</string>
     <string name="home_shortcut_add_title">Adaugă pe ecranul de pornire</string>
-    <string name="home_shortcut_clock_label">Ceas</string>
     <string name="home_shortcut_notes_label">Note</string>
     <string name="home_shortcut_picker_pages">Pagini de setări</string>
     <string name="home_shortcut_picker_title">Instrument tastatură WM</string>

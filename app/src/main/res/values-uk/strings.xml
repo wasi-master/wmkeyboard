@@ -3497,7 +3497,6 @@
     <string name="home_shortcut_add_action">Додати</string>
     <string name="home_shortcut_add_subtitle">Додайте %1$s на головний екран, щоб відкривати без переходу в налаштування</string>
     <string name="home_shortcut_add_title">Додати на головний екран</string>
-    <string name="home_shortcut_clock_label">Годинник</string>
     <string name="home_shortcut_notes_label">Нотатки</string>
     <string name="home_shortcut_picker_pages">Сторінки налаштувань</string>
     <string name="home_shortcut_picker_title">Інструмент клавіатури WM</string>

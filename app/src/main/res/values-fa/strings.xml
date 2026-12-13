@@ -3492,7 +3492,6 @@
     <string name="home_shortcut_add_action">افزودن</string>
     <string name="home_shortcut_add_subtitle">%1$s را به صفحه اصلی خود اضافه کنید تا بدون مراجعه به تنظیمات باز شود</string>
     <string name="home_shortcut_add_title">افزودن به صفحه اصلی</string>
-    <string name="home_shortcut_clock_label">ساعت</string>
     <string name="home_shortcut_notes_label">یادداشت‌ها</string>
     <string name="home_shortcut_picker_pages">صفحات تنظیمات</string>
     <string name="home_shortcut_picker_title">ابزار کیبورد WM</string>
