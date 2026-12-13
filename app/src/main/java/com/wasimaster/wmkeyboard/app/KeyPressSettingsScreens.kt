@@ -321,7 +321,7 @@ internal fun KeySoundGroup(
                 subtitle = stringResource(R.string.hardware_sound_volume_subtitle),
                 value = settings.watch { it.sound.volume },
                 // Up to twice the sound as recorded, for files made too quiet (#1774).
-                range = 0.05f..KeySoundPlayer.MAX_VOLUME,
+                range = KeySoundPlayer.MIN_VOLUME..KeySoundPlayer.MAX_VOLUME,
                 display = { percentFormat.format((it * 100).roundToInt()) },
                 default = SettingsDefaults.sound.volume,
                 // Debounced inside the player, so dragging previews smoothly.

@@ -2853,7 +2853,7 @@ internal fun SoundHapticsPanel(
                     value = volume.value,
                     onValueChange = volume::onDrag,
                     onValueChangeFinished = volume::onRelease,
-                    valueRange = 0.05f..KeySoundPlayer.MAX_VOLUME,
+                    valueRange = KeySoundPlayer.MIN_VOLUME..KeySoundPlayer.MAX_VOLUME,
                     modifier = Modifier.weight(1f).height(28.dp),
                 )
                 Text(

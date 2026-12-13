@@ -90,7 +90,7 @@ object ForeignSettingsMap {
     private const val MAX_KEY_HEIGHT_DP = SettingsRepository.KEY_HEIGHT_MAX_DP
     private val HAPTIC_RANGE = 5..60
     private val LONG_PRESS_RANGE = 100..3000
-    private const val MIN_VOLUME = 0.05f
+    private const val MIN_VOLUME = 0.01f
     private const val SCALE_EPSILON = 0.01
 
     /** A rule: the setting it fills, the keys that may hold it, and the conversion. */

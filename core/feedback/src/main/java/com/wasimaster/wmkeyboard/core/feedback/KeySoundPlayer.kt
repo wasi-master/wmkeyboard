@@ -1,6 +1,8 @@
 package com.wasimaster.wmkeyboard.core.feedback
 
+import android.annotation.SuppressLint
 import android.content.Context
+import android.content.res.Resources
 import android.media.AudioAttributes
 import android.media.AudioDeviceCallback
 import android.media.AudioDeviceInfo
@@ -13,6 +15,7 @@ import com.wasimaster.wmkeyboard.core.directboot.DirectBoot
 import com.wasimaster.wmkeyboard.core.settings.KeySoundOutput
 import com.wasimaster.wmkeyboard.core.settings.KeySoundStream
 import com.wasimaster.wmkeyboard.core.settings.KeySoundStyle
+import org.xmlpull.v1.XmlPullParser
 import java.io.File
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
@@ -111,6 +114,9 @@ object KeySoundPlayer {
      */
     const val MAX_VOLUME = 2f
 
+    /** The quietest it can be set (#1780). */
+    const val MIN_VOLUME = 0.01f
+
     private const val BOOST_GAIN = 2f
 
     /** Sets [pitchVariation]; cheap, so callers can pass the setting on every press. */
@@ -195,9 +201,9 @@ object KeySoundPlayer {
     private val soundIds = mutableMapOf<KeySoundStyle, Int>()
 
     /**
-     * The system's own click files, decoded into the pool, for when [stream]
-     * is not [KeySoundStream.SYSTEM]. Keyed by `AudioManager.FX_*`; -1 marks
-     * an effect whose file this device does not have where we look.
+     * The system's own click files, decoded into the pool. Keyed by
+     * `AudioManager.FX_*`; -1 marks an effect whose file this device does not
+     * have where we look.
      */
     private val systemIds = mutableMapOf<Int, Int>()
     private val loadedIds = mutableSetOf<Int>()
@@ -317,8 +323,9 @@ object KeySoundPlayer {
         // them already written.
         prepareCacheFiles(context)
         ensurePool(context)
-        // Same reason: the Click and Standard styles never touch the pool, so
-        // without this their first press is the one paying for the lookup.
+        // Same reason: Click and Standard fall back to the system's own player
+        // where their file is not found, and without this the first press there
+        // is the one paying for the lookup.
         if (audio == null) {
             audio = context.applicationContext.getSystemService(Context.AUDIO_SERVICE) as AudioManager
         }
@@ -412,7 +419,7 @@ object KeySoundPlayer {
         target: KeySoundTarget = KeySoundTarget.DEFAULT,
         phase: KeySoundPhase = KeySoundPhase.PRESS,
     ) {
-        val vol = volume.coerceIn(0.05f, MAX_VOLUME)
+        val vol = volume.coerceIn(MIN_VOLUME, MAX_VOLUME)
         val rate = pitchRate()
         if (phase == KeySoundPhase.RELEASE) {
             if (style != KeySoundStyle.PACK) return
@@ -565,12 +572,14 @@ object KeySoundPlayer {
      * Starts decoding whatever [style] with [id] plays, so the first press
      * finds it ready (#1711). The keyboard calls it whenever the sound it would
      * play changes, the first time as it starts; it is cheap for anything
-     * already resident and does nothing for the system's own effects.
+     * already resident.
      */
     fun prepare(context: Context, style: KeySoundStyle, id: String) {
         when (style) {
             KeySoundStyle.CUSTOM -> synchronized(this) { customSampleId(context, id) }
             KeySoundStyle.PACK -> preload(context, id)
+            KeySoundStyle.CLICK -> synchronized(this) { systemSampleId(context, AudioManager.FX_KEY_CLICK) }
+            KeySoundStyle.STANDARD -> synchronized(this) { systemSampleId(context, AudioManager.FX_KEYPRESS_STANDARD) }
             else -> ensurePool(context)
         }
     }
@@ -756,16 +765,14 @@ object KeySoundPlayer {
     }
 
     private fun systemFx(context: Context, effect: Int, volume: Float, rate: Float = 1f) {
-        // playSoundEffect always plays on the system stream, at its own pitch
-        // and no louder than the file, so for any other slider, a pitch
-        // variation or a volume past 100% the same click file is played through
-        // the pool instead. A device whose file is not where AOSP keeps it (or
-        // one still decoding) falls back to the system effect: a click on the
-        // wrong slider beats a keystroke that makes no sound.
-        if (stream != KeySoundStream.SYSTEM || volume > 1f || rate != 1f) {
-            val id = synchronized(this) { systemSampleId(context, effect) }
-            if (id != null && playOrQueue(context, id, volume, rate)) return
-        }
+        // The system's click file through our own pool, not playSoundEffect:
+        // that one always plays on the system stream, at its own pitch and no
+        // louder than the file, and Samsung's plays every volume it is handed
+        // the same, so 5% was as loud as 100% (#1780). A device whose file
+        // cannot be found still gets the system effect: a click at the wrong
+        // volume beats a keystroke that makes no sound.
+        val id = synchronized(this) { systemSampleId(context, effect) }
+        if (id != null && playOrQueue(context, id, volume, rate)) return
         val am = audio ?: (
             context.applicationContext.getSystemService(Context.AUDIO_SERVICE) as AudioManager
             ).also { audio = it }
@@ -774,31 +781,52 @@ object KeySoundPlayer {
 
     /**
      * The pool id of the system's file for [effect], loading it on first use.
-     * Null while it decodes and when the device keeps no such file where AOSP
-     * puts it. Caller holds the monitor.
+     * Null only when the device keeps no such file where we look; one still
+     * decoding has its id, and [playOrQueue] waits for it. Caller holds the
+     * monitor.
      */
     private fun systemSampleId(context: Context, effect: Int): Int? {
-        systemIds[effect]?.let { return it.takeIf { id -> id in loadedIds } }
-        val name = SYSTEM_FX_FILES[effect]
-        val file = name?.let { n -> SYSTEM_UI_DIRS.map { File(it, n) }.firstOrNull { it.canRead() } }
-        if (file == null) {
-            systemIds[effect] = -1
-            return null
-        }
-        systemIds[effect] = load(ensurePool(context), file)
-        return null
+        systemIds[effect]?.let { return it.takeIf { id -> id > 0 } }
+        val names = listOfNotNull(deviceFxFile(effect), SYSTEM_FX_FILES[effect]?.second)
+        val file = names.flatMap { name -> SYSTEM_UI_DIRS.map { File(it, name) } }.firstOrNull { it.canRead() }
+        val id = if (file == null) -1 else load(ensurePool(context), file)
+        systemIds[effect] = id
+        return id.takeIf { it > 0 }
     }
 
     /**
+     * The file this device plays for [effect], from the framework's own table
+     * of them (`res/xml/audio_assets.xml`), which a vendor may point at a
+     * sound of its own. Null when the table cannot be read or leaves it out.
+     */
+    @SuppressLint("DiscouragedApi") // The framework's own table has no public id.
+    private fun deviceFxFile(effect: Int): String? = runCatching {
+        val wanted = SYSTEM_FX_FILES[effect]?.first
+        val system = Resources.getSystem()
+        val table = system.getIdentifier("audio_assets", "xml", "android")
+        if (wanted == null || table == 0) return@runCatching null
+        system.getXml(table).use { xml ->
+            while (xml.next() != XmlPullParser.END_DOCUMENT) {
+                if (xml.eventType == XmlPullParser.START_TAG && xml.name == "asset" &&
+                    xml.getAttributeValue(null, "id") == wanted
+                ) {
+                    return@use xml.getAttributeValue(null, "file")
+                }
+            }
+            null
+        }
+    }.getOrNull()
+
+    /**
      * Where AOSP's sound-effect player finds its files: `/product` first on
-     * current releases (OEMs override there), then `/system`. Names are the
-     * defaults from `frameworks/base/core/res/res/xml/audio_assets.xml`.
+     * current releases (OEMs override there), then `/system`.
      */
     private val SYSTEM_UI_DIRS = listOf("/product/media/audio/ui", "/system/media/audio/ui")
 
+    /** Each effect's name in the framework's table, and the file AOSP's own table gives it. */
     private val SYSTEM_FX_FILES = mapOf(
-        AudioManager.FX_KEY_CLICK to "Effect_Tick.ogg",
-        AudioManager.FX_KEYPRESS_STANDARD to "KeypressStandard.ogg",
+        AudioManager.FX_KEY_CLICK to ("FX_KEY_CLICK" to "Effect_Tick.ogg"),
+        AudioManager.FX_KEYPRESS_STANDARD to ("FX_KEYPRESS_STANDARD" to "KeypressStandard.ogg"),
     )
 
     private fun usageFor(stream: KeySoundStream): Int = when (stream) {

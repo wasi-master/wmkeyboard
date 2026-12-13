@@ -20151,7 +20151,7 @@ class SettingsRepository(private val context: Context) {
         editPrefs { it[KEY_SOUND_STYLE] = value.name }
 
     suspend fun setKeySoundVolume(value: Float) =
-        editPrefs { it[KEY_SOUND_VOLUME] = value.coerceIn(0.05f, 2f) }
+        editPrefs { it[KEY_SOUND_VOLUME] = value.coerceIn(0.01f, 2f) }
 
     /**
      * Picks an installed sound and switches the style to
