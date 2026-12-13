@@ -18980,7 +18980,7 @@ private fun KeyboardBody(
                         typingHeaderBest(
                             LocalContext.current,
                             state.settings.typingTest,
-                            state.language.id,
+                            state.typingTest.languageId,
                         )?.let { best ->
                             Text(
                                 best,

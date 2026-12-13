@@ -996,6 +996,7 @@ import com.wasimaster.wmkeyboard.core.script.NumeralCommitScope
 import com.wasimaster.wmkeyboard.core.script.RomanizedSpeech
 import com.wasimaster.wmkeyboard.core.script.ScriptDef
 import com.wasimaster.wmkeyboard.core.script.ScriptId
+import com.wasimaster.wmkeyboard.core.script.ScriptRegistry
 import com.wasimaster.wmkeyboard.core.script.SpacedPunctuation
 import com.wasimaster.wmkeyboard.core.script.VERBATIM_DIGITS
 import com.wasimaster.wmkeyboard.core.script.mapDigits
@@ -6193,6 +6194,7 @@ open class WMKeyboardService : InputMethodService() {
         // then, and saves a job launch per preview once a finger is down.
         startGesturePreviewConsumer()
         startGlideReadinessWatcher()
+        startTypingTestLanguageWatcher()
         startCaptureSuggestionWatcher()
         startFieldVoiceWatcher()
         // A process that started on the lock screen never ran ML Kit's init
@@ -25354,8 +25356,12 @@ open class WMKeyboardService : InputMethodService() {
         onlyIfChanged: Boolean = false,
     ) {
         val engine = suggestionEngine ?: return
+        // A typing test in another language than the layout's is typed in that
+        // language's words until its panel closes (#1763).
+        val testLanguage = _uiState.value.typingTestWordsLanguage?.let(LanguageRegistry::byId)
         // Fancy Text is styled English: its words are English's (#950).
-        val lang = spec.language().takeUnless { it.id == FancyStyles.LANG_ID } ?: LanguageRegistry.byId("en")
+        val lang = (testLanguage ?: spec.language()).takeUnless { it.id == FancyStyles.LANG_ID }
+            ?: LanguageRegistry.byId("en")
         // The settings collector passes [onlyIfChanged]: it runs this on every
         // emission, and an unrelated toggle in the settings app (same process,
         // same main thread) re-opened the n-gram packs from disk and handed the
@@ -25365,6 +25371,7 @@ open class WMKeyboardService : InputMethodService() {
         val binding = listOf(
             engine,
             spec,
+            lang.id,
             settings.numberRow && settings.suggestionStrip.numberRowCorrections,
             // The custom number row is part of the grid the slips are read on (#970).
             settings.layoutBehavior.customNumberRow,
@@ -25832,17 +25839,7 @@ open class WMKeyboardService : InputMethodService() {
         // so this is where it becomes Bengali (or Devanagari) on screen.
         if (carried != null) currentInputConnection?.let { updateComposingText(it) }
         refreshSuggestions()
-        // The typing test follows the language: a prompt dealt in one
-        // language cannot be typed on another's keys, so the switch re-deals.
-        // The panel's own language chip lands here too, via the same layout
-        // switch the spacebar makes.
-        _uiState.value.let { switched ->
-            if (switched.panel == PanelMode.TYPING_TEST &&
-                switched.typingTest.languageId != switched.language.id
-            ) {
-                startTypingTest()
-            }
-        }
+        if (_uiState.value.panel == PanelMode.TYPING_TEST) typingTestLayoutSwitched(spec)
         // The handwriting model follows the input language; a switch while
         // the panel is open — or while writing on the keys — re-checks the new
         // model and drops pending ink.
@@ -41171,6 +41168,23 @@ open class WMKeyboardService : InputMethodService() {
     )
 
     /**
+     * Points the engine at the language of a typing test dealt in another one
+     * than the keyboard's (#1763), and back at the layout's own when the panel
+     * closes, whichever of the many ways it closes. The epoch asks the glide
+     * question again, over the words that are there now.
+     */
+    private fun startTypingTestLanguageWatcher() {
+        serviceScope.launch {
+            _uiState.map { it.typingTestWordsLanguage }.distinctUntilChanged().drop(1).collect {
+                val state = _uiState.value
+                val spec = resolveLayout(state.settings.customLayouts, state.layoutId)
+                bindEngineToLayout(spec, state.settings, onlyIfChanged = true)
+                glideSourcesEpoch.update { epoch -> epoch + 1 }
+            }
+        }
+    }
+
+    /**
      * Keeps [KeyboardUiState.glideReady] in step with the language, the layout
      * and the word lists.
      *
@@ -41184,7 +41198,7 @@ open class WMKeyboardService : InputMethodService() {
         serviceScope.launch {
             combine(_uiState, glideSourcesEpoch) { state, epoch ->
                 GlideGate(
-                    languageId = state.language.id,
+                    languageId = state.typingTestWordsLanguage ?: state.language.id,
                     converts = (state.composer.isTransliterating && !isVietnameseTransliterator(state)) ||
                         state.composer.isConversion,
                     phonetic = state.composer.phoneticLanguage
@@ -44761,6 +44775,7 @@ open class WMKeyboardService : InputMethodService() {
                 // key from here, so a composing word would otherwise hang
                 // uncommitted until the panel closed.
                 currentInputConnection?.let { commitComposing(it, autocorrect = false) }
+                typingTestLanguage = null
                 startTypingTest()
             }
             PanelMode.SPEED_TEST -> speedTest.onOpen()
@@ -52441,8 +52456,8 @@ open class WMKeyboardService : InputMethodService() {
     /**
      * Deals a fresh prompt from the current settings and arms the run.
      *
-     * The prompt is dealt in the language the keyboard is in — the user types
-     * it on the keys on screen, so there is no other language it could be in.
+     * The prompt is dealt in the language picked for the test
+     * ([typingTestLanguage]), and in the keyboard's until one is.
      * English and Bengali ship their word lists; every other language builds
      * its pool out of its dictionary, which is a walk over a memory-mapped
      * trie and so happens off the main thread. The panel shows an empty
@@ -52454,7 +52469,7 @@ open class WMKeyboardService : InputMethodService() {
         typingPromptJob?.cancel()
         typingSuggestJob?.cancel()
         val state = _uiState.value
-        val language = state.language
+        val language = typingTestLanguage?.let(LanguageRegistry::byId) ?: state.language
         // A conversion layout (pinyin, kana) spells readings the prompt's
         // characters cannot be compared against keystroke by keystroke, so
         // the test stands down rather than scoring every key as a miss.
@@ -52463,7 +52478,11 @@ open class WMKeyboardService : InputMethodService() {
         // would otherwise uppercase the first keystroke into a miss.
         _uiState.update {
             it.copy(
-                typingTest = TypingTestUi(languageId = language.id, unavailable = converts),
+                typingTest = TypingTestUi(
+                    languageId = language.id,
+                    dealtLanguageId = language.id,
+                    unavailable = converts,
+                ),
                 shiftState = ShiftState.OFF,
                 shiftPressedByUser = false,
             )
@@ -52474,7 +52493,9 @@ open class WMKeyboardService : InputMethodService() {
             state.settings.layoutBehavior.numeralSystemFor(language.id),
             language,
         )
-        val fullStop = state.script.fullStop
+        // The layout's own script for its own language, which can be written in two.
+        val script = if (language.id == state.language.id) state.script else ScriptRegistry[language.script]
+        val fullStop = script.fullStop
         val seq = ++typingDealSeq
         typingPromptJob = serviceScope.launch {
             val pool = withContext(Dispatchers.Default) { typingWordPool(language.id) }
@@ -52531,6 +52552,35 @@ open class WMKeyboardService : InputMethodService() {
         if (state.composer.isTransliterating) state.composer.composeBuffer(buffer) else buffer
 
     /**
+     * The language the open typing test is in, or null while it goes by the
+     * keyboard's: picked with the language chip, or kept when the user moved
+     * to another layout that can type the prompt too (#1763).
+     */
+    private var typingTestLanguage: String? = null
+
+    /**
+     * The user switched layouts with the test open. The prompt stays, in the
+     * language it was in, as long as [spec] can type it: the layout and the
+     * language are two choices (#1763). A layout that cannot, a Bengali one
+     * under an English prompt, deals a new prompt in its own language. So does
+     * any switch away from a language that had no words to deal.
+     */
+    private fun typingTestLayoutSwitched(spec: LayoutSpec) {
+        val state = _uiState.value
+        val settings = state.settings
+        val language = LanguageRegistry.byId(state.typingTest.languageId)
+        val own = settings.enabledLayoutIds.asSequence()
+            .map { resolveLayout(settings.customLayouts, it) }
+            .firstOrNull { it.language().id == language.id }
+        if (!state.typingTest.unavailable && canTypeTestLanguage(spec, language, own)) {
+            typingTestLanguage = language.id
+        } else {
+            typingTestLanguage = null
+            startTypingTest()
+        }
+    }
+
+    /**
      * The layout the keyboard was on before the typing test's language chip
      * switched it, and the layout the chip switched to (#1763). Null when the
      * chip has not been used since the panel opened.
@@ -52545,6 +52595,7 @@ open class WMKeyboardService : InputMethodService() {
      * the globe key, is theirs and stays.
      */
     private fun restoreTypingTestLayout() {
+        typingTestLanguage = null
         val home = typingTestHomeLayout ?: return
         val picked = typingTestPickedLayout
         typingTestHomeLayout = null
@@ -52978,20 +53029,30 @@ open class WMKeyboardService : InputMethodService() {
                 return
             }
             is TypingTestAction.Language -> {
-                // The layout switch re-deals the prompt itself (see
-                // onLayoutSelected): the test follows the keyboard's
-                // language, and this is the same switch the spacebar makes.
-                // It is the test's switch, though, not the user's (#1763):
-                // the layout the test opened on is remembered and comes back
-                // when the panel closes, a language whose layout that is
-                // gets that layout back rather than the first one enabled
-                // for it, and none of it lands in the recent layouts.
-                val home = typingTestHomeLayout ?: _uiState.value.layoutId.also { typingTestHomeLayout = it }
-                val settings = _uiState.value.settings
-                val picked = resolveLayout(settings.customLayouts, action.layoutId).language().id
-                val target = if (resolveLayout(settings.customLayouts, home).language().id == picked) home else action.layoutId
+                // The prompt changes language and the keys stay as they are,
+                // whenever they can type it (#1763): Hinglish on Dvorak. When
+                // they cannot, the switch is the test's and not the user's:
+                // the layout from before it is remembered, comes back with
+                // the first language it can type or when the panel closes,
+                // and none of it lands in the recent layouts. A layout the
+                // user moved to since is the one to come back to from then on.
+                val state = _uiState.value
+                val custom = state.settings.customLayouts
+                val own = resolveLayout(custom, action.layoutId)
+                val home = typingTestHomeLayout?.takeIf { state.layoutId == typingTestPickedLayout } ?: state.layoutId
+                val target = typingTestLayout(
+                    language = own.language(),
+                    home = resolveLayout(custom, home),
+                    current = resolveLayout(custom, state.layoutId),
+                    own = own,
+                ).id
+                typingTestHomeLayout = home
                 typingTestPickedLayout = target
-                onLayoutSelected(target, recordRecent = false)
+                if (target != state.layoutId) onLayoutSelected(target, recordRecent = false)
+                // After the switch, which may have dealt in the layout's own
+                // language: the pick is what the test is in.
+                typingTestLanguage = own.language().id
+                startTypingTest()
                 return
             }
             else -> Unit

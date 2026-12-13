@@ -2672,6 +2672,12 @@ data class TypingTestUi(
     /** The language the prompt was dealt in — also the personal-best key's suffix. */
     val languageId: String = "en",
     /**
+     * The same language once a prompt has been asked for, and null before. The
+     * keyboard's layout may be another language's, as long as it can type this
+     * one; the words the engine suggests and swipes follow this, not the layout.
+     */
+    val dealtLanguageId: String? = null,
+    /**
      * True when the language has no word list to deal a prompt from: nothing
      * shipped, nothing downloaded, nothing imported. The panel explains
      * instead of showing an empty prompt.
@@ -2722,9 +2728,9 @@ sealed interface TypingTestAction {
     /** Show word suggestions during a run. */
     data class Suggestions(val on: Boolean) : TypingTestAction
     /**
-     * Switch the test — and the keyboard under it — to the layout with this
-     * id. The panel picks a language; the layout is how the keyboard is told,
-     * since the prompt has to be typed on that language's keys.
+     * Deal the test in the language of the layout with this id. The keyboard
+     * stays on the layout it is on when that can type the language, and only
+     * otherwise goes to this one for the length of the test (#1763).
      */
     data class Language(val layoutId: String) : TypingTestAction
     /** A suggestion chip tapped: finishes the current word with [word]. */

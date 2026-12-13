@@ -255,7 +255,10 @@ private fun TypingUnavailableNotice(state: KeyboardUiState, modifier: Modifier =
     val text = if (state.composer.isConversion) {
         stringResource(R.string.ime_typing_converts_info)
     } else {
-        stringResource(R.string.ime_typing_no_words_info, state.language.displayName)
+        stringResource(
+            R.string.ime_typing_no_words_info,
+            LanguageRegistry.byId(state.typingTest.languageId).displayName,
+        )
     }
     Box(modifier = modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         Text(
@@ -912,7 +915,7 @@ private fun TypingConfigRow(
     // Only the shipped lists carry quotations. A pool built out of a
     // dictionary has none, and a Quote run there would quietly be a word
     // run, so the chip dims to say the mode is not on offer.
-    val hasQuotes = TypingWordPools.bundled(state.language.id)?.hasQuotes == true
+    val hasQuotes = TypingWordPools.bundled(state.typingTest.languageId)?.hasQuotes == true
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -989,12 +992,11 @@ private fun TypingConfigRow(
 }
 
 /**
- * The language the test runs in — the keyboard's — with a popup of every
- * language the enabled layouts cover. Picking one switches the keyboard to
- * that language's first enabled layout, which is what re-deals the prompt:
- * the test cannot be in a language the keys on screen do not type. The
- * service swaps in the layout the test opened on when it types the language
- * picked, and puts that layout back when the panel closes (#1763).
+ * The language the test runs in, with a popup of every language the enabled
+ * layouts cover. It starts as the keyboard's, and picking another deals a
+ * prompt in it and leaves the layout alone: Hinglish on Dvorak. Only a
+ * language the keys on screen cannot write brings in its own layout, which
+ * the service takes away again when the panel closes (#1763).
  */
 @Composable
 private fun TypingLanguageChip(state: KeyboardUiState, onAction: (TypingTestAction) -> Unit) {
@@ -1013,7 +1015,7 @@ private fun TypingLanguageChip(state: KeyboardUiState, onAction: (TypingTestActi
     }
     Box {
         ToolPanelChip(
-            label = state.language.displayName,
+            label = LanguageRegistry.byId(state.typingTest.languageId).displayName,
             modifier = Modifier.semantics { contentDescription = description },
         ) { open = true }
         if (open) {
@@ -1033,7 +1035,7 @@ private fun TypingLanguageChip(state: KeyboardUiState, onAction: (TypingTestActi
                     colors = kbRailColors(kb),
                 ) {
                     for ((language, layoutId) in choices) {
-                        val current = language.id == state.language.id
+                        val current = language.id == state.typingTest.languageId
                         Text(
                             language.displayName,
                             color = if (current) kb.accent else kb.popupText,
@@ -1058,7 +1060,7 @@ private fun TypingLanguageChip(state: KeyboardUiState, onAction: (TypingTestActi
  * The best score for the settings currently selected — shown in the panel
  * header so there is a target in view before the run starts. Takes a
  * [context] because the label it returns is a string resource, and the
- * keyboard's [languageId] because records are kept per language.
+ * prompt's [languageId] because records are kept per language.
  */
 internal fun typingHeaderBest(
     context: Context,

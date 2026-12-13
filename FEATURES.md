@@ -2322,6 +2322,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
   - Typing speed test `RARE` — Scored typing test on the real keys
     - Three modes — Timed (15/30/60/120s), word count (10/25/50/100), quote
     - 200 most common English words — Plus 14 public-domain quotations for quote mode
+    - Language and layout are separate — Pick a prompt language and keep your layout (Hinglish on Dvorak); only a language the layout can't write borrows that language's own, until the test closes
     - Optional punctuation and numbers — Sentence shape, quoted words, and short numerals sprinkled in
     - Clock starts on the first keystroke — Reading the prompt doesn't count against you
     - Shift forced off at start — Auto-capitalisation can't turn the first keystroke into a false miss
