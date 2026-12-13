@@ -50,9 +50,10 @@ object CommonsClient {
      *
      * Paging is by offset rather than page number because that is what the
      * search generator takes; [PhotoQuery.page] is 1-based, as the other
-     * providers report it.
+     * providers report it. [source] is the feature that asked, for the
+     * network log: the photo backgrounds, or the image search.
      */
-    fun searchPhotos(query: PhotoQuery, endpoint: String = ""): HttpResponse {
+    fun searchPhotos(query: PhotoQuery, endpoint: String = "", source: NetSource = NetSource.PHOTOS): HttpResponse {
         val offset = (query.page - 1).coerceAtLeast(0) * query.perPage
         return ToolHttp.getWithHeaders(
             searchUrl(
@@ -62,7 +63,7 @@ object CommonsClient {
                 offset = offset,
                 thumbWidth = GRID_THUMB_WIDTH,
             ),
-            source = NetSource.PHOTOS,
+            source = source,
             route = NetLog.pathOf(apiUrl(endpoint)),
         )
     }

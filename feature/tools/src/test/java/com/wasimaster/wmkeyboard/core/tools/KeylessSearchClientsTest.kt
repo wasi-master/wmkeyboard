@@ -20,6 +20,33 @@ class KeylessSearchClientsTest {
     }
 
     @Test
+    fun `Openverse's pictures keep their page, and a drawing is left out`() {
+        val results = OpenverseClient.parse(
+            """{"result_count":3,"results":[""" +
+                """{"title":"sword scan","foreign_landing_url":"https://www.flickr.com/photos/1/2",""" +
+                """"url":"https://live.staticflickr.com/1/2_b.jpg","thumbnail":"https://api.openverse.org/v1/images/a/thumb/","filetype":null},""" +
+                """{"title":"a sign","foreign_landing_url":"https://example.org/b","url":"https://example.org/b.PNG","filetype":null},""" +
+                """{"title":"a drawing","foreign_landing_url":"https://example.org/c","url":"https://example.org/c.svg","filetype":"svg"}]}""",
+        )
+        assertEquals(2, results.size)
+        assertEquals("image/jpeg", results[0].mime)
+        assertEquals("https://api.openverse.org/v1/images/a/thumb/", results[0].thumbUrl)
+        assertEquals("https://www.flickr.com/photos/1/2", results[0].contextUrl)
+        assertEquals("image/png", results[1].mime)
+        assertEquals("https://example.org/b.PNG", results[1].thumbUrl)
+    }
+
+    @Test
+    fun `a picture search both libraries refused says so, and any other failure keeps its own words (#1769)`() {
+        val limited = ToolHttpException(0, 429)
+        val offline = java.net.UnknownHostException("commons.wikimedia.org")
+        val said = MetaSearchClient.imageFailure(limited, limited) as ToolHttpException
+        assertEquals(429, said.status)
+        assertEquals(com.wasimaster.wmkeyboard.tools.R.string.core_tools_error_images_rate_limit, said.messageRes)
+        assertEquals(offline, MetaSearchClient.imageFailure(offline, offline))
+    }
+
+    @Test
     fun `Marginalia's results come from the results array`() {
         val results = MarginaliaSearchClient.parse(
             """{"query":"linear b","license":"CC-BY-NC-SA 4.0","results":[""" +

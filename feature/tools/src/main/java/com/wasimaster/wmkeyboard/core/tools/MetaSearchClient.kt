@@ -1,6 +1,7 @@
 package com.wasimaster.wmkeyboard.core.tools
 
 import com.wasimaster.wmkeyboard.core.netlog.NetSource
+import com.wasimaster.wmkeyboard.tools.R
 import java.util.concurrent.Callable
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.Executors
@@ -11,7 +12,7 @@ import java.util.concurrent.TimeoutException
 /**
  * The keyboard's own metasearch: the default web search, which needs nothing
  * set up. Every engine it asks publishes an API meant for apps (Mwmbl,
- * Marginalia, Wikipedia, Wiby; Wikimedia Commons for pictures), all are asked
+ * Marginalia, Wikipedia, Wiby; Wikimedia Commons and Openverse for pictures), all are asked
  * at once from the phone, and their answers are merged here: the same page
  * found twice becomes one result that names both engines, and the order is
  * the engines' own ranks, fused.
@@ -82,16 +83,35 @@ object MetaSearchClient {
     }
 
     /**
-     * Pictures, from Wikimedia Commons: the one keyless picture library with
-     * an API for apps. Free-licensed photos, so a search for a brand or a
-     * meme finds little; it is what lets the Images tab work with nothing
-     * set up. Blocking; throws on failure.
+     * Pictures, from Wikimedia Commons, or from Openverse when Commons does
+     * not answer: the keyless picture libraries with an API for apps.
+     * Free-licensed photos, so a search for a brand or a meme finds little;
+     * it is what lets the Images tab work with nothing set up. A MediaWiki
+     * the user named in Commons' place is the only one asked: their query was
+     * meant for that server. Blocking; throws on failure, with a message that
+     * says what to do when both turned it away for asking too often (#1769).
      */
     fun imageSearch(query: String, count: Int, options: Options = Options(), page: Int = 0): List<ImageResult> {
+        val commons = runCatching { commonsImages(query, count, options.commonsEndpoint, page) }
+        val failure = commons.exceptionOrNull() ?: return commons.getOrThrow()
+        if (options.commonsEndpoint.isNotBlank()) throw failure
+        val openverse = runCatching { OpenverseClient.imageSearch(query, count, page) }
+        val second = openverse.exceptionOrNull() ?: return openverse.getOrThrow()
+        throw imageFailure(failure, second)
+    }
+
+    /** What to report when both picture libraries failed: [first]'s reason, unless the limits are the reason. */
+    internal fun imageFailure(first: Throwable, second: Throwable): Throwable {
+        val limited = listOf(first, second).any { (it as? ToolHttpException)?.status == HTTP_TOO_MANY_REQUESTS }
+        return if (limited) ToolHttpException(R.string.core_tools_error_images_rate_limit, HTTP_TOO_MANY_REQUESTS) else first
+    }
+
+    private fun commonsImages(query: String, count: Int, endpoint: String, page: Int): List<ImageResult> {
         val perPage = count.coerceIn(1, MAX_IMAGES)
         val response = CommonsClient.searchPhotos(
             PhotoQuery(text = query, page = page + 1, perPage = perPage, orientation = PhotoOrientation.ANY),
-            options.commonsEndpoint,
+            endpoint,
+            source = NetSource.IMAGE_SEARCH,
         )
         return CommonsClient.parsePhotos(response.body).map { photo ->
             ImageResult(
@@ -204,6 +224,7 @@ object MetaSearchClient {
     private const val MAX_PER_ENGINE = 30
     private const val WIKIPEDIA_SHARE = 4
     private const val MAX_IMAGES = 50
+    private const val HTTP_TOO_MANY_REQUESTS = 429
 
     /** How long a search waits for its slowest engine. */
     private const val DEADLINE_MS = 8_000L

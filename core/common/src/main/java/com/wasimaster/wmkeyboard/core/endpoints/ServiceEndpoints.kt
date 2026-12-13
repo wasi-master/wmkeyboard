@@ -49,6 +49,9 @@ enum class ServiceEndpoint(
 
     /** Marginalia Search's API: a free non-commercial key by e-mail, else the shared `public` one. */
     MARGINALIA("marginalia", "https://api2.marginalia-search.com", ServiceGroup.SEARCH),
+
+    /** Openverse's picture search: the built-in image search's second library, after Wikimedia Commons (#1769). */
+    OPENVERSE("openverse", "https://api.openverse.org", ServiceGroup.SEARCH),
     KLIPY("klipy", "https://api.klipy.com", ServiceGroup.MEDIA),
     GIPHY("giphy", "https://api.giphy.com", ServiceGroup.MEDIA),
 

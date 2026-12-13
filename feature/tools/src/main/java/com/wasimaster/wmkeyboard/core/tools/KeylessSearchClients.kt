@@ -140,6 +140,59 @@ object WikipediaSearchClient {
     }
 }
 
+/**
+ * Openverse, the search over openly licensed pictures that the WordPress
+ * project runs (Flickr's Creative Commons photos, museums, Commons itself):
+ * the picture library the built-in search turns to when Wikimedia Commons
+ * refuses (#1769). Its API is keyless for a limited number of searches and
+ * leaves mature pictures out unless asked for them, which this never does.
+ * GPLv2 and self-hostable, so the address can be changed.
+ */
+object OpenverseClient {
+
+    /** The most one request may ask for without an account. */
+    private const val MAX_PAGE = 20
+
+    private const val PATH = "/v1/images/"
+
+    /** Blocking; call on an IO dispatcher. Throws on failure. */
+    fun imageSearch(query: String, count: Int, page: Int = 0): List<ImageResult> {
+        val url = ServiceEndpoints.base(ServiceEndpoint.OPENVERSE) + PATH + "?q=" + ToolHttp.encode(query.trim()) +
+            "&page_size=${count.coerceIn(1, MAX_PAGE)}&page=${page + 1}"
+        return parse(ToolHttp.get(url, headers = mapOf("Accept" to "application/json"), source = NetSource.IMAGE_SEARCH, route = PATH))
+    }
+
+    /** `{"results": [{"title", "url", "thumbnail", "foreign_landing_url", "filetype"}, …]}`. */
+    internal fun parse(body: String): List<ImageResult> {
+        val root = Json.parseToJsonElement(body) as? JsonObject ?: return emptyList()
+        val results = root["results"] as? JsonArray ?: return emptyList()
+        return results.mapNotNull { element ->
+            val item = element as? JsonObject ?: return@mapNotNull null
+            val url = item.text("url").ifBlank { return@mapNotNull null }
+            ImageResult(
+                title = item.text("title"),
+                thumbUrl = item.text("thumbnail").ifBlank { url },
+                imageUrl = url,
+                mime = mimeOf(item.text("filetype").ifBlank { url.substringBefore('?').substringAfterLast('.', "") })
+                    ?: return@mapNotNull null,
+                contextUrl = item.text("foreign_landing_url"),
+            )
+        }
+    }
+
+    /**
+     * Most of its pictures name no type, and nearly all of those are JPEGs.
+     * Null for a drawing format no chat takes as a picture.
+     */
+    private fun mimeOf(type: String): String? = when (type.lowercase()) {
+        "png" -> "image/png"
+        "gif" -> "image/gif"
+        "webp" -> "image/webp"
+        "svg" -> null
+        else -> "image/jpeg"
+    }
+}
+
 private fun JsonObject.text(key: String): String = (this[key] as? JsonPrimitive)?.takeIf { it.isString }?.content.orEmpty()
 
 /** The entities these services leave in their text: `&#34;`, `&amp;`, `&quot;`. */

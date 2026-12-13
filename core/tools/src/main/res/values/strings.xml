@@ -249,6 +249,8 @@
     <string name="core_tools_error_http_key_rejected">The API key was rejected (HTTP <xliff:g id="status" example="403">%1$d</xliff:g>)</string>
     <!-- %1$d is the HTTP status code. The user must wait before trying again. -->
     <string name="core_tools_error_http_rate_limit">The rate limit or the daily quota is used up (HTTP <xliff:g id="status" example="429">%1$d</xliff:g>)</string>
+    <!-- The built-in image search, when the free picture libraries it asks turned the phone away for too many requests. They count by network address, which a mobile network or a VPN shares between many people. %1$d is the HTTP status code. "Settings › Tools › Web search" is a path in the app. -->
+    <string name="core_tools_error_images_rate_limit">Wikimedia Commons and Openverse are not taking more requests from your network right now (HTTP <xliff:g id="status" example="429">%1$d</xliff:g>). A mobile network or a VPN shares its address with many people. Try again in a few minutes, or add another provider in Settings › Tools › Web search.</string>
     <!-- %1$d is the HTTP status code. -->
     <string name="core_tools_error_http_failed">The request failed (HTTP <xliff:g id="status" example="500">%1$d</xliff:g>)</string>
     <string name="core_tools_error_file_too_large">The file is larger than the maximum size</string>

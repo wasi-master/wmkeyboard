@@ -82,7 +82,9 @@ Built-in search is the keyboard's own metasearch, and the one provider that need
 
 The **Images** tab searches Wikimedia Commons, the free picture library behind Wikipedia. Its photos are free to reuse, so it finds plenty of places, animals and objects, and little for brands, memes or famous faces.
 
-Every engine it asks publishes an API for apps to use. It doesn't read the result pages of Google, Bing or DuckDuckGo, which don't allow it. The results are thinner than theirs, so put Brave, Tavily or SearXNG above it for better ones and keep it as the backup. A Marginalia key of your own, set up on a **Marginalia Search** row, is used here too; without one it uses Marginalia's shared key, which is often rate-limited. SafeSearch maps to Marginalia's filter; the other engines have none. Your query goes to `api.mwmbl.org`, Marginalia's API, Wikipedia, `wiby.me` and, for pictures, Commons, and nothing else is sent.
+Commons limits how many searches it takes from one network address, and a mobile network or a VPN shares its address with many people. In 0.6.8 that could end even a first search with error 429. Since 0.6.9 the keyboard tells Commons which app is asking, which its rules want, and when Commons still refuses, the same search goes to [Openverse](https://openverse.org/), a search over openly licensed pictures run by the WordPress project. If both refuse, the panel says so; wait a few minutes or add another provider. A MediaWiki of your own in place of Commons is the only library asked.
+
+Every engine it asks publishes an API for apps to use. It doesn't read the result pages of Google, Bing or DuckDuckGo, which don't allow it. The results are thinner than theirs, so put Brave, Tavily or SearXNG above it for better ones and keep it as the backup. A Marginalia key of your own, set up on a **Marginalia Search** row, is used here too; without one it uses Marginalia's shared key, which is often rate-limited. SafeSearch maps to Marginalia's filter; the other engines have none. Your query goes to `api.mwmbl.org`, Marginalia's API, Wikipedia, `wiby.me` and, for pictures, Commons or Openverse, and nothing else is sent.
 
 ### SearXNG categories
 
