@@ -75,6 +75,11 @@ class NetCall internal constructor(
         if (error == null) error = errorName(t)
     }
 
+    /** The same for a failure that is told in a word rather than thrown, as a WebView's is. */
+    fun fail(reason: String) {
+        if (error == null) error = reason
+    }
+
     /** Ends the call and records its row. Safe to reach more than once. */
     fun end() {
         if (!ended.compareAndSet(false, true)) return

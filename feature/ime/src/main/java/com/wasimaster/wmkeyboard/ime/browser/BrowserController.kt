@@ -1154,7 +1154,7 @@ class BrowserController(
     private fun endCall(tab: Tab, error: String? = null) {
         val call = tab.call ?: return
         tab.call = null
-        if (error != null) call.error = error
+        if (error != null) call.fail(error)
         call.end()
     }
 
