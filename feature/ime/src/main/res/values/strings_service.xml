@@ -41,6 +41,8 @@
     <string name="ime_translate_server_label">Your server</string>
     <string name="ime_translate_offline_standin_label">On device, offline</string>
     <string name="ime_offline_fallback_toast">No connection. The on-device model answers instead.</string>
+    <!-- Voice typing, with Stay on the phone in incognito on and incognito running. -->
+    <string name="ime_voice_incognito_fallback_toast">Incognito is on. Voice typing stays on the phone.</string>
     <string name="ime_grammar_unavailable_info">This build of the app does not include the grammar engine. The file <xliff:g id="library_file" example="libharper_jni.so">libharper_jni.so</xliff:g> is missing.</string>
     <string name="ime_grammar_module_installing_info">The grammar checker is an extra part of the keyboard, and it is downloading…</string>
     <string name="ime_grammar_module_failed_info">The grammar checker did not download. Check the connection, then open this panel again.</string>

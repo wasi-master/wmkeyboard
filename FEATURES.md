@@ -2029,6 +2029,8 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Full panel or compact bar — Bar replaces the suggestion strip so keys stay usable while dictating
     - Microphone on the right — Off by default; the compact bar's mic and close button swap ends, and the type-while-you-speak mic button moves with them
     - Hold-to-talk — Long-press past ~600ms dictates only while held (full panel only)
+    - Engine for press and hold — `VoiceBarSettings.holdEngine`, off by default: the hold on a mic or the Voice tool dictates in another engine than a tap
+    - On-device engine to fall back on — `VoiceBarSettings.offlineEngine`: which engine stands in with no connection (Data saver's switch) or in incognito (`incognitoOnDevice`, off by default)
     - Continuous mode — Next session starts automatically; two silent retries then idle
     - Spoken punctuation — English and Bengali phrase tables, including দাঁড়ি to ।
     - Undo the last dictated phrase — Only while it still sits immediately before the cursor

@@ -3087,6 +3087,9 @@ internal object SettingsRowIcons {
         put(R.string.voice_vad_grace_title) { Icons.Outlined.Timer }
         put(R.string.voice_smart_turn_conservative_title) { Icons.Outlined.HourglassEmpty }
         put(R.string.voice_end_silence_title) { Icons.Outlined.TimerOff }
+        put(R.string.voice_hold_engine_title) { Icons.Outlined.TouchApp }
+        put(R.string.voice_offline_engine_title) { Icons.Outlined.CloudOff }
+        put(R.string.voice_incognito_device_title) { Icons.Outlined.PhoneAndroid }
         put(R.string.voice_mic_source_title) { Icons.Outlined.Mic }
         put(R.string.voice_mic_gain_title) { Icons.AutoMirrored.Outlined.VolumeUp }
 

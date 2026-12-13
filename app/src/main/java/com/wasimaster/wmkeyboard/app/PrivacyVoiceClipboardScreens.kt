@@ -420,6 +420,7 @@ internal fun VoiceSettings(repository: SettingsRepository, settings: LiveSetting
         item { VoiceLanguageRow(repository, settings) }
         item { VoiceEngineLanguagesRow(repository, settings) }
     }
+    VoiceEngineSwitchGroup(repository, settings)
     SettingsGroup(stringResource(R.string.voice_dictation_group)) {
         item(level = SettingLevel.STANDARD) {
             ChoiceSetting(
@@ -680,6 +681,7 @@ internal fun VoiceSettings(repository: SettingsRepository, settings: LiveSetting
     // What most people never change: kept in reach, out of the way.
     // The engine chip's own rows (#1477) only mean something with the chip on.
     val enginePickerOn = settings.watch { it.voiceBar.enginePicker }
+    val holdHasEngine = settings.watch { it.voiceBar.holdEngine.isNotEmpty() }
     SettingsGroup(
         stringResource(R.string.tooldetail_advanced_group),
         foldKey = "voice_advanced",
@@ -798,9 +800,10 @@ internal fun VoiceSettings(repository: SettingsRepository, settings: LiveSetting
                 default = SettingsDefaults.voiceBar.enginePills,
             ) { scope.launch { repository.setVoiceEnginePills(it) } }
         }
-        // Only the panel's mic reads a hold: the strip and collapsed-bar mics
-        // are plain taps, and the panel is never opened in those modes.
-        if (voiceUiMode == com.wasimaster.wmkeyboard.core.settings.VoiceBarSettings.MODE_PANEL) item {
+        // Only the panel's mic reads a hold, unless the hold has an engine of
+        // its own (#1812): the strip and collapsed-bar mics are plain taps
+        // otherwise, and the panel is never opened in those modes.
+        if (voiceUiMode == com.wasimaster.wmkeyboard.core.settings.VoiceBarSettings.MODE_PANEL || holdHasEngine) item {
             val holdMsFormat = stringResource(R.string.typing_value_milliseconds)
             SliderSetting(
                 R.string.voice_hold_title,

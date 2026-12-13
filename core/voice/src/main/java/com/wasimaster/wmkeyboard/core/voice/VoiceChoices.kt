@@ -39,6 +39,18 @@ object VoiceChoices {
     /** The order engines are offered in, everywhere they are listed. */
     val ENGINE_ORDER: List<String> = listOf(SYSTEM, WHISTLE, WHISPER) + EtEngine.entries.map { it.id } + SERVER + GEMINI
 
+    /** The engines that run on the phone, in the order one stands in for a server: the quickest first. */
+    val ON_DEVICE: List<String> = listOf(WHISTLE) + EtEngine.entries.map { it.id } + WHISPER
+
+    /**
+     * [ON_DEVICE] with [first] moved to the front (#1812): the order the
+     * engines are asked in when dictation cannot, or may not, go to a server.
+     * The rest stay behind it, for a language [first] does not know. A blank
+     * or unknown [first] leaves the order as it is.
+     */
+    fun standInOrder(first: String): List<String> =
+        if (first in ON_DEVICE) listOf(first) + (ON_DEVICE - first) else ON_DEVICE
+
     /**
      * The choices for [languageId] on this device. [whisperEnabled] is the
      * build's own switch for offline Whisper; [serverConfigured] is whether the

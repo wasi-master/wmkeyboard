@@ -45,6 +45,17 @@ class VoiceChoicesTest {
         assertTrue(choices("de").any { it.engine == "parakeet" })
     }
 
+    @Test fun thePickedEngineStandsInFirst() {
+        assertEquals(VoiceChoices.ON_DEVICE, VoiceChoices.standInOrder(""))
+        assertEquals("whistle", VoiceChoices.standInOrder("").first())
+        val order = VoiceChoices.standInOrder("whisper")
+        assertEquals("whisper", order.first())
+        assertEquals(VoiceChoices.ON_DEVICE.toSet(), order.toSet())
+        assertEquals(VoiceChoices.ON_DEVICE.size, order.size)
+        // An engine that is no on-device one cannot stand in.
+        assertEquals(VoiceChoices.ON_DEVICE, VoiceChoices.standInOrder("server"))
+    }
+
     @Test fun sherpaOffersOnlyTheModelForTheLanguage() {
         assertFalse(choices("en").any { it.modelId == sherpaBangla.id })
         assertFalse(choices("bn").any { it.modelId == sherpaEnglish.id })

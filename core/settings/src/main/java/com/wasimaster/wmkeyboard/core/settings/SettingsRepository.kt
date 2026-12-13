@@ -7937,6 +7937,28 @@ data class VoiceBarSettings(
      */
     val enginePicker: Boolean = false,
     /**
+     * The engine a dictation runs in when the microphone, or the Voice tool
+     * on the toolbar, is pressed and held (#1812), by engine id; blank, the
+     * default, for the same engine a tap uses. A tap then starts on the lift,
+     * since a press has to say which of the two it is first, and the Voice
+     * tool's hold does this in place of [holdPicksTypingMode]'s menu.
+     */
+    val holdEngine: String = "",
+    /**
+     * The on-device engine that stands in for a server (#1812), by engine id;
+     * blank, the default, for the first one that can take the language. Used
+     * with no connection when [DataSaverSettings.offlineFallback] is on, and
+     * in incognito with [incognitoOnDevice].
+     */
+    val offlineEngine: String = "",
+    /**
+     * In incognito, dictation stays on the phone (#1812): an engine that
+     * sends the audio away gives way to an on-device one, and no cloud model
+     * tidies the phrase. Off by default, the engine the user picked whatever
+     * the mode.
+     */
+    val incognitoOnDevice: Boolean = false,
+    /**
      * Engines the [enginePicker] chip's list and [enginePills] leave out
      * (#1477), by engine id (`system`, `whisper`, `parakeet`, `server`, …).
      * The per-language engine setting still lists them all; an engine left out
@@ -15336,6 +15358,9 @@ class SettingsRepository(private val context: Context) {
         private val VOICE_AI_TIDY = booleanPreferencesKey("voice_ai_tidy")
         private val VOICE_MASK_SWEARING = booleanPreferencesKey("voice_mask_swearing")
         private val VOICE_SUPPRESS_SYMBOLS = booleanPreferencesKey("voice_suppress_symbols")
+        private val VOICE_HOLD_ENGINE = stringPreferencesKey("voice_hold_engine")
+        private val VOICE_OFFLINE_ENGINE = stringPreferencesKey("voice_offline_engine")
+        private val VOICE_INCOGNITO_ON_DEVICE = booleanPreferencesKey("voice_incognito_on_device")
         private val VOICE_UI_RETURN_MODE = stringPreferencesKey("voice_ui_return_mode")
         private val VOICE_BAR_INLINE = booleanPreferencesKey("voice_bar_inline")
         private val VOICE_CONTINUOUS = booleanPreferencesKey("voice_continuous")
@@ -18387,6 +18412,9 @@ class SettingsRepository(private val context: Context) {
                 ?: defaults.voiceBar.micGainDb,
             micSwitch = p[VOICE_MIC_SWITCH] ?: defaults.voiceBar.micSwitch,
             enginePicker = p[VOICE_ENGINE_PICKER] ?: defaults.voiceBar.enginePicker,
+            holdEngine = p[VOICE_HOLD_ENGINE] ?: defaults.voiceBar.holdEngine,
+            offlineEngine = p[VOICE_OFFLINE_ENGINE] ?: defaults.voiceBar.offlineEngine,
+            incognitoOnDevice = p[VOICE_INCOGNITO_ON_DEVICE] ?: defaults.voiceBar.incognitoOnDevice,
             hiddenEngines = p[VOICE_HIDDEN_ENGINES]?.split(',')?.filter { it.isNotBlank() }?.toSet()
                 ?: defaults.voiceBar.hiddenEngines,
             enginePills = p[VOICE_ENGINE_PILLS] ?: defaults.voiceBar.enginePills,
@@ -20516,6 +20544,18 @@ class SettingsRepository(private val context: Context) {
     /** [VoiceBarSettings.suppressSymbols]. */
     suspend fun setVoiceSuppressSymbols(value: Boolean) =
         editPrefs { it[VOICE_SUPPRESS_SYMBOLS] = value }
+
+    /** [VoiceBarSettings.holdEngine]; blank for the engine a tap uses. */
+    suspend fun setVoiceHoldEngine(value: String) =
+        editPrefs { it[VOICE_HOLD_ENGINE] = value }
+
+    /** [VoiceBarSettings.offlineEngine]; blank for whichever can take the language. */
+    suspend fun setVoiceOfflineEngine(value: String) =
+        editPrefs { it[VOICE_OFFLINE_ENGINE] = value }
+
+    /** [VoiceBarSettings.incognitoOnDevice]. */
+    suspend fun setVoiceIncognitoOnDevice(value: Boolean) =
+        editPrefs { it[VOICE_INCOGNITO_ON_DEVICE] = value }
 
     suspend fun setVoiceBarActive(value: Boolean) =
         editPrefs { it[VOICE_BAR_ACTIVE] = value }

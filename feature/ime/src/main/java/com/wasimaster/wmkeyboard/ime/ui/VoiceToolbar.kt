@@ -468,6 +468,7 @@ private fun HorizontalBarContent(
                 state = state,
                 hasPermission = hasPermission,
                 onToggle = onToggle,
+                onHoldMic = { down -> onAction(VoiceBarAction.HoldMic(down)) },
                 onRequestPermission = onRequestPermission,
             )
         }
@@ -601,6 +602,7 @@ private fun VerticalBarContent(
                 state = state,
                 hasPermission = hasPermission,
                 onToggle = onToggle,
+                onHoldMic = { down -> onAction(VoiceBarAction.HoldMic(down)) },
                 onRequestPermission = onRequestPermission,
             )
             VoiceBarDeleteButton(state, onAction)
@@ -770,6 +772,7 @@ private fun VoiceBarMic(
     state: KeyboardUiState,
     hasPermission: Boolean,
     onToggle: () -> Unit,
+    onHoldMic: (Boolean) -> Unit,
     onRequestPermission: () -> Unit,
 ) {
     val kb = LocalKbTheme.current
@@ -819,9 +822,12 @@ private fun VoiceBarMic(
                 .clip(CircleShape)
                 .frostGlass(kb, CircleShape, FrostSurface.CHIPS)
                 .background(if (listening) kb.toolCircleActive else kb.chip)
-                .clickable(enabled = !busy) {
-                    if (hasPermission) onToggle() else onRequestPermission()
-                },
+                .voiceMicPress(
+                    state,
+                    enabled = !busy,
+                    onTap = { if (hasPermission) onToggle() else onRequestPermission() },
+                    onHold = { down -> if (hasPermission) onHoldMic(down) else if (down) onRequestPermission() },
+                ),
             contentAlignment = Alignment.Center,
         ) {
             if (busy) {

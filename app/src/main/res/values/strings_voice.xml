@@ -298,6 +298,21 @@
     <string name="voice_engine_languages_info">Each language can use its own engine. For example, English can use the system recognizer and Bangla an Offline Whisper model. A language set to the default uses the recognition engine above.\n\nOnly the models on your phone are listed. Download more on the page of each engine.</string>
     <string name="voice_engine_languages_default">Default (%1$s)</string>
     <string name="voice_engine_languages_dialog_title">Engine for %1$s</string>
+    <!-- #1812: the cases in which dictation runs in another engine than the one picked. -->
+    <string name="voice_engine_switch_group">When another engine takes over</string>
+    <string name="voice_hold_engine_title">Engine for press and hold</string>
+    <string name="voice_hold_engine_subtitle">Hold the microphone to dictate in another engine than a tap does</string>
+    <string name="voice_hold_engine_info">Two engines on one microphone: a tap dictates in your usual engine, and a press and hold in the one you pick here. For example, an offline engine for a tap and Gemini for a hold.\n\nOn the microphone of the voice panel and of the two bars, it listens for as long as you hold and stops when you let go. How long counts as a hold is Hold to talk, under Advanced. With an engine picked here, a tap starts dictation when you lift your finger, not when you put it down.\n\nPress and hold the Voice tool on the toolbar and dictation starts in this engine and carries on until you tap the tool again. This takes the place of the menu from Hold the tool to pick a mode.\n\nThe list has the engines that are ready for one of your languages: a downloaded model, or a server or Gemini that is set up and on in the Recognition engine list. Off by default.</string>
+    <!-- The first choice of Engine for press and hold. -->
+    <string name="voice_hold_engine_same">Same as a tap</string>
+    <string name="voice_offline_engine_title">On-device engine to fall back on</string>
+    <string name="voice_offline_engine_subtitle">Takes over when your words cannot, or should not, leave the phone</string>
+    <string name="voice_offline_engine_unused_subtitle">Not in use: turn on Stay on the phone in incognito here, or Use on-device models offline in Data saver</string>
+    <string name="voice_offline_engine_info">The engine that dictates in place of a transcription server or Gemini when there is no connection, with Use on-device models offline on in Data saver, and in incognito, with Stay on the phone in incognito on.\n\nAutomatic takes the first downloaded model that knows the language: Whistle, then the other engines, then Whisper. If you pick an engine and it does not know the language, Automatic chooses.\n\nPick an engine here and it also takes over from Phone\'s recognizer when there is no connection.</string>
+    <string name="voice_offline_engine_auto">Automatic</string>
+    <string name="voice_incognito_device_title">Stay on the phone in incognito</string>
+    <string name="voice_incognito_device_subtitle">In incognito, dictate with an on-device engine whatever engine you picked</string>
+    <string name="voice_incognito_device_info">While incognito is on, voice typing does not use a transcription server or Gemini. A model you downloaded dictates instead, the one picked under On-device engine to fall back on. It takes over from Phone\'s recognizer too, which may send audio to its service. Tidy dictation with AI is skipped unless it runs on the phone.\n\nWith no downloaded model for the language, Phone\'s recognizer answers. A short message tells you when the engine changes. Off by default.</string>
     <string name="voice_engine_picker_title">Change engine from the voice tool</string>
     <string name="voice_engine_picker_subtitle">A chip on the voice panel picks the engine and model for the language you dictate in</string>
     <string name="voice_engine_picker_info">Shows a chip in the bottom left corner of the voice panel. It names the engine that the language you dictate in uses. Tap it to pick another engine or model for that language. Only the models on your phone are listed. The pick is the same as the one under Engine for each language.</string>

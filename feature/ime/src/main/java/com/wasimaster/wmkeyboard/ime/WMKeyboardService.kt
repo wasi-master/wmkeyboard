@@ -45105,10 +45105,77 @@ open class WMKeyboardService : InputMethodService() {
 
     /**
      * The engine, and the model when one is pinned, that dictation in
-     * [voiceLanguageId] uses: that language's own pick from settings or the
-     * panel's engine chip, else the engine picked for every language.
+     * [voiceLanguageId] uses: the one a press and hold started it in, else
+     * that language's own pick from settings or the panel's engine chip, else
+     * the engine picked for every language.
      */
-    private fun voiceChoice(): VoiceChoiceRef = _uiState.value.settings.whisper.voiceFor(voiceLanguageId())
+    private fun voiceChoice(): VoiceChoiceRef =
+        heldVoice ?: _uiState.value.settings.whisper.voiceFor(voiceLanguageId())
+
+    /**
+     * The engine the dictation running now was started in by a press and hold
+     * ([VoiceBarSettings.holdEngine], #1812); null for one a tap started. It
+     * lasts for the whole session, phrase after phrase, a switch of language
+     * or microphone included. Set by [openVoiceSession].
+     */
+    private var heldVoice: VoiceChoiceRef? = null
+
+    /** What [heldVoice] is to be for the session about to start. Set right before the start that takes it. */
+    private var heldVoiceNext: VoiceChoiceRef? = null
+
+    /** The engine picked for a press and hold, or null when a hold uses the one a tap does. */
+    private fun holdVoiceChoice(): VoiceChoiceRef? {
+        val settings = _uiState.value.settings
+        val engine = settings.voiceBar.holdEngine.ifEmpty { return null }
+        // The model this language is pinned to, when it is one of that engine's.
+        return settings.whisper.voiceFor(voiceLanguageId()).takeIf { it.engine == engine }
+            ?: VoiceChoiceRef(engine, null)
+    }
+
+    /**
+     * Dictation started by a press and hold, in the engine picked for that
+     * (#1812): a microphone on a voice surface, or the Voice tool on the
+     * toolbar. With a dictation running there is nothing to start, and the
+     * hold is the press that ends it.
+     */
+    fun onVoiceHoldStart() {
+        val held = holdVoiceChoice()
+        if (held == null || voiceActive() || !voiceSessionAlive()) {
+            heldVoiceNext = held.takeUnless { voiceActive() }
+            runTool(ToolbarTool.VOICE)
+            // Taken by the start, unless the tool had no field to dictate into.
+            heldVoiceNext = null
+            return
+        }
+        vibrate()
+        if (voiceMeteredAsked) grantMetered(MeteredFeature.CLOUD_VOICE)
+        noteVoiceHeard()
+        heldVoiceNext = held
+        startVoice()
+    }
+
+    /**
+     * The microphone [onVoiceHoldStart] started on let go: what was said is
+     * the whole dictation. Between two phrases of it, the press that means
+     * "that was the last one".
+     */
+    private fun onVoiceHoldEnd() {
+        if (!voiceActive()) return
+        vibrate()
+        if (_uiState.value.voice.status == VoiceStatus.LISTENING) {
+            finishVoiceUtterance()
+        } else {
+            voiceStopRequested = true
+            dropCarriedMic()
+        }
+    }
+
+    /** The dictation is over: the engine chip names what a tap starts again. */
+    private fun dropHeldVoice() {
+        if (heldVoice == null) return
+        heldVoice = null
+        refreshVoiceEngineChoices()
+    }
 
     /** [voiceChoice]'s engine, as a `voice_engine` value. */
     private fun voiceEngine(): String = voiceChoice().engine
@@ -45208,7 +45275,11 @@ open class WMKeyboardService : InputMethodService() {
                 dropCarriedMic()
             }
             else -> {
-                if (voiceMeteredAsked) grantMetered(MeteredFeature.CLOUD_VOICE)
+                if (voiceMeteredAsked) {
+                    grantMetered(MeteredFeature.CLOUD_VOICE)
+                    // The answer to a question a held start asked (#1812).
+                    heldVoiceNext = heldVoice
+                }
                 noteVoiceHeard()
                 startVoice()
             }
@@ -45262,6 +45333,7 @@ open class WMKeyboardService : InputMethodService() {
      * is something the surface has to stay up to say.
      */
     private fun settleVoiceToolEnding() {
+        dropHeldVoice()
         if (!voiceToolEnding) return
         voiceToolEnding = false
         val state = _uiState.value
@@ -45416,8 +45488,13 @@ open class WMKeyboardService : InputMethodService() {
         // next phrase of a dictation keeps counting the silence before it.
         val chained = voiceChaining
         voiceChaining = false
+        // A session started afresh is in the engine its own start asked for;
+        // one carrying on keeps the engine it is in (#1812).
+        val held = heldVoiceNext ?: heldVoice.takeIf { chained || voiceActive() }
+        heldVoiceNext = null
         if (!chained) noteVoiceHeard()
         cancelVoice()
+        heldVoice = held
         voiceSendArmed = armed
         // The last gate for every way in (#578): with voice typing switched
         // off the microphone never opens, whatever surface asked.
@@ -45480,12 +45557,15 @@ open class WMKeyboardService : InputMethodService() {
             }
             return
         }
-        // No connection, and the user asked for the device to stand in (#452):
-        // a downloaded Whisper model for this language, else the system
-        // recognizer, instead of a clip nobody can send.
-        val offlineVoice = server && offlineFallbackNow()
+        // No connection, and the user asked for the device to stand in (#452),
+        // or incognito, and dictation is to stay on the phone in it (#1812):
+        // a downloaded model for this language, else the system recognizer,
+        // instead of a clip nobody can send or nobody should.
+        val onDeviceOnly = voiceOnDeviceOnly()
+        val offlineVoice = onDeviceOnly || offlineVoiceNow()
         if (offlineVoice) server = false
-        if (offlineVoice) noteOfflineFallback(OFFLINE_FALLBACK_VOICE, true)
+        if (offlineVoice && !onDeviceOnly) noteOfflineFallback(OFFLINE_FALLBACK_VOICE, true)
+        noteOfflineFallback(INCOGNITO_FALLBACK_VOICE, onDeviceOnly, R.string.ime_voice_incognito_fallback_toast)
         voiceMeteredAsked = false
         if (server) {
             val decision = dataSaverStatus.decide(MeteredFeature.CLOUD_VOICE)
@@ -45907,6 +45987,38 @@ open class WMKeyboardService : InputMethodService() {
     private fun offlineFallbackNow(): Boolean =
         _uiState.value.settings.dataSaver.offlineFallback && !networkWatcher.state.value.online
 
+    /**
+     * Whether the engine in use sends the audio to a server of its own accord:
+     * a transcription server, a plugin's, or Gemini.
+     */
+    private fun cloudVoiceSelected(): Boolean = serverVoiceSelected() || voiceEngine() == VoiceChoices.GEMINI
+
+    /**
+     * [offlineFallbackNow] for dictation. The phone's recognizer may have a
+     * model of its own on the phone, so it only gives way to an engine the
+     * user picked for it by name, and that has a model here (#1812).
+     */
+    private fun offlineVoiceNow(): Boolean = offlineFallbackNow() &&
+        (
+            cloudVoiceSelected() ||
+                (
+                    voiceEngine() == VoiceChoices.SYSTEM &&
+                        _uiState.value.settings.voiceBar.offlineEngine.isNotEmpty() && fallbackOnDeviceVoice() != null
+                    )
+            )
+
+    /**
+     * Whether incognito keeps this dictation on the phone (#1812): the user
+     * asked for that, and the engine in use would, or might, send the audio
+     * away. The phone's recognizer might, so it gives way too as soon as
+     * there is a model here to take over.
+     */
+    private fun voiceOnDeviceOnly(): Boolean {
+        val state = _uiState.value
+        if (!state.settings.voiceBar.incognitoOnDevice || !state.incognitoOn) return false
+        return cloudVoiceSelected() || (voiceEngine() == VoiceChoices.SYSTEM && fallbackOnDeviceVoice() != null)
+    }
+
     /** The features [noteOfflineFallback] has already told the user about. */
     private val offlineFallbackNoted = HashSet<String>()
 
@@ -45917,38 +46029,47 @@ open class WMKeyboardService : InputMethodService() {
      * continuous dictation or a translation typed a letter at a time would
      * otherwise put a message up for every phrase. Main thread.
      */
-    private fun noteOfflineFallback(feature: String, fellBack: Boolean) {
+    private fun noteOfflineFallback(
+        feature: String,
+        fellBack: Boolean,
+        @androidx.annotation.StringRes message: Int = R.string.ime_offline_fallback_toast,
+    ) {
         if (!fellBack) {
             offlineFallbackNoted -= feature
             return
         }
         if (!offlineFallbackNoted.add(feature)) return
-        Toast.makeText(this, getString(R.string.ime_offline_fallback_toast), Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, getString(message), Toast.LENGTH_SHORT).show()
     }
 
     /**
      * The on-device model for dictation to fall back on (#452), whichever
-     * engine is picked: Whistle when it covers what is being dictated and is
-     * downloaded, since it is the quicker of the two, else the downloaded
-     * Whisper model for the language being typed in. Null when there is
-     * neither, or no runtime to run that model with yet (a LiteRT graph on
-     * Play before its part has arrived; whisper.cpp is always in the app).
+     * engine is picked: the engine the user chose to stand in (#1812), then
+     * Whistle when it covers what is being dictated and is downloaded, since
+     * it is the quickest, then the others, the downloaded Whisper model for
+     * the language being typed in last. Null when there is none, or no
+     * runtime to run that model with yet (a LiteRT graph on Play before its
+     * part has arrived; whisper.cpp is always in the app).
      */
-    private fun fallbackOnDeviceVoice(): OnDeviceVoice? {
-        if (whistleCoversVoice() && WhistleModelStore.isReady(filesDir)) return OnDeviceVoice.Whistle
-        for (engine in EtEngine.entries) {
-            if (etCoversVoice(engine)) {
-                EtStore.active(filesDir, engine, voiceLanguageIds())?.let { return OnDeviceVoice.Et(it) }
-            }
+    private fun fallbackOnDeviceVoice(): OnDeviceVoice? =
+        VoiceChoices.standInOrder(_uiState.value.settings.voiceBar.offlineEngine).firstNotNullOfOrNull(::standInVoice)
+
+    /** [engine] on the model it would run for this dictation, or null when it cannot take it. */
+    private fun standInVoice(engine: String): OnDeviceVoice? = when (engine) {
+        VoiceChoices.WHISTLE -> OnDeviceVoice.Whistle.takeIf {
+            whistleCoversVoice() && WhistleModelStore.isReady(filesDir)
         }
-        if (!isWhisperEnabled()) return null
-        val s = _uiState.value.settings
-        return WhisperStore.modelForLanguage(
-            filesDir,
-            voiceLanguageId(),
-            s.whisper.modelId,
-            s.whisper.modelByLang,
-        )?.takeIf { it.ggml || WhisperEngine.ready }?.let { OnDeviceVoice.Whisper(it) }
+        VoiceChoices.WHISPER -> if (!isWhisperEnabled()) {
+            null
+        } else {
+            val whisper = _uiState.value.settings.whisper
+            WhisperStore.modelForLanguage(filesDir, voiceLanguageId(), whisper.modelId, whisper.modelByLang)
+                ?.takeIf { it.ggml || WhisperEngine.ready }
+                ?.let { OnDeviceVoice.Whisper(it) }
+        }
+        else -> EtEngine.byId(engine)?.takeIf(::etCoversVoice)
+            ?.let { EtStore.active(filesDir, it, voiceLanguageIds()) }
+            ?.let { OnDeviceVoice.Et(it) }
     }
 
     /**
@@ -47746,6 +47867,8 @@ open class WMKeyboardService : InputMethodService() {
         if (voiceTidyOnDevice(settings)) {
             return BuildConfig.ENABLE_LOCAL_LLM && effectiveLocalModelFile(settings.copy(ai = voiceTidyAi(settings))) != null
         }
+        // Nor to a cloud model in incognito, when dictation stays on the phone in it (#1812).
+        if (settings.voiceBar.incognitoOnDevice && _uiState.value.incognitoOn) return false
         return AiClient.isConfigured(voiceTidyAi(settings)) &&
             dataSaverStatus.decide(MeteredFeature.CLOUD_AI) == MeteredDecision.ALLOWED
     }
@@ -47939,6 +48062,7 @@ open class WMKeyboardService : InputMethodService() {
             VoiceBarAction.CycleMic -> cycleVoiceMic()
             VoiceBarAction.LastResort -> runVoiceLastResort()
             is VoiceBarAction.PickEngine -> onVoiceEnginePick(action.languageId, action.choice)
+            is VoiceBarAction.HoldMic -> if (action.down) onVoiceHoldStart() else onVoiceHoldEnd()
         }
     }
 
@@ -48021,6 +48145,8 @@ open class WMKeyboardService : InputMethodService() {
      */
     private fun onVoiceEnginePick(languageId: String, choice: String) {
         vibrate()
+        // The pick is for the dictation on screen, whatever it was started in (#1812).
+        heldVoice = null
         _uiState.update {
             val whisper = it.settings.whisper
             val byLang = if (choice.isBlank()) {
@@ -48099,6 +48225,7 @@ open class WMKeyboardService : InputMethodService() {
         // Replaces the partial, which is the composing region, before the
         // cancel below would settle that as it stands.
         val armed = commitVoiceUtterance(voice.partial, voice.languageTag) != null || voiceSendArmed
+        val held = heldVoice
         cancelVoice()
         voiceSendArmed = armed
         voiceRailKeyInFlight = true
@@ -48109,6 +48236,7 @@ open class WMKeyboardService : InputMethodService() {
         }
         if (voiceSessionAlive()) {
             noteVoiceHeard()
+            heldVoiceNext = held
             startVoice()
         }
     }
@@ -48208,6 +48336,8 @@ open class WMKeyboardService : InputMethodService() {
         clipInFlight = false
         voiceKeysAfterClip.clear()
         voiceResumeAfterClip = false
+        // What starts next says for itself whether it is a held one (#1812).
+        heldVoice = null
         micBlockWatcher.stop()
         whisperRecorder?.let { rec ->
             whisperRecorder = null
@@ -48805,6 +48935,15 @@ open class WMKeyboardService : InputMethodService() {
      */
     fun onVoiceUseSystemEngine() {
         vibrate()
+        if (heldVoice != null && voiceSessionAlive()) {
+            // It is the engine of the hold that cannot run (#1812), so only
+            // this dictation moves: the one a tap starts has nothing wrong.
+            _uiState.update { it.copy(voice = it.voice.copy(serverNeedsSetup = false, remote = false)) }
+            noteVoiceHeard()
+            heldVoiceNext = VoiceChoiceRef(VoiceChoices.SYSTEM, null)
+            startVoice()
+            return
+        }
         // A language with its own engine is moved on its own; the rest keep theirs.
         val languageId = voiceLanguageId()
         val own = _uiState.value.settings.whisper.voiceByLang.containsKey(languageId)
@@ -60088,6 +60227,7 @@ open class WMKeyboardService : InputMethodService() {
             onSelectionHold = ::onSelectionHold,
             onTrackpadHold = ::onTrackpadHold,
             onVoiceModePick = ::onVoiceModePick,
+            onVoiceHold = ::onVoiceHoldStart,
             onHardwareKeysToggle = { onHardwareKeysToggle() },
             onIncognitoBadge = ::onIncognitoBadge,
             onAlternatePicked = ::onAlternatePicked,
@@ -75186,6 +75326,7 @@ open class WMKeyboardService : InputMethodService() {
 
         /** What [noteOfflineFallback] tells the user about, one feature each (#452). */
         private const val OFFLINE_FALLBACK_VOICE = "voice"
+        private const val INCOGNITO_FALLBACK_VOICE = "voice_incognito"
         private const val OFFLINE_FALLBACK_AI = "ai"
         private const val OFFLINE_FALLBACK_TRANSLATE = "translate"
 

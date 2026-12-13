@@ -1636,6 +1636,13 @@ sealed interface VoiceBarAction {
      * the engine picked in settings.
      */
     data class PickEngine(val languageId: String, val choice: String) : VoiceBarAction
+
+    /**
+     * A microphone held down ([down] true) and let go (false), with an engine
+     * of its own picked for the hold (#1812): it dictates for as long as the
+     * finger stays.
+     */
+    data class HoldMic(val down: Boolean) : VoiceBarAction
 }
 
 /**

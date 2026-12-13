@@ -236,10 +236,11 @@ private fun ToolHoldRow(
     val selects = settings.watch { tool == ToolbarTool.SELECT_MODE && it.textEditing.selectionModeHold }
     val tracks = settings.watch { tool == ToolbarTool.TRACKPAD && it.trackpad.holdToOpen }
     val picksVoiceMode = settings.watch { tool == ToolbarTool.VOICE && it.voiceBar.holdPicksTypingMode }
+    val startsVoice = settings.watch { tool == ToolbarTool.VOICE && it.voiceBar.holdEngine.isNotEmpty() }
     val bound = settings.watch { it.toolbarBehavior.holdActions[tool] }
     val resolved = settings.watch { it.toolbarBehavior.holdActionOf(tool) }
     val pairing = DefaultToolHoldActions[tool]
-    if (repeats || selects || tracks || picksVoiceMode) {
+    if (repeats || selects || tracks || picksVoiceMode || startsVoice) {
         // Reads rather than opens: this tool's hold has none to give.
         WmRow(
             title = stringResource(R.string.tooldetail_hold_title),
@@ -248,6 +249,7 @@ private fun ToolHoldRow(
                     repeats -> R.string.tooldetail_hold_repeats_subtitle
                     selects -> R.string.tooldetail_hold_selects_subtitle
                     tracks -> R.string.tooldetail_hold_trackpad_subtitle
+                    startsVoice -> R.string.tooldetail_hold_voice_engine_subtitle
                     else -> R.string.tooldetail_hold_voice_modes_subtitle
                 },
             ),

@@ -9,6 +9,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.PressGestureScope
 import androidx.compose.foundation.gestures.detectTapGestures
 import com.wasimaster.wmkeyboard.core.settings.BackspaceSwipeUnit
 import com.wasimaster.wmkeyboard.core.settings.TextEditAction
@@ -71,6 +72,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -107,6 +109,7 @@ import com.wasimaster.wmkeyboard.core.layout.KeyAction
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * What every surface says while the words are on their way with the mic shut:
@@ -343,6 +346,7 @@ internal fun VoicePanel(
                     onOpenVoiceSettings = onOpenVoiceSettings,
                     onUseSystemEngine = onUseSystemEngine,
                     onLastResort = { onRailKey(VoiceBarAction.LastResort) },
+                    onHoldMic = { down -> onRailKey(VoiceBarAction.HoldMic(down)) },
                     micFocused = focusedAction == 0,
                 )
             }
@@ -650,6 +654,75 @@ private fun VoiceTranslateButton(on: Boolean, onToggle: () -> Unit, modifier: Mo
     )
 }
 
+/**
+ * A press on a microphone whose hold has an engine of its own
+ * ([VoiceBarSettings.holdEngine], #1812). Nothing starts on the way down,
+ * since only the lift or the wait says which engine it is for: a lift before
+ * [holdMs] is a tap, and past it [onHold] is told of the hold and then of the
+ * finger going up. While dictation runs, the press ends it, as ever.
+ */
+internal suspend fun PressGestureScope.heldMicPress(
+    status: () -> VoiceStatus,
+    holdMs: Int,
+    onTap: () -> Unit,
+    onHold: (Boolean) -> Unit,
+) {
+    when (status()) {
+        VoiceStatus.FINISHING, VoiceStatus.TRANSCRIBING -> return
+        VoiceStatus.LISTENING -> {
+            tryAwaitRelease()
+            onTap()
+            return
+        }
+        else -> Unit
+    }
+    when (withTimeoutOrNull(holdMs.toLong()) { tryAwaitRelease() }) {
+        true -> onTap()
+        // Slid off the button before the hold counted.
+        false -> Unit
+        null -> {
+            onHold(true)
+            try {
+                tryAwaitRelease()
+            } finally {
+                // However the press ends, the microphone it opened shuts.
+                onHold(false)
+            }
+        }
+    }
+}
+
+/**
+ * The small microphones of the compact and collapsed bars: a plain tap, and
+ * with an engine picked for a hold, [heldMicPress]. [onTap] and [onHold] as
+ * there; [enabled] off while the words are on their way.
+ */
+internal fun Modifier.voiceMicPress(
+    state: KeyboardUiState,
+    enabled: Boolean,
+    onTap: () -> Unit,
+    onHold: (Boolean) -> Unit,
+): Modifier = if (state.settings.voiceBar.holdEngine.isEmpty()) {
+    clickable(enabled = enabled) { onTap() }
+} else {
+    composed {
+        val status by rememberUpdatedState(state.voice.status)
+        val holdMs by rememberUpdatedState(state.settings.voiceBar.holdToTalkMs)
+        val tap by rememberUpdatedState(onTap)
+        val hold by rememberUpdatedState(onHold)
+        Modifier
+            .pointerInput(Unit) {
+                detectTapGestures(onPress = { heldMicPress({ status }, holdMs, { tap() }, { hold(it) }) })
+            }
+            .semantics {
+                onClick {
+                    tap()
+                    true
+                }
+            }
+    }
+}
+
 /** The mic button with pulse ring, and the session status underneath. */
 @Composable
 private fun MicContent(
@@ -659,6 +732,8 @@ private fun MicContent(
     onOpenVoiceSettings: () -> Unit,
     onUseSystemEngine: () -> Unit,
     onLastResort: () -> Unit,
+    /** The microphone held down (true) and let go, with an engine of its own for that (#1812). */
+    onHoldMic: (Boolean) -> Unit,
     micFocused: Boolean = false,
 ) {
     val kb = LocalKbTheme.current
@@ -705,6 +780,9 @@ private fun MicContent(
             // keyed on Unit and would otherwise hold the value from the
             // composition that started it.
             val holdToTalkMs by rememberUpdatedState(state.settings.voiceBar.holdToTalkMs)
+            val holdsEngine by rememberUpdatedState(state.settings.voiceBar.holdEngine.isNotEmpty())
+            val tapMic by rememberUpdatedState(onToggle)
+            val holdMic by rememberUpdatedState(onHoldMic)
             Box(
                 modifier = Modifier
                     .size(64.dp)
@@ -717,7 +795,9 @@ private fun MicContent(
                         detectTapGestures(
                             onPress = {
                                 val pressed = currentStatus
-                                if (pressed != VoiceStatus.FINISHING &&
+                                if (holdsEngine) {
+                                    heldMicPress({ currentStatus }, holdToTalkMs, { tapMic() }, { holdMic(it) })
+                                } else if (pressed != VoiceStatus.FINISHING &&
                                     pressed != VoiceStatus.TRANSCRIBING
                                 ) {
                                     val startedIdle = pressed != VoiceStatus.LISTENING
@@ -1093,6 +1173,8 @@ internal fun VoiceStripBar(
     onCycleMic: () -> Unit = {},
     /** The language chip's choice (#603), the panel's [VoiceBarAction.PickLanguages]. */
     onPickLanguages: (List<String>) -> Unit = {},
+    /** The microphone held down (true) and let go, with an engine of its own for that (#1812). */
+    onHoldMic: (Boolean) -> Unit = {},
 ) {
     val kb = LocalKbTheme.current
     val voice = state.voice
@@ -1119,7 +1201,7 @@ internal fun VoiceStripBar(
         if (micAtEnd) {
             VoiceStripClose(onClose, Modifier.padding(start = 4.dp))
         } else {
-            VoiceStripMic(voice, onToggle, Modifier.padding(start = 6.dp))
+            VoiceStripMic(state, onToggle, onHoldMic, Modifier.padding(start = 6.dp))
         }
         // Read outside the when: ifEmpty takes a plain lambda, not a composable one.
         val listeningLabel = stringResource(R.string.ime_voice_status_listening)
@@ -1275,7 +1357,7 @@ internal fun VoiceStripBar(
             }
         }
         if (micAtEnd) {
-            VoiceStripMic(voice, onToggle, Modifier.padding(start = 4.dp, end = 6.dp))
+            VoiceStripMic(state, onToggle, onHoldMic, Modifier.padding(start = 4.dp, end = 6.dp))
         } else {
             VoiceStripClose(onClose, Modifier.padding(end = 4.dp))
         }
@@ -1294,8 +1376,14 @@ internal fun voiceMicAtEnd(state: KeyboardUiState): Boolean =
 
 /** The compact bar's microphone, with its pulse ring; a spinner while the words are on their way. */
 @Composable
-private fun VoiceStripMic(voice: VoiceUi, onToggle: () -> Unit, modifier: Modifier) {
+private fun VoiceStripMic(
+    state: KeyboardUiState,
+    onToggle: () -> Unit,
+    onHoldMic: (Boolean) -> Unit,
+    modifier: Modifier,
+) {
     val kb = LocalKbTheme.current
+    val voice = state.voice
     val listening = voice.status == VoiceStatus.LISTENING
     val busy = voice.status == VoiceStatus.FINISHING || voice.status == VoiceStatus.TRANSCRIBING
     Box(contentAlignment = Alignment.Center, modifier = modifier) {
@@ -1324,7 +1412,7 @@ private fun VoiceStripMic(voice: VoiceUi, onToggle: () -> Unit, modifier: Modifi
                 .clip(CircleShape)
                 .frostGlass(kb, CircleShape, FrostSurface.CHIPS)
                 .background(if (listening) kb.toolCircleActive else kb.chip)
-                .clickable(enabled = !busy) { onToggle() },
+                .voiceMicPress(state, enabled = !busy, onTap = onToggle, onHold = onHoldMic),
             contentAlignment = Alignment.Center,
         ) {
             if (busy) {

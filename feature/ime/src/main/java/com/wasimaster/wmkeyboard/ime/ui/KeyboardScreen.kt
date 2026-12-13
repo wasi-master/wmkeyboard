@@ -5122,6 +5122,7 @@ private fun TopBar(
                     modifier = Modifier.weight(1f),
                     onCycleMic = { onVoiceAction(VoiceBarAction.CycleMic) },
                     onPickLanguages = { onVoiceAction(VoiceBarAction.PickLanguages(it)) },
+                    onHoldMic = { down -> onVoiceAction(VoiceBarAction.HoldMic(down)) },
                 )
                 return@Row
             }
@@ -11342,6 +11343,9 @@ private class ToolDragController : AppCarry {
      */
     var onVoiceModePick: (String) -> Unit = {}
 
+    /** The Voice tool held with an engine of its own picked for that (#1812): dictate in it. */
+    var onVoiceHold: () -> Unit = {}
+
     /** The show-keys button (#642). On the controller because the bar already takes it. */
     var onHardwareKeysToggle: () -> Unit = {}
 
@@ -11989,7 +11993,8 @@ private fun holdActionFor(
  * Voice tool on the toolbar, unless the user has given that hold back (#173).
  * The fifth thing a stationary hold can be, exclusive with the other four the
  * way they are with each other, and toolbar only for the reason
- * [holdArmsSelection] is.
+ * [holdArmsSelection] is. With an engine picked for the hold (#1812) it starts
+ * dictation in that one instead of opening the menu.
  */
 private fun holdPicksVoiceMode(
     tool: ToolbarTool,
@@ -11997,9 +12002,12 @@ private fun holdPicksVoiceMode(
     state: KeyboardUiState,
 ): Boolean = fromToolbar &&
     tool == ToolbarTool.VOICE &&
-    state.settings.voiceBar.holdPicksTypingMode &&
-    // A menu of one is no choice: the hold goes back to the toolbar.
-    state.supportedVoiceModes().size > 1
+    (
+        state.settings.voiceBar.holdEngine.isNotEmpty() ||
+            state.settings.voiceBar.holdPicksTypingMode &&
+            // A menu of one is no choice: the hold goes back to the toolbar.
+            state.supportedVoiceModes().size > 1
+        )
 
 /**
  * Whether a press and hold on [tool] opens the trackpad panel for as long as the
@@ -14948,7 +14956,9 @@ private fun PinnedToolCell(
             holdPanel = !customizing &&
                 holdOpensTrackpad(tool, fromToolbar = true, state = state),
             holdMenu = holdPicksVoiceMode(tool, fromToolbar = true, state = state),
-            onHoldMenu = { voiceMenuOpen = true },
+            onHoldMenu = {
+                if (state.settings.voiceBar.holdEngine.isNotEmpty()) drag.onVoiceHold() else voiceMenuOpen = true
+            },
             holdDelayMs = state.settings.toolbarBehavior.holdDelayMs,
             fromSecondRow = secondRow,
             settingsOnLift = customizing,
@@ -17652,6 +17662,7 @@ private fun KeyboardBody(
     drag.onSelectionHold = toolHold.onSelectionHold
     drag.onTrackpadHold = toolHold.onTrackpadHold
     drag.onVoiceModePick = toolHold.onVoiceModePick
+    drag.onVoiceHold = toolHold.onVoiceHold
     drag.onHardwareKeysToggle = toolHold.onHardwareKeysToggle
     drag.onIncognitoBadge = toolHold.onIncognitoBadge
     drag.toolbox = toolHold.toolbox
@@ -38556,6 +38567,8 @@ data class ToolHoldCallbacks(
      * by the service in one move.
      */
     val onVoiceModePick: (String) -> Unit = {},
+    /** The Voice tool held with an engine of its own picked for that (#1812): dictate in it. */
+    val onVoiceHold: () -> Unit = {},
     /**
      * The toolbar's show-keys button over the toolbar-only view (#642). Not a
      * hold; it rides here for the reason [dictionaryBar] does.
