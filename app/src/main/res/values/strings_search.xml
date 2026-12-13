@@ -270,6 +270,7 @@
     <string name="search_kw_typing_group_hardware">bluetooth external usb dock hardware</string>
     <string name="search_kw_typing_group_otp">otp verification sms authenticator</string>
     <string name="search_kw_typing_hw_mac">apple cmd alt meta</string>
+    <string name="search_kw_typing_hw_physical_layout">altgr dead accent external bluetooth portuguese portugal</string>
     <string name="search_kw_typing_inline_autofill">bitwarden 1password lastpass keepass credentials</string>
     <string name="search_kw_typing_inline_emoji_search">colon shortcode slack discord</string>
     <string name="search_kw_typing_language_detection">multilingual bilingual mixed</string>

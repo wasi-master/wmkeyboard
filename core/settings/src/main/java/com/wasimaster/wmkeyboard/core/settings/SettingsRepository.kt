@@ -3253,6 +3253,12 @@ data class HardwareKeyboardSettings(
      */
     val followOnScreenLayout: Boolean = false,
     /**
+     * The layout the physical keys have, an id of
+     * [com.wasimaster.wmkeyboard.core.layout.PhysicalLayouts] (#1830), or empty
+     * for the one set on the phone.
+     */
+    val physicalLayout: String = "",
+    /**
      * Badges spell their modifier out — `Ctrl+1`, `Shift+Q` — instead of using
      * the `⌃` and `⇧` glyphs. On by default: those glyphs are a Mac keycap
      * convention, and a keyboard that does not print them makes the badge a
@@ -14698,6 +14704,7 @@ class SettingsRepository(private val context: Context) {
         private val HW_LANGUAGE_SWITCH_ALT_SPACE = booleanPreferencesKey("hw_language_switch_alt_space")
         private val HW_LANGUAGE_SWITCH_SHIFT_SPACE = booleanPreferencesKey("hw_language_switch_shift_space")
         private val HW_FOLLOW_ON_SCREEN_LAYOUT = booleanPreferencesKey("hw_follow_on_screen_layout")
+        private val HW_PHYSICAL_LAYOUT = stringPreferencesKey("hw_physical_layout")
         private val HW_HINT_MODIFIER_WORDS = booleanPreferencesKey("hw_hint_modifier_words")
         private val HW_AUTO_SHOW_UI = booleanPreferencesKey("hw_auto_show_ui")
         private val HW_LEADER = stringPreferencesKey("hw_leader")
@@ -17121,6 +17128,7 @@ class SettingsRepository(private val context: Context) {
                 ?: defaults.hardwareKeyboard.languageSwitchShiftSpace,
             followOnScreenLayout = p[HW_FOLLOW_ON_SCREEN_LAYOUT]
                 ?: defaults.hardwareKeyboard.followOnScreenLayout,
+            physicalLayout = p[HW_PHYSICAL_LAYOUT] ?: defaults.hardwareKeyboard.physicalLayout,
             hintModifierWords = p[HW_HINT_MODIFIER_WORDS]
                 ?: defaults.hardwareKeyboard.hintModifierWords,
             autoShowUi = p[HW_AUTO_SHOW_UI] ?: defaults.hardwareKeyboard.autoShowUi,
@@ -27996,6 +28004,10 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setHwFollowOnScreenLayout(value: Boolean) =
         editPrefs { it[HW_FOLLOW_ON_SCREEN_LAYOUT] = value }
+
+    /** Stores a `PhysicalLayouts` id, or empty for the phone's own layout. */
+    suspend fun setHwPhysicalLayout(value: String) =
+        editPrefs { it[HW_PHYSICAL_LAYOUT] = value }
 
     suspend fun setHwHintModifierWords(value: Boolean) =
         editPrefs { it[HW_HINT_MODIFIER_WORDS] = value }

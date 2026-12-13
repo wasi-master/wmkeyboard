@@ -273,6 +273,7 @@ internal val SettingsSearchKeywords: Map<Int, Int> = buildMap {
     put(R.string.keypress_globe_drag_title, R.string.search_kw_keypress_globe_drag)
     put(R.string.typing_possessive_swipe_title, R.string.search_kw_typing_possessive_swipe)
     put(R.string.typing_hw_mac_title, R.string.search_kw_typing_hw_mac)
+    put(R.string.typing_hw_physical_layout_title, R.string.search_kw_typing_hw_physical_layout)
     put(R.string.typing_inline_autofill_title, R.string.search_kw_typing_inline_autofill)
     put(R.string.typing_inline_emoji_search_title, R.string.search_kw_typing_inline_emoji_search)
     put(R.string.typing_language_detection_title, R.string.search_kw_typing_language_detection)

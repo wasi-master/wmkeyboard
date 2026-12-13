@@ -2893,6 +2893,7 @@ internal object SettingsRowIcons {
         put(R.string.typing_layer_drag_title) { Icons.Outlined.OpenWith }
         put(R.string.languages_legacy_font_title) { Icons.Outlined.FontDownload }
         put(R.string.typing_hw_follow_layout_title) { Icons.Outlined.Keyboard }
+        put(R.string.typing_hw_physical_layout_title) { Icons.Outlined.Keyboard }
         put(R.string.typing_rank_marks_title) { Icons.Outlined.Bookmark }
         put(R.string.typing_smart_contact_message_title) { Icons.Outlined.Sms }
         put(R.string.floating_button_category_pack_icon_title) { Icons.Outlined.Category }

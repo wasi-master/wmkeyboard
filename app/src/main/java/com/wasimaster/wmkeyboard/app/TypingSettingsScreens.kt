@@ -73,6 +73,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -149,6 +150,7 @@ import com.wasimaster.wmkeyboard.core.settings.stripHidden
 import com.wasimaster.wmkeyboard.core.settings.SuggestionOverflow
 import com.wasimaster.wmkeyboard.core.settings.SpaceSwipeAction
 import com.wasimaster.wmkeyboard.core.settings.SpaceSwipeUp
+import com.wasimaster.wmkeyboard.core.layout.PhysicalLayouts
 import com.wasimaster.wmkeyboard.core.layout.SpaceSwipeSlot
 import com.wasimaster.wmkeyboard.core.layout.bindingOf
 import com.wasimaster.wmkeyboard.core.layout.secondaryLayouts
@@ -4326,6 +4328,23 @@ internal fun TypingHardwareSettings(
                 default = SettingsDefaults.hardwareKeyboard.languageSwitchShiftSpace,
                 info = stringResource(R.string.typing_hw_lang_shift_space_info),
             ) { scope.launch { repository.setHwLanguageSwitchShiftSpace(it) } }
+        }
+        item(level = SettingLevel.STANDARD) {
+            // Named in the phone's language, as the country's own layout: the
+            // same words Android's list of physical layouts uses.
+            val locale = LocalConfiguration.current.locales[0]
+            ChoiceSetting(
+                R.string.typing_hw_physical_layout_title,
+                subtitle = stringResource(R.string.typing_hw_physical_layout_subtitle),
+                info = stringResource(R.string.typing_hw_physical_layout_info),
+                options = listOf("" to stringResource(R.string.typing_hw_physical_layout_phone)) +
+                    PhysicalLayouts.all.map { layout ->
+                        layout.id to java.util.Locale.forLanguageTag(layout.languageTag).getDisplayName(locale)
+                            .replaceFirstChar { it.titlecase(locale) }
+                    },
+                selected = PhysicalLayouts.byId(settings.watch { it.hardwareKeyboard.physicalLayout })?.id.orEmpty(),
+                default = SettingsDefaults.hardwareKeyboard.physicalLayout,
+            ) { scope.launch { repository.setHwPhysicalLayout(it) } }
         }
         item(level = SettingLevel.STANDARD) {
             ToggleSetting(

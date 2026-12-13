@@ -138,7 +138,30 @@ One thing to know: some apps want <KeyCap>Ctrl</KeyCap>+<KeyCap>Space</KeyCap> f
 
 Some phones never hand <KeyCap>Ctrl</KeyCap>+<KeyCap>Space</KeyCap> to the keyboard at all. Huawei's tablets keep it for their own keyboard, so on a MatePad it does nothing here. For those there's **Ctrl+Shift changes the language**, off by default. Press <KeyCap>Ctrl</KeyCap> and <KeyCap>Shift</KeyCap> together, with no other key, and let go: the keyboard moves to the next language, as on Windows, and flashes the list. A shortcut such as <KeyCap>Ctrl</KeyCap>+<KeyCap>Shift</KeyCap>+<KeyCap>Z</KeyCap> is left alone, because another key came between. Two more chords switch in one step, each behind its own switch under the advanced settings and off by default: **Alt+Space changes the language** and **Shift+Space changes the language**. With only one layout enabled, both go to the app as before, so Shift+Space still types a space.
 
-Switching the keyboard's language doesn't by itself change what a physical key types: Android types the character the phone's own physical-keyboard layout gives the key, and on some tablets that layout is stuck on the system language. **Letter keys follow the on-screen layout**, off by default, fixes that. Each letter key then types the letter in the same place on the layout on screen, so <KeyCap>Q</KeyCap> types the first key of the top row, <KeyCap>A</KeyCap> the first of the middle row, and switching language switches the keys with it. Shift and Caps Lock give the capital or the key's shifted character. The punctuation keys beside the letters count as places too, so on an Arabic layout the key right of <KeyCap>P</KeyCap> types ج. A digit or punctuation key with no key in its place on screen types what it prints on a US keyboard, so the digits come out as 0 to 9 and the brackets as brackets, whatever the phone's own layout says. Anything pressed with <KeyCap>Ctrl</KeyCap> or <KeyCap>Alt</KeyCap> keeps the phone's layout.
+Switching the keyboard's language doesn't by itself change what a physical key types: Android types the character the phone's own physical-keyboard layout gives the key, and on some tablets that layout is stuck on the system language. **Letter keys follow the on-screen layout**, off by default, fixes that. Each letter key then types the letter in the same place on the layout on screen, so <KeyCap>Q</KeyCap> types the first key of the top row, <KeyCap>A</KeyCap> the first of the middle row, and switching language switches the keys with it. Shift and Caps Lock give the capital or the key's shifted character. The punctuation keys beside the letters count as places too, so on an Arabic layout the key right of <KeyCap>P</KeyCap> types ج. A digit or punctuation key with no key in its place on screen types what it prints on a US keyboard, so the digits come out as 0 to 9 and the brackets as brackets, whatever the phone's own layout says. A layout with a number row of its own, as one you made or imported can have, decides the digit keys too. A key is found by where it sits on the board, so it no longer matters which physical layout is set on the phone.
+
+Anything pressed with <KeyCap>Ctrl</KeyCap> or <KeyCap>Alt</KeyCap> keeps the phone's layout, and so does <KeyCap>AltGr</KeyCap>, with one addition for [layouts you make or import](/languages/custom-layouts/). Where the phone's layout has nothing on <KeyCap>AltGr</KeyCap> for a key, it types the first character in that key's press and hold popup, and with <KeyCap>Shift</KeyCap> that character's capital or, when it has none, the second one. A `.klc` or XKB file you import puts its AltGr characters there already.
+
+### Choosing the keyboard's own layout
+
+<SettingsPath path="Typing / Physical keyboard / Physical keyboard layout" />
+
+What each key types normally comes from the phone: the physical-keyboard layout chosen in Android's settings. If the right one isn't in that list, choose it here and WM Keyboard reads the keys itself, AltGr and accent keys included. The default is **Set on the phone**.
+
+**Portuguese (Portugal)** is the layout Windows calls Portuguese, the one printed on keyboards sold in Portugal:
+
+| With | Types |
+| --- | --- |
+| <KeyCap>AltGr</KeyCap>+<KeyCap>2</KeyCap> <KeyCap>3</KeyCap> <KeyCap>4</KeyCap> <KeyCap>5</KeyCap> | @ £ § € |
+| <KeyCap>AltGr</KeyCap>+<KeyCap>7</KeyCap> <KeyCap>8</KeyCap> <KeyCap>9</KeyCap> <KeyCap>0</KeyCap> | `{` `[` `]` `}` |
+| <KeyCap>AltGr</KeyCap>+<KeyCap>E</KeyCap> | € |
+| The key right of <KeyCap>P</KeyCap> | + and *, with <KeyCap>AltGr</KeyCap> the accent ¨ |
+| The key after it | the accents ´ and `` ` ``, with <KeyCap>AltGr</KeyCap> ] |
+| The key beside <KeyCap>Enter</KeyCap> | the accents ~ and ^ |
+| The keys right of <KeyCap>L</KeyCap> | ç and Ç, º and ª |
+| The keys right of <KeyCap>0</KeyCap> | ' and ?, « and » |
+
+It works in every text field, passwords included, as long as **Process the physical keys** is on. With **Letter keys follow the on-screen layout** on as well, the on-screen layout takes over whenever the language isn't written in Latin letters.
 
 ## Driving a tool with the keyboard
 
@@ -167,7 +190,7 @@ A few tools work by typing rather than highlighting. The calculator and the unit
 The suggestion strip can't be tapped while you're typing on a physical keyboard, so **Number keys select suggestions** gives you a keystroke instead. It has three modes:
 
 - **Off.** Number keys always type digits.
-- **Alt + number**, the default. <KeyCap>Alt</KeyCap>+<KeyCap>1</KeyCap> through <KeyCap>Alt</KeyCap>+<KeyCap>9</KeyCap> commit directly, with no leader key first. Browsers and chat apps sometimes claim Alt+number for tab switching, so this is the one to change if that bites.
+- **Alt + number**, the default. <KeyCap>Alt</KeyCap>+<KeyCap>1</KeyCap> through <KeyCap>Alt</KeyCap>+<KeyCap>9</KeyCap> commit directly, with no leader key first. The right <KeyCap>Alt</KeyCap> does the same, except where it is an <KeyCap>AltGr</KeyCap> with a character on that number (@ on a Spanish or Portuguese 2): that types the character. Browsers and chat apps sometimes claim Alt+number for tab switching, so this is the one to change if that bites.
 - **After the shortcut key.** Double-tap the shortcut key, then press <KeyCap>1</KeyCap> through <KeyCap>9</KeyCap>. Nothing else uses it, at the cost of one extra keystroke. In this mode the bare numbers belong to the strip, so the toolbar's tools rely on the <KeyCap>Ctrl</KeyCap>+number chord above.
 
 In practice the strip is what sets the ceiling, not the digits. It draws between two and six chips (<SettingsPath path="Typing / Suggestions" />, **Number of suggestions**, three out of the box), so the numbers only ever run as far as the words you can actually see.
@@ -219,6 +242,7 @@ Typing Chinese or Japanese, the candidate strip comes up on its own while a read
 | Ctrl+Shift changes the language | Off |
 | Alt+Space changes the language | Off |
 | Shift+Space changes the language | Off |
+| Physical keyboard layout | Set on the phone |
 | Letter keys follow the on-screen layout | Off |
 | Show the keyboard for shortcuts | On |
 

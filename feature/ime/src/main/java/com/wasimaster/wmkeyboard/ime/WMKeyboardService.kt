@@ -923,6 +923,7 @@ import com.wasimaster.wmkeyboard.core.layout.LayoutLayer
 import com.wasimaster.wmkeyboard.core.layout.ModifierKey
 import com.wasimaster.wmkeyboard.core.layout.PanelKind
 import com.wasimaster.wmkeyboard.core.layout.PanelLayoutSpec
+import com.wasimaster.wmkeyboard.core.layout.PhysicalLayouts
 import com.wasimaster.wmkeyboard.core.layout.commitsNoText
 import com.wasimaster.wmkeyboard.core.layout.deletesBackward
 import com.wasimaster.wmkeyboard.core.layout.opensAlternatesPopup
@@ -72064,7 +72065,8 @@ open class WMKeyboardService : InputMethodService() {
             is PickModeKey.TypeDigit -> key.digit.toString()
             // The symbol the layout puts on Shift, read off the physical keymap
             // so an AZERTY or a German keyboard types what its keycap shows.
-            PickModeKey.TypeSymbol -> {
+            PickModeKey.TypeSymbol -> PhysicalLayouts.byId(hardwareShortcutSettings().physicalLayout)
+                ?.textFor(event.scanCode, shift = true, capsLock = false, altGr = false) ?: run {
                 val unicode = event.getUnicodeChar(KeyEvent.META_SHIFT_ON)
                 if (unicode == 0 || unicode and KeyCharacterMap.COMBINING_ACCENT != 0) return null
                 String(Character.toChars(unicode))
@@ -72177,7 +72179,9 @@ open class WMKeyboardService : InputMethodService() {
 
         if (config.suggestionHotkeys == SuggestionHotkeyMode.ALT_DIGIT &&
             event.metaState and KeyEvent.META_ALT_ON != 0 &&
-            event.metaState and (KeyEvent.META_CTRL_ON or KeyEvent.META_META_ON) == 0
+            event.metaState and (KeyEvent.META_CTRL_ON or KeyEvent.META_META_ON) == 0 &&
+            // AltGr is an Alt too, and where AltGr+2 types @ it is typing (#1830).
+            !typesWithAltGr(event)
         ) {
             val digit = keyCode - KeyEvent.KEYCODE_1
             if (digit in 0..8 && pickSuggestion(digit)) return consumeHardwareKey(keyCode)
@@ -72958,8 +72962,9 @@ open class WMKeyboardService : InputMethodService() {
         val meta = event.metaState and KeyEvent.META_META_ON != 0
         val shortcut = meta || (ctrl && !alt)
 
-        // The on-screen layout's letter for this key (#1128), when asked for.
-        val layoutLetter = if (shortcut || alt) null else onScreenLetterFor(event, state)
+        // What the layout chosen for the physical keys, or the one on screen
+        // (#1128), types here, when either was asked for.
+        val layoutLetter = if (shortcut) null else layoutTextFor(event, state)
         if (!state.settings.hardwareKeyboardInput || shortcut || (!hardwareIntercepts(state) && layoutLetter == null)) {
             // Handing the key back: finish composing first so a moving cursor or
             // a shortcut never strands the buffer. Skipped for the bare modifier
@@ -73201,41 +73206,122 @@ open class WMKeyboardService : InputMethodService() {
      * — a field that composes taps composes hardware keys the same way.
      */
     /**
-     * What a physical letter key types under "Letter keys follow the on-screen
-     * layout" (#1128): the key in the same place on the layout on screen, read
-     * by the key's position on a QWERTY board (the key code, which the phone's
-     * own physical layout does not change), not by the character that layout
-     * gives it. The punctuation keys beside the letters count as places too,
-     * so on an Arabic layout the key right of P types its ج. A digit or
-     * punctuation key with no key in its place on screen types what it prints
-     * on a US board: the phone's own physical layout gave Arabic-Indic digits
-     * and Arabic letters there, which is what the setting is meant to stop.
-     * Null when the setting is off or the key is none of these.
+     * What a physical key types when the phone's own layout is not the one to
+     * ask: the layout chosen for the keys ("Physical keyboard layout", #1830),
+     * or the one on screen ("Letter keys follow the on-screen layout", #1128).
+     * With both on, a language in another script is typed as it is on screen,
+     * since a Latin layout has nothing to say about it. Null leaves the key to
+     * the phone's layout.
      */
-    private fun onScreenLetterFor(event: KeyEvent, state: KeyboardUiState): String? {
-        if (!state.settings.hardwareKeyboard.followOnScreenLayout) return null
-        val code = event.keyCode
-        val place = when (code) {
+    private fun layoutTextFor(event: KeyEvent, state: KeyboardUiState): String? {
+        val altGr = isAltGr(event)
+        if (event.isAltPressed && !altGr) return null
+        val config = state.settings.hardwareKeyboard
+        val chosen = PhysicalLayouts.byId(config.physicalLayout)
+        if (chosen != null && (!config.followOnScreenLayout || state.script.id == ScriptId.LATIN)) {
+            return chosen.textFor(
+                event.scanCode,
+                shift = event.isShiftPressed,
+                capsLock = event.isCapsLockOn,
+                altGr = altGr,
+            )
+        }
+        if (!config.followOnScreenLayout) return null
+        return if (altGr) onScreenAltGrFor(event, state) else onScreenLetterFor(event, state)
+    }
+
+    /** AltGr held: the right Alt, or the Ctrl+Alt some keyboards send for it. */
+    private fun isAltGr(event: KeyEvent): Boolean =
+        event.metaState and KeyEvent.META_ALT_RIGHT_ON != 0 || event.isCtrlPressed && event.isAltPressed
+
+    /** Whether AltGr is held and the key has a character on that level. */
+    private fun typesWithAltGr(event: KeyEvent): Boolean {
+        if (!isAltGr(event)) return false
+        if (event.unicodeChar != 0) return true
+        val state = _uiState.value
+        return state.settings.hardwareKeyboardInput && layoutTextFor(event, state) != null
+    }
+
+    /**
+     * The place of a physical key, by what a US board prints there. The scan
+     * code says where a key is; the key code does not, because a physical
+     * layout set on the phone may rename keys. Portuguese calls the key right
+     * of 0 "slash", which then typed the bottom row's key (#1830). Events with no scan
+     * code (a remote-control app, a test) only have the key code to go by.
+     */
+    private fun usKeyOf(event: KeyEvent): Char? = PhysicalLayouts.usKeyAt(event.scanCode)
+        ?: when (val code = event.keyCode) {
             in KeyEvent.KEYCODE_A..KeyEvent.KEYCODE_Z -> 'a' + (code - KeyEvent.KEYCODE_A)
             else -> UsPunctuationKeys[code]?.first
         }
-        if (place != null) {
-            val row = QwertyRows.indexOfFirst { place in it }
-            if (row >= 0) {
-                val column = QwertyRows[row].indexOf(place)
-                val rows = com.wasimaster.wmkeyboard.ime.ui.currentLayout(state).rows
-                    .map { keys -> keys.filter { it.action == KeyAction.Text && (it.output ?: it.label).length in 1..2 } }
-                    .filter { it.size >= QWERTY_MIN_ROW }
-                val key = rows.getOrNull(row)?.getOrNull(column)
-                if (key != null) {
-                    val shifted = event.isShiftPressed != event.isCapsLockOn
-                    val text = key.output ?: key.label
-                    return if (shifted) key.shiftTyped ?: keyUppercase(text) else text
-                }
-            }
+
+    /**
+     * The key of the layout on screen in the same place as a physical one
+     * whose US key is [place], or null when there is none there. The digits
+     * have a place only on a layout the user made with a number row; any
+     * number row must not be taken for the first row of letters.
+     */
+    private fun onScreenKeyAt(place: Char, state: KeyboardUiState): Key? {
+        val rows = com.wasimaster.wmkeyboard.ime.ui.currentLayout(state).rows
+            .map { keys -> keys.filter { it.action == KeyAction.Text && (it.output ?: it.label).length in 1..2 } }
+            .filter { it.size >= QWERTY_MIN_ROW }
+        val digits = rows.firstOrNull()?.takeIf { it.isRowOfDigits() }
+        val digit = QWERTY_DIGITS.indexOf(place)
+        if (digit >= 0) {
+            // A shipped layout's number row holds its script's own digits, and
+            // the digit keys are to type 0 to 9 there.
+            val own = state.settings.customLayouts.any { it.id == state.layoutId }
+            return if (own) digits?.getOrNull(digit) else null
         }
-        val us = UsPunctuationKeys[code] ?: return null
+        val row = QwertyRows.indexOfFirst { place in it }
+        if (row < 0) return null
+        return rows.getOrNull(if (digits != null) row + 1 else row)?.getOrNull(QwertyRows[row].indexOf(place))
+    }
+
+    /**
+     * What a physical letter key types under "Letter keys follow the on-screen
+     * layout" (#1128): the key in the same place on the layout on screen, not
+     * the character the phone's layout gives it. The punctuation keys beside
+     * the letters count as places too, so on an Arabic layout the key right of
+     * P types its ج. A digit or punctuation key with no key in its place on
+     * screen types what it prints on a US board: the phone's own physical
+     * layout gave Arabic-Indic digits and Arabic letters there, which is what
+     * the setting is meant to stop. Null when the key is none of these.
+     */
+    private fun onScreenLetterFor(event: KeyEvent, state: KeyboardUiState): String? {
+        val place = usKeyOf(event) ?: return null
+        val us = UsPunctuationKeys.values.firstOrNull { it.first == place }
+        val key = onScreenKeyAt(place, state)
+        if (key != null) {
+            val text = key.output ?: key.label
+            // Caps Lock is for letters: on a digit row it would type the symbols.
+            val shifted = if (place in QWERTY_DIGITS) event.isShiftPressed else event.isShiftPressed != event.isCapsLockOn
+            if (!shifted) return text
+            key.shiftTyped?.let { return it }
+            val upper = keyUppercase(text)
+            // A 2 has no capital: without a shift label of its own it keeps the US one.
+            if (upper != text || us == null || place !in QWERTY_DIGITS) return upper
+        }
+        if (us == null) return null
         return (if (event.isShiftPressed) us.second else us.first).toString()
+    }
+
+    /**
+     * AltGr under the same setting, on a layout the user made or imported
+     * (#1830): the first character of the key's press and hold popup, which is
+     * where a computer layout's AltGr level goes when it is imported, or with
+     * Shift its capital, else the second one. Only where the phone's layout
+     * gives AltGr nothing on this key, and only on those layouts: a shipped
+     * one's popups are accents, and a right Alt that types é is nobody's idea
+     * of a shortcut key.
+     */
+    private fun onScreenAltGrFor(event: KeyEvent, state: KeyboardUiState): String? {
+        if (event.unicodeChar != 0) return null
+        if (state.settings.customLayouts.none { it.id == state.layoutId }) return null
+        val held = onScreenKeyAt(usKeyOf(event) ?: return null, state)?.longPress.orEmpty()
+        val first = held.firstOrNull() ?: return null
+        if (!event.isShiftPressed) return first
+        return keyUppercase(first).takeIf { it != first } ?: held.getOrNull(1)
     }
 
     private fun hardwareIntercepts(state: KeyboardUiState): Boolean {
@@ -74948,6 +75034,9 @@ open class WMKeyboardService : InputMethodService() {
          * end them, which a key code's place is read against (#1128).
          */
         private val QwertyRows = listOf("qwertyuiop[]", "asdfghjkl;'", "zxcvbnm,./")
+
+        /** The row above them. */
+        private const val QWERTY_DIGITS = "1234567890-="
 
         /** What the digit and punctuation keys print on a US board, plain and with Shift (#1128). */
         private val UsPunctuationKeys: Map<Int, Pair<Char, Char>> = mapOf(

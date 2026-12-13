@@ -743,6 +743,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
   - Full-cell touch targets — Keys have no layout spacing — each touch target fills its whole grid cell including the visual gap
 - **Hardware keyboard** `uncommon` — Physical keys as a first-class input source plus a full shortcut layer
   - Typed characters through the IME pipeline `RARE` — Transliteration, composing buffer, suggestions and autocorrect all apply to physical keystrokes; toggleable
+  - Physical keyboard layout `RARE` — A layout of this app's own for the physical keys, by scan code, with AltGr and dead keys, for phones that lack it: Portuguese (Portugal)
     - Interception gate — Mirrors the soft keyboard's composing gate, plus every open panel search / typing test that eats keystrokes
     - AltGr passthrough — Ctrl+Alt together is treated as character production, not a shortcut, so German AltGr+Q types @
     - Space, backspace and enter reuse the soft handlers — So double-space period, glide undo and panel-search Enter all behave identically
