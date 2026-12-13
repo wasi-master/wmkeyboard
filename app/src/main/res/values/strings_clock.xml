@@ -97,6 +97,9 @@
     <string name="clock_pin_utc_subtitle">UTC ahead of the cities, after local time</string>
     <string name="clock_pin_utc_info">Puts UTC near the top of the world clocks, after your local time and before the cities. This is useful if you work with times given in UTC.</string>
     <string name="clock_remove_city_title">Remove <xliff:g id="city" example="Tokyo">%1$s</xliff:g>?</string>
+    <!-- Button under an alarm's clock face: shows the time as number boxes instead; the other one goes back. -->
+    <string name="clock_time_type">Type the time</string>
+    <string name="clock_time_use_dial">Use the dial</string>
     <string name="clock_alarm_auto_snooze_label">Snoozes when nobody answers</string>
     <string name="clock_alarm_auto_snooze_default">As in settings</string>
     <string name="clock_auto_snooze_title">Snooze when nobody answers</string>

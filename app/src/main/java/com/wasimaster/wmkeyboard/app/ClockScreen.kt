@@ -39,6 +39,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TimeInput
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
@@ -89,8 +90,10 @@ import com.wasimaster.wmkeyboard.core.clock.utcOffsetLabel
 import com.wasimaster.wmkeyboard.core.script.DeviceLocales
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Close
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Delete
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Keyboard
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Pause
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.PlayArrow
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Schedule
 import com.wasimaster.wmkeyboard.ime.clock.ClockText
 import kotlinx.coroutines.delay
 import java.text.DateFormatSymbols
@@ -298,7 +301,13 @@ private fun AlarmsSection(data: ClockData, hour24: Boolean) {
         }
     }
     RegisterAddFab(stringResource(ImeR.string.ime_clock_new_alarm)) { creating = true }
-    val target = editing ?: if (creating) Alarm(id = 0, hour = 7, minute = 0) else null
+    // A new one starts an hour from now, as it does in the keyboard's tool,
+    // rather than at seven whatever the time is (#1571).
+    val fresh = remember(creating) {
+        val (hour, minute) = AlarmMath.inMinutes(System.currentTimeMillis(), 60)
+        Alarm(id = 0, hour = hour, minute = minute - minute % 5)
+    }
+    val target = editing ?: fresh.takeIf { creating }
     if (target != null) {
         AlarmDialog(
             alarm = target,
@@ -401,6 +410,8 @@ private fun AlarmDialog(
     // One calendar day instead of weekdays (#1733), as an epoch day; null for none.
     var date by remember { mutableStateOf(alarm.date) }
     var pickingDate by remember { mutableStateOf(false) }
+    // The same time in number boxes, for typing it (#1571).
+    var typingTime by rememberSaveable { mutableStateOf(false) }
     val letters = remember {
         val names = DateFormatSymbols.getInstance().shortWeekdays
         (0 until 7).map { names[Weekdays.calendarDay(it)].take(2) }
@@ -434,7 +445,18 @@ private fun AlarmDialog(
                     .animateContentSize(),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                TimePicker(state = time)
+                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                    if (typingTime) TimeInput(state = time) else TimePicker(state = time)
+                }
+                TextButton(onClick = { typingTime = !typingTime }) {
+                    Icon(
+                        if (typingTime) Icons.Outlined.Schedule else Icons.Outlined.Keyboard,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(if (typingTime) R.string.clock_time_use_dial else R.string.clock_time_type))
+                }
                 Row(
                     Modifier.horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(4.dp),

@@ -73,6 +73,8 @@ data class ClockConfig(
     /** The phone's own zone and UTC, held ahead of the cities (#970). */
     val pinLocalZone: Boolean = false,
     val pinUtc: Boolean = false,
+    /** The panel sets a timer on drums, as it does an alarm, rather than on number keys (#1571). */
+    val timerWheel: Boolean = false,
     /** The panel tab last open, by [ClockTab.id]. */
     val lastTab: String = "clocks",
 ) {

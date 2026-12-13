@@ -103,6 +103,9 @@
     <string name="ime_clock_weekends">Weekends</string>
     <string name="ime_clock_hour_desc">Hour</string>
     <string name="ime_clock_minute_desc">Minute</string>
+    <string name="ime_clock_second_desc">Second</string>
+    <!-- The tick on the number keys an alarm's or a timer's digits are typed with, for screen readers: goes back to the spinning drums. -->
+    <string name="ime_clock_back_to_dial_desc">Back to the dial</string>
     <string name="ime_clock_add_label">Add a label</string>
     <string name="ime_clock_vibrate_desc">Vibrate</string>
     <string name="ime_clock_cancel">Cancel</string>
@@ -134,6 +137,10 @@
     <string name="ime_clock_mode_pomodoro">Pomodoro</string>
     <string name="ime_clock_start_focus">Start focus</string>
     <string name="ime_clock_type_duration">Type a length, or pick one below</string>
+    <string name="ime_clock_wheel_hint">Spin to a length, or tap the digits to type it</string>
+    <!-- Round buttons beside Start: set the timer by spinning drums, or go back to typing it. -->
+    <string name="ime_clock_timer_dial">Set it on a dial</string>
+    <string name="ime_clock_timer_keys">Type it</string>
     <string name="ime_clock_save_preset">Save as preset</string>
     <string name="ime_clock_backspace_desc">Delete a digit. Hold to clear.</string>
     <string name="ime_clock_pomodoro_title">Focus, then a break</string>

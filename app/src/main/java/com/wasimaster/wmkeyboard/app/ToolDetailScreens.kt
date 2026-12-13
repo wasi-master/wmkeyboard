@@ -663,8 +663,8 @@ internal fun ToolDetailSettings(
             ) { scope.launch { repository.setToolEnabled(tool, it) } }
         }
         // The tool as an app: full screen where the keyboard can run it so,
-        // over a text box of its own otherwise, its own screen for the clock,
-        // the notes and the to-do list.
+        // over a text box of its own otherwise, its own screen for the notes
+        // and the to-do list.
         val launchable = ToolLaunch.launchable(tool)
         item(visible = launchable, waitsOnSetting = false) {
             val context = LocalContext.current

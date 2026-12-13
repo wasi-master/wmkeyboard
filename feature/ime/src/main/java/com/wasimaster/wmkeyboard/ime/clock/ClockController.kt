@@ -346,6 +346,8 @@ internal class ClockController(
             is ClockAction.TimerAdd -> _state.update { s ->
                 s.copy(timerDigits = digitsOf((msOfDigits(s.timerDigits) + action.ms).coerceAtMost(MAX_TIMER_MS)))
             }
+            is ClockAction.TimerSet -> _state.update { it.copy(timerDigits = digitsOf(action.ms.coerceIn(0, MAX_TIMER_MS))) }
+            is ClockAction.TimerWheel -> ClockPrefs.update(app) { it.copy(timerWheel = action.on) }
             ClockAction.TimerLabel -> startText(ClockTextEntry(ClockTextField.TIMER_LABEL, _state.value.timerLabel))
             ClockAction.StartTimer -> {
                 val ms = msOfDigits(_state.value.timerDigits)

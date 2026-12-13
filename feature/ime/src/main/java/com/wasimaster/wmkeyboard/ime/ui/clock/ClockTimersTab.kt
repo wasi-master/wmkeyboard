@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -22,8 +23,8 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
@@ -45,13 +46,14 @@ import androidx.compose.ui.unit.sp
 import com.wasimaster.wmkeyboard.core.clock.ClockFormats
 import com.wasimaster.wmkeyboard.core.clock.ClockNotifications
 import com.wasimaster.wmkeyboard.core.clock.RunningTimer
-import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.Backspace
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Add
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Close
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Dialpad
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Label
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Pause
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.PlayArrow
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Replay
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Timer
 import com.wasimaster.wmkeyboard.ime.KeyboardUiState
 import com.wasimaster.wmkeyboard.ime.R
 import com.wasimaster.wmkeyboard.ime.clock.ClockAction
@@ -59,7 +61,6 @@ import com.wasimaster.wmkeyboard.ime.clock.ClockController
 import com.wasimaster.wmkeyboard.ime.clock.ClockText
 import com.wasimaster.wmkeyboard.ime.clock.ClockUi
 import com.wasimaster.wmkeyboard.ime.ui.LocalKbTheme
-import com.wasimaster.wmkeyboard.ime.ui.LocalKeyPressFeedback
 import com.wasimaster.wmkeyboard.ime.ui.ToolPanelChip
 import com.wasimaster.wmkeyboard.ime.ui.kit.ActionBar
 import com.wasimaster.wmkeyboard.ime.ui.kit.HeroRing
@@ -67,12 +68,6 @@ import com.wasimaster.wmkeyboard.ime.ui.kit.KitAction
 import com.wasimaster.wmkeyboard.ime.ui.kit.SegmentedPill
 import com.wasimaster.wmkeyboard.ime.ui.kit.popIn
 import com.wasimaster.wmkeyboard.ime.ui.chipShape
-import com.wasimaster.wmkeyboard.ime.ui.frostGlass
-import com.wasimaster.wmkeyboard.ime.ui.keyFace
-import com.wasimaster.wmkeyboard.ime.ui.keyShape
-import com.wasimaster.wmkeyboard.ime.ui.keysHaveFaces
-import com.wasimaster.wmkeyboard.ime.ui.panelKeyBorder
-import com.wasimaster.wmkeyboard.core.theme.FrostSurface
 import com.wasimaster.wmkeyboard.tools.R as ToolsR
 
 /**
@@ -81,7 +76,8 @@ import com.wasimaster.wmkeyboard.tools.R as ToolsR
  * once there are two; the presets ride a chip row above and "New timer" is
  * the bar along the bottom. With none, or while one is being set, it is a
  * keypad that fills from the right, the way a microwave's does: 1, 3, 0 is a
- * minute and a half.
+ * minute and a half. Or, for whoever would rather spin it (#1571), the drums
+ * the alarms have; which of the two is remembered.
  */
 @Composable
 internal fun TimersTab(state: KeyboardUiState, ui: ClockUi, act: (ClockAction) -> Unit) {
@@ -262,6 +258,7 @@ private fun TimerEntry(
 ) {
     val kb = LocalKbTheme.current
     val ms = ClockController.msOfDigits(ui.timerDigits)
+    val wheel = ui.config.timerWheel
     Row(
         Modifier
             .fillMaxSize()
@@ -298,17 +295,37 @@ private fun TimerEntry(
                 )
                 return@Column
             }
-            Spacer(Modifier.height(4.dp))
-            Readout(ui.timerDigits)
-            Text(
-                if (ms > 0) ClockText.duration(ms, seconds = true) else stringResource(R.string.ime_clock_type_duration),
-                color = kb.secondaryText,
-                fontSize = 11.sp,
-                maxLines = 1,
-            )
-            Spacer(Modifier.height(4.dp))
-            PresetRow(ui, act)
-            Spacer(Modifier.weight(1f))
+            if (wheel) {
+                Column(
+                    Modifier
+                        .weight(1f)
+                        .verticalScroll(rememberScrollState())
+                        .padding(vertical = 4.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    DurationWheel(ms, { act(ClockAction.TimerSet(it)) }, Modifier.fillMaxWidth())
+                    Text(
+                        if (ms > 0) ClockText.duration(ms, seconds = true) else stringResource(R.string.ime_clock_wheel_hint),
+                        color = kb.secondaryText,
+                        fontSize = 11.sp,
+                        maxLines = 1,
+                    )
+                    PresetRow(ui, act)
+                }
+            } else {
+                Spacer(Modifier.height(4.dp))
+                Readout(ui.timerDigits)
+                Text(
+                    if (ms > 0) ClockText.duration(ms, seconds = true) else stringResource(R.string.ime_clock_type_duration),
+                    color = kb.secondaryText,
+                    fontSize = 11.sp,
+                    maxLines = 1,
+                )
+                Spacer(Modifier.height(4.dp))
+                PresetRow(ui, act)
+                Spacer(Modifier.weight(1f))
+            }
             ActionBar(
                 listOf(
                     KitAction(stringResource(R.string.ime_clock_start), Icons.Outlined.PlayArrow, enabled = ms > 0, primary = true) {
@@ -318,12 +335,20 @@ private fun TimerEntry(
                     KitAction(ui.timerLabel.ifEmpty { stringResource(R.string.ime_clock_add_label) }, Icons.Outlined.Label) {
                         act(ClockAction.TimerLabel)
                     },
+                    // The keys or the drums (#1571), kept for the next timer.
+                    if (wheel) {
+                        KitAction(stringResource(R.string.ime_clock_timer_keys), Icons.Outlined.Dialpad) { act(ClockAction.TimerWheel(false)) }
+                    } else {
+                        KitAction(stringResource(R.string.ime_clock_timer_dial), Icons.Outlined.Timer) { act(ClockAction.TimerWheel(true)) }
+                    },
                 ),
                 height = 36.dp,
             )
         }
-        Spacer(Modifier.width(8.dp))
-        Keypad(act, Modifier.width(150.dp))
+        if (!wheel) {
+            Spacer(Modifier.width(8.dp))
+            Keypad(act, Modifier.align(Alignment.Bottom))
+        }
     }
 }
 
@@ -389,56 +414,20 @@ private fun presetLabel(label: String, ms: Long): String {
     return if (label.isEmpty()) time else "$label · $time"
 }
 
-/** 1 to 9, then 00, 0 and backspace. A hold on backspace clears. */
-@OptIn(ExperimentalFoundationApi::class)
+/** The timer's keys, 00 in the corner. Held to a key's height on a tall screen, where they used to stretch from top to bottom (#1571). */
 @Composable
 private fun Keypad(act: (ClockAction) -> Unit, modifier: Modifier = Modifier) {
     val kb = LocalKbTheme.current
-    val feedback = LocalKeyPressFeedback.current
-    val rows = listOf("123", "456", "789", "#0<")
-    // These are keys, so they dress like the key grid, as the calculator's do:
-    // the theme's key shape, glass and outline, and no face at all where the
-    // theme's keys have none.
-    val shape = kb.keyShape()
-    val backspace = stringResource(R.string.ime_clock_backspace_desc)
-    Column(modifier.fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        rows.forEach { row ->
-            Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                row.forEach { c ->
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxHeight()
-                            .clip(shape)
-                            .then(if (kb.keysHaveFaces) Modifier.frostGlass(kb, shape, FrostSurface.KEYS) else Modifier)
-                            .background(kb.keyFace(kb.key))
-                            .panelKeyBorder(kb, shape)
-                            .combinedClickable(
-                                onClick = {
-                                    feedback()
-                                    when (c) {
-                                        '<' -> act(ClockAction.TimerBackspace)
-                                        '#' -> { act(ClockAction.TimerDigit('0')); act(ClockAction.TimerDigit('0')) }
-                                        else -> act(ClockAction.TimerDigit(c))
-                                    }
-                                },
-                                onLongClick = if (c == '<') {
-                                    { act(ClockAction.TimerClear) }
-                                } else {
-                                    null
-                                },
-                            ),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        when (c) {
-                            '<' -> Icon(Icons.AutoMirrored.Outlined.Backspace, contentDescription = backspace, tint = kb.keyText, modifier = Modifier.size(18.dp))
-                            '#' -> Text("00", color = kb.keyText, style = digits(17.sp, FontWeight.Normal))
-                            else -> Text(c.toString(), color = kb.keyText, style = digits(18.sp, FontWeight.Normal))
-                        }
-                    }
-                }
-            }
-        }
+    DigitPad(
+        onDigit = { act(ClockAction.TimerDigit('0' + it)) },
+        onBackspace = { act(ClockAction.TimerBackspace) },
+        onClear = { act(ClockAction.TimerClear) },
+        onCorner = { repeat(2) { act(ClockAction.TimerDigit('0')) } },
+        modifier = modifier
+            .width(PAD_WIDTH)
+            .heightIn(max = KEYPAD_MAX),
+    ) {
+        Text("00", color = kb.keyText, style = digits(17.sp, FontWeight.Normal))
     }
 }
 
@@ -469,6 +458,9 @@ private fun PomodoroIntro(ui: ClockUi) {
 }
 
 private const val RING_TICK_MS = 250L
+
+/** Four rows of keys at a size a finger wants; the panel over the keyboard is shorter than this. */
+private val KEYPAD_MAX = 260.dp
 
 /** The ring alone on its row, and the ring two to a row. */
 private val RING_BIG = 128.dp

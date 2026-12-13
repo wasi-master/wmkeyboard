@@ -2409,6 +2409,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Insert any time — Time, date and time, full date, time and place, ISO 8601, relative, Discord timestamp, Unix time; each chip previews what it types; hold sets the default
     - Insert all clocks — One conversion line across every city, weekday added where the date differs
   - Alarms — Drum time picker with haptic ticks, repeat days, label, per-alarm vibrate and snooze, skip next, quick alarms in 10 to 90 minutes, undo on delete
+    - Typed in place — A tap on a drum's middle number turns the drums into boxes with a pad beside them (`DigitBoxes`): a digit that can't be an hour starts the minutes, digits with no meaning are dimmed
     - Own alarm engine — AlarmManager.setAlarmClock for the next alarm, exact wake-up for the next timer end; inexact fallback without the exact-alarm grant
     - Ring service — Foreground service only while something rings; alarm-stream sound with fade-in, vibration, wake lock, auto-silence logged as missed
     - Play build has no ring service — systemExempted FGS removed by the play manifest; rings through the insistent alarm channel with a timeout, stale rings logged as missed at the next wake-up
@@ -2416,7 +2417,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Rings before first unlock — Alarms and settings in device-protected storage, receiver and service direct-boot aware
     - Opens from the shade's clock — Through the next alarm, and with none set as the phone's clock app (SHOW_ALARMS), while no other clock app is enabled
     - No boot permission — Re-armed at process start (the keyboard starts at boot), on time or zone change, on app update
-  - Timers — Microwave-style keypad, presets (save, hold to delete), several at once with draining rings, pause, +1 min, reset
+  - Timers — Microwave-style keypad or three drums, whichever was used last; presets (save, hold to delete), several at once with draining rings, pause, +1 min, reset
     - Chronometer notifications — Count down in the shade by themselves with Pause, +1 min, Stop; no service
     - Pomodoro — Focus, short break, long break every N, each phase starting the next; dots for the set
   - Stopwatch — Centisecond reading in a minute-sweep dial, laps with best in green and worst in red, insert time and laps, shade buttons

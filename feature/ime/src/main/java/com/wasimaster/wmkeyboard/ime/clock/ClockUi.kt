@@ -194,6 +194,12 @@ sealed interface ClockAction {
     data object TimerBackspace : ClockAction
     data object TimerClear : ClockAction
     data class TimerAdd(val ms: Long) : ClockAction
+
+    /** The length on the drums, in place of whatever was there (#1571). */
+    data class TimerSet(val ms: Long) : ClockAction
+
+    /** Timers set on drums rather than typed (#1571). */
+    data class TimerWheel(val on: Boolean) : ClockAction
     data object TimerLabel : ClockAction
     data object StartTimer : ClockAction
     data class StartPreset(val id: Long) : ClockAction
