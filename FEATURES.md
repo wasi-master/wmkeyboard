@@ -2446,6 +2446,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Independent flat thresholds — A vial can read level a moment before the bullseye agrees
     - Gravity sensor preferred — Falls back to the accelerometer
   - Calendar `RARE` — Month grid with alternate calendar systems
+    - Event names in the month — Up to three lines in each day's cell where it is tall enough (full screen), dots otherwise; full screen the day's events are a list under the grid
     - 8 non-Gregorian systems, two at a time — Bengali, Hijri, Chinese, Hebrew, Hindu (Saka), Persian, Buddhist, Japanese era
     - Alternate day number inside the cell — Bengali digits ০–৯; a Chinese lunar month's first day shows the month name
     - Region-guessed defaults — From SIM, then network, then locale; only until the user picks

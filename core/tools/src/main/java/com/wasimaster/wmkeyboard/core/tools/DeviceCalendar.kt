@@ -150,21 +150,6 @@ object DeviceCalendar {
     }
 
     /**
-     * The days of [year]-[month] that have at least one event, for the dots
-     * under the month grid. An event spanning days marks each of them.
-     */
-    fun busyDays(context: Context, year: Int, month: Int): Set<Int> {
-        val first = Calendar.getInstance().apply {
-            clear()
-            set(year, month - 1, 1, 0, 0, 0)
-        }
-        val from = first.timeInMillis
-        val days = first.getActualMaximum(Calendar.DAY_OF_MONTH)
-        val until = (first.clone() as Calendar).apply { add(Calendar.MONTH, 1) }.timeInMillis
-        return com.wasimaster.wmkeyboard.core.tools.calendar.CalendarDays.busyDays(eventsBetween(context, from, until), from, until, days)
-    }
-
-    /**
      * Whether an event can be changed: the calendar lets the user write, and
      * the user organises the event (or nobody is named, as on a phone-only
      * calendar) or its organiser lets guests edit.

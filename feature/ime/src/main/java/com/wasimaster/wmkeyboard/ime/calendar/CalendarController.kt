@@ -228,7 +228,7 @@ internal class CalendarController(
             // Another calendar: its own calendar list, and its own way of telling about changes.
             unwatch()
             backend = next
-            _state.update { it.copy(calendars = emptyList(), busyDays = emptySet(), dayEvents = emptyList()) }
+            _state.update { it.copy(calendars = emptyList(), busyDays = emptySet(), dayLines = emptyMap(), dayEvents = emptyList()) }
             if (open) watch()
         }
         val read = backend.canRead(app)
@@ -386,7 +386,7 @@ internal class CalendarController(
             is CalendarAction.Month -> {
                 val s = _state.value
                 val first = EventDate(s.shownYear, s.shownMonth, 1).plusMonths(action.by)
-                _state.update { it.copy(shownYear = first.year, shownMonth = first.month, busyDays = emptySet()) }
+                _state.update { it.copy(shownYear = first.year, shownMonth = first.month, busyDays = emptySet(), dayLines = emptyMap()) }
                 reloadMonth()
             }
             CalendarAction.Today -> showDay(today())
@@ -553,6 +553,7 @@ internal class CalendarController(
                 shownYear = date.year,
                 shownMonth = date.month,
                 busyDays = if (monthChanged) emptySet() else it.busyDays,
+                dayLines = if (monthChanged) emptyMap() else it.dayLines,
             )
         }
         if (reload) {
@@ -567,9 +568,14 @@ internal class CalendarController(
         val s = _state.value
         monthJob?.cancel()
         monthJob = scope.launch {
-            val days = withContext(Dispatchers.IO) { source.busyDays(app, s.shownYear, s.shownMonth) }
+            val days = withContext(Dispatchers.IO) { source.eventsByDay(app, s.shownYear, s.shownMonth) }
             if (_state.value.shownYear == s.shownYear && _state.value.shownMonth == s.shownMonth) {
-                _state.update { it.copy(busyDays = days) }
+                _state.update { ui ->
+                    ui.copy(
+                        busyDays = days.keys.toSet(),
+                        dayLines = days.mapValues { (_, events) -> events.map { DayLine(it.title, it.color) } },
+                    )
+                }
             }
         }
     }

@@ -63,8 +63,9 @@ class WmCalendarWireTest {
 
     @Test fun theMonthDotsCountWmCalendarEventsToo() {
         val events = WmCalendarWire.events(instances, at(0, EventDate(2026, 12, 1)), at(0, EventDate(2027, 1, 1)), "")
-        val days = CalendarDays.busyDays(events, at(0, EventDate(2026, 12, 1)), at(0, EventDate(2027, 1, 1)), 31)
-        assertEquals(setOf(3, 4), days)
+        val days = CalendarDays.byDay(events, at(0, EventDate(2026, 12, 1)), at(0, EventDate(2027, 1, 1)), 31)
+        // The all-day event ends at the midnight that starts the 4th, which is not one of its days.
+        assertEquals(mapOf(3 to listOf(11L, 12L), 4 to listOf(14L)), days.mapValues { (_, list) -> list.map { it.id } })
     }
 
     @Test fun calendarsKeepTheWritableShownOnesDefaultFirst() {

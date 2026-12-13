@@ -1473,6 +1473,16 @@ internal fun ToolDetailSettings(
                         default = SettingsDefaults.calendarTool.weekStart,
                     ) { scope.launch { repository.setCalendarWeekStart(it) } }
                 }
+                // #1790: the events' names in the month's cells.
+                item(level = SettingLevel.STANDARD) {
+                    ToggleSetting(
+                        R.string.tooldetail_calendar_month_titles_title,
+                        stringResource(R.string.tooldetail_calendar_month_titles_subtitle),
+                        settings.watch { it.calendarTool.monthTitles },
+                        info = stringResource(R.string.tooldetail_calendar_month_titles_info),
+                        default = SettingsDefaults.calendarTool.monthTitles,
+                    ) { scope.launch { repository.setCalendarMonthTitles(it) } }
+                }
                 // #1445: swipes between the views, arrows for the date.
                 item(level = SettingLevel.STANDARD) {
                     ToggleSetting(

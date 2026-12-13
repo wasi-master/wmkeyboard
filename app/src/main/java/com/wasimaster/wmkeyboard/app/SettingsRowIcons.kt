@@ -1608,6 +1608,7 @@ internal object SettingsRowIcons {
         put(R.string.tooldetail_weather_moon_title) { Icons.Outlined.DarkMode }
         put(R.string.tooldetail_weather_refresh_title) { Icons.Outlined.Schedule }
         put(R.string.tooldetail_calendar_hijri_title) { Icons.Outlined.CalendarMonth }
+        put(R.string.tooldetail_calendar_month_titles_title) { Icons.Outlined.Title }
         put(R.string.tooldetail_calendar_swipe_view_title) { Icons.Outlined.Swipe }
         put(R.string.tooldetail_calendar_agenda_middle_title) { Icons.Outlined.ViewWeek }
         put(R.string.tooldetail_calendar_holidays_title) { Icons.Outlined.Celebration }

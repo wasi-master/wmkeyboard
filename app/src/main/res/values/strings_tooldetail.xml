@@ -151,6 +151,9 @@
     <string name="tooldetail_calendar_save_keyboard_label">In the keyboard</string>
     <string name="tooldetail_calendar_save_app_label">In the calendar app</string>
     <string name="tooldetail_calendar_weather_group">Weather</string>
+    <string name="tooldetail_calendar_month_titles_title">Event names in the month</string>
+    <string name="tooldetail_calendar_month_titles_subtitle">Where a day has the room, as when the calendar is open full screen</string>
+    <string name="tooldetail_calendar_month_titles_info">With the calendar open full screen, each day in the month lists its events by name, up to three lines, on their calendar\'s color. In the panel over the keyboard the days are too small for that, so they keep their dots. Off, every day shows dots.</string>
     <string name="tooldetail_calendar_swipe_view_title">Swipe to change the view</string>
     <string name="tooldetail_calendar_swipe_view_subtitle">A swipe moves between Month, Day and Agenda; arrows step the date</string>
     <string name="tooldetail_calendar_swipe_view_info">Out of the box, a swipe left or right across the calendar moves to the next or previous month, or the next or previous day on the Day view, and the pill at the top picks the view. With this on, a swipe across the calendar moves to the view beside it instead, in the pill\'s order. The pill gives way to two arrows that step the date: a month on Month and Agenda, a day on Day. A swipe along the month\'s name at the top steps the date too.</string>

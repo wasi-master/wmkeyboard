@@ -126,6 +126,7 @@ import com.wasimaster.wmkeyboard.ime.calendar.CalendarTextField
 import com.wasimaster.wmkeyboard.ime.calendar.CalendarUi
 import com.wasimaster.wmkeyboard.ime.calendar.CalendarUndo
 import com.wasimaster.wmkeyboard.ime.calendar.CalendarView
+import com.wasimaster.wmkeyboard.ime.calendar.DayLine
 import com.wasimaster.wmkeyboard.ime.calendar.EventWeatherChip
 import com.wasimaster.wmkeyboard.ime.calendar.HolidayMark
 import com.wasimaster.wmkeyboard.ime.calendar.weatherKey
@@ -610,9 +611,10 @@ private fun TypingBody(ui: CalendarUi, entry: CalendarTextEntry, act: (CalendarA
 /**
  * The month: the weekday initials, the grid with a disc on the selected day
  * that springs to the next one tapped, a dot under every day with something
- * on, today outlined, and under it the selected day in words and its events
- * as a carousel of cards. A swipe across the grid slides to the month
- * beside. A press selects a day; a long press starts an event on it.
+ * on (or its events' names, where the cells are tall enough), today outlined,
+ * and under it the selected day in words and its events as a carousel of
+ * cards, or a list of them on a whole screen. A swipe across the grid slides
+ * to the month beside. A press selects a day; a long press starts an event on it.
  */
 @Composable
 private fun MonthFace(state: KeyboardUiState, ui: CalendarUi, animate: Boolean, act: (CalendarAction) -> Unit) {
@@ -647,47 +649,64 @@ private fun MonthFace(state: KeyboardUiState, ui: CalendarUi, animate: Boolean, 
     }
     val focusedDay = state.focusedIndex(FocusRegion.RESULTS)?.plus(1)
 
-    Column(
-        Modifier
-            .fillMaxSize()
-            .padding(horizontal = 10.dp, vertical = 2.dp),
-    ) {
-        if (ui.resumable && ui.draft != null) {
-            Banner(
-                stringResource(R.string.ime_calendar_resume_draft, ui.draft.title.ifBlank { stringResource(R.string.ime_calendar_untitled) }),
-                stringResource(R.string.ime_calendar_resume_action),
-            ) { act(CalendarAction.ResumeDraft) }
-            Spacer(Modifier.height(4.dp))
-        }
-        if (spanLabel.isNotEmpty()) {
-            Text(
-                spanLabel,
-                color = kb.toolbarIcon,
-                fontSize = 10.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth(),
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        // A whole screen of it (the home screen's icon, a tall floating panel):
+        // the grid stops growing and the day's events get a list (#1571).
+        val roomy = maxHeight >= ROOMY_HEIGHT
+        Column(
+            Modifier
+                .fillMaxSize()
+                .padding(horizontal = 10.dp, vertical = 2.dp),
+        ) {
+            if (ui.resumable && ui.draft != null) {
+                Banner(
+                    stringResource(R.string.ime_calendar_resume_draft, ui.draft.title.ifBlank { stringResource(R.string.ime_calendar_untitled) }),
+                    stringResource(R.string.ime_calendar_resume_action),
+                ) { act(CalendarAction.ResumeDraft) }
+                Spacer(Modifier.height(4.dp))
+            }
+            if (spanLabel.isNotEmpty()) {
+                Text(
+                    spanLabel,
+                    color = kb.toolbarIcon,
+                    fontSize = 10.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            val weekStart = LocalCalendarWeekStart.current
+            WeekdayRow(tool.weekend.days, weekStart)
+            MonthGrid(
+                ui = ui,
+                weekStart = weekStart,
+                cellCalendar = cellCalendar,
+                hijriAdjust = hijriAdjust,
+                focusedDay = focusedDay,
+                titles = tool.monthTitles,
+                animate = animate,
+                act = act,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .calendarSwipe { act(CalendarAction.Month(it)) },
             )
+            if (tool.monthHolidays) MonthHolidays(ui, act)
+            DaySummary(ui, altCalendars, hijriAdjust, onThisDayAction(state, act))
+            if (roomy) {
+                DayList(
+                    ui,
+                    animate,
+                    act,
+                    Modifier
+                        .fillMaxWidth()
+                        .weight(DAY_LIST_WEIGHT),
+                )
+            } else {
+                DayCards(ui, animate, act, Modifier.fillMaxWidth())
+            }
         }
-        val weekStart = LocalCalendarWeekStart.current
-        WeekdayRow(tool.weekend.days, weekStart)
-        MonthGrid(
-            ui = ui,
-            weekStart = weekStart,
-            cellCalendar = cellCalendar,
-            hijriAdjust = hijriAdjust,
-            focusedDay = focusedDay,
-            animate = animate,
-            act = act,
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f)
-                .calendarSwipe { act(CalendarAction.Month(it)) },
-        )
-        if (tool.monthHolidays) MonthHolidays(ui, act)
-        DaySummary(ui, altCalendars, hijriAdjust, onThisDayAction(state, act))
-        DayCards(ui, animate, act, Modifier.fillMaxWidth())
     }
 }
 
@@ -751,13 +770,14 @@ private fun MonthGrid(
     cellCalendar: AltCalendar?,
     hijriAdjust: Int,
     focusedDay: Int?,
+    titles: Boolean,
     animate: Boolean,
     act: (CalendarAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val monthIndex = ui.shownYear * 12 + (ui.shownMonth - 1)
     if (!animate) {
-        Box(modifier) { MonthCells(ui.shownYear, ui.shownMonth, ui, weekStart, cellCalendar, hijriAdjust, focusedDay, animate, act) }
+        Box(modifier) { MonthCells(ui.shownYear, ui.shownMonth, ui, weekStart, cellCalendar, hijriAdjust, focusedDay, titles, animate, act) }
         return
     }
     AnimatedContent(
@@ -771,7 +791,7 @@ private fun MonthGrid(
         label = "calendar-month",
     ) { index ->
         // From the index, not the state: the month on its way out keeps its own days.
-        MonthCells(Math.floorDiv(index, 12), Math.floorMod(index, 12) + 1, ui, weekStart, cellCalendar, hijriAdjust, focusedDay, animate, act)
+        MonthCells(Math.floorDiv(index, 12), Math.floorMod(index, 12) + 1, ui, weekStart, cellCalendar, hijriAdjust, focusedDay, titles, animate, act)
     }
 }
 
@@ -784,6 +804,7 @@ private fun MonthCells(
     cellCalendar: AltCalendar?,
     hijriAdjust: Int,
     focusedDay: Int?,
+    titles: Boolean,
     animate: Boolean,
     act: (CalendarAction) -> Unit,
 ) {
@@ -803,8 +824,13 @@ private fun MonthCells(
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val cellW = maxWidth / 7
         val cellH = maxHeight / weeks
+        // A cell tall enough names its events under the number (#1790); one the
+        // height of a row of keys has room for the number and its dots.
+        val lineHeight = with(LocalDensity.current) { TITLE_LINE.toDp() } + TITLE_GAP
+        val lines = if (titles) ((cellH - NUMBER_HEIGHT - TITLE_GAP) / lineHeight).toInt().coerceIn(0, MAX_TITLES) else 0
+        val numberH = if (lines > 0) NUMBER_HEIGHT else cellH
         val index = if (selectedHere) firstDow + selected.day - 1 else -1
-        SelectedDisc(cellW, cellH, col = index % 7, row = index / 7, visible = index >= 0, animate = animate)
+        SelectedDisc(cellW, cellH, numberH, col = index % 7, row = index / 7, visible = index >= 0, animate = animate)
         Column(Modifier.fillMaxSize()) {
             for (week in 0 until weeks) {
                 Row(
@@ -823,7 +849,10 @@ private fun MonthCells(
                                 day = day,
                                 isToday = today.year == year && today.month == month && today.day == day,
                                 isSelected = isSelected,
-                                dots = if (!busy) emptyList() else if (isSelected) selectedDots else listOf(kb.accent),
+                                dots = if (!busy || lines > 0) emptyList() else if (isSelected) selectedDots else listOf(kb.accent),
+                                numberHeight = numberH.takeIf { lines > 0 },
+                                titles = if (current && lines > 0) ui.dayLines[day].orEmpty() else emptyList(),
+                                maxTitles = lines,
                                 focused = current && day == focusedDay,
                                 altDay = cellCalendar?.let { AltCalendars.dayLabel(it, year, month, day, hijriAdjust) },
                                 holidays = ui.holidaysOn(EventDate(year, month, day)),
@@ -847,11 +876,11 @@ private fun MonthCells(
  * spring redraws the disc and not the grid.
  */
 @Composable
-private fun SelectedDisc(cellW: Dp, cellH: Dp, col: Int, row: Int, visible: Boolean, animate: Boolean) {
+private fun SelectedDisc(cellW: Dp, cellH: Dp, numberH: Dp, col: Int, row: Int, visible: Boolean, animate: Boolean) {
     val kb = LocalKbTheme.current
     val density = LocalDensity.current
     val target = with(density) {
-        if (visible) Offset((cellW * col + cellW / 2).toPx(), (cellH * row + cellH / 2).toPx()) else Offset.Unspecified
+        if (visible) Offset((cellW * col + cellW / 2).toPx(), (cellH * row + numberH / 2).toPx()) else Offset.Unspecified
     }
     val pos = remember { Animatable(if (target.isSpecified) target else Offset.Zero, Offset.VectorConverter) }
     val appear = remember { Animatable(if (visible) 1f else 0f) }
@@ -870,7 +899,7 @@ private fun SelectedDisc(cellW: Dp, cellH: Dp, col: Int, row: Int, visible: Bool
         launch { appear.animateTo(1f, kitSpringBouncy()) }
         pos.animateTo(target, kitSpringGentle())
     }
-    val radius = ((minOf(cellW, cellH) - DISC_INSET) / 2).coerceAtLeast(8.dp)
+    val radius = ((minOf(cellW, numberH) - DISC_INSET) / 2).coerceAtLeast(8.dp)
     val accent = kb.accent
     Canvas(Modifier.fillMaxSize()) {
         val a = appear.value.coerceIn(0f, 1f)
@@ -884,6 +913,9 @@ private fun SelectedDisc(cellW: Dp, cellH: Dp, col: Int, row: Int, visible: Bool
  * thin accent ring, the dots of what is on under it. The selected day's disc
  * is drawn by [SelectedDisc] behind the whole grid, so the cell only changes
  * its ink.
+ *
+ * With a [numberHeight] the number keeps to that much of the top and [titles]
+ * follow under it, [maxTitles] lines at most (#1790).
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -892,6 +924,9 @@ private fun RowScope.DayCell(
     isToday: Boolean,
     isSelected: Boolean,
     dots: List<Color>,
+    numberHeight: Dp?,
+    titles: List<DayLine>,
+    maxTitles: Int,
     focused: Boolean,
     altDay: String?,
     holidays: List<HolidayMark>,
@@ -905,19 +940,17 @@ private fun RowScope.DayCell(
     val accent = kb.accent
     val inset = DISC_INSET
     val publicHoliday = holidays.any { it.public }
-    Box(
+    val ink = when {
+        isSelected -> maxContrastOn(accent)
+        isToday -> accent
+        else -> kb.modifierKeyText
+    }
+    Column(
         modifier = Modifier
             .weight(1f)
             .fillMaxHeight()
             .pressScale(source, animate)
-            .focusRing(focused, CircleShape)
-            .drawBehind {
-                if (isToday && !isSelected) {
-                    val r = (size.minDimension - inset.toPx()) / 2f
-                    drawCircle(accent, r, center, style = Stroke(1.5.dp.toPx()))
-                }
-                if (holidays.isNotEmpty()) drawHolidayMark(publicHoliday, accent, (size.minDimension - inset.toPx()) / 2f)
-            }
+            .focusRing(focused, if (numberHeight == null) CircleShape else kb.cardShape())
             .semantics { if (holidays.isNotEmpty()) stateDescription = holidays.joinToString { it.name } }
             .combinedClickable(
                 interactionSource = source,
@@ -928,46 +961,97 @@ private fun RowScope.DayCell(
                 },
                 onLongClick = onLongClick,
             ),
-        contentAlignment = Alignment.Center,
     ) {
-        val ink = when {
-            isSelected -> maxContrastOn(accent)
-            isToday -> accent
-            else -> kb.modifierKeyText
-        }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                day.toString(),
-                color = ink,
-                fontSize = 11.sp,
-                fontWeight = if (isToday || isSelected) FontWeight.Bold else FontWeight.Normal,
-            )
-            if (altDay != null) {
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .then(if (numberHeight == null) Modifier.fillMaxHeight() else Modifier.height(numberHeight))
+                .drawBehind {
+                    if (isToday && !isSelected) {
+                        val r = (size.minDimension - inset.toPx()) / 2f
+                        drawCircle(accent, r, center, style = Stroke(1.5.dp.toPx()))
+                    }
+                    if (holidays.isNotEmpty()) drawHolidayMark(publicHoliday, accent, (size.minDimension - inset.toPx()) / 2f)
+                },
+            contentAlignment = Alignment.Center,
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    altDay,
-                    color = if (isSelected) ink.copy(alpha = 0.75f) else kb.toolbarIcon,
-                    fontSize = 8.sp,
-                    maxLines = 1,
-                    modifier = Modifier.padding(start = 2.dp),
+                    day.toString(),
+                    color = ink,
+                    fontSize = 11.sp,
+                    fontWeight = if (isToday || isSelected) FontWeight.Bold else FontWeight.Normal,
                 )
-            }
-        }
-        if (dots.isNotEmpty()) {
-            Row(
-                Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(bottom = 3.dp),
-                horizontalArrangement = Arrangement.spacedBy(2.dp),
-            ) {
-                for (c in dots) {
-                    Box(
-                        Modifier
-                            .size(3.dp)
-                            .clip(CircleShape)
-                            .background(if (isSelected) ink else c),
+                if (altDay != null) {
+                    Text(
+                        altDay,
+                        color = if (isSelected) ink.copy(alpha = 0.75f) else kb.toolbarIcon,
+                        fontSize = 8.sp,
+                        maxLines = 1,
+                        modifier = Modifier.padding(start = 2.dp),
                     )
                 }
             }
+            if (dots.isNotEmpty()) {
+                Row(
+                    Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(bottom = 3.dp),
+                    horizontalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    for (c in dots) {
+                        Box(
+                            Modifier
+                                .size(3.dp)
+                                .clip(CircleShape)
+                                .background(if (isSelected) ink else c),
+                        )
+                    }
+                }
+            }
+        }
+        if (titles.isNotEmpty()) DayTitles(titles, maxTitles)
+    }
+}
+
+/** A day's events by name in its cell, each on its calendar's colour; the last line counts what did not fit. */
+@Composable
+private fun DayTitles(titles: List<DayLine>, max: Int) {
+    val kb = LocalKbTheme.current
+    val height = with(LocalDensity.current) { TITLE_LINE.toDp() }
+    // With one line the first event's name says more than a count would.
+    val shown = if (titles.size <= max || max == 1) titles.take(max) else titles.take(max - 1)
+    Column(Modifier.padding(horizontal = 1.dp), verticalArrangement = Arrangement.spacedBy(TITLE_GAP)) {
+        for (line in shown) {
+            val colour = if (line.color != 0) Color(line.color) else kb.accent
+            Text(
+                line.title,
+                color = kb.suggestionText,
+                fontSize = 9.sp,
+                lineHeight = TITLE_LINE,
+                maxLines = 1,
+                softWrap = false,
+                // Cut mid-letter rather than at dots: a cell holds seven letters or so.
+                overflow = TextOverflow.Clip,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(height)
+                    .clip(RoundedCornerShape(3.dp))
+                    .background(colour.copy(alpha = TITLE_TINT))
+                    .padding(horizontal = 2.dp),
+            )
+        }
+        if (shown.size < titles.size && max > 1) {
+            Text(
+                "+${titles.size - shown.size}",
+                color = kb.secondaryText,
+                fontSize = 9.sp,
+                lineHeight = TITLE_LINE,
+                maxLines = 1,
+                modifier = Modifier
+                    .height(height)
+                    .padding(horizontal = 2.dp),
+            )
         }
     }
 }
@@ -1121,6 +1205,43 @@ private fun DayCards(ui: CalendarUi, animate: Boolean, act: (CalendarAction) -> 
                     ) { act(CalendarAction.OpenEvent(event)) }
                 }
             }
+        }
+    }
+}
+
+/**
+ * The selected day's events down the page, where the panel has a whole screen
+ * (#1571): the carousel's cards at the full width. A day with nothing on, or
+ * no access yet, shows what the carousel shows for it.
+ */
+@Composable
+private fun DayList(ui: CalendarUi, animate: Boolean, act: (CalendarAction) -> Unit, modifier: Modifier = Modifier) {
+    val events = ui.dayEvents
+    if (!ui.canRead || events.isNullOrEmpty()) {
+        Box(modifier) { DayCards(ui, animate, act, Modifier.fillMaxWidth()) }
+        return
+    }
+    val holidays = ui.holidaysOn(ui.selected)
+    LazyColumn(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+        contentPadding = PaddingValues(top = 4.dp, bottom = 8.dp),
+    ) {
+        if (holidays.isNotEmpty()) {
+            item { HolidayCard(holidays, Modifier.fillMaxWidth().height(CARD_HEIGHT)) }
+        }
+        // No key, as in the carousel: an id repeats across a series' instances.
+        itemsIndexed(events) { i, event ->
+            EventCard(
+                event = event,
+                hour24 = ui.hour24,
+                animate = animate,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .popIn(i.coerceAtMost(MAX_STAGGER), animate, key = ui.selected),
+                weather = ui.weather[weatherKey(event)],
+                onWeather = { act(CalendarAction.OpenWeather(event)) },
+            ) { act(CalendarAction.OpenEvent(event)) }
         }
     }
 }
@@ -1900,4 +2021,17 @@ private val RAIL_JOIN = 6.dp
 /** Space between the selected day's disc (and today's ring) and the cell's edge. */
 private val DISC_INSET = 6.dp
 private const val MAX_DOTS = 3
+
+/** From this height the month leaves room for a list of the day's events; the panel over the keys is under half of it. */
+private val ROOMY_HEIGHT = 480.dp
+
+/** The day list's share of the height beside the grid's 1. */
+private const val DAY_LIST_WEIGHT = 0.6f
+
+/** The number's part of a cell that names its events under it, and the lines there. */
+private val NUMBER_HEIGHT = 26.dp
+private val TITLE_LINE = 12.sp
+private val TITLE_GAP = 1.dp
+private const val MAX_TITLES = 3
+private const val TITLE_TINT = 0.3f
 private const val MONTH_MS = 220

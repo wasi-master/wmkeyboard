@@ -10,6 +10,9 @@ import com.wasimaster.wmkeyboard.core.tools.calendar.EventDraft
 import com.wasimaster.wmkeyboard.core.tools.calendar.Guest
 import com.wasimaster.wmkeyboard.core.tools.calendar.SeriesInfo
 
+/** One event as a day's cell in the month names it: its title, in its calendar's colour (0 for none). */
+data class DayLine(val title: String, val color: Int)
+
 /**
  * Everything the Calendar panel draws, owned by [CalendarController] rather
  * than `KeyboardUiState`, as the Clock's is. Only the text being typed into
@@ -23,6 +26,8 @@ data class CalendarUi(
     val selected: EventDate = today,
     /** Days of the shown month with something on, for the dots under the grid. */
     val busyDays: Set<Int> = emptySet(),
+    /** What is on each of those days, for a grid with the room to name it (#1790). */
+    val dayLines: Map<Int, List<DayLine>> = emptyMap(),
     /** The selected day's events; null while they load. */
     val dayEvents: List<DeviceCalendarEvent>? = null,
     val canRead: Boolean = false,

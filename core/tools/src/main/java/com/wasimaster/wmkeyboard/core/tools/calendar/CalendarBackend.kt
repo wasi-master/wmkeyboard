@@ -67,13 +67,13 @@ interface CalendarBackend {
         return eventsBetween(context, start, EventTimes.millis(date.plusDays(1), 0, TimeZone.getDefault()))
     }
 
-    /** The days of [year]-[month] (1-12) with at least one event, for the dots under the grid. */
-    fun busyDays(context: Context, year: Int, month: Int): Set<Int> {
+    /** The events of each day of [year]-[month] (1-12) that has any, for the month grid. */
+    fun eventsByDay(context: Context, year: Int, month: Int): Map<Int, List<DeviceCalendarEvent>> {
         val first = EventDate(year, month, 1)
         val zone = TimeZone.getDefault()
         val from = EventTimes.millis(first, 0, zone)
         val until = EventTimes.millis(first.plusMonths(1), 0, zone)
-        return CalendarDays.busyDays(eventsBetween(context, from, until), from, until, first.monthLength)
+        return CalendarDays.byDay(eventsBetween(context, from, until), from, until, first.monthLength)
     }
 
     /** The calendars a new event can go in, the default one first. */
@@ -94,10 +94,11 @@ interface CalendarBackend {
     }
 }
 
-/** The month grid's dots, from a list of events. */
+/** A list of events sorted onto a month's days. */
 object CalendarDays {
-    fun busyDays(events: List<DeviceCalendarEvent>, from: Long, until: Long, days: Int): Set<Int> {
-        val out = HashSet<Int>()
+    /** [events] under each day they touch, in the order given. The month runs [from] until [until] and has [days] days. */
+    fun byDay(events: List<DeviceCalendarEvent>, from: Long, until: Long, days: Int): Map<Int, List<DeviceCalendarEvent>> {
+        val out = HashMap<Int, MutableList<DeviceCalendarEvent>>(days * 2)
         for (e in events) {
             val begin = if (e.allDay) DeviceCalendar.localMidnightOf(e.begin) else e.begin
             // An end is exclusive: an event to midnight does not mark the next day.
@@ -105,8 +106,7 @@ object CalendarDays {
             val day = Calendar.getInstance()
             day.timeInMillis = begin.coerceAtLeast(from)
             while (day.timeInMillis <= end && day.timeInMillis < until) {
-                out.add(day.get(Calendar.DAY_OF_MONTH))
-                if (out.size >= days) return out
+                out.getOrPut(day.get(Calendar.DAY_OF_MONTH)) { ArrayList() }.add(e)
                 day.add(Calendar.DAY_OF_MONTH, 1)
                 day.set(Calendar.HOUR_OF_DAY, 0)
                 day.set(Calendar.MINUTE, 0)
@@ -130,8 +130,6 @@ object DeviceCalendarBackend : CalendarBackend {
     override fun eventsBetween(context: Context, from: Long, until: Long) = DeviceCalendar.eventsBetween(context, from, until)
 
     override fun eventsForDay(context: Context, date: EventDate) = DeviceCalendar.eventsForDay(context, date.year, date.month, date.day)
-
-    override fun busyDays(context: Context, year: Int, month: Int) = DeviceCalendar.busyDays(context, year, month)
 
     override fun calendars(context: Context) = DeviceCalendar.writableCalendars(context)
 

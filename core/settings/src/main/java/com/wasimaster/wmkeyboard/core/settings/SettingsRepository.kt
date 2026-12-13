@@ -4079,6 +4079,8 @@ data class CalendarToolSettings(
      * date (#1445). Off by default: the swipe steps the date, as it always has.
      */
     val swipeChangesView: Boolean = false,
+    /** Events named in the month's cells where those are tall enough (#1790); dots alone when off. */
+    val monthTitles: Boolean = true,
     /** The header's view pill reads Month, Agenda, Day rather than Month, Day, Agenda (#1445). */
     val agendaInMiddle: Boolean = false,
     /** Holidays of [holidayCountry] in the month, day and agenda (#1589). Off by default. */
@@ -15329,6 +15331,7 @@ class SettingsRepository(private val context: Context) {
         private val CALENDAR_SAVE_MODE = stringPreferencesKey("calendar_save_mode")
         private val CALENDAR_EVENT_WEATHER = booleanPreferencesKey("calendar_event_weather")
         private val CALENDAR_SWIPE_VIEW = booleanPreferencesKey("calendar_swipe_view")
+        private val CALENDAR_MONTH_TITLES = booleanPreferencesKey("calendar_month_titles")
         private val CALENDAR_AGENDA_MIDDLE = booleanPreferencesKey("calendar_agenda_middle")
         private val CALENDAR_HOLIDAYS = booleanPreferencesKey("calendar_holidays")
         private val CALENDAR_HOLIDAY_COUNTRY = stringPreferencesKey("calendar_holiday_country")
@@ -18395,6 +18398,7 @@ class SettingsRepository(private val context: Context) {
                 ?: defaults.calendarTool.saveMode,
             weatherOnEvents = p[CALENDAR_EVENT_WEATHER] ?: defaults.calendarTool.weatherOnEvents,
             swipeChangesView = p[CALENDAR_SWIPE_VIEW] ?: defaults.calendarTool.swipeChangesView,
+            monthTitles = p[CALENDAR_MONTH_TITLES] ?: defaults.calendarTool.monthTitles,
             agendaInMiddle = p[CALENDAR_AGENDA_MIDDLE] ?: defaults.calendarTool.agendaInMiddle,
             holidays = p[CALENDAR_HOLIDAYS] ?: defaults.calendarTool.holidays,
             holidayCountry = p[CALENDAR_HOLIDAY_COUNTRY] ?: defaults.calendarTool.holidayCountry,
@@ -20387,6 +20391,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setCalendarSwipeChangesView(value: Boolean) =
         editPrefs { it[CALENDAR_SWIPE_VIEW] = value }
+
+    suspend fun setCalendarMonthTitles(value: Boolean) =
+        editPrefs { it[CALENDAR_MONTH_TITLES] = value }
 
     suspend fun setCalendarAgendaInMiddle(value: Boolean) =
         editPrefs { it[CALENDAR_AGENDA_MIDDLE] = value }
