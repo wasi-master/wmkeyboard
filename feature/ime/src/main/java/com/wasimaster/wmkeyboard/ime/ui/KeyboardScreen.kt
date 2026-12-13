@@ -277,11 +277,15 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.layer.GraphicsLayer
+import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
@@ -2712,8 +2716,12 @@ private fun DockedKeyboardFrame(
     }
     val earBand = remember { KeyPreviewBand() }
     val earColor = boardTopEdgeColor(LocalKbTheme.current)
-    val earsModifier = remember(earPx, earLeft, earRight, earColor) {
-        if (earPx <= 0) Modifier else Modifier.inverseCornerEars(earPx.toFloat(), earLeft, earRight, earColor)
+    // The board's background as it is drawn, for the ears to carry on from
+    // (#1782); see [BoardGround].
+    val groundLayer = rememberGraphicsLayer()
+    val earGround = remember(groundLayer) { GroundMirror(groundLayer) }
+    val earsModifier = remember(earPx, earLeft, earRight, earColor, earGround) {
+        if (earPx <= 0) Modifier else Modifier.inverseCornerEars(earPx.toFloat(), earLeft, earRight, earColor, earGround)
     }
     var frameOrigin by remember { mutableStateOf(Offset.Zero) }
     var frameWindow by remember { mutableStateOf(Offset.Zero) }
@@ -2872,8 +2880,7 @@ private fun DockedKeyboardFrame(
                 // sides beside it stay clear.
                 val card = state.television && state.settings.oneHandedModeFor(landscape) == OneHandedMode.OFF
                 if (!card) {
-                    BoardBackground(LocalKbTheme.current)
-                    IncognitoTint(state)
+                    BoardGround(state, mirror = earGround.takeIf { earPx > 0 })
                     IncognitoWatermark(state)
                     // Under the keys and over the board, so a theme that gives the
                     // gesture bar a colour of its own paints only that band (#109).
@@ -3357,6 +3364,43 @@ private fun BoxScope.IncognitoTint(state: KeyboardUiState) {
     Box(Modifier.matchParentSize().background(Color(tint.toInt())))
 }
 
+/**
+ * The board's background as it was last drawn, for [inverseCornerEars].
+ * [recorded] is read where the ears draw, which is before the board's own
+ * background in the same frame, so the first recording asks them to draw again.
+ */
+@Stable
+private class GroundMirror(val layer: GraphicsLayer) {
+    var recorded by mutableStateOf(false)
+}
+
+/**
+ * The docked board's background, the theme's and incognito's colour over it.
+ * [mirror], while the inverse corners' ears are drawn, records it as it goes
+ * down, so the ears show the same picture, gradient or moving background the
+ * board has under them rather than one flat colour (#1782).
+ */
+@Composable
+private fun BoxScope.BoardGround(state: KeyboardUiState, mirror: GroundMirror?) {
+    if (mirror == null) {
+        BoardBackground(LocalKbTheme.current)
+        IncognitoTint(state)
+        return
+    }
+    Box(
+        Modifier
+            .matchParentSize()
+            .drawWithContent {
+                mirror.layer.record { this@drawWithContent.drawContent() }
+                mirror.recorded = true
+                drawLayer(mirror.layer)
+            },
+    ) {
+        BoardBackground(LocalKbTheme.current)
+        IncognitoTint(state)
+    }
+}
+
 /** How big [IncognitoWatermark] is drawn, and how faint. */
 private val IncognitoWatermarkSize = 112.dp
 private const val IncognitoWatermarkAlpha = 0.14f
@@ -3410,8 +3454,8 @@ internal fun boardCornerShape(behavior: LayoutBehaviorSettings, squareTop: Boole
 }
 
 /**
- * The flat colour the inverse corners' ears are painted in (#1325): the
- * board's top edge, which for a gradient is its first stop (the default sweep
+ * The flat colour under the inverse corners' ears (#1325): the board's top
+ * edge, which for a gradient is its first stop (the default sweep
  * runs from the top left). Opaque, since an ear over the app is the board's
  * silhouette, not a tint of the app.
  */
@@ -3428,8 +3472,20 @@ internal fun boardTopEdgeColor(kb: KbTheme): Color {
  * Drawn behind the node and outside it, so it must sit before any clip.
  * The bottom edge reaches a pixel into the board, under the board's own
  * paint, so no hairline of app shows at the seam.
+ *
+ * Over [color], the board's background from [ground], turned over on the top
+ * edge: whatever the board shows along that edge, the ear shows on the other
+ * side of it, so a gradient, a picture or a moving background runs on into the
+ * ears instead of meeting one flat colour there (#1782). The layer is the
+ * board's own recording, so it moves as the board does.
  */
-private fun Modifier.inverseCornerEars(radiusPx: Float, left: Boolean, right: Boolean, color: Color): Modifier =
+private fun Modifier.inverseCornerEars(
+    radiusPx: Float,
+    left: Boolean,
+    right: Boolean,
+    color: Color,
+    ground: GroundMirror,
+): Modifier =
     drawWithCache {
         val r = radiusPx.coerceAtMost(size.width / 2f)
         val seam = 1f
@@ -3450,7 +3506,12 @@ private fun Modifier.inverseCornerEars(radiusPx: Float, left: Boolean, right: Bo
             path.arcTo(Rect(w - 2f * r, -2f * r, w, 0f), 90f, -90f, false)
             path.close()
         }
-        onDrawBehind { drawPath(path, color) }
+        onDrawBehind {
+            drawPath(path, color)
+            if (ground.recorded) {
+                clipPath(path) { scale(1f, -1f, pivot = Offset.Zero) { drawLayer(ground.layer) } }
+            }
+        }
     }
 
 /** Corner radius of [TelevisionCard]'s two top corners. */
