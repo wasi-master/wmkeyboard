@@ -1282,6 +1282,8 @@
     <string name="ime_clip_show_raw">Show raw</string>
     <string name="ime_clip_show_formatted">Show formatted</string>
     <string name="ime_clip_shape_markdown">Markdown</string>
+    <!-- Over the drawn formula of a clip that is one LaTeX formula, before its length: "Formula · 42 characters". -->
+    <string name="ime_clip_shape_formula">Formula</string>
     <string name="ime_clip_shape_code">Code</string>
     <plurals name="ime_clip_combine_title">
         <item quantity="one">Combine %1$d clip</item>

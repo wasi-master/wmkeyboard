@@ -965,6 +965,34 @@ object LatexMath {
 
     // ------------------------------------------------------------------ tables
 
+    /** Commands [parse] reads that are in none of the tables below. */
+    private val STRUCTURE = setOf(
+        "frac", "dfrac", "cfrac", "tfrac", "binom", "dbinom", "tbinom", "choose", "sqrt",
+        "text", "textrm", "textnormal", "mbox", "hbox", "textup", "textsf", "texttt", "textit", "emph", "textbf",
+        "operatorname", "left", "right", "middle", "big", "Big", "bigg", "Bigg", "bigl", "Bigl", "biggl", "Biggl",
+        "bigr", "Bigr", "biggr", "Biggr", "bigm", "Bigm", "overset", "stackrel", "underset", "overbrace",
+        "underbrace", "xrightarrow", "xleftarrow", "not", "pmod", "bmod", "mod", "boxed", "displaystyle",
+        "textstyle", "scriptstyle", "scriptscriptstyle", "mathop", "color", "textcolor", "colorbox", "label", "tag",
+        "ref", "eqref", "phantom", "hphantom", "vphantom", "nonumber", "notag", "begin", "end", "cr", "limits", "nolimits",
+    )
+
+    /** Whether [parse] knows the command [name], written without its backslash. */
+    internal fun knows(name: String): Boolean =
+        name in GREEK || name in SYMBOLS || name in LARGE || name in FUNCTIONS || name in SPACES ||
+            name in ACCENTS || name in STYLES || name in STRUCTURE
+
+    /** Whether the command [name] is an operator or a relation: `\times`, `\leq`, `\to`. */
+    internal fun isOperator(name: String): Boolean = SYMBOLS[name]?.second.let { it == Kind.BIN || it == Kind.REL }
+
+    /** Whether the command [name] draws something only maths has: a fraction, a root, a sum, an accent, a limit. */
+    internal fun isTelling(name: String): Boolean =
+        name in TELLING || name in LARGE || name in ACCENTS || name in LIMIT_FUNCTIONS
+
+    private val TELLING = setOf(
+        "frac", "dfrac", "cfrac", "tfrac", "binom", "dbinom", "tbinom", "sqrt", "left", "overset", "underset",
+        "stackrel", "overbrace", "underbrace", "xrightarrow", "xleftarrow", "pmod", "boxed", "begin", "mathbb", "mathcal",
+    )
+
     private val GREEK: Map<String, String> = buildMap {
         val names = listOf(
             "alpha", "beta", "gamma", "delta", "epsilon", "zeta", "eta", "theta", "iota", "kappa",

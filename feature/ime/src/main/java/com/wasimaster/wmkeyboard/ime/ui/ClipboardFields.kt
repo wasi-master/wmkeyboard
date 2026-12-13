@@ -3769,8 +3769,9 @@ private fun ClipFullTextPopup(
     val kb = LocalKbTheme.current
     val chunks = remember(item.text) { clipTextChunks(item.text) }
     val length = item.text.length
-    // Code and Markdown open formatted, with a button for the other view:
-    // Markdown's source (coloured), or code as the plain text it is.
+    // Code, Markdown and a LaTeX formula open formatted, with a button for the
+    // other view: Markdown's source (coloured), the formula's, or code as the
+    // plain text it is.
     val shape = remember(item.text, plainLinks) { if (plainLinks) null else CodeSniff.of(item.text) }
     var formatted by remember(item.id) { mutableStateOf(true) }
     val renderMarkdown = shape == CodeSniff.Markdown && length <= ClipMarkdownRenderMax
@@ -3800,7 +3801,12 @@ private fun ClipFullTextPopup(
                         val dim = kb.popupText.copy(alpha = 0.6f)
                         val count = pluralStringResource(R.plurals.ime_clip_character_count, length, length)
                         val name = shape?.let {
-                            clipShapeName(it, stringResource(R.string.ime_clip_shape_markdown), stringResource(R.string.ime_clip_shape_code))
+                            clipShapeName(
+                                it,
+                                markdown = stringResource(R.string.ime_clip_shape_markdown),
+                                code = stringResource(R.string.ime_clip_shape_code),
+                                formula = stringResource(R.string.ime_clip_shape_formula),
+                            )
                         }
                         Text(
                             if (name == null) count else "$name · $count",
@@ -3816,7 +3822,7 @@ private fun ClipFullTextPopup(
                         val switchable = when (shape) {
                             null -> false
                             CodeSniff.Markdown -> renderMarkdown
-                            is CodeSniff.Code -> true
+                            is CodeSniff.Code, is CodeSniff.Formula -> true
                         }
                         if (switchable) {
                             TextButton(
@@ -3862,13 +3868,20 @@ private fun ClipFullTextPopup(
                             }
                             return@LazyColumn
                         }
-                        // Markdown's source, coloured; or code, in either view.
+                        if (shape is CodeSniff.Formula && formatted) {
+                            this.item {
+                                MathBlock(shape.latex, kb.popupText, rememberMathScope(17.sp), Modifier.padding(vertical = 6.dp))
+                            }
+                            return@LazyColumn
+                        }
+                        // Markdown's source, coloured; a formula's; or code, in either view.
                         val language = when {
                             shape == CodeSniff.Markdown -> "markdown"
                             shape is CodeSniff.Code && formatted -> shape.language
                             else -> null
                         }
-                        val mono = shape == CodeSniff.Markdown || (shape is CodeSniff.Code && formatted)
+                        val mono = shape == CodeSniff.Markdown || shape is CodeSniff.Formula ||
+                            (shape is CodeSniff.Code && formatted)
                         if (mono) {
                             items(chunks) { chunk ->
                                 val shown = remember(chunk, language, dark) { clipCodeText(chunk, language, dark) }
@@ -4100,11 +4113,15 @@ private fun ClipBody(item: ClipItem, maxLines: Int, hold: ClipHold) {
             // anything over 40 characters before reading it, so a long clip
             // costs nothing here.
             val colour = remember(item.text) { ColourCodes.parse(item.text) }
-            // Code in monospace, coloured when its language is known, and
-            // Markdown formatted; not with Keep formatting off, which asks for
+            // Code in monospace, coloured when its language is known, Markdown
+            // formatted and a LaTeX formula drawn (#1841); not with Keep formatting off, which asks for
             // every clip as the plain text it is.
             val shape = remember(item.text, hold.plainLinks) {
                 if (hold.plainLinks || colour != null) null else CodeSniff.of(item.text)
+            }
+            if (shape is CodeSniff.Formula) {
+                ClipFormulaBody(shape.latex, maxLines, hold.lineHeight, MaterialTheme.colorScheme.onSurface)
+                return
             }
             if (shape != null) {
                 ClipFormattedBody(item, shape, maxLines, hold)
@@ -4144,6 +4161,8 @@ private fun ClipFormattedBody(item: ClipItem, shape: CodeSniff.Shape, maxLines: 
         when (shape) {
             CodeSniff.Markdown -> markdownPreview(preview, accent, ink.copy(alpha = 0.6f), ink.copy(alpha = 0.08f), codeFontFamily())
             is CodeSniff.Code -> clipCodeText(preview, shape.language, dark)
+            // Drawn by ClipFormulaBody instead.
+            is CodeSniff.Formula -> AnnotatedString(preview)
         }
     }
     val code = shape is CodeSniff.Code

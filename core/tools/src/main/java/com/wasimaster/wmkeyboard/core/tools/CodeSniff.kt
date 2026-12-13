@@ -1,8 +1,8 @@
 package com.wasimaster.wmkeyboard.core.tools
 
 /**
- * What a copied text is, when it is not prose: Markdown, or code in a
- * language [CodeHighlight] can colour, or code in no language it can name.
+ * What a copied text is, when it is not prose: Markdown, a LaTeX formula, or
+ * code in a language [CodeHighlight] can colour, or code in no language it can name.
  * The clipboard panel uses it to set a clip in a monospace face with its
  * syntax coloured, or a Markdown clip drawn formatted.
  *
@@ -17,6 +17,9 @@ object CodeSniff {
 
     /** Markdown: headings, lists, emphasis, links, fences, tables. */
     data object Markdown : Shape
+
+    /** One LaTeX formula and nothing else (#1841); [latex] is its source without the delimiters. */
+    data class Formula(val latex: String) : Shape
 
     /**
      * Code. [language] is a [CodeHighlight] language id ("json", "python",
@@ -42,6 +45,9 @@ object CodeSniff {
     fun of(text: String): Shape? {
         val trimmed = text.trim()
         if (trimmed.length < 4) return null
+        // Ahead of the code checks: a formula's lines end in braces and have an
+        // `=` in them, as code's do.
+        LatexSniff.whole(trimmed)?.let { return Formula(it) }
         if (looksLikeJson(trimmed)) return Code("json")
         markupLanguage(trimmed)?.let { return Code(it) }
 
@@ -52,6 +58,13 @@ object CodeSniff {
         val codeLines = lines.count(::looksLikeCodeLine)
         val codeShare = codeLines.toFloat() / lines.size
         if (markdownFeatures(head, lines) >= 2 && codeShare < 0.5f) return Markdown
+        // Text with formulas in it is drawn as Markdown, which draws them. The
+        // display ones are not counted as code, but the rest is: a plot's
+        // `r"$\alpha$"` stays the Python it is.
+        if (LatexSniff.holdsFormula(head)) {
+            val prose = LatexSniff.withoutDisplay(head.lines().take(SCAN_LINES)).filter { it.isNotBlank() }
+            if (prose.count(::looksLikeCodeLine) * 2 < prose.size || prose.isEmpty()) return Markdown
+        }
 
         language(lines, codeLines)?.let { return Code(it) }
         // Code of no language the scores name: enough lines that only code
