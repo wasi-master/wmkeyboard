@@ -652,8 +652,7 @@ import com.wasimaster.wmkeyboard.ime.StripOfferAction
 import com.wasimaster.wmkeyboard.ime.ZawgyiOffer
 import com.wasimaster.wmkeyboard.ime.WordMenuAction
 import com.wasimaster.wmkeyboard.ime.WordMenuFacts
-import com.wasimaster.wmkeyboard.core.settings.WikiPlace
-import com.wasimaster.wmkeyboard.ime.WikiTarget
+import com.wasimaster.wmkeyboard.ime.WikiActions
 import com.wasimaster.wmkeyboard.core.settings.WordMenuItem
 import com.wasimaster.wmkeyboard.ime.PluginPanelUi
 import com.wasimaster.wmkeyboard.ime.ModifierState
@@ -1759,11 +1758,7 @@ fun KeyboardScreen(
     onImageResultLink: (ImageResult) -> Unit = {},
     translateCallbacks: TranslateCallbacks = TranslateCallbacks(),
     grammarCallbacks: GrammarCallbacks = GrammarCallbacks(),
-    onWikiOpen: (WikiTarget) -> Unit = {},
-    onWikiSearchIn: (WikiPlace) -> Unit = {},
-    onWikiBack: () -> Unit = {},
-    onWikiLoadLinks: () -> Unit = {},
-    onWikiLoadFull: () -> Unit = {},
+    wikiActions: WikiActions = WikiActions(),
     onSymbolInsert: (String) -> Unit = {},
     /** The symbol row's set picker and its held-entry menu (#323), bundled. */
     symbolRow: SymbolRowCallbacks = SymbolRowCallbacks(),
@@ -1981,11 +1976,7 @@ fun KeyboardScreen(
                 onImageResultLink = onImageResultLink,
                 translateCallbacks = translateCallbacks,
                 grammarCallbacks = grammarCallbacks,
-                onWikiOpen = onWikiOpen,
-                onWikiSearchIn = onWikiSearchIn,
-                onWikiBack = onWikiBack,
-                onWikiLoadLinks = onWikiLoadLinks,
-                onWikiLoadFull = onWikiLoadFull,
+                wikiActions = wikiActions,
                 onSymbolInsert = onSymbolInsert,
                 symbolRow = symbolRow,
                 onFancyStyleSelect = onFancyStyleSelect,
@@ -17706,11 +17697,7 @@ private fun KeyboardBody(
     onImageResultLink: (ImageResult) -> Unit,
     translateCallbacks: TranslateCallbacks,
     grammarCallbacks: GrammarCallbacks,
-    onWikiOpen: (WikiTarget) -> Unit,
-    onWikiSearchIn: (WikiPlace) -> Unit,
-    onWikiBack: () -> Unit,
-    onWikiLoadLinks: () -> Unit,
-    onWikiLoadFull: () -> Unit,
+    wikiActions: WikiActions,
     onSymbolInsert: (String) -> Unit,
     symbolRow: SymbolRowCallbacks,
     onFancyStyleSelect: (String) -> Unit,
@@ -18810,11 +18797,7 @@ private fun KeyboardBody(
                     onClose = { onPanelChange(PanelMode.WIKIPEDIA) },
                     onQueryTap = onMediaQueryTap,
                     onRetry = onMediaRetry,
-                    onOpen = onWikiOpen,
-                    onSearchIn = onWikiSearchIn,
-                    onBack = onWikiBack,
-                    onLoadLinks = onWikiLoadLinks,
-                    onLoadFull = onWikiLoadFull,
+                    actions = wikiActions,
                     onInsert = onToolInsert,
                 )
                 PanelMode.SYMBOLS -> {

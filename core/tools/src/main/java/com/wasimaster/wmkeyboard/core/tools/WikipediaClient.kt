@@ -6,6 +6,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import java.util.Locale
 
 /**
  * Wikipedia client for the encyclopedia tool: search, page summaries, a
@@ -143,6 +144,33 @@ object WikipediaClient {
     fun plainMath(text: String): String =
         if (!hasMath(text)) text else INLINE_MATH.replace(text) { LatexMath.plain(it.groupValues[1]) }
 
+    /** [text] for a voice to read: formulas written out, and a heading's `==` marks gone, its line ended as a sentence. */
+    fun spoken(text: String): String =
+        plainMath(text).lineSequence().joinToString("\n") { line ->
+            val mark = line.trim()
+            if (!mark.startsWith("==") || !mark.endsWith("==")) return@joinToString line
+            mark.trim('=').trim().let { if (it.isEmpty() || it.last() in ".?!:") it else "$it." }
+        }.trim()
+
+    /**
+     * The language a voice reads an article in: [code] is a wiki's subdomain,
+     * or what an offline file says it is in (`spa`, or several as `eng,spa`).
+     */
+    fun speechLocale(code: String): Locale {
+        val first = code.substringBefore(',').trim().lowercase(Locale.ROOT)
+        val tag = when {
+            first == "simple" -> "en"
+            // The Norwegian wiki is in Bokmål, the name voices go by.
+            first == "no" -> "nb"
+            first.length == ISO3 -> Locale.getISOLanguages().firstOrNull { two ->
+                runCatching { Locale(two).isO3Language }.getOrNull() == first
+            } ?: first
+            else -> first
+        }
+        return Locale.forLanguageTag(tag).takeIf { it.language.isNotEmpty() } ?: Locale.getDefault()
+    }
+
+    private const val ISO3 = 3
     private val INLINE_MATH = Regex("\\\\\\((.*?)\\\\\\)")
     private const val DISPLAY_STYLE = "{\\displaystyle"
     private const val MATH_MARK = '\u0001'

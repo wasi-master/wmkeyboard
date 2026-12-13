@@ -32,4 +32,21 @@ class WikipediaMathTest {
         assertEquals(plain, WikipediaClient.foldMath(plain))
         assertEquals(plain, WikipediaClient.plainMath(plain))
     }
+
+    @Test
+    fun `a heading is read as a sentence and a formula as its symbols`() {
+        assertEquals(
+            "Cats purr.\nHistory.\nWhy?\nx² grows.",
+            WikipediaClient.spoken("Cats purr.\n== History ==\n=== Why? ===\n\\(x^2\\) grows."),
+        )
+    }
+
+    @Test
+    fun `an article is read in the language of its wiki or file`() {
+        assertEquals("es", WikipediaClient.speechLocale("es").language)
+        assertEquals("es", WikipediaClient.speechLocale("spa").language)
+        assertEquals("en", WikipediaClient.speechLocale("eng,spa").language)
+        assertEquals("en", WikipediaClient.speechLocale("simple").language)
+        assertEquals(java.util.Locale.getDefault(), WikipediaClient.speechLocale(""))
+    }
 }

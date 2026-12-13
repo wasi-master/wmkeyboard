@@ -8449,11 +8449,7 @@ open class WMKeyboardService : InputMethodService() {
                 onImageResultLink = ::onImageResultLink,
                 translateCallbacks = translateCallbacks,
                 grammarCallbacks = grammarCallbacks,
-                onWikiOpen = ::onWikiOpen,
-                onWikiSearchIn = ::onWikiSearchIn,
-                onWikiBack = ::onWikiBack,
-                onWikiLoadLinks = ::onWikiLoadLinks,
-                onWikiLoadFull = ::onWikiLoadFull,
+                wikiActions = wikiActions,
                 onSymbolInsert = ::onSymbolInsert,
                 symbolRow = symbolRowCallbacks,
                 onFancyStyleSelect = ::onFancyStyleSelect,
@@ -10197,11 +10193,7 @@ open class WMKeyboardService : InputMethodService() {
                 // there is none, so its page opens instead.
                 onImageResult = { result -> boxField(open = result.contextUrl.ifEmpty { result.imageUrl }) { onImageResultSelect(result) } },
                 onOpenToolSettings = ::openToolSettings,
-                onWikiOpen = ::onWikiOpen,
-                onWikiSearchIn = ::onWikiSearchIn,
-                onWikiBack = ::onWikiBack,
-                onWikiLoadLinks = ::onWikiLoadLinks,
-                onWikiLoadFull = ::onWikiLoadFull,
+                wikiActions = wikiActions,
                 search = com.wasimaster.wmkeyboard.ime.ui.SearchActions(
                     onTab = ::onSearchTab,
                     onCategory = ::onSearchCategory,
@@ -13752,6 +13744,9 @@ open class WMKeyboardService : InputMethodService() {
         KeyboardPassthrough.setKeyboardShown(false)
         stopReadAloud()
         stopReadBack()
+        stopWikiReading()
+        // A word of a card or a translation has no button to end it with.
+        vocabSpeaker?.stop()
         vocabProgress.save()
         // Nothing is showing a vocabulary card once the window is gone; the
         // nudges only need the triggers, which stay. The next card reads the
@@ -50594,6 +50589,18 @@ open class WMKeyboardService : InputMethodService() {
 
     private var wikiJob: Job? = null
 
+    private val wikiActions by lazy {
+        WikiActions(
+            onOpen = ::onWikiOpen,
+            onSearchIn = ::onWikiSearchIn,
+            onBack = ::onWikiBack,
+            onLoadLinks = ::onWikiLoadLinks,
+            onLoadFull = ::onWikiLoadFull,
+            onReadAloud = ::onWikiReadAloud,
+            onStopReading = ::stopWikiReading,
+        )
+    }
+
     /** The results an open article came from, for the back arrow. */
     private var wikiLastResults: WikiUi.SearchResults? = null
 
@@ -50700,6 +50707,7 @@ open class WMKeyboardService : InputMethodService() {
             fullText = article.text,
             pictures = article.pictures,
             pictureFile = opened.ref.file,
+            language = opened.language,
         )
     }
 
@@ -50714,7 +50722,10 @@ open class WMKeyboardService : InputMethodService() {
             val result = withContext(Dispatchers.IO) {
                 runCatching {
                     target.saved?.let { savedWikiArticle(it, settings.toolLimits.wikiLinkLimit) }
-                        ?: WikiUi.Article(WikipediaClient.summary(target.title, settings.webSearch.wikiLanguage))
+                        ?: WikiUi.Article(
+                            WikipediaClient.summary(target.title, settings.webSearch.wikiLanguage),
+                            language = settings.webSearch.wikiLanguage,
+                        )
                 }
             }
             _uiState.update {
@@ -50786,6 +50797,46 @@ open class WMKeyboardService : InputMethodService() {
                     ),
                 )
             }
+        }
+    }
+
+    /** An article is being read aloud: the shared [vocabSpeaker] is busy with it. */
+    private var wikiReading = false
+
+    /**
+     * The article's speaker button (#1793): [text] read aloud as Read back
+     * reads a field, by the same voices, in the article's language. Pressed
+     * while it reads, it stops.
+     */
+    private fun onWikiReadAloud(text: String) {
+        vibrate()
+        if (wikiReading) {
+            stopWikiReading()
+            return
+        }
+        val article = _uiState.value.wiki as? WikiUi.Article ?: return
+        val spoken = WikipediaClient.spoken(text)
+        if (spoken.isBlank()) return
+        val speaker = vocabSpeaker ?: VocabSpeaker(this).also { vocabSpeaker = it }
+        speakerTaken()
+        setWikiReading(true)
+        val vocab = _uiState.value.settings.vocabulary
+        speaker.speak(spoken, null, vocab.ttsRate, vocab.ttsPitch, WikipediaClient.speechLocale(article.language)) {
+            // The engine calls back on its own thread.
+            serviceScope.launch { setWikiReading(false) }
+        }
+    }
+
+    private fun stopWikiReading() {
+        if (!wikiReading) return
+        vocabSpeaker?.stop()
+        setWikiReading(false)
+    }
+
+    private fun setWikiReading(on: Boolean) {
+        wikiReading = on
+        _uiState.update { state ->
+            (state.wiki as? WikiUi.Article)?.takeIf { it.reading != on }?.let { state.copy(wiki = it.copy(reading = on)) } ?: state
         }
     }
 
@@ -56344,8 +56395,7 @@ open class WMKeyboardService : InputMethodService() {
                 dataSaverStatus.decide(MeteredFeature.VOCAB_AUDIO) == MeteredDecision.ALLOWED
         }
         val speaker = vocabSpeaker ?: VocabSpeaker(this).also { vocabSpeaker = it }
-        // The speaker is shared: this word ends Read back's reading.
-        if (_uiState.value.readingBack) _uiState.update { it.copy(readingBack = false) }
+        speakerTaken()
         // In its pack's language: a Spanish deck is not read by an English voice (#1594).
         val locale = VocabLanguages.speechLocale(vocabIndex?.packOf(word.word)?.langId, settings.accent.locale) { id ->
             LanguageRegistry.all.firstOrNull { it.id == id }?.localeTag
@@ -59375,8 +59425,7 @@ open class WMKeyboardService : InputMethodService() {
         val state = _uiState.value
         val text = state.translate.translated.takeIf { it.isNotBlank() } ?: return
         val speaker = vocabSpeaker ?: VocabSpeaker(this).also { vocabSpeaker = it }
-        // The speaker is shared: this ends Read back's reading.
-        if (state.readingBack) _uiState.update { it.copy(readingBack = false) }
+        speakerTaken()
         val vocab = state.settings.vocabulary
         speaker.speak(text, null, vocab.ttsRate, vocab.ttsPitch, Locale.forLanguageTag(state.settings.translateTargetLang))
     }
@@ -65560,18 +65609,38 @@ open class WMKeyboardService : InputMethodService() {
             else -> Locale.getDefault()
         }
         val vocab = _uiState.value.settings.vocabulary
-        // The speaker is shared: this reading ends Read back's.
-        if (_uiState.value.readingBack) _uiState.update { it.copy(readingBack = false) }
+        speakerTaken()
+        selectionReading = true
         setSpeaking(true)
         speaker.speak(offer.text, null, vocab.ttsRate, vocab.ttsPitch, locale) {
             // The engine calls back on its own thread.
-            serviceScope.launch { setSpeaking(false) }
+            serviceScope.launch {
+                selectionReading = false
+                setSpeaking(false)
+            }
         }
     }
 
+    /** The selection is being read aloud: the shared [vocabSpeaker] is busy with it. */
+    private var selectionReading = false
+
+    /**
+     * Ends a reading of the selection, and only that: this runs on every
+     * caret move, and the speaker may be reading the field or an article.
+     */
     private fun stopReadAloud() {
+        if (!selectionReading) return
+        selectionReading = false
         vocabSpeaker?.stop()
         if (_uiState.value.selectionMacros?.speaking == true) setSpeaking(false)
+    }
+
+    /** The one speaker is about to read something else: whatever it was reading is over, and its button says so. */
+    private fun speakerTaken() {
+        selectionReading = false
+        if (_uiState.value.selectionMacros?.speaking == true) setSpeaking(false)
+        if (_uiState.value.readingBack) _uiState.update { it.copy(readingBack = false) }
+        if (wikiReading) setWikiReading(false)
     }
 
     /**
@@ -65590,7 +65659,7 @@ open class WMKeyboardService : InputMethodService() {
         val text = (selectedFieldText() ?: readBackFieldText())?.take(READ_BACK_MAX_CHARS)
         if (text.isNullOrBlank()) return
         val speaker = vocabSpeaker ?: VocabSpeaker(this).also { vocabSpeaker = it }
-        if (state.selectionMacros?.speaking == true) setSpeaking(false)
+        speakerTaken()
         val vocab = state.settings.vocabulary
         _uiState.update { it.copy(readingBack = true) }
         speaker.speak(text, null, vocab.ttsRate, vocab.ttsPitch, Locale.forLanguageTag(state.language.localeTag)) {

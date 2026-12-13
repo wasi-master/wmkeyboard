@@ -7,6 +7,9 @@ import android.graphics.BitmapFactory
 import android.net.Uri
 import android.util.LruCache
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.graphics.asImageBitmap
@@ -36,8 +39,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -45,13 +51,20 @@ import androidx.compose.runtime.setValue
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.OpenInNew
+import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.VolumeUp
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.CloseFullscreen
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.OpenInFull
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Stop
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -66,7 +79,7 @@ import com.wasimaster.wmkeyboard.core.netlog.OfflineBuild
 import com.wasimaster.wmkeyboard.core.settings.WikiPlace
 import com.wasimaster.wmkeyboard.core.tools.WikipediaClient
 import com.wasimaster.wmkeyboard.core.tools.zim.ZimLibrary
-import com.wasimaster.wmkeyboard.ime.WikiTarget
+import com.wasimaster.wmkeyboard.ime.WikiActions
 import com.wasimaster.wmkeyboard.ime.WikiUi
 import com.wasimaster.wmkeyboard.ime.aichat.AskAiContext
 import com.wasimaster.wmkeyboard.ime.ui.kit.PanelHeaderRow
@@ -90,11 +103,7 @@ internal fun WikipediaPanelHost(
     onClose: () -> Unit,
     onQueryTap: () -> Unit,
     onRetry: () -> Unit,
-    onSearchIn: (WikiPlace) -> Unit,
-    onOpen: (WikiTarget) -> Unit,
-    onBack: () -> Unit,
-    onLoadLinks: () -> Unit,
-    onLoadFull: () -> Unit,
+    actions: WikiActions,
     onInsert: (String) -> Unit,
 ) {
     // An open article can grow the panel up the screen to read in (#348).
@@ -123,11 +132,7 @@ internal fun WikipediaPanelHost(
             expanded = expanded,
             onExpand = { expanded = !expanded },
             onRetry = onRetry,
-            onSearchIn = onSearchIn,
-            onOpen = onOpen,
-            onBack = onBack,
-            onLoadLinks = onLoadLinks,
-            onLoadFull = onLoadFull,
+            actions = actions,
             onInsert = onInsert,
         )
     }
@@ -144,11 +149,7 @@ internal fun WikipediaBoxPanel(
     state: KeyboardUiState,
     onQueryTap: () -> Unit,
     onRetry: () -> Unit,
-    onSearchIn: (WikiPlace) -> Unit,
-    onOpen: (WikiTarget) -> Unit,
-    onBack: () -> Unit,
-    onLoadLinks: () -> Unit,
-    onLoadFull: () -> Unit,
+    actions: WikiActions,
     onInsert: (String) -> Unit,
 ) {
     Column(modifier = Modifier.fillMaxSize()) {
@@ -166,11 +167,7 @@ internal fun WikipediaBoxPanel(
                 expanded = false,
                 onExpand = null,
                 onRetry = onRetry,
-                onSearchIn = onSearchIn,
-                onOpen = onOpen,
-                onBack = onBack,
-                onLoadLinks = onLoadLinks,
-                onLoadFull = onLoadFull,
+                actions = actions,
                 onInsert = onInsert,
             )
         }
@@ -190,11 +187,7 @@ private fun WikipediaPanel(
     /** Grows or shrinks it; null where there is no growing (the floating box, #1265). */
     onExpand: (() -> Unit)?,
     onRetry: () -> Unit,
-    onSearchIn: (WikiPlace) -> Unit,
-    onOpen: (WikiTarget) -> Unit,
-    onBack: () -> Unit,
-    onLoadLinks: () -> Unit,
-    onLoadFull: () -> Unit,
+    actions: WikiActions,
     onInsert: (String) -> Unit,
 ) {
     val kb = LocalKbTheme.current
@@ -220,7 +213,7 @@ private fun WikipediaPanel(
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     ToolPanelChip(stringResource(CommonR.string.common_retry)) { onRetry() }
-                    wiki.other?.let { WikiPlaceChip(it, onSearchIn) }
+                    wiki.other?.let { WikiPlaceChip(it, actions.onSearchIn) }
                 }
             }
             is WikiUi.SearchResults -> {
@@ -236,7 +229,7 @@ private fun WikipediaPanel(
                             wiki.query,
                         ),
                         lookupWord = wiki.query,
-                    ) { wiki.other?.let { WikiPlaceChip(it, onSearchIn) } }
+                    ) { wiki.other?.let { WikiPlaceChip(it, actions.onSearchIn) } }
                 } else {
                     // Published from inside this branch, so the panel-local tab
                     // state never has to be hoisted to say what is on screen.
@@ -245,7 +238,7 @@ private fun WikipediaPanel(
                         count = wiki.results.size,
                         columns = 1,
                         onActivate = { index ->
-                            wiki.results.getOrNull(index)?.let(onOpen)
+                            wiki.results.getOrNull(index)?.let(actions.onOpen)
                         },
                     )
                     val focused = state.focusedIndex()
@@ -262,7 +255,7 @@ private fun WikipediaPanel(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clip(RoundedCornerShape(8.dp))
-                                    .clickable { onOpen(result) }
+                                    .clickable { actions.onOpen(result) }
                                     .focusRing(index == focused, RoundedCornerShape(8.dp))
                                     .padding(horizontal = 6.dp, vertical = 6.dp),
                             ) {
@@ -289,7 +282,7 @@ private fun WikipediaPanel(
                         wiki.other?.let { other ->
                             item {
                                 Row(Modifier.padding(horizontal = 6.dp, vertical = 8.dp)) {
-                                    WikiPlaceChip(other, onSearchIn)
+                                    WikiPlaceChip(other, actions.onSearchIn)
                                 }
                             }
                         }
@@ -302,10 +295,7 @@ private fun WikipediaPanel(
                 onExpand = onExpand,
                 wiki = wiki,
                 markdownLinks = state.settings.webSearch.wikiLinksMarkdown,
-                onBack = onBack,
-                onOpen = onOpen,
-                onLoadLinks = onLoadLinks,
-                onLoadFull = onLoadFull,
+                actions = actions,
                 onInsert = onInsert,
             )
         }
@@ -322,10 +312,7 @@ private fun WikiArticle(
     /** Grows or shrinks it; null where there is no growing (the floating box, #1265). */
     onExpand: (() -> Unit)?,
     markdownLinks: Boolean,
-    onBack: () -> Unit,
-    onOpen: (WikiTarget) -> Unit,
-    onLoadLinks: () -> Unit,
-    onLoadFull: () -> Unit,
+    actions: WikiActions,
     onInsert: (String) -> Unit,
 ) {
     val kb = LocalKbTheme.current
@@ -370,12 +357,24 @@ private fun WikiArticle(
     val select: (WikiTab) -> Unit = { wikiTab ->
         tab = wikiTab
         when (wikiTab) {
-            WikiTab.LINKS -> if (wiki.links == null) onLoadLinks()
-            WikiTab.FULL -> if (wiki.fullText == null) onLoadFull()
+            WikiTab.LINKS -> if (wiki.links == null) actions.onLoadLinks()
+            WikiTab.FULL -> if (wiki.fullText == null) actions.onLoadFull()
             WikiTab.SUMMARY -> {}
         }
     }
     val tabs = WikiTab.entries
+    // The picture opened to the panel's size (#1793), in the article's place.
+    // The lists' states are held out here so the way back is to the same line.
+    var openPicture by remember(wiki.summary.title) { mutableStateOf<ZimArticle.Picture?>(null) }
+    val summaryList = key(wiki.summary.title) { rememberLazyListState() }
+    val fullList = key(wiki.summary.title) { rememberLazyListState() }
+    DisposableEffect(wiki.summary.title) { onDispose { actions.onStopReading() } }
+
+    val viewing = openPicture
+    if (viewing != null && wiki.pictureFile != null) {
+        ZimPictureViewer(wiki.pictureFile, viewing) { openPicture = null }
+        return
+    }
 
     Column(Modifier.fillMaxSize().swipeTabs(tab.ordinal, tabs.size) { select(tabs[it]) }) {
         Row(
@@ -386,7 +385,7 @@ private fun WikiArticle(
         ) {
             if (wiki.canGoBack) {
                 IconHint(stringResource(R.string.ime_wiki_back_desc)) {
-                    IconButton(onClick = onBack, modifier = Modifier.size(30.dp)) {
+                    IconButton(onClick = actions.onBack, modifier = Modifier.size(30.dp)) {
                         Icon(
                             Icons.AutoMirrored.Outlined.ArrowBack,
                             contentDescription = stringResource(R.string.ime_wiki_back_desc),
@@ -405,6 +404,22 @@ private fun WikiArticle(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
             )
+            // The article read aloud (#1793): the tab in view, which is the
+            // whole article once that has been opened.
+            val aloud = if (tab == WikiTab.FULL) wiki.fullText.orEmpty() else wiki.summary.extract
+            if (aloud.isNotBlank() || wiki.reading) {
+                val label = stringResource(if (wiki.reading) R.string.ime_wiki_stop_reading_desc else R.string.ime_wiki_read_aloud_desc)
+                IconHint(label) {
+                    IconButton(onClick = { actions.onReadAloud(aloud) }, modifier = Modifier.size(30.dp)) {
+                        Icon(
+                            if (wiki.reading) Icons.Outlined.Stop else Icons.AutoMirrored.Outlined.VolumeUp,
+                            contentDescription = label,
+                            tint = if (wiki.reading) kb.accent else kb.toolbarIcon,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                }
+            }
             // Read it bigger, here or in the browser (#348).
             if (onExpand != null) {
                 IconHint(
@@ -475,6 +490,7 @@ private fun WikiArticle(
         }
         when (tab) {
             WikiTab.SUMMARY -> LazyColumn(
+                state = summaryList,
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 4.dp),
             ) {
@@ -497,7 +513,7 @@ private fun WikiArticle(
                 // usually the one at the top of its box.
                 val lead = wiki.pictures.firstOrNull()
                 if (lead != null && wiki.pictureFile != null) {
-                    item { ZimPictureView(wiki.pictureFile, lead) }
+                    item { ZimPictureView(wiki.pictureFile, lead) { openPicture = lead } }
                 }
                 if (wiki.summary.description.isNotBlank()) {
                     item {
@@ -542,7 +558,7 @@ private fun WikiArticle(
                         panel = PanelMode.WIKIPEDIA,
                         count = wiki.links.size,
                         columns = 1,
-                        onActivate = { index -> wiki.links.getOrNull(index)?.let(onOpen) },
+                        onActivate = { index -> wiki.links.getOrNull(index)?.let(actions.onOpen) },
                     )
                     val focused = focusedLink
                     val listState = rememberLazyListState()
@@ -558,7 +574,7 @@ private fun WikiArticle(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(8.dp))
-                                .clickable { onOpen(link) }
+                                .clickable { actions.onOpen(link) }
                                 .focusRing(index == focused, RoundedCornerShape(8.dp))
                                 .padding(horizontal = 6.dp, vertical = 5.dp),
                             verticalAlignment = Alignment.CenterVertically,
@@ -591,6 +607,7 @@ private fun WikiArticle(
                 wiki.fullText.isNullOrBlank() ->
                     WikiMessage(stringResource(R.string.ime_wiki_full_error))
                 else -> LazyColumn(
+                    state = fullList,
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(horizontal = 14.dp, vertical = 4.dp),
                 ) {
@@ -604,7 +621,7 @@ private fun WikiArticle(
                     val pictures = if (pictureFile == null) emptyMap() else wiki.pictures.groupBy { it.at }
                     items(paragraphs.size) { index ->
                         val paragraph = paragraphs[index]
-                        if (pictureFile != null) pictures[index]?.forEach { ZimPictureView(pictureFile, it) }
+                        if (pictureFile != null) pictures[index]?.forEach { p -> ZimPictureView(pictureFile, p) { openPicture = p } }
                         // A paragraph with a formula in it is typeset, the
                         // way a chat answer's maths is (#937); what it
                         // inserts has the formula written out in Unicode.
@@ -637,7 +654,7 @@ private fun WikiArticle(
                     }
                     val after = pictures.filterKeys { it >= paragraphs.size }.values.flatten()
                     if (pictureFile != null && after.isNotEmpty()) {
-                        item { after.forEach { ZimPictureView(pictureFile, it) } }
+                        item { after.forEach { p -> ZimPictureView(pictureFile, p) { openPicture = p } } }
                     }
                 }
             }
@@ -646,12 +663,103 @@ private fun WikiArticle(
 }
 
 /**
- * One of an offline file's pictures (#1775), with its caption under it. Read
- * from the file off the main thread the first time it comes into view; until
- * then, and for one that cannot be read, nothing takes its place.
+ * A picture in the whole of the panel (#1793): two fingers or a double tap zoom
+ * it, a drag moves it about, the arrow at the top left goes back.
  */
 @Composable
-private fun ZimPictureView(file: String, picture: ZimArticle.Picture) {
+private fun ZimPictureViewer(file: String, picture: ZimArticle.Picture, onBack: () -> Unit) {
+    val kb = LocalKbTheme.current
+    val context = LocalContext.current
+    val key = file + "\u0000" + picture.path
+    // What the article shows first, then the picture at the size it has in the file.
+    val bitmap by produceState(ZimPictures.cached(key), key) {
+        withContext(Dispatchers.IO) { ZimPictures.full(context, file, picture.path) }?.let { value = it }
+    }
+    var scale by remember(key) { mutableFloatStateOf(1f) }
+    var offset by remember(key) { mutableStateOf(Offset.Zero) }
+    Column(Modifier.fillMaxSize()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            val back = stringResource(R.string.ime_wiki_picture_back_desc)
+            IconHint(back) {
+                IconButton(onClick = onBack, modifier = Modifier.size(36.dp)) {
+                    Icon(
+                        Icons.AutoMirrored.Outlined.ArrowBack,
+                        contentDescription = back,
+                        tint = kb.toolbarIcon,
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
+            }
+            Text(
+                picture.caption,
+                color = kb.secondaryText,
+                fontSize = 12.sp,
+                lineHeight = 15.sp,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f).padding(start = 4.dp),
+            )
+        }
+        val shown = bitmap
+        val image = remember(shown) { shown?.asImageBitmap() }
+        BoxWithConstraints(
+            Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .clipToBounds(),
+        ) {
+            if (image == null) return@BoxWithConstraints
+            val area = Size(constraints.maxWidth.toFloat(), constraints.maxHeight.toFloat())
+            val fit = minOf(area.width / image.width, area.height / image.height)
+            // Around [at], held so no more of the panel goes empty than the picture leaves at that size.
+            fun zoomTo(next: Float, at: Offset, pan: Offset) {
+                val to = next.coerceIn(1f, MAX_PICTURE_ZOOM)
+                val from = at - Offset(area.width / 2, area.height / 2)
+                val moved = from - (from - offset) * (to / scale) + pan
+                val slackX = ((image.width * fit * to - area.width) / 2).coerceAtLeast(0f)
+                val slackY = ((image.height * fit * to - area.height) / 2).coerceAtLeast(0f)
+                scale = to
+                offset = Offset(moved.x.coerceIn(-slackX, slackX), moved.y.coerceIn(-slackY, slackY))
+            }
+            Image(
+                image,
+                contentDescription = picture.caption.ifEmpty { null },
+                contentScale = ContentScale.Fit,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .pointerInput(key, area, fit) {
+                        detectTapGestures(onDoubleTap = { zoomTo(if (scale > 1f) 1f else DOUBLE_TAP_ZOOM, it, Offset.Zero) })
+                    }
+                    .pointerInput(key, area, fit) {
+                        detectTransformGestures { centroid, pan, zoom, _ -> zoomTo(scale * zoom, centroid, pan) }
+                    }
+                    .graphicsLayer {
+                        scaleX = scale
+                        scaleY = scale
+                        translationX = offset.x
+                        translationY = offset.y
+                    },
+            )
+        }
+    }
+}
+
+private const val MAX_PICTURE_ZOOM = 8f
+private const val DOUBLE_TAP_ZOOM = 2.5f
+
+/**
+ * One of an offline file's pictures (#1775), with its caption under it. Read
+ * from the file off the main thread the first time it comes into view; until
+ * then, and for one that cannot be read, nothing takes its place. A tap opens it
+ * to the panel's size ([ZimPictureViewer]).
+ */
+@Composable
+private fun ZimPictureView(file: String, picture: ZimArticle.Picture, onOpen: () -> Unit) {
     val kb = LocalKbTheme.current
     val context = LocalContext.current
     val key = file + "\u0000" + picture.path
@@ -673,7 +781,8 @@ private fun ZimPictureView(file: String, picture: ZimArticle.Picture) {
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(max = 180.dp)
-                .clip(RoundedCornerShape(6.dp)),
+                .clip(RoundedCornerShape(6.dp))
+                .clickable(onClickLabel = stringResource(R.string.ime_wiki_picture_open_desc), onClick = onOpen),
         )
         if (picture.caption.isNotEmpty()) {
             Text(
@@ -698,6 +807,8 @@ private fun ZimPictureView(file: String, picture: ZimArticle.Picture) {
  */
 private object ZimPictures {
     private const val MAX_SIDE = 720
+    /** For the one picture opened to the panel's size: enough to zoom into, and not a whole poster. */
+    private const val MAX_FULL_SIDE = 2560
     private const val MAX_BYTES = 12 * 1024 * 1024
 
     private val cache = object : LruCache<String, Bitmap>(MAX_BYTES) {
@@ -707,15 +818,21 @@ private object ZimPictures {
     fun cached(key: String): Bitmap? = cache.get(key)
 
     /** The picture, or null when it cannot be read or drawn. */
-    fun load(context: Context, file: String, path: String, key: String): Bitmap? = runCatching {
+    fun load(context: Context, file: String, path: String, key: String): Bitmap? =
+        decode(context, file, path, MAX_SIDE)?.also { cache.put(key, it) }
+
+    /** The picture as large as the file has it, up to [MAX_FULL_SIDE]. Not kept: it goes with the viewer. */
+    fun full(context: Context, file: String, path: String): Bitmap? = decode(context, file, path, MAX_FULL_SIDE)
+
+    private fun decode(context: Context, file: String, path: String, maxSide: Int): Bitmap? = runCatching {
         val bytes = ZimLibrary.picture(context, file, path)
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return@runCatching null
         var sample = 1
-        while (maxOf(bounds.outWidth, bounds.outHeight) / sample > MAX_SIDE) sample *= 2
+        while (maxOf(bounds.outWidth, bounds.outHeight) / sample > maxSide) sample *= 2
         BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sample })
-    }.getOrNull()?.also { cache.put(key, it) }
+    }.getOrNull()
 }
 
 /** What the panel says before a search: where one will look (#1589). */

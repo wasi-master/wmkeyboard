@@ -35,6 +35,10 @@
     <!-- #348: the article panel grown up the screen, and back. -->
     <string name="ime_wiki_expand_desc">Make the article taller</string>
     <string name="ime_wiki_shrink_desc">Make the article the keyboard\'s height again</string>
+    <string name="ime_wiki_read_aloud_desc">Read the article aloud</string>
+    <string name="ime_wiki_stop_reading_desc">Stop reading</string>
+    <string name="ime_wiki_picture_open_desc">See the picture bigger</string>
+    <string name="ime_wiki_picture_back_desc">Back to the article</string>
     <string name="ime_wiki_open_browser_desc">Open the article in the browser</string>
     <!-- A selected passage inserted as a quote. %1$s is the passage, %2$s the article title, %3$s its address. The markdown form is used when Wikipedia links are inserted as markdown. -->
     <string name="ime_wiki_quote_markdown">\"%1$s\" (from [Wikipedia: %2$s](%3$s))</string>

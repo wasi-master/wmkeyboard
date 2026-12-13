@@ -2007,8 +2007,28 @@ sealed interface WikiUi {
          */
         val pictures: List<com.wasimaster.wmkeyboard.core.tools.zim.ZimArticle.Picture> = emptyList(),
         val pictureFile: String? = null,
+        /** The wiki's subdomain or the file's language code, for the voice that reads it (#1793). */
+        val language: String = "",
+        /** The article is being read aloud. */
+        val reading: Boolean = false,
     ) : WikiUi
 }
+
+/**
+ * What the Wikipedia panel asks of the service. One object, so the panel host
+ * passes a single parameter down for all of it.
+ */
+class WikiActions(
+    val onOpen: (WikiTarget) -> Unit = {},
+    val onSearchIn: (com.wasimaster.wmkeyboard.core.settings.WikiPlace) -> Unit = {},
+    val onBack: () -> Unit = {},
+    val onLoadLinks: () -> Unit = {},
+    val onLoadFull: () -> Unit = {},
+    /** Reads a text of the open article aloud, or stops when one is being read. */
+    val onReadAloud: (String) -> Unit = {},
+    /** The article left the screen: a reading of it ends. */
+    val onStopReading: () -> Unit = {},
+)
 
 /** Currency converter state; rates are cross-computed from one USD table. */
 sealed interface CurrencyUi {

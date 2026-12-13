@@ -76,7 +76,13 @@ object ZimLibrary {
     data class Found(val article: ZimArticleRef, val title: String, val matched: String?, val source: String)
 
     /** An article and the file it is from. */
-    class Opened(val ref: ZimArticleRef, val article: ZimArticle, val source: String)
+    class Opened(
+        val ref: ZimArticleRef,
+        val article: ZimArticle,
+        val source: String,
+        /** What the file says it is in, an ISO 639-3 code; blank when it does not say. */
+        val language: String,
+    )
 
     /** The file is gone, or the app may no longer read it. */
     class UnavailableException(cause: Throwable? = null) : IOException("The file cannot be opened", cause)
@@ -285,7 +291,7 @@ object ZimLibrary {
         val file = files(context).firstOrNull { it.id == ref.file } ?: throw UnavailableException()
         return reading(context, Uri.parse(file.uri)) { zim, _ ->
             val page = zim.page(ref.path)
-            Opened(ZimArticleRef(file.id, page.path), ZimArticle.read(page, zim.linksNameNamespace, maxLinks), file.source)
+            Opened(ZimArticleRef(file.id, page.path), ZimArticle.read(page, zim.linksNameNamespace, maxLinks), file.source, file.language)
         }
     }
 

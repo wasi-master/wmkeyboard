@@ -50,8 +50,8 @@ class VocabSpeaker(context: Context) {
     private var pending: (() -> Unit)? = null
     private val offline = lazy { SpeechOut(appContext) }
 
-    /** Counts offline readings, so a stopped one ending late cannot finish the next. */
-    @Volatile private var offlineRun = 0
+    /** Counts readings, so a stopped one ending late cannot finish the next. */
+    @Volatile private var run = 0
 
     /**
      * Told when the current utterance or recording ends, or fails. Called on
@@ -102,8 +102,8 @@ class VocabSpeaker(context: Context) {
 
     private fun speakSynthesised(word: String, rate: Float, pitch: Float, locale: Locale) {
         // The user downloaded that voice on purpose; it has no pitch to set.
-        val run = ++offlineRun
-        if (offline.value.speak(word, locale, rate) { if (run == offlineRun) finished() }) return
+        val mine = ++run
+        if (offline.value.speak(word, locale, rate) { if (mine == run) finished() }) return
         if (ttsFailed) {
             finished()
             return
@@ -121,10 +121,10 @@ class VocabSpeaker(context: Context) {
                     tts?.setOnUtteranceProgressListener(
                         object : UtteranceProgressListener() {
                             override fun onStart(utteranceId: String?) {}
-                            override fun onDone(utteranceId: String?) = finished()
+                            override fun onDone(utteranceId: String?) = ended(utteranceId)
                             @Deprecated("Deprecated in Java")
-                            override fun onError(utteranceId: String?) = finished()
-                            override fun onError(utteranceId: String?, errorCode: Int) = finished()
+                            override fun onError(utteranceId: String?) = ended(utteranceId)
+                            override fun onError(utteranceId: String?, errorCode: Int) = ended(utteranceId)
                         },
                     )
                     pending?.invoke()
@@ -152,9 +152,23 @@ class VocabSpeaker(context: Context) {
             engine.language = locale
             engine.setSpeechRate(rate.coerceIn(MIN_RATE, MAX_RATE))
             engine.setPitch(pitch.coerceIn(MIN_RATE, MAX_RATE))
-            engine.speak(word, TextToSpeech.QUEUE_FLUSH, null, UTTERANCE_ID)
-        }
+            // An engine turns down a text over its limit, so a long one (a
+            // whole article) is queued a part at a time. Only the last part is
+            // the end of the reading.
+            val parts = speechParts(word, TextToSpeech.getMaxSpeechInputLength() - 1)
+            val queued = parts.isNotEmpty() && parts.withIndex().all { (i, part) ->
+                val id = if (i == parts.lastIndex) lastPartId(run) else PART_ID
+                engine.speak(part, if (i == 0) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD, null, id) == TextToSpeech.SUCCESS
+            }
+            if (!queued) finished()
+        }.onFailure { finished() }
     }
+
+    private fun ended(utteranceId: String?) {
+        if (utteranceId == lastPartId(run)) finished()
+    }
+
+    private fun lastPartId(run: Int) = "vocab-$run"
 
     /** Says that the phone has no voice for [locale], on the main thread. */
     private fun noVoice(locale: Locale) {
@@ -170,7 +184,7 @@ class VocabSpeaker(context: Context) {
         onDone = null
         runCatching { player?.takeIf { it.isPlaying }?.stop() }
         runCatching { tts?.takeIf { ttsReady }?.stop() }
-        offlineRun++
+        run++
         if (offline.isInitialized()) offline.value.stop()
     }
 
@@ -186,8 +200,28 @@ class VocabSpeaker(context: Context) {
     }
 
     private companion object {
-        const val UTTERANCE_ID = "vocab"
+        const val PART_ID = "vocab-part"
         const val MIN_RATE = 0.5f
         const val MAX_RATE = 2.0f
     }
+}
+
+/**
+ * [text] in parts of at most [max] characters, each cut after a sentence or a
+ * paragraph where one ends, else at a space: what a speech engine takes at once.
+ */
+internal fun speechParts(text: String, max: Int): List<String> {
+    val out = ArrayList<String>()
+    var rest = text.trim()
+    while (rest.length > max) {
+        val head = rest.substring(0, max)
+        val cut = maxOf(head.lastIndexOf('\n'), maxOf(head.lastIndexOf(". "), head.lastIndexOf('。'), head.lastIndexOf('।')) + 1)
+            .takeIf { it > max / 2 }
+            ?: head.lastIndexOf(' ').takeIf { it > 0 }
+            ?: max
+        out += rest.substring(0, cut).trim()
+        rest = rest.substring(cut).trim()
+    }
+    if (rest.isNotEmpty() || out.isEmpty()) out += rest
+    return out.filter { it.isNotEmpty() }
 }
