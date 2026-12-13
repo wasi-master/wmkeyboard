@@ -11291,6 +11291,8 @@ open class WMKeyboardService : InputMethodService() {
         expectedSelStart = attribute?.initialSelStart ?: -1
         expectedSelEnd = attribute?.initialSelEnd ?: -1
         if (!restarting) backwardSelection.forget()
+        // An accent waiting for its letter was waiting in the last field.
+        if (!restarting) setPendingDeadKey(null)
         trackCaretAtFieldStart(expectedSelStart, expectedSelEnd)
         // The backspace undo chip's text belongs to the field it came out of.
         clearDeletionRun()
@@ -17901,12 +17903,27 @@ open class WMKeyboardService : InputMethodService() {
      * Shared path for one typed character, whether it came from a soft key
      * ([onTextKey]) or a physical keyboard ([handleHardwareKeyDown]).
      *
-     * [applyDeadKeys] is true only for soft keys. A physical key's character
-     * already carries the hardware layout's own shift and AltGr, and its dead
-     * keys are composed by the framework before the IME sees them, so running
-     * our dead-key state machine over it as well would double-apply accents.
+     * [applyDeadKeys] is true for soft keys, and for a physical key with an
+     * accent waiting for it. [deadMark] is the accent a physical dead key
+     * arms: Android hands an IME that press as it is and leaves the composing
+     * to whoever takes the letter after it, which is this keyboard (#1829).
      */
-    private fun processTypedText(input: String, applyDeadKeys: Boolean) {
+    private fun processTypedText(input: String, applyDeadKeys: Boolean, deadMark: Char? = null) {
+        val armed = pendingDeadKey
+        if (applyDeadKeys && armed != null && deadMark == null && !DeadKeys.isDeadKey(input)) {
+            setPendingDeadKey(null)
+            val composed = DeadKeys.applyAll(armed, input)
+            if (composed == DeadKeys.standaloneAll(armed) + input) {
+                // Nothing to compose: the accents and the letter go in one
+                // after another, as the keystrokes they are, so the `'` and
+                // the `t` of a US International don't stay in the one word.
+                armed.forEach { processTypedText(DeadKeys.standalone(it), applyDeadKeys = false) }
+                processTypedText(input, applyDeadKeys = false)
+            } else {
+                processTypedText(composed, applyDeadKeys = false)
+            }
+            return
+        }
         val loose = looseDigit
         looseDigit = null
         commitSteppedCandidateBeforeTyping()
@@ -17963,7 +17980,7 @@ open class WMKeyboardService : InputMethodService() {
             // letter. Accents stack, so ˆ ´ a gives ấ. Pressing the one armed
             // accent again types it literally, the standard escape hatch for
             // wanting the accent on its own.
-            val pressedMark = DeadKeys.markOf(text)
+            val pressedMark = deadMark ?: DeadKeys.markOf(text)
             val armedMark = pendingDeadKey
             when {
                 pressedMark != null && armedMark == pressedMark.toString() -> {
@@ -17979,10 +17996,6 @@ open class WMKeyboardService : InputMethodService() {
                     deferredSpaceAfterMark = spaceOwedByMark
                     consumeShift()
                     return
-                }
-                armedMark != null -> {
-                    setPendingDeadKey(null)
-                    text = DeadKeys.applyAll(armedMark, text)
                 }
             }
         }
@@ -20023,6 +20036,12 @@ open class WMKeyboardService : InputMethodService() {
     }
 
     private fun onDelete() {
+        // An armed accent is the last thing pressed and is not in the field
+        // yet: Backspace takes the accent back and leaves the text alone.
+        if (pendingDeadKey != null) {
+            setPendingDeadKey(null)
+            return
+        }
         // Backspace in a keypad sum edits the sum, which is not in the field.
         // Past its operator the sum is gone and the number it began from is
         // back to being what the field holds.
@@ -23554,6 +23573,8 @@ open class WMKeyboardService : InputMethodService() {
     }
 
     private fun onSpace() {
+        // Space after a dead key types the accent itself, as on a computer.
+        if (typeArmedAccent()) return
         glueNextWord = false
         setNoSpaceArmed(false)
         // Ahead of the input-connection check: every keyboard-owned field must
@@ -23898,6 +23919,8 @@ open class WMKeyboardService : InputMethodService() {
         ignoreShift: Boolean = false,
         heldShift: Boolean = false,
     ) {
+        // An accent no letter came for goes in on its own ahead of the Enter.
+        typeArmedAccent()
         val state = _uiState.value
         glueNextWord = false
         setNoSpaceArmed(false)
@@ -32927,6 +32950,14 @@ open class WMKeyboardService : InputMethodService() {
         if (_uiState.value.pendingDeadKey != label) {
             _uiState.update { it.copy(pendingDeadKey = label) }
         }
+    }
+
+    /** Types the armed accents as characters of their own. False when none is armed. */
+    private fun typeArmedAccent(): Boolean {
+        val marks = pendingDeadKey ?: return false
+        setPendingDeadKey(null)
+        marks.forEach { processTypedText(DeadKeys.standalone(it), applyDeadKeys = false) }
+        return true
     }
 
     /** Heuristic: a learned bigram successor that is an emoji, not a word. */
@@ -71827,13 +71858,7 @@ open class WMKeyboardService : InputMethodService() {
         val state = _uiState.value
         if (state.settings.hardwareKeyboardInput && hardwareIntercepts(state)) {
             stopVoiceForManualInput()
-            clearForHardwareTyping()
-            hardwareKeyTyping = true
-            try {
-                processTypedText(text, applyDeadKeys = false)
-            } finally {
-                hardwareKeyTyping = false
-            }
+            typeHardwareCharacter(text)
         } else {
             if (composing.isNotEmpty()) commitComposing(ic, autocorrect = false)
             ic.commitText(text, 1)
@@ -72701,7 +72726,9 @@ open class WMKeyboardService : InputMethodService() {
         if (!state.settings.hardwareKeyboardInput || shortcut || (!hardwareIntercepts(state) && layoutLetter == null)) {
             // Handing the key back: finish composing first so a moving cursor or
             // a shortcut never strands the buffer. Skipped for the bare modifier
-            // case above, which returned before reaching here.
+            // case above, which returned before reaching here. An armed accent
+            // is dropped: no letter is coming for it.
+            setPendingDeadKey(null)
             if (composing.isNotEmpty()) commitComposing(ic, autocorrect = false)
             return false
         }
@@ -72735,37 +72762,44 @@ open class WMKeyboardService : InputMethodService() {
             KeyEvent.KEYCODE_FORWARD_DEL,
             -> {
                 // The system owns these (field navigation, forward delete). Commit
-                // the buffer so it lands before them.
+                // the buffer so it lands before them. Tab ends the word, so an
+                // accent left armed goes in with it; the other two drop it.
+                if (keyCode == KeyEvent.KEYCODE_TAB) typeArmedAccent() else setPendingDeadKey(null)
                 if (composing.isNotEmpty()) commitComposing(ic, autocorrect = false)
                 false
             }
             else -> {
                 val unicode = event.unicodeChar
+                // A dead key is not composed before it gets here, and the app
+                // could not do it either: it would take the accent, and then
+                // this keyboard would take the letter away from it (#1829).
+                val deadMark = if (layoutLetter == null && unicode and KeyCharacterMap.COMBINING_ACCENT != 0) {
+                    DeadKeys.fromKeyCharacterMap(unicode and KeyCharacterMap.COMBINING_ACCENT_MASK)
+                } else {
+                    null
+                }
                 if (layoutLetter != null) {
-                    clearForHardwareTyping()
-                    hardwareKeyTyping = true
-                    try {
-                        processTypedText(layoutLetter, applyDeadKeys = false)
-                    } finally {
-                        hardwareKeyTyping = false
+                    // An on-screen dead key is one here too.
+                    if (event.repeatCount == 0 || !DeadKeys.isDeadKey(layoutLetter)) {
+                        typeHardwareCharacter(layoutLetter, deadMark = DeadKeys.markOf(layoutLetter))
                     }
                     consumeHardwareKey(keyCode)
+                } else if (deadMark != null) {
+                    // Held down it repeats, and the second press of an accent
+                    // types it: only the first one counts.
+                    if (event.repeatCount == 0) typeHardwareCharacter(deadMark.toString(), deadMark)
+                    consumeHardwareKey(keyCode)
                 } else if (unicode == 0 || unicode and KeyCharacterMap.COMBINING_ACCENT != 0) {
-                    // A non-printing key (arrows, F-keys, Home/End) or a physical
-                    // dead key the framework will compose: hand it back, buffer
-                    // committed first.
+                    // A non-printing key (arrows, F-keys, Home/End), or a dead
+                    // key with an accent this keyboard does not know: hand it
+                    // back, buffer committed first.
+                    setPendingDeadKey(null)
                     if (composing.isNotEmpty()) commitComposing(ic, autocorrect = false)
                     false
                 } else {
-                    clearForHardwareTyping()
                     // Literal: the char already carries the physical layout's
                     // shift/AltGr, so the soft shift state must not re-case it.
-                    hardwareKeyTyping = true
-                    try {
-                        processTypedText(unicode.toChar().toString(), applyDeadKeys = false)
-                    } finally {
-                        hardwareKeyTyping = false
-                    }
+                    typeHardwareCharacter(String(Character.toChars(unicode)))
                     consumeHardwareKey(keyCode)
                 }
             }
@@ -72974,7 +73008,8 @@ open class WMKeyboardService : InputMethodService() {
         // hand-copied list of them this used to be: that list is how the AI
         // custom-instruction box shipped typing its physical keys into the
         // app's field.
-        return composingMode || state.captureTarget() != null
+        // An armed accent is this keyboard's, so the letter it waits for is too.
+        return composingMode || state.captureTarget() != null || pendingDeadKey != null
     }
 
     /**
@@ -72996,6 +73031,21 @@ open class WMKeyboardService : InputMethodService() {
      * soft key (braille, Morse and remote typing arrive the same way).
      */
     private var hardwareKeyTyping = false
+
+    /**
+     * One physical key's character into [processTypedText], or with [deadMark]
+     * the accent it arms. A letter only meets the dead keys when an accent is
+     * waiting for it.
+     */
+    private fun typeHardwareCharacter(text: String, deadMark: Char? = null) {
+        clearForHardwareTyping()
+        hardwareKeyTyping = true
+        try {
+            processTypedText(text, applyDeadKeys = deadMark != null || pendingDeadKey != null, deadMark = deadMark)
+        } finally {
+            hardwareKeyTyping = false
+        }
+    }
 
     private fun clearForHardwareTyping() {
         lastGestureWord = null

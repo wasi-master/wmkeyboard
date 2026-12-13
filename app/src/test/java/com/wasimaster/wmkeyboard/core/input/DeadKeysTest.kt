@@ -69,4 +69,34 @@ class DeadKeysTest {
         assertEquals("~q", DeadKeys.applyAll("\u0303", "q"))
         assertEquals("^´", DeadKeys.standaloneAll("\u0302\u0301"))
     }
+
+    @Test fun physicalDeadKeysArmTheSameMarks() {
+        // What KeyCharacterMap reports for ´ ` ^ ~ ¨, in its old and new spellings.
+        assertEquals(acute, DeadKeys.fromKeyCharacterMap(0x00B4))
+        assertEquals(grave, DeadKeys.fromKeyCharacterMap(0x02CB))
+        assertEquals(grave, DeadKeys.fromKeyCharacterMap('`'.code))
+        assertEquals('\u0302', DeadKeys.fromKeyCharacterMap(0x02C6))
+        assertEquals('\u0302', DeadKeys.fromKeyCharacterMap('^'.code))
+        assertEquals(tilde, DeadKeys.fromKeyCharacterMap(0x02DC))
+        assertEquals('\u0308', DeadKeys.fromKeyCharacterMap(0x00A8))
+        assertNull(DeadKeys.fromKeyCharacterMap('x'.code))
+        assertNull(DeadKeys.fromKeyCharacterMap(0))
+    }
+
+    @Test fun usInternationalQuotesStayQuotesBeforeConsonants() {
+        val quote = DeadKeys.fromKeyCharacterMap('\''.code)!!
+        assertEquals("á", DeadKeys.applyAll(quote.toString(), "a"))
+        assertEquals("'t", DeadKeys.applyAll(quote.toString(), "t"))
+        assertEquals("'", DeadKeys.standalone(quote))
+        val double = DeadKeys.fromKeyCharacterMap('"'.code)!!
+        assertEquals("ü", DeadKeys.applyAll(double.toString(), "u"))
+        assertEquals("\"", DeadKeys.standaloneAll(double.toString()))
+    }
+
+    @Test fun strokeGivesTheStrokedLetters() {
+        val stroke = DeadKeys.fromKeyCharacterMap('-'.code)!!
+        assertEquals("ø", DeadKeys.applyAll(stroke.toString(), "o"))
+        assertEquals("Đ", DeadKeys.applyAll(stroke.toString(), "D"))
+        assertEquals("-x", DeadKeys.applyAll(stroke.toString(), "x"))
+    }
 }

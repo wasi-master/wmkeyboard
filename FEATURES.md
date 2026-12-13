@@ -1084,6 +1084,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - 모아키 (Moakey) and two-hand: Key.bendsVowels, MoakeyDrag walks Samsung's bend table leg by leg (ㅏ ㅐ ㅑ ㅒ), MoakeyComposer opens the typed syllables so a tapped consonant becomes a final
     - No candidate step — Korean gets the ordinary suggestion/autocorrect strip, not a conversion bar
   - Dead keys — Any key emitting a combining mark U+0300-U+036F arms a dead key
+    - Physical dead keys too — Every accent Android's key maps report (´ ` ^ ~ ¨ and the US International quotes) arms the same state; Space types it alone, Backspace takes it back
     - NFC composition, not a table — Every precomposed pair Unicode defines is reachable, including ǹ, ẍ, ṽ
     - Spacing accents stay literal — Typing ´ ^ ~ ¨ on their own gives ordinary characters so a^2 and backticks still work
     - Visible fallback — A pair Unicode has no character for emits the spacing accent, or the mark on a dotted circle

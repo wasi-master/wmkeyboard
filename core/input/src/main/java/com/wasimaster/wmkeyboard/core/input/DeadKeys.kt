@@ -19,6 +19,10 @@ import java.text.Normalizer
  * has no single character for (there is no precomposed "q with tilde")
  * fall back to the spacing accent followed by the letter, which is what
  * the user would otherwise have typed by hand.
+ *
+ * A physical keyboard's dead keys arm the same way (#1829). Android reports
+ * those as a spacing accent with a flag on it, which [fromKeyCharacterMap]
+ * turns into the mark armed here.
  */
 object DeadKeys {
 
@@ -44,7 +48,75 @@ object DeadKeys {
         '\u030C' to "ˇ", // caron
         '\u0327' to "¸", // cedilla
         '\u0328' to "˛", // ogonek
+        '\u0335' to "-", // stroke
     )
+
+    /**
+     * The letters with a stroke through them. Unicode does not build them out
+     * of a letter and a mark, so normalization never gives one back; this is
+     * the table Android keeps for the same dead key.
+     */
+    private val STROKED = mapOf(
+        'D' to "Đ", 'G' to "Ǥ", 'H' to "Ħ", 'I' to "Ɨ", 'L' to "Ł", 'O' to "Ø", 'T' to "Ŧ",
+        'd' to "đ", 'g' to "ǥ", 'h' to "ħ", 'i' to "ɨ", 'l' to "ł", 'o' to "ø", 't' to "ŧ",
+    )
+
+    /**
+     * Android's `KeyCharacterMap` accents, by the spacing character it reports
+     * each one as. The apostrophe and the quotation mark of the US
+     * International layout are missing on purpose, see [fromKeyCharacterMap].
+     */
+    private val KEY_CHARACTER_MAP_ACCENTS = mapOf(
+        '`' to '\u0300', '\u02CB' to '\u0300',
+        '\u00B4' to '\u0301',
+        '^' to '\u0302', '\u02C6' to '\u0302',
+        '~' to '\u0303', '\u02DC' to '\u0303',
+        '\u00AF' to '\u0304',
+        '\u02D8' to '\u0306',
+        '\u02D9' to '\u0307',
+        '\u00A8' to '\u0308',
+        '\u02C0' to '\u0309',
+        '\u02DA' to '\u030A',
+        '\u02DD' to '\u030B',
+        '\u02C7' to '\u030C',
+        '\u02BB' to '\u0312',
+        '\u1FBD' to '\u0313',
+        '\u02BD' to '\u0314',
+        '\u02BC' to '\u0315',
+        '.' to '\u0323',
+        '\u00B8' to '\u0327',
+        '\u02DB' to '\u0328',
+        '\u02CC' to '\u0329',
+        '\u02CD' to '\u0331',
+        '-' to '\u0335',
+    )
+
+    /** The US International layout's dead quotes: an accent on a vowel, themselves before anything else. */
+    private const val TYPEWRITER_ACUTE = '\''
+    private const val TYPEWRITER_DIAERESIS = '"'
+
+    /**
+     * The mark a physical dead key arms, from the [accent] Android reports for
+     * it (`unicodeChar and COMBINING_ACCENT_MASK`), or null for one this
+     * keyboard has no mark for.
+     *
+     * The US International layout's apostrophe and quotation mark are kept as
+     * they are rather than turned into an acute and a diaeresis: they compose
+     * like those, but typed before a letter that takes no accent they have to
+     * come out as the quote on the key, or `don't` would read `don´t`.
+     */
+    fun fromKeyCharacterMap(accent: Int): Char? {
+        val c = accent.takeIf { it in 1..0xFFFF }?.toChar() ?: return null
+        if (c in COMBINING_FIRST..COMBINING_LAST || c == TYPEWRITER_ACUTE || c == TYPEWRITER_DIAERESIS) return c
+        return KEY_CHARACTER_MAP_ACCENTS[c]
+    }
+
+    /** The combining mark [accent] composes with: itself, but for the two typewriter quotes. */
+    private fun composingMark(accent: Char): Char = when (accent) {
+        TYPEWRITER_ACUTE -> '\u0301'
+        TYPEWRITER_DIAERESIS -> '\u0308'
+        else -> accent
+    }
 
     /** True when [text] is a lone combining mark, i.e. a dead-key press. */
     fun isDeadKey(text: String): Boolean = markOf(text) != null
@@ -58,14 +130,18 @@ object DeadKeys {
      * accent where one exists, otherwise the mark on a dotted circle so it
      * stays visible rather than silently modifying the preceding character.
      */
-    fun standalone(mark: Char): String = SPACING[mark] ?: "◌$mark"
+    fun standalone(mark: Char): String = when (mark) {
+        TYPEWRITER_ACUTE, TYPEWRITER_DIAERESIS -> mark.toString()
+        else -> SPACING[mark] ?: "◌$mark"
+    }
 
     /**
      * [base] with [mark] applied, or null when Unicode has no single
      * character for that pair.
      */
     fun combine(base: Char, mark: Char): String? {
-        val composed = Normalizer.normalize("$base$mark", Normalizer.Form.NFC)
+        if (mark == '\u0335') return STROKED[base]
+        val composed = Normalizer.normalize("$base${composingMark(mark)}", Normalizer.Form.NFC)
         return composed.takeIf { it.length == 1 && it[0] != base }
     }
 
@@ -90,7 +166,8 @@ object DeadKeys {
         if (marks.length == 1) return apply(marks[0], text)
         val base = text.singleOrNull()
         if (base == null || !base.isLetter()) return marks.map(::standalone).joinToString("") + text
-        return Normalizer.normalize(base + marks, Normalizer.Form.NFC)
+        val composing = marks.map(::composingMark).joinToString("")
+        return Normalizer.normalize(base + composing, Normalizer.Form.NFC)
     }
 
     /** The strip chip's text for a stack of armed accents. */
