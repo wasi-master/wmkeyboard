@@ -3839,10 +3839,15 @@ data class AutoTextSettings(
 /**
  * WM Keyboard as Android's spell checker, the red underline in other apps:
  * which languages it asks and what it goes by. It works whatever keyboard is
- * in use. The first switch of its group, `spellCheckerNoSuggestions`, was a
- * flat setting before there were more of them.
+ * in use.
  */
 data class SpellCheckerSettings(
+    /**
+     * Squiggle spelling errors but offer no fix popup when Harper acts as the
+     * system spell checker. Only has an effect on Android 12+, where the
+     * framework honours the "mark but don't show suggestions UI" flag.
+     */
+    val noSuggestions: Boolean = false,
     /**
      * Check each word in every language of the keyboard rather than the one
      * the field is in: a word any of them knows is not marked (#1833).
@@ -4441,6 +4446,8 @@ data class WebSearchSettings(
     val wikiLinksMarkdown: Boolean = false,
     /** Where the encyclopedia tool looks (#1589). The same as [WikiSource.ONLINE] until a file is added. */
     val wikiSource: WikiSource = WikiSource.ONLINE_THEN_FILES,
+    /** The Browser tool's own settings, and its bookmarks (#1783). */
+    val browser: BrowserSettings = BrowserSettings(),
 )
 
 /** Where the floating keyboard sits and how large it is. */
@@ -4987,8 +4994,6 @@ data class KeyboardSettings(
     val builtInFileManager: Boolean = true,
     /** The Files tool's own settings (#1267): two lists, grid, tap, thumbnails, hidden files, folders first. */
     val filesTool: FilesToolSettings = FilesToolSettings(),
-    /** The Browser tool's own settings, and its bookmarks (#1783). */
-    val browser: BrowserSettings = BrowserSettings(),
     /** Which glyph each customisable icon draws (see [IconSettings]). */
     val icons: IconSettings = IconSettings(),
     val incognito: Boolean = false,
@@ -5234,12 +5239,6 @@ data class KeyboardSettings(
      * one "Fix all" quietly rewrites behind the user's back.
      */
     val grammarHiddenKinds: Set<GrammarLintKind> = emptySet(),
-    /**
-     * Squiggle spelling errors but offer no fix popup when Harper acts as the
-     * system spell checker. Only has an effect on Android 12+, where the
-     * framework honours the "mark but don't show suggestions UI" flag.
-     */
-    val spellCheckerNoSuggestions: Boolean = false,
     /** What the system spell checker checks, and by what (see [SpellCheckerSettings]). */
     val spellChecker: SpellCheckerSettings = SpellCheckerSettings(),
     /**
@@ -5369,6 +5368,8 @@ data class KeyboardSettings(
     val calcDegrees: Boolean get() = calculator.calcDegrees
     val calcPhoneLayout: Boolean get() = calculator.calcPhoneLayout
     val calcPrecision: Int get() = calculator.calcPrecision
+    val browser: BrowserSettings get() = webSearch.browser
+    val spellCheckerNoSuggestions: Boolean get() = spellChecker.noSuggestions
 
     /**
      * The faint incognito mark behind the keys (#1177); kept in
@@ -16574,7 +16575,6 @@ class SettingsRepository(private val context: Context) {
                 showHidden = p[FILES_SHOW_HIDDEN] ?: defaults.filesTool.showHidden,
                 foldersFirst = p[FILES_FOLDERS_FIRST] ?: defaults.filesTool.foldersFirst,
             ),
-            browser = readBrowser(p, defaults.browser),
             icons = readIcons(p, defaults),
             incognito = p[INCOGNITO] ?: defaults.incognito,
             // Empty stored string is a valid state (everything in the toolbox),
@@ -16740,8 +16740,6 @@ class SettingsRepository(private val context: Context) {
                 ?.let { runCatching { GrammarDialect.valueOf(it) }.getOrNull() }
                 ?: defaults.grammarDialect,
             grammarHiddenKinds = readGrammarHiddenKinds(p, defaults),
-            spellCheckerNoSuggestions = p[SPELL_CHECKER_NO_SUGGESTIONS]
-                ?: defaults.spellCheckerNoSuggestions,
             spellChecker = readSpellChecker(p, defaults),
             translateApiKey = p[TRANSLATE_API_KEY] ?: defaults.translateApiKey,
             webSearch = readWebSearch(p, defaults),
@@ -18961,6 +18959,7 @@ class SettingsRepository(private val context: Context) {
 
     private fun readSpellChecker(p: Preferences, defaults: KeyboardSettings) =
         SpellCheckerSettings(
+            noSuggestions = p[SPELL_CHECKER_NO_SUGGESTIONS] ?: defaults.spellChecker.noSuggestions,
             allLanguages = p[SPELL_CHECKER_ALL_LANGUAGES] ?: defaults.spellChecker.allLanguages,
             enginesFirst = p[SPELL_CHECKER_ENGINES_FIRST] ?: defaults.spellChecker.enginesFirst,
             minWordLength = p[SPELL_CHECKER_MIN_WORD_LENGTH]?.coerceIn(SPELL_CHECKER_MIN_LENGTHS)
@@ -19026,6 +19025,7 @@ class SettingsRepository(private val context: Context) {
             wikiLinksMarkdown = p[WIKI_LINKS_MARKDOWN]
                 ?: defaults.webSearch.wikiLinksMarkdown,
             wikiSource = WikiSource.entries.firstOrNull { it.name == p[WIKI_SOURCE] } ?: defaults.webSearch.wikiSource,
+            browser = readBrowser(p, defaults.webSearch.browser),
         )
 
     private fun readBarOrder(p: Preferences, defaults: KeyboardSettings) =

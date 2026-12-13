@@ -61335,12 +61335,10 @@ open class WMKeyboardService : InputMethodService() {
         }
 
         override fun beginText(entry: com.wasimaster.wmkeyboard.ime.browser.BrowserTextEntry, caret: CaretText) {
-            _uiState.update {
-                val typing = it.copy(toolText = it.toolText.copy(browser = entry), panelFocus = null)
-                typing.copy(
-                    captureCaret = typing.panelFieldKey()?.let { key -> CaptureCaret(key, caret.at, entry.text, caret.anchorAt) },
-                )
-            }
+            // One write at a time: two copies of the state in one method are past ART's frame limit.
+            editToolText { it.copy(browser = entry) }
+            if (_uiState.value.panelFocus != null) _uiState.update { it.copy(panelFocus = null) }
+            moveCaret(CaretText(entry.text, caret.at, caret.anchorAt))
         }
 
         override fun moveCaret(caret: CaretText) {
