@@ -108,8 +108,13 @@ internal class PrivacyShade(
 
     /** Where the board starts, in window pixels, as the insets just worked it out. */
     fun setBoardTop(px: Int) {
-        view?.setBoardTop(px)
+        val v = view ?: return
+        // The content it is in can stand lower than the window does (#1816).
+        v.getLocationInWindow(viewAt)
+        v.setBoardTop(px - viewAt[1])
     }
+
+    private val viewAt = IntArray(2)
 
     /** Back to covering everything; the keyboard just came up again. */
     fun coverAll() {

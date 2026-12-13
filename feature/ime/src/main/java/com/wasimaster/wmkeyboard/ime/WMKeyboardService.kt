@@ -8224,6 +8224,9 @@ open class WMKeyboardService : InputMethodService() {
         // A phone that reports the bar hidden and still draws it (#891):
         // its view is in this window, so the keyboard hides it itself.
         keyboardBarFrame.update(window?.window?.decorView, hide = !show)
+        // And a phone that keeps the bar's room under the keyboard once the
+        // bar itself is gone (#1816).
+        keyboardBarRoom.update(window?.window?.decorView, hide = !show)
         // Whether the phone went along is in the next insets line ("caption …
         // shown"); this says what was asked and what the build allows (#891).
         if (loggedKeyboardBarRequest != show) {
@@ -8242,6 +8245,13 @@ open class WMKeyboardService : InputMethodService() {
     /** Hides the bar's view where the phone leaves it drawn; see [showSystemKeyboardBar]. */
     private val keyboardBarFrame by lazy(LazyThreadSafetyMode.NONE) {
         com.wasimaster.wmkeyboard.ime.ui.KeyboardBarFrameGuard { DebugLog.i("ime", "keyboard bar: $it") }
+    }
+
+    /** Takes back the room the phone leaves where the bar was; see [showSystemKeyboardBar]. */
+    private val keyboardBarRoom by lazy(LazyThreadSafetyMode.NONE) {
+        com.wasimaster.wmkeyboard.ime.ui.KeyboardBarRoom(
+            handedNavigationBar = { imeNavigationBars?.bottom ?: 0 },
+        ) { DebugLog.i("ime", "keyboard bar room: $it") }
     }
 
     @androidx.compose.runtime.Composable
