@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -86,6 +87,7 @@ import com.wasimaster.wmkeyboard.core.settings.TranslateEngine
 import com.wasimaster.wmkeyboard.core.theme.FrostSurface
 import com.wasimaster.wmkeyboard.core.tools.TranslateClient
 import com.wasimaster.wmkeyboard.core.tools.TranslateProviders
+import com.wasimaster.wmkeyboard.core.icons.IconSlots
 import com.wasimaster.wmkeyboard.core.modules.ModuleFailure
 import com.wasimaster.wmkeyboard.core.modules.ModuleState
 import com.wasimaster.wmkeyboard.core.translate.OfflineModelState
@@ -115,6 +117,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.util.Locale
 
 /**
  * The translate panel's service callbacks, bundled into one [KeyboardScreen]
@@ -289,11 +292,12 @@ internal fun TranslateTool(
     val menus = remember { TranslateMenus() }
     val sideBySide = shortLandscape()
     // Issue #695: sideways, with the keys back under the panel, the panel is
-    // cut down to its header and the text box below it got no height at all,
-    // so what was typed never showed. While typing, the header carries the
-    // text and its translation instead, and the language chips move down into
-    // whatever room the body has left.
-    val typingSideways = sideBySide && state.mediaSearchActive
+    // cut down to about its header, and a text box below that got no height at
+    // all. While typing there is no header, then, and the whole of the panel
+    // is one row of everything ([TranslateSideways], #1777). With the keys put
+    // down, and in the floating box, it has the room it has at rest.
+    val typingSideways = sideBySide && state.mediaSearchActive &&
+        !state.captureKeysLowered && !LocalInFloatingBox.current
     // Upright, over the keys. With the keys put down the panel has their room,
     // and the floating box has its own size.
     val small = state.settings.translate.smallPanel && state.mediaSearchActive &&
@@ -307,33 +311,9 @@ internal fun TranslateTool(
         // several lines in the panel itself rather than the header's one-line
         // search bar: room for both over the keys.
         compactHeight = if (small) translateSmallHeight(state) else translateCompactHeight(),
-        headerActions = if (typingSideways) {
-            {
-                TranslateQueryBox(
-                    state = state,
-                    focused = state.focusedIndex(FocusRegion.SEARCH) == 0,
-                    onQueryTap = onQueryTap,
-                    onPaste = callbacks.onPaste,
-                    onClear = callbacks.onClear,
-                    modifier = panelHeaderField().heightIn(max = FullBleedHeaderHeight),
-                    singleLine = true,
-                )
-                TranslateResult(
-                    state,
-                    Modifier
-                        .weight(1f)
-                        .heightIn(max = FullBleedHeaderHeight)
-                        .padding(start = PanelMetrics.RowGap),
-                    callbacks,
-                )
-                TranslateActionRow(
-                    state,
-                    callbacks,
-                    Modifier.padding(start = PanelMetrics.RowInset, end = PanelMetrics.HeaderInset),
-                    actionModifier = Modifier.widthIn(min = TranslateHeaderActionMinWidth),
-                )
-            }
-        } else if (small) {
+        headerHidden = typingSideways,
+        compactFloor = if (typingSideways) translateSidewaysFloor(state) else FullBleedHeaderHeight,
+        headerActions = if (small) {
             { TranslateLanguageRow(state, callbacks, menus, panelHeaderField(), narrow = true) }
         } else if (sideBySide) {
             {
@@ -350,7 +330,7 @@ internal fun TranslateTool(
         },
     ) {
         if (typingSideways) {
-            TranslateLanguageRow(state, callbacks, menus, Modifier.fillMaxWidth().padding(horizontal = PanelMetrics.RowInset))
+            TranslateSideways(state, callbacks, onQueryTap, menus, onClose)
         } else {
             TranslatePanel(state, callbacks, onQueryTap, menus, sideBySide, small)
         }
@@ -359,6 +339,111 @@ internal fun TranslateTool(
 
 /** How narrow Replace and Insert may get when they share the header with the chips. */
 private val TranslateHeaderActionMinWidth = 96.dp
+
+/**
+ * The panel typed into on a phone held sideways (#1777): the text and its
+ * translation side by side, each as tall as the panel, between the way back
+ * and the controls. The languages are always there, to see and to change.
+ * Where the panel is two rows of controls tall they sit over Replace and
+ * Insert. Where the screen spares it no more than a header's height, the
+ * chips shrink to language codes and the buttons follow them in the same row.
+ */
+@Composable
+private fun TranslateSideways(
+    state: KeyboardUiState,
+    callbacks: TranslateCallbacks,
+    onQueryTap: () -> Unit,
+    menus: TranslateMenus,
+    onClose: () -> Unit,
+) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val stacked = maxHeight >= translateSidewaysControlsHeight() && maxWidth >= TranslateSidewaysStackWidth
+        val singleLine = maxHeight < TranslateSidewaysLinesHeight
+        Row(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = PanelMetrics.HeaderInset),
+            horizontalArrangement = Arrangement.spacedBy(PanelMetrics.RowGap),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            ToolCircle(
+                slot = IconSlots.CHROME_PANEL_BACK,
+                description = stringResource(R.string.ime_panel_back_desc),
+                active = false,
+                onClick = onClose,
+            )
+            if (!stacked) {
+                TranslateLanguageRow(state, callbacks, menus, narrow = true, codes = true)
+            }
+            TranslateQueryBox(
+                state = state,
+                focused = state.focusedIndex(FocusRegion.SEARCH) == 0,
+                onQueryTap = onQueryTap,
+                onPaste = callbacks.onPaste,
+                onClear = callbacks.onClear,
+                modifier = Modifier.weight(1f).fillMaxHeight(),
+                singleLine = singleLine,
+            )
+            TranslateResult(
+                state,
+                Modifier.weight(1f).fillMaxHeight(),
+                callbacks,
+                // A row of them would take the place of the translation itself.
+                suggestions = maxHeight >= TranslateSidewaysSuggestionsHeight,
+            )
+            if (stacked) {
+                val width = if (state.settings.translate.manual) TranslateAskingWidth else TranslateControlsWidth
+                Column(
+                    modifier = Modifier.width(width),
+                    verticalArrangement = Arrangement.spacedBy(PanelMetrics.RowGap),
+                ) {
+                    TranslateLanguageRow(state, callbacks, menus, Modifier.fillMaxWidth(), narrow = true)
+                    TranslateActionRow(state, callbacks, Modifier.fillMaxWidth(), shareRow = true)
+                }
+            } else {
+                TranslateActionRow(
+                    state,
+                    callbacks,
+                    Modifier,
+                    actionModifier = Modifier.widthIn(min = TranslateHeaderActionMinWidth),
+                )
+            }
+        }
+    }
+}
+
+/** The language chips over Replace and Insert, the column [TranslateSideways] stacks them in. */
+@Composable
+private fun translateSidewaysControlsHeight(): Dp = panelTabHeight() + PanelMetrics.RowGap + PanelMetrics.Action
+
+/**
+ * The least [TranslateSideways] gets: three lines of text, or its two rows of
+ * controls, as far as the screen can spare that. The usual share of the
+ * screen left it one line on a phone (#1777), so it may have a little more
+ * of it, the app keeping enough for its own text field.
+ */
+@Composable
+private fun translateSidewaysFloor(state: KeyboardUiState): Dp {
+    val lines = with(LocalDensity.current) { 19.sp.toDp() } * TranslateQueryLines + TranslateBoxPadding
+    val wanted = maxOf(lines, translateSidewaysControlsHeight())
+    return toolPanelHeight(state, wanted, FullBleedHeaderHeight, TranslateSidewaysScreenShare)
+}
+
+private const val TranslateSidewaysScreenShare = 0.86f
+
+/** Below this the text box has a single line, and tighter margins around it. */
+private val TranslateSidewaysLinesHeight = 60.dp
+
+/** From this tall there is room for the suggestions over the translation. */
+private val TranslateSidewaysSuggestionsHeight = 130.dp
+
+/** Narrower than this the controls do not get a column of their own. */
+private val TranslateSidewaysStackWidth = 560.dp
+
+private val TranslateControlsWidth = 232.dp
+
+/** The same, with the Translate button beside the other two (#1226). */
+private val TranslateAskingWidth = 320.dp
 
 /**
  * Translation window: the query types into the panel's own search bar
@@ -525,6 +610,8 @@ private fun TranslateLanguageRow(
     modifier: Modifier = Modifier,
     /** In the small panel's header (#1624): the languages alone, which need all of its width. */
     narrow: Boolean = false,
+    /** The languages as their codes, for a row that has the text boxes in it too (#1777). */
+    codes: Boolean = false,
 ) {
     val kb = LocalKbTheme.current
     val translate = state.translate
@@ -593,10 +680,12 @@ private fun TranslateLanguageRow(
     Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
         Box(modifier = Modifier.weight(1f, fill = false)) {
             TranslateChip(
-                label = sourceLabel(translate),
+                label = if (codes) sourceCode(translate) else sourceLabel(translate),
                 strong = translate.sourceOverride.isNotBlank(),
                 focused = focusedChip == headerChips.indexOf(TranslateMenu.SOURCE),
                 description = stringResource(R.string.ime_translate_select_source_desc),
+                // Nothing detected yet has no code to show.
+                icon = Icons.Outlined.AutoMode.takeIf { codes && sourceCode(translate).isEmpty() },
             ) { menus.open = TranslateMenu.SOURCE }
             if (menu == TranslateMenu.SOURCE) {
                 TranslateMenuPopup(rows, focusedRow, { pick(TranslateMenu.SOURCE, it) }) { menus.open = null }
@@ -649,7 +738,7 @@ private fun TranslateLanguageRow(
         }
         Box(modifier = Modifier.weight(1f, fill = false)) {
             TranslateChip(
-                label = TranslateClient.languageName(target),
+                label = if (codes) target.uppercase(Locale.ROOT) else TranslateClient.languageName(target),
                 strong = true,
                 focused = focusedChip == headerChips.indexOf(TranslateMenu.TARGET),
                 description = stringResource(R.string.ime_translate_select_language_desc),
@@ -1170,6 +1259,16 @@ private fun sourceLabel(translate: TranslateUi): String = when {
         TranslateClient.languageName(translate.detectedSource),
     )
     else -> TranslateClient.languageName(translate.detectedSource)
+}
+
+/** [sourceLabel] as a language code, or "" while the language is still to be detected. */
+private fun sourceCode(translate: TranslateUi): String {
+    if (translate.sourceOverride.isNotBlank()) return translate.sourceOverride.uppercase(Locale.ROOT)
+    val unknown = translate.detectedSource.isBlank() ||
+        (translate.translated.isEmpty() && translate.missingModels.isEmpty())
+    if (unknown) return ""
+    val code = translate.detectedSource.uppercase(Locale.ROOT)
+    return if (translate.sourceGuessed) "$code?" else code
 }
 
 /**

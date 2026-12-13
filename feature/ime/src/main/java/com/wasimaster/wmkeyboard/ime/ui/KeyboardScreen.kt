@@ -17222,7 +17222,12 @@ internal val FullBleedHeaderHeight = PanelMetrics.HeaderHeight
  * the panel instead.
  */
 @Composable
-internal fun toolPanelHeight(state: KeyboardUiState, wanted: Dp, floor: Dp): Dp {
+internal fun toolPanelHeight(
+    state: KeyboardUiState,
+    wanted: Dp,
+    floor: Dp,
+    share: Float = ToolPanelMaxScreenShare,
+): Dp {
     val rowsStandIn = barFullBleed(state) || barClipboardSearching(state) ||
         emojiPanelTyping(state)
     // The second toolbar (#1217) stays through the two searches, so it is
@@ -17241,7 +17246,8 @@ internal fun toolPanelHeight(state: KeyboardUiState, wanted: Dp, floor: Dp): Dp 
     // its height and what the tool holds gets the room. The field's strip
     // comes back the same way, through [captureStripHeight] going to zero.
     val lowered = if (state.captureKeysLowered) keyRowsHeight(state) else 0.dp
-    return fitToolPanelHeight(wanted + lowered, floor + lowered, LocalConfiguration.current.screenHeightDp.dp, around)
+    val screen = LocalConfiguration.current.screenHeightDp.dp
+    return fitToolPanelHeight(wanted + lowered, floor + lowered, screen, around, share)
 }
 
 /**
@@ -17263,8 +17269,13 @@ internal fun toolPanelHeight(state: KeyboardUiState, wanted: Dp, floor: Dp): Dp 
  * for a collapsed one it is the header, which holds the panel's search box and
  * its way back.
  */
-internal fun fitToolPanelHeight(wanted: Dp, floor: Dp, screenHeight: Dp, around: Dp): Dp =
-    minOf(wanted, screenHeight * ToolPanelMaxScreenShare - around).coerceAtLeast(floor)
+internal fun fitToolPanelHeight(
+    wanted: Dp,
+    floor: Dp,
+    screenHeight: Dp,
+    around: Dp,
+    share: Float = ToolPanelMaxScreenShare,
+): Dp = minOf(wanted, screenHeight * share - around).coerceAtLeast(floor)
 
 /**
  * The most of the screen a tool panel may grow the keyboard to, with the keys
