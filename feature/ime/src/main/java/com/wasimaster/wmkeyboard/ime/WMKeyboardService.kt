@@ -13982,13 +13982,19 @@ open class WMKeyboardService : InputMethodService() {
         ) {
             // Voice typing's models asked to stay longer (#1610) stay through
             // a trim, which on Android 12 and 13 comes to a keyboard left in
-            // the background for a while with RAM to spare: they go when
-            // the system is about to end the process, or the phone says it
-            // is short, as [holdVoiceModels] lets them go (#1761).
-            val keepVoice = level < ComponentCallbacks2.TRIM_MEMORY_COMPLETE &&
-                voiceModelKeepMs() > idleWaitMs() && voiceModelLoaded() && !phoneLowOnMemory()
-            releaseHeavyEngines(onScreen = true, keepVoice = keepVoice, reason = "memory trim, level $level")
-            DebugLog.i("ime", "trim $level: released the heavy engines" + if (keepVoice) ", kept voice typing's" else "")
+            // the background for a while with RAM to spare: they go when the
+            // phone says it is short, as [holdVoiceModels] lets them go (#1761).
+            // The last level, "about to be ended", is worked out from how many
+            // background apps are alive and not from the free memory, so it
+            // comes on a phone with gigabytes to spare as well. It asks for a
+            // wider margin and no more.
+            val wanted = voiceModelKeepMs() > idleWaitMs() && voiceModelLoaded()
+            val memory = if (wanted) memoryInfo() else null
+            val margin = if (level >= ComponentCallbacks2.TRIM_MEMORY_COMPLETE) VOICE_KEEP_LAST_TRIM_MARGIN else 1
+            val keepVoice = wanted && (memory == null || !shortOfMemory(memory, margin))
+            val free = memory?.let { ", ${it.availMem shr 20} MB free, short at ${it.threshold shr 20} MB" }.orEmpty()
+            releaseHeavyEngines(onScreen = true, keepVoice = keepVoice, reason = "memory trim, level $level$free")
+            DebugLog.i("ime", "trim $level: released the heavy engines" + if (keepVoice) ", kept voice typing's$free" else "")
         }
     }
 
@@ -14335,11 +14341,18 @@ open class WMKeyboardService : InputMethodService() {
     }
 
     /** Whether the system counts itself short of memory right now, the point where it ends apps to get some. */
-    private fun phoneLowOnMemory(): Boolean {
+    private fun phoneLowOnMemory(): Boolean = memoryInfo()?.let { shortOfMemory(it, margin = 1) } ?: false
+
+    /** What the system says about its memory, or null when it will not say. */
+    private fun memoryInfo(): android.app.ActivityManager.MemoryInfo? {
+        val manager = getSystemService(Context.ACTIVITY_SERVICE) as? android.app.ActivityManager ?: return null
         val info = android.app.ActivityManager.MemoryInfo()
-        val manager = getSystemService(Context.ACTIVITY_SERVICE) as? android.app.ActivityManager
-        return runCatching { manager?.getMemoryInfo(info); info.lowMemory }.getOrDefault(false)
+        return runCatching { manager.getMemoryInfo(info); info }.getOrNull()
     }
+
+    /** Whether [info] is below [margin] times the free memory the system starts ending apps at. */
+    private fun shortOfMemory(info: android.app.ActivityManager.MemoryInfo, margin: Int): Boolean =
+        info.lowMemory || info.availMem < info.threshold * margin
 
     /** Pending [stopAiWhileHidden]; see [scheduleAiHiddenStop]. */
     private var aiHiddenStopJob: Job? = null
@@ -75516,6 +75529,14 @@ private const val IDLE_RELEASE_MS = 120_000L
 
 /** How often [WMKeyboardService] checks whether voice typing's held models should still be (#1610). */
 private const val VOICE_HOLD_CHECK_MS = 60_000L
+
+/**
+ * How many times the system's low-memory mark has to be free for a kept voice
+ * model to stay through the last trim level (#1761). That level is sent by a
+ * count of background apps, so it is a hint to look at the memory and not a
+ * sign that there is none.
+ */
+private const val VOICE_KEEP_LAST_TRIM_MARGIN = 2
 
 /** How long an open Sherpa model sits unused before the keyboard coming back wakes it (#1761). */
 private const val VOICE_WAKE_IDLE_MS = 10 * 60_000L
