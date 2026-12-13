@@ -506,7 +506,7 @@ object Ics {
     private fun isUtc(id: String) = id.isBlank() || id == "UTC" || id == "GMT" || id == "Etc/UTC"
 
     private fun escape(text: String): String =
-        text.replace("\\", "\\\\").replace("\r\n", "\n").replace('\r', '\n').replace("\n", "\\n").replace(";", "\;").replace(",", "\\,")
+        text.replace("\\", "\\\\").replace("\r\n", "\n").replace('\r', '\n').replace("\n", "\\n").replace(";", "\\;").replace(",", "\\,")
 
     /** [text] at most 75 octets a line, never cutting a character in two. */
     private fun fold(text: String, out: StringBuilder) {
