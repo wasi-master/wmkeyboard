@@ -208,6 +208,7 @@
     <string name="providers_field_model_checkpoint_hint">Optional. The checkpoint\'s file name as the server lists it; empty uses the server\'s own.</string>
     <string name="providers_field_key_borrowed_hint">Optional. Empty uses the key you set up for the same service on the AI list.</string>
     <string name="providers_field_key_automatic1111_hint">Optional. user:password when the web UI was started with --api-auth.</string>
+    <string name="providers_field_key_searxng_hint">Optional. For an instance behind a login: user:password for basic auth, or a token the proxy in front checks.</string>
     <string name="providers_field_account">Account ID</string>
     <string name="providers_field_account_hint">On the Cloudflare dashboard: Workers AI, then Use REST API.</string>
     <string name="providers_field_temperature">Temperature</string>
