@@ -310,6 +310,7 @@ import com.wasimaster.wmkeyboard.core.settings.ToolbarTool
 import com.wasimaster.wmkeyboard.core.settings.isSupportedTool
 import com.wasimaster.wmkeyboard.ime.ui.KbTheme
 import com.wasimaster.wmkeyboard.ime.ui.HexFaceShape
+import com.wasimaster.wmkeyboard.ime.ui.customToolSlot
 import com.wasimaster.wmkeyboard.ime.ui.dividesOnFlickUp
 import com.wasimaster.wmkeyboard.ime.ui.hexCornerRadiusDp
 import com.wasimaster.wmkeyboard.ime.ui.KeyboardFonts
@@ -6067,13 +6068,24 @@ internal fun EditorKeyCell(
                 )
                 is FlickArm.Action -> {
                     val action = arm.alternate.action
+                    // An icon its author picked is drawn over a label, as on the board.
                     val armIcon = flickArmIcon(arm.alternate)
-                    if (armIcon != null && arm.alternate.label.isBlank()) {
+                        ?.takeIf { arm.alternate.label.isBlank() || KeyIcons.byName(arm.alternate.icon) != null }
+                    val customSlot = customArmSlot(arm.alternate)
+                    val iconModifier = armModifier.size((armSp * (if (large) 1f else 1.4f) * fontScale).dp)
+                    if (customSlot != null) {
+                        SlotIcon(
+                            customSlot,
+                            contentDescription = null,
+                            tint = foreground.copy(alpha = armAlpha),
+                            modifier = iconModifier,
+                        )
+                    } else if (armIcon != null) {
                         Icon(
                             armIcon,
                             contentDescription = null,
                             tint = foreground.copy(alpha = armAlpha),
-                            modifier = armModifier.size((armSp * (if (large) 1f else 1.4f) * fontScale).dp),
+                            modifier = iconModifier,
                         )
                     } else {
                         Text(
@@ -6253,10 +6265,17 @@ private fun flickArmIcon(alternate: KeyAlternate): ImageVector? {
     val action = alternate.action
     return KeyIcons.byName(alternate.icon)
         ?: KeyIcons.byName(actionIconName(action))
-        ?: (action as? KeyAction.Tool)?.let { toolIconFor(it.tool) }
+        // A custom button's `tool` only fills the field; see [customArmSlot].
+        ?: (action as? KeyAction.Tool)?.takeIf { it.custom == null }?.let { toolIconFor(it.tool) }
         ?: (action as? KeyAction.Edit)?.let { textEditIcon(it.op) }
         ?: KeyIcons.forAction(action)
 }
+
+/** The slot one of the user's own buttons draws through on a flick arm (#1840), for an arm with no icon or label of its own. */
+private fun customArmSlot(alternate: KeyAlternate): String? =
+    (alternate.action as? KeyAction.Tool)?.custom
+        ?.takeIf { alternate.label.isBlank() && KeyIcons.byName(alternate.icon) == null }
+        ?.let(::customToolSlot)
 
 /** The preview's size for a flick glyph: small enough to leave the key's own label alone. */
 private const val EditorFlickSp = 9f
@@ -7701,6 +7720,7 @@ private fun FlickFields(
     // the fields below; eight pairs of fields in a column was a sheet nobody
     // could see the shape of.
     var selected by remember(ref, key.action) { mutableStateOf(FlickDirection.UP) }
+    var pickingArmIcon by remember(ref, selected) { mutableStateOf(false) }
     FlickPad(key = key, selected = selected, takesActions = takesActions) { selected = it }
     val direction = selected
     val arm = key.flickActions[direction]?.takeIf { takesActions }
@@ -7722,6 +7742,32 @@ private fun FlickFields(
             },
             onClick = { picking = direction },
         )
+        // What the arm shows on the key (#1840), where its action's own icon
+        // does not say enough.
+        fun editArm(change: (KeyAlternate) -> KeyAlternate) = onChange { k ->
+            val now = k.flickActions[direction] ?: return@onChange k
+            k.copy(flickActions = (k.flickActions + (direction to change(now))).inFlickOrder())
+        }
+        IconPickRow(R.string.layout_editor_flick_icon_title, arm.icon) { pickingArmIcon = true }
+        SheetField(
+            label = stringResource(R.string.layout_editor_flick_arm_label),
+            value = arm.label,
+            supporting = stringResource(R.string.layout_editor_flick_arm_label_hint),
+            resetKey = Triple(ref, direction, FlickLabelField),
+        ) { text -> editArm { it.copy(label = text) } }
+        if (pickingArmIcon) {
+            KeyIconPickerDialog(
+                title = stringResource(R.string.layout_editor_flick_icon_title),
+                selected = arm.icon,
+                // Drawn as small as a corner hint, where a picture is a smudge.
+                allowLibrary = false,
+                onDismiss = { pickingArmIcon = false },
+                onPick = { name ->
+                    pickingArmIcon = false
+                    editArm { it.copy(icon = name) }
+                },
+            )
+        }
     } else if (!takesText) {
         WmRow(
             title = stringResource(flickLabelRes(direction)),
@@ -8066,8 +8112,12 @@ private fun FlickPadCell(key: Key, direction: FlickDirection, takesActions: Bool
             modifier = Modifier.padding(horizontal = 4.dp),
         )
         is FlickArm.Action -> {
-            val icon = flickArmIcon(arm.alternate).takeIf { takesActions && arm.alternate.label.isBlank() }
-            if (icon != null) {
+            val named = KeyIcons.byName(arm.alternate.icon) != null
+            val icon = flickArmIcon(arm.alternate).takeIf { takesActions && (arm.alternate.label.isBlank() || named) }
+            val customSlot = customArmSlot(arm.alternate)
+            if (customSlot != null) {
+                SlotIcon(customSlot, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp))
+            } else if (icon != null) {
                 Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp))
             } else {
                 Text(
@@ -8104,6 +8154,9 @@ private fun SpaceCycleField(key: Key, ref: KeyRef, onChange: ((Key) -> Key) -> U
 }
 
 private const val SpaceCycleSeparator = "|"
+
+/** Tells an action arm's label field apart from the two text fields of a direction. */
+private const val FlickLabelField = "label"
 
 /** Tells a flick arm's Shift field apart from its text field, which share a direction. */
 private const val FlickShiftField = "shift"

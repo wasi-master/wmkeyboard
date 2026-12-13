@@ -369,6 +369,9 @@
     <string name="layout_editor_flick_down_right_label">Flick down right</string>
     <string name="layout_editor_flick_pad_desc">Flick directions pad</string>
     <string name="layout_editor_flick_clear">Remove all flick directions</string>
+    <string name="layout_editor_flick_icon_title">Flick icon</string>
+    <string name="layout_editor_flick_arm_label">Label on the key</string>
+    <string name="layout_editor_flick_arm_label_hint">Drawn small on the key for this flick. Leave it blank to draw the action\'s own icon</string>
     <string name="layout_editor_flick_return_title">Out and back</string>
     <string name="layout_editor_flick_return_none">Swiping out to this arm and back types its capital. Tap to run an action instead.</string>
     <string name="layout_editor_key_section_space_cycle">Taps after a space</string>

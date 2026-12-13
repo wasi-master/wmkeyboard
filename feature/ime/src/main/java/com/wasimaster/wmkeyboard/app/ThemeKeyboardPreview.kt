@@ -96,6 +96,7 @@ import com.wasimaster.wmkeyboard.ime.LayoutSet
 import com.wasimaster.wmkeyboard.ime.authoredHolds
 import com.wasimaster.wmkeyboard.ime.PanelMode
 import com.wasimaster.wmkeyboard.ime.R
+import com.wasimaster.wmkeyboard.ime.ui.CustomButtonFaces
 import com.wasimaster.wmkeyboard.ime.ui.KeyPreviewBandMode
 import com.wasimaster.wmkeyboard.ime.ui.KeyboardScreen
 import com.wasimaster.wmkeyboard.ime.ui.LocalKeyPreviewBand
@@ -522,7 +523,10 @@ private fun keyPick(key: Key, page: KeyPage, resources: Resources): KeyPick? {
         // The Numpad's own `5`, told from the one that is every grid's.
         KeyAction.Text -> if (page == KeyPage.NUMPAD) humanisedOverrideId(id) else key.label.uppercase()
         is KeyAction.Edit -> resources.getString(textEditDescription(action.op))
-        is KeyAction.Tool -> resources.getString(toolLabelRes(action.tool))
+        is KeyAction.Tool -> action.custom?.let { custom ->
+            CustomButtonFaces.byId(custom)?.label?.takeIf { it.isNotBlank() }
+                ?: resources.getString(R.string.ime_custom_button_label)
+        } ?: resources.getString(toolLabelRes(action.tool))
         else -> key.label.takeIf { it.isNotBlank() && it.none(Char::isISOControl) }
             ?.let { "${humanisedOverrideId(id)} ($it)" }
             ?: humanisedOverrideId(id)

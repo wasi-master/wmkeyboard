@@ -1503,7 +1503,15 @@ private fun spokenLabel(key: Key, state: KeyboardUiState): SpokenLabel = when (k
     // A tool key draws the tool's icon and usually carries no label at all, so
     // its name is the tool's own — the same words the toolbar speaks.
     is KeyAction.Tool -> if (key.label.isBlank()) {
-        SpokenLabel(toolLabelRes((key.action as KeyAction.Tool).tool))
+        val tool = key.action as KeyAction.Tool
+        // The user's own button by the name they gave it, else as what it is (#1840).
+        if (tool.custom == null) {
+            SpokenLabel(toolLabelRes(tool.tool))
+        } else {
+            tool.custom?.let(CustomButtonFaces::byId)?.label?.takeIf { it.isNotBlank() }
+                ?.let { SpokenLabel(text = it) }
+                ?: SpokenLabel(R.string.ime_custom_button_label)
+        }
     } else {
         SpokenLabel(text = key.label)
     }
@@ -32723,7 +32731,8 @@ private fun AlternateAction(
     // on an icon: the label the author gave it, else the tool's own name, else
     // what the same key on the board would be read out as.
     val spoken = alternate.label.ifBlank {
-        tool?.let { toolLabel(it) }
+        (action as? KeyAction.Tool)?.custom?.let { customToolName(LocalContext.current, CustomButtonFaces.buttons, it) }
+            ?: tool?.let { toolLabel(it) }
             ?: editOp?.let { stringResource(textEditDescription(it)) }
             ?: (editorActionSpoken(alternate) ?: alternateActionSpoken(action))?.let { stringResource(it) }
             .orEmpty()
@@ -34035,7 +34044,7 @@ private fun KeyContent(visual: KeyVisual, settings: KeyboardSettings, contentCol
             // a key that says "Voice" was asked for in words.
             val toolSlot = (key.action as? KeyAction.Tool)
                 ?.takeIf { mainIcon == null && key.label.isBlank() }
-                ?.let { IconSlots.forTool(it.tool) }
+                ?.let { tool -> tool.custom?.let(::customToolSlot) ?: IconSlots.forTool(tool.tool) }
                 // The toolbox key wears the toolbar launcher's icon (#970).
                 ?: IconSlots.CHROME_TOOLBOX
                     .takeIf { key.action == KeyAction.Toolbox && mainIcon == null && key.label.isBlank() }
@@ -34345,11 +34354,17 @@ private fun BoxScope.FlickFaceArms(visual: KeyVisual, settings: KeyboardSettings
             }
             is FlickArm.Action -> {
                 val icon = flickArmIcon(arm.alternate)
+                val custom = (arm.alternate.action as? KeyAction.Tool)?.custom
                 // Qualified: `key` is the Key in this scope.
-                direction to if (icon != null) {
-                    FlickFace.Vector(androidx.compose.runtime.key(direction) { rememberVectorPainter(icon) })
-                } else {
-                    FlickFace.Glyph(arm.alternate.drawnLabel().ifBlank { flickArmGlyph(arm.alternate.action) })
+                direction to when {
+                    icon != null ->
+                        FlickFace.Picture(androidx.compose.runtime.key(direction) { rememberVectorPainter(icon) })
+                    // One of the user's own buttons wears its own face (#1840).
+                    custom != null && arm.alternate.label.isBlank() -> {
+                        val face = androidx.compose.runtime.key(direction) { rememberCustomButtonFace(custom) }
+                        FlickFace.Picture(face.painter, face.tinted)
+                    }
+                    else -> FlickFace.Glyph(arm.alternate.drawnLabel().ifBlank { flickArmGlyph(arm.alternate.action) })
                 }
             }
         }
@@ -34384,9 +34399,10 @@ private fun BoxScope.FlickFaceArms(visual: KeyVisual, settings: KeyboardSettings
                             )
                             LaidArm(place(direction, result.size.width.toFloat(), result.size.height.toFloat()), result)
                         }
-                        is FlickFace.Vector -> {
+                        is FlickFace.Picture -> {
                             val side = if (large) upIconPx else iconPx
-                            LaidArm(place(direction, side, side), null, face.painter, side, if (large) upTint else tint)
+                            val colour = (if (large) upTint else tint).takeIf { face.tinted }
+                            LaidArm(place(direction, side, side), null, face.painter, side, colour)
                         }
                     }
                 }
@@ -34416,7 +34432,8 @@ private fun BoxScope.FlickFaceArms(visual: KeyVisual, settings: KeyboardSettings
 /** One arm's face, resolved in composition; see [FlickFaceArms]. */
 private sealed interface FlickFace {
     class Glyph(val text: String) : FlickFace
-    class Vector(val painter: Painter) : FlickFace
+    /** An icon, or one of the user's own buttons' pictures, which keeps its colours ([tinted] off). */
+    class Picture(val painter: Painter, val tinted: Boolean = true) : FlickFace
 }
 
 /** One arm measured and placed, cached for the draw. */
@@ -34446,7 +34463,10 @@ private fun flickArmIcon(alternate: KeyAlternate): ImageVector? {
     val action = alternate.action
     return KeyIcons.byName(alternate.icon)
         ?: (action as? KeyAction.Edit)?.takeIf { alternate.label.isBlank() }?.let { textEditIcon(it.op) }
-        ?: (action as? KeyAction.Tool)?.takeIf { alternate.label.isBlank() }?.let { IconDefaults.forTool(it.tool) }
+        // Not for one of the user's own buttons, whose `tool` only fills the
+        // field: it drew the emoji tool's smiley (#1840).
+        ?: (action as? KeyAction.Tool)?.takeIf { alternate.label.isBlank() && it.custom == null }
+            ?.let { IconDefaults.forTool(it.tool) }
         // A named keyboard's arm, as in the popup (#1535): its label is the
         // keyboard's name, so it wears the keyboard icon rather than the name.
         ?: (action as? KeyAction.SwitchInputMethod)?.let { IconDefaults.forSlot(IconSlots.KEY_INPUT_METHOD_PICKER) }

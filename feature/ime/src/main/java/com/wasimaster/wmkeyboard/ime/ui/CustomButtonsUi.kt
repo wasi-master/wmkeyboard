@@ -17,12 +17,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.painter.BitmapPainter
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
@@ -435,6 +439,22 @@ internal fun CustomShortcutPicture(
     modifier: Modifier,
     tint: Color,
 ) {
+    val shown = rememberCustomPicture(id)
+    if (shown == null) {
+        SlotIcon(customGlyphSlot(id), contentDescription = contentDescription, modifier = modifier, tint = tint)
+        return
+    }
+    Image(
+        shown,
+        contentDescription = contentDescription,
+        modifier = modifier,
+        alpha = if (tint.isSpecified) tint.alpha else 1f,
+    )
+}
+
+/** Button [id]'s own picture, or null while it loads, when it is gone, and for a button that has none. */
+@Composable
+private fun rememberCustomPicture(id: String): ImageBitmap? {
     val context = LocalContext.current
     val button = CustomButtonFaces.byId(id)
     val px = with(LocalDensity.current) { CUSTOM_PICTURE_DP.dp.roundToPx() }.coerceAtLeast(1)
@@ -445,19 +465,34 @@ internal fun CustomShortcutPicture(
             kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { CustomButtonFaces.icon(context, button, px) }
         }
     }
-    val shown = picture
-    if (shown == null) {
-        // A switch or a page with a picked icon that is not there (yet): its own glyph.
-        val fallback = button?.takeIf { it.kind != CustomButtonKind.SHORTCUT }?.let(::customButtonSlot) ?: CUSTOM_SHORTCUT_SLOT
-        SlotIcon(fallback, contentDescription = contentDescription, modifier = modifier, tint = tint)
-        return
-    }
-    Image(
-        shown,
-        contentDescription = contentDescription,
-        modifier = modifier,
-        alpha = if (tint.isSpecified) tint.alpha else 1f,
-    )
+    return picture
+}
+
+/** What button [id] wears while its picture is not there (yet): a switch's or a page's own glyph, else the shortcut's. */
+private fun customGlyphSlot(id: String): String =
+    CustomButtonFaces.byId(id)?.takeIf { it.kind != CustomButtonKind.SHORTCUT }?.let(::customButtonSlot) ?: CUSTOM_SHORTCUT_SLOT
+
+/** A custom button's face as a painter, and whether it takes the colour of what it is drawn with. */
+internal class CustomButtonFace(val painter: Painter, val tinted: Boolean)
+
+/**
+ * The face [SlotIcon] draws for custom button [id], for a place that draws in
+ * the draw phase and needs a painter: a flick arm on a key (#1840).
+ */
+@Composable
+internal fun rememberCustomButtonFace(id: String): CustomButtonFace {
+    val slot = customToolSlot(id)
+    val pictured = customPictureOfSlot(slot) != null
+    val picture = if (pictured) rememberCustomPicture(id) else null
+    if (picture != null) return remember(picture) { CustomButtonFace(BitmapPainter(picture), tinted = false) }
+    val glyphSlot = if (pictured) customGlyphSlot(id) else slot
+    val resolved = LocalIconSet.current.resolve(glyphSlot)
+    val bitmap = resolved?.bitmap
+    val tinted = resolved?.monochrome != false
+    if (bitmap != null) return remember(bitmap, tinted) { CustomButtonFace(BitmapPainter(bitmap), tinted) }
+    val vector = resolved?.vector ?: IconDefaults.forSlot(glyphSlot) ?: Icons.Outlined.SmartButton
+    val painter = rememberVectorPainter(vector)
+    return remember(painter, tinted) { CustomButtonFace(painter, tinted) }
 }
 
 /** The name custom button [id] goes by as a tool, or the generic one for a button since deleted. */

@@ -121,7 +121,8 @@ data class ThemePreviewSandbox(
             KeyAction.Emoji -> copy(panel = PanelMode.EMOJI)
             KeyAction.Toolbox -> copy(panel = PanelMode.TOOLBOX)
             KeyAction.Numpad -> copy(panel = PanelMode.NUMPAD)
-            is KeyAction.Tool -> onTool(action.tool)
+            // A custom button runs something outside the keyboard (#1300).
+            is KeyAction.Tool -> if (action.custom != null) this else onTool(action.tool)
             // Modifiers, raw key events, chords and the rest have nowhere to go
             // without a field behind the keyboard.
             else -> this

@@ -2882,6 +2882,7 @@ internal object SettingsRowIcons {
     private fun MutableMap<Int, () -> ImageVector>.putLateRows() {
         // ---- Layout and keys ----
         put(R.string.layout_number_row_hints_title) { Icons.Outlined.Tag }
+        put(R.string.layout_editor_flick_icon_title) { Icons.Outlined.Image }
         put(R.string.layout_fill_rows_title) { Icons.Outlined.ViewStream }
         put(R.string.typing_divided_flick_title) { Icons.Outlined.ViewAgenda }
         put(R.string.layout_full_height_window_title) { Icons.Outlined.Height }
