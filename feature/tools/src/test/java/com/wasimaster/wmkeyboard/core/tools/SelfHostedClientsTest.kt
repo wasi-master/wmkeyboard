@@ -45,6 +45,26 @@ class SelfHostedClientsTest {
     }
 
     @Test
+    fun `searx sends basic auth for user colon password and a bearer token otherwise`() {
+        assertTrue(SearxClient.authHeaders("").isEmpty())
+        assertTrue(SearxClient.authHeaders("   ").isEmpty())
+        // RFC 7617's own example.
+        assertEquals(mapOf("Authorization" to "Basic QWxhZGRpbjpvcGVuIHNlc2FtZQ=="), SearxClient.authHeaders("Aladdin:open sesame"))
+        // A password may hold colons of its own; only the first one splits.
+        assertEquals("Basic " + SearxClient.base64("me:a:b".toByteArray()), SearxClient.authHeaders(" me:a:b ").getValue("Authorization"))
+        assertEquals(mapOf("Authorization" to "Bearer s3cret"), SearxClient.authHeaders("s3cret"))
+    }
+
+    @Test
+    fun `searx base64 pads like the standard encoder`() {
+        assertEquals("", SearxClient.base64(ByteArray(0)))
+        assertEquals("Zg==", SearxClient.base64("f".toByteArray()))
+        assertEquals("Zm8=", SearxClient.base64("fo".toByteArray()))
+        assertEquals("Zm9v", SearxClient.base64("foo".toByteArray()))
+        assertEquals("+/8=", SearxClient.base64(byteArrayOf(0xFB.toByte(), 0xFF.toByte())))
+    }
+
+    @Test
     fun `searx passes the limiter's sec-fetch check for a chrome agent`() {
         // SearXNG's http_sec_fetch sends a Chrome 80+ agent without these back
         // to the home page, which arrives as a 200 HTML page (#592).

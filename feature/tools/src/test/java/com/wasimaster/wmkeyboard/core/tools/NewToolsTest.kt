@@ -404,6 +404,20 @@ class CryptoCatalogTest {
         assertEquals("PEPE" to 1.0, CryptoCatalog.resolve("PEPE", setOf("PEPE")))
         assertNull(CryptoCatalog.resolve("pepe", setOf("PEPE")))
     }
+
+    @Test
+    fun nanoIsInTheCatalogueUnderXnoWithoutTakingTheWordNano() {
+        assertTrue(CryptoCatalog.isKnown("XNO"))
+        assertEquals("Nano", CryptoCatalog.name("XNO"))
+        assertEquals(listOf("nano"), CryptoCatalog.geckoIds(setOf("XNO")))
+        assertEquals(mapOf("nano" to "XNO"), CryptoCatalog.geckoIdToCode(setOf("XNO")))
+        assertEquals("XNO" to 1.0, CryptoCatalog.resolve("XNO", setOf("XNO")))
+        // "nano" is an everyday word, so neither it nor a lower-case ticker converts.
+        assertNull(CryptoCatalog.resolve("nano", setOf("XNO")))
+        assertNull(CryptoCatalog.resolve("xno", setOf("XNO")))
+        // Off by default, like the other coins outside the top twenty.
+        assertFalse("XNO" in CryptoCatalog.defaultCodes)
+    }
 }
 
 class MoneyFormatTest {

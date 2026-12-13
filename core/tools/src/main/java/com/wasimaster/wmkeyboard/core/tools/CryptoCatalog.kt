@@ -66,6 +66,8 @@ object CryptoCatalog {
         Coin("SUI", "Sui", "sui"),
         Coin("DAI", "Dai", "dai"),
         Coin("XTZ", "Tezos", "tezos", listOf("tezos")),
+        // No "nano" alias: it is an everyday word ("5 nano" is rarely a price).
+        Coin("XNO", "Nano", "nano"),
     )
 
     private val byCode: Map<String, Coin> = coins.associateBy { it.code }

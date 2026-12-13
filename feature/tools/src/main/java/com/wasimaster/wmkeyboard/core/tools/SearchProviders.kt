@@ -101,6 +101,7 @@ object SearchProviders {
                 source = source,
                 page = page,
                 category = category ?: SearxClient.GENERAL,
+                key = row.apiKey,
             )
             SearchBackend.TAVILY -> TavilySearchClient.webSearch(
                 query,
@@ -146,7 +147,7 @@ object SearchProviders {
         ask(settings, pick, skip = NO_IMAGES) { row, backend ->
             val page = more?.page ?: 0
             when (backend) {
-                SearchBackend.SEARXNG -> SearxClient.imageSearch(query, row.url, count, safe, page = page)
+                SearchBackend.SEARXNG -> SearxClient.imageSearch(query, row.url, count, safe, page = page, key = row.apiKey)
                 SearchBackend.TAVILY -> TavilySearchClient.imageSearch(
                     query,
                     row.apiKey,
