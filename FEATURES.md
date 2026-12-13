@@ -2411,6 +2411,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Insert all clocks — One conversion line across every city, weekday added where the date differs
   - Alarms — Drum time picker with haptic ticks, repeat days, label, per-alarm vibrate and snooze, skip next, quick alarms in 10 to 90 minutes, undo on delete
     - Typed in place — A tap on a drum's middle number turns the drums into boxes with a pad beside them (`DigitBoxes`): a digit that can't be an hour starts the minutes, digits with no meaning are dimmed
+    - A sound per alarm — From Android's list or any audio file (persisted read grant); falls back to the tool's sound, then the phone's, when it cannot be played
     - Own alarm engine — AlarmManager.setAlarmClock for the next alarm, exact wake-up for the next timer end; inexact fallback without the exact-alarm grant
     - Ring service — Foreground service only while something rings; alarm-stream sound with fade-in, vibration, wake lock, auto-silence logged as missed
     - Play build has no ring service — systemExempted FGS removed by the play manifest; rings through the insistent alarm channel with a timeout, stale rings logged as missed at the next wake-up

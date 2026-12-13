@@ -33,6 +33,7 @@ internal object PickerPlaces {
     const val BLACKLIST_EXPORT = "blacklist_export"
     const val BLACKLIST_IMPORT = "blacklist_import"
     const val ZIM_FILES = "zim_files"
+    const val CLOCK_SOUND = "clock_sound"
 
     private const val PREFS = "picker_places"
 

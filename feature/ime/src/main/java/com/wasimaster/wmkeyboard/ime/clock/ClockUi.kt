@@ -92,17 +92,20 @@ data class AlarmEdit(
     val autoSnoozes: Int = -1,
     /** The one day it rings on (#1733), as [Alarm.date]; null for none. A date clears [days]. */
     val date: LocalDay? = null,
+    /** Its own sound (#1791), as [Alarm.sound]: null for the tool's, empty for none. */
+    val sound: String? = null,
 ) {
     fun toAlarm(base: Alarm?): Alarm =
         (base ?: Alarm(id = 0, hour = hour, minute = minute)).copy(
             hour = hour, minute = minute, days = if (date != null) 0 else days, label = label.trim(),
             vibrate = vibrate, snoozeMinutes = snoozeMinutes, autoSnoozes = autoSnoozes, date = date?.epochDay,
+            sound = sound,
         )
 
     companion object {
         fun of(a: Alarm) = AlarmEdit(
             a.id, a.hour, a.minute, a.days, a.label, a.vibrate, a.snoozeMinutes, a.autoSnoozes,
-            date = a.date?.let(LocalDay::ofEpochDay),
+            date = a.date?.let(LocalDay::ofEpochDay), sound = a.sound,
         )
         val WEEKDAY_PRESETS = listOf(Weekdays.WORKDAYS, Weekdays.WEEKEND, Weekdays.ALL)
     }
@@ -172,6 +175,9 @@ sealed interface ClockAction {
     data class EditAlarm(val id: Long) : ClockAction
     data class AlarmDraft(val edit: AlarmEdit) : ClockAction
     data object AlarmLabel : ClockAction
+
+    /** Picks the open alarm's own sound (#1791): [file] from the phone's files, or else from its list of sounds. */
+    data class AlarmSound(val file: Boolean) : ClockAction
     data object SaveAlarm : ClockAction
     data object CancelAlarmEdit : ClockAction
     data class ToggleAlarm(val id: Long, val on: Boolean) : ClockAction

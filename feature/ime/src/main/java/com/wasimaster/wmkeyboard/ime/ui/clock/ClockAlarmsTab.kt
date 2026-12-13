@@ -47,6 +47,7 @@ import com.wasimaster.wmkeyboard.core.clock.AlarmMath
 import com.wasimaster.wmkeyboard.core.clock.ClockActions
 import com.wasimaster.wmkeyboard.core.clock.ClockConfig
 import com.wasimaster.wmkeyboard.core.clock.ClockFormats
+import com.wasimaster.wmkeyboard.core.clock.ClockSounds
 import com.wasimaster.wmkeyboard.core.clock.LocalDay
 import com.wasimaster.wmkeyboard.core.clock.Weekdays
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Add
@@ -55,6 +56,7 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Check
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Close
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Delete
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Label
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.MusicNote
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.SkipNext
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Vibration
 import com.wasimaster.wmkeyboard.ime.KeyboardUiState
@@ -435,6 +437,8 @@ private fun AlarmEditor(edit: AlarmEdit, ui: ClockUi, act: (ClockAction) -> Unit
     val now = rememberNow(30_000L)
     val letters = remember { weekdayLetters() }
     val vibrateDescription = stringResource(R.string.ime_clock_vibrate_desc)
+    val soundDescription = stringResource(R.string.ime_clock_sound_desc)
+    var soundOpen by remember { mutableStateOf(false) }
     val preview = AlarmMath.nextFire(edit.toAlarm(null).copy(enabled = true), now)
     Column(
         Modifier
@@ -522,6 +526,13 @@ private fun AlarmEditor(edit: AlarmEdit, ui: ClockUi, act: (ClockAction) -> Unit
                 // Only the ring service can vibrate per alarm; see ChannelFeatures.
                 if (ChannelFeatures.CLOCK_RING_SERVICE) {
                     PillButton(
+                        soundName(edit.sound),
+                        icon = Icons.Outlined.MusicNote,
+                        primary = edit.sound != null,
+                        height = 28.dp,
+                        modifier = Modifier.semantics { contentDescription = soundDescription },
+                    ) { soundOpen = !soundOpen }
+                    PillButton(
                         "",
                         icon = Icons.Outlined.Vibration,
                         primary = edit.vibrate,
@@ -554,6 +565,26 @@ private fun AlarmEditor(edit: AlarmEdit, ui: ClockUi, act: (ClockAction) -> Unit
                 }
             }
         }
+        // This alarm's own sound (#1791), in reach of the pill that opened it
+        // rather than below the fold.
+        if (soundOpen) {
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(top = 4.dp)
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                ToolPanelChip(stringResource(R.string.ime_clock_sound_usual), selected = edit.sound == null) {
+                    act(ClockAction.AlarmDraft(edit.copy(sound = null)))
+                }
+                ToolPanelChip(stringResource(R.string.ime_clock_sound_phone)) { act(ClockAction.AlarmSound(file = false)) }
+                ToolPanelChip(stringResource(R.string.ime_clock_sound_file)) { act(ClockAction.AlarmSound(file = true)) }
+                ToolPanelChip(stringResource(R.string.ime_clock_sound_silent), selected = edit.sound?.isEmpty() == true) {
+                    act(ClockAction.AlarmDraft(edit.copy(sound = "")))
+                }
+            }
+        }
         ActionBar(
             buildList {
                 add(KitAction(stringResource(R.string.ime_clock_save), Icons.Outlined.Check, primary = true) { act(ClockAction.SaveAlarm) })
@@ -565,6 +596,18 @@ private fun AlarmEditor(edit: AlarmEdit, ui: ClockUi, act: (ClockAction) -> Unit
             modifier = Modifier.padding(vertical = 4.dp),
             height = 36.dp,
         )
+    }
+}
+
+/** What the sound pill says: the sound's own name once the alarm has one, and that it is gone when its file is. */
+@Composable
+private fun soundName(sound: String?): String {
+    val context = LocalContext.current
+    return when {
+        sound == null -> stringResource(R.string.ime_clock_sound_desc)
+        sound.isEmpty() -> stringResource(R.string.ime_clock_sound_silent)
+        else -> remember(sound) { ClockSounds.title(context, sound) }?.let { if (it.length > SOUND_NAME_MAX) it.take(SOUND_NAME_MAX) + "…" else it }
+            ?: stringResource(R.string.ime_clock_sound_missing)
     }
 }
 
@@ -583,6 +626,7 @@ private fun weekdayShort(): List<String> {
     return (0 until 7).map { names[Weekdays.calendarDay(it)] }
 }
 
+private const val SOUND_NAME_MAX = 18
 private val QUICK_MINUTES = listOf(10, 20, 30, 60, 90)
 private val SNOOZE_STEPS = listOf(0, 5, 10, 15, 20, 30)
 

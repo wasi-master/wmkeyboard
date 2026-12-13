@@ -3,6 +3,7 @@ package com.wasimaster.wmkeyboard.ime.clock
 import android.content.Context
 import android.text.format.DateUtils
 import com.wasimaster.wmkeyboard.app.ChannelFeatures
+import com.wasimaster.wmkeyboard.app.ClockSoundPickActivity
 import com.wasimaster.wmkeyboard.app.SpecialAccess
 import com.wasimaster.wmkeyboard.app.SpecialAccessActivity
 import com.wasimaster.wmkeyboard.core.clock.AlarmMath
@@ -12,6 +13,7 @@ import com.wasimaster.wmkeyboard.core.clock.ClockEngine
 import com.wasimaster.wmkeyboard.core.clock.ClockFormats
 import com.wasimaster.wmkeyboard.core.clock.ClockNotifications
 import com.wasimaster.wmkeyboard.core.clock.ClockPrefs
+import com.wasimaster.wmkeyboard.core.clock.ClockSounds
 import com.wasimaster.wmkeyboard.core.clock.ClockStore
 import com.wasimaster.wmkeyboard.core.clock.ClockTab
 import com.wasimaster.wmkeyboard.core.clock.DateMath
@@ -79,6 +81,13 @@ internal class ClockController(
     fun onPanelOpen() {
         if (watch == null) {
             watch = scope.launch {
+                // A sound picked for the alarm being edited (#1791), from the
+                // activity that ran the picker over the keyboard.
+                launch {
+                    ClockSounds.picked.collect { sound ->
+                        _state.update { it.copy(alarmEdit = it.alarmEdit?.copy(sound = sound)) }
+                    }
+                }
                 combine(ClockStore.get(app).state, ClockPrefs.state(app)) { d, c -> d to c }
                     .collect { (d, c) -> _state.update { it.copy(data = d, config = c) } }
             }
@@ -297,6 +306,10 @@ internal class ClockController(
             is ClockAction.AlarmDraft -> _state.update { it.copy(alarmEdit = action.edit) }
             ClockAction.AlarmLabel -> _state.value.alarmEdit?.let {
                 startText(ClockTextEntry(ClockTextField.ALARM_LABEL, it.label))
+            }
+            is ClockAction.AlarmSound -> _state.value.alarmEdit?.let { edit ->
+                val current = edit.sound ?: _state.value.config.alarmSound
+                runCatching { context.startActivity(ClockSoundPickActivity.intent(context, action.file, current)) }
             }
             ClockAction.SaveAlarm -> saveAlarm()
             ClockAction.CancelAlarmEdit -> {

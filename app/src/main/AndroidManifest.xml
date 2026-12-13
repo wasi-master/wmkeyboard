@@ -2488,6 +2488,17 @@
             android:taskAffinity=""
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
+        <!-- One alarm's own sound, from the Clock tool (#1791): Android's
+             sound list or its file picker, the same shape. -->
+        <activity
+            android:name="com.wasimaster.wmkeyboard.app.ClockSoundPickActivity"
+            android:enableOnBackInvokedCallback="true"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
         <!-- The gallery editor's "Replace the original" (#708): Android's consent
              dialog for changing a photo another app made, which only an
              activity can ask for. -->

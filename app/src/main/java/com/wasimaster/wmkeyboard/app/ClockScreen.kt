@@ -1,5 +1,8 @@
 package com.wasimaster.wmkeyboard.app
 
+import android.app.Activity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -28,6 +31,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.input.KeyboardType
 import com.wasimaster.wmkeyboard.core.clock.ClockConfig
 import kotlin.math.abs
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
@@ -71,6 +76,7 @@ import com.wasimaster.wmkeyboard.core.clock.ClockData
 import com.wasimaster.wmkeyboard.core.clock.ClockEngine
 import com.wasimaster.wmkeyboard.core.clock.ClockFormats
 import com.wasimaster.wmkeyboard.core.clock.ClockPrefs
+import com.wasimaster.wmkeyboard.core.clock.ClockSounds
 import com.wasimaster.wmkeyboard.core.clock.ClockStore
 import com.wasimaster.wmkeyboard.core.clock.HistoryKind
 import com.wasimaster.wmkeyboard.core.clock.IcuZoneNames
@@ -407,6 +413,8 @@ private fun AlarmDialog(
     var label by remember { mutableStateOf(alarm.label) }
     var vibrate by remember { mutableStateOf(alarm.vibrate) }
     var autoSnoozes by remember { mutableStateOf(alarm.autoSnoozes) }
+    // Its own sound (#1791): null for the tool's, empty for none.
+    var sound by remember { mutableStateOf(alarm.sound) }
     // One calendar day instead of weekdays (#1733), as an epoch day; null for none.
     var date by remember { mutableStateOf(alarm.date) }
     var pickingDate by remember { mutableStateOf(false) }
@@ -423,7 +431,7 @@ private fun AlarmDialog(
                 onSave(
                     alarm.copy(
                         hour = time.hour, minute = time.minute, days = if (date != null) 0 else days, label = label.trim(),
-                        vibrate = vibrate, autoSnoozes = autoSnoozes, date = date,
+                        vibrate = vibrate, autoSnoozes = autoSnoozes, date = date, sound = sound,
                     ),
                 )
             }) { Text(stringResource(ImeR.string.ime_clock_save)) }
@@ -521,8 +529,9 @@ private fun AlarmDialog(
                         label = { Text(stringResource(R.string.clock_auto_snooze_forever)) },
                     )
                 }
-                // Only the ring service can vibrate per alarm; see ChannelFeatures.
+                // Only the ring service can ring or vibrate per alarm; see ChannelFeatures.
                 if (ChannelFeatures.CLOCK_RING_SERVICE) {
+                    AlarmSoundRow(sound) { sound = it }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(stringResource(ImeR.string.ime_clock_vibrate_desc), modifier = Modifier.weight(1f))
                         Switch(checked = vibrate, onCheckedChange = { vibrate = it })
@@ -554,6 +563,69 @@ private fun AlarmDialog(
             },
         ) {
             DatePicker(state = state)
+        }
+    }
+}
+
+/** One alarm's own sound (#1791): the clock's, one of the phone's, any audio file, or none. */
+@Composable
+private fun AlarmSoundRow(sound: String?, onPick: (String?) -> Unit) {
+    val context = LocalContext.current
+    var open by remember { mutableStateOf(false) }
+    val phone = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        if (result.resultCode == Activity.RESULT_OK) onPick(ClockSounds.pickedFrom(result.data))
+    }
+    val file = rememberLauncherForActivityResult(OpenDocumentAt(PickerPlaces.CLOCK_SOUND)) { uri ->
+        if (uri != null) {
+            ClockSounds.keep(context, uri)
+            PickerPlaces.remember(context, PickerPlaces.CLOCK_SOUND, uri)
+            onPick(uri.toString())
+        }
+    }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(stringResource(ImeR.string.ime_clock_sound_desc))
+        Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
+            TextButton(onClick = { open = true }) {
+                Text(
+                    when {
+                        sound == null -> stringResource(ImeR.string.ime_clock_sound_usual)
+                        sound.isEmpty() -> stringResource(ImeR.string.ime_clock_sound_silent)
+                        else -> remember(sound) { ClockSounds.title(context, sound) } ?: stringResource(ImeR.string.ime_clock_sound_missing)
+                    },
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(ImeR.string.ime_clock_sound_usual)) },
+                    onClick = {
+                        open = false
+                        onPick(null)
+                    },
+                )
+                DropdownMenuItem(
+                    text = { Text(stringResource(ImeR.string.ime_clock_sound_phone)) },
+                    onClick = {
+                        open = false
+                        runCatching { phone.launch(ClockSounds.phonePicker(sound ?: ClockPrefs.get(context).alarmSound)) }
+                    },
+                )
+                DropdownMenuItem(
+                    text = { Text(stringResource(ImeR.string.ime_clock_sound_file)) },
+                    onClick = {
+                        open = false
+                        runCatching { file.launch(ClockSounds.FILE_TYPES) }
+                    },
+                )
+                DropdownMenuItem(
+                    text = { Text(stringResource(ImeR.string.ime_clock_sound_silent)) },
+                    onClick = {
+                        open = false
+                        onPick("")
+                    },
+                )
+            }
         }
     }
 }

@@ -65,8 +65,8 @@ data class Alarm(
     val label: String = "",
     val enabled: Boolean = true,
     /**
-     * A ringtone URI. Null rings the system's default alarm sound; an empty
-     * string rings nothing and only vibrates.
+     * The address of a sound, the phone's or a file's (#1791). Null rings the
+     * tool's alarm sound; an empty string rings nothing and only vibrates.
      */
     val sound: String? = null,
     val vibrate: Boolean = true,

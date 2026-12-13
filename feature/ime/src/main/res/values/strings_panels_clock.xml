@@ -108,6 +108,14 @@
     <string name="ime_clock_back_to_dial_desc">Back to the dial</string>
     <string name="ime_clock_add_label">Add a label</string>
     <string name="ime_clock_vibrate_desc">Vibrate</string>
+    <!-- An alarm's own sound (#1791): the editor's pill, then the choices it opens: the sound every alarm has, one from Android's list, an audio file, none. -->
+    <string name="ime_clock_sound_desc">Sound</string>
+    <string name="ime_clock_sound_usual">As in settings</string>
+    <string name="ime_clock_sound_phone">Phone\'s sounds…</string>
+    <string name="ime_clock_sound_file">A file…</string>
+    <string name="ime_clock_sound_silent">Silent</string>
+    <!-- In place of the sound's name, when its file was deleted: the alarm then rings with the usual sound. -->
+    <string name="ime_clock_sound_missing">Sound not found</string>
     <string name="ime_clock_cancel">Cancel</string>
     <string name="ime_clock_save">Save</string>
     <string name="ime_clock_auto_snooze_default">Unanswered: as in settings</string>

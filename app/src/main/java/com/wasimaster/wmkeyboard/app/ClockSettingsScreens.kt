@@ -3,8 +3,6 @@ package com.wasimaster.wmkeyboard.app
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
-import android.media.RingtoneManager
-import android.net.Uri
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -20,6 +18,7 @@ import com.wasimaster.wmkeyboard.core.clock.ClockConfig
 import com.wasimaster.wmkeyboard.core.clock.ClockEngine
 import com.wasimaster.wmkeyboard.core.clock.ClockNotifications
 import com.wasimaster.wmkeyboard.core.clock.ClockPrefs
+import com.wasimaster.wmkeyboard.core.clock.ClockSounds
 import com.wasimaster.wmkeyboard.core.clock.InsertFormat
 import com.wasimaster.wmkeyboard.core.settings.ToolbarTool
 import com.wasimaster.wmkeyboard.core.notify.WmNotifications
@@ -410,50 +409,19 @@ private fun SoundRow(
     val context = LocalContext.current
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (result.resultCode != Activity.RESULT_OK) return@rememberLauncherForActivityResult
-        val picked = result.data?.pickedUri()
-        val default = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
-        onPick(
-            when {
-                picked == null -> ""
-                picked == default -> null
-                else -> picked.toString()
-            },
-        )
+        val picked = ClockSounds.pickedFrom(result.data)
+        onPick(picked.takeUnless(ClockSounds::isPhoneDefault))
     }
     val name = when {
         uri == null && followsAlarm -> stringResource(R.string.clock_sound_same_as_alarm)
         uri == null -> stringResource(R.string.clock_sound_default)
         uri.isEmpty() -> stringResource(R.string.clock_sound_silent)
-        else -> remember(uri) { soundTitle(context, Uri.parse(uri)) } ?: stringResource(R.string.clock_sound_default)
+        else -> remember(uri) { ClockSounds.title(context, uri) } ?: stringResource(R.string.clock_sound_default)
     }
     NavRow(title, value = name) {
-        val intent = Intent(RingtoneManager.ACTION_RINGTONE_PICKER)
-            .putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_ALARM)
-            .putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, true)
-            .putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true)
-            .putExtra(RingtoneManager.EXTRA_RINGTONE_DEFAULT_URI, RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM))
-            .putExtra(
-                RingtoneManager.EXTRA_RINGTONE_EXISTING_URI,
-                when {
-                    uri == null -> RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
-                    uri.isEmpty() -> null
-                    else -> Uri.parse(uri)
-                },
-            )
-        runCatching { launcher.launch(intent) }
+        runCatching { launcher.launch(ClockSounds.phonePicker(uri)) }
     }
 }
-
-@Suppress("DEPRECATION")
-private fun Intent.pickedUri(): Uri? =
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-        getParcelableExtra(RingtoneManager.EXTRA_RINGTONE_PICKED_URI, Uri::class.java)
-    } else {
-        getParcelableExtra(RingtoneManager.EXTRA_RINGTONE_PICKED_URI)
-    }
-
-private fun soundTitle(context: Context, uri: Uri): String? =
-    runCatching { RingtoneManager.getRingtone(context, uri)?.getTitle(context) }.getOrNull()
 
 private fun halfHourText(context: Context, halfHours: Int, hour24: Boolean): String {
     val minutes = (halfHours * HALF_HOUR).coerceAtMost(DAY_MINUTES)

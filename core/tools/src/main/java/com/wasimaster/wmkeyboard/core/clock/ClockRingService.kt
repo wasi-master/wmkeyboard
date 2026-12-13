@@ -138,14 +138,16 @@ class ClockRingService : Service() {
             ?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "wmkeyboard:clock-ring")
             ?.apply { runCatching { acquire(silenceMs + 60_000L) } }
 
-        if (sound != "") play(sound, fadeSeconds)
+        // A sound that can't be played (its file was deleted, or it is on
+        // storage still locked before the first unlock) gives way to the
+        // clock's common one, then to the phone's.
+        if (sound != "") play(listOfNotNull(sound, config.alarmSound?.ifEmpty { null }).distinct(), fadeSeconds)
         if (vibrate) vibrate()
         handler.postDelayed({ ClockEngine.unansweredAll(this) }, silenceMs)
     }
 
-    private fun play(sound: String?, fadeSeconds: Int) {
-        val candidates = listOfNotNull(
-            sound?.let { runCatching { Uri.parse(it) }.getOrNull() },
+    private fun play(sounds: List<String>, fadeSeconds: Int) {
+        val candidates = sounds.mapNotNull { runCatching { Uri.parse(it) }.getOrNull() } + listOfNotNull(
             RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM),
             RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE),
             RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION),
