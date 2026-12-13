@@ -4550,6 +4550,7 @@ private fun PreviewFieldCaption(field: EditorPreviewField) {
         EditorPreviewField.EMAIL -> CaptionText(stringResource(R.string.layout_editor_preview_field_email_caption))
         EditorPreviewField.WEB_ADDRESS -> CaptionText(stringResource(R.string.layout_editor_preview_field_web_caption))
     }
+    if (field != EditorPreviewField.TEXT) CaptionText(stringResource(R.string.layout_editor_preview_field_edit_caption))
 }
 
 /**
