@@ -2609,6 +2609,9 @@ internal object SettingsRowIcons {
         put(R.string.tooldetail_calendar_default_calendar_title) { Icons.Outlined.CalendarMonth }
         put(R.string.tooldetail_calendar_default_length_title) { Icons.Outlined.HourglassEmpty }
         put(R.string.tooldetail_calendar_default_reminder_title) { Icons.Outlined.NotificationsActive }
+        // #1789: .ics files.
+        put(R.string.tooldetail_calendar_import_title) { Icons.Outlined.Download }
+        put(R.string.tooldetail_calendar_export_title) { Icons.Outlined.Upload }
         put(R.string.toolai_ai_builtin_calendar_mode_title) { Icons.Outlined.EditCalendar }
 
         // ---- AI ----

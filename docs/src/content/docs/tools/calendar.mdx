@@ -182,6 +182,16 @@ Changing or deleting one occurrence of a repeating event first asks which ones y
 
 If you changed the repeat rule itself, **This event** isn't offered, since a single day can't repeat. **Undo** can put back a single changed or removed day, a series that was cut short, and a deleted event.
 
+## Moving events in and out
+
+To bring events over from another calendar app, export them there as an `.ics` file (sometimes called iCalendar), then open **Settings › Tools › Calendar** and press **Import an .ics file** under **Calendar files**. Choose the file, then the calendar on your phone that the events should go in. A message at the end says how many were added.
+
+Repeating events keep their rule, including days that were skipped and single days that were changed. Reminders, all-day events, places, notes and **Free** come along too, and times stay right across time zones. An event that's already in that calendar is left out, so importing the same file twice doesn't give you two of everything. Canceled events, tasks and invited people aren't imported. Adding the people would make some calendar accounts email each of them an invitation.
+
+**Export to an .ics file** does the reverse: pick a calendar, then where to save the file. It holds every event in that calendar, past ones included, and Google Calendar, Outlook, Apple Calendar and Thunderbird can all open it. Each calendar is a file of its own.
+
+Both work on the phone's own calendars, even if you set the tool to use [WM Calendar](/tools/wm-calendar/).
+
 ## Calendar permission
 
 The keyboard asks for calendar access in two steps, and never at install or first launch. Reading comes first: tap **Allow** in the panel and you can see your events. Writing comes the first time you save or delete an event, and is asked for together with reading. Your event waits while the dialog is up, and is saved as soon as you come back with the grant. Refuse it and the composer says so and offers **Open in calendar app** instead, which hands the event to your calendar app's own editor to save there.
@@ -192,7 +202,7 @@ Rather not give calendar access? Press **Don't ask again** under **Allow** and t
 
 Guest suggestions ask for contacts access the same way, from the **Suggest from contacts** link under the guest box. The tool reads names and addresses only while that box is open and keeps nothing afterwards.
 
-The tool writes only what you save, change or delete yourself. Nothing is changed in the background.
+The tool writes only what you save, change, import or delete yourself. Nothing is changed in the background.
 
 :::note[Not available before you unlock]
 Calendar is left out of the keyboard's direct-boot-safe tool set. It has to query a content provider that isn't available before your first unlock after a restart. Open the toolbox on a still-locked device and Calendar isn't listed there at all, so there's no broken panel to walk into. The arithmetic and sensor tools (the calculator, the unit converter, the compass, the level, the moon phase) are still there, but anything that reads the calendar provider is not.

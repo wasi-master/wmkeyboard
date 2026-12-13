@@ -172,7 +172,14 @@ object DeviceCalendar {
      * The calendars an event can be added to: visible ones the user may write
      * in, the primary one of each account first. Empty without READ_CALENDAR.
      */
-    fun writableCalendars(context: Context): List<DeviceCalendarInfo> {
+    fun writableCalendars(context: Context): List<DeviceCalendarInfo> =
+        shownCalendars(context, CalendarContract.Calendars.CAL_ACCESS_CONTRIBUTOR)
+
+    /** Every visible calendar, the ones that can only be read (birthdays, a subscription) included. */
+    fun readableCalendars(context: Context): List<DeviceCalendarInfo> =
+        shownCalendars(context, CalendarContract.Calendars.CAL_ACCESS_READ)
+
+    private fun shownCalendars(context: Context, access: Int): List<DeviceCalendarInfo> {
         val projection = arrayOf(
             CalendarContract.Calendars._ID,
             CalendarContract.Calendars.CALENDAR_DISPLAY_NAME,
@@ -183,7 +190,7 @@ object DeviceCalendar {
             CalendarContract.Calendars.ACCOUNT_TYPE,
         )
         val selection = "${CalendarContract.Calendars.VISIBLE} = 1 AND " +
-            "${CalendarContract.Calendars.CALENDAR_ACCESS_LEVEL} >= ${CalendarContract.Calendars.CAL_ACCESS_CONTRIBUTOR}"
+            "${CalendarContract.Calendars.CALENDAR_ACCESS_LEVEL} >= $access"
         val out = ArrayList<DeviceCalendarInfo>()
         runCatching {
             context.contentResolver.query(CalendarContract.Calendars.CONTENT_URI, projection, selection, null, null)

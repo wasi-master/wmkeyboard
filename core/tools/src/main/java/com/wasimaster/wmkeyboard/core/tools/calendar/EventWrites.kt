@@ -57,6 +57,10 @@ data class EventRow(
     val timezone: String,
     val allDay: Boolean,
     val availability: Availability,
+    /** Only from an imported file; the composer never sets these, and an update leaves the row's own alone. */
+    val uid: String? = null,
+    val exdate: String? = null,
+    val rdate: String? = null,
 )
 
 /** Which occurrences of a repeating event a change is for. */

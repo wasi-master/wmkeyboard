@@ -2175,6 +2175,8 @@ private fun SearchStrings.toolPageRowsA(): List<SettingsSearchEntry> = listOfNot
     toolEntry(ToolbarTool.CALENDAR, R.string.tooldetail_calendar_default_calendar_title, R.string.tooldetail_calendar_default_calendar_subtitle),
     toolEntry(ToolbarTool.CALENDAR, R.string.tooldetail_calendar_default_length_title, R.string.tooldetail_calendar_default_length_subtitle),
     toolEntry(ToolbarTool.CALENDAR, R.string.tooldetail_calendar_default_reminder_title, R.string.tooldetail_calendar_default_reminder_subtitle),
+    toolEntry(ToolbarTool.CALENDAR, R.string.tooldetail_calendar_import_title, R.string.tooldetail_calendar_import_subtitle),
+    toolEntry(ToolbarTool.CALENDAR, R.string.tooldetail_calendar_export_title, R.string.tooldetail_calendar_export_subtitle),
     toolEntry(ToolbarTool.CALENDAR, R.string.tooldetail_calendar_weather_title, R.string.tooldetail_calendar_weather_subtitle),
     // #1274: Invite online.
     toolEntry(ToolbarTool.CALENDAR, R.string.invite_mobilizon_url_title, R.string.invite_info),

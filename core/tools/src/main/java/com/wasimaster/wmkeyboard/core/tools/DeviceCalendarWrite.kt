@@ -326,6 +326,9 @@ object DeviceCalendarWrite {
         put(Events.AVAILABILITY, if (row.availability == Availability.FREE) Events.AVAILABILITY_FREE else Events.AVAILABILITY_BUSY)
         put(Events.HAS_ALARM, if (reminders.isEmpty()) 0 else 1)
         put(Events.HAS_ATTENDEE_DATA, if (guests.isEmpty()) 0 else 1)
+        row.uid?.let { put(Events.UID_2445, it) }
+        row.exdate?.let { put(Events.EXDATE, it) }
+        row.rdate?.let { put(Events.RDATE, it) }
     }
 
     /** An exception is one occurrence: its own start and end, never a rule. */

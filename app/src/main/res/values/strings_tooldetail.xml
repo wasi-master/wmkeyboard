@@ -165,6 +165,39 @@
     <string name="tooldetail_calendar_week_start_info">Out of the box the calendar starts each week on the day your phone\'s region uses, for example Monday in most of Europe and Sunday in the US. Pick a day to start every week on it instead. It changes the month grid, the small months in the event editor and the weekday row of a repeating event.</string>
     <!-- %1$s is a weekday, the one the phone's region starts weeks on. -->
     <string name="tooldetail_calendar_week_start_phone">Like the phone (%1$s)</string>
+    <!-- The calendar's .ics files (#1789). -->
+    <string name="tooldetail_calendar_files_group">Calendar files</string>
+    <string name="tooldetail_calendar_files_info">Most calendar apps can save and open .ics files, so this is how events move from one to another. Repeats, reminders, all-day events and time zones come along. People invited to an event don\'t: adding them could send each of them an invitation.</string>
+    <string name="tooldetail_calendar_import_title">Import an .ics file</string>
+    <string name="tooldetail_calendar_import_subtitle">Add the events in a calendar file to a calendar on this phone</string>
+    <string name="tooldetail_calendar_import_progress">Adding events: %1$d of %2$d</string>
+    <string name="tooldetail_calendar_import_unreadable">That file isn\'t a calendar file, or it couldn\'t be read</string>
+    <string name="tooldetail_calendar_import_empty">That file has no events in it</string>
+    <plurals name="tooldetail_calendar_import_pick">
+        <item quantity="one">Add %1$d event to</item>
+        <item quantity="other">Add %1$d events to</item>
+    </plurals>
+    <plurals name="tooldetail_calendar_imported">
+        <item quantity="one">%1$d event added.</item>
+        <item quantity="other">%1$d events added.</item>
+    </plurals>
+    <plurals name="tooldetail_calendar_import_already">
+        <item quantity="one">%1$d was already there.</item>
+        <item quantity="other">%1$d were already there.</item>
+    </plurals>
+    <plurals name="tooldetail_calendar_import_failed">
+        <item quantity="one">%1$d couldn\'t be added.</item>
+        <item quantity="other">%1$d couldn\'t be added.</item>
+    </plurals>
+    <string name="tooldetail_calendar_export_title">Export to an .ics file</string>
+    <string name="tooldetail_calendar_export_subtitle">Save a calendar\'s events as a file other calendar apps can open</string>
+    <string name="tooldetail_calendar_export_pick">Which calendar?</string>
+    <string name="tooldetail_calendar_export_failed">The calendar couldn\'t be saved there</string>
+    <plurals name="tooldetail_calendar_exported">
+        <item quantity="one">%1$d event saved</item>
+        <item quantity="other">%1$d events saved</item>
+    </plurals>
+    <string name="tooldetail_calendar_files_no_calendar">There\'s no calendar on this phone to use. Add an account with a calendar, or make one in a calendar app.</string>
     <!-- Holidays in the calendar (#1589). -->
     <string name="tooldetail_calendar_holidays_group">Holidays</string>
     <string name="tooldetail_calendar_holidays_title">Show holidays</string>

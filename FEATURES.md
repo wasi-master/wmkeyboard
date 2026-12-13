@@ -2463,6 +2463,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Foreign repeat rules kept — A rule the editor cannot model shows as Custom and is written back verbatim
     - Reminders, Busy/Free, calendar picker, overlap warning, time zone kept from the selection
     - Guests with contact suggestions — Attendee rows diffed so nobody is re-invited; the account may email invitations on sync
+    - Import and export .ics files — Into or out of one calendar on the phone: repeats with their skipped and changed days, reminders, all-day, time zones (Outlook's names and file-described zones too); events already there are left out, guests never imported (#1789)
     - Insert as text — One line in the user's date format, from the event sheet or the composer
     - Undo — Add, single delete, cancelled occurrence, cut series
     - Holidays `RARE` — Off by default: public, religious and optional days of 246 countries and territories, 2025 to 2035, from a 70 KB file in the APK built from the MIT `holidays` package; the phone's region until another country is picked (#1589)

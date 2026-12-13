@@ -1519,6 +1519,7 @@ internal fun ToolDetailSettings(
             CalendarHolidaysGroup(repository, settings)
             CalendarOnThisDayGroup(repository, settings)
             CalendarNewEventRows(repository, settings)
+            CalendarFilesGroup()
             WmCalendarLinkGroup()
             // The forecast is fetched, so the offline build leaves the group out.
             if (!OfflineBuild.isThisBuild) SettingsGroup(stringResource(R.string.tooldetail_calendar_weather_group), level = SettingLevel.STANDARD) {
