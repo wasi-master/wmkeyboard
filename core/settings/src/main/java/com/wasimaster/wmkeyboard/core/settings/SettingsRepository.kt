@@ -9191,11 +9191,11 @@ data class AppUiSettings(
     val settingsDepth: SettingsDepth = SettingsDepth.AUTO,
     /**
      * Whether a group whose rows sit above the settings depth ends in a
-     * "N more settings" row that opens them in place. Off, the rows are
-     * simply not there, which is what the depth is for; on is for someone
-     * who wants to know where the rest went.
+     * "N more settings" row that opens them in place. On until switched off
+     * (#1769): a page that left settings out without a word sent people
+     * looking for them elsewhere. Off, the rows are simply not there.
      */
-    val hiddenSettingsRows: Boolean = false,
+    val hiddenSettingsRows: Boolean = true,
     /**
      * Rows that only show while another setting turns them on are drawn all
      * the time, greyed out and untouchable while that setting is off (#1112),

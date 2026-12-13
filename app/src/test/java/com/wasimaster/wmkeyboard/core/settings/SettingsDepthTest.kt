@@ -1,6 +1,7 @@
 package com.wasimaster.wmkeyboard.core.settings
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** [KeyboardSettings.settingsDepthResolved]: the depth the settings app shows at. */
@@ -50,5 +51,10 @@ class SettingsDepthTest {
     @Test
     fun `the default is auto`() {
         assertEquals(SettingsDepth.AUTO, SettingsDefaults.appUi.settingsDepth)
+    }
+
+    @Test
+    fun `a group says where its hidden settings are until that is switched off`() {
+        assertTrue(SettingsDefaults.appUi.hiddenSettingsRows)
     }
 }

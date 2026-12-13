@@ -48,11 +48,11 @@ import kotlinx.coroutines.flow.drop
  *
  * Every row carries a [SettingLevel]; the depth in force ([SettingsDepth],
  * stored in `AppUiSettings.settingsDepth` and resolved by the nav host)
- * decides which levels are drawn. A row above the depth is not drawn at all.
- * It keeps its value, a link or a search still reaches it ([DepthReveal]), and
- * About › App has the two controls: the depth itself, and a switch that puts a
- * "N more settings" row ([MoreSettingsRow]) at the end of each group that hid
- * something, for whoever wants to know where the rest went.
+ * decides which levels are drawn. A row above the depth waits behind a
+ * "N more settings" row ([MoreSettingsRow]) at the end of its group. It keeps
+ * its value, a link or a search still reaches it ([DepthReveal]), and
+ * About › App has the two controls: the depth itself, and a switch, on by
+ * default (#1769), that takes the "N more settings" rows away.
  *
  * The point is parity with the keyboards most people come from: at Simple
  * the app shows about what they offer. Nothing here changes what the
