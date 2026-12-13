@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Translations a person wrote or checked. tools/i18n/pull-play-translations.py
+     never writes these keys into strings.xml beside this file, so a Play pull
+     keeps them. A key here must not also be in that strings.xml: a resource
+     declared twice fails the build. -->
+<resources>
+    <string name="core_input_cjk_pack_furigana_subtitle">كانجىلىق سۆزلەرنىڭ ئوقۇلۇشلىرى، تاللانغان ياپونچە تېكىستكە furigana قوشۇش ئۈچۈن.</string>
+    <string name="core_input_cjk_pack_furigana_title">Furigana ئوقۇلۇشلىرى</string>
+    <string name="core_input_cjk_pack_hanja_subtitle">Hangul سۆزلىرى ۋە ئۇلارنىڭ Hanja يېزىلىشى، 300,000 تۈر. كۇنۇپكا تاختىسى تەكلىپ بەلبېغىدا Hanja تەكلىپ قىلىش ئۈچۈن بۇ بوغچىنى تەلەپ قىلىدۇ.</string>
+    <string name="core_input_cjk_pack_hunspell_ar_subtitle">Ayaspell، شۇڭا سۆز ئالدى-كەينى قوشۇمچىلىرى بىلەن بىرگە تونۇلىدۇ ۋە ئۇنىڭدىكى خاتا يېزىلىش تۈزىتىلىدۇ.</string>
+    <string name="core_input_cjk_pack_ru_yo_subtitle">«ё نى قايتۇرۇش» ئوقۇيدىغان تىزىملىك، تاللانغان رۇسچە تېكىستتە ё نى ئەسلىگە قايتۇرۇش ئۈچۈن.</string>
+    <string name="core_input_cjk_pack_ru_yo_title">ё بار سۆزلەر</string>
+    <string name="core_input_cjk_pack_wubi_subtitle">Wubi كودلىرىنى خەنزۇ يېزىقلىرى ۋە ئىبارىلەرگە ئايلاندۇرىدىغان جەدۋەل، 93,000 قۇر. كۇنۇپكا تاختىسى Wubi تەرتىپى ئۈچۈن بۇ بوغچىنى تەلەپ قىلىدۇ.</string>
+</resources>

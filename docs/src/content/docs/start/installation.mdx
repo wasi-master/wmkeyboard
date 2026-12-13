@@ -39,11 +39,11 @@ Each release on the [GitHub releases page](https://github.com/wasi-master/wmkeyb
 
    **Standard** carries the keyboard and English, and fetches the rest when you use it. Features that need their own code (offline voice typing, grammar checking, the scanner, handwriting, on-device translation and on-device AI) download it the first time you use them. [Every feature library](/privacy/offline/#every-feature-library) is listed with what it adds. On Android 11 and later, the app's own screens download another language when you pick it, about 2 MB each. On Android 7 to 10, the standard build's screens stay in English. Every download is checked against a checksum built into the app.
 
-   **All languages** is the standard build with all 48 interface languages built in, so nothing has to be downloaded to see the app in yours. Take it on Android 7 to 10. It installs over the standard build and back, and its updater keeps you on it.
+   **All languages** is the standard build with all 49 interface languages built in, so nothing has to be downloaded to see the app in yours. Take it on Android 7 to 10. It installs over the standard build and back, and its updater keeps you on it.
 
    **Offline** has the internet permission removed, and is otherwise the standard build: English, with no feature libraries inside. It can't download anything, including its own update check, so you fetch the interface languages and feature libraries you want on another device and [import them](/privacy/offline/#the-offline-build), along with any language packs, models and GIF packs. Interface languages need Android 11 or later; on Android 7 to 10, take **offline, all languages** instead, which has all 48 built in. See [A build with no internet permission](/development/building/#a-build-with-no-internet-permission).
 
-   **No Google libraries** is the [F-Droid build](/start/editions/), which leaves out Google's ML Kit and LiteRT. The release attaches it for each processor with all 48 interface languages, and from 0.6.7 also in English only for `arm64-v8a` (`-fdroid-en.apk`), which is much smaller. All of them carry the same signature as the other builds, so each installs over the others. Their update check sends you to F-Droid, and an update from the F-Droid app brings back the all-languages build, so get the next English-only one from the releases page.
+   **No Google libraries** is the [F-Droid build](/start/editions/), which leaves out Google's ML Kit and LiteRT. The release attaches it for each processor with all 49 interface languages, and from 0.6.7 also in English only for `arm64-v8a` (`-fdroid-en.apk`), which is much smaller. All of them carry the same signature as the other builds, so each installs over the others. Their update check sends you to F-Droid, and an update from the F-Droid app brings back the all-languages build, so get the next English-only one from the releases page.
 
 3. Pick your CPU architecture. Almost every phone made since 2017 is `arm64-v8a`. Older or budget devices are `armeabi-v7a`. The `universal` APK holds both and works on either, at several times the download size. The offline build comes in `arm64-v8a` and `universal`, the offline all-languages build in `universal` only.
 
@@ -72,7 +72,7 @@ Up to 0.6.2, each release also had a Lite edition. If you installed it from GitH
    ./gradlew assembleEnDebug     # English only
    ```
 
-   The task name is the language build, then the build type. `Intl` is all 48 languages and `En` is English alone. Add `-Pwmkb.enableFdroid=true` to build what F-Droid builds, without Google's SDKs.
+   The task name is the language build, then the build type. `Intl` is all 49 languages and `En` is English alone. Add `-Pwmkb.enableFdroid=true` to build what F-Droid builds, without Google's SDKs.
 
    For a release build, replace `Debug` with `Release`. A release build needs your own signing keystore. Without one the APK comes out unsigned, and Android refuses to install it. The debug builds above are signed with the local debug key and install fine on your own device.
 
@@ -96,7 +96,7 @@ The GitHub builds and the Google Play copy have every feature. F-Droid's is the 
 
 This is about the words the app shows you, not the ones you type. Every layout, every dictionary and every prediction model is in every build.
 
-The app's own text exists in 48 languages besides English. F-Droid, the Google Play copy and the offline all-languages build carry or fetch them on their own. The standard GitHub build carries English and, on Android 11 and later, downloads your phone's language by itself a few seconds after it first starts (about 2 MB). Pick another under About, then App language. The offline build takes the same language files, but [imported](/privacy/offline/#interface-languages) from the release page. You can also set it under Settings, then Apps, then WM Keyboard, then Language, on Android 13 and up.
+The app's own text exists in 49 languages besides English. F-Droid, the Google Play copy and the offline all-languages build carry or fetch them on their own. The standard GitHub build carries English and, on Android 11 and later, downloads your phone's language by itself a few seconds after it first starts (about 2 MB). Pick another under About, then App language. The offline build takes the same language files, but [imported](/privacy/offline/#interface-languages) from the release page. You can also set it under Settings, then Apps, then WM Keyboard, then Language, on Android 13 and up.
 
 The translations are machine translations from Google Play, and nobody has read them line by line, so expect the occasional clumsy sentence. A string with no translation yet falls back to English. See [Languages overview](/languages/overview/) for the list and the caveats.
 

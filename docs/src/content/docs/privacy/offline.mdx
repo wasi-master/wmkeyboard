@@ -14,7 +14,7 @@ Typing never needs the internet. Layouts, prediction, autocorrect, gesture typin
 
 Every GitHub release has an **offline** build: the standard app with the internet permission taken out, so Android refuses every connection it tries. From 0.6.4 it is about the size of the standard build, because it leaves out the same two things the standard build downloads only when you want them:
 
-- **Interface languages.** The app's own screens are in English. Each of the other 48 languages is one small file on the release page, `wmkeyboard-<version>-vc<code>-lang-<code>.apk`, about 2 MB.
+- **Interface languages.** The app's own screens are in English. Each of the other 49 languages is one small file on the release page, `wmkeyboard-<version>-vc<code>-lang-<code>.apk`, about 2 MB.
 - **Feature libraries.** The native code behind offline voice typing, grammar and spell checking, the scanners, handwriting, the RIME, Mozc and Chewing engines, Firefox Translations and on-device AI. Each library is one file.
 
 Typing, prediction, autocorrect, gesture typing, the clipboard and every tool that needs neither of those work straight after install. For the rest, fetch the files you want on another device and import them; nothing is pushed at you that you never use. Up to 0.6.3 the offline build carried all of it: 275 MB for `arm64-v8a`, against about 22 MB now.
@@ -33,7 +33,7 @@ Pick a language under **App language**. If its file isn't on the phone yet, a me
 
 The import accepts a pack only if it is signed with the same key as the app and carries this version's number, so a pack from another release, or from anyone else, is refused.
 
-Language packs need Android 11 or later, which added the way for an app to load another APK's text. **On Android 7 to 10 the offline build shows English only.** For those phones each release also has an **offline, all languages** build, `full-intl-nointernet-universal.apk`, with all 48 languages built in. It is the same app otherwise, it takes feature libraries the same way, and it installs over the offline build and back without losing a setting. Take it on Android 11 and later too if you would rather not import a language.
+Language packs need Android 11 or later, which added the way for an app to load another APK's text. **On Android 7 to 10 the offline build shows English only.** For those phones each release also has an **offline, all languages** build, `full-intl-nointernet-universal.apk`, with all 49 languages built in. It is the same app otherwise, it takes feature libraries the same way, and it installs over the offline build and back without losing a setting. Take it on Android 11 and later too if you would rather not import a language.
 
 ### Feature libraries
 

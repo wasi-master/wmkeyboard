@@ -212,15 +212,19 @@ val channelManifests = listOfNotNull(
 // ("en,ar,bn,…,zh-CN"), read off the res/values-xx folders so the in-app
 // picker cannot drift from what is actually translated. English is the
 // unqualified res/values (see resources.properties).
-val translatedLocales: String = run {
+//
+// [playOnly] leaves out a language that has only strings_by_hand.xml, the
+// translations people sent: Play adds no split for those.
+fun translatedLocales(playOnly: Boolean = false): String {
     val folder = Regex("values-([a-z]{2,3})(?:-r([A-Z]{2}))?")
     val tags = file("src/main/res").listFiles().orEmpty().mapNotNull { dir ->
         val match = folder.matchEntire(dir.name) ?: return@mapNotNull null
-        if (!File(dir, "strings.xml").isFile) return@mapNotNull null
+        val files = if (playOnly) listOf("strings.xml") else listOf("strings.xml", "strings_by_hand.xml")
+        if (files.none { File(dir, it).isFile }) return@mapNotNull null
         val (language, region) = match.destructured
         if (region.isEmpty()) language else "$language-$region"
     }
-    (listOf("en") + tags.sorted()).joinToString(",")
+    return (listOf("en") + tags.sorted()).joinToString(",")
 }
 
 // Sideload packaging. With `-Pwmkb.splitApks=true`, assemble<Variant> emits one
@@ -360,7 +364,7 @@ android {
         buildConfigField("Boolean", "ENABLE_CRASH_SCREEN", "${flag("wmkb.enableCrashScreen", "WMKB_ENABLE_CRASH_SCREEN")}")
         // How many interface languages the `intl` build adds to English, for the
         // English-only build's App language row to name when it offers them.
-        buildConfigField("int", "TRANSLATED_LANGUAGE_COUNT", "${translatedLocales.split(',').size - 1}")
+        buildConfigField("int", "TRANSLATED_LANGUAGE_COUNT", "${translatedLocales().split(',').size - 1}")
     }
 
     // Interface languages, the words the app shows rather than the ones it
@@ -368,7 +372,7 @@ android {
     // resources.arsc is stored uncompressed that lands on every APK whole,
     // which roughly doubles the English build. So on GitHub the choice is the
     // downloader's:
-    // - intl: English plus the 48 translated languages.
+    // - intl: English plus the 49 translated languages.
     // - en:   English only, which is what every build before 0.5.10 was.
     // Nothing else differs. Same applicationId, same signing key and same
     // versionCode, so either one installs over the other as a plain update and
@@ -396,13 +400,13 @@ android {
         // build's `en` takes the same packs, imported from a file.
         create("intl") {
             dimension = "languages"
-            buildConfigField("String", "APP_LOCALES", "\"$translatedLocales\"")
+            buildConfigField("String", "APP_LOCALES", "\"${translatedLocales()}\"")
             buildConfigField("Boolean", "LANGUAGE_PACKS", "false")
         }
         create("en") {
             dimension = "languages"
             val packs = githubChannel
-            val shipped = if (playStoreChannel || packs) translatedLocales else "en"
+            val shipped = if (playStoreChannel || packs) translatedLocales(playOnly = playStoreChannel) else "en"
             buildConfigField("String", "APP_LOCALES", "\"$shipped\"")
             buildConfigField("Boolean", "LANGUAGE_PACKS", "$packs")
         }
