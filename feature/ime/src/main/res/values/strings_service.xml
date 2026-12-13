@@ -87,6 +87,8 @@
     <string name="ime_ai_open_settings_action">Open settings</string>
     <string name="ime_ai_download_model_action">Download a model</string>
     <string name="ime_ai_run_action">Run</string>
+    <!-- Chip shown after an AI result replaced the user's text. Puts the user's own text back. -->
+    <string name="ime_ai_undo_rewrite">Undo rewrite</string>
     <!-- Chip next to Run that opens a list of the instructions typed before. -->
     <string name="ime_ai_recent_action">Recent</string>
     <!-- Chip shown while that list is open: empties it. -->

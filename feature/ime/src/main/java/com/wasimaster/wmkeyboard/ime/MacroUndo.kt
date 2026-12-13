@@ -75,6 +75,19 @@ object MacroUndo {
     }
 
     /**
+     * Whether [field], whose first character sits at [origin] in the editor,
+     * still holds [entry]'s output where it went in. A selection whose place
+     * was never known is looked for instead, and has to be there exactly once.
+     */
+    fun standsIn(entry: MacroUndoEntry.Selection, field: String, origin: Int?): Boolean {
+        val text = entry.replacement
+        if (text.isEmpty()) return false
+        if (entry.start >= 0 && origin != null) return field.startsWith(text, entry.start - origin)
+        val first = field.indexOf(text)
+        return first >= 0 && field.indexOf(text, first + 1) < 0
+    }
+
+    /**
      * The edits that turn the text [edits] produced back into [before],
      * expressed in that produced text's coordinates and back-to-front, so
      * they apply the way the originals did.

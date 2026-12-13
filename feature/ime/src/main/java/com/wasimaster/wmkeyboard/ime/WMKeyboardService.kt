@@ -146,6 +146,7 @@ import com.wasimaster.wmkeyboard.core.selection.Places
 import com.wasimaster.wmkeyboard.core.selection.SelectionMacro
 import com.wasimaster.wmkeyboard.core.selection.TextCodecs
 import com.wasimaster.wmkeyboard.core.selection.SelectionMacros
+import com.wasimaster.wmkeyboard.core.selection.TextEdit
 import com.wasimaster.wmkeyboard.core.clipboard.ClipCopyRules
 import com.wasimaster.wmkeyboard.core.clipboard.ClipPlainLetters
 import com.wasimaster.wmkeyboard.core.clipboard.CopyTidy
@@ -11379,6 +11380,7 @@ open class WMKeyboardService : InputMethodService() {
             // The rewrites the bar remembered were about the old field, and a
             // conversion still running was for it too.
             macroUndo.clear()
+            clearAiRewriteUndo()
             macroJob?.cancel()
             macroSeq++
             // And the words Learn from text read: they were this field's.
@@ -12632,6 +12634,7 @@ open class WMKeyboardService : InputMethodService() {
         }
         lastSelectionUpdateAt = SystemClock.uptimeMillis()
         followDeletionCaret(newSelStart, newSelEnd)
+        followAiRewrite()
         // The first half of a caret nudge (#662): the caret is on its way
         // straight back, so nothing about where it is now is worth acting on.
         if (revealDetourStart >= 0) {
@@ -28394,6 +28397,8 @@ open class WMKeyboardService : InputMethodService() {
             clearDeletionRun()
             return
         }
+        if (action == StripOfferAction.UndoAiRewrite) return undoAiRewrite()
+        if (action == StripOfferAction.DismissAiRewriteUndo) return clearAiRewriteUndo()
         if (_uiState.value.learnOffer != null) {
             when (action) {
                 is StripOfferAction.Accept -> acceptLearnOffer()
@@ -28467,6 +28472,7 @@ open class WMKeyboardService : InputMethodService() {
             StripOfferAction.ToggleLegacyFont,
             StripOfferAction.OpenPasswordManager, StripOfferAction.DismissPasswordManager,
             StripOfferAction.UndoDelete, StripOfferAction.DismissDeleteUndo,
+            StripOfferAction.UndoAiRewrite, StripOfferAction.DismissAiRewriteUndo,
             -> Unit
         }
     }
@@ -52731,6 +52737,7 @@ open class WMKeyboardService : InputMethodService() {
      * box, ready to run or to change, or one or all of them off the list.
      */
     fun onAiPanelAction(action: AiPanelAction) {
+        if (action == AiPanelAction.UndoReplace) return undoAiRewrite()
         val ai = _uiState.value.ai as? AiUi.CustomInput ?: return
         val next = when (action) {
             is AiPanelAction.PickInstruction -> {
@@ -52743,6 +52750,7 @@ open class WMKeyboardService : InputMethodService() {
                 aiPromptHistory.clear(ai.action.id)
                 ai.copy(history = emptyList())
             }
+            AiPanelAction.UndoReplace -> return
         }
         _uiState.update { if (it.ai is AiUi.CustomInput) it.copy(ai = next) else it }
     }
@@ -55265,13 +55273,114 @@ open class WMKeyboardService : InputMethodService() {
         if (ai.sourceFromSelection) {
             val now = currentInputConnection?.getSelectedText(0)?.toString()
             if (now != null && now.trim() == ai.sourceText.trim()) {
+                // The rewrite is remembered for the selection bar's Undo; the
+                // same entry stands behind this panel's.
+                val earlier = macroUndo.peek()
                 rewriteSelection(aiInsertableText(ai))
+                macroUndo.peek()?.takeIf { it !== earlier }?.let(::offerAiRewriteUndo)
             } else {
                 commitToField(aiInsertableText(ai))
             }
             return
         }
-        replaceFieldText(aiInsertableText(ai))
+        replaceFieldWithAiText(aiInsertableText(ai))
+    }
+
+    /**
+     * [replaceFieldText] for an AI result, keeping what it replaced for the
+     * "Undo rewrite" chip (#1813). Not kept when the field could only be read
+     * in part: what was outside the window would be lost by putting it back.
+     */
+    private fun replaceFieldWithAiText(text: String) {
+        val before = extractFieldText()
+        val readWhole = fieldTextComplete
+        val origin = fieldTextOrigin ?: 0
+        replaceFieldText(text)
+        if (!readWhole || before.isEmpty() || before == text) return
+        // As the field holds it, not as it was sent: an editor may end it with
+        // a line of its own. One that has not caught up yet still reads as
+        // before, and then what was sent is the best word there is.
+        val after = extractFieldText().takeIf { it.isNotEmpty() && it != before } ?: text
+        val start = (minOf(expectedSelStart, expectedSelEnd) - origin).takeIf { it in 0..before.length } ?: before.length
+        val end = (maxOf(expectedSelStart, expectedSelEnd) - origin).takeIf { it in start..before.length } ?: start
+        offerAiRewriteUndo(
+            MacroUndoEntry.WholeField(before, after, listOf(TextEdit(0, before.length, after)), start, end),
+        )
+    }
+
+    // ---- AI panel: taking a Replace back (#1813) ----
+
+    /**
+     * The AI results that went into the field in place of the user's text,
+     * newest last, with the text each one replaced. The same entries, and the
+     * same way back ([putBack]), as the selection bar's Undo, in a stack of
+     * their own: the bar forgets its rewrites as soon as the selection goes.
+     * Held in memory only, and only until the field changes or the chip goes.
+     */
+    private val aiRewrites = MacroUndoStack(limit = 5)
+    private var aiRewriteJob: Job? = null
+
+    /**
+     * Puts the chip up for [entry]. It stays while the AI panel is open, where
+     * the result is still being looked at, and for [AI_UNDO_CHIP_MS] on the
+     * strip after that.
+     */
+    private fun offerAiRewriteUndo(entry: MacroUndoEntry) {
+        aiRewrites.push(entry)
+        // Refused for its length: nothing older can be put back over it.
+        if (aiRewrites.peek() !== entry) return clearAiRewriteUndo()
+        showAiRewriteUndo()
+    }
+
+    private fun showAiRewriteUndo() {
+        aiRewriteJob?.cancel()
+        if (aiRewrites.isEmpty) return clearAiRewriteUndo()
+        _uiState.update { it.copy(undoChips = it.undoChips.copy(aiRewrite = true)) }
+        aiRewriteJob = serviceScope.launch {
+            _uiState.first { it.panel != PanelMode.AI }
+            delay(AI_UNDO_CHIP_MS)
+            clearAiRewriteUndo()
+        }
+    }
+
+    private fun clearAiRewriteUndo() {
+        aiRewriteJob?.cancel()
+        aiRewriteJob = null
+        aiRewrites.clear()
+        if (_uiState.value.aiRewriteUndo) {
+            _uiState.update { it.copy(undoChips = it.undoChips.copy(aiRewrite = false)) }
+        }
+    }
+
+    /**
+     * The caret moved while the chip is up. A move on its own leaves it; text
+     * typed, deleted or sent since means there is nothing to put back safely,
+     * and the chip goes rather than answer a tap with a refusal.
+     */
+    private fun followAiRewrite() {
+        val entry = aiRewrites.peek() ?: return
+        if (!rewriteInPlace(entry)) clearAiRewriteUndo()
+    }
+
+    /** Whether the field still reads the way [entry] left it. */
+    private fun rewriteInPlace(entry: MacroUndoEntry): Boolean {
+        val field = extractFieldText()
+        return when (entry) {
+            is MacroUndoEntry.WholeField -> field == entry.after
+            is MacroUndoEntry.Selection -> MacroUndo.standsIn(entry, field, fieldTextOrigin)
+        }
+    }
+
+    /** The chip tapped: the text the last AI result replaced goes back where it was. */
+    private fun undoAiRewrite() {
+        val entry = aiRewrites.peek() ?: return
+        vibrate()
+        if (!rewriteInPlace(entry) || !putBack(entry) { aiRewrites.pop() }) {
+            clearAiRewriteUndo()
+            toast(R.string.ime_selection_macro_nothing_to_undo_toast)
+            return
+        }
+        showAiRewriteUndo()
     }
 
     fun onAiInsert() {
@@ -64084,7 +64193,20 @@ open class WMKeyboardService : InputMethodService() {
     /** Put back the last rewrite, when the field still holds it. */
     private fun onSelectionUndo() {
         val entry = macroUndo.peek() ?: return
-        val ic = currentInputConnection ?: return
+        if (putBack(entry) { macroUndo.pop() }) return
+        macroUndo.clear()
+        republishSelectionMacros(runCatching { currentInputConnection?.getSelectedText(0)?.toString() }.getOrNull())
+        toast(R.string.ime_selection_macro_nothing_to_undo_toast)
+    }
+
+    /**
+     * Puts back what [entry] replaced, when the field still holds what it was
+     * replaced with; false, with the field untouched, when it does not.
+     * [found] runs just before the text goes back, for the caller to take the
+     * entry off its stack: the bar republished on the way reads what is left.
+     */
+    private fun putBack(entry: MacroUndoEntry, found: () -> Unit): Boolean {
+        val ic = currentInputConnection ?: return true
         when (entry) {
             is MacroUndoEntry.Selection -> {
                 var now = runCatching { ic.getSelectedText(0)?.toString() }.getOrNull()
@@ -64098,27 +64220,16 @@ open class WMKeyboardService : InputMethodService() {
                     expectedSelEnd = entry.start + entry.replacement.length
                     now = runCatching { ic.getSelectedText(0)?.toString() }.getOrNull()
                 }
-                if (now != entry.replacement) {
-                    macroUndo.clear()
-                    republishSelectionMacros(now)
-                    toast(R.string.ime_selection_macro_nothing_to_undo_toast)
-                    return
-                }
-                macroUndo.pop()
+                if (now != entry.replacement) return false
+                found()
                 rewriteSelection(entry.original, record = false, raw = true)
             }
             is MacroUndoEntry.WholeField -> {
-                val field = extractFieldText()
-                if (field != entry.after) {
-                    macroUndo.clear()
-                    republishSelectionMacros(runCatching { ic.getSelectedText(0)?.toString() }.getOrNull())
-                    toast(R.string.ime_selection_macro_nothing_to_undo_toast)
-                    return
-                }
-                macroUndo.pop()
+                if (extractFieldText() != entry.after) return false
+                found()
                 val inverse = MacroUndo.invert(entry.before, entry.edits).map { GrammarEdit(it.start, it.end, it.text) }
                 if (!replaceFieldSpans(inverse)) {
-                    if (!fieldTextComplete) return
+                    if (!fieldTextComplete) return true
                     replaceFieldText(entry.before)
                 }
                 val origin = fieldTextOrigin ?: 0
@@ -74581,6 +74692,9 @@ open class WMKeyboardService : InputMethodService() {
          * that delete's doing and not a message sent; see [messageTaken].
          */
         private const val OWN_DELETION_ECHO_MS = 1_000L
+
+        /** How long "Undo rewrite" stays on the strip once the AI panel is closed (#1813). */
+        private const val AI_UNDO_CHIP_MS = 10_000L
 
         /**
          * How much text behind the caret is read to tell an opening quote from

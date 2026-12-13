@@ -2887,6 +2887,12 @@ sealed interface StripOfferAction {
 
     /** The same chip's ✕: leave the text as it is. */
     data object DismissDeleteUndo : StripOfferAction
+
+    /** The "Undo rewrite" chip (#1813): put back the text an AI result replaced. */
+    data object UndoAiRewrite : StripOfferAction
+
+    /** The same chip's ✕: keep the AI's text. */
+    data object DismissAiRewriteUndo : StripOfferAction
 }
 
 /**
@@ -3702,6 +3708,12 @@ data class UndoChips(
      * moves the caret.
      */
     val deletionUndo: DeletionChip? = null,
+    /**
+     * An AI result has just replaced the user's text, and the text it
+     * replaced can be put back (#1813): an "Undo rewrite" chip on the AI
+     * panel, and on the strip for a few seconds once the panel is closed.
+     */
+    val aiRewrite: Boolean = false,
 )
 /** What the enter key and the smart punctuation key show in place of their laid-out faces. */
 data class KeyFaces(
@@ -4996,6 +5008,7 @@ data class KeyboardUiState(
     val capturingScreen: Boolean get() = pictures.capturingScreen
     val correctionUndo: String? get() = undoChips.correctionUndo
     val deletionUndo: DeletionChip? get() = undoChips.deletionUndo
+    val aiRewriteUndo: Boolean get() = undoChips.aiRewrite
     val glideWord: String? get() = glideStroke.glideWord
     val glidePhrase: List<String> get() = glideStroke.glidePhrase
     val glideCase: GlideCase get() = glideStroke.glideCase

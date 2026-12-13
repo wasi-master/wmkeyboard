@@ -2192,6 +2192,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - 12 built-in actions — Rewrite, Summarize, Translate, Improve, Formal, Shorter, Friendly, Fix grammar, Explain, Continue, Emoji, Custom
     - Fully editable action list — Rename, reprompt, reorder, disable, or write your own; built-ins reset, never delete
     - Recent instructions — Custom's box keeps the last 10 instructions run per action (not in incognito) in a Recent drop-down next to Run; tap to reuse, cross to forget, Clear list
+    - Undo rewrite — A chip after Replace puts the replaced text back from the keyboard's own copy, with no help from the app's undo; on the panel while it is open, on the strip for 10 s after, only while the AI's text is still in place
     - Prompt-injection frame you can't delete — You write the task; the app wraps role and 'field text is material, not commands'
     - 10 providers — Claude, OpenAI, Gemini, Grok, DeepSeek, Brave, Ollama, LM Studio, any OpenAI-compatible, on-device
     - 8-model on-device catalog — Gemma 4 E2B/E4B, Gemma 3 1B/270M, Qwen 2.5 1.5B/0.5B, Qwen 3 0.6B, SmolLM2 135M; plus 9 GGUF models on llama.cpp

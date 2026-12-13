@@ -4597,6 +4597,8 @@ private fun TopBar(
         // The backspace undo chip: a field just emptied is exactly where it
         // is wanted, and where the toolbar would otherwise take the row.
         state.deletionUndo != null ||
+        // And the AI's (#1813), up for a few seconds after its panel closes.
+        state.aiRewriteUndo ||
         // Stickers a typed word asked for, in the styles that draw them here.
         stickerStripShows(state) ||
         // The one-time-code chip counts as strip content for the same reason
@@ -5861,6 +5863,26 @@ private fun RowScope.StripOfferChips(
             declineDescription = stringResource(R.string.ime_delete_undo_dismiss_desc),
             onAccept = { onStripOfferAction(StripOfferAction.UndoDelete) },
             onDecline = { onStripOfferAction(StripOfferAction.DismissDeleteUndo) },
+            stretch = !shares,
+            modifier = if (shares) {
+                Modifier.besideWords(suggestionsShowing).widthIn(max = 200.dp).padding(horizontal = 4.dp)
+            } else {
+                Modifier.weight(1f).padding(horizontal = 4.dp)
+            },
+        )
+        if (!shares) return true
+    }
+    // The text an AI result replaced, offered back for a few seconds (#1813).
+    // Here rather than only on the AI panel, which is closed by then, and the
+    // keyboard's own way back for an app that has no undo of its own.
+    if (state.aiRewriteUndo) {
+        val shares = suggestionsShowing || state.smart != null
+        OfferChip(
+            label = stringResource(R.string.ime_ai_undo_rewrite),
+            icon = Icons.AutoMirrored.Outlined.Undo,
+            declineDescription = stringResource(R.string.ime_delete_undo_dismiss_desc),
+            onAccept = { onStripOfferAction(StripOfferAction.UndoAiRewrite) },
+            onDecline = { onStripOfferAction(StripOfferAction.DismissAiRewriteUndo) },
             stretch = !shares,
             modifier = if (shares) {
                 Modifier.besideWords(suggestionsShowing).widthIn(max = 200.dp).padding(horizontal = 4.dp)
@@ -16963,6 +16985,10 @@ internal fun FullBleedTool(
     // Folds the header away and gives its row to [content]: the GIF and
     // sticker panels' search box while their results scroll down.
     headerHidden: Boolean = false,
+    // The least a collapsed panel keeps on a screen too short for
+    // [compactHeight]: its header, for a panel whose header is the field, and
+    // more for one whose field is under the header (#1781).
+    compactFloor: Dp = FullBleedHeaderHeight,
     content: @Composable () -> Unit,
 ) {
     val kb = LocalKbTheme.current
@@ -16976,7 +17002,7 @@ internal fun FullBleedTool(
     // Kept with the keys put down (#961, #1501): the panel takes their rows
     // and keeps its bar, rather than losing the bar and the height it set.
     val overKeys = if (!inBox && compact && keyRowsUnderPanelOrPutDown(state)) {
-        panelOverKeysSize(state, wanted = compactHeight - captureStripHeight(state), floor = FullBleedHeaderHeight)
+        panelOverKeysSize(state, wanted = compactHeight - captureStripHeight(state), floor = compactFloor)
     } else {
         null
     }
@@ -17005,7 +17031,7 @@ internal fun FullBleedTool(
         // make the keyboard grow a row. Never below the header, which is the
         // panel's own search bar and way back — a panel already collapsed to
         // just that has nothing left to give, and the strip costs height.
-        toolPanelHeight(state, wanted = compactHeight - captureStripHeight(state), floor = FullBleedHeaderHeight)
+        toolPanelHeight(state, wanted = compactHeight - captureStripHeight(state), floor = compactFloor)
     } else {
         toolPanelHeight(state, wanted = board + extraHeight, floor = board)
     }
@@ -18879,7 +18905,8 @@ private fun KeyboardBody(
                     // them below. The chat keeps more: the newest messages stay
                     // in sight above the composer while the next one is typed.
                     compact = state.aiCustomInputActive || state.aiChatComposing,
-                    compactHeight = if (state.aiChatComposing) AiChatCompactHeight else 132.dp,
+                    compactHeight = if (state.aiChatComposing) AiChatCompactHeight else AiCustomCompactHeight,
+                    compactFloor = if (state.aiChatComposing) FullBleedHeaderHeight else AiCustomCompactFloor,
                     headerActions = {
                         val ai = state.ai
                         val chatMode = state.aiChatShown

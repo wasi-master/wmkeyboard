@@ -5,11 +5,13 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -160,6 +162,7 @@ internal fun AiPanel(
         onReport = onReport,
         onOpenToolSettings = onOpenToolSettings,
         onToggleRecent = { recentShown = !recentShown },
+        onUndoReplace = { onPanel(AiPanelAction.UndoReplace) },
     )
     val focusedResult = state.focusedIndex(FocusRegion.RESULTS)
 
@@ -277,101 +280,15 @@ internal fun AiPanel(
             // panel is compact here), run on the field text via Run or Enter.
             // No chip grid — like the dictionary/translate search modes, the
             // header chevron is the way back out.
-            is AiUi.CustomInput -> Column(Modifier.fillMaxSize()) {
-                val blank = ai.instruction.isEmpty()
-                val inputShape = kb.cardShape()
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth()
-                        .clip(inputShape)
-                        .frostGlass(kb, inputShape, FrostSurface.CHIPS)
-                        .background(kb.chip)
-                        .chipBorder(kb, inputShape)
-                        .padding(horizontal = 10.dp, vertical = 8.dp),
-                ) {
-                    if (recentOpen) {
-                        // The instructions run before, newest first, in the
-                        // box's place (#1758): a tap puts one in the box to
-                        // run or change, the cross takes it off the list.
-                        RecentInstructions(
-                            items = ai.history,
-                            onPick = {
-                                recentShown = false
-                                onPanel(AiPanelAction.PickInstruction(it))
-                            },
-                            onForget = { onPanel(AiPanelAction.ForgetInstruction(it)) },
-                        )
-                    } else {
-                        // The shared field, whose caret shows where the keys type
-                        // (#1633). It draws the focus switch (#665) as well. Its
-                        // lines are closer together here: the box is a short one.
-                        CompositionLocalProvider(LocalTextStyle provides LocalTextStyle.current.copy(lineHeight = 18.sp)) {
-                            ClipEditText(
-                                text = ai.instruction,
-                                // The example has to match what the instruction
-                                // will actually do: with an empty field there is
-                                // no "this" to make a haiku out of.
-                                placeholder = stringResource(
-                                    if (state.aiHasText) R.string.ime_ai_custom_hint_text else R.string.ime_ai_custom_hint_empty,
-                                ),
-                                textColor = kb.chipText,
-                                placeholderColor = kb.secondaryText,
-                                placeholderLines = 2,
-                            )
-                        }
-                    }
-                }
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    // Only the instruction is required: with an empty field
-                    // Custom writes from scratch rather than transforming.
-                    ToolPanelChip(
-                        stringResource(R.string.ime_ai_run_action),
-                        selected = !blank,
-                        enabled = !blank,
-                        modifier = Modifier.focusRing(focusedResult == 0),
-                    ) { onRunCustom() }
-                    if (ai.history.isNotEmpty()) {
-                        // The drop-down of past instructions (#1758).
-                        Spacer(Modifier.width(6.dp))
-                        ToolPanelChip(
-                            stringResource(R.string.ime_ai_recent_action),
-                            selected = recentOpen,
-                            mark = Icons.Outlined.ExpandMore,
-                            modifier = Modifier.focusRing(focusedResult == 1),
-                        ) { recentShown = !recentShown }
-                        if (recentOpen) {
-                            Spacer(Modifier.width(6.dp))
-                            ToolPanelChip(
-                                stringResource(R.string.ime_ai_recent_clear),
-                            ) {
-                                recentShown = false
-                                onPanel(AiPanelAction.ClearInstructions)
-                            }
-                        }
-                    }
-                    Spacer(Modifier.width(8.dp))
-                    val provider = stringResource(state.settings.ai.provider.labelRes)
-                    Text(
-                        if (state.aiHasText) {
-                            stringResource(R.string.ime_ai_custom_body, provider)
-                        } else {
-                            stringResource(R.string.ime_ai_custom_empty_body, provider)
-                        },
-                        color = kb.secondaryText,
-                        fontSize = 11.sp,
-                        lineHeight = 13.sp,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-            }
+            is AiUi.CustomInput -> CustomInput(
+                state = state,
+                ai = ai,
+                recentOpen = recentOpen,
+                focusedResult = focusedResult,
+                onRecent = { recentShown = it },
+                onRunCustom = onRunCustom,
+                onPanel = onPanel,
+            )
             is AiUi.Loading -> Column(Modifier.fillMaxSize()) {
                 ActionChips(actions, onAction, running = ai.action)
                 Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -559,6 +476,19 @@ internal fun AiPanel(
                         .horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(5.dp),
                 ) {
+                    // Replace has put the result in the field: the text that
+                    // was there before, one tap away (#1813). First in the
+                    // row, where a list of actions too long for it cannot
+                    // push it off the edge.
+                    if (state.aiRewriteUndo) {
+                        val undoIndex = (if (state.settings.ai.diffView && ai.diffable && !ai.generating) 2 else 0) +
+                            (if (hasMarkdown) 1 else 0) + (if (ai.generating) 0 else 1)
+                        ToolPanelChip(
+                            stringResource(R.string.ime_ai_undo_rewrite),
+                            selected = true,
+                            modifier = Modifier.focusRing(state.focusedIndex(FocusRegion.CHIPS) == undoIndex),
+                        ) { onPanel(AiPanelAction.UndoReplace) }
+                    }
                     for ((index, action) in actions.withIndex()) {
                         ToolPanelChip(
                             aiActionLabel(action),
@@ -599,6 +529,7 @@ private fun AiFocusTargets(
     onReport: () -> Unit,
     onOpenToolSettings: (ToolbarTool) -> Unit,
     onToggleRecent: () -> Unit,
+    onUndoReplace: () -> Unit,
 ) {
     val ai = state.ai
     val chips: List<() -> Unit> = if (ai is AiUi.Ready) {
@@ -610,6 +541,7 @@ private fun AiFocusTargets(
             }
             if (hasMarkdown) add(onToggleStripMarkdown)
             if (!ai.generating) add(onReport)
+            if (state.aiRewriteUndo) add(onUndoReplace)
         }
     } else {
         modelPicks.map { it.onClick }
@@ -1110,7 +1042,165 @@ private fun DiffSummary(diff: TextDiff.Result?) {
 internal fun aiActionLabel(spec: AiActionSpec): String =
     BuiltInAiActions.labelRes(spec)?.let { stringResource(it) } ?: spec.name
 
-@OptIn(ExperimentalLayoutApi::class)
+/** The AI panel's height while an instruction is typed into it: the header, a box of about three lines, and Run under it. */
+internal val AiCustomCompactHeight = 208.dp
+
+/** The least it gets on a short screen: the header and a box of one line, with Run beside it. */
+internal val AiCustomCompactFloor = FullBleedHeaderHeight + 52.dp
+
+/** Below this the box and the row of chips under it no longer both fit, and they share one line. */
+private val CustomInputStackedHeight = 92.dp
+
+/**
+ * The box an instruction is typed in, with Run, the Recent list (#1758) and a
+ * line on what it will run on.
+ *
+ * The box always has the room (#1781). It used to take what the row under it
+ * left over, which once the suggestion strip had been paid for was nothing:
+ * the instruction was typed unseen, and showed only with the keys put down.
+ * On a panel too short for both, Run and Recent stand beside the box instead
+ * and the line of explanation goes.
+ */
+@Composable
+private fun CustomInput(
+    state: KeyboardUiState,
+    ai: AiUi.CustomInput,
+    recentOpen: Boolean,
+    focusedResult: Int?,
+    onRecent: (Boolean) -> Unit,
+    onRunCustom: () -> Unit,
+    onPanel: (AiPanelAction) -> Unit,
+) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        if (maxHeight < CustomInputStackedHeight) {
+            Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+                InstructionBox(state, ai, recentOpen, onRecent, onPanel, Modifier.weight(1f).fillMaxHeight())
+                Spacer(Modifier.width(6.dp))
+                CustomInputChips(ai, recentOpen, focusedResult, onRecent, onRunCustom, onPanel, clear = false)
+            }
+        } else {
+            Column(Modifier.fillMaxSize()) {
+                InstructionBox(state, ai, recentOpen, onRecent, onPanel, Modifier.weight(1f).fillMaxWidth())
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    CustomInputChips(ai, recentOpen, focusedResult, onRecent, onRunCustom, onPanel, clear = true)
+                    Spacer(Modifier.width(8.dp))
+                    val provider = stringResource(state.settings.ai.provider.labelRes)
+                    Text(
+                        if (state.aiHasText) {
+                            stringResource(R.string.ime_ai_custom_body, provider)
+                        } else {
+                            stringResource(R.string.ime_ai_custom_empty_body, provider)
+                        },
+                        color = LocalKbTheme.current.secondaryText,
+                        fontSize = 11.sp,
+                        lineHeight = 13.sp,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** The instruction being typed, or the Recent list in its place while that is open. */
+@Composable
+private fun InstructionBox(
+    state: KeyboardUiState,
+    ai: AiUi.CustomInput,
+    recentOpen: Boolean,
+    onRecent: (Boolean) -> Unit,
+    onPanel: (AiPanelAction) -> Unit,
+    modifier: Modifier,
+) {
+    val kb = LocalKbTheme.current
+    val shape = kb.cardShape()
+    Box(
+        modifier = modifier
+            .clip(shape)
+            .frostGlass(kb, shape, FrostSurface.CHIPS)
+            .background(kb.chip)
+            .chipBorder(kb, shape)
+            .padding(horizontal = 10.dp, vertical = 8.dp),
+    ) {
+        if (recentOpen) {
+            // The instructions run before, newest first, in the box's place
+            // (#1758): a tap puts one in the box to run or change, the cross
+            // takes it off the list.
+            RecentInstructions(
+                items = ai.history,
+                onPick = {
+                    onRecent(false)
+                    onPanel(AiPanelAction.PickInstruction(it))
+                },
+                onForget = { onPanel(AiPanelAction.ForgetInstruction(it)) },
+            )
+        } else {
+            // The shared field, whose caret shows where the keys type (#1633).
+            // It draws the focus switch (#665) as well. Its lines are closer
+            // together here: the box is a short one.
+            CompositionLocalProvider(LocalTextStyle provides LocalTextStyle.current.copy(lineHeight = 18.sp)) {
+                ClipEditText(
+                    text = ai.instruction,
+                    // The example has to match what the instruction will
+                    // actually do: with an empty field there is no "this" to
+                    // make a haiku out of.
+                    placeholder = stringResource(
+                        if (state.aiHasText) R.string.ime_ai_custom_hint_text else R.string.ime_ai_custom_hint_empty,
+                    ),
+                    textColor = kb.chipText,
+                    placeholderColor = kb.secondaryText,
+                    placeholderLines = 2,
+                )
+            }
+        }
+    }
+}
+
+/** Run, then Recent once there is a list, then Clear list while it is open and there is room ([clear]). */
+@Composable
+private fun CustomInputChips(
+    ai: AiUi.CustomInput,
+    recentOpen: Boolean,
+    focusedResult: Int?,
+    onRecent: (Boolean) -> Unit,
+    onRunCustom: () -> Unit,
+    onPanel: (AiPanelAction) -> Unit,
+    clear: Boolean,
+) {
+    val blank = ai.instruction.isEmpty()
+    // Only the instruction is required: with an empty field Custom writes from
+    // scratch rather than transforming.
+    ToolPanelChip(
+        stringResource(R.string.ime_ai_run_action),
+        selected = !blank,
+        enabled = !blank,
+        modifier = Modifier.focusRing(focusedResult == 0),
+    ) { onRunCustom() }
+    if (ai.history.isEmpty()) return
+    // The drop-down of past instructions (#1758).
+    Spacer(Modifier.width(6.dp))
+    ToolPanelChip(
+        stringResource(R.string.ime_ai_recent_action),
+        selected = recentOpen,
+        mark = Icons.Outlined.ExpandMore,
+        modifier = Modifier.focusRing(focusedResult == 1),
+    ) { onRecent(!recentOpen) }
+    if (recentOpen && clear) {
+        Spacer(Modifier.width(6.dp))
+        ToolPanelChip(stringResource(R.string.ime_ai_recent_clear)) {
+            onRecent(false)
+            onPanel(AiPanelAction.ClearInstructions)
+        }
+    }
+}
+
 /**
  * The Recent list (#1758): instructions run before with the action whose box
  * is open, newest first, one per line. It scrolls in the box's own space,
@@ -1156,6 +1246,7 @@ private fun RecentInstructions(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ActionChips(
     actions: List<AiActionSpec>,

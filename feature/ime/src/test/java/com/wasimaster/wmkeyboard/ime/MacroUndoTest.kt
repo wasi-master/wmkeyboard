@@ -42,6 +42,24 @@ class MacroUndoTest {
     }
 
     @Test
+    fun `a rewrite is put back only where it went in`() {
+        val e = MacroUndoEntry.Selection("teh cat", "the cat", 4)
+        assertTrue(MacroUndo.standsIn(e, "See the cat run", 0))
+        // Extracted from an offset into the field.
+        assertTrue(MacroUndo.standsIn(e, "the cat run", 4))
+        // Moved along by something typed in front of it.
+        assertFalse(MacroUndo.standsIn(e, "See, the cat run", 0))
+        assertFalse(MacroUndo.standsIn(e, "See", 0))
+        assertFalse(MacroUndo.standsIn(e, "the cat", 10))
+        // An editor that never said where: there once, or not at all.
+        val lost = e.copy(start = -1)
+        assertTrue(MacroUndo.standsIn(lost, "See the cat run", 0))
+        assertFalse(MacroUndo.standsIn(lost, "the cat, the cat", 0))
+        assertFalse(MacroUndo.standsIn(lost, "a dog", 0))
+        assertTrue(MacroUndo.standsIn(e, "See the cat run", null))
+    }
+
+    @Test
     fun `inverted edits round-trip, whatever the lengths`() {
         val before = "the cat and the dog and the end"
         val edits = listOf(TextEdit(24, 27, "THE"), TextEdit(12, 15, "a"), TextEdit(0, 3, "those"))
