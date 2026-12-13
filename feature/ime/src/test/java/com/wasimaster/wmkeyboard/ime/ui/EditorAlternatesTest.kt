@@ -32,12 +32,12 @@ class EditorAlternatesTest {
     }
 
     @Test
-    fun `the strip removes on it and a little above, at any distance to the side`() {
+    fun `the strip removes on it and a little below, at any distance to the side`() {
         val strip = Rect(100f, 200f, 160f, 236f)
         assertTrue(onRemoveStrip(Offset(120f, 220f), strip))
-        assertTrue(onRemoveStrip(Offset(10f, 180f), strip))
-        assertFalse(onRemoveStrip(Offset(120f, 240f), strip))
-        assertFalse(onRemoveStrip(Offset(120f, 100f), strip))
+        assertTrue(onRemoveStrip(Offset(10f, 260f), strip))
+        assertFalse(onRemoveStrip(Offset(120f, 190f), strip))
+        assertFalse(onRemoveStrip(Offset(120f, 300f), strip))
         // Not laid out yet.
         assertFalse(onRemoveStrip(Offset.Zero, Rect.Zero))
     }

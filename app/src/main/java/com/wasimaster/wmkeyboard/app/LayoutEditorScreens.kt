@@ -106,6 +106,7 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.FileOpen
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.FileUpload
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Share
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wasimaster.wmkeyboard.BuildConfig
@@ -168,6 +169,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.InputChip
@@ -202,6 +204,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -3060,6 +3063,8 @@ internal fun KeyLayoutEditorScreen(
                 )
             }
             if (fieldPreview) PreviewAsChips(previewAs) { previewAs = it }
+            // As far from the chips to the grid as from one strip's to the other's.
+            Spacer(Modifier.height((CompactChipTouch - CompactChipHeight) / 2))
             val gridScroll = rememberScrollState()
             val fillRows = settings.watch { it.layoutBehavior.fillRows }
             val ceiling = LocalConfiguration.current.screenHeightDp.dp * ActualSizePreviewShare
@@ -4493,7 +4498,7 @@ private fun PreviewAsChips(preview: EditorPreviewAs, onChange: (EditorPreviewAs)
                 FilterChip(
                     selected = field == preview.field,
                     onClick = { onChange(preview.copy(field = field)) },
-                    modifier = Modifier.height(CompactChipHeight),
+                    modifier = Modifier.compactChip(),
                     label = {
                         Text(
                             stringResource(
@@ -4521,7 +4526,7 @@ private fun PreviewEnterChip(selected: EnterAction?, onSelect: (EnterAction?) ->
         FilterChip(
             selected = selected != null,
             onClick = { open = true },
-            modifier = Modifier.height(CompactChipHeight).widthIn(max = PreviewEnterChipMaxWidth),
+            modifier = Modifier.compactChip().widthIn(max = PreviewEnterChipMaxWidth),
             label = {
                 Text(
                     stringResource(R.string.layout_editor_preview_enter_chip, stringResource(previewEnterName(selected))),
@@ -4814,7 +4819,7 @@ private fun PopupsChip(on: Boolean, onChange: (Boolean) -> Unit) {
     FilterChip(
         selected = on,
         onClick = { onChange(!on) },
-        modifier = Modifier.height(CompactChipHeight),
+        modifier = Modifier.compactChip(),
         label = { Text(stringResource(R.string.layout_editor_popups_chip), maxLines = 1) },
         leadingIcon = {
             Icon(
@@ -4849,6 +4854,14 @@ private fun CompactChips(content: @Composable () -> Unit) {
     CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides CompactChipTouch, content = content)
 }
 
+/**
+ * A chip of [CompactChips]: drawn [CompactChipHeight] tall in the middle of the
+ * [CompactChipTouch] it stands in. The order matters. With the height outside
+ * it, the chip reported the height alone and the strips touched each other and
+ * the grid (#1656).
+ */
+private fun Modifier.compactChip(): Modifier = minimumInteractiveComponentSize().height(CompactChipHeight)
+
 /** How tall a chip in [CompactChips] is drawn. */
 private val CompactChipHeight = 28.dp
 
@@ -4860,7 +4873,7 @@ private fun LayerChip(title: String, selected: Boolean, authored: Boolean, onCli
     FilterChip(
         selected = selected,
         onClick = onClick,
-        modifier = Modifier.height(CompactChipHeight),
+        modifier = Modifier.compactChip(),
         label = { Text(title, maxLines = 1) },
         leadingIcon = if (authored) {
             {
@@ -5007,6 +5020,11 @@ internal fun EditorGrid(
     // motion, where a lifted key is still the clearest way to say which one
     // the finger has, it simply does not travel there.
     val lift = remember { Animatable(0f) }
+    // How far above the finger the key in the air rides, at full lift, so it
+    // is never under it (#1612). Measured at the screen's own density: the
+    // grid may be drawn smaller than that, and the finger is not.
+    val fingerClearPx = LocalResources.current.displayMetrics.density * DragFingerClearDp
+    fun riseOf(seat: Size): Float = seat.height - dragGrab.y + fingerClearPx
     // The key on its way down after a drop, or back to where it came from
     // after a cancel. Null the rest of the time, and always under Reduce
     // motion, where the key is simply in its new seat on the next frame.
@@ -5035,7 +5053,8 @@ internal fun EditorGrid(
         settle = if (still || key == null || seat == null) {
             null
         } else {
-            DropSettle(key, from = ref, to = to, rowsAtDrop = rowsAtDrop, size = seat.size, start = dragPointer.value - dragGrab)
+            val start = dragPointer.value - dragGrab - Offset(0f, riseOf(seat.size) * lift.value)
+            DropSettle(key, from = ref, to = to, rowsAtDrop = rowsAtDrop, size = seat.size, start = start)
         }
         if (settle == null) scope.launch { lift.snapTo(0f) }
     }
@@ -5294,7 +5313,7 @@ internal fun EditorGrid(
                                     // Keyed on the key, not its seat, so a key a
                                     // drop pushed along is the same cell in its new
                                     // seat and can glide there.
-                                    key(cellKey) {
+                                    key(cellId(cellKey, KeyRef(r, c), selection, popup != null)) {
                                         EditorKeyCell(
                                             key = cellKey,
                                             kb = kb,
@@ -5323,6 +5342,10 @@ internal fun EditorGrid(
                         gap = dropGap,
                         pointer = dragPointer,
                         grab = dragGrab,
+                        rise = ::riseOf,
+                        // At actual size the grid scrolls within itself, and
+                        // nothing of it shows above its top edge.
+                        topLimit = if (actualSize) 0f else Float.NEGATIVE_INFINITY,
                         origin = gridOrigin,
                         settle = settle,
                         lift = lift.asState(),
@@ -5337,6 +5360,14 @@ internal fun EditorGrid(
     }
 }
 
+/**
+ * What a cell of the grid is known by: its key, so it stays the same cell when
+ * the key moves. The one with its popup open goes by its place instead: every
+ * edit made in the popup changes the key, and a cell known by it was taken away
+ * and put back with the popup's window, which blinked (#1612).
+ */
+private fun cellId(key: Key, ref: KeyRef, selection: KeyRef?, popup: Boolean): Any = if (popup && ref == selection) ref else key
+
 /** How long the keys take to fade behind a popup. */
 private const val PopupFadeMs = 150
 
@@ -5346,8 +5377,8 @@ private const val PopupKeyFade = 0.35f
 
 /**
  * The two things a drag draws over the grid: the caret at the gap the key would
- * fall into, and the key itself under the finger — and after the drop, the key
- * on its way down into its seat ([settle]). Nothing at all while both [from]
+ * fall into, and the key itself, [rise] above the finger — and after the drop,
+ * the key on its way down into its seat ([settle]). Nothing at all while both [from]
  * and [settle] are null, which is every frame outside a drag.
  *
  * [pointer] and [origin] arrive as state rather than as values, and are read
@@ -5355,6 +5386,9 @@ private const val PopupKeyFade = 0.35f
  * it in composition would recompose the whole grid at that rate. Read where it
  * is, the frame costs one placement of one box. [lift] is read the same way,
  * in the key's layer, so raising and lowering it costs a redraw of that layer.
+ *
+ * The finger is on the gap the caret marks, and covers both. So the caret runs
+ * on up out of the row to the key over the finger, where it can be seen.
  */
 @Composable
 private fun DragDecorations(
@@ -5364,6 +5398,9 @@ private fun DragDecorations(
     gap: KeyRef?,
     pointer: State<Offset>,
     grab: Offset,
+    rise: (Size) -> Float,
+    /** The highest the key in the air is drawn, in the grid's own coordinates. */
+    topLimit: Float,
     origin: State<Offset>,
     settle: DropSettle?,
     lift: State<Float>,
@@ -5382,6 +5419,27 @@ private fun DragDecorations(
         val thickness = 3.dp
         val flat = gapBar.height == 0f
         val half = with(density) { (thickness / 2).roundToPx() }
+        val held = from?.let { bounds[it]?.size }
+        if (!flat && held != null) {
+            Box(
+                Modifier
+                    .layout { measurable, _ ->
+                        val bottom = gapBar.top
+                        // Where the raised key's lower edge is, as it is placed below.
+                        val keyBottom = pointer.value.y - grab.y + held.height - rise(held) * lift.value
+                        val height = (bottom - keyBottom).roundToInt().coerceAtLeast(0)
+                        val placeable = measurable.measure(Constraints.fixed(thickness.roundToPx(), height))
+                        layout(0, 0) {
+                            val at = origin.value
+                            placeable.place(
+                                (gapBar.left - at.x).roundToInt() - half,
+                                (bottom - at.y).roundToInt() - height,
+                            )
+                        }
+                    }
+                    .background(kb.accent),
+            )
+        }
         Box(
             modifier = Modifier
                 .offset {
@@ -5399,7 +5457,7 @@ private fun DragDecorations(
                 .background(kb.accent),
         )
     }
-    // The same cell, drawn once more under the finger, at the size it was
+    // The same cell, drawn once more above the finger, at the size it was
     // drawn in the grid — a key two columns wide picks up two columns wide.
     // After the drop it is the settle's copy, at the size it was picked up at.
     val key: Key
@@ -5417,11 +5475,11 @@ private fun DragDecorations(
         modifier = Modifier
             .offset {
                 val at = if (from != null) {
-                    pointer.value - grab - origin.value
+                    pointer.value - grab - origin.value - Offset(0f, rise(seat) * lift.value)
                 } else {
                     (settle?.at?.value ?: Offset.Zero) - origin.value
                 }
-                IntOffset(at.x.roundToInt(), at.y.roundToInt())
+                IntOffset(at.x.roundToInt(), at.y.coerceAtLeast(topLimit).roundToInt())
             }
             // Lifted: a touch bigger than its seat, casting a shadow on the
             // grid, and a touch see-through so the caret under it still reads.
@@ -5453,6 +5511,9 @@ private fun DragDecorations(
 
 /** How much bigger than its seat a picked-up key is drawn. */
 private const val DropLiftScale = 1.05f
+
+/** How far over the finger's centre the lower edge of a picked-up key is, in the screen's own dp. */
+private const val DragFingerClearDp = 28f
 
 /** The shadow a picked-up key casts on the grid. */
 private val DropLiftElevation = 8.dp
@@ -5730,7 +5791,7 @@ internal fun EditorBand(
             for (slot in slots) {
                 val ref = KeyRef(slot.row, slot.col)
                 // Keyed like the plain rows' cells, and for the same reason.
-                key(slot.key) {
+                key(cellId(slot.key, ref, selection, popup != null)) {
                     EditorKeyCell(
                         key = slot.key,
                         kb = kb,
@@ -5819,7 +5880,7 @@ private fun EditorHexBand(
         content = {
             for (slot in board.slots) {
                 val ref = KeyRef(slot.row, slot.col)
-                key(slot.key) {
+                key(cellId(slot.key, ref, selection, popup != null)) {
                     EditorKeyCell(
                         key = slot.key,
                         kb = kb,

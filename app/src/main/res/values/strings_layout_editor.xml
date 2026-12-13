@@ -942,7 +942,7 @@
     <string name="layout_editor_key_hint_text_hint_alternate">What the corner of the key shows, for example ,?! on a full stop. It does not change what a press and hold types. Blank shows <xliff:g id="alternate" example="1">%1$s</xliff:g>.</string>
     <string name="layout_editor_popup_preview_title">The popup</string>
     <!-- Under the popup. "Add" and "Remove" are the two buttons of the popup; see layout_editor_popup_add and layout_editor_popup_remove. -->
-    <string name="layout_editor_popup_caption">The keyboard shows the popup like this, and the highlighted entry is what a plain press and hold types. Press another entry to put it first. To move an entry, press and hold it, then drag it. To take it out, drag it up onto Remove.</string>
+    <string name="layout_editor_popup_caption">The keyboard shows the popup like this, and the highlighted entry is what a plain press and hold types. Press another entry to put it first. To move an entry, press and hold it, then drag it. To take it out, drag it down onto Remove.</string>
     <string name="layout_editor_popup_caption_empty">This key has no popup yet. Press Add, or type its alternates below.</string>
     <string name="layout_editor_popup_caption_added">Faded entries are not in this layout. The keyboard adds them, and you can have some of them without changing a setting: the shortcuts on A, C, V, X, Z and Y, the letters of your other languages, and the marks on the full stop. If you move one or take it out, this key keeps the entries you see here and the keyboard adds no more.</string>
     <string name="layout_editor_popup_caption_field">This is the popup in the type of field you selected above the grid, with the entries that field adds. To change it, select Ordinary text there.</string>
