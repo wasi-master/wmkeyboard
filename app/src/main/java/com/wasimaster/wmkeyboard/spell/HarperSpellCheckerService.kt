@@ -1,31 +1,24 @@
 package com.wasimaster.wmkeyboard.spell
 
 import android.Manifest
+import android.content.ComponentCallbacks2
 import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
-import android.os.UserManager
 import android.provider.ContactsContract
 import android.service.textservice.SpellCheckerService
 import android.view.textservice.SentenceSuggestionsInfo
 import android.view.textservice.SuggestionsInfo
 import android.view.textservice.TextInfo
-import com.wasimaster.wmkeyboard.core.dictionaries.DictionaryStore
-import com.wasimaster.wmkeyboard.core.directboot.DirectBoot
 import com.wasimaster.wmkeyboard.core.grammar.GrammarChecker
 import com.wasimaster.wmkeyboard.core.grammar.GrammarLint
 import com.wasimaster.wmkeyboard.core.prediction.ContactEmails
 import com.wasimaster.wmkeyboard.core.prediction.ContactNames
-import com.wasimaster.wmkeyboard.core.prediction.MappedTrie
-import com.wasimaster.wmkeyboard.core.prediction.PackedTrie
-import com.wasimaster.wmkeyboard.core.prediction.SuggestionEngine
-import com.wasimaster.wmkeyboard.core.prediction.UserLexicon
-import com.wasimaster.wmkeyboard.core.prediction.WordSource
-import com.wasimaster.wmkeyboard.core.prediction.topWords
+import com.wasimaster.wmkeyboard.core.script.LanguageRegistry
 import com.wasimaster.wmkeyboard.core.settings.GrammarDialect
 import com.wasimaster.wmkeyboard.core.settings.SettingsRepository
-import com.wasimaster.wmkeyboard.core.transliteration.BengaliPhoneticIndex
+import com.wasimaster.wmkeyboard.core.settings.SpellCheckerSettings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -33,9 +26,10 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
-import java.io.File
 import java.text.BreakIterator
 import java.util.Locale
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 /**
  * WM Keyboard as Android's spell checker: the red underline in other apps,
@@ -43,7 +37,10 @@ import java.util.Locale
  *
  * One service, two halves. Spelling comes from the same word lists the strip
  * reads (#511), in every language with a list on the phone: the downloaded
- * list, English's bundled one, and the user's learned words on top. Grammar
+ * list, English's bundled one, the lists the user imported, and the words
+ * learned from them on top. Where the language has a Hunspell dictionary, a
+ * GiellaLT speller or Voikko, that is asked too (#1833): no list holds every
+ * Hungarian case ending or compound, and their rules do. Grammar
  * comes from Harper, for English only and only where the build carries it;
  * its own spelling lints are dropped, because the word lists are the spelling
  * authority and Harper's are case-sensitive ("github" against "GitHub").
@@ -56,7 +53,9 @@ import java.util.Locale
  *
  * Runs in the app's own process, independent of the keyboard, so it works in
  * every app even when WM Keyboard is not the active input method. Nothing runs
- * until the user picks it under the system's spell checker setting.
+ * until the user picks it under the system's spell checker setting. What it
+ * has open is shared by every app's session and let go when nobody has asked
+ * for a while ([OpenSpellLanguages]).
  */
 /**
  * Undoes the old builds' switch-off. A build made without Harper (F-Droid)
@@ -86,21 +85,41 @@ class HarperSpellCheckerService : SpellCheckerService() {
 
     override fun createSession(): Session = WMSpellSession(applicationContext)
 
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (level >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND) OpenSpellLanguages.releaseUnused()
+    }
+
+    override fun onDestroy() {
+        OpenSpellLanguages.releaseUnused()
+        super.onDestroy()
+    }
+
     private class WMSpellSession(private val context: Context) : Session() {
 
         private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
-        /** Null when this session's language has no word list to check with. */
-        private var engine: SuggestionEngine? = null
+        /** The language Android opened this session in, by its id here. */
+        private var langId = ""
 
         /**
-         * The scripts this session's list is written in. The session's language
-         * can be a different one from the text: a language pinned on Android's
-         * screen, an old build, or a keyboard that names none. A Russian word in
-         * an English session then has nothing to be checked against, and red
-         * under every word is the wrong answer to that.
+         * The languages a word is checked in, [langId] first. One of them alone
+         * by default: the session's language can be a different one from the
+         * text, and a word in an alphabet none of them is written in is left
+         * alone rather than marked ([Speller.Verdict.NO_OPINION]).
          */
-        private var listScripts: Set<Character.UnicodeScript> = emptySet()
+        @Volatile
+        private var languageIds: List<String> = emptyList()
+
+        @Volatile
+        private var options = SpellCheckerSettings()
+
+        /**
+         * Down until the stored settings have been read once. The host keeps
+         * the first answers it gets, so a check that came earlier waits a
+         * moment for them rather than mark words the settings allow.
+         */
+        private val settingsRead = CountDownLatch(1)
 
         /** Whether Harper's grammar half answers for this session at all. */
         private var grammar = false
@@ -142,10 +161,8 @@ class HarperSpellCheckerService : SpellCheckerService() {
         private var contactsEnabled = false
 
         override fun onCreate() {
-            val langId = languageOf(locale)
-            val list = wordListFor(context, langId)
-            engine = list?.let { engineFor(context, langId, it) }
-            listScripts = list?.let { scriptsOf(it.topWords(SCRIPT_SAMPLE_WORDS)) }.orEmpty()
+            langId = languageOf(locale)
+            languageIds = listOf(langId)
             grammar = langId == "en"
             val repository = SettingsRepository(context)
             scope.launch {
@@ -154,6 +171,13 @@ class HarperSpellCheckerService : SpellCheckerService() {
                     val dialectChanged = ordinal != dialectOrdinal
                     dialectOrdinal = ordinal
                     noSuggestionsUi = settings.spellCheckerNoSuggestions
+                    options = settings.spellChecker
+                    languageIds = if (settings.spellChecker.allLanguages) {
+                        (listOf(langId) + settings.enabledLanguages.map { it.id }).distinct()
+                    } else {
+                        listOf(langId)
+                    }
+                    settingsRead.countDown()
                     // Warm on the first value too: building Harper's rule set
                     // takes ~100 ms, which would otherwise land on the first check.
                     if (grammar && (dialectChanged || !warmed) && GrammarChecker.available) {
@@ -180,21 +204,33 @@ class HarperSpellCheckerService : SpellCheckerService() {
 
         /**
          * Per-word checking: the framework hands over one word with no
-         * sentence around it, so only the word lists have anything to say.
+         * sentence around it, so only spelling has anything to say.
          */
         override fun onGetSuggestions(textInfo: TextInfo, suggestionsLimit: Int): SuggestionsInfo =
-            checkWord(textInfo.text.orEmpty(), suggestionsLimit).withIds(textInfo)
+            withLanguages { checkWord(textInfo.text.orEmpty(), it, suggestionsLimit) }.withIds(textInfo)
+
+        private fun <T> withLanguages(block: (List<SpellLanguage>) -> T): T {
+            settingsRead.await(SETTINGS_WAIT_MS, TimeUnit.MILLISECONDS)
+            return OpenSpellLanguages.use(context, languageIds, block)
+        }
 
         /**
-         * Sentence-level checking: every word through the word lists, then
+         * Sentence-level checking: every word through the spellers, then
          * Harper's grammar lints for English on top. A lint that overlaps a
          * misspelt word is dropped, so one span never carries two menus.
          */
         override fun onGetSentenceSuggestionsMultiple(
             textInfos: Array<out TextInfo>,
             suggestionsLimit: Int,
-        ): Array<SentenceSuggestionsInfo> = Array(textInfos.size) { i ->
-            val info = textInfos[i]
+        ): Array<SentenceSuggestionsInfo> = withLanguages { languages ->
+            Array(textInfos.size) { i -> checkSentence(textInfos[i], languages, suggestionsLimit) }
+        }
+
+        private fun checkSentence(
+            info: TextInfo,
+            languages: List<SpellLanguage>,
+            suggestionsLimit: Int,
+        ): SentenceSuggestionsInfo {
             val text = info.text.orEmpty()
             val problems = ArrayList<Problem>()
             val words = BreakIterator.getWordInstance(Locale.ROOT).apply { setText(text) }
@@ -203,7 +239,7 @@ class HarperSpellCheckerService : SpellCheckerService() {
             while (end != BreakIterator.DONE) {
                 val word = text.substring(start, end)
                 if (word.any(Char::isLetter)) {
-                    val result = checkWord(word, suggestionsLimit)
+                    val result = checkWord(word, languages, suggestionsLimit)
                     if (result.suggestionsAttributes and SuggestionsInfo.RESULT_ATTR_LOOKS_LIKE_TYPO != 0) {
                         problems += Problem(start, end, result)
                     }
@@ -221,7 +257,7 @@ class HarperSpellCheckerService : SpellCheckerService() {
                 }
             }
             problems.sortBy { it.start }
-            SentenceSuggestionsInfo(
+            return SentenceSuggestionsInfo(
                 problems.map { it.info.withIds(info) }.toTypedArray(),
                 problems.map { it.start }.toIntArray(),
                 problems.map { it.end - it.start }.toIntArray(),
@@ -230,28 +266,26 @@ class HarperSpellCheckerService : SpellCheckerService() {
 
         private class Problem(val start: Int, val end: Int, val info: SuggestionsInfo)
 
-        private fun checkWord(raw: String, limit: Int): SuggestionsInfo {
+        private fun checkWord(raw: String, languages: List<SpellLanguage>, limit: Int): SuggestionsInfo {
             val word = raw.trim().trim('\'', '’')
-            val engine = engine
-            if (engine == null || word.isEmpty() || !word.any(Char::isLetter) || word.any(Char::isDigit)) {
-                return SuggestionsInfo(0, EMPTY)
-            }
-            if (!isInScripts(word, listScripts)) return SuggestionsInfo(0, EMPTY)
+            if (!word.any(Char::isLetter) || word.any(Char::isDigit)) return SuggestionsInfo(0, EMPTY)
+            if (!isLongEnough(word, options.minWordLength)) return SuggestionsInfo(0, EMPTY)
+            if (languages.isEmpty()) return SuggestionsInfo(0, EMPTY)
             // A word that is one of the user's contacts is spelled right by
             // definition: never flag a name the phone knows.
             if (isKnownContact(word)) return SuggestionsInfo(SuggestionsInfo.RESULT_ATTR_IN_THE_DICTIONARY, EMPTY)
-            val ranked = synchronized(engine) {
-                if (engine.isKnownWord(word)) return SuggestionsInfo(SuggestionsInfo.RESULT_ATTR_IN_THE_DICTIONARY, EMPTY)
-                val fix = engine.shouldAutocorrect(word)
-                // A contact whose name the typo is close to leads the menu:
-                // fixing a mistyped name to the right contact is the common case.
-                (contactCorrections(word, limit) + listOfNotNull(fix) +
-                    engine.suggest(word.lowercase(), previousWord = null, limit = limit + 2))
-                    .filterNot { it.equals(word, ignoreCase = true) }
-                    .distinct()
-                    .take(limit.coerceAtLeast(1))
+            return when (val answer = spell(word, languages, limit + 2, options.enginesFirst)) {
+                SpellAnswer.NoOpinion -> SuggestionsInfo(0, EMPTY)
+                SpellAnswer.Right -> SuggestionsInfo(SuggestionsInfo.RESULT_ATTR_IN_THE_DICTIONARY, EMPTY)
+                is SpellAnswer.Wrong -> {
+                    // A contact whose name the typo is close to leads the menu:
+                    // fixing a mistyped name to the right contact is the common case.
+                    val ranked = (contactCorrections(word, limit) + answer.spellings)
+                        .distinct()
+                        .take(limit.coerceAtLeast(1))
+                    problemInfo(SuggestionsInfo.RESULT_ATTR_LOOKS_LIKE_TYPO, ranked)
+                }
             }
-            return problemInfo(SuggestionsInfo.RESULT_ATTR_LOOKS_LIKE_TYPO, ranked)
         }
 
         private fun lint(text: String): List<GrammarLint> =
@@ -376,40 +410,21 @@ class HarperSpellCheckerService : SpellCheckerService() {
 
         const val ALPHABET = "abcdefghijklmnopqrstuvwxyz"
 
-        /** Enough of a list's commonest words to see every script it is written in. */
-        const val SCRIPT_SAMPLE_WORDS = 200
+        /** The longest a check waits for the stored settings before it goes by the defaults. */
+        const val SETTINGS_WAIT_MS = 500L
 
         /** Harper's own spelling lints, which the word lists answer instead. */
         fun GrammarLint.isSpelling(): Boolean =
             kind.equals("Spelling", ignoreCase = true) || kind.equals("Typo", ignoreCase = true)
 
-        fun languageOf(locale: String?): String =
-            locale.orEmpty().replace('_', '-').substringBefore('-').lowercase()
-                .ifEmpty { Locale.getDefault().language }
-
-        fun isUnlocked(context: Context): Boolean =
-            context.getSystemService(UserManager::class.java)?.isUserUnlocked != false
-
-        fun wordListFor(context: Context, langId: String): WordSource? {
-            val downloaded: WordSource? = if (isUnlocked(context)) {
-                MappedTrie.open(DictionaryStore.downloadedFile(context.filesDir, langId))
-            } else {
-                null
-            }
-            val bundled = { DictionaryStore.ensureBundled(DirectBoot.deviceContext(context), langId)?.let { MappedTrie.open(it) } }
-            return downloaded ?: if (langId == "en") bundled() else null
-        }
-
-        fun engineFor(context: Context, langId: String, list: WordSource): SuggestionEngine {
-            val lexicon = UserLexicon(if (isUnlocked(context)) File(context.filesDir, "learning/user_lexicon.json") else null)
-            return if (langId == "en") {
-                SuggestionEngine(list, BengaliPhoneticIndex(emptyList()), lexicon)
-            } else {
-                SuggestionEngine(PackedTrie.EMPTY, BengaliPhoneticIndex(emptyList()), lexicon).apply {
-                    englishSources = false
-                    customDictionary = list
-                }
-            }.apply { primaryLanguageId = langId }
+        /**
+         * The language id a session's [locale] stands for: the whole tag where
+         * a language goes by it ("khk-Cyrl"), else its language alone.
+         */
+        fun languageOf(locale: String?): String {
+            val tag = locale.orEmpty().replace('_', '-')
+            if ('-' in tag && LanguageRegistry.byId(tag).id == tag) return tag
+            return tag.substringBefore('-').lowercase().ifEmpty { Locale.getDefault().language }
         }
 
         /** Every string one edit (Norvig) from [word]; deletions first. */
