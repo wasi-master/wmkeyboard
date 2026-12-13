@@ -32,6 +32,9 @@ import com.wasimaster.wmkeyboard.core.settings.GboardHoldSymbols
 import com.wasimaster.wmkeyboard.core.settings.GboardNumberRowHoldSymbols
 import com.wasimaster.wmkeyboard.core.settings.SamsungHoldSymbols
 import com.wasimaster.wmkeyboard.core.settings.SwiftKeyHoldSymbols
+import com.wasimaster.wmkeyboard.core.settings.holdSymbolLetterRows
+import com.wasimaster.wmkeyboard.core.settings.holdSymbolsByPosition
+import com.wasimaster.wmkeyboard.core.settings.isOneLetter
 import com.wasimaster.wmkeyboard.core.settings.BackspaceSwipeUnit
 import com.wasimaster.wmkeyboard.core.settings.TopRowHolds
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Delete
@@ -2138,7 +2141,10 @@ internal fun KeyPressShortcutsSettings(
                 onClick = { editing = true },
             )
             if (editing) {
-                HoldSymbolsDialog(symbols, numberRowSymbols, onDismiss = { editing = false }) { chosen, numberRow ->
+                val rows = settings.watch {
+                    holdSymbolLetterRows(it.customLayouts, it.activeLayoutId, it.enabledLayoutIds)
+                }
+                HoldSymbolsDialog(symbols, numberRowSymbols, rows, onDismiss = { editing = false }) { chosen, numberRow ->
                     editing = false
                     scope.launch { repository.setHoldSymbols(chosen, numberRow) }
                 }
@@ -2425,9 +2431,6 @@ private enum class HoldAction(
 private val DefaultHoldActions: Set<HoldAction> =
     HoldAction.entries.filterTo(mutableSetOf()) { it.isOn(SettingsDefaults.longPressLetterActions) }
 
-/** The letter rows of the hold-symbol editor, in QWERTY order. */
-private val HoldSymbolRows = listOf("qwertyuiop", "asdfghjkl", "zxcvbnm")
-
 /** The number row's keys in the hold-symbol editor. */
 private const val HoldSymbolDigits = "1234567890"
 
@@ -2441,24 +2444,43 @@ private const val HoldSymbolMaxLength = 40
  * SwiftKey's, Gboard's and Samsung's sets as starting points and a way back to
  * every layout's own. A box left empty keeps the layout's symbol for that
  * letter, or in the second top row the first one's.
+ *
+ * The boxes stand in the order of [rows], the keyboard's own
+ * ([holdSymbolLetterRows]), and a set is laid on them by place (#1800). A
+ * letter those rows have no key for and that has a symbol already, set on
+ * another layout, gets a box of its own after them.
  */
 @Composable
 private fun HoldSymbolsDialog(
     initial: Map<String, String>,
     initialNumberRow: Map<String, String>,
+    rows: List<List<String>>,
     onDismiss: () -> Unit,
     onSave: (Map<String, String>, Map<String, String>) -> Unit,
 ) {
     var symbols by remember { mutableStateOf(initial) }
     var numberRow by remember { mutableStateOf(initialNumberRow) }
+    val letterRows = remember(rows) { rows.map { row -> row.filter(::isOneLetter).distinct() } }
+    val others = remember(letterRows) {
+        (initial.keys.filter(::isOneLetter) - letterRows.flatten().toSet()).sorted()
+    }
+    val numberRowOthers = remember(letterRows) { (initialNumberRow.keys - letterRows.first().toSet()).sorted() }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.keypress_hold_symbols_title)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 Text(stringResource(R.string.keypress_hold_symbols_info))
-                for (row in HoldSymbolRows) {
+                for (row in letterRows) {
                     HoldSymbolBoxes(row, symbols) { symbols = it }
+                }
+                if (others.isNotEmpty()) {
+                    Text(
+                        stringResource(R.string.keypress_hold_symbols_others),
+                        style = MaterialTheme.typography.titleSmall,
+                        modifier = Modifier.padding(top = 16.dp),
+                    )
+                    HoldSymbolBoxes(others, symbols) { symbols = it }
                 }
                 Text(
                     stringResource(R.string.keypress_hold_symbols_number_row),
@@ -2469,7 +2491,7 @@ private fun HoldSymbolsDialog(
                     stringResource(R.string.keypress_hold_symbols_number_row_info),
                     style = MaterialTheme.typography.bodySmall,
                 )
-                HoldSymbolBoxes(HoldSymbolRows.first(), numberRow) { numberRow = it }
+                HoldSymbolBoxes(letterRows.first() + numberRowOthers, numberRow) { numberRow = it }
                 Text(
                     stringResource(R.string.keypress_hold_symbols_digits),
                     style = MaterialTheme.typography.titleSmall,
@@ -2479,11 +2501,11 @@ private fun HoldSymbolsDialog(
                     stringResource(R.string.keypress_hold_symbols_digits_info),
                     style = MaterialTheme.typography.bodySmall,
                 )
-                HoldSymbolBoxes(HoldSymbolDigits, symbols, boxWidth = 132.dp) { symbols = it }
+                HoldSymbolBoxes(HoldSymbolDigits.map(Char::toString), symbols, boxWidth = 132.dp) { symbols = it }
                 FlowRow(Modifier.padding(top = 8.dp)) {
                     TextButton(
                         onClick = {
-                            symbols = SwiftKeyHoldSymbols
+                            symbols = holdSymbolsByPosition(SwiftKeyHoldSymbols, rows)
                             numberRow = emptyMap()
                         },
                     ) {
@@ -2491,15 +2513,15 @@ private fun HoldSymbolsDialog(
                     }
                     TextButton(
                         onClick = {
-                            symbols = GboardHoldSymbols
-                            numberRow = GboardNumberRowHoldSymbols
+                            symbols = holdSymbolsByPosition(GboardHoldSymbols, rows)
+                            numberRow = holdSymbolsByPosition(GboardNumberRowHoldSymbols, rows)
                         },
                     ) {
                         Text(stringResource(R.string.keypress_hold_symbols_gboard))
                     }
                     TextButton(
                         onClick = {
-                            symbols = SamsungHoldSymbols
+                            symbols = holdSymbolsByPosition(SamsungHoldSymbols, rows)
                             numberRow = emptyMap()
                         },
                     ) {
@@ -2523,17 +2545,16 @@ private fun HoldSymbolsDialog(
     )
 }
 
-/** One box per letter of [letters], each holding that letter's symbol in [symbols]. */
+/** One box per key of [keys], each holding that letter's symbol in [symbols]. */
 @Composable
 private fun HoldSymbolBoxes(
-    letters: String,
+    keys: List<String>,
     symbols: Map<String, String>,
     boxWidth: Dp = 64.dp,
     onChange: (Map<String, String>) -> Unit,
 ) {
     FlowRow(modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
-        for (letter in letters) {
-            val key = letter.toString()
+        for (key in keys) {
             OutlinedTextField(
                 value = symbols[key].orEmpty(),
                 onValueChange = { text ->
