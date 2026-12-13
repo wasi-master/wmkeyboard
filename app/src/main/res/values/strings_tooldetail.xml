@@ -1374,6 +1374,15 @@
         <item quantity="one">%1$d folder. Tap to remove it and put its apps back in the grid.</item>
         <item quantity="other">%1$d folders. Tap to remove all of them and put their apps back in the grid.</item>
     </plurals>
+    <!-- The notes a person wrote on single apps in the app launcher (#1836). -->
+    <string name="tooldetail_launcher_notes_title">App notes</string>
+    <string name="tooldetail_launcher_notes_none_subtitle">No notes yet. Press and hold an app in the panel and pick Add a note.</string>
+    <plurals name="tooldetail_launcher_notes_count">
+        <item quantity="one">%1$d note. Tap to delete it.</item>
+        <item quantity="other">%1$d notes. Tap to delete all of them.</item>
+    </plurals>
+    <string name="tooldetail_launcher_notes_delete_title">Delete the notes on your apps?</string>
+    <string name="tooldetail_launcher_notes_delete_body">This deletes every note that you wrote on an app. You cannot undo it.</string>
 
     <string name="tooldetail_camera_timer_title">Self-timer</string>
     <string name="tooldetail_camera_timer_subtitle">The timer the camera opens on</string>

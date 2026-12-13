@@ -1233,12 +1233,17 @@ data class LauncherDetailUi(
 /**
  * Where the app-launcher grid is (#919): [folderOpen] is the id of the open
  * folder, or null for the whole grid, and [nameDraft] the folder's name while
- * the keys are typing a new one into it.
+ * the keys are typing a new one into it. [note] is the app whose note (#1836)
+ * the keys are typing instead, with the text so far.
  */
 data class LauncherUi(
     val folderOpen: String? = null,
     val nameDraft: String? = null,
+    val note: LauncherNoteDraft? = null,
 )
+
+/** A note being typed on one app of the launcher; see [LauncherUi.note]. */
+data class LauncherNoteDraft(val app: LauncherApp, val text: String)
 
 /**
  * Readiness of the handwriting panel's recognition model. UNSUPPORTED: no
@@ -5614,6 +5619,7 @@ data class KeyboardUiState(
             else -> CaptureTarget.KAOMOJI_SEARCH
         }
         emojiSearchActive -> CaptureTarget.EMOJI_SEARCH
+        panel == PanelMode.APP_LAUNCHER && launcherView.note != null -> CaptureTarget.LAUNCHER_NOTE
         panel == PanelMode.APP_LAUNCHER && launcherView.nameDraft != null -> CaptureTarget.LAUNCHER_FOLDER_NAME
         // Translate's text box is the media search box, in the keyboard or
         // in the floating box (#1155), as are web search's and Wikipedia's (#1265).
@@ -5717,6 +5723,7 @@ data class KeyboardUiState(
         CaptureTarget.TOOLBOX_SEARCH -> toolboxView.query
         CaptureTarget.TOOLBOX_FOLDER_NAME -> toolboxView.nameDraft.orEmpty()
         CaptureTarget.LAUNCHER_FOLDER_NAME -> launcherView.nameDraft.orEmpty()
+        CaptureTarget.LAUNCHER_NOTE -> launcherView.note?.text.orEmpty()
         CaptureTarget.KAOMOJI_SEARCH, CaptureTarget.KAOMOJI_FACE, CaptureTarget.KAOMOJI_TAG ->
             kaomojiText?.text.orEmpty()
     }

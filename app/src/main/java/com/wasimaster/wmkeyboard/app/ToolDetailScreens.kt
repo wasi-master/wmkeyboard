@@ -1147,6 +1147,40 @@ internal fun ToolDetailSettings(
                         onClick = { scope.launch { repository.clearLauncherFolders() } },
                     )
                 }
+                item(level = SettingLevel.STANDARD) {
+                    // Notes on apps (#1836) are written in the panel. Typed
+                    // text, so unlike the rows above this one asks first.
+                    val noteCount = settings.watch { it.launcher.appNotes.size }
+                    var asking by remember { mutableStateOf(false) }
+                    WmRow(
+                        title = stringResource(R.string.tooldetail_launcher_notes_title),
+                        subtitle = if (noteCount == 0) {
+                            stringResource(R.string.tooldetail_launcher_notes_none_subtitle)
+                        } else {
+                            pluralStringResource(R.plurals.tooldetail_launcher_notes_count, noteCount, noteCount)
+                        },
+                        icon = SettingsRowIcons[R.string.tooldetail_launcher_notes_title],
+                        enabled = noteCount > 0,
+                        highlightKey = R.string.tooldetail_launcher_notes_title,
+                        onClick = { asking = true },
+                    )
+                    if (asking) {
+                        AlertDialog(
+                            onDismissRequest = { asking = false },
+                            title = { Text(stringResource(R.string.tooldetail_launcher_notes_delete_title)) },
+                            text = { Text(stringResource(R.string.tooldetail_launcher_notes_delete_body)) },
+                            confirmButton = {
+                                TextButton(onClick = {
+                                    asking = false
+                                    scope.launch { repository.clearLauncherAppNotes() }
+                                }) { Text(stringResource(CommonR.string.common_delete)) }
+                            },
+                            dismissButton = {
+                                TextButton(onClick = { asking = false }) { Text(stringResource(CommonR.string.common_cancel)) }
+                            },
+                        )
+                    }
+                }
             }
         }
         ToolbarTool.PLUGINS -> SettingsGroup(stringResource(R.string.tooldetail_plugins_group)) {

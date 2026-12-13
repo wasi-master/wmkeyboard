@@ -47,6 +47,13 @@ class AppCatalogTest {
         )
     }
 
+    @Test
+    fun `filtering finds an app by the user's own note on it`() {
+        val notes = mapOf("com.bank.two" to "the joint account", "com.bank.two@10" to "never this one")
+        assertEquals(listOf("Two Bank"), AppCatalog.filterApps(apps, "Joint", notes).map { it.label })
+        assertEquals(emptyList<LauncherApp>(), AppCatalog.filterApps(apps, "never", notes))
+    }
+
     // ---- ordering -----------------------------------------------------
 
     @Test

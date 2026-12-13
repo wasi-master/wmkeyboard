@@ -2941,6 +2941,7 @@ internal object SettingsRowIcons {
         put(R.string.files_tool_thumbnails_title) { Icons.Outlined.PhotoLibrary }
         put(R.string.files_tool_folders_first_title) { Icons.Outlined.FolderOpen }
         put(R.string.files_tool_show_hidden_title) { Icons.Outlined.Visibility }
+        put(R.string.tooldetail_launcher_notes_title) { Icons.Outlined.StickyNote2 }
         put(R.string.tooldetail_float_on_tap_title) { Icons.Outlined.PictureInPictureAlt }
         put(R.string.tooldetail_box_close_outside_title) { Icons.Outlined.PictureInPictureAlt }
         put(R.string.tools_box_gestures_title) { Icons.Outlined.Gesture }

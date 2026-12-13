@@ -302,13 +302,21 @@ object AppCatalog {
         return packageName in changed || entries.any { it.activityName in changed }
     }
 
-    /** Case-insensitive filter over label and package name. */
-    fun filterApps(apps: List<LauncherApp>, query: String): List<LauncherApp> {
+    /**
+     * Case-insensitive filter over label and package name, and over the
+     * user's own [notes] on the apps (#1836), by [LauncherApp.key].
+     */
+    fun filterApps(
+        apps: List<LauncherApp>,
+        query: String,
+        notes: Map<String, String> = emptyMap(),
+    ): List<LauncherApp> {
         val q = query.trim()
         if (q.isEmpty()) return apps
         return apps.filter {
             it.label.contains(q, ignoreCase = true) ||
-                it.packageName.contains(q, ignoreCase = true)
+                it.packageName.contains(q, ignoreCase = true) ||
+                notes[it.key]?.contains(q, ignoreCase = true) == true
         }
     }
 

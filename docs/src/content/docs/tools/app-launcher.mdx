@@ -24,7 +24,7 @@ Open **Apps** from the [toolbar, or the toolbox](/tools/overview/) if you haven'
 
 ## The grid
 
-- **Search** sits in the header. Tap it and the keys come back under a shortened panel, filtering live over app names and package names as you type.
+- **Search** sits in the header. Tap it and the keys come back under a shortened panel, filtering live over app names, package names and your own [notes](#notes-on-apps) as you type.
 - **Split screen pairs**, if you saved any, get their own row on top. See [split screen pairs](#split-screen-pairs) below.
 - **Folders** come first in the grid, before the apps that are in none. Tap one to open it. See [folders](#folders) below.
 - **Work apps** sit in the grid with a briefcase on their icon. See [work apps](#work-apps) below.
@@ -45,6 +45,7 @@ Hold any app, in the grid or in the shortcut row, and a small menu opens over th
 - **Pin app** or **Unpin app**.
 - **Put on the toolbar** or **Take off the toolbar**: gives the app a button of its own on the keyboard's toolbar. See [Apps on the toolbar](#apps-on-the-toolbar).
 - **Add to folder**, or **Take out of folder** for an app that is in one. See [folders](#folders).
+- **Add a note**, or **Edit note** for an app that has one. See [notes on apps](#notes-on-apps).
 - **Screens, hide and App info…**: the app's page, below. With **Open screens inside apps** off it reads **Hide and App info…**.
 
 The two split screen items show wherever the keyboard has a way into split screen: Android 12L (API 32) or later, Huawei's own split screen, the [split screen helper](#split-screen-helper), or [Shizuku](#shizuku-and-root). They hide once the [check](#how-the-keyboard-finds-what-works) has found that none of them works on your phone, and they never show for a work app.
@@ -81,6 +82,14 @@ When work apps are paused, from the quick settings tile or the work tab of your 
 A work app opens normally or in a floating window. Split screen and pairs aren't offered for work apps, because the system call that opens an app in another profile has no way to ask for split screen. A work app's page lists the screens the work profile shows to launchers, and **App info** opens the work profile's own settings page for it.
 
 The keyboard needs no extra permission for any of this. Android lets any app list and open the apps of the other profiles of the same person, through the same launcher list the home screen uses. Android 15's private space is the exception: only the default home screen app can see it, so its apps never show here. Turn **Work apps** off in the options to keep the grid to your personal apps.
+
+## Notes on apps
+
+An app's name doesn't always say what you keep it for. Hold the app and pick **Add a note**, then type a line about it: "the joint account", "old version, keep for exports", "work phone only". Press <KeyCap>Enter</KeyCap>, **Save** or the check to keep it. **Cancel** or Back leaves the note as it was. A note takes up to 200 characters.
+
+From then on the note shows under the app's name whenever you hold the app, and on [the app's page](#an-apps-page), where a tap on it opens it for editing. The search finds the app by any word in the note. To take a note off, pick **Edit note**, clear the box and save. A work app has a note of its own, separate from its personal twin.
+
+Notes stay on this device like folders do: not part of settings sync, but part of a backup. Since 0.6.9.
 
 ## An app's page
 
@@ -201,11 +210,12 @@ Then the launcher's own group:
 - **Work apps**: on by default. Lists the apps of your work profile too. Off keeps the grid to your personal profile. Without a work profile it changes nothing.
 - **Open the only match**: off by default. When a search leaves a single app, it opens once you stop typing for a moment, without a tap. A key typed in that moment restarts the wait, so a name you are still spelling doesn't open half-way. It waits while you are choosing the second app of a pair.
 - **App folders**: says how many folders you have. Tap it to remove all of them at once and put their apps back in the grid. Folders are made and changed in the panel itself.
+- **App notes**: says how many apps have a note. Tap it to delete all of them, after it asks. One at a time goes through **Edit note** in the app's menu.
 
 ## Privacy notes
 
 - The app list is read from the system on your device and never leaves it.
-- Recents, pins, hidden apps, folders and split screen pairs are stored as plain package names in the keyboard's own settings, nowhere else. A work app's entry adds the work profile's number to its package name.
+- Recents, pins, hidden apps, folders, notes and split screen pairs are stored as plain package names in the keyboard's own settings, nowhere else. A work app's entry adds the work profile's number to its package name.
 - The tool is unavailable before the first unlock after a reboot, like every tool that starts other apps.
 - The check's answer is kept on this device only and never synced: it is a fact about your phone, not a preference.
 - Through Shizuku or root the keyboard runs only window commands: starting an app in a window mode, resizing or moving its task, reading the task list to find it, and the two freeform settings. The emulated window adds a second screen of the keyboard's own and the touches you make on it.

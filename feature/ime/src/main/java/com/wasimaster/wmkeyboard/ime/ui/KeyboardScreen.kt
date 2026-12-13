@@ -18628,16 +18628,21 @@ private fun KeyboardBody(
                     // open folder (#919), then out.
                     onClose = {
                         when {
+                            state.launcherView.note != null -> launcher.onNoteDone(true)
                             state.launcherView.nameDraft != null -> launcher.folders.onRenameDone()
                             state.launcherDetail != null -> launcher.onDetailClose()
                             state.launcherView.folderOpen != null -> launcher.folders.onOpen(null)
                             else -> onPanelChange(PanelMode.APP_LAUNCHER)
                         }
                     },
-                    compact = state.mediaSearchActive || state.launcherView.nameDraft != null,
+                    compact = state.mediaSearchActive || state.launcherView.nameDraft != null ||
+                        state.launcherView.note != null,
                     headerActions = {
                         val nameDraft = state.launcherView.nameDraft
-                        if (nameDraft != null) {
+                        val note = state.launcherView.note
+                        if (note != null) {
+                            LauncherNoteBar(note.text) { launcher.onNoteDone(true) }
+                        } else if (nameDraft != null) {
                             LauncherFolderNameBar(nameDraft, launcher.folders.onRenameDone)
                         } else {
                             MediaHeaderSearchBar(

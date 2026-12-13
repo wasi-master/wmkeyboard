@@ -6939,6 +6939,11 @@ data class LauncherToolSettings(
      */
     val folders: List<LauncherFolder> = emptyList(),
     /**
+     * The user's notes on apps (#1836), by app key; see [cleanLauncherNote].
+     * Shown in the app's hold menu and searched with its name.
+     */
+    val appNotes: Map<String, String> = emptyMap(),
+    /**
      * Lists the apps of the user's other profiles too (#924), a work profile
      * above all, each with a briefcase on its icon.
      */
@@ -15769,6 +15774,7 @@ class SettingsRepository(private val context: Context) {
         private val LAUNCHER_OPEN_MODE = stringPreferencesKey("launcher_open_mode")
         private val LAUNCHER_COMBOS = stringPreferencesKey("launcher_combos")
         private val LAUNCHER_FOLDERS = stringPreferencesKey("launcher_folders")
+        private val LAUNCHER_APP_NOTES = stringPreferencesKey("launcher_app_notes")
         private val LAUNCHER_WORK_APPS = booleanPreferencesKey("launcher_work_apps")
         private val LAUNCHER_OPEN_SOLE = booleanPreferencesKey("launcher_open_sole_match")
         private val LAUNCHER_FLOAT_FALLBACK = stringPreferencesKey("launcher_float_fallback")
@@ -19227,6 +19233,7 @@ class SettingsRepository(private val context: Context) {
                 ?: defaults.launcher.openMode,
             combos = LauncherSplitCombo.decode(p[LAUNCHER_COMBOS]),
             folders = decodeLauncherFolders(p[LAUNCHER_FOLDERS]),
+            appNotes = decodeLauncherNotes(p[LAUNCHER_APP_NOTES]),
             showWorkApps = p[LAUNCHER_WORK_APPS] ?: defaults.launcher.showWorkApps,
             openSoleMatch = p[LAUNCHER_OPEN_SOLE] ?: defaults.launcher.openSoleMatch,
             floatFallback = p[LAUNCHER_FLOAT_FALLBACK]
@@ -19703,6 +19710,14 @@ class SettingsRepository(private val context: Context) {
         }
 
     suspend fun clearLauncherFolders() = editPrefs { it.remove(LAUNCHER_FOLDERS) }
+
+    /** The note on one app (#1836), by its key; a blank one takes it off. */
+    suspend fun setLauncherAppNote(key: String, note: String) = editPrefs { prefs ->
+        val encoded = encodeLauncherNotes(decodeLauncherNotes(prefs[LAUNCHER_APP_NOTES]).withLauncherNote(key, note))
+        if (encoded == null) prefs.remove(LAUNCHER_APP_NOTES) else prefs[LAUNCHER_APP_NOTES] = encoded
+    }
+
+    suspend fun clearLauncherAppNotes() = editPrefs { it.remove(LAUNCHER_APP_NOTES) }
 
     suspend fun setLauncherMaxRecents(value: Int) = editPrefs { prefs ->
         val cap = value.coerceIn(

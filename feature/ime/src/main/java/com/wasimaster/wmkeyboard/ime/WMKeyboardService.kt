@@ -12287,7 +12287,7 @@ open class WMKeyboardService : InputMethodService() {
                 launcherDetail = null,
                 // An app folder's name box is per field like the toolbox's;
                 // the open folder itself stays, as the grid does.
-                launcherView = it.launcherView.copy(nameDraft = null),
+                launcherView = it.launcherView.copy(nameDraft = null, note = null),
                 // A run belongs to the field it was started over; moving to
                 // another one abandons it rather than resuming half-typed.
                 typingTest = TypingTestUi(),
@@ -16926,6 +16926,7 @@ open class WMKeyboardService : InputMethodService() {
             CaptureTarget.TOOLBOX_SEARCH -> onToolboxSearchEnter()
             CaptureTarget.TOOLBOX_FOLDER_NAME -> onToolboxFolderRenameDone(keep = true)
             CaptureTarget.LAUNCHER_FOLDER_NAME -> onLauncherFolderRenameDone(keep = true)
+            CaptureTarget.LAUNCHER_NOTE -> onLauncherNoteDone(keep = true)
             // The search puts its first match in, a face is saved, a tag is kept.
             CaptureTarget.KAOMOJI_SEARCH, CaptureTarget.KAOMOJI_FACE, CaptureTarget.KAOMOJI_TAG ->
                 state.kaomojiText?.let(kaomojiTool::onTextEnter)
@@ -17616,6 +17617,16 @@ open class WMKeyboardService : InputMethodService() {
                 it.copy(
                     toolboxView = it.toolboxView.copy(
                         nameDraft = text.replace("\n", " ").take(TOOLBOX_FOLDER_NAME_MAX),
+                    ),
+                )
+            }
+            CaptureTarget.LAUNCHER_NOTE -> _uiState.update {
+                it.copy(
+                    launcherView = it.launcherView.copy(
+                        note = it.launcherView.note?.copy(
+                            text = text.replace("\n", " ")
+                                .take(com.wasimaster.wmkeyboard.core.settings.LAUNCHER_NOTE_MAX),
+                        ),
                     ),
                 )
             }
@@ -32489,6 +32500,8 @@ open class WMKeyboardService : InputMethodService() {
                 onDelete = ::onLauncherFolderDelete,
                 onGroupByCategory = ::onLauncherGroupByCategory,
             ),
+            onNote = ::onLauncherNote,
+            onNoteDone = ::onLauncherNoteDone,
         )
     }
 
@@ -33077,6 +33090,35 @@ open class WMKeyboardService : InputMethodService() {
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             )
         }
+    }
+
+    /**
+     * Opens the box for the note on [app] (#1836), holding the one there is.
+     * It opens over whatever the panel shows, the grid or the app's page, and
+     * goes back to it.
+     */
+    fun onLauncherNote(app: LauncherApp) {
+        vibrate()
+        _uiState.update {
+            it.copy(
+                launcherView = it.launcherView.copy(
+                    nameDraft = null,
+                    note = LauncherNoteDraft(app, it.settings.launcher.appNotes[app.key].orEmpty()),
+                ),
+                mediaSearchActive = false,
+                mediaQuery = "",
+                panelFocus = null,
+            )
+        }
+    }
+
+    /** Ends it: [keep] saves what was typed, where an empty box takes the note off; back drops the change. */
+    fun onLauncherNoteDone(keep: Boolean) {
+        val draft = _uiState.value.launcherView.note ?: return
+        _uiState.update { it.copy(launcherView = it.launcherView.copy(note = null)) }
+        if (!keep) return
+        vibrate()
+        serviceScope.launch { settingsRepository.setLauncherAppNote(draft.app.key, draft.text) }
     }
 
     // ---- app launcher folders (#919) ----
@@ -71979,7 +72021,9 @@ open class WMKeyboardService : InputMethodService() {
             state.panel == PanelMode.TOOLBOX && state.toolboxView.searchActive -> ::onToolboxSearchToggle
             state.panel == PanelMode.TOOLBOX && state.toolboxView.folderOpen != null ->
                 ({ onToolboxFolderOpen(null) })
-            // The launcher's (#919): a folder name being typed, then the open folder.
+            // The launcher's (#919): a note or a folder name being typed, then the open folder.
+            state.panel == PanelMode.APP_LAUNCHER && state.launcherView.note != null ->
+                ({ onLauncherNoteDone(keep = false) })
             state.panel == PanelMode.APP_LAUNCHER && state.launcherView.nameDraft != null ->
                 ({ onLauncherFolderRenameDone(keep = false) })
             state.panel == PanelMode.APP_LAUNCHER && state.launcherDetail == null &&

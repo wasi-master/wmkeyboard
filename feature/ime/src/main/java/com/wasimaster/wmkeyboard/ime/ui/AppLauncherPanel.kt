@@ -70,6 +70,7 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Info
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Lock
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.AppShortcut
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.PushPin
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.StickyNote2
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Visibility
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.VisibilityOff
 import androidx.compose.material3.CircularProgressIndicator
@@ -102,6 +103,7 @@ import com.wasimaster.wmkeyboard.ime.FocusRegion
 import com.wasimaster.wmkeyboard.ime.KeyboardUiState
 import com.wasimaster.wmkeyboard.ime.LauncherActivity
 import com.wasimaster.wmkeyboard.ime.LauncherApp
+import com.wasimaster.wmkeyboard.ime.LauncherNoteDraft
 import com.wasimaster.wmkeyboard.ime.PanelMode
 import com.wasimaster.wmkeyboard.ime.R
 import com.wasimaster.wmkeyboard.ime.ui.kit.PanelField
@@ -140,6 +142,10 @@ class LauncherPanelCallbacks(
     /** Whether the device has a freeform window mode at all. */
     val freeformAvailable: () -> Boolean = { false },
     val folders: LauncherFolderCallbacks = LauncherFolderCallbacks(),
+    /** Opens the box for the user's note on an app (#1836). */
+    val onNote: (LauncherApp) -> Unit = {},
+    /** Closes it: true keeps what was typed. */
+    val onNoteDone: (Boolean) -> Unit = {},
 )
 
 /** The app folders' half of [LauncherPanelCallbacks] (#919). */
@@ -202,12 +208,17 @@ internal fun AppLauncherPanel(
     // flip is the only thing to change, and the next open picks that up.
     val splitAvailable = remember { callbacks.splitAvailable() }
     val freeformAvailable = remember { callbacks.freeformAvailable() }
+    val note = state.launcherView.note
+    if (note != null) {
+        NoteFace(note, launcherIconShape(state.settings.launcher.iconShape), callbacks.iconFor, callbacks.onNoteDone)
+        return
+    }
     val detail = state.launcherDetail
     if (detail != null) {
         LauncherDetail(
             state, detail.app, callbacks.iconFor,
             callbacks.onActivityTap, callbacks.onPinToggle, callbacks.onAppInfo,
-            callbacks.onHideToggle,
+            callbacks.onHideToggle, callbacks.onNote,
         )
         return
     }
@@ -273,6 +284,10 @@ internal fun AppLauncherPanel(
                     } else {
                         menu = LauncherMenuTarget.FolderPick(target.app)
                     }
+                },
+                onNote = {
+                    menu = null
+                    callbacks.onNote(target.app)
                 },
                 onOpenPage = {
                     menu = null
@@ -359,7 +374,7 @@ private fun LauncherGrid(
     val iconShape = launcherIconShape(launcher.iconShape)
     // Hidden apps drop out of the browsing grid only. A search still finds
     // them, dimmed, so hiding never makes an app unreachable from here.
-    val apps = AppCatalog.filterApps(state.launcherApps, query)
+    val apps = AppCatalog.filterApps(state.launcherApps, query, launcher.appNotes)
         .let { found -> if (query.isEmpty()) found.filter { it.key !in hidden } else found }
     val sorted = AppCatalog.sortApps(
         apps,
@@ -907,11 +922,30 @@ private fun FolderHeaderButton(icon: ImageVector, description: String, onClick: 
  * search: the keys type into it, and the check (or Enter) keeps the name.
  */
 @Composable
-internal fun RowScope.LauncherFolderNameBar(draft: String, onDone: () -> Unit) {
+internal fun RowScope.LauncherFolderNameBar(draft: String, onDone: () -> Unit) =
+    LauncherTextBar(
+        draft,
+        hint = stringResource(R.string.ime_launcher_folder_name_hint),
+        doneDesc = stringResource(R.string.ime_launcher_folder_rename_done_desc),
+        onDone = onDone,
+    )
+
+/** The same box while a note on an app is typed (#1836). */
+@Composable
+internal fun RowScope.LauncherNoteBar(draft: String, onDone: () -> Unit) =
+    LauncherTextBar(
+        draft,
+        hint = stringResource(R.string.ime_launcher_note_hint),
+        doneDesc = stringResource(R.string.ime_launcher_note_done),
+        onDone = onDone,
+    )
+
+@Composable
+private fun RowScope.LauncherTextBar(draft: String, hint: String, doneDesc: String, onDone: () -> Unit) {
     val kb = LocalKbTheme.current
     PanelField(
         query = draft,
-        placeholder = stringResource(R.string.ime_launcher_folder_name_hint),
+        placeholder = hint,
         active = true,
         textColor = kb.suggestionText,
         placeholderColor = kb.secondaryText,
@@ -922,11 +956,69 @@ internal fun RowScope.LauncherFolderNameBar(draft: String, onDone: () -> Unit) {
     ) {
         PanelFieldButton(
             Icons.Outlined.Check,
-            stringResource(R.string.ime_launcher_folder_rename_done_desc),
+            doneDesc,
             tint = kb.toolbarIcon,
             onClick = onDone,
         )
     }
+}
+
+/**
+ * What the panel shows over the keys while a note is typed (#1836): whose it
+ * is, the whole text, which runs past the one line of the header's box, and
+ * the two ways out.
+ */
+@Composable
+private fun NoteFace(
+    note: LauncherNoteDraft,
+    shape: Shape?,
+    iconFor: suspend (LauncherApp) -> ImageBitmap?,
+    onDone: (Boolean) -> Unit,
+) {
+    val kb = LocalKbTheme.current
+    Column(
+        Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 14.dp, vertical = 6.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(28.dp)) { AppIcon(note.app, sizeDp = 28, shape = shape, iconFor = iconFor) }
+            Text(
+                stringResource(R.string.ime_launcher_note_title, note.app.label),
+                color = kb.suggestionText,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Medium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(horizontal = 10.dp),
+            )
+            NoteButton(stringResource(R.string.ime_launcher_pair_cancel)) { onDone(false) }
+            NoteButton(stringResource(R.string.ime_launcher_note_save)) { onDone(true) }
+        }
+        Text(
+            note.text.ifEmpty { stringResource(R.string.ime_launcher_note_about) },
+            color = if (note.text.isEmpty()) kb.secondaryText else kb.suggestionText,
+            fontSize = 12.sp,
+            modifier = Modifier.padding(top = 6.dp),
+        )
+    }
+}
+
+@Composable
+private fun NoteButton(label: String, onClick: () -> Unit) {
+    Text(
+        label,
+        color = LocalKbTheme.current.accent,
+        fontSize = 12.sp,
+        fontWeight = FontWeight.Medium,
+        modifier = Modifier
+            .clip(RoundedCornerShape(8.dp))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 10.dp, vertical = 8.dp),
+    )
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -1167,6 +1259,7 @@ private fun AppMenu(
     onPinToggle: () -> Unit,
     onToolbarToggle: () -> Unit,
     onFolder: () -> Unit,
+    onNote: () -> Unit,
     onOpenPage: () -> Unit,
 ) {
     val launcher = state.settings.launcher
@@ -1174,9 +1267,11 @@ private fun AppMenu(
     val pinned = app.key in launcher.pinned
     val onToolbar = app.key in launcher.toolbarApps
     val inFolder = launcher.folders.launcherFolderOf(app.key) != null
+    val note = launcher.appNotes[app.key]
     LauncherMenuSheet(
         header = { AppIcon(app, sizeDp = 28, shape = shape, iconFor = iconFor) },
         title = app.label,
+        note = note,
         onDismiss = onDismiss,
     ) {
         LauncherMenuItem(
@@ -1220,6 +1315,12 @@ private fun AppMenu(
                 if (inFolder) R.string.ime_launcher_folder_take_out_action else R.string.ime_launcher_folder_add_action,
             ),
             onClick = onFolder,
+        )
+        // The user's own words about the app (#1836), shown under its name above.
+        LauncherMenuItem(
+            Icons.Outlined.StickyNote2,
+            stringResource(if (note == null) R.string.ime_launcher_note_add_action else R.string.ime_launcher_note_edit_action),
+            onClick = onNote,
         )
         LauncherMenuItem(
             Icons.Outlined.MoreHoriz,
@@ -1345,13 +1446,15 @@ private fun ComboMenu(
 
 /**
  * A menu drawn inside the panel over a scrim that closes it. Scrolls when the
- * keyboard is short: the app menu runs to six rows.
+ * keyboard is short: the app menu runs to nine rows. [note] is the user's own
+ * note on the app, whole, under its name.
  */
 @Composable
 private fun LauncherMenuSheet(
     header: @Composable () -> Unit,
     title: String,
     onDismiss: () -> Unit,
+    note: String? = null,
     items: @Composable ColumnScope.() -> Unit,
 ) {
     val kb = LocalKbTheme.current
@@ -1397,6 +1500,14 @@ private fun LauncherMenuSheet(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(start = 10.dp),
+                )
+            }
+            if (note != null) {
+                Text(
+                    note,
+                    color = kb.popupText.copy(alpha = 0.8f),
+                    fontSize = 12.sp,
+                    modifier = Modifier.padding(start = 14.dp, end = 14.dp, bottom = 6.dp),
                 )
             }
             items()
@@ -1450,6 +1561,7 @@ private fun LauncherDetail(
     onPinToggle: (String) -> Unit,
     onAppInfo: (LauncherApp) -> Unit,
     onHideToggle: (String) -> Unit,
+    onNote: (LauncherApp) -> Unit,
 ) {
     val kb = LocalKbTheme.current
     val detail = state.launcherDetail ?: return
@@ -1554,6 +1666,17 @@ private fun LauncherDetail(
                     tint = kb.toolbarIcon,
                 )
             }
+        }
+        launcher.appNotes[app.key]?.let { note ->
+            Text(
+                note,
+                color = kb.suggestionText,
+                fontSize = 12.sp,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(onClickLabel = stringResource(R.string.ime_launcher_note_edit_action)) { onNote(app) }
+                    .padding(horizontal = 14.dp, vertical = 4.dp),
+            )
         }
         if (!launcher.activityDrilldown) return@Column
         Text(

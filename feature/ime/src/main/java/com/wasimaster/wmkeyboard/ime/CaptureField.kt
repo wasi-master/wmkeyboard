@@ -510,6 +510,9 @@ enum class CaptureTarget(
     /** An app folder's name in the app launcher (#919): one line, Enter keeps it. */
     LAUNCHER_FOLDER_NAME(takesWords = true),
 
+    /** The user's note on an app in the app launcher (#1836): one line, Enter keeps it. */
+    LAUNCHER_NOTE(takesWords = true),
+
     /** The kaomoji tab's search: filters by tag and face as it is typed, Enter puts the first in. */
     KAOMOJI_SEARCH(takesWords = true),
 
@@ -569,7 +572,7 @@ enum class CaptureTarget(
      */
     val handsKeysToApp: Boolean
         get() = this != TYPING_TEST && this != WORD_SPELL && this != TOOLBOX_SEARCH &&
-            this != TOOLBOX_FOLDER_NAME && this != LAUNCHER_FOLDER_NAME &&
+            this != TOOLBOX_FOLDER_NAME && this != LAUNCHER_FOLDER_NAME && this != LAUNCHER_NOTE &&
             // The snippet waits to go in at the app's caret: typing there
             // first would put the answer somewhere else entirely.
             this != SNIPPET_ASK &&

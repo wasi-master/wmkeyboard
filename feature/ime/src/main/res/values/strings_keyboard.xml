@@ -994,6 +994,15 @@
     <string name="ime_launcher_folder_delete_action">Remove folder</string>
     <string name="ime_launcher_folder_delete_note">Its apps go back to the grid</string>
     <string name="ime_launcher_folder_back_desc">Back to all apps</string>
+    <!-- The user's own note on an app in the app launcher (#1836). -->
+    <string name="ime_launcher_note_add_action">Add a note</string>
+    <string name="ime_launcher_note_edit_action">Edit note</string>
+    <string name="ime_launcher_note_hint">Type a note…</string>
+    <string name="ime_launcher_note_done">Keep this note</string>
+    <string name="ime_launcher_note_save">Save</string>
+    <!-- Over the keys while the note is typed. %1$s is the app's name. -->
+    <string name="ime_launcher_note_title">Note on %1$s</string>
+    <string name="ime_launcher_note_about">The menu of the app shows this note, and the search finds the app by it. Save an empty note to remove it.</string>
     <string name="ime_launcher_work_desc">Work app</string>
     <string name="ime_launcher_work_paused_desc">Work app, paused</string>
     <string name="ime_launcher_work_package">%1$s · work profile</string>
