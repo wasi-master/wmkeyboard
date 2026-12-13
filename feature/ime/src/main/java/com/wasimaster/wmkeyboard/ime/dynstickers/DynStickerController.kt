@@ -113,6 +113,15 @@ internal class DynStickerController(
     private val photos = HashMap<String, Uri>()
     private var sheetJob: Job? = null
 
+    /**
+     * The keyboard's service is ending: lets go of the static slot, which
+     * held this, and through [host] the whole service, until the next
+     * service made a controller of its own. Not when that one already has.
+     */
+    fun onDestroy() {
+        if (DynThumbs.source === this) DynThumbs.source = null
+    }
+
     init {
         DynThumbs.source = this
         scope.launch {

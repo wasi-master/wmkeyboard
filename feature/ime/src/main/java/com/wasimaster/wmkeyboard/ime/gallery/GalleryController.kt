@@ -211,11 +211,18 @@ internal class GalleryController(
     /** An Immich picture comes down whole: not saving data, or Original asked for on purpose (#1374). */
     private fun fullOriginal(quality: GalleryQuality): Boolean = !refreshLean() || quality == GalleryQuality.ORIGINAL
 
+    /** The keyboard's service is ending, with the panel open perhaps: the system must not keep this. */
+    fun onDestroy() = stopWatching()
+
+    private fun stopWatching() {
+        observer?.let { GalleryStore.stopWatching(app, it) }
+        observer = null
+    }
+
     fun onPanelClose() {
         open = false
         endTextIfAny()
-        observer?.let { GalleryStore.stopWatching(app, it) }
-        observer = null
+        stopWatching()
         loadJob?.cancel()
         refreshJob?.cancel()
         indexJob?.cancel()

@@ -207,6 +207,9 @@ internal class CalendarController(
         _state.update { it.copy(sheet = null, scopePrompt = null, undo = null, guestSuggestions = emptyList()) }
     }
 
+    /** The keyboard's service is ending, with the panel open perhaps: the system must not keep this. */
+    fun onDestroy() = unwatch()
+
     /** Back from a trampoline: a grant may have changed, and a write may be waiting on it. */
     fun onKeyboardShown() {
         if (!open) return

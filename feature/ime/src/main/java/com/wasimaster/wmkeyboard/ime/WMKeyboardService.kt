@@ -13889,11 +13889,19 @@ open class WMKeyboardService : InputMethodService() {
         // The status chips' and icons' slot, set on every status refresh: the
         // same kind of hold, missed by the two above.
         StatusActions.handler = { _, _ -> }
+        // The same hold once more (#1810): the dynamic stickers' controller
+        // is made with the keyboard's view, whether or not a sticker is ever
+        // opened, and its pictures reach it through a static slot.
+        if (dynStickerToolDelegate.isInitialized()) dynStickerTool.onDestroy()
         runCatching { unregisterReceiver(keyguardReceiver) }
         // The system keeps a registered observer, and this one is the
         // service's own inner object, so it held every instance it was
         // registered from for the rest of the process.
         updateScreenshotObserver(false)
+        // The calendar's and the gallery's are there while their panel is
+        // open, and nothing closes the panel of a service that just ends.
+        if (calendarToolDelegate.isInitialized()) calendarTool.onDestroy()
+        if (galleryToolDelegate.isInitialized()) galleryTool.onDestroy()
         // The sensor service holds its listener the same way (#1429).
         shakeDetector?.setListening(false)
         // So is the floating button: it is the keyboard's, and another one is
