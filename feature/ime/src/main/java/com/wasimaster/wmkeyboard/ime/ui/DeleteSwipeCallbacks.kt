@@ -72,7 +72,14 @@ class DeleteSwipeCallbacks(
      * and that shift is then spent on it. False leaves the press a backspace.
      */
     val onShiftForward: () -> Boolean = { false },
-)
+) {
+    /**
+     * The Shift key a finger is holding down, if one is (#367). Kept here, where
+     * the grid's chord loop and the delete key both reach it: backspace pressed
+     * under it goes forward for as long as both are held (#1804).
+     */
+    internal val heldShift = ShiftHold()
+}
 
 /**
  * Which way a delete-line key goes (#1162): true forward, false back, null

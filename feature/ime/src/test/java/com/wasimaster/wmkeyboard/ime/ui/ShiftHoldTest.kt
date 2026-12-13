@@ -49,6 +49,20 @@ class ShiftHoldTest {
     }
 
     @Test
+    fun `a delete under a held shift goes forward, press after press`() {
+        val hold = ShiftHold()
+        assertFalse(hold.takesDelete())
+        assertFalse(hold.typed)
+        hold.begin()
+        assertTrue(hold.takesDelete())
+        assertTrue(hold.takesDelete())
+        // Lifting shift afterwards neither arms it nor locks the capitals.
+        assertTrue(hold.typed)
+        hold.end()
+        assertFalse(hold.takesDelete())
+    }
+
+    @Test
     fun `enter under a held shift is shift+enter`() {
         val hold = ShiftHold().apply { begin() }
         val action = hold.route(Key("⏎", action = KeyAction.Enter))!!.action as KeyAction.SendKey

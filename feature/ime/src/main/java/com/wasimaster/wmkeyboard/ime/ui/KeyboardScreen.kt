@@ -21001,6 +21001,17 @@ internal class ShiftHold {
     }
 
     /**
+     * Whether a backspace going down now is pressed under the held shift, which
+     * deletes forward where the setting says so (#1804). It spends the shift's
+     * own press like anything typed under it, so the lift neither arms shift
+     * nor locks the capitals.
+     */
+    fun takesDelete(): Boolean {
+        if (held) typed = true
+        return held
+    }
+
+    /**
      * What a key tapped now commits: [key] itself while no shift is held, its
      * capital while one is, and null — nothing yet — for the held shift's own
      * long press, which the lift fires later if nothing was typed under it.
@@ -22750,7 +22761,7 @@ private fun KeyRows(
     val chordDrag = remember { ChordDrag() }
     // Issue #367: shift held down while other fingers type capitals. Read by
     // the chord loop through [liveShift], which it outlives a composition of.
-    val shiftHold = remember { ShiftHold() }
+    val shiftHold = LocalDeleteSwipe.current.heldShift
     val liveShift = rememberUpdatedState(state.shiftState)
     val gridState = if (chordDrag.shifted && state.shiftState == ShiftState.OFF) {
         state.withShift(ShiftState.ON)
@@ -36531,8 +36542,10 @@ private fun Modifier.pointerInputKey(
                 // hold repeats one. Asked once, at the down, as the shift goes
                 // with the press: a hold's later ticks keep going forward
                 // after the field has moved on from it.
+                // A shift another finger is holding down counts as well, and
+                // is not used up: every press under it goes forward (#1804).
                 val shiftForward = !forward && textEditing.shiftBackspaceForwardDelete &&
-                    deleteSwipe.onShiftForward()
+                    (deleteSwipe.heldShift.takesDelete() || deleteSwipe.onShiftForward())
                 val pressKey = if (shiftForward) key.copy(action = KeyAction.ForwardDelete) else key
                 var swiping = false
                 // An upward swipe, and whether the whole field is selected for it.
