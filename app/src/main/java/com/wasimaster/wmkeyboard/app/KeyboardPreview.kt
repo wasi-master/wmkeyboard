@@ -209,8 +209,8 @@ internal fun KeyboardPreviewBar(state: KeyboardPreviewState) {
     // Closes with the keyboard: put away with back, or with the keyboard's own
     // hide key, the field has nothing left to show. Only once the keyboard has
     // been seen up, or the field would close on the frame it opens. Where the
-    // window does not hand its insets down (Android 14 and older, which pan the
-    // window instead, and a floating window the system moves clear of the
+    // window does not hand its insets down (Android 10 and older, which resize
+    // the window instead, and a floating window the system moves clear of the
     // keyboard) this never reads true, and the watch below closes the field.
     val imeVisible = WindowInsets.isImeVisible || windowIme > 0
     var seen by remember { mutableStateOf(false) }
@@ -246,8 +246,13 @@ internal fun KeyboardPreviewBar(state: KeyboardPreviewState) {
         color = MaterialTheme.colorScheme.surfaceContainer,
         modifier = Modifier.fillMaxWidth(),
     ) {
-        // Whatever of the keyboard Compose has not been told about yet.
-        val missing = with(LocalDensity.current) { (windowIme - covered).coerceAtLeast(0).toDp() }
+        // Whatever of the keyboard Compose has not been told about yet. Not
+        // before Android 15, where the window itself has shrunk to end at the
+        // keyboard and the field would rise twice (#1806).
+        val edgeToEdge = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.VANILLA_ICE_CREAM
+        val missing = with(LocalDensity.current) {
+            (if (edgeToEdge) (windowIme - covered).coerceAtLeast(0) else 0).toDp()
+        }
         Row(
             modifier = Modifier
                 .windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars))

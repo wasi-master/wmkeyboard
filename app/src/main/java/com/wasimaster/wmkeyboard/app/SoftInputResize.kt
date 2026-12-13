@@ -30,26 +30,33 @@ import java.util.WeakHashMap
  * Every settings screen with a text field in a scrolling list relies on that.
  * A screen that also pads itself by the keyboard's inset gets both: the field
  * rises by the keyboard's height twice and ends up under the status bar with an
- * empty screen below it. While such a screen is shown the window is set to
- * adjustNothing (adjustResize before Android 11, which only reports the
- * keyboard's inset to a resizing window).
+ * empty screen below it.
  *
- * Not adjustResize from 11 on: the window still pans under it, whenever the
- * keyboard's inset arrives before the screen has moved its field up. Android
- * checks where the focused field is at that moment, finds it behind the
- * keyboard and slides the window; a chat with a long transcript, whose frames
- * are slower, lost that race some of the time. adjustNothing never pans, and
- * from 11 the inset reaches the screen all the same.
+ * What to set instead depends on who gets the keyboard's inset:
+ *
+ * * From Android 15 every window is edge to edge, and so is a window that
+ *   called enableEdgeToEdge on an older one ([edgeToEdge]). The inset reaches
+ *   the screen, so the window is set to adjustNothing. Not adjustResize: the
+ *   window still pans under it, whenever the inset arrives before the screen
+ *   has moved its field up. Android checks where the focused field is at that
+ *   moment, finds it behind the keyboard and slides the window; a chat with a
+ *   long transcript, whose frames are slower, lost that race some of the time.
+ * * Before 15 the settings window fits the system bars, and such a window
+ *   swallows every inset before the screens see one. Under adjustNothing the
+ *   keyboard then covered the composer and nothing moved (#1806), so the
+ *   window is set to adjustResize: it shrinks to end at the keyboard, and the
+ *   screen's own `imePadding()` reads nothing and adds nothing.
+ * * Before 11 only a resizing window is told about the keyboard at all.
  *
  * Counted per window, so two such screens overlapping during a transition hand
  * over cleanly, and the mode the window had before comes back once the last of
  * them is gone.
  */
 @Composable
-internal fun ResizeForKeyboard() {
+internal fun ResizeForKeyboard(edgeToEdge: Boolean = false) {
     val window = LocalContext.current.findActivity()?.window ?: return
     DisposableEffect(window) {
-        SoftInputResize.acquire(window)
+        SoftInputResize.acquire(window, SoftInputResize.adjustFor(Build.VERSION.SDK_INT, edgeToEdge))
         onDispose { SoftInputResize.release(window) }
     }
 }
@@ -71,7 +78,8 @@ internal fun ResizeForKeyboard() {
  * Asking the root view for a layout on every change of the keyboard's inset
  * makes ViewRootImpl look again. Nothing in Compose is dirty, so the pass is a
  * no-op apart from that. Harmless under [ResizeForKeyboard]: with adjustNothing
- * there are no visible insets to pan for.
+ * there are no visible insets to pan for, and a resized window already ends at
+ * the keyboard.
  */
 @Composable
 internal fun RepanOnKeyboardResize() {
@@ -128,12 +136,22 @@ internal fun ImeBackFirst() {
     }
 }
 
-private object SoftInputResize {
+internal object SoftInputResize {
     private class Held(val before: Int, var count: Int)
 
     private val held = WeakHashMap<Window, Held>()
 
-    fun acquire(window: Window) {
+    /** The adjust mode for a screen that pads itself, on Android [sdk]; see [ResizeForKeyboard]. */
+    fun adjustFor(sdk: Int, edgeToEdge: Boolean): Int {
+        val told = sdk >= Build.VERSION_CODES.VANILLA_ICE_CREAM || (edgeToEdge && sdk >= Build.VERSION_CODES.R)
+        return if (told) {
+            WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING
+        } else {
+            WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
+        }
+    }
+
+    fun acquire(window: Window, adjust: Int) {
         val entry = held[window]
         if (entry != null) {
             entry.count++
@@ -141,11 +159,6 @@ private object SoftInputResize {
         }
         val before = window.attributes.softInputMode
         held[window] = Held(before, 1)
-        val adjust = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING
-        } else {
-            WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
-        }
         window.setSoftInputMode((before and WindowManager.LayoutParams.SOFT_INPUT_MASK_ADJUST.inv()) or adjust)
     }
 
